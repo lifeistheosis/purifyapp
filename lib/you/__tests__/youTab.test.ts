@@ -172,9 +172,11 @@ describe("the day, under the Ladder", () => {
     // With nowhere left off and no verse kept or chosen, neither card is drawn, nor the shelf's line.
     expect(page).toContain("const nothingYet = pickUp.length === 0 && !chosen && !verseToday;");
     expect(page).toContain("<PickUpCard rows={pickUp} />");
-    expect(page).toMatch(/<KeptVerse [^>]*quiet=\{nothingYet\} \/>/);
+    // The verse card draws nothing with nothing to show: Learn by heart's way in is a row among the reader's own
+    // (2.1, round 12, 19; lib/ui/__tests__/round12.test.ts).
+    expect(page).toContain('<KeptVerse className="mt-6 first:mt-0" verse={verseToday} />');
     expect(page).toMatch(/<KeptShelf [^>]*quiet=\{nothingYet\} \/>/);
-    expect(code(VERSE)).toMatch(/if \(!item\) \{\s*if \(quiet\) return null;/);
+    expect(code(VERSE)).toContain("if (!item) return null;");
     expect(code(SHELF)).toMatch(/if \(rows\.length === 0 && !newestNote\) \{\s*if \(quiet\) return null;/);
     // Round 3 apply B put one invitation in the rope's place, a link to the hour's prayer. His yes of
     // 2026-12-14 to the minimalist batch (2.1, 1) took it out: with no day kept, nothing stands there

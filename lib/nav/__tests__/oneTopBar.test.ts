@@ -52,7 +52,9 @@ describe("the phone's tab bar", () => {
       // Prayers and the Bible carry their section's "i" beside the title (2.0, his yes of 2026-11-30 to the drawings).
       const info = INFO[file];
       // And the same two draw the Plus pill quiet (2.1, the fifty, 42): the tabs for reading and prayer.
-      for (const bar of bars) expect(bar, file).toBe(`<MobileHeader titleKey="${key}"${info ? ` info="${info}" quietPlus` : ""} />`);
+      // You leaves the streak out of its bar, since its own streak row says it (2.1, round 12, 1, his yes of 2026-12-20).
+      const own = file === "components/mobile/YouMobile.tsx" ? " streak={false}" : "";
+      for (const bar of bars) expect(bar, file).toBe(`<MobileHeader titleKey="${key}"${info ? ` info="${info}" quietPlus` : ""}${own} />`);
     }
     // Today's own bar is gone, so nothing can draw it again.
     expect(existsSync(join(root, "components/today/MobileTopTabs.tsx"))).toBe(false);

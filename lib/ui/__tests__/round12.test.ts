@@ -40,3 +40,36 @@ describe("1. You says the streak once", () => {
     }
   });
 });
+
+describe("19. You: Learn by heart as a row", () => {
+  it("with nothing chosen and no kept verse, Learn by heart is a row among the reader's own, not an empty card", () => {
+    const you = read("components/mobile/YouMobile.tsx");
+    expect(you).toContain("const learnRow = !chosen && !verseToday;");
+    expect(you).toContain('if (learnRow) settings.push({ label: t("you.verse.learn"), hint: t("you.verse.learnRow"), onSelect: learn.change });');
+    // The row comes before Your books, so the reader's own things stay together, and the door to Settings stays last.
+    expect(you.indexOf("if (learnRow) settings.push(")).toBeLessThan(you.indexOf('href: "/reading/books"'));
+    // The sheets are drawn whatever the row: choosing makes a verse the chosen one, the row goes, and the practise sheet
+    // that follows the choice must still open.
+    expect(you).toMatch(/\n\s*\{learn\.sheets\}\n/);
+    expect(you).not.toContain("learnRow ? learn.sheets");
+    // The card draws nothing with nothing to show; its old way in (a cross over one line, and a bar) is gone.
+    const card = read("components/you/KeptVerse.tsx");
+    expect(card).toContain("if (!item) return null;");
+    expect(card).not.toMatch(/data-you-verse="empty"|quiet\?: boolean/);
+  });
+
+  it("a row with a sheet behind it is a button drawn like the rows that open pages", () => {
+    const rows = read("components/you/YouRows.tsx");
+    expect(rows).toContain("{ href: string; onSelect?: never } | { onSelect: () => void; href?: never }");
+    expect(rows).toContain('<button type="button" onClick={it.onSelect} className={`${ROW} w-full text-start`}>');
+    expect(rows).toContain("<Link href={it.href} className={ROW}>");
+  });
+
+  it("every language says what the row holds", () => {
+    for (const [file, words] of catalogs()) {
+      expect(typeof words["you.verse.learnRow"], file).toBe("string");
+      expect(words["you.verse.learnRow"].length, file).toBeGreaterThan(0);
+      expect(words["you.verse.learnRow"], file).not.toContain("\u2014");
+    }
+  });
+});

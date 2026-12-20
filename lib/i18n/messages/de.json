@@ -5286,6 +5286,7 @@
   "saved.filter.writings": "Schriften",
   "you.verse.title": "Ein Vers, den du behalten hast",
   "you.verse.learn": "Auswendig lernen",
+  "you.verse.learnRow": "Die Verse, die du lernst",
   "you.kept.title": "Was du behalten hast",
   "you.week.title": "Diese Woche",
   "you.week.verses.one": "{count} Vers behalten",

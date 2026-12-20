@@ -5286,6 +5286,7 @@
   "saved.filter.writings": "Írások",
   "you.verse.title": "Egy vers, amelyet megőriztél",
   "you.verse.learn": "Tanuld meg fejből",
+  "you.verse.learnRow": "A versek, amelyeket tanulsz",
   "you.kept.title": "Amit megőriztél",
   "you.week.title": "Ezen a héten",
   "you.week.verses.one": "{count} megőrzött vers",

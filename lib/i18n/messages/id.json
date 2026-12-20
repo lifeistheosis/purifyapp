@@ -5283,6 +5283,7 @@
   "saved.filter.writings": "Tulisan",
   "you.verse.title": "Ayat yang Anda simpan",
   "you.verse.learn": "Hafalkan",
+  "you.verse.learnRow": "Ayat-ayat yang sedang Anda hafalkan",
   "you.kept.title": "Yang Anda simpan",
   "you.week.title": "Minggu ini",
   "you.week.verses.one": "{count} ayat disimpan",

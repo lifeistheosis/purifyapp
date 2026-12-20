@@ -5447,6 +5447,7 @@
   "saved.filter.writings": "Pisma",
   "you.verse.title": "Zachowany werset",
   "you.verse.learn": "Naucz się na pamięć",
+  "you.verse.learnRow": "Wersety, których się uczysz",
   "you.kept.title": "Twoje zachowane",
   "you.week.title": "Ten tydzień",
   "you.week.verses.one": "{count} zachowany werset",

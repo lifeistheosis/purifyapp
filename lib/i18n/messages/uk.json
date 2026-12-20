@@ -5444,6 +5444,7 @@
   "saved.filter.writings": "Твори",
   "you.verse.title": "Збережений вами вірш",
   "you.verse.learn": "Вивчити напам'ять",
+  "you.verse.learnRow": "Вірші, які ви вчите",
   "you.kept.title": "Що ви зберегли",
   "you.week.title": "Цей тиждень",
   "you.week.verses.one": "{count} збережений вірш",

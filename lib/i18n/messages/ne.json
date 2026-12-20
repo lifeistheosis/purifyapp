@@ -5286,6 +5286,7 @@
   "saved.filter.writings": "लेखनहरू",
   "you.verse.title": "तपाईंले राखेको एउटा पद",
   "you.verse.learn": "कण्ठ गर्नुहोस्",
+  "you.verse.learnRow": "तपाईंले कण्ठ गर्दै गर्नुभएका पदहरू",
   "you.kept.title": "तपाईंले राखेका कुराहरू",
   "you.week.title": "यो हप्ता",
   "you.week.verses.one": "{count} पद राखियो",

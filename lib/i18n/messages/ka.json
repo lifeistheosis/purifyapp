@@ -5286,6 +5286,7 @@
   "saved.filter.writings": "ნაწერები",
   "you.verse.title": "მუხლი, რომელიც შეინახეთ",
   "you.verse.learn": "ზეპირად სწავლა",
+  "you.verse.learnRow": "მუხლები, რომლებსაც სწავლობთ",
   "you.kept.title": "რაც შეინახეთ",
   "you.week.title": "ეს კვირა",
   "you.week.verses.one": "{count} შენახული მუხლი",

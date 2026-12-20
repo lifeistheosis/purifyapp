@@ -22,6 +22,7 @@ describe("the verse's light stays inside the screen", () => {
         expect(m[1], file).not.toMatch(/\bw-\[\d+px\]/);
       }
     }
-    expect(lights).toBe(4);
+    // Three: a fourth stood on You's empty Learn by heart card, which became a row (2.1, round 12, 19).
+    expect(lights).toBe(3);
   });
 });

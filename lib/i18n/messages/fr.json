@@ -5315,6 +5315,7 @@
   "saved.filter.writings": "Écrits",
   "you.verse.title": "Un verset que vous avez gardé",
   "you.verse.learn": "Apprendre par cœur",
+  "you.verse.learnRow": "Les versets que vous apprenez",
   "you.kept.title": "Ce que vous avez gardé",
   "you.week.title": "Cette semaine",
   "you.week.verses.one": "{count} verset gardé",
