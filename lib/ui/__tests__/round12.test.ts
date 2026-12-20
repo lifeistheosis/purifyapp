@@ -169,3 +169,49 @@ describe("16. The Fast: past days as marks", () => {
     expect(page).toContain("aria-label={[day, t(`calendar.fast.${r.ruleId}.label`), m ? t(STATUS_KEY[m]) : null].filter(Boolean).join(\", \")}");
   });
 });
+
+describe("14. A page's name is its title (the Fast, the Saints; History and the Councils are Theology's)", () => {
+  it("the Fast: its name as its title, with no small line over a slogan", () => {
+    const fast = read("components/fasting/FastingTrackerClient.tsx");
+    const head = fast.slice(fast.indexOf("<header"), fast.indexOf("</header>"));
+    expect(head).toContain('{t("today.fastEyebrow")}');
+    expect(head.match(/<h1\b/g)).toHaveLength(1);
+    expect(head).not.toMatch(/<p\b|fasting\.h1/);
+  });
+
+  it("the Saints: its name as its title and one lead, with no label over it and no Greek line under it", () => {
+    const saints = read("app/(app)/saints/page.tsx");
+    expect(saints).toContain('<T k="saints.h1" />');
+    expect(saints).toContain('<T k="saints.indexLead" />');
+    expect(saints).not.toMatch(/saints\.eyebrow|SaintsGreekLine|<Cross\b/);
+    expect(fs.existsSync(path.join(ROOT, "components/saints/SaintsGreekLine.tsx"))).toBe(false);
+  });
+
+  it("the words that went are out of every language", () => {
+    for (const [file, words] of catalogs()) for (const k of ["fasting.h1", "saints.eyebrow"]) expect(words[k], `${file} ${k}`).toBeUndefined();
+  });
+});
+
+describe("15. One quiet line, not a paragraph (the Hours, Learn to pray, Theology; History and the Councils are Theology's)", () => {
+  it("the Hours: its name and one quiet line, then the day; no paragraph under it, no note at its foot", () => {
+    const hours = read("app/(app)/prayers/hours/page.tsx");
+    expect(hours).toContain('<T k="prayers.hours.meta" />');
+    expect(hours).not.toMatch(/hoursIndex\.(intro|note)/);
+  });
+
+  it("Learn to pray: the lessons under the head's one quiet line, no paragraph over them", () => {
+    expect(read("app/(app)/prayers/learning/page.tsx")).not.toContain("prayers.learningIntro");
+  });
+
+  it("Theology: Go deeper is its heading and its rows, with no line between them", () => {
+    const hub = read("components/theology/TheologyHub.tsx");
+    expect(hub).not.toContain("study.theology.footLine");
+    expect(hub).toMatch(/\{t\("study\.apologetics\.goDeeper"\)\}\s*<\/h2>\s*<div className="mt-3\.5">\{slots\.waysRows\}<\/div>/);
+  });
+
+  it("the words that went are out of every language", () => {
+    for (const [file, words] of catalogs()) {
+      for (const k of ["prayers.hoursIndex.intro", "prayers.hoursIndex.note", "prayers.learningIntro", "study.theology.footLine"]) expect(words[k], `${file} ${k}`).toBeUndefined();
+    }
+  });
+});

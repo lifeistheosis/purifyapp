@@ -44,11 +44,8 @@ export default async function LearnToPrayPage() {
             </div>
           </header>
 
-          <p className="mt-9 max-w-[60ch] font-sans text-ui leading-[1.65] text-paper/70">
-            <T k="prayers.learningIntro" />
-          </p>
-
-          <div className="mt-6">
+          {/* The lessons under the head's one quiet line: the paragraph over them went (2.1, round 12, 15). */}
+          <div className="mt-9">
             <LessonListHere lessons={rows} />
           </div>
 

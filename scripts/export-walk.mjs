@@ -1386,7 +1386,8 @@ await section(20, async () => {
   must(reading.of >= 8 && reading.greek.length === reading.of, `the reading room: ${reading.greek.length} of ${reading.of} lines are in Greek`);
   must(reading.english.length === 0, `and none is still in English${reading.english.length ? ": " + reading.english.join(", ") : ""}`);
 
-  const saints = await read(page, "/saints/", ["saints.eyebrow", "saints.h1"]);
+  // The heading alone since 2.1 (round 12, 14): "Lives and writings" no longer stands over it.
+  const saints = await read(page, "/saints/", ["saints.h1"]);
   must(saints.of >= 1 && saints.greek.length === saints.of, `the saints' heading is in Greek (${saints.greek.length} of ${saints.of})`);
   const councils = await read(page, "/councils/", ["councils.eyebrow", "councils.h1"]);
   must(councils.of >= 1 && councils.greek.length === councils.of, `the councils' heading is in Greek (${councils.greek.length} of ${councils.of})`);
@@ -9680,19 +9681,12 @@ await section(59, async () => {
       }
       if (locale === "en") must(!got.anyGerman && !got.note, `English reader, ${p.to}: as before, English, no note`);
     }
-    // The Greek line under the saints' heading, for every reader but a Greek one.
+    // The saints' heading is the page's name alone, for every reader (2.1, round 12, 14): the Greek line
+    // that stood under it is gone.
     await go(page, "/saints/");
     await page.waitForTimeout(800);
-    must(await page.evaluate(() => [...document.querySelectorAll('p[lang="grc"][dir="ltr"]')].some((el) => el.textContent === "Οι Άγιοι")), `${locale} reader, /saints/: the Greek line under the heading, marked lang="grc" dir="ltr"`);
+    must(await page.evaluate(() => !document.querySelector('p[lang="grc"]')), `${locale} reader, /saints/: the heading stands alone, with no Greek line under it`);
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
-    await ctx.close();
-  }
-  // A Greek reader is not shown it twice.
-  {
-    const { ctx, page } = await open({ width: 390, height: 844, phone: true, set: { "CapacitorStorage.purify_locale": "el" } });
-    await go(page, "/saints/");
-    await page.waitForTimeout(800);
-    must(await page.evaluate(() => !document.querySelector('p[lang="grc"]')), "Greek reader, /saints/: no Greek line, the heading says it already");
     await ctx.close();
   }
 });

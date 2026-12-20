@@ -50,8 +50,8 @@ describe("a row that opens a page keeps still as it is pressed with motion reduc
 
   it("the rows that stay are buttons that change their own page, which stay lit their whole press", () => {
     const stay = rows().filter((r) => r.tag !== "Link" && !r.cls.includes("theology-row-leaves"));
+    // The Fast's recent days left these rows in 2.1 for a strip of marks (round 12, 16).
     expect([...new Set(stay.map((r) => `${r.tag} ${r.at.split(":")[0]}`))].sort()).toEqual([
-      "button components/fasting/FastingTrackerClient.tsx",
       "button components/journal/JournalClient.tsx",
       "button components/legal/LegalContents.tsx",
       // The writing page's one sheet (1.9, Fable round 3): its rows change the

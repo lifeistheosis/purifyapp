@@ -79,14 +79,15 @@ describe("a chant's words view chosen moves as a tab does (Gate 20, Agni Parthen
 describe("a fasting day's switch is let down as a change inside the page (Gate 20, Fasting)", () => {
   const src = code("components/fasting/FastingTrackerClient.tsx");
 
-  it("opens and shuts it inside an in-page move, the switch named as what grows", () => {
+  // From 2.1 (round 12, 16) the days are marks, and the day a tap opens stands under them, one at a time.
+  it("opens and shuts the day inside an in-page move, the day's panel named as what grows", () => {
     expect(src).toContain('import { movePage } from "@/lib/ui/inPageMove";');
-    expect(src).toMatch(/const region = e\.currentTarget\.nextElementSibling;\s*movePage\(\(\) => toggle\(r\.key\), \{ grows: \[region\] \}\);/);
-    expect(src).not.toMatch(/onClick=\{\(\) => toggle\(/);
+    expect(src).toMatch(/movePage\(\s*\(\) => \{\s*if \(openDay === key\) setOpenDay\(null\);[\s\S]*?\},\s*\{ grows: \[panel\.current\] \},\s*\);/);
+    expect(src).not.toMatch(/onClick=\{\(\) => setOpenDay\(/);
   });
 
   it("stands its own height transition down while the move pictures it", () => {
-    expect(src).toMatch(/id=\{`\$\{ids\}-\$\{r\.key\}`\}\s*inert=\{!open\}\s*className=\{cn\("grid [^"]*\[:root\[data-in-page\]_&\]:transition-none/);
+    expect(src).toMatch(/id=\{`\$\{ids\}-day`\}\s*inert=\{!openDay\}\s*className=\{cn\("grid [^"]*\[:root\[data-in-page\]_&\]:transition-none/);
   });
 });
 
