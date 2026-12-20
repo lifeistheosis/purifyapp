@@ -69,10 +69,10 @@ index 1c850204..5ef8ad42 100644
                ),
              }}
 diff --git a/app/globals.css b/app/globals.css
-index 2ac163bd..7c39a13b 100644
+index 2ac163bd..d270cb19 100644
 --- a/app/globals.css
 +++ b/app/globals.css
-@@ -16600,3 +16600,18 @@ html[data-art] :is(
+@@ -16600,3 +16600,20 @@ html[data-art] :is(
  :where([data-motion="reduce"]) .today-hero-picture {
    animation: none;
  }
@@ -91,6 +91,8 @@ index 2ac163bd..7c39a13b 100644
 +html[data-r12="7"] .set-root section:not(#reading) { display: none !important; }
 +html[data-r12="7"] .set-mode > :first-child { height: 46px !important; min-height: 0 !important; aspect-ratio: auto !important; overflow: hidden; }
 +html[data-r12="7"] .set-mode > :first-child * { visibility: hidden; }
++/* 7, redrawn: the chosen look is shown by its own ring; its check, made for a taller page, steps aside. */
++html[data-r12="7"] .set-mode-check { display: none !important; }
 diff --git a/components/reading/ReadingRoom.tsx b/components/reading/ReadingRoom.tsx
 index 25df4a96..a77a7cc4 100644
 --- a/components/reading/ReadingRoom.tsx
