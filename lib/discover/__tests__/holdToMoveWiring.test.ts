@@ -36,13 +36,17 @@ const KEYS = ["discover.arrange", "discover.arrangeHint", "discover.moved", "dis
 
 describe("Discover's doors", () => {
   it("are drawn through the list that moves them, each by its address and its name", () => {
-    expect(DISCOVER).toMatch(/<DoorOrder\s+doors=\{entries\.map\(\(e, i\) => \(\{\s*id: e\.href,\s*nameKey: nameKeyOf\(e\.label\),\s*band: \(\s*<GalleryBand/);
+    // From 2.1 (round 12, item 2) the doors stand as tiles, and Arrange sections turns them into this list.
+    expect(DISCOVER).toMatch(/doors=\{library\.map\(\(e, i\) => \(\{\s*id: e\.href,\s*nameKey: nameKeyOf\(e\.label\),\s*band: \(\s*<GalleryBand/);
+    expect(read("components/discover/DiscoverLibrary.tsx")).toContain("<DoorOrder doors={doors} />");
     // No list of its own any more: the doors are only in the list that moves them.
     expect(DISCOVER).not.toMatch(/<ul className="flex flex-col gap-2\.5">/);
   });
 
   it("lay the reader's order on the page before it is drawn, with the website's nonce", () => {
-    expect(DISCOVER).toMatch(/<script nonce=\{nonce\} suppressHydrationWarning dangerouslySetInnerHTML=\{\{ __html: orderPrepaint\(entries\.map\(\(e\) => e\.href\)\) \}\} \/>\s*<DoorOrder/);
+    expect(DISCOVER).toMatch(/<script nonce=\{nonce\} suppressHydrationWarning dangerouslySetInnerHTML=\{\{ __html: orderPrepaint\(library\.map\(\(e\) => e\.href\)\) \}\} \/>[\s\S]{0,600}<DiscoverLibrary/);
+    // The tiles take the pre-paint's style out as the list does, once they draw the same order.
+    expect(read("components/discover/DoorTiles.tsx")).toMatch(/if \(orderKey === readOrder\(first\)\.join\("\\n"\)\) dropPrepaint\(\);/);
     expect(PAGE).toMatch(/const nonce = IS_STATIC_EXPORT \? undefined : \(\(await headers\(\)\)\.get\(NONCE_HEADER\) \?\? undefined\);/);
     expect(PAGE).toContain("<DiscoverMobile nonce={nonce} />");
     // And the list takes the pre-paint's style out once it draws the same order itself.

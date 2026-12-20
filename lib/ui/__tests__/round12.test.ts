@@ -316,3 +316,40 @@ describe("5. Prayers in four parts", () => {
     for (const [file, words] of catalogs()) expect(typeof words["prayers.waysToPray"], file).toBe("string");
   });
 });
+
+describe("2. Discover on one screen", () => {
+  const discover = read("components/mobile/DiscoverMobile.tsx");
+  const library = read("components/discover/DiscoverLibrary.tsx");
+  const tiles = read("components/discover/DoorTiles.tsx");
+
+  it("draws the library's doors as tiles, and the two doors for a newcomer as quiet rows under them", () => {
+    expect(discover).toContain('const NEWCOMER = ["/start", "/parishes"];');
+    expect(discover).toContain("const library = entries.filter((e) => !NEWCOMER.includes(e.href));");
+    expect(discover).toMatch(/<DiscoverLibrary\s+tiles=\{library\.map/);
+    expect(discover).toMatch(/rows=\{\s*<IndexList className="mt-4" data-newcomer-rows="">/);
+    // Each row is a finger's height (44px), as a tap target needs.
+    expect(discover).toMatch(/<Link href=\{e\.href\} className="flex min-h-11 items-center/);
+  });
+
+  it("each tile is its picture and its name, two across, with no line under it", () => {
+    expect(tiles).toContain('<ul data-door-grid="" className="grid grid-cols-2 gap-3">');
+    expect(tiles).toContain('className="dark-island relative block aspect-[16/9] overflow-hidden rounded-[16px] bg-night-soft"');
+    // Never an empty box while its picture comes: the tiny preview, blurred, under it.
+    expect(tiles).toMatch(/door\.preview \? \(\s*<span aria-hidden className="absolute inset-0 scale-110 bg-cover bg-center blur-md"/);
+    expect(tiles).not.toMatch(/\bline\b\??:/);
+    // In the reader's own order, laid before the first paint by the list's own script.
+    expect(tiles).toMatch(/useSyncExternalStore\(subscribeOrder, \(\) => readOrder\(first\)\.join\("\\n"\), \(\) => firstKey\)/);
+    expect(read("lib/discover/doorOrder.ts")).toContain("[data-door-grid]>[data-door=");
+  });
+
+  it("Arrange sections turns the tiles into today's list to move them, and Done back, in the house's motion", () => {
+    expect(library).toMatch(/const turn = \(to: boolean\) =>\s*movePage\(\(\) => \{\s*setArranging\(to\);\s*window\.scrollTo\(\{ top: 0, behavior: "instant" \}\);/);
+    expect(library).toMatch(/if \(arranging\) \{[\s\S]*data-arrange-done=""[\s\S]*onClick=\{\(\) => turn\(false\)\}[\s\S]*<DoorOrder doors=\{doors\} \/>/);
+    expect(library).toMatch(/data-arrange-open=""\s*onClick=\{\(\) => turn\(true\)\}/);
+    expect(library).toContain('{t("common.done")}');
+    expect(library).toContain('{t("discover.arrange")}');
+    // The list holds only the tiles' doors: the two rows always close the page, so a move there would change nothing.
+    expect(discover).toMatch(/doors=\{library\.map\(\(e, i\) => \(\{\s*id: e\.href,/);
+    expect(discover).toContain("orderPrepaint(library.map((e) => e.href))");
+  });
+});
