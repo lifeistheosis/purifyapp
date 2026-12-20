@@ -361,4 +361,13 @@ describe("2. Discover on one screen", () => {
     // The computer's grid holds every door, so the script lays its order from all of them.
     expect(discover).toContain("orderPrepaint(library.map((e) => e.href), entries.map((e) => e.href))");
   });
+
+  it("in Arrange sections the bands carry their names alone (A, for his yes or no in test build 115)", () => {
+    // The lines ran past two lines on a 360px phone in 20 languages; the list is for moving the sections.
+    const doors = discover.slice(discover.indexOf("doors={library.map("), discover.indexOf("rows={"));
+    expect(doors).toContain("<GalleryBand");
+    expect(doors).not.toMatch(/\bline=\{/);
+    // A band draws its line only when it is given one.
+    expect(read("components/ui/GalleryBand.tsx")).toMatch(/\{line != null \? \(\s*<span/);
+  });
 });

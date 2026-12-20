@@ -301,6 +301,9 @@ export function DiscoverMobile({ nonce }: { nonce?: string } = {}) {
                   // The tile's tiny preview, blurred, at once: never an empty box while its picture comes.
                   preview: TILE_PREVIEWS[e.picture]?.src,
                 }))}
+                // In Arrange sections the bands carry their names alone: the list is for moving the sections,
+                // and the lines ran past two lines on a 360px phone in 20 languages (A, for his yes or no
+                // in test build 115).
                 doors={library.map((e, i) => ({
                   id: e.href,
                   nameKey: nameKeyOf(e.label),
@@ -308,7 +311,6 @@ export function DiscoverMobile({ nonce }: { nonce?: string } = {}) {
                     <GalleryBand
                       href={e.href}
                       title={e.label}
-                      line={e.blurb}
                       badge={e.badge}
                       count={e.section ? <NewCount section={e.section} /> : undefined}
                       picture={e.picture}

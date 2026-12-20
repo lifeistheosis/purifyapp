@@ -7087,14 +7087,20 @@ await section(45, async () => {
         return { href: li.dataset.door ?? "", text: (name?.textContent ?? "").trim(), cut: !whole };
       }),
     );
-  // Every band's line in the list, found by its clamp, so a renamed class cannot hide one.
+  // Every band's name in the list, whole and alone: in Arrange sections a band carries no line since
+  // test build 115 (A: the lines ran past two lines at 360px in 20 languages). A line drawn there,
+  // found by its clamp so a renamed class cannot hide one, is a fault too.
   const lines = (page) =>
     page.evaluate(() =>
       [...document.querySelectorAll("[data-door-list] > [data-door] a[href]")]
         .filter((a) => a.getBoundingClientRect().width > 0)
         .map((a) => {
+          const box = a.getBoundingClientRect();
+          const name = a.querySelector("h2, h3");
+          const r = name?.getBoundingClientRect();
           const line = [...a.querySelectorAll("span")].find((s) => !["none", ""].includes(getComputedStyle(s).webkitLineClamp));
-          return { href: a.getAttribute("href") ?? "", text: (line?.textContent ?? "").trim(), cut: !line || line.scrollHeight > line.clientHeight };
+          const whole = !!r && r.width > 0 && r.top >= box.top && r.bottom <= box.bottom && name.scrollWidth <= name.clientWidth + 1;
+          return { href: a.getAttribute("href") ?? "", text: (line ? `a line: ${line.textContent}` : name?.textContent ?? "").trim(), cut: !whole || !!line };
         }),
     );
   // As Android draws them: every stand-in out of their fonts. It answers
@@ -7159,7 +7165,7 @@ await section(45, async () => {
     const bands = listed ? await both("[data-door-list]", lines, "lines") : { most: 0, cut: [] };
     must(
       listed && bands.most >= 10 && stuck === 0 && bands.cut.length === 0,
-      `${name}: every band's line in Arrange sections is whole at 360px and 390px, as drawn here and as Android draws it (${bands.most} bands)${listed ? "" : "; Arrange sections never showed the list"}${stuck ? `; ${stuck} kept a stand-in font` : ""}${bands.cut.length ? `; cut: ${bands.cut.join("; ")}` : ""}`,
+      `${name}: every band in Arrange sections shows its name alone and whole at 360px and 390px, as drawn here and as Android draws it (${bands.most} bands)${listed ? "" : "; Arrange sections never showed the list"}${stuck ? `; ${stuck} kept a stand-in font` : ""}${bands.cut.length ? `; cut: ${bands.cut.join("; ")}` : ""}`,
     );
     errors.push(...own.map((e) => `${name}: ${e}`));
     await ctx.close();

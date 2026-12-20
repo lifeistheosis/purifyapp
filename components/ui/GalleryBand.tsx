@@ -24,8 +24,9 @@ import { BandPicture } from "./BandPicture";
  * The clamp is a guard, not room: a line it cuts ends in "...", and a name
  * that takes two lines squeezes the line under it to one. So each line is
  * written to fit whole on a 360px phone in every language (the owner's
- * build 86 note 76), and scripts/export-walk.mjs, section 45, measures
- * Discover's lines on the built app.
+ * build 86 note 76). Discover's bands stand in its Arrange list with their
+ * names alone since 2.1 (round 12, 2), and scripts/export-walk.mjs, section
+ * 45, measures those names, and the tiles', whole on the built app.
  *
  * The shade is the page's own ground (`night`), never a literal black, and
  * the words are the page's ink (`paper`), so the band follows every palette:
@@ -81,7 +82,11 @@ export function GalleryBand({
   /** The picture's record ("Title · painter, date · licence"), on hover. */
   credit?: string;
   title: ReactNode;
-  line: ReactNode;
+  /**
+   * The line under the name. A band may stand with its name alone: Discover's list in Arrange
+   * sections (2.1, round 12, 2), where a reader moves the sections and needs only their names.
+   */
+  line?: ReactNode;
   /** Set at the top of a tall band, apart from the name at its foot (a council's numeral and year). */
   kicker?: ReactNode;
   /** Set at the top corner of the name (Chat's unread dot). */
@@ -141,14 +146,16 @@ export function GalleryBand({
         ) : (
           head
         )}
-        <span
-          className={cn(
-            "words-halo font-sans text-caption text-paper/80",
-            tall ? cn("mt-1.5 leading-[1.4]", kicker ? "line-clamp-2" : "line-clamp-4") : "mt-1 line-clamp-2 leading-[1.38]",
-          )}
-        >
-          {line}
-        </span>
+        {line != null ? (
+          <span
+            className={cn(
+              "words-halo font-sans text-caption text-paper/80",
+              tall ? cn("mt-1.5 leading-[1.4]", kicker ? "line-clamp-2" : "line-clamp-4") : "mt-1 line-clamp-2 leading-[1.38]",
+            )}
+          >
+            {line}
+          </span>
+        ) : null}
       </span>
       {mark ? (
         <span aria-hidden className="absolute end-3 bottom-3">
