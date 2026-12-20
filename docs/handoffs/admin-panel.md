@@ -43,15 +43,14 @@ a chat's machine"). The older baton of an earlier admin chat follows below, kept
 
 ## Waiting on his word
 
-- **The email tap counter** (his yes 2026-12-19 19:56 to counting taps and to the email opening the app; per email
-  and per link, never per reader; Resend's tracking off). On the branch: `935b5be2` (the count, the route, the
-  tracker, Mailings), `74395c88` and `020162dc` (the overseer's three drawing fixes), `23b3da1c` (an email's links to
-  What's New and the home page through `/go/`, agreed with the Updates chat, whose side is `bd78bf1da`). **Waits on
-  his yes** to its SQL (`supabase/migrations/20261219195844_link_taps.sql`), the privacy page's paragraph (drafted
-  in `docs/plans/v2.1/release-email-tag/README.md`, English and German; add it to `components/legal/PrivacyText.tsx`
-  at his yes) and the Mailings drawing (`img/` there). The counter and the privacy words go up in one push. The
-  Android link also needs the reader app's Play signing SHA-256 in `assetlinks.json` (the Updates chat asks him; the
-  same step makes the EIKON card's `/gift` QR open the app), and the iPhone his Associated Domains step.
+- **Handed to the Updates chat for the round** (2026-12-20): the email tap counter, at his yes ("yes to the email tap
+  counter", 01:38, typed in the overseer's chat: the SQL, the privacy words and the Mailings card). Commits in order:
+  `935b5be2`, `74395c88`, `020162dc`, `23b3da1c`, `2829547b`, code alone (its docs folder is not on main); one
+  conflict, `scripts/native-build.mjs`, resolved by keeping main's file and appending `["app", "go"]` after
+  `["app", "history-relief"]`. It carries `supabase/migrations/20261219195844_link_taps.sql`. Dry run on main
+  `440c63c3`: typecheck clean, 2,204 tests, apps-compat OK. Live links once up: https://purifyapp.net/admin#tab=email
+  (Mailings) and https://purifyapp.net/privacy. Still his, through the Updates chat: the reader app's Play signing
+  SHA-256 in `assetlinks.json` (Android opens `/go/` and `/gift` in the app) and the iPhone's Associated Domains.
 
 ## Done, his to act on (no code)
 
