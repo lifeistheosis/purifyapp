@@ -2,9 +2,11 @@ import { isValidElement, type ReactNode } from "react";
 
 import { MobileShell } from "./MobileShell";
 import { MobileHeader } from "./MobileHeader";
-import { DoorOrder } from "@/components/discover/DoorOrder";
+import { DiscoverLibrary } from "@/components/discover/DiscoverLibrary";
 import { SearchDoor } from "@/components/search/SearchField";
 import { DiscoverDoors } from "@/components/art/DiscoverDoors";
+import { IndexList } from "@/components/mobile/IndexRows";
+import Link from "next/link";
 import { GalleryBand } from "@/components/ui/GalleryBand";
 import { orderPrepaint } from "@/lib/discover/doorOrder";
 import { TILE_PREVIEWS } from "@/lib/discover/tilePreviews.generated";
@@ -245,6 +247,10 @@ export function discoverEntries(): DiscoverEntry[] {
  * /shop, /community and /campaigns, so this tab stays lit while a reader is
  * in either.
  *
+ * From 2.1 (round 12, item 2, his yes of 2026-12-20) the phone draws the doors as tiles two across,
+ * names only, all on the first screen, with Start here and Find a parish as two quiet rows under them;
+ * the bands are the list Arrange sections turns the tiles into (components/discover/DiscoverLibrary.tsx).
+ *
  * The order below is the first order. A reader can hold a door and move it,
  * and the order they leave is kept on the phone (1.9, build 95 note 9, his
  * word: "allow the user to hold down each section ... and they can move each
@@ -260,6 +266,10 @@ export function DiscoverMobile({ nonce }: { nonce?: string } = {}) {
   // Greek and found this tab in English, though every line of it was already
   // translated. lib/i18n/__tests__/serverWords.test.ts keeps it so.
   const entries = discoverEntries();
+  // The two doors for a newcomer close the page as quiet rows; the rest are the library's tiles.
+  const NEWCOMER = ["/start", "/parishes"];
+  const library = entries.filter((e) => !NEWCOMER.includes(e.href));
+  const newcomer = entries.filter((e) => NEWCOMER.includes(e.href));
 
   return (
     // The tab bar every tab wears (1.7): the same search and bell on the
@@ -278,29 +288,51 @@ export function DiscoverMobile({ nonce }: { nonce?: string } = {}) {
           doors={entries.map((e) => ({ href: e.href, title: e.label, line: e.blurb, picture: e.picture, focus: e.focus }))}
           bands={
             <>
-        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: orderPrepaint(entries.map((e) => e.href)) }} />
-        <DoorOrder
-          doors={entries.map((e, i) => ({
-            id: e.href,
-            nameKey: nameKeyOf(e.label),
-            band: (
-              <GalleryBand
-                href={e.href}
-                title={e.label}
-                line={e.blurb}
-                badge={e.badge}
-                count={e.section ? <NewCount section={e.section} /> : undefined}
-                picture={e.picture}
-                focus={e.focus}
-                // The tile's tiny preview, blurred, at once (1.8): the band is
-                // never an empty box while its picture comes.
-                preview={TILE_PREVIEWS[e.picture]?.src}
-                // The first six of the first order are asked for at once.
-                priority={i < 6}
+              <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: orderPrepaint(library.map((e) => e.href), entries.map((e) => e.href)) }} />
+              {/* Discover on one screen (2.1, round 12, item 2, his yes of 2026-12-20): the library's doors as
+                  tiles, names only; the two doors for a newcomer as quiet rows; Arrange sections turns the
+                  tiles into today's list to move them, and Done back (components/discover/DiscoverLibrary.tsx). */}
+              <DiscoverLibrary
+                tiles={library.map((e) => ({
+                  href: e.href,
+                  title: e.label,
+                  picture: e.picture,
+                  focus: e.focus,
+                  badge: e.badge,
+                  count: e.section ? <NewCount section={e.section} /> : undefined,
+                  // The tile's tiny preview, blurred, at once: never an empty box while its picture comes.
+                  preview: TILE_PREVIEWS[e.picture]?.src,
+                }))}
+                doors={library.map((e, i) => ({
+                  id: e.href,
+                  nameKey: nameKeyOf(e.label),
+                  band: (
+                    <GalleryBand
+                      href={e.href}
+                      title={e.label}
+                      line={e.blurb}
+                      badge={e.badge}
+                      count={e.section ? <NewCount section={e.section} /> : undefined}
+                      picture={e.picture}
+                      focus={e.focus}
+                      preview={TILE_PREVIEWS[e.picture]?.src}
+                      priority={i < 6}
+                    />
+                  ),
+                }))}
+                rows={
+                  <IndexList className="mt-4" data-newcomer-rows="">
+                    {/* IndexRow's own look, at the 44px a tap target needs. */}
+                    {newcomer.map((e, i) => (
+                      <li key={e.href} className={i === 0 ? undefined : "border-t border-paper/[0.06]"}>
+                        <Link href={e.href} className="flex min-h-11 items-center justify-between gap-3 px-4 py-3 transition-colors active:bg-paper/[0.04]">
+                          <span className="min-w-0 font-heading text-ui font-semibold leading-tight text-paper">{e.label}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </IndexList>
+                }
               />
-            ),
-          }))}
-        />
             </>
           }
         />
