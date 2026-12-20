@@ -3381,7 +3381,6 @@
   "common.displayName": "Display name",
   "ui.parenOptional": "(optional)",
   "ui.signInArrow": "Sign in",
-  "ui.privateOnThisDeviceNo": "Private on this device · no account needed",
   "ui.memberSinceDate": "Member since {date}",
   "ui.paragraphs": "Paragraphs",
   "ui.bookmarks": "Bookmarks",

@@ -59,7 +59,6 @@ export function YouIdentity({ who }: { who: YouWho }) {
   const known = who.state === "out";
   return (
     <div data-you-who={who.state} aria-hidden={known ? undefined : true} className={cn(!known && "invisible")}>
-      <p className="words-halo words-halo-close mb-2.5 font-sans text-caption text-paper you-hero-line">{t("ui.privateOnThisDeviceNo")}</p>
       <Link
         href="/signin?next=/account"
         data-you-signin={known ? "" : undefined}
@@ -78,7 +77,9 @@ export function YouIdentity({ who }: { who: YouWho }) {
         <span className="min-w-0">
           <span className={NAME}>{local ? local.name : t("common.signIn")}</span>
           <span className={UNDER}>
-            {local ? t("common.signIn") : t("common.optional")}
+            {/* One quiet line under Sign in, that it is optional and what it adds (2.1, round 12 item 18, his
+                yes of 2026-12-20): the line that stood over it said the first half again. */}
+            {local ? t("common.signIn") : `${t("common.optional")} · ${t("ui.yourReadingOnEveryDevice")}`}
             <Chevron />
           </span>
         </span>
