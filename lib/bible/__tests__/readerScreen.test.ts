@@ -491,12 +491,16 @@ describe("the plates, the pill and the tab bar step away as the reader reads on"
   });
 });
 
-describe("the tab bar steps away on the reading screens, and on no other", () => {
+// From 2.1 (round 12, 20, his yes of 2026-12-20) the bars step aside on every long page in the apps as well, by
+// their own watcher (useBarsAway) and their own attributes, which stand down on the reading screens.
+describe("the tab bar steps away on the reading screens, and on the apps' long pages", () => {
   it("is marked for it, and has no way of leaving of its own", () => {
     const bar = code("components/nav/MobileTabBar.tsx");
     expect(bar).toMatch(/<nav\s+aria-label=\{t\("nav\.tabBarLabel"\)\}\s+data-tab-bar\b/);
-    expect(bar).not.toContain("scrollAway");
-    expect(bar).not.toContain("data-reader-away");
+    // It mounts the long pages' watcher, which only says on <body> whether the bars are away; the stylesheet moves it.
+    expect(bar).toContain('import { useBarsAway } from "@/lib/ui/scrollAway";');
+    expect(bar).toContain("useBarsAway(pathname);");
+    expect(bar).not.toMatch(/useScrollAway|data-reader-away|data-bars-away/);
   });
 
   it("is keyed in the stylesheet on the reader's screen being open, in every rule that moves it", () => {
@@ -513,7 +517,7 @@ describe("the tab bar steps away on the reading screens, and on no other", () =>
       .filter((s) => s.replace(/:not\([^()]*\)/g, "").includes("[data-tab-bar]"))
       .filter((s) => s !== reads);
     expect(selectors.length).toBeGreaterThan(0);
-    for (const s of selectors) expect(s, s).toMatch(/^(:where\(\[data-motion="reduce"\]\) )?body\[data-reader-screen\]/);
+    for (const s of selectors) expect(s, s).toMatch(/^(:where\(\[data-motion="reduce"\]\) )?body\[data-(?:reader|bars)-screen\]/);
   });
 
   it("which only the reader's screen says, while it is open", () => {

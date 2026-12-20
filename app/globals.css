@@ -7621,6 +7621,11 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  color: var(--mp-accent);
  opacity: 0.6;
 }
+/* A look as a swatch of its ground (2.1, round 12, 7: Settings draws John 1 once, in the text size's
+   preview): the page's width, a finger's height, the light from above on it, and its ring when it is on. */
+.set-mode-swatch {
+ height: 46px;
+}
 .set-mode-check {
  top: calc(228px * var(--mp-k) - 14px);
  inset-inline-end: -6px;

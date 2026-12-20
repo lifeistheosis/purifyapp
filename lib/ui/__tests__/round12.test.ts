@@ -253,3 +253,39 @@ describe("20. The bars step aside on every long page", () => {
     expect(block).not.toMatch(/\b(?:top|height|margin|padding|position)\s*:/);
   });
 });
+
+describe("7. Settings: Reading on the page, the rest as rows", () => {
+  const client = read("components/settings/SettingsClient.tsx");
+
+  it("draws Reading on Settings itself, its looks as swatches, and then one row for each part", () => {
+    expect(client).toContain("<ReadingModePages swatches />");
+    expect(client).toMatch(/return \(\s*<>\s*\{testers\}\s*\{reading\}\s*\{motion\}\s*\{discord\}\s*<PartRows \/>/);
+    expect(client).toContain('<Link href={settingsPartHref(p)} data-settings-part={p}');
+    // On this device's row is the apps' alone, as its part is.
+    expect(client).toContain('const parts = SETTINGS_PARTS.filter((p) => p !== "storage" || native);');
+  });
+
+  it("opens each part on its own page, its group as it stood, named once by its bar", async () => {
+    const { SETTINGS_PARTS, PART_TITLE, partOfHash } = await import("@/lib/settings/parts");
+    expect([...SETTINGS_PARTS]).toEqual(["account", "space", "prayers", "calendar", "language", "data", "storage", "about"]);
+    const page = read("app/(app)/settings/[part]/page.tsx");
+    expect(page).toContain('<MobileTopBar titleKey={PART_TITLE[part]} back backFallback="/settings" />');
+    expect(page).toContain("export const dynamicParams = false;");
+    expect(client).toContain("if (part) return { account, space, prayers, calendar, language, data, storage, about }[part];");
+    // The section bearing the page's name does not say it again under the bar.
+    expect(read("components/settings/LitPanel.tsx")).toContain("const head = title && title !== named ? title : null;");
+    for (const p of SETTINGS_PARTS) expect(typeof PART_TITLE[p]).toBe("string");
+    // An address that named a section of the one long page opens its part's page; Reading stays.
+    expect(partOfHash("#calendar")).toBe("calendar");
+    expect(partOfHash("#reading")).toBeNull();
+    expect(partOfHash("#testers")).toBeNull();
+    expect(client).toMatch(/const to = partOfHash\(window\.location\.hash\);\s*if \(to\) router\.replace\(settingsPartHref\(to\)\);/);
+  });
+
+  it("each look a swatch of its ground under its name, its ring when on, and no page of John 1 in it", () => {
+    const pages = read("components/settings/ReadingModePages.tsx");
+    expect(pages).toContain('className="set-mode-page set-mode-swatch"');
+    expect(pages).toContain("{on && !swatch ? (");
+    expect(read("app/globals.css")).toMatch(/\.set-mode-swatch \{\s*height: 46px;\s*\}/);
+  });
+});

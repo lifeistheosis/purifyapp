@@ -2760,24 +2760,36 @@ await section(28, async () => {
     must(!saintBar.backBar && saintBar.own, `a saint's page has its own bar with the way back, and no second one (${saintBar.own ? "its own" : "none of its own"}${saintBar.backBar ? ", and the back bar too" : ""})`);
 
     await go(page, "/settings/");
-    await page.waitForFunction(() => document.querySelector("#account a") && document.querySelector("#about a"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => document.querySelector("#reading") && document.querySelector("[data-settings-parts] a"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(900);
     const set = await groups(page);
     const ids = set.groups.map((g) => g.id).filter(Boolean);
-    // 1.9: in the apps, what is kept on this device sits between data and
-    // Purify (components/settings/StorageSection.tsx; lib/nav/__tests__/oneSettings.test.ts).
-    must(ids[0] === "account" && ids.slice(-3).join(" ") === "data storage about" && ["space", "reading", "calendar", "language"].every((id) => ids.includes(id)), `Settings is the account, then the device's settings, then data, what this device keeps, and Purify (${ids.join(", ")})`);
-    const account = set.groups.find((g) => g.id === "account");
-    must(!!account && account.heading === en["settings.account"] && account.rows.length === 1 && bare(account.rows[0].href) === "/signin?next=/settings" && account.rows[0].label === en["common.signIn"], "signed out, the account is one row: Sign in");
-    // 1.9, build 93 note 9 (his words: "available to be chosen on the settings page"): the same two rows You carries, under the account.
-    const journal = set.groups.find((g) => g.id === "journal");
+    // 2.1 (round 12, 7, his yes of 2026-12-20): Reading, the settings used every day, on Settings itself, and a
+    // row for each of the rest, each opening its own page; in the apps On this device among them
+    // (lib/settings/parts.ts; lib/nav/__tests__/oneSettings.test.ts).
+    const parts = await page.evaluate(() => [...document.querySelectorAll("[data-settings-parts] a")].map((a) => ({ href: a.getAttribute("href"), label: (a.textContent ?? "").trim() })));
+    const PARTS = ["account", "space", "prayers", "calendar", "language", "data", "storage", "about"];
     must(
-      ids[1] === "journal" && !!journal && !journal.heading && journal.rows.map((r) => bare(r.href)).join(" ") === "/journal /florilegium" && journal.rows[0].label === en["journal.title"] && journal.rows[1].label.startsWith(en["community.yourFlorilegium"]),
-      `under the account, the journal and the Florilegium are there to choose (${journal?.rows.map((r) => r.label).join(", ") ?? "no such group"})`,
+      ids.join(" ") === "reading" && parts.map((r) => bare(r.href)).join(" ") === PARTS.map((p) => `/settings/${p}`).join(" "),
+      `Settings is Reading, then a row for each part (${ids.join(", ")}; ${parts.map((r) => r.label).join(", ")})`,
     );
-    const data = set.groups.find((g) => g.id === "data");
-    must(!!data && data.heading === en["account.tabs.data"] && data.rows.map((r) => bare(r.href)).join(" ") === "/account/export", "Data is Export your library, with nothing to delete");
-    const about = set.groups.find((g) => g.id === "about");
+    const toPart = async (part) => {
+      await go(page, `/settings/${part}/`);
+      await page.waitForFunction(() => document.querySelector("article section a, article section button"), null, { timeout: 20000 }).catch(() => {});
+      await page.waitForTimeout(700);
+      return groups(page);
+    };
+    const accountPage = await toPart("account");
+    const account = accountPage.groups.find((g) => g.id === "account");
+    must(!!account && !account.heading && accountPage.headings.join(" | ") === en["settings.account"] && account.rows.length === 1 && bare(account.rows[0].href) === "/signin?next=/settings" && account.rows[0].label === en["common.signIn"], "signed out, Your account is its own page, named once by its bar, and one row: Sign in");
+    // 1.9, build 93 note 9 put the journal and the Florilegium under the account here as well as on You.
+    // 2.1 (the fifty, 28, his yes of 2026-12-14, the newer word): Settings holds settings; the two are on You alone.
+    const journal = accountPage.groups.find((g) => g.id === "journal");
+    const kept = [...set.groups, ...accountPage.groups].flatMap((g) => g.rows).filter((r) => ["/journal", "/florilegium"].includes(bare(r.href)));
+    must(!journal && kept.length === 0, `Settings holds settings: the journal and the Florilegium are on You alone (${kept.map((r) => r.label).join(", ") || "none here"})`);
+    const data = (await toPart("data")).groups.find((g) => g.id === "data");
+    must(!!data && data.rows.map((r) => bare(r.href)).join(" ") === "/account/export", "Data is Export your library, with nothing to delete");
+    const about = (await toPart("about")).groups.find((g) => g.id === "about");
     // And from 2.1 the Discord, which What's new offered in a small post until then (round 12, 8).
     must(
       !!about && about.rows.map((r) => bare(r.href)).join(" ") === "/privacy /support /whats-new /about https://discord.gg/VzBYYUsNJ6" && about.rows.at(-1)?.label === en["settings.joinDiscord"],
@@ -2790,7 +2802,10 @@ await section(28, async () => {
       set.headings.length === 1 && set.headings[0] === en["settings.title"] && set.backButton && !set.back,
       `the screen is named once, in its bar, whose way back is the way the reader came (${set.headings.join(" | ")}${set.back ? `; a link to ${set.back}` : ""}${set.backButton ? "" : "; no back button"})`,
     );
+    await toPart("account");
     must(!(await page.locator("[data-sign-out]").count()), "and there is no Sign out with nobody signed in");
+    await go(page, "/settings/");
+    await page.waitForTimeout(700);
     await page.screenshot({ path: path.join(SHOTS, "settings-phone-signed-out.png") });
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
@@ -2799,7 +2814,7 @@ await section(28, async () => {
     // Signed in: the rows that differ, and one account screen as a phone draws it.
     const session = JSON.stringify({ access_token: "walk", token_type: "bearer", user: { id: "00000000-0000-4000-8000-000000000000", email: "reader@example.com", created_at: "2026-01-01T00:00:00Z", identities: [], user_metadata: {} } });
     const { ctx, page } = await open({ width: 390, height: 844, phone: true, set: { "sb-walk-auth-token": session } });
-    await go(page, "/settings/");
+    await go(page, "/settings/account/");
     await page.waitForFunction(() => document.querySelector("[data-sign-out]"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(900);
     const set = await groups(page);
@@ -2819,10 +2834,16 @@ await section(28, async () => {
       return { tick: !!tick, inLink: !!tick?.closest("a"), email: (sec?.textContent ?? "").includes("reader@example.com") };
     }, en["settings.accountInUse"]);
     must(inUse.tick && !inUse.inLink && inUse.email, `and above them the account in use, its address shown, marked ${en["settings.accountInUse"]} (${inUse.tick ? (inUse.inLink ? "the mark inside a link" : "marked") : "no mark"}${inUse.email ? "" : ", no address"})`);
-    const data = set.groups.find((g) => g.id === "data");
-    must(!!data && data.rows.map((r) => bare(r.href)).join(" ") === "/account/export /account/data#danger", "Data gains Delete account, which opens the danger zone");
     const last = set.groups.at(-1);
-    must(!!last && !last.heading && last.rows.length === 1 && bare(last.rows[0].href) === "/signout" && flat(last.rows[0].label) === en["common.signOut"], "and Sign out is the last row of the screen");
+    must(!!last && !last.heading && last.rows.length === 1 && bare(last.rows[0].href) === "/signout" && flat(last.rows[0].label) === en["common.signOut"], "and Sign out is the last row of Your account's page");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: path.join(SHOTS, "settings-account-phone-signed-in.png") });
+    await go(page, "/settings/data/");
+    await page.waitForTimeout(900);
+    const data = (await groups(page)).groups.find((g) => g.id === "data");
+    must(!!data && data.rows.map((r) => bare(r.href)).join(" ") === "/account/export /account/data#danger", "Data gains Delete account, which opens the danger zone");
+    await go(page, "/settings/");
+    await page.waitForTimeout(700);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: path.join(SHOTS, "settings-phone-signed-in.png") });
 

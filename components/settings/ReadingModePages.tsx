@@ -55,12 +55,12 @@ import { useScrollTicks } from "@/lib/ui/scrollTicks";
 import { forgetSweep, keepSweep, sweepKept } from "@/lib/ui/sweepKept";
 
 /** Wired to the reader's palette and the Plus gate. */
-export function ReadingModePages() {
+export function ReadingModePages({ swatches = false }: { swatches?: boolean } = {}) {
   const { theme, font } = useReaderPrefs();
   // The tap every picker shares, the palette the app is in (the check stands
   // there) and the app's one Plus answer (components/reader/usePalettePick.ts).
   const { pick, worn, allows, locked } = usePalettePick();
-  return <ModePages theme={theme} worn={worn} font={font} allows={allows} locked={locked} onPick={pick} />;
+  return <ModePages theme={theme} worn={worn} font={font} allows={allows} locked={locked} onPick={pick} swatches={swatches} />;
 }
 
 export function ModePages({
@@ -70,6 +70,7 @@ export function ModePages({
   allows,
   locked,
   onPick,
+  swatches = false,
 }: {
   theme: ReadingTheme;
   /** The palette the app is in, where the caller knows it (ModeTile says what it is for). */
@@ -79,6 +80,11 @@ export function ModePages({
   /** The gate has answered no: the paid pages say Purify Plus. */
   locked: boolean;
   onPick: (theme: ReadingTheme) => void;
+  /**
+   * Each look as a swatch of its ground under its name, not a page with John 1 in it (2.1, round 12, 7, his yes
+   * of 2026-12-20): on Settings, where the text size's preview is the one page of John 1 the screen shows.
+   */
+  swatches?: boolean;
 }) {
   const { t } = useTranslate();
   // The two earned by reading (1.9, rec 79, lib/reader/earned.ts): until
@@ -102,6 +108,7 @@ export function ModePages({
         aria-label={t("ui.readingMode")}
         className="set-mode-row"
         data-count={modes.length}
+        data-swatches={swatches || undefined}
         // What the release's tour lights for Settings (lib/whatsNew/tour.ts).
         data-tour="settings-panels"
       >
@@ -112,10 +119,10 @@ export function ModePages({
           if (progress && !progress.earned && theme !== mode.id) {
             const id = mode.id as keyof EarnedPalettes;
             return (
-              <GoalTile key={mode.id} mode={mode} progress={progress} open={goal === id} font={font} book={book} chapter={chapter} onToggle={() => setGoal(goal === id ? null : id)} />
+              <GoalTile key={mode.id} mode={mode} progress={progress} open={goal === id} font={font} book={book} chapter={chapter} swatch={swatches} onToggle={() => setGoal(goal === id ? null : id)} />
             );
           }
-          return <ModeTile key={mode.id} mode={mode} theme={theme} worn={worn} font={font} allows={allows} locked={locked} book={book} chapter={chapter} onPick={onPick} />;
+          return <ModeTile key={mode.id} mode={mode} theme={theme} worn={worn} font={font} allows={allows} locked={locked} book={book} chapter={chapter} onPick={onPick} swatch={swatches} />;
         })}
       </div>
       {/* What is left to read, each a door to it (build 95 note 27). */}
@@ -232,6 +239,7 @@ export function ModeTile({
   chapter,
   onPick,
   mark = true,
+  swatch = false,
 }: {
   mode: ReadingMode;
   theme: ReadingTheme;
@@ -250,6 +258,8 @@ export function ModeTile({
   chapter: string;
   onPick: (theme: ReadingTheme) => void;
   mark?: boolean;
+  /** A swatch of the look's ground, its ring saying it is on (ModePages, `swatches`). */
+  swatch?: boolean;
 }) {
   const { t } = useTranslate();
   const allowed = allows(mode.id);
@@ -262,8 +272,8 @@ export function ModeTile({
   const blurb = mode.blurbKey ? t(mode.blurbKey) : mode.blurb;
   return (
     <button type="button" aria-pressed={on} title={paid ? `${blurb}. Purify Plus.` : blurb} onClick={() => onPick(mode.id)} className="set-mode">
-      <ModePage palette={mode.id} font={font} book={book} chapter={chapter} />
-      {on ? (
+      <ModePage palette={mode.id} font={font} book={book} chapter={chapter} swatch={swatch} />
+      {on && !swatch ? (
         <span aria-hidden className="set-check set-mode-check">
           <Check size={10} strokeWidth={2.8} />
         </span>
@@ -289,6 +299,7 @@ export function GoalTile({
   book,
   chapter,
   onToggle,
+  swatch = false,
 }: {
   mode: ReadingMode;
   progress: { read: number; of: number };
@@ -297,11 +308,12 @@ export function GoalTile({
   book: string;
   chapter: string;
   onToggle: () => void;
+  swatch?: boolean;
 }) {
   const { t } = useTranslate();
   return (
     <button type="button" data-palette-goal={mode.id} aria-haspopup="dialog" aria-expanded={open} onClick={onToggle} className="set-mode set-mode-goal">
-      <ModePage palette={mode.id} font={font} book={book} chapter={chapter} />
+      <ModePage palette={mode.id} font={font} book={book} chapter={chapter} swatch={swatch} />
       <span className="set-mode-name">{mode.labelKey ? t(mode.labelKey) : mode.label}</span>
       <EarnMarks goal={mode.id as keyof EarnedPalettes} progress={progress} />
     </button>
@@ -324,12 +336,26 @@ export function ModePage({
   font,
   book,
   chapter,
+  swatch = false,
 }: {
   palette: ReadingTheme;
   font: ReaderFont;
   book: string;
   chapter: string;
+  /** The ground alone, with no page drawn on it (ModePages, `swatches`). */
+  swatch?: boolean;
 }) {
+  if (swatch) {
+    return (
+      <span
+        aria-hidden
+        className="set-mode-page set-mode-swatch"
+        data-palette={palette}
+        data-mock-allow="contrast palette"
+        data-mock-why="a swatch of one palette's own ground, whatever palette is on; the palette's name is the words under it"
+      />
+    );
+  }
   return (
     <span
       aria-hidden

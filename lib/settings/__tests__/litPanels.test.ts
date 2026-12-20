@@ -465,6 +465,6 @@ describe("the material", () => {
     expect(decls(".set-root:not([data-live]) .set-focus-card::after").transition).toBe("none");
     // And the screen sets the mark a frame after it is drawn.
     expect(code("components/settings/SettingsClient.tsx")).toMatch(/requestAnimationFrame\(\(\) => \{\s*frame = requestAnimationFrame\(\(\) => setLive\(true\)\);/);
-    expect(code("components/settings/SettingsClient.tsx")).toMatch(/<div className="set-root" data-live=\{live \? "" : undefined\}>/);
+    expect(code("components/settings/SettingsClient.tsx")).toMatch(/<div className="set-root" data-live=\{live \? "" : undefined\}[^>]*>/);
   });
 });

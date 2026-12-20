@@ -14,10 +14,16 @@
 // panels", on the page's tokens, so every palette carries it.
 
 import Link from "next/link";
-import type { CSSProperties, ReactNode, Ref } from "react";
+import { createContext, useContext, type CSSProperties, type ReactNode, type Ref } from "react";
 
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { cn } from "@/lib/cn";
+
+/**
+ * The name of the page a section stands on, where the page is one of Settings' parts (2.1, round 12, 7): the
+ * bar above says it, so the section that bears the same name does not say it again.
+ */
+export const PageNamed = createContext<string | null>(null);
 
 export function Section({
   id,
@@ -33,12 +39,14 @@ export function Section({
   hint?: ReactNode;
   children: ReactNode;
 }) {
+  const named = useContext(PageNamed);
+  const head = title && title !== named ? title : null;
   return (
     // scroll-mt clears the bar fixed to the top of a phone.
     <section id={id} className="mt-7 scroll-mt-24 first:mt-0">
-      {title ? <h2 className="set-h">{title}</h2> : null}
+      {head ? <h2 className="set-h">{head}</h2> : null}
       {hint ? <p className="set-hint">{hint}</p> : null}
-      <div className={cn("set-panel", (title || hint) && "mt-3")}>{children}</div>
+      <div className={cn("set-panel", (head || hint) && "mt-3")}>{children}</div>
     </section>
   );
 }

@@ -119,12 +119,12 @@ describe("the one Settings", () => {
     return [...source.slice(at, end).matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
   };
 
-  it("draws its groups in this order", () => {
-    const body = source.slice(source.indexOf("function Body()"), source.indexOf("export function SettingsClient"));
+  it("keeps its groups in this order, Reading on the page and a row for each of the rest (2.1, round 12, 7)", () => {
+    const body = source.slice(source.indexOf("function Body("), source.indexOf("export function SettingsClient"));
     const drawn = [...body.matchAll(/<((?:[A-Z][A-Za-z]*)?Section)\b/g)].map((m) => m[1]);
     expect(drawn).toEqual([
       "AccountSection",
-      "JournalSection", // 1.9, build 93 note 9: the journal and the Florilegium, here to be chosen
+      "SignOutSection", // on Your account's page, under it
       "SpaceSection",
       "TestersSection", // 1.8, admins alone: lib/onboarding/__tests__/testers.test.ts
       "Section", // Reading
@@ -133,18 +133,19 @@ describe("the one Settings", () => {
       "MotionSection",
       "Section", // Language
       "DiscordSection",
-      "WidgetSection",
       "DataSection",
       "StorageSection", // 1.9, the apps alone: what is kept on this device (lib/settings/__tests__/storageView.test.ts)
+      "WidgetSection", // with it, on On this device's page
       "AboutSection",
-      "SignOutSection",
     ]);
+    // Settings itself: the testers' group, Reading, motion, Discord, then the rows; each part on its own page.
+    expect(body).toMatch(/return \(\s*<>\s*\{testers\}\s*\{reading\}\s*\{motion\}\s*\{discord\}\s*<PartRows \/>\s*<\/>\s*\);/);
+    expect(body).toContain("if (part) return { account, space, prayers, calendar, language, data, storage, about }[part];");
   });
 
   it("opens every account screen from one row, and nothing twice", () => {
     // "/plan" for a reader who holds Plus or Pro alone: the door the phone's bar held as a pill until 2.1.
     expect(hrefsOf("AccountSection")).toEqual(["/signin?next=/settings", "/account/profile", "/plan", "/account/security", "/account/notifications"]);
-    expect(hrefsOf("JournalSection")).toEqual(["/journal", "/florilegium"]);
     expect(hrefsOf("DataSection")).toEqual(["/account/export", "/account/data#danger"]);
     expect(hrefsOf("AboutSection")).toEqual(["/privacy", "/support", "/whats-new", "/about", "/account/developer"]);
     expect(hrefsOf("SignOutSection")).toEqual(["/signout"]);
@@ -264,7 +265,8 @@ describe("the account's screens on a phone", () => {
 describe("the search", () => {
   it("opens each account screen where its row does", () => {
     const corpus = code("lib/search/buildCorpus.ts");
-    for (const href of ["/settings#account", "/account/profile", "/account/security", "/account/notifications", "/account/export"]) {
+    // Your account is a page of its own from 2.1 (round 12, 7).
+    for (const href of ["/settings/account", "/account/profile", "/account/security", "/account/notifications", "/account/export"]) {
       expect(corpus.includes(`href: "${href}"`), href).toBe(true);
     }
     // Notifications are not "on the Data tab" any more.
