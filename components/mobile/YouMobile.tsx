@@ -291,7 +291,7 @@ export function YouMobile() {
   // off the device in it, so they arrive together rather than one by one.
   if (reader.state === "unknown") {
     return (
-      <MobileShell header={<MobileHeader titleKey="nav.you" />} hero={hero}>
+      <MobileShell header={<MobileHeader titleKey="nav.you" streak={false} />} hero={hero}>
         {/* The lit card, the verse, the shelf, and the rows. */}
         <Skeleton weight="mid" rounded="rounded-[22px]" className="h-[178px] w-full" />
         <Skeleton weight="mid" rounded="rounded-[24px]" className="mt-6 h-[230px] w-full" />
@@ -305,7 +305,7 @@ export function YouMobile() {
   }
 
   return (
-    <MobileShell header={<MobileHeader titleKey="nav.you" />} hero={hero}>
+    <MobileShell header={<MobileHeader titleKey="nav.you" streak={false} />} hero={hero}>
       <PickUpCard rows={pickUp} />
 
       {/* What the reader is learning by heart: the one they chose, else the day's kept verse, else the way in
