@@ -44,7 +44,7 @@ describe("Discover's doors", () => {
   });
 
   it("lay the reader's order on the page before it is drawn, with the website's nonce", () => {
-    expect(DISCOVER).toMatch(/<script nonce=\{nonce\} suppressHydrationWarning dangerouslySetInnerHTML=\{\{ __html: orderPrepaint\(library\.map\(\(e\) => e\.href\)\) \}\} \/>[\s\S]{0,600}<DiscoverLibrary/);
+    expect(DISCOVER).toMatch(/<script nonce=\{nonce\} suppressHydrationWarning dangerouslySetInnerHTML=\{\{ __html: orderPrepaint\(library\.map\(\(e\) => e\.href\), entries\.map\(\(e\) => e\.href\)\) \}\} \/>[\s\S]{0,600}<DiscoverLibrary/);
     // The tiles take the pre-paint's style out as the list does, once they draw the same order.
     expect(read("components/discover/DoorTiles.tsx")).toMatch(/if \(orderKey === readOrder\(first\)\.join\("\\n"\)\) dropPrepaint\(\);/);
     expect(PAGE).toMatch(/const nonce = IS_STATIC_EXPORT \? undefined : \(\(await headers\(\)\)\.get\(NONCE_HEADER\) \?\? undefined\);/);

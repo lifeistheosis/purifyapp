@@ -92,13 +92,26 @@ const clearTicks = (page) => page.evaluate(() => (window.__ticks.length = 0));
 const lifted = (page) => page.evaluate(() => document.querySelector("[data-door-list] > [data-lifted]")?.dataset.door ?? null);
 const kept = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("purify:discover-order") ?? "null"));
 
+// From 2.1 (round 12, item 2) Discover stands as tiles, and Arrange sections turns them into the list a
+// door is held and moved in (components/discover/DiscoverLibrary.tsx): the walk opens that list.
 async function openDiscover(page) {
   await go(page, "/discover/");
+  await page.waitForSelector("[data-door-tiles] > [data-door]", { timeout: 30000 });
+  await page.waitForTimeout(800);
+  await page.locator("[data-arrange-open]").tap();
   await page.waitForSelector("[data-door-list] > [data-door]", { timeout: 30000 });
   await page.waitForTimeout(1200);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(200);
 }
+const gridOrder = (page) => page.evaluate(() => [...document.querySelectorAll("[data-door-tiles] > [data-door]")].map((li) => li.dataset.door));
+const gridShownOrder = (page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll("[data-door-tiles] > [data-door]")]
+      .map((li) => { const r = li.getBoundingClientRect(); return [li.dataset.door, Math.round(r.top), document.dir === "rtl" ? -r.left : r.left]; })
+      .sort((a, b) => a[1] - b[1] || a[2] - b[2])
+      .map(([id]) => id),
+  );
 
 /** Hold `id` for the hold, then move the finger by `dy` in steps, and let go. Returns what was seen. */
 async function holdAndMove(page, finger, id, dy, { step = 8, shot = null, beforeUp = null } = {}) {
@@ -135,7 +148,7 @@ async function walk() {
   const { ctx, page, finger } = await phone();
   await openDiscover(page);
   const first = await order(page);
-  must(first.length >= 11 && first[0] === "/saints", `the doors in the first order (${first.length})`);
+  must(first.length >= 10 && first[0] === "/saints", `the doors in the first order (${first.length})`);
   must((await page.evaluate(() => document.querySelector("[data-motion]")?.getAttribute("data-motion") ?? document.documentElement.dataset.motion)) !== "reduce", "motion is on");
 
   // A tap opens the door.
@@ -218,14 +231,14 @@ async function walk() {
   // The page loaded whole keeps the order, drawn from the first paint (the pre-paint), and moves nothing as the app starts.
   const want = await order(page);
   await page.reload({ waitUntil: "commit" });
-  await page.waitForSelector("[data-door-list] > [data-door]", { timeout: 30000 });
-  const firstPaint = await shownOrder(page);
+  await page.waitForSelector("[data-door-tiles] > [data-door]", { timeout: 30000 });
+  const firstPaint = await gridShownOrder(page);
   const styled = await page.evaluate(() => !!document.getElementById("door-order-prepaint"));
   await page.waitForTimeout(3000);
-  const afterStart = await shownOrder(page);
-  must(JSON.stringify(firstPaint) === JSON.stringify(want), `a page loaded whole shows the kept order from its first paint${styled ? " (by the pre-paint)" : ""}`);
+  const afterStart = await gridShownOrder(page);
+  must(JSON.stringify(firstPaint) === JSON.stringify(want), `a page loaded whole shows the kept order on its tiles from its first paint${styled ? " (by the pre-paint)" : ""}`);
   must(JSON.stringify(afterStart) === JSON.stringify(want), "and the same order once the app has started");
-  must(JSON.stringify(await order(page)) === JSON.stringify(want), "with the list's own markup in that order");
+  must(JSON.stringify(await gridOrder(page)) === JSON.stringify(want), "with the tiles' own markup in that order");
   must(!(await page.evaluate(() => !!document.getElementById("door-order-prepaint"))), "and the pre-paint's style taken out");
 
   // Reached by the router from Today: the kept order from the first frame.
@@ -234,15 +247,22 @@ async function walk() {
   await page.evaluate(() => {
     window.__firstSeen = null;
     const look = () => {
-      const lis = document.querySelectorAll("[data-door-list] > [data-door]");
+      const lis = document.querySelectorAll("[data-door-tiles] > [data-door]");
       if (lis.length && !window.__firstSeen) window.__firstSeen = [...lis].map((li) => li.dataset.door);
     };
     new MutationObserver(look).observe(document.body, { childList: true, subtree: true });
   });
   await go(page, "/discover/");
-  await page.waitForSelector("[data-door-list] > [data-door]");
+  await page.waitForSelector("[data-door-tiles] > [data-door]");
   await page.waitForTimeout(600);
-  must(JSON.stringify(await page.evaluate(() => window.__firstSeen)) === JSON.stringify(want), "reached from Today, the doors are drawn in the kept order from the first frame");
+  must(JSON.stringify(await page.evaluate(() => window.__firstSeen)) === JSON.stringify(want), "reached from Today, the tiles are drawn in the kept order from the first frame");
+
+  // Arrange sections turns the tiles into the list, at the top, Done above it; the sheet's arrows are under the list.
+  await page.locator("[data-arrange-open]").tap();
+  await page.waitForSelector("[data-door-list] > [data-door]");
+  await page.waitForTimeout(700);
+  must((await page.locator("[data-arrange-done]").count()) === 1 && (await page.evaluate(() => window.scrollY)) === 0, "Arrange sections turns the tiles into the list, at the top, with Done");
+  must(JSON.stringify(await order(page)) === JSON.stringify(want), "and the list is in the order the tiles were");
 
   // The arrange sheet: Move down, said aloud, one click; the original order back.
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -277,6 +297,16 @@ async function walk() {
   must((await page.locator('[role="dialog"] [data-arrange-restore]').count()) === 0, "and the button goes with nothing left to restore");
   must((await page.evaluate(() => document.querySelector('[role="status"].sr-only')?.textContent)) === "The original order is back.", "said aloud");
   await page.screenshot({ path: path.join(SHOTS, "390-6-sheet-restored.png") });
+  // Done turns the list back into the tiles, in the order now kept, at the top.
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(500);
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await page.locator("[data-arrange-done]").tap();
+  await page.waitForSelector("[data-door-tiles] > [data-door]");
+  await page.waitForTimeout(700);
+  must((await page.locator("[data-door-list]").count()) === 0 && (await page.evaluate(() => window.scrollY)) === 0, "Done turns the list back into the tiles, at the top");
+  must(JSON.stringify(await gridShownOrder(page)) === JSON.stringify(first), "in the order now kept (the original, restored)");
+  await page.screenshot({ path: path.join(SHOTS, "390-7-tiles-again.png") });
   await ctx.close();
 }
 

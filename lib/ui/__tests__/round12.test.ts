@@ -332,14 +332,14 @@ describe("2. Discover on one screen", () => {
   });
 
   it("each tile is its picture and its name, two across, with no line under it", () => {
-    expect(tiles).toContain('<ul data-door-grid="" className="grid grid-cols-2 gap-3">');
+    expect(tiles).toContain('<ul data-door-tiles="" className="grid grid-cols-2 gap-3">');
     expect(tiles).toContain('className="dark-island relative block aspect-[16/9] overflow-hidden rounded-[16px] bg-night-soft"');
     // Never an empty box while its picture comes: the tiny preview, blurred, under it.
     expect(tiles).toMatch(/door\.preview \? \(\s*<span aria-hidden className="absolute inset-0 scale-110 bg-cover bg-center blur-md"/);
     expect(tiles).not.toMatch(/\bline\b\??:/);
     // In the reader's own order, laid before the first paint by the list's own script.
     expect(tiles).toMatch(/useSyncExternalStore\(subscribeOrder, \(\) => readOrder\(first\)\.join\("\\n"\), \(\) => firstKey\)/);
-    expect(read("lib/discover/doorOrder.ts")).toContain("[data-door-grid]>[data-door=");
+    expect(read("lib/discover/doorOrder.ts")).toContain("[data-door-tiles]>[data-door=");
   });
 
   it("Arrange sections turns the tiles into today's list to move them, and Done back, in the house's motion", () => {
@@ -350,6 +350,7 @@ describe("2. Discover on one screen", () => {
     expect(library).toContain('{t("discover.arrange")}');
     // The list holds only the tiles' doors: the two rows always close the page, so a move there would change nothing.
     expect(discover).toMatch(/doors=\{library\.map\(\(e, i\) => \(\{\s*id: e\.href,/);
-    expect(discover).toContain("orderPrepaint(library.map((e) => e.href))");
+    // The computer's grid holds every door, so the script lays its order from all of them.
+    expect(discover).toContain("orderPrepaint(library.map((e) => e.href), entries.map((e) => e.href))");
   });
 });

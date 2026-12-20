@@ -150,22 +150,29 @@ export function subscribeOrder(onChange: () => void): () => void {
  * runs it (React draws a <script> that does not run), and does not need it:
  * the list reads the order itself before it is drawn.
  *
- * The computer's grid of the same doors (components/discover/DoorGrid.tsx,
- * 2.0) takes the same order from the same style, by its own mark.
+ * The phone's tiles (components/discover/DoorTiles.tsx, 2.1) take the list's
+ * order by their own mark. The computer's grid (components/discover/DoorGrid.tsx,
+ * 2.0) holds every door, the two for a newcomer too, so it takes its own order
+ * of all of them (`grid`), merged as readOrder merges it: neither moves when
+ * the app starts.
  *
  * ES5 and no imports, as lib/ui/motionPrepaint.ts and
  * lib/platform/storePrepaint.ts are.
  */
-export function orderPrepaint(first: readonly string[]): string {
+export function orderPrepaint(first: readonly string[], grid: readonly string[] = first): string {
   const doors = JSON.stringify(first).replace(/</g, "\\u003c");
+  const all = JSON.stringify(grid).replace(/</g, "\\u003c");
   return [
     "(function(){try{",
-    `var f=${doors},r=localStorage.getItem(${JSON.stringify(ORDER_KEY)});`,
+    `var f=${doors},g=${all},r=localStorage.getItem(${JSON.stringify(ORDER_KEY)});`,
     "if(!r)return;var s=JSON.parse(r);if(!Array.isArray(s)||!s.length)return;",
-    "var seen={},o=[],i,id;",
+    "var m=function(f){var seen={},o=[],i,id;",
     "for(i=0;i<s.length;i++){id=s[i];if(typeof id==='string'&&f.indexOf(id)>-1&&!seen[id]){seen[id]=1;o.push(id);}}",
     "for(i=0;i<f.length;i++){if(!seen[f[i]])o.splice(Math.min(i,o.length),0,f[i]);}",
-    "var css='';for(i=0;i<o.length;i++)css+='[data-door-list]>[data-door=\"'+o[i]+'\"]{order:'+i+'}[data-door-grid]>[data-door=\"'+o[i]+'\"]{order:'+i+'}';",
+    "return o;};",
+    "var a=m(f),b=m(g),css='',i;",
+    "for(i=0;i<a.length;i++)css+='[data-door-list]>[data-door=\"'+a[i]+'\"]{order:'+i+'}[data-door-tiles]>[data-door=\"'+a[i]+'\"]{order:'+i+'}';",
+    "for(i=0;i<b.length;i++)css+='[data-door-grid]>[data-door=\"'+b[i]+'\"]{order:'+i+'}';",
     `var el=document.createElement('style');el.id=${JSON.stringify(PREPAINT_ID)};el.textContent=css;document.head.appendChild(el);`,
     "}catch(e){}})();",
   ].join("");

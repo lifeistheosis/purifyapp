@@ -27,7 +27,7 @@ export type TileDoor = {
  * each page says at its top.
  *
  * In the reader's own order, kept on the device (lib/discover/doorOrder.ts) and laid on the tiles
- * before the first paint by the same small script the list has ([data-door-grid]). A tile is not
+ * before the first paint by the same small script the list has ([data-door-tiles]). A tile is not
  * moved here: a hold and a drag across two columns is another hand than a list's. Arrange sections
  * turns the tiles into today's list, where a section is held and moved (./DiscoverLibrary.tsx).
  */
@@ -43,7 +43,7 @@ export function DoorTiles({ doors }: { doors: TileDoor[] }) {
   }, [orderKey, first]);
 
   return (
-    <ul data-door-grid="" className="grid grid-cols-2 gap-3">
+    <ul data-door-tiles="" className="grid grid-cols-2 gap-3">
       {orderKey.split("\n").map((href, i) => {
         const door = byHref.get(href);
         if (!door) return null;
@@ -65,7 +65,7 @@ export function DoorTiles({ doors }: { doors: TileDoor[] }) {
                 />
                 <span aria-hidden className="absolute inset-x-0 bottom-0 h-[75%] bg-gradient-to-t from-night-deep via-night-deep/75 to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 flex items-end gap-1.5 px-3 pb-2.5">
-                  <span className="relative min-w-0 font-heading text-[16px] font-bold leading-[1.15] text-paper">
+                  <span data-tile-name="" className="relative min-w-0 font-heading text-[16px] font-bold leading-[1.15] text-paper">
                     {door.title}
                     {door.badge}
                   </span>

@@ -1373,12 +1373,13 @@ await section(20, async () => {
   // sentence, the History band and the reading-room card left the screen;
   // the search field and the Reading and Walkthroughs tiles came.
   // 2.1 (the fifty, 10): the search field left Discover; the bar's search is its one search.
+  // 2.1 (round 12, 2): the doors are tiles and the newcomer's two are rows, all by name alone.
   const discover = await read(page, "/discover/", [
     "discover.tile.saints", "discover.tile.reading", "discover.tile.history", "discover.tile.councils",
-    "discover.tile.theology", "discover.tile.calendar", "nav.discoverMenu.walkthroughs", "discover.tile.start", "discover.tile.startBlurb",
-    "discover.tile.parishes", "discover.tile.parishesBlurb", "nav.shop", "nav.community",
+    "discover.tile.theology", "discover.tile.calendar", "nav.discoverMenu.walkthroughs", "discover.tile.start",
+    "discover.tile.parishes", "nav.shop", "nav.community",
   ]);
-  must(discover.of >= 12 && discover.greek.length === discover.of, `Discover: ${discover.greek.length} of ${discover.of} lines are in Greek`);
+  must(discover.of >= 11 && discover.greek.length === discover.of, `Discover: ${discover.greek.length} of ${discover.of} lines are in Greek`);
   must(discover.english.length === 0, `and none is still in English${discover.english.length ? ": " + discover.english.join(", ") : ""}`);
 
   // 1.7: the reading room is rows of covers (the owner's note 18): their
@@ -2252,8 +2253,9 @@ await section(25, async () => {
   const tiles = await page.evaluate(() => [...document.querySelectorAll('[data-route-content] a[href]')].map((a) => [a.getAttribute("href").replace(/\/$/, ""), (a.textContent ?? "").replace(/\s+/g, " ").trim()]));
   const tile = (href) => tiles.find(([h]) => h === href)?.[1] ?? "";
   // 1.8: the tiles are a gallery's bands, each its name and then its line,
-  // so a band's words start with its name.
-  must(tile("/shop").startsWith(words["nav.shop"]) && tile("/community").startsWith(words["nav.community"]), `Discover has a ${tile("/shop").slice(0, 40) || "(no)"} band and a ${tile("/community").slice(0, 40) || "(no)"} band`);
+  // so a band's words start with its name. 2.1 (round 12, 2): a tile is its
+  // picture and its name alone.
+  must(tile("/shop").startsWith(words["nav.shop"]) && tile("/community").startsWith(words["nav.community"]), `Discover has a ${tile("/shop").slice(0, 40) || "(no)"} tile and a ${tile("/community").slice(0, 40) || "(no)"} tile`);
   must(!tiles.some(([h]) => h === "/account"), "and no longer ends on a Settings row");
   await page.screenshot({ path: path.join(SHOTS, "discover-tiles-phone.png"), fullPage: true });
   // The bands' start corners are as dark as their shade (the owner's build
@@ -2266,7 +2268,33 @@ await section(25, async () => {
   // band's own picture read 12 while the corner, drawn six times over,
   // showed no line at all. components/ui/GalleryBand.tsx and .band-picture
   // in globals.css; lib/ui/__tests__/galleryBand.test.ts holds the source.
+  //
+  // 2.1 (round 12, 2): the doors are tiles, shaded from the bottom, and the
+  // bands stand in Arrange sections' list. So the tiles' bottom corners are
+  // read the same way first, where their shade is, then the bands' start
+  // corners in the list.
   try {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page
+      .waitForFunction(() => [...document.querySelectorAll("[data-door-tiles] img")].slice(0, 4).every((img) => img.complete && img.naturalWidth > 0), null, { timeout: 10000 })
+      .catch(() => {});
+    await page.waitForTimeout(300);
+    const tileCorners = [];
+    for (const href of ["/saints", "/reading", "/history", "/councils"]) {
+      const lift = await cornerLift(page, `[data-door-tiles] > [data-door="${href}"] a > span`, ["bottom-start", "bottom-end"]);
+      tileCorners.push({ href, lift: lift.lift, most: lift.most });
+    }
+    must(
+      tileCorners.length === 4 && tileCorners.every((c) => c.lift <= 6),
+      `the tiles' bottom corners are as dark as their shade, with no line of the picture round them (${tileCorners.map((c) => `${c.href} ${c.lift} (${Math.round(c.most)} at its lightest)`).join(", ")} levels over the tile inside along the curve)`,
+    );
+  } catch (e) {
+    must(false, `the tiles' corners could not be measured: ${firstLine(e)}`);
+  }
+  try {
+    await page.tap("[data-arrange-open]");
+    await page.waitForFunction(() => document.querySelectorAll("[data-door-list] > [data-door]").length >= 10, null, { timeout: 10000 });
+    await page.waitForTimeout(600);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page
       .waitForFunction(() => [...document.querySelectorAll("[data-route-content] a.press-card[href] img")].slice(0, 4).every((img) => img.complete && img.naturalWidth > 0), null, { timeout: 10000 })
@@ -7044,58 +7072,91 @@ await section(45, async () => {
     .map((code) => [code, PHONE[code] ?? code, named.of(code) ?? code]);
   const words = (code) => JSON.parse(fs.readFileSync(path.resolve(`lib/i18n/messages/${code}.json`), "utf8"));
   const en = words("en");
-  // Every band's line, found by its clamp, so a renamed class cannot hide one.
-  const lines = (page) =>
+  // 2.1 (round 12, 2): the first screen is the tiles, each its picture and its name, and the
+  // bands stand in Arrange sections' list. Each is read as a phone shows it. Until this, the
+  // bands were found as `li > a[href]`: from 2.0 that was the computer's grid, hidden on a
+  // phone and so never cut, while the phone's own list (`li > div > a`) went unread.
+  // Every tile's name, whole: inside its tile, and no word wider than its box.
+  const names = (page) =>
     page.evaluate(() =>
-      [...document.querySelectorAll("[data-route-content] li > a[href]")].map((a) => {
-        const line = [...a.querySelectorAll("span")].find((s) => !["none", ""].includes(getComputedStyle(s).webkitLineClamp));
-        return { href: a.getAttribute("href") ?? "", text: (line?.textContent ?? "").trim(), cut: !line || line.scrollHeight > line.clientHeight };
+      [...document.querySelectorAll("[data-door-tiles] > [data-door]")].map((li) => {
+        const box = li.querySelector("a > span")?.getBoundingClientRect();
+        const name = li.querySelector("[data-tile-name]");
+        const r = name?.getBoundingClientRect();
+        const whole = !!box && !!r && box.width > 0 && r.width > 0 && r.top >= box.top + 2 && r.left >= box.left + 1.5 && r.right <= box.right - 1.5 && name.scrollWidth <= name.clientWidth + 1;
+        return { href: li.dataset.door ?? "", text: (name?.textContent ?? "").trim(), cut: !whole };
       }),
     );
-  // As Android draws the bands: every stand-in out of their fonts. It answers
+  // Every band's line in the list, found by its clamp, so a renamed class cannot hide one.
+  const lines = (page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("[data-door-list] > [data-door] a[href]")]
+        .filter((a) => a.getBoundingClientRect().width > 0)
+        .map((a) => {
+          const line = [...a.querySelectorAll("span")].find((s) => !["none", ""].includes(getComputedStyle(s).webkitLineClamp));
+          return { href: a.getAttribute("href") ?? "", text: (line?.textContent ?? "").trim(), cut: !line || line.scrollHeight > line.clientHeight };
+        }),
+    );
+  // As Android draws them: every stand-in out of their fonts. It answers
   // how many of their words still have one, which must be none.
-  const asAndroid = (page) =>
-    page.evaluate(() => {
-      const words = [...document.querySelectorAll("[data-route-content] li > a[href] :is(h2, h3, span)")];
+  const asAndroid = (page, scope) =>
+    page.evaluate((scope) => {
+      const words = [...document.querySelectorAll(`${scope} :is(h2, h3, span)`)];
       for (const el of words) {
         el.style.fontFamily = getComputedStyle(el).fontFamily.split(",").map((f) => f.trim()).filter((f) => !/Fallback"?$/.test(f)).join(", ");
       }
       return words.filter((el) => getComputedStyle(el).fontFamily.includes("Fallback")).length;
-    });
+    }, scope);
   const errors = [];
   for (const [code, locale, name] of LANGS) {
     const { ctx, page, errors: own } = await open({ width: 360, height: 800, phone: true, locale });
     await go(page, "/discover/");
-    // In its language: the root says so, and the Saints band wears its word.
+    // In its language: the root says so, and the Saints tile wears its word.
     const saints = { ...en, ...words(code) }["discover.tile.saints"];
     const ready = await page
-      .waitForFunction(([c, w]) => document.documentElement.lang === c && document.querySelector('[data-route-content] li > a[href="/saints/"] :is(h2, h3)')?.textContent?.trim() === w, [code, saints], { timeout: 20000 })
+      .waitForFunction(([c, w]) => document.documentElement.lang === c && document.querySelector('[data-door-tiles] > [data-door="/saints"] [data-tile-name]')?.textContent?.trim() === w, [code, saints], { timeout: 20000 })
       .then(() => true, () => false);
     // A script's faces are asked for once its words are drawn.
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
     await page.evaluate(() => document.fonts.ready);
     const cut = [];
+    let tiles = 0;
     let bands = 0;
     let stuck = 0;
-    for (const android of [false, true]) {
-      if (android) {
-        stuck = await asAndroid(page);
-        await page.waitForTimeout(150);
-        await page.evaluate(() => document.fonts.ready);
+    // Read at 360px and 390px, as drawn here and then as Android draws it.
+    const both = async (scope, read, shot) => {
+      let most = 0;
+      for (const android of [false, true]) {
+        if (android) {
+          stuck += await asAndroid(page, scope);
+          await page.waitForTimeout(150);
+          await page.evaluate(() => document.fonts.ready);
+        }
+        for (const width of [360, 390]) {
+          await page.setViewportSize({ width, height: 800 });
+          await page.waitForTimeout(150);
+          const got = await read(page);
+          most = Math.max(most, got.length);
+          for (const l of got) if (l.cut) cut.push(`${bare(l.href)} at ${width}px${android ? " as Android draws it" : ""} ("${l.text}")`);
+          if (!android && width === 360 && ["de", "ru", "ka"].includes(code)) await page.screenshot({ path: path.join(SHOTS, `discover-${shot}-${code}-360.png`), fullPage: true });
+        }
       }
-      for (const width of [360, 390]) {
-        await page.setViewportSize({ width, height: 800 });
-        await page.waitForTimeout(150);
-        const got = await lines(page);
-        bands = Math.max(bands, got.length);
-        for (const l of got) if (l.cut) cut.push(`${bare(l.href)} at ${width}px${android ? " as Android draws it" : ""} ("${l.text}")`);
-        if (!android && width === 360 && ["de", "ru", "ka"].includes(code)) await page.screenshot({ path: path.join(SHOTS, `discover-lines-${code}-360.png`), fullPage: true });
-      }
-    }
+      return most;
+    };
+    tiles = await both("[data-door-tiles]", names, "tiles");
+    // Arrange sections: the list of bands, each its name and its line.
+    await page.setViewportSize({ width: 360, height: 800 });
+    const listed = await page
+      .tap("[data-arrange-open]")
+      .then(() => page.waitForFunction(() => document.querySelectorAll("[data-door-list] > [data-door]").length >= 10, null, { timeout: 10000 }))
+      .then(() => true, () => false);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(300);
+    if (listed) bands = await both("[data-door-list]", lines, "lines");
     must(
-      ready && bands >= 11 && stuck === 0 && cut.length === 0,
-      `${name}: every band's line is whole at 360px and 390px, as drawn here and as Android draws it (${bands} bands)${ready ? "" : `; Discover never came up in ${name}`}${stuck ? `; ${stuck} kept a stand-in font` : ""}${cut.length ? `; cut: ${cut.join("; ")}` : ""}`,
+      ready && listed && tiles >= 10 && bands >= 10 && stuck === 0 && cut.length === 0,
+      `${name}: every tile's name and every band's line is whole at 360px and 390px, as drawn here and as Android draws it (${tiles} tiles, ${bands} bands)${ready ? "" : `; Discover never came up in ${name}`}${listed ? "" : "; Arrange sections never showed the list"}${stuck ? `; ${stuck} kept a stand-in font` : ""}${cut.length ? `; cut: ${cut.join("; ")}` : ""}`,
     );
     errors.push(...own.map((e) => `${name}: ${e}`));
     await ctx.close();

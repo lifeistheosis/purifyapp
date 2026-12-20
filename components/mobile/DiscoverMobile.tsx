@@ -286,7 +286,7 @@ export function DiscoverMobile({ nonce }: { nonce?: string } = {}) {
           doors={entries.map((e) => ({ href: e.href, title: e.label, line: e.blurb, picture: e.picture, focus: e.focus }))}
           bands={
             <>
-              <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: orderPrepaint(library.map((e) => e.href)) }} />
+              <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: orderPrepaint(library.map((e) => e.href), entries.map((e) => e.href)) }} />
               {/* Discover on one screen (2.1, round 12, item 2, his yes of 2026-12-20): the library's doors as
                   tiles, names only; the two doors for a newcomer as quiet rows; Arrange sections turns the
                   tiles into today's list to move them, and Done back (components/discover/DiscoverLibrary.tsx). */}

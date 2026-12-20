@@ -194,6 +194,34 @@ describe("the order before the first paint", () => {
     }
   });
 
+  it("lays the phone's tiles their own order, and the computer's grid of every door its own (2.1, round 12, 2)", () => {
+    // The tiles hold the library's doors; the two for a newcomer stand under them as rows,
+    // while the computer's grid holds all twelve. Each is laid as readOrder will draw it.
+    const tiles = FIRST.filter((id) => id !== "/start" && id !== "/parishes");
+    const read = (css: string, mark: string) => {
+      const order: string[] = [];
+      for (const [, id, n] of css.matchAll(new RegExp(`\\[${mark}\\]>\\[data-door="([^"]+)"\\]\\{order:(\\d+)\\}`, "g"))) order[Number(n)] = id;
+      return order;
+    };
+    const cases: string[][] = [
+      ["/reading", "/saints", "/history"],
+      ["/start", "/community", "/saints"],
+      ["/parishes", ...tiles.slice().reverse()],
+      tiles.filter((id) => id !== "/walkthroughs"),
+    ];
+    for (const kept of cases) {
+      const added: { textContent: string }[] = [];
+      vm.runInNewContext(orderPrepaint(tiles, FIRST), {
+        localStorage: { getItem: (k: string) => (k === ORDER_KEY ? JSON.stringify(kept) : null) },
+        document: { createElement: () => ({ id: "", textContent: "" }), head: { appendChild: (el: { textContent: string }) => added.push(el) } },
+      });
+      const css = added[0].textContent;
+      expect(read(css, "data-door-tiles"), JSON.stringify(kept)).toEqual(mergeOrder(tiles, kept));
+      expect(read(css, "data-door-list"), JSON.stringify(kept)).toEqual(mergeOrder(tiles, kept));
+      expect(read(css, "data-door-grid"), JSON.stringify(kept)).toEqual(mergeOrder(FIRST, kept));
+    }
+  });
+
   it("draws nothing of its own when nothing, or nothing readable, is kept", () => {
     expect(paint(FIRST, null).css).toBeNull();
     expect(paint(FIRST, "not json").css).toBeNull();
