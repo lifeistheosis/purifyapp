@@ -6,7 +6,8 @@ import { describe, expect, it } from "vitest";
 /**
  * The prayers' small marks: the arrow at the end of a Pray now row or of a
  * row in the prayer book's index, and a closed chapter's numeral in the
- * prayer book. Small as they are, they are words a reader sees, and the
+ * prayer book (gone in 2.1, round 12, 6: the chapters stand by name, held
+ * here at the same share). Small as they are, they are words a reader sees, and the
  * guardrail holds them to 4.5:1 on every palette. They were written at 35 and
  * 40 percent of the ink, under every palette's lift, and the Themes chat's
  * sweep measured them at 3.21:1 and 3.83:1 on True black (docs/1.9-build/
@@ -38,11 +39,14 @@ describe("the prayers' small marks", () => {
     }
   });
 
-  it("draws a chapter's numeral, closed or open, at a share the palettes lift", () => {
-    const shares = /isOpen \? "text-paper\/(\d+)" : "text-paper\/(\d+)"/.exec(read("components/prayers/PrayerBookContents.tsx"));
-    expect(shares, "the numeral's two shares").not.toBeNull();
-    const [, open, closed] = shares!.map(Number);
-    expect(open).toBeGreaterThanOrEqual(HELD);
-    expect(closed).toBeGreaterThanOrEqual(HELD);
+  it("draws a chapter's name, closed or open, at a share the palettes lift; its numeral is gone", () => {
+    const book = read("components/prayers/PrayerBookContents.tsx");
+    expect(book).not.toContain("{chapter.numeral}");
+    // The open chapter's name in the full ink ("text-paper"), the shut one's at a share.
+    const shares = /isOpen \? "text-paper(?:\/(\d+))?" : "text-paper\/(\d+)"/.exec(book);
+    expect(shares, "the name's two shares").not.toBeNull();
+    const [, open = "100", closed] = shares!;
+    expect(Number(open)).toBeGreaterThanOrEqual(HELD);
+    expect(Number(closed)).toBeGreaterThanOrEqual(HELD);
   });
 });

@@ -7766,13 +7766,17 @@ await section(48, async () => {
         const leaf = document.getElementById(b?.getAttribute("aria-controls") ?? "");
         return {
           id: s.getAttribute("data-chapter"),
-          numeral: b?.querySelector("span[aria-hidden]")?.textContent?.trim() ?? null,
           open: b?.getAttribute("aria-expanded") === "true",
           says: (b?.innerText ?? "").replace(/\s+/g, " ").trim(),
           top: Math.round(b?.getBoundingClientRect().top ?? -1),
           height: Math.round(leaf?.getBoundingClientRect().height ?? -1),
           inert: !!leaf?.hasAttribute("inert"),
-          rows: leaf ? [...leaf.querySelectorAll("a")].map((a) => ({ href: a.getAttribute("href"), text: a.innerText.replace(/\s+/g, " ").trim(), lit: a.hasAttribute("data-lit"), leader: Math.round(a.querySelector(".book-leader")?.getBoundingClientRect().width ?? -1), plate: a.querySelector("img")?.getAttribute("src") ?? null })) : [],
+          rows: leaf ? [...leaf.querySelectorAll("a")].map((a) => ({ href: a.getAttribute("href"), text: a.innerText.replace(/\s+/g, " ").trim(), lit: a.hasAttribute("data-lit"), ornament: !!a.querySelector(".book-leader"), end: (() => {
+            // How far the length stands from the chevron: at the row's end, nothing between them but the gap.
+            const l = a.querySelector("[data-book-length]")?.getBoundingClientRect();
+            const v = a.querySelector("svg")?.getBoundingClientRect();
+            return l && v ? Math.round(Math.max(v.left - l.right, l.left - v.right)) : null;
+          })(), plate: a.querySelector("img")?.getAttribute("src") ?? null })) : [],
           planned: leaf?.querySelector("p")?.innerText?.replace(/\s+/g, " ").trim() ?? null,
         };
       }),
@@ -7829,9 +7833,14 @@ await section(48, async () => {
     must(t.every((x) => x.past3x !== null && x.past3x <= 1.4), `${w}: no icon drawn more than 1.4 times past its own pixels on a phone at 3x (${t.map((x) => x.past3x?.toFixed(2)).join(", ")})`);
     if (size.width === 390) await page.screenshot({ path: path.join(SHOTS, "prayers-practices-390.png") });
 
-    // The prayer book: I to IV, the daily rule open, the rest shut and naming what is in them.
+    // The prayer book: its chapters by name (2.1, round 12, 6: no numeral before them), the daily rule open, the rest
+    // shut and naming what is in them.
     const c = await chapters(page);
-    must(c.map((x) => `${x.numeral} ${x.id}`).join(", ") === "I daily, II daily-life, III church-year, IV devotional", `${w}: one book, its chapters I to IV (${c.map((x) => `${x.numeral} ${x.id}`).join(", ")})`);
+    const chapterNames = ["prayers.category.daily", "prayers.category.dailyLife", "saints.theChurchYear", "prayers.category.devotional"].map((k) => en[k]);
+    must(
+      c.map((x) => x.id).join(", ") === "daily, daily-life, church-year, devotional" && c.every((x, i) => x.says.startsWith(chapterNames[i])),
+      `${w}: one book, its chapters by name with no numeral before them (${c.map((x) => x.says.slice(0, 26)).join(" | ")})`,
+    );
     must(c.map((x) => x.open).join(" ") === "true false false false" && c.slice(1).every((x) => x.inert && x.height === 0), `${w}: the daily rule open at first, the others shut and out of reach (${c.map((x) => `${x.id} ${x.open ? "open" : "shut"} ${x.height}px${x.inert ? " inert" : ""}`).join(", ")})`);
     const daily = c[0]?.rows ?? [];
     must(
@@ -7839,8 +7848,13 @@ await section(48, async () => {
       `${w}: the daily rule's page: its prayers, then Today's prayer (${daily.map((r) => bare(r.href)).join(", ")})`,
     );
     must(
-      daily.slice(0, 5).every((r) => r.leader >= 14) && daily[0]?.text.includes(min(8)) && daily[1]?.text.includes(min(5)) && daily[4]?.text.includes(en["notFound.todaysPrayer"]),
-      `${w}: each prayer run by a dotted leader to its length, "${en["prayers.rule.morning.title"]} ... ${min(8)}" (leaders ${daily.map((r) => r.leader).join(", ")})`,
+      daily.slice(0, 5).every((r) => !r.ornament) &&
+        daily.slice(0, 4).every((r) => r.end !== null && r.end <= 12) &&
+        daily[4]?.end === null &&
+        daily[0]?.text.includes(min(8)) &&
+        daily[1]?.text.includes(min(5)) &&
+        daily[4]?.text.includes(en["notFound.todaysPrayer"]),
+      `${w}: each prayer its name and its length, a quiet figure at the row's end with no dotted leader, "${en["prayers.rule.morning.title"]}  ${min(8)}" (from the chevron ${daily.map((r) => r.end).join(", ")})`,
     );
     // Each thing once (2.0): the Hours, the Akathists and the Jesus Prayer stand above the book, never in it.
     const inBook = c.flatMap((x) => x.rows.map((r) => bare(r.href)));

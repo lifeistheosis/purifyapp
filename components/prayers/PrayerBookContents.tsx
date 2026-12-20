@@ -19,10 +19,12 @@ import { canMoveInPage, movePage } from "@/lib/ui/inPageMove";
 /**
  * The prayer book on a phone (1.8, note 72): the owner's pick of r3-26, "C,
  * one prayer book" (Homebase/boards/purify-master/variants/
- * r3-26-prayers-practices). One card, its chapters I to IV (lib/prayers/
- * book.ts) opening one at a time onto a page of their prayers, each run to its
- * length by a dotted leader, read like a printed book's contents. The daily
- * rule is open at first. A shut chapter names what is in it, so the whole
+ * r3-26-prayers-practices). One card, its four chapters by name (lib/prayers/
+ * book.ts) opening one at a time onto a page of their prayers, each its name
+ * and its length as a quiet figure at the row's end. Until 2.1 the chapters
+ * stood under numerals, I to IV, and a dotted leader ran each prayer to its
+ * length, a printed book's ornament where the app's rows are plain (round 12,
+ * 6, his yes of 2026-12-20). The daily rule is open at first. A shut chapter names what is in it, so the whole
  * book can be looked over without opening anything; the line under each
  * prayer stays on its own page, and what is planned is named at a page's
  * foot.
@@ -204,9 +206,9 @@ export function PrayerBookContents({
             <ul>
               {chapter.lines.map((line) =>
                 line.kind === "prayer" ? (
-                  <Leader key={line.rule.id} href={line.rule.href} title={name(line)} length={line.rule.estimatedMinutes ? tn("prayers.approxMin", line.rule.estimatedMinutes) : null} />
+                  <PrayerLine key={line.rule.id} href={line.rule.href} title={name(line)} length={line.rule.estimatedMinutes ? tn("prayers.approxMin", line.rule.estimatedMinutes) : null} />
                 ) : line.kind === "today" ? (
-                  <Leader key="today" href={line.href} title={name(line)} length={null} />
+                  <PrayerLine key="today" href={line.href} title={name(line)} length={null} />
                 ) : line.kind === "hours" ? (
                   <IconRow
                     key="hours"
@@ -273,12 +275,6 @@ function Chapter({
             isOpen ? "pb-2.5" : "pb-3.5",
           )}
         >
-          <span
-            aria-hidden
-            className={cn("w-[22px] shrink-0 font-serif text-[15px] font-medium italic leading-[22px]", isOpen ? "text-paper/70" : "text-paper/45")}
-          >
-            {chapter.numeral}
-          </span>
           <span className="min-w-0 flex-1">
             <span className={cn("block text-[17.5px] leading-[22px]", isOpen ? "text-paper" : "text-paper/93")}>{t(chapter.nameKey)}</span>
             {isOpen ? null : (
@@ -300,19 +296,18 @@ function Chapter({
   );
 }
 
-/** A prayer on the page: its name, a dotted leader and its length. */
-function Leader({ href, title, length }: { href: string; title: string; length: string | null }) {
+/** A prayer on the page: its name, and its length as a quiet figure at the row's end. */
+function PrayerLine({ href, title, length }: { href: string; title: string; length: string | null }) {
   return (
     <li>
       <Link
         href={href}
         className="flex min-h-11 items-center gap-2 rounded-[12px] px-3 py-2.5 transition-colors duration-150 hover:bg-paper/[0.04] active:bg-paper/[0.06] motion-reduce:transition-none"
       >
-        {/* The leader and the length sit on the name's last line. */}
+        {/* The length sits on the name's last line. */}
         <span className="flex min-w-0 flex-1 items-baseline-last gap-2">
-          <span className="min-w-0 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>
-          <span aria-hidden className="book-leader h-1 min-w-3.5 flex-1" />
-          {length ? <span className="shrink-0 font-sans text-[12.5px] tabular-nums text-paper/55">{length}</span> : null}
+          <span className="min-w-0 flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>
+          {length ? <span data-book-length="" className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">{length}</span> : null}
         </span>
         <ChevronRight size={13} className="shrink-0 text-paper/34 rtl:-scale-x-100" />
       </Link>
