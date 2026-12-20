@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-20
 
+- 00:37 · Suggestions · Round 12, his answers to all twenty (recorded in his words in `round-12.md`): yes to 1, 2, 4, 5, 6, 8, 9, 14, 15, 16, 17, 18, 19; no to 3; 7, 10 and 11 to be drawn again; 12, 13 and 20 his questions, answered to him by the Suggestions chat. Routed: to the Updates chat 1, 2, 4, 5, 6, 8, 14, 15, 16, 17, 18, 19 for 2.1 (2 and 5 major); to the Theology chat 9 and the History and Councils parts of 14 and 15; each from its held patch and drawing in `docs/plans/v2.1/suggestions/round-12/`.
 - 00:21 · Suggestions · Round 12: all 20 drawn both ways (today and proposed), each passing checkMock. His answers so far, in the Suggestions chat: yes to 1 (the streak once on You) and 2 (Discover as a picture grid), no to 3 (the Bible's books in two columns); 4 asked. Record: `docs/plans/v2.1/suggestions/round-12.md`. Needs Ven: the rest of his answers.
 - 00:10 · Suggestions · Found: on You, once the day is kept, the streak line "Today is kept. Come back tomorrow." is 4.40:1 on the Light palette (checkMock needs 4.5:1), in today's app too; recorded in `docs/plans/v2.1/suggestions/round-12.md`, Notes. Routed to the Updates chat: into the round if quick, else 2.1. Needs Ven: nothing.
 
