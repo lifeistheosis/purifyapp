@@ -175,9 +175,11 @@ export function discoverEntries(): DiscoverEntry[] {
         ]
       : []),
     {
-      // "Chat", the word its tab wore since 2026-09-28. The screen behind
-      // it still heads itself "Community".
-      label: <T k="nav.chat" />,
+      // "Community", the name the screen behind it heads itself with, and
+      // the name the top bar gives it (his drawing of Discover on one
+      // screen, 2026-12-20: "do this"). It was "Chat", the word its tab
+      // wore from 2026-09-28.
+      label: <T k="nav.community" />,
       href: "/community",
       blurb: <T k="community.subtitle" />,
       // Pentecost: the apostles together, given the words to speak.

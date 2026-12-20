@@ -1372,7 +1372,7 @@ await section(20, async () => {
   const discover = await read(page, "/discover/", [
     "search.ariaLabel", "discover.tile.saints", "discover.tile.reading", "discover.tile.history", "discover.tile.councils",
     "discover.tile.theology", "discover.tile.calendar", "nav.discoverMenu.walkthroughs", "discover.tile.start",
-    "discover.tile.parishes", "nav.shop", "nav.chat",
+    "discover.tile.parishes", "nav.shop", "nav.community",
   ]);
   must(discover.of >= 11 && discover.greek.length === discover.of, `Discover: ${discover.greek.length} of ${discover.of} lines are in Greek`);
   must(discover.english.length === 0, `and none is still in English${discover.english.length ? ": " + discover.english.join(", ") : ""}`);
@@ -1402,7 +1402,7 @@ await section(20, async () => {
     await page.waitForFunction((w) => document.body.innerText.includes(w), en["discover.tile.saints"], { timeout: 20000 }).catch(() => {});
     const text = await page.evaluate(() => document.body.innerText);
     // 1.7: the library first (the owner's pick of 2026-10-15).
-    const lines = ["search.ariaLabel", "discover.tile.saints", "discover.tile.reading", "discover.tile.calendar", "nav.discoverMenu.walkthroughs", "discover.tile.start", "nav.chat"];
+    const lines = ["search.ariaLabel", "discover.tile.saints", "discover.tile.reading", "discover.tile.calendar", "nav.discoverMenu.walkthroughs", "discover.tile.start", "nav.community"];
     const there = lines.filter((k) => text.toLowerCase().includes(en[k].toLowerCase()));
     must(there.length === lines.length, `a phone set to English: Discover reads as it should (${there.length} of ${lines.length} lines)`);
     // The History band and the reading room's card left the screen: History
@@ -2242,7 +2242,7 @@ await section(25, async () => {
   // 1.8: the tiles are a gallery's bands, each its name and then its line,
   // so a band's words start with its name. 2.1 (round 12, 2): a tile is its
   // picture and its name alone.
-  must(tile("/shop").startsWith(words["nav.shop"]) && tile("/community").startsWith(words["nav.chat"]), `Discover has a ${tile("/shop").slice(0, 40) || "(no)"} tile and a ${tile("/community").slice(0, 40) || "(no)"} tile`);
+  must(tile("/shop").startsWith(words["nav.shop"]) && tile("/community").startsWith(words["nav.community"]), `Discover has a ${tile("/shop").slice(0, 40) || "(no)"} tile and a ${tile("/community").slice(0, 40) || "(no)"} tile`);
   must(!tiles.some(([h]) => h === "/account"), "and no longer ends on a Settings row");
   await page.screenshot({ path: path.join(SHOTS, "discover-tiles-phone.png"), fullPage: true });
   // The bands' start corners are as dark as their shade (the owner's build

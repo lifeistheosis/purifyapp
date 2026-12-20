@@ -329,6 +329,8 @@ describe("2. Discover on one screen", () => {
     expect(discover).toMatch(/rows=\{\s*<IndexList className="mt-4" data-newcomer-rows="">/);
     // Each row is a finger's height (44px), as a tap target needs.
     expect(discover).toMatch(/<Link href=\{e\.href\} className="flex min-h-11 items-center/);
+    // The Community door wears the name the top bar and its own screen give it (his drawing, 2026-12-20).
+    expect(discover).toMatch(/label: <T k="nav\.community" \/>,\s*href: "\/community"/);
   });
 
   it("each tile is its picture and its name, two across, with no line under it", () => {
