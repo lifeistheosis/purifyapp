@@ -24,3 +24,19 @@ describe("18. You says one line about signing in", () => {
     expect(who).not.toMatch(/privateOnThisDeviceNo|you-hero-line/);
   });
 });
+
+describe("1. You says the streak once", () => {
+  it("You's bar leaves the flame out, its streak row says it; the other tabs keep the flame", () => {
+    const header = read("components/mobile/MobileHeader.tsx");
+    expect(header).toContain("{streak ? <TopBarStreak /> : null}");
+    expect(header).toMatch(/streak = true,/);
+    for (const file of ["components/mobile/YouMobile.tsx", "app/(app)/account/(you)/loading.tsx"]) {
+      const bars = read(file).match(/<MobileHeader [^>]*\/>/g) ?? [];
+      expect(bars.length, file).toBeGreaterThan(0);
+      for (const bar of bars) expect(bar, file).toContain("streak={false}");
+    }
+    for (const file of ["components/today/TodayMobileV3.tsx", "components/mobile/PrayersMobile.tsx", "components/mobile/BibleMobile.tsx", "components/mobile/DiscoverMobile.tsx"]) {
+      expect(read(file), file).not.toContain("streak={false}");
+    }
+  });
+});

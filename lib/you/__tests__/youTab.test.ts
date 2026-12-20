@@ -44,7 +44,7 @@ const YOU_FILES = [PAGE, HERO, WHO, CARD, VERSE, SHELF, ROWS, LIFE, PIECE, "comp
 describe("the head of You: the Ladder, and the reader on it", () => {
   it("is the section's own Ladder, under the one tab bar, with the reader and then the rope at its foot", () => {
     const page = code(PAGE);
-    expect(page).toContain('header={<MobileHeader titleKey="nav.you" />} hero={hero}');
+    expect(page).toContain('header={<MobileHeader titleKey="nav.you" streak={false} />} hero={hero}');
     // Round 3 of the fifteen screens: the rope and the week's line are one piece on the page; with no
     // day kept nothing stands in its place (2.1, his yes of 2026-12-14: no "Start your streak").
     expect(page).toMatch(/<YouHero who=\{reader\}>\s*(?:\{\}\s*)?<LifeKept feed=\{feed\} journal=\{journal\} \/>\s*<\/YouHero>/);
