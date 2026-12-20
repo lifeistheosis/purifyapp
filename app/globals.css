@@ -1125,6 +1125,48 @@ body[data-reader-screen][data-reader-away] [data-tab-bar]:has(:focus-visible) {
  transition: none;
 }
 
+/* The bars step aside on every long page in the apps (2.1, round 12, 20, his yes of 2026-12-20, "as
+   recommended"; lib/ui/scrollAway.ts, useBarsAway): on a long page, as the reader scrolls down, the tab bar sinks
+   and fades as it does under the reader, and the top bar rolls up into the strip that stays over the status bar
+   (its foot drawn up over its words, which never move). They come back at the first scroll up, a tap at the top
+   of the screen and the page's end; a short page never hides them, and with motion reduced they stay still (the
+   hook does not set the attribute). Nothing under the finger moves: a transform and a clip, never the layout.
+   The reader's own screens keep their own rules, above. */
+body[data-bars-screen] [data-tab-bar] {
+ transition:
+  opacity var(--reader-back-duration) var(--ease-house),
+  transform var(--reader-back-duration) var(--ease-house),
+  visibility 0s;
+}
+body[data-bars-screen] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates])) {
+ transition: clip-path var(--reader-back-duration) var(--ease-house);
+}
+body[data-bars-screen][data-bars-away] [data-tab-bar] {
+ opacity: 0;
+ visibility: hidden;
+ transform: translateY(12px);
+ pointer-events: none;
+ --bar-touch: none;
+ transition:
+  opacity var(--reader-away-duration) var(--reader-away-ease),
+  transform var(--reader-away-duration) var(--reader-away-ease),
+  visibility 0s linear var(--reader-away-duration);
+}
+body[data-bars-screen][data-bars-away] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates])) {
+ clip-path: inset(0 0 calc(100% - var(--inset-top)) 0);
+ transition: clip-path var(--reader-away-duration) var(--reader-away-ease);
+}
+/* A bar the keyboard is in stays in sight. */
+body[data-bars-screen][data-bars-away] [data-tab-bar]:has(:focus-visible) {
+ opacity: 1;
+ visibility: visible;
+ transform: none;
+ pointer-events: auto;
+}
+body[data-bars-screen][data-bars-away] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates])):has(:focus-visible) {
+ clip-path: none;
+}
+
 /* What stands behind a sheet goes with it (build 89 note 16, his words: "make
    the objects in the back fade out better when this new screen shows up
    (bottom UI + player)"). While a sheet is up, everything that stands at the

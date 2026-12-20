@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 
+import { prefersReducedMotion } from "@/lib/ui/motion";
+
 /**
  * A page's own controls step away while the reader reads on, and come back
  * when they scroll up (1.8, the Bible reader as the owner's pick B of
@@ -175,4 +177,87 @@ export function useScrollAway(): void {
       body.removeAttribute(SCREEN_ATTR);
     };
   }, []);
+}
+
+/**
+ * The bars step aside on every long page in the apps (2.1, round 12, 20, his yes of 2026-12-20, "as
+ * recommended"): on a long page the tab bar and the top bar slide away as the reader scrolls down, in the house
+ * motion; they come back at the first scroll up, a tap at the top of the screen and the end of the page; a short
+ * page never hides them; reduced motion keeps them still. Round 6's yes did it for the reader alone, whose screens
+ * keep their own rule (useScrollAway, above): this one stands down while such a screen is open.
+ *
+ * Its own attributes on <body>, BARS_SCREEN_ATTR while it watches and BARS_AWAY_ATTR while the bars are away, and
+ * its own rules in app/globals.css ("The bars step aside on every long page"): the tab bar sinks and fades as the
+ * reader's does, and the top bar rises under the strip that stays over the status bar.
+ */
+export const BARS_SCREEN_ATTR = "data-bars-screen";
+export const BARS_AWAY_ATTR = "data-bars-away";
+/** A page that scrolls less than one more screen is short: its bars never leave. */
+export const LONG_PAGE_SCREENS = 1;
+/** This near the page's end the bars are back: the reader has come to its foot, where its last doors are. */
+export const END_PX = 24;
+/** A tap this near the top of the screen brings the bars back. */
+export const TOP_TAP_PX = 72;
+
+/** The next answer for the bars: as the reader's controls, but never on a short page, and back at the end. */
+export function stepBars(prev: Away, y: number, byHand: boolean, room: number, screen: number): Away {
+  if (room < screen * LONG_PAGE_SCREENS) return { away: false, run: 0, y };
+  if (y >= room - END_PX) return { away: false, run: 0, y };
+  return stepAway(prev, y, byHand);
+}
+
+/**
+ * Mounted once, by the apps' tab bar (components/nav/MobileTabBar.tsx), with the page's address: each page opens
+ * with its bars in sight.
+ */
+export function useBarsAway(path: string): void {
+  useEffect(() => {
+    const body = document.body;
+    body.setAttribute(BARS_SCREEN_ATTR, "");
+    let state: Away = { away: false, run: 0, y: window.scrollY };
+    let hand = -Infinity;
+    let raf = 0;
+    const show = (away: boolean) => {
+      if (away) body.setAttribute(BARS_AWAY_ATTR, "");
+      else body.removeAttribute(BARS_AWAY_ATTR);
+    };
+    const back = () => {
+      if (state.away) show(false);
+      state = { away: false, run: 0, y: window.scrollY };
+    };
+    const check = () => {
+      raf = 0;
+      // A reader's screen keeps its own rule, and with motion reduced the bars stay still.
+      if (body.hasAttribute(SCREEN_ATTR) || prefersReducedMotion()) return back();
+      const now = performance.now();
+      const byHand = now - hand <= HAND_MS && hand > pageMovedAt && now >= footSettlesAt;
+      const room = document.documentElement.scrollHeight - window.innerHeight;
+      const next = stepBars(state, window.scrollY, byHand, room, window.innerHeight);
+      if (next.away !== state.away) show(next.away);
+      state = next;
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    const touched = () => {
+      hand = performance.now();
+    };
+    // A tap at the top of the screen, where the top bar stood, brings them back.
+    const tapped = (event: PointerEvent) => {
+      touched();
+      if (state.away && event.clientY <= TOP_TAP_PX) back();
+    };
+    const passive = { passive: true } as const;
+    window.addEventListener("scroll", onScroll, passive);
+    for (const type of HANDS) if (type !== "pointerdown") window.addEventListener(type, touched, passive);
+    window.addEventListener("pointerdown", tapped, passive);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      for (const type of HANDS) if (type !== "pointerdown") window.removeEventListener(type, touched);
+      window.removeEventListener("pointerdown", tapped);
+      body.removeAttribute(BARS_AWAY_ATTR);
+      body.removeAttribute(BARS_SCREEN_ATTR);
+    };
+  }, [path]);
 }

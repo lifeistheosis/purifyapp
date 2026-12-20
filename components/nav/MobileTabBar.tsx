@@ -40,6 +40,7 @@ import { alreadyAtPlace, useBibleTabHref } from "@/lib/bible/lastRead";
 import { haptic } from "@/lib/ui/motion";
 import { useOverlayOpen } from "@/lib/ui/overlay";
 import { beginRouteExit } from "@/lib/ui/routeTransition";
+import { useBarsAway } from "@/lib/ui/scrollAway";
 
 /**
  * Persistent bottom tab bar on `< md` viewports. Hidden on desktop, which
@@ -131,6 +132,10 @@ let lastSingleTab: string | null = null;
 export function MobileTabBar() {
   const pathname = usePathname() ?? "/";
   const { t } = useTranslate();
+  // On a long page the bars step aside as the reader scrolls down, and come back at the first scroll up, a tap at
+  // the top and the page's end (2.1, round 12, 20; lib/ui/scrollAway.ts, useBarsAway). Mounted here, with the
+  // bar every screen of the apps has; each page opens with its bars in sight.
+  useBarsAway(pathname);
   // Step aside while a modal sheet is open. This is not cosmetic: the bar was
   // eating taps and hiding text through the sheet.
   //

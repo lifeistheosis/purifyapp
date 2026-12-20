@@ -215,3 +215,41 @@ describe("15. One quiet line, not a paragraph (the Hours, Learn to pray, Theolog
     }
   });
 });
+
+describe("20. The bars step aside on every long page", () => {
+  it("away after a run down by hand on a long page; back at the first scroll up, the top and the page's end", async () => {
+    const { stepBars, AWAY_AFTER_PX, END_PX, TOP_PX } = await import("@/lib/ui/scrollAway");
+    const screen = 800;
+    const room = 4000;
+    const start = { away: false, run: 0, y: 300 };
+    // Down by hand, a run past the threshold: away.
+    const away = stepBars(start, 300 + AWAY_AFTER_PX, true, room, screen);
+    expect(away.away).toBe(true);
+    // The first scroll up brings them back.
+    expect(stepBars(away, away.y - 12, true, room, screen).away).toBe(false);
+    // The top and the page's end bring them back, whoever moved the page.
+    expect(stepBars(away, TOP_PX, false, room, screen).away).toBe(false);
+    expect(stepBars(away, room - END_PX, false, room, screen).away).toBe(false);
+    // A scroll the page made itself leaves them as they were.
+    expect(stepBars(start, 300 + 2 * AWAY_AFTER_PX, false, room, screen).away).toBe(false);
+    // A short page never hides them.
+    expect(stepBars(start, 300 + 2 * AWAY_AFTER_PX, true, screen - 1, screen).away).toBe(false);
+  });
+
+  it("is mounted by the apps' tab bar with the page's address, stands down on the readers' screens and with motion reduced", () => {
+    const hook = read("lib/ui/scrollAway.ts");
+    expect(read("components/nav/MobileTabBar.tsx")).toContain("useBarsAway(pathname);");
+    expect(hook).toContain("if (body.hasAttribute(SCREEN_ATTR) || prefersReducedMotion()) return back();");
+    expect(hook).toContain("if (state.away && event.clientY <= TOP_TAP_PX) back();");
+    expect(hook).toMatch(/\}, \[path\]\);\s*\}\s*$/);
+  });
+
+  it("moves the bars by a transform and a clip, never the layout, and keeps a bar the keyboard is in", () => {
+    const css = read("app/globals.css");
+    expect(css).toContain("body[data-bars-screen][data-bars-away] [data-tab-bar] {");
+    expect(css).toContain("clip-path: inset(0 0 calc(100% - var(--inset-top)) 0);");
+    expect(css).toContain("body[data-bars-screen][data-bars-away] [data-tab-bar]:has(:focus-visible) {");
+    const block = css.slice(css.indexOf("/* The bars step aside on every long page"), css.indexOf("/* What stands behind a sheet goes with it"));
+    expect(block).not.toMatch(/\b(?:top|height|margin|padding|position)\s*:/);
+  });
+});
