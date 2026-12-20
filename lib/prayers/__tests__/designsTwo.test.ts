@@ -32,18 +32,24 @@ describe("a prayer's page", () => {
     expect(serviceHeadArt("compline").src).toBe(serviceArt("compline").src);
   });
 
-  it("puts Begin alone and wide, and under it Save, Share and About as equal tiles named by their words", () => {
+  it("puts Begin alone and wide, and under it Save, Share and About as plain actions named by their words", () => {
     expect(head).toContain('className="tap-press inline-flex min-h-[52px] w-full items-center justify-center rounded-[16px] bg-paper');
-    const tiles = head.slice(head.indexOf('<div data-service-tiles=""'), head.indexOf("<PrayWith"));
-    expect(tiles).toContain('className="prayer-tile tap-press"');
-    expect(tiles).toContain("aria-pressed={bookmarked}");
-    expect(tiles).toContain('{bookmarked ? t("prayers.reader.bookmarked") : t("common.save")}');
-    expect(tiles).toContain("<ShareButton title={title} tile />");
-    expect(tiles).toContain('className="prayer-tile tap-press md:hidden native-md-flex"');
-    expect(tiles).not.toMatch(/aria-label=/);
-    expect(read("components/ui/ShareButton.tsx")).toContain('<button type="button" onClick={onShare} data-share-tile="" className={cn("prayer-tile tap-press", className)}>');
-    // Two or three, they share the row evenly.
-    expect(read("app/globals.css")).toMatch(/\.prayer-tile \{[^}]*flex: 1 1 0%;[^}]*min-width: 0;/);
+    // Plain since 2.1 (round 12, 4): each mark beside its word, no box (they were tiles from designs-2).
+    const actions = head.slice(head.indexOf('<div data-service-quiet=""'), head.indexOf("<PrayWith"));
+    expect(actions).toContain('className="prayer-action tap-press"');
+    expect(actions).toContain("aria-pressed={bookmarked}");
+    expect(actions).toContain('{bookmarked ? t("prayers.reader.bookmarked") : t("common.save")}');
+    expect(actions).toContain("<ShareButton title={title} action />");
+    expect(actions).toContain('className="prayer-action tap-press md:hidden native-md-flex"');
+    expect(actions).not.toMatch(/aria-label=|prayer-tile/);
+    expect(read("components/ui/ShareButton.tsx")).toContain('<button type="button" onClick={onShare} data-share-action="" className={cn("prayer-action tap-press", className)}>');
+    // Two or three, they share the row evenly, a finger's height, with no ground or edge of their own.
+    const css = read("app/globals.css");
+    const rule = css.slice(css.indexOf(".prayer-action {"), css.indexOf("}", css.indexOf(".prayer-action {")));
+    expect(rule).toMatch(/flex: 1 1 0%;[^}]*min-width: 0;/);
+    expect(rule).toContain("min-height: 44px;");
+    expect(rule).not.toMatch(/background|box-shadow|border:/);
+    expect(css).not.toContain(".prayer-tile");
   });
 
   it("counts its parts, in every language, as the old count's own forms", () => {

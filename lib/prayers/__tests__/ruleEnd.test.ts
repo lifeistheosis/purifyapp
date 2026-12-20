@@ -74,7 +74,8 @@ describe("the end of a rule", () => {
     // stands beside the day's mark at the head of the page.
     expect(END).not.toContain('t("prayers.rope.reset")');
     const head = fs.readFileSync(path.join(process.cwd(), "components/prayers/service/ServiceHeader.tsx"), "utf8");
-    expect(head).toMatch(/\{t\("shop\.prayedToday"\)\}\s*\{onReset \? \(/);
+    // In the head's one quiet line since 2.1 (round 12, 4).
+    expect(head).toMatch(/\{t\("shop\.prayedToday"\)\}\s*<\/span>\s*\) : null\}\s*\{kept && onReset \? \(/);
     expect(head).toContain('data-rule-reset=""');
     // Its height kept from the first paint, so nothing under it moves when its words come.
     expect(END).toContain("min-h-[15rem]");
