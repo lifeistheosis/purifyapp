@@ -14,7 +14,7 @@ import { Lampada } from "@/components/ui/icons/Lampada";
  * becomes complete during the visit, the end answers once (`moment`): the
  * click in the hand the completion already gives, the lampada's soft pool of
  * the palette's own light growing to rest as its line brightens, "Glory to
- * God. The rule is complete for today." settling in, then Reset. Nothing
+ * God. The rule is complete for today." settling in. Nothing
  * moves after it, nothing loops, the pool does not breathe: no rays, no
  * sparkle, no burst (CLAUDE.md). A rule already complete when the page opens
  * shows the same end at rest, with no moment: it was said once. With motion
@@ -23,13 +23,16 @@ import { Lampada } from "@/components/ui/icons/Lampada";
  * The end keeps its height from the first paint, so nothing under it moves
  * when its words come; on Light and on a look there is no pool (paper cannot
  * glow, and a look's picture is its sign), the lampada's line alone.
+ *
+ * Reset is not here since 2.1 (the fifty, 7, his yes of 2026-12-14): under
+ * the closing line, where a thumb rests after the last prayer, one stray tap
+ * undid the day. It stands beside the day's mark at the head of the page
+ * (./ServiceHeader.tsx).
  */
 export function RuleEnd({
   complete,
   moment,
   wallLeft,
-  onReset,
-  resetDisabled,
 }: {
   /** Every prayer of the rule kept for today. */
   complete: boolean;
@@ -37,8 +40,6 @@ export function RuleEnd({
   moment: boolean;
   /** The line said where the names from the prayer wall were let go, when they were. */
   wallLeft: string | null;
-  onReset: () => void;
-  resetDisabled: boolean;
 }) {
   const { t } = useTranslate();
   return (
@@ -56,17 +57,11 @@ export function RuleEnd({
           <p role="status" data-rule-complete-words="" className="font-serif text-body italic leading-[1.6] text-paper/80">
             {t("prayers.reader.complete")}
           </p>
-          <div data-rule-complete-after="" className="flex flex-col items-center gap-3">
-            {wallLeft ? <p className="font-sans text-caption text-paper/55">{wallLeft}</p> : null}
-            <button
-              type="button"
-              onClick={onReset}
-              disabled={resetDisabled}
-              className="tap-press inline-flex min-h-11 items-center px-3 font-sans text-caption text-paper/55 hover:text-paper disabled:opacity-40"
-            >
-              {t("prayers.rope.reset")}
-            </button>
-          </div>
+          {wallLeft ? (
+            <div data-rule-complete-after="" className="flex flex-col items-center gap-3">
+              <p className="font-sans text-caption text-paper/55">{wallLeft}</p>
+            </div>
+          ) : null}
         </>
       ) : null}
     </div>
