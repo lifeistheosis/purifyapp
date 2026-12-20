@@ -7,14 +7,14 @@
 // season's picture; components/plans/PlansClient.tsx), as a band from the
 // screen's top under the clear bar, with the plan's name in the serif over
 // its foot. Under the name the band is shaded with the page's own ground, so
-// the name reads on every palette (app/globals.css, .plan-head-shade); the
+// the name reads on every palette (app/globals.css, .cover-head-shade); the
 // shade is one plain fall to the ground and nothing else is laid on the
 // picture.
 //
 // The tile's picture travels into this band and back out of it
 // (lib/ui/routeMotion.ts, "A picture that leads to its own page": the tile
 // wears `data-carry`, this takes it by the same address), and the name is
-// pictured apart, over it, while it does (.plan-head-words, as Your rule's
+// pictured apart, over it, while it does (.cover-head-words, as Your rule's
 // head has it).
 //
 // The cover is streamed from the website and never carried in the apps
@@ -37,17 +37,17 @@ export function PlanHead({ id }: { id: string }) {
   // The tile's own picture, by the tile's own rule.
   const cover = plan.season ? { src: SEASON_PICTURES[plan.season], fallback: SEASON_PICTURES[plan.season] } : readAloudCover(plan.cover ?? plan.days[0][0].book);
   return (
-    <header className="plan-head relative" data-plan-head="">
+    <header className="cover-head relative" data-cover-head="">
       <div
         data-plan-picture={plan.season ? "season" : "saint"}
         data-carry-into={cover.src}
-        className="plan-head-picture under-topbar relative -mx-5 overflow-hidden bg-night-soft md:mx-0"
+        className="cover-head-picture under-topbar relative -mx-5 overflow-hidden bg-night-soft md:mx-0"
       >
         <CoverArt src={cover.src} fallback={cover.fallback} size={420} className="absolute inset-0 h-full w-full" />
-        <div aria-hidden className="plan-head-shade" />
+        <div aria-hidden className="cover-head-shade" />
       </div>
-      <div className="plan-head-words relative">
-        <h1 id="plan-title" className="plan-head-title text-balance font-serif text-heading font-bold leading-[1.1] tracking-[-0.01em] text-paper">
+      <div className="cover-head-words relative">
+        <h1 id="plan-title" className="cover-head-title text-balance font-serif text-heading font-bold leading-[1.1] tracking-[-0.01em] text-paper">
           {t(`plans.${id}.name`)}
         </h1>
       </div>

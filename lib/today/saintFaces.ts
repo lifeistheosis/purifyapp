@@ -284,7 +284,50 @@ const ICON_FACES: Readonly<Record<string, readonly [number, number, number?]>> =
   "eutychius-of-constantinople.v2.jpg": [0.47, 0.2],
   "sophronius-of-jerusalem.v2.jpg": [0.47, 0.23],
   "irene-the-empress.v2.jpg": [0.53, 0.47],
+  // 2.1, the How you feel pages (his ask of 2026-12-19, the faces centred at the overseer's note): the writers'
+  // and a Father's icons the passages wear where no portrait is streamed, each face found by eye.
+  "john-cassian.v2.jpg": [0.48, 0.35],
+  "prophet-isaiah.jpg": [0.5, 0.28],
+  "prophet-moses.jpg": [0.5, 0.5],
+  "king-solomon.jpg": [0.46, 0.3],
 };
+
+/** Where the face is in a carried icon placed by eye (ICON_FACES above), 0 to 1 across and down; null for any other. */
+export function iconPoint(src: string): readonly [number, number] | null {
+  const file = src.split(/[?#]/)[0].split("/").pop() ?? "";
+  const at = ICON_FACES[file];
+  return at ? [at[0], at[1]] : null;
+}
+
+/**
+ * A face brought to the middle of its round frame (2.1, the How you feel pages: St John's and St Paul's heads
+ * stood cut at the frame's top, their faces a fifth of the way down a portrait brought 1.4 times closer about
+ * them). The picture fills the frame's width and is cut at its face's height (object-position), so the face
+ * stands at `point` in the frame; this finds the least zoom from `least` to `most` that lets the face be moved
+ * to the frame's middle both ways with no edge of the picture coming inside the frame, and the moves, each a
+ * share of the frame. `tall` is the picture's height over its width (a cover is 1.25); a picture wider than
+ * tall, or a point outside it, is cut as it always was (null).
+ */
+export function centredFace(
+  point: readonly [number, number],
+  tall: number,
+  least = 1.4,
+  most = 2.4,
+): { zoom: number; x: number; y: number } | null {
+  const [fx, fy] = point;
+  if (!(tall >= 1) || !(fx > 0 && fx < 1 && fy > 0 && fy < 1)) return null;
+  const needs = [least];
+  if (fx < 0.5) needs.push(0.5 / fx);
+  if (fx > 0.5) needs.push(0.5 / (1 - fx));
+  if (fy * tall < 0.5) needs.push(0.5 / (fy * tall));
+  if (fy > 0.5) needs.push(0.5 / (tall * (1 - fy)));
+  const zoom = Math.min(most, Math.max(...needs));
+  const room = zoom - 1;
+  const x = Math.min(fx * room, Math.max(-(1 - fx) * room, 0.5 - fx));
+  const y = Math.min(fy * tall * zoom - fy, Math.max(1 - fy - tall * (1 - fy) * zoom, 0.5 - fy));
+  // Rounded toward safety: the zoom up and the moves toward nothing, so no edge comes inside the frame.
+  return { zoom: Math.ceil(zoom * 1000) / 1000, x: Math.trunc(x * 1e4) / 1e4, y: Math.trunc(y * 1e4) / 1e4 };
+}
 
 /**
  * Where the face is across a carried icon placed by eye (ICON_FACES above),

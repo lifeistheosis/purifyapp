@@ -35,8 +35,8 @@ export default async function CollectionPage({ params }: { params: Params }) {
   const page = collectionPage(slug, IS_STATIC_EXPORT);
   return (
     <>
-      <MobileTopBar titleKey={collectionNameKey(slug)} back backFallback="/reading" revealTitleOn="collection-title" />
-      <CollectionView slug={slug} passages={page.passages} sources={page.sources} />
+      <MobileTopBar titleKey={collectionNameKey(slug)} back backFallback="/reading" revealTitleOn="collection-title" overlay />
+      <CollectionView slug={slug} passages={page.passages} sources={page.sources} cover={page.cover} others={page.others} />
     </>
   );
 }

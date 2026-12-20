@@ -103,7 +103,8 @@ describe("every frame a saint's face is drawn in", () => {
   it("puts the picture over the plate, never under it", () => {
     // A plain <img> after an absolute plate paints under it; each face's picture is positioned.
     for (const f of ["components/theology/FatherFace.tsx", "components/theology/FathersShelf.tsx", "components/today/SaintWindow.tsx"]) {
-      expect(fs.readFileSync(path.join(ROOT, f), "utf8"), f).toMatch(/<SaintFace [^>]*className="relative"/);
+      // Its props on one line or several (FatherFace's run to several since the How you feel pages, 2.1).
+      expect(fs.readFileSync(path.join(ROOT, f), "utf8"), f).toMatch(/<SaintFace\s[^>]*className="relative"/);
     }
     expect(fs.readFileSync(path.join(ROOT, "components/councils/CouncilFathers.tsx"), "utf8")).toMatch(/<SaintFace [^>]*className="absolute inset-0"/);
   });
