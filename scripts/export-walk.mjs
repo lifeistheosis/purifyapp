@@ -189,6 +189,27 @@ const linkTo = (href) => `a:is([href="${bare(href)}"], [href="${slashed(bare(hre
  * on the five everyday palettes: the mastheads 11 to 31 levels, the readings
  * band 15 to 17, and with the line gone 2 at most.
  */
+/**
+ * A point on an element's own first words, in the page's pixels. Since 2.1 (round 6 item 2, his yes of
+ * 2026-12-18) the books told as stories run as paragraphs, where a verse starts mid-line: the corner of its box,
+ * or its middle, can be the verse before or after. The first line of its own text is the verse.
+ */
+async function ownWords(page, selector, dx = 30, dy = 14) {
+  return page.evaluate(
+    ([sel, dx, dy]) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      // Words, not the verse's small number before them (15px on John 1:3 at 1280, where a click opens nothing).
+      const rects = [...range.getClientRects()].filter((r) => r.width > 4 && r.height > 4);
+      const q = rects.find((r) => r.width >= 24) ?? rects.sort((a, b) => b.width - a.width)[0] ?? el.getBoundingClientRect();
+      return { x: Math.round(q.left + Math.min(dx, q.width / 2)), y: Math.round(q.top + Math.min(dy, q.height / 2)) };
+    },
+    [selector, dx, dy],
+  );
+}
+
 async function cornerLift(page, selector, corners) {
   const { default: sharp } = await import("sharp");
   const b = await page.evaluate((sel) => {
@@ -6653,15 +6674,24 @@ await section(43, async () => {
       if (!column) return null;
       const rows = [...column.querySelectorAll("[data-verse]")].filter((v) => box(v).height > 0);
       const words = rows.flatMap((v) => [...v.querySelectorAll("p [data-word-idx]")]).filter((w) => box(w).width > 0);
-      // A verse's text, the first side of its row (the computer's toolbar is the second).
-      const texts = rows.map((v) => v.firstElementChild?.firstElementChild).filter(Boolean);
+      // A verse's text, the first side of its row (the computer's toolbar is the second). Since 2.1 (round 6
+      // item 2, his yes of 2026-12-18) John runs as paragraphs for a reader who never chose: the verses are
+      // inline in their paragraph's block, which is what fills the column, and a line is one line whoever's
+      // verses share it. Counted per verse, a line two verses share counted twice (42 a line, read wrong).
+      const inline = rows.length > 0 && getComputedStyle(rows[0]).display === "inline";
+      const texts = inline ? [...new Set(rows.map((v) => v.parentElement))] : rows.map((v) => v.firstElementChild?.firstElementChild).filter(Boolean);
       let chars = 0;
       let lines = 0;
-      for (const v of rows) {
-        const ws = [...v.querySelectorAll("p [data-word-idx]")];
-        if (ws.length < 12) continue;
-        chars += ws.reduce((n, w) => n + (w.textContent ?? "").length + 1, 0);
-        lines += new Set(ws.map((w) => Math.round(box(w).top))).size;
+      if (inline) {
+        chars = words.reduce((n, w) => n + (w.textContent ?? "").length + 1, 0);
+        lines = new Set(words.map((w) => Math.round(box(w).top))).size;
+      } else {
+        for (const v of rows) {
+          const ws = [...v.querySelectorAll("p [data-word-idx]")];
+          if (ws.length < 12) continue;
+          chars += ws.reduce((n, w) => n + (w.textContent ?? "").length + 1, 0);
+          lines += new Set(ws.map((w) => Math.round(box(w).top))).size;
+        }
       }
       const edges = (n) => (n && box(n).width > 0 ? [Math.round(box(n).left), Math.round(box(n).right)] : null);
       const pager = [...column.querySelectorAll("a[href*='/bible/john/2']")].sort((a, b) => box(b).width - box(a).width)[0];
@@ -9221,14 +9251,12 @@ await section(54, async () => {
       await page.waitForTimeout(ms);
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     };
-    // A point on the verse's English words, brought to the middle of the screen first.
+    // A point on the verse's own English words, brought to the middle of the screen first (ownWords: in
+    // paragraphs a verse starts mid-line, and its box's corner is the verse before).
     const wordsOf = async (n) => {
       await page.evaluate((n) => document.getElementById(`v${n}`).scrollIntoView({ block: "center" }), n);
       await page.waitForTimeout(400);
-      return page.evaluate((n) => {
-        const r = document.querySelector(`#v${n} p[data-own-press]`).getBoundingClientRect();
-        return { x: Math.round(r.left + Math.min(60, r.width / 3)), y: Math.round(r.top + Math.min(14, r.height / 2)) };
-      }, n);
+      return ownWords(page, `#v${n} p[data-own-press]`);
     };
     const seen = (n) =>
       page.evaluate((n) => {
@@ -10059,11 +10087,11 @@ await section(64, async () => {
     const target = page.locator(selector).first();
     await target.scrollIntoViewIfNeeded().catch(() => {});
     await page.waitForTimeout(400);
-    const box = await target.boundingBox();
-    if (!box) return false;
+    // On its own first words (ownWords): in paragraphs a verse's box starts on the verse before.
+    const at = await ownWords(page, selector, 40, 30);
+    if (!at) return false;
     const cdp = await ctx.newCDPSession(page);
-    const x = box.x + Math.min(40, box.width / 2);
-    const y = box.y + Math.min(box.height / 2, 30);
+    const { x, y } = at;
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
     await page.waitForTimeout(700);
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
@@ -10149,13 +10177,17 @@ await section(64, async () => {
     must(before.bars === 0, `1280: no circles beside any verse (${before.bars} toolbars)`);
     must(before.text >= before.row - 48, `1280: John 1:3's words take their row, ${before.text}px of ${before.row}`);
     must(before.door !== null && before.door !== "none", `1280: the verse's door is there for a keyboard (display ${before.door})`);
-    await page.locator("#v3 p").first().click();
+    // On the verse's own words (ownWords): in paragraphs the middle of a verse's box can be another verse.
+    await page.locator("#v3 p").first().scrollIntoViewIfNeeded().catch(() => {});
+    const v3 = await ownWords(page, "#v3 p");
+    await page.mouse.click(v3.x, v3.y);
     await page.waitForTimeout(800);
     must(await shown(page, VERSE_WINDOW), "1280: a click on John 1:3 opens the verse's window, the phone's own");
     await page.screenshot({ path: path.join(SHOTS, "website-click-1280.png") });
     await page.keyboard.press("Escape");
     await page.waitForTimeout(700);
-    await page.locator("#v4 p").first().dblclick();
+    const v4 = await ownWords(page, "#v4 p");
+    await page.mouse.dblclick(v4.x, v4.y);
     await page.waitForTimeout(800);
     const lit = await page.evaluate(() => document.querySelector("#v4")?.getAttribute("data-hl") ?? null);
     const opened = await shown(page, VERSE_WINDOW);
