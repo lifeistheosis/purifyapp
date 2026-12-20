@@ -2788,7 +2788,11 @@ await section(28, async () => {
     const data = set.groups.find((g) => g.id === "data");
     must(!!data && data.heading === en["account.tabs.data"] && data.rows.map((r) => bare(r.href)).join(" ") === "/account/export", "Data is Export your library, with nothing to delete");
     const about = set.groups.find((g) => g.id === "about");
-    must(!!about && about.rows.map((r) => bare(r.href)).join(" ") === "/privacy /support /whats-new /about", `Purify is Privacy, Support Purify, What's new and About (${about?.rows.map((r) => r.label).join(", ")})`);
+    // And from 2.1 the Discord, which What's new offered in a small post until then (round 12, 8).
+    must(
+      !!about && about.rows.map((r) => bare(r.href)).join(" ") === "/privacy /support /whats-new /about https://discord.gg/VzBYYUsNJ6" && about.rows.at(-1)?.label === en["settings.joinDiscord"],
+      `Purify is Privacy, Support Purify, What's new, About and Join the Discord (${about?.rows.map((r) => r.label).join(", ")})`,
+    );
     // From 1.8 (F-47, F-48) Settings goes back the way the reader came: its
     // bar's way back is a button that falls back to You when nothing is
     // behind it (backFallback "/account"), not a link to You.

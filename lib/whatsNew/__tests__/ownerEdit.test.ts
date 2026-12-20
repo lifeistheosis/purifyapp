@@ -92,7 +92,9 @@ describe("his editing in place", () => {
   });
 
   it("stands on the page and not in the admin tab's preview", () => {
-    expect(read("app/(app)/whats-new/page.tsx")).toContain("<ReleaseDetails key={entry.version} entry={entry} when={when} editable />");
+    // The newest release on What's new, and every one before it on Earlier updates (2.1, round 12, 8).
+    expect(read("app/(app)/whats-new/page.tsx")).toContain("<ReleaseDetails entry={entries[0]} editable />");
+    expect(read("app/(app)/whats-new/earlier/page.tsx")).toContain("<ReleaseDetails key={entry.version} entry={entry} when={when} editable />");
     expect(read("components/admin/releases/notes.tsx")).not.toMatch(/<ReleaseDetails[^>]*editable/);
   });
 });

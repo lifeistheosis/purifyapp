@@ -67,7 +67,8 @@ describe("the pages that had German in them", () => {
     expect(Object.keys(words).sort()).toEqual(["releaseNotes", "signature", "update", "updates"]);
     const page = read("app/(app)/whats-new/page.tsx");
     for (const k of [...page.matchAll(/<WhatsNewWord k="([a-zA-Z]+)">/g)].map((m) => m[1])) expect(words, k).toHaveProperty(k);
-    expect(page).toContain("<WhatsNewCount n={y.count} />");
+    // The months and their counts are Earlier updates' since 2.1 (round 12, 8).
+    expect(read("app/(app)/whats-new/earlier/page.tsx")).toContain("<WhatsNewCount n={y.count} />");
   });
 
   it("say nothing about the language while the reader's own is on its way", () => {

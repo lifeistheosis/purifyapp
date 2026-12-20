@@ -89,3 +89,38 @@ describe("6. The prayer book as a plain list", () => {
     expect(read("app/globals.css")).not.toContain(".book-leader");
   });
 });
+
+describe("8. What's new: this release, then one row", () => {
+  const page = read("app/(app)/whats-new/page.tsx");
+  const earlier = read("app/(app)/whats-new/earlier/page.tsx");
+
+  it("What's new holds the release's story and its own notes, then Earlier updates as one row", () => {
+    expect(page).toContain("{entries[0] ? <ReleaseDetails entry={entries[0]} editable /> : null}");
+    expect(page).toMatch(/<Link\s+href="\/whats-new\/earlier"\s+data-earlier-updates=""/);
+    expect(page).toContain('<T k="whatsnew.earlier" />');
+    // No months, no Expand all, and no small post about Purify.
+    expect(page).not.toMatch(/groupByYearMonth|<details|ChangelogControls|data-changelog|data-about-purify/);
+    // Its date once, at the head: the release's box wears none.
+    expect(page).not.toMatch(/<ReleaseDetails entry=\{entries\[0\]\}[^/]*when=/);
+    // The New mark still goes on arrival.
+    expect(page).toContain("<WhatsNewSeen />");
+    expect(read("components/whats-new/ChangelogControls.tsx")).not.toContain("markWhatsNewSeen");
+  });
+
+  it("Earlier updates holds every release before the newest, by year and month, with its way back", () => {
+    expect(earlier).toContain("const years = groupByYearMonth(entries.slice(1));");
+    expect(earlier).toContain('<MobileTopBar titleKey="whatsnew.earlier" back backFallback="/whats-new" revealTitleOn="earlier-updates-title" />');
+    expect(earlier).toContain('<div data-changelog="">');
+    expect(earlier).toContain("<ChangelogControls />");
+    expect(read("app/sitemap.ts")).toContain('"/whats-new/earlier",');
+  });
+
+  it("groups releases newest first, a year a heading and a month a row, never re-sorting", async () => {
+    const { groupByYearMonth } = await import("@/lib/whatsNew/archive");
+    const entry = (version: string, date: string) => ({ version, date, name: "", kind: "", items: [] }) as unknown as Parameters<typeof groupByYearMonth>[0][number];
+    const years = groupByYearMonth([entry("2.0", "December 4, 2026"), entry("1.9", "November 20, 2026"), entry("1.8", "November 2, 2026"), entry("1.0", "May 1, 2025")]);
+    expect(years.map((y) => `${y.label}:${y.count}`)).toEqual(["2026:3", "2025:1"]);
+    expect(years[0].months.map((m) => m.label)).toEqual(["December", "November"]);
+    expect(years[0].months[1].entries.map((e) => e.when)).toEqual(["November 20", "November 2"]);
+  });
+});

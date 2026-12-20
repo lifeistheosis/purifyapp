@@ -246,6 +246,8 @@ const RULES: readonly (readonly [string, ScreenKey])[] = [
   // "Your plan": the reader's own subscription, not a reading plan.
   ["/plan", "plus"],
   ["/whats-new", "whats-new"],
+  // Every release before the newest (2.1): a part of What's new, which alone leads there.
+  ["/whats-new/earlier", "whats-new"],
   ["/about", "about"],
   // Photo credits (1.9): a part of About, which alone leads there.
   ["/credits", "about"],
