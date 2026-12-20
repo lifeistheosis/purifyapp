@@ -1394,7 +1394,8 @@ await section(20, async () => {
   // The heading alone since 2.1 (round 12, 14): "Lives and writings" no longer stands over it.
   const saints = await read(page, "/saints/", ["saints.h1"]);
   must(saints.of >= 1 && saints.greek.length === saints.of, `the saints' heading is in Greek (${saints.greek.length} of ${saints.of})`);
-  const councils = await read(page, "/councils/", ["councils.eyebrow", "councils.h1"]);
+  // The page's name alone as its title since 2.1 (round 12, 14 and 15, the Theology chat): no second heading under it.
+  const councils = await read(page, "/councils/", ["councils.eyebrow"]);
   must(councils.of >= 1 && councils.greek.length === councils.of, `the councils' heading is in Greek (${councils.greek.length} of ${councils.of})`);
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
@@ -2734,14 +2735,17 @@ await section(28, async () => {
     // 1.9, build 93 note 9: the journal and the Florilegium lead the list,
     // always there, written in or not (lib/journal/__tests__/waysIn.test.ts).
     // 2.0: Your books leads (his yes, 2026-12-03); Your rule and campaigns left the list (his order, 2026-11-29, b8325151).
+    // 2.1 (round 12, 19, his yes of 2026-12-20): with no verse chosen and none kept, Learn by heart is the first row, a
+    // button that opens the sheet that chooses, where it was a large card holding only its way in.
     const want = ["/reading/books", "/journal", "/florilegium", "/settings"];
+    const links = you.rows.slice(1);
     must(
-      you.rows.length === 4 && you.rows.every((r) => want.includes(bare(r.href))) && bare(you.rows.at(-1).href) === "/settings",
-      `the You tab's list is the reader's own rows and one door (${you.rows.map((r) => r.label).join(", ")})`,
+      you.rows.length === 5 && you.rows[0].href === "" && you.rows[0].label === en["you.verse.learn"] && links.every((r) => want.includes(bare(r.href))) && bare(you.rows.at(-1).href) === "/settings",
+      `the You tab's list is Learn by heart, the reader's own rows and one door (${you.rows.map((r) => r.label).join(", ")})`,
     );
     must(
-      bare(you.rows[0].href) === "/reading/books" && bare(you.rows[1].href) === "/journal" && you.rows[1].label === en["journal.title"] && bare(you.rows[2].href) === "/florilegium" && you.rows[2].label === en["community.yourFlorilegium"],
-      `it opens on Your books, then the journal and the Florilegium, for a reader who has written and gathered nothing (${you.rows.slice(0, 3).map((r) => r.label).join(", ")})`,
+      bare(links[0].href) === "/reading/books" && bare(links[1].href) === "/journal" && links[1].label === en["journal.title"] && bare(links[2].href) === "/florilegium" && links[2].label === en["community.yourFlorilegium"],
+      `then Your books, the journal and the Florilegium, for a reader who has written and gathered nothing (${links.slice(0, 3).map((r) => r.label).join(", ")})`,
     );
     must(you.rows.at(-1).label === en["settings.title"] && !you.door, `the door is Settings, the list's last row, and the bar is the tabs' own with no second door (${you.door ? "a door in the bar" : "none in the bar"})`);
     must(you.onlyTheList, "with no heading over the list");
@@ -3005,7 +3009,9 @@ await section(46, async () => {
       !!m.signIn && bare(m.signIn.href) === "/signin?next=/account" && m.signIn.text.startsWith(en["common.signIn"]) && m.signIn.text.includes(en["ui.yourReadingOnEveryDevice"]) && !!m.picture && m.signIn.box.top < m.picture.bottom,
       `signed out, Sign in stands on the picture where the name stands (${m.signIn ? `"${m.signIn.text}" at ${Math.round(m.signIn.box.top)}` : "none"})`,
     );
-    must(m.who.includes(en["ui.privateOnThisDeviceNo"]), "with the line on where things are kept over it");
+    // 2.1 (round 12, 18, his yes of 2026-12-20): Sign in says it once, so the line over it ("Private on this device ·
+    // no account needed") is gone with its wash.
+    must(!m.who.includes("Private on this device"), `and no line over it on where things are kept (${m.who.slice(0, 80)})`);
     // 2.1, his yes of 2026-12-14 to the minimalist batch (1): no "Start your streak" either.
     must(!m.rope && !m.invite && !m.text.includes(en["streak.start"]), `no day kept yet, so nothing stands at the picture's foot: no invitation, no rope of open knots (${m.invite ? `"${m.invite}"` : "no invitation"}${m.rope ? `, a rope of ${m.rope.knots} knots` : ""})`);
     must(!m.red, "and no red and no flame anywhere on the tab");
@@ -11851,6 +11857,142 @@ await section(80, async () => {
     if (size.phone) await next.tap(); else await next.click();
     const m = await result(page);
     must(m && m.moving.includes("::view-transition-old(root)"), `${label}: a month turned still moves the page (${(m?.moving ?? []).filter((x) => /root/.test(x)).join(" ") || "nothing"})`);
+    must(errors.length === 0, `${label}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
+// ---- 81. The bars step aside on every tab's long page in the apps (2.1, round 12, 20).
+// His yes of 2026-12-20, "as recommended", and his ask: "Test 20 on every tab: tabs back at once, no jump under the
+// finger, reduced motion still." On each tab, a finger's swipes down a long page send the tab bar and the top bar
+// aside; the first swipe up brings them back at once, as do a tap at the top of the screen and the page's end; with
+// the page still, their going and coming moves no word of it; with the reader's Motion off (the apps read no OS
+// setting: lib/ui/motionPreference.ts) they never move. A tab that fits in about one screen keeps its bars
+// (lib/ui/scrollAway.ts, LONG_PAGE_SCREENS): You, for a new reader.
+await section(81, async () => {
+  console.log("\n81. The bars step aside on every tab's long page in the apps");
+  const TABS = [["Today", "/"], ["Bible", "/bible/"], ["Discover", "/discover/"], ["Prayers", "/prayers/"], ["You", "/account/"]];
+  const state = (page) =>
+    page.evaluate(() => {
+      const tab = document.querySelector("[data-tab-bar]");
+      return {
+        screen: document.body.hasAttribute("data-bars-screen"),
+        away: document.body.hasAttribute("data-bars-away"),
+        tab: tab ? getComputedStyle(tab).visibility !== "hidden" && Number(getComputedStyle(tab).opacity) > 0.5 : null,
+        y: Math.round(window.scrollY),
+        room: document.documentElement.scrollHeight - window.innerHeight,
+      };
+    });
+  // A finger's swipe: the hand on the glass, the page moved by it, the hand lifted.
+  const swipe = async (page, dy) => {
+    await page.dispatchEvent("body", "touchstart", {});
+    await page.evaluate((d) => window.scrollBy(0, d), dy);
+    await page.waitForTimeout(60);
+    await page.dispatchEvent("body", "touchend", {});
+  };
+  for (const still of [false, true]) {
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: still ? { "purify.motion": "off" } : {} });
+    const label = still ? "Motion off" : "Motion on";
+    for (const [name, to] of TABS) {
+      await go(page, to);
+      await page.waitForSelector("[data-tab-bar]", { timeout: 20000 }).catch(() => {});
+      await page.waitForTimeout(1500);
+      const start = await state(page);
+      if (start.room < 844) {
+        must(!start.away && start.tab !== false, `${label}, ${name}: it fits in about one screen (${start.room}px more), so its bars stay`);
+        continue;
+      }
+      for (let i = 0; i < 5; i++) await swipe(page, 140);
+      await page.waitForTimeout(700);
+      const down = await state(page);
+      if (still) {
+        must(!down.away && down.tab !== false, `${label}, ${name}: down ${down.y}px, the bars stay still`);
+        continue;
+      }
+      must(start.screen && down.away && down.tab === false, `${label}, ${name}: down ${down.y}px, the bars have stepped aside`);
+      const moved = await page.evaluate(async () => {
+        const el = document.elementFromPoint(195, 520);
+        const at = () => Math.round(el.getBoundingClientRect().top * 10) / 10;
+        const away = at();
+        document.body.removeAttribute("data-bars-away");
+        await new Promise((r) => setTimeout(r, 400));
+        const back = at();
+        document.body.setAttribute("data-bars-away", "");
+        await new Promise((r) => setTimeout(r, 400));
+        return { away, back, again: at() };
+      });
+      must(moved.away === moved.back && moved.back === moved.again, `${label}, ${name}: nothing under the finger moves as they go and come (${moved.away}, ${moved.back}, ${moved.again})`);
+      await swipe(page, -40);
+      await page.waitForTimeout(80);
+      must(!(await state(page)).away, `${label}, ${name}: the first swipe up brings them back at once`);
+      for (let i = 0; i < 3; i++) await swipe(page, 140);
+      await page.waitForTimeout(500);
+      if ((await state(page)).away) {
+        await page.touchscreen.tap(195, 30);
+        await page.waitForTimeout(500);
+        must(!(await state(page)).away, `${label}, ${name}: a tap at the top of the screen brings them back`);
+      }
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(600);
+      must(!(await state(page)).away, `${label}, ${name}: at the page's end they are back`);
+    }
+    must(errors.length === 0, `${label}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
+// ---- 82. How you feel: a feeling's picture travels into its page and back (2.1, his yes of 2026-12-20).
+// The reading room's How you feel row: a feeling's card carries its icon into the head of the feeling's page, its
+// name and fade pictured over it while it does, and Back carries the head into the card it came from
+// (lib/ui/routeMotion.ts, data-carry and data-carry-over; components/reading/FeelingsRow.tsx). Every page switch
+// is a transition (his word, 2026-11-10); with the reader's Motion off nothing moves.
+await section(82, async () => {
+  console.log("\n82. How you feel: a feeling's picture travels into its page and back");
+  const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
+  const watch = () => {
+    const vt = document.startViewTransition?.bind(document);
+    window.__moves = [];
+    if (vt) document.startViewTransition = (cb) => {
+      const rec = { moving: [] };
+      window.__moves.push(rec);
+      const t = vt(cb);
+      t.ready.then(() => { rec.moving = [...new Set(document.getAnimations().map((a) => a.effect?.pseudoElement ?? "").filter(Boolean))]; }, () => {});
+      return t;
+    };
+  };
+  const moves = (page) => page.evaluate(() => (window.__moves ?? []).flatMap((m) => m.moving));
+  for (const still of [false, true]) {
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: still ? { "purify.motion": "off" } : {} });
+    const label = still ? "Motion off" : "Motion on";
+    await go(page, "/reading/");
+    const door = page.locator("a[href*='/reading/collections/grief']").filter({ has: page.locator("[data-carry]") }).first();
+    await door.waitFor({ timeout: 20000 }).catch(() => {});
+    if (!(await door.count())) {
+      must(false, `${label}: the reading room has a How you feel card for Grief with its picture`);
+      await ctx.close();
+      continue;
+    }
+    await door.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600);
+    await page.evaluate(watch);
+    await door.tap();
+    await page.waitForURL(/\/reading\/collections\/grief/, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+    const into = await moves(page);
+    const landed = await page.evaluate(() => !!document.querySelector("[data-carry-into]") && !!document.querySelector("h1")?.textContent?.trim());
+    if (still) must(into.length === 0, `${label}: Grief opens with nothing moving (${into.join(" ") || "nothing"})`);
+    else must(into.includes("::view-transition-group(carried)"), `${label}: the card's picture travels into the head of Grief's page (${into.filter((x) => /carried|root/.test(x)).join(" ") || "nothing"})`);
+    must(landed, `${label}: Grief's page stands with its picture at its head and its name`);
+    // The app's own Back, in the bar: the browser's own steps through history are its to picture, and the app
+    // pictures none of them (lib/ui/routeMotion.ts, noteBrowserStep).
+    await page.evaluate(watch);
+    await page.locator(`[data-mobile-topbar] [aria-label="${en["nav.back"]}"]`).filter({ visible: true }).first().tap();
+    await page.waitForURL((u) => u.pathname.replace(/\/$/, "") === "/reading", { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+    const back = await moves(page);
+    if (still) must(back.length === 0, `${label}: Back returns with nothing moving (${back.join(" ") || "nothing"})`);
+    else must(back.includes("::view-transition-group(carried)"), `${label}: Back in the bar carries the head into the card it came from (${back.filter((x) => /carried|root/.test(x)).join(" ") || "nothing"})`);
+    must(new URL(page.url()).pathname.replace(/\/$/, "") === "/reading", `${label}: Back is the reading room again (${new URL(page.url()).pathname})`);
     must(errors.length === 0, `${label}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
