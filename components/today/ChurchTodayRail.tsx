@@ -115,6 +115,9 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
   // Each Listen that found nothing to play (no connection, and the books not
   // saved), counted so the line under the buttons comes again at each tap.
   const [unheard, setUnheard] = useState(0);
+  // Where that line stands: it comes and goes as a change inside the page moves, so what stands under the
+  // card glides to make room (gate 2.1-4: Today's saying jumped 31px in one frame when the line came).
+  const unheardRoom = useRef<HTMLDivElement>(null);
 
   // One frame before hydration: the bands' own shape, so the front door does
   // not jump when the real day lands. On a computer's row (designs-2) the
@@ -329,7 +332,13 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
                   <button
                     type="button"
                     onClick={() => {
-                      void startListening(parts).then((came) => setUnheard((n) => (came === "unheard" ? n + 1 : came === "playing" ? 0 : n)));
+                      void startListening(parts).then((came) => {
+                        const next = (n: number) => (came === "unheard" ? n + 1 : came === "playing" ? 0 : n);
+                        const shown = Boolean(unheardRoom.current?.firstElementChild);
+                        const shows = came === "unheard" || (came !== "playing" && shown);
+                        if (shows !== shown) movePage(() => setUnheard(next), { grows: [unheardRoom.current] });
+                        else setUnheard(next);
+                      });
                     }}
                     data-listen=""
                     className="tap-press inline-flex min-h-11 items-center gap-2 rounded-pill border border-paper/22 bg-paper/[0.03] px-[18px] font-sans text-ui font-semibold text-paper"
@@ -344,11 +353,13 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
                 play, and the card says so under its buttons, so nothing above
                 moves (1.9, the gate's offline walk). Inked at 80: at 70 it read
                 4.50:1 on Stone at 800 by the pixels under it. */}
-            {unheard ? (
-              <p key={unheard} role="status" data-listen-unheard="" className="rise-in mt-2.5 font-sans text-caption text-paper/80">
-                {t("chants.needsConnection")}
-              </p>
-            ) : null}
+            <div ref={unheardRoom}>
+              {unheard ? (
+                <p key={unheard} role="status" data-listen-unheard="" className="rise-in pt-2.5 font-sans text-caption text-paper/80">
+                  {t("chants.needsConnection")}
+                </p>
+              ) : null}
+            </div>
           </div>
         </section>
       </div>

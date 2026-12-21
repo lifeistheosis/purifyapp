@@ -38,7 +38,9 @@ describe("a prayer's page", () => {
     const actions = head.slice(head.indexOf('<div data-service-quiet=""'), head.indexOf("<PrayWith"));
     expect(actions).toContain('className="prayer-action tap-press"');
     expect(actions).toContain("aria-pressed={bookmarked}");
-    expect(actions).toContain('{bookmarked ? t("prayers.reader.bookmarked") : t("common.save")}');
+    // Save and Saved, the Bible's own pair: "Bookmarked" jumped the mark 24px sideways at the tap (gate 2.1-4).
+    expect(actions).toContain('{bookmarked ? t("common.saved") : t("common.save")}');
+    expect(actions).not.toContain("prayers.reader.bookmarked");
     expect(actions).toContain("<ShareButton title={title} action />");
     expect(actions).toContain('className="prayer-action tap-press md:hidden native-md-flex"');
     expect(actions).not.toMatch(/aria-label=|prayer-tile/);
