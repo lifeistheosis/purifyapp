@@ -12916,11 +12916,17 @@ html[data-reading-mode="parchment"] .today-band-glow {
    inside, and a scroll into view of the source line at its foot moved all it
    holds 86px up in a frame that did not move, so Back came home to words lower
    than where the reader had tapped them. A clipped box cannot be scrolled;
-   hidden stays for a WebView that has no clip (iOS 15). */
+   hidden stays for a WebView that has no clip (iOS 15, which the app still
+   installs on), in a rule of its own: the minifier keeps only the last of two
+   overflows in one rule, and build 115's stylesheet had clip alone. */
 .today-band {
  overflow: hidden;
- overflow: clip;
  transition: transform 220ms var(--ease-house);
+}
+@supports (overflow: clip) {
+ .today-band {
+  overflow: clip;
+ }
 }
 .today-band:has(.today-band-link:active) {
  transform: scale(var(--press-scale-card));

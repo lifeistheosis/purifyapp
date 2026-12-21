@@ -179,7 +179,10 @@ describe("the speaker's portrait on a band", () => {
     // overflow hidden let a scroll into view move all the band holds 86px inside a frame that stood still.
     const css = read("app/globals.css");
     const rule = css.slice(css.indexOf("\n.today-band {"), css.indexOf("}", css.indexOf("\n.today-band {")));
-    expect(rule).toMatch(/overflow: hidden;\s*overflow: clip;/);
+    expect(rule).toContain("overflow: hidden;");
+    // Clip in a rule of its own: in one rule the minifier keeps the last overflow alone, and iOS 15 has no clip.
+    expect(css).toMatch(/@supports \(overflow: clip\) \{\s*\.today-band \{\s*overflow: clip;\s*\}\s*\}/);
+    expect(rule).not.toContain("overflow: clip");
     expect(speaker).not.toMatch(/today-band[^"]*\boverflow-hidden\b/);
   });
 
