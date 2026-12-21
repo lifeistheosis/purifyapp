@@ -2,6 +2,10 @@
 
 Each chat sends the overseer one short line when something finishes, goes live, needs him or breaks (his word, 2026-12-17; CLAUDE.md, "Every chat reports to the overseer"). The overseer notes it here, newest first, in UTC. No keys, no private figures, no reader's name or words: this repository is public.
 
+## 2026-12-21
+
+- 22:53 · Updates · Test build 115 (2.1, Android) done after the gate: the 75-job gate passed, 5 faults it found fixed with tests (a verse hold in the Bible on tablets, Back on Today, the council Contents jump, the prayer Save jump, the offline Listen jump). The APK checked on the release (app-release.apk, 91,707,315 bytes, 22:50 UTC; the repository is public). Link sent to him: https://github.com/lifeistheosis/purifyapp/releases/download/android-release/app-release.apk. His steps: uninstall the Play app first, then install and start as a new reader. Needs Ven, after trying it: yes or no on Discover's Arrange list with names only, and on prayer pages' Save now reading "Saved" (was "Bookmarked"). Named: 5 prayer-page head icons soft on phones (bigger copies before the stores). The same fixes are ready for a website round at his word. Record: `docs/plans/v2.1/build-115.md`.
+
 ## 2026-12-20
 
 - 17:12 · Overseer · Round 14 live: purifyapp.net serves 4936811e6 from 17:12 UTC; the Supabase check green (no migration); https://purifyapp.net/discover answers 200 with "Community" three times and "Chat" nowhere.
