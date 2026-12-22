@@ -43,6 +43,14 @@ fallback now stands in a rule of its own (`@supports (overflow: clip)`), held by
 Uninstall the Play Store app first (Play signs its build with its own key, so the download will not install over it),
 then install `app-release.apk` from the android-release download, and start it as a new reader.
 
+## On the website
+
+At his "put it live" (2026-12-22 00:11 UTC, in the overseer's chat), round 15 took four of the gate's mends to the
+website on main's code (`keep/round-15`, `b83832e33`, live at 00:46 UTC): the verse window's lift, Today's band cut with
+clip (its Safari 15 fallback in a rule of its own, in the live stylesheet), a council's Contents gliding, and the
+offline line under Listen; with the Shop chat's mend of the admin's Stock page. Save / Saved stays off the website
+until his yes. Main is merged back into the branch with no file changed (`22cf8b955`).
+
 ## Still open, named
 
 - **For his yes or no when he tries it**: the Arrange list with names alone (A), and Save / Saved on the prayer pages.
