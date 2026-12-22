@@ -9,8 +9,8 @@ const NOW = new Date("2026-12-19T12:00:00Z");
 const base = {
   now: NOW,
   media: [
-    { product_id: "cross", media_url: "/b.png", position: 1 },
-    { product_id: "cross", media_url: "/a.png", position: 0 },
+    { product_id: "cross", media_url: "/b.png", sort_order: 1 },
+    { product_id: "cross", media_url: "/a.png", sort_order: 0 },
   ],
   supplierCost: new Map([["flag", 386]]),
 };

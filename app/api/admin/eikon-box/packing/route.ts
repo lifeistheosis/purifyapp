@@ -7,6 +7,7 @@ import { packBox, type BoxLine } from "@/lib/eikonBox/contents";
 import type { KitLine, StockItem } from "@/lib/eikonBox/stock";
 import { linkedPieces, moveShopCount, type ShelfPiece } from "@/lib/shop/stockShelf";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { costsSqlMissing, packingSqlMissing } from "@/lib/shop/sqlMissing";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -71,7 +72,8 @@ export async function GET(req: Request) {
   } catch (e) {
     // A failed read is a 500, never an empty shelf; before its SQL has run, it says so.
     const message = (e as Error).message;
-    return NextResponse.json({ error: /does not exist|schema cache/i.test(message) ? "Run the packing SQL first (20261218061053_eikon_box_packing.sql)." : message }, { status: 500 });
+    // Only the packing SQL's own objects missing mean it has not run; any other fault shows its own words (lib/shop/sqlMissing.ts).
+    return NextResponse.json({ error: packingSqlMissing(message) ? "Run the packing SQL first (20261218061053_eikon_box_packing.sql)." : message }, { status: 500 });
   }
 }
 
@@ -99,7 +101,6 @@ async function planOf(admin: Admin, userIds: string[]): Promise<Map<string, { ki
 
 /** The SQL that adds purchases and the box's figures; until it has run, the packing still loads and costs say so. */
 const COSTS_SQL = "20261218214247_eikon_box_costs.sql";
-const NOT_RUN = /paid_cents|eikon_box_settings|reason_check|does not exist|schema cache/i;
 
 /**
  * Every purchase (newest first) and the box's two figures (lib/eikonBox/costs.ts). Before the costs SQL has run there
@@ -115,7 +116,12 @@ async function costsOf(admin: Admin): Promise<{
     admin.from("eikon_stock_moves").select("id, item_id, delta, paid_cents, at").eq("reason", "buy").order("at", { ascending: false }),
     admin.from("eikon_box_settings").select("box_price_cents, postage_cents").eq("id", true).maybeSingle(),
   ]);
-  if (buys.error || settings.error) return { buys: [], boxPriceCents: 2000, postageCents: null, costsReady: false };
+  // Not ready only while the costs SQL has not run; any other fault is thrown, so the page shows its own words.
+  const fault = buys.error ?? settings.error;
+  if (fault) {
+    if (costsSqlMissing(fault.message)) return { buys: [], boxPriceCents: 2000, postageCents: null, costsReady: false };
+    throw new Error(fault.message);
+  }
   const s = settings.data as { box_price_cents: number; postage_cents: number | null } | null;
   return {
     buys: (buys.data ?? []) as { id: string; item_id: string; delta: number; paid_cents: number | null; at: string }[],
@@ -176,7 +182,7 @@ export async function POST(req: Request) {
         .from("eikon_stock_moves")
         .insert({ item_id: data.id, delta: p.on_hand, reason: bought ? "buy" : "add", ...(bought ? { paid_cents: p.paid_cents } : {}) });
       // The thing is on the shelf either way; a first purchase the costs SQL cannot hold yet says so.
-      if (moveErr && bought) return fail(NOT_RUN.test(moveErr.message) ? `Added, but its price did not save: run the costs SQL first (${COSTS_SQL}).` : moveErr.message);
+      if (moveErr && bought) return fail(costsSqlMissing(moveErr.message) ? `Added, but its price did not save: run the costs SQL first (${COSTS_SQL}).` : moveErr.message);
     }
     return NextResponse.json({ ok: true, id: data.id });
   }
@@ -185,7 +191,7 @@ export async function POST(req: Request) {
     if (await linkOf(admin, p.item_id)) return fail("A shop piece is bought in the Catalogue's Stock, where it goes on order and is received.", 400);
     // The purchase first, so a count never rises with no price behind it; then the shelf, read fresh.
     const { error } = await admin.from("eikon_stock_moves").insert({ item_id: p.item_id, delta: p.qty, reason: "buy", paid_cents: p.paid_cents });
-    if (error) return fail(NOT_RUN.test(error.message) ? `Run the costs SQL first (${COSTS_SQL}).` : error.message);
+    if (error) return fail(costsSqlMissing(error.message) ? `Run the costs SQL first (${COSTS_SQL}).` : error.message);
     await putBack(admin, { item_id: p.item_id, qty: p.qty }, now);
     return NextResponse.json({ ok: true });
   }
@@ -204,7 +210,7 @@ export async function POST(req: Request) {
 
   if (p.action === "settings") {
     const { error } = await admin.from("eikon_box_settings").upsert({ id: true, box_price_cents: p.box_price_cents, postage_cents: p.postage_cents, updated_at: now });
-    return error ? fail(NOT_RUN.test(error.message) ? `Run the costs SQL first (${COSTS_SQL}).` : error.message) : NextResponse.json({ ok: true });
+    return error ? fail(costsSqlMissing(error.message) ? `Run the costs SQL first (${COSTS_SQL}).` : error.message) : NextResponse.json({ ok: true });
   }
 
   if (p.action === "set_on_hand") {
