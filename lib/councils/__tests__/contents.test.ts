@@ -35,6 +35,15 @@ describe("a council's contents", () => {
     expect(CONTENTS).toContain("href={`#${part.id}`}");
   });
 
+  it("glides to a part as a change inside a page moves, and cross-fades into one further than a glide (gate 2.1-4)", () => {
+    // The bare anchor jumped there in one frame: the motion walk's four cuts on Ancyra's page.
+    expect(CONTENTS).toMatch(/^"use client";/);
+    expect(CONTENTS).toContain("onClick={(e) => goToPart(e, part.id)}");
+    expect(CONTENTS).toContain('part.scrollIntoView({ block: "start", behavior: scrollBehavior() });');
+    expect(CONTENTS).toMatch(/if \(beyondGlide\(part\)\) \{\s*movePage\(\(\) => part\.scrollIntoView\(\{ block: "start" \}\)\);/);
+    expect(CONTENTS).toContain("notePageMoved();");
+  });
+
   it("names each part in its own heading's words", () => {
     for (const { id, k } of ids) {
       if (id === "council-documents") continue; // the door's own words

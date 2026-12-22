@@ -58,7 +58,10 @@ describe("the verse's focus", () => {
     expect(FOCUS).toMatch(/const CLOSE_MS = 300;/);
     expect(FOCUS).toMatch(/const CLOSE_MS_REDUCED = 200;/);
     expect(FOCUS).toContain("window.setTimeout(onClose, reduced ? CLOSE_MS_REDUCED : CLOSE_MS)");
-    expect(FOCUS).toMatch(/onClick=\{close\} className="verse-focus-scrim/);
+    // A tap behind, but never the lift of the finger that opened it (Gate 2.1-4: held on a verse that starts
+    // mid-line, the window opened away from the finger and the lift on the backdrop shut it at once).
+    expect(FOCUS).toMatch(/onClick=\{\(\) => unlessLift\(close\)\} className="verse-focus-scrim/);
+    expect(FOCUS).not.toMatch(/onClick=\{close\} className="verse-focus-scrim/);
     expect(FOCUS).toContain('if (e.key === "Escape") close();');
     expect(FOCUS).toContain("useAndroidBack(");
     expect(FOCUS).toContain("lockBodyScroll()");

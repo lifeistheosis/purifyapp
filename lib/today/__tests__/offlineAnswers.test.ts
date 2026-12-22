@@ -125,10 +125,19 @@ describe("the cards that answer", () => {
 
   it("the readings' Listen says so under its buttons, again at each tap", () => {
     const rail = code("components/today/ChurchTodayRail.tsx");
-    expect(rail).toContain('void startListening(parts).then((came) => setUnheard((n) => (came === "unheard" ? n + 1 : came === "playing" ? 0 : n)));');
+    expect(rail).toContain('const next = (n: number) => (came === "unheard" ? n + 1 : came === "playing" ? 0 : n);');
     expect(rail).toMatch(/\{unheard \? \(\s*<p key=\{unheard\} role="status" data-listen-unheard="" className="rise-in [^"]*">\s*\{t\("chants\.needsConnection"\)\}/);
     // At 80: at 70 it read 4.50:1 on Stone at 800 by the pixels under it (checkMock on the round's export).
-    expect(rail).toContain('data-listen-unheard="" className="rise-in mt-2.5 font-sans text-caption text-paper/80"');
+    expect(rail).toContain('data-listen-unheard="" className="rise-in pt-2.5 font-sans text-caption text-paper/80"');
+  });
+
+  it("and the line comes and goes as a change inside the page moves, so the saying under the card glides (gate 2.1-4)", () => {
+    // It came at once and the saying under the card jumped 31px in one frame (the motion walk on Today, offline).
+    const rail = code("components/today/ChurchTodayRail.tsx");
+    expect(rail).toContain("if (shows !== shown) movePage(() => setUnheard(next), { grows: [unheardRoom.current] });");
+    expect(rail).toMatch(/<div ref=\{unheardRoom\}>\s*\{unheard \? \(/);
+    // Its room is the line's own: a margin would stand outside the part that opens.
+    expect(rail).not.toMatch(/data-listen-unheard="" className="[^"]*\bmt-/);
   });
 });
 

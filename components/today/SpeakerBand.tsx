@@ -76,7 +76,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
       // mirror check of scripts/mock-check.mjs is told why it does not turn.
       data-mock-allow="mirror"
       data-mock-why="the portrait stands on the side the speaker looks from, in every language (lib/today/saintFaces.ts, standsOn)"
-      className="today-band relative isolate overflow-hidden rounded-[18px] bg-night-deep text-start"
+      className="today-band relative isolate rounded-[18px] bg-night-deep text-start"
       style={side ? { minHeight: BAND_PORTRAIT.minHeight } : undefined}
     >
       {shown && side ? (
