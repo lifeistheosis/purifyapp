@@ -138,3 +138,16 @@ the same text as the branch. Checked by the Shop chat: the Supabase Preview chec
 production runs the step with the hold on the order's pieces and the late payer sent to the supplier; purifyapp.net
 serves `dpl=baa96313b`, and the Stock view's route answers 403 to a visitor (live, the admin's alone):
 https://purifyapp.net/admin#tab=stock.
+
+## Fixed: the Stock page blamed its SQL for a wrong column (2026-12-22)
+
+The overseer, probing live: the Stock page told him "Run the stock SQL first" while that SQL had run. The stock read
+asked the photos for `shop_product_media.position`, a column they never had (it is `sort_order`), in the route and in
+`lib/shop/stockShelf.ts`; and every "does not exist" was read as the stock SQL missing. The same read fed the EIKON
+Box's link to the shop's counts, which then quietly kept the box's own shelf. Now: the photos are read by `sort_order`
+(the primary first, as the shop shows them, `firstPhotos`); "run the SQL first" is said only when that SQL's own
+objects are named in the error (`lib/shop/sqlMissing.ts`, for the stock, the packing and the costs), and any other
+fault shows its own words on the page; the box's link and its costs drop only for their own SQL and otherwise throw.
+`lib/shop/__tests__/sqlMissing.test.ts` holds it, and checks every column the stock's and the box's reads name against
+the tables the migrations make (it fails on `position`). Probed live: the fixed read answers 200 with rows; the old one
+answers 400, "column shop_product_media.position does not exist".

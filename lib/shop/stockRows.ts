@@ -9,7 +9,15 @@ import type { ShopInventoryStatus } from "./types";
 
 export type ProductRow = { id: string; slug: string; title: string; inventory_status: ShopInventoryStatus; quantity_available: number | null };
 export type VariantRow = { id: string; product_id: string; label: string; inventory_status: ShopInventoryStatus; quantity_available: number | null; active: boolean };
-export type MediaRow = { product_id: string; media_url: string; position: number | null };
+export type MediaRow = { product_id: string; media_url: string; sort_order: number | null; is_primary?: boolean | null };
+
+/** Each piece's photo: its primary, else its first by sort_order, as the shop shows it. */
+export function firstPhotos(media: readonly MediaRow[]): Map<string, string> {
+  const photo = new Map<string, string>();
+  const order = (m: MediaRow) => (m.is_primary ? -1 : 0) * 1e9 + (m.sort_order ?? 0);
+  for (const m of [...media].sort((a, b) => order(a) - order(b))) if (!photo.has(m.product_id)) photo.set(m.product_id, m.media_url);
+  return photo;
+}
 /** A paid order's line, with its order's stage and when it was paid. */
 export type SoldLine = { order_id: string; product_id: string | null; variant_id: string | null; quantity: number; paid_at: string | null; fulfillment_status: string };
 /** A unit a paid order took from the shelf (shop_stock_moves, reason 'sale'). */
@@ -39,7 +47,7 @@ export function stockFromRows(input: {
 }): { pieces: StockPiece[]; orders: StockOrder[] } {
   const since = input.now.getTime() - 30 * DAY;
   const photo = new Map<string, string>();
-  for (const m of [...input.media].sort((a, b) => (a.position ?? 0) - (b.position ?? 0))) if (!photo.has(m.product_id)) photo.set(m.product_id, m.media_url);
+  for (const [id, url] of firstPhotos(input.media)) photo.set(id, url);
 
   const add = (map: Map<string, number>, key: string, n: number) => map.set(key, (map.get(key) ?? 0) + n);
   const sold30 = new Map<string, number>();

@@ -1,6 +1,7 @@
 import "server-only";
 
-import { pieceKey } from "./stockRows";
+import { stockSqlMissing } from "./sqlMissing";
+import { firstPhotos, pieceKey, type MediaRow } from "./stockRows";
 import { statusAfter } from "./stockPlan";
 import type { ShopInventoryStatus } from "./types";
 import type { createAdminClient } from "@/lib/supabase/admin";
@@ -86,15 +87,12 @@ export async function shopPieces(admin: Admin): Promise<ShelfPiece[]> {
   const ids = ps.map((p) => p.id);
   const [variants, media, bought, sourcing] = await Promise.all([
     admin.from("shop_product_variants").select("id, product_id, label, quantity_available, active").in("product_id", ids),
-    admin.from("shop_product_media").select("product_id, media_url, position").in("product_id", ids),
+    admin.from("shop_product_media").select("product_id, media_url, sort_order, is_primary").in("product_id", ids),
     admin.from("shop_stock_orders").select("product_id, variant_id, qty, paid_cents"),
     admin.from("shop_product_sourcing").select("product_id, supplier_cost_cents").in("product_id", ids),
   ]);
   for (const r of [variants, media, bought, sourcing]) if (r.error) throw new Error(r.error.message);
-  const photo = new Map<string, string>();
-  for (const m of ((media.data ?? []) as { product_id: string; media_url: string; position: number | null }[]).sort((a, b) => (a.position ?? 0) - (b.position ?? 0))) {
-    if (!photo.has(m.product_id)) photo.set(m.product_id, m.media_url);
-  }
+  const photo = firstPhotos((media.data ?? []) as MediaRow[]);
   const paid = new Map<string, { qty: number; cents: number }>();
   for (const o of (bought.data ?? []) as { product_id: string; variant_id: string | null; qty: number; paid_cents: number | null }[]) {
     if (o.paid_cents == null) continue;
@@ -128,12 +126,18 @@ export async function shopPieces(admin: Admin): Promise<ShelfPiece[]> {
  */
 export async function linkedPieces(admin: Admin, make: boolean): Promise<Map<string, ShelfPiece> | null> {
   const { data: rows, error } = await admin.from("eikon_stock_items").select("id, product_id, variant_id").not("product_id", "is", null).eq("archived", false);
-  if (error) return null;
+  // Null only while the stock's own SQL has not run; any other fault is thrown, so the page shows it rather than
+  // quietly keeping the box's own shelf (2026-12-22: a wrong photo column did exactly that).
+  if (error) {
+    if (stockSqlMissing(error.message)) return null;
+    throw new Error(error.message);
+  }
   let pieces: ShelfPiece[];
   try {
     pieces = await shopPieces(admin);
-  } catch {
-    return null;
+  } catch (e) {
+    if (stockSqlMissing((e as Error).message)) return null;
+    throw e;
   }
   const byKey = new Map(pieces.map((p) => [p.key, p]));
   const out = new Map<string, ShelfPiece>();

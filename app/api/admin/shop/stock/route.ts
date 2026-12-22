@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getAdminUser } from "@/lib/admin/access";
 import { moveShopCount } from "@/lib/shop/stockShelf";
 import { stockFromRows, type BoxNeed, type MediaRow, type ProductRow, type SoldLine, type StockOrderRow, type TakenRow, type VariantRow } from "@/lib/shop/stockRows";
+import { stockSqlMissing } from "@/lib/shop/sqlMissing";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -19,7 +20,6 @@ export const dynamic = "force-dynamic";
 
 type Admin = ReturnType<typeof createAdminClient>;
 const STOCK_SQL = "20261219031042_shop_stock.sql";
-const NOT_RUN = /shop_stock_|variant_id|does not exist|schema cache/i;
 const TO_PACK = ["owed", "claimed"];
 
 async function rows<T>(q: PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
@@ -39,7 +39,7 @@ export async function GET() {
     const ids = products.map((p) => p.id);
     const [variants, media, orders, sourcing, box] = await Promise.all([
       ids.length ? rows<VariantRow>(admin.from("shop_product_variants").select("id, product_id, label, inventory_status, quantity_available, active").in("product_id", ids)) : [],
-      ids.length ? rows<MediaRow>(admin.from("shop_product_media").select("product_id, media_url, position").in("product_id", ids)) : [],
+      ids.length ? rows<MediaRow>(admin.from("shop_product_media").select("product_id, media_url, sort_order, is_primary").in("product_id", ids)) : [],
       rows<StockOrderRow>(admin.from("shop_stock_orders").select("id, product_id, variant_id, qty, paid_cents, ordered_at, received_at").order("ordered_at", { ascending: false }).limit(1000)),
       ids.length ? rows<{ product_id: string; supplier_cost_cents: number | null }>(admin.from("shop_product_sourcing").select("product_id, supplier_cost_cents").in("product_id", ids)) : [],
       boxNeeds(admin),
@@ -50,7 +50,8 @@ export async function GET() {
   } catch (e) {
     // A failed read is a 500, never an empty shelf; before its SQL has run, it says so.
     const message = (e as Error).message;
-    return NextResponse.json({ error: NOT_RUN.test(message) ? `Run the stock SQL first (${STOCK_SQL}).` : message }, { status: 500 });
+    // Only the stock's own tables missing mean its SQL has not run; any other fault shows its own words (lib/shop/sqlMissing.ts).
+    return NextResponse.json({ error: stockSqlMissing(message) ? `Run the stock SQL first (${STOCK_SQL}).` : message }, { status: 500 });
   }
 }
 
@@ -118,7 +119,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid change." }, { status: 400 });
   const p = parsed.data;
   const admin = createAdminClient();
-  const fail = (m: string, status = 500) => NextResponse.json({ error: NOT_RUN.test(m) ? `Run the stock SQL first (${STOCK_SQL}).` : m }, { status });
+  const fail = (m: string, status = 500) => NextResponse.json({ error: stockSqlMissing(m) ? `Run the stock SQL first (${STOCK_SQL}).` : m }, { status });
 
   if (p.action === "order") {
     const { error } = await admin.from("shop_stock_orders").insert({ product_id: p.product_id, variant_id: p.variant_id ?? null, qty: p.qty, paid_cents: p.paid_cents ?? null });
