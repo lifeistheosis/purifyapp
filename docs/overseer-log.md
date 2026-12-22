@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-22
 
+- 00:12 · Ven · "put it live", typed in the overseer's chat, for the next website round: build 115's fixes that apply to the website, the Shop chat's Stock page fix and anything else ready, one round on main 4936811e6, checked together; the overseer pushes. Sent to the Updates chat.
 - 00:10 · Ven · Asked to see "Run the stock SQL first (20261219031042_shop_stock.sql)." (the admin's Stock page). Found: that SQL is applied (`shop_stock_orders` and `shop_stock_moves` exist, row level security on, no policy, so the public key reads none; probed live). The page's message is a catch-all for any "does not exist"; the real error, probed live with the public key: `column shop_product_media.position does not exist` (the column is `sort_order`, `20260704000000_shop_phase1.sql`), selected by `app/api/admin/shop/stock/route.ts:42` since 2026-12-19, so the Stock page has never loaded on the website. No SQL to run. Sent to the Shop chat: fix the column, a test, and show the real error; to the Updates chat's next round.
 
 ## 2026-12-21
