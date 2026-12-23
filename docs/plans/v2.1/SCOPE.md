@@ -28,6 +28,8 @@ Sizes, not prices (CLAUDE.md, "No money or token estimates"): how big, how hard,
 
 6. **Every section redesigned** (his word, 2026-12-23: "we're going to do a new entire revamp on all the sections ... I'd say you can add that to a version 2.1 checklist"). Our style as it stands, five ways to refine it and the order: `every-section/README.md`. Major, hard, some risk (readers lose their way if everything changes at once). Nothing starts before the Claude upgrade and his go. **Open: 2.1 or 2.2.** Recommended: 2.2 for the apps, and the website section by section, since 2.1 needs only two chants and two prayers for the stores.
 
+7. **The talk of 2026-12-23** (his word: "we're not working on anything. This is noting, talking about it first"): the reader pre-recorded in two voices, Today's audio, a new front page with seasons, readers' saints, Pray together finished, the reading room and its readers. What is there, the suggestions, and what they push to 2.2: `talk-2026-12-23.md`. Nothing is decided yet.
+
 **His other tags of 2026-12-10** (`docs/community-tags.md`; by post id alone):
 
 - `fa326b4a`, the iPhone widget's patron picture stretched: **done before the tag.** Mended in 2.0 (`d87b6115a`, 2026-11-29: cut to its frame at the face, never blown up), which the App Store serves from 2026-12-08; the post was written on 1.9.
