@@ -6,6 +6,7 @@ import {
   keepBar,
   latestChecks,
   matchesPiece,
+  needsLook,
   shelfCounts,
   shelfState,
   shelfWarning,
@@ -111,5 +112,26 @@ describe("stock and the rest of the card", () => {
     expect(matchesPiece(p, [], "rope")).toBe(true);
     expect(matchesPiece(p, ["temu.com"], "TEMU")).toBe(true);
     expect(matchesPiece(p, [], "icon")).toBe(false);
+  });
+});
+
+describe("needsLook", () => {
+  const well = { state: "live" as const, soldOut: false, costKnown: true, warning: null, faults: [] };
+
+  it("says nothing of a piece that is well, or not on sale", () => {
+    expect(needsLook(well)).toBeNull();
+    expect(needsLook({ ...well, state: "draft", costKnown: false })).toBeNull();
+    expect(needsLook({ ...well, state: "paused", soldOut: true })).toBeNull();
+    expect(needsLook({ ...well, faults: ["markup-outlier"] })).toBeNull();
+  });
+
+  it("says the heaviest one thing, a page nobody can buy from first", () => {
+    const all = { ...well, soldOut: true, costKnown: false, warning: { kind: "moved" as const, text: "Temu now $9.40" } };
+    expect(needsLook({ ...all, faults: ["published-without-media", "stock-contradiction"] })).toBe("Marked sold out, yet some are here.");
+    expect(needsLook({ ...all, state: "hidden" })).toBe("The shop hides it: its photo is the supplier's.");
+    expect(needsLook(all)).toBe("Sold out, so nobody can buy it.");
+    expect(needsLook({ ...all, soldOut: false })).toBe("Temu now $9.40.");
+    expect(needsLook({ ...all, soldOut: false, warning: null })).toMatch(/^No cost written down/);
+    expect(needsLook({ ...well, faults: ["published-without-media"] })).toBe("It has no photo.");
   });
 });

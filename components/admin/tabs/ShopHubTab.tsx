@@ -1,17 +1,17 @@
 "use client";
 
-// The Catalogue, the owner's pick A (r3-16, 2026-10-30, "Do A for a
-// catalog"): the shelf of photo cards (components/admin/tabs/ShopTab.tsx's
-// ProductsPanel), with everything else the hub held folded into one quiet
-// line above it, as drawn: "Also here: Sourcing, Deals and shipping, Icon
-// requests, Merchant applications, Reviews, Marketplace". It used to open on
-// two rows of tabs, EIKON catalog and Marketplace governance, then five more.
+// The Catalogue: a list of pieces since 2026-12-23 (his word: "revamp the
+// catalog specifically", then "do all of it"; docs/plans/v2.1/admin-next/
+// README.md), in place of the shelf of photo cards he picked on 2026-10-30.
+// The hub's other parts stood in one quiet line over the shelf, six small
+// links on a phone; they are rows at the foot of the list now, each a thumb's
+// size, with a line saying what is in it.
 //
-// Sourcing was its own view of this page; it is the first link in the line
-// now, and its old bookmark (#tab=sourcing) lands here and opens it
-// (lib/admin/pages.ts RETIRED_VIEWS, lib/admin/handoff.ts).
+// Sourcing was its own view of this page; its old bookmark (#tab=sourcing)
+// lands here and opens it (lib/admin/pages.ts RETIRED_VIEWS,
+// lib/admin/handoff.ts).
 
-import { Fragment, useState } from "react";
+import { useState } from "react";
 
 import { takeInitialTab } from "@/lib/admin/handoff";
 
@@ -21,63 +21,30 @@ import { MarketplaceTab } from "./MarketplaceTab";
 import { ApplicationsPanel, ProductsPanel, RequestsPanel, ReviewsPanel } from "./ShopTab";
 import { SourcingTab } from "./SourcingTab";
 
-type Part = "shelf" | "sourcing" | "deals" | "requests" | "applications" | "reviews" | "marketplace";
+type Part = "list" | "sourcing" | "deals" | "requests" | "applications" | "reviews" | "marketplace";
 
-const ALSO: [Exclude<Part, "shelf">, string][] = [
-  ["sourcing", "Sourcing"],
-  ["deals", "Deals and shipping"],
-  ["requests", "Icon requests"],
-  ["applications", "Merchant applications"],
-  ["reviews", "Reviews"],
-  ["marketplace", "Marketplace"],
+// The last two are for other sellers, and wait on his word (docs/plans/v2.1/admin-sections.md).
+const ALSO: { id: Exclude<Part, "list">; name: string; line: string }[] = [
+  { id: "deals", name: "Deals and shipping", line: "What a buyer saves, and what posting costs" },
+  { id: "sourcing", name: "Sourcing", line: "The supplier's price of each piece, checked" },
+  { id: "requests", name: "Icon requests", line: "Icons buyers asked for" },
+  { id: "reviews", name: "Reviews", line: "What buyers said" },
+  { id: "applications", name: "Merchant applications", line: "Sellers who asked to join" },
+  { id: "marketplace", name: "Marketplace", line: "Other sellers' stores and pieces" },
 ];
 
-const ink3 = { color: "var(--adm-ink-3)" } as const;
-
-/** "Also here: Sourcing, Deals and shipping, ...", each a link to its part. */
-function AlsoHere({ part, onPick }: { part: Part; onPick: (p: Part) => void }) {
-  if (part !== "shelf") {
-    const name = ALSO.find(([id]) => id === part)?.[1];
-    return (
-      <p className="flex flex-wrap items-center gap-1.5 font-sans text-[12.5px]" style={ink3}>
-        <button type="button" onClick={() => onPick("shelf")} className="hit-44 inline-flex min-h-9 items-center gap-1 underline underline-offset-[3px]">
-          <Icon name="back" size={12} />
-          The shelf
-        </button>
-        <span aria-hidden>/</span>
-        <span style={{ color: "var(--adm-ink)" }}>{name}</span>
-      </p>
-    );
-  }
-  return (
-    <p className="font-sans text-[12.5px] leading-[1.9]" style={ink3}>
-      Also here:{" "}
-      {ALSO.map(([id, label], i) => (
-        // The comma stays with its link and the space after it is outside,
-        // so the line wraps between links on a phone instead of running off
-        // the screen (it pushed the Catalogue 146px wide at 375, 2026-11-04).
-        <Fragment key={id}>
-          <span className="whitespace-nowrap">
-            <button type="button" onClick={() => onPick(id)} className="hit-44 underline underline-offset-[3px] hover:text-[color:var(--adm-ink)]">
-              {label}
-            </button>
-            {i < ALSO.length - 1 ? "," : ""}
-          </span>
-          {i < ALSO.length - 1 ? " " : ""}
-        </Fragment>
-      ))}
-    </p>
-  );
-}
-
 export function ShopHubTab() {
-  const [part, setPart] = useState<Part>(() => (takeInitialTab(["sourcing"]) === "sourcing" ? "sourcing" : "shelf"));
-  const line = <AlsoHere part={part} onPick={setPart} />;
-
-  if (part === "shelf") return <ProductsPanel lead={line} />;
+  const [part, setPart] = useState<Part>(() => (takeInitialTab(["sourcing"]) === "sourcing" ? "sourcing" : "list"));
+  if (part === "list") return <ProductsPanel also={ALSO.map((a) => ({ name: a.name, line: a.line, onOpen: () => setPart(a.id) }))} />;
   return (
     <div className="space-y-5">
-      {line}
+      <button type="button" onClick={() => setPart("list")} className="adm-control -ms-2 inline-flex min-h-11 items-center gap-2 px-2 font-sans text-[13.5px]" style={{ "--_bg": "transparent", "--_bg-hover": "transparent", color: "var(--adm-ink-2)" } as React.CSSProperties}>
+        <Icon name="back" size={14} />
+        The Catalogue
+      </button>
+      <h2 className="font-sans text-[17px] font-[650] tracking-[-0.01em]" style={{ color: "var(--adm-ink)" }}>
+        {ALSO.find((a) => a.id === part)?.name}
+      </h2>
       {part === "sourcing" && <SourcingTab />}
       {part === "deals" && <GrowthPanel />}
       {part === "requests" && <RequestsPanel />}

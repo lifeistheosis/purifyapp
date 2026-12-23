@@ -679,92 +679,111 @@ function ActivityBell({ reduced }: { reduced: boolean }) {
                 {tl.status === "failed" ? "The activity could not be read just now." : "Reading the activity."}
               </p>
             ) : (
-              // Horizontal, snapped, and scrollable by drag, wheel or keyboard.
-              // adm-scroll-x is a scoped scrollbar; overflow-y-hidden stops a
-              // stray vertical scroller appearing on a one-row strip.
-              <div className="adm-scroll-x flex snap-x snap-mandatory gap-2 overflow-x-auto overflow-y-hidden pb-2">
-                {items.length === 0 ? (
-                  <p className="px-1 py-6 font-sans text-[12.5px]" style={{ color: "var(--adm-ink-3)" }}>
-                    Nothing has happened this week yet.
-                  </p>
-                ) : null}
-                {items.map((e, i) => {
-                  const at = Date.parse(e.at);
-                  const isNew = litFrom !== null && at > Date.parse(litFrom);
-                  return (
-                    <button
-                      key={`${e.kind}-${e.at}-${i}`}
-                      type="button"
-                      onClick={() => go(e.tab)}
-                      className="adm-control flex shrink-0 snap-start flex-col gap-2 rounded-[var(--adm-radius-sm)] border p-3 text-left"
-                      style={
-                        {
-                          width: 200,
-                          borderColor: isNew ? "var(--adm-ink)" : "var(--adm-line)",
-                          boxShadow: isNew ? "var(--adm-lit-soft)" : undefined,
-                          "--_bg": "transparent",
-                          "--_bg-hover": "var(--adm-hover)",
-                        } as React.CSSProperties
-                      }
-                    >
-                      <span
-                        className={"font-sans text-[12.5px] font-medium leading-snug " + (e.money ? SENSITIVE : "")}
-                        style={{ color: "var(--adm-ink)" }}
+              <ActivityList
+                items={items}
+                litFrom={litFrom}
+                now={now}
+                onOpen={(e) => go(e.tab)}
+                foot={
+                  <>
+                    <span className="font-sans text-[12px] leading-snug" style={{ color: "var(--adm-ink-3)" }}>
+                      {tl.loadingMore
+                        ? "Reading the week before."
+                        : tl.moreFailed
+                          ? "The week before could not be read."
+                          : tl.more && tl.oldest
+                            ? `Back to ${new Date(tl.oldest).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.`
+                            : "That is everything."}
+                    </span>
+                    {tl.more && !tl.loadingMore ? (
+                      <button
+                        type="button"
+                        onClick={loadOlder}
+                        className="adm-control -my-2 min-h-11 font-sans text-[12.5px] underline underline-offset-4"
+                        style={{ color: "var(--adm-ink-2)", "--_bg": "transparent", "--_bg-hover": "transparent" } as React.CSSProperties}
                       >
-                        {e.title}
-                      </span>
-                      <span
-                        className={"-mt-1 font-sans text-[11.5px] leading-snug " + (e.sensitive ? SENSITIVE : "")}
-                        style={{ color: "var(--adm-ink-2)" }}
-                      >
-                        {e.detail}
-                      </span>
-                      {/* The time it happened, both ways. The relative one is
-                          what an operator reads; the clock is what they need
-                          when they are reconciling against another system. */}
-                      <span className="mt-auto font-sans text-[11px] tabular-nums" style={{ color: "var(--adm-ink-3)" }}>
-                        {agoLabel(at, now)} · {clockLabel(at)}
-                      </span>
-                    </button>
-                  );
-                })}
-                {/* The end of what is read: the week before, or the end. */}
-                <div
-                  className="flex w-[150px] shrink-0 snap-start flex-col justify-center gap-2 rounded-[var(--adm-radius-sm)] border border-dashed p-3"
-                  style={{ borderColor: "var(--adm-line-strong)" }}
-                >
-                  <span className="font-sans text-[11.5px] leading-snug" style={{ color: "var(--adm-ink-3)" }}>
-                    {tl.loadingMore
-                      ? "Reading the week before."
-                      : tl.moreFailed
-                        ? "The week before could not be read."
-                        : tl.more && tl.oldest
-                          ? `Back to ${new Date(tl.oldest).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.`
-                          : "That is everything."}
-                  </span>
-                  {tl.more && !tl.loadingMore ? (
-                    <button
-                      type="button"
-                      onClick={loadOlder}
-                      className="adm-control min-h-11 rounded-[6px] border px-2.5 font-sans text-[12px]"
-                      style={
-                        {
-                          borderColor: "var(--adm-line-strong)",
-                          color: "var(--adm-ink-2)",
-                          "--_bg": "transparent",
-                          "--_bg-hover": "var(--adm-panel-2)",
-                        } as React.CSSProperties
-                      }
-                    >
-                      {tl.moreFailed ? "Try again" : "Show older"}
-                    </button>
-                  ) : null}
-                </div>
-              </div>
+                        {tl.moreFailed ? "Try again" : "Show older"}
+                      </button>
+                    ) : null}
+                  </>
+                }
+              />
             )}
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * What happened, newest first, down the page. It was a strip of 200px cards that scrolled sideways, and an
+ * address longer than its card ran over the next one (his picture of 2026-12-23). A row is as tall as its words.
+ */
+export function ActivityList({
+  items,
+  litFrom,
+  now,
+  onOpen,
+  foot,
+}: {
+  items: SinceEvent[];
+  /** Everything after this is new since he last looked. */
+  litFrom: string | null;
+  now: number;
+  onOpen: (e: SinceEvent) => void;
+  foot?: React.ReactNode;
+}) {
+  return (
+    <div className="-mx-1 max-h-[min(62dvh,520px)] overflow-y-auto overscroll-contain px-1">
+      {items.length === 0 ? (
+        <p className="py-6 font-sans text-[13px]" style={{ color: "var(--adm-ink-3)" }}>
+          Nothing has happened this week yet.
+        </p>
+      ) : (
+        <ul>
+          {items.map((e, i) => {
+            const at = Date.parse(e.at);
+            const isNew = litFrom !== null && at > Date.parse(litFrom);
+            return (
+              <li key={`${e.kind}-${e.at}-${i}`} style={i ? { borderTop: "1px solid var(--adm-line)" } : undefined}>
+                <button
+                  type="button"
+                  onClick={() => onOpen(e)}
+                  className="adm-control grid min-h-14 w-full grid-cols-[8px_minmax(0,1fr)_auto] items-start gap-x-3 rounded-[var(--adm-radius-sm)] px-1.5 py-3 text-start"
+                  style={{ "--_bg": "transparent", "--_bg-hover": "var(--adm-hover)" } as React.CSSProperties}
+                >
+                  <span aria-hidden className="mt-[7px] size-1.5 rounded-full" style={{ background: isNew ? "var(--adm-accent)" : "transparent" }} />
+                  <span className="min-w-0">
+                    <span className={"block font-sans text-[14px] font-medium leading-5 " + (e.money ? SENSITIVE : "")} style={{ color: "var(--adm-ink)" }}>
+                      {e.title}
+                      {isNew ? <span className="sr-only"> (new)</span> : null}
+                    </span>
+                    {e.detail ? (
+                      <span
+                        className={"mt-0.5 block font-sans text-[12.5px] leading-[18px] [overflow-wrap:anywhere] " + (e.sensitive ? SENSITIVE : "")}
+                        style={{ color: "var(--adm-ink-2)" }}
+                      >
+                        {e.detail}
+                      </span>
+                    ) : null}
+                  </span>
+                  {/* Both ways: how long ago is what he reads, the clock is what he needs beside another system. */}
+                  <span className="pt-0.5 text-end font-sans text-[12px] leading-[17px] tabular-nums" style={{ color: "var(--adm-ink-3)" }}>
+                    {agoLabel(at, now)}
+                    <span className="block">{clockLabel(at)}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {foot ? (
+        <div className="flex items-center justify-between gap-3 px-1.5 pb-1 pt-3" style={{ borderTop: "1px solid var(--adm-line)" }}>
+          {foot}
+        </div>
+      ) : null}
     </div>
   );
 }

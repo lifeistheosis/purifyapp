@@ -17,6 +17,7 @@
  * Pure.
  */
 
+import type { ShopIssueKind } from "@/lib/shop/integrity";
 import { gradePrice, unitEconomics } from "@/lib/shop/pricing";
 
 export type ShelfState = "live" | "hidden" | "draft" | "paused" | "archived";
@@ -139,6 +140,32 @@ export function shelfWarning(
   const grade = gradePrice(unitEconomics(p.price_cents, costCents));
   if (grade.band === "loss") return { kind: "loss", text: "Loses money at this price" };
   return null;
+}
+
+/** What the shop's own check says (lib/shop/integrity.ts), in his words; null for what is no fault. */
+const FAULT_WORDS: Record<ShopIssueKind, { heavy: boolean; text: string } | null> = {
+  "stock-contradiction": { heavy: true, text: "Marked sold out, yet some are here." },
+  "invisible-published": { heavy: true, text: "Its store is not open, so nobody sees it." },
+  "duplicate-supplier-url": { heavy: true, text: "Listed twice: another piece has the same supplier page." },
+  "published-without-media": { heavy: false, text: "It has no photo." },
+  "published-without-supplier": { heavy: false, text: "No supplier page written down, so buying it again starts with a search." },
+  "markup-outlier": null,
+};
+
+/**
+ * Why a piece on sale wants his eye, the heaviest first, or null: a page nobody can buy from, a price that moved, a
+ * cost never written down. One line, so a row says one thing (docs/plans/v2.1/admin-next/README.md).
+ */
+export function needsLook(p: { state: ShelfState; soldOut: boolean; costKnown: boolean; warning: ShelfWarning; faults: readonly ShopIssueKind[] }): string | null {
+  if (p.state !== "live" && p.state !== "hidden") return null;
+  const faults = p.faults.flatMap((k) => FAULT_WORDS[k] ?? []);
+  const heavy = faults.find((f) => f.heavy);
+  if (heavy) return heavy.text;
+  if (p.state === "hidden") return "The shop hides it: its photo is the supplier's.";
+  if (p.soldOut) return "Sold out, so nobody can buy it.";
+  if (p.warning) return `${p.warning.text}.`;
+  if (!p.costKnown) return "No cost written down, so we can't tell what you keep.";
+  return faults[0]?.text ?? null;
 }
 
 /** The latest check per piece, from rows in any order. */

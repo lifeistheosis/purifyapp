@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { KEEP_AT_LEAST, keepOf, neverOrdered, onOrderOf, statusAfter, stockPlan, takeFromStock, toOrder, type StockOrder, type StockPiece } from "../stockPlan";
+import { KEEP_AT_LEAST, keepOf, neverOrdered, onOrderOf, statusAfter, stockPlan, takeFromStock, toOrder, type StockOrder, type StockPiece, shareOut, leftHere, stillTaken } from "../stockPlan";
 
 // The shop's stock (his word, 2026-12-19): in stock and on order, how much to order (pieces never ordered included),
 // an order's units taken from stock, and a piece that runs out turned to special order by itself.
@@ -135,5 +135,38 @@ describe("the stock's SQL, for his yes", () => {
     expect(HELD).toContain("insert into public.shop_order_events (order_id, from_status, to_status, note)");
     expect(HELD).toContain("v.quantity_available is not null and v.quantity_available < s.qty");
     expect(HELD).toContain("p.quantity_available is not null and p.quantity_available < s.plain");
+  });
+});
+
+describe("shareOut", () => {
+  const short = [
+    { orderId: "late", paidAt: "2026-12-09T00:00:00Z", left: 2 },
+    { orderId: "first", paidAt: "2026-12-01T00:00:00Z", left: 1 },
+  ];
+
+  it("serves the first who paid first, and gives no more than there is", () => {
+    expect(shareOut(2, short)).toEqual([{ orderId: "first", qty: 1 }, { orderId: "late", qty: 1 }]);
+    expect(shareOut(9, short)).toEqual([{ orderId: "first", qty: 1 }, { orderId: "late", qty: 2 }]);
+    expect(shareOut(0, short)).toEqual([]);
+    expect(shareOut(3, [])).toEqual([]);
+  });
+});
+
+describe("what an order took, once it goes backwards", () => {
+  const took = [{ order_id: "a", at: "2026-12-02T00:00:00.5+00:00" }];
+  const step = (from_status: string | null, to_status: string, at: string) => ({ order_id: "a", from_status, to_status, at });
+
+  it("is its own no more once it is sent again, but is while he only corrects a stage", () => {
+    expect(stillTaken(took, [])).toEqual(took);
+    expect(stillTaken(took, [step("shipped", "supplier_order_needed", "2026-12-09T00:00:00Z")])).toEqual([]);
+    expect(stillTaken(took, [step("shipped", "packaged", "2026-12-09T00:00:00Z")])).toEqual(took);
+    expect(stillTaken(took, [step("supplier_order_placed", "supplier_order_needed", "2026-12-09T00:00:00Z")])).toEqual(took);
+    // What it took for the second parcel is its own.
+    expect(stillTaken(took, [step("delivered", "supplier_order_needed", "2026-12-01T00:00:00Z")])).toEqual(took);
+  });
+
+  it("is still here after a refund, unless it was posted since", () => {
+    expect(leftHere(took, [step(null, "packaged", "2026-12-03T00:00:00Z")])).toEqual(took);
+    expect(leftHere(took, [step("packaged", "shipped", "2026-12-03T00:00:00Z")])).toEqual([]);
   });
 });

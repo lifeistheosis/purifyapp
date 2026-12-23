@@ -104,13 +104,15 @@ const HOVER = "var(--chart-hover)";
 // ── niceMax ─────────────────────────────────────────────────────────────────
 // Round a raw maximum up to a "nice" ceiling so axis ticks land on clean
 // numbers (50, 100, 500, 1000, …) instead of arbitrary fractions of the
-// raw peak. e.g. niceMax(385) = 500; niceMax(96) = 100; niceMax(3) = 5.
-function niceMax(v: number): number {
+// raw peak. e.g. niceMax(385) = 400; niceMax(96) = 100; niceMax(3) = 5.
+// From 40 up the steps are finer: a peak of 214 stood under a ceiling of 500,
+// and the line lay in the lower half of its own chart.
+export function niceMax(v: number): number {
   if (v <= 0) return 1;
   const pow = Math.pow(10, Math.floor(Math.log10(v)));
   const norm = v / pow;
-  const step = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
-  return step * pow;
+  const steps = v >= 40 ? [1, 2, 3, 4, 5, 6, 8, 10] : [1, 2, 5, 10];
+  return (steps.find((s) => norm <= s) ?? 10) * pow;
 }
 
 // ── smoothPath ──────────────────────────────────────────────────────────────

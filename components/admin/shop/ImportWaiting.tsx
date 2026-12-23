@@ -1,6 +1,8 @@
 "use client";
 
-import { Card, ToolbarButton } from "../primitives";
+import { Head } from "../money/Head";
+import { ink, line } from "../parts";
+import { ToolbarButton } from "../primitives";
 
 export type WaitingPiece = { id: string; slug: string; title: string; url: string };
 
@@ -20,22 +22,12 @@ export function ImportWaiting({
 }) {
   if (pieces.length === 0) return null;
   return (
-    <Card
-      title="📥 To finish"
-      subtitle={
-        canFinish
-          ? "Temu kept their photos and price · Finish reads them in Chrome"
-          : "Temu kept their photos and price · Finish them on your computer"
-      }
-    >
-      <ul className="divide-y" style={{ borderColor: "var(--adm-line)" }} data-import-waiting>
+    <section>
+      <Head title="To finish" desc={canFinish ? "Temu kept their photos and price. Finish reads them in Chrome." : "Temu kept their photos and price. Finish them on your computer."} />
+      <ul data-import-waiting>
         {pieces.map((p) => (
-          <li
-            key={p.id}
-            className="flex flex-wrap items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
-            style={{ borderColor: "var(--adm-line)" }}
-          >
-            <p className="min-w-0 truncate font-sans text-detail font-medium" style={{ color: "var(--adm-ink)" }}>
+          <li key={p.id} className="flex min-h-14 items-center justify-between gap-3 py-2" style={{ borderTop: line }}>
+            <p className="line-clamp-2 min-w-0 font-sans text-[14.5px] font-medium leading-5" style={ink}>
               {p.title || "Untitled piece"}
             </p>
             {canFinish ? (
@@ -46,6 +38,6 @@ export function ImportWaiting({
           </li>
         ))}
       </ul>
-    </Card>
+    </section>
   );
 }

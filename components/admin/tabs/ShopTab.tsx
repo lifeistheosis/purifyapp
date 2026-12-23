@@ -5,7 +5,7 @@
 // (admin-gated, service role). This is the only UI where sourcing and
 // supplier data appear.
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 import {
@@ -38,13 +38,19 @@ import { cutToAddress } from "@/lib/shop/cutter";
 import type { EditType } from "@/lib/shop/typeEditor";
 import { ImportListingPanel, useTemuOnComputer, type ImportDraftRequest } from "../ImportListingPanel";
 import { ImportWaiting, type WaitingPiece } from "../shop/ImportWaiting";
-import { Btn, Icon, Segmented } from "../needed/parts";
+import { Icon } from "../needed/parts";
+import { OpenRow } from "../parts";
+import { Head } from "../money/Head";
+import { CatalogueBoard, type Listing } from "../shop/CatalogueBoard";
 import { LowStockCard } from "../shop/LowStockCard";
-import { ShelfCard } from "../shop/ShelfCard";
+import { useStock } from "../shop/useStock";
+import { handTo, take, takeInitial } from "@/lib/admin/handoff";
+import { listingWords, soldOut, stockView } from "@/lib/shop/stockPlaces";
 import {
   SHELF_VIEWS,
   inShelfView,
   matchesPiece,
+  needsLook,
   shelfCounts,
   shelfState,
   shelfWarning,
@@ -389,7 +395,7 @@ function priceEcho(priceCents: number, costCents: number | null, supplierName: s
 
 /* ── Products: the shelf ───────────────────────────────────────────────── */
 
-export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
+export function ProductsPanel({ also = [] }: { also?: readonly { name: string; line: string; onOpen: () => void }[] } = {}) {
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [sourcing, setSourcing] = useState<Sourcing[]>([]);
   // Stores were already in the response and were being thrown away. The
@@ -493,8 +499,17 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
       setStatus("Restore failed: network dropped. Try again.");
     }
   }
-  const [version, setVersion] = useState(0);
-  const load = () => setVersion((v) => v + 1);
+  // A piece another page asked to open (the Stock's Edit), and the page to go back to once it is closed.
+  const [asked] = useState(() => {
+    const note = take("shop");
+    const piece = note?.piece ?? takeInitial(["shop"], "piece");
+    return piece ? { piece, back: note?.back ?? null } : null;
+  });
+  const askedOpen = useRef(false);
+  const goBack = () => {
+    if (askedOpen.current && asked?.back) handTo(asked.back, {});
+    askedOpen.current = false;
+  };
 
   // The shelf's switch and search (the owner's pick A, r3-16: a four-part
   // switch in place of the status chips). Catalogue-scale data, so the
@@ -518,35 +533,56 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
   // Temu price moved (lib/admin/catalogue.ts shelfWarning).
   const [lastChecks, setLastChecks] = useState<Record<string, LastCheck>>({});
 
-  useEffect(() => {
-    let alive = true;
-    async function run() {
-      const r = await fetch("/api/admin/shop/products", { cache: "no-store" });
-      if (!alive) return;
-      if (!r.ok) {
-        setStatus("Couldn't load products (is the shop migration applied?).");
-        return;
-      }
-      const data = (await r.json()) as {
-        products: AdminProduct[];
-        deleted?: DeletedProduct[];
-        sourcing: Sourcing[];
-        stores?: { id: string; status: string }[];
-        lastChecks?: Record<string, LastCheck>;
-      };
-      if (!alive) return;
-      setProducts(data.products);
-      setDeleted(data.deleted ?? []);
-      setSourcing(data.sourcing);
-      setStores(data.stores ?? []);
-      setLastChecks(data.lastChecks ?? {});
-      setStatus(null);
+  const [loaded, setLoaded] = useState(false);
+  const alive = useRef(true);
+  const answered = useRef(false);
+  const read = useCallback(async () => {
+    const r = await fetch("/api/admin/shop/products", { cache: "no-store" }).catch(() => null);
+    if (!alive.current) return;
+    if (!r?.ok) {
+      setStatus(r ? "Couldn't load products (is the shop migration applied?)." : "Couldn't load products: the network dropped.");
+      return;
     }
-    run();
-    return () => {
-      alive = false;
+    const data = (await r.json()) as {
+      products: AdminProduct[];
+      deleted?: DeletedProduct[];
+      sourcing: Sourcing[];
+      stores?: { id: string; status: string }[];
+      lastChecks?: Record<string, LastCheck>;
     };
-  }, [version]);
+    if (!alive.current) return;
+    setProducts(data.products);
+    setDeleted(data.deleted ?? []);
+    setSourcing(data.sourcing);
+    setStores(data.stores ?? []);
+    setLastChecks(data.lastChecks ?? {});
+    setStatus(null);
+    setLoaded(true);
+    if (asked && !answered.current) {
+      answered.current = true;
+      const p = data.products.find((x) => x.id === asked.piece);
+      if (p) {
+        askedOpen.current = true;
+        openProduct(p);
+      }
+    }
+  }, [asked]);
+  useEffect(() => {
+    alive.current = true;
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- the first read is the read every save makes again;
+       each write in it is past an await. */
+    void read();
+    return () => {
+      alive.current = false;
+    };
+  }, [read]);
+  // The counts, the purchases and the sales, for each piece's panel. A change there reads the listings again before
+  // its buttons come back, so the editor never opens on an old count (components/admin/shop/useStock.ts).
+  const stock = useStock(read);
+  const load = () => {
+    void read();
+    void stock.reload();
+  };
 
   async function quickUpdate(p: AdminProduct, patch: Partial<AdminProduct>) {
     // Quick actions reuse the full upsert with the row's current values.
@@ -642,192 +678,104 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
     sourcing: sourcing as unknown as IntegritySourcing[],
     stores,
   });
-  const errorCount = issues.filter((i) => i.severity === "error").length;
   const faults = issues.filter((i) => i.severity !== "note");
   const notes = issues.filter((i) => i.severity === "note");
 
+  const plan = stock.data ? stockView(stock.data.pieces, stock.data.orders) : null;
+  const listings: Listing[] = visible.map((p) => {
+    const state = stateOf(p);
+    const lines = plan?.lines.filter((l) => l.productId === p.id) ?? [];
+    // What he paid, once he has bought one, as the Stock says it; until then the supplier's price.
+    const cost = (lines.length === 1 ? lines[0].unitCostCents : null) ?? sourcingOf(p.id)?.supplier_cost_cents ?? null;
+    // Before the stock is read, and for a piece not on sale, the listing's own count speaks.
+    const held = lines.length ? lines : [{ status: p.inventory_status as ShopInventoryStatus, inStock: p.quantity_available }];
+    return {
+      id: p.id,
+      title: p.title,
+      photo: orderedMedia(p.media)[0]?.media_url ?? null,
+      priceCents: p.price_cents,
+      costCents: cost,
+      under: showingDeleted ? "Deleted" : (NOT_ON_SALE[state] ?? listingWords(held)),
+      look: showingDeleted ? null : needsLook({ state, soldOut: soldOut(held), costKnown: cost != null, warning: shelfWarning(p, cost, lastChecks[p.id]), faults: faults.filter((i) => i.slugs.includes(p.slug)).map((i) => i.kind) }),
+      lines,
+      coming: plan?.coming.filter((o) => lines.some((l) => l.key === o.key)) ?? [],
+    };
+  });
+  const listingOf = (id: string) => products.find((p) => p.id === id);
+
   return (
     <div className="space-y-6">
-      {/* What the catalogue check found (lib/shop/integrity.ts). A fault (a contradiction, a thing
-          to check) stands in the alert, on a solid edge; a note, which its own words call no fault,
-          is one quiet line that opens, and never raises the alert (his word, 2026-11-29: "shop admin
-          panel notification bug": a ratio note stood every visit in a dashed amber box). */}
-      {faults.length > 0 ? (
-        <div className="rounded-[var(--adm-radius)] border border-[color:var(--adm-warn)]/45 bg-[color:var(--adm-warn)]/[0.05] p-4">
-          <p className="font-sans text-caption font-semibold uppercase tracking-[1.1px] text-[color:var(--adm-warn)]">
-            {errorCount > 0
-              ? `${errorCount} contradiction${errorCount === 1 ? "" : "s"} in the catalogue`
-              : `${faults.length} thing${faults.length === 1 ? "" : "s"} to check in the catalogue`}
-          </p>
-          <ul className="mt-2 space-y-1.5">
-            {faults.map((issue) => (
-              <IssueLine key={`${issue.kind}:${issue.slugs.join(",")}`} issue={issue} />
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      {notes.length > 0 ? (
-        <details className="group font-sans text-caption text-paper/60">
-          <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-1.5 hover:text-paper [&::-webkit-details-marker]:hidden">
-            {`${notes.length} note${notes.length === 1 ? "" : "s"} on the catalogue`}
-            <span aria-hidden className="text-paper/40 transition-transform group-open:rotate-180">
-              <Icon name="down" size={12} />
-            </span>
-          </summary>
-          <ul className="mt-1.5 space-y-1.5">
-            {notes.map((issue) => (
-              <IssueLine key={`${issue.kind}:${issue.slugs.join(",")}`} issue={issue} />
-            ))}
-          </ul>
-          <p className="mt-2 text-paper/45">
-            Supplier links are not checked here: their sites block automatic checks.
-          </p>
-        </details>
-      ) : null}
-
-      {/* The page's own row, as drawn: the quiet line of the Catalogue's
-          other parts on the left, and the two ways a piece is made on the
-          right. */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">{lead}</div>
-        <div className="flex shrink-0 gap-2">
-          <Btn icon="attach" onClick={() => setImportOpen(true)}>
-            From a link
-          </Btn>
-          <Btn primary icon="plus" onClick={startNew}>
-            New piece
-          </Btn>
-        </div>
-      </div>
-
-      <ImportWaiting
-        pieces={waiting}
-        canFinish={canFinish}
-        onFinish={(piece) => {
-          setFinishing(piece);
-          setImportOpen(true);
-        }}
-      />
-
-      {unsaved.length > 0 ? (
-        <Card
-          title="📝 Unsaved listings"
-          subtitle="Kept on this device as you typed. Resume one to carry on, or discard it."
-        >
-          <ul className="divide-y" style={{ borderColor: "var(--adm-line)" }}>
-            {unsaved.map((d) => (
-              <li
-                key={d.id}
-                className="flex flex-wrap items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
-                style={{ borderColor: "var(--adm-line)" }}
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-sans text-detail font-medium text-paper">
-                    <Mark>{d.kind === "import" ? "📥" : d.kind === "edit" ? "✏️" : "✍️"}</Mark>{" "}
-                    {d.title || "Untitled listing"}
-                  </p>
-                  <p className="font-sans text-eyebrow text-paper/45">
-                    {d.kind === "import"
-                      ? `Imported from ${d.supplierHost ?? "a link"}`
-                      : d.kind === "edit"
-                        ? "Changes to a saved product"
-                        : "New listing"}
-                    {" · "}
-                    {draftAge(d.savedAt)}
-                  </p>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  <ToolbarButton variant="primary" onClick={() => resumeDraft(d)}>
-                    Resume
-                  </ToolbarButton>
-                  <ToolbarButton variant="danger" onClick={() => discardDraft(d.id)}>
-                    Discard
-                  </ToolbarButton>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      ) : null}
-
-      {status ? (
-        <p className="font-sans text-detail text-[color:var(--adm-critical)]">{status}</p>
-      ) : null}
-      {notice ? (
+      {status || stock.error ? <p className="font-sans text-detail text-[color:var(--adm-critical)]">{status ?? stock.error}</p> : null}
+      {notice || stock.said ? (
         <p role="status" className="font-sans text-detail text-[color:var(--adm-good)]">
-          {notice}
+          {stock.said ?? notice}
         </p>
       ) : null}
 
-      {/* The four-part switch, in place of the status chips, and the search. */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Segmented
-          label="Which pieces"
-          value={view}
-          onChange={setView}
-          options={[
-            ...SHELF_VIEWS.map(([id, label]) => [id, label, counts[id]] as const),
-            ...(showingDeleted ? ([["deleted", "Deleted", deleted.length]] as const) : []),
-          ]}
-        />
-        <SearchInput value={query} onChange={setQuery} placeholder="Search pieces" className="w-full sm:w-60" />
-      </div>
-      <p className="-mt-3 font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
-        Stock is one count per piece for now; quality control is not split out yet.
-      </p>
-
-      {visible.length === 0 ? (
-        <p className="font-sans text-[13px]" style={{ color: "var(--adm-ink-3)" }}>
-          {showingDeleted
-            ? "Nothing deleted."
-            : products.length
-              ? "No pieces here."
-              : "No pieces yet. Make one from a link, or start a new piece."}
-        </p>
-      ) : (
-        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
-          {visible.map((p) => {
-            const cost = sourcingOf(p.id)?.supplier_cost_cents ?? null;
-            return (
-              <li key={p.id}>
-                <ShelfCard
-                  title={p.title}
-                  priceCents={p.price_cents}
-                  costCents={cost}
-                  quantity={p.quantity_available}
-                  photo={orderedMedia(p.media)[0]?.media_url ?? null}
-                  state={showingDeleted ? "archived" : stateOf(p)}
-                  warning={showingDeleted ? null : shelfWarning(p, cost, lastChecks[p.id])}
-                  onOpen={showingDeleted ? undefined : () => openProduct(p)}
-                  action={
-                    showingDeleted ? (
-                      <ToolbarButton onClick={() => void restore(p)}>Restore</ToolbarButton>
-                    ) : undefined
-                  }
-                />
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      {deleted.length > 0 ? (
-        <button
-          type="button"
-          onClick={() => setView(showingDeleted ? "live" : "deleted")}
-          className="font-sans text-[12px] underline underline-offset-[3px]"
-          style={{ color: "var(--adm-ink-3)" }}
-        >
-          {showingDeleted ? "Back to the shelf" : `Deleted pieces: ${deleted.length}`}
-        </button>
-      ) : null}
-
-      <Disclosure
-        title="Restock lines"
-        hint="Each piece's stock against the line that sends you a push."
-      >
-        <LowStockCard />
-      </Disclosure>
+      {/* The list. What the shop's own check finds (lib/shop/integrity.ts) is said on the piece it is about, under
+          Needs a look; a note, which its own words call no fault, stays one quiet line at the foot. */}
+      <CatalogueBoard<ShelfView | "deleted">
+        listings={listings}
+        views={[...SHELF_VIEWS.map(([id, label]) => [id, `${label} ${counts[id]}`] as const), ...(deleted.length || showingDeleted ? ([["deleted", `Deleted ${deleted.length}`]] as const) : [])]}
+        view={view}
+        onView={setView}
+        query={query}
+        onQuery={setQuery}
+        act={stock.act}
+        onEdit={(id) => {
+          const p = listingOf(id);
+          if (p) openProduct(p);
+        }}
+        onLink={() => setImportOpen(true)}
+        onHand={startNew}
+        onRestore={
+          showingDeleted
+            ? (id) => {
+                const p = deleted.find((x) => x.id === id);
+                if (p) void restore(p);
+              }
+            : undefined
+        }
+        empty={!loaded ? (status ? "Not read." : "Reading the pieces…") : query ? "No piece by that name." : showingDeleted ? "Nothing deleted." : products.length ? "Nothing here." : "No pieces yet. Add one from a link, or by hand."}
+        above={
+          waiting.length || unsaved.length ? (
+            <div className="space-y-8">
+              <ImportWaiting
+                pieces={waiting}
+                canFinish={canFinish}
+                onFinish={(piece) => {
+                  setFinishing(piece);
+                  setImportOpen(true);
+                }}
+              />
+              {unsaved.length ? <Unsaved drafts={unsaved} onResume={resumeDraft} onDiscard={discardDraft} /> : null}
+            </div>
+          ) : null
+        }
+        also={also}
+        foot={
+          <div className="space-y-4">
+            <Disclosure title="Restock lines" hint="Each piece's stock against the line that sends you a push.">
+              <LowStockCard />
+            </Disclosure>
+            {notes.length > 0 ? (
+              <details className="group font-sans text-caption text-paper/60">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 hover:text-paper [&::-webkit-details-marker]:hidden">
+                  {`${notes.length} note${notes.length === 1 ? "" : "s"} on the catalogue`}
+                  <span aria-hidden className="text-paper/40 transition-transform group-open:rotate-180">
+                    <Icon name="down" size={12} />
+                  </span>
+                </summary>
+                <ul className="mt-1.5 space-y-1.5">
+                  {notes.map((issue) => (
+                    <IssueLine key={`${issue.kind}:${issue.slugs.join(",")}`} issue={issue} />
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </div>
+        }
+      />
 
       {/* Paste a distributor's link, get a draft. The panel does the reading
           and this owns the one thing it must not: turning what was read into a
@@ -883,16 +831,18 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
           draftId={draftId}
           resume={resume}
           onClose={() => {
-            // The draft stays on the device; the Unsaved listings card has it.
+            // The draft stays on the device; Not saved yet has it.
             setEditing(null);
             setDraftState(null);
             setResume(null);
+            goBack();
           }}
           onSaved={() => {
             setEditing(null);
             setDraftState(null);
             setResume(null);
             load();
+            goBack();
           }}
           onToggleStatus={(p) =>
             void quickUpdate(p, {
@@ -904,6 +854,7 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
             // answer the same Escape press.
             setEditing(null);
             setResume(null);
+            askedOpen.current = false;
             setPendingDelete(p);
           }}
         />
@@ -923,6 +874,44 @@ export function ProductsPanel({ lead }: { lead?: ReactNode } = {}) {
         />
       ) : null}
     </div>
+  );
+}
+
+/** How a piece not on sale stands, in the list. */
+const NOT_ON_SALE: Partial<Record<ReturnType<typeof shelfState>, string>> = {
+  draft: "A draft, not in the shop yet",
+  paused: "Paused, not in the shop",
+  archived: "Archived, not in the shop",
+};
+
+/** Listings typed and never saved, kept on this device: one row each, opened to carry on or let go. */
+function Unsaved({ drafts, onResume, onDiscard }: { drafts: readonly ProductDraft[]; onResume: (d: ProductDraft) => void; onDiscard: (id: string) => void }) {
+  const [open, setOpen] = useState<string | null>(null);
+  return (
+    <section>
+      <Head title="Not saved yet" desc="Kept on this device as you typed." />
+      <ul>
+        {drafts.map((d) => (
+          <OpenRow
+            key={d.id}
+            always
+            words={{ title: d.title || "Untitled", under: d.kind === "import" ? `From ${d.supplierHost ?? "a link"}` : d.kind === "edit" ? "Changes to a saved piece" : "A new piece", note: draftAge(d.savedAt) }}
+            open={open === d.id}
+            shown={false}
+            onToggle={() => setOpen(open === d.id ? null : d.id)}
+          >
+            <div className="flex flex-wrap gap-2">
+              <ToolbarButton touch variant="primary" onClick={() => onResume(d)}>
+                Carry on
+              </ToolbarButton>
+              <ToolbarButton touch onClick={() => onDiscard(d.id)}>
+                Throw it away
+              </ToolbarButton>
+            </div>
+          </OpenRow>
+        ))}
+      </ul>
+    </section>
   );
 }
 

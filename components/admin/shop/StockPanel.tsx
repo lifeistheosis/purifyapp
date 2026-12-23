@@ -10,6 +10,9 @@ import { centsOf, dollars } from "@/lib/eikonBox/costs";
 import { stockPlan, type StockLine, type StockOrder, type StockPiece } from "@/lib/shop/stockPlan";
 
 /**
+ * The Stock page until 2026-12-23; the live one is StockBoard.tsx (docs/plans/v2.1/admin-next/README.md). Only its
+ * preview (app/admin/stock-preview) draws it now.
+ *
  * The shop's stock (docs/plans/shop/stock.md; his word, 2026-12-19: "what is in stock and what is on order; how much to
  * order, the pieces in the shop never ordered yet included; an order takes its unit from stock, assigned to the buyer;
  * when a piece runs out it turns from in stock to special order by itself").

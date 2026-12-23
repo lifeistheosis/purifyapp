@@ -1,0 +1,65 @@
+{
+  "note": "Every job on Purify and where it stands (his word, 2026-12-23). Kept by the chat doing the job: it moves the step in the same commit as the work. This repository is public: no reader's name, handle or address, and no private figure. The page: components/admin/pipeline. The rules: lib/work/board.ts.",
+  "updated": "2026-12-23",
+  "jobs": [
+    { "id": "about-button", "title": "The About button does nothing", "area": "Prayers", "from": "Your note 1", "step": "inbox", "added": "2026-12-23" },
+    { "id": "space-prayer", "title": "Space moves you through a prayer", "area": "Prayers", "from": "Your note 2", "step": "inbox", "added": "2026-12-23" },
+    { "id": "stand-facing-east", "title": "Centre the first lines of Morning prayers", "area": "Prayers", "from": "Your note 3", "step": "inbox", "added": "2026-12-23" },
+    { "id": "shop-front", "title": "A better front page for the shop", "area": "Shop", "from": "Your note 4", "step": "inbox", "added": "2026-12-23" },
+    { "id": "page-names", "title": "One name for every page, and links that match", "area": "Everywhere", "from": "Your note 5", "step": "inbox", "added": "2026-12-23" },
+
+    { "id": "harness", "title": "Short chats, section cards and checklists", "area": "How we work", "from": "First after the upgrade", "step": "plan", "added": "2026-12-23" },
+    { "id": "priest-check", "title": "A real check that a priest is a priest", "area": "Community", "from": "You asked on 29 Nov", "step": "plan", "added": "2026-11-29" },
+    { "id": "test-saint", "title": "The first saint through this pipeline", "area": "Saints", "from": "A reader asked", "step": "plan", "added": "2026-12-23", "asked": true },
+    { "id": "admin-twelve", "title": "The admin, from 15 sections to 12", "area": "Admin", "from": "Your note 7", "step": "yes", "added": "2026-12-23", "needs": "Tap through all twelve pages, then tell me what to change." },
+    { "id": "heat-map", "title": "A heat map of what gets tapped", "area": "Traffic", "from": "Agreed 23 Dec", "step": "plan", "added": "2026-12-23" },
+    { "id": "six-numbers", "title": "Praying readers and five more numbers", "area": "Traffic", "from": "Agreed 23 Dec", "step": "plan", "added": "2026-12-23" },
+    { "id": "two-prayers", "title": "Two new prayers", "area": "Prayers", "from": "The minimum for an update", "step": "plan", "added": "2026-12-09", "release": "2.1", "priest": true },
+    { "id": "sharper-prayers", "title": "Sharper pictures on five prayer pages", "area": "Prayers", "from": "Test build 115", "step": "plan", "added": "2026-12-20", "release": "2.1" },
+    { "id": "iphone-build", "title": "The iPhone build", "area": "App", "from": "Release steps", "step": "plan", "added": "2026-12-20", "release": "2.1" },
+
+    { "id": "shop-redrawn", "title": "The new Catalogue and Stock", "area": "Admin", "from": "You asked today", "step": "yes", "added": "2026-12-23", "needs": "Say when to put it live." },
+    { "id": "this-board", "title": "This board, in the real admin", "area": "Admin", "from": "You asked today", "step": "build", "added": "2026-12-23" },
+    { "id": "bell-list", "title": "The bell's box, with every word whole", "area": "Admin", "from": "You found it", "step": "yes", "added": "2026-12-23", "needs": "Say when to put it live." },
+    { "id": "admin-fields", "title": "No white box round a field you tap in the admin", "area": "Admin", "from": "Your rule of 10 Nov", "step": "yes", "added": "2026-12-23", "needs": "Say when to put it live." },
+    { "id": "build-115", "title": "Test build 115", "area": "App", "from": "Release steps", "step": "yes", "added": "2026-12-20", "release": "2.1", "needs": "Try it on your phone, then answer two small questions." },
+    { "id": "two-chants", "title": "Two new chants", "area": "Chants", "from": "The minimum for an update", "step": "plan", "added": "2026-12-09", "release": "2.1", "needs": "Pick two recordings." },
+    { "id": "android-links", "title": "Email links that open the Android app", "area": "App", "from": "You said yes on 19 Dec", "step": "build", "added": "2026-12-19", "release": "2.1", "needs": "Copy two codes from Play Console." },
+    { "id": "every-section", "title": "Every section redesigned", "area": "Everywhere", "from": "You asked today", "step": "plan", "added": "2026-12-23", "needs": "Choose: inside 2.1, or as 2.2." },
+    { "id": "gift-email", "title": "An email with every gift of Plus", "area": "Admin", "from": "Your note 6", "step": "inbox", "added": "2026-12-23", "needs": "Say now, or after the upgrade." },
+    { "id": "plus-for-life", "title": "Plus for life, for the first 20", "area": "Money", "from": "Built in November", "step": "yes", "added": "2026-11-28", "needs": "Turn it on once Stripe has checked the company." },
+
+    { "id": "stock-page", "title": "The Stock page works", "area": "Admin", "from": "You found it", "step": "live", "added": "2026-12-21", "live": "2026-12-22" },
+    { "id": "swipe-back", "title": "Swiping back no longer shows the old screen", "area": "Website", "from": "You found it", "step": "live", "added": "2026-12-19", "live": "2026-12-20" },
+    { "id": "book-opens", "title": "A new book opens on the right screen", "area": "Bible", "from": "You found it", "step": "live", "added": "2026-12-19", "live": "2026-12-20" },
+    { "id": "discover-grid", "title": "Discover's new grid", "area": "Discover", "from": "Round 12", "step": "live", "added": "2026-12-19", "live": "2026-12-20" },
+    { "id": "how-you-feel", "title": "How you feel, redesigned", "area": "Prayers", "from": "You said yes on 20 Dec", "step": "live", "added": "2026-12-19", "live": "2026-12-20" },
+    { "id": "shop-google", "title": "The shop shows up in Google", "area": "Shop", "from": "You said yes on 19 Dec", "step": "live", "added": "2026-12-19", "live": "2026-12-20" },
+    { "id": "rope-computer", "title": "The prayer rope on a computer", "area": "Prayers", "from": "You said yes on 19 Dec", "step": "live", "added": "2026-12-19", "live": "2026-12-20" }
+  ],
+  "releases": [
+    { "version": "2.0", "name": "Your first weeks", "state": "out", "on": "2026-12-07", "parts": [] },
+    { "version": "2.1", "name": "More saints, chants and prayers", "state": "next", "parts": [
+      { "name": "30 new saints", "done": true },
+      { "name": "Two history stories", "done": true },
+      { "name": "A test build for Android", "done": true },
+      { "name": "Two new chants", "you": true },
+      { "name": "Email links that open the Android app", "you": true },
+      { "name": "Two new prayers" },
+      { "name": "Sharper pictures on five prayer pages" },
+      { "name": "The iPhone build" },
+      { "name": "The announcement" }
+    ] },
+    { "version": "2.2", "name": "A new look, section by section", "state": "proposed", "parts": [
+      { "name": "Saints" },
+      { "name": "Today" },
+      { "name": "Prayers" },
+      { "name": "The Bible" },
+      { "name": "Every other section" }
+    ] },
+    { "version": "Later", "name": "Not in an update yet", "state": "later", "parts": [
+      { "name": "The life of Christ, step by step" },
+      { "name": "The History journey for more events" }
+    ] }
+  ]
+}
