@@ -151,9 +151,9 @@ export function ComposePage({
     if (request.chapter) setChapter(request.chapter);
   }
 
-  // No door to ask while no verified clergy answer (2.1, the fifty, 32); while unknown, it stands.
+  // No door to ask while there is no priest to ask (2.1, the fifty, 32); while unknown, it stands.
   const clergy = useClergyActive();
-  const kinds = kindsWithClergy(composeKinds(inGroup), clergy ?? null);
+  const kinds = kindsWithClergy(composeKinds(inGroup), clergy?.stands ?? true);
   const kind = composeKindIn(chosen, inGroup);
   const head = composeHead(kind, { inGroup, chapter });
   const about = composeAbout(kind, chapter);

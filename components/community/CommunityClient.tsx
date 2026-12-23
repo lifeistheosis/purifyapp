@@ -411,12 +411,12 @@ function CommunityScreen({
   const [viewing, setViewing] = useState<{ handle: string; seed: ProfileSeed | null } | null>(null);
   const [hovered, setHovered] = useState<HoverTarget | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
-  // Ask a Priest only while verified clergy answer (2.1, the fifty, 32): undefined while asked.
+  // Ask a Priest only while there is a priest to ask (2.1, the fifty, 32): undefined while asked.
   const clergy = useClergyActive();
   useEffect(() => {
-    // Once it is known that no clergy answer, a reader left on Ask a Priest (its tab gone) is put back on All.
+    // Once it is known that there is none, a reader left on Ask a Priest (its tab gone) is put back on All.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (clergy === 0 && filter === "questions") setFilter("all");
+    if (clergy && !clergy.stands && filter === "questions") setFilter("all");
   }, [clergy, filter]);
   const [followingFeed, setFollowingFeed] = useState<PostsResult | undefined>(undefined);
   // Ask a Priest reads its own list: questions are fewer than the feed's fifty.
@@ -950,16 +950,16 @@ function CommunityScreen({
               </div>
             ) : (
               <FeedTabs
-                tabs={tabsWithClergy(feedTabs(Boolean(groupId)), clergy)}
+                tabs={tabsWithClergy(feedTabs(Boolean(groupId)), clergy.stands)}
                 sliders={feedSliders({ signedIn: Boolean(me), inGroup: Boolean(groupId) })}
                 filter={filter}
                 onFilter={setFilter}
               />
             )}
             {/* Who answers here, said where the questions are (the fifty, 32). */}
-            {filter === "questions" && typeof clergy === "number" && clergy > 0 ? (
+            {filter === "questions" && clergy?.active ? (
               <p data-clergy-active="" className="mt-3 font-sans text-caption text-paper/60">
-                {t("community.clergyActive", { count: clergy })}
+                {t("community.clergyActive", { count: clergy.active })}
               </p>
             ) : null}
 
