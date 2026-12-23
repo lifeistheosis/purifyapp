@@ -28,6 +28,8 @@ export type ShelfActions = {
   recount: (key: string, count: number) => void;
   /** One already here, for a buyer who waits: the shop stops selling it. */
   aside: (key: string) => void;
+  /** What a refunded order never got: on the shelf again, or not here after all. */
+  back: (key: string, here: boolean) => void;
   /** A change is being saved. Nothing more is sent until it is, so a second tap never buys twice. */
   busy?: boolean;
 };
@@ -111,6 +113,20 @@ export function PiecePanel({
           </div>
         </>
       ) : null}
+      {lines.filter((l) => l.back).map((l) => (
+        <Tray key={`back-${l.key}`} className="mb-5">
+          <p className="font-sans text-[13.5px] leading-5" style={ink2}>
+            {many ? `${typeName(l)}: ` : ""}
+            {l.back === 1 ? "One is here from an order you refunded. The shop does not sell it until you put it back." : `${l.back} are here from orders you refunded. The shop does not sell them until you put them back.`}
+          </p>
+          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+            <Quiet onClick={() => act.back(l.key, false)}>{l.back === 1 ? "It isn't here" : "They aren't here"}</Quiet>
+            <ToolbarButton touch variant="primary" disabled={act.busy} onClick={() => act.back(l.key, true)}>
+              Put {l.back === 1 ? "it" : "them"} back
+            </ToolbarButton>
+          </div>
+        </Tray>
+      ))}
       {lines.filter((l) => readyFor(l) > 0).map((l) => (
         <Tray key={`ready-${l.key}`} className="mb-5">
           <p className="font-sans text-[13.5px] leading-5" style={ink2}>

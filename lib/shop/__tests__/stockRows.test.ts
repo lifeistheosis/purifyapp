@@ -48,7 +48,7 @@ describe("the shop's stock, from its rows", () => {
         { order_id: "o3", product_id: "flag", variant_id: null, quantity: 4, paid_at: "2026-12-10T10:00:00Z", fulfillment_status: "shipped" },
       ],
       // Order o1 took one from the shelf: one of its two still waits.
-      taken: [{ order_id: "o1", product_id: "flag", variant_id: null, delta: -1 }],
+      taken: [{ order_id: "o1", product_id: "flag", variant_id: null, delta: -1, at: "2026-12-18T10:00:00Z" }],
       orders: [],
       box: [],
     });
@@ -85,7 +85,7 @@ describe("the stock's route", () => {
 
   it("changes a count only where it still is what was read, and sets the status by the rule", () => {
     const SHELF = readFileSync(path.join(process.cwd(), "lib/shop/stockShelf.ts"), "utf8");
-    expect(ROUTE).toContain('giveToBuyers(admin, order.product_id, variant, give, { qty: order.qty, stockOrderId: order.id })');
+    expect(ROUTE).toContain('giveToBuyers(admin, order.product_id, variant, give, [{ qty: order.qty, reason: "receive", stock_order_id: order.id }])');
     expect(SHELF).toContain('write.is("quantity_available", null) : write.eq("quantity_available", was.quantity_available)');
     expect(SHELF).toContain("const status = statusAfter(was.inventory_status, count);");
   });

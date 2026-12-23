@@ -19,9 +19,9 @@ export const STOCK_PLACES: readonly { id: StockPlace; name: string; line: string
   { id: "sold", name: "Sold", line: "In the last 30 days." },
 ];
 
-/** Units someone waits for that neither the shelf nor a purchase on its way covers. */
-export function mustBuy(l: Pick<StockLine, "waiting" | "boxNeeds" | "inStock" | "onOrder">): number {
-  return Math.max(0, l.waiting + l.boxNeeds - Math.max(0, l.inStock ?? 0) - l.onOrder);
+/** Units someone waits for that nothing here, and no purchase on its way, covers. */
+export function mustBuy(l: Pick<StockLine, "waiting" | "boxNeeds" | "inStock" | "onOrder" | "back">): number {
+  return Math.max(0, l.waiting + l.boxNeeds - Math.max(0, l.inStock ?? 0) - (l.back ?? 0) - l.onOrder);
 }
 
 /** Units free on the shelf that a waiting buyer could have now. */
@@ -31,7 +31,7 @@ export function readyFor(l: Pick<StockLine, "waiting" | "inStock">): number {
 
 export type StockView = {
   lines: StockLine[];
-  /** Here, and someone waits: his to put aside, or the shop sells it to another. */
+  /** Here, and it wants his word: someone waits for it, or it is back from a refund. */
   ready: (StockLine & { ready: number })[];
   buy: (StockLine & { must: number })[];
   coming: (StockOrder & { line: StockLine | undefined })[];
@@ -48,7 +48,7 @@ export function stockView(pieces: readonly StockPiece[], orders: readonly StockO
     .map((l) => ({ ...l, must: mustBuy(l) }))
     .filter((l) => l.must > 0)
     .sort((a, b) => b.must - a.must || a.title.localeCompare(b.title));
-  const ready = plan.lines.map((l) => ({ ...l, ready: readyFor(l) })).filter((l) => l.ready > 0);
+  const ready = plan.lines.map((l) => ({ ...l, ready: readyFor(l) })).filter((l) => l.ready > 0 || l.back);
   const bought = new Set(buy.map((l) => l.key));
   const spare = plan.toOrder.filter((l) => !bought.has(l.key) && !l.offSale);
   const sold = plan.lines.filter((l) => l.soldLast30 > 0).sort((a, b) => b.soldLast30 - a.soldLast30 || a.title.localeCompare(b.title));

@@ -86,6 +86,7 @@ export function useStock(after?: () => Promise<void>): { data: StockRead | null;
       takeBack: (order_id) => void send({ action: "cancel", order_id }),
       recount: (key, count) => void send({ action: "recount", ...ids(key), count }),
       aside: (key) => void send({ action: "aside", ...ids(key) }),
+      back: (key, here) => void send({ action: "back", ...ids(key), here }),
     };
   }, [busy, send]);
 

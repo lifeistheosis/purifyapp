@@ -46,9 +46,9 @@ function photoOfType(media: readonly MediaRow[], v: VariantRow): string | null {
 /** A paid order's line, with its order's stage and when it was paid. */
 export type SoldLine = { order_id: string; product_id: string | null; variant_id: string | null; quantity: number; paid_at: string | null; fulfillment_status: string };
 /** A unit a paid order took from the shelf (shop_stock_moves, reason 'sale'). */
-export type TakenRow = { order_id: string; product_id: string; variant_id: string | null; delta: number };
+export type TakenRow = { order_id: string; product_id: string; variant_id: string | null; delta: number; at: string };
 export type StockOrderRow = { id: string; product_id: string; variant_id: string | null; qty: number; paid_cents: number | null; ordered_at: string; received_at: string | null };
-/** How many of a box goods item this month's boxes still take, and which shop piece the item is. */
+/** So many units of a piece: what a box goods item still takes this month, or what a refund left here. */
 export type BoxNeed = { product_id: string; variant_id: string | null; qty: number };
 
 /** A piece's key: its product, or `product:type`. */
@@ -65,6 +65,8 @@ export function stockFromRows(input: {
   media: MediaRow[];
   sold: SoldLine[];
   taken: TakenRow[];
+  /** Here from orders refunded before they were posted. */
+  back?: BoxNeed[];
   orders: StockOrderRow[];
   /** The listing's supplier price, by product, where no purchase has priced it. */
   supplierCost: Map<string, number>;
@@ -111,8 +113,10 @@ export function stockFromRows(input: {
   }
   const boxNeeds = new Map<string, number>();
   for (const b of input.box) add(boxNeeds, keyOf(b.product_id, b.variant_id), b.qty);
-  // Asked for: someone waits for it, the box needs it, or one is on its way.
-  const asked = new Set([...waiting.keys(), ...boxNeeds.keys(), ...input.orders.filter((o) => !o.received_at).map((o) => keyOf(o.product_id, o.variant_id))]);
+  const back = new Map<string, number>();
+  for (const b of input.back ?? []) add(back, keyOf(b.product_id, b.variant_id), b.qty);
+  // Asked for: someone waits for it, the box needs it, one is on its way, or one is back from a refund.
+  const asked = new Set([...waiting.keys(), ...boxNeeds.keys(), ...back.keys(), ...input.orders.filter((o) => !o.received_at).map((o) => keyOf(o.product_id, o.variant_id))]);
 
   const typesOf = new Map<string, VariantRow[]>();
   for (const v of input.variants) if (v.active || asked.has(pieceKey(v.product_id, v.id))) typesOf.set(v.product_id, [...(typesOf.get(v.product_id) ?? []), v]);
@@ -151,6 +155,7 @@ export function stockFromRows(input: {
         waiting: waiting.get(key) ?? 0,
         boxNeeds: boxNeeds.get(key) ?? 0,
         ...(aside.get(key) ? { aside: aside.get(key) } : {}),
+        ...(back.get(key) ? { back: back.get(key) } : {}),
         unitCostCents: bought && bought.qty > 0 ? bought.cents / bought.qty : r.listingCost ? (input.supplierCost.get(p.id) ?? null) : null,
         priceCents: r.price,
         ...(r.offSale ? { offSale: true } : {}),

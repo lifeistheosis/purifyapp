@@ -7,6 +7,7 @@ import {
   type FunnelOrder,
   type StageEvent,
 } from "@/lib/shop/funnel";
+import { stillTaken } from "@/lib/shop/stockPlan";
 import { withoutOwnTestOrders } from "@/lib/admin/testOrders";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { pageAllIn, pageAllSettled } from "@/lib/supabase/pageAll";
@@ -138,16 +139,16 @@ export async function GET() {
   }
 
   // What the shelf gave each listed order (docs/plans/shop/stock.md): the units the paid order took from stock, by its
-  // product, so each line reads "from stock" or "to order". Nothing before the stock SQL has run: then every line is
+  // product, so each line reads "from stock" or "to order". One sent again is to order again (stillTaken). Nothing before the stock SQL has run: then every line is
   // to order, as before.
   const fromStockByOrder: Record<string, Record<string, number>> = {};
   if (listed.size) {
     const { data: moves } = await admin
       .from("shop_stock_moves")
-      .select("order_id, product_id, delta")
+      .select("order_id, product_id, delta, at")
       .eq("reason", "sale")
       .in("order_id", [...listed]);
-    for (const m of (moves ?? []) as { order_id: string; product_id: string; delta: number }[]) {
+    for (const m of stillTaken((moves ?? []) as { order_id: string; product_id: string; delta: number; at: string }[], events)) {
       const byProduct = (fromStockByOrder[m.order_id] ??= {});
       byProduct[m.product_id] = (byProduct[m.product_id] ?? 0) - m.delta;
     }

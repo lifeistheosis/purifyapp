@@ -29,8 +29,8 @@ export function StockBoard({ pieces, orders, act, onEdit }: { pieces: readonly S
   // A purchase is its own row, since a piece can be bought twice before the first arrives.
   type Row = { id: string; key: string; under: string; value: string; note?: string };
   const buy: Row[] = stock.buy.map((l) => ({ id: l.key, key: l.key, under: waitWords(l), value: `Buy ${l.must}`, note: l.unitCostCents == null ? undefined : `about ${dollars(l.unitCostCents * l.must)}` }));
-  // Someone waits and it is here: that comes before anything to buy.
-  const ready: Row[] = stock.ready.filter((l) => !buy.some((b) => b.key === l.key)).map((l) => ({ id: `ready-${l.key}`, key: l.key, under: waitWords(l), value: `${l.ready} here` }));
+  // Here, and it wants his word (someone waits for it, or it is back from a refund): that comes before anything to buy.
+  const ready: Row[] = stock.ready.filter((l) => !buy.some((b) => b.key === l.key)).map((l) => ({ id: `ready-${l.key}`, key: l.key, under: l.back ? "From an order you refunded" : waitWords(l), value: l.back ? `${l.back} back` : `${l.ready} here` }));
   const coming: Row[] = stock.coming.map((o) => ({ id: o.id, key: o.key, under: `Bought ${dayWords(o.orderedAt.slice(0, 10))}`, value: `${o.qty} coming`, note: o.paidCents == null ? undefined : dollars(o.paidCents) }));
   const rows: Record<StockPlace, Row[]> = {
     buy,

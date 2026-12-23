@@ -96,6 +96,7 @@ const world = () => ({
   waiting: { [id(4)]: 1, [id(8)]: 1, [`${id(5)}:${id(53)}`]: 2 },
   sold: { [id(1)]: 2, [id(4)]: 1 },
   aside: {},
+  back: {},
   posts: [],
   fail: false,
   slow: 0,
@@ -120,6 +121,7 @@ const stockOf = (w) => ({
           waiting: w.waiting[key] ?? 0,
           boxNeeds: 0,
           ...(w.aside[key] ? { aside: w.aside[key] } : {}),
+          ...(w.back[key] ? { back: w.back[key] } : {}),
           unitCostCents: t.priceCents ? null : (w.sourcing.find((s) => s.product_id === p.id)?.supplier_cost_cents ?? null),
           priceCents: t.priceCents ?? p.price_cents,
           ...(p.status === "published" ? {} : { offSale: true }),
@@ -206,6 +208,11 @@ const open = async (hash, size = { viewport: { width: 390, height: 844 }, hasTou
         w.aside[o.key] = (w.aside[o.key] ?? 0) + given;
         if (s) setCount(w, pid, vid, Math.max(0, s.inStock ?? 0) + o.qty - given);
         return j({ ok: true, given });
+      }
+      if (body.action === "back") {
+        if (body.here) setCount(w, body.product_id, body.variant_id, Math.max(0, stockOf(w).pieces.find((x) => x.key === key).inStock ?? 0) + w.back[key]);
+        w.back[key] = 0;
+        return j({ ok: true });
       }
       if (body.action === "aside") {
         const given = Math.min(w.waiting[key], stockOf(w).pieces.find((x) => x.key === key).inStock);
@@ -472,6 +479,27 @@ const walks = {
     await p.waitForTimeout(300);
     await row(p, "Three-Beam").tap();
     ok((await text(p)).includes("1 more put aside for a buyer"), "the shelf says what is a buyer's");
+    await p.context().close();
+  },
+  refund: async () => {
+    // One a refunded order never got: he says where it is.
+    const { p, w } = await open("#tab=stock", undefined, (x) => (x.back = { [id(1)]: 1, [id(4)]: 1 }));
+    const first = () => p.locator("[data-stock-board] li button[aria-expanded]").first();
+    ok((await first().innerText()).includes("From an order you refunded"), "what a refund left is in sight, first");
+    await row(p, "Three-Beam").tap();
+    await p.waitForTimeout(250);
+    await keep(p, "10 back from a refund");
+    const had = w.products.find((x) => x.id === id(1)).quantity_available;
+    await btn(p, "Put it back").tap();
+    await p.waitForTimeout(900);
+    ok(last(w) === JSON.stringify({ action: "back", product_id: id(1), variant_id: null, here: true }) && w.products.find((x) => x.id === id(1)).quantity_available === had + 1, "put back on the shelf " + last(w));
+    ok((await row(p, "Christ Flag").innerText()).includes("1 buyer is waiting") || (await row(p, "Christ Flag").innerText()).includes("From an order"), "the other still asks");
+    await row(p, "Christ Flag").tap();
+    await p.waitForTimeout(250);
+    await btn(p, "It isn't here").tap();
+    await p.waitForTimeout(900);
+    ok(last(w).includes('"here":false'), "or it is not here " + last(w));
+    ok((await row(p, "Christ Flag").innerText()).includes("Buy 1"), "so the buyer who waits is to buy for again");
     await p.context().close();
   },
   desk: async () => {

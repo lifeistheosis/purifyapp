@@ -118,4 +118,11 @@ describe("a buyer waits, and one is here", () => {
     expect(stockView([{ ...piece, waiting: 0 }], []).ready).toEqual([]);
     expect(stockView([{ ...piece, inStock: null }], []).ready).toEqual([]);
   });
+
+  it("never asks him to buy what is back from a refund", () => {
+    const view = stockView([{ ...piece, inStock: 0, waiting: 1, back: 1 }], []);
+    expect(view.buy).toEqual([]);
+    expect(view.ready.map((l) => [l.ready, l.back])).toEqual([[0, 1]]);
+    expect(stockView([{ ...piece, inStock: 0, waiting: 0 }], []).ready).toEqual([]);
+  });
 });

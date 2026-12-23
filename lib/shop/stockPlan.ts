@@ -1,3 +1,4 @@
+import type { StageEvent } from "./funnel";
 import type { ShopInventoryStatus } from "./types";
 
 /**
@@ -43,12 +44,32 @@ export type StockPiece = {
   priceCents?: number | null;
   /** Here, but a buyer's: a paid order took them and they are not posted yet. Never in `inStock`. */
   aside?: number;
+  /** Here from an order refunded before it was posted, and nobody's until he says where it is. Never in `inStock`. */
+  back?: number;
   /** Not on sale now: here because someone still waits for it, or one is on its way. Never one to restock. */
   offSale?: boolean;
 };
 
 /** A paid order's stages until it is posted (lib/shop/funnel.ts): the units it took still lie on his shelf. */
 export const NOT_POSTED = ["pending", "supplier_order_needed", "supplier_order_placed", "inbound_to_eikon", "received_for_inspection", "packaged"] as const;
+
+const LEFT_US: readonly string[] = ["shipped", "delivered"];
+type Took = { order_id: string; at: string };
+
+/**
+ * What orders took and still have. An order sent again (app/api/admin/shop/orders/reship) goes back to be bought: what
+ * it took before that left with the first parcel, and its buyer waits anew.
+ */
+export function stillTaken<T extends Took>(taken: readonly T[], steps: readonly StageEvent[]): T[] {
+  const again = new Map<string, number>();
+  for (const s of steps) if (s.to_status === "supplier_order_needed" && LEFT_US.includes(s.from_status ?? "")) again.set(s.order_id, Math.max(again.get(s.order_id) ?? 0, Date.parse(s.at)));
+  return taken.filter((t) => !again.has(t.order_id) || Date.parse(t.at) >= again.get(t.order_id)!);
+}
+
+/** What refunded orders took and never got: nothing of theirs was posted after it was taken. */
+export function leftHere<T extends Took>(taken: readonly T[], steps: readonly StageEvent[]): T[] {
+  return taken.filter((t) => !steps.some((s) => s.order_id === t.order_id && LEFT_US.includes(s.to_status) && Date.parse(s.at) >= Date.parse(t.at)));
+}
 
 /** A paid order short of a piece: units no shelf has given it yet. */
 export type Short = { orderId: string; paidAt: string | null; left: number };
@@ -98,7 +119,7 @@ export function neverOrdered(p: Pick<StockPiece, "key" | "inStock">, orders: rea
  * what is in hand and what is already on order. Never below zero.
  */
 export function toOrder(p: StockPiece, onOrder: number): number {
-  return Math.max(0, keepOf(p) + p.waiting + p.boxNeeds - Math.max(0, p.inStock ?? 0) - onOrder);
+  return Math.max(0, keepOf(p) + p.waiting + p.boxNeeds - Math.max(0, p.inStock ?? 0) - (p.back ?? 0) - onOrder);
 }
 
 /**

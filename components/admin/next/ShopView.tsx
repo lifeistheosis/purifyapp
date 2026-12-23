@@ -50,6 +50,10 @@ export function ShopView({ pieces: from, orders: bought, open = "orders" }: { pi
       setCount(key, (n) => Math.max(0, n - 1));
       setPieces((ps) => ps.map((p) => (p.key === key ? { ...p, waiting: Math.max(0, p.waiting - 1), aside: (p.aside ?? 0) + 1 } : p)));
     },
+    back: (key, here) => {
+      if (here) setCount(key, (n) => n + (pieces.find((p) => p.key === key)?.back ?? 0));
+      setPieces((ps) => ps.map((p) => (p.key === key ? { ...p, back: 0 } : p)));
+    },
   };
   return (
     <div>

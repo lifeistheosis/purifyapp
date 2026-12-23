@@ -50,7 +50,7 @@ function query(table: string) {
   const api = {
     select: (list: string) => (list.split(",").forEach((c) => need(c.trim())), api),
     insert: (r: Row | Row[]) => {
-      const put = (Array.isArray(r) ? r : [r]).map((x, n) => ({ id: `${table}-${(db.tables[table] ?? []).length + n}`, ...(table === "shop_stock_orders" ? { received_at: null } : {}), ...x }));
+      const put = (Array.isArray(r) ? r : [r]).map((x, n) => ({ id: `${table}-${(db.tables[table] ?? []).length + n}`, ...(table === "shop_stock_orders" ? { received_at: null } : {}), ...(table === "shop_stock_moves" ? { at: new Date().toISOString() } : {}), ...x }));
       put.forEach((x) => Object.keys(x).forEach(need));
       (db.tables[table] ??= []).push(...put);
       rows = () => put;
@@ -123,6 +123,7 @@ beforeEach(() => {
     shop_stock_moves: [],
     shop_orders: [],
     shop_order_items: [],
+    shop_order_events: [],
     eikon_drops: [],
     eikon_drop_claims: [],
     eikon_box_items: [],
@@ -211,7 +212,7 @@ describe("the stock's route", () => {
     db.tables.shop_products[0].quantity_available = 2;
     sale(1, { product_id: cross }, "packaged");
     sale(2, { product_id: cross }, "shipped");
-    db.tables.shop_stock_moves.push({ id: "m1", product_id: cross, variant_id: null, delta: -1, reason: "sale", order_id: "order-1" }, { id: "m2", product_id: cross, variant_id: null, delta: -1, reason: "sale", order_id: "order-2" });
+    db.tables.shop_stock_moves.push({ id: "m1", product_id: cross, variant_id: null, delta: -1, reason: "sale", order_id: "order-1", at: "2026-12-02T00:00:00Z" }, { id: "m2", product_id: cross, variant_id: null, delta: -1, reason: "sale", order_id: "order-2", at: "2026-12-02T00:00:00Z" });
     expect((await read()).pieces.find((p) => p.key === cross)).toMatchObject({ inStock: 2, aside: 1, waiting: 0 });
   });
 
@@ -259,5 +260,72 @@ describe("the stock's route", () => {
     await send({ action: "receive", order_id: U(93) });
     expect([shop().quantity_available, shop().inventory_status]).toEqual([1, "ready_to_ship"]);
     expect((await read()).pieces.find((p) => p.key === cross)?.waiting).toBe(0);
+  });
+
+  // A replacement and a refund both send an order backwards, and what it took must follow.
+  const step = (n: number, from: string, to: string, at: string) => db.tables.shop_order_events.push({ order_id: `order-${n}`, from_status: from, to_status: to, at });
+  const took = (n: number, at: string) => db.tables.shop_stock_moves.push({ id: `took-${n}`, product_id: cross, variant_id: null, delta: -1, reason: "sale", order_id: `order-${n}`, at });
+  const wallCross = async () => (await read()).pieces.find((p) => p.key === cross);
+
+  it("asks him to buy again for a buyer whose order is sent again: the first one left with the first parcel", async () => {
+    sale(1, { product_id: cross });
+    took(1, "2026-12-02T00:00:00Z");
+    expect(await wallCross()).toMatchObject({ waiting: 0, aside: 1 });
+    step(1, "packaged", "shipped", "2026-12-03T00:00:00Z");
+    step(1, "shipped", "supplier_order_needed", "2026-12-10T00:00:00Z");
+    const again = await wallCross();
+    expect(again).toMatchObject({ waiting: 1 });
+    expect(again).not.toHaveProperty("aside");
+    // The new one is that buyer's when it arrives.
+    db.tables.shop_stock_orders.push({ id: U(96), product_id: cross, variant_id: null, qty: 1, paid_cents: 500, ordered_at: "2026-12-11T00:00:00Z", received_at: null });
+    expect(await (await send({ action: "receive", order_id: U(96) })).json()).toMatchObject({ given: 1, count: 0 });
+    expect(await wallCross()).toMatchObject({ waiting: 0, aside: 1 });
+  });
+
+  it("keeps in sight what a refunded order never got, and puts it back at his word", async () => {
+    sale(1, { product_id: cross });
+    took(1, "2026-12-02T00:00:00Z");
+    Object.assign(db.tables.shop_orders[0], { payment_status: "refunded", fulfillment_status: "refunded", outbound_tracking: null });
+    expect(await wallCross()).toMatchObject({ back: 1, waiting: 0 });
+    expect(await (await send({ action: "back", product_id: cross, here: true })).json()).toMatchObject({ count: 1, status: "ready_to_ship", given: 0 });
+    const after = await wallCross();
+    expect(after).toMatchObject({ inStock: 1 });
+    expect(after).not.toHaveProperty("back");
+    expect((await send({ action: "back", product_id: cross, here: true })).status).toBe(409);
+  });
+
+  it("gives what comes back from a refund to a buyer who waits, and drops it when he says it is not here", async () => {
+    sale(1, { product_id: cross });
+    took(1, "2026-12-02T00:00:00Z");
+    Object.assign(db.tables.shop_orders[0], { payment_status: "refunded", fulfillment_status: "refunded", outbound_tracking: null });
+    sale(2, { product_id: cross });
+    expect(await (await send({ action: "back", product_id: cross, here: true })).json()).toMatchObject({ count: 0, given: 1 });
+    expect(await wallCross()).toMatchObject({ waiting: 0, aside: 1 });
+    Object.assign(db.tables.shop_orders[1], { payment_status: "refunded", fulfillment_status: "refunded", outbound_tracking: null });
+    expect(await wallCross()).toMatchObject({ back: 1 });
+    expect((await send({ action: "back", product_id: cross, here: false })).status).toBe(200);
+    const gone = await wallCross();
+    expect(gone).toMatchObject({ inStock: 0 });
+    expect(gone).not.toHaveProperty("back");
+  });
+
+  it("settles a refund whose order named no type, on the main type he answers for", async () => {
+    sale(1, { product_id: bracelet });
+    db.tables.shop_stock_moves.push({ id: "m1", product_id: bracelet, variant_id: null, delta: -1, reason: "sale", order_id: "order-1", at: "2026-12-02T00:00:00Z" });
+    Object.assign(db.tables.shop_orders[0], { payment_status: "refunded", fulfillment_status: "refunded", outbound_tracking: null });
+    const main = async () => (await read()).pieces.find((p) => p.key === `${bracelet}:${silver}`);
+    expect(await main()).toMatchObject({ back: 1 });
+    expect(await (await send({ action: "back", product_id: bracelet, variant_id: silver, here: true })).json()).toMatchObject({ count: 1 });
+    expect(await main()).not.toHaveProperty("back");
+  });
+
+  it("does not look for what was posted before the refund", async () => {
+    for (const n of [1, 2]) {
+      sale(n, { product_id: cross });
+      took(n, "2026-12-02T00:00:00Z");
+      Object.assign(db.tables.shop_orders[n - 1], { payment_status: "refunded", fulfillment_status: "refunded", outbound_tracking: n === 1 ? "9400" : null });
+    }
+    step(2, "packaged", "shipped", "2026-12-03T00:00:00Z");
+    expect(await wallCross()).not.toHaveProperty("back");
   });
 });
