@@ -153,3 +153,27 @@ fault shows its own words on the page; the box's link and its costs drop only fo
 `lib/shop/__tests__/sqlMissing.test.ts` holds it, and checks every column the stock's and the box's reads name against
 the tables the migrations make (it fails on `position`). Probed live: the fixed read answers 200 with rows; the old one
 answers 400, "column shop_product_media.position does not exist".
+
+## What arrives is the waiting buyer's first (2026-12-23)
+
+Found while answering his "do you think it's ready to be pushed out?". Until then an arrival joined the count the shop
+sells from, whoever it was bought for, and nothing took it out again when it was posted. So after a special order was
+bought, received and posted, the shop said one was here and ready to ship. The next shopper could buy it, and that
+buyer was in no list to buy for, since the count said there was one.
+
+Now, by the same record as before (`shop_stock_moves`; no migration):
+
+- **It arrived:** the buyers who are short have theirs first, the first who paid first, each unit written against
+  their order as a sale's is. What is left over joins the count (`shareOut`, `giveToBuyers`). An order he already
+  marked bought, or on its way, is still short until its piece is here.
+- **Put it aside:** one is on the shelf and someone waits. It is theirs once he says so, and the shop stops selling it.
+- **Sent again** (the console's reship): what the order took before left with the first parcel, so its buyer waits
+  anew, in To buy and on the order's own line in Orders (`stillTaken`).
+- **Refunded before it was posted:** what the order took is still here. Stock shows it first, and he answers: Put it
+  back (a waiting buyer first, else the shelf), or It isn't here. A tracking number, or a step to Shipped since, means
+  it was posted, and nothing is asked (`leftHere`, `fromRefunds`).
+- **The page says whose a piece is:** "1 more put aside for a buyer" beside the count, never in it.
+
+What was already wrong in the live counts is not repaired by this: a count that is one too high stays so until he
+taps Count again. Held by `stockRoute.test.ts` (the real route on a pretend database that knows the real columns),
+`stockPlan.test.ts`, `stockPlaces.test.ts`, and `scripts/shop-admin-walk.mjs` by tap.

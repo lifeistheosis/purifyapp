@@ -11,7 +11,7 @@ His words, 2026-12-23: on the pipeline's drawing, "Honestly, that looks so beaut
 | The names Run, Build and Grow | His yes. They come with the new frame, once he has seen every page |
 | The other pages (twelve in all) | **Drawn, for his yes.** `app/admin/next-preview`; he was sent it as one file to tap through |
 
-Pictures: `run-phone.jpg`, `build-grow-phone.jpg`, `computer.jpg` (the drawing); `real-phone.jpg`, `real-catalogue.jpg`, `real-stock.jpg` (the real admin, on a pretend shop).
+Pictures: `run-phone.jpg`, `build-grow-phone.jpg`, `computer.jpg` (the drawing); `real-phone.jpg`, `real-catalogue.jpg`, `real-stock.jpg` (the real admin, on a pretend shop, which is why its checks did not answer).
 
 **What is made up in the drawing:** every person, sum and count, but for the Pipeline's jobs, what the next update still needs (counted from the content itself), and the shop's public titles, prices, photos and counts. Each page says so at its foot. The figures agree from page to page.
 
@@ -27,8 +27,25 @@ Pictures: `run-phone.jpg`, `build-grow-phone.jpg`, `computer.jpg` (the drawing);
 
 - **Nothing was dropped:** From a link and By hand, drafts to finish, listings not saved yet, Deleted and put back, All with the archived ones, the restock lines, the shop's own check (each fault now said on its piece, under Needs a look), Sourcing, Deals and shipping, Icon requests, Reviews, Merchant applications, Marketplace.
 - **One change at a time** (`useStock.ts`): a tap that lands twice buys once. The listings are read again before Edit comes back, for the editor saves the count it was opened with.
-- **`scripts/shop-admin-walk.mjs`** walks both pages by tap in the real shell on a pretend shop: buy, receive, take back, recount, types, edit, restore, search, a failed save. Every step holds, and `checkMock` passes on each view.
+- **`scripts/shop-admin-walk.mjs`** walks both pages by tap in the real shell on a pretend shop: buy, receive, take back, recount, put aside, back from a refund, types, edit, restore, search, a failed save. Every step holds, and `checkMock` passes on each view.
 - The page before: `components/admin/shop/StockPanel.tsx` and `ShelfCard.tsx`, now used only by their previews. To be taken out once these are live and he is content.
+
+## What asking "is it ready?" found (2026-12-23, evening)
+
+He asked whether it was ready to go out. The pages were walked again, this time on his shop's own eleven public pieces, and the count's rules were read against every way an order can move. All fixed the same evening, each with a test that failed first.
+
+- **On his own pieces:** a type's name was cut off on a phone ("Hodegetria (Theotokos & ..."); a bundle's profit was worked out from the cost of one; a silver piece showed the black one's photo.
+- **A buyer nobody saw:** someone who had paid was missing from To buy when the piece was paused or removed, when its type was deleted, or when the order was older than the piece's types.
+- **A piece sold twice:** what arrived for a waiting buyer joined the count the shop sells from, and stayed there after it was posted. Now it is that buyer's from the moment it arrives, and only what is left over is for sale. The live site still has this fault until these pages go up.
+- **Orders that go backwards:** a buyer sent a replacement is to buy for again (Stock and Orders both say so), and what a refunded buyer never got stays in sight until he puts it back.
+
+The rules are written in `docs/plans/shop/stock.md`, "What arrives is the waiting buyer's first".
+
+## How it goes live
+
+The branch holds far more than the admin (2.1 is on it, unfinished), so **the branch is never pushed to main whole.** Only this work's own files go: 56, listed by `git diff --name-only d6448bec0~1 <head> -- app components lib scripts data docs/plans/v2.1/admin-next docs/plans/v2.1/pipeline`. None of them differed from main before this work, and nothing outside the admin imports them, so no reader's page changes. No migration, no key. The way back is main as it stands, `b83832e33`.
+
+**Not yet seen by anyone:** his real orders and purchases, which no chat can read. The first look at Stock is his.
 
 ## The choices
 
