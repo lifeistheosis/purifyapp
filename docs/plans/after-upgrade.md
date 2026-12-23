@@ -28,6 +28,8 @@ His words: "So when we upgrade, we're going to do a lot of harness work", then "
 
 The order on the day: the cards; the shared rules trimmed (he sees the list before anything is cut); the saint's skill; the board; the fresh chats; then one saint taken from request to live as the test. The founding membership is not held up by it.
 
+**The pipeline gains five steps** (his "these are all good", the same day): one inbox for every request, with repeats merged and each "no" kept with its reason; a priest's check, for doctrine alone; telling the person who asked; a post from each job; and a look back after 7 days, to keep it, fix it or remove it. The priest's check needs a verified priest first, so the clergy check comes right after the harness: `docs/plans/v2.0/clergy-check.md`, its section of 2026-12-23.
+
 ## After the upgrade, in this order
 
 1. **Open the founding membership**, once the company's Stripe account takes the money: check the terms' words, make one real test purchase, then send readers one short letter with one button.
