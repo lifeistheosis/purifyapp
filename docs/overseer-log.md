@@ -2,6 +2,10 @@
 
 Each chat sends the overseer one short line when something finishes, goes live, needs him or breaks (his word, 2026-12-17; CLAUDE.md, "Every chat reports to the overseer"). The overseer notes it here, newest first, in UTC. No keys, no private figures, no reader's name or words: this repository is public.
 
+## 2026-12-23
+
+- 03:34 · Ven · Planning only, until the bigger Claude plan is bought. The plan for after it saved at his word ("save all this. This is all good. We will talk on that later"): `docs/plans/after-upgrade.md`; nothing in it has started. His next subject: "I want to revamp our harness, make it better": how saints are brought in, what content goes in and what stays out, the guardrails and the Claude system. Talk first; nothing changed.
+
 ## 2026-12-22
 
 - 00:46 · Overseer · Round 15 live: purifyapp.net serves b83832e33 from 00:46 UTC; both checks green; /councils/ancyra-314, /bible/john/1, / and /discover answer 200; the Stock page's photo read (`shop_product_media` by `sort_order`) answers 200 to the public key where `position` failed.
