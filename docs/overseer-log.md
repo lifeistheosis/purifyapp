@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-23
 
+- 21:10 · Ven · Decided: the next store update is 2.5, everything in it, told in chapters named 2.1 to 2.4 ("package everything into 2.5"). No made-up dates: they are chapters of one update. The five chapters are proposed for his yes in `docs/plans/v2.1/talk-2026-12-23.md`. Nothing is renamed or built yet.
 - 21:04 · Ven · An idea on the number: skip to 2.5, with 2.1 to 2.4 together in it (or 3.0). Suggested back: 2.1 goes out first, since it is nearly finished, and 2.5 is the big one. His answer is awaited; nothing is renamed.
 - 21:00 · Ven · Two more for 2.1's notes: the music players' animations, and variant designs of certain things (which, he is asked). He asked whether an update can get too full: it cannot, but the apps wait for its slowest piece, so one update or two is his choice.
 - 20:58 · Ven · Six things for 2.1, to talk about and not to build: the reader pre-recorded in two voices, Today's audio, a new front page with seasons, saints from requests, Pray together, the reading room and its readers. Noted with suggestions: `docs/plans/v2.1/talk-2026-12-23.md`. Found on the way: Today's Listen reads the wrong verses on 156 days of 2027, and the hand-picked daily verses end on 31 December.
