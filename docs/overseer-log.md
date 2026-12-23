@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-23
 
+- 14:46 · Ven · The bigger plan he talked through today (what Purify stands for, one checklist for all content, countries, marketing, how Claude is run) is saved at his word on a private page of his, not here, since this repository is public: https://claude.ai/artifact/2kjmnvgbXNrU57Szxiokna. A draft: nothing in it is agreed or started. In this chat he is called Purify, and he asked for very simple replies.
 - 03:34 · Ven · Planning only, until the bigger Claude plan is bought. The plan for after it saved at his word ("save all this. This is all good. We will talk on that later"): `docs/plans/after-upgrade.md`; nothing in it has started. His next subject: "I want to revamp our harness, make it better": how saints are brought in, what content goes in and what stays out, the guardrails and the Claude system. Talk first; nothing changed.
 
 ## 2026-12-22
