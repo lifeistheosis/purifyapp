@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-23
 
+- 17:11 · Ven · Every section is to be redesigned after the upgrade. On the 2.1 checklist (`docs/plans/v2.1/SCOPE.md`, A6; the plan is `docs/plans/v2.1/every-section/`). Asked him: 2.1 or 2.2.
 - 17:07 · Ven · Yes to five new pipeline steps, and he wants a better check that a priest is a priest, with a line in the bell. Both written down for after the upgrade: `docs/plans/after-upgrade.md`, `docs/plans/v2.0/clergy-check.md`.
 - 16:36 · Ven · Yes to all six harness upgrades, with max effort as the standard for every chat. They start after the upgrade, at his go: `docs/plans/after-upgrade.md`, "First: the harness".
 - 14:46 · Ven · The bigger plan he talked through today (what Purify stands for, one checklist for all content, countries, marketing, how Claude is run) is saved at his word on a private page of his, not here, since this repository is public: https://claude.ai/artifact/2kjmnvgbXNrU57Szxiokna. A draft: nothing in it is agreed or started. In this chat he is called Purify, and he asked for very simple replies.
