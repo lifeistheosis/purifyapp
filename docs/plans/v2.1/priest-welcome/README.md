@@ -2,7 +2,7 @@
 
 His word, 2026-12-23: "whenever I accept them ... they get a notification or they get a pop-up explaining what their account now is available to do ... hey, priest now, this is what you can do ... For more info, reach us here. And it also sends them an email, so we need to work on the email design", then "yes draw the priest pop-up and email".
 
-**Built at his yes the same day ("yes build it like this"), on the branch. On the website at his "put it live"; in the apps with 2.5.** `popup-phone.jpg`, `email-phone.jpg`; the priest in them is made up.
+**Built at his yes the same day ("yes build it like this"), on the branch. On the website at his "put it live"; in the apps with 2.5.** `popup-phone.jpg`, `email-phone.jpg` are the drawings, `built-app.jpg` the finished window, the bell and Ask a Priest in the app itself; the priest in them is made up.
 
 - The pop-up: `components/community/ClergyWelcome.tsx`, on the app's own sheet, seen at `app/admin/clergy-welcome-preview`.
 - The email: `clergyVerifiedEmail` in `lib/email/templates/account.ts`, in the look of the others (look 4). It is in the admin's samples, so he can send himself one once this code is on the website.
