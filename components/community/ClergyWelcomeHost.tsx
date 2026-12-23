@@ -20,6 +20,8 @@ import { OVER_THE_PAGE } from "@/lib/ui/inPageMove";
 import { isOverlayOpen } from "@/lib/ui/overlay";
 import { isRouteExiting } from "@/lib/ui/routeTransition";
 import { launchCoverUp } from "@/lib/whatsNew/tourDom";
+import { claimUpdateScreen } from "@/lib/whatsNew/tourState";
+import { getTourState } from "@/lib/whatsNew/tourStore";
 
 /**
  * Opens a priest's welcome (./ClergyWelcome.tsx) once, the next time they open Purify after the team accepts them, and
@@ -28,6 +30,8 @@ import { launchCoverUp } from "@/lib/whatsNew/tourDom";
  *
  * It opens as they arrive on a page, a moment after the page has settled, and never over something: not the welcome
  * questions, a sheet, the tour or the app's opening; not on the team's own pages, a sign-in, a payment or a prayer.
+ * A release's tour and the store's "new version" wait the same moment, so the three take turns; the welcome comes as
+ * soon as the tour is put away.
  * News that comes while they are in the middle of a page waits for the next one. Closing it, in any way, is having
  * read it; left open and the app closed, it is there again the next time.
  */
@@ -48,6 +52,11 @@ function questionsFirst(pathname: string): boolean {
   return home && (!isOnboarded() || readResumeStage() !== null);
 }
 
+/** A release's tour is up, on whichever page it has taken them to (components/whats-new/tour/TourHost.tsx). */
+function tourUp(): boolean {
+  return getTourState().phase !== "idle";
+}
+
 /** Something else is on the screen, or the screen is still arriving. */
 function busy(): boolean {
   return (
@@ -55,6 +64,7 @@ function busy(): boolean {
     isOverlayOpen() ||
     isRouteExiting() ||
     launchCoverUp() ||
+    tourUp() ||
     document.querySelector(OVER_THE_PAGE) !== null
   );
 }
@@ -117,7 +127,8 @@ export function ClergyWelcomeHost() {
     let gone = false;
     let timer = 0;
     const attempt = () => {
-      if (questionsFirst(pathname)) {
+      // These two come first however long they take: the time they are given is not counted against the welcome.
+      if (questionsFirst(pathname) || tourUp()) {
         arrivedAt.current = Date.now();
         timer = window.setTimeout(attempt, RETRY_MS);
         return;
@@ -126,6 +137,9 @@ export function ClergyWelcomeHost() {
         if (Date.now() - arrivedAt.current < PATIENCE_MS) timer = window.setTimeout(attempt, RETRY_MS);
         return;
       }
+      // Taken here, before their profile is read: neither of the other two comes up meanwhile. When one of them had
+      // this open first and is done, the welcome still comes: it is the only word they are given of what they now are.
+      claimUpdateScreen("clergy");
       void show(() => !gone && !busy());
     };
     timer = window.setTimeout(attempt, SETTLE_MS);

@@ -34,6 +34,7 @@ vi.mock("@/lib/notifications/removed", () => ({
 import { ASK_HASH, ASK_HREF, halfFromHash } from "@/lib/community/halves";
 import { CLERGY_ASK_EVERY, getInbox, markClergyWelcomed, refreshInbox, resetInboxForTests } from "@/lib/community/inbox";
 import { HISTORY_DAYS, buildFeed } from "@/lib/notifications/feed";
+import { claimUpdateScreen, resetUpdateScreenForTests } from "@/lib/whatsNew/tourState";
 
 import { clergyItems, clergyMarkOf, clergyNewsOf, clergyRowKey, clergyRowNew, clergyServes, clergyWelcomeKey, welcomeMayOpenOn } from "../clergyNews";
 
@@ -176,8 +177,25 @@ describe("when it opens", () => {
     expect(host).toContain('dynamic(() => import("./ClergyWelcome").then((m) => m.ClergyWelcome), { ssr: false })');
     expect(host).toContain("if (!card) return null;");
     expect(host).toContain("inbox.clergy !== null && !inbox.clergy.welcomed && welcomeMayOpenOn(pathname)");
-    for (const asked of ["isOverlayOpen()", "isRouteExiting()", "launchCoverUp()", "document.querySelector(OVER_THE_PAGE) !== null", "questionsFirst(pathname)"]) expect(host).toContain(asked);
+    for (const asked of ["isOverlayOpen()", "isRouteExiting()", "launchCoverUp()", "tourUp()", "document.querySelector(OVER_THE_PAGE) !== null", "questionsFirst(pathname)"]) expect(host).toContain(asked);
     expect(host).toContain("onClose={done}");
+  });
+
+  it("takes turns with a release's tour and the store's prompt, which wait the same moment: one an open", () => {
+    // The first walk of it on the front page: the tour's title page came up over the welcome, both at 1.2 seconds.
+    resetUpdateScreenForTests();
+    expect(claimUpdateScreen("clergy")).toBe(true);
+    expect(claimUpdateScreen("tour")).toBe(false);
+    expect(claimUpdateScreen("store")).toBe(false);
+    resetUpdateScreenForTests();
+    expect(claimUpdateScreen("tour")).toBe(true);
+    expect(claimUpdateScreen("clergy")).toBe(false);
+    resetUpdateScreenForTests();
+    // Claimed before anything is waited for, so nothing comes up while their profile is read.
+    const host = read("components/community/ClergyWelcomeHost.tsx");
+    expect(host).toMatch(/claimUpdateScreen\("clergy"\);\s+void show\(/);
+    // And after the tour, however long it took: the wait is counted from its end.
+    expect(host).toMatch(/if \(questionsFirst\(pathname\) \|\| tourUp\(\)\) \{\s+arrivedAt\.current = Date\.now\(\);/);
   });
 
   it("opens again from the bell's line", () => {
