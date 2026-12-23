@@ -27,9 +27,11 @@ import { listenToChapter } from "@/lib/readAloud/play";
 import { askToListenAt, readingCame, takeListenAsk } from "@/lib/readAloud/rollOn";
 import { currentTimeNow, pause, play, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
 import { cn } from "@/lib/cn";
+import { heardAsReadings } from "@/lib/readings/listen";
 import { goToReadingPlace, inReadingZone, visibleBand } from "@/lib/ui/readingPlace";
 
 import { ReaderPill } from "./ReaderPill";
+import { useDayReading } from "./useDayReading";
 
 /** After the reader scrolls, the reading lets them look for this long. */
 const HANDS_OFF_MS = 4000;
@@ -77,16 +79,17 @@ export function ListenButton({ book, chapter, bookName, bible = null }: { book: 
   const { loaded, playing } = useThisChapter(book, chapter, bible?.id ?? null);
   const [busy, setBusy] = useState(false);
   const available = useListens(book, chapter, bible);
+  const day = useDayReading(book, chapter);
   if (!available) return null;
 
   const start = async () => {
-    if (loaded) {
+    if (loaded && (playing || !day?.asks)) {
       if (playing) pause();
       else play();
       return;
     }
     setBusy(true);
-    await listenToChapter({ book, chapter, title: `${t(`bible.books.${book}`) || bookName} ${chapter}`, t, bible });
+    await (day ? day.start() : listenToChapter({ book, chapter, title: `${t(`bible.books.${book}`) || bookName} ${chapter}`, t, bible }));
     setBusy(false);
   };
 
@@ -140,16 +143,17 @@ export function ReadAloudPillButton({
   const { loaded, playing } = useThisChapter(book, chapter, bible?.id ?? null);
   const [busy, setBusy] = useState(false);
   const available = useListens(book, chapter, bible);
+  const day = useDayReading(book, chapter);
   if (!available) return null;
 
   const toggle = async () => {
-    if (loaded) {
+    if (loaded && (playing || !day?.asks)) {
       if (playing) pause();
       else play();
       return;
     }
     setBusy(true);
-    await listenToChapter({ book, chapter, title, t, bible });
+    await (day ? day.start() : listenToChapter({ book, chapter, title, t, bible }));
     setBusy(false);
   };
 
@@ -209,15 +213,16 @@ export function ReadAloudFollow({ book, chapter, bible = null }: { book: string;
   }, [book, chapter, t, available, bible]);
 
   // The reading ended at its last verse: on into the next chapter, where the
-  // next has its recording.
+  // next has its recording. Not when it was the day's reading that ended there:
+  // that is over, or goes on where the Church reads on (ReadingsFlowBar).
   const ended = loaded && !audio.playing && audio.duration > 0 && audio.currentTime >= audio.duration - 0.3;
   useEffect(() => {
-    if (!ended) return;
+    if (!ended || heardAsReadings(audio.src)) return;
     const next = nextChapter(book, chapter);
     if (!next || !hasReadAloud(next.slug, next.chapter)) return;
     if (!askToListenAt(next.slug, next.chapter)) return;
     router.push(`/bible/${next.slug}/${next.chapter}`);
-  }, [ended, book, chapter, router]);
+  }, [ended, audio.src, book, chapter, router]);
 
   useEffect(() => {
     if (!recorded) return;

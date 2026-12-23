@@ -18,6 +18,7 @@ import { EVERYTHING, useOwnPlayer } from "@/lib/player/pagePlayer";
 import { usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
 import { useIsNative } from "@/lib/platform/native";
 import { ReaderDock } from "./ReaderDock";
+import { useDayReading } from "./useDayReading";
 import { listenToChapter } from "@/lib/readAloud/play";
 import { useReadingComing } from "@/lib/readAloud/rollOn";
 
@@ -162,7 +163,7 @@ export function MobileChapterPill({
   // The dock: the player and the chapter in one card while anything is loaded.
   const dockShows = useDockShows();
   useOwnPlayer(dockShows ? HOSTS_EVERYTHING : NOTHING);
-  const { src } = usePersistentAudio();
+  const { src, playing } = usePersistentAudio();
   const docked = dockShows && Boolean(src);
   // This chapter's reading, where it has one that is not the one loaded: the
   // dock offers Listen in Speed's place. By the chapter the loaded recording
@@ -177,7 +178,10 @@ export function MobileChapterPill({
   // Speed (lib/readAloud/rollOn.ts, readingComing).
   const coming = useReadingComing(slug, chapter);
   const hereLoaded = coming || (!bible && loaded?.book === slug && loaded.chapter === chapter);
-  const listenHere = reads && !hereLoaded;
+  // In a chapter opened for the day's reading, Listen is that reading's (useDayReading.ts), offered again once it has
+  // been heard though the chapter is the one loaded.
+  const dayReading = useDayReading(slug, chapter);
+  const listenHere = reads && (!hereLoaded || Boolean(dayReading?.asks && !coming && !playing));
   // How the name fits (the doc above): 0 as drawn, 1 with Listen's word given
   // way and the name on up to two lines, 2 with the controls on a row of their
   // own. Measured before the pill is painted, again for each name, chapter and
@@ -269,7 +273,7 @@ export function MobileChapterPill({
           covered={covered}
           onPick={() => setSheetOpen(true)}
           listenHere={listenHere}
-          onListen={() => listenToChapter({ book: slug, chapter, title: `${bookName} ${chapter}`, t, bible })}
+          onListen={() => (dayReading ? dayReading.start() : listenToChapter({ book: slug, chapter, title: `${bookName} ${chapter}`, t, bible }))}
         />
       ) : (
         <div

@@ -16,7 +16,8 @@ import { describe, expect, it } from "vitest";
 import { READING_PLANS } from "@/lib/plans/plans";
 import { hrefOfReading } from "@/lib/plans/session";
 import { readHref, shareHref } from "@/lib/player/steps";
-import { hrefOf, rangesOf } from "@/lib/readings/flow";
+import { hrefOf } from "@/lib/readings/flow";
+import { hrefOfPlace, placesOf } from "@/lib/readings/places";
 import { shortcutTarget } from "@/lib/shortcuts/shortcuts";
 import { widgetTarget, widgetUrl } from "@/lib/widget/open";
 
@@ -109,8 +110,11 @@ describe("the addresses the app writes", () => {
   });
 
   it("open the day's readings at their verses", () => {
-    const item = { book: "luke", chapter: 8, ranges: rangesOf("Luke 8:16-21", 16, 21), label: "Luke 8:16-21", kind: "gospel" as const };
+    const item = { places: placesOf("Luke 8:16-21", { book: "luke", chapter: 8, from: 16, to: 21 }), label: "Luke 8:16-21", kind: "gospel" as const };
     expect(lands(hrefOf(item))).toEqual({ page: "chapter", verse: 16 });
+    // And each chapter a reading runs on into, at the first verse read there.
+    const on = placesOf("Hebrews 12:25-26, 13:22-25", { book: "hebrews", chapter: 12, from: 25, to: 26 });
+    expect(on.map(hrefOfPlace).map((href) => lands(href))).toEqual([{ page: "chapter", verse: 25 }, { page: "chapter", verse: 22 }]);
   });
 
   it("open the icon's Continue reading and a widget's verse", () => {

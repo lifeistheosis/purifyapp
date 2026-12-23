@@ -9,8 +9,14 @@ import type { FlowItem } from "./flow";
  * Today's readings, read aloud (1.8, the owner's yes of 2026-10-24): one tap
  * on Today plays the day's passages one after another, each only the verses
  * the Church reads that day, cut out of its chapter's recording by the verse
- * timings the read-aloud already carries (lib/readAloud/chapters.ts). A
- * passage whose chapter has no reading yet is left out.
+ * timings the read-aloud already carries (lib/readAloud/chapters.ts), and the
+ * next chapter's when the passage runs on into it (./places.ts). A chapter
+ * with no recording yet is left out.
+ *
+ * In a chapter opened from Today's walk, the chapter's own Listen plays the
+ * same way (his note, 2026-12-23: "it kind of reads the whole verse instead of
+ * like whatever was highlighted for that day"): the verses that are lit there,
+ * and the rest of that reading (components/bible/useDayReading.ts).
  *
  * It plays through the app's one player, so the mini player, Now Playing and
  * the lock screen show it, with the evangelist or apostle on the cover.
@@ -30,6 +36,8 @@ export type ListenPart = {
   /** What the player shows: the reference, then which reading it is. */
   title: string;
   artist: string;
+  /** Which of the day's readings it is part of: the player steps from reading to reading, not from span to span. */
+  reading?: number;
   /**
    * Only part of the verse, in seconds into the chapter's recording: a Verse
    * of the Day that shows part of a long verse is heard as it is shown (his
@@ -45,12 +53,32 @@ export function listenParts(
   names: (item: FlowItem) => { title: string; artist: string },
   heard: (book: string, chapter: number) => boolean = hasReadAloud,
 ): ListenPart[] {
-  return items
-    .filter((item) => heard(item.book, item.chapter))
-    .flatMap((item) => {
-      const { title, artist } = names(item);
-      return item.ranges.map(([from, to]) => ({ book: item.book, chapter: item.chapter, from, to, title, artist }));
-    });
+  return items.flatMap((item, reading) => {
+    const { title, artist } = names(item);
+    return item.places
+      .filter((place) => heard(place.book, place.chapter))
+      .flatMap((place) => place.ranges.map(([from, to]) => ({ book: place.book, chapter: place.chapter, from, to, title, artist, reading })));
+  });
+}
+
+/**
+ * The first span of the reading before (-1) or after (1) the one a span is
+ * in, or null at either end. A span of no reading (a Verse of the Day) is one
+ * of its own.
+ */
+function readingBeside(parts: readonly ListenPart[], at: number, by: -1 | 1): number | null {
+  const same = (a: number, b: number) => a === b || (parts[a].reading !== undefined && parts[a].reading === parts[b].reading);
+  const startOf = (i: number) => {
+    while (i > 0 && same(i - 1, i)) i--;
+    return i;
+  };
+  if (by < 0) {
+    const start = startOf(at);
+    return start > 0 ? startOf(start - 1) : null;
+  }
+  let next = at + 1;
+  while (next < parts.length && same(next - 1, next)) next++;
+  return next < parts.length ? next : null;
 }
 
 /**
@@ -92,6 +120,8 @@ type Run = {
 
 let run: Run | null = null;
 let stopWatching: (() => void) | null = null;
+/** The recording the day's readings ended on, until a chapter is asked for or something else is heard. */
+let endedOn: string | null = null;
 
 /**
  * Where the readings are, for the player's previous and next (1.8): the
@@ -101,6 +131,11 @@ let stopWatching: (() => void) | null = null;
  */
 export type ListeningPlace = { src: string; previous: string | null; next: string | null };
 
+const titleBeside = (current: Run, by: -1 | 1): string | null => {
+  const at = readingBeside(current.parts, current.at, by);
+  return at === null ? null : current.parts[at].title;
+};
+
 let place: ListeningPlace | null = null;
 const placeWatchers = new Set<() => void>();
 
@@ -109,7 +144,7 @@ function tellPlace(): void {
   const current = run;
   const next: ListeningPlace | null =
     current && current.at >= 0
-      ? { src: current.src, previous: current.parts[current.at - 1]?.title ?? null, next: current.parts[current.at + 1]?.title ?? null }
+      ? { src: current.src, previous: titleBeside(current, -1), next: titleBeside(current, 1) }
       : null;
   if (next?.src === place?.src && next?.previous === place?.previous && next?.next === place?.next) return;
   place = next;
@@ -135,6 +170,21 @@ export function isListening(): boolean {
 }
 
 /**
+ * Whether what the player holds is the day's readings, heard now or to their
+ * end: the chapter's page does not then read on into the next chapter
+ * (components/bible/ReadAloud.tsx, ReadAloudFollow), as it does when the
+ * chapter itself was asked for.
+ */
+export function heardAsReadings(src: string | null): boolean {
+  return src !== null && (run?.src === src || endedOn === src);
+}
+
+/** A chapter is asked for whole (lib/readAloud/play.ts): it is no longer the day's readings that are heard. */
+export function chapterAskedFor(): void {
+  endedOn = null;
+}
+
+/**
  * What a start came to (1.9, the gate's offline walk: Listen on Today changed
  * nothing a reader could see): a part was put on the player; none could be,
  * as none of their timings could be read (no connection, and the book not
@@ -146,6 +196,7 @@ export type ListenStart = "playing" | "unheard" | "replaced";
 /** Hear the parts from the first. Starting again starts over. */
 export function startListening(parts: ListenPart[]): Promise<ListenStart> {
   stopListening();
+  endedOn = null;
   if (!parts.length) return Promise.resolve("unheard");
   run = { parts, at: -1, src: "", start: 0, end: 0, placed: false, loading: false, last: 0 };
   stopWatching = subscribeAudio(watch);
@@ -206,8 +257,8 @@ function finishSpan(current: Run): void {
 export function stepListening(by: -1 | 1): void {
   const current = run;
   if (!current || current.at < 0) return;
-  const to = current.at + by;
-  if (to < 0 || to >= current.parts.length) return;
+  const to = readingBeside(current.parts, current.at, by);
+  if (to === null) return;
   // Marked first, so the player's news of the change does not move it on twice.
   current.loading = true;
   void playPart(to);
@@ -220,7 +271,10 @@ async function playPart(i: number): Promise<ListenStart> {
   if (!part) {
     // The readings' end. When none of them was ever put on, what else is
     // playing was not theirs to pause: it goes on as it is.
-    if (current.at >= 0) pause();
+    if (current.at >= 0) {
+      endedOn = current.src;
+      pause();
+    }
     stopListening();
     return current.at >= 0 ? "playing" : "unheard";
   }

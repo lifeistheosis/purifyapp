@@ -18,7 +18,7 @@ import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault"
 import { useCourseOrder } from "@/lib/calendar/useChurch";
 import { useToday } from "@/lib/calendar/useToday";
 import { cn } from "@/lib/cn";
-import { hrefOf, rangesOf, startReadingsFlow, type FlowItem } from "@/lib/readings/flow";
+import { flowItemOf, hrefOf, startReadingsFlow, type FlowItem } from "@/lib/readings/flow";
 import { scrollBehavior } from "@/lib/ui/motion";
 
 import { BibleSearch } from "./BibleSearch";
@@ -365,13 +365,7 @@ function BooksDoors({ onClose }: { onClose: () => void }) {
   const walk = useMemo<FlowItem[]>(() => {
     if (!today) return [];
     const day = dayReadings(today, readingsOptionsFor(style, order));
-    return [...day.readings, ...day.ordinary, ...day.commemoration].map((r) => ({
-      book: r.book,
-      chapter: r.chapter,
-      ranges: rangesOf(r.label, r.from, r.to),
-      label: r.label,
-      kind: r.kind,
-    }));
+    return [...day.readings, ...day.ordinary, ...day.commemoration].map(flowItemOf);
   }, [today, style, order]);
   const door =
     "flex min-h-11 min-w-0 flex-1 flex-col items-center gap-[5px] px-0.5 pb-1 pt-2 text-center font-sans text-caption font-semibold leading-[1.15] text-paper/80 transition-colors motion-reduce:transition-none active:text-paper";

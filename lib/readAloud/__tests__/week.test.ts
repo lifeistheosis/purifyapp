@@ -89,6 +89,13 @@ describe("the week's chapters", () => {
     for (const c of twice) expect(keys).toContain(`${c.book}/${c.chapter}`);
   });
 
+  it("are both chapters of a reading that runs on into the next", () => {
+    // 27 December 2026 reads Acts 6 and 7, 29 December Hebrews 12 and 13. Only the first of each was kept, so with no
+    // signal Listen on Today left the rest of the Epistle out.
+    const keys = W.weekChapters(day("2026-12-27"), "new", () => true).map((c) => `${c.book}/${c.chapter}`);
+    for (const chapter of ["acts/6", "acts/7", "hebrews/12", "hebrews/13"]) expect(keys).toContain(chapter);
+  });
+
   it("keep only what has a recording", () => {
     const week = W.weekChapters(day("2026-11-07"), "new", (book) => book === "luke");
     expect(week.length).toBeGreaterThan(0);

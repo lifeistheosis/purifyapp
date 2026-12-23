@@ -5,6 +5,8 @@ import { localDay } from "@/lib/player/chantAsk";
 import { leavePlanSession } from "@/lib/plans/session";
 import { markRuleCompletedToday } from "@/lib/prayers/storage";
 
+import { hrefOfPlace, placesOf, type ReadingPlace } from "./places";
+
 /**
  * Today's readings in one go (1.7, the owner's "Do all of these" of
  * 2026-10-15): from the Church today list, the day's Epistle opens at its
@@ -18,54 +20,37 @@ import { markRuleCompletedToday } from "@/lib/prayers/storage";
  * reading plan's day under way (lib/plans/session.ts), and the reverse.
  */
 export type FlowItem = {
-  book: string;
-  chapter: number;
-  /** The verses read in this chapter, as [first, last] spans. */
-  ranges: [number, number][];
+  /** Where it is read, in order: one chapter for most, more for a reading that runs on (./places.ts). Never empty. */
+  places: ReadingPlace[];
   label: string;
   kind: "epistle" | "gospel" | "ot";
 };
 
-export type ReadingsFlow = { day: string; items: FlowItem[]; at: number };
+export type ReadingsFlow = {
+  day: string;
+  items: FlowItem[];
+  /** The reading under way. */
+  at: number;
+  /** Which of its places. */
+  part: number;
+};
 
 /** The rule id the day is kept under. */
 export const READINGS_RULE = "readings";
-const KEY = "purify:readings.flow";
+// Its own name since a reading has places (2026-12-24): a walk kept by a page from before then, or by one after a
+// release is taken back, is not read as one of these.
+const KEY = "purify:readings.walk";
 const listeners = new Set<() => void>();
 let cache: { raw: string | null; val: ReadingsFlow | null } | null = null;
 
-/**
- * The spans of a reference in its own chapter: "1 Thessalonians 5:9-13,
- * 24-28" gives [[9, 13], [24, 28]]. A reading that runs on into the next
- * chapter ("John 21:15-22:3") reads to this chapter's end here.
- */
-export function rangesOf(label: string, from: number, to: number): [number, number][] {
-  const colon = label.indexOf(":");
-  if (colon < 0) return [[from, to]];
-  // A second piece in another chapter ("Mark 1:1-8; 2:1") is that chapter's.
-  const tail = label.slice(colon + 1).split(";")[0];
-  if (tail.includes(":")) return [[from, Number.MAX_SAFE_INTEGER]];
-  const spans: [number, number][] = [];
-  for (const part of tail.split(",")) {
-    const m = /^\s*(\d+)(?:\s*-\s*(\d+))?\s*$/.exec(part);
-    if (!m) return [[from, to]];
-    const a = Number(m[1]);
-    spans.push([a, m[2] ? Number(m[2]) : a]);
-  }
-  return spans.length ? spans : [[from, to]];
-}
-
+/** Where a reading opens: its first place. */
 export function hrefOf(item: FlowItem): string {
-  return `/bible/${item.book}/${item.chapter}#v${item.ranges[0][0]}`;
-}
-
-export function inRanges(verse: number, ranges: [number, number][]): boolean {
-  return ranges.some(([a, b]) => verse >= a && verse <= b);
+  return hrefOfPlace(item.places[0]);
 }
 
 /** A reading of the calendar's as a step of the walk. */
 export function flowItemOf(r: ReadingRef): FlowItem {
-  return { book: r.book, chapter: r.chapter, ranges: rangesOf(r.label, r.from, r.to), label: r.label, kind: r.kind };
+  return { places: placesOf(r.label, r), label: r.label, kind: r.kind };
 }
 
 /**
@@ -77,6 +62,25 @@ export function flowItemOf(r: ReadingRef): FlowItem {
  */
 export function dayWalk(day: { readings: ReadingRef[]; ordinaryReadings: ReadingRef[]; commemorationReadings: ReadingRef[] }): FlowItem[] {
   return [...day.readings, ...day.ordinaryReadings, ...day.commemorationReadings].map(flowItemOf);
+}
+
+/** Whether there is more than one place to go through, so the walk has somewhere to lead. */
+export function leadsOn(items: readonly FlowItem[]): boolean {
+  return items.length > 1 || (items[0]?.places.length ?? 0) > 1;
+}
+
+/**
+ * Which of the reading's places a page shows, or -1: the one under way, else
+ * the next of them in that chapter, else an earlier one (a reader who turned
+ * the page by hand). A chapter can be more than one of them: the Gospel of
+ * Holy Thursday leaves Matthew 26 and comes back to it twice.
+ */
+export function placeHere(flow: ReadingsFlow | null, book: string, chapter: number): number {
+  const places = flow?.items[flow.at]?.places ?? [];
+  const shown = (p: ReadingPlace | undefined) => p?.book === book && p.chapter === chapter;
+  if (!flow || shown(places[flow.part])) return flow ? flow.part : -1;
+  const later = places.findIndex((p, i) => i > flow.part && shown(p));
+  return later >= 0 ? later : places.findIndex(shown);
 }
 
 function read(): ReadingsFlow | null {
@@ -91,7 +95,7 @@ function read(): ReadingsFlow | null {
   let val: ReadingsFlow | null = null;
   try {
     const parsed = raw ? (JSON.parse(raw) as ReadingsFlow) : null;
-    val = parsed && Array.isArray(parsed.items) && parsed.items.length ? parsed : null;
+    val = parsed && Array.isArray(parsed.items) && parsed.items.length && parsed.items.every((it) => it?.places?.length) ? { ...parsed, part: parsed.part ?? 0 } : null;
   } catch {
     val = null;
   }
@@ -113,12 +117,15 @@ function write(flow: ReadingsFlow | null): void {
 export function startReadingsFlow(items: FlowItem[], now: Date = new Date()): void {
   if (!items.length) return;
   leavePlanSession();
-  write({ day: localDay(now), items, at: 0 });
+  write({ day: localDay(now), items, at: 0, part: 0 });
 }
 
-export function goToReading(at: number): void {
+/** To a reading, at its first place or another of them. */
+export function goToReading(at: number, part = 0): void {
   const flow = read();
-  if (flow) write({ ...flow, at: Math.max(0, Math.min(flow.items.length - 1, at)) });
+  if (!flow) return;
+  const to = Math.max(0, Math.min(flow.items.length - 1, at));
+  write({ ...flow, at: to, part: Math.max(0, Math.min(flow.items[to].places.length - 1, part)) });
 }
 
 /** The last one read: the day is kept, and the walk ends. */
