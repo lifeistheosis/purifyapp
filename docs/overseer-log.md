@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-23
 
+- 21:04 · Ven · An idea on the number: skip to 2.5, with 2.1 to 2.4 together in it (or 3.0). Suggested back: 2.1 goes out first, since it is nearly finished, and 2.5 is the big one. His answer is awaited; nothing is renamed.
 - 21:00 · Ven · Two more for 2.1's notes: the music players' animations, and variant designs of certain things (which, he is asked). He asked whether an update can get too full: it cannot, but the apps wait for its slowest piece, so one update or two is his choice.
 - 20:58 · Ven · Six things for 2.1, to talk about and not to build: the reader pre-recorded in two voices, Today's audio, a new front page with seasons, saints from requests, Pray together, the reading room and its readers. Noted with suggestions: `docs/plans/v2.1/talk-2026-12-23.md`. Found on the way: Today's Listen reads the wrong verses on 156 days of 2027, and the hand-picked daily verses end on 31 December.
 - 20:00 · Overseer · The new Stock and Catalogue are live: purifyapp.net serves `0856ce1fa`, at his "put it live", typed here. 56 files, no migration, no key; the Supabase check is green; reader pages answer, and a stranger gets nothing of the admin. The way back is `b83832e33`. https://purifyapp.net/admin#tab=stock and https://purifyapp.net/admin#tab=shop. Needs Ven: open Stock first, for his real orders have not been seen on it, and count four pieces once.
