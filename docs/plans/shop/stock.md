@@ -174,6 +174,6 @@ Now, by the same record as before (`shop_stock_moves`; no migration):
   it was posted, and nothing is asked (`leftHere`, `fromRefunds`).
 - **The page says whose a piece is:** "1 more put aside for a buyer" beside the count, never in it.
 
-What was already wrong in the live counts is not repaired by this: a count that is one too high stays so until he
+Live since 2026-12-23, 20:00 UTC (main `0856ce1fa`). What was already wrong in the live counts is not repaired by it: a count that is one too high stays so until he
 taps Count again. Held by `stockRoute.test.ts` (the real route on a pretend database that knows the real columns),
 `stockPlan.test.ts`, `stockPlaces.test.ts`, and `scripts/shop-admin-walk.mjs` by tap.
