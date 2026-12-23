@@ -2029,3 +2029,15 @@ html[data-input="pointer"] .adm :is(input, select, textarea):is([class*="focus:b
   letter-spacing: 0.04em;
 }
 
+
+/* The pipeline's light (his pipeline, 2026-12-23): one pass along the line from the first step to the last
+   as the page opens, then still. Not drawn at all when the panel's Motion control is off (PipelineView). */
+.adm-pipe-light {
+  background: linear-gradient(90deg, transparent 0%, var(--adm-accent) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: adm-pipe-light 1800ms cubic-bezier(0.22, 1, 0.36, 1) 250ms 1 both;
+}
+@keyframes adm-pipe-light {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}

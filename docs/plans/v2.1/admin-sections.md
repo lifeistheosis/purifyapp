@@ -4,6 +4,8 @@ His word, 2026-12-23: "I also want you to go through our admin panel and check t
 
 Read by the overseer from pictures of all 42 admin screens at phone size (made on 2026-12-17 with sample data), today's code and what changed since. Not from his live admin, which no chat can sign in to. Notes only: nothing is drawn or built before the upgrade and his go. His noes of 2026-12-17 stand: Home's order stays, and Traffic's chart keeps its own range. Releases and Email stay apart, as he asked on 2026-12-08.
 
+**His answer, the same day:** "I actually agree with your suggestions." Agreed as written; each part is still drawn for his yes before it is built. The Content section below becomes the Pipeline, drawn first: `pipeline/README.md`.
+
 **In short: 15 sections become 12.** Orders, Catalogue and EIKON Box go under one Shop; the Audit log goes under Services.
 
 | Section | Verdict | Add | Remove or merge | Revamp |
