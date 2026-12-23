@@ -60,6 +60,11 @@ function tell(method: "POST" | "DELETE", key: string): void {
   }).catch(() => {});
 }
 
+/** Whether this device's list holds the key, for code that is not rendering (lib/community/inbox.ts, a priest's welcome). */
+export function removedHere(key: string): boolean {
+  return key in read();
+}
+
 /** Take a row out of the bell. */
 export function removeFromBell(key: string): void {
   write({ ...read(), [key]: new Date().toISOString() });

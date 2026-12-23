@@ -5,7 +5,8 @@ import { getAdminUser } from "@/lib/admin/access";
 import { emailsByUserId, userIdByEmail } from "@/lib/admin/accountEmails";
 import { isTableAbsent } from "@/lib/admin/tableAbsent";
 import { logMod, moderatorFor } from "@/lib/community/moderation";
-import { CLERGY_RANKS } from "@/lib/profile/clergy";
+import { scheduleClergyVerified } from "@/lib/email/accountEvents";
+import { CLERGY_RANKS, isClergyRank } from "@/lib/profile/clergy";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,9 @@ export const dynamic = "force-dynamic";
  * browser, and every decision here is the service role behind the admin
  * allowlist, recorded on the row (decided_by) and in the moderation log.
  * The team may also verify somebody who never asked, by email.
+ *
+ * Someone who becomes verified is told (his word, 2026-12-23): an email at once, and the welcome in Purify the next
+ * time they open it (lib/community/clergyNews.ts). Changing a verified person's rank or parish tells them nothing.
  */
 
 export async function GET() {
@@ -105,9 +109,14 @@ export async function PATCH(req: Request) {
   // read as granted.
   if (!data || data.length === 0) return NextResponse.json({ error: "Couldn't save that." }, { status: 500 });
 
+  const prev = before as { status?: string; rank?: string | null } | null;
+  if (p.status === "verified" && prev?.status !== "verified") {
+    const rank = p.rank === undefined ? prev?.rank : p.rank;
+    scheduleClergyVerified(userId, isClergyRank(rank) ? rank : null);
+  }
+
   const actor = await moderatorFor(admin, { id: adminUser.id, email: adminUser.email, standing: "admin" });
   if (actor) {
-    const prev = before as { status?: string; rank?: string | null } | null;
     await logMod(admin, actor, {
       action: `clergy_${p.status}`,
       target: "clergy",

@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import Link from "next/link";
+import type { MouseEvent, ReactNode } from "react";
 
 import { ClergySeal } from "@/components/community/ClergySeal";
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
@@ -10,6 +11,8 @@ import { Clock } from "@/components/ui/icons/Clock";
 import { Close } from "@/components/ui/icons/Close";
 import { Pen } from "@/components/ui/icons/Pen";
 import { Sheet } from "@/components/ui/Sheet";
+import { ASK_HREF } from "@/lib/community/halves";
+import { SUPPORT_EMAIL } from "@/lib/legal/entity";
 import { clergyLabelKey, type ClergyMark } from "@/lib/profile/clergy";
 
 /**
@@ -22,25 +25,10 @@ import { clergyLabelKey, type ClergyMark } from "@/lib/profile/clergy";
  * by no title rather than by a wrong one. Its foot and its button are the request sheet's own
  * (components/community/profile/ClergyRequestCard.tsx), the last window they met.
  *
- * DRAWN FOR HIS YES (app/admin/clergy-welcome-preview). Shown to nobody yet: at his yes its words move into the app's
- * messages, Ask a Priest opens as soon as one priest is verified, and the email of the same words goes with it
- * (lib/email/templates/account.ts, clergyVerifiedEmail).
+ * Drawn for his yes and given it the same day ("yes build it like this"). ./ClergyWelcomeHost.tsx decides when it opens;
+ * the email of the same words goes the moment they are accepted (lib/email/accountEvents.ts, scheduleClergyVerified).
+ * He can look at it at any time in the admin (app/admin/clergy-welcome-preview).
  */
-
-export const CLERGY_WELCOME_WORDS = {
-  title: (mark: ClergyMark) => (mark === "priest" ? "Welcome, Father" : "Welcome"),
-  lead: "You are verified. This is how readers see you.",
-  can: "What you can do now",
-  answer: "Answer readers. Your answer stands first.",
-  community: "Community",
-  post: "Your posts and replies carry the seal too.",
-  time: "In your own time",
-  timeLine: "Answer when you can. Nothing is expected of you.",
-  go: "Open Ask a Priest",
-  help: "Need anything?",
-};
-const SUPPORT = "support@purifyapp.net";
-
 export function ClergyWelcome({
   open,
   name,
@@ -56,20 +44,20 @@ export function ClergyWelcome({
   mark: ClergyMark;
   /** Where they serve, as their profile now says it: the parish or monastery, then the jurisdiction. */
   serves: readonly string[];
-  /** Ask a Priest, in Community. */
-  onOpenQuestions: () => void;
+  /** The button was tapped: it leads to Ask a Priest, in Community. */
+  onOpenQuestions: (e: MouseEvent<HTMLAnchorElement>) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslate();
-  const w = CLERGY_WELCOME_WORDS;
+  const title = t(mark === "priest" ? "clergy.welcome.father" : "clergy.welcome.title");
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      title={w.title(mark)}
+      title={title}
       header={
         <div className="flex items-start justify-between gap-3 px-4">
-          <p className="min-w-0 pt-1.5 font-sans text-[24px] font-semibold leading-8 text-paper">{w.title(mark)}</p>
+          <p className="min-w-0 py-1.5 font-sans text-[24px] font-semibold leading-8 text-paper">{title}</p>
           <button type="button" aria-label={t("common.close")} onClick={onClose} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-paper/65 hover:text-paper">
             <Close size={16} />
           </button>
@@ -82,20 +70,20 @@ export function ClergyWelcome({
       bodyClassName="[scrollbar-gutter:auto]!"
       foot={
         <div className="px-4 pb-2 pt-2.5">
-          <button type="button" onClick={onOpenQuestions} className="inline-flex min-h-12 w-full items-center justify-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night">
-            {w.go}
-          </button>
+          <Link href={ASK_HREF} onClick={onOpenQuestions} className="inline-flex min-h-12 w-full items-center justify-center rounded-pill bg-paper px-5 text-center font-sans text-ui font-semibold text-night">
+            {t("clergy.welcome.go")}
+          </Link>
           <p className="mt-1 flex flex-wrap items-center justify-center gap-x-1.5 font-sans text-detail text-paper/70">
-            {w.help}
-            <a href={`mailto:${SUPPORT}`} className="inline-flex min-h-11 items-center font-semibold text-paper underline decoration-paper/35 underline-offset-4">
-              {SUPPORT}
+            {t("clergy.welcome.help")}
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="inline-flex min-h-11 items-center font-semibold text-paper underline decoration-paper/35 underline-offset-4">
+              {SUPPORT_EMAIL}
             </a>
           </p>
         </div>
       }
     >
       <div className="pb-2" data-clergy-welcome>
-        <p className="font-sans text-ui text-paper/75">{w.lead}</p>
+        <p className="font-sans text-ui text-paper/75">{t("clergy.welcome.lead")}</p>
         <div className="mt-4 flex items-center gap-4 rounded-2xl border border-paper/12 bg-paper/[0.04] p-4">
           <CommunityAvatar name={name} url={photo} size={56} />
           <div className="min-w-0">
@@ -113,12 +101,12 @@ export function ClergyWelcome({
         </div>
         {/* The face is set here because the app's own h3 is set in its serif, past any class (app/globals.css). */}
         <h3 className="mt-6 text-ui text-paper" style={{ fontFamily: "var(--font-sans)", fontWeight: 600 }}>
-          {w.can}
+          {t("clergy.welcome.can")}
         </h3>
         <ul className="mt-1">
-          <Can icon={<ChatBubble size={20} />} name={t("community.askAPriest")} line={w.answer} />
-          <Can icon={<Pen size={20} />} name={w.community} line={w.post} />
-          <Can icon={<Clock size={20} />} name={w.time} line={w.timeLine} />
+          <Can icon={<ChatBubble size={20} />} name={t("community.askAPriest")} line={t("clergy.welcome.answer")} />
+          <Can icon={<Pen size={20} />} name={t("nav.community")} line={t("clergy.welcome.post")} />
+          <Can icon={<Clock size={20} />} name={t("clergy.welcome.time")} line={t("clergy.welcome.timeLine")} />
         </ul>
       </div>
     </Sheet>

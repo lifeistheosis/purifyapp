@@ -11,6 +11,7 @@
 
 import Link from "next/link";
 
+import { ClergySeal } from "@/components/community/ClergySeal";
 import { KindGlyph, NoticeAppeal, NoticeLine } from "@/components/community/NotificationsInbox";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Candle } from "@/components/ui/icons/Candle";
@@ -22,13 +23,20 @@ import { Truck } from "@/components/ui/icons/Truck";
 import { SwipeRow } from "@/components/ui/SwipeRow";
 import { ReleaseBannerPicture } from "@/components/whats-new/ReleaseBannerPicture";
 import { cn } from "@/lib/cn";
+import { openClergyWelcome } from "@/lib/community/clergyWelcomeOpen";
 import { relativeTime } from "@/lib/community/relativeTime";
 import { giftPrice } from "@/lib/gifts/season";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import type { FeedItem } from "@/lib/notifications/feed";
+import { clergyLabelKey, isClergyMark, type ClergyMark } from "@/lib/profile/clergy";
 import { BANNER_CARRY, RELEASE_BANNER } from "@/lib/whatsNew/banner";
 
 const ROW = "flex w-full items-center gap-3 py-3 pe-1 text-start";
+
+/** What the seal says, on the row that says the reader now carries it. */
+function sealOf(item: FeedItem): ClergyMark {
+  return isClergyMark(item.title) ? item.title : "clergy";
+}
 
 function Mark({ item }: { item: FeedItem }) {
   const glyph =
@@ -44,6 +52,8 @@ function Mark({ item }: { item: FeedItem }) {
       <Tag size={17} />
     ) : item.kind === "gift" ? (
       <Gift size={17} />
+    ) : item.kind === "clergy" ? (
+      <ClergySeal mark={sealOf(item)} size={19} />
     ) : (
       <Truck size={17} />
     );
@@ -72,6 +82,7 @@ function Line({ item }: { item: FeedItem }) {
   if (item.kind === "reminder") return <>{t(item.title === "evening" ? "notifications.reminderEvening" : "notifications.reminderMorning")}</>;
   if (item.kind === "shop") return <>{t("notifications.newPiece", { name: item.title ?? "" })}</>;
   if (item.kind === "gift") return <>{t("giveGift.eyebrowChristmas")}</>;
+  if (item.kind === "clergy") return <>{t("clergy.welcome.notice")}</>;
   return <>{item.title}</>;
 }
 
@@ -90,7 +101,9 @@ function Quiet({ item }: { item: FeedItem }) {
             ? item.detail ?? null
             : item.kind === "gift"
               ? t("giveGift.give", { price: giftPrice(dateLocale(locale)) })
-              : null;
+              : item.kind === "clergy"
+                ? t(clergyLabelKey(sealOf(item)))
+                : null;
   return (
     <span className="mt-0.5 block truncate font-sans text-caption text-paper/50">
       {when}
@@ -125,7 +138,19 @@ export function FeedRow({ item, onOpen, onRemove }: { item: FeedItem; onOpen: ()
   const external = item.href?.startsWith("https://") ?? false;
   return (
     <SwipeRow onRemove={onRemove} removeLabel={t("common.remove")} className="border-t border-paper/[0.06] first:border-t-0">
-      {item.href ? (
+      {item.kind === "clergy" ? (
+        // No page of its own: it opens the welcome again, over whatever page the bell was on.
+        <button
+          type="button"
+          onClick={() => {
+            onOpen();
+            openClergyWelcome();
+          }}
+          className={cn(ROW, "active:opacity-80")}
+        >
+          {body}
+        </button>
+      ) : item.href ? (
         external ? (
           <a href={item.href} target="_blank" rel="noopener noreferrer" onClick={onOpen} className={cn(ROW, "active:opacity-80")}>
             {body}

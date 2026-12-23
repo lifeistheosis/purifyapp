@@ -22,6 +22,8 @@
 import { useSyncExternalStore } from "react";
 
 import { apiFetch } from "@/lib/api/client";
+import { clergyNewsOf, clergyWelcomeKey, type ClergyNews } from "@/lib/community/clergyNews";
+import { removedHere, removeFromBell } from "@/lib/notifications/removed";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 
 export type CommunityNotification = {
@@ -96,11 +98,19 @@ export type Inbox = {
    * his word of 2026-12-06: "opening the notifications for the first time after logging in is laggy").
    */
   owner: string | null;
+  /** The team verified this reader as clergy (./clergyNews.ts), or null for everyone else. */
+  clergy: ClergyNews | null;
 };
 
 const EVENT = "purify:community-inbox";
 
-const EMPTY: Inbox = { notifications: [], unread: 0, loaded: false, owner: null };
+const EMPTY: Inbox = { notifications: [], unread: 0, loaded: false, owner: null, clergy: null };
+
+/**
+ * How often the inbox also asks whether the team verified this reader as clergy: with its first read for an account,
+ * then once an hour at most, so the apps' read each minute stays as small as it was.
+ */
+export const CLERGY_ASK_EVERY = 60 * 60 * 1000;
 
 /** Whether this inbox was read for `account` (the signed-in reader's id, or null when signed out). */
 export function inboxReadFor(inbox: Pick<Inbox, "loaded" | "owner">, account: string | null): boolean {
@@ -111,6 +121,8 @@ let snapshot: Inbox = EMPTY;
 let inFlight: Promise<void> | null = null;
 /** Whose inbox the request on its way was asked for. */
 let inFlightFor: string | null = null;
+/** Whose clergy news was last answered, and when. */
+let clergyAnswered: { owner: string; at: number } | null = null;
 
 const subscribers = new Set<() => void>();
 
@@ -132,7 +144,13 @@ function set(next: Inbox): void {
   emit();
 }
 
+/** What is already known of this account, kept when a read does not ask or does not arrive. */
+function clergyKept(owner: string | null): ClergyNews | null {
+  return owner !== null && snapshot.owner === owner ? snapshot.clergy : null;
+}
+
 async function fetchInbox(owner: string | null): Promise<Inbox> {
+  const asksClergy = owner !== null && (clergyAnswered?.owner !== owner || Date.now() - clergyAnswered.at >= CLERGY_ASK_EVERY);
   try {
     // "inbox=2": this inbox can draw the notices 1.9 added, a prayer
     // campaign's (lib/community/notificationTarget.ts, campaignNoticeHref)
@@ -142,22 +160,32 @@ async function fetchInbox(owner: string | null): Promise<Inbox> {
     // would misname: the 1.9 and 2.0 apps ask with 2.
     // "inbox=4" (2.1, the bell's revamp): and a like or a share, which an app
     // before it would name a reply.
-    const res = await apiFetch("/api/community/notifications?inbox=4");
-    if (!res.ok) return { notifications: [], unread: 0, loaded: true, owner };
+    // "clergy=1": and whether the team verified them as clergy.
+    const res = await apiFetch(`/api/community/notifications?inbox=4${asksClergy ? "&clergy=1" : ""}`);
+    if (!res.ok) return { notifications: [], unread: 0, loaded: true, owner, clergy: clergyKept(owner) };
     const json = (await res.json()) as {
       notifications?: CommunityNotification[];
       unread?: number;
+      clergy?: unknown;
     };
+    let clergy = clergyKept(owner);
+    if (asksClergy) {
+      clergyAnswered = { owner, at: Date.now() };
+      clergy = clergyNewsOf(json.clergy);
+      // Closed on this device, whether or not the account has heard of it yet.
+      if (clergy && removedHere(clergyWelcomeKey(owner))) clergy = { ...clergy, welcomed: true };
+    }
     return {
       notifications: Array.isArray(json.notifications) ? json.notifications : [],
       unread: typeof json.unread === "number" ? json.unread : 0,
       loaded: true,
       owner,
+      clergy,
     };
   } catch {
     // Signed out, offline, or the table is not there yet. All the same
     // thing to a reader: nothing to show.
-    return { notifications: [], unread: 0, loaded: true, owner };
+    return { notifications: [], unread: 0, loaded: true, owner, clergy: clergyKept(owner) };
   }
 }
 
@@ -217,6 +245,14 @@ export async function markInboxRead(): Promise<void> {
   }
 }
 
+/** The reader closed their clergy welcome: it does not open again, on this device or their others. */
+export function markClergyWelcomed(): void {
+  const { clergy, owner } = snapshot;
+  if (!clergy || !owner || clergy.welcomed) return;
+  set({ ...snapshot, clergy: { ...clergy, welcomed: true } });
+  removeFromBell(clergyWelcomeKey(owner));
+}
+
 function subscribe(cb: () => void): () => void {
   subscribers.add(cb);
   if (typeof window !== "undefined") {
@@ -255,5 +291,6 @@ export function resetInboxForTests(): void {
   snapshot = EMPTY;
   inFlight = null;
   inFlightFor = null;
+  clergyAnswered = null;
   subscribers.clear();
 }

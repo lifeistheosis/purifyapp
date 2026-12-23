@@ -23,7 +23,7 @@ import type { CommunityNotification, Inbox } from "@/lib/community/inbox";
 /** The reader signed in as the sheet opens, whose inbox it was read for. */
 const READER = "reader-1";
 
-let inboxNow: Inbox = { notifications: [], unread: 0, loaded: true, owner: READER };
+let inboxNow: Inbox = { notifications: [], unread: 0, loaded: true, owner: READER, clergy: null };
 
 vi.mock("@/lib/community/inbox", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/lib/community/inbox")>();
@@ -68,7 +68,7 @@ function notice(id: string, kind: CommunityNotification["kind"], excerpt: string
 
 /** The tab bar's bell as a string: the pinned release, then the one list under its days. */
 function draw(notifications: CommunityNotification[]): { pinned: string; list: string } {
-  inboxNow = { notifications, unread: notifications.length, loaded: true, owner: READER };
+  inboxNow = { notifications, unread: notifications.length, loaded: true, owner: READER, clergy: null };
   const html = renderToStaticMarkup(
     createElement(
       MessagesProvider,
@@ -87,7 +87,7 @@ function draw(notifications: CommunityNotification[]): { pinned: string; list: s
 
 /** Community's bell sheet as a string (Chat's whole inbox, and the desktop bell). */
 function drawBell(notifications: CommunityNotification[]): string {
-  inboxNow = { notifications, unread: notifications.length, loaded: true, owner: READER };
+  inboxNow = { notifications, unread: notifications.length, loaded: true, owner: READER, clergy: null };
   return renderToStaticMarkup(
     createElement(
       MessagesProvider,
@@ -98,7 +98,7 @@ function drawBell(notifications: CommunityNotification[]): string {
 }
 
 afterEach(() => {
-  inboxNow = { notifications: [], unread: 0, loaded: true, owner: READER };
+  inboxNow = { notifications: [], unread: 0, loaded: true, owner: READER, clergy: null };
 });
 
 describe("the tab bar's bell: the release pinned, then one list", () => {
@@ -157,7 +157,7 @@ describe("Community's bell: the same two groups", () => {
 
   it("never folds a removal behind See all in the list's short form", () => {
     const many = [1, 2, 3, 4, 5, 6].map((i) => notice(`r${10 + i}`, "reply", `Reply ${i}`));
-    inboxNow = { notifications: [...many, notice("x5", "removed", "Taken down", { target_kind: "post", reason: "rules" })], unread: 7, loaded: true, owner: READER };
+    inboxNow = { notifications: [...many, notice("x5", "removed", "Taken down", { target_kind: "post", reason: "rules" })], unread: 7, loaded: true, owner: READER, clergy: null };
     const html = renderToStaticMarkup(
       createElement(
         MessagesProvider,
@@ -199,7 +199,7 @@ describe("a notice about a prayer campaign, in both inboxes", () => {
   });
 
   it("Community's bell draws the same lines, as links", () => {
-    inboxNow = { notifications: [approved(), update()], unread: 2, loaded: true, owner: READER };
+    inboxNow = { notifications: [approved(), update()], unread: 2, loaded: true, owner: READER, clergy: null };
     const html = renderToStaticMarkup(
       createElement(
         MessagesProvider,
@@ -246,7 +246,7 @@ describe("the care note (call 26), in both inboxes", () => {
   });
 
   it("stands under From Purify in Community's bell, as a row that opens nothing but its help", () => {
-    inboxNow = { notifications: [notice("r8", "reply", "Another reply"), care()], unread: 2, loaded: true, owner: READER };
+    inboxNow = { notifications: [notice("r8", "reply", "Another reply"), care()], unread: 2, loaded: true, owner: READER, clergy: null };
     const html = renderToStaticMarkup(
       createElement(
         MessagesProvider,
@@ -267,7 +267,7 @@ describe("the care note (call 26), in both inboxes", () => {
 
   it("reads right to left in Arabic and Urdu with each number kept left to right", () => {
     for (const locale of ["ar", "ur"] as const) {
-      inboxNow = { notifications: [care()], unread: 1, loaded: true, owner: READER };
+      inboxNow = { notifications: [care()], unread: 1, loaded: true, owner: READER, clergy: null };
       const html = renderToStaticMarkup(
         createElement(
           MessagesProvider,
@@ -297,7 +297,7 @@ describe("the bell's first open after signing in (build 108 note 6)", () => {
     );
 
   it("never says there is nothing while the inbox it holds was read signed out", () => {
-    inboxNow = { notifications: [], unread: 0, loaded: true, owner: null };
+    inboxNow = { notifications: [], unread: 0, loaded: true, owner: null, clergy: null };
     const html = sheet(READER);
     expect(html).not.toContain(CAUGHT_UP);
     // The rows stand as the skeleton until the reader's own inbox is read.
@@ -305,11 +305,11 @@ describe("the bell's first open after signing in (build 108 note 6)", () => {
   });
 
   it("never shows another account's rows, and leaves the skeleton once the reader's own inbox is read", () => {
-    inboxNow = { notifications: [notice("o1", "reply", "Someone else's reply")], unread: 1, loaded: true, owner: "someone-else" };
+    inboxNow = { notifications: [notice("o1", "reply", "Someone else's reply")], unread: 1, loaded: true, owner: "someone-else", clergy: null };
     const other = sheet(READER);
     expect(other).not.toContain("Someone else");
     expect(other).toMatch(SKELETON);
-    inboxNow = { notifications: [], unread: 0, loaded: true, owner: READER };
+    inboxNow = { notifications: [], unread: 0, loaded: true, owner: READER, clergy: null };
     expect(sheet(READER)).not.toMatch(SKELETON);
   });
 });

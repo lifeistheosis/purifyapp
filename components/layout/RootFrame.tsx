@@ -25,6 +25,7 @@ import { AccountsGuard } from "@/components/accounts/AccountsGuard";
 import { NewSeen } from "@/components/library/NewMarks";
 import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
 import { useAskCampaignsAtFirstLaunch } from "@/lib/campaigns/useCampaignsOpen";
+import { ClergyWelcomeHost } from "@/components/community/ClergyWelcomeHost";
 import { DesktopPresenceBridge } from "@/components/desktop/DesktopPresenceBridge";
 import { DiscordFirstRun } from "@/components/desktop/DiscordFirstRun";
 import { ErrorReportBridge } from "@/components/errors/ErrorReportBridge";
@@ -185,6 +186,10 @@ export function RootFrame({
             save shows itself, on whatever page Purify opens to. Here for the
             reason above. Renders nothing until a save has held a day. */}
         <StreakSavedHost />
+        {/* A priest's welcome (2.1): once, the next time they open Purify after the team accepts them,
+            and again from the bell's line. Here for the reason above. Renders nothing, and loads
+            nothing, for everyone else. */}
+        <ClergyWelcomeHost />
         {/* And once more. This was in (app)/layout.tsx, so the palette did
             not exist on Today, which is the app's front door and the screen a
             phone reader returns to. Renders nothing until it is opened, and

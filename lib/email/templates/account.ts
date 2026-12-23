@@ -1,5 +1,6 @@
 import { buildEmail, longDate, siteUrl as url, type EmailContent } from "./build";
 import { FIRST_WEEK_ASK } from "../retention/firstWeekWords";
+import { ASK_HREF } from "@/lib/community/halves";
 import type { ClergyRank } from "@/lib/profile/clergy";
 
 export { longDate, type EmailContent };
@@ -187,9 +188,10 @@ export function claimClosingEmail(opts: { dropTitle: string; closesAt: Date }): 
 /**
  * Verified as clergy by the team (his word, 2026-12-23: "it also sends them an email"; the pop-up's own words,
  * components/community/ClergyWelcome.tsx). "Father, bless" is how an Orthodox Christian writes to a priest, and to a
- * priest alone, so the others are welcomed without it. DRAWN FOR HIS YES: nothing sends it yet.
+ * priest alone, so the others are welcomed without it. Sent once, the moment the team accepts them
+ * (lib/email/accountEvents.ts, scheduleClergyVerified). `rank` is null only when the team gave none.
  */
-export function clergyVerifiedEmail(opts: { rank: ClergyRank }): EmailContent {
+export function clergyVerifiedEmail(opts: { rank: ClergyRank | null }): EmailContent {
   const priest = opts.rank === "priest";
   return build({
     subject: "You are now verified on Purify",
@@ -197,12 +199,12 @@ export function clergyVerifiedEmail(opts: { rank: ClergyRank }): EmailContent {
     image: { src: url("/email/clergy-seal.png"), alt: "The clergy seal, a white seal with a three-bar cross", width: 112, height: 112 },
     paragraphs: [
       ...(priest ? ["Father, bless."] : []),
-      `You are now a verified ${opts.rank} on Purify. The seal stands beside your name, so readers know who is speaking to them.`,
+      `You are now ${opts.rank ? `a verified ${opts.rank}` : "verified clergy"} on Purify. The seal stands beside your name, so readers know who is speaking to them.`,
       "In Ask a Priest you can answer readers' questions, and your answer stands first.",
       "Please answer only when you have the time. Nothing is expected of you.",
       "If you need anything, reply to this email. It reaches me.",
     ],
-    action: { label: "Open Ask a Priest", href: url("/community") },
+    action: { label: "Open Ask a Priest", href: url(ASK_HREF) },
   });
 }
 

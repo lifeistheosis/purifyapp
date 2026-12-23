@@ -112,6 +112,8 @@ const RANKS: readonly (readonly [Rank, string])[] = [
   ["deacon", "Deacon"],
   ["monastic", "Monastic"],
 ];
+/** What accepting someone sends them (lib/email/accountEvents.ts, components/community/ClergyWelcomeHost.tsx). */
+const CLERGY_TOLD = "The first time, they get the welcome email at once, and the welcome in Purify when they next open it.";
 const isRank = (v: string | null | undefined): v is Rank => v === "bishop" || v === "priest" || v === "deacon" || v === "monastic";
 
 export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: () => void; onBack?: () => void }) {
@@ -329,6 +331,9 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
                   scroll
                 />
               </div>
+              <p className="mt-2.5 font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
+                {CLERGY_TOLD}
+              </p>
               <div className="mt-2.5 flex gap-2">
                 <button
                   type="button"
@@ -424,6 +429,9 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
         {panel === "give-seal" ? (
           <div className="space-y-2 pb-1 pt-1.5">
             <Segmented<Rank> label="Rank" options={RANKS} value={rank ?? "priest"} onChange={setRank} scroll />
+            <p className="font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
+              {CLERGY_TOLD}
+            </p>
             <button
               type="button"
               disabled={busy}
