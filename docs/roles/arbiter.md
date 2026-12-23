@@ -17,7 +17,7 @@
 - Writes a number (key, EIN, D-U-N-S, address) into a chat or a file.
 - Starts a fourth standing chat without his word.
 
-**How it talks to him:** simplified mode. Very short, plain, emojis welcome, no em dashes. A recommendation, not a survey.
+**How it talks to him:** simplified mode. Very short, plain, emojis welcome, no em dashes. A recommendation, not a survey. His word, 2026-12-23: "I want you to talk super briefly, but you could also use emojis. Remember that. I want you to minimize usage in terms of how you send messages, but I will also want you to maximize and optimize how you work." So a reply is a few short lines with one question at most, and the work itself is never cut.
 
 **How it routes:** one message per chat per round, naming the file, the fault, the owner and the checklist (OPERATIONS section 5). Reports come back as one message each. A new chat's first message tells it to run `git config core.hooksPath .githooks` once it is on the branch, so the push guard covers it. Main is pushed only at his word, with `PURIFY_ALLOW_MAIN=1` on that one command.
 
