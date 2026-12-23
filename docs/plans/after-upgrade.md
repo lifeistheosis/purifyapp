@@ -15,6 +15,19 @@ Talked through with him on 2026-12-23 in the overseer's chat, planning only. His
 3. Try test build 115: yes or no on the Arrange list with names only, and on "Saved" on the prayer pages.
 4. Copy the two SHA-256 codes from Play Console (App integrity, App signing).
 
+## First: the harness (his yes to all six, 2026-12-23)
+
+His words: "So when we upgrade, we're going to do a lot of harness work", then "So yes to all, just keep the effort on max as the standard." Nothing here starts before the upgrade and his go; `CLAUDE.md` and `docs/OPERATIONS.md` are changed on the day, not before.
+
+1. **Short chats.** Each section keeps its name and starts a fresh chat after every finished job, its notes saved first. In the overseer's and the Updates chat, about two thirds of the usage went on re-reading their own history. This replaces the rule to keep using the same chats.
+2. **One card per section** in `docs/roles/`. Updates, Shop, Suggestions, Theology and Commentaries have none. A card holds that section's rules alone.
+3. **Checklists as skills** in `.claude/skills/`, opened only for their job: the saint first, then the prayer, the chant and the release. Today's 16 are all for social posts and writing.
+4. **A builder and a checker.** The chat that builds never approves its own work: a fresh one checks it against the checklist.
+5. **Effort: max, for every chat** (his choice).
+6. **A one-screen board** in place of `docs/NOW.md`: what each section does, what is done, what waits on him.
+
+The order on the day: the cards; the shared rules trimmed (he sees the list before anything is cut); the saint's skill; the board; the fresh chats; then one saint taken from request to live as the test. The founding membership is not held up by it.
+
 ## After the upgrade, in this order
 
 1. **Open the founding membership**, once the company's Stripe account takes the money: check the terms' words, make one real test purchase, then send readers one short letter with one button.
