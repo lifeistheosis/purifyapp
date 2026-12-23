@@ -3,10 +3,10 @@
 import { useState } from "react";
 
 import { Head } from "@/components/admin/money/Head";
+import { Track } from "@/components/admin/pipeline/Track";
 import { SubTabs } from "@/components/admin/primitives";
 import { Check } from "@/components/ui/icons/Check";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
-import { useReducedMotion } from "@/lib/ui/motion";
 import {
   STEPS,
   dayWords,
@@ -74,7 +74,15 @@ function Now({ board }: { board: Board }) {
   const shown = jobs.find((j) => j.id === open) ?? jobs[0];
   return (
     <>
-      <Track board={board} step={step} onStep={(s) => choose(s === step ? null : s)} />
+      <Track
+        label="The steps, and how many jobs stand at each"
+        stops={STEPS.map((s) => {
+          const here = jobsAt(board, s.id);
+          return { id: s.id, name: s.name, count: here.length, unit: here.length === 1 ? "job" : "jobs", calls: here.some((j) => j.needs) };
+        })}
+        value={step}
+        onPick={(s) => choose(s === step ? null : s)}
+      />
       <section key={step ?? "needs"} className="adm-panel-enter mt-8">
         <Head
           title={now?.name ?? "Needs you"}
@@ -111,53 +119,6 @@ function Now({ board }: { board: Board }) {
         )}
       </section>
     </>
-  );
-}
-
-/** The seven steps on one line, each with how many jobs stand at it. A tap shows them, and a second tap goes back. */
-function Track({ board, step, onStep }: { board: Board; step: StepId | null; onStep: (s: StepId) => void }) {
-  const still = useReducedMotion();
-  return (
-    <div className="relative" role="group" aria-label="The steps, and how many jobs stand at each">
-      <span aria-hidden className="absolute top-[21px] h-px overflow-hidden" style={{ insetInline: `${100 / (STEPS.length * 2)}%`, background: "var(--adm-line-strong)" }}>
-        {still ? null : <span className="adm-pipe-light block h-full w-full" />}
-      </span>
-      <ul className="relative grid" style={{ gridTemplateColumns: `repeat(${STEPS.length}, minmax(0, 1fr))` }}>
-        {STEPS.map((s) => {
-          const jobs = jobsAt(board, s.id);
-          const count = jobs.length;
-          const on = s.id === step;
-          // A bright ring: something at this step waits on him.
-          const calls = !on && jobs.some((j) => j.needs);
-          return (
-            <li key={s.id} className="grid justify-items-center">
-              <button
-                type="button"
-                aria-pressed={on}
-                aria-label={`${s.name}: ${count} ${count === 1 ? "job" : "jobs"}${jobs.some((j) => j.needs) ? ", waiting on you" : ""}`}
-                onClick={() => onStep(s.id)}
-                className="adm-control grid min-h-[76px] w-full min-w-11 content-start justify-items-center gap-2 rounded-[10px]"
-                style={{ "--_bg": "transparent", "--_bg-hover": "transparent" } as React.CSSProperties}
-              >
-                <span
-                  className="grid size-[42px] place-items-center rounded-full font-sans text-[16px] font-[650] tabular-nums transition-[background-color,color,box-shadow] duration-200"
-                  style={{
-                    background: on ? "var(--adm-accent)" : "var(--adm-sheet)",
-                    color: on ? "var(--adm-on-accent)" : count ? "var(--adm-ink)" : "var(--adm-ink-3)",
-                    boxShadow: on || calls ? "inset 0 0 0 1.5px var(--adm-accent)" : "inset 0 0 0 1px var(--adm-line-strong)",
-                  }}
-                >
-                  {count}
-                </span>
-                <span className="text-balance px-0.5 text-center font-sans text-[12px] leading-[15px]" style={on ? { ...ink, fontWeight: 600 } : ink3}>
-                  {s.name}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
   );
 }
 

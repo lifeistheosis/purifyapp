@@ -1,0 +1,70 @@
+/**
+ * The stock as he works it: what to buy, what is coming, what is here, what sold (his word, 2026-12-23: "revamp the
+ * stock"). The counts are lib/shop/stockPlan.ts's own; this only sorts them by what they ask of him.
+ *
+ * WHY "TO BUY" IS NOT "TO ORDER". stockPlan orders two of every piece, so a shop that buys most pieces when they
+ * sell opened on a list telling him to spend on all of them. A piece someone has paid for must be bought. A piece
+ * for the shelf may be. They are two lists here, and only the first one asks.
+ *
+ * Pure, as stockPlan is.
+ */
+import { stockPlan, type StockLine, type StockOrder, type StockPiece } from "./stockPlan";
+
+export type StockPlace = "buy" | "coming" | "shelf" | "sold";
+
+export const STOCK_PLACES: readonly { id: StockPlace; name: string; line: string }[] = [
+  { id: "buy", name: "To buy", line: "Someone paid for these, or the EIKON Box needs them." },
+  { id: "coming", name: "On its way", line: "You bought these. They are not here yet." },
+  { id: "shelf", name: "On the shelf", line: "Here, and ready to post." },
+  { id: "sold", name: "Sold", line: "In the last 30 days." },
+];
+
+/** Units someone waits for that neither the shelf nor a purchase on its way covers. */
+export function mustBuy(l: Pick<StockLine, "waiting" | "boxNeeds" | "inStock" | "onOrder">): number {
+  return Math.max(0, l.waiting + l.boxNeeds - Math.max(0, l.inStock ?? 0) - l.onOrder);
+}
+
+export type StockView = {
+  lines: StockLine[];
+  buy: (StockLine & { must: number })[];
+  coming: (StockOrder & { line: StockLine | undefined })[];
+  shelf: StockLine[];
+  sold: StockLine[];
+  /** Nobody waits for these; they would only fill the shelf. */
+  spare: { lines: StockLine[]; units: number; cents: number; unpriced: number };
+  counts: Record<StockPlace, number>;
+};
+
+export function stockView(pieces: readonly StockPiece[], orders: readonly StockOrder[]): StockView {
+  const plan = stockPlan(pieces, orders);
+  const buy = plan.lines
+    .map((l) => ({ ...l, must: mustBuy(l) }))
+    .filter((l) => l.must > 0)
+    .sort((a, b) => b.must - a.must || a.title.localeCompare(b.title));
+  const bought = new Set(buy.map((l) => l.key));
+  const spare = plan.toOrder.filter((l) => !bought.has(l.key));
+  const sold = plan.lines.filter((l) => l.soldLast30 > 0).sort((a, b) => b.soldLast30 - a.soldLast30 || a.title.localeCompare(b.title));
+  const sum = (ns: number[]) => ns.reduce((n, x) => n + x, 0);
+  return {
+    lines: plan.lines,
+    buy,
+    coming: plan.open,
+    shelf: plan.inStock,
+    sold,
+    spare: {
+      lines: spare,
+      units: sum(spare.map((l) => l.toOrder)),
+      cents: sum(spare.map((l) => l.toOrderCents ?? 0)),
+      unpriced: spare.filter((l) => l.toOrderCents == null).length,
+    },
+    counts: { buy: sum(buy.map((l) => l.must)), coming: plan.totals.onOrder, shelf: plan.totals.inStock, sold: sum(sold.map((l) => l.soldLast30)) },
+  };
+}
+
+/** What a buyer meets, in his words. A piece never counted is bought when it sells. */
+export function shelfWords(p: Pick<StockPiece, "status" | "inStock">): string {
+  const n = Math.max(0, p.inStock ?? 0);
+  if (n > 0) return `${n} on the shelf`;
+  if (p.status === "out_of_stock") return "Sold out";
+  return "Bought when it sells";
+}

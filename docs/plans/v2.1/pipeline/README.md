@@ -2,7 +2,7 @@
 
 His word, 2026-12-23: "can you build that first prototype of our pipeline system just to get it all ready? The visualizer for the pipeline. So, and also the checklist board, right? Every single thing that gets done goes in. This screen, we should be able to also see the releases, right? What's planned for the future. So I think this section would go also in our admin panel ... our admin panel right now has two sections. There's the operations and then there's the owner. I think we could revamp the names, right?"
 
-**Drawn, for his yes. Not in his admin yet.** `app/admin/pipeline-preview`, from the admin's own parts, with the real jobs (`phone.jpg`, `computer.jpg`). `checkMock` passes on six states at phone size, with no sideways scroll and no page error. He was also sent it as one file to tap through.
+**Drawn, for his yes. Not in his admin yet.** `app/admin/next-preview?page=pipeline`, from the admin's own parts, with the real jobs (`phone.jpg`, `computer.jpg`). `checkMock` passes on six states at phone size, with no sideways scroll and no page error. He was also sent it as one file to tap through.
 
 ## What it is
 
