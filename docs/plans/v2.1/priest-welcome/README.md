@@ -2,7 +2,7 @@
 
 His word, 2026-12-23: "whenever I accept them ... they get a notification or they get a pop-up explaining what their account now is available to do ... hey, priest now, this is what you can do ... For more info, reach us here. And it also sends them an email, so we need to work on the email design", then "yes draw the priest pop-up and email".
 
-**Drawn for his yes. Nobody is shown or sent either yet.** `popup-phone.jpg`, `email-phone.jpg`; the priest in them is made up.
+**Built at his yes the same day ("yes build it like this"), on the branch. On the website at his "put it live"; in the apps with 2.5.** `popup-phone.jpg`, `email-phone.jpg`; the priest in them is made up.
 
 - The pop-up: `components/community/ClergyWelcome.tsx`, on the app's own sheet, seen at `app/admin/clergy-welcome-preview`.
 - The email: `clergyVerifiedEmail` in `lib/email/templates/account.ts`, in the look of the others (look 4). It is in the admin's samples, so he can send himself one once this code is on the website.
@@ -18,13 +18,31 @@ His word, 2026-12-23: "whenever I accept them ... they get a notification or the
 | The address under the button | His "reach us here" |
 | The email says the same in the same words, under the seal | He knows at once that the two are one thing. "Father, bless" is how an Orthodox Christian writes to a priest |
 
-Checked: `checkMock` finds nothing on all five palettes; it fits a phone 360 wide without a scroll; the email passes the rules every email is held to.
+Checked: `checkMock` finds nothing on all five palettes; it fits a phone 390 wide without a scroll; the email passes the rules every email is held to.
 
-## At his yes
+## How it works
 
-1. The pop-up, once, the next time they open Purify after he accepts them, and the same line in the bell. On the website at once; in the apps with 2.5.
-2. The email, sent once, at the moment he accepts them. It reaches everyone, whatever they use.
-3. Ask a Priest opens as soon as one priest is verified. Today it stays hidden until one has answered somewhere (`lib/community/clergyActive.ts`), so the first priest would find no door.
-4. The pop-up's words in all 21 languages.
+1. **He accepts someone** (admin, Readers, their card). The email goes at once, the first time only: a rank corrected later, or a seal taken back and given again, sends nothing (`scheduleClergyVerified`, key `clergy_verified:<account>`). The card says so above the button. Declining still tells them only what the request card says.
+2. **They next open Purify.** The news is their own record of the decision, and rides on what the bell already asks for once a visit (`?clergy=1` on `app/api/community/notifications`, `lib/community/clergyNewsRead.ts`); nobody else's phone asks for anything more, and an app that does not ask is answered as before. The window opens a moment after the page settles (`components/community/ClergyWelcomeHost.tsx`): never over another window, a sign-in, a payment, the team's pages or a prayer; it waits for the next page instead. The welcome questions and a release's tour come first, and it follows them, however long they take.
+3. **Closed, in any way, it is read.** That is kept on the device and with their account (the list of what a reader removed from the bell, `notification_removals`, under a key that names no row), so it does not open again on another device. No SQL was needed.
+4. **The bell keeps a line** for ninety days: "You are verified. See what you can do now." Tapped, it opens the window again. The red circle counts it until the window has been closed.
+5. **The button and the email open Ask a Priest itself** (`/community#ask-a-priest`).
+6. **Ask a Priest opens with the first person verified** (`lib/community/clergyActive.ts`), in 2.1's own code. "Verified clergy answering this month" is still said only of those who answered.
+7. **The words are in all 21 languages**, in the polite form of each, the button naming the tab as that language names it. The email is in English, as every email is.
 
-Not drawn: the page where a priest reads and approves what waits on one (`../talk-2026-12-23.md`, 13), and the kind answer to a request that is turned down.
+**Found while building, and told to him:** on the website of today Ask a Priest is not hidden at all. The rule that hides it is 2.1's, which the website does not have yet; there the tab stands open with 12 questions, none answered by clergy. So the first priest finds questions waiting. The website's package leaves that rule out: put live on its own, before a priest is accepted, it would take the tab away.
+
+## Checked
+
+- The whole path on the real server code with a stand-in database, on the branch's code and on the live site's: asked, accepted, one email written to his address (none sent: this machine holds no mail key), the window once, closed, not on his second phone, the bell's line, the window again, Ask a Priest open, on a phone and on a computer; and each place it must not open.
+- The front page, where he is most likely to arrive. The first walk there found a fault: the release's tour waits the same moment as the welcome and came up over it. Now one at a time, in either order.
+- The app itself (the Android export): it opens on Today, the bell keeps its line, the button opens Ask a Priest, it does not come back.
+- All 21 languages on a phone 360 wide: nothing cut off. English shows whole; the longer languages scroll there, by 113 pixels at most, with the button always in view.
+- `checkMock` on all five palettes: nothing, for the window and for the bell's line, in English, Arabic, Russian and German.
+- Seven mistakes made on purpose, each caught by a test (`clergyWelcome.test.ts`, `clergyWelcomeRoutes.test.ts`, `clergyActive.test.ts`).
+
+**Not checked:** a real email arriving, and the languages by someone who speaks them. He can send himself the sample from the admin's Email page once this is on the website, and see the window at `/admin/clergy-welcome-preview`.
+
+**The website's package** is the two commits of this (`3d3e5398c`, `4a9e85b3e`) and the turn-taking after them, laid on `main` without the notes and without the commit that opens the tab (`82b921f2a`, 2.1's own). Two lines settle by hand: the live bell has no rule yet about who sees the red circle.
+
+Not part of this: the page where a priest reads and approves what waits on one (`../talk-2026-12-23.md`, 13), and the kind answer to a request that is turned down.
