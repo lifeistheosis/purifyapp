@@ -68,3 +68,20 @@ export function shelfWords(p: Pick<StockPiece, "status" | "inStock">): string {
   if (p.status === "out_of_stock") return "Sold out";
   return "Bought when it sells";
 }
+
+/** Who waits for a piece: its buyers, and the EIKON Box; else how it stands. */
+export function waitWords(l: Pick<StockLine, "waiting" | "boxNeeds" | "status" | "inStock">): string {
+  const who = [l.waiting ? `${l.waiting} ${l.waiting === 1 ? "buyer is" : "buyers are"} waiting` : null, l.boxNeeds ? `${l.boxNeeds} for the EIKON Box` : null].filter(Boolean).join(", ");
+  return who || shelfWords(l);
+}
+
+/** A listing's words over all its types: how many are here, else sold out when every one is, else bought when it sells. */
+export function listingWords(lines: readonly Pick<StockPiece, "status" | "inStock">[]): string {
+  const here = lines.reduce((n, l) => n + Math.max(0, l.inStock ?? 0), 0);
+  return shelfWords({ inStock: here, status: soldOut(lines) ? "out_of_stock" : "special_order" });
+}
+
+/** Nobody can buy it: every type of it is marked out of stock, with none here. */
+export function soldOut(lines: readonly Pick<StockPiece, "status" | "inStock">[]): boolean {
+  return lines.length > 0 && lines.every((l) => l.status === "out_of_stock" && !((l.inStock ?? 0) > 0));
+}

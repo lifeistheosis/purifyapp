@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-23
 
+- 18:45 · Ven · "do all of it": yes to the look of Stock and Catalogue, to the names Run, Build and Grow, and to every other page the same way. Catalogue and Stock are built in the real admin and walked by tap; all twelve pages are drawn for his yes (`docs/plans/v2.1/admin-next/`). Found and fixed on the way: the white box round every tapped field in the admin. All on the branch; nothing is live.
 - 18:02 · Ven · "That looks so beautiful" to the pipeline. He asked for the other admin sections the same way, Stock and Catalogue first: drawn by the overseer, for his yes (`docs/plans/v2.1/admin-next/`). The bell's box he found broken is fixed on the branch and waits for a website update.
 - 17:51 · Ven · Agreed to the admin review (15 sections to 12), and asked for the pipeline's first version. The overseer drew it at his word: `docs/plans/v2.1/pipeline/`. Not in his admin yet; it waits on his yes and on the names Run, Build and Grow.
 - 17:11 · Ven · Every section is to be redesigned after the upgrade. On the 2.1 checklist (`docs/plans/v2.1/SCOPE.md`, A6; the plan is `docs/plans/v2.1/every-section/`). Asked him: 2.1 or 2.2.

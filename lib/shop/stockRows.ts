@@ -7,8 +7,9 @@ import type { ShopInventoryStatus } from "./types";
  * purchases from the supplier. Pure, so the route reads and this assembles, and the tests feed it rows.
  */
 
-export type ProductRow = { id: string; slug: string; title: string; inventory_status: ShopInventoryStatus; quantity_available: number | null };
-export type VariantRow = { id: string; product_id: string; label: string; inventory_status: ShopInventoryStatus; quantity_available: number | null; active: boolean };
+export type ProductRow = { id: string; slug: string; title: string; inventory_status: ShopInventoryStatus; quantity_available: number | null; price_cents?: number | null };
+/** A type's price is its own, or null for the listing's. */
+export type VariantRow = { id: string; product_id: string; label: string; inventory_status: ShopInventoryStatus; quantity_available: number | null; active: boolean; price_cents?: number | null };
 export type MediaRow = { product_id: string; media_url: string; sort_order: number | null; is_primary?: boolean | null };
 
 /** Each piece's photo: its primary, else its first by sort_order, as the shop shows it. */
@@ -84,8 +85,8 @@ export function stockFromRows(input: {
   for (const p of input.products) {
     const types = typesOf.get(p.id) ?? [];
     const rows = types.length
-      ? types.map((v) => ({ variantId: v.id, label: v.label, status: v.inventory_status, inStock: v.quantity_available }))
-      : [{ variantId: null, label: null, status: p.inventory_status, inStock: p.quantity_available }];
+      ? types.map((v) => ({ variantId: v.id, label: v.label, status: v.inventory_status, inStock: v.quantity_available, price: v.price_cents ?? p.price_cents ?? null }))
+      : [{ variantId: null, label: null, status: p.inventory_status, inStock: p.quantity_available, price: p.price_cents ?? null }];
     for (const r of rows) {
       const key = pieceKey(p.id, r.variantId);
       const bought = paid.get(key);
@@ -102,6 +103,7 @@ export function stockFromRows(input: {
         waiting: waiting.get(key) ?? 0,
         boxNeeds: boxNeeds.get(key) ?? 0,
         unitCostCents: bought && bought.qty > 0 ? bought.cents / bought.qty : (input.supplierCost.get(p.id) ?? null),
+        priceCents: r.price,
       });
     }
   }

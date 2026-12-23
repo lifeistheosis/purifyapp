@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Bars, Choice, Columns, Empty, Fact, Figures, Lead, OpenList, PanelHead, Part, PlainList, Quiet, Tray, bare, ink, ink2, ink3, line } from "./parts";
+import { Bars, Choice, Columns, Empty, Fact, Figures, Lead, OpenList, PanelHead, Part, PlainList, Quiet, Tray, bare, ink, ink2, ink3, line } from "@/components/admin/parts";
 import { Head } from "@/components/admin/money/Head";
 import { TickRow } from "@/components/admin/pipeline/PipelineView";
 import { Track } from "@/components/admin/pipeline/Track";

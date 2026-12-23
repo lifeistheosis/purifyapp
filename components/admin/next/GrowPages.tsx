@@ -5,7 +5,7 @@ import { useState } from "react";
 import discover from "./heat-discover.jpg";
 import pricing from "./heat-pricing.jpg";
 import today from "./heat-today.jpg";
-import { Bar, BarList, Bars, Choice, Columns, Figures, Lead, OpenList, PanelHead, Part, PlainList, Quiet, Tray, ink, ink2, ink3 } from "./parts";
+import { Bar, BarList, Bars, Choice, Columns, Figures, Lead, OpenList, PanelHead, Part, PlainList, Quiet, Tray, ink, ink2, ink3 } from "@/components/admin/parts";
 import { AreaChart } from "@/components/admin/charts";
 import { HeatMap, type LivePoint } from "@/components/admin/map/HeatMap";
 import { Head } from "@/components/admin/money/Head";

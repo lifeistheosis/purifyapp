@@ -36,6 +36,8 @@ export type StockPiece = {
   boxNeeds: number;
   /** What one cost: all paid for it over all that came, or the supplier's price on its listing; null if neither. */
   unitCostCents: number | null;
+  /** What it sells for, where the caller reads it. */
+  priceCents?: number | null;
 };
 
 /** A purchase from the supplier: on order until it is received. */

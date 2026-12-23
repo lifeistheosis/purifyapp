@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Fact, Lead, OpenList, PanelHead, Part, PlainList, Quiet } from "./parts";
+import { Fact, Lead, OpenList, PanelHead, Part, PlainList, Quiet } from "@/components/admin/parts";
 import { Head } from "@/components/admin/money/Head";
 import { TickRow } from "@/components/admin/pipeline/PipelineView";
 import { ToolbarButton } from "@/components/admin/primitives";

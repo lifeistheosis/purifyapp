@@ -200,18 +200,18 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
         views: [{ tab: "messages", label: "Messages" }],
       },
       {
-        // One view since the owner's r3-16 pick A (2026-10-30): the shelf of
-        // photo cards, with Sourcing and the hub's other parts in one quiet
-        // line above it. #tab=sourcing lands here and opens Sourcing
+        // A list of pieces since 2026-12-23 (his "do all of it"; docs/plans/
+        // v2.1/admin-next/README.md), with Sourcing and the hub's other parts
+        // as rows at its foot. #tab=sourcing lands here and opens Sourcing
         // (RETIRED_VIEWS below, ShopHubTab).
         id: "shop",
         label: "Catalogue",
-        sentence: "The pieces we sell, and whether their prices still work.",
+        sentence: "What we sell, and what you keep.",
         // Stock, the Catalogue's second view (his word, 2026-12-19: "a stock system for the shop"; docs/plans/shop/
         // stock.md): what is in stock, on order and to order, beside the pieces themselves.
         views: [
           { tab: "shop", label: "Catalogue" },
-          { tab: "stock", label: "Stock", sentence: "What is in stock, on order, and what to order." },
+          { tab: "stock", label: "Stock", title: "Stock", sentence: "What to buy, what is coming, and what is here." },
         ],
       },
     ],

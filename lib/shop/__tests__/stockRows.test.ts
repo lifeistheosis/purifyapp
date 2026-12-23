@@ -107,3 +107,30 @@ describe("an order's lines against the shelf", async () => {
     expect(stockWord(order, { product_id: "cross", quantity: 2 }, {})).toBe("To order");
   });
 });
+
+describe("what a piece sells for", () => {
+  it("is its type's own price, or the listing's", () => {
+    const { pieces } = stockFromRows({
+      now: new Date("2026-12-23T12:00:00Z"),
+      products: [
+        { id: "cross", slug: "cross", title: "Wall cross", inventory_status: "ready_to_ship", quantity_available: 3, price_cents: 1499 },
+        { id: "bracelet", slug: "bracelet", title: "Bracelet", inventory_status: "special_order", quantity_available: null, price_cents: 2999 },
+      ],
+      variants: [
+        { id: "black", product_id: "bracelet", label: "Black", inventory_status: "special_order", quantity_available: 1, active: true, price_cents: 3499 },
+        { id: "white", product_id: "bracelet", label: "White", inventory_status: "special_order", quantity_available: null, active: true, price_cents: null },
+      ],
+      media: [],
+      sold: [],
+      taken: [],
+      orders: [],
+      supplierCost: new Map(),
+      box: [],
+    });
+    expect(pieces.map((p) => [p.key, p.priceCents])).toEqual([
+      ["cross", 1499],
+      ["bracelet:black", 3499],
+      ["bracelet:white", 2999],
+    ]);
+  });
+});

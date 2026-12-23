@@ -108,7 +108,8 @@ export function OpenList<T>({
   );
 }
 
-export function OpenRow({ words, open, shown, onToggle, children }: { words: RowWords; open: boolean; shown: boolean; onToggle: () => void; children: ReactNode }) {
+/** `always`: the row opens in its own place on a computer too, where no panel stands beside the list. */
+export function OpenRow({ words, open, shown, always = false, onToggle, children }: { words: RowWords; open: boolean; shown: boolean; always?: boolean; onToggle: () => void; children: ReactNode }) {
   return (
     <li
       data-shown={shown}
@@ -118,7 +119,7 @@ export function OpenRow({ words, open, shown, onToggle, children }: { words: Row
       <button type="button" aria-expanded={open} onClick={onToggle} className="adm-control flex min-h-[64px] w-full items-center py-3 text-start" style={bare}>
         <RowBody {...words} />
       </button>
-      {open ? <div className="adm-panel-enter pb-6 pt-1 lg:hidden">{children}</div> : null}
+      {open ? <div className={`adm-panel-enter pb-6 pt-1 ${always ? "" : "lg:hidden"}`}>{children}</div> : null}
     </li>
   );
 }
@@ -148,7 +149,7 @@ export function TwoSides({ list, side, className = "" }: { list: ReactNode; side
   return (
     <div className={`${className} lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14`}>
       <div className="min-w-0">{list}</div>
-      {side ? <aside className="hidden self-start lg:sticky lg:top-6 lg:block">{side}</aside> : null}
+      {side ? <aside className="hidden self-start lg:sticky lg:top-6 lg:-mx-3 lg:block lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:px-3">{side}</aside> : null}
     </div>
   );
 }

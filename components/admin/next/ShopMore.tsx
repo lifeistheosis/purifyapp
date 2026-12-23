@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Bar, Choice, Fact, Figures, OpenList, PanelHead, Part, PlainList, Quiet, ink3 } from "./parts";
+import { Bar, Choice, Fact, Figures, OpenList, PanelHead, Part, PlainList, Quiet, ink3 } from "@/components/admin/parts";
 import type { SamplePiece } from "./shopSample";
 import { Head } from "@/components/admin/money/Head";
 import { Thumb } from "@/components/admin/needed/parts";

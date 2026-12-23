@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import type { StockOrder, StockPiece } from "@/lib/shop/stockPlan";
-import { mustBuy, shelfWords, stockView } from "@/lib/shop/stockPlaces";
+import { mustBuy, shelfWords, stockView, listingWords, soldOut, waitWords } from "@/lib/shop/stockPlaces";
 
 const piece = (key: string, s: Partial<StockPiece> = {}): StockPiece => ({
   key,
@@ -48,5 +50,44 @@ describe("the stock, by what it asks of him (2026-12-23)", () => {
     expect(shelfWords({ status: "ready_to_ship", inStock: 2 })).toBe("2 on the shelf");
     expect(shelfWords({ status: "special_order", inStock: null })).toBe("Bought when it sells");
     expect(shelfWords({ status: "out_of_stock", inStock: null })).toBe("Sold out");
+  });
+});
+
+describe("the words on a piece", () => {
+  const line = { status: "special_order" as const, inStock: null, waiting: 0, boxNeeds: 0 };
+
+  it("says who waits, and how it stands when nobody does", () => {
+    expect(waitWords({ ...line, waiting: 1 })).toBe("1 buyer is waiting");
+    expect(waitWords({ ...line, waiting: 2, boxNeeds: 3 })).toBe("2 buyers are waiting, 3 for the EIKON Box");
+    expect(waitWords(line)).toBe("Bought when it sells");
+  });
+
+  it("speaks for a listing over all its types", () => {
+    expect(listingWords([{ status: "ready_to_ship", inStock: 3 }, { status: "special_order", inStock: 1 }])).toBe("4 on the shelf");
+    expect(listingWords([{ status: "out_of_stock", inStock: 0 }, { status: "special_order", inStock: null }])).toBe("Bought when it sells");
+    expect(listingWords([{ status: "out_of_stock", inStock: 0 }, { status: "out_of_stock", inStock: null }])).toBe("Sold out");
+  });
+
+  it("calls a listing sold out only when no type of it can be bought", () => {
+    expect(soldOut([{ status: "out_of_stock", inStock: null }])).toBe(true);
+    expect(soldOut([{ status: "out_of_stock", inStock: 2 }])).toBe(false);
+    expect(soldOut([{ status: "out_of_stock", inStock: 0 }, { status: "ready_to_ship", inStock: 1 }])).toBe(false);
+    expect(soldOut([])).toBe(false);
+  });
+});
+
+// A tap that lands twice must not buy twice, and the editor saves the count it was opened with, so it may not open on
+// an old one. scripts/shop-admin-walk.mjs does both in a browser.
+describe("saving a change to the stock", () => {
+  const src = readFileSync("components/admin/shop/useStock.ts", "utf8");
+
+  it("sends one change at a time", () => {
+    expect(src).toMatch(/if \(sending\.current\) return;\s*sending\.current = true;\s*setBusy\(true\);/);
+  });
+
+  it("reads the stock and the listings again before the buttons come back", () => {
+    expect(src).toMatch(/await Promise\.allSettled\(\[reload\(\), then\.current\?\.\(\)\]\);\s*sending\.current = false;\s*setBusy\(false\);/);
+    expect(readFileSync("components/admin/tabs/ShopTab.tsx", "utf8")).toContain("const stock = useStock(read);");
+    expect(readFileSync("components/admin/shop/pieces.tsx", "utf8")).toMatch(/<ToolbarButton touch disabled=\{act\.busy\} onClick=\{onEdit\}>/);
   });
 });

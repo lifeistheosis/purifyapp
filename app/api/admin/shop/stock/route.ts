@@ -34,11 +34,11 @@ export async function GET() {
   const now = new Date();
   try {
     const products = await rows<ProductRow>(
-      admin.from("shop_products").select("id, slug, title, inventory_status, quantity_available").eq("status", "published").is("deleted_at", null).order("title"),
+      admin.from("shop_products").select("id, slug, title, inventory_status, quantity_available, price_cents").eq("status", "published").is("deleted_at", null).order("title"),
     );
     const ids = products.map((p) => p.id);
     const [variants, media, orders, sourcing, box] = await Promise.all([
-      ids.length ? rows<VariantRow>(admin.from("shop_product_variants").select("id, product_id, label, inventory_status, quantity_available, active").in("product_id", ids)) : [],
+      ids.length ? rows<VariantRow>(admin.from("shop_product_variants").select("id, product_id, label, inventory_status, quantity_available, active, price_cents").in("product_id", ids)) : [],
       ids.length ? rows<MediaRow>(admin.from("shop_product_media").select("product_id, media_url, sort_order, is_primary").in("product_id", ids)) : [],
       rows<StockOrderRow>(admin.from("shop_stock_orders").select("id, product_id, variant_id, qty, paid_cents, ordered_at, received_at").order("ordered_at", { ascending: false }).limit(1000)),
       ids.length ? rows<{ product_id: string; supplier_cost_cents: number | null }>(admin.from("shop_product_sourcing").select("product_id, supplier_cost_cents").in("product_id", ids)) : [],

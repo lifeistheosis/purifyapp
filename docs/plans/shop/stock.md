@@ -1,5 +1,7 @@
 # The shop's stock (2026-12-19, built for his yes)
 
+**The page was redrawn on 2026-12-23** (`docs/plans/v2.1/admin-next/README.md`): it asks him to buy only what someone waits for. The rules and the route below stand.
+
 His word, relayed by the overseer: "build a stock system for the shop, part of the whole system: what is in stock and
 what is on order; how much to order, the pieces in the shop never ordered yet included; an order takes its unit from
 stock, assigned to the buyer; when a piece runs out it turns from in stock to special order by itself. Join it to what
