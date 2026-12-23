@@ -39,10 +39,17 @@ export function ShopView({ pieces: from, orders: bought, open = "orders" }: { pi
       const o = orders.find((x) => x.id === id);
       if (!o) return;
       setOrders((os) => os.map((x) => (x.id === id ? { ...x, receivedAt: new Date().toISOString() } : x)));
-      setCount(o.key, (n) => n + o.qty);
+      // The buyer who waits has theirs first, as the route gives it.
+      const mine = Math.min(o.qty, pieces.find((p) => p.key === o.key)?.waiting ?? 0);
+      setCount(o.key, (n) => n + o.qty - mine);
+      if (mine) setPieces((ps) => ps.map((p) => (p.key === o.key ? { ...p, waiting: p.waiting - mine, aside: (p.aside ?? 0) + mine } : p)));
     },
     takeBack: (id) => setOrders((os) => os.filter((x) => x.id !== id)),
     recount: (key, count) => setCount(key, () => count),
+    aside: (key) => {
+      setCount(key, (n) => Math.max(0, n - 1));
+      setPieces((ps) => ps.map((p) => (p.key === key ? { ...p, waiting: Math.max(0, p.waiting - 1), aside: (p.aside ?? 0) + 1 } : p)));
+    },
   };
   return (
     <div>

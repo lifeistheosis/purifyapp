@@ -85,7 +85,7 @@ describe("the stock's route", () => {
 
   it("changes a count only where it still is what was read, and sets the status by the rule", () => {
     const SHELF = readFileSync(path.join(process.cwd(), "lib/shop/stockShelf.ts"), "utf8");
-    expect(ROUTE).toContain('moveShopCount(admin, order.product_id, order.variant_id ?? (await mainType(admin, order.product_id)), (n) => n + order.qty, { reason: "receive", stock_order_id: order.id })');
+    expect(ROUTE).toContain('giveToBuyers(admin, order.product_id, variant, give, { qty: order.qty, stockOrderId: order.id })');
     expect(SHELF).toContain('write.is("quantity_available", null) : write.eq("quantity_available", was.quantity_available)');
     expect(SHELF).toContain("const status = statusAfter(was.inventory_status, count);");
   });

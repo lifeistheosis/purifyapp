@@ -41,9 +41,29 @@ export type StockPiece = {
   unitCostCents: number | null;
   /** What it sells for, where the caller reads it. */
   priceCents?: number | null;
+  /** Here, but a buyer's: a paid order took them and they are not posted yet. Never in `inStock`. */
+  aside?: number;
   /** Not on sale now: here because someone still waits for it, or one is on its way. Never one to restock. */
   offSale?: boolean;
 };
+
+/** A paid order's stages until it is posted (lib/shop/funnel.ts): the units it took still lie on his shelf. */
+export const NOT_POSTED = ["pending", "supplier_order_needed", "supplier_order_placed", "inbound_to_eikon", "received_for_inspection", "packaged"] as const;
+
+/** A paid order short of a piece: units no shelf has given it yet. */
+export type Short = { orderId: string; paidAt: string | null; left: number };
+
+/** What there is, shared out among the buyers who are short: the first who paid first, and no more than there is. */
+export function shareOut(there: number, short: readonly Short[]): { orderId: string; qty: number }[] {
+  let left = Math.max(0, there);
+  const out: { orderId: string; qty: number }[] = [];
+  for (const s of [...short].sort((a, b) => (a.paidAt ?? "").localeCompare(b.paidAt ?? ""))) {
+    const qty = Math.min(left, s.left);
+    if (qty > 0) out.push({ orderId: s.orderId, qty });
+    left -= Math.max(0, qty);
+  }
+  return out;
+}
 
 /** A purchase from the supplier: on order until it is received. */
 export type StockOrder = {

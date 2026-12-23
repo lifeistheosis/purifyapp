@@ -684,8 +684,9 @@ export function ProductsPanel({ also = [] }: { also?: readonly { name: string; l
   const plan = stock.data ? stockView(stock.data.pieces, stock.data.orders) : null;
   const listings: Listing[] = visible.map((p) => {
     const state = stateOf(p);
-    const cost = sourcingOf(p.id)?.supplier_cost_cents ?? null;
     const lines = plan?.lines.filter((l) => l.productId === p.id) ?? [];
+    // What he paid, once he has bought one, as the Stock says it; until then the supplier's price.
+    const cost = (lines.length === 1 ? lines[0].unitCostCents : null) ?? sourcingOf(p.id)?.supplier_cost_cents ?? null;
     // Before the stock is read, and for a piece not on sale, the listing's own count speaks.
     const held = lines.length ? lines : [{ status: p.inventory_status as ShopInventoryStatus, inStock: p.quantity_available }];
     return {
@@ -705,9 +706,9 @@ export function ProductsPanel({ also = [] }: { also?: readonly { name: string; l
   return (
     <div className="space-y-6">
       {status || stock.error ? <p className="font-sans text-detail text-[color:var(--adm-critical)]">{status ?? stock.error}</p> : null}
-      {notice ? (
+      {notice || stock.said ? (
         <p role="status" className="font-sans text-detail text-[color:var(--adm-good)]">
-          {notice}
+          {stock.said ?? notice}
         </p>
       ) : null}
 

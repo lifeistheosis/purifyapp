@@ -1,4 +1,4 @@
-import type { StockOrder, StockPiece } from "./stockPlan";
+import { NOT_POSTED, type StockOrder, type StockPiece } from "./stockPlan";
 import type { ShopInventoryStatus, ShopProductMedia, ShopProductVariant } from "./types";
 import { pictureOf } from "./variants";
 
@@ -92,6 +92,10 @@ export function stockFromRows(input: {
     // Still to come from the supplier: a paid order at the sourcing stage, less what the shelf gave it.
     if (l.fulfillment_status === "supplier_order_needed") add(waitingAll, `${l.order_id}|${key}`, l.quantity);
   }
+  // Taken by an order not posted yet: here still, and a buyer's.
+  const stage = new Map(input.sold.map((l) => [l.order_id, l.fulfillment_status]));
+  const aside = new Map<string, number>();
+  for (const t of input.taken) if ((NOT_POSTED as readonly string[]).includes(stage.get(t.order_id) ?? "")) add(aside, keyOf(t.product_id, t.variant_id), -t.delta);
   const waiting = new Map<string, number>();
   for (const [k, qty] of waitingAll) {
     const left = Math.max(0, qty - (takenBy.get(k) ?? 0));
@@ -146,6 +150,7 @@ export function stockFromRows(input: {
         soldLast30: sold30.get(key) ?? 0,
         waiting: waiting.get(key) ?? 0,
         boxNeeds: boxNeeds.get(key) ?? 0,
+        ...(aside.get(key) ? { aside: aside.get(key) } : {}),
         unitCostCents: bought && bought.qty > 0 ? bought.cents / bought.qty : r.listingCost ? (input.supplierCost.get(p.id) ?? null) : null,
         priceCents: r.price,
         ...(r.offSale ? { offSale: true } : {}),

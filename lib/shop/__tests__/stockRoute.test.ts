@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 type Row = Record<string, unknown>;
-const db: { tables: Record<string, Row[]> } = { tables: {} };
+const db: { tables: Record<string, Row[]>; frozen: string | null } = { tables: {}, frozen: null };
 
 /** Each shop table's columns, from what creates and alters it. */
 const COLUMNS = (() => {
@@ -37,6 +37,7 @@ function query(table: string) {
   let bad: string | null = null;
   let patch: Row | null = null;
   let one = false;
+  let gone = false;
   const need = (c: string) => {
     if (!COLUMNS(table).has(c)) bad ??= `column ${table}.${c} does not exist`;
   };
@@ -48,7 +49,14 @@ function query(table: string) {
   };
   const api = {
     select: (list: string) => (list.split(",").forEach((c) => need(c.trim())), api),
-    insert: (r: Row) => (Object.keys(r).forEach(need), (db.tables[table] ??= []).push({ id: `new-${db.tables[table].length}`, received_at: null, ...r }), api),
+    insert: (r: Row | Row[]) => {
+      const put = (Array.isArray(r) ? r : [r]).map((x, n) => ({ id: `${table}-${(db.tables[table] ?? []).length + n}`, ...(table === "shop_stock_orders" ? { received_at: null } : {}), ...x }));
+      put.forEach((x) => Object.keys(x).forEach(need));
+      (db.tables[table] ??= []).push(...put);
+      rows = () => put;
+      return api;
+    },
+    delete: () => ((gone = true), api),
     update: (p: Row) => (Object.keys(p).forEach(need), (patch = p), api),
     eq: (c: string, v: unknown) => keep(c, (x) => x === v),
     is: (c: string, v: null) => keep(c, (x) => x === v),
@@ -60,8 +68,9 @@ function query(table: string) {
     single: () => ((one = true), api),
     then: (done: (r: { data: unknown; error: { message: string } | null }) => unknown) => {
       if (bad) return Promise.resolve(done({ data: null, error: { message: bad } }));
-      const hit = rows();
+      const hit = patch && db.frozen === table ? [] : rows();
       if (patch) for (const r of hit) Object.assign(r, patch);
+      if (gone) db.tables[table] = db.tables[table].filter((r) => !hit.includes(r));
       return Promise.resolve(done({ data: one ? hit[0] : hit.map((r) => ({ ...r })), error: null }));
     },
   };
@@ -196,5 +205,59 @@ describe("the stock's route", () => {
     expect((await read()).orders[0].key).toBe(`${bracelet}:${silver}`);
     expect((await send({ action: "receive", order_id: U(91) })).status).toBe(200);
     expect(db.tables.shop_product_variants.find((v) => v.id === silver)?.quantity_available).toBe(3);
+  });
+
+  it("says what is here but a buyer's, until it is posted", async () => {
+    db.tables.shop_products[0].quantity_available = 2;
+    sale(1, { product_id: cross }, "packaged");
+    sale(2, { product_id: cross }, "shipped");
+    db.tables.shop_stock_moves.push({ id: "m1", product_id: cross, variant_id: null, delta: -1, reason: "sale", order_id: "order-1" }, { id: "m2", product_id: cross, variant_id: null, delta: -1, reason: "sale", order_id: "order-2" });
+    expect((await read()).pieces.find((p) => p.key === cross)).toMatchObject({ inStock: 2, aside: 1, waiting: 0 });
+  });
+
+  it("puts one already here aside for the buyer who waits, and nothing where nobody does", async () => {
+    Object.assign(db.tables.shop_products[0], { quantity_available: 1, inventory_status: "ready_to_ship" });
+    expect((await send({ action: "aside", product_id: cross })).status).toBe(409);
+    sale(1, { product_id: cross });
+    const res = await send({ action: "aside", product_id: cross });
+    expect(await res.json()).toMatchObject({ ok: true, count: 0, given: 1, status: "special_order" });
+    expect((await read()).pieces.find((p) => p.key === cross)).toMatchObject({ waiting: 0, aside: 1 });
+  });
+
+  it("gives an arrival to a buyer whose order he already marked bought or on its way", async () => {
+    sale(1, { product_id: cross }, "inbound_to_eikon");
+    db.tables.shop_stock_orders.push({ id: U(94), product_id: cross, variant_id: null, qty: 1, paid_cents: 500, ordered_at: "2026-12-10T00:00:00Z", received_at: null });
+    expect(await (await send({ action: "receive", order_id: U(94) })).json()).toMatchObject({ given: 1, count: 0 });
+  });
+
+  it("changes nothing at all when the count cannot be written", async () => {
+    sale(1, { product_id: cross });
+    db.tables.shop_stock_orders.push({ id: U(95), product_id: cross, variant_id: null, qty: 1, paid_cents: 500, ordered_at: "2026-12-10T00:00:00Z", received_at: null });
+    db.frozen = "shop_products";
+    expect((await send({ action: "receive", order_id: U(95) })).status).toBe(500);
+    db.frozen = null;
+    expect(db.tables.shop_stock_moves).toEqual([]);
+    expect(db.tables.shop_stock_orders[0].received_at).toBeNull();
+    expect((await send({ action: "receive", order_id: U(95) })).status).toBe(200);
+  });
+
+  // Until 2026-12-23 a piece that came in for a buyer joined the count the shop sells from, and stayed there after it
+  // was posted to that buyer: the next shopper bought a piece that was not here, and was in no list to buy.
+  it("gives what arrives to the buyers who wait, the first who paid first, and sells only what is left", async () => {
+    sale(1, { product_id: cross });
+    db.tables.shop_orders[0].paid_at = "2026-12-05T00:00:00Z";
+    sale(2, { product_id: cross });
+    db.tables.shop_stock_orders.push({ id: U(92), product_id: cross, variant_id: null, qty: 1, paid_cents: 500, ordered_at: "2026-12-10T00:00:00Z", received_at: null });
+    expect((await send({ action: "receive", order_id: U(92) })).status).toBe(200);
+    const shop = () => db.tables.shop_products.find((p) => p.id === cross)!;
+    expect(shop().quantity_available ?? 0).toBe(0);
+    expect(shop().inventory_status).toBe("special_order");
+    expect(db.tables.shop_stock_moves.filter((m) => m.reason === "sale").map((m) => [m.order_id, m.delta])).toEqual([["order-2", -1]]);
+    expect((await read()).pieces.find((p) => p.key === cross)?.waiting).toBe(1);
+    // Two more come: one is the other buyer's, one is the shop's to sell.
+    db.tables.shop_stock_orders.push({ id: U(93), product_id: cross, variant_id: null, qty: 2, paid_cents: 900, ordered_at: "2026-12-12T00:00:00Z", received_at: null });
+    await send({ action: "receive", order_id: U(93) });
+    expect([shop().quantity_available, shop().inventory_status]).toEqual([1, "ready_to_ship"]);
+    expect((await read()).pieces.find((p) => p.key === cross)?.waiting).toBe(0);
   });
 });

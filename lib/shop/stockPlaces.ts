@@ -24,8 +24,15 @@ export function mustBuy(l: Pick<StockLine, "waiting" | "boxNeeds" | "inStock" | 
   return Math.max(0, l.waiting + l.boxNeeds - Math.max(0, l.inStock ?? 0) - l.onOrder);
 }
 
+/** Units free on the shelf that a waiting buyer could have now. */
+export function readyFor(l: Pick<StockLine, "waiting" | "inStock">): number {
+  return Math.min(l.waiting, Math.max(0, l.inStock ?? 0));
+}
+
 export type StockView = {
   lines: StockLine[];
+  /** Here, and someone waits: his to put aside, or the shop sells it to another. */
+  ready: (StockLine & { ready: number })[];
   buy: (StockLine & { must: number })[];
   coming: (StockOrder & { line: StockLine | undefined })[];
   shelf: StockLine[];
@@ -41,12 +48,14 @@ export function stockView(pieces: readonly StockPiece[], orders: readonly StockO
     .map((l) => ({ ...l, must: mustBuy(l) }))
     .filter((l) => l.must > 0)
     .sort((a, b) => b.must - a.must || a.title.localeCompare(b.title));
+  const ready = plan.lines.map((l) => ({ ...l, ready: readyFor(l) })).filter((l) => l.ready > 0);
   const bought = new Set(buy.map((l) => l.key));
   const spare = plan.toOrder.filter((l) => !bought.has(l.key) && !l.offSale);
   const sold = plan.lines.filter((l) => l.soldLast30 > 0).sort((a, b) => b.soldLast30 - a.soldLast30 || a.title.localeCompare(b.title));
   const sum = (ns: number[]) => ns.reduce((n, x) => n + x, 0);
   return {
     lines: plan.lines,
+    ready,
     buy,
     coming: plan.open,
     shelf: plan.inStock,

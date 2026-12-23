@@ -95,6 +95,7 @@ const world = () => ({
   // A buyer each of a flag, a paused lamp and a bundle at a price of its own.
   waiting: { [id(4)]: 1, [id(8)]: 1, [`${id(5)}:${id(53)}`]: 2 },
   sold: { [id(1)]: 2, [id(4)]: 1 },
+  aside: {},
   posts: [],
   fail: false,
   slow: 0,
@@ -118,6 +119,7 @@ const stockOf = (w) => ({
           soldLast30: w.sold[key] ?? 0,
           waiting: w.waiting[key] ?? 0,
           boxNeeds: 0,
+          ...(w.aside[key] ? { aside: w.aside[key] } : {}),
           unitCostCents: t.priceCents ? null : (w.sourcing.find((s) => s.product_id === p.id)?.supplier_cost_cents ?? null),
           priceCents: t.priceCents ?? p.price_cents,
           ...(p.status === "published" ? {} : { offSale: true }),
@@ -143,8 +145,9 @@ const errs = [],
 const ok = (c, w) => {
   if (!c) fails.push(w);
 };
-const open = async (hash, size = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }) => {
+const open = async (hash, size = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, tweak = () => {}) => {
   const w = world();
+  tweak(w);
   const p = await (await b.newContext({ colorScheme: "dark", ...size })).newPage();
   p.on("pageerror", (e) => errs.push(String(e).slice(0, 220)));
   p.on("console", (m) => {
@@ -197,7 +200,19 @@ const open = async (hash, size = { viewport: { width: 390, height: 844 }, hasTou
         o.receivedAt = "2026-12-23T13:00:00Z";
         const [pid, vid] = o.key.split(":");
         const s = stockOf(w).pieces.find((x) => x.key === o.key);
-        if (s) setCount(w, pid, vid, Math.max(0, s.inStock ?? 0) + o.qty);
+        // As the route: the buyers who wait have theirs first, and the shop sells what is left.
+        const given = Math.min(o.qty, w.waiting[o.key] ?? 0);
+        w.waiting[o.key] = (w.waiting[o.key] ?? 0) - given;
+        w.aside[o.key] = (w.aside[o.key] ?? 0) + given;
+        if (s) setCount(w, pid, vid, Math.max(0, s.inStock ?? 0) + o.qty - given);
+        return j({ ok: true, given });
+      }
+      if (body.action === "aside") {
+        const given = Math.min(w.waiting[key], stockOf(w).pieces.find((x) => x.key === key).inStock);
+        w.waiting[key] -= given;
+        w.aside[key] = (w.aside[key] ?? 0) + given;
+        setCount(w, body.product_id, body.variant_id, stockOf(w).pieces.find((x) => x.key === key).inStock - given);
+        return j({ ok: true, given });
       }
       if (body.action === "recount") setCount(w, body.product_id, body.variant_id, body.count);
       return j({ ok: true });
@@ -403,6 +418,12 @@ const walks = {
     await p.waitForTimeout(900);
     ok(last(w).includes('"action":"order"') && last(w).includes(id(4)), "bought from Stock " + last(w));
     ok((await p.locator("[data-stock-board] [role=group] button").first().getAttribute("aria-label")).startsWith("To buy: 3"), "the flag is off the list, the bundle and the lamp still on it");
+    // It arrives, and it is the waiting buyer's: the shop never has it to sell.
+    await row(p, "Christ Flag").tap();
+    await btn(p, "It arrived").tap();
+    await p.waitForTimeout(900);
+    ok((await text(p)).includes("One is put aside for the buyer who waited. Post it from Orders."), "an arrival says whose it is");
+    ok(w.products.find((x) => x.id === id(4)).quantity_available === 0, "and the shop has none to sell: " + w.products.find((x) => x.id === id(4)).quantity_available);
     await row(p, "no longer in the shop").tap();
     await btn(p, "I didn't buy it").tap();
     await p.waitForTimeout(800);
@@ -434,6 +455,23 @@ const walks = {
     await p.keyboard.press("Escape");
     await p.waitForTimeout(900);
     ok(p.url().includes("tab=shop"), "closing another piece stays in the Catalogue: " + p.url().split("#")[1]);
+    await p.context().close();
+  },
+  aside: async () => {
+    // One on the shelf, and a buyer who waits.
+    const { p, w } = await open("#tab=stock", undefined, (x) => (x.waiting[id(1)] = 1));
+    ok((await p.locator("[data-stock-board] li button[aria-expanded]").first().innerText()).includes("Three-Beam"), "what is here for a buyer comes first");
+    await row(p, "Three-Beam").tap();
+    await p.waitForTimeout(250);
+    await keep(p, "9 here for a buyer");
+    await btn(p, "Put it aside").tap();
+    await p.waitForTimeout(900);
+    ok(last(w) === JSON.stringify({ action: "aside", product_id: id(1), variant_id: null }), "put aside " + last(w));
+    ok(!(await p.locator("[data-stock-board] li button[aria-expanded]").first().innerText()).includes("Three-Beam"), "nobody waits for it now");
+    await p.getByRole("button", { name: /^On the shelf:/ }).tap();
+    await p.waitForTimeout(300);
+    await row(p, "Three-Beam").tap();
+    ok((await text(p)).includes("1 more put aside for a buyer"), "the shelf says what is a buyer's");
     await p.context().close();
   },
   desk: async () => {

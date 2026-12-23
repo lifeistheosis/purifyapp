@@ -10,7 +10,7 @@ import { handTo } from "@/lib/admin/handoff";
  * Catalogue, and closing it comes back here.
  */
 export function StockTab() {
-  const { data, error, act } = useStock();
+  const { data, error, said, act } = useStock();
   if (!data) {
     return (
       <p role="status" className="font-sans text-detail" style={{ color: error ? "var(--adm-warn)" : "var(--adm-ink-3)" }}>
@@ -23,6 +23,11 @@ export function StockTab() {
       {error ? (
         <p role="status" className="font-sans text-detail" style={{ color: "var(--adm-warn)" }}>
           {error}
+        </p>
+      ) : null}
+      {said ? (
+        <p role="status" className="font-sans text-detail" style={{ color: "var(--adm-good)" }}>
+          {said}
         </p>
       ) : null}
       <StockBoard pieces={data.pieces} orders={data.orders} act={act} onEdit={(piece) => handTo("shop", { piece, back: "stock" })} />

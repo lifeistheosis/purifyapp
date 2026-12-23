@@ -9,7 +9,7 @@ import { Affixed, BARE_INPUT } from "./editorParts";
 import { keepBar } from "@/lib/admin/catalogue";
 import { centsOf, dollars } from "@/lib/eikonBox/costs";
 import type { StockLine, StockOrder } from "@/lib/shop/stockPlan";
-import { mustBuy } from "@/lib/shop/stockPlaces";
+import { mustBuy, readyFor } from "@/lib/shop/stockPlaces";
 import { dayWords } from "@/lib/work/board";
 
 /**
@@ -26,6 +26,8 @@ export type ShelfActions = {
   /** A purchase written down by mistake, while still on its way. */
   takeBack: (orderId: string) => void;
   recount: (key: string, count: number) => void;
+  /** One already here, for a buyer who waits: the shop stops selling it. */
+  aside: (key: string) => void;
   /** A change is being saved. Nothing more is sent until it is, so a second tap never buys twice. */
   busy?: boolean;
 };
@@ -93,7 +95,7 @@ export function PiecePanel({
   const hold = lines.length ? (
     <div key="hold">
       {lines.map((l) => (
-        <Held key={l.key} line={l} name={many ? typeName(l) : "On the shelf"} sub={many && l.priceCents != null ? dollars(l.priceCents) : undefined} coming={coming.filter((o) => o.key === l.key)} act={act} />
+        <Held key={l.key} line={l} name={many ? typeName(l) : "On the shelf"} sub={[many && l.priceCents != null ? dollars(l.priceCents) : null, l.aside ? `${l.aside} more put aside for ${l.aside === 1 ? "a buyer" : "buyers"}` : null].filter(Boolean).join(". ") || undefined} coming={coming.filter((o) => o.key === l.key)} act={act} />
       ))}
       <Fact name="Sold in 30 days">{lines.reduce((n, l) => n + l.soldLast30, 0)}</Fact>
     </div>
@@ -109,6 +111,19 @@ export function PiecePanel({
           </div>
         </>
       ) : null}
+      {lines.filter((l) => readyFor(l) > 0).map((l) => (
+        <Tray key={`ready-${l.key}`} className="mb-5">
+          <p className="font-sans text-[13.5px] leading-5" style={ink2}>
+            {many ? `${typeName(l)}: ` : ""}
+            {readyFor(l) === 1 ? "One is here for the buyer who waits." : `${readyFor(l)} are here for the buyers who wait.`} The shop still sells {readyFor(l) === 1 ? "it" : "them"} until you put {readyFor(l) === 1 ? "it" : "them"} aside.
+          </p>
+          <div className="flex justify-end">
+            <ToolbarButton touch variant="primary" disabled={act.busy} onClick={() => act.aside(l.key)}>
+              Put {readyFor(l) === 1 ? "it" : "them"} aside
+            </ToolbarButton>
+          </div>
+        </Tray>
+      ))}
       {needed.map((l) => form(l))}
       {extra && rest.length > 1 ? <Choice label="Which one" options={rest.map((l) => [l.key, typeName(l)] as const)} value={extra.key} onChange={setPicked} /> : null}
       {extra ? form(extra) : null}

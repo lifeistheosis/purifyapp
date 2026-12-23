@@ -73,6 +73,31 @@ export async function moveShopCount(
   return { error: "The count changed while saving; try again." };
 }
 
+/**
+ * Units given to the buyers who are short, with any that came in the same change: each buyer's are written against
+ * their order, as a sale's are, so the shop never sells them to another. The count moves once, by what is left over.
+ * The record is written first and taken back if the count does not move, so neither ever stands alone.
+ */
+export async function giveToBuyers(
+  admin: Admin,
+  productId: string,
+  variantId: string | null,
+  give: readonly { orderId: string; qty: number }[],
+  came: { qty: number; stockOrderId: string } | null,
+): Promise<{ count: number; status: ShopInventoryStatus; delta: number } | { error: string }> {
+  const piece = { product_id: productId, variant_id: variantId };
+  const moves = [
+    ...(came ? [{ ...piece, delta: came.qty, reason: "receive", order_id: null, stock_order_id: came.stockOrderId }] : []),
+    ...give.map((g) => ({ ...piece, delta: -g.qty, reason: "sale", order_id: g.orderId, stock_order_id: null })),
+  ];
+  const { data, error } = await admin.from("shop_stock_moves").insert(moves).select("id");
+  if (error) return { error: error.message };
+  const given = give.reduce((n, g) => n + g.qty, 0);
+  const moved = await moveShopCount(admin, productId, variantId, (n) => n + (came?.qty ?? 0) - given, null, { refuseBelowZero: true });
+  if ("error" in moved) await admin.from("shop_stock_moves").delete().in("id", ((data ?? []) as { id: string }[]).map((m) => m.id));
+  return moved;
+}
+
 /** Every published shop piece (a product, or each active type), with its count and what one cost. */
 export async function shopPieces(admin: Admin): Promise<ShelfPiece[]> {
   const { data: products, error } = await admin

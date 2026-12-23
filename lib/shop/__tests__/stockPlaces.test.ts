@@ -107,3 +107,15 @@ describe("a piece taken off sale", () => {
     expect(shelfWords(gone)).toBe("Not on sale now");
   });
 });
+
+describe("a buyer waits, and one is here", () => {
+  const piece = { key: "cross", productId: "cross", variantId: null, title: "Cross", label: null, photo: null, status: "ready_to_ship" as const, inStock: 1, soldLast30: 0, waiting: 2, boxNeeds: 0, unitCostCents: null };
+
+  it("is his to put aside, and he buys only what is still short", () => {
+    const view = stockView([piece], []);
+    expect(view.ready.map((l) => l.ready)).toEqual([1]);
+    expect(view.buy.map((l) => l.must)).toEqual([1]);
+    expect(stockView([{ ...piece, waiting: 0 }], []).ready).toEqual([]);
+    expect(stockView([{ ...piece, inStock: null }], []).ready).toEqual([]);
+  });
+});

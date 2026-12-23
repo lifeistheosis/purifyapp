@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { getAdminUser } from "@/lib/admin/access";
-import { moveShopCount } from "@/lib/shop/stockShelf";
+import { NOT_POSTED, shareOut, type Short } from "@/lib/shop/stockPlan";
+import { giveToBuyers, moveShopCount } from "@/lib/shop/stockShelf";
 import { stockFromRows, type BoxNeed, type MediaRow, type ProductRow, type SoldLine, type StockOrderRow, type TakenRow, type VariantRow } from "@/lib/shop/stockRows";
 import { stockSqlMissing } from "@/lib/shop/sqlMissing";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -13,9 +14,10 @@ export const dynamic = "force-dynamic";
 /**
  * The shop's stock, for the admin (docs/plans/shop/stock.md; supabase/migrations/20261219031042_shop_stock.sql). GET
  * reads every piece with its count, the month's sales, the buyers waiting, the EIKON Box's need and what one cost, and
- * the purchases from the supplier; POST makes one change: a purchase put on order, one received (its pieces join the
- * count, and a special order turns to ready to ship), one taken back while still on order, or a recount. Admin only;
- * the service role; readers never reach it.
+ * the purchases from the supplier; POST makes one change: a purchase put on order, one received (the buyers who are
+ * short have theirs first, and what is left joins the count: a special order turns to ready to ship), one taken back
+ * while still on order, units already here put aside for a buyer, or a recount. Admin only; the service role; readers
+ * never reach it.
  */
 
 type Admin = ReturnType<typeof createAdminClient>;
@@ -24,6 +26,8 @@ const TO_PACK = ["owed", "claimed"];
 const PRODUCT = "id, slug, title, inventory_status, quantity_available, price_cents";
 /** A paid order still to be bought from the supplier: its buyer waits. */
 const SOURCING = "supplier_order_needed";
+/** The stages an arrival may be for: every one not posted, but "pending", whose units the shelf gave when it was paid. */
+const STILL_COMING = NOT_POSTED.filter((s) => s !== "pending");
 
 async function rows<T>(q: PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
   const { data, error } = await q;
@@ -64,7 +68,7 @@ export async function GET() {
   }
 }
 
-/** The month's sales (paid in 30 days), the paid orders still at the sourcing stage, and what the shelf gave them. */
+/** The month's sales (paid in 30 days), the paid orders not posted yet, and what the shelf gave them. */
 async function soldAndTaken(admin: Admin, now: Date): Promise<{ sold: SoldLine[]; taken: TakenRow[] }> {
   const since = new Date(now.getTime() - 30 * 86_400_000).toISOString();
   const [recent, sourcing] = await Promise.all([
@@ -72,7 +76,7 @@ async function soldAndTaken(admin: Admin, now: Date): Promise<{ sold: SoldLine[]
       admin.from("shop_orders").select("id, paid_at, fulfillment_status").eq("payment_status", "paid").gte("paid_at", since),
     ),
     rows<{ id: string; paid_at: string | null; fulfillment_status: string }>(
-      admin.from("shop_orders").select("id, paid_at, fulfillment_status").eq("payment_status", "paid").eq("fulfillment_status", SOURCING),
+      admin.from("shop_orders").select("id, paid_at, fulfillment_status").eq("payment_status", "paid").in("fulfillment_status", [...NOT_POSTED]),
     ),
   ]);
   const byId = new Map([...recent, ...sourcing].map((o) => [o.id, o]));
@@ -123,11 +127,35 @@ async function mainType(admin: Admin, productId: string): Promise<string | null>
   return (types.find((t) => t.is_default) ?? types[0])?.id ?? null;
 }
 
+/**
+ * The paid orders short of a piece, at the stages asked for. An order he has marked bought, or on its way to him, is
+ * still short until its units are here; "To buy" counts only those not bought, and an arrival is for them all.
+ */
+async function shortOf(admin: Admin, productId: string, variantId: string | null, stages: readonly string[]): Promise<Short[]> {
+  const orders = await rows<{ id: string; paid_at: string | null }>(admin.from("shop_orders").select("id, paid_at").eq("payment_status", "paid").in("fulfillment_status", [...stages]));
+  if (!orders.length) return [];
+  const ids = orders.map((o) => o.id);
+  const main = variantId ? await mainType(admin, productId) : null;
+  const mine = (r: { variant_id: string | null }) => r.variant_id === variantId || (r.variant_id === null && variantId === main);
+  const [items, taken] = await Promise.all([
+    rows<{ order_id: string; variant_id: string | null; quantity: number }>(admin.from("shop_order_items").select("order_id, variant_id, quantity").eq("product_id", productId).in("order_id", ids)),
+    rows<{ order_id: string; variant_id: string | null; delta: number }>(admin.from("shop_stock_moves").select("order_id, variant_id, delta").eq("product_id", productId).eq("reason", "sale").in("order_id", ids)),
+  ]);
+  return orders
+    .map((o) => ({
+      orderId: o.id,
+      paidAt: o.paid_at,
+      left: items.filter((i) => i.order_id === o.id && mine(i)).reduce((n, i) => n + i.quantity, 0) + taken.filter((t) => t.order_id === o.id && mine(t)).reduce((n, t) => n + t.delta, 0),
+    }))
+    .filter((s) => s.left > 0);
+}
+
 const uuid = z.string().uuid();
 const action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("order"), product_id: uuid, variant_id: uuid.nullable().optional(), qty: z.number().int().min(1).max(100_000), paid_cents: z.number().int().min(0).max(100_000_000).nullable().optional() }),
   z.object({ action: z.literal("receive"), order_id: uuid }),
   z.object({ action: z.literal("cancel"), order_id: uuid }),
+  z.object({ action: z.literal("aside"), product_id: uuid, variant_id: uuid.nullable().optional() }),
   z.object({ action: z.literal("recount"), product_id: uuid, variant_id: uuid.nullable().optional(), count: z.number().int().min(0).max(1_000_000) }),
 ]);
 
@@ -152,22 +180,40 @@ export async function POST(req: Request) {
   }
 
   if (p.action === "receive") {
-    // Marked received once: a second tap finds it received and changes nothing.
-    const { data: got, error } = await admin
-      .from("shop_stock_orders")
-      .update({ received_at: new Date().toISOString() })
-      .eq("id", p.order_id)
-      .is("received_at", null)
-      .select("id, product_id, variant_id, qty");
-    if (error) return fail(error.message);
-    const order = got?.[0] as { id: string; product_id: string; variant_id: string | null; qty: number } | undefined;
-    if (!order) return fail("That purchase is already received.", 409);
-    const moved = await moveShopCount(admin, order.product_id, order.variant_id ?? (await mainType(admin, order.product_id)), (n) => n + order.qty, { reason: "receive", stock_order_id: order.id });
-    if ("error" in moved) {
-      await admin.from("shop_stock_orders").update({ received_at: null }).eq("id", order.id);
-      return fail(moved.error);
+    try {
+      const [order] = await rows<{ id: string; product_id: string; variant_id: string | null; qty: number }>(
+        admin.from("shop_stock_orders").select("id, product_id, variant_id, qty").eq("id", p.order_id).is("received_at", null),
+      );
+      if (!order) return fail("That purchase is already received.", 409);
+      const variant = order.variant_id ?? (await mainType(admin, order.product_id));
+      const give = shareOut(order.qty, await shortOf(admin, order.product_id, variant, STILL_COMING));
+      // Marked received once: a second tap finds it received and changes nothing.
+      const got = await rows<{ id: string }>(admin.from("shop_stock_orders").update({ received_at: new Date().toISOString() }).eq("id", order.id).is("received_at", null).select("id"));
+      if (!got.length) return fail("That purchase is already received.", 409);
+      const moved = await giveToBuyers(admin, order.product_id, variant, give, { qty: order.qty, stockOrderId: order.id });
+      if ("error" in moved) {
+        await admin.from("shop_stock_orders").update({ received_at: null }).eq("id", order.id);
+        return fail(moved.error);
+      }
+      return NextResponse.json({ ok: true, count: moved.count, status: moved.status, given: give.reduce((n, g) => n + g.qty, 0) });
+    } catch (e) {
+      return fail((e as Error).message);
     }
-    return NextResponse.json({ ok: true, count: moved.count, status: moved.status });
+  }
+
+  if (p.action === "aside") {
+    // Already here, and someone waits: theirs from now on, so the shop stops selling it.
+    try {
+      const variant = p.variant_id ?? null;
+      const [piece] = await rows<{ quantity_available: number | null }>(admin.from(variant ? "shop_product_variants" : "shop_products").select("quantity_available").eq("id", variant ?? p.product_id));
+      const give = shareOut(piece?.quantity_available ?? 0, await shortOf(admin, p.product_id, variant, [SOURCING]));
+      if (!give.length) return fail("Nobody waits for one that is here.", 409);
+      const moved = await giveToBuyers(admin, p.product_id, variant, give, null);
+      if ("error" in moved) return fail(moved.error);
+      return NextResponse.json({ ok: true, count: moved.count, status: moved.status, given: give.reduce((n, g) => n + g.qty, 0) });
+    } catch (e) {
+      return fail((e as Error).message);
+    }
   }
 
   // recount

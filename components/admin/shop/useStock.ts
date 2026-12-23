@@ -15,11 +15,12 @@ export type StockRead = { pieces: StockPiece[]; orders: StockOrder[] };
  * `after` runs once a change is in, before the buttons come back. The Catalogue reads its listings again there: its
  * editor saves the count it was opened with, and an old one would undo a fresh count.
  */
-export function useStock(after?: () => Promise<void>): { data: StockRead | null; error: string | null; reload: () => Promise<void>; act: ShelfActions } {
+export function useStock(after?: () => Promise<void>): { data: StockRead | null; error: string | null; /** What the last change did, where the page would not show it by itself. */ said: string | null; reload: () => Promise<void>; act: ShelfActions } {
   const [data, setData] = useState<StockRead | null>(null);
   // A read that failed is forgotten by the next that works; a save that failed stands until the next save.
   const [unread, setUnread] = useState<string | null>(null);
   const [unsaved, setUnsaved] = useState<string | null>(null);
+  const [said, setSaid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
   const then = useRef(after);
@@ -54,10 +55,12 @@ export function useStock(after?: () => Promise<void>): { data: StockRead | null;
       sending.current = true;
       setBusy(true);
       setUnsaved(null);
+      setSaid(null);
       try {
         const res = await fetch("/api/admin/shop/stock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-        const out = (await res.json().catch(() => ({}))) as { error?: string };
+        const out = (await res.json().catch(() => ({}))) as { error?: string; given?: number };
         if (!res.ok) setUnsaved(out.error ?? "That did not save.");
+        else if (out.given) setSaid(out.given === 1 ? "One is put aside for the buyer who waited. Post it from Orders." : `${out.given} are put aside for the buyers who waited. Post them from Orders.`);
       } catch {
         setUnsaved("That did not save: the network dropped. Try again.");
       } finally {
@@ -82,8 +85,9 @@ export function useStock(after?: () => Promise<void>): { data: StockRead | null;
       arrived: (order_id) => void send({ action: "receive", order_id }),
       takeBack: (order_id) => void send({ action: "cancel", order_id }),
       recount: (key, count) => void send({ action: "recount", ...ids(key), count }),
+      aside: (key) => void send({ action: "aside", ...ids(key) }),
     };
   }, [busy, send]);
 
-  return { data, error: unsaved ?? unread, reload, act };
+  return { data, error: unsaved ?? unread, said, reload, act };
 }

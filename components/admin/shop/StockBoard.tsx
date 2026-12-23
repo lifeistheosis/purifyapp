@@ -29,6 +29,8 @@ export function StockBoard({ pieces, orders, act, onEdit }: { pieces: readonly S
   // A purchase is its own row, since a piece can be bought twice before the first arrives.
   type Row = { id: string; key: string; under: string; value: string; note?: string };
   const buy: Row[] = stock.buy.map((l) => ({ id: l.key, key: l.key, under: waitWords(l), value: `Buy ${l.must}`, note: l.unitCostCents == null ? undefined : `about ${dollars(l.unitCostCents * l.must)}` }));
+  // Someone waits and it is here: that comes before anything to buy.
+  const ready: Row[] = stock.ready.filter((l) => !buy.some((b) => b.key === l.key)).map((l) => ({ id: `ready-${l.key}`, key: l.key, under: waitWords(l), value: `${l.ready} here` }));
   const coming: Row[] = stock.coming.map((o) => ({ id: o.id, key: o.key, under: `Bought ${dayWords(o.orderedAt.slice(0, 10))}`, value: `${o.qty} coming`, note: o.paidCents == null ? undefined : dollars(o.paidCents) }));
   const rows: Record<StockPlace, Row[]> = {
     buy,
@@ -36,7 +38,7 @@ export function StockBoard({ pieces, orders, act, onEdit }: { pieces: readonly S
     shelf: stock.shelf.map((l) => ({ id: l.key, key: l.key, under: l.soldLast30 ? `${l.soldLast30} sold in 30 days` : "None sold in 30 days", value: String(l.inStock) })),
     sold: stock.sold.map((l) => ({ id: l.key, key: l.key, under: shelfWords(l), value: `${l.soldLast30} sold` })),
   };
-  const list = place ? rows[place] : [...buy, ...coming.filter((r) => !buy.some((b) => b.key === r.key))];
+  const list = place ? rows[place] : [...ready, ...buy, ...coming.filter((r) => ![...ready, ...buy].some((b) => b.key === r.key))];
   const fill: Row[] = stock.spare.lines.map((l) => ({ id: `fill-${l.key}`, key: l.key, under: shelfWords(l), value: `${l.toOrder} more`, note: l.toOrderCents == null ? undefined : `about ${dollars(l.toOrderCents)}` }));
   const shown = [...list, ...fill].find((r) => r.id === open) ?? list[0];
 
