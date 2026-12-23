@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-23
 
+- 21:37 · Ven · Talk first, everything that matters covered; then light work only. Nine things not yet talked through are listed in `docs/plans/v2.1/talk-2026-12-23.md`, 11: the goal of 28 February without 2.1, free or Plus, a priest, and who answers reports come first.
 - 21:34 · Ven · "yes five times is good, add the side by side pages too": 2.5 carries 50 saints, 10 chants, 10 history stories and 10 prayers, and the pages that set Orthodox beside Catholic and Protestant, which a priest reads first.
 - 21:33 · Ven · Wants a lot of content in 2.5 too. Suggested: five times the minimum, as it is told as five updates (50 saints, 30 of them done; 10 chants, 10 history stories, 10 prayers), with the gaps named. Verses of the day for 2027 come first: the chosen ones end on 31 December.
 - 21:20 · Ven · "add all three in": the Gospels in Lent, bedtime saints and Purify in the car join 2.5, so all seven ideas are in. The car waits on Apple and Google, bedtime saints on a priest, the Gospels on 15 March.
