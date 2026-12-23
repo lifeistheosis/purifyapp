@@ -168,7 +168,7 @@ function Steps({ job }: { job: Job }) {
   );
 }
 
-function TickRow({ tick }: { tick: Tick }) {
+export function TickRow({ tick }: { tick: Tick }) {
   return (
     <li className="grid grid-cols-[20px_minmax(0,1fr)_auto] items-center gap-3">
       <Mark state={tick.state} />
@@ -186,7 +186,7 @@ function TickRow({ tick }: { tick: Tick }) {
 }
 
 /** Done is solid with its tick, now is a ring with its centre lit, ahead is an empty ring. */
-function Mark({ state }: { state: Tick["state"] }) {
+export function Mark({ state }: { state: Tick["state"] }) {
   return (
     <span
       aria-hidden

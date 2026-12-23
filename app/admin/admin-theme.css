@@ -1558,6 +1558,16 @@
   outline-offset: 2px;
 }
 
+/* A field a finger or a mouse has reached shows the site's fine edge on its own
+   edge, with the caret, and no box round it (his word, 2026-11-10: "there's
+   still that like white box that appears"; app/globals.css). The ring above
+   outweighed the site's rule here, so every field in the admin still wore the
+   box until 2026-12-23. A keyboard keeps the ring. */
+html[data-input="pointer"] .adm :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea):focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--adm-accent) 40%, transparent);
+  outline-offset: -1px;
+}
+
 /* A field with a quiet focus of its own (its own fill or its own edge as it is
    reached: focus:bg-, focus:border-) keeps only that when a finger or a mouse
    reached it, as the site's own fields do (app/globals.css, his word of
@@ -2040,4 +2050,10 @@ html[data-input="pointer"] .adm :is(input, select, textarea):is([class*="focus:b
 @keyframes adm-pipe-light {
   from { transform: translateX(-100%); }
   to { transform: translateX(100%); }
+}
+
+/* The field draws its own clear button (SearchInput), so the browser's own is
+ * put away: with words in it a search showed two crosses side by side. */
+.adm input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
 }

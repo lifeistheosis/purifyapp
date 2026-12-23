@@ -2,6 +2,8 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 
+import { Fact, OpenRow, Quiet, Stepper, Tray, TwoSides, bare, ink, ink2, ink3, line } from "./parts";
+import { BoxView, OrdersView } from "./ShopMore";
 import type { SamplePiece } from "./shopSample";
 import { Head } from "@/components/admin/money/Head";
 import { Thumb } from "@/components/admin/needed/parts";
@@ -10,8 +12,6 @@ import { SearchInput, SubTabs, ToolbarButton } from "@/components/admin/primitiv
 import { Affixed, BARE_INPUT } from "@/components/admin/shop/editorParts";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
-import { Minus } from "@/components/ui/icons/Minus";
-import { Plus } from "@/components/ui/icons/Plus";
 import { centsOf, dollars } from "@/lib/eikonBox/costs";
 import { keepBar } from "@/lib/admin/catalogue";
 import { statusAfter, type StockLine, type StockOrder } from "@/lib/shop/stockPlan";
@@ -27,12 +27,6 @@ import { dayWords } from "@/lib/work/board";
  * A row opens in its place on a phone, and beside the list on a computer.
  */
 
-const ink = { color: "var(--adm-ink)" };
-const ink2 = { color: "var(--adm-ink-2)" };
-const ink3 = { color: "var(--adm-ink-3)" };
-const line = "1px solid var(--adm-line)";
-const bare = { "--_bg": "transparent", "--_bg-hover": "transparent" } as React.CSSProperties;
-
 type View = "orders" | "catalogue" | "stock" | "box";
 
 export type ShelfActions = {
@@ -44,7 +38,7 @@ export type ShelfActions = {
   edit: (key: string) => void;
 };
 
-export function ShopView({ pieces: from, orders: bought, open = "catalogue" }: { pieces: SamplePiece[]; orders: StockOrder[]; open?: View }) {
+export function ShopView({ pieces: from, orders: bought, open = "orders" }: { pieces: SamplePiece[]; orders: StockOrder[]; open?: View }) {
   const [view, setView] = useState<View>(open);
   const [pieces, setPieces] = useState(from);
   const [orders, setOrders] = useState(bought);
@@ -84,10 +78,10 @@ export function ShopView({ pieces: from, orders: bought, open = "catalogue" }: {
           <Catalogue pieces={pieces} stock={stock} act={act} />
         ) : view === "stock" ? (
           <Stock pieces={pieces} stock={stock} act={act} />
+        ) : view === "orders" ? (
+          <OrdersView pieces={pieces} />
         ) : (
-          <p className="py-4 font-sans text-[13.5px]" style={{ ...ink3, borderTop: line }}>
-            Not redrawn yet. It works as it does today.
-          </p>
+          <BoxView />
         )}
       </div>
     </div>
@@ -216,6 +210,7 @@ function Catalogue({ pieces, stock, act }: { pieces: SamplePiece[]; stock: Stock
             ["Sourcing", "The supplier's price of each piece, checked"],
             ["Icon requests", "Icons buyers asked for"],
             ["Reviews", "What buyers said"],
+            ["Ambassadors", "Readers who share the shop, and what they earned"],
           ].map(([name, words]) => (
             <li key={name} style={{ borderTop: line }}>
               <button type="button" className="adm-control grid min-h-14 w-full grid-cols-[minmax(0,1fr)_16px] items-center gap-3 py-3 text-start" style={bare}>
@@ -318,17 +313,7 @@ function waitWords(l: StockLine): string {
   return who || shelfWords(l);
 }
 
-// ── One piece ───────────────────────────────────────────────────────────
-
-/** The list, and beside it on a computer the piece he is on. */
-function TwoSides({ list, side, className = "" }: { list: ReactNode; side: ReactNode; className?: string }) {
-  return (
-    <div className={`${className} lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14`}>
-      <div className="min-w-0">{list}</div>
-      {side ? <aside className="hidden self-start lg:sticky lg:top-6 lg:block">{side}</aside> : null}
-    </div>
-  );
-}
+// ── One piece ─────────────────────────────────────────────────────────────
 
 function PieceRow({
   piece,
@@ -352,34 +337,9 @@ function PieceRow({
   children: ReactNode;
 }) {
   return (
-    <li
-      data-shown={shown}
-      style={{ borderTop: line }}
-      className="lg:-mx-3 lg:px-3 lg:data-[shown=true]:rounded-[10px] lg:data-[shown=true]:!border-t-transparent lg:data-[shown=true]:bg-[var(--adm-panel-2)] lg:[&[data-shown=true]+li]:!border-t-transparent"
-    >
-      <button type="button" aria-expanded={open} onClick={onToggle} className="adm-control grid min-h-[76px] w-full grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-3.5 py-3 text-start" style={bare}>
-        <Thumb src={piece.photo} size={52} />
-        <span className="min-w-0">
-          <span className="line-clamp-2 font-sans text-[14.5px] font-medium leading-5" style={ink}>
-            {piece.label ? `${piece.title}, ${piece.label}` : piece.title}
-          </span>
-          <span className="mt-0.5 block font-sans text-[12.5px] leading-[17px]" style={calls ? ink2 : ink3}>
-            {under}
-          </span>
-        </span>
-        <span className="text-end font-sans tabular-nums">
-          <span className="block text-[14.5px] font-medium leading-5" style={ink}>
-            {value}
-          </span>
-          {note ? (
-            <span className="mt-0.5 block text-[12.5px] leading-[17px]" style={ink3}>
-              {note}
-            </span>
-          ) : null}
-        </span>
-      </button>
-      {open ? <div className="adm-panel-enter pb-6 pt-1 lg:hidden">{children}</div> : null}
-    </li>
+    <OpenRow words={{ lead: <Thumb src={piece.photo} size={52} />, title: piece.label ? `${piece.title}, ${piece.label}` : piece.title, under, calls, value, note }} open={open} shown={shown} onToggle={onToggle}>
+      {children}
+    </OpenRow>
   );
 }
 
@@ -394,7 +354,7 @@ function PiecePanel({ piece: p, stock, act, first, full = false }: { piece: Samp
   const kept = keep.keeps == null ? null : Math.round((p.priceCents * keep.keepPct) / 100);
 
   const sell = (
-    <Facts key="sell">
+    <div key="sell">
       <Fact name="Price">{dollars(p.priceCents)}</Fact>
       <Fact name="It costs you">{p.unitCostCents == null ? "Not written down" : dollars(p.unitCostCents)}</Fact>
       {kept == null ? null : (
@@ -402,10 +362,10 @@ function PiecePanel({ piece: p, stock, act, first, full = false }: { piece: Samp
           {dollars(kept)}, {keep.keeps}%
         </Fact>
       )}
-    </Facts>
+    </div>
   );
   const hold = (
-    <Facts key="hold">
+    <div key="hold">
       {counting == null ? (
         <Fact name="On the shelf" action={<Quiet onClick={() => setCounting(here)}>Count again</Quiet>}>
           {here}
@@ -440,7 +400,7 @@ function PiecePanel({ piece: p, stock, act, first, full = false }: { piece: Samp
         </Fact>
       ))}
       <Fact name="Sold in 30 days">{l.soldLast30}</Fact>
-    </Facts>
+    </div>
   );
 
   return (
@@ -480,7 +440,7 @@ function BuyForm({ want, unit, onBuy, onLeave }: { want: number; unit: number | 
   const cents = paid.trim() ? centsOf(paid) : null;
   const wrong = Boolean(paid.trim()) && cents == null;
   return (
-    <div className="mb-5 grid gap-3 rounded-[12px] p-3.5" style={{ background: "var(--adm-sheet)", boxShadow: "inset 0 0 0 1px var(--adm-line-strong)" }}>
+    <Tray className="mb-5">
       <div className="flex items-center justify-between gap-3">
         <span className="font-sans text-[13.5px]" style={ink2}>
           How many
@@ -507,52 +467,7 @@ function BuyForm({ want, unit, onBuy, onLeave }: { want: number; unit: number | 
           I bought {qty === 1 ? "it" : "them"}
         </ToolbarButton>
       </div>
-    </div>
+    </Tray>
   );
 }
 
-const Facts = ({ children }: { children: ReactNode }) => <div>{children}</div>;
-
-function Fact({ name, sub, children, action }: { name: string; sub?: string; children: ReactNode; action?: ReactNode }) {
-  return (
-    <div className="flex min-h-11 items-center gap-3 py-2" style={{ borderTop: line }}>
-      <span className="min-w-0 flex-1 font-sans text-[13.5px] leading-[18px]" style={ink2}>
-        {name}
-        {sub ? (
-          <span className="block text-[12px] leading-4" style={ink3}>
-            {sub}
-          </span>
-        ) : null}
-      </span>
-      {action}
-      <span className="min-w-6 text-end font-sans text-[14px] font-medium tabular-nums" style={ink}>
-        {children}
-      </span>
-    </div>
-  );
-}
-
-function Quiet({ children, onClick }: { children: ReactNode; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className="adm-control -my-2 min-h-11 shrink-0 font-sans text-[12.5px] underline underline-offset-4" style={{ ...bare, ...ink2 }}>
-      {children}
-    </button>
-  );
-}
-
-function Stepper({ label, value, onChange, min = 0 }: { label: string; value: number; onChange: (n: number) => void; min?: number }) {
-  const side = "adm-control grid size-11 place-items-center rounded-[10px] disabled:opacity-40";
-  return (
-    <span className="inline-grid grid-cols-[44px_44px_44px] items-center rounded-[10px]" style={{ boxShadow: "inset 0 0 0 1px var(--adm-line-strong)" }}>
-      <button type="button" aria-label={`One fewer ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)} className={side} style={{ ...bare, ...ink }}>
-        <Minus size={16} />
-      </button>
-      <output className="text-center font-sans text-[15px] font-medium tabular-nums" style={ink}>
-        {value}
-      </output>
-      <button type="button" aria-label={`One more ${label}`} onClick={() => onChange(value + 1)} className={side} style={{ ...bare, ...ink }}>
-        <Plus size={16} />
-      </button>
-    </span>
-  );
-}

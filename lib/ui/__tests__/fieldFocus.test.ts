@@ -172,4 +172,18 @@ describe("a tapped field", () => {
       .map(({ f, attrs }) => `${f}: ${attrs.slice(0, 80).replace(/\s+/g, " ")}`);
     expect(bad).toEqual([]);
   });
+
+  // The admin's own ring outweighed the site's rule, so its fields wore the box until 2026-12-23.
+  it("draws no box round a tapped field in the admin either, and a search shows one cross", () => {
+    const admin = read("app/admin/admin-theme.css");
+    const ring = admin.indexOf(".adm input:focus-visible,");
+    const tapped = admin.indexOf('html[data-input="pointer"] .adm :is(input:not(');
+    expect(ring).toBeGreaterThan(-1);
+    expect(tapped).toBeGreaterThan(ring);
+    const rule = admin.slice(tapped, admin.indexOf("}", tapped));
+    expect(rule).toMatch(/select, textarea\):focus-visible/);
+    expect(rule).toMatch(/outline: 1px solid color-mix\(in srgb, var\(--adm-accent\) 40%, transparent\);/);
+    expect(rule).toMatch(/outline-offset: -1px;/);
+    expect(admin).toMatch(/\.adm input\[type="search"\]::-webkit-search-cancel-button \{\s*appearance: none;/);
+  });
 });

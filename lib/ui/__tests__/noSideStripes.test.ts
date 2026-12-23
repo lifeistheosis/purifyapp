@@ -215,6 +215,7 @@ const DIVIDERS: Divider[] = [
   { file: "components/calendar/CalendarSkeleton.tsx", has: "grid grid-cols-7 border-l", why: "the month grid's lines, while it loads" },
   // The admin panel: his own tool, on the website only.
   { file: "components/admin/AdminShell.tsx", has: "flex-col border-r px-3", why: "the admin rail's edge, between it and the page" },
+  { file: "components/admin/next/NextAdmin.tsx", has: "lg:border-e lg:px-3", why: "the same edge in the redrawn admin, between its rail and the page" },
   { file: "components/admin/hero.tsx", has: "border-l px-3", why: "the lines between an admin control's choices" },
   { file: "components/admin/releases/notes.tsx", has: "md:border-r", why: "the line between a note's before and after columns in the admin" },
   { file: "components/admin/tabs/HomeTab.tsx", has: "lg:border-l", why: "the lines between the admin home's columns" },
