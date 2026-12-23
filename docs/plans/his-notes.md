@@ -27,3 +27,4 @@ So until the upgrade the overseer writes down, and nothing is checked, drawn or 
 | 19 | 2026-12-23 | found | Today, the verse of the day | The hand-picked verses end on 31 December 2026. The talk and the suggestions: `v2.1/talk-2026-12-23.md`. | New ones for January. |
 | 20 | 2026-12-23 | fix | The music players | "I want to fix the animations of the music players." The talk: `v2.1/talk-2026-12-23.md`. | Which movement: a screen recording helps. |
 | 21 | 2026-12-23 | design | Variants | "Different variant designs of certain things." The talk: `v2.1/talk-2026-12-23.md`. | Which things? |
+| 22 | 2026-12-23 | new | Content for 2.5 | "We also need to add a bunch of content wise too." A measure and the gaps, each checked: `v2.1/talk-2026-12-23.md`, 10. | Five times the minimum? His saints list and recordings. |
