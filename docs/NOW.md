@@ -6,7 +6,7 @@ Updated 2026-12-17 about 18:10 UTC by the overseer (session_01VuYTwc1qekL8Gg5GoJ
 
 ## The goal (his word, 2026-11-28)
 
-**$5,000 unspent in the bank by about 28 February 2027.** His words: "we have a new major goal. 5k in 3 months", then "5k total unspent". Every piece of work is weighed against it. The plan, the arithmetic and the first moves: `docs/plans/goal-5k.md`. Today Purify spends about $60 a month more than it earns, and store money lands 2 to 6 weeks late, so the cash has to come up front (founding membership, Christmas gifts) in December and January.
+**$5,000 unspent in the bank by about 28 February 2027** (the day can move: his word, 2026-12-23, "it's not static, it's more kinetic, so it could move"). His words: "we have a new major goal. 5k in 3 months", then "5k total unspent". Every piece of work is weighed against it. The plan, the arithmetic and the first moves: `docs/plans/goal-5k.md`. Today Purify spends about $60 a month more than it earns, and store money lands 2 to 6 weeks late, so the cash has to come up front (founding membership, Christmas gifts) in December and January.
 
 **Where it stands:** the live figures (the bank, Plus, revenue, costs, sales) come from `node scripts/owner-report.mjs` and go to him in the chat, never into this file: the repository is public (CLAUDE.md, "Purify's numbers, live").
 

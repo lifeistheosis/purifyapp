@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-23
 
+- 21:41 · Ven · A new way of releasing: the website takes 2.1 to 2.5 one by one as each is done, he tests each on his phone, and the apps take them together as 2.5 (CLAUDE.md). Also: the February goal can move; Heart and Pray Together free, George and offline Plus's; he answers reports himself; no testers but him; a priest is about to join, and wants a welcome (pop-up, bell, email); the prayer rope's page should hold still on a phone. Found: accepting a priest tells them nothing today, and Ask a Priest is hidden until one has answered.
 - 21:37 · Ven · Talk first, everything that matters covered; then light work only. Nine things not yet talked through are listed in `docs/plans/v2.1/talk-2026-12-23.md`, 11: the goal of 28 February without 2.1, free or Plus, a priest, and who answers reports come first.
 - 21:34 · Ven · "yes five times is good, add the side by side pages too": 2.5 carries 50 saints, 10 chants, 10 history stories and 10 prayers, and the pages that set Orthodox beside Catholic and Protestant, which a priest reads first.
 - 21:33 · Ven · Wants a lot of content in 2.5 too. Suggested: five times the minimum, as it is told as five updates (50 saints, 30 of them done; 10 chants, 10 history stories, 10 prayers), with the gaps named. Verses of the day for 2027 come first: the chosen ones end on 31 December.

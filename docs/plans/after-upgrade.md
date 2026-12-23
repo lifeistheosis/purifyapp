@@ -32,7 +32,7 @@ The order on the day: the cards; the shared rules trimmed (he sees the list befo
 
 ## After the upgrade, in this order
 
-**Changed the same evening, by his word:** 2.1 does not go out by itself; everything goes into 2.5 (`v2.1/talk-2026-12-23.md`). So step 4 below falls, and the goal of 28 February rests on steps 1 and 2 unless he moves it. Put to him; not answered yet.
+**Changed the same evening, by his word:** 2.1 does not go out by itself; everything goes into 2.5 (`v2.1/talk-2026-12-23.md`). So step 4 below falls, and the goal of 28 February would rest on steps 1 and 2. His answer: "it's not static, it's more kinetic, so it could move. So don't worry about that."
 
 1. **Open the founding membership**, once the company's Stripe account takes the money: check the terms' words, make one real test purchase, then send readers one short letter with one button.
 2. **The gift for 7 January** (Old Calendar Christmas), if the upgrade comes in time.
