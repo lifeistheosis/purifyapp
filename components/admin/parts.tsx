@@ -19,6 +19,8 @@ export const bare = { "--_bg": "transparent", "--_bg-hover": "transparent" } as 
 export type RowWords = {
   lead?: ReactNode;
   title: ReactNode;
+  /** Which one of it, on a line of its own: a type's name is what he buys by. */
+  kind?: ReactNode;
   under?: ReactNode;
   /** It wants his eye: the line under it is said in a stronger ink. */
   calls?: boolean;
@@ -26,14 +28,20 @@ export type RowWords = {
   note?: ReactNode;
 };
 
-function RowBody({ lead, title, under, calls, value, note }: RowWords) {
+function RowBody({ lead, title, kind, under, calls, value, note }: RowWords) {
   return (
     <span className="grid w-full items-center gap-3.5" style={{ gridTemplateColumns: `${lead ? "auto " : ""}minmax(0,1fr) auto` }}>
       {lead}
       <span className="min-w-0">
-        <span className="line-clamp-2 font-sans text-[14.5px] font-medium leading-5" style={ink}>
+        {/* Whole, never cut: the row is a control, and a control's name is read whole. */}
+        <span className="block font-sans text-[14.5px] font-medium leading-5 [overflow-wrap:anywhere]" style={ink}>
           {title}
         </span>
+        {kind ? (
+          <span className="mt-0.5 block font-sans text-[13.5px] leading-[18px] [overflow-wrap:anywhere]" style={ink}>
+            {kind}
+          </span>
+        ) : null}
         {under ? (
           <span className="mt-0.5 block font-sans text-[12.5px] leading-[17px]" style={calls ? ink2 : ink3}>
             {under}
@@ -161,12 +169,17 @@ export const Empty = ({ children }: { children: ReactNode }) => (
 );
 
 /** The title of what is open, where the row that opened it is not above it. */
-export function PanelHead({ title, under }: { title: ReactNode; under?: ReactNode }) {
+export function PanelHead({ title, kind, under }: { title: ReactNode; kind?: ReactNode; under?: ReactNode }) {
   return (
     <div className="mb-4">
       <h2 className="text-balance font-sans text-[17px] font-[650] leading-6 tracking-[-0.01em]" style={ink}>
         {title}
       </h2>
+      {kind ? (
+        <p className="mt-0.5 text-balance font-sans text-[14.5px] leading-5" style={ink}>
+          {kind}
+        </p>
+      ) : null}
       {under ? (
         <p className="mt-0.5 font-sans text-[13px] leading-[18px]" style={ink3}>
           {under}

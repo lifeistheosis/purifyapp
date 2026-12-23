@@ -42,7 +42,7 @@ export function stockView(pieces: readonly StockPiece[], orders: readonly StockO
     .filter((l) => l.must > 0)
     .sort((a, b) => b.must - a.must || a.title.localeCompare(b.title));
   const bought = new Set(buy.map((l) => l.key));
-  const spare = plan.toOrder.filter((l) => !bought.has(l.key));
+  const spare = plan.toOrder.filter((l) => !bought.has(l.key) && !l.offSale);
   const sold = plan.lines.filter((l) => l.soldLast30 > 0).sort((a, b) => b.soldLast30 - a.soldLast30 || a.title.localeCompare(b.title));
   const sum = (ns: number[]) => ns.reduce((n, x) => n + x, 0);
   return {
@@ -62,17 +62,18 @@ export function stockView(pieces: readonly StockPiece[], orders: readonly StockO
 }
 
 /** What a buyer meets, in his words. A piece never counted is bought when it sells. */
-export function shelfWords(p: Pick<StockPiece, "status" | "inStock">): string {
+export function shelfWords(p: Pick<StockPiece, "status" | "inStock" | "offSale">): string {
   const n = Math.max(0, p.inStock ?? 0);
   if (n > 0) return `${n} on the shelf`;
+  if (p.offSale) return "Not on sale now";
   if (p.status === "out_of_stock") return "Sold out";
   return "Bought when it sells";
 }
 
 /** Who waits for a piece: its buyers, and the EIKON Box; else how it stands. */
-export function waitWords(l: Pick<StockLine, "waiting" | "boxNeeds" | "status" | "inStock">): string {
+export function waitWords(l: Pick<StockLine, "waiting" | "boxNeeds" | "status" | "inStock" | "offSale">): string {
   const who = [l.waiting ? `${l.waiting} ${l.waiting === 1 ? "buyer is" : "buyers are"} waiting` : null, l.boxNeeds ? `${l.boxNeeds} for the EIKON Box` : null].filter(Boolean).join(", ");
-  return who || shelfWords(l);
+  return who ? `${who}${l.offSale ? ". Not on sale now" : ""}` : shelfWords(l);
 }
 
 /** A listing's words over all its types: how many are here, else sold out when every one is, else bought when it sells. */

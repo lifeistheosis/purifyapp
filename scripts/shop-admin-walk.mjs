@@ -85,13 +85,15 @@ const world = () => ({
     [id(5)]: [
       { variantId: id(51), label: "Black", inStock: 3, status: "ready_to_ship" },
       { variantId: id(52), label: "White", inStock: 0, status: "special_order" },
+      { variantId: id(53), label: "Bundle (Black + White)", inStock: 0, status: "special_order", priceCents: 4498 },
     ],
   },
   orders: [
     { id: id(90), key: id(2), qty: 5, paidCents: 4990, orderedAt: "2026-12-18T16:00:00Z", receivedAt: null },
     { id: id(91), key: id(77), qty: 1, paidCents: 300, orderedAt: "2026-12-10T16:00:00Z", receivedAt: null },
   ],
-  waiting: { [id(4)]: 1 },
+  // A buyer each of a flag, a paused lamp and a bundle at a price of its own.
+  waiting: { [id(4)]: 1, [id(8)]: 1, [`${id(5)}:${id(53)}`]: 2 },
   sold: { [id(1)]: 2, [id(4)]: 1 },
   posts: [],
   fail: false,
@@ -100,7 +102,7 @@ const world = () => ({
 const stockOf = (w) => ({
   orders: w.orders,
   pieces: w.products
-    .filter((p) => p.status === "published")
+    .filter((p) => p.status === "published" || w.waiting[p.id])
     .flatMap((p) =>
       (w.types[p.id] ?? [{ variantId: null, label: null, inStock: p.quantity_available, status: p.inventory_status }]).map((t) => {
         const key = t.variantId ? `${p.id}:${t.variantId}` : p.id;
@@ -116,8 +118,9 @@ const stockOf = (w) => ({
           soldLast30: w.sold[key] ?? 0,
           waiting: w.waiting[key] ?? 0,
           boxNeeds: 0,
-          unitCostCents: w.sourcing.find((s) => s.product_id === p.id)?.supplier_cost_cents ?? null,
-          priceCents: p.price_cents,
+          unitCostCents: t.priceCents ? null : (w.sourcing.find((s) => s.product_id === p.id)?.supplier_cost_cents ?? null),
+          priceCents: t.priceCents ?? p.price_cents,
+          ...(p.status === "published" ? {} : { offSale: true }),
         };
       })
     ),
@@ -384,13 +387,22 @@ const walks = {
     ])
       ok(t.includes(s), `stock lacks: ${s}`);
     await keep(p, "7 stock");
+    // What he buys by is read whole, and a bundle never borrows the cost of one.
+    const lines = (await row(p, "Bundle (Black + White)").innerText()).split("\n");
+    ok(lines.includes("Bundle (Black + White)") && lines.includes("2 buyers are waiting"), "the type's name on a line of its own: " + lines.join(" / "));
+    ok((await row(p, "A paused lamp").innerText()).includes("1 buyer is waiting. Not on sale now"), "a buyer of a paused piece is in sight");
+    await row(p, "Bundle (Black + White)").tap();
+    await p.waitForTimeout(250);
+    const open53 = await text(p);
+    ok(open53.includes("Not written down") && !open53.includes("You keep"), "a bundle's cost is not guessed");
+    await row(p, "Bundle (Black + White)").tap();
     await row(p, "Christ Flag").tap();
     await p.waitForTimeout(250);
     await keep(p, "8 to buy");
     await btn(p, "I bought it").tap();
     await p.waitForTimeout(900);
     ok(last(w).includes('"action":"order"') && last(w).includes(id(4)), "bought from Stock " + last(w));
-    ok((await p.locator("[data-stock-board] [role=group] button").first().getAttribute("aria-label")).startsWith("To buy: 0"), "nothing left to buy");
+    ok((await p.locator("[data-stock-board] [role=group] button").first().getAttribute("aria-label")).startsWith("To buy: 3"), "the flag is off the list, the bundle and the lamp still on it");
     await row(p, "no longer in the shop").tap();
     await btn(p, "I didn't buy it").tap();
     await p.waitForTimeout(800);

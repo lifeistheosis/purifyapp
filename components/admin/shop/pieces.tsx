@@ -31,7 +31,7 @@ export type ShelfActions = {
 };
 
 /** What the panel says of the listing itself. */
-export type Selling = { title: string; photo: string | null; under: string; priceCents: number | null; costCents: number | null };
+export type Selling = { title: string; /** Which type, where the panel is of one. */ kind?: string | null; photo: string | null; under: string; priceCents: number | null; costCents: number | null };
 
 export function PiecePanel({
   of,
@@ -55,15 +55,33 @@ export function PiecePanel({
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const many = lines.length > 1;
+  // What someone waits for asks by itself; of the rest he picks one to buy more of.
   const needed = lines.filter((l) => mustBuy(l) > 0);
-  const buying = needed.length ? needed : lines.filter((l) => l.key === picked);
+  const rest = lines.filter((l) => mustBuy(l) === 0);
+  const extra = rest.find((l) => l.key === picked);
   const keep = of.priceCents == null ? null : keepBar(of.priceCents, of.costCents);
   const kept = !keep || keep.keeps == null || of.priceCents == null ? null : Math.round((of.priceCents * keep.keepPct) / 100);
   const typeName = (l: StockLine) => l.label ?? "One type";
 
+  const form = (l: StockLine) => (
+    <BuyForm
+      key={`${l.key}-${mustBuy(l)}`}
+      name={many && !(l === extra && rest.length > 1) ? typeName(l) : null}
+      want={mustBuy(l) || 1}
+      unit={l.unitCostCents}
+      busy={act.busy}
+      onBuy={(qty, paid) => {
+        act.buy(l.key, qty, paid);
+        if (l === extra) setPicked(null);
+      }}
+      onLeave={l === extra ? () => setPicked(null) : undefined}
+    />
+  );
   const sell = (
     <div key="sell">
-      {of.priceCents == null ? null : <Fact name="Price">{dollars(of.priceCents)}</Fact>}
+      {of.priceCents == null ? null : <Fact name="Price" sub={many ? "The main type" : undefined}>
+          {dollars(of.priceCents)}
+        </Fact>}
       <Fact name="It costs you">{of.costCents == null ? "Not written down" : dollars(of.costCents)}</Fact>
       {kept == null ? null : (
         <Fact name="You keep">
@@ -75,7 +93,7 @@ export function PiecePanel({
   const hold = lines.length ? (
     <div key="hold">
       {lines.map((l) => (
-        <Held key={l.key} line={l} name={many ? typeName(l) : "On the shelf"} coming={coming.filter((o) => o.key === l.key)} act={act} />
+        <Held key={l.key} line={l} name={many ? typeName(l) : "On the shelf"} sub={many && l.priceCents != null ? dollars(l.priceCents) : undefined} coming={coming.filter((o) => o.key === l.key)} act={act} />
       ))}
       <Fact name="Sold in 30 days">{lines.reduce((n, l) => n + l.soldLast30, 0)}</Fact>
     </div>
@@ -87,25 +105,13 @@ export function PiecePanel({
         <>
           <Thumb src={of.photo} height={210} />
           <div className="mt-4">
-            <PanelHead title={of.title} under={of.under} />
+            <PanelHead title={of.title} kind={of.kind} under={of.under} />
           </div>
         </>
       ) : null}
-      {many && !needed.length && picked ? <Choice label="Which one" options={lines.map((l) => [l.key, typeName(l)] as const)} value={picked} onChange={setPicked} /> : null}
-      {buying.map((l) => (
-        <BuyForm
-          key={`${l.key}-${mustBuy(l)}`}
-          name={many && needed.length ? typeName(l) : null}
-          want={mustBuy(l) || 1}
-          unit={l.unitCostCents}
-          busy={act.busy}
-          onBuy={(qty, paid) => {
-            act.buy(l.key, qty, paid);
-            setPicked(null);
-          }}
-          onLeave={needed.length ? undefined : () => setPicked(null)}
-        />
-      ))}
+      {needed.map((l) => form(l))}
+      {extra && rest.length > 1 ? <Choice label="Which one" options={rest.map((l) => [l.key, typeName(l)] as const)} value={extra.key} onChange={setPicked} /> : null}
+      {extra ? form(extra) : null}
       <div className="grid gap-5">{first === "sell" ? [sell, hold] : [hold, sell]}</div>
       <div className="mt-5 flex flex-wrap gap-2">
         {onEdit ? (
@@ -113,8 +119,8 @@ export function PiecePanel({
             Edit this piece
           </ToolbarButton>
         ) : null}
-        {!lines.length || needed.length || picked ? null : (
-          <ToolbarButton touch onClick={() => setPicked(lines[0].key)}>
+        {!rest.length || extra ? null : (
+          <ToolbarButton touch onClick={() => setPicked(rest[0].key)}>
             Buy more
           </ToolbarButton>
         )}
@@ -124,13 +130,13 @@ export function PiecePanel({
 }
 
 /** What he holds of one piece, or of one of its types: the count, and what is on its way. */
-function Held({ line: l, name, coming, act }: { line: StockLine; name: string; coming: readonly StockOrder[]; act: ShelfActions }) {
+function Held({ line: l, name, sub, coming, act }: { line: StockLine; name: string; sub?: string; coming: readonly StockOrder[]; act: ShelfActions }) {
   const [counting, setCounting] = useState<number | null>(null);
   const here = Math.max(0, l.inStock ?? 0);
   return (
     <>
       {counting == null ? (
-        <Fact name={name} action={<Quiet onClick={() => setCounting(here)}>Count again</Quiet>}>
+        <Fact name={name} sub={sub} action={<Quiet onClick={() => setCounting(here)}>Count again</Quiet>}>
           {here}
         </Fact>
       ) : (

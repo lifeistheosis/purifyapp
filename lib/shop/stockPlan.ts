@@ -34,10 +34,15 @@ export type StockPiece = {
   waiting: number;
   /** Units the EIKON Box still has to pack this month (its goods that are this piece). */
   boxNeeds: number;
-  /** What one cost: all paid for it over all that came, or the supplier's price on its listing; null if neither. */
+  /**
+   * What one cost: all paid for it over all that came, or the supplier's price on its listing; null if neither, and
+   * for a type at a price of its own until it is bought once (lib/shop/stockRows.ts).
+   */
   unitCostCents: number | null;
   /** What it sells for, where the caller reads it. */
   priceCents?: number | null;
+  /** Not on sale now: here because someone still waits for it, or one is on its way. Never one to restock. */
+  offSale?: boolean;
 };
 
 /** A purchase from the supplier: on order until it is received. */

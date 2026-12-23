@@ -21,6 +21,9 @@ export const dynamic = "force-dynamic";
 type Admin = ReturnType<typeof createAdminClient>;
 const STOCK_SQL = "20261219031042_shop_stock.sql";
 const TO_PACK = ["owed", "claimed"];
+const PRODUCT = "id, slug, title, inventory_status, quantity_available, price_cents";
+/** A paid order still to be bought from the supplier: its buyer waits. */
+const SOURCING = "supplier_order_needed";
 
 async function rows<T>(q: PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
   const { data, error } = await q;
@@ -33,18 +36,24 @@ export async function GET() {
   const admin = createAdminClient();
   const now = new Date();
   try {
-    const products = await rows<ProductRow>(
-      admin.from("shop_products").select("id, slug, title, inventory_status, quantity_available, price_cents").eq("status", "published").is("deleted_at", null).order("title"),
-    );
-    const ids = products.map((p) => p.id);
-    const [variants, media, orders, sourcing, box] = await Promise.all([
-      ids.length ? rows<VariantRow>(admin.from("shop_product_variants").select("id, product_id, label, inventory_status, quantity_available, active, price_cents").in("product_id", ids)) : [],
-      ids.length ? rows<MediaRow>(admin.from("shop_product_media").select("product_id, media_url, sort_order, is_primary").in("product_id", ids)) : [],
+    const [published, orders, box, { sold, taken }] = await Promise.all([
+      rows<ProductRow>(admin.from("shop_products").select(PRODUCT).eq("status", "published").is("deleted_at", null).order("title")),
       rows<StockOrderRow>(admin.from("shop_stock_orders").select("id, product_id, variant_id, qty, paid_cents, ordered_at, received_at").order("ordered_at", { ascending: false }).limit(1000)),
-      ids.length ? rows<{ product_id: string; supplier_cost_cents: number | null }>(admin.from("shop_product_sourcing").select("product_id, supplier_cost_cents").in("product_id", ids)) : [],
       boxNeeds(admin),
+      soldAndTaken(admin, now),
     ]);
-    const { sold, taken } = await soldAndTaken(admin, now);
+    // A piece taken off sale while someone waits for it, or while one is on its way, is still his to buy or receive.
+    const onSale = new Set(published.map((p) => p.id));
+    const asked = [...sold.filter((l) => l.fulfillment_status === SOURCING).map((l) => l.product_id), ...orders.filter((o) => !o.received_at).map((o) => o.product_id)];
+    const missing = [...new Set(asked)].filter((id): id is string => id != null && !onSale.has(id));
+    const off = missing.length ? await rows<ProductRow>(admin.from("shop_products").select(PRODUCT).in("id", missing).order("title")) : [];
+    const products = [...published, ...off.map((p) => ({ ...p, off_sale: true }))];
+    const ids = products.map((p) => p.id);
+    const [variants, media, sourcing] = await Promise.all([
+      ids.length ? rows<VariantRow>(admin.from("shop_product_variants").select("id, product_id, label, inventory_status, quantity_available, active, is_default, price_cents, options, media_id").in("product_id", ids).order("position")) : [],
+      ids.length ? rows<MediaRow>(admin.from("shop_product_media").select("id, product_id, media_url, sort_order, is_primary, option_value").in("product_id", ids)) : [],
+      ids.length ? rows<{ product_id: string; supplier_cost_cents: number | null }>(admin.from("shop_product_sourcing").select("product_id, supplier_cost_cents").in("product_id", ids)) : [],
+    ]);
     const supplierCost = new Map(sourcing.filter((s) => s.supplier_cost_cents != null).map((s) => [s.product_id, s.supplier_cost_cents as number]));
     return NextResponse.json(stockFromRows({ now, products, variants, media, sold, taken, orders, supplierCost, box }));
   } catch (e) {
@@ -63,7 +72,7 @@ async function soldAndTaken(admin: Admin, now: Date): Promise<{ sold: SoldLine[]
       admin.from("shop_orders").select("id, paid_at, fulfillment_status").eq("payment_status", "paid").gte("paid_at", since),
     ),
     rows<{ id: string; paid_at: string | null; fulfillment_status: string }>(
-      admin.from("shop_orders").select("id, paid_at, fulfillment_status").eq("payment_status", "paid").eq("fulfillment_status", "supplier_order_needed"),
+      admin.from("shop_orders").select("id, paid_at, fulfillment_status").eq("payment_status", "paid").eq("fulfillment_status", SOURCING),
     ),
   ]);
   const byId = new Map([...recent, ...sourcing].map((o) => [o.id, o]));
@@ -105,6 +114,15 @@ async function boxNeeds(admin: Admin): Promise<BoxNeed[]> {
   return out;
 }
 
+/**
+ * The main type of a piece that has types, or null. A purchase loses its type when that type is deleted (the column is
+ * "on delete set null"); its pieces join the main type's count, where the page shows them, not the listing's unseen one.
+ */
+async function mainType(admin: Admin, productId: string): Promise<string | null> {
+  const types = await rows<{ id: string; is_default: boolean | null }>(admin.from("shop_product_variants").select("id, is_default").eq("product_id", productId).eq("active", true).order("position"));
+  return (types.find((t) => t.is_default) ?? types[0])?.id ?? null;
+}
+
 const uuid = z.string().uuid();
 const action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("order"), product_id: uuid, variant_id: uuid.nullable().optional(), qty: z.number().int().min(1).max(100_000), paid_cents: z.number().int().min(0).max(100_000_000).nullable().optional() }),
@@ -144,7 +162,7 @@ export async function POST(req: Request) {
     if (error) return fail(error.message);
     const order = got?.[0] as { id: string; product_id: string; variant_id: string | null; qty: number } | undefined;
     if (!order) return fail("That purchase is already received.", 409);
-    const moved = await moveShopCount(admin, order.product_id, order.variant_id, (n) => n + order.qty, { reason: "receive", stock_order_id: order.id });
+    const moved = await moveShopCount(admin, order.product_id, order.variant_id ?? (await mainType(admin, order.product_id)), (n) => n + order.qty, { reason: "receive", stock_order_id: order.id });
     if ("error" in moved) {
       await admin.from("shop_stock_orders").update({ received_at: null }).eq("id", order.id);
       return fail(moved.error);

@@ -85,7 +85,7 @@ describe("the stock's route", () => {
 
   it("changes a count only where it still is what was read, and sets the status by the rule", () => {
     const SHELF = readFileSync(path.join(process.cwd(), "lib/shop/stockShelf.ts"), "utf8");
-    expect(ROUTE).toContain('moveShopCount(admin, order.product_id, order.variant_id, (n) => n + order.qty, { reason: "receive", stock_order_id: order.id })');
+    expect(ROUTE).toContain('moveShopCount(admin, order.product_id, order.variant_id ?? (await mainType(admin, order.product_id)), (n) => n + order.qty, { reason: "receive", stock_order_id: order.id })');
     expect(SHELF).toContain('write.is("quantity_available", null) : write.eq("quantity_available", was.quantity_available)');
     expect(SHELF).toContain("const status = statusAfter(was.inventory_status, count);");
   });
@@ -132,5 +132,40 @@ describe("what a piece sells for", () => {
       ["bracelet:black", 3499],
       ["bracelet:white", 2999],
     ]);
+  });
+});
+
+// His real pieces, 2026-12-23: a bracelet in Silver, Black and both; an icon in two kinds and the pair.
+describe("a piece with types", () => {
+  const read = (orders: Parameters<typeof stockFromRows>[0]["orders"] = []) =>
+    stockFromRows({
+      now: new Date("2026-12-23T12:00:00Z"),
+      products: [{ id: "bracelet", slug: "bracelet", title: "Bracelet", inventory_status: "special_order", quantity_available: null, price_cents: 2999 }],
+      variants: [
+        { id: "silver", product_id: "bracelet", label: "Silver", inventory_status: "special_order", quantity_available: null, active: true, price_cents: null, options: { Colour: "Silver" } },
+        { id: "both", product_id: "bracelet", label: "Bundle (Silver + Black)", inventory_status: "special_order", quantity_available: 1, active: true, price_cents: 5098, options: { Colour: "Both" }, media_id: "m4" },
+        { id: "black", product_id: "bracelet", label: "Black", inventory_status: "special_order", quantity_available: 0, active: true, price_cents: 2999, options: { Colour: "Black" } },
+        { id: "gold", product_id: "bracelet", label: "Gold", inventory_status: "special_order", quantity_available: 0, active: true, price_cents: null, options: { Colour: "Gold" } },
+      ],
+      media: [
+        { id: "m3", product_id: "bracelet", media_url: "/silver.png", sort_order: 3, option_value: { Colour: "Silver" } },
+        { id: "m1", product_id: "bracelet", media_url: "/black.png", sort_order: 0, is_primary: true, option_value: { Colour: "Black" } },
+        { id: "m4", product_id: "bracelet", media_url: "/both.png", sort_order: 4 },
+      ],
+      sold: [],
+      taken: [],
+      orders,
+      supplierCost: new Map([["bracelet", 700]]),
+      box: [],
+    }).pieces;
+
+  it("wears each type's own photo, and the listing's first where a type has none", () => {
+    expect(read().map((p) => p.photo)).toEqual(["/silver.png", "/both.png", "/black.png", "/black.png"]);
+  });
+
+  it("never lends the listing's cost to a type at a price of its own", () => {
+    expect(read().map((p) => p.unitCostCents)).toEqual([700, null, 700, 700]);
+    const bought = read([{ id: "o", product_id: "bracelet", variant_id: "both", qty: 2, paid_cents: 2600, ordered_at: "2026-12-20T00:00:00Z", received_at: null }]);
+    expect(bought.find((p) => p.variantId === "both")?.unitCostCents).toBe(1300);
   });
 });

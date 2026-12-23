@@ -91,3 +91,19 @@ describe("saving a change to the stock", () => {
     expect(readFileSync("components/admin/shop/pieces.tsx", "utf8")).toMatch(/<ToolbarButton touch disabled=\{act\.busy\} onClick=\{onEdit\}>/);
   });
 });
+
+// 2026-12-23: a buyer of a listing he then paused was in no list at all.
+describe("a piece taken off sale", () => {
+  const gone = { key: "lamp", productId: "lamp", variantId: null, title: "Lamp", label: null, photo: null, status: "special_order" as const, inStock: null, soldLast30: 1, waiting: 1, boxNeeds: 0, unitCostCents: null, offSale: true };
+
+  it("is still to buy for the buyer who waits, and says it is not on sale", () => {
+    const view = stockView([gone], []);
+    expect(view.buy.map((l) => [l.key, l.must])).toEqual([["lamp", 1]]);
+    expect(waitWords(view.buy[0])).toBe("1 buyer is waiting. Not on sale now");
+  });
+
+  it("is never one to fill the shelf with", () => {
+    expect(stockView([{ ...gone, waiting: 0 }], []).spare.lines).toEqual([]);
+    expect(shelfWords(gone)).toBe("Not on sale now");
+  });
+});

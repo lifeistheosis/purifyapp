@@ -57,7 +57,7 @@ export function StockBoard({ pieces, orders, act, onEdit }: { pieces: readonly S
     return (
       <PiecePanel
         key={`${r.id}-${full}`}
-        of={{ title: nameOf(p), photo: p.photo, under: l.waiting + l.boxNeeds > 0 ? waitWords(l) : shelfWords(p), priceCents: p.priceCents ?? null, costCents: p.unitCostCents }}
+        of={{ title: p.title, kind: p.label, photo: p.photo, under: l.waiting + l.boxNeeds > 0 ? waitWords(l) : shelfWords(p), priceCents: p.priceCents ?? null, costCents: p.unitCostCents }}
         lines={[l]}
         coming={onItsWay}
         act={act}
@@ -70,7 +70,7 @@ export function StockBoard({ pieces, orders, act, onEdit }: { pieces: readonly S
   const draw = (r: Row) => {
     const p = pieceOf(r.key);
     return (
-      <OpenRow key={r.id} words={{ lead: <Thumb src={p?.photo} size={52} />, title: p ? nameOf(p) : GONE, under: r.under, value: r.value, note: r.note }} open={open === r.id} shown={shown?.id === r.id} onToggle={() => setOpen(open === r.id ? null : r.id)}>
+      <OpenRow key={r.id} words={{ lead: <Thumb src={p?.photo} size={52} />, title: p?.title ?? GONE, kind: p?.label, under: r.under, value: r.value, note: r.note }} open={open === r.id} shown={shown?.id === r.id} onToggle={() => setOpen(open === r.id ? null : r.id)}>
         {panel(r, false)}
       </OpenRow>
     );
@@ -124,4 +124,3 @@ const EMPTY: Record<StockPlace, string> = {
   shelf: "Nothing is here. Every piece is bought when it sells.",
   sold: "None sold in the last 30 days.",
 };
-const nameOf = (p: Pick<StockPiece, "title" | "label">) => (p.label ? `${p.title}, ${p.label}` : p.title);
