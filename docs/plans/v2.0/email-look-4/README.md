@@ -8,7 +8,7 @@ Drawn 2026-12-08 by the arbiter. **Shipped the same day at his yes** ("yea ship 
 
 ## What changes, and why
 
-One look for all 34 emails, from all three builders: the account and shop emails (`lib/email/layout.ts`, `blocks.ts`), the list letters and his own (`kit.ts`, `kitLetters.ts`), and the welcome series with the fast's companion (`retention/look.ts`).
+One look for all 34 emails (35 with the priest's welcome, drawn 2026-12-23), from all three builders: the account and shop emails (`lib/email/layout.ts`, `blocks.ts`), the list letters and his own (`kit.ts`, `kitLetters.ts`), and the welcome series with the fast's companion (`retention/look.ts`).
 
 1. **The page is the letter.** No raised card on the page, no rule under the masthead. Why: fewer boxes, the words lead (his word, 2026-11-22: "I don't like the black box square design"). For the reader: nothing between them and what the email says.
 2. **The cross and Purify set to the start, what the email is about at the far end** ("Your account", "Purify Shop"). Why: the same masthead on every email, so each reads as Purify at a glance.

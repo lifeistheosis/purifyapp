@@ -90,6 +90,7 @@ export function emailSamples(site: string): EmailSample[] {
 
   // The account and the membership.
   add("Welcome", account.welcomeEmail());
+  add("A priest, verified", account.clergyVerifiedEmail({ rank: "priest" }));
   add("Plus is on", account.plusActiveEmail());
   add("Trial ending", account.trialEndingEmail({ endsOn: ends, store: "google" }));
   add("Card failed", account.paymentFailedEmail("stripe"));

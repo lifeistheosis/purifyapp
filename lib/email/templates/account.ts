@@ -1,5 +1,6 @@
 import { buildEmail, longDate, siteUrl as url, type EmailContent } from "./build";
 import { FIRST_WEEK_ASK } from "../retention/firstWeekWords";
+import type { ClergyRank } from "@/lib/profile/clergy";
 
 export { longDate, type EmailContent };
 
@@ -180,6 +181,28 @@ export function claimClosingEmail(opts: { dropTitle: string; closesAt: Date }): 
       "If you would like one, you can claim it from your account. If not, there is nothing to do.",
     ],
     action: { label: "Claim your box", href: url("/account/eikon-box") },
+  });
+}
+
+/**
+ * Verified as clergy by the team (his word, 2026-12-23: "it also sends them an email"; the pop-up's own words,
+ * components/community/ClergyWelcome.tsx). "Father, bless" is how an Orthodox Christian writes to a priest, and to a
+ * priest alone, so the others are welcomed without it. DRAWN FOR HIS YES: nothing sends it yet.
+ */
+export function clergyVerifiedEmail(opts: { rank: ClergyRank }): EmailContent {
+  const priest = opts.rank === "priest";
+  return build({
+    subject: "You are now verified on Purify",
+    heading: priest ? "Welcome, Father" : "Welcome",
+    image: { src: url("/email/clergy-seal.png"), alt: "The clergy seal, a white seal with a three-bar cross", width: 112, height: 112 },
+    paragraphs: [
+      ...(priest ? ["Father, bless."] : []),
+      `You are now a verified ${opts.rank} on Purify. The seal stands beside your name, so readers know who is speaking to them.`,
+      "In Ask a Priest you can answer readers' questions, and your answer stands first.",
+      "Please answer only when you have the time. Nothing is expected of you.",
+      "If you need anything, reply to this email. It reaches me.",
+    ],
+    action: { label: "Open Ask a Priest", href: url("/community") },
   });
 }
 

@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-23
 
+- 21:58 · Ven · "yes draw the priest pop-up and email": both drawn from the app's own parts, for his yes (`docs/plans/v2.1/priest-welcome/`). Shown and sent to nobody. At his yes they are wired to the moment he accepts someone, and Ask a Priest opens with the first priest.
 - 21:46 · Ven · A better onboarding for the coming update, to keep in mind. Six screens stand before a new reader prays or reads anything; the suggestion gives them something real first, and is drawn with the front page (`docs/plans/v2.1/talk-2026-12-23.md`, 15).
 - 21:41 · Ven · A new way of releasing: the website takes 2.1 to 2.5 one by one as each is done, he tests each on his phone, and the apps take them together as 2.5 (CLAUDE.md). Also: the February goal can move; Heart and Pray Together free, George and offline Plus's; he answers reports himself; no testers but him; a priest is about to join, and wants a welcome (pop-up, bell, email); the prayer rope's page should hold still on a phone. Found: accepting a priest tells them nothing today, and Ask a Priest is hidden until one has answered.
 - 21:37 · Ven · Talk first, everything that matters covered; then light work only. Nine things not yet talked through are listed in `docs/plans/v2.1/talk-2026-12-23.md`, 11: the goal of 28 February without 2.1, free or Plus, a priest, and who answers reports come first.
