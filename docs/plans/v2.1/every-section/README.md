@@ -16,7 +16,9 @@ Read from `docs/brand/design-kit.md`, `docs/brand/kit/tokens.css`, `app/globals.
 - Lora for most titles and for the reading, DM Sans for controls and labels.
 - Movement on the house curve, quick and quiet; still for readers who ask for less motion.
 
-## Five ways to refine it (proposed, for his yes)
+## Five ways to refine it
+
+His answers, 2026-12-23: 1, 2, 3 and 5 yes; 4 "maybe fine", so it is decided on the first still he sees.
 
 1. **Two fonts, two jobs.** Serif when the Church speaks: Scripture, prayers, hymns, the Fathers. Sans when Purify speaks: titles, buttons, labels. Today the titles mix the two: most are serif, while Chants and the Shop are sans. It also follows his taste ("I like the other fonts we use", 2026-11-30).
 2. **Art opens every section.** Prayers does it best today: one icon, one line of Scripture, one button. Most others open on a title and a search box.
