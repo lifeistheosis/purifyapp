@@ -164,7 +164,7 @@ export function ServiceHeader({
               type="button"
               onClick={() => setAbout(true)}
               aria-haspopup="dialog"
-              className="prayer-action tap-press md:hidden native-md-flex"
+              className="prayer-action tap-press"
             >
               <Info size={18} />
               <span>{t("chants.tab.about")}</span>
@@ -179,22 +179,16 @@ export function ServiceHeader({
         <p className="mt-3 font-sans text-caption text-paper/50">{t("prayers.reader.notInYourLanguage")}</p>
       ) : null}
 
+      {/* The words about the prayer, behind About on every screen (his note, 2026-12-23: on a computer it opened
+          nothing). A computer had them under the head as well, set to the left of a page that is centred, so they
+          stood there and in the window: once is enough, and the page is its name, one quiet line and Begin, as he
+          chose it (round 12, 4). */}
       {rule.intro ? (
-        <>
-          {/* A computer has the room: the words stand under the head. A
-              tablet in the apps keeps the phone's sheet. */}
-          <p
-            lang={contentLang} dir={textDir(contentLang)}
-            className="mt-8 hidden max-w-[60ch] text-start font-serif text-body leading-[1.75] text-paper/70 md:block native-md-hidden"
-          >
+        <Sheet open={about} onClose={() => setAbout(false)} title={t("prayers.reader.aboutThis")} desktop>
+          <p lang={contentLang} dir={textDir(contentLang)} className="font-serif text-body leading-[1.75] text-paper/80">
             {rule.intro}
           </p>
-          <Sheet open={about} onClose={() => setAbout(false)} title={t("prayers.reader.aboutThis")}>
-            <p lang={contentLang} dir={textDir(contentLang)} className="font-serif text-body leading-[1.75] text-paper/80">
-              {rule.intro}
-            </p>
-          </Sheet>
-        </>
+        </Sheet>
       ) : null}
     </header>
   );
