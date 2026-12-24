@@ -7,23 +7,25 @@
 //
 // One short loop of a single knot's travel, rendered once (scripts/rope/render.mjs): every knot keeps one twist, so the
 // rope moved on one knot is the picture it began as, and one loop serves any count and any skin. A tap plays the loop
-// once at one steady speed, a knot in half a second, one whole picture at a time, as the side view moves; quick taps
-// carry on from wherever the rope is. (It first laid the next picture over the last by how far between them the rope
-// stood, to smooth an eased slide's slow end; on a phone the near knots move far between two pictures, and the two
-// showed as two ropes parting and meeting on every tap: his report from a phone's browser, 2026-12-19, "a outer layer
-// of the rope gets removed or something whenever it moves".) With motion off the rope stands still and only the count
-// changes. The pictures are on a clear ground, so a background can stand behind them later (his word: Plus backgrounds,
+// once, setting off and coming to rest softly, as the side view moves; quick taps carry on from wherever the rope is.
+// Between two pictures the rope is drawn from the nearest of them slid along the rope's own line to where it is
+// (lib/prayers/ropeGlide.ts), so it moves on every frame of the screen, and one picture hands over to the next while both
+// stand in the same place. (It first laid the next picture over the last where they stood, and the two showed as two
+// ropes parting and meeting on every tap: his report from a phone's browser, 2026-12-19, "a outer layer of the rope gets
+// removed or something whenever it moves". From then until 2026-12-24 it showed one whole picture at a time, sixteen to a
+// knot, which stepped.) With motion off the rope stands still and only the count changes. The pictures are on a clear ground, so a background can stand behind them later (his word: Plus backgrounds,
 // "we will work on that later").
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 import { UP_CLOSE_FRAMES, UP_CLOSE_FRAMINGS, upCloseFrame, upCloseFraming, type UpCloseFraming } from "@/lib/prayers/rope";
+import { glide, upCloseStrips } from "@/lib/prayers/ropeGlide";
 
 import { RopeEndLamp } from "./RopeEndLamp";
 
-/** One knot's travel at the steady speed, the length of a tap's slide in the film he was shown (rope-up-close/in-use.mp4). */
-export const UP_CLOSE_SLIDE_MS = 500;
+/** How far between two pictures, as a share of the way, the first is shown alone and the second is; between, one hands over to the other. */
+const HAND_OVER = [0.3, 0.7] as const;
 
 type Picture = ImageBitmap | HTMLImageElement;
 
@@ -53,6 +55,7 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number; 
   const canvas = useRef<HTMLCanvasElement>(null);
   const pictures = useRef<Picture[] | null>(null);
   const at = useRef(travel);
+  const speed = useRef(0);
   const frame = useRef(0);
   // Where Purify's cross stands at the rope's end: on the knot in hand, raised clear of the tab bar where a short phone
   // keeps that knot at the bar's edge (measured when the rope ends).
@@ -74,11 +77,27 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number; 
     const all = pictures.current;
     const g = c?.getContext("2d");
     if (!c || !all || !g) return;
-    // The one picture nearest where the rope stands; never two at once.
-    const i = Math.round((((at.current % 1) + 1) % 1) * UP_CLOSE_FRAMES) % UP_CLOSE_FRAMES;
+    const p = (((at.current % 1) + 1) % 1) * UP_CLOSE_FRAMES;
+    const i = Math.floor(p);
+    const share = p - i;
     g.clearRect(0, 0, c.width, c.height);
-    g.drawImage(all[i], 0, 0, c.width, c.height);
-  }, []);
+    // Where the rope rests, and wherever a picture was taken, that picture as it is.
+    if (share < 0.001) {
+      g.drawImage(all[i % UP_CLOSE_FRAMES], 0, 0, c.width, c.height);
+      return;
+    }
+    // Between two: each slid along the rope to where the rope is, the first handing over to the second on the way.
+    const over = Math.min(1, Math.max(0, (share - HAND_OVER[0]) / (HAND_OVER[1] - HAND_OVER[0])));
+    const lay = (picture: Picture, by: number) => {
+      for (const [sx, sy, sw, sh, dx, dy, dw, dh] of upCloseStrips(framing, by)) g.drawImage(picture, sx, sy, sw, sh, dx, dy, dw, dh);
+    };
+    if (over < 1) lay(all[i], share / UP_CLOSE_FRAMES);
+    if (over > 0) {
+      g.globalAlpha = over;
+      lay(all[(i + 1) % UP_CLOSE_FRAMES], (share - 1) / UP_CLOSE_FRAMES);
+      g.globalAlpha = 1;
+    }
+  }, [framing]);
 
   // The loop's pictures, decoded once for this skin and framing, and let go when the view leaves.
   useEffect(() => {
@@ -103,21 +122,22 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number; 
     };
   }, [skin, framing, draw]);
 
-  // A tap: the rope slides on one knot at one steady speed, from wherever it stands; a long run of quick taps moves
-  // faster, still steadily, so the rope keeps up (as the side view's slide).
+  // A tap: the rope moves on one knot from wherever it stands and however fast it goes, and comes to rest softly on it
+  // (as the side view's).
   useEffect(() => {
     cancelAnimationFrame(frame.current);
     if (reduced) {
       at.current = travel;
+      speed.current = 0;
       draw();
       return;
     }
     let last = performance.now();
     const step = (now: number) => {
-      const left = travel - at.current;
-      const speed = Math.max(1, Math.ceil(left)) / UP_CLOSE_SLIDE_MS;
-      at.current = Math.min(travel, at.current + speed * (now - last));
-      last = now;
+      const on = glide(at.current, speed.current, travel, now - last);
+      at.current = on.at;
+      speed.current = on.speed;
+      last = Math.max(last, now);
       draw();
       if (at.current < travel) frame.current = requestAnimationFrame(step);
     };

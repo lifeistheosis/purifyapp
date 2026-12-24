@@ -3108,12 +3108,13 @@ html[data-reading-mode="parchment"] .tile-shade {
  background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--color-night) 70%, transparent) 62%, color-mix(in srgb, var(--color-night) 92%, transparent) 100%);
 }
 /* The prayer rope's hand light (components/prayers/PrayerRope.tsx; his yes of 2026-12-19, "beautiful"): the lit turn
-   of the rope shows only in a soft band on the hand's line, level with the count (--hand-y, measured by the screen;
-   the middle until it is), so a knot catches the light as it slides in and leaves it in shade. A soft pool, never
+   of the rope shows only in a soft band on the hand's line, level with the count, so a knot catches the light as it
+   slides in and leaves it in shade. The band is the box itself, 128px above the line and as much below it
+   (HAND_LIGHT_PX; the screen stands it there): the lit rope is drawn no larger than its light. A soft pool, never
    rays (CLAUDE.md, "No light rays"). */
 .rope-hand-light {
- -webkit-mask-image: linear-gradient(180deg, transparent calc(var(--hand-y, 50%) - 128px), rgb(0 0 0 / 0.15) calc(var(--hand-y, 50%) - 104px), rgb(0 0 0 / 0.5) calc(var(--hand-y, 50%) - 80px), rgb(0 0 0 / 0.85) calc(var(--hand-y, 50%) - 60px), #000 calc(var(--hand-y, 50%) - 40px), #000 calc(var(--hand-y, 50%) + 40px), rgb(0 0 0 / 0.85) calc(var(--hand-y, 50%) + 60px), rgb(0 0 0 / 0.5) calc(var(--hand-y, 50%) + 80px), rgb(0 0 0 / 0.15) calc(var(--hand-y, 50%) + 104px), transparent calc(var(--hand-y, 50%) + 128px));
- mask-image: linear-gradient(180deg, transparent calc(var(--hand-y, 50%) - 128px), rgb(0 0 0 / 0.15) calc(var(--hand-y, 50%) - 104px), rgb(0 0 0 / 0.5) calc(var(--hand-y, 50%) - 80px), rgb(0 0 0 / 0.85) calc(var(--hand-y, 50%) - 60px), #000 calc(var(--hand-y, 50%) - 40px), #000 calc(var(--hand-y, 50%) + 40px), rgb(0 0 0 / 0.85) calc(var(--hand-y, 50%) + 60px), rgb(0 0 0 / 0.5) calc(var(--hand-y, 50%) + 80px), rgb(0 0 0 / 0.15) calc(var(--hand-y, 50%) + 104px), transparent calc(var(--hand-y, 50%) + 128px));
+ -webkit-mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.15) 24px, rgb(0 0 0 / 0.5) 48px, rgb(0 0 0 / 0.85) 68px, #000 88px, #000 168px, rgb(0 0 0 / 0.85) 188px, rgb(0 0 0 / 0.5) 208px, rgb(0 0 0 / 0.15) 232px, transparent 256px);
+ mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.15) 24px, rgb(0 0 0 / 0.5) 48px, rgb(0 0 0 / 0.85) 68px, #000 88px, #000 168px, rgb(0 0 0 / 0.85) 188px, rgb(0 0 0 / 0.5) 208px, rgb(0 0 0 / 0.15) 232px, transparent 256px);
 }
 /* A tile whose picture is pale where a two-line name stands starts its shade higher (lib/prayers/iconCrops.ts,
    deepShade). "Learn to pray" breaks onto two lines on a 360 to 390px phone, and its first line stood on the three
@@ -13496,20 +13497,86 @@ html[data-look] .rule-complete-pool {
 .rope-island {
  --color-paper: #ffffff;
 }
+/* The rope's page holds still (his words on build 115, 2026-12-23 and 24: "I'm able to scroll up and down", "I'm able to
+   scroll down on the prayer rope section"; scripts/rope-still-walk.mjs). It is the screen under its bar and no more
+   (--rope-bar: the website's, or the phone app's with the status bar's room), and it keeps free at its foot what floats
+   there (--rope-foot: the tab bar, the player), so there is nothing to slide to and nothing on it stands behind a bar.
+   The wool and the dark go on to the screen's foot, under the tab bar. */
+.rope-page {
+ --rope-bar: 51px;
+ --rope-foot: calc(var(--now-playing-h) + var(--readings-flow-h));
+ height: calc(100vh - var(--rope-bar));
+ height: calc(100svh - var(--rope-bar));
+ padding-bottom: calc(var(--rope-foot) + 0.5rem);
+ overscroll-behavior: contain;
+ touch-action: pinch-zoom;
+}
+html.is-native .rope-page {
+ --rope-bar: calc(3rem + var(--inset-top));
+ --rope-foot: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h));
+}
+/* The page keeps that room itself, so the frame's own (.safe-pb) would only make it taller than the screen. */
+html.is-native .safe-pb:has(.rope-page) {
+ padding-bottom: 0;
+}
+/* The words, the count and the controls down one column, and the spaces between them: each as it was drawn (4rem, 2.5rem,
+   1.5rem, 3rem) where there is room, and all of them closing up together where there is not. */
+.rope-room {
+ height: 100%;
+ container: rope / size;
+}
+.rope-words {
+ display: grid;
+ height: 100%;
+ grid-template-columns: minmax(0, 1fr);
+ grid-template-rows: minmax(0.75rem, 4rem) auto minmax(0.5rem, 0.75rem) auto minmax(0.75rem, 2.5rem) auto minmax(0.375rem, 1.5rem) auto minmax(0.5rem, 3rem) auto minmax(0, 1fr);
+}
+.rope-words > [data-rope-name] { grid-row: 2; }
+.rope-words > [data-rope-prayer] { grid-row: 4; }
+.rope-words > [data-rope-count] { grid-row: 6; }
+.rope-words > [data-rope-hint] { grid-row: 8; }
+.rope-words > [data-rope-controls] { grid-row: 10; gap: 1rem; }
+/* A short screen, or one with the player open on it: the words a size smaller, and Pray with on one line, over the wool. */
+@container rope (max-height: 31rem) {
+ .rope-words > [data-rope-prayer] { font-size: 1.1875rem; line-height: 1.4; }
+ .rope-words > [data-rope-controls] { gap: 0.25rem; padding-inline-end: 0; }
+ .rope-number { font-size: 3.25rem; }
+}
+/* The smallest phones there are (320 by 568). */
+@container rope (max-height: 27rem) {
+ .rope-words > [data-rope-prayer] { font-size: 1.0625rem; line-height: 1.35; }
+ .rope-number { font-size: 2.5rem; }
+}
+/* Even so too much for the screen (the largest text on the smallest phone): the page may be drawn up, so nothing is out of
+   reach. The screen says so itself (useRoomToSpare). */
+.rope-page[data-rope-over] {
+ overflow-y: auto;
+ touch-action: pan-y pinch-zoom;
+}
+.rope-page[data-rope-over] .rope-words > [data-rope-controls] {
+ padding-bottom: calc(var(--rope-foot) + 1rem);
+}
+/* On the website the footer waits on every other page: under a finger the rope has the whole screen. */
+@media (max-width: 47.99rem), (hover: none) {
+ main:has(.rope-page) ~ [data-app-chrome] footer { display: none; }
+}
 /* The rope's page on a computer (his yes of 2026-12-19 to docs/plans/v2.1/rope-arc/desktop.jpg): the words and the
    rope stand together in the middle of the window under the menu bar, the count at its middle; the rope, half as large
    again (lib/prayers/rope.ts, ARC_COMPUTER), stands beside the column of words and never under it, so the words need
    no halo there (the overseer's note: on the plain dark ground it showed as faint boxes); its ends fade into the dark
    at the window's top and foot. The column starts so that the words and the rope together sit in the middle. */
 @media (min-width: 48rem) {
+ .rope-page {
+  --rope-bar: 73px;
+ }
+ /* The column in the middle of the room, as the computer's still has it. */
+ .rope-words {
+  align-content: center;
+  grid-template-rows: minmax(0, 2.5rem) auto 0.75rem auto minmax(0.75rem, 2.5rem) auto minmax(0.5rem, 1.5rem) auto minmax(0.75rem, 3rem) auto;
+ }
  [data-rope-look="side"] {
   --rope-column: max(2rem, 50vw - 406px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: calc(100svh - 73px);
   padding-inline-start: var(--rope-column);
-  padding-block: 2rem 3rem;
  }
  [data-rope-look="side"] [data-rope-arc] {
   inset-inline-start: calc(var(--rope-column) + 350px);
@@ -13524,6 +13591,24 @@ html[data-look] .rule-complete-pool {
  [data-rope-look="side"] .doctrine-shadow,
  html[data-reading-mode="parchment"] [data-rope-look="side"] .doctrine-shadow {
   text-shadow: none;
+ }
+}
+/* A computer, with a mouse: a window tall at least, the footer under it, as every page of the website there. */
+@media (min-width: 48rem) and (hover: hover) {
+ html:not(.is-native) .rope-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: auto;
+  min-height: calc(100svh - var(--rope-bar));
+  padding-block: 2rem 3rem;
+ }
+ html:not(.is-native) .rope-room {
+  height: auto;
+  container-type: normal;
+ }
+ html:not(.is-native) .rope-words {
+  height: auto;
  }
 }
 /* The words and the controls alike stand on the halo there (rope-up-close.md, choice 5), on Light too: the island is
@@ -14624,6 +14709,11 @@ html[data-look]:not([data-look="nightsky"], [data-look="linen"]) .pill-fade {
    weight. lib/ui/__tests__/noRoomOutsideReading.test.ts holds it. */
 html:is([data-look], [data-candle-season]):has([data-no-room]) body::before,
 html[data-look]:has([data-no-room]) body::after {
+ display: none;
+}
+/* The rope's page is a dark island from bar to foot and holds still, so nothing on it can be brought up clear of a look's
+   foot: there the foot stands down too, and Your rope is never under it. */
+html[data-look]:has(.rope-page) body::after {
  display: none;
 }
 /* So the running line over the reader's pill stands clear of the words under

@@ -103,6 +103,21 @@ window.__frame = (t) => { place(t); renderer.render(scene, cam); };
 cam.updateMatrixWorld();
 const at = hand.clone().project(cam);
 window.__hand = { x: Math.round(((at.x + 1) / 2) * W), y: Math.round(((1 - at.y) / 2) * H) };
+// The rope's line on the screen, a point every eighth of a knot from below the picture's foot, up over the top and down to
+// where it leaves by the right edge: its middle in the picture's pixels and how far from the eye it is. The app glides each
+// picture along this line between two of them (lib/prayers/ropeGlide.ts), so the rope moves on every frame of the screen.
+window.__path = (() => {
+  const from = -2, step = 0.125, x = [], y = [], d = [];
+  for (let k = from; ; k += step) {
+    const u = mid + (k * STEP) / L;
+    if (u > 0.997) break;
+    const p = curve.getPointAt(u), s = p.clone().project(cam);
+    const at = { x: ((s.x + 1) / 2) * W, y: ((1 - s.y) / 2) * H };
+    x.push(+at.x.toFixed(1)); y.push(+at.y.toFixed(1)); d.push(+(-p.clone().applyMatrix4(cam.matrixWorldInverse).z).toFixed(3));
+    if (at.x > W * 1.25) break;
+  }
+  return { from, step, x, y, d };
+})();
 window.__frame(0);
 window.__done = true;
 </script></body></html>
