@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
+- 17:40 · Ven · Offered to do Google Play's searches by hand each week for the leaderboard, by pictures or through our extension (note 36).
 - 17:38 · Ven · Noted: a leaderboard of the apps in our niche, in the admin (note 36), with a first look at our places on the App Store.
 - 17:34 · Ven · Named: **the Herald system** (Herald outline, Herald notifier), and to be upgraded (note 35).
 - 17:18 · Ven · Asked for a name for all that tells readers what is new in an update (note 34); "the Herald" suggested, his choice awaited.
