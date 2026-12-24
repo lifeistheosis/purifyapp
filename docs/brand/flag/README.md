@@ -39,6 +39,14 @@ A country is one line of colours in `draw.py` (`LOOKS`). Countries with the same
 
 Every quotation was checked word for word against `data/bible`. The Psalms are numbered as our Bible numbers them.
 
+## Other bodies for the universal flag, to choose from
+
+His question, 2026-12-24: "is the eagle universal? can we try a globe design or something? (just to see other variant desings". It is not, fully: the two-headed eagle is the imperial sign of Byzantium, and of the Greek and Slavic lands after it. What belongs to every Orthodox Christian is the Cross and the Name, so these keep the Cross, its shield and coal, the Name and the thirteen stars, and change only what stands behind (`variants/`, drawn by `variants.py`). None is chosen yet.
+
+- **The globe.** The world as it is seen from above Jerusalem, the shield standing where the Cross stood: "he has wrought salvation in the midst of the earth" (Psalm 73:12). The ring is "the ends of the world" (Psalm 18:4). Clear at a glance; but the Americas are on its far side, a coast is hard to sew, and a globe can look like an organisation's sign. Land: Natural Earth, public domain.
+- **The seraph.** Six wings round the Cross, two above, two that fly, two below (Isaiah 6:2), four feathers to a wing: the twenty-four elders round the throne (Revelation 4:4). It is Purify's own chapter: a seraph brought the coal to Isaiah's lips (6:6-7), and their song is "the whole earth is full of his glory" (6:3). The six-winged seraph stands on the altar fans of Orthodox churches in every land.
+- **The tree of life.** The Cross on the steps of Golgotha, and from its foot a branch on either side with twelve leaves: "twelve manner of fruits ... and the leaves of the tree were for the healing of the nations" (Revelation 22:2). The three steps: faith, hope, charity (1 Corinthians 13:13).
+
 ## Before one is used
 
 - **A priest reads the meanings** before a flag is printed, posted or sold. The Church has no official key to a flag: these are put together from Scripture and tradition, and some (the seven marks, the four points) are Purify's own way of remembering what they name.
