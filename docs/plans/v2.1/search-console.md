@@ -177,7 +177,60 @@ were shown at least once, 1,820 never.**
 - **The Bible is two thirds of them and the least of the worry.** Its text stands on
   thousands of sites; what is ours there is the Fathers' notes beside it.
 - **Worth winning:** the saints' pages, the Fathers' works, theology and prayers.
-- **The shop is new, not refused.** It opened to Google on 20 December. All 22 pages
-  read on the live site today: each answers, names itself, and shuts nobody out. He is
-  asked to add `/shop` to the pages he asks Google to read.
+- **The shop.** Written here first as "new, not refused", and wrong: its pages answer,
+  but Google finds nothing in them. See the next section.
 - "Failed" beside the 925 is no fault, and "Validate fix" there does nothing useful.
+
+## The lists inside the rows, 2026-12-24
+
+He sent both. They change the picture.
+
+**"Crawled, currently not indexed", 738:** only **303 are pages of ours**, 264 chapters of
+the Bible and **39 others**. The other 435 are not pages: 154 links of the calendar's days
+and months, 132 script files, 48 old searches (`/bible?q=`), 36 sign-in links, and
+pictures and timing files.
+
+**"Not found", 80:** 70 are script files of past updates; 4 answer again (the campaigns,
+St Theophilus); 5 are nothing (`/$`, `/mo`, `/kitchen/new` and two addresses that were never
+pages). **One is real:** `/saints/nektarios-of-aegina/apolytikion-and-the-rule-of-life`, a
+page that was taken down and that Google still asks for (22 December).
+
+Tried and ruled out: the 39 answer, weigh and load like the pages Google shows, and a page
+keeps its words when its old script files are gone (four pages, on the live site).
+
+### What is wrong, in order
+
+1. **Google cannot see the shop.** Its pieces are fetched from `/api/shop/catalog/`, and our
+   `robots.txt` shuts all of `/api/`. Drawn with that shut, every product says "We couldn't
+   reach the shop. Check your connection and try again.", and the page itself holds 7 to 18
+   words, no price and no facts for search engines. Shoppers see it whole. Until it is
+   mended he does not ask Google to read `/shop`. The mend: open `/api/shop/catalog/` alone
+   in `robots.txt`, and write each piece's name, price, words and picture into the page on
+   the website, with the product facts search engines read.
+2. **Our sitemap says every page changed today.** All 2,501 carry the moment of the last
+   update (`app/sitemap.ts`, `now`). Google: it "uses the lastmod value if it's consistently
+   and verifiably accurate". Ours is not, so nothing tells it which pages are new: 38 of the
+   39 were last read before 2.0 came to the website on 28 November, some in July. The mend:
+   each page's own date, kept in a file that changes only when the page's words do.
+3. **The calendar is handed over empty.** One word outside the menus; the feast, the fast and
+   the month are drawn in the browser. The mend: today's feast, fast and readings in the page
+   itself.
+4. **Dead ends.** Sign-in links, old searches and the calendar's day and month links are read
+   again and again. The mend: `robots.txt` shuts `/signin`, `/bible?q=` and `/calendar?`, and
+   St Nektarios's old page leads to his own.
+
+All four are small to medium and safe: nothing a reader sees changes, and the apps are not
+touched (their export has no search data).
+
+### An idea it gives
+
+**A page for each day of the year** ("January 7"): its saints, feast, fast and readings. The
+Orthodox calendar is one of the three great searches, and today every day of ours counts as
+one page, the calendar's. What such a page would say stands in our data already.
+
+### For the 39, after the mends
+
+Ask Google to read again, about ten a day, the ones people search for: the papacy, the
+filioque, penal substitution, theology, apologetics, St Paul, St John the Theologian, St
+Anthony, St Cyprian, St Paisios, Chalcedon, On the Incarnation. The Divine Liturgy was read
+on 22 December and passed over as it stands, so it wants work, not asking.
