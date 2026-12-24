@@ -136,7 +136,16 @@ describe("the one search", () => {
       ["Mina", "menas-of-egypt"],
       ["Nina", "nino-of-georgia"],
     ];
-    for (const [name, slug] of by) for (const q of [name, `St ${name}`, `Saint ${name}`]) expect(rank(prepared, q).map((r) => r.id), q).toContain(`saint-${slug}`);
+    const patrons = patronList((profiledSaints as { slug: string; name: string }[]).map((s) => ({ slug: s.slug, name: s.name })));
+    for (const [name, slug] of by) {
+      for (const q of [name, `St ${name}`, `Saint ${name}`]) {
+        expect(rank(prepared, q).map((r) => r.id), q).toContain(`saint-${slug}`);
+        // The patron chooser, the shop's ask and the name day's box know them as well.
+        if (slug !== "theotokos") expect(findPatrons(patrons, q).map((p) => p.slug), q).toContain(slug);
+        expect(findSaints(q, 50).map((s) => s.slug), q).toContain(slug);
+        expect(findFeasts(saintFeasts(), q, 50).map((f) => f.slug), q).toContain(slug);
+      }
+    }
     // Never linked in a text: St. John of Tobolsk had the same name.
     expect(formsFor({ slug: "john-of-shanghai", name: "St. John of Shanghai and San Francisco" })).not.toContain("John Maximovitch");
   });
