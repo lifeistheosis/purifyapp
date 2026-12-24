@@ -37,7 +37,7 @@
 // so); on a computer the rope is down the side and Look is not offered. Over the wool the page is a dark island on every
 // palette, its words on the app's own halo (doctrine-shadow).
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { T } from "@/components/i18n/T";
@@ -268,13 +268,15 @@ function RopeEndLines() {
 /**
  * Where the knot in hand stands: level with the count (the fixed still, 4679dc5be), measured from the top of the
  * rope's section. The count moves when the prayer's words wrap otherwise (another prayer, another language, the
- * face arriving), so it is measured again whenever the section or the words around the count change size.
+ * face arriving), so it is measured again whenever the section or the words around the count change size. The first time
+ * is before the page is painted: a frame later, the band of the hand's light stood at the middle and then jumped 126px to
+ * the count as the page came in (the gate for build 116).
  */
 type ElementRef = RefObject<HTMLElement | null>;
 
 function useHandLine(section: ElementRef, mark: ElementRef): number | null {
   const [y, setY] = useState<number | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const s = section.current;
     const m = mark.current;
     if (!s || !m) return;
@@ -299,7 +301,7 @@ function useHandLine(section: ElementRef, mark: ElementRef): number | null {
  * (.rope-page[data-rope-over]).
  */
 function useRoomToSpare(section: ElementRef) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const s = section.current;
     const words = s?.querySelector<HTMLElement>(".rope-words");
     const last = words?.querySelector<HTMLElement>("[data-rope-controls]");

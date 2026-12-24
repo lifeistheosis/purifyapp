@@ -209,6 +209,9 @@ describe("the rope is drawn from frames rendered once", () => {
   it("holds the knot in hand level with the count, in the light of the fixed still", () => {
     // The hand's line is the count's middle, measured again when the words around it change size.
     expect(screen).toContain("const handY = useHandLine(section, countLine);");
+    // Found before the page is painted, so the rope is never seen at the middle first (the gate for build 116).
+    expect(screen).toMatch(/function useHandLine\([\s\S]{0,140}useLayoutEffect\(\(\) => \{/);
+    expect(screen).toMatch(/function useRoomToSpare\([\s\S]{0,60}useLayoutEffect\(\(\) => \{/);
     expect(screen).toContain('<p ref={countLine} data-rope-count="" className="pe-24 font-sans text-paper" aria-live="polite">');
     expect(screen).toContain("setY(Math.round(a.top - b.top + a.height / 2));");
     expect(screen).toContain("const hy = hand.current ?? height / 2;");
