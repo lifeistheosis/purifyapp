@@ -7045,7 +7045,7 @@ await section(44, async () => {
   const walked = await page.evaluate(() => {
     let flow = null;
     try {
-      flow = JSON.parse(sessionStorage.getItem("purify:readings.flow") ?? "null");
+      flow = JSON.parse(sessionStorage.getItem("purify:readings.walk") ?? "null");
     } catch {
       /* none */
     }
