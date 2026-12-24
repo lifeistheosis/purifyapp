@@ -127,7 +127,7 @@ def plain():
     k = 2.42
     place = lambda g: A.translate(A.scale(g, k, k, origin=(0, 99)), 0, -99)
     hold = place(unary_union([RIM, HOLD.buffer(-31, join_style=2).difference(D.CROSS)]))
-    return [hold, *words((1065, -300), (1065, 300), 1.75)], [place(D.COAL)]  # no frame: a white sheet, a black frame and a Cross is a death notice in Greece and the Balkans
+    return [hold, *words((1065, -300), (1065, 300), 1.75)], []  # no frame: a white sheet, a black frame and a Cross is a death notice in Greece and the Balkans
 
 
 # ── the globe again: every land in one round world, Jerusalem under the coal, the Name in the flag's four corners ──
@@ -197,7 +197,7 @@ def world(land):
     R, y, k, m = 868, 89, 1.34, 262; W, H = 1500 / SCALE, 900 / SCALE; disc = lambda r: Point(0, y).buffer(r, 256)
     earth = A.translate(lands(land, R * 1.1), 0, y - round_map(0, JERUSALEM[1], R * 1.1)[1]).intersection(disc(R - 3))
     put = lambda g: A.translate(A.scale(g, k, k, origin=(0, D.COAL.centroid.y)), 0, y - D.COAL.centroid.y)
-    hold, rim, cross, coal = put(HOLD), put(RIM), put(D.CROSS), put(D.COAL); inner = hold.buffer(-20 * k, join_style=2); edge = hold.buffer(14, join_style=1); glass = inner.buffer(-14, join_style=2)
+    hold, rim, cross = put(HOLD), put(RIM), put(D.CROSS); inner = hold.buffer(-20 * k, join_style=2); edge = hold.buffer(14, join_style=1); glass = inner.buffer(-14, join_style=2)
     far = unary_union([p for p in polygons(earth.difference(edge)) if p.area > (900 if p.distance(edge) < 1 else 60)])
     crumbs = [p for p in polygons(far.difference(far.buffer(-7).buffer(7.5))) if p.distance(edge) < 1 and p.area < 600]  # the slivers a coast leaves along the shield
     far = far.difference(unary_union(crumbs).buffer(.4))
@@ -208,7 +208,7 @@ def world(land):
         name.append(A.translate(g, m - W - a if sx < 0 else W - m - c, m - H - b if sy < 0 else H - m - d))
     eight = stars(R + 130, y, 122, 42, 74); five = [D.star(s.centroid.x, s.centroid.y, 80 if i == 6 else 47, 5, .382) for i, s in enumerate(eight)]
     lines = lambda halo: unary_union([rim, disc(R + 26).difference(disc(R + 14)), *name, *halo])
-    return dict(sea=disc(R), far=far, inner=inner, glass=glass, near=near, eight=lines(eight), five=lines(five), cross=cross.difference(coal), coal=coal)
+    return dict(sea=disc(R), far=far, inner=inner, glass=glass, near=near, eight=lines(eight), five=lines(five), cross=cross)
 
 
 GLOBES = {  # the ground, the sea, the lands, the shield, the lands seen through it, the lines and letters
@@ -230,7 +230,7 @@ def globes(folder, land):
     g = world(land)
     for kind, (ground, sea, far, shield, near, ink) in GLOBES.items():
         light = ground == D.WHITE  # on a white flag the shield keeps its white line inside the rim
-        layers = [(sea, g["sea"]), (far, g["far"]), (D.WHITE if light else shield, g["inner"]), (shield, g["glass"]), (near, g["near"]), (ink, g["five" if kind == "america" else "eight"]), (D.WHITE, g["cross"]), (D.RED, g["coal"])]
+        layers = [(sea, g["sea"]), (far, g["far"]), (D.WHITE if light else shield, g["inner"]), (shield, g["glass"]), (near, g["near"]), (ink, g["five" if kind == "america" else "eight"]), (D.WHITE, g["cross"])]
         body = "".join(f'<path fill="{c}" d="{D.d(s.simplify(.02))}"/>' for c, s in layers)
         path = f"{folder}/variants/{kind}.svg" if kind == "universal-globe" else f"{folder}/globe/{kind}.svg"
         open(path, "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3000 1800" width="3000" height="1800"><rect width="3000" height="1800" fill="{ground}"/><g transform="translate(1500 900) scale({SCALE})" fill-rule="evenodd">{body}</g></svg>')
