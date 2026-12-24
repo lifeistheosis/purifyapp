@@ -61,3 +61,19 @@ it from Prayers moves nothing; its 18 screens measured with nothing failed; 6,00
 its own. Left of the motion notes, both on GitHub's machines each time and never here: Prayers' "The Hours", and the Acts
 plan's "Every day of the plan", whose long list opens at once on a slow processor (69% of it in one frame). The second is
 worth a look with 2.2's work: a very slow phone may see it.
+
+## Discover in its own pictures, after build 116
+
+Run 51684064638 (`gate/discover-117`, the tree `37d28019c`; `docs/plans/v2.1/discover-pictures.md`):
+
+- **Tests**: 18,347 passed, none failed.
+- **The walk**: sections 1 to 60 as on build 116's code, the same six known lines and no other. Discover's own: every
+  tile's name and line whole at 360 and 390px in the 21 languages, as drawn here and as Android draws them; all 22 lines
+  in Greek; and the lines for everyone but a reader who said Practicing, for whom they are gone from the first paint.
+- **Measured**: 18 screens of 18 clean in English and in Arabic, on the dark palettes and on Light.
+- **Motion**: nothing new. On Discover, the Plus window's one note with less motion, as before this change.
+- **Taps**: the third list, in English and in Arabic, still running as this was written.
+
+**The website, rehearsed** (`b12b4044f`, built in a copy with the shop on): Discover on a phone and a computer, for a
+stranger and for an Orthodox reader, right from its first frame with nothing moving and no error; its twelve pictures
+145 KB together; Googlebot is given the lines. The calendar, the shop and the invitation walked again: all well.
