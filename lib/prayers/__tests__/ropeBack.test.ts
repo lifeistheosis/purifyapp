@@ -395,7 +395,7 @@ describe("the rope's page holds still (his words on build 115)", () => {
   it("is the screen under its bar and no more, with the room of what floats at its foot kept inside it", () => {
     expect(page).toMatch(/\.rope-page \{\s*--rope-bar: 51px;[^}]*height: calc\(100svh - var\(--rope-bar\)\);\s*padding-bottom: calc\(var\(--rope-foot\) \+ 0\.5rem\);/);
     expect(page).toMatch(/html\.is-native \.rope-page \{\s*--rope-bar: calc\(3rem \+ var\(--inset-top\)\);\s*--rope-foot: calc\(var\(--inset-bottom\) \+ var\(--tab-bar-h\) \+ var\(--now-playing-h\) \+ var\(--readings-flow-h\)\);/);
-    expect(page).toMatch(/html\.is-native \.safe-pb:has\(\.rope-page\) \{\s*padding-bottom: 0;/);
+    expect(page).toMatch(/html\.is-native \.safe-pb:has\(\.rope-page\),[^{]*\{\s*padding-bottom: 0;/);
     expect(screen).not.toMatch(/min-h-\[calc\(100svh/);
   });
 
@@ -409,6 +409,9 @@ describe("the rope's page holds still (his words on build 115)", () => {
     expect(page).toContain("grid-template-rows: minmax(0.75rem, 4rem) auto minmax(0.5rem, 0.75rem) auto minmax(0.75rem, 2.5rem) auto minmax(0.375rem, 1.5rem) auto minmax(0.5rem, 3rem) auto minmax(0, 1fr);");
     expect(page).toContain("@container rope (max-height: 31rem)");
     expect(css).toMatch(/html\[data-look\]:has\(\.rope-page\) body::after \{\s*display: none;/);
+    // And neither does the room a look keeps for that picture: it is outweighed, wherever it stands in the sheet. With a
+    // theme on, the page was still 256px taller than the screen (the gate for build 116, 2026-12-24).
+    expect(css).toMatch(/html\.is-native \.safe-pb:has\(\.rope-page\),\s*html\.is-native\[data-look\]:has\(\.rope-page\) \.safe-pb:not\(\[data-foot-bar\]\):has\(\.rope-page\) \{\s*padding-bottom: 0;/);
     // On the website the footer waits on every other page.
     expect(page).toMatch(/@media \(max-width: 47\.99rem\), \(hover: none\) \{\s*main:has\(\.rope-page\) ~ \[data-app-chrome\] footer \{ display: none; \}/);
   });

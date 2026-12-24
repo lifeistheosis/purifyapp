@@ -13515,8 +13515,11 @@ html.is-native .rope-page {
  --rope-bar: calc(3rem + var(--inset-top));
  --rope-foot: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h));
 }
-/* The page keeps that room itself, so the frame's own (.safe-pb) would only make it taller than the screen. */
-html.is-native .safe-pb:has(.rope-page) {
+/* The page keeps that room itself, so the frame's own (.safe-pb) would only make it taller than the screen; and so would
+   the room a look gives its picture at the foot (256px and more, the rule after the looks'), which stands down here with
+   the picture. Named twice over so it outweighs that rule wherever it stands: with a theme on, the page still slid. */
+html.is-native .safe-pb:has(.rope-page),
+html.is-native[data-look]:has(.rope-page) .safe-pb:not([data-foot-bar]):has(.rope-page) {
  padding-bottom: 0;
 }
 /* The words, the count and the controls down one column, and the spaces between them: each as it was drawn (4rem, 2.5rem,
