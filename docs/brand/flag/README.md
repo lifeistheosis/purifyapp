@@ -1,5 +1,7 @@
 # Purify's flags
 
+**On hold since 2026-12-24**, at his word ("back to v2.1", and this put on hold "or make it into a new chat"). Finished: the square logo (`logo/purify-square-black.png`, and white) and ten globe flags (`globe/`). To pick it up, in this chat or a new one, this page is all that is needed. Left to do: he has not answered whether the globe flags are drawn again to match the logo (no circle, the bigger map); a priest reads the meanings before anything is printed, posted or sold; and the profile pictures change on every platform on the same day.
+
 Ven's words, 2026-12-24: "make a American version and then make a universal version. also everything in our flags must have a symbolic reference to our views takes and tradition (orthodoxy) (Christ) (etc) every single detail", "remember our motto we agree with is Jesus First Nation Second", "make different country variants", "can you stay consistent with that shield design that stays around the cross", "keep the ic xc nika the same I guess on[ly] change the colors."
 
 **The motto is the drawing.** The drawing is Christ's and is the same on every flag; a nation gives its colours to it, and nothing else. One exception: America's stars keep their five points. (An earlier set gave each country a sign of its own under the wings, commit `47893b0a6`; he chose the one drawing.)

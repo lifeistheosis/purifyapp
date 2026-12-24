@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
+- 13:44 · Ven · The flags and the logo are on hold; back to 2.1. Kept on one page for any chat to pick up (`docs/brand/flag/README.md`). No new chat was started.
 - 02:31 · Ven · "no red dots from now on": the coal is off the logo and the globe flags, and it is a rule (CLAUDE.md, "No red dots").
 - 02:30 · Ven · Chose the square logo: "2 but bigger zoomed in map", Purify's Cross over the world with no circle (`docs/brand/flag/logo/purify-square-black.png`). On no account yet.
 - 02:25 · Ven · "I just don't like a circular design", of the logo. Four with no circle drawn to choose from (`docs/brand/flag/logo/choices-no-circle.png`).
