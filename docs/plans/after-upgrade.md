@@ -2,6 +2,8 @@
 
 Talked through with him on 2026-12-23 in the overseer's chat, planning only. His word on it: "These are perfect ... save all this. This is all good. We will talk on that later." Nothing here has started, and each step still waits for his go. The live figures behind it (members, the bank, cancellations) went to him in the chat and are kept out of this file, since the repository is public; `node scripts/owner-report.mjs` gives them fresh. The goal it serves: `docs/plans/goal-5k.md`.
 
+**When he upgrades** (his word, 2026-12-24): "im only upgrading once we have planned everything. so lets continue planning". What is still open: `v2.1/talk-2026-12-23.md`, 16.
+
 ## What was found
 
 - **The founding membership is built and switched off.** Plus for life, $249 for the first 20 people, then $299 (`lib/premium/lifetime.ts`). Its SQL is on main; `https://purifyapp.net/api/plus-life` answered `"open": false` on 2026-12-23, so the pricing page does not show it. The switch is `PLUS_LIFETIME_OPEN=1` on Render, his alone; the other switches are in `docs/plans/v2.0/founding-lifetime.md`.
