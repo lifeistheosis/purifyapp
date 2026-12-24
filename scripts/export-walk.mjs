@@ -1394,11 +1394,14 @@ await section(20, async () => {
   // sentence, the History band and the reading-room card left the screen;
   // the search field and the Reading and Walkthroughs tiles came.
   // 2.1 (the fifty, 10): the search field left Discover; the bar's search is its one search.
-  // 2.1 (round 12, 2): the doors are tiles and the newcomer's two are rows, all by name alone.
+  // 2.1: the doors are tiles, each its name and, for a reader who has not said they are Orthodox, its line.
   const discover = await read(page, "/discover/", [
     "discover.tile.saints", "discover.tile.reading", "discover.tile.history", "discover.tile.councils",
     "discover.tile.theology", "discover.tile.calendar", "nav.discoverMenu.walkthroughs", "discover.tile.start",
     "discover.tile.parishes", "nav.shop", "nav.community",
+    "discover.tile.saintsBlurb", "discover.tile.readingBlurb", "discover.tile.historyBlurb", "discover.tile.councilsBlurb",
+    "discover.tile.theologyBlurb", "discover.tile.chantsBlurb", "discover.tile.calendarBlurb", "discover.tile.walkthroughsBlurb",
+    "discover.tile.startBlurb", "discover.tile.parishesBlurb", "community.subtitle",
   ]);
   must(discover.of >= 11 && discover.greek.length === discover.of, `Discover: ${discover.greek.length} of ${discover.of} lines are in Greek`);
   must(discover.english.length === 0, `and none is still in English${discover.english.length ? ": " + discover.english.join(", ") : ""}`);
@@ -7076,9 +7079,10 @@ await section(44, async () => {
 // had 166 of its 252 lines cut (twelve bands in 21 languages) at 360px or
 // 390px, eight of the twelve English ones among them. The lines are written
 // to fit now (components/mobile/DiscoverMobile.tsx and the catalogs). This
-// opens Discover on a phone set to each language and reads every band's line
-// at 360px and 390px: a NO for any line whose words run taller than the box
-// that shows them.
+// opens Discover on a phone set to each language and reads every line at 360px
+// and 390px: a NO for any line whose words run taller than the box that shows
+// them. The lines stand under the tiles since 2.1, for every reader but one who
+// has said they are Orthodox; the end of the section reads that too.
 //
 // Each width is read twice, as this Chromium draws the page and as Android
 // does. next/font stands a local Arial or Times New Roman in for each font
@@ -7102,11 +7106,11 @@ await section(45, async () => {
     .map((code) => [code, PHONE[code] ?? code, named.of(code) ?? code]);
   const words = (code) => JSON.parse(fs.readFileSync(path.resolve(`lib/i18n/messages/${code}.json`), "utf8"));
   const en = words("en");
-  // 2.1 (round 12, 2): the first screen is the tiles, each its picture and its name, and the
+  // 2.1: the first screen is the tiles, each its picture, its name and its line, and the
   // bands stand in Arrange sections' list. Each is read as a phone shows it. Until this, the
   // bands were found as `li > a[href]`: from 2.0 that was the computer's grid, hidden on a
   // phone and so never cut, while the phone's own list (`li > div > a`) went unread.
-  // Every tile's name, whole: inside its tile, and no word wider than its box.
+  // Every tile's name and line, whole: the name inside its tile, no word wider than its box, no line clamped.
   const names = (page) =>
     page.evaluate(() =>
       [...document.querySelectorAll("[data-door-tiles] > [data-door]")].map((li) => {
@@ -7114,7 +7118,9 @@ await section(45, async () => {
         const name = li.querySelector("[data-tile-name]");
         const r = name?.getBoundingClientRect();
         const whole = !!box && !!r && box.width > 0 && r.width > 0 && r.top >= box.top + 2 && r.left >= box.left + 1.5 && r.right <= box.right - 1.5 && name.scrollWidth <= name.clientWidth + 1;
-        return { href: li.dataset.door ?? "", text: (name?.textContent ?? "").trim(), cut: !whole };
+        const line = li.querySelector("[data-door-line]");
+        const lineWhole = !!line && !!line.textContent.trim() && line.scrollWidth <= line.clientWidth + 1 && line.scrollHeight <= line.clientHeight + 1;
+        return { href: li.dataset.door ?? "", text: (whole ? line?.textContent || "no line" : (name?.textContent ?? "")).trim(), cut: !whole || !lineWhole };
       }),
     );
   // Every band's name in the list, whole and alone: in Arrange sections a band carries no line since
@@ -7180,8 +7186,8 @@ await section(45, async () => {
     };
     const tiles = await both("[data-door-tiles]", names, "tiles");
     must(
-      ready && tiles.most >= 10 && stuck === 0 && tiles.cut.length === 0,
-      `${name}: every tile's name is whole at 360px and 390px, as drawn here and as Android draws it (${tiles.most} tiles)${ready ? "" : `; Discover never came up in ${name}`}${stuck ? `; ${stuck} kept a stand-in font` : ""}${tiles.cut.length ? `; cut: ${tiles.cut.join("; ")}` : ""}`,
+      ready && tiles.most >= 11 && stuck === 0 && tiles.cut.length === 0,
+      `${name}: every tile's name and line is whole at 360px and 390px, as drawn here and as Android draws it (${tiles.most} tiles)${ready ? "" : `; Discover never came up in ${name}`}${stuck ? `; ${stuck} kept a stand-in font` : ""}${tiles.cut.length ? `; cut: ${tiles.cut.join("; ")}` : ""}`,
     );
     // Arrange sections: the list of bands, each its name and its line.
     await page.setViewportSize({ width: 360, height: 800 });
@@ -7198,6 +7204,35 @@ await section(45, async () => {
       `${name}: every band in Arrange sections shows its name alone and whole at 360px and 390px, as drawn here and as Android draws it (${bands.most} bands)${listed ? "" : "; Arrange sections never showed the list"}${stuck ? `; ${stuck} kept a stand-in font` : ""}${bands.cut.length ? `; cut: ${bands.cut.join("; ")}` : ""}`,
     );
     errors.push(...own.map((e) => `${name}: ${e}`));
+    await ctx.close();
+  }
+  // Who reads the lines (his word, 2026-12-24: "remove the text for orthodox christians since they already know it"):
+  // everyone but a reader who has said they are Orthodox. For that reader they are gone from the first paint, so no row
+  // moves as the page starts: the tiles are measured before React has run and again at rest.
+  for (const [who, set, wanted] of [
+    ["a reader who said Practicing", { "purify:level": "practicing", "purify:background": "orthodox" }, false],
+    ["a reader who is learning", { "purify:level": "learning", "purify:background": "prefer-not" }, true],
+    ["one preparing to be received", { "purify:level": "learning", "purify:background": "orthodox" }, true],
+    ["a reader who has said nothing", {}, true],
+  ]) {
+    const { ctx, page } = await open({ width: 390, height: 844, phone: true, set });
+    await page.addInitScript(() => {
+      const read = () => {
+        const tiles = [...document.querySelectorAll("[data-door-tiles] > [data-door]")];
+        if (tiles.length < 10) return void requestAnimationFrame(read);
+        window.__first = tiles.map((li) => Math.round(li.getBoundingClientRect().height));
+      };
+      requestAnimationFrame(read);
+    });
+    await go(page, "/discover/");
+    await page.waitForTimeout(1200);
+    const seen = await page.evaluate(() => ({
+      first: window.__first ?? [],
+      rest: [...document.querySelectorAll("[data-door-tiles] > [data-door]")].map((li) => Math.round(li.getBoundingClientRect().height)),
+      lines: [...document.querySelectorAll("[data-door-tiles] [data-door-line]")].filter((l) => l.getBoundingClientRect().height > 0).length,
+    }));
+    const still = seen.first.length >= 10 && seen.first.slice(0, 6).every((h, i) => Math.abs(h - seen.rest[i]) <= 2);
+    must((wanted ? seen.lines >= 11 : seen.lines === 0) && still, `${who}: ${wanted ? "every tile has its line" : "the names alone, no line"} (${seen.lines}), from the first paint${still ? "" : ` (the first row was ${seen.first[0]}px, then ${seen.rest[0]}px)`}`);
     await ctx.close();
   }
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);

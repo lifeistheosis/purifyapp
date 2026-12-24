@@ -50,18 +50,64 @@ export function discoverEntries(): DiscoverEntry[] {
   // off"). scripts/export-walk.mjs, section 45, reads every line in every
   // language on the built app.
   const entries: DiscoverEntry[] = [
-    { label: <T k="discover.tile.saints" />, href: "/saints", section: "saints", blurb: <T k="discover.tile.saintsBlurb" /> },
-    { label: <T k="discover.tile.reading" />, href: "/reading", section: "reading", blurb: <T k="discover.tile.readingBlurb" /> },
-    { label: <T k="discover.tile.history" />, href: "/history", section: "history", blurb: <T k="discover.tile.historyBlurb" /> },
-    { label: <T k="discover.tile.councils" />, href: "/councils", section: "councils", blurb: <T k="discover.tile.councilsBlurb" /> },
+    {
+      label: <T k="discover.tile.saints" />,
+      href: "/saints",
+      section: "saints",
+      blurb: <T k="discover.tile.saintsBlurb" />,
+    },
+    {
+      label: <T k="discover.tile.reading" />,
+      href: "/reading",
+      section: "reading",
+      blurb: <T k="discover.tile.readingBlurb" />,
+    },
+    {
+      label: <T k="discover.tile.history" />,
+      href: "/history",
+      section: "history",
+      blurb: <T k="discover.tile.historyBlurb" />,
+    },
+    {
+      label: <T k="discover.tile.councils" />,
+      href: "/councils",
+      section: "councils",
+      blurb: <T k="discover.tile.councilsBlurb" />,
+    },
     // The one Theology umbrella: Doctrine, Topics, Heresies and Apologetics live under its hub.
-    { label: <T k="discover.tile.theology" />, href: "/theology", section: "theology", blurb: <T k="discover.tile.theologyBlurb" /> },
+    {
+      label: <T k="discover.tile.theology" />,
+      href: "/theology",
+      section: "theology",
+      blurb: <T k="discover.tile.theologyBlurb" />,
+    },
     // Chants, in the Kitchen's place (the owner, 2026-10-16: "Remove the kitchen and switch it out for chants").
-    { label: <T k="chants.title" />, href: "/chants", section: "chants", blurb: <T k="discover.tile.chantsBlurb" /> },
-    { label: <T k="discover.tile.calendar" />, href: "/calendar", blurb: <T k="discover.tile.calendarBlurb" /> },
-    { label: <T k="nav.discoverMenu.walkthroughs" />, href: "/walkthroughs", blurb: <T k="discover.tile.walkthroughsBlurb" /> },
+    {
+      label: <T k="chants.title" />,
+      href: "/chants",
+      section: "chants",
+      blurb: <T k="discover.tile.chantsBlurb" />,
+    },
+    {
+      label: <T k="discover.tile.calendar" />,
+      href: "/calendar",
+      blurb: <T k="discover.tile.calendarBlurb" />,
+    },
+    {
+      label: <T k="nav.discoverMenu.walkthroughs" />,
+      href: "/walkthroughs",
+      blurb: <T k="discover.tile.walkthroughsBlurb" />,
+    },
     // Shop and Community, tabs until 2026-10-13, after the library, as commerce sat after the study on the bar.
-    ...(shopEnabled() ? [{ label: <T k="nav.shop" />, href: "/shop", blurb: <T k="discover.tile.shopBlurb" /> }] : []),
+    ...(shopEnabled()
+      ? [
+          {
+            label: <T k="nav.shop" />,
+            href: "/shop",
+            blurb: <T k="discover.tile.shopBlurb" />,
+          },
+        ]
+      : []),
     {
       // "Community", the name the screen behind it heads itself with (2.1, his yes of 2026-12-14 to the
       // minimalist batch, 7: one name everywhere). The dot left the tab bar's Chat tab when Chat became a
@@ -73,8 +119,16 @@ export function discoverEntries(): DiscoverEntry[] {
     },
     // The two doors for a newcomer close the list, in the order a newcomer needs them (1.6): Start here
     // (lib/start/steps.ts), then Find a parish, the jurisdictions' own directories.
-    { label: <T k="discover.tile.start" />, href: "/start", blurb: <T k="discover.tile.startBlurb" /> },
-    { label: <T k="discover.tile.parishes" />, href: "/parishes", blurb: <T k="discover.tile.parishesBlurb" /> },
+    {
+      label: <T k="discover.tile.start" />,
+      href: "/start",
+      blurb: <T k="discover.tile.startBlurb" />,
+    },
+    {
+      label: <T k="discover.tile.parishes" />,
+      href: "/parishes",
+      blurb: <T k="discover.tile.parishesBlurb" />,
+    },
   ];
   return entries;
 }
