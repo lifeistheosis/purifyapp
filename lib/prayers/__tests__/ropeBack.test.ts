@@ -189,7 +189,7 @@ describe("the rope is drawn from frames rendered once", () => {
     expect(view.match(/rtl:-scale-x-100/g)).toHaveLength(2);
     expect(view).toContain('"pointer-events-none absolute inset-y-0 end-0 z-0');
     // The end's cross stands where the knot in hand was.
-    expect(screen).toContain("style={{ top: handY ?? \"50%\", ...(computer ? {} : { insetInlineEnd: ROPE_ARC.inset - 50 }) }}");
+    expect(screen).toContain("style={{ top: \"var(--rope-hand, 50%)\", ...(computer ? {} : { insetInlineEnd: ROPE_ARC.inset - 50 }) }}");
     expect(screen).toMatch(/className="rope-end-lamp pointer-events-none absolute z-0 grid w-\[100px\] -translate-y-1\/2 place-items-center"/);
   });
 
@@ -201,7 +201,7 @@ describe("the rope is drawn from frames rendered once", () => {
     // The band is its box, as far above the hand's line as below it, and the lit rope is drawn in it alone: a second
     // canvas the height of the screen was two thirds dark work on every frame.
     expect(screen).toContain("export const HAND_LIGHT_PX = 128;");
-    expect(screen).toContain('<div className="rope-hand-light absolute inset-x-0" style={{ top: handY === null ? `calc(50% - ${HAND_LIGHT_PX}px)` : handY - HAND_LIGHT_PX, height: HAND_LIGHT_PX * 2 }}>');
+    expect(screen).toContain('<div className="rope-hand-light absolute inset-x-0" style={{ top: `calc(var(--rope-hand, 50%) - ${HAND_LIGHT_PX}px)`, height: HAND_LIGHT_PX * 2 }}>');
     expect(screen).toContain("[lit.current, map.lit, pictures.lit, hy - HAND_LIGHT_PX, HAND_LIGHT_PX * 2],");
     expect(screen).toContain("g.setTransform(dpr, 0, 0, dpr, 0, -top * dpr);");
   });
@@ -209,12 +209,14 @@ describe("the rope is drawn from frames rendered once", () => {
   it("holds the knot in hand level with the count, in the light of the fixed still", () => {
     // The hand's line is the count's middle, measured again when the words around it change size.
     expect(screen).toContain("const handY = useHandLine(section, countLine);");
-    // Found before the page is painted, so the rope is never seen at the middle first (the gate for build 116).
+    // Found before the page is painted and written onto the page itself, so the rope is never seen at the middle first:
+    // a page switch in the apps has taken its picture before a state set there is drawn (the gate for build 116).
+    expect(screen).toContain('s.style.setProperty("--rope-hand", `${line}px`);');
     expect(screen).toMatch(/function useHandLine\([\s\S]{0,140}useLayoutEffect\(\(\) => \{/);
     expect(screen).toMatch(/function useRoomToSpare\([\s\S]{0,60}useLayoutEffect\(\(\) => \{/);
     expect(screen).toContain('<p ref={countLine} data-rope-count="" className="pe-24 font-sans text-paper" aria-live="polite">');
-    expect(screen).toContain("setY(Math.round(a.top - b.top + a.height / 2));");
-    expect(screen).toContain("const hy = hand.current ?? height / 2;");
+    expect(screen).toContain("const line = Math.round(a.top - b.top + a.height / 2);");
+    expect(screen).toContain("const hy = hand.current ?? (parseFloat(getComputedStyle(b).getPropertyValue(\"--rope-hand\")) || height / 2);");
     expect(screen).toContain("const { x, y, f } = ropeArcAt(k, place.apexX, place.hy, place.zoom);");
     // The hand's light as strong as the fixed still's spot at the knot (260 at 10.8 units, decay 1.6: about 5.9).
     expect(skins.skins["black-wool"].hand).toBe(5.9);

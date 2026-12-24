@@ -168,7 +168,7 @@ export function PrayerRope() {
           {done ? (
             <RopeEndLamp
               className="rope-end-lamp pointer-events-none absolute z-0 grid w-[100px] -translate-y-1/2 place-items-center"
-              style={{ top: handY ?? "50%", ...(computer ? {} : { insetInlineEnd: ROPE_ARC.inset - 50 }) }}
+              style={{ top: "var(--rope-hand, 50%)", ...(computer ? {} : { insetInlineEnd: ROPE_ARC.inset - 50 }) }}
             />
           ) : null}
         </>
@@ -268,9 +268,11 @@ function RopeEndLines() {
 /**
  * Where the knot in hand stands: level with the count (the fixed still, 4679dc5be), measured from the top of the
  * rope's section. The count moves when the prayer's words wrap otherwise (another prayer, another language, the
- * face arriving), so it is measured again whenever the section or the words around the count change size. The first time
- * is before the page is painted: a frame later, the band of the hand's light stood at the middle and then jumped 126px to
- * the count as the page came in (the gate for build 116).
+ * face arriving), so it is measured again whenever the section or the words around the count change size.
+ *
+ * It is written onto the page itself (--rope-hand) before the page is painted, and not only kept: in the apps a page
+ * switch takes its picture of the new page before anything set here is drawn, so the band of the hand's light stood at
+ * the middle and then jumped 126px to the count as the page came in (the gate for build 116).
  */
 type ElementRef = RefObject<HTMLElement | null>;
 
@@ -283,7 +285,9 @@ function useHandLine(section: ElementRef, mark: ElementRef): number | null {
     const measure = () => {
       const a = m.getBoundingClientRect();
       const b = s.getBoundingClientRect();
-      setY(Math.round(a.top - b.top + a.height / 2));
+      const line = Math.round(a.top - b.top + a.height / 2);
+      s.style.setProperty("--rope-hand", `${line}px`);
+      setY(line);
     };
     measure();
     const watch = new ResizeObserver(measure);
@@ -411,7 +415,8 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
     if (!b || !pictures) return;
     const width = b.clientWidth;
     const height = b.clientHeight;
-    const hy = hand.current ?? height / 2;
+    // Until the line is kept it is read off the page, where it was written first (useHandLine).
+    const hy = hand.current ?? (parseFloat(getComputedStyle(b).getPropertyValue("--rope-hand")) || height / 2);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const map = ropeArcSprites(skin, computer);
     // A phone's rope stands 116px in from the screen's edge; a computer's beside the words, half as large again, and
@@ -534,7 +539,7 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
     >
       <canvas ref={dark} className="absolute inset-0 h-full w-full rtl:-scale-x-100" />
       {/* The hand's light: the lit rope, seen only in a soft band on the hand's line, where the knot in hand is. */}
-      <div className="rope-hand-light absolute inset-x-0" style={{ top: handY === null ? `calc(50% - ${HAND_LIGHT_PX}px)` : handY - HAND_LIGHT_PX, height: HAND_LIGHT_PX * 2 }}>
+      <div className="rope-hand-light absolute inset-x-0" style={{ top: `calc(var(--rope-hand, 50%) - ${HAND_LIGHT_PX}px)`, height: HAND_LIGHT_PX * 2 }}>
         <canvas ref={lit} className="absolute inset-0 h-full w-full rtl:-scale-x-100" />
       </div>
     </div>

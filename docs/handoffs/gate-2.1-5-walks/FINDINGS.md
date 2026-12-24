@@ -37,8 +37,10 @@ Run 51661379551 (`gate/build-116`, the tree `4ddaaeeee`): one export and 80 jobs
   (`b5dea510e`): the page's own rule outweighs it. Held by `lib/prayers/__tests__/ropeBack.test.ts`, and by the walk under
   two themes.
 - **B. The rope jumped into place as its page came in** (`/prayers/`, "Prayer rope"): its line was measured a frame after
-  the first drawing, so the band of the hand's light stood at the middle and then rose 126px to the count. **Mended**
-  (`bd32bfa64`): measured before the page is painted.
+  the first drawing, so the band of the hand's light stood at the middle and then rose 126px to the count. Measuring it
+  before the paint (`bd32bfa64`) was not enough: in the apps a page switch takes its picture of the new page before a
+  state set there is drawn, and the proof run showed the same jump. **Mended**: the line is written onto the page itself
+  (`--rope-hand`), proved first in the proof run's own export (the same walk: failed before, passed after).
 - **C. Pentecost not sharp at its prayer page's head** (360 and 390px): as in Gate 2.1-4, E. Named to him again.
   Commons has the same icon 800 pixels wide against our 595; it refused more questions that evening. Before the stores.
 - **D. A reading of the day opened from the search, "0 in the walk"**: the check read the day's walk under its old name
