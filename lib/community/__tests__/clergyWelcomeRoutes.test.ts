@@ -3,10 +3,12 @@
 // someone who was declined, a second one each time a rank is corrected, or none at all; or an app in readers' hands
 // answered with something it did not ask for.
 
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const PRIEST = "11111111-1111-4111-8111-111111111111";
 const ADDRESS = "priest@example.com";
+const ASKED = "2026-12-20T10:00:00Z";
 
 type Row = Record<string, unknown> | null;
 const db = vi.hoisted(() => ({
@@ -106,7 +108,7 @@ beforeEach(() => {
     verificationError: null,
     removal: null,
     read: [],
-    before: { status: "requested", rank: "priest" },
+    before: { status: "requested", rank: "priest", requested_at: ASKED },
     written: [],
     writeAnswer: { data: [{ user_id: PRIEST }], error: null },
     addresses: new Map([[PRIEST, ADDRESS]]),
@@ -130,14 +132,13 @@ describe("accepting someone", () => {
     for (const part of [html, text!]) expect(part).toContain(`${SITE_URL}/community?via=clergy-verified#ask-a-priest`);
   });
 
-  it("says nothing when a verified person's rank is corrected, or when they are declined, taken back or put back in the queue", async () => {
+  it("says nothing when a verified person's rank is corrected, or when their seal is taken back or put back in the queue", async () => {
     db.before = { status: "verified", rank: "deacon" };
     await decide({ userId: PRIEST, status: "verified", rank: "priest" });
     await decide({ userId: PRIEST, status: "declined", note: null });
-    db.before = { status: "requested", rank: "priest" };
-    await decide({ userId: PRIEST, status: "declined", note: "The parish could not confirm it." });
+    db.before = { status: "requested", rank: "priest", requested_at: ASKED };
     await decide({ userId: PRIEST, status: "requested" });
-    expect(db.written).toHaveLength(4);
+    expect(db.written).toHaveLength(3);
     expect(db.sent).toEqual([]);
   });
 
@@ -168,6 +169,47 @@ describe("accepting someone", () => {
     expect((await decide({ userId: PRIEST, status: "verified", rank: "priest" })).status).toBe(200);
     db.addressesDown = true;
     expect((await decide({ userId: PRIEST, status: "verified", rank: "priest" })).status).toBe(200);
+    expect(db.sent).toEqual([]);
+  });
+});
+
+describe("turning a request down", () => {
+  it("tells them kindly, with the team's note and how to ask again, once for each time they asked", async () => {
+    expect((await decide({ userId: PRIEST, status: "declined", note: "We found your parish, but no page there names you yet." })).status).toBe(200);
+    expect(db.sent).toHaveLength(1);
+    expect(db.sent[0]).toMatchObject({ dedupeKey: `clergy_declined:${PRIEST}:${ASKED}`, kind: "clergy_declined", userId: PRIEST, to: ADDRESS, subject: "About your clergy request" });
+    const { text, html } = db.sent[0];
+    expect(text).toContain("What we wrote down: We found your parish, but no page there names you yet.");
+    expect(text).toContain("You can ask again whenever you like.");
+    // "Ask again" lands on the request card itself, at the foot of a long page.
+    expect(html).toContain(`href="${SITE_URL}/account/profile/edit#clergy"`);
+    const card = readFileSync("components/community/profile/ClergyRequestCard.tsx", "utf8");
+    expect(card).toContain("id={CLERGY_REQUEST_ID}");
+    expect(card).toContain("if (window.location.hash === `#${CLERGY_REQUEST_ID}`) card.current?.scrollIntoView({ block: \"center\" });");
+    // Nothing that says who they are, or are not.
+    expect(text).not.toMatch(/Father|fake|false|declined|denied|rejected|unfortunately|null|undefined/i);
+    // They ask again and it falls short again: a new request, a new answer.
+    db.before = { status: "requested", rank: "priest", requested_at: "2027-01-05T10:00:00Z" };
+    await decide({ userId: PRIEST, status: "declined", note: null });
+    expect(db.sent[1].dedupeKey).toBe(`clergy_declined:${PRIEST}:2027-01-05T10:00:00Z`);
+    expect(db.sent[1].text).not.toMatch(/What we wrote down|null|undefined/);
+  });
+
+  it("sends the note as words, never as markup", async () => {
+    await decide({ userId: PRIEST, status: "declined", note: 'See <b>the rules</b> & "ask"' });
+    expect(db.sent[0].html).toContain("See &lt;b&gt;the rules&lt;/b&gt; &amp;");
+    expect(db.sent[0].html).not.toContain("<b>the rules</b>");
+  });
+
+  it("does not write again when the note of a request already answered is changed, nor when it was not written", async () => {
+    db.before = { status: "declined", rank: "priest", requested_at: ASKED };
+    await decide({ userId: PRIEST, status: "declined", note: "Another word." });
+    db.before = { status: "requested", rank: "priest", requested_at: ASKED };
+    db.writeAnswer = { data: null, error: { message: "down" } };
+    expect((await decide({ userId: PRIEST, status: "declined", note: "Another word." })).status).toBe(500);
+    db.before = null;
+    db.writeAnswer = { data: [{ user_id: PRIEST }], error: null };
+    await decide({ email: ADDRESS, status: "declined" });
     expect(db.sent).toEqual([]);
   });
 });

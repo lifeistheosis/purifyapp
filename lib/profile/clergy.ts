@@ -8,6 +8,10 @@
 //
 // Pure: the routes, the feed and the editor share the ranks.
 
+/** The request card stands at the foot of a long page, so a link to it names it: the "Ask again" of the team's answer. */
+export const CLERGY_REQUEST_ID = "clergy";
+export const CLERGY_REQUEST_HREF = `/account/profile/edit#${CLERGY_REQUEST_ID}`;
+
 export const CLERGY_RANKS = ["bishop", "priest", "deacon", "monastic"] as const;
 export type ClergyRank = (typeof CLERGY_RANKS)[number];
 

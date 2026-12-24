@@ -15,9 +15,9 @@ import { emailSamples } from "../samples";
 describe("every email as a sample", () => {
   const list = emailSamples("https://purifyapp.net");
 
-  it("draws all 35, each named once, each with a subject", () => {
-    expect(list).toHaveLength(35);
-    expect(new Set(list.map((e) => e.name)).size).toBe(35);
+  it("draws all 36, each named once, each with a subject", () => {
+    expect(list).toHaveLength(36);
+    expect(new Set(list.map((e) => e.name)).size).toBe(36);
     for (const e of list) expect(e.subject.trim().length, e.name).toBeGreaterThan(0);
   });
 

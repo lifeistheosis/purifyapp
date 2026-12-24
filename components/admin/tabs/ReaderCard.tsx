@@ -299,6 +299,9 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
                 className="w-full rounded-[6px] border px-2.5 py-2 font-sans text-[13px] outline-none"
                 style={inputStyle}
               />
+              <p className="font-sans text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
+                They get a kind email with your note and how to ask again.
+              </p>
               <div className="flex gap-2">
                 <button
                   type="button"

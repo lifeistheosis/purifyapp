@@ -1,7 +1,7 @@
 import { buildEmail, longDate, siteUrl as url, type EmailContent } from "./build";
 import { FIRST_WEEK_ASK } from "../retention/firstWeekWords";
 import { ASK_HREF } from "@/lib/community/halves";
-import type { ClergyRank } from "@/lib/profile/clergy";
+import { CLERGY_REQUEST_HREF, type ClergyRank } from "@/lib/profile/clergy";
 
 export { longDate, type EmailContent };
 
@@ -205,6 +205,26 @@ export function clergyVerifiedEmail(opts: { rank: ClergyRank | null }): EmailCon
       "If you need anything, reply to this email. It reaches me.",
     ],
     action: { label: "Open Ask a Priest", href: url(ASK_HREF) },
+  });
+}
+
+/**
+ * A request for the clergy seal the team could not confirm (his word, 2026-12-24, "fix those issues": until then they
+ * learned of it only by going back to look at their own request). It thanks them, says what is missing in the team's
+ * own words, and how to ask again. It says nothing of who they are: most requests that fall short are a priest whose
+ * parish has no page.
+ */
+export function clergyDeclinedEmail(opts: { note: string | null }): EmailContent {
+  return build({
+    subject: "About your clergy request",
+    heading: "Your clergy request",
+    paragraphs: [
+      "Thank you for asking for the clergy seal. We check every request by hand, and we could not confirm yours yet.",
+      ...(opts.note ? [`What we wrote down: ${opts.note}`] : []),
+      "You can ask again whenever you like. What helps most is a page on your parish or diocese website that names you, or your parish office's phone number.",
+      "If we got this wrong, reply to this email. It reaches me.",
+    ],
+    action: { label: "Ask again", href: url(CLERGY_REQUEST_HREF) },
   });
 }
 

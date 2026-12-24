@@ -9,13 +9,14 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmailOnce } from "./ledger";
 import { isNewAccount } from "./newAccount";
 import { firstWeekAskLink } from "./retention/firstWeekAsk";
-import { accountDeletedEmail, clergyVerifiedEmail, welcomeEmail, type EmailContent } from "./templates/account";
+import { accountDeletedEmail, clergyDeclinedEmail, clergyVerifiedEmail, welcomeEmail, type EmailContent } from "./templates/account";
 
 /**
  * Account emails that ride on a request someone is waiting for: signing in,
- * deleting an account, the team accepting a priest. Each is scheduled with
- * after(), so whoever asked gets their redirect or their confirmation first
- * and the mail provider's latency is never theirs to sit through.
+ * deleting an account, the team answering a priest's request. Each is
+ * scheduled with after(), so whoever asked gets their redirect or their
+ * confirmation first and the mail provider's latency is never theirs to sit
+ * through.
  */
 
 function schedule(label: string, job: () => Promise<unknown>) {
@@ -81,12 +82,25 @@ export function scheduleAccountDeleted(user: { id: string; email?: string | null
  * Call it only AFTER the decision is written (app/api/admin/clergy): it tells them what they now are.
  */
 export function scheduleClergyVerified(userId: string, rank: ClergyRank | null) {
-  schedule("clergy verified", async () => {
+  sendClergy("clergy_verified", userId, userId, clergyVerifiedEmail({ rank }));
+}
+
+/**
+ * Tell someone the team could not confirm their request, with the team's note and how to ask again. Once for each
+ * request: `requestedAt` is when they asked, and asking again is a new one. Not for a seal taken back, which is no
+ * answer to a request: that is said to them by a person.
+ */
+export function scheduleClergyDeclined(userId: string, requestedAt: string | null, note: string | null) {
+  sendClergy("clergy_declined", userId, `${userId}:${requestedAt ?? "once"}`, clergyDeclinedEmail({ note }));
+}
+
+function sendClergy(kind: "clergy_verified" | "clergy_declined", userId: string, once: string, content: EmailContent) {
+  schedule(kind, async () => {
     const to = (await emailsByUserId([userId])).get(userId);
     if (!to) {
-      console.warn("[email] clergy verified: the account has no address");
+      console.warn(`[email] ${kind}: the account has no address`);
       return;
     }
-    await sendContent(`clergy_verified:${userId}`, "clergy_verified", userId, to, clergyVerifiedEmail({ rank }));
+    await sendContent(`${kind}:${once}`, kind, userId, to, content);
   });
 }
