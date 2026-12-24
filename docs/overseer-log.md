@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
+- 14:47 · Ven · A book is rated only by readers whose app is in the book's language; readers in another language are asked if they would like it in theirs (`docs/plans/v2.1/talk-2026-12-23.md`, 18).
 - 14:23 · Ven · Yes to all of round 2, and two new ideas for the Reading Room: words that open a card beside the text, and a few questions at the end of a book with one month of Plus, once, for readers of long standing. Everything planned and wanted is marked on one page (`docs/plans/vision.md`).
 - 14:10 · Ven · Round 1 of the planning answered: yes to all, with one reading screen "if needed 2 max", and Pray Together open to everyone at once, since the Discord is not active. Round 2 is put to him (`docs/plans/v2.1/talk-2026-12-23.md`, 16).
 - 14:07 · Ven · "im only upgrading once we have planned everything. so lets continue planning". The open questions are in three short rounds (`docs/plans/v2.1/talk-2026-12-23.md`, 16); the first, eight quick ones, is put to him.
