@@ -45,6 +45,8 @@ Checked: `checkMock` finds nothing on all five palettes; it fits a phone 390 wid
 
 **The website's package** is the two commits of this (`3d3e5398c`, `4a9e85b3e`) and the turn-taking after them, laid on `main` without the notes and without the commit that opens the tab (`82b921f2a`, 2.1's own). Two lines settle by hand: the live bell has no rule yet about who sees the red circle.
 
+**From 2026-12-24 the same package carries four more**, each laid on `main` without its notes: `ed53f8758` (About and every unseen window on a computer), `556ceac6f` (Listen on Today), `360263896` (the verse of the day's first word) and `f7974ce07` (the kind answer below), with the tests of `ac4a5038a`. January's verses join it at his yes. Checked as the website will run it: 5,072 tests, types, the production build, and that build walked in a browser on a computer and a phone. Nothing the apps in hand read changes (`scripts/apps-compat.mjs`: missing 0, changed 0).
+
 ## The other answer: a request the team could not confirm
 
 His word, 2026-12-23, to the list that named it: "fix those issues and mark them as done". Until now someone turned down learned it only by going back to look at their own request.
