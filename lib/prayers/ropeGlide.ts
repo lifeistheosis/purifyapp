@@ -35,6 +35,35 @@ export function glide(at: number, speed: number, to: number, ms: number): { at: 
   return { at: Math.max(at, next), speed: Math.max(0, (speed - GLIDE_A_SECOND * c * t) * fade) };
 }
 
+// ── A phone that cannot keep up ───────────────────────────────────────
+
+/**
+ * Whether this phone keeps up with the rope, told by the gaps between the frames of its moves: once a third of the last
+ * two dozen have come late, the rope is drawn the plain way for the rest of the visit (one picture, one angle a piece),
+ * which costs half as much and still glides. A phone with the strength for it never notices.
+ */
+export function pace(): { frame: (ms: number) => void; behind: () => boolean } {
+  let gaps: number[] = [];
+  let behind = false;
+  return {
+    frame(ms) {
+      if (behind) return;
+      gaps = [...gaps.slice(-23), ms];
+      if (gaps.length === 24 && gaps.filter((g) => g > 26).length >= 8) behind = true;
+    },
+    behind: () => behind,
+  };
+}
+
+/** How far between two pictures, as a share of the way, the first is shown alone and the second is; between, one hands over to the other. */
+const HAND_OVER = [0.3, 0.7] as const;
+
+/** How much of the second of two pictures is laid over the first, `share` of the way between them; on a phone behind, one or the other. */
+export function handOver(share: number, behind: boolean): number {
+  if (behind) return share < 0.5 ? 0 : 1;
+  return Math.min(1, Math.max(0, (share - HAND_OVER[0]) / (HAND_OVER[1] - HAND_OVER[0])));
+}
+
 // ── Up close, between two pictures ─────────────────────────────────────
 
 /** A framing's line of the rope on the screen, written by its render (scripts/rope/upclose.html): a point every `step` knots from `from`. */
@@ -65,6 +94,9 @@ function placeAt(line: RopeScreenLine, row: number, low: number, high: number): 
 /** A level band of the picture, the rope in it going from `kTop` at its upper edge to `kFoot` at its lower, between two columns. */
 type Band = { top: number; foot: number; kTop: number; kFoot: number; left: number; right: number };
 
+/** How far the rope reaches either side of its line, in the picture's pixels at a distance of one (measured in the pictures: 589 and 553), and a little over. */
+const REACH = { left: 660, right: 620 };
+
 /**
  * The picture in level bands, narrow where the rope is near and moves far. The rope climbs from the hand to its crest and
  * falls away beyond it, down the picture's right: two parts at the same height, so each has its own bands, parted at the
@@ -74,26 +106,30 @@ function bandsOf({ w, h, path }: Framing): Band[] {
   let c = 0;
   for (let i = 1; i < path.y.length; i++) if (path.y[i] < path.y[c]) c = i;
   const crest = path.from + c * path.step;
-  const split = path.x[c];
+  // A whole column, so the two sides meet without a seam.
+  const split = Math.round(path.x[c]);
   const end = path.from + (path.x.length - 1) * path.step;
   const bands: Band[] = [{ top: 0, foot: path.y[c], kTop: crest, kFoot: crest, left: 0, right: w }];
   // Beyond the crest, down to where the rope has left by the right edge.
   let far = path.y[c];
-  for (let k = crest; k < end; k += 0.25) {
+  for (let k = crest; k < end; k += 0.5) {
     const top = lineAt(path, k).y;
-    const foot = Math.min(h, lineAt(path, Math.min(end, k + 0.25)).y);
-    bands.push({ top, foot, kTop: k, kFoot: Math.min(end, k + 0.25), left: split, right: w });
+    const foot = Math.min(h, lineAt(path, Math.min(end, k + 0.5)).y);
+    bands.push({ top, foot, kTop: k, kFoot: Math.min(end, k + 0.5), left: split, right: w });
     far = foot;
     if (lineAt(path, k).x > w * 1.12) break;
   }
   // From the crest down to the hand and past the picture's foot.
   for (let k = crest; ; ) {
-    const step = k > 5 ? 0.5 : k > 2 ? 0.25 : 0.125;
+    const step = k > 4 ? 0.5 : k > 0.5 ? 0.25 : 0.125;
     const next = k - step;
     const top = lineAt(path, k).y;
     const foot = lineAt(path, next).y;
-    if (top < far) bands.push({ top, foot: Math.min(foot, h), kTop: k, kFoot: next, left: 0, right: split });
-    else bands.push({ top, foot: Math.min(foot, h), kTop: k, kFoot: next, left: 0, right: w });
+    // The rope fills only so much of the width at each height, less the farther it is: the rest is empty and not laid.
+    const at = lineAt(path, next);
+    const left = k > 4.75 ? 0 : Math.max(0, Math.floor(at.x - REACH.left / at.d));
+    const right = Math.min(top < far ? split : w, k > 4.75 ? w : Math.ceil(at.x + REACH.right / at.d));
+    bands.push({ top, foot: Math.min(foot, h), kTop: k, kFoot: next, left, right });
     if (top < far && foot > far) {
       // The band the far part ends in: its right side is the near part's from there down.
       const kFar = placeAt(path, far, next, k);

@@ -1,7 +1,11 @@
+import path from "node:path";
+
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import ropeUpClose from "@/data/prayers/rope-up-close.json";
-import { glide, upCloseStrips } from "@/lib/prayers/ropeGlide";
+import { DEFAULT_SKIN, UP_CLOSE_FRAMES, upCloseFrame } from "@/lib/prayers/rope";
+import { glide, handOver, pace, upCloseStrips } from "@/lib/prayers/ropeGlide";
 
 // How the prayer rope moves (his note of 2026-12-23, "the movement isn't really that smooth"). What he would notice if this
 // broke: a rope that stops dead at each knot, slips past it and comes back, or steps along in jumps.
@@ -66,6 +70,28 @@ describe("a tap's movement", () => {
   });
 });
 
+describe("a phone that cannot keep up", () => {
+  it("is told by its late frames, once a third of two dozen are, and stays the plain way after", () => {
+    const quick = pace();
+    for (let i = 0; i < 200; i++) quick.frame(i % 9 === 0 ? 40 : 16.7);
+    expect(quick.behind()).toBe(false);
+    const slow = pace();
+    for (let i = 0; i < 23; i++) slow.frame(33);
+    expect(slow.behind()).toBe(false);
+    slow.frame(33);
+    expect(slow.behind()).toBe(true);
+    for (let i = 0; i < 100; i++) slow.frame(16.7);
+    expect(slow.behind()).toBe(true);
+  });
+
+  it("hands one picture over to the next midway, both drawn only then; a slow phone never draws two", () => {
+    expect([0, 0.2, 0.3].map((s) => handOver(s, false))).toEqual([0, 0, 0]);
+    expect(handOver(0.5, false)).toBeCloseTo(0.5, 9);
+    expect([0.7, 0.9, 1].map((s) => handOver(s, false))).toEqual([1, 1, 1]);
+    for (let s = 0; s <= 1; s += 0.05) expect([0, 1]).toContain(handOver(s, true));
+  });
+});
+
 describe("Up close, between two pictures", () => {
   const FRAMINGS = Object.keys(ropeUpClose.framings) as (keyof typeof ropeUpClose.framings)[];
   const line = (name: keyof typeof ropeUpClose.framings, k: number) => {
@@ -95,12 +121,28 @@ describe("Up close, between two pictures", () => {
     }
   });
 
-  it("covers the whole picture, no ground between two bands, however far it has moved", () => {
+  it("leaves no part of the rope out, in any of its pictures", async () => {
     for (const name of FRAMINGS) {
       const { w, h } = ropeUpClose.framings[name];
+      const kept = new Uint8Array(w * h);
+      for (const [, , , , dx, dy, dw, dh] of upCloseStrips(name, 0)) {
+        for (let y = Math.ceil(dy); y < Math.min(h, dy + dh); y++) kept.fill(1, y * w + Math.max(0, Math.ceil(dx)), y * w + Math.min(w, Math.floor(dx + dw)));
+      }
+      for (let i = 0; i < UP_CLOSE_FRAMES; i += 5) {
+        const { data } = await sharp(path.join(process.cwd(), "public", upCloseFrame(DEFAULT_SKIN, name, i))).ensureAlpha().extractChannel(3).raw().toBuffer({ resolveWithObject: true });
+        let lost = 0;
+        for (let p = 0; p < data.length; p++) if (data[p] > 12 && !kept[p]) lost++;
+        expect(lost, `${name} ${i}`).toBe(0);
+      }
+    }
+  });
+
+  it("covers the rope's line whole, no ground between two bands, however far it has moved", () => {
+    for (const name of FRAMINGS) {
+      const { h, hand } = ropeUpClose.framings[name];
       for (const by of [-1 / 16, -1 / 40, 0, 1 / 40, 1 / 16]) {
         const strips = upCloseStrips(name, by);
-        for (const x of [1, w * 0.3, w * 0.6, w * 0.8, w - 1]) {
+        for (const x of [hand.x - 60, hand.x, hand.x + 60]) {
           const rows = strips.filter(([, , , , dx, , dw]) => dx <= x && x < dx + dw).map(([, , , , , dy, , dh]) => [dy, dy + dh]).sort((a, b) => a[0] - b[0]);
           let to = 0;
           for (const [top, foot] of rows) {
@@ -117,7 +159,7 @@ describe("Up close, between two pictures", () => {
     for (const name of FRAMINGS) {
       const { hand } = ropeUpClose.framings[name];
       // A sixteenth of a knot on: what is now on the hand's line was a sixteenth up the rope from it.
-      const [, sy, sw, sh, , dy, dw, dh] = upCloseStrips(name, 1 / 16).find(([, , , , dx, top, , tall]) => dx === 0 && top <= hand.y && hand.y < top + tall)!;
+      const [, sy, sw, sh, , dy, dw, dh] = upCloseStrips(name, 1 / 16).filter(([, , , , dx, , dww]) => dx <= hand.x && hand.x < dx + dww).findLast(([, , , , , top, , tall]) => top <= hand.y && hand.y < top + tall)!;
       expect(sy + ((hand.y - dy) / dh) * sh).toBeCloseTo(line(name, 1 / 16), -0.7);
       expect(line(name, 1 / 16)).toBeLessThan(hand.y - 15);
       expect(dw).toBeGreaterThan(sw);

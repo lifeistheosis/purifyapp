@@ -20,12 +20,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 import { UP_CLOSE_FRAMES, UP_CLOSE_FRAMINGS, upCloseFrame, upCloseFraming, type UpCloseFraming } from "@/lib/prayers/rope";
-import { glide, upCloseStrips } from "@/lib/prayers/ropeGlide";
+import { glide, handOver, pace, upCloseStrips } from "@/lib/prayers/ropeGlide";
 
 import { RopeEndLamp } from "./RopeEndLamp";
-
-/** How far between two pictures, as a share of the way, the first is shown alone and the second is; between, one hands over to the other. */
-const HAND_OVER = [0.3, 0.7] as const;
 
 type Picture = ImageBitmap | HTMLImageElement;
 
@@ -56,6 +53,7 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number; 
   const pictures = useRef<Picture[] | null>(null);
   const at = useRef(travel);
   const speed = useRef(0);
+  const keeps = useRef(pace());
   const frame = useRef(0);
   // Where Purify's cross stands at the rope's end: on the knot in hand, raised clear of the tab bar where a short phone
   // keeps that knot at the bar's edge (measured when the rope ends).
@@ -87,7 +85,7 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number; 
       return;
     }
     // Between two: each slid along the rope to where the rope is, the first handing over to the second on the way.
-    const over = Math.min(1, Math.max(0, (share - HAND_OVER[0]) / (HAND_OVER[1] - HAND_OVER[0])));
+    const over = handOver(share, keeps.current.behind());
     const lay = (picture: Picture, by: number) => {
       for (const [sx, sy, sw, sh, dx, dy, dw, dh] of upCloseStrips(framing, by)) g.drawImage(picture, sx, sy, sw, sh, dx, dy, dw, dh);
     };
@@ -134,6 +132,7 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number; 
     }
     let last = performance.now();
     const step = (now: number) => {
+      if (now > last) keeps.current.frame(now - last);
       const on = glide(at.current, speed.current, travel, now - last);
       at.current = on.at;
       speed.current = on.speed;

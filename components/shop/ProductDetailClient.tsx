@@ -39,6 +39,7 @@ import {
 import type { PromoConfig } from "@/lib/shop/promotions";
 import { rememberViewed } from "@/lib/shop/recentlyViewed";
 import { stockUrgency } from "@/lib/shop/stock";
+import { useShopSeed, type ShopSeed } from "@/lib/shop/seed";
 import { useAsyncData } from "@/lib/shop/useAsyncData";
 import { hasTypes, photosFor, shownFor, typeById, typedTitle } from "@/lib/shop/variants";
 import { scrollBehavior } from "@/lib/ui/motion";
@@ -115,6 +116,23 @@ type Loaded = {
 };
 
 /**
+ * The piece as the website's page brings it (lib/shop/seed.tsx), or null where it brings none. Pro is not known until the
+ * reader is: the shipping line says so when it is.
+ */
+function pieceOf(seed: ShopSeed, slug: string): Loaded | null {
+  if (!seed.config || seed.piece?.product.slug !== slug) return null;
+  return {
+    detail: seed.piece,
+    checkoutEnabled: seed.config.checkoutEnabled,
+    flatShippingCents: seed.config.flatShippingCents,
+    freeShippingThresholdCents: seed.config.freeShippingThresholdCents ?? null,
+    promotions: seed.config.promotions ?? null,
+    pro: false,
+    catalogue: seed.catalogue ?? [],
+  };
+}
+
+/**
  * Product detail, fetched live so it renders on the web and inside the native
  * shell alike. The page shell (server) supplies the slug + generateStaticParams;
  * this fetches the product, related icons, the resolved subject chips + saint
@@ -126,6 +144,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
   // The chosen type (docs/plans/v2.1/shop-variants.md): its id, or null for the main type. A hook, so above the
   // early returns.
   const [typeId, setTypeId] = useState<string | null>(null);
+  const seed = useShopSeed();
   const { data, error, loading, reload } = useAsyncData<Loaded>(async () => {
     const [detail, config, pro, catalogue] = await Promise.all([
       fetchShopProduct(slug).catch((e: unknown) => {
@@ -146,7 +165,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
       pro,
       catalogue,
     };
-  }, [slug]);
+  }, [slug], () => pieceOf(seed, slug));
 
   // Count one view per browser session per product (dedup here so refreshes
   // and re-renders never inflate the counter). Fire-and-forget; a failed

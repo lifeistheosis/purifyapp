@@ -69,7 +69,7 @@ import {
   type RopeArcPass,
   type RopeLook,
 } from "@/lib/prayers/rope";
-import { glide } from "@/lib/prayers/ropeGlide";
+import { glide, handOver, pace } from "@/lib/prayers/ropeGlide";
 import { haptic, useReducedMotion } from "@/lib/ui/motion";
 
 import { RopeEndLamp } from "./RopeEndLamp";
@@ -398,6 +398,7 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
   const art = useRef<{ dark: HTMLImageElement; lit: HTMLImageElement } | null>(null);
   const at = useRef(place ?? 0);
   const speed = useRef(0);
+  const keeps = useRef(pace());
   const target = useRef(place ?? 0);
   const frame = useRef(0);
   const hand = useRef(handY);
@@ -416,7 +417,7 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
     const zoom = computer ? ARC_COMPUTER.zoom : 1;
     const apexX = computer ? ARC_COMPUTER_APEX_PX : width - ROPE_ARC.inset;
     const maxF = computer ? (ARC_COMPUTER.maxDegrees * Math.PI) / 180 : Infinity;
-    const at2 = { apexX, hy, zoom, scale: map.scale, maxF };
+    const at2 = { apexX, hy, zoom, scale: map.scale, maxF, width, behind: keeps.current.behind() };
     // The lit rope only where its light is seen: the band on the hand's line, not the whole screen again.
     const layers = [
       [dark.current, map.dark, pictures.dark, 0, height],
@@ -484,6 +485,7 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
     }
     let last = performance.now();
     const step = (now: number) => {
+      if (now > last) keeps.current.frame(now - last);
       const on = glide(at.current, speed.current, target.current, now - last);
       at.current = on.at;
       speed.current = on.speed;
@@ -541,11 +543,11 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
  * One piece of the rope (a knot, the bead or a place of the cord) `k` places round the arc from the hand, the knot in
  * hand at `place.apexX`, drawn `place.zoom` times its phone size from pictures of `place.scale` pixels a CSS pixel,
  * and nothing past `place.maxF` round the arc. At a resting place it is its own render; between two it is drawn from
- * the two nearest angles, the nearer whole and the next over it as far as the piece has come, each turned the rest of
- * the way: the same outline twice, so its light moves with it and nothing is doubled. Past the last angle a pass holds,
+ * the nearest angle turned the rest of the way, one angle handing over to the next midway: the same outline, so its light
+ * moves with it and nothing is doubled. Past the last angle a pass holds,
  * its last is turned on; more than a place past it, the piece is out of sight.
  */
-type ArcPlace = { apexX: number; hy: number; zoom: number; scale: number; maxF: number };
+type ArcPlace = { apexX: number; hy: number; zoom: number; scale: number; maxF: number; width: number; behind: boolean };
 
 function drawArcPiece(g: CanvasRenderingContext2D, picture: HTMLImageElement, pass: RopeArcPass, piece: string, k: number, place: ArcPlace) {
   const list = pass.sprites[piece];
@@ -556,6 +558,8 @@ function drawArcPiece(g: CanvasRenderingContext2D, picture: HTMLImageElement, pa
   const reach = piece === "cord" ? (0.5 * ROPE_ARC.place) / ROPE_ARC.radius : 0;
   if (Math.abs(f) + reach > place.maxF + 1e-9) return;
   const size = place.zoom / place.scale;
+  // Out past the screen's edge, where the arc leaves it: not drawn at all.
+  if (x - (list[0].w * size) / 2 > place.width) return;
   const k0 = Math.floor(k);
   const near = Math.min(Math.max(k0, pass.from), pass.to);
   const share = k0 >= pass.from && k0 < pass.to ? k - k0 : 0;
@@ -569,6 +573,8 @@ function drawArcPiece(g: CanvasRenderingContext2D, picture: HTMLImageElement, pa
     g.drawImage(picture, s.x, s.y, s.w, s.h, -s.ax * size, -s.ay * size, s.w * size, s.h * size);
     g.restore();
   };
-  one(near, 1);
-  if (share > 0.001) one(near + 1, share);
+  // At its angle, or between two: one hands over to the next on the way, and only then are both drawn.
+  const over = share > 0.001 ? handOver(share, place.behind) : 0;
+  if (over < 1) one(near, 1);
+  if (over > 0) one(near + 1, over);
 }

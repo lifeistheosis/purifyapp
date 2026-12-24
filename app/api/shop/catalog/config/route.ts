@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 
 import { corsPreflight, withCors } from "@/lib/api/cors";
-import { flatShippingCents } from "@/lib/shop/checkout";
-import { checkoutEnabled, shopEnabled } from "@/lib/shop/flags";
-import { promotionsOf, readShopSettings } from "@/lib/shop/settings";
+import { configAnswer } from "@/lib/shop/answers.server";
+import { shopEnabled } from "@/lib/shop/flags";
 
 /**
  * Public shop config the client can't derive on its own: whether checkout is
@@ -20,21 +19,8 @@ export async function GET(req: Request) {
   // needs to price exactly as checkout will (lib/shop/promotions.ts). The
   // deal's percentage and timing are not here on purpose (see
   // lib/shop/cartDealServer).
-  const { settings } = await readShopSettings();
   return withCors(
-    NextResponse.json(
-      {
-        checkoutEnabled: checkoutEnabled(),
-        flatShippingCents: flatShippingCents(),
-        freeShippingThresholdCents: settings.freeShippingThresholdCents,
-        // "N other people have this in their cart" is gone (his yes of 2026-12-18 to suggestions round 7, item 3:
-        // the pressure line of a discount site, on pieces that take weeks to come). The field stays, answered
-        // false, because the store builds in readers' hands read it to hide the line (scripts/apps-compat.mjs).
-        showCartDemand: false,
-        promotions: promotionsOf(settings),
-      },
-      { headers: { "Cache-Control": "public, max-age=30, stale-while-revalidate=300" } },
-    ),
+    NextResponse.json(await configAnswer(), { headers: { "Cache-Control": "public, max-age=30, stale-while-revalidate=300" } }),
     req,
   );
 }

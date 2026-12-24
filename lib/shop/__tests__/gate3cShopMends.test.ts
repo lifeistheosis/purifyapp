@@ -54,7 +54,7 @@ describe("the store door carries its first picture into the room it opens (group
     expect(peekShopStore("eikon")).toEqual(ROOM_READ);
     expect(peekShopStore("another")).toBeNull();
     expect(door).toMatch(/useEffect\(\(\) => \{\s*fetchShopStore\(store\.slug\)\.catch\(\(\) => \{\}\);\s*\}, \[store\.slug\]\);/);
-    expect(code("components/shop/StoreClient.tsx")).toMatch(/\[slug\],\s*\(\) => peekShopStore\(slug\),\s*\);/);
+    expect(code("components/shop/StoreClient.tsx")).toContain("() => (seed.store?.store.slug === slug ? seed.store : peekShopStore(slug)),");
   });
 
   it("EIKON's room takes it on that piece's own picture, which still carries itself on to the piece's page", () => {

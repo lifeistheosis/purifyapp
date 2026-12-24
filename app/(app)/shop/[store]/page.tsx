@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 
 import { StoreClient } from "@/components/shop/StoreClient";
+import { shopSeed } from "@/lib/shop/answers.server";
 import { getStore, listLiveStoreSlugs } from "@/lib/shop/catalog";
+import { ShopSeedProvider } from "@/lib/shop/seed";
 import { shopPublicRobots } from "@/lib/shop/seo";
 
 type Params = { params: Promise<{ store: string }> };
@@ -26,8 +28,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 // Server shell (metadata + generateStaticParams); the storefront is a client
-// component so it works in the native local-first export.
+// component so it works in the native local-first export. On the website the
+// page carries the store and its pieces (shopSeed).
 export default async function StorePage({ params }: Params) {
   const { store: slug } = await params;
-  return <StoreClient slug={slug} />;
+  return (
+    <ShopSeedProvider seed={await shopSeed({ page: "store", slug })}>
+      <StoreClient slug={slug} />
+    </ShopSeedProvider>
+  );
 }

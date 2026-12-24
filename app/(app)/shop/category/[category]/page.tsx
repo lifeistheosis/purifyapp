@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
 import { CategoryClient } from "@/components/shop/CategoryClient";
+import { shopSeed } from "@/lib/shop/answers.server";
 import { listPublishedProductIndex } from "@/lib/shop/catalog";
 import { CATEGORY_LABELS } from "@/lib/shop/format";
+import { ShopSeedProvider } from "@/lib/shop/seed";
 import { categoryIndexable, shopPublicRobots } from "@/lib/shop/seo";
 import type { ShopCategory } from "@/lib/shop/types";
 
@@ -35,5 +37,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 // skeleton (live-broken on prod /shop/category/*, fixed here).
 export default async function CategoryPage({ params }: Params) {
   const { category } = await params;
-  return <CategoryClient category={category} />;
+  return (
+    <ShopSeedProvider seed={await shopSeed({ page: "category", category })}>
+      <CategoryClient category={category} />
+    </ShopSeedProvider>
+  );
 }

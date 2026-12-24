@@ -178,7 +178,9 @@ describe("the rope is drawn from frames rendered once", () => {
     expect(view).toContain("places.sort((a, c) => Math.abs(c - at.current) - Math.abs(a - at.current));");
     const piece = screen.slice(screen.indexOf("function drawArcPiece("));
     expect(piece).toContain("one(near, 1);");
-    expect(piece).toContain("if (share > 0.001) one(near + 1, share);");
+    expect(piece).toContain("const over = share > 0.001 ? handOver(share, place.behind) : 0;");
+    expect(piece).toContain("if (over < 1) one(near, 1);");
+    expect(piece).toContain("if (over > 0) one(near + 1, over);");
     expect(piece).toContain("g.rotate(-turn);");
     // Mirrored for a right-to-left language: a ")" down the left side.
     expect(view.match(/rtl:-scale-x-100/g)).toHaveLength(2);
@@ -309,6 +311,7 @@ describe("Up close, for Plus (his pick of 2026-12-19, \"use this design\")", () 
     // on every tap in a phone's browser (his report, 2026-12-19). Between two, each goes through its strips.
     expect(draw.match(/drawImage\(/g)).toHaveLength(2);
     expect(draw).toContain("for (const [sx, sy, sw, sh, dx, dy, dw, dh] of upCloseStrips(framing, by)) g.drawImage(picture, sx, sy, sw, sh, dx, dy, dw, dh);");
+    expect(draw).toContain("const over = handOver(share, keeps.current.behind());");
     expect(draw).toContain("if (over < 1) lay(all[i], share / UP_CLOSE_FRAMES);");
     expect(draw).toContain("lay(all[(i + 1) % UP_CLOSE_FRAMES], (share - 1) / UP_CLOSE_FRAMES);");
     expect(upClose).toContain('for (const p of held) if ("close" in p) p.close();');
