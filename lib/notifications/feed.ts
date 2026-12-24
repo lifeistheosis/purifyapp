@@ -10,12 +10,13 @@ import type { CommunityNotification } from "@/lib/community/inbox";
 /** How long the bell keeps what came. */
 export const HISTORY_DAYS = 90;
 
-export type FeedKind = "update" | "video" | "community" | "reminder" | "shop" | "order" | "gift";
+export type FeedKind = "update" | "video" | "community" | "reminder" | "shop" | "order" | "gift" | "clergy";
 
 export type FeedItem = {
   /**
    * One name for the thing on every device, so a removal follows the reader there:
-   * "update:2.0", "video:<id>", "community:<id>", "reminder:2026-12-18:morning", "shop:<slug>", "order:<id>", "gift:2026" (a season of the gift of Plus).
+   * "update:2.0", "video:<id>", "community:<id>", "reminder:2026-12-18:morning", "shop:<slug>", "order:<id>", "gift:2026" (a season of the gift of Plus),
+   * "clergy:<account>" (verified as clergy, lib/community/clergyNews.ts).
    */
   key: string;
   kind: FeedKind;
@@ -25,7 +26,7 @@ export type FeedItem = {
   href: string | null;
   /** Came since the reader last looked: written brighter, as the bell always has. No dot and no count. */
   fresh: boolean;
-  /** Its own name: the update's, the video's, the product's, the prayer's. */
+  /** Its own name: the update's, the video's, the product's, the prayer's; on a clergy row, what the seal says (ClergyMark). */
   title?: string | null;
   /** The quiet words after the time: what was said, a version's number. */
   detail?: string | null;

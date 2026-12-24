@@ -70,7 +70,7 @@ describe("Purify's announcement in the bell", () => {
     expect(sheet).toContain("<PinnedCards update={update} video={video} onOpen={onClose} />");
     const button = read("components/nav/NotificationsButton.tsx");
     expect(button).not.toMatch(/useBoardMessage|boardFresh|markBoardSeen|seedBoardSeen/);
-    expect(button).toContain("hasUnseenEnd(downloads) || ordersNew.size > 0;");
+    expect(button).toContain("hasUnseenEnd(downloads) || ordersNew.size > 0 || sealNew;");
   });
 });
 
@@ -104,9 +104,9 @@ describe("the sheet", () => {
     for (const old of ['data-bell="orders"', 'data-bell="prayer"', 'data-bell="readers"', 'data-bell="purify"']) expect(sheet).not.toContain(old);
   });
 
-  it("lights the bell for a release not yet seen or an order's new word too", () => {
+  it("lights the bell for a release not yet seen, an order's new word or the clergy seal just given too", () => {
     expect(read("components/nav/NotificationsButton.tsx")).toContain(
-      "const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || ordersNew.size > 0;",
+      "const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || ordersNew.size > 0 || sealNew;",
     );
   });
 });

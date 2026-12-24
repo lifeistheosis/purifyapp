@@ -34,6 +34,8 @@ import { chantTitleKey, kindKey } from "@/lib/chants/names";
 import { walkthroughsEnabled } from "@/lib/walkthroughs/flags";
 import { shopEnabled } from "@/lib/shop/flags";
 import en from "@/lib/i18n/messages/en.json";
+import { askedAs } from "@/lib/saints/nameForms";
+import { saintStandings } from "./standing";
 import type { SearchItem } from "./types";
 
 export type { SearchItem, SearchGroup } from "./types";
@@ -169,6 +171,7 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     });
   }
 
+  const standings = saintStandings();
   for (const s of SAINTS) {
     items.push({
       id: `saint-${s.slug}`,
@@ -176,10 +179,12 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
       sublabel: s.epithet,
       href: `/saints/${s.slug}`,
       group: "Saints",
-      keywords: s.byname,
+      // His other names too: "Gregory Nazianzen", "Moses the Black", "Mother of God".
+      keywords: [s.byname, ...askedAs(s.slug)].filter(Boolean).join(" ") || undefined,
       // The icon the saint's own page shows, so the search can draw the
       // saint by the face in it (1.8, r3-12: "the saints by their faces").
       ...(s.iconUrl ? { picture: s.iconUrl } : {}),
+      standing: standings.get(s.slug),
     });
   }
 

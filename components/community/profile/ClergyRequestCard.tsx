@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ClergySeal } from "@/components/community/ClergySeal";
 import { CHOICE_LIT, CHOICE_QUIET, CHOICE_ROW } from "@/components/community/profile/ProfileChoosers";
@@ -10,7 +10,7 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Sheet } from "@/components/ui/Sheet";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
-import { CLERGY_EVIDENCE_MAX, CLERGY_RANKS, CLERGY_TEXT_MAX, clergyLabelKey, type ClergyRank, type MyClergy } from "@/lib/profile/clergy";
+import { CLERGY_EVIDENCE_MAX, CLERGY_RANKS, CLERGY_REQUEST_ID, CLERGY_TEXT_MAX, clergyLabelKey, type ClergyRank, type MyClergy } from "@/lib/profile/clergy";
 import { requestClergy } from "@/lib/profile/client";
 
 /**
@@ -34,6 +34,13 @@ export function ClergyRequestCard({ initial }: { initial: MyClergy | undefined }
   const [evidence, setEvidence] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // "Ask again" in the team's email names this card. It is drawn once the profile is in, too late for the browser to
+  // go to it by itself.
+  const card = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (window.location.hash === `#${CLERGY_REQUEST_ID}`) card.current?.scrollIntoView({ block: "center" });
+  }, []);
 
   // The three fields as one group: rows of one panel, a line between them, a
   // row lit as a whole while its field has the keyboard (no box round a
@@ -70,7 +77,7 @@ export function ClergyRequestCard({ initial }: { initial: MyClergy | undefined }
   const ready = jurisdiction.trim().length >= 2 && evidence.trim().length >= 10;
 
   return (
-    <section className="space-y-3 rounded-2xl border border-paper/10 bg-paper/[0.03] p-5" aria-labelledby="pe-clergy">
+    <section ref={card} id={CLERGY_REQUEST_ID} className="space-y-3 rounded-2xl border border-paper/10 bg-paper/[0.03] p-5" aria-labelledby="pe-clergy">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 shrink-0">
           <ClergySeal mark={clergy.status === "verified" ? (clergy.rank ?? "clergy") : "priest"} size={22} />

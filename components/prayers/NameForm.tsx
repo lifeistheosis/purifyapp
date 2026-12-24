@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Calendar } from "@/components/ui/icons/Calendar";
 import { uuid, type Intention, type IntentionKind } from "@/lib/prayers/storage";
 import type { SaintFeast } from "@/lib/saints/feastIndex";
+import { findFeasts } from "@/lib/saints/feastSearch";
 
 /**
  * A name to pray for, written or changed (build 89 note 11, his words: "I
@@ -243,11 +244,7 @@ function SaintFeastSearch({ onPick }: { onPick: (mmdd: string) => void }) {
     };
   }, [q, feasts]);
 
-  const found = useMemo(() => {
-    const words = q.trim().toLowerCase();
-    if (!words || !feasts) return [];
-    return feasts.filter((f) => f.name.toLowerCase().includes(words)).slice(0, 5);
-  }, [q, feasts]);
+  const found = useMemo(() => (feasts ? findFeasts(feasts, q) : []), [q, feasts]);
 
   return (
     <div className="mt-4">

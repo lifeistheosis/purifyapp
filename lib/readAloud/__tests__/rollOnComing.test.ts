@@ -90,7 +90,8 @@ describe("the dock arriving on a chapter whose reading is on its way", () => {
     const pill = code("components/bible/MobileChapterPill.tsx");
     expect(pill).toContain('import { useReadingComing } from "@/lib/readAloud/rollOn";');
     expect(pill).toMatch(/const coming = useReadingComing\(slug, chapter\);\s*const hereLoaded =\s*coming \|\|/);
-    expect(pill).toContain("const listenHere = reads && !hereLoaded;");
+    // And, in a chapter opened for the day's reading, once that has been heard (components/bible/useDayReading.ts).
+    expect(pill).toContain("const listenHere = reads && (!hereLoaded || Boolean(dayReading?.asks && !coming && !playing));");
   });
 
   it("is on its way until the page's reading has begun or could not", () => {

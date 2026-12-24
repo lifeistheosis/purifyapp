@@ -4,40 +4,120 @@
 // about this file and ./buildCorpus.ts, not about a dialog.
 
 import type { SearchItem } from "./types";
+import { everyWord, namesTogether, nameTyped, ownPlain, pastHonours, pastTitle, plain, plainWords, standsIn } from "./words";
 
 /** Lower case, accents folded: "Chrysóstomos" and "chrysostomos" are one query. */
 export function normalize(s: string): string {
   return s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 }
 
-/**
- * How well a row answers a query that `normalize` has already been through.
- * Lower is better; -1 means it does not answer it.
- */
-export function score(item: SearchItem, q: string): number {
+/** A row ready to be searched: its name and everything findable in it, folded once, and as words. */
+export type Findable = {
+  name: string;
+  hay: string;
+  /** Both again as words alone (./words.ts, plain). */
+  plainName: string;
+  plainHay: string;
+  nameWords: string[];
+  hayWords: string[];
+  /** For a saint of the library, his own name past the honours before it; else null. */
+  own: string | null;
+};
+
+// A row is made ready once, however often its list is searched.
+const READY = new WeakMap<SearchItem, Findable>();
+
+export function findable(item: SearchItem): Findable {
+  const made = READY.get(item);
+  if (made) return made;
   // The line under a theology study or a dictionary word is searched after
   // the name, as the theology library's own search always searched it.
-  const hay = normalize(`${item.label} ${item.sublabel ?? ""} ${item.keywords ?? ""} ${item.line ?? ""}`);
-  const label = normalize(item.label);
-  if (label.startsWith(q)) return 0;
-  const wordStart = new RegExp(`\\b${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
-  if (wordStart.test(label)) return 1;
-  if (label.includes(q)) return 2;
-  if (hay.includes(q)) return 3;
-  return -1;
+  const all = `${item.label} ${item.sublabel ?? ""} ${item.keywords ?? ""} ${item.line ?? ""}`;
+  const ready: Findable = {
+    name: normalize(item.label),
+    hay: normalize(all),
+    plainName: plain(item.label),
+    plainHay: plain(all),
+    nameWords: plainWords(item.label),
+    hayWords: plainWords(all),
+    own: item.id.startsWith("saint-") ? ownPlain(item.label) : null,
+  };
+  READY.set(item, ready);
+  return ready;
 }
 
-/** The rows a query finds, best first, then by name. */
-export function matches(items: readonly SearchItem[], query: string, limit = 40): SearchItem[] {
+/**
+ * The rows a query finds, best first; among equals, the saint the Church
+ * keeps most (./standing.ts), then by name.
+ *
+ * By its letters: a name beginning with them, then a word of the name
+ * beginning with them (in any script), then the name holding them, then
+ * anything else on the row. Then by its words, for what the letters missed:
+ * "st nicholas" and "saint nicholas" for "St. Nicholas".
+ *
+ * A title typed before a name asks for a saint by that name, and says
+ * nothing of how the library writes him: "St. Peter" is the "Holy Apostle
+ * Peter" as much as "St. Peter Chrysologus". So a saint is measured by his
+ * own name, the honours before it passed over.
+ *
+ * When nothing answers, the rows that hold every word typed, in any order. And
+ * saints asked for together who have each a page of their own are each found:
+ * "Sts. Peter and Paul". And then the honour before a name is passed over:
+ * "Father Seraphim of Sarov", "Holy Nicholas".
+ */
+export function ranked<T extends SearchItem>(prepared: readonly (Findable & { row: T })[], query: string): T[] {
   const q = normalize(query.trim());
   if (!q) return [];
-  const scored: { item: SearchItem; s: number }[] = [];
-  for (const item of items) {
-    const s = score(item, q);
-    if (s >= 0) scored.push({ item, s });
+  const wordStart = new RegExp(`(?:^|[^\\p{L}\\p{N}])${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "u");
+  const line = plain(query);
+  const name = nameTyped(query);
+  const titled = name !== query.trim();
+  const asked = plainWords(name);
+  const askedLine = asked.join(" ");
+  const score = (p: Findable): number => {
+    if (titled && p.own !== null) {
+      if (p.own.startsWith(askedLine)) return 0;
+      if (standsIn(askedLine, p.plainName)) return 1;
+      if (everyWord(asked, p.nameWords)) return 2;
+      if (standsIn(askedLine, p.plainHay)) return 3;
+      return everyWord(asked, p.hayWords) ? 6 : -1;
+    }
+    if (p.name.startsWith(q)) return 0;
+    if (wordStart.test(p.name)) return 1;
+    if (p.name.includes(q)) return 2;
+    if (p.hay.includes(q)) return 3;
+    if (line && p.plainName.startsWith(line)) return 4;
+    if (standsIn(line, p.plainName)) return 5;
+    return standsIn(line, p.plainHay) ? 6 : -1;
+  };
+  let scored = prepared.map((p) => ({ row: p.row, s: score(p) })).filter((x) => x.s >= 0);
+  const typed = pastTitle(plainWords(query));
+  // The words of a Bible reference ("matthew 5") are not looked for one by one: the reference has its own row.
+  if (!scored.length && typed.length > 1 && !typed.some((w) => /^\p{N}/u.test(w))) {
+    scored = prepared
+      .filter((p) => everyWord(typed, p.hayWords))
+      .map((p) => ({ row: p.row, s: everyWord(typed, p.nameWords) ? 5 : 6 }));
   }
-  scored.sort((a, b) => a.s - b.s || a.item.label.localeCompare(b.item.label));
-  return scored.slice(0, Math.max(0, limit)).map((x) => x.item);
+  const names = namesTogether(name);
+  if (names.length && !prepared.some((p) => p.own !== null && everyWord(asked, p.nameWords))) {
+    const found = new Set(scored.map((x) => x.row));
+    const each = prepared.filter((p) => p.own !== null && !found.has(p.row) && names.some((n) => ` ${p.own} `.startsWith(` ${n} `)));
+    scored.push(...each.map((p) => ({ row: p.row, s: titled ? 3 : 7 })));
+  }
+  if (!scored.length) {
+    const bare = pastHonours(query);
+    if (!bare) return [];
+    // For a name alone: "elder fire" is not St. Florian, whose line says he guards from fire.
+    const called = (row: T) => everyWord(plainWords(bare), plainWords(`${row.label} ${row.keywords ?? ""}`));
+    return ranked(prepared, `St. ${bare}`).filter((row) => findable(row).own === null || called(row));
+  }
+  scored.sort((a, b) => a.s - b.s || (b.row.standing ?? 0) - (a.row.standing ?? 0) || a.row.label.localeCompare(b.row.label));
+  return scored.map((x) => x.row);
+}
+
+/** The rows a query finds in a list not yet made ready for it, no more than the limit. */
+export function matches(items: readonly SearchItem[], query: string, limit = 40): SearchItem[] {
+  return ranked(items.map((row) => ({ row, ...findable(row) })), query).slice(0, Math.max(0, limit));
 }
 
 /** The catalog's line for a key, or null when it has none (it answers a miss with the key). */

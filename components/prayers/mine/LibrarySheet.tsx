@@ -13,6 +13,7 @@ import { savedPrayers } from "@/lib/prayers/bookmarks";
 import type { LibraryGroup, LibraryRule } from "@/lib/prayers/library";
 import { itemKey, prayerMinutes, type MyRuleItem } from "@/lib/prayers/myRule";
 import { textDir } from "@/lib/i18n/textDir";
+import { plain, standsIn } from "@/lib/search/words";
 
 /** The prayer book's groups, by the names the prayer book itself uses. */
 const GROUP_KEY: Record<LibraryGroup, string> = {
@@ -86,7 +87,10 @@ export function LibrarySheet({
   const q = normalize(query.trim());
   const found = q
     ? library.flatMap((r) =>
-        r.rule.prayers.filter((p) => normalize(p.title).includes(q) || normalize(ruleName(r)).includes(q)).map((p) => ({ r, p })),
+        // By its letters, or by its words: "st basil" finds "Prayer of St. Basil the Great".
+        r.rule.prayers
+          .filter((p) => [p.title, ruleName(r)].some((name) => normalize(name).includes(q) || standsIn(plain(query), plain(name))))
+          .map((p) => ({ r, p })),
       )
     : [];
 

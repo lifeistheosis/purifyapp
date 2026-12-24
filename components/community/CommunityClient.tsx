@@ -27,6 +27,7 @@ import { ProfileHoverCard, type HoverTarget } from "@/components/community/profi
 import { ProfileViewer } from "@/components/community/profile/ProfileViewer";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import {
+  ASK_HASH,
   feedSliders,
   feedTabs,
   halfFromHash,
@@ -595,6 +596,23 @@ function CommunityScreen({
     apply();
     window.addEventListener("hashchange", apply);
     return () => window.removeEventListener("hashchange", apply);
+  }, []);
+
+  // Ask a Priest by its own address (lib/community/halves.ts, ASK_HASH): a verified priest's welcome and its email
+  // lead there. Read a tick after the page is drawn, since a tap inside the app writes the address only then
+  // (linkWait, above), and dropped once it has done its work, so the tab stays the reader's to change.
+  useEffect(() => {
+    const apply = () => {
+      if (window.location.hash !== ASK_HASH) return;
+      setFilter("questions");
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    };
+    const id = window.setTimeout(apply, 0);
+    window.addEventListener("hashchange", apply);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("hashchange", apply);
+    };
   }, []);
 
   // The Following tab: the readers you follow, read with your own sign-in.

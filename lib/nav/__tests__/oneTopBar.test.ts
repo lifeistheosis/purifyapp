@@ -250,12 +250,13 @@ describe("search and the bell", () => {
     // A download's end the reader has not seen is one more reason to light it, the same one way (1.9, build 95 note 23).
     // And from 2.0 (his word, 2026-11-28: one bell for everything), an order's new word. Purify's announcement is
     // the release's update, lit as a release not yet seen; the weekly board message left the bell (2026-12-05).
-    expect(bell).toContain("const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || ordersNew.size > 0;");
+    // And from 2.1 the clergy seal just given, until its welcome is closed (his word, 2026-12-23).
+    expect(bell).toContain("const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || ordersNew.size > 0 || sealNew;");
     // No count until 2.0; his word, 2026-12-06: "make it fully white when there's a notification but add a red
     // circle with a # on how many new notifications it has". Each new thing is counted once; past nine, "9+".
     expect(bell).toContain('<Bell size={24} filled={lit} />');
     expect(bell).toContain('(lit ? "text-paper" : "text-paper/80")');
-    expect(bell).toContain("const count = inbox.unread + (whatsNewUnseen(seen) ? 1 : 0) + downloads.filter((d) => isEnded(d) && !d.seen).length + ordersNew.size;");
+    expect(bell).toContain("const count = inbox.unread + (whatsNewUnseen(seen) ? 1 : 0) + downloads.filter((d) => isEnded(d) && !d.seen).length + ordersNew.size + (sealNew ? 1 : 0);");
     expect(bell).toMatch(/\{lit && count > 0 \? \(\s*<span\s+aria-hidden\s+data-bell-count=""/);
     expect(bell).toMatch(/data-bell-count=""\s+className="[^"]*\bbg-crimson\b[^"]*\btext-white\b[^"]*"/);
     expect(bell).toContain('{count > 9 ? "9+" : count}');

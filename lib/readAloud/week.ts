@@ -30,6 +30,7 @@ import { readCalendarStyleDefault } from "@/lib/calendar/styleDefault";
 import { plusFeaturesNow } from "@/lib/entitlements/usePlusFeatures";
 import { streamedUrl } from "@/lib/media/streamed";
 import { isNativeClient } from "@/lib/platform/native";
+import { placesOf } from "@/lib/readings/places";
 
 import { hasReadAloud, readAloudRecording } from "./chapters";
 import { onSavedChange, removeChapter, saveChapters, savedChapters, type Saved } from "./offline";
@@ -66,11 +67,12 @@ export function weekChapters(
     const day = new Date(today);
     day.setUTCDate(day.getUTCDate() + i);
     const r = dayReadings(day, readingsOptionsFor(style));
-    for (const ref of [...r.readings, ...r.ordinary, ...r.commemoration]) {
-      if (!heard(ref.book, ref.chapter)) continue;
-      const key = `${ref.book}/${ref.chapter}`;
+    // Each chapter a reading is read in, the next one too when it runs on (lib/readings/places.ts).
+    for (const place of [...r.readings, ...r.ordinary, ...r.commemoration].flatMap((ref) => placesOf(ref.label, ref))) {
+      if (!heard(place.book, place.chapter)) continue;
+      const key = `${place.book}/${place.chapter}`;
       out.delete(key);
-      out.set(key, { book: ref.book, chapter: ref.chapter, lastDay: dayKey(day) });
+      out.set(key, { book: place.book, chapter: place.chapter, lastDay: dayKey(day) });
     }
   }
   return [...out.values()].sort((a, b) => a.lastDay.localeCompare(b.lastDay) || a.book.localeCompare(b.book) || a.chapter - b.chapter);

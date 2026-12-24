@@ -16,7 +16,8 @@
 import profiledSaints from "@/data/calendar/profiled-saints.json";
 import type { SaintBrief } from "@/lib/saints/brief";
 import { iconRightsFor } from "@/lib/saints/iconRights";
-import { KNOWN_FORMS, nameCore } from "@/lib/saints/nameForms";
+import { askedAs, nameCore } from "@/lib/saints/nameForms";
+import { everyWord, nameTyped, pastHonours, pastTitle, wordsOf } from "@/lib/search/words";
 import { fold } from "@/lib/ui/listbox";
 
 export type RequestSaint = {
@@ -54,7 +55,7 @@ export function requestSaint(slug: string | null | undefined): RequestSaint | nu
 
 /** Every way the library writes him, folded for matching. */
 function formsOf(s: SaintBrief): string[] {
-  return [s.name, nameCore(s.name), ...(KNOWN_FORMS[s.slug] ?? [])].map(fold);
+  return [s.name, nameCore(s.name), ...askedAs(s.slug)].map(fold);
 }
 
 /**
@@ -65,7 +66,9 @@ function formsOf(s: SaintBrief): string[] {
 export function saintByName(text: string): RequestSaint | null {
   const q = fold(text.trim());
   if (!q) return null;
-  const hit = BRIEFS.find((s) => formsOf(s).includes(q));
+  // As typed, then without the title before it: "St Herman of Alaska", "Saint Herman of Alaska".
+  const name = fold(nameTyped(text));
+  const hit = BRIEFS.find((s) => formsOf(s).includes(q)) ?? BRIEFS.find((s) => formsOf(s).includes(name));
   return hit ? asRequestSaint(hit) : null;
 }
 
@@ -73,10 +76,12 @@ export function saintByName(text: string): RequestSaint | null {
  * The saints as the reader types: a name that begins with what was typed
  * first, then one with a word that does, then one that holds it anywhere,
  * accents off ("theo" finds Théophane). Two letters at least, so one letter
- * does not list half the calendar.
+ * does not list half the calendar. A title typed before the name is passed
+ * over, and a line in no name as it stands is looked for word by word
+ * (lib/search/words.ts).
  */
 export function findSaints(query: string, limit = 4): RequestSaint[] {
-  const q = fold(query.trim());
+  const q = fold(nameTyped(query));
   if (q.length < 2) return [];
   const scored: { s: SaintBrief; score: number }[] = [];
   for (const s of BRIEFS) {
@@ -86,6 +91,14 @@ export function findSaints(query: string, limit = 4): RequestSaint[] {
     else if (forms.some((f) => f.split(/[\s,.-]+/).some((w) => w.startsWith(q)))) score = 1;
     else if (forms.some((f) => f.includes(q))) score = 2;
     if (score >= 0) scored.push({ s, score });
+  }
+  if (!scored.length) {
+    const typed = pastTitle(wordsOf(query));
+    for (const s of BRIEFS) if (everyWord(typed, wordsOf(`${formsOf(s).join(" ")} ${s.epithet ?? ""}`))) scored.push({ s, score: 3 });
+  }
+  if (!scored.length) {
+    const bare = pastHonours(query);
+    return bare ? findSaints(bare, limit) : [];
   }
   return scored
     .sort((a, b) => a.score - b.score || nameCore(a.s.name).localeCompare(nameCore(b.s.name), "en"))

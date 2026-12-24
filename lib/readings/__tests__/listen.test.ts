@@ -54,6 +54,14 @@ const MANIFESTS: Record<string, ReadAloudManifest> = {
       { n: 4, at: 20.5, end: 30 },
     ],
   },
+  "romans/13": {
+    voice: "af_heart",
+    seconds: 50,
+    verses: [
+      { n: 1, at: 2, end: 9 },
+      { n: 2, at: 9.5, end: 49 },
+    ],
+  },
   "matthew/9": {
     voice: "af_heart",
     seconds: 40,
@@ -76,7 +84,7 @@ vi.mock("@/lib/readAloud/covers", () => ({
   readAloudCover: () => ({ src: "/covers/read/x.jpg", fallback: "/x.jpg", size: null }),
 }));
 
-const { isListening, listenParts, listeningPlace, spanTimes, startListening, stepListening, stopListening, subscribeListening } = await import("../listen");
+const { chapterAskedFor, heardAsReadings, isListening, listenParts, listeningPlace, spanTimes, startListening, stepListening, stopListening, subscribeListening } = await import("../listen");
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const names = (item: { label: string; kind: string }) => ({ title: item.label, artist: item.kind });
@@ -91,9 +99,9 @@ describe("the spans to hear", () => {
   it("keeps every span of every reading that has a recording, in order", () => {
     const parts = listenParts(
       [
-        { book: "romans", chapter: 12, ranges: [[1, 2], [4, 4]], label: "Romans 12:1-2, 4", kind: "epistle" },
-        { book: "judges", chapter: 6, ranges: [[2, 7]], label: "Judges 6:2-7", kind: "ot" },
-        { book: "matthew", chapter: 9, ranges: [[9, 13]], label: "Matthew 9:9-13", kind: "gospel" },
+        { places: [{ book: "romans", chapter: 12, ranges: [[1, 2], [4, 4]] }], label: "Romans 12:1-2, 4", kind: "epistle" },
+        { places: [{ book: "judges", chapter: 6, ranges: [[2, 7]] }], label: "Judges 6:2-7", kind: "ot" },
+        { places: [{ book: "matthew", chapter: 9, ranges: [[9, 13]] }], label: "Matthew 9:9-13", kind: "gospel" },
       ],
       names,
     );
@@ -121,8 +129,8 @@ describe("hearing them", () => {
   const parts = () =>
     listenParts(
       [
-        { book: "romans", chapter: 12, ranges: [[2, 3]], label: "Romans 12:2-3", kind: "epistle" },
-        { book: "matthew", chapter: 9, ranges: [[10, 11]], label: "Matthew 9:10-11", kind: "gospel" },
+        { places: [{ book: "romans", chapter: 12, ranges: [[2, 3]] }], label: "Romans 12:2-3", kind: "epistle" },
+        { places: [{ book: "matthew", chapter: 9, ranges: [[10, 11]] }], label: "Matthew 9:10-11", kind: "gospel" },
       ],
       names,
     );
@@ -211,6 +219,70 @@ describe("hearing them", () => {
     await flush();
     expect(calls.length).toBe(before);
     expect(listeningPlace()?.previous).toBeNull();
+  });
+
+  // An Epistle read in two chapters, then the Gospel (Hebrews 12:25-26, 13:22-25 is the shape: his note of 2026-12-23).
+  const runsOn = () =>
+    listenParts(
+      [
+        { places: [{ book: "romans", chapter: 12, ranges: [[1, 1], [3, Number.MAX_SAFE_INTEGER]] }, { book: "romans", chapter: 13, ranges: [[1, 1]] }], label: "Romans 12:1, 3-13:1", kind: "epistle" },
+        { places: [{ book: "matthew", chapter: 9, ranges: [[10, 11]] }], label: "Matthew 9:10-11", kind: "gospel" },
+      ],
+      names,
+    );
+
+  it("reads a reading's own verses in the chapter it runs on into, and not one verse between", async () => {
+    startListening(runsOn());
+    await flush();
+    set({ duration: 60 });
+    set({ currentTime: 6.1 });
+    await flush();
+    // On to verse 3 of the same chapter, to its end, then the next chapter's first verse, then the Gospel.
+    expect(calls.filter((c) => c.startsWith("seek"))).toEqual(["seek 0.4", "seek 12.5"]);
+    set({ currentTime: 30.1 });
+    await flush();
+    expect(calls.at(-2)).toBe("track /audio/read/romans/13.mp3 Romans 12:1, 3-13:1");
+    set({ duration: 50 });
+    expect(calls.at(-1)).toBe("seek 2");
+    set({ currentTime: 9.1 });
+    await flush();
+    expect(calls.at(-2)).toBe("track /audio/read/matthew/9.mp3 Matthew 9:10-11");
+  });
+
+  it("steps from reading to reading, never to another verse of the same one", async () => {
+    startListening(runsOn());
+    await flush();
+    set({ duration: 60 });
+    expect(listeningPlace()).toMatchObject({ previous: null, next: "Matthew 9:10-11" });
+    stepListening(1);
+    await flush();
+    expect(calls.at(-2)).toBe("track /audio/read/matthew/9.mp3 Matthew 9:10-11");
+    // Back to the Epistle's first verse, not to the last piece of it.
+    expect(listeningPlace()).toMatchObject({ previous: "Romans 12:1, 3-13:1", next: null });
+    stepListening(-1);
+    await flush();
+    expect(calls.at(-2)).toBe("track /audio/read/romans/12.mp3 Romans 12:1, 3-13:1");
+    set({ duration: 60 });
+    expect(calls.at(-1)).toBe("seek 0.4");
+  });
+
+  it("says a recording was heard as the day's readings, to their end, until the chapter itself is asked for", async () => {
+    expect(heardAsReadings(null)).toBe(false);
+    startListening(parts());
+    await flush();
+    set({ duration: 60 });
+    expect(heardAsReadings("/audio/read/romans/12.mp3")).toBe(true);
+    expect(heardAsReadings("/audio/read/matthew/9.mp3")).toBe(false);
+    set({ currentTime: 20.2 });
+    await flush();
+    set({ duration: 40 });
+    set({ currentTime: 39.9 });
+    await flush();
+    // Over, at the chapter's last verse: the page does not read on into Matthew 10.
+    expect(isListening()).toBe(false);
+    expect(heardAsReadings("/audio/read/matthew/9.mp3")).toBe(true);
+    chapterAskedFor();
+    expect(heardAsReadings("/audio/read/matthew/9.mp3")).toBe(false);
   });
 
   it("does not move on when the reader pauses in the middle of a span", async () => {

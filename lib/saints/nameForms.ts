@@ -62,6 +62,31 @@ export const KNOWN_FORMS: Record<string, string[]> = {
 };
 
 /**
+ * Forms a reader may type, for a search alone: other spellings, and a name
+ * that in a text could mean another person, so none of these is linked.
+ */
+const TYPED_FORMS: Record<string, string[]> = {
+  // St. John of Tobolsk, whose name he was given, was a John Maximovitch too.
+  "john-of-shanghai": ["John Maximovitch"],
+  "ephraim-the-syrian": ["Ephrem the Syrian"],
+  "catherine-of-alexandria": ["Katherine of Alexandria"],
+  "symeon-the-stylite": ["Simeon the Stylite"],
+  // "St Nectarios" was offered the Patriarch Nectarius: one letter off, and another saint.
+  "nektarios-of-aegina": ["Nectarios of Aegina", "Nectarius of Aegina"],
+  "nikodemos-the-hagiorite": ["Nicodemus the Hagiorite", "Nicodemus of the Holy Mountain"],
+  "stephen-the-protomartyr": ["Steven the Protomartyr"],
+  "menas-of-egypt": ["Mina of Egypt"],
+  "nino-of-georgia": ["Nina of Georgia"],
+  // The Elders share one page, and he is the one most asked for.
+  "optina-elders": ["Ambrose of Optina"],
+};
+
+/** Every other form a saint may be asked for by, in a search or a chooser. */
+export function askedAs(slug: string): string[] {
+  return [...(KNOWN_FORMS[slug] ?? []), ...(TYPED_FORMS[slug] ?? [])];
+}
+
+/**
  * Registry names that are not taken as forms, and why: another person is
  * known by the same words.
  */

@@ -15,6 +15,7 @@
 import { NextResponse } from "next/server";
 
 import { corsPreflight, withCors } from "@/lib/api/cors";
+import { readClergyNews } from "@/lib/community/clergyNewsRead";
 import { communityEnabled } from "@/lib/community/flags";
 import { ipKey, rateLimited } from "@/lib/security/ratelimit";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -55,6 +56,15 @@ function asksForNewNotices(req: Request): boolean {
 function inboxLevel(req: Request): number {
   const asked = Number(new URL(req.url).searchParams.get("inbox"));
   return Number.isInteger(asked) && asked >= 2 ? Math.min(asked, 4) : 1;
+}
+
+/**
+ * "clergy=1": whether the team verified this reader as clergy comes back too (lib/community/clergyNews.ts), so a
+ * priest is welcomed when they next open Purify. Asked with the inbox's first read and then once an hour; an app that
+ * does not ask is answered as it was.
+ */
+function asksClergy(req: Request): boolean {
+  return new URL(req.url).searchParams.get("clergy") === "1";
 }
 
 /** A notice an app built before 2.1 cannot draw. */
@@ -118,6 +128,10 @@ async function handleGET(req: Request) {
     return NextResponse.json({ error: "Too many requests." }, { status: 429 });
   }
 
+  // Beside the inbox, not after it. It never throws.
+  const clergyRead = asksClergy(req) ? readClergyNews(supabase, user.id) : null;
+  const withClergy = async () => (clergyRead ? { clergy: await clergyRead } : {});
+
   const list = (cols: string) =>
     supabase.from("community_notifications").select(cols).order("created_at", { ascending: false }).limit(50);
   let { data, error } = await list(COLS_WITH_REMOVAL);
@@ -127,7 +141,7 @@ async function handleGET(req: Request) {
   // Absent table (migration not yet applied) reads as an empty inbox rather
   // than an error, so the badge simply never appears and nothing breaks.
   if (error) {
-    return NextResponse.json({ notifications: [], unread: 0 });
+    return NextResponse.json({ notifications: [], unread: 0, ...(await withClergy()) });
   }
 
   const asksNew = asksForNewNotices(req);
@@ -165,7 +179,7 @@ async function handleGET(req: Request) {
     ? notifications.filter((n) => !n.read_at).length
     : (count ?? 0);
 
-  return NextResponse.json({ notifications, unread });
+  return NextResponse.json({ notifications, unread, ...(await withClergy()) });
 }
 
 async function handlePOST(req: Request) {

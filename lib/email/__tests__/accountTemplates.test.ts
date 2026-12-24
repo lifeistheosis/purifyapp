@@ -4,6 +4,8 @@ import { checkEmailCopy, explainEmail } from "./emailCopyHelpers";
 import {
   accountDeletedEmail,
   claimClosingEmail,
+  clergyDeclinedEmail,
+  clergyVerifiedEmail,
   longDate,
   manageSubscription,
   paymentFailedEmail,
@@ -26,6 +28,10 @@ const EVERY: [string, EmailContent][] = [
   ["pro ended", plusEndedEmail({ pro: true })],
   ["claim closing", claimClosingEmail({ dropTitle: "St Nicholas", closesAt: new Date("2026-12-04T00:00:00Z") })],
   ["welcome", welcomeEmail()],
+  ["a priest, verified", clergyVerifiedEmail({ rank: "priest" })],
+  ["a deacon, verified", clergyVerifiedEmail({ rank: "deacon" })],
+  ["a clergy request, not confirmed", clergyDeclinedEmail({ note: "The parish could not confirm it." })],
+  ["a clergy request, not confirmed, with no note", clergyDeclinedEmail({ note: null })],
   // With the first-week guide's asking line (lib/email/retention/firstWeekAsk.ts).
   ["welcome, asking about the first-week guide", welcomeEmail({ firstWeek: "https://purifyapp.net/email/first-week?u=00000000-0000-4000-8000-000000000000&s=x" })],
   ["account deleted", accountDeletedEmail()],

@@ -531,6 +531,205 @@
       "chapter": 1,
       "verse": 22,
       "from": "reading"
+    },
+    "2027-01-01": {
+      "book": "luke",
+      "chapter": 2,
+      "verse": 52,
+      "from": "reading"
+    },
+    "2027-01-02": {
+      "book": "matthew",
+      "chapter": 3,
+      "verse": 2,
+      "from": "reading",
+      "part": "Repent ye: for the kingdom of heaven is at hand."
+    },
+    "2027-01-03": {
+      "book": "mark",
+      "chapter": 1,
+      "verse": 3,
+      "from": "reading"
+    },
+    "2027-01-04": {
+      "book": "james",
+      "chapter": 2,
+      "verse": 26,
+      "from": "reading"
+    },
+    "2027-01-05": {
+      "book": "luke",
+      "chapter": 3,
+      "verse": 6,
+      "from": "reading"
+    },
+    "2027-01-06": {
+      "book": "matthew",
+      "chapter": 3,
+      "verse": 17,
+      "from": "reading"
+    },
+    "2027-01-07": {
+      "book": "james",
+      "chapter": 4,
+      "verse": 8,
+      "from": "reading"
+    },
+    "2027-01-08": {
+      "book": "1-peter",
+      "chapter": 2,
+      "verse": 9,
+      "from": "reading",
+      "part": "ye should shew forth the praises of him who hath called you out of darkness into his marvellous light"
+    },
+    "2027-01-09": {
+      "book": "1-thessalonians",
+      "chapter": 5,
+      "verse": 17,
+      "from": "reading"
+    },
+    "2027-01-10": {
+      "book": "matthew",
+      "chapter": 4,
+      "verse": 16,
+      "from": "reading"
+    },
+    "2027-01-11": {
+      "book": "luke",
+      "chapter": 19,
+      "verse": 40,
+      "from": "reading",
+      "part": "I tell you that, if these should hold their peace, the stones would immediately cry out."
+    },
+    "2027-01-12": {
+      "book": "2-timothy",
+      "chapter": 3,
+      "verse": 16,
+      "from": "reading",
+      "part": "All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness"
+    },
+    "2027-01-13": {
+      "book": "2-timothy",
+      "chapter": 4,
+      "verse": 22,
+      "from": "reading"
+    },
+    "2027-01-14": {
+      "book": "luke",
+      "chapter": 20,
+      "verse": 13,
+      "from": "reading",
+      "part": "I will send my beloved son: it may be they will reverence him when they see him."
+    },
+    "2027-01-15": {
+      "book": "titus",
+      "chapter": 2,
+      "verse": 7,
+      "from": "reading",
+      "part": "In all things shewing thyself a pattern of good works"
+    },
+    "2027-01-16": {
+      "book": "luke",
+      "chapter": 12,
+      "verse": 34,
+      "from": "reading"
+    },
+    "2027-01-17": {
+      "book": "colossians",
+      "chapter": 1,
+      "verse": 17,
+      "from": "reading"
+    },
+    "2027-01-18": {
+      "book": "luke",
+      "chapter": 20,
+      "verse": 36,
+      "from": "reading"
+    },
+    "2027-01-19": {
+      "book": "luke",
+      "chapter": 21,
+      "verse": 18,
+      "from": "reading"
+    },
+    "2027-01-20": {
+      "book": "hebrews",
+      "chapter": 6,
+      "verse": 1,
+      "from": "reading",
+      "part": "let us go on unto perfection"
+    },
+    "2027-01-21": {
+      "book": "luke",
+      "chapter": 21,
+      "verse": 28,
+      "from": "reading",
+      "part": "look up, and lift up your heads; for your redemption draweth nigh."
+    },
+    "2027-01-22": {
+      "book": "hebrews",
+      "chapter": 7,
+      "verse": 25,
+      "from": "reading"
+    },
+    "2027-01-23": {
+      "book": "luke",
+      "chapter": 13,
+      "verse": 29,
+      "from": "reading"
+    },
+    "2027-01-24": {
+      "book": "luke",
+      "chapter": 18,
+      "verse": 38,
+      "from": "reading",
+      "part": "Jesus, thou Son of David, have mercy on me."
+    },
+    "2027-01-25": {
+      "book": "hebrews",
+      "chapter": 8,
+      "verse": 12,
+      "from": "reading"
+    },
+    "2027-01-26": {
+      "book": "mark",
+      "chapter": 8,
+      "verse": 23,
+      "from": "reading",
+      "part": "And he took the blind man by the hand, and led him out of the town"
+    },
+    "2027-01-27": {
+      "book": "hebrews",
+      "chapter": 10,
+      "verse": 9,
+      "from": "reading",
+      "part": "Lo, I come to do thy will, O God."
+    },
+    "2027-01-28": {
+      "book": "hebrews",
+      "chapter": 11,
+      "verse": 1,
+      "from": "reading"
+    },
+    "2027-01-29": {
+      "book": "mark",
+      "chapter": 9,
+      "verse": 41,
+      "from": "reading"
+    },
+    "2027-01-30": {
+      "book": "ephesians",
+      "chapter": 5,
+      "verse": 1,
+      "from": "reading",
+      "part": "Be ye therefore followers of God, as dear children"
+    },
+    "2027-01-31": {
+      "book": "matthew",
+      "chapter": 25,
+      "verse": 21,
+      "from": "reading",
+      "part": "Well done, thou good and faithful servant: thou hast been faithful over a few things, I will make thee ruler over many things"
     }
   }
 }

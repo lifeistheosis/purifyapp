@@ -40,7 +40,8 @@ describe("a prayer's page", () => {
     expect(actions).toContain("aria-pressed={bookmarked}");
     expect(actions).toContain('{bookmarked ? t("prayers.reader.bookmarked") : t("common.save")}');
     expect(actions).toContain("<ShareButton title={title} action />");
-    expect(actions).toContain('className="prayer-action tap-press md:hidden native-md-flex"');
+    // About stands on a computer too, and opens there (his note, 2026-12-23; lib/ui/__tests__/openIsSeen.test.ts).
+    expect(actions).toMatch(/onClick=\{\(\) => setAbout\(true\)\}\s+aria-haspopup="dialog"\s+className="prayer-action tap-press"/);
     expect(actions).not.toMatch(/aria-label=|prayer-tile/);
     expect(read("components/ui/ShareButton.tsx")).toContain('<button type="button" onClick={onShare} data-share-action="" className={cn("prayer-action tap-press", className)}>');
     // Two or three, they share the row evenly, a finger's height, with no ground or edge of their own.

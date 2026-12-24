@@ -9,12 +9,14 @@ import {
   finishReadingsFlow,
   goToReading,
   hrefOf,
-  inRanges,
+  leadsOn,
   leaveReadingsFlow,
-  rangesOf,
+  placeHere,
   startReadingsFlow,
   type FlowItem,
+  type ReadingsFlow,
 } from "@/lib/readings/flow";
+import { inRanges, placesOf } from "@/lib/readings/places";
 
 type Ref = { book: string; chapter: number; from: number; to: number; label: string };
 
@@ -29,24 +31,10 @@ function refsIn(node: unknown, out: Ref[] = []): Ref[] {
 }
 
 describe("the verses a reading covers in its chapter", () => {
-  it("reads a reference's spans", () => {
-    expect(rangesOf("1 Thessalonians 5:9-13, 24-28", 9, 28)).toEqual([
-      [9, 13],
-      [24, 28],
-    ]);
-    expect(rangesOf("Luke 13:31-35", 31, 35)).toEqual([[31, 35]]);
-    expect(rangesOf("Matthew 11:27", 27, 27)).toEqual([[27, 27]]);
-    // On into the next chapter: here, to this chapter's end.
-    expect(rangesOf("John 21:15-22:3", 15, 25)).toEqual([[15, Number.MAX_SAFE_INTEGER]]);
-    // Nothing it can read: the reference's own first and last verse.
-    expect(rangesOf("Psalm 50", 1, 21)).toEqual([[1, 21]]);
-    expect(rangesOf("Mark 1:1-8; 2:1", 1, 8)).toEqual([[1, 8]]);
-  });
-
   it("starts every reading the calendar holds at its first verse", () => {
     const refs = [...refsIn(daily), ...refsIn(movable), ...refsIn(official)];
     expect(refs.length).toBeGreaterThan(300);
-    const wrong = refs.filter((r) => rangesOf(r.label, r.from, r.to)[0][0] !== r.from).map((r) => r.label);
+    const wrong = refs.filter((r) => placesOf(r.label, r)[0].ranges[0][0] !== r.from).map((r) => r.label);
     expect(wrong).toEqual([]);
   });
 
@@ -82,8 +70,8 @@ describe("the walk through today's readings", () => {
   });
 
   const items: FlowItem[] = [
-    { book: "1-thessalonians", chapter: 5, ranges: [[9, 13], [24, 28]], label: "1 Thessalonians 5:9-13, 24-28", kind: "epistle" },
-    { book: "luke", chapter: 13, ranges: [[31, 35]], label: "Luke 13:31-35", kind: "gospel" },
+    { places: [{ book: "1-thessalonians", chapter: 5, ranges: [[9, 13], [24, 28]] }], label: "1 Thessalonians 5:9-13, 24-28", kind: "epistle" },
+    { places: [{ book: "luke", chapter: 13, ranges: [[31, 35]] }], label: "Luke 13:31-35", kind: "gospel" },
   ];
 
   it("opens each reading at its first verse", () => {
@@ -92,23 +80,74 @@ describe("the walk through today's readings", () => {
 
   it("goes on reading by reading, keeps the day when done, and forgets the walk", () => {
     startReadingsFlow(items);
-    expect(JSON.parse(session.get("purify:readings.flow")!)).toMatchObject({ at: 0, day: localDay() });
+    expect(JSON.parse(session.get("purify:readings.walk")!)).toMatchObject({ at: 0, part: 0, day: localDay() });
     goToReading(1);
-    expect(JSON.parse(session.get("purify:readings.flow")!).at).toBe(1);
+    expect(JSON.parse(session.get("purify:readings.walk")!).at).toBe(1);
     goToReading(9);
-    expect(JSON.parse(session.get("purify:readings.flow")!).at).toBe(1);
+    expect(JSON.parse(session.get("purify:readings.walk")!).at).toBe(1);
     finishReadingsFlow();
-    expect(session.has("purify:readings.flow")).toBe(false);
+    expect(session.has("purify:readings.walk")).toBe(false);
     // The day is kept as a prayer rule keeps it, so the streak counts it.
     const dates = JSON.parse(local.get(`purify.prayers.${READINGS_RULE}.dates`)!) as string[];
     expect(dates).toHaveLength(1);
     expect(dates[0]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
+  // Hebrews 12:25-26, 13:22-25: the Epistle of 29 December 2026, read in two chapters.
+  const runsOn: FlowItem = {
+    places: [
+      { book: "hebrews", chapter: 12, ranges: [[25, 26]] },
+      { book: "hebrews", chapter: 13, ranges: [[22, 25]] },
+    ],
+    label: "Hebrews 12:25-26, 13:22-25",
+    kind: "epistle",
+  };
+
+  it("goes through each chapter of a reading that runs on, before the next reading", () => {
+    startReadingsFlow([runsOn, items[1]]);
+    const at = () => JSON.parse(session.get("purify:readings.walk")!) as ReadingsFlow;
+    expect([at().at, at().part]).toEqual([0, 0]);
+    goToReading(0, 1);
+    expect([at().at, at().part]).toEqual([0, 1]);
+    goToReading(0, 7);
+    expect(at().part).toBe(1);
+    goToReading(1);
+    expect([at().at, at().part]).toEqual([1, 0]);
+  });
+
+  it("has somewhere to lead when there is one reading in two chapters, and nowhere when it is one passage", () => {
+    expect(leadsOn([runsOn])).toBe(true);
+    expect(leadsOn(items)).toBe(true);
+    expect(leadsOn([items[1]])).toBe(false);
+    expect(leadsOn([])).toBe(false);
+  });
+
+  it("knows which part of the reading a chapter shows, also when the page was turned by hand or the reading comes back to it", () => {
+    const flow = (part: number, item = runsOn): ReadingsFlow => ({ day: localDay(), items: [item], at: 0, part });
+    expect(placeHere(flow(0), "hebrews", 12)).toBe(0);
+    expect(placeHere(flow(0), "hebrews", 13)).toBe(1);
+    expect(placeHere(flow(1), "hebrews", 12)).toBe(0);
+    expect(placeHere(flow(0), "hebrews", 11)).toBe(-1);
+    expect(placeHere(null, "hebrews", 12)).toBe(-1);
+    const holyThursday: FlowItem = { label: "Matthew 26:2-20; John 13:3-17; Matthew 26:21-39", kind: "gospel", places: placesOf("Matthew 26:2-20; John 13:3-17; Matthew 26:21-39", { book: "matthew", chapter: 26, from: 2, to: 20 }) };
+    expect(placeHere(flow(1, holyThursday), "matthew", 26)).toBe(2);
+    expect(placeHere(flow(0, holyThursday), "matthew", 26)).toBe(0);
+  });
+
+  it("does not take up a walk kept before readings had places", () => {
+    session.set("purify:readings.flow", JSON.stringify({ day: localDay(), at: 0, items: [{ book: "luke", chapter: 13, ranges: [[31, 35]], label: "Luke 13:31-35", kind: "gospel" }] }));
+    goToReading(0);
+    expect(session.has("purify:readings.walk")).toBe(false);
+    // Nor one that lost its places on the way.
+    session.set("purify:readings.walk", JSON.stringify({ day: localDay(), at: 0, items: [{ label: "Luke 13:31-35", kind: "gospel" }] }));
+    goToReading(0);
+    expect(JSON.parse(session.get("purify:readings.walk")!).part).toBeUndefined();
+  });
+
   it("can be left without keeping the day", () => {
     startReadingsFlow(items);
     leaveReadingsFlow();
-    expect(session.has("purify:readings.flow")).toBe(false);
+    expect(session.has("purify:readings.walk")).toBe(false);
     expect(local.has(`purify.prayers.${READINGS_RULE}.dates`)).toBe(false);
   });
 });

@@ -5,9 +5,11 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { NotificationsSheet } from "@/components/nav/NotificationsSheet";
 import { Bell } from "@/components/ui/icons/Bell";
+import { clergyRowNew } from "@/lib/community/clergyNews";
 import { getInbox, inboxReadFor, markInboxRead, refreshInbox, useInbox } from "@/lib/community/inbox";
 import { hasUnseenEnd, isEnded, markDownloadsSeen, readDownloads, useDownloads } from "@/lib/downloads/log";
 import { freshOrders, getOrdersBell, markOrdersSeen, readOrderNoticeRows, readOrdersSeen, refreshOrdersBell, useOrdersBell } from "@/lib/notifications/orders";
+import { useRemovedKeys } from "@/lib/notifications/removed";
 import { createClient } from "@/lib/supabase/client";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { haptic } from "@/lib/ui/motion";
@@ -67,6 +69,10 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
   // Only the signed-in reader's own: an account signed out on this device lights nothing.
   const ordersNew = mounted && orders.userId && readLocalSessionUser()?.id === orders.userId ? freshOrders(orders.notices, readOrdersSeen(orders.userId)) : NONE;
 
+  // The clergy seal, new until the welcome that tells them of it has been closed (lib/community/clergyNews.ts).
+  const removed = useRemovedKeys();
+  const sealNew = mounted && clergyRowNew(inbox.clergy, inbox.owner, removed) && readLocalSessionUser()?.id === inbox.owner;
+
   // The inbox, read for whoever is signed in: at launch, and again the moment someone signs in, so the
   // first open after signing in finds their rows already there. Read at launch while signed out, the
   // sheet opened on "Nothing from other readers yet" and jumped taller as their rows came (build 108
@@ -94,10 +100,10 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
   }, []);
 
   // A download's end the reader has not seen lights it too (1.9, build 95 note 23).
-  const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || ordersNew.size > 0;
+  const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || ordersNew.size > 0 || sealNew;
   // How many things are new, each counted once: the inbox's unread rows, this release's notes, each
-  // download's end not seen, and each order newly moved (2.0, the red circle).
-  const count = inbox.unread + (whatsNewUnseen(seen) ? 1 : 0) + downloads.filter((d) => isEnded(d) && !d.seen).length + ordersNew.size;
+  // download's end not seen, each order newly moved (2.0, the red circle), and the clergy seal just given.
+  const count = inbox.unread + (whatsNewUnseen(seen) ? 1 : 0) + downloads.filter((d) => isEnded(d) && !d.seen).length + ordersNew.size + (sealNew ? 1 : 0);
 
   function openSheet() {
     haptic("light");

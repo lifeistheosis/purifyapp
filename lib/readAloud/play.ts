@@ -3,6 +3,7 @@
 import type { DownloadableBible } from "@/lib/bible/downloads/catalog";
 import { play, seek, setLoopMode, setTrack } from "@/lib/prayers/persistentAudioStore";
 import { readSpeed } from "@/lib/player/speed";
+import { chapterAskedFor } from "@/lib/readings/listen";
 
 import { hasReadAloud, readAloudManifest, readAloudSrc, verseCaptions } from "./chapters";
 import { coverName, readAloudCover } from "./covers";
@@ -23,6 +24,7 @@ import { startOf, watchPlaces } from "./resume";
  * (lib/readAloud/resume.ts).
  */
 export async function startReading(book: string, chapter: number, title: string, t: (key: string) => string): Promise<void> {
+  chapterAskedFor();
   const cover = readAloudCover(book);
   // Ask for the picture now, while the timings load, so Now Playing and the
   // lock screen have it when they open. In the apps it is the website's.

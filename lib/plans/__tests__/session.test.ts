@@ -82,13 +82,13 @@ describe("a day of the plan, begun", () => {
 });
 
 describe("one walk at a time", () => {
-  const reading = { book: "luke", chapter: 13, ranges: [[31, 35]] as [number, number][], label: "Luke 13:31-35", kind: "gospel" as const };
+  const reading = { places: [{ book: "luke", chapter: 13, ranges: [[31, 35]] as [number, number][] }], label: "Luke 13:31-35", kind: "gospel" as const };
 
   it("beginning a plan's day leaves today's readings", () => {
     startReadingsFlow([reading]);
-    expect(session.has("purify:readings.flow")).toBe(true);
+    expect(session.has("purify:readings.walk")).toBe(true);
     startPlanSession(gospels, 0);
-    expect(session.has("purify:readings.flow")).toBe(false);
+    expect(session.has("purify:readings.walk")).toBe(false);
   });
 
   it("and starting today's readings leaves the plan's day", () => {

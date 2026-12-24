@@ -19,7 +19,7 @@ import { getBook, nextChapter } from "@/lib/bible/books";
 import { useReadingFlow } from "@/lib/reader/readingFlow";
 import { newPullState, noteEnd, noteKey, noteTouchMove, noteTouchStart, noteWheel, pullingOnward } from "@/lib/reader/pullOnward";
 import { usePlanSession } from "@/lib/plans/session";
-import { useReadingsFlow } from "@/lib/readings/flow";
+import { placeHere, useReadingsFlow } from "@/lib/readings/flow";
 
 /** How long the reader rests at the end before the next chapter opens. */
 const HOLD_MS = 450;
@@ -33,7 +33,7 @@ export function KeepScrolling({ slug, chapter, v }: { slug: string; chapter: num
   const walk = useReadingsFlow();
   const planDay = usePlanSession();
   const walking =
-    Boolean(walk && walk.items[walk.at]?.book === slug && walk.items[walk.at]?.chapter === chapter) ||
+    placeHere(walk, slug, chapter) >= 0 ||
     Boolean(planDay && planDay.items[planDay.at]?.book === slug && planDay.items[planDay.at]?.chapter === chapter);
   const keepScrolling = flow.keepScrolling && !walking;
   const zone = useRef<HTMLDivElement>(null);

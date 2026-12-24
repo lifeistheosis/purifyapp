@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { useEscape } from "@/lib/ui/escape";
+import { isNativeClient } from "@/lib/platform/native";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
 import { Close } from "@/components/ui/icons/Close";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
@@ -16,8 +17,17 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
  * Shared bottom sheet, used by the saint-works reader (TOC), the Bible reader
  * (chapter picker, reader settings, cross-references, word study), Plus,
  * the shop filters, the Today verse card, the history timeline and the
- * update prompt. Mobile-only by convention; desktop uses a dropdown, popover
- * or sidebar unless the caller opts in with `desktop`.
+ * update prompt. A phone's by design; on a computer a dropdown, a popover or a
+ * sidebar is usually the better place, and a caller that has one opens that
+ * and not this.
+ *
+ * WHATEVER OPENS IS SEEN (his note, 2026-12-23: "on desktop, when you click
+ * about, nothing pops up"). Above `md` the website drew no sheet whose caller
+ * had not asked for it with `desktop`, but it still opened: the page behind
+ * stopped scrolling and nothing was there to close. The prayers' About and the
+ * rope's Your rope did that on a computer, and a Plus mark's sheet in
+ * Community and a chapter's discussions could. On the website a sheet that is
+ * open is now drawn at every width, as the card `desktop` gives.
  *
  * It follows the finger, like the commentary sheet (lib/ui/useDraggableSheet):
  * the whole header drags both ways, the body pulls down from its top, a flick
@@ -72,16 +82,12 @@ export function Sheet({
    */
   bodyClassName,
   /**
-   * Let the sheet render above `md` as well.
+   * On a tablet in the apps, the computer's card in place of the tablet's own
+   * panel. For a sheet a computer shows as well.
    *
-   * Off by default, because the house convention is that desktop uses a
-   * dropdown or popover instead, and most callers rely on that. Opt in when
-   * the same surface is shown on both (the Today verse card is on
-   * /prayers/today, which is the web's desktop Today), and the alternative
-   * would be a second affordance to build and keep in step.
-   *
-   * On desktop the panel stops being full-bleed: a 1920px-wide bar holding
-   * three menu items reads as a mistake. It caps and centres instead.
+   * On the website it changes nothing any more: every sheet there is the card
+   * above `md` (WHATEVER OPENS IS SEEN, above). The card is capped and centred
+   * because a 1920px-wide bar holding three menu items reads as a mistake.
    */
   desktop = false,
   /**
@@ -125,6 +131,8 @@ export function Sheet({
 }) {
   const { t } = useTranslate();
   const reduced = useReducedMotion();
+  // Read as it is drawn: a sheet is only ever drawn on the device, once opened, so no server's guess is in the way.
+  const card = desktop || !isNativeClient();
   // The part of the screen the keyboard has not covered (fill and keyboard).
   const framed = fill || keyboard;
   const frame = useVisibleFrame();
@@ -173,7 +181,7 @@ export function Sheet({
         // native-md-block: inside the native shell a sheet is the only picker
         // there is, at every width. Without it a tablet lost the chapter grid,
         // the reader actions, the TOC and the update prompt above 768px.
-        (desktop ? "" : "md:hidden native-md-block ") +
+        (card ? "" : "md:hidden native-md-block ") +
         (layer === "over-all" ? "fixed inset-0 z-[110]" : layer === "over-player" ? "fixed inset-0 z-[80]" : "fixed inset-0 z-[60]")
       }
       role="dialog"
@@ -198,7 +206,7 @@ export function Sheet({
       >
         <div
           ref={panelRef}
-          data-sheet-panel={desktop ? undefined : ""}
+          data-sheet-panel={card ? undefined : ""}
           className={cn(
             "absolute inset-x-0 bottom-0 flex flex-col rounded-t-3xl border-t border-paper/15 bg-night shadow-[0_-12px_36px_rgba(0,0,0,0.55)] will-change-transform",
             fill
@@ -208,8 +216,8 @@ export function Sheet({
                 : "max-h-[85dvh]",
             // Desktop: a capped, centred panel lifted off the edge, so it reads
             // as a floating menu rather than a bar across the whole screen.
-            desktop && "md:mx-auto md:max-w-[440px] md:bottom-6 md:rounded-3xl md:border",
-            desktop && fill && "md:h-auto md:max-h-[min(720px,calc(100%-3rem))]",
+            card && "md:mx-auto md:max-w-[440px] md:bottom-6 md:rounded-3xl md:border",
+            card && fill && "md:h-auto md:max-h-[min(720px,calc(100%-3rem))]",
             panelClassName,
           )}
           // Over the keyboard there is no home bar to clear.

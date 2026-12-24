@@ -171,13 +171,17 @@ export function decideOffer(input: OfferInput): OfferDecision {
 // open: it lasts until the app is opened again, and a move between tabs keeps
 // it.
 
-let updateScreen: "store" | "tour" | null = null;
+type UpdateScreen = "store" | "tour" | "clergy";
+
+let updateScreen: UpdateScreen | null = null;
 
 /**
  * Asks to be this open's one update screen. True for the first to ask and for
- * it again; false for the other.
+ * it again; false for the others. "clergy" is a priest's welcome (2.1,
+ * components/community/ClergyWelcomeHost.tsx): on the front page it and the
+ * tour each wait the same moment, and the tour's title page came up over it.
  */
-export function claimUpdateScreen(kind: "store" | "tour"): boolean {
+export function claimUpdateScreen(kind: UpdateScreen): boolean {
   if (updateScreen && updateScreen !== kind) return false;
   updateScreen = kind;
   return true;

@@ -11,6 +11,7 @@ import { DownloadsSection } from "@/components/nav/DownloadsSection";
 import { Sheet } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { UndoBar } from "@/components/ui/UndoBar";
+import { clergyItems } from "@/lib/community/clergyNews";
 import { inboxReadFor, useInbox, type CommunityNotification } from "@/lib/community/inbox";
 import { campaignNoticeHref, notificationTarget } from "@/lib/community/notificationTarget";
 import { buildFeed, gatherLikes, type DayKey, type FeedItem } from "@/lib/notifications/feed";
@@ -53,6 +54,7 @@ function hrefOf(n: CommunityNotification): string | null {
  *    history.
  *  - Then everything else, newest first, under its day: other readers (replies, likes gathered, shares, follows,
  *    prayers), the reader's orders, today's prayer reminders, new pieces in the shop, past updates and videos,
+ *    the clergy seal once the team gives it (lib/community/clergyNews.ts),
  *    and what Purify's moderators sent about the reader's own posts. Never Purify's own community posts (his word).
  *  - Each row swipes away (components/ui/SwipeRow.tsx), with Undo over the sheet; what was removed stays removed
  *    (lib/notifications/removed.ts).
@@ -134,11 +136,20 @@ export function NotificationsSheet({
     }));
     return buildFeed({
       pinned: [releases.pinned, shown.pinned],
-      items: [...releases.past, ...shown.past, ...community, ...bought, ...reminderItems(kept, now), ...pieceItems(pieces, native, null), ...giftItems(now, native)],
+      items: [
+        ...releases.past,
+        ...shown.past,
+        ...community,
+        ...bought,
+        ...reminderItems(kept, now),
+        ...pieceItems(pieces, native, null),
+        ...giftItems(now, native),
+        ...clergyItems(ready ? inbox.clergy : null, account),
+      ],
       removed,
       now,
     });
-  }, [whatsNewFresh, videos, ready, inbox.notifications, fresh, signedIn, orders, freshOrders, kept, pieces, native, removed, t, tn]);
+  }, [whatsNewFresh, videos, ready, inbox.notifications, inbox.clergy, account, fresh, signedIn, orders, freshOrders, kept, pieces, native, removed, t, tn]);
 
   const update = feed.pinned.find((p) => p.kind === "update") ?? null;
   const video = feed.pinned.find((p) => p.kind === "video") ?? null;

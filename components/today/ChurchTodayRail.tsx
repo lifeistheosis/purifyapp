@@ -8,7 +8,7 @@ import { FAST_META } from "@/components/calendar/fastMeta";
 import { fastNotAllowedKey } from "@/lib/calendar/fastFoods";
 import type { FastKind, ReadingRef } from "@/lib/calendar/orthodox";
 import { localBookNames, referenceIn } from "@/lib/bible/books";
-import { dayWalk, hrefOf, startReadingsFlow } from "@/lib/readings/flow";
+import { dayWalk, hrefOf, leadsOn, startReadingsFlow } from "@/lib/readings/flow";
 import { listenParts, startListening } from "@/lib/readings/listen";
 import { NATIVITY_PATH } from "@/lib/reading/nativity";
 import { useNativityRow } from "@/lib/reading/useNativityRow";
@@ -213,7 +213,7 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
   // player, only the verses read today, wherever their chapters have a
   // recording (lib/readings/listen.ts).
   const parts = listenParts(walk, (item) => ({
-    title: referenceIn(item.label, item.book, books),
+    title: referenceIn(item.label, item.places[0].book, books),
     artist: kindOf(item),
   }));
   const refs = (list: ReadingRef[]) => (
@@ -318,7 +318,7 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
                 {walk.length ? (
                   <Link
                     href={hrefOf(walk[0])}
-                    onClick={walk.length > 1 ? () => startReadingsFlow(walk) : undefined}
+                    onClick={leadsOn(walk) ? () => startReadingsFlow(walk) : undefined}
                     data-read-all=""
                     className="tap-press inline-flex min-h-11 items-center gap-2 rounded-pill border border-paper/22 bg-paper/[0.03] px-[18px] font-sans text-ui font-semibold text-paper"
                   >

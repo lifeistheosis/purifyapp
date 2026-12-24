@@ -24,10 +24,14 @@ export const COMMUNITY_HALVES: readonly CommunityHalf[] = ["pray", "talk"];
 /** The # that opens Pray together. Talk together, the half Community opens on, has none. */
 export const PRAY_HASH = "#pray";
 
+/** Talk together open on Ask a Priest: where a verified priest's welcome and its email lead (2.1). */
+export const ASK_HASH = "#ask-a-priest";
+export const ASK_HREF = `/community${ASK_HASH}`;
+
 /**
  * The half an address asks for. Talk together unless it says #pray: a post
- * (#post-), a group's thread (#group-), a profile (#@handle) and the old
- * #conversations all live in Talk together.
+ * (#post-), a group's thread (#group-), a profile (#@handle), Ask a Priest
+ * and the old #conversations all live in Talk together.
  */
 export function halfFromHash(hash: string): CommunityHalf {
   return hash === PRAY_HASH ? "pray" : "talk";

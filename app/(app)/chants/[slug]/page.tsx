@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ChantPage } from "@/components/chants/ChantPage";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { ShareButton } from "@/components/ui/ShareButton";
+import { chantHead } from "@/lib/chants/head";
 import { chantTitleKey } from "@/lib/chants/names";
 import { chantBySlug, chantIndex, firstSentence, forPage, indexRow, liveChants } from "@/lib/chants/registry.server";
 
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: { params: Params }) {
   const { slug } = await params;
   const chant = chantBySlug(slug);
   if (!chant) return { title: "Chants" };
-  return { title: chant.title, description: firstSentence(chant.about.what) };
+  return chantHead(chant.title, firstSentence(chant.about.what));
 }
 
 // A chant's page carries that chant (its words, its history, its versions)
