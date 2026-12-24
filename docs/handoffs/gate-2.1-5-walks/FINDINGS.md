@@ -72,7 +72,7 @@ Run 51684064638 (`gate/discover-117`, the tree `37d28019c`; `docs/plans/v2.1/dis
   in Greek; and the lines for everyone but a reader who said Practicing, for whom they are gone from the first paint.
 - **Measured**: 18 screens of 18 clean in English and in Arabic, on the dark palettes and on Light.
 - **Motion**: nothing new. On Discover, the Plus window's one note with less motion, as before this change.
-- **Taps**: the third list, in English and in Arabic, still running as this was written.
+- **Taps**: the third list, Discover's among them: 328 controls in English and 328 in Arabic, none failed.
 
 **The website, rehearsed** (`b12b4044f`, built in a copy with the shop on): Discover on a phone and a computer, for a
 stranger and for an Orthodox reader, right from its first frame with nothing moving and no error; its twelve pictures
