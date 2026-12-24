@@ -28,17 +28,31 @@ searches decides the order inside each part.
 
 That is 45 to come, the two chosen among them.
 
-## What holds them back, and the way round it
+## How a recording is chosen (his word, 2026-12-24)
 
-A chant's page needs a recording today (`lib/chants/schema.ts`), and a recording
-needs its holder's permission or his own word on the risk. The words of these hymns
-need neither: they belong to nobody. And the words are what people search for.
+"There's different variants for the same song. So just get a bunch of audios
+ready ... of the specific song, and also get all the variants. And then I'll go
+through all of the audios, all the songs, and I'll tell you which ones are fine,
+which ones we shouldn't do." And: "if the chant is actualized through a popular
+choir that is licensed, we shouldn't do that."
 
-**Suggested, for his yes: the words first, the sound after.** A hymn's page can stand
-with its words alone, line by line: as it is sung (Greek or Slavonic), how it is
-said in English letters, and what it means. The recording joins it when he has one.
-Then the list waits on nobody. It is a change to the chant's page, so it is drawn
-for his yes first.
+1. **A listening list for each hymn:** the versions people know best, each melody
+   and language its own line (Greek, Slavonic, Serbian, Georgian, Arabic, Romanian,
+   English), with a link to listen, who sings, who put it up, how widely it is
+   heard, and what is found about its owner (YouTube's "Licensed to YouTube by"
+   line, Spotify's line of the recording's owner, the choir's own page). Links to
+   listen, never files taken from either.
+2. **A choir's or a label's own recording is not used** without its permission.
+3. **He listens and says yes or no to each one.** He gives the recording itself, as
+   for the six we have.
+4. **The words wait for his choice.** They are made ready from the service books, but
+   versions of one hymn differ, so they are set to the chosen recording line by line
+   before its page goes up. No page goes up with words alone.
+5. **The list is a private page of his**, with what was found about each owner. It is
+   never kept in this repository, which is public.
+6. **If a holder asks, the recording comes down the same day.** It is served from the
+   website, so no new build is needed. A short letter asking permission goes first to
+   any owner we can name.
 
 ## What each one keeps to
 
