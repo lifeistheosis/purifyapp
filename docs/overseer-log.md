@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
+- 17:47 · Ven · The leaderboard: Mondays, signed out (his yes); its plan is ready to build, and our places on the App Store in ten countries are its day zero (`docs/plans/v2.1/leaderboard/`).
 - 17:40 · Ven · Offered to do Google Play's searches by hand each week for the leaderboard, by pictures or through our extension (note 36).
 - 17:38 · Ven · Noted: a leaderboard of the apps in our niche, in the admin (note 36), with a first look at our places on the App Store.
 - 17:34 · Ven · Named: **the Herald system** (Herald outline, Herald notifier), and to be upgraded (note 35).

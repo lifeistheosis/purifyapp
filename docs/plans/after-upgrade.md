@@ -42,6 +42,8 @@ The order on the day: the cards; the shared rules trimmed (he sees the list befo
 4. **Finish and release 2.1**, naming any founding places left when it goes out.
 5. **Redesigns and new ideas wait** until 2.1 is out.
 
+**Along the way, from the first day** (his word, 2026-12-24: "when we do start making that, it makes it along the way"): the recording of the niche leaderboard (`v2.1/leaderboard/README.md`, step 1). It is small and safe, and a day not recorded cannot be had later. Its page comes after 2.1.
+
 ## Making the credits last
 
 - One chat works at a time, from a brief written beforehand.
