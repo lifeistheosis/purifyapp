@@ -18,10 +18,15 @@ import path from "node:path";
  */
 export const GPL_FILE = path.join(process.cwd(), "data", "licenses", "gpl-3.0.txt");
 
-/** Where Purify's converted copy of the Almeida, and the scripts that made it, can be had. */
+/**
+ * Where Purify's converted copy of the Almeida, and the scripts that made it,
+ * can be had: from the website itself since 2026-12-24 (lib/downloads/
+ * files.server.ts), the code's repository being private from then on. Whole
+ * addresses, because the phone apps carry this page too.
+ */
 export const ALMEIDA_COPY = {
-  files: "https://github.com/lifeistheosis/purifyapp/tree/main/public/bibles/pt-almeida-1911",
-  scripts: "https://github.com/lifeistheosis/purifyapp/tree/main/scripts/bibles",
+  files: "https://purifyapp.net/api/download/pt-almeida-1911",
+  scripts: "https://purifyapp.net/api/download/pt-almeida-1911-scripts",
 };
 
 /**

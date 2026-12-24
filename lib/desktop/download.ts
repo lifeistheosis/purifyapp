@@ -1,11 +1,12 @@
 // The Windows app, for the website's "Download for Windows".
 //
-// Published 2026-09-27 as an asset on a GitHub Release of the public
-// repository, never under public/, which ships inside every web deploy and
-// both phone apps. Unsigned for now, by the owner's choice: Windows shows
+// Handed over by the website itself since 2026-12-24 (lib/downloads/
+// files.server.ts), because the code's repository, whose release it was, is to
+// be private. The installer is in data/desktop/, never under public/, which
+// ships inside both phone apps. Unsigned for now, by the owner's choice: Windows shows
 // "Windows protected your PC" on first run until the installer is signed
 // (docs/DESKTOP.md, "Before a public release"). A new desktop build is a new
-// release and a new url here; the app itself loads purifyapp.net, so most
+// file there and its name here; the app itself loads purifyapp.net, so most
 // changes never need one.
 //
 // 1.4.1 (2026-09-28) is 1.4.0 with WebView2Loader.dll in the installer. 1.4.0
@@ -15,7 +16,8 @@
 
 export const WINDOWS_DOWNLOAD = {
   version: "1.4.1",
-  url: "https://github.com/lifeistheosis/purifyapp/releases/download/desktop-v1.4.1/Purify_1.4.1_x64-setup.exe",
+  file: "Purify_1.4.1_x64-setup.exe",
+  url: "/api/download/windows",
 } as const;
 
 /** A Windows computer. Not a phone, a console or anything else that names

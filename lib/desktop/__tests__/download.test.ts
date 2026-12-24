@@ -38,21 +38,22 @@ describe("isWindowsComputer", () => {
 });
 
 describe("WINDOWS_DOWNLOAD", () => {
-  it("points at a release asset of the public repository, never the site", () => {
-    expect(WINDOWS_DOWNLOAD.url).toMatch(
-      /^https:\/\/github\.com\/lifeistheosis\/purifyapp\/releases\/download\/desktop-v[\d.]+\/[^/]+\.exe$/,
-    );
-    expect(WINDOWS_DOWNLOAD.url).toContain(`desktop-v${WINDOWS_DOWNLOAD.version}/`);
+  // From the website itself, the code's repository being private (his word,
+  // 2026-12-24). Never under public/, which both phone apps carry whole.
+  it("is the website's own, and stays out of the phone apps", () => {
+    expect(WINDOWS_DOWNLOAD.url).toBe("/api/download/windows");
+    expect(fs.existsSync(path.join(process.cwd(), "data", "desktop", WINDOWS_DOWNLOAD.file))).toBe(true);
+    expect(fs.existsSync(path.join(process.cwd(), "public", WINDOWS_DOWNLOAD.file))).toBe(false);
   });
 
   // The link and the app it downloads move together: a new installer is a new
-  // version in desktop/src-tauri/tauri.conf.json and a new release here.
+  // version in desktop/src-tauri/tauri.conf.json and a new file in data/desktop.
   it("offers the version the desktop app is built as", () => {
     const conf = JSON.parse(
       fs.readFileSync(path.join(process.cwd(), "desktop", "src-tauri", "tauri.conf.json"), "utf8"),
     ) as { version: string };
     expect(WINDOWS_DOWNLOAD.version).toBe(conf.version);
-    expect(WINDOWS_DOWNLOAD.url).toContain(`Purify_${conf.version}_x64-setup.exe`);
+    expect(WINDOWS_DOWNLOAD.file).toBe(`Purify_${conf.version}_x64-setup.exe`);
   });
 });
 

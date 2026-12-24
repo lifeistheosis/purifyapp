@@ -42,9 +42,9 @@ describe("the GNU GPL beside the Almeida", () => {
     expect(page).toContain("gplParagraphs()");
     expect(page).toContain('titleKey="credits.gpl.title"');
     expect(page).not.toMatch(/force-dynamic|cookies\(|headers\(/);
-    expect(ALMEIDA_COPY.files).toBe("https://github.com/lifeistheosis/purifyapp/tree/main/public/bibles/pt-almeida-1911");
+    expect(ALMEIDA_COPY.files).toBe("https://purifyapp.net/api/download/pt-almeida-1911");
     expect(fs.existsSync(path.join(ROOT, "public/bibles/pt-almeida-1911"))).toBe(true);
-    expect(ALMEIDA_COPY.scripts).toBe("https://github.com/lifeistheosis/purifyapp/tree/main/scripts/bibles");
+    expect(ALMEIDA_COPY.scripts).toBe("https://purifyapp.net/api/download/pt-almeida-1911-scripts");
     expect(fs.existsSync(path.join(ROOT, "scripts/bibles/sword-extract.py"))).toBe(true);
     // The web-only trees the native build sets aside do not hold it.
     expect(read("scripts/native-build.mjs")).not.toMatch(/["'`]credits(\/gpl)?["'`]/);

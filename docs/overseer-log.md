@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
+- 19:16 · Ven · "yes, we should make our GitHub private": the two files strangers fetch from it are built to come from the website; it goes private once they are live (`docs/plans/his-notes.md`, 45).
 - 19:03 · Ven · Sent Google's two lists. Of the 738 pages passed over, 303 are real, 39 outside the Bible. Found: Google sees an error in place of every product of the shop; four mends wait for his yes (`docs/plans/v2.1/search-console.md`, notes 42 to 44).
 - 18:54 · Ven · Asked that the priest get his email: it is set up and live, sent at Verify; checked on the live code, 37 tests pass (`docs/plans/his-notes.md`, 24).
 - 18:54 · Ven · Sent Google's page-indexing totals; the lists inside the rows are still needed. Of 2,501 pages, Google has shown 681; the shop is new there since 20 December (`docs/plans/v2.1/search-console.md`).
