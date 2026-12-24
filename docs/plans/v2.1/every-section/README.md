@@ -32,7 +32,8 @@ All of his design rules in CLAUDE.md stand, and every design is justified to him
 
 1. **Saints**, because the pipeline's test saint lands there, so the new design and the new pipeline are tried together.
 2. Today, Prayers and the Bible, the screens readers open most often by design.
-3. The rest in the order the heat map gives, once it counts.
+3. The profile on a computer, which he asked for by name (2026-12-24; `../../his-notes.md`, 31), drawn for the phone in the same still.
+4. The rest in the order the heat map gives, once it counts.
 
 ## How each section goes
 

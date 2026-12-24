@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
+- 15:00 · Ven · The profile page is to be redrawn for a computer (`docs/plans/his-notes.md`, 31); it has its place in the redesign, after the Bible.
 - 14:51 · Ven · Sent the first saint a reader asked for: St. James the Brother of the Lord, already in since 2026-12-12, on the website and not yet in the apps. A reply to the reader is written for him to send. Found on the way: the search misses every saint typed as "St" without its point or as "Saint" (`docs/plans/his-notes.md`, 29).
 - 14:49 · Ven · The plan for 2.5 is whole. Stripe has verified the company, so the founding membership is the first thing to sell after the upgrade. He sends screenshots of the saints readers asked for.
 - 14:47 · Ven · A book is rated only by readers whose app is in the book's language; readers in another language are asked if they would like it in theirs (`docs/plans/v2.1/talk-2026-12-23.md`, 18).
