@@ -183,111 +183,44 @@ def name(pair, cx, y):
     return A.translate(unary_union(parts), cx - x / 2, y)
 
 
-# ── a nation's own sign, under the wings: each 0,0 at its middle, about 190 tall ──
-def grain(x, y, l, w, a):
-    return A.translate(A.rotate(path((0, 0), ((l * .3, -w), (l * .75, -w * .8), (l, 0)), ((l * .75, w * .8), (l * .3, w), (0, 0))), a, origin=(0, 0)), x, y)
-
-
-def anchor():
-    ring = Point(0, -84).buffer(21, 48).difference(Point(0, -84).buffer(9.5, 48))
-    arms = Point(0, 8).buffer(84, 96).difference(Point(0, 0).buffer(67, 96)).intersection(Polygon([(-110, 26), (110, 26), (110, 110), (-110, 110)]))
-    fluke = Polygon([(97, 36), (84, -6), (52, 28)])
-    return unary_union([ring, box(-9.5, -66, 9.5, 88), box(-50, -50, 50, -33), arms, both(fluke)])
-
-
-def olive():
-    c = bez((-30, 98), (-22, 34), (0, -30), (42, -92))
-    out = [LineString(c).buffer(5, cap_style=1), grain(40, -88, 62, 13, -52)]
-    for k, (t, side) in enumerate(((.16, 1), (.24, -1), (.42, 1), (.50, -1), (.68, 1), (.76, -1))):
-        x, y = c[int(t * 60)]; out.append(grain(x, y, 66 - k * 3, 13.5, -66 + side * 52))
-    for t, side in ((.33, 1), (.60, -1)):
-        x, y = c[int(t * 60)]; out.append(A.rotate(A.scale(Point(x + side * 21, y + 6).buffer(1, 32), 12, 15), side * 20))
-    return unary_union(out)
-
-
-def firesteels():
-    """Two, one above the other, open to the outside, as they stand on either side of the Cross on the old banner."""
-    r0, r1 = 24, 46
-    turn = lambda r, a, z: [(r * math.cos(math.radians(t)), r * math.sin(math.radians(t))) for t in (range(a, z + 1, 3) if z > a else range(a, z - 1, -3))]
-    c = Polygon(turn(r1, 58, 302) + turn(r0, 302, 58)).buffer(0)
-    curl = unary_union([Point(26, 37).buffer(12, 32), Point(26, -37).buffer(12, 32)])
-    one = unary_union([c, curl, Polygon([(-26, -11), (-6, 0), (-26, 11)])])
-    return unary_union([A.translate(one, 0, -61), A.translate(one, 0, 61)])
-
-
-def wheat():
-    c = bez((-26, 98), (-16, 40), (0, 0), (18, -44)); out = [LineString(c).buffer(4.6, cap_style=1), grain(17, -42, 52, 11, -66)]
-    for k in range(6):
-        x, y = c[18 + k * 8]
-        out += [grain(x, y, 44, 10.5, -68 - 36), grain(x, y, 44, 10.5, -68 + 36)]
-    return unary_union(out)
-
-
-def book():
-    page = path((5, -52), ((30, -74), (66, -76), (102, -62)), (102, 62), ((66, 48), (30, 50), (5, 72)))
-    omega = unary_union([Point(0, 0).buffer(25, 48).difference(Point(0, 0).buffer(14, 48)).difference(Polygon([(-9, 8), (9, 8), (13, 40), (-13, 40)])), box(-27, 20, -8, 31), box(8, 20, 27, 31)])
-    alpha = Polygon([(-7, -30), (7, -30), (27, 31), (13, 31), (0, -10), (-13, 31), (-27, 31)]).union(box(-15, 10, 15, 20))
-    return unary_union([page.difference(A.translate(omega, 54, -10)), flip(page).difference(A.translate(alpha, -54, -10))])
-
-
-def vine():
-    out, y = [], -22
-    for n in (3, 4, 3, 2):
-        out += [Point((k - (n - 1) / 2) * 35, y).buffer(16.2, 40) for k in range(n)]; y += 30.5
-    leaf = path((0, 0), ((-10, -26), (-34, -20), (-52, -30)), ((-44, -42), (-52, -56), (-46, -72)), ((-30, -64), (-20, -76), (0, -88)), ((14, -76), (30, -72), (50, -78)), ((52, -58), (46, -46), (54, -30)), ((36, -20), (14, -26), (0, 0)))
-    return unary_union([*out, A.translate(leaf, 6, -42), LineString(bez((0, -40), (-6, -60), (-34, -78), (-62, -72))).buffer(4.5, cap_style=1)])
-
-
-def cedar():
-    """The cedar of Lebanon: broad and level, its branches lying in shelves."""
-    shelf = lambda x, y, w, t: path((x - w, y), ((x - w * .96, y - t * .8), (x - w * .55, y - t * .9), (x - w * .34, y - t)), ((x - w * .1, y - t * 1.35), (x + w * .16, y - t * 1.3), (x + w * .36, y - t * .96)), ((x + w * .6, y - t), (x + w * .96, y - t * .7), (x + w, y)), ((x + w * .5, y + 6), (x - w * .5, y + 6), (x - w, y)))
-    return unary_union([path((-7, -70), (7, -70), ((9, 0), (10, 50), (24, 92)), (-24, 92), ((-10, 50), (-9, 0), (-7, -70))), shelf(-8, 52, 92, 19), shelf(10, 22, 108, 20), shelf(-10, -8, 98, 20), shelf(8, -37, 78, 19), shelf(-4, -64, 52, 18), shelf(2, -86, 25, 12)])
-
-
-# ── the flags. What is Christ's is the same on all; a nation has the ground, a feather's colour, and the sign below ──
-LOOKS = {  # the ground, the bird, the second feather, then the sign below, its colour and size
-    "america": (NIGHT, WHITE, RED, None, None, 0),
-    "universal": (PURPLE, WHITE, None, None, None, 0),
-    "greece": ("#0a2a5e", WHITE, "#3f8ede", anchor, WHITE, 1.55),
-    "cyprus": (WHITE, "#a9521b", None, olive, "#55692f", 1.6),
-    "serbia": ("#6d0f1e", WHITE, "#2a5ab0", firesteels, WHITE, 1.3),
-    "romania": ("#0b2d72", WHITE, None, wheat, "#f2c230", 1.65),
-    "bulgaria": ("#0c3c2b", WHITE, RED, book, WHITE, 1.3),
-    "georgia": ("#7d1022", WHITE, None, vine, WHITE, 1.4),
-    "lebanon": (WHITE, RED, None, cedar, "#1d6b45", 1.4),
+# ── the flags. One drawing, and it is Christ's; a nation gives its colours (his word, 2026-12-24: "keep the ic xc nika the
+#    same ... only change the colors"). America alone has a shape of its own: the five points of its stars ──
+COPPER, OLIVE, CEDAR = "#a9521b", "#5b7031", "#1d6b45"
+LOOKS = {  # the ground, the bird, its feathers by turns
+    "america": (NIGHT, WHITE, RED, WHITE),
+    "universal": (PURPLE, WHITE, WHITE, WHITE),
+    "greece": ("#0a2a5e", WHITE, WHITE, "#3f8ede"),
+    "cyprus": (WHITE, COPPER, COPPER, OLIVE),
+    "serbia": ("#6d0f1e", WHITE, WHITE, "#2a5ab0"),
+    "romania": ("#0b2d72", WHITE, "#f2c230", RED),
+    "bulgaria": ("#0c3c2b", WHITE, WHITE, RED),
+    "georgia": ("#7d1022", WHITE, WHITE, WHITE),
+    "lebanon": (WHITE, RED, RED, CEDAR),
 }
 RED_GROUND = {"serbia", "georgia"}  # where the red feather needs a white edge to be seen
 
 
 def flag(kind):
-    ground, ink, second, sign, sign_ink, size = LOOKS[kind]
-    america = kind == "america"
+    ground, ink, odd, even = LOOKS[kind]
     hold, rim = shield()
     face, lines = head(); feathers, (mid, side) = wing(), tail()
     layers = {}
     put = lambda colour, *gs: layers.setdefault(colour, []).extend(gs)
-    if ink != WHITE:
-        put(ink, hold.buffer(-31, join_style=2))
-    put(ink, both(cut(face, hold).difference(lines), cut(side, hold, mid, *feathers)), rim, *(halo(5, .382) if america else halo(8, .5)), name("IC", -212, -796), name("XC", 212, -796))
-    if kind == "universal":
-        put(ink, name("NI", -500, 448), name("KA", 500, 448))
-    odd, even = {"america": (RED, ink), "romania": (sign_ink, RED)}.get(kind, (ink, second or ink))
+    if ground == WHITE:
+        put(ink, hold.buffer(-31, join_style=2).difference(CROSS))
+    else:
+        put(WHITE, CROSS.difference(COAL))
+    put(ink, both(cut(face, hold).difference(lines), cut(side, hold, mid, *feathers)), rim, *(halo(5, .382) if kind == "america" else halo(8, .5)))
+    put(ink, name("IC", -212, -796), name("XC", 212, -796), name("NI", -500, 448), name("KA", 500, 448))
     for i, f in enumerate(feathers):
-        whole = max(getattr(cut(f, hold, face), "geoms", [cut(f, hold, face)]), key=lambda g: g.area)  # the feather, and no crumbs of it
-        put(even if i % 2 else odd, both(whole))
+        part = cut(f, hold, face)
+        put(even if i % 2 else odd, both(max(getattr(part, "geoms", [part]), key=lambda g: g.area)))  # the feather, and no crumbs of it
     one = cut(mid, hold)
     if kind in RED_GROUND:
         put(ink, one.difference(one.buffer(-10)))
         one = one.buffer(-10)
-    put(RED, one)
-    if sign:
-        right = A.translate(A.scale(sign(), size, size, origin=(0, 0)), 560, 545)
-        put(sign_ink, right, A.translate(right, -1120, 0) if sign is book else flip(right))
-    shapes = [(c, unary_union(gs)) for c, gs in layers.items()]
-    if ink != WHITE:
-        shapes = [(c, g.difference(CROSS) if c == ink else g) for c, g in shapes]
-        return ground, shapes + [(RED, COAL)]
-    return ground, [(c, unary_union([g, CROSS.difference(COAL)]) if c == WHITE else g) for c, g in shapes] + [(RED, COAL)]
+    put(RED, one, COAL)
+    return ground, [(c, unary_union(gs)) for c, gs in layers.items()]
 
 
 def d(g):
