@@ -73,7 +73,7 @@ Web-only trees are stashed out of the export in `scripts/native-build.mjs` (`sho
 
 ## Editorial boundaries
 
-`docs/editorial-standards.md` is binding: public-domain sources only, verbatim, cited per note; no invented patristic text ever; AI-drafted doctrinal framing goes to the clergy/editorial queue, never straight to ship; no em dashes in user-facing copy; the voice is "Edgar, the Purify Team".
+`docs/editorial-standards.md` is binding: public-domain sources only, verbatim, cited per note (before looking for a source, read its "Finding a source, and what may be used from it": Wikipedia is the way to a source and never the proof, and a US book of before 1964 may be used once its copyright is checked and found never renewed); no invented patristic text ever; AI-drafted doctrinal framing goes to the clergy/editorial queue, never straight to ship; no em dashes in user-facing copy; the voice is "Edgar, the Purify Team".
 
 ## Release ritual (Beta X.Y[.Z])
 

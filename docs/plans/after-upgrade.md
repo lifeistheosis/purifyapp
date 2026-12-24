@@ -23,7 +23,7 @@ His words: "So when we upgrade, we're going to do a lot of harness work", then "
 
 1. **Short chats.** Each section keeps its name and starts a fresh chat after every finished job, its notes saved first. In the overseer's and the Updates chat, about two thirds of the usage went on re-reading their own history. This replaces the rule to keep using the same chats.
 2. **One card per section** in `docs/roles/`. Updates, Shop, Suggestions, Theology and Commentaries have none. A card holds that section's rules alone.
-3. **Checklists as skills** in `.claude/skills/`, opened only for their job: the saint first, then the prayer, the chant and the release. Today's 16 are all for social posts and writing.
+3. **Checklists as skills** in `.claude/skills/`, opened only for their job: the saint first, then the prayer, the chant and the release. Each one that adds content carries the steps of `docs/editorial-standards.md`, "Finding a source" (his word, 2026-12-24). Today's 16 are all for social posts and writing.
 4. **A builder and a checker.** The chat that builds never approves its own work: a fresh one checks it against the checklist.
 5. **Effort: max, for every chat** (his choice).
 6. **A one-screen board** in place of `docs/NOW.md`: what each section does, what is done, what waits on him.
