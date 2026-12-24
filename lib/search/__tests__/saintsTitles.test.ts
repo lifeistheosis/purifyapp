@@ -22,7 +22,7 @@ import { formsFor } from "@/lib/saints/nameForms";
 import { buildSearchCorpus } from "@/lib/search/buildCorpus";
 import { hitParts, prepare, rank, type SearchRow } from "@/lib/search/engine";
 import { matches, normalize } from "@/lib/search/match";
-import { everyWord, nameTyped, pastTitle, plain, wordsOf } from "@/lib/search/words";
+import { everyWord, nameTyped, pastHonours, pastTitle, plain, wordsOf } from "@/lib/search/words";
 import { findSaints, saintByName } from "@/lib/shop/requestSaint";
 
 /** The ways one name is typed: with the point, without it, in full, and all in small letters. */
@@ -130,10 +130,45 @@ describe("the one search", () => {
       ["Katherine", "catherine-of-alexandria"],
       ["Simeon the Stylite", "symeon-the-stylite"],
       ["Ambrose of Optina", "optina-elders"],
+      ["Nectarios", "nektarios-of-aegina"],
+      ["Nicodemus the Hagiorite", "nikodemos-the-hagiorite"],
+      ["Steven", "stephen-the-protomartyr"],
+      ["Mina", "menas-of-egypt"],
+      ["Nina", "nino-of-georgia"],
     ];
     for (const [name, slug] of by) for (const q of [name, `St ${name}`, `Saint ${name}`]) expect(rank(prepared, q).map((r) => r.id), q).toContain(`saint-${slug}`);
     // Never linked in a text: St. John of Tobolsk had the same name.
     expect(formsFor({ slug: "john-of-shanghai", name: "St. John of Shanghai and San Francisco" })).not.toContain("John Maximovitch");
+  });
+
+  it("passes over an honour typed before the name, once nothing answers with it", () => {
+    const prepared = prepare(rows);
+    const patrons = patronList((profiledSaints as { slug: string; name: string }[]).map((s) => ({ slug: s.slug, name: s.name })));
+    const by: [string, string][] = [
+      ["Father Seraphim of Sarov", "seraphim-of-sarov"],
+      ["Venerable Seraphim", "seraphim-of-sarov"],
+      ["Holy Nicholas", "nicholas-the-wonderworker"],
+      ["Greatmartyr George", "saint-george"],
+      ["Great Martyr George", "saint-george"],
+      ["Abba Moses", "moses-the-ethiopian"],
+      ["Righteous John of Kronstadt", "john-of-kronstadt"],
+      ["Elder Paisios", "paisios-the-athonite"],
+      ["Apostle Peter", "apostle-peter"],
+    ];
+    for (const [q, slug] of by) {
+      expect(rank(prepared, q).map((r) => r.id), q).toContain(`saint-${slug}`);
+      expect(findPatrons(patrons, q).map((p) => p.slug), q).toContain(slug);
+      expect(findSaints(q, 50).map((s) => s.slug), q).toContain(slug);
+      expect(findFeasts(saintFeasts(), q, 50).map((f) => f.slug), q).toContain(slug);
+    }
+    expect(pastHonours("Father Seraphim of Sarov")).toBe("seraphim of sarov");
+    expect(pastHonours("St. Seraphim")).toBeNull();
+    expect(pastHonours("holy")).toBeNull();
+    for (const q of ["father", "holy", "the", "the holy", "saint", "elder zzzz", "father zzzz qqqq"]) expect(Array.isArray(rank(prepared, q)), q).toBe(true);
+    expect(rank(prepared, "father zzzz qqqq")).toEqual([]);
+    // An honour is passed over for a name, never for a word in the line under one.
+    expect(rank(prepared, "fire").map((r) => r.id)).toContain("saint-florian-of-lorch");
+    expect(rank(prepared, "elder fire").map((r) => r.label)).toEqual([]);
   });
 
   it("finds each of the saints asked for together, once", () => {

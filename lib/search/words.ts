@@ -63,6 +63,24 @@ export function nameTyped(typed: string): string {
   return line.replace(/^(?:(?:sts?|ss|saints?)(?:\.\s*|\s+))+/i, "") || line;
 }
 
+/** The honours a reader may put before a name, wider than those the library writes. */
+const ASKED_WITH = new Set([
+  ...HONOURS,
+  ..."martyrs greatmartyr protomartyr newmartyr new elder father fr abba abbot abbess mother monk deacon priest bishop archbishop hierarch metropolitan patriarch pope king queen prince princess emperor empress tsar".split(" "),
+]);
+
+/**
+ * What was typed without the honours before the name: "Father Seraphim of
+ * Sarov" and "Holy Seraphim of Sarov" are both "seraphim of sarov". Null when
+ * none was typed. For when nothing answers the line with them.
+ */
+export function pastHonours(typed: string): string | null {
+  const words = plainWords(nameTyped(typed));
+  let i = 0;
+  while (i < words.length - 1 && ASKED_WITH.has(words[i])) i += 1;
+  return i ? words.slice(i).join(" ") : null;
+}
+
 /** The names of saints asked for together: "Peter and Paul", "Basil, Gregory & John". One name alone is none. */
 export function namesTogether(name: string): string[] {
   const names = name

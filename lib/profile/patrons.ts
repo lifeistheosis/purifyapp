@@ -23,7 +23,7 @@
 import profiledSaints from "@/data/calendar/profiled-saints.json";
 import type { SaintBrief } from "@/lib/saints/brief";
 import { askedAs } from "@/lib/saints/nameForms";
-import { everyWord, nameTyped, pastTitle, wordsOf } from "@/lib/search/words";
+import { everyWord, nameTyped, pastHonours, pastTitle, wordsOf } from "@/lib/search/words";
 import { filterItems, fold } from "@/lib/ui/listbox";
 
 export type Patron = {
@@ -165,7 +165,10 @@ export function findPatrons(list: readonly Patron[], query: string): Patron[] {
   const hits = list.filter((p) => kept.has(p.slug));
   if (!hits.length) {
     const typed = pastTitle(wordsOf(query));
-    return list.filter((p) => everyWord(typed, wordsOf(`${p.name} ${p.terms} ${BY_SLUG.get(p.slug)?.epithet ?? ""}`)));
+    const worded = list.filter((p) => everyWord(typed, wordsOf(`${p.name} ${p.terms} ${BY_SLUG.get(p.slug)?.epithet ?? ""}`)));
+    // "Father Seraphim of Sarov": the honour is passed over too, once nothing answers with it.
+    const bare = worded.length ? null : pastHonours(query);
+    return bare ? findPatrons(list, bare) : worded;
   }
   const first = hits.filter((p) => fold(p.own).startsWith(q));
   return [...first, ...hits.filter((p) => !first.includes(p))];

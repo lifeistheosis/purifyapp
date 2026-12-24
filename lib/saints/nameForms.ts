@@ -71,6 +71,12 @@ const TYPED_FORMS: Record<string, string[]> = {
   "ephraim-the-syrian": ["Ephrem the Syrian"],
   "catherine-of-alexandria": ["Katherine of Alexandria"],
   "symeon-the-stylite": ["Simeon the Stylite"],
+  // "St Nectarios" was offered the Patriarch Nectarius: one letter off, and another saint.
+  "nektarios-of-aegina": ["Nectarios of Aegina", "Nectarius of Aegina"],
+  "nikodemos-the-hagiorite": ["Nicodemus the Hagiorite", "Nicodemus of the Holy Mountain"],
+  "stephen-the-protomartyr": ["Steven the Protomartyr"],
+  "menas-of-egypt": ["Mina of Egypt"],
+  "nino-of-georgia": ["Nina of Georgia"],
   // The Elders share one page, and he is the one most asked for.
   "optina-elders": ["Ambrose of Optina"],
 };

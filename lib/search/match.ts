@@ -4,7 +4,7 @@
 // about this file and ./buildCorpus.ts, not about a dialog.
 
 import type { SearchItem } from "./types";
-import { everyWord, namesTogether, nameTyped, ownPlain, pastTitle, plain, plainWords, standsIn } from "./words";
+import { everyWord, namesTogether, nameTyped, ownPlain, pastHonours, pastTitle, plain, plainWords, standsIn } from "./words";
 
 /** Lower case, accents folded: "Chrysóstomos" and "chrysostomos" are one query. */
 export function normalize(s: string): string {
@@ -62,7 +62,8 @@ export function findable(item: SearchItem): Findable {
  *
  * When nothing answers, the rows that hold every word typed, in any order. And
  * saints asked for together who have each a page of their own are each found:
- * "Sts. Peter and Paul".
+ * "Sts. Peter and Paul". And then the honour before a name is passed over:
+ * "Father Seraphim of Sarov", "Holy Nicholas".
  */
 export function ranked<T extends SearchItem>(prepared: readonly (Findable & { row: T })[], query: string): T[] {
   const q = normalize(query.trim());
@@ -102,6 +103,13 @@ export function ranked<T extends SearchItem>(prepared: readonly (Findable & { ro
     const found = new Set(scored.map((x) => x.row));
     const each = prepared.filter((p) => p.own !== null && !found.has(p.row) && names.some((n) => ` ${p.own} `.startsWith(` ${n} `)));
     scored.push(...each.map((p) => ({ row: p.row, s: titled ? 3 : 7 })));
+  }
+  if (!scored.length) {
+    const bare = pastHonours(query);
+    if (!bare) return [];
+    // For a name alone: "elder fire" is not St. Florian, whose line says he guards from fire.
+    const called = (row: T) => everyWord(plainWords(bare), plainWords(`${row.label} ${row.keywords ?? ""}`));
+    return ranked(prepared, `St. ${bare}`).filter((row) => findable(row).own === null || called(row));
   }
   scored.sort((a, b) => a.s - b.s || (b.row.standing ?? 0) - (a.row.standing ?? 0) || a.row.label.localeCompare(b.row.label));
   return scored.map((x) => x.row);

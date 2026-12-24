@@ -17,7 +17,7 @@ import profiledSaints from "@/data/calendar/profiled-saints.json";
 import type { SaintBrief } from "@/lib/saints/brief";
 import { iconRightsFor } from "@/lib/saints/iconRights";
 import { askedAs, nameCore } from "@/lib/saints/nameForms";
-import { everyWord, nameTyped, pastTitle, wordsOf } from "@/lib/search/words";
+import { everyWord, nameTyped, pastHonours, pastTitle, wordsOf } from "@/lib/search/words";
 import { fold } from "@/lib/ui/listbox";
 
 export type RequestSaint = {
@@ -95,6 +95,10 @@ export function findSaints(query: string, limit = 4): RequestSaint[] {
   if (!scored.length) {
     const typed = pastTitle(wordsOf(query));
     for (const s of BRIEFS) if (everyWord(typed, wordsOf(`${formsOf(s).join(" ")} ${s.epithet ?? ""}`))) scored.push({ s, score: 3 });
+  }
+  if (!scored.length) {
+    const bare = pastHonours(query);
+    return bare ? findSaints(bare, limit) : [];
   }
   return scored
     .sort((a, b) => a.score - b.score || nameCore(a.s.name).localeCompare(nameCore(b.s.name), "en"))
