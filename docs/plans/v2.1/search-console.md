@@ -222,6 +222,22 @@ keeps its words when its old script files are gone (four pages, on the live site
 All four are small to medium and safe: nothing a reader sees changes, and the apps are not
 touched (their export has no search data).
 
+**Built 2026-12-24, at his "this is all fine", on the branch; they go live with 2.1.** What changed
+from the four as written above:
+
+1. The shop's pages carry the pieces themselves (`lib/shop/answers.server.ts`, `shopSeed`), so
+   `/api/` stays shut whole. Walked with the shop's addresses shut to the page, as they are to
+   Google, and with no scripts at all: every piece stands, 300 to 400 words where there were
+   about 15, with its price, pictures and stock as Google reads a product. Its reviews are not told
+   to Google: the admin can enter one by hand, and only buyers' own may be.
+2. 801 pages have words of their own and carry their own day, from our history back to May; the
+   other 1,705 carry no day, which is better than one that is not true.
+3. The calendar's page carries the day it is drawn for, New York's; a reader whose own day is
+   another never sees it.
+4. As written.
+
+After it is live: ask Google to read `/shop` and `/sitemap.xml` again, then the list below.
+
 ### An idea it gives
 
 **A page for each day of the year** ("January 7"): its saints, feast, fast and readings. The
