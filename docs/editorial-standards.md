@@ -12,6 +12,34 @@ The standing rules this codebase already practices, written down so they are enf
 | AI-generated material | Never presented as Scripture, patristic text, or Church teaching. AI may draft editorial framing ONLY into a review queue | queue below; nothing ships unreviewed, except where the owner has recorded an exception in the queue (Clergy item 7) |
 | Hagiography/history | Sourcing gate + certainty model per the history-content rules (see project memory / prior decisions); no invented artwork | pre-existing rules, unchanged |
 
+## Finding a source, and what may be used from it (his word, 2026-12-24)
+
+"Wikipedia could be a good reference for you to gain context on what we're
+finding. Obviously, Wikipedia links its sources, so you should look through those
+sources to see if they're Eastern Orthodox canonical, and if they are, you're
+allowed to use that they reference ... there is already big archives that are
+similar to us that just host texts."
+
+1. **Context.** Wikipedia, and an encyclopedia like it, may be read to learn what a
+   thing is and who has written about it. It is a way to a source, never the proof:
+   it is not quoted, and no reader is given it as the source.
+2. **Follow its reference** to the source itself, open it, and read the passage
+   there. A reference that cannot be opened is not used, and is said to be so.
+3. **Is it ours to stand on?** For the faith, a saint or the Church's teaching: a
+   canonical Eastern Orthodox source (a canonical Church's own list, page or book, a
+   Father, a council, a service book). For a date, a place or an event: a named work
+   of history will do, and the text says how sure it is.
+4. **What may be taken.** Words are quoted only from the public domain, verbatim, as
+   everywhere here. From a source still in copyright, Orthodox or not, the facts may
+   be told in our own words with the source named; its sentences are not copied.
+5. **The archives that host texts** (the Christian Classics Ethereal Library, the
+   Internet Archive, New Advent, Wikisource, HathiTrust, Project Gutenberg, Azbyka)
+   are places to read an edition. The source is the book, with its author, its
+   translator and its year, and that year decides whether its words may be used. A
+   transcription is checked against the scan where there is one. The archive's own
+   introductions, notes and newer translations are its own: they are not taken, and
+   several of these archives are kept by Roman Catholics or Protestants.
+
 ## Verse-keying integrity (commentary)
 
 - Keying is editorial, not textual: a note may sit a verse adjacent to its quote; every note must quote its lemma so misplacement is visible, never silent.
