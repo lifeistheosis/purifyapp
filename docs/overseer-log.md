@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
+- 01:20 · Ven · The motto to remember: "Jesus First Nation Second" (CLAUDE.md). At his word: an American flag, a universal one and seven countries, one shield round the Cross on all, every detail with its meaning and its verse (`docs/brand/flag/`). A priest reads the meanings before one is used.
 - 01:07 · Ven · Asked for an original American, Byzantine and Orthodox flag in Purify's look. Drawn as one design with its print file (`docs/brand/flag/`); used nowhere yet.
 - 00:14 · Overseer · The four are on the branch, not on the website: About on a computer (and Your rope, which did the same), Today's Listen, 31 verses for January, and a kind email to someone whose clergy request could not be confirmed. The verses and the email's words wait for Ven's yes; the website for his "put it live". Found on the way: Listen on the verse of the day lost a first word on eight days; measured again.
 
