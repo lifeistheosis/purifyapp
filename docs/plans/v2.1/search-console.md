@@ -136,8 +136,10 @@ Essence and energies (218, 1), the hesychast councils (198, none), the Great Cat
 
 **The order it gives:**
 
-1. "Lyrics" in the six chants' titles, on the website first. Then he asks Google to read
-   the five pages (Search Console, the address at the top, Request indexing).
+1. "Lyrics" in the six chants' titles: **live 2026-12-24, 18:37 UTC**. Now he asks Google
+   to read the five pages (Search Console, the address at the top, Request indexing).
+   Google says it can take from a few days to a few weeks, and asking twice does not
+   hurry it. Look again about a week after he has asked.
 2. When they begin to be shown, the hymns of `chants-list.md`, in batches, each batch
    watched before the next. Forty-five pages Google does not show would bring nobody.
 3. The Jesus Prayer, today's prayer and the calendar: what Purify is for, and searched
