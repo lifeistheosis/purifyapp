@@ -7,11 +7,9 @@ import { Skeleton } from "@/components/ui/Skeleton";
  * blank night surface. This mirrors the real shape of the screen, so the swap
  * to content is a change of contents rather than a change of layout.
  *
- * The shape is the gallery of 1.8 (the owner's pick of 2026-10-27, round 7b,
- * D): the search field, then the library as wide bands, one under another
- * (components/mobile/DiscoverMobile.tsx, components/ui/GalleryBand.tsx). It
- * drew the Menologion plate and a grid of tiles until then, which the screen
- * had not shown since 1.7.
+ * The shape is the doors as tiles two across (components/discover/DoorTiles.tsx).
+ * The lines under them are not drawn here: whether they stand is the reader's
+ * own answer, which a server cannot know.
  *
  * `cascade cascade-tight` for the same reason: the placeholders arrive in the
  * same order and at the same pace the real rows will.
@@ -30,13 +28,12 @@ function DiscoverOutline() {
       </div>
 
       <div className="cascade cascade-tight px-5 pt-6 pb-10">
-        {/* The search field. */}
-        <Skeleton weight="mid" rounded="rounded-[14px]" className="mb-4 h-12 w-full" />
-
-        {/* The bands: a phone's first screen holds about six. */}
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} weight="faint" rounded="rounded-[18px]" className="mb-2.5 h-24 w-full" />
-        ))}
+        {/* The tiles: a phone's first screen holds about ten. */}
+        <div className="grid grid-cols-2 gap-3 min-[700px]:grid-cols-3 min-[700px]:gap-4">
+          {Array.from({ length: 10 }).map((_, i) => (
+            <Skeleton key={i} weight="faint" rounded="rounded-[20px]" className="aspect-[4/3] w-full" />
+          ))}
+        </div>
       </div>
     </div>
   );

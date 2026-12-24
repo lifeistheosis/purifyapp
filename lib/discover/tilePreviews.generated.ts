@@ -1,5 +1,20 @@
-// Written by scripts/tile-previews.mjs from public/discover/tiles. Do not edit by hand.
+// Written by scripts/tile-previews.mjs from public/art and public/discover/tiles. Do not edit by hand.
 export const TILE_PREVIEWS: Readonly<Record<string, { src: string; of: string }>> = {
+  "/art/calendar.webp": { src: "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwAQCdASoQAAkAAsBMJaQAEP3LFY4IpBAA/u0oeMkCPa8O5MrVv7YKXStNedbs0cFo0gedzIDoNqL4dPip/QBcIL7/M3QwyHu8ijCaROL8fTUdx3TAAAAA", of: "01f2f193f254" },
+  "/art/chants.webp": { src: "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAQCdASoQAAwAAsBMJaQAAxZriHYo0AD++VDlj3Q10tKKPIpB7UKKwXLlbhs4/TppQbNQHiAtHIfD6kfHzhnSZixS3rOwvZSo4gCxPOJL/c1+NcAAAA==", of: "7f37bbb2d74d" },
+  "/art/chat.webp": { src: "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoQAAkAAsBMJaQAAv9vrYbjegAA/t31L3gTytG2vfVsrz4f7dsc1EZfUUnxfUN11DyCu7GDzIA1bLVrr3OAAA==", of: "778cbe4e4472" },
+  "/art/councils.webp": { src: "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoQAAwAAsBMJaQAAlpCpeCI8AD++fWCr7isVEifqvSrPMNCz/oc3wx8/c/QFp7k44y/h9ltnRu9tzUgMaiSWyAA", of: "b27ef725dd55" },
+  "/art/history.webp": { src: "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAAAQAgCdASoQAAwAAsBMJaQAD5DuLxWuctQAAP72slwLdphccICqOQqdoLZeOnHOpz+4L3r/dxq26QX6ids/scclEXNLoo1KQN0cWB3Exv4pQQAA", of: "32e33ac3de32" },
+  "/art/parish.webp": { src: "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAQCdASoQAAwAAsBMJaQAAuutWAaAAAD++Snmfb+ziwujfI6W3Z79E9fZ1d26n3gs7Cqt3FhAGacBhtIgtw58YFWusscIRZ0YkXWOFDKrOMtzwAA=", of: "928506a1f067" },
+  "/art/plus.webp": { src: "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAACwAQCdASoQAAkAAsBMJaQAAgR8ac0gAP74o7Fuw2u1KkWfRuo26WkKBKtHvDciCPrYCqA/nwAAAA==", of: "9b6a7ce185cb" },
+  "/art/quiet.webp": { src: "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoQAAwAAsBMJaQAAucRJmSAAAD+8R96Kt9oawbgV4ct46IIClI5Cxl09/O+XOGQJ8xfICeCuu3Fnwa/hBtH9Ep39YAAAA==", of: "4bbbbd8f7835" },
+  "/art/reading.webp": { src: "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAQCdASoQAAkAAsBMJaQAAudlhBwcAP767NmiX5hk+lX8T2RPmp4w3tE1igToaFvgAAAA", of: "fa7d56b3475a" },
+  "/art/rule.webp": { src: "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAABwAQCdASoQAAwAAsBMJaQAAkbQAAD++nNwy9ZPuSatfVrywcp3g01yEzcsfi1I0v5EJdkgZG9WAAAA", of: "99c74d496e6e" },
+  "/art/saints.webp": { src: "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAACwAQCdASoQAAkAAsBMJaQAAubh0cwAAP7Q//O87EW/TuVRMaH9Rflee7Os6nhCMsqzvD2r21GAAA==", of: "47b2689c2676" },
+  "/art/shop.webp": { src: "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACwAQCdASoQAAwAAsBMJaQAAud/oyAAAP767uZjnfUoQwTtNjiaXSnC+s81yeZ1Hd0KI+Fz6/NPS8CD91joUwAA", of: "1863bc3f335a" },
+  "/art/start.webp": { src: "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACwAQCdASoQAAwAAsBMJaQAAuVoXRAAAP75ys5JsbVR0H0A5777cORX1VO7voyOgtFufsNNFBzAJ6KdybQKDIlAAAA=", of: "57efbbe3b161" },
+  "/art/theology.webp": { src: "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoQAAkAAsBMJaQAAiC8I4xgAP77bU/1m7IoL/be+GOYQnWCmIvujaWAZ+Wjext/VEGQIVgKNwAAAA==", of: "c895baa43279" },
+  "/art/walkthroughs.webp": { src: "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoQAAkAAsBMJaQAAudBRHykAAD+rQP4dqBmh1CtsSLSxRZwffMh6Q4Z5KHb13cfZ6XoOEU0brJ2cYAA", of: "01ac3214ca76" },
   "/discover/tiles/calendar.v2.webp": { src: "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACwAQCdASoQAAwAAsBMJbACdAC39yKSAP7FFiHZbhNbynLv4/hfRnHvP7Sx4DQ7E+MjjW270nUy7Mu45Pl52aQioU3w8cYSR/4LrHZJu/yQHjOzH+RCS37M09LxtdnB3R54KEAA", of: "629849644b3f" },
   "/discover/tiles/chants.webp": { src: "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAQAgCdASoQAAwAAsBMJYgCdAEPDfwucN0AAP7uxwDUKDGCcEXpUDt3g0BhYbJ/ZgAAAA==", of: "8231a5e6acfa" },
   "/discover/tiles/chat.webp": { src: "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAABQAgCdASoQAAwAAsBMJbACdLoAAyHdHaG4EVYA/qXhFZBVmM2Y94OgCOnC8FTXrvPp6NUM2zFv9lCR+75e7iHieXpmJ2V64G6s84tBsGsTJlgWtc3x++TinxUV98/+AVBgpKAA", of: "9851811183a0" },

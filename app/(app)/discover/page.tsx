@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
-import { DiscoverMobile, discoverEntries } from "@/components/mobile/DiscoverMobile";
-import { DoorGrid } from "@/components/discover/DoorGrid";
+import { DiscoverMobile, discoverTiles } from "@/components/mobile/DiscoverMobile";
+import { DoorTiles } from "@/components/discover/DoorTiles";
 import { FeaturedTodayDesktop } from "@/components/discover/FeaturedTodayDesktop";
 import { COUNCILS } from "@/lib/councils/councils";
 import { loadAllTopics } from "@/lib/topics/topics";
@@ -24,7 +24,7 @@ export const metadata = {
  * Redone 2026-09-26 at the owner's request, in the front page's language
  * (Lora Bold headings, DM Sans for what is read, a small eyebrow over the
  * heading). From 2.0 the library itself is the phone's: its doors, each with
- * its picture, side by side (components/discover/DoorGrid.tsx), where the
+ * its picture, side by side (components/discover/DoorTiles.tsx), where the
  * computer had a row of pills and graphite cards with icons (his word,
  * 2026-11-28, on "the https://purifyapp.net/discover design is outdated").
  * Featured today and the closing prayer stay, once each.
@@ -91,19 +91,10 @@ export default async function DiscoverPage() {
             </header>
 
             {/* The library's doors, the phone's own, side by side (2.0, his word
-                of 2026-11-28; components/discover/DoorGrid.tsx), where a row of
+                of 2026-11-28; components/discover/DoorTiles.tsx), where a row of
                 pills and cards with icons and no pictures stood. */}
             <nav aria-label={t(m, "discover.eyebrow")} className="mt-12 md:mt-14">
-              <DoorGrid
-                doors={discoverEntries().map((e) => ({
-                  href: e.href,
-                  title: e.label,
-                  line: e.blurb,
-                  picture: e.picture,
-                  focus: e.focus,
-                  badge: e.badge,
-                }))}
-              />
+              <DoorTiles wide doors={discoverTiles()} />
             </nav>
 
             {/* Featured today: one topic and one council, rotating daily.

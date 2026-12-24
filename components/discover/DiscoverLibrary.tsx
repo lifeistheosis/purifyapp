@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Grip } from "@/components/ui/icons/Grip";
@@ -10,17 +10,15 @@ import { DoorOrder, type Door } from "./DoorOrder";
 import { DoorTiles, type TileDoor } from "./DoorTiles";
 
 /**
- * Discover's library on a phone (2.1, round 12, item 2): the doors as tiles on one screen, the two
- * doors for a newcomer as quiet rows under them, and Arrange sections.
+ * Discover's library on a phone: the doors as tiles, and Arrange sections (2.1, round 12, item 2).
  *
- * Arrange sections turns the tiles into today's list (./DoorOrder.tsx), the way the owner asked for in
+ * Arrange sections turns the tiles into a list of bands (./DoorOrder.tsx), the way the owner asked for in
  * 1.9 ("hold down each section ... and they can move each section"): a section is held and moved
  * there, or moved with the arrows of its sheet, and Done turns the list back into the tiles, in the
  * order the reader left. The change moves in the house's motion (lib/ui/inPageMove.ts, movePage) and
- * opens at the top, where Done and the first sections stand. Only the tiles' doors are in the list:
- * the two rows always close the page, so moving one would change nothing on it.
+ * opens at the top, where Done and the first sections stand.
  */
-export function DiscoverLibrary({ tiles, doors, rows }: { tiles: TileDoor[]; doors: Door[]; rows: ReactNode }) {
+export function DiscoverLibrary({ tiles, doors }: { tiles: TileDoor[]; doors: Door[] }) {
   const { t } = useTranslate();
   const [arranging, setArranging] = useState(false);
   const turn = (to: boolean) =>
@@ -50,7 +48,6 @@ export function DiscoverLibrary({ tiles, doors, rows }: { tiles: TileDoor[]; doo
   return (
     <div>
       <DoorTiles doors={tiles} />
-      {rows}
       <div className="mt-2 flex justify-center">
         <button
           type="button"

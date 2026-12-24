@@ -26,6 +26,9 @@ import {
   sameOrder,
   subscribeOrder,
 } from "@/lib/discover/doorOrder";
+import { saidOrthodox } from "@/lib/onboarding/readerType";
+import { LEVELS, type Background, type Level } from "@/lib/onboarding/space";
+import { BACKGROUND_KEY, LEVEL_KEY } from "@/lib/onboarding/state";
 
 const FIRST = ["/saints", "/reading", "/history", "/councils", "/theology", "/chants", "/calendar", "/walkthroughs", "/shop", "/community", "/start", "/parishes"];
 
@@ -161,11 +164,11 @@ describe("the order kept on this device", () => {
 });
 
 describe("the order before the first paint", () => {
-  /** Run the pre-paint as a page would, and read the order its style lays on the doors. */
-  function paint(first: string[], kept: string | null): { order: string[] | null; css: string | null } {
+  /** Run the pre-paint as a page would, with these answers kept, and read the order its style lays on the doors. */
+  function paint(first: string[], kept: string | null, answers: Record<string, string> = {}): { order: string[] | null; css: string | null } {
     const added: { id: string; textContent: string }[] = [];
     const sandbox = {
-      localStorage: { getItem: (k: string) => (k === ORDER_KEY ? kept : null) },
+      localStorage: { getItem: (k: string) => (k === ORDER_KEY ? kept : (answers[k] ?? null)) },
       document: {
         createElement: () => ({ id: "", textContent: "" }),
         head: { appendChild: (el: { id: string; textContent: string }) => added.push(el) },
@@ -175,7 +178,8 @@ describe("the order before the first paint", () => {
     if (!added.length) return { order: null, css: null };
     expect(added).toHaveLength(1);
     expect(added[0].id).toBe(PREPAINT_ID);
-    const rules = [...added[0].textContent.matchAll(/\[data-door-list\]>\[data-door="([^"]+)"\]\{order:(\d+)\}/g)];
+    // The phone's tiles, the list Arrange sections turns them into and the computer's grid hold the same doors.
+    const rules = [...added[0].textContent.matchAll(/:is\(\[data-door-list\],\[data-door-tiles\],\[data-door-grid\]\)>\[data-door="([^"]+)"\]\{order:(\d+)\}/g)];
     const order: string[] = [];
     for (const [, id, n] of rules) order[Number(n)] = id;
     return { order, css: added[0].textContent };
@@ -194,31 +198,21 @@ describe("the order before the first paint", () => {
     }
   });
 
-  it("lays the phone's tiles their own order, and the computer's grid of every door its own (2.1, round 12, 2)", () => {
-    // The tiles hold the library's doors; the two for a newcomer stand under them as rows,
-    // while the computer's grid holds all twelve. Each is laid as readOrder will draw it.
-    const tiles = FIRST.filter((id) => id !== "/start" && id !== "/parishes");
-    const read = (css: string, mark: string) => {
-      const order: string[] = [];
-      for (const [, id, n] of css.matchAll(new RegExp(`\\[${mark}\\]>\\[data-door="([^"]+)"\\]\\{order:(\\d+)\\}`, "g"))) order[Number(n)] = id;
-      return order;
-    };
-    const cases: string[][] = [
-      ["/reading", "/saints", "/history"],
-      ["/start", "/community", "/saints"],
-      ["/parishes", ...tiles.slice().reverse()],
-      tiles.filter((id) => id !== "/walkthroughs"),
-    ];
-    for (const kept of cases) {
-      const added: { textContent: string }[] = [];
-      vm.runInNewContext(orderPrepaint(tiles, FIRST), {
-        localStorage: { getItem: (k: string) => (k === ORDER_KEY ? JSON.stringify(kept) : null) },
-        document: { createElement: () => ({ id: "", textContent: "" }), head: { appendChild: (el: { textContent: string }) => added.push(el) } },
-      });
-      const css = added[0].textContent;
-      expect(read(css, "data-door-tiles"), JSON.stringify(kept)).toEqual(mergeOrder(tiles, kept));
-      expect(read(css, "data-door-list"), JSON.stringify(kept)).toEqual(mergeOrder(tiles, kept));
-      expect(read(css, "data-door-grid"), JSON.stringify(kept)).toEqual(mergeOrder(FIRST, kept));
+  it("leaves the lines under the pictures out before the first paint for exactly the readers the tiles do", () => {
+    // His word, 2026-12-24: "remove the text for orthodox christians since they already know it". Drawn by the
+    // server with their lines, the tiles would drop them once the page had started, and every row would jump.
+    const LEVELS_AND_NONE: (Level | null)[] = [...LEVELS, null];
+    const BACKGROUNDS_AND_NONE: (Background | null)[] = ["orthodox", "catholic", "protestant", "prefer-not", null];
+    for (const level of LEVELS_AND_NONE) {
+      for (const background of BACKGROUNDS_AND_NONE) {
+        const answers = { ...(level ? { [LEVEL_KEY]: level } : {}), ...(background ? { [BACKGROUND_KEY]: background } : {}) };
+        const out = (paint(FIRST, null, answers).css ?? "").includes("[data-door-line]{display:none}");
+        expect(out, `${level} ${background}`).toBe(saidOrthodox(level, background));
+        // And with an order kept too, both at once.
+        const both = paint(FIRST, JSON.stringify(["/chants"]), answers);
+        expect(both.order, `${level} ${background}`).toEqual(mergeOrder(FIRST, ["/chants"]));
+        expect((both.css ?? "").includes("[data-door-line]{display:none}"), `${level} ${background}`).toBe(saidOrthodox(level, background));
+      }
     }
   });
 

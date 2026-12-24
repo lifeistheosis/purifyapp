@@ -8843,15 +8843,35 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
  mask-image: linear-gradient(to left, rgb(0 0 0 / 0.1) 35%, rgb(0 0 0 / 0.85));
 }
 
-/* Discover's tiles (2.1, round 12, 2; components/discover/DoorTiles.tsx): the
-   picture as one layer, faded toward the name at the bottom, as a band's is
-   above. The shade laid over the picture first let a hair of it show round the
-   bottom corners, the bands' fault of build 80 note 1. The figures are the
-   shade's own: night at the foot, a quarter of the picture halfway up the
-   shade, the whole picture from three quarters of the tile up. */
+/* Discover's tiles (components/discover/DoorTiles.tsx): the picture as one
+   layer, faded toward the name at the bottom, as a band's is above. A shade
+   laid over the picture let a hair of it show round the bottom corners, the
+   bands' fault of build 80 note 1. The figures are the shade's own on the
+   design he chose (2026-12-24): the ground at the foot, three tenths of the
+   picture halfway up the shade, the whole picture from three fifths up. */
 .tile-picture {
-  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.25) 37.5%, rgb(0 0 0 / 1) 75%);
-  mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.25) 37.5%, rgb(0 0 0 / 1) 75%);
+  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.3) 30%, rgb(0 0 0 / 1) 60%);
+  mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.3) 30%, rgb(0 0 0 / 1) 60%);
+}
+/* A name of two or three lines climbs past that shade: "New here? Start here"
+   in German and in Georgian stands across the lit doorway, at 2.6:1 under its
+   letters. So the words' own foot carries a second shade, as tall as they are
+   and 24px to fade in, and only under a name of more than one line: one line
+   and its padding come to 32px at most and two to 46px at least, so past 40px
+   the height jumps from nothing to the whole. A one-line name stands on the
+   picture's own shade alone. The ground is the tile's, dark on every palette. */
+.tile-foot {
+  isolation: isolate;
+}
+.tile-foot::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: -1;
+  height: clamp(0px, calc((100% - 40px) * 100), calc(100% + 24px));
+  background: linear-gradient(to top, rgb(11 11 14 / 0.6) calc(100% - 24px), rgb(11 11 14 / 0));
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-night-deep) 60%, transparent) calc(100% - 24px), transparent);
 }
 
 /* Discover's doors, held and moved (1.9, build 95 note 9, his word: "allow
@@ -16549,38 +16569,6 @@ body[data-sheet-up] .journal-add {
 }
 :where([data-motion="reduce"]) .art-drift::after {
  animation: none;
-}
-
-/* Silver Night (2.0, lib/art/art.ts): the app's pictures stand in black and
-   white while data-art is on (components/art/ArtRoot.tsx): every picture still
-   waiting for its own, and, at his word "yea all" (2026-11-27), the real icons
-   and works too (the saints, history, the covers, the services, theology).
-   Kept in colour, by folder: the shop's goods and EIKON (a buyer sees the real
-   thing), the readers' own photos and campaigns (another bucket), the kitchen's
-   food, the banner looks a reader chose (/themes/) and What's New's pictures of
-   the app. The chants' own icons are /audio/art/. The second list is the same
-   folders as the website's image optimizer writes them; the third, the covers
-   and history's pictures as the apps ask them of the website
-   (lib/media/streamed.ts). A picture behind an inline style is written
-   url(/x) in the exported page and url("/x") once the app has drawn it, so
-   both are named. A picture's blurred preview while it comes is a data: URI,
-   drawn only in these places, and stands grey with it. */
-html[data-art] :is(
-  img[src^="/saints/"], img[src^="/history/"], img[src^="/covers/"], img[src^="/icons/"],
-  img[src^="/sections/"], img[src^="/discover/"], img[src^="/theology/"], img[src^="/learn/"],
-  img[src^="/premium/"], img[src^="/share/"], img[src^="/audio/art/"],
-  img[src*="url=%2Fsaints%2F"], img[src*="url=%2Fhistory%2F"], img[src*="url=%2Fcovers%2F"], img[src*="url=%2Ficons%2F"],
-  img[src*="url=%2Fsections%2F"], img[src*="url=%2Fdiscover%2F"], img[src*="url=%2Ftheology%2F"], img[src*="url=%2Faudio%2Fart%2F"],
-  img[src^="https://purifyapp.net/covers/"], img[src^="https://purifyapp.net/history/"],
-  [style*="url(/saints/"], [style*="url(/history/"], [style*="url(/covers/"], [style*="url(/icons/"],
-  [style*="url(/discover/"], [style*="url(/theology/"], [style*="url(/sections/"], [style*="url(/audio/art/"],
-  [style*='url("/saints/'], [style*='url("/history/'], [style*='url("/covers/'], [style*='url("/icons/'],
-  [style*='url("/discover/'], [style*='url("/theology/'], [style*='url("/sections/'], [style*='url("/audio/art/'],
-  [style*="url(https://purifyapp.net/covers/"], [style*="url(https://purifyapp.net/history/"],
-  [style*='url("https://purifyapp.net/covers/'], [style*='url("https://purifyapp.net/history/'],
-  [style*="url(data:image"], [style*='url("data:image']
-) {
- filter: grayscale(1);
 }
 
 /* New in the library (build 102 note 5, components/library/NewMarks.tsx): a new

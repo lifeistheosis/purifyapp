@@ -19,6 +19,8 @@
  * picture or line does.
  */
 
+import { BACKGROUND_KEY, LEVEL_KEY } from "@/lib/onboarding/state";
+
 /** Where the reader's order is kept, on this device only. */
 export const ORDER_KEY = "purify:discover-order";
 
@@ -150,29 +152,28 @@ export function subscribeOrder(onChange: () => void): () => void {
  * runs it (React draws a <script> that does not run), and does not need it:
  * the list reads the order itself before it is drawn.
  *
- * The phone's tiles (components/discover/DoorTiles.tsx, 2.1) take the list's
- * order by their own mark. The computer's grid (components/discover/DoorGrid.tsx,
- * 2.0) holds every door, the two for a newcomer too, so it takes its own order
- * of all of them (`grid`), merged as readOrder merges it: neither moves when
- * the app starts.
+ * The phone's tiles, the list Arrange sections turns them into and the
+ * computer's grid hold the same doors (components/discover/DoorTiles.tsx,
+ * DoorOrder.tsx), so one order serves all three. The same script leaves the
+ * lines under the pictures out for a reader who has said they are Orthodox
+ * (lib/onboarding/readerType.ts, saidOrthodox), which the server cannot know
+ * either.
  *
  * ES5 and no imports, as lib/ui/motionPrepaint.ts and
  * lib/platform/storePrepaint.ts are.
  */
-export function orderPrepaint(first: readonly string[], grid: readonly string[] = first): string {
+export function orderPrepaint(first: readonly string[]): string {
   const doors = JSON.stringify(first).replace(/</g, "\\u003c");
-  const all = JSON.stringify(grid).replace(/</g, "\\u003c");
   return [
     "(function(){try{",
-    `var f=${doors},g=${all},r=localStorage.getItem(${JSON.stringify(ORDER_KEY)});`,
-    "if(!r)return;var s=JSON.parse(r);if(!Array.isArray(s)||!s.length)return;",
-    "var m=function(f){var seen={},o=[],i,id;",
-    "for(i=0;i<s.length;i++){id=s[i];if(typeof id==='string'&&f.indexOf(id)>-1&&!seen[id]){seen[id]=1;o.push(id);}}",
+    `var s=localStorage,f=${doors},css='',v=s.getItem(${JSON.stringify(LEVEL_KEY)}),b=s.getItem(${JSON.stringify(BACKGROUND_KEY)}),r=null,seen={},o=[],i,id;`,
+    "if(v==='practicing'||(!v&&b==='orthodox'))css='[data-door-line]{display:none}';",
+    `try{r=JSON.parse(s.getItem(${JSON.stringify(ORDER_KEY)})||'null');}catch(e){}`,
+    "if(Array.isArray(r)&&r.length){",
+    "for(i=0;i<r.length;i++){id=r[i];if(typeof id==='string'&&f.indexOf(id)>-1&&!seen[id]){seen[id]=1;o.push(id);}}",
     "for(i=0;i<f.length;i++){if(!seen[f[i]])o.splice(Math.min(i,o.length),0,f[i]);}",
-    "return o;};",
-    "var a=m(f),b=m(g),css='',i;",
-    "for(i=0;i<a.length;i++)css+='[data-door-list]>[data-door=\"'+a[i]+'\"]{order:'+i+'}[data-door-tiles]>[data-door=\"'+a[i]+'\"]{order:'+i+'}';",
-    "for(i=0;i<b.length;i++)css+='[data-door-grid]>[data-door=\"'+b[i]+'\"]{order:'+i+'}';",
+    "for(i=0;i<o.length;i++)css+=':is([data-door-list],[data-door-tiles],[data-door-grid])>[data-door=\"'+o[i]+'\"]{order:'+i+'}';",
+    "}if(!css)return;",
     `var el=document.createElement('style');el.id=${JSON.stringify(PREPAINT_ID)};el.textContent=css;document.head.appendChild(el);`,
     "}catch(e){}})();",
   ].join("");

@@ -58,11 +58,11 @@ const FOCUS_KEY = "purify:focus"; // JSON array of Focus ids
 const DEPTH_KEY = "purify:depth"; // "inquirer" | "faithful"
 const NUDGE_DISMISSED_KEY = "purify:firststeps.dismissed";
 const NUDGE_ELIGIBLE_KEY = "purify:firststeps.eligible";
-const LEVEL_KEY = "purify:level"; // Level
+export const LEVEL_KEY = "purify:level"; // Level
 const INTENT_KEY = "purify:intent"; // Intent
 const INTENTS_KEY = "purify:intents"; // JSON array of Intent, in the order tapped (1.8)
 const FASTING_KEY = "purify:fasting-rule"; // FastingRule; absent = "strict"
-const BACKGROUND_KEY = "purify:background"; // Background (1.8); absent = not asked or not answered
+export const BACKGROUND_KEY = "purify:background"; // Background (1.8); absent = not asked or not answered
 // "Are you a priest, a deacon, or a layman?" and a priest's or deacon's
 // answers after it (1.8.x, ./clergy.ts). On this device only: never copied to
 // the account's space and never counted, sent only inside a request for the

@@ -27,7 +27,6 @@ import { getLocale } from "@/lib/i18n/locales";
 import { NONCE_HEADER } from "@/lib/security/headers";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import { isTestWeb } from "@/lib/testWeb";
-import { ART_LIVE } from "@/lib/art/art";
 
 // The website's head: what a search engine, a link preview and a home-screen
 // install read. The apps get APP_METADATA below.
@@ -143,9 +142,6 @@ export default async function RootLayout({
  // any touch, shows the quiet edge, not the keyboard's ring (build 89 note 11;
  // the campaigns chat's item 11, the page for a new post at its own address).
  data-input="pointer"
- // Silver Night, once lit (2.0, lib/art/art.ts): written here so no picture shows
- // in colour before the page wakes; components/art/ArtRoot.tsx keeps it for Testers mode.
- data-art={ART_LIVE ? "" : undefined}
  // The pre-paint scripts below set data-reading-mode (and, under /admin,
  // data-adm-theme) on this element before React hydrates, which is the
  // whole point of running them early. React sees attributes on <html> that

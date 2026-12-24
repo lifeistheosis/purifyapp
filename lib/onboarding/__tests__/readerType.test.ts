@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { READER_TYPES, readerTypeOf } from "../readerType";
+import { READER_TYPES, readerTypeOf, saidOrthodox } from "../readerType";
 
 // The one answer every transitionary screen reads (the owner's word of
 // 2026-10-28): what the reader said of their practice first, then where they
@@ -27,6 +27,17 @@ describe("the reader's type", () => {
   it("shows Purify as it always was when nothing is known, or the reader would rather not say", () => {
     expect(readerTypeOf(null, null)).toBe("orthodox");
     expect(readerTypeOf(null, "prefer-not")).toBe("orthodox");
+  });
+
+  it("knows who has said they are Orthodox, and never takes a stranger for one", () => {
+    // Discover leaves its lines out for them alone (his word, 2026-12-24). Practicing is "Baptized Orthodox".
+    for (const b of ["orthodox", "catholic", "prefer-not", null] as const) expect(saidOrthodox("practicing", b), String(b)).toBe(true);
+    expect(saidOrthodox(null, "orthodox")).toBe(true);
+    // Preparing to be received, a learner, a newcomer, and one who has said nothing, whom the type above calls Orthodox.
+    expect(saidOrthodox("learning", "orthodox")).toBe(false);
+    expect(saidOrthodox("inquirer", "orthodox")).toBe(false);
+    expect(saidOrthodox(null, "prefer-not")).toBe(false);
+    expect(saidOrthodox(null, null)).toBe(false);
   });
 
   it("has three types, each reachable", () => {

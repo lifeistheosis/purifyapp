@@ -1,6 +1,7 @@
-// Silver Night in the app (2.0): one picture per place, dark for readers until
-// lit, never a holy icon recreated, and the method of docs/brand/art/IMPLEMENT.md
-// held where it can be read.
+// Silver Night in the app (2.0): one picture per place, never a holy icon
+// recreated, and the method of docs/brand/art/IMPLEMENT.md held where it can be
+// read. Discover's doors wear theirs for every reader since 2.1; the rest of the
+// set waits for his yes (lib/art/art.ts, ART_LIVE).
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -11,9 +12,11 @@ const ROOT = path.join(__dirname, "..", "..", "..");
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p), "utf8");
 
 describe("Silver Night's pictures", () => {
-  it("are dark for readers until 2.0 lights them; Testers mode walks them", () => {
+  it("are the same for every reader, Testers mode or not: Discover's doors lit, the rest waiting for his yes", () => {
     expect(ART_LIVE).toBe(false);
-    expect(read("lib/art/useArt.ts")).toMatch(/ART_LIVE \|\| testing/);
+    // Testers mode lit the rest until 2026-12-24, and showed him the app as no reader sees it.
+    expect(read("lib/art/useArt.ts")).not.toMatch(/useTesting|isTesting/);
+    expect(read("components/discover/DoorTiles.tsx")).not.toMatch(/useArt|ART_LIVE/);
   });
 
   it("each place's picture is in public/art, in AVIF and WebP, at its stated size and described", async () => {
@@ -41,38 +44,19 @@ describe("Silver Night's pictures", () => {
     }
   });
 
-  it("a door's picture travels under the name its place's head takes", () => {
-    expect(read("components/art/ArtTiles.tsx")).toContain("data-carry={made ? carryKey(made.key) : undefined}");
+  it("a place's head takes the picture under the place's own name", () => {
     expect(read("components/art/ArtHead.tsx")).toContain("data-carry-into={carryKey(place)}");
     expect(carryKey("start")).toBe("place:start");
     expect(read("components/start/StartHere.tsx")).toContain('<ArtHead\n            place="start"');
     expect(read("components/parishes/ParishFinderList.tsx")).toContain('<ArtHead place="parish" />');
   });
 
-  it("a picture not made yet keeps the grid one tone: the old one in grayscale, on Discover and onboarding alike", () => {
-    expect(read("components/art/ArtTiles.tsx")).toMatch(/object-cover grayscale/);
-    expect(read("components/onboarding/LookingFor.tsx")).toContain('artOn && !art && "art-gray"');
-    // Above the cards' own dimming of an answer not picked, which a plain grayscale class loses to.
-    expect(read("app/globals.css")).toContain('.ob-pick[aria-pressed="false"] img.art-gray {\n filter: grayscale(1) brightness(0.75);');
-  });
-
-  it("every picture still waiting for its own, and the real icons and works, stand in black and white while Silver Night is on", () => {
-    expect(read("components/art/ArtRoot.tsx")).toMatch(/if \(on\) html\.dataset\.art = "";\s*else delete html\.dataset\.art;/);
-    expect(read("components/layout/RootFrame.tsx")).toContain("<ArtRoot />");
-    expect(read("app/layout.tsx")).toContain('data-art={ART_LIVE ? "" : undefined}');
-    const css = read("app/globals.css");
-    for (const folder of ["/saints/", "/history/", "/covers/", "/icons/", "/sections/", "/discover/", "/theology/", "/audio/art/"]) {
-      expect(css, folder).toContain(`img[src^="${folder}"]`);
-      // An inline picture as exported (url(/x)) and as the app draws it (url("/x")).
-      expect(css, folder).toContain(`[style*="url(${folder}"]`);
-      expect(css, folder).toContain(`[style*='url("${folder}']`);
-    }
-    // The covers and history's pictures as the apps ask them of the website (lib/media/streamed.ts), and the blurred previews.
-    for (const streamed of ["/covers/", "/history/"]) expect(css, streamed).toContain(`img[src^="https://purifyapp.net${streamed}"]`);
-    expect(css).toContain(`[style*='url("data:image']`);
-    // A buyer sees the real thing, and a reader's own photos and choices stay theirs.
-    for (const kept of ["/shop/", "/eikon/", "/kitchen-photos/", "/themes/", "/whats-new/", "storage/v1/object/public/avatars"]) expect(css, kept).not.toContain(`[src^="${kept}"]`);
-    expect(css).toMatch(/html\[data-art\] :is\([\s\S]*?\) \{\n filter: grayscale\(1\);/);
+  it("the icons, the works and the saints stand in their own colours, always", () => {
+    // "it's all grey? what's up with that" (his word, 2026-12-24, on Theology's icons in Testers mode): while the set
+    // was on, a rule had turned every other picture in the app black and white.
+    expect(fs.existsSync(path.join(ROOT, "components/art/ArtRoot.tsx"))).toBe(false);
+    for (const file of ["app/globals.css", "app/layout.tsx", "components/layout/RootFrame.tsx"]) expect(read(file), file).not.toMatch(/data-art(?![-\w])|dataset\.art\b/);
+    expect(read("app/globals.css")).not.toMatch(/img\[src\^="\/(saints|icons|theology|sections|history|covers)\/"\][\s\S]{0,2000}?grayscale/);
   });
 
   it("each place with room for one wears its picture as its head; Community's head takes it in its own picture's place", () => {
@@ -94,19 +78,10 @@ describe("Silver Night's pictures", () => {
     expect(read("components/shop/ShopHomeClient.tsx")).not.toContain("<ArtHead");
   });
 
-  it("a tile shows its place's name and the app's whole line, never cut short", () => {
-    const tiles = read("components/art/ArtTiles.tsx");
-    expect(tiles).toContain("{door.title}");
-    expect(tiles).toContain("{door.line}");
-    expect(tiles).not.toMatch(/line-clamp|truncate|text-ellipsis/);
-  });
-
-  it("stays dark on every palette, its words in the palette's own tokens", () => {
-    for (const file of ["components/art/ArtTiles.tsx", "components/art/ArtHead.tsx"]) {
-      const src = read(file);
-      expect(src, file).toContain("dark-island");
-      expect(src, file).not.toMatch(/#[0-9a-fA-F]{3,8}\b|text-white|text-black/);
-    }
+  it("a head stays dark on every palette, its words in the palette's own tokens", () => {
+    const src = read("components/art/ArtHead.tsx");
+    expect(src).toContain("dark-island");
+    expect(src).not.toMatch(/#[0-9a-fA-F]{3,8}\b|text-white|text-black/);
   });
 
   it("a head's mist drifts at a steady speed and stands still with less motion", () => {
