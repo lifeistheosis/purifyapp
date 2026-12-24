@@ -117,7 +117,7 @@ jobs:
         run: |
           mkdir -p result
           cp "$RUNNER_TEMP/gate/chain.txt" "result/chain-${{ matrix.step }}.txt" 2>/dev/null || true
-          cp "$RUNNER_TEMP"/gate/w/*.log "$RUNNER_TEMP"/gate/w/*.json.gz result/ 2>/dev/null || true
+          for f in "$RUNNER_TEMP"/gate/w/*.log "$RUNNER_TEMP"/gate/w/*.txt "$RUNNER_TEMP"/gate/w/*.json.gz; do if [ -f "$f" ]; then cp "$f" result/; fi; done
           ls -la result
       - uses: actions/upload-artifact@v4
         if: always()

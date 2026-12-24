@@ -138,7 +138,7 @@ describe("cause 3's rest: parts that settled after the page arrived (Updates 20)
   it("a category's chips hold their row until the counts are known", () => {
     // Every kind was drawn until the home answered, then the empty ones dropped out: 170px sideways.
     const page = code("components/shop/CategoryClient.tsx");
-    expect(page).toMatch(/const \{ data: home, loading: homeLoading \} = useAsyncData\(fetchShopHome, \[\], peekShopHome\);/);
+    expect(page).toMatch(/const \{ data: home, loading: homeLoading \} = useAsyncData\(fetchShopHome, \[\], \(\) => seed\.home \?\? peekShopHome\(\)\);/);
     expect(page).toMatch(/waiting=\{homeLoading && !home\}/);
     expect(code("components/shop/CategoryChips.tsx")).toMatch(/className=\{cn\(waiting && "invisible", className\)\}/);
   });
