@@ -50,6 +50,7 @@ export function InviteFriend() {
           lead={INVITE_LOOK}
           leadLabel={t("start.liturgy.ready.church")}
           opens={INVITE_STYLE}
+          carriesLink
         />
       ) : null}
     </>

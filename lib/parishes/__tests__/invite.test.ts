@@ -61,5 +61,8 @@ describe("the invitation", () => {
     const card = read("components/parishes/InviteFriend.tsx");
     expect(card).toContain('dynamic(() => import("@/components/share/PictureSheet")');
     expect(card).toContain("invitation(t, locale, dayOf(new Date()))");
+    // A computer's browser can only save the picture: the message, with the guide's address, goes to the clipboard.
+    expect(card).toMatch(/\n\s+carriesLink\n/);
+    expect(read("components/share/PictureSheet.tsx")).toContain("const copied = carriesLink && (await putOnClipboard(caption).catch(() => false));");
   });
 });

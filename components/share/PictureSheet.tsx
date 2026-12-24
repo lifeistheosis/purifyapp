@@ -53,6 +53,7 @@ import {
   type LoadedImage,
 } from "@/lib/share/drawVerseCard";
 import { saveImage, shareImage } from "@/lib/share/shareImage";
+import { copyText as putOnClipboard } from "@/lib/ui/copyText";
 import {
   DEFAULT_STYLE,
   FLOWER_PLATES,
@@ -125,6 +126,7 @@ export function PictureSheet({
   lead,
   leadLabel,
   opens,
+  carriesLink = false,
   quote,
   layer,
 }: {
@@ -155,6 +157,11 @@ export function PictureSheet({
   leadLabel?: string;
   /** With `lead`, how a picture that is no verse opens: an invitation's letter and shape (lib/parishes/invite.ts). */
   opens?: Partial<PictureStyle>;
+  /**
+   * The caption holds the address the picture is sent for. A computer's browser can only save a picture, with no words
+   * beside it, so there the caption is put on the clipboard for the reader to paste.
+   */
+  carriesLink?: boolean;
   /**
    * Whose words these are (lib/share/verseCard.ts, QuoteSubject): with it the
    * sheet offers the quote's own layouts and looks in place of the verse's,
@@ -238,7 +245,10 @@ export function PictureSheet({
       const file = cardFileName(name);
       const outcome = how === "save" ? await saveImage(picture, file, caption) : await shareImage(picture, file, caption);
       if (outcome === "shared") onClose();
-      else if (outcome === "saved") setStatus(t("today.verse.pictureSaved"));
+      else if (outcome === "saved") {
+        const copied = carriesLink && (await putOnClipboard(caption).catch(() => false));
+        setStatus(copied ? `${t("today.verse.pictureSaved")} · ${t("common.linkCopied")}` : t("today.verse.pictureSaved"));
+      }
       else if (outcome === "failed") setStatus(t("today.verse.couldNotMakePicture"));
     } catch {
       setStatus(t("today.verse.couldNotMakePicture"));
