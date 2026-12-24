@@ -2,7 +2,7 @@
 
 Talked through with him on 2026-12-23 in the overseer's chat, planning only. His word on it: "These are perfect ... save all this. This is all good. We will talk on that later." Nothing here has started, and each step still waits for his go. The live figures behind it (members, the bank, cancellations) went to him in the chat and are kept out of this file, since the repository is public; `node scripts/owner-report.mjs` gives them fresh. The goal it serves: `docs/plans/goal-5k.md`.
 
-**When he upgrades** (his word, 2026-12-24): "im only upgrading once we have planned everything. so lets continue planning". What is still open: `v2.1/talk-2026-12-23.md`, 16. Everything planned and wanted, on one page: `vision.md`.
+**When he upgrades** (his word, 2026-12-24): "im only upgrading once we have planned everything. so lets continue planning". **The plan is whole since 2026-12-24** ("these are all good"): every part and its answers are in `v2.1/talk-2026-12-23.md`, and what is left is what only he can bring (its 16, round 3). Everything planned and wanted, on one page: `vision.md`.
 
 ## What was found
 
@@ -12,7 +12,7 @@ Talked through with him on 2026-12-23 in the overseer's chat, planning only. His
 
 ## Before the upgrade (his part, no Claude credits)
 
-1. Check whether Stripe has verified the company's account (still pending in the log of 2026-12-17).
+1. ~~Check whether Stripe has verified the company's account.~~ **Verified, his word of 2026-12-24.** So the founding membership waits on nothing but the upgrade, the terms' last reading and one real test purchase.
 2. Pick two chant recordings.
 3. Try test build 115: yes or no on the Arrange list with names only, and on "Saved" on the prayer pages.
 4. Copy the two SHA-256 codes from Play Console (App integrity, App signing).
