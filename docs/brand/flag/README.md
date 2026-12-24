@@ -59,21 +59,9 @@ His words, 2026-12-24: "black and white with variants for countries", then "vari
 - **White.** The robes of the great multitude "of all nations" (Revelation 7:9). The two are a pair: "night will be light as day" (Psalm 138:12). The coal alone keeps its red.
 - **The countries.** America: blue, with a red shield. Greece: blue and white. Cyprus: white, the lands in copper as on its own flag, the shield olive green. Serbia: red, with a blue shield. Romania: blue, the lands gold, the shield red. Bulgaria: green, with a red shield. Georgia: white and red. Lebanon: white and red, the lands in the green of its cedar. The colours are read as in "What changes" above. Some are a shade deeper than the nation's own (Serbia's red, Bulgaria's green), so that white can be read on them.
 
-**A square logo, for profile pictures** (his word, 2026-12-24: "and make a good square version of the logo (for social platforms)"). The first (`logo/first-black`, `square.py`) put the globe, the shield and the Name in one circle; he did not like it: it held too much for a logo. Four simpler ones followed (`logo/choices.png`, `logos.py`), each made for the round crop an app gives it and for 40 pixels:
+**The square logo, for profile pictures** (his word, 2026-12-24: "and make a good square version of the logo (for social platforms)"). He chose the Cross on the world: "2 but bigger zoomed in map". It is `logo/purify-square-black.png`, 2048 by 2048, with a white one beside it, drawn by `logo.py`. Purify's own Cross stands over the lands, for it is lifted up for them all: "will draw all men unto me" (John 12:32); the coal lies on Jerusalem: "he has wrought salvation in the midst of the earth" (Psalm 73:12). The world runs off every edge, so there is no circle in it, and it is drawn no closer than this, for closer leaves America out. An app still crops a profile picture to a circle, and loses nothing by it. The app's icon stays the plain Cross, the same one. Change the picture on every platform on the same day: two different ones at once look like a fake account.
 
-- **A, the flag's globe.** The flag's own middle: the world, its stars, the shield.
-- **B, the Cross on the world.** Purify's Cross alone, the world behind it, the coal on Jerusalem.
-- **C, the shield.** The Cross on the shield, and nothing else.
-- **D, the Cross and the Name.** IC XC NI KA round the Cross, as on the seal of the altar bread.
-
-Then, 2026-12-24: "I just don't like a circular design". So A and B are out, and four with no circle in them take their place (`logo/choices-no-circle.png`, `logos2.py`); in each, an app may still crop the corners and lose nothing:
-
-- **1, the flag with no circle.** The world lies flat, the shield stands on it, the Name round the shield.
-- **2, the Cross on the world.** Purify's Cross alone over every land, the coal on Jerusalem.
-- **3, the altar bread seal.** The square stamp of the bread at every Liturgy: a plain cross, and IC XC NI KA in its four quarters. It is square by nature, and the plain cross is every Orthodox people's. It leaves Purify's own three-bar Cross.
-- **4, the shield.**
-
-The ones with Purify's Cross are known by the logo now in use. The app's icon stays the plain Cross. When one is chosen, change the picture on every platform on the same day: two different ones at once look like a fake account.
+How he came to it, all kept in `logo/`: the first (`first-black`, `square.py`) put globe, shield and Name in one circle, and he did not like it. Four simpler ones followed (`choices`, `logos.py`), then "I just don't like a circular design", and four with no circle (`choices-no-circle`, `logos2.py`): the flag's design laid flat, the Cross on the world, the seal of the altar bread, the shield.
 
 A country is one line of colours in `variants.py` (`GLOBES`). Close shades lie side by side, so these are printed, not sewn. Map: van der Grinten's circle of 1904; land: Natural Earth, public domain.
 
@@ -83,4 +71,4 @@ A country is one line of colours in `variants.py` (`GLOBES`). Close shades lie s
 - Ask him about the Cross on a universal flag, too. The form with the leaning lower bar is known everywhere as the Orthodox Cross, but it is most at home among the Slavs; Greeks, Arabs and Romanians mostly use the plain four-armed one, which is also the one on the seal of the altar bread.
 - Outdoors, fly the white one rather than the black: from far off, a black flag with white letters can be taken for an extremist's.
 - Print it double-sided: from the back of a single sheet the Name reads backwards and the lower bar leans the wrong way.
-- They are flags for people and for the shop, and a square logo for social profiles waits for his choice; the sign of the app stays the plain Cross.
+- They are flags for people and for the shop, and the square logo for social profiles; the sign of the app stays the plain Cross.

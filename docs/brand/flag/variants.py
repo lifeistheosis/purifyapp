@@ -167,11 +167,12 @@ def round_map(lon, lat, R):
     return math.copysign(R * x, l), -math.copysign(R * y, f)
 
 
-def lands(land, R):
-    """Every land but the Antarctic ice and the empty islands north of Russia, its coast drawn as a hand would."""
+def lands(land, R, loose=3.4, gap=0, least=130):
+    """Every land but the Antarctic ice and the empty islands north of Russia, its coast drawn as a hand would. A gap keeps the straits open."""
     at = lambda ps: [round_map(max(-180, min(180, x)), max(-90, min(90, y)), R) for x, y in ps]; got = []
     for outer, holes in coasts(land):
         g = Polygon(outer, holes).buffer(0); c = g.centroid
+        if g.is_empty: continue
         if c.y > 73 and 5 < c.x < 160 and g.area < 60: continue
         for shift in (-360, 0, 360):
             for p in polygons(A.translate(g, shift - JERUSALEM[0], 0).intersection(box(-180, -57, 180, 90)).segmentize(1)):
@@ -182,9 +183,12 @@ def lands(land, R):
         for _ in range(3): ps = [q for a, b in zip(ps, ps[1:] + ps[:1]) for q in ((a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25), (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75))]
         return ps
     out = []
-    for p in polygons(unary_union(got)):
-        q = p.simplify(3.4)
-        if p.area > 130 and q.area > 60: out.append(Polygon(ease(q.exterior.coords), [ease(h.coords) for h in q.interiors if Polygon(h).area > 260]).buffer(0))
+    for p in sorted(polygons(unary_union(got)), key=lambda p: -p.area):
+        q = p.simplify(loose)
+        if p.area > least and q.area > least / 2.2:
+            g = Polygon(ease(q.exterior.coords), [ease(h.coords) for h in q.interiors if Polygon(h).area > 2 * least]).buffer(0)
+            if gap: g = g.difference(unary_union([o for o in out if o.distance(g) < gap]).buffer(gap))
+            out += [x for x in polygons(g) if not gap or x.area > least / 2.2]
     return unary_union(out).buffer(2).buffer(-2.9).buffer(1.3)  # thin islands (Cuba, Java) keep their length
 
 

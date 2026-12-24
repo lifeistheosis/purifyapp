@@ -8,9 +8,9 @@ from shapely.ops import unary_union
 JER, PAGE = (35.235, 31.778), box(-1000, -1000, 1000, 1000)
 
 
-def flat(land, R, at, middle=11):
+def flat(land, R, at, middle=11, **how):
     """The lands with no edge round the world. The map is parted in the Bering Strait, so Alaska stays whole; Jerusalem lies at (0, at)."""
-    keep = V.JERUSALEM; V.JERUSALEM = (middle, JER[1]); g = V.lands(land, R); V.JERUSALEM = keep; x, y = V.round_map(JER[0] - middle, JER[1], R)
+    keep = V.JERUSALEM; V.JERUSALEM = (middle, JER[1]); g = V.lands(land, R, **how); V.JERUSALEM = keep; x, y = V.round_map(JER[0] - middle, JER[1], R)
     return A.translate(g, -x, at - y).intersection(PAGE)
 
 

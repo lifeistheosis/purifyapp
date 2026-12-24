@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
+- 02:30 · Ven · Chose the square logo: "2 but bigger zoomed in map", Purify's Cross over the world with no circle (`docs/brand/flag/logo/purify-square-black.png`). On no account yet.
 - 02:25 · Ven · "I just don't like a circular design", of the logo. Four with no circle drawn to choose from (`docs/brand/flag/logo/choices-no-circle.png`).
 - 02:22 · Ven · Did not like the first square logo. Four simpler ones drawn to choose from (`docs/brand/flag/logo/choices.png`).
 - 02:20 · Ven · "make a good square version of the logo (for social platforms)": drawn for a round crop, with the same Cross as the logo now in use (`docs/brand/flag/logo/first-black.png`). On no account yet.
