@@ -30,7 +30,7 @@ export type PageWords = { path: string; words: string };
 
 const file = (...at: string[]): string | null => {
   try {
-    return fs.readFileSync(path.join(process.cwd(), "data", ...at), "utf8");
+    return fs.readFileSync(path.join(/*turbopackIgnore: true*/ process.cwd(), "data", ...at), "utf8");
   } catch {
     return null;
   }

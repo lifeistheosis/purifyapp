@@ -51,7 +51,7 @@ describe("the invitation", () => {
 
   it("opens over the church of Find a parish, whole above the words", () => {
     expect(lookOf(INVITE_LOOK.id)).toEqual(INVITE_LOOK);
-    expect(INVITE_LOOK.kind).toBe("icon");
+    if (INVITE_LOOK.kind !== "icon") throw new Error("the invitation opens over a picture that stands whole");
     expect(fs.existsSync(path.join(ROOT, "public", INVITE_LOOK.src))).toBe(true);
   });
 

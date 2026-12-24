@@ -1,5 +1,5 @@
 {
-  "intro": "2.1 is a release for keeping the Church's year as your own Church keeps it. Choose your Church in Settings, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old, for any year. The Calendar is new and quick to move through, twenty-one saints join the Lives, and the prayers can be prayed in modern English.",
+  "intro": "2.1 is a release for keeping the Church's year as your own Church keeps it. Choose your Church in Settings, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old, for any year. The Calendar is new and quick to move through, there is a prayer rope to pray with, thirty saints join the Lives, and the prayers can be prayed in modern English.",
   "sections": [
     {
       "heading": "Your Church",
@@ -14,12 +14,20 @@
       "body": "One calendar on a phone and a computer, in the app's new design: the month beside the day you choose, its saint, its fast and its readings. Moving from day to day is quick and smooth, and only the day's panel moves. The fast's marks are clearer, and Cheesefare Week keeps from meat alone, as the Church keeps it."
     },
     {
-      "heading": "Twenty-one new saints",
-      "body": "The Evangelists Mark and Luke, St James the Brother of the Lord, the Prophets Moses, Isaiah, Jeremiah, Ezekiel, Zechariah, Joel and Amos, and eleven saints you asked for: St Christopher of Lycia, St Ludmila, St Wenceslas and St Ivan of Bohemia, St Dionysius the Areopagite, St Symeon of Thessalonica, St Philaret of Moscow, St Ignatius Brianchaninov, St Innocent of Kherson, St Athanasius of Brest, and the Holy Elders of Optina. Each reading now shows the icon of the one who wrote it."
+      "heading": "The prayer rope",
+      "body": "A prayer rope to pray with, of black wool, a knot for every prayer. Tap anywhere and the next knot comes to hand. Choose the prayer, the knots and how it feels, and it keeps your place when you leave. It is free for every reader; with Purify Plus it can also be seen up close, from the hand that holds it."
+    },
+    {
+      "heading": "Thirty new saints",
+      "body": "The Evangelists Mark and Luke, St James the Brother of the Lord, the Prophets Moses, Isaiah, Jeremiah, Ezekiel, Zechariah, Joel and Amos, the Archangels Gabriel, Raphael, Uriel, Selaphiel, Jegudiel, Barachiel and Jeremiel, St Theophilus of Antioch, St John Kochurov, and eleven saints you asked for: St Christopher of Lycia, St Ludmila, St Wenceslas and St Ivan of Bohemia, St Dionysius the Areopagite, St Symeon of Thessalonica, St Philaret of Moscow, St Ignatius Brianchaninov, St Innocent of Kherson, St Athanasius of Brest, and the Holy Elders of Optina. Each reading now shows the icon of the one who wrote it, and search finds a saint however you type the name."
     },
     {
       "heading": "Prayers in modern English",
       "body": "In Settings, under Prayers, choose Traditional or Modern English. Modern prays every prayer of the prayer book in Purify's modern English; Traditional keeps the words as their books print them, now read against the printed page, as the Old Testament is."
+    },
+    {
+      "heading": "Come with me on Sunday",
+      "body": "On Find a parish, send a friend an invitation to their first Liturgy: a picture with the day on it, in a look you choose, and with it the guide that says what they will see."
     },
     {
       "heading": "The chants",
@@ -27,7 +35,7 @@
     },
     {
       "heading": "And more",
-      "body": "The Fall of Constantinople, step by step, opens in the app as it does on the website. The store reads at one size scale. With Purify Plus the bars no longer show a Plus button. Today, Prayers, You and Community are calmer, each thing said once and readable at every size."
+      "body": "Discover fits one screen, each section a picture, in the order you choose. Prayers stands in four parts on a phone, How you feel is redrawn, and in Settings each part opens on a page of its own. History has two new stories, St Nino and the conversion of Georgia and Justinian builds Hagia Sophia, and the Fall of Constantinople, step by step, opens in the app as it does on the website. The store reads at one size scale, and with Purify Plus the bars no longer show a Plus button."
     }
   ]
 }

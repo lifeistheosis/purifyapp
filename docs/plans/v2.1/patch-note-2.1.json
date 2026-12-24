@@ -3,13 +3,16 @@
   "kind": "Your Church, and the readings for every day",
   "date": "2026-12-18",
   "title": "Your Church, and the readings for every day",
-  "blurb": "Purify 2.1 knows your Church. Choose it in Settings from twenty-four, and every day's Epistle and Gospel follow the order your Church reads, on the New calendar or the Old, for any year. The Calendar is new and quick to move through, twenty-one saints join the Lives, and the prayers can be prayed in modern English.",
+  "blurb": "Purify 2.1 knows your Church. Choose it in Settings from twenty-four, and every day's Epistle and Gospel follow the order your Church reads, on the New calendar or the Old, for any year. The Calendar is new and quick to move through, there is a prayer rope to pray with, thirty saints join the Lives, and the prayers can be prayed in modern English.",
   "items": [
     "Your Church: choose yours in Settings from twenty-four Churches, and the day's readings follow the order it reads.",
     "Every day now has its Epistle and Gospel, worked out by Purify for any year, on the New calendar and the Old.",
     "The Calendar is new: one calendar on a phone and a computer, and moving from day to day is quick and smooth.",
-    "Twenty-one new saints, among them the Evangelists Mark and Luke, St James the Brother of the Lord, and the Prophets Moses and Isaiah.",
+    "The prayer rope: a knot for every Jesus Prayer, at a tap. Free for every reader.",
+    "Thirty new saints, among them the Evangelists Mark and Luke, the Prophets Moses and Isaiah, and the Archangel Gabriel.",
     "The prayers in modern English, for anyone who chooses it in Settings under Prayers. The traditional words stay as their books print them.",
+    "Come with me on Sunday: invite a friend to their first Liturgy, from Find a parish.",
+    "Discover on one screen, each section a picture, in the order you choose.",
     {
       "category": "fixes",
       "text": "Cheesefare Week keeps from meat alone, as the Church keeps it, on its Wednesday and Friday too."
@@ -40,11 +43,15 @@
     },
     {
       "category": "saints",
-      "text": "The Prophets Jeremiah, Ezekiel, Zechariah, Joel and Amos, with the books the Church reads in Lent."
+      "text": "St James the Brother of the Lord, and the Prophets Jeremiah, Ezekiel, Zechariah, Joel and Amos, with the books the Church reads in Lent."
     },
     {
       "category": "saints",
       "text": "Eleven saints you asked for: St Christopher of Lycia, St Ludmila, St Wenceslas and St Ivan of Bohemia, St Dionysius the Areopagite, St Symeon of Thessalonica, St Philaret of Moscow, St Ignatius Brianchaninov, St Innocent of Kherson, St Athanasius of Brest, and the Holy Elders of Optina."
+    },
+    {
+      "category": "saints",
+      "text": "The Archangels Raphael, Uriel, Selaphiel, Jegudiel, Barachiel and Jeremiel beside St Gabriel, St Theophilus of Antioch, and St John Kochurov."
     },
     {
       "category": "saints",
@@ -72,7 +79,31 @@
     },
     {
       "category": "library",
+      "text": "Two new stories in Orthodox History: St Nino and the conversion of Georgia, and Justinian builds Hagia Sophia."
+    },
+    {
+      "category": "library",
       "text": "The Akathist opens straight from its tile."
+    },
+    {
+      "category": "library",
+      "text": "Search finds a saint however you type the name, with \"St\" or without it, and by the other names each is known by."
+    },
+    {
+      "category": "library",
+      "text": "Listen on Today reads the day's own verses, from the first word."
+    },
+    {
+      "category": "library",
+      "text": "Prayers stands in four parts on a phone, and each prayer opens on its name, one quiet line and Begin."
+    },
+    {
+      "category": "library",
+      "text": "How you feel is redrawn, each passage with the face of the one who wrote it."
+    },
+    {
+      "category": "library",
+      "text": "In Settings, each part opens on a page of its own."
     },
     {
       "category": "shop",
@@ -81,6 +112,10 @@
     {
       "category": "perks",
       "text": "With Purify Plus, the bars no longer show a Plus button, not even for a moment."
+    },
+    {
+      "category": "perks",
+      "text": "With Purify Plus, the prayer rope can be seen up close, from the hand that holds it."
     }
   ]
 }

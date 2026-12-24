@@ -25,6 +25,8 @@ import { tar } from "./tar";
  */
 export type Download = { filename: string; type: string; body: Buffer };
 
+// Each path below is told to the builder as one it need not follow (turbopackIgnore): it cannot know which folder is meant,
+// so it would read the whole repository for this one route, and Render's builder has little memory to spare.
 const ROOT = process.cwd();
 
 /** Each folder that is handed over, and what goes in beside its files. */
@@ -34,18 +36,18 @@ const FOLDERS = new Map<string, { from: string; also: { name: string; from: stri
 ]);
 
 async function filesUnder(dir: string): Promise<string[]> {
-  const found = await fs.readdir(dir, { withFileTypes: true });
+  const found = await fs.readdir(/*turbopackIgnore: true*/ dir, { withFileTypes: true });
   const inside = await Promise.all(
-    found.map((e) => (e.isDirectory() ? filesUnder(path.join(dir, e.name)) : Promise.resolve(e.isFile() ? [path.join(dir, e.name)] : []))),
+    found.map((e) => (e.isDirectory() ? filesUnder(path.join(/*turbopackIgnore: true*/ dir, e.name)) : Promise.resolve(e.isFile() ? [path.join(/*turbopackIgnore: true*/ dir, e.name)] : []))),
   );
   return inside.flat();
 }
 
 async function archive(name: string, folder: { from: string; also: { name: string; from: string }[] }): Promise<Download> {
-  const dir = path.join(ROOT, folder.from);
+  const dir = path.join(/*turbopackIgnore: true*/ ROOT, folder.from);
   const files = (await filesUnder(dir)).map((f) => ({ name: path.relative(dir, f).split(path.sep).join("/"), at: f }));
-  const all = [...files, ...folder.also.map((a) => ({ name: a.name, at: path.join(ROOT, a.from) }))].sort((a, b) => (a.name < b.name ? -1 : 1));
-  const bodies = await Promise.all(all.map(async (f) => ({ name: `${name}/${f.name}`, body: await fs.readFile(f.at) })));
+  const all = [...files, ...folder.also.map((a) => ({ name: a.name, at: path.join(/*turbopackIgnore: true*/ ROOT, a.from) }))].sort((a, b) => (a.name < b.name ? -1 : 1));
+  const bodies = await Promise.all(all.map(async (f) => ({ name: `${name}/${f.name}`, body: await fs.readFile(/*turbopackIgnore: true*/ f.at) })));
   return { filename: `${name}.tar.gz`, type: "application/gzip", body: gzipSync(tar(bodies)) };
 }
 
@@ -59,7 +61,7 @@ export function download(name: string): Promise<Download> | null {
   if (kept) return kept;
   const making = folder
     ? archive(name, folder)
-    : fs.readFile(path.join(ROOT, "data", "desktop", WINDOWS_DOWNLOAD.file)).then((body) => ({
+    : fs.readFile(path.join(/*turbopackIgnore: true*/ ROOT, "data", "desktop", WINDOWS_DOWNLOAD.file)).then((body) => ({
         filename: WINDOWS_DOWNLOAD.file,
         type: "application/vnd.microsoft.portable-executable",
         body,

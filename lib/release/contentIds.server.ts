@@ -15,9 +15,9 @@ import { SAINTS } from "@/lib/saints/saints";
  */
 export function currentContentIds(root = process.cwd()): ContentIds {
   const names = (dir: string) =>
-    fs.existsSync(path.join(root, dir))
+    fs.existsSync(path.join(/*turbopackIgnore: true*/ root, dir))
       ? fs
-          .readdirSync(path.join(root, dir))
+          .readdirSync(path.join(/*turbopackIgnore: true*/ root, dir))
           .filter((n) => n.endsWith(".json"))
           .map((n) => n.slice(0, -".json".length))
           .filter((n) => !/\.[a-z]{2}(-[A-Za-z]+)?$/.test(n))

@@ -2,7 +2,7 @@
 // drawn from RELEASE_HIGHLIGHTS.sub) says what the release gives in the note's
 // own terms. From 2.1 (docs/plans/v2.1/patch-note-2.1.json): your Church from
 // twenty-four, every day's Epistle and Gospel on the New calendar and the Old,
-// the new Calendar, twenty-one new saints, and the prayers in modern English.
+// the new Calendar, thirty new saints, and the prayers in modern English.
 // 2.0's line (the first weeks, the Fathers' notes with a summary first, Your
 // books, one bell, and learning by heart by topic with Purify Plus) is in git.
 //
@@ -49,10 +49,10 @@ describe("What's New's line under the 2.1 headline", () => {
 
   it("says what the note says, in English", () => {
     const note = fs.readFileSync(path.join(ROOT, "docs/plans/v2.1/patch-note-2.1.json"), "utf8");
-    for (const said of ["twenty-four", "Epistle and Gospel", "New calendar and the Old", "The Calendar is new", "Twenty-one new saints", "modern English"]) {
+    for (const said of ["twenty-four", "Epistle and Gospel", "New calendar and the Old", "The Calendar is new", "Thirty new saints", "modern English"]) {
       expect(note).toContain(said);
     }
-    for (const said of ["twenty-four", "Epistle and Gospel", "New calendar and the Old", "a new Calendar", "twenty-one new saints", "modern English"]) {
+    for (const said of ["twenty-four", "Epistle and Gospel", "New calendar and the Old", "a new Calendar", "thirty new saints", "modern English"]) {
       expect(CATALOGS.en[KEY]).toContain(said);
     }
   });
