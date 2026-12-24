@@ -1,6 +1,6 @@
-"""Three other bodies for the universal flag, to look at: python variants.py <folder> <land-110m.json>  (needs shapely, and draw.py beside it)
+"""Other designs for the universal flag, to choose from: python variants.py <folder> <land-110m.json>  (needs shapely, and draw.py beside it)
 
-The Cross, its shield and coal, the Name and the thirteen stars are draw.py's own, at the same size. Only what stands behind changes.
+The Cross, its shield and coal, the Name and the thirteen stars are draw.py's own.
 Land: Natural Earth, public domain (npm world-atlas 2.0.2).
 """
 import json
@@ -132,12 +132,89 @@ def plain():
     return [hold, frame, *words((1065, -300), (1065, 300), 1.75)], [place(D.COAL)]
 
 
+# ── the globe again: every land in one round world, Jerusalem under the coal, the Name in the flag's four corners ──
+JERUSALEM = (35.235, 31.778)
+polygons = lambda g: [p for p in getattr(g, "geoms", [g]) if p.geom_type == "Polygon" and not p.is_empty]
+
+
+def coasts(land):
+    """Every coast as (outer, holes) in degrees, unbroken over the date line."""
+    topo = json.load(open(land)); (sx, sy), (tx, ty) = topo["transform"]["scale"], topo["transform"]["translate"]; arcs = []
+    for a in topo["arcs"]:
+        x = y = 0; pts = []
+        for dx, dy in a:
+            x += dx; y += dy; pts.append((x * sx + tx, y * sy + ty))
+        arcs.append(pts)
+
+    def line(ids):
+        out = []
+        for i in ids:
+            pts = arcs[i] if i >= 0 else arcs[~i][::-1]; out += pts[1:] if out else pts
+        for n in range(1, len(out)):
+            x, y = out[n]
+            while x - out[n - 1][0] > 180: x -= 360
+            while x - out[n - 1][0] < -180: x += 360
+            out[n] = (x, y)
+        return out
+    return [(line(p[0]), [line(h) for h in p[1:]]) for g in topo["objects"]["land"]["geometries"] for p in g["arcs"]]
+
+
+def round_map(lon, lat, R):
+    """Van der Grinten's map (1904): the whole earth in one circle of radius R, each land in its familiar shape."""
+    l, f = math.radians(lon), math.radians(lat); s = min(1, abs(2 * f / math.pi)); t = math.asin(s)
+    if abs(f) < 1e-9: return R * l / math.pi, 0.0
+    if abs(l) < 1e-9 or s > 1 - 1e-9: return 0.0, -math.copysign(R * math.tan(t / 2), f)
+    a = abs(math.pi / l - l / math.pi) / 2; g = math.cos(t) / (math.sin(t) + math.cos(t) - 1); p = g * (2 / math.sin(t) - 1); q = a * a + g; m = p * p + a * a
+    x = (a * (g - p * p) + math.sqrt(max(0, a * a * (g - p * p) ** 2 - m * (g * g - p * p)))) / m; y = (p * q - a * math.sqrt(max(0, (a * a + 1) * m - q * q))) / m
+    return math.copysign(R * x, l), -math.copysign(R * y, f)
+
+
+def lands(land, R):
+    """Every land but the Antarctic ice and the empty islands north of Russia, its coast drawn as a hand would."""
+    at = lambda ps: [round_map(max(-180, min(180, x)), max(-90, min(90, y)), R) for x, y in ps]; got = []
+    for outer, holes in coasts(land):
+        g = Polygon(outer, holes).buffer(0); c = g.centroid
+        if c.y > 73 and 5 < c.x < 160 and g.area < 60: continue
+        for shift in (-360, 0, 360):
+            for p in polygons(A.translate(g, shift - JERUSALEM[0], 0).intersection(box(-180, -57, 180, 90)).segmentize(1)):
+                got.append(Polygon(at(p.exterior.coords), [at(h.coords) for h in p.interiors]).buffer(0))
+
+    def ease(ps):
+        ps = list(ps)[:-1]
+        for _ in range(3): ps = [q for a, b in zip(ps, ps[1:] + ps[:1]) for q in ((a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25), (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75))]
+        return ps
+    out = []
+    for p in polygons(unary_union(got)):
+        q = p.simplify(3.4)
+        if p.area > 130 and q.area > 60: out.append(Polygon(ease(q.exterior.coords), [ease(h.coords) for h in q.interiors if Polygon(h).area > 260]).buffer(0))
+    return unary_union(out).buffer(-2.2).buffer(5.2).buffer(-2.6)
+
+
+def world(land):
+    """(colour, shape) from the ground up."""
+    R, y, k, m = 868, 89, 1.34, 262; W, H = 1500 / SCALE, 900 / SCALE; disc = lambda r: Point(0, y).buffer(r, 256)
+    earth = A.translate(lands(land, R * 1.1), 0, y - round_map(0, JERUSALEM[1], R * 1.1)[1]).intersection(disc(R - 3))
+    put = lambda g: A.translate(A.scale(g, k, k, origin=(0, D.COAL.centroid.y)), 0, y - D.COAL.centroid.y)
+    hold, rim, cross, coal = put(HOLD), put(RIM), put(D.CROSS), put(D.COAL); inner = hold.buffer(-20 * k, join_style=2); edge = hold.buffer(14, join_style=1)
+    far = unary_union([p for p in polygons(earth.difference(edge)) if p.area > (900 if p.distance(edge) < 1 else 60)])
+    glass = inner.buffer(-14, join_style=2)
+    near = unary_union([p for p in polygons(earth.intersection(glass).difference(cross.buffer(.5))) if p.area > (420 if min(p.distance(cross), p.distance(glass.exterior)) < 2 else 90)])
+    name = []
+    for pair, sx, sy in (("IC", -1, -1), ("XC", 1, -1), ("NI", -1, 1), ("KA", 1, 1)):  # each the same way from the two edges it stands by
+        g = A.scale(D.name(pair, 0, 0), 1.78, 1.78, origin=(0, 0)); a, b, c, d = g.bounds
+        name.append(A.translate(g, m - W - a if sx < 0 else W - m - c, m - H - b if sy < 0 else H - m - d))
+    white = unary_union([rim, cross.difference(coal), disc(R + 26).difference(disc(R + 14)), *name, *stars(R + 130, y, 122, 42, 74)])
+    return [("#431a3e", disc(R)), ("#74406d", far), ("#2b0b28", inner), ("#52264d", near), (D.WHITE, white), (D.RED, coal)]
+
+
 def write(folder, kind, ground, ink, white, red):
     w, r = unary_union(white), unary_union(red); y0, y1 = w.bounds[1], w.bounds[3]; dy = 900 - SCALE * (y0 + y1) / 2
     open(f"{folder}/universal-{kind}.svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3000 1800" width="3000" height="1800"><rect width="3000" height="1800" fill="{ground}"/><g transform="translate(1500 {dy:.1f}) scale({SCALE})" fill-rule="evenodd"><path fill="{ink}" d="{D.d(w)}"/><path fill="{D.RED}" d="{D.d(r)}"/></g></svg>')
 
 
 if __name__ == "__main__":
-    for kind, parts in {"globe": globe(sys.argv[2]), "seraph": seraph(), "tree": tree()}.items():
+    for kind, parts in {"globe-first": globe(sys.argv[2]), "seraph": seraph(), "tree": tree()}.items():
         write(sys.argv[1], kind, D.PURPLE, D.WHITE, *parts)
     write(sys.argv[1], "neutral", D.WHITE, INK, *plain())
+    layers = "".join(f'<path fill="{c}" d="{D.d(g)}"/>' for c, g in world(sys.argv[2]))
+    open(f"{sys.argv[1]}/universal-globe.svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3000 1800" width="3000" height="1800"><rect width="3000" height="1800" fill="#2b0b28"/><g transform="translate(1500 900) scale({SCALE})" fill-rule="evenodd">{layers}</g></svg>')
