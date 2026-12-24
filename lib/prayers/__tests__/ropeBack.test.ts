@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -43,10 +42,14 @@ const endLamp = read("components/prayers/RopeEndLamp.tsx");
 
 describe("a reader's old rope, read back", () => {
   it("keeps the old rope's prayers as their ids, so a choice kept before 1.6 is found again", () => {
-    // The old rope's four lines, as its settings kept them (components/prayers/PrayerRope.tsx before 5ebf50f3a).
-    const old = execFileSync("git", ["show", "5ebf50f3a^:components/prayers/PrayerRope.tsx"], { cwd: ROOT, encoding: "utf8" });
-    const oldLines = [...old.slice(old.indexOf("const LINES = ["), old.indexOf("] as const;")).matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-    expect(oldLines).toHaveLength(4);
+    // The old rope's four lines, as its settings kept them (components/prayers/PrayerRope.tsx before 5ebf50f3a), written
+    // out here: read from the history, they were missing wherever the repository had been fetched without it.
+    const oldLines = [
+      "Lord Jesus Christ, Son of God, have mercy on me, a sinner.",
+      "Lord Jesus Christ, have mercy on me.",
+      "Most Holy Theotokos, save us.",
+      "Holy God, Holy Mighty, Holy Immortal, have mercy on us.",
+    ];
     expect(ROPE_LINES.map((l) => l.id)).toEqual(oldLines);
   });
 

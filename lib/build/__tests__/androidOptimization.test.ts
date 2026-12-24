@@ -48,7 +48,11 @@ describe("the Android release build", () => {
   it("keeps the resources found by name at run time", () => {
     const keep = read("android/app/src/main/res/raw/keep.xml");
     for (const name of ["@drawable/splash", "@drawable/ic_stat_purify", "@xml/config"]) expect(keep, name).toContain(name);
-    expect(fs.existsSync(path.join(ROOT, "android/app/src/main/res/xml/config.xml"))).toBe(true);
+    // Capacitor writes this one when it brings the web files in (cap sync, android/.gitignore), so only a tree where it has
+    // can show it.
+    if (fs.existsSync(path.join(ROOT, "android/app/src/main/assets/capacitor.config.json"))) {
+      expect(fs.existsSync(path.join(ROOT, "android/app/src/main/res/xml/config.xml"))).toBe(true);
+    }
   });
 
   it("repackages the classes it renames, and never turns a pass of R8 off", () => {
