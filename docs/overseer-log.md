@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
+- 17:52 · Ven · Sent Search Console's report again: December's fixes checked live and the kitchen gone; what is left is note 39.
 - 17:49 · Ven · Two findings kept as notes 37 (the developer's name on Google Play) and 38 ("calendar" in the App Store subtitle, with 2.5).
 - 17:47 · Ven · The leaderboard: Mondays, signed out (his yes); its plan is ready to build, and our places on the App Store in ten countries are its day zero (`docs/plans/v2.1/leaderboard/`).
 - 17:40 · Ven · Offered to do Google Play's searches by hand each week for the leaderboard, by pictures or through our extension (note 36).

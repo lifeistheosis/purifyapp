@@ -28,3 +28,44 @@ Checked after: the crawl again (no link to a missing page, no soft 404, no link 
 1. **The shop in Google.** Open the storefront (the shop, its categories, its products) to search, keeping orders, messages, requests and selling hidden; a made-up category then answers 404 as the rest do.
 2. **The 67 not found.** Search Console's exported list, to send each moved address to where it went.
 3. On the website at the next round's push.
+
+## Looked at again, 2026-12-24
+
+His word, with two pictures of the report: "I want to make sure we did it ... I
+remember there was issues with like the kitchen still showing up, etc. ... we're
+gonna get all this fixed so that Google pushes out our site better."
+
+**It was done, and it is live** (fd4b77928, 74687d576, bd90ab1d9 and c321db4a4 are
+on `main`). Read on purifyapp.net the same day: the sitemap names 2,501 addresses,
+none twice, none of the kitchen; 90 taken from it at random all answer 200, each
+its own canonical, none noindex; `/kitchen`, `/kitchen/new` and `/recipes` answer
+404, and so do made-up addresses in every section but one.
+
+| Google's reason | First report | Now | What it is |
+|---|---|---|---|
+| Alternate page with proper canonical tag | 959 | 925 | As meant: a copy that points at the real page |
+| Page with redirect | 854 | 854 | As meant: an old address that leads to the new one |
+| Excluded by noindex | 23 | 23 | As meant: kept out on purpose |
+| Blocked by robots.txt | 2 | 2 | As meant |
+| Crawled, currently not indexed | 670 | 738 | **The one that matters:** Google read it and did not keep it |
+| Not found (404) | 67 | 80 | Mostly pages that are gone; a moved one can be sent on |
+| Soft 404 | 1 | 1 | Below |
+
+"Failed" beside the 925 is no fault: there is nothing in them to fix, so "Validate
+fix" is not pressed for the rows that are as meant.
+
+**What is left:**
+
+1. **The shop's made-up addresses** answer 200 with "Icon not found" or "Store not
+   found" (`/shop/icons/x`, `/shop/x`), noindex, and should be a true 404:
+   `lib/seo/unknownAddress.ts` learns them as it learned the prayers. Small, safe.
+2. **The 738.** The report's own list is needed (the row, then Export). Then, for the
+   sections it names: what only Purify has at the head of the page, a title of its
+   own, and links to it from the strong pages. Medium; the Bible's chapters are more
+   than half of the sitemap (1,363), and their text stands on many other sites.
+3. **The 80.** The same export, to send each moved address to where it went.
+4. **The front page.** Its title is "Purify, Orthodox prayer, calendar, and
+   Scripture": it never says "app", and the page does not tell Google that Purify is
+   one (no `SoftwareApplication` data); its heading stands twice in the page. With the
+   front page's redesign, the words his to approve.
+5. **Watch it** on Mondays, with the leaderboard's pictures (`leaderboard/README.md`).
