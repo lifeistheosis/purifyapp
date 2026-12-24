@@ -4,7 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
-- 02:20 · Ven · "make a good square version of the logo (for social platforms)": drawn for a round crop, with the same Cross as the logo now in use (`docs/brand/flag/globe/square-black.png`). On no account yet.
+- 02:22 · Ven · Did not like the first square logo. Four simpler ones drawn to choose from (`docs/brand/flag/logo/choices.png`).
+- 02:20 · Ven · "make a good square version of the logo (for social platforms)": drawn for a round crop, with the same Cross as the logo now in use (`docs/brand/flag/logo/first-black.png`). On no account yet.
 - 01:50 · Ven · "black and white with variants for countries", "variants of the globe one": the globe flag drawn in black, in white and in eight countries' colours, one drawing on all ten (`docs/brand/flag/globe/`). Used nowhere yet; a priest reads the meanings first.
 - 01:40 · Ven · Asked whether the eagle is universal. Not fully: it is Byzantium's sign. Drawn to choose from (`docs/brand/flag/variants/`): a seraph, a tree of life, a neutral one with only the Cross and the Name, and a globe, drawn again at his word with every continent on it. He has not chosen.
 - 01:20 · Ven · The motto to remember: "Jesus First Nation Second" (CLAUDE.md). At his word: an American flag, a universal one and seven countries, one shield round the Cross on all, every detail with its meaning and its verse (`docs/brand/flag/`). A priest reads the meanings before one is used.
