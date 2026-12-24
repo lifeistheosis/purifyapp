@@ -69,13 +69,26 @@ describe("the parts of chosen verses, timed in their recordings", () => {
     }
   });
 
-  it("hears Luke 10:20 from \"rejoice\", after \"but rather\", to the verse's end", () => {
-    const part = "rejoice, because your names are written in heaven.";
-    const verse = timings("luke", 10).verses.find((v) => v.n === 20)!;
-    const cut = versePartCut("luke", 10, 20, part)!;
-    expect(cut.at).toBeGreaterThan(141.7);
-    expect(cut.at).toBeGreaterThan(verse.at + (verse.end - verse.at) / 2);
+  // The seconds are by ear, 2026-12-24: the verse was played from each tenth of a second and written down. From 141.81,
+  // the time this file held until then, Luke 10:20 says "Joyce, because your names are written in heaven": the script
+  // had taken the silence inside a word for the pause before it, and eight verses lost their first word or part of it.
+  it.each([
+    ["luke", 10, 20, "rejoice, because your names are written in heaven.", 141.55, 141.72],
+    ["mark", 10, 14, "Suffer the little children to come unto me, and forbid them not: for of such is the kingdom of God.", 77.45, 77.95],
+    ["luke", 17, 21, "behold, the kingdom of God is within you.", 144.1, 144.2],
+  ] as const)("begins %s %i:%i in the pause before its first word", (book, chapter, n, part, after, before) => {
+    const verse = timings(book, chapter).verses.find((v) => v.n === n)!;
+    const cut = versePartCut(book, chapter, n, part)!;
+    expect(cut.at).toBeGreaterThan(after);
+    expect(cut.at).toBeLessThan(before);
     expect(cut.end).toBe(verse.end);
+  });
+
+  it("begins Luke 19:17 at \"Well\", which it used to leave out", () => {
+    const [key, cut] = Object.entries(measured.times).find(([k]) => k.startsWith("luke.19.17:Well, thou good servant"))!;
+    expect(key).toBeTruthy();
+    expect(cut.at).toBeGreaterThan(114.5);
+    expect(cut.at).toBeLessThan(114.76);
   });
 
   it("carries the part's times into what Listen plays, and none for a verse shown whole", () => {

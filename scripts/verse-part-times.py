@@ -7,18 +7,18 @@ the whole verse, because the recordings are timed by verse only
 (public/audio/read/<book>/<chapter>.json). This finds the part inside its verse:
 
   1. The verse's sound is read (ffmpeg, mono at 16 kHz).
-  2. A speech model (faster-whisper, "tiny.en") times each word it hears, and those words are
+  2. A speech model (faster-whisper, "small.en") times each word it hears, and those words are
      matched to the verse's own words, so the part's first and last words are found by which
      word they are, never by guessing from length. (Placing by length alone failed: Hebrews
      4:7 says "To day" twice and the part is the second.)
-  3. The model's times are close, not exact (it put "rejoice" in Luke 10:20 0.14 s early), so
-     each boundary is the first gap between words found going out from the middle of the word
-     as the model heard it: back from the part's first word for its start, on from its last
-     word for its end. (The deepest gap nearby is not always the right one: in Luke 10:20 it
-     lies before "rather", one word early.)
+  3. The model's times are close, not exact, so each boundary is the pause between the two words
+     it stands between: the word before the part and the part's first, its last and the word
+     after. Only a pause between them counts. The first quiet met going out from a word, the rule
+     until 2026-12-24, was sometimes inside the word ("Repent" goes silent for its "p", "Suffer"
+     after its "s"), and eight verses of October to December lost their first word or part of it.
 
   python3 -m venv .venv-align && .venv-align/bin/pip install faster-whisper   (once; the model,
-  about 75 MB, downloads on the first run)
+  about 480 MB, downloads on the first run)
   .venv-align/bin/python scripts/verse-part-times.py     writes data/today/verse-part-times.json
 
 Run it after picks with a part are added; lib/today/__tests__/versePartTimes.test.ts fails until
@@ -30,6 +30,7 @@ import json
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -37,6 +38,7 @@ from faster_whisper import WhisperModel
 
 ROOT = Path(__file__).resolve().parent.parent
 RECORDINGS = "https://audio.purifyapp.net/read"
+MODEL = "small.en"
 RATE = 16000
 FRAME = 0.01
 OUT = ROOT / "data/today/verse-part-times.json"
@@ -63,22 +65,33 @@ def energy(audio: np.ndarray) -> np.ndarray:
     return np.convolve(rms, np.ones(3) / 3, mode="same")
 
 
-def gap_from(e: np.ndarray, t: float, step: int, reach: float) -> float:
-    """The middle of the first gap between words met going out from t (step -1 back, +1 on)."""
+def between(e: np.ndarray, before: tuple, after: tuple) -> float:
+    """Where one word ends and the next begins, each a (word, start, end) as the model heard it.
+
+    The longest pause between the middles of the two, if it is a pause: at least 0.06 s. Two words
+    said without a break ("saying, Repent") meet at the quietest instant just after the first
+    ends: the model can put the second late ("for, behold", Luke 17:21, whose own dip between
+    "be" and "hold" is deeper than the join).
+    """
     speech = e[e > 0.05 * e.max()]
     quiet = 0.2 * float(np.median(speech)) if len(speech) else 0.0
-    i = int(t / FRAME)
-    limit = max(0, min(len(e) - 1, int((t + step * reach) / FRAME)))
-    while 0 <= i < len(e) and (i - limit) * step < 0 and e[i] >= quiet:
-        i += step
-    if not (0 <= i < len(e)) or e[i] >= quiet:
-        # No clear gap: the quietest instant on that side.
-        a, b = sorted((int(t / FRAME), limit))
-        return (a + int(np.argmin(e[a : b + 1]))) * FRAME
-    j = i
-    while 0 <= j + step < len(e) and e[j + step] < quiet:
-        j += step
-    return (i + j) / 2 * FRAME
+    first = max(0, int((before[1] + before[2]) / 2 / FRAME))
+    last = min(len(e) - 1, int((after[1] + after[2]) / 2 / FRAME))
+    pauses, run = [], None
+    for i in range(first, last + 2):
+        if i <= last and e[i] < quiet:
+            run = [run[0], i] if run else [i, i]
+        elif run:
+            pauses.append(run)
+            run = None
+    pauses = [r for r in pauses if r[1] - r[0] >= 5]
+    if pauses:
+        a, b = max(pauses, key=lambda r: r[1] - r[0])
+        return (a + b) / 2 * FRAME
+    lo, hi = before[2] - 0.03, min(after[1] + 0.03, before[2] + 0.15)
+    a, b = sorted((int(lo / FRAME), int(hi / FRAME)))
+    a, b = max(0, a), min(len(e) - 1, b)
+    return (a + int(np.argmin(e[a : b + 1]))) * FRAME
 
 
 def heard_index(verse_words: list, heard: list, i: int) -> int | None:
@@ -92,14 +105,16 @@ def heard_index(verse_words: list, heard: list, i: int) -> int | None:
 
 def main() -> int:
     picks = json.loads((ROOT / "data/today/verse-picks.json").read_text())["picks"]
-    model = WhisperModel("tiny.en", device="cpu", compute_type="int8")
+    model = WhisperModel(MODEL, device="cpu", compute_type="int8")
     times = {}
+    lead = 0.05
+    todo = []
     for day, pick in sorted(picks.items()):
         part = pick.get("part")
         if not part:
             continue
         key = f"{pick['book']}.{pick['chapter']}.{pick['verse']}:{part}"
-        if key in times:
+        if any(key == k for _, _, k, _ in todo):
             continue
         timings = ROOT / "public/audio/read" / pick["book"] / f"{pick['chapter']}.json"
         if not timings.exists():
@@ -107,6 +122,12 @@ def main() -> int:
             continue
         manifest = json.loads(timings.read_text())
         verse = next(v for v in manifest["verses"] if v["n"] == pick["verse"])
+        todo.append((day, pick, key, verse))
+
+    with ThreadPoolExecutor(8) as pool:
+        sounds = pool.map(lambda t: sound(t[1]["book"], t[1]["chapter"], max(0.0, t[3]["at"] - lead), t[3]["end"] + lead), todo)
+    for (day, pick, key, verse), audio in zip(todo, sounds):
+        part = pick["part"]
         text = " ".join((verse.get("text") or "").split())
         start = text.find(part)
         if start < 0:
@@ -119,30 +140,28 @@ def main() -> int:
         last = max(i for i, (_, _, b) in enumerate(words) if b <= stop + 1)
         ends_with_verse = not re.search(r"[A-Za-z0-9]", text[stop:])
 
-        lead = 0.05
-        audio = sound(pick["book"], pick["chapter"], max(0.0, verse["at"] - lead), verse["end"] + lead)
         e = energy(audio)
-        segments, _ = model.transcribe(audio, language="en", word_timestamps=True, initial_prompt=text, beam_size=5, condition_on_previous_text=False)
+        segments, _ = model.transcribe(audio, language="en", word_timestamps=True, initial_prompt=text, beam_size=1, condition_on_previous_text=False)
         heard = [(w.word.strip(), w.start, w.end) for s in segments for w in s.words]
         verse_words = [w for w, _, _ in words]
-        to_chapter = lambda t: round(min(verse["end"], max(verse["at"], verse["at"] - lead + t)), 2)
+        # The sound opens a moment before the verse, or with the chapter.
+        opens = max(0.0, verse["at"] - lead)
+        to_chapter = lambda t: round(min(verse["end"], max(verse["at"], opens + t)), 2)
 
         if first == 0:
             at = verse["at"]
         else:
             h = heard_index(verse_words, heard, first)
-            if h is None:
+            if not h:
                 raise SystemExit(f"{day}: the model did not hear where the part begins in {key}")
-            middle = (heard[h][1] + heard[h][2]) / 2
-            at = to_chapter(gap_from(e, middle, -1, 0.45))
+            at = to_chapter(between(e, heard[h - 1], heard[h]))
         if ends_with_verse:
             end = verse["end"]
         else:
             h = heard_index(verse_words, heard, last)
-            if h is None:
+            if h is None or h + 1 >= len(heard):
                 raise SystemExit(f"{day}: the model did not hear where the part ends in {key}")
-            middle = (heard[h][1] + heard[h][2]) / 2
-            end = to_chapter(gap_from(e, middle, 1, 0.5))
+            end = to_chapter(between(e, heard[h], heard[h + 1]))
         if not verse["at"] <= at < end <= verse["end"]:
             raise SystemExit(f"{day}: {key} measured out of its verse ({at}-{end})")
         times[key] = {"at": at, "end": end, "verse": [verse["at"], verse["end"]]}
