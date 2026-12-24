@@ -227,7 +227,7 @@ def globes(folder, land):
     for kind, (ground, sea, far, shield, near, ink) in GLOBES.items():
         light = ground == D.WHITE  # on a white flag the shield keeps its white line inside the rim
         layers = [(sea, g["sea"]), (far, g["far"]), (D.WHITE if light else shield, g["inner"]), (shield, g["glass"]), (near, g["near"]), (ink, g["five" if kind == "america" else "eight"]), (D.WHITE, g["cross"]), (D.RED, g["coal"])]
-        body = "".join(f'<path fill="{c}" d="{D.d(s.simplify(.2))}"/>' for c, s in layers)
+        body = "".join(f'<path fill="{c}" d="{D.d(s.simplify(.02))}"/>' for c, s in layers)
         path = f"{folder}/variants/{kind}.svg" if kind == "universal-globe" else f"{folder}/globe/{kind}.svg"
         open(path, "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3000 1800" width="3000" height="1800"><rect width="3000" height="1800" fill="{ground}"/><g transform="translate(1500 900) scale({SCALE})" fill-rule="evenodd">{body}</g></svg>')
 

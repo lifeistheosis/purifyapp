@@ -51,13 +51,15 @@ His question, 2026-12-24: "is the eagle universal? can we try a globe design or 
 
 ## The globe flag: black and white, and the countries
 
-His words, 2026-12-24: "black and white with variants for countries", then "variants of the globe one". Ten flags and one drawing (`globe/`; all of them together: `globe/all.png`): only the colours change, so the motto holds here too. America alone keeps five-pointed stars. The purple one is `variants/universal-globe`.
+His words, 2026-12-24: "black and white with variants for countries", then "variants of the globe one". He then asked for the square one below, which was taken as his yes to this set; the eagle set above is kept, not deleted. Ten flags and one drawing (`globe/`; all of them together: `globe/all.png`): only the colours change, so the motto holds here too. America alone keeps five-pointed stars. The purple one is `variants/universal-globe`.
 
 **The drawing.** "He shall lift up a standard for the nations ... from the four corners of the earth" (Isaiah 11:12): a standard is a flag, and the Name stands in its four corners. One round world carries every continent people live on, each in its familiar shape, with no border drawn. The coal lies on Jerusalem: "he has wrought salvation in the midst of the earth" (Psalm 73:12). The lands show through the shield, for the Cross is lifted up for them all: "will draw all men unto me" (John 12:32). The Lord's star and the Twelve stand over the whole world: "Go ye therefore, and teach all nations" (Matthew 28:19). The ring is "the ends of the world" (Psalm 18:4).
 
 - **Black.** "The light shineth in darkness; and the darkness comprehended it not" (John 1:5).
 - **White.** The robes of the great multitude "of all nations" (Revelation 7:9). The two are a pair: "night will be light as day" (Psalm 138:12). The coal alone keeps its red.
 - **The countries.** America: blue, with a red shield. Greece: blue and white. Cyprus: white, the lands in copper as on its own flag, the shield olive green. Serbia: red, with a blue shield. Romania: blue, the lands gold, the shield red. Bulgaria: green, with a red shield. Georgia: white and red. Lebanon: white and red, the lands in the green of its cedar. The colours are read as in "What changes" above. Some are a shade deeper than the nation's own (Serbia's red, Bulgaria's green), so that white can be read on them.
+
+**The square one, for profile pictures** (his word, 2026-12-24: "and make a good square version of the logo (for social platforms)"). `globe/square-black.png` to upload, 2048 by 2048, and a white one beside it, drawn by `square.py`. An app cuts a profile picture to a circle and shows it as small as 40 pixels, so the Name comes in from the corners and stands round the shield, as on the seal of the altar bread; the Cross is larger, the lines thicker, the lands quieter, and the stars are left to the flag. It carries the same white Cross on black as Purify's logo, so the two are known as one. The app's icon stays the plain Cross. Change the picture on every platform on the same day: two different ones at once look like a fake account.
 
 A country is one line of colours in `variants.py` (`GLOBES`). Close shades lie side by side, so these are printed, not sewn. Map: van der Grinten's circle of 1904; land: Natural Earth, public domain.
 
@@ -67,4 +69,4 @@ A country is one line of colours in `variants.py` (`GLOBES`). Close shades lie s
 - Ask him about the Cross on a universal flag, too. The form with the leaning lower bar is known everywhere as the Orthodox Cross, but it is most at home among the Slavs; Greeks, Arabs and Romanians mostly use the plain four-armed one, which is also the one on the seal of the altar bread.
 - Outdoors, fly the white one rather than the black: from far off, a black flag with white letters can be taken for an extremist's.
 - Print it double-sided: from the back of a single sheet the Name reads backwards and the lower bar leans the wrong way.
-- They are flags for people and for the shop, not the sign of the app.
+- They are flags for people and for the shop, and the square one for social profiles; the sign of the app stays the plain Cross.
