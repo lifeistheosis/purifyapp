@@ -88,14 +88,15 @@ describe("the dock", () => {
     // The pill's own rule (its reads): the English where Heart's recording is,
     // the only voice (his word of 2026-11-16). Decided by the pill that holds
     // the dock since the dock serves every text read aloud (build 98 note 2).
-    expect(PILL).toContain("const listenHere = reads && !hereLoaded;");
+    // In a chapter opened for the day's reading, Listen is that reading's, offered again once it has ended.
+    expect(PILL).toContain("const listenHere = reads && (!hereLoaded || Boolean(dayReading?.asks && !coming && !playing));");
     // Known by the chapter the loaded recording reads, whichever address it
     // has: streamed, or saved to the phone while it played.
     expect(PILL).toContain("const loaded = readingOfSrc(src);");
     // A reading on its way to this chapter counts as loaded (lib/readAloud/rollOn.ts, rollOnComing.test.ts).
     expect(PILL).toContain("const hereLoaded = coming || (!bible && loaded?.book === slug && loaded.chapter === chapter);");
     // Heart's recording, through the one way a chapter's reading starts.
-    expect(PILL).toContain("onListen={() => listenToChapter({ book: slug, chapter, title: `${bookName} ${chapter}`, t, bible })}");
+    expect(PILL).toContain("onListen={() => (dayReading ? dayReading.start() : listenToChapter({ book: slug, chapter, title: `${bookName} ${chapter}`, t, bible }))}");
     expect(DOCK).toContain("await onListen();");
   });
 

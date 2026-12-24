@@ -368,7 +368,8 @@ describe("the floating pill, with Listen", () => {
     expect(button).toContain("const available = useListens(book, chapter, bible);");
     expect(button).toContain("if (!available) return null;");
     // The same reading as the toolbar's Listen, played and paused through the one player.
-    expect(button).toContain("await listenToChapter({ book, chapter, title, t, bible });");
+    // In a chapter opened for the day's reading, that reading's verses (lib/readings/__tests__/listen.test.ts).
+    expect(button).toContain("await (day ? day.start() : listenToChapter({ book, chapter, title, t, bible }));");
     expect(button).toMatch(/if \(playing\) pause\(\);\s*else play\(\);/);
     expect(button).toContain('const word = playing ? t("readAloud.pause") : t("readAloud.listen");');
     expect(button).toContain("aria-label={word}");
@@ -672,7 +673,10 @@ describe("a tablet in the apps", () => {
   it("gives its sheets a width of their own", () => {
     const css = read("app/globals.css");
     expect(css).toMatch(/html\.is-native \[data-sheet-panel\] \{\s*max-width: 560px;\s*margin-inline: auto;/);
-    expect(code("components/ui/Sheet.tsx")).toMatch(/data-sheet-panel=\{desktop \? undefined : ""\}/);
+    // In the apps the card is its caller's to ask for; on the website every sheet is one (lib/ui/__tests__/openIsSeen.test.ts).
+    const sheet = code("components/ui/Sheet.tsx");
+    expect(sheet).toMatch(/data-sheet-panel=\{card \? undefined : ""\}/);
+    expect(sheet).toContain("const card = desktop || !isNativeClient();");
     expect(code("components/bible/MobileCommentarySheet.tsx")).toMatch(/data-sheet-panel="wide"/);
   });
 });
