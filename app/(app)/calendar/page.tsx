@@ -5,6 +5,7 @@ import { CalendarClient } from "@/components/calendar/CalendarClient";
 import { CalendarSkeleton } from "@/components/calendar/CalendarSkeleton";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { SectionInfo } from "@/components/faq/SectionInfo";
+import { drawnDay, otherDayPrepaint } from "@/lib/calendar/serverDay.server";
 
 export const metadata = {
   title: "Orthodox Calendar",
@@ -29,9 +30,10 @@ export const metadata = {
  * lib/calendar/__tests__/noFrozenDay.test.ts recording the debt. That
  * exemption is now gone, so the test fails if this ever regresses.
  *
- * `revalidate` is deliberately absent. It only ever meant anything on the web,
- * and now that the day is resolved on the device it means nothing there
- * either: the shell has no day-dependent output to revalidate.
+ * From 2.1 the website's page carries the day after all (drawnDay): it is drawn
+ * for each visit, so nothing in it can stand still, and it gives way to the
+ * reader's own day as the page opens. In the export there is still none, so
+ * `revalidate` stays absent.
  *
  * The Suspense boundary is required, not decorative: CalendarClient calls
  * useSearchParams, and Next will not prerender a route containing an unbounded
@@ -44,9 +46,11 @@ export const metadata = {
  * apps' plain back bar (lib/nav/backBar.ts) and, on the website, for the
  * header on a phone. Hidden on a computer.
  */
-export default function CalendarPage() {
+export default async function CalendarPage() {
+  const drawn = await drawnDay();
   return (
     <>
+      {drawn && <script dangerouslySetInnerHTML={{ __html: otherDayPrepaint(drawn.day) }} />}
       <MobileTopBar titleKey="nav.calendar" back backFallback="/discover" trailing={<SectionInfo section="calendar" />} />
       {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
       <div className="bg-night px-5 pt-4 md:px-8">
@@ -55,7 +59,7 @@ export default function CalendarPage() {
         </div>
       </div>
       <Suspense fallback={<CalendarSkeleton />}>
-        <CalendarClient />
+        <CalendarClient drawn={drawn} />
       </Suspense>
     </>
   );

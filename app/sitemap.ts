@@ -26,6 +26,7 @@ import { CATEGORY_LABELS } from "@/lib/shop/format";
 import { shopEnabled } from "@/lib/shop/flags";
 import { piecePath } from "@/lib/shop/address";
 import { shopSitemapPaths } from "@/lib/shop/seo";
+import { pageDates } from "@/lib/seo/pageWords.server";
 
 // Static for the Android export (output:export); unchanged on the website.
 export const dynamic = "force-static";
@@ -33,8 +34,6 @@ export const dynamic = "force-static";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // The test web lists nothing (lib/testWeb/rules.ts).
   if (isTestWeb()) return [];
-  const now = new Date();
-
   const STATIC = [
     "/",
     "/whats-new",
@@ -69,7 +68,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const entries: MetadataRoute.Sitemap = STATIC.map((p) => ({
     url: `${SITE}${p}`,
-    lastModified: now,
     changeFrequency: p === "/" || p === "/prayers/today" ? "daily" : "weekly",
     priority: p === "/" ? 1 : 0.7,
   }));
@@ -79,7 +77,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const { book, chapter } of allChapterParams()) {
     entries.push({
       url: `${SITE}/bible/${book}/${chapter}`,
-      lastModified: now,
       changeFrequency: "yearly",
       priority: Number(chapter) === 1 ? 0.55 : 0.5,
     });
@@ -89,15 +86,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const s of SAINTS) {
     entries.push({
       url: `${SITE}/saints/${s.slug}`,
-      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.6,
     });
     for (const w of s.works) {
       entries.push({
         url: `${SITE}/saints/${s.slug}/${w.slug}`,
-        lastModified: now,
-        changeFrequency: "monthly",
+          changeFrequency: "monthly",
         priority: 0.5,
       });
     }
@@ -107,7 +102,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const c of COUNCILS) {
     entries.push({
       url: `${SITE}/councils/${c.slug}`,
-      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.65,
     });
@@ -115,8 +109,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (d.href) continue; // read elsewhere in the app, listed there
       entries.push({
         url: `${SITE}/councils/${c.slug}/${d.slug}`,
-        lastModified: now,
-        changeFrequency: "monthly",
+          changeFrequency: "monthly",
         priority: 0.55,
       });
     }
@@ -126,18 +119,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const e of publishedEvents()) {
     entries.push({
       url: `${SITE}/history/${e.slug}`,
-      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.6,
     });
   }
   // Theology's four ways and every entry of each (2.0), read from their folders.
   for (const p of studyPaths()) {
-    entries.push({ url: `${SITE}${p}`, lastModified: now, changeFrequency: "monthly", priority: 0.6 });
+    entries.push({ url: `${SITE}${p}`, changeFrequency: "monthly", priority: 0.6 });
   }
 
   // The line of Constantinople's bishops back to Christ (2026-12-02).
-  entries.push({ url: `${SITE}/history/apostolic-succession`, lastModified: now, changeFrequency: "monthly", priority: 0.6 });
+  entries.push({ url: `${SITE}/history/apostolic-succession`, changeFrequency: "monthly", priority: 0.6 });
 
   // What the lists above had left out, found by a crawl of the website for Search Console (2026-12-19, his "let's fix
   // these"): 245 pages that answered 200 as pages in their own right (their own canonical, never noindex) and were in
@@ -180,7 +172,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const url = `${SITE}${p}`;
     if (listed.has(url)) continue;
     listed.add(url);
-    entries.push({ url, lastModified: now, changeFrequency: "monthly", priority: 0.5 });
+    entries.push({ url, changeFrequency: "monthly", priority: 0.5 });
   }
 
   // The shop's public pages (2026-12-19, lib/shop/seo.ts): the home, the policies, each category with pieces in it,
@@ -193,12 +185,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const piece = piecePaths.has(p);
       entries.push({
         url: `${SITE}${p}`,
-        lastModified: now,
-        changeFrequency: p === "/shop" ? "daily" : "weekly",
+          changeFrequency: p === "/shop" ? "daily" : "weekly",
         priority: p === "/shop" ? 0.7 : piece ? 0.6 : 0.5,
       });
     }
   }
 
-  return entries;
+  // Each page's own day, and none for a page that has none (lib/seo/pageWords.server.ts): Google believes these dates
+  // only where they hold, and until 2026-12-24 every page here was given the moment of the last deploy.
+  const dates = pageDates(new Date().toISOString().slice(0, 10));
+  return entries.map((e) => {
+    const lastModified = dates.get(new URL(e.url).pathname);
+    return lastModified ? { ...e, lastModified } : e;
+  });
 }

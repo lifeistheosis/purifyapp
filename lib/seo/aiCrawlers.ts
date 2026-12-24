@@ -65,8 +65,12 @@ export const TRAINING_BOTS = [
   "Scrapy",
 ] as const;
 
-/** Closed to every crawler, AI or otherwise. */
-export const NEVER_CRAWLABLE = ["/api/", "/admin"];
+/**
+ * Closed to every crawler, AI or otherwise: what is no page (the API, the admin), and from 2026-12-24 the addresses that
+ * lead a crawler nowhere. Google had spent its visits on signing in (once for every page it can send a reader back to), on
+ * the Bible's search and on the calendar's every month and day, each the same page at another address.
+ */
+export const NEVER_CRAWLABLE = ["/api/", "/admin", "/signin", "/bible?q=", "/calendar?"];
 
 /**
  * Licensed Scripture (NKJV / NIV / NLT via API.Bible) renders under this

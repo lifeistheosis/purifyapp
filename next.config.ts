@@ -232,6 +232,12 @@ const nextConfig: NextConfig = isNative
           // 2.1 (the fifty, 3, his yes of 2026-12-14): every Plus link has opened /pricing since the
           // minimalist batch's item 7, and search results still sent readers to the older page.
           { source: "/premium", destination: "/pricing", permanent: true },
+          // 2.1: a page of St Nektarios's that Google still held and the website had not (Search Console, 2026-12-24).
+          {
+            source: "/saints/nektarios-of-aegina/apolytikion-and-the-rule-of-life",
+            destination: "/saints/nektarios-of-aegina",
+            permanent: true,
+          },
           // 2.1: Apologetics' short answer on the canon became the full study in Doctrine.
           { source: "/apologetics/the-canon-of-scripture", destination: "/theology/the-canon-of-scripture", permanent: true },
           // 2.1 (the fifty, 2): Today and You are tabs in the apps, so readers type these on the

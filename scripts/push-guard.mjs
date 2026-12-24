@@ -511,6 +511,7 @@ export async function main(args) {
     }
     const root = gitOut(["rev-parse", "--show-toplevel"], process.cwd()).trim();
     if (!appsStillServed(updates, root)) return 1;
+    if (!datesStand(updates, root)) return 1;
     const pushes = updates.map((u) => {
       const files = pushedFiles(u, { cwd: root, remote });
       const peeled = isZero(u.localSha) ? u.localSha : gitOut(["rev-parse", "--verify", "--quiet", `${u.localSha}^{commit}`], root).trim();
@@ -567,6 +568,22 @@ function appsStillServed(/** @type {{ remoteRef: string; localSha: string }[]} *
     }
   }
   return true;
+}
+
+/**
+ * The sitemap tells Google the day each page's words changed (scripts/page-dates.mjs), and Google believes it only while
+ * it holds: a push to main carries the days of what it changes. Read from the tree the guard stands in, so only when
+ * that is what is pushed.
+ */
+function datesStand(/** @type {{ remoteRef: string; localSha: string }[]} */ updates, /** @type {string} */ root) {
+  const script = path.join(root, "scripts", "page-dates.mjs");
+  const head = gitOut(["rev-parse", "HEAD"], root).trim();
+  if (!updates.some((u) => u.remoteRef === MAIN_REF && u.localSha === head) || !existsSync(script)) return true;
+  const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", script, "--check"], { cwd: root, encoding: "utf8" });
+  if (r.status === 0) return true;
+  for (const line of `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n")) if (line) say(`  ${line}`);
+  say("push guard: refused. Some pages on their way to the website have no day in the sitemap yet; see above, and push again.");
+  return false;
 }
 
 /** True when node was started on this file (not when a test imports it). */

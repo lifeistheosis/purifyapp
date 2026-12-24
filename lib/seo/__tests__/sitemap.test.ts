@@ -63,6 +63,11 @@ describe("the sitemap", () => {
     expect(want.length).toBeGreaterThan(200);
   });
 
+  it("sends a page Google still holds and the website has not to the saint it was of", () => {
+    expect(exactRedirects().has("/saints/nektarios-of-aegina/apolytikion-and-the-rule-of-life")).toBe(true);
+    expect(paths).toContain("/saints/nektarios-of-aegina");
+  });
+
   it("leaves out what is no page for a search engine: signing in, and the shop's private pages", () => {
     // The shop's public pages are listed from the catalog (lib/shop/seo.ts, held by lib/shop/__tests__/shopSeo.test.ts);
     // a buyer's, a seller's and the apps' own shop pages never are.
