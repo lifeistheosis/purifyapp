@@ -45,4 +45,16 @@ Checked: `checkMock` finds nothing on all five palettes; it fits a phone 390 wid
 
 **The website's package** is the two commits of this (`3d3e5398c`, `4a9e85b3e`) and the turn-taking after them, laid on `main` without the notes and without the commit that opens the tab (`82b921f2a`, 2.1's own). Two lines settle by hand: the live bell has no rule yet about who sees the red circle.
 
-Not part of this: the page where a priest reads and approves what waits on one (`../talk-2026-12-23.md`, 13), and the kind answer to a request that is turned down.
+## The other answer: a request the team could not confirm
+
+His word, 2026-12-23, to the list that named it: "fix those issues and mark them as done". Until now someone turned down learned it only by going back to look at their own request.
+
+- **One email, at once, when he taps "Decline with this note"** (`request-not-confirmed-email.png`; `clergyDeclinedEmail` in `lib/email/templates/account.ts`, sent by `app/api/admin/clergy/route.ts`). Once for each time they asked: a note changed afterwards sends nothing, a new request gets its own answer. A seal taken back sends nothing: that is said to them by a person.
+- **What it says, and why:** thanks first, because they offered something; "we could not confirm yours yet", because most who fall short are priests whose parish has no page; his own note, word for word; what helps most the next time; and "If we got this wrong, reply to this email. It reaches me." It never says who they are or are not.
+- **"Ask again" opens the request itself**, which stands at the foot of a long page (`CLERGY_REQUEST_HREF`, `lib/profile/clergy.ts`).
+- **Nothing in the bell and no window.** An answer like this is for them alone, not something to meet on the way to a prayer. The card in their profile keeps the note, as before.
+- The admin says so where he writes the note: "They get a kind email with your note and how to ask again."
+
+**Its words wait for his yes before the website has it.** Checked with the real server code and a stand-in database: one email for each request, none for a changed note or a seal taken back, nobody but the team can send it, and the button lands on the request on a phone and on a computer.
+
+Not part of this: the page where a priest reads and approves what waits on one (`../talk-2026-12-23.md`, 13).

@@ -2,8 +2,13 @@
 
 Each chat sends the overseer one short line when something finishes, goes live, needs him or breaks (his word, 2026-12-17; CLAUDE.md, "Every chat reports to the overseer"). The overseer notes it here, newest first, in UTC. No keys, no private figures, no reader's name or words: this repository is public.
 
+## 2026-12-24
+
+- 00:14 · Overseer · The four are on the branch, not on the website: About on a computer (and Your rope, which did the same), Today's Listen, 31 verses for January, and a kind email to someone whose clergy request could not be confirmed. The verses and the email's words wait for Ven's yes; the website for his "put it live". Found on the way: Listen on the verse of the day lost a first word on eight days; measured again.
+
 ## 2026-12-23
 
+- 23:24 · Ven · "fix those issues and mark them as done", to the four small things proposed for the next website push.
 - 23:16 · Ven · Asked what else from the list should go up with the priest's welcome. Suggested four small ones: the About button on a computer (it opens nothing and freezes the page), Today's Listen (wrong on 5 of the next 14 days), January's daily verses (the chosen ones end on 31 December; each is his to approve), and a kind word to someone whose clergy request is turned down. The big ones keep a push of their own. His answer is awaited.
 - 22:41 · Ven · "yes build it like this": the priest's welcome is built, on the branch (`docs/plans/v2.1/priest-welcome/README.md`). Accepting someone sends one email at once; the window opens once when they next open Purify, and the bell keeps a line; Ask a Priest opens with the first person accepted; 21 languages; no SQL. Corrected to him: on the website of today Ask a Priest was never hidden, and 12 questions wait there. Waits on his "put it live" (today's one website push went at 19:47).
 - 21:58 · Ven · "yes draw the priest pop-up and email": both drawn from the app's own parts, for his yes (`docs/plans/v2.1/priest-welcome/`). Shown and sent to nobody. At his yes they are wired to the moment he accepts someone, and Ask a Priest opens with the first priest.
