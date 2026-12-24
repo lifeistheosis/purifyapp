@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
+- 18:15 · Ven · "Yep, these are all good": "lyrics" in the chants' titles and January's verses (with their Turkish) added to the website's package; it waits on his "put it live".
 - 18:09 · Ven · Sent Google's whole export: one song is 84% of the clicks and fading; three chants never shown; the order of work changed (`docs/plans/v2.1/search-console.md`).
 - 18:04 · Ven · "Let's incorporate this into our work": the sourcing steps are named in AGENTS.md, which every chat reads, and in the checklists to come.
 - 18:02 · Ven · A book whose copyright was never renewed may be used: widened from translations to any US book before 1964 (`docs/editorial-standards.md`).

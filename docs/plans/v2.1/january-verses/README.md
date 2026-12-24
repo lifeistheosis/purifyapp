@@ -2,7 +2,7 @@
 
 His word, 2026-12-23, to the list that named it: "fix those issues and mark them as done". The hand-picked verses of the day end on 31 December 2026; after that the card shows the first verse of the day's Gospel, chosen by nobody. These are the 31 for January 2027.
 
-**Waiting for his yes.** His own rule: every verse is his to approve before a reader sees it (`data/today/verse-picks.json`). Until then they stand here alone.
+**In the data since 2026-12-24**, on the branch and in the website's package, after his "Yep, these are all good" to them, the chants' titles and the six fixes; a reader sees them only at his "put it live". With them came the 31 lines in Turkish, which the tests ask for and these steps had not named (`data/today/machine-verse/tr.json`, shown with their label). If they were ever late, the card shows the first verse of the day's Gospel instead, chosen by nobody.
 
 - `verses.json`: the 31, in the shape the app reads.
 - `part-times.json`: where each shortened verse is in its recording, for Listen.
