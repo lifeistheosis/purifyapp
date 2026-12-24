@@ -11,6 +11,17 @@ been made, and the store builds sat unsubmitted. Every one of those was a line
 on a checklist that nothing held. Now they are one file, and a tool and the
 unit tests hold it.
 
+## The Herald system
+
+His name for all of it, 2026-12-24: everything that tells readers what is new
+in an update. It has two halves.
+
+- **In the app:** the Herald outline (the red outline on each new thing,
+  `lib/library/newMarks.ts`), the Herald notifier (the red circle with a
+  number, on the bell and on Discover's doors), the update pinned in the bell,
+  the tour and What's new.
+- **Outside the app:** the drop kit, which is the rest of this file.
+
 ## The short version
 
 ```
