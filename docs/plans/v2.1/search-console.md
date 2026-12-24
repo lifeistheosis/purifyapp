@@ -69,3 +69,32 @@ fix" is not pressed for the rows that are as meant.
    one (no `SoftwareApplication` data); its heading stands twice in the page. With the
    front page's redesign, the words his to approve.
 5. **Watch it** on Mondays, with the leaderboard's pictures (`leaderboard/README.md`).
+
+## What people come from Google for (three months to 2026-12-24)
+
+His picture of Performance, and his word: "a lot of our traction actually comes
+from the ... anthem lyrics. So this is why I stress on getting a lot of tunes on
+the site ... And that will bring a lot of traction."
+
+The ten searches with the most clicks give 565 clicks, and 518 of them (92%) are
+one song, The Prayer Rope Anthem: eight of the ten ask for it, five of those with
+the word "lyrics". Those eight were shown 1,704 times and clicked 30% of the time.
+The other two are our own name ("purify app" 25, "purify orthodox" 22). There are
+854 searches in all; the list is his to export.
+
+**What follows from it, for his yes:**
+
+1. **"Lyrics" in each chant's title and description.** None of the six says it: the
+   song's page is "The Prayer Rope Anthem | Purify". Small and safe.
+2. **More tunes, chosen by what is searched.** Ten were planned for 2.5, two of them
+   chosen (`chants-pre-lent/`). For the other eight, hymns whose words belong to
+   nobody, with the words as sung, how they are said, and the English: Christ is
+   Risen; Rejoice, O Virgin; O Gladsome Light; the Cherubic Hymn; It is Truly Meet;
+   To Thee, the Champion Leader; the Hymn of Kassiani; Let My Prayer Arise. The
+   export decides the order. Pascha is 2 May 2027: Kassiani and Christ is Risen are
+   up some weeks before it.
+3. **The song's page leads on:** one line to the prayer rope itself, since someone
+   who looks for its song is one step from praying with it.
+4. **The risk:** nearly all of this rests on one contemporary song that is not ours.
+   If its holder asks for it to be taken down, it goes with it. The old hymns are the
+   answer to that as well.
