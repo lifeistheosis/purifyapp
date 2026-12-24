@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
+- 14:10 · Ven · Round 1 of the planning answered: yes to all, with one reading screen "if needed 2 max", and Pray Together open to everyone at once, since the Discord is not active. Round 2 is put to him (`docs/plans/v2.1/talk-2026-12-23.md`, 16).
 - 14:07 · Ven · "im only upgrading once we have planned everything. so lets continue planning". The open questions are in three short rounds (`docs/plans/v2.1/talk-2026-12-23.md`, 16); the first, eight quick ones, is put to him.
 - 13:44 · Ven · The flags and the logo are on hold; back to 2.1. Kept on one page for any chat to pick up (`docs/brand/flag/README.md`). No new chat was started.
 - 02:31 · Ven · "no red dots from now on": the coal is off the logo and the globe flags, and it is a rule (CLAUDE.md, "No red dots").
