@@ -158,7 +158,7 @@ describe("the frame", () => {
     // handed to it for the end of its own column.
     const calendar = flat(PAGE_OF["/calendar"]);
     expect(calendar).toContain('const dayEnd = <DayEnd className="mt-12" />;');
-    expect(calendar).toContain("end={dayEnd} /> ); }");
+    expect(calendar).toContain("end={dayEnd} /> ); return <div data-calendar-drawn={own ? undefined : \"\"}>{calendar}</div>; }");
     expect(calendar.split("<PhoneCalendar").length - 1).toBe(1);
     // The page ends on its closing prayer; the end stands after it, in the notes' column on a computer, and
     // its room is gone when there is none.

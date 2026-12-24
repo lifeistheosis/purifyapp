@@ -11,6 +11,7 @@
 //     [--look <name>]    with a theme on (the themes that draw a picture at the screen's foot)
 //     [--up-close]       the rope seen from the hand (Plus; open in a build that cannot sell it, as a local one)
 import path from "node:path";
+import fs from "node:fs";
 import { createRequire } from "node:module";
 
 import { NATIVE_UA, go, serveLikeTheShell } from "./lib/shell-server.mjs";
@@ -41,7 +42,9 @@ const PHONES = [
 /** The longest words the page must hold: each language that runs long, and one that reads from the right. */
 const TONGUES = ["en", "de", "el", "ka", "ar"];
 
-const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--force-color-profile=srgb"] });
+// The chat's machine keeps its browser here; anywhere else (the gate, on GitHub's) it is Playwright's own.
+const KEPT = "/opt/pw-browsers/chromium";
+const browser = await chromium.launch({ ...(fs.existsSync(KEPT) ? { executablePath: KEPT } : {}), args: ["--force-color-profile=srgb"] });
 let bad = 0;
 const say = (ok, line) => {
   if (!ok) bad++;
@@ -55,7 +58,7 @@ async function open([w, h, top, bottom], lang, settings = {}) {
       localStorage.setItem("purify:onboarded", "99");
       localStorage.setItem("purify:whatsNewSeen", "99");
       localStorage.setItem("purify:language", l);
-      if (look) localStorage.setItem("purify:look", look);
+      if (look) localStorage.setItem("purify.reader.theme", look);
       localStorage.setItem("purify.rope.settings", JSON.stringify(s));
     },
     [lang, settings, LOOK],
