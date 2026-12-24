@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
+- 17:55 · Ven · "Add all. As much chants as we can": 45 hymns listed by season (`docs/plans/v2.1/chants-list.md`).
 - 17:53 · Ven · Google's searches: 92% of the top ten's clicks are The Prayer Rope Anthem, so he wants many more tunes (note 40).
 - 17:52 · Ven · Sent Search Console's report again: December's fixes checked live and the kitchen gone; what is left is note 39.
 - 17:49 · Ven · Two findings kept as notes 37 (the developer's name on Google Play) and 38 ("calendar" in the App Store subtitle, with 2.5).
