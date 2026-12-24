@@ -124,6 +124,7 @@ export function PictureSheet({
   referenceLabel,
   lead,
   leadLabel,
+  opens,
   quote,
   layer,
 }: {
@@ -152,6 +153,8 @@ export function PictureSheet({
   lead?: Look;
   /** The name under the lead look's tile. */
   leadLabel?: string;
+  /** With `lead`, how a picture that is no verse opens: an invitation's letter and shape (lib/parishes/invite.ts). */
+  opens?: Partial<PictureStyle>;
   /**
    * Whose words these are (lib/share/verseCard.ts, QuoteSubject): with it the
    * sheet offers the quote's own layouts and looks in place of the verse's,
@@ -162,7 +165,7 @@ export function PictureSheet({
 }) {
   const { t } = useTranslate();
   const id = useId();
-  const [style, setStyle] = useState<PictureStyle>(() => (quote ? QUOTE_STYLE : lead ? { ...DEFAULT_STYLE, look: lead.id } : DEFAULT_STYLE));
+  const [style, setStyle] = useState<PictureStyle>(() => (quote ? QUOTE_STYLE : lead ? { ...DEFAULT_STYLE, look: lead.id, ...opens } : DEFAULT_STYLE));
   const [tab, setTab] = useState<Tab>("look");
   const [photo, setPhoto] = useState<LoadedImage | null>(null);
   const [fits, setFits] = useState(true);

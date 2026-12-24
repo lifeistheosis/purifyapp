@@ -51,6 +51,7 @@ describe("the day the website draws the calendar for", () => {
     expect(client).toContain("const today = useMemo(() => own ?? parseDayParam(drawn?.day ?? null), [own, drawn?.day]);");
     expect(client).toContain("const persistedStyle = own ? ownStyle : (drawn?.style ?? ownStyle);");
     expect(client).toContain('<div data-calendar-drawn={own ? undefined : ""}>');
-    expect(read("app/(app)/calendar/page.tsx")).toContain("<CalendarClient drawn={drawn} />");
+    // The apps' page still waits for the device behind its outline.
+    expect(read("app/(app)/calendar/page.tsx")).toMatch(/\{drawn \? \(\s*<CalendarClient drawn=\{drawn\} \/>\s*\) : \(\s*<Suspense fallback=\{<CalendarSkeleton \/>\}>\s*<CalendarClient \/>/);
   });
 });

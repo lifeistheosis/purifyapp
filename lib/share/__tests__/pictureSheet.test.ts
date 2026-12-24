@@ -20,7 +20,7 @@ describe("the picture sheet", () => {
       expect(sheet, prop).toMatch(new RegExp(`\\n  ${prop},\\n`));
     }
     // The Theology deck's portrait lead still opens first and is drawn as the verse's looks are.
-    expect(sheet).toMatch(/lead \? \{ \.\.\.DEFAULT_STYLE, look: lead\.id \}/);
+    expect(sheet).toMatch(/lead \? \{ \.\.\.DEFAULT_STYLE, look: lead\.id, \.\.\.opens \}/);
     expect(sheet).toContain("{LOOKS.map((look) => (");
   });
 

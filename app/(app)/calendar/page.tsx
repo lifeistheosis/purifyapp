@@ -35,9 +35,10 @@ export const metadata = {
  * reader's own day as the page opens. In the export there is still none, so
  * `revalidate` stays absent.
  *
- * The Suspense boundary is required, not decorative: CalendarClient calls
- * useSearchParams, and Next will not prerender a route containing an unbounded
- * useSearchParams without one. The fallback is the same skeleton the client
+ * The Suspense boundary is required in the export, not decorative: CalendarClient
+ * calls useSearchParams, and Next will not prerender a route containing an
+ * unbounded useSearchParams without one. (The website's page is never
+ * prerendered, and carries the calendar itself.) The fallback is the same skeleton the client
  * renders while it resolves the local day, so the shape does not change twice.
  *
  * On a phone (1.7.1) the page has the phone's own bar, as every 1.7 phone
@@ -58,9 +59,13 @@ export default async function CalendarPage() {
           <ArtHead place="calendar" />
         </div>
       </div>
-      <Suspense fallback={<CalendarSkeleton />}>
+      {drawn ? (
         <CalendarClient drawn={drawn} />
-      </Suspense>
+      ) : (
+        <Suspense fallback={<CalendarSkeleton />}>
+          <CalendarClient />
+        </Suspense>
+      )}
     </>
   );
 }
