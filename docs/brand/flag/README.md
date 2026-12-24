@@ -47,6 +47,8 @@ His question, 2026-12-24: "is the eagle universal? can we try a globe design or 
 - **The seraph.** Six wings round the Cross, two above, two that fly, two below (Isaiah 6:2), four feathers to a wing: the twenty-four elders round the throne (Revelation 4:4). It is Purify's own chapter: a seraph brought the coal to Isaiah's lips (6:6-7), and their song is "the whole earth is full of his glory" (6:3). The six-winged seraph stands on the altar fans of Orthodox churches in every land.
 - **The tree of life.** The Cross on the steps of Golgotha, and from its foot a branch on either side with twelve leaves: "twelve manner of fruits ... and the leaves of the tree were for the healing of the nations" (Revelation 22:2). The three steps: faith, hope, charity (1 Corinthians 13:13).
 
+- **The neutral one** (his word, 2026-12-24: "add a neutral universal flag design"). Only what every Orthodox Christian shares: the Cross in its shield, larger than on the rest, and the Name. IC XC NI KA stands in four quarters, as on the seal of the bread at every Liturgy. White, because a great multitude "of all nations, and kindreds, and people, and tongues" stands before the Lamb "clothed with white robes" (Revelation 7:9). The thin line round it is the border an icon has. No bird, no stars, no nation's colour.
+
 ## Before one is used
 
 - **A priest reads the meanings** before a flag is printed, posted or sold. The Church has no official key to a flag: these are put together from Scripture and tradition, and some (the seven marks, the four points) are Purify's own way of remembering what they name.

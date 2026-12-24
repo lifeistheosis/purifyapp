@@ -119,7 +119,25 @@ def tree():
     return [D.both(arm), *steps, *HEART, *stars(600, -330, 160, 50, 78), *words((256, -510), (1130, 560), 1.35)], [D.COAL]
 
 
+# ── the neutral one: only the Cross and the Name, in the four quarters of the seal on the bread of the Liturgy ──
+INK = "#1b1d23"
+
+
+def plain():
+    k = 2.42
+    place = lambda g: A.translate(A.scale(g, k, k, origin=(0, 99)), 0, -99)
+    hold = place(unary_union([RIM, HOLD.buffer(-31, join_style=2).difference(D.CROSS)]))
+    edge = box(-1690, -970, 1690, 970)
+    frame = edge.difference(edge.buffer(-10, join_style=2))  # the border an icon has
+    return [hold, frame, *words((1065, -300), (1065, 300), 1.75)], [place(D.COAL)]
+
+
+def write(folder, kind, ground, ink, white, red):
+    w, r = unary_union(white), unary_union(red); y0, y1 = w.bounds[1], w.bounds[3]; dy = 900 - SCALE * (y0 + y1) / 2
+    open(f"{folder}/universal-{kind}.svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3000 1800" width="3000" height="1800"><rect width="3000" height="1800" fill="{ground}"/><g transform="translate(1500 {dy:.1f}) scale({SCALE})" fill-rule="evenodd"><path fill="{ink}" d="{D.d(w)}"/><path fill="{D.RED}" d="{D.d(r)}"/></g></svg>')
+
+
 if __name__ == "__main__":
-    for kind, (white, red) in {"globe": globe(sys.argv[2]), "seraph": seraph(), "tree": tree()}.items():
-        w, r = unary_union(white), unary_union(red); y0, y1 = w.bounds[1], w.bounds[3]; dy = 900 - SCALE * (y0 + y1) / 2; print(kind, [round(v * SCALE) for v in w.bounds])
-        open(f"{sys.argv[1]}/universal-{kind}.svg", "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3000 1800" width="3000" height="1800"><rect width="3000" height="1800" fill="{D.PURPLE}"/><g transform="translate(1500 {dy:.1f}) scale({SCALE})" fill-rule="evenodd"><path fill="{D.WHITE}" d="{D.d(w)}"/><path fill="{D.RED}" d="{D.d(r)}"/></g></svg>')
+    for kind, parts in {"globe": globe(sys.argv[2]), "seraph": seraph(), "tree": tree()}.items():
+        write(sys.argv[1], kind, D.PURPLE, D.WHITE, *parts)
+    write(sys.argv[1], "neutral", D.WHITE, INK, *plain())
