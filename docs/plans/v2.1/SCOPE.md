@@ -51,7 +51,7 @@ His word on each decides whether it stays in 2.1 or waits longer. Recommended or
 3. **A reader's answers on their account, with new terms and the EU step** (D1). Needs a migration (his sign-off), the privacy page, the stores' data forms and **a lawyer's read**; the lawyer sets the date. Medium, risky (legal). Recommended: only if the lawyer reads it in time, else 2.2.
 4. **The welcome on Today** (D2, mock-up 13, on hold by his word) and **"What are you looking for?" reworked** (D3; its test place frees on 2027-02-09). Recommended: 2.2, after that test ends.
 5. **The plans table** (Plus and Pro line by line). Small. Safe.
-6. **Silver Night art** (dark behind Testers mode). Ships when every picture is there; the missing ones are his (`docs/brand/art/IMPLEMENT.md`; `docs/NOW.md`, item 8). Recommended: in 2.1 only if the pictures come.
+6. **Silver Night art.** Discover has it from 2.1 (his word, 2026-12-24: `discover-pictures.md`); the rest is dark and ships when every picture is there; the missing ones are his (`docs/brand/art/IMPLEMENT.md`; `docs/NOW.md`, item 8). Recommended: in 2.1 only if the pictures come.
 7. **One iPhone link to the gift and Plus for life** (his yes of 2026-12-03: after the Supreme Court, and a lawyer reads it first; `docs/plans/v2.0/us-buying-rules.md`). Recommended: out of 2.1 unless both have happened.
 
 ## D. What binds every piece

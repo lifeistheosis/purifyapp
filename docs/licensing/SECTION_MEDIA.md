@@ -228,6 +228,8 @@ Pentecost, the Anastasis and the Three Hierarchs.
 
 Made with Google's Gemini by the owner from the prompts in `docs/brand/art/PLAN.md` (2026-11-27), each picked by him, and built into `public/art/` by `scripts/art/build.mjs`. They are Purify's own artwork, not the work of a third party, so no outside licence applies. None recreates a holy icon (his word, 2026-11-27), but for the one exception he made by name: the daily rule's picture shows an icon on the wall ("ignore the daily rule flag for that one"). Dark for readers until 2.0 (`lib/art/art.ts`, `ART_LIVE`).
 
+From 2.1 the twelve places' pictures are the doors of Discover, on a phone and on a computer (his word, 2026-12-24; `components/discover/DoorTiles.tsx`), where the tiles recorded above stood; those are still drawn by Search, Theology, Community's head, onboarding and the shared pictures.
+
 | File | Place | Source in docs/brand/art |
 |---|---|---|
 | `public/art/parish.{webp,avif}` | Find a parish | `ref/mist-reference.jpg` |
