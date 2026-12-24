@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
+- 17:18 · Ven · Asked for a name for all that tells readers what is new in an update (note 34); "the Herald" suggested, his choice awaited.
 - 16:31 · Ven · "now continue taking notes": back to notes only. The two ideas are notes 32 and 33; the six website fixes still wait on his "put it live".
 - 15:46 · Ven · A reader's request for a rare saint, checked: no canonical Church's list found names him today, so not added; an idea for a patron we do not have is note 32.
 - 15:14 · Ven · "continue and fix the search": every saint is found as "St", "St." or "Saint", and the one people mean comes first. On the branch; it joins the website package. It also knows their other names and "Ss.", and the name day's box finds the saint meant. Eighteen well-known saints with no page went on the list of saints to add (`docs/plans/v2.1/talk-2026-12-23.md`).
