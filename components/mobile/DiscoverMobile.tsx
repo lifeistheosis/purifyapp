@@ -196,7 +196,7 @@ export function DiscoverMobile({ nonce }: { nonce?: string } = {}) {
         <DiscoverLibrary
           tiles={discoverTiles()}
           // In Arrange sections the bands carry their names alone: the list is for moving the sections,
-          // and the lines ran past two lines on a 360px phone in 20 languages (A, test build 115).
+          // and the lines ran past two lines on a 360px phone in 20 languages (his yes, 2026-12-24).
           doors={entries.map((e, i) => {
             const art = ART[DOOR_ART[e.href]];
             return {

@@ -36,10 +36,11 @@ in five languages Saints said "more than fifty".
 pictures and its words in every language), `doorOrder.test.ts` (the first paint), `lib/art/__tests__/art.test.ts` (no grey
 again, nothing lit by Testers mode), and the walk's sections 20, 25 and 45 on the built app.
 
-## For his yes or no
+## Not at the tops of the pages: his no
 
-The same picture at the top of each place's own page: a tapped door's picture would grow into it. Built since 2026-11-27
-and dark (`ART_LIVE`, `lib/art/art.ts`); the icons below it stay in colour. Advised against: it moves everything on the
-page down by a quarter of a phone's screen.
+The same picture at the top of each place's own page, which a tapped door's picture would have grown into, was drawn for
+him and advised against, since it moves everything on the page down by a quarter of a phone's screen. "no to the top
+pictures" (2026-12-24). Its code (`components/art/ArtHead.tsx`, built 2026-11-27) never showed to a reader and stays
+dark; it comes out with 2.2, on Calendar, History and Walkthroughs together with the 16px its empty frame leaves there.
 
 ![Theology now, and with the picture on top](discover-pictures/page-tops.jpg)

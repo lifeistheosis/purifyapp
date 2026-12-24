@@ -1,7 +1,8 @@
 # "Come with me on Sunday" (2.1)
 
 Seventh of the ideas he agreed to on 2026-12-23 (`talk-2026-12-23.md`): "A card to send a friend, with what a first
-Liturgy is like; the guide exists, the invitation does not". Built 2026-12-24 for his yes or no in test build 116.
+Liturgy is like; the guide exists, the invitation does not". Built 2026-12-24, and tried by him in test build 116:
+his yes the same day ("yes to all three").
 
 **Where:** Discover, Find a parish, the second card.
 

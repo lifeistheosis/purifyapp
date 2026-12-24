@@ -18,7 +18,7 @@ What it carries that build 115 did not:
 
 - **The prayer rope**: the page is exactly the screen, with nothing to scroll, on every phone, in every language and under
   every theme; the knots glide on every frame; the light stands in its place from the first frame.
-- **"Come with me on Sunday"** on Find a parish (`docs/plans/v2.1/come-with-me.md`), for his yes or no.
+- **"Come with me on Sunday"** on Find a parish (`docs/plans/v2.1/come-with-me.md`): his yes.
 - The search that finds a saint however the name is typed, and by the other names each is known by.
 - Listen on the day's own verses from their first word, and across chapters.
 - A priest's welcome when he is accepted. Whatever opens on a page is seen (About, on a computer).
@@ -37,7 +37,7 @@ rope from Prayers moves nothing (the walk that had failed on the build before), 
 Uninstall the Purify on the phone first, then install `app-release.apk` from the android-release download, and start it as
 a new reader. What was kept on the phone alone, without an account, goes with the old one.
 
-## For his yes or no
+## His yes, the same evening ("yes to all three")
 
 - "Come with me on Sunday" on Find a parish.
 - Discover's Arrange list with each section's name alone (A, from build 115).

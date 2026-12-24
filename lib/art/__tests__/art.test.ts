@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, "..", "..", "..");
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p), "utf8");
 
 describe("Silver Night's pictures", () => {
-  it("are the same for every reader, Testers mode or not: Discover's doors lit, the rest waiting for his yes", () => {
+  it("are the same for every reader, Testers mode or not: Discover's doors lit, the rest dark, and never the tops of the pages (his no, 2026-12-24)", () => {
     expect(ART_LIVE).toBe(false);
     // Testers mode lit the rest until 2026-12-24, and showed him the app as no reader sees it.
     expect(read("lib/art/useArt.ts")).not.toMatch(/useTesting|isTesting/);

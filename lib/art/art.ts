@@ -11,9 +11,9 @@
 //
 // Discover's doors wear theirs for every reader since 2.1 (his word, 2026-12-24:
 // "can you make this design the standard?"; components/discover/DoorTiles.tsx).
-// ART_LIVE is the rest of the set, dark until his yes: the heads of the places'
-// own pages, onboarding's answer cards, the Plus pages' library and Community's
-// head. Testers mode does not light it any more: it had shown him the app as no
+// ART_LIVE is the rest of the set, dark: onboarding's answer cards and the Plus
+// pages' library, until his yes, and the tops of the places' own pages, which
+// are never lit ("no to the top pictures", his word, 2026-12-24). Testers mode does not light it any more: it had shown him the app as no
 // reader sees it, every icon in grey with it ("it's all grey? what's up with
 // that", the same day), and the grey itself is gone.
 

@@ -357,7 +357,7 @@ describe("2. Discover's doors as tiles, and Arrange sections", () => {
     expect(discover).toContain("orderPrepaint(entries.map((e) => e.href))");
   });
 
-  it("in Arrange sections the bands carry their names alone (A, for his yes or no in test build 115)", () => {
+  it("in Arrange sections the bands carry their names alone (his yes, 2026-12-24)", () => {
     // The lines ran past two lines on a 360px phone in 20 languages; the list is for moving the sections.
     const doors = discover.slice(discover.indexOf("doors={entries.map("), discover.indexOf("ui.throughThePrayersOfOur"));
     expect(doors).toContain("<GalleryBand");
