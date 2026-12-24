@@ -100,3 +100,49 @@ The other two are our own name ("purify app" 25, "purify orthodox" 22). There ar
 4. **The risk:** nearly all of this rests on one contemporary song that is not ours.
    If its holder asks for it to be taken down, it goes with it. The old hymns are the
    answer to that as well.
+
+## The whole export, read 2026-12-24
+
+He sent every file of Performance: 33 days, 20 November to 22 December (nothing is
+kept from before), 967 clicks from 13,616 showings.
+
+- **The song's page: 810 clicks, 84%.** The front page 98. The other 702 pages shown
+  have 59 together.
+- **It is fading.** Clicks a day by week: 14, 31, 45 (4 to 10 December), 30, and 26 in
+  the last five days.
+- **71% of the clicks are from outside the United States** (Germany, Brazil and the
+  Philippines lead), and 80% are on phones.
+- **Our other five chants have one click between them.** Agni Parthene, Psalm 117 and
+  the Terrifying Judgement have never been shown once, though they have been up since
+  29 November, 17 November and 6 December. Read on the live site the same day: each is
+  its own canonical, none is noindex, and the words stand in the page. Google has not
+  taken them up.
+- **The export cannot choose the hymns**, as the overseer had told him it would: it
+  lists only searches we were shown for. One hymn is in it: "akathist to the most holy
+  theotokos", 9th or 10th.
+
+Where Google already tries us, on its fourth and fifth pages, with no click yet:
+
+| What is searched | Ways of asking | Shown | Mean place | Our page |
+|---|---|---|---|---|
+| The Jesus Prayer | 63 | 354 | 42 | `/prayers/learning/jesus-prayer` |
+| Prayer for today, of the day | 66 | 309 | 44 | `/prayers/today` |
+| The Orthodox calendar, fasting, today's feast | 48 | 94 | 46 | `/calendar` |
+
+On its first page, shown often and hardly clicked, so their titles and descriptions
+are the thing to mend: Photius's Bibliotheca (326 shown, none), About (226, none),
+Essence and energies (218, 1), the hesychast councils (198, none), the Great Catechism
+(176, 1), the Great Schism (164, 1). And for "purify app" we stand 4th.
+
+**The order it gives:**
+
+1. "Lyrics" in the six chants' titles, on the website first. Then he asks Google to read
+   the five pages (Search Console, the address at the top, Request indexing).
+2. When they begin to be shown, the hymns of `chants-list.md`, in batches, each batch
+   watched before the next. Forty-five pages Google does not show would bring nobody.
+3. The Jesus Prayer, today's prayer and the calendar: what Purify is for, and searched
+   far more widely than any one hymn.
+4. The titles and descriptions of the pages shown and not clicked, and "app" in the
+   front page's title.
+5. On a chant's page, a button that copies the words: people ask for "lyrics to copy and
+   paste", and the song's Arabic in Latin letters.

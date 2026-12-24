@@ -11,6 +11,10 @@ Psalm 135, the Terrifying Judgement.
 **Chosen, waiting on his recordings (2):** Psalm 136 and the penitential hymns
 (`chants-pre-lent/`).
 
+**First, the five we have besides the song:** Google has never shown three of them
+(`search-console.md`, "The whole export"). Their titles say "lyrics", he asks Google to
+read them, and when they begin to be shown the list below follows in batches.
+
 ## The list, in the order the Church sings them in 2027
 
 **Bold** is one of the eight he said yes to by name. The export of Google's 854
