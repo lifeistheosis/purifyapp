@@ -87,6 +87,23 @@ Hexameron, Paradise and Cain and Abel (FOTC 42, 1961), St. Augustine's Sermons
 on the Liturgical Seasons (FOTC 38, 1959), St. Gregory of Nyssa's The Lord's
 Prayer and The Beatitudes (ACW 18, 1954).
 
+**Any book, not translations alone** (his word, 2026-12-24: "If it is under
+copyright, make sure that its lease is still being updated. If it's not updated,
+we are allowed to use copyright material"). The same three conditions hold for
+each, and the rule has an end:
+
+- **It is for books first published in the United States before 1964.** From 1964
+  to 1977 Congress renewed every copyright by itself ("to automatically renew the
+  copyright in these works", Copyright Office, Circular 15a), and since 1978 there
+  is nothing to renew. For those years "not renewed" means nothing, and the book is
+  still protected.
+- **The first year moves.** A book is free once 95 years are past: up to 1930 today,
+  1931 as well from 1 January 2027, and so on each January.
+- **A book first published abroad** is not freed this way: in 1996 most had their
+  copyright given back.
+- **Never a recording.** Recordings have their own terms and were not renewed like
+  books: the words of an old hymn may be free while its recording is not.
+
 ## The coverage ceiling, and why it is not 100%
 
 Run `node scripts/audit-corpus-coverage.mjs` for the current number. What follows

@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
+- 18:02 · Ven · A book whose copyright was never renewed may be used: widened from translations to any US book before 1964 (`docs/editorial-standards.md`).
 - 18:00 · Ven · Sources refined: Wikipedia for context and as the way to its own sources, which are opened and tested; the text archives as places to read an edition (`docs/editorial-standards.md`, note 41).
 - 17:58 · Ven · Chants: a listening list of every version of each hymn, he picks; no licensed choir's recording; the words follow the version he picks (`docs/plans/v2.1/chants-list.md`).
 - 17:55 · Ven · "Add all. As much chants as we can": 45 hymns listed by season (`docs/plans/v2.1/chants-list.md`).
