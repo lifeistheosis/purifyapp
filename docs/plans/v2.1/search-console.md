@@ -148,3 +148,36 @@ Essence and energies (218, 1), the hesychast councils (198, none), the Great Cat
    front page's title.
 5. On a chant's page, a button that copies the words: people ask for "lyrics to copy and
    paste", and the song's Arabic in Latin letters.
+
+## Which of our pages Google has shown, 2026-12-24
+
+He sent the page-indexing report's export the same evening. It holds the totals alone
+(925, 854, 80, 23, 2, 1 and 738, as in his pictures), not the addresses: those come from
+inside a row (the row, then Export). Asked of him: "Crawled - currently not indexed" and
+"Not found (404)".
+
+Until then, the sitemap laid beside the 33 days of Performance: **681 of our 2,501 pages
+were shown at least once, 1,820 never.**
+
+| Part | Pages | Shown | Never |
+|---|---|---|---|
+| Bible chapters | 1,362 | 74 | 1,288 |
+| Works of the saints and Fathers | 384 | 194 | 190 |
+| Saints' own pages | 352 | 207 | 145 |
+| Theology | 60 | 20 | 40 |
+| Walkthroughs | 44 | 9 | 35 |
+| Prayers | 34 | 21 | 13 |
+| Shop | 22 | 0 | 22 |
+| Topics, apologetics | 30 | 6 | 24 |
+| Chants, with their list | 7 | 3 | 4 |
+| History, councils | 100 | 90 | 10 |
+
+- **Never shown is not the same as refused**: Google may hold a page and find no search
+  for it. The row's own list says which were refused.
+- **The Bible is two thirds of them and the least of the worry.** Its text stands on
+  thousands of sites; what is ours there is the Fathers' notes beside it.
+- **Worth winning:** the saints' pages, the Fathers' works, theology and prayers.
+- **The shop is new, not refused.** It opened to Google on 20 December. All 22 pages
+  read on the live site today: each answers, names itself, and shuts nobody out. He is
+  asked to add `/shop` to the pages he asks Google to read.
+- "Failed" beside the 925 is no fault, and "Validate fix" there does nothing useful.
