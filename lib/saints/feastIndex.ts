@@ -1,4 +1,5 @@
 import { SAINTS } from "@/lib/saints/saints";
+import { saintStandings } from "@/lib/search/standing";
 
 /**
  * The saints' fixed feasts as month and day, for choosing a nameday by the
@@ -25,9 +26,14 @@ export function feastMonthDay(day: string): string | null {
   return `${String(month).padStart(2, "0")}-${String(date).padStart(2, "0")}`;
 }
 
-/** Every saint with at least one fixed feast, in the profiles' order. */
+/**
+ * Every saint with at least one fixed feast, the one the Church keeps most
+ * first (lib/search/standing.ts): the choice offers five, and fourteen saints
+ * are named John.
+ */
 export function saintFeasts(): SaintFeast[] {
-  return SAINTS.map((s) => ({ slug: s.slug, name: s.name, days: s.feastDays.map(feastMonthDay).filter((d): d is string => d !== null) })).filter(
-    (s) => s.days.length > 0,
-  );
+  const standing = saintStandings();
+  return SAINTS.map((s) => ({ slug: s.slug, name: s.name, days: s.feastDays.map(feastMonthDay).filter((d): d is string => d !== null) }))
+    .filter((s) => s.days.length > 0)
+    .sort((a, b) => (standing.get(b.slug) ?? 0) - (standing.get(a.slug) ?? 0));
 }

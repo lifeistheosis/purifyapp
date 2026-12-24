@@ -16,7 +16,7 @@
 import profiledSaints from "@/data/calendar/profiled-saints.json";
 import type { SaintBrief } from "@/lib/saints/brief";
 import { iconRightsFor } from "@/lib/saints/iconRights";
-import { KNOWN_FORMS, nameCore } from "@/lib/saints/nameForms";
+import { askedAs, nameCore } from "@/lib/saints/nameForms";
 import { everyWord, nameTyped, pastTitle, wordsOf } from "@/lib/search/words";
 import { fold } from "@/lib/ui/listbox";
 
@@ -55,7 +55,7 @@ export function requestSaint(slug: string | null | undefined): RequestSaint | nu
 
 /** Every way the library writes him, folded for matching. */
 function formsOf(s: SaintBrief): string[] {
-  return [s.name, nameCore(s.name), ...(KNOWN_FORMS[s.slug] ?? [])].map(fold);
+  return [s.name, nameCore(s.name), ...askedAs(s.slug)].map(fold);
 }
 
 /**

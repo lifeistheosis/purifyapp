@@ -22,7 +22,7 @@
 
 import profiledSaints from "@/data/calendar/profiled-saints.json";
 import type { SaintBrief } from "@/lib/saints/brief";
-import { KNOWN_FORMS } from "@/lib/saints/nameForms";
+import { askedAs } from "@/lib/saints/nameForms";
 import { everyWord, nameTyped, pastTitle, wordsOf } from "@/lib/search/words";
 import { filterItems, fold } from "@/lib/ui/listbox";
 
@@ -107,7 +107,7 @@ function patronOf(slug: string, name: string): Patron {
     letter: letterOf(own),
     icon: brief?.iconUrl ?? null,
     feast: brief?.feastDays[0] ?? null,
-    terms: (KNOWN_FORMS[slug] ?? []).join(" "),
+    terms: askedAs(slug).join(" "),
   };
 }
 

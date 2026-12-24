@@ -13,7 +13,12 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import profiledSaints from "@/data/calendar/profiled-saints.json";
+import { publishedEvents } from "@/lib/history/events";
+import { matchesQuery } from "@/lib/history/filter";
 import { findPatrons, patronList } from "@/lib/profile/patrons";
+import { saintFeasts } from "@/lib/saints/feastIndex";
+import { findFeasts } from "@/lib/saints/feastSearch";
+import { formsFor } from "@/lib/saints/nameForms";
 import { buildSearchCorpus } from "@/lib/search/buildCorpus";
 import { hitParts, prepare, rank, type SearchRow } from "@/lib/search/engine";
 import { matches, normalize } from "@/lib/search/match";
@@ -96,6 +101,59 @@ describe("the one search", () => {
     for (const q of ["St. Nicholas", "St. John", "St. Mary", "St. Gregory the Theologian"]) expect(ids(rank(prepared, q)), q).toEqual(expect.arrayContaining(ids(before(q))));
   });
 
+  it("reads Ss. as a title too, and a title typed alone finds titles, never words that begin with st", () => {
+    const prepared = prepare(rows);
+    for (const q of ["Ss. Cyril", "ss cyril and methodius", "Sts. Cyril & Methodius", "Saints Cyril and Methodius"]) {
+      expect(rank(prepared, q).map((r) => r.id), q).toContain("saint-cyril-and-methodius");
+    }
+    // "saint" once found "Start here" and "Fasting on Today" with the saints.
+    for (const q of ["saint", "saints", "sts", "ss"]) {
+      const n = normalize(q);
+      const odd = rank(prepared, q).filter((r) => {
+        const all = `${r.label} ${r.sublabel ?? ""} ${r.keywords ?? ""} ${r.line ?? ""}`;
+        return !normalize(all).includes(n) && !/\b(?:sts?|ss|saints?)\b/i.test(all);
+      });
+      expect(odd.map((r) => r.label), q).toEqual([]);
+    }
+  });
+
+  it("finds a saint by his other names", () => {
+    const prepared = prepare(rows);
+    const by: [string, string][] = [
+      ["John Damascene", "john-of-damascus"],
+      ["Gregory Nazianzen", "gregory-theologian"],
+      ["Moses the Black", "moses-the-ethiopian"],
+      ["John the Forerunner", "john-the-baptist"],
+      ["John Maximovitch", "john-of-shanghai"],
+      ["Mother of God", "theotokos"],
+      ["Ephrem the Syrian", "ephraim-the-syrian"],
+      ["Katherine", "catherine-of-alexandria"],
+      ["Simeon the Stylite", "symeon-the-stylite"],
+      ["Ambrose of Optina", "optina-elders"],
+    ];
+    for (const [name, slug] of by) for (const q of [name, `St ${name}`, `Saint ${name}`]) expect(rank(prepared, q).map((r) => r.id), q).toContain(`saint-${slug}`);
+    // Never linked in a text: St. John of Tobolsk had the same name.
+    expect(formsFor({ slug: "john-of-shanghai", name: "St. John of Shanghai and San Francisco" })).not.toContain("John Maximovitch");
+  });
+
+  it("finds each of the saints asked for together, once", () => {
+    const prepared = prepare(rows);
+    for (const q of ["Sts. Peter and Paul", "Sts Peter & Paul", "St. Peter and St. Paul"]) {
+      expect(rank(prepared, q).slice(0, 2).map((r) => r.label), q).toEqual(["Holy Apostle Peter", "Holy Apostle Paul"]);
+    }
+    // Without a title, what holds the words comes first, and the saints behind it.
+    const plainly = rank(prepared, "Peter and Paul").map((r) => r.id);
+    expect(plainly[0]).toMatch(/^history-/);
+    expect(plainly).toEqual(expect.arrayContaining(["saint-apostle-peter", "saint-apostle-paul"]));
+    expect(rank(prepared, "Constantine and Helen").map((r) => r.id)).toContain("saint-constantine-the-great");
+    // One page for the two of them: no other Cyril is brought.
+    expect(rank(prepared, "Cyril and Methodius").filter((r) => r.id.startsWith("saint-")).map((r) => r.label)).not.toContain("St. Cyril of Jerusalem");
+    for (const q of ["Sts. Peter and Paul", "Peter & Paul", "Basil, Gregory and John", "st john"]) {
+      const ids = rank(prepared, q).map((r) => r.id);
+      expect(new Set(ids).size, q).toBe(ids.length);
+    }
+  });
+
   it("adds a saint for a title, and no other row that only shares the name", () => {
     const found = rank(prepare(rows), "St Matthew");
     expect(found.map((r) => r.id)).toContain("saint-apostle-matthew");
@@ -148,13 +206,44 @@ describe("the patron chooser and the shop's ask for a saint", () => {
   });
 });
 
+describe("the name day's saint, and the history's search", () => {
+  it("offer the saint a reader means among the five shown, however his title is typed", () => {
+    const feasts = saintFeasts();
+    const first: [string, string][] = [
+      ["Nicholas", "St. Nicholas the Wonderworker"],
+      ["Peter", "Holy Apostle Peter"],
+      ["George", "St. George the Trophy-bearer"],
+      ["Basil", "St. Basil the Great"],
+      ["Mary of Egypt", "St. Mary of Egypt"],
+    ];
+    for (const [name, meant] of first) for (const q of [name, ...typings(name)]) expect(findFeasts(feasts, q)[0]?.name, q).toBe(meant);
+    // Fourteen are named John, and five are shown.
+    const johns = findFeasts(feasts, "St John").map((f) => f.name);
+    expect(johns).toHaveLength(5);
+    expect(johns).toEqual(expect.arrayContaining(["Holy Prophet, Forerunner, and Baptist John", "Holy Apostle and Evangelist John", "St. John Chrysostom"]));
+    const missed = feasts.flatMap((f) => typings(own(f.name)).filter((q) => !findFeasts(feasts, q, feasts.length).some((x) => x.slug === f.slug)));
+    expect(missed).toEqual([]);
+    for (const q of ["", "  ", "no saint is called this"]) expect(findFeasts(feasts, q), q).toEqual([]);
+  });
+
+  it("find an event by its saint, however his title is typed", () => {
+    const events = publishedEvents();
+    const slugs = (q: string) => events.filter((e) => matchesQuery(e, q)).map((e) => e.slug);
+    expect(slugs("Constantine").length).toBeGreaterThan(0);
+    for (const q of typings("Constantine")) expect(slugs(q), q).toEqual(slugs("Constantine"));
+  });
+});
+
 describe("a typed line as words", () => {
   it("lets the points go and passes over the title, but never a name that begins like one", () => {
-    expect(plain("Saint Nicholas,")).toBe("st nicholas");
-    expect(plain("St. Nicholas")).toBe("st nicholas");
+    expect(plain("Saint Nicholas,")).toBe("st. nicholas");
+    expect(plain("St Nicholas")).toBe("st. nicholas");
+    expect(plain("Ss. Cyril & Methodius")).toBe("st. cyril methodius");
+    expect(plain("Start here")).not.toContain("st.");
     expect(pastTitle(wordsOf("St. James"))).toEqual(["james"]);
     expect(pastTitle(["saint"])).toEqual(["saint"]);
     expect(nameTyped("St.Mary of Egypt")).toBe("Mary of Egypt");
+    expect(nameTyped("Ss. Cyril and Methodius")).toBe("Cyril and Methodius");
     expect(nameTyped("Stephen")).toBe("Stephen");
     expect(nameTyped("Stylianos")).toBe("Stylianos");
     expect(nameTyped("st")).toBe("st");

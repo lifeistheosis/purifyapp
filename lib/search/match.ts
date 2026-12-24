@@ -4,7 +4,7 @@
 // about this file and ./buildCorpus.ts, not about a dialog.
 
 import type { SearchItem } from "./types";
-import { everyWord, nameTyped, ownPlain, pastTitle, plain, plainWords, standsIn } from "./words";
+import { everyWord, namesTogether, nameTyped, ownPlain, pastTitle, plain, plainWords, standsIn } from "./words";
 
 /** Lower case, accents folded: "Chrysóstomos" and "chrysostomos" are one query. */
 export function normalize(s: string): string {
@@ -60,7 +60,9 @@ export function findable(item: SearchItem): Findable {
  * Peter" as much as "St. Peter Chrysologus". So a saint is measured by his
  * own name, the honours before it passed over.
  *
- * When nothing answers, the rows that hold every word typed, in any order.
+ * When nothing answers, the rows that hold every word typed, in any order. And
+ * saints asked for together who have each a page of their own are each found:
+ * "Sts. Peter and Paul".
  */
 export function ranked<T extends SearchItem>(prepared: readonly (Findable & { row: T })[], query: string): T[] {
   const q = normalize(query.trim());
@@ -93,7 +95,13 @@ export function ranked<T extends SearchItem>(prepared: readonly (Findable & { ro
   if (!scored.length && typed.length > 1 && !typed.some((w) => /^\p{N}/u.test(w))) {
     scored = prepared
       .filter((p) => everyWord(typed, p.hayWords))
-      .map((p) => ({ row: p.row, s: everyWord(typed, p.nameWords) ? 7 : 8 }));
+      .map((p) => ({ row: p.row, s: everyWord(typed, p.nameWords) ? 5 : 6 }));
+  }
+  const names = namesTogether(name);
+  if (names.length && !prepared.some((p) => p.own !== null && everyWord(asked, p.nameWords))) {
+    const found = new Set(scored.map((x) => x.row));
+    const each = prepared.filter((p) => p.own !== null && !found.has(p.row) && names.some((n) => ` ${p.own} `.startsWith(` ${n} `)));
+    scored.push(...each.map((p) => ({ row: p.row, s: titled ? 3 : 7 })));
   }
   scored.sort((a, b) => a.s - b.s || (b.row.standing ?? 0) - (a.row.standing ?? 0) || a.row.label.localeCompare(b.row.label));
   return scored.map((x) => x.row);

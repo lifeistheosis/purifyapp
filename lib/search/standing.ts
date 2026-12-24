@@ -8,6 +8,8 @@
 // his day a feast, then how much of his is in the library to read.
 
 import daily from "@/data/calendar/daily-saints.json";
+import { allWorks } from "@/lib/reading/surfaces";
+import { SAINTS } from "@/lib/saints/saints";
 
 import { ownPlain, wordsOf } from "./words";
 
@@ -21,7 +23,7 @@ function markedFeast(day: string, own: string): boolean {
   return (DAYS[key] ?? []).some((c) => c.kind === "feast" && wordsOf(c.name).includes(own));
 }
 
-export function standingOf(saint: { name: string; feastDays?: readonly string[] | null }, works: number): number {
+function standingOf(saint: { name: string; feastDays?: readonly string[] | null }, works: number): number {
   const days = saint.feastDays ?? [];
   const own = ownPlain(saint.name).split(" ")[0];
   return (
@@ -30,4 +32,11 @@ export function standingOf(saint: { name: string; feastDays?: readonly string[] 
     (days.some((d) => markedFeast(d, own)) ? 50 : 0) +
     Math.min(works, 9)
   );
+}
+
+/** Every saint of the library with his standing, by slug. */
+export function saintStandings(): ReadonlyMap<string, number> {
+  const works = new Map<string, number>();
+  for (const w of allWorks()) works.set(w.saintSlug, (works.get(w.saintSlug) ?? 0) + 1);
+  return new Map(SAINTS.map((s) => [s.slug, standingOf(s, works.get(s.slug) ?? 0)]));
 }

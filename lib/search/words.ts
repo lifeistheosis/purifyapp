@@ -12,8 +12,11 @@
 // What the letters alone find still comes first, in the order it always had
 // (./match.ts).
 
-/** The titles a reader puts before a saint's name, as words. */
-const SAINT = new Set(["st", "sts", "saint", "saints"]);
+/** The titles a reader puts before a saint's name, as words. "Ss." is how many parishes write Saints. */
+const SAINT = new Set(["st", "sts", "ss", "saint", "saints"]);
+
+/** The one way every title is read. It keeps its point, so "saint" never finds "start". */
+const TITLE = "st.";
 
 /** A line as its words: lower case, accents off, no points or commas. */
 export function wordsOf(s: string): string[] {
@@ -25,25 +28,25 @@ export function wordsOf(s: string): string[] {
     .filter(Boolean);
 }
 
-/** The same words, one title for all: "Saint Nicholas," and "St. Nicholas" are both st, nicholas. */
+/** The same words, one title for all: "Saint Nicholas," and "St Nicholas" are both "st.", "nicholas". */
 export function plainWords(s: string): string[] {
-  return wordsOf(s).map((w) => (SAINT.has(w) ? "st" : w));
+  return wordsOf(s).map((w) => (SAINT.has(w) ? TITLE : w));
 }
 
-/** A line as words alone: "st nicholas". */
+/** A line as words alone: "st. nicholas". */
 export function plain(s: string): string {
   return plainWords(s).join(" ");
 }
 
 /** The words without a saint's title: "St. James" is james. A title typed alone stays, being all there is. */
 export function pastTitle(words: readonly string[]): string[] {
-  const rest = words.filter((w) => !SAINT.has(w));
+  const rest = words.filter((w) => w !== TITLE && !SAINT.has(w));
   return rest.length ? rest : [...words];
 }
 
 /** The words of honour the library writes before a saint's own name (lib/profile/patrons.ts, ownName, letters by them too). */
 const HONOURS = new Set(
-  "the most holy st apostle apostles and evangelist prophet prophetess forerunner baptist archangel blessed righteous venerable great martyr hieromartyr".split(" "),
+  "the most holy st. apostle apostles and evangelist prophet prophetess forerunner baptist archangel blessed righteous venerable great martyr hieromartyr".split(" "),
 );
 
 /** A saint's own name, the honours before it passed over: "Holy Apostle James, Brother of the Lord" is "james brother of the lord". */
@@ -57,7 +60,16 @@ export function ownPlain(name: string): string {
 /** What was typed without the title before it: "St. Mary of Egypt" is "Mary of Egypt". The title alone stays. */
 export function nameTyped(typed: string): string {
   const line = typed.trim();
-  return line.replace(/^(?:(?:sts?|saints?)(?:\.\s*|\s+))+/i, "") || line;
+  return line.replace(/^(?:(?:sts?|ss|saints?)(?:\.\s*|\s+))+/i, "") || line;
+}
+
+/** The names of saints asked for together: "Peter and Paul", "Basil, Gregory & John". One name alone is none. */
+export function namesTogether(name: string): string[] {
+  const names = name
+    .split(/\s+and\s+|[,&]/i)
+    .map((n) => plain(nameTyped(n)))
+    .filter(Boolean);
+  return names.length > 1 ? names : [];
 }
 
 /** Whether every word typed begins a word of the text, whatever their order: "james brother lord". */
