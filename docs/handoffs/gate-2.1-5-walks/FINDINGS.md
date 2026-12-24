@@ -53,3 +53,11 @@ Run 51661379551 (`gate/build-116`, the tree `4ddaaeeee`): one export and 80 jobs
 - **H. Three tests, not the app**: a shop test read a line that now asks the page's own answer first (corrected); one
   read our git history, which a fresh copy lacks, and one a file Capacitor makes at build time (both stand on any machine
   now).
+
+## The proof on the build's own code
+
+Run 51675669697 (`gate/build-116d`, the tree `c56864996`, which is build 116's): the rope's seven walks all pass; coming to
+it from Prayers moves nothing; its 18 screens measured with nothing failed; 6,004 tests passed in the quarter that holds
+its own. Left of the motion notes, both on GitHub's machines each time and never here: Prayers' "The Hours", and the Acts
+plan's "Every day of the plan", whose long list opens at once on a slow processor (69% of it in one frame). The second is
+worth a look with 2.2's work: a very slow phone may see it.
