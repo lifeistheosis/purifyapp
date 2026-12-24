@@ -93,8 +93,10 @@ The other two are our own name ("purify app" 25, "purify orthodox" 22). There ar
    To Thee, the Champion Leader; the Hymn of Kassiani; Let My Prayer Arise. The
    export decides the order. Pascha is 2 May 2027: Kassiani and Christ is Risen are
    up some weeks before it.
-3. **The song's page leads on:** one line to the prayer rope itself, since someone
-   who looks for its song is one step from praying with it.
+3. **The song's page leads on.** Opened on a phone the same day, it has no link of its
+   own, only the menus: our most visited page from Google is a dead end. One line to
+   the prayer rope itself, since someone who looks for its song is one step from
+   praying with it, and one to get the app.
 4. **The risk:** nearly all of this rests on one contemporary song that is not ours.
    If its holder asks for it to be taken down, it goes with it. The old hymns are the
    answer to that as well.
