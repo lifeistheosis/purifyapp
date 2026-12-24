@@ -11,7 +11,7 @@ The website takes each part as it is done; the apps get them all together (`v2.1
 - **2.1, Your Church.** Twenty-four Churches and their readings, the new calendar, 30 saints, the prayers in modern English, a lighter app. Left to build: "Come with me on Sunday".
 - **2.2, Listen.** The Bible, the saints, history, the councils and theology read aloud in two voices. The daily ten minutes. The Gospels in Lent, by 15 March 2027. Bedtime saints and their animals. The music players' movement. In the car.
 - **2.3, The Reading Room.** One reading screen. Words that open a card. Questions at the end of a book, with a month of Plus. Orthodox and Catholic, Orthodox and Protestant, side by side.
-- **2.4, Pray Together.** Open to everyone. The nine o'clock prayer. Name days of the people you love. Cards to share.
+- **2.4, Pray Together.** The prayer campaigns, fully revamped (his word, 2026-12-24; `his-notes.md`, 49). Open to everyone. The nine o'clock prayer. Name days of the people you love. Cards to share.
 - **2.5, The new look.** Every section redrawn. A front page that opens on the day and follows the seasons. A better welcome. The life of Christ. Designs to choose from.
 - **In all five together:** 50 saints, 10 chants, 10 history stories, 10 prayers.
 
