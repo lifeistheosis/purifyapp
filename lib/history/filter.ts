@@ -47,7 +47,10 @@ export function matchesQuery(e: HistoryEventMeta, query: string): boolean {
   ]
     .join(" ")
     .toLowerCase();
-  return q.split(/\s+/).every((term) => hay.includes(term));
+  // "Saint Constantine" is written "St. Constantine": the title is passed over, unless it is all that was typed.
+  const terms = q.split(/\s+/);
+  const named = terms.filter((term) => !/^(?:sts?|saints?)\.?$/.test(term));
+  return (named.length ? named : terms).every((term) => hay.includes(term));
 }
 
 export function applyFilters(

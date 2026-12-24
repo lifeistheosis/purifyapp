@@ -44,6 +44,11 @@ export type SearchItem = {
    */
   picture?: string;
   /**
+   * For a saint: how much the Church keeps him, so that of several with one
+   * name the one a reader means comes first (./standing.ts).
+   */
+  standing?: number;
+  /**
    * A line on what the row is, longer than the sublabel: a theology study's
    * summary, a dictionary word's definition. Merged in on the device from
    * the theology library's own list (./engine.ts, mergeIndex), and searched

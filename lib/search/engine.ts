@@ -25,7 +25,7 @@
 // in Everything grouped by the list's own groups, three of each; behind a
 // door grouped by its kinds. When nothing answers, a near spelling.
 
-import { normalize } from "./match";
+import { findable, normalize, ranked, type Findable } from "./match";
 import {
   DOOR_KINDS,
   DOORS,
@@ -35,6 +35,7 @@ import {
   type KindId,
 } from "./places";
 import { GROUP_ORDER, type SearchGroup, type SearchItem } from "./types";
+import { pastTitle, wordsOf } from "./words";
 
 /** The theology library's own kinds, as app/theology-search.json writes them. */
 export type TheologySectionName = "Doctrine" | "Topics" | "Heresies" | "Apologetics" | "Councils" | "Fathers";
@@ -169,40 +170,16 @@ export function behind(rows: readonly SearchRow[], door: DoorId, kind: KindId | 
   return rows.filter((r) => inDoor(r, door) && (!kind || kindIn(r, door) === kind));
 }
 
-/** A row ready to be searched: its name and everything findable in it, folded once. */
-export type Prepared = { row: SearchRow; name: string; hay: string };
+/** A row ready to be searched (./match.ts, findable). */
+export type Prepared = Findable & { row: SearchRow };
 
 export function prepare(rows: readonly SearchRow[]): Prepared[] {
-  return rows.map((row) => ({
-    row,
-    name: normalize(row.label),
-    hay: normalize(`${row.label} ${row.sublabel ?? ""} ${row.keywords ?? ""} ${row.line ?? ""}`),
-  }));
+  return rows.map((row) => ({ row, ...findable(row) }));
 }
 
-/**
- * Every row the words find, best first, then by name: the name beginning
- * with them, then a word of the name beginning with them (in any script),
- * then the name holding them, then anything else on the row holding them.
- * The same order lib/search/match.ts gives, without its limit, since the
- * doors count everything found.
- */
+/** Every row the words find, best first, then by name (./match.ts, ranked), with no limit: the doors count them all. */
 export function rank(prepared: readonly Prepared[], query: string): SearchRow[] {
-  const q = normalize(query.trim());
-  if (!q) return [];
-  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const wordStart = new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped}`, "u");
-  const scored: { row: SearchRow; s: number }[] = [];
-  for (const p of prepared) {
-    let s = -1;
-    if (p.name.startsWith(q)) s = 0;
-    else if (wordStart.test(p.name)) s = 1;
-    else if (p.name.includes(q)) s = 2;
-    else if (p.hay.includes(q)) s = 3;
-    if (s >= 0) scored.push({ row: p.row, s });
-  }
-  scored.sort((a, b) => a.s - b.s || a.row.label.localeCompare(b.row.label));
-  return scored.map((x) => x.row);
+  return ranked(prepared, query);
 }
 
 /**
@@ -340,19 +317,27 @@ export function hitParts(text: string, query: string): { text: string; hit: bool
     folded += f;
     i += ch.length;
   }
+  const spans: { at: number; length: number }[] = [];
+  const light = (w: string, wordsOnly: boolean) => {
+    for (let at = folded.indexOf(w); at >= 0; at = folded.indexOf(w, at + w.length)) {
+      if (!wordsOnly || at === 0 || !/[\p{L}\p{N}]/u.test(folded[at - 1])) spans.push({ at, length: w.length });
+    }
+  };
+  light(q, false);
+  // Found by its words and not by its letters ("saint nicholas" in "St. Nicholas"): each word is lit where it begins one.
+  if (!spans.length) for (const w of pastTitle(wordsOf(query))) light(w, true);
+  spans.sort((a, b) => a.at - b.at);
   const parts: { text: string; hit: boolean }[] = [];
   let cursor = 0;
-  let at = folded.indexOf(q);
-  while (at >= 0) {
-    const start = from[at];
-    const lastFolded = at + q.length - 1;
+  for (const { at, length } of spans) {
+    const start = Math.max(cursor, from[at]);
+    const lastFolded = at + length - 1;
     const lastStart = from[lastFolded];
     const lastCp = text.codePointAt(lastStart) ?? 0;
     const end = lastStart + String.fromCodePoint(lastCp).length;
     if (start > cursor) parts.push({ text: text.slice(cursor, start), hit: false });
     if (end > start) parts.push({ text: text.slice(start, end), hit: true });
     cursor = Math.max(cursor, end);
-    at = folded.indexOf(q, at + q.length);
   }
   if (cursor < text.length) parts.push({ text: text.slice(cursor), hit: false });
   return parts.length ? parts : [{ text, hit: false }];

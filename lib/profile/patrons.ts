@@ -23,6 +23,7 @@
 import profiledSaints from "@/data/calendar/profiled-saints.json";
 import type { SaintBrief } from "@/lib/saints/brief";
 import { KNOWN_FORMS } from "@/lib/saints/nameForms";
+import { everyWord, nameTyped, pastTitle, wordsOf } from "@/lib/search/words";
 import { filterItems, fold } from "@/lib/ui/listbox";
 
 export type Patron = {
@@ -149,12 +150,23 @@ export function patronFor(slug: string | null | undefined, named?: string | null
  * (lib/ui/listbox.ts, filterItems). Those whose own name begins with the words
  * typed come first, so "john" opens on the Apostle and the Forerunner, not on
  * Sts. Alexander, John and Paul; each part keeps the list's own order.
+ *
+ * Every row here is a saint, so a title typed before the name says nothing
+ * more: "st james", "St. James" and "Saint James" all ask for James, who is
+ * written "Holy Apostle James". When the line is in no name as it stands, the
+ * saints whose name, known forms or epithet hold every word of it: "St. James
+ * the brother of the Lord", "James the Just" (lib/search/words.ts).
  */
 export function findPatrons(list: readonly Patron[], query: string): Patron[] {
-  const q = fold(query.trim());
+  const name = nameTyped(query);
+  const q = fold(name);
   if (!q) return [...list];
-  const kept = new Set(filterItems(list.map((p) => ({ slug: p.slug, label: p.name, terms: p.terms })), query).map((it) => it.slug));
+  const kept = new Set(filterItems(list.map((p) => ({ slug: p.slug, label: p.name, terms: p.terms })), name).map((it) => it.slug));
   const hits = list.filter((p) => kept.has(p.slug));
+  if (!hits.length) {
+    const typed = pastTitle(wordsOf(query));
+    return list.filter((p) => everyWord(typed, wordsOf(`${p.name} ${p.terms} ${BY_SLUG.get(p.slug)?.epithet ?? ""}`)));
+  }
   const first = hits.filter((p) => fold(p.own).startsWith(q));
   return [...first, ...hits.filter((p) => !first.includes(p))];
 }

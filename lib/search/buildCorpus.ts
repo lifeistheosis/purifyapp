@@ -34,6 +34,7 @@ import { chantTitleKey, kindKey } from "@/lib/chants/names";
 import { walkthroughsEnabled } from "@/lib/walkthroughs/flags";
 import { shopEnabled } from "@/lib/shop/flags";
 import en from "@/lib/i18n/messages/en.json";
+import { standingOf } from "./standing";
 import type { SearchItem } from "./types";
 
 export type { SearchItem, SearchGroup } from "./types";
@@ -170,6 +171,8 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     });
   }
 
+  const worksOf = new Map<string, number>();
+  for (const w of allWorks()) worksOf.set(w.saintSlug, (worksOf.get(w.saintSlug) ?? 0) + 1);
   for (const s of SAINTS) {
     items.push({
       id: `saint-${s.slug}`,
@@ -181,6 +184,7 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
       // The icon the saint's own page shows, so the search can draw the
       // saint by the face in it (1.8, r3-12: "the saints by their faces").
       ...(s.iconUrl ? { picture: s.iconUrl } : {}),
+      standing: standingOf(s, worksOf.get(s.slug) ?? 0),
     });
   }
 
