@@ -13,3 +13,41 @@ What build 116 carries that build 115 did not: the prayer rope's page holds stil
 that finds a saint however his title is typed; Listen on the day's own verses from their first word; whatever opens on a
 page is seen; a priest's welcome; "Come with me on Sunday" on Find a parish; January's verses of the day; the 2.1 note as
 2.1 now stands.
+
+## On GitHub Actions
+
+Run 51661379551 (`gate/build-116`, the tree `4ddaaeeee`): one export and 80 jobs, 20 at a time, from 20:26 UTC on
+2026-12-24.
+
+- **The tap walk**: English, 137 screens and 2,939 controls, none failed; Arabic, the same screens, none failed.
+- **The guard walk and the light pass**: 137 screens in each language and each light, nothing failed.
+- **The export walk**: 2,125 checks passed, 8 failed (C to F).
+- **The motion walk, motion on**: 1,501 controls; 6 notes (B and G). **Motion reduced**: 578 controls; the changes his
+  ruling of 2026-11-13 has a reduced page make at once, as Gates 2.1-3 and 2.1-4 read them, and nothing new.
+- **A sound or a track playing**: one or two of twenty tab switches cut at the foot, another pair each time (Gate
+  2.1-4's I, the machine's timing).
+- **The rope's page** (new here): still on seven phones in five languages, alone, with the player and up close; 21
+  failed under each of two themes (A).
+- **The unit tests, whole** (new here): 18,341 passed; three failed (H).
+
+### Found
+
+- **A. With a theme on, the rope's page still slid** (every theme that draws a picture at the foot, 13 of the 15): the
+  room they keep for that picture, 256px and more, lay under the page although the picture stands down there. **Mended**
+  (`b5dea510e`): the page's own rule outweighs it. Held by `lib/prayers/__tests__/ropeBack.test.ts`, and by the walk under
+  two themes.
+- **B. The rope jumped into place as its page came in** (`/prayers/`, "Prayer rope"): its line was measured a frame after
+  the first drawing, so the band of the hand's light stood at the middle and then rose 126px to the count. **Mended**
+  (`bd32bfa64`): measured before the page is painted.
+- **C. Pentecost not sharp at its prayer page's head** (360 and 390px): as in Gate 2.1-4, E. Named to him again.
+  Commons has the same icon 800 pixels wide against our 595; it refused more questions that evening. Before the stores.
+- **D. A reading of the day opened from the search, "0 in the walk"**: the check read the day's walk under its old name
+  (`purify:readings.flow`); 556ceac6f keeps it under `purify:readings.walk`. The app was right (2 in the walk, at the
+  first). The check is corrected.
+- **E. The Fall of Constantinople's sixth depth map** asked for late on the runner: walked again here, all six.
+- **F. Run on the runner alone**: sections 21, 32, 33 and 57, as in Gate 2.1-4.
+- **G. The walk's timing, passing alone on the gate's own export**: What's new's "Expand all", the Acts plan's "Every day
+  of the plan", Prayers' "The Hours", and the pricing page's two buttons.
+- **H. Three tests, not the app**: a shop test read a line that now asks the page's own answer first (corrected); one
+  read our git history, which a fresh copy lacks, and one a file Capacitor makes at build time (both stand on any machine
+  now).
