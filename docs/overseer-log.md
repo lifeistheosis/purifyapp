@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-24
 
+- 17:38 · Ven · Noted: a leaderboard of the apps in our niche, in the admin (note 36), with a first look at our places on the App Store.
 - 17:34 · Ven · Named: **the Herald system** (Herald outline, Herald notifier), and to be upgraded (note 35).
 - 17:18 · Ven · Asked for a name for all that tells readers what is new in an update (note 34); "the Herald" suggested, his choice awaited.
 - 16:31 · Ven · "now continue taking notes": back to notes only. The two ideas are notes 32 and 33; the six website fixes still wait on his "put it live".
