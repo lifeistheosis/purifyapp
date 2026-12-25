@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-25
 
+- 22:56 · Ven, in the old chat · "vertical line bug here", and a glow round the circle and line of every chat that is on. Both on his page.
 - 22:56 · Overseer · A fresh chat took over from "v2.1", at his yes of the same day. His page is published from it, so his comments and answers wake it; no answer was tapped yet. The seven sections are at work.
 - 22:43 · Ven · "just add a button to open the image up full screen", with a cross, and yes, maybe and no. Done on his page.
 - 22:35 · Ven · "yes to all": the six additions with before and after, and the seven sections at once. Rules, cards and limit set the same evening.

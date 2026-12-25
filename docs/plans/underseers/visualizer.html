@@ -961,6 +961,18 @@ body {
 .lines { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
 .lines path { fill: none; stroke: var(--k-line-strong); stroke-width: 1.25px; transition: stroke 260ms ease, opacity 260ms ease; }
 .lines path.lit { stroke: var(--k-ink-3); stroke-width: 1.5px; }
+/* The line of what is at work: a soft shine, and a light that runs up it. */
+.lines .glow path { stroke: var(--k-ink); stroke-width: 7px; opacity: 0.12; transition: none; }
+.lines .glow .tail, .lines .glow .beam { opacity: 0; stroke-width: 2.25px; }
+.moves .lines .glow .halo { animation: shimmer 2.4s ease-in-out infinite; }
+.moves .lines .glow .tail { opacity: 0.4; stroke-dasharray: 0.38 1.5; animation: run-tail var(--run) linear infinite; }
+.moves .lines .glow .beam { opacity: 1; stroke-dasharray: 0.14 1.5; animation: run-head var(--run) linear infinite; }
+.moves .lines .glow.short .tail { display: none; }
+.moves .lines .glow.short .beam { stroke-dasharray: none; animation: shimmer-line 2.4s ease-in-out infinite; }
+@keyframes shimmer { 0%, 100% { opacity: 0.07; } 50% { opacity: 0.24; } }
+@keyframes shimmer-line { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes run-tail { from { stroke-dashoffset: 0.38; } to { stroke-dashoffset: -1; } }
+@keyframes run-head { from { stroke-dashoffset: 0.14; } to { stroke-dashoffset: -1.24; } }
 .lines.asked path { opacity: 0.45; }
 .lines.asked path.hot { opacity: 1; stroke: var(--k-ink); }
 .lights, .ghosts { position: absolute; inset: 0; pointer-events: none; }
@@ -1024,6 +1036,10 @@ body {
 .dot svg { display: block; width: 20px; height: 20px; transform: rotate(-90deg); }
 .dot circle { fill: none; stroke-width: 2.5; stroke: var(--k-line-strong); transition: stroke var(--k-duration-base) ease; }
 .dot circle.on { stroke: var(--k-ink); }
+/* A chat at work: a light goes round its circle, and the circle glows, over and over. */
+.works-chat > .dot::before, .works-chat > .dot::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.works-chat > .dot::before { inset: -5px; background: conic-gradient(from 0deg, transparent 0 42%, var(--k-ink) 96%, transparent 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
+.works-chat > .dot::after { inset: -15px; background: radial-gradient(closest-side, transparent 52%, color-mix(in srgb, var(--k-ink) 44%, transparent) 61%, transparent 100%); opacity: 0.6; }
 .needs > .dot::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--k-ink); }
 
 .foot { margin: 30px auto 0; text-align: center; font-size: 13px; line-height: 19px; color: var(--k-ink-3); }
@@ -1192,6 +1208,13 @@ body {
 .moves .sheet.going::backdrop { animation: undim 240ms ease-in forwards; }
 @keyframes dim { from { opacity: 0; } }
 @keyframes undim { to { opacity: 0; } }
+/* The glow of what is at work, without end. */
+.works > .ring::before { content: ""; position: absolute; inset: -31%; border-radius: 50%; pointer-events: none; box-shadow: none; background: radial-gradient(closest-side, transparent 60%, color-mix(in srgb, var(--k-ink) 34%, transparent) 65%, transparent 100%); opacity: 0.5; }
+.moves .works-chat > .dot::before { animation: round 2.4s linear infinite; }
+.moves .works-chat > .dot::after, .moves .works > .ring::before { animation: halo 2.4s ease-in-out infinite; }
+.moves .works > .ring::after { animation-duration: 2.4s; }
+.moves .works.needs > .ring::before { inset: -31%; box-shadow: none; animation: halo 2.4s ease-in-out infinite; }
+@keyframes halo { 0%, 100% { opacity: 0.3; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.05); } }
 </style>
 </head>
 <body>
@@ -1343,11 +1366,12 @@ body {
 
   function how(section) {
     const b = board();
-    const chats = b.chats.filter((c) => c.section === section.id && open(c));
+    /* Those at work, or waiting on him, stand first, so a line that glows never runs past a quiet one. */
+    const chats = b.chats.filter((c) => c.section === section.id && open(c)).sort((x, y) => (x.state === "open") - (y.state === "open"));
     const asks = b.asks.filter((a) => a.section === section.id);
     return { chats, asks, works: chats.some(working), many: chats.filter(working).length, stuck: chats.some(stuck), needs: asks.length > 0 || chats.some((c) => c.state === "needs") };
   }
-  const chatEnd = (c) => (c.state === "needs" ? "Your yes" : c.state === "open" ? "Open, quiet" : quietFor(c) ? `No word, ${since(c.at).replace(" ago", "")}` : [DOING[Math.min(c.step, 4)], c.effort].filter(Boolean).join(tight ? "\n" : " · "));
+  const chatEnd = (c) => (c.state === "needs" ? "Your yes" : c.state === "open" ? "Open, quiet" : quietFor(c) ? `No word, ${since(c.at).replace(" ago", "")}` : [DOING[Math.min(c.step, 4)], c.effort && c.effort[0].toUpperCase() + c.effort.slice(1)].filter(Boolean).join(tight ? "\n" : " · "));
   /* On a narrow computer window the step and its effort stand on two lines. */
   let tight = false;
   const fit = () => { const t = wide.matches && $("sections").clientWidth < 1170; if (t === tight) return false; tight = t; tree.classList.toggle("tight", t); return true; };
@@ -1569,7 +1593,7 @@ body {
   }
 
   /* ── The lines, drawn from where things stand at this moment, so they stay fast to rings that move ── */
-  const drawn = new Map(); let ways = [], until = 0, ticking = false, running = [];
+  const drawn = new Map(); let until = 0, ticking = false, running = [];
   function lines(entrance) {
     if (view !== "now" || !tree.clientWidth) return;
     const box = tree.getBoundingClientRect(), spot = (e) => { const r = e.getBoundingClientRect(); return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, t: r.top - box.top, b: r.bottom - box.top, l: r.left - box.left, r: r.right - box.left }; };
@@ -1577,18 +1601,16 @@ body {
     /* Read everything first, then write. */
     const fan = wide.matches, o = spot(overRing), fx = (n) => Math.round(n * 10) / 10;
     const goals = [...tree.querySelectorAll(".goal")].map((e) => ({ id: e.dataset.key, p: spot(e.querySelector(".at")) }));
-    const secs = [...tree.querySelectorAll(".sec")].map((s) => { const ring = s.querySelector(".ring"); return { id: s.dataset.k, ring, p: spot(ring), foot: spot(s.querySelector(".sect .end")).b, chats: [...s.querySelectorAll(".chat")].map((c) => ({ id: c.dataset.key, busy: c.classList.contains("works-chat"), d: spot(c.querySelector(".dot")), foot: spot(c.querySelector(".end")).b })) }; });
-    const want = []; ways = [];
+    const secs = [...tree.querySelectorAll(".sec")].map((s) => { const ring = s.querySelector(".ring"); return { id: s.dataset.k, ring, p: spot(ring), foot: spot(s.querySelector(".sect")).b, chats: [...s.querySelectorAll(".chat")].map((c) => ({ id: c.dataset.key, busy: c.classList.contains("works-chat"), d: spot(c.querySelector(".dot")), foot: spot(c).b })) }; });
+    const want = [];
     const overBusy = tree.querySelector(".over").classList.contains("works"), busy = secs.filter((s) => s.chats.some((c) => c.busy));
     if (fan) {
       goals.forEach((g, i) => { const m = (g.p.b + o.t) / 2; want.push([`g:${g.id}`, `M${fx(o.x)} ${fx(o.t)}C${fx(o.x)} ${fx(m)} ${fx(g.p.x)} ${fx(m)} ${fx(g.p.x)} ${fx(g.p.b + 4)}`, i === 0 && (busy.length > 0 || overBusy), 1]); });
       for (const s of secs) {
         const m = (o.b + s.p.t) / 2, lit = s.chats.map((c) => c.busy).lastIndexOf(true); let from = s.foot + 7;
         want.push([`s:${s.id}`, `M${fx(s.p.x)} ${fx(s.p.t)}C${fx(s.p.x)} ${fx(m)} ${fx(o.x)} ${fx(m)} ${fx(o.x)} ${fx(o.b)}`, lit >= 0, -1]);
-        s.chats.forEach((c, i) => { want.push([`c:${c.id}`, `M${fx(c.d.x)} ${fx(c.d.t - 3)}V${fx(from)}`, i <= lit, -1]); from = c.foot + 7; });
-        if (lit >= 0) ways.push({ ids: [...s.chats.slice(0, lit + 1).map((c) => `c:${c.id}`).reverse(), `s:${s.id}`, goals[0] && `g:${goals[0].id}`].filter(Boolean), at: [[lit + 1, s.ring], [lit + 2, overRing]] });
+        s.chats.forEach((c, i) => { want.push([`c:${c.id}`, `M${fx(c.d.x)} ${fx(c.d.t - (c.busy ? 7 : 3))}V${fx(from)}`, i <= lit, -1]); from = c.foot + 7; });
       }
-      if (!busy.length && overBusy && goals[0]) ways.push({ ids: [`g:${goals[0].id}`], at: [[0, overRing]] });
       const level = (id, y) => { $(id).style.top = `${fx(y - 9)}px`; };
       if (goals[0]) level("l-goals", goals[0].p.t - 52); if (secs[0]) level("l-secs", secs[0].p.y);
       const c1 = secs.flatMap((s) => s.chats)[0]; $("l-chats").hidden = !c1; if (c1) level("l-chats", c1.d.y);
@@ -1597,11 +1619,10 @@ body {
       for (const s of secs) { low = Math.max(low, s.p.y); for (const c of s.chats) { low = Math.max(low, c.d.y - r); if (c.busy) lit = Math.max(lit ?? 0, c.d.y - r); } }
       want.push(["spine", `M${fx(o.x)} ${fx(low)}V${fx(first)}`, false, -1]); if (lit !== null) want.push(["lit", `M${fx(o.x)} ${fx(lit)}V${fx(first)}`, true, -1]);
       for (const s of secs) {
-        for (const c of s.chats) { const dir = c.d.x > o.x ? 1 : -1; want.push([`c:${c.id}`, `M${fx(dir > 0 ? c.d.l - 4 : c.d.r + 4)} ${fx(c.d.y)}H${fx(o.x + dir * r)}Q${fx(o.x)} ${fx(c.d.y)} ${fx(o.x)} ${fx(c.d.y - r)}`, c.busy, -1]); }
-        const c = s.chats.filter((x) => x.busy).pop(); if (c) ways.push({ ids: [`c:${c.id}`], then: [o.x, c.d.y - r, first], pass: [[s.p.y, s.ring], [o.y, overRing]] });
+        for (const c of s.chats) { const dir = c.d.x > o.x ? 1 : -1; want.push([`c:${c.id}`, `M${fx(dir > 0 ? c.d.l - (c.busy ? 7 : 4) : c.d.r + (c.busy ? 7 : 4))} ${fx(c.d.y)}H${fx(o.x + dir * r)}Q${fx(o.x)} ${fx(c.d.y)} ${fx(o.x)} ${fx(c.d.y - r)}`, c.busy, -1]); }
       }
-      if (!busy.length && overBusy) ways.push({ ids: [], then: [o.x, o.t, first], pass: [[o.t, overRing]] });
     }
+    glow(want);
     const used = new Set();
     for (const [id, d, lit, way] of want) {
       used.add(id); let p = drawn.get(id); const fresh = !p;
@@ -1611,12 +1632,24 @@ body {
     }
     for (const [id, p] of drawn) if (!used.has(id)) { drawn.delete(id); if (moves()) p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }).finished.finally(() => p.remove()); else p.remove(); }
   }
+  /* What is at work glows without end: its line shines softly, and a light runs up it, from the chat to the goal. */
+  const glows = new Map(), part = (tag) => document.createElementNS("http://www.w3.org/2000/svg", tag);
+  function glow(want) {
+    const on = new Set();
+    for (const [id, d, lit] of want) {
+      if (!lit) continue; on.add(id); let g = glows.get(id);
+      if (!g) { g = part("g"); g.setAttribute("class", "glow"); for (const cls of ["halo", "tail", "beam"]) { const p = part("path"); p.setAttribute("class", cls); p.setAttribute("pathLength", "1"); g.append(p); } glows.set(id, g); svg.append(g); }
+      if (g.dataset.d === d) continue; g.dataset.d = d; for (const p of g.children) p.setAttribute("d", d);
+      const n = g.firstChild.getTotalLength(); g.classList.toggle("short", n < 80); g.style.setProperty("--run", `${Math.max(2.4, n / 170).toFixed(2)}s`);
+    }
+    for (const [id, g] of glows) if (!on.has(id)) { glows.delete(id); g.remove(); }
+  }
   function follow(ms, entrance) {
     quietLights(); until = Math.max(until, performance.now() + ms); lines(entrance); if (ticking) return; ticking = true;
     const tick = () => { lines(); if (performance.now() < until) requestAnimationFrame(tick); else { ticking = false; shine(); } }; requestAnimationFrame(tick);
   }
 
-  /* ── The lights: one for each section at work, evenly apart, up to the goal; a ring answers as one goes by ── */
+  /* ── A light for a report that has just come in ── */
   function quietLights() { running.forEach((a) => a.cancel()); running = []; lights.replaceChildren(); }
   const bit = (cls, why) => { const e = make("span", cls); e.dataset.mockAllow = "mirror"; e.dataset.mockWhy = why; lights.append(e); return e; };
   function trail(way) {
@@ -1630,20 +1663,6 @@ body {
   function shine() {
     quietLights(); if (!moves() || view !== "now") return;
     if (news) { const id = news, first = tree.querySelector(".goal")?.dataset.key, ring = tree.querySelector(`.sect[data-key="${CSS.escape(id)}"] .ring`), over = tree.querySelector(".over .ring"); news = null; herald(id, first, ring, over); }
-    if (!ways.length) return;
-    const all = ways.map(trail).filter((t) => t.pts.length > 1), speed = 150, round = Math.max(6200, Math.max(...all.map((t) => (t.length / speed) * 1000)) + 900), box = tree.getBoundingClientRect();
-    all.forEach((t, i) => {
-      const share = ((t.length / speed) * 1000) / round, delay = 200 + (i * round) / all.length, how = { duration: round, delay, iterations: Infinity, easing: "linear", fill: "backwards" };
-      const frames = t.pts.map((q, k) => ({ transform: `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`, opacity: k === 0 || k === t.pts.length - 1 ? 0 : q.dim ? 0.2 : 1, offset: Math.min(1, (q.at / t.length) * share) }));
-      const soft = Math.min(0.02, share / 8); /* it comes and goes softly at both ends */
-      const a = frames[0], z = frames[frames.length - 1]; frames.splice(1, 0, { ...lerp(t, soft / share, share), opacity: 1 }); frames.splice(frames.length - 1, 0, { ...lerp(t, 1 - soft / share, share), opacity: 1 }); frames.sort((x, y) => x.offset - y.offset); if (z.offset < 1) frames.push({ ...z, offset: 1 }); a.offset = 0;
-      running.push(bit("light", "set by measured pixels, so it stands on its line in either direction").animate(frames, how));
-      for (const [at, ring] of t.marks) {
-        const r = ring.getBoundingClientRect(), e = bit("pulse", "set by measured pixels, around its ring"), w = Math.min(0.94, (at / t.length) * share), n = 900 / round;
-        Object.assign(e.style, { left: `${r.left - box.left}px`, top: `${r.top - box.top}px`, width: `${r.width}px`, height: `${r.height}px` });
-        running.push(e.animate([{ opacity: 0, transform: "scale(1)", offset: 0 }, { opacity: 0, transform: "scale(1)", offset: w }, { opacity: 0.5, transform: "scale(1.04)", offset: Math.min(0.98, w + n * 0.18) }, { opacity: 0, transform: "scale(1.34)", offset: Math.min(0.99, w + n) }, { opacity: 0, transform: "scale(1.34)", offset: 1 }], how));
-      }
-    });
   }
   /* A report has just come in: one brighter light, once, from its section up to the goal. */
   let news = null;
@@ -1655,10 +1674,6 @@ body {
     const frames = t.pts.map((q, k) => ({ transform: `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`, opacity: k === 0 || k === t.pts.length - 1 ? 0 : 1, offset: q.at / t.length }));
     running.push(e.animate(frames, { duration: dur, delay: 120, easing: "ease-in-out", fill: "both" }));
     for (const [at, r] of t.marks) r.animate([{ transform: "scale(1)" }, { transform: "scale(1.09)" }, { transform: "scale(1)" }], { duration: 520, delay: 120 + dur * (at / t.length) * 0.92, easing: EASE });
-  }
-  function lerp(t, part, share) {
-    const want = t.length * part; let k = 1; while (k < t.pts.length - 1 && t.pts[k].at < want) k++; const a = t.pts[k - 1], b = t.pts[k], f = b.at === a.at ? 0 : (want - a.at) / (b.at - a.at);
-    return { transform: `translate(${(a.x + (b.x - a.x) * f).toFixed(1)}px, ${(a.y + (b.y - a.y) * f).toFixed(1)}px)`, offset: part * share };
   }
 
   /* ── One thing open at a time ── */
@@ -1722,7 +1737,7 @@ body {
       if (s.rules?.length) out.push(make("h3", "", "Its own rules"), list(s.rules));
     } else {
       const c = b.chats.find((x) => x.id === key); if (!c) return;
-      out.push(head(c.name, [nameOf(c.section), c.effort && `${c.effort} effort`, c.at && since(c.at)].filter(Boolean).join(" · ")), make("p", "words", c.doing || ""));
+      out.push(head(c.name, [nameOf(c.section), c.effort && `${c.effort[0].toUpperCase() + c.effort.slice(1)} effort`, c.at && since(c.at)].filter(Boolean).join(" · ")), make("p", "words", c.doing || ""));
       if (c.state !== "open") out.push(make("h3", "", "Where it stands"), steps(STEPS.map((t, i) => ({ t, done: i < c.step, now: i === c.step }))));
       out.push(...go(c.link, "Open the chat"));
     }

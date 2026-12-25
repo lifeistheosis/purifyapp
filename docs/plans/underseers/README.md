@@ -31,7 +31,7 @@ His word, the same evening: "allow clean animations". Each movement says somethi
 | What moves | What it tells him |
 |---|---|
 | The tree grows out from the Overseer as the page opens (down the line on a phone) | Where everything hangs from |
-| One light from each section at work, up its line to the goal; each ring answers as it passes | Who is working, and which way work goes |
+| **Whatever is at work glows without end** (his word, 2026-12-25: "i want whatever chat that is on to have a auto loop glowing animation around its circle and line"): a light goes round its circle, and another runs up its line, from the chat to the goal. A quiet chat stays dark, and stands under the ones at work (`additions/at-work-computer.jpg`) | Who is working, and which way work goes |
 | A ring that waits on him breathes, slowly | Look here first |
 | A chat that starts or ends: its row comes or goes, the rest glide, and the lines stay fast to the rings | What changed since a moment ago |
 | A report: one brighter light, once, from its section | Something was just finished |
@@ -72,6 +72,8 @@ No reader's name, no figure of money or accounts, no key.
 **How an ask carries them** (`asks/<short name>`, beside the fields above): `choices` (`["Yes", "No"]`, which shows as three, or two short names of his options), `look` (`before` and `after`, the ids `upload_asset` gives, with `w` and `h`; `after` alone when the thing is new), `link` with `linkSay`. Both pictures are the same screen at the same size, 780 by 1688 for a phone. His answer lands in `answer` (`say`, `note`, `at`): **the Overseer reads `asks` each time it wakes**, acts on what is answered, then deletes it. Answers also reach the chat when he presses Send. That road, from the page to the chat, is tried with him the first time.
 
 Checked: every tap, drag, note and sheet on two phones and a computer; saved and taken back in the real viewer; the kit's check on six states at 360, 390, 412 and 1032 on every palette. Not seen on his own phone.
+
+**A fault he found the same evening:** a line ran from the top of the page down to a chat. A chat's line started under its section's status, and a section at rest no longer has one. It starts under the whole of what the section says now, and the check that every line stays inside the tree fails on the page before it.
 
 ## The system
 
