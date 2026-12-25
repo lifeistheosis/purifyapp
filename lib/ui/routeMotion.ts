@@ -233,7 +233,7 @@ export function pageOpened(): void {
 
 /**
  * Whether a page being drawn now comes by a page switch, and not as the app or the website starts. Asked at a page's
- * first draw, so that how it arrives is known before it is styled at all (components/nav/RouteFade.tsx, Today). Never
+ * first draw, so that how it arrives is known before it is styled at all (components/nav/RouteFade.tsx). Never
  * asked of markup the server drew: a component asks useTakingOver first (lib/ui/useTakingOver.ts, which says why).
  */
 export function bySwitch(): boolean {

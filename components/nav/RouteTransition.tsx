@@ -111,7 +111,7 @@ export function RouteTransition() {
   const [settled, setSettled] = useState(pathname);
   const changing = !samePage(settled, pathname);
 
-  // A page drawn from here on comes by a switch (components/nav/RouteFade.tsx, Today).
+  // A page drawn from here on comes by a switch (components/nav/RouteFade.tsx, lib/ui/useRowsNow.ts).
   useEffect(() => pageOpened(), []);
 
   useEffect(() => {

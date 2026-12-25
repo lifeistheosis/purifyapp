@@ -1,5 +1,4 @@
 import { MobileHeader } from "@/components/mobile/MobileHeader";
-import { ArrivesWhole } from "@/components/nav/ArrivesWhole";
 import { UpgradeModalProvider } from "@/components/billing/UpgradeModal";
 import { VerseOfDayCard } from "./VerseOfDayCard";
 import { PrayRail } from "./PrayNowCard";
@@ -51,16 +50,14 @@ import { T } from "@/components/i18n/T";
 export function TodayMobileV3() {
   return (
     <UpgradeModalProvider>
-      <ArrivesWhole className="flex flex-col bg-night">
+      {/* Whole, as every page is (2.1, "A page arrives whole" in app/globals.css): Today sits outside the (app) group, so
+          it has no `.route-fade` over it and says so itself. Its parts used to come in one after another, each time it
+          was opened. */}
+      <div data-arrives-whole="" className="flex flex-col bg-night">
         <MobileHeader titleKey="nav.today" />
 
-        {/* `cascade` staggers the direct children below by --stagger-step, so
-            the surface resolves in reading order (greeting, the streak, the
-            day's word, then the rule, then the doors) instead of all at once.
-            `cascade-tight` shortens the step for a screen arriving, and
-            `cascade-rise` adds the few px of upward travel. As the app starts,
-            and then only: brought back by a tab or a step back, Today arrives
-            whole (ArrivesWhole). */}
+        {/* `cascade` is what a later part of the screen comes in by (the welcome's question, RoadCards), and what the
+            rest of the page no longer plays. */}
         <div className="cascade cascade-tight cascade-rise px-5 pt-3 pb-8 md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px]">
           {/* A new reader's step for today, first on the screen while one is
               up (2026-11-22): whole, and its Begin clear of the tab bar. Under
@@ -153,7 +150,7 @@ export function TodayMobileV3() {
               word down. It renders nothing otherwise (lib/widget/tip.ts). */}
           <WidgetTipCard className="mt-6" />
         </div>
-      </ArrivesWhole>
+      </div>
     </UpgradeModalProvider>
   );
 }
