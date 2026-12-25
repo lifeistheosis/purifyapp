@@ -1,0 +1,275 @@
+--- a/docs/plans/underseers/visualizer.html
++++ b/docs/plans/underseers/visualizer.html
+@@ -1122,7 +1122,12 @@
+ 
+ /* ── The sheet: one thing open at a time, up from the foot on a phone, at the side on a computer. ── */
+ .sheet { box-sizing: border-box; width: 100%; max-width: none; max-height: 86vh; max-height: 86dvh; margin: auto 0 0; padding: 20px max(20px, env(safe-area-inset-right, 0px)) calc(26px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 22px 22px 0 0; background: var(--k-card); color: var(--k-ink); box-shadow: 0 0 0 1px var(--k-line), 0 -24px 60px rgb(0 0 0 / 0.4); }
+-.sheet::backdrop { background: rgb(0 0 0 / 0.55); }
++@property --sx { syntax: "<length>"; inherits: true; initial-value: 0px; }
++@property --sy { syntax: "<length>"; inherits: true; initial-value: 0px; }
++@property --rx { syntax: "<length>"; inherits: true; initial-value: 0px; }
++@property --ry { syntax: "<length>"; inherits: true; initial-value: 0px; }
++.moves .sheet { transition: --sx 420ms var(--k-ease-house), --sy 420ms var(--k-ease-house), --rx 420ms var(--k-ease-house), --ry 420ms var(--k-ease-house); }
++.sheet::backdrop { background: radial-gradient(var(--rx) var(--ry) at var(--sx) var(--sy), transparent 58%, rgb(0 0 0 / 0.62) 100%); }
+ .sheet:focus, .sheet:focus-visible { outline: none; }
+ .sheet header { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start; column-gap: 12px; }
+ .sheet h2 { margin: 6px 0 0; font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+@@ -1132,6 +1137,69 @@
+ .shut { display: grid; place-items: center; width: 44px; height: 44px; margin-block: -4px 0; margin-inline: 0 -8px; border: 0; border-radius: 50%; background: none; color: var(--k-ink); cursor: pointer; }
+ .shut svg { width: 22px; height: 22px; }
+ .sheet .k-button { width: 100%; margin-block-start: 26px; }
++/* ── An agent, opened ── */
++.sheet .agent-top { grid-template-columns: 64px minmax(0, 1fr) 44px; column-gap: 18px; align-items: center; }
++.agent-top small, .job > small { display: block; font-size: 13px; line-height: 18px; color: var(--k-ink-3); }
++.sheet .agent-top h2 { margin: 1px 0 0; font-size: 26px; line-height: 32px; }
++.sheet .agent-top .sub { margin: 1px 0 0; }
++.agent-top .shut { align-self: start; }
++.face { display: grid; place-items: center; width: 64px; height: 64px; }
++.face .ring, .face .dot { width: 56px; height: 56px; }
++.face .ring svg { width: 26px; height: 26px; }
++.face .dot { display: grid; place-items: center; background: var(--k-card); }
++.face .dot svg { grid-area: 1 / 1; width: 56px; height: 56px; }
++.face .dot circle { stroke-width: 1; }
++.face .dot svg + svg { width: 23px; height: 23px; transform: none; }
++.face .dot svg + svg circle { stroke: currentColor; stroke-width: 1.6; }
++.holds { margin: 20px 0 0; font-size: 15px; line-height: 22px; color: var(--k-ink-2); }
++.job { margin-block-start: 22px; padding: 20px; border-radius: 22px; background: var(--k-ground); box-shadow: inset 0 0 0 1px var(--k-line); }
++.sheet .job h3 { margin: 4px 0 0; font-size: 20px; line-height: 27px; letter-spacing: -0.01em; text-wrap: balance; }
++.job p { margin: 6px 0 0; font-size: 15px; line-height: 22px; color: var(--k-ink-2); }
++.job .meta { margin-block-start: 18px; font-size: 13px; line-height: 18px; color: var(--k-ink-3); }
++.sheet .job .k-button { margin-block-start: 14px; }
++.path { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 24px -8px 0; padding: 0; list-style: none; }
++.path li { position: relative; display: grid; justify-items: center; row-gap: 9px; font-size: 13px; line-height: 18px; color: var(--k-ink-3); white-space: nowrap; }
++.path i { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--k-line-strong); color: var(--k-ground); }
++.path i svg { width: 14px; height: 14px; }
++.path li + li::before { content: ""; position: absolute; top: 11px; inset-inline: calc(-50% + 16px) calc(50% + 16px); height: 1.5px; border-radius: 1px; background: var(--k-line-strong); }
++.path .been { color: var(--k-ink-2); } .path .been i { background: var(--k-ink); box-shadow: none; }
++.path .been + li::before { background: var(--k-ink-2); }
++.path .now { color: var(--k-ink); font-weight: 600; } .path .now i { box-shadow: inset 0 0 0 2px var(--k-ink); }
++.path .now i::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--k-ink); }
++.path.on .now i::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; background: radial-gradient(closest-side, transparent 52%, color-mix(in srgb, var(--k-ink) 42%, transparent) 60%, transparent 100%); opacity: 0.6; }
++.path.on .now + li::after { content: ""; position: absolute; top: 10.5px; inset-inline: calc(-50% + 16px) calc(50% + 16px); height: 2.5px; border-radius: 2px; opacity: 0; background: linear-gradient(90deg, transparent, var(--k-ink) 60%, transparent) no-repeat 0 0 / 60% 100%; }
++.moves .path.on .now i::before { animation: halo 2.4s ease-in-out infinite; }
++.moves .path.on .now + li::after { opacity: 1; animation: along 1.8s linear infinite; }
++@keyframes along { from { background-position: -160% 0; } to { background-position: 260% 0; } }
++.sheet section > h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 30px 0 4px; font-size: 17px; line-height: 24px; }
++.sheet h3 em { font-style: normal; font-size: 14px; font-weight: 500; color: var(--k-ink-3); }
++.wants ul, .finished ul, .crew { list-style: none; margin: 0; padding: 0; }
++.wants li { padding-block: 14px; } .wants li + li { border-block-start: 1px solid var(--k-line); }
++.wants b { display: block; font-size: 16px; line-height: 22px; font-weight: 600; }
++.wants .ask span { display: block; margin-block-start: 2px; font-size: 15px; line-height: 21px; color: var(--k-ink-2); }
++.wants .ask small { display: block; margin-block-start: 5px; font-size: 13px; line-height: 18px; color: var(--k-ink-3); }
++.wants .pictured { display: grid; grid-template-columns: minmax(0, 1fr) 66px; column-gap: 16px; align-items: start; }
++.wants .pictured > :not(.peek) { grid-column: 1; } .wants .pictured .peek { grid-column: 2; grid-row: 1 / span 2; } .wants .pictured .picks, .wants .pictured .note { grid-column: 1 / -1; }
++.wants .picks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .wants .picks[hidden] { display: none; } .wants .pick { min-width: 0; padding: 0 6px; }
++.peek { position: relative; width: 66px; height: 96px; margin: 2px 0 0; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--k-ground); box-shadow: 0 0 0 1px var(--k-line-strong); cursor: pointer; }
++.peek img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
++.peek i { position: absolute; bottom: 5px; inset-inline-end: 5px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--k-ground); color: var(--k-ink); } .peek svg { width: 13px; height: 13px; }
++.finished li { position: relative; display: grid; grid-template-columns: 9px minmax(0, 1fr) auto; column-gap: 14px; padding-block: 8px; font-size: 15px; line-height: 21px; color: var(--k-ink-2); }
++.finished i { width: 9px; height: 9px; margin-block-start: 6px; border-radius: 50%; background: var(--k-ink-3); }
++.finished li + li::before { content: ""; position: absolute; top: -13px; height: 24px; inset-inline-start: 4px; width: 1px; background: var(--k-line-strong); }
++.finished small { font-size: 13px; line-height: 21px; color: var(--k-ink-3); }
++.then p { margin: 4px 0 0; font-size: 15px; line-height: 22px; color: var(--k-ink-2); }
++.crew button { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 14px; align-items: center; width: 100%; min-height: 50px; padding: 0; border: 0; background: none; color: var(--k-ink); text-align: start; font-family: var(--k-font-sans); cursor: pointer; }
++.crew b { font-size: 15px; line-height: 21px; font-weight: 600; } .crew button > span:last-child { font-size: 13px; line-height: 18px; color: var(--k-ink-3); }
++.crew .needs ~ span:last-child { color: var(--k-ink); font-weight: 600; }
++.mini { display: grid; place-items: center; width: 36px; } .mini .ring { width: 32px; height: 32px; background: var(--k-card); } .mini .ring svg { width: 16px; height: 16px; } .mini.needs .ring { background: var(--k-ink); }
++.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block-start: 18px; }
++.figures button { min-height: 58px; padding: 0; border: 0; background: none; color: var(--k-ink); text-align: start; font-family: var(--k-font-sans); cursor: pointer; }
++.figures b { display: block; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.02em; } .figures small { font-size: 13px; line-height: 18px; color: var(--k-ink-3); }
++.fold { margin-block-start: 26px; border-block-start: 1px solid var(--k-line); }
++.fold summary { display: flex; justify-content: space-between; align-items: center; min-height: 52px; list-style: none; font-size: 15px; line-height: 21px; font-weight: 600; color: var(--k-ink-2); cursor: pointer; } .fold summary::-webkit-details-marker { display: none; }
++.fold svg { width: 20px; height: 20px; } .fold[open] svg { transform: rotate(180deg); } .moves .fold svg { transition: transform 240ms var(--k-ease-house); }
++.fold .plainlist { margin: 0; } .sheet button { font-family: var(--k-font-sans); }
+ .steps li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; column-gap: 12px; align-items: start; padding-block: 7px; font-size: 16px; line-height: 22px; color: var(--k-ink); }
+ .steps small { padding-block-start: 1px; font-size: 13px; line-height: 21px; color: var(--k-ink-3); text-align: end; }
+ .steps .been { color: var(--k-ink-3); }
+@@ -1193,7 +1261,7 @@
+   .has-look.tall .picks { grid-column: 1; grid-row: 2; }
+   .has-look.tall .note { grid-column: 1; grid-row: 3; }
+   .rows .has-look.tall .look { margin-block-start: 4px; }
+-  .sheet { width: 420px; max-height: none; height: 100%; margin-block: 0; margin-inline: auto 0; border-radius: 0; border-start-start-radius: 22px; border-end-start-radius: 22px; padding: 26px 28px 32px; }
++  .sheet { width: 460px; max-height: none; height: 100%; margin-block: 0; margin-inline: auto 0; border-radius: 0; border-start-start-radius: 22px; border-end-start-radius: 22px; padding: 26px 28px 32px; }
+ }
+ 
+ /* Motion: only where the page moves (html.moves), so a device that asks for less stays still. */
+@@ -1287,6 +1355,7 @@
+     seal: '<path d="M12 2.9l2.2 1.6 2.7-.1.9 2.6 2.2 1.6-.8 2.6.8 2.6-2.2 1.6-.9 2.6-2.7-.1L12 21.1l-2.2-1.6-2.7.1-.9-2.6-2.2-1.6.8-2.6-.8-2.6 2.2-1.6.9-2.6 2.7.1z"/><path d="M8.6 12.2l2.3 2.3 4.6-4.7"/>',
+     check: '<path d="M5 12.5l4.4 4.4L19 7.2"/>',
+     close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
++    fold: '<path d="M6 9.5l6 6 6-6"/>',
+     expand: '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
+     slide: '<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>',
+   };
+@@ -1447,7 +1516,7 @@
+     if (same && word === "Maybe" && (drafts.get(id) ?? was.note)) return void document.activeElement?.closest("dialog, li")?.querySelector("textarea")?.focus();
+     a.answer = same ? null : { say: word, at: new Date().toISOString(), ...(word === "Maybe" && drafts.get(id) ? { note: drafts.get(id).trim() } : {}) }; told = ""; render(); if (full.open) bottom(a);
+     if (full.open && a.answer && word !== "Maybe") setTimeout(leave, moves() ? 260 : 120);
+-    if (a.answer?.say === "Maybe") (full.open ? full : $("asks").querySelector(`[data-k="${CSS.escape(id)}"]`))?.querySelector("textarea")?.focus({ preventScroll: false });
++    if (a.answer?.say === "Maybe") (full.open ? full : (sheet.open ? sheet : $("asks")).querySelector(`[data-k="${CSS.escape(id)}"]`))?.querySelector("textarea")?.focus({ preventScroll: false });
+     try { await write(id, a.answer); } catch { a.answer = was; told = "That did not save. Try it once more."; render(); if (full.open) bottom(a); }
+   }
+   const sends = () => ["available", "available_if_summoned", "available_if_opened"].includes(can);
+@@ -1561,7 +1630,7 @@
+     const last = Math.max(...[...b.log, ...b.chats, b.over || {}].map((x) => +new Date(x.at) || 0));
+     put($("fresh"), example ? "Tap anything to look closer." : last > 0 ? `Last report ${since(last)}.` : "Nothing on the board yet.");
+     $("calm").hidden = !less.matches || chosen;
+-    arrange(before);
++    arrange(before); refill();
+   }
+ 
+   /* What stays glides to its new place, what is new comes in, what has gone fades where it stood, and the lines follow. */
+@@ -1682,17 +1751,16 @@
+   function rise() {
+     if (going) { going.cancel(); going = null; sheet.classList.remove("going"); }
+     const was = sheet.open; if (!was) { sheet.showModal(); sheet.focus({ preventScroll: true }); } sheet.scrollTop = 0;
+-    if (!was && moves()) sheet.animate([{ transform: away() }, { transform: "none" }], { duration: 440, easing: EASE });
++    if (!moves()) return; if (!was) sheet.animate([{ transform: away() }, { transform: "none" }], { duration: 440, easing: EASE });
++    [...sheet.children].forEach((c, i) => c.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 400, delay: (was ? 0 : 80) + Math.min(i, 6) * 45, easing: EASE, fill: "backwards" }));
+   }
+   function sink() {
+     if (!sheet.open || going) return; if (!moves()) { sheet.close(); return; }
+     sheet.classList.add("going"); going = sheet.animate([{ transform: "none" }, { transform: away() }], { duration: 240, easing: "cubic-bezier(0.4, 0, 0.9, 0.6)", fill: "forwards" });
+     going.finished.then(() => { sheet.close(); sheet.classList.remove("going"); going.cancel(); going = null; }, () => {});
+   }
+-  function head(name, sub) {
+-    const h = make("header"), t = make("div"), n = make("h2", "", name), x = make("button", "shut"); n.id = "sheet-name"; x.type = "button"; x.setAttribute("aria-label", "Close"); x.append(icon("close")); x.addEventListener("click", sink);
+-    t.append(n, make("p", "sub", sub)); h.append(t, x); return h;
+-  }
++  const cross = () => { const x = make("button", "shut"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.append(icon("close")); x.addEventListener("click", sink); return x; };
++  function head(name, sub) { const h = make("header"), t = make("div"), n = make("h2", "", name); n.id = "sheet-name"; t.append(n, make("p", "sub", sub)); h.append(t, cross()); return h; }
+   const steps = (rows) => { const ul = make("ul", "steps"); ul.append(...rows.map((r) => { const li = make("li", r.done ? "been" : r.now ? "now" : ""), i = make("i"); if (r.done) i.append(icon("check")); li.append(i, make("span", "", r.t)); if (r.end) li.append(make("small", "", r.end)); return li; })); return ul; };
+   const go = (link, words) => { if (!/^https:\/\//.test(link || "")) return []; const a = make("a", "k-button", words); a.href = link; return [a]; };
+   const clockDay = (at) => new Date(at).toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+@@ -1708,7 +1776,76 @@
+     return form;
+   }
+   const usage = () => { const a = make("a", "plain", "Open Settings, Usage"); a.href = "https://claude.ai/new#settings/usage"; return a; };
++
++  /* ── An agent, opened: what it is on, what it wants from him, what it has finished. Its rules are folded away. ── */
++  const PATH = ["Plan", "Build", "Check", "Your yes", "Live"];
++  const effortOf = (c) => (c.effort ? `${c.effort[0].toUpperCase()}${c.effort.slice(1)} effort` : "");
++  const block = (cls, title, count, ...rest) => { const d = make("section", cls), h = make("h3", "", title); if (count) h.append(make("em", "", String(count))); d.append(h, ...rest); return d; };
++  function top(over, name, line, cls, at) { const h = make("header", "agent-top"), t = make("div"), n = make("h2", "", name), f = make("div", `face ${cls}`); n.id = "sheet-name"; f.append(at); t.append(make("small", "", over), n, make("p", "sub", line)); h.append(f, t, cross()); return h; }
++  /* The five steps of a job, as the tree draws them: rings on a line, and a light on the part it is on. */
++  function path(c) {
++    const ol = make("ol", `path${working(c) ? " on" : ""}`), at = Math.min(c.step | 0, 5); ol.setAttribute("aria-label", `Step ${Math.min(at + 1, 5)} of 5: ${PATH[Math.min(at, 4)]}`);
++    PATH.forEach((t, i) => { const li = make("li", i < at ? "been" : i === at ? "now" : ""), dot = make("i"); if (i < at) dot.append(icon("check")); li.append(dot, make("span", "", t)); ol.append(li); }); return ol;
++  }
++  function job(c) {
++    const d = make("section", "job"); d.append(make("small", "", c.state === "needs" ? "Waits for your yes" : c.state === "open" ? "Open, quiet" : stuck(c) ? "Gone quiet" : "Working on"), make("h3", "", c.name), make("p", "", c.doing || ""));
++    if (c.state !== "open") d.append(path(c)); d.append(make("p", "meta", [effortOf(c), c.at && `last word ${since(c.at)}`].filter(Boolean).join(" · ")), ...go(c.link, "Open the chat")); return d;
++  }
++  const line = (link, words) => { const a = make("a", "plain", words); a.href = link; return a; };
++  function wants(asks) {
++    const ul = make("ul"), talk = !example && /^https:\/\//.test(board().over?.link || "") ? board().over.link : "";
++    for (const a of asks) {
++      const li = make("li"), t = make("div", "ask"), l = lookOf(a), box = make("div", "picks"); t.append(make("b", "", a.title), make("span", "", a.say)); if (a.by) t.append(make("small", "", `By ${longDay(a.by)}`)); li.append(t); li.dataset.k = a.id;
++      if (l) { const p = make("button", "peek"), im = make("img"), m = make("i"); p.type = "button"; p.dataset.whole = a.id; p.setAttribute("aria-label", `${a.title}: full screen`); im.src = src(l.after); im.alt = ""; m.append(icon("expand")); p.append(im, m); li.append(p); li.className = "pictured"; }
++      choices(box, a); li.append(box); note(li, a, "panel"); if (/^https:\/\//.test(a.link || "")) li.append(line(a.link, a.linkSay || "Open it")); else if (!wordsOf(a).length && talk) li.append(line(talk, "Say it in the Overseer's chat")); ul.append(li);
++    }
++    return block("wants", "Needs you", asks.length, ul);
++  }
++  function finished(rows) {
++    if (!rows.length) return []; const ul = make("ul"); for (const r of [...rows].sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 4)) { const li = make("li"); li.append(make("i"), make("span", "", r.say), make("small", "", clock(r.at))); ul.append(li); }
++    return [block("finished", "Finished", 0, ul)];
++  }
++  const fold = (title, words) => { const d = make("details", "fold"), m = make("summary", "", title); m.append(icon("fold")); d.append(m, list(words)); return d; };
++  const crew = (rows) => { const ul = make("ul", "crew"); for (const r of rows) { const li = make("li"), n = make("button"); n.type = "button"; n.dataset.open = r.kind; n.dataset.key = r.key; const f = make("span", `mini ${r.cls}`); f.append(r.at); n.append(f, make("b", "", r.name), make("span", "", r.end)); li.append(n); ul.append(li); } return ul; };
++  const small = (c) => { const at = stepRing(); at.querySelectorAll("circle").forEach((a, i) => a.classList.toggle("on", i < (c.step | 0))); return at; };
++  const chatFace = (c) => [working(c) && "works-chat", c.state === "needs" && "needs"].filter(Boolean).join(" ");
++  function agent(kind, key) {
++    const b = board(), out = [];
++    if (kind === "over") {
++      const on = example || (b.over?.state === "working" && !quietFor(b.over)), work = b.chats.filter(working).length + (!example && on ? 1 : 0), won = b.log.filter((r) => today(r.at)).length;
++      out.push(top("The whole project", "Overseer", on ? "At work" : "Quiet", `over${on ? " works" : ""}`, ringOf("eye")));
++      const d = make("section", "job"), figures = make("div", "figures"); for (const [n, words, to] of [[work, "at work", "now"], [b.asks.length, b.asks.length === 1 ? "needs you" : "need you", "needs-you"], [won, "finished today", "latest"]]) { const f = make("button"); f.type = "button"; f.dataset.view = to; f.append(make("b", "", String(n)), make("small", "", words)); figures.append(f); }
++      d.append(make("small", "", "Right now"), make("h3", "", b.over?.doing || ""), figures, ...(b.over?.at ? [make("p", "meta", `Max effort · last word ${since(b.over.at)}`)] : []), ...go(!example && b.over?.link, "Open the chat")); out.push(d);
++      out.push(block("team", "Its sections", 0, crew(b.sections.map((s) => { const h = how(s); return { kind: "sect", key: s.id, name: s.name, end: h.needs ? "Needs you" : h.stuck ? "Gone quiet" : h.works ? "At work" : "Quiet", cls: [h.works && "works", h.needs && "needs"].filter(Boolean).join(" "), at: ringOf(s.icon) }; }))), ...finished(b.log));
++      out.push(fold("How work comes up", ["A chat does one job, and tells its Underseer in one line.", "An Underseer runs its section by its own rules, and tells the Overseer in one line.", "The Overseer keeps the goals, and tells you."]));
++    } else if (kind === "sect") {
++      const s = b.sections.find((x) => x.id === key); if (!s) return null; const h = how(s), lead = h.chats.find((c) => c.state !== "open"), rest = h.chats.filter((c) => c !== lead);
++      out.push(top("Underseer", s.name, [h.many && (h.many === 1 ? "At work" : `${h.many} at work`), h.stuck && "gone quiet", h.asks.length && plural(h.asks.length, "thing needs you", "things need you")].filter(Boolean).join(" · ") || "Quiet", ["sect", h.works && "works", h.needs && "needs"].filter(Boolean).join(" "), ringOf(s.icon)));
++      if (s.holds) out.push(make("p", "holds", s.holds)); if (lead) out.push(job(lead)); if (h.asks.length) out.push(wants(h.asks));
++      if (rest.length) out.push(block("team", lead ? "Its other chats" : "Its chats", 0, crew(rest.map((c) => ({ kind: "chat", key: c.id, name: c.name, end: chatEnd(c).replace("\n", " · "), cls: chatFace(c), at: small(c) })))));
++      out.push(...finished(b.log.filter((r) => r.section === s.id))); const then = lead ? s.after : s.next; if (then) out.push(block("then", lead ? "After this" : "Next", 0, make("p", "", then)));
++      if (!h.chats.length && !example && /^https:\/\//.test(b.over?.link || "")) out.push(line(b.over.link, "Ask the Overseer to start it")); if (s.rules?.length) out.push(fold("Its own rules", s.rules));
++    } else {
++      const c = b.chats.find((x) => x.id === key); if (!c) return null; const s = b.sections.find((x) => x.id === c.section), at = small(c); at.append(icon(s?.icon || "chat"));
++      out.push(top(`Chat in ${nameOf(c.section)}`, c.name, c.state === "needs" ? "Waits for your yes" : working(c) ? "At work" : stuck(c) ? "Gone quiet" : "Quiet", chatFace(c), at), job(c), ...finished(b.log.filter((r) => r.section === c.section)));
++      if (s) { const h = how(s); out.push(block("team", "Part of", 0, crew([{ kind: "sect", key: s.id, name: s.name, end: h.needs ? "Needs you" : h.works ? "At work" : "Quiet", cls: [h.works && "works", h.needs && "needs"].filter(Boolean).join(" "), at: ringOf(s.icon) }]))); }
++    }
++    return out;
++  }
++  /* What is open stays true while it is open, and what he is typing is never touched. */
++  let opened = null, shows = "";
++  function refill() {
++    if (!sheet.open || going || !opened || !["over", "sect", "chat"].includes(opened.kind)) return; const e = document.activeElement; if (e && sheet.contains(e) && /^(TEXTAREA|INPUT)$/.test(e.tagName)) return;
++    const out = agent(opened.kind, opened.key); if (!out) return sink(); const now = out.map((x) => x.outerHTML).join(""); if (now === shows) return; shows = now;
++    const y = sheet.scrollTop, unfolded = !!sheet.querySelector("details[open]"); sheet.replaceChildren(...out); if (unfolded) { const d = sheet.querySelector("details"); if (d) d.open = true; } sheet.scrollTop = y;
++  }
++  /* On a computer the one he picked stays lit, and the rest steps back. */
++  function light(kind, key) {
++    const n = view === "now" && wide.matches && tree.querySelector(`.node.${kind}[data-key="${CSS.escape(key)}"]`), r = n && (kind === "sect" ? n.closest(".sec") : kind === "over" ? n.querySelector(".ring") : n).getBoundingClientRect(), on = r && r.right < innerWidth - 470;
++    const set = (k, v) => sheet.style.setProperty(k, `${Math.round(v)}px`); if (!on) { set("--rx", 0); set("--ry", 0); return; } set("--sx", r.left + r.width / 2); set("--sy", r.top + r.height / 2); set("--rx", r.width / 2 + 62); set("--ry", r.height / 2 + 62);
++  }
+   function show(kind, key) {
++    opened = { kind, key }; light(kind, key); if (kind === "over" || kind === "sect" || kind === "chat") { const out = agent(kind, key); if (!out) return; shows = out.map((x) => x.outerHTML).join(""); sheet.replaceChildren(...out); return rise(); }
+     const b = board(), out = [];
+     if (kind === "week") {
+       const next = nextStart(b.plan), past = gone(b.plan);
+@@ -1724,27 +1861,15 @@
+       out.push(head(g.name, [g.when, g.day && left(g.day)].filter(Boolean).join(" · ")));
+       if (g.say) out.push(make("p", "words", g.say));
+       if (g.parts?.length) out.push(make("h3", "", `${done(g)} of ${g.parts.length} ready`), steps([...g.parts].sort((x, y) => !!y.done - !!x.done).map((p) => ({ ...p, end: p.done ? "" : [p.who, p.by].filter(Boolean).join(" · ") }))));
+-    } else if (kind === "over") {
+-      out.push(head("Overseer", "The whole project"), make("p", "words", b.over?.doing || ""));
+-      out.push(make("h3", "", "How work comes up"), list(["A chat does one job, and tells its Underseer in one line.", "An Underseer runs its section by its own rules, and tells the Overseer in one line.", "The Overseer keeps the goals, and tells you."]), ...go(!example && b.over?.link, "Open the chat"));
+-    } else if (kind === "sect") {
+-      const s = b.sections.find((x) => x.id === key); if (!s) return; const h = how(s);
+-      out.push(head(s.name, ["Underseer", h.needs ? "needs you" : h.stuck ? "gone quiet" : h.works ? "working" : "quiet"].join(" · ")));
+-      if (s.holds) out.push(make("p", "words", s.holds));
+-      if (h.asks.length) out.push(make("h3", "", "Needs you"), list(h.asks.map((a) => a.title)));
+-      if (h.chats.length) out.push(make("h3", "", "Its chats"), list(h.chats.map((c) => `${c.name} · ${chatEnd(c)}`)));
+-      if (s.next) out.push(make("h3", "", "Next"), list([s.next]));
+-      if (s.rules?.length) out.push(make("h3", "", "Its own rules"), list(s.rules));
+-    } else {
+-      const c = b.chats.find((x) => x.id === key); if (!c) return;
+-      out.push(head(c.name, [nameOf(c.section), c.effort && `${c.effort[0].toUpperCase() + c.effort.slice(1)} effort`, c.at && since(c.at)].filter(Boolean).join(" · ")), make("p", "words", c.doing || ""));
+-      if (c.state !== "open") out.push(make("h3", "", "Where it stands"), steps(STEPS.map((t, i) => ({ t, done: i < c.step, now: i === c.step }))));
+-      out.push(...go(c.link, "Open the chat"));
+     }
+     sheet.replaceChildren(...out); rise();
+   }
+   const list = (words) => { const ul = make("ul", "plainlist"); ul.append(...words.map((w) => make("li", "", w))); return ul; };
+-  sheet.addEventListener("click", (e) => { if (e.target === sheet) sink(); });
++  /* Beside the panel, a click on another agent opens that one, and a click on nothing closes it. */
++  sheet.addEventListener("click", (e) => {
++    if (e.target !== sheet) return; const inside = (r) => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; if (inside(sheet.getBoundingClientRect())) return;
++    const n = view === "now" && [...tree.querySelectorAll(".node")].find((x) => inside(x.getBoundingClientRect())); if (n) show(n.dataset.open, n.dataset.key); else sink();
++  });
+   sheet.addEventListener("cancel", (e) => { e.preventDefault(); sink(); });
+ 
+   /* ── The three views: the white pill slides to the one tapped, and the view comes in from its side ── */
+@@ -1775,10 +1900,10 @@
+   document.addEventListener("click", (e) => {
+     const p = e.target.closest("[data-pick]"); if (p) return void answer(p.dataset.key, p.dataset.pick);
+     if (e.target.closest("#send-go")) return send();
+-    const w = e.target.closest("[data-whole]"); if (w) return whole(w.dataset.whole, w.closest(".side").querySelector(".look"));
++    const w = e.target.closest("[data-whole]"); if (w) return whole(w.dataset.whole, w.closest(".side")?.querySelector(".look") || w);
+     const t = e.target.closest("[data-open],[data-view],[data-example],[data-motion]"); if (!t) return;
+     if (t.dataset.open) show(t.dataset.open, t.dataset.key);
+-    else if (t.dataset.view) { look(t.dataset.view); try { history.replaceState(null, "", `#${view}`); } catch { /* the frame may refuse */ } }
++    else if (t.dataset.view) { if (sheet.contains(t)) sink(); look(t.dataset.view); try { history.replaceState(null, "", `#${view}`); } catch { /* the frame may refuse */ } }
+     else if (t.dataset.example) turn(t.dataset.example === "on");
+     else { chosen = true; try { localStorage.setItem("overseer:motion", "on"); } catch { /* kept for this visit only */ } calm(); shown = false; render(); }
+   });
+@@ -1799,7 +1924,7 @@
+   const resized = new ResizeObserver(settle); resized.observe(tree);
+   wide.addEventListener("change", settle); less.addEventListener("change", () => { calm(); settle(); });
+   document.fonts?.ready?.then(settle); document.addEventListener("visibilitychange", () => { if (!document.hidden) { render(); settle(); } });
+-  setInterval(() => { if (!document.hidden && !sheet.open) render(); }, 60000);
++  setInterval(() => { if (!document.hidden) render(); }, 60000);
+ 
+   /* ── The board itself: kept beside the page, and written by the chats ── */
+   let waiting = 0;
