@@ -1,14 +1,15 @@
 # How the chats run
 
-The older versions, with his words and their reasons: `docs/history/guardrails/`.
+Older versions and the reasons: `docs/history/guardrails/`.
 
 ## The shape
 
 - **Sections.** Each part of the work has one name, one card in `docs/roles/` and one chat at a time.
-- **Short chats.** A section starts a fresh chat after each finished job, its notes saved first. A long chat spends most of its usage reading itself again. Compact only between tasks.
+- **Short chats.** A fresh one after each finished job, its notes saved first: a long one mostly re-reads itself. Compact only between tasks.
 - **The overseer** is his main chat (`docs/roles/overseer.md`).
 - **A builder and a checker.** The chat that builds never approves its own work. A fresh one checks it against the checklist before it goes live or into a build.
-- **The newest Opus at max effort, always:** every chat, every helper, every job. Never set it lower, and never offer to. Neither takes it from the chat that starts it, so name `effort: max` each time. Another model only when he names one.
+- **Model:** the one the overseer runs, locked for every chat and helper. Another only when he names one.
+- **Effort.** The overseer and each underseer (a section's own chat): max, always. Under them: by the job, and named at each start, since it is not passed on. **Medium:** one right answer, which a check proves. **High:** building to an approved plan. **Xhigh:** many parts, or an unknown cause. **Max:** doctrine, Scripture, quotations, money, data, a new design, any final check. In doubt, or after a failed check, one level up.
 - **One at a time**, unless he calls overdrive: then chats run side by side, one per job, until he ends it. Nothing runs on a schedule unless he asked for it.
 
 ## Starting
@@ -47,8 +48,8 @@ Run `git config core.hooksPath .githooks` once on the branch, so the push guard 
 
 ## The push guard
 
-git runs `scripts/push-guard.mjs` before each push: anything private in what it makes public (`scripts/private-check.mjs`), then styles, links, types, lint and the related tests. A push that touches these rules, even alone, runs the test that keeps them strict. Give a push ten minutes. Before each one, take in what the branch has gained (`git pull --rebase`), and never force a push. It refuses `main` unless `PURIFY_ALLOW_MAIN=1` stands before that one command, which is used at his word only. `PURIFY_SKIP_GUARD=1` skips types, lint and tests, never the refusal of `main`, the private check or the check on the apps, and is the overseer's to allow. Never `git push --no-verify`, and never push through the GitHub API.
+git runs `scripts/push-guard.mjs` before each push: anything private in what it makes public (`scripts/private-check.mjs`), then styles, links, types, lint and the related tests. Give a push ten minutes. Before each one, take in what the branch has gained (`git pull --rebase`), and never force a push. It refuses `main` unless `PURIFY_ALLOW_MAIN=1` stands before that one command, which is used at his word only. `PURIFY_SKIP_GUARD=1` skips types, lint and tests, never the refusal of `main`, the private check or the check on the apps, and is the overseer's to allow. Never `git push --no-verify`, and never push through the GitHub API.
 
 ## After each release
 
-Read these rules again and take out what has become history. Close the release's records, start a fresh `docs/NOW.md`, and look through Claude Code's own docs for one or two things worth taking up.
+Read these rules again and take out what has become history. Close its records, start a fresh `docs/NOW.md`, and look in Claude Code's docs for anything worth taking up.
