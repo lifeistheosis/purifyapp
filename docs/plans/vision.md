@@ -8,7 +8,7 @@ Nothing here has a day unless one is written. The details of each line are in th
 
 The website takes each part as it is done; the apps get them all together (`v2.1/talk-2026-12-23.md`).
 
-- **2.1, Your Church.** Twenty-four Churches and their readings, the new calendar, 30 saints, the prayers in modern English, a lighter app, the prayer rope, "Come with me on Sunday", Discover in its own pictures. Finished 2026-12-24; it goes on the website at his "put it live".
+- **2.1, Your Church.** Twenty-four Churches and their readings, the new calendar, 30 saints, the prayers in modern English, a lighter app, the prayer rope, "Come with me on Sunday", Discover in its own pictures, pages that open whole. Finished 2026-12-24; it goes on the website at his "put it live".
 - **2.2, Listen.** The Bible, the saints, history, the councils and theology read aloud in two voices. The daily ten minutes. The Gospels in Lent, by 15 March 2027. Bedtime saints and their animals. The music players' movement. In the car.
 - **2.3, The Reading Room.** One reading screen. Words that open a card. Questions at the end of a book, with a month of Plus. Orthodox and Catholic, Orthodox and Protestant, side by side.
 - **2.4, Pray Together.** The prayer campaigns, fully revamped (his word, 2026-12-24; `his-notes.md`, 49). Open to everyone. The nine o'clock prayer. Name days of the people you love. Cards to share.

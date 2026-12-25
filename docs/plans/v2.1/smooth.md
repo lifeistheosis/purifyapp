@@ -17,6 +17,8 @@ Build 116's own files, filmed frame by frame at a phone's size with the processo
 | The first opening of every page is slow | Pages are readied ahead in idle moments, but **the first tap ended it for the visit** | It goes on by itself once the reader has been still for a second and a half (`lib/nav/readyAhead.ts`) |
 | The screen stands dimmed and still | The phone was doing work that changed nothing (below) | That work is gone |
 
+The same tap on Prayers, at the same moments: ![Before and now](smooth/prayers.webp)
+
 ## The work that changed nothing
 
 Measured on the way from John 1 to John 2, on Saints and on You, slowed four times:

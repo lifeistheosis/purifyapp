@@ -19,6 +19,10 @@ Updated 2026-12-17 about 18:10 UTC by the overseer (session_01VuYTwc1qekL8Gg5GoJ
 - **One branch:** `ccr-07896cf2-bo0afd`. Main is the website and moves only at his word.
 - **A fresh chat reads** CLAUDE.md, this page and `docs/plans/v2.0/SCOPE.md`, then only what its step needs.
 
+## 2.1 now (2026-12-25)
+
+**Finished on the branch, waiting for his "put it live".** The last test build is **117** (`docs/plans/v2.1/build-117.md`): on 116 he said the app feels clunky, and 117 carries the mend (`docs/plans/v2.1/smooth.md`). At his word: 2.1 on the website, then the repository private, then 2.2, Listen.
+
 ## The state (probed 2026-12-08)
 
 - **Stores:** 2.0 on both, from commit `39cdaf15` (`data/release/live-apps.json`). Google Play serves build 111 since 2026-12-07; the App Store serves 2.0, build 40, since 2026-12-08 07:51 UTC (Apple's public lookup; his word the same evening: "just confirmed v2.0 is fully out on ios"). Apple's lookup can answer from a stale cache: it said 1.9 at 20:31 UTC that evening and 2.0 with a cache-buster (`&t=<now>`) at 20:36, so add one before trusting a "not yet".
