@@ -4,7 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-25
 
-- 23:35 · Overseer · Asked Updates for one of its mends early: "We hit a wall" alone, as a patch that fits `main`, for tomorrow's small push (`docs/plans/v2.1/reader-errors/wall-for-main.patch`). The 2.1 push changes every part of the site, so with the mend already live a reader with a page open that day has it load again instead of the wall. If it is not small, it waits for 2.1.
+- 23:33 · Overseer · Asked Updates for one of its mends early: "We hit a wall" alone, as a patch that fits `main`, for tomorrow's small push (`docs/plans/v2.1/reader-errors/wall-for-main.patch`). The 2.1 push changes every part of the site, so with the mend already live a reader with a page open that day has it load again instead of the wall. If it is not small, it waits for 2.1.
 - 23:32 · Updates · Done: the reader-error fixes of 8 December are in 2.1, each tried on its own screen (46354f46). Broken on the live website: a part of the code that does not arrive shows "We hit a wall", and the page does not load itself again. The Overseer saw it on the code: the error screen writes down that it is reloading while it is still being drawn. Next for Updates: his notes 51, 52, 54, then 5, 39 and 2. Needs Ven: nothing.
 - 23:30 · Commentaries · The end of a chapter is drawn and on his page, before and after, with yes, maybe and no (`docs/plans/chapter-end/README.md`). Nothing is built.
 - 23:30 · Overseer · His page sent again from the Overseer's chat, the same file byte for byte as the editor's, so his answers come here. Five sections say what comes after the job in hand.
