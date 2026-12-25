@@ -33,6 +33,8 @@ export function leaves(link: HTMLAnchorElement, event: Pick<MouseEvent, "button"
 /** Hold a link in the page a reader has just tapped to leave it. The bars answer for themselves. */
 export function going(link: HTMLAnchorElement, event: MouseEvent): void {
   goingDone();
+  // Taken already by something that asks first (components/marketing/AppNudge.tsx, which lets go of it too when it is second).
+  if (event.defaultPrevented) return;
   if (!link.closest("[data-route-content]") || !leaves(link, event, window.location)) return;
   held = link;
   link.setAttribute(GOING_ATTR, "");

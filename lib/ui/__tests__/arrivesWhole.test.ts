@@ -145,6 +145,14 @@ describe("the tap is answered at once", () => {
     expect(bar.attrs.has(GOING_ATTR)).toBe(false);
   });
 
+  it("a tap the website's app sheet takes for itself leaves no card held behind it", () => {
+    vi.stubGlobal("window", { location: here });
+    const a = link();
+    going(a, { ...plain, defaultPrevented: true } as MouseEvent);
+    expect(a.attrs.has(GOING_ATTR)).toBe(false);
+    expect(code("components/marketing/AppNudge.tsx")).toMatch(/e\.preventDefault\(\);\s*goingDone\(\);\s*setTarget\(/);
+  });
+
   it("the link is let go of as its page commits, and the sheet says how it looks", () => {
     const route = code("components/nav/RouteTransition.tsx");
     expect(route).toContain("going(link, event);");

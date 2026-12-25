@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { goingDone } from "@/lib/nav/going";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
 import { useDraggableSheet } from "@/lib/ui/useDraggableSheet";
@@ -141,6 +142,8 @@ export function AppNudge() {
       if (url.origin !== window.location.origin) return;
       if (url.pathname === window.location.pathname) return;
       e.preventDefault();
+      // The tap is ours, and no page is coming: the card it fell on is not left held behind the sheet.
+      goingDone();
       setTarget(`${url.pathname}${url.search}${url.hash}`);
     };
     document.addEventListener("click", onClick, true);
