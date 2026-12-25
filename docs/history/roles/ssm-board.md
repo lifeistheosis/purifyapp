@@ -1,6 +1,6 @@
 # Role card: the SSM board
 
-**Model:** Opus 5.5, max effort. **Reads first:** this card, `docs/NOW.md`, its baton.
+**Model:** the newest Opus, max effort. **Reads first:** this card, `docs/NOW.md`, its baton.
 
 **Purpose:** social media and each release's drop. It holds the drop kit's words (docs/plans/v<release>/drop.json and drop.md), the board of posts and videos, and the Vault.
 

@@ -4,12 +4,9 @@ His words, 2026-11-28 about 04:05 UTC: "we have a new major goal. 5k in 3 months
 
 A plan for his yes. Nothing here is built or priced without his word (pricing and terms are his, AGENTS.md "Stop conditions").
 
-## Where it starts (live, `node scripts/owner-report.mjs`, 2026-11-28 04:05 UTC)
+## Where it starts
 
-- **Money in:** MRR $198 from 20 paying members (19 in the digest), $333 revenue in 28 days. That is about $283 net after the stores' 15%. Shop: one order, $35, in 30 days.
-- **Money out:** running costs $347 a month (the typed cost lines, Claude's $200 among them). Plus covers 54% of them. **Purify spends about $60 a month more than it earns.**
-- **The bank:** Mercury shows $0.32, one Google Play payout, in the last 30 days. Where the stores' money lands has to be settled first, or the goal cannot be counted.
-- **Funnel:** 3,639 accounts, 824 new in 30 days but 115 this week (down 40%). 5 trials, and 5 of the 20 members set to end.
+The live figures (income, members, costs, the bank, accounts) go to him in the chat and never stand here: this repository is public (`CLAUDE.md`, "Never write down"). `node scripts/owner-report.mjs` gives them fresh. The month-old ones that stood here came out on 2026-12-25.
 
 ## The arithmetic
 

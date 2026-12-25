@@ -19,6 +19,8 @@ Talked through with him on 2026-12-23 in the overseer's chat, planning only. His
 
 ## First: the harness (his yes to all six, 2026-12-23)
 
+**Begun 2026-12-25, the day he upgraded.** Done: 1 short chats, 2 the cards, 4 a builder and a checker (`docs/roles/checker.md`), 5 max effort, 6 the one-screen board, and the shared rules trimmed (`v2.1/guardrails/README.md`). Left: 3, the checklists as skills, the saint first, and one saint from request to live as the test.
+
 His words: "So when we upgrade, we're going to do a lot of harness work", then "So yes to all, just keep the effort on max as the standard." Nothing here starts before the upgrade and his go; `CLAUDE.md` and `docs/OPERATIONS.md` are changed on the day, not before.
 
 1. **Short chats.** Each section keeps its name and starts a fresh chat after every finished job, its notes saved first. In the overseer's and the Updates chat, about two thirds of the usage went on re-reading their own history. This replaces the rule to keep using the same chats.

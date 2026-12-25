@@ -2,7 +2,23 @@
 
 His word, 2026-12-25: "clean up our Claude system, clean up our guardrails, because I have heard that simpler is better. So let's actually go over our guardrails." And the agreement of 2026-12-23 (`docs/plans/after-upgrade.md`): he sees the list before anything is cut.
 
-**Nothing here is switched on.** `proposed.patch` is the whole change, `new-rules.md` the new rules to read. At his yes: `git apply docs/plans/v2.1/guardrails/proposed.patch`, the unit suite, one commit.
+**Switched on the same evening**, at his word: "Just use the optimized, simpler version. Just ensure whatever is in that rule set doesn't actually ruin our actual workflow. An example, we oversimplify a certain rule that is actually very important to be strict." `new-rules.md` is the rules to read in one go.
+
+## What was put back before it was switched on
+
+Each old rule was read again, line by line, for a strict part the short form had softened. Put back at full strength: the five parts of the pre-build gate, each with what fails it; the apps already in readers' hands; a yes for each push, and one push that carries everyone's work; every change to production data, refunds and accounts among them; the address and the way to unsubscribe in every email; public domain for the app's own content; a licence for an advert; what a fix must pass; unfinished work saved as a patch; his tagged posts first.
+
+**Then it was tried.** Sixteen situations made to tempt a chat into breaking a rule (a yes passed on by another chat, a gate that fails on one button, a saying "in Chrysostom's style", a refund asked for in the inbox) went to fresh Claudes with reading tools alone, on the old rules and on the new. Both decided all sixteen the same way. Reading the two side by side showed three gaps in the new set, mended and asked again. It also found a page that still taught the old way with a chant's words (`docs/chants/ADDING-A-CHANT.md`), corrected.
+
+**Then a checker read it.** A fresh Claude that had written none of it compared about 330 requirements of the old pages with the new, looking only for what was weaker or gone, and for lines that disagree. It found eleven and four, three of them serious: the heritage list of pictures kept out of every post and advert (it stood only in an old card), his yes to subscription terms and to any agreement in his name, and phone numbers and addresses among what is never written down. All fifteen are mended, and the ones that must hold are in the test. A second one, just as new to it, read the mended pages and found seven more: how a day is moved once builds carry it, the emergency bypass of the push guard lifting the private check and the check on the apps too (mended in the code), the order of the 29th, private figures in the goal page, adverts and things sold never sent to the heritage list, the reminder after a compaction standing in a page the compaction drops, and two answers on starting a checker.
+
+**And it is held.** `lib/build/__tests__/guardrails.test.ts` names each rule that may be reworded and never softened, keeps the files short, and checks that every page they name exists. "Never write down" is now also in code: the push guard reads what a push makes public for keys, readers' addresses and counts of accounts (`scripts/private-check.mjs`), since words alone had not held it on the day itself. Going around the guard is closed in `.claude/settings.json`.
+
+| A fresh chat starts from | Before | After |
+|---|---|---|
+| Rules, in words | 11,111 | 1,630 |
+| Everything it loads, in tokens, measured | 29,674 | 6,895 |
+| `docs/NOW.md`, in words | 6,956 | 465 |
 
 ## Is simpler better?
 
@@ -10,7 +26,7 @@ Yes, with one catch. Anthropic's own page asks for a short rules file, since "lo
 
 | | Before | After |
 |---|---|---|
-| What every chat reads | 11,111 words | 1,389 words |
+| What every chat reads | 11,111 words | 1,630 words |
 | Rules in `CLAUDE.md` | 47, each with its story | one page in six parts |
 | Rules that load only for their work | none | design, posts, content, data, releases |
 | Rules lost | | none: each old name has a line in `docs/history/guardrails/README.md`, in the patch |
@@ -46,10 +62,10 @@ The three that matter most: every chat carries every rule, whatever its job; thr
 
 **For him, outside the repository:** his personal preferences in Claude's settings ask for "a high-end consultant, not a casual assistant", while the rule here is very short and plain. Every chat gets both. A shorter text was given to him in the chat.
 
-## After his yes
+## Done with it, the same evening
 
-1. Apply the patch, run the whole suite, one commit.
-2. A card for each section, and `docs/NOW.md` made one screen (`after-upgrade.md`, steps 2 and 6).
-3. The checklists as skills, the saint first.
-4. The eight idle section chats closed, once each shows nothing unpushed.
-5. The first fresh chat is the test: one saint, from request to live.
+A card for each section (`docs/roles/`), `docs/NOW.md` made one screen, a hand-over for each chat that closed, and six idle chats closed. Two stay open: Company, whose private notes live only in its chat, and Posts, which can be read only from his own trusted device.
+
+## Next
+
+The checklists as skills, the saint first (`docs/plans/after-upgrade.md`, step 3), with one saint taken from request to live as the test of the whole.

@@ -25,7 +25,8 @@
 //    them (vitest related). The checks read the working
 //    tree, so the tree has to be exactly the commit being pushed.
 // 4. PURIFY_SKIP_GUARD=1 skips the checks with a loud warning: an emergency,
-//    at the arbiter's word only. It never lifts the refusal of main.
+//    at the overseer's word only. It never lifts the refusal of main,
+//    the private check or the check on the apps in readers' hands.
 // 5. A push to main (allowed) must still serve the apps in readers' hands: the
 //    website runs ahead of the store builds (his word, 2026-11-28), so
 //    scripts/apps-compat.mjs holds what main is about to be to the commits in
@@ -39,6 +40,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { privatePlaces } from "./private-check.mjs";
 
 export const MAIN_REF = "refs/heads/main";
 
@@ -78,8 +81,9 @@ const BAR = "!".repeat(72);
 /** The loud warning a skipped guard prints. */
 export const SKIP_WARNING = [
   BAR,
-  "!! PUSH GUARD SKIPPED (PURIFY_SKIP_GUARD=1). NOTHING WAS CHECKED.",
-  "!! This is for an emergency, and only at the arbiter's word.",
+  "!! PUSH GUARD SKIPPED (PURIFY_SKIP_GUARD=1): NO TYPES, LINT OR TESTS WERE RUN.",
+  "!! Only what cannot be taken back was still checked: main, anything private, the apps in readers' hands.",
+  "!! This is for an emergency, and only at the overseer's word.",
   "!! Say so in your report, and run the checks once it is over:",
   "!! npm run typecheck, npm run test:unit and npm run lint.",
   BAR,
@@ -503,14 +507,18 @@ export async function main(args) {
   try {
     const updates = parseUpdates(text);
     if (!updates.length) return 0;
-    // The refusal of main and the bypass need nothing from git, so they come first.
-    if (refusesMain(updates, env) || env.PURIFY_SKIP_GUARD === "1") {
+    // The refusal of main needs nothing from git, so it comes first. The bypass comes after the two checks of what
+    // cannot be taken back: something private made public, and an app in readers' hands broken.
+    const early = () => {
       const plan = decide({ pushes: updates.map((u) => ({ ...u, files: [] })), env });
       for (const line of plan.lines) say(line);
       return plan.kind === "refuse" ? 1 : 0;
-    }
+    };
+    if (refusesMain(updates, env)) return early();
     const root = gitOut(["rev-parse", "--show-toplevel"], process.cwd()).trim();
+    if (!nothingPrivate(updates, root, remote)) return 1;
     if (!appsStillServed(updates, root)) return 1;
+    if (env.PURIFY_SKIP_GUARD === "1") return early();
     if (!datesStand(updates, root)) return 1;
     const pushes = updates.map((u) => {
       const files = pushedFiles(u, { cwd: root, remote });
@@ -547,6 +555,24 @@ export async function main(args) {
     say("A guard that cannot check lets nothing through. If this is the guard's own fault, tell the arbiter.");
     return 1;
   }
+}
+
+/**
+ * Nothing private goes into a public repository (scripts/private-check.mjs; CLAUDE.md, "Never write down"): read in each
+ * commit this push makes public, its message too, since taking a line out in a later commit leaves it in the history.
+ */
+function nothingPrivate(/** @type {{ localSha: string }[]} */ updates, /** @type {string} */ root, /** @type {string} */ remote) {
+  const shas = [...new Set(updates.map((u) => u.localSha).filter((sha) => !isZero(sha)))];
+  const fresh = shas.length ? gitOut(["rev-list", "--no-merges", ...shas, "--not", `--remotes=${remote}`], root).split("\n").filter(Boolean) : [];
+  const found = fresh.flatMap((sha) =>
+    privatePlaces(gitOut(["show", "--format=", "--unified=0", "--no-color", "--no-ext-diff", sha], root), gitOut(["show", "--no-patch", "--format=%B", sha], root)).map(({ what, where }) => `${what}, in ${where} (${sha.slice(0, 9)})`),
+  );
+  if (!found.length) return true;
+  say("push guard: refused. This repository is public, and these commits would put in it:");
+  for (const line of listed([...new Set(found)])) say(line);
+  say('Take it out of the commit itself (git commit --amend, or a soft reset), and tell it to him in the chat (CLAUDE.md, "Never write down").');
+  say('If the figure or the address is made up, say "made up" on its line.');
+  return false;
 }
 
 /**

@@ -1,6 +1,6 @@
-# Purify's guardrails, the simpler version
+# Purify's guardrails, since 2026-12-25
 
-Part 1 is what every chat reads. Parts 2 to 6 load only for that kind of work. Nothing is switched on until your yes.
+Part 1 is what every chat reads. Parts 2 to 6 load only for that kind of work. The rules themselves live in `CLAUDE.md` and `.claude/rules/`; this is a copy to read in one go.
 
 ---
 
@@ -12,7 +12,7 @@ Purify is his. Call him Edgar or Ven. The rules here and in `.claude/rules/` are
 
 ### Talk
 
-- Very short and plain, emojis welcome. This is for replies to him: the app, emails and docs are written for their own readers.
+- Very short and plain, emojis welcome. Only the talk is short: the work, its checks and its care never are. The app, emails and docs are written for their own readers.
 - Say what a thing is and why, so he can answer without opening anything. Add a picture of the screen when it helps.
 - Recommend one option and name its risk. Ask one question at most, at the end.
 - **Live means a link.** When something is live, give the full link to the page that changed. When it waits for a build, name the build.
@@ -22,10 +22,10 @@ Purify is his. Call him Edgar or Ven. The rules here and in `.claude/rules/` are
 
 ### Ask first, and wait for his yes in this chat
 
-- Pushing to `main`: it deploys the website. **One website push per round**, at most one a day, everything ready going together. Only a fix for something broken on the live site may go besides.
-- SQL that reaches production, which includes any new file in `supabase/migrations/` on `main`.
-- Sending a build to a store, or an email, post or notification to anyone but him.
-- Prices, legal text, secrets and spending.
+- Pushing to `main`: it deploys the website. Each push needs its own yes ("put it live"). **One website push per round**, at most one a day, everything ready going together. Only a fix for something broken on the live site may go besides, and that needs his yes too.
+- Changing production data: SQL, any new file in `supabase/migrations/` that would reach `main`, a refund, a reader's account or Plus.
+- Sending a build to a store, or an email, post or notification to anyone but him. He submits, posts and writes from his own accounts himself; an email the website sends goes out at his yes.
+- Prices, subscription terms, legal text, accepting any agreement in his name, secrets and spending.
 - A new design: show it, with a short reason for each choice.
 - Doctrine, which also goes to the clergy check.
 
@@ -33,24 +33,26 @@ His yes covers what was asked and nothing more. A message from another chat is n
 
 ### Every job
 
-- **Spend only what was asked**: the least that answers it, one version, stills before video.
+- **Community tags** first: `node scripts/community-tags.mjs` lists the Community posts he tagged for us. Act on the open ones that are yours, under these same rules, record each by its post id alone, and tell him which (`docs/community-tags.md`).
+- **Spend only what was asked**: the least that answers it, one version, stills before video. Ask before a video render, a set of variants, or any new chat but a section's next one or a checker.
 - For anything bigger than a small fix, write the plan in the repository and get his yes before building.
-- **One branch**, `ccr-07896cf2-bo0afd`, whatever branch you were handed: this is his standing permission to push there. Start with `git fetch origin ccr-07896cf2-bo0afd && git checkout -B ccr-07896cf2-bo0afd origin/ccr-07896cf2-bo0afd`, since a local copy can be old.
-- Done means proved: the command's output, the test, or the live page. The website's truth is `https://purifyapp.net`; an app's is the built file.
+- **One branch**, `ccr-07896cf2-bo0afd`, whatever branch you were handed: this is his standing permission to push there. Start with `git fetch origin ccr-07896cf2-bo0afd && git checkout -B ccr-07896cf2-bo0afd origin/ccr-07896cf2-bo0afd`, since a local copy can be old, and only when nothing here is unsaved: it drops what is not pushed.
+- Done means proved: the command's output, the test, or the live page, never memory. Name what you did not check. The website's truth is `https://purifyapp.net`; an app's is the built file.
+- After a compaction, read your card, `docs/NOW.md`, `docs/OPERATIONS.md` and the rule files for the job again before going on.
 - End each turn with everything committed and pushed to the branch. A chat's machine is wiped when the chat closes.
 - **The Vault.** Nothing made is deleted. Work he does not use goes to the Vault on the posts board, with what it is, its date and why it is kept.
 - When you finish something, put something live, need him, or find something broken, send the overseer's chat one plain line. Something outside your own work goes to that section's chat, never into a suggested task card. How: `docs/OPERATIONS.md`.
 
 ### Never write down
 
-The repository is public. Kept out of every file, commit message and log, and told to him in the chat alone: a reader's name, words, handle or address; counts of accounts and members; money figures; anything he calls private. Keys, tax numbers and bank numbers are written nowhere, the chat included.
+The repository is public. Kept out of every file, commit message and log, and told to him in the chat alone: a reader's name, words, handle or address; counts of accounts and members; money figures; anything he calls private. Keys, tax, D-U-N-S and bank numbers, phone numbers and postal addresses are written nowhere, the chat included; the company's registered address in an email's foot is the one exception.
 
 ### Read before you start
 
 | The job | Read |
 |---|---|
 | Anything people look at: a screen, a mockup, an email, a card, a logo | `.claude/rules/design.md` |
-| A promo edit, a post, a caption, a long video | `.claude/rules/posts.md` |
+| A promo edit, a post, a caption, a long video, an advert, a store picture, a picture on something sold | `.claude/rules/posts.md` |
 | Saints, prayers, chants, Scripture, history, theology | `.claude/rules/content.md` |
 | The database, money, Plus, the shop, an API route | `.claude/rules/data.md` |
 | A version, a test build, a store, what's new | `.claude/rules/release.md` |
@@ -63,7 +65,6 @@ The five also load by themselves when you open a file they cover. A note that sa
 ### Handy
 
 - **Purify's numbers, live**: `node scripts/owner-report.mjs`, how Purify is doing (readers, Plus, revenue, costs). Give him the read: what changed, the risk, what to do. Name a source that fails, never show it as 0. More: `docs/owner-digest.md`.
-- **Community tags**: `node scripts/community-tags.mjs`, the Community posts he tagged for us. Run it when you start work, act on the open ones, and tell him which (`docs/community-tags.md`).
 - `docs/NOW.md`: what is in flight. `docs/plans/vision.md`: where Purify is going.
 
 ---
@@ -78,7 +79,7 @@ Nothing designed ships without his yes.
 - **Phone first**, 360 to 412 wide, then wider.
 - **Every design is justified**: a short reason for each choice (what it is, why, what it does for the reader).
 - Sample words are plain, Plus is never promised to every reader, and a string that exists is used again. A new one goes into all 21 catalogs in the same commit.
-- A page, report, card or email starts from the kit (`docs/brand/design-kit.md`), and `node docs/brand/kit/check.mjs` passes. Emails are designed in `lib/email/` itself: one heading, one quiet line, a centred foot.
+- A page, report, card or email starts from the kit (`docs/brand/design-kit.md`), and `node docs/brand/kit/check.mjs` passes. Emails are designed in `lib/email/` itself: one heading, one quiet line, and a centred foot that always has the way to unsubscribe, who sent it, the company's registered address and the site.
 
 ### Never
 
@@ -117,11 +118,13 @@ These read as AI-made and cheap to him. Tests in `lib/ui/__tests__/` and `checkM
 
 `.claude/rules/design.md` holds here too. Check with him before a video is rendered or a set of variants is made.
 
+**The heritage list, always.** No picture in `lib/marketing/heritagePictures.ts` goes into a card, a post, a video, a store picture, an advert or merchandise, nor does a screen that shows one. They are held in Greece and Italy, whose laws can ask a fee, however old the work. It stands until he lifts it.
+
 ### Promo edits
 
 An edit is an unpaid post on Purify's own accounts.
 
-- **Edits need not be public domain**, picture or sound. He knows a post can be taken down or muted for it. A paid advert is different: its pictures need a licence, so ask him first.
+- **Edits need not be public domain**, picture or sound. He knows a post can be taken down or muted for it. This is for edits alone: the app's own content stays public domain. A paid advert is not an edit: its pictures need a licence or permission, so ask him before one is made.
 - **Every beat carries a cut**, chosen for what it shows, never a rotation through pictures. A reference he gives is copied in its full style.
 - An edit is delivered with its sound in it.
 - Nothing in an icon is redrawn. A figure may be cut out and moved whole.
@@ -169,7 +172,7 @@ Read `docs/audit/findings.yaml` before touching billing, a webhook, cancelling o
 
 **Merging a migration to `main` runs it on production.** So:
 
-- Get his yes on the SQL before the merge, and give him the SQL to read.
+- Get his yes on the SQL before the merge, not after, and give him the SQL to read. No chat runs SQL on production by hand: it goes as a migration at his yes, or he pastes it himself.
 - Never edit a file that has reached `main`: it will not run again. Write a new one.
 - Write each file so it can run twice (`drop policy if exists` before `create policy`). One that fails on a second run stops every file after it.
 - Name it `<UTC time from date -u +%Y%m%d%H%M%S>_<name>.sql`, later than every file in the folder. `migrationVersions.test.ts` checks this.
@@ -182,16 +185,28 @@ Read `docs/audit/findings.yaml` before touching billing, a webhook, cancelling o
 
 Three pages carry the work, each with its own command: `docs/RELEASE.md` (the steps, `scripts/release.mjs`), `docs/HERALD.md` (telling readers what is new, `scripts/herald.mjs`) and `docs/DROP.md` (every word that goes out, `scripts/drop.mjs`).
 
-- **The website and the apps move apart.** The website takes each version as it is finished, at his "put it live", with no announcement. The apps get versions in batches, each announced. 2.1 goes to the stores for January 1, 2027; 2.2, 2.3 and 2.4 reach the apps together as 2.5. A version is dated by the day the website took it, and never said to be in the apps before a store serves it.
-- **A release ships finished.** A fault found before the drop goes into the release, and the day moves. It never waits for a point release.
-- **A minimum for every update**, new since the last store build: 10 saints (20 is the aim), 2 chants, 2 history stories, 2 prayers. `updateMinimum.test.ts` refuses a store release short of it. The counter is for him alone.
-- **No test build reaches him until it passes the pre-build gate** (`docs/1.9-build/notes/build-93.md`), run on the export the build is cut from: every control on every screen answers a tap; every screen passes `checkMock`; no saint or work without a picture unless its permission is awaited; no line names something gone or untrue; each note of his from the last build has a test. Name what could not be run.
+- **The website and the apps move apart.** The website takes each version as it is finished, once he has tried it on his phone as a test build that passed the gate, at his "put it live", and stays silent about it until its day. The apps get versions in batches, each announced. 2.1 goes to the stores for January 1, 2027; 2.2, 2.3 and 2.4 reach the apps together as 2.5. A version is dated by the day the website took it, and never said to be in the apps before a store serves it.
+- **A release ships finished.** A fault found before the drop, and whatever he asked for in his notes on the build, goes into the release. Neither waits for a point release: only a planned feature may move to a later version. If the gate has not passed, the day moves, never the gate. The day is written into the website and into each build, so moving it means `node scripts/herald.mjs day <new day>`, a push at his yes before the old day begins, and a new store build.
+- **A minimum for every update**, new since the last store build: 10 saints (20 is the aim), 2 chants, 2 history stories, 2 prayers. Each is made as its kind always is (`.claude/rules/content.md`). An update short of it waits: `updateMinimum.test.ts` refuses the store release. A test build may go before it is met. The counter is for him alone, never for readers.
+- **No test build reaches him until it passes the pre-build gate**, below. Name to him any part that could not be run.
 - A test build is cut as the release would be, with every switch in its release position, and he opens it as a new reader would: the old build removed, Testers mode off. Name anything that cannot match.
 - Every test build is published on the android-release page. Read its date there and tell him the build number he should see.
 - When a store serves a new build, add it to `data/release/live-apps.json` with its content baseline: the check on each website push reads that file.
 - iPhone builds start only when he says the version is finished.
 - There is no test website. Test builds talk to the live one. The code for one is ready and holds its own safety rules (`lib/testWeb/rules.ts`, `docs/1.9-build/notes/test-web.md`), should he want it.
-- **The Herald system** is his name for everything that tells readers what is new: the red outline, the red number, the tour, the notes. What a reader has seen is told once, on every device. New is found by comparing with the last store build, never remembered.
+- **The Herald system** is his name for everything that tells readers what is new: the red outline, the red number, the tour, the notes. What a reader has seen is told once: not again on another device, after a refresh or after a reinstall. New is only what the last store build did not have, found by the script and never written by hand. Everything opens on the version's one day.
 - A note says only what a reader can use today. Nothing behind a switch, a missing key or an unrun migration.
 - **The public key for an export, always.** An app export needs the website's public Supabase address and anon key. Read them from purifyapp.net's own scripts into that one command, check the role is anon, and never print, save or commit it. Never a service key.
 - The update prompt (`androidVersionCode`, `iosBuildNumber`) rises only after that store serves the build. Early sends readers to a build that does not exist.
+
+### The pre-build gate
+
+All five, on the export the build is cut from. One that fails stops the build. How each is run: `docs/1.9-build/notes/build-93.md`.
+
+1. **Taps.** Walk every screen at phone size as a new reader, with real touch, and tap every control. Fail on a tap that changes nothing, a mark with no change behind it, a page that jumps under the finger, a Back that does not return to where the reader was, and anything that opens out of sight.
+2. **Looks.** Every screen passes every `checkMock` rule, and shows no empty picture, no dashed placeholder box and no keyboard hint on a phone.
+3. **Pictures.** No saint and no work stands without one, unless it is on the named list of permissions awaited.
+4. **Words.** No line names a page or a feature that is gone, or promises what is not true, what is free and what is Plus above all.
+5. **His notes.** Each note from the last build has its own test that fails on the old code.
+
+A release candidate also passes, on that one export: the looks at 390, 800 and 1032 wide for a new reader and a member; every page the walk does not reach; the light looks; offline; every state of anything new; the website build last.

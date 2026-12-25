@@ -1,0 +1,6 @@
+# His words on each rule added since 2026-12-25
+
+Newest first: the date, his words, and the file the rule went into. No reader's name, no private figure.
+
+- **2026-12-25** · "Just use the optimized, simpler version. Just ensure whatever is in that rule set doesn't actually ruin our actual workflow. An example, we oversimplify a certain rule that is actually very important to be strict." · all of them: `lib/build/__tests__/guardrails.test.ts` names each rule that may be reworded and never softened, and `scripts/private-check.mjs` holds "Never write down" in code.
+- **2026-12-25** · "clean up our Claude system, clean up our guardrails, because I have heard that simpler is better. So let's actually go over our guardrails." · all of them.

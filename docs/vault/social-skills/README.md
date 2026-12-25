@@ -1,5 +1,7 @@
 # Content skills
 
+**Set aside on 2026-12-25.** Sixteen skills for LinkedIn posts, from outside Purify. Every chat carried their descriptions, and one of them asks to be used whenever someone says "design a graphic", in a look that is not ours. Purify's posts are drawn by its own kit (`docs/brand/kit/editor/README.md`). To use one again, move its folder to `.claude/skills/`.
+
 Claude skills for writing Purify's social and newsletter content. They trigger automatically when the work matches, so ask for what you want ("write a post about the Dormition fast", "give me post ideas") rather than naming a skill.
 
 ## Source and licence

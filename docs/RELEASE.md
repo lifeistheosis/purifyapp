@@ -37,7 +37,8 @@ pages must answer 200, a page that does not exist 404, and every redirect in
 branch, and it only ever reads the site. `--site <url>` points it elsewhere.
 
 A release that is pushed and told to nobody is not finished. Telling people
-is the drop, and it has its own tool and its own guide: `docs/DROP.md`.
+is the drop, and it has its own tool and its own guide: `docs/DROP.md`. A
+version the website takes before its day stays silent until that day.
 
 ## What lives where
 
@@ -63,7 +64,7 @@ is the drop, and it has its own tool and its own guide: `docs/DROP.md`.
 
 - **The note is true.** Every line names something a reader can use today.
   Anything gated on a switch, an env value, a job that is not running or a
-  migration that has not run stays out (AGENTS.md, release ritual 4). Take
+  migration that has not run stays out (the ritual below, step 4). Take
   each claim from the code, not from page copy: page copy goes stale first.
 - **The website and the apps do not move together.** A push to `main` is the
   website. The iPhone, iPad and Android apps carry a release only once their
@@ -89,7 +90,8 @@ is the drop, and it has its own tool and its own guide: `docs/DROP.md`.
   Name what Community gained and what Plus adds. A release that writes none
   sends the note's blurb in their place.
 - **The owner sends.** Emails, Discord posts and store submissions are drafted
-  here and sent by the owner.
+  here and sent by the owner. An email the website itself sends goes out at his
+  yes, by its switch.
 
 ## The board message the apps carry
 
@@ -293,5 +295,25 @@ the card again in Play Console once the first shrunk build is uploaded.
 
 ## When something is not ready
 
-It waits for the next release. A release is cut on what is true today, and
+A planned feature waits for the next release. A fault, or something he asked
+for in his notes on the build, does not: the day moves instead
+(`.claude/rules/release.md`, "A release ships finished"). A release is cut on
+what is true today, and
 the board (`docs/plans/v<version>/MASTER.md`) says what moved and where to.
+
+## The ritual, step by step
+
+Moved whole from `AGENTS.md` on 2026-12-25. The tools and the checklist above carry these steps out, and they still hold
+when the work is done by hand.
+
+**Start here: `docs/RELEASE.md`.** From 1.5 a release is a checklist and a tool. `node scripts/release.mjs new <version>` starts `docs/plans/v<version>/` with that release's checklist (`RELEASE.md`, copied from `docs/release/TEMPLATE.md`); `note` and `bump` do steps 1 and 1b below mechanically; `email` writes the release email as pages to read before it is sent; `board` writes the release's board message into `data/changelog/board.json` before the store builds, since the apps carry that file; `back` records the way back, the `origin/main` commit the push replaces; `check` says what is ready and what is not; `live`, after the push, waits for the new deploy and asks purifyapp.net what it serves. `node scripts/release-pictures.mjs <version>` takes the release's screenshots from the live site. The steps below are the rules those tools and that checklist carry out, and they still hold when the work is done by hand.
+
+**A release is not finished until people have been told: `docs/DROP.md`.** The drop is one file per release, `docs/plans/v<release>/drop.json`, holding every piece that goes out (the stores' texts, Discord, the board, the letter, a notification, the captions) and the steps between them, in the order they happen. `node scripts/drop.mjs new | draft | kit | status` drafts it from the release's points, checks it and writes the kit the owner sends from; `note`, `served`, `sent`, `phone` (the walk on a real phone, before a store text can be marked sent; `docs/PHONE-WALK.md`) and `numbers` (his readout of the week's SQL) record what happened, in his words. `drop.mjs days` lists the coming drop days on the Church's calendar and `day` sets one. Content the apps take from the website between store builds (the chosen verses, the board message) needs no release at all: `docs/PACKS.md`. Every point names the note line it comes from, and `npm run test:unit` refuses a drop that says what no note says, names something dark, or runs past a place's limit. It never sends: the owner sends. He works from it in the admin panel (Reach, Drop): every piece to copy and mark, a day for each moment (kept in `admin_tasks`, so it is on the Calendar), the cards, and the release email's own send card. A new release's `drop.json` has to be named in `lib/drop/current.ts` for the tab to show it; a test fails until it is.
+
+1. Bump all **six** version identifiers: `lib/whatsNew/version.ts`, `public/sw.js` CACHE_VERSION, `android/app/build.gradle` versionName, **`MARKETING_VERSION` (four times: the app and, from 1.6, the widget extension, each in Debug and Release) in `ios/App/App.xcodeproj/project.pbxproj`**, and a new entry in `data/changelog/patches.json` **and** `data/changelog/entries.json`. The entries file is the committed fallback and the native bundle; the live copy is the `patch_notes` table, edited from `/admin?tab=patch-notes`. When the table is in use, write the note there and run `node scripts/patch-notes.mjs pull --apply` so the file matches production; a note that is only in the table is not in the app. Proposed edits go through `node scripts/patch-notes.mjs propose --file draft.json --apply` and wait in the admin queue for the owner to accept, never straight into the table. The weekly board message (in the bell; it left the top of What's new on 2026-11-29) works the same way: `board_messages` table, `data/changelog/board.json` as fallback and native bundle, edited from the same admin tab, pulled by the same command.
+   1a. **After each store's build is live**, and not before, set `androidVersionCode` / `iosBuildNumber` in `lib/appUpdate/release.ts` to the number that store is actually serving (both CI jobs derive theirs from their own workflow run number). That value is what tells installed apps a newer build exists. Setting it early prompts every reader to fetch a build that does not exist yet; leaving it behind is harmless, so late is the safe direction. `0` means "prompt nobody", which is the correct resting state for an unreleased branch. The two move independently: whichever store approves first can start prompting. iOS additionally needs the real Adam ID in `iosStoreUrl`, and the test refuses to let `iosBuildNumber` rise while the placeholder is there. `lib/appUpdate/__tests__/release.test.ts` holds `versionName` in step with build.gradle **and** project.pbxproj; iOS spent the whole Beta 2 series stuck at 1.0 precisely because it was in nobody's list.
+   1b. **Account for the Update Hierarchy (from 1.4).** Every release covers the six categories in `docs/UPDATE-HIERARCHY.md`: file each note line under its category (the admin editor has a picker per line), then add `data/changelog/checklists/<version>.json` marking each category `shipped` or `skipped` with a reason. `lib/whatsNew/__tests__/updateHierarchy.test.ts` refuses the bump otherwise. Reasons are for the repo, never shown to readers. `public/sw.js` CACHE_VERSION is now held by `release.test.ts` too.
+2. Verify: typecheck, unit tests, `npm run build:android` **and** `npm run build:ios` export cleanly (the two native gates; same `out/`, so run them one after the other), web `npm run build` when server code changed, and a browser walk of the changed flows.
+   2a. **The Android release build is shrunk by R8 (since 2026-10-04), and a wrong keep rule fails on a phone, not in the build.** After a change to `android/app/proguard-rules.pro`, to a Capacitor plugin or to any native dependency, the release APK (`app-release.apk`, never the debug one, which is not shrunk) is installed and walked on a device before the AAB goes to Play. The walk and the reason for each rule are in `docs/RELEASE.md`, "The Android app is shrunk", and in the rules file itself.
+3. Commit on a branch. **Pushing to `main` IS the deploy**, and nothing gates it: `ci.yml` triggers on `pull_request` only, deliberately (its own header records that the owner asked three times for it not to fire on every push, because each run is billed). This line used to say the opposite, that CI runs on `main` only, which is how a plan came to offer "open a PR and let CI run first" as though it gated production. It does not. Verification happens locally before the push, and a PR is an opt in when a checked merge is wanted. Note also that CI cannot catch everything a deploy can: 1.3 passed locally and in the Android job, then died on Render with "Ran out of memory (used over 8GB)", because a GitHub runner has more headroom than the Render builder. See `experimental.cpus` in `next.config.ts`. **Pushing `origin main` deploys the website via Render**, so treat the merge as a production action. AAB: GitHub Actions "Android build" on main with local-first CHECKED (browser, `lifeistheosis` login). IPA: "iOS build (signed)", same place; see `docs/IOS_BUILD_SETUP.md`.
+4. Patch notes may not claim features that are dark in production (anything gated on an unapplied migration or unset env).

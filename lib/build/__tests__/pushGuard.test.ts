@@ -160,8 +160,8 @@ describe("the decision", () => {
   it("skips the checks with PURIFY_SKIP_GUARD=1, loudly, and only that value", () => {
     const plan = decide({ pushes: [push(["lib/x.ts"])], env: { PURIFY_SKIP_GUARD: "1" }, installed: false, head: B });
     expect(plan).toMatchObject({ kind: "allow", lines: SKIP_WARNING, json: [] });
-    expect(SKIP_WARNING.join("\n")).toMatch(/NOTHING WAS CHECKED/);
-    expect(SKIP_WARNING.join("\n")).toMatch(/arbiter's word/);
+    expect(SKIP_WARNING.join("\n")).toMatch(/NO TYPES, LINT OR TESTS WERE RUN/);
+    expect(SKIP_WARNING.join("\n")).toMatch(/overseer's word/);
     expect(decide({ pushes: [push(["lib/x.ts"])], env: { PURIFY_SKIP_GUARD: "true" }, installed: false })).toMatchObject({ kind: "refuse", step: "node_modules" });
   });
 
@@ -282,6 +282,26 @@ describe("the hook, run as git runs it", () => {
     const refused = r.guard(line(broken));
     expect(refused.code).toBe(1);
     expect(refused.said).toMatch(/\.claude\/settings\.json is not valid JSON/);
+  });
+
+  it("refuses a page or a message that would make something private public, even once a later commit takes it out", () => {
+    const p = scratchRepo();
+    const start = p.commit({ "docs/x.md": "1\n" }, "first");
+    p.git("update-ref", "refs/remotes/origin/work", start);
+    const figure = "sent to 4,321 " + "accounts\n"; // made up
+    p.commit({ "docs/x.md": figure }, "a page");
+    const run = p.guard(line(p.commit({ "docs/x.md": "sent to everyone\n" }, "taken out")));
+    expect(run.code).toBe(1);
+    expect(run.said).toMatch(/refused\. This repository is public[\s\S]*a count of accounts or members, in docs\/x\.md:1/);
+    expect(run.said, "the figure is not said again").not.toMatch(/4,321/);
+    const hurried = p.guard(line(p.git("rev-parse", "HEAD")), { PURIFY_SKIP_GUARD: "1" });
+    expect(hurried.code, "the bypass does not lift it").toBe(1);
+    expect(hurried.said).toMatch(/This repository is public/);
+    p.git("reset", "-q", "--hard", start);
+    expect(p.guard(line(p.commit({ "docs/x.md": "2\n" }, figure.trim()))).said).toMatch(/in a commit message/);
+    p.git("reset", "-q", "--hard", start);
+    const made = p.guard(line(p.commit({ "docs/x.md": figure.trim() + ", made up\n" }, "a made-up crowd")));
+    expect(made.code, made.said).toBe(0);
   });
 
   it("refuses an app push in a clone with no node_modules: run npm ci, then push", () => {

@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-25
 
+- 21:45 · Ven · "Just use the optimized, simpler version", with every strict rule kept strict. On: `CLAUDE.md` and `AGENTS.md` short, five sets of rules that load for their work, a card for each section, `docs/NOW.md` one screen, short chats. The Updates, Theology, Commentaries, Shop, Admin and Suggestions chats read, handed over and closed; Company and Posts stay open.
 - 20:39 · Ven · Supabase's paid plan and the bigger Claude plan bought. "Before we actually start working, I want to actually clean up our system ... clean up our guardrails, because I have heard that simpler is better." The audit and the simpler set are ready for his yes: `docs/plans/v2.1/guardrails/README.md`.
 - 20:33 · Overseer · The letter is out: every account that was given the week, once each, none failed (20:22 to 20:33 UTC); the website quick as before. Needs Ven: the database (told in the chat), and Keep Plus, yes or no, by December 29.
 - 20:03 · Ven · "yes send the email and put it live": the letter that the free week is on is on main (`c7999b53c`), to each account the week was put on and nobody else, once. The day's second push, by his word. Keep Plus stays off.

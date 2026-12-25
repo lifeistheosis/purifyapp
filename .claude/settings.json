@@ -1,4 +1,10 @@
 {
+  "permissions": {
+    "deny": [
+      "Bash(git push --no-verify*)",
+      "Bash(git push * --no-verify*)"
+    ]
+  },
   "hooks": {
     "SessionStart": [
       {

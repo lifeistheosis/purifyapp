@@ -1,6 +1,6 @@
 # Role card: the Company guide
 
-**Model:** Opus 5.5, max effort. **No repository:** its notes stay private.
+**Model:** the newest Opus, max effort. **No repository:** its notes stay private.
 
 **From 2026-12-04** the LLC chat (session_01VuYTwcEEnLNpdfaaGUpN5p, "LLC: books, receipts, taxes") holds this role, and his books and receipts with it (his word: "move this chat into a llc chat"). The first Company guide chat is archived.
 
