@@ -1,6 +1,6 @@
 {
   "about": "Modern English for the prayers, as exact changes to the app's own text. node scripts/modern-english.mjs applies them, refuses a change that matches nothing and any old form left over, and writes the overlays the app reads (data/prayers/modern/) and review.md beside this file. Edit this file, never the outputs.",
-  "status": "Awaiting clergy review (the Morning and Evening Rules since 2026-12-12; the rest drafted 2026-12-12, for the owner's read).",
+  "status": "Awaiting clergy review (the Morning and Evening Rules since 2026-12-12; the rest drafted 2026-12-12, for the owner's read; the prayers after Communion and for the departed drafted 2026-12-25, for his yes).",
   "sourceLead": "Modern English by Purify, only the old forms changed. The traditional text:",
   "review": {
     "status": "awaiting-clergy-review",
@@ -21,6 +21,14 @@
     "rules/pascha",
     "rules/creed",
     "rules/pre-communion",
+    {
+      "file": "rules/thanksgiving",
+      "drafted": "2026-12-25"
+    },
+    {
+      "file": "rules/departed",
+      "drafted": "2026-12-25"
+    },
     "hours/first-hour",
     "hours/third-hour",
     "hours/sixth-hour",
@@ -44,6 +52,30 @@
     [
       "and lead us not into temptation",
       "and do not lead us into temptation"
+    ],
+    [
+      "And lead us not into temptation",
+      "And do not lead us into temptation"
+    ],
+    [
+      "For thine is the kingdom",
+      "For yours is the kingdom"
+    ],
+    [
+      "(Thrice.)",
+      "(Three times.)"
+    ],
+    [
+      "didst bring forth",
+      "brought forth"
+    ],
+    [
+      "without defilement barest",
+      "without defilement bore"
+    ],
+    [
+      "pray thou unto",
+      "pray to"
     ],
     [
       "neither hast Thou destroyed me",
@@ -939,6 +971,168 @@
         ]
       ],
       "clergy": "\"Gainsaying\" is given as \"dispute\". \"Suffer\" (allow) is given as \"allow\"."
+    },
+    "rules/thanksgiving#i-thank-thee": {
+      "changes": [
+        [
+          "didst die",
+          "died"
+        ],
+        [
+          "didst rise again",
+          "rose again"
+        ],
+        [
+          "ceaseth never",
+          "never ceases"
+        ]
+      ],
+      "clergy": "\"Terrible\" (these Mysteries; and, in \"May your holy Body\", the second Coming) is kept word for word, as in the prayers before Communion. It meant awe-inspiring, and now reads as \"very bad\": \"dread\" or \"awesome\" would be a choice of meaning."
+    },
+    "rules/thanksgiving#st-simeon": {
+      "changes": [
+        [
+          "dost give me",
+          "give me"
+        ],
+        [
+          "Consume me not",
+          "Do not consume me"
+        ],
+        [
+          "enter thou rather into",
+          "rather enter into"
+        ],
+        [
+          "Consume thou",
+          "Consume"
+        ],
+        [
+          "in nowise",
+          "in no way"
+        ],
+        [
+          "do thou accept",
+          "accept"
+        ],
+        [
+          "behooveth",
+          "behooves"
+        ]
+      ],
+      "clergy": "\"My reins\" is kept word for word, as in the prayers before Communion."
+    },
+    "rules/thanksgiving#to-the-birth-giver": {
+      "changes": [
+        [
+          "didst bear",
+          "bore"
+        ],
+        [
+          "quicken thou me, who lie",
+          "give life to me, who lie"
+        ]
+      ]
+    },
+    "rules/thanksgiving#now-lettest-thou": {
+      "changes": [
+        [
+          "now lettest thou",
+          "now you let"
+        ],
+        [
+          "to lighten the Gentiles",
+          "to enlighten the Gentiles"
+        ]
+      ],
+      "clergy": "\"To lighten\" (give light to) is given as \"to enlighten\"."
+    },
+    "rules/thanksgiving#st-john-chrysostom": {
+      "changes": [
+        [
+          "instructest",
+          "instruct"
+        ],
+        [
+          "intercede thou",
+          "intercede"
+        ],
+        [
+          "thou dost reveal",
+          "you reveal"
+        ]
+      ]
+    },
+    "rules/thanksgiving#st-basil-hymns": {
+      "changes": [
+        [
+          "is gone out",
+          "has gone out"
+        ],
+        [
+          "wherewith",
+          "with which"
+        ],
+        [
+          "in manner well pleasing",
+          "in a manner well pleasing"
+        ]
+      ]
+    },
+    "rules/thanksgiving#o-protection": {
+      "changes": [
+        [
+          "maketh not ashamed",
+          "does not make ashamed"
+        ],
+        [
+          "Despise not the sinners' voice",
+          "Do not despise the sinners' voice"
+        ],
+        [
+          "protectest",
+          "protect"
+        ],
+        [
+          "them that do thee honour",
+          "those who do you honour"
+        ]
+      ],
+      "clergy": "\"Maketh not ashamed\" (it puts to shame no one who trusts in it) is given word for word as \"does not make ashamed\"."
+    },
+    "rules/departed#souls-of-the-righteous": {
+      "changes": [
+        [
+          "thou only lovest",
+          "you alone love"
+        ],
+        [
+          "Do thou give rest",
+          "Give rest"
+        ]
+      ],
+      "clergy": "\"Thou only lovest mankind\" and \"thou only art without sin\" are given with \"alone\", since \"you only love mankind\" now says something else."
+    },
+    "rules/departed#god-of-spirits": {
+      "changes": [
+        [
+          "Do thou, the same Lord,",
+          "You, the same Lord,"
+        ],
+        [
+          "whence",
+          "from which"
+        ],
+        [
+          "liveth and sinneth not",
+          "lives and does not sin"
+        ],
+        [
+          "thou only art",
+          "you alone are"
+        ]
+      ],
+      "clergy": "\"Do thou, the same Lord, give rest\" is given as \"You, the same Lord, give rest\", as in the Akathist (\"Do thou also\": \"You also\")."
     }
   }
 }

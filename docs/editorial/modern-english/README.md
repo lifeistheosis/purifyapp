@@ -50,6 +50,10 @@ general." The plan: `docs/plans/v2.1/modern-english-prayers.md`.
   Communion now read as Hapgood printed them (the scan's pages 572 to 574 read by eye; "the woman of Cana" is her own
   printing and stays), and the Hours' Psalms and the Bible's Psalms they came from read as Brenton printed them
   (16:3, 54:9, 83:2, 84:1 to 3, 85:4, 6 and 8, 100:3 and 5, with their word tags). The modern text did not change.
+- Since 2026-12-25, drafted for his yes: the prayers after Communion and the prayers for the departed
+  (`docs/plans/v2.1/two-prayers.md`), 18 prayers more in 2 files. If he says no, the two files come out of
+  `changes.json`, `lib/prayers/modern.ts` and `data/prayers/modern/rules/`, and 2.1's note no longer says "In every
+  prayer".
 - No priest reviews Purify at present (the standing note, `docs/editorial-standards.md`, Clergy / theological review,
   item 8), so the modern text is marked awaiting clergy review: item 37 of that queue, and
   `lib/prayers/__tests__/modernEnglish.test.ts`, which runs `--check` and holds the Church's own words.

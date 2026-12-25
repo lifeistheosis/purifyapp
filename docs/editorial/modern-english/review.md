@@ -1,10 +1,10 @@
 # Modern English: the review
 
-Made by `node scripts/modern-english.mjs` from `changes.json`; edit that, never this. Awaiting clergy review (the Morning and Evening Rules since 2026-12-12; the rest drafted 2026-12-12, for the owner's read).
+Made by `node scripts/modern-english.mjs` from `changes.json`; edit that, never this. Awaiting clergy review (the Morning and Evening Rules since 2026-12-12; the rest drafted 2026-12-12, for the owner's read; the prayers after Communion and for the departed drafted 2026-12-25, for his yes).
 
 Each prayer is shown in modern English with its changes in bold, then the changes one by one. A prayer that stands in several places is shown once. The rules: README.md.
 
-Morning Rule: 10, 8 changed · Evening Rule: 12, 9 changed · Midday Prayers: 7, 6 changed · Upon Waking: 4, 2 changed · Before Meals: 2, 2 changed · After Meals: 2, 2 changed · Before Sleep: 3, 2 changed · Prayers of protection: 7, 5 changed · Psalm 50: The Psalm of Repentance: 1, 1 changed · The Prayer of St. Ephrem the Syrian: 3, 2 changed · Paschal Prayers: 4, 3 changed · The Nicene Creed: 1, 1 changed · Prayers before Communion: 6, 6 changed · The First Hour: 9, 7 changed · The Third Hour: 9, 8 changed · The Sixth Hour: 9, 8 changed · The Ninth Hour: 9, 8 changed · Small Compline: 7, 6 changed · The Kontakion of the Akathist to the Most Holy Theotokos: 1, 1 changed · Learn to pray: 5, 3 changed
+Morning Rule: 10, 8 changed · Evening Rule: 12, 9 changed · Midday Prayers: 7, 6 changed · Upon Waking: 4, 2 changed · Before Meals: 2, 2 changed · After Meals: 2, 2 changed · Before Sleep: 3, 2 changed · Prayers of protection: 7, 5 changed · Psalm 50: The Psalm of Repentance: 1, 1 changed · The Prayer of St. Ephrem the Syrian: 3, 2 changed · Paschal Prayers: 4, 3 changed · The Nicene Creed: 1, 1 changed · Prayers before Communion: 6, 6 changed · Prayers after Communion: 12, 12 changed · Prayers for the departed: 6, 6 changed · The First Hour: 9, 7 changed · The Third Hour: 9, 8 changed · The Sixth Hour: 9, 8 changed · The Ninth Hour: 9, 8 changed · Small Compline: 7, 6 changed · The Kontakion of the Akathist to the Most Holy Theotokos: 1, 1 changed · Learn to pray: 5, 3 changed
 
 ## Morning Rule
 
@@ -427,6 +427,176 @@ Changes: thy → your (4) · refrain not → do not refrain · didst justify →
 I believe, O Lord, and I confess, that **you are** in very truth the Christ, the Son of the living God, who **came** into the world to save sinners, of whom I am chief. And I believe that this is, of a truth, **your** all-pure Body, and that this is **your** own precious Blood. **Therefore**, I beseech **you**, have mercy upon me, and forgive my transgressions, whether voluntary or involuntary; whether of word or of deed; whether committed with knowledge or in ignorance. And vouchsafe that I may partake without condemnation of **your** all-pure Mysteries, **to** the remission of my sins, and **to** life eternal. Amen.
 
 Changes: thou art → you are · didst come → came · thine → your (3) · Wherefore → Therefore · thee → you · unto → to (2)
+
+## Prayers after Communion
+
+### I thank you, O Lord my God
+
+Glory to **you**, O God. (**Three times**.)
+
+I thank **you**, O Lord my God, that **you have** not rejected me, a sinner, but **have** deemed me worthy to become a partaker of **your** Holy Things. I thank **you** that **you have** graciously granted **to** me, though unworthy, to receive **your** pure and heavenly Gifts. But, O Master who **love** mankind, who for our sake **died**, and **rose** again, and **have** graciously bestowed upon us these terrible and life-giving Mysteries, for the blessing and sanctification of our souls and bodies: Vouchsafe that they may be efficacious for me also **to** the healing of my soul and body, **to** the averting of everything contrary thereto; **to** the enlightenment of the eyes of my heart; **to** the peace of my spiritual powers; **to** faith invincible; **to** love unfeigned; **to** the fulfilling of wisdom; **to** the keeping of **your** commandments; **to** the increase of **your** divine grace and the attainment of **your** kingdom: that by **you** preserved in **your** holiness I may ever bear in mind **your** grace, and live not **to** myself, but **to you**, our Master and Benefactor. And so, this life ended in the hope of life everlasting, I may come **to** that rest eternal, where the voice of those who keep high festival never **ceases**, and where endless is the sweetness of those who behold the beauty inexpressible of **your** countenance. For **you are** the true desire and the happiness unutterable of those who love **you**, O Christ our God, and every created being shall laud **you to the** ages of ages. Amen.
+
+Changes: Title: thee → you · thee → you (5) · Thrice → Three times · thou hast → you have (2) · hast → have (2) · thy → your (8) · unto → to (12) · lovest → love · didst die → died · didst rise → rose · unto thee → to you · ceaseth never → never ceases · thou art → you are · thee unto → you to the
+
+For the clergy: "Terrible" (these Mysteries; and, in "May your holy Body", the second Coming) is kept word for word, as in the prayers before Communion. It meant awe-inspiring, and now reads as "very bad": "dread" or "awesome" would be a choice of meaning.
+
+### A Prayer of St. Basil the Great
+
+O Lord Christ, God, King of the Ages, and Maker of all men, I thank **you** for all the good things which **you have** bestowed upon me, and for this Communion of **your** most pure and life-giving Mysteries. Therefore I entreat **you**, O Good One who **love** mankind, keep me in **your** tabernacle and under the shadow of **your** wings; and grant that, with a pure conscience, even **to** my uttermost breath, I may worthily partake of **your** Holy Things, **to** the remission of my sins, and **to** life eternal. For **you are** the Bread of Life, the Fountain of all holiness, the Giver of good things; and **to you** we ascribe glory, to the Father, and to the Son, and to the Holy Spirit, now, and ever, and **to the** ages of ages. Amen.
+
+Changes: thee → you (2) · thou hast → you have · thy → your (4) · lovest → love · unto → to (3) · thou art → you are · unto thee → to you · unto → to the
+
+### A Prayer of St. Simeon Metaphrastis
+
+O **you** who, of **your** own good will, give me **your** body as my food; **you** who **are** a Fire consuming the unworthy: **Do** not **consume me**, O my Creator. But rather **enter** into my members, into my whole being, all my joints, my reins, my heart. Consume the thorns of all **my** iniquities. Cleanse my soul. Sanctify my thoughts. Make stable my knees, and my bones likewise. Enlighten my five simple senses. Knit me wholly to the fear of **you**. Ever cover me, guard me and keep me from every word and deed which may hurt the soul. Purify me and wash me clean, and bring me into concord. Adorn me, give me understanding and enlighten me. Manifest me as the dwelling of **your** one Spirit, and in **no way** as the dwelling of sin. That being made **your** tabernacle through the reception of **your** holy Communion every evil thing, every carnal passion may flee away from me. I offer **to you** as intercessors all the Saints, the Chieftains of the Bodiless Powers, **your** Forerunner, the wise Apostles, and joined with them **your** Mother pure and undefiled; whose prayers accept, in **your** tender loving-kindness, O my Christ, and make **your** servant to be a child of the light. For **you are** the only sanctification and splendour of our souls, O Good One, and **to you**, as God and Lord over all, do we, as it **behooves** us, every day ascribe all glory.
+
+Changes: thou → you (2) · thine → your · dost give me thy → give me your · art → are · Consume me not → Do not consume me · enter thou rather → rather enter · Consume thou the → Consume the · mine → my · thee → you · thy → your (7) · nowise → no way · unto thee → to you (2) · prayers do thou accept → prayers accept · thou art → you are · behooveth → behooves
+
+For the clergy: "My reins" is kept word for word, as in the prayers before Communion.
+
+### May your holy Body
+
+May **your** holy Body, O Lord Jesus Christ our God, profit me **to** life eternal, and **your** precious Blood **to** the remission of my sins. May this Eucharist be **to** me for joy, and health, and gladness, and render me, a sinner, worthy to stand at the right hand of **your** glory in **your** terrible and second Coming-again; through the intercessions of **your** all-pure Mother, and of all the Saints.
+
+Changes: Title: thy → your · thy → your (4) · unto → to (3) · thine → your
+
+### Another Prayer, to the Most Holy Birth-giver of God
+
+O all-holy Lady, Birth-giver of our God, of my darkened soul the light, hope, shelter, refuge, the consolation and the joy: I thank **you** that **you have** deemed me, all unworthy as I am, worthy to be a partaker of the pure Body and precious Blood of **your** Son. O **you** who **brought** forth the true Light, enlighten the intellectually-discerning eyes of my heart; O **you** who **bore** the Fountain of Immortality, **give life to** me, who lie dead in sin. O compassionately loving Mother of the merciful God, have mercy upon me, and grant **to** me repentance and contrition of heart, and humbleness of mind, and deliverance from bondage to evil thoughts. And vouchsafe that even **to** my last breath I may, without condemnation, receive the sanctification of these Holy Mysteries, **to** the healing of both soul and body. And grant me tears of penitence and of confession, that I may laud and glorify **you** all the days of my life. For blessed **are you** and all-glorified **to** all the ages. Amen.
+
+Changes: thee → you (2) · thou hast → you have · thy → your · thou → you (2) · didst bring → brought · didst bear → bore · quicken thou → give life to · unto → to (4) · art thou → are you
+
+### Lord, now you let your servant
+
+Lord, now **you let your** servant depart in peace, according to **your** word. For **my** eyes have seen **your** salvation, which **you have** prepared before the face of all people. To be a light to **enlighten** the Gentiles, and to be the glory of **your** people Israel.
+
+Changes: Title: lettest thou thy → you let your · lettest thou thy → you let your · thy → your (3) · mine → my · thou hast → you have · lighten → enlighten
+
+For the clergy: "To lighten" (give light to) is given as "to enlighten".
+
+### The Trisagion
+
+O Holy God, Holy Mighty, Holy Immortal One, have mercy upon us.
+
+Glory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and **to the** ages of ages. Amen.
+
+O all-holy Trinity, have mercy upon us. O Lord, wash away our sins. O Master, pardon our transgressions. O Holy One, visit and heal our infirmities, for **your** Name's sake.
+
+Changes: unto → to the · thy → your
+
+### The Lord's Prayer
+
+*Rubric.* The priest says the last words, from “For **yours** is the kingdom.”
+
+Our Father in heaven, Hallowed be **your** Name. **Your** kingdom come. **Your** will be done on earth, As it is in heaven. Give us this day our daily bread. And forgive us our trespasses, As we forgive those who trespass against us. And **do not** lead us into temptation; But deliver us from the Evil One:
+
+For **yours** is the kingdom, and the power, and the glory, of the Father, and of the Son, and of the Holy Spirit, now, and ever, and **to the** ages of ages. Amen.
+
+Changes: thine → yours · Father, who art in → Father in · thy → your · Thy → Your (2) · lead us not → do not lead us · unto → to the
+
+Note: "Our Father in heaven" is the Greek's own shape ("Our Father, the one in the heavens"), where "who are in heaven" would read as a mistake. "Hallowed", "this day", "trespasses" and "the evil one" are kept. Not taken from the World English Bible, as the plan first said: its "may your name be kept holy" and "forgive us our debts", and its closing "For yours is the Kingdom, the power, and the glory forever" (in the Church's prayer, the priest's words), are further from what the Church prays. The owner chose this modern form over keeping the old one in both modes (2026-12-12: "modern lords prayer").
+
+### Troparion and Kontakion of St. John Chrysostom
+
+The grace of **your** lips, shining forth like a beacon-fire, **has** illumined the universe, and **has** bestowed upon the world the treasure of non-avariciousness, and **has** shown us the height of humility. But as **you instruct** us with **your** words, O Father John Chrysostom, so also intercede with Christ our God, that our souls may be saved.
+
+Glory to the Father, and to the Son, and to the Holy Spirit.
+
+From heaven **have you** received grace divine, and with **your** lips **do you** teach all men to adore the One God in three Persons. O John Chrysostom, all-blessed Saint, we rightly praise **you**: for **you are** our Teacher, in that **you** reveal things divine.
+
+Now, and ever, and **to the** ages of ages. Amen.
+
+Changes: thy → your (3) · hath → has (3) · thou instructest → you instruct · intercede thou with → intercede with · hast thou → have you · dost thou → do you · thee → you · thou art → you are · thou dost → you · unto → to the
+
+### Troparion and Kontakion of St. Basil the Great
+
+*Rubric.* But if the Liturgy of St. Basil the Great **has** been used:
+
+**Your** voice **has** gone out into all the world, in that it **has** received **your** word, **with which you have** taught in **a** manner well pleasing **to** God, **have** expounded the nature of existing things, and **have** adorned the customs of mankind. O Royal Priesthood, Sainted Father, pray **to** Christ our God that our souls may be saved.
+
+**You have** shown **yourself** a foundation immovable of the Church, dispensing **to** all men the dominion inviolate, sealing it with **your** decrees, O Saint Basil, who **were** manifested from heaven.
+
+Changes: hath → has · Thy → Your · is → has · thy → your (2) · wherewith thou hast taught in → with which you have taught in a · unto → to (2) · hast → have (2) · thou unto → to · Thou hast → You have · thyself → yourself · wast → were
+
+### Hymn to the Holy Birth-giver of God
+
+O Protection of Christians that **does** not **make** ashamed, O Mediatrix never-failing with the Creator: **Do** not **despise** the sinners' voice of supplication; but in that **you are** good, come speedily to the aid of us who faithfully call upon **you**; make haste to our petition and further our prayer, O Birth-giver of God, who ever **protect those who** do **you** honour.
+
+Changes: maketh not → does not make · Despise not → Do not despise · thou art → you are · thee → you (2) · protectest them that → protect those who
+
+For the clergy: "Maketh not ashamed" (it puts to shame no one who trusts in it) is given word for word as "does not make ashamed".
+
+### More honourable than the Cherubim
+
+Lord, have mercy. (Twelve times.)
+
+More honourable than the Cherubim, and beyond compare more glorious than the Seraphim, **you** who without defilement **bore** God the Word, true Birth-giver of God, we magnify **you**.
+
+Glory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and **to the** ages of ages. Amen.
+
+Changes: thou → you · barest → bore · thee → you · unto → to the
+
+## Prayers for the departed
+
+### The Trisagion
+
+O Holy God, Holy Mighty, Holy Immortal One, have mercy upon us. (**Three times**.)
+
+Glory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and **to the** ages of ages. Amen.
+
+O all-holy Trinity, have mercy upon us; O Lord, wash away our sins; O Master, pardon our transgressions; O Holy One, visit and heal our infirmities, for **your** Name's sake.
+
+Lord, have mercy. (**Three times**.)
+
+Glory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and **to the** ages of ages. Amen.
+
+Changes: Thrice → Three times (2) · unto → to the (2) · thy → your
+
+### With the souls of the righteous dead
+
+With the souls of the righteous dead, give rest, O Saviour, to the souls of **your** servants, preserving them **to** the life of blessedness which is with **you**, O **you** who **love** mankind.
+
+In the place of **your** rest, O Lord, where all **your** Saints repose, give rest also to the souls of **your** servants: For **you alone love** mankind.
+
+Glory to the Father, and to the Son, and to the Holy Spirit.
+
+**You are** the God who descended into hell, and loosed the bonds of the captives: **Give** rest, also, to the souls of **your** servants.
+
+Now, and ever, and **to the** ages of ages. Amen.
+
+O Virgin alone Pure and Undefiled, who without seed **brought** forth God, pray **to** him that their souls may be saved.
+
+Changes: thy → your (5) · unto → to · thee → you · thou → you · lovest → love · thou only lovest → you alone love · Thou art → You are · Do thou give → Give · unto → to the · didst bring → brought · thou unto → to
+
+For the clergy: "Thou only lovest mankind" and "thou only art without sin" are given with "alone", since "you only love mankind" now says something else.
+
+### O God of spirits, and of all flesh
+
+O God of spirits, and of all flesh, who **have** trampled down Death, and overthrown the Devil, and given life **to your** world: **You**, the same Lord, give rest to the souls of **your** departed servants, NN., in a place of brightness, a place of verdure, a place of repose, **from which** all sickness, sorrow and sighing have fled away. Pardon every transgression which they have committed, whether by word, or deed, or thought. For **you are** a good God and **love** mankind; because there is no man who **lives** and **does** not **sin**: for **you alone are** without sin, and **your** righteousness is to all eternity, and **your** word is true.
+
+Changes: hast → have · unto thy → to your · Do thou → You · thy → your (3) · whence → from which · thou art → you are · lovest → love · liveth → lives · sinneth not → does not sin · thou only art → you alone are
+
+For the clergy: "Do thou, the same Lord, give rest" is given as "You, the same Lord, give rest", as in the Akathist ("Do thou also": "You also").
+
+### More honourable than the Cherubim
+
+More honourable than the Cherubim, and beyond compare more glorious than the Seraphim, **you** who without defilement **bore** God the Word, true Birth-giver of God, we magnify **you**.
+
+Glory to the Father, and to the Son, and to the Holy Spirit, now, and ever, and **to the** ages of ages. Amen.
+
+Lord, have mercy. (**Three times**.) Bless.
+
+Changes: thou → you · barest → bore · thee → you · unto → to the · Thrice → Three times
+
+### Memory eternal
+
+Give rest eternal, in blessed falling-asleep, O Lord, to the souls of **your** servants, NN., departed this life; and make their memory to be eternal.
+
+Memory eternal! (**Three times**.)
+
+Changes: thy → your · Thrice → Three times
+
+Same as in the Prayers after Communion: The Lord's Prayer
 
 ## The First Hour
 

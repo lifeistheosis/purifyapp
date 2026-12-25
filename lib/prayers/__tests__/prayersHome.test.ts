@@ -418,8 +418,8 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
   it("closes Devotional on the akathists, keeps what is planned in its data alone, and leaves Your rule's names to its tile", () => {
     expect(kinds(1)).toEqual(["upon-waking", "before-meals", "after-meals", "before-sleep"]);
     expect(kinds(2)).toEqual(["lent-ephrem", "pascha"]);
-    expect(kinds(3)).toEqual(["jesus-prayer", "repentance", "protection", "pre-communion", "akathists"]);
-    expect(book.map((c) => c.planned.map((r) => r.id))).toEqual([[], ["before-work", "after-work", "before-travel"], ["nativity", "fasting"], ["psalms-needs", "thanksgiving"]]);
+    expect(kinds(3)).toEqual(["jesus-prayer", "repentance", "protection", "pre-communion", "thanksgiving", "departed", "akathists"]);
+    expect(book.map((c) => c.planned.map((r) => r.id))).toEqual([[], ["before-work", "after-work", "before-travel"], ["nativity", "fasting"], ["psalms-needs"]]);
     for (const c of book) {
       for (const l of c.lines) if (l.kind === "prayer") expect(l.rule.planned, l.rule.id).toBeFalsy();
       expect([...kinds(book.indexOf(c)), ...c.planned.map((r) => r.id)]).not.toContain("intercessory");

@@ -359,12 +359,9 @@ export const RULES: RuleMeta[] = [
  href: "/prayers/personal",
  },
  {
- // Reasoned Belief, in the app's own Community tab: "something that is
- // desperately needed is [...] prayers of preparation before receiving the
- // Eucharist AND Thanksgiving prayers after receiving the Eucharist".
- // This is the first half. The book prints six under one heading and calls
- // it "a selection"; the subtitle keeps that word rather than implying the
- // set is exhaustive.
+ // Hapgood prints six under one heading and calls it "a selection"; the
+ // subtitle keeps that word rather than implying the set is exhaustive. The
+ // thanksgiving after Communion follows it.
  id: "pre-communion",
  title: "Prayers before Communion",
  titleDe: "Gebete vor der Kommunion",
@@ -377,14 +374,30 @@ export const RULES: RuleMeta[] = [
  timeOfDay: "morning",
  },
  {
+ // Everything the book prints as the Post-Communion Prayers, in its order
+ // (docs/plans/v2.1/two-prayers.md).
  id: "thanksgiving",
- title: "Thanksgiving prayers",
- titleDe: "Dankgebete",
- description: "Thanks given for mercy received.",
- descriptionDe: "Dank für empfangene Barmherzigkeit.",
+ title: "Prayers after Communion",
+ titleDe: "Gebete nach der Kommunion",
+ description: "The thanksgiving the Service Book appoints for those who have received.",
+ descriptionDe: "Die Dankgebete des Dienstbuches nach dem Empfang.",
  category: "devotional",
  href: "/prayers/thanksgiving",
- planned: true,
+ file: "rules/thanksgiving.json",
+ estimatedMinutes: 8,
+ },
+ {
+ // The Trisagion for the departed. Where it prints "NN." the names a reader
+ // keeps for their departed are set (lib/prayers/commemoration.ts).
+ id: "departed",
+ title: "Prayers for the departed",
+ titleDe: "Gebete für die Entschlafenen",
+ description: "The Trisagion for the departed, and the prayer for their rest.",
+ descriptionDe: "Das Trisagion für die Entschlafenen und das Gebet um ihre Ruhe.",
+ category: "devotional",
+ href: "/prayers/departed",
+ file: "rules/departed.json",
+ estimatedMinutes: 3,
  },
 ];
 

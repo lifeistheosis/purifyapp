@@ -75,7 +75,7 @@ import { usePassedSteps } from "@/components/prayers/service/usePassedSteps";
 import { isRuleBookmarked, toggleRuleBookmark } from "@/lib/prayers/bookmarks";
 import { carriedFor } from "@/lib/campaigns/carried";
 import { useCarried } from "@/lib/campaigns/useCarried";
-import { commemorationPlacement, placeOf } from "@/lib/prayers/commemoration";
+import { commemorationPlacement, placeOf, withDepartedNames } from "@/lib/prayers/commemoration";
 import { markRuleCompletedToday, readTodayDone, useIntentions, writeTodayDone, PRAYER_EVENT } from "@/lib/prayers/storage";
 import type { Prayer, Rule } from "@/lib/prayers/types";
 import { useRememberedPlaces } from "@/lib/prayers/useCommemoration";
@@ -372,7 +372,8 @@ export function PrayerRuleReader({
               {ownStep && i === placement.index ? null : (
                 <PrayerStep
                   ruleId={rule.id}
-                  prayer={p}
+                  // The prayers for the departed print "NN.": the reader's own names stand there (2.1).
+                  prayer={withDepartedNames(p, departed.map((n) => n.name))}
                   title={stepTitle(p)}
                   contentLang={contentLocale}
                   bookmarkable={rule.kind !== "custom" || Boolean(p.origin)}

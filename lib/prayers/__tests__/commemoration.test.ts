@@ -48,7 +48,7 @@ describe("the prayers that can carry the list", () => {
         expect(placeOf(id), id).toBe(place);
       }
     }
-    for (const id of ["creed", "before-sleep", "upon-waking", "pre-communion", "theotokos", "intercessory"]) expect(placeOf(id), id).toBeNull();
+    for (const id of ["creed", "before-sleep", "upon-waking", "pre-communion", "departed", "theotokos", "intercessory"]) expect(placeOf(id), id).toBeNull();
   });
 
   it("start as the morning and evening prayers and the reader's own rule, and keep the reader's choice, none included", () => {

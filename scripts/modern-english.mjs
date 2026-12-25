@@ -168,7 +168,7 @@ function ruleItems(file, json) {
 
 function load(entry) {
   const file = typeof entry === "string" ? entry : entry.file;
-  const shape = typeof entry === "string" ? "rule" : entry.shape;
+  const shape = (typeof entry === "string" ? undefined : entry.shape) ?? "rule";
   const json = read(`data/prayers/${file}.json`);
   if (shape === "lessons") {
     return { file, shape, title: "Learn to pray", source: null, items: json.filter((l) => l.prayer).map((l) => ({ id: l.id, title: l.title, prayer: l.prayer })) };
@@ -212,7 +212,9 @@ const results = spec.files.map((entry) => {
     }
     return { id: p.id, before: p, after, variants, cross };
   });
-  return { file, shape, title, source, items: done };
+  // A file drafted on another day than the rest says its own.
+  const review = typeof entry === "object" && entry.drafted ? { ...spec.review, drafted: entry.drafted } : spec.review;
+  return { file, shape, title, source, review, items: done };
 });
 
 const keys = [
@@ -234,7 +236,7 @@ if (errors.length) {
 
 const changedFields = (p) => Object.fromEntries(FIELDS.filter((f) => p.after[f] !== undefined && p.after[f] !== p.before[f]).map((f) => [f, p.after[f]]));
 const outputs = new Map();
-for (const { file, shape, source, items } of results) {
+for (const { file, shape, source, review, items } of results) {
   const changed = {};
   for (const p of items) {
     const fields = changedFields(p);
@@ -244,8 +246,8 @@ for (const { file, shape, source, items } of results) {
   }
   const overlay =
     shape === "lessons"
-      ? { basis: `data/prayers/${file}.json`, review: spec.review, lessons: changed }
-      : { basis: `data/prayers/${file}.json`, source: `${spec.sourceLead} ${source}`, review: spec.review, prayers: changed };
+      ? { basis: `data/prayers/${file}.json`, review, lessons: changed }
+      : { basis: `data/prayers/${file}.json`, source: `${spec.sourceLead} ${source}`, review, prayers: changed };
   outputs.set(join(ROOT, "data/prayers/modern", `${file}.json`), `${JSON.stringify(overlay, null, 2)}\n`);
 }
 

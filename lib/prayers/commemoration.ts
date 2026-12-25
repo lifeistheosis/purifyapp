@@ -141,10 +141,24 @@ export const DEPARTED_PRAYER = {
   source: "Hapgood, Service Book (1906), the Divine Liturgy, the litany for the departed, p. 91",
 } as const;
 
+/** Names as the prayer says them: each as written, parted by commas. */
+const said = (names: readonly string[]) => names.map((n) => n.trim()).filter(Boolean).join(", ");
+
 /** The prayer at the reader's departed: the edition's NN. given their names, as written. */
 export function departedPrayer(names: readonly string[]): string[] {
-  const named = names.map((n) => n.trim()).filter(Boolean).join(", ");
+  const named = said(names);
   return DEPARTED_PRAYER.lines.map((line) => line.replace("NN.", () => named));
+}
+
+/**
+ * A prayer of the prayer book that prints "NN." for the departed (`names`,
+ * lib/prayers/types.ts), with the reader's own names there and without the
+ * line that says what NN. stands for. As printed when they keep none.
+ */
+export function withDepartedNames(prayer: Prayer, names: readonly string[]): Prayer {
+  const named = said(names);
+  if (prayer.names !== "departed" || !prayer.text || !named) return prayer;
+  return { ...prayer, instruction: undefined, text: prayer.text.replace("NN.", () => named) };
 }
 
 /**
