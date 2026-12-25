@@ -57,6 +57,19 @@ The page holds no data. It reads its own small store, and changes by itself as a
 
 No reader's name, no figure of money or accounts, no key.
 
+## What to add to the overview, for his yes
+
+He asked on 2026-12-25: "what else should we add to the Purify Overseer overview?" Six things, drawn with made-up work: `additions/computer.jpg`, `additions/phone.jpg`. The code is `additions/additions.patch`, on `visualizer.html`. The live page is as it was.
+
+1. **Yes and No in "Needs you".** He is the slowest step, so a small answer is one tap, with an undo. Too big for a tap, and typed in the chat as now: the website, the stores, money, legal words, doctrine, and anything sent to readers. How a tap reaches the Overseer's chat is not tried yet, and needs one real tap from him.
+2. **This week's limit,** top left: the share used, beside how much of the week has gone. He types it once a day, since no chat can read it.
+3. **Live now,** top right: the version readers have, and the next one. "Is everything live?" is what he asks most.
+4. **The next job** under a section at rest, where it said "Quiet".
+5. **The effort of each chat**, by his rule of the same evening, and "No word, 52 min" for one that has gone quiet, so that a stuck chat is seen.
+6. **Finished today,** in the line at the top: in a race, that is the score.
+
+Left out: readers and money. The admin has them, and the page stays on one screen. Checked: the kit's check on three states at 360, 390, 412 and 1032 on every palette; the fit at seven widths from 360 to 1663. Still to build after his yes: the two sheets that open from the corners, saving an answer, and the real figures.
+
 ## The system, for his yes after the page
 
 **What he is after,** 2026-12-25: "'all that i need' is not equivalent to 'how quick we get work done' ... this is a race to make the best most optimized app in our sector as quickly and safely as possible" on the plan he has. So the measure is finished, safe work in a week, never the least usage. (The leaner way suggested an hour before, two or three sections at a time, aimed at the wrong thing.)

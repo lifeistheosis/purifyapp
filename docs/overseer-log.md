@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-25
 
+- 22:28 · Ven · "what else should we add to the Purify Overseer overview?" Six additions, drawn for his yes: `docs/plans/underseers/README.md`.
 - 22:25 · Ven · "helpers are a different story": one model for all chats, "overseers and underseers will stay locked on max effort. other chats might use Medium-Max effort based on their tasks difficulty and thinking process quality requirement". Written into `docs/OPERATIONS.md`, with a scale of four levels, and held by the test.
 - 22:22 · Ven · "i want to make it clear. i will always use max effort since that is the best output". Now strict in `docs/OPERATIONS.md` for every chat and helper; the overseer's idea of a lower effort for building is out of the plan.
 - 22:18 · Ven · His aim, said plainly: "this is a race to make the best most optimized app in our sector as quickly and safely as possible". The overseer had aimed at the least usage. The race way, for his yes: `docs/plans/underseers/README.md`.
