@@ -250,3 +250,26 @@ Ask Google to read again, about ten a day, the ones people search for: the papac
 filioque, penal substitution, theology, apologetics, St Paul, St John the Theologian, St
 Anthony, St Cyprian, St Paisios, Chalcedon, On the Incarnation. The Divine Liturgy was read
 on 22 December and passed over as it stands, so it wants work, not asking.
+
+## What to press, 2026-12-25
+
+His word, with two pictures of the report: "can I validate fix on these?" **Not before 2.1 is on the website, and most
+of them never.** Google's help page: "If you missed a fix, validation will stop when Google finds a single remaining
+instance of that issue", and it needs no asking: it "updates your instance count whenever it crawls a page with known
+issues, whether or not you explicitly requested fix validation". A "Failed" costs nothing.
+
+| Reason | Press it? | Why |
+|---|---|---|
+| Alternate page (says Failed) | Never | As meant. Google: "there is nothing you need to do" |
+| Page with redirect | Never | As meant: old addresses that lead to the new ones |
+| Not found (404) | Never | 70 of the 80 are files of past updates, gone for good. The one real page is sent on with 2.1 |
+| Blocked by robots.txt | Never | As meant. **It grows after 2.1**: sign-in links, old searches and the calendar's day links move here |
+| Excluded by noindex | **After 2.1** | Most likely the shop, as Google read it before 19 December |
+| Soft 404 | When its address is known | One page; asked of him |
+| Crawled, currently not indexed | No | Google's choice, not a fault. After 2.1, ask it to read the best pages again by hand (the list above) |
+
+**The noindex row.** Written above as "kept out on purpose", which is true only of the basket, the orders and the like. Read
+on the live site the same day: all 22 shop pages in the sitemap say "index, follow" (since bd90ab1d9, 19 December). They
+are still handed to Google nearly empty until 2.1, so it is not asked to look before then. When it is live: at the top of the
+report choose "All submitted pages", so that only the sitemap's pages are asked about and the private ones cannot fail it,
+then that row, then Validate fix.
