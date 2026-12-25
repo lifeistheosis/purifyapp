@@ -83,9 +83,26 @@ describe("how a page arrives is known at its first draw, so it is styled once", 
     pageOpened();
     expect(bySwitch()).toBe(true);
     expect(code("components/nav/RouteTransition.tsx")).toContain("useEffect(() => pageOpened(), []);");
-    expect(code("components/nav/RouteFade.tsx")).toContain('useState(() => (isReturning() ? "back" : bySwitch() && canMove() ? "in" : undefined))');
-    expect(code("components/nav/ArrivesWhole.tsx")).toContain("useState(bySwitch)");
+    expect(code("components/nav/RouteFade.tsx")).toContain('useState(() => (over ? undefined : isReturning() ? "back" : bySwitch() && canMove() ? "in" : undefined))');
+    expect(code("components/nav/ArrivesWhole.tsx")).toContain("useState(() => !over && bySwitch())");
     expect(code("components/today/TodayMobileV3.tsx")).toContain('<ArrivesWhole className="flex flex-col bg-night">');
+  });
+
+  it("and is asked only of what the server did not draw: a part React takes over late is not a page switch", () => {
+    // Every component that asks how its page came asks first whether it is taking over the server's markup.
+    const asks = ["components/nav/RouteFade.tsx", "components/nav/ArrivesWhole.tsx", "lib/ui/useRowsNow.ts"];
+    for (const p of asks) expect(code(p), p).toMatch(/const over = useTakingOver\(\);\s*const \[\w+(, \w+)?\] = useState\(\(\) => \(?!?over\b/);
+    const others: string[] = [];
+    const walk = (dir: string) => {
+      for (const e of fs.readdirSync(path.join(process.cwd(), dir), { withFileTypes: true })) {
+        const p = `${dir}/${e.name}`;
+        if (e.isDirectory()) { if (e.name !== "__tests__") walk(p); }
+        else if (/\.tsx?$/.test(e.name) && p !== "lib/ui/routeMotion.ts" && /\bbySwitch\(/.test(code(p)) && !asks.includes(p)) others.push(p);
+      }
+    };
+    ["app", "components", "lib"].forEach(walk);
+    expect(others).toEqual([]);
+    expect(code("lib/ui/useTakingOver.ts")).toContain("useSyncExternalStore(never, () => false, () => true)");
   });
 
   it("and the word is never written over: a second writing styled the whole page again", () => {

@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 
 import { bySwitch, canMove, isReturning } from "@/lib/ui/routeMotion";
+import { useTakingOver } from "@/lib/ui/useTakingOver";
 
 /**
  * The wrapper every (app) page arrives in (app/(app)/template.tsx, `.route-fade`
@@ -24,7 +25,8 @@ import { bySwitch, canMove, isReturning } from "@/lib/ui/routeMotion";
  * without it, and the wrapper's own fade brings it in.
  */
 export function RouteFade({ children }: { children: ReactNode }) {
-  const [carried] = useState(() => (isReturning() ? "back" : bySwitch() && canMove() ? "in" : undefined));
+  const over = useTakingOver();
+  const [carried] = useState(() => (over ? undefined : isReturning() ? "back" : bySwitch() && canMove() ? "in" : undefined));
   return (
     <div className="route-fade" data-carried={carried}>
       {children}

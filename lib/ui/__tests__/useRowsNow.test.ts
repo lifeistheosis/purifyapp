@@ -7,12 +7,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 
 /** The hook's first draw, on a page that comes the way the module says. */
-async function firstDraw(way: { bySwitch: boolean; isReturning?: boolean; inBrowserStep?: boolean }, total: number, first: number) {
+async function firstDraw(way: { bySwitch: boolean; isReturning?: boolean; inBrowserStep?: boolean; over?: boolean }, total: number, first: number) {
   vi.resetModules();
   vi.doMock("@/lib/ui/routeMotion", () => ({ bySwitch: () => way.bySwitch, isReturning: () => way.isReturning ?? false, inBrowserStep: () => way.inBrowserStep ?? false, untilSettled: () => 340 }));
   let effect: (() => unknown) | null = null;
   const sets: unknown[] = [];
-  vi.doMock("react", () => ({ useState: (init: () => unknown) => [init(), (v: unknown) => sets.push(v)], useEffect: (f: () => unknown) => (effect = f), startTransition: (f: () => void) => f() }));
+  vi.doMock("react", () => ({ useState: (init: () => unknown) => [init(), (v: unknown) => sets.push(v)], useSyncExternalStore: (_: unknown, now: () => unknown, server: () => unknown) => (way.over ? server() : now()), useEffect: (f: () => unknown) => (effect = f), startTransition: (f: () => void) => f() }));
   // Under a plain name: React is stood in for here, so this is a function called, and no hook.
   const { useRowsNow: rowsNow } = await import("../useRowsNow");
   return { rows: rowsNow(total, first), run: () => effect?.(), sets };
@@ -28,6 +28,8 @@ describe("the rows drawn as a page opens", () => {
 
   it("all of them on the server and as a visit starts, so the website's page carries every row", async () => {
     expect((await firstDraw({ bySwitch: false }, 700, 18)).rows).toBe(700);
+    // And a part React takes over after the frame, when the first page counts as open already (error 418 on Saints).
+    expect((await firstDraw({ bySwitch: true, over: true }, 700, 18)).rows).toBe(700);
   });
 
   it("all of them on a step back, the app's own and the browser's: the place left may be far down", async () => {

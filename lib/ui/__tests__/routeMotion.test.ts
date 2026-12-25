@@ -1377,7 +1377,7 @@ describe("Back waits on nothing it does not need (build 105 note 4)", () => {
     expect(template).toContain("return <RouteFade>{children}</RouteFade>;");
     expect(template).not.toContain('<div className="route-fade">');
     const fade = read("components/nav/RouteFade.tsx");
-    expect(fade).toContain('const [carried] = useState(() => (isReturning() ? "back" : bySwitch() && canMove() ? "in" : undefined));');
+    expect(fade).toContain('const [carried] = useState(() => (over ? undefined : isReturning() ? "back" : bySwitch() && canMove() ? "in" : undefined));');
     expect(fade).toContain('<div className="route-fade" data-carried={carried}>');
   });
 });

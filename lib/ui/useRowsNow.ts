@@ -3,6 +3,7 @@
 import { startTransition, useEffect, useState } from "react";
 
 import { bySwitch, inBrowserStep, isReturning, untilSettled } from "@/lib/ui/routeMotion";
+import { useTakingOver } from "@/lib/ui/useTakingOver";
 
 /**
  * How many rows of a long list to draw now (2.1's reoptimization, his word of 2026-12-24: "the app feels clunky in
@@ -26,7 +27,8 @@ export function useRowsNow(total: number, first: number): number {
  * server, as a visit starts and on a step back, for the reasons above.
  */
 export function useAfterOpening(): boolean {
-  const [whole, setWhole] = useState(() => !bySwitch() || isReturning() || inBrowserStep());
+  const over = useTakingOver();
+  const [whole, setWhole] = useState(() => over || !bySwitch() || isReturning() || inBrowserStep());
   useEffect(() => {
     if (whole) return;
     let idle = 0;
