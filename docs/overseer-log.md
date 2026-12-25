@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-25
 
+- 22:43 · Ven · "just add a button to open the image up full screen", with a cross, and yes, maybe and no. Done on his page.
+- 22:35 · Ven · "yes to all": the six additions with before and after, and the seven sections at once. Rules, cards and limit set the same evening.
 - 22:28 · Ven · "what else should we add to the Purify Overseer overview?" Six additions, drawn for his yes: `docs/plans/underseers/README.md`.
 - 22:25 · Ven · "helpers are a different story": one model for all chats, "overseers and underseers will stay locked on max effort. other chats might use Medium-Max effort based on their tasks difficulty and thinking process quality requirement". Written into `docs/OPERATIONS.md`, with a scale of four levels, and held by the test.
 - 22:22 · Ven · "i want to make it clear. i will always use max effort since that is the best output". Now strict in `docs/OPERATIONS.md` for every chat and helper; the overseer's idea of a lower effort for building is out of the plan.

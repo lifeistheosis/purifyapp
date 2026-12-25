@@ -81,7 +81,7 @@ const STRICT: [string, string, RegExp][] = [
   [".claude/rules/release.md", "the update prompt last", /rises only after that store serves the build/],
   // The chats.
   ["docs/OPERATIONS.md", "one model, his to change", /the one the overseer runs, locked for every chat and helper\. Another only when he names one/],
-  ["docs/OPERATIONS.md", "the overseer and the underseers at max, always", /The overseer and each underseer \(a section's own chat\): max, always/],
+  ["docs/OPERATIONS.md", "the overseer and the underseers at max, always", /The overseer and each underseer: max, always/],
   ["docs/OPERATIONS.md", "max where nothing may be wrong, and up when in doubt", /\*\*Max:\*\* doctrine, Scripture, quotations, money, data, a new design, any final check\. In doubt, or after a failed check, one level up/],
   ["docs/OPERATIONS.md", "main through the guard alone", /It refuses `main` unless `PURIFY_ALLOW_MAIN=1` stands before that one command, which is used at his word only/],
   ["docs/OPERATIONS.md", "what the bypass never lifts", /never the refusal of `main`, the private check or the check on the apps/],
@@ -110,7 +110,7 @@ describe("the rules a chat loads", () => {
   it("the board is one screen, and each section has a card of its own", () => {
     expect(words(read("docs/NOW.md")), "docs/NOW.md is rewritten, never added to").toBeLessThanOrEqual(700);
     const cards = fs.readdirSync(path.join(ROOT, "docs/roles")).filter((f) => f.endsWith(".md") && f !== "README.md");
-    expect(cards).toHaveLength(10);
+    expect(cards).toHaveLength(11);
     for (const f of cards) {
       expect(read("docs/roles/README.md"), f).toContain(`\`${f}\``);
       expect(words(read(`docs/roles/${f}`)), `${f}: what is open belongs in docs/NOW.md`).toBeLessThanOrEqual(200);

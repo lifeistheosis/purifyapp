@@ -77,7 +77,7 @@ Checked: every tap, drag, note and sheet on two phones and a computer; saved and
 
 **What he is after,** 2026-12-25: "'all that i need' is not equivalent to 'how quick we get work done' ... this is a race to make the best most optimized app in our sector as quickly and safely as possible" on the plan he has. So the measure is finished, safe work in a week, never the least usage. (The leaner way suggested an hour before, two or three sections at a time, aimed at the wrong thing.)
 
-### The race way, for his yes
+### The race way, on since 2026-12-25
 
 Every chat draws on one weekly limit, so speed comes from two things: less used on each job, and none of the week left unused.
 
@@ -90,7 +90,7 @@ Every chat draws on one weekly limit, so speed comes from two things: less used 
 
 ### When a chat compacts, by section
 
-His question, 2026-12-25: "when should chats auto compact optimally based off their sectors?" **For his yes: it changes his own word** of 2026-12-05, "stop auto compacting at 400k / autocompact at 1m". Today every chat fills to about 900,000 tokens first (`autoCompactWindow` in `.claude/settings.json`).
+His question, 2026-12-25: "when should chats auto compact optimally based off their sectors?" **Set at his yes that evening.** It takes the place of his word of 2026-12-05, "autocompact at 1m", when every chat filled to about 900,000 tokens first (`autoCompactWindow` in `.claude/settings.json`).
 
 Measured by replaying the 626 real steps of the overseer's chat on 25 December at ten limits, with each kind of work's own size (what it must read back after a compaction, how fast it fills). Each figure is what the chat reads, against that section's best:
 

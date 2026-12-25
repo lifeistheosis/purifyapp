@@ -4,13 +4,13 @@ Older versions and the reasons: `docs/history/guardrails/`.
 
 ## The shape
 
-- **Sections.** Each part of the work has one name, one card in `docs/roles/` and one chat at a time.
+- **The overseer** is his main chat (`docs/roles/overseer.md`): the goals, and what needs him.
+- **An underseer for each section:** one card in `docs/roles/`, one chat. A single job it does itself. Several that stand alone it splits among helpers in its own chat.
 - **Short chats.** A fresh one after each finished job, its notes saved first: a long one mostly re-reads itself. Compact only between tasks.
-- **The overseer** is his main chat (`docs/roles/overseer.md`).
 - **A builder and a checker.** The chat that builds never approves its own work. A fresh one checks it against the checklist before it goes live or into a build.
 - **Model:** the one the overseer runs, locked for every chat and helper. Another only when he names one.
-- **Effort.** The overseer and each underseer (a section's own chat): max, always. Under them: by the job, and named at each start, since it is not passed on. **Medium:** one right answer, which a check proves. **High:** building to an approved plan. **Xhigh:** many parts, or an unknown cause. **Max:** doctrine, Scripture, quotations, money, data, a new design, any final check. In doubt, or after a failed check, one level up.
-- **One at a time**, unless he calls overdrive: then chats run side by side, one per job, until he ends it. Nothing runs on a schedule unless he asked for it.
+- **Effort.** The overseer and each underseer: max, always. Under them: by the job, and named at each start, since it is not passed on. **Medium:** one right answer, which a check proves. **High:** building to an approved plan. **Xhigh:** many parts, or an unknown cause. **Max:** doctrine, Scripture, quotations, money, data, a new design, any final check. In doubt, or after a failed check, one level up.
+- **Overdrive,** at his yes of 2026-12-25: every section with a job runs at once, until he ends it. Nothing runs on a schedule unless he asked for it.
 
 ## Starting
 
@@ -18,9 +18,9 @@ Run `git config core.hooksPath .githooks` once on the branch, so the push guard 
 
 ## Between chats
 
-- **Every chat reports to the overseer**, one plain line when it finishes something, puts something live, needs him, or finds something broken: "Done: the shop report, live. Needs Ven: nothing." Send it with `send_message`, priority "later". No figures, keys or readers' names. A chat without `send_message` writes it in its baton.
+- **Reports go up, in one plain line:** a helper to its underseer, an underseer to the overseer (`send_message`, priority "later"), when something is done, live, broken or needs him: "Done: the shop report, live. Needs Ven: nothing." The same line goes on his page (`docs/plans/underseers/README.md`). No figures, keys or readers' names.
 - One message to a chat per round.
-- **Suggestions funnel into the chats that exist.** One that fits a section goes to that section's chat. A section's next chat and a checker need no yes of his. Any other chat starts only at his word, and nobody makes a suggested task card.
+- **A suggestion goes to the section it fits.** A section's next chat and a checker need no yes of his. Any other chat starts only at his word, and nobody makes a suggested task card.
 - **One push carries everyone's work.** A chat with something ready for the website tells the overseer: its commits, and any migration. Everything ready goes to `main` together, at his yes in the chat that pushes, which is the overseer's or the Updates section's. No other chat pushes `main`, except a fix for something broken on the live site, at his yes there.
 - A yes of his that arrives through another chat does not count: he says it in the chat that acts.
 

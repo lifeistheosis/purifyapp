@@ -11,7 +11,7 @@ One screen. Rewritten when the state changes, never added to. The page before it
 | By | What | Whose |
 |---|---|---|
 | Dec 28 | Two chant recordings | His |
-| Dec 28 | Two prayers the last build did not have | Theology, at his yes |
+| Dec 28 | Two prayers the last build did not have | Theology |
 | Dec 28 | Yes or no: how an update tells its news (the notes, the marks, the tour, one line of the privacy page) | His |
 | Dec 29 | Yes or no: Keep Plus (a button, a pop-up, the letter that the free week ends) | His |
 | Dec 29 | The final build: the gate, then his walk on a phone. Then the website, at his "put it live", and he submits to the stores | Updates and him |
@@ -21,19 +21,19 @@ Asked of him and open: Google Play alone, or the App Store too.
 
 ## The sections
 
-Cards: `docs/roles/`. Since 2026-12-25 each section starts a fresh chat for each job.
+Cards: `docs/roles/`. In overdrive since 2026-12-25: every section with a job runs at once. **Until 2.1's final build is cut on December 29, only Updates, and Theology's two prayers, put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
 
 | Section | Now | Waits on him |
 |---|---|---|
-| Overseer | The chat "v2.1", session_01VuYTwc1qekL8Gg5GoJmqaf. Next, one Underseer for each section (`docs/plans/underseers/README.md`), not switched on yet | Yes or no on the race way (`docs/plans/underseers/README.md`): seven sections at once with 2.1 first, the Underseers at max effort, one compaction limit of 350k, and the Overseer in a fresh chat |
-| Updates | 2.1 above, and into it the reader-error fixes of 8 December (`docs/plans/v2.1/reader-errors/`): made then at his ask, never pushed, found on 2026-12-25 | Arrange with names only; "Save / Saved"; the app's fingerprint from Play Console |
-| Theology | The open tags, then 2.1's two prayers | Accepting the priest in the admin; the letter to Souroti |
-| Commentaries | The end of a chapter, drawn first | |
-| Shop | Nothing begun | The cost of a gift's box, card and packing; four products to pick again |
-| Admin | Nothing begun | |
-| Posts | Its chat is open. Its board's disk is nearly full | A bigger disk |
-| Suggestions | Nothing begun | |
-| Company | Its chat is open, and holds its own private notes | |
+| Overseer | session_01VuYTwc1qekL8Gg5GoJmqaf, "v2.1". It moves to a fresh chat: read this row before each report | The page's words on privacy |
+| Updates | The reader-error fixes (`docs/plans/v2.1/reader-errors/`), then 2.1's final build | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
+| Saint Additions | The saints readers asked for, saved for after 2.1 | His list of saints |
+| Theology | 2.1's two prayers: after Communion, and for the departed | The two recordings; the priest in the admin; the letter to Souroti |
+| Commentaries | The end of a chapter, a drawing first | |
+| Shop | A better front page, a drawing first | The cost of a gift's box, card and packing; four products to pick again |
+| Posts | 2.1's posts for January 1 | A bigger disk |
+| Admin | Traffic on a phone, a drawing first | |
+| Suggestions, Company | Quiet. Company's chat holds its own private notes | |
 
 Older things that waited on him, to be asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`, "Waiting on him".
 

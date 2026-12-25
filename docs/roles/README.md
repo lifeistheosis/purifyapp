@@ -1,12 +1,13 @@
-# The sections
+# The underseers
 
-One card each, one chat at a time. A card holds what is standing: what the section is for, its files and its own rules. What is open stands in `docs/NOW.md`, and how a chat starts, reports and ends in `docs/OPERATIONS.md`.
+One for each section, under the overseer: one card, one chat. A card holds what is standing: what the section is for, its files and its own rules. What is open stands in `docs/NOW.md`, and how a chat starts, reports and ends in `docs/OPERATIONS.md`.
 
 | Section | Card | Last hand-over |
 |---|---|---|
 | The overseer, his main chat | `overseer.md` | `docs/NOW.md` |
 | Updates: the app and the website | `updates.md` | `docs/handoffs/updates.md` |
-| Theology: saints, prayers, chants, councils, history | `theology.md` | `docs/handoffs/theology.md` |
+| Saint Additions | `saints.md` | `docs/handoffs/theology.md`, until it has its own |
+| Theology: prayers, chants, councils, history | `theology.md` | `docs/handoffs/theology.md` |
 | Commentaries: the Bible and its reader | `commentaries.md` | `docs/handoffs/commentaries.md` |
 | Shop: EIKON | `shop.md` | `docs/handoffs/shop.md` |
 | Admin | `admin.md` | `docs/handoffs/admin.md` |
