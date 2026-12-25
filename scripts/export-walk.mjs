@@ -3073,7 +3073,7 @@ await section(46, async () => {
       `the rows: Your books, the journal, the Florilegium and Settings (${m.rows.map(bare).join(", ")})`,
     );
     must(m.empty === "", `nothing kept yet, and nothing empty is drawn under the invitation ("${m.empty}")`);
-    must(m.img?.animation === "prayers-picture-in", `the picture fades in as the tab arrives (${m.img?.animation})`);
+    must(m.img?.animation === "none", `the picture is there as the tab arrives, and does not fade in after it (${m.img?.animation}; 2.1, section 83)`);
     await page.screenshot({ path: path.join(SHOTS, "you-ladder-signed-out.png") });
     // A new reader's tab is one screen on this phone: build 87's walk found
     // it 844 tall in an 844 window, so it does not scroll, the picture never

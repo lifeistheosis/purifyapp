@@ -127,7 +127,13 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
         >
           {words}
         </blockquote>
-        {who ? <p className="mt-[9px] font-sans text-detail font-semibold leading-[1.3] text-paper/80">{who}</p> : null}
+        {/* The Father's name as the saying's source prints it, in English in every language, and said so: in Arabic it ran
+            from right to left and a screen reader read it as Arabic (the app walk, on a day whose saying is St Antony's). */}
+        {who ? (
+          <p lang="en" dir="ltr" className="mt-[9px] font-sans text-detail font-semibold leading-[1.3] text-paper/80">
+            {who}
+          </p>
+        ) : null}
         {cite ? <SourceLine cite={cite} className={cn("relative z-[1] mt-1 text-[13px]", side === "left" && "pr-8")} /> : null}
       </div>
 

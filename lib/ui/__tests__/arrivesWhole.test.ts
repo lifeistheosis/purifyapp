@@ -59,6 +59,14 @@ describe("the one rule", () => {
     }
   });
 
+  it("a screen that opens over Today from among its parts has an entrance of its own: the welcome's question alone", () => {
+    const own = css.indexOf("\n.cascade > [data-second-chance] {");
+    expect(own).toBeGreaterThan(at);
+    expect(css.slice(own, css.indexOf("}", own))).toMatch(/animation: cascade-in var\(--duration-base\) var\(--ease-house\) backwards;/);
+    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.cascade > \[data-second-chance\] \{\s*animation: none;/);
+    expect(read("components/onboarding/RoadCards.tsx")).toContain('data-second-chance=""');
+  });
+
   it("and nothing is left of the waits it replaced: no part of a page begins after the route's own fade", () => {
     expect(css).not.toMatch(/--(cascade|page-open|saint-head)-start: var\(--duration-route-enter\)/);
     expect(css).not.toContain("data-after-outline");

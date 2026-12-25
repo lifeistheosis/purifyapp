@@ -11088,6 +11088,15 @@ a[data-going] {
  animation: none;
 }
 
+/* The welcome's question alone, over Today (components/onboarding/RoadCards.tsx, SecondChance): its night comes up over
+   the screen the reader is on. It stands among Today's own parts, and until 2.1 their entrance was the only one it had. */
+.cascade > [data-second-chance] {
+ animation: cascade-in var(--duration-base) var(--ease-house) backwards;
+}
+:where([data-motion="reduce"]) .cascade > [data-second-chance] {
+ animation: none;
+}
+
 /* A route that arrived in a transition has been brought in already; its own
    fade on top would bring it in twice (routeMotion.quietEntrance). */
 .route-fade[data-carried] {
