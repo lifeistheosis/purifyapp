@@ -14,7 +14,8 @@ Everything that is said on 2.1's day, January 1, 2027. **Nothing was sent, poste
 | By | What | Whose |
 |---|---|---|
 | Dec 28 | His three answers. A changed line goes into `drop.json`, then `node scripts/drop.mjs kit`; one of the six points changes in `releaseEmail.ts` too | The Overseer reads them, Posts changes the words |
-| Dec 28 | When the two chants and the two prayers land: a line for each in `also`, and "new chant" and "new prayer" come out of `never` | Posts |
+| Dec 28 | The two prayers are in (`4f016252`), and the App Store text says so. 2.1's note and the red outlines do not yet name them, and `herald.mjs` does not notice: a new prayer adds too few words for it to find. Once the note has its line, the same line goes into `also` | Updates the note, then Posts |
+| Dec 28 | When the two chants land: their line in the note, then in `also` and the App Store text, and "new chant" comes out of `never` | Posts |
 | Dec 29 | From the final build's export: the pictures again, then the cards, each looked at. The two commands: `docs/plans/v2.1/email-pictures/README.md` | Posts, or Updates |
 | Dec 29 | The stores. Google Play alone: skip `discord-appstore`. Both: it stays | His answer |
 | After the build | `node scripts/drop.mjs cards <folder>`: small copies in the admin. It writes app code, so not before | Posts |
@@ -29,7 +30,7 @@ Everything that is said on 2.1's day, January 1, 2027. **Nothing was sent, poste
 ## What misleads
 
 - **The prayer rope does not keep its count** once a reader leaves the page. Never write that it keeps your place.
-- **"Every prayer in modern English"** is true only if 2.1's two new prayers have it too. If he says no to that, the line changes in the points, the email, a card, both stores, Community and the letter.
+- **"Every prayer in modern English"** stands on a yes still to come: the modern words of the two new prayers are a draft he answers in Theology's chat. After a no, the line changes in the points, the email, a card, both stores, Community and the letter.
 - **The drafts of `lib/drop/compose.ts`** say a point's name twice when its short line is its name. Read each draft. To be fixed after the build.
 - **St. James is in no picture:** who holds his icon is not on record, and it may be Greece.
 - **The store pictures** (`docs/plans/v1.9/store/`) still show the old Calendar and Discover. New ones are a job of their own, at his word.

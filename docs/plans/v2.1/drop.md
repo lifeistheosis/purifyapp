@@ -43,7 +43,6 @@ Also:
 
 - "campaign": prayer campaigns made by readers are open to testers alone (lib/campaigns/flags.ts)
 - "new chant": 2.1's two chants wait for his recordings (node scripts/herald.mjs): say them only once they are in the build
-- "new prayer": 2.1's two prayers, after Communion and for the departed, wait for his yes: say them only once they are in the build
 - "keeps your place": the rope begins again each time it is opened: only the number of knots, the prayer and the look are kept (lib/prayers/rope.ts)
 - "every jurisdiction": twenty-four Churches can be chosen, and there are more (lib/calendar/churches.ts)
 - "approved by": Purify speaks for itself: no text of ours claims a Church's approval
@@ -92,7 +91,7 @@ Each build is walked on a real phone before it goes to its store, from [docs/PHO
 
 ### App Store text
 
-`appstore-whats-new` · App Store, What's New in This Version · App Store Connect, the version, What's New in This Version · Ready · 1840 of 4000 characters
+`appstore-whats-new` · App Store, What's New in This Version · App Store Connect, the version, What's New in This Version · Ready · 1899 of 4000 characters
 
 ~~~text
 Purify 2.1 knows your Church.
@@ -116,6 +115,7 @@ THE CALENDAR, REDRAWN
 The month, and with it the day you choose: its saints, its fast and its readings. Moving from day to day is quick, and the fast's marks are clearer.
 
 ALSO
+• Two more prayers: after Communion, and for the departed.
 • Two new stories in Orthodox History: Justinian Builds Hagia Sophia, and St Nino and the Conversion of Georgia.
 • New in Theology: The canon of Scripture.
 • The Fall of Constantinople, step by step, is now in the app.
