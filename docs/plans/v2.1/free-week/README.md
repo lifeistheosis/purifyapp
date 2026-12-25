@@ -18,16 +18,19 @@ No card is asked, nothing renews, nobody is charged.
 
 ## What it would have broken, and what stops it
 
-- **An email to every account.** The daily job writes "Your Plus has ended" to whoever's date passed in the last two days, and "come back" a month later. So the rows are put back by a timer within ten minutes of the end (04:59 UTC, six hours before that job). Held by `lib/email/__tests__/freeWeek.test.ts`.
+- **An email to every account.** The daily job writes "Your Plus has ended" to whoever's date passed in the last two days, and "come back" a month later. Two locks, and either one is enough. **The timer** puts the rows back within ten minutes of the end (04:59 UTC, six hours before that job). **The second lock** stands on the email log itself (`email_sends`), which every email passes before it is sent: if a row still holds the free week after it ended, the three emails that read its date are refused as "already sent", and every other email goes. Held by `lib/email/__tests__/freeWeek.test.ts`.
 - **"Renews on January 1"**, which reads as a charge, is what the plan screen says of a *gift*. The week is written as *complimentary*, which it words "Complimentary, until January 1" and "Complimentary access, with our thanks", in all 21 languages, in the apps readers have.
 - **A member's week lost at their next renewal.** It is kept in a table of its own (`plus_weeks`), and a guard on the Plus table starts it when their plan ends. It is given once, however many times a store repeats its message.
 
-What will look different for the week: every account counts as Plus in the admin ("comped"; the paying count does not move), and every name in Community carries the Plus mark. A reader can still buy Plus during it, and keeps what they bought.
+What will look different for the week: every account counts as Plus in the admin ("comped"; the paying count does not move), and every name in Community carries the Plus mark. Readers see Plus the next time they change screens; nobody has to install anything.
+
+**What it costs: a week of Plus sales to the accounts that have it.** On the website their Plus page says they have Plus and shows no plans (`components/billing/WebPaywall.tsx`, `ownsPlus`; Plus for life is still offered), and in the apps the Plus button opens their plan. Anyone new, and anyone not signed in, can buy as always, and a gift for a friend can be bought. Whoever does buy during the week keeps it. (An earlier line here said that everyone could still buy; that was wrong.)
 
 ## To start it
 
 1. `paste.sql` is the text: the migration without its comments, and the line that starts the week (written by `sqltest.mjs --paste`, held to the migration by the test). He copies it whole into Supabase's SQL editor and presses Run. Supabase may ask twice, because the text holds the words "delete" and "drop": that is the putting back, and Run is right.
 2. The answer is one line: how many accounts have the week, how many members' weeks are kept, how many gifts grew, when it ends, that the timer is set, and how full the database is (0.408 of the free plan's 0.5 GB on 2026-11-21).
+   - If the timer's word begins with **NO**: the week is on and no wrong email can go (the second lock), but nothing puts the accounts back by itself. In Supabase, Integrations, Cron, Enable; then run the same text again. Or run `select public.end_plus_weeks();` by hand after the end.
 3. Then the story card can go out: `docs/brand/kit/cards/story-christmas-2026.html`. Not before: its last line is true only then.
 
 Running it again gives nothing twice, and says when the timer last ran. The same file goes to main with the next website push and starts nothing by itself.
@@ -38,4 +41,17 @@ Running it again gives nothing twice, and says when the timer last ran. The same
 
 ## Checked
 
-`sqltest.mjs`, on Postgres 16 with the project's own Plus tables and the timer Supabase uses: 47 checks, among them two starts at once, a renewal, a cancellation, a trial's end, Pro's end, a purchase and a gift during the week, Plus for life bought and refunded, the end by the real timer, every account put back, the paste sent as one text and sent twice, and nobody but the owner able to call it. 20,000 accounts start in under two seconds.
+He asked for it twice over (2026-12-25: "ensure this system works. this could create issues if not done right.").
+
+- **The live database, read only:** the week is not on yet, and every column and table the text leans on is there.
+- **`sqltest.mjs`**, on Postgres 16 with the project's own Plus tables and the timer Supabase uses: 52 checks, among them two starts at once, a renewal, a cancellation, a trial's end, Pro's end, a purchase and a gift during the week, Plus for life bought and refunded, every account put back, the second lock, the paste sent as one text and sent twice, and a Community of 6,000 posts and 12,000 replies (the start takes about half a second).
+- **`rehearsal.test.ts`**, the whole week with the site's own code: the text exactly as he pastes it, on its real dates, with a clock that is moved; an owner without a superuser's rights, as on Supabase; the RevenueCat webhook's real route for each purchase, renewal, cancellation and end; the daily email job's real code at 11:00 UTC every day from December 26 to February 6, its emails counted at the sender's door. Four times over:
+  - with no free week, to know what the emails are on their own;
+  - with the week and its timer: everyone back at 05:00 UTC on January 2, exactly as before, and not one email about it;
+  - **with the timer broken on purpose:** the job planned "Your Plus has ended" for every free account and each one was refused, while a member whose own plan had ended got theirs;
+  - as a visitor and as a signed-in reader, trying to start it, end it, read it or lengthen their own: refused.
+- The first text he was given that morning, had it been run, followed by this one: nothing given twice, and the second lock comes on.
+
+Not checked, because it cannot be from here: Supabase itself accepting the timer. The answer says whether it did, and both ways are safe.
+
+A member who is about to leave still reads "ends in three days" for their own plan, and then has seven more. Someone who left Plus in late November will not get the "a month on" email that fell inside the week.

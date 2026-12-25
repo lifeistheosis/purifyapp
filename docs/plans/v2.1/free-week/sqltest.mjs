@@ -196,6 +196,31 @@ try {
     check(`${role} may not read it`, /permission denied/.test(s.stderr), true);
   }
 
+  // The second lock: an email about the free week is refused as already sent, and every other email goes.
+  const write = (n, kind) => spawnSync("psql", [...args().slice(0, -2), "-v", "VERBOSITY=verbose", "-c", `insert into public.email_sends (user_id, email, kind, dedupe_key, subject) values ('${id(n)}', 'x@x', '${kind}', '${kind}:${n}:${Math.random()}', 's')`], { encoding: "utf8" });
+  q("select * from public.start_plus_week('test-lock', now() + interval '7 days')");
+  const refused = (n, kind) => /23505/.test(write(n, kind).stderr) ? "refused" : write(n, kind).status === 0 ? "goes" : "ERROR";
+  check("the three emails about the week are refused, as already sent", ["plus_ending", "plus_ended", "winback"].map((k) => refused(1, k)).join(" "), "refused refused refused");
+  check("that reader's other emails go", ["welcome", "receipt", "payment_failed"].map((k) => refused(1, k)).join(" "), "goes goes goes");
+  check("Plus a reader bought is written about as always, and another's free week is not", `${refused(10, "plus_ended")} ${refused(4, "plus_ended")}`, "goes refused");
+  q("select public.end_plus_weeks('test-lock')");
+  check("once the row is put back, their emails go again", refused(1, "plus_ended"), "goes");
+
+  // A Community of a real size: every start writes the Plus mark on what each reader has posted.
+  q(`create index if not exists cp_user on public.community_posts (user_id, created_at desc); create index if not exists cr_user on public.community_post_replies (user_id, created_at desc);
+     insert into auth.users (id) select ('00000000-0000-0000-0001-' || lpad(n::text, 12, '0'))::uuid from generate_series(1, 5000) n;
+     insert into public.profiles (id) select id from auth.users on conflict do nothing;
+     insert into public.community_posts (user_id, body) select ('00000000-0000-0000-0001-' || lpad((1 + n % 1500)::text, 12, '0'))::uuid, repeat('word ', 60) from generate_series(1, 6000) n;
+     insert into public.community_post_replies (user_id, body) select ('00000000-0000-0000-0001-' || lpad((1 + n % 1500)::text, 12, '0'))::uuid, repeat('word ', 30) from generate_series(1, 12000) n`);
+  const t0 = Date.now();
+  q("select * from public.start_plus_week('test-town', now() + interval '7 days')");
+  const townStart = Date.now() - t0;
+  const marked = q("select count(*) from public.community_posts where author_plus_until > now()");
+  const t1 = Date.now();
+  q("select public.end_plus_weeks('test-town')");
+  console.log(`      5,000 accounts, 6,000 posts, 12,000 replies: start ${townStart} ms, end ${Date.now() - t1} ms`);
+  check("a real-sized Community: marked and unmarked, each in under five seconds", `${marked >= 6000} ${q("select count(*) from public.community_posts where author_plus_until > now() and user_id::text like '00000000-0000-0000-0001-%'")} ${townStart < 5000 && Date.now() - t1 < 5000}`, "true 0 true");
+
   // How long the start takes with twenty thousand accounts.
   q("insert into auth.users (id) select gen_random_uuid() from generate_series(1, 20000)");
   const t = Date.now();

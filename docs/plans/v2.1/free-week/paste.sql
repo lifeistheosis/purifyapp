@@ -111,6 +111,40 @@ begin
   return v_ended;
 end;
 $$;
+create or replace function public.no_email_for_free_week()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_free boolean := false;
+begin
+  if new.kind in ('plus_ending', 'plus_ended', 'winback') and new.user_id is not null then
+    begin
+      select exists (
+        select 1
+          from public.plus_weeks w
+          join public.entitlements e on e.user_id = w.user_id
+         where w.user_id = new.user_id and w.kind = 'running'
+           and e.plus_source = 'comp' and e.plus_until = w.ends_at
+      ) into v_free;
+    exception when others then
+      v_free := false; -- whatever goes wrong here, an ordinary email still goes
+    end;
+    if v_free then
+      raise exception 'Not sent: that Plus was the free week (%)', new.dedupe_key
+        using errcode = 'unique_violation';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists email_sends_free_week on public.email_sends;
+create trigger email_sends_free_week
+  before insert on public.email_sends
+  for each row execute function public.no_email_for_free_week();
+drop function if exists public.start_plus_week(text, timestamptz, integer);
 create or replace function public.start_plus_week(p_offer text, p_until timestamptz, p_days integer default 7)
 returns table (
   free_week_on integer,
@@ -126,6 +160,7 @@ set search_path = public
 as $$
 declare
   v_timer text := 'no week is running';
+  v_ran text;
 begin
   perform pg_advisory_xact_lock(hashtext('plus_week'));
   if not exists (select 1 from public.plus_weeks w where w.offer = p_offer) then
@@ -178,15 +213,22 @@ begin
   if exists (select 1 from public.plus_weeks w where w.kind = 'running' and w.settled_at is null) then
     begin
       perform cron.schedule('plus-week-end', '*/10 * * * *', 'select public.end_plus_weeks()');
-      select 'yes' || coalesce(', timer last ran ' || to_char(max(d.start_time) at time zone 'America/New_York', 'Mon FMDD, FMHH12:MI AM'),
-                               ', timer set')
-        into v_timer
-        from cron.job j
-        left join cron.job_run_details d on d.jobid = j.jobid and d.status = 'succeeded'
-       where j.jobname = 'plus-week-end';
+      v_timer := 'yes, timer set';
     exception when others then
       v_timer := 'NO, tell the chat: ' || sqlerrm;
     end;
+    if v_timer like 'yes%' then
+      begin
+        select to_char(max(d.start_time) at time zone 'America/New_York', 'Mon FMDD, FMHH12:MI AM')
+          into v_ran
+          from cron.job j
+          join cron.job_run_details d on d.jobid = j.jobid and d.status = 'succeeded'
+         where j.jobname = 'plus-week-end';
+      exception when others then
+        v_ran := null;
+      end;
+      v_timer := coalesce('yes, timer last ran ' || v_ran, v_timer);
+    end if;
   end if;
   return query
     select (count(*) filter (where w.kind = 'running'))::integer,
@@ -202,6 +244,9 @@ $$;
 revoke execute on function public.keep_plus_week() from public;
 revoke execute on function public.keep_plus_week() from anon;
 revoke execute on function public.keep_plus_week() from authenticated;
+revoke execute on function public.no_email_for_free_week() from public;
+revoke execute on function public.no_email_for_free_week() from anon;
+revoke execute on function public.no_email_for_free_week() from authenticated;
 revoke execute on function public.end_plus_weeks(text) from public;
 revoke execute on function public.end_plus_weeks(text) from anon;
 revoke execute on function public.end_plus_weeks(text) from authenticated;

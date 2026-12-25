@@ -61,6 +61,16 @@ describe("a free week of Plus writes to nobody", () => {
     expect(code).toMatch(/set plus_until = w\.prior_plus_until,\s+plus_source = w\.prior_plus_source,\s+auto_renew = w\.prior_auto_renew/);
   });
 
+  it("should the timer fail, the email log refuses those three emails as already sent, and no other", () => {
+    const folder = path.join(process.cwd(), "supabase/migrations");
+    const sql = fs.readFileSync(path.join(folder, fs.readdirSync(folder).find((f) => f.endsWith("_plus_week.sql"))!), "utf8");
+    expect(sql).toMatch(/new\.kind in \('plus_ending', 'plus_ended', 'winback'\)/);
+    expect(sql).toMatch(/before insert on public\.email_sends/);
+    // The ledger reads this one error as "someone already sent it"; any other would hold up the job (lib/email/ledger.ts).
+    expect(sql).toContain("using errcode = 'unique_violation'");
+    expect(fs.readFileSync(path.join(process.cwd(), "lib/email/ledger.ts"), "utf8")).toContain('const UNIQUE_VIOLATION = "23505"');
+  });
+
   it("what the owner pastes is the file itself, without its comments, and the one line that starts it", () => {
     const folder = path.join(process.cwd(), "supabase/migrations");
     const sql = fs.readFileSync(path.join(folder, fs.readdirSync(folder).find((f) => f.endsWith("_plus_week.sql"))!), "utf8");
