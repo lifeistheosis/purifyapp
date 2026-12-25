@@ -1,0 +1,1519 @@
+diff --git a/app/admin/admin-theme.css b/app/admin/admin-theme.css
+index 257d7f78..ea38a741 100644
+--- a/app/admin/admin-theme.css
++++ b/app/admin/admin-theme.css
+@@ -1348,7 +1348,7 @@
+  * a literal is a number that goes stale silently the first time the bar's
+  * padding changes, and the symptom is a toast overlapping the search field. */
+ .adm {
+-  --adm-topbar-h: 69px;
++  --adm-topbar-h: 57px;
+ }
+ 
+ .adm-canvas {
+diff --git a/components/admin/AdminShell.tsx b/components/admin/AdminShell.tsx
+index 8f74aca2..a804f826 100644
+--- a/components/admin/AdminShell.tsx
++++ b/components/admin/AdminShell.tsx
+@@ -91,6 +91,9 @@ import {
+   headingOf,
+   landingOf,
+   pageOf,
++  phoneViewOf,
++  phoneViews,
++  searchViews,
+   tabViews,
+   viewName,
+   type AdminFigure,
+@@ -115,6 +118,8 @@ import { useAttention } from "@/lib/admin/useAttention";
+ import { badgeFor } from "@/lib/admin/attention";
+ import { Freshness } from "./Freshness";
+ import { TabSearch } from "./TabSearch";
++import { PhoneBar, PhoneViews } from "./PhoneFrame";
++import { TrafficFeatures, TrafficFrom, TrafficNow, TrafficUse } from "./traffic/TrafficPhone";
+ import { useLiveData } from "@/lib/admin/useLiveData";
+ import { markCountingOff } from "@/lib/onboarding/count";
+ import { StatusDot } from "./primitives";
+@@ -228,6 +233,14 @@ const COMPONENTS: Partial<Record<TabId, ComponentType>> = {
+   usage: UsageTab,
+ };
+ 
++// What a phone draws in a view's place, where it has a page of its own.
++const ON_A_PHONE: Partial<Record<TabId, ComponentType>> = {
++  traffic: TrafficNow,
++  sources: TrafficFrom,
++  screens: TrafficUse,
++  "in-use": TrafficFeatures,
++};
++
+ // The per-tab list the hash reader, the tab boundary and the owner check use.
+ // The search box reads the rail itself, so it follows the rail's order.
+ const TABS: Tab[] = ADMIN_PAGE_GROUPS.flatMap((g) =>
+@@ -735,13 +748,6 @@ export function AdminShell({
+     mode === "ops"
+       ? rail.groups.filter((g) => g.pages.length > 0)
+       : ADMIN_PAGE_GROUPS.filter((g) => g.mode === "owner" && isOwner);
+-  // Group, page, view; a step that repeats the one before it is left out, so
+-  // Messages reads "When needed / Messages" and not "... / Messages / Messages".
+-  const crumbs = [
+-    visiblePageGroups.find((g) => g.pages.some((p) => p.id === page.id))?.group,
+-    page.label,
+-    tabViews(page).length > 1 ? tabViews(page).find((v) => v.tab === active)?.label : undefined,
+-  ].filter((c, i, all): c is string => Boolean(c) && c !== all[i - 1]);
+ 
+   // A view's badge counts what its own id counts and what every retired id
+   // that lands on it counted (the readers' view still counts the blue check
+@@ -773,16 +779,7 @@ export function AdminShell({
+   // page is still one search away. On a computer the search stands in the rail ("Jump to", as the SSM
+   // board's); on a phone, in the bar.
+   const lg = useLg();
+-  const searchable = visiblePageGroups.flatMap((g) =>
+-    g.pages.flatMap((p) =>
+-      p.views.map((v) => ({
+-        id: v.tab,
+-        label: viewName(p, v),
+-        eyebrow: headingOf(p, v.tab).sentence,
+-        group: g.group,
+-      })),
+-    ),
+-  );
++  const searchable = visiblePageGroups.flatMap((g) => g.pages.flatMap((p) => searchViews(p, !lg).map((v) => ({ ...v, group: g.group }))));
+ 
+   const nav = (
+     <nav aria-label="Admin sections">
+@@ -952,7 +949,8 @@ export function AdminShell({
+     </div>
+   );
+ 
+-  const Current = current.component;
++  const onPhone = lg ? undefined : (ON_A_PHONE[active] ?? ON_A_PHONE[phoneViewOf(page, active) as TabId]);
++  const Current = onPhone ?? current.component;
+ 
+   // The phone's sheet: the rail's groups, each page with whoever waits behind it.
+   const mobileGroups: MobileNavGroup[] = visiblePageGroups.map((g) => ({
+@@ -996,41 +994,20 @@ export function AdminShell({
+             push this track past the viewport instead of scrolling inside its
+             own box. */}
+         <div className="min-w-0 lg:pl-[var(--adm-rail-w)]">
+-          {/* TOP BAR: the path, the bell, search and the stream eye, on one
+-              centre line. Sticky so search stays in reach a thousand rows into
+-              an order list. z-scale: content 0-10, rail 30, bar 40, Modal 100. */}
+-          <div
+-            className="adm-topbar sticky top-0 z-40 border-b lg:hidden"
+-            style={{ background: "var(--adm-bg)", borderColor: "var(--adm-line)" }}
+-          >
+-            <div className="mx-auto flex w-full max-w-[var(--adm-content-max)] items-center justify-end gap-2 px-4 py-3 md:px-6">
+-              <nav aria-label="Breadcrumb" className="hidden min-w-0 flex-1 md:block">
+-                <ol className="flex min-w-0 items-center gap-1.5 font-sans text-[12.5px]" style={{ color: "var(--adm-ink-3)" }}>
+-                  {crumbs.map((c, i) => (
+-                    <li key={c + i} className="flex min-w-0 items-center gap-1.5">
+-                      {i > 0 ? <span aria-hidden>/</span> : null}
+-                      <span className="truncate" style={i === crumbs.length - 1 ? { color: "var(--adm-ink)" } : undefined}>
+-                        {c}
+-                      </span>
+-                    </li>
+-                  ))}
+-                </ol>
+-              </nav>
+-              {lg ? null : <ActivityFeed strip={false} />}
+-              {/* Every view of every page in the rail, under the rail's own
+-                  group names, so a view folded into Tools is still one search
+-                  away. */}
+-              {lg ? null : <TabSearch tabs={searchable} onSelect={select} />}
+-              {lg ? null : <AdminStreamerToggle compact />}
+-            </div>
+-          </div>
++          {/* THE PHONE'S FRAME (docs/plans/v2.1/traffic-phone): one slim bar with the page's name and three
++              buttons, sticky so they stay in reach, and the page's views as one quiet row. On a computer the
++              rail holds both. z-scale: content 0-10, rail 30, bar 40, Modal 100. */}
++          {lg ? null : <PhoneBar title={booted ? page.label : ""} tabs={searchable} onSelect={select} />}
++          {lg || !booted || phoneViews(page).length < 2 ? null : (
++            <PhoneViews label={`${page.label} views`} options={phoneViews(page).map((v) => [v.tab, v.label] as const)} value={phoneViewOf(page, active)} onChange={select} />
++          )}
+ 
+           {/* CONTENT. isolation, not a z-index: this wrapper is a stacking
+               context unconditionally, so a menu inside a tab can never climb
+               out and tie the bar. The bottom clearance for the phone's bar is
+               set by .adm-canvas in admin-theme.css. */}
+           <div
+-            className="adm-canvas mx-auto w-full max-w-[var(--adm-content-max)] px-4 pt-5 md:px-7"
++            className="adm-canvas mx-auto w-full max-w-[var(--adm-content-max)] px-4 pt-[18px] md:px-7 lg:pt-5"
+             style={{ isolation: "isolate" }}
+           >
+             {larp ? (
+@@ -1083,7 +1060,7 @@ export function AdminShell({
+             {/* The SSM board's head (his word, 2026-12-02): the name large, its sentence in grey under
+                 it, a hairline under both; on a computer the bell and the eye at its right, where the bar
+                 that held them was. */}
+-            <header className={booted ? "adm-head mb-6 border-b pb-4" : "hidden"} style={{ borderColor: "var(--adm-line)" }}>
++            <header className={booted && lg ? "adm-head mb-6 border-b pb-4" : "hidden"} style={{ borderColor: "var(--adm-line)" }}>
+               <div className="flex items-end justify-between gap-4">
+                 <div className="min-w-0">
+                   <h1
+@@ -1103,20 +1080,6 @@ export function AdminShell({
+                   </div>
+                 ) : null}
+               </div>
+-              {/* Folded views (lib/admin/pages.ts) are reached from inside
+-                  their page, so they are not in this switch. */}
+-              {tabViews(page).length > 1 ? (
+-                <div className="mt-3.5 lg:hidden">
+-                  <Segmented<string>
+-                    label={`${page.label} views`}
+-                    options={tabViews(page).map((v) => [v.tab, v.label] as const)}
+-                    value={active}
+-                    onChange={select}
+-                    scroll
+-                    tall
+-                  />
+-                </div>
+-              ) : null}
+             </header>
+ 
+             {/* Keyed so the panel remounts on a change of view and its
+diff --git a/components/admin/AttentionStrip.tsx b/components/admin/AttentionStrip.tsx
+index 73c9f352..7abef7b7 100644
+--- a/components/admin/AttentionStrip.tsx
++++ b/components/admin/AttentionStrip.tsx
+@@ -226,7 +226,7 @@ function Chip({
+         // A plain outlined control. The dash that says "warning" is on the box
+         // around the chips and on nothing inside it: dashed chips in a dashed
+         // box was the same thing said twice, and noisier for it.
+-        className="adm-control adm-outline flex min-h-11 max-w-full items-center gap-2 rounded-[var(--adm-radius-sm)] border px-3 py-2 text-left"
++        className="adm-control adm-outline flex min-h-11 max-w-full items-center gap-2 rounded-[var(--adm-radius-sm)] border px-3 py-2 text-start"
+         style={
+           {
+             "--_bd": "var(--adm-line-strong)",
+@@ -245,7 +245,7 @@ function Chip({
+         {/* What pressing the chip does. Underlined, the panel's mark for a
+             link, so the one action in the chip does not read as a caption. */}
+         <span
+-          className="ml-1 shrink-0 font-sans text-[11.5px] font-medium underline decoration-1 underline-offset-[3px]"
++          className="ms-1 shrink-0 font-sans text-[11.5px] font-medium underline decoration-1 underline-offset-[3px]"
+           style={{ color: "var(--adm-ink-2)", textDecorationColor: "var(--adm-line-strong)" }}
+         >
+           {action}
+diff --git a/components/admin/PhoneFrame.tsx b/components/admin/PhoneFrame.tsx
+new file mode 100644
+index 00000000..7f38744f
+--- /dev/null
++++ b/components/admin/PhoneFrame.tsx
+@@ -0,0 +1,125 @@
++"use client";
++
++import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
++
++import { Close } from "@/components/ui/icons/Close";
++import { Search } from "@/components/ui/icons/Search";
++
++import { ActivityFeed } from "./ActivityFeed";
++import { AdminStreamerToggle } from "./AdminStreamerToggle";
++import { bare, ink, ink2, ink3 } from "./parts";
++import { TabSearch, type SearchableTab } from "./TabSearch";
++
++const onScroll = (f: () => void) => {
++  window.addEventListener("scroll", f, { passive: true });
++  return () => window.removeEventListener("scroll", f);
++};
++/** Something of the page has slid under the bar. */
++const useUnder = () => useSyncExternalStore(onScroll, () => window.scrollY > 4, () => false);
++
++/**
++ * The admin's frame on a phone (docs/plans/v2.1/traffic-phone/README.md): one slim bar that says the page's name and
++ * holds the search, the eye and the bell as three buttons, and under it the page's views as one quiet row. The bar
++ * stands on the page itself and takes a ground of its own only once something slides under it.
++ */
++export function PhoneBar({ title, tabs, onSelect }: { title: string; tabs: SearchableTab[]; onSelect: (id: string) => void }) {
++  const [searching, setSearching] = useState(false);
++  const under = useUnder();
++  const solid = under || searching;
++  return (
++    <div
++      className="adm-topbar sticky top-0 z-40 border-b transition-colors duration-150 motion-reduce:transition-none lg:hidden"
++      style={{ background: solid ? "var(--adm-bg)" : "transparent", borderColor: solid ? "var(--adm-line)" : "transparent" }}
++    >
++      <div className="flex h-[56px] items-center pe-0.5 ps-4 md:pe-3.5 md:ps-7">
++        {searching ? (
++          <div className="flex min-w-0 flex-1 items-center gap-1">
++            <TabSearch
++              tabs={tabs}
++              bar
++              onClose={() => setSearching(false)}
++              onSelect={(id) => {
++                setSearching(false);
++                onSelect(id);
++              }}
++            />
++            <BarButton label="Close the search" onClick={() => setSearching(false)}>
++              <Close size={20} />
++            </BarButton>
++          </div>
++        ) : (
++          <>
++            <h1 className="min-w-0 flex-1 truncate font-sans text-[21px] font-[650] leading-7 tracking-[-0.02em]" style={ink}>
++              {title}
++            </h1>
++            <BarButton label="Search the admin" onClick={() => setSearching(true)}>
++              <Search size={20} />
++            </BarButton>
++            <span className="[&_svg]:size-5">
++              <AdminStreamerToggle compact />
++            </span>
++            <span className="[&_button>svg]:size-5">
++              <ActivityFeed strip={false} />
++            </span>
++          </>
++        )}
++      </div>
++    </div>
++  );
++}
++
++function BarButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
++  return (
++    <button type="button" aria-label={label} onClick={onClick} className="adm-control grid size-11 shrink-0 place-items-center rounded-[var(--adm-radius-sm)]" style={{ ...bare, ...ink2 }}>
++      {children}
++    </button>
++  );
++}
++
++/**
++ * A page's views: words in a row, the open one in the ink with a short line under it. A page with more names than the
++ * screen holds slides, and fades at its end while there is more of it.
++ */
++export function PhoneViews({ label, options, value, onChange }: { label: string; options: readonly (readonly [string, string])[]; value: string; onChange: (id: string) => void }) {
++  const row = useRef<HTMLDivElement>(null);
++  const [more, setMore] = useState(false);
++  useEffect(() => {
++    const el = row.current;
++    if (!el) return;
++    const read = () => setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
++    el.addEventListener("scroll", read, { passive: true });
++    const size = new ResizeObserver(read);
++    size.observe(el);
++    return () => {
++      el.removeEventListener("scroll", read);
++      size.disconnect();
++    };
++  }, [options.length]);
++  // The open one is on the screen, however it was opened.
++  useEffect(() => {
++    const at = row.current?.querySelector<HTMLElement>("[aria-current]");
++    if (row.current && at) row.current.scrollLeft = at.offsetLeft - (row.current.clientWidth - at.offsetWidth) / 2;
++  }, [value]);
++  return (
++    <div className="border-b lg:hidden" data-phone-views style={{ borderColor: "var(--adm-line)" }}>
++      <div ref={row} role="group" aria-label={label} className="relative flex gap-1.5 overflow-x-auto px-2 md:px-5" style={{ scrollbarWidth: "none", maskImage: more ? "linear-gradient(90deg, black 86%, transparent)" : undefined }}>
++        {options.map(([id, name]) => {
++          const on = id === value;
++          return (
++            <button
++              key={id}
++              type="button"
++              aria-current={on ? "page" : undefined}
++              onClick={() => onChange(id)}
++              className="adm-control relative min-h-11 min-w-11 shrink-0 px-2 font-sans text-[14px]"
++              style={{ ...bare, ...(on ? { ...ink, fontWeight: 600 } : ink3) }}
++            >
++              {name}
++              {on ? <span aria-hidden className="absolute inset-x-2 bottom-0 h-0.5 rounded-full" style={{ background: "var(--adm-ink)" }} /> : null}
++            </button>
++          );
++        })}
++      </div>
++    </div>
++  );
++}
+diff --git a/components/admin/TabSearch.tsx b/components/admin/TabSearch.tsx
+index f9f2dabf..e8395e55 100644
+--- a/components/admin/TabSearch.tsx
++++ b/components/admin/TabSearch.tsx
+@@ -15,12 +15,15 @@
+ 
+ import { useEffect, useId, useMemo, useRef, useState } from "react";
+ 
+-export type SearchableTab = { id: string; label: string; eyebrow: string; group: string };
++/** `also` finds a page and is not shown: the names a phone's view goes by on a computer. */
++export type SearchableTab = { id: string; label: string; eyebrow: string; group: string; also?: string };
+ 
+ export function TabSearch({
+   tabs,
+   onSelect,
+   rail = false,
++  bar = false,
++  onClose,
+ }: {
+   tabs: SearchableTab[];
+   onSelect: (id: string) => void;
+@@ -29,6 +32,10 @@ export function TabSearch({
+    * a quiet filled field the rail's width, the shortcut as plain small type, the results under it.
+    */
+   rail?: boolean;
++  /** Opened from the phone's bar: the field takes the bar, and what it finds takes the screen under it. */
++  bar?: boolean;
++  /** Escape, where the field itself was opened and closes with it. */
++  onClose?: () => void;
+ }) {
+   const [q, setQ] = useState("");
+   // The shortcut as this keyboard says it: Ctrl K, or the Mac's own. Read after the first paint, so
+@@ -43,16 +50,20 @@ export function TabSearch({
+   const inputRef = useRef<HTMLInputElement>(null);
+   const boxRef = useRef<HTMLDivElement>(null);
+   const listId = useId();
++  useEffect(() => {
++    if (bar) inputRef.current?.focus();
++  }, [bar]);
+ 
+   const hits = useMemo(() => {
+     const needle = q.trim().toLowerCase();
+-    if (!needle) return tabs.slice(0, 6);
++    const most = bar ? 12 : 6;
++    if (!needle) return tabs.slice(0, most);
+     return tabs
+       .filter((t) =>
+-        `${t.label} ${t.eyebrow} ${t.group}`.toLowerCase().includes(needle),
++        `${t.label} ${t.eyebrow} ${t.group} ${t.also ?? ""}`.toLowerCase().includes(needle),
+       )
+-      .slice(0, 6);
+-  }, [q, tabs]);
++      .slice(0, most);
++  }, [q, tabs, bar]);
+ 
+   // Cmd+K from anywhere in the panel. metaKey covers macOS, ctrlKey the rest.
+   useEffect(() => {
+@@ -94,7 +105,7 @@ export function TabSearch({
+       <div className="relative">
+         <span
+           aria-hidden
+-          className={"pointer-events-none absolute top-1/2 -translate-y-1/2 " + (rail ? "left-[11px]" : "left-3")}
++          className={"pointer-events-none absolute top-1/2 -translate-y-1/2 " + (rail ? "left-[11px]" : "start-3")}
+           style={{ color: "var(--adm-ink-3)" }}
+         >
+           <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+@@ -127,6 +138,7 @@ export function TabSearch({
+             if (e.key === "Escape") {
+               setOpen(false);
+               inputRef.current?.blur();
++              onClose?.();
+             } else if (e.key === "ArrowDown") {
+               e.preventDefault();
+               setOpen(true);
+@@ -142,7 +154,7 @@ export function TabSearch({
+           className={
+             rail
+               ? "adm-jump h-11 w-full rounded-[10px] border pl-[33px] pr-14 font-sans text-[13px] font-medium pointer-fine:h-[30px]"
+-              : "h-11 w-full rounded-[var(--adm-radius-sm)] border pl-9 pr-3 font-sans text-[12.5px] lg:w-[190px] lg:pr-14"
++              : "h-11 w-full rounded-[var(--adm-radius-sm)] border ps-9 pe-3 font-sans text-[12.5px] lg:w-[190px] lg:pe-14"
+           }
+           style={{
+             background: rail ? "var(--adm-search)" : "var(--adm-control)",
+@@ -179,14 +191,16 @@ export function TabSearch({
+           // its own results panel, and right-0 would push the left edge off a
+           // 320px screen.
+           className={
+-            "adm-panel-enter absolute z-30 mt-1.5 w-[min(280px,calc(100vw-2rem))] overflow-hidden rounded-[var(--adm-radius)] border p-1 " +
+-            (rail ? "left-0" : "right-0")
++            bar
++              ? "adm-panel-enter fixed inset-x-0 bottom-0 top-[var(--adm-topbar-h)] z-30 overflow-y-auto px-1.5 pb-28 pt-2"
++              : "adm-panel-enter absolute z-30 mt-1.5 w-[min(280px,calc(100vw-2rem))] overflow-hidden rounded-[var(--adm-radius)] border p-1 " +
++                (rail ? "left-0" : "right-0")
++          }
++          style={
++            bar
++              ? { background: "var(--adm-bg)" }
++              : { background: "var(--adm-sheet)", borderColor: "var(--adm-line-strong)", boxShadow: "var(--adm-shadow-pop)" }
+           }
+-          style={{
+-            background: "var(--adm-sheet)",
+-            borderColor: "var(--adm-line-strong)",
+-            boxShadow: "var(--adm-shadow-pop)",
+-          }}
+         >
+           {/* The option IS the row. This used to be a <button> inside the
+               <li role="option">, which puts an interactive element inside an
+@@ -209,7 +223,7 @@ export function TabSearch({
+               aria-selected={i === cursor}
+               onClick={() => choose(t.id)}
+               onPointerEnter={() => setCursor(i)}
+-              className="adm-rail-item flex h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--adm-radius-sm)] px-2.5 text-left"
++              className="adm-rail-item flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--adm-radius-sm)] px-2.5 text-start"
+               style={
+                 i === cursor
+                   ? { background: "var(--adm-nav-active-bg)", color: "var(--adm-ink)" }
+@@ -237,6 +251,11 @@ export function TabSearch({
+           ))}
+         </ul>
+       )}
++      {bar && !hits.length ? (
++        <p className="fixed inset-x-0 bottom-0 top-[var(--adm-topbar-h)] z-30 px-4 pt-6 font-sans text-[13.5px]" style={{ background: "var(--adm-bg)", color: "var(--adm-ink-3)" }}>
++          No page by that name.
++        </p>
++      ) : null}
+     </div>
+   );
+ }
+diff --git a/components/admin/map/HeatMap.tsx b/components/admin/map/HeatMap.tsx
+index e758b2a8..6ce386f5 100644
+--- a/components/admin/map/HeatMap.tsx
++++ b/components/admin/map/HeatMap.tsx
+@@ -29,7 +29,7 @@
+  * keyboard and a screen reader (they open the same card through `chosen`).
+  */
+ 
+-import { useEffect, useMemo, useRef, useState } from "react";
++import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+ 
+ import { heatStep, heatThresholds } from "@/lib/admin/map/heat";
+ import { projectUs, projectWorld, US_VIEW, WORLD_VIEW } from "@/lib/admin/map/projection";
+@@ -60,6 +60,13 @@ export type LivePoint = {
+   label?: string;
+ };
+ 
++/** A part of the map: where it starts, and how wide and tall it is, in the map's own units. */
++export type ViewBox = [number, number, number, number];
++
++/** On a phone: from Alaska to New Zealand, which leaves off only the Pacific. A wider screen has room for all of it. */
++export const PHONE_WORLD: ViewBox = [152, 0, 810, 442];
++export const WHOLE_WORLD: ViewBox = [0, 0, WORLD_VIEW[0], WORLD_VIEW[1]];
++
+ let worldCache: Shape[] | null = null;
+ const regionCache = new Map<string, Shape[]>();
+ 
+@@ -214,14 +221,23 @@ export type HeatMapProps = {
+   /** The country or region whose card is open, from a tap or from a row of the list. */
+   chosen: string | null;
+   onChoose: (key: string | null) => void;
+-  /** A tap on a reader's point opens that reader (Traffic's Live view); without it the points are only drawn. */
++  /** A tap on a reader's point: Live opens that reader, a phone the country the point stands in. Without it the points are only drawn. */
+   onLive?: (id: string) => void;
++  /** More of the open country or region, at the foot of its sheet on a phone: the readers who are there now. */
++  hereIn?: (key: string) => ReactNode;
+   /**
+    * Live's map (his word, 2026-12-13: "keep the ui in the same areas. but you can change the specific design of the
+    * things within those areas"): its steps count the readers here now, so the legend says Readers, not Visits, and a
+    * country's card says its count once, where it stood as two equal figures.
+    */
+   liveNow?: boolean;
++  /**
++   * The part of the world the map opens on, which is its frame's shape too. A phone leaves off the empty ocean at both
++   * sides, so the lands stand half as large again, and a finger sideways brings the rest. Without it, the whole world.
++   */
++  open?: ViewBox;
++  /** The steps' legend under the map; off where the page says it in words of its own. */
++  legend?: boolean;
+ };
+ 
+ /**
+@@ -242,9 +258,8 @@ export function busiestSpot(points: readonly { x: number; y: number }[], reach:
+ 
+ /** The deepest the map zooms: a twelfth of the world across. */
+ const MAX_ZOOM = 12;
+-type ViewBox = [number, number, number, number];
+ 
+-export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regions, zoomTotal, chosen, onChoose, onLive, liveNow = false }: HeatMapProps) {
++export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regions, zoomTotal, chosen, onChoose, onLive, hereIn, liveNow = false, open, legend = true }: HeatMapProps) {
+   const world = useWorld();
+   const regionShapes = useRegions(zoom);
+   const [hover, setHover] = useState<(Box & { key: string }) | null>(null);
+@@ -273,11 +288,14 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+   // going back to the world starts that view whole.
+   const viewKey = drawn ? `r:${zoom}` : "world";
+   const [zb, setZb] = useState<{ key: string; box: ViewBox } | null>(null);
+-  const vb: ViewBox = zb && zb.key === viewKey ? zb.box : [0, 0, view[0], view[1]];
+-  const scale = view[0] / vb[2];
++  const start: ViewBox = !drawn && open ? open : [0, 0, view[0], view[1]];
++  // Some of the world lies outside the frame, so a finger sideways moves the map before any zoom.
++  const cut = start[2] < view[0];
++  const vb: ViewBox = zb && zb.key === viewKey ? zb.box : start;
++  const scale = start[2] / vb[2];
+   const clampBox = (b: ViewBox): ViewBox => {
+-    const w = Math.min(view[0], Math.max(view[0] / MAX_ZOOM, b[2]));
+-    const h = (w * view[1]) / view[0];
++    const w = Math.min(start[2], Math.max(view[0] / MAX_ZOOM, b[2]));
++    const h = (w * start[3]) / start[2];
+     return [Math.min(view[0] - w, Math.max(0, b[0])), Math.min(view[1] - h, Math.max(0, b[1])), w, h];
+   };
+   const zoomAt = (factor: number, cx: number, cy: number) => {
+@@ -351,7 +369,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+     const dy = e.clientY - prev.y;
+     fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+     moved.current += Math.abs(dx) + Math.abs(dy);
+-    if (scale > 1.001 && moved.current > 4) {
++    if ((scale > 1.001 || cut) && moved.current > 4) {
+       dragged.current = true;
+       setZb({ key: viewKey, box: clampBox([vb[0] - (dx / r.width) * vb[2], vb[1] - (dy / r.height) * vb[3], vb[2], vb[3]]) });
+     }
+@@ -433,6 +451,17 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+     onChoose(key);
+   }
+ 
++  // Points a finger's width apart lie over one another, and the last drawn would take every tap: the nearest does.
++  const nearest = (clientX: number, clientY: number, fallback: string): string => {
++    const [cx, cy] = toView(clientX, clientY);
++    let best = { id: fallback, d: Infinity };
++    for (const p of points) {
++      const d = Math.hypot(p.x - cx, p.y - cy);
++      if (d < best.d) best = { id: p.id, d };
++    }
++    return best.id;
++  };
++
+   const outlined = hover?.key ?? chosen;
+   const pinnedAt = (() => {
+     if (!chosen || !shapes) return null;
+@@ -497,7 +526,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+               onChoose(null);
+               onZoom(null);
+             }}
+-            className="flex min-h-11 items-center gap-1.5 rounded-[6px] pr-1"
++            className="flex min-h-11 items-center gap-1.5 rounded-[6px] pe-1"
+             style={{ color: "var(--adm-ink-2)" }}
+           >
+             <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+@@ -519,7 +548,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+           Its regions are not drawn on the map yet, so they are listed below.
+         </p>
+       ) : !shapes ? (
+-        <div className="adm-skeleton w-full rounded-[6px]" style={{ aspectRatio: `${view[0]} / ${view[1]}` }} aria-hidden />
++        <div className="adm-skeleton w-full rounded-[6px]" style={{ aspectRatio: `${start[2]} / ${start[3]}` }} aria-hidden />
+       ) : (
+         <div
+           ref={frame}
+@@ -527,7 +556,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+           // A map keeps the world's own way round in any language: its places, points and zoom stand where they are.
+           data-mock-allow="mirror"
+           data-mock-why="a map: its places and points stand where the world puts them"
+-          style={{ aspectRatio: `${view[0]} / ${view[1]}`, touchAction: scale > 1.001 ? "none" : "pan-y" }}
++          style={{ aspectRatio: `${start[2]} / ${start[3]}`, touchAction: scale > 1.001 ? "none" : "pan-y" }}
+           onPointerDown={onFramePointerDown}
+           onPointerMove={onFramePointerMove}
+           onPointerUp={onFramePointerEnd}
+@@ -541,7 +570,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+             role="img"
+             aria-label={label}
+             viewBox={vb.map((v) => v.toFixed(2)).join(" ")}
+-            className={`adm-map block h-full w-full ${scale > 1.001 ? "overflow-hidden" : "overflow-visible"}`}
++            className={`adm-map block h-full w-full ${scale > 1.001 || cut ? "overflow-hidden" : "overflow-visible"}`}
+             onPointerDown={(e) => {
+               lastPointer.current = e.pointerType;
+             }}
+@@ -579,7 +608,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+                 key={p.id}
+                 type="button"
+                 aria-label={p.label ?? "A reader on the site now"}
+-                onClick={() => onLive(p.id)}
++                onClick={(e) => onLive(e.detail ? nearest(e.clientX, e.clientY, p.id) : p.id)}
+                 className="hit-44 absolute grid h-4 w-4 -translate-x-1/2 -translate-y-1/2 place-items-center"
+                 style={style}
+               >
+@@ -591,7 +620,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+           })}
+ 
+           {/* Zoom: in, out, and the whole view again. */}
+-          <div className="absolute right-1.5 top-1.5 z-[5] flex flex-col gap-1.5">
++          <div className={`absolute z-[5] flex flex-col gap-1.5 ${open && !zoomed ? "right-4 top-0 md:right-7" : "right-1.5 top-1.5"}`}>
+             {zoomButton(
+               "Zoom in",
+               () => {
+@@ -674,14 +703,15 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
+             <span className="font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
+               {periodWord}
+             </span>
+-            <span className="ml-auto">{closeButton}</span>
++            <span className="ms-auto">{closeButton}</span>
+           </div>
+           {body(chosen)}
++          {hereIn?.(chosen)}
+           {zoomableKey(chosen) ? openRegions(chosen) : null}
+         </div>
+       ) : null}
+ 
+-      {!zoomed || drawn ? (
++      {legend && (!zoomed || drawn) ? (
+         <div className="mt-2.5">
+           <HeatLegend thresholds={thresholds} head={liveNow ? "Readers" : "Visits"} />
+         </div>
+diff --git a/components/admin/parts.tsx b/components/admin/parts.tsx
+index 6205d014..c2483e7f 100644
+--- a/components/admin/parts.tsx
++++ b/components/admin/parts.tsx
+@@ -267,7 +267,7 @@ export function Bar({ share, className = "" }: { share: number; className?: stri
+ }
+ 
+ /** One measure across a few things, each value said beside its bar. */
+-export function Bars({ rows, say = (n) => n.toLocaleString("en-US") }: { rows: readonly { name: string; n: number; note?: string }[]; say?: (n: number) => string }) {
++export function Bars({ rows, say = (n) => n.toLocaleString("en-US") }: { rows: readonly { name: string; n: number; note?: string; under?: string }[]; say?: (n: number) => string }) {
+   const most = Math.max(...rows.map((r) => r.n), 1);
+   return (
+     <ul className="grid gap-3.5 pt-1">
+@@ -285,6 +285,11 @@ export function Bars({ rows, say = (n) => n.toLocaleString("en-US") }: { rows: r
+             </span>
+           </span>
+           <Bar share={(r.n / most) * 100} className="mt-1.5" />
++          {r.under ? (
++            <span className="mt-1.5 block font-sans text-[12.5px] leading-[17px]" style={ink3}>
++              {r.under}
++            </span>
++          ) : null}
+         </li>
+       ))}
+     </ul>
+diff --git a/components/admin/tabs/TrafficViews.tsx b/components/admin/tabs/TrafficViews.tsx
+index a3036dcc..de9c1d96 100644
+--- a/components/admin/tabs/TrafficViews.tsx
++++ b/components/admin/tabs/TrafficViews.tsx
+@@ -61,7 +61,7 @@ import { DataTable, Disclosure } from "../primitives";
+ import { EngagementTab } from "./EngagementTab";
+ import { ScreensTab } from "./ScreensTab";
+ 
+-type Session = {
++export type Session = {
+   id: string;
+   city: string | null;
+   region: string | null;
+@@ -81,13 +81,13 @@ type Session = {
+   on?: string;
+   onKind?: string;
+ };
+-type Stats = {
++export type Stats = {
+   liveCount: number | null;
+   sessions: Session[];
+   today: { visitors: number | null; views: number | null; signups: number | null; visitorsYesterdayByNow?: number | null };
+ };
+-type Point = { date: string; visitors: number; views: number; signups: number };
+-type Sources = {
++export type Point = { date: string; visitors: number; views: number; signups: number };
++export type Sources = {
+   total: number;
+   websiteSources?: Tally[];
+   sources: Tally[];
+@@ -149,7 +149,7 @@ function useSources(period: Period): { data: Sources | null; loading: boolean }
+  * open. Now is counted from the live sessions in the browser, with the same
+  * tally the route uses.
+  */
+-function useMapData(period: Period, zoom: string | null, sessions: Session[] | null) {
++export function useMapData(period: Period, zoom: string | null, sessions: Session[] | null) {
+   const range = period === "now" ? null : period;
+   const [world, setWorld] = useState<{ range: string; data: MapData | null } | null>(null);
+   const [inside, setInside] = useState<{ key: string; data: MapData | null } | null>(null);
+@@ -217,7 +217,7 @@ function useMapData(period: Period, zoom: string | null, sessions: Session[] | n
+   };
+ }
+ 
+-function livePoints(sessions: Session[] | null): LivePoint[] {
++export function livePoints(sessions: Session[] | null): LivePoint[] {
+   return (sessions ?? []).map((s) => ({ id: s.id, lat: s.lat, lng: s.lng, code: s.countryCode, region: s.region, label: `A reader in ${placeFull(s)}` }));
+ }
+ 
+@@ -663,7 +663,7 @@ export function TrafficOverviewTab() {
+ 
+ // ── Map ───────────────────────────────────────────────────────────────────
+ 
+-type Audience = {
++export type Audience = {
+   windowDays: number;
+   total: number;
+   regions: { country: string; region: string; code: string | null; count: number }[];
+@@ -674,7 +674,7 @@ type Audience = {
+   unavailable?: string;
+ };
+ 
+-const LANG_NAMES: Record<string, string> = {
++export const LANG_NAMES: Record<string, string> = {
+   en: "English",
+   es: "Spanish",
+   ro: "Romanian",
+@@ -892,7 +892,7 @@ export function ScreensView() {
+  * drawn the same on every device by the admin's flag face (app/admin/admin-theme.css), and named for a screen reader,
+  * since the place beside it no longer says the country. A globe when no country was told.
+  */
+-function Flag({ code, country, size, className = "" }: { code: string | null; country: string | null; size: number; className?: string }) {
++export function Flag({ code, country, size, className = "" }: { code: string | null; country: string | null; size: number; className?: string }) {
+   return (
+     <span role="img" aria-label={country ?? "Somewhere not told"} className={`inline-block shrink-0 text-center leading-none ${className}`} style={{ fontSize: size, width: size + 6 }}>
+       {flagFor(code)}
+@@ -905,7 +905,7 @@ function Flag({ code, country, size, className = "" }: { code: string | null; co
+  * words since 2026-12-13 (lib/admin/liveWords.ts): how they came in plain words, how long they have been here as a
+  * length, and each page by its name.
+  */
+-function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () => void }) {
++export function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () => void }) {
+   useEffect(() => {
+     const onKey = (e: KeyboardEvent) => {
+       if (e.key === "Escape") onClose();
+@@ -1013,13 +1013,13 @@ function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: ()
+ }
+ 
+ /** How old what shows is while the reads fail, or null while they work (it showed as an empty site). */
+-function notUpdated(stats: { failing: boolean; lastSynced: Date | null }): string | null {
++export function notUpdated(stats: { failing: boolean; lastSynced: Date | null }): string | null {
+   if (!stats.failing) return null;
+   return stats.lastSynced ? `Not updated since ${clockWords(stats.lastSynced.toISOString())} · trying again` : "Who is here could not be read · trying again";
+ }
+ 
+ /** The time a stay is read against, every half minute: a stay is told in minutes, so the rows need no faster clock. */
+-function useStayClock(): number {
++export function useStayClock(): number {
+   const [now, setNow] = useState(() => Date.now());
+   useEffect(() => {
+     const id = window.setInterval(() => setNow(Date.now()), 30_000);
+diff --git a/components/admin/traffic/TrafficPhone.tsx b/components/admin/traffic/TrafficPhone.tsx
+new file mode 100644
+index 00000000..1aada1c3
+--- /dev/null
++++ b/components/admin/traffic/TrafficPhone.tsx
+@@ -0,0 +1,607 @@
++"use client";
++
++/**
++ * Traffic on a phone (docs/plans/v2.1/traffic-phone/README.md). The rail's seven views are four, each thing stands
++ * once, and nothing stands in a box:
++ *
++ *   Now          who is here, where they are, and each day: Overview's top, Map and Live
++ *   Where from   how they found us, their countries, what they read on: Sources, and what stood under Map
++ *   New readers  Onboarding, as it is
++ *   In use       Screens, Engagement and In use, as they are, one at a time
++ *
++ * Every figure is read from the routes the computer's pages read. One that could not be read says so, never 0.
++ */
++
++import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
++
++import { parseChartRange, parseChartSeries, SERIES_ORDER, setChartRange, setChartSeries, useChartRange, useChartSeriesKey, type ChartSeries } from "@/lib/admin/chartRangePreference";
++import { downloadCsv, toCsv } from "@/lib/admin/csv";
++import { adminJson } from "@/lib/admin/fetchJson";
++import { larpOn } from "@/lib/admin/larp";
++import { useLayout } from "@/lib/admin/layoutPreference";
++import { byArrival, pageName, placeNear, stayWords } from "@/lib/admin/liveWords";
++import { countsLine, sameRegion, type Place } from "@/lib/admin/map/tally";
++import { byWeek, DAILY_UP_TO, median, trafficAllUrl, trafficUrl, windowOf } from "@/lib/admin/trafficChart";
++import { PERIOD_WORD, share } from "@/lib/admin/trafficFigures";
++import { useLiveData } from "@/lib/admin/useLiveData";
++
++import { LiveDot, Segmented, TrendLine } from "../daily/parts";
++import { HeatMap, PHONE_WORLD, WHOLE_WORLD } from "../map/HeatMap";
++import { Head } from "../money/Head";
++import { bare, Bars, Choice, Empty, ink, ink2, ink3, line, OpenRow, Part, PlainList, Quiet } from "../parts";
++import { LARP_FILE_NOTE } from "../primitives";
++import { EngagementTab } from "../tabs/EngagementTab";
++import { InUseTab } from "../tabs/InUseTab";
++import { ScreensTab } from "../tabs/ScreensTab";
++import { Flag, LANG_NAMES, livePoints, notUpdated, ReaderCard, useMapData, useStayClock, type Audience, type Point, type Session, type Sources, type Stats } from "../tabs/TrafficViews";
++import { DayByDay } from "./DayByDay";
++
++const n = (v: number) => v.toLocaleString("en-US");
++const day = (iso: string | undefined) => (iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : "");
++
++/** From here the whole world fits at a good size, so the map keeps the Pacific too. */
++const WIDE = "(min-width: 640px)";
++const onWide = (f: () => void) => {
++  const m = window.matchMedia(WIDE);
++  m.addEventListener("change", f);
++  return () => m.removeEventListener("change", f);
++};
++const useWide = () => useSyncExternalStore(onWide, () => window.matchMedia(WIDE).matches, () => false);
++
++// ── Now ───────────────────────────────────────────────────────────────────
++
++export function TrafficNow() {
++  const stats = useLiveData<Stats>("/api/admin/stats", 20_000);
++  const days = useLiveData<{ points?: Point[] }>(trafficUrl(), 300_000);
++  const [reader, setReader] = useState<string | null>(null);
++  const now = useStayClock();
++  const sessions = stats.data?.sessions ?? null;
++  const open = sessions?.find((s) => s.id === reader) ?? null;
++  const today = stats.data?.today;
++  const yesterday = days.data?.points?.at(-2)?.visitors;
++  const late = notUpdated(stats);
++  return (
++    <div>
++      <dl className="grid grid-cols-2 gap-x-6">
++        <TopFigure name="On the site now" live value={stats.data?.liveCount} reading={stats.loading} under="in the last 90 seconds" />
++        <TopFigure
++          name="Visitors today"
++          value={today?.visitors}
++          reading={stats.loading}
++          under={typeof today?.visitorsYesterdayByNow === "number" ? `${n(today.visitorsYesterdayByNow)} yesterday by now` : typeof yesterday === "number" ? `${n(yesterday)} yesterday` : "so far"}
++        />
++      </dl>
++      {late && sessions ? (
++        <p role="status" className="mt-3 font-sans text-[12.5px] leading-[17px]" style={ink2}>
++          {late}
++        </p>
++      ) : null}
++      <WhereTheyAre sessions={sessions} now={now} onReader={setReader} />
++      <Part className="!mt-7">
++        <WhoIsHere sessions={sessions} reading={stats.loading} now={now} onOpen={setReader} />
++      </Part>
++      <Part>
++        <EachDay />
++      </Part>
++      <InAll />
++      {open ? <ReaderCard s={open} now={now} onClose={() => setReader(null)} /> : null}
++    </div>
++  );
++}
++
++function TopFigure({ name, value, reading, under, live = false }: { name: string; value: number | null | undefined; reading: boolean; under: string; live?: boolean }) {
++  const known = typeof value === "number";
++  return (
++    <div className="min-w-0">
++      <dt className="flex items-center gap-2.5 font-sans text-[13px] leading-[18px]" style={ink3}>
++        {name}
++        {live && known ? <LiveDot /> : null}
++      </dt>
++      <dd className="mt-0.5 flex h-10 items-center font-sans tabular-nums" style={known ? ink : ink2}>
++        <span className={known ? "text-[31px] font-[650] tracking-[-0.025em]" : "text-[15px]"}>{known ? n(value) : reading ? "Reading" : "Not read"}</span>
++      </dd>
++      <dd className="font-sans text-[12.5px] leading-[17px]" style={ink3}>
++        {known ? under : reading ? "one moment" : "trying again"}
++      </dd>
++    </div>
++  );
++}
++
++type Over = "1d" | "7d" | "30d";
++const OVER = [["1d", "Today"], ["7d", "7 days"], ["30d", "30 days"]] as const;
++
++/**
++ * The map from one side of the screen to the other, and under it the days it is shaded by. The green point beside the
++ * figure above is the key to the green points; the five shades are the key to the rest. A finger opens a country, on
++ * its land or on a point in it, and the country's sheet names who is there now: on a phone the points of one country
++ * stand closer than a finger, so a point could not be told from its neighbour.
++ */
++function WhereTheyAre({ sessions, now, onReader }: { sessions: Session[] | null; now: number; onReader: (id: string) => void }) {
++  const [over, setOver] = useState<Over>("1d");
++  const [zoom, setZoom] = useState<string | null>(null);
++  const [chosen, setChosen] = useState<string | null>(null);
++  const wide = useWide();
++  const data = useMapData(over, zoom, sessions);
++  const code = (s: Session) => (s.countryCode ?? "").toUpperCase();
++  const pressed = (id: string) => {
++    const s = sessions?.find((x) => x.id === id);
++    const at = s && (zoom ? data.regions?.find((r) => sameRegion(r.key, s.region ?? ""))?.key : code(s));
++    if (at) setChosen(at);
++    else onReader(id);
++  };
++  const hereIn = (key: string) => {
++    const list = byArrival(sessions ?? []).filter((s) => (zoom ? code(s) === zoom && sameRegion(key, s.region ?? "") : code(s) === key));
++    return list.length ? (
++      <div className="mt-3">
++        <p className="mb-1 font-sans text-[11px]" style={ink3}>
++          Here now
++        </p>
++        <ul>
++          {list.slice(0, HERE).map((s) => (
++            <li key={s.id} style={{ borderTop: line }}>
++              <button
++                type="button"
++                onClick={() => {
++                  setChosen(null);
++                  onReader(s.id);
++                }}
++                className="adm-control flex min-h-11 w-full items-center justify-between gap-3 py-2 text-start font-sans"
++                style={bare}
++              >
++                <span className="min-w-0">
++                  <span className="block text-[13.5px] font-medium leading-[18px]" style={ink}>
++                    {s.city ?? placeNear(s)}
++                  </span>
++                  <span className="block text-[12px] leading-4" style={ink3}>
++                    {pageName(s.path, s.title)}
++                  </span>
++                </span>
++                <span className="shrink-0 text-[12.5px] tabular-nums" style={ink2}>
++                  {stayWords(s.firstSeen, now)}
++                </span>
++              </button>
++            </li>
++          ))}
++        </ul>
++        {list.length > HERE ? (
++          <p className="pt-2 font-sans text-[12px]" style={{ ...ink3, borderTop: line }}>
++            and {n(list.length - HERE)} more under Who is here
++          </p>
++        ) : null}
++      </div>
++    ) : null;
++  };
++  return (
++    <section aria-label="Where they are" className="mt-4">
++      {/* A point's finger area may stand past the screen's edge: it is cut there, so the page never slides sideways. */}
++      <div className={`-mx-4 overflow-x-clip md:-mx-7 ${zoom ? "px-4 md:px-7" : ""}`}>
++        <HeatMap
++          countries={data.countries}
++          total={data.total}
++          live={livePoints(sessions)}
++          periodWord={PERIOD_WORD[over]}
++          zoom={zoom}
++          onZoom={(z) => {
++            setChosen(null);
++            setZoom(z);
++          }}
++          regions={data.regions}
++          zoomTotal={data.zoomTotal}
++          chosen={chosen}
++          onChoose={setChosen}
++          onLive={pressed}
++          hereIn={hereIn}
++          open={wide ? WHOLE_WORLD : PHONE_WORLD}
++          legend={false}
++        />
++      </div>
++      <div className="mt-3 flex items-center justify-between gap-x-3">
++        <Segmented label="Shade the map by" options={OVER} value={over} onChange={setOver} tall />
++        <p className="flex items-center gap-2 font-sans text-[12.5px]" style={ink3}>
++          <span role="img" aria-label="The stronger its shade, the more visits a country has:" className="flex gap-[2px]">
++            {[1, 2, 3, 4, 5].map((step) => (
++              <i key={step} className="adm-map-swatch block h-[9px] w-[11px] rounded-[2px] !shadow-none" data-step={step} />
++            ))}
++          </span>
++          more
++        </p>
++      </div>
++      {data.failed || data.partial ? (
++        <p role="status" className="mt-2.5 font-sans text-[12.5px] leading-[17px]" style={ink2}>
++          {data.failed ? "The visits could not be read just now, so no country is shaded." : `Shaded by the first ${n(data.partial?.rows ?? 0)} visits only.`}
++        </p>
++      ) : null}
++      {zoom && data.regions?.length ? <Regions key={zoom} places={data.regions} whole={data.zoomTotal} onChoose={setChosen} /> : null}
++    </section>
++  );
++}
++
++/** How many of a country's readers its sheet names. */
++const HERE = 3;
++const FIRST_PLACES = 6;
++
++/** A country's regions under its map: a row opens the region's card. */
++function Regions({ places, whole, onChoose }: { places: readonly Place[]; whole: number; onChoose: (key: string) => void }) {
++  const [all, setAll] = useState(false);
++  return (
++    <div className="mt-3">
++      <PlainList
++        rows={(all ? places : places.slice(0, FIRST_PLACES)).map((p) => ({
++          id: p.key,
++          title: p.name,
++          under: p.places.map((x) => x.name).join(" · ") || undefined,
++          value: n(p.visits),
++          note: share(p.visits, whole),
++          onOpen: () => onChoose(p.key),
++        }))}
++      />
++      <More all={all} count={places.length} first={FIRST_PLACES} noun="regions" onToggle={() => setAll((v) => !v)} />
++    </div>
++  );
++}
++
++/** The foot of a list that shows its first few: the rest is one tap away. */
++function More({ all, count, first, noun, onToggle, children }: { all: boolean; count: number; first: number; noun?: string; onToggle: () => void; children?: ReactNode }) {
++  if (count <= first && !children) return null;
++  return (
++    <div className="flex flex-wrap gap-x-6 pt-1.5" style={{ borderTop: line }}>
++      {count > first ? <Quiet onClick={onToggle}>{all ? `The first ${first}` : `All ${n(count)}${noun ? ` ${noun}` : ""}`}</Quiet> : null}
++      {children}
++    </div>
++  );
++}
++
++const DEVICE: Record<string, string> = { "android-app": "on Android", "ios-app": "on iPhone", "desktop-app": "on Windows" };
++const FIRST = 5;
++
++/** Who is on the site now: the place, the page and how long. A row opens the reader's card. */
++function WhoIsHere({ sessions, reading, now, onOpen }: { sessions: Session[] | null; reading: boolean; now: number; onOpen: (id: string) => void }) {
++  const [all, setAll] = useState(false);
++  const list = byArrival(sessions ?? []);
++  return (
++    <>
++      <Head title="Who is here" desc="The newest first, and what they have open." />
++      {!sessions ? (
++        <Empty>{reading ? "Reading who is here." : "Who is here could not be read just now."}</Empty>
++      ) : list.length === 0 ? (
++        <Empty>No one is on the site right now.</Empty>
++      ) : (
++        <ul data-live-readers>
++          {(all ? list : list.slice(0, FIRST)).map((s) => (
++            <li key={s.id} style={{ borderTop: line }}>
++              <button type="button" onClick={() => onOpen(s.id)} className="adm-control flex min-h-[60px] w-full items-center gap-3.5 py-2.5 text-start" style={bare}>
++                <Flag code={s.countryCode} country={s.country} size={19} className="-me-1 !text-start" />
++                <span className="min-w-0 flex-1">
++                  <span className="block font-sans text-[14.5px] font-medium leading-5" style={ink}>
++                    {placeNear(s)}
++                  </span>
++                  <span className="mt-0.5 block font-sans text-[12.5px] leading-[17px]" style={ink3}>
++                    {pageName(s.path, s.title)}, {DEVICE[s.onKind ?? ""] ?? "on the website"}
++                  </span>
++                </span>
++                <span className="shrink-0 font-sans text-[13px] tabular-nums" style={ink2}>
++                  {stayWords(s.firstSeen, now)}
++                </span>
++              </button>
++            </li>
++          ))}
++        </ul>
++      )}
++      <More all={all} count={list.length} first={FIRST} onToggle={() => setAll((v) => !v)} />
++    </>
++  );
++}
++
++// ── Each day ──────────────────────────────────────────────────────────────
++
++const LINES: Record<ChartSeries, { name: string; one: string; many: string; dash: string }> = {
++  visitors: { name: "Visitors", one: "visitor", many: "visitors", dash: "" },
++  views: { name: "Page views", one: "page view", many: "page views", dash: "5 4" },
++  signups: { name: "Sign-ups", one: "sign-up", many: "sign-ups", dash: "1.5 3.5" },
++};
++const said = (k: ChartSeries) => (v: number) => `${n(v)} ${v === 1 ? LINES[k].one : LINES[k].many}`;
++const SPANS = [["7", "7 days"], ["30", "30 days"], ["90", "90 days"], ["all", "All time"]] as const;
++
++/** The chart keeps a range of its own (his word, 2026-12-17), under it as the map's stands under the map. */
++function EachDay() {
++  const [open, setOpen] = useState(false);
++  const choice = useChartRange();
++  const all = choice === "all";
++  const range = String(choice);
++  const on = parseChartSeries(useChartSeriesKey());
++  const toggle = (k: ChartSeries) => setChartSeries(on.includes(k) ? (on.length > 1 ? on.filter((x) => x !== k) : on) : [...on, k]);
++  const latest = useLayout("today") === "a" ? "now" : "complete";
++  const read = useLiveData<{ points?: Point[] }>(all ? trafficAllUrl(latest) : trafficUrl(latest), 300_000);
++  const daily = all ? (read.data?.points ?? []) : windowOf(read.data?.points ?? [], Number(range));
++  const weekly = daily.length > DAILY_UP_TO;
++  const shown: Point[] = weekly ? byWeek(daily) : daily;
++  const [lead, ...rest] = on;
++  const values = shown.map((p) => p[lead]);
++  const mid = median(values);
++  const usual = mid === null ? "" : n(Math.round(mid));
++  const whole = daily.reduce((s, p) => s + p[lead], 0);
++  // A length he picked on the computer that these four leave out stands beside them while it is the one drawn.
++  const spans: readonly (readonly [string, string])[] = SPANS.some(([k]) => k === range) ? SPANS : [[range, `${range} days`], ...SPANS];
++  return (
++    <>
++      <Head title="Each day" desc={shown.length < 2 ? undefined : `${n(whole)} ${LINES[lead].many} in ${n(daily.length)} days · a usual ${weekly ? "week is" : "day is"} ${usual}${weekly ? " a day" : ""}`} />
++      {shown.length < 2 ? (
++        <Empty>{read.loading ? "Reading the days." : "The days could not be read just now."}</Empty>
++      ) : (
++        <div>
++          <div className="-mx-2 flex flex-wrap" role="group" aria-label="Lines on the chart">
++            {SERIES_ORDER.map((k) => (
++              <button
++                key={k}
++                type="button"
++                role="checkbox"
++                aria-checked={on.includes(k)}
++                onClick={() => toggle(k)}
++                className="adm-control inline-flex min-h-11 items-center gap-2 px-2 font-sans text-[13.5px]"
++                style={{ ...bare, ...(on.includes(k) ? { ...ink, fontWeight: 600 } : ink3) }}
++              >
++                <svg aria-hidden width="18" height="4" viewBox="0 0 18 4">
++                  <path d="M0 2H18" stroke="currentColor" strokeWidth="2" strokeDasharray={LINES[k].dash || undefined} />
++                </svg>
++                {LINES[k].name}
++              </button>
++            ))}
++          </div>
++          <div dir="ltr" className="mt-2" data-mock-allow="mirror" data-mock-why="a chart: its days run from left to right in every language">
++          <TrendLine
++            drawKey={`${range}:${latest}:${on.join()}`}
++            label={`${LINES[lead].name} each day, a usual one ${usual}: ${shown.map((p) => `${p.date} ${p[lead]}`).join(", ")}`}
++            values={values}
++            height={160}
++            soFar={latest === "now"}
++            overlays={rest.map((k) => ({ values: shown.map((p) => p[k]), valueText: said(k), dash: LINES[k].dash }))}
++            median={mid === null ? null : { value: mid, text: "a usual day" }}
++            days={shown.map((p, i) => `${weekly ? "week of " : ""}${day(p.date)}${latest === "now" && i === shown.length - 1 ? ", so far" : ""}`)}
++            valueText={said(lead)}
++            marks={[day(shown[0]?.date), day(shown[Math.floor(shown.length / 2)]?.date), latest === "now" ? "today" : day(shown.at(-1)?.date)]}
++          />
++          </div>
++          <div className="mt-4">
++            <Segmented label="How far back" options={spans} value={range} onChange={(v) => setChartRange(parseChartRange(v))} tall />
++          </div>
++          <ul className="mt-3">
++            <OpenRow words={{ title: "Day by day", under: open ? undefined : "Each day's three counts, to keep or to share" }} open={open} shown={false} always onToggle={() => setOpen((v) => !v)}>
++              <div className="-mx-3 md:-mx-4">
++                <DayByDay rows={daily} today={new Date().toISOString().slice(0, 10)} csvFilename={`traffic-${all ? "all" : `${range}d`}.csv`} />
++              </div>
++            </OpenRow>
++          </ul>
++        </div>
++      )}
++    </>
++  );
++}
++
++/** The counts that only grow, and what a count is. */
++function InAll() {
++  const totals = useLiveData<{ lifetimeVisitors: number | null; lifetimePageviews: number | null; lifetimeSignups: number | null; oldestSessionAt: string | null }>("/api/admin/totals", 300_000);
++  const t = totals.data;
++  const counts = t
++    ? [t.lifetimeVisitors === null ? null : `${n(t.lifetimeVisitors)} visitors`, t.lifetimePageviews === null ? null : `${n(t.lifetimePageviews)} page views`, t.lifetimeSignups === null ? null : `${n(t.lifetimeSignups)} accounts`].filter(Boolean)
++    : [];
++  return (
++    <div className="pt-4 font-sans text-[12.5px] leading-[18px]" style={{ ...ink3, borderTop: line }}>
++      {counts.length ? (
++        <p>
++          Since {t?.oldestSessionAt ? day(t.oldestSessionAt.slice(0, 10)) : "the start"}: {counts.join(", ")}.
++        </p>
++      ) : null}
++      <p>Purify&rsquo;s own count, by visit: someone who comes twice is counted twice.</p>
++    </div>
++  );
++}
++
++// ── Where from ────────────────────────────────────────────────────────────
++
++type Span = Over | "all";
++const FROM = [["1d", "Today"], ["7d", "7 days"], ["30d", "30 days"], ["all", "All time"]] as const;
++
++function useSourcesOver(span: Span) {
++  const [got, setGot] = useState<{ span: Span; data: Sources | null } | null>(null);
++  useEffect(() => {
++    let alive = true;
++    void adminJson<Sources>(`/api/admin/sources?range=${span}`).then((data) => {
++      if (alive) setGot({ span, data });
++    });
++    return () => {
++      alive = false;
++    };
++  }, [span]);
++  const mine = got?.span === span ? got : null;
++  return { data: mine?.data && !mine.data.unavailable ? mine.data : null, reading: !mine };
++}
++
++export function TrafficFrom() {
++  const [span, setSpan] = useState<Span>("7d");
++  const { data, reading } = useSourcesOver(span);
++  const map = useMapData(span === "all" ? "30d" : span, null, null);
++  const kinds = (data?.websiteSources ?? data?.sources ?? []).filter((s) => s.count > 0).sort((a, b) => b.count - a.count);
++  const waiting = reading ? "Reading." : "The visits could not be read just now.";
++  return (
++    <div>
++      <Segmented label="Over what time" options={FROM} value={span} onChange={setSpan} tall />
++      {data?.partial ? (
++        <p role="status" className="mt-2.5 font-sans text-[12.5px] leading-[17px]" style={ink2}>
++          Only the first {n(data.partial.rows)} visits are counted. A shorter time counts them all.
++        </p>
++      ) : null}
++      <section className="mt-7">
++        <Head title="How they found us" desc={data ? `${n(data.websiteSessions)} website visits. The apps are opened, not found.` : undefined} />
++        {!data ? (
++          <Empty>{waiting}</Empty>
++        ) : !kinds.length ? (
++          <Empty>No visits in this time.</Empty>
++        ) : (
++          <Bars rows={kinds.map((k) => ({ name: k.label, n: k.count, note: share(k.count, data.websiteSessions), under: names(k.key, data.places) }))} />
++        )}
++        {data ? (
++          <div className="mt-4">
++            <p className="font-sans text-[12.5px] leading-[18px]" style={ink3}>
++              To name a link of yours, end it with <span style={ink2}>?via=tiktok-bio</span>: the first word is the place.
++            </p>
++            {data.places.length ? <Quiet onClick={() => savePlaces(data, span)}>Download CSV</Quiet> : null}
++          </div>
++        ) : null}
++      </section>
++      <Part>
++        <Head title="Countries" desc={span === "all" ? "The last 30 days, the apps too." : "Every visit, the apps too."} />
++        {map.countries ? <Countries places={map.countries} whole={map.total} span={span === "all" ? "30d" : span} /> : <Empty>{map.failed ? "The visits could not be read just now." : "Reading."}</Empty>}
++      </Part>
++      <Part>
++        <Head title="What they read on" desc={data ? `${n(data.total)} visits · in the apps ${share(data.appSessions, data.total)} · on the website ${share(data.websiteSessions, data.total)}` : undefined} />
++        {data ? <Bars rows={data.platforms.filter((p) => p.count > 0).sort((a, b) => b.count - a.count).map((p) => ({ name: p.label, n: p.count, note: share(p.count, data.total) }))} /> : <Empty>{waiting}</Empty>}
++      </Part>
++      <Part>
++        <AboutThem />
++      </Part>
++    </div>
++  );
++}
++
++/** The names behind a way in, under its bar: "Google 280 · Bing 30". */
++function names(kind: string, places: Sources["places"]): string | undefined {
++  if (kind === "direct") return "A typed address, a bookmark or an unnamed link";
++  return (
++    places
++      .filter((p) => p.kind === kind && p.count > 0)
++      .map((p) => `${p.label} ${n(p.count)}`)
++      .join(" · ") || undefined
++  );
++}
++
++/** A file of what is on the screen; an invented one says so in its name and its first line. */
++function save(name: string, head: string[], rows: (string | number)[][]) {
++  if (larpOn()) rows.unshift([LARP_FILE_NOTE, ...head.slice(1).map(() => "")]);
++  downloadCsv(`${larpOn() ? "larp-invented-" : ""}${name}`, toCsv(head, rows));
++}
++const savePlaces = (data: Sources, span: Span) =>
++  save(
++    `sources-${span}.csv`,
++    ["Place", "Kind", "Visits", "Of website visits"],
++    data.places.map((p) => [p.label, (data.websiteSources ?? data.sources).find((s) => s.key === p.kind)?.label ?? p.kind, p.count, share(p.count, data.websiteSessions)]),
++  );
++
++function Countries({ places, whole, span }: { places: readonly Place[]; whole: number; span: Over }) {
++  const [all, setAll] = useState(false);
++  const [open, setOpen] = useState<string | null>(null);
++  if (!places.length) return <Empty>No visits in this time.</Empty>;
++  const csv = () =>
++    save(
++      `countries-${span}.csv`,
++      ["Country", "Visits", "Share", "Top region", "Arrived from, most", "Read on, most"],
++      places.map((p) => [p.name, p.visits, share(p.visits, whole), p.places[0]?.name ?? "", p.from[0]?.name ?? "", p.on[0]?.name ?? ""]),
++    );
++  return (
++    <>
++      <ul>
++        {(all ? places : places.slice(0, FIRST_PLACES)).map((p) => (
++          <OpenRow
++            key={p.key}
++            words={{
++              lead: <Flag code={p.key} country={p.name} size={19} className="-me-1 !text-start" />,
++              title: p.name,
++              under: open === p.key ? undefined : p.places.map((x) => x.name).join(" · ") || undefined,
++              value: n(p.visits),
++              note: share(p.visits, whole),
++            }}
++            open={open === p.key}
++            shown={false}
++            always
++            onToggle={() => setOpen(open === p.key ? null : p.key)}
++          >
++            <About place={p} />
++          </OpenRow>
++        ))}
++      </ul>
++      <More all={all} count={places.length} first={FIRST_PLACES} noun="countries" onToggle={() => setAll((v) => !v)}>
++        <Quiet onClick={csv}>Download CSV</Quiet>
++      </More>
++    </>
++  );
++}
++
++function About({ place }: { place: Place }) {
++  const facts = [["Top regions", place.places], ["Arrived from", place.from], ["Read on", place.on]] as const;
++  return (
++    <dl className="grid gap-2.5 ps-[35px] font-sans">
++      {facts.map(([name, counts]) =>
++        counts.length ? (
++          <div key={name}>
++            <dt className="text-[12px] leading-4" style={ink3}>
++              {name}
++            </dt>
++            <dd className="mt-0.5 text-[13.5px] leading-[18px]" style={ink2}>
++              {countsLine(counts)}
++            </dd>
++          </div>
++        ) : null,
++      )}
++    </dl>
++  );
++}
++
++/** Their languages, browsers and regions over 30 days, each a row that opens. */
++function AboutThem() {
++  const [open, setOpen] = useState<string | null>(null);
++  const [data, setData] = useState<Audience | null>(null);
++  const [read, setRead] = useState(false);
++  useEffect(() => {
++    let alive = true;
++    void adminJson<Audience>("/api/admin/audience").then((d) => {
++      if (!alive) return;
++      setData(d && !d.unavailable ? d : null);
++      setRead(true);
++    });
++    return () => {
++      alive = false;
++    };
++  }, []);
++  const lists = data
++    ? [
++        { id: "languages", title: "Languages", rows: data.languages.slice(0, 8).map((l) => ({ name: LANG_NAMES[l.code] ?? l.code, n: l.count })) },
++        { id: "browsers", title: "Browsers", rows: data.browsers.map((b) => ({ name: b.name, n: b.count })) },
++        { id: "regions", title: "Regions, anywhere", rows: data.regions.slice(0, 12).map((r) => ({ name: `${r.region}, ${r.country}`, n: r.count })) },
++      ].filter((l) => l.rows.length)
++    : [];
++  return (
++    <>
++      <Head title="More about them" desc="The last 30 days." />
++      {lists.length ? (
++        <ul>
++          {lists.map((l) => (
++            <OpenRow key={l.id} words={{ title: l.title, under: open === l.id ? undefined : l.rows.slice(0, 3).map((r) => r.name).join(" · ") }} open={open === l.id} shown={false} always onToggle={() => setOpen(open === l.id ? null : l.id)}>
++              <Bars rows={l.rows} />
++            </OpenRow>
++          ))}
++        </ul>
++      ) : (
++        <Empty>{read ? "It could not be read just now." : "Reading."}</Empty>
++      )}
++    </>
++  );
++}
++
++// ── In use ────────────────────────────────────────────────────────────────
++
++type Use = "screens" | "pages" | "features";
++const USES = [["screens", "Screens"], ["pages", "Pages"], ["features", "Features"]] as const;
++
++/** Three counts, as they are on a computer, one at a time: where they stop, what they come back to, what they use. */
++export function TrafficUse({ first = "screens" }: { first?: Use }) {
++  const [use, setUse] = useState<Use>(first);
++  return (
++    <div>
++      <Choice label="What is in use" options={USES} value={use} onChange={setUse} />
++      <div key={use} className="adm-panel-enter mt-3">
++        {use === "screens" ? <ScreensTab /> : use === "pages" ? <EngagementTab /> : <InUseTab />}
++      </div>
++    </div>
++  );
++}
++/** A link to In use itself opens its own word. */
++export const TrafficFeatures = () => <TrafficUse first="features" />;
+diff --git a/lib/admin/__tests__/dailyParts.test.ts b/lib/admin/__tests__/dailyParts.test.ts
+index ece1c338..6f355d05 100644
+--- a/lib/admin/__tests__/dailyParts.test.ts
++++ b/lib/admin/__tests__/dailyParts.test.ts
+@@ -18,6 +18,8 @@ const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
+ const DAILY_FILES = [
+   "components/admin/AdminShell.tsx",
+   "components/admin/AdminMobileNav.tsx",
++  "components/admin/PhoneFrame.tsx",
++  "components/admin/traffic/TrafficPhone.tsx",
+   "components/admin/daily/parts.tsx",
+   "components/admin/map/HeatMap.tsx",
+   "components/admin/tabs/HomeTab.tsx",
+diff --git a/lib/admin/__tests__/railFigures.test.ts b/lib/admin/__tests__/railFigures.test.ts
+index 27551226..d22de940 100644
+--- a/lib/admin/__tests__/railFigures.test.ts
++++ b/lib/admin/__tests__/railFigures.test.ts
+@@ -89,8 +89,8 @@ describe("the shell", () => {
+     expect(SHELL).toContain("figure={figureOf(p.figure)}");
+   });
+ 
+-  it("keeps the views as a switch under the page's name on the phone only", () => {
+-    expect(SHELL).toMatch(/<div className="mt-3\.5 lg:hidden">\s*<Segmented<string>/);
++  it("keeps the views as one quiet row under the bar, on the phone only", () => {
++    expect(SHELL).toMatch(/\{lg \|\| !booted \|\| phoneViews\(page\)\.length < 2 \? null : \(\s*<PhoneViews /);
+     // No tabs inside the page's own head on the desktop any more.
+     expect(SHELL).not.toContain("<SubTabs");
+   });
+diff --git a/lib/admin/__tests__/ssmLook.test.ts b/lib/admin/__tests__/ssmLook.test.ts
+index df269fe5..a5acbf3a 100644
+--- a/lib/admin/__tests__/ssmLook.test.ts
++++ b/lib/admin/__tests__/ssmLook.test.ts
+@@ -45,9 +45,9 @@ describe("the admin in the SSM board's look", () => {
+     expect(THEME).not.toContain('.adm-rail-view[aria-current="page"]::before');
+   });
+ 
+-  it("heads a page with its name, its sentence and a hairline, the bell and the eye at its right on a computer, and no bar above", () => {
+-    expect(SHELL).toContain('className={booted ? "adm-head mb-6 border-b pb-4" : "hidden"}');
+-    expect(SHELL).toContain('className="adm-topbar sticky top-0 z-40 border-b lg:hidden"');
++  it("heads a page with its name, its sentence and a hairline on a computer, and with one slim bar on a phone", () => {
++    expect(SHELL).toContain('className={booted && lg ? "adm-head mb-6 border-b pb-4" : "hidden"}');
++    expect(SHELL).toContain('{lg ? null : <PhoneBar title={booted ? page.label : ""} tabs={searchable} onSelect={select} />}');
+   });
+ 
+   // His word, 2026-12-02: "that same glassmorphism and clear design like how the ssm board has it".
+diff --git a/lib/admin/__tests__/trafficPhone.test.ts b/lib/admin/__tests__/trafficPhone.test.ts
+new file mode 100644
+index 00000000..167ee254
+--- /dev/null
++++ b/lib/admin/__tests__/trafficPhone.test.ts
+@@ -0,0 +1,51 @@
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++
++import { describe, expect, it } from "vitest";
++
++import { ADMIN_PAGES, phoneViewOf, phoneViews, searchViews, tabViews } from "../pages";
++
++// Traffic on a phone (docs/plans/v2.1/traffic-phone/README.md): seven views become four, and none of the seven is lost.
++
++const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
++const TRAFFIC = ADMIN_PAGES.find((p) => p.id === "traffic")!;
++
++describe("the views of a page on a phone", () => {
++  it("Traffic's are four words, which 360 px holds uncut", () => {
++    expect(phoneViews(TRAFFIC).map((v) => v.label)).toEqual(["Now", "Where from", "New readers", "In use"]);
++  });
++
++  it("each view the rail has is held by one of them, so every link to it still opens it", () => {
++    for (const view of tabViews(TRAFFIC)) {
++      const by = phoneViews(TRAFFIC).filter((v) => v.tab === view.tab || v.holds.includes(view.tab));
++      expect(by.map((v) => v.label), view.tab).toHaveLength(1);
++      expect(phoneViewOf(TRAFFIC, view.tab)).toBe(by[0].tab);
++    }
++  });
++
++  it("the search says a phone's own names, and still finds each view by the rail's", () => {
++    const listed = searchViews(TRAFFIC, true);
++    expect(listed.map((v) => v.label)).toEqual(["Traffic: Now", "Traffic: Where from", "Traffic: New readers", "Traffic: In use"]);
++    for (const view of tabViews(TRAFFIC)) expect(listed.filter((v) => v.also?.includes(view.label)), view.label).toHaveLength(1);
++    expect(searchViews(TRAFFIC, false).map((v) => v.label)).toContain("Traffic: Sources");
++  });
++
++  it("every other page keeps its own", () => {
++    for (const page of ADMIN_PAGES.filter((p) => p.id !== "traffic")) {
++      expect(phoneViews(page).map((v) => v.tab), page.id).toEqual(tabViews(page).map((v) => v.tab));
++    }
++  });
++});
++
++describe("what a phone draws", () => {
++  const VIEWS = read("components/admin/traffic/TrafficPhone.tsx");
++
++  it("a figure that could not be read says so, and is never a 0", () => {
++    expect(VIEWS).toContain('known ? n(value) : reading ? "Reading" : "Not read"');
++  });
++
++  it("a finger on a point opens its country, and the nearest point answers", () => {
++    expect(VIEWS).toContain("onLive={pressed}");
++    expect(read("components/admin/map/HeatMap.tsx")).toContain("onLive(e.detail ? nearest(e.clientX, e.clientY, p.id) : p.id)");
++  });
++});
+diff --git a/lib/admin/pages.ts b/lib/admin/pages.ts
+index a6dc776c..e36fc803 100644
+--- a/lib/admin/pages.ts
++++ b/lib/admin/pages.ts
+@@ -374,6 +374,39 @@ export function tabViews(page: AdminPage): AdminPageView[] {
+   return page.views.filter((v) => !v.folded);
+ }
+ 
++/**
++ * The views a page shows on a phone, where a row holds four names and not seven (docs/plans/v2.1/traffic-phone).
++ * `holds` are the views each stands for, so a link to Live opens Now.
++ */
++export type PhoneView = { tab: string; label: string; holds: readonly string[] };
++const ON_A_PHONE: Record<string, readonly (PhoneView & { sentence: string })[]> = {
++  traffic: [
++    { tab: "traffic", label: "Now", holds: ["traffic-map", "traffic-live"], sentence: "Who is here, where they are, and each day." },
++    { tab: "sources", label: "Where from", holds: [], sentence: "How they found us, their countries, and what they read on." },
++    { tab: "onboarding", label: "New readers", holds: [], sentence: "What they say when they begin, and who comes back." },
++    { tab: "screens", label: "In use", holds: ["in-use"], sentence: "What is opened, where readers leave, and what they use." },
++  ],
++};
++export function phoneViews(page: AdminPage): readonly PhoneView[] {
++  return ON_A_PHONE[page.id] ?? tabViews(page).map((v) => ({ tab: v.tab, label: v.label, holds: [] }));
++}
++/** The phone's view that shows a tab: its own, or the one that holds it. */
++export function phoneViewOf(page: AdminPage, tab: string): string {
++  return phoneViews(page).find((v) => v.tab === tab || v.holds.includes(tab))?.tab ?? tab;
++}
++
++/** What the search lists of a page: on a phone the names the phone has, each still found by the rail's (`also`). */
++export function searchViews(page: AdminPage, phone: boolean): { id: string; label: string; eyebrow: string; also?: string }[] {
++  const own = phone ? ON_A_PHONE[page.id] : undefined;
++  if (!own) return page.views.map((v) => ({ id: v.tab, label: viewName(page, v), eyebrow: headingOf(page, v.tab).sentence }));
++  return own.map((v) => ({
++    id: v.tab,
++    label: `${page.label}: ${v.label}`,
++    eyebrow: v.sentence,
++    also: page.views.filter((w) => w.tab === v.tab || v.holds.includes(w.tab)).map((w) => w.label).join(" "),
++  }));
++}
++
+ /** The page a tab id is a view of, or null for an id no page holds. */
+ export function pageOf(tab: string): AdminPage | null {
+   return ADMIN_PAGES.find((p) => p.views.some((v) => v.tab === tab)) ?? null;
