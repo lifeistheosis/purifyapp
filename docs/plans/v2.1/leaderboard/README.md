@@ -117,28 +117,30 @@ alter table public.niche_apps enable row level security;
 - Ours is found by its id (`lib/appUpdate/release.ts`), never by its name.
 - The drawing passes `checkMock`, and each thing stands once on the page.
 
-## Day zero: 24 December 2026, the App Store, ours alone
+## Our places so far, the App Store, ours alone
 
-| Search | Place |
-|---|---|
-| orthodox, Canada | 3 of 97 |
-| orthodox saints, United States | 6 of 94 |
-| orthodox, United Kingdom | 7 of 96 |
-| orthodox christian, United States | 11 of 96 |
-| orthodox, Georgia | 14 of 98 |
-| orthodox, United States | 16 of 99 |
-| orthodox bible, United States | 18 of 94 |
-| orthodox, Romania | 19 of 95 |
-| orthodox, Australia | 22 of 96 |
-| orthodox, Serbia | 22 of 99 |
-| orthodox, Greece | 27 of 95 |
-| orthodox, Cyprus | 28 of 93 |
-| orthodox, Bulgaria | 32 of 97 |
-| orthodox prayer, United States | 36 of 95 |
-| orthodox calendar, United Kingdom | 37 of 98 |
-| orthodox calendar, United States | not in the 97 |
+Taken by hand (`look.mjs`) until the recording is built: day zero is 24 December 2026.
 
-"orthodox" in all ten countries together: 15th. Google Play's page the same day:
+| Search | 24 Dec | 25 Dec |
+|---|---|---|
+| orthodox, Canada | 3 of 97 | 3 of 97 |
+| orthodox saints, United States | 6 of 94 | 6 of 97 |
+| orthodox, United Kingdom | 7 of 96 | 7 of 96 |
+| orthodox christian, United States | 11 of 96 | 10 of 97 |
+| orthodox, Georgia | 14 of 98 | 15 of 98 |
+| orthodox, United States | 16 of 99 | 12 of 98 |
+| orthodox bible, United States | 18 of 94 | 18 of 95 |
+| orthodox, Romania | 19 of 95 | 25 of 95 |
+| orthodox, Australia | 22 of 96 | 22 of 96 |
+| orthodox, Serbia | 22 of 99 | 22 of 99 |
+| orthodox, Greece | 27 of 95 | 28 of 95 |
+| orthodox, Cyprus | 28 of 93 | 30 of 94 |
+| orthodox, Bulgaria | 32 of 97 | 32 of 97 |
+| orthodox prayer, United States | 36 of 95 | 47 of 95 |
+| orthodox calendar, United Kingdom | 37 of 98 | 17 of 98 |
+| orthodox calendar, United States | not in the 97 | not in the 97 |
+
+On 24 December, "orthodox" in all ten countries together: 15th. Google Play's page the same day:
 5.0, 61 reviews, 1K+ downloads; its search waits for the first Monday.
 
 **To try with the next App Store version, at his yes:** "calendar" in the

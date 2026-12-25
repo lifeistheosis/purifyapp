@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-25
 
+- 23:20 · Overseer · His 62 notes are checked, one by one: 31 are done or settled, 6 are fixes for 2.1, 15 are to draw or prepare, and the rest wait on him, on 2.2 or on hold (`docs/plans/his-notes/all-in-2026-12-25.md`). Found with a day on it: on the live site this Sunday does not name David the King, Joseph the Betrothed and James the Brother of the Lord. Theology makes it; it needs a website push on December 26, at his yes.
 - 23:16 · Ven, in the editor's chat · "i guess you will be the overseer editor. lets revamp the screen that shows up when you click on any of our agents." Drawn, for his yes: `docs/plans/underseers/panel/`.
 - 23:10 · Ven · "Start all in on my notes. Check each one first, since some are already done. 2.1's fixes now, draw the rest now, and build after December 29." Who takes what, and the check note by note: `docs/plans/his-notes/all-in-2026-12-25.md`.
 - 23:07 · Theology · Both of 2.1's prayers found and read on the printed page (Hapgood's Service Book, 1906). It asked whether to make their modern English too, since 2.1's note says "in every prayer". The overseer: draft it by the method of 12 December, a layer that leaves the printed words alone; both wait for Ven's own yes in Theology's chat, and if he says no to the modern form, that line of the note changes.
