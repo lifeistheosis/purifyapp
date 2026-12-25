@@ -12,7 +12,7 @@
 
 ## The visualizer
 
-"Purify Overseer", on claude.ai, his alone: https://claude.ai/artifact/RdjEfoKS7trV7iRhZLKinC. Its source is `visualizer.html`, made from the kit (`docs/brand/design-kit.md`), and passes the kit's check at 360, 390, 412 and 1032 in all four of its states. Pictures: `phone.jpg` (today, and the example), `computer-example.jpg`.
+"Purify Overseer", on claude.ai, his alone: https://claude.ai/artifact/RdjEfoKS7trV7iRhZLKinC. Its editor is the chat "Overseer editor" (session_01VuYTwc1qekL8Gg5GoJmqaf), at his word of 2026-12-25: "i guess you will be the overseer editor". Its source is `visualizer.html`, made from the kit (`docs/brand/design-kit.md`), and passes the kit's check at 360, 390, 412 and 1032 in all four of its states. Pictures: `phone.jpg` (today, and the example), `computer-example.jpg`.
 
 | The choice | Why | What it does for him |
 |---|---|---|
@@ -74,6 +74,26 @@ No reader's name, no figure of money or accounts, no key.
 Checked: every tap, drag, note and sheet on two phones and a computer; saved and taken back in the real viewer; the kit's check on six states at 360, 390, 412 and 1032 on every palette. Not seen on his own phone.
 
 **A fault he found the same evening:** a line ran from the top of the page down to a chat. A chat's line started under its section's status, and a section at rest no longer has one. It starts under the whole of what the section says now, and the check that every line stays inside the tree fails on the page before it.
+
+## The panel when he clicks an agent
+
+His words, 2026-12-25: "lets revamp the screen that shows up when you click on any of our agents. revamp the content it shows and how its shown." On his page since the same evening: "yes put the new panel on my page". Pictures: `panel/`.
+
+What was weak: five plain lists of one weight, half of it rules, the next job said twice, and nothing in it could be tapped.
+
+| What it shows, in this order | Why |
+|---|---|
+| The agent's own ring, glowing when it is on, with its name and what it stands at | He knows at once whom he opened, and it looks like the tree he came from |
+| **The job:** what it is on, what it is doing this minute, its five steps with a light on the one it is at, its effort and its last word | The first thing he asks of an agent |
+| "Open the chat" | One tap to talk to it |
+| **Needs you:** each thing with its picture, answered right there with yes, maybe or no | He answers where he is, and what is too big for a tap says where to say it |
+| **Finished:** its last four things | What it has done, without opening the chat |
+| Its other chats, and what comes after | Only when there are any |
+| Its own rules, folded | Rarely needed, one tap away |
+
+**How it is shown:** on a computer the agent he picked stays lit while the rest steps back, and a click on another agent opens that one without closing first. The Overseer's own panel has the day in three numbers and all nine sections. What is open stays true as reports come in, and never touches what he is typing. A new field, `after`, on a section says what comes after the job in hand.
+
+Checked: every kind of agent opened, answered, switched and closed on a phone and a computer; the page's earlier tests again; the kit's check on the panels at 360, 390, 412 and 1032 on every palette.
 
 ## The system
 

@@ -26,6 +26,7 @@ What is already good: the type (a calm serif, a generous line), the Fathers one 
 - **Change:** after the last verse, a quiet finish in the house's motion: the chapter's name, "read", and the next chapter's first line as the one door onward. "Next chapter" under "John 2" goes. No bounce, no light rays; reduced motion stays still. Drawn for his yes before it is built.
 - **Why:** finishing is the reward that brings a reader back tomorrow.
 - Medium · medium · safe.
+- **Drawn 2026-12-25**, waiting for his yes: `docs/plans/chapter-end/`.
 
 ## 4. Say whose words they are before the reader reads them
 

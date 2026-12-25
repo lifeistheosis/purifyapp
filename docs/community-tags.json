@@ -30,6 +30,12 @@
       "on": "2026-12-18",
       "what": "A question on the Transfiguration, answered to him by the Theology chat (not built): the claim named is closest to the error of Eutyches, condemned at Chalcedon; for the clergy to confirm. The coming study One Christ in two natures (round 3, item 2) will carry it.",
       "commit": "108f6d15"
+    },
+    {
+      "post": "edc8d322-8997-422e-bcf6-6629cd21779f",
+      "on": "2026-12-25",
+      "what": "The prayer rope is back: on the website since 2026-12-20 (https://purifyapp.net/prayers/prayer-rope), free for everyone; in the apps with 2.1.",
+      "commit": "b0bd177db"
     }
   ]
 }
