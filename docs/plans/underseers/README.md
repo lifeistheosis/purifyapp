@@ -75,9 +75,9 @@ Checked: every tap, drag, note and sheet on two phones and a computer; saved and
 
 **A fault he found the same evening:** a line ran from the top of the page down to a chat. A chat's line started under its section's status, and a section at rest no longer has one. It starts under the whole of what the section says now, and the check that every line stays inside the tree fails on the page before it.
 
-## The panel when he clicks an agent, for his yes
+## The panel when he clicks an agent
 
-His words, 2026-12-25: "lets revamp the screen that shows up when you click on any of our agents. revamp the content it shows and how its shown." Drawn and working on a copy: `panel/panel.patch`, on `visualizer.html`. Pictures: `panel/`. It waits on his yes, here or on the page itself.
+His words, 2026-12-25: "lets revamp the screen that shows up when you click on any of our agents. revamp the content it shows and how its shown." On his page since the same evening: "yes put the new panel on my page". Pictures: `panel/`.
 
 What was weak: five plain lists of one weight, half of it rules, the next job said twice, and nothing in it could be tapped.
 
