@@ -2,9 +2,9 @@
   {
     "id": "v2-1",
     "version": "2.1",
-    "date": "2026-12-18",
+    "date": "2027-01-01",
     "title": "Your Church, and the readings for every day",
-    "intro": "2.1 is a release for keeping the Church's year as your own Church keeps it. Choose your Church in Settings, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old, for any year. The Calendar is new and quick to move through, there is a prayer rope to pray with, thirty saints join the Lives, and the prayers can be prayed in modern English.",
+    "intro": "2.1 is a release for keeping the Church's year as your own Church keeps it. Choose your Church in Settings, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old, for any year. The Calendar is redrawn and quick to move through, there is a prayer rope to pray with, thirty saints join the Lives, and the prayers can be prayed in modern English.",
     "sections": [
       {
         "heading": "Your Church",
@@ -40,7 +40,7 @@
       },
       {
         "heading": "And more",
-        "body": "Discover has pictures of its own, one for every section, in the order you choose, with a line under each for anyone still finding their way. Prayers stands in four parts on a phone, How you feel is redrawn, and in Settings each part opens on a page of its own. History has two new stories, St Nino and the conversion of Georgia and Justinian builds Hagia Sophia, and the Fall of Constantinople, step by step, opens in the app as it does on the website. The store reads at one size scale, and with Purify Plus the bars no longer show a Plus button."
+        "body": "Discover has pictures of its own, one for every section, in the order you choose, with a line under each for anyone still finding their way. Prayers stands in four parts on a phone, How you feel is redrawn, and in Settings each part opens on a page of its own. History has two new stories, St Nino and the conversion of Georgia and Justinian builds Hagia Sophia, and the Fall of Constantinople, step by step, opens in the app as it does on the website. The store reads at one size scale, and with Purify Plus the bars no longer show a Plus button. The bell keeps one list, day by day, and in Settings you choose what reaches your phone: Community, the shop or updates. With the original beside an Old Testament chapter, its Greek stands first, and the Hebrew is a choice."
       }
     ]
   },

@@ -348,7 +348,7 @@ describe("the drop day", () => {
     const kit = renderKit({ drop, findings: run(drop), entries: NOTES, made: TODAY });
     expect(kit).toContain("Drop day Sat 17 Jan 2026, 7 days to go");
     expect(kit).toContain("Sat 17 Jan 2026, The Feast of the Lamp");
-    expect(kit).toContain("By Sat 10 Jan</span><span>2. With the store submissions");
+    expect(kit).toContain("By Wed 14 Jan</span><span>2. With the store submissions");
     expect(kit).toContain("On Sat 17 Jan</span><span>3. The announcement");
     expect(renderStatus(drop, [], TODAY)).toContain("Drop day: Sat 17 Jan 2026 (The Feast of the Lamp), 7 days to go");
     const md = renderMarkdown(drop, TODAY);

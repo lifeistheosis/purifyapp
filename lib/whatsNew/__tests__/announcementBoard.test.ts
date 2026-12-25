@@ -43,7 +43,7 @@ describe("What's new opens on the update itself", () => {
     const order = [
       'data-release-banner=""',
       '<h1 id="whats-new-title"',
-      '<T k="whatsnew.isHere" replacements={{ name: "Purify " + RELEASE_HIGHLIGHTS.version }} />',
+      '<T k="whatsnew.isHere" replacements={{ name: "Purify " + release }} />',
       "<T k={RELEASE_HIGHLIGHTS.title} />",
       "{newest?.date",
       '<TakeTheTour look="button" />',

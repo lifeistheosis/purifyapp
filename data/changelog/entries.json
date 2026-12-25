@@ -2,8 +2,8 @@
   {
     "version": "2.1",
     "kind": "Your Church, and the readings for every day",
-    "date": "December 18, 2026",
-    "blurb": "Purify 2.1 knows your Church. Choose it in Settings from twenty-four, and every day's Epistle and Gospel follow the order your Church reads, on the New calendar or the Old, for any year. The Calendar is new and quick to move through, there is a prayer rope to pray with, thirty saints join the Lives, and the prayers can be prayed in modern English.",
+    "date": "January 1, 2027",
+    "blurb": "Purify 2.1 knows your Church. Choose it in Settings from twenty-four, and every day's Epistle and Gospel follow the order your Church reads, on the New calendar or the Old, for any year. The Calendar is redrawn and quick to move through, there is a prayer rope to pray with, thirty saints join the Lives, and the prayers can be prayed in modern English.",
     "items": [
       {
         "title": "Your Church",
@@ -15,12 +15,12 @@
         ]
       },
       {
-        "title": "Calendar",
-        "text": "Quick to move from day to day.",
-        "href": "/calendar",
+        "title": "Come with me on Sunday",
+        "text": "Send a friend an invitation, with what a first Liturgy is like.",
+        "href": "/parishes",
         "say": [
-          "nav.calendar",
-          "whatsnew.v21.calendar"
+          "invite.title",
+          "invite.body"
         ]
       },
       {
@@ -39,15 +39,6 @@
         "say": [
           "whatsnew.v21.english",
           "whatsnew.v21.englishLine"
-        ]
-      },
-      {
-        "title": "Come with me on Sunday",
-        "text": "Send a friend an invitation, with what a first Liturgy is like.",
-        "href": "/parishes",
-        "say": [
-          "invite.title",
-          "invite.body"
         ]
       },
       {
@@ -88,23 +79,31 @@
       },
       {
         "category": "library",
-        "text": "Search finds a saint by any name they are known by."
-      },
-      {
-        "category": "library",
         "text": "Pages open sooner, and each arrives whole."
       },
       {
         "category": "library",
-        "text": "The chant player is one bar, with Play at its middle."
+        "text": "The Calendar is redrawn, and quick from day to day."
       },
       {
         "category": "library",
-        "text": "Chants stand in shelves that play straight through."
+        "text": "The bell is one list by day; pick what reaches your phone."
       },
       {
         "category": "library",
         "text": "Discover has a picture for every section, in your order."
+      },
+      {
+        "category": "library",
+        "text": "Search finds a saint by any name they are known by."
+      },
+      {
+        "category": "library",
+        "text": "Chants stand in shelves, and the player is one bar."
+      },
+      {
+        "category": "library",
+        "text": "Beside the Old Testament stands its Greek, or its Hebrew."
       },
       {
         "category": "library",

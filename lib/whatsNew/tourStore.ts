@@ -9,7 +9,7 @@ import { useSyncExternalStore } from "react";
 import { IDLE, reduceTour, tourFor, type TourAction, type TourOrigin, type TourState } from "./tour";
 import { markWhatsNewSeen } from "./seenStore";
 import { writeTourMark, type TourMark } from "./tourState";
-import { CURRENT_VERSION } from "./version";
+import { toldVersion } from "./opens";
 
 let state: TourState = IDLE;
 const listeners = new Set<() => void>();
@@ -122,7 +122,7 @@ export function dispatchTour(action: TourAction): void {
   // The pop-up is the update's one screen: the bell does not light for the
   // same release once it has been shown (lib/whatsNew/tourState.ts). The
   // build's own version, as the bell reads it: a patch's, not its release's.
-  if (after.phase === "offer" && before.phase !== "offer") markWhatsNewSeen(CURRENT_VERSION);
+  if (after.phase === "offer" && before.phase !== "offer") markWhatsNewSeen(toldVersion());
   listeners.forEach((cb) => cb());
 }
 

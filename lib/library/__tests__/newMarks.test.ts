@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import baseline from "@/data/release/content-baseline.json";
 import entries from "@/data/changelog/entries.json";
@@ -31,16 +31,30 @@ const storage = {
 
 type Marks = typeof import("@/lib/library/newMarks");
 let marks: Marks;
+/** An hour into the version's day: nothing is marked before it (lib/whatsNew/opens.ts). */
+const THE_DAY = Date.parse(manifest.opens) + 3_600_000;
 
 beforeAll(async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: THE_DAY });
   Object.assign(globalThis, { localStorage: storage, window: { localStorage: storage, addEventListener() {}, removeEventListener() {} } });
   marks = await import("@/lib/library/newMarks");
 });
 beforeEach(() => kept.clear());
+afterAll(() => vi.useRealTimers());
 
 const settled = () => new Promise((r) => setTimeout(r, 90));
 const updater = () => storage.setItem("purify:tour", JSON.stringify({ "2.0": "finished" }));
 const now = () => marks.peekNewMarks();
+
+describe("nothing is marked before the version's day, and everything is on it", () => {
+  it("opens by itself, on a device that was here the evening before", () => {
+    updater();
+    vi.setSystemTime(Date.parse(manifest.opens) - 60_000);
+    expect([now().knew, now().on, now().count("saints"), marks.marksLeft()]).toEqual([false, false, 0, false]);
+    vi.setSystemTime(THE_DAY);
+    expect([now().knew, now().on, now().count("saints"), marks.marksLeft()]).toEqual([true, true, sections.saints.length, true]);
+  });
+});
 
 describe("what is new in this version (data/library/new.json, written by scripts/new-in-release.mjs)", () => {
   // 2.1 came to its website push still outlining 2.0's things, and none of its own thirty saints (found 2026-12-25).
@@ -153,10 +167,10 @@ describe("one look and it is done", () => {
     for (const way of ["/topics/", "/heresies/", "/apologetics/"]) expect(now().door("theology", way), way).toBe(0);
     marks.markSeen("/theology/doctrine");
     expect(now().door("theology", "/theology/")).toBe(0);
-    // A door that is itself the new thing: the Calendar.
-    expect(now().door("calendar")).toBe(1);
-    marks.markSeen("/calendar");
-    expect(now().door("calendar")).toBe(0);
+    // A door that is itself the new thing: Find a parish, with its invitation.
+    expect(now().door("parishes")).toBe(1);
+    marks.markSeen("/parishes");
+    expect(now().door("parishes")).toBe(0);
   });
 
   it("all of a section, or all of it, at once", () => {

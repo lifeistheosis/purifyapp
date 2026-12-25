@@ -15,6 +15,7 @@ import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { haptic } from "@/lib/ui/motion";
 import { useMounted } from "@/lib/useMounted";
 import { useAccountHeard } from "@/lib/library/newMarks";
+import { toldVersion } from "@/lib/whatsNew/opens";
 import { getSeenSnapshot, markWhatsNewSeen, subscribeSeen } from "@/lib/whatsNew/seenStore";
 import { CURRENT_VERSION, whatsNewUnseen } from "@/lib/whatsNew/version";
 
@@ -50,7 +51,8 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
   const inbox = useInbox();
   const seen = useSyncExternalStore(subscribeSeen, getSeenSnapshot, seenOnServer);
   // The version's notes light the bell once for a reader, not once for each device: the account is asked first.
-  const news = useAccountHeard() && whatsNewUnseen(seen);
+  // Until its day the version before it is the one told of (lib/whatsNew/opens.ts).
+  const news = useAccountHeard() && whatsNewUnseen(seen, toldVersion());
   const [open, setOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   // Whose inbox the sheet may show: the account signed in as it opened (inboxReadFor).
@@ -120,8 +122,8 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
     // What was new is decided as the sheet opens, and opening it is reading
     // it: the inbox is marked read and this release's notes as seen, so the
     // bell goes out. The rows keep their brighter words while the sheet is up.
-    setWhatsNewFresh(whatsNewUnseen(getSeenSnapshot()));
-    markWhatsNewSeen(CURRENT_VERSION);
+    setWhatsNewFresh(whatsNewUnseen(getSeenSnapshot(), toldVersion()));
+    markWhatsNewSeen(toldVersion());
     setFresh(new Set(getInbox().notifications.filter((n) => !n.read_at).map((n) => n.id)));
     setFreshDownloads(new Set(readDownloads().filter((d) => isEnded(d) && !d.seen).map((d) => d.key)));
     markDownloadsSeen();

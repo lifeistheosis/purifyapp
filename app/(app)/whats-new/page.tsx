@@ -14,7 +14,8 @@ import { rowPictures } from "@/lib/whatsNew/rowPictures";
 import { boardOf } from "@/lib/whatsNew/updateHierarchy";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { ReleaseBannerPicture } from "@/components/whats-new/ReleaseBannerPicture";
-import { BANNER_CARRY, RELEASE_BANNER } from "@/lib/whatsNew/banner";
+import { BANNER_CARRY, bannerOf } from "@/lib/whatsNew/banner";
+import { featureRelease } from "@/lib/whatsNew/version";
 
 // The page's own English words, and their German in data/pages/whats-new.de.json (1.9).
 const SIGNATURE = "From Edgar, the Purify Team.";
@@ -37,6 +38,9 @@ async function WhatsNewContent() {
   const { entries } = await getPatchNotes();
   const newest = entries[0];
   const board = newest ? boardOf(newest.items) : null;
+  // The release the page tells of is its newest note's: until this version's day, the one before it (lib/whatsNew/opens.ts).
+  const release = featureRelease(newest?.version ?? RELEASE_HIGHLIGHTS.version);
+  const banner = bannerOf(release);
 
   return (
     <section className="bg-night px-5 pb-16 pt-6 md:px-8 md:py-20">
@@ -44,17 +48,23 @@ async function WhatsNewContent() {
         <WhatsNewDisclaimer />
         <header className="md:grid md:grid-cols-2 md:items-center md:gap-10">
           {/* The release's own picture (2.0, docs/plans/v2.0/update-images.md): the one the bell's pinned update carries in. */}
-          {RELEASE_BANNER ? (
+          {banner ? (
             <figure data-release-banner="" className="dark-island relative w-full overflow-hidden rounded-[22px] bg-night-soft">
-              <ReleaseBannerPicture banner={RELEASE_BANNER} carry={{ into: BANNER_CARRY }} label />
+              <ReleaseBannerPicture banner={banner} carry={{ into: BANNER_CARRY }} label />
             </figure>
           ) : null}
           <div className="mt-6 md:mt-0">
             <h1 id="whats-new-title" className="text-display-sm font-bold leading-[1.05] tracking-[-0.025em] text-paper md:text-display">
-              <T k="whatsnew.isHere" replacements={{ name: "Purify " + RELEASE_HIGHLIGHTS.version }} />
+              <T k="whatsnew.isHere" replacements={{ name: "Purify " + release }} />
             </h1>
             <p className="mt-2.5 max-w-[34ch] text-balance font-sans text-lede leading-[1.4] text-paper/80">
-              <T k={RELEASE_HIGHLIGHTS.title} />
+              {release === RELEASE_HIGHLIGHTS.version ? (
+                <T k={RELEASE_HIGHLIGHTS.title} />
+              ) : (
+                <span lang="en" dir="ltr">
+                  {newest?.kind}
+                </span>
+              )}
             </p>
             <p className="mt-2.5 font-sans text-caption text-paper/55">
               <span lang="en" dir="ltr">

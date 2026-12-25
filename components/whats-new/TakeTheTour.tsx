@@ -18,12 +18,12 @@ import { Lampada } from "@/components/ui/icons/Lampada";
 import { tourFor } from "@/lib/whatsNew/tour";
 import { writeTourMark } from "@/lib/whatsNew/tourState";
 import { startTour } from "@/lib/whatsNew/tourStore";
-import { CURRENT_VERSION } from "@/lib/whatsNew/version";
+import { toldVersion } from "@/lib/whatsNew/opens";
 
 export function TakeTheTour({ look = "row" }: { look?: "row" | "button" }) {
   const { t } = useTranslate();
   const pathname = usePathname() ?? "/whats-new";
-  const tour = tourFor(CURRENT_VERSION);
+  const tour = tourFor(toldVersion());
 
   useEffect(() => {
     if (tour) writeTourMark(tour.version, "seen");

@@ -19,7 +19,8 @@ const storage = () => {
 };
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  // An hour into the version's day: nothing is marked, or asked of the account, before it (lib/whatsNew/opens.ts).
+  vi.useFakeTimers({ now: Date.parse(manifest.opens) + 3_600_000 });
   Object.assign(server, { user: { id: "reader", created_at: "2026-06-01T00:00:00Z", user_metadata: {} }, asked: 0, sent: 0, down: false });
 });
 afterEach(() => {

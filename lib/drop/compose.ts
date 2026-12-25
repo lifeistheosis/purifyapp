@@ -15,7 +15,7 @@
  */
 
 import type { Entry } from "@/lib/whatsNew/entries";
-import { UPDATE_CATEGORIES, itemLine } from "@/lib/whatsNew/updateHierarchy";
+import { UPDATE_CATEGORIES, boardOf, itemLine } from "@/lib/whatsNew/updateHierarchy";
 
 import { CHANNELS, MOMENTS, hasOwnWords, length, type Drop, type Piece, type Point } from "./kit";
 
@@ -71,6 +71,56 @@ function fitted(head: string, lines: string[], foot: string, limit: number): str
   return [head, bullets(kept), foot].join("\n\n");
 }
 
+/** The mark a point goes by, from the page it opens, so that nobody picks one twice over. */
+const PLACE_MARK: Readonly<Record<string, string>> = {
+  bible: "\u{1F4D6}",
+  calendar: "\u{1F5D3}\uFE0F",
+  chants: "\u{1F3B6}",
+  community: "\u{1F4AC}",
+  history: "\u{1F4DC}",
+  parishes: "\u26EA",
+  prayers: "\u{1F64F}",
+  saints: "\u{1F56F}\uFE0F",
+  settings: "\u2699\uFE0F",
+  shop: "\u{1F6D2}",
+  theology: "\u2626\uFE0F",
+};
+
+/**
+ * A drop's points and its smaller things, drafted from its release's note (from 2.1, docs/HERALD.md): what is new is a
+ * point each, what joined the library is one, and what is better stands where there is room. So a post, a store's text
+ * and the letter say what the note says, and nobody writes the update a second time. A note from before that form
+ * gives none.
+ */
+export function pointsFrom(entry: Pick<Entry, "version" | "items">): Pick<Drop, "points" | "also"> {
+  const board = boardOf(entry.items);
+  if (!board) return { points: [], also: [] };
+  const from = (has: string) => ({ version: entry.version, has });
+  const points: Point[] = board.fresh.map((row) => ({
+    id: (row.title ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
+    emoji: PLACE_MARK[row.href?.split("/")[1] ?? ""] ?? "\u{1F514}",
+    name: row.title ?? "",
+    text: row.text,
+    short: row.title ?? "",
+    from: [from(itemLine(row))],
+    email: true,
+  }));
+  if (board.library.length) {
+    const counted = board.library.filter((r) => /^\d+ new$/.test(r.text)).map((r) => `${r.text} in ${r.title}`);
+    const named = board.library.filter((r) => !/^\d+ new$/.test(r.text)).map((r) => r.title ?? "");
+    points.push({
+      id: "library",
+      emoji: PLACE_MARK.saints,
+      name: "New in the library",
+      text: `${[listOf(counted), listOf(named)].filter(Boolean).join(", with ")}.`,
+      short: counted[0] ?? named[0],
+      from: board.library.map((r) => from(itemLine(r))),
+      email: true,
+    });
+  }
+  return { points, also: board.better.map(({ text }) => ({ text, from: from(text) })) };
+}
+
 /** Every piece a drop has, drafted from its points, in the order it goes out. */
 export function standardPieces(drop: Drop): Piece[] {
   const R = drop.release;
@@ -86,7 +136,7 @@ export function standardPieces(drop: Drop): Piece[] {
     moment: "ready",
     title: `The ${version} note`,
     who: "owner",
-    text: "Until you accept it, What's New shows the last release and there is no release email.",
+    text: "It opens by itself on the day. Until you accept it there is no release email.",
   }));
 
   const pieces: Piece[] = [
@@ -303,7 +353,10 @@ export function carryNotes(drop: Drop, entries: readonly Entry[]): Drop {
   };
 }
 
-export function fillDrafts(drop: Drop): { drop: Drop; added: string[]; filled: string[] } {
+export function fillDrafts(given: Drop, entries: readonly Entry[] = []): { drop: Drop; added: string[]; filled: string[] } {
+  // The points are the note's own until somebody has written them.
+  const own = entries.find((e) => e.version === given.release);
+  const drop = given.points.length || !own ? given : { ...given, ...pointsFrom(own) };
   const added: string[] = [];
   const filled: string[] = [];
   const mine = new Map(drop.pieces.map((p) => [p.id, p]));

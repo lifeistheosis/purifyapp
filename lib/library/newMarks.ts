@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 
 import manifest from "@/data/library/new.json";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
+import { isTold } from "@/lib/whatsNew/opens";
 import { parseMarks } from "@/lib/whatsNew/tourState";
 import { compareVersions } from "@/lib/whatsNew/version";
 
@@ -190,12 +191,14 @@ export function accountHeard(): boolean {
 /** accountHeard, for what else tells of an update: the bell, and the front page's chip. */
 export const useAccountHeard = (): boolean => useSyncExternalStore(subscribeMarks, accountHeard, () => false);
 
-let cached: { version: number; raw: string; marks: NewMarks } | null = null;
+let cached: { version: number; raw: string; told: boolean; marks: NewMarks } | null = null;
 
 function snapshot(): NewMarks {
   const raw = read(KEY) ?? "";
-  if (cached && cached.version === version && cached.raw === raw) return cached.marks;
-  const knew = knewTheLibrary();
+  // Nothing is new until the version's day (lib/whatsNew/opens.ts).
+  const told = isTold();
+  if (cached && cached.version === version && cached.raw === raw && cached.told === told) return cached.marks;
+  const knew = told && knewTheLibrary();
   let marks: NewMarks = { ...OFF, knew };
   if (knew && accountHeard()) {
     const { seen } = kept();
@@ -207,7 +210,7 @@ function snapshot(): NewMarks {
     const count = (section: LibrarySection, under?: string) => SECTIONS[section].filter((href) => (!under || href.startsWith(under)) && isNew(href)).length;
     marks = { knew, on: true, isNew, count, door: (section, under) => (has(seen, NEW_RELEASE, doorName(section, under)) ? 0 : count(section, under)) };
   }
-  cached = { version, raw, marks };
+  cached = { version, raw, told, marks };
   return marks;
 }
 
@@ -292,7 +295,7 @@ export function openMarks(): void {
 
 /** Whether anything is left to show this reader: with nothing left there is nothing to ask the account. */
 export function marksLeft(): boolean {
-  if (!knewTheLibrary()) return false;
+  if (!isTold() || !knewTheLibrary()) return false;
   const { seen } = kept();
   return KNOWN[NEW_RELEASE].some((name) => !has(seen, NEW_RELEASE, name));
 }

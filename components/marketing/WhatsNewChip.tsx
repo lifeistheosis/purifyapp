@@ -10,7 +10,6 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useAccountHeard } from "@/lib/library/newMarks";
-import { CURRENT_VERSION } from "@/lib/whatsNew/version";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import {
   subscribeSeen,
@@ -20,14 +19,14 @@ import {
 } from "@/lib/whatsNew/seenStore";
 
 // The chip's tagline tracks the newest patch so it never drifts from the
-// version string beside it. The page hands it over as a prop (app/page.tsx
-// reads the newest patch on the server). Until 1.9 this file imported
+// version string beside it. The page hands both over as props (app/page.tsx
+// reads the newest patch readers are told of on the server). Until 1.9 this file imported
 // lib/changelog itself, and because it is a client component every patch
 // note ever written (data/changelog/patches.json, 175 KB) rode in the
 // scripts the front door loads, on the website and at every start of the
 // apps, to show one title (docs/1.9-build/notes/optimization-fable.md,
 // item 8). lib/whatsNew/__tests__/notesStayOffTheClient.test.ts holds it.
-export function WhatsNewChip({ isDe, tagline }: { isDe: boolean; tagline: string }) {
+export function WhatsNewChip({ isDe, version, tagline }: { isDe: boolean; version: string; tagline: string }) {
   const seenVersion = useSyncExternalStore(
     subscribeSeen,
     getSeenSnapshot,
@@ -49,12 +48,12 @@ export function WhatsNewChip({ isDe, tagline }: { isDe: boolean; tagline: string
     return () => clearTimeout(tm);
   }, []);
   const heard = useAccountHeard();
-  const isUnseen = mounted && heard && seenVersion !== CURRENT_VERSION;
+  const isUnseen = mounted && heard && seenVersion !== version;
 
   return (
     <Link
       href="/whats-new"
-      onClick={() => markWhatsNewSeen(CURRENT_VERSION)}
+      onClick={() => markWhatsNewSeen(version)}
       style={{ animationDelay: "120ms" }}
       className="hero-copy-in group inline-flex items-center gap-2 rounded-pill border border-paper/20 bg-paper/[0.06] px-3 py-1.5 mb-7 hover:bg-paper/10 hover:border-paper/35 transition-colors duration-150"
     >
@@ -64,7 +63,7 @@ export function WhatsNewChip({ isDe, tagline }: { isDe: boolean; tagline: string
         </span>
       )}
       <span className="font-sans text-caption sm:text-detail text-paper/85 group-hover:text-paper transition-colors">
-        {CURRENT_VERSION} · {tagline}
+        {version} · {tagline}
       </span>
       <ChevronRight size={14} aria-hidden className="shrink-0 text-paper/55 transition-colors group-hover:text-paper rtl:-scale-x-100" />
     </Link>

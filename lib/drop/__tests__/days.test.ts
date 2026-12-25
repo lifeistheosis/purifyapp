@@ -120,8 +120,8 @@ describe("drop days", () => {
 
   it("says what is due by when, counted from the drop day", () => {
     expect(dueDays("2026-11-12").map((d) => `${d.word} ${d.on} ${d.moment}`)).toEqual([
-      "By 2026-11-05 ready",
-      "By 2026-11-05 submit",
+      "By 2026-11-08 ready",
+      "By 2026-11-09 submit",
       "On 2026-11-12 web",
       "From 2026-11-12 stores",
       "From 2026-11-15 after",

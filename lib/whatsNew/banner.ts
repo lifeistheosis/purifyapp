@@ -9,7 +9,8 @@
 // picture is Purify's own, the same as Find a parish's in Silver Night (lib/art/art.ts), cut to
 // 16:9 at the art's own sizes.
 
-import { CURRENT_VERSION, featureRelease } from "./version";
+import { toldVersion } from "./opens";
+import { featureRelease } from "./version";
 
 export type ReleaseBanner = {
   version: string;
@@ -48,9 +49,9 @@ export const RELEASE_BANNERS: readonly ReleaseBanner[] = [
   },
 ];
 
-/** This build's release's picture, or null while it has none. */
-export const RELEASE_BANNER: ReleaseBanner | null =
-  RELEASE_BANNERS.find((b) => b.version === featureRelease(CURRENT_VERSION)) ?? null;
+/** The picture of the release a version belongs to, or null while it has none; left out, the version readers are told of. */
+export const bannerOf = (version: string = toldVersion()): ReleaseBanner | null =>
+  RELEASE_BANNERS.find((b) => b.version === featureRelease(version)) ?? null;
 
 /** The name the picture travels under from the bell into What's new. */
 export const BANNER_CARRY = "release:banner";

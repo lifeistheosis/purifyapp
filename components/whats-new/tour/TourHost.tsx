@@ -49,7 +49,8 @@ import { tourFor } from "@/lib/whatsNew/tour";
 import { holdIntro, introHeld, launchCoverUp, releaseIntro } from "@/lib/whatsNew/tourDom";
 import { claimUpdateScreen, decideOffer, marksKept, readTourMark, writeTourMark } from "@/lib/whatsNew/tourState";
 import { offerTour, useTour } from "@/lib/whatsNew/tourStore";
-import { CURRENT_VERSION, whatsNewUnseen } from "@/lib/whatsNew/version";
+import { toldVersion } from "@/lib/whatsNew/opens";
+import { whatsNewUnseen } from "@/lib/whatsNew/version";
 
 // On the server there is no layout to read and useLayoutEffect only warns
 // (as components/nav/ScrollResetBridge.tsx does).
@@ -77,12 +78,12 @@ let holding = false;
 let seenAtOpen: string | null = null;
 
 function decide(): ReturnType<typeof decideOffer> {
-  const tour = tourFor(CURRENT_VERSION);
+  const tour = tourFor(toldVersion());
   return decideOffer({
     hasTour: tour !== null,
     mark: tour ? readTourMark(tour.version) : null,
     seenVersion: getSeenSnapshot(),
-    current: CURRENT_VERSION,
+    current: toldVersion(),
     signedIn: readLocalSessionUser() !== null,
     onboardedBefore: onboardedBefore(),
     onboarded: isOnboarded(),
@@ -131,7 +132,7 @@ export function TourHost() {
   useIsoLayoutEffect(() => {
     if (decided) return;
     decided = true;
-    const tour = tourFor(CURRENT_VERSION);
+    const tour = tourFor(toldVersion());
     if (!tour) return;
     seenAtOpen = getSeenSnapshot();
     const decision = decide();
@@ -163,14 +164,14 @@ export function TourHost() {
         letIntroGo();
         return;
       }
-      const tour = tourFor(CURRENT_VERSION);
+      const tour = tourFor(toldVersion());
       if (!tour || decide() !== "offer" || !claimUpdateScreen("tour")) {
         pending = false;
         letIntroGo();
         return;
       }
       pending = false;
-      offerTour(CURRENT_VERSION);
+      offerTour(toldVersion());
       // The title page takes the intro once it is drawn over it; if it is not
       // drawn in time, the intro lifts, and the title page comes on its own.
       watchdog = window.setTimeout(letIntroGo, HOLD_MAX_MS);
@@ -190,7 +191,7 @@ export function TourHost() {
     let timer = 0;
     const attempt = () => {
       if (!pending) return;
-      const tour = tourFor(CURRENT_VERSION);
+      const tour = tourFor(toldVersion());
       // Still to be offered: nothing has marked it since the open decided.
       if (!tour || decide() !== "offer") {
         pending = false;
@@ -200,7 +201,7 @@ export function TourHost() {
       // The reader has opened this release's notes on this open (the bell,
       // What's New): that was the update's screen, and the title page would
       // be a second. Take the tour stays on What's New.
-      if (whatsNewUnseen(seenAtOpen) && !whatsNewUnseen(getSeenSnapshot())) {
+      if (whatsNewUnseen(seenAtOpen, toldVersion()) && !whatsNewUnseen(getSeenSnapshot(), toldVersion())) {
         pending = false;
         letIntroGo();
         writeTourMark(tour.version, "seen");
@@ -212,7 +213,7 @@ export function TourHost() {
       }
       pending = false;
       if (!claimUpdateScreen("tour")) return;
-      offerTour(CURRENT_VERSION);
+      offerTour(toldVersion());
     };
     timer = window.setTimeout(attempt, SETTLE_MS);
     return () => window.clearTimeout(timer);

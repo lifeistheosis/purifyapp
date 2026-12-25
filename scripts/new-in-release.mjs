@@ -51,7 +51,11 @@ const named = note.items.flatMap((it) => (typeof it === "object" && it.title && 
 const parts = Object.fromEntries(Object.entries(PARTS).map(([part, at]) => [part, named.filter((h) => (at.endsWith("/") ? h.startsWith(at) : h === at))]));
 
 const day = new Date(`${note.date} 12:00 UTC`).toISOString().slice(0, 10);
-const out = { release, day, since: { version: baseline.version, commit: baseline.commit }, sections: { ...library, ...parts } };
+// The moment it is all told of (lib/whatsNew/opens.ts): the first minute of that day in New York, winter or summer.
+const five = Date.parse(`${day}T05:00:00Z`);
+const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", hourCycle: "h23" }).format(five));
+const opens = new Date(five - hour * 3_600_000).toISOString();
+const out = { release, day, opens, since: { version: baseline.version, commit: baseline.commit }, sections: { ...library, ...parts } };
 for (const [k, v] of Object.entries(out.sections)) if (v.length) console.log(`${String(v.length).padStart(3)} ${k}`);
 
 const file = path.join(root, "data/library/new.json");

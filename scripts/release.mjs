@@ -170,6 +170,13 @@ function note(v) {
   const name = v.split(".").length > 2 ? "" : String(draft.name ?? had ?? "").trim();
   const entry = { version: v, ...(name ? { name } : {}), kind: draft.kind, date: longDate(draft.date), blurb: draft.blurb, items: draft.items };
   writeJson("data/changelog/entries.json", [entry, ...json("data/changelog/entries.json").filter((e) => e.version !== v)]);
+  // The bell's own small list of updates goes with it (lib/whatsNew/releaseIndex.ts).
+  writeJson(
+    "data/changelog/release-index.json",
+    json("data/changelog/entries.json")
+      .filter((e) => /^[A-Za-z]+\s+\d{1,2},\s*\d{4}$/.test(e.date.trim()))
+      .map((e) => ({ version: e.version, date: new Date(`${e.date} 12:00 UTC`).toISOString().slice(0, 10), title: e.kind })),
+  );
   const patch = { id: `v${v.replaceAll(".", "-")}`, version: v, date: draft.date, title: draft.title || draft.kind, intro: long.intro, sections: long.sections };
   writeJson("data/changelog/patches.json", [patch, ...json("data/changelog/patches.json").filter((p) => p.version !== v)]);
 
@@ -177,12 +184,14 @@ function note(v) {
   // and its reason is left empty on purpose, so the unit test refuses the
   // release until somebody writes why.
   const listPath = `data/changelog/checklists/${v}.json`;
-  const before = exists(listPath) ? json(listPath).categories ?? {} : {};
+  const kept = exists(listPath) ? json(listPath) : {};
+  const before = kept.categories ?? {};
   const filed = new Set(draft.items.flatMap((it) => (typeof it !== "string" && it.category ? [it.category] : [])));
   const categories = Object.fromEntries(
     CATEGORIES.map((c) => [c, filed.has(c) ? { status: "shipped" } : { status: "skipped", reason: before[c]?.reason ?? "" }]),
   );
-  writeJson(listPath, { version: v, categories });
+  // What was found new, and where each is told, is kept (node scripts/herald.mjs find).
+  writeJson(listPath, { version: v, categories, ...(kept.found ? { found: kept.found } : {}) });
   const open = CATEGORIES.filter((c) => categories[c].status === "skipped" && !categories[c].reason);
   console.log(`Note ${v}: ${draft.items.length} lines, ${long.sections.length} sections, in entries.json and patches.json.`);
   console.log(open.length ? `Write a reason in ${listPath} for: ${open.join(", ")}.` : `Checklist ${listPath} is complete.`);
@@ -407,6 +416,9 @@ function check() {
       }
     }
   }
+
+  // The Herald: everything new is found and told, in one form, on one day (docs/HERALD.md).
+  if (want === release) line(spawnSync(process.execPath, ["scripts/herald.mjs"], { stdio: "ignore" }).status === 0, "the Herald is ready: all found, enough, one form, one day", "node scripts/herald.mjs says which line is not");
 
   console.log("\nThe top of What's New");
   const hl = highlights();

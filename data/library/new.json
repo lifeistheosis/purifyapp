@@ -1,6 +1,7 @@
 {
   "release": "2.1",
-  "day": "2026-12-18",
+  "day": "2027-01-01",
+  "opens": "2027-01-01T05:00:00.000Z",
   "since": {
     "version": "2.0",
     "commit": "39cdaf15cc118d8f35146c1d66a11ca7a6beb930"
@@ -60,9 +61,7 @@
       "/theology/the-canon-of-scripture"
     ],
     "chants": [],
-    "calendar": [
-      "/calendar"
-    ],
+    "calendar": [],
     "parishes": [
       "/parishes"
     ],

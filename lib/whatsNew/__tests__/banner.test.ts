@@ -11,7 +11,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { RELEASE_HIGHLIGHTS } from "@/lib/whatsNew/highlights";
-import { BANNER_CARRY, RELEASE_BANNER, RELEASE_BANNERS } from "@/lib/whatsNew/banner";
+import { BANNER_CARRY, RELEASE_BANNERS, bannerOf } from "@/lib/whatsNew/banner";
 
 const read = (f: string) => fs.readFileSync(path.join(process.cwd(), f), "utf8");
 
@@ -19,9 +19,10 @@ describe("the release's picture", () => {
   it("is the release's own or none, never another release's (his word, 2026-12-18)", () => {
     // "it should not show v2.0 as the latest version on the v2.1 version": a build shows its own
     // release's picture, and while that release has none chosen, none.
-    if (RELEASE_BANNER) expect(RELEASE_BANNER.version).toBe(RELEASE_HIGHLIGHTS.version);
     const own = RELEASE_BANNERS.find((b) => b.version === RELEASE_HIGHLIGHTS.version) ?? null;
-    expect(RELEASE_BANNER).toBe(own);
+    expect(bannerOf(RELEASE_HIGHLIGHTS.version)).toBe(own);
+    expect(bannerOf(`${RELEASE_HIGHLIGHTS.version}.1`), "a patch wears its release's").toBe(own);
+    expect(bannerOf("99.0")).toBeNull();
     expect(new Set(RELEASE_BANNERS.map((b) => b.version)).size).toBe(RELEASE_BANNERS.length);
     // Newest first, as the list says.
     const order = RELEASE_BANNERS.map((b) => b.version.split(".").map(Number));
@@ -36,7 +37,7 @@ describe("the release's picture", () => {
     expect(own?.webp).toBe("/whats-new/2.1/banner.webp");
     expect(own?.alt).toMatch(/church/i);
     expect(own?.alt).toMatch(/mist/i);
-    if (RELEASE_HIGHLIGHTS.version === "2.1") expect(RELEASE_BANNER).toBe(own);
+    expect(bannerOf("2.1")).toBe(own);
   });
 
   it("each is cut to the art's 16:9 at 1600 by 900, small enough to ship inside the apps", async () => {
@@ -61,11 +62,13 @@ describe("the release's picture", () => {
   it("stands over the bell's pinned update, and carries into the head of What's new", () => {
     // The bell's pinned card (2.1, components/nav/bell/BellRows.tsx): the picture, then its words under it, never on it.
     const bell = read("components/nav/bell/BellRows.tsx");
-    expect(bell).toContain("<ReleaseBannerPicture banner={RELEASE_BANNER} carry={{ from: BANNER_CARRY }} />");
+    expect(bell).toContain("<ReleaseBannerPicture banner={banner} carry={{ from: BANNER_CARRY }} />");
+    expect(bell).toContain("const banner = update ? bannerOf() : null;");
     expect(bell.indexOf("carry={{ from: BANNER_CARRY }}")).toBeLessThan(bell.indexOf("{eyebrow}</span>"));
     expect(bell).toContain('eyebrow={t("whatsnew.highlights.eyebrow")}');
     const page = read("app/(app)/whats-new/page.tsx");
-    expect(page).toContain("<ReleaseBannerPicture banner={RELEASE_BANNER} carry={{ into: BANNER_CARRY }} label />");
+    expect(page).toContain("<ReleaseBannerPicture banner={banner} carry={{ into: BANNER_CARRY }} label />");
+    expect(page).toContain("const banner = bannerOf(release);");
     expect(page).toMatch(/<figure data-release-banner="" className="dark-island relative w-full overflow-hidden rounded-\[22px\] bg-night-soft">/);
     // One name for the move, on both ends.
     expect(BANNER_CARRY).toBe("release:banner");

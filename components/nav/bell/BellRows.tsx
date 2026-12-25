@@ -29,7 +29,7 @@ import { giftPrice } from "@/lib/gifts/season";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import type { FeedItem } from "@/lib/notifications/feed";
 import { clergyLabelKey, isClergyMark, type ClergyMark } from "@/lib/profile/clergy";
-import { BANNER_CARRY, RELEASE_BANNER } from "@/lib/whatsNew/banner";
+import { BANNER_CARRY, bannerOf } from "@/lib/whatsNew/banner";
 
 const ROW = "flex w-full items-center gap-3 py-3 pe-1 text-start";
 
@@ -180,9 +180,10 @@ function PinnedCard({
   onOpen: () => void;
   update?: boolean;
 }) {
+  const banner = update ? bannerOf() : null;
   const picture =
-    update && RELEASE_BANNER ? (
-      <ReleaseBannerPicture banner={RELEASE_BANNER} carry={{ from: BANNER_CARRY }} />
+    banner ? (
+      <ReleaseBannerPicture banner={banner} carry={{ from: BANNER_CARRY }} />
     ) : item.picture ? (
       <span className="relative block aspect-[16/9] w-full overflow-hidden bg-night-soft">
         <img src={item.picture.src} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />

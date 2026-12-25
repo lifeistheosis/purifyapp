@@ -12,6 +12,7 @@ import { carryNotes, fillDrafts } from "../compose";
 import { localDay } from "../days";
 import { CURRENT_RELEASE, ROOT, dropPage, readDrop, readLf, writeDrop, writeText } from "../files";
 import { releaseOf } from "../kit";
+import { playText } from "../playText";
 import { pasteFiles, renderKit, renderMarkdown, renderStatus, writtenOn } from "../page";
 
 /**
@@ -40,7 +41,11 @@ const RELEASE = process.env.DROP_RELEASE?.trim() || CURRENT_RELEASE;
 let drop = readDrop(RELEASE);
 
 if (drop && DRAFT) {
-  const drafted = fillDrafts(drop);
+  const drafted = fillDrafts(drop, ENTRIES);
+  // Google Play's text in all its languages, from the note's own keys, where nobody has written one (../playText.ts).
+  const play = drafted.added.includes("play-whats-new") ? drafted.drop.pieces.find((p) => p.id === "play-whats-new") : undefined;
+  const mine = ENTRIES.find((e) => e.version === drop?.release);
+  if (play && mine) play.text = playText(mine) ?? play.text;
   // The note it covers goes with it, for the website's admin, which has no copy until the drop (../current.ts).
   drop = carryNotes(drafted.drop, ENTRIES);
   writeDrop(drop);

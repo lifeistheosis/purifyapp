@@ -253,7 +253,7 @@ describe("search and the bell", () => {
     // the release's update, lit as a release not yet seen; the weekly board message left the bell (2026-12-05).
     // And from 2.1 the clergy seal just given, until its welcome is closed (his word, 2026-12-23).
     // The version's notes light it once for a reader, and not once for each device (2.1, lib/library/seenSync.ts).
-    expect(bell).toContain("const news = useAccountHeard() && whatsNewUnseen(seen);");
+    expect(bell).toContain("const news = useAccountHeard() && whatsNewUnseen(seen, toldVersion());");
     expect(bell).toContain("const lit = inbox.unread > 0 || news || hasUnseenEnd(downloads) || ordersNew.size > 0 || sealNew;");
     // No count until 2.0; his word, 2026-12-06: "make it fully white when there's a notification but add a red
     // circle with a # on how many new notifications it has". Each new thing is counted once; past nine, "9+".

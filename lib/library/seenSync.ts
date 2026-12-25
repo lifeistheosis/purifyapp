@@ -3,6 +3,7 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 
 import { getSeenSnapshot, markWhatsNewSeen, subscribeSeen } from "@/lib/whatsNew/seenStore";
+import { toldVersion } from "@/lib/whatsNew/opens";
 import { writeTourMark } from "@/lib/whatsNew/tourState";
 import { CURRENT_VERSION, compareVersions, featureRelease, whatsNewUnseen } from "@/lib/whatsNew/version";
 
@@ -34,7 +35,7 @@ function toldHere(): string | null {
   return told && (compareVersions(told, CURRENT_VERSION) ?? 1) <= 0 ? told : null;
 }
 
-const somethingLeft = () => marksLeft() || whatsNewUnseen(getSeenSnapshot());
+const somethingLeft = () => marksLeft() || whatsNewUnseen(getSeenSnapshot(), toldVersion());
 
 export function startSeenSync(supabase: SupabaseClient): () => void {
   let who: string | null = null;
