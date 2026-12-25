@@ -937,16 +937,30 @@ body {
 .head p { margin: 6px auto 0; font-size: 15px; line-height: 22px; color: var(--k-ink-2); }
 .k-choice.views { --k-choice-cols: 3; max-width: 372px; margin: 0 auto 26px; }
 [hidden] { display: none !important; }
+.views, .views button { position: relative; }
+.thumb { position: absolute; border-radius: var(--k-radius-pill); background: var(--k-ink); }
+.k-choice.views.sliding button { transition: color 220ms ease; }
+.k-choice.views.sliding button[aria-pressed="true"] { background-color: transparent; }
+/* The three views share one place, so one can leave while the next comes. */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.stage > .view { grid-area: 1 / 1; width: 100%; }
 
 /* ── The tree. On a phone it is one line down the side; from 900px it is a fan. ── */
 .tree { position: relative; max-width: 520px; margin-inline: auto; }
 .tree ul, .rows, .steps { list-style: none; margin: 0; padding: 0; }
 .lines { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
-.lines path { fill: none; stroke: var(--k-line-strong); stroke-width: 1.25px; stroke-linecap: round; }
+.lines path { fill: none; stroke: var(--k-line-strong); stroke-width: 1.25px; transition: stroke 260ms ease, opacity 260ms ease; }
 .lines path.lit { stroke: var(--k-ink-3); stroke-width: 1.5px; }
-.lights { position: absolute; inset: 0; pointer-events: none; }
-.light { position: absolute; top: -3px; left: -3px; width: 6px; height: 6px; border-radius: 50%; opacity: 0; background: var(--k-ink); box-shadow: 0 0 8px 1px color-mix(in srgb, var(--k-ink) 55%, transparent); }
+.lines.asked path { opacity: 0.45; }
+.lines.asked path.hot { opacity: 1; stroke: var(--k-ink); }
+.lights, .ghosts { position: absolute; inset: 0; pointer-events: none; }
+.light { position: absolute; top: -3px; left: -3px; width: 6px; height: 6px; border-radius: 50%; opacity: 0; background: var(--k-ink); box-shadow: 0 0 8px 1px color-mix(in srgb, var(--k-ink) 55%, transparent); will-change: transform, opacity; }
+.light.bright { top: -4.5px; left: -4.5px; width: 9px; height: 9px; box-shadow: 0 0 14px 3px color-mix(in srgb, var(--k-ink) 60%, transparent); }
+.pulse { position: absolute; border-radius: 50%; opacity: 0; box-shadow: 0 0 0 1.25px var(--k-ink); will-change: transform, opacity; }
 .level { display: none; }
+.level, .cap { opacity: 0; }
+.tree.here .level, .tree.here .cap { opacity: 1; }
+.moves .level, .moves .cap { transition: opacity 420ms ease 160ms; }
 .cap { margin-block: 0 2px; margin-inline-start: 64px; font-size: 13px; line-height: 18px; color: var(--k-ink-3); }
 
 .node { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 14px; background: none; color: var(--k-ink); text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -961,13 +975,15 @@ body {
 /* A goal: a dot on the line, filled for the one that is next. */
 .goals li + li { margin-block-start: 10px; }
 .goal .txt { grid-column: 2 / -1; }
+.goal .end, .over .end { display: none; }
 .goal .at { width: 12px; height: 12px; border-radius: 50%; background: var(--k-ground); box-shadow: inset 0 0 0 1.5px var(--k-ink-3); }
 .goal.first .at { background: var(--k-ink); box-shadow: none; }
 .bar { display: block; height: 3px; margin-block-start: 7px; border-radius: 2px; background: var(--k-line-strong); overflow: hidden; }
-.bar i { display: block; height: 100%; border-radius: 2px; background: var(--k-ink); }
+.bar i { display: block; height: 100%; border-radius: 2px; background: var(--k-ink); transform-origin: left center; }
+[dir="rtl"] .bar i { transform-origin: right center; }
 
 /* A ring: still when quiet, a light going round it at work, filled when it waits on him. */
-.ring { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--k-ground); color: var(--k-ink); box-shadow: inset 0 0 0 1px var(--k-line-strong); transition: transform var(--k-duration-fast) var(--k-ease-house); }
+.ring { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--k-ground); color: var(--k-ink); box-shadow: inset 0 0 0 1px var(--k-line-strong); transition: transform var(--k-duration-fast) var(--k-ease-house), background-color var(--k-duration-base) ease, color var(--k-duration-base) ease, box-shadow var(--k-duration-base) ease; }
 .ring svg { display: block; width: 19px; height: 19px; }
 .over .ring { width: 52px; height: 52px; }
 .over .ring svg { width: 25px; height: 25px; }
@@ -975,13 +991,14 @@ body {
 .top { margin-block: 22px 12px; }
 .needs > .ring { background: var(--k-ink); color: var(--k-ground); box-shadow: none; }
 .works > .ring { box-shadow: inset 0 0 0 1.5px var(--k-ink-3); }
-.works > .ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 62%, var(--k-ink) 97%, transparent 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
+.ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: 0; transition: opacity var(--k-duration-base) ease; }
+.works > .ring::after { opacity: 1; background: conic-gradient(from 0deg, transparent 0 62%, var(--k-ink) 97%, transparent 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
 .works.needs > .ring { box-shadow: 0 0 0 3px var(--k-ground), 0 0 0 4.5px var(--k-ink-3); }
 .works.needs > .ring::after { inset: -4.5px; }
 .sec { padding-block: 6px; }
 
 /* A chat: a small ring in five parts, one for each step it has passed. */
-.chats { padding-block: 2px 8px; }
+.chats.has { padding-block: 2px 8px; }
 .chat.node { grid-template-columns: 20px minmax(0, 1fr) auto; width: calc(100% - 64px); margin-inline-start: 64px; min-height: 50px; }
 .chat .name { font-size: 15px; line-height: 21px; font-weight: 500; }
 /* The name and where it stands on one line, and what it is doing under both. */
@@ -992,14 +1009,15 @@ body {
 .chat .say { grid-column: 2 / -1; grid-row: 2; align-self: start; }
 .dot { position: relative; width: 20px; height: 20px; border-radius: 50%; background: var(--k-ground); transition: transform var(--k-duration-fast) var(--k-ease-house); }
 .dot svg { display: block; width: 20px; height: 20px; transform: rotate(-90deg); }
-.dot circle { fill: none; stroke-width: 2.5; }
-.dot .all { stroke: var(--k-line-strong); }
-.dot .done { stroke: var(--k-ink); }
+.dot circle { fill: none; stroke-width: 2.5; stroke: var(--k-line-strong); transition: stroke var(--k-duration-base) ease; }
+.dot circle.on { stroke: var(--k-ink); }
 .needs > .dot::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--k-ink); }
 
 .foot { margin: 30px auto 0; text-align: center; font-size: 13px; line-height: 19px; color: var(--k-ink-3); }
 .foot button, .plain { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--k-ink); font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--k-ink-3); text-underline-offset: 4px; cursor: pointer; }
-.mark-example { margin: 0 auto 22px; text-align: center; font-size: 14px; line-height: 20px; color: var(--k-ink-2); }
+.mark-example { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; text-align: center; font-size: 14px; line-height: 20px; color: var(--k-ink-2); }
+.mark-example p { min-height: 0; margin: 0; overflow: hidden; }
+.mark-example.on { grid-template-rows: 1fr; visibility: visible; opacity: 1; margin-block-end: 18px; }
 
 /* ── The two lists: what needs him, and the last reports. ── */
 .list { max-width: 600px; margin-inline: auto; }
@@ -1013,6 +1031,7 @@ body {
 /* ── The sheet: one thing open at a time, up from the foot on a phone, at the side on a computer. ── */
 .sheet { box-sizing: border-box; width: 100%; max-width: none; max-height: 86vh; max-height: 86dvh; margin: auto 0 0; padding: 20px max(20px, env(safe-area-inset-right, 0px)) calc(26px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 22px 22px 0 0; background: var(--k-card); color: var(--k-ink); box-shadow: 0 0 0 1px var(--k-line), 0 -24px 60px rgb(0 0 0 / 0.4); }
 .sheet::backdrop { background: rgb(0 0 0 / 0.55); }
+.sheet:focus, .sheet:focus-visible { outline: none; }
 .sheet header { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start; column-gap: 12px; }
 .sheet h2 { margin: 6px 0 0; font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
 .sheet .sub { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--k-ink-3); }
@@ -1054,7 +1073,6 @@ body {
   .over .ring { width: 68px; height: 68px; }
   .over .ring svg { width: 31px; height: 31px; }
   .over .txt { position: absolute; top: 50%; inset-inline-start: calc(100% + 18px); width: 270px; transform: translateY(-50%); }
-  .over .end { display: none; }
   .sections { display: grid; grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); column-gap: 6px; align-items: start; padding-inline: 78px !important; }
   .sec { padding: 0; }
   .sect.node { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: 0; text-align: center; }
@@ -1062,7 +1080,7 @@ body {
   .sect .ring svg { width: 24px; height: 24px; }
   .sect .name { font-size: 15px; line-height: 20px; white-space: nowrap; }
   .sect .say { display: none; }
-  .chats { padding: 0; }
+  .chats.has { padding: 0; }
   .chats li { margin-block-start: 30px; }
   .chat.node { width: 100%; margin: 0; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; row-gap: 0; text-align: center; }
   .chat .at, .chat .name, .chat .end { grid-column: 1; grid-row: auto; align-self: start; }
@@ -1074,13 +1092,18 @@ body {
   .sheet { width: 420px; max-height: none; height: 100%; margin: 0 0 0 auto; border-radius: 22px 0 0 22px; padding: 26px 28px 32px; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .works > .ring::after { animation: round 3.2s linear infinite; }
-  @keyframes round { to { transform: rotate(1turn); } }
-  .sheet[open] { animation: up 280ms var(--k-ease-house); }
-  @keyframes up { from { transform: translateY(28px); opacity: 0; } }
-  .view.in { animation: k-rise 320ms var(--k-ease-house); }
-}
+/* Motion: only where the page moves (html.moves), so a device that asks for less stays still. */
+.moves .bar i { transition: transform 760ms var(--k-ease-house); }
+.moves .mark-example { transition: grid-template-rows 380ms var(--k-ease-house), opacity 260ms ease, margin 380ms var(--k-ease-house), visibility 380ms; }
+.moves .works > .ring::after { animation: round 3.4s linear infinite; }
+@keyframes round { to { transform: rotate(1turn); } }
+/* What waits on him breathes, slowly. */
+.moves .needs > .ring::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; box-shadow: 0 0 0 1.25px var(--k-ink); opacity: 0; animation: breathe 3.6s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { opacity: 0; transform: scale(0.94); } 50% { opacity: 0.38; transform: scale(1.03); } }
+.moves .sheet::backdrop { animation: dim 320ms ease-out; }
+.moves .sheet.going::backdrop { animation: undim 240ms ease-in forwards; }
+@keyframes dim { from { opacity: 0; } }
+@keyframes undim { to { opacity: 0; } }
 </style>
 </head>
 <body>
@@ -1092,24 +1115,28 @@ body {
   </header>
 
   <div class="k-choice views" role="group" aria-label="What to look at">
+    <span class="thumb" id="thumb" aria-hidden="true" hidden></span>
     <button type="button" data-view="now" aria-pressed="true">Now</button>
     <button type="button" data-view="needs-you" aria-pressed="false">Needs you</button>
     <button type="button" data-view="latest" aria-pressed="false">Latest</button>
   </div>
 
-  <p class="mark-example" id="mark" hidden>An example, with made-up work. <button type="button" class="plain" data-example="off">Back to today</button></p>
+  <div class="mark-example" id="mark" inert><p>An example, with made-up work. <button type="button" class="plain" data-example="off">Back to today</button></p></div>
 
+  <div class="stage">
   <section class="view" id="now" aria-label="Now">
     <div class="tree" id="tree">
       <svg class="lines" id="lines" aria-hidden="true" data-mock-allow="mirror" data-mock-why="drawn from measured pixels, so its lines stand right in either direction"></svg>
       <div class="lights" id="lights" aria-hidden="true"></div>
+      <div class="ghosts" id="ghosts" aria-hidden="true"></div>
       <span class="level" id="l-goals">Goals</span><span class="level" id="l-secs">Underseers</span><span class="level" id="l-chats">Chats</span>
       <ul class="goals" id="goals" aria-label="Goals"></ul>
       <div class="top" id="top"></div>
       <p class="cap" id="cap">Underseers</p>
       <ul class="sections" id="sections" aria-label="Underseers"></ul>
     </div>
-    <p class="foot"><span id="fresh">Reading the board</span><br><button type="button" data-example="on" id="see">See it with every section at work</button></p>
+    <p class="foot"><span id="fresh">Reading the board</span><br><button type="button" data-example="on" id="see" hidden>See it with every section at work</button></p>
+    <p class="foot calm" id="calm" hidden>Your device asks for less motion. <button type="button" data-motion="on">Show it here</button></p>
   </section>
 
   <section class="view list" id="needs-you" aria-label="Needs you" hidden>
@@ -1122,9 +1149,10 @@ body {
     <p class="quiet">One line for each thing finished.</p>
     <ul class="rows" id="log"></ul>
   </section>
+  </div>
 </main>
 
-<dialog class="sheet" id="sheet" aria-labelledby="sheet-name"></dialog>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-name" tabindex="-1"></dialog>
 
 <script>
 {
@@ -1150,9 +1178,9 @@ body {
   const EXAMPLE = {
     over: { doing: "Six sections at work" },
     goals: [
-      { id: "a", name: "2.1 goes live", when: "January 1", day: "2027-01-01", parts: [{ t: "30 new saints", done: true }, { t: "Two history stories", done: true }, { t: "Two chants", done: true }, { t: "Two prayers", who: "Theology" }, { t: "The final build", who: "Updates" }] },
-      { id: "b", name: "The February goal", when: "February 28", day: "2027-02-28", parts: [] },
-      { id: "c", name: "2.5, the next big update", when: "After January 1", parts: [{ t: "Listen" }, { t: "The Reading Room" }, { t: "Pray Together" }, { t: "The New Look" }] },
+      { id: "v21", name: "2.1 goes live", when: "January 1", day: "2027-01-01", parts: [{ t: "30 new saints", done: true }, { t: "Two history stories", done: true }, { t: "Two chants", done: true }, { t: "Two prayers", who: "Theology" }, { t: "The final build", who: "Updates" }] },
+      { id: "february", name: "The February goal", when: "February 28", day: "2027-02-28", parts: [] },
+      { id: "v25", name: "2.5, the next big update", when: "After January 1", parts: [{ t: "Listen" }, { t: "The Reading Room" }, { t: "Pray Together" }, { t: "The New Look" }] },
     ],
     sections: null,
     chats: [
@@ -1182,7 +1210,11 @@ body {
   const $ = (id) => document.getElementById(id);
   const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = String(text); return e; };
   const icon = (name) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "1.6", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) s.setAttribute(k, v); s.innerHTML = ICONS[name] || ICONS.chat; return s; };
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  /* Motion follows the device. Where the device asks for less, the page is still until he turns it on here. */
+  const less = matchMedia("(prefers-reduced-motion: reduce)");
+  let chosen = false; try { chosen = localStorage.getItem("overseer:motion") === "on"; } catch { /* kept for this visit only */ }
+  const moves = () => chosen || !less.matches;
+  const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
   const wide = matchMedia("(min-width: 900px)");
 
   const real = { over: null, goals: [], sections: [], chats: [], asks: [], log: [] };
@@ -1213,129 +1245,206 @@ body {
   }
   const chatEnd = (c) => (c.state === "needs" ? "Your yes" : c.state === "open" ? "Open, quiet" : quietFor(c) ? `No word, ${since(c.at).replace(" ago", "")}` : DOING[Math.min(c.step, 4)]);
 
-  /* ── The tree ── */
-  function node(kind, key, cls, at, name, say, end) {
-    const b = make("button", `node ${kind} ${cls}`.trim());
-    b.type = "button"; b.dataset.open = kind; b.dataset.key = key;
-    const txt = make("span", "txt"); txt.append(make("span", "name", name)); if (say) txt.append(typeof say === "string" ? make("span", "say", say) : say);
-    b.append(at, txt); if (end) b.append(make("span", "end", end));
-    return b;
+  /* ── The tree: each row is kept and changed in place, so what changes can move to where it goes ── */
+  const tree = $("tree"), svg = $("lines"), lights = $("lights"), ghosts = $("ghosts");
+  const put = (e, words) => { const w = words ?? ""; if (e.textContent !== w) e.textContent = w; };
+  /* A line of words that changes: the new ones come in softly. */
+  const say = (e, words) => { if (e.textContent === words) return; const first = !e.dataset.said; e.dataset.said = "1"; e.textContent = words; if (!first && moves()) e.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 260, easing: "ease-out" }); };
+  function node(kind, key, at) {
+    const b = make("button", `node ${kind}`); b.type = "button"; b.dataset.open = kind; b.dataset.key = key;
+    const txt = make("span", "txt"); txt.append(make("span", "name"), make("span", "say")); b.append(at, txt, make("span", "end")); return b;
   }
-  function stepRing(c) {
-    const at = make("span", "at dot"); const n = Math.max(0, Math.min(5, c.step | 0));
-    const dash = n >= 5 ? "15 5" : `${"15 5 ".repeat(Math.max(0, n - 1))}${n ? "15" : "0"} ${n ? 105 - 20 * n : 100}`;
-    at.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><circle class="all" cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="15 5"/>${n ? `<circle class="done" cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="${dash}"/>` : ""}</svg>`;
-    return at;
-  }
+  const dress = (b, kind, cls, name, words, end) => { const c = ["node", kind, ...cls.filter(Boolean)].join(" "); if (b.className !== c) b.className = c; put(b.querySelector(".name"), name); put(b.querySelector(".end"), end); if (words !== null) put(b.querySelector(".say"), words); };
+  const ringOf = (name) => { const r = make("span", "at ring"); r.append(icon(name)); return r; };
+  function stepRing() { const at = make("span", "at dot"); at.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => `<circle cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="15 85" stroke-dashoffset="${-20 * i}"/>`).join("")}</svg>`; return at; }
   const done = (g) => (g.parts || []).filter((p) => p.done).length;
 
+  let born = [], left_ = [];
+  function keep(parent, items, create, patch) {
+    const now = new Map([...parent.children].map((c) => [c.dataset.k, c])), want = new Set(items.map((x) => String(x.id)));
+    for (const [k, c] of now) if (!want.has(k)) { left_.push(c); c.remove(); }
+    let last = null;
+    for (const x of items) {
+      let c = now.get(String(x.id)); if (!c) { c = create(x); c.dataset.k = x.id; born.push(c); }
+      patch(c, x); const next = last ? last.nextSibling : parent.firstChild; if (c !== next) parent.insertBefore(c, next); last = c;
+    }
+  }
+  const spots = () => { const box = tree.getBoundingClientRect(), m = new Map(); for (const e of tree.querySelectorAll(".node")) { const r = e.getBoundingClientRect(); m.set(e, { x: r.left - box.left, y: r.top - box.top, w: r.width }); } return m; };
+
+  let shown = false;
   function render() {
-    const b = board(), had = document.activeElement?.dataset?.key;
-    const work = b.chats.filter(working).length + (!example && b.over?.state === "working" && !quietFor(b.over) ? 1 : 0), need = b.asks.length;
-    if (example || got) $("lede").textContent = [work ? `${plural(work, "chat", "chats")} at work` : "No chat at work", need ? `${plural(need, "thing needs", "things need")} you` : "nothing needs you"].join(" · ");
-    document.querySelector('[data-view="needs-you"]').textContent = need && (example || got) ? `Needs you ${need}` : "Needs you";
-    $("mark").hidden = !example; $("see").hidden = example; $("cap").hidden = !b.sections.length;
-
-    $("goals").replaceChildren(...b.goals.map((g, i) => {
-      const li = make("li"), all = (g.parts || []).length, say = make("span", "say");
-      say.append(document.createTextNode([g.when, g.day && left(g.day), all && `${done(g)} of ${all} ready`].filter(Boolean).join(" · ")));
-      if (all) { const bar = make("span", "bar"), f = make("i"); f.style.width = `${(done(g) / all) * 100}%`; bar.append(f); say.append(bar); }
-      li.append(node("goal", g.id, i ? "" : "first", make("span", "at"), g.name, say, ""));
-      return li;
-    }));
-
-    const ring = make("span", "at ring"); ring.append(icon("eye"));
+    const b = board(); if (!example && !got) return;
     const overWorks = example || (b.over?.state === "working" && !quietFor(b.over));
-    $("top").replaceChildren(node("over", "overseer", overWorks ? "works" : "", ring, "Overseer", b.over?.doing || "The whole project", ""));
+    const work = b.chats.filter(working).length + (!example && overWorks ? 1 : 0), need = b.asks.length;
+    say($("lede"), [work ? `${plural(work, "chat", "chats")} at work` : "No chat at work", need ? `${plural(need, "thing needs", "things need")} you` : "nothing needs you"].join(" · "));
+    say(document.querySelector('[data-view="needs-you"]'), need ? `Needs you ${need}` : "Needs you");
+    $("mark").classList.toggle("on", example); $("mark").inert = !example; $("see").hidden = example; $("cap").hidden = !b.sections.length;
 
+    const before = shown && view === "now" ? spots() : new Map(); born = []; left_ = [];
+    keep($("goals"), b.goals, (g) => { const li = make("li"), n = node("goal", g.id, make("span", "at")), bar = make("span", "bar"); bar.append(make("i")); n.querySelector(".txt").append(bar); li.append(n); return li; }, (li, g) => {
+      const n = li.firstChild, all = (g.parts || []).length, bar = n.querySelector(".bar");
+      dress(n, "goal", [g.id === b.goals[0].id && "first"], g.name, [g.when, g.day && left(g.day), all && `${done(g)} of ${all} ready`].filter(Boolean).join(" · "), "");
+      bar.hidden = !all; bar.firstChild.style.transform = `scaleX(${all ? done(g) / all : 0})`;
+    });
+    keep($("top"), [{ id: "overseer" }], () => { const d = make("div"); d.append(node("over", "overseer", ringOf("eye"))); return d; }, (d) => dress(d.firstChild, "over", [overWorks && "works"], "Overseer", b.over?.doing || "The whole project", ""));
     $("sections").style.setProperty("--n", b.sections.length || 9);
-    $("sections").replaceChildren(...b.sections.map((s) => {
-      const h = how(s), li = make("li", "sec"), r = make("span", "at ring"); r.append(icon(s.icon));
-      li.append(node("sect", s.id, [h.works && "works", h.needs && "needs"].filter(Boolean).join(" "), r, s.name, "", h.needs ? "Needs you" : h.works ? "Working" : "Quiet"));
-      if (h.chats.length) {
-        const ul = make("ul", "chats");
-        ul.append(...h.chats.map((c) => { const l = make("li"); l.append(node("chat", c.id, [working(c) && "works-chat", c.state === "needs" && "needs"].filter(Boolean).join(" "), stepRing(c), c.name, c.doing, chatEnd(c))); return l; }));
-        li.append(ul);
-      }
-      return li;
-    }));
+    keep($("sections"), b.sections, (s) => { const li = make("li", "sec"); li.append(node("sect", s.id, ringOf(s.icon)), make("ul", "chats")); return li; }, (li, s) => {
+      const h = how(s), ul = li.lastChild;
+      dress(li.firstChild, "sect", [h.works && "works", h.needs && "needs"], s.name, "", h.needs ? "Needs you" : h.works ? "Working" : "Quiet");
+      keep(ul, h.chats, (c) => { const l = make("li"); l.append(node("chat", c.id, stepRing())); return l; }, (l, c) => {
+        dress(l.firstChild, "chat", [working(c) && "works-chat", c.state === "needs" && "needs"], c.name, c.doing, chatEnd(c));
+        l.querySelectorAll("circle").forEach((a, i) => a.classList.toggle("on", i < (c.step | 0)));
+      });
+      ul.classList.toggle("has", h.chats.length > 0);
+    });
 
-    $("asks").replaceChildren(...[...b.asks].sort((x, y) => (x.by || "9").localeCompare(y.by || "9") || (x.order || 0) - (y.order || 0)).map((a) => {
-      const li = make("li"); li.append(make("b", "", a.title), make("span", "", a.say), make("small", "", [nameOf(a.section), a.by && `by ${longDay(a.by)}`].filter(Boolean).join(" · "))); return li;
-    }));
+    keep($("asks"), [...b.asks].sort((x, y) => (x.by || "9").localeCompare(y.by || "9") || (x.order || 0) - (y.order || 0)), () => { const li = make("li"); li.append(make("b"), make("span"), make("small")); return li; }, (li, a) => {
+      put(li.children[0], a.title); put(li.children[1], a.say); put(li.children[2], [nameOf(a.section), a.by && `by ${longDay(a.by)}`].filter(Boolean).join(" · "));
+    });
     const link = !example && b.over?.link; $("answer").hidden = !link; if (link && /^https:\/\//.test(link)) $("answer").href = link;
-    $("log").replaceChildren(...[...b.log].sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 12).map((r) => {
-      const li = make("li"); li.append(make("span", "", r.say), make("small", "", [nameOf(r.section), clock(r.at)].filter(Boolean).join(" · "))); return li;
-    }));
+    keep($("log"), [...b.log].sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 12).map((r) => ({ ...r, id: `${r.at} ${r.say}` })), () => { const li = make("li"); li.append(make("span"), make("small")); return li; }, (li, r) => { put(li.children[0], r.say); put(li.children[1], [nameOf(r.section), clock(r.at)].filter(Boolean).join(" · ")); });
     const last = Math.max(...[...b.log, ...b.chats, b.over || {}].map((x) => +new Date(x.at) || 0));
-    if (example) $("fresh").textContent = "Tap anything to look closer."; else if (got) $("fresh").textContent = last > 0 ? `Last report ${since(last)}.` : "Nothing on the board yet.";
-    if (had) document.querySelector(`[data-key="${CSS.escape(had)}"]`)?.focus({ preventScroll: true });
-    draw();
+    put($("fresh"), example ? "Tap anything to look closer." : last > 0 ? `Last report ${since(last)}.` : "Nothing on the board yet.");
+    $("calm").hidden = !less.matches || chosen;
+    arrange(before);
   }
 
-  /* ── The lines, measured from where things stand, and the lights that go up them ── */
-  let running = [];
-  function draw() {
-    const tree = $("tree"), box = tree.getBoundingClientRect(), svg = $("lines"), lights = $("lights");
-    running.forEach((a) => a.cancel()); running = []; svg.replaceChildren(); lights.replaceChildren();
-    if (view !== "now" || !box.width) return;
-    const at = (e) => { const r = e.getBoundingClientRect(); return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, t: r.top - box.top, b: r.bottom - box.top, l: r.left - box.left, r: r.right - box.left }; };
-    const line = (d, lit) => { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", d); if (lit) p.setAttribute("class", "lit"); svg.append(p); return p; };
-    const over = tree.querySelector(".over .ring"), goals = [...tree.querySelectorAll(".goal .at")], secs = [...tree.querySelectorAll(".sec")];
-    if (!over || !secs.length) return;
-    const o = at(over), ways = [];
-    const busy = (c) => c.classList.contains("works-chat");
-    if (wide.matches) {
-      const top = goals.map((g, i) => { const p = at(g), m = (p.b + o.t) / 2; return line(`M${o.x} ${o.t}C${o.x} ${m} ${p.x} ${m} ${p.x} ${p.b + 4}`, i === 0 && !!tree.querySelector(".works-chat")); });
-      for (const s of secs) {
-        const p = at(s.querySelector(".ring")), m = (o.b + p.t) / 2, chats = [...s.querySelectorAll(".chat")], any = chats.some(busy);
-        const up = line(`M${p.x} ${p.t}C${p.x} ${m} ${o.x} ${m} ${o.x} ${o.b}`, any);
-        let from = at(s.querySelector(".sect .end")).b + 7; const drops = [];
-        for (const c of chats) {
-          const d = at(c.querySelector(".dot")); drops.push(line(`M${d.x} ${d.t - 3}V${from}`, chats.slice(chats.indexOf(c)).some(busy)));
-          if (busy(c)) ways.push([...drops].reverse().concat(up, top[0]).filter(Boolean));
-          from = at(c.querySelector(".end")).b + 7;
-        }
+  /* What stays glides to its new place, what is new comes in, what has gone fades where it stood, and the lines follow. */
+  function arrange(before) {
+    if (view !== "now" || !tree.clientWidth) return;
+    if (!moves()) { shown = true; tree.classList.add("here"); lines(); return; }
+    const opening = !shown; shown = true; tree.classList.add("here"); const fan = wide.matches;
+    if (opening) {
+      const now = spots(), over = [...now].find(([e]) => e.classList.contains("over"))?.[1];
+      for (const [e, p] of now) {
+        const level = e.classList.contains("over") ? 0 : e.classList.contains("chat") ? 2 : 1;
+        const wait = fan ? level * 130 + (level && over ? Math.abs(p.x + p.w / 2 - over.x - over.w / 2) * 0.12 : 0) : Math.min(460, p.y * 0.42);
+        e.animate([{ opacity: 0, transform: "translateY(10px) scale(0.985)" }, { opacity: 1, transform: "none" }], { duration: 560, delay: wait, easing: EASE, fill: "backwards" });
       }
-      const put = (id, y) => { $(id).style.top = `${y - 9}px`; $(id).hidden = false; };
-      if (goals[0]) put("l-goals", at(goals[0]).t - 52); put("l-secs", at(secs[0].querySelector(".ring")).y);
-      const c1 = tree.querySelector(".chat .dot"); if (c1) put("l-chats", at(c1).y); else $("l-chats").hidden = true;
-    } else {
-      const first = goals[0] ? at(goals[0]).y : o.y, r = 14;
-      let low = o.y, lit = null; const branches = [];
-      for (const s of secs) {
-        const ring = at(s.querySelector(".ring")); low = Math.max(low, ring.y);
-        for (const c of s.querySelectorAll(".chat")) {
-          const d = at(c.querySelector(".dot")), dir = d.x > o.x ? 1 : -1; low = Math.max(low, d.y - r);
-          branches.push([c, d, dir]); if (busy(c)) lit = d.y - r;
-        }
-      }
-      line(`M${o.x} ${low}V${first}`); if (lit) line(`M${o.x} ${lit}V${first}`, true);
-      for (const [c, d, dir] of branches) {
-        const b = line(`M${dir > 0 ? d.l - 4 : d.r + 4} ${d.y}H${o.x + dir * r}Q${o.x} ${d.y} ${o.x} ${d.y - r}`, busy(c));
-        if (busy(c)) { const up = document.createElementNS("http://www.w3.org/2000/svg", "path"); up.setAttribute("d", `M${o.x} ${d.y - r}V${first}`); ways.push([b, up]); }
-      }
+      follow(1100, true); return;
     }
-    if (!still.matches) ways.forEach((w, i) => running.push(shine(w, i * 900 + 300, Infinity)));
+    const now = spots(); let moved = born.length + left_.length > 0;
+    for (const [e, p] of now) {
+      const was = before.get(e); if (!was) continue; const dx = was.x + was.w / 2 - p.x - p.w / 2, dy = was.y - p.y;
+      if (Math.abs(dx) + Math.abs(dy) > 1) { moved = true; e.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 480, delay: left_.length ? 70 : 0, easing: EASE, fill: "backwards" }); }
+    }
+    born.filter((c) => tree.contains(c)).forEach((c, i) => c.animate([{ opacity: 0, transform: "translateY(-10px)" }, { opacity: 1, transform: "none" }], { duration: 480, delay: 150 + Math.min(i, 9) * 28, easing: EASE, fill: "backwards" }));
+    for (const c of left_) for (const n of c.matches(".node") ? [c] : c.querySelectorAll(".node")) {
+      const was = before.get(n); if (!was) continue; const g = n.cloneNode(true); g.removeAttribute("data-open"); g.tabIndex = -1;
+      Object.assign(g.style, { position: "absolute", left: `${was.x}px`, top: `${was.y}px`, width: `${was.w}px`, margin: "0" }); ghosts.append(g);
+      g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: "ease-out", fill: "forwards" }).finished.finally(() => g.remove());
+    }
+    if (moved) follow(960); else lines();
   }
-  /* One light along a way, from a chat to the goal. It moves by transform alone, so a phone draws it without work. */
-  function shine(way, delay, times) {
-    const spans = way.map((p) => ({ p, n: p.getTotalLength() })), total = spans.reduce((s, x) => s + x.n, 0), frames = []; let gone = 0;
-    const travel = 0.72;
-    for (const { p, n } of spans) {
-      const parts = Math.max(2, Math.min(26, Math.round(n / 26)));
-      for (let k = 0; k <= parts; k++) { const q = p.getPointAtLength((n * k) / parts); frames.push({ transform: `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px)`, opacity: k === 0 || k === parts ? 0.25 : 1, offset: Math.min(travel, ((gone + (n * k) / parts) / total) * travel) }); }
-      gone += n;
+
+  /* ── The lines, drawn from where things stand at this moment, so they stay fast to rings that move ── */
+  const drawn = new Map(); let ways = [], until = 0, ticking = false, running = [];
+  function lines(entrance) {
+    if (view !== "now" || !tree.clientWidth) return;
+    const box = tree.getBoundingClientRect(), spot = (e) => { const r = e.getBoundingClientRect(); return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, t: r.top - box.top, b: r.bottom - box.top, l: r.left - box.left, r: r.right - box.left }; };
+    const overRing = tree.querySelector(".over .ring"); if (!overRing) return;
+    /* Read everything first, then write. */
+    const fan = wide.matches, o = spot(overRing), fx = (n) => Math.round(n * 10) / 10;
+    const goals = [...tree.querySelectorAll(".goal")].map((e) => ({ id: e.dataset.key, p: spot(e.querySelector(".at")) }));
+    const secs = [...tree.querySelectorAll(".sec")].map((s) => { const ring = s.querySelector(".ring"); return { id: s.dataset.k, ring, p: spot(ring), foot: spot(s.querySelector(".sect .end")).b, chats: [...s.querySelectorAll(".chat")].map((c) => ({ id: c.dataset.key, busy: c.classList.contains("works-chat"), d: spot(c.querySelector(".dot")), foot: spot(c.querySelector(".end")).b })) }; });
+    const want = []; ways = [];
+    const overBusy = tree.querySelector(".over").classList.contains("works"), busy = secs.filter((s) => s.chats.some((c) => c.busy));
+    if (fan) {
+      goals.forEach((g, i) => { const m = (g.p.b + o.t) / 2; want.push([`g:${g.id}`, `M${fx(o.x)} ${fx(o.t)}C${fx(o.x)} ${fx(m)} ${fx(g.p.x)} ${fx(m)} ${fx(g.p.x)} ${fx(g.p.b + 4)}`, i === 0 && (busy.length > 0 || overBusy), 1]); });
+      for (const s of secs) {
+        const m = (o.b + s.p.t) / 2, lit = s.chats.map((c) => c.busy).lastIndexOf(true); let from = s.foot + 7;
+        want.push([`s:${s.id}`, `M${fx(s.p.x)} ${fx(s.p.t)}C${fx(s.p.x)} ${fx(m)} ${fx(o.x)} ${fx(m)} ${fx(o.x)} ${fx(o.b)}`, lit >= 0, -1]);
+        s.chats.forEach((c, i) => { want.push([`c:${c.id}`, `M${fx(c.d.x)} ${fx(c.d.t - 3)}V${fx(from)}`, i <= lit, -1]); from = c.foot + 7; });
+        if (lit >= 0) ways.push({ ids: [...s.chats.slice(0, lit + 1).map((c) => `c:${c.id}`).reverse(), `s:${s.id}`, goals[0] && `g:${goals[0].id}`].filter(Boolean), at: [[lit + 1, s.ring], [lit + 2, overRing]] });
+      }
+      if (!busy.length && overBusy && goals[0]) ways.push({ ids: [`g:${goals[0].id}`], at: [[0, overRing]] });
+      const level = (id, y) => { $(id).style.top = `${fx(y - 9)}px`; };
+      if (goals[0]) level("l-goals", goals[0].p.t - 52); if (secs[0]) level("l-secs", secs[0].p.y);
+      const c1 = secs.flatMap((s) => s.chats)[0]; $("l-chats").hidden = !c1; if (c1) level("l-chats", c1.d.y);
+    } else {
+      const first = goals[0]?.p.y ?? o.y, r = 14; let low = o.y, lit = overBusy ? o.y : null;
+      for (const s of secs) { low = Math.max(low, s.p.y); for (const c of s.chats) { low = Math.max(low, c.d.y - r); if (c.busy) lit = Math.max(lit ?? 0, c.d.y - r); } }
+      want.push(["spine", `M${fx(o.x)} ${fx(low)}V${fx(first)}`, false, -1]); if (lit !== null) want.push(["lit", `M${fx(o.x)} ${fx(lit)}V${fx(first)}`, true, -1]);
+      for (const s of secs) {
+        for (const c of s.chats) { const dir = c.d.x > o.x ? 1 : -1; want.push([`c:${c.id}`, `M${fx(dir > 0 ? c.d.l - 4 : c.d.r + 4)} ${fx(c.d.y)}H${fx(o.x + dir * r)}Q${fx(o.x)} ${fx(c.d.y)} ${fx(o.x)} ${fx(c.d.y - r)}`, c.busy, -1]); }
+        const c = s.chats.filter((x) => x.busy).pop(); if (c) ways.push({ ids: [`c:${c.id}`], then: [o.x, c.d.y - r, first], pass: [[s.p.y, s.ring], [o.y, overRing]] });
+      }
+      if (!busy.length && overBusy) ways.push({ ids: [], then: [o.x, o.t, first], pass: [[o.t, overRing]] });
     }
-    frames[0].opacity = 0; frames[frames.length - 1].opacity = 0; frames.push({ ...frames[frames.length - 1], offset: 1 });
-    const dot = make("span", "light"); dot.dataset.mockAllow = "mirror"; dot.dataset.mockWhy = "set by measured pixels, so it stands on its line in either direction"; $("lights").append(dot);
-    return dot.animate(frames, { duration: Math.max(4200, (total / 130) * 1000) / travel, delay, iterations: times, easing: "linear" });
+    const used = new Set();
+    for (const [id, d, lit, way] of want) {
+      used.add(id); let p = drawn.get(id); const fresh = !p;
+      if (fresh) { p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("pathLength", "1"); drawn.set(id, p); svg.append(p); }
+      if (p.getAttribute("d") !== d) p.setAttribute("d", d); p.classList.toggle("lit", !!lit);
+      if (fresh && moves()) { p.style.strokeDasharray = "1 1"; const a = p.animate([{ strokeDashoffset: way }, { strokeDashoffset: 0 }], { duration: entrance ? 760 : 460, delay: entrance ? (id[0] === "c" ? 260 : id === "spine" || id === "lit" ? 0 : 60) : 90, easing: EASE, fill: "backwards" }); a.finished.then(() => { p.style.strokeDasharray = ""; }, () => {}); }
+    }
+    for (const [id, p] of drawn) if (!used.has(id)) { drawn.delete(id); if (moves()) p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }).finished.finally(() => p.remove()); else p.remove(); }
+  }
+  function follow(ms, entrance) {
+    quietLights(); until = Math.max(until, performance.now() + ms); lines(entrance); if (ticking) return; ticking = true;
+    const tick = () => { lines(); if (performance.now() < until) requestAnimationFrame(tick); else { ticking = false; shine(); } }; requestAnimationFrame(tick);
+  }
+
+  /* ── The lights: one for each section at work, evenly apart, up to the goal; a ring answers as one goes by ── */
+  function quietLights() { running.forEach((a) => a.cancel()); running = []; lights.replaceChildren(); }
+  const bit = (cls, why) => { const e = make("span", cls); e.dataset.mockAllow = "mirror"; e.dataset.mockWhy = why; lights.append(e); return e; };
+  function trail(way) {
+    const pts = [], marks = []; let gone = 0;
+    const add = (x, y, dim) => { const q = pts[pts.length - 1]; if (q) gone += Math.hypot(x - q.x, y - q.y); pts.push({ x, y, at: gone, dim }); };
+    way.ids.forEach((id, i) => { const p = drawn.get(id); if (!p) return; const n = p.getTotalLength(), k = Math.max(2, Math.min(28, Math.round(n / 24))); for (let j = 0; j <= k; j++) { const q = p.getPointAtLength((n * j) / k); add(q.x, q.y, way.ids.length > 1 && (j === 0 || j === k)); } for (const [after, ring] of way.at || []) if (after === i + 1) marks.push([gone, ring]); });
+    for (const [after, ring] of way.at || []) if (after === 0) marks.push([0, ring]);
+    if (way.then) { const [x, from, to] = way.then; if (!pts.length) add(x, from); const start = gone, y0 = pts[pts.length - 1].y; add(x, to); for (const [y, ring] of way.pass) marks.push([start + Math.max(0, y0 - y), ring]); }
+    return { pts, marks, length: gone };
+  }
+  function shine() {
+    quietLights(); if (!moves() || view !== "now") return;
+    if (news) { const id = news, first = tree.querySelector(".goal")?.dataset.key, ring = tree.querySelector(`.sect[data-key="${CSS.escape(id)}"] .ring`), over = tree.querySelector(".over .ring"); news = null; herald(id, first, ring, over); }
+    if (!ways.length) return;
+    const all = ways.map(trail).filter((t) => t.pts.length > 1), speed = 150, round = Math.max(6200, Math.max(...all.map((t) => (t.length / speed) * 1000)) + 900), box = tree.getBoundingClientRect();
+    all.forEach((t, i) => {
+      const share = ((t.length / speed) * 1000) / round, delay = 200 + (i * round) / all.length, how = { duration: round, delay, iterations: Infinity, easing: "linear", fill: "backwards" };
+      const frames = t.pts.map((q, k) => ({ transform: `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`, opacity: k === 0 || k === t.pts.length - 1 ? 0 : q.dim ? 0.2 : 1, offset: Math.min(1, (q.at / t.length) * share) }));
+      const soft = Math.min(0.02, share / 8); /* it comes and goes softly at both ends */
+      const a = frames[0], z = frames[frames.length - 1]; frames.splice(1, 0, { ...lerp(t, soft / share, share), opacity: 1 }); frames.splice(frames.length - 1, 0, { ...lerp(t, 1 - soft / share, share), opacity: 1 }); frames.sort((x, y) => x.offset - y.offset); if (z.offset < 1) frames.push({ ...z, offset: 1 }); a.offset = 0;
+      running.push(bit("light", "set by measured pixels, so it stands on its line in either direction").animate(frames, how));
+      for (const [at, ring] of t.marks) {
+        const r = ring.getBoundingClientRect(), e = bit("pulse", "set by measured pixels, around its ring"), w = Math.min(0.94, (at / t.length) * share), n = 900 / round;
+        Object.assign(e.style, { left: `${r.left - box.left}px`, top: `${r.top - box.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+        running.push(e.animate([{ opacity: 0, transform: "scale(1)", offset: 0 }, { opacity: 0, transform: "scale(1)", offset: w }, { opacity: 0.5, transform: "scale(1.04)", offset: Math.min(0.98, w + n * 0.18) }, { opacity: 0, transform: "scale(1.34)", offset: Math.min(0.99, w + n) }, { opacity: 0, transform: "scale(1.34)", offset: 1 }], how));
+      }
+    });
+  }
+  /* A report has just come in: one brighter light, once, from its section up to the goal. */
+  let news = null;
+  function herald(id, first, ring, over) {
+    const box = tree.getBoundingClientRect(), mid = (e) => { const r = e.getBoundingClientRect(); return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, t: r.top - box.top }; };
+    if (!over || (!ring && id !== "overseer")) return; const o = mid(over), g = tree.querySelector(".goal .at");
+    const t = trail(wide.matches ? { ids: [ring && `s:${id}`, first && `g:${first}`].filter(Boolean), at: [[ring ? 1 : 0, over]] } : { ids: [], then: [o.x, ring ? mid(ring).t : o.t, g ? mid(g).y : o.y], pass: [[o.y, over]] }); if (t.pts.length < 2) return;
+    const dur = Math.max(1100, (t.length / 260) * 1000), e = bit("light bright", "set by measured pixels, so it stands on its line in either direction");
+    const frames = t.pts.map((q, k) => ({ transform: `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`, opacity: k === 0 || k === t.pts.length - 1 ? 0 : 1, offset: q.at / t.length }));
+    running.push(e.animate(frames, { duration: dur, delay: 120, easing: "ease-in-out", fill: "both" }));
+    for (const [at, r] of t.marks) r.animate([{ transform: "scale(1)" }, { transform: "scale(1.09)" }, { transform: "scale(1)" }], { duration: 520, delay: 120 + dur * (at / t.length) * 0.92, easing: EASE });
+  }
+  function lerp(t, part, share) {
+    const want = t.length * part; let k = 1; while (k < t.pts.length - 1 && t.pts[k].at < want) k++; const a = t.pts[k - 1], b = t.pts[k], f = b.at === a.at ? 0 : (want - a.at) / (b.at - a.at);
+    return { transform: `translate(${(a.x + (b.x - a.x) * f).toFixed(1)}px, ${(a.y + (b.y - a.y) * f).toFixed(1)}px)`, offset: part * share };
   }
 
   /* ── One thing open at a time ── */
-  const sheet = $("sheet");
+  const sheet = $("sheet"); let going = null;
+  const away = () => (wide.matches ? "translateX(100%)" : "translateY(100%)");
+  function rise() {
+    if (going) { going.cancel(); going = null; sheet.classList.remove("going"); }
+    const was = sheet.open; if (!was) { sheet.showModal(); sheet.focus({ preventScroll: true }); } sheet.scrollTop = 0;
+    if (!was && moves()) sheet.animate([{ transform: away() }, { transform: "none" }], { duration: 440, easing: EASE });
+  }
+  function sink() {
+    if (!sheet.open || going) return; if (!moves()) { sheet.close(); return; }
+    sheet.classList.add("going"); going = sheet.animate([{ transform: "none" }, { transform: away() }], { duration: 240, easing: "cubic-bezier(0.4, 0, 0.9, 0.6)", fill: "forwards" });
+    going.finished.then(() => { sheet.close(); sheet.classList.remove("going"); going.cancel(); going = null; }, () => {});
+  }
   function head(name, sub) {
-    const h = make("header"), t = make("div"), n = make("h2", "", name), x = make("button", "shut"); n.id = "sheet-name"; x.type = "button"; x.setAttribute("aria-label", "Close"); x.append(icon("close")); x.addEventListener("click", () => sheet.close());
+    const h = make("header"), t = make("div"), n = make("h2", "", name), x = make("button", "shut"); n.id = "sheet-name"; x.type = "button"; x.setAttribute("aria-label", "Close"); x.append(icon("close")); x.addEventListener("click", sink);
     t.append(n, make("p", "sub", sub)); h.append(t, x); return h;
   }
   const steps = (rows) => { const ul = make("ul", "steps"); ul.append(...rows.map((r) => { const li = make("li", r.done ? "been" : r.now ? "now" : ""), i = make("i"); if (r.done) i.append(icon("check")); li.append(i, make("span", "", r.t)); if (r.end) li.append(make("small", "", r.end)); return li; })); return ul; };
@@ -1364,34 +1473,68 @@ body {
       if (c.state !== "open") out.push(make("h3", "", "Where it stands"), steps(STEPS.map((t, i) => ({ t, done: i < c.step, now: i === c.step }))));
       out.push(...go(c.link, "Open the chat"));
     }
-    sheet.replaceChildren(...out); if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;
+    sheet.replaceChildren(...out); rise();
   }
   const list = (words) => { const ul = make("ul", "plainlist"); ul.append(...words.map((w) => make("li", "", w))); return ul; };
-  sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
+  sheet.addEventListener("click", (e) => { if (e.target === sheet) sink(); });
+  sheet.addEventListener("cancel", (e) => { e.preventDefault(); sink(); });
 
+  /* ── The three views: the white pill slides to the one tapped, and the view comes in from its side ── */
+  const TABS = ["now", "needs-you", "latest"], tabs = document.querySelector(".views"), tab = (v) => tabs.querySelector(`[data-view="${v}"]`); let sliding = null;
+  function slide(from, to) {
+    const box = tabs.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), t = $("thumb"); sliding?.cancel();
+    Object.assign(t.style, { left: `${b.left - box.left}px`, top: `${b.top - box.top}px`, width: `${b.width}px`, height: `${b.height}px` }); t.hidden = false; tabs.classList.add("sliding");
+    const run = t.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: "none" }], { duration: 380, easing: EASE }); sliding = run;
+    const end = () => { if (sliding !== run) return; sliding = null; t.hidden = true; tabs.classList.remove("sliding"); }; run.finished.then(end, () => {});
+  }
   function look(next, quietly) {
-    view = ["now", "needs-you", "latest"].includes(next) ? next : "now";
-    for (const s of document.querySelectorAll(".view")) { s.hidden = s.id !== view; s.classList.toggle("in", !quietly && s.id === view); }
-    for (const b of document.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === view));
-    draw();
+    const to = TABS.includes(next) ? next : "now", from = view, lively = !quietly && to !== from && moves();
+    if (lively) slide(tab(from), tab(to));
+    view = to; for (const v of TABS) { $(v).hidden = v !== to && !(lively && v === from); $(v).inert = v !== to; tab(v).setAttribute("aria-pressed", String(v === to)); }
+    if (lively) {
+      const side = TABS.indexOf(to) > TABS.indexOf(from) ? 1 : -1, old = $(from);
+      old.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${side * -18}px)` }], { duration: 110, easing: "ease-out", fill: "forwards" }).finished.then((a) => { if (view !== from) old.hidden = true; a.cancel(); }, () => {});
+      $(to).animate([{ opacity: 0, transform: `translateX(${side * 26}px)` }, { opacity: 1, transform: "none" }], { duration: 400, delay: 100, easing: EASE, fill: "backwards" });
+    }
+    if (to !== "now") quietLights(); else if (!shown) render(); else if (moves()) follow(400); else lines();
+  }
+  /* The example grows out of today's tree, once the top of the page is in sight. */
+  async function turn(on) {
+    if (example === on) return;
+    if (scrollY > 60) { if (!moves()) scrollTo(0, 0); else { scrollTo({ top: 0, behavior: "smooth" }); await new Promise((ok) => { const t = setTimeout(ok, 800); addEventListener("scrollend", () => { clearTimeout(t); ok(); }, { once: true }); }); } }
+    example = on; if (view !== "now") look("now"); render();
   }
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-open],[data-view],[data-example]"); if (!t) return;
+    const t = e.target.closest("[data-open],[data-view],[data-example],[data-motion]"); if (!t) return;
     if (t.dataset.open) show(t.dataset.open, t.dataset.key);
     else if (t.dataset.view) { look(t.dataset.view); try { history.replaceState(null, "", `#${view}`); } catch { /* the frame may refuse */ } }
-    else { example = t.dataset.example === "on"; render(); look("now"); scrollTo({ top: 0, behavior: still.matches ? "auto" : "smooth" }); }
+    else if (t.dataset.example) turn(t.dataset.example === "on");
+    else { chosen = true; try { localStorage.setItem("overseer:motion", "on"); } catch { /* kept for this visit only */ } calm(); shown = false; render(); }
   });
   addEventListener("hashchange", () => look(location.hash.slice(1)));
-  const resized = new ResizeObserver(() => draw()); resized.observe($("tree"));
-  wide.addEventListener("change", draw); still.addEventListener("change", draw);
-  document.fonts?.ready?.then(draw);
+
+  /* On a computer, the way from the thing under the pointer up to the Overseer is lit, and the rest steps back. */
+  function heat(n) {
+    const hot = new Set(), kind = n?.dataset.open, key = n?.dataset.key;
+    if (kind === "goal") hot.add(`g:${key}`);
+    if (kind === "sect" || kind === "chat") { const li = n.closest(".sec"), chats = [...li.querySelectorAll(".chat")]; hot.add(`s:${li.dataset.k}`); for (const c of kind === "chat" ? chats.slice(0, chats.indexOf(n) + 1) : chats) hot.add(`c:${c.dataset.key}`); }
+    svg.classList.toggle("asked", hot.size > 0); for (const [id, p] of drawn) p.classList.toggle("hot", hot.has(id));
+  }
+  tree.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse" && wide.matches) heat(e.target.closest(".node")); });
+  tree.addEventListener("pointerleave", () => heat(null));
+
+  const calm = () => { document.documentElement.classList.toggle("moves", moves()); $("calm").hidden = !less.matches || chosen; };
+  let settled = 0; const settle = () => { if (ticking || !shown || view !== "now") return; lines(); clearTimeout(settled); settled = setTimeout(shine, 180); };
+  const resized = new ResizeObserver(settle); resized.observe(tree);
+  wide.addEventListener("change", settle); less.addEventListener("change", () => { calm(); settle(); });
+  document.fonts?.ready?.then(settle); document.addEventListener("visibilitychange", () => { if (!document.hidden) { render(); settle(); } });
   setInterval(() => { if (!document.hidden && !sheet.open) render(); }, 60000);
 
   /* ── The board itself: kept beside the page, and written by the chats ── */
   let waiting = 0;
   const soon = () => { cancelAnimationFrame(waiting); waiting = requestAnimationFrame(render); };
   async function start() {
-    const unread = (why) => { if (!got) $("fresh").textContent = why; };
+    const unread = (why) => { if (!got) { $("fresh").textContent = why; $("see").hidden = false; } };
     const slow = setTimeout(() => unread("The board has not answered yet. It keeps trying."), 10000);
     let db = null; try { db = await window.claude?.use?.("db"); } catch { /* told below */ }
     if (!db) { clearTimeout(slow); unread("Open this page in Claude to read the board."); return; }
@@ -1403,19 +1546,11 @@ body {
     let seen = 0;
     db.doc("board/log").onSnapshot((s) => {
       real.log = (s.exists && s.data().rows) || []; const newest = Math.max(0, ...real.log.map((r) => +new Date(r.at) || 0)); read("log");
-      if (seen && newest > seen && !example) setTimeout(() => rise(real.log.find((r) => +new Date(r.at) === newest)), 120); seen = newest;
+      if (seen && newest > seen && !example) { news = real.log.find((r) => +new Date(r.at) === newest)?.section || null; settle(); } seen = newest;
     }, failed);
     db.doc("board/overseer").onSnapshot((s) => { real.over = s.exists ? s.data() : null; read("over"); }, failed);
   }
-  /* A report has just come in: one light goes up from its section. */
-  function rise(row) {
-    if (still.matches || view !== "now" || !row) return;
-    const from = document.querySelector(`.sect[data-key="${CSS.escape(row.section || "")}"] .ring`), to = document.querySelector(".over .ring"); if (!from || !to) return;
-    const box = $("tree").getBoundingClientRect(), a = from.getBoundingClientRect(), z = to.getBoundingClientRect(), p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    const ax = a.left - box.left + a.width / 2, ay = a.top - box.top, zx = z.left - box.left + z.width / 2, zy = z.bottom - box.top, m = (ay + zy) / 2;
-    p.setAttribute("d", wide.matches ? `M${ax} ${ay}C${ax} ${m} ${zx} ${m} ${zx} ${zy}` : `M${ax} ${ay}V${zy}`); shine([p], 0, 1);
-  }
-  look(location.hash.slice(1) || "now", true);
+  calm(); look(location.hash.slice(1) || "now", true);
   start();
 }
 </script>

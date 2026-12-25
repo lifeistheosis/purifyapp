@@ -24,6 +24,22 @@
 | One tap opens one thing | "too much information for me" (2026-12-06) | The page stays calm, the detail is there |
 | The February goal shows its day and no figure | Private figures are told in the chat alone | Nothing private stands on a page |
 
+### How it moves
+
+His word, the same evening: "allow clean animations". Each movement says something, and nothing moves only to be seen.
+
+| What moves | What it tells him |
+|---|---|
+| The tree grows out from the Overseer as the page opens (down the line on a phone) | Where everything hangs from |
+| One light from each section at work, up its line to the goal; each ring answers as it passes | Who is working, and which way work goes |
+| A ring that waits on him breathes, slowly | Look here first |
+| A chat that starts or ends: its row comes or goes, the rest glide, and the lines stay fast to the rings | What changed since a moment ago |
+| A report: one brighter light, once, from its section | Something was just finished |
+| The tabs and the sheets slide from where they belong, and go back there | Where he is |
+| On a computer, the thing under the pointer lights its way up | What it belongs to |
+
+Filmed frame by frame and measured on a phone's size with the processor slowed four times: every step runs at 60 frames a second but the first moment of loading. Only position and opacity move, so a phone does it without work. A device that asks for less motion gets a still page, with a link at its foot to turn motion on there.
+
 "See it with every section at work", at its foot, shows a made-up day, marked as one.
 
 ### How it stays true
@@ -52,6 +68,13 @@ No reader's name, no figure of money or accounts, no key.
 **What changes:** `docs/OPERATIONS.md` ("The shape": one chat at a time becomes as many as the Underseer needs), each card in `docs/roles/` becomes its Underseer's own guardrails, Saint Additions gets a card of its own out of Theology's, and every chat under an Underseer speaks in one line.
 
 **What stays strict:** his yes counts only in the chat that acts; the website moves by one push, at his yes; whoever builds a thing never checks it; everything is saved each turn.
+
+**Day and night** (his question, the same evening: "will this system be live 24/7?"):
+
+- **The page:** always. It changes by itself whenever a chat writes to it.
+- **The chats:** at any hour, on Claude's machines, with his phone and computer off (https://code.claude.com/docs/en/claude-code-on-the-web). A chat works while it has a job, then rests until a message wakes it. So one that ends wakes its Underseer, which starts the next.
+- **What stops them:** something that needs his yes, and his plan's usage limit, which every chat shares.
+- **Suggested, for his yes:** one start on a schedule each morning, when the Overseer reads the board, starts what is ready and wakes what has gone silent. Not work without end: it would spend the limit on things nobody asked for.
 
 **The risks, and what holds them:**
 
