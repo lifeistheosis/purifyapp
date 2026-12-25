@@ -3,13 +3,11 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { isTableAbsent } from "@/lib/admin/tableAbsent";
-import { emailsByUserId, userIdByEmail } from "@/lib/admin/accountEmails";
 import { pageAll, pageAllIn } from "@/lib/supabase/pageAll";
 
-import { drain, quotaStopMessage, type DrainOutcome } from "./drain";
 import { keepPlusEmail } from "./keepPlus";
-import { sendEmailOnce } from "./ledger";
 import type { HisWord } from "./retention/switches";
+import { hisAlone, noCounts, stillTheirs, stillTheWeek, tell, type LetterCounts, type Week } from "./weekLetters.server";
 
 /**
  * Who hears that the free week is ending, and when (lib/email/keepPlus.ts is the letter; his word, 2026-12-25).
@@ -45,9 +43,6 @@ export const USED_IN = [
   ["prayer_completions", "completed_at"],
 ] as const;
 
-type Week = { offer: string; user_id: string; starts_at: string; ends_at: string };
-type Row = { user_id: string; plus_until: string | null; plus_source: string | null };
-
 /** The weeks whose letter is due at `now`. */
 export const dueWeeks = (weeks: readonly Week[], now: Date): Week[] =>
   weeks.filter((w) => {
@@ -55,15 +50,13 @@ export const dueWeeks = (weeks: readonly Week[], now: Date): Week[] =>
     return left > TELL_UNTIL_MS && left <= TELL_FROM_MS;
   });
 
-/** Their Plus is still the week's own: not bought since, not given longer, not put back. */
-export const stillTheWeek = (w: Week, row: Row | undefined): boolean =>
-  row?.plus_source === "comp" && row.plus_until !== null && Date.parse(row.plus_until) === Date.parse(w.ends_at);
+export { stillTheWeek };
 
-export type KeepPlusReport = { position: KeepPlusPosition; due: number; used: number; counts: Record<DrainOutcome | "no_address", number>; errors: string[] };
+export type KeepPlusReport = { position: KeepPlusPosition; due: number; used: number; counts: LetterCounts; errors: string[] };
 
 export async function runKeepPlus(admin: SupabaseClient, now: Date = new Date(), opts: { position?: KeepPlusPosition; bulkLeft?: number } = {}): Promise<KeepPlusReport> {
   const position = opts.position ?? KEEP_PLUS_EMAIL.position;
-  const report: KeepPlusReport = { position, due: 0, used: 0, counts: { sent: 0, skipped: 0, failed: 0, duplicate: 0, unavailable: 0, deferred: 0, no_address: 0 }, errors: [] };
+  const report: KeepPlusReport = { position, due: 0, used: 0, counts: noCounts(), errors: [] };
   if (position === "off") return report;
 
   let weeks: Week[];
@@ -79,17 +72,12 @@ export async function runKeepPlus(admin: SupabaseClient, now: Date = new Date(),
     return report;
   }
   let due = dueWeeks(weeks, now);
-  if (position === "owner") {
-    const his = new Set(await Promise.all((process.env.ADMIN_EMAILS ?? "").split(",").map((s) => s.trim()).filter(Boolean).map((e) => userIdByEmail(e).catch(() => null))));
-    due = due.filter((w) => his.has(w.user_id));
-  }
+  if (position === "owner") due = await hisAlone(due);
   report.due = due.length;
   if (due.length === 0) return report;
 
   try {
-    const ids = due.map((w) => w.user_id);
-    const rows = new Map((await pageAllIn<Row>(ids, (some, from, to) => admin.from("entitlements").select("user_id, plus_until, plus_source").in("user_id", some).order("user_id").range(from, to))).map((r) => [r.user_id, r]));
-    const theirs = due.filter((w) => stillTheWeek(w, rows.get(w.user_id)));
+    const theirs = await stillTheirs(admin, due);
 
     // Was here since it began. One look per table; a table that cannot be read is said, and counts for nobody.
     const since = theirs.reduce((min, w) => (w.starts_at < min ? w.starts_at : min), theirs[0]?.starts_at ?? "");
@@ -103,25 +91,10 @@ export async function runKeepPlus(admin: SupabaseClient, now: Date = new Date(),
         if (!isTableAbsent((e as Error & { cause?: { code?: string; message?: string } }).cause)) report.errors.push(`${table}: ${(e as Error).message}`);
       }
     }
-    const tell = theirs.filter((w) => here.has(w.user_id));
-    report.used = tell.length;
+    const heard = theirs.filter((w) => here.has(w.user_id));
+    report.used = heard.length;
 
-    const addresses = await emailsByUserId(tell.map((w) => w.user_id));
-    const sendable = tell.flatMap((w) => {
-      const to = addresses.get(w.user_id);
-      if (!to) report.counts.no_address += 1;
-      return to ? [{ w, to }] : [];
-    });
-    const drained = await drain(sendable, {
-      concurrency: 4,
-      cap: { applies: () => true, limit: opts.bulkLeft ?? sendable.length },
-      send: ({ w, to }) => sendEmailOnce(admin, { dedupeKey: `keep_plus:${w.offer}:${w.user_id}`, kind: "keep_plus", userId: w.user_id, to, ...keepPlusEmail({ endsAt: new Date(w.ends_at) }) }),
-      record: (_, outcome) => {
-        report.counts[outcome] += 1;
-      },
-    });
-    const quota = quotaStopMessage(drained);
-    if (quota) report.errors.push(quota);
+    await tell(admin, heard, { kind: "keep_plus", letter: (w) => keepPlusEmail({ endsAt: new Date(w.ends_at) }), bulkLeft: opts.bulkLeft }, report);
   } catch (e) {
     report.errors.push(`free week: ${(e as Error).message}`);
   }

@@ -46,6 +46,7 @@ const KIND_LABEL: Record<string, string> = {
   plus_ending: "Plus ends in three days",
   plus_ended: "Plus has ended",
   keep_plus: "The free week is ending",
+  free_week_on: "The free week is on",
   claim_closing: "EIKON claims close soon",
   order_address: "Order needs an address",
   care_guide: "Care guide",

@@ -4,9 +4,7 @@ His word, 2026-12-25: "Purify Plus for a week on everyone's account for a week. 
 
 **State: LIVE since 2026-12-25, 19:17 UTC,** at his word ("make the temporary Christmas free premium system live"). It ends January 1, 11:59 PM in New York, by itself. No new build: the apps in the stores read Plus from the account itself.
 
-It went on as two database files on main (`ea7d67a66`), not by his paste: `20261225151427_plus_week.sql` (the system) and `20261225191335_start_christmas_week.sql` (the start). Supabase ran both: its check on that commit says success. Before the push both were run the way Supabase runs them, on 4,124 accounts, 15 checks. Read afterwards from the owner digest: complimentary accounts went up by 4,069, and paying members, trials and gifts did not move. The digest's "billing issue" went from 1 to 4: three readers whose last renewal had failed, and lapsed, are counted again while they have Plus. No screen and no email reads it.
-
-**Not seen from here:** that the timer is set, and how full the database is. His one line answers both, and gives nothing twice: `select * from public.start_plus_week('christmas-2026', '2027-01-02 04:59:00+00');`. On January 2 after 05:10 UTC the digest's complimentary count should be back where it was.
+It went on as two database files on main (`ea7d67a66`), not by his paste: `20261225151427_plus_week.sql` (the system) and `20261225191335_start_christmas_week.sql` (the start). Supabase ran both: its check on that commit says success. Before the push both were run the way Supabase runs them, on a crowd the size of ours, 15 checks. Read afterwards from the owner digest: every account without Plus has it, and paying members, trials and gifts did not move. His one line answered the same afternoon that the timer is set and running. On January 2 after 05:10 UTC the digest's complimentary count should be back where it was. The figures themselves are in the chat, never here: this repository is public.
 
 ## Who gets what
 
@@ -42,6 +40,16 @@ Running it again gives nothing twice, and says when the timer last ran. The same
 **The way back**, if something is wrong: `select public.end_plus_weeks('christmas-2026');` ends it at once and puts every account back; members' waiting weeks are withdrawn (days already added to a gift stay).
 
 **Another time** (Pascha): one line, `select * from public.start_plus_week('pascha-2027', '<the end, in UTC, away from 11:00>');`.
+
+## The letter that it is on
+
+His word, 2026-12-25: "can you send out emails also telling users that [weren't] on plans before that they have been switched to premium (for the users that didn't have premium)". Built the same day, its switch off until his yes to it (`pictures/week-on-email.webp`; `FREE_WEEK_ON_EMAIL` in `lib/email/freeWeekOn.server.ts`).
+
+- **The look:** the Christmas card again, the same page as the letter that ends the week (`lib/email/christmasCard.ts`), so the two are one gift. What they have and until when comes first, then that there is nothing to pay or cancel; what is Plus and what is always free, side by side; one button.
+- **A notice about their own account,** which is what the privacy page leaves: no price, nothing to buy.
+- **To whom:** each account the week was put on. Not a member, a trial, a gift, Plus for life, a new account, or anyone who has bought Plus since. Apple's hidden addresses wait, as with every bulk email, until Apple takes our mail; those readers see it in the app.
+- **When:** the hourly heartbeat, from noon UTC, while more than four days are left, so never on a day the other letter goes. Once each, and when everyone has been told it asks nothing more.
+- **Rehearsed** with the site's own code on a real database and a crowd the size of ours: one letter each, with two senders at once, and none to anyone else.
 
 ## Keep Plus
 

@@ -287,7 +287,7 @@ export const KIT_DARK: KitWears = {
 export const KIT_NIGHT = { ground: "#0b0b0e", line: "#28282b", words: "#c2c2c3", ink: "#ffffff", quiet: "#9d9d9f" } as const;
 
 /**
- * The Christmas card's red, for one letter alone: the end of the free week (lib/email/keepPlus.ts, his word of
+ * The Christmas card's red, for the free week's two letters alone (lib/email/christmasCard.ts, his word of
  * 2026-12-25: "ensure its a new unique email though and designed"). The 2026 Christmas look's own holly red
  * (app/globals.css), white, and white a little quieter: 8.5 and 6.7 to 1 on it.
  */

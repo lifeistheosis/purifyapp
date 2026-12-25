@@ -47,6 +47,10 @@ type Who = (typeof WHO)[number];
 const id = (w: Who) => `00000000-0000-0000-0000-${String(WHO.indexOf(w) + 1).padStart(12, "0")}`;
 const mail = (w: Who) => `${w.toLowerCase()}@rehearsal.test`;
 const FREE: Who[] = ["never", "neverToo", "leftLongAgo", "leftLastMonth"];
+/** A crowd, for the letter to everyone: enough for every read to take several pages. One in ten is behind Apple's address. */
+let CROWD = 0;
+const crowdId = (n: number) => `00000000-0000-0000-0001-${String(n).padStart(12, "0")}`;
+const crowdMail = (n: number) => (n % 10 === 0 ? `r${n}@privaterelay.appleid.com` : `r${n}@rehearsal.test`);
 
 let dir = "";
 let children: ChildProcess[] = [];
@@ -117,7 +121,12 @@ async function open(withTimer: boolean) {
       const one = url.match(/users\/([0-9a-f-]{36})/)?.[1];
       const all = WHO.filter((w) => psql(`select count(*) from auth.users where id = '${id(w)}'`) === "1").map(user);
       res.setHeader("content-type", "application/json");
-      return res.end(JSON.stringify(one ? all.find((u) => u.id === one) ?? {} : { users: all, aud: "authenticated" }));
+      if (one) return res.end(JSON.stringify(all.find((u) => u.id === one) ?? {}));
+      // A page at a time, as Supabase answers, with the crowd after them when a rehearsal has one.
+      const q = new URL(url, "http://door").searchParams;
+      const [page, per] = [Number(q.get("page") ?? 1), Number(q.get("per_page") ?? 50)];
+      const crowd = Array.from({ length: CROWD }, (_, n) => ({ ...user("never"), id: crowdId(n), email: crowdMail(n) }));
+      return res.end(JSON.stringify({ users: [...all, ...crowd].slice((page - 1) * per, page * per), aud: "authenticated" }));
     }
     const up = http.request({ host: "127.0.0.1", port: REST, path: url.replace("/rest/v1", ""), method: req.method, headers: { ...req.headers, host: "127.0.0.1" } }, (r) => {
       res.writeHead(r.statusCode!, r.headers);
@@ -304,6 +313,49 @@ describe("the free week, from December 25 to February 6", () => {
     psql("select public.end_plus_weeks()");
     expect(rowsOf(FREE)).toBe(s.before);
     expect(strangers).toEqual([]);
+  });
+
+  it("the letter that it is on: everyone it was put on, once, and nobody else", async () => {
+    await open(true);
+    const { forgetFreeWeekOn, runFreeWeekOn } = await import("@/lib/email/freeWeekOn.server");
+    const run = async (iso: string) => { clock(iso); return runFreeWeekOn(await admin(), new Date(iso), { position: "readers" }); };
+    clock("2026-12-25T18:00:00Z");
+    people();
+    CROWD = 3000;
+    try {
+      psql(`insert into auth.users (id, email, created_at) select ('00000000-0000-0000-0001-' || lpad(n::text, 12, '0'))::uuid, 'r' || n || '@rehearsal.test', '2026-06-01' from generate_series(0, ${CROWD - 1}) n;
+        insert into public.profiles (id, joined_at) select id, created_at from auth.users on conflict do nothing`);
+      sent = [];
+      strangers = [];
+      expect((await run("2026-12-25T18:30:00Z")).due, "before it began").toBe(0);
+      psql(PASTE);
+      // Meanwhile one of them has bought Plus, and someone new has come: neither was given it now.
+      clock("2026-12-25T21:00:00Z");
+      await store("neverToo", "INITIAL_PURCHASE", "2026-12-25T21:00:00Z", "2027-01-25T21:00:00Z");
+      psql(`insert into auth.users (id, email, created_at) values ('${id("newcomer")}', '${mail("newcomer")}', now()); insert into public.profiles (id, joined_at) values ('${id("newcomer")}', now())`);
+      const began = RealDate.now();
+      // Two heartbeats at once, as a restart can make them.
+      const [one, two] = await Promise.all([run("2026-12-25T21:10:00Z"), run("2026-12-25T21:10:00Z")]);
+      const again = await run("2026-12-25T22:10:00Z"); // finished: asks nothing
+      forgetFreeWeekOn(); // the server restarted: looks once more, and finds nobody but those behind Apple's address
+      const restarted = await run("2026-12-25T23:10:00Z");
+      expect([again.due, restarted.due, restarted.counts.apple, restarted.counts.duplicate]).toEqual([0, one.counts.apple, one.counts.apple, 0]);
+      forgetFreeWeekOn();
+      console.log(`${sent.length} letters in ${Math.round((RealDate.now() - began) / 1000)}s; held for Apple ${one.counts.apple}; the second heartbeat ${JSON.stringify(two.counts)}; an hour later ${JSON.stringify(again.counts)}`);
+      const crowd = Array.from({ length: CROWD }, (_, n) => crowdMail(n)).filter((m) => !m.includes("privaterelay"));
+      // The one who bought had a receipt of their own, which is not this letter; the one who will buy on the 28th has the week now.
+      const letters = sent.filter((s) => s.subject === "You have Purify Plus until January 1");
+      const want = [...FREE.filter((w) => w !== "neverToo"), "buyer" as const].map(mail).concat(crowd).sort();
+      expect(letters.map((s) => s.to).sort()).toEqual(want);
+      expect(sent.filter((s) => !letters.includes(s)).map((s) => s.to)).toEqual([mail("neverToo")]);
+      expect(one.counts.sent + two.counts.sent).toBe(want.length);
+      expect(again.counts.sent).toBe(0);
+      expect([...one.errors, ...two.errors, ...again.errors]).toEqual([]);
+      expect((await run("2026-12-29T12:00:00Z")).due, "four days left: nobody").toBe(0);
+      expect(strangers).toEqual([]);
+    } finally {
+      CROWD = 0;
+    }
   });
 
   it("what a visitor and a signed-in reader can do to it: nothing", async () => {
