@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-25
 
+- 23:28 · Commentaries · Broken on the live site and in the apps: with Purify in Arabic or Urdu, the Bible's English paragraphs are laid right to left, so words stand out of order where verses meet. Commentaries mends it for 2.1, and as a patch for the small website push of December 26, at his yes.
+- 23:28 · Posts · Found before it could happen: once the website has 2.1, readers on the 1.9 apps would be told "2.1 is here" three days early. To Updates, before the website takes 2.1.
 - 23:27 · Overseer · The notes are handed out: Theology, Updates, Commentaries, Admin and Shop have theirs, and Suggestions' next chat is started for the six drawings of the whole app. Of the four Community tags nobody had picked up: the prayer rope is back (edc8d322, recorded as done); two (b4a0520e, 7f4f1372) wait with note 32, which Suggestions draws; one (339ca22f) asks for a book in the library, and goes to Theology once 2.1's work is in: is there a public-domain English?
 - 23:20 · Overseer · His 62 notes are checked, one by one: 31 are done or settled, 6 are fixes for 2.1, 15 are to draw or prepare, and the rest wait on him, on 2.2 or on hold (`docs/plans/his-notes/all-in-2026-12-25.md`). Found with a day on it: on the live site this Sunday does not name David the King, Joseph the Betrothed and James the Brother of the Lord. Theology makes it; it needs a website push on December 26, at his yes.
 - 23:16 · Ven, in the editor's chat · "i guess you will be the overseer editor. lets revamp the screen that shows up when you click on any of our agents." Drawn, for his yes: `docs/plans/underseers/panel/`.

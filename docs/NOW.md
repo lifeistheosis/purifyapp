@@ -10,7 +10,7 @@ One screen. Rewritten when the state changes, never added to. The page before it
 
 | By | What | Whose |
 |---|---|---|
-| Dec 26 | One small website push: this Sunday's saints, and the names at the top of Traffic | Theology, a checker, then his "put it live" |
+| Dec 26 | One small website push: this Sunday's saints, the Bible's English in Arabic and Urdu, the names at the top of Traffic | A checker, then his "put it live" |
 | Dec 28 | Two chant recordings | His |
 | Dec 28 | Two prayers the last build did not have | Theology |
 | Dec 28 | Yes or no: how an update tells its news (the notes, the marks, the tour, one line of the privacy page) | His |
@@ -47,7 +47,7 @@ Older things that waited on him, to be asked again when their section starts: `d
 
 - **Website:** main `c7999b53c`, version 2.0, with the free week of Plus and its letter. The way back for the week: `select public.end_plus_weeks('christmas-2026');`
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
-- **Ready for the next push,** at his yes: the names at the top of the admin's Traffic (`docs/plans/v2.1/traffic-phone/tab-names.patch`). This Sunday's saints join it.
+- **Ready for the next push,** at his yes: the names at the top of the admin's Traffic (`docs/plans/v2.1/traffic-phone/tab-names.patch`).
 
 ## After January 1
 
