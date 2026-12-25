@@ -21,7 +21,7 @@ Updated 2026-12-17 about 18:10 UTC by the overseer (session_01VuYTwc1qekL8Gg5GoJ
 
 ## 2.1 now (2026-12-25)
 
-**Finished on the branch, waiting for his "put it live".** The last test build is **117** (`docs/plans/v2.1/build-117.md`): on 116 he said the app feels clunky, and 117 carries the mend (`docs/plans/v2.1/smooth.md`). At his word: 2.1 on the website, then the repository private, then 2.2, Listen.
+**Finished on the branch, waiting for his "put it live".** The last test build is **118** (`docs/plans/v2.1/build-118.md`): on 116 he said the app feels clunky, and 118 carries the mend (`docs/plans/v2.1/smooth.md`). At his word: 2.1 on the website, then the repository private, then 2.2, Listen.
 
 ## The state (probed 2026-12-08)
 

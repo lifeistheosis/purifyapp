@@ -47,20 +47,25 @@ One sitting as a person has it, on a quiet machine: the app opens, the first tap
 two and a half seconds. From the tap to the page finished (nothing more changes on the screen), slowed four times, the
 middle of three runs of each.
 
-| Page | Build 116 | Now |
+| Page | Build 116 | Build 118 |
 |---|---|---|
-| The next chapter (John 1 to John 2) | 2,381 ms | 643 ms |
-| Saints, from Discover | 1,315 ms | 668 ms |
-| Prayers | 1,214 ms | 799 ms |
-| You | 883 ms | 533 ms |
-| The Bible (John 1) | 936 ms | 934 ms |
-| Discover (the first tap) | 763 ms | 631 ms |
-| Today, again | 693 ms | 564 ms |
-| Morning prayers | 620 ms | 619 ms |
-| Settings | 571 ms | 632 ms |
+| The next chapter (John 1 to John 2) | 2,474 ms | 613 ms |
+| Saints, from Discover | 1,293 ms | 720 ms |
+| Prayers | 1,264 ms | 718 ms |
+| You | 911 ms | 503 ms |
+| The Bible (John 1) | 929 ms | 767 ms |
+| Discover (the first tap) | 745 ms | 568 ms |
+| Settings | 735 ms | 553 ms |
+| Today, again | 694 ms | 598 ms |
+| Morning prayers | 657 ms | 606 ms |
 
-On build 116 the next chapter gave no sign for two of those seconds, and Saints for one. The very first tap of all,
-five runs of each: Prayers 1,243 and 698 ms, You 1,075 and 694, Discover 699 and 666, the Bible 1,060 and 1,052.
+Measured on build 118's own code, the two builds in turn. A set taken the night before, on the code of that hour, said the
+same but for the Bible and Settings, which were no faster then. One of the three sittings on 118 had Prayers at 1,469 ms,
+and one of four more, on a busier machine, Discover at 1,370. Twenty openings were traced for a cause and none had anything
+holding the processor before the tap, so it is taken for the machine's.
+
+On build 116 the next chapter gave no sign for two of those seconds, and Saints for one. The very first tap of all, from
+that earlier set, five runs of each: Prayers 1,243 and 698 ms, You 1,075 and 694, Discover 699 and 666, the Bible 1,060 and 1,052.
 
 A phone is not this machine slowed four times: the figures say how the two compare, not how long his phone takes. Two
 sets of figures taken earlier the same night were thrown away: the machine was busy with another build, and in one

@@ -77,3 +77,21 @@ Run 51684064638 (`gate/discover-117`, the tree `37d28019c`; `docs/plans/v2.1/dis
 **The website, rehearsed** (`b12b4044f`, built in a copy with the shop on): Discover on a phone and a computer, for a
 stranger and for an Orthodox reader, right from its first frame with nothing moving and no error; its twelve pictures
 145 KB together; Googlebot is given the lines. The calendar, the shop and the invitation walked again: all well.
+
+## A page arrives whole: gates 2.1-6 and 2.1-6b, on the code of build 117
+
+Run 51699452209 (`gate/2.1-6`, the tree `e4eafec76`), stopped after 64 steps, and run 51704293024 (`gate/2.1-6b`, the tree
+`86506109a`, build 117's), whole; `docs/plans/v2.1/smooth.md`:
+
+- **Taps**: 2,937 controls in English and 2,937 in Arabic, none failed. **Measured**: every screen clean in both, on the
+  dark palettes and on Light.
+- **Found and mended before 117**: the welcome's question over Today cut in; St Antony's name read as Arabic.
+- **Found on 117, which was not sent for it**: with a chant playing, a page missing from a frame and the player at the foot
+  see-through for one. Mended for 118 (`smooth.md`, "The page missing from a frame").
+- **Checks brought up to the app**: the start's (section 18 counted what is made ready in idle moments, which begins sooner
+  now) and the foot's (it counted the page's fade beside the bar). A comment had run one test's own reading past its words.
+- **Motion**: two notes left in the whole app, both 116's: the Acts plan's "Every day of the plan" and What's new's
+  "Expand all", long lists that open at once on a slow processor. The email change's page, once on GitHub's machine, passes
+  here each time.
+- **The walk's known lines**, word for word 116's: Pentecost at its head, Genesis 1's first verse, the fragment's highlight,
+  the Bible's name in Arabic at 360px, and the step that reads a folder GitHub does not have.

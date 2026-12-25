@@ -1,6 +1,6 @@
 # Test build 116
 
-Replaced by build 117 (`build-117.md`) at his word on it: "the app feels clunky".
+Replaced by build 118 (`build-118.md`) at his word on it: "the app feels clunky".
 
 His word, 2026-12-24, typed in the overseer's chat: "Finalize version 2.1, but before we launch version 2.1 on the website,
 not the app, I want you to ensure that the prayer rope section for the actual animation is optimized ... Mind you, this is
