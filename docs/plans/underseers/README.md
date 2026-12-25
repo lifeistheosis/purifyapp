@@ -44,7 +44,7 @@ Filmed frame by frame and measured on a phone's size with the processor slowed f
 
 ### How it stays true
 
-The page holds no data. It reads its own small store, and changes by itself as a chat writes to it (`db_write`, slug `c77c21d8-f9fd-49be-b30b-65a11f41ab01`). Only his account can read or write it. A chat that says it is at work and has not written for an hour and a half is shown as "No word", so the page never calls a silent chat busy.
+The page holds no data. It reads its own small store, and changes by itself as a chat writes to it (`db_write`, slug `c77c21d8-f9fd-49be-b30b-65a11f41ab01`). Only his account can read or write it. A chat that says it is at work and has not written for an hour and a half is shown as "No word", so the page never calls a silent chat busy. So `at` is read from the clock (`date -u`), never guessed: a time still to come hides a chat that has gone quiet.
 
 | Document | Holds | Written by |
 |---|---|---|
