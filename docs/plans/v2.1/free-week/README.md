@@ -43,7 +43,7 @@ Running it again gives nothing twice, and says when the timer last ran. The same
 
 ## The letter that it is on
 
-His word, 2026-12-25: "can you send out emails also telling users that [weren't] on plans before that they have been switched to premium (for the users that didn't have premium)". Built the same day, its switch off until his yes to it (`pictures/week-on-email.webp`; `FREE_WEEK_ON_EMAIL` in `lib/email/freeWeekOn.server.ts`).
+His word, 2026-12-25: "can you send out emails also telling users that [weren't] on plans before that they have been switched to premium (for the users that didn't have premium)". **On the website since 2026-12-25, 20:03 UTC (`c7999b53c`), at his yes: "yes send the email and put it live"** (`pictures/week-on-email.webp`; the switch is `FREE_WEEK_ON_EMAIL` in `lib/email/freeWeekOn.server.ts`). To stop it: the switch to `off`, one push. The owner digest counts it by how each send ended (`letters` in `/api/owner/digest`).
 
 - **The look:** the Christmas card again, the same page as the letter that ends the week (`lib/email/christmasCard.ts`), so the two are one gift. What they have and until when comes first, then that there is nothing to pay or cancel; what is Plus and what is always free, side by side; one button.
 - **A notice about their own account,** which is what the privacy page leaves: no price, nothing to buy.
