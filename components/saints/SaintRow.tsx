@@ -1,9 +1,11 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 import { NewGlow, NewPill } from "@/components/library/NewMarks";
 import { T } from "@/components/i18n/T";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import type { Saint } from "@/lib/saints/saints";
+import { useRowsNow } from "@/lib/ui/useRowsNow";
 
 import { FeastDays } from "./FeastDays";
 import { SaintIcon } from "./SaintIcon";
@@ -40,19 +42,36 @@ export function SaintRow({ saint }: { saint: Saint }) {
   );
 }
 
+/** The rows a page just asked for draws with itself: past the first screen of a phone, and of a computer's three columns. */
+const FIRST_ROWS = 18;
+
 /**
  * Every saint the kinds and centuries above have chosen, as rows: one column on a phone, two on a tablet, three on a
  * computer, where one row stretched across would leave a name far from its arrow. The rows' pictures stand on the
  * page's edge: each row's own padding, for its press, bleeds (-mx-2). Windowed (cv-row, app/globals.css).
  */
 export function SaintRows({ saints }: { saints: readonly Saint[] }) {
+  // A page just asked for shows its first rows at once, and the rest a moment after (lib/ui/useRowsNow.ts).
+  const now = useRowsNow(saints.length, FIRST_ROWS);
+  const rest = saints.length - now;
   return (
-    <ul data-saint-rows="" className="-mx-2 grid grid-cols-1 gap-x-6 gap-y-1 md:grid-cols-2 lg:grid-cols-3">
-      {saints.map((s) => (
-        <li key={s.slug} className="cv-row">
-          <SaintRow saint={s} />
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul data-saint-rows="" className="-mx-2 grid grid-cols-1 gap-x-6 gap-y-1 md:grid-cols-2 lg:grid-cols-3">
+        {saints.slice(0, now).map((s) => (
+          <li key={s.slug} className="cv-row">
+            <SaintRow saint={s} />
+          </li>
+        ))}
+      </ul>
+      {/* Their room, held, so nothing moves as they come: a row is 64px and its gap 4, in one, two or three columns. */}
+      {rest > 0 ? (
+        <div
+          aria-hidden
+          data-saint-rest=""
+          style={{ "--rest": rest } as CSSProperties}
+          className="h-[calc(var(--rest)*68px)] md:h-[calc(var(--rest)*34px)] lg:h-[calc(var(--rest)*22.7px)]"
+        />
+      ) : null}
+    </>
   );
 }

@@ -1,0 +1,35 @@
+"use client";
+
+import { startTransition, useEffect, useState } from "react";
+
+import { bySwitch, inBrowserStep, isReturning, untilSettled } from "@/lib/ui/routeMotion";
+
+/**
+ * How many rows of a long list to draw now (2.1's reoptimization, his word of 2026-12-24: "the app feels clunky in
+ * regards to things loading in and pages opening up"). A page a reader has just asked for draws the rows its first
+ * screens show and is there; the rest are drawn a moment after it has opened, in the background, where React gives way
+ * to a touch. Saints drew every saint before it showed any: some 6,800 elements, 800 of the 1,270 ms from the tap to
+ * the page, for the four rows a phone shows (build 116, slowed four times).
+ *
+ * Whole from the first draw wherever a part would be missed: on the server and as a visit starts, so the website's
+ * page carries every row for a search engine and a reader without scripts; and on a step back, which returns to the
+ * place the reader left, however far down it was.
+ */
+export function useRowsNow(total: number, first: number): number {
+  const [whole, setWhole] = useState(() => !bySwitch() || isReturning() || inBrowserStep());
+  useEffect(() => {
+    if (whole) return;
+    let idle = 0;
+    const rest = () => startTransition(() => setWhole(true));
+    // Once the page's own picture is over, and then in the browser's first idle moment.
+    const opened = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(rest, { timeout: 600 });
+      else rest();
+    }, untilSettled());
+    return () => {
+      window.clearTimeout(opened);
+      if (idle) window.cancelIdleCallback?.(idle);
+    };
+  }, [whole]);
+  return whole ? total : Math.min(total, first);
+}
