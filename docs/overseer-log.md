@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-25
 
+- 20:33 · Overseer · The letter is out: every account that was given the week, once each, none failed (20:22 to 20:33 UTC); the website quick as before. Needs Ven: the database (told in the chat), and Keep Plus, yes or no, by December 29.
 - 20:03 · Ven · "yes send the email and put it live": the letter that the free week is on is on main (`c7999b53c`), to each account the week was put on and nobody else, once. The day's second push, by his word. Keep Plus stays off.
 - 19:17 · Ven · "make the temporary Christmas free premium system live": on main as two database files (`ea7d67a66`), run by Supabase with success, and every account there is has Plus until January 1, 11:59 PM in New York. Members, trials and gifts as they were (`docs/plans/v2.1/free-week/README.md`). The card is his to post.
 - 18:10 · Ven · "at January 1st we fully go live on v2.1", and the Herald made a fixed process: `docs/HERALD.md`, one command, one day it all opens on. Asked: Google Play alone, or the App Store too.
