@@ -83,8 +83,10 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
                       alt=""
                       width={door.art.width}
                       height={door.art.height}
-                      loading={i < 6 ? "eager" : "lazy"}
-                      decoding="async"
+                      // The ten a phone's first screen shows, drawn with the page and never after it: in the apps they
+                      // are ready before the tap (lib/nav/readyAhead.ts).
+                      loading={i < 10 ? "eager" : "lazy"}
+                      decoding={i < 10 ? "sync" : "async"}
                       className="absolute inset-0 h-full w-full object-cover"
                       style={{ objectPosition: door.art.focus ?? "50% 50%" }}
                     />

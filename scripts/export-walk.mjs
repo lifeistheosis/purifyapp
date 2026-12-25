@@ -7920,7 +7920,7 @@ await section(48, async () => {
   // (lib/prayers/akathists.ts, AKATHISTS_HREF). The chants' tile wears the first chant's cover, which the website
   // serves and the walk refuses: null here, its tile on its own plate.
   const TILES = ["/prayers/hours", "/prayers/prayer-rope", "/chants", "/prayers/akathists/theotokos", "/prayers/learning"];
-  const ICONS = ["/icons/prayer/pentecost.jpg", "/art/rope/black-wool/arc/lit.webp", null, "/icons/prayer/theotokos-of-vladimir.jpg", "/icons/prayer/three-hierarchs.v2.jpg"];
+  const ICONS = ["/icons/prayer/pentecost.jpg", "/art/rope/black-wool/arc/lit-tile.webp", null, "/icons/prayer/theotokos-of-vladimir.jpg", "/icons/prayer/three-hierarchs.v2.jpg"];
   /** What stands above the book, and so is never in it (2.0, each thing once). */
   const ABOVE = ["/prayers/hours", "/prayers/akathists/theotokos", "/prayers/jesus-prayer"];
   const opened = async (page) => {

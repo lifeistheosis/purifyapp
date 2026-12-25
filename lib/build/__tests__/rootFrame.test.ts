@@ -51,9 +51,9 @@ describe("app/layout.tsx", () => {
     ).toEqual(["components/layout/RootFrame.tsx"]);
   });
 
-  it("draws nothing of its own but the document and its pre-paint scripts", () => {
+  it("draws nothing of its own but the document, the two lines of its head and its pre-paint scripts", () => {
     const tags = [...code("app/layout.tsx").matchAll(/<([A-Za-z][A-Za-z0-9.]*)[\s>/]/g)].map((m) => m[1]);
-    const drawn = [...new Set(tags.filter((t) => !["html", "body", "script"].includes(t)))];
+    const drawn = [...new Set(tags.filter((t) => !["html", "head", "meta", "body", "script"].includes(t)))];
     // Readonly is the layout's props type, written with angle brackets.
     expect(drawn.filter((t) => t !== "Readonly")).toEqual(["RootFrame"]);
   });

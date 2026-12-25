@@ -33,7 +33,7 @@ describe("the tab the bar lights", () => {
       expect(tab(key), key).toContain('p.startsWith("/journal/")');
     }
     expect(bar).toContain("const lit = tabLit(claims, lastSingleTab);");
-    expect(bar).toContain("const active = key === lit;");
+    expect(bar).toContain("const shown = going && going.from === pathname ? going.key : lit;");
   });
 
   it("Your books is claimed by Discover, where Reading is, and by You, where its row is (2.0)", () => {

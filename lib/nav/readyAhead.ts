@@ -24,11 +24,19 @@
  *   3. each client module it names, run once through the bundler's own entry
  *      (a module already run is never run again, and one that fails is left
  *      for the tap to meet as it always would).
- * Nothing else: no pictures (they arrive after the switch and hold nothing
- * back), no data, nothing from outside the bundle, and never router.prefetch,
- * which asks for files the export leaves out (scripts/native-build.mjs) and
- * once held the next page back by about 30 s (TourLayer.tsx). A tap or the app
- * going to the background stops it; a later start goes on where it stopped.
+ *   4. the pictures its first screen shows (READY_PICTURES, from 2.1), kept
+ *      decoded, so the page arrives with them and not a blurred stand-in that
+ *      changes two tiles at a time (his word, 2026-12-24: "clunky in regards
+ *      to things loading in").
+ * Nothing else: no data, nothing from outside the bundle, and never
+ * router.prefetch, which asks for files the export leaves out
+ * (scripts/native-build.mjs) and once held the next page back by about 30 s
+ * (TourLayer.tsx).
+ *
+ * A tap, a key or the background stops it, and it goes on by itself once the
+ * reader has been still for a moment (RESUME_MS). Until 2.1 nothing started it
+ * again: a reader who tapped in the first seconds, which is every reader, had
+ * the first opening of every page cold for the rest of the visit.
  *
  * In the apps is asked of the runtime (isNativeClient), never of the build:
  * IS_STATIC_EXPORT is the server's, and client code reads it as the website
@@ -53,6 +61,33 @@ export const READY_AHEAD_PAGES = [
   "/settings/", // You's way to Settings
 ] as const;
 
+/**
+ * The pictures each page's first screen shows on a phone, by the addresses their registries give them (the sections',
+ * lib/media/sections.ts; the doors', lib/art/art.ts; the rest beside the code that draws them), which this module
+ * does not import, as it is on every page. lib/nav/__tests__/readyAhead.test.ts holds the two together.
+ */
+export const READY_PICTURES: Readonly<Partial<Record<(typeof READY_AHEAD_PAGES)[number], readonly string[]>>> = {
+  "/prayers/": ["/sections/prayers.v4.jpg", "/art/rope/black-wool/arc/lit-tile.webp"],
+  "/discover/": [
+    "/art/saints.avif",
+    "/art/reading.avif",
+    "/art/history.avif",
+    "/art/councils.avif",
+    "/art/theology.avif",
+    "/art/chants.avif",
+    "/art/calendar.avif",
+    "/art/walkthroughs.avif",
+    "/art/shop.avif",
+    "/art/chat.avif",
+  ],
+  "/account/": ["/sections/you.v2.jpg"],
+  "/prayers/morning/": ["/icons/prayer/anastasis.jpg"],
+  "/saints/": ["/saints/icons/theotokos.jpg"],
+};
+
+/** How long a reader has to have been still before a stopped run goes on. */
+export const RESUME_MS = 1500;
+
 /** Only code files of the bundle's own, by the address the payload writes. */
 const CODE_FILE = /"(\/_next\/static\/chunks\/[A-Za-z0-9_~.-]+\.js)"/g;
 /** A client module row of the payload: `1d:I[552765,[...],"AppFrame"]`. */
@@ -76,6 +111,8 @@ export type ReadyAheadEnv = {
   load: (file: string) => Promise<void>;
   /** Run a client module once, as the bundler would on a tap. */
   run: (id: number) => void;
+  /** Read a picture and keep it decoded. */
+  picture: (address: string) => Promise<void>;
   /** Wait for the next idle moment. */
   idle: () => Promise<void>;
   /** False once a tap or the background has stopped the run. */
@@ -115,6 +152,15 @@ export async function readyPages(pages: readonly string[], ready: Set<string>, e
         // Left for the tap, which meets it exactly as it did before.
       }
     }
+    for (const address of READY_PICTURES[page as (typeof READY_AHEAD_PAGES)[number]] ?? []) {
+      await env.idle();
+      if (!env.going()) return false;
+      try {
+        await env.picture(address);
+      } catch {
+        // The page asks for it itself, as it did before.
+      }
+    }
     ready.add(page);
   }
   return true;
@@ -134,6 +180,9 @@ function appEnv(isGoing: () => boolean): ReadyAheadEnv {
     load: (file) =>
       new Promise<void>((settle) => {
         const el = document.createElement("script");
+        // Marked, as React looks for it: finding none marked, it put in a second copy of every file as the page
+        // opened, read and run again (scripts/native-build.mjs, markLoadedChunks, does the same for the bundler's own).
+        el.async = true;
         el.src = file;
         el.onload = () => settle();
         // A failed one must not stay in the document: the bundler takes a
@@ -153,6 +202,12 @@ function appEnv(isGoing: () => boolean): ReadyAheadEnv {
       const done = tp.push(["ready-ahead", { otherChunks: [], runtimeModuleIds: [id] }]);
       if (done && typeof (done as Promise<unknown>).catch === "function") (done as Promise<unknown>).catch(() => {});
     },
+    picture: async (address) => {
+      const img = new Image();
+      img.src = address;
+      await img.decode();
+      kept.push(img);
+    },
     idle: () =>
       new Promise<void>((resolve) => {
         const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
@@ -165,6 +220,8 @@ function appEnv(isGoing: () => boolean): ReadyAheadEnv {
 }
 
 const ready = new Set<string>();
+/** The pictures made ready. Let go of, the browser may forget them before the page asks. */
+const kept: HTMLImageElement[] = [];
 let running = false;
 let stopped = false;
 
@@ -174,6 +231,27 @@ function stop(): void {
 
 function onVisibility(): void {
   if (document.visibilityState === "hidden") stop();
+}
+
+const TOUCHED = ["pointerdown", "pointermove", "keydown", "scroll"] as const;
+
+/** After a tap has stopped it: go on once the reader has been still, wherever they have come to. */
+function goOnWhenStill(): void {
+  const opts = { capture: true, passive: true } as const;
+  let timer: ReturnType<typeof setTimeout>;
+  const again = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      for (const kind of TOUCHED) document.removeEventListener(kind, again, opts);
+      document.removeEventListener("visibilitychange", again);
+      // Out of sight, it waits to be seen again; begun elsewhere meanwhile, it is left to that run.
+      if (document.visibilityState === "hidden") document.addEventListener("visibilitychange", goOnWhenStill, { once: true });
+      else startReadyAhead();
+    }, RESUME_MS);
+  };
+  for (const kind of TOUCHED) document.addEventListener(kind, again, opts);
+  document.addEventListener("visibilitychange", again);
+  again();
 }
 
 /**
@@ -196,5 +274,6 @@ export function startReadyAhead(): void {
     document.removeEventListener("pointerdown", stop, opts);
     document.removeEventListener("keydown", stop, opts);
     document.removeEventListener("visibilitychange", onVisibility);
+    if (stopped && ready.size < READY_AHEAD_PAGES.length) goOnWhenStill();
   });
 }

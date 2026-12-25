@@ -370,6 +370,28 @@ function run(cmd, extraEnv = {}) {
   execSync(cmd, { stdio: "inherit", env: withBin({ ...process.env, ...extraEnv }) });
 }
 
+// The bundler loads a code file with a script element it does not mark `async`. As a page opens, React looks for each
+// file the page names as `script[async][src="..."]`, finds none marked, and puts in a second copy: eight for You on
+// its first opening, each read again and run again, 49 ms at a phone's speed (build 116, slowed four times, 2.1's
+// reoptimization). So the runtime marks its own. The ready-ahead does too (lib/nav/readyAhead.ts).
+function markLoadedChunks(dir) {
+  const chunks = path.join(dir, "_next", "static", "chunks");
+  let marked = 0;
+  for (const name of fs.readdirSync(chunks)) {
+    if (!name.startsWith("turbopack-") || !name.endsWith(".js")) continue;
+    const file = path.join(chunks, name);
+    const was = fs.readFileSync(file, "utf8");
+    const now = was.replace(/\b(\w+)=document\.createElement\("script"\);\1\.crossOrigin=/g, (_, el) => {
+      marked += 1;
+      return `${el}=document.createElement("script");${el}.async=!0,${el}.crossOrigin=`;
+    });
+    if (now !== was) fs.writeFileSync(file, now);
+  }
+  // A new Next may write its loader another way: say so, rather than ship every file twice again in silence.
+  if (!marked) throw new Error("markLoadedChunks: the bundler's loader was not found in turbopack-*.js, so every page would load its code twice");
+  console.log(`• marked the bundler's own script elements async (${marked} place), so a page's code is loaded once`);
+}
+
 // Prune the RSC prefetch payload duplicate that `next build` emits per route.
 // For every statically-exported route Next writes `index.txt` (the full-route
 // flight payload the client router fetches for soft navigation) AND a
@@ -838,6 +860,7 @@ if (localContentEnabled()) {
 // Trim the redundant RSC prefetch duplicates now that the export is complete
 // (after the content package + its integrity gate, so nothing downstream reads
 // the pruned files).
+markLoadedChunks(path.join(ROOT, "out"));
 pruneFullPayloadDuplicates(path.join(ROOT, "out"));
 pruneSegmentCache(path.join(ROOT, "out"));
 pruneRouterFiles(path.join(ROOT, "out"));

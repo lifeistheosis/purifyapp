@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react";
 
 import { useBarOverPicture } from "@/components/mobile/barOverPicture";
 import { YouIdentity, type YouWho } from "@/components/you/YouIdentity";
+import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { sectionMedia } from "@/lib/media/sections";
 
 /**
@@ -39,17 +40,16 @@ export function YouHero({ who, children }: { who: YouWho; children?: ReactNode }
     <section data-you-hero="" className="you-hero relative md:mx-auto md:mt-6 md:w-full md:max-w-[760px] lg:max-w-[880px]">
       <div ref={picture} className="you-hero-picture pointer-events-none absolute inset-x-0 top-0 overflow-hidden md:rounded-[26px]">
         {media ? (
-          // Plain <img>, as Prayers' is: the apps' export serves files as they
+          // As Prayers' is: the apps' export serves files as they
           // are. Above the fold, so it is asked for first. Its top right is
           // Christ at the head of the ladder, so it is held there.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <ArrivingImage
             src={media.src}
             alt={media.alt}
             width={media.width}
             height={media.height}
             fetchPriority="high"
-            decoding="async"
+            decoding="sync"
             className="you-hero-img h-full w-full object-cover object-right-top"
           />
         ) : null}

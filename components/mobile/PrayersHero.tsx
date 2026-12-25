@@ -3,6 +3,7 @@
 import { useRef, type ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { sectionMedia } from "@/lib/media/sections";
 
 import { useBarOverPicture } from "./barOverPicture";
@@ -47,16 +48,16 @@ export function PrayersHero({ children }: { children?: ReactNode }) {
         className="prayers-hero-picture pointer-events-none absolute inset-x-0 top-0 overflow-hidden md:rounded-[26px]"
       >
         {media ? (
-          // Plain <img>, as SectionMasthead's: the apps' export serves files
+          // Drawn with the page where it is ready (lib/nav/readyAhead.ts), and where it
+          // comes later it fades in whole (ArrivingImage). The apps' export serves files
           // as they are. Above the fold, so it is asked for first.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <ArrivingImage
             src={media.src}
             alt={media.alt}
             width={media.width}
             height={media.height}
             fetchPriority="high"
-            decoding="async"
+            decoding="sync"
             // Cut about his face at every width: 20% from the top on a phone, 52% across a tablet's column (globals.css).
             className="prayers-hero-img h-full w-full object-cover object-[50%_20%] md:object-[50%_52%]"
           />
