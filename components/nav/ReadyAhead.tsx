@@ -4,24 +4,29 @@
 // start has settled (build 97 note 3; the work is lib/nav/readyAhead.ts).
 // Settled: the document has loaded and a moment has passed with the reader
 // looking at it. A tap before then means they are on their way somewhere, and
-// the page they asked for comes first: this start is dropped. A reader still
+// the page they asked for comes first: this waits until they are still again
+// (until 2.1 it was dropped for the whole visit). A reader still
 // in the onboarding is readied at its end instead (HandoffSlate.tsx), so the
 // questions' own motion is never shared.
 
 import { useEffect } from "react";
 
 import { isOnboarded } from "@/lib/onboarding/state";
-import { startReadyAhead } from "@/lib/nav/readyAhead";
+import { goOnWhenStill, startReadyAhead } from "@/lib/nav/readyAhead";
 import { isNativeClient } from "@/lib/platform/native";
 
 /** After the load, how long the first screen is left to settle. */
-export const SETTLE_MS = 1500;
+export const SETTLE_MS = 400;
 
 export function ReadyAhead() {
   useEffect(() => {
     if (!isNativeClient()) return;
     let timer = 0;
-    const dropped = () => window.clearTimeout(timer);
+    const dropped = () => {
+      document.removeEventListener("pointerdown", dropped, true);
+      window.clearTimeout(timer);
+      if (isOnboarded()) goOnWhenStill();
+    };
     const settle = () => {
       timer = window.setTimeout(() => {
         document.removeEventListener("pointerdown", dropped, true);

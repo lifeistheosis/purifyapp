@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { ART, DOOR_ART } from "@/lib/art/art";
 import { sectionMedia } from "@/lib/media/sections";
 
-import { READY_AHEAD_PAGES, READY_PICTURES, RESUME_MS, namedInPayload, readyPages, type ReadyAheadEnv } from "../readyAhead";
+import { READY_AHEAD_PAGES, READY_PICTURES, RESUME_MS, namedInPayload, readyPages, readyPictures, type ReadyAheadEnv } from "../readyAhead";
 
 const ROOT = path.resolve(__dirname, "../../..");
 const read = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n");
@@ -87,9 +87,7 @@ describe("readying the pages ahead", () => {
     const { env, log, most } = fakeEnv(bundle);
     const ready = new Set<string>();
     expect(await readyPages(["/discover/", "/prayers/"], ready, env)).toBe(true);
-    // Each page's pictures last (their own test, below).
-    expect(log.indexOf("picture /art/saints.avif")).toBeGreaterThan(log.indexOf("run 339756"));
-    expect(log.filter((l) => !l.startsWith("picture "))).toEqual([
+    expect(log).toEqual([
       "read /discover/index.txt",
       "load /_next/static/chunks/1guq-fc1i3oge.js",
       "load /_next/static/chunks/421c_el12128q.js",
@@ -163,13 +161,17 @@ describe("the pages and the places that start it", () => {
     expect(read("components/layout/RootFrame.tsx")).toMatch(/<ReadyAhead \/>/);
   });
 
-  it("a page's first pictures come after its code, one at a time, and one that fails is left to the page", async () => {
-    const { env, log } = fakeEnv({ "/account/index.txt": "" });
-    await readyPages(["/account/"], new Set(), { ...env, picture: async (a) => { await env.picture(`${a}?gone`); } });
-    expect(log).toEqual(["read /account/index.txt", "picture /sections/you.v2.jpg?gone"]);
+  it("the pictures are ready before any page's code, each once, and one that fails is left to the page", async () => {
+    const all = Object.values(READY_PICTURES).flat();
+    const { env, log } = fakeEnv({});
     const done = new Set<string>();
-    expect(await readyPages(["/account/"], done, env)).toBe(true);
-    expect(done.has("/account/")).toBe(true);
+    expect(await readyPictures(done, { ...env, picture: async (a) => { await env.picture(a === all[0] ? `${a}?gone` : a!); } })).toBe(true);
+    expect(log).toEqual([`picture ${all[0]}?gone`, ...all.slice(1).map((a) => `picture ${a}`)]);
+    // A run that goes on reads none of them twice, and a tap stops it.
+    expect(await readyPictures(done, env)).toBe(true);
+    expect(log).toHaveLength(all.length);
+    expect(await readyPictures(new Set(), { ...env, going: () => false })).toBe(false);
+    expect(source).toMatch(/readyPictures\(drawn, env\)\.then\(\(on\) => on && readyPages\(READY_AHEAD_PAGES, ready, env\)\)/);
   });
 
   it("the pictures are the ones the pages draw: the registries' own addresses, and files the app carries", () => {
@@ -191,6 +193,8 @@ describe("the pages and the places that start it", () => {
     expect(source).toMatch(/if \(stopped && ready\.size < READY_AHEAD_PAGES\.length\) goOnWhenStill\(\);/);
     expect(source).toMatch(/const TOUCHED = \["pointerdown", "pointermove", "keydown", "scroll"\] as const;/);
     expect(source).toMatch(/else startReadyAhead\(\);\s*\}, RESUME_MS\);/);
+    // A tap that comes before it has begun only puts it off too.
+    expect(read("components/nav/ReadyAhead.tsx")).toMatch(/const dropped = \(\) => \{\s*document\.removeEventListener\("pointerdown", dropped, true\);\s*window\.clearTimeout\(timer\);\s*if \(isOnboarded\(\)\) goOnWhenStill\(\);\s*\};/);
   });
 
   it("a page's code is loaded once: every script element is marked as React looks for it", () => {

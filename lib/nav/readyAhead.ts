@@ -24,10 +24,10 @@
  *   3. each client module it names, run once through the bundler's own entry
  *      (a module already run is never run again, and one that fails is left
  *      for the tap to meet as it always would).
- *   4. the pictures its first screen shows (READY_PICTURES, from 2.1), kept
- *      decoded, so the page arrives with them and not a blurred stand-in that
- *      changes two tiles at a time (his word, 2026-12-24: "clunky in regards
- *      to things loading in").
+ * And before the first of them, the pictures their first screens show
+ * (READY_PICTURES, from 2.1), kept decoded, so a page arrives with its own and
+ * not a blurred stand-in that changes two tiles at a time (his word,
+ * 2026-12-24: "clunky in regards to things loading in").
  * Nothing else: no data, nothing from outside the bundle, and never
  * router.prefetch, which asks for files the export leaves out
  * (scripts/native-build.mjs) and once held the next page back by about 30 s
@@ -152,16 +152,26 @@ export async function readyPages(pages: readonly string[], ready: Set<string>, e
         // Left for the tap, which meets it exactly as it did before.
       }
     }
-    for (const address of READY_PICTURES[page as (typeof READY_AHEAD_PAGES)[number]] ?? []) {
-      await env.idle();
-      if (!env.going()) return false;
-      try {
-        await env.picture(address);
-      } catch {
-        // The page asks for it itself, as it did before.
-      }
-    }
     ready.add(page);
+  }
+  return true;
+}
+
+/**
+ * Read and decode the main pages' first pictures, before any page's code: a picture is read and decoded away from the
+ * page's own work, so it costs the screen nothing, and the reader's first tap comes soonest. React holds a page switch
+ * back until the pictures it asks for at once are decoded, so one that is not ready keeps the whole page waiting.
+ */
+export async function readyPictures(done: Set<string>, env: Pick<ReadyAheadEnv, "picture" | "going">): Promise<boolean> {
+  for (const address of Object.values(READY_PICTURES).flat()) {
+    if (!address || done.has(address)) continue;
+    if (!env.going()) return false;
+    try {
+      await env.picture(address);
+    } catch {
+      // The page asks for it itself, as it did before.
+    }
+    done.add(address);
   }
   return true;
 }
@@ -220,6 +230,7 @@ function appEnv(isGoing: () => boolean): ReadyAheadEnv {
 }
 
 const ready = new Set<string>();
+const drawn = new Set<string>();
 /** The pictures made ready. Let go of, the browser may forget them before the page asks. */
 const kept: HTMLImageElement[] = [];
 let running = false;
@@ -235,8 +246,9 @@ function onVisibility(): void {
 
 const TOUCHED = ["pointerdown", "pointermove", "keydown", "scroll"] as const;
 
-/** After a tap has stopped it: go on once the reader has been still, wherever they have come to. */
-function goOnWhenStill(): void {
+/** After a tap has stopped it, or come before it began: go on once the reader has been still, wherever they have come to. */
+export function goOnWhenStill(): void {
+  if (!isNativeClient()) return;
   const opts = { capture: true, passive: true } as const;
   let timer: ReturnType<typeof setTimeout>;
   const again = () => {
@@ -269,7 +281,8 @@ export function startReadyAhead(): void {
   document.addEventListener("pointerdown", stop, opts);
   document.addEventListener("keydown", stop, opts);
   document.addEventListener("visibilitychange", onVisibility);
-  void readyPages(READY_AHEAD_PAGES, ready, appEnv(() => !stopped && document.visibilityState === "visible")).finally(() => {
+  const env = appEnv(() => !stopped && document.visibilityState === "visible");
+  void readyPictures(drawn, env).then((on) => on && readyPages(READY_AHEAD_PAGES, ready, env)).finally(() => {
     running = false;
     document.removeEventListener("pointerdown", stop, opts);
     document.removeEventListener("keydown", stop, opts);
