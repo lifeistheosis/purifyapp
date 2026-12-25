@@ -127,9 +127,9 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
         >
           {words}
         </blockquote>
-        {/* The Father's name as the saying's source prints it, in English in every language, and said so: in Arabic it ran
-            from right to left and a screen reader read it as Arabic (the app walk, on a day whose saying is St Antony's). */}
         {who ? (
+          // The Father's name as the saying's source prints it, in English in every language, and said so: in Arabic it
+          // ran from right to left and a screen reader read it as Arabic (the app walk, on a day of St Antony's).
           <p lang="en" dir="ltr" className="mt-[9px] font-sans text-detail font-semibold leading-[1.3] text-paper/80">
             {who}
           </p>

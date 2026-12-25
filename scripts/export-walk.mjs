@@ -1263,6 +1263,10 @@ await section(18, async () => {
     return p.endsWith(".js") && fs.existsSync(file) && fs.readFileSync(file, "utf8").includes(mark);
   };
   const { ctx, page, asked, errors } = await open({ width: 390, height: 844, phone: true });
+  // What a start needs, and not what the app makes ready in its idle moments after it: from 2.1 that begins 400 ms after
+  // the load and reads the saints' own page ahead (lib/nav/readyAhead.ts). It waits for a reader who is still, and
+  // this one never is.
+  await ctx.addInitScript(() => setInterval(() => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift" })), 100));
   await go(page, "/");
   await page.waitForFunction(() => document.body.innerText.toLowerCase().includes("verse of the day"), null, { timeout: 20000 }).catch(() => {});
   await page.waitForTimeout(2500);
