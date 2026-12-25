@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { reportError } from "@/lib/errors/report";
-import { claimStaleReload } from "@/lib/errors/staleReload";
+import { LEAVING_MS, reloadForStalePart, reloadMends } from "@/lib/errors/staleReload";
 
 export default function GlobalError({
   error,
@@ -19,10 +19,17 @@ export default function GlobalError({
   const { t } = useTranslate();
   // A part of the website's code that is no longer there, after a silent drop
   // (lib/errors/staleBuild.ts): the page is loaded again at once, once, and
-  // the wall is not shown. Decided on the first draw, so the wall never flashes.
-  const [reloading] = useState(() => claimStaleReload(error));
+  // the wall is not shown. Asked on the first draw, so the wall never flashes,
+  // and only asked: React may draw this more than once before it stands, so
+  // the page is loaded again below, by the screen that does
+  // (lib/errors/staleReload.ts).
+  const [reloading, setReloading] = useState(() => reloadMends(error));
   useEffect(() => {
-    if (reloading) window.location.reload();
+    if (!reloading) return;
+    reloadForStalePart();
+    // Still here after that, the new page has not come: say so, with the ways on.
+    const late = window.setTimeout(() => setReloading(false), LEAVING_MS);
+    return () => window.clearTimeout(late);
   }, [reloading]);
 
   useEffect(() => {

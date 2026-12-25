@@ -1,29 +1,46 @@
-# Reader errors of 2026-12-01 to 2026-12-08: the saved fix
+# Reader errors of 2026-12-01 to 2026-12-08: in 2.1
 
-`fix.patch` is commit 35bdd6cd0 (branch `fix/reader-errors`), made on origin/main 85d2e21f2 and not applied anywhere yet. The Updates section takes it into 2.1. Apply with `git am docs/plans/v2.1/reader-errors/fix.patch` on a main at or near that base.
+In 2.1 since 2026-12-25. The website gets it on the next push to `main`, the apps with the final build. `fix.patch` is the fix as it was first saved (commit 35bdd6cd0, made on 85d2e21f2); it is the record, not something to apply. What went in is that patch fitted to today's code, and mended where trying it on the screens showed that it did not hold.
 
-## What each part fixes
+## What each part does
 
-- **IntersectionObserver rootMargin** (`lib/ui/rootMargin.ts`): every margin built from a measured height now goes through one helper. The helper always gives a value the browser accepts, never "--12px" or "-NaNpx". Seven places use it. The first-Liturgy guide's own throw was already mended on 2026-11-23, and these seven had the same shape.
-- **View Transitions** (`lib/ui/viewTransition.ts`): no transition starts while the page is hidden, and each of a transition's promises (ready, finished, updateCallbackDone) is caught. This covers the route motion, in-page moves, the palette fade and reader focus.
-- **Stale deploys** (`lib/errors/staleBuild.ts`, `lib/errors/staleReload.ts`, `lib/errors/exported.ts`):
-  - Turbopack's "Failed to load chunk" and the cross-build "(0 , E.u) is not a function" now count as stale-build errors. The page reloads once instead of showing the wall.
-  - The error screen no longer reports a failure that the reload mends.
-  - The window's error listeners also reload for such an error raised outside a render.
-  - A lazily loaded part (next/dynamic) that lacks its export is now a stale part, not React error #130.
-- **Noise filter** (`lib/errors/noise.ts`, applied in `reportError`): leaves out aborted View Transitions (React's own included), wallet extensions touching `window.ethereum`, link-scanning crawlers ("Object Not Found Matching Id"), and a plain dropped connection ("Failed to fetch"). A failed call's 5xx is still reported.
+- **An observer's margin** (`lib/ui/rootMargin.ts`). A margin built from a measured height goes through one helper, which always gives a value the browser takes, never "--12px" or "-NaNpx". Every place that measures uses it, and a test refuses one written by hand.
+- **Page switches** (`lib/ui/viewTransition.ts`). No transition starts while the page is in the background, and each of a transition's promises is caught.
+- **A part of the website's code that did not come**, after a silent drop or on a weak signal (`lib/errors/staleBuild.ts`, `staleReload.ts`, `exported.ts`, `partIsHere.ts`):
+  - the error screen loads the page again, once in a minute, and shows the wall only if the same part fails again;
+  - a part a tap asked for outside a drawing loads the page again too, but never with no signal, never while a field holds words, and never for a part the page asked for by itself. Then the page stays as it is and the failure is reported;
+  - a part that lacks its export is a missing part, not React's error #130;
+  - a window that opens by itself (a release's tour, a priest's welcome, Keep Plus) has its code first and is kept as shown only then. A failure in one takes only the window, never the page.
+- **Noise** (`lib/errors/noise.ts`). Left out of the errors list: aborted page switches, wallet extensions, link scanners, a dropped connection. A failed call's 5xx is still reported.
 
-## What was checked then (2026-12-08, on the base above)
+## What trying it found
 
-- Typecheck: 0 errors.
-- Unit tests: all green, with new tests for each noise filter (real errors still pass through), the rootMargin helper, the stale-build patterns and the export guard.
-- Lint: 0 errors in the changed files.
-- Browser walk on a dev server, at phone size:
-  - a page switch, and a page switch while the page is hidden;
-  - the first-Liturgy guide, card to card;
-  - a stale chunk: the page reloads and nothing is reported;
-  - noise next to a real error: only the real error is reported.
-- `npm run build:android` exported. Its size guard failed at 85.3 MB packed against an 85.0 MB ceiling, and clean main failed the same way, so that is not this patch.
-- Not checked: the share-picture sheet opening in a browser, because its button was not found on the screen walked. React error #130 on Numbers 1 was not reproduced, in dev or on the live site. The export guard is the likely fix, on the evidence that it is deploy skew (website only, never in the apps).
+1. **The saved patch did not mend the wall.** On a built website a tap on a missing part still showed "We hit a wall", with no reload. React draws the error screen more than once before one stands; the first drawing wrote down that the page was being loaded again, so the one that stood was told it just had been. A dev server draws it once, which is why it looked mended on December 8. The live website, 2.0, has the same fault. Now a drawing only asks, and the screen that stands does the reload.
+2. **The tour's day.** The tour opens in the frame around every page, where the error screen does not reach. Its code missing, the whole front page went for a bare "This page couldn't load", and the tour was kept as shown, so that reader was never offered it again.
+3. The first patch also reloaded a page with no signal, reloaded over words half written, and hid a real fault of the apps behind a reload.
 
-The website gets these on a push to main. The apps get them only with the next app build.
+## How it was tried
+
+`scripts/reader-errors-walk.mjs`, on a built website, at phone and computer size:
+
+| Walked | Old code | Now |
+|---|---|---|
+| A tap on a part that is gone, twice in a minute | the wall, reported | loads again, then the wall |
+| The atlas's door, its part gone | the wall | loads again, and opens |
+| The same outside a drawing: after a tap, with words in a field, with no signal, by itself | not walked | loads again, stays, stays, stays |
+| The tour on its day, its part gone; Take the tour, its part gone | the page is gone | the page stands and the tour comes; loads again and goes on |
+| `/history`, a council, a saint: what a margin is measured from pushed above the screen | the wall on all three | stand |
+| Seven kinds of noise and one real fault | five of them and the fault reported | the fault alone |
+| Four page switches, the screen resized under them | reported | nothing reported |
+| Back while the page is in the background | starts a transition | starts none |
+| Numbers 1 and seven other pages, read well down | not walked | stand, nothing reported |
+| The nine places a picture of words is made from | not walked | the sheet opens at each |
+| The first-Liturgy guide, card to card | stands | stands |
+
+The new tests in `lib/errors/__tests__/`, `rootMargin.test.ts` and `observerMargins.test.ts` fail on the old code. The one for finding 1 also fails on the saved patch.
+
+## To know
+
+- React's error #130 on Numbers 1 was never reproduced. `exported()` is its likely mend: it was seen on the website alone, never in the apps, which carry one build each.
+- "Failed to fetch" is left out as a dropped connection. A call the website refuses to an app (CORS) fails with the same words, so the errors list will not show one. `scripts/apps-compat.mjs` is what holds those.
+- Not walked, because they need a reader signed in: the priest's welcome, Keep Plus, and the picture made from a favourite verse. Their code is held by tests.

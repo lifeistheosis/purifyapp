@@ -38,7 +38,8 @@ describe("given Plus, and the way to keep it", () => {
   it("asks nothing of a device that does not know its reader to hold Plus, and loads the window only for them", () => {
     const host = read("components/billing/KeepPlusHost.tsx");
     expect(host).toMatch(/cachedPremiumTier\(\) !== "plus"\) return;/);
-    expect(host).toMatch(/dynamic\(\(\) => import\("\.\/KeepPlus"\)/);
+    expect(host).toMatch(/const loadWindow = \(\) => import\("\.\/KeepPlus"\)/);
+    expect(host).toMatch(/if \(!alive \|\| !day \|\| asked\(day\) \|\| busy\(\)\) return;[^;]*partIsHere\(loadWindow\)/);
     expect(read("components/layout/RootFrame.tsx").match(/<KeepPlusHost \/>/g)).toHaveLength(1);
   });
 

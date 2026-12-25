@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 import { isNoise } from "@/lib/errors/noise";
 import { reportError } from "@/lib/errors/report";
-import { claimStaleReloadInPlace } from "@/lib/errors/staleReload";
+import { reloadForStalePart, reloadMendsInPlace } from "@/lib/errors/staleReload";
 
 /**
  * The errors list's ears on every screen (admin item A10, lib/errors/report.ts):
@@ -16,10 +16,11 @@ import { claimStaleReloadInPlace } from "@/lib/errors/staleReload";
  * names (an aborted View Transition, a wallet extension, a link scanner, a
  * dropped connection, the browser's "ResizeObserver loop" notice, a
  * cross-origin script's bare "Script error.", a cancelled request). A part of
- * the website's code that did not come after a silent drop loads the page
- * again, as the error screen does (lib/errors/staleReload.ts), and is reported
- * only when the reload is held back: twice in a minute, with no signal, or
- * while a field on the page holds words.
+ * the website's code that a tap asked for and that did not come, after a
+ * silent drop, loads the page again, as the error screen does
+ * (lib/errors/staleReload.ts); it is reported only when the reload is held
+ * back: twice in a minute, with no signal, while a field on the page holds
+ * words, or when the page asked for the part by itself.
  */
 export function noise(message: string | undefined, name?: string): boolean {
   return isNoise({ message, name });
@@ -28,8 +29,8 @@ export function noise(message: string | undefined, name?: string): boolean {
 function heard(error: Error | null, message: string | undefined): void {
   if (noise(error?.message ?? message, error?.name)) return;
   const stale = error ?? (message ? new Error(message) : null);
-  if (stale && claimStaleReloadInPlace(stale)) {
-    window.location.reload();
+  if (stale && reloadMendsInPlace(stale)) {
+    reloadForStalePart();
     return;
   }
   reportError({ source: "screen", message: error ?? message });

@@ -44,8 +44,8 @@ describe("a part of the website's code that did not come", () => {
 
   it("loads the page again from the error screen, and shows the wall only otherwise", () => {
     const screen = read("app/error.tsx");
-    expect(screen).toContain("claimStaleReload(error)");
-    expect(screen).toContain("window.location.reload()");
+    expect(screen).toContain("reloadMends(error)");
+    expect(screen).toContain("reloadForStalePart();");
     expect(screen).toMatch(/if \(reloading\) return <main className="min-h-screen bg-night" aria-busy="true" \/>;/);
   });
 

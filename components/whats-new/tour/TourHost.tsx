@@ -28,16 +28,18 @@
 // page waits for its usual moment, arriving as its own entrance, as it does
 // on the website.
 //
-// Renders nothing until the tour is on, and the layer's script is loaded only
-// then, or on the open whose intro it continues.
+// Renders nothing until the tour is on. The layer's script is loaded only on an
+// open that offers it, and before it is offered (lib/errors/partIsHere.ts).
 
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect } from "react";
 
+import { ClientErrorBoundary } from "@/components/ui/ClientErrorBoundary";
 import { isDesktopApp } from "@/lib/desktop/bridge";
 import { DESKTOP_HOME } from "@/lib/desktop/homeRedirect";
 import { exported } from "@/lib/errors/exported";
+import { partIsHere } from "@/lib/errors/partIsHere";
 import { isOnboarded, onboardedBefore, readResumeStage } from "@/lib/onboarding/state";
 import { accountHeard } from "@/lib/library/newMarks";
 import { isTesting } from "@/lib/onboarding/testing";
@@ -49,7 +51,7 @@ import { getSeenSnapshot } from "@/lib/whatsNew/seenStore";
 import { tourNow } from "@/lib/whatsNew/tour";
 import { holdIntro, introHeld, launchCoverUp, releaseIntro } from "@/lib/whatsNew/tourDom";
 import { claimUpdateScreen, decideOffer, marksKept, readTourMark, writeTourMark } from "@/lib/whatsNew/tourState";
-import { offerTour, useTour } from "@/lib/whatsNew/tourStore";
+import { offerTour, skipTour, useTour } from "@/lib/whatsNew/tourStore";
 import { toldVersion } from "@/lib/whatsNew/opens";
 import { whatsNewUnseen } from "@/lib/whatsNew/version";
 
@@ -190,8 +192,10 @@ export function TourHost() {
     if (!pending || !isHome(pathname) || mobileStore() !== null) return;
     const began = Date.now();
     let timer = 0;
+    let left = false;
+    let here = false;
     const attempt = () => {
-      if (!pending) return;
+      if (left || !pending) return;
       const tour = tourNow();
       // Still to be offered: nothing has marked it since the open decided.
       if (!tour || decide() !== "offer") {
@@ -212,14 +216,29 @@ export function TourHost() {
         if (Date.now() - began < PATIENCE_MS) timer = window.setTimeout(attempt, RETRY_MS);
         return;
       }
+      // Its script first: offered, the tour is kept as shown. Without it, it is offered another time.
+      if (!here) {
+        void partIsHere(loadLayer).then((came) => {
+          here = came;
+          if (came) attempt();
+        });
+        return;
+      }
       pending = false;
       if (!claimUpdateScreen("tour")) return;
       offerTour(toldVersion());
     };
     timer = window.setTimeout(attempt, SETTLE_MS);
-    return () => window.clearTimeout(timer);
+    return () => {
+      left = true;
+      window.clearTimeout(timer);
+    };
   }, [pathname]);
 
   if (state.phase === "idle") return null;
-  return <TourLayer />;
+  return (
+    <ClientErrorBoundary fallback={null} onError={skipTour}>
+      <TourLayer />
+    </ClientErrorBoundary>
+  );
 }

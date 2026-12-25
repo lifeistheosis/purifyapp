@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 
+import { ClientErrorBoundary } from "@/components/ui/ClientErrorBoundary";
 import { clergyMarkOf, clergyServes, welcomeMayOpenOn, type ClergyNews } from "@/lib/community/clergyNews";
 import { onClergyWelcomeAsked } from "@/lib/community/clergyWelcomeOpen";
 import { ASK_HASH } from "@/lib/community/halves";
@@ -11,6 +12,7 @@ import { getInbox, inboxReadFor, markClergyWelcomed, useInbox } from "@/lib/comm
 import { isDesktopApp } from "@/lib/desktop/bridge";
 import { DESKTOP_HOME } from "@/lib/desktop/homeRedirect";
 import { exported } from "@/lib/errors/exported";
+import { partIsHere } from "@/lib/errors/partIsHere";
 import { isOnboarded, readResumeStage } from "@/lib/onboarding/state";
 import { fetchMyProfile } from "@/lib/profile/client";
 import type { ClergyMark } from "@/lib/profile/clergy";
@@ -36,7 +38,8 @@ import { getTourState } from "@/lib/whatsNew/tourStore";
  * News that comes while they are in the middle of a page waits for the next one. Closing it, in any way, is having
  * read it; left open and the app closed, it is there again the next time.
  */
-const ClergyWelcome = dynamic(() => import("./ClergyWelcome").then((m) => exported(m, "ClergyWelcome")), { ssr: false });
+const loadWindow = () => import("./ClergyWelcome").then((m) => exported(m, "ClergyWelcome"));
+const ClergyWelcome = dynamic(loadWindow, { ssr: false });
 
 /** After the page comes up: its own entrance first. */
 const SETTLE_MS = 1200;
@@ -106,15 +109,18 @@ export function ClergyWelcomeHost() {
     arrivedAt.current = Date.now();
   }, [pathname, returns]);
 
-  /** Opens it for the reader now signed in; `still` is asked again once their profile has been read. */
-  const show = useCallback(async (still: () => boolean) => {
+  /**
+   * Opens it for the reader now signed in; `still` is asked again once their profile has been read. Opening by itself
+   * it has its script first (lib/errors/partIsHere.ts); asked for, one that does not come loads the page again.
+   */
+  const show = useCallback(async (still: () => boolean, byItself: boolean) => {
     const now = getInbox();
     const reader = readLocalSessionUser()?.id ?? null;
     if (opening.current || !now.clergy || !reader || !inboxReadFor(now, reader)) return;
     opening.current = true;
     try {
-      const next = await readCard(now.clergy);
-      if (!still() || readLocalSessionUser()?.id !== reader) return;
+      const [next, here] = await Promise.all([readCard(now.clergy), !byItself || partIsHere(loadWindow)]);
+      if (!here || !still() || readLocalSessionUser()?.id !== reader) return;
       setCard(next);
       setOpen(true);
     } finally {
@@ -141,7 +147,7 @@ export function ClergyWelcomeHost() {
       // Taken here, before their profile is read: neither of the other two comes up meanwhile. When one of them had
       // this open first and is done, the welcome still comes: it is the only word they are given of what they now are.
       claimUpdateScreen("clergy");
-      void show(() => !gone && !busy());
+      void show(() => !gone && !busy(), true);
     };
     timer = window.setTimeout(attempt, SETTLE_MS);
     return () => {
@@ -151,7 +157,7 @@ export function ClergyWelcomeHost() {
   }, [due, open, pathname, returns, show]);
 
   // Asked for by the bell's line: at once, whatever page it is on, as the bell's own sheet goes down.
-  useEffect(() => onClergyWelcomeAsked(() => void show(() => true)), [show]);
+  useEffect(() => onClergyWelcomeAsked(() => void show(() => true, false)), [show]);
 
   function done() {
     setOpen(false);
@@ -160,22 +166,24 @@ export function ClergyWelcomeHost() {
 
   if (!card) return null;
   return (
-    <ClergyWelcome
-      open={open}
-      name={card.name}
-      photo={card.photo}
-      mark={card.mark}
-      serves={card.serves}
-      onClose={done}
-      onOpenQuestions={(e: MouseEvent<HTMLAnchorElement>) => {
-        done();
-        // From another page the link goes there itself. On Community the router would only change the address, which
-        // fires no `hashchange`, so the page is told (lib/push/open.ts, onlyTheHashChanges).
-        if (!onlyTheHashChanges(window.location, { pathname: "/community", hash: ASK_HASH })) return;
-        e.preventDefault();
-        window.history.replaceState(null, "", window.location.pathname + window.location.search + ASK_HASH);
-        window.dispatchEvent(new HashChangeEvent("hashchange"));
-      }}
-    />
+    <ClientErrorBoundary fallback={null} onError={() => setCard(null)}>
+      <ClergyWelcome
+        open={open}
+        name={card.name}
+        photo={card.photo}
+        mark={card.mark}
+        serves={card.serves}
+        onClose={done}
+        onOpenQuestions={(e: MouseEvent<HTMLAnchorElement>) => {
+          done();
+          // From another page the link goes there itself. On Community the router would only change the address, which
+          // fires no `hashchange`, so the page is told (lib/push/open.ts, onlyTheHashChanges).
+          if (!onlyTheHashChanges(window.location, { pathname: "/community", hash: ASK_HASH })) return;
+          e.preventDefault();
+          window.history.replaceState(null, "", window.location.pathname + window.location.search + ASK_HASH);
+          window.dispatchEvent(new HashChangeEvent("hashchange"));
+        }}
+      />
+    </ClientErrorBoundary>
   );
 }

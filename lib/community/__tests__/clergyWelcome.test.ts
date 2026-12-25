@@ -174,7 +174,7 @@ describe("when it opens", () => {
   it("is mounted once for the whole app, loads its window only for them, and waits for a page with nothing on it", () => {
     expect(read("components/layout/RootFrame.tsx").match(/<ClergyWelcomeHost \/>/g)).toHaveLength(1);
     const host = read("components/community/ClergyWelcomeHost.tsx");
-    expect(host).toContain('dynamic(() => import("./ClergyWelcome").then((m) => exported(m, "ClergyWelcome")), { ssr: false })');
+    expect(host).toContain('const loadWindow = () => import("./ClergyWelcome").then((m) => exported(m, "ClergyWelcome"));');
     expect(host).toContain("if (!card) return null;");
     expect(host).toContain("inbox.clergy !== null && !inbox.clergy.welcomed && welcomeMayOpenOn(pathname)");
     for (const asked of ["isOverlayOpen()", "isRouteExiting()", "launchCoverUp()", "tourUp()", "document.querySelector(OVER_THE_PAGE) !== null", "questionsFirst(pathname)"]) expect(host).toContain(asked);

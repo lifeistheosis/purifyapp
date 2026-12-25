@@ -18,13 +18,14 @@ const KINDS: { why: string; test: (m: string, name: string) => boolean }[] = [
   // A script from another origin, whose error the browser hides from us.
   { why: "cross-origin script", test: (m) => m === "Script error." || m === "Script error" },
   // A View Transition the browser aborted: the page went to the background,
-  // the screen changed size, or it could not picture the page. The change
-  // itself still happened. React's own route transitions raise it too, with
-  // the browser's newer wording that React does not yet recognise.
+  // the screen changed size, it could not picture the page, or the new page
+  // took longer than the four seconds it waits. The change itself still
+  // happened. React's own route transitions raise it too, with the browser's
+  // newer wording that React does not yet recognise.
   {
     why: "aborted view transition",
     test: (m) =>
-      /Transition was aborted because of invalid state/i.test(m) ||
+      /Transition was aborted because of (invalid state|timeout in DOM update)/i.test(m) ||
       /view transition was skipped/i.test(m) ||
       /Skipping view transition/i.test(m),
   },

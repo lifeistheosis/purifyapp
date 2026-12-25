@@ -4,10 +4,12 @@ import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { ClientErrorBoundary } from "@/components/ui/ClientErrorBoundary";
 import { getClientPlan } from "@/lib/entitlements/client";
 import { keepPlusAsk, keepPlusAskedKey, keepPlusMayOpenOn } from "@/lib/entitlements/keepPlus";
 import { cachedPremiumTier } from "@/lib/entitlements/usePremiumTier";
 import { exported } from "@/lib/errors/exported";
+import { partIsHere } from "@/lib/errors/partIsHere";
 import { OVER_THE_PAGE } from "@/lib/ui/inPageMove";
 import { isOverlayOpen } from "@/lib/ui/overlay";
 import { isRouteExiting } from "@/lib/ui/routeTransition";
@@ -22,7 +24,8 @@ import { getTourState } from "@/lib/whatsNew/tourStore";
  * It waits for the page to settle and never stands over something: a sheet, the tour, the app's opening. Closing it in
  * any way is an answer, and it is not asked again.
  */
-const KeepPlus = dynamic(() => import("./KeepPlus").then((m) => exported(m, "KeepPlus")), { ssr: false });
+const loadWindow = () => import("./KeepPlus").then((m) => exported(m, "KeepPlus"));
+const KeepPlus = dynamic(loadWindow, { ssr: false });
 
 /** After the page comes up: its own entrance first. */
 const SETTLE_MS = 1600;
@@ -51,6 +54,8 @@ export function KeepPlusHost() {
       const plan = await getClientPlan();
       const day = plan === "unknown" ? null : keepPlusAsk(plan);
       if (!alive || !day || asked(day) || busy()) return;
+      // Its script before it is kept as asked (lib/errors/partIsHere.ts).
+      if (!(await partIsHere(loadWindow)) || !alive || busy()) return;
       try {
         window.localStorage.setItem(keepPlusAskedKey(day), "1");
       } catch {
@@ -68,16 +73,18 @@ export function KeepPlusHost() {
   const close = useCallback(() => setOpen(false), []);
   if (!ends) return null;
   return (
-    <KeepPlus
-      open={open}
-      ends={ends}
-      onClose={close}
-      onKeep={(e) => {
-        // The sheet goes with the page it stands on.
-        e.preventDefault();
-        setOpen(false);
-        router.push("/pricing");
-      }}
-    />
+    <ClientErrorBoundary fallback={null} onError={() => setEnds(null)}>
+      <KeepPlus
+        open={open}
+        ends={ends}
+        onClose={close}
+        onKeep={(e) => {
+          // The sheet goes with the page it stands on.
+          e.preventDefault();
+          setOpen(false);
+          router.push("/pricing");
+        }}
+      />
+    </ClientErrorBoundary>
   );
 }

@@ -27,6 +27,8 @@ describe("the errors list's noise", () => {
       "InvalidStateError: Transition was aborted because of invalid state. Document hidden",
       "Transition was aborted because of invalid state: Viewport size changed",
       "Transition was aborted because of invalid state (Prepaint layout check failed)",
+      // Seen on the old code by scripts/reader-errors-walk.mjs, 2026-12-25.
+      "Transition was aborted because of timeout in DOM update. DOM update timed out",
       "View transition was skipped because document visibility state is hidden.",
       "Skipping view transition because viewport size changed.",
     ])
