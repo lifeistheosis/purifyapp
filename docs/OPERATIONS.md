@@ -8,7 +8,7 @@ The older versions, with his words and their reasons: `docs/history/guardrails/`
 - **Short chats.** A section starts a fresh chat after each finished job, its notes saved first. A long chat spends most of its usage reading itself again. Compact only between tasks.
 - **The overseer** is his main chat (`docs/roles/overseer.md`).
 - **A builder and a checker.** The chat that builds never approves its own work. A fresh one checks it against the checklist before it goes live or into a build.
-- **The newest Opus at max effort**, for every chat. Another model only when he names one.
+- **The newest Opus at max effort, always:** every chat, every helper, every job. Never set it lower, and never offer to. Neither takes it from the chat that starts it, so name `effort: max` each time. Another model only when he names one.
 - **One at a time**, unless he calls overdrive: then chats run side by side, one per job, until he ends it. Nothing runs on a schedule unless he asked for it.
 
 ## Starting

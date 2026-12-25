@@ -80,6 +80,7 @@ const STRICT: [string, string, RegExp][] = [
   [".claude/rules/release.md", "the public key alone", /check the role is anon, and never print, save or commit it\. Never a service key/],
   [".claude/rules/release.md", "the update prompt last", /rises only after that store serves the build/],
   // The chats.
+  ["docs/OPERATIONS.md", "max effort, always", /The newest Opus at max effort, always:\*\* every chat, every helper, every job\. Never set it lower, and never offer to/],
   ["docs/OPERATIONS.md", "main through the guard alone", /It refuses `main` unless `PURIFY_ALLOW_MAIN=1` stands before that one command, which is used at his word only/],
   ["docs/OPERATIONS.md", "what the bypass never lifts", /never the refusal of `main`, the private check or the check on the apps/],
   ["docs/OPERATIONS.md", "never around the guard", /Never `git push --no-verify`, and never push through the GitHub API/],
