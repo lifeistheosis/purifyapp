@@ -65,14 +65,14 @@ No reader's name, no figure of money or accounts, no key.
 
 Every chat draws on one weekly limit, so speed comes from two things: less used on each job, and none of the week left unused.
 
-1. **Wide.** Every section with a job ready runs at once, each in its own folder. On 25 December that is seven: Updates, Theology, Saint Additions, Commentaries, Shop, Posts and Admin. Ten saints are ten helpers side by side.
+1. **Wide.** Every section with a job ready runs at once, each in its own folder. On 25 December that is seven: Updates, Theology, Saint Additions, Commentaries, Shop, Posts and Admin. Three of them (Commentaries, Shop, Admin) begin with a drawing for his yes. Several saints are split among helpers working side by side; how many can run at once is not tried yet.
 2. **More from each job.** A fresh chat for each, the compaction limit below, helpers inside a chat before separate chats, and effort to fit the work: **max for doctrine, money, design and every final check, xhigh for building.** His word today is max for every chat (2026-12-23), so this waits on his yes.
 3. **In step with the week.** He reads the share used at claude.ai, Settings, Usage (a chat cannot), and tells the Overseer once a day. Less used than the week has gone: open more. More: fewer.
 4. **2.1 first, with a share kept back.** The week's limit starts again on January 1 at 3 AM in New York, so all before it, the final build of December 29 among it, comes out of this one week. The other sections pause before they could eat into that.
 5. **What speed never touches:** the website by one push at his yes, a checker who did not build it, the whole pre-build gate, nothing on production without him. A release that breaks costs more time than it saved.
 6. **He is the slowest step,** so "Needs you" is two short rounds a day.
 
-**Effort, tried** the same evening on one real read-only job (which errors the stale-page check catches, before and after a patch). All four answers were right:
+**Effort, tried** the same evening on one real read-only job (which errors the stale-page check catches, before and after a patch). All four answers were right, checked by running the code itself:
 
 | Effort | Time | Used, against high |
 |---|---|---|
