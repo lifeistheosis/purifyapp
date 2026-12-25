@@ -10,7 +10,7 @@ One screen. Rewritten when the state changes, never added to. The page before it
 
 | By | What | Whose |
 |---|---|---|
-| Dec 26 | One small website push: this Sunday's saints, the Bible's English in Arabic and Urdu, the names at the top of Traffic | A checker, then his "put it live" |
+| Dec 26 | One small website push: this Sunday's saints, the Bible's English in Arabic and Urdu, "We hit a wall", the names at the top of Traffic (`docs/plans/v2.1/traffic-phone/tab-names.patch`) | A checker, then his "put it live" |
 | Dec 28 | Two chant recordings | His |
 | Dec 28 | Two prayers the last build did not have | Theology |
 | Dec 28 | Yes or no: how an update tells its news (the notes, the marks, the tour, one line of the privacy page) | His |
@@ -31,7 +31,7 @@ Cards: `docs/roles/`. In overdrive since 2026-12-25: every section with a job ru
 | Section | Now | Waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves to a fresh chat now and then: read this row before each report | The page's words on privacy |
-| Updates | The reader-error fixes (`docs/plans/v2.1/reader-errors/`), his notes 51, 52, 54, 5, 39 and 2, then 2.1's final build (session_01VuYTwdNKUwRgtxB7fHsaVR) | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
+| Updates | "We hit a wall" for the small push, his notes 51, 52, 54, 5, 39 and 2, then 2.1's final build (session_01VuYTwdNKUwRgtxB7fHsaVR) | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
 | Saint Additions | The saints readers asked for, saved for after 2.1 (session_01VuYTweFE79bWLKt96rjJDk) | His list of saints |
 | Theology | This Sunday's saints in the calendar (note 30); 2.1's two prayers: after Communion, and for the departed; the listening list for 2.1's two chants (session_01VuYTwcQLFEwmvtHx5A9iKU) | The two recordings; the priest in the admin; the letter to Souroti |
 | Commentaries | The Bible's English in Arabic and Urdu; then the Reading Room, drawn (session_01VuYTwb4yP5fzCCzyAqtJmT) | A chapter's end, drawn |
@@ -47,7 +47,6 @@ Older things that waited on him, to be asked again when their section starts: `d
 
 - **Website:** main `c7999b53c`, version 2.0, with the free week of Plus and its letter. The way back for the week: `select public.end_plus_weeks('christmas-2026');`
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
-- **Ready for the next push,** at his yes: the names at the top of the admin's Traffic (`docs/plans/v2.1/traffic-phone/tab-names.patch`).
 
 ## After January 1
 
