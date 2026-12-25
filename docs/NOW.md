@@ -1,6 +1,6 @@
 # Now
 
-One screen. Rewritten when the state changes, never added to. The page before it, whole: `docs/history/NOW-to-2026-12-25.md`. Updated 2026-12-25 by the overseer.
+One screen. Rewritten when the state changes, never added to. The page before it, whole: `docs/history/NOW-to-2026-12-25.md`. Updated 2026-12-25.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027. How far it is goes to him in the chat alone: `node scripts/owner-report.mjs`.
 
@@ -34,7 +34,7 @@ Cards: `docs/roles/`. In overdrive since 2026-12-25: every section with a job ru
 | Updates | The reader-error fixes (`docs/plans/v2.1/reader-errors/`), his notes 51, 52, 54, 5, 39 and 2, then 2.1's final build (session_01VuYTwdNKUwRgtxB7fHsaVR) | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
 | Saint Additions | The saints readers asked for, saved for after 2.1 (session_01VuYTweFE79bWLKt96rjJDk) | His list of saints |
 | Theology | This Sunday's saints in the calendar (note 30); 2.1's two prayers: after Communion, and for the departed; the listening list for 2.1's two chants (session_01VuYTwcQLFEwmvtHx5A9iKU) | The two recordings; the priest in the admin; the letter to Souroti |
-| Commentaries | The end of a chapter, a drawing first; then the Reading Room, drawn (session_01VuYTwb4yP5fzCCzyAqtJmT) | |
+| Commentaries | The Bible's English in Arabic and Urdu; then the Reading Room, drawn (session_01VuYTwb4yP5fzCCzyAqtJmT) | A chapter's end, drawn |
 | Shop | A better front page, a drawing first (session_01VuYTwbCX4RQY9n6uN4tHct) | The cost of a gift's box, card and packing; four products to pick again |
 | Posts | 2.1's posts for January 1 (session_01VuYTwbdK4WztSsRY7A6aqA) | A bigger disk |
 | Admin | Traffic on a phone, a drawing first; then the leaderboard, the gift's email and why members leave, drawn (session_01VuYTwcN5ZBQF9L4cu5EJE1) | |

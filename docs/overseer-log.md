@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-25
 
+- 23:30 · Commentaries · The end of a chapter is drawn and on his page, before and after, with yes, maybe and no (`docs/plans/chapter-end/README.md`). Nothing is built.
+- 23:30 · Overseer · His page sent again from the Overseer's chat, the same file byte for byte as the editor's, so his answers come here. Five sections say what comes after the job in hand.
 - 23:29 · Ven, in the editor's chat · "yes put the new panel on my page". Done.
 - 23:28 · Commentaries · Broken on the live site and in the apps: with Purify in Arabic or Urdu, the Bible's English paragraphs are laid right to left, so words stand out of order where verses meet. Commentaries mends it for 2.1, and as a patch for the small website push of December 26, at his yes.
 - 23:28 · Posts · Found before it could happen: once the website has 2.1, readers on the 1.9 apps would be told "2.1 is here" three days early. To Updates, before the website takes 2.1.
