@@ -59,77 +59,53 @@ export type ReleaseEmail = {
 };
 
 export const RELEASE_EMAIL: ReleaseEmail = {
-  version: "2.0",
-  // The release's own picture heads the letter (docs/plans/v2.0/update-images.md, his "yes for
-  // all" of 2026-12-05: "one file serves every place"): the 2.0 banner of lib/whatsNew/banner.ts,
-  // cut from his original at the banner's own 16:9 (a 2:1 cut loses the cross or the door) and
-  // drawn at 480. The points are the drop's points marked email, word for word and in order
-  // (docs/plans/v2.0/drop.json, DROP.md D2.4). Learn by heart is left out of the letter alone:
-  // with it the letter ran past the 260 words a reader hears in about a minute and a half, and it
-  // is the one point of Purify Plus alone, in a letter that goes to every account as news of the
-  // app. It stays in every other piece. 1.9's own letter went on 2026-11-22, so nothing earlier
-  // is carried. His word of 2026-12-07, "make the text simplified and add images to explain each card":
-  // the points in plainer words (the drop's too), and under each a part of one real screen of the
-  // 2.0 app (build 111's export), taken and cut by docs/plans/v2.0/email-pictures/shots.mjs.
-  picture: { src: "/whats-new/2.0/email-banner.jpg", alt: "A small Orthodox church in black silhouette in the mist under a full moon, its windows lit.", width: 960, height: 540 },
-  intro: "Here is what is new.",
+  version: "2.1",
+  // The release's own picture heads the letter: the mist church of lib/whatsNew/banner.ts (his yes of 2026-12-18), at
+  // the banner's 16:9 and drawn at 480. The points are the drop's points marked email, word for word and in order
+  // (docs/plans/v2.1/drop.json, DROP.md D2.4). Under each stands a part of one real screen of the 2.1 app, and for the
+  // invitation the very file it makes for a friend (docs/plans/v2.1/email-pictures/README.md): taken and cut by
+  // shots.mjs there, which is run again on the export the store builds are cut from. No icon in them is held in Greece
+  // or Italy (lib/marketing/heritagePictures.ts). 2.0's own letter went on 2026-12-08, so nothing earlier is carried.
+  picture: { src: "/whats-new/2.1/email-banner.jpg", alt: "An Orthodox church with onion domes and crosses rising out of a sea of mist, hills behind it under a pale sky.", width: 960, height: 540 },
+  intro: "Purify 2.1 knows your Church. Here is what is new.",
   points: [
-    // His word, 2026-12-08: "replace the 'Your first week, day by day' part on the email with something
-    // else". The letter goes to readers who have Purify already, past their first week; the drop's point
-    // stays everywhere else (docs/plans/v2.0/drop.json, first-weeks, email false). In its place the 40 new
-    // in Theology, in the note's own line, on the Theology page's four parts with their red tens.
-    {
-      emoji: "☦️",
-      name: "40 new in Theology",
-      text: "Doctrine, Foundations, Heresies and Apologetics each hold ten more.",
-      picture: { src: "/whats-new/2.0/email-theology.jpg", alt: "Theology in Purify: Doctrine, Foundations, Heresies and Apologetics, each marked with ten new studies.", width: 720, height: 500 },
-    },
-    // His word, 2026-12-08: "also add the apostolic lineage of Bartholomew". Its note line went into the
-    // 2.0 note the same day; the picture is two parts of the line's own page in build 111's export, today's
-    // Patriarch and, at its start, St Andrew called by Christ, with the house's down chevron between.
     {
       emoji: "⛪",
-      name: "From Bartholomew back to Christ",
-      text: "Each bishop of Constantinople in turn, back to the Apostle Andrew, whom Christ called.",
-      picture: { src: "/whats-new/2.0/email-lineage.jpg", alt: "The line of the bishops of Constantinople in Purify: Patriarch Bartholomew today at the top, and at its start St Andrew the Apostle, called by Jesus Christ.", width: 720, height: 821 },
+      name: "Your Church",
+      text: "Choose your Church in Settings, one of twenty-four, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.",
+      picture: { src: "/whats-new/2.1/email-church.jpg", alt: "Your Church, in the settings of Purify: the Orthodox Churches by name, each with the calendar it keeps, and none chosen yet.", width: 720, height: 835 },
     },
     {
-      emoji: "📜",
-      name: "The Fathers, made simple",
-      text: "Long notes from the Fathers now start with a short summary in plain words, then their own words. More Fathers too, like St Bede on all of Revelation.",
-      picture: { src: "/whats-new/2.0/email-fathers.jpg", alt: "A note by St Gregory the Theologian on John 1:1, told in a short summary in plain words.", width: 720, height: 930 },
+      emoji: "✉️",
+      name: "Come with me on Sunday",
+      text: "Send a friend an invitation to the Liturgy: a picture with Sunday's date, and a guide to what they will see. It is in Discover, under Find a parish.",
+      picture: { src: "/whats-new/2.1/email-invitation.jpg", alt: "The invitation a friend receives: a small church under a full moon, the words Come with me on Sunday, and the date, Sunday, January 3.", width: 720, height: 900 },
     },
     {
-      emoji: "🔔",
-      name: "One bell for everything",
-      text: "Your orders, news from Purify, and replies and prayers from other readers, all in one place.",
-      picture: { src: "/whats-new/2.0/email-bell.jpg", alt: "The bell in Purify: the 2.0 update pinned at the top, and below it replies, mentions and prayers from other readers.", width: 720, height: 828 },
+      emoji: "📿",
+      name: "The prayer rope",
+      text: "It is back, and free for every reader. Tap anywhere on the screen and the next knot comes to hand, one for every Jesus Prayer, on a rope of thirty-three, fifty or a hundred knots.",
+      picture: { src: "/whats-new/2.1/email-rope.jpg", alt: "The prayer rope in Purify: the Jesus Prayer, the count at 12 of 33, and a rope of black wool down the side of the screen.", width: 720, height: 650 },
     },
     {
-      emoji: "📚",
-      name: "Your books",
-      text: "Every book you started, right where you left off, then the ones you finished. Find it in You, or in Reading under Continue reading.",
-      picture: { src: "/whats-new/2.0/email-books.jpg", alt: "Your books in Purify: the Disputation and the Didache, each with how far it has been read.", width: 720, height: 748 },
+      emoji: "🙏",
+      name: "Prayers in modern English",
+      text: "Every prayer, the Hours and the Akathist can now be prayed in modern English. Choose it in Settings, under Prayers, or keep the traditional words.",
+      picture: { src: "/whats-new/2.1/email-english.jpg", alt: "O Heavenly King in modern English, from the morning prayers.", width: 720, height: 419 },
     },
     {
-      emoji: "🎧",
-      name: "Listen to Purify's own recordings",
-      text: "Hear a text read aloud in Purify's own recording, wherever it has one. The phone's built-in voices are gone.",
-      picture: { src: "/whats-new/2.0/email-listen.jpg", alt: "The first verses of John 1, with the Listen player at the foot of the page.", width: 720, height: 615 },
+      emoji: "☦️",
+      name: "Thirty new saints",
+      text: "The Evangelists Mark and Luke, the Prophets Moses and Isaiah, the Archangel Gabriel, the Elders of Optina and more join the Lives. Eleven of them were asked for by readers.",
+      picture: { src: "/whats-new/2.1/email-saints.jpg", alt: "The new saints in Purify: the Prophets Moses, Isaiah, Jeremiah and Ezekiel, each with an icon and a feast day.", width: 720, height: 650 },
     },
     {
-      emoji: "📖",
-      name: "Two new books",
-      text: "The Didache, the Teaching of the Twelve Apostles, and St John of Damascus's Disputation Between a Saracen and a Christian.",
-      picture: { src: "/whats-new/2.0/email-library.jpg", alt: "New in 2.0 in the reading room: the Disputation Between a Saracen and a Christian, and the Didache.", width: 720, height: 493 },
-    },
-    {
-      emoji: "🎶",
-      name: "Two new chants",
-      text: "Agni Parthene in Greek and The Terrifying Judgement in Serbian, with every word timed as it is sung.",
-      picture: { src: "/whats-new/2.0/email-chant.jpg", alt: "Agni Parthene in Purify: its words in Greek with the English under each line, and the player.", width: 720, height: 1049 },
+      emoji: "📅",
+      name: "The Calendar, redrawn",
+      text: "The month, and with it the day you choose: its saints, its fast and its readings. Moving from day to day is quick, and the fast's marks are clearer.",
+      picture: { src: "/whats-new/2.1/email-calendar.jpg", alt: "The Calendar in Purify: January 2027, with marks for the major feasts, the days of wine and oil and the days without a fast.", width: 720, height: 874 },
     },
   ],
   earlier: null,
-  closing: "The Bible, the saints, the prayers and the calendar are still free.",
+  closing: "The Scriptures, the saints, the prayers and the calendar stay free.",
 };
