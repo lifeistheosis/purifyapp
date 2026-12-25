@@ -13,7 +13,7 @@ Build 116's own files, filmed frame by frame at a phone's size with the processo
 |---|---|---|
 | A page opens with holes, and its parts fade in after it: Prayers' words a second late, "Your rule" later still, a saint's icon in 900 ms, the Bible a line at a time | Entrances written on purpose, one after another, behind the page's own | **A page arrives whole**, in one movement. One rule in `app/globals.css` stills every entrance inside a page, and the hundred lines of timing around them are gone |
 | The tap is not answered: the tab left stays lit until the next page is drawn, and a tapped card does nothing at all | The bar lit the page on the screen, not the one asked for; cards had no answer | The tapped tab lights at the tap. A tapped card or row dims at once and stays so until its page is there (`lib/nav/going.ts`) |
-| Discover's pictures come in two at a time | Asked for as the page opened, and decoded after it | The pictures of the main pages are readied before the tap, and drawn in the page's first frame (`READY_PICTURES`) |
+| Discover's pictures come in two at a time | Asked for as the page opened, and decoded after it | The pictures of the main pages are made ready first of all, half a second after the app has loaded, and drawn in the page's first frame (`READY_PICTURES`) |
 | The first opening of every page is slow | Pages are readied ahead in idle moments, but **the first tap ended it for the visit** | It goes on by itself once the reader has been still for a second and a half (`lib/nav/readyAhead.ts`) |
 | The screen stands dimmed and still | The phone was doing work that changed nothing (below) | That work is gone |
 
@@ -33,28 +33,37 @@ Measured on the way from John 1 to John 2, on Saints and on You, slowed four tim
 5. **Saints drew every saint before it showed any**, some 6,800 elements. A page just asked for draws its first
    eighteen rows and the rest a moment after (`lib/ui/useRowsNow.ts`). The website's page, and a step back, are whole
    from the first draw.
-6. Smaller: how a page arrives is written at its first draw, so it is styled once; the line under the chapter pill
+6. **The apps drew the computer's half of a page**, hidden, each time it opened: 276 of the 518 elements of Prayers, 143
+   of the 295 of Discover, and with every chapter the list of chapters, the toolbar and two marks on each verse. No app
+   shows it at any width. It is left out of the export (`components/platform/NotInApps.tsx`), and the website keeps it.
+7. Smaller: how a page arrives is written at its first draw, so it is styled once; the line under the chapter pill
    counted a chapter's words as it opened; the rope's tile drew a 1,539 px picture 167 px wide.
 
 ## Before and after
 
-One sitting as a person has it: the app opens, the first tap two seconds later, then a page every two and a half
-seconds. From the tap to the page finished (nothing more changes on the screen), slowed four times, the middle of three
-runs of each.
+One sitting as a person has it, on a quiet machine: the app opens, the first tap two seconds later, then a page every
+two and a half seconds. From the tap to the page finished (nothing more changes on the screen), slowed four times, the
+middle of three runs of each.
 
 | Page | Build 116 | Now |
 |---|---|---|
-| Saints | 1,931 ms | 820 ms |
-| Prayers | 1,506 ms | 999 ms |
-| You | 1,064 ms | 649 ms |
-| Settings | 782 ms | 635 ms |
-| Morning prayers | 769 ms | 684 ms |
-| The Bible | 1,161 ms | 1,109 ms |
-| Discover | 903 ms | 924 ms |
+| The next chapter (John 1 to John 2) | 2,381 ms | 643 ms |
+| Saints, from Discover | 1,315 ms | 668 ms |
+| Prayers | 1,214 ms | 799 ms |
+| You | 883 ms | 533 ms |
+| The Bible (John 1) | 936 ms | 934 ms |
+| Discover (the first tap) | 763 ms | 631 ms |
+| Today, again | 693 ms | 564 ms |
+| Morning prayers | 620 ms | 619 ms |
+| Settings | 571 ms | 632 ms |
 
-Discover is the first tap of the sitting, so nothing is ready yet in either; it takes as long and arrives whole, where
-its pictures came in after it. A phone is not this machine slowed four times: the figures say how the two compare, not
-how long his phone takes.
+On build 116 the next chapter gave no sign for two of those seconds, and Saints for one. The very first tap of all,
+five runs of each: Prayers 1,243 and 698 ms, You 1,075 and 694, Discover 699 and 666, the Bible 1,060 and 1,052.
+
+A phone is not this machine slowed four times: the figures say how the two compare, not how long his phone takes. Two
+sets of figures taken earlier the same night were thrown away: the machine was busy with another build, and in one
+Prayers came whole but began to show later than before. Looking for the reason found the two largest savings, the
+computer's half of the page and the pictures made ready last.
 
 ## Left for later, with the reason
 
@@ -70,7 +79,7 @@ Ruled out, measured: the links' own prefetching, the page transition itself, fon
 ## What holds it
 
 `lib/ui/__tests__/arrivesWhole.test.ts`, `pageSwitchCost.test.ts`, `viewportOnce.test.ts`, `useRowsNow.test.ts`,
-`lib/nav/__tests__/readyAhead.test.ts`, and the app walk's section 83 (`scripts/export-walk.mjs`), which opens seven
+`lib/nav/__tests__/readyAhead.test.ts`, `lib/platform/__tests__/notInApps.test.ts`, and the app walk's section 83 (`scripts/export-walk.mjs`), which opens seven
 pages by touch: every check passes now, and build 116 fails 28 of them.
 
 **His to reverse:** the saint's page came in step by step at his own pick of 27 October (the icon, the name, the row,
