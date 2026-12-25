@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-25
 
+- 22:15 · Ven · "when should chats auto compact optimally based off their sectors?" Measured on a real day: one limit of 350k for every section that works, and a fresh chat for the Overseer. It changes his own word of 5 December (1m), so nothing is set: `docs/plans/underseers/README.md`.
 - 22:12 · Ven · "is this the most optimal way of doing things?" Answered: the shape is right, nine Underseers at once is not. The leaner way, for his yes: `docs/plans/underseers/README.md`.
 - 22:02 · Ven · "allow clean animations and will this system be live 24/7?" The visualizer moves now, filmed and measured; how the system would run day and night is in `docs/plans/underseers/README.md`.
 - 21:44 · Ven · A new way of working: one Overseer for the whole project, an "Underseer" for each section (Saint Additions among them), each with its own guardrails and as many chats as it needs, all reporting up. First a visualizer of it. Made the same evening, for his yes: `docs/plans/underseers/README.md`.

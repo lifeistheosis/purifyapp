@@ -71,6 +71,28 @@ Why: agents beside agents use far more and suit code poorly, since its parts dep
 
 What it gives up: he cannot open a helper and talk to it, and fewer things move at the same time.
 
+### When a chat compacts, by section
+
+His question, 2026-12-25: "when should chats auto compact optimally based off their sectors?" **For his yes: it changes his own word** of 2026-12-05, "stop auto compacting at 400k / autocompact at 1m". Today every chat fills to about 900,000 tokens first (`autoCompactWindow` in `.claude/settings.json`).
+
+Measured by replaying the 626 real steps of the overseer's chat on 25 December at ten limits, with each kind of work's own size (what it must read back after a compaction, how fast it fills). Each figure is what the chat reads, against that section's best:
+
+| Section | Best near | At 350k | At today's 900k | Why there |
+|---|---|---|---|---|
+| Overseer, or an Underseer waiting on helpers | 150k | 148% | 148% | It wakes after long pauses, and reads everything at full price each time |
+| Shop, Admin, Suggestions, Company | 300k | 101% | 139% | Short jobs |
+| Theology, Saint Additions | 350k | 100% | 130% | Exact words: a compaction too often puts a quote at risk |
+| Commentaries, Posts | 400k | 102% | 117% | Long texts and pictures fill it fast |
+| Updates | 500k | 102% | 118% | Code is dear to read back |
+
+- **So one limit, 350k, serves every section that works**, within 2% of its best. As set: `"autoCompactWindow": 400000`, since a chat on the newest Opus compacts at 92% of the window less 20,000.
+- **The Overseer starts a fresh chat instead,** each day or at about 200k. After a compaction the overseer's chat still began from about 212,000 tokens (its tools, skills and last messages are kept); a fresh one began from about 29,000. A low limit on that old chat would make it compact over and over, so the limit changes only as the Overseer moves to a fresh chat.
+- **A fresh chat for each job is better than any limit.** The limit is a net under a job that runs long. Long contexts also lose accuracy (https://platform.claude.com/docs/en/build-with-claude/context-windows).
+- **Never in the middle of** a final check, a migration, a push, a quotation or anything with money. Jobs are cut small enough to end first. After one, the rules are read again (`CLAUDE.md`, "Every job"), and a quotation is taken from its file, never from the summary.
+- **Company:** its notes live only in its chat, and each compaction drops detail. They are to be kept somewhere private of his first.
+
+It is a model built on one real day. Look at it again after a week of the new way.
+
 **The fuller way, as first drawn:**
 
 | Level | Who | Does | Tells |
