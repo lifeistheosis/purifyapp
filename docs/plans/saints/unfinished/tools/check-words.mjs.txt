@@ -1,0 +1,57 @@
+// The shape of the ten saints' words in other languages (helpers/TRANSLATE.md): node check-words.mjs <lang> ...
+import fs from "node:fs";
+import path from "node:path";
+const S = "/tmp/claude-0/s/048023322639/scratchpad";
+const W = process.env.ASSEMBLE_W ?? path.join(S, "saints");
+const english = JSON.parse(fs.readFileSync(path.join(S, "helpers/english.json"), "utf8"));
+const ALL = "ar bg de el es fil fr hu id it ka ne pl pt ro ru sr tr uk ur".split(" ");
+const SCRIPT = { ar: "Arabic", ur: "Arabic", bg: "Cyrillic", ru: "Cyrillic", sr: "Cyrillic", uk: "Cyrillic", el: "Greek", ka: "Georgian", ne: "Devanagari" };
+const langs = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
+const digits = (s) => s.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[०-९]/g, (d) => "०१२३४५६७८९".indexOf(d));
+const numbers = (s) => (digits(s).match(/\d+/g) ?? []).map(Number);
+let bad = 0;
+let seen = 0;
+const say = (m) => { bad++; console.log(m); };
+for (const lang of langs) {
+  if (!ALL.includes(lang)) { say(`${lang}: not one of the app's languages`); continue; }
+  const f = path.join(W, "data/pages", `saints.${lang}.json`);
+  if (!fs.existsSync(f)) { say(`${lang}: no file`); continue; }
+  const raw = fs.readFileSync(f, "utf8");
+  let all;
+  try { all = JSON.parse(raw); } catch (e) { say(`${lang}: not JSON: ${e.message}`); continue; }
+  if (raw !== JSON.stringify(all, null, 2) + "\n") say(`${lang}: not written as JSON.stringify(x, null, 2) and a newline`);
+  if (Object.keys(all).join() !== Object.keys(english).join()) say(`${lang}: the saints are ${Object.keys(all)}, the English has ${Object.keys(english)}`);
+  for (const [slug, en] of Object.entries(english)) {
+    const at = `${lang} ${slug}`;
+    const d = all[slug];
+    if (!d) { say(`${at}: missing`); continue; }
+    seen++;
+    if (Object.keys(d).join() !== Object.keys(en).join()) say(`${at}: keys ${Object.keys(d)} but the English has ${Object.keys(en)}`);
+    for (const k of Object.keys(en)) {
+      const v = d[k];
+      if (typeof v !== "string" || !v.trim()) { say(`${at}: ${k} is empty`); continue; }
+      if (v !== v.trim() || /  /.test(v)) say(`${at}: ${k} has stray spaces`);
+      if (/[\u2014\u2013]/.test(v)) say(`${at}: ${k} has a dash (em or en)`);
+      if (/\uFFFD|\\u/.test(v)) say(`${at}: ${k} has a broken letter`);
+      if (v.normalize("NFC") !== v) say(`${at}: ${k} is not in composed letters (NFC)`);
+      if (v === en[k]) say(`${at}: ${k} is still the English`);
+      if (SCRIPT[lang]) {
+        const own = (v.match(new RegExp(`\\p{Script=${SCRIPT[lang]}}`, "gu")) ?? []).length;
+        const latin = (v.match(/\p{Script=Latin}/gu) ?? []).length;
+        if (own < 5 || latin > 0) say(`${at}: ${k} has ${latin} Latin letters, ${own} of its own`);
+      }
+    }
+    if (en.epithet && d.epithet && d.epithet.split(" · ").length !== en.epithet.split(" · ").length) say(`${at}: the epithet has ${d.epithet.split(" · ").length} parts, the English ${en.epithet.split(" · ").length}`);
+    if (d.shortBio) {
+      const have = numbers(d.shortBio);
+      const want = numbers(en.shortBio);
+      for (const n of want) if (!have.includes(n)) say(`${at}: the number ${n} is not in the entry`);
+      const extra = have.filter((n) => !want.includes(n));
+      if (extra.length) console.log(`  look: ${at}: numbers the English has not in figures: ${extra.join(", ")}`);
+      const r = [...d.shortBio].length / [...en.shortBio].length;
+      if (r < 0.55 || r > 1.75) say(`${at}: the entry is ${Math.round(r * 100)}% of the English's length`);
+    }
+  }
+}
+console.log(bad ? `${bad} to mend, in ${seen} entries` : `the shape is right in ${seen} entries`);
+process.exit(bad ? 1 : 0);

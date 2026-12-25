@@ -1,0 +1,13 @@
+// The English that is put into the other languages, from the pieces: node english.mjs   (writes helpers/english.json)
+import fs from "node:fs";
+import path from "node:path";
+const H = process.env.ASSEMBLE_H ?? "/tmp/claude-0/s/048023322639/scratchpad/helpers";
+const src = fs.readFileSync(path.join("/tmp/claude-0/s/048023322639/scratchpad/helpers", "assemble.mjs"), "utf8");
+const ORDER = [...src.slice(src.indexOf("const ORDER"), src.indexOf("];", src.indexOf("const ORDER"))).matchAll(/\["([abc])", "([a-z-]+)"\]/g)].map((m) => [m[1], m[2]]);
+const out = {};
+for (const [who, slug] of ORDER) {
+  const r = JSON.parse(fs.readFileSync(path.join(H, who, `${slug}.json`), "utf8")).registry;
+  out[slug] = { ...(r.byname ? { byname: r.byname } : {}), epithet: r.epithet, shortBio: r.shortBio };
+}
+fs.writeFileSync(path.join(H, "english.json"), JSON.stringify(out, null, 2) + "\n");
+console.log(`${Object.keys(out).length} saints, ${Object.values(out).map((o) => o.shortBio.split(/\s+/).length).join(" ")} words`);

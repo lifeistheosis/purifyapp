@@ -1,0 +1,209 @@
+// The Lives of three of the ten great saints (docs/plans/saints/README.md):
+// St. Olga of Kiev, St. Vladimir of Kiev, Sts. Joachim and Anna.
+//
+// Read by scripts/ingest-witness-lives.mjs, as the months' Lives are: each
+// Life is one work of the saint's, its sections the passages below, in order,
+// each the witness's words as the printed edition gives them, under its book
+// and place. No prose of ours: a section's title names the place in the book,
+// the reader names the witness (`author`), and the citation names the edition.
+
+/** archive.org's scans of each printed volume. */
+const SCAN = {
+  // The item is catalogued under the volume's first study, Frederick W. C.
+  // Lieder's The Don Carlos Theme (pp. 1-73); Cross's Chronicle is the second
+  // (pp. 75-320). Page image n = printed page + 13. No second scan of the 1930
+  // printing was found on archive.org (2026-12-25): the 1953 volume and its
+  // reprints are another, revised edition and were not used.
+  cross: ["doncarlosthemeha0000fred"],
+  // Mary H. Allies's St. John Damascene on Holy Images (London: Thomas Baker,
+  // 1898): the two scans the library's own copy of the three sermons was read
+  // against (december-works.mjs). Page image n of the second = printed page + 15.
+  allies: ["stjohndamasceneo00john", "stjohndamasceneo00alliuoft"],
+  // NPNF II 9: Cornell's copy (1899) and Wellesley's (1908, from the same
+  // plates). The Damascene's own page 85 is page image 458 and 460.
+  npnf209: ["cu31924103070110", "selectlibraryofn09scha"],
+  // The Divine Liturgy of St John Chrysostom, Greek and English (1914): one
+  // scan. A Greek page and the English facing it bear one number: p. 109 is
+  // page images 225 and 226, p. 110 is 227 and 228, p. 155 is 317 and 318.
+  lit1914: ["divineliturgyofs0000orth_k2j5"],
+};
+
+const ED = {
+  // As the app's History cites it (data/history/conversion-of-kievan-rus.json).
+  cross: "tr. S. H. Cross, Harvard Studies and Notes in Philology and Literature 12, 1930",
+  // As the library's own copy of the sermons cites it (december-works.mjs).
+  allies: "tr. Mary H. Allies (St. John Damascene on Holy Images, London: Thomas Baker, 1898)",
+  npnf209: "tr. S. D. F. Salmond (NPNF II 9, 1899)",
+  // As the app's other hymns from the book are cited (St. Spyridon's).
+  lit1914: "The Divine Liturgy of St John Chrysostom, Greek and English (London, 1914)",
+};
+const CROSS_WHOLE =
+  "tr. Samuel H. Cross (The Russian Primary Chronicle, Laurentian Text, in Harvard Studies and Notes in Philology and Literature 12, Cambridge, Mass.: Harvard University Press, 1930), public domain";
+const CROSS_READ =
+  "Typed from the page images of archive.org's one scan of the printing, read line by line, and compared word for word with the scan's text. The translator's footnotes and their marks are left out, with the numbers he sets in brackets for the pages of the Slavonic text; italics are set plain, and the paragraphs are as printed. The references to Scripture in parentheses are the edition's. The years in the section titles are those the edition gives beside the Chronicle's own.";
+const CROSS_METHOD =
+  "**How this was read.** There is no transcription of this printing, and archive.org has one scan of it, so nothing here rests on two copies. Every sentence was typed from the page images (image n is the printed page plus 13), and the tool then compared each word with the scan's own machine text. Each doubt listed below was looked at again on the page image: the page has the word as we have it every time. What this cannot catch is a slip of the reader's that the machine made too.";
+
+const cross = (years, ad, pages, title, text, more = {}) => ({
+  kind: "transcribed",
+  text,
+  scans: SCAN.cross,
+  title,
+  author: "The Russian Primary Chronicle",
+  citation: `The Russian Primary Chronicle, s.a. ${years} (${ad}), ${pages}, ${ED.cross}`,
+  ...more,
+});
+
+const damascene = (title, citation, more) => ({ title, author: "St. John of Damascus", citation, ...more });
+
+/** A hymn of the Church, typed from the page image of the 1914 book. */
+const hymn = (title, place, text) => ({
+  kind: "transcribed",
+  voice: "liturgical",
+  text: [text],
+  scans: SCAN.lit1914,
+  title,
+  citation: `${ED.lit1914}, ${place}`,
+});
+
+export const LIVES = [
+  {
+    saint: "olga-of-kiev",
+    slug: "life-of-olga-of-kiev",
+    title: "The Life of St. Olga of Kiev",
+    subtitle: "From the Russian Primary Chronicle",
+    originalLanguage: "orv",
+    source: `The Russian Primary Chronicle, s.a. 6456-6463 (948-955) and 6477 (969), pp. 168-173, ${CROSS_WHOLE}. ${CROSS_READ} Tsargrad is Constantinople. The Chronicle names the Emperor Tzimiskes, who reigned only from 969; its word is kept. Left out are what it tells of her rule before her baptism, s.a. 6453-6455 (945-947), the Emperor's later message asking for gifts, p. 169, and her son's wars. The page prints "reconcilation", p. 173; it is kept as printed.`,
+    method: CROSS_METHOD,
+    passages: [
+      cross("6456-6463", "948-955", "pp. 168-169", "948-955, her baptism", [
+        "6456–6463 (948–955). Olga went to Greece, and arrived at Tsargrad. The reigning Emperor was named Tzimiskes. Olga came before him, and when he saw that she was very fair of countenance and wise as well, the Emperor wondered at her intellect. He conversed with her and remarked that she was worthy to reign with him in his city. When Olga heard his words, she replied that she was still a pagan, and that if he desired to baptize her, he should perform this function himself; otherwise, she was unwilling to accept baptism. The Emperor, with the assistance of the Patriarch, accordingly baptized her.",
+        "When Olga was enlightened, she rejoiced in soul and body. The Patriarch, who instructed her in the faith, said to her, “Blessed art thou among the women of Rus, for thou hast loved the light, and quit the darkness. The sons of Rus shall bless thee to the last generation of thy descendants.” He taught her the doctrine of the church, and instructed her in prayer and fasting, in almsgiving, and in the maintenance of chastity. She bowed her head, and like a sponge absorbing water, she eagerly drank in his teachings. The princess bowed before the Patriarch, saying, “Through thy prayers, Holy Father, may I be preserved from the crafts and assaults of the devil!” At her baptism she was christened Helena, after the ancient Empress, mother of Constantine the Great. The Patriarch then blessed her and dismissed her.",
+        "After her baptism, the Emperor summoned Olga and made known to her that he wished her to become his wife. But she replied, “How can you marry me, after yourself baptizing me and calling me your daughter? For among Christians that is unlawful, as you yourself must know.” Then the Emperor said, “Olga, you have outwitted me.” He gave her many gifts of gold, silver, silks, and various vases, and dismissed her, still calling her his daughter.",
+        "Since Olga was anxious to return home, she went to the Patriarch to request his benediction for the homeward journey, and said to him, “My people and my son are heathen. May God protect me from all evil!” The Patriarch replied, “Child of the faith, thou hast been baptized in Christ and hast put on Christ. Christ shall therefore save thee. Even as he saved Enoch in the early ages and Noah in the Ark, even as he saved Abraham from Abimelech, Lot from the Sodomites, Moses from Pharaoh, David from Saul, the Three Children from the fiery furnace, and Daniel from the wild beasts, he will preserve thee likewise from the devil and his snares.” So the Patriarch blessed her, and she returned in peace to her own country, and arrived in Kiev.",
+        "Thus it was when the Queen of Ethiopia came to Solomon, wishing to hear his words of wisdom, and beheld much wisdom and many wonders. Even so, the sainted Olga sought the blessed wisdom of God. But the Queen sought human wisdom, while Olga sought divine wisdom. For those who seek for wisdom shall find it. “Wisdom is celebrated in the places of concourse, she lifteth up her voice in the streets; she crieth at the entrance to the walls, at the gates of cities she uttereth speech. For as many years as the just cleave to wisdom, they shall not be ashamed.” (Prov. i, 20–22.)",
+        "From her youth up, the sainted Olga always sought wisdom in this world, and she found a pearl of great price, which is Christ. For Solomon has said, “The accomplished desire of the faithful is sweet to the soul,” (Prov. xiii, 19); and, “Incline thine heart to wisdom; I love them that love me, and those that seek me shall find me.” (Ibid., xi, 2.) And the Lord said, “He who cometh to me I will not cast out.” (John, vi, 38.)",
+      ]),
+      cross("6456-6463", "948-955", "p. 170", "948-955, her son", [
+        "Now Olga dwelt with her son Svyatoslav, and she urged him to be baptized, but he would not listen to her suggestion, though when any man wished to be baptized, he was not hindered, but only mocked. For to the infidels, the Christian faith is foolishness. They do not comprehend it, because they walk in darkness and do not see the glory of God. Their hearts are hardened, and they can neither hear with their ears nor see with their eyes. For Solomon has said, “The deeds of the unrighteous are far from wisdom. Inasmuch as I have called you, and ye heard me not, I sharpened my words, and ye understood not. But ye have set at nought all my counsel, and would have none of my reproach. For they have hated knowledge, and the fear of Jehovah they have not chosen. They would none of my counsel, but despised all my reproof.” (Prov. i, 24–31.)",
+        "Olga remarked oftentimes, “My son, I have learned to know God, and am glad for it. If you know him, you too will rejoice.” But he did not heed her exhortation, answering, “How shall I alone accept another faith? My followers will laugh at that.” But his mother replied, “If you are converted, all your subjects will perforce follow your example.” Svyatoslav did not heed his mother, but followed heathen usages, for he did not know that whoever does not obey his mother shall come to distress. For it is written, “Whosoever heedeth not his father or his mother shall suffer death.” (Exod. xxi, 17.) But he was incensed at his mother for this reason. As Solomon has said, “He that correcteth the unrighteous getteth to himself reviling, and he that reproveth a wicked man getteth himself a blot. Rebuke not the evil, lest he hate thee.” (Prov. ix, 7–8.) For rebuke addressed to evildoers provokes offence.",
+        "But notwithstanding, Olga loved her son Svyatoslav, and said, “So be the will of God. If God wishes to have pity upon my kin and upon the land of Rus, let him lead my son’s heart to return to God, even as God has granted me to do.” Thus saying, she prayed night and day for her son and for the people, while she brought him up to manhood and adult age.",
+      ]),
+      cross("6477", "969", "pp. 172-173", "969, her repose", [
+        "6477 (969). Svyatoslav announced to his mother and his boyars, “I do not care to remain in Kiev, but should prefer to live in Pereyaslavetz on the Danube, since that is the centre of my realm, where all riches are concentrated: gold, silks, wine, and various fruits from Greece, silver and horses from Hungary and Bohemia, and from Rus furs, wax, honey, and slaves.” But Olga made reply, “You behold me in my weakness. Why do you desire to depart from me?” For she was already in precarious health. She thus remonstrated with him and begged him first to bury her and then to go wheresoever he would. Three days later Olga died. Her son wept for her with great mourning, as did likewise her grandsons and all the people. They thus carried her out, and buried her in her tomb. Olga had given command not to hold a funeral feast for her, for she had a priest who performed the last rites over the sainted Princess.",
+      ]),
+      cross("6477", "969", "p. 173", "969, the praise of her", [
+        "Olga was the precursor of the Christian land, even as the dayspring precedes the sun and as the dawn precedes the day. For she shone like the moon by night, and she was radiant among the infidels like a pearl in the mire, since the people were soiled, and not yet purified of their sin by holy baptism. But she herself was cleansed by this sacred purification. She put off the sinful garments of the old Adam, and was clad in the new Adam, which is Christ. Thus we say to her, “Rejoice in the Russes’ knowledge of God,” for we were the first fruits of their reconcilation with Him.",
+        "She was the first from Rus to enter the kingdom of God, and the sons of Rus thus praise her as their leader, for since her death she has interceded with God in their behalf. The souls of the righteous do not perish. As Solomon has said, “The nations rejoice in the praise of the righteous, for his memory is eternal, since it is acknowledged by God and men.” (Prov. xxix, 2; Wisdom, iii, 4.) For all men glorify her, as they behold her lying there in the body for many years. As the prophet has said, “I will glorify them that glorify me.” (I Sam. ii, 30.) Of such persons David also said, “The righteous shall be had in everlasting remembrance, he shall not be afraid of evil tidings. His heart is fixed, trusting in Jehovah, his heart is fixed, and will not be moved.” (Ps. cxii, 7–8.) And Solomon said, “The righteous live forever, and they have reward from God and grace from the Most High. Therefore shall they receive the kingdom of beauty, and the crown of goodness from the hand of the Lord. With his right hand will he cover them, and with his arm will he protect them.” (Wis. v, 16–17.) For he protected the sainted Olga from the devil, our adversary and our foe.",
+      ]),
+    ],
+  },
+  {
+    saint: "vladimir-of-kiev",
+    slug: "life-of-vladimir-of-kiev",
+    title: "The Life of St. Vladimir of Kiev",
+    subtitle: "From the Russian Primary Chronicle",
+    originalLanguage: "orv",
+    source: `The Russian Primary Chronicle, s.a. 6495-6497 (987-989), 6502-6504 (994-996) and 6523 (1015), pp. 199-214, ${CROSS_WHOLE}. ${CROSS_READ} The first section begins inside the envoys' speech, where they come to the Greeks, so the mark that opens the speech on the page is not here; their words on the worship of other peoples are left out. Left out too are the creed and the teaching given him after his baptism, pp. 201-204, the casting down of the idols, p. 204, and what follows the alms, p. 210. Kherson is the Greek city in the Crimea, and the feast of the Assumption is the Dormition. The praise was written before the Church had appointed his feast. The page prints "whoseover", p. 209; it is kept as printed.`,
+    method: CROSS_METHOD,
+    passages: [
+      cross("6495", "987", "p. 199", "987, the envoys", [
+        "Then we went on to Greece, and the Greeks led us to the edifices where they worship their God, and we knew not whether we were in heaven or on earth. For on earth there is no such splendor or such beauty, and we are at a loss how to describe it. We only know that God dwells there among men, and their service is fairer than the ceremonies of other nations. For we cannot forget that beauty. Every man, after tasting something sweet, is afterward unwilling to accept that which is bitter, and therefore we cannot dwell longer here.” Then the vassals spoke and said, “If the Greek faith were evil, it would not have been adopted by your grandmother Olga, who was wiser than all other men.” Vladimir then inquired where they should all accept baptism, and they replied that the decision rested with him.",
+      ]),
+      cross("6496", "988", "pp. 199-201", "988, Kherson", [
+        "After a year had passed, in 6496 (988), Vladimir marched with an armed force against Kherson, a Greek city, and the people of Kherson barricaded themselves therein. Vladimir halted at the farther side of the city beside the bay, a bowshot from the town, and the inhabitants resisted energetically while Vladimir besieged the town. Eventually, however, they became exhausted, and Vladimir warned them that if they did not surrender, he would remain on the spot for three years. When they failed to heed this threat, Vladimir marshaled his troops and ordered the construction of an earthwork in the direction of the city. While this work was under construction, the inhabitants dug a tunnel under the city-wall, stole the heaped-up earth, and carried it into the city, where they piled it up in the centre of the town. But the soldiers kept on building, and Vladimir persisted. Then a man of Kherson, Anastasius by name, shot into the Russ camp an arrow on which he had written, “There are springs behind you to the east, from which water flows in pipes. Dig down and cut them off.” When Vladimir received this information, he raised his eyes to heaven and vowed that if this hope was realized, he would be baptized. He gave orders straightway to dig down above the pipes, and the water-supply was thus cut off. The inhabitants were accordingly overcome by thirst, and surrendered.",
+        "Vladimir and his retinue entered the city, and he sent messages to the Emperors Basil and Constantine, saying, “Behold, I have captured your glorious city. I have also heard that you have an unwedded sister. Unless you give her to me to wife, I shall deal with your own city as I have with Kherson.” When the Emperors heard this message, they were troubled, and replied, “It is not meet for Christians to give in marriage to pagans. If you are baptized, you shall have her to wife, inherit the kingdom of God, and be our companion in the faith. Unless you do so, however, we cannot give you our sister in marriage.” When Vladimir learned their response, he directed the envoys of the Emperors to report to the latter that he was willing to accept baptism, having already given some study to their religion, and that the Greek faith and ritual, as described by the emissaries sent to examine it, had pleased him well. When the Emperors heard this report, they rejoiced, and persuaded their sister Anna to consent to the match. They then requested Vladimir to submit to baptism before they should send their sister to him, but Vladimir desired that the princess should herself bring priests to baptize him. The Emperors complied with his request, and sent forth their sister, accompanied by some dignitaries and priests. Anna, however, departed with reluctance. “It is as if I were setting out into captivity,” she lamented; “better were it for me to die here.” But her brothers protested, “Through your agency God turns the land of Rus to repentance, and you will relieve Greece from the danger of grievous war. Do you not see how much evil the Russes have already brought upon the Greeks? If you do not set out, they may bring on us the same misfortunes.” It was thus that they overcame her hesitation only with great difficulty. The Princess embarked upon a ship, and after tearfully embracing her kinsfolk, she set forth across the sea and arrived at Kherson. The natives came forth to greet her, and conducted her into the city, where they settled her in the palace.",
+        "By divine agency, Vladimir was suffering at that moment from a disease of the eyes, and could see nothing, being in great distress. The Princess declared to him that if he desired to be relieved of this disease, he should be baptized with all speed, otherwise it could not be cured. When Vladimir heard her message, he said, “If this proves true, then of a surety is the God of the Christians great,” and gave order that he should be baptized. The Bishop of Kherson, together with the Princess’s priests, after announcing the tidings, baptized Vladimir, and as the Bishop laid his hand upon him, he straightway received his sight. Upon experiencing this miraculous cure, Vladimir glorified God, saying, “I have now perceived the one true God.” When his followers beheld this miracle, many of them were also baptized.",
+        "Vladimir was baptized in the Church of St Basil, which stands at Kherson upon a square in the centre of the city, where the Khersonians trade. The palace of Vladimir stands beside this church to this day, and the palace of the Princess is behind the altar. After his baptism, Vladimir took the Princess in marriage. Those who do not know the truth say he was baptized in Kiev, while others assert this event took place in Vasiliev, while still others mention other places.",
+      ]),
+      cross("6496", "988", "pp. 204-205", "988, Kiev", [
+        "Thereafter Vladimir sent heralds throughout the whole city to proclaim that if any inhabitant, rich or poor, did not betake himself to the river, he would risk the Prince’s displeasure. When the people heard these words, they wept for joy, and exclaimed in their enthusiasm, “If this were not good, the Prince and his boyars would not have accepted it.” On the morrow, the Prince went forth to the Dnieper with the priests of the Princess and those from Kherson, and a countless multitude assembled. They all went into the water: some stood up to their necks, others to their breasts, the younger near the bank, some of them holding children in their arms, while the adults waded farther out. The priests stood by and offered prayers. There was joy in heaven and upon earth to behold so many souls saved. But the devil groaned, lamenting, “Woe is me! how am I driven out hence! For I thought to have my dwelling-place here, since the apostolic teachings do not abide in this land. Nor did this people know God, but I rejoiced in the service they rendered unto me. But now I am vanquished by the ignorant, not by apostles and martyrs, and my reign in these regions is at an end.”",
+        "When the people were baptized, they returned each to his own abode. Vladimir, rejoicing that he and his subjects now knew God himself, looked up to heaven and said, “Oh God, who hast created heaven and earth, look down, I beseech thee, on this thy new people, and grant them, oh Lord, to know thee as the true God, even as the other Christian nations have known thee. Confirm in them the true and inalterable faith, and aid me, oh Lord, against the hostile adversary, so that, hoping in thee and in thy might, I may overcome his malice.” Having spoken thus, he ordained that churches should be built and established where pagan idols had previously stood. He thus founded the Church of St Basil on the hill where the idol of Perun and the other images had been set, and where the Prince and the people had offered their sacrifices. He began to found churches and to assign priests throughout the cities, and to invite the people to accept baptism in all the cities and towns.",
+      ]),
+      cross("6497", "989", "p. 207", "989, his church", [
+        "6497 (989). After these events, Vladimir lived in the Christian faith. With the intention of building a church dedicated to the Holy Virgin, he sent and imported artisans from Greece. After he had begun to build, and the structure was completed, he adorned it with images, and entrusted it to Anastasius of Kherson. He appointed Khersonian priests to serve in it, and bestowed upon this church all the images, vessels, and crosses which he had taken in that city.",
+      ]),
+      cross("6502-6504", "994-996", "pp. 209-210", "994-996, his alms", [
+        "6502–6504 (994–996). Vladimir, upon seeing his church completed, entered it and prayed to God, saying, “Lord God! Look down from heaven, behold and visit thy vineyard, and perfect what thy right hand has begun. Make these new people, whose heart thou hast turned unto wisdom, to know thee as the true God. Look upon this thy church which I, thine unworthy servant, have builded in the name of the Ever-Virgin Mother of God who bore thee. Through the intercession of the Immaculate Virgin, hear the supplication of whoseover shall pray in this church.” After he had offered this prayer, he added, “I bestow upon this church of the Holy Virgin a tithe of my property and of my cities.” Then he wrote out a donation and deposited it in the church, declaring, “If anyone violates this promise, may he be accursed.” So he gave the tithe to Anastasius of Kherson, and made a great festival on that day for the boyars and elders of the people, distributing also much largess to the poor.",
+        "Then the Pechenegs came to Vasiliev, and Vladimir went forth against them with a small company. When the troops met, he could not withstand the enemy, so he fled, and took position under a bridge, where he concealed himself with difficulty from the foe. Then the Prince vowed to build a church of the Sacred Transfiguration in Vasilievo, for it was upon the day of the Lord’s Transfiguration that this battle took place. After he had thus escaped, Vladimir founded the church, and made ready a great festival, for which he caused to be brewed three hundred kettles of mead. He summoned his boyars, his lieutenants, the elders throughout the cities, and many other people, and distributed to the poor the sum of three hundred grivni. When the Prince had thus celebrated for eight days, he returned to Kiev on the feast of the Assumption of the Holy Mother of God. There also he held a great festival, and gathered together a countless multitude of people.",
+        "When he saw that the people were Christians, he rejoiced in soul and body, and celebrated likewise every year. For he loved the words of the Scriptures, and on one occasion he had heard read in the Gospel, “Blessed are the merciful, for they shall obtain mercy” (Matt. v, 7); and further, “Lay not up for yourselves treasures upon earth, where moth corrupts and thieves steal; but lay up for yourselves treasures in heaven, where neither moth corrupts nor thieves steal.” (Ibid. vi, 19.) And David said, “Blessed is he that considereth the poor.” (Ps. xli, 1.) Vladimir listened also to the words of Solomon: “He that giveth unto the poor lendeth unto the Lord.” (Prov. xix, 17.) When he heard these words, he invited each beggar and poor man to come to the Prince’s palace and receive whatever he needed, both food and drink, and marten-skins from the treasury.",
+        "With the thought that the weak and the sick could not easily reach his palace, he arranged that wagons should be brought in, and after having them loaded with bread, meat, fish, various fruits, mead in casks, and kvass, he ordered them driven out through the city. The drivers were under instruction to call out, “Where is there a poor man or a beggar who cannot walk?” To such they distributed according to their necessities.",
+      ]),
+      cross("6523", "1015", "pp. 212-213", "1015, his repose", [
+        "6523 (1015). While Vladimir was desirous of attacking Yaroslav, the latter sent overseas and imported Varangian reinforcements, since he feared his father’s advance. But God will not give the devil any satisfaction. For when Vladimir fell ill, Boris was with him at the time. Since the Pechenegs were attacking the Russes, he sent Boris out against them, for he himself was very sick, and of this illness he died on July 15. Now he died at Berestovoye, but his death was kept secret, for Svyatopolk was in Kiev. But at night his companions took up the flooring between two rooms, and after wrapping the body in a rug, they let it down to the earth with ropes. After they had placed it upon a sledge, they took it away and buried it in the Church of the Virgin that Vladimir himself had built.",
+        "When the people heard of this, they assembled in multitudes and mourned him, the boyars as the defender of their country, the poor as their protector and benefactor. They laid him in a marble coffin, and preserved the body of the blessed Prince amid their mourning.",
+      ]),
+      cross("6523", "1015", "pp. 213-214", "1015, the praise of him", [
+        "He is the new Constantine of mighty Rome, who baptized himself and his subjects; for the Prince of Rus imitated the acts of Constantine himself. Even if he was formerly given to evil lusts, he afterward consecrated himself to repentance, according to the teaching of the Apostle that “when sin increases, there grace abounds the more.” (Rom. v, 20.) Even if he had previously committed other crimes in his ignorance, he subsequently distinguished himself in repentance and almsgiving. As it is written, “As I shall find you, so shall I judge you.” (Wis. xi, 17.) Thus the Prophet says, “As I the Lord Adonai live, I desire not the death of a sinner, but rather that he shall turn from his way and live; turn in repentance from your wicked way.” (Ezek. xxxiii, 11.) For many of those who act justly and live in righteousness turn from the virtuous road to death and are destroyed; while others live unrighteously, yet are admonished before their deaths, and atone for their sins through laudable repentance.",
+        "Thus the Prophet says, “The righteousness of the righteous shall not save him in the day of his transgression. When I say to the righteous man, ‘Thou shalt live,’ if he trust to his righteousness and commit iniquity, all his righteousness shall not be remembered, and he shall die in the iniquity that he hath committed. And when I say to the wicked, ‘Thou shalt die the death,’ if he turn from his sin and perform equity and justice, restore his pledge, and give back what he hath stolen, then all his sins that he hath committed shall not be remembered, because he performed equity and justice, and in them shall he live. I shall judge each of you according to his way, oh house of Israel.” (Ezek. xxxiii, 12–16, 20.)",
+        "Vladimir died in the orthodox faith. He effaced his sins by repentance and by almsgiving, which is better than all things else. For the Lord says, “I desire alms, and not a sacrifice.” (Matt. ix, 13.) Alms are better and more exalted than all other things, since they lead us into the presence of God, even to heaven itself; as the angel said to Cornelius, “Thy prayers and thy almsgivings are remembered before God.” (Acts, x, 4.)",
+        "It is indeed marvelous what benefits Vladimir conferred upon the land of Rus by its conversion. But we, though Christians, do not render him honor in proportion to this benefaction. For if he had not converted us, we should now be a prey to the crafts of the devil, even as our ancestors perished. If we had been zealous for him, and had offered our prayers to God in his behalf upon the day of his death, then God, beholding our zeal, would have glorified him. It is fitting for us to pray God for his sake, inasmuch as through him we have come to know God. But may God grant thee according to thy heart’s desire and fulfill all thy requests, giving thee the kingdom of heaven which thou didst desire! May God confer upon thee the crown among the righteous, happiness in paradisial sustenance, and association with Abraham and the other patriarchs! As Solomon said, “When a righteous man dieth, his hope is not lost.” (Prov. xi, 7.) The people of Rus, mindful of their holy baptism, hold this Prince in pious memory, and glorify God in prayers and hymns and psalms, singing to God as his new people, enlightened by his Holy Spirit, maintaining the hope of our great God and of our Savior Jesus Christ, that He will give each one of us joy ineffable according to his labors. And may such be the lot of all Christians!",
+      ]),
+    ],
+  },
+  {
+    // A Father's words and not the apocryphal Protevangelium. The Orthodox
+    // Church does not hold the Latin teaching of an immaculate conception, and
+    // no sentence given here speaks of how their daughter was conceived.
+    saint: "joachim-and-anna",
+    slug: "life-of-joachim-and-anna",
+    title: "The Life of Sts. Joachim and Anna",
+    subtitle: "From St. John of Damascus",
+    originalLanguage: "grc",
+    source: `St. John of Damascus, Sermon I on the Dormition, ${ED.allies}, pp. 154-157, and An Exact Exposition of the Orthodox Faith IV.14, ${ED.npnf209}, p. 85; the hymns from The Divine Liturgy of St John Chrysostom: The Greek Text with a Rendering in English (London: Williams & Norgate, 1914); public domain. Given is what St. John says of the two and of the birth of their daughter. Left out are what follows in the sermon, on her betrothal and the Annunciation, and in the chapter the line of Joseph, which stands between the two passages, and what follows on her own life. Project Gutenberg's transcription of the sermon (ebook 49917) and CCEL's of the chapter were read word for word against two archive.org scans of each printing; the hymns were typed from the page images of the one scan there is, and every word read there. The translators' footnotes and their marks are left out, and italics are set plain. The English of 1898 writes Anne for Anna. The book of 1914 calls the apolytikion the Dismissal Hymn and the kontakion the Collect; in the kontakion of September 9 "the most holy Child" is their daughter, in its Greek "the all-pure one".`,
+    method:
+      "**How this was read.** The passage of the sermon is cut from Project Gutenberg's transcription and the two of the chapter from CCEL's, and each is compared below with two scans of its printing; the printed pages were looked at too (Allies, pp. 154 to 157; NPNF II 9, the Damascene's p. 85, in both scans). All three are the same words as the library's own copies of the two works (`data/saints/john-of-damascus/sermons-on-the-dormition.json` and `exact-exposition-of-the-orthodox-faith.json`). The four hymns were typed from the page images of the one scan of the 1914 book, with the Greek beside them.",
+    passages: [
+      damascene("The parents of Mary", `St. John of Damascus, Sermon I on the Dormition, ${ED.allies}, pp. 154-157`, {
+        vol: "gutenberg:49917",
+        from: "Joachim and Anne were the parents of Mary.",
+        to: "In the fulness of time, as the divine apostle says",
+        paras: [0, 1],
+        endAfter: "withdrawn from frivolous society.",
+        scans: SCAN.allies,
+        expect: 2,
+      }),
+      damascene("Of the line of David", `St. John of Damascus, An Exact Exposition of the Orthodox Faith IV.14, ${ED.npnf209}, p. 85`, {
+        vol: "npnf209",
+        from: "Born then of the line of Nathan, the son of David, Levi begat Melchi",
+        to: "Joachim then [2448] took to wife",
+        // CCEL leaves the caret of a note's mark in the text ("God ^[2446] .").
+        endAfter: "Joachim begat the holy Mother of God ^.",
+        fix: [["Mother of God ^.", "Mother of God."]],
+        scans: SCAN.npnf209,
+        expect: 1,
+      }),
+      // It ends before "Further, Joachim was born in the house of the
+      // Probatica, and was brought up to the temple": the Greek says it of the
+      // Mother of God, born in Joachim's house there and brought to the temple.
+      damascene("Anna's prayer", `St. John of Damascus, An Exact Exposition of the Orthodox Faith IV.14, ${ED.npnf209}, p. 85`, {
+        vol: "npnf209",
+        from: "Joachim then [2448] took to wife",
+        to: "Moreover, since the enemy of our salvation was keeping a watchful eye",
+        endAfter: "in becoming the Mother of the Creator).",
+        scans: SCAN.npnf209,
+        expect: 1,
+      }),
+      hymn(
+        "Apolytikion, September 9",
+        "p. 109, the Dismissal Hymn for September 9",
+        "We celebrate, O Lord, the memory of Thy just and blessed forefathers, and through them we implore Thee: Save our souls.",
+      ),
+      hymn(
+        "Kontakion, September 9",
+        "pp. 109-110, the Collect (kontakion) for September 9",
+        "Now Anna rejoices that she is set free from the bonds of her barrenness, and she nourishes the most holy Child. She calls together all people to praise Him, Who from her womb gave to mortals the only Virgin Mother.",
+      ),
+      hymn(
+        "Apolytikion, July 25",
+        "p. 155, the Dismissal Hymn for July 25",
+        "Thou, O holy Anne, didst bear the bearer of Life, the pure mother of God. Wherefore now, that by Heaven’s decree, rejoicing in glory, thou hast gone over to where the blessed dwell, thou dost entreat for mercy for transgressions unto those who with desire honour thee, O blessed Saint.",
+      ),
+      hymn(
+        "Kontakion, July 25",
+        "p. 155, the Collect (kontakion) for July 25",
+        "Let us celebrate the memory of the ancestors of Christ, and faithfully entreat their help, that all may be delivered from all tribulation, who cry: God be with us, Thou Who dost glorify according to Thy good pleasure.",
+      ),
+    ],
+  },
+];

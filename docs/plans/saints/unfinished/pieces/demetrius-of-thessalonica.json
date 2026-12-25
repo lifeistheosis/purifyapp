@@ -1,0 +1,147 @@
+{
+  "registry": {
+    "slug": "demetrius-of-thessalonica",
+    "name": "St. Demetrius of Thessalonica",
+    "epithet": "Great-martyr · The Myrrh-streaming",
+    "reposed": "c. 306 (Thessalonica)",
+    "feastDays": [
+      "October 26"
+    ],
+    "pronoun": "his",
+    "shortBio": "A Christian of Thessalonica who, as the Church tells it, taught the faith openly and was imprisoned when the emperor Maximian Galerius came to the city. The young Nestor, with his blessing, overcame the emperor's champion, Lyaeus, in the arena; for this Nestor was put to death, and soldiers ran Demetrius through with spears in his prison, about 306. A church was built over his grave, and from the fragrant myrrh found at it he is called the Myrrh-streaming.",
+    "entrySource": "The Orthodox Church in America, Lives of the Saints, October 26 (Demetrios the Myrrh-gusher of Thessaloniki), whose facts are theirs and the words ours; Hapgood, Service Book (1906), pp. 342 and 608-609; Baring-Gould, The Lives of the Saints XI (1898), October 8",
+    "life": [],
+    "works": [
+      {
+        "slug": "martyrdom-of-demetrius",
+        "title": "The Martyrdom of St. Demetrius",
+        "subtitle": "As Baring-Gould and Hapgood tell it, with his hymn",
+        "year": "1898 and 1906",
+        "blurb": "Baring-Gould's account of the martyr of Thessalonica, from the oldest of his Passions; Isabel Hapgood's note on him and St. Nestor; and the Church's hymn to him. In the public-domain English of 1898 and 1906.",
+        "topics": [
+          "Martyrdom",
+          "Persecution",
+          "Hymnography"
+        ]
+      }
+    ]
+  },
+  "calendar": [
+    {
+      "day": "10-26",
+      "name": "Great-martyr Demetrius the Myrrh-Streaming"
+    }
+  ],
+  "groups": [
+    "martyrs",
+    "wonderworkers"
+  ],
+  "knownForms": [
+    "Demetrius of Thessaloniki",
+    "Demetrios of Thessaloniki",
+    "Demetrios of Thessalonica",
+    "Demetrius of Salonica",
+    "Demetrius the Myrrh-streaming",
+    "Demetrius the Myrrh-gusher",
+    "Demetrios the Myrrh-gusher"
+  ],
+  "typedForms": [
+    "Dimitrios of Thessaloniki",
+    "Dimitri of Thessaloniki",
+    "Dimitri of Salonika",
+    "Dmitri of Thessalonica",
+    "Dmitry of Thessalonica",
+    "Demetrius the Great Martyr",
+    "Demetrius the Myrrh-bearer",
+    "Demetrios Myrovlitis",
+    "Dimitrie Izvoratorul de Mir",
+    "Dimitar Solunski",
+    "Dimitrije Solunski"
+  ],
+  "authorMeta": {
+    "traditions": [
+      "greek"
+    ],
+    "era": "early"
+  },
+  "entries": [
+    {
+      "work": "martyrdom-of-demetrius",
+      "by": null,
+      "about": "demetrius-of-thessalonica",
+      "form": "life",
+      "scope": "selections"
+    }
+  ],
+  "hymns": [
+    {
+      "work": "martyrdom-of-demetrius",
+      "section": 3
+    }
+  ],
+  "links": {
+    "history": [
+      "great-persecution"
+    ],
+    "councils": [],
+    "disciples": [],
+    "namedIn": [
+      "lib/saints/saints.ts:5721 (St. Lupus's epithet, \"Servant of St. Demetrius\")",
+      "lib/saints/saints.ts:5726 (St. Lupus's entry, \"St. Demetrius of Thessaloniki\")",
+      "lib/saints/saints.ts:5728 (St. Lupus's life, \"Demetrius, deacon and later patron of Thessaloniki\")",
+      "data/calendar/daily-saints.json:2153 (August 23, the note on St. Lupus)",
+      "data/calendar/daily-saints.json:2874 (October 27, the note on the Martyr Nestor, who has no page)",
+      "data/calendar/official-readings.json:32 and 397 (the Epistle and Gospel of his day, 2026-10-26 and 2027-10-26)"
+    ]
+  },
+  "facts": [
+    {
+      "says": "A Christian of Thessalonica who, as the Church tells it, taught the faith openly",
+      "source": "The Orthodox Church in America, Lives of the Saints, October 26",
+      "where": "https://www.oca.org/saints/lives/2027/10/26/103059-holy-glorious-demetrios-the-myrrh-gusher-of-thessaloniki",
+      "words": "Instead of persecuting and executing Christians, he began to teach the Christian Faith openly to the inhabitants of the city"
+    },
+    {
+      "says": "and was imprisoned when the emperor Maximian Galerius came to the city.",
+      "source": "The Orthodox Church in America, Lives of the Saints, October 26",
+      "where": "the same page; Baring-Gould XI, p. 165 (archive.org TheLivesOfTheSaintsV11, image n201), \"Maximianus Galerius was at Thessalonica about the year 306\"",
+      "words": "When the Emperor came into the city, he summoned Demetrios, who boldly confessed himself a Christian ... Maximian ordered Demetrios to be thrown into prison."
+    },
+    {
+      "says": "The young Nestor, with his blessing, overcame the emperor's champion, Lyaeus, in the arena",
+      "source": "The Orthodox Church in America, Lives of the Saints, October 26; Hapgood, Service Book (1906), note 4, pp. 608-609, and the hymn, p. 342",
+      "where": "the same page; archive.org servicebookofhol00orth_1, images n383, n649, n650",
+      "words": "OCA: \"With the blessing and prayers of Saint Demetrios, Nestor defeated the fierce German\". Hapgood: \"Nestor was a young Christian of Thessalonica who visited St. Demetrius in prison ... to receive his blessing\". Baring-Gould, p. 166: \"Lyæus stood forth in the arena\"."
+    },
+    {
+      "says": "for this Nestor was put to death, and soldiers ran Demetrius through with spears in his prison, about 306.",
+      "source": "The Orthodox Church in America, Lives of the Saints, October 26",
+      "where": "the same page; the year also in the Russian calendar for October 26 (https://days.pravoslavie.ru/Days/20271026.html, saved in cal/ru/10-26.html, \"Вмч. Димитрия Солунского (ок. 306)\") and in Baring-Gould XI, p. 165 (\"ABOUT A.D. 306\")",
+      "words": "The enraged commander ordered the execution of the holy Martyr Nestor (October 27) and sent a guard to the prison to kill Saint Demetrios. At dawn on October 26, 306 soldiers appeared in the Saint's underground prison and ran him through with lances."
+    },
+    {
+      "says": "A church was built over his grave",
+      "source": "The Orthodox Church in America, Lives of the Saints, October 26",
+      "where": "the same page; Baring-Gould XI, p. 166, says the same of Leontius, prefect of Illyria",
+      "words": "During the reign of Saint Constantine (306-337), a church was built over the grave of Saint Demetrios."
+    },
+    {
+      "says": "and from the fragrant myrrh found at it he is called the Myrrh-streaming. Epithet: Great-martyr, The Myrrh-streaming.",
+      "source": "The Orthodox Church in America, Lives of the Saints, October 26; the wording \"Myrrh-Streaming\" is the app's calendar's own; \"Great Martyr\" also in Hapgood, Service Book (1906), p. 73",
+      "where": "the same page; data/calendar/daily-saints.json, 10-26; archive.org servicebookofhol00orth_1, image n114",
+      "words": "Since the seventh century a miraculous flow of fragrant myrrh has been found beneath the crypt of the Great Martyr Demetrios, so he is called \"the Myrrh-gusher.\" Hapgood, p. 73: \"of the holy Great Martyrs Demetrius, George, Theodore of Tyre\"."
+    }
+  ],
+  "disagreements": [
+    "His rank. The OCA's Life, after St. Symeon Metaphrastes, makes him proconsul of the district of Thessalonica, son of the proconsul before him. Baring-Gould, who follows the oldest Passion, calls him only \"a Christian\". The app's own page of St. Lupus (lib/saints/saints.ts:5728) calls him a deacon, which neither says. The entry gives no rank.",
+    "His city. The Church's Lives and calendars, and the Passions as Baring-Gould and Delehaye retell them, say Thessalonica. Delehaye (Les légendes grecques des saints militaires, 1909, pp. 107-108, archive.org leslgendesgrec00dele, read in the scan's text) says that the oldest martyrologies do not know a Demetrius of Thessalonica but name, on April 9, a Demetrius at Sirmium (the Syriac), \"Demetri diaconi\", the deacon Demetrius (the Hieronymian), and asks whether his veneration came from there. That is where a \"deacon\" comes from. The entry says Thessalonica, \"as the Church tells it\".",
+    "St. Nestor's blessing. The Church's hymn, Hapgood and the OCA tell it; Baring-Gould says there is no hint of it in the earliest Acts, and that sentence of his is left out of the Life, as asked, and the source line says so.",
+    "The year. 306 (the OCA), about 306 (the Russian calendar, Baring-Gould). The entry says about 306.",
+    "The day. October 26 in the Churches' calendars; Baring-Gould gives him under October 8, the Latin day, and says the Greeks and Russians keep October 26.",
+    "Who built the first church. Leontius, prefect of Illyria, when the persecution ceased (Baring-Gould); in St. Constantine's reign, with no builder named (the OCA); at the beginning of the fifth century (Delehaye, p. 107). The entry says only that a church was built over his grave."
+  ],
+  "clergy": [
+    "Section 1 of the Life is in the words of the Rev. S. Baring-Gould, of the Church of England (1898). He tells St. Nestor's fight without St. Demetrius's blessing. Is it well that a reader meets that first, with the blessing told in the two sections after it?"
+  ],
+  "notes": "The Underseer's brief gives Baring-Gould's October volume as 1897, pp. 165-167. The title page reads MDCCCXCVIII (1898), read on the image of TheLivesOfTheSaintsV11, n15, and the passage as cut ends on p. 166; it is cited as 1898, pp. 165-166. The hymn is Hapgood's: the 1914 book (p. 116) prints \"the arrogance of Levi in the arena\" where the Greek beside it has Lyaeus, so its rendering is not sound. Hapgood's note prints \"confliet\" for conflict on the two copies whose images were read; it is kept, and the source line says so. St. Lupus, his servant, has a page; he is no disciple or successor, so no row is given for \"His disciples and successors\". His page says \"St. Demetrius of Thessaloniki\", which opens this card once that form is in KNOWN_FORMS. That page also calls St. Demetrius a deacon (lib/saints/saints.ts:5728); the Church's Life does not, so the line may want mending. St. Nestor has a line in the calendar (10-27) and no page. The Church of Greece's month page for October (apostoliki-diakonia.gr) lists \"Δημητρίου μεγαλομάρτυρος του Μυροβλύτου\" on the 26th and gives no Life; cal/gr/s1026.html is saint.gr, a private site, and is not cited as the Church of Greece."
+}
