@@ -1,7 +1,8 @@
 // A release's story cards, from one file of words and pictures: <release>/cards.json, beside its pictures.
 //
 //   node docs/brand/kit/cards/release-set.mjs 2.1                 writes the pages, release-2.1-<n>-<id>.html
-//   node docs/brand/kit/cards/release-set.mjs 2.1 <folder>        and draws them too, 1080 by 1920, into <folder>
+//   node docs/brand/kit/cards/release-set.mjs 2.1 <folder>        and draws them too, 1080 by 1920, into <folder>,
+//                                                                 with all of them side by side in sheet.jpg
 //
 // The look is not this file's: it is the story card template he said yes to on 2026-12-02 (story-fall-of-constantinople.html)
 // as 2.0's release cards wear it, and its style is read from one of them (release-2.0-2-first-weeks.html). So a new
@@ -94,5 +95,11 @@ if (folder) {
   );
   await browser.close();
   if (faults.length) throw new Error(faults.join("\n"));
-  console.log(`drawn into ${folder}, each inside the safe area`);
+  // And all of them side by side, for one look: sheet.jpg, each card with a fine edge so it stands apart on its own ground.
+  const { default: sharp } = await import("sharp");
+  const [w, h, gap] = [810, 1440, 36];
+  const edge = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="44" fill="none" stroke="#2c2c30" stroke-width="2"/></svg>`);
+  const parts = await Promise.all(pages.map(async (name, i) => ({ input: await sharp(path.join(folder, `${name}.png`)).resize(w, h).composite([{ input: edge }]).toBuffer(), left: i * (w + gap), top: 0 })));
+  await sharp({ create: { width: pages.length * (w + gap) - gap, height: h, channels: 3, background: "#101013" } }).composite(parts).jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(folder, "sheet.jpg"));
+  console.log(`drawn into ${folder}, each inside the safe area, and all of them in sheet.jpg`);
 }

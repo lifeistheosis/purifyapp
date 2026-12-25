@@ -11,7 +11,7 @@ One for each section, under the overseer: one card, one chat. A card holds what 
 | Commentaries: the Bible and its reader | `commentaries.md` | `docs/handoffs/commentaries.md` |
 | Shop: EIKON | `shop.md` | `docs/handoffs/shop.md` |
 | Admin | `admin.md` | `docs/handoffs/admin.md` |
-| Posts: social, films and the board | `posts.md` | `docs/handoffs/autoposter-shop.md` |
+| Posts: social, films and the board | `posts.md` | `docs/handoffs/posts.md`; the board and the poster: `docs/handoffs/autoposter-shop.md` |
 | Suggestions | `suggestions.md` | `docs/handoffs/suggestions.md` |
 | Company: the LLC, books and taxes | `company.md` | none: its notes are private |
 | A checker, for any finished job | `checker.md` | none: it reports and ends |

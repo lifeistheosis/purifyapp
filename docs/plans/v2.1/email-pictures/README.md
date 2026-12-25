@@ -22,3 +22,5 @@ If a size changes, `releaseEmail.test.ts` says which line of `releaseEmail.ts` t
 | `banner`, `cover` | The mist church | 2.1's own picture, his yes of 2026-12-18 (`../banner-2.1/`), from the original |
 
 `cuts.json` says which part of a screen goes where, `shots.json` records what was written. The reader in the pictures has no Plus and has taken the tour; the day is January 1, 2027.
+
+**For his yes,** one picture each to pan along on a phone, drawn by `strips.mjs` from the thing itself: `letter.jpg` (the letter as a phone shows it) and `words.jpg` (the store texts, the posts and the notification, as they stand in `../drop.json`). His page's asks open them here at full size.

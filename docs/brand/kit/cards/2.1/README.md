@@ -1,6 +1,6 @@
 # 2.1's release cards
 
-Seven stills for a story (1080 by 1920), one for the release and one for each of its six points. Made on 2026-12-25, in the look he said yes to on 2026-12-02. **They wait on his yes.** No video is made of them without one.
+Seven stills for a story (1080 by 1920), one for the release and one for each of its six points; `sheet.jpg` shows them side by side. Made on 2026-12-25, in the look he said yes to on 2026-12-02. **They wait on his yes.** No video is made of them without one.
 
 - **The words** are the drop's own (`docs/plans/v2.1/drop.json`), shortened. They stand in `cards.json`, with each picture and what it shows.
 - **The pictures** are the 2.1 app itself, never drawn over (`docs/plans/v2.1/email-pictures/README.md`).
