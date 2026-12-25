@@ -1,0 +1,57 @@
+{
+  "release": "2.1",
+  "eyebrow": "New in Purify 2.1",
+  "foot": "purifyapp.net",
+  "cards": [
+    {
+      "id": "cover",
+      "plate": "wide",
+      "picture": "cover.jpg",
+      "alt": "An Orthodox church with onion domes and crosses rising out of a sea of mist, hills behind it under a pale sky.",
+      "title": "Purify 2.1",
+      "line": "Your Church, and the readings for every day"
+    },
+    {
+      "id": "your-church",
+      "picture": "church.jpg",
+      "alt": "Your Church, in the settings of Purify: the Orthodox Churches by name, each with the calendar it keeps, and none chosen yet.",
+      "title": "Your Church",
+      "line": "Choose it in Settings, and every day's Epistle and Gospel follow the order it reads."
+    },
+    {
+      "id": "prayer-rope",
+      "picture": "rope.jpg",
+      "alt": "The prayer rope in Purify: the Jesus Prayer, the count at 12 of 33, and a rope of black wool down the side of the screen.",
+      "title": "The prayer rope",
+      "line": "It is back, and free for every reader. A knot for every Jesus Prayer."
+    },
+    {
+      "id": "saints",
+      "picture": "saints.jpg",
+      "alt": "The new saints in Purify: the Prophets Moses, Isaiah, Jeremiah, Ezekiel and Zechariah, each with an icon and a feast day.",
+      "title": "Thirty new saints",
+      "line": "Evangelists, Prophets, Archangels and more. Eleven were asked for by readers."
+    },
+    {
+      "id": "invitation",
+      "picture": "invitation.jpg",
+      "alt": "The invitation a friend receives: a small church under a full moon, the words Come with me on Sunday, and the date, Sunday, January 3.",
+      "title": "Come with me on Sunday",
+      "line": "An invitation for a friend, with a guide to a first Liturgy."
+    },
+    {
+      "id": "modern-english",
+      "picture": "english.jpg",
+      "alt": "O Heavenly King in modern English, from the morning prayers.",
+      "title": "Prayers in modern English",
+      "line": "In every prayer, the Hours and the Akathist, if you choose it."
+    },
+    {
+      "id": "calendar",
+      "picture": "calendar.jpg",
+      "alt": "The Calendar in Purify: January 2027, with marks for the major feasts, the days of wine and oil and the days without a fast.",
+      "title": "The Calendar, redrawn",
+      "line": "The month, and with it the day you choose: its saints, its fast and its readings."
+    }
+  ]
+}
