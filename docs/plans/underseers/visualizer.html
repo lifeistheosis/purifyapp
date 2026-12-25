@@ -934,7 +934,7 @@ body {
 .k-title.head { margin-block: 0 18px; }
 .k-title.head::after { display: none; }
 .head .k-mark { width: 16px; height: 28px; margin-block-end: 10px; }
-.head p { margin: 6px auto 0; font-size: 15px; line-height: 22px; color: var(--k-ink-2); }
+.head p { text-wrap: balance; margin: 6px auto 0; font-size: 15px; line-height: 22px; color: var(--k-ink-2); }
 .k-choice.views { --k-choice-cols: 3; max-width: 372px; margin: 0 auto 26px; }
 [hidden] { display: none !important; }
 .views, .views button { position: relative; }
@@ -944,6 +944,16 @@ body {
 /* The three views share one place, so one can leave while the next comes. */
 .stage { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .stage > .view { grid-area: 1 / 1; width: 100%; }
+
+/* Two quiet corners: what the week has left, and what readers have. Side by side on a phone. */
+.corners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; max-width: 520px; margin: 0 auto 26px; }
+.corner { display: grid; align-content: start; justify-items: start; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--k-ink); text-align: start; cursor: pointer; }
+.corner small { font-size: 13px; line-height: 18px; color: var(--k-ink-3); }
+.corner b { font-size: 16px; line-height: 23px; font-weight: 600; }
+.gauge { position: relative; display: block; width: 100%; max-width: 160px; margin-block: 7px 7px; }
+.gauge .bar { margin: 0; }
+.notch { position: absolute; top: -3px; width: 1.5px; height: 9px; margin-inline-start: -0.75px; border-radius: 1px; background: var(--k-ink-2); }
+@media (hover: hover) { .corner:hover b { text-decoration: underline; text-decoration-color: var(--k-ink-3); text-underline-offset: 4px; } }
 
 /* ── The tree. On a phone it is one line down the side; from 900px it is a fan. ── */
 .tree { position: relative; max-width: 520px; margin-inline: auto; }
@@ -996,6 +1006,9 @@ body {
 .works.needs > .ring { box-shadow: 0 0 0 3px var(--k-ground), 0 0 0 4.5px var(--k-ink-3); }
 .works.needs > .ring::after { inset: -4.5px; }
 .sec { padding-block: 6px; }
+/* Gone quiet: no word for a while, so it is said plainly. */
+.stuck > .end { color: var(--k-ink); font-weight: 600; }
+.stuck > .dot { opacity: 0.55; }
 
 /* A chat: a small ring in five parts, one for each step it has passed. */
 .chats.has { padding-block: 2px 8px; }
@@ -1026,6 +1039,69 @@ body {
 .rows b { display: block; font-size: 17px; line-height: 24px; font-weight: 600; }
 .rows span { display: block; margin-block-start: 2px; font-size: 15px; line-height: 21px; color: var(--k-ink-2); }
 .rows small { display: block; margin-block-start: 5px; font-size: 13px; line-height: 18px; color: var(--k-ink-3); }
+/* A small answer is one tap. What is too big for a tap has no buttons. */
+.picks { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 14px; }
+.pick { min-width: 92px; min-height: 44px; padding: 0 20px; border: 0; border-radius: var(--k-radius-pill); background: none; box-shadow: inset 0 0 0 1px var(--k-line-strong); color: var(--k-ink); font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color var(--k-duration-fast) ease, color var(--k-duration-fast) ease; }
+.pick[aria-pressed="true"] { background: var(--k-ink); color: var(--k-ground); box-shadow: none; }
+.send { position: sticky; bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 2; margin-block-start: 20px; padding: 14px; border-radius: 20px; background: var(--k-card); box-shadow: inset 0 0 0 1px var(--k-line-strong), 0 12px 34px rgb(0 0 0 / 0.42); }
+.send::after { content: ""; position: absolute; inset-inline: 0; top: 100%; height: max(14px, env(safe-area-inset-bottom, 0px)); background: var(--k-ground); }
+.send p { margin: 0; text-align: center; font-size: 14px; line-height: 20px; color: var(--k-ink-2); }
+.send .k-button { margin-block-start: 12px; }
+
+/* Before and after, in one picture. */
+@property --at { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+.look { position: relative; width: 100%; margin: 14px 0 0; border-radius: 16px; overflow: hidden; background: var(--k-card); box-shadow: 0 0 0 1px var(--k-line-strong); touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.look.tall { width: 240px; }
+.look.one { cursor: default; }
+.look img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; pointer-events: none; }
+.old { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.line { position: absolute; top: 0; bottom: 0; left: var(--at); width: 2px; margin-left: -1px; background: var(--k-ink); pointer-events: none; }
+.grip { position: absolute; top: 50%; left: var(--at); display: grid; place-items: center; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; border-radius: 50%; background: var(--k-ink); color: var(--k-ground); box-shadow: 0 2px 16px rgb(0 0 0 / 0.5); cursor: ew-resize; }
+.grip svg { width: 22px; height: 22px; }
+.tag { position: absolute; top: 10px; padding: 3px 10px; border-radius: var(--k-radius-pill); background: var(--k-ground); color: var(--k-ink); font-size: 13px; line-height: 18px; font-weight: 600; pointer-events: none; transition: opacity 180ms ease; }
+.tag.was { left: 10px; } .tag.is { right: 10px; }
+.no-was .tag.was, .no-is .tag.is { opacity: 0; }
+.whole { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-block-start: 4px; padding: 0; border: 0; background: none; color: var(--k-ink); cursor: pointer; }
+.whole svg { width: 18px; height: 18px; }
+.whole em { font-style: normal; font-size: 14px; line-height: 20px; font-weight: 600; }
+
+/* His words with a maybe. */
+.note { margin-block-start: 12px; }
+.note label { display: block; font-size: 14px; line-height: 20px; font-weight: 600; }
+.note textarea { box-sizing: border-box; display: block; width: 100%; margin-block-start: 8px; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--k-card); box-shadow: inset 0 0 0 1px var(--k-line-strong); color: var(--k-ink); font: 400 16px/23px var(--k-font-sans); resize: none; }
+.note textarea::placeholder { color: var(--k-ink-3); opacity: 1; }
+.note small { display: block; min-height: 18px; margin-block-start: 5px; font-size: 13px; line-height: 18px; color: var(--k-ink-3); }
+
+/* One picture, the whole screen. Nothing lies over it but the cross. */
+.full { box-sizing: border-box; width: 100%; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--k-ground); color: var(--k-ink); overflow: hidden; }
+.full[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.full button { font-family: var(--k-font-sans); }
+.full:focus, .full:focus-visible { outline: none; }
+.full::backdrop { background: transparent; }
+.full .pic { container-type: size; display: grid; place-items: center; min-height: 0; margin-block-start: env(safe-area-inset-top, 0px); overflow: hidden; }
+.full .look { width: min(100cqw, calc(100cqh * var(--r))); margin: 0; border-radius: 0; box-shadow: none; }
+.full .tag { top: auto; bottom: 12px; }
+.full .shut { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); inset-inline-end: 10px; margin: 0; background: var(--k-card); box-shadow: 0 0 0 1px var(--k-line-strong), 0 4px 18px rgb(0 0 0 / 0.4); }
+.foot-bar { box-sizing: border-box; width: 100%; max-width: 520px; margin-inline: auto; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.foot-bar .picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; margin: 0; }
+.foot-bar .picks[hidden] { display: none; }
+.foot-bar .pick { min-width: 0; min-height: 50px; padding: 0 8px; font-size: 16px; }
+.foot-bar p { margin: 0; text-align: center; font-size: 15px; line-height: 21px; color: var(--k-ink-2); }
+.foot-bar .done { width: 100%; margin-block-start: 6px; }
+.full.going { background: transparent; }
+.full.going .foot-bar, .full.going .shut { opacity: 0; }
+@media (max-width: 700px) {
+  /* A wide picture on a phone is read at a size that can be read: it slides sideways. */
+  .full .pic:has(.look.one:not(.tall)) { place-items: center start; overflow-x: auto; }
+  .full .look.one:not(.tall) { width: max(100cqw, calc(74cqh * var(--r))); touch-action: auto; }
+}
+.tell { margin-block-start: 22px; }
+.tell label { display: block; font-size: 15px; line-height: 21px; font-weight: 600; }
+.tell div { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px; margin-block-start: 8px; }
+.tell input { box-sizing: border-box; width: 100%; min-height: 50px; padding: 0 16px; border: 0; border-radius: 14px; background: none; box-shadow: inset 0 0 0 1px var(--k-line-strong); color: var(--k-ink); font: 600 18px/24px var(--k-font-sans); }
+.sheet .tell .k-button { margin: 0; }
+.plainlist a { color: var(--k-ink); text-underline-offset: 4px; text-decoration-color: var(--k-ink-3); }
+.rows .plain, .sheet .plain { padding-inline: 0; }
 .list .k-button { width: 100%; margin-block-start: 20px; }
 
 /* ── The sheet: one thing open at a time, up from the foot on a phone, at the side on a computer. ── */
@@ -1037,7 +1113,7 @@ body {
 .sheet .sub { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--k-ink-3); }
 .sheet .words { margin: 16px 0 0; font-size: 16px; line-height: 24px; color: var(--k-ink-2); }
 .sheet h3 { margin: 26px 0 2px; font-size: 15px; line-height: 21px; font-weight: 600; }
-.shut { display: grid; place-items: center; width: 44px; height: 44px; margin: -4px -8px 0 0; border: 0; border-radius: 50%; background: none; color: var(--k-ink); cursor: pointer; }
+.shut { display: grid; place-items: center; width: 44px; height: 44px; margin-block: -4px 0; margin-inline: 0 -8px; border: 0; border-radius: 50%; background: none; color: var(--k-ink); cursor: pointer; }
 .shut svg { width: 22px; height: 22px; }
 .sheet .k-button { width: 100%; margin-block-start: 26px; }
 .steps li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; column-gap: 12px; align-items: start; padding-block: 7px; font-size: 16px; line-height: 22px; color: var(--k-ink); }
@@ -1058,6 +1134,11 @@ body {
   .k-title.head h1 { font-size: 38px; }
   .wide { padding-block-start: 20px; padding-left: 32px; padding-right: 32px; }
   .k-choice.views { margin-block-end: 28px; }
+  .wide { position: relative; }
+  .corners { display: contents; }
+  .corner { position: absolute; inset-block-start: 26px; width: 190px; }
+  .corner.week { inset-inline-start: 32px; }
+  .corner.live { inset-inline-end: 32px; justify-items: end; text-align: end; }
   .tree { max-width: none; }
   .cap { display: none; }
   .level { display: block; position: absolute; inset-inline-start: 0; font-size: 13px; line-height: 18px; color: var(--k-ink-3); }
@@ -1073,13 +1154,14 @@ body {
   .over .ring { width: 68px; height: 68px; }
   .over .ring svg { width: 31px; height: 31px; }
   .over .txt { position: absolute; top: 50%; inset-inline-start: calc(100% + 18px); width: 270px; transform: translateY(-50%); }
-  .sections { display: grid; grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); column-gap: 6px; align-items: start; padding-inline: 78px !important; }
+  .sections { display: grid; grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); column-gap: 2px; align-items: start; padding-inline: 78px !important; }
   .sec { padding: 0; }
   .sect.node { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: 0; text-align: center; }
   .sect .ring { width: 52px; height: 52px; margin-block-end: 10px; }
   .sect .ring svg { width: 24px; height: 24px; }
   .sect .name { font-size: 15px; line-height: 20px; white-space: nowrap; }
-  .sect .say { display: none; }
+  .sect .say { white-space: normal; text-wrap: balance; }
+  .sect .say:empty, .sect .end:empty { display: none; }
   .chats.has { padding: 0; }
   .chats li { margin-block-start: 30px; }
   .chat.node { width: 100%; margin: 0; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; row-gap: 0; text-align: center; }
@@ -1087,9 +1169,15 @@ body {
   .chat .at { margin-block-end: 7px; }
   .chat .name { font-size: 14px; line-height: 18px; text-wrap: balance; }
   .chat .say { display: none; }
-  .chat .end { white-space: normal; line-height: 18px; }
+  .chat .end { white-space: pre; line-height: 18px; }
+  .tight .chat .end { white-space: pre-line; }
   .foot { margin-block-start: 60px; }
-  .sheet { width: 420px; max-height: none; height: 100%; margin: 0 0 0 auto; border-radius: 22px 0 0 22px; padding: 26px 28px 32px; }
+  .rows .has-look.tall { display: grid; grid-template-columns: minmax(0, 1fr) 240px; grid-template-rows: auto auto 1fr; column-gap: 32px; align-items: start; }
+  .has-look.tall .side { grid-column: 2; grid-row: 1 / span 3; }
+  .has-look.tall .picks { grid-column: 1; grid-row: 2; }
+  .has-look.tall .note { grid-column: 1; grid-row: 3; }
+  .rows .has-look.tall .look { margin-block-start: 4px; }
+  .sheet { width: 420px; max-height: none; height: 100%; margin-block: 0; margin-inline: auto 0; border-radius: 0; border-start-start-radius: 22px; border-end-start-radius: 22px; padding: 26px 28px 32px; }
 }
 
 /* Motion: only where the page moves (html.moves), so a device that asks for less stays still. */
@@ -1121,6 +1209,11 @@ body {
     <button type="button" data-view="latest" aria-pressed="false">Latest</button>
   </div>
 
+  <div class="corners">
+    <button type="button" class="corner week" data-open="week"><small>This week's limit</small><b id="used"></b><span class="gauge"><span class="bar"><i></i></span><span class="notch"></span></span><small id="pace"></small></button>
+    <button type="button" class="corner live" data-open="live"><small>Live now</small><b id="live"></b><small id="coming"></small></button>
+  </div>
+
   <div class="mark-example" id="mark" inert><p>An example, with made-up work. <button type="button" class="plain" data-example="off">Back to today</button></p></div>
 
   <div class="stage">
@@ -1143,6 +1236,7 @@ body {
     <p class="quiet">Your answer moves these.</p>
     <ul class="rows" id="asks"></ul>
     <a class="k-button" id="answer" href="https://claude.ai/code" hidden>Answer in the Overseer's chat</a>
+    <div class="send" id="send" hidden><p id="send-say" role="status"></p><button type="button" class="k-button" id="send-go">Send</button></div>
   </section>
 
   <section class="view list" id="latest" aria-label="Latest" hidden>
@@ -1153,6 +1247,7 @@ body {
 </main>
 
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-name" tabindex="-1"></dialog>
+<dialog class="full" id="full" tabindex="-1"></dialog>
 
 <script>
 {
@@ -1169,6 +1264,8 @@ body {
     seal: '<path d="M12 2.9l2.2 1.6 2.7-.1.9 2.6 2.2 1.6-.8 2.6.8 2.6-2.2 1.6-.9 2.6-2.7-.1L12 21.1l-2.2-1.6-2.7.1-.9-2.6-2.2-1.6.8-2.6-.8-2.6 2.2-1.6.9-2.6 2.7.1z"/><path d="M8.6 12.2l2.3 2.3 4.6-4.7"/>',
     check: '<path d="M5 12.5l4.4 4.4L19 7.2"/>',
     close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    expand: '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
+    slide: '<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>',
   };
   const STEPS = ["Planned", "Built", "Checked", "Your yes", "Live"];
   const DOING = ["Planning", "Building", "Checking", "Your yes", "Going live"];
@@ -1177,6 +1274,8 @@ body {
   const ago = (min) => new Date(Date.now() - min * 60000).toISOString();
   const EXAMPLE = {
     over: { doing: "Six sections at work" },
+    plan: { used: 46, gone: 57 },
+    live: { rows: [{ name: "Website", say: "2.0" }, { name: "Google Play", say: "2.0" }, { name: "App Store", say: "2.0" }], next: "2.1 on January 1" },
     goals: [
       { id: "v21", name: "2.1 goes live", when: "January 1", day: "2027-01-01", parts: [{ t: "30 new saints", done: true }, { t: "Two history stories", done: true }, { t: "Two chants", done: true }, { t: "Two prayers", who: "Theology" }, { t: "The final build", who: "Updates" }] },
       { id: "february", name: "The February goal", when: "February 28", day: "2027-02-28", parts: [] },
@@ -1184,26 +1283,29 @@ body {
     ],
     sections: null,
     chats: [
-      { id: "1", section: "updates", name: "Reader-error fixes", step: 2, state: "working", at: ago(3), doing: "Trying each fix on the screen it names." },
-      { id: "2", section: "updates", name: "The final build", step: 1, state: "working", at: ago(11), doing: "Building the app." },
-      { id: "3", section: "saints", name: "Ten new lives", step: 1, state: "working", at: ago(6), doing: "Writing the sixth of ten." },
-      { id: "4", section: "saints", name: "Their icons", step: 1, state: "working", at: ago(9), doing: "Writing down each picture's rights." },
-      { id: "5", section: "saints", name: "Their feast days", step: 2, state: "working", at: ago(1), doing: "Checking each day against two sources." },
+      { id: "1", section: "updates", name: "Reader errors", step: 2, state: "working", at: ago(3), effort: "High", doing: "Trying each fix on the screen it names." },
+      { id: "2", section: "updates", name: "The final build", step: 1, state: "working", at: ago(11), effort: "Medium", doing: "Building the app." },
+      { id: "3", section: "saints", name: "Ten new lives", step: 1, state: "working", at: ago(6), effort: "Max", doing: "Writing the sixth of ten." },
+      { id: "4", section: "saints", name: "Their icons", step: 1, state: "working", at: ago(9), effort: "High", doing: "Writing down each picture's rights." },
+      { id: "5", section: "saints", name: "Their feast days", step: 2, state: "working", at: ago(1), effort: "Medium", doing: "Checking each day against two sources." },
       { id: "6", section: "theology", name: "After Communion", step: 3, state: "needs", at: ago(20), doing: "Ready for your yes." },
-      { id: "7", section: "theology", name: "For the departed", step: 2, state: "working", at: ago(4), doing: "A fresh chat reads every line against the book." },
+      { id: "7", section: "theology", name: "For the departed", step: 2, state: "working", at: ago(4), effort: "Max", doing: "A fresh chat reads every line against the book." },
       { id: "8", section: "commentaries", name: "A chapter's end", step: 3, state: "needs", at: ago(42), doing: "Drawn, for your yes." },
-      { id: "9", section: "shop", name: "A better front page", step: 1, state: "working", at: ago(15), doing: "Drawing it on a phone first." },
-      { id: "10", section: "posts", name: "2.1's story cards", step: 2, state: "working", at: ago(7), doing: "Reading every word once more." },
+      { id: "9", section: "shop", name: "A better front page", step: 1, state: "working", at: ago(52), effort: "Max", doing: "Drawing it on a phone first." },
+      { id: "10", section: "posts", name: "2.1's story cards", step: 2, state: "working", at: ago(7), effort: "High", doing: "Reading every word once more." },
     ],
     asks: [
-      { id: "x", section: "theology", title: "Prayers after Communion", say: "Read them on your phone, then say yes or no.", by: "2026-12-28", order: 1 },
-      { id: "y", section: "commentaries", title: "A chapter's end", say: "One drawing. Yes, or what to change.", order: 2 },
+      { id: "x", section: "theology", title: "Prayers after Communion", say: "Read them on your phone, then say yes or no.", by: "2026-12-28", order: 1, choices: ["Yes", "No"] },
+      { id: "y", section: "commentaries", title: "A chapter's end", say: "One drawing. Yes, or what to change.", order: 2, choices: ["Yes", "No"] },
+      { id: "z", section: "updates", title: "Put 2.1 on the website", say: "Too big for a tap: type it in the Overseer's chat.", by: "2026-12-29", order: 3 },
     ],
     log: [
       { at: ago(1), section: "saints", say: "Seven feast days checked, three to go." },
       { at: ago(20), section: "theology", say: "Prayers after Communion are ready for your yes." },
       { at: ago(42), section: "commentaries", say: "A chapter's end is drawn." },
       { at: ago(65), section: "posts", say: "Three story cards made." },
+      { at: ago(80), section: "saints", say: "Five lives written, each with its source." },
+      { at: ago(95), section: "updates", say: "Four reader-error fixes pass their tests." },
     ],
   };
 
@@ -1217,7 +1319,7 @@ body {
   const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
   const wide = matchMedia("(min-width: 900px)");
 
-  const real = { over: null, goals: [], sections: [], chats: [], asks: [], log: [] };
+  const real = { over: null, plan: null, live: null, goals: [], sections: [], chats: [], asks: [], log: [] };
   let example = false, view = "now", got = false;
   const board = () => (example ? { ...EXAMPLE, sections: real.sections.length ? real.sections : SECTIONS } : real);
   /* The names alone, for the example before the board has been read. */
@@ -1230,10 +1332,12 @@ body {
   const since = (at) => { const m = Math.round((Date.now() - new Date(at)) / 60000); return !Number.isFinite(m) ? "" : m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : m < 2880 ? "yesterday" : `${Math.round(m / 1440)} days ago`; };
   const clock = (at) => { const d = new Date(at), t = new Date(); return Number.isNaN(+d) ? "" : d.toDateString() === t.toDateString() ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
   const longDay = (iso) => day(iso).toLocaleDateString("en-US", { month: "long", day: "numeric" });
-  /* At work only while it is heard from: after an hour and a half without a word, the page says so. */
-  const quietFor = (c) => Date.now() - new Date(c.at) > 90 * 60000;
+  /* At work only while it is heard from: after three quarters of an hour without a word, the page says so. */
+  const quietFor = (c) => Date.now() - new Date(c.at) > 45 * 60000;
   const working = (c) => c.state === "working" && !quietFor(c);
+  const stuck = (c) => c.state === "working" && quietFor(c);
   const open = (c) => c.state !== "done";
+  const today = (at) => new Date(at).toDateString() === new Date().toDateString();
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const nameOf = (id) => (id === "overseer" ? "Overseer" : board().sections.find((s) => s.id === id)?.name || "");
 
@@ -1241,9 +1345,12 @@ body {
     const b = board();
     const chats = b.chats.filter((c) => c.section === section.id && open(c));
     const asks = b.asks.filter((a) => a.section === section.id);
-    return { chats, asks, works: chats.some(working), needs: asks.length > 0 || chats.some((c) => c.state === "needs") };
+    return { chats, asks, works: chats.some(working), many: chats.filter(working).length, stuck: chats.some(stuck), needs: asks.length > 0 || chats.some((c) => c.state === "needs") };
   }
-  const chatEnd = (c) => (c.state === "needs" ? "Your yes" : c.state === "open" ? "Open, quiet" : quietFor(c) ? `No word, ${since(c.at).replace(" ago", "")}` : DOING[Math.min(c.step, 4)]);
+  const chatEnd = (c) => (c.state === "needs" ? "Your yes" : c.state === "open" ? "Open, quiet" : quietFor(c) ? `No word, ${since(c.at).replace(" ago", "")}` : [DOING[Math.min(c.step, 4)], c.effort].filter(Boolean).join(tight ? "\n" : " · "));
+  /* On a narrow computer window the step and its effort stand on two lines. */
+  let tight = false;
+  const fit = () => { const t = wide.matches && $("sections").clientWidth < 1170; if (t === tight) return false; tight = t; tree.classList.toggle("tight", t); return true; };
 
   /* ── The tree: each row is kept and changed in place, so what changes can move to where it goes ── */
   const tree = $("tree"), svg = $("lines"), lights = $("lights"), ghosts = $("ghosts");
@@ -1271,13 +1378,131 @@ body {
   }
   const spots = () => { const box = tree.getBoundingClientRect(), m = new Map(); for (const e of tree.querySelectorAll(".node")) { const r = e.getBoundingClientRect(); m.set(e, { x: r.left - box.left, y: r.top - box.top, w: r.width }); } return m; };
 
+  /* The two corners: how much of the week's limit is used beside how much of the week has gone, and what readers have. */
+  const WEEK = 7 * 864e5;
+  const gone = (p) => { if (p?.gone) return p.gone; const end = +new Date(p?.starts); if (!end) return null; const left = (((end - Date.now()) % WEEK) + WEEK) % WEEK; return Math.round((1 - left / WEEK) * 100); };
+  const pace = (used, past) => (used >= 90 ? "Nearly out: 2.1 alone" : used > past + 5 ? "Ahead of the week: fewer" : used < past - 5 ? "Room for more" : "In step with the week");
+  function corners(b) {
+    const p = b.plan, told = Number.isFinite(p?.used) && (p.gone || today(p.at)), past = gone(p), week = document.querySelector(".corner.week");
+    put($("used"), told ? `${p.used}% used` : "How much is used?"); put($("pace"), told ? pace(p.used, past ?? 0) : "Tap to type it in");
+    week.querySelector(".bar i").style.transform = `scaleX(${told ? p.used / 100 : 0})`; week.querySelector(".notch").style.insetInlineStart = `${past ?? 0}%`; week.querySelector(".notch").hidden = past === null;
+    const rows = b.live?.rows || [], [web, ...apps] = rows, one = rows.every((r) => r.say === web?.say);
+    document.querySelector(".corner.live").hidden = !rows.length; put($("live"), !rows.length ? "" : one ? `${web.say} everywhere` : `Website ${web.say}, apps ${apps[0].say}`); put($("coming"), b.live?.next ? `Next: ${b.live.next}` : "");
+  }
+
+  /* ── His answers: a tap marks one, and one Send hands them all to the Overseer's chat. What is too big for a tap has no buttons. ── */
+  let store = null, room = null, can = "off", told = "";
+  const fromWho = (a) => [nameOf(a.section), a.by && `by ${longDay(a.by)}`].filter(Boolean).join(" · ");
+  /* A yes or a no has a maybe between them, with a box for his words. */
+  const wordsOf = (a) => { const w = a.choices || []; return w.join("|") === "Yes|No" ? ["Yes", "Maybe", "No"] : w; };
+  const answered = () => board().asks.filter((a) => a.answer?.say && wordsOf(a).includes(a.answer.say));
+  const drafts = new Map(), typing = new Map();
+  function choices(box, a) {
+    const words = wordsOf(a); box.hidden = !words.length;
+    if (box.dataset.words !== words.join("|")) { box.dataset.words = words.join("|"); box.replaceChildren(...words.map((w) => { const p = make("button", "pick", w); p.type = "button"; p.dataset.pick = w; p.dataset.key = a.id; return p; })); }
+    for (const p of box.children) p.setAttribute("aria-pressed", String(a.answer?.say === p.dataset.pick));
+  }
+  function noteBox(a, where) {
+    const n = make("div", "note"), l = make("label", "", "What would make it a yes?"), t = make("textarea"), s = make("small"); t.id = `note-${where}-${a.id}`; l.htmlFor = t.id; t.rows = 3; t.maxLength = 600; t.placeholder = "Say it in your own words"; t.dataset.note = a.id; s.setAttribute("role", "status");
+    t.addEventListener("input", () => { drafts.set(a.id, t.value); put(s, ""); clearTimeout(typing.get(a.id)); typing.set(a.id, setTimeout(() => keepNote(a.id, s), 700)); });
+    t.addEventListener("change", () => keepNote(a.id, s)); n.append(l, t, s); return n;
+  }
+  /* The box is there while it is a maybe, and what he is typing is never written over. */
+  function note(at, a, where) {
+    let n = at.querySelector(".note"); const on = a.answer?.say === "Maybe"; if (!on) { n?.remove(); return null; }
+    if (!n) { n = noteBox(a, where); at.querySelector(".picks").after(n); if (moves()) n.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: EASE }); }
+    const t = n.querySelector("textarea"); if (document.activeElement !== t) { const v = drafts.get(a.id) ?? a.answer.note ?? ""; if (t.value !== v) t.value = v; } return n;
+  }
+  const write = async (id, to) => { if (example) return; if (!store) throw 0; await store.doc(`asks/${id}`).update({ answer: to }); };
+  async function keepNote(id, s) {
+    clearTimeout(typing.get(id)); const a = board().asks.find((x) => x.id === id); if (a?.answer?.say !== "Maybe") return; const words = (drafts.get(id) ?? "").trim(); if ((a.answer.note || "") === words) return;
+    a.answer = { ...a.answer, note: words, at: new Date().toISOString() }; try { await write(id, a.answer); put(s, example ? "An example: nothing is saved." : "Saved"); } catch { put(s, "That did not save. Type a little more to try again."); }
+  }
+  async function answer(id, word) {
+    const a = board().asks.find((x) => x.id === id); if (!a) return; const was = a.answer || null, same = was?.say === word;
+    if (same && word === "Maybe" && (drafts.get(id) ?? was.note)) return void document.activeElement?.closest("dialog, li")?.querySelector("textarea")?.focus();
+    a.answer = same ? null : { say: word, at: new Date().toISOString(), ...(word === "Maybe" && drafts.get(id) ? { note: drafts.get(id).trim() } : {}) }; told = ""; render(); if (full.open) bottom(a);
+    if (full.open && a.answer && word !== "Maybe") setTimeout(leave, moves() ? 260 : 120);
+    if (a.answer?.say === "Maybe") (full.open ? full : $("asks").querySelector(`[data-k="${CSS.escape(id)}"]`))?.querySelector("textarea")?.focus({ preventScroll: false });
+    try { await write(id, a.answer); } catch { a.answer = was; told = "That did not save. Try it once more."; render(); if (full.open) bottom(a); }
+  }
+  const sends = () => ["available", "available_if_summoned", "available_if_opened"].includes(can);
+  function sendBar() {
+    const n = answered().length, live = !example && sends(); $("send").hidden = !n; if (!n) return;
+    put($("send-say"), told || (example ? "An example: nothing is sent." : live ? "Tap an answer again to take it back." : "Saved. The Overseer reads them when it next wakes."));
+    $("send-go").hidden = !live; put($("send-go"), `Send ${plural(n, "answer", "answers")} to the Overseer`);
+  }
+  const clean = (w) => w.replace(/[\p{Cf}\p{Co}\p{Cs}]|[^\P{Cc}\n\t]/gu, "");
+  /* The hand-over starts inside the tap itself, as the platform asks. */
+  function send() {
+    const list = answered(); if (!room || !list.length) return;
+    const data = { label: `${plural(list.length, "answer", "answers")} from the Overseer's page`, answers: list.map((a) => ({ ask: a.id, title: clean(a.title), answer: a.answer.say, ...(a.answer.note ? { note: clean(a.answer.note) } : {}) })) };
+    for (let cut = 500; new TextEncoder().encode(JSON.stringify(data)).length > 3800 && cut > 40; cut -= 60) for (const x of data.answers) if (x.note?.length > cut) x.note = `${x.note.slice(0, cut)} (the rest is on the board)`;
+    room.sendToClaudeSession(data, { deliver: can === "available_if_opened" ? "stage" : "send", attachPresence: false }).then(() => { told = "Press Send in the box that opened, and the Overseer acts on them."; sendBar(); }, () => { told = "Saved, and not sent. The Overseer reads them when it next wakes."; sendBar(); });
+  }
+
+  /* ── Before and after, in one picture: the line between them follows the finger ── */
+  const lookOf = (a) => (a.look?.after && a.look.w && a.look.h ? a.look : null);
+  const src = (id) => (/^[\w-]+$/.test(id) ? "/_blob/" + id : "");
+  function compare(l, big) {
+    const f = make("figure", ["look", l.h > l.w && "tall", big && "big"].filter(Boolean).join(" ")); f.style.aspectRatio = `${l.w} / ${l.h}`; f.dir = "ltr";
+    const pic = (id, alt) => { const i = make("img"); i.src = src(id); i.alt = alt; i.draggable = false; return i; };
+    f.append(pic(l.after, l.before ? "After" : "How it would look")); if (!l.before) { f.classList.add("one"); return f; }
+    const old = make("div", "old"), grip = make("button", "grip"); old.append(pic(l.before, "Before")); grip.type = "button"; grip.append(icon("slide"));
+    grip.setAttribute("role", "slider"); grip.setAttribute("aria-label", "Slide between before and after"); grip.setAttribute("aria-valuemin", "0"); grip.setAttribute("aria-valuemax", "100");
+    f.append(old, make("div", "tag was", "Before"), make("div", "tag is", "After"), make("div", "line"), grip);
+    for (const e of f.children) { e.dataset.mockAllow = "mirror"; e.dataset.mockWhy = "a before side and an after side of one picture, the same in either direction"; }
+    let at = 50, from = null, hint = null;
+    const set = (v) => { at = Math.max(0, Math.min(100, v)); f.style.setProperty("--at", `${at}%`); grip.setAttribute("aria-valuenow", String(Math.round(at))); grip.setAttribute("aria-valuetext", `${Math.round(at)}% before`); f.classList.toggle("no-was", at < 24); f.classList.toggle("no-is", at > 76); };
+    const where = (e) => { const r = f.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * 100; };
+    const still = () => { hint?.cancel(); hint = null; };
+    f.addEventListener("pointerdown", (e) => { if (e.button) return; still(); from = { x: e.clientX, on: e.pointerType === "mouse" }; if (from.on) { f.setPointerCapture(e.pointerId); set(where(e)); } });
+    f.addEventListener("pointermove", (e) => { if (!from) return; if (!from.on && Math.abs(e.clientX - from.x) > 4) { from.on = true; f.setPointerCapture(e.pointerId); } if (from.on) set(where(e)); });
+    /* The drag is ours, not the start of a scroll: without this the browser drops a tap that follows it at once. */
+    f.addEventListener("touchmove", (e) => { if (from?.on && e.cancelable) e.preventDefault(); }, { passive: false });
+    f.addEventListener("pointerup", (e) => { if (from && !from.on) set(where(e)); from = null; }); f.addEventListener("pointercancel", () => { from = null; });
+    grip.addEventListener("keydown", (e) => { const to = { ArrowLeft: at - 5, ArrowRight: at + 5, Home: 0, End: 100 }[e.key]; if (to === undefined) return; e.preventDefault(); still(); set(to); });
+    set(50);
+    /* Once, as it first comes into sight, the line sways to show that it moves. */
+    new IntersectionObserver((seen, o) => { if (!seen.some((x) => x.isIntersecting)) return; o.disconnect(); if (moves()) hint = f.animate([{ "--at": "50%" }, { "--at": "66%", offset: 0.3 }, { "--at": "36%", offset: 0.7 }, { "--at": "50%" }], { duration: 1500, delay: 350, easing: "ease-in-out" }); }, { threshold: 0.6 }).observe(f);
+    return f;
+  }
+
+  /* ── One picture, the whole screen: a cross to leave, and his answer along the foot ── */
+  const full = $("full"); let from = null;
+  function bottom(a) {
+    const foot = full.querySelector(".foot-bar"), box = foot.querySelector(".picks"); choices(box, a); const n = note(foot, a, "full"); let d = foot.querySelector(".done");
+    if (n && !d) { d = make("button", "k-button done", "Done"); d.type = "button"; d.addEventListener("click", leave); foot.append(d); } else if (!n) d?.remove(); full.classList.toggle("noting", !!n);
+  }
+  function whole(id, thumb) {
+    const a = board().asks.find((x) => x.id === id), l = a && lookOf(a); if (!l) return; from = thumb;
+    const x = make("button", "shut"), pic = make("div", "pic"), foot = make("div", "foot-bar"), f = compare(l, true); x.type = "button"; x.setAttribute("aria-label", "Close"); x.append(icon("close")); x.addEventListener("click", leave); full.setAttribute("aria-label", a.title);
+    f.style.setProperty("--r", String(l.w / l.h)); pic.append(f); foot.append(make("div", "picks")); if (!wordsOf(a).length) { foot.append(make("p", "", "This one is said in the Overseer's chat.")); }
+    full.replaceChildren(pic, foot, x); bottom(a); full.showModal(); full.focus(); document.documentElement.style.overflow = "hidden";
+    if (moves()) { full.animate([{ backgroundColor: "transparent" }, {}], { duration: 260, easing: "ease-out" }); foot.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 120, easing: EASE, fill: "backwards" }); x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 180, fill: "backwards" }); fly(f, true); }
+  }
+  /* The picture grows out of its place in the list, and goes back there. */
+  function fly(f, out) {
+    const a = from?.isConnected ? from.getBoundingClientRect() : null, b = f.getBoundingClientRect(); if (!a?.width || !b.width) return null;
+    const small = { transformOrigin: "0 0", transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width})` }, whole = { transformOrigin: "0 0", transform: "none" };
+    return f.animate(out ? [small, whole] : [whole, small], { duration: out ? 440 : 300, easing: EASE });
+  }
+  let leaving = false;
+  async function leave() {
+    if (!full.open || leaving) return; leaving = true; const t = full.querySelector("textarea"); if (t) keepNote(t.dataset.note, full.querySelector(".note small"));
+    if (moves()) { full.classList.add("going"); const f = full.querySelector(".look"), g = fly(f, false) || f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }); await g.finished.catch(() => {}); }
+    full.close(); full.classList.remove("going"); document.documentElement.style.overflow = ""; leaving = false; render();
+  }
+  full.addEventListener("cancel", (e) => { e.preventDefault(); leave(); });
+
   let shown = false;
   function render() {
-    const b = board(); if (!example && !got) return;
+    const b = board(); if (!example && !got) return; fit();
     const overWorks = example || (b.over?.state === "working" && !quietFor(b.over));
-    const work = b.chats.filter(working).length + (!example && overWorks ? 1 : 0), need = b.asks.length;
-    say($("lede"), [work ? `${plural(work, "chat", "chats")} at work` : "No chat at work", need ? `${plural(need, "thing needs", "things need")} you` : "nothing needs you"].join(" · "));
+    const work = b.chats.filter(working).length + (!example && overWorks ? 1 : 0), need = b.asks.length, won = b.log.filter((r) => today(r.at)).length;
+    say($("lede"), [work ? `${work} at work` : "No chat at work", need ? `${plural(need, "needs", "need")} you` : "nothing needs you", won && `${won} finished today`].filter(Boolean).join(" · "));
     say(document.querySelector('[data-view="needs-you"]'), need ? `Needs you ${need}` : "Needs you");
+    corners(b);
     $("mark").classList.toggle("on", example); $("mark").inert = !example; $("see").hidden = example; $("cap").hidden = !b.sections.length;
 
     const before = shown && view === "now" ? spots() : new Map(); born = []; left_ = [];
@@ -1290,17 +1515,23 @@ body {
     $("sections").style.setProperty("--n", b.sections.length || 9);
     keep($("sections"), b.sections, (s) => { const li = make("li", "sec"); li.append(node("sect", s.id, ringOf(s.icon)), make("ul", "chats")); return li; }, (li, s) => {
       const h = how(s), ul = li.lastChild;
-      dress(li.firstChild, "sect", [h.works && "works", h.needs && "needs"], s.name, "", h.needs ? "Needs you" : h.works ? "Working" : "Quiet");
+      const next = !h.needs && !h.works && !h.stuck && s.soon ? `Next: ${s.soon}` : "";
+      dress(li.firstChild, "sect", [h.works && "works", h.needs && "needs", h.stuck && !h.needs && "stuck"], s.name, next, h.needs ? "Needs you" : h.stuck ? "Gone quiet" : h.works ? `${h.many} at work` : next ? "" : "Quiet");
       keep(ul, h.chats, (c) => { const l = make("li"); l.append(node("chat", c.id, stepRing())); return l; }, (l, c) => {
-        dress(l.firstChild, "chat", [working(c) && "works-chat", c.state === "needs" && "needs"], c.name, c.doing, chatEnd(c));
+        dress(l.firstChild, "chat", [working(c) && "works-chat", c.state === "needs" && "needs", stuck(c) && "stuck"], c.name, c.doing, chatEnd(c));
         l.querySelectorAll("circle").forEach((a, i) => a.classList.toggle("on", i < (c.step | 0)));
       });
       ul.classList.toggle("has", h.chats.length > 0);
     });
 
-    keep($("asks"), [...b.asks].sort((x, y) => (x.by || "9").localeCompare(y.by || "9") || (x.order || 0) - (y.order || 0)), () => { const li = make("li"); li.append(make("b"), make("span"), make("small")); return li; }, (li, a) => {
-      put(li.children[0], a.title); put(li.children[1], a.say); put(li.children[2], [nameOf(a.section), a.by && `by ${longDay(a.by)}`].filter(Boolean).join(" · "));
+    keep($("asks"), [...b.asks].sort((x, y) => (x.by || "9").localeCompare(y.by || "9") || (x.order || 0) - (y.order || 0)), () => { const li = make("li"), t = make("div", "ask"); t.append(make("b"), make("span"), make("small")); li.append(t, make("div", "picks")); return li; }, (li, a) => {
+      const t = li.firstChild; put(t.children[0], a.title); put(t.children[1], a.say); put(t.children[2], fromWho(a)); choices(li.querySelector(".picks"), a); note(li, a, "row");
+      let x = t.querySelector("a.plain"); const to = /^https:\/\//.test(a.link || "") ? a.link : ""; if (!to) x?.remove(); else { if (!x) { x = make("a", "plain"); t.append(x); } put(x, a.linkSay || "Open it"); if (x.href !== to) x.href = to; }
+      const l = lookOf(a), key = l ? [l.before, l.after].join("|") : ""; if ((li.dataset.look || "") === key) return;
+      li.dataset.look = key; li.querySelector(".side")?.remove(); li.className = l ? (l.h > l.w ? "has-look tall" : "has-look") : "";
+      if (l) { const side = make("div", "side"), more = make("button", "whole"); more.type = "button"; more.append(icon("expand"), make("em", "", "Full screen")); more.dataset.whole = a.id; side.append(compare(l), more); t.after(side); }
     });
+    sendBar();
     const link = !example && b.over?.link; $("answer").hidden = !link; if (link && /^https:\/\//.test(link)) $("answer").href = link;
     keep($("log"), [...b.log].sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 12).map((r) => ({ ...r, id: `${r.at} ${r.say}` })), () => { const li = make("li"); li.append(make("span"), make("small")); return li; }, (li, r) => { put(li.children[0], r.say); put(li.children[1], [nameOf(r.section), clock(r.at)].filter(Boolean).join(" · ")); });
     const last = Math.max(...[...b.log, ...b.chats, b.over || {}].map((x) => +new Date(x.at) || 0));
@@ -1449,8 +1680,30 @@ body {
   }
   const steps = (rows) => { const ul = make("ul", "steps"); ul.append(...rows.map((r) => { const li = make("li", r.done ? "been" : r.now ? "now" : ""), i = make("i"); if (r.done) i.append(icon("check")); li.append(i, make("span", "", r.t)); if (r.end) li.append(make("small", "", r.end)); return li; })); return ul; };
   const go = (link, words) => { if (!/^https:\/\//.test(link || "")) return []; const a = make("a", "k-button", words); a.href = link; return [a]; };
+  const clockDay = (at) => new Date(at).toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const nextStart = (p) => { const end = +new Date(p?.starts); if (!end) return ""; return new Date(Date.now() + ((((end - Date.now()) % WEEK) + WEEK) % WEEK)).toISOString(); };
+  function weekForm() {
+    const form = make("form", "tell"), label = make("label", "", "How much is used, in %"), row = make("div"), box = make("input"), save = make("button", "k-button", "Save"), note = make("p", "sub");
+    box.id = "tell-used"; label.htmlFor = box.id; box.type = "number"; box.inputMode = "numeric"; box.min = "0"; box.max = "100"; box.required = true; if (Number.isFinite(board().plan?.used)) box.value = String(board().plan.used); save.type = "submit"; row.append(box, save); form.append(label, row, note);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); const used = Math.round(+box.value); if (box.value === "" || !(used >= 0 && used <= 100)) { note.textContent = "A number from 0 to 100."; return; }
+      if (example) { note.textContent = "An example: nothing is saved."; return; }
+      try { if (!store) throw 0; await store.doc("board/plan").set({ starts: real.plan?.starts || "2027-01-01T08:00:00Z", used, at: new Date().toISOString() }); sink(); } catch { note.textContent = "That did not save. Try it once more."; }
+    });
+    return form;
+  }
+  const usage = () => { const a = make("a", "plain", "Open Settings, Usage"); a.href = "https://claude.ai/new#settings/usage"; return a; };
   function show(kind, key) {
     const b = board(), out = [];
+    if (kind === "week") {
+      const next = nextStart(b.plan), past = gone(b.plan);
+      out.push(head("This week's limit", next ? `Starts again ${clockDay(next)}` : "What the plan gives in a week"), weekForm(), make("p", "words", "Claude shows it under Settings, Usage. No chat can see it, so type it in once a day."), usage());
+      out.push(make("h3", "", "What the Overseer does with it"), list([past === null ? "It sets it beside how much of the week has gone." : `${past}% of the week has gone.`, "Less used than that: more sections open.", "More: some pause, and the next release goes first."]));
+    } else if (kind === "live") {
+      const l = b.live || {}; out.push(head("Live now", "What readers have"));
+      const ul = make("ul", "plainlist"); for (const r of l.rows || []) { const li = make("li", "", r.link && /^https:\/\//.test(r.link) ? null : `${r.name} · ${r.say}`); if (!li.textContent) { const x = make("a", "", `${r.name} · ${r.say}`); x.href = r.link; li.append(x); } ul.append(li); } out.push(ul);
+      if (l.next) out.push(make("h3", "", "Next"), list([l.next]));
+    } else
     if (kind === "goal") {
       const g = b.goals.find((x) => x.id === key); if (!g) return;
       out.push(head(g.name, [g.when, g.day && left(g.day)].filter(Boolean).join(" · ")));
@@ -1461,7 +1714,7 @@ body {
       out.push(make("h3", "", "How work comes up"), list(["A chat does one job, and tells its Underseer in one line.", "An Underseer runs its section by its own rules, and tells the Overseer in one line.", "The Overseer keeps the goals, and tells you."]), ...go(!example && b.over?.link, "Open the chat"));
     } else if (kind === "sect") {
       const s = b.sections.find((x) => x.id === key); if (!s) return; const h = how(s);
-      out.push(head(s.name, ["Underseer", h.needs ? "needs you" : h.works ? "working" : "quiet"].join(" · ")));
+      out.push(head(s.name, ["Underseer", h.needs ? "needs you" : h.stuck ? "gone quiet" : h.works ? "working" : "quiet"].join(" · ")));
       if (s.holds) out.push(make("p", "words", s.holds));
       if (h.asks.length) out.push(make("h3", "", "Needs you"), list(h.asks.map((a) => a.title)));
       if (h.chats.length) out.push(make("h3", "", "Its chats"), list(h.chats.map((c) => `${c.name} · ${chatEnd(c)}`)));
@@ -1469,7 +1722,7 @@ body {
       if (s.rules?.length) out.push(make("h3", "", "Its own rules"), list(s.rules));
     } else {
       const c = b.chats.find((x) => x.id === key); if (!c) return;
-      out.push(head(c.name, [nameOf(c.section), c.at && since(c.at)].filter(Boolean).join(" · ")), make("p", "words", c.doing || ""));
+      out.push(head(c.name, [nameOf(c.section), c.effort && `${c.effort} effort`, c.at && since(c.at)].filter(Boolean).join(" · ")), make("p", "words", c.doing || ""));
       if (c.state !== "open") out.push(make("h3", "", "Where it stands"), steps(STEPS.map((t, i) => ({ t, done: i < c.step, now: i === c.step }))));
       out.push(...go(c.link, "Open the chat"));
     }
@@ -1505,6 +1758,9 @@ body {
     example = on; if (view !== "now") look("now"); render();
   }
   document.addEventListener("click", (e) => {
+    const p = e.target.closest("[data-pick]"); if (p) return void answer(p.dataset.key, p.dataset.pick);
+    if (e.target.closest("#send-go")) return send();
+    const w = e.target.closest("[data-whole]"); if (w) return whole(w.dataset.whole, w.closest(".side").querySelector(".look"));
     const t = e.target.closest("[data-open],[data-view],[data-example],[data-motion]"); if (!t) return;
     if (t.dataset.open) show(t.dataset.open, t.dataset.key);
     else if (t.dataset.view) { look(t.dataset.view); try { history.replaceState(null, "", `#${view}`); } catch { /* the frame may refuse */ } }
@@ -1524,7 +1780,7 @@ body {
   tree.addEventListener("pointerleave", () => heat(null));
 
   const calm = () => { document.documentElement.classList.toggle("moves", moves()); $("calm").hidden = !less.matches || chosen; };
-  let settled = 0; const settle = () => { if (ticking || !shown || view !== "now") return; lines(); clearTimeout(settled); settled = setTimeout(shine, 180); };
+  let settled = 0; const settle = () => { if (ticking || !shown || view !== "now") return; if (fit()) return render(); lines(); clearTimeout(settled); settled = setTimeout(shine, 180); };
   const resized = new ResizeObserver(settle); resized.observe(tree);
   wide.addEventListener("change", settle); less.addEventListener("change", () => { calm(); settle(); });
   document.fonts?.ready?.then(settle); document.addEventListener("visibilitychange", () => { if (!document.hidden) { render(); settle(); } });
@@ -1538,6 +1794,7 @@ body {
     const slow = setTimeout(() => unread("The board has not answered yet. It keeps trying."), 10000);
     let db = null; try { db = await window.claude?.use?.("db"); } catch { /* told below */ }
     if (!db) { clearTimeout(slow); unread("Open this page in Claude to read the board."); return; }
+    store = db;
     const failed = () => { clearTimeout(slow); unread("The board could not be read. Open the page again in a moment."); };
     const rows = (s) => s.docs.map((d) => ({ ...d.data(), id: d.id }));
     const need = new Set(["goals", "sections", "chats", "asks", "log", "over"]);
@@ -1548,10 +1805,14 @@ body {
       real.log = (s.exists && s.data().rows) || []; const newest = Math.max(0, ...real.log.map((r) => +new Date(r.at) || 0)); read("log");
       if (seen && newest > seen && !example) { news = real.log.find((r) => +new Date(r.at) === newest)?.section || null; settle(); } seen = newest;
     }, failed);
+    for (const what of ["plan", "live"]) db.doc(`board/${what}`).onSnapshot((s) => { real[what] = s.exists ? s.data() : null; if (got) soon(); }, () => { /* the corner stays as it was */ });
     db.doc("board/overseer").onSnapshot((s) => { real.over = s.exists ? s.data() : null; read("over"); }, failed);
   }
+  /* Whether an answer can go straight to the chat: asked again each time the page is looked at. */
+  const ask = async () => { try { can = room ? await room.canSendToClaudeSession() : "off"; } catch { can = "off"; } if (shown || view !== "now") sendBar(); };
+  async function openRoad() { try { room = await window.claude?.use?.("room"); } catch { room = null; } ask(); addEventListener("focus", ask); document.addEventListener("visibilitychange", () => { if (!document.hidden) ask(); }); }
   calm(); look(location.hash.slice(1) || "now", true);
-  start();
+  start(); openRoad();
 }
 </script>
 </body>

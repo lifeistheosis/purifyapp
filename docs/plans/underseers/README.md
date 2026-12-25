@@ -1,6 +1,6 @@
 # One Overseer, an Underseer for each section, and their chats
 
-**Where it stands:** the visualizer is made and waits on his yes. The system itself is not switched on, at his word: "before we actually create the system, I first want to make a visualizer".
+**Where it stands:** the visualizer is his to use since 2026-12-25, with the six additions and before and after. The system is switched on the same evening: "yes to all".
 
 ## His words, 2026-12-25
 
@@ -57,20 +57,23 @@ The page holds no data. It reads its own small store, and changes by itself as a
 
 No reader's name, no figure of money or accounts, no key.
 
-## What to add to the overview, for his yes
+## What was added to it, at his yes
 
-He asked on 2026-12-25: "what else should we add to the Purify Overseer overview?" Six things, drawn with made-up work: `additions/computer.jpg`, `additions/phone.jpg`. The code is `additions/additions.patch`, on `visualizer.html`. The live page is as it was.
+"yes to all. and also ensure it include a before and after with a image slider to show me the different in what im accepting if its needed", then "just add a button to open the image up full screen. and the image has a x button top right and a yes, no, and a maybe in the middle allowing a box ... to show the text that is a maybe with more context" (2026-12-25). Pictures: `additions/`.
 
-1. **Yes and No in "Needs you".** He is the slowest step, so a small answer is one tap, with an undo. Too big for a tap, and typed in the chat as now: the website, the stores, money, legal words, doctrine, and anything sent to readers. How a tap reaches the Overseer's chat is not tried yet, and needs one real tap from him.
-2. **This week's limit,** top left: the share used, beside how much of the week has gone. He types it once a day, since no chat can read it.
-3. **Live now,** top right: the version readers have, and the next one. "Is everything live?" is what he asks most.
-4. **The next job** under a section at rest, where it said "Quiet".
-5. **The effort of each chat**, by his rule of the same evening, and "No word, 52 min" for one that has gone quiet, so that a stuck chat is seen.
-6. **Finished today,** in the line at the top: in a race, that is the score.
+1. **Yes, Maybe, No in "Needs you".** A tap marks an answer, a second tap takes it back, and a maybe opens a box for his words. Nothing goes until he presses Send, which hands them all to the Overseer's chat at once. Too big for a tap, so typed in the chat: the website, the stores, money, legal words, doctrine, and anything sent to readers.
+2. **Before and after,** where the thing asked can be seen: one picture with a line that follows the finger. "Full screen" opens it whole, with a cross at the top and the same three answers along the foot.
+3. **This week's limit,** top left: the share used, which he types once a day, beside how much of the week has gone.
+4. **Live now,** top right: the version readers have, and the next one.
+5. **The next job** under a section at rest.
+6. **Each chat's effort,** and "No word, 52 min" for one not heard from in 45 minutes.
+7. **Finished today,** in the line at the top.
 
-Left out: readers and money. The admin has them, and the page stays on one screen. Checked: the kit's check on three states at 360, 390, 412 and 1032 on every palette; the fit at seven widths from 360 to 1663. Still to build after his yes: the two sheets that open from the corners, saving an answer, and the real figures.
+**How an ask carries them** (`asks/<short name>`, beside the fields above): `choices` (`["Yes", "No"]`, which shows as three, or two short names of his options), `look` (`before` and `after`, the ids `upload_asset` gives, with `w` and `h`; `after` alone when the thing is new), `link` with `linkSay`. Both pictures are the same screen at the same size, 780 by 1688 for a phone. His answer lands in `answer` (`say`, `note`, `at`): **the Overseer reads `asks` each time it wakes**, acts on what is answered, then deletes it. Answers also reach the chat when he presses Send. That road, from the page to the chat, is tried with him the first time.
 
-## The system, for his yes after the page
+Checked: every tap, drag, note and sheet on two phones and a computer; saved and taken back in the real viewer; the kit's check on six states at 360, 390, 412 and 1032 on every palette. Not seen on his own phone.
+
+## The system
 
 **What he is after,** 2026-12-25: "'all that i need' is not equivalent to 'how quick we get work done' ... this is a race to make the best most optimized app in our sector as quickly and safely as possible" on the plan he has. So the measure is finished, safe work in a week, never the least usage. (The leaner way suggested an hour before, two or three sections at a time, aimed at the wrong thing.)
 
