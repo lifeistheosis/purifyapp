@@ -150,7 +150,10 @@ const CATEGORY_IDS = ["fixes", "saints", "library", "shop", "perks", "stats"];
 function normItem(it) {
   if (typeof it === "string") return it;
   if (it && typeof it === "object" && typeof it.text === "string") {
-    return CATEGORY_IDS.includes(it.category) ? { category: it.category, text: it.text } : it.text;
+    // A row of What's new keeps its name, its page and its keys (2.1; headOf in updateHierarchy.ts).
+    const head = typeof it.title === "string" && it.title.trim() ? { title: it.title, ...(it.href ? { href: it.href } : {}), ...(it.say ? { say: it.say } : {}) } : null;
+    if (CATEGORY_IDS.includes(it.category)) return { category: it.category, ...head, text: it.text };
+    return head ? { ...head, text: it.text } : it.text;
   }
   if (typeof it === "number" || typeof it === "boolean") return String(it);
   return null;
@@ -160,7 +163,7 @@ function normItems(items) {
   return Array.isArray(items) ? items.map(normItem).filter((it) => it !== null) : [];
 }
 
-const itemKey = (it) => (it === undefined || it === null ? "" : typeof it === "string" ? it : `${it.category} ${it.text}`);
+const itemKey = (it) => (it === undefined || it === null ? "" : typeof it === "string" ? it : `${it.category ?? ""} ${it.title ?? ""} ${it.href ?? ""} ${it.text}`);
 
 function shape(row) {
   return {

@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { CURRENT_VERSION } from "@/lib/whatsNew/version";
-import { isCategoryId } from "@/lib/whatsNew/updateHierarchy";
+import { headOf, isCategoryId } from "@/lib/whatsNew/updateHierarchy";
 
 /**
  * The release notes are written by hand in two places and nothing kept them
@@ -112,7 +112,7 @@ describe("the two release-note sources agree", () => {
       expect(typeof e.date, `date on ${e.version}`).toBe("string");
       expect(typeof e.blurb, `blurb on ${e.version}`).toBe("string");
       expect(Array.isArray(e.items), `items on ${e.version}`).toBe(true);
-      // Every line renders: a string, or a line filed under a real category.
+      // Every line renders: a string, or a line filed under a real category, or a row with a name of its own (2.1).
       // A mistyped category would silently lose its heading on the page.
       e.items.forEach((it, i) => {
         const ok =
@@ -120,7 +120,7 @@ describe("the two release-note sources agree", () => {
           (!!it &&
             typeof it === "object" &&
             typeof (it as { text?: unknown }).text === "string" &&
-            isCategoryId((it as { category?: unknown }).category));
+            (isCategoryId((it as { category?: unknown }).category) || (!("category" in it) && headOf(it) !== null)));
         expect(ok, `item ${i + 1} on ${e.version} is not a string or a categorised line`).toBe(true);
       });
     }

@@ -1,5 +1,7 @@
-// The current release's highlights, as the top of /whats-new shows them: a
-// headline, and a pill per feature that opens a picture of it.
+// The current release's headline, as the top of /whats-new shows it. What it brings is the note's own rows from 2.1
+// (components/whats-new/ReleaseBoard.tsx): each opens the thing itself, where a pill here opened a picture of it, so
+// `items` stays empty and the paragraph under the headline is gone (his word, 2026-12-25: "more simplified, more
+// clean"). What follows is how it came to be.
 //
 // Added 2026-09-27 at the owner's ask, after the 1.4 announcement image went
 // out with these pills on it: tapping one should show what it looks like.
@@ -31,7 +33,6 @@ export const RELEASE_HIGHLIGHTS = {
   version: "2.1",
   eyebrow: "whatsnew.highlights.eyebrow",
   title: "whatsnew.highlights.title",
-  sub: "whatsnew.highlights.sub",
   // Written here, after the line above, when they come: the release tools
   // read the pictures from this point on (scripts/lib/release-live.mjs).
   items: [] as Highlight[],

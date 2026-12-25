@@ -178,7 +178,7 @@ function note(v) {
   // release until somebody writes why.
   const listPath = `data/changelog/checklists/${v}.json`;
   const before = exists(listPath) ? json(listPath).categories ?? {} : {};
-  const filed = new Set(draft.items.filter((it) => typeof it !== "string").map((it) => it.category));
+  const filed = new Set(draft.items.flatMap((it) => (typeof it !== "string" && it.category ? [it.category] : [])));
   const categories = Object.fromEntries(
     CATEGORIES.map((c) => [c, filed.has(c) ? { status: "shipped" } : { status: "skipped", reason: before[c]?.reason ?? "" }]),
   );
@@ -186,6 +186,9 @@ function note(v) {
   const open = CATEGORIES.filter((c) => categories[c].status === "skipped" && !categories[c].reason);
   console.log(`Note ${v}: ${draft.items.length} lines, ${long.sections.length} sections, in entries.json and patches.json.`);
   console.log(open.length ? `Write a reason in ${listPath} for: ${open.join(", ")}.` : `Checklist ${listPath} is complete.`);
+  // What the app outlines in red is this version's, from the files and from the note's own rows (scripts/new-in-release.mjs).
+  if (versions().version === v) spawnSync(process.execPath, ["scripts/new-in-release.mjs"], { stdio: "inherit" });
+  else console.log(`When the version is bumped to ${v}: node scripts/new-in-release.mjs`);
 }
 
 // ---------------------------------------------------------------- bump
@@ -390,6 +393,7 @@ function check() {
   }
   if (entries[0]?.version === want) {
     line(!JSON.stringify([entries[0], patches[0]]).includes(EM_DASH), "no em dash in the note");
+    line(spawnSync(process.execPath, ["scripts/new-in-release.mjs", "--check"], { stdio: "ignore" }).status === 0, "what the app outlines in red is this version's (data/library/new.json)", "node scripts/new-in-release.mjs");
     const listPath = `data/changelog/checklists/${want}.json`;
     line(exists(listPath), `the Update Hierarchy checklist exists (${listPath})`);
     if (exists(listPath)) {

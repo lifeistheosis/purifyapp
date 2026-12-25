@@ -5,7 +5,7 @@
 // (docs/plans/v2.0/whats-new-board/). The same evening, on the line under Release notes: "remove
 // this to clear up space". Every test here fails on build 106's code.
 
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -34,7 +34,7 @@ const GONE_LINES = [
 ];
 
 describe("What's new opens on the update itself", () => {
-  it("reads top to bottom as one announcement: picture, date, 'Purify 2.0 is here.', what it brings, the tour, who it is from", () => {
+  it("reads top to bottom as one announcement: picture, 'Purify 2.1 is here.', its line, its day, the tour, the update itself, the ones before it, who it is from", () => {
     const at = (s: string) => {
       const i = PAGE.indexOf(s);
       expect(i, s).toBeGreaterThan(-1);
@@ -42,16 +42,15 @@ describe("What's new opens on the update itself", () => {
     };
     const order = [
       'data-release-banner=""',
-      "{entries[0]?.date",
       '<h1 id="whats-new-title"',
       '<T k="whatsnew.isHere" replacements={{ name: "Purify " + RELEASE_HIGHLIGHTS.version }} />',
-      "<ReleaseHighlights bare",
+      "<T k={RELEASE_HIGHLIGHTS.title} />",
+      "{newest?.date",
       '<TakeTheTour look="button" />',
-      '<WhatsNewWord k="signature">',
-      // Then the release's own notes and one row to the ones before it (2.1, round 12, 8).
       'data-release-notes=""',
-      "<ReleaseDetails entry={entries[0]} editable />",
+      "<ReleaseBoard board={board}",
       'href="/whats-new/earlier"',
+      '<WhatsNewWord k="signature">',
     ].map(at);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(catalog("en.json")["whatsnew.isHere"]).toBe("{name} is here.");
@@ -68,16 +67,12 @@ describe("What's new opens on the update itself", () => {
     }
   });
 
-  it("draws the release's card bare inside it, and the tour as its one button", () => {
-    const card = read("components/whats-new/ReleaseHighlights.tsx");
-    expect(card).toContain("export function ReleaseHighlights({ name, bare = false }");
-    // The bare card has no frame of its own: the page's title names the release.
-    const bare = card.slice(card.indexOf("if (bare) {"), card.indexOf("return (\n    <section"));
-    expect(bare).toContain('<div data-release-highlights="">');
-    expect(bare).not.toMatch(/CARD|CARD_BG|<section/);
+  it("has the tour as its one button, when the release has one", () => {
     const tour = read("components/whats-new/TakeTheTour.tsx");
     expect(tour).toContain('export function TakeTheTour({ look = "row" }: { look?: "row" | "button" })');
     expect(tour).toMatch(/className="tap-press mt-7 inline-flex min-h-12 w-full [^"]*bg-paper [^"]*text-on-paper[^"]*"/);
+    // The pills that opened a picture of each thing went in 2.1: a row opens the thing itself.
+    expect(existsSync(join(process.cwd(), "components/whats-new/ReleaseHighlights.tsx"))).toBe(false);
   });
 
   it("keeps to what is new: the small post about Purify is gone, its Discord a row of Settings' Purify (2.1, round 12, 8)", () => {

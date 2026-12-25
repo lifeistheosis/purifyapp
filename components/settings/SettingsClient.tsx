@@ -144,6 +144,7 @@ import { FirstFocus, useOnboardedAgain } from "./FirstFocus";
 import { ButtonRow, LinkRow, PageNamed, Plate, Row, Section, Switch, Track } from "./LitPanel";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { PART_TITLE, SETTINGS_PARTS, partOfHash, settingsPartHref, type SettingsPart } from "@/lib/settings/parts";
+import { NewGlow, NewPill } from "@/components/library/NewMarks";
 import { ChurchRow } from "./ChurchRow";
 import { PatronRow } from "./PatronRow";
 import { StorageSection } from "./StorageSection";
@@ -703,7 +704,11 @@ function PartRows() {
             {/* The hairline between rows begins where the words do. */}
             {i > 0 ? <span aria-hidden className="absolute inset-x-0 top-0 ms-4 h-px bg-paper/[0.065]" /> : null}
             <Link href={settingsPartHref(p)} data-settings-part={p} className="set-link flex min-h-[52px] items-center justify-between gap-3 py-3 pe-3.5 ps-4">
-              <span className="min-w-0 font-heading text-ui font-semibold leading-tight text-paper">{t(PART_TITLE[p])}</span>
+              <NewGlow href={settingsPartHref(p)} className="inset-[3px] rounded-[15px]" />
+              <span className="flex min-w-0 items-center gap-2.5 font-heading text-ui font-semibold leading-tight text-paper">
+                {t(PART_TITLE[p])}
+                <NewPill href={settingsPartHref(p)} className="self-center" />
+              </span>
               <ChevronRight size={15} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
             </Link>
           </li>

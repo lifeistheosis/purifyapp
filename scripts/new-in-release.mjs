@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+// Writes data/library/new.json: what the version being made has that the last store build did not, which is what the
+// app outlines in red (lib/library/newMarks.ts). Read from the two trees, so it is never kept by hand: 2.1 came to its
+// website push still outlining 2.0's things, with none of its own thirty saints (2026-12-25).
+//
+//   node scripts/new-in-release.mjs          write it
+//   node scripts/new-in-release.mjs --check  say what it would hold, and fail if the file differs
+//
+// The library's things are the files under data/ that are not in the last store build's commit
+// (data/release/content-baseline.json). A new part of the app (the prayer rope, the Calendar) is no file: it is a line
+// of the version's own note that names its address (data/changelog/entries.json), so the note and the outlines agree.
+
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+
+import { contentIds, fromTree } from "./lib/content-ids.mjs";
+
+const root = process.cwd();
+const json = (f) => JSON.parse(fs.readFileSync(path.join(root, f), "utf8"));
+const release = fs.readFileSync(path.join(root, "lib/whatsNew/version.ts"), "utf8").match(/CURRENT_VERSION = "(\d+\.\d+)/)?.[1];
+const baseline = json("data/release/content-baseline.json");
+const note = json("data/changelog/entries.json").find((e) => e.version === release);
+if (!release || !note) throw new Error(`no note for ${release} in data/changelog/entries.json`);
+
+try {
+  execFileSync("git", ["cat-file", "-e", `${baseline.commit}^{commit}`], { cwd: root, stdio: "ignore" });
+} catch {
+  execFileSync("git", ["fetch", "--quiet", "--depth=1", "origin", baseline.commit], { cwd: root, stdio: "inherit" });
+}
+const was = new Set(execFileSync("git", ["ls-tree", "-r", "--name-only", baseline.commit, "data"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\n"));
+const files = (dir) => fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith(".json") && !was.has(`${dir}/${f}`)).map((f) => f.slice(0, -5)).sort();
+
+const now = contentIds(fromTree(root));
+const added = (kind) => now[kind].filter((id) => !baseline.ids[kind].includes(id));
+
+const works = fs.readdirSync(path.join(root, "data/saints"), { withFileTypes: true }).filter((d) => d.isDirectory())
+  .flatMap((d) => files(`data/saints/${d.name}`).map((w) => `/saints/${d.name}/${w}`)).sort();
+
+const library = {
+  saints: added("saints").map((id) => `/saints/${id}`),
+  reading: works,
+  history: added("history").map((id) => `/history/${id}`),
+  councils: files("data/councils").map((id) => `/councils/${id}`),
+  theology: ["theology", "topics", "heresies", "apologetics"].flatMap((k) => files(`data/${k}`).map((id) => `/${k}/${id}`)),
+  chants: added("chants").map((id) => `/chants/${id}`),
+};
+// The app's own new parts, by where each stands: a door of Discover, a row of Prayers, a row of Settings.
+const PARTS = { calendar: "/calendar", parishes: "/parishes", prayers: "/prayers/", settings: "/settings/" };
+const named = note.items.flatMap((it) => (typeof it === "object" && it.title && !it.category && it.href ? [it.href] : []));
+const parts = Object.fromEntries(Object.entries(PARTS).map(([part, at]) => [part, named.filter((h) => (at.endsWith("/") ? h.startsWith(at) : h === at))]));
+
+const day = new Date(`${note.date} 12:00 UTC`).toISOString().slice(0, 10);
+const out = { release, day, since: { version: baseline.version, commit: baseline.commit }, sections: { ...library, ...parts } };
+for (const [k, v] of Object.entries(out.sections)) if (v.length) console.log(`${String(v.length).padStart(3)} ${k}`);
+
+const file = path.join(root, "data/library/new.json");
+const text = JSON.stringify(out, null, 2) + "\n";
+if (process.argv.includes("--check")) {
+  if (fs.readFileSync(file, "utf8") === text) console.log("data/library/new.json is this version's.");
+  else {
+    console.error("data/library/new.json is not what this version adds. Run: node scripts/new-in-release.mjs");
+    process.exit(1);
+  }
+} else {
+  fs.writeFileSync(file, text);
+  console.log(`wrote data/library/new.json for ${release}, counted from ${baseline.version}`);
+}

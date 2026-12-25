@@ -25,6 +25,7 @@ import Link from "next/link";
 import type { MouseEvent } from "react";
 
 import { EventThumb } from "@/components/history/EventThumb";
+import { NewGlow, NewPill } from "@/components/library/NewMarks";
 import { TimelineNode } from "@/components/ui/icons/TimelineNode";
 import { cn } from "@/lib/cn";
 import type { HistoryEventMeta } from "@/lib/history/events";
@@ -68,15 +69,17 @@ export function EventRow({
         href={`/history/${event.slug}`}
         onClick={onClick}
         className={cn(
-          "tap-press -mx-2 block min-h-16 rounded-[12px] px-2 py-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
+          "tap-press relative -mx-2 block min-h-16 rounded-[12px] px-2 py-3.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
           "hover:bg-paper/[0.03] motion-safe:transition-colors",
         )}
       >
+        <NewGlow href={`/history/${event.slug}`} />
         {major ? (
           <EventThumb event={event} frame="wide" frameClassName="mb-3 aspect-[16/10] w-full rounded-[14px]" sizes="(min-width: 768px) 560px, 92vw" />
         ) : null}
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
+            <NewPill href={`/history/${event.slug}`} className="mb-1.5" />
             <p lang="en" dir="ltr" className="font-sans text-caption font-semibold text-paper/60 tabular-nums rtl:text-right">
               {event.displayDate}
               {event.region ? <span className="font-normal text-paper/50"> · {event.region}</span> : null}

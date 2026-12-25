@@ -51,7 +51,8 @@ describe("ReleaseDetails", () => {
     for (const e of bound) {
       const out = html(e);
       for (const it of e.items) {
-        const text = itemText(it);
+        // A row (2.1) says the reader's own words by their keys, drawn here with no language loaded.
+        const text = typeof it !== "string" && it.title && /^\d+ new$/.test(it.text) ? "library.newCount" : (typeof it !== "string" && it.say?.[1]) || itemText(it);
         if (!text) continue;
         expect(out, `${e.version} lost a line: ${text.slice(0, 60)}`).toContain(escaped(text));
       }

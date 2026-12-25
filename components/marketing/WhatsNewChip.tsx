@@ -9,6 +9,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { useAccountHeard } from "@/lib/library/newMarks";
 import { CURRENT_VERSION } from "@/lib/whatsNew/version";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import {
@@ -47,7 +48,8 @@ export function WhatsNewChip({ isDe, tagline }: { isDe: boolean; tagline: string
     const tm = setTimeout(() => setMounted(true), 0);
     return () => clearTimeout(tm);
   }, []);
-  const isUnseen = mounted && seenVersion !== CURRENT_VERSION;
+  const heard = useAccountHeard();
+  const isUnseen = mounted && heard && seenVersion !== CURRENT_VERSION;
 
   return (
     <Link

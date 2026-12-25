@@ -125,28 +125,56 @@ export function categoryById(id: UpdateCategoryId): UpdateCategory {
 /** A picture of a change, under its line on What's new (2.0): where it is, and its words for a screen reader. */
 export type LinePicture = { src: string; alt: string };
 
-export type CategorizedItem = {
-  category: UpdateCategoryId;
+/**
+ * What makes a line a row of its own on What's new (2.1; his word, 2026-12-25: "revamp the patch notes ... for every
+ * single update ... I want it to be more simplified, more clean"): a name of two or three words, and the page it opens.
+ */
+export type LineHead = {
+  title: string;
+  /** Where a tap goes: the thing itself, in the app. */
+  href?: string;
+  /** The catalog keys that say the name, and the line, in the reader's language. Their English is the line's own. */
+  say?: [string] | [string, string];
+};
+
+export type NoteLine = Partial<LineHead> & {
+  category?: UpdateCategoryId;
   text: string;
   /** What the line changed, seen before it and after it (2.0, his call: on any line). Drawn only with both. */
   before?: LinePicture;
   after?: LinePicture;
 };
 
+export type CategorizedItem = NoteLine & { category: UpdateCategoryId };
+
 /**
  * One line of a patch note. A plain string is every note written before the
  * hierarchy existed (91 of them) and stays valid forever; an object is a line
- * filed under a category. Stored as-is in patch_notes.items, which is jsonb,
+ * filed under a category, or one with a name of its own (LineHead), or both. Stored as-is in patch_notes.items, which is jsonb,
  * so the mix needed no migration.
  */
-export type NoteItem = string | CategorizedItem;
+export type NoteItem = string | NoteLine;
 
 export function itemText(it: NoteItem): string {
   return typeof it === "string" ? it : it.text;
 }
 
+/** A line as one sentence, where there is no row to draw: a post, a store's text, his review queue. */
+export function itemLine(it: NoteItem): string {
+  return typeof it !== "string" && it.title ? `${it.title}: ${it.text}` : itemText(it);
+}
+
 export function itemCategory(it: NoteItem): UpdateCategoryId | null {
-  return typeof it === "string" ? null : it.category;
+  return typeof it === "string" ? null : (it.category ?? null);
+}
+
+/** A line's name and where it opens, as stored: kept only as this app would write them. */
+export function headOf(raw: unknown): LineHead | null {
+  if (!raw || typeof raw !== "object") return null;
+  const { title, href, say } = raw as { title?: unknown; href?: unknown; say?: unknown };
+  if (typeof title !== "string" || !title.trim()) return null;
+  const keys = Array.isArray(say) && (say.length === 1 || say.length === 2) && say.every((k) => typeof k === "string" && k) ? (say as [string] | [string, string]) : null;
+  return { title, ...(typeof href === "string" && /^\/[^/]/.test(href) ? { href } : {}), ...(keys ? { say: keys } : {}) };
 }
 
 /** A stable identity for comparing two items, which `!==` cannot do for objects. */
@@ -155,7 +183,8 @@ export function itemKey(it: NoteItem | undefined | null): string {
   if (typeof it === "string") return it;
   // A picture changed is a line changed (2.0).
   const pics = it.before && it.after ? `\u0000${it.before.src}\u0000${it.before.alt}\u0000${it.after.src}\u0000${it.after.alt}` : "";
-  return `${it.category}\u0000${it.text}${pics}`;
+  const head = it.title ? `\u0000${it.title}\u0000${it.href ?? ""}` : "";
+  return `${it.category ?? ""}\u0000${it.text}${head}${pics}`;
 }
 
 /** A stored picture, as it came out of jsonb, a file or a request: kept only whole. */
@@ -178,11 +207,12 @@ export function normaliseItem(raw: unknown): NoteItem | null {
     const o = raw as { category?: unknown; text?: unknown; before?: unknown; after?: unknown };
     const text = typeof o.text === "string" ? o.text : null;
     if (text === null) return null;
-    if (!isCategoryId(o.category)) return text;
+    const head = headOf(raw);
+    if (!isCategoryId(o.category)) return head ? { ...head, text } : text;
     // A line's before and after ride with it (2.0), the two together or neither.
     const before = pictureOf(o.before);
     const after = pictureOf(o.after);
-    return before && after ? { category: o.category, text, before, after } : { category: o.category, text };
+    return { category: o.category, ...head, text, ...(before && after ? { before, after } : {}) };
   }
   if (typeof raw === "number" || typeof raw === "boolean") return String(raw);
   return null;
@@ -244,6 +274,31 @@ export function groupLines(items: readonly NoteItem[]): {
   const groups = UPDATE_CATEGORIES.filter((c) => buckets.has(c.id)).map((c) => ({ category: c, lines: buckets.get(c.id)! }));
   return { uncategorised, groups };
 }
+
+/**
+ * A note in the form every update takes from 2.1: what is new as rows that open it, what joined the library as rows
+ * too, then what is better and what is fixed, a short line each.
+ */
+export type NoteBoard = { fresh: NoteLine[]; library: NoteLine[]; better: ShownLine[]; fixed: ShownLine[] };
+
+/** Null for a note written before that form: none of its lines has a name. */
+export function boardOf(items: readonly NoteItem[]): NoteBoard | null {
+  const named = items.filter((it): it is NoteLine => typeof it !== "string" && Boolean(it.title));
+  if (named.length === 0) return null;
+  const plain = items.filter((it) => typeof it === "string" || !it.title);
+  return {
+    fresh: named.filter((it) => !it.category),
+    library: named.filter((it) => it.category),
+    better: plain.filter((it) => itemCategory(it) !== "fixes").map(shownLine),
+    fixed: plain.filter((it) => itemCategory(it) === "fixes").map(shownLine),
+  };
+}
+
+/**
+ * The most each part holds, and the longest a line runs, so a note is read at a glance: at 390 pixels a row's line
+ * stands on one line or two, and the whole note on two screens. Held by __tests__/noteForm.test.ts.
+ */
+export const NOTE_FORM = { fresh: 6, library: 6, better: 10, fixed: 8, title: 38, line: 64, plain: 60 } as const;
 
 /** How many lines a note files under each category. */
 export function coverage(items: readonly NoteItem[]): Record<UpdateCategoryId, number> {

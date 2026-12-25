@@ -15,7 +15,7 @@
  */
 
 import type { Entry } from "@/lib/whatsNew/entries";
-import { UPDATE_CATEGORIES } from "@/lib/whatsNew/updateHierarchy";
+import { UPDATE_CATEGORIES, itemLine } from "@/lib/whatsNew/updateHierarchy";
 
 import { CHANNELS, MOMENTS, hasOwnWords, length, type Drop, type Piece, type Point } from "./kit";
 
@@ -44,8 +44,8 @@ export function wholeNote(drop: Drop, entries: Pick<Entry, "version" | "items">[
   const filed = new Map<string, string[]>();
   for (const version of drop.covers) {
     for (const item of entries.find((e) => e.version === version)?.items ?? []) {
-      if (typeof item === "string") plain.push(item);
-      else filed.set(item.category, [...(filed.get(item.category) ?? []), item.text]);
+      if (typeof item === "string" || !item.category) plain.push(itemLine(item));
+      else filed.set(item.category, [...(filed.get(item.category) ?? []), itemLine(item)]);
     }
   }
   const blocks = [

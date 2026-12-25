@@ -95,13 +95,14 @@ describe("8. What's new: this release, then one row", () => {
   const earlier = read("app/(app)/whats-new/earlier/page.tsx");
 
   it("What's new holds the release's story and its own notes, then Earlier updates as one row", () => {
-    expect(page).toContain("{entries[0] ? <ReleaseDetails entry={entries[0]} editable /> : null}");
+    // Drawn whole on the page from 2.1 (his word, 2026-12-25; lib/whatsNew/__tests__/noteForm.test.ts).
+    expect(page).toContain("{newest && board ? <ReleaseBoard board={board} pictures={rowPictures(newest.version, newest.items)} /> : null}");
     expect(page).toMatch(/<Link\s+href="\/whats-new\/earlier"\s+data-earlier-updates=""/);
     expect(page).toContain('<T k="whatsnew.earlier" />');
     // No months, no Expand all, and no small post about Purify.
     expect(page).not.toMatch(/groupByYearMonth|<details|ChangelogControls|data-changelog|data-about-purify/);
     // Its date once, at the head: the release's box wears none.
-    expect(page).not.toMatch(/<ReleaseDetails entry=\{entries\[0\]\}[^/]*when=/);
+    expect(page).not.toMatch(/<ReleaseDetails entry=\{newest\}[^/]*when=/);
     // The New mark still goes on arrival.
     expect(page).toContain("<WhatsNewSeen />");
     expect(read("components/whats-new/ChangelogControls.tsx")).not.toContain("markWhatsNewSeen");

@@ -15,6 +15,7 @@
  * Pure: it is handed the notes and the release email, and reads no file.
  */
 
+import { itemLine } from "@/lib/whatsNew/updateHierarchy";
 import { checkNotificationCopy } from "@/lib/push/doctrine";
 import type { Entry } from "@/lib/whatsNew/entries";
 import type { ReleaseEmail } from "@/lib/whatsNew/releaseEmail";
@@ -92,7 +93,7 @@ const quote = (text: string) => (length(text) > 60 ? `${[...text].slice(0, 57).j
 
 /** Everything a note says, as one text to look a claim up in. */
 function noteWords(entry: DropContext["entries"][number]): string {
-  return [entry.kind, entry.blurb, ...entry.items.map((it) => (typeof it === "string" ? it : it.text))].join("\n");
+  return [entry.kind, entry.blurb, ...entry.items.map(itemLine)].join("\n");
 }
 
 /** Layer 1: the writing rules every sentence is held to, wherever it goes. */

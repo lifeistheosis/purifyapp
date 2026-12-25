@@ -199,6 +199,7 @@ export function CoverTile({
   meta,
   progress,
   priority,
+  underNew = false,
 }: {
   card: TileCard;
   href?: string;
@@ -208,6 +209,8 @@ export function CoverTile({
   /** How far the reader is, from 0 to 1, drawn as a thin track under the cover. */
   progress?: number;
   priority?: boolean;
+  /** In the row headed "New in 2.1", which has said the word for all of them. */
+  underNew?: boolean;
 }) {
   const { t } = useTranslate();
   const near = useContext(RowNear);
@@ -232,8 +235,7 @@ export function CoverTile({
             {byTail}
           </span>
         )}
-        {/* New in the library, until it is opened (build 102 note 5): the edge round the cover, the word under it,
-            never laid over the picture. */}
+        {/* New in this update (build 102 note 5): the outline round the cover, the word under it, never laid over the picture. */}
         <span className="relative block rounded-[6px]">
         <WorkCover
           title={card.title}
@@ -249,7 +251,7 @@ export function CoverTile({
         />
           <NewGlow href={href ?? cardHref(card)} />
         </span>
-        <NewPill href={href ?? cardHref(card)} className="mt-2" />
+        {underNew ? null : <NewPill href={href ?? cardHref(card)} className="mt-2" />}
         {progress !== undefined ? (
           <span aria-hidden className="mt-2 block h-[2px] overflow-hidden rounded-full bg-paper/15">
             <span className="block h-full rounded-full bg-paper/80" style={{ width: `${Math.max(4, Math.round(progress * 100))}%` }} />

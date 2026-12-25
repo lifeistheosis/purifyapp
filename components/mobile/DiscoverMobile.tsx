@@ -91,6 +91,7 @@ export function discoverEntries(): DiscoverEntry[] {
     {
       label: <T k="discover.tile.calendar" />,
       href: "/calendar",
+      section: "calendar",
       blurb: <T k="discover.tile.calendarBlurb" />,
     },
     {
@@ -127,6 +128,7 @@ export function discoverEntries(): DiscoverEntry[] {
     {
       label: <T k="discover.tile.parishes" />,
       href: "/parishes",
+      section: "parishes",
       blurb: <T k="discover.tile.parishesBlurb" />,
     },
   ];

@@ -247,7 +247,7 @@ describe("the tour's words", () => {
   it("sit together after What's New's own keys, where they were put", () => {
     for (const lang of LANGS) {
       const order = Object.keys(CATALOGS[lang]);
-      const anchor = order.indexOf("whatsnew.highlights.sub");
+      const anchor = order.indexOf("whatsnew.highlights.title");
       expect(order.slice(anchor + 1, anchor + 1 + newKeys.length).sort(), lang).toEqual([...newKeys].sort());
     }
   });

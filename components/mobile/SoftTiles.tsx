@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { NewGlow, NewPill } from "@/components/library/NewMarks";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { Play } from "@/components/ui/icons/Play";
 import { cn } from "@/lib/cn";
@@ -237,6 +238,8 @@ export function PictureTile({
           is cut to the tile's corners itself, since a thing pictured apart is
           not cut by the tile around it. */}
       <span aria-hidden data-carry-over="" className={cn("tile-shade absolute inset-0 rounded-[inherit]", crop?.deepShade && "tile-shade-deep")} />
+      <NewGlow href={href} />
+      <NewPill href={href} className="relative mb-1.5" />
       {/* A long one-word name breaks at a hyphen rather than running out of
           the tile ("Walkthroughs" did on a 375 px phone, 1.8), as the
           calendar's cells do. */}

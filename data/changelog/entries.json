@@ -5,121 +5,134 @@
     "date": "December 18, 2026",
     "blurb": "Purify 2.1 knows your Church. Choose it in Settings from twenty-four, and every day's Epistle and Gospel follow the order your Church reads, on the New calendar or the Old, for any year. The Calendar is new and quick to move through, there is a prayer rope to pray with, thirty saints join the Lives, and the prayers can be prayed in modern English.",
     "items": [
-      "Your Church: choose yours in Settings from twenty-four Churches, and the day's readings follow the order it reads.",
-      "Every day now has its Epistle and Gospel, worked out by Purify for any year, on the New calendar and the Old.",
-      "The Calendar is new: one calendar on a phone and a computer, and moving from day to day is quick and smooth.",
-      "The prayer rope: a knot for every Jesus Prayer, at a tap. Free for every reader.",
-      "Thirty new saints, among them the Evangelists Mark and Luke, the Prophets Moses and Isaiah, and the Archangel Gabriel.",
-      "The prayers in modern English, for anyone who chooses it in Settings under Prayers. The traditional words stay as their books print them.",
-      "Come with me on Sunday: invite a friend to their first Liturgy, from Find a parish.",
-      "Discover has pictures of its own, one for every section, in the order you choose.",
       {
-        "category": "fixes",
-        "text": "Cheesefare Week keeps from meat alone, as the Church keeps it, on its Wednesday and Friday too."
+        "title": "Your Church",
+        "text": "The day's readings, as your Church reads them.",
+        "href": "/settings/calendar",
+        "say": [
+          "settings.church",
+          "settings.churchHint"
+        ]
       },
       {
-        "category": "fixes",
-        "text": "The prayer after the Trisagion reads \"Holy One, visit and heal\"."
+        "title": "Calendar",
+        "text": "Quick to move from day to day.",
+        "href": "/calendar",
+        "say": [
+          "nav.calendar",
+          "whatsnew.v21.calendar"
+        ]
       },
       {
-        "category": "fixes",
-        "text": "The prayers before Communion, the Hours' Psalms and the Old Testament read as their printed books have them."
+        "title": "Prayer rope",
+        "text": "A knot for every Jesus Prayer.",
+        "href": "/prayers/prayer-rope",
+        "say": [
+          "prayers.rope.title",
+          "whatsnew.v21.rope"
+        ]
       },
       {
-        "category": "fixes",
-        "text": "The fast's marks are clearer: a fork and knife struck through for the strict fast, a drop for wine and oil, and a fish for fish."
+        "title": "Modern English",
+        "text": "In every prayer, the Hours and the Akathist, if you choose it.",
+        "href": "/settings/prayers",
+        "say": [
+          "whatsnew.v21.english",
+          "whatsnew.v21.englishLine"
+        ]
       },
       {
-        "category": "fixes",
-        "text": "A reader's profile no longer scrolls on past its last words."
-      },
-      {
-        "category": "fixes",
-        "text": "With the Greek and Hebrew on, the first verse of Genesis and the Old Testament stands higher, and the Hebrew's credit moves to the chapter's foot."
-      },
-      {
-        "category": "fixes",
-        "text": "Pages open sooner, and each arrives whole, its words and pictures together."
-      },
-      {
-        "category": "fixes",
-        "text": "Calmer screens across Today, Prayers, You and Community, each thing said once and readable at every size."
-      },
-      {
-        "category": "saints",
-        "text": "St James the Brother of the Lord, and the Prophets Jeremiah, Ezekiel, Zechariah, Joel and Amos, with the books the Church reads in Lent."
-      },
-      {
-        "category": "saints",
-        "text": "Eleven saints you asked for: St Christopher of Lycia, St Ludmila, St Wenceslas and St Ivan of Bohemia, St Dionysius the Areopagite, St Symeon of Thessalonica, St Philaret of Moscow, St Ignatius Brianchaninov, St Innocent of Kherson, St Athanasius of Brest, and the Holy Elders of Optina."
+        "title": "Come with me on Sunday",
+        "text": "Send a friend an invitation, with what a first Liturgy is like.",
+        "href": "/parishes",
+        "say": [
+          "invite.title",
+          "invite.body"
+        ]
       },
       {
         "category": "saints",
-        "text": "The Archangels Raphael, Uriel, Selaphiel, Jegudiel, Barachiel and Jeremiel beside St Gabriel, St Theophilus of Antioch, and St John Kochurov."
-      },
-      {
-        "category": "saints",
-        "text": "Each reading shows the icon of the one who wrote it, from the Evangelists to the Prophets."
-      },
-      {
-        "category": "saints",
-        "text": "A saint's page closes on its petition, upright and plain."
+        "title": "Saints",
+        "text": "30 new",
+        "href": "/saints",
+        "say": [
+          "discover.tile.saints"
+        ]
       },
       {
         "category": "library",
-        "text": "The Orthodox Church of Finland keeps Pascha on the Western date, and for its readers the fasts, the feasts and the seasons do too."
+        "title": "Reading",
+        "text": "11 new",
+        "href": "/reading",
+        "say": [
+          "discover.tile.reading"
+        ]
       },
       {
         "category": "library",
-        "text": "The chant player is one bar, with Play at its middle, and on a computer it runs along the foot of the window."
+        "title": "Justinian Builds Hagia Sophia",
+        "text": "Orthodox History",
+        "href": "/history/building-of-hagia-sophia"
       },
       {
         "category": "library",
-        "text": "The Chants library stands in shelves, and a shelf plays straight through."
+        "title": "St Nino and the Conversion of Georgia",
+        "text": "Orthodox History",
+        "href": "/history/conversion-of-georgia"
       },
       {
         "category": "library",
-        "text": "The Fall of Constantinople, step by step, opens in the app as it does on the website."
+        "title": "The canon of Scripture",
+        "text": "Theology",
+        "href": "/theology/the-canon-of-scripture"
       },
       {
         "category": "library",
-        "text": "Two new stories in Orthodox History: St Nino and the conversion of Georgia, and Justinian builds Hagia Sophia."
+        "text": "Search finds a saint by any name they are known by."
       },
       {
         "category": "library",
-        "text": "The Akathist opens straight from its tile."
+        "text": "Pages open sooner, and each arrives whole."
       },
       {
         "category": "library",
-        "text": "Search finds a saint however you type the name, with \"St\" or without it, and by the other names each is known by."
+        "text": "The chant player is one bar, with Play at its middle."
       },
       {
         "category": "library",
-        "text": "Listen on Today reads the day's own verses, from the first word."
+        "text": "Chants stand in shelves that play straight through."
       },
       {
         "category": "library",
-        "text": "Prayers stands in four parts on a phone, and each prayer opens on its name, one quiet line and Begin."
+        "text": "Discover has a picture for every section, in your order."
       },
       {
         "category": "library",
-        "text": "How you feel is redrawn, each passage with the face of the one who wrote it."
-      },
-      {
-        "category": "library",
-        "text": "In Settings, each part opens on a page of its own."
+        "text": "The Fall of Constantinople, step by step, is in the app."
       },
       {
         "category": "shop",
-        "text": "The store reads at one size scale, on a phone and on a computer."
+        "text": "The store is easier to read."
       },
       {
         "category": "perks",
-        "text": "With Purify Plus, the bars no longer show a Plus button, not even for a moment."
+        "text": "With Purify Plus, the prayer rope can be seen up close."
       },
       {
-        "category": "perks",
-        "text": "With Purify Plus, the prayer rope can be seen up close, from the hand that holds it."
+        "category": "fixes",
+        "text": "Cheesefare Week keeps from meat alone."
+      },
+      {
+        "category": "fixes",
+        "text": "The fast's marks are clearer: strict, wine and oil, fish."
+      },
+      {
+        "category": "fixes",
+        "text": "After the Trisagion: \"Holy One, visit and heal\"."
+      },
+      {
+        "category": "fixes",
+        "text": "The prayers before Communion read as their book prints them."
       }
     ]
   },

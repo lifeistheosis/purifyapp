@@ -2,7 +2,6 @@
 
 import { ArtHead } from "@/components/art/ArtHead";
 import Link from "next/link";
-import { NewSectionLine } from "@/components/library/NewMarks";
 import { NEW_RELEASE, useNewMarks } from "@/lib/library/newMarks";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -313,8 +312,6 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
           <h1 className="hidden text-heading font-semibold leading-tight tracking-[-0.01em] text-paper md:block native-md-hidden">
             {t("nav.reading")}
           </h1>
-          {/* What is new here since the update, and the way to clear it (build 102 note 5). */}
-          <NewSectionLine section="reading" className="mb-2 md:mt-3" />
 
           {/* The room filters itself in place, in the app's one field (1.8,
               r3-12): its search key, its clear button, its light. Cancel
@@ -350,7 +347,7 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
               {fresh.length ? (
                 <CoverRow id="new" title={t("library.newIn", { version: NEW_RELEASE })} eager>
                   {fresh.map((c) => (
-                    <CoverTile key={c.key} card={c} meta={cardMeta(c, t)} />
+                    <CoverTile key={c.key} card={c} meta={cardMeta(c, t)} underNew />
                   ))}
                 </CoverRow>
               ) : null}

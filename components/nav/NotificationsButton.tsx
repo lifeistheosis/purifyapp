@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { haptic } from "@/lib/ui/motion";
 import { useMounted } from "@/lib/useMounted";
+import { useAccountHeard } from "@/lib/library/newMarks";
 import { getSeenSnapshot, markWhatsNewSeen, subscribeSeen } from "@/lib/whatsNew/seenStore";
 import { CURRENT_VERSION, whatsNewUnseen } from "@/lib/whatsNew/version";
 
@@ -48,6 +49,8 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
   const { t } = useTranslate();
   const inbox = useInbox();
   const seen = useSyncExternalStore(subscribeSeen, getSeenSnapshot, seenOnServer);
+  // The version's notes light the bell once for a reader, not once for each device: the account is asked first.
+  const news = useAccountHeard() && whatsNewUnseen(seen);
   const [open, setOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   // Whose inbox the sheet may show: the account signed in as it opened (inboxReadFor).
@@ -100,10 +103,10 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
   }, []);
 
   // A download's end the reader has not seen lights it too (1.9, build 95 note 23).
-  const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || ordersNew.size > 0 || sealNew;
+  const lit = inbox.unread > 0 || news || hasUnseenEnd(downloads) || ordersNew.size > 0 || sealNew;
   // How many things are new, each counted once: the inbox's unread rows, this release's notes, each
   // download's end not seen, each order newly moved (2.0, the red circle), and the clergy seal just given.
-  const count = inbox.unread + (whatsNewUnseen(seen) ? 1 : 0) + downloads.filter((d) => isEnded(d) && !d.seen).length + ordersNew.size + (sealNew ? 1 : 0);
+  const count = inbox.unread + (news ? 1 : 0) + downloads.filter((d) => isEnded(d) && !d.seen).length + ordersNew.size + (sealNew ? 1 : 0);
   // The red circle is for a reader signed in alone (2.1, his yes of 2026-12-14 to the minimalist batch, 2:
   // no red "1" for a visitor signed out). Signed out, the bell is still drawn filled when something is new.
   const counted = mounted && readLocalSessionUser() !== null;

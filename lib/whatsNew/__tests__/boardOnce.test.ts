@@ -15,7 +15,7 @@ describe("the weekly board message", () => {
   it("is not on What's new, under the release and the tour", () => {
     const page = read("app/(app)/whats-new/page.tsx");
     expect(page).not.toMatch(/BoardMessage/);
-    expect(page).toContain("<ReleaseHighlights");
+    expect(page).toContain("<ReleaseBoard");
     expect(page).toContain('<TakeTheTour look="button" />');
   });
 

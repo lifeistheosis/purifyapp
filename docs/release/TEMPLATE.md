@@ -19,20 +19,24 @@ How each step works is in `docs/RELEASE.md`.
 - [ ] `docs/release/OWED.md` read: every line under "Owed" is in the note, in
       Purify's voice, and is moved to "Said" with this version. Those are
       promises (the privacy page's, mostly) and the note is where they are kept.
-- [ ] `patch-note-<version>.json`: plain lines first, then lines under the six
-      categories. From Purify to readers, leading with what they get.
+- [ ] `patch-note-<version>.json`, in the one form (docs/UPDATE-HIERARCHY.md,
+      "The form of a note"): New as rows that open the thing, In the library,
+      Better, Fixed. From Purify to readers, leading with what they get. New
+      words in all 21 languages.
 - [ ] `patch-long-<version>.json`: the intro and the sections.
-- [ ] `node scripts/release.mjs note <version>`
+- [ ] `node scripts/release.mjs note <version>`, which also writes what the app
+      outlines in red (`data/library/new.json`); after more is added to the
+      library, `node scripts/new-in-release.mjs` again.
 - [ ] A reason written in `data/changelog/checklists/<version>.json` for every
       skipped category.
-- [ ] The highlights at the top of What's New: `lib/whatsNew/highlights.ts`,
-      real screenshots in `public/whats-new/<version>/`, strings in all 21
-      languages.
+- [ ] The headline at the top of What's New: `lib/whatsNew/highlights.ts`, its
+      two strings in all 21 languages, and the release's picture
+      (`lib/whatsNew/banner.ts`).
 - [ ] Sent to the owner's queue:
       `node scripts/patch-notes.mjs propose --file docs/plans/v<version>/patch-note-<version>.json --apply`
 - [ ] The owner accepted it in `/admin?tab=patch-notes`. Until then the
-      website shows the last release's note under this release's highlights,
-      and Admin, Email has no release email to send. Then
+      website shows the file's own note (lib/whatsNew/notes.ts), and Admin,
+      Email has no release email to send. Then
       `node scripts/patch-notes.mjs pull --apply`.
 
 ## 3. The versions

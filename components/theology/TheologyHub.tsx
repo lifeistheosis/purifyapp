@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { NewSectionLine } from "@/components/library/NewMarks";
 import type { ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -106,8 +105,6 @@ export function TheologyHub({
 
   return (
     <div data-theology-head={head}>
-      {/* What is new here since the update, and the way to clear it (build 102 note 5). */}
-      <NewSectionLine section="theology" className="mb-3" />
       <div data-tour="theology-path">
         {head === "first" ? (
           <FirstStep steps={steps} progress={progress} />

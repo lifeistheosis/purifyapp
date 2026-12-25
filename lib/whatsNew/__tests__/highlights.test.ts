@@ -21,7 +21,6 @@ describe("release highlights", () => {
     const keys = [
       RELEASE_HIGHLIGHTS.eyebrow,
       RELEASE_HIGHLIGHTS.title,
-      RELEASE_HIGHLIGHTS.sub,
       ...RELEASE_HIGHLIGHTS.items.flatMap((it) => [it.label, it.caption]),
     ];
     for (const k of keys) expect(en[k], k).toBeTruthy();

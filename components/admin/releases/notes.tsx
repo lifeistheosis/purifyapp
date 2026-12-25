@@ -48,9 +48,12 @@ import {
   categoryById,
   coverage,
   itemCategory,
+  headOf,
+  itemLine,
   itemText,
   normaliseItems,
   type LinePicture,
+  type LineHead,
   type NoteItem,
   type UpdateCategoryId,
 } from "@/lib/whatsNew/updateHierarchy";
@@ -64,7 +67,7 @@ import { BOX_STYLE, GLOW, LIT, ink, ink2, ink3, line } from "../tools/look";
  * or cleared without the line changing type under the textarea. "" means the
  * line is not filed under a category, which is how every note before 1.4 reads.
  */
-type EditorItem = { text: string; category: UpdateCategoryId | ""; before?: LinePicture; after?: LinePicture };
+type EditorItem = Partial<LineHead> & { text: string; category: UpdateCategoryId | ""; before?: LinePicture; after?: LinePicture };
 
 type Draft = Omit<PatchNoteInput, "items"> & { id?: string; items: EditorItem[] };
 
@@ -75,10 +78,12 @@ const EMPTY: Draft = { version: "", name: "", kind: "", date: "", title: "", blu
 const ACTIONS = "/api/admin/patch-notes/actions";
 
 function toEditorItems(items: readonly NoteItem[]): EditorItem[] {
-  // A line's before and after ride through this editor untouched (2.0): his edits in place set them.
+  // A line's before and after ride through this editor untouched (2.0): his edits in place set them. So does a row's
+  // address (2.1); its name is written over its line.
   const out = items.map((it): EditorItem => ({
     text: itemText(it),
     category: itemCategory(it) ?? "",
+    ...headOf(it),
     ...(typeof it !== "string" && it.before && it.after ? { before: it.before, after: it.after } : {}),
   }));
   return out.length > 0 ? out : [BLANK_ITEM];
@@ -90,11 +95,10 @@ function toNoteItems(items: readonly EditorItem[]): NoteItem[] {
   for (const it of items) {
     const text = it.text.trim();
     if (!text) continue;
+    const head = headOf(it);
     out.push(
-      it.category
-        ? it.before && it.after
-          ? { category: it.category, text, before: it.before, after: it.after }
-          : { category: it.category, text }
+      it.category || head
+        ? { ...(it.category ? { category: it.category } : {}), ...head, text, ...(it.before && it.after ? { before: it.before, after: it.after } : {}) }
         : text,
     );
   }
@@ -105,7 +109,7 @@ function toNoteItems(items: readonly EditorItem[]): NoteItem[] {
 function itemLabel(it: NoteItem | undefined): string {
   if (it === undefined) return "";
   const cat = itemCategory(it);
-  return cat ? `[${categoryById(cat).label}] ${itemText(it)}` : itemText(it);
+  return cat ? `[${categoryById(cat).label}] ${itemLine(it)}` : itemLine(it);
 }
 
 function toDraft(n: PatchNoteRow): Draft {
@@ -1131,7 +1135,7 @@ export function NoteEditor({
   };
 
   const cleanItems = toNoteItems(d.items);
-  const dash = emDashField({ ...d, items: d.items.map((it) => it.text) });
+  const dash = emDashField({ ...d, items: toNoteItems(d.items) });
   const filed = coverage(cleanItems);
   const versionOk = d.version.trim().length > 0;
   const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(d.date);
@@ -1271,6 +1275,16 @@ export function NoteEditor({
                 <ul>
                   {shown.map((i) => (
                     <li key={i}>
+                      {d.items[i].title !== undefined ? (
+                        <input
+                          aria-label={`Name of line ${i + 1}`}
+                          value={d.items[i].title}
+                          onFocus={() => setActive(i)}
+                          onChange={(e) => setItem(i, { title: e.target.value })}
+                          className="-mx-2 block min-h-11 w-[calc(100%+1rem)] rounded-[var(--adm-radius-sm)] bg-transparent px-2 font-sans text-[16px] font-semibold outline-none lg:text-[14px]"
+                          style={ink}
+                        />
+                      ) : null}
                       <Grow
                         aria-label={`Line ${i + 1}`}
                         value={d.items[i].text}

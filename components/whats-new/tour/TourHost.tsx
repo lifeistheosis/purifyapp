@@ -38,6 +38,7 @@ import { useEffect, useLayoutEffect } from "react";
 import { isDesktopApp } from "@/lib/desktop/bridge";
 import { DESKTOP_HOME } from "@/lib/desktop/homeRedirect";
 import { isOnboarded, onboardedBefore, readResumeStage } from "@/lib/onboarding/state";
+import { accountHeard } from "@/lib/library/newMarks";
 import { isTesting } from "@/lib/onboarding/testing";
 import { mobileStore } from "@/lib/platform/mobileWeb";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
@@ -102,7 +103,9 @@ function busyBesidesIntro(): boolean {
     isRouteExiting() ||
     document.visibilityState === "hidden" ||
     !isOnboarded() ||
-    readResumeStage() !== null
+    readResumeStage() !== null ||
+    // Whether this reader was shown it on another device is still being asked (lib/library/seenSync.ts).
+    !accountHeard()
   );
 }
 

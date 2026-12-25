@@ -16547,21 +16547,13 @@ body[data-sheet-up] .journal-add {
  animation: none;
 }
 
-/* New in the library (build 102 note 5, components/library/NewMarks.tsx): a new
-   thing's card has a fine red edge and a soft red light within it, still; the
-   page's own mark is a red dot with the same light. The Church's red, its token. */
+/* The Herald outline (components/library/NewMarks.tsx): one fine red line round a new
+   thing, and nothing else, still (2.1, his word of 2026-12-25: "more simplified, more
+   clean"; until then it had a red light within it too). The Church's red, its token.
+   Inward, never outward: a windowed list's rows are painted inside their own boxes
+   (.cv-row's content-visibility), and a line past the row would be cut there. */
 .lib-new-edge {
-  /* Inward, never outward: a windowed list's rows are painted inside their own
-     boxes (.cv-row's content-visibility), so a light that reached past the row
-     would stop in a straight line (build 102 note 2's fault). */
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--color-crimson) 80%, transparent),
-    inset 0 0 30px -6px color-mix(in srgb, var(--color-crimson) 50%, transparent);
-}
-.lib-new-dot {
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--color-crimson) 22%, transparent),
-    0 0 10px color-mix(in srgb, var(--color-crimson) 60%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--color-crimson);
 }
 
 /* New things in a list whose rows stand edge to edge: the study trays of Doctrine,
@@ -16575,8 +16567,6 @@ body[data-sheet-up] .journal-add {
 .theology-rule .lib-new-edge {
   inset: 2px;
   border-radius: 12px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-crimson) 80%, transparent);
-  background: color-mix(in srgb, var(--color-crimson) 7%, transparent);
 }
 .theology-rule:has(.lib-new-edge) + .theology-rule:has(.lib-new-edge) .lib-new-edge {
   top: -2px;

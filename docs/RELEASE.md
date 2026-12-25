@@ -50,7 +50,8 @@ is the drop, and it has its own tool and its own guide: `docs/DROP.md`.
 | What the app and the website read | `data/changelog/entries.json`, with the `patch_notes` table over it |
 | The release record | `data/changelog/patches.json` |
 | The six categories accounted for | `data/changelog/checklists/<version>.json` |
-| The pictures at the top of What's New | `lib/whatsNew/highlights.ts`, `public/whats-new/<version>/` |
+| The headline and the picture at the top of What's New | `lib/whatsNew/highlights.ts`, `lib/whatsNew/banner.ts`, `public/whats-new/<version>/` |
+| What the app outlines in red | `data/library/new.json`, written by `scripts/new-in-release.mjs` (docs/plans/v2.1/herald.md) |
 | The release email's pictures and points | `lib/whatsNew/releaseEmail.ts`; the pictures are JPEGs beside the highlights, named `email*.jpg`, which the native build leaves out of the apps (`scripts/native-build.mjs`) |
 | The screenshots to take, and how | `docs/plans/v<version>/pictures.json` |
 | The release email, to read before it is sent | `.release-logs/email/`, written by `email`, never committed |
