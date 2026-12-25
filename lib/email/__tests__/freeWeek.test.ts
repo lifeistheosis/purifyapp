@@ -60,4 +60,12 @@ describe("a free week of Plus writes to nobody", () => {
     expect(code).toContain("auto_renew = null");
     expect(code).toMatch(/set plus_until = w\.prior_plus_until,\s+plus_source = w\.prior_plus_source,\s+auto_renew = w\.prior_auto_renew/);
   });
+
+  it("what the owner pastes is the file itself, without its comments, and the one line that starts it", () => {
+    const folder = path.join(process.cwd(), "supabase/migrations");
+    const sql = fs.readFileSync(path.join(folder, fs.readdirSync(folder).find((f) => f.endsWith("_plus_week.sql"))!), "utf8");
+    const paste = fs.readFileSync(path.join(process.cwd(), "docs/plans/v2.1/free-week/paste.sql"), "utf8");
+    const code = sql.split("\n").filter((l) => l.trim() && !l.trimStart().startsWith("--")).join("\n");
+    expect(paste).toBe(`${code}\n\nselect * from public.start_plus_week('christmas-2026', '2027-01-02 04:59:00+00');\n`);
+  });
 });

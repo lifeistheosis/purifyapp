@@ -26,7 +26,7 @@ What will look different for the week: every account counts as Plus in the admin
 
 ## To start it
 
-1. `node docs/plans/v2.1/free-week/sqltest.mjs --paste` prints the text: the migration without its comments, and the line that starts the week. He pastes it in Supabase's SQL editor and presses Run.
+1. `paste.sql` is the text: the migration without its comments, and the line that starts the week (written by `sqltest.mjs --paste`, held to the migration by the test). He copies it whole into Supabase's SQL editor and presses Run. Supabase may ask twice, because the text holds the words "delete" and "drop": that is the putting back, and Run is right.
 2. The answer is one line: how many accounts have the week, how many members' weeks are kept, how many gifts grew, when it ends, that the timer is set, and how full the database is (0.408 of the free plan's 0.5 GB on 2026-11-21).
 3. Then the story card can go out: `docs/brand/kit/cards/story-christmas-2026.html`. Not before: its last line is true only then.
 
