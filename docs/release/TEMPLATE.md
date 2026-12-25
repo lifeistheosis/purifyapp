@@ -66,6 +66,7 @@ All green on the commit that will be pushed.
       the app with no network, at a phone's size and a computer's. Every
       check passes. `node scripts/export-perf.mjs` beside it when a page's
       weight changed.
+- [ ] `node scripts/herald-walk.mjs`, on that export too: silent the evening before the day, all of it on the day, once.
 - [ ] `npm run build:ios` (after the Android one, never beside it)
 - [ ] `npm run build`
 - [ ] A browser walk of what changed, at a phone's width and a computer's.

@@ -65,6 +65,12 @@ A mark goes for good once it is seen, on every device of the account ("one time,
 release date on the version) both keep an approved build until the day. A review can take a few hours or a week, and
 longer around a holiday, so three days is the least and not the aim.
 
+## Walked on the app itself
+
+`node scripts/herald-walk.mjs`, on the native export of every build that goes to him or to a store: one phone that had the
+version before, the evening before the day (nothing), the day (the tour, each stop lit, every number, the notes), and the
+next open (told once). What to expect is read from the version's own list, so the walk is the same for every update.
+
 ## What refuses an update
 
 `node scripts/herald.mjs` answers NO, and `node scripts/release.mjs check` with it, while anything is found and not

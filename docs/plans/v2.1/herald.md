@@ -66,8 +66,10 @@ Six things are not told, each with its reason: a verified priest's welcome, a mo
 week, and three that are parts of the notes themselves.
 
 **One day.** Walked on one device: the evening before, on a site already carrying 2.1, nothing shows, What's new is 2.0's and
-the bell's card is 2.0's; at midnight in New York the marks, the bell, the notes and the tour are all there. The walk found
-the bell's card saying "Purify 2.1" a day early, and it is mended.
+the bell's card is 2.0's; at midnight in New York the marks, the bell, the notes and the tour are all there. Walking
+it found two faults, both mended: the bell's card said "Purify 2.1" a day early, and a reader who opened Saints before the day
+had used up its number, so the thirty would never have been counted for them. `scripts/herald-walk.mjs` now asks every native
+export the same questions.
 
 ## The look, and why
 

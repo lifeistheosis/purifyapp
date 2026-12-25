@@ -51,8 +51,13 @@ describe("nothing is marked before the version's day, and everything is on it", 
     updater();
     vi.setSystemTime(Date.parse(manifest.opens) - 60_000);
     expect([now().knew, now().on, now().count("saints"), marks.marksLeft()]).toEqual([false, false, 0, false]);
+    // What they open that evening uses nothing up: the door, a thing itself, a list, all of it.
+    marks.markSeen("/saints");
+    marks.markSeen(sections.saints[0]);
+    marks.markAllSeen("reading");
     vi.setSystemTime(THE_DAY);
     expect([now().knew, now().on, now().count("saints"), marks.marksLeft()]).toEqual([true, true, sections.saints.length, true]);
+    expect([now().door("saints"), now().door("reading")]).toEqual([sections.saints.length, sections.reading.length]);
   });
 });
 

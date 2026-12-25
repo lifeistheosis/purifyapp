@@ -222,7 +222,12 @@ export function useNewMarks(): NewMarks {
 /** The marks of this moment, outside a component (the tests read the store as a component would). */
 export const peekNewMarks = (): NewMarks => snapshot();
 
+/**
+ * Nothing is seen before the version's day: a reader who opened Saints the evening before had used up its number, and
+ * would never have been told of thirty (found by scripts/herald-walk.mjs, 2026-12-25).
+ */
 function see(names: string[]): void {
+  if (!isTold()) return;
   const now = kept();
   const seen = withSeen(now.seen, NEW_RELEASE, names);
   if (seen !== now.seen) keep({ ...now, seen });
