@@ -67,6 +67,29 @@ sets of figures taken earlier the same night were thrown away: the machine was b
 Prayers came whole but began to show later than before. Looking for the reason found the two largest savings, the
 computer's half of the page and the pictures made ready last.
 
+## The page missing from a frame
+
+Found by the last walk of build 117's gate, the tabs tapped with a chant playing, so 117 was not sent:
+
+- **A blank screen between the bars, one frame long**, as a page switch ended: 5 of 60 taps from Discover to Prayers.
+- **The player at the foot see-through for a frame**, as one began: 5 of 40 taps to and from Today.
+
+Neither was seen here on 116 (none of 70). The page itself was whole all the while, asked on every frame; it was missing from
+what the screen was given. Traced: our fades said only one of their ends (`from { opacity: 0 }`), and so do the browser's
+own. The browser then asks the picture for the other end again on every frame, and begins the fade anew on the screen's own
+thread each time, some sixty times in one switch, on 116 too. A beginning that fell in the last frame left the page out.
+Why 116 did not show it is not proven; likely its many small entrances kept the engine redrawing through the switch.
+
+**Now every fade of a switch says both ends** (`app/globals.css`, route-leave and its fellows, which also stand in for the
+browser's own two). Each begins once. Side by side with the old code: 0 of 60 and 0 of 40. It is less work on every switch,
+with a chant or without.
+
+Tried first and taken out: holding the page in a layer of its own as it arrived. It made the blank rarer (3 of 60) and
+cured nothing.
+
+The walk's own check of the foot was counting the page's fade in the 4px round the bar; it measures the bar itself now, and
+fails on a blink (`scripts/motion-walk.mjs`, `BLINK`).
+
 ## Left for later, with the reason
 
 - **The Bible's chapter is the heaviest page**: John 1 is some 2,800 elements, one for each word, all drawn before the
@@ -80,7 +103,7 @@ Ruled out, measured: the links' own prefetching, the page transition itself, fon
 
 ## What holds it
 
-`lib/ui/__tests__/arrivesWhole.test.ts`, `pageSwitchCost.test.ts`, `viewportOnce.test.ts`, `useRowsNow.test.ts`,
+`lib/ui/__tests__/arrivesWhole.test.ts`, `bothEnds.test.ts`, `pageSwitchCost.test.ts`, `viewportOnce.test.ts`, `useRowsNow.test.ts`,
 `lib/nav/__tests__/readyAhead.test.ts`, `lib/platform/__tests__/notInApps.test.ts`, and the app walk's section 83 (`scripts/export-walk.mjs`), which opens seven
 pages by touch: every check passes now, and build 116 fails 28 of them.
 

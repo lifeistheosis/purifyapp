@@ -1,5 +1,7 @@
 # Test build 117: 2.1, smooth
 
+**Not sent.** Its gate found two faults with a chant playing (`smooth.md`, "The page missing from a frame"). Build 118 carries the mend.
+
 His word on build 116, 2026-12-24: "so the app feels clunky in regards to things loading in and pages opening up. a
 reoptimization is needed to smooth out the app". 116 was to be the last build of 2.1; this one replaces it.
 
@@ -18,7 +20,7 @@ What it carries that 116 did not (`smooth.md`, with the figures and the picture)
   computer's half of a page drawn hidden, every saint drawn before any was shown.
 - The welcome's question has a fade of its own over Today. A Father's name on Today's saying says it is English.
 
-## Read before he was told
+## Read
 
 The APK is whole (unzip finds no errors): net.purifyapp.purify, **version 2.1, build 117** (versionCode 117), 91.8 MB, as
 116. In its files: the one rule, the question's own fade, the loader's mark, the small rope tile, and no computer's half in
@@ -26,7 +28,8 @@ Prayers.
 
 ## The gate
 
-Gate 2.1-6b, GitHub Actions run 51704293024, on the same commit: `docs/handoffs/gate-2.1-5-walks/FINDINGS.md`.
+Gate 2.1-6b, GitHub Actions run 51704293024, on the same commit: `docs/handoffs/gate-2.1-5-walks/FINDINGS.md`. Every tap
+answered (5,874 in English and Arabic), every screen measured clean, and the two faults above.
 
 ## After it, on the branch, for the website alone
 
@@ -35,12 +38,3 @@ Gate 2.1-6b, GitHub Actions run 51704293024, on the same commit: `docs/handoffs/
 - The sheet that offers the app on a phone browser leaves no card dimmed behind it.
 - The website's build of the final code was then walked: 18 pages opened by address on a phone and a computer, twice each,
   without an error; Discover, the calendar, the shop and the invitation; and the full list of saints, with Back to the last.
-
-## His steps
-
-Uninstall the Purify on the phone first, then install `app-release.apk` from the android-release download. What was kept on
-the phone alone, without an account, goes with the old one.
-
-## Next
-
-At his "put it live": 2.1 whole on the website, its note dated that day, then the repository private.

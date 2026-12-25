@@ -1236,7 +1236,7 @@ describe("the stylesheet", () => {
       const frames = new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`).exec(css)![1];
       const moves = [...frames.matchAll(/translate:\s*([^;]+);/g)].map((m) => m[1].trim());
       expect(moves.length, name).toBeGreaterThan(0);
-      for (const move of moves) expect(move, name).toMatch(/^0 \d+px$/);
+      for (const move of moves) expect(move, name).toMatch(/^0 (?:0|\d+px)$/);
       expect(frames, name).not.toMatch(/transform|translateX/);
     }
   });

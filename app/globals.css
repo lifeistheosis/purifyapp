@@ -10764,17 +10764,47 @@ a[data-going] {
    View Transitions (an iPhone before iOS 18) none of this applies and pages
    change as they did; on iOS 18.0 and 18.1, which have the transitions and
    not yet the class, the two pages cross-fade plainly. */
+/* Each says both of its ends, though the second is only how the picture stands
+   (2.1, build 117's gate). With one left out the browser asks the picture for
+   it again on every frame, and begins the movement anew on the screen's own
+   thread each time: some sixty times in one page switch, traced. Now and then
+   one of those fell in the switch's last frame and the page was missing from
+   it: a blank screen between the bars, one frame long, on five of sixty taps
+   from Discover to Prayers with a chant playing, and on none of sixty with
+   both ends said (docs/plans/v2.1/smooth.md). */
 @keyframes route-leave {
+ from { opacity: 1; }
  to { opacity: 0; }
 }
 @keyframes route-arrive {
  from { opacity: 0; }
+ to { opacity: 1; }
 }
 @keyframes route-settle {
  from { opacity: 0; translate: 0 14px; }
+ to { opacity: 1; translate: 0 0; }
 }
 @keyframes route-sink {
+ from { opacity: 1; translate: 0 0; }
  to { opacity: 0; translate: 0 14px; }
+}
+/* The browser's own two fades leave an end out too, and they move whatever is
+   pictured and has no fade of its own (the tab bar, the player at the foot, a
+   carried picture): the player went see-through for a frame on five taps of
+   forty, and on none of forty since. So the same two stand in for them, blended
+   as the browser blends its own: in step over one another, and plainly where
+   there is one. */
+::view-transition-old(*) {
+ animation-name: route-leave;
+ mix-blend-mode: plus-lighter;
+}
+::view-transition-new(*) {
+ animation-name: route-arrive;
+ mix-blend-mode: plus-lighter;
+}
+::view-transition-old(*):only-child,
+::view-transition-new(*):only-child {
+ mix-blend-mode: normal;
 }
 ::view-transition-old(root.nav-forward),
 ::view-transition-old(root.nav-back),
@@ -11029,10 +11059,12 @@ a[data-going] {
  animation: in-page-rest-in 160ms var(--ease-house) 60ms both;
 }
 @keyframes in-page-rest-out {
+ from { opacity: 1; }
  to { opacity: 0; }
 }
 @keyframes in-page-rest-in {
  from { opacity: 0; }
+ to { opacity: 1; }
 }
 /* A part that leaves (a card dismissed) folds away from its foot as what
    followed it glides up into its place, and a part that comes is let down
