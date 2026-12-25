@@ -26,7 +26,7 @@ Cards: `docs/roles/`. Since 2026-12-25 each section starts a fresh chat for each
 | Section | Now | Waits on him |
 |---|---|---|
 | Overseer | The chat "v2.1", session_01VuYTwc1qekL8Gg5GoJmqaf | |
-| Updates | 2.1 above | Arrange with names only; "Save / Saved"; the app's fingerprint from Play Console |
+| Updates | 2.1 above, and into it the reader-error fixes of 8 December (`docs/plans/v2.1/reader-errors/`): made then at his ask, never pushed, found on 2026-12-25 | Arrange with names only; "Save / Saved"; the app's fingerprint from Play Console |
 | Theology | The open tags, then 2.1's two prayers | Accepting the priest in the admin; the letter to Souroti |
 | Commentaries | The end of a chapter, drawn first | |
 | Shop | Nothing begun | The cost of a gift's box, card and packing; four products to pick again |

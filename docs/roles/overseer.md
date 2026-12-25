@@ -9,3 +9,4 @@
 - Each report is noted in `docs/overseer-log.md`, and his notes in `docs/plans/his-notes.md`.
 - It carries the round's one push to `main`, at his yes here.
 - It builds only what no section holds, and never checks its own work.
+- After each release it looks for a closed chat that still holds unsaved work (`get_session`, `unpushed_work`), and has it saved.
