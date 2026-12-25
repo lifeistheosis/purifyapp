@@ -59,17 +59,29 @@ No reader's name, no figure of money or accounts, no key.
 
 ## The system, for his yes after the page
 
-**The leaner way, suggested 2026-12-25** (his question: "is this the most optimal way of doing things?"). The shape is right. Nine Underseers open at once is more than the work needs, and it was the overseer's own suggestion an hour before:
+**What he is after,** 2026-12-25: "'all that i need' is not equivalent to 'how quick we get work done' ... this is a race to make the best most optimized app in our sector as quickly and safely as possible" on the plan he has. So the measure is finished, safe work in a week, never the least usage. (The leaner way suggested an hour before, two or three sections at a time, aimed at the wrong thing.)
 
-1. **Nine sections, each with its own rules, always on the page.** A section with nothing to do costs nothing.
-2. **An Underseer wakes for a job, starts fresh, and closes after it.** Two or three at once, never nine.
-3. **It does a single job itself.** Several pieces that stand alone (ten saints) go to helpers inside its own chat, which report back by themselves and still show on the page. A separate chat is for a long job, or one he wants to talk to.
-4. **No start on a schedule yet.** A chat that ends wakes the next. It is added only if things stall.
-5. **His answers are what the work waits on most**, so "Needs you" is one short round a day.
+### The race way, for his yes
 
-Why: agents beside agents use far more and suit code poorly, since its parts depend on each other ("multi-agent systems use about 15× more tokens than chats", "most coding tasks involve fewer truly parallelizable tasks than research", https://www.anthropic.com/engineering/multi-agent-research-system). Helpers inside one chat are the cheaper kind, and one chat is best for routine work (https://code.claude.com/docs/en/agent-teams). A chat that stays open is read whole again at every message (https://code.claude.com/docs/en/costs). On the evening he asked, no section was at work and ten things waited on him.
+Every chat draws on one weekly limit, so speed comes from two things: less used on each job, and none of the week left unused.
 
-What it gives up: he cannot open a helper and talk to it, and fewer things move at the same time.
+1. **Wide.** Every section with a job ready runs at once, each in its own folder. On 25 December that is seven: Updates, Theology, Saint Additions, Commentaries, Shop, Posts and Admin. Ten saints are ten helpers side by side.
+2. **More from each job.** A fresh chat for each, the compaction limit below, helpers inside a chat before separate chats, and effort to fit the work: **max for doctrine, money, design and every final check, xhigh for building.** His word today is max for every chat (2026-12-23), so this waits on his yes.
+3. **In step with the week.** He reads the share used at claude.ai, Settings, Usage (a chat cannot), and tells the Overseer once a day. Less used than the week has gone: open more. More: fewer.
+4. **2.1 first, with a share kept back.** The week's limit starts again on January 1 at 3 AM in New York, so all before it, the final build of December 29 among it, comes out of this one week. The other sections pause before they could eat into that.
+5. **What speed never touches:** the website by one push at his yes, a checker who did not build it, the whole pre-build gate, nothing on production without him. A release that breaks costs more time than it saved.
+6. **He is the slowest step,** so "Needs you" is two short rounds a day.
+
+**Effort, tried** the same evening on one real read-only job (which errors the stale-page check catches, before and after a patch). All four answers were right:
+
+| Effort | Time | Used, against high |
+|---|---|---|
+| medium | 9 s | 96% |
+| high | 12 s | 100% |
+| xhigh | 14 s | 103% |
+| max | 50 s | 155% |
+
+One small job, so it is watched on the first real ones. Claude Code's own page says max "may show diminishing returns and is prone to overthinking" (https://code.claude.com/docs/en/model-config).
 
 ### When a chat compacts, by section
 
