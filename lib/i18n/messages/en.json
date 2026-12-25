@@ -4266,6 +4266,8 @@
   "plus.screen.plusBody": "Everything here is already yours. Purify Pro adds the members’ layer on top.",
   "plus.screen.endsOn": "Your Plus ends on {day}. Everything you saved stays with your account.",
   "plus.screen.keepIt": "Keep Plus",
+  "plus.keep.title": "Your free Plus ends on {day}",
+  "plus.keep.body": "Everything you saved stays with your account.",
   "plus.screen.tierUnavailable": "{tier} isn’t available to purchase right now. Please check back soon.",
   "plus.screen.bothApple": "You have Plus today. After Pro starts, cancel Plus in the App Store so you aren’t billed for both.",
   "plus.screen.bothGoogle": "You have Plus today. After Pro starts, cancel Plus in Google Play so you aren’t billed for both.",

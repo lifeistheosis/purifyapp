@@ -4247,6 +4247,8 @@
   "plus.screen.plusBody": "Све овде је већ ваше. Purify Pro додаје слој за чланове изнад тога.",
   "plus.screen.endsOn": "Ваш Plus истиче {day}. Све што сте сачували остаје на вашем налогу.",
   "plus.screen.keepIt": "Задржите Plus",
+  "plus.keep.title": "Ваш бесплатни Plus истиче {day}",
+  "plus.keep.body": "Све што сте сачували остаје на вашем налогу.",
   "plus.screen.tierUnavailable": "{tier} тренутно није могуће купити. Свратите поново ускоро.",
   "plus.screen.bothApple": "Данас имате Plus. Када Pro почне, откажите Plus у App Store-у да вам не би била наплаћена оба.",
   "plus.screen.bothGoogle": "Данас имате Plus. Када Pro почне, откажите Plus на Google Play-у да вам не би била наплаћена оба.",

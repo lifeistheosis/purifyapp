@@ -31,6 +31,7 @@ import { DiscordFirstRun } from "@/components/desktop/DiscordFirstRun";
 import { ErrorReportBridge } from "@/components/errors/ErrorReportBridge";
 import { LocaleBootstrap } from "@/components/i18n/LocaleBootstrap";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
+import { KeepPlusHost } from "@/components/billing/KeepPlusHost";
 import { AppNudge } from "@/components/marketing/AppNudge";
 import { NativeBridge } from "@/components/native/NativeBridge";
 import { PackBridge } from "@/components/native/PackBridge";
@@ -187,6 +188,9 @@ export function RootFrame({
             and again from the bell's line. Here for the reason above. Renders nothing, and loads
             nothing, for everyone else. */}
         <ClergyWelcomeHost />
+        {/* Plus that was given, in its last two days: when it ends, and the way to keep it, once (2.1).
+            Renders nothing, and loads nothing, for everyone else. */}
+        <KeepPlusHost />
         {/* And once more. This was in (app)/layout.tsx, so the palette did
             not exist on Today, which is the app's front door and the screen a
             phone reader returns to. Renders nothing until it is opened, and

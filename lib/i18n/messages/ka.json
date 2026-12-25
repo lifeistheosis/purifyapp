@@ -4182,6 +4182,8 @@
   "plus.screen.plusBody": "აქ ყველაფერი უკვე თქვენია. Purify Pro ამას ზემოდან წევრების ფენას უმატებს.",
   "plus.screen.endsOn": "თქვენი Plus-ის ვადა: {day}. ყველაფერი, რაც შეინახეთ, თქვენს ანგარიშზე რჩება.",
   "plus.screen.keepIt": "Plus-ის შენარჩუნება",
+  "plus.keep.title": "თქვენი უფასო Plus-ის ვადა: {day}",
+  "plus.keep.body": "ყველაფერი, რაც შეინახეთ, თქვენს ანგარიშზე რჩება.",
   "plus.screen.tierUnavailable": "{tier} ამჟამად შესაძენად მიუწვდომელია. გთხოვთ, მალე შემოიხედოთ.",
   "plus.screen.bothApple": "დღეს Plus გაქვთ. Pro-ს დაწყების შემდეგ გააუქმეთ Plus App Store-ში, რომ ორივეში არ გადაიხადოთ.",
   "plus.screen.bothGoogle": "დღეს Plus გაქვთ. Pro-ს დაწყების შემდეგ გააუქმეთ Plus Google Play-ში, რომ ორივეში არ გადაიხადოთ.",

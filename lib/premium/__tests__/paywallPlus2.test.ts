@@ -389,10 +389,13 @@ describe("the website's /pricing, as R2", () => {
   });
 
   it("never sells what a reader already holds, however it was bought, and shows the way to manage it", () => {
-    // The entitlement row (a grant, Google Play, a gift) as well as the checkout.
+    // The entitlement row (Google Play, a friend's gift) as well as the checkout. One thing held is still sold: Plus
+    // that Purify itself gave and that has an end, the free week (his word, 2026-12-25: "yes add the keep plus
+    // button"). What counts as given is lib/entitlements/__tests__/keepPlus.test.ts: never a plan someone pays for.
     expect(web).toContain("const held = usePremiumTier();");
     expect(web).toContain('const ownsPro = phase === "subscribed" || held === "pro";');
-    expect(web).toContain('const ownsPlus = ownsPro || active === "plus" || held === "plus";');
+    expect(web).toContain('const ownsPlus = ownsPro || active === "plus" || (held === "plus" && !given);');
+    expect(web).toContain('const given = useGivenPlus(held === "plus");');
     expect(web).toContain("<ProOwnedFoot onManage={onManage} />");
     // Plus held: managed, never sold again. Plus for life (2.0) may be offered
     // under it, as another purchase, only while it is on sale and not held.

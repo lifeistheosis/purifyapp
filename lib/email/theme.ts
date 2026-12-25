@@ -285,3 +285,10 @@ export const KIT_DARK: KitWears = {
 /** The Nativity card's night: Dark's own well and its ink's shares, as the card is in the app (`dark-island`). */
 /** With its ink and its quiet words (the retention look's night card, lib/email/retention/look.ts): the builder's NIGHT, held to it by kit.test.ts. */
 export const KIT_NIGHT = { ground: "#0b0b0e", line: "#28282b", words: "#c2c2c3", ink: "#ffffff", quiet: "#9d9d9f" } as const;
+
+/**
+ * The Christmas card's red, for one letter alone: the end of the free week (lib/email/keepPlus.ts, his word of
+ * 2026-12-25: "ensure its a new unique email though and designed"). The 2026 Christmas look's own holly red
+ * (app/globals.css), white, and white a little quieter: 8.5 and 6.7 to 1 on it.
+ */
+export const CHRISTMAS_CARD = { ground: "#9e1623", ink: "#ffffff", quiet: "#f6dfe1" } as const;

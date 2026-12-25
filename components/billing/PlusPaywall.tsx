@@ -469,6 +469,8 @@ type ReadyProps = {
   plusOwned: boolean;
   /** The day Plus ends when renewal is off (keep-members step 4); null while it renews. */
   plusEndsOn?: string | null;
+  /** The day given Plus ends (the free week, 2026-12-25): said in one line over the button that keeps it. */
+  givenEndsOn?: string | null;
   busy: "buy" | "restore" | null;
   note: Note | null;
   onSubscribe: () => void;
@@ -505,6 +507,7 @@ export function ReadyBottom({
   onSelect,
   plusOwned,
   plusEndsOn = null,
+  givenEndsOn = null,
   busy,
   note,
   onSubscribe,
@@ -512,7 +515,7 @@ export function ReadyBottom({
   onManage,
   life,
 }: ReadyProps) {
-  const { t } = useTranslate();
+  const { t, locale } = useTranslate();
   const side = useSideCard();
   const tierName = t(tier === "pro" ? "profile.badge.pro" : "plus.sheet.title");
   const tierAvailable = Boolean(offers.monthly || offers.yearly);
@@ -564,6 +567,11 @@ export function ReadyBottom({
         <>
           {tier === "pro" && plusOwned ? (
             <p className="mt-3 text-center font-sans text-caption leading-relaxed text-paper/55">{both}</p>
+          ) : null}
+          {tier === "plus" && givenEndsOn ? (
+            <p data-given-ends="" className="mx-auto mt-3 max-w-[340px] text-balance text-center font-sans text-detail leading-relaxed text-paper/75">
+              {t("plus.screen.endsOn", { day: new Date(givenEndsOn).toLocaleDateString(dateLocale(locale), { day: "numeric", month: "long" }) })}
+            </p>
           ) : null}
           {message ? <DockNote>{message}</DockNote> : null}
         </>

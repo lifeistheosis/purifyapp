@@ -191,7 +191,12 @@ function people() {
       ('${id("leaver")}', '2026-12-30 09:00+00', 'google', true),
       ('${id("gifted")}', '2026-12-30 12:00+00', 'gift', null);
     select public.grant_plus_lifetime('${id("life")}', 'cs_life', 'pi_life', 24900, null, null);
-    insert into public.email_preferences (user_id) select id from auth.users on conflict do nothing;`);
+    insert into public.email_preferences (user_id) select id from auth.users on conflict do nothing;
+    create table if not exists public.user_kept (user_id uuid, slice text, updated_at timestamptz default now(), primary key (user_id, slice));
+    create table if not exists public.annotations (user_id uuid, updated_at timestamptz default now());
+    create table if not exists public.bookmarks (user_id uuid, added_at timestamptz default now());
+    create table if not exists public.prayer_completions (user_id uuid, completed_at timestamptz default now());
+    insert into public.bookmarks values ('${id("neverToo")}', '2026-11-02'), ('${id("leftLongAgo")}', '2026-08-02');`);
   // Every reader on every list, so that nothing is quiet only because they had not asked for it.
   const cols = psql("select string_agg(column_name, ',') from information_schema.columns where table_schema = 'public' and table_name = 'email_preferences' and data_type = 'boolean'").split(",").filter(Boolean);
   if (cols.length) psql(`update public.email_preferences set ${cols.map((c) => `${c} = true`).join(", ")}`);
@@ -200,6 +205,7 @@ function people() {
 /** December 25 to February 6, a day at a time. `start` runs the paste, `midnight` is what happens as the week ends. */
 async function season(opts: { start: boolean; midnight?: () => Promise<void> }) {
   const { runLifecycle } = await import("@/lib/email/lifecycle");
+  const { runKeepPlus } = await import("@/lib/email/keepPlus.server");
   sent = [];
   strangers = [];
   const log: string[] = [];
@@ -213,6 +219,9 @@ async function season(opts: { start: boolean; midnight?: () => Promise<void> }) 
     const d = day.slice(0, 10);
     clock(`${d}T04:58:00Z`);
     if (d === "2026-12-26") psql(`insert into auth.users (id, email, created_at) values ('${id("newcomer")}', '${mail("newcomer")}', now()); insert into public.profiles (id, joined_at) values ('${id("newcomer")}', now())`);
+    // Who used the week: one kept a place in the Bible, one who had left came back to pray, a member did both, and a buyer.
+    if (d === "2026-12-28") psql(`insert into public.user_kept values ('${id("never")}', 'places', now()), ('${id("member")}', 'places', now()), ('${id("buyer")}', 'places', now()); insert into public.prayer_completions values ('${id("member")}', now())`);
+    if (d === "2026-12-31") psql(`insert into public.prayer_completions values ('${id("leftLongAgo")}', now())`);
     if (d === "2026-12-27") await store("leaver", "CANCELLATION", "2026-12-27T04:58:00Z", "2026-12-30T09:00:00Z", { cancel_reason: "UNSUBSCRIBE" });
     if (d === "2026-12-28") await store("buyer", "INITIAL_PURCHASE", "2026-12-28T04:58:00Z", "2027-01-28T04:58:00Z");
     if (d === "2027-01-02" && opts.midnight) await opts.midnight();
@@ -222,6 +231,10 @@ async function season(opts: { start: boolean; midnight?: () => Promise<void> }) 
     clock(day);
     const n = sent.length;
     const report = await runLifecycle(await admin(), new Date(day));
+    // The letter as it will be once its design has his yes; today its switch is off, and the job above sent none.
+    expect(report.keepPlus.position).toBe("off");
+    const keep = await runKeepPlus(await admin(), new Date(day), { position: "readers" });
+    if (keep.due) log.push(`${d} the free week's letter: ${keep.due} still in it, ${keep.used} used it, ${keep.counts.sent} sent, ${keep.counts.duplicate} had it already${keep.errors.length ? ` ERRORS ${keep.errors}` : ""}`);
     for (const s of sent.slice(n)) log.push(`${d} ${s.to.split("@")[0]}: ${s.subject}`);
     const plusLines = (["plus_ending", "plus_ended", "winback"] as const).map((k) => `${k} ${report.byKind[k].sent}/${report.byKind[k].duplicate}`).join(" ");
     if (d === "2027-01-02") log.push(`${d} the job: ${plusLines} (sent/refused)`);
@@ -239,6 +252,7 @@ describe("the free week, from December 25 to February 6", () => {
     alone = sent.map((m) => `${m.to.split("@")[0]}: ${m.subject}`).sort();
     // The job works here: a member who left is written to, so silence below means silence.
     expect(alone.some((m) => m.startsWith("leaver:") && /ended/.test(m))).toBe(true);
+    expect(alone.some((m) => /free week/.test(m)), "no week, no letter").toBe(false);
     expect(strangers).toEqual([]);
   });
 
@@ -261,7 +275,9 @@ describe("the free week, from December 25 to February 6", () => {
     expect(s.answer.split("|").slice(0, 5)).toEqual(["5", "2", "1", "January 1, 11:59 PM", "yes, timer set"]);
     expect(ended).toBe("2027-01-02 05:00");
     expect(rowsOf(FREE), "every free account is exactly as it was").toBe(s.before);
-    expect(s.mails(["never", "neverToo", "leftLongAgo", "leftLastMonth"]).filter((m) => /Plus|Pro\b/.test(m))).toEqual([]);
+    // The one letter, once, to the two who used the week, and no other word of it to anyone.
+    expect(s.mails([...WHO]).filter((m) => /free week/.test(m)).sort()).toEqual(["leftlongago: Your free week of Plus ends January 1", "never: Your free week of Plus ends January 1"]);
+    expect(s.mails(["never", "neverToo", "leftLongAgo", "leftLastMonth"]).filter((m) => /Plus|Pro\b/.test(m) && !/free week/.test(m))).toEqual([]);
     expect(psql("select count(*) from cron.job"), "the timer took itself away").toBe("0");
     // Those with something of their own.
     expect((await seenBy("buyer")).plus && (await seenBy("buyer")).source).toBe("google");
@@ -278,7 +294,9 @@ describe("the free week, from December 25 to February 6", () => {
     const s = await season({ start: true });
     console.log(`\n── the week, with no timer ──\nthe answer he sees: ${s.answer}\n${s.log.join("\n")}`);
     expect(s.answer.split("|")[4]).toMatch(/^NO, tell the chat/);
-    expect(s.mails(["never", "neverToo", "leftLongAgo", "leftLastMonth"]).filter((m) => /Plus|Pro\b/.test(m))).toEqual([]);
+    // The one letter, once, to the two who used the week, and no other word of it to anyone.
+    expect(s.mails([...WHO]).filter((m) => /free week/.test(m)).sort()).toEqual(["leftlongago: Your free week of Plus ends January 1", "never: Your free week of Plus ends January 1"]);
+    expect(s.mails(["never", "neverToo", "leftLongAgo", "leftLastMonth"]).filter((m) => /Plus|Pro\b/.test(m) && !/free week/.test(m))).toEqual([]);
     expect(s.log.find((l) => l.includes("the job:")), "the job did plan them, and each was refused").toMatch(/plus_ended 0\/4/);
     // The members' own emails went as they should.
     expect(s.mails(["leaver"]).filter((m) => /ended/.test(m)).length).toBe(1);

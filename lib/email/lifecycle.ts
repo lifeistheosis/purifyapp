@@ -7,6 +7,7 @@ import { pageAllIn, pageAllSettled } from "@/lib/supabase/pageAll";
 
 import { readBudget } from "./budget";
 import { drain, quotaStopMessage } from "./drain";
+import { runKeepPlus, type KeepPlusReport } from "./keepPlus.server";
 import { sendEmailOnce } from "./ledger";
 import { sendMarketingTo } from "./marketing";
 import { runCommunityDigest } from "./communityDigest";
@@ -79,6 +80,8 @@ export type LifecycleReport = {
    * table of kinds is untouched while every switch is off.
    */
   retention: RetentionReport;
+  /** The free week's one letter (lib/email/keepPlus.server.ts), behind its own switch. */
+  keepPlus: KeepPlusReport;
 };
 
 const CONCURRENCY = 4;
@@ -552,6 +555,11 @@ export async function runLifecycle(admin: SupabaseClient, now: Date = new Date()
   bulkLeft = Math.max(0, bulkLeft - retention.spent);
   errors.push(...retention.report.errors);
 
+  // The free week is ending: told once, two days before, to the readers who used it. Off until his yes to its design.
+  const keepPlus = await runKeepPlus(admin, now, { bulkLeft });
+  bulkLeft = Math.max(0, bulkLeft - keepPlus.counts.sent - keepPlus.counts.failed);
+  errors.push(...keepPlus.errors);
+
   // Order emails carry their own address; everything else is looked up.
   const lookups = [
     ...new Set(
@@ -598,5 +606,5 @@ export async function runLifecycle(admin: SupabaseClient, now: Date = new Date()
   const quota = quotaStopMessage(drained);
   if (quota) errors.push(quota);
 
-  return { ranAt: now.toISOString(), planned: plan.length, byKind, errors, renewalStateKnown, retention: retention.report };
+  return { ranAt: now.toISOString(), planned: plan.length, byKind, errors, renewalStateKnown, retention: retention.report, keepPlus };
 }

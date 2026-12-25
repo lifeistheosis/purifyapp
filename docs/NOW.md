@@ -23,7 +23,7 @@ Updated 2026-12-17 about 18:10 UTC by the overseer (session_01VuYTwc1qekL8Gg5GoJ
 
 **Finished on the branch, waiting for his "put it live".** The last test build is **118** (`docs/plans/v2.1/build-118.md`): on 116 he said the app feels clunky, and 118 carries the mend (`docs/plans/v2.1/smooth.md`). At his word: 2.1 on the website, then the repository private, then 2.2, Listen.
 
-**A free week of Plus for every account, at his word of 2026-12-25: made and tested, not started.** It starts when he runs the SQL (`docs/plans/v2.1/free-week/README.md`); its migration, `20261225151427_plus_week.sql`, goes to main with 2.1 and starts nothing by itself. The Christmas story card goes out after it.
+**A free week of Plus for every account, at his word of 2026-12-25: made and tested, not started.** It starts when he runs the SQL (`docs/plans/v2.1/free-week/README.md`); its migration, `20261225151427_plus_week.sql`, goes to main with 2.1 and starts nothing by itself. The Christmas story card goes out after it. With it, for 2.1's website and waiting on his yes to the designs: Keep Plus (a button, a pop-up in the last two days, and one email on December 30, whose switch is `KEEP_PLUS_EMAIL` in `lib/email/keepPlus.server.ts`). To be of use it has to be on the website before December 30.
 
 ## The state (probed 2026-12-08)
 

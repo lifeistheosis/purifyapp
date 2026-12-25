@@ -24,7 +24,7 @@ No card is asked, nothing renews, nobody is charged.
 
 What will look different for the week: every account counts as Plus in the admin ("comped"; the paying count does not move), and every name in Community carries the Plus mark. Readers see Plus the next time they change screens; nobody has to install anything.
 
-**What it costs: a week of Plus sales to the accounts that have it.** On the website their Plus page says they have Plus and shows no plans (`components/billing/WebPaywall.tsx`, `ownsPlus`; Plus for life is still offered), and in the apps the Plus button opens their plan. Anyone new, and anyone not signed in, can buy as always, and a gift for a friend can be bought. Whoever does buy during the week keeps it. (An earlier line here said that everyone could still buy; that was wrong.)
+**What it costs: a week of Plus sales to the accounts that have it,** until 2.1 is on the website. There, today, their Plus page says they have Plus and shows no plans; from 2.1 it sells to them ("Keep Plus", below). In the apps the Plus button opens their plan. Anyone new, and anyone not signed in, can buy as always, and a gift for a friend can be bought. Whoever does buy during the week keeps it. (An earlier line here said that everyone could still buy; that was wrong.)
 
 ## To start it
 
@@ -38,6 +38,27 @@ Running it again gives nothing twice, and says when the timer last ran. The same
 **The way back**, if something is wrong: `select public.end_plus_weeks('christmas-2026');` ends it at once and puts every account back; members' waiting weeks are withdrawn (days already added to a gift stay).
 
 **Another time** (Pascha): one line, `select * from public.start_plus_week('pascha-2027', '<the end, in UTC, away from 11:00>');`.
+
+## Keep Plus
+
+His word, 2026-12-25: "yes add the keep plus button (or maybe a pop up? and email) ensure its a new unique email though and designed". Built on the branch for 2.1's website; **the designs wait on his yes** (`pictures/keep-plus-email.webp`, `pictures/keep-plus-website.webp`), and the email's switch is off until then.
+
+**The email** (`lib/email/keepPlus.ts`; its pictures `docs/brand/kit/email/keep-plus-art.mjs`). Its reasons:
+
+- **The Christmas card, opened.** The week was a Christmas gift, so its letter is the card it came with: the holly red he chose, the look's own garland, the news in white. No other Purify email has a ground of its own, so it is known at a glance, and it belongs to the story card he posts.
+- **The news first:** "Your free week ends January 1", and under it that nothing was charged and nothing will be. A reader who stops there knows all they need.
+- **Two short lists, "Ends January 1" and "Stays free",** with the app's own icons and the app's own names. It is honest about both sides, which is what makes the button easy to press.
+- **One button, Keep Plus,** and under it "Or do nothing. Purify stays free." No price, no countdown, no hurry.
+
+**A notice and not an advert, because we promised.** The privacy page says "No marketing email unless you ask for it", and that what else we send is about something a reader has with us, their membership among it. So the letter says what changes on their account and when. It goes once, two days before the end (December 30, and 31 for whoever came back in between, 11:00 UTC), and only to readers who used Purify during the week: a row of theirs moved in what their account already keeps (`lib/email/keepPlus.server.ts`). Not to members, whose week only waits, nor to anyone who bought Plus meanwhile. In the rehearsal it reached exactly the two who had used it, once each.
+
+**On the website:**
+
+- **The Plus page sells to them:** the plans, the button, and one line saying when theirs ends. It still says "You have Purify Plus" to whoever pays.
+- **The plan page has Keep Plus.** There "Complimentary" stood twice and ran out of its box on a phone; it is said once now.
+- **The pop-up,** the same Christmas card small: when it ends, that what they saved stays, Keep Plus, Not now. Once for each reader, in the last two days, on Today, Discover or the account page, never over a prayer, a chapter or a payment, and never to someone who pays. In 21 languages.
+
+It is a system, not a one-off: any Plus that is given with an end (a free week at Pascha, one he gives a reader) has the same doors, without the holly. The apps in the stores cannot draw the pop-up; it is in their next build. The email reaches those readers too. Its button opens the website's Plus page in their browser (a store build before 2.1 opens no email link itself, `lib/links/go.ts`), where the plans and prices are shown at once and signing in is asked only on joining.
 
 ## Checked
 

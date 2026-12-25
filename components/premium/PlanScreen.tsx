@@ -18,7 +18,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { forgetHold, useSignedHold } from "@/lib/auth/signedHold";
+import { cn } from "@/lib/cn";
 import { getClientPlan, type ClientPlan } from "@/lib/entitlements/client";
+import { givenPlusEnds } from "@/lib/entitlements/keepPlus";
 import { PLUS_ROWS, PRO_ROWS, SOON_LABEL, rowsHere } from "@/lib/premium/plusRows";
 import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -206,9 +208,10 @@ export function PlanView({ plan }: { plan: ClientPlan }) {
 
       <div className="relative mx-auto w-full max-w-[680px] px-5 md:px-8">
         {/* Status */}
-        <div className="reveal-rise mt-5 grid grid-cols-3 gap-2" style={delay(1)}>
+        {/* Given Plus says so once, over its end: "Complimentary" stood in two tiles, and out of one of them on a phone. */}
+        <div className={cn("reveal-rise mt-5 grid gap-2", plan.source === "comp" ? "grid-cols-2" : "grid-cols-3")} style={delay(1)}>
           <StatTile label={t("ui.plan")} value={isPro ? "Pro" : "Plus"} />
-          <StatTile label={t("ui.accessVia")} value={source} />
+          {plan.source === "comp" ? null : <StatTile label={t("ui.accessVia")} value={source} />}
           <StatTile label={bill.label} value={bill.value} />
         </div>
 
@@ -223,11 +226,16 @@ export function PlanView({ plan }: { plan: ClientPlan }) {
           <Link href="/prayers/today" className={PREMIUM_CTA}>
             {t("ui.backToReading")}
           </Link>
-          {plan.source !== "comp" && (
+          {/* Given Plus with an end can be kept (his word, 2026-12-25); anything billed is managed. */}
+          {givenPlusEnds(plan) ? (
+            <Link href="/pricing" className={PREMIUM_GHOST}>
+              {t("plus.screen.keepIt")}
+            </Link>
+          ) : plan.source !== "comp" ? (
             <Link href="/pricing" className={PREMIUM_GHOST}>
               {t("ui.manageSubscription")}
             </Link>
-          )}
+          ) : null}
         </div>
         {plan.source === "comp" && (
           <p className="reveal-rise mt-4 text-center font-sans text-caption text-paper/45" style={delay(3)}>
