@@ -6,7 +6,7 @@
 # to scroll down on the prayer rope section"), its movement, and the whole of the unit tests in four parts.
 # Gate 2.1-3's chain (docs/handoffs/gate-2.1-3-walks/chain.sh), run whole on GitHub Actions, one step a job
 # (.github/workflows/gate-walks.yml, his "A" of 2026-12-19: the chat's machine stops when it idles), every walk with
-# no network as there. New here: the export walk in four jobs by its sections (82 sections; one job held to 75 minutes
+# no network as there. New here: the export walk in four jobs by its sections (83 sections; one job held to 75 minutes
 # could not be sure of them all), and its browser named only where the chat's machine has one.
 # The variables keep Gate 2.1-3's names (GATE213_*), which the workflow sets.
 set -u
@@ -58,7 +58,7 @@ for step in $STEPS; do
         NODE_USE_ENV_PROXY=1 node scripts/$t.mjs --self-test > "$W/selftest-$t.log" 2>&1
         say "selftest $t EXIT $? $(stamp) $(last "$W/selftest-$t.log")"; keep "selftest-$t.log"
       done; say "OK $step" ;;
-    exportwalk-*) n=${step##*-}; case $n in 1) secs=1-20 ;; 2) secs=21-40 ;; 3) secs=41-60 ;; *) secs=61-82 ;; esac
+    exportwalk-*) n=${step##*-}; case $n in 1) secs=1-20 ;; 2) secs=21-40 ;; 3) secs=41-60 ;; *) secs=61-83 ;; esac
       pw=(); [ -x /opt/pw-browsers/chromium ] && pw=(PW_CHROMIUM=/opt/pw-browsers/chromium)
       env "${pw[@]}" timeout -k 30 4500 node scripts/export-walk.mjs out --sections "$secs" > "$W/export-walk-$n.log" 2>&1
       say "$step EXIT $? $(stamp) $(last "$W/export-walk-$n.log")"; keep "export-walk-$n.log"; say "OK $step" ;;

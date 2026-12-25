@@ -12137,6 +12137,78 @@ await section(82, async () => {
   }
 });
 
+/**
+ * 83. A page arrives whole, and the tap is answered at once (2.1, his word of 2026-12-24: "the app feels clunky in
+ * regards to things loading in and pages opening up"; docs/plans/v2.1/smooth.md). On build 116 the words of Prayers
+ * came in a second after their page, a saint's icon took 900 ms, and the tab being left stayed lit until the next
+ * page was drawn. So: on the first frame of a page a reader has asked for, nothing in its sight is still coming in;
+ * the tapped tab is lit, and the tapped card held, before the page is there; and two costs that came with every
+ * switch stay away, the page's colour scheme taken out of the head and written back, and its code put in twice.
+ */
+await section(83, async () => {
+  const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+  const TAB = (h) => `[data-tab-bar] a[href="${h}"]`;
+  const IN = (h) => `[data-route-content] a[href="${h}"]`;
+  await go(page, "/");
+  await page.waitForSelector("[data-tab-bar]", { timeout: 20000 });
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => (window.__scheme = document.querySelector('meta[name="color-scheme"]')));
+  const WAY = [
+    ["Discover", TAB("/discover/"), "/discover/"],
+    ["Saints", IN("/saints/"), "/saints/"],
+    ["a saint's page", '[data-saint-row] >> nth=0', null],
+    ["Prayers", TAB("/prayers/"), "/prayers/"],
+    ["You", TAB("/account/"), "/account/"],
+    ["the Bible", '[data-tab-bar] a[href^="/bible/"]', null],
+    ["Today", TAB("/"), "/"],
+  ];
+  for (const [name, sel, to] of WAY) {
+    const link = page.locator(sel).filter({ visible: true }).first();
+    await link.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    const href = to ?? (await link.getAttribute("href"));
+    const tab = sel.startsWith("[data-tab-bar]");
+    await page.evaluate(() => {
+      const from = location.pathname;
+      const got = { lit: null, held: false, coming: null };
+      window.__whole = got;
+      const frame = () => {
+        if (location.pathname === from) {
+          got.lit = document.querySelector('[data-tab-link="lit"]')?.getAttribute("href") ?? got.lit;
+          got.held ||= !!document.querySelector("a[data-going]");
+          requestAnimationFrame(frame);
+          return;
+        }
+        got.coming = document.getAnimations().filter((a) => {
+          const el = a.effect?.target;
+          const t = a.effect?.getComputedTiming();
+          if (!(a instanceof CSSAnimation) || !el || t.iterations === Infinity || t.endTime < 60 || a.effect.pseudoElement?.startsWith("::view")) return false;
+          if (!el.closest("[data-route-content]")) return false;
+          const box = el.getBoundingClientRect();
+          return box.width > 0 && box.top < innerHeight && box.bottom > 0;
+        }).map((a) => a.animationName);
+      };
+      requestAnimationFrame(frame);
+    });
+    await link.tap();
+    await page.waitForFunction(() => window.__whole.coming !== null, null, { timeout: 20000 }).catch(() => {});
+    const got = await page.evaluate(() => window.__whole);
+    await page.waitForTimeout(1200);
+    must(got.coming?.length === 0, `${name} arrives whole: nothing in sight is still coming in (${got.coming?.join(" ") || (got.coming ? "nothing" : "it never came")})`);
+    if (tab) must(got.lit === href, `${name}: its tab is lit before its page is there (${got.lit})`);
+    else must(got.held, `${name}: the card tapped is held until its page is there`);
+    const cost = await page.evaluate(() => {
+      const srcs = [...document.querySelectorAll("script[src]")].map((s) => s.getAttribute("src"));
+      return { scheme: !!window.__scheme?.isConnected, twice: srcs.filter((s, i) => srcs.indexOf(s) !== i), held: !!document.querySelector("a[data-going]") };
+    });
+    must(cost.scheme, `${name}: the colour scheme in the head was not taken out`);
+    must(cost.twice.length === 0, `${name}: none of its code was put in twice (${cost.twice.length})`);
+    must(!cost.held, `${name}: no link is left held`);
+  }
+  must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+  await ctx.close();
+});
+
 await browser.close();
 if (!everySection) console.log(`\nOnly the sections chosen were walked: ${walked.join(", ") || "none"}.`);
 console.log(failed ? `\n${failed} check(s) failed.` : "\nEvery check passed.");
