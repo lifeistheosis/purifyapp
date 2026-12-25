@@ -77,6 +77,7 @@ export function Row({
   href,
   children,
   rowRef,
+  tour,
 }: {
   icon?: ReactNode;
   label: ReactNode;
@@ -87,6 +88,8 @@ export function Row({
   children?: ReactNode;
   /** The row's own box, for a choice in it that changes the row's height (it grows as a change inside the page). */
   rowRef?: Ref<HTMLDivElement>;
+  /** The row is what an update's tour lights on this page: the page's own address (lib/whatsNew/tour.ts, tourOfRows). */
+  tour?: string;
 }) {
   const head = (
     <>
@@ -98,7 +101,7 @@ export function Row({
     </>
   );
   return (
-    <div ref={rowRef} className="set-row">
+    <div ref={rowRef} data-tour={tour} className="set-row">
       {href ? (
         <Link href={href} className="set-lab set-link">
           {head}

@@ -809,7 +809,7 @@ function Body({ part }: { part?: SettingsPart }) {
           English where a rule has one (lib/prayers/modern.ts). The tab bar's
           praying hands name the group, as they name Prayers. */}
       <Section id="prayers" title={t("nav.prayers")}>
-        <Row icon={<PrayingHands size={18} />} label={t("settings.prayerEnglish")} description={t("settings.prayerEnglishHint")}>
+        <Row icon={<PrayingHands size={18} />} label={t("settings.prayerEnglish")} tour="/settings/prayers" description={t("settings.prayerEnglishHint")}>
           <Track
             value={prayerEnglish}
             options={[

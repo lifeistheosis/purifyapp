@@ -6,6 +6,36 @@
     "version": "2.0",
     "commit": "39cdaf15cc118d8f35146c1d66a11ca7a6beb930"
   },
+  "rows": [
+    {
+      "href": "/settings/calendar",
+      "say": [
+        "settings.church",
+        "settings.churchHint"
+      ]
+    },
+    {
+      "href": "/parishes",
+      "say": [
+        "invite.title",
+        "invite.body"
+      ]
+    },
+    {
+      "href": "/prayers/prayer-rope",
+      "say": [
+        "prayers.rope.title",
+        "whatsnew.v21.rope"
+      ]
+    },
+    {
+      "href": "/settings/prayers",
+      "say": [
+        "whatsnew.v21.english",
+        "whatsnew.v21.englishLine"
+      ]
+    }
+  ],
   "sections": {
     "saints": [
       "/saints/apostle-james-brother-of-the-lord",

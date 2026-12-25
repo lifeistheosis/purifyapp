@@ -43,7 +43,7 @@ describe("the 2.0 tour as data", () => {
     const shown = tourFor(CURRENT_VERSION);
     if (release === "2.0") expect(shown).toBe(TOUR);
     else expect(shown === null || shown.version === release).toBe(true);
-    expect(TOURS[0]).toBe(TOUR);
+    expect(TOURS.map((t) => t.version).indexOf("2.0")).toBe(TOURS.map((t) => t.version).indexOf("1.9") - 1);
     expect(TOUR.look).toBe("welcome");
     // 1.8's and 1.9's keep the night they were shown on.
     expect(tourFor("1.9")?.look ?? "night").toBe("night");

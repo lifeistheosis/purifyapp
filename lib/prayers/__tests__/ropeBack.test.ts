@@ -214,7 +214,7 @@ describe("the rope is drawn from frames rendered once", () => {
     expect(screen).toContain('s.style.setProperty("--rope-hand", `${line}px`);');
     expect(screen).toMatch(/function useHandLine\([\s\S]{0,140}useLayoutEffect\(\(\) => \{/);
     expect(screen).toMatch(/function useRoomToSpare\([\s\S]{0,60}useLayoutEffect\(\(\) => \{/);
-    expect(screen).toContain('<p ref={countLine} data-rope-count="" className="pe-24 font-sans text-paper" aria-live="polite">');
+    expect(screen).toContain('<p ref={countLine} data-rope-count="" data-tour="/prayers/prayer-rope" className="pe-24 font-sans text-paper" aria-live="polite">');
     expect(screen).toContain("const line = Math.round(a.top - b.top + a.height / 2);");
     expect(screen).toContain("const hy = hand.current ?? (parseFloat(getComputedStyle(b).getPropertyValue(\"--rope-hand\")) || height / 2);");
     expect(screen).toContain("const { x, y, f } = ropeArcAt(k, place.apexX, place.hy, place.zoom);");

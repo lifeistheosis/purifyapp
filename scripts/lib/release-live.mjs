@@ -61,9 +61,10 @@ const ASK = {
  *   version: string | null, release: string | null, cacheName: string | null,
  *   kind: string | null, name: string, pictures: Picture[], pages: string[],
  *   missing: string, redirects: Redirect[],
- *   packs?: string | null
+ *   packs?: string | null, told?: string | null
  * }} Plan
  *   `packs`: where the apps ask for content packs, when this release has them.
+ *   `told`: the version What's New is to tell of now, when it is not `version` yet.
  * @typedef {(url: string, init?: any) => Promise<Response>} Fetch
  */
 
@@ -125,14 +126,18 @@ export function redirectsIn(source) {
 /**
  * What this branch says the live site should serve, read from its files.
  * @param {string} [root]
+ * @param {number} [now]
  * @returns {Plan}
  */
-export function planFromBranch(root = process.cwd()) {
+export function planFromBranch(root = process.cwd(), now = Date.now()) {
   const read = (/** @type {string} */ p) => fs.readFileSync(path.join(root, p), "utf8");
   const version = (read("lib/whatsNew/version.ts").match(/export const CURRENT_VERSION = "([^"]+)"/) ?? [])[1] ?? null;
   const release = version ? featureRelease(version) : null;
   /** @type {{ version: string, name?: string, kind: string }[]} */
   const entries = JSON.parse(read("data/changelog/entries.json"));
+  // What's New tells of this version from its day, and of the one before it until then (lib/whatsNew/opens.ts).
+  const news = JSON.parse(read("data/library/new.json"));
+  const told = news.release === release && now < Date.parse(news.opens) ? news.since.version : version;
   // A patch goes by its release's name (lib/whatsNew/releaseName.ts).
   const name = String(entries.find((e) => e.version === release)?.name ?? "").trim();
   /** @type {Picture[]} */
@@ -149,7 +154,8 @@ export function planFromBranch(root = process.cwd()) {
     version,
     release,
     cacheName: cacheNameIn(read("public/sw.js")),
-    kind: entries.find((e) => e.version === version)?.kind ?? null,
+    told,
+    kind: entries.find((e) => e.version === told)?.kind ?? null,
     name,
     pictures,
     pages: [...MAIN_PAGES],
@@ -376,7 +382,7 @@ export async function checkLive({
     } else {
       const drawn = drawnText(page.text);
       const fix = "The page shows the patch_notes table when it answers: the owner accepts the note in /admin?tab=patch-notes.";
-      line(drawn.includes(words(plan.kind)), `/whats-new shows ${plan.version}'s kind, "${plan.kind}"`, fix);
+      line(drawn.includes(words(plan.kind)), `/whats-new shows ${plan.told ?? plan.version}'s kind, "${plan.kind}"`, fix);
       if (plan.name) line(drawn.includes(words(plan.name)), `and ${plan.release}'s name, ${plan.name}`, fix);
       else info(`${plan.release} has no name to look for`);
     }

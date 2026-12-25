@@ -76,9 +76,12 @@ it, an honest checklist passed.
 
 From 2.1 every update's note is written in one form (his word, 2026-12-25:
 "revamp the patch notes ... for every single update ... more simplified, more
-clean"; the reasons are `docs/plans/v2.1/herald.md`). Four parts, each short:
+clean"; the reasons are `docs/plans/v2.1/herald.md`). What is new is found by
+`node scripts/herald.mjs find` and never remembered, and which part a thing
+stands in is a fact, not a choice (`docs/HERALD.md`). Four parts, each short:
 
-- **New**: at most six rows with no category, each `{ "title", "text", "href",
+- **New**: what the last store build did not have at all; a page drawn again is
+  Better. At most six rows with no category, each `{ "title", "text", "href",
   "say" }`. The name is two to five words, the line one sentence, `href` the
   page a tap opens, and `say` the two catalog keys that say both in all 21
   languages. Use a key the app already has; a new one is `whatsnew.v<version>.*`.

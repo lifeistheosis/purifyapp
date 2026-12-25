@@ -22,12 +22,13 @@ in an update. It has two halves.
   the tour and What's new.
 - **Outside the app:** the drop kit, which is the rest of this file.
 
+How the two are made from one list, on one day, for every update: `docs/HERALD.md`.
+
 ## The short version
 
 ```
 node scripts/drop.mjs new 1.6     # start docs/plans/v1.6/drop.json from the release's notes
-# write the points in that file: what the release brought, ten at most
-node scripts/drop.mjs draft       # every piece is drafted from the points; nothing written is touched
+node scripts/drop.mjs draft       # the points come from the note, and every piece from the points; nothing written is touched
 # tune the pieces in drop.json
 node scripts/drop.mjs kit         # check it, and write the kit the owner sends from
 node scripts/drop.mjs days        # the next drop days on the Church's calendar
@@ -98,8 +99,8 @@ moment is counted from it:
 
 | Moment | Due |
 |---|---|
-| 1. Before anything goes out | By a week before the day |
-| 2. With the store submissions | By a week before the day: a store can take a week to review a build |
+| 1. Before anything goes out | By four days before the day |
+| 2. With the store submissions | By three days before the day (his word, 2026-12-25: "I submit it 2-3 days prior"). A review can take a week, so sooner is safer: both stores hold an approved build for the day |
 | 3. The announcement | On the day |
 | 4. The day a store has it | From the day, each store when it serves the build |
 | 5. A few days later | From three days after the day |

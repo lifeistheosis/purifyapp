@@ -65,7 +65,8 @@ describe("the release's picture", () => {
     expect(bell).toContain("<ReleaseBannerPicture banner={banner} carry={{ from: BANNER_CARRY }} />");
     expect(bell).toContain("const banner = update ? bannerOf() : null;");
     expect(bell.indexOf("carry={{ from: BANNER_CARRY }}")).toBeLessThan(bell.indexOf("{eyebrow}</span>"));
-    expect(bell).toContain('eyebrow={t("whatsnew.highlights.eyebrow")}');
+    // The version the card is about, not the build's: until its day the card is the one before it (lib/whatsNew/opens.ts).
+    expect(bell).toContain('eyebrow={t("notifications.updateLine", { version: update.detail ?? "" })}');
     const page = read("app/(app)/whats-new/page.tsx");
     expect(page).toContain("<ReleaseBannerPicture banner={banner} carry={{ into: BANNER_CARRY }} label />");
     expect(page).toContain("const banner = bannerOf(release);");

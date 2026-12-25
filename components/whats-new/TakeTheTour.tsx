@@ -15,15 +15,14 @@ import { useEffect } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Lampada } from "@/components/ui/icons/Lampada";
-import { tourFor } from "@/lib/whatsNew/tour";
+import { tourNow } from "@/lib/whatsNew/tour";
 import { writeTourMark } from "@/lib/whatsNew/tourState";
 import { startTour } from "@/lib/whatsNew/tourStore";
-import { toldVersion } from "@/lib/whatsNew/opens";
 
 export function TakeTheTour({ look = "row" }: { look?: "row" | "button" }) {
   const { t } = useTranslate();
   const pathname = usePathname() ?? "/whats-new";
-  const tour = tourFor(toldVersion());
+  const tour = tourNow();
 
   useEffect(() => {
     if (tour) writeTourMark(tour.version, "seen");

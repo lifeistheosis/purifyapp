@@ -12,9 +12,12 @@ whenever you view one of the highlighted red new items, it goes away forever unt
 in a different area. Because I noticed that it's more or less local. So whenever I switch to my PC or whenever I refresh
 my PC, whenever I download the app again, it re-pops up with the new areas. I want it to be one time, one done."
 
-Built on the branch for 2.1's website. **Waiting on his yes:** the look, and one new sentence of the privacy page (below).
+And the same day: "also ensure the harold system is objective and systemized so it's not just random try and figure it out
+process". The process, for every update, is one page: `docs/HERALD.md`. This file is the record of 2.1.
 
-The pictures: [the notes before and after](herald/before-after.webp), [the notes](herald/notes.webp), [the marks](herald/marks.webp), [one look, two devices](herald/one-time.webp).
+Built on the branch for 2.1. **Waiting on his yes:** the look, and one new sentence of the privacy page (below).
+
+The pictures: [the notes before and after](herald/before-after.webp), [the notes](herald/notes.webp), [the tour](herald/tour.webp), [the marks](herald/marks.webp), [one look, two devices](herald/one-time.webp).
 
 ## What was wrong
 
@@ -47,13 +50,32 @@ Christmas is kept: no change to the database, and every signed-in reader's, Plus
 remembers which new things in an update you have already seen, so no other device shows them to you as new again. It keeps
 only that: no time, and no device."
 
+## What the process found in 2.1
+
+Its first run compared 2.1 with the 2.0 in the stores and found 22 new things. The note, written from memory, had:
+
+- **left out two:** the bell, which is one list by day with a choice of what reaches the phone; and the Greek or the Hebrew
+  beside the Old Testament. Both are told now, under Better.
+- **called one new that was not:** the Calendar was there in 2.0 and is redrawn, so it is under Better, and its red outline is
+  gone. New has four rows, each of which did not exist.
+- **no tour,** though he asked for one on every update of the app (2026-12-05). It is now the note's own four new rows, in 2.0's
+  look, so nothing in it had to be written or translated.
+- **no posts and no store text.** All 21 pieces of the drop, Google Play's in 21 languages, are drafted from the note.
+
+Six things are not told, each with its reason: a verified priest's welcome, a moderator's Pin and Tag, the end of the free
+week, and three that are parts of the notes themselves.
+
+**One day.** Walked on one device: the evening before, on a site already carrying 2.1, nothing shows, What's new is 2.0's and
+the bell's card is 2.0's; at midnight in New York the marks, the bell, the notes and the tour are all there. The walk found
+the bell's card saying "Purify 2.1" a day early, and it is mended.
+
 ## The look, and why
 
 **The patch notes** (`components/whats-new/ReleaseBoard.tsx`), for every update from now on:
 
 - **The picture, the name, one line, the day.** What it is, at a glance. The paragraph under them went: it said what the
   rows say.
-- **New: five rows, a name and one line each, and a tap opens the thing itself.** A reader wants to try it, not read of
+- **New: four rows, a name and one line each, and a tap opens the thing itself.** A reader wants to try it, not read of
   it. In the panels Settings and the bell already have, so it is one app. In all 21 languages, most of them in words the
   app already had.
 - **In the library: each with its picture.** "Saints · 30 new" with four of their faces says more than eleven names did.
@@ -66,7 +88,11 @@ the thing to look at. **The number** is as it was. The extra "30 new" lines on R
 the door and the outlines had said it. **The bell's card** is unchanged: it already carries the same picture and line.
 
 Also outlined now, from the note's own rows: the prayer rope on Prayers, and Prayers and The calendar in Settings; and
-Calendar and Find a parish have their number on Discover.
+Find a parish has its number on Discover.
+
+**The tour** (`tourOfRows` in `lib/whatsNew/tour.ts`): the look he approved for 2.0, plain dark with the cross and "Welcome back",
+then one stop for each new row, in its own name and line, lighting the thing itself. Four stops where 2.0 had nine, and Skip on
+every page. On the prayer rope the light is on the count and the knot in hand, so the words stay at the foot and cover nothing.
 
 ## Checked
 
@@ -78,9 +104,10 @@ Calendar and Find a parish have their number on Discover.
 
 ## Left, and said
 
-- **The apps in the stores** keep the old marks until 2.5: they cannot be changed from here. 2.5's marks start from what
+- **The apps in the stores** keep the old marks until 2.1 reaches them: they cannot be changed from here. 2.1's start from what
   the account has already seen on the website.
 - **The updates before 2.1** keep their old form ("We'll do that later").
-- **A tour for 2.5** (note 35: five stops at most) is not part of this.
 - Seen in passing, and older than this: one page open asks the account some thirty times, one hook at a time.
   Worth joining into one before 2.5.
+- **The letter for 2.1** (`lib/whatsNew/releaseEmail.ts`) still holds 2.0's words, and the story cards are not drawn. Both come
+  from the same list, and wait for his yes on it.

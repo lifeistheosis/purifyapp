@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { DROPS } from "@/lib/drop/current";
 import baseline from "@/data/release/content-baseline.json";
 import roadmap from "@/data/release/roadmap.json";
 import type { NextUpdate } from "@/lib/admin/strategy";
@@ -33,6 +34,7 @@ describe("the next update's counter", () => {
     ]);
     for (const p of body.progress) expect(p.added).toBeGreaterThanOrEqual(0);
     expect(body.items.map((i) => i.name)).toEqual(roadmap.items.map((i) => i.name));
-    expect(body.day).toBeNull();
+    // The drop's own day, once he has set one (node scripts/herald.mjs day).
+    expect(body.day).toBe(DROPS["2.1"]?.day ?? null);
   });
 });

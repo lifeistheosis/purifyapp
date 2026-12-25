@@ -45,7 +45,7 @@ import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { isOverlayOpen } from "@/lib/ui/overlay";
 import { isRouteExiting } from "@/lib/ui/routeTransition";
 import { getSeenSnapshot } from "@/lib/whatsNew/seenStore";
-import { tourFor } from "@/lib/whatsNew/tour";
+import { tourNow } from "@/lib/whatsNew/tour";
 import { holdIntro, introHeld, launchCoverUp, releaseIntro } from "@/lib/whatsNew/tourDom";
 import { claimUpdateScreen, decideOffer, marksKept, readTourMark, writeTourMark } from "@/lib/whatsNew/tourState";
 import { offerTour, useTour } from "@/lib/whatsNew/tourStore";
@@ -78,7 +78,7 @@ let holding = false;
 let seenAtOpen: string | null = null;
 
 function decide(): ReturnType<typeof decideOffer> {
-  const tour = tourFor(toldVersion());
+  const tour = tourNow();
   return decideOffer({
     hasTour: tour !== null,
     mark: tour ? readTourMark(tour.version) : null,
@@ -132,7 +132,7 @@ export function TourHost() {
   useIsoLayoutEffect(() => {
     if (decided) return;
     decided = true;
-    const tour = tourFor(toldVersion());
+    const tour = tourNow();
     if (!tour) return;
     seenAtOpen = getSeenSnapshot();
     const decision = decide();
@@ -164,7 +164,7 @@ export function TourHost() {
         letIntroGo();
         return;
       }
-      const tour = tourFor(toldVersion());
+      const tour = tourNow();
       if (!tour || decide() !== "offer" || !claimUpdateScreen("tour")) {
         pending = false;
         letIntroGo();
@@ -191,7 +191,7 @@ export function TourHost() {
     let timer = 0;
     const attempt = () => {
       if (!pending) return;
-      const tour = tourFor(toldVersion());
+      const tour = tourNow();
       // Still to be offered: nothing has marked it since the open decided.
       if (!tour || decide() !== "offer") {
         pending = false;

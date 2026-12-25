@@ -21,6 +21,7 @@ import { ENTRIES } from "../entries";
 import { NOT_TOLD, accountProblems, noteProblems, type Accounts } from "../herald";
 import { untilItsDay } from "../notes";
 import { OPENS_AT, isTold, mayTell, toldVersion } from "../opens";
+import { tourNow } from "../tour";
 import type { NoteItem } from "../updateHierarchy";
 import { CURRENT_VERSION, featureRelease } from "../version";
 
@@ -114,6 +115,7 @@ describe("one day, and it opens by itself", () => {
     expect(releaseItems(true).pinned?.detail, "the bell").toBe(was);
     expect(bannerOf()?.version, "its picture").toBe(was);
     expect(featureRelease(latestPatch()!.version), "the front page").toBe(was);
+    expect(tourNow(), "no tour at all: an older one would open under this version's name").toBeNull();
 
     vi.setSystemTime(after);
     expect([isTold(), toldVersion(), mayTell(manifest.release)]).toEqual([true, CURRENT_VERSION, true]);
@@ -121,6 +123,7 @@ describe("one day, and it opens by itself", () => {
     expect(releaseItems(true).pinned?.detail).toBe(manifest.release);
     expect(bannerOf()?.version).toBe(manifest.release);
     expect(featureRelease(latestPatch()!.version)).toBe(manifest.release);
+    expect(tourNow()?.version ?? manifest.release).toBe(manifest.release);
   });
 });
 

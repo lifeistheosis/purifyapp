@@ -2,6 +2,8 @@ import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { toldVersion } from "@/lib/whatsNew/opens";
+import { featureRelease } from "@/lib/whatsNew/version";
 import type { CommunityNotification, Inbox } from "@/lib/community/inbox";
 
 /**
@@ -49,7 +51,8 @@ const en = getMessages("en") as Record<string, string>;
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
 const READERS = esc(en["community.notifications"]);
 const PURIFY = esc(en["notifications.fromPurify"]);
-const RELEASE = esc(en["whatsnew.highlights.eyebrow"]);
+/** The version readers are told of: this build's, or until its day the one before it (lib/whatsNew/opens.ts). */
+const RELEASE = esc(`Purify ${featureRelease(toldVersion())}`);
 
 function notice(id: string, kind: CommunityNotification["kind"], excerpt: string, more: Partial<CommunityNotification> = {}): CommunityNotification {
   return {

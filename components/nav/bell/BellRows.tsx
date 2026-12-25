@@ -30,6 +30,7 @@ import { dateLocale } from "@/lib/i18n/deviceDates";
 import type { FeedItem } from "@/lib/notifications/feed";
 import { clergyLabelKey, isClergyMark, type ClergyMark } from "@/lib/profile/clergy";
 import { BANNER_CARRY, bannerOf } from "@/lib/whatsNew/banner";
+import { RELEASE_HIGHLIGHTS } from "@/lib/whatsNew/highlights";
 
 const ROW = "flex w-full items-center gap-3 py-3 pe-1 text-start";
 
@@ -218,7 +219,7 @@ export function PinnedCards({ update, video, onOpen }: { update: FeedItem | null
   if (!update && !video) return null;
   return (
     <div className={cn("grid gap-3", update && video ? "grid-cols-2" : "grid-cols-1")}>
-      {update ? <PinnedCard item={update} update eyebrow={t("whatsnew.highlights.eyebrow")} title={t("whatsnew.highlights.title")} onOpen={onOpen} /> : null}
+      {update ? <PinnedCard item={update} update eyebrow={t("notifications.updateLine", { version: update.detail ?? "" })} title={update.detail === RELEASE_HIGHLIGHTS.version ? t(RELEASE_HIGHLIGHTS.title) : (update.title ?? "")} onOpen={onOpen} /> : null}
       {video ? <PinnedCard item={video} eyebrow={t("notifications.newVideo")} title={video.title ?? ""} onOpen={onOpen} /> : null}
     </div>
   );

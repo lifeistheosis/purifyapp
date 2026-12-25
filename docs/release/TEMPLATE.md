@@ -7,6 +7,8 @@ How each step works is in `docs/RELEASE.md`.
 
 ## 1. Freeze the scope
 
+- [ ] `node scripts/herald.mjs day <the day>`: the one day the whole update opens on, by itself (`docs/HERALD.md`).
+- [ ] `node scripts/herald.mjs find`, and each new thing it lists has its line in the note or its reason.
 - [ ] `since-<previous>.md` lists every change readers can see since the last
       note, each with its commit and whether it is live, gated, or waits for
       the store builds.
@@ -35,7 +37,7 @@ How each step works is in `docs/RELEASE.md`.
 - [ ] Sent to the owner's queue:
       `node scripts/patch-notes.mjs propose --file docs/plans/v<version>/patch-note-<version>.json --apply`
 - [ ] The owner accepted it in `/admin?tab=patch-notes`. Until then the
-      website shows the file's own note (lib/whatsNew/notes.ts), and Admin,
+      website shows the file's own note from its day (lib/whatsNew/notes.ts), and Admin,
       Email has no release email to send. Then
       `node scripts/patch-notes.mjs pull --apply`.
 
@@ -54,6 +56,7 @@ All green on the commit that will be pushed.
 
 - [ ] `node scripts/release.mjs back`: the commit on `origin/main` this push
       will replace, written under "If it goes wrong" at the end of this file.
+- [ ] `node scripts/herald.mjs`: every line ok.
 - [ ] `node scripts/release.mjs check`
 - [ ] `npm run typecheck`
 - [ ] `npm run test:unit`
@@ -72,10 +75,10 @@ All green on the commit that will be pushed.
 Drafted now, sent later. The owner sends every one. How a drop works is in
 `docs/DROP.md`.
 
-- [ ] The drop, `drop.json`: `node scripts/drop.mjs new <version>`, the points
-      written (ten at most, each naming the note line it comes from), what may
-      not be said yet under `never`, then `node scripts/drop.mjs draft` and
-      every piece read and tuned. A patch has none: it is added to its
+- [ ] The drop, `drop.json`: `node scripts/drop.mjs new <version>`, what may
+      not be said yet under `never`, then `node scripts/drop.mjs draft`, which
+      takes its points from the note and writes Google Play's text in every
+      language, and every piece read and tuned. A patch has none: it is added to its
       release's, or gets a line for the stores in `announcements.md`.
 - [ ] `node scripts/drop.mjs kit`: the check passes with no piece left without
       words, `drop.md` is written, and the kit is published for the owner.

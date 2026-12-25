@@ -25,9 +25,11 @@
 // No React and no DOM here, so all of it is tested in node
 // (lib/whatsNew/__tests__/tour.test.ts).
 
+import manifest from "@/data/library/new.json";
 import { christmasSeason } from "@/lib/reader/christmas";
 
-import { featureRelease } from "./version";
+import { isTold } from "./opens";
+import { CURRENT_VERSION, featureRelease } from "./version";
 
 /** The attribute that marks what a step lights: data-tour="<target>". */
 export const TOUR_ATTR = "data-tour";
@@ -313,19 +315,53 @@ const TOUR_2_0: Tour = {
   ],
 };
 
+/** The most stops a tour has (his word on 2.0's nine: five at most; docs/plans/his-notes.md, note 35). */
+export const TOUR_MAX = 5;
+
+/**
+ * From 2.1 a release's tour is its note's own New rows (the Herald, docs/HERALD.md): each a stop on the page the row
+ * opens, in the row's own name and line, which every language already has. So a tour is not written, only its elements
+ * are marked: data-tour="<the row's address>" on what is new there (lib/whatsNew/__tests__/tourRows.test.ts names one
+ * that is missing). Its look is 2.0's, the welcome.
+ */
+export function tourOfRows(release: string, rows: readonly { href: string; say: readonly string[] }[]): Tour | null {
+  const steps = rows.slice(0, TOUR_MAX).map((r) => ({ id: r.href, route: r.href, target: r.href, title: r.say[0], body: r.say[1] }));
+  if (steps.length < HIGHLIGHTS_MIN) return null;
+  return {
+    version: release,
+    look: "welcome",
+    name: "whatsnew.highlights.eyebrow",
+    line: "whatsnew.highlights.title",
+    highlights: steps.slice(0, HIGHLIGHTS_MAX).map((s) => s.id),
+    steps,
+  };
+}
+
+/** How many of what the release brings the pop-up names. */
+export const HIGHLIGHTS_MIN = 2;
+export const HIGHLIGHTS_MAX = 3;
+
+const TOUR_NEW = tourOfRows(manifest.release, manifest.rows);
+
 /**
  * Every release that has a tour, newest first. Only this build's own release
  * is ever shown (TourHost and Take the tour ask for CURRENT_VERSION's), so
  * 1.8's and 1.9's stay as their records, and only 2.0's markers are held
  * (lib/whatsNew/__tests__/tour20.test.ts).
  */
-export const TOURS: readonly Tour[] = [TOUR_2_0, TOUR_1_9, TOUR_1_8];
+export const TOURS: readonly Tour[] = [...(TOUR_NEW ? [TOUR_NEW] : []), TOUR_2_0, TOUR_1_9, TOUR_1_8];
 
 /** The tour of the release `version` belongs to, or null when it has none. */
 export function tourFor(version: string): Tour | null {
   const release = featureRelease(version.trim());
   return TOURS.find((t) => t.version === release) ?? null;
 }
+
+/**
+ * The tour a reader may be shown now: this build's own, from its day (./opens.ts). Never an older one before it: every
+ * tour's name and line are the newest release's words.
+ */
+export const tourNow = (): Tour | null => (isTold() ? tourFor(CURRENT_VERSION) : null);
 
 /**
  * The stop's line for this reader: `bodyFree` where Purify Plus is not
@@ -335,10 +371,6 @@ export function tourFor(version: string): Tour | null {
 export function storyKey(step: TourStep, plusSold: boolean): string {
   return !plusSold && step.bodyFree ? step.bodyFree : step.body;
 }
-
-/** How many of what the release brings the pop-up names. */
-export const HIGHLIGHTS_MIN = 2;
-export const HIGHLIGHTS_MAX = 3;
 
 /**
  * The steps the pop-up names: its highlights, in their order, but never a
