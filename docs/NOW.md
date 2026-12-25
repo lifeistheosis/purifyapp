@@ -23,6 +23,8 @@ Updated 2026-12-17 about 18:10 UTC by the overseer (session_01VuYTwc1qekL8Gg5GoJ
 
 **Finished on the branch, waiting for his "put it live".** The last test build is **118** (`docs/plans/v2.1/build-118.md`): on 116 he said the app feels clunky, and 118 carries the mend (`docs/plans/v2.1/smooth.md`). At his word: 2.1 on the website, then the repository private, then 2.2, Listen.
 
+**A free week of Plus for every account, at his word of 2026-12-25: made and tested, not started.** It starts when he runs the SQL (`docs/plans/v2.1/free-week/README.md`); its migration, `20261225151427_plus_week.sql`, goes to main with 2.1 and starts nothing by itself. The Christmas story card goes out after it.
+
 ## The state (probed 2026-12-08)
 
 - **Stores:** 2.0 on both, from commit `39cdaf15` (`data/release/live-apps.json`). Google Play serves build 111 since 2026-12-07; the App Store serves 2.0, build 40, since 2026-12-08 07:51 UTC (Apple's public lookup; his word the same evening: "just confirmed v2.0 is fully out on ios"). Apple's lookup can answer from a stale cache: it said 1.9 at 20:31 UTC that evening and 2.0 with a cache-buster (`&t=<now>`) at 20:36, so add one before trusting a "not yet".

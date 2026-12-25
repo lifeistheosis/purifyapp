@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Christmas from Purify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Sans+Arabic:wght@500&family=Manrope:wght@600&family=Noto+Sans+Georgian:wght@400&display=swap">
+<style>
+/* The Christmas story, 1080 x 1920, at his word of 2026-12-25: "a story card
+   saying Merry Christmas in all like the popular ways ... thank you from
+   Purify, Merry Christmas from Purify ... And then at the bottom it's gonna say
+   everyone has a free week of Purify Plus."
+
+   It wears the red Christmas card he chose on 2026-12-06 ("maybe red or white",
+   release-2.0-christmas.html): the 2026 Christmas look's holly red, the words in
+   white, and that look's own garland at the foot. In place of the phone stands
+   the Nativity icon, its painted field whole and at its own proportions (its
+   source: README.md). The order is the motto's: the Cross, Christ's birth and
+   the Church's own greeting above, the gift below.
+
+   All DM Sans; the letters it does not have are set in sans faces of the same
+   weight (Greek and Cyrillic in Manrope, Arabic in IBM Plex Sans Arabic,
+   Georgian in Noto Sans Georgian). No parchment, no light rays, no sparkle, no
+   red dot, no em dash, no line down a side. Every word stands between 330 and
+   1660 px, clear of what a story's own controls cover. Sizes are in --u, a
+   1080th of the width. The gift line is true only once the free week has been
+   started (docs/plans/v2.1/free-week/README.md): post it after that. */
+:root {
+  --u: calc(100vw / 1080);
+  --k-ground: #9e1623;          /* the 2026 Christmas look's deep holly red, globals.css */
+  /* A soft pool of the look's own red behind the icon, and nothing sharper. */
+  --k-wash: radial-gradient(ellipse 92% 58% at 50% 41%, #b01d2b 0%, #9e1623 55%, #7d0f1a 100%);
+  --k-ink-base: #ffffff;
+  --k-ink-2-share: 90%;
+  --k-shadow: rgb(60 0 8 / 0.5);
+  --k-ink: var(--k-ink-base);
+  --k-title: var(--k-ink);
+  --k-ink-2: color-mix(in srgb, var(--k-ink-base) var(--k-ink-2-share), transparent);
+  --k-font: "DM Sans", "Manrope", "IBM Plex Sans Arabic", "Noto Sans Georgian", system-ui, sans-serif;
+}
+/* Light as the kit wears it, by either attribute: white and the app's ink, never parchment. */
+:root[data-theme="light"],
+:root[data-reading-mode="parchment"] {
+  --k-ground: #ffffff;
+  --k-wash: none;
+  --k-ink-base: #49424e;        /* --color-ink, globals.css */
+  --k-ink-2-share: 94%;
+  --k-shadow: rgb(20 20 30 / 0.22);
+  --k-title: #b01d2b;           /* the 2026 Christmas look's red, --color-gold there */
+}
+html, body { margin: 0; padding: 0; }
+body {
+  width: 100vw;
+  height: calc(1920 * var(--u));
+  overflow: hidden;
+  background: var(--k-wash) var(--k-ground);
+  color: var(--k-ink);
+  font-family: var(--k-font);
+  -webkit-font-smoothing: antialiased;
+}
+.card { position: relative; width: 100%; height: 100%; overflow: hidden; text-align: center; }
+.cross { position: absolute; top: calc(270 * var(--u)); inset-inline: 0; margin: auto; width: calc(48 * var(--u)); height: calc(48 * var(--u)); display: block; }
+h1 {
+  position: absolute; top: calc(330 * var(--u)); inset-inline: 0; margin: 0;
+  font-size: calc(122 * var(--u)); line-height: 1; font-weight: 700; letter-spacing: -0.04em;
+  color: var(--k-title);
+}
+.from { position: absolute; top: calc(458 * var(--u)); inset-inline: 0; margin: 0; font-size: calc(43 * var(--u)); line-height: 1.15; font-weight: 500; letter-spacing: -0.02em; }
+.icon {
+  position: absolute; top: calc(540 * var(--u)); inset-inline: 0; margin: auto;
+  height: calc(540 * var(--u)); width: auto; display: block;
+  border-radius: calc(30 * var(--u));
+  box-shadow: 0 calc(30 * var(--u)) calc(70 * var(--u)) calc(-24 * var(--u)) var(--k-shadow);
+}
+.ways {
+  position: absolute; top: calc(1104 * var(--u)); inset-inline: 0; margin: 0;
+  font-size: calc(37 * var(--u)); line-height: calc(50 * var(--u)); font-weight: 500; letter-spacing: -0.01em;
+  color: var(--k-ink);
+  font-feature-settings: "locl" 0;
+}
+.ways b { display: block; font-size: calc(47 * var(--u)); line-height: calc(62 * var(--u)); font-weight: 700; letter-spacing: -0.025em; }
+.ways span { display: block; white-space: nowrap; }
+.ways i { font-style: normal; color: var(--k-ink-2); padding-inline: calc(8 * var(--u)); }
+.gift { position: absolute; top: calc(1504 * var(--u)); inset-inline: calc(60 * var(--u)); }
+.gift h2 { margin: 0; font-size: calc(58 * var(--u)); line-height: 1.06; font-weight: 700; letter-spacing: -0.03em; text-wrap: balance; }
+.gift p { margin: calc(14 * var(--u)) 0 0; font-size: calc(30 * var(--u)); line-height: 1.35; font-weight: 500; color: var(--k-ink-2); text-wrap: balance; }
+.garland { position: absolute; inset-inline-start: 0; bottom: calc(-176 * var(--u)); width: 100%; height: auto; display: block; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="garland" src="christmas-2026-garland-on-dark.webp" alt="">
+  <!-- components/ui/icons/Cross.tsx -->
+  <svg class="cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="2.5" x2="12" y2="21.5"/><line x1="8.5" y1="6" x2="15.5" y2="6"/><line x1="5.5" y1="9.5" x2="18.5" y2="9.5"/><line x1="8" y1="14" x2="16" y2="16.5"/></svg>
+  <h1>Merry Christmas</h1>
+  <p class="from">and thank you, from Purify</p>
+  <img class="icon" src="nativity-annunciation-cathedral.jpg" alt="The Nativity of Christ, icon from the Annunciation Cathedral of the Moscow Kremlin, early 15th century">
+  <p class="ways">
+    <b>Christ is born! Glorify Him!</b>
+    <span><bdi lang="el">Καλά Χριστούγεννα</bdi><i>·</i><bdi lang="ro">Crăciun fericit</bdi></span>
+    <span><bdi lang="ru">С Рождеством Христовым</bdi><i>·</i><bdi lang="ar">ميلاد مجيد</bdi></span>
+    <span><bdi lang="sr">Срећан Божић</bdi><i>·</i><bdi lang="ka">გილოცავთ შობას</bdi></span>
+    <span><bdi lang="bg">Честито Рождество</bdi><i>·</i><bdi lang="uk">З Різдвом Христовим</bdi></span>
+    <span><bdi lang="es">Feliz Navidad</bdi><i>·</i><bdi lang="fr">Joyeux Noël</bdi><i>·</i><bdi lang="de">Frohe Weihnachten</bdi></span>
+    <span><bdi lang="pt">Feliz Natal</bdi><i>·</i><bdi lang="it">Buon Natale</bdi><i>·</i><bdi lang="fil">Maligayang Pasko</bdi></span>
+  </p>
+  <div class="gift">
+    <h2>Everyone has a free week of Purify Plus</h2>
+    <p>It is on every account made before today.</p>
+  </div>
+</div>
+</body>
+</html>
