@@ -31,6 +31,7 @@ const inputs: DigestInputs = {
   costs: { monthlyCents: 30000, from: "lines" },
   keep: { cancelled30: 6, uncancelled30: 1 },
   daily: [{ day: "2026-11-24", visitors: 577, views: 4115, signups: 15 }],
+  letters: { free_week_on: { sent: 12, pending: 0, skipped: 1, failed: 0 } },
   sources: { revenuecat: true, mercury: false, stripe: true },
 };
 

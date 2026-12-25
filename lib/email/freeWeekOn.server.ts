@@ -24,7 +24,10 @@ import { hisAlone, noCounts, notYetTold, stillTheirs, tell, type LetterCounts, t
  */
 
 /** off: nothing is read or sent. owner: the accounts behind ADMIN_EMAILS alone. readers: as above. */
-export const FREE_WEEK_ON_EMAIL: { position: KeepPlusPosition; yes: HisWord | null } = { position: "off", yes: null };
+export const FREE_WEEK_ON_EMAIL: { position: KeepPlusPosition; yes: HisWord | null } = {
+  position: "readers",
+  yes: { on: "2026-12-25, 14:50 New York", words: "yes send the email and put it live" },
+};
 
 export const TELL_WHILE_LEFT_MS = 4 * 24 * 3_600_000;
 
