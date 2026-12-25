@@ -21,18 +21,18 @@ Asked of him and open: Google Play alone, or the App Store too.
 
 ## The sections
 
-Cards: `docs/roles/`. In overdrive since 2026-12-25: every section with a job runs at once. **Until 2.1's final build is cut on December 29, only Updates, and Theology's two prayers, put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
+Cards: `docs/roles/`. In overdrive since 2026-12-25: every section with a job runs at once. **Until 2.1's final build is cut on December 29, only Updates, Theology's two prayers and the words of 2.1's day put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
 
 | Section | Now | Waits on him |
 |---|---|---|
-| Overseer | session_01VuYTwc1qekL8Gg5GoJmqaf, "v2.1". It moves to a fresh chat: read this row before each report | The page's words on privacy |
-| Updates | The reader-error fixes (`docs/plans/v2.1/reader-errors/`), then 2.1's final build | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
-| Saint Additions | The saints readers asked for, saved for after 2.1 | His list of saints |
-| Theology | 2.1's two prayers: after Communion, and for the departed | The two recordings; the priest in the admin; the letter to Souroti |
-| Commentaries | The end of a chapter, a drawing first | |
-| Shop | A better front page, a drawing first | The cost of a gift's box, card and packing; four products to pick again |
-| Posts | 2.1's posts for January 1 | A bigger disk |
-| Admin | Traffic on a phone, a drawing first | |
+| Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves to a fresh chat now and then: read this row before each report | The page's words on privacy |
+| Updates | The reader-error fixes (`docs/plans/v2.1/reader-errors/`), then 2.1's final build (session_01VuYTwdNKUwRgtxB7fHsaVR) | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
+| Saint Additions | The saints readers asked for, saved for after 2.1 (session_01VuYTweFE79bWLKt96rjJDk) | His list of saints |
+| Theology | 2.1's two prayers: after Communion, and for the departed (session_01VuYTwcQLFEwmvtHx5A9iKU) | The two recordings; the priest in the admin; the letter to Souroti |
+| Commentaries | The end of a chapter, a drawing first (session_01VuYTwb4yP5fzCCzyAqtJmT) | |
+| Shop | A better front page, a drawing first (session_01VuYTwbCX4RQY9n6uN4tHct) | The cost of a gift's box, card and packing; four products to pick again |
+| Posts | 2.1's posts for January 1 (session_01VuYTwbdK4WztSsRY7A6aqA) | A bigger disk |
+| Admin | Traffic on a phone, a drawing first (session_01VuYTwcN5ZBQF9L4cu5EJE1) | |
 | Suggestions, Company | Quiet. Company's chat holds its own private notes | |
 
 Older things that waited on him, to be asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`, "Waiting on him".
