@@ -82,5 +82,5 @@ Calendar and Find a parish have their number on Discover.
   the account has already seen on the website.
 - **The updates before 2.1** keep their old form ("We'll do that later").
 - **A tour for 2.5** (note 35: five stops at most) is not part of this.
-- Seen in passing, and older than this: a page open asks the account some forty times on a computer, one hook at a time.
+- Seen in passing, and older than this: one page open asks the account some thirty times, one hook at a time.
   Worth joining into one before 2.5.
