@@ -177,7 +177,52 @@
     "android": null,
     "ios": null
   },
-  "never": [],
+  "never": [
+    {
+      "word": "campaign",
+      "why": "prayer campaigns made by readers are open to testers alone (lib/campaigns/flags.ts)"
+    },
+    {
+      "word": "new chant",
+      "why": "2.1's two chants wait for his recordings (node scripts/herald.mjs): say them only once they are in the build"
+    },
+    {
+      "word": "new prayer",
+      "why": "2.1's two prayers, after Communion and for the departed, wait for his yes: say them only once they are in the build"
+    },
+    {
+      "word": "keeps your place",
+      "why": "the rope begins again each time it is opened: only the number of knots, the prayer and the look are kept (lib/prayers/rope.ts)"
+    },
+    {
+      "word": "every jurisdiction",
+      "why": "twenty-four Churches can be chosen, and there are more (lib/calendar/churches.ts)"
+    },
+    {
+      "word": "approved by",
+      "why": "Purify speaks for itself: no text of ours claims a Church's approval"
+    },
+    {
+      "word": "reviewed by",
+      "why": "who has or has not read a text over is never told to a reader (.claude/rules/content.md)"
+    },
+    {
+      "word": "Plus for life",
+      "why": "sold on the website only: the apps carry no link to buy it (docs/plans/v2.0/us-buying-rules.md)"
+    },
+    {
+      "word": "year of Plus",
+      "why": "the gift of Plus is paid for on the website only, which the stores do not allow inside the apps"
+    },
+    {
+      "word": "free week",
+      "why": "it ends the same night, January 1, and was for accounts made before it began"
+    },
+    {
+      "word": "read to you",
+      "why": "listening is 2.2 (docs/plans/vision.md): 2.1 adds no recording of its own"
+    }
+  ],
   "figures": [
     {
       "figure": "2.1",
@@ -187,11 +232,15 @@
   "points": [
     {
       "id": "your-church",
-      "emoji": "⚙️",
+      "emoji": "⛪",
       "name": "Your Church",
-      "text": "The day's readings, as your Church reads them.",
-      "short": "Your Church",
+      "text": "Choose your Church in Settings, one of twenty-four, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.",
+      "short": "The day's readings, as your Church reads them",
       "from": [
+        {
+          "version": "2.1",
+          "has": "Choose it in Settings from twenty-four, and every day's Epistle and Gospel follow the order your Church reads, on the New calendar or the Old, for any year."
+        },
         {
           "version": "2.1",
           "has": "Your Church: The day's readings, as your Church reads them."
@@ -201,10 +250,10 @@
     },
     {
       "id": "come-with-me-on-sunday",
-      "emoji": "⛪",
+      "emoji": "✉️",
       "name": "Come with me on Sunday",
-      "text": "Send a friend an invitation, with what a first Liturgy is like.",
-      "short": "Come with me on Sunday",
+      "text": "Send a friend an invitation to the Liturgy: a picture with Sunday's date, and a guide to what they will see. It is in Discover, under Find a parish.",
+      "short": "Come with me on Sunday, an invitation for a friend",
       "from": [
         {
           "version": "2.1",
@@ -215,10 +264,10 @@
     },
     {
       "id": "prayer-rope",
-      "emoji": "🙏",
-      "name": "Prayer rope",
-      "text": "A knot for every Jesus Prayer.",
-      "short": "Prayer rope",
+      "emoji": "📿",
+      "name": "The prayer rope",
+      "text": "It is back, and free for every reader. Tap anywhere on the screen and the next knot comes to hand, one for every Jesus Prayer, on a rope of thirty-three, fifty or a hundred knots.",
+      "short": "The prayer rope, a knot for every Jesus Prayer",
       "from": [
         {
           "version": "2.1",
@@ -229,10 +278,10 @@
     },
     {
       "id": "modern-english",
-      "emoji": "⚙️",
-      "name": "Modern English",
-      "text": "In every prayer, the Hours and the Akathist, if you choose it.",
-      "short": "Modern English",
+      "emoji": "🙏",
+      "name": "Prayers in modern English",
+      "text": "Every prayer, the Hours and the Akathist can now be prayed in modern English. Choose it in Settings, under Prayers, or keep the traditional words.",
+      "short": "Every prayer in modern English, if you choose it",
       "from": [
         {
           "version": "2.1",
@@ -243,10 +292,10 @@
     },
     {
       "id": "library",
-      "emoji": "🕯️",
-      "name": "New in the library",
-      "text": "30 new in Saints and 11 new in Reading, with Justinian Builds Hagia Sophia, St Nino and the Conversion of Georgia and The canon of Scripture.",
-      "short": "30 new in Saints",
+      "emoji": "☦️",
+      "name": "Thirty new saints",
+      "text": "The Evangelists Mark and Luke, the Prophets Moses and Isaiah, the Archangel Gabriel, the Elders of Optina and more join the Lives. Eleven of them were asked for by readers.",
+      "short": "Thirty new saints, eleven asked for by readers",
       "from": [
         {
           "version": "2.1",
@@ -254,25 +303,52 @@
         },
         {
           "version": "2.1",
-          "has": "Reading: 11 new"
+          "has": "thirty saints join the Lives"
+        }
+      ],
+      "email": true
+    },
+    {
+      "id": "calendar",
+      "emoji": "📅",
+      "name": "The Calendar, redrawn",
+      "text": "The month, and with it the day you choose: its saints, its fast and its readings. Moving from day to day is quick, and the fast's marks are clearer.",
+      "short": "The Calendar, redrawn",
+      "from": [
+        {
+          "version": "2.1",
+          "has": "The Calendar is redrawn, and quick from day to day."
         },
         {
           "version": "2.1",
-          "has": "Justinian Builds Hagia Sophia: Orthodox History"
-        },
-        {
-          "version": "2.1",
-          "has": "St Nino and the Conversion of Georgia: Orthodox History"
-        },
-        {
-          "version": "2.1",
-          "has": "The canon of Scripture: Theology"
+          "has": "The fast's marks are clearer: strict, wine and oil, fish."
         }
       ],
       "email": true
     }
   ],
   "also": [
+    {
+      "text": "Two new stories in Orthodox History: Justinian Builds Hagia Sophia, and St Nino and the Conversion of Georgia.",
+      "from": {
+        "version": "2.1",
+        "has": "St Nino and the Conversion of Georgia: Orthodox History"
+      }
+    },
+    {
+      "text": "New in Theology: The canon of Scripture.",
+      "from": {
+        "version": "2.1",
+        "has": "The canon of Scripture: Theology"
+      }
+    },
+    {
+      "text": "The Fall of Constantinople, step by step, is now in the app.",
+      "from": {
+        "version": "2.1",
+        "has": "The Fall of Constantinople, step by step, is in the app."
+      }
+    },
     {
       "text": "Pages open sooner, and each arrives whole.",
       "from": {
@@ -281,21 +357,14 @@
       }
     },
     {
-      "text": "The Calendar is redrawn, and quick from day to day.",
-      "from": {
-        "version": "2.1",
-        "has": "The Calendar is redrawn, and quick from day to day."
-      }
-    },
-    {
-      "text": "The bell is one list by day; pick what reaches your phone.",
+      "text": "The bell is one list by day, and you choose what reaches your phone.",
       "from": {
         "version": "2.1",
         "has": "The bell is one list by day; pick what reaches your phone."
       }
     },
     {
-      "text": "Discover has a picture for every section, in your order.",
+      "text": "Discover has a picture for every section, in the order you choose.",
       "from": {
         "version": "2.1",
         "has": "Discover has a picture for every section, in your order."
@@ -320,13 +389,6 @@
       "from": {
         "version": "2.1",
         "has": "Beside the Old Testament stands its Greek, or its Hebrew."
-      }
-    },
-    {
-      "text": "The Fall of Constantinople, step by step, is in the app.",
-      "from": {
-        "version": "2.1",
-        "has": "The Fall of Constantinople, step by step, is in the app."
       }
     },
     {
@@ -372,14 +434,14 @@
       "channel": "appstore",
       "moment": "submit",
       "title": "App Store text",
-      "text": "Purify 2.1: Your Church, and the readings for every day.\n\nPurify 2.1 knows your Church.\n\nYOUR CHURCH\nThe day's readings, as your Church reads them.\n\nCOME WITH ME ON SUNDAY\nSend a friend an invitation, with what a first Liturgy is like.\n\nPRAYER ROPE\nA knot for every Jesus Prayer.\n\nMODERN ENGLISH\nIn every prayer, the Hours and the Akathist, if you choose it.\n\nNEW IN THE LIBRARY\n30 new in Saints and 11 new in Reading, with Justinian Builds Hagia Sophia, St Nino and the Conversion of Georgia and The canon of Scripture.\n\nALSO\n• Pages open sooner, and each arrives whole.\n• The Calendar is redrawn, and quick from day to day.\n• The bell is one list by day; pick what reaches your phone.\n• Discover has a picture for every section, in your order.\n• Search finds a saint by any name they are known by.\n• Chants stand in shelves, and the player is one bar.\n• Beside the Old Testament stands its Greek, or its Hebrew.\n• The Fall of Constantinople, step by step, is in the app.\n• The store is easier to read.\n• With Purify Plus, the prayer rope can be seen up close.\n\nThe Scriptures, the saints, the prayers and the calendar stay free."
+      "text": "Purify 2.1 knows your Church.\n\nYOUR CHURCH\nChoose your Church in Settings, one of twenty-four, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.\n\nCOME WITH ME ON SUNDAY\nSend a friend an invitation to the Liturgy: a picture with Sunday's date, and a guide to what they will see. It is in Discover, under Find a parish.\n\nTHE PRAYER ROPE\nIt is back, and free for every reader. Tap anywhere on the screen and the next knot comes to hand, one for every Jesus Prayer, on a rope of thirty-three, fifty or a hundred knots.\n\nPRAYERS IN MODERN ENGLISH\nEvery prayer, the Hours and the Akathist can now be prayed in modern English. Choose it in Settings, under Prayers, or keep the traditional words.\n\nTHIRTY NEW SAINTS\nThe Evangelists Mark and Luke, the Prophets Moses and Isaiah, the Archangel Gabriel, the Elders of Optina and more join the Lives. Eleven of them were asked for by readers.\n\nTHE CALENDAR, REDRAWN\nThe month, and with it the day you choose: its saints, its fast and its readings. Moving from day to day is quick, and the fast's marks are clearer.\n\nALSO\n• Two new stories in Orthodox History: Justinian Builds Hagia Sophia, and St Nino and the Conversion of Georgia.\n• New in Theology: The canon of Scripture.\n• The Fall of Constantinople, step by step, is now in the app.\n• Pages open sooner, and each arrives whole.\n• The bell is one list by day, and you choose what reaches your phone.\n• Discover has a picture for every section, in the order you choose.\n• Search finds a saint by any name they are known by.\n• Chants stand in shelves, and the player is one bar.\n• Beside the Old Testament stands its Greek, or its Hebrew.\n• Purify's own shop is easier to read.\n• With Purify Plus, the prayer rope can be seen up close.\n\nThe Scriptures, the saints, the prayers and the calendar stay free."
     },
     {
       "id": "appstore-promo",
       "channel": "appstore-promo",
       "moment": "submit",
       "title": "App Store promo text",
-      "text": "Purify 2.1 knows your Church.",
+      "text": "Choose your Church, and each day's Epistle and Gospel follow the order it reads. With the prayer rope, thirty new saints, and an invitation for a friend on Sunday.",
       "note": "It can be changed at any time without a new review."
     },
     {
@@ -392,14 +454,14 @@
         "android",
         "ios"
       ],
-      "text": "Android build 0 in Play Console and iOS build 0 in App Store Connect, each after its walk on a real phone."
+      "text": "The Android build in Play Console, and the iOS build in App Store Connect if the App Store gets 2.1, each after its walk on a real phone."
     },
     {
       "id": "play-whats-new",
       "channel": "play",
       "moment": "submit",
       "title": "Google Play text",
-      "text": "<en-US>\nPurify 2.1 is here. Your Church, and the readings for every day.\n\n• Your Church: The day's readings, as your Church reads them.\n• Come with me on Sunday: Send a friend an invitation, with what a first Liturgy is like.\n• Prayer rope: A knot for every Jesus Prayer.\n• Modern English: In every prayer, the Hours and the Akathist, if you choose it.\n• Saints: 30 new\n• Reading: 11 new\n</en-US>\n<el-GR>\nΤο Purify 2.1 είναι εδώ. Η Εκκλησία σας και τα αναγνώσματα κάθε ημέρας.\n\n• Η Εκκλησία σας: Τα αναγνώσματα της ημέρας, όπως τα διαβάζει η Εκκλησία σας.\n• Έλα μαζί μου την Κυριακή: Στείλτε σε έναν φίλο μια πρόσκληση, μαζί με όσα τον περιμένουν στην πρώτη του Θεία Λειτουργία.\n• Κομποσχοίνι: Ένας κόμπος για κάθε ευχή του Ιησού.\n• Σύγχρονα αγγλικά: Σε κάθε προσευχή, στις Ώρες και στον Ακάθιστο, αν το επιλέξετε.\n• Άγιοι: 30 νέα\n• Ανάγνωση: 11 νέα\n</el-GR>\n<ro>\nA sosit Purify 2.1. Biserica ta și citirile pentru fiecare zi.\n\n• Biserica ta: Citirile zilei, așa cum le citește Biserica ta.\n• Vino cu mine duminică: Trimite unui prieten o invitație, cu ce îl așteaptă la prima lui Liturghie.\n• Metanier: Un nod pentru fiecare Rugăciune a lui Iisus.\n• Engleză modernă: În fiecare rugăciune, în Ceasuri și în Acatist, dacă o alegi.\n• Sfinți: 30 de noutăți\n• Lectură: 11 noutăți\n</ro>\n<fil>\nNarito na ang Purify 2.1. Ang iyong Simbahan, at ang mga pagbasa sa bawat araw.\n\n• Ang iyong Simbahan: Ang mga pagbasa sa araw, ayon sa pagbasa ng iyong Simbahan.\n• Samahan mo ako sa Linggo: Magpadala ng paanyaya sa isang kaibigan, kasama ang aasahan niya sa unang Liturhiya.\n• Tali ng panalangin: Isang buhol sa bawat Panalangin ni Hesus.\n• Makabagong Ingles: Sa bawat panalangin, sa mga Oras at sa Akatista, kung pipiliin mo.\n• Mga Santo: 30 bago\n• Pagbabasa: 11 bago\n</fil>\n<ru-RU>\nPurify 2.1 уже здесь. Ваша Церковь и чтения на каждый день.\n\n• Ваша Церковь: Чтения дня, как их читает ваша Церковь.\n• Пойдём со мной в воскресенье: Отправьте другу приглашение, а с ним и то, что ждёт его на первой Литургии.\n• Чётки: Узелок на каждую Иисусову молитву.\n• Современный английский: В каждой молитве, в Часах и в Акафисте, если вы его выберете.\n• Святые: 30 новинок\n• Чтение: 11 новинок\n</ru-RU>\n<es-ES>\nPurify 2.1 ya está aquí. Tu Iglesia y las lecturas de cada día.\n\n• Tu Iglesia: Las lecturas del día, como las lee tu Iglesia.\n• Ven conmigo el domingo: Envíe a un amigo una invitación, con lo que le espera en su primera Liturgia.\n• Cordón de oración: Un nudo por cada Oración de Jesús.\n• Inglés moderno: En cada oración, las Horas y el Acatisto, si lo eliges.\n• Santos: 30 nuevos\n• Lectura: 11 nuevos\n</es-ES>\n<fr-FR>\nPurify 2.1 est là. Votre Église, et les lectures de chaque jour.\n\n• Votre Église: Les lectures du jour, comme les lit votre Église.\n• Viens avec moi dimanche: Envoyez une invitation à un ami, avec ce qui l'attend à sa première Liturgie.\n• Corde à prière: Un nœud pour chaque prière de Jésus.\n• Anglais moderne: Dans chaque prière, les Heures et l'Acathiste, si vous le choisissez.\n• Saints: 30 nouveautés\n• Lecture: 11 nouveautés\n</fr-FR>\n<de-DE>\nPurify 2.1 ist da. Deine Kirche und die Lesungen für jeden Tag.\n\n• Deine Kirche: Die Lesungen des Tages, wie deine Kirche sie liest.\n• Komm am Sonntag mit mir: Schicken Sie Freunden eine Einladung, mit dem, was sie bei der ersten Liturgie erwartet.\n• Gebetsschnur: Ein Knoten für jedes Jesusgebet.\n• Modernes Englisch: In jedem Gebet, den Horen und dem Akathist, wenn du es wählst.\n• Heilige: 30 neu\n• Lesen: 11 neu\n</de-DE>\n<sr>\nPurify 2.1 је стигао. Ваша Црква и читања за сваки дан.\n\n• Ваша Црква: Читања дана, како их чита ваша Црква.\n• Пођи са мном у недељу: Пошаљите пријатељу позивницу, а уз њу и шта га чека на првој Литургији.\n• Бројаница: Чвор за сваку Исусову молитву.\n• Савремени енглески: У свакој молитви, у Часовима и у Акатисту, ако га изаберете.\n• Светитељи: 30 новости\n• Читање: 11 новости\n</sr>\n<uk>\nPurify 2.1 уже тут. Ваша Церква і читання на кожен день.\n\n• Ваша Церква: Читання дня, як їх читає ваша Церква.\n• Ходімо зі мною в неділю: Надішліть другові запрошення, а з ним і те, що чекає на нього на першій Літургії.\n• Вервиця: Вузлик на кожну Ісусову молитву.\n• Сучасна англійська: У кожній молитві, у Часах і в Акафісті, якщо ви її оберете.\n• Святі: 30 новинок\n• Читання: 11 новинок\n</uk>\n<it-IT>\nÈ arrivato Purify 2.1. La tua Chiesa e le letture di ogni giorno.\n\n• La tua Chiesa: Le letture del giorno, come le legge la tua Chiesa.\n• Vieni con me domenica: Manda un invito a un amico, con quello che lo aspetta alla sua prima Liturgia.\n• Corda di preghiera: Un nodo per ogni Preghiera di Gesù.\n• Inglese moderno: In ogni preghiera, nelle Ore e nell'Acatisto, se lo scegli.\n• Santi: 30 novità\n• Lettura: 11 novità\n</it-IT>\n<pt-BR>\nPurify 2.1 chegou. Sua Igreja, e as leituras de cada dia.\n\n• Sua Igreja: As leituras do dia, como sua Igreja as lê.\n• Venha comigo no domingo: Envie um convite a um amigo, com o que o espera na primeira Liturgia dele.\n• Cordão de oração: Um nó para cada Oração de Jesus.\n• Inglês moderno: Em cada oração, nas Horas e no Acatisto, se você escolher.\n• Santos: 30 novidades\n• Leitura: 11 novidades\n</pt-BR>\n<bg>\nPurify 2.1 е тук. Вашата Църква и четивата за всеки ден.\n\n• Вашата Църква: Четивата на деня, както ги чете вашата Църква.\n• Ела с мен в неделя: Изпратете покана на приятел, заедно с това какво го очаква на първата му Литургия.\n• Броеница: Възел за всяка Иисусова молитва.\n• Съвременен английски: Във всяка молитва, Часовете и Акатиста, ако го изберете.\n• Светци: 30 нови\n• Четене: 11 нови\n</bg>\n<ar>\nوصل Purify 2.1. كنيستك، وقراءات كل يوم.\n\n• كنيستك: قراءات اليوم كما تقرؤها كنيستك.\n• تعال معي يوم الأحد: أرسل إلى صديق دعوةً، ومعها ما ينتظره في قداسه الإلهي الأول.\n• المسبحة: عقدة لكل صلاة يسوع.\n• الإنجليزية الحديثة: في كل صلاة والسواعي والأكاثست، إن اخترتها.\n• القديسون: الجديد: 30\n• القراءة: الجديد: 11\n</ar>\n<tr-TR>\nPurify 2.1 yayında. Kiliseniz ve her günün okumaları.\n\n• Kiliseniz: Günün okumaları, Kilisenizin okuduğu gibi.\n• Pazar günü benimle gel: Bir arkadaşınıza davet gönderin; ilk Liturjisinde onu neyin beklediği de yanında gitsin.\n• Dua ipi: Her İsa Duası için bir düğüm.\n• Modern İngilizce: Seçerseniz her duada, Saat Dualarında ve Akatist'te.\n• Azizler: 30 yeni\n• Okuma: 11 yeni\n</tr-TR>\n<ka-GE>\nPurify 2.1 უკვე აქაა. თქვენი ეკლესია და ყოველი დღის საკითხავები.\n\n• თქვენი ეკლესია: დღის საკითხავები, როგორც მათ თქვენი ეკლესია კითხულობს.\n• წამოდი ჩემთან ერთად კვირას: გაუგზავნეთ მეგობარს მოსაწვევი და მასთან ერთად ისიც, რა ელის მას პირველ ლიტურგიაზე.\n• კრიალოსანი: თითო კვანძი ყოველ იესოს ლოცვაზე.\n• თანამედროვე ინგლისური: ყოველ ლოცვაში, ჟამნსა და აკათისტოში, თუ აირჩევთ.\n• წმინდანები: 30 ახალი\n• კითხვა: 11 ახალი\n</ka-GE>\n<hu-HU>\nMegérkezett a Purify 2.1. Egyházad és minden nap olvasmányai.\n\n• Egyházad: A nap olvasmányai, ahogy egyházad olvassa őket.\n• Gyere velem vasárnap: Küldj meghívót egy barátodnak, és vele azt is, mi vár rá az első Liturgiáján.\n• Imakötél: Minden Jézus-imához egy csomó.\n• Modern angol: Minden imában, az imaórákban és az Akathisztoszban, ha ezt választod.\n• Szentek: 30 új\n• Olvasás: 11 új\n</hu-HU>\n<id>\nPurify 2.1 telah hadir. Gereja Anda, dan bacaan untuk setiap hari.\n\n• Gereja Anda: Bacaan hari ini, sebagaimana dibacakan Gereja Anda.\n• Ikutlah denganku hari Minggu: Kirimkan undangan kepada seorang teman, beserta apa yang menantinya di Liturgi pertamanya.\n• Tali doa: Satu simpul untuk setiap Doa Yesus.\n• Inggris modern: Dalam setiap doa, Ibadat Jam, dan Akathistos, jika Anda memilihnya.\n• Para Santo: 30 baru\n• Bacaan: 11 baru\n</id>\n<ne-NP>\nPurify 2.1 आइपुग्यो। तपाईंको चर्च, र हरेक दिनका पाठहरू।\n\n• तपाईंको चर्च: दिनका पाठहरू, जसरी तपाईंको चर्चले पढ्छ।\n• आइतबार मसँग आउनुहोस्: साथीलाई निम्तो पठाउनुहोस्, पहिलो लिटर्जीमा के हुन्छ भन्ने कुरासहित।\n• प्रार्थनाको डोरी: प्रत्येक येशू प्रार्थनाका लागि एक गाँठो।\n• आधुनिक अङ्ग्रेजी: तपाईंले छान्नुभयो भने, हरेक प्रार्थना, प्रहरहरू र अकाथिस्टमा।\n• सन्तहरू: 30 नयाँ\n• पठन: 11 नयाँ\n</ne-NP>\n<pl-PL>\nPurify 2.1 już jest. Twój Kościół i czytania na każdy dzień.\n\n• Twój Kościół: Czytania dnia, tak jak czyta je twój Kościół.\n• Chodź ze mną w niedzielę: Wyślij przyjacielowi zaproszenie, a z nim to, co go czeka na pierwszej Liturgii.\n• Czotki: Supeł na każdą Modlitwę Jezusową.\n• Współczesny angielski: W każdej modlitwie, w Godzinach i w Akatyście, jeśli go wybierzesz.\n• Święci: 30 nowości\n• Lektura: 11 nowości\n</pl-PL>\n<ur>\nPurify 2.1 آ گیا ہے۔ آپ کی کلیسیا، اور ہر دن کی قراءتیں۔\n\n• آپ کی کلیسیا: دن کی تلاوتیں، جیسے آپ کی کلیسیا انہیں پڑھتی ہے۔\n• اتوار کو میرے ساتھ چلیں: کسی دوست کو دعوت بھیجیں، اور ساتھ یہ بھی کہ اُس کے پہلے قداس میں کیا ہوگا۔\n• تسبیح: ہر دعائے یسوع کے لیے ایک گرہ۔\n• جدید انگریزی: اگر آپ چنیں تو ہر دعا، ساعات اور اکاتھِست میں۔\n• مقدسین: 30 نئے\n• مطالعہ: 11 نئے\n</ur>"
+      "text": "<en-US>\nPurify 2.1 knows your Church.\n\n• Your Church: choose it in Settings, and each day's readings follow its order.\n• Come with me on Sunday: an invitation for a friend, with a guide to a first Liturgy.\n• The prayer rope is back: a knot for every Jesus Prayer.\n• Every prayer in modern English, if you choose it.\n• Thirty new saints, eleven of them asked for by readers.\n• The Calendar is redrawn, and pages open sooner.\n\nThe Scriptures, the saints, the prayers and the calendar stay free.\n</en-US>\n<el-GR>\nΤο Purify 2.1 είναι εδώ. Η Εκκλησία σας και τα αναγνώσματα κάθε ημέρας.\n\n• Η Εκκλησία σας: Τα αναγνώσματα της ημέρας, όπως τα διαβάζει η Εκκλησία σας.\n• Έλα μαζί μου την Κυριακή: Στείλτε σε έναν φίλο μια πρόσκληση, μαζί με όσα τον περιμένουν στην πρώτη του Θεία Λειτουργία.\n• Κομποσχοίνι: Ένας κόμπος για κάθε ευχή του Ιησού.\n• Σύγχρονα αγγλικά: Σε κάθε προσευχή, στις Ώρες και στον Ακάθιστο, αν το επιλέξετε.\n• Άγιοι: 30 νέα\n• Ανάγνωση: 11 νέα\n</el-GR>\n<ro>\nA sosit Purify 2.1. Biserica ta și citirile pentru fiecare zi.\n\n• Biserica ta: Citirile zilei, așa cum le citește Biserica ta.\n• Vino cu mine duminică: Trimite unui prieten o invitație, cu ce îl așteaptă la prima lui Liturghie.\n• Metanier: Un nod pentru fiecare Rugăciune a lui Iisus.\n• Engleză modernă: În fiecare rugăciune, în Ceasuri și în Acatist, dacă o alegi.\n• Sfinți: 30 de noutăți\n• Lectură: 11 noutăți\n</ro>\n<fil>\nNarito na ang Purify 2.1. Ang iyong Simbahan, at ang mga pagbasa sa bawat araw.\n\n• Ang iyong Simbahan: Ang mga pagbasa sa araw, ayon sa pagbasa ng iyong Simbahan.\n• Samahan mo ako sa Linggo: Magpadala ng paanyaya sa isang kaibigan, kasama ang aasahan niya sa unang Liturhiya.\n• Tali ng panalangin: Isang buhol sa bawat Panalangin ni Hesus.\n• Makabagong Ingles: Sa bawat panalangin, sa mga Oras at sa Akatista, kung pipiliin mo.\n• Mga Santo: 30 bago\n• Pagbabasa: 11 bago\n</fil>\n<ru-RU>\nPurify 2.1 уже здесь. Ваша Церковь и чтения на каждый день.\n\n• Ваша Церковь: Чтения дня, как их читает ваша Церковь.\n• Пойдём со мной в воскресенье: Отправьте другу приглашение, а с ним и то, что ждёт его на первой Литургии.\n• Чётки: Узелок на каждую Иисусову молитву.\n• Современный английский: В каждой молитве, в Часах и в Акафисте, если вы его выберете.\n• Святые: 30 новинок\n• Чтение: 11 новинок\n</ru-RU>\n<es-ES>\nPurify 2.1 ya está aquí. Tu Iglesia y las lecturas de cada día.\n\n• Tu Iglesia: Las lecturas del día, como las lee tu Iglesia.\n• Ven conmigo el domingo: Envía a un amigo una invitación, con lo que le espera en su primera Liturgia.\n• Cordón de oración: Un nudo por cada Oración de Jesús.\n• Inglés moderno: En cada oración, las Horas y el Acatisto, si lo eliges.\n• Santos: 30 nuevos\n• Lectura: 11 nuevos\n</es-ES>\n<fr-FR>\nPurify 2.1 est là. Votre Église, et les lectures de chaque jour.\n\n• Votre Église: Les lectures du jour, comme les lit votre Église.\n• Viens avec moi dimanche: Envoyez une invitation à un ami, avec ce qui l'attend à sa première Liturgie.\n• Corde à prière: Un nœud pour chaque prière de Jésus.\n• Anglais moderne: Dans chaque prière, les Heures et l'Acathiste, si vous le choisissez.\n• Saints: 30 nouveautés\n• Lecture: 11 nouveautés\n</fr-FR>\n<de-DE>\nPurify 2.1 ist da. Deine Kirche und die Lesungen für jeden Tag.\n\n• Deine Kirche: Die Lesungen des Tages, wie deine Kirche sie liest.\n• Komm am Sonntag mit mir: Schicke Freunden eine Einladung, mit dem, was sie bei der ersten Liturgie erwartet.\n• Gebetsschnur: Ein Knoten für jedes Jesusgebet.\n• Modernes Englisch: In jedem Gebet, den Horen und dem Akathist, wenn du es wählst.\n• Heilige: 30 neu\n• Lesen: 11 neu\n</de-DE>\n<sr>\nPurify 2.1 је стигао. Ваша Црква и читања за сваки дан.\n\n• Ваша Црква: Читања дана, како их чита ваша Црква.\n• Пођи са мном у недељу: Пошаљите пријатељу позивницу, а уз њу и шта га чека на првој Литургији.\n• Бројаница: Чвор за сваку Исусову молитву.\n• Савремени енглески: У свакој молитви, у Часовима и у Акатисту, ако га изаберете.\n• Светитељи: 30 новости\n• Читање: 11 новости\n</sr>\n<uk>\nPurify 2.1 уже тут. Ваша Церква і читання на кожен день.\n\n• Ваша Церква: Читання дня, як їх читає ваша Церква.\n• Ходімо зі мною в неділю: Надішліть другові запрошення, а з ним і те, що чекає на нього на першій Літургії.\n• Вервиця: Вузлик на кожну Ісусову молитву.\n• Сучасна англійська: У кожній молитві, у Часах і в Акафісті, якщо ви її оберете.\n• Святі: 30 новинок\n• Читання: 11 новинок\n</uk>\n<it-IT>\nÈ arrivato Purify 2.1. La tua Chiesa e le letture di ogni giorno.\n\n• La tua Chiesa: Le letture del giorno, come le legge la tua Chiesa.\n• Vieni con me domenica: Manda un invito a un amico, con quello che lo aspetta alla sua prima Liturgia.\n• Corda di preghiera: Un nodo per ogni Preghiera di Gesù.\n• Inglese moderno: In ogni preghiera, nelle Ore e nell'Acatisto, se lo scegli.\n• Santi: 30 novità\n• Lettura: 11 novità\n</it-IT>\n<pt-BR>\nPurify 2.1 chegou. Sua Igreja, e as leituras de cada dia.\n\n• Sua Igreja: As leituras do dia, como sua Igreja as lê.\n• Venha comigo no domingo: Envie um convite a um amigo, com o que o espera na primeira Liturgia dele.\n• Cordão de oração: Um nó para cada Oração de Jesus.\n• Inglês moderno: Em cada oração, nas Horas e no Acatisto, se você escolher.\n• Santos: 30 novidades\n• Leitura: 11 novidades\n</pt-BR>\n<bg>\nPurify 2.1 е тук. Вашата Църква и четивата за всеки ден.\n\n• Вашата Църква: Четивата на деня, както ги чете вашата Църква.\n• Ела с мен в неделя: Изпратете покана на приятел, заедно с това какво го очаква на първата му Литургия.\n• Броеница: Възел за всяка Иисусова молитва.\n• Съвременен английски: Във всяка молитва, Часовете и Акатиста, ако го изберете.\n• Светци: 30 нови\n• Четене: 11 нови\n</bg>\n<ar>\nوصل Purify 2.1. كنيستك، وقراءات كل يوم.\n\n• كنيستك: قراءات اليوم كما تقرؤها كنيستك.\n• تعال معي يوم الأحد: أرسل إلى صديق دعوةً، ومعها ما ينتظره في قداسه الإلهي الأول.\n• المسبحة: عقدة لكل صلاة يسوع.\n• الإنجليزية الحديثة: في كل صلاة والسواعي والأكاثست، إن اخترتها.\n• القديسون: 30 قديسًا جديدًا\n• القراءة: 11 قراءةً جديدة\n</ar>\n<tr-TR>\nPurify 2.1 yayında. Kiliseniz ve her günün okumaları.\n\n• Kiliseniz: Günün okumaları, Kilisenizin okuduğu gibi.\n• Pazar günü benimle gel: Bir arkadaşınıza davet gönderin; ilk Liturjisinde onu neyin beklediği de yanında gitsin.\n• Dua ipi: Her İsa Duası için bir düğüm.\n• Modern İngilizce: Seçerseniz her duada, Saat Dualarında ve Akatist'te.\n• Azizler: 30 yeni\n• Okuma: 11 yeni\n</tr-TR>\n<ka-GE>\nPurify 2.1 უკვე აქაა. თქვენი ეკლესია და ყოველი დღის საკითხავები.\n\n• თქვენი ეკლესია: დღის საკითხავები, როგორც მათ თქვენი ეკლესია კითხულობს.\n• წამოდი ჩემთან ერთად კვირას: გაუგზავნეთ მეგობარს მოსაწვევი და მასთან ერთად ისიც, რა ელის მას პირველ ლიტურგიაზე.\n• კრიალოსანი: თითო კვანძი ყოველ იესოს ლოცვაზე.\n• თანამედროვე ინგლისური: ყოველ ლოცვაში, ჟამნსა და აკათისტოში, თუ აირჩევთ.\n• წმინდანები: 30 ახალი\n• კითხვა: 11 ახალი\n</ka-GE>\n<hu-HU>\nMegérkezett a Purify 2.1. Egyházad és minden nap olvasmányai.\n\n• Egyházad: A nap olvasmányai, ahogy egyházad olvassa őket.\n• Gyere velem vasárnap: Küldj meghívót egy barátodnak, és vele azt is, mi vár rá az első Liturgiáján.\n• Imakötél: Minden Jézus-imához egy csomó.\n• Modern angol: Minden imában, az imaórákban és az Akathisztoszban, ha ezt választod.\n• Szentek: 30 új\n• Olvasás: 11 új\n</hu-HU>\n<id>\nPurify 2.1 telah hadir. Gereja Anda, dan bacaan untuk setiap hari.\n\n• Gereja Anda: Bacaan hari ini, sebagaimana dibacakan Gereja Anda.\n• Ikutlah denganku hari Minggu: Kirimkan undangan kepada seorang teman, beserta apa yang menantinya di Liturgi pertamanya.\n• Tali doa: Satu simpul untuk setiap Doa Yesus.\n• Inggris modern: Dalam setiap doa, Ibadat Jam, dan Akathistos, jika Anda memilihnya.\n• Para Santo: 30 baru\n• Bacaan: 11 baru\n</id>\n<ne-NP>\nPurify 2.1 आइपुग्यो। तपाईंको चर्च, र हरेक दिनका पाठहरू।\n\n• तपाईंको चर्च: दिनका पाठहरू, जसरी तपाईंको चर्चले पढ्छ।\n• आइतबार मसँग आउनुहोस्: साथीलाई निम्तो पठाउनुहोस्, पहिलो लिटर्जीमा के हुन्छ भन्ने कुरासहित।\n• प्रार्थनाको डोरी: प्रत्येक येशू प्रार्थनाका लागि एक गाँठो।\n• आधुनिक अङ्ग्रेजी: तपाईंले छान्नुभयो भने, हरेक प्रार्थना, प्रहरहरू र अकाथिस्टमा।\n• सन्तहरू: 30 नयाँ\n• पठन: 11 नयाँ\n</ne-NP>\n<pl-PL>\nPurify 2.1 już jest. Twój Kościół i czytania na każdy dzień.\n\n• Twój Kościół: Czytania dnia, tak jak czyta je twój Kościół.\n• Chodź ze mną w niedzielę: Wyślij przyjacielowi zaproszenie, a z nim to, co go czeka na pierwszej Liturgii.\n• Czotki: Supeł na każdą Modlitwę Jezusową.\n• Współczesny angielski: W każdej modlitwie, w Godzinach i w Akatyście, jeśli go wybierzesz.\n• Święci: 30 nowości\n• Lektura: 11 nowości\n</pl-PL>\n<ur>\nPurify 2.1 آ گیا ہے۔ آپ کی کلیسیا، اور ہر دن کی قراءتیں۔\n\n• آپ کی کلیسیا: دن کی تلاوتیں، جیسے آپ کی کلیسیا انہیں پڑھتی ہے۔\n• اتوار کو میرے ساتھ چلیں: کسی دوست کو دعوت بھیجیں، اور ساتھ یہ بھی کہ اُس کے پہلے قداس میں کیا ہوگا۔\n• تسبیح: ہر دعائے یسوع کے لیے ایک گرہ۔\n• جدید انگریزی: اگر آپ چنیں تو ہر دعا، ساعات اور اکاتھِست میں۔\n• مقدسین: 30 نئے\n• مطالعہ: 11 نئے\n</ur>"
     },
     {
       "id": "board",
@@ -407,15 +469,15 @@
       "moment": "web",
       "title": "Board message in the bell",
       "subject": "2.1 is here",
-      "text": "Your Church: your Church.\nCome with me on Sunday: come with me on Sunday.\nPrayer rope: prayer rope.\nModern English: modern English.\nThe full note is below.",
-      "note": "The first line is the headline and the rest is the body."
+      "text": "Choose your Church in Settings, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.\nThe prayer rope is back, thirty saints join the Lives, and the Calendar is redrawn.\nThe prayers can be prayed in modern English, and you can invite a friend to the Liturgy on Sunday.\nUpdate the app once your store has 2.1. The full note is below.",
+      "note": "The first line is the headline and the rest is the body. Only the apps before 2.0 still show it, so it says to update."
     },
     {
       "id": "discord-announcement",
       "channel": "discord",
       "moment": "web",
       "title": "Discord announcement",
-      "text": "Purify 2.1 is here 🕯️\n\nPurify 2.1 knows your Church.\n\n⚙️ Your Church. The day's readings, as your Church reads them.\n⛪ Come with me on Sunday. Send a friend an invitation, with what a first Liturgy is like.\n🙏 Prayer rope. A knot for every Jesus Prayer.\n⚙️ Modern English. In every prayer, the Hours and the Akathist, if you choose it.\n🕯️ New in the library. 30 new in Saints and 11 new in Reading, with Justinian Builds Hagia Sophia, St Nino and the Conversion of Georgia and The canon of Scripture.\n\nThe Scriptures, the saints, the prayers and the calendar stay free.\n\nRead the whole note: https://purifyapp.net/whats-new\n\nThe iPhone, iPad and Android apps get 2.1 once the stores approve the new builds. We will say so here when they do."
+      "text": "Purify 2.1 is here 🕯️\n\nPurify 2.1 knows your Church.\n\n⛪ Your Church. Choose your Church in Settings, one of twenty-four, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.\n✉️ Come with me on Sunday. Send a friend an invitation to the Liturgy: a picture with Sunday's date, and a guide to what they will see. It is in Discover, under Find a parish.\n📿 The prayer rope. It is back, and free for every reader. Tap anywhere on the screen and the next knot comes to hand, one for every Jesus Prayer, on a rope of thirty-three, fifty or a hundred knots.\n🙏 Prayers in modern English. Every prayer, the Hours and the Akathist can now be prayed in modern English. Choose it in Settings, under Prayers, or keep the traditional words.\n☦️ Thirty new saints. The Evangelists Mark and Luke, the Prophets Moses and Isaiah, the Archangel Gabriel, the Elders of Optina and more join the Lives. Eleven of them were asked for by readers.\n📅 The Calendar, redrawn. The month, and with it the day you choose: its saints, its fast and its readings. Moving from day to day is quick, and the fast's marks are clearer.\n\nThe Scriptures, the saints, the prayers and the calendar stay free.\n\nRead the whole note: https://purifyapp.net/whats-new\n\nThe app updates through its store. We will say here when yours has it."
     },
     {
       "id": "discord-short",
@@ -423,7 +485,7 @@
       "moment": "web",
       "title": "Discord short post",
       "where": "Discord, #general or a ping",
-      "text": "Purify 2.1 is live on the web: your Church, come with me on Sunday, prayer rope and modern English. The apps follow once the stores approve. https://purifyapp.net/whats-new"
+      "text": "Purify 2.1 is here: choose your Church, and every day's readings follow its order. The prayer rope is back, thirty saints join the Lives, and you can invite a friend to the Liturgy on Sunday. https://purifyapp.net/whats-new"
     },
     {
       "id": "community-post",
@@ -431,7 +493,15 @@
       "moment": "web",
       "title": "Community post",
       "subject": "Purify 2.1 is here",
-      "text": "⚙️ Your Church\n⛪ Come with me on Sunday\n🙏 Prayer rope\n⚙️ Modern English\n🕯️ 30 new in Saints\n\nThe Scriptures, the saints, the prayers and the calendar stay free.\n\nThe whole note: https://purifyapp.net/whats-new\n\nTell us what you find. We read everything."
+      "text": "⛪ Choose your Church, and the day's readings follow its order\n✉️ Come with me on Sunday, an invitation for a friend\n📿 The prayer rope is back, a knot for every Jesus Prayer\n🙏 Every prayer in modern English, if you choose it\n☦️ Thirty new saints, eleven of them you asked for\n📅 The Calendar, redrawn\n\nThe Scriptures, the saints, the prayers and the calendar stay free.\n\nThe whole note: https://purifyapp.net/whats-new\n\nThank you for asking for the rope, and for the saints. Tell us what you would like next. We read everything."
+    },
+    {
+      "id": "step-answer-rope",
+      "channel": "step",
+      "moment": "web",
+      "title": "Answer under a post",
+      "who": "owner",
+      "text": "Community post edc8d322: tell its writer the prayer rope is back, in Prayers, under Prayer rope."
     },
     {
       "id": "step-update-prompt",
@@ -445,9 +515,18 @@
       "id": "discord-stores",
       "channel": "discord",
       "moment": "stores",
-      "title": "Discord store post",
-      "text": "Purify 2.1 is in the App Store and on Google Play 📱\n\nUpdate Purify to get it inside the app:\n• Your Church\n• Come with me on Sunday\n• Prayer rope\n• Modern English\n\nApp Store: https://apps.apple.com/app/id6798897857\nGoogle Play: https://play.google.com/store/apps/details?id=net.purifyapp.purify",
-      "note": "If one store approves first, post for that store alone and name it."
+      "title": "Discord, Google Play has it",
+      "text": "Purify 2.1 is on Google Play 📱\n\nUpdate Purify to have it in the app:\n• Your Church, and the day's readings in its order\n• The prayer rope\n• Thirty new saints\n• Come with me on Sunday\n\nhttps://play.google.com/store/apps/details?id=net.purifyapp.purify",
+      "store": "android"
+    },
+    {
+      "id": "discord-appstore",
+      "channel": "discord",
+      "moment": "stores",
+      "title": "Discord, the App Store has it",
+      "store": "ios",
+      "note": "Only if the App Store gets 2.1. If not, skip it.",
+      "text": "Purify 2.1 is on the App Store 📱\n\nUpdate Purify to have it in the app:\n• Your Church, and the day's readings in its order\n• The prayer rope\n• Thirty new saints\n• Come with me on Sunday\n\nhttps://apps.apple.com/app/id6798897857"
     },
     {
       "id": "email-release",
@@ -462,36 +541,38 @@
       "moment": "stores",
       "title": "Personal letter",
       "subject": "Purify 2.1 is out",
-      "text": "[Name],\n\nPurify 2.1 is out, on purifyapp.net and in the stores. Purify 2.1 knows your Church.\n\nWhat is new, briefly:\n- Your Church. The day's readings, as your Church reads them.\n- Come with me on Sunday. Send a friend an invitation, with what a first Liturgy is like.\n- Prayer rope. A knot for every Jesus Prayer.\n- Modern English. In every prayer, the Hours and the Akathist, if you choose it.\n\nThe Scriptures, the saints, the prayers and the calendar stay free.\n\nIf anything in Purify is wrong, or could serve you better, tell us. We read everything.\n\nEdgar, the Purify Team\npurifyapp.net"
+      "text": "[Name],\n\nPurify 2.1 is out. You can now choose your Church in Settings, and each day's Epistle and Gospel follow the order it reads.\n\nAlso new:\n- The prayer rope is back, free for every reader.\n- Thirty saints join the Lives, eleven of them asked for by readers.\n- Come with me on Sunday, an invitation to the Liturgy for a friend.\n- Every prayer in modern English, if you choose it.\n\nThe Scriptures, the saints, the prayers and the calendar stay free.\n\nIf your own Church reads differently on any day, tell us, and we will put it right.\n\nEdgar, the Purify Team\npurifyapp.net"
     },
     {
       "id": "cards",
       "channel": "cards",
       "moment": "stores",
       "title": "Release cards",
-      "waits": "the card set"
+      "waits": "his yes on the look",
+      "madeIn": "docs/brand/kit/cards",
+      "note": "Stills, one for the release and one for each point: docs/brand/kit/cards/2.1/README.md."
     },
     {
       "id": "instagram-caption",
       "channel": "instagram",
       "moment": "stores",
       "title": "Instagram caption",
-      "text": "Purify 2.1 is here. Your Church. Come with me on Sunday. Prayer rope. Modern English. The Scriptures, the saints, the prayers and the calendar stay free. Find Purify: Orthodox Hub on the App Store and on Google Play. #orthodox #orthodoxchristian #bible #saints #prayer"
+      "text": "Purify 2.1 is here. Choose your Church, and each day's readings follow its order. The prayer rope is back, and thirty saints join the Lives. Search Purify: Orthodox Hub. #orthodox #orthodoxchristian #bible #saints #prayer"
     },
     {
       "id": "tiktok-caption",
       "channel": "tiktok",
       "moment": "stores",
       "title": "TikTok caption",
-      "text": "Purify 2.1 is here: your Church, come with me on Sunday and prayer rope. Find Purify: Orthodox Hub. #orthodox #orthodoxchristian #bible #saints #prayer"
+      "text": "Purify 2.1 is here. Choose your Church, and read what it reads each day. Search Purify: Orthodox Hub. #orthodox #orthodoxchristian #bible #saints #prayer"
     },
     {
       "id": "push",
       "channel": "push",
       "moment": "after",
       "title": "Notification",
-      "subject": "A word from Purify",
-      "text": "There is something new to read.",
+      "subject": "The readings of your Church",
+      "text": "Choose your Church in Settings, and each day's Epistle and Gospel follow the order it reads.",
       "note": "Send yourself one first: it opens What's new."
     },
     {
@@ -500,7 +581,7 @@
       "moment": "after",
       "title": "Discord tips",
       "where": "Discord, a thread under the announcement",
-      "text": "Three things to try in 2.1:\n\n1. Your Church. The day's readings, as your Church reads them.\n2. Come with me on Sunday. Send a friend an invitation, with what a first Liturgy is like.\n3. Prayer rope. A knot for every Jesus Prayer.\n\nTell us what you find, and what breaks. We read everything."
+      "text": "Three things to try in 2.1:\n\n1. Choose your Church. Settings, then The calendar, then Your Church. Today's readings change with it.\n2. Pray the rope. Prayers, then Prayer rope. Under Your rope, choose 33, 50 or 100 knots, and the prayer.\n3. Before Sunday, invite a friend. Discover, then Find a parish, then Come with me on Sunday. The picture carries the date, and the link opens a guide to a first Liturgy.\n\nTell us what you find, and what breaks. We read everything."
     },
     {
       "id": "numbers",

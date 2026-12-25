@@ -18,27 +18,40 @@ The drop day is **Fri 1 Jan 2027**. Written out on 2026-12-25: 7 days to go.
 
 ## What the release is
 
-- ⚙️ **Your Church.** The day's readings, as your Church reads them.
-- ⛪ **Come with me on Sunday.** Send a friend an invitation, with what a first Liturgy is like.
-- 🙏 **Prayer rope.** A knot for every Jesus Prayer.
-- ⚙️ **Modern English.** In every prayer, the Hours and the Akathist, if you choose it.
-- 🕯️ **New in the library.** 30 new in Saints and 11 new in Reading, with Justinian Builds Hagia Sophia, St Nino and the Conversion of Georgia and The canon of Scripture.
+- ⛪ **Your Church.** Choose your Church in Settings, one of twenty-four, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.
+- ✉️ **Come with me on Sunday.** Send a friend an invitation to the Liturgy: a picture with Sunday's date, and a guide to what they will see. It is in Discover, under Find a parish.
+- 📿 **The prayer rope.** It is back, and free for every reader. Tap anywhere on the screen and the next knot comes to hand, one for every Jesus Prayer, on a rope of thirty-three, fifty or a hundred knots.
+- 🙏 **Prayers in modern English.** Every prayer, the Hours and the Akathist can now be prayed in modern English. Choose it in Settings, under Prayers, or keep the traditional words.
+- ☦️ **Thirty new saints.** The Evangelists Mark and Luke, the Prophets Moses and Isaiah, the Archangel Gabriel, the Elders of Optina and more join the Lives. Eleven of them were asked for by readers.
+- 📅 **The Calendar, redrawn.** The month, and with it the day you choose: its saints, its fast and its readings. Moving from day to day is quick, and the fast's marks are clearer.
 
 Also:
 
+- Two new stories in Orthodox History: Justinian Builds Hagia Sophia, and St Nino and the Conversion of Georgia.
+- New in Theology: The canon of Scripture.
+- The Fall of Constantinople, step by step, is now in the app.
 - Pages open sooner, and each arrives whole.
-- The Calendar is redrawn, and quick from day to day.
-- The bell is one list by day; pick what reaches your phone.
-- Discover has a picture for every section, in your order.
+- The bell is one list by day, and you choose what reaches your phone.
+- Discover has a picture for every section, in the order you choose.
 - Search finds a saint by any name they are known by.
 - Chants stand in shelves, and the player is one bar.
 - Beside the Old Testament stands its Greek, or its Hebrew.
-- The Fall of Constantinople, step by step, is in the app.
 - The store is easier to read.
 - With Purify Plus, the prayer rope can be seen up close.
 
 ## What may not be said
 
+- "campaign": prayer campaigns made by readers are open to testers alone (lib/campaigns/flags.ts)
+- "new chant": 2.1's two chants wait for his recordings (node scripts/herald.mjs): say them only once they are in the build
+- "new prayer": 2.1's two prayers, after Communion and for the departed, wait for his yes: say them only once they are in the build
+- "keeps your place": the rope begins again each time it is opened: only the number of knots, the prayer and the look are kept (lib/prayers/rope.ts)
+- "every jurisdiction": twenty-four Churches can be chosen, and there are more (lib/calendar/churches.ts)
+- "approved by": Purify speaks for itself: no text of ours claims a Church's approval
+- "reviewed by": who has or has not read a text over is never told to a reader (.claude/rules/content.md)
+- "Plus for life": sold on the website only: the apps carry no link to buy it (docs/plans/v2.0/us-buying-rules.md)
+- "year of Plus": the gift of Plus is paid for on the website only, which the stores do not allow inside the apps
+- "free week": it ends the same night, January 1, and was for accounts made before it began
+- "read to you": listening is 2.2 (docs/plans/vision.md): 2.1 adds no recording of its own
 
 ## The notes
 
@@ -79,38 +92,40 @@ Each build is walked on a real phone before it goes to its store, from [docs/PHO
 
 ### App Store text
 
-`appstore-whats-new` · App Store, What's New in This Version · App Store Connect, the version, What's New in This Version · Ready · 1130 of 4000 characters
+`appstore-whats-new` · App Store, What's New in This Version · App Store Connect, the version, What's New in This Version · Ready · 1840 of 4000 characters
 
 ~~~text
-Purify 2.1: Your Church, and the readings for every day.
-
 Purify 2.1 knows your Church.
 
 YOUR CHURCH
-The day's readings, as your Church reads them.
+Choose your Church in Settings, one of twenty-four, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.
 
 COME WITH ME ON SUNDAY
-Send a friend an invitation, with what a first Liturgy is like.
+Send a friend an invitation to the Liturgy: a picture with Sunday's date, and a guide to what they will see. It is in Discover, under Find a parish.
 
-PRAYER ROPE
-A knot for every Jesus Prayer.
+THE PRAYER ROPE
+It is back, and free for every reader. Tap anywhere on the screen and the next knot comes to hand, one for every Jesus Prayer, on a rope of thirty-three, fifty or a hundred knots.
 
-MODERN ENGLISH
-In every prayer, the Hours and the Akathist, if you choose it.
+PRAYERS IN MODERN ENGLISH
+Every prayer, the Hours and the Akathist can now be prayed in modern English. Choose it in Settings, under Prayers, or keep the traditional words.
 
-NEW IN THE LIBRARY
-30 new in Saints and 11 new in Reading, with Justinian Builds Hagia Sophia, St Nino and the Conversion of Georgia and The canon of Scripture.
+THIRTY NEW SAINTS
+The Evangelists Mark and Luke, the Prophets Moses and Isaiah, the Archangel Gabriel, the Elders of Optina and more join the Lives. Eleven of them were asked for by readers.
+
+THE CALENDAR, REDRAWN
+The month, and with it the day you choose: its saints, its fast and its readings. Moving from day to day is quick, and the fast's marks are clearer.
 
 ALSO
+• Two new stories in Orthodox History: Justinian Builds Hagia Sophia, and St Nino and the Conversion of Georgia.
+• New in Theology: The canon of Scripture.
+• The Fall of Constantinople, step by step, is now in the app.
 • Pages open sooner, and each arrives whole.
-• The Calendar is redrawn, and quick from day to day.
-• The bell is one list by day; pick what reaches your phone.
-• Discover has a picture for every section, in your order.
+• The bell is one list by day, and you choose what reaches your phone.
+• Discover has a picture for every section, in the order you choose.
 • Search finds a saint by any name they are known by.
 • Chants stand in shelves, and the player is one bar.
 • Beside the Old Testament stands its Greek, or its Hebrew.
-• The Fall of Constantinople, step by step, is in the app.
-• The store is easier to read.
+• Purify's own shop is easier to read.
 • With Purify Plus, the prayer rope can be seen up close.
 
 The Scriptures, the saints, the prayers and the calendar stay free.
@@ -118,12 +133,12 @@ The Scriptures, the saints, the prayers and the calendar stay free.
 
 ### App Store promo text
 
-`appstore-promo` · App Store, promotional text · App Store Connect, the version, Promotional Text · Ready · 29 of 170 characters
+`appstore-promo` · App Store, promotional text · App Store Connect, the version, Promotional Text · Ready · 163 of 170 characters
 
 > It can be changed at any time without a new review.
 
 ~~~text
-Purify 2.1 knows your Church.
+Choose your Church, and each day's Epistle and Gospel follow the order it reads. With the prayer rope, thirty new saints, and an invitation for a friend on Sunday.
 ~~~
 
 ### Submit for review
@@ -131,23 +146,25 @@ Purify 2.1 knows your Church.
 `step-submit` · A step · Yours · To do
 
 ~~~text
-Android build 0 in Play Console and iOS build 0 in App Store Connect, each after its walk on a real phone.
+The Android build in Play Console, and the iOS build in App Store Connect if the App Store gets 2.1, each after its walk on a real phone.
 ~~~
 
 ### Google Play text
 
-`play-whats-new` · Google Play, What's new · Play Console, the release, Release notes · Ready · 21 languages, the longest 469 of 500 characters
+`play-whats-new` · Google Play, What's new · Play Console, the release, Release notes · Ready · 21 languages, the longest 484 of 500 characters
 
 ~~~text
 <en-US>
-Purify 2.1 is here. Your Church, and the readings for every day.
+Purify 2.1 knows your Church.
 
-• Your Church: The day's readings, as your Church reads them.
-• Come with me on Sunday: Send a friend an invitation, with what a first Liturgy is like.
-• Prayer rope: A knot for every Jesus Prayer.
-• Modern English: In every prayer, the Hours and the Akathist, if you choose it.
-• Saints: 30 new
-• Reading: 11 new
+• Your Church: choose it in Settings, and each day's readings follow its order.
+• Come with me on Sunday: an invitation for a friend, with a guide to a first Liturgy.
+• The prayer rope is back: a knot for every Jesus Prayer.
+• Every prayer in modern English, if you choose it.
+• Thirty new saints, eleven of them asked for by readers.
+• The Calendar is redrawn, and pages open sooner.
+
+The Scriptures, the saints, the prayers and the calendar stay free.
 </en-US>
 <el-GR>
 Το Purify 2.1 είναι εδώ. Η Εκκλησία σας και τα αναγνώσματα κάθε ημέρας.
@@ -193,7 +210,7 @@ Purify 2.1 уже здесь. Ваша Церковь и чтения на ка�
 Purify 2.1 ya está aquí. Tu Iglesia y las lecturas de cada día.
 
 • Tu Iglesia: Las lecturas del día, como las lee tu Iglesia.
-• Ven conmigo el domingo: Envíe a un amigo una invitación, con lo que le espera en su primera Liturgia.
+• Ven conmigo el domingo: Envía a un amigo una invitación, con lo que le espera en su primera Liturgia.
 • Cordón de oración: Un nudo por cada Oración de Jesús.
 • Inglés moderno: En cada oración, las Horas y el Acatisto, si lo eliges.
 • Santos: 30 nuevos
@@ -213,7 +230,7 @@ Purify 2.1 est là. Votre Église, et les lectures de chaque jour.
 Purify 2.1 ist da. Deine Kirche und die Lesungen für jeden Tag.
 
 • Deine Kirche: Die Lesungen des Tages, wie deine Kirche sie liest.
-• Komm am Sonntag mit mir: Schicken Sie Freunden eine Einladung, mit dem, was sie bei der ersten Liturgie erwartet.
+• Komm am Sonntag mit mir: Schicke Freunden eine Einladung, mit dem, was sie bei der ersten Liturgie erwartet.
 • Gebetsschnur: Ein Knoten für jedes Jesusgebet.
 • Modernes Englisch: In jedem Gebet, den Horen und dem Akathist, wenn du es wählst.
 • Heilige: 30 neu
@@ -276,8 +293,8 @@ Purify 2.1 е тук. Вашата Църква и четивата за все�
 • تعال معي يوم الأحد: أرسل إلى صديق دعوةً، ومعها ما ينتظره في قداسه الإلهي الأول.
 • المسبحة: عقدة لكل صلاة يسوع.
 • الإنجليزية الحديثة: في كل صلاة والسواعي والأكاثست، إن اخترتها.
-• القديسون: الجديد: 30
-• القراءة: الجديد: 11
+• القديسون: 30 قديسًا جديدًا
+• القراءة: 11 قراءةً جديدة
 </ar>
 <tr-TR>
 Purify 2.1 yayında. Kiliseniz ve her günün okumaları.
@@ -357,68 +374,77 @@ Purify 2.1 آ گیا ہے۔ آپ کی کلیسیا، اور ہر دن کی قر�
 
 ### Board message in the bell
 
-`board` · The weekly board · Admin, Patch notes, the board message · Ready · 155 of 900 characters
+`board` · The weekly board · Admin, Patch notes, the board message · Ready · 372 of 900 characters
 
-> The first line is the headline and the rest is the body.
+> The first line is the headline and the rest is the body. Only the apps before 2.0 still show it, so it says to update.
 
 ~~~text
 2.1 is here
 
-Your Church: your Church.
-Come with me on Sunday: come with me on Sunday.
-Prayer rope: prayer rope.
-Modern English: modern English.
-The full note is below.
+Choose your Church in Settings, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.
+The prayer rope is back, thirty saints join the Lives, and the Calendar is redrawn.
+The prayers can be prayed in modern English, and you can invite a friend to the Liturgy on Sunday.
+Update the app once your store has 2.1. The full note is below.
 ~~~
 
 ### Discord announcement
 
-`discord-announcement` · Discord · Discord, #announcements · Ready · 739 of 2000 characters
+`discord-announcement` · Discord · Discord, #announcements · Ready · 1329 of 2000 characters
 
 ~~~text
 Purify 2.1 is here 🕯️
 
 Purify 2.1 knows your Church.
 
-⚙️ Your Church. The day's readings, as your Church reads them.
-⛪ Come with me on Sunday. Send a friend an invitation, with what a first Liturgy is like.
-🙏 Prayer rope. A knot for every Jesus Prayer.
-⚙️ Modern English. In every prayer, the Hours and the Akathist, if you choose it.
-🕯️ New in the library. 30 new in Saints and 11 new in Reading, with Justinian Builds Hagia Sophia, St Nino and the Conversion of Georgia and The canon of Scripture.
+⛪ Your Church. Choose your Church in Settings, one of twenty-four, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old.
+✉️ Come with me on Sunday. Send a friend an invitation to the Liturgy: a picture with Sunday's date, and a guide to what they will see. It is in Discover, under Find a parish.
+📿 The prayer rope. It is back, and free for every reader. Tap anywhere on the screen and the next knot comes to hand, one for every Jesus Prayer, on a rope of thirty-three, fifty or a hundred knots.
+🙏 Prayers in modern English. Every prayer, the Hours and the Akathist can now be prayed in modern English. Choose it in Settings, under Prayers, or keep the traditional words.
+☦️ Thirty new saints. The Evangelists Mark and Luke, the Prophets Moses and Isaiah, the Archangel Gabriel, the Elders of Optina and more join the Lives. Eleven of them were asked for by readers.
+📅 The Calendar, redrawn. The month, and with it the day you choose: its saints, its fast and its readings. Moving from day to day is quick, and the fast's marks are clearer.
 
 The Scriptures, the saints, the prayers and the calendar stay free.
 
 Read the whole note: https://purifyapp.net/whats-new
 
-The iPhone, iPad and Android apps get 2.1 once the stores approve the new builds. We will say so here when they do.
+The app updates through its store. We will say here when yours has it.
 ~~~
 
 ### Discord short post
 
-`discord-short` · Discord · Discord, #general or a ping · Ready · 172 of 2000 characters
+`discord-short` · Discord · Discord, #general or a ping · Ready · 223 of 2000 characters
 
 ~~~text
-Purify 2.1 is live on the web: your Church, come with me on Sunday, prayer rope and modern English. The apps follow once the stores approve. https://purifyapp.net/whats-new
+Purify 2.1 is here: choose your Church, and every day's readings follow its order. The prayer rope is back, thirty saints join the Lives, and you can invite a friend to the Liturgy on Sunday. https://purifyapp.net/whats-new
 ~~~
 
 ### Community post
 
-`community-post` · Purify's own post in Community · Community, signed in as Purify · Ready · 253 of 4000 characters
+`community-post` · Purify's own post in Community · Community, signed in as Purify · Ready · 526 of 4000 characters
 
 ~~~text
 Purify 2.1 is here
 
-⚙️ Your Church
-⛪ Come with me on Sunday
-🙏 Prayer rope
-⚙️ Modern English
-🕯️ 30 new in Saints
+⛪ Choose your Church, and the day's readings follow its order
+✉️ Come with me on Sunday, an invitation for a friend
+📿 The prayer rope is back, a knot for every Jesus Prayer
+🙏 Every prayer in modern English, if you choose it
+☦️ Thirty new saints, eleven of them you asked for
+📅 The Calendar, redrawn
 
 The Scriptures, the saints, the prayers and the calendar stay free.
 
 The whole note: https://purifyapp.net/whats-new
 
-Tell us what you find. We read everything.
+Thank you for asking for the rope, and for the saints. Tell us what you would like next. We read everything.
+~~~
+
+### Answer under a post
+
+`step-answer-rope` · A step · Yours · To do
+
+~~~text
+Community post edc8d322: tell its writer the prayer rope is back, in Prayers, under Prayer rope.
 ~~~
 
 ## The day a store has it
@@ -433,23 +459,38 @@ Tell us what you find. We read everything.
 On each store's day, once it serves 2.1, we tell older apps to update, on your word.
 ~~~
 
-### Discord store post
+### Discord, Google Play has it
 
-`discord-stores` · Discord · Discord, #announcements · Ready · 294 of 2000 characters
-
-> If one store approves first, post for that store alone and name it.
+`discord-stores` · Discord · Discord, #announcements · Ready · 250 of 2000 characters
 
 ~~~text
-Purify 2.1 is in the App Store and on Google Play 📱
+Purify 2.1 is on Google Play 📱
 
-Update Purify to get it inside the app:
-• Your Church
+Update Purify to have it in the app:
+• Your Church, and the day's readings in its order
+• The prayer rope
+• Thirty new saints
 • Come with me on Sunday
-• Prayer rope
-• Modern English
 
-App Store: https://apps.apple.com/app/id6798897857
-Google Play: https://play.google.com/store/apps/details?id=net.purifyapp.purify
+https://play.google.com/store/apps/details?id=net.purifyapp.purify
+~~~
+
+### Discord, the App Store has it
+
+`discord-appstore` · Discord · Discord, #announcements · Ready · 225 of 2000 characters
+
+> Only if the App Store gets 2.1. If not, skip it.
+
+~~~text
+Purify 2.1 is on the App Store 📱
+
+Update Purify to have it in the app:
+• Your Church, and the day's readings in its order
+• The prayer rope
+• Thirty new saints
+• Come with me on Sunday
+
+https://apps.apple.com/app/id6798897857
 ~~~
 
 ### Release email
@@ -467,17 +508,17 @@ Purify 2.1 is out
 
 [Name],
 
-Purify 2.1 is out, on purifyapp.net and in the stores. Purify 2.1 knows your Church.
+Purify 2.1 is out. You can now choose your Church in Settings, and each day's Epistle and Gospel follow the order it reads.
 
-What is new, briefly:
-- Your Church. The day's readings, as your Church reads them.
-- Come with me on Sunday. Send a friend an invitation, with what a first Liturgy is like.
-- Prayer rope. A knot for every Jesus Prayer.
-- Modern English. In every prayer, the Hours and the Akathist, if you choose it.
+Also new:
+- The prayer rope is back, free for every reader.
+- Thirty saints join the Lives, eleven of them asked for by readers.
+- Come with me on Sunday, an invitation to the Liturgy for a friend.
+- Every prayer in modern English, if you choose it.
 
 The Scriptures, the saints, the prayers and the calendar stay free.
 
-If anything in Purify is wrong, or could serve you better, tell us. We read everything.
+If your own Church reads differently on any day, tell us, and we will put it right.
 
 Edgar, the Purify Team
 purifyapp.net
@@ -487,22 +528,26 @@ purifyapp.net
 
 `cards` · The cards · Instagram and TikTok, from the files · Waits
 
-Waits on: the card set
+Waits on: his yes on the look
+
+> Stills, one for the release and one for each point: docs/brand/kit/cards/2.1/README.md.
+
+The files are in `docs/brand/kit/cards` in this repository.
 
 ### Instagram caption
 
-`instagram-caption` · Instagram caption · Instagram, the caption · Ready · 268 of 2200 characters
+`instagram-caption` · Instagram caption · Instagram, the caption · Ready · 221 of 2200 characters
 
 ~~~text
-Purify 2.1 is here. Your Church. Come with me on Sunday. Prayer rope. Modern English. The Scriptures, the saints, the prayers and the calendar stay free. Find Purify: Orthodox Hub on the App Store and on Google Play. #orthodox #orthodoxchristian #bible #saints #prayer
+Purify 2.1 is here. Choose your Church, and each day's readings follow its order. The prayer rope is back, and thirty saints join the Lives. Search Purify: Orthodox Hub. #orthodox #orthodoxchristian #bible #saints #prayer
 ~~~
 
 ### TikTok caption
 
-`tiktok-caption` · TikTok caption · TikTok, the caption · Ready · 151 of 2200 characters
+`tiktok-caption` · TikTok caption · TikTok, the caption · Ready · 153 of 2200 characters
 
 ~~~text
-Purify 2.1 is here: your Church, come with me on Sunday and prayer rope. Find Purify: Orthodox Hub. #orthodox #orthodoxchristian #bible #saints #prayer
+Purify 2.1 is here. Choose your Church, and read what it reads each day. Search Purify: Orthodox Hub. #orthodox #orthodoxchristian #bible #saints #prayer
 ~~~
 
 ## A few days later
@@ -511,26 +556,26 @@ Purify 2.1 is here: your Church, come with me on Sunday and prayer rope. Find Pu
 
 ### Notification
 
-`push` · A notification · Admin, Push · Ready · 31 of 300 characters
+`push` · A notification · Admin, Push · Ready · 92 of 300 characters
 
 > Send yourself one first: it opens What's new.
 
 ~~~text
-A word from Purify
+The readings of your Church
 
-There is something new to read.
+Choose your Church in Settings, and each day's Epistle and Gospel follow the order it reads.
 ~~~
 
 ### Discord tips
 
-`discord-try` · Discord · Discord, a thread under the announcement · Ready · 290 of 2000 characters
+`discord-try` · Discord · Discord, a thread under the announcement · Ready · 469 of 2000 characters
 
 ~~~text
 Three things to try in 2.1:
 
-1. Your Church. The day's readings, as your Church reads them.
-2. Come with me on Sunday. Send a friend an invitation, with what a first Liturgy is like.
-3. Prayer rope. A knot for every Jesus Prayer.
+1. Choose your Church. Settings, then The calendar, then Your Church. Today's readings change with it.
+2. Pray the rope. Prayers, then Prayer rope. Under Your rope, choose 33, 50 or 100 knots, and the prayer.
+3. Before Sunday, invite a friend. Discover, then Find a parish, then Come with me on Sunday. The picture carries the date, and the link opens a guide to a first Liturgy.
 
 Tell us what you find, and what breaks. We read everything.
 ~~~
