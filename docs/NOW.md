@@ -38,7 +38,8 @@ Cards: `docs/roles/`. In overdrive since 2026-12-25: every section with a job ru
 | Shop | A better front page, a drawing first (session_01VuYTwbCX4RQY9n6uN4tHct) | The cost of a gift's box, card and packing; four products to pick again |
 | Posts | 2.1's posts for January 1 (session_01VuYTwbdK4WztSsRY7A6aqA) | A bigger disk |
 | Admin | Traffic on a phone, a drawing first; then the leaderboard, the gift's email and why members leave, drawn (session_01VuYTwcN5ZBQF9L4cu5EJE1) | |
-| Suggestions, Company | Quiet. Company's chat holds its own private notes | |
+| Suggestions | His notes for the whole app, drawn: the front page and first steps first (session_01VuYTwb9UFo1o5Fp9xQ5Spb) | |
+| Company | Quiet. Its chat holds its own private notes | |
 
 Older things that waited on him, to be asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`, "Waiting on him".
 

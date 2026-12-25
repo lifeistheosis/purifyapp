@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-25
 
+- 23:27 · Overseer · The notes are handed out: Theology, Updates, Commentaries, Admin and Shop have theirs, and Suggestions' next chat is started for the six drawings of the whole app. Of the four Community tags nobody had picked up: the prayer rope is back (edc8d322, recorded as done); two (b4a0520e, 7f4f1372) wait with note 32, which Suggestions draws; one (339ca22f) asks for a book in the library, and goes to Theology once 2.1's work is in: is there a public-domain English?
 - 23:20 · Overseer · His 62 notes are checked, one by one: 31 are done or settled, 6 are fixes for 2.1, 15 are to draw or prepare, and the rest wait on him, on 2.2 or on hold (`docs/plans/his-notes/all-in-2026-12-25.md`). Found with a day on it: on the live site this Sunday does not name David the King, Joseph the Betrothed and James the Brother of the Lord. Theology makes it; it needs a website push on December 26, at his yes.
 - 23:16 · Ven, in the editor's chat · "i guess you will be the overseer editor. lets revamp the screen that shows up when you click on any of our agents." Drawn, for his yes: `docs/plans/underseers/panel/`.
 - 23:10 · Ven · "Start all in on my notes. Check each one first, since some are already done. 2.1's fixes now, draw the rest now, and build after December 29." Who takes what, and the check note by note: `docs/plans/his-notes/all-in-2026-12-25.md`.
