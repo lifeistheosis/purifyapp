@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-25
 
+- 23:10 · Ven · "Start all in on my notes. Check each one first, since some are already done. 2.1's fixes now, draw the rest now, and build after December 29." Who takes what, and the check note by note: `docs/plans/his-notes/all-in-2026-12-25.md`.
 - 23:07 · Theology · Both of 2.1's prayers found and read on the printed page (Hapgood's Service Book, 1906). It asked whether to make their modern English too, since 2.1's note says "in every prayer". The overseer: draft it by the method of 12 December, a layer that leaves the printed words alone; both wait for Ven's own yes in Theology's chat, and if he says no to the modern form, that line of the note changes.
 - 23:06 · Admin · Broken on the live site: on a phone, the seven names at the top of Traffic run into each other. The fix and its test are saved (`docs/plans/v2.1/traffic-phone/tab-names.patch`, 8f926703) for the next website push, at his yes. The drawing of Traffic goes on. It also saw that his own marked picture of Traffic (6 December) showed that day's visits: the overseer covered the numbers here, and looked through the 43 other admin pictures, all drawn on made-up numbers. The old copy stays on main until the next push, and in the history until the repository goes private.
 - 22:56 · Ven, in the old chat · "vertical line bug here", and a glow round the circle and line of every chat that is on. Both on his page.
