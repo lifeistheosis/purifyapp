@@ -1,0 +1,1201 @@
+From 35bdd6cd04f1387b82385281fa4b44f2ee879d24 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 06:58:57 +0000
+Subject: [PATCH] Readers' errors of 2026-12-01 to 2026-12-08: real faults
+ mended, noise left out
+
+Real:
+- IntersectionObserver rootMargin: every margin built from a measurement now
+  goes through lib/ui/rootMargin.ts, which always gives one the browser takes
+  (the first Liturgy guide's throw on iOS 1.9 was mended on 2026-11-23; the
+  other six places had the same shape).
+- View Transitions: none starts while the page is hidden, and every promise
+  of one gets a catch (lib/ui/viewTransition.ts), in the route motion, the
+  in-page moves, the palette fade and the reader's focus.
+- Stale deploys: Turbopack's "Failed to load chunk" and the cross-build
+  "(0 , E.u) is not a function" are stale-build errors now, so the page
+  loads again once instead of showing the wall; the error screen no longer
+  reports a failure the reload mends, and the window's ears reload for one
+  met outside a render (lib/errors/staleReload.ts). A lazily loaded part
+  that lacks its export is a stale part too (lib/errors/exported.ts), not
+  React's #130.
+
+Noise (lib/errors/noise.ts, applied in reportError for every screen report):
+aborted View Transitions (including React's own, in the browser's newer
+wording), wallet extensions on window.ethereum, link scanners ("Object Not
+Found Matching Id"), and a plain dropped connection ("Failed to fetch").
+Each has a test, beside real errors that still get through.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01VuYTwbf4VGpW2o7NPTQFjW
+---
+ app/error.tsx                                 | 27 ++----
+ components/bible/VerseFocus.tsx               |  3 +-
+ components/community/CommunityClient.tsx      |  3 +-
+ components/community/ComposePage.tsx          |  3 +-
+ components/community/profile/ProfileCard.tsx  |  3 +-
+ components/councils/CouncilMap.tsx            |  3 +-
+ components/councils/CouncilWords.tsx          |  3 +-
+ components/errors/ErrorReportBridge.tsx       | 34 +++++---
+ components/history/EventPartsNav.tsx          |  3 +-
+ components/history/HistoryTimelinePage.tsx    |  3 +-
+ components/mobile/barOverPicture.ts           |  3 +-
+ components/nav/MobileTopBar.tsx               |  3 +-
+ components/reader/ReaderPrefs.tsx             |  5 +-
+ components/reading/SelectionTools.tsx         |  5 +-
+ components/saints/ParagraphRow.tsx            |  3 +-
+ components/saints/SaintDoors.tsx              |  3 +-
+ .../start/liturgy/FirstLiturgyGuide.tsx       |  3 +-
+ components/theme/AppThemeController.tsx       |  3 +-
+ components/theology/PassageTools.tsx          |  3 +-
+ components/today/ChurchTodayRail.tsx          |  3 +-
+ components/today/SaintWindow.tsx              |  3 +-
+ components/today/TodaySayingCard.tsx          |  3 +-
+ components/today/VerseCardActions.tsx         |  3 +-
+ lib/councils/__tests__/atlasScreen.test.ts    |  2 +-
+ lib/errors/__tests__/noise.test.ts            | 82 +++++++++++++++++++
+ lib/errors/__tests__/staleBuild.test.ts       | 26 +++++-
+ lib/errors/exported.ts                        | 20 +++++
+ lib/errors/noise.ts                           | 58 +++++++++++++
+ lib/errors/report.ts                          |  4 +
+ lib/errors/staleBuild.ts                      | 18 +++-
+ lib/errors/staleReload.ts                     | 28 +++++++
+ lib/reader/__tests__/themeDissolve.test.ts    |  4 +-
+ lib/reader/__tests__/themeSwitch.test.ts      |  2 +-
+ lib/ui/__tests__/observerMargins.test.ts      | 42 +++++-----
+ lib/ui/__tests__/rootMargin.test.ts           | 31 +++++++
+ lib/ui/inPageMove.ts                          |  3 +-
+ lib/ui/rootMargin.ts                          | 31 +++++++
+ lib/ui/routeMotion.ts                         |  6 +-
+ lib/ui/viewTransition.ts                      | 34 ++++++++
+ lib/you/__tests__/barNames.test.ts            |  2 +-
+ 40 files changed, 435 insertions(+), 86 deletions(-)
+ create mode 100644 lib/errors/__tests__/noise.test.ts
+ create mode 100644 lib/errors/exported.ts
+ create mode 100644 lib/errors/noise.ts
+ create mode 100644 lib/errors/staleReload.ts
+ create mode 100644 lib/ui/__tests__/rootMargin.test.ts
+ create mode 100644 lib/ui/rootMargin.ts
+ create mode 100644 lib/ui/viewTransition.ts
+
+diff --git a/app/error.tsx b/app/error.tsx
+index 69d296bc9..68aaf10fe 100644
+--- a/app/error.tsx
++++ b/app/error.tsx
+@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
+ import Link from "next/link";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { reportError } from "@/lib/errors/report";
+-import { isStaleBuildError, mayReload, reloadKey } from "@/lib/errors/staleBuild";
++import { claimStaleReload } from "@/lib/errors/staleReload";
+ 
+ export default function GlobalError({
+   error,
+@@ -20,30 +20,15 @@ export default function GlobalError({
+   // A part of the website's code that is no longer there, after a silent drop
+   // (lib/errors/staleBuild.ts): the page is loaded again at once, once, and
+   // the wall is not shown. Decided on the first draw, so the wall never flashes.
+-  const [reloading] = useState(() => {
+-    if (typeof window === "undefined" || !isStaleBuildError(error)) return false;
+-    const key = reloadKey(window.location.pathname);
+-    let last: number | null = null;
+-    try {
+-      const kept = window.sessionStorage.getItem(key);
+-      last = kept === null ? null : Number(kept);
+-    } catch {
+-      /* storage refused: reload, and hold back by nothing */
+-    }
+-    if (!mayReload(Date.now(), last)) return false;
+-    try {
+-      window.sessionStorage.setItem(key, String(Date.now()));
+-    } catch {
+-      /* storage refused */
+-    }
+-    return true;
+-  });
++  const [reloading] = useState(() => claimStaleReload(error));
+   useEffect(() => {
+     if (reloading) window.location.reload();
+   }, [reloading]);
+ 
+   useEffect(() => {
+-    // The errors list (admin A10): the screen that failed, once.
++    // The errors list (admin A10): the screen that failed, once. Not a stale
++    // part being mended by the reload: only one that the reload did not mend.
++    if (reloading) return;
+     reportError({ source: "screen", message: error });
+     if (process.env.NODE_ENV === "development") {
+       // Surface in dev so the developer can see what blew up without
+@@ -51,7 +36,7 @@ export default function GlobalError({
+ 
+       console.error("[error.tsx]", error);
+     }
+-  }, [error]);
++  }, [error, reloading]);
+ 
+   if (reloading) return <main className="min-h-screen bg-night" aria-busy="true" />;
+   return (
+diff --git a/components/bible/VerseFocus.tsx b/components/bible/VerseFocus.tsx
+index 04cdc1ad7..d6bfba610 100644
+--- a/components/bible/VerseFocus.tsx
++++ b/components/bible/VerseFocus.tsx
+@@ -28,8 +28,9 @@ import { softTick } from "@/lib/ui/softTick";
+ 
+ import { HighlightNamesSheet } from "./HighlightNamesSheet";
+ import { HighlightPicker } from "./HighlightPicker";
++import { exported } from "@/lib/errors/exported";
+ 
+-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
++const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
+ 
+ /** Study's mark: two Greek letters, the same in every language (not a word to translate). */
+ const GREEK_MARK = "αβ";
+diff --git a/components/community/CommunityClient.tsx b/components/community/CommunityClient.tsx
+index 1826717f4..abb01e05a 100644
+--- a/components/community/CommunityClient.tsx
++++ b/components/community/CommunityClient.tsx
+@@ -99,11 +99,12 @@ import { catchUpOpened, isFollowingOpened } from "@/lib/ui/showOpened";
+ import { haptic, scrollBehavior } from "@/lib/ui/motion";
+ import { Close } from "@/components/ui/icons/Close";
+ import { ChevronDown } from "@/components/ui/icons/ChevronDown";
++import { exported } from "@/lib/errors/exported";
+ 
+ // A line shared as a picture opens the picture sheet the verse and the
+ // saints use, loaded on the first tap: the feed carries no canvas for a
+ // reader who never shares.
+-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
++const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
+ 
+ /**
+  * Community: Pray together and Talk together.
+diff --git a/components/community/ComposePage.tsx b/components/community/ComposePage.tsx
+index 224945572..1d4c6a8df 100644
+--- a/components/community/ComposePage.tsx
++++ b/components/community/ComposePage.tsx
+@@ -47,6 +47,7 @@ import { prefersReducedMotion } from "@/lib/ui/motion";
+ import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
+ import { useKeyboardUp, useVisibleFrame } from "@/lib/ui/viewport";
+ import { useCoversVersion } from "@/lib/readAloud/useCovers";
++import { topInset } from "@/lib/ui/rootMargin";
+ 
+ /**
+  * Making a post in Community, a page of its own (1.8): the owner's pick of
+@@ -286,7 +287,7 @@ export function ComposePage({
+         const top = entry.rootBounds?.top ?? root.getBoundingClientRect().top + edge;
+         setFolded(!entry.isIntersecting && entry.boundingClientRect.bottom <= top + 1);
+       },
+-      { root, rootMargin: `-${edge}px 0px 0px 0px`, threshold: 0 },
++      { root, rootMargin: topInset(edge), threshold: 0 },
+     );
+     io.observe(doors);
+     return () => io.disconnect();
+diff --git a/components/community/profile/ProfileCard.tsx b/components/community/profile/ProfileCard.tsx
+index 04654bdb8..f4d67cf38 100644
+--- a/components/community/profile/ProfileCard.tsx
++++ b/components/community/profile/ProfileCard.tsx
+@@ -28,10 +28,11 @@ import type { PublicProfile } from "@/lib/profile/publicProfile";
+ import { networkName } from "@/lib/profile/socialLinks";
+ import type { PictureWords } from "@/lib/share/verseCard";
+ import { PictureCreditNote } from "@/components/saints/PictureCredit";
++import { exported } from "@/lib/errors/exported";
+ 
+ // Words as a picture, loaded on the first Share: a profile carries no canvas
+ // for a reader who never shares (components/today/VerseCardActions.tsx).
+-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
++const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
+ 
+ /**
+  * The pieces of a Community profile, shared by the profile viewer, the
+diff --git a/components/councils/CouncilMap.tsx b/components/councils/CouncilMap.tsx
+index 27493cebf..a00e56dd0 100644
+--- a/components/councils/CouncilMap.tsx
++++ b/components/councils/CouncilMap.tsx
+@@ -10,10 +10,11 @@ import { Play } from "@/components/ui/icons/Play";
+ import { DOOR_ASPECT, stillView } from "@/lib/councils/atlas";
+ import type { MapItem, MapPlace, MapStep } from "@/lib/councils/map";
+ import { prefersReducedMotion } from "@/lib/ui/motion";
++import { exported } from "@/lib/errors/exported";
+ 
+ /** The atlas's script comes when it is first wanted, not with the page. */
+ const loadAtlas = () => import("./MapAtlas");
+-const MapAtlas = dynamic(() => loadAtlas().then((m) => m.MapAtlas), { ssr: false });
++const MapAtlas = dynamic(() => loadAtlas().then((m) => exported(m, "MapAtlas")), { ssr: false });
+ 
+ /**
+  * A step's page opened from the atlas, so that coming back to this page
+diff --git a/components/councils/CouncilWords.tsx b/components/councils/CouncilWords.tsx
+index f9b635aa6..de45e5628 100644
+--- a/components/councils/CouncilWords.tsx
++++ b/components/councils/CouncilWords.tsx
+@@ -10,9 +10,10 @@ import { Book } from "@/components/ui/icons/Book";
+ import { Share } from "@/components/ui/icons/Share";
+ import type { ShownCite } from "@/lib/citations/cite";
+ import type { QuoteSubject } from "@/lib/share/verseCard";
++import { exported } from "@/lib/errors/exported";
+ 
+ // Loaded on the tap: a council's page carries no canvas for a reader who never shares.
+-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
++const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
+ 
+ /** The marks the line is set in, by their codes: the councils' files hold no curly quote as a character (lib/councils/__tests__/pages.test.ts). */
+ const OPEN = String.fromCharCode(0x201c);
+diff --git a/components/errors/ErrorReportBridge.tsx b/components/errors/ErrorReportBridge.tsx
+index ed39e34e2..7d84f91de 100644
+--- a/components/errors/ErrorReportBridge.tsx
++++ b/components/errors/ErrorReportBridge.tsx
+@@ -2,7 +2,9 @@
+ 
+ import { useEffect } from "react";
+ 
++import { isNoise } from "@/lib/errors/noise";
+ import { reportError } from "@/lib/errors/report";
++import { claimStaleReload } from "@/lib/errors/staleReload";
+ 
+ /**
+  * The errors list's ears on every screen (admin item A10, lib/errors/report.ts):
+@@ -10,29 +12,37 @@ import { reportError } from "@/lib/errors/report";
+  * reported once, the same way the error boundaries and the API calls report
+  * theirs. Mounted once, in the root frame.
+  *
+- * Left out, because they say nothing a reader met: the browser's
+- * "ResizeObserver loop" notice, a cross-origin script's bare "Script error.",
+- * and a request the page itself cancelled (AbortError) on its way elsewhere.
++ * Left out, because they say nothing a reader met: the kinds lib/errors/noise.ts
++ * names (an aborted View Transition, a wallet extension, a link scanner, a
++ * dropped connection, the browser's "ResizeObserver loop" notice, a
++ * cross-origin script's bare "Script error.", a cancelled request). A part of
++ * the website's code that did not come after a silent drop loads the page
++ * again, as the error screen does (lib/errors/staleReload.ts), and is reported
++ * only when the reload is held back.
+  */
+ export function noise(message: string | undefined, name?: string): boolean {
+-  if (name === "AbortError") return true;
+-  if (!message) return false;
+-  return /^ResizeObserver loop/.test(message) || message === "Script error." || message === "Script error";
++  return isNoise({ message, name });
++}
++
++function heard(error: Error | null, message: string | undefined): void {
++  if (noise(error?.message ?? message, error?.name)) return;
++  const stale = error ?? (message ? new Error(message) : null);
++  if (stale && claimStaleReload(stale)) {
++    window.location.reload();
++    return;
++  }
++  reportError({ source: "screen", message: error ?? message });
+ }
+ 
+ export function ErrorReportBridge() {
+   useEffect(() => {
+     const onError = (e: ErrorEvent) => {
+-      const error = e.error instanceof Error ? e.error : null;
+-      if (noise(error?.message ?? e.message, error?.name)) return;
+-      reportError({ source: "screen", message: error ?? e.message });
++      heard(e.error instanceof Error ? e.error : null, e.message);
+     };
+     const onRejection = (e: PromiseRejectionEvent) => {
+       const reason: unknown = e.reason;
+       const error = reason instanceof Error ? reason : null;
+-      const message = error ? error.message : typeof reason === "string" ? reason : undefined;
+-      if (noise(message, error?.name)) return;
+-      reportError({ source: "screen", message: error ?? message });
++      heard(error, error ? error.message : typeof reason === "string" ? reason : undefined);
+     };
+     window.addEventListener("error", onError);
+     window.addEventListener("unhandledrejection", onRejection);
+diff --git a/components/history/EventPartsNav.tsx b/components/history/EventPartsNav.tsx
+index c4c98f0e1..cf36c948a 100644
+--- a/components/history/EventPartsNav.tsx
++++ b/components/history/EventPartsNav.tsx
+@@ -30,6 +30,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { cn } from "@/lib/cn";
+ import { partJumpTop } from "@/lib/history/scroll";
+ import { scrollBehavior } from "@/lib/ui/motion";
++import { insets } from "@/lib/ui/rootMargin";
+ 
+ export type EventPart = { id: string; labelKey: string };
+ 
+@@ -55,7 +56,7 @@ export function EventPartsNav({ parts }: { parts: EventPart[] }) {
+           if (entry.isIntersecting) setCurrent((entry.target as HTMLElement).id);
+         }
+       },
+-      { rootMargin: `-${line}px 0px -${Math.max(0, window.innerHeight - line - 1)}px 0px`, threshold: 0 },
++      { rootMargin: insets(line, window.innerHeight - line - 1), threshold: 0 },
+     );
+     for (const s of sections) observer.observe(s);
+     return () => observer.disconnect();
+diff --git a/components/history/HistoryTimelinePage.tsx b/components/history/HistoryTimelinePage.tsx
+index 1399d7de3..badef8326 100644
+--- a/components/history/HistoryTimelinePage.tsx
++++ b/components/history/HistoryTimelinePage.tsx
+@@ -68,6 +68,7 @@ import { EventPeekSheet } from "./EventPeekSheet";
+ import { HistorySearchInline } from "./HistorySearch";
+ import { TimelineCore } from "./TimelineCore";
+ import { ActiveFilterChips, TimelineFilters } from "./TimelineFilters";
++import { topInset } from "@/lib/ui/rootMargin";
+ 
+ const ALL_EVENTS = publishedEvents();
+ const CENTURIES = centuriesInDataset();
+@@ -227,7 +228,7 @@ export function HistoryTimelinePage({ lead }: { lead?: ReactNode }) {
+       },
+       // The top of the root pushed down to the line, so the first row in
+       // document order that still crosses it is the reader's place.
+-      { rootMargin: `-${Math.round(line)}px 0px 0px 0px`, threshold: 0 },
++      { rootMargin: topInset(line), threshold: 0 },
+     );
+     for (const row of rows) observer.observe(row);
+ 
+diff --git a/components/mobile/barOverPicture.ts b/components/mobile/barOverPicture.ts
+index afd19e378..ebe887348 100644
+--- a/components/mobile/barOverPicture.ts
++++ b/components/mobile/barOverPicture.ts
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ import { useLayoutEffect, type RefObject } from "react";
++import { topInset } from "@/lib/ui/rootMargin";
+ 
+ /**
+  * The attribute on <html> that turns the tab bar solid again once a page's
+@@ -81,7 +82,7 @@ export function watchBarOverPicture(el: HTMLElement | null, first: HTMLElement |
+       solid(gone || reached);
+     },
+     // 0 for the picture leaving, 1 for the words no longer whole in sight.
+-    { rootMargin: `-${top}px 0px 0px 0px`, threshold: [0, 1] },
++    { rootMargin: topInset(top), threshold: [0, 1] },
+   );
+   io.observe(el);
+   if (first) io.observe(first);
+diff --git a/components/nav/MobileTopBar.tsx b/components/nav/MobileTopBar.tsx
+index f98955779..05575ca79 100644
+--- a/components/nav/MobileTopBar.tsx
++++ b/components/nav/MobileTopBar.tsx
+@@ -17,6 +17,7 @@ import { WebOnly } from "@/components/platform/PlatformGate";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import type { LocaleCode } from "@/lib/i18n/locales";
+ import { textDir } from "@/lib/i18n/textDir";
++import { topInset } from "@/lib/ui/rootMargin";
+ 
+ /**
+  * Compact 48px header for mobile-only surfaces (the Bible reader, a saint's
+@@ -182,7 +183,7 @@ export function MobileTopBar({
+     let reached = first ? first.getBoundingClientRect().top < foot() : true;
+     mark("data-revealed", gone);
+     mark("data-solid", gone || reached);
+-    const margin = { rootMargin: `-${Math.round(foot())}px 0px 0px 0px` };
++    const margin = { rootMargin: topInset(foot()) };
+     const io = new IntersectionObserver(
+       ([entry]) => {
+         const top = entry.rootBounds?.top ?? 0;
+diff --git a/components/reader/ReaderPrefs.tsx b/components/reader/ReaderPrefs.tsx
+index 36d778c5d..3b3b6d38d 100644
+--- a/components/reader/ReaderPrefs.tsx
++++ b/components/reader/ReaderPrefs.tsx
+@@ -16,6 +16,7 @@ import { usePlusReadingModes } from "@/components/reader/usePlusReadingModes";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { BIBLE_START_SIZE, sizeShown, storedSize } from "@/lib/reader/textSize";
+ import { passTonight } from "@/lib/reader/vespers";
++import { pageShown, quiet } from "@/lib/ui/viewTransition";
+ 
+ // The Bible's size for a reader who has never chosen one (1.8): Large. The
+ // rule is lib/reader/textSize.ts's; the Bible's readers and its settings
+@@ -684,8 +685,8 @@ export function ReadingModeController() {
+     };
+     const doc = document as Doc;
+     const apply = () => holdPlace(() => el.classList.toggle("reader-focus", focus));
+-    if (changed && typeof doc.startViewTransition === "function") {
+-      doc.startViewTransition(apply).ready.catch(() => {});
++    if (changed && typeof doc.startViewTransition === "function" && pageShown()) {
++      quiet(doc.startViewTransition(apply));
+     } else if (changed) {
+       apply();
+     } else {
+diff --git a/components/reading/SelectionTools.tsx b/components/reading/SelectionTools.tsx
+index a879a2d89..155ff9a15 100644
+--- a/components/reading/SelectionTools.tsx
++++ b/components/reading/SelectionTools.tsx
+@@ -21,9 +21,10 @@ import { parsePlace, readAt, writeAt, type MarkPlace } from "@/lib/marks/place";
+ import { shareLink } from "@/lib/site";
+ import { copyText } from "@/lib/ui/copyText";
+ import { createLiftGuard } from "@/lib/ui/liftGuard";
++import { exported } from "@/lib/errors/exported";
+ 
+-const WordsNoteSheet = dynamic(() => import("./WordsNoteSheet").then((m) => m.WordsNoteSheet), { ssr: false });
+-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
++const WordsNoteSheet = dynamic(() => import("./WordsNoteSheet").then((m) => exported(m, "WordsNoteSheet")), { ssr: false });
++const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
+ 
+ /**
+  * Any words of a text, selected and marked (build 93 note 13, the owner's
+diff --git a/components/saints/ParagraphRow.tsx b/components/saints/ParagraphRow.tsx
+index 16f3cc64f..eb37ac5e2 100644
+--- a/components/saints/ParagraphRow.tsx
++++ b/components/saints/ParagraphRow.tsx
+@@ -28,10 +28,11 @@ import { cn } from "@/lib/cn";
+ import { shareLink } from "@/lib/site";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { MarkedText } from "@/components/reading/MarkedText";
++import { exported } from "@/lib/errors/exported";
+ 
+ 
+ // Asked for when a note is first opened: no paragraph carries the sheet until then.
+-const WordsNoteSheet = dynamic(() => import("@/components/reading/WordsNoteSheet").then((m) => m.WordsNoteSheet), { ssr: false });
++const WordsNoteSheet = dynamic(() => import("@/components/reading/WordsNoteSheet").then((m) => exported(m, "WordsNoteSheet")), { ssr: false });
+ 
+ /**
+  * One paragraph inside a saint's writing. Mirrors the affordances of the
+diff --git a/components/saints/SaintDoors.tsx b/components/saints/SaintDoors.tsx
+index aa5a4e60a..b30b41949 100644
+--- a/components/saints/SaintDoors.tsx
++++ b/components/saints/SaintDoors.tsx
+@@ -16,6 +16,7 @@ import { DOOR, DOOR_COLS, DOOR_OFF, DOOR_ON, SLIM, SLIM_OFF, SLIM_ON, SLIM_TRACK
+ import { cn } from "@/lib/cn";
+ import type { SaintDoor, SaintTab } from "@/lib/saints/page";
+ import { hashFor, tabFromHash } from "@/lib/ui/sectionTabs";
++import { topInset } from "@/lib/ui/rootMargin";
+ 
+ // On the server there is no layout to read (components/nav/ScrollResetBridge.tsx).
+ const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+@@ -118,7 +119,7 @@ export function SaintDoors({
+           const edge = entry.rootBounds?.top ?? top;
+           setPinned(!entry.isIntersecting && entry.boundingClientRect.bottom <= edge + 1);
+         },
+-        { rootMargin: `-${top}px 0px 0px 0px`, threshold: 0 },
++        { rootMargin: topInset(top), threshold: 0 },
+       );
+       io.observe(doorsEl);
+     };
+diff --git a/components/start/liturgy/FirstLiturgyGuide.tsx b/components/start/liturgy/FirstLiturgyGuide.tsx
+index 889df811c..1aec38ed7 100644
+--- a/components/start/liturgy/FirstLiturgyGuide.tsx
++++ b/components/start/liturgy/FirstLiturgyGuide.tsx
+@@ -41,6 +41,7 @@ import { movePage } from "@/lib/ui/inPageMove";
+ import { PartsSheet, SourcesSheet, WhySheet } from "./GuideSheets";
+ import { StepCustoms, StepIntro, StepKind, StepPart, StepReady, StepWhen } from "./GuideSteps";
+ import { stepName, type OpenWhy } from "./names";
++import { topInset } from "@/lib/ui/rootMargin";
+ 
+ function stepFromHash(hash: string): StepId | null {
+   const id = hash.replace(/^#/, "");
+@@ -223,7 +224,7 @@ function GuideProgress({
+         if (gone) strip.setAttribute("data-named", "");
+         else strip.removeAttribute("data-named");
+       },
+-      { rootMargin: `-${foot}px 0px 0px 0px`, threshold: 0 },
++      { rootMargin: topInset(foot), threshold: 0 },
+     );
+     io.observe(heading);
+     return () => io.disconnect();
+diff --git a/components/theme/AppThemeController.tsx b/components/theme/AppThemeController.tsx
+index a14309ddb..753d82886 100644
+--- a/components/theme/AppThemeController.tsx
++++ b/components/theme/AppThemeController.tsx
+@@ -35,6 +35,7 @@ import { wearsDefaultPalette } from "@/lib/reader/frontPage";
+ import { HALF_IN_MS, SWITCH_ATTR } from "@/lib/reader/themeSwitch";
+ import { clearPass, keepWindow, nightHolds, nightNow, passHolds, readWindow, vespersOn, vespersTheme } from "@/lib/reader/vespers";
+ import { canMove } from "@/lib/ui/routeMotion";
++import { quiet } from "@/lib/ui/viewTransition";
+ 
+ /** The longest the controller sleeps before it looks at the night again. */
+ const LOOK_AGAIN_MS = 6 * 3_600_000;
+@@ -188,7 +189,7 @@ export function AppThemeController() {
+         const moving = document as Document & { startViewTransition: (update: () => void) => { ready: Promise<unknown>; finished: Promise<unknown> } };
+         const { mine, landed } = begin("pictured");
+         // A skipped transition still runs the update; only its promises are refused.
+-        const fade = moving.startViewTransition(wear);
++        const fade = quiet(moving.startViewTransition(wear));
+         // Half in, the status bar's strip changes with the page (components/native/statusBar.ts).
+         fade.ready
+           .then(() => {
+diff --git a/components/theology/PassageTools.tsx b/components/theology/PassageTools.tsx
+index ed9249e31..d7c6ce04a 100644
+--- a/components/theology/PassageTools.tsx
++++ b/components/theology/PassageTools.tsx
+@@ -8,10 +8,11 @@ import { streamedUrl } from "@/lib/media/streamed";
+ import { portraitLook, type Look } from "@/lib/share/verseCard";
+ import { medallionName, type DeckPassage } from "@/lib/theology/page";
+ import { SAINT_FACES, coverFile } from "@/lib/today/saintFaces";
++import { exported } from "@/lib/errors/exported";
+ 
+ // Loaded on the tap of Share, as the verse card loads it: a page carries no
+ // canvas for a reader who never shares.
+-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
++const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
+ 
+ /**
+  * What every passage of a study carries (1.8, round 3 r3-13): "every quote
+diff --git a/components/today/ChurchTodayRail.tsx b/components/today/ChurchTodayRail.tsx
+index 2442174db..f83f07d87 100644
+--- a/components/today/ChurchTodayRail.tsx
++++ b/components/today/ChurchTodayRail.tsx
+@@ -37,9 +37,10 @@ import { SpeakerBand } from "./SpeakerBand";
+ import { TodaySayingCard } from "./TodaySayingCard";
+ import { textDir } from "@/lib/i18n/textDir";
+ import { movePage } from "@/lib/ui/inPageMove";
++import { exported } from "@/lib/errors/exported";
+ 
+ // Loaded on the tap, as the verse's is: Today carries no canvas for a reader who never shares.
+-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
++const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
+ 
+ /**
+  * "The Church today": the day's saint, the fast and the readings as three
+diff --git a/components/today/SaintWindow.tsx b/components/today/SaintWindow.tsx
+index a59ef516e..a48dce5ea 100644
+--- a/components/today/SaintWindow.tsx
++++ b/components/today/SaintWindow.tsx
+@@ -19,12 +19,13 @@ import { quoted, readWhereFrom, saintByline, saintPictureInput, saintQuote, type
+ 
+ import { SaintFace } from "./SaintFace";
+ import { PictureCreditNote } from "@/components/saints/PictureCredit";
++import { exported } from "@/lib/errors/exported";
+ 
+ type WindowSaint = Pick<SaintBrief, "slug" | "name" | "epithet"> & Partial<Pick<SaintBrief, "feastDays" | "iconUrl">>;
+ 
+ // Loaded on the tap, as the verse card loads it: Today carries no canvas for
+ // a reader who never shares.
+-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
++const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
+ 
+ /**
+  * The saint's window (1.8, the owner's round 12: "a tap on him opens a window
+diff --git a/components/today/TodaySayingCard.tsx b/components/today/TodaySayingCard.tsx
+index a3931fe8e..365746cb7 100644
+--- a/components/today/TodaySayingCard.tsx
++++ b/components/today/TodaySayingCard.tsx
+@@ -46,9 +46,10 @@ import { isNativeClient } from "@/lib/platform/native";
+ import { sayingFace } from "@/lib/today/saintFaces";
+ 
+ import { SpeakerBand } from "./SpeakerBand";
++import { exported } from "@/lib/errors/exported";
+ 
+ // Loaded on the tap, as the verse's and the saint's are: Today carries no canvas for a reader who never shares.
+-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
++const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
+ 
+ export function TodaySayingCard({ saying }: { saying: Saying }) {
+   const { t, locale } = useTranslate();
+diff --git a/components/today/VerseCardActions.tsx b/components/today/VerseCardActions.tsx
+index d1f7429bc..af59cde33 100644
+--- a/components/today/VerseCardActions.tsx
++++ b/components/today/VerseCardActions.tsx
+@@ -19,12 +19,13 @@ import { machineCopyText, type MachineShown } from "@/lib/today/machineVerse";
+ import { useVerseListen } from "@/lib/today/verseListen";
+ import { getBook } from "@/lib/bible/books";
+ import type { PictureWords } from "@/lib/share/verseCard";
++import { exported } from "@/lib/errors/exported";
+ 
+ /**
+  * The verse picture's sheet, loaded on the first tap of Share: Today does not
+  * carry a canvas for a reader who never shares.
+  */
+-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
++const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
+ 
+ /** A round action, as the owner's pick B of round 10 draws them: a ring on a breath of white. */
+ const ROUND =
+diff --git a/lib/councils/__tests__/atlasScreen.test.ts b/lib/councils/__tests__/atlasScreen.test.ts
+index aa262c2f5..4ac680580 100644
+--- a/lib/councils/__tests__/atlasScreen.test.ts
++++ b/lib/councils/__tests__/atlasScreen.test.ts
+@@ -48,7 +48,7 @@ describe("the door on the page", () => {
+   });
+ 
+   it("loads the atlas only when it is first wanted", () => {
+-    expect(DOOR).toMatch(/dynamic\(\(\) => loadAtlas\(\)\.then\(\(m\) => m\.MapAtlas\), \{ ssr: false \}\)/);
++    expect(DOOR).toMatch(/dynamic\(\(\) => loadAtlas\(\)\.then\(\(m\) => exported\(m, "MapAtlas"\)\), \{ ssr: false \}\)/);
+   });
+ });
+ 
+diff --git a/lib/errors/__tests__/noise.test.ts b/lib/errors/__tests__/noise.test.ts
+new file mode 100644
+index 000000000..e12538fbf
+--- /dev/null
++++ b/lib/errors/__tests__/noise.test.ts
+@@ -0,0 +1,82 @@
++import { describe, expect, it } from "vitest";
++
++import { isNoise, noiseKind } from "@/lib/errors/noise";
++
++// Real errors readers hit: each must still be reported.
++const REAL = [
++  "Cannot read properties of undefined (reading 'map')",
++  "Failed to construct 'IntersectionObserver': rootMargin must be specified as an absolute length or a percentage.",
++  "Minified React error #130; visit https://react.dev/errors/130?args[]=undefined&args[]= for the full message",
++  "undefined is not an object (evaluating 'state.chapter.verses')",
++  "Failed to fetch the chapter: 404",
++  "TypeError: Failed to fetch dynamically imported module: /_next/static/chunks/x.js",
++  "Transition is not defined",
++  "Object Not Found",
++];
++
++describe("the errors list's noise", () => {
++  it("lets every real error through", () => {
++    for (const m of REAL) expect(noiseKind({ message: m }), m).toBeNull();
++    expect(isNoise({ message: undefined })).toBe(false);
++    expect(isNoise({ message: "x", name: "TypeError" })).toBe(false);
++  });
++
++  it("leaves out View Transitions the browser aborted, in every wording seen", () => {
++    for (const m of [
++      "Transition was aborted because of invalid state",
++      "InvalidStateError: Transition was aborted because of invalid state. Document hidden",
++      "Transition was aborted because of invalid state: Viewport size changed",
++      "Transition was aborted because of invalid state (Prepaint layout check failed)",
++      "View transition was skipped because document visibility state is hidden.",
++      "Skipping view transition because viewport size changed.",
++    ])
++      expect(noiseKind({ message: m, name: "InvalidStateError" }), m).toBe("aborted view transition");
++  });
++
++  it("leaves out a wallet extension's window.ethereum errors", () => {
++    expect(noiseKind({ message: "undefined is not an object (evaluating 'window.ethereum.selectedAddress = undefined')" })).toBe("wallet extension");
++    expect(noiseKind({ message: "undefined is not an object (evaluating 'window.ethereum.emit')" })).toBe("wallet extension");
++    // Our own code saying "ethereum" in another sense is not touched.
++    expect(isNoise({ message: "ethereumLike is not defined" })).toBe(false);
++  });
++
++  it("leaves out link-scanning crawlers", () => {
++    expect(noiseKind({ message: "Object Not Found Matching Id:5, MethodName:update, ParamCount:4" })).toBe("link scanner");
++  });
++
++  it("leaves out a plain dropped connection, and nothing that only mentions one", () => {
++    for (const m of ["Failed to fetch", "TypeError: Failed to fetch", "Load failed", "NetworkError when attempting to fetch resource.", "The network connection was lost."])
++      expect(noiseKind({ message: m, name: "TypeError" }), m).toBe("network dropped");
++    expect(isNoise({ message: "Failed to fetch the chapter: 404" })).toBe(false);
++  });
++
++  it("keeps the old filters: cancelled requests, ResizeObserver, cross-origin scripts", () => {
++    expect(noiseKind({ message: "The user aborted a request.", name: "AbortError" })).toBe("cancelled request");
++    expect(noiseKind({ message: "ResizeObserver loop limit exceeded" })).toBe("ResizeObserver notice");
++    expect(noiseKind({ message: "Script error." })).toBe("cross-origin script");
++  });
++});
++
++describe("the reporter, with the noise left out", () => {
++  it("sends a real error and drops noise, from any caller", async () => {
++    const { vi } = await import("vitest");
++    const fetch = vi.fn(() => Promise.resolve(new Response(null)));
++    vi.stubGlobal("fetch", fetch);
++    vi.stubGlobal("window", { location: { pathname: "/prayers/today" } });
++    try {
++      const { reportError, __resetErrorReports } = await import("@/lib/errors/report");
++      __resetErrorReports();
++      reportError({ source: "screen", message: "undefined is not an object (evaluating 'window.ethereum.emit')" });
++      reportError({ source: "screen", message: Object.assign(new Error("Transition was aborted because of invalid state"), { name: "InvalidStateError" }) });
++      reportError({ source: "screen", message: new TypeError("Failed to fetch") });
++      expect(fetch).not.toHaveBeenCalled();
++      reportError({ source: "screen", message: new TypeError("Cannot read properties of undefined (reading 'map')") });
++      expect(fetch).toHaveBeenCalledTimes(1);
++      // A failed call's 5xx is a request report, never filtered as noise.
++      reportError({ source: "request", status: 502, message: "Failed to fetch" });
++      expect(fetch).toHaveBeenCalledTimes(2);
++    } finally {
++      vi.unstubAllGlobals();
++    }
++  });
++});
+diff --git a/lib/errors/__tests__/staleBuild.test.ts b/lib/errors/__tests__/staleBuild.test.ts
+index c1d8d9adc..f1121473e 100644
+--- a/lib/errors/__tests__/staleBuild.test.ts
++++ b/lib/errors/__tests__/staleBuild.test.ts
+@@ -21,6 +21,14 @@ describe("a part of the website's code that did not come", () => {
+     expect(isStaleBuildError(new Error("Loading CSS chunk 77 failed."))).toBe(true);
+     expect(isStaleBuildError(new TypeError("Failed to fetch dynamically imported module: https://purifyapp.net/_next/static/chunks/a.js"))).toBe(true);
+     expect(isStaleBuildError(new TypeError("Importing a module script failed."))).toBe(true);
++    // Turbopack's wording, as readers' errors showed it (2026-12).
++    expect(isStaleBuildError(new Error("Failed to load chunk /_next/static/chunks/0ab1.js?dpl=4e1f0c2"))).toBe(true);
++    // One build's part calling into another's: the minified call that finds no export.
++    expect(isStaleBuildError(new TypeError("(0 , E.u) is not a function"))).toBe(true);
++    expect(isStaleBuildError(new TypeError("(0, B.u) is not a function"))).toBe(true);
++    // A real fault that only looks alike is not one.
++    expect(isStaleBuildError(new TypeError("t.map is not a function"))).toBe(false);
++    expect(isStaleBuildError(new TypeError("(0 , E.u)(...).then is not a function"))).toBe(false);
+     expect(isStaleBuildError(new TypeError("Cannot read properties of undefined (reading 'map')"))).toBe(false);
+     expect(isStaleBuildError(null)).toBe(false);
+     expect(isStaleBuildError("Loading chunk 1 failed")).toBe(false);
+@@ -36,7 +44,7 @@ describe("a part of the website's code that did not come", () => {
+ 
+   it("loads the page again from the error screen, and shows the wall only otherwise", () => {
+     const screen = read("app/error.tsx");
+-    expect(screen).toContain("isStaleBuildError(error)");
++    expect(screen).toContain("claimStaleReload(error)");
+     expect(screen).toContain("window.location.reload()");
+     expect(screen).toMatch(/if \(reloading\) return <main className="min-h-screen bg-night" aria-busy="true" \/>;/);
+   });
+@@ -49,3 +57,19 @@ describe("a part of the website's code that did not come", () => {
+     expect(native).not.toContain("deploymentId");
+   });
+ });
++
++describe("a lazily loaded part's named export", () => {
++  it("is handed over when it is there, and is a stale part when it is not", async () => {
++    const { exported } = await import("@/lib/errors/exported");
++    const Sheet = () => null;
++    expect(exported({ Sheet }, "Sheet")).toBe(Sheet);
++    let thrown: unknown = null;
++    try {
++      exported({ Other: Sheet } as { Sheet?: typeof Sheet; Other: typeof Sheet }, "Sheet");
++    } catch (e) {
++      thrown = e;
++    }
++    // Not React's #130 later, but an error the stale-build path reloads for.
++    expect(isStaleBuildError(thrown)).toBe(true);
++  });
++});
+diff --git a/lib/errors/exported.ts b/lib/errors/exported.ts
+new file mode 100644
+index 000000000..d3997b842
+--- /dev/null
++++ b/lib/errors/exported.ts
+@@ -0,0 +1,20 @@
++// A named export taken from a lazily loaded part of the website's code
++// (next/dynamic's `.then((m) => m.Sheet)`), or a stale-build error when the
++// part has no such export.
++//
++// After a silent drop, a tab from an older build can be handed a part from
++// the newer one. When that part names its exports differently, `m.Sheet` is
++// undefined, and React fails with "Minified React error #130" (an element
++// type that is undefined): seen on the website alone, on 1.9, twice on
++// /bible/numbers/1 in readers' errors of 2026-12-01 to 2026-12-08, and not
++// reproduced on a coherent build. Thrown as a ChunkLoadError instead, it is a
++// stale part like any other (lib/errors/staleBuild.ts): the page loads again
++// once and comes back whole.
++
++export function exported<M extends object, K extends keyof M>(module: M, key: K): M[K] {
++  const value = module ? module[key] : undefined;
++  if (value === undefined || value === null) {
++    throw Object.assign(new Error(`Failed to load chunk: the part has no export "${String(key)}"`), { name: "ChunkLoadError" });
++  }
++  return value;
++}
+diff --git a/lib/errors/noise.ts b/lib/errors/noise.ts
+new file mode 100644
+index 000000000..1b4d0faf0
+--- /dev/null
++++ b/lib/errors/noise.ts
+@@ -0,0 +1,58 @@
++/**
++ * Errors the errors list leaves out, because they say nothing about Purify's
++ * own code (readers' errors of 2026-12-01 to 2026-12-08, exported from the
++ * admin's errors view). Each kind is named with why; anything else is
++ * reported. lib/errors/__tests__/noise.test.ts holds each filter to the
++ * messages it was made for, and to real errors that must still get through.
++ *
++ * Pure: no window.
++ */
++
++export type NoiseInput = { message?: string; name?: string };
++
++const KINDS: { why: string; test: (m: string, name: string) => boolean }[] = [
++  // A request the page itself cancelled on its way elsewhere.
++  { why: "cancelled request", test: (_m, name) => name === "AbortError" },
++  // The browser's own notice, harmless.
++  { why: "ResizeObserver notice", test: (m) => /^ResizeObserver loop/.test(m) },
++  // A script from another origin, whose error the browser hides from us.
++  { why: "cross-origin script", test: (m) => m === "Script error." || m === "Script error" },
++  // A View Transition the browser aborted: the page went to the background,
++  // the screen changed size, or it could not picture the page. The change
++  // itself still happened. React's own route transitions raise it too, with
++  // the browser's newer wording that React does not yet recognise.
++  {
++    why: "aborted view transition",
++    test: (m) =>
++      /Transition was aborted because of invalid state/i.test(m) ||
++      /view transition was skipped/i.test(m) ||
++      /Skipping view transition/i.test(m),
++  },
++  // A crypto-wallet browser extension touching window.ethereum on every page.
++  { why: "wallet extension", test: (m) => /\bwindow\.ethereum\b/.test(m) },
++  // Link-scanning crawlers (Outlook's Safe Links and the like) calling into
++  // a page that is not theirs.
++  { why: "link scanner", test: (m) => /^Object Not Found Matching Id:\d+, MethodName:\w+, ParamCount:\d+/.test(m) },
++  // A plain network failure: the connection dropped or the reader is
++  // offline. Not a fault in the page, and the page says so where it matters.
++  {
++    why: "network dropped",
++    test: (m) =>
++      /^(TypeError: )?(Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.?|The network connection was lost\.?|The Internet connection appears to be offline\.?)$/.test(
++        m.trim(),
++      ),
++  },
++];
++
++/** Why an error is left out of the errors list, or null when it is reported. */
++export function noiseKind({ message, name }: NoiseInput): string | null {
++  const m = typeof message === "string" ? message : "";
++  const n = typeof name === "string" ? name : "";
++  for (const k of KINDS) if (k.test(m, n)) return k.why;
++  return null;
++}
++
++/** Whether an error is left out of the errors list. */
++export function isNoise(input: NoiseInput): boolean {
++  return noiseKind(input) !== null;
++}
+diff --git a/lib/errors/report.ts b/lib/errors/report.ts
+index 221d1385a..8f6d4416d 100644
+--- a/lib/errors/report.ts
++++ b/lib/errors/report.ts
+@@ -18,6 +18,7 @@
+  * that answers 5xx.
+  */
+ 
++import { isNoise } from "@/lib/errors/noise";
+ import { countPlatform } from "@/lib/onboarding/count";
+ import { isNativeClient } from "@/lib/platform/native";
+ import { SITE_URL } from "@/lib/site";
+@@ -43,6 +44,9 @@ export function reportError(input: ErrorReportInput): void {
+     const page = input.page ?? window.location.pathname;
+     const message =
+       input.message instanceof Error ? input.message.message : typeof input.message === "string" ? input.message : undefined;
++    // What says nothing about our own code is left out, from every caller
++    // (the window's ears, the error screens, the boundaries): lib/errors/noise.ts.
++    if (input.source === "screen" && isNoise({ message, name: input.message instanceof Error ? input.message.name : undefined })) return;
+     const key = `${input.source}|${page}|${message ?? ""}|${input.status ?? ""}`;
+     if (seen.has(key) || sent >= MAX_PER_VISIT) return;
+     seen.add(key);
+diff --git a/lib/errors/staleBuild.ts b/lib/errors/staleBuild.ts
+index 867926dab..a60b8b060 100644
+--- a/lib/errors/staleBuild.ts
++++ b/lib/errors/staleBuild.ts
+@@ -23,9 +23,25 @@ export function isStaleBuildError(error: unknown): boolean {
+   const { name, message } = error as { name?: unknown; message?: unknown };
+   if (name === "ChunkLoadError") return true;
+   const text = typeof message === "string" ? message : "";
+-  return /Loading (CSS )?chunk \S+ failed|Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(text);
++  if (/Loading (CSS )?chunk \S+ failed|Failed to load chunk|Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(text)) return true;
++  return SKEW.test(text.trim());
+ }
+ 
++// Turbopack's own wording for a part that did not come ("Failed to load
++// chunk /_next/static/chunks/x.js?dpl=<an older deploy>") was not in the list
++// above until readers' errors of 2026-12-01 to 2026-12-08 showed it, so those
++// screens showed the wall and were reported.
++//
++// A part from one build calling into a part from another: the minified call
++// "(0 , E.u)(...)" finds no "u" because the two builds named their exports
++// differently ("(0 , E.u) is not a function"). Seen only on the website, only
++// from tabs older than the newest of many deploys a day, on screens with
++// nothing in common (/saints, /account, /prayers/today, /calendar), and never
++// in the apps, which carry one build each and cannot mix: so it is the same
++// silent drop, and loading the page afresh mends it. A real fault of this
++// shape fails again after the reload, and is then shown and reported.
++const SKEW = /^\(0\s*,\s*[\w$]+\.[\w$]+\) is not a function$/;
++
+ /** How long after one reload another for the same page is held back. */
+ export const RELOAD_WINDOW_MS = 60_000;
+ 
+diff --git a/lib/errors/staleReload.ts b/lib/errors/staleReload.ts
+new file mode 100644
+index 000000000..5417adc95
+--- /dev/null
++++ b/lib/errors/staleReload.ts
+@@ -0,0 +1,28 @@
++// The window side of lib/errors/staleBuild.ts: load the page again for a part
++// of the website's code that did not come, once a minute at most for the same
++// page. Used by the error screen (app/error.tsx) and by the errors list's ears
++// (components/errors/ErrorReportBridge.tsx), so a stale part met outside a
++// render (a tap that loads a screen's code) is mended the same way, and is
++// not reported when the reload mends it.
++
++import { isStaleBuildError, mayReload, reloadKey } from "./staleBuild";
++
++/** Whether this error is a stale part and the page may be loaded again for it now; if so, the time is kept. */
++export function claimStaleReload(error: unknown): boolean {
++  if (typeof window === "undefined" || !isStaleBuildError(error)) return false;
++  const key = reloadKey(window.location.pathname);
++  let last: number | null = null;
++  try {
++    const kept = window.sessionStorage.getItem(key);
++    last = kept === null ? null : Number(kept);
++  } catch {
++    /* storage refused: reload, and hold back by nothing */
++  }
++  if (!mayReload(Date.now(), last)) return false;
++  try {
++    window.sessionStorage.setItem(key, String(Date.now()));
++  } catch {
++    /* storage refused */
++  }
++  return true;
++}
+diff --git a/lib/reader/__tests__/themeDissolve.test.ts b/lib/reader/__tests__/themeDissolve.test.ts
+index e4b858b79..612a05b08 100644
+--- a/lib/reader/__tests__/themeDissolve.test.ts
++++ b/lib/reader/__tests__/themeDissolve.test.ts
+@@ -36,7 +36,7 @@ describe("a tapped palette cross-fades", () => {
+   it("pictures the change only when a reader chose it here, something changed, and the app may move", () => {
+     expect(code).toContain('import { canMove } from "@/lib/ui/routeMotion";');
+     // Pictured, or at once; either way it lands whole (build 95 note 26, themeSwitch.test.ts).
+-    expect(code).toMatch(/if \(chosen && changed && canMove\(\)\) \{\s*try \{[\s\S]*?const \{ mine, landed \} = begin\("pictured"\);[\s\S]*?const fade = moving\.startViewTransition\(wear\);[\s\S]*?fade\.finished\.then\(landed, landed\);\s*\} catch \{\s*atOnce\(\);\s*\}\s*\} else if \(differs\) atOnce\(\);\s*else wear\(\);/);
++    expect(code).toMatch(/if \(chosen && changed && canMove\(\)\) \{\s*try \{[\s\S]*?const \{ mine, landed \} = begin\("pictured"\);[\s\S]*?const fade = quiet\(moving\.startViewTransition\(wear\)\);[\s\S]*?fade\.finished\.then\(landed, landed\);\s*\} catch \{\s*atOnce\(\);\s*\}\s*\} else if \(differs\) atOnce\(\);\s*else wear\(\);/);
+     // One place starts it, and the attributes are set in one place.
+     expect(code.match(/startViewTransition\(/g)).toHaveLength(1);
+     expect(code.match(/setAttribute\("data-look"/g)).toHaveLength(1);
+@@ -69,6 +69,6 @@ describe("a tapped palette cross-fades", () => {
+     const motion = read("lib/ui/routeMotion.ts");
+     // Still for a reader who asked for stillness; and none while the update tour carries a page switch
+     // itself (build 108 note 5, lib/ui/routeMotion.ts TOUR_ON_ATTR).
+-    expect(motion).toMatch(/export function canMove\(\): boolean \{[\s\S]*?startViewTransition !== "function"\) return false;\s*const \{ dataset \} = document\.documentElement;\s*return dataset\.motion !== "reduce" && dataset\.tourOn === undefined;\s*\}/);
++    expect(motion).toMatch(/export function canMove\(\): boolean \{[\s\S]*?startViewTransition !== "function"\) return false;\s*\/\/[^\n]*\s*if \(!pageShown\(\)\) return false;\s*const \{ dataset \} = document\.documentElement;\s*return dataset\.motion !== "reduce" && dataset\.tourOn === undefined;\s*\}/);
+   });
+ });
+diff --git a/lib/reader/__tests__/themeSwitch.test.ts b/lib/reader/__tests__/themeSwitch.test.ts
+index 898f825e5..daf78ff9f 100644
+--- a/lib/reader/__tests__/themeSwitch.test.ts
++++ b/lib/reader/__tests__/themeSwitch.test.ts
+@@ -44,7 +44,7 @@ describe("a palette lands whole", () => {
+       /const begin = \(how: "pictured" \| "instant"\) => \{\s*const mine = \+\+switchTurn\.current;\s*el\.setAttribute\(SWITCH_ATTR, how\);\s*return \{ mine, landed: \(\) => \(switchTurn\.current === mine \? el\.removeAttribute\(SWITCH_ATTR\) : undefined\) \};\s*\};/,
+     );
+     // Pictured: said before the first picture is taken, ended when the cross-fade is over.
+-    expect(controller).toMatch(/const \{ mine, landed \} = begin\("pictured"\);\s*const fade = moving\.startViewTransition\(wear\);/);
++    expect(controller).toMatch(/const \{ mine, landed \} = begin\("pictured"\);\s*(?:\/\/[^\n]*\s*)?const fade = quiet\(moving\.startViewTransition\(wear\)\);/);
+     expect(controller).toContain("fade.finished.then(landed, landed);");
+     // At once: said around the change, ended once it has been painted.
+     expect(controller).toMatch(/const atOnce = \(\) => \{\s*const \{ landed \} = begin\("instant"\);\s*wear\(\);\s*afterPaint\(landed\);\s*\};/);
+diff --git a/lib/ui/__tests__/observerMargins.test.ts b/lib/ui/__tests__/observerMargins.test.ts
+index 87d817b8a..5ba9eb091 100644
+--- a/lib/ui/__tests__/observerMargins.test.ts
++++ b/lib/ui/__tests__/observerMargins.test.ts
+@@ -34,36 +34,36 @@ const MARGINS = FILES.flatMap((file) => {
+   return [...src.matchAll(/rootMargin:\s*`([^`]*)`/g)].map((m) => ({ file, margin: m[1], src }));
+ });
+ 
++/** Every margin built through the safe helper (lib/ui/rootMargin.ts). */
++const HELPED = FILES.flatMap((file) => {
++  const src = fs.readFileSync(file, "utf8");
++  return [...src.matchAll(/rootMargin:\s*(topInset|insets)\(/g)].map(() => file);
++});
++
+ describe("an observer's margin", () => {
+   it("is found in the places this test knows of", () => {
+     // A positive control: an empty scan would pass everything below.
+-    expect(MARGINS.length).toBeGreaterThanOrEqual(6);
+-    expect(MARGINS.map((m) => m.file)).toContain("components/start/liturgy/FirstLiturgyGuide.tsx");
+-  });
+-
+-  it("never reads a place on the screen as it is written: a place can be over the screen, and its minus then doubles", () => {
+-    for (const { file, margin } of MARGINS) {
+-      expect(margin, file).not.toMatch(/getBoundingClientRect\(\)\.(top|bottom|left|right|x|y)/);
+-    }
++    expect(HELPED.length).toBeGreaterThanOrEqual(7);
++    expect(HELPED).toContain("components/start/liturgy/FirstLiturgyGuide.tsx");
+   });
+ 
+-  it("is built from a value that cannot be under nothing: a height, a style, or one held at nothing or more", () => {
+-    for (const { file, margin, src } of MARGINS) {
+-      for (const [, name] of margin.matchAll(/-\$\{([A-Za-z_]+)\}px/g)) {
+-        const set = new RegExp(`(?:const|let)\\s+${name}\\s*=\\s*([^;]+);`).exec(src);
+-        expect(set, `${file}: where ${name} is set`).not.toBeNull();
+-        const from = set![1];
+-        const safe = /^Math\.max\(0,/.test(from) || /offsetHeight|getBoundingClientRect\(\)\.height|getComputedStyle\([^)]*\)\.top/.test(from);
+-        expect(safe, `${file}: ${name} = ${from}`).toBe(true);
+-        // A place on the screen is never part of it, even held at nothing: the margin would be wrong for the life of the page.
+-        expect(from, `${file}: ${name}`).not.toMatch(/getBoundingClientRect\(\)\.(top|bottom)/);
+-      }
+-    }
++  it("is never written by hand from a measured value: it goes through lib/ui/rootMargin.ts, which always gives one the browser takes", () => {
++    // Readers' errors of 2026-12-01 to 2026-12-08: the guide on iOS 1.9 still threw
++    // "rootMargin must be specified as an absolute length or a percentage".
++    for (const { file, margin } of MARGINS) expect(margin, `${file}: ${margin}`).not.toContain("${");
+   });
+ 
+   it("the guide's strip reads where its foot stands once it is stuck, by its own style", () => {
+     const guide = fs.readFileSync("components/start/liturgy/FirstLiturgyGuide.tsx", "utf8").replace(/\s+/g, " ");
+     expect(guide).toContain("const foot = Math.max(0, Math.round((parseFloat(getComputedStyle(strip).top) || 0) + strip.offsetHeight));");
+-    expect(guide).toContain("{ rootMargin: `-${foot}px 0px 0px 0px`, threshold: 0 }");
++    expect(guide).toContain("{ rootMargin: topInset(foot), threshold: 0 }");
++  });
++
++  it("never reads a place on the screen for the helper: a place can be over the screen", () => {
++    for (const file of new Set(HELPED)) {
++      const src = fs.readFileSync(file, "utf8");
++      for (const [, arg] of src.matchAll(/rootMargin:\s*(?:topInset|insets)\(([^)]*)\)/g))
++        expect(arg, file).not.toMatch(/getBoundingClientRect\(\)\.(top|bottom)/);
++    }
+   });
+ });
+diff --git a/lib/ui/__tests__/rootMargin.test.ts b/lib/ui/__tests__/rootMargin.test.ts
+new file mode 100644
+index 000000000..e626aa492
+--- /dev/null
++++ b/lib/ui/__tests__/rootMargin.test.ts
+@@ -0,0 +1,31 @@
++import { describe, expect, it } from "vitest";
++
++import { insets, px, topInset } from "@/lib/ui/rootMargin";
++
++// What IntersectionObserver accepts for each side: an absolute length or a percentage.
++const VALID_SIDE = /^-?\d+(\.\d+)?(px|%)$/;
++const valid = (margin: string) => margin.split(" ").length === 4 && margin.split(" ").every((s) => VALID_SIDE.test(s));
++
++describe("an IntersectionObserver's rootMargin", () => {
++  it("is always a margin the browser takes, whatever was measured", () => {
++    for (const v of [0, -0, 12, 12.6, -1379, NaN, Infinity, -Infinity, 1e6]) {
++      expect(valid(topInset(v)), `topInset(${v}) = ${topInset(v)}`).toBe(true);
++      expect(valid(insets(v, v)), `insets(${v}) = ${insets(v, v)}`).toBe(true);
++    }
++  });
++
++  it("pulls the top down by a measured height, and never pushes it up", () => {
++    expect(topInset(56)).toBe("-56px 0px 0px 0px");
++    expect(topInset(56.4)).toBe("-56px 0px 0px 0px");
++    // The guide's strip read while above the screen: once "--1379px", which threw.
++    expect(topInset(-1379)).toBe("0px 0px 0px 0px");
++    expect(topInset(NaN)).toBe("0px 0px 0px 0px");
++    expect(insets(40, 600)).toBe("-40px 0px -600px 0px");
++  });
++
++  it("writes a single length as whole pixels", () => {
++    expect(px(3.4)).toBe("3px");
++    expect(px(-0)).toBe("0px");
++    expect(px(NaN)).toBe("0px");
++  });
++});
+diff --git a/lib/ui/inPageMove.ts b/lib/ui/inPageMove.ts
+index 9677e02a0..998d1e925 100644
+--- a/lib/ui/inPageMove.ts
++++ b/lib/ui/inPageMove.ts
+@@ -44,6 +44,7 @@ import { flushSync } from "react-dom";
+ 
+ import { canGlide, glide } from "./glide";
+ import { canMove, isReturning, untilSettled } from "./routeMotion";
++import { quiet } from "./viewTransition";
+ 
+ /** On <html> for the length of a change inside a page; app/globals.css times the pictures by it. */
+ export const IN_PAGE_ATTR = "data-in-page";
+@@ -296,7 +297,7 @@ function picture(update: () => unknown, parts: MoveParts, fallback: () => void):
+     fallback();
+     return;
+   }
+-  transition.ready.then(undefined, () => {});
++  quiet(transition);
+   ending = transition.finished.then(undress, undress);
+ }
+ 
+diff --git a/lib/ui/rootMargin.ts b/lib/ui/rootMargin.ts
+new file mode 100644
+index 000000000..f5365610e
+--- /dev/null
++++ b/lib/ui/rootMargin.ts
+@@ -0,0 +1,31 @@
++/**
++ * An IntersectionObserver's rootMargin, always one the browser takes.
++ *
++ * The constructor throws ("rootMargin must be specified as an absolute length
++ * or a percentage") on a value such as "--12px" or "-NaNpx", and the throw
++ * takes the whole screen down. Margins built from a measured height went
++ * wrong that way when the height was read while the element stood above the
++ * screen (negative) or before it had a style (NaN): the first-Liturgy guide
++ * on iOS, readers' errors of 2026-12-01 to 2026-12-08. Every margin built from
++ * a measurement goes through here.
++ *
++ * Pure: no window.
++ */
++
++/** A whole number of pixels, or 0 for anything that is not a finite number. */
++export function px(value: number): string {
++  if (typeof value !== "number" || !Number.isFinite(value)) return "0px";
++  const n = Math.round(value);
++  return n === 0 ? "0px" : `${n}px`;
++}
++
++/** The root's top pulled down by `inset` pixels (never pushed up), the rest left as it is. */
++export function topInset(inset: number): string {
++  return insets(inset, 0);
++}
++
++/** The root's top pulled down by `top` pixels and its foot pulled up by `bottom` pixels; neither below 0. */
++export function insets(top: number, bottom: number): string {
++  const inward = (v: number) => px(-Math.max(0, Number.isFinite(v) ? v : 0));
++  return `${inward(top)} 0px ${inward(bottom)} 0px`;
++}
+diff --git a/lib/ui/routeMotion.ts b/lib/ui/routeMotion.ts
+index 2f1ed20a6..9a42ceb09 100644
+--- a/lib/ui/routeMotion.ts
++++ b/lib/ui/routeMotion.ts
+@@ -74,6 +74,8 @@ export const RETURN_HOLD_MS = 200;
+  */
+ export const SETTLE_MS = 360;
+ 
++import { pageShown, quiet } from "./viewTransition";
++
+ type Transition = { finished: Promise<unknown>; ready: Promise<unknown>; skipTransition: () => void };
+ type MovingDocument = Document & { startViewTransition?: (update: () => unknown) => Transition };
+ 
+@@ -210,6 +212,8 @@ export function tourCarries(): boolean {
+ export function canMove(): boolean {
+   if (typeof document === "undefined") return false;
+   if (typeof (document as MovingDocument).startViewTransition !== "function") return false;
++  // Never while the page is in the background: the browser aborts it (lib/ui/viewTransition.ts).
++  if (!pageShown()) return false;
+   const { dataset } = document.documentElement;
+   return dataset.motion !== "reduce" && dataset.tourOn === undefined;
+ }
+@@ -289,8 +293,8 @@ export function returnBy(step: () => void): void {
+     // The step is taken even if the browser never ran the update at all.
+     take();
+   };
++  quiet(transition);
+   transition.finished.then(end, end);
+-  transition.ready.then(undefined, () => {});
+ }
+ 
+ /**
+diff --git a/lib/ui/viewTransition.ts b/lib/ui/viewTransition.ts
+new file mode 100644
+index 000000000..9b89ceaea
+--- /dev/null
++++ b/lib/ui/viewTransition.ts
+@@ -0,0 +1,34 @@
++/**
++ * The two rules every View Transition this app starts keeps (readers' errors
++ * of 2026-12-01 to 2026-12-08: "Transition was aborted because of invalid
++ * state", most of the list, on Android above all).
++ *
++ * The browser aborts a transition when the page goes to the background
++ * ("Document hidden"), when the screen changes size (the keyboard, a turn of
++ * the phone: "Viewport size changed") or when it cannot picture the page
++ * ("Prepaint layout check failed"). The change itself still happens; only the
++ * transition's promises are refused, and a refused promise nobody waits on is
++ * an "unhandledrejection" the errors list hears.
++ *
++ * So: no transition is started while the page is hidden, and every promise of
++ * one that is started has a catch.
++ */
++
++export type TransitionPromises = {
++  ready?: Promise<unknown>;
++  finished?: Promise<unknown>;
++  updateCallbackDone?: Promise<unknown>;
++};
++
++/** Whether a transition may be started now: never while the page is in the background. */
++export function pageShown(): boolean {
++  return typeof document === "undefined" || document.visibilityState !== "hidden";
++}
++
++/** Gives each of a transition's promises a catch, so a transition the browser aborts is never an unhandled rejection. */
++export function quiet<T extends TransitionPromises>(transition: T): T {
++  for (const p of [transition.ready, transition.finished, transition.updateCallbackDone]) {
++    if (p && typeof p.catch === "function") p.catch(() => {});
++  }
++  return transition;
++}
+diff --git a/lib/you/__tests__/barNames.test.ts b/lib/you/__tests__/barNames.test.ts
+index a799cccc1..c7d9db56d 100644
+--- a/lib/you/__tests__/barNames.test.ts
++++ b/lib/you/__tests__/barNames.test.ts
+@@ -50,7 +50,7 @@ describe("the bar over a page's picture", () => {
+   it("is told by one observer, at the two edges, and by nothing while scrolling", () => {
+     expect(hook.match(/new IntersectionObserver\(/g)).toHaveLength(1);
+     // 0 for the picture leaving, 1 for the words no longer whole under the bar.
+-    expect(hook).toContain("{ rootMargin: `-${top}px 0px 0px 0px`, threshold: [0, 1] }");
++    expect(hook).toContain("{ rootMargin: topInset(top), threshold: [0, 1] }");
+     expect(hook).toMatch(/io\.observe\(el\);\s*if \(first\) io\.observe\(first\);/);
+     expect(hook).not.toMatch(/addEventListener\("scroll"|requestAnimationFrame|setInterval/);
+     // Taken back with the page, and solid where there is no way to know.
+-- 
+2.43.0
+
