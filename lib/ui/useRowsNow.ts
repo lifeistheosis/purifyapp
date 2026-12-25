@@ -16,6 +16,16 @@ import { bySwitch, inBrowserStep, isReturning, untilSettled } from "@/lib/ui/rou
  * place the reader left, however far down it was.
  */
 export function useRowsNow(total: number, first: number): number {
+  const whole = useAfterOpening();
+  return whole ? total : Math.min(total, first);
+}
+
+/**
+ * False while a page a reader has just asked for is opening, and true from the moment after: for a part of it that is
+ * not to be seen yet (a saint's closed doors, components/saints/SaintDoors.tsx). True from the first draw on the
+ * server, as a visit starts and on a step back, for the reasons above.
+ */
+export function useAfterOpening(): boolean {
   const [whole, setWhole] = useState(() => !bySwitch() || isReturning() || inBrowserStep());
   useEffect(() => {
     if (whole) return;
@@ -31,5 +41,5 @@ export function useRowsNow(total: number, first: number): number {
       if (idle) window.cancelIdleCallback?.(idle);
     };
   }, [whole]);
-  return whole ? total : Math.min(total, first);
+  return whole;
 }

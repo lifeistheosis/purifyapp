@@ -12143,7 +12143,8 @@ await section(82, async () => {
  * came in a second after their page, a saint's icon took 900 ms, and the tab being left stayed lit until the next
  * page was drawn. So: on the first frame of a page a reader has asked for, nothing in its sight is still coming in;
  * the tapped tab is lit, and the tapped card held, before the page is there; and two costs that came with every
- * switch stay away, the page's colour scheme taken out of the head and written back, and its code put in twice.
+ * switch stay away, the page's colour scheme taken out of the head and written back, and its code put in twice; and
+ * the computer's half of a page, which no app shows, is not drawn (276 of the 518 elements of Prayers were that).
  */
 await section(83, async () => {
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
@@ -12199,11 +12200,14 @@ await section(83, async () => {
     else must(got.held, `${name}: the card tapped is held until its page is there`);
     const cost = await page.evaluate(() => {
       const srcs = [...document.querySelectorAll("script[src]")].map((s) => s.getAttribute("src"));
-      return { scheme: !!window.__scheme?.isConnected, twice: srcs.filter((s, i) => srcs.indexOf(s) !== i), held: !!document.querySelector("a[data-going]") };
+      // What the apps never show at any width, counted with all it holds.
+      const never = [...document.querySelectorAll("[data-route-content] .native-md-hidden")].reduce((n, e) => n + 1 + e.querySelectorAll("*").length, 0);
+      return { scheme: !!window.__scheme?.isConnected, twice: srcs.filter((s, i) => srcs.indexOf(s) !== i), held: !!document.querySelector("a[data-going]"), never };
     });
     must(cost.scheme, `${name}: the colour scheme in the head was not taken out`);
     must(cost.twice.length === 0, `${name}: none of its code was put in twice (${cost.twice.length})`);
     must(!cost.held, `${name}: no link is left held`);
+    must(cost.never <= 12, `${name}: the computer's half of the page is not drawn (${cost.never} elements no app shows)`);
   }
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();

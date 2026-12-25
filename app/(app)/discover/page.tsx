@@ -9,6 +9,7 @@ import { getMessages, t } from "@/lib/i18n";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import { NONCE_HEADER } from "@/lib/security/headers";
 import { T } from "@/components/i18n/T";
+import { NotInApps } from "@/components/platform/NotInApps";
 
 export const metadata = {
   title: "Discover",
@@ -67,55 +68,57 @@ export default async function DiscoverPage() {
   return (
     <>
       <DiscoverMobile nonce={nonce} />
-      <div className="hidden md:contents native-md-hidden">
-        <section className="relative overflow-hidden bg-night min-h-[calc(100dvh-72px)] md:px-8 md:py-16">
-          {/* The front page hero's candle glow, in white, behind the heading. */}
-          <div
-            aria-hidden
-            className="page-halo pointer-events-none absolute inset-x-0 top-0 h-[560px]"
-            style={{
-              background:
-                "radial-gradient(ellipse 70% 60% at 20% 10%, rgba(255,255,255,0.05) 0%, transparent 65%)",
-            }}
-          />
-          <article className="relative mx-auto w-full max-w-[1240px] px-5 pt-6 pb-10 md:pt-6 md:pb-0">
-            {/* Hero */}
-            <header className="max-w-[780px]">
-              <Eyebrow>{t(m, "discover.eyebrow")}</Eyebrow>
-              <h1 className="mt-4 text-heading font-bold leading-[1.05] tracking-[-0.025em] text-paper md:text-display-sm lg:text-display">
-                {t(m, "discover.h1")}
-              </h1>
-              <p className="mt-6 max-w-[560px] font-sans text-ui leading-[1.6] text-paper/75 md:text-lede">
-                {t(m, "discover.subtitle")}
-              </p>
-            </header>
-
-            {/* The library's doors, the phone's own, side by side (2.0, his word
-                of 2026-11-28; components/discover/DoorTiles.tsx), where a row of
-                pills and cards with icons and no pictures stood. */}
-            <nav aria-label={t(m, "discover.eyebrow")} className="mt-12 md:mt-14">
-              <DoorTiles wide doors={discoverTiles()} />
-            </nav>
-
-            {/* Featured today: one topic and one council, rotating daily.
-                Picked on the device, not here: this tree ships into the
-                Android export, where a server component's answer to "what
-                day is it" is frozen at build time. */}
-            <FeaturedTodayDesktop
-              topics={featuredTopics}
-              councils={featuredCouncils}
-              heading={<T k="study.discover.featuredToday" />}
+      <NotInApps>
+        <div className="hidden md:contents native-md-hidden">
+          <section className="relative overflow-hidden bg-night min-h-[calc(100dvh-72px)] md:px-8 md:py-16">
+            {/* The front page hero's candle glow, in white, behind the heading. */}
+            <div
+              aria-hidden
+              className="page-halo pointer-events-none absolute inset-x-0 top-0 h-[560px]"
+              style={{
+                background:
+                  "radial-gradient(ellipse 70% 60% at 20% 10%, rgba(255,255,255,0.05) 0%, transparent 65%)",
+              }}
             />
+            <article className="relative mx-auto w-full max-w-[1240px] px-5 pt-6 pb-10 md:pt-6 md:pb-0">
+              {/* Hero */}
+              <header className="max-w-[780px]">
+                <Eyebrow>{t(m, "discover.eyebrow")}</Eyebrow>
+                <h1 className="mt-4 text-heading font-bold leading-[1.05] tracking-[-0.025em] text-paper md:text-display-sm lg:text-display">
+                  {t(m, "discover.h1")}
+                </h1>
+                <p className="mt-6 max-w-[560px] font-sans text-ui leading-[1.6] text-paper/75 md:text-lede">
+                  {t(m, "discover.subtitle")}
+                </p>
+              </header>
 
-            {/* Quiet colophon to close the page. */}
-            <p className="mt-20 text-center font-serif italic text-ui leading-[1.55] text-paper/55">
-              <T k="study.colophon1" />
-              <br />
-              <T k="study.colophon2" />
-            </p>
-          </article>
-        </section>
-      </div>
+              {/* The library's doors, the phone's own, side by side (2.0, his word
+                  of 2026-11-28; components/discover/DoorTiles.tsx), where a row of
+                  pills and cards with icons and no pictures stood. */}
+              <nav aria-label={t(m, "discover.eyebrow")} className="mt-12 md:mt-14">
+                <DoorTiles wide doors={discoverTiles()} />
+              </nav>
+
+              {/* Featured today: one topic and one council, rotating daily.
+                  Picked on the device, not here: this tree ships into the
+                  Android export, where a server component's answer to "what
+                  day is it" is frozen at build time. */}
+              <FeaturedTodayDesktop
+                topics={featuredTopics}
+                councils={featuredCouncils}
+                heading={<T k="study.discover.featuredToday" />}
+              />
+
+              {/* Quiet colophon to close the page. */}
+              <p className="mt-20 text-center font-serif italic text-ui leading-[1.55] text-paper/55">
+                <T k="study.colophon1" />
+                <br />
+                <T k="study.colophon2" />
+              </p>
+            </article>
+          </section>
+        </div>
+      </NotInApps>
     </>
   );
 }

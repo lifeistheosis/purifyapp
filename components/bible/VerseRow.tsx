@@ -51,6 +51,7 @@ import {
  isTouchContextMenu,
  type TapAt,
 } from "@/lib/bible/verseGesture";
+import { useIsNative } from "@/lib/platform/native";
 import { lastPageScrollAt, watchPageScroll } from "@/lib/ui/pageScroll";
 import { openVerseNote } from "@/lib/journal/openVerseNote";
 import { openFathers, railAnchor } from "@/lib/bible/fathersOpen";
@@ -171,6 +172,9 @@ export function VerseRow({
 }) {
   const { t, locale } = useTranslate();
   const router = useRouter();
+  // The computer's marks, which lead to the rail at the side, are the website's alone (components/platform/NotInApps.tsx):
+  // the apps have no rail, and drew them hidden, four elements to a verse.
+  const inApp = useIsNative();
  const ann = useVerseAnnotation(book, chapter, verse.n);
  // Anything on the verse highlighted: the whole of it, or some of its words.
  const marked = !!ann.highlighted || (ann.highlightedWords?.length ?? 0) > 0;
@@ -811,6 +815,7 @@ export function VerseRow({
  // The marker red is brighter than the accent token on purpose: the
  // token at this size fails WCAG AA contrast on the night surface.
  <span className="inline-flex items-baseline me-1.5 align-super">
+ {inApp ? null : (
  <a
  href={`#rail-v${verse.n}`}
  className="hidden lg:inline-flex native-md-hidden group/cmt items-baseline text-comment hover:text-comment-hover transition-colors"
@@ -831,6 +836,7 @@ export function VerseRow({
  />
  </span>
  </a>
+ )}
  <button
  type="button"
  onClick={(e) => {
@@ -1016,6 +1022,7 @@ export function VerseRow({
  // Matters now that whole works anchor at verse 1: the Hexaemeron on
  // Genesis 1:1, the psalm openings, the first tractates on John 1:1.
  <span className="inline-flex items-baseline ms-1.5 align-super">
+ {inApp ? null : (
  <a
  href={`#rail-v${verse.n}`}
  className="hit-44 hidden lg:inline-flex native-md-hidden text-comment hover:text-comment-hover transition-colors"
@@ -1028,6 +1035,7 @@ export function VerseRow({
  {...KEEP_RED}
  />
  </a>
+ )}
  <button
  type="button"
  onClick={(e) => {

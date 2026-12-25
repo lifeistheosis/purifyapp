@@ -16,6 +16,7 @@ import { DOOR, DOOR_COLS, DOOR_OFF, DOOR_ON, SLIM, SLIM_OFF, SLIM_ON, SLIM_TRACK
 import { cn } from "@/lib/cn";
 import type { SaintDoor, SaintTab } from "@/lib/saints/page";
 import { hashFor, tabFromHash } from "@/lib/ui/sectionTabs";
+import { useAfterOpening } from "@/lib/ui/useRowsNow";
 
 // On the server there is no layout to read (components/nav/ScrollResetBridge.tsx).
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -96,6 +97,7 @@ export function SaintDoors({
   const doorsRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const panelsRef = useRef<HTMLDivElement>(null);
+  const opened = useAfterOpening();
   const settle = useRef(false);
   const [pinned, setPinned] = useState(false);
   const slim = parts.length > 1;
@@ -235,7 +237,9 @@ export function SaintDoors({
             aria-labelledby={`saint-door-${id}`}
             hidden={id !== current}
           >
-            {panels[id]}
+            {/* A door that is shut is drawn once the page has opened: St John Chrysostom's shut doors were 595
+                elements, all drawn before his page could be seen (2.1; lib/ui/useRowsNow.ts). */}
+            {id === current || opened ? panels[id] : null}
           </div>
         ))}
       </div>

@@ -2,6 +2,7 @@ import { PrayersMobile } from "@/components/mobile/PrayersMobile";
 import { PrayersDesktop } from "@/components/prayers/PrayersDesktop";
 import { chantIndex } from "@/lib/chants/registry.server";
 import { chantShelf } from "@/lib/chants/shelf";
+import { NotInApps } from "@/components/platform/NotInApps";
 
 export const metadata = {
   title: "Prayer",
@@ -33,11 +34,13 @@ export default function PrayersPage() {
   return (
     <>
       <PrayersMobile chantCovers={chantCovers} />
-      <div className="hidden md:block native-md-hidden">
-        <section className="relative bg-night min-h-[calc(100dvh-72px)] md:py-8">
-          <PrayersDesktop chantCovers={chantCovers} />
-        </section>
-      </div>
+      <NotInApps>
+        <div className="hidden md:block native-md-hidden">
+          <section className="relative bg-night min-h-[calc(100dvh-72px)] md:py-8">
+            <PrayersDesktop chantCovers={chantCovers} />
+          </section>
+        </div>
+      </NotInApps>
     </>
   );
 }

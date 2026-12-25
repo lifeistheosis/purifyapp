@@ -5,6 +5,7 @@ import { AccountAuthGate } from "@/components/account/AccountAuthGate";
 import { AccountTopBar } from "@/components/account/AccountTopBar";
 import { T } from "@/components/i18n/T";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+import { NotInApps } from "@/components/platform/NotInApps";
 
 /**
  * Layout for the signed-in account sub-routes:
@@ -39,21 +40,23 @@ export default function SignedAccountLayout({
       <section className="px-5 md:px-8 py-6 md:py-14 bg-night min-h-[calc(100dvh-72px)]">
         <article className="mx-auto max-w-[820px] w-full">
           <AccountAuthGate>
-            <div className="hidden md:block native-md-hidden" data-account-dashboard="">
-              <div className="mb-6 flex items-center justify-between gap-4">
-                <p className="font-sans text-caption font-semibold text-paper/55">
-                  <T k="nav.yourAccount" />
-                </p>
-                <Link
-                  href="/account"
-                  className="inline-flex items-center gap-1 font-sans text-caption text-paper/45 hover:text-paper transition-colors"
-                >
-                  <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
-                  <T k="ui.backToChooser" />
-                </Link>
+            <NotInApps>
+              <div className="hidden md:block native-md-hidden" data-account-dashboard="">
+                <div className="mb-6 flex items-center justify-between gap-4">
+                  <p className="font-sans text-caption font-semibold text-paper/55">
+                    <T k="nav.yourAccount" />
+                  </p>
+                  <Link
+                    href="/account"
+                    className="inline-flex items-center gap-1 font-sans text-caption text-paper/45 hover:text-paper transition-colors"
+                  >
+                    <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
+                    <T k="ui.backToChooser" />
+                  </Link>
+                </div>
+                <AccountTabs />
               </div>
-              <AccountTabs />
-            </div>
+            </NotInApps>
             {children}
           </AccountAuthGate>
         </article>

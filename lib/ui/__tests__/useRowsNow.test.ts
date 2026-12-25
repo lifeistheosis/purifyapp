@@ -52,6 +52,12 @@ describe("the rows drawn as a page opens", () => {
     expect(d.sets).toEqual([true]);
   });
 
+  it("a saint's shut doors are drawn once his page has opened, and a door that is open with it", () => {
+    const doors = read("components/saints/SaintDoors.tsx");
+    expect(doors).toContain("const opened = useAfterOpening();");
+    expect(doors).toContain("{id === current || opened ? panels[id] : null}");
+  });
+
   it("Saints' rows are drawn so, with the room of the rest held", () => {
     const row = read("components/saints/SaintRow.tsx");
     expect(row).toContain("const now = useRowsNow(saints.length, FIRST_ROWS);");
