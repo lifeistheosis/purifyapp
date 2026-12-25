@@ -23,8 +23,31 @@ export function isStaleBuildError(error: unknown): boolean {
   const { name, message } = error as { name?: unknown; message?: unknown };
   if (name === "ChunkLoadError") return true;
   const text = typeof message === "string" ? message : "";
-  return /Loading (CSS )?chunk \S+ failed|Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(text);
+  if (/Loading (CSS )?chunk \S+ failed|Failed to load chunk|Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(text)) return true;
+  return isMixedBuildError(error);
 }
+
+/** Whether an error is one build's part calling into another's (SKEW, below). */
+export function isMixedBuildError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const { message } = error as { message?: unknown };
+  return typeof message === "string" && SKEW.test(message.trim());
+}
+
+// Turbopack's own wording for a part that did not come ("Failed to load
+// chunk /_next/static/chunks/x.js?dpl=<an older deploy>") was not in the list
+// above until readers' errors of 2026-12-01 to 2026-12-08 showed it, so those
+// screens showed the wall and were reported.
+//
+// A part from one build calling into a part from another: the minified call
+// "(0 , E.u)(...)" finds no "u" because the two builds named their exports
+// differently ("(0 , E.u) is not a function"). Seen only on the website, only
+// from tabs older than the newest of many deploys a day, on screens with
+// nothing in common (/saints, /account, /prayers/today, /calendar), and never
+// in the apps, which carry one build each and cannot mix: so it is the same
+// silent drop, and loading the page afresh mends it. A real fault of this
+// shape fails again after the reload, and is then shown and reported.
+const SKEW = /^\(0\s*,\s*[\w$]+\.[\w$]+\) is not a function$/;
 
 /** How long after one reload another for the same page is held back. */
 export const RELOAD_WINDOW_MS = 60_000;

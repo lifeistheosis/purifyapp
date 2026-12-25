@@ -2,7 +2,9 @@
 
 import { useEffect } from "react";
 
+import { isNoise } from "@/lib/errors/noise";
 import { reportError } from "@/lib/errors/report";
+import { claimStaleReloadInPlace } from "@/lib/errors/staleReload";
 
 /**
  * The errors list's ears on every screen (admin item A10, lib/errors/report.ts):
@@ -10,29 +12,38 @@ import { reportError } from "@/lib/errors/report";
  * reported once, the same way the error boundaries and the API calls report
  * theirs. Mounted once, in the root frame.
  *
- * Left out, because they say nothing a reader met: the browser's
- * "ResizeObserver loop" notice, a cross-origin script's bare "Script error.",
- * and a request the page itself cancelled (AbortError) on its way elsewhere.
+ * Left out, because they say nothing a reader met: the kinds lib/errors/noise.ts
+ * names (an aborted View Transition, a wallet extension, a link scanner, a
+ * dropped connection, the browser's "ResizeObserver loop" notice, a
+ * cross-origin script's bare "Script error.", a cancelled request). A part of
+ * the website's code that did not come after a silent drop loads the page
+ * again, as the error screen does (lib/errors/staleReload.ts), and is reported
+ * only when the reload is held back: twice in a minute, with no signal, or
+ * while a field on the page holds words.
  */
 export function noise(message: string | undefined, name?: string): boolean {
-  if (name === "AbortError") return true;
-  if (!message) return false;
-  return /^ResizeObserver loop/.test(message) || message === "Script error." || message === "Script error";
+  return isNoise({ message, name });
+}
+
+function heard(error: Error | null, message: string | undefined): void {
+  if (noise(error?.message ?? message, error?.name)) return;
+  const stale = error ?? (message ? new Error(message) : null);
+  if (stale && claimStaleReloadInPlace(stale)) {
+    window.location.reload();
+    return;
+  }
+  reportError({ source: "screen", message: error ?? message });
 }
 
 export function ErrorReportBridge() {
   useEffect(() => {
     const onError = (e: ErrorEvent) => {
-      const error = e.error instanceof Error ? e.error : null;
-      if (noise(error?.message ?? e.message, error?.name)) return;
-      reportError({ source: "screen", message: error ?? e.message });
+      heard(e.error instanceof Error ? e.error : null, e.message);
     };
     const onRejection = (e: PromiseRejectionEvent) => {
       const reason: unknown = e.reason;
       const error = reason instanceof Error ? reason : null;
-      const message = error ? error.message : typeof reason === "string" ? reason : undefined;
-      if (noise(message, error?.name)) return;
-      reportError({ source: "screen", message: error ?? message });
+      heard(error, error ? error.message : typeof reason === "string" ? reason : undefined);
     };
     window.addEventListener("error", onError);
     window.addEventListener("unhandledrejection", onRejection);

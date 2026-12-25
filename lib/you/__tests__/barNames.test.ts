@@ -50,7 +50,7 @@ describe("the bar over a page's picture", () => {
   it("is told by one observer, at the two edges, and by nothing while scrolling", () => {
     expect(hook.match(/new IntersectionObserver\(/g)).toHaveLength(1);
     // 0 for the picture leaving, 1 for the words no longer whole under the bar.
-    expect(hook).toContain("{ rootMargin: `-${top}px 0px 0px 0px`, threshold: [0, 1] }");
+    expect(hook).toContain("{ rootMargin: topInset(top), threshold: [0, 1] }");
     expect(hook).toMatch(/io\.observe\(el\);\s*if \(first\) io\.observe\(first\);/);
     expect(hook).not.toMatch(/addEventListener\("scroll"|requestAnimationFrame|setInterval/);
     // Taken back with the page, and solid where there is no way to know.

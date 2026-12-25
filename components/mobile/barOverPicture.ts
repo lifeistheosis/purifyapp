@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, type RefObject } from "react";
+import { topInset } from "@/lib/ui/rootMargin";
 
 /**
  * The attribute on <html> that turns the tab bar solid again once a page's
@@ -81,7 +82,7 @@ export function watchBarOverPicture(el: HTMLElement | null, first: HTMLElement |
       solid(gone || reached);
     },
     // 0 for the picture leaving, 1 for the words no longer whole in sight.
-    { rootMargin: `-${top}px 0px 0px 0px`, threshold: [0, 1] },
+    { rootMargin: topInset(top), threshold: [0, 1] },
   );
   io.observe(el);
   if (first) io.observe(first);

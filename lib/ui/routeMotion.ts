@@ -74,6 +74,8 @@ export const RETURN_HOLD_MS = 200;
  */
 export const SETTLE_MS = 360;
 
+import { pageShown, quiet } from "./viewTransition";
+
 type Transition = { finished: Promise<unknown>; ready: Promise<unknown>; skipTransition: () => void };
 type MovingDocument = Document & { startViewTransition?: (update: () => unknown) => Transition };
 
@@ -254,6 +256,8 @@ export function canMove(): boolean {
   if (typeof document === "undefined") return false;
   if (inBrowserStep()) return false;
   if (typeof (document as MovingDocument).startViewTransition !== "function") return false;
+  // Never while the page is in the background: the browser aborts it (lib/ui/viewTransition.ts).
+  if (!pageShown()) return false;
   const { dataset } = document.documentElement;
   return dataset.motion !== "reduce" && dataset.tourOn === undefined;
 }
@@ -333,8 +337,8 @@ export function returnBy(step: () => void): void {
     // The step is taken even if the browser never ran the update at all.
     take();
   };
+  quiet(transition);
   transition.finished.then(end, end);
-  transition.ready.then(undefined, () => {});
 }
 
 /**

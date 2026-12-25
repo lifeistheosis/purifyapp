@@ -18,6 +18,7 @@ import { WebOnly } from "@/components/platform/PlatformGate";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import type { LocaleCode } from "@/lib/i18n/locales";
 import { textDir } from "@/lib/i18n/textDir";
+import { topInset } from "@/lib/ui/rootMargin";
 
 /**
  * Compact 48px header for mobile-only surfaces (the Bible reader, a saint's
@@ -196,7 +197,7 @@ export function MobileTopBar({
     let reached = first ? first.getBoundingClientRect().top < foot() : true;
     mark("data-revealed", gone);
     mark("data-solid", gone || reached);
-    const margin = { rootMargin: `-${Math.round(foot())}px 0px 0px 0px` };
+    const margin = { rootMargin: topInset(foot()) };
     const io = new IntersectionObserver(
       ([entry]) => {
         const top = entry.rootBounds?.top ?? 0;

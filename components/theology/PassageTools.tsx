@@ -8,10 +8,11 @@ import { plainPictureUrl } from "@/lib/media/streamed";
 import { portraitLook, type Look } from "@/lib/share/verseCard";
 import { medallionName, type DeckPassage } from "@/lib/theology/page";
 import { SAINT_FACES, coverFile } from "@/lib/today/saintFaces";
+import { exported } from "@/lib/errors/exported";
 
 // Loaded on the tap of Share, as the verse card loads it: a page carries no
 // canvas for a reader who never shares.
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
+const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
 
 /**
  * What every passage of a study carries (1.8, round 3 r3-13): "every quote

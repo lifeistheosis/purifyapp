@@ -49,6 +49,7 @@ import { prefersReducedMotion } from "@/lib/ui/motion";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
 import { useKeyboardUp, useVisibleFrame } from "@/lib/ui/viewport";
 import { useCoversVersion } from "@/lib/readAloud/useCovers";
+import { topInset } from "@/lib/ui/rootMargin";
 
 /**
  * Making a post in Community, a page of its own (1.8): the owner's pick of
@@ -290,7 +291,7 @@ export function ComposePage({
         const top = entry.rootBounds?.top ?? root.getBoundingClientRect().top + edge;
         setFolded(!entry.isIntersecting && entry.boundingClientRect.bottom <= top + 1);
       },
-      { root, rootMargin: `-${edge}px 0px 0px 0px`, threshold: 0 },
+      { root, rootMargin: topInset(edge), threshold: 0 },
     );
     io.observe(doors);
     return () => io.disconnect();

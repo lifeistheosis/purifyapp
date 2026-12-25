@@ -16,6 +16,7 @@ import { DOOR, DOOR_COLS, DOOR_OFF, DOOR_ON, SLIM, SLIM_OFF, SLIM_ON, SLIM_TRACK
 import { cn } from "@/lib/cn";
 import type { SaintDoor, SaintTab } from "@/lib/saints/page";
 import { hashFor, tabFromHash } from "@/lib/ui/sectionTabs";
+import { topInset } from "@/lib/ui/rootMargin";
 import { useAfterOpening } from "@/lib/ui/useRowsNow";
 
 // On the server there is no layout to read (components/nav/ScrollResetBridge.tsx).
@@ -120,7 +121,7 @@ export function SaintDoors({
           const edge = entry.rootBounds?.top ?? top;
           setPinned(!entry.isIntersecting && entry.boundingClientRect.bottom <= edge + 1);
         },
-        { rootMargin: `-${top}px 0px 0px 0px`, threshold: 0 },
+        { rootMargin: topInset(top), threshold: 0 },
       );
       io.observe(doorsEl);
     };

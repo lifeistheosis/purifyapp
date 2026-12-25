@@ -44,6 +44,7 @@ import { flushSync } from "react-dom";
 
 import { canGlide, glide } from "./glide";
 import { canMove, isReturning, untilSettled } from "./routeMotion";
+import { quiet } from "./viewTransition";
 
 /** On <html> for the length of a change inside a page; app/globals.css times the pictures by it. */
 export const IN_PAGE_ATTR = "data-in-page";
@@ -308,7 +309,7 @@ function picture(update: () => unknown, parts: MoveParts, fallback: () => void):
     fallback();
     return;
   }
-  transition.ready.then(undefined, () => {});
+  quiet(transition);
   ending = transition.finished.then(undress, undress);
 }
 

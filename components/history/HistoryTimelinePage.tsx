@@ -68,6 +68,7 @@ import { EventPeekSheet } from "./EventPeekSheet";
 import { HistorySearchInline } from "./HistorySearch";
 import { TimelineCore } from "./TimelineCore";
 import { ActiveFilterChips, TimelineFilters } from "./TimelineFilters";
+import { topInset } from "@/lib/ui/rootMargin";
 import { useIsPhoneWidth } from "@/lib/ui/viewport";
 
 const ALL_EVENTS = publishedEvents();
@@ -229,7 +230,7 @@ export function HistoryTimelinePage({ lead }: { lead?: ReactNode }) {
       },
       // The top of the root pushed down to the line, so the first row in
       // document order that still crosses it is the reader's place.
-      { rootMargin: `-${Math.round(line)}px 0px 0px 0px`, threshold: 0 },
+      { rootMargin: topInset(line), threshold: 0 },
     );
     for (const row of rows) observer.observe(row);
 

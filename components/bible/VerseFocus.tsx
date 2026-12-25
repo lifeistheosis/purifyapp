@@ -28,8 +28,9 @@ import { softTick } from "@/lib/ui/softTick";
 
 import { HighlightNamesSheet } from "./HighlightNamesSheet";
 import { HighlightPicker } from "./HighlightPicker";
+import { exported } from "@/lib/errors/exported";
 
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
+const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
 
 /** Study's mark: two Greek letters, the same in every language (not a word to translate). */
 const GREEK_MARK = "αβ";

@@ -44,7 +44,7 @@ describe("a palette lands whole", () => {
       /const begin = \(how: "pictured" \| "instant"\) => \{\s*const mine = \+\+switchTurn\.current;\s*el\.setAttribute\(SWITCH_ATTR, how\);\s*return \{ mine, landed: \(\) => \(switchTurn\.current === mine \? el\.removeAttribute\(SWITCH_ATTR\) : undefined\) \};\s*\};/,
     );
     // Pictured: said before the first picture is taken, ended when the cross-fade is over.
-    expect(controller).toMatch(/const \{ mine, landed \} = begin\("pictured"\);\s*const fade = moving\.startViewTransition\(wear\);/);
+    expect(controller).toMatch(/const \{ mine, landed \} = begin\("pictured"\);\s*(?:\/\/[^\n]*\s*)?const fade = quiet\(moving\.startViewTransition\(wear\)\);/);
     expect(controller).toContain("fade.finished.then(landed, landed);");
     // At once: said around the change, ended once it has been painted.
     expect(controller).toMatch(/const atOnce = \(\) => \{\s*const \{ landed \} = begin\("instant"\);\s*wear\(\);\s*afterPaint\(landed\);\s*\};/);

@@ -10,9 +10,10 @@ import { Book } from "@/components/ui/icons/Book";
 import { Share } from "@/components/ui/icons/Share";
 import type { ShownCite } from "@/lib/citations/cite";
 import type { QuoteSubject } from "@/lib/share/verseCard";
+import { exported } from "@/lib/errors/exported";
 
 // Loaded on the tap: a council's page carries no canvas for a reader who never shares.
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
+const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
 
 /** The marks the line is set in, by their codes: the councils' files hold no curly quote as a character (lib/councils/__tests__/pages.test.ts). */
 const OPEN = String.fromCharCode(0x201c);

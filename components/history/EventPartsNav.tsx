@@ -30,6 +30,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
 import { partJumpTop } from "@/lib/history/scroll";
 import { scrollBehavior } from "@/lib/ui/motion";
+import { insets } from "@/lib/ui/rootMargin";
 
 export type EventPart = { id: string; labelKey: string };
 
@@ -55,7 +56,7 @@ export function EventPartsNav({ parts }: { parts: EventPart[] }) {
           if (entry.isIntersecting) setCurrent((entry.target as HTMLElement).id);
         }
       },
-      { rootMargin: `-${line}px 0px -${Math.max(0, window.innerHeight - line - 1)}px 0px`, threshold: 0 },
+      { rootMargin: insets(line, window.innerHeight - line - 1), threshold: 0 },
     );
     for (const s of sections) observer.observe(s);
     return () => observer.disconnect();

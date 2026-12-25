@@ -37,6 +37,7 @@ import { useEffect, useLayoutEffect } from "react";
 
 import { isDesktopApp } from "@/lib/desktop/bridge";
 import { DESKTOP_HOME } from "@/lib/desktop/homeRedirect";
+import { exported } from "@/lib/errors/exported";
 import { isOnboarded, onboardedBefore, readResumeStage } from "@/lib/onboarding/state";
 import { accountHeard } from "@/lib/library/newMarks";
 import { isTesting } from "@/lib/onboarding/testing";
@@ -56,7 +57,7 @@ import { whatsNewUnseen } from "@/lib/whatsNew/version";
 // (as components/nav/ScrollResetBridge.tsx does).
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-const loadLayer = () => import("./TourLayer").then((m) => m.TourLayer);
+const loadLayer = () => import("./TourLayer").then((m) => exported(m, "TourLayer"));
 const TourLayer = dynamic(loadLayer, { ssr: false });
 
 /** After the home screen comes up, before the title page: Today's own entrance first. */

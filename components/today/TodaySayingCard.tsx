@@ -46,9 +46,10 @@ import { isNativeClient } from "@/lib/platform/native";
 import { sayingFace } from "@/lib/today/saintFaces";
 
 import { SpeakerBand } from "./SpeakerBand";
+import { exported } from "@/lib/errors/exported";
 
 // Loaded on the tap, as the verse's and the saint's are: Today carries no canvas for a reader who never shares.
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
+const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
 
 export function TodaySayingCard({ saying }: { saying: Saying }) {
   const { t, locale } = useTranslate();

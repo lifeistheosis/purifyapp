@@ -9,10 +9,11 @@ import { Play } from "@/components/ui/icons/Play";
 import { DOOR_ASPECT, stillView } from "@/lib/councils/atlas";
 import type { MapItem, MapPlace, MapStep } from "@/lib/councils/map";
 import { prefersReducedMotion } from "@/lib/ui/motion";
+import { exported } from "@/lib/errors/exported";
 
 /** The atlas's script comes when it is first wanted, not with the page. */
 const loadAtlas = () => import("./MapAtlas");
-const MapAtlas = dynamic(() => loadAtlas().then((m) => m.MapAtlas), { ssr: false });
+const MapAtlas = dynamic(() => loadAtlas().then((m) => exported(m, "MapAtlas")), { ssr: false });
 
 /**
  * A step's page opened from the atlas, so that coming back to this page

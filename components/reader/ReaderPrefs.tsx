@@ -16,6 +16,7 @@ import { usePlusReadingModes } from "@/components/reader/usePlusReadingModes";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { BIBLE_START_SIZE, sizeShown, storedSize } from "@/lib/reader/textSize";
 import { passTonight } from "@/lib/reader/vespers";
+import { pageShown, quiet } from "@/lib/ui/viewTransition";
 
 // The Bible's size for a reader who has never chosen one (1.8): Large. The
 // rule is lib/reader/textSize.ts's; the Bible's readers and its settings
@@ -684,8 +685,8 @@ export function ReadingModeController() {
     };
     const doc = document as Doc;
     const apply = () => holdPlace(() => el.classList.toggle("reader-focus", focus));
-    if (changed && typeof doc.startViewTransition === "function") {
-      doc.startViewTransition(apply).ready.catch(() => {});
+    if (changed && typeof doc.startViewTransition === "function" && pageShown()) {
+      quiet(doc.startViewTransition(apply));
     } else if (changed) {
       apply();
     } else {

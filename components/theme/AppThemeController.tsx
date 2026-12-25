@@ -35,6 +35,7 @@ import { wearsDefaultPalette } from "@/lib/reader/frontPage";
 import { HALF_IN_MS, SWITCH_ATTR } from "@/lib/reader/themeSwitch";
 import { clearPass, keepWindow, nightHolds, nightNow, passHolds, readWindow, vespersOn, vespersTheme } from "@/lib/reader/vespers";
 import { canMove } from "@/lib/ui/routeMotion";
+import { quiet } from "@/lib/ui/viewTransition";
 
 /** The longest the controller sleeps before it looks at the night again. */
 const LOOK_AGAIN_MS = 6 * 3_600_000;
@@ -188,7 +189,7 @@ export function AppThemeController() {
         const moving = document as Document & { startViewTransition: (update: () => void) => { ready: Promise<unknown>; finished: Promise<unknown> } };
         const { mine, landed } = begin("pictured");
         // A skipped transition still runs the update; only its promises are refused.
-        const fade = moving.startViewTransition(wear);
+        const fade = quiet(moving.startViewTransition(wear));
         // Half in, the status bar's strip changes with the page (components/native/statusBar.ts).
         fade.ready
           .then(() => {

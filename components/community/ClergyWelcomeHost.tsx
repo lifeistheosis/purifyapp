@@ -10,6 +10,7 @@ import { ASK_HASH } from "@/lib/community/halves";
 import { getInbox, inboxReadFor, markClergyWelcomed, useInbox } from "@/lib/community/inbox";
 import { isDesktopApp } from "@/lib/desktop/bridge";
 import { DESKTOP_HOME } from "@/lib/desktop/homeRedirect";
+import { exported } from "@/lib/errors/exported";
 import { isOnboarded, readResumeStage } from "@/lib/onboarding/state";
 import { fetchMyProfile } from "@/lib/profile/client";
 import type { ClergyMark } from "@/lib/profile/clergy";
@@ -35,7 +36,7 @@ import { getTourState } from "@/lib/whatsNew/tourStore";
  * News that comes while they are in the middle of a page waits for the next one. Closing it, in any way, is having
  * read it; left open and the app closed, it is there again the next time.
  */
-const ClergyWelcome = dynamic(() => import("./ClergyWelcome").then((m) => m.ClergyWelcome), { ssr: false });
+const ClergyWelcome = dynamic(() => import("./ClergyWelcome").then((m) => exported(m, "ClergyWelcome")), { ssr: false });
 
 /** After the page comes up: its own entrance first. */
 const SETTLE_MS = 1200;

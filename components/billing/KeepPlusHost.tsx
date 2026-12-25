@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getClientPlan } from "@/lib/entitlements/client";
 import { keepPlusAsk, keepPlusAskedKey, keepPlusMayOpenOn } from "@/lib/entitlements/keepPlus";
 import { cachedPremiumTier } from "@/lib/entitlements/usePremiumTier";
+import { exported } from "@/lib/errors/exported";
 import { OVER_THE_PAGE } from "@/lib/ui/inPageMove";
 import { isOverlayOpen } from "@/lib/ui/overlay";
 import { isRouteExiting } from "@/lib/ui/routeTransition";
@@ -21,7 +22,7 @@ import { getTourState } from "@/lib/whatsNew/tourStore";
  * It waits for the page to settle and never stands over something: a sheet, the tour, the app's opening. Closing it in
  * any way is an answer, and it is not asked again.
  */
-const KeepPlus = dynamic(() => import("./KeepPlus").then((m) => m.KeepPlus), { ssr: false });
+const KeepPlus = dynamic(() => import("./KeepPlus").then((m) => exported(m, "KeepPlus")), { ssr: false });
 
 /** After the page comes up: its own entrance first. */
 const SETTLE_MS = 1600;

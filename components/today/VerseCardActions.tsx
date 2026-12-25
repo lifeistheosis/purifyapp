@@ -19,12 +19,13 @@ import { machineCopyText, type MachineShown } from "@/lib/today/machineVerse";
 import { useVerseListen } from "@/lib/today/verseListen";
 import { getBook } from "@/lib/bible/books";
 import type { PictureWords } from "@/lib/share/verseCard";
+import { exported } from "@/lib/errors/exported";
 
 /**
  * The verse picture's sheet, loaded on the first tap of Share: Today does not
  * carry a canvas for a reader who never shares.
  */
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
+const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
 
 /** A round action, as the owner's pick B of round 10 draws them: a ring on a breath of white. */
 const ROUND =

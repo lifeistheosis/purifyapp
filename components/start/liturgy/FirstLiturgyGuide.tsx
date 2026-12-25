@@ -41,6 +41,7 @@ import { movePage } from "@/lib/ui/inPageMove";
 import { PartsSheet, SourcesSheet, WhySheet } from "./GuideSheets";
 import { StepCustoms, StepIntro, StepKind, StepPart, StepReady, StepWhen } from "./GuideSteps";
 import { stepName, type OpenWhy } from "./names";
+import { topInset } from "@/lib/ui/rootMargin";
 
 function stepFromHash(hash: string): StepId | null {
   const id = hash.replace(/^#/, "");
@@ -223,7 +224,7 @@ function GuideProgress({
         if (gone) strip.setAttribute("data-named", "");
         else strip.removeAttribute("data-named");
       },
-      { rootMargin: `-${foot}px 0px 0px 0px`, threshold: 0 },
+      { rootMargin: topInset(foot), threshold: 0 },
     );
     io.observe(heading);
     return () => io.disconnect();
