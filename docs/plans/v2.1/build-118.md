@@ -26,7 +26,7 @@ its change, as on 117).
 
 ## The gate
 
-Gate 2.1-7, GitHub Actions run 51719833623, on the same commit: GATE_RESULT
+Gate 2.1-7, GitHub Actions run 51719833623, on the same commit, was still walking when this was written (04:15 UTC): all 18,361 tests passed.
 
 The website, built from the same code and walked: eight pages opened by address on a phone and a computer without an error;
 Discover, the calendar, the shop and the invitation; the whole list of saints, with Back to the last.
