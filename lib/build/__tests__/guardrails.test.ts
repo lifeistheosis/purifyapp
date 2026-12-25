@@ -5,6 +5,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { isRules, RULES_TEST } from "@/scripts/push-guard.mjs";
+
 const ROOT = process.cwd();
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p), "utf8");
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
@@ -110,6 +112,12 @@ describe("the rules a chat loads", () => {
       expect(read("docs/roles/README.md"), f).toContain(`\`${f}\``);
       expect(words(read(`docs/roles/${f}`)), `${f}: what is open belongs in docs/NOW.md`).toBeLessThanOrEqual(200);
     }
+  });
+
+  it("are watched at every push, one of docs alone included: no page this test holds is left out", () => {
+    expect(fs.existsSync(path.join(ROOT, RULES_TEST))).toBe(true);
+    const held = [...ALL, ...STRICT.map(([file]) => file), "docs/NOW.md", ".claude/settings.json", "docs/roles/README.md", "docs/history/guardrails/README.md"];
+    for (const f of held) expect(isRules(f), f).toBe(true);
   });
 
   it("nobody goes around the push guard: the way is closed, not only forbidden", () => {
