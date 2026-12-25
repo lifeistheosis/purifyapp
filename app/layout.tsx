@@ -97,8 +97,7 @@ const APP_METADATA: Metadata = {
 export const metadata: Metadata = IS_STATIC_EXPORT ? APP_METADATA : WEBSITE_METADATA;
 
 export const viewport: Viewport = {
- themeColor: "#101013",
- colorScheme: "dark",
+ // The colour scheme and the browser's bar colour are not here: they are in the layout's own <head>, below.
  // viewport-fit=cover lets the page extend under iOS notch / home-indicator,
  // and the new safe-area utilities in globals.css (.safe-pb / .safe-bottom)
  // keep the bottom tab bar from sitting under the home indicator on phones.
@@ -152,6 +151,16 @@ export default async function RootLayout({
  // (the faces' variables are on :root, from app/fonts/google/faces.css)
  className="h-full antialiased"
  >
+ {/* Said once for the whole app, and never taken back. In `viewport` above these two belong to a page, so every page
+     switch took them out of the head and wrote them again a moment later, and each time the whole document was styled
+     anew: light for that moment, then dark. On build 116, slowed four times, that was 1,035 of the 1,524 ms from the
+     tap on "next chapter" to the chapter, and it set 1,109 words of John 1 fading from their colour to the same colour
+     (his word, 2026-12-24: "the app feels clunky in regards to things loading in and pages opening up").
+     lib/ui/__tests__/pageSwitchCost.test.ts holds them here; scripts/first-open.mjs measures it. */}
+ <head>
+ <meta name="color-scheme" content="dark" />
+ <meta name="theme-color" content="#101013" />
+ </head>
  <body className="min-h-full flex flex-col">
  {/* Every pre-paint script carries suppressHydrationWarning: browsers hide a
      nonce from the page once it has been checked, so React reads nonce=""

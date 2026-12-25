@@ -1,10 +1,11 @@
 "use client";
 
-import { Suspense, ViewTransition, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Component, Suspense, ViewTransition, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { noteOpening, openingWritten } from "@/lib/nav/addressOpening";
+import { letGoOfTap } from "@/lib/nav/letGoOfTap";
 import { noteWayRoute, noteWayTap } from "@/lib/nav/readerWay";
 import { isNativeClient } from "@/lib/platform/native";
 import { overlayOwnsBack } from "@/lib/platform/useAndroidBack";
@@ -15,6 +16,22 @@ import { endRouteExit } from "@/lib/ui/routeTransition";
 // On the server there is no layout to read and useLayoutEffect only warns
 // (the same choice components/nav/ScrollResetBridge.tsx makes).
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+/**
+ * The tapped link lets go of the focus as its page is about to go (lib/nav/letGoOfTap.ts, which says why). A class,
+ * for the one moment React gives a component between the new page being ready and the old one being taken out.
+ */
+class LetGoOfTap extends Component<{ page: string }> {
+  getSnapshotBeforeUpdate(before: { page: string }) {
+    if (before.page !== this.props.page) letGoOfTap();
+    return null;
+  }
+  // React asks for this one beside the one above.
+  componentDidUpdate() {}
+  render() {
+    return null;
+  }
+}
 
 /**
  * Every page switch moves (1.9, build 89 note 4). The why, and the two ways
@@ -218,6 +235,7 @@ export function RouteTransition() {
 
   return (
     <>
+      <LetGoOfTap page={pathname} />
       <ViewTransition default="none" update={changing && canMove() ? "route-mark" : "none"}>
         <span aria-hidden data-route-mark={pathname} className="route-mark" />
       </ViewTransition>
@@ -285,10 +303,16 @@ function QueryRoute({ pathname, queryRef }: { pathname: string; queryRef: RefObj
   // stands from the first draw, so no other way had one). So the boundary is
   // put in only where the screen can move.
   const mark = <span aria-hidden data-route-mark={page} className="route-mark" />;
-  if (!canMove()) return mark;
   return (
-    <ViewTransition default="none" update={changing && canMove() ? "route-mark" : "none"}>
-      {mark}
-    </ViewTransition>
+    <>
+      <LetGoOfTap page={page} />
+      {canMove() ? (
+        <ViewTransition default="none" update={changing && canMove() ? "route-mark" : "none"}>
+          {mark}
+        </ViewTransition>
+      ) : (
+        mark
+      )}
+    </>
   );
 }
