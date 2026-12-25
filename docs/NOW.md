@@ -41,7 +41,7 @@ Older things that waited on him, to be asked again when their section starts: `d
 
 - **Website:** main `c7999b53c`, version 2.0, with the free week of Plus and its letter. The way back for the week: `select public.end_plus_weeks('christmas-2026');`
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
-- **Ready for the next push:** nothing waiting outside 2.1.
+- **Ready for the next push,** at his yes: the names at the top of the admin's Traffic, which run into each other on a phone (`docs/plans/v2.1/traffic-phone/tab-names.patch`).
 
 ## After January 1
 

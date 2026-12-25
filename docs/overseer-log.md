@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-25
 
+- 23:06 · Admin · Broken on the live site: on a phone, the seven names at the top of Traffic run into each other. The fix and its test are saved (`docs/plans/v2.1/traffic-phone/tab-names.patch`, 8f926703) for the next website push, at his yes. The drawing of Traffic goes on. It also saw that his own marked picture of Traffic (6 December) showed that day's visits: the overseer covered the numbers here, and looked through the 43 other admin pictures, all drawn on made-up numbers. The old copy stays on main until the next push, and in the history until the repository goes private.
 - 22:56 · Ven, in the old chat · "vertical line bug here", and a glow round the circle and line of every chat that is on. Both on his page.
 - 22:56 · Overseer · A fresh chat took over from "v2.1", at his yes of the same day. His page is published from it, so his comments and answers wake it; no answer was tapped yet. The seven sections are at work.
 - 22:43 · Ven · "just add a button to open the image up full screen", with a cross, and yes, maybe and no. Done on his page.
