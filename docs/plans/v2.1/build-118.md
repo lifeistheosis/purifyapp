@@ -26,7 +26,10 @@ its change, as on 117).
 
 ## The gate
 
-Gate 2.1-7, GitHub Actions run 51719833623, on the same commit, was still walking when this was written (04:15 UTC): all 18,361 tests passed.
+Gate 2.1-7, GitHub Actions run 51719833623, on the same commit, whole and read line by line on 2026-12-25 at 05:16 UTC. **Passed**:
+5,873 taps in English and Arabic, none failed; all 18,361 tests; every screen measured clean on the dark palettes and on Light;
+the tabs with a chant playing, twenty of twenty (117: sixteen). What is left is known, line for line, or passes here each time:
+`docs/handoffs/gate-2.1-5-walks/FINDINGS.md`.
 
 The website, built from the same code and walked: eight pages opened by address on a phone and a computer without an error;
 Discover, the calendar, the shop and the invitation; the whole list of saints, with Back to the last.

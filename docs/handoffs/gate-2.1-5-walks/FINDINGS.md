@@ -95,3 +95,20 @@ Run 51699452209 (`gate/2.1-6`, the tree `e4eafec76`), stopped after 64 steps, an
   here each time.
 - **The walk's known lines**, word for word 116's: Pentecost at its head, Genesis 1's first verse, the fragment's highlight,
   the Bible's name in Arabic at 360px, and the step that reads a folder GitHub does not have.
+
+## Build 118: gate 2.1-7, whole
+
+Run 51719833623 (`gate/2.1-7`, the tree `16071a6ed`, build 118's):
+
+- **Taps**: 5,873 controls in English and Arabic, none failed. **Tests**: 18,361 passed, none failed. **Measured**: every screen
+  clean in both languages, on the dark palettes and on Light.
+- **With a chant playing**: 20 of 20, where 117 had 16. With an ambience sound alone, 19: leaving the Bible, the reader's pill
+  turned into the bar a frame late on GitHub's machine; 20 of 20 here.
+- **Motion**: the two long lists of 116 ("Every day of the plan", "Expand all"). Once each on GitHub's machine, and passing here:
+  the switch into the shop's policies (two of two), and Today's Christmas reading, Galatians 4 (three of three, as 116's code), a
+  Bible chapter being the heaviest page there is until 2.3 draws it lighter.
+- **With less motion**: 116's lines and no other kind; what grows does so at once there, by design.
+- **The walk's known lines**, word for word: Pentecost at its head, Genesis 1's first verse, the fragment's highlight, the Bible's
+  name in Arabic at 360px, the step that reads a folder GitHub does not have. The sixth depth map is asked for here, every time.
+- **The motion walk's own self-test** misses the same two planted cases on GitHub's machine in each gate that ran it since 2.1-5; here all 80
+  are measured as they should be.
