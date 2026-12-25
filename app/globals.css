@@ -1788,9 +1788,9 @@ html[data-reading-mode="parchment"] .reader-lit {
 
 /* The chapter opens like a book (ChapterScreen, ChapterReader): the book's
    name rises into place, its chapter comes in under it, the short rule draws
-   out from its middle, and the first lines arrive one after another. It
-   waits for the route's own fade, as the cascade does, so the two do not
-   multiply into one soft mush. A few pixels of rise on the name alone, which
+   out from its middle, and the first lines arrive one after another. Not as a
+   page opens, since 2.1: a page arrives whole (below), and this plays where
+   words come in on a screen that is already there. A few pixels of rise on the name alone, which
    holds only text; the rule only scales; everything else only fades. Each
    fills backwards, so nothing keeps a transform or a stacking context once
    it has arrived (the verse tools and the Fathers' sheet open from inside
@@ -1833,30 +1833,6 @@ html[data-reading-mode="parchment"] .reader-lit {
 .page-open-words > :nth-child(6) { --line: 5; }
 .page-open-words > :nth-child(7) { --line: 6; }
 .page-open-words > :nth-child(8) { --line: 7; }
-.route-fade :is(.page-open-title, .page-open-sub, .page-open-rule, .page-open-after, .page-open-words) {
- --page-open-start: var(--duration-route-enter);
-}
-/* No fade to wait for in a page that arrived in a transition: the cascade's
-   reason, below at `.route-fade[data-carried] .cascade > *`. */
-.route-fade[data-carried] :is(.page-open-title, .page-open-sub, .page-open-rule, .page-open-after, .page-open-words) {
- --page-open-start: 0ms;
-}
-/* Nor do its words keep their place behind its head there. The page being
-   left is gone in the transition's first 50ms, and the words waiting their
-   220 and 240ms behind the head left the page empty, its rising name aside,
-   for up to a quarter of a second: John 1 to John 2 from the pill, 14 frames
-   over 229 to 249ms, on the export before the ready-ahead and after it (the
-   motion walk, Updates 69, 2026-11-14). As behind an outline that is going
-   (`.route-fade[data-after-outline]`, below), the words come in as the page
-   arrives, the first eight lines one after another, and the head still rises
-   in its own time. Where the wrapper still fades (a phone with no View
-   Transitions) they keep their place behind the head. */
-.route-fade[data-carried] .page-open-after {
- animation-delay: 0ms;
-}
-.route-fade[data-carried] .page-open-words > :nth-child(-n + 8) {
- animation-delay: calc(var(--line, 0) * var(--stagger-step-tight));
-}
 /* A set known by heart (2.0, components/today/RememberCard.tsx): the chapter's opening, in the
    card. The set's name rises a few pixels into place, a short rule draws out from its middle, and
    the line fades in under it, each a step after the one before. No light moves and nothing
@@ -1905,14 +1881,6 @@ html[data-reading-mode="parchment"] .reader-lit {
 .saint-head-in {
  animation: cascade-in var(--duration-base) var(--ease-house) backwards;
  animation-delay: calc(var(--saint-head-start, 160ms) + var(--i, 0) * var(--stagger-step));
-}
-.route-fade .saint-head-in {
- --saint-head-start: var(--duration-route-enter);
-}
-/* The same: in a page that arrived in a transition there is no fade to wait
-   for (the cascade's reason, at `.route-fade[data-carried] .cascade > *`). */
-.route-fade[data-carried] .saint-head-in {
- --saint-head-start: 0ms;
 }
 :where([data-motion="reduce"]) .saint-icon-in,
 :where([data-motion="reduce"]) .saint-head-in {
@@ -9946,31 +9914,6 @@ html[data-reading-mode="parchment"] .part-segment[data-state="current"] {
 /* Clamp. Must stay last so it wins over the specific rules above. */
 .cascade > *:nth-child(n + 14) { --i: 13; }
 
-/* Sequence the two phases. An `(app)` route is wrapped in `.route-fade`,
-   so without this the page-level cross-fade and the cascade run at the
-   same time and multiply into each other: a child at 50% inside a wrapper
-   at 50% paints at 25%, and the surface reads as one soft mush rather
-   than as content arriving in order. Waiting one `--duration-base` makes
-   it fade, THEN cascade — the whole reason the effect reads as deliberate.
-   Today (`app/page.tsx`) sits outside the `(app)` group and has no route
-   fade, so its cascade correctly starts at zero without any exception
-   here. Specificity beats the base rule, so it needs no `!important`. */
-.route-fade .cascade > * {
- --cascade-start: var(--duration-route-enter);
-}
-/* Except where there is no fade to wait for (1.9, Gate 2.0). A page that
-   arrived in a transition has its wrapper's fade turned off
-   (`.route-fade[data-carried]`, below: the picture brings the page in), and
-   the page being left is gone in the transition's first 50ms. Waiting the
-   fade's 260ms all the same left the screen empty between the two, its bars
-   aside, for a quarter to a third of a second on 104 page switches (the
-   motion walk, 2026-11-13). Its rows start as it arrives. Where the wrapper
-   still fades (a phone with no View Transitions), they wait for it as
-   before. */
-.route-fade[data-carried] .cascade > * {
- --cascade-start: 0ms;
-}
-
 :where([data-motion="reduce"]) .cascade > * {
  animation: none;
  opacity: 1;
@@ -10777,6 +10720,13 @@ body[data-route-exit] [data-route-content] {
  transition: none;
 }
 
+/* The link a reader has tapped, until its page is there (lib/nav/going.ts): the tap is answered in the same frame,
+   on the thing that was touched. The same dim as a tab's, on the card alone. Opacity only, as above. */
+a[data-going] {
+ opacity: 0.55;
+ transition: opacity var(--duration-instant) var(--ease-house);
+}
+
 /* ── Every page switch moves (1.9, build 89 note 4) ───────────────────
    The owner, 2026-11-10: "it just instantly pulls up the page ... I want that
    to be the standard too with every single page switch." The fade above
@@ -11105,28 +11055,43 @@ body[data-route-exit] [data-route-content] {
  to { clip-path: inset(0 0 0 0); }
 }
 
-/* A route that arrived in a transition has been brought in already; its own
-   fade on top would bring it in twice (routeMotion.quietEntrance). Its rows
-   still come in after it, in their order, as they do after the fade.
+/* A PAGE ARRIVES WHOLE (2.1, the owner's word of 2026-12-24: "the app feels clunky in regards to things loading in
+   and pages opening up. a reoptimization is needed to smooth out the app"). One movement brings a page in, the
+   browser's own picture of it or, where there is none, the wrapper's fade, and nothing inside it waits for a turn of
+   its own. Until then its parts came in one after another behind it: on Prayers the words waited 280ms and took 800
+   to clear, "Your rule" 460 and 600, a saint's icon 900, the Bible's lines a step apart. Filmed on build 116, each
+   read as a page with holes in it that were still loading, on tabs opened many times a day.
 
-   A route that RETURNED is not assembled again: the reader has seen it, so
-   it is whole in the picture that comes back. The rows' entrance is not
-   taken away (taking an animation away and giving it back starts it), it is
-   set a second into its past, where it has finished. */
-.route-fade[data-carried] {
+   The entrances themselves stand where they are written, for what comes in on a screen already there (Today as the
+   app starts, a set known by heart). This is the one place that says a page does not play them. Each is named plainly:
+   a list in one :is() would be tried on every element of every page (docs/plans/v2.1/smooth.md). A new entrance on
+   a page is named here too (lib/ui/__tests__/arrivesWhole.test.ts). */
+.route-fade .cascade > *,
+.route-fade .title-in,
+.route-fade .page-open-title,
+.route-fade .page-open-sub,
+.route-fade .page-open-rule,
+.route-fade .page-open-after,
+.route-fade .page-open-words > *,
+.route-fade .saint-icon-in,
+.route-fade .saint-head-in,
+.route-fade .prayers-hero-img,
+.route-fade .prayers-hero-in,
+.route-fade .you-hero-img,
+.route-fade .you-hero-in,
+.route-fade .profile-top-in,
+.route-fade .reveal-rise,
+.route-fade li.rise-in,
+.route-fade [data-community-picture] .community-head-img,
+[data-arrives-whole] .cascade > *,
+[data-arrives-whole] .title-in {
  animation: none;
 }
-.route-fade[data-carried="back"] .cascade > * {
- animation-delay: -1s;
-}
-/* Nor is an outline that came in a picture (a page that was slow to come,
-   components/nav/RouteTransition.tsx). An outline is the shape of its page
-   and nothing more, and the picture brings it in whole. With its rows held
-   back until "after the fade", as a page's are, what settled in for the
-   first quarter of a second was an empty page (seen in stills,
-   2026-11-11). */
-.route-fade[data-carried] [data-route-loading] .cascade > * {
- animation-delay: -1s;
+
+/* A route that arrived in a transition has been brought in already; its own
+   fade on top would bring it in twice (routeMotion.quietEntrance). */
+.route-fade[data-carried] {
+ animation: none;
 }
 
 /* A page that was slow to come (1.9). Its outline arrives as a page does,
@@ -11140,36 +11105,6 @@ body[data-route-exit] [data-route-content] {
 [data-outline-ghost] * {
  animation: none !important;
  transition: none !important;
-}
-
-/* And the page's rows come in as its outline goes. As a rule they wait for
-   the wrapper's own fade (above, "Sequence the two phases"). Here there is
-   no fade to wait for, and the wait would be a quarter of a second of an
-   emptied page between the outline and the words. The wrapper is told for as
-   long as the rows take to come in, and then untold. */
-.route-fade[data-after-outline] .cascade > * {
- --cascade-start: 0ms;
-}
-/* The same for the page's other entrances that wait for that fade: a page
-   that opens like a book (a Father's work, the Bible's chapter: "The chapter
-   opens like a book", above) and a saint's head. Behind an outline that is
-   going they begin with its dissolve. A book's words keep no fifth of a
-   second behind its head here either: that is the outline's own time, and
-   they come in under its lines as the lines go. Waiting both, a work opened
-   at a passage stood empty for up to 700ms after its outline, gliding down
-   to the passage with no words on it (cause 7, the gate's walk with motion
-   on, 2026-11-14). */
-.route-fade[data-after-outline] :is(.page-open-title, .page-open-sub, .page-open-rule, .page-open-after, .page-open-words) {
- --page-open-start: 0ms;
-}
-.route-fade[data-after-outline] .page-open-after {
- animation-delay: 0ms;
-}
-.route-fade[data-after-outline] .page-open-words > :nth-child(-n + 8) {
- animation-delay: calc(var(--line, 0) * var(--stagger-step-tight));
-}
-.route-fade[data-after-outline] .saint-head-in {
- --saint-head-start: 0ms;
 }
 
 /* Airbnb-style listing card. The surface rises a few px with a soft shadow
@@ -15216,7 +15151,7 @@ html[data-look="christmas2026"] .day-lead :is(.text-paper\/65, .text-paper\/75) 
 
 /* The tab bar's lit tab in Christmas red; its other two signs (the heavier
    label and stroke) stand as on every look. */
-html[data-look="christmas2026"] [data-tab-link][aria-current="page"] {
+html[data-look="christmas2026"] [data-tab-link="lit"] {
  color: var(--color-festal);
 }
 

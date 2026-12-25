@@ -1,4 +1,5 @@
 import { MobileHeader } from "@/components/mobile/MobileHeader";
+import { ArrivesWhole } from "@/components/nav/ArrivesWhole";
 import { UpgradeModalProvider } from "@/components/billing/UpgradeModal";
 import { VerseOfDayCard } from "./VerseOfDayCard";
 import { PrayRail } from "./PrayNowCard";
@@ -50,17 +51,16 @@ import { T } from "@/components/i18n/T";
 export function TodayMobileV3() {
   return (
     <UpgradeModalProvider>
-      <div className="flex flex-col bg-night">
+      <ArrivesWhole className="flex flex-col bg-night">
         <MobileHeader titleKey="nav.today" />
 
         {/* `cascade` staggers the direct children below by --stagger-step, so
             the surface resolves in reading order (greeting, the streak, the
             day's word, then the rule, then the doors) instead of all at once.
             `cascade-tight` shortens the step for a screen arriving, and
-            `cascade-rise` adds the few px of upward travel. Today has no
-            `.route-fade` ancestor (app/page.tsx sits outside the (app) group),
-            so this cascade correctly starts at zero rather than waiting on a
-            route fade that never runs. */}
+            `cascade-rise` adds the few px of upward travel. As the app starts,
+            and then only: brought back by a tab or a step back, Today arrives
+            whole (ArrivesWhole). */}
         <div className="cascade cascade-tight cascade-rise px-5 pt-3 pb-8 md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px]">
           {/* A new reader's step for today, first on the screen while one is
               up (2026-11-22): whole, and its Begin clear of the tab bar. Under
@@ -153,7 +153,7 @@ export function TodayMobileV3() {
               word down. It renders nothing otherwise (lib/widget/tip.ts). */}
           <WidgetTipCard className="mt-6" />
         </div>
-      </div>
+      </ArrivesWhole>
     </UpgradeModalProvider>
   );
 }

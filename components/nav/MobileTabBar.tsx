@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { fitTabRow, TAB_LABEL_MAX_PX } from "@/lib/ui/tabLabelFit";
 import { frameGlyph, type GlyphBox } from "@/lib/ui/tabGlyphFrame";
@@ -128,6 +128,12 @@ const TAB_LINES = [1, 2] as const;
 
 /** The tab the last page of one home lit, for a page with two (lib/nav/tabLit.ts). Kept for the session, whatever remounts the bar. */
 let lastSingleTab: string | null = null;
+
+/** The tab the bar last showed lit. Leaving Today puts in another bar (it sits outside the (app) group), which must not light it a second time. */
+let lastShown: string | null = null;
+
+/** How long a tapped tab stays lit for a page that never comes: longer than any page takes. */
+const GOING_MS = 4000;
 
 export function MobileTabBar() {
   const pathname = usePathname() ?? "/";
@@ -309,6 +315,23 @@ export function MobileTabBar() {
     if (only) lastSingleTab = only;
   }, [only]);
 
+  // The tapped tab is lit at the tap, not when its page has come (2.1, his word of 2026-12-24: "the app feels
+  // clunky in regards to things loading in and pages opening up"). Filmed on build 116, the bar went on lighting
+  // the tab being left for as long as the next page took to be drawn: a third of a second to a whole one, with the
+  // screen dimmed and nothing saying which tab was coming.
+  const [going, setGoing] = useState<{ key: string; from: string } | null>(null);
+  const shown = going && going.from === pathname ? going.key : lit;
+  useEffect(() => {
+    if (!going) return;
+    const never = setTimeout(() => setGoing(null), GOING_MS);
+    return () => clearTimeout(never);
+  }, [going]);
+  // The tab that was lit already when this bar was put in: its glyph has popped once, and stands.
+  const [stood, setStood] = useState(() => lastShown);
+  useLayoutEffect(() => {
+    lastShown = shown;
+  }, [shown]);
+
   // One label size for the row, small enough that no two words next to each
   // other touch and neither end word leaves the bar, and for each label how
   // wide it may be drawn at that size (fitTabRow in lib/ui/tabLabelFit.ts,
@@ -413,7 +436,9 @@ export function MobileTabBar() {
       >
         <ul ref={listRef} className="flex items-stretch gap-1 max-[359px]:gap-0">
           {TABS.map(({ key, label, href, open, Icon, box, lines = TAB_LINES }) => {
-            const active = key === lit;
+            const active = key === shown;
+            // Where the reader is, for a screen reader and for a second tap: the page itself, never the one coming.
+            const here = key === lit;
             // Every glyph at one size: see lib/ui/tabGlyphFrame.ts.
             const frame = frameGlyph(box, lines[0]);
             return (
@@ -425,10 +450,10 @@ export function MobileTabBar() {
               <li key={key} className="flex-1 min-w-0">
                 <Link
                   href={open ?? href}
-                  aria-current={active ? "page" : undefined}
+                  aria-current={here ? "page" : undefined}
                   // What a look colours the lit tab by (2026 Christmas, app/globals.css): the bar's own
                   // marker is kept for the rules that move it (lib/bible/__tests__/readerScreen.test.ts).
-                  data-tab-link=""
+                  data-tab-link={active ? "lit" : ""}
                   // A tick on selection, and only on a real change of tab.
                   // Firing it when you re-tap the tab you are already on makes
                   // the bar feel noisy rather than responsive. Best-effort by
@@ -441,7 +466,7 @@ export function MobileTabBar() {
                   // rendered. It fades `[data-route-content]`, which is a
                   // sibling of this bar, so the bar itself never dims and the
                   // selected state answers instantly. Guarded by the same
-                  // `!active` check: re-tapping the current tab navigates
+                  // `!here` check: re-tapping the current tab navigates
                   // nowhere, and fading the screen for it would be a flicker
                   // with no destination. See lib/ui/routeTransition.ts.
                   //
@@ -454,9 +479,11 @@ export function MobileTabBar() {
                       e.preventDefault();
                       return;
                     }
-                    if (!active || open) {
+                    if (!here || open) {
                       haptic("light");
                       beginRouteExit();
+                      setStood(null);
+                      setGoing({ key, from: pathname });
                     }
                   }}
                   className={cn(
@@ -486,7 +513,7 @@ export function MobileTabBar() {
                       size={22}
                       viewBox={frame.viewBox}
                       strokeWidth={frame.strokeFor(active ? lines[1] : lines[0])}
-                      className={cn(active && "tab-pop")}
+                      className={cn(active && key !== stood && "tab-pop")}
                     />
                     {/* Chat's unread dot. Chat is a tile on Discover now, so
                         the dot says so here and again on that tile. */}

@@ -190,7 +190,7 @@ describe("the chapter opens like a book", () => {
     expect(screen).not.toMatch(/<hr\b/);
   });
 
-  it("brings the name, the chapter, the rule and the first lines in one after another, after the route's fade", () => {
+  it("its opening, where words come in on a screen already there: the name, the chapter, the rule and the first lines, one after another (a page arrives whole: lib/ui/__tests__/arrivesWhole.test.ts)", () => {
     const css = rules();
     expect(css).toMatch(/@keyframes page-open-rise \{\s*from \{ opacity: 0; transform: translateY\(var\(--rise-title, 6px\)\); \}/);
     expect(css).toMatch(/@keyframes page-open-fade \{\s*from \{ opacity: 0; \}/);
@@ -208,7 +208,6 @@ describe("the chapter opens like a book", () => {
       expect(body, selector).toMatch(/\bbackwards;/);
       expect(body, selector).not.toMatch(/\b(both|forwards)\b/);
     }
-    expect(css).toMatch(/\.route-fade :is\(\.page-open-title, \.page-open-sub, \.page-open-rule, \.page-open-after, \.page-open-words\) \{\s*--page-open-start: var\(--duration-route-enter\);/);
     // The verses arrive in reading order, a tight step apart.
     expect(css).toContain("var(--line, 0) * var(--stagger-step-tight)");
     expect(css).toMatch(/\.page-open-words > :nth-child\(8\) \{ --line: 7; \}/);

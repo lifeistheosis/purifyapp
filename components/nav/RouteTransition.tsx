@@ -5,12 +5,13 @@ import type { RefObject } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { noteOpening, openingWritten } from "@/lib/nav/addressOpening";
+import { going, goingDone } from "@/lib/nav/going";
 import { letGoOfTap } from "@/lib/nav/letGoOfTap";
 import { noteWayRoute, noteWayTap } from "@/lib/nav/readerWay";
 import { isNativeClient } from "@/lib/platform/native";
 import { overlayOwnsBack } from "@/lib/platform/useAndroidBack";
 import { outlinesForgotten } from "@/lib/ui/outlineLeave";
-import { arrived, beginNav, browserStepDone, canMove, carryIn, dropReturn, endNav, isReturning, liftFrom, namedByQuery, noteBrowserStep, noteNav, pageOf, quietEntrance, returnBy, samePage, takeNav, tourCarries } from "@/lib/ui/routeMotion";
+import { arrived, beginNav, browserStepDone, canMove, carryIn, dropReturn, endNav, isReturning, liftFrom, namedByQuery, noteBrowserStep, noteNav, pageOf, pageOpened, quietEntrance, returnBy, samePage, takeNav, tourCarries } from "@/lib/ui/routeMotion";
 import { endRouteExit } from "@/lib/ui/routeTransition";
 
 // On the server there is no layout to read and useLayoutEffect only warns
@@ -110,6 +111,9 @@ export function RouteTransition() {
   const [settled, setSettled] = useState(pathname);
   const changing = !samePage(settled, pathname);
 
+  // A page drawn from here on comes by a switch (components/nav/RouteFade.tsx, Today).
+  useEffect(() => pageOpened(), []);
+
   useEffect(() => {
     // Before the router's own listener (a child's effects run before its
     // parents', and the router is this bridge's ancestor), so the step is
@@ -132,11 +136,15 @@ export function RouteTransition() {
     // lifted now, to travel (routeMotion, "A picture that leads to its own
     // page"). Capturing, so it is lifted before anything the tap does.
     // And the address a tapped link opens, for the page arriving to read its
-    // place from before the router writes it (lib/nav/addressOpening.ts).
+    // place from before the router writes it (lib/nav/addressOpening.ts). The
+    // link itself is held, so the tap is answered at once (lib/nav/going.ts).
     const onTap = (event: MouseEvent) => {
       liftFrom(event.target);
       const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
-      if (link instanceof HTMLAnchorElement) noteOpening(link.href);
+      if (link instanceof HTMLAnchorElement) {
+        noteOpening(link.href);
+        going(link, event);
+      }
     };
     // And where the page stood at every tap, for a reader who is leaving it
     // for a room they will come back out of (lib/nav/readerWay.ts). Once now
@@ -197,6 +205,7 @@ export function RouteTransition() {
     // can commit, and leaves the effect below until the picture is over.
     setSettled(pathname);
     if (samePage(from, pathname)) return;
+    goingDone();
     // The tab bar's dim is lifted here, before the new page is pictured or
     // painted (RouteExitBridge lifts it again after, and is the one that
     // holds when this does not run).
@@ -276,6 +285,7 @@ function QueryRoute({ pathname, queryRef }: { pathname: string; queryRef: RefObj
     queryRef.current = search;
     setSettled(page);
     if (from === page) return;
+    goingDone();
     openingWritten();
     outlinesForgotten();
     const note = takeNav(from, page);

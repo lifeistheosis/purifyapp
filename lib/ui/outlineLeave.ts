@@ -50,17 +50,6 @@ export const HOUSE_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 /** The mark on the copy (app/globals.css stops everything inside it from moving). */
 export const GHOST_ATTR = "data-outline-ghost";
 
-/**
- * The mark on a route's wrapper whose page came after its outline. A page's
- * rows wait for the wrapper's own fade before they come in (app/globals.css,
- * `.route-fade .cascade > *`), and here there is no fade to wait for: the
- * outline is going, and the rows come in as it goes.
- */
-export const AFTER_ATTR = "data-after-outline";
-
-/** How long the wrapper keeps that mark: until the rows have come in (thirteen steps and one fade, at the longest). */
-export const AFTER_MS = 1600;
-
 type Box = { top: number; left: number; right: number; bottom: number };
 
 /** The one box that holds them all, or null when there is nothing to hold. */
@@ -91,35 +80,15 @@ export function showingThrough(opacities: readonly number[]): number {
 }
 
 type Copy = { ghost: HTMLElement; from: number };
-type Leaving = { outline: HTMLElement; copy: Copy | null; wrapper: HTMLElement | null };
+type Leaving = { outline: HTMLElement; copy: Copy | null };
 
 /** Outlines being taken out in the change React is making now. */
 let leaving: Leaving[] = [];
 /** Copies now fading over their pages. */
 let ghosts: HTMLElement[] = [];
-/** Wrappers told their page followed an outline, and when each is untold. */
-let told = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
 
 function reduced(): boolean {
   return document.documentElement.dataset.motion === "reduce";
-}
-
-function untell(wrapper: HTMLElement): void {
-  const timer = told.get(wrapper);
-  if (timer !== undefined) clearTimeout(timer);
-  told.delete(wrapper);
-  wrapper.removeAttribute(AFTER_ATTR);
-}
-
-/** The route's wrapper is told its page follows an outline, for as long as its rows take to come in. */
-function tell(wrapper: HTMLElement): void {
-  const before = told.get(wrapper);
-  if (before !== undefined) clearTimeout(before);
-  wrapper.setAttribute(AFTER_ATTR, "");
-  told.set(
-    wrapper,
-    setTimeout(() => untell(wrapper), AFTER_MS),
-  );
 }
 
 /**
@@ -204,13 +173,12 @@ function fade({ ghost, from }: Copy): void {
 
 /**
  * An outline is being taken out. Call from its own layout effect's cleanup,
- * while it still stands in the page: it is copied there and then, and its
- * route's wrapper is told, so the page's rows never begin by waiting.
+ * while it still stands in the page: it is copied there and then.
  *
  * What was copied is left over the page once React has finished the change,
  * and only if the outline really went. In development React takes every
  * effect down once and puts it back, to prove it can; an outline still
- * standing after that has left nothing, and its wrapper is untold.
+ * standing after that has left nothing.
  */
 export function outlineLeft(outline: HTMLElement): void {
   if (typeof document === "undefined" || typeof window === "undefined") return;
@@ -223,39 +191,28 @@ export function outlineLeft(outline: HTMLElement): void {
       copy = null;
     }
   }
-  const wrapper = outline.closest<HTMLElement>(".route-fade");
-  if (wrapper) tell(wrapper);
-  const mine: Leaving = { outline, copy, wrapper };
+  const mine: Leaving = { outline, copy };
   leaving.push(mine);
   queueMicrotask(() => {
     // Forgotten meanwhile: the page changed, and the outline left with it.
     if (!leaving.includes(mine)) return;
     leaving = leaving.filter((l) => l !== mine);
-    if (outline.isConnected) {
-      if (wrapper) untell(wrapper);
-      return;
-    }
-    if (copy) fade(copy);
+    if (!outline.isConnected && copy) fade(copy);
   });
 }
 
 /**
- * The page changed. Every copy goes at once, made or about to be, and every
- * wrapper is untold: an outline that left with its page is in the page
- * switch's own picture, and the next page's rows wait for their own page as
- * they always do.
+ * The page changed. Every copy goes at once, made or about to be: an outline
+ * that left with its page is in the page switch's own picture.
  */
 export function outlinesForgotten(): void {
   leaving = [];
   for (const ghost of ghosts) ghost.remove();
   ghosts = [];
-  for (const wrapper of [...told.keys()]) untell(wrapper);
 }
 
 /** Test seam. */
 export function resetOutlineLeaveForTests(): void {
   leaving = [];
   ghosts = [];
-  for (const timer of told.values()) clearTimeout(timer);
-  told = new Map();
 }

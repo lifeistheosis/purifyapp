@@ -1,145 +1,156 @@
-// A page arrives whole (1.9, Gate 2.0's jumps as pages arrive, 2026-11-13).
-//
-// A page switch is a View Transition. It takes its picture of the page
-// arriving as soon as the page has committed, and react-dom flushes any
-// render a layout or passive effect asks for only once that picture is
-// ready. So a part a page draws only after an effect (the day, the reader's
-// session) is not in the picture: it lands in the live page a moment later,
-// and everything under it jumps. Measured on the export of fa6b1b53: Reading
-// plans' "More plans" 354px down as the season's card came with the day;
-// Settings 131px as the account's Sign in row came after an asynchronous
-// check; Community's feed 84px as its Sign in box replaced the 42px that
-// held its place.
-//
-// What it holds: what the device knows (the day, the session it keeps) is
-// read as the page renders, wherever the page is drawn on the device; a
-// page drawn on the server still starts with none (no date or reader baked
-// into the export's HTML), and reads it as it wakes.
-
+// A page arrives whole (his word, 2026-12-24: "the app feels clunky in regards to things loading in and pages opening
+// up. a reoptimization is needed to smooth out the app"). One movement brings a page in, and nothing inside it waits
+// for a turn of its own; the tap that asked for it is answered at once. The record: docs/plans/v2.1/smooth.md.
 import fs from "node:fs";
 import path from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { describe, expect, it } from "vitest";
+import { bySwitch, pageOpened, quietEntrance, resetRouteMotionForTests } from "@/lib/ui/routeMotion";
+import { GOING_ATTR, GOING_MS, going, goingDone, leaves } from "@/lib/nav/going";
 
-const ROOT = path.resolve(__dirname, "..", "..", "..");
-/** A file's code without its notes. */
-const code = (rel: string) =>
-  fs
-    .readFileSync(path.join(ROOT, rel), "utf8")
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/^\s*\/\/.*$/gm, "");
-/** The body of a function, from its signature to the brace that closes it at the start of a line. */
-function body(src: string, signature: RegExp): string {
-  const at = src.search(signature);
-  expect(at, String(signature)).toBeGreaterThanOrEqual(0);
-  const end = src.indexOf("\n}", at);
-  return src.slice(at, end + 2);
-}
+const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
+const code = (p: string) => read(p).replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
 
-describe("the day", () => {
-  it("is known in the first render on the device, and none on the server", () => {
-    const src = code("lib/calendar/useToday.ts");
-    const today = body(src, /export function useToday\(\): Date \| null \{/);
-    // No day set after mount: the at-once store, with nothing for the server.
-    expect(today).not.toMatch(/useEffect|useState/);
-    expect(today).toMatch(/return useTodayAtOnce\(\);/);
-    expect(src).toMatch(/useSyncExternalStore\(subscribeDay, todayNow, noDayOnTheServer\)/);
-    expect(src).toMatch(/const noDayOnTheServer = \(\) => null;/);
+/** Every entrance a page played as it opened, by the class that wears it, found by opening the export's pages. */
+const ENTRANCES = [
+  ".cascade > *",
+  ".title-in",
+  ".page-open-title",
+  ".page-open-sub",
+  ".page-open-rule",
+  ".page-open-after",
+  ".page-open-words > *",
+  ".saint-icon-in",
+  ".saint-head-in",
+  ".prayers-hero-img",
+  ".prayers-hero-in",
+  ".you-hero-img",
+  ".you-hero-in",
+  ".profile-top-in",
+  ".reveal-rise",
+  "li.rise-in",
+  "[data-community-picture] .community-head-img",
+];
+
+describe("the one rule", () => {
+  const at = css.indexOf("\n.route-fade .cascade > *,");
+  const [selectors, body] = css.slice(at, css.indexOf("}", at)).split("{");
+  const list = selectors.split(",").map((s) => s.trim());
+
+  it("names every entrance a page has, and plays none of them", () => {
+    expect(at).toBeGreaterThan(0);
+    for (const e of ENTRANCES) expect(list, e).toContain(`.route-fade ${e}`);
+    expect(body.trim()).toBe("animation: none;");
+    // Today, outside the (app) group, by its own mark.
+    expect(list).toContain("[data-arrives-whole] .cascade > *");
+    expect(list).toContain("[data-arrives-whole] .title-in");
+  });
+
+  it("says each plainly: a list inside one :is() is tried on every element of every page", () => {
+    expect(selectors).not.toMatch(/:is\(|:where\(|:not\(/);
+  });
+
+  it("is said after every entrance it stills, which weigh as much as it does", () => {
+    for (const base of [".cascade > * {", ".title-in {", ".page-open-words > :nth-child(-n + 8) {", ".prayers-hero-verse.prayers-hero-in {", ".you-hero-who.you-hero-in {", ".saint-icon-in {", ".profile-top-in {", ".reveal-rise {", ".rise-in {", ".community-head-img {", "animation-name: cascade-rise-in;"]) {
+      const last = css.lastIndexOf(`\n${base}`) >= 0 ? css.lastIndexOf(`\n${base}`) : css.lastIndexOf(base);
+      expect(last, base).toBeGreaterThan(0);
+      if (base !== ".profile-top-in {") expect(last, base).toBeLessThan(at);
+    }
+  });
+
+  it("and nothing is left of the waits it replaced: no part of a page begins after the route's own fade", () => {
+    expect(css).not.toMatch(/--(cascade|page-open|saint-head)-start: var\(--duration-route-enter\)/);
+    expect(css).not.toContain("data-after-outline");
+    expect(read("lib/ui/outlineLeave.ts")).not.toContain("after-outline");
   });
 });
 
-describe("the reader's session", () => {
-  it("Settings' account section is drawn from the device's session as the page renders", () => {
-    const src = code("components/settings/SettingsClient.tsx");
-    const reader = body(src, /function useReader\(\): Reader \{/);
-    expect(reader).not.toMatch(/useEffect|useLayoutEffect|resolveUser/);
-    expect(reader).toMatch(/useSyncExternalStore\(noSubscribe, \(\) => true, \(\) => false\)/);
-    expect(reader).toMatch(/readLocalSessionUser\(\)/);
+describe("how a page arrives is known at its first draw, so it is styled once", () => {
+  beforeEach(() => resetRouteMotionForTests());
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("the first page of a visit is not brought by a switch, and every page after it is", () => {
+    expect(bySwitch()).toBe(false);
+    pageOpened();
+    expect(bySwitch()).toBe(true);
+    expect(code("components/nav/RouteTransition.tsx")).toContain("useEffect(() => pageOpened(), []);");
+    expect(code("components/nav/RouteFade.tsx")).toContain('useState(() => (isReturning() ? "back" : bySwitch() && canMove() ? "in" : undefined))');
+    expect(code("components/nav/ArrivesWhole.tsx")).toContain("useState(bySwitch)");
+    expect(code("components/today/TodayMobileV3.tsx")).toContain('<ArrivesWhole className="flex flex-col bg-night">');
   });
 
-  it("Community's composer row knows the reader as the page renders", () => {
-    const src = code("components/community/CommunityClient.tsx");
-    expect(src).toMatch(/const onDevice = useSyncExternalStore\(noSubscribe, \(\) => true, \(\) => false\);/);
-    expect(src).toMatch(/const user = readLocalSessionUser\(\);/);
-    expect(src).toMatch(/const me = meFound \?\? localMe;/);
-    expect(src).toMatch(/const authSettled = authFound \|\| onDevice;/);
-  });
-});
-
-describe("the flow bar's room (Updates 18)", () => {
-  // Today's "Read all" or a plan's Begin opens a chapter with the flow bar at
-  // its foot, and everything that floats over the foot rises by the bar's
-  // height (globals.css, html.has-readings-flow). Set in a passive effect, the
-  // class came after the View Transition's picture: the chapter pill was drawn
-  // 76px low and jumped up (measured on the export of 823d24e0, 650 to 574).
-  it("is marked on the page as the bar commits, before the page's picture", () => {
-    const src = code("components/flow/FlowBarShell.tsx");
-    expect(src).toMatch(/const useMarkEffect = typeof window !== "undefined" \? useLayoutEffect : useEffect;/);
-    const shell = body(src, /export function FlowBarShell\(/);
-    expect(shell).toMatch(/useMarkEffect\(\(\) => \{\s*const root = document\.documentElement;\s*root\.classList\.add\("has-readings-flow"\);/);
-    expect(shell).not.toMatch(/\buseEffect\(/);
+  it("and the word is never written over: a second writing styled the whole page again", () => {
+    const drawn = { dataset: { carried: "in" } as Record<string, string> };
+    const kept = { dataset: {} as Record<string, string> };
+    let writes = 0;
+    const seen = { dataset: new Proxy(drawn.dataset, { set: (o, k, v) => ((writes += 1), Reflect.set(o, k, v)) }) };
+    vi.stubGlobal("document", { querySelectorAll: () => [seen, kept] });
+    quietEntrance("forward");
+    expect(writes).toBe(0);
+    expect(kept.dataset.carried).toBe("forward");
   });
 });
 
-describe("late parts measured or read on the device (Updates 18)", () => {
-  it("the chapter pill's fit is written on the pill as it is measured, not rendered after the picture", () => {
-    // Listen jumped 48px sideways a moment after a chapter arrived (the walk
-    // of 823d24e0, /bible/ to 1 Thessalonians 5): the fit was kept in state.
-    const src = code("components/bible/MobileChapterPill.tsx");
-    expect(src).not.toMatch(/setFitFor|fitFor|setFrameWidth/);
-    expect(src).toMatch(/while \(fit < 2 && tooLong\(\)\) pill\.dataset\.fit = String\(\+\+fit\);/);
-    expect(src).toMatch(/data-fit="0"/);
+describe("the tap is answered at once", () => {
+  afterEach(() => {
+    goingDone();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  const here = { origin: "https://localhost", pathname: "/discover/", search: "" };
+  const plain = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false } as MouseEvent;
+  const link = (over: Record<string, unknown> = {}, inPage = true) => {
+    const attrs = new Set<string>();
+    const el = { origin: here.origin, pathname: "/saints/", search: "", target: "", hasAttribute: () => false, closest: (s: string) => (inPage && s === "[data-route-content]" ? {} : null), setAttribute: (n: string) => attrs.add(n), removeAttribute: (n: string) => attrs.delete(n), attrs, ...over };
+    return el as unknown as HTMLAnchorElement & { attrs: Set<string> };
+  };
+
+  it("a card or a row that leads to another page is held until the page is there, and let go of if it never comes", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("window", { location: here });
+    const a = link();
+    going(a, plain);
+    expect(a.attrs.has(GOING_ATTR)).toBe(true);
+    // A second tap holds the second alone.
+    const b = link({ pathname: "/history/" });
+    going(b, plain);
+    expect([a.attrs.has(GOING_ATTR), b.attrs.has(GOING_ATTR)]).toEqual([false, true]);
+    goingDone();
+    expect(b.attrs.has(GOING_ATTR)).toBe(false);
+    going(a, plain);
+    vi.advanceTimersByTime(GOING_MS + 1);
+    expect(a.attrs.has(GOING_ATTR)).toBe(false);
   });
 
-  it("Community keeps no empty place for the switch where the server said no last time", () => {
-    // The kept 77px place closed as the answer came, and the page rose under it.
-    const hook = code("lib/campaigns/useCampaignsOpen.ts");
-    // Updates 78: the same kept no, and beside it the no the page's pre-paint marked on <html> (lib/campaigns/doorPrepaint.ts).
-    expect(hook).toMatch(/const readAnswerOrKnownNo = \(\) => answer \?\? \(keptAnswer\(\) === "no" \|\| doorMarkedNone\(\) \? false : null\);/);
-    expect(hook).toMatch(/if \(!missed\) keepAnswer\(open\);/);
-    expect(hook).toMatch(/if \(campaignsInBuild\(\) && keptAnswer\(\) === "none"\) ask\(\);/);
-    expect(code("components/community/CommunityClient.tsx")).toMatch(/const campaignsOpen = useCampaignsAnswerForSwitch\(\);/);
-    // Updates 88: asked by the root frame, which Today has too; the (app) frame is not on Today, so a cold start there asked nothing.
-    expect(code("components/layout/RootFrame.tsx")).toMatch(/useAskCampaignsAtFirstLaunch\(\);/);
+  it("never a link that stays here, opens elsewhere or is a bar's", () => {
+    vi.stubGlobal("window", { location: here });
+    expect(leaves(link(), plain, here)).toBe(true);
+    expect(leaves(link({ pathname: "/discover/" }), plain, here)).toBe(false);
+    expect(leaves(link({ pathname: "/discover/", search: "?a=1" }), plain, here)).toBe(true);
+    expect(leaves(link({ target: "_blank" }), plain, here)).toBe(false);
+    expect(leaves(link({ origin: "https://example.org" }), plain, here)).toBe(false);
+    expect(leaves(link({ hasAttribute: (n: string) => n === "download" }), plain, here)).toBe(false);
+    expect(leaves(link(), { ...plain, ctrlKey: true }, here)).toBe(false);
+    const bar = link({}, false);
+    going(bar, plain);
+    expect(bar.attrs.has(GOING_ATTR)).toBe(false);
   });
 
-  it("Export gathers the library as the page renders on the device", () => {
-    const src = code("components/account/ExportLibrary.tsx");
-    expect(src).not.toMatch(/setData\(gatherLibrary\(\)\)/);
-    expect(src).toMatch(/useMemo\(\(\) => \(onDevice \? gatherLibrary\(\) : null\), \[onDevice\]\)/);
+  it("the link is let go of as its page commits, and the sheet says how it looks", () => {
+    const route = code("components/nav/RouteTransition.tsx");
+    expect(route).toContain("going(link, event);");
+    expect(route.match(/goingDone\(\);/g)).toHaveLength(2);
+    expect(css).toMatch(/\na\[data-going\] \{\s*opacity: 0\.55;\s*transition: opacity var\(--duration-instant\) var\(--ease-house\);\s*\}/);
   });
 
-  it("Change email says its state as the page renders, from the address being opened", () => {
-    const src = code("components/account/security/EmailChangeState.tsx");
-    expect(src).not.toMatch(/useEffect|setState/);
-    expect(src).toMatch(/onDevice \? readEmailChangeState\(query, hashFor\(pathname\)\) : null/);
-  });
-});
-
-describe("cause 3's rest: parts that settled after the page arrived (Updates 20)", () => {
-  it("the gift's ticket is signed out from its first frame on a device with no session, and a failed read leaves it standing", () => {
-    // The walk got the load error (the main web before the merge has no /api/gifts/order): the
-    // skeleton's ticket gave way to "Try again", 45 to 52px shorter, under a page that had arrived.
-    const src = code("components/gifts/OrderGiftClient.tsx");
-    expect(src).toMatch(/const SIGNED_OUT: OrderGiftState = \{ signedIn: false \};/);
-    expect(src).toMatch(/const onDevice = useSyncExternalStore\(noSubscribe, \(\) => true, \(\) => false\);/);
-    expect(src).toMatch(/const state: OrderGiftState \| null = read \?\? \(onDevice && !readLocalSessionUser\(\) \? SIGNED_OUT : null\);/);
-    expect(src).toMatch(/const loadError = readFailed && !state;/);
-    expect(src).not.toMatch(/const \[state, setState\] = useState/);
-  });
-
-  it("the shop waits for something to pick from before it settles", () => {
-    // The catalogue's read failed while the home's was loading: the page settled on nothing, Shop by
-    // saint and the featured icon's column dropped, and New in rose 153px (from Discover).
-    const src = code("components/shop/ShopHomeClient.tsx");
-    expect(src).toMatch(/const catalogue = pool \?\? \(poolError && \(data \|\| error\) \? collection : null\);/);
-  });
-
-  it("a category's chips hold their row until the counts are known", () => {
-    // Every kind was drawn until the home answered, then the empty ones dropped out: 170px sideways.
-    const page = code("components/shop/CategoryClient.tsx");
-    expect(page).toMatch(/const \{ data: home, loading: homeLoading \} = useAsyncData\(fetchShopHome, \[\], \(\) => seed\.home \?\? peekShopHome\(\)\);/);
-    expect(page).toMatch(/waiting=\{homeLoading && !home\}/);
-    expect(code("components/shop/CategoryChips.tsx")).toMatch(/className=\{cn\(waiting && "invisible", className\)\}/);
+  it("the tapped tab is lit at the tap, and the page a reader is on is still the one said aloud", () => {
+    const bar = code("components/nav/MobileTabBar.tsx");
+    expect(bar).toContain("const shown = going && going.from === pathname ? going.key : lit;");
+    expect(bar).toContain("const active = key === shown;");
+    expect(bar).toContain('aria-current={here ? "page" : undefined}');
+    expect(bar).toMatch(/if \(!here \|\| open\) \{\s*haptic\("light"\);\s*beginRouteExit\(\);\s*setStood\(null\);\s*setGoing\(\{ key, from: pathname \}\);/);
+    // The bar put in as Today is left does not pop a tab that is lit already.
+    expect(bar).toContain('className={cn(active && key !== stood && "tab-pop")}');
   });
 });

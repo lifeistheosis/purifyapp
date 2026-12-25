@@ -223,6 +223,22 @@ export function takeNav(from: string, to: string): NavNote {
  */
 export const TOUR_ON_ATTR = "data-tour-on";
 
+/** Whether a page of the app has opened yet: any page drawn after it is brought by a switch. */
+let opened = false;
+
+/** The first page is on the screen (components/nav/RouteTransition.tsx). */
+export function pageOpened(): void {
+  opened = true;
+}
+
+/**
+ * Whether a page being drawn now comes by a page switch, and not as the app or the website starts. Asked at a page's
+ * first draw, so that how it arrives is known before it is styled at all (components/nav/RouteFade.tsx, Today).
+ */
+export function bySwitch(): boolean {
+  return opened;
+}
+
 /** Whether the update tour is carrying page switches itself (TOUR_ON_ATTR). */
 export function tourCarries(): boolean {
   return typeof document !== "undefined" && document.documentElement.dataset.tourOn !== undefined;
@@ -443,9 +459,9 @@ export function endNav(): void {
 export function quietEntrance(kind: NavKind): void {
   if (typeof document === "undefined") return;
   for (const el of document.querySelectorAll<HTMLElement>(".route-fade")) {
-    // A page that returns wears the word from its first draw (components/nav/RouteFade.tsx):
-    // written again, the browser would style the whole page a second time for it (build 105 note 4).
-    if (el.dataset.carried !== kind) el.dataset.carried = kind;
+    // A page wears the word from its first draw (components/nav/RouteFade.tsx): written again, the browser
+    // would style the whole page a second time for it (build 105 note 4).
+    if (el.dataset.carried === undefined) el.dataset.carried = kind;
     if (kind === "back") settleWithin(el);
   }
 }
@@ -750,6 +766,7 @@ function carryBack(way: Way): void {
 
 /** Test seam. */
 export function resetRouteMotionForTests(): void {
+  opened = false;
   noted = null;
   browserStepAt = Number.NEGATIVE_INFINITY;
   settledAt = 0;

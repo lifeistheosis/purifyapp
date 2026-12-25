@@ -18,7 +18,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AFTER_ATTR, AFTER_MS, DISSOLVE_MS, GHOST_ATTR, HOUSE_EASE, around, inSight, outlineLeft, outlinesForgotten, resetOutlineLeaveForTests, showingThrough } from "../outlineLeave";
+import { DISSOLVE_MS, GHOST_ATTR, HOUSE_EASE, around, inSight, outlineLeft, outlinesForgotten, resetOutlineLeaveForTests, showingThrough } from "../outlineLeave";
 
 const ROOT = process.cwd();
 const read = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8");
@@ -273,36 +273,21 @@ describe("an outline taken out", () => {
     expect(away.ghosts()).toHaveLength(0);
   });
 
-  it("the route's wrapper is told at once, so the page's rows never begin by waiting, and untold when they are in", async () => {
-    vi.useFakeTimers();
-    const page = stubPage();
-    outlineLeft(page.outline as unknown as HTMLElement);
-    // Told in the cleanup itself: before React has put the page's rows in.
-    expect(page.wrapper.attrs.has(AFTER_ATTR)).toBe(true);
-    page.takeOut();
-    await vi.advanceTimersByTimeAsync(AFTER_MS - 1);
-    expect(page.wrapper.attrs.has(AFTER_ATTR)).toBe(true);
-    await vi.advanceTimersByTimeAsync(2);
-    expect(page.wrapper.attrs.has(AFTER_ATTR)).toBe(false);
-  });
-
-  it("a page with no route wrapper (Today) is told nothing, and its outline still dissolves", async () => {
+  it("a page with no route wrapper (Today): its outline dissolves all the same", async () => {
     const page = stubPage({ wrapped: false });
     outlineLeft(page.outline as unknown as HTMLElement);
     page.takeOut();
     await tick();
-    expect(page.wrapper.attrs.has(AFTER_ATTR)).toBe(false);
     expect(page.ghosts()).toHaveLength(1);
   });
 });
 
 describe("what is not an outline leaving", () => {
-  it("React taking an effect down and putting it back, as it does in development: the outline still stands, so nothing is left and nothing is told", async () => {
+  it("React taking an effect down and putting it back, as it does in development: the outline still stands, so nothing is left", async () => {
     const page = stubPage();
     outlineLeft(page.outline as unknown as HTMLElement);
     await tick();
     expect(page.ghosts()).toHaveLength(0);
-    expect(page.wrapper.attrs.has(AFTER_ATTR)).toBe(false);
   });
 
   it("a change of page: the outline left with its page, in the page switch's own picture, and no copy is left over the next one", async () => {
@@ -313,7 +298,6 @@ describe("what is not an outline leaving", () => {
     outlinesForgotten();
     await tick();
     expect(page.ghosts()).toHaveLength(0);
-    expect(page.wrapper.attrs.has(AFTER_ATTR)).toBe(false);
   });
 
   it("a change of page while a copy is still fading takes the copy with it", async () => {
@@ -324,16 +308,14 @@ describe("what is not an outline leaving", () => {
     const [ghost] = page.ghosts();
     outlinesForgotten();
     expect(ghost.removed).toBe(true);
-    expect(page.wrapper.attrs.has(AFTER_ATTR)).toBe(false);
   });
 
-  it("with motion reduced nothing is copied and nothing is told: the page is simply there", async () => {
+  it("with motion reduced nothing is copied: the page is simply there", async () => {
     const page = stubPage({ motion: "reduce" });
     outlineLeft(page.outline as unknown as HTMLElement);
     page.takeOut();
     await tick();
     expect(page.ghosts()).toHaveLength(0);
-    expect(page.wrapper.attrs.has(AFTER_ATTR)).toBe(false);
   });
 
   it("an outline already out of the page, and no page at all (the server)", async () => {
@@ -357,36 +339,13 @@ describe("the stylesheet", () => {
     expect(css).toMatch(/\[data-outline-ghost\],\s*\[data-outline-ghost\] \* \{\s*animation: none !important;\s*transition: none !important;\s*\}/);
   });
 
-  it("a page's rows wait for the wrapper's fade as a rule, and come in at once behind an outline that is going", () => {
-    expect(css).toMatch(/\.route-fade \.cascade > \* \{\s*--cascade-start: var\(--duration-route-enter\);\s*\}/);
-    const after = css.indexOf(".route-fade[data-after-outline] .cascade > * {");
-    expect(after).toBeGreaterThan(css.indexOf(".route-fade .cascade > * {"));
-    expect(css.slice(after, css.indexOf("}", after))).toContain("--cascade-start: 0ms;");
-  });
-
-  it("an outline that came in a picture is whole in it, as a page that has returned is: its rows are not held back for a fade that is not playing", () => {
-    expect(css).toMatch(/\.route-fade\[data-carried\] \[data-route-loading\] \.cascade > \* \{\s*animation-delay: -1s;\s*\}/);
-    // The mark it is found by is the one the outline's wrapper wears.
-    expect(read("components/ui/AfterAMoment.tsx")).toContain('data-route-loading=""');
-  });
-
   it("the names the stylesheet matches are the ones the module writes", () => {
     expect(GHOST_ATTR).toBe("data-outline-ghost");
-    expect(AFTER_ATTR).toBe("data-after-outline");
     // And the fade is on the house curve, as the stylesheet has it.
     expect(read("app/globals.css")).toContain(`--ease-house: ${HOUSE_EASE};`);
   });
 
   it("the check that watches it on the export waits for the same fade", () => {
     expect(read("scripts/route-motion.mjs")).toContain(`const DISSOLVE_MS = ${DISSOLVE_MS};`);
-  });
-
-  it("the wrapper is told for longer than its rows take to come in: thirteen steps, then one fade", () => {
-    const ms = (name: string) => {
-      const found = new RegExp(`${name}:\\s*(\\d+)ms`).exec(css);
-      expect(found, name).not.toBeNull();
-      return Number(found![1]);
-    };
-    expect(AFTER_MS).toBeGreaterThan(13 * ms("--stagger-step") + ms("--duration-base"));
   });
 });
