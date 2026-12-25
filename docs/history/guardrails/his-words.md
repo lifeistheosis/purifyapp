@@ -2,6 +2,7 @@
 
 Newest first: the date, his words, and the file the rule went into. No reader's name, no private figure.
 
+- **2026-12-25** · "the top bar should always stay consistent throughout the app." On his page, of 2.1's note, with "I don't like the ui design its too bright." · `.claude/rules/design.md`, "One top bar".
 - **2026-12-25** · "yes to all", to the six additions and to starting the seven sections at once, with the limit of 350k and a fresh chat for the overseer · `docs/OPERATIONS.md`, "The shape"; `.claude/settings.json`.
 - **2026-12-25** · "helpers are a different story. [the model] will be locked as the standard model for all chats. overseers and underseers will stay locked on max effort. other chats might use Medium-Max effort based on their tasks difficulty and thinking process quality requirement." · `docs/OPERATIONS.md`, "The shape".
 - **2026-12-25** · "i want to make it clear. i will always use max effort since that is the best output" · `docs/OPERATIONS.md`, "The shape".

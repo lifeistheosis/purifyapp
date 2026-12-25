@@ -38,6 +38,7 @@ These read as AI-made and cheap to him. Tests in `lib/ui/__tests__/` and `checkM
 
 - **All in the app's sans**, DM Sans, for every title, word and figure. Never a serif in a design.
 - **The text design standard.** A section opens with one short heading and at most one quiet line. Labels are short nouns. Facts on one line are parted by middle dots. A note is one plain sentence. Built as `components/admin/money/Head.tsx`.
+- **One top bar.** It is the same on every page: the same buttons, in the same places. No design changes it, and a before and after is taken at one width, or it seems to move.
 - **Each thing once on a screen.** List what the screen shows before drawing it. A thing that stands twice keeps its fuller place. The one exception: a player's bar always says what plays.
 - **One page for one thing.** No list page for a single item: its door opens the item, and the list returns with the second.
 
