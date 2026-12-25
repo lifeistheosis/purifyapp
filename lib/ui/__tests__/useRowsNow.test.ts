@@ -13,8 +13,9 @@ async function firstDraw(way: { bySwitch: boolean; isReturning?: boolean; inBrow
   let effect: (() => unknown) | null = null;
   const sets: unknown[] = [];
   vi.doMock("react", () => ({ useState: (init: () => unknown) => [init(), (v: unknown) => sets.push(v)], useEffect: (f: () => unknown) => (effect = f), startTransition: (f: () => void) => f() }));
-  const { useRowsNow } = await import("../useRowsNow");
-  return { rows: useRowsNow(total, first), run: () => effect?.(), sets };
+  // Under a plain name: React is stood in for here, so this is a function called, and no hook.
+  const { useRowsNow: rowsNow } = await import("../useRowsNow");
+  return { rows: rowsNow(total, first), run: () => effect?.(), sets };
 }
 
 describe("the rows drawn as a page opens", () => {
