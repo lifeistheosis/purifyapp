@@ -11,8 +11,8 @@
 //   1. seed = the first 32 bits of sha256(`${date}:${reckoning}`), driving a
 //      xorshift32. Every random choice below reads from that one stream, so
 //      the output is a function of (bank, date, reckoning, calendar data).
-//   2. anchor: the day's commemorations on the SHIFTED date and its readings
-//      on the CIVIL date, exactly as useChurchDay splits them. Any eligible
+//   2. anchor: the day's commemorations by the reckoning and its readings on
+//      the CIVIL date, exactly as useChurchDay splits them. Any eligible
 //      question whose calendar_anchor matches is a candidate; one is drawn.
 //      Skipped when the bank holds fewer than ANCHOR_MIN_BANK eligible
 //      questions, because a small bank cannot both anchor and keep the
@@ -91,7 +91,7 @@ export const churchCalendar: CalendarLookup = (date, reckoning) => {
   const civil = dateFromIso(date);
   const shifted = shiftForStyle(civil, reckoning);
   const saints = new Set<string>();
-  for (const c of commemorationsOn(shifted)) if (c.slug) saints.add(c.slug);
+  for (const c of commemorationsOn(civil, reckoning)) if (c.slug) saints.add(c.slug);
   for (const s of feastsOn(shifted)) saints.add(s.slug);
   const readings = new Set<string>();
   for (const r of readingsOn(civil)) readings.add(`${r.book}:${r.chapter}`);

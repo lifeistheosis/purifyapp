@@ -91,7 +91,7 @@ describe("the calendar on the saints in brief", () => {
     const bySlug = new Map(SAINTS.map((s) => [s.slug, s]));
     let resolved = 0;
     for (let d = new Date(Date.UTC(YEAR, 0, 1, 12)); d.getUTCFullYear() === YEAR; d = new Date(d.getTime() + 86_400_000)) {
-      for (const c of commemorationsOn(d)) {
+      for (const c of commemorationsOn(d, "new")) {
         const profile = c.slug ? bySlug.get(c.slug) : undefined;
         // A slug that names a profile resolves, and one that does not, does not.
         expect(c.saint?.slug, `${d.toISOString().slice(0, 10)} ${c.name}`).toBe(profile?.slug);

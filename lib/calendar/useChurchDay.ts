@@ -12,9 +12,10 @@
 // The shift is deliberately partial, and that asymmetry is the whole reason
 // this is a named module rather than a one-liner:
 //
-//   - commemorations and the fast are looked up on the SHIFTED date, because
-//     they hang off the fixed MM-DD menologion, which is what the two
-//     reckonings disagree about.
+//   - commemorations and the fast's fixed dates hang off the fixed MM-DD
+//     menologion, which is what the two reckonings disagree about. Both take
+//     the CIVIL date and the style, and move those dates themselves: a Sunday
+//     or a Wednesday is the same day in both.
 //   - readings and the count to Pascha stay on the CIVIL date, because both
 //     styles compute Pascha from the same Julian algorithm, so shifting them
 //     would move the paschal cycle twice.
@@ -32,7 +33,6 @@ import {
   paschaInfo,
   dayReadings,
   readingsOptionsFor,
-  shiftForStyle,
   type CalStyle,
   type Commemoration,
   type FastingStatus,
@@ -81,14 +81,13 @@ export type ChurchDay = {
  * else.
  */
 export function churchDayOf(today: Date, style: CalStyle, order: CourseOrder = "slavic"): ChurchDay {
-  const lookup = shiftForStyle(today, style);
   // The Pascha the reader keeps: the Western for the Orthodox Church of Finland on the New calendar.
   const reckoning = paschaReckoningFor(order, style);
   // On the civil day, as before: both calendars reckon Pascha alike, so
   // shifting the readings would move the Paschal cycle twice. The official
   // list is a New Calendar one and is kept from an Old Calendar reader.
   const appointed = dayReadings(today, readingsOptionsFor(style, order));
-  const commemorations = commemorationsOn(lookup);
+  const commemorations = commemorationsOn(today, style);
   const headline =
     commemorations.find((c) => c.kind === "feast") ?? commemorations[0];
   return {

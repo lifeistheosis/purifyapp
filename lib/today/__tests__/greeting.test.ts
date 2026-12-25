@@ -29,7 +29,7 @@ const civil = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d
 /** What useChurchDay hands the greeting, and the lookup day it uses. */
 function churchDay(today: Date, style: CalStyle = "new") {
   const lookup = shiftForStyle(today, style);
-  const commemorations = commemorationsOn(lookup);
+  const commemorations = commemorationsOn(today, style);
   const headline = commemorations.find((c) => c.kind === "feast") ?? commemorations[0];
   return { day: { today, headline, fast: fastingStatus(today, style) }, lookup };
 }

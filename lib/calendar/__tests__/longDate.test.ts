@@ -41,10 +41,30 @@ describe("formatLongDateDual", () => {
     expect(greek).toContain(" / ");
     expect(greek).toContain("2026");
     expect(greek).not.toMatch(/November|October|Friday/);
-    // Across a year's end the two dates fall in different months and years
-    // of the civil calendar; the year printed is the civil one, as before.
-    const english = formatLongDateDual(at(2027, 1, 5), "old", "en");
-    expect(english).toBe(formatLongDateDual(at(2027, 1, 5), "old"));
-    expect(english).toContain("January 5 / December 23, 2027");
+  });
+
+  it("gives each date its own year from January 1 to 13, when the two stand in two years", () => {
+    // It read "January 10 / December 28, 2027" until 2026-12-25 (his note 30): that December 28 is in 2026.
+    expect(formatLongDateDual(at(2027, 1, 10), "old", "en")).toBe("Sunday · January 10, 2027 / December 28, 2026");
+    for (let day = 1; day <= 31; day++) {
+      const d = at(2027, 1, day);
+      const church = new Date(d.getTime() - 13 * 86_400_000);
+      const english = formatLongDateDual(d, "old", "en");
+      expect(english).toBe(formatLongDateDual(d, "old"));
+      if (day <= 13) {
+        expect(english).toContain(`January ${day}, 2027 / December ${church.getUTCDate()}, 2026`);
+      } else {
+        expect(english).toContain(`January ${day} / January ${church.getUTCDate()}, 2027`);
+        expect(english).not.toContain("2026");
+      }
+    }
+    for (const locale of ["de", "el", "ru", "ro", "sr", "ka", "ar"]) {
+      const said = formatLongDateDual(at(2027, 1, 10), "old", locale);
+      const digits = said.replace(/[٠-٩]/g, (c) => String("٠١٢٣٤٥٦٧٨٩".indexOf(c)));
+      const [civil, church] = digits.split(" / ");
+      expect(civil, locale).toContain("2027");
+      expect(church, locale).toContain("2026");
+      expect(church, locale).not.toContain("2027");
+    }
   });
 });
