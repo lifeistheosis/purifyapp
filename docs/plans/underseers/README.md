@@ -59,6 +59,20 @@ No reader's name, no figure of money or accounts, no key.
 
 ## The system, for his yes after the page
 
+**The leaner way, suggested 2026-12-25** (his question: "is this the most optimal way of doing things?"). The shape is right. Nine Underseers open at once is more than the work needs, and it was the overseer's own suggestion an hour before:
+
+1. **Nine sections, each with its own rules, always on the page.** A section with nothing to do costs nothing.
+2. **An Underseer wakes for a job, starts fresh, and closes after it.** Two or three at once, never nine.
+3. **It does a single job itself.** Several pieces that stand alone (ten saints) go to helpers inside its own chat, which report back by themselves and still show on the page. A separate chat is for a long job, or one he wants to talk to.
+4. **No start on a schedule yet.** A chat that ends wakes the next. It is added only if things stall.
+5. **His answers are what the work waits on most**, so "Needs you" is one short round a day.
+
+Why: agents beside agents use far more and suit code poorly, since its parts depend on each other ("multi-agent systems use about 15× more tokens than chats", "most coding tasks involve fewer truly parallelizable tasks than research", https://www.anthropic.com/engineering/multi-agent-research-system). Helpers inside one chat are the cheaper kind, and one chat is best for routine work (https://code.claude.com/docs/en/agent-teams). A chat that stays open is read whole again at every message (https://code.claude.com/docs/en/costs). On the evening he asked, no section was at work and ten things waited on him.
+
+What it gives up: he cannot open a helper and talk to it, and fewer things move at the same time.
+
+**The fuller way, as first drawn:**
+
 | Level | Who | Does | Tells |
 |---|---|---|---|
 | Overseer | His one main chat | Keeps the goals, sends each ask to its section, carries the one push | Him |
