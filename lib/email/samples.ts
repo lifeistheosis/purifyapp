@@ -10,6 +10,8 @@ import { RELEASE_EMAIL } from "@/lib/whatsNew/releaseEmail";
 
 import { goalHitEmail } from "./goalHit";
 import { postalAddress } from "./identity";
+import { freeWeekOnEmail } from "./freeWeekOn";
+import { keepPlusEmail } from "./keepPlus";
 import { renderMarketing } from "./marketing";
 import type { RetentionLetter } from "./retention/letters";
 import { drawRetention, pictureFor } from "./retention/look";
@@ -94,6 +96,8 @@ export function emailSamples(site: string): EmailSample[] {
   add("A clergy request, not confirmed", account.clergyDeclinedEmail({ note: "We found your parish, but no page there names you yet." }));
   add("Plus is on", account.plusActiveEmail());
   add("Trial ending", account.trialEndingEmail({ endsOn: ends, store: "google" }));
+  add("The free week is on", freeWeekOnEmail({ endsAt: new Date("2027-01-02T04:59:00Z") }));
+  add("The free week is ending", keepPlusEmail({ endsAt: new Date("2027-01-02T04:59:00Z") }));
   add("Card failed", account.paymentFailedEmail("stripe"));
   add("Plus ending", account.plusEndingEmail({ endsOn: ends, store: "stripe" }));
   add("Why you left", account.cancelQuestionEmail({ endsOn: ends }));

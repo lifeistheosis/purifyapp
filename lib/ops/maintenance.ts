@@ -11,6 +11,8 @@ import { campaignsInBuild } from "@/lib/campaigns/flags";
 import { forgetJulyRows } from "@/lib/campaigns/julyRows";
 import { runCampaignUpkeep } from "@/lib/campaigns/upkeep";
 import { endPrayerRequests } from "@/lib/community/prayerRequestsEnd";
+import { readBudget } from "@/lib/email/budget";
+import { FREE_WEEK_ON_EMAIL, runFreeWeekOn } from "@/lib/email/freeWeekOn.server";
 import { runEmailJobs } from "@/lib/email/jobs";
 import { sendDueGiftCards } from "@/lib/gifts/cardSend";
 import { sweepAbandonedCheckouts, type SweepReport } from "@/lib/shop/abandonedSweep";
@@ -129,6 +131,24 @@ export async function runMaintenance(admin: SupabaseClient, now: number = Date.n
       report.emailJobs = { ran: false, detail: "after the response" };
     } else {
       report.emailJobs = await share();
+    }
+  }
+  // The free week is on (lib/email/freeWeekOn.server.ts): told once to each account it was put on. Bulk, so from noon
+  // UTC, inside the month's budget, and after the answer. With its switch off nothing is read.
+  if (FREE_WEEK_ON_EMAIL.position !== "off" && new Date(now).getUTCHours() >= EMAIL_JOBS_FROM_UTC_HOUR) {
+    const told = () =>
+      every("freeWeekOn", 55 * 60_000, now, async () => {
+        const { bulkLeft } = await readBudget(admin, new Date(now));
+        return runFreeWeekOn(admin, new Date(now), { bulkLeft });
+      });
+    if (opts.later) {
+      opts.later(async () => {
+        const r = await told();
+        if (r.ran) console.log("[maintenance] freeWeekOn", JSON.stringify(r));
+      });
+      report.freeWeekOn = { ran: false, detail: "after the response" };
+    } else {
+      report.freeWeekOn = await told();
     }
   }
   // Gift cards (lib/gifts/cardSend.ts, 2.0): each paid card's email on its

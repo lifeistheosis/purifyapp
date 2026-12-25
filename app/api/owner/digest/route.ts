@@ -55,13 +55,18 @@ export async function GET(req: NextRequest) {
     return n ?? 0;
   };
   const head = { count: "exact" as const, head: true };
+  const letter = async (kind: string) => {
+    const ended = (status: string) => count(admin.from("email_sends").select("id", head).eq("kind", kind).eq("status", status));
+    const [sent, pending, skipped, failed] = await Promise.all([ended("sent"), ended("pending"), ended("skipped"), ended("failed")]);
+    return { sent, pending, skipped, failed };
+  };
 
   try {
     const [
       total, new7, newPrev7, new30,
       sessions7, sessionsPrev7,
       views7Rows,
-      subs, cancelling, billingIssue, orders, costs, cancelled30, uncancelled30, buckets,
+      subs, cancelling, billingIssue, orders, costs, cancelled30, uncancelled30, buckets, letters,
     ] = await Promise.all([
       count(admin.from("profiles").select("id", head)),
       count(admin.from("profiles").select("id", head).gte("joined_at", d7)),
@@ -84,6 +89,7 @@ export async function GET(req: NextRequest) {
       // 28 whole UTC days through yesterday, from the memory of days Goals and
       // Traffic share (lib/admin/dayCounts.server.ts): 28 rows of numbers.
       readDayRows(dayKey(new Date(now - 28 * day)), 28).catch(() => null),
+      Promise.all([letter("free_week_on"), letter("keep_plus")]).then(([on, ending]) => ({ free_week_on: on, keep_plus: ending })).catch(() => null),
     ]);
 
     const inputs: DigestInputs = {
@@ -118,6 +124,7 @@ export async function GET(req: NextRequest) {
       costs: costs ? { monthlyCents: costs.cents, from: costs.from.source } : null,
       keep: cancelled30 === null || uncancelled30 === null ? null : { cancelled30, uncancelled30 },
       daily: buckets,
+      letters,
       sources: {
         revenuecat: !!process.env.REVENUECAT_V2_API_KEY && !!process.env.REVENUECAT_PROJECT_ID,
         mercury: !!process.env.MERCURY_API_TOKEN,

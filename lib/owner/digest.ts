@@ -64,6 +64,8 @@ export type DigestInputs = {
   costs: { monthlyCents: number; from: "bank" | "lines" } | null;
   /** The last 28 UTC days, from analytics_daily_buckets, for finding when a number moved. Null: not read. */
   daily: { day: string; visitors: number; views: number; signups: number }[] | null;
+  /** The free week's letters by how each send ended (email_sends), so a send to every reader can be checked. Null: not read. */
+  letters: Record<string, { sent: number; pending: number; skipped: number; failed: number }> | null;
   /** Which outside sources this server holds a key for, so a chat can check Render's setup. */
   sources: { revenuecat: boolean; mercury: boolean; stripe: boolean };
 };
