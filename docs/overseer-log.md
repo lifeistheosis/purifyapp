@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-25
 
+- 21:44 · Ven · A new way of working: one Overseer for the whole project, an "Underseer" for each section (Saint Additions among them), each with its own guardrails and as many chats as it needs, all reporting up. First a visualizer of it. Made the same evening, for his yes: `docs/plans/underseers/README.md`.
 - 21:33 · Found while closing the chats: "Saint Additions" (closed 8 December) still held the reader-error fixes he had asked for there, on its own machine alone. Reopened only to save them: `docs/plans/v2.1/reader-errors/` (24ee13d20, the exact commit as a patch). They go to the Updates section with 2.1. The one other closed chat with unsaved work, "SSM New Videos", is the known one of 17 December, rebuilt that day.
 - 20:55 · Ven · "Just use the optimized, simpler version", with every strict rule kept strict. On: `CLAUDE.md` and `AGENTS.md` short, five sets of rules that load for their work, a card for each section, `docs/NOW.md` one screen, short chats. The Updates, Theology, Commentaries, Shop, Admin and Suggestions chats read, handed over and closed; Company and Posts stay open.
 - 20:39 · Ven · Supabase's paid plan and the bigger Claude plan bought. "Before we actually start working, I want to actually clean up our system ... clean up our guardrails, because I have heard that simpler is better." The audit and the simpler set are ready for his yes: `docs/plans/v2.1/guardrails/README.md`.
