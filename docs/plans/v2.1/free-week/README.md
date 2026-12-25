@@ -2,7 +2,11 @@
 
 His word, 2026-12-25: "Purify Plus for a week on everyone's account for a week. After the week, it goes back to normal ... just add a week to everyone that already pays premium, right? In case they cancel in the future, they still get the extra week. Actually, think of it as a 1 week of premium activation ... But it's only for accounts that have already been made, not newly made." And a story card: "saying Merry Christmas in all like the popular ways ... And then at the bottom it's gonna say everyone has a free week of Purify Plus."
 
-**State: made and tested, not started.** It starts when he pastes the SQL and presses Run. No new build and no website push: the apps in the stores read Plus from the account itself.
+**State: LIVE since 2026-12-25, 19:17 UTC,** at his word ("make the temporary Christmas free premium system live"). It ends January 1, 11:59 PM in New York, by itself. No new build: the apps in the stores read Plus from the account itself.
+
+It went on as two database files on main (`ea7d67a66`), not by his paste: `20261225151427_plus_week.sql` (the system) and `20261225191335_start_christmas_week.sql` (the start). Supabase ran both: its check on that commit says success. Before the push both were run the way Supabase runs them, on 4,124 accounts, 15 checks. Read afterwards from the owner digest: complimentary accounts went up by 4,069, and paying members, trials and gifts did not move. The digest's "billing issue" went from 1 to 4: three readers whose last renewal had failed, and lapsed, are counted again while they have Plus. No screen and no email reads it.
+
+**Not seen from here:** that the timer is set, and how full the database is. His one line answers both, and gives nothing twice: `select * from public.start_plus_week('christmas-2026', '2027-01-02 04:59:00+00');`. On January 2 after 05:10 UTC the digest's complimentary count should be back where it was.
 
 ## Who gets what
 
@@ -26,7 +30,7 @@ What will look different for the week: every account counts as Plus in the admin
 
 **What it costs: a week of Plus sales to the accounts that have it,** until 2.1 is on the website. There, today, their Plus page says they have Plus and shows no plans; from 2.1 it sells to them ("Keep Plus", below). In the apps the Plus button opens their plan. Anyone new, and anyone not signed in, can buy as always, and a gift for a friend can be bought. Whoever does buy during the week keeps it. (An earlier line here said that everyone could still buy; that was wrong.)
 
-## To start it
+## To start it by hand (how it was first meant; it went on by main instead, above)
 
 1. `paste.sql` is the text: the migration without its comments, and the line that starts the week (written by `sqltest.mjs --paste`, held to the migration by the test). He copies it whole into Supabase's SQL editor and presses Run. Supabase may ask twice, because the text holds the words "delete" and "drop": that is the putting back, and Run is right.
 2. The answer is one line: how many accounts have the week, how many members' weeks are kept, how many gifts grew, when it ends, that the timer is set, and how full the database is (0.408 of the free plan's 0.5 GB on 2026-11-21).

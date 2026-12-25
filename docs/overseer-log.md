@@ -2,6 +2,11 @@
 
 Each chat sends the overseer one short line when something finishes, goes live, needs him or breaks (his word, 2026-12-17; CLAUDE.md, "Every chat reports to the overseer"). The overseer notes it here, newest first, in UTC. No keys, no private figures, no reader's name or words: this repository is public.
 
+## 2026-12-25
+
+- 19:17 · Ven · "make the temporary Christmas free premium system live": on main as two database files (`ea7d67a66`), run by Supabase with success, and every account there is has Plus until January 1, 11:59 PM in New York. Members, trials and gifts as they were (`docs/plans/v2.1/free-week/README.md`). The card is his to post.
+- 18:10 · Ven · "at January 1st we fully go live on v2.1", and the Herald made a fixed process: `docs/HERALD.md`, one command, one day it all opens on. Asked: Google Play alone, or the App Store too.
+
 ## 2026-12-24
 
 - 19:16 · Ven · "yes, we should make our GitHub private": the two files strangers fetch from it are built to come from the website; it goes private once they are live (`docs/plans/his-notes.md`, 45).
