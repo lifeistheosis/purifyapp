@@ -54,7 +54,7 @@ const q = (s) => JSON.stringify(s);
 const pieces = ORDER.map(([who, slug]) => ({ who, slug, ...JSON.parse(fs.readFileSync(path.join(H, who, `${slug}.json`), "utf8")) }));
 const hasIcon = (slug) => fs.existsSync(path.join(W, "public/saints/icons", `${slug}.jpg`));
 const faces = fs.existsSync(path.join(H, "icons/faces.json")) ? JSON.parse(fs.readFileSync(path.join(H, "icons/faces.json"), "utf8")) : {};
-const focusOf = (slug) => { const v = faces[`${slug}.jpg`] ?? faces[slug]; return typeof v === "number" ? v : v?.focusY; };
+const focusOf = (slug) => faces.focusY?.[`${slug}.jpg`];
 
 /* ---------- The registry ---------- */
 const KEYS = ["byname", "epithet", "born", "reposed", "feastDays", "see", "pronoun", "shortBio", "entrySource", "life", "works", "quotes", "disciples"];
@@ -137,14 +137,22 @@ const covers = pieces.filter((p) => p.registry.works.length && hasIcon(p.slug)).
   return `  ${q(p.slug)}: bundled("${p.slug}.jpg", ${f}),`;
 });
 if (covers.length) put("lib/reading/coverArt.ts", '  "dionysius-the-areopagite": bundled("dionysius-the-areopagite.jpg", 22),', (a) => `${a}\n  // Ten great saints (docs/plans/saints/README.md): their page icons, on their books.\n${covers.join("\n")}`);
+// A book whose saint has no picture yet wears a saint of its own text who has one (coverArt.ts, WORK_ART).
+if (pieces.some((p) => p.slug === "macrina-the-younger") && !hasIcon("macrina-the-younger"))
+  beforeClose("lib/reading/coverArt.ts", "export const WORK_ART", '  // St Macrina\'s Life wears her brother who wrote it, until her own picture is found (docs/plans/saints/icons.md).\n  "macrina-the-younger/life-of-macrina": COVER_ART["gregory-of-nyssa"],');
 {
   const t = read("lib/saints/saints.ts");
   if (hasIcon("john-kochurov")) write("lib/saints/saints.ts", t.replace('    slug: "john-kochurov",\n', '    slug: "john-kochurov",\n    iconUrl: "/saints/icons/john-kochurov.jpg",\n'));
 }
 
-// St. Lupus's page opens his master's now, and called him a deacon, which the Church's own Life of him does not
-// (oca.org, October 26); the word comes from a Demetrius of Sirmium in the old martyrologies.
-if (pieces.some((p) => p.slug === "demetrius-of-thessalonica")) put("lib/saints/saints.ts", "Demetrius, deacon and later patron of Thessaloniki, was speared", () => "Demetrius, later the patron of Thessaloniki, was speared");
+// St. Lupus's whole story is his master, so his Life names him in the form that opens his page. It called him a deacon,
+// which the Church's own Life of him does not (oca.org, October 26); the word comes from a Demetrius of Sirmium in the
+// old martyrologies. And August 23 is the leavetaking of the Dormition itself (oca.org, and the Russian Church's
+// calendar), not the day after it.
+if (pieces.some((p) => p.slug === "demetrius-of-thessalonica")) {
+  put("lib/saints/saints.ts", "Demetrius, deacon and later patron of Thessaloniki, was speared in the baths of the city", () => "St. Demetrius of Thessaloniki was speared in the baths of the city");
+  put("lib/saints/saints.ts", "the twenty third of August, the day after the leavetaking of the Dormition.", () => "the twenty third of August, the day of the leavetaking of the Dormition.");
+}
 
 // St. Macrina's page has her brother's own words, and two pages it opens said otherwise: St. Peter "was the latest born
 // of the family" (The Life of St. Macrina, p. 37), and St. Basil's page counted five saints where it names six.
@@ -157,8 +165,27 @@ if (pieces.some((p) => p.slug === "macrina-the-younger")) {
 
 /* ---------- The reading room ---------- */
 const booked = pieces.filter((p) => p.registry.works.length);
+/** The two books that treat a theme the room is browsed by: sections by Section.n, the basis for the clergy review, never shown. */
+const THEMES = {
+  "macrina-the-younger/life-of-macrina": [
+    `t("chastity", "Her betrothed dies: she holds herself his, and will marry no other", { sections: [[5, 7]] })`,
+    `t("grief", "Her mother and the household at the death of Naucratius, and how she steadied them; the sisters' lament", { sections: [[10, 11], [23, 23]] })`,
+    `t("death", "Her last day, her dying prayer and her burial, as her brother saw them", { sections: [[17, 22], [28, 30]] })`,
+  ],
+  "andrew-of-crete/great-canon-and-other-hymns": [
+    `t("lent", "The Great Canon is sung in the first week of Great Lent, and whole on Thursday of the fifth", { sections: [[1, 2]] })`,
+    `t("repentance", "The Great Canon, a whole canon of repentance: its irmoi, and Ode 8 of its first part", { sections: [[1, 2]] })`,
+    `t("nativity", "His four hymns at the Praises of Christmas Day", { sections: [[3, 3]] })`,
+  ],
+};
 beforeClose("lib/reading/entries.ts", "export const AUTHOR_META", `  // Ten great saints (docs/plans/saints/README.md).\n${booked.map((p) => `${p.slug === "john-climacus" ? "  // Two hymns to him, so far: \"desert\" is added with his Life, so that they take no whole Life's place on that row.\n" : ""}  ${q(p.slug)}: { traditions: [${p.authorMeta.traditions.map(q).join(", ")}]${p.authorMeta.era ? `, era: ${q(p.authorMeta.era)}` : ""} },`).join("\n")}`);
-beforeClose("lib/reading/entries.ts", "export const ENTRIES", `  // Ten great saints (docs/plans/saints/README.md).\n${booked.flatMap((p) => p.entries.map((e) => `  ${q(`${p.slug}/${e.work}`)}: { by: ${e.by ? q(e.by) : "null"}${e.about ? `, about: ${q(e.about)}` : ""}, form: ${q(e.form)}, scope: ${q(e.scope)}, themes: [], review: R },`)).join("\n")}`);
+const entryRow = (p, e) => {
+  const key = `${p.slug}/${e.work}`;
+  const [who, what] = [`by: ${e.by ? q(e.by) : "null"}`, `form: ${q(e.form)}`];
+  if (!THEMES[key]) return `  ${q(key)}: { ${who}${e.about ? `, about: ${q(e.about)}` : ""}, ${what}, scope: ${q(e.scope)}, themes: [], review: R },`;
+  return [`  ${q(key)}: {`, `    ${who},`, ...(e.about ? [`    about: ${q(e.about)},`] : []), `    ${what},`, `    scope: ${q(e.scope)},`, "    themes: [", ...THEMES[key].map((l) => `      ${l},`), "    ],", "    review: R,", "  },"].join("\n");
+};
+beforeClose("lib/reading/entries.ts", "export const ENTRIES", `  // Ten great saints (docs/plans/saints/README.md).\n${booked.flatMap((p) => p.entries.map((e) => entryRow(p, e))).join("\n")}`);
 
 /* ---------- The calendar ---------- */
 {
@@ -289,6 +316,15 @@ if (hasIcon("john-kochurov")) {
   if (!m) throw new Error(`${f}: St. John Kochurov's row has moved`);
   put(f, m[0], () => "");
 }
+// One without a picture is on the named list, with where it was looked for (helpers/icons/waiting.json: slug to words).
+{
+  const waiting = fs.existsSync(path.join(H, "icons/waiting.json")) ? JSON.parse(fs.readFileSync(path.join(H, "icons/waiting.json"), "utf8")) : {};
+  const rows = pieces.filter((p) => !hasIcon(p.slug)).map((p) => {
+    if (!waiting[p.slug]) console.log(`!! ${p.slug} has no picture and no words in icons/waiting.json`);
+    return `  ${q(p.slug)}: ${q(waiting[p.slug] ?? "search: TO WRITE")},\n`;
+  });
+  if (rows.length) beforeClose("lib/saints/__tests__/everySaintAPicture.test.ts", "const WAITING: Record<string, string> = {", `  // The ten great saints (docs/plans/saints/README.md): those whose picture is still looked for.\n${rows.join("")}`.replace(/\n$/, ""));
+}
 // How many webs there are is counted by hand after the assembly, and each new one looked at (helpers/webs.mjs).
 if (process.env.WEBS) {
   const f = "lib/saints/__tests__/webTags.test.ts";
@@ -300,8 +336,10 @@ if (process.env.WEBS) {
 
 /* ---------- Files that are new or rewritten whole ---------- */
 {
-  const from = path.join(H, "patch-files");
+  // The languages' own test goes in with the languages, all twenty of them.
+  const whole = LANGS.every((l) => fs.existsSync(path.join(W, "data/pages", `saints.${l}.json`)));
   let n = 0;
+  let from = "";
   const walk = (d) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const p = path.join(d, e.name);
@@ -314,7 +352,10 @@ if (process.env.WEBS) {
       }
     }
   };
-  if (fs.existsSync(from)) walk(from);
+  for (const part of whole ? ["patch-files", "patch-files-languages"] : ["patch-files"]) {
+    from = path.join(H, part);
+    if (fs.existsSync(from)) walk(from);
+  }
   console.log(`${n} files put in whole`);
 }
 console.log(`${pieces.length} saints put in, ${booked.length} with a Life, ${pieces.filter((p) => hasIcon(p.slug)).length} with an icon`);

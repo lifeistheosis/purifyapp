@@ -2,8 +2,8 @@
   "saint": "joachim-and-anna",
   "slug": "life-of-joachim-and-anna",
   "title": "The Life of Sts. Joachim and Anna",
-  "subtitle": "From St. John of Damascus",
-  "source": "St. John of Damascus, Sermon I on the Dormition, tr. Mary H. Allies (St. John Damascene on Holy Images, London: Thomas Baker, 1898), pp. 154-157, and An Exact Exposition of the Orthodox Faith IV.14, tr. S. D. F. Salmond (NPNF II 9, 1899), p. 85; the hymns from The Divine Liturgy of St John Chrysostom: The Greek Text with a Rendering in English (London: Williams & Norgate, 1914); public domain. Given is what St. John says of the two and of the birth of their daughter. Left out are what follows in the sermon, on her betrothal and the Annunciation, and in the chapter the line of Joseph, which stands between the two passages, and what follows on her own life. Project Gutenberg's transcription of the sermon (ebook 49917) and CCEL's of the chapter were read word for word against two archive.org scans of each printing; the hymns were typed from the page images of the one scan there is, and every word read there. The translators' footnotes and their marks are left out, and italics are set plain. The English of 1898 writes Anne for Anna. The book of 1914 calls the apolytikion the Dismissal Hymn and the kontakion the Collect; in the kontakion of September 9 \"the most holy Child\" is their daughter, in its Greek \"the all-pure one\".",
+  "subtitle": "From St. John of Damascus, with their hymns",
+  "source": "St. John of Damascus, Sermon I on the Dormition, tr. Mary H. Allies (St. John Damascene on Holy Images, London: Thomas Baker, 1898), pp. 154-157, and An Exact Exposition of the Orthodox Faith IV.14, tr. S. D. F. Salmond (NPNF II 9, 1899), p. 85 of its second part; the hymns from The Divine Liturgy of St John Chrysostom: The Greek Text with a Rendering in English (London: Williams & Norgate, 1914); public domain. The English of 1898 calls the feast the Assumption, and the Church keeps it as the Dormition. Given is what St. John says of the two and of the birth of their daughter. Left out are what follows in the sermon, on her betrothal and the Annunciation, and in the chapter the line of Joseph, which stands between the two passages, and what follows them, on the house by the Sheep-gate and on her own life. The sermon in Project Gutenberg's transcription (ebook 49917) and the chapter in CCEL's were read word for word against two scans of each printing, and the hymns typed from the printed pages. The translators' footnotes and their marks are left out, and italics are set plain. The English of 1898, and the hymn of July 25, write Anne for Anna. The book of 1914 calls the apolytikion the Dismissal Hymn and the kontakion the Collect. In the kontakion of September 9 \"the most holy Child\" is their daughter, in its Greek \"the all-pure one\"; in that of July 25 the Greek has \"them\" after \"glorify\".",
   "originalLanguage": "grc",
   "sections": [
     {
@@ -22,7 +22,7 @@
       "title": "Of the line of David",
       "voice": "witness",
       "voiceAuthor": "St. John of Damascus",
-      "citation": "St. John of Damascus, An Exact Exposition of the Orthodox Faith IV.14, tr. S. D. F. Salmond (NPNF II 9, 1899), p. 85",
+      "citation": "St. John of Damascus, An Exact Exposition of the Orthodox Faith IV.14, tr. S. D. F. Salmond (NPNF II 9, 1899), second part, p. 85",
       "paragraphs": [
         "Born then of the line of Nathan, the son of David, Levi begat Melchi and Panther: Panther begat Barpanther, so called. This Barpanther begat Joachim: Joachim begat the holy Mother of God."
       ]
@@ -32,7 +32,7 @@
       "title": "Anna's prayer",
       "voice": "witness",
       "voiceAuthor": "St. John of Damascus",
-      "citation": "St. John of Damascus, An Exact Exposition of the Orthodox Faith IV.14, tr. S. D. F. Salmond (NPNF II 9, 1899), p. 85",
+      "citation": "St. John of Damascus, An Exact Exposition of the Orthodox Faith IV.14, tr. S. D. F. Salmond (NPNF II 9, 1899), second part, p. 85",
       "paragraphs": [
         "Joachim then took to wife that revered and praiseworthy woman, Anna. But just as the earlier Anna, who was barren, bore Samuel by prayer and by promise, so also this Anna by supplication and promise from God bare the Mother of God in order that she might not even in this be behind the matrons of fame. Accordingly it was grace (for this is the interpretation of Anna) that bore the lady: (for she became truly the Lady of all created things in becoming the Mother of the Creator)."
       ]
@@ -61,7 +61,7 @@
       "voice": "liturgical",
       "citation": "The Divine Liturgy of St John Chrysostom, Greek and English (London, 1914), p. 155, the Dismissal Hymn for July 25",
       "paragraphs": [
-        "Thou, O holy Anne, didst bear the bearer of Life, the pure mother of God. Wherefore now, that by Heaven’s decree, rejoicing in glory, thou hast gone over to where the blessed dwell, thou dost entreat for mercy for transgressions unto those who with desire honour thee, O blessed Saint."
+        "Thou, O holy Anne, didst bear the bearer of Life, the pure mother of God. Wherefore now, that by Heaven's decree, rejoicing in glory, thou hast gone over to where the blessed dwell, thou dost entreat for mercy for transgressions unto those who with desire honour thee, O blessed Saint."
       ]
     },
     {

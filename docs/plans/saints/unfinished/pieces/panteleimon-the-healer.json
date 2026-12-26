@@ -8,14 +8,14 @@
       "July 27"
     ],
     "pronoun": "his",
-    "shortBio": "A physician of Nicomedia, born Pantoleon of a pagan father and a Christian mother, St. Euboula, and taught the faith and baptized by the priest St. Hermolaus. He treated the sick without charge, healing them in the name of Christ, until other physicians denounced him to the emperor Maximian, who had him tortured and beheaded about 305. The Church calls him Panteleimon, “all-merciful,” and asks his prayers in the Anointing of the Sick.",
+    "shortBio": "A physician of Nicomedia, born Pantoleon of a pagan father and a Christian mother, St. Euboula, and taught the faith and baptized by the priest St. Hermolaus. He took no payment from the sick and healed them in Christ's name, until other physicians denounced him to the emperor Maximian, who had him tortured and beheaded about 305. The Church calls him Panteleimon, “all-merciful,” and asks his prayers in the Anointing of the Sick.",
     "entrySource": "The Orthodox Church in America, Lives of the Saints, July 27, whose facts are theirs and the words ours; Hapgood, Service Book (1906), pp. 73, 342, 346 and 609; for the year, the Russian Church's calendar at Pravoslavie.ru, July 27",
     "life": [],
     "works": [
       {
         "slug": "panteleimon-in-the-witnesses",
-        "title": "St. Panteleimon in the Witnesses' Words",
-        "subtitle": "Hapgood's note, Procopius on his church, and his hymn",
+        "title": "The Church and Hymn of St. Panteleimon",
+        "subtitle": "From Procopius and the Church's Service Book",
         "year": "c. 560 and 1906",
         "blurb": "Isabel Hapgood's note on the physician of Nicomedia and his martyrdom; Procopius on the church of his name on the Bosphorus, which Justinian built anew; and the Church's hymn to him. In the public-domain English of 1888 and 1906.",
         "topics": [
@@ -56,7 +56,9 @@
     "Pantaleimon",
     "Pantelei",
     "Panteleimon the All-merciful",
-    "Panteleimon the Physician"
+    "Panteleimon the Physician",
+    "Panteleimonas",
+    "Panteley"
   ],
   "authorMeta": {
     "traditions": [
@@ -106,7 +108,7 @@
       "words": "OCA: \"Once, the priest invited the youth to the house and spoke about the Christian Faith. After this Pantoleon visited Saint Hermolaus every day. ... Pantoleon was baptized by Saint Hermolaus\". Church of Greece: \"χάρη στον ευσεβή ιερέα Ερμόλαο, ο οποίος και τον βάπτισε\"."
     },
     {
-      "says": "He treated the sick without charge, healing them in the name of Christ",
+      "says": "He took no payment from the sick and healed them in Christ's name",
       "source": "The Orthodox Church in America, Lives of the Saints, July 27",
       "where": "the same OCA page",
       "words": "He treated all those who turned to him without charge, healing them in the name of Jesus Christ."

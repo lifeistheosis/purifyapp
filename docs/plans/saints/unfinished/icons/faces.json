@@ -1,0 +1,61 @@
+{
+  "focusY": {
+    "demetrius-of-thessalonica.jpg": 43,
+    "panteleimon-the-healer.jpg": 31,
+    "john-climacus.jpg": 22,
+    "joachim-and-anna.jpg": 25,
+    "olga-of-kiev.jpg": 36,
+    "vladimir-of-kiev.jpg": 28,
+    "andrew-of-crete.jpg": 36,
+    "charalampus-of-magnesia.jpg": 48,
+    "blaise-of-sebaste.jpg": 28
+  },
+  "iconFaces": {
+    "demetrius-of-thessalonica.jpg": {
+      "at": 40,
+      "why": "315 by 420, cut close to his head and shoulders: his face just above the middle."
+    },
+    "charalampus-of-magnesia.jpg": {
+      "at": 55,
+      "why": "315 by 420, cut close: his face at the middle."
+    }
+  },
+  "points": {
+    "demetrius-of-thessalonica.jpg": [
+      0.51,
+      0.46
+    ],
+    "panteleimon-the-healer.jpg": [
+      0.53,
+      0.33
+    ],
+    "john-climacus.jpg": [
+      0.53,
+      0.24
+    ],
+    "joachim-and-anna.jpg": [
+      0.46,
+      0.25
+    ],
+    "olga-of-kiev.jpg": [
+      0.53,
+      0.39
+    ],
+    "vladimir-of-kiev.jpg": [
+      0.55,
+      0.31
+    ],
+    "andrew-of-crete.jpg": [
+      0.48,
+      0.39
+    ],
+    "charalampus-of-magnesia.jpg": [
+      0.51,
+      0.52
+    ],
+    "blaise-of-sebaste.jpg": [
+      0.5,
+      0.32
+    ]
+  }
+}

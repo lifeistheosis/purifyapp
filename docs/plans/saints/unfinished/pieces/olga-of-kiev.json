@@ -17,7 +17,7 @@
       {
         "slug": "life-of-olga-of-kiev",
         "title": "The Life of St. Olga of Kiev",
-        "subtitle": "From the Russian Primary Chronicle",
+        "subtitle": "Passages from the Russian Primary Chronicle",
         "year": "Early 12th century",
         "blurb": "The Russian Primary Chronicle on her baptism at Constantinople, the son who would not be baptized, her repose in 969, and its praise of her. In the public-domain English of 1930.",
         "topics": [
@@ -42,7 +42,9 @@
   "typedForms": [
     "Princess Olga",
     "Olga of Kyiv",
-    "Olga of Russia"
+    "Olga of Russia",
+    "Helga of Kiev",
+    "Olha of Kyiv"
   ],
   "authorMeta": {
     "traditions": [
