@@ -2,9 +2,9 @@
 
 His note 6, 2026-12-25: "sending a gift to them in terms of the premium, I wanted to actually show something visually ... I don't really know what it shows them ... I also want to test that out and make sure that system's fully set up and whatever they see actually looks good. And also, I wanted to also send them an email." The same day: "I'm fine with just making the emails for now ... and then whenever we click it, it actually works now."
 
-**His answer, 04:42 UTC on December 26, a Maybe:** "that is actually our old animation of the box and font. lets redesign that animation". The box is drawn again first (`../gift-box/`), and then the email with it (`gift-email` on his page). The email's words want his typed yes besides, in the Overseer's chat, because they go to readers. No email was sent and no gift was made on a real account.
+**His answer, 04:42 UTC on December 26, a Maybe:** "that is actually our old animation of the box and font. lets redesign that animation". The box is drawn again (`../gift-box/`), and the email's picture with it: both wait for his yes together (`gift-email` on his page). The email's words want his typed yes besides, in the Overseer's chat, because they go to readers. No email was sent and no gift was made on a real account.
 
-- `strip.jpg`: the email on a phone and on a computer, the box as it opens in the app, and his step before it goes.
+- `strip.jpg`: the email on a phone and on a computer, the box as it opens in the app, and his step before it goes. **The box in these pictures is the old one.** The new one: `../gift-box/opening.webp` and `../gift-box/email.png`.
 - `languages.jpg`: on a phone set to light (it stays dark, as every email does), a year without his words, German and Arabic.
 - `computer.jpg`: his step on a computer.
 
@@ -15,6 +15,7 @@ His note 6, 2026-12-25: "sending a gift to them in terms of the premium, I wante
 | `today.patch` | The box opens on Today, and its Cross leans the right way | **In 2.1**, on the branch since 2026-12-26, with the turns below |
 | `plan.patch` | "Your plan" stops saying that a gift renews | **In 2.1**, on the branch since 2026-12-26: a fix, two files, no new words |
 | `draft.patch` | The email, and his step | After December 29, at his yes |
+| `../gift-box/draft.patch` | The new box, and its picture in the email | With it, straight after |
 
 ## How the whole way works, one line each
 
@@ -23,7 +24,7 @@ His note 6, 2026-12-25: "sending a gift to them in terms of the premium, I wante
 3. **"Send it to me first" (new)** sends that same email to the signed-in admin alone, marked [Test]. No gift is made.
 4. **"Yes, send it"** keeps one gift for them, not yet opened, and the email goes once (new).
 5. **The email's button** asks them to sign in, if they are not, and opens their profile, where the box opens over it by itself. With 2.1's app the box also opens on Today, email or no email.
-6. **"Claim gift"** adds the days to any they still have, from that day. "Your plan" then says until when.
+6. **"Open your gift"** ("Claim gift" on the old box) adds the days to any they still have, from that day. "Your plan" then says until when.
 7. **It ends by itself.** Nothing is charged.
 
 **Tried,** all of it with a made-up reader: steps 1 to 6 on a throwaway database with our own SQL and routes (`rehearse.mjs`: "the whole way holds"), and the box in the built Android app (`walk.mjs`, 22 of 22). There the email stops at the sender's door, for want of a key.
@@ -44,7 +45,7 @@ His note 6, 2026-12-25: "sending a gift to them in terms of the premium, I wante
 
 | Choice | Why, and what it does for them |
 |---|---|
-| The sealed chest stands first, drawn from the app's own | It is the box they are about to open. When it opens they know it |
+| The box stands first, drawn from the app's own | It is the box they are about to open. When it opens they know it |
 | "Purify gave you three months of Plus" | One heading: who, what, and for how long |
 | "Open it today and it is yours until March 26, 2027." | The day it ends. The days begin when the box is opened, so it says "today" |
 | His own line, the largest words after the heading | It is a gift from a person. Without a line it says "May it be a help to your prayer and your reading." |
@@ -81,7 +82,7 @@ It goes as a service email about their own account, so it also reaches a reader 
 
 ## Next, by itself
 
-**The box's own look.** It has a soft pool of light behind the chest, a burst as it opens, serif letters, and words that are English in every language; and it never says the day it ends or that nothing is charged. His newer rules ask for none of the first and for both of the last. Only the wax seal is mended here, from cream to white. It wants one small drawing of its own.
+**The box's own look** is drawn again: `../gift-box/`. No light, no burst, the app's own letters, every reader's language, the day it ends, and that nothing is charged.
 
 Also seen: "Your plan" over the icon's scroll at the head of that page is faint (about 4 to 1).
 

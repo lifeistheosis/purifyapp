@@ -339,10 +339,10 @@ index 000000000..d5aab5c88
 +}
 diff --git a/data/side-by-side/the-pope.json b/data/side-by-side/the-pope.json
 new file mode 100644
-index 000000000..2ad0deeba
+index 000000000..312b38729
 --- /dev/null
 +++ b/data/side-by-side/the-pope.json
-@@ -0,0 +1,211 @@
+@@ -0,0 +1,213 @@
 +{
 +  "slug": "the-pope",
 +  "beside": "catholic",
@@ -372,7 +372,7 @@ index 000000000..2ad0deeba
 +    ]
 +  },
 +  "parting": {
-+    "say": "Today East and West are apart, and differ on what “first” means",
++    "say": "Today Orthodox and Catholics are apart, and differ on what “first” meant",
 +    "orthodox": {
 +      "quote": "first among equals",
 +      "who": "1895 · Church of Constantinople"
@@ -392,7 +392,8 @@ index 000000000..2ad0deeba
 +          "book": "colossians",
 +          "chapter": 1,
 +          "from": 18
-+        }
++        },
++        "also": "St. Paul says this of Jesus Christ."
 +      },
 +      "orthodox": {
 +        "quote": "Wherefore the Church, as the Body of Christ, can have no other Head than Jesus Christ. The Church being to abide through all generations of time needs also an ever-abiding Head; and such is Jesus Christ alone. Wherefore also, the Apostles take no higher title than that of ministers of the Church.",
@@ -433,7 +434,8 @@ index 000000000..2ad0deeba
 +          "book": "matthew",
 +          "chapter": 16,
 +          "from": 18
-+        }
++        },
++        "also": "Both also hold that the Church stands on the faith St. Peter confessed: that Jesus is the Christ, the Son of God."
 +      },
 +      "orthodox": {
 +        "quote": "…the fundamental and unshaken rock upon which the Lord has built His own Church, against which the gates of hell shall not prevail, being understood metaphorically of Peter’s true confession concerning the Lord, that ‘He is Christ, the Son of the living God.’ Upon this confession and faith the saving preaching of the Gospel by all the apostles and their successors rests unshaken.",
@@ -516,7 +518,7 @@ index 000000000..2ad0deeba
 +          "chapter": 16,
 +          "from": 13
 +        },
-+        "also": "Both also accept the first seven Ecumenical Councils."
++        "also": "Both also accept the first seven Ecumenical Councils, meetings of bishops held from 325 to 787, as speaking for the whole Church."
 +      },
 +      "orthodox": {
 +        "quote": "Each particular self-governing Church, both in the East and West, was totally independent and self-administered in the times of the seven Oecumenical Councils. And just as the bishops of the self-governing Churches of the East, so also those of Africa, Spain, Gaul, Germany, and Britain managed the affairs of their own Churches, each by their local synods, the Bishop of Rome having no right to interfere, and he himself also was equally subject and obedient to the decrees of synods. But on important questions which needed the sanction of the universal Church an appeal was made to an Oecumenical Council, which alone was and is the supreme tribunal in the universal Church.",
@@ -678,14 +680,14 @@ index 558f4c25f..dfd55d22c 100644
        const of = shownCite(c.of);
        return of && (of.kind === "scripture" || of.kind === "father") ? { kind: "inexact", of } : null;
 diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
-index 5988d607b..36661f8a8 100644
+index 5988d607b..93904dfdf 100644
 --- a/lib/i18n/messages/en.json
 +++ b/lib/i18n/messages/en.json
 @@ -1416,6 +1416,7 @@
    "study.history.whatHappened": "What happened",
    "study.history.whatFlowed": "What flowed from it",
    "study.apologetics.goDeeper": "Go deeper",
-+  "sideBySide.note": "Each side speaks for itself, from its own books. The brighter words are marked by us.",
++  "sideBySide.note": "Each side speaks for itself, from its own books. Our editorial team wrote the rest, and marked the brighter words.",
    "study.theology.searchLibrary": "Search the library",
    "study.theology.featured": "Featured studies",
    "study.theology.recentlyAdded": "Recently added",
@@ -789,7 +791,7 @@ index 000000000..6ee2d8abc
 +});
 diff --git a/lib/sideBySide/pages.ts b/lib/sideBySide/pages.ts
 new file mode 100644
-index 000000000..e91f1fd26
+index 000000000..5fb2db219
 --- /dev/null
 +++ b/lib/sideBySide/pages.ts
 @@ -0,0 +1,55 @@
@@ -811,8 +813,8 @@ index 000000000..e91f1fd26
 +
 +export type Part = {
 +  question: string;
-+  /** What both keep: Scripture, or a saint of both; and, where it is needed to be fair, one more thing both keep, in
-+      a line of ours. */
++  /** What both keep: Scripture, or a saint of both; and, where it is needed to be fair or to be plain, one short line
++      of ours under it. */
 +  both: { quote: string; cite: ScriptureCite | TextCite; also?: string };
 +  orthodox: Side;
 +  beside: Side;

@@ -1,0 +1,22 @@
+2.1's website, early: Discover's own pictures, one set of names, and pages that arrive whole
+
+For his "put it live" in the overseer's chat. The website alone; nothing of
+2.1 is told before January 1. No migration. Way back: 7d9bcae92.
+
+- Discover: twelve tiles, each with a picture of its own. Find a parish has
+  "Come with me on Sunday".
+- One name for each page wherever a link leads to it, and the footer in five
+  groups with the five places it lacked, Get help among them.
+- A page arrives whole and a tap is answered at once. The calendar comes with
+  its day, and the shop with its pieces and prices.
+- On a computer Space begins a prayer, and each press goes on. A rule and the
+  prayer rope end with the new finish.
+- Plus and its price are seen before any sign-in.
+- One line in place of an error page when a part does not come.
+- The app's words in all 21 languages. Search engines are told what is there.
+
+Held back, each a patch in docs/plans/v2.1/website-early/: the two prayers,
+the privacy page's new sentence with what it speaks of, and Keep Plus.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01VuYTwZujEwfDW2ajhjEM74

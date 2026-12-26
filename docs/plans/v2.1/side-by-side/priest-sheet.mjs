@@ -43,11 +43,11 @@ const esc = (s) =>
 export const FIVE = [
   {
     name: "The rock",
-    ask: "We answer with St. Peter’s confession. The letter we quote says all the Fathers read the verse so. We left that out: some, St. Cyprian among them, say the Church was built upon Peter himself. Is the confession the right answer?",
+    ask: "We answer with St. Peter’s confession. Our source, a letter of 1895, says that all the Fathers read the verse so. We left that out: some, St. Cyprian among them, say the Church was built upon Peter himself. Is the confession the right answer?",
   },
   {
     name: "The letter of 1895",
-    ask: "The Church of Constantinople’s letter speaks for us three times. Right beside our words it is sharp: it says “Papists”, and that St. Peter’s work at Rome is “totally unknown to history”. May it speak for us? If not, whose words should?",
+    ask: "The Church of Constantinople’s letter speaks for us three times. Right beside the passages we took, it is sharp: it says “Papists”, and that St. Peter’s work at Rome is “totally unknown to history”. The page leaves this out. May the letter speak for us? If not, whose words should?",
   },
   {
     name: "The last word",
@@ -126,6 +126,7 @@ const CSS = `
 .words article p { margin: 0; max-width: none; line-height: 1.5; text-wrap: pretty; }
 .words article > p + p { margin-block-start: var(--k-space-3); }
 .words .pair, .words .both { display: grid; gap: var(--k-space-5); margin-block-start: var(--k-space-5); }
+.words article .note { margin-block-start: var(--k-space-5); }
 .words .both { gap: 0; }
 .words article .who { margin-block-end: 2px; font-size: var(--k-text-ui); line-height: 20px; font-weight: 600; color: var(--k-ink); }
 .words article .src { margin-block-start: 4px; font-size: var(--k-text-ui); line-height: 20px; color: var(--k-ink-3); }
@@ -151,7 +152,7 @@ const CSS = `
   .k-mark { grid-row: 1 / span 2; width: 6mm; height: 10.7mm; margin: 0; background: url("${CROSS}") center / contain no-repeat; -webkit-mask: none; mask: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .k-title h1 { font-size: 19pt; line-height: 1.1; }
   .k-page .k-lede { grid-column: 2; margin: 1mm 0 0; max-width: none; font-size: 11pt; line-height: 1.35; }
-  .q { break-inside: avoid; padding-block: 2.6mm; border: 0; }
+  .q { break-inside: avoid; padding-block: 2.4mm; border: 0; }
   .five { padding-block-end: 1.2mm; border-block-start: 0.5mm solid #000000; }
   .k-page .ask { margin: 0 0 1.5mm; font-size: 11.5pt; line-height: 1.4; }
   .answer { grid-template-columns: auto auto minmax(0, 1fr); gap: 0 5mm; align-items: end; }
@@ -165,24 +166,24 @@ const CSS = `
   .head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 6mm; align-items: baseline; }
   .words h2 { font-size: 13pt; line-height: 1.2; }
   .k-page .head p { margin: 0; font-size: 9pt; line-height: 1.3; text-align: end; }
-  .words article { break-inside: avoid; padding-block: 2.4mm 0; }
+  .words article { break-inside: avoid; padding-block: 2.2mm 0; }
   .words article:nth-of-type(2) { break-before: page; padding-block-start: 0; }
   .words h3 { margin: 0 0 0.4mm; font-size: 11.2pt; line-height: 1.22; }
-  .words article p, .words .pair, .words .both { font-size: 9.8pt; line-height: 1.31; }
+  .words article p, .words .pair, .words .both { font-size: 9.8pt; line-height: 1.27; }
   .words article p + p { margin-block-start: 1mm; }
   .words .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6mm; margin-block-start: 1.2mm; }
   .words .both { display: block; margin: 0; }
-  .words article .who { font-size: 9.8pt; line-height: 1.31; }
+  .words article .who { font-size: 9.8pt; line-height: 1.27; }
   /* A name, its words and their source run on in one line. */
   .words .both p, .words .pair p { display: inline; margin: 0; }
-  .words .both .also { display: block; margin-block-start: 0.5mm; }
+  .words .both .also { display: block; margin-block-start: 0.5mm; text-wrap: balance; }
   .words article .note { margin-block-start: 1.6mm; }
   .words article .src { margin: 0; font-size: 8.8pt; line-height: 1.3; }
   .words .src a { display: inline; padding: 0; margin: 0; }
   .k-page a { text-decoration: none; }
   .words .few .src { white-space: nowrap; }
-  .k-page .words .turn { display: block; margin-block-start: 1mm; font-size: 9pt; line-height: 1.3; text-align: end; }
-  .k-page .words .doors { margin: 0; padding-block-start: 2.4mm; font-size: 9.8pt; line-height: 1.31; }
+  .k-page .words .turn { display: block; margin-block-start: 1.6mm; font-size: 9.8pt; line-height: 1.35; }
+  .k-page .words .doors { display: none; }
   .k-actions, .told, .by-hand { display: none; }
 }
 `;
@@ -211,6 +212,7 @@ const JS = `
 `;
 
 const names = PAGE.shared.saints.map((s) => s.short);
+const doors = PAGE.doors.map((d) => esc(DOORS[d])).join(" · ");
 
 export function page() {
   const kit = fs.readFileSync(path.join(ROOT, "docs/brand/kit/artifact-template.html"), "utf8").match(/<style>([\s\S]*?)<\/style>/)[1];
@@ -250,9 +252,9 @@ export function page() {
       <p>${esc(PAGE.parting.say)}:</p>
       <div class="pair few">${side("Orthodox", PAGE.parting.orthodox)}${side("Catholic", PAGE.parting.beside)}</div>
       <p class="note">${esc(NOTE)}</p>
-      <p class="turn">Its four questions are on the back.</p>
+      <p class="turn">Its four questions are on the back.<br>At its foot, <strong>${esc(EN["study.apologetics.goDeeper"])}:</strong> ${doors}</p>
     </article>${PAGE.parts.map(part).join("")}
-    <p class="doors"><strong>${esc(EN["study.apologetics.goDeeper"])}</strong> ${PAGE.doors.map((d) => esc(DOORS[d])).join(" · ")}</p>
+    <p class="doors"><strong>${esc(EN["study.apologetics.goDeeper"])}</strong> ${doors}</p>
   </section>
 </main>
 <script>${JS}</script>

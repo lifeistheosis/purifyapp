@@ -191,10 +191,10 @@ try {
   await hers.page.locator('input[type="password"]').first().press("Enter");
   const there = await until(async () => new URL(hers.page.url()).pathname === "/account/profile", 60_000);
   say(there, `then their own profile (${new URL(hers.page.url()).pathname})`);
-  const box = () => hers.page.getByRole("dialog", { name: "A gift for you" }).count();
+  const box = () => hers.page.getByRole("dialog", { name: /^A gift (from |for you)/ }).count();
   say(await until(box, 40_000), "and the box opens over it by itself");
   await hers.page.waitForTimeout(1200); await hers.shot("whole-way-box");
-  await hers.page.getByRole("button", { name: "Claim gift" }).click();
+  await hers.page.getByRole("button", { name: /^(Open your gift|Claim gift)$/ }).click();
   await hers.page.getByRole("button", { name: "Continue" }).waitFor({ timeout: 30_000 });
   await hers.page.waitForTimeout(1500); await hers.shot("whole-way-opened");
   const got = await plan(READER);
