@@ -26,7 +26,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit (14% on December 26, 01:18 UTC) must last until January 1: each section finishes its job and rests, and the Overseer starts the next. **Until 2.1's final build is cut on December 29, only Updates, Theology, the words of 2.1's day and the app's words in every language put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
+Cards: `docs/roles/`. The week's limit (31% on December 26, 07:57 UTC, his own reading) must last until January 1: each section finishes its job and rests, and the Overseer starts the next. **Until 2.1's final build is cut on December 29, only Updates, Theology, the words of 2.1's day and the app's words in every language put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
 
 What waits on him stands on his page; the last column is the rest.
 
