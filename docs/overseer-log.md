@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 22:31 · Overseer · The bar looked at in the code: a raised box with a border and a shadow, 86 points of every screen, in the apps alone. Sent to Suggestions as note 65, for after the front page: one drawing, before and after, with the box gone and the five words kept. Built after December 29.
+- 22:31 · Suggestions · "Take Purify with you" is drawn three ways, on plain phones of our own with the app's real 2.1 screens; the church door's picture is clean with our own tools, nothing to buy; Christ stands above the line of names, larger and apart. Next: the three whole pages and the parts side by side on one private page, for the Overseer first.
+- 22:30 · Ven, to the Overseer · A new note, 65: "And also, can we remake the bottom navigation bar on mobile and make it more minimal?"
 - 22:12 · Suggestions · The first piece is drawn, where the rope stood: the big question with the line of names beside it. At his word it begins with Jesus Christ, the largest and with no year, then St. Andrew the Apostle, then each bishop down to Bartholomew today. It passes the house check at six widths, and he was shown it in that chat. Next: "Discover.", then "Take Purify with you".
 - 22:05 · Ven, to Suggestions · On the line of names: "I think it would be better if you started it off with Jesus Christ and then it goes down all the way. because some people might not know the apostles. So I feel like if you start off with Jesus, then it's like, okay, after Jesus, it's a successor, and then it goes."
 - 21:56 · Ven, to the Overseer · 'use "The Apostles, and those they taught" for discover'. Sent to Suggestions: the words of "Discover." are settled in all three versions, and two parts are left to draw in variants, the big question and "Take Purify with you".
