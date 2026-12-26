@@ -4,7 +4,8 @@
 //
 //   node scripts/herald.mjs                  where the update stands, on one screen; exits 1 while a line says NO
 //   node scripts/herald.mjs find             write what is new into the checklist, with a blank for a person to fill
-//   node scripts/herald.mjs day 2027-01-01   the one day: the note, the red outlines, the bell and the drop all take it
+//   node scripts/herald.mjs day 2027-01-01   the one day: the note, the red outlines, the bell, the drop and the message
+//                                            the older apps show all take it
 //
 // The rules are lib/whatsNew/herald.ts, held on every push by lib/whatsNew/__tests__/herald.test.ts. This adds what only
 // git and the calendar can say.
@@ -49,7 +50,8 @@ const [cmd, arg] = process.argv.slice(2);
 if (cmd === "day") {
   if (!isDay(arg)) stop(`"${arg ?? ""}" is not a day: write it as 2027-01-01.`);
   writeJson(draftPath, { ...json(draftPath), date: arg });
-  if (!node("scripts/release.mjs", "note", version) || !node("scripts/drop.mjs", "day", version, arg)) process.exit(1);
+  // The message the older apps ask the website for is told on its own date, so it moves with the day (lib/whatsNew/board.ts).
+  if (!node("scripts/release.mjs", "note", version) || !node("scripts/drop.mjs", "day", version, arg) || !node("scripts/release.mjs", "board", version)) process.exit(1);
   console.log(`\nPurify ${version} opens on ${longDay(arg)}, everywhere at once and by itself.`);
 } else if (cmd === "find") {
   const list = json(listPath);

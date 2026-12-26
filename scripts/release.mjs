@@ -477,6 +477,16 @@ function check() {
         ? "node scripts/release.mjs board"
         : "a newer message: written in Admin, Patch notes, the board message, then node scripts/patch-notes.mjs pull --apply",
     );
+    // Told on its own date (lib/whatsNew/board.ts), so the day and the words are the drop's and the note's, to the letter.
+    if (want === release && exists(dropPath)) {
+      let own = null;
+      try {
+        own = boardEntry({ drop: json(dropPath), note: ownNote });
+      } catch (e) {
+        line(false, e.message, "node scripts/release.mjs board");
+      }
+      if (own) line(JSON.stringify(json("data/changelog/board.json").find((m) => m.headline === own.headline)) === JSON.stringify(own), `${release}'s message is the drop's own, and waits for ${own.date}`, "node scripts/release.mjs board");
+    }
   }
 
   console.log("\nGit");

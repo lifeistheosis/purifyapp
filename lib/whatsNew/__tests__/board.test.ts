@@ -1,13 +1,35 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+// The table, as the website asks it: what is published, dated no later than it says, the newest first, one row.
+const table = vi.hoisted(() => ({ rows: [] as { date: string; headline: string; status: string }[], down: false }));
+vi.mock("@/lib/supabase/admin", () => ({
+  createAdminClient: () => {
+    if (table.down) throw new Error("no key on this machine");
+    let rows = table.rows;
+    const ask = {
+      from: () => ask,
+      select: () => ask,
+      eq: (key: "status", value: string) => ((rows = rows.filter((r) => r[key] === value)), ask),
+      lte: (key: "date", value: string) => ((rows = rows.filter((r) => r[key] <= value)), ask),
+      order: () => ((rows = [...rows].sort((a, b) => (a.date < b.date ? 1 : -1))), ask),
+      limit: (n: number) => ((rows = rows.slice(0, n)), ask),
+      maybeSingle: async () => ({ data: rows[0] ?? null, error: null }),
+    };
+    return ask;
+  },
+}));
+
+import manifest from "@/data/library/new.json";
 import {
   BOARD_MESSAGES,
   boardMessageAgeDays,
   currentBoardMessage,
 } from "@/lib/whatsNew/board";
+import { getBoardMessage } from "@/lib/whatsNew/boardLive";
 import { ENTRIES } from "@/lib/whatsNew/entries";
+import { heraldDay, OPENS_AT } from "@/lib/whatsNew/opens";
 import { CURRENT_VERSION } from "@/lib/whatsNew/version";
 import { boardFreshness, STALE_DAYS } from "@/scripts/lib/release-board.mjs";
 
@@ -23,7 +45,7 @@ describe("weekly board message", () => {
   });
 
   it("returns the newest by date, whatever order the file is in", () => {
-    const current = currentBoardMessage();
+    const current = currentBoardMessage(Date.parse("2100-01-01T12:00:00Z"));
     expect(current).toBeDefined();
     for (const m of BOARD_MESSAGES) {
       expect(m.date <= current!.date).toBe(true);
@@ -59,7 +81,7 @@ describe("weekly board message", () => {
     // and it went negative the first time a message newer than that date was
     // added. Deriving it tests the arithmetic instead of the contents, so
     // writing a weekly note can never fail this.
-    const newest = new Date(`${BOARD_MESSAGES[0].date}T00:00:00Z`);
+    const newest = new Date(`${BOARD_MESSAGES[0].date}T12:00:00Z`);
     expect(boardMessageAgeDays(newest)).toBe(0);
     expect(
       boardMessageAgeDays(new Date(newest.getTime() + 10 * 86_400_000)),
@@ -115,10 +137,55 @@ describe("the message readers see follows each release", () => {
 
   it("is read that way for the bell and the apps' content pack, and shown that way in admin", () => {
     const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
-    expect(read("lib/whatsNew/boardLive.ts")).toContain("newerBoard(boardRowToMessage(data as BoardRow), currentBoardMessage())");
-    expect(read("lib/packs/server.ts")).toContain("getBoardMessage(),");
+    expect(read("lib/whatsNew/boardLive.ts")).toContain("newerBoard(boardRowToMessage(data as BoardRow), own)");
+    expect(read("lib/packs/server.ts")).toContain("getBoardMessage(now.getTime()),");
     expect(read("components/admin/tabs/BoardMessageCard.tsx")).toMatch(/newerBoard<Shown>\(newestRow \?\? null,/);
     // The drop kit's piece names where it is.
     expect(read("lib/drop/compose.ts")).toContain('title: "Board message in the bell",');
+  });
+});
+
+// The website takes a version days before its day, and the apps from before 2.0 ask it for the newest message
+// (/api/packs). 2.1's was dated 18 December, so a reader still on 1.9 would have been told "2.1 is here" from the day of
+// the push, and not on January 1 (the Overseer, 2026-12-25). What a reader would notice if this broke: news of an update
+// that no store has yet.
+describe("no message is told before its own day", () => {
+  const release = manifest.release;
+  const own = BOARD_MESSAGES.filter((m) => new RegExp(`(?:^|\\s)${release.replace(".", "\\.")}(?:\\s|$)`).test(m.headline));
+
+  it("keeps the Herald's clock: the day turns at midnight in New York, winter and summer", () => {
+    expect(heraldDay(OPENS_AT)).toBe(manifest.day);
+    expect(heraldDay(OPENS_AT - 1) < manifest.day).toBe(true);
+    expect([heraldDay(Date.parse("2027-01-01T04:59:59Z")), heraldDay(Date.parse("2027-01-01T05:00:00Z"))]).toEqual(["2026-12-31", "2027-01-01"]);
+    expect([heraldDay(Date.parse("2027-07-04T03:59:59Z")), heraldDay(Date.parse("2027-07-04T04:00:00Z"))]).toEqual(["2027-07-03", "2027-07-04"]);
+  });
+
+  it("the release has one message, dated by its day, and it opens with everything else", async () => {
+    expect(own.length, `${release} has ${own.length} messages in board.json: node scripts/release.mjs board`).toBeLessThanOrEqual(1);
+    if (!own.length) return;
+    expect(own[0].date, `${release}'s message is not dated by its day: node scripts/release.mjs board`).toBe(manifest.day);
+    expect(currentBoardMessage(OPENS_AT - 1)?.headline).not.toBe(own[0].headline);
+    expect(currentBoardMessage(OPENS_AT)?.headline).toBe(own[0].headline);
+    // And as the website answers, with no table to ask and with an empty one.
+    for (const down of [true, false]) {
+      Object.assign(table, { rows: [], down });
+      expect((await getBoardMessage(OPENS_AT - 1)).message?.headline).not.toBe(own[0].headline);
+      expect((await getBoardMessage(OPENS_AT)).message?.headline).toBe(own[0].headline);
+    }
+  });
+
+  it("nor one published in Admin with a day ahead: the one before it is read meanwhile", async () => {
+    const day = "2031-05-10";
+    Object.assign(table, {
+      down: false,
+      rows: [
+        { date: day, headline: "9.2 is here", status: "published" },
+        { date: "2031-04-01", headline: "9.1 is here", status: "published" },
+        { date: "2031-05-01", headline: "Not yet", status: "draft" },
+      ],
+    });
+    const at = (iso: string) => getBoardMessage(Date.parse(iso)).then((b) => b.message?.headline);
+    expect(await at("2031-05-10T03:59:59Z")).toBe("9.1 is here");
+    expect(await at("2031-05-10T04:00:00Z")).toBe("9.2 is here");
   });
 });

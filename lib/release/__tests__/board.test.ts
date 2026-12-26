@@ -103,6 +103,20 @@ describe("putting it in board.json", () => {
     expect(second.board.filter((m) => m.week === "2026-W42")).toEqual([tuned]);
   });
 
+  it("moves with the release's day: one message for a release, never two", () => {
+    const first = placeBoardEntry(older(), entry()).board;
+    const later = boardEntry({ drop: DROP, note: { version: "9.1", date: "November 20, 2026" } });
+    const moved = placeBoardEntry(first, later);
+    expect(moved.change).toBe("replaced");
+    expect(moved.board.map((m) => [m.week, m.headline])).toEqual([["2026-W47", "9.1 is here"], ["2026-W37", "A week"], ["2026-W33", "A week"]]);
+    expect(moved.newer).toEqual([]);
+    // Left behind by an older run, it goes at the next one, though the new one is already there.
+    const both = [later, ...first];
+    expect(placeBoardEntry(both, later).board).toEqual(moved.board);
+    // Moved the other way too.
+    expect(placeBoardEntry(moved.board, entry()).board).toEqual(first);
+  });
+
   it("never writes over another message in its week unless told to", () => {
     const owners = [message("2026-W42", "2026-10-12", "The owner's week"), ...older()];
     expect(() => placeBoardEntry(owners, entry())).toThrow(/already has a message for 2026-W42: "The owner's week"/);

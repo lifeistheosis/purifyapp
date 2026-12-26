@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { currentBoardMessage, newerBoard, type BoardMessage } from "@/lib/whatsNew/board";
+import { heraldDay } from "@/lib/whatsNew/opens";
 
 /**
  * The board message readers see, and where it came from.
@@ -11,6 +12,9 @@ import { currentBoardMessage, newerBoard, type BoardMessage } from "@/lib/whatsN
  * may not exist (the migration ships NOT SIGNED OFF), the build machine for the
  * native export has no service role key, and neither case may reach a reader
  * as anything but the file.
+ *
+ * Neither is shown before its own date (./board.ts, boardIsDue): a message
+ * dated ahead waits, and the one before it is read meanwhile.
  */
 
 export type BoardRow = {
@@ -39,23 +43,25 @@ export function boardRowToMessage(r: BoardRow): BoardMessage {
   };
 }
 
-export async function getBoardMessage(): Promise<{
+export async function getBoardMessage(now: number = Date.now()): Promise<{
   message: BoardMessage | undefined;
   fromFallback: boolean;
 }> {
-  const fallback = { message: currentBoardMessage(), fromFallback: true };
+  const own = currentBoardMessage(now);
+  const fallback = { message: own, fromFallback: true };
   try {
     const supa = createAdminClient();
     const { data, error } = await supa
       .from("board_messages")
       .select(BOARD_COLUMNS)
       .eq("status", "published")
+      .lte("date", heraldDay(now))
       .order("date", { ascending: false })
       .limit(1)
       .maybeSingle();
     if (error || !data) return fallback;
     // The newer of the table's and the release's file (lib/whatsNew/board.ts, newerBoard).
-    const shown = newerBoard(boardRowToMessage(data as BoardRow), currentBoardMessage());
+    const shown = newerBoard(boardRowToMessage(data as BoardRow), own);
     return { message: shown.message ?? undefined, fromFallback: shown.from !== "table" };
   } catch {
     return fallback;

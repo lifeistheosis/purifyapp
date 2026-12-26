@@ -59,6 +59,9 @@ No store build, no review, no update prompt.
   message into the bundle before the store builds, and the same words reach
   the table only at the announcement. Until then the table is older than the
   bundle, and the bundle's message stays.
+- **A board message waits for its own date.** The website answers with the
+  newest whose day has come in New York (`lib/whatsNew/board.ts`), so a
+  version the website already has is not told of before its day.
 - **Fails silent.** No signal, an error page, a slow or oversized answer: the
   screens show what the build carries, exactly as before packs existed.
 - **The apps only.** The website renders its own content, already current,

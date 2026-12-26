@@ -17,6 +17,14 @@ export const OPENS_AT = Date.parse(manifest.opens);
 /** Whether this build's version is told of yet. */
 export const isTold = (now: number = Date.now()): boolean => now >= OPENS_AT;
 
+const NEW_YORK = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" });
+
+/** The day it is by this clock, YYYY-MM-DD: New York's. A version's own day begins with OPENS_AT. */
+export function heraldDay(now: number = Date.now()): string {
+  const part = Object.fromEntries(NEW_YORK.formatToParts(now).map((p) => [p.type, p.value]));
+  return `${part.year}-${part.month}-${part.day}`;
+}
+
 /** The version a reader is told of: this build's, or until its day the one before it. */
 export const toldVersion = (now?: number): string => (isTold(now) ? CURRENT_VERSION : manifest.since.version);
 

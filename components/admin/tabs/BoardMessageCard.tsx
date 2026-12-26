@@ -7,11 +7,12 @@
 // One card: the message readers see right now, every row underneath with
 // Edit / Publish / Unpublish / Delete, and an inline editor with the public
 // markup as its preview. Newest PUBLISHED by date is what the bell shows,
-// so publishing an older week does not hide a newer one.
+// so publishing an older week does not hide a newer one, and one dated ahead
+// waits for its day.
 
 import { useState } from "react";
 import { BoardMessageView } from "@/components/whats-new/BoardMessageView";
-import { currentBoardMessage, newerBoard } from "@/lib/whatsNew/board";
+import { boardIsDue, currentBoardMessage, newerBoard } from "@/lib/whatsNew/board";
 import type { BoardRow } from "@/lib/whatsNew/boardLive";
 import { boardEmDashField, isoWeekOf, type BoardInput } from "@/lib/whatsNew/boardShape";
 import { isoToDisplayDate } from "@/lib/whatsNew/dates";
@@ -58,7 +59,7 @@ export function BoardMessageCard({
   const [deleting, setDeleting] = useState<BoardRow | null>(null);
 
   const canWrite = !tableAbsent && !fromFallback;
-  const newestRow = rows.filter((r) => r.status === "published").sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+  const newestRow = rows.filter((r) => r.status === "published" && boardIsDue(r)).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   // What readers see: the newer of the table's newest and the release's file (lib/whatsNew/board.ts).
   type Shown = { id?: string; week: string; date: string; eyebrow: string; headline: string; body: string[] };
   const shown = newerBoard<Shown>(newestRow ?? null, fromFallback || tableAbsent ? null : (currentBoardMessage() ?? null));
@@ -89,7 +90,7 @@ export function BoardMessageCard({
             ? "The committed file, because the board_messages table is not applied. Read only until supabase/migrations/20260904000000_board_messages.sql lands."
             : fromFallback
               ? `Falling back to data/changelog/board.json, because the board_messages table is empty. The bell is showing the newest of these ${rows.length}. Adopt them to take over.`
-              : "Purify's announcement in the bell, which opens /whats-new. Newest published by date is the one readers see."
+              : "Purify's announcement in the bell, which opens /whats-new. Newest published by date is the one readers see, from its date on."
         }
         action={
           <Toolbar>
@@ -152,7 +153,7 @@ export function BoardMessageCard({
               label: "Status",
               render: (r) => (
                 <Pill tone={r.status === "published" ? "emerald" : "gold"}>
-                  {r.status === "published" ? (live && live.id === r.id ? "Live" : "Published") : "Draft"}
+                  {r.status === "published" ? (live && live.id === r.id ? "Live" : boardIsDue(r) ? "Published" : "Waits for its day") : "Draft"}
                 </Pill>
               ),
               csv: (r) => r.status,

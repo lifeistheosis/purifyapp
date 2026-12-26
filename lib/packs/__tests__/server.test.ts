@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 // asked of any database.
 vi.mock("@/lib/whatsNew/boardLive", async () => {
   const { currentBoardMessage } = await import("@/lib/whatsNew/board");
-  return { getBoardMessage: async () => ({ message: currentBoardMessage(), fromFallback: true }) };
+  return { getBoardMessage: async (now?: number) => ({ message: currentBoardMessage(now), fromFallback: true }) };
 });
 
 import { buildPacks, VERSE_DAYS_AHEAD } from "@/lib/packs/server";
@@ -13,7 +13,8 @@ import { readPacks, readVerseEntry } from "@/lib/packs/types";
 import { getVerseOfDayTable } from "@/lib/today/verseOfDay";
 import type { VerseOfDayEntry } from "@/lib/today/verseOfDay.types";
 import { currentBoardMessage } from "@/lib/whatsNew/board";
-import { CURRENT_VERSION } from "@/lib/whatsNew/version";
+import { OPENS_AT } from "@/lib/whatsNew/opens";
+import { CURRENT_VERSION, featureRelease } from "@/lib/whatsNew/version";
 
 describe("what /api/packs answers", () => {
   const now = new Date("2026-10-14T15:00:00Z");
@@ -58,7 +59,13 @@ describe("what /api/packs answers", () => {
 
   it("carries the board message the website shows", async () => {
     const made = await buildPacks(now);
-    expect(made.packs.board!.message).toEqual(currentBoardMessage() ?? null);
+    expect(made.packs.board!.message).toEqual(currentBoardMessage(now.getTime()) ?? null);
+  });
+
+  it("tells the apps before 2.0 of a release on its day, not from the day the website took it", async () => {
+    // Every one of their readers asks this address, and shows the newest message it answers.
+    const said = async (at: number) => (await buildPacks(new Date(at))).packs.board!.message?.headline ?? "";
+    expect(await said(OPENS_AT - 60_000)).not.toContain(featureRelease(CURRENT_VERSION));
   });
 });
 

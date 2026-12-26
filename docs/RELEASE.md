@@ -107,6 +107,14 @@ So before the store builds, `node scripts/release.mjs board` writes the
 release's own message, the drop's `board` piece, as the newest entry, dated by
 the release's note. Running it again changes nothing, and it never writes
 over another message in the same week unless told to (`--replace`).
+
+**A message is told from its own date on**, by the Herald's clock (midnight in
+New York; `lib/whatsNew/board.ts`, `boardIsDue`), in the file and in the table
+alike. The apps before 2.0 ask the website for the newest one, and the website
+takes a version days before its day: 2.1's would have told them "2.1 is here"
+on December 29. When the day moves, `node scripts/herald.mjs day` moves the
+message with it, and a release never has two.
+
 `release.mjs check` says NO, and `npm run test:unit` fails, while the newest
 message is more than 30 days older than the note.
 
