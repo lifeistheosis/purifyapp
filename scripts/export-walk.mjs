@@ -12417,7 +12417,7 @@ await section(85, async () => {
   await heard.page.screenshot({ path: path.join(SHOTS, "did-not-load-player-390.png") });
 
   // And the journal's Write, which rides on the player too (December 26: it lay 3px over its edge).
-  await heard.page.locator('[data-tab-bar] a[href^="/bible"]').tap();
+  await heard.page.locator('[data-tab-bar] a[href^="/account"]').tap();
   await heard.page.locator('[data-route-content] a[href^="/journal"]:visible').first().tap();
   const write = heard.page.locator(".over-player button:visible").first();
   await write.waitFor({ state: "visible", timeout: 12000 }).catch(() => {});
