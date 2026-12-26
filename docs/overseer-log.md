@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 19:24 · Overseer · The bracelet, asked of the live shop after his "black is the main type now": Silver is still the main type, and the piece was last saved on December 19. So the change is not saved yet. The shop's own rules accept Black as the main type, and Black can be bought. Looked at again when he says it is saved.
+- 19:12 · Overseer · The last Overseer's chat is archived: its hand-over read, nothing unsaved, and no report waiting in it.
 - 19:07 · Overseer · The Overseer has moved to a fresh chat, session_01VuYTwcJCPrC3T3E2SEebVH. The hand-over is read; reports come here from now on.
 - 19:03 · Ven, to the Overseer · "yes to the fresh overseer chat". The hand-over is written over (`docs/handoffs/overseer.md`), and the small things found on the way stand by section in `docs/plans/v2.1/after.md`.
 - 18:32 · Ven, to the Overseer · "yes to the rest of the front page": note 64's design. It goes in after 2.1's final build, and up at his "put it live".
