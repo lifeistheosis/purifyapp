@@ -1,6 +1,6 @@
 # 15. The website's front page: one great picture, and first words that change
 
-**Waits on his yes** (ask `front-page`). Drawn again on December 26 with his new words, and made ready to go live by itself. The change is `held.patch`, and none of it is on the branch. It goes up alone, after the early website (`../../../website-early/`), once a checker has proved it and he has typed "put it live". What came before it: `kept/`.
+**His yes: 09:00 UTC on December 26, on his page,** as it is drawn. At 09:16 he typed "put it live once both checks pass": it goes up with the early website (`../../../website-early/`), as a commit of its own, once a checker has proved each. The change is `held.patch`, and none of it is on the branch. What came before it: `kept/`.
 
 His words, all of December 26:
 
@@ -128,7 +128,7 @@ On a built website (`npm run build`, `next start`), with the scripts of this fol
 
 ## How it goes up, and the way back
 
-- **By itself, after the early website, at his typed "put it live".** One website push a round and at most one a day, so it is the next one. On `main` as the early website left it: `git apply --index held.patch`, one commit, no migration.
+- **With the early website, in one push of two commits,** at his typed word of 09:16 UTC, by the Overseer. On the early website's tree: `git apply --index held.patch`, one commit, no migration.
 - **The branch has to have it before the next push made from the branch,** or that push takes the page away again. No app code goes on the branch before December 29, so it is taken in from `main` right after, and before 2.1's own push.
 - **The way back** is that one commit undone (`git revert`): the early website's page, and the welcome that opens by itself. Nothing is kept on a server or on a device that the old page cannot read.
 - **For two weeks after,** watch what Google sends, since the page's words change, and the welcome's counts.

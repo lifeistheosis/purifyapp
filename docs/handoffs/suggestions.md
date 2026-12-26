@@ -1,46 +1,54 @@
-# Hand-over: Suggestions, 2026-12-26, late
+# Hand-over: Suggestions, 2026-12-26
 
-His notes that belong to the whole app, drawn for his yes. Four of the seven are drawn: three have his yes, and the front page waits for his letter. Three wait for the next chat. No app code is on the branch: each drawing is a `held.patch` beside its pictures, in `docs/plans/v2.1/suggestions/notes/`.
+His notes that belong to the whole app, drawn for his yes. Six of the seven are drawn and five have his yes. No app code is on the branch: each drawing is a `held.patch` beside its pictures, in `docs/plans/v2.1/suggestions/notes/`. The front page goes live first; the rest is built after 2.1's final build is cut on December 29.
 
-## Done
+## Where each note stands
 
-| Note | Folder | Where it stands |
+| Note | Folder | Stands at |
 |---|---|---|
-| 15, the front page | `15-front-page/` | Four designs of the same day, A to D, on a computer and a phone. On his page: `front-computer`, `front-phone`, a letter each. My picks: B on a computer, C on a phone. `front-year` waits until he has chosen |
-| 26, a new reader's first steps | `26-first-steps/` | Yes. Its light is out, patch and pictures made again |
-| 31, the profile on a computer and a phone | `31-profile-computer/` | Yes to both |
-| 49, Pray Together | `49-pray-together/` | Yes to all three. The pools behind the icons are out, patch and pictures made again on the branch's newest |
+| 15, the front page | `15-front-page/` | **Yes, 09:00 UTC, as drawn.** It goes live with the early website, "once both checks pass" (his word, 09:16). The Overseer pushes it. A fault the checker finds is mended in `held.patch` first |
+| 26, a new reader's first steps | `26-first-steps/` | Yes. One question before it is built (below) |
+| 31, the profile | `31-profile-computer/` | Yes to both. Fitted to the branch again. The page's name, "Your account", still needs its place, and he sees that first |
+| 32, "My saint is not here" | `32-saint-not-here/` | Yes. Its one new column wants his typed yes in the Overseer's chat |
+| 49, Pray Together | `49-pray-together/` | Yes to all three |
+| 54, the profile's ten pieces | `54-profile-pieces/` | **Waits on him:** ten cards on his page, orders 20 to 29, one piece on each |
+| 21, the player's looks and Today's first screen | `21-looks/`, to make | Not begun. The next job |
 
-Each folder's `README.md` says why each choice was made, what was checked, what was not, and what the build needs. 26 is applied after 15.
+**To build, in this order:** 26 (`front-day.patch`, then `held.patch`), 31, 32, 54, 49, each with `git apply --3way`. Tried so on `4f7332b37`, with the front page under them and without it: no clash, and no type error with all of them together. Each README's "For the build" says what else it needs.
 
 ## Open, and whose
 
-- **His two letters for the front page.** The Overseer reads them. Only the chosen design is built, after 2.1's final build is cut on December 29. Then the year is drawn for that design: note 15's README, "The year in each", has the days counted and what mends them.
-- **Lights that still stand in the app itself**, for the Overseer to place, since his word is now a rule: behind the Verse of the Day (`.verse-light`, `.verse-cross-lit` in `app/globals.css`), behind the phone on today's front page (it goes with the new one), round the Plus button in the top bar, and the horizon in the first steps and the app's opening, which is his own pick of October 28.
-- **The first week loses a reader's second pick.** Its mend and test wait as `26-first-steps/second-pick.patch` (3920e2e2), with Updates.
-- **"Back to chooser" on the computer's profile leads nowhere.** The drawing of 31 takes it out.
+- **His ten answers.** Write each in the table of `54-profile-pieces/README.md`. A No or a Maybe: that one alone is drawn again. When all ten have theirs, the whole pack goes up once more as one card (his word, 04:42 UTC: "one by one then a whole pack like this"), with `strip.jpg` taken again.
+- **One question for note 26, not asked yet:** its first step shows the day's icon, and the page before it is now the church in the mist. Keep the icon, or the same church on both? My pick: the church on both, so the tap feels like one place. The risk: the day's saint comes a step later.
+- **The front page and the branch.** Once it is live, the branch takes it in from `main` before anything is pushed from the branch, or that push takes the page away again. The Overseer has it in December 29's list.
+- **The front page's fasts.** Its day says nothing of the fast on the days whose rule waits for his priest. A day speaks again by itself once its rule is right.
 - **One of two gives way at the build:** note 26 sets its prayer in the serif, note 49 in DM Sans.
+- **Lights that still stand in the app** ("No spotlight, no glow", `.claude/rules/design.md`), for the Overseer to place: the verse of the day (`.verse-light`, `.verse-cross-lit`), the Plus button in the bar, where Plus is tried (`.plus-try-glow`, `.plus-try-tile-lit`), the lit choice in Settings (`.set-track`), a lit badge (`.profile-medal[data-lit]`), the banners "Dome light" and "Candle glow", the cross of a saint with no picture, and the sheet "Purify is better in the app". The horizon at the app's opening is his own pick of October 28.
+- **Seen on the way, for Updates:** six smoke tests fail on today's website too (`history:26`, `meta-pages:17`, `prayers-today:7`, `seller-console:78`, `mobile-shell:276` and `:460`); in Georgian and Nepali the server and the browser write the reviews' date differently; `openedByTap.test.ts` can fail on a busy machine; on a computer's profile "Back" leads nowhere, and note 31 takes it out.
 
-## Next, in this order
+**Community tags, by post.** `b4a0520e-2887-475f-8162-64c2b98c209d` and `7f4f1372-2c8e-4182-87e2-08ecb631f70b`: note 32 answers half of what they ask. The saint can be their patron by name; he is not added to Saints, and no feast is kept with him (Saint Additions has looked, `docs/handoffs/saints.md`). `339ca22f-c5e3-49e6-86b7-76e5ed6f2497` asks for a book: the library's. All three stay open.
 
-1. **54, the ten pieces of the profile.** Read and decided, nothing drawn yet. Begin at `54-profile-pieces/README.md`, "The next step, exactly". To settle with him first: the card's name and status are in Lora, his own pick, while designs are asked for in DM Sans.
-2. **21, two or three looks each of the player and of Today's first screen**, in `21-looks/`. The player: Play at the exact middle, and the bar always names what plays (`docs/plans/v2.1/player-revamp/`). Today: "I don't like the black box square design" (`docs/plans/v2.1/fifty-13/`); it is one family with the new front page, so his letters on 15 come first, and if he picks C the front page shows whatever Today becomes. Note 53's question goes to him with the player's looks: is English a choice of its own in the words switch, or only beside the words?
-3. **32, "My saint is not here"**, in `32-saint-not-here/`: drawn, and **his yes on December 26**. Built after the 29th; its one new column wants his typed yes in the Overseer's chat first. What it was drawn for: Today the chooser says only "No saint by that name." The reader writes the name, only the reader sees it, Purify claims nothing by it, and it never shows another saint's face.
+## Next: note 21
 
-**Community tags, by post:** b4a0520e-2887-475f-8162-64c2b98c209d and 7f4f1372-2c8e-4182-87e2-08ecb631f70b are both about a saint who is not here, so they go with 32 (and with Saint Additions, if the saint can be added). 339ca22f-c5e3-49e6-86b7-76e5ed6f2497 asks for a book, so it belongs to the library. None is recorded as done.
+Two or three looks each of the player and of Today's first screen. The player: Play at the exact middle, and the bar always names what plays (`docs/plans/v2.1/player-revamp/`). Today: "I don't like the black box square design" (`docs/plans/v2.1/fifty-13/`), one family with the front page he has now chosen: one great picture, quiet words, no box, no light. Note 53's question goes with the player: is English a choice of its own in the words switch, or only beside the words?
+
+## What he taught us on the way
+
+- **One design at a time, each with its own Yes and No**, and one short sentence over it. The rest goes under "more".
+- **Nothing glows, and nothing darkens to point.** He turned a light down four times in one night. The app's own parts bring theirs along: look at each picture for it, large.
+- **It speaks to someone who is not Orthodox too**, and is no less Orthodox for it.
+- **What moves closes on itself**, cleanly: no jump, no bounce, nothing over a word.
 
 ## What misleads
 
-- **Nothing glows, and nothing darkens to point.** He turned a glow down three times in one night. The app's own parts still bring theirs along: look at each picture for it, large.
-- **It speaks to someone who is not Orthodox too**, and is no less Orthodox for it. A saint's name and "No fast" alone say nothing to a stranger.
-- **Look at every width, and at other days.** A design right on one day was wrong on another: with no icon of the saint, D said "The Church remembers Glory to Jesus Christ". Pray Together once passed `checkMock` while names lay on the icon on a computer.
-- **The site's root is 17 px**, so Tailwind's spaces are not multiples of 4. `15-front-page/ruler.mjs` measures them.
-- **A patch grows old.** Pray Together's stopped applying within a day. Try `git apply --check` on the branch's newest before saving and before building.
-- **A check run through `| tail` reports tail's own success.** Read the check's own last line.
-- The Light palette is called `parchment` in the code. A wrong name shows the dark one and says nothing.
-- `git stash` is one list for every worktree of the repository. Save a drawing as a patch.
-- His page: `db_write` needs `ifVersion` for what exists, and other chats write in `board/log` too, so read it just before. An ask can carry five buttons: A, B, C, D and Maybe were tried at 360, 390 and 1280.
+- **A patch grows old within a day.** Try it on the branch's newest before saving and before building.
+- **The dev website keeps an old stylesheet** after an edit: stop it, clear `.next`, start it again.
+- **The server has a day of its own.** What depends on the date is looked at on other days, with the server's clock and the browser's moved.
+- **The site's root is 17 px**, so Tailwind's spaces are not multiples of 4: measure them (`15-front-page/ruler.mjs`, `54-profile-pieces/cards.mjs <port> ruler`).
+- **A film saved with loss leaves a faint trail** behind what crosses a flat ground. `webp-film.mjs` sends such parts exact.
+- **A check run through `| tail` reports tail's own success.** The Light palette is called `parchment` in the code; a wrong name shows the dark one and says nothing.
+- His page: `db_write` needs `ifVersion` for what exists, and others write in `board/log` too, so read it just before.
 
 ## Where things are
 
-`notes/README.md` says how a drawing is made. The scripts beside it: `reader.mjs` (a made-up signed-in reader, and the account's stand-in server), `shoot.mjs` (pictures), `strip.mjs` (several phones side by side), `check.mjs` (`checkMock` on the seven palettes). In `15-front-page/`: `sheet.mjs` (several designs in one picture, each with its letter), `ruler.mjs` (every space against one scale), `whole.mjs` (a whole page), `phone-screen.mjs` (the app's own Today for a drawn phone). The earlier rounds of suggestions, twelve of them, with his no and its reason in each round's file: `docs/plans/v2.1/suggestions/`.
+`notes/README.md` says how a drawing is made. Beside it: `reader.mjs` (a made-up signed-in reader), `shoot.mjs` (pictures), `strip.mjs` (phones side by side), `check.mjs` (`checkMock` on the seven palettes), `webp-film.mjs` (what moves, as one picture that plays by itself). `draw.mjs` in 32, 49 and 54 takes that note's pictures again; the front page's scripts are listed in its README. The earlier rounds of suggestions, with his no and its reason in each: `docs/plans/v2.1/suggestions/`.
