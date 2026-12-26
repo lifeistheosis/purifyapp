@@ -62,7 +62,9 @@ About one second in all: the line, the post up and down from it, the two short b
 
 ## The build
 
-**For 2.1, at his yes by December 28 (Updates):** `git apply docs/plans/chapter-end/finish-2.1.patch`. Small and safe: the pool leaves `RopeEndLamp` and `RuleEnd`, `finish.css` takes its place in `app/globals.css`, and two tests are written for it. In a copy of the branch: typecheck 0 errors, lint clean, and 2,034 of 2,035 tests in `lib/ui`, `lib/prayers` and `components` (the one that fails, `faintText.test.ts`, fails on the branch without it). Not run: an app export with it in, and `scripts/export-walk.mjs`, section 72.
+**For 2.1, at his yes of December 26 (Updates):** `git apply docs/plans/chapter-end/finish-2.1.patch`. Small and safe: the pool leaves `RopeEndLamp` and `RuleEnd`, `finish.css` takes its place in `app/globals.css`, and two tests are written for it.
+
+Tried that night in a copy of the branch (d3311b8a) with the patch in: typecheck 0 errors, lint clean, all 2,068 tests in `lib/ui`, `lib/prayers` and `components`, and an app export. In that export the rope's and a rule's end are the pictures here to the pixel, and pass `checkMock` with pixels on all 22 palettes and looks, at 390 in English and 360 in Arabic. Section 72 of `scripts/export-walk.mjs` passes too. It used to look for the finish at one instant, and came too late as often as not, with the patch or without it. Now the page writes the answer down as it comes, and the walk fails when the end answers never, or twice (tried on a copy broken on purpose). Not run: the website's build, and the whole unit suite.
 
 **The chapter, after December 29.** Middling in size. The risk is the pull onward: it has to feel exactly as it does today, so it is tested hardest.
 

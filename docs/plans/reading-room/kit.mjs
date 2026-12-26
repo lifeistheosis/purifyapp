@@ -82,10 +82,11 @@ const fromSite = (h) => h.replaceAll('src="/', `src="${SITE}/`).replaceAll('srcS
 export const face = (slug) => fromSite(app.face(slug)).replace("<img ", '<img data-arrived="" ');
 export const cover = (p) => fromSite(app.cover(p)).replace(/data-cover-picture="waiting"([^>]*?)opacity-0/, 'data-cover-picture="shown"$1opacity-100');
 export const icon = app.icon;
-/** The finish every end wears: the rope's own cross without its pool of light (docs/plans/chapter-end/finish.css). */
-const mark = app.lamp.replace('<div class="rule-complete-pool"></div>', "");
-if (mark === app.lamp) throw new Error("the rope's end holds no pool any more: read docs/plans/chapter-end/finish.css again");
-export const FINISH = `${fs.readFileSync(path.join(ROOT, "docs/plans/chapter-end/finish.css"), "utf8")}
+/** The finish every end wears: the rope's own cross, with no light behind it. Until docs/plans/chapter-end/finish-2.1.patch
+ *  is in the app, its pool is taken off here and finish.css stands in; from then on it is the app's own. */
+const POOL = '<div class="rule-complete-pool"></div>', built = !app.lamp.includes(POOL), mark = app.lamp.replace(POOL, "");
+if (built && !fs.readFileSync(path.join(ROOT, "app/globals.css"), "utf8").includes("[data-finish-words]")) throw new Error("the rope's end has changed: read docs/plans/chapter-end/finish.css again");
+export const FINISH = built ? "/* in the app */" : `${fs.readFileSync(path.join(ROOT, "docs/plans/chapter-end/finish.css"), "utf8")}
 .rule-complete-pool{display:none!important}.rule-complete-lamp>svg{animation:none!important}`;
 export const finish = (name, line, lang = "") => `<div data-finish data-moment class="flex flex-col items-center text-center">${mark}
   <p role="heading" aria-level="2" data-finish-words ${lang} class="mt-1 text-balance font-sans text-title font-semibold leading-tight tracking-[-0.02em] text-paper">${name}</p>

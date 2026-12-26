@@ -1,6 +1,8 @@
 # The Reading Room and its one reader (his note 18)
 
-**Where it stands:** drawn on 2026-12-26, waiting for his yes. Three asks on his page: one reader for every book, the room, a book's end. Nothing is built. It is for 2.3, and no app code goes on the branch before 2.1's final build is cut on December 29.
+**Where it stands:** drawn on 2026-12-26, and **he said yes to all three that night, on his page**: one reader for every book, the room, and a book's end with his questions. It is for 2.3. Nothing is built yet: a fresh chat begins on December 30, once 2.1's final build is cut, in the order kept in `docs/handoffs/commentaries.md`.
+
+**His yes to a book's end is to the design alone.** The month of Plus and the answers touch the database, so each is asked of him again, typed in the chat, when it is built.
 
 **His words** (`docs/plans/v2.1/talk-2026-12-23.md`, 6, 17 and 18, and `docs/plans/his-notes/all-in-2026-12-25.md`, row 18):
 
@@ -41,7 +43,7 @@ Also: the reader, the room and the end in Arabic (`img/reader-ar.jpg`, `img/room
 | On a phone it rises from the foot. Nothing dims, and the text still scrolls behind it | It is the sheet a Greek word already opens in the Bible | One kind of card to know |
 | On a computer three columns: the book at the left, the text alone, the card at the right, empty until a word is tapped | His word | Nothing covers the text |
 | The left column: the cover with how far and the minutes left, Listen, five small tools, the chapters | The cover carries the title and the author, so neither is written again | All they need is in sight |
-| "Read his life" opens the life in the same column; on a phone the sheet grows | They never leave the book. **He has not settled this: it is our suggestion** | Closing it brings them back to the very word |
+| "Read his life" opens the life in the same column; on a phone the sheet grows | They never leave the book. His word was "who the saint is on the right, their life, etc."; that it opens in the same column is our reading of it, so it is shown to him first when it is built | Closing it brings them back to the very word |
 | The Church's words in the reading letter, ours in the sans | His yes of December 23 | They always know who is speaking |
 
 ### The five cards
@@ -141,7 +143,7 @@ Each part stands alone, and each is checked by a chat that did not build it. **T
 
 **The end.**
 1. Each of the 111 works is marked with its language. None says one today; all are in English.
-2. Answers are kept without a name, and he reads the totals in the admin. The privacy page gains a line, at his yes.
+2. Answers are kept without a name, in a table of their own (its SQL at his typed yes), and he reads the totals in the admin. The privacy page gains a line, at his yes.
 3. The month: the server alone decides and gives it, by the rules of the talk (18): an account 60 days old, used on 20 days, its address confirmed, the book read on three days, once in a lifetime, with a ceiling, a switch, and a list in the admin. `lib/gifts/grant.ts` and `reader_kept_days` are there. It is never announced, and never for a store review.
 
 32 new lines in all, in the 21 languages: 31 at a book's end, and the switch's name. The room needs none: its words are the app's own already.

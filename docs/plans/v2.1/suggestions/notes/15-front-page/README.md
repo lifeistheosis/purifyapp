@@ -1,6 +1,6 @@
 # 15. The website's front page: four designs of the same day
 
-**Of the four on a phone he said "not any of these"** (2026-12-26, 02:39 UTC, on his page), and nothing yet of the computer's. No fifth is drawn before he has said what it should feel like: he is asked for a site or an app whose look he loves. Drawn 2026-12-26 on the website's own code at `3f2fc625`. The change is `held.patch`, and none of it is on the branch as app code. Built after December 29.
+**Of the four on a phone he said "not any of these"** (2026-12-26, 02:39 UTC, on his page). The computer's four and the year came down from his page with them. No fifth is drawn before he has said what it should feel like. He is asked one thing (`asks/front-direction`): should it open on one great picture, in the style he chose for Purify's art ("the last prompt looks insane on Gemini let's stick to that style", 2026-11-27: `docs/brand/art/README.md`), or like a site or an app whose look he loves? **What none of the four had was that style.** After a yes: one drawing, on a phone and on a computer, with one great picture, one line, one button, and the day quiet under it. The picture can follow the Church's year. Drawn 2026-12-26 on the website's own code at `3f2fc625`. The change is `held.patch`, and none of it is on the branch as app code. Built after December 29.
 
 What he said, and what each design answers:
 

@@ -6,7 +6,7 @@ Six stills for a story (1080 by 1920), one for the release and five for what is 
 - **The pictures** are the 2.1 app itself, never drawn over (`docs/plans/v2.1/email-pictures/README.md`), but for modern English, whose picture is the prayer.
 - **The order** is by what stops a thumb: the release, Your Church, the rope, the saints, then modern English and the Calendar. A shorter story is the first four.
 - **The foot** says purifyapp.net, where every reader has 2.1 on the day. The template's own foot, "Out now on iOS and Android", is true only once Apple serves 2.1 too: he wants both stores on January 1. Change `foot` in `cards.json` then.
-- **The saints' card** shows the word "New" as a filled badge on each row. That look goes when the pictures are taken again on December 29: he likes the word, not its place or its look (2026-12-26), and Updates draws it again.
+- **The saints' card** shows the word "New" as a filled badge on each row. That look goes when the pictures are taken again on December 29: he said yes to its new place on 2026-12-26, first on the small line under the name (`docs/plans/v2.1/herald.md`).
 - **The Calendar's card** shows January 5 without a fast and January 6 with wine and oil. A priest is asked about both days, so its picture is taken again on December 29 too.
 
 To draw them: `node docs/brand/kit/cards/release-set.mjs 2.1 <folder>`. It refuses a card that leaves the safe area, whose words run over, or whose picture is missing.
