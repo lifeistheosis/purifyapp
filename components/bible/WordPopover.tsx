@@ -310,7 +310,7 @@ function WordDetails({
 
  {/* Strong's definition */}
  {entry?.d && (
- <p className="mt-3 font-sans text-ui text-paper/85 leading-[1.5]">
+ <p lang="en" dir="ltr" className="mt-3 font-sans text-ui text-paper/85 leading-[1.5]">
  <StrongsDefinition text={entry.d} />
  </p>
  )}

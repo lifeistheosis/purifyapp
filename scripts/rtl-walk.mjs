@@ -14,6 +14,12 @@
 // walk names the route, the element and its first words. A block the reader
 // writes (the journal, a note) says dir="auto" and may be either.
 //
+// It also reads the lines themselves (2026-12-25). Pieces of English can each
+// say they run left to right and still stand in the page's order where two of
+// them share a line: run as paragraphs, the Bible's verses did, so John 1 ended
+// "And he saith unto things than these." The block that holds the lines sets
+// their order, so it says its direction too.
+//
 //   npm run build:android, then: node scripts/rtl-walk.mjs [out dir] [--only /path,/path] [--lang ar,ur]
 //   node scripts/rtl-walk.mjs --self-test   (proves the measure on a page of its own; needs no export)
 
@@ -73,6 +79,61 @@ export function englishOutOfPlace() {
     const cls = (el.getAttribute("class") || "").split(/\s+/).filter(Boolean).slice(0, 4).join(".");
     out.push({ tag: el.tagName.toLowerCase(), id: el.closest("[id]")?.id ?? "", cls, lang, why: [...why].join(" and "), words: text.slice(0, 60) });
   }
+
+  // The lines: two pieces of English that follow each other in the text and share a line stand left then
+  // right. Read block by block, whatever else the block holds (a verse's own door for a screen reader is in
+  // the reader's language, and drawn nowhere). One run of English has a space or a verse's number between its
+  // pieces. Any mark there parts them, a list (Matthew · Mark) or a name with its handle in brackets: those
+  // are things named in the page's own line, and keep its order.
+  const LETTER = /\p{L}/u;
+  const HAS_LATIN = /[A-Za-zÀ-ɏ]/;
+  const drawn = (el) => {
+    for (let p = el; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (s.display === "none" || s.visibility === "hidden" || s.clipPath === "inset(50%)" || p.classList.contains("sr-only")) return false;
+    }
+    return true;
+  };
+  const holder = (el) => {
+    let p = el;
+    while (p && ["inline", "contents"].includes(getComputedStyle(p).display)) p = p.parentElement;
+    return p;
+  };
+  const last = new Map();
+  const told = new Map();
+  const nodes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = nodes.nextNode(); n; n = nodes.nextNode()) {
+    const words = n.textContent.replace(/\s+/g, " ").trim();
+    const at = n.parentElement;
+    if (!words || !at || ["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA"].includes(at.tagName) || !drawn(at)) continue;
+    const block = holder(at);
+    if (!block) continue;
+    // Another tongue's words, or a mark, part the two: nothing to compare across them.
+    if (LETTER.test(words) ? ARABIC.test(words) || !HAS_LATIN.test(words) : !/^[\p{N}\s]+$/u.test(words)) {
+      last.delete(block);
+      continue;
+    }
+    if (!LETTER.test(words)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    const rects = [...range.getClientRects()].filter((r) => r.width > 0.5);
+    if (!rects.length) continue;
+    const before = last.get(block);
+    last.set(block, { rect: rects.at(-1), words });
+    if (!before) continue;
+    const a = before.rect;
+    const b = rects[0];
+    const shared = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (shared > Math.min(a.height, b.height) / 2 && b.right <= a.left + 1) {
+      const had = told.get(block);
+      if (had) had.times++;
+      else told.set(block, { times: 1, words: `${before.words.slice(-24)} ... ${words.slice(0, 24)}` });
+    }
+  }
+  for (const [el, { times, words }] of told) {
+    const cls = (el.getAttribute("class") || "").split(/\s+/).filter(Boolean).slice(0, 4).join(".");
+    out.push({ tag: el.tagName.toLowerCase(), id: el.closest("[id]")?.id ?? "", cls, lang: "", why: `lays its English out of order where pieces meet, ${times} time${times === 1 ? "" : "s"}`, words });
+  }
   return out;
 }
 
@@ -125,6 +186,11 @@ const SELF_TEST = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset=
 <p id="own" dir="auto">My own note about this verse, in English.</p>
 <a id="row" href="#" style="display:flex"><span lang="en" dir="ltr">St. John Chrysostom, Homilies on Matthew 1</span><span>›</span></a>
 <a id="row-bare" href="#" style="display:flex"><span>St. John Chrysostom, Homilies on Matthew 2</span><span>›</span></a>
+<div id="run-on"><span lang="en" dir="ltr">In the beginning</span> <span lang="en" dir="ltr">was the Word.</span></div>
+<div id="run-on-directed" dir="ltr"><span lang="en">In the beginning</span> <span lang="en">was the Word.</span></div>
+<div id="run-on-numbered"><p lang="en" dir="ltr" style="display:inline"><sup>1</sup> In the beginning.</p> <p lang="en" dir="ltr" style="display:inline"><sup>2</sup> The same was.</p></div>
+<p id="list">إقرأ أيضا <span lang="en" dir="ltr">Matthew</span> · <span lang="en" dir="ltr">Mark</span></p>
+<p id="handle"><strong lang="en" dir="ltr">Markos</strong> (<a href="#" lang="en" dir="ltr">his own page</a>) يشارك التطبيق</p>
 <a id="named-row" href="#" style="display:flex;width:390px"><svg width="20" height="20"></svg><span lang="en" dir="ltr" style="flex:1">The Holy Trinity</span></a>
 <a id="named-row-beside" href="#" style="display:flex;width:390px"><svg width="20" height="20"></svg><span lang="en" dir="ltr" style="flex:1;text-align:right">The Holy Trinity</span></a>
 </body></html>`;
@@ -139,11 +205,11 @@ async function selfTest(browser) {
   // English name inside Arabic and a reader's own note pass.
   const got = Object.fromEntries(found.map((f) => [f.id, f.why]));
   // A row of the page's whose English says its language and runs left to right passes; the same row bare fails.
-  const want = { bare: "runs right to left and is announced as ar", "lang-only": "runs right to left", "row-bare": "runs right to left and is announced as ar" };
+  const want = { bare: "runs right to left and is announced as ar", "lang-only": "runs right to left", "row-bare": "runs right to left and is announced as ar", "run-on": "lays its English out of order where pieces meet, 1 time", "run-on-numbered": "lays its English out of order where pieces meet, 1 time" };
   // A row's English name at the row's far side fails; the same name aligned beside its mark, and prose, pass.
   const farIds = far.map((f) => f.id);
   const ok = JSON.stringify(got) === JSON.stringify(want) && JSON.stringify(farIds) === JSON.stringify(["named-row"]);
-  console.log(ok ? "self-test: an unmarked block, one with lang alone and a bare row fail; lang with dir, a row whose English says both, an English name inside Arabic and a reader's own note pass; a row's English name at its far side fails, beside its mark passes" : `self-test FAILED: found ${JSON.stringify(got)} and rows ${JSON.stringify(farIds)}, wanted ${JSON.stringify(want)} and ["named-row"]`);
+  console.log(ok ? "self-test: an unmarked block, one with lang alone and a bare row fail, and so do pieces of English that share a line in the page's order; lang with dir, pieces whose block runs left to right, a list of names, a name and its handle, a row whose English says both, an English name inside Arabic and a reader's own note pass; a row's English name at its far side fails, beside its mark passes" : `self-test FAILED: found ${JSON.stringify(got)} and rows ${JSON.stringify(farIds)}, wanted ${JSON.stringify(want)} and ["named-row"]`);
   return ok;
 }
 

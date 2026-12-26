@@ -20,6 +20,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { highlightVars } from "@/lib/bible/highlightPalette";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { shareText } from "@/lib/share/shareImage";
+import { textDir } from "@/lib/i18n/textDir";
 import { copyText } from "@/lib/ui/copyText";
 import { createLiftGuard } from "@/lib/ui/liftGuard";
 import { useReducedMotion } from "@/lib/ui/motion";
@@ -69,6 +70,7 @@ export type StudyRow = { key: string; label: string; onSelect: () => void; locke
 export function VerseFocus({
   reference,
   verseText,
+  textLang = "en",
   edition,
   link,
   anchor,
@@ -82,6 +84,8 @@ export function VerseFocus({
 }: {
   reference: string;
   verseText: string;
+  /** The words' own language, whatever the reader's: the app's English, or a downloaded Bible's. It sets the way they run. */
+  textLang?: string;
   /** The Bible the words are from, for the card and the picture: "KJV", "Brenton". */
   edition: string;
   /** The verse's own address, to share. */
@@ -227,6 +231,8 @@ export function VerseFocus({
                   keyboard. The words wear the page's dotted line where they can. */}
               {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
               <p
+                lang={textLang}
+                dir={textDir(textLang)}
                 className={"mt-2.5 font-serif text-[22px] leading-[1.55] text-paper" + (onWord ? " verse-ghost-words" : "")}
                 onClick={
                   onWord
@@ -288,7 +294,7 @@ export function VerseFocus({
         document.body,
       )}
 
-      <StudySheet open={studyOpen} reference={reference} edition={edition} verseText={verseText} study={study} onClose={() => setStudyOpen(false)} />
+      <StudySheet open={studyOpen} reference={reference} edition={edition} verseText={verseText} textLang={textLang} study={study} onClose={() => setStudyOpen(false)} />
 
       <HighlightNamesSheet open={naming !== undefined} focusId={naming ?? null} onClose={() => setNaming(undefined)} />
 
@@ -357,6 +363,7 @@ function StudySheet({
   reference,
   edition,
   verseText,
+  textLang,
   study,
   onClose,
 }: {
@@ -364,12 +371,13 @@ function StudySheet({
   reference: string;
   edition: string;
   verseText: string;
+  textLang: string;
   study: StudyRow[];
   onClose: () => void;
 }) {
   return (
     <Sheet open={open} onClose={onClose} title={`${reference} · ${edition}`} desktop>
-      <p lang="en" dir="ltr" className="font-serif text-body leading-[1.6] text-paper/85">
+      <p lang={textLang} dir={textDir(textLang)} className="font-serif text-body leading-[1.6] text-paper/85">
         {verseText}
       </p>
       <ul className="mt-4 grid grid-cols-2 gap-2.5 pb-2">

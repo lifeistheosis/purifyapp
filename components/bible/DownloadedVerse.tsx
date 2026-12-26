@@ -14,7 +14,7 @@ import { highlightVars } from "@/lib/bible/highlightPalette";
 import { isSecondTap, isTap, isTouchContextMenu, LONG_PRESS_MS, SCROLL_SLOP_PX, TOUCH_ECHO_MS, type TapAt } from "@/lib/bible/verseGesture";
 import { useBookmarks } from "@/lib/bookmarks";
 import { cn } from "@/lib/cn";
-import { textDir } from "@/lib/i18n/textDir";
+import { textDir, type TextDirection } from "@/lib/i18n/textDir";
 import { openVerseNote } from "@/lib/journal/openVerseNote";
 import { keepText, verseKey } from "@/lib/remember/schedule";
 import { shareLink } from "@/lib/site";
@@ -46,7 +46,7 @@ export type FathersOnPage = {
 };
 
 /** A verse's mark where the Fathers comment on the app's verse it stands for. */
-export type FathersMark = { verse: number; rail: boolean; open: () => void };
+export type FathersMark = { verse: number; rail: boolean; /** The way the words beside it run: its touch square leans away from them. */ dir: TextDirection; open: () => void };
 
 const gestureTime = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
@@ -156,7 +156,7 @@ export function DownloadedVerse({
   // as its highlight and note: marked, and opened, as the app's verse is.
   const fathersAt = fathers ? fathersVerseOf(target, pageChapter, fathers.verses) : null;
   const fathersMark: FathersMark | null =
-    fathers && fathersAt !== null ? { verse: fathersAt, rail: fathers.rail, open: () => fathers.open(fathersAt, reference) } : null;
+    fathers && fathersAt !== null ? { verse: fathersAt, rail: fathers.rail, dir: textDir(bible.textLang), open: () => fathers.open(fathersAt, reference) } : null;
   const link = shareLink(target ? `/bible/${book}/${target.chapter}#v${target.verse}` : `/bible/${book}/${pageChapter}`);
 
   async function copy(text: string) {
@@ -458,6 +458,7 @@ export function DownloadedVerse({
         <VerseFocus
           reference={reference}
           verseText={words}
+          textLang={bible.textLang}
           edition={bible.shortLabel}
           link={link}
           anchor={wordsRef}
@@ -582,7 +583,7 @@ export function VerseLabel({ label, mark = null }: { label: number | string; mar
           e.stopPropagation();
           mark.open();
         }}
-        className="lg:hidden native-md-inline-flex group/cmt inline-flex items-baseline text-comment active:text-comment-hover transition-colors touch-manipulation hit-44 hit-44-lead"
+        className={cn("lg:hidden native-md-inline-flex group/cmt inline-flex items-baseline text-comment active:text-comment-hover transition-colors touch-manipulation hit-44 hit-44-lead", mark.dir === "rtl" ? "hit-44-rtl" : "hit-44-ltr")}
         lang={locale}
         dir={textDir(locale)}
         aria-label={named}
