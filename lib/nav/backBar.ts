@@ -265,3 +265,22 @@ export function shouldShowBack(pathname: string): boolean {
   if (OWN_HEADER_PATTERNS.some((re) => re.test(path))) return false;
   return true;
 }
+
+/**
+ * The pages under the back bar that search their own list, in a field of their own, so the bar draws no magnifier over
+ * them: one search on a screen, as `ownSearch` says on a page's own bar (2.1, the fifty, 10). The saints, the
+ * dictionary, a kind of thing in the shop, and one store (every other name after /shop/ is a page of the shop's own).
+ * Held to the pages by lib/nav/__tests__/backBar.test.ts.
+ */
+export const OWN_SEARCH_PATTERNS: RegExp[] = [
+  /^\/saints$/,
+  /^\/dictionary$/,
+  /^\/shop\/category\/[^/]+$/,
+  /^\/shop\/(?!(?:ambassador|cart|messages|orders|policies|request|requests|sell|seller|stores|support)$)[^/]+$/,
+];
+
+/** True where the back bar leaves its magnifier out, for the page's own field. */
+export function searchesItself(pathname: string): boolean {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return OWN_SEARCH_PATTERNS.some((re) => re.test(path));
+}

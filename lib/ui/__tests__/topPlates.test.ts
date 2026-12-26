@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { TOP_ICON, TOP_PLATE } from "@/components/nav/topPlate";
+import { TOP_BACK, TOP_ICON, TOP_PLATE } from "@/components/nav/topPlate";
 
 /**
  * One size for every round button at the top of a screen (build 89 note 15,
@@ -92,15 +92,21 @@ describe("the round buttons at the top of a screen", () => {
     expect(TOP_ICON).toEqual({ size: 20, strokeWidth: 1.8 });
   });
 
-  it("draw the way back from it", () => {
-    const bar = read("components/nav/MobileTopBar.tsx");
-    const back = bar.match(/const backClass = (`[^`]*`);/);
-    expect(back).not.toBeNull();
-    expect(back![1].startsWith("`${TOP_PLATE} ")).toBe(true);
-    expect(back![1].replace("${TOP_PLATE}", "")).not.toMatch(SIZE);
-    // The button and the link alike.
-    expect(bar.match(/<ChevronLeft \{\.\.\.TOP_ICON\} className="rtl:-scale-x-100" \/>/g)).toHaveLength(2);
-    expect(bar).not.toMatch(/<ChevronLeft size=/);
+  it("draw the way back from it, on a page's own bar and on the apps' back bar alike", () => {
+    expect(TOP_BACK.startsWith(`${TOP_PLATE} `)).toBe(true);
+    expect(TOP_BACK.replace(TOP_PLATE, "")).not.toMatch(SIZE);
+    // On a page's own bar it is a button or a link.
+    for (const [file, backs] of [
+      ["components/nav/MobileTopBar.tsx", 2],
+      ["components/nav/NativeBackBar.tsx", 1],
+    ] as const) {
+      const bar = read(file);
+      expect(bar.match(/className=\{TOP_BACK\}/g), file).toHaveLength(backs);
+      expect(bar.match(/<ChevronLeft \{\.\.\.TOP_ICON\} className="rtl:-scale-x-100" \/>/g), file).toHaveLength(backs);
+      expect(bar, file).not.toMatch(/<ChevronLeft size=/);
+    }
+    // The sign-in pages have no bar; their way back is the same mark.
+    expect(read("components/auth/AuthBack.tsx")).toContain('<ChevronLeft {...TOP_ICON} className="rtl:-scale-x-100" />');
   });
 
   it("draw everything opposite it from it too, with no size of its own", () => {

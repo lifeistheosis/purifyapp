@@ -70,9 +70,24 @@ describe("What's new opens on the update itself", () => {
   it("has the tour as its one button, when the release has one", () => {
     const tour = read("components/whats-new/TakeTheTour.tsx");
     expect(tour).toContain('export function TakeTheTour({ look = "row" }: { look?: "row" | "button" })');
-    expect(tour).toMatch(/className="tap-press mt-7 inline-flex min-h-12 w-full [^"]*bg-paper [^"]*text-on-paper[^"]*"/);
+    // Quiet: an outline, as wide as its words. It was a white pill from edge to edge, by far the brightest thing on
+    // the page (his word, 2026-12-25: "I don't like the ui design its too bright").
+    expect(tour).toMatch(/className="tap-press mt-5 inline-flex h-11 [^"]*border border-paper\/20 [^"]*text-paper\/85[^"]*"/);
+    expect(tour).not.toMatch(/bg-paper(?!\/)|text-on-paper/);
     // The pills that opened a picture of each thing went in 2.1: a row opens the thing itself.
     expect(existsSync(join(process.cwd(), "components/whats-new/ReleaseHighlights.tsx"))).toBe(false);
+  });
+
+  // His word, 2026-12-25, on 2.1's page: "I don't like the ui design its too bright." Under its picture the first
+  // screen gave off five times the light it does now.
+  it("is calm: the app's own rows on the page's ground, in its sans, with no lit panel and a quieter picture", () => {
+    expect(PAGE).toContain('<section data-sans-headings="" className="bg-night ');
+    expect(PAGE).not.toMatch(/text-display/);
+    const board = read("components/whats-new/ReleaseBoard.tsx");
+    expect(board).not.toMatch(/set-panel|font-heading/);
+    // A row as the Saints page draws one: the page's own ground until it is touched.
+    expect(board).toContain('className={cn("press-card hover:bg-paper/[0.04]", look)}');
+    expect(read("components/whats-new/ReleaseBannerPicture.tsx")).toContain('<span aria-hidden className="absolute inset-0 bg-black/25" />');
   });
 
   it("keeps to what is new: the small post about Purify is gone, its Discord a row of Settings' Purify (2.1, round 12, 8)", () => {

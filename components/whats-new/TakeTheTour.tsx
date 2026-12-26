@@ -35,9 +35,9 @@ export function TakeTheTour({ look = "row" }: { look?: "row" | "button" }) {
         type="button"
         data-tour-replay=""
         onClick={() => startTour(tour.version, { route: pathname, via: "replay" })}
-        className="tap-press mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-on-paper transition-colors hover:bg-paper/90 sm:w-auto"
+        className="tap-press mt-5 inline-flex h-11 items-center gap-2 rounded-pill border border-paper/20 px-4 font-sans text-detail font-semibold text-paper/85 hover:border-paper/40 hover:text-paper"
       >
-        <Lampada size={17} />
+        <Lampada size={16} />
         {t("tour.replay")}
       </button>
     );

@@ -23,6 +23,7 @@
 import { useRouter } from "next/navigation";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { TOP_ICON } from "@/components/nav/topPlate";
 import { NativeOnly } from "@/components/platform/PlatformGate";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { goBack } from "@/lib/nav/goBack";
@@ -51,7 +52,7 @@ function Back() {
       className="tap-press -ms-3 inline-flex size-11 shrink-0 items-center justify-center rounded-pill text-paper/80 hover:text-paper"
     >
       {/* It points the way the reader came: mirrored where the page runs right to left. */}
-      <ChevronLeft size={22} className="rtl:-scale-x-100" />
+      <ChevronLeft {...TOP_ICON} className="rtl:-scale-x-100" />
     </button>
   );
 }

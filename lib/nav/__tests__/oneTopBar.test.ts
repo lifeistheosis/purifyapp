@@ -136,6 +136,38 @@ describe("the phone's tab bar", () => {
   });
 });
 
+/*
+ * His word of 2026-12-25, on the pictures of What's new: "it changes the top bar. the top bar should always stay
+ * consistent throughout the app". Counted in the apps that night: What's new wore the page bar to the pixel, but a
+ * second, older bar stood on 27 kinds of page (Saints, Chants, Community, the shop), its way back 6.5px further left,
+ * its last button 4.5px further right, its ground a shade thinner, and no search in it.
+ */
+describe("the bar of every other page", () => {
+  const OWN = code("components/nav/MobileTopBar.tsx");
+  const BACK = code("components/nav/NativeBackBar.tsx");
+
+  it("is one bar: a page's own and the apps' back bar are drawn from the same parts, with nothing of their own", () => {
+    expect(OWN).toContain('className={cn("md:hidden native-md-flex", TOP_BAR)}');
+    expect(BACK).toContain("className={TOP_BAR}");
+    expect(code("components/nav/topPlate.ts")).toContain('export const TOP_BAR = "topbar-safe sticky top-0 z-30 flex h-12 items-center gap-1 ');
+    for (const bar of [OWN, BACK]) for (const part of ["TOP_BACK", "TOP_BAR", "TOP_ICON"]) expect(bar).toMatch(new RegExp(`import \\{[^}]*\\b${part}\\b[^}]*\\} from "@/components/nav/topPlate";`));
+    // No height, margin or ground beside those, so no button can move from page to page.
+    expect(BACK).not.toMatch(/className="[^"]*\b(?:bg-|px-|h-1|w-1|border-)/);
+  });
+
+  it("holds the way back, then search, then what the page adds, at one step apart", () => {
+    const step = "shrink-0 items-center gap-0.5";
+    const inOrder = (bar: string, parts: string[]) => {
+      const at = parts.map((p) => bar.indexOf(p));
+      expect(at.every((i) => i > 0), `${parts}: ${at}`).toBe(true);
+      expect(at).toEqual([...at].sort((a, b) => a - b));
+    };
+    inOrder(BACK, ["className={TOP_BACK}", step, "<SearchTrigger />", "<SectionInfo section={info} />"]);
+    const row = OWN.slice(OWN.indexOf(step));
+    inOrder(row, ["{beforeSearch}", "<SearchTrigger />", "{trailing}"]);
+  });
+});
+
 describe("the Premium pill", () => {
   it("is the word alone: no star and no check, on the phone, and no star on the computer", () => {
     const pill = code(PILL);
@@ -216,7 +248,8 @@ describe("search and the bell", () => {
   it("as are the back button, the menu button and a sheet's close", () => {
     // From build 89 note 15 the way back is drawn from the plate everything
     // opposite it shares (lib/ui/__tests__/topPlates.test.ts).
-    expect(code("components/nav/MobileTopBar.tsx")).toMatch(/const backClass = `\$\{TOP_PLATE\} /);
+    expect(code("components/nav/MobileTopBar.tsx")).toContain("className={TOP_BACK}");
+    expect(code("components/nav/topPlate.ts")).toContain("export const TOP_BACK = `${TOP_PLATE} ");
     expect(code("components/nav/topPlate.ts")).toContain('"h-11 w-11 ');
     expect(code("components/nav/SiteMenuButton.tsx")).toContain('className="h-11 w-11 ');
     expect(code("components/ui/Sheet.tsx")).toContain('className="inline-flex h-11 w-11 shrink-0');

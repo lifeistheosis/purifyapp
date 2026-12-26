@@ -19,6 +19,7 @@ import { User } from "@/components/ui/icons/User";
 import { PrayingHands } from "@/components/ui/icons/tab/PrayingHands";
 import { cn } from "@/lib/cn";
 import { TILE_PREVIEWS } from "@/lib/discover/tilePreviews.generated";
+import { cropStyle } from "@/lib/prayers/iconCrops";
 import type { RowPicture } from "@/lib/whatsNew/rowPictures";
 import type { NoteBoard, NoteLine, ShownLine } from "@/lib/whatsNew/updateHierarchy";
 
@@ -94,7 +95,7 @@ function Part({ id, name, inCard, children }: { id: string; name: ReactNode; inC
   const Name = inCard ? "h4" : "h2";
   return (
     <section data-release-part={id} className="min-w-0">
-      <Name className={cn("font-heading font-semibold leading-tight text-paper", inCard ? "text-ui" : "text-title-sm")}>{name}</Name>
+      <Name className={cn("font-sans font-semibold leading-tight text-paper", inCard ? "text-ui" : "text-body")}>{name}</Name>
       {children}
     </section>
   );
@@ -114,7 +115,7 @@ function Words({ k, children }: { k?: string; children: string }) {
 
 function Rows({ lines, pictures }: { lines: readonly NoteLine[]; pictures: Record<string, RowPicture> }) {
   return (
-    <ul className="set-panel mt-3">
+    <ul className="-mx-2 mt-1.5">
       {lines.map((line) => {
         const picture = line.href ? pictures[line.href] : undefined;
         const Icon = iconOf(line.href);
@@ -123,7 +124,7 @@ function Rows({ lines, pictures }: { lines: readonly NoteLine[]; pictures: Recor
             {picture ? (
               <Thumb picture={picture} />
             ) : (
-              <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-paper/[0.06] text-paper/85 ring-1 ring-inset ring-paper/[0.08]">
+              <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-paper/[0.05] text-paper/75">
                 <Icon size={20} />
               </span>
             )}
@@ -131,20 +132,19 @@ function Rows({ lines, pictures }: { lines: readonly NoteLine[]; pictures: Recor
               <span className="block font-sans text-ui font-semibold leading-snug text-paper">
                 <Words k={line.say?.[0]}>{line.title ?? ""}</Words>
               </span>
-              <span className="mt-0.5 block text-pretty font-sans text-caption leading-[1.45] text-paper/65">
+              <span className="mt-0.5 block text-pretty font-sans text-caption leading-[1.45] text-paper/60">
                 <Words k={line.say?.[1]}>{line.text}</Words>
               </span>
             </span>
-            {picture && "faces" in picture ? <Faces icons={picture.faces.slice(1)} /> : null}
           </>
         );
-        const look = "flex min-h-[68px] items-center gap-3 px-3.5 py-2.5";
+        const look = "flex min-h-[64px] items-center gap-3 rounded-lg px-2 py-2";
         return (
           <li key={`${line.title}`}>
             {line.href ? (
-              <Link href={line.href} className={cn("set-link rounded-[inherit]", look)}>
+              <Link href={line.href} className={cn("press-card hover:bg-paper/[0.04]", look)}>
                 {row}
-                <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/40 rtl:-scale-x-100" />
+                <ChevronRight size={16} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
               </Link>
             ) : (
               <div className={look}>{row}</div>
@@ -160,25 +160,13 @@ const THUMB = "size-11 shrink-0 rounded-[12px]";
 
 function Thumb({ picture }: { picture: RowPicture }) {
   if ("event" in picture) return <EventThumb event={picture.event} frame="square" frameClassName={THUMB} sizes="44px" />;
-  const src = "art" in picture ? picture.art.webp : picture.faces[0];
+  const src = "art" in picture ? picture.art.webp : picture.icon;
+  const crop = "crop" in picture && picture.crop ? picture.crop : null;
   return (
     <span aria-hidden className={cn("dark-island relative overflow-hidden bg-night-soft ring-1 ring-inset ring-paper/10", THUMB)}>
       {/* The art's tiny preview, blurred, at once: never an empty frame while it comes. */}
       {TILE_PREVIEWS[src] ? <span className="absolute inset-0 scale-110 bg-cover bg-center blur-sm" style={{ backgroundImage: `url(${TILE_PREVIEWS[src].src})` }} /> : null}
-      <ArrivingImage src={src} decoding="async" className={cn("absolute inset-0 h-full w-full object-cover", !("art" in picture) && "object-top")} />
-    </span>
-  );
-}
-
-/** Three more of the new saints beside the first, small. */
-function Faces({ icons }: { icons: string[] }) {
-  return (
-    <span aria-hidden className="flex shrink-0">
-      {icons.map((src, i) => (
-        <span key={src} className={cn("dark-island relative size-8 overflow-hidden rounded-full bg-night-soft ring-2 ring-night-soft", i > 0 && "-ms-2.5")}>
-          <ArrivingImage src={src} decoding="async" className="absolute inset-0 h-full w-full object-cover object-top" />
-        </span>
-      ))}
+      <ArrivingImage src={src} decoding="async" className={cn("absolute inset-0 h-full w-full object-cover", !("art" in picture) && !crop && "object-top")} style={crop ? cropStyle(crop) : undefined} />
     </span>
   );
 }

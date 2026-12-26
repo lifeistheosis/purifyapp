@@ -43,7 +43,7 @@ async function WhatsNewContent() {
   const banner = bannerOf(release);
 
   return (
-    <section className="bg-night px-5 pb-16 pt-6 md:px-8 md:py-20">
+    <section data-sans-headings="" className="bg-night px-5 pb-16 pt-6 md:px-8 md:py-20">
       <article className="mx-auto w-full max-w-[960px]">
         <WhatsNewDisclaimer />
         <header className="md:grid md:grid-cols-2 md:items-center md:gap-10">
@@ -53,11 +53,11 @@ async function WhatsNewContent() {
               <ReleaseBannerPicture banner={banner} carry={{ into: BANNER_CARRY }} label />
             </figure>
           ) : null}
-          <div className="mt-6 md:mt-0">
-            <h1 id="whats-new-title" className="text-display-sm font-bold leading-[1.05] tracking-[-0.025em] text-paper md:text-display">
+          <div className="mt-5 md:mt-0">
+            <h1 id="whats-new-title" className="font-sans text-title font-semibold leading-[1.15] tracking-[-0.02em] text-paper md:text-heading">
               <T k="whatsnew.isHere" replacements={{ name: "Purify " + release }} />
             </h1>
-            <p className="mt-2.5 max-w-[34ch] text-balance font-sans text-lede leading-[1.4] text-paper/80">
+            <p className="mt-1.5 max-w-[34ch] text-balance font-sans text-ui leading-[1.45] text-paper/65 md:text-body">
               {release === RELEASE_HIGHLIGHTS.version ? (
                 <T k={RELEASE_HIGHLIGHTS.title} />
               ) : (
@@ -66,7 +66,7 @@ async function WhatsNewContent() {
                 </span>
               )}
             </p>
-            <p className="mt-2.5 font-sans text-caption text-paper/55">
+            <p className="mt-1.5 font-sans text-caption text-paper/55">
               <span lang="en" dir="ltr">
                 {newest?.date ?? ""}
               </span>

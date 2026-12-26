@@ -19,6 +19,7 @@ export function ReleaseBannerPicture({ banner, carry, label }: { banner: Release
           className="absolute inset-0 h-full w-full object-cover"
         />
       </picture>
+      <span aria-hidden className="absolute inset-0 bg-black/25" />
     </span>
   );
 }

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
-import { TOP_ICON, TOP_PLATE } from "@/components/nav/topPlate";
+import { TOP_BACK, TOP_BAR, TOP_ICON } from "@/components/nav/topPlate";
 import { goBack } from "@/lib/nav/goBack";
 import { leaveBy, type Room } from "@/lib/nav/readerWay";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
@@ -229,8 +229,6 @@ export function MobileTopBar({
     };
   }, [revealTitleOn, solidFrom, overlay, pathname]);
 
-  const backClass = `${TOP_PLATE} text-paper/80 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2`;
-
   const brandControl =
     brand && !back ? (
       <Link
@@ -248,7 +246,7 @@ export function MobileTopBar({
         type="button"
         aria-label={t("nav.back")}
         onClick={() => goBack(router, backFallback ?? "/")}
-        className={backClass}
+        className={TOP_BACK}
       >
         <ChevronLeft {...TOP_ICON} className="rtl:-scale-x-100" />
       </button>
@@ -256,7 +254,7 @@ export function MobileTopBar({
       <Link
         href={back}
         aria-label={t("nav.back")}
-        className={backClass}
+        className={TOP_BACK}
         // A page of a room: back to where the reader was before the room,
         // if they came from somewhere. A tap that is the browser's to take
         // (a new tab) is left to it, and so is a reader with nothing behind
@@ -316,16 +314,12 @@ export function MobileTopBar({
       // What stands at the top of the screen (lib/ui/readingPlace.ts).
       data-screen-edge="top"
       data-overlay={overlay && revealTitleOn ? "" : undefined}
-      className={cn(
-        "md:hidden native-md-flex sticky top-0 z-30",
-        // `topbar-safe` (globals.css) pads the bar below the iOS notch on the
-        // WEB (viewport-fit=cover puts content under it); the native shell has
-        // its own inset handling, so the rule is scoped to non-native.
-        "topbar-safe h-12 px-2 flex items-center gap-1",
-        // 95%: the reader's second line sits where the verses scroll under
-        // the bar, and at 92% their text ghosted through behind it.
-        "bg-night/95 backdrop-blur border-b border-white/8",
-      )}
+      // `topbar-safe` (globals.css) pads the bar below the iOS notch on the
+      // WEB (viewport-fit=cover puts content under it); the native shell has
+      // its own inset handling, so the rule is scoped to non-native. Its
+      // ground is 95%: the reader's second line sits where the verses scroll
+      // under the bar, and at 92% their text ghosted through behind it.
+      className={cn("md:hidden native-md-flex", TOP_BAR)}
     >
       {backControl ?? brandControl}
       <div className={cn("min-w-0 flex-1 flex flex-col justify-center", !back && !brandControl && "pl-3")}>

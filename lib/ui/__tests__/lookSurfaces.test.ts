@@ -134,6 +134,7 @@ const NAMED: Named = {
   "components/community/profile/ProfileEditor.tsx: bg-black/55": DIM,
   "components/profile/ImageCropSheet.tsx: bg-black": "the ground a photograph is cropped on: " + DIM,
   "components/councils/DocumentsDoor.tsx: to-black/75": "a picture's scrim, so the words over the picture are read",
+  "components/whats-new/ReleaseBannerPicture.tsx: bg-black/25": "a veil over the update's picture, a shade under the words that follow it (his note 56 again, 2026-12-25: \"its too bright\")",
   "components/onboarding/RoadCards.tsx: #101013": LM_HERO,
   "components/onboarding/OnboardingFlow.tsx: #101013": LM_HERO,
   "components/onboarding/OnboardingFlow.tsx: #2a2a2f": LM_CARD,
