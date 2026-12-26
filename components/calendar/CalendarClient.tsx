@@ -175,5 +175,16 @@ export function CalendarClient({ drawn = null }: { drawn?: DrawnDay | null }) {
       end={dayEnd}
     />
   );
-  return <div data-calendar-drawn={own ? undefined : ""}>{calendar}</div>;
+  return (
+    <div className="relative">
+      {/* A reader whose day is not the drawn one is not shown it, and sees the outline in its place until their own
+          day is known: with nothing there the page stood empty for a second on a slow phone (2026-12-26). */}
+      {own ? null : (
+        <div aria-hidden className="calendar-waits absolute inset-x-0 top-0">
+          <CalendarSkeleton />
+        </div>
+      )}
+      <div data-calendar-drawn={own ? undefined : ""}>{calendar}</div>
+    </div>
+  );
 }

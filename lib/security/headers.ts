@@ -45,7 +45,10 @@ export function buildCsp(nonce: string, opts: { wasm?: boolean } = {}): string {
     // (Tauri; ipc: on macOS and Linux, the http form on Windows). A browser
     // never reaches either. Without them the bridge still works, over a
     // slower fallback, but every desktop session files a violation report.
-    "connect-src 'self' https://*.supabase.co ipc: http://ipc.localhost",
+    // RevenueCat gives /pricing the plans and their prices, to a visitor too
+    // (2.1), and its library counts its own events at the second address
+    // (lib/billing/revenuecatWeb.ts). Unlisted, each opening filed two reports.
+    "connect-src 'self' https://*.supabase.co https://api.revenuecat.com https://e.revenue.cat ipc: http://ipc.localhost",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

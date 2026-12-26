@@ -207,10 +207,12 @@ export function WebPaywall() {
 
   // If the bootstrap hangs (a slow or unreachable web offering), the reader
   // is not left on the waiting bar: after a grace period, the way to the app.
+  // A visitor not signed in still has the website's own way, the sign-in, as
+  // the page gave before it read them the prices (2.1).
   useEffect(() => {
     if (phase !== "loading") return;
     const timer = window.setTimeout(() => {
-      setPhase((p) => (p === "loading" ? "unavailable" : p));
+      setPhase((p) => (p !== "loading" ? p : readLocalSessionUser() ? "unavailable" : "signed-out"));
     }, 8000);
     return () => window.clearTimeout(timer);
   }, [phase]);

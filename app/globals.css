@@ -16546,8 +16546,12 @@ body[data-sheet-up] .journal-add {
 
 /*
  * The calendar the website draws for the day of the visit (lib/calendar/serverDay.server.ts) is never shown to a reader
- * whose own day is another: it keeps its room, unseen, until the page has the reader's day, a moment later.
+ * whose own day is another: it keeps its room, unseen, until the page has the reader's day, a moment later. The
+ * calendar's outline stands there meanwhile, for that reader alone.
  */
 html[data-other-day] [data-calendar-drawn] {
   visibility: hidden;
+}
+html:not([data-other-day]) .calendar-waits {
+  display: none;
 }
