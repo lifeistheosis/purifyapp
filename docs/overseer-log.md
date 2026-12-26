@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 10:26 · Ven · Typed in the Overseer's chat, on the four small things the early website changes (2.0's welcome window and tour gone until January 1, the price panel on a small phone, no wide search field on Discover, one paragraph on money in About): "those are fine, put it live when it passes".
 - 10:03 · Overseer · Every unit test on both updates together, `f77c718b` with the front page as it stood then: 18,785 pass, none fails.
 - 10:05 · Ven · Typed in the Overseer's chat: "send me the link when it's live".
 - 10:18 · Updates · READY: 2.1's website, early, `f77c718b`. The fresh checker says yes (`docs/plans/v2.1/website-early/checker.md`); the hand-over is `docs/handoffs/website-early.md`. Not checked: Safari, Firefox, a real phone, a real account or purchase. It waits for the front page's checker only.
