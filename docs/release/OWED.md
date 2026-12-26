@@ -16,6 +16,9 @@ is listed in the next /whats-new letter."
 
 Found on 2026-12-26 by comparing the privacy page with the one 2.0 went out
 with: these two are all that changed on it. The terms did not change.
+In 2.1's note since that day, the last line under Better: "The privacy page
+names two more things we keep.", and both in full in the long note. When the
+note is published, on January 1, move them to "Said".
 
 - **2026-12-20, taps on the links in our emails are counted.** On the privacy
   page since that day, in English and German (`3f871063a`,

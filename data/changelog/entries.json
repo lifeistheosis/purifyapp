@@ -106,10 +106,6 @@
       },
       {
         "category": "library",
-        "text": "Search finds a saint by any name they are known by."
-      },
-      {
-        "category": "library",
         "text": "Chants stand in shelves, and the player is one bar."
       },
       {
@@ -127,6 +123,10 @@
       {
         "category": "perks",
         "text": "With Purify Plus, the prayer rope can be seen up close."
+      },
+      {
+        "category": "library",
+        "text": "The privacy page names two more things we keep."
       },
       {
         "category": "fixes",
