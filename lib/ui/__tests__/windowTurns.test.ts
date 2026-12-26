@@ -121,7 +121,7 @@ describe("who takes turns", () => {
     }
     // The tour ends in one place, however it ends; the questions are asked before anything else can be.
     expect(read("lib/whatsNew/tourStore.ts")).toContain('if (after.phase === "idle") endTurn("tour");');
-    expect(read("components/onboarding/FirstRunGate.tsx")).toMatch(/onDone=\{\(dayOne\) => \{\s*setStart\(null\);[\s\S]{0,120}endTurn\("questions"\);/);
+    expect(read("components/onboarding/FirstRunGate.tsx")).toMatch(/onDone=\{\(dayOne, elsewhere\) => \{\s*setStart\(null\);[\s\S]{0,120}endTurn\("questions"\);/);
   });
 
   it("the website's word about the app keeps the minute too: a tap within it goes where it goes", () => {

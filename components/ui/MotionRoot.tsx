@@ -48,5 +48,6 @@ export function MotionRoot() {
   // (lib/ui/inPageMove.ts, the owner's ruling of 2026-11-13).
   useEffect(() => moveQuestions(), []);
 
-  return <MotionNotice />;
+  // Never on the front page, where on a phone it would stand on the one button: it comes on the next page.
+  return pathname === "/" ? null : <MotionNotice />;
 }

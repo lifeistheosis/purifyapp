@@ -176,8 +176,8 @@ describe("the screen", () => {
     // History's register comes only when the search is turned to History.
     expect(day).toContain('import("@/lib/history/events")');
     expect(day).not.toMatch(/from "@\/lib\/history\/events"/);
-    // The hook hands every commemoration of the day, not the headline alone.
-    expect(code("lib/calendar/useChurchDay.ts")).toMatch(/commemorations: Commemoration\[\];[\s\S]*headlineSaint: headline\?\.saint \?\? null,\s*commemorations,/);
+    // The day hands every commemoration it has, not the headline alone.
+    expect(code("lib/calendar/churchDay.ts")).toMatch(/commemorations: Commemoration\[\];[\s\S]*headlineSaint: headline\?\.saint \?\? null,\s*commemorations,/);
   });
 
   it("holds the day's room from the first frame, under the recent words, until the day is here", () => {

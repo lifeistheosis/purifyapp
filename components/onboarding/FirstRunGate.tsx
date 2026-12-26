@@ -18,6 +18,7 @@ import { countAccountIfNew } from "@/lib/analytics/moreCount";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { roadsBuilt, roadsEnabled } from "@/lib/onboarding/flags";
 import { readRoad } from "@/lib/onboarding/useWeek";
+import { clearOpening, isOpening, markOpening, onAskToOpen } from "@/lib/onboarding/openPurify";
 import { localDay, stepTaken } from "@/lib/onboarding/week";
 import { countReturns } from "@/lib/onboarding/count";
 import { headedSomewhere } from "@/lib/auth/nextPath";
@@ -25,13 +26,23 @@ import { isTesting } from "@/lib/onboarding/testing";
 import { isDesktopApp } from "@/lib/desktop/bridge";
 import { DESKTOP_HOME } from "@/lib/desktop/homeRedirect";
 import { endTurn } from "@/lib/ui/windowTurns";
-import { useIsNative } from "@/lib/platform/native";
+import { isNativeClient, useIsNative } from "@/lib/platform/native";
 import { mobileStore } from "@/lib/platform/mobileWeb";
 import { createClient } from "@/lib/supabase/client";
 import { OnboardingFlow, type OnboardingStart } from "./OnboardingFlow";
 
 /** A signed-in account this young that has not answered is a new sign-up. */
 const NEW_ACCOUNT_WINDOW_MS = 30 * 60 * 1000;
+
+/** The website in a computer's browser, whose front page waits to be opened. */
+const isComputersWebsite = () => mobileStore() === null && !isNativeClient() && !isDesktopApp();
+
+/** Back from a sign-in, or left halfway: at the first question, or at the reminders when it was the reminders that asked
+ *  for the sign-in. */
+const resumedAt = (): OnboardingStart | null => {
+  const stage = readResumeStage();
+  return stage && (stage === "reminders" ? "reminders" : "level");
+};
 
 /**
  * Decides, on the client after hydration, whether the onboarding overlay
@@ -62,6 +73,14 @@ const NEW_ACCOUNT_WINDOW_MS = 30 * 60 * 1000;
  *      and now also a reader who has used Purify on this device without an
  *      account, who used to be passed over.
  *
+ * On a computer the website's front page is seen first (2.1): way 4 waits
+ * there for a tap on "Open Purify" (lib/onboarding/openPurify.ts), and what
+ * it opens is what opened by itself until then. A visitor who left halfway
+ * goes on from there at the tap; one whose sign-in left the page in this tab
+ * goes on by themselves. Its end is where they were going: the first step, or
+ * Today when they skip. The apps and the Windows app open on their own home,
+ * where nothing changes.
+ *
  * The mobile website is different (the owner, 2026-09-29): on a phone or
  * tablet in a browser the front page is there to send people to the app, "and
  * then when they try to make an account THEN you start the onboarding". So
@@ -89,6 +108,7 @@ export function FirstRunGate({
   const router = useRouter();
   const native = useIsNative();
   const [start, setStart] = useState<OnboardingStart | null>(null);
+  const [tapped, setTapped] = useState(false);
 
   // On every page load, wherever it lands: a reader who finished the
   // questions says once, on their day 2, 7 and 30, that they came back
@@ -129,11 +149,11 @@ export function FirstRunGate({
         if (alive) setStart("account");
         return;
       }
-      const resume = readResumeStage();
-      if (resume) {
-        // Back from a sign-in: at the first question, or at the reminders
-        // when it was the reminders that asked for the sign-in.
-        if (alive) setStart(resume === "reminders" ? "reminders" : "level");
+      // The front page waits to be opened, unless they are in the middle of it: in this tab, or signed in by now.
+      const waits = pathname === "/" && isComputersWebsite() && !isOpening();
+      const resume = resumedAt();
+      if (resume && (!waits || readLocalSessionUser())) {
+        if (alive) setStart(resume);
         return;
       }
       if (isOnboarded()) return;
@@ -173,11 +193,24 @@ export function FirstRunGate({
       // Signed out. A device that finished an earlier version is a reader who
       // is back, greeted as one, with what they answered then marked; anyone
       // else is a new visitor (1.9, his 110).
-      if (!mobileWeb && shouldShowOnboarding() && alive) setStart(roadsBuilt() && finishedEarlierVersion() ? "returning" : "welcome");
+      if (!mobileWeb && !waits && shouldShowOnboarding() && alive) setStart(roadsBuilt() && finishedEarlierVersion() ? "returning" : "welcome");
     })();
     return () => {
       alive = false;
     };
+  }, [pathname]);
+
+  // "Open Purify", tapped on the front page: what waited comes up. Anyone with nothing to answer goes to Today, as the
+  // link says, and so does a tablet, whose website asks nothing before there is an account.
+  useEffect(() => {
+    if (pathname !== "/") return;
+    return onAskToOpen(() => {
+      if (!isComputersWebsite() || readLocalSessionUser() || !shouldShowOnboarding()) return false;
+      markOpening();
+      setTapped(true);
+      setStart(resumedAt() ?? (roadsBuilt() && finishedEarlierVersion() ? "returning" : "welcome"));
+      return true;
+    });
   }, [pathname]);
 
   if (!start) return null;
@@ -185,7 +218,8 @@ export function FirstRunGate({
     <OnboardingFlow
       startAt={start}
       catechismAvailable={catechismAvailable}
-      onDone={(dayOne) => {
+      tapped={tapped}
+      onDone={(dayOne, elsewhere) => {
         setStart(null);
         // Nothing opens by itself behind them for a minute (lib/ui/windowTurns.ts).
         endTurn("questions");
@@ -198,6 +232,10 @@ export function FirstRunGate({
           if (roadsEnabled() && readRoad()) writeWeek(stepTaken(readWeek(), localDay(new Date())));
           router.push(dayOne.href);
         }
+        // They were opening Purify: a skip does not leave them on the front page. One on their way elsewhere is let go,
+        // and a sign-in brings them back to where they were.
+        if (!dayOne && !elsewhere && isOpening()) router.push(DESKTOP_HOME);
+        if (isOnboarded()) clearOpening();
       }}
     />
   );

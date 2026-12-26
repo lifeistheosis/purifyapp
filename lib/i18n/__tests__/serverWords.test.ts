@@ -35,6 +35,9 @@ const ROOT = process.cwd();
  */
 const NEVER_DRAWN_IN_THE_APPS: Record<string, string> = {
   "app/page.tsx": "the website's front page, left out of the apps' export (IS_STATIC_EXPORT)",
+  "components/marketing/front/FrontOpening.tsx": "the first screen of the website's front page (app/page.tsx)",
+  "components/marketing/front/FrontTitle.tsx": "the title on that same first screen (app/page.tsx)",
+  "components/marketing/front/FrontDays.tsx": "the day on that same first screen (app/page.tsx)",
   "app/(app)/discover/page.tsx": "the computer's twin of Discover, hidden in the apps (native-md-hidden)",
   "app/(app)/account/(you)/page.tsx": "the computer's twin of the account page, hidden in the apps (native-md-hidden)",
   "components/i18n/ContentNotYetTranslated.tsx": "the note that a text is not translated yet, kept off phones on purpose",
