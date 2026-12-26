@@ -25,9 +25,9 @@ Nothing designed ships without his yes.
 
 These read as AI-made and cheap to him. Tests in `lib/ui/__tests__/` and `checkMock` hold most of them.
 
-- **No spotlight.** Nothing darkens the screen round one thing to point at it, on a tour or anywhere else. What is new wears its thin red outline alone, with no word on it.
+- **No spotlight, no glow.** Nothing darkens the screen round one thing to point at it, on a tour or anywhere else, and no pool of light stands behind a mark, a word or a picture to make it stand out. What is new wears its thin red outline alone, with no word on it.
 - **No side stripes.** No bar or one-sided border down the edge of a quote, note, card or callout. Quotes and notes stand on their own type. A true divider is allowed by name and reason (`DIVIDERS` in `noSideStripes.test.ts`, `data-mock-allow="stripe"`).
-- **No light rays.** No burst of beams behind a subject. Light is a soft pool or nothing.
+- **No light rays.** No burst of beams behind a subject.
 - **No sparkle star.** Not the four-point icon, not its glyphs. Use the icon from `components/ui/icons` that names the thing.
 - **No red dots.** The cross is whole and one colour in every logo, flag and card. The red count on the bell stays.
 - **No parchment** in a design: no cream, sepia or aged paper. A light ground is a clean neutral, and the dark palettes lead. The app's own Light palette stays for readers who choose it.
