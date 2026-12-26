@@ -21,6 +21,7 @@ From the chat session_01VuYTwcbbAavMnHAbopxiuV to a fresh one, at his "yes to th
 | Dec 28 | The two prayers, and a recording for each chant | Typed in Theology's first chat, session_01VuYTwcQLFEwmvtHx5A9iKU |
 | Dec 28 | His yes on the whole note of 2.1 | Asked by the Overseer. `node scripts/herald.mjs` says what is still missing |
 | Dec 29 | The final build, then the website | A fresh Updates chat, its checker, and Posts for the pictures. The Overseer editor, session_01VuYTwc1qekL8Gg5GoJmqaf, is told the build's commit. The six story cards, and January 1's words and email, are asked again that day, last |
+| Dec 30 | Keep Plus's letter, by itself at 11:00 UTC, and on 31 to who came back | Look after it that it went: the owner's digest counts it as `keep_plus` (`app/api/owner/digest`). The figures go to him in the chat alone |
 | Dec 30 | Building what has his yes | Commentaries, Shop and Admin, a fresh chat each. The SQL of notes 8, 32 and 36 wants his typed yes first, each on its own |
 | Jan 1 | 2.1 opens by itself | Its email goes only at his typed yes that day |
 | Jan 2 | The owner's report, after 05:10 UTC | Every account as it was before the free week |
