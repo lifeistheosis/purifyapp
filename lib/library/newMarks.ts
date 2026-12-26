@@ -160,9 +160,11 @@ export type NewMarks = {
   count: (section: LibrarySection, under?: string) => number;
   /** The number on a door: `count`, and nothing once the reader has been through it. */
   door: (section: LibrarySection, under?: string) => number;
+  /** The number on a part of a page that is shut (a chapter of the prayer book): what inside it has not been looked at. */
+  shut: (hrefs: readonly string[]) => number;
 };
 
-const OFF: NewMarks = { knew: false, on: false, isNew: () => false, count: () => 0, door: () => 0 };
+const OFF: NewMarks = { knew: false, on: false, isNew: () => false, count: () => 0, door: () => 0, shut: () => 0 };
 
 /**
  * Whether the account has answered on this open. "silent" is no answer in time (no signal): the device then shows what
@@ -203,12 +205,20 @@ function snapshot(): NewMarks {
   if (knew && accountHeard()) {
     const { seen } = kept();
     const onScreen = new Set(held.keys());
+    const unseen = (path: string) => THINGS.has(path) && !has(seen, NEW_RELEASE, nameOf(path));
     const isNew = (href: string) => {
       const path = plainPath(href);
-      return THINGS.has(path) && (onScreen.has(path) || !has(seen, NEW_RELEASE, nameOf(path)));
+      return unseen(path) || (onScreen.has(path) && THINGS.has(path));
     };
     const count = (section: LibrarySection, under?: string) => SECTIONS[section].filter((href) => (!under || href.startsWith(under)) && isNew(href)).length;
-    marks = { knew, on: true, isNew, count, door: (section, under) => (has(seen, NEW_RELEASE, doorName(section, under)) ? 0 : count(section, under)) };
+    marks = {
+      knew,
+      on: true,
+      isNew,
+      count,
+      door: (section, under) => (has(seen, NEW_RELEASE, doorName(section, under)) ? 0 : count(section, under)),
+      shut: (hrefs) => hrefs.filter((href) => unseen(plainPath(href))).length,
+    };
   }
   cached = { version, raw, told, marks };
   return marks;

@@ -4,6 +4,8 @@
 // form and one order; and all of it opens on one day, by itself. 2.1 is why: its note was written from memory, left out
 // the new bell, and called a redrawn Calendar new.
 
+import fs from "node:fs";
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import checklist from "@/data/changelog/checklists/2.1.json";
@@ -18,7 +20,7 @@ import { addressOf, family, newPages, newWords } from "@/scripts/lib/herald-foun
 import { bannerOf } from "../banner";
 import { displayDateToIso } from "../dates";
 import { ENTRIES } from "../entries";
-import { NOT_TOLD, accountProblems, noteProblems, type Accounts } from "../herald";
+import { NOT_TOLD, accountProblems, libraryProblems, noteProblems, type Accounts } from "../herald";
 import { untilItsDay } from "../notes";
 import { OPENS_AT, isTold, mayTell, toldVersion } from "../opens";
 import { tourNow } from "../tour";
@@ -77,6 +79,36 @@ describe("each thing found is told, or has one of four reasons", () => {
     expect(Object.keys(checklist.found).length).toBeGreaterThan(0);
     expect(accountProblems(Object.keys(checklist.found), checklist.found as Accounts, own.items)).toEqual([]);
     expect(Object.keys(NOT_TOLD)).toEqual(["few", "days", "off", "part"]);
+  });
+});
+
+// 2.1's two prayers came in after its note was written: the note named neither, nothing outlined them, and
+// scripts/herald.mjs passed (found by Posts, 2026-12-25).
+describe("what joined the library is told, all of it", () => {
+  const sections = { saints: ["/saints/a", "/saints/b", "/saints/c", "/saints/d"], chants: [], prayers: ["/prayers/prayer-rope", "/prayers/departed"] };
+  const rope: NoteItem = { title: "Prayer rope", text: "A knot for every Jesus Prayer.", href: "/prayers/prayer-rope" };
+  const saints = (text: string): NoteItem => ({ category: "saints", title: "Saints", text, href: "/saints" });
+  const prayer: NoteItem = { category: "library", title: "Prayers for the departed", text: "The prayer book", href: "/prayers/departed" };
+
+  it("holds this version's own, its two prayers by name", () => {
+    expect(libraryProblems(own.items, SECTIONS)).toEqual([]);
+    const without = own.items.filter((it) => typeof it === "string" || !["/prayers/thanksgiving", "/prayers/departed"].includes(it.href ?? ""));
+    expect(libraryProblems(without, SECTIONS)).toEqual(expect.arrayContaining([expect.stringContaining("/prayers/thanksgiving is new"), expect.stringContaining("/prayers/departed is new")]));
+  });
+
+  it("passes many by their number and few by name, a row of New already told", () => expect(libraryProblems([rope, saints("4 new"), prayer], sections)).toEqual([]));
+
+  it.each<[string, NoteItem[], RegExp]>([
+    ["a prayer nobody named", [rope, saints("4 new")], /\/prayers\/departed is new, and the note does not name it/],
+    ["a section past three with no number", [rope, prayer], /4 are new in saints, and the note does not say so/],
+    ["a number that is not true", [rope, saints("3 new"), prayer], /4 are new in saints, and the note says "3 new"/],
+    ["a row with nothing new behind it", [rope, saints("4 new"), prayer, { category: "library", title: "Chants", text: "5 new", href: "/chants" }], /"Chants" stands in the library, and nothing new was found behind it/],
+  ])("refuses %s", (_name, items, says) => expect(libraryProblems(items, sections).join("\n")).toMatch(says));
+
+  it("is asked by the one command, which says NO", () => {
+    const command = fs.readFileSync("scripts/herald.mjs", "utf8");
+    expect(command).toContain("const untold = libraryProblems(note.items, manifest.sections);");
+    expect(command).toContain("line(!untold.length, ");
   });
 });
 

@@ -7,7 +7,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+
+import { MessagesProvider } from "@/components/i18n/MessagesProvider";
+import { SaintRow } from "@/components/saints/SaintRow";
+import { getMessages } from "@/lib/i18n";
+import { SAINTS } from "@/lib/saints/saints";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
@@ -51,5 +58,16 @@ describe("the Saints page in three layers", () => {
     expect(row).toContain('<li key={s.slug} className="cv-row">');
     // Every row measured 81px at eight widths from 320 to 1280 (app/globals.css, .cv-row).
     expect(read("app/globals.css")).toMatch(/\n\.cv-row \{\n contain-intrinsic-size: auto 81px;\n\}\n/);
+  });
+
+  // St. Theophilus of Antioch's row said "Feast" and nothing after it (found by Posts, 2026-12-25).
+  it("says a saint's feast where they have one, and never the word alone", () => {
+    const draw = (slug: string) => {
+      const saint = SAINTS.find((s) => s.slug === slug)!;
+      return renderToStaticMarkup(h(MessagesProvider, { locale: "en", messages: getMessages("en") } as Parameters<typeof MessagesProvider>[0], h(SaintRow, { saint })));
+    };
+    expect(draw("apostle-mark")).toMatch(/data-saint-feast=""[^>]*>Feast <span>April 25<\/span>/);
+    for (const s of SAINTS.filter((x) => !x.feastDays.length)) expect(draw(s.slug), s.slug).not.toMatch(/data-saint-feast|Feast/);
+    expect(SAINTS.some((s) => !s.feastDays.length), "a saint with none, to ask it of").toBe(true);
   });
 });

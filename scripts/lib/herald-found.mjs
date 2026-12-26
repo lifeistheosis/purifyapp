@@ -4,7 +4,8 @@
 // Two things give a new part of the app away, whoever built it and whatever they called it: a page that was not there,
 // and words that were not there. Every word a reader sees is in the English catalog under a family of its own
 // (church.*, prayers.rope.*), so a family that was not there, or one that grew by GREW words, is something to tell or
-// to give a reason for. The library's own things (saints, stories, chants) are counted by scripts/new-in-release.mjs.
+// to give a reason for. The library's own things (saints, stories, chants, prayers) are counted by
+// scripts/new-in-release.mjs.
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";

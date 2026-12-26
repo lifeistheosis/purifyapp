@@ -79,6 +79,26 @@
     },
     {
       "category": "library",
+      "title": "Prayers after Communion",
+      "text": "The prayer book",
+      "href": "/prayers/thanksgiving",
+      "say": [
+        "prayers.rule.thanksgiving.title",
+        "prayers.bookTitle"
+      ]
+    },
+    {
+      "category": "library",
+      "title": "Prayers for the departed",
+      "text": "The prayer book",
+      "href": "/prayers/departed",
+      "say": [
+        "prayers.rule.departed.title",
+        "prayers.bookTitle"
+      ]
+    },
+    {
+      "category": "library",
       "text": "Pages open sooner, and each arrives whole."
     },
     {

@@ -96,7 +96,9 @@
       "/parishes"
     ],
     "prayers": [
-      "/prayers/prayer-rope"
+      "/prayers/prayer-rope",
+      "/prayers/departed",
+      "/prayers/thanksgiving"
     ],
     "settings": [
       "/settings/calendar",

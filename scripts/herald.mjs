@@ -27,7 +27,7 @@ register(
   return found.url.endsWith(".ts") ? { ...found, format: "module-typescript" } : found.url.endsWith(".json") ? { ...found, importAttributes: { type: "json" } } : found;
 }`)}`,
 );
-const { NOT_TOLD, accountProblems, noteProblems } = await import("../lib/whatsNew/herald.ts");
+const { NOT_TOLD, accountProblems, libraryProblems, noteProblems } = await import("../lib/whatsNew/herald.ts");
 const { countdown, dueDays, isDay, localDay, longDay } = await import("../lib/drop/days.ts");
 const { UPDATE_MINIMUM } = await import("../lib/release/updateMinimum.ts");
 
@@ -81,8 +81,12 @@ function status() {
   const accounts = accountProblems(now.map((f) => f.id), list.found, note.items);
   line(!accounts.length, `${now.length} new things found: each is told, or has its reason (${silent} not told)`);
   for (const p of accounts) console.log(`        ${p}`);
-  const counts = Object.entries(manifest.sections).filter(([k, v]) => v.length && !["calendar", "parishes", "prayers", "settings"].includes(k));
-  line(spawnSync(process.execPath, ["scripts/new-in-release.mjs", "--check"], { stdio: "ignore" }).status === 0, `the library is counted: ${counts.map(([k, v]) => `${v.length} ${k}`).join(", ")}`);
+  const own = manifest.rows.map((r) => r.href);
+  const counts = Object.entries(manifest.sections).map(([k, v]) => [k, v.filter((h) => !own.includes(h)).length]).filter(([, n]) => n);
+  line(spawnSync(process.execPath, ["scripts/new-in-release.mjs", "--check"], { stdio: "ignore" }).status === 0, `the library is counted: ${counts.map(([k, n]) => `${n} ${k}`).join(", ")}`);
+  const untold = libraryProblems(note.items, manifest.sections);
+  line(!untold.length, "and all of it is told: up to three of a section by name, more by their number");
+  for (const p of untold) console.log(`        ${p}`);
 
   console.log("\n2. Enough for an update (his minimum)");
   const have = contentIds(fromTree());

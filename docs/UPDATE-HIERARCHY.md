@@ -88,7 +88,7 @@ stands in is a fact, not a choice (`docs/HERALD.md`). Four parts, each short:
 - **In the library**: rows with a category (`saints` for the saints, `library`
   for the rest). More than three new things in a section are one row with their
   number ("30 new") that opens the section; three or fewer are a row each, by
-  their own titles.
+  their own titles. At most nine.
 - **Better**: at most ten plain lines filed under any category but `fixes`.
 - **Fixed**: at most eight, filed under `fixes`.
 

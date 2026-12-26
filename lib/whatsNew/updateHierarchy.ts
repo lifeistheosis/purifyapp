@@ -296,9 +296,11 @@ export function boardOf(items: readonly NoteItem[]): NoteBoard | null {
 
 /**
  * The most each part holds, and the longest a line runs, so a note is read at a glance: at 390 pixels a row's line
- * stands on one line or two, and the whole note on two screens. Held by __tests__/noteForm.test.ts.
+ * stands on one line or two, and the whole note on two screens. The library's nine are what his minimum for an update
+ * asks for by name (two chants, two stories, two prayers), beside the saints, the works and a study. Held by
+ * __tests__/noteForm.test.ts.
  */
-export const NOTE_FORM = { fresh: 6, library: 6, better: 10, fixed: 8, title: 38, line: 64, plain: 60 } as const;
+export const NOTE_FORM = { fresh: 6, library: 9, better: 10, fixed: 8, title: 38, line: 64, plain: 60 } as const;
 
 /** How many lines a note files under each category. */
 export function coverage(items: readonly NoteItem[]): Record<UpdateCategoryId, number> {

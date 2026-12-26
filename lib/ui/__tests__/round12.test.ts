@@ -83,7 +83,8 @@ describe("6. The prayer book as a plain list", () => {
 
   it("each prayer its name, and its minutes a quiet figure at the row's end, with no dotted leader", () => {
     const book = read("components/prayers/PrayerBookContents.tsx");
-    expect(book).toContain('<span className="min-w-0 flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>');
+    // Its name, under the word New while it is new (2.1).
+    expect(book.replace(/\s+/g, " ")).toContain('<span className="min-w-0 flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92"> <NewPill href={href} className="mb-1" /> <span className="block">{title}</span> </span>');
     expect(book).toContain('<span data-book-length="" className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">');
     expect(book).not.toMatch(/book-leader|\bLeader\b/);
     expect(read("app/globals.css")).not.toContain(".book-leader");

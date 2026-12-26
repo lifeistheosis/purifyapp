@@ -7,8 +7,9 @@
 //   node scripts/new-in-release.mjs --check  say what it would hold, and fail if the file differs
 //
 // The library's things are the files under data/ that are not in the last store build's commit
-// (data/release/content-baseline.json). A new part of the app (the prayer rope, the Calendar) is no file: it is a line
-// of the version's own note that names its address (data/changelog/entries.json), so the note and the outlines agree.
+// (data/release/content-baseline.json). A new part of the app (the prayer rope) is no file: it is a line of the
+// version's own note that names its address (data/changelog/entries.json), so the note and the outlines agree. Prayers
+// has both: its new parts, and the prayers that joined its book.
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -45,10 +46,13 @@ const library = {
   theology: ["theology", "topics", "heresies", "apologetics"].flatMap((k) => files(`data/${k}`).map((id) => `/${k}/${id}`)),
   chants: added("chants").map((id) => `/chants/${id}`),
 };
+// A prayer opens at its own name; an Hour and an akathist stand under theirs.
+const prayers = added("prayers").map((id) => `/prayers/${id.replace(/^rules\//, "")}`);
 // The app's own new parts, by where each stands: a door of Discover, a row of Prayers, a row of Settings.
 const PARTS = { calendar: "/calendar", parishes: "/parishes", prayers: "/prayers/", settings: "/settings/" };
 const named = note.items.flatMap((it) => (typeof it === "object" && it.title && !it.category && it.href ? [it.href] : []));
 const parts = Object.fromEntries(Object.entries(PARTS).map(([part, at]) => [part, named.filter((h) => (at.endsWith("/") ? h.startsWith(at) : h === at))]));
+parts.prayers.push(...prayers);
 
 const day = new Date(`${note.date} 12:00 UTC`).toISOString().slice(0, 10);
 // The moment it is all told of (lib/whatsNew/opens.ts): the first minute of that day in New York, winter or summer.

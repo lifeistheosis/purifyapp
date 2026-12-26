@@ -10,9 +10,14 @@ import { describe, expect, it } from "vitest";
 
 import manifest from "@/data/library/new.json";
 import { HISTORY_EVENTS } from "@/lib/history/events";
+import { tileCrop } from "@/lib/prayers/iconCrops";
+import { getPrayerIcon } from "@/lib/prayers/icons";
+import { RULES } from "@/lib/prayers/rules";
 import { ENTRIES } from "@/lib/whatsNew/entries";
+import { libraryProblems } from "@/lib/whatsNew/herald";
 import { withOwnNote } from "@/lib/whatsNew/notes";
 import { NoteItemInput } from "@/lib/whatsNew/patchNoteShape";
+import { rowPictures } from "@/lib/whatsNew/rowPictures";
 import { NOTE_FORM, boardOf, headOf, itemKey, itemLine, normaliseItems, type NoteLine } from "@/lib/whatsNew/updateHierarchy";
 import { CURRENT_VERSION, compareVersions, featureRelease } from "@/lib/whatsNew/version";
 
@@ -84,24 +89,38 @@ describe("every note from 2.1 is in the one form", () => {
     }
   });
 
-  it("counts the library truly: many by their number, few by name", () => {
-    const board = boardOf(ENTRIES.find((e) => e.version === manifest.release)?.items ?? []);
-    const rows = new Map((board?.library ?? []).map((r) => [r.href, r]));
-    for (const section of ["saints", "reading", "history", "councils", "theology", "chants"]) {
-      const things = sections[section];
-      if (things.length > 3) {
-        expect(rows.get(`/${section}`)?.text, section).toBe(`${things.length} new`);
-        rows.delete(`/${section}`);
-      } else {
-        for (const href of things) {
-          expect(rows.get(href), `${href} has no row in the note`).toBeTruthy();
-          const event = HISTORY_EVENTS.find((e) => `/history/${e.slug}` === href);
-          if (event) expect(rows.get(href)?.title).toBe(event.title);
-          rows.delete(href);
-        }
+  it("counts the library truly, many by their number and few by the name each has in the app", () => {
+    const items = ENTRIES.find((e) => e.version === manifest.release)?.items ?? [];
+    expect(libraryProblems(items, sections)).toEqual([]);
+    for (const row of boardOf(items)?.library ?? []) {
+      const event = HISTORY_EVENTS.find((e) => `/history/${e.slug}` === row.href);
+      if (event) expect(row.title).toBe(event.title);
+      const prayer = RULES.find((r) => r.href === row.href);
+      if (prayer) expect([row.title, row.say?.[0]]).toEqual([prayer.title, `prayers.rule.${prayer.id}.title`]);
+      // Said in the reader's language, in every one: the number is said by library.newCount.
+      for (const [i, key] of (row.say ?? []).entries()) {
+        if (!/^\d+ new$/.test([row.title, row.text][i] ?? "")) expect(CATALOGS["en.json"][key], `${row.title} ${key}`).toBe([row.title, row.text][i]);
+        for (const lang of LANGS) expect(CATALOGS[lang][key], `${lang} ${key}`).toBeTruthy();
       }
     }
-    expect([...rows.keys()], "a row for nothing new").toEqual([]);
+  });
+
+  it("has a picture beside every row of the library, a prayer's the icon that stands at its head", () => {
+    const entry = ENTRIES.find((e) => e.version === manifest.release);
+    const pictures = rowPictures(manifest.release, entry?.items ?? []);
+    for (const row of boardOf(entry?.items ?? [])?.library ?? []) expect(pictures[row.href ?? ""], row.title).toBeTruthy();
+    for (const [href, icon] of [["/prayers/thanksgiving", "christ-pantocrator"], ["/prayers/departed", "anastasis"]]) {
+      expect(pictures[href], href).toEqual({ icon: getPrayerIcon(icon)?.src, crop: tileCrop(icon) });
+    }
+    expect(read("components/whats-new/ReleaseBoard.tsx")).toContain("style={crop ? cropStyle(crop) : undefined}");
+  });
+
+  // Posts, 2026-12-25: "invite.body speaks formally in Spanish and German, where the lines around it are informal."
+  it("speaks to a German and a Spanish reader as the rest of the app does, as a friend", () => {
+    const formal = { "de.json": /\b(Sie|Ihnen|Ihre?[mnrs]?)\b/, "es.json": /\b(usted(es)?|su Iglesia|env[ií]e|elija|abra|vea|pruebe|lea|rece)\b/i };
+    for (const e of bound) {
+      for (const row of boardOf(e.items)?.fresh ?? []) for (const k of row.say ?? []) for (const [lang, words] of Object.entries(formal)) expect(CATALOGS[lang][k], `${lang} ${k}`).not.toMatch(words);
+    }
   });
 });
 

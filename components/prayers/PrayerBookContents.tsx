@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { NewGlow, NewNumber, NewPill } from "@/components/library/NewMarks";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { cn } from "@/lib/cn";
+import { useNewMarks } from "@/lib/library/newMarks";
 import { FIRST_OPEN, prayerBook, type BookChapter, type BookLine } from "@/lib/prayers/book";
 import type { HourSlug } from "@/lib/prayers/hourNow";
 import { cropStyle, plateCrop } from "@/lib/prayers/iconCrops";
@@ -67,6 +69,11 @@ import { canMoveInPage, movePage } from "@/lib/ui/inPageMove";
  * runs, so it ends with it; with Purify's motion off the page is there at
  * once. The whole is the chapters, inside the card, and not the card: the
  * card's held length (above) is not the book's.
+ *
+ * A prayer that joined the book in this update is outlined on its row as
+ * every new thing is, and the chapter that holds it wears the number while it
+ * is shut (2.1's two prayers stood in the shut Devotional with nothing to say
+ * so; docs/HERALD.md).
  */
 
 /** How long a page takes to open (.book-fold in app/globals.css). */
@@ -98,6 +105,7 @@ export function PrayerBookContents({
   leaveOut?: readonly string[];
 }) {
   const { t, tn } = useTranslate();
+  const marks = useNewMarks();
   const id = useId();
   // A line's key for leaveOut: a prayer by its rule's id, the Hours and the Akathists by their kind.
   const keep = (line: ReturnType<typeof prayerBook>[number]["lines"][number]) =>
@@ -202,6 +210,7 @@ export function PrayerBookContents({
             snap={open.snap === i}
             onToggle={toggle}
             preview={chapter.lines.map(name).join(", ")}
+            fresh={marks.shut(chapter.lines.map((line) => (line.kind === "prayer" ? line.rule.href : line.href)))}
           >
             <ul>
               {chapter.lines.map((line) =>
@@ -243,6 +252,7 @@ function Chapter({
   snap,
   onToggle,
   preview,
+  fresh,
   children,
 }: {
   chapter: BookChapter;
@@ -253,6 +263,8 @@ function Chapter({
   snap: boolean;
   onToggle: (at: number, head: HTMLElement) => void;
   preview: string;
+  /** How many of its prayers came with this update and have not been looked at. */
+  fresh: number;
   children: React.ReactNode;
 }) {
   const { t } = useTranslate();
@@ -271,7 +283,10 @@ function Chapter({
           )}
         >
           <span className="min-w-0 flex-1">
-            <span className={cn("block text-[17.5px] leading-[22px]", isOpen ? "text-paper" : "text-paper/93")}>{t(chapter.nameKey)}</span>
+            <span className={cn("block text-[17.5px] leading-[22px]", isOpen ? "text-paper" : "text-paper/93")}>
+              {t(chapter.nameKey)}
+              {isOpen ? null : <NewNumber section="prayers" n={fresh} />}
+            </span>
             {isOpen ? null : (
               <span className="mt-[3px] line-clamp-2 font-sans text-[13px] font-normal leading-[1.42] text-paper/48">{preview}</span>
             )}
@@ -297,11 +312,16 @@ function PrayerLine({ href, title, length }: { href: string; title: string; leng
     <li>
       <Link
         href={href}
-        className="flex min-h-11 items-center gap-2 rounded-[12px] px-3 py-2.5 transition-colors duration-150 hover:bg-paper/[0.04] active:bg-paper/[0.06] motion-reduce:transition-none"
+        className="relative flex min-h-11 items-center gap-2 rounded-[12px] px-3 py-2.5 transition-colors duration-150 hover:bg-paper/[0.04] active:bg-paper/[0.06] motion-reduce:transition-none"
       >
+        {/* Two points inside the row: the rows stand edge to edge, and two new ones would touch (build 106 note 2). */}
+        <NewGlow href={href} className="inset-[2px] rounded-[10px]" />
         {/* The length sits on the name's last line. */}
         <span className="flex min-w-0 flex-1 items-baseline-last gap-2">
-          <span className="min-w-0 flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>
+          <span className="min-w-0 flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">
+            <NewPill href={href} className="mb-1" />
+            <span className="block">{title}</span>
+          </span>
           {length ? <span data-book-length="" className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">{length}</span> : null}
         </span>
         <ChevronRight size={13} className="shrink-0 text-paper/34 rtl:-scale-x-100" />

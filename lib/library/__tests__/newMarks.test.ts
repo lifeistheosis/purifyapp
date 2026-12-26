@@ -14,12 +14,15 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import baseline from "@/data/release/content-baseline.json";
 import entries from "@/data/changelog/entries.json";
 import manifest from "@/data/library/new.json";
+import { prayerBook } from "@/lib/prayers/book";
 import { CURRENT_VERSION, featureRelease } from "@/lib/whatsNew/version";
 import { contentIds, fromTree } from "@/scripts/lib/content-ids.mjs";
 
 const read = (f: string) => fs.readFileSync(path.join(process.cwd(), f), "utf8");
 const has = (dir: string, slug: string) => fs.readdirSync(path.join(process.cwd(), dir)).some((f) => f.replace(/\.[^.]+$/, "") === slug);
 const sections = manifest.sections as Record<string, string[]>;
+/** What the note tells as New: the app's own new parts. */
+const rows = (entries.find((e) => e.version === manifest.release)?.items ?? []).flatMap((it) => (typeof it === "object" && "title" in it && !("category" in it) ? [(it as { href: string }).href] : []));
 
 /** A device's storage, as a phone keeps it. */
 const kept = new Map<string, string>();
@@ -77,6 +80,16 @@ describe("what is new in this version (data/library/new.json, written by scripts
     }
   });
 
+  // 2.1's two prayers were counted for his minimum and nowhere else: no outline, no line in the note (Posts, 2026-12-25).
+  it("holds every prayer that joined the book, at the address the app opens it by", () => {
+    const ids = (contentIds(fromTree(process.cwd())) as Record<string, string[]>).prayers.filter((id) => !baseline.ids.prayers.includes(id));
+    const joined = sections.prayers.filter((href) => !rows.includes(href));
+    expect(joined).toHaveLength(ids.length);
+    const files = new Map(prayerBook().flatMap((c) => c.lines).flatMap((l) => (l.kind === "prayer" ? [[`${l.rule.file}`, l.rule.href] as const] : [])));
+    for (const id of ids.filter((i) => i.startsWith("rules/"))) expect(joined, id).toContain(files.get(`${id}.json`));
+    if (manifest.release === "2.1") expect(joined).toEqual(["/prayers/departed", "/prayers/thanksgiving"]);
+  });
+
   it("names only things that are there, each once", () => {
     const all = Object.values(sections).flat();
     expect(new Set(all).size).toBe(all.length);
@@ -85,8 +98,9 @@ describe("what is new in this version (data/library/new.json, written by scripts
   });
 
   it("marks the app's own new parts too, from the rows of the note that open them", () => {
-    const rows = (entries.find((e) => e.version === manifest.release)?.items ?? []).flatMap((it) => (typeof it === "object" && "title" in it && !("category" in it) ? [(it as { href: string }).href] : []));
-    expect([...sections.calendar, ...sections.parishes, ...sections.prayers, ...sections.settings].sort()).toEqual([...rows].sort());
+    for (const href of rows) expect([...sections.calendar, ...sections.parishes, ...sections.prayers, ...sections.settings], href).toContain(href);
+    // And nothing else but the prayers that joined the book.
+    expect([...sections.calendar, ...sections.parishes, ...sections.settings].filter((href) => !rows.includes(href))).toEqual([]);
   });
 });
 
@@ -178,6 +192,20 @@ describe("one look and it is done", () => {
     expect(now().door("parishes")).toBe(0);
   });
 
+  it("a shut chapter's number is what inside it has not been looked at, and does not come back when it is shut again", async () => {
+    updater();
+    const chapter = ["/prayers/repentance", "/prayers/thanksgiving/", "/prayers/departed"];
+    expect(now().shut(chapter)).toBe(2);
+    // Opened, and one of the two has stood on the screen: outlined still, and no longer counted.
+    const release = marks.holdNew("/prayers/thanksgiving");
+    await settled();
+    expect([now().isNew("/prayers/thanksgiving"), now().shut(chapter)]).toEqual([true, 1]);
+    release();
+    expect([now().isNew("/prayers/thanksgiving"), now().shut(chapter)]).toEqual([false, 1]);
+    marks.markSeen("/prayers/departed");
+    expect(now().shut(chapter)).toBe(0);
+  });
+
   it("all of a section, or all of it, at once", () => {
     updater();
     marks.markAllSeen("saints");
@@ -240,6 +268,7 @@ describe("where the marks stand", () => {
       "components/history/EventRow.tsx",
       "components/mobile/SoftTiles.tsx",
       "components/settings/SettingsClient.tsx",
+      "components/prayers/PrayerBookContents.tsx",
     ]) {
       const src = read(f);
       expect(src, f).toMatch(/<NewGlow href=/);
@@ -247,6 +276,14 @@ describe("where the marks stand", () => {
     }
     // The row headed "New in 2.1" has said the word for all of its covers.
     expect(read("components/reading/ReadingRoom.tsx")).toMatch(/<CoverRow id="new"[\s\S]{0,260}underNew/);
+  });
+
+  it("numbers a shut chapter of the prayer book, and outlines its new prayers without two edges touching", () => {
+    const book = read("components/prayers/PrayerBookContents.tsx");
+    expect(book).toContain("fresh={marks.shut(chapter.lines.map((line) => (line.kind === \"prayer\" ? line.rule.href : line.href)))}");
+    // Only while it is shut: open, its new prayers are outlined, and a thing is said once.
+    expect(book).toContain('{isOpen ? null : <NewNumber section="prayers" n={fresh} />}');
+    expect(book).toContain('<NewGlow href={href} className="inset-[2px] rounded-[10px]" />');
   });
 
   it("says so on each new thing's own page", () => {

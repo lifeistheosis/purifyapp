@@ -56,6 +56,32 @@ export function accountProblems(ids: readonly string[], accounts: Accounts | und
   return problems;
 }
 
+/** More new things than this in one section of the library are told by their number. */
+const FEW = 3;
+
+/**
+ * What joined the library is told, all of it: up to three of a section by name, each on a row that opens it, and more by
+ * their number, on a row that opens the section. 2.1's two prayers came in after its note was written, and nothing
+ * noticed (found by Posts, 2026-12-25).
+ */
+export function libraryProblems(items: readonly NoteItem[], sections: Readonly<Record<string, readonly string[]>>): string[] {
+  const board = boardOf(items);
+  if (!board) return [];
+  const problems: string[] = [];
+  const own = new Set(board.fresh.map((r) => r.href));
+  const rows = new Map(board.library.map((r) => [r.href, r]));
+  for (const [section, all] of Object.entries(sections)) {
+    const things = all.filter((href) => !own.has(href));
+    if (things.length > FEW) {
+      const row = rows.get(`/${section}`);
+      if (row?.text !== `${things.length} new`) problems.push(`${things.length} are new in ${section}, and the note ${row ? `says "${row.text}"` : "does not say so"}.`);
+      rows.delete(`/${section}`);
+    } else for (const href of things) if (!rows.delete(href)) problems.push(`${href} is new, and the note does not name it.`);
+  }
+  for (const row of rows.values()) problems.push(`"${row.title}" stands in the library, and nothing new was found behind it.`);
+  return problems;
+}
+
 /** The note's four parts, their most and their lengths, and their order. */
 export function noteProblems(items: readonly NoteItem[], sections: Readonly<Record<string, readonly string[]>>): string[] {
   const board = boardOf(items);

@@ -9,8 +9,8 @@ out process" (2026-12-25).
 ## The four rules
 
 1. **Found, not remembered.** What is new is what the last store build did not have, found by comparing the two: a page
-   that was not there, a family of words that was not there or grew by three, and each saint, story, work and chant.
-   Nobody lists it from memory. Each thing found is told, or is left out for one of four reasons, written down:
+   that was not there, a family of words that was not there or grew by three, and each saint, story, work, chant and
+   prayer. Nobody lists it from memory. Each thing found is told, or is left out for one of four reasons, written down:
    `few` (only a few readers have it), `days` (it stands for some days alone), `off` (switched off in this version),
    `part` (part of how an update is told). "It is small" is not a reason.
 2. **One list.** The version's note is the only thing written. The outlines, the numbers, the tour, the posts, the
@@ -20,11 +20,12 @@ out process" (2026-12-25).
    | Part | What stands there | At most |
    |---|---|---|
    | **New** | It did not exist in the last store build, and a tap opens it | 6 |
-   | **In the library** | One more of what the library already holds; more than three are counted | 6 |
+   | **In the library** | One more of what the library already holds; up to three of a section by name, more by their number | 9 |
    | **Better** | It existed, and changed for the reader. A page drawn again is here | 10 |
    | **Fixed** | It was wrong, and is right | 8 |
 
-   The order is fixed too: the first new thing is the one the update is named for, the rest as the tabs stand (Bible,
+   The library's nine are what his minimum asks for by name (two chants, two stories, two prayers), beside the saints,
+   the works and a study. The order is fixed too: the first new thing is the one the update is named for, the rest as the tabs stand (Bible,
    Discover, Prayers, You), and the library as Discover's sections stand. Past ten better things, the ones a reader
    meets without looking for them stay, and the rest go to the long note.
 4. **One day, and it opens by itself.** At midnight in New York on the version's day, the notes, the marks, the bell, its
@@ -37,7 +38,7 @@ out process" (2026-12-25).
 | | Notes | Red outline | Number on its door | Tour | Bell | Posts, stores, letter |
 |---|---|---|---|---|---|---|
 | **New** | a row that opens it | yes | when a door leads to it | a stop, five at most | the version's card, once | a point each |
-| **In the library** | a row | yes | yes | no | the same card | one point, counted |
+| **In the library** | a row | yes | yes, a prayer's on its shut chapter | no | the same card | one point, counted |
 | **Better** | a line | no | no | no | no | where there is room |
 | **Fixed** | a line | no | no | no | no | no |
 
@@ -74,8 +75,9 @@ next open (told once). What to expect is read from the version's own list, so th
 ## What refuses an update
 
 `node scripts/herald.mjs` answers NO, and `node scripts/release.mjs check` with it, while anything is found and not
-placed, a row stands under New with nothing new behind it, the note breaks its form or its order, the outlines are not
-this version's, his minimum is short, the day is not one day, or his yes is not recorded. The rules are
+placed, a row stands under New with nothing new behind it, something that joined the library is not in the note, the note
+breaks its form or its order, the outlines are not this version's, his minimum is short, the day is not one day, or his
+yes is not recorded. The rules are
 `lib/whatsNew/herald.ts` and the finding is `scripts/lib/herald-found.mjs`; `lib/whatsNew/__tests__/herald.test.ts` and
 `tourRows.test.ts` hold both on every push, each refusal proved.
 
