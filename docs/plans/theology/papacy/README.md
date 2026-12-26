@@ -8,7 +8,7 @@ His words: "fix the papacy study too" (December 26, in the Overseer's chat).
 
 | File | What it is |
 |---|---|
-| `papacy-for-his-priest.pdf`, `papacy-for-his-priest-a4.pdf` | Two sheets of paper: five questions, then the study word for word. The same as a page of his own, to tap: LINK |
+| `papacy-for-his-priest.pdf`, `papacy-for-his-priest-a4.pdf` | Two sheets of paper: five questions, then the study word for word. The same as a page of his own, to tap: https://claude.ai/artifact/MLS7LaMEeiArCD3kQYijss |
 | `held.patch` | The study (`data/theology/papacy.json`), and the two counts in `quotes.test.ts` that its words change |
 | `sources.md` | Every line of ours with what it stands on, and the five lines that left the file |
 | `priest-sheet.mjs` | Makes the sheet out of the patch, so the two never differ |
@@ -16,7 +16,7 @@ His words: "fix the papacy study too" (December 26, in the Overseer's chat).
 
 ## What it is now
 
-The same address, the same place in the list, the same kind of study, and its essay is as long as it was, to the word. It opens on what the Church holds: Christ is her one Head, her bishops are brothers, one of them is first, and an old canon says how. Then come five short parts: what St Gregory made of the great names, St Peter's See in three places, Peter among the Apostles, Rome in the canons, and who has the last word. It ends on that old canon. The ten quotations readers see today were already word for word right, and all ten still stand, some of them cut shorter. What stood around them was not. There are twelve more now, so the page has some ninety words more, and on a phone it stands about a quarter taller: each council has a box of its own.
+The same address, the same place in the list, the same kind of study, and its essay is as long as it was, to the word. It opens on what the Church holds: Christ is her one Head, her bishops are brothers, one of them is first, and an old canon says how. Then come five short parts: what St Gregory made of the great names, St Peter's See in three places, Peter among the Apostles, Rome in the canons, and who has the last word. It ends on that old canon. The ten quotations readers see today were already word for word right, and all ten still stand, some of them cut shorter. What stood around them was not. There are twelve more now. In words that is little, some ninety more on the whole page, but on a phone the five parts together stand about two fifths taller: there are eight councils, where there were four, and each has a box of its own. If that is too much, canon 3 of 381 goes first, since canon 28 says it again.
 
 ## Each change, and why
 
@@ -37,6 +37,7 @@ The same address, the same place in the list, the same kind of study, and its es
 | St Basil refused Rome's letter | The same words, with whose letter it was and whom it favoured | It was a letter in favour of Paulinus of Antioch |
 | Five notes on Scripture; St Cyprian said to give "Feed my sheep" to all bishops | Six short notes; the rock is read in both the Fathers' ways | He is not found to say it there |
 | 32 minutes | 10 minutes | It is a text of ten minutes |
+| At its foot, "Curated by Purify Team" | "Curated by the editorials" | His rule of November 6: our own words are the editorials', never Purify's (`docs/editorial-standards.md`, item 27) |
 
 What stays by choice: "Began as a thread on Purify's Discord server ... Why does the Orthodox Church reject Papacy?" at the foot. It is the thread's own name, and its members' credit.
 

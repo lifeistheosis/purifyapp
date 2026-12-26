@@ -1,5 +1,5 @@
 diff --git a/data/theology/papacy.json b/data/theology/papacy.json
-index ba5bd9f86..79715e060 100644
+index ba5bd9f86..b852b1fe5 100644
 --- a/data/theology/papacy.json
 +++ b/data/theology/papacy.json
 @@ -1,262 +1,469 @@
@@ -16,9 +16,10 @@ index ba5bd9f86..79715e060 100644
 +  "summary": "The Orthodox Church honours St Peter as the first of the Apostles, and for about a thousand years she honoured the bishop of Rome as the first of the bishops. She cannot accept that he rules every Church, or can settle the faith without the others. Here is why, from the Fathers, a Pope among them, and the councils.",
 +  "estimatedMinutes": 10,
    "order": 50,
-+  "subject": "church",
-   "curatedBy": "Purify Team",
+-  "curatedBy": "Purify Team",
 -  "curatedOn": "2026-06-10",
++  "subject": "church",
++  "curatedBy": "the editorials",
 +  "curatedOn": "2026-12-26",
    "origin": "Began as a thread on Purify's Discord server, in dogma-exegesis: Why does the Orthodox Church reject Papacy?",
 +  "review": {
