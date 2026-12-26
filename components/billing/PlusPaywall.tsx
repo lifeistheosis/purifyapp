@@ -70,6 +70,7 @@ import {
   KeptHero,
   PlansDock,
   PlusReviews,
+  StaysFree,
   type BuyPlace,
   type LifeDock,
 } from "@/components/billing/KeptPaywall";
@@ -554,11 +555,12 @@ export function ReadyBottom({
 
   // The plans, the action and the small print, held at the bottom the whole
   // time the features scroll.
-  return (
+  const dock = (
     <PlansDock
       // on-tab-bar: down to the foot as the apps' tab bar goes, and up with it (app/globals.css).
       className={cn("paywall-in sticky z-10 mt-6 pb-2", side && SIDE_CARD, "on-tab-bar")}
       style={{ ...DOCK_BOTTOM, animationDelay: "420ms" }}
+      keepClassName={place === "web" ? "max-lg:hidden" : undefined}
       offers={offers}
       plan={selected}
       onPlan={onSelect}
@@ -582,6 +584,17 @@ export function ReadyBottom({
       onRestore={onRestore}
       life={tier === "plus" && place === "web" ? life : undefined}
     />
+  );
+  if (place !== "web") return dock;
+  // On the website's page below a computer's width, the line of what stays
+  // free stands at the end of the list, just over the dock, and not in it:
+  // with a browser's own bars on the screen, the dock covered more than half
+  // of a phone's page, the title included (2.1's website, 2026-12-26).
+  return (
+    <>
+      <StaysFree className="mx-auto mt-6 max-w-[520px] px-5 lg:hidden" />
+      {dock}
+    </>
   );
 }
 

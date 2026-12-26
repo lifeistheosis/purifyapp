@@ -219,7 +219,7 @@ export function CoverTile({
   const name = [card.title, author].join(", ");
   // After an English title, the reader's own word for an author not known ("Anonymous").
   const byTail = ["", author].join(", ");
-  const factLine = cn("block truncate font-sans text-caption text-paper/55", label ? "mt-0.5" : "mt-2");
+  const factLine = cn("line-clamp-2 text-pretty font-sans text-caption text-paper/55", label ? "mt-0.5" : "mt-2");
   return (
     <li className="w-[112px] md:w-[148px]">
       {/* No prefetch: a row scrolled past would fetch every work, and on the

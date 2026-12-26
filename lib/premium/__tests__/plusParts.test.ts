@@ -80,8 +80,18 @@ describe("the parts of Plus, each shown as it looks", () => {
     expect(parts).not.toContain('t("plus.general.keep")');
     const kept = code("components/billing/KeptPaywall.tsx");
     expect(kept.match(/t\("plus\.general\.keep"\)/g)).toHaveLength(1);
-    expect(kept.indexOf('t("plus.general.keep")')).toBeGreaterThan(kept.indexOf("export function PlansDock"));
     expect(kept).toContain('data-dock-keep=""');
+    const dock = kept.slice(kept.indexOf("export function PlansDock"));
+    expect(dock.match(/<StaysFree /g)).toHaveLength(1);
+    expect(dock.indexOf("<StaysFree ")).toBeGreaterThan(dock.indexOf("{note}"));
+    expect(dock.indexOf("<StaysFree ")).toBeLessThan(dock.indexOf("{href ? ("));
+    // On the website's page below a computer's width it stands just over the dock, at the end of the list:
+    // in it, the dock covered more than half of a phone's page (2.1's website, 2026-12-26). One of the two
+    // shows at any width, and the apps' screen and the sheets keep it in the dock.
+    const page = code("components/billing/PlusPaywall.tsx");
+    expect(page).toContain('keepClassName={place === "web" ? "max-lg:hidden" : undefined}');
+    expect(page).toMatch(/if \(place !== "web"\) return dock;[\s\S]{0,60}<>\s*<StaysFree className="[^"]*\blg:hidden" \/>\s*\{dock\}/);
+    expect(code("components/billing/UpgradeModal.tsx")).not.toContain("keepClassName");
   });
 
   it("stands on the Plus page in the apps and on the website", () => {

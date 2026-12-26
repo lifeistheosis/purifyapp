@@ -177,14 +177,18 @@ export function ProductCard({
           {product.title}
         </h3>
 
-        <p className="mt-1 flex min-w-0 items-center gap-1.5 font-sans text-caption text-paper/60 md:text-detail">
-          <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full", DOT[product.inventory_status])} />
-          <span className="truncate">
+        {/* On a phone it takes a second line where one is too narrow: at 360 wide the last day of the
+            delivery was cut (2.1's website, 2026-12-26). The dot stands by the first. */}
+        <p className="mt-1 flex min-w-0 items-start gap-1.5 font-sans text-caption text-paper/60 md:text-detail">
+          <span aria-hidden className={cn("mt-[0.545em] h-1.5 w-1.5 shrink-0 rounded-full", DOT[product.inventory_status])} />
+          <span className="line-clamp-2 md:block md:truncate">
             {arrives(product.inventory_status) ? arrival.short : t(INVENTORY_LABEL_KEYS[product.inventory_status])}
             {urgency.label ? (
               <span className="font-semibold text-paper">
-                {" · "}
-                {urgency.level === "last" ? t("shop.lastOne") : tn("shop.onlyLeft", urgency.remaining ?? 0)}
+                {"\u00a0· "}
+                <span className="whitespace-nowrap">
+                  {urgency.level === "last" ? t("shop.lastOne") : tn("shop.onlyLeft", urgency.remaining ?? 0)}
+                </span>
               </span>
             ) : null}
           </span>

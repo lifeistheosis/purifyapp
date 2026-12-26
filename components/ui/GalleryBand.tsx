@@ -51,7 +51,8 @@ import { BandPicture } from "./BandPicture";
  * foot (1.8, the Ecumenical Councils, the owner's pick of r3-03: each of the
  * seven a band with its numeral and its year above, "like Theology and
  * Discover"). The line under the name then keeps to two lines, so the name
- * never climbs into the kicker.
+ * never climbs into the kicker; to three on a computer, where the name takes
+ * one.
  */
 export function GalleryBand({
   picture,
@@ -150,7 +151,7 @@ export function GalleryBand({
           <span
             className={cn(
               "words-halo font-sans text-caption text-paper/80",
-              tall ? cn("mt-1.5 leading-[1.4]", kicker ? "line-clamp-2" : "line-clamp-4") : "mt-1 line-clamp-2 leading-[1.38]",
+              tall ? cn("mt-1.5 leading-[1.4]", kicker ? "line-clamp-2 lg:line-clamp-3" : "line-clamp-4") : "mt-1 line-clamp-2 leading-[1.38]",
             )}
           >
             {line}

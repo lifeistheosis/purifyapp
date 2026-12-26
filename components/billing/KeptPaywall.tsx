@@ -484,6 +484,19 @@ function LifePlan({ quote }: { quote: LifetimeQuote }) {
 export type BuyPlace = "store" | "web";
 
 /**
+ * What stays free, said once where Plus is sold (2.1, the fifty, 44, his word "do recommended"): the
+ * line that stood faint at the foot of the list, in its own words, just above the button.
+ */
+export function StaysFree({ className }: { className?: string }) {
+  const { t } = useTranslate();
+  return (
+    <p data-dock-keep="" className={cn("text-center font-sans text-[13px] leading-[1.45] text-paper/65", className)}>
+      {t("plus.general.keep")}
+    </p>
+  );
+}
+
+/**
  * The plans, the price, the trial, the action and the small print, held at
  * the bottom while the features scroll (the caller makes it sticky).
  *
@@ -521,6 +534,7 @@ export function PlansDock({
   className,
   style,
   life,
+  keepClassName,
 }: {
   offers: PlusOffers | null;
   plan: Plan;
@@ -544,6 +558,8 @@ export function PlansDock({
   style?: CSSProperties;
   /** Plus for life, on the website's Plus tab only (2.0). */
   life?: LifeDock;
+  /** Where the dock leaves the line of what stays free to the end of the list (ReadyBottom, on the website's page). */
+  keepClassName?: string;
 }) {
   const { t, tn, locale } = useTranslate();
   const lifeOn = life?.on === true;
@@ -599,17 +615,7 @@ export function PlansDock({
 
         {note}
 
-        {/* What stays free, said once where Plus is sold (2.1, the fifty, 44, his word "do recommended"):
-            the line that stood faint at the foot of the list, in its own words, just above the button. */}
-        <p
-          data-dock-keep=""
-          className={cn(
-            "text-center font-sans text-[13px] leading-[1.45] text-paper/65",
-            (plans.length > 1 || life || (!lifeOn && chosen && billed) || note) && "mt-3.5",
-          )}
-        >
-          {t("plus.general.keep")}
-        </p>
+        <StaysFree className={cn((plans.length > 1 || life || (!lifeOn && chosen && billed) || note) && "mt-3.5", keepClassName)} />
 
         {href ? (
           <Link href={href} onClick={onNavigate} className={action}>

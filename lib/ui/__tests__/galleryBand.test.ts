@@ -145,10 +145,10 @@ describe("the gallery band", () => {
   // The Ecumenical Councils (1.8, the owner's pick of r3-03, "the seven as a
   // gallery of bands with their icons, like Theology and Discover"): each
   // band's numeral and year at its top, its name and line at its foot.
-  it("carries a kicker at the top of a tall band, apart from the name, and then keeps its line to two", () => {
+  it("carries a kicker at the top of a tall band, apart from the name, and then keeps its line to two, three on a computer", () => {
     const band = code(BAND);
     expect(band).toContain('{tall && kicker ? <span className="mb-auto">{kicker}</span> : null}');
-    expect(band).toContain('cn("mt-1.5 leading-[1.4]", kicker ? "line-clamp-2" : "line-clamp-4")');
+    expect(band).toContain('cn("mt-1.5 leading-[1.4]", kicker ? "line-clamp-2 lg:line-clamp-3" : "line-clamp-4")');
     const councils = code("app/(app)/councils/page.tsx");
     expect(councils).toContain('import { GalleryBand } from "@/components/ui/GalleryBand";');
     expect(councils).toMatch(/<GalleryBand\s+href=\{`\/councils\/\$\{c\.slug\}`\}\s+size="tall"/);
