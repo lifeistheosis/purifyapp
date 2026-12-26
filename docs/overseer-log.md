@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 02:42 · Ven, on his page · The Reading Room, its one reader and a book's end: yes to all three. Built after the 29th, for 2.3. The month of Plus is asked of him again, typed, when it is built. Commentaries writes it down and ends.
+- 02:42 · Theology · The page of nine fasting questions for his priest is ready, with a sheet to print (on his page, "Nine fasts for your priest"). Read whole by the Overseer. Sent back one thing: the third question matters before the final build too, since January 2 and 3, 2027 by the Old Calendar say "Fish allowed".
 - 02:40 · Ven, on his page · A chapter's end and the prayer rope's, drawn again: yes. The rope's and a rule's end go into 2.1 (to Updates), the chapter's after the 29th. The share button of a saint's page in the top bar: yes, with the ten saints, after 2.1. The website's front page on a phone, four designs: "not any of these". He is asked for a site or an app whose look he loves before a fifth is drawn.
 - 02:33 · Commentaries · The Reading Room drawn for his yes, three asks on his page: one reader for every book, the room, and a book's end with his questions (`docs/plans/reading-room/README.md`). Looked at by the Overseer: yes recommended to all three. For 2.3.
 - 02:38 · Overseer · The small website push, put together again (`c61cebdff`): it builds, types and lint are clean, 18,204 unit tests pass and one fails for want of a file the Android build makes, the push guard's own checks pass in a rehearsal, and the website still serves both apps. The reload is being walked again.
