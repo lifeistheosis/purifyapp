@@ -160,7 +160,8 @@ export function Footer() {
      {/* Wraps on narrow phones: unwrapped, the four pills run 560px wide
          and force horizontal page scroll at 360px viewports. On a phone
          they are the four marks alone, in one row; each keeps its name
-         for a screen reader in aria-label. */}
+         for a screen reader in aria-label. A handle is read from the left in
+         every language: in Arabic and Urdu its @ went to the end. */}
      <div className="flex flex-wrap items-center justify-center gap-3 px-4 lg:justify-start lg:px-0 [&>a]:max-md:h-11 [&>a]:max-md:w-11 [&>a]:max-md:justify-center [&>a]:max-md:px-0 [&>a]:max-md:py-0 [&>a>span]:max-md:hidden">
       <a
        href="https://discord.gg/VzBYYUsNJ6"
@@ -180,7 +181,7 @@ export function Footer() {
        className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-social-ig/40 bg-social-ig/[0.07] px-4 py-2 font-sans text-detail text-social-ig hover:bg-social-ig/[0.13] hover:border-social-ig/65 hover:text-paper transition-colors"
       >
        <Instagram size={14} />
-       <span>@purifymylife</span>
+       <span dir="ltr">@purifymylife</span>
       </a>
       <a
        href="https://www.tiktok.com/@purify.app"
@@ -190,7 +191,7 @@ export function Footer() {
        className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-paper/30 bg-paper/[0.06] px-4 py-2 font-sans text-detail text-paper/85 hover:bg-paper/[0.12] hover:border-paper/50 hover:text-paper transition-colors"
       >
        <TikTok size={14} />
-       <span>@purify.app</span>
+       <span dir="ltr">@purify.app</span>
       </a>
       <a
        href="https://www.reddit.com/user/purifymylife"
@@ -200,7 +201,7 @@ export function Footer() {
        className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-social-reddit/40 bg-social-reddit/[0.07] px-4 py-2 font-sans text-detail text-social-reddit hover:bg-social-reddit/[0.13] hover:border-social-reddit/65 hover:text-paper transition-colors"
       >
        <Reddit size={14} />
-       <span>@purifymylife</span>
+       <span dir="ltr">@purifymylife</span>
       </a>
      </div>
      </div>
