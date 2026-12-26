@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 12:42 · Suggestions · All eight pieces are drawn again and on his page, each on its own card, and the first question of note 26: the church or the day's icon. Next it saves the patch, the pictures and the README on the branch. Needs Ven: a Yes or a No on each.
+- 13:02 · Overseer · The website's top bar fades in with the page (his note 63): built, tested and on the branch, `54fec1d45`. On the live site's own code: the build, 18,794 unit tests, the apps' check. Both app builds pass. A fresh checker has it.
 - 12:21 · Suggestions · Five of the profile's pieces are drawn again and on his page, each alone, as stills: the incense, the dove, the snowfall, the Paschal egg and the gold dust. Next the three he turned down, then note 26. Needs Ven: a Yes, No or Maybe on each, no hurry.
 - 11:42 · Ven · Typed in the Overseer's chat, on the monthly and yearly prices for a visitor who is not signed in: "Yes, prices show". So the one part of the push that this machine could not see is right too.
 - 11:13 · Front page's checker · READY: yes to `fe6b7b2e`, eleven of twelve points proved on its own build (`docs/plans/v2.1/suggestions/notes/15-front-page/check.md`). Not checked: Safari, Firefox and a real phone.
