@@ -29,7 +29,10 @@ import { hisAlone, noCounts, stillTheirs, stillTheWeek, tell, type LetterCounts,
 export type KeepPlusPosition = "off" | "owner" | "readers";
 
 /** Moves past off only with his yes to the letter's design, word for word and dated. */
-export const KEEP_PLUS_EMAIL: { position: KeepPlusPosition; yes: HisWord | null } = { position: "off", yes: null };
+export const KEEP_PLUS_EMAIL: { position: KeepPlusPosition; yes: HisWord | null } = {
+  position: "readers",
+  yes: { on: "2026-12-26, 03:08 New York", words: "yes to keep plus" },
+};
 
 const HOUR = 3_600_000;
 export const TELL_FROM_MS = 72 * HOUR;

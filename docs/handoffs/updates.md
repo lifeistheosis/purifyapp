@@ -6,14 +6,14 @@ From the chat that brought 2.1 to its final build. **Next: a fresh Updates chat,
 
 - **The list is in**, on `ccr-07896cf2-bo0afd`. The app: 80.0 MB packed against 85.0 (`fcd5dfcc2`, December 26).
 - **Two NOs are left** (`node scripts/herald.mjs`): two chants, and his yes on the note. The rest that waits on him is the table at the top of `december-29.md`.
-- **The early website** is another chat's (`docs/plans/v2.1/website-early/`): this list to `0a87325e9`, with `0c92ecea3`, `c10175856` and `6a52929df`. What came after it (`604274494`, `a49301801`, `e8d5fb461`, `58e34f690`, `fcd5dfcc2`) goes up on December 29.
+- **The early website** is another chat's (`docs/plans/v2.1/website-early/`): this list to `0a87325e9`, with `0c92ecea3`, `c10175856` and `6a52929df`. What came after it (`604274494`, `a49301801`, `e8d5fb461`, `58e34f690`, `fcd5dfcc2`, `7f8a547b9`) goes up on December 29.
 
 ## What was done
 
 | What | Commits | Try it again with |
 |---|---|---|
 | **When something does not load.** A window whose code does not come takes only itself, and a line says so. A page is loaded again only when the website answers, never twice, and half-written words are kept | `4a9bd5d31`, `46354f46b`, `4b64a1b58`, `59b094fe2` to `32ff0f8b3` | `scripts/reader-errors-walk.mjs <website>`; in the app, section 85 of `scripts/export-walk.mjs`. Record: `v2.1/reader-errors/README.md` |
-| **2.1's news and tour** (note 56): calmer, one top bar on every page, a thin red outline, the word New on the small line. The invitation is a small line (`92da90df1`) | `6fb80288f`, `173f68ba8`, `db7a015f1`, `8f5a853b5`, `3ab7833da`, `fcd5dfcc2` | `scripts/herald-walk.mjs` in the app; `scripts/new-marks-walk.mjs <website>`, that every new thing is marked on a computer too |
+| **2.1's news and tour** (note 56): calmer, one top bar on every page, a thin red outline, the word New on the small line. The invitation is a small line (`92da90df1`). The last line under Better tells the two things the privacy page added, as that page promises; "Search finds a saint by any name they are known by." made room and stands in the long note (`7f8a547b9`) | `6fb80288f`, `173f68ba8`, `db7a015f1`, `8f5a853b5`, `3ab7833da`, `fcd5dfcc2` | `scripts/herald-walk.mjs` in the app; `scripts/new-marks-walk.mjs <website>`, that every new thing is marked on a computer too |
 | **Nothing is told before its day.** "2.1 is here" waits for January 1 in the 1.9 and 2.0 apps too | `ca9fb41af`, `8b3b2bef1`, `c10175856` | `node scripts/apps-compat.mjs`; `v2.1/apps-routes.md` |
 | **Plus given as a gift** opens on Today, and the windows that open by themselves take turns, a minute apart | `62bf6f05f`, `b2ed1b1ab` | `v2.1/gift-email/walk.mjs` |
 | **One name for each page** in 21 languages, `/contact`, and the footer's five places (note 5) | `29757f0c0`, `ac18e32f4`, `0c92ecea3` | `scripts/page-names-walk.mjs`; `lib/nav/__tests__/oneName.test.ts` |
@@ -40,7 +40,7 @@ From the chat that brought 2.1 to its final build. **Next: a fresh Updates chat,
 
 ## Known, and left for after 2.1
 
-- **Light behind marks**, which his rules now refuse: the breathing halo of the verified badge, the soft white light on the front page's picture, a few lit words, and the gift's box (being drawn again).
+- **Light behind marks**, which his rules now refuse: the breathing halo of the verified badge, the soft white light on the front page's picture, a few lit words, and the Plus button of the website's top bar. The gift's box is drawn again without it, at his yes, and built on December 30.
 - Saints and Chants wear the older back bar (`components/nav/NativeBackBar.tsx`), which never names its page once scrolled.
 - The app counts the player as 56 points where it is nearly 60. The line that says what happened, the Save bar and the journal's Write are mended (`.over-player`). The readings' own bar ("1 of 4") still touches the player's edge while something plays: some forty places are measured from it, so the count itself is put right, after 2.1.
 - Month names in Georgian and Nepali are English in Chrome. The contact form's labels are English in Arabic and Urdu. In Russian the footer's heading and its first link are the same word. A Bible chapter in Arabic is three points wider than the phone, unseen.
