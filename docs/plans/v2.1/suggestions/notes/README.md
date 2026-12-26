@@ -1,0 +1,25 @@
+# His notes, drawn for his yes
+
+His notes of December 2026 that belong to the whole app, in the order the overseer set (`docs/plans/his-notes/all-in-2026-12-25.md`, "To draw or prepare now"). A drawing is not a build: no code here is on the branch as app code, and nothing is built before his yes and before 2.1's final build is cut.
+
+| Note | Folder | Stands at |
+|---|---|---|
+| 15, the front page | `15-front-page/` | drawn, waits on his yes |
+| 26, a new reader's first steps | `26-first-steps/` | drawn, waits on his yes |
+| 31, the profile on a computer | `31-profile-computer/` | to draw |
+| 49, Pray Together | `49-pray-together/` | to draw |
+| 54, the profile's ten pieces | `54-profile-pieces/` | to draw |
+| 21, looks of the player and of Today | `21-looks/` | to draw |
+| 32, "My saint is not here" | `32-saint-not-here/` | to draw |
+
+## How a drawing is made
+
+1. **Read first:** the note's row in `all-in-2026-12-25.md`, his own words where it points, `.claude/rules/design.md`, and what stands today.
+2. **A copy to draw in**, outside the repository, so the branch never holds the change: `git worktree add --detach <folder> origin/ccr-07896cf2-bo0afd`, its own `node_modules`, and the website's dev server on a port of its own with placeholder Supabase settings. A page of the app is seen as the app sees it with the kind `app` (`shoot.mjs`).
+3. **Change the app's own components**, and only what is proposed. A screen that needs a reader's own rows gets a page under `app/draft/` that hands the real component made-up ones.
+4. **Pictures:** `shoot.mjs` (780 by 1688 for a phone, 2880 by 1800 for a computer, any palette), `strip.mjs` (several phones side by side). The before is taken from the same code without the change, at the same width, so the top bar stands still.
+5. **Check:** `check.mjs` runs `checkMock` on the seven palettes a reader can wear, the words on pictures measured by their pixels. Its by-eye list is answered in the note's own README. Then by eye at 360 by 640, 390 by 844, 412 by 915, 768, 1024 and 1440 wide, in Light and in Arabic.
+6. **Save** in the note's folder: `README.md` (what, why, what each choice does for the reader, the risk), `held.patch`, the pictures, and any script of its own.
+7. **On his page**, as one ask (`docs/plans/underseers/README.md`, "How an ask carries them").
+
+Readers, names and numbers in a drawing are made up: the repository is public.

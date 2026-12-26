@@ -798,6 +798,10 @@
         [
           "I despair not of",
           "I do not despair of"
+        ],
+        [
+          "thou who lovest mankind has said",
+          "you who love mankind have said"
         ]
       ],
       "clergy": "\"Endued flesh\" (put on flesh, as a garment) is given as \"put on flesh\".",
@@ -985,9 +989,13 @@
         [
           "ceaseth never",
           "never ceases"
+        ],
+        [
+          "terrible and life-giving",
+          "dread and life-giving"
         ]
       ],
-      "clergy": "\"Terrible\" (these Mysteries; and, in \"May your holy Body\", the second Coming) is kept word for word, as in the prayers before Communion. It meant awe-inspiring, and now reads as \"very bad\": \"dread\" or \"awesome\" would be a choice of meaning."
+      "clergy": "\"Terrible\" (these Mysteries; and, in \"May your holy Body\", the second Coming) meant awe-inspiring, and now reads as \"very bad\". It is given as \"dread\", Hapgood's own word for the same Mysteries and the same Coming elsewhere in her book. \"Your terrible and holy angels\", in the third prayer before Communion, still stands as it was."
     },
     "rules/thanksgiving#st-simeon": {
       "changes": [
@@ -1012,15 +1020,23 @@
           "in no way"
         ],
         [
-          "do thou accept",
-          "accept"
+          "whose prayers do thou accept",
+          "accept their prayers"
         ],
         [
           "behooveth",
           "behooves"
         ]
       ],
-      "clergy": "\"My reins\" is kept word for word, as in the prayers before Communion."
+      "clergy": "\"My reins\" (the kidneys: a person's inmost self) is kept word for word, as in the prayers before Communion. \"Whose prayers do thou accept\" is given as \"accept their prayers\", since a request can no longer follow \"whose\"."
+    },
+    "rules/thanksgiving#thy-holy-body": {
+      "changes": [
+        [
+          "terrible and second",
+          "dread and second"
+        ]
+      ]
     },
     "rules/thanksgiving#to-the-birth-giver": {
       "changes": [
@@ -1032,7 +1048,8 @@
           "quicken thou me, who lie",
           "give life to me, who lie"
         ]
-      ]
+      ],
+      "clergy": "\"Quicken\" is given as \"give life\", as everywhere in these prayers. Here it is asked of the Mother of God: \"give life to me, who lie dead in sin\". Item 37 of the clergy's list asks about the same word in two Psalms."
     },
     "rules/thanksgiving#now-lettest-thou": {
       "changes": [
@@ -1060,6 +1077,14 @@
         [
           "thou dost reveal",
           "you reveal"
+        ],
+        [
+          "From heaven hast thou received",
+          "From heaven you have received"
+        ],
+        [
+          "with thy lips dost thou teach",
+          "with your lips you teach"
         ]
       ]
     },
@@ -1083,7 +1108,7 @@
       "changes": [
         [
           "maketh not ashamed",
-          "does not make ashamed"
+          "does not put to shame"
         ],
         [
           "Despise not the sinners' voice",
@@ -1098,7 +1123,7 @@
           "those who do you honour"
         ]
       ],
-      "clergy": "\"Maketh not ashamed\" (it puts to shame no one who trusts in it) is given word for word as \"does not make ashamed\"."
+      "clergy": "\"That maketh not ashamed\" is given as \"that does not put to shame\" (those who trust in it). The Greek is also read \"that cannot be put to shame\"."
     },
     "rules/departed#souls-of-the-righteous": {
       "changes": [
@@ -1111,13 +1136,13 @@
           "Give rest"
         ]
       ],
-      "clergy": "\"Thou only lovest mankind\" and \"thou only art without sin\" are given with \"alone\", since \"you only love mankind\" now says something else."
+      "clergy": "\"Thou only lovest mankind\" and, in the next prayer, \"thou only art without sin\" are given with \"alone\", since \"you only love mankind\" now says something else."
     },
     "rules/departed#god-of-spirits": {
       "changes": [
         [
           "Do thou, the same Lord,",
-          "You, the same Lord,"
+          "O you, the same Lord,"
         ],
         [
           "whence",
@@ -1132,7 +1157,7 @@
           "you alone are"
         ]
       ],
-      "clergy": "\"Do thou, the same Lord, give rest\" is given as \"You, the same Lord, give rest\", as in the Akathist (\"Do thou also\": \"You also\")."
+      "clergy": "\"Do thou, the same Lord, give rest\" is given as \"O you, the same Lord, give rest\": without the \"O\" it could be heard as saying that he gives it, where the prayer asks for it."
     }
   }
 }

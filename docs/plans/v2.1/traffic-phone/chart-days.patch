@@ -1,0 +1,45 @@
+diff --git a/components/admin/daily/parts.tsx b/components/admin/daily/parts.tsx
+index 34136a4a..39da7753 100644
+--- a/components/admin/daily/parts.tsx
++++ b/components/admin/daily/parts.tsx
+@@ -404,7 +404,8 @@ export function TrendLine({
+   const max = Math.max(1, ...values, ...(before ?? [])) * 1.12;
+   const x = (i: number, n: number) => (i * W) / Math.max(1, n - 1);
+   const y = (v: number) => height - (v / max) * height;
+-  const path = (a: readonly number[]) => a.map((v, i) => `${i ? "L" : "M"}${x(i, a.length).toFixed(1)},${y(v).toFixed(1)}`).join("");
++  // `of` is how many days the chart holds: a line that stops a day early still stands over its own days.
++  const path = (a: readonly number[], of = a.length) => a.map((v, i) => `${i ? "L" : "M"}${x(i, of).toFixed(1)},${y(v).toFixed(1)}`).join("");
+   const last = values.length - 1;
+   const canPick = Boolean(days && days.length === values.length);
+   const picked = canPick && pick && pick.of === values.length ? pick.i : null;
+@@ -492,7 +493,7 @@ export function TrendLine({
+           ))}
+           {soFar ? (
+             <>
+-              <path d={path(values.slice(0, last))} fill="none" stroke="var(--adm-ink)" strokeWidth={1.8} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
++              <path d={path(values.slice(0, last), values.length)} fill="none" stroke="var(--adm-ink)" strokeWidth={1.8} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+               <path
+                 d={`M${x(last - 1, values.length).toFixed(1)},${y(values[last - 1]).toFixed(1)}L${x(last, values.length).toFixed(1)},${y(values[last]).toFixed(1)}`}
+                 fill="none"
+diff --git a/lib/admin/__tests__/dailyParts.test.ts b/lib/admin/__tests__/dailyParts.test.ts
+index 56e4c265..ece1c338 100644
+--- a/lib/admin/__tests__/dailyParts.test.ts
++++ b/lib/admin/__tests__/dailyParts.test.ts
+@@ -126,6 +126,17 @@ describe("the parts", () => {
+     expect(trend).toContain("today");
+   });
+ 
++  it("draws each day of a trend over its own date while today still counts", () => {
++    // The solid line stops at yesterday and the dashed one goes on from there. Until 2026-12-25 the solid line was
++    // spread over the whole width, a day too far to the right, and the two did not meet.
++    const trend = renderToStaticMarkup(createElement(TrendLine, { values: [10, 40, 20, 30], soFar: true, marks: ["Oct 1", "Oct 2", "today"], label: "Visitors" }));
++    const solid = /<path d="(M[^"]+)"[^>]*stroke-width="1\.8"[^>]*>/.exec(trend)![1];
++    const dashed = /<path d="(M[^"]+)"[^>]*stroke-dasharray="3 4"/.exec(trend)![1];
++    const x = (d: string) => [...d.matchAll(/[ML]([\d.]+),/g)].map((m) => Number(m[1]));
++    expect(x(solid)).toEqual([0, 200, 400]);
++    expect(x(dashed)).toEqual([400, 600]);
++  });
++
+   it("let every day on a trend be picked when it is given the days", () => {
+     const plain = renderToStaticMarkup(createElement(TrendLine, { values: [1, 4, 2], marks: ["Oct 1", "Oct 2", "today"], label: "Visitors" }));
+     expect(plain).not.toContain('role="slider"');

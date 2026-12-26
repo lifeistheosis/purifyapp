@@ -27,19 +27,20 @@ import {
  * never written over, and its signature at the foot are held here, on what
  * is actually painted, and not only on the plan.
  */
-type Call = { op: string; args: unknown[]; font: string; alpha: number };
+type Call = { op: string; args: unknown[]; font: string; alpha: number; direction: string };
 
 const size = (font: string) => Number(/(\d+(?:\.\d+)?)px/.exec(font)?.[1] ?? 10);
 const measure: Measure = (text, s) => text.length * s * 0.5;
 
 function standIn() {
   const calls: Call[] = [];
-  const state: Record<string, unknown> = { font: "10px serif", globalAlpha: 1, fillStyle: "#000", textAlign: "start" };
+  // A canvas takes the page's direction until it is told: here a page in Arabic.
+  const state: Record<string, unknown> = { font: "10px serif", globalAlpha: 1, fillStyle: "#000", textAlign: "start", direction: "rtl" };
   const ctx = new Proxy(state, {
     get(target, prop: string) {
       if (prop in target) return target[prop];
       return (...args: unknown[]) => {
-        calls.push({ op: prop, args, font: String(target.font), alpha: Number(target.globalAlpha) });
+        calls.push({ op: prop, args, font: String(target.font), alpha: Number(target.globalAlpha), direction: String(target.direction) });
         if (prop === "measureText") return { width: measure(String(args[0]), size(String(target.font))) };
         if (prop === "createLinearGradient" || prop === "createRadialGradient") return { addColorStop() {} };
         return undefined;
@@ -135,6 +136,21 @@ describe("the picture as it is painted", () => {
     // The reference letter by letter, spaced, in capitals.
     expect(written.join("")).toContain("LUKE 11:13");
     expect(written).toContain("King James Version");
+  });
+
+  // Found on the live site, 2026-12-25: under Arabic and Urdu a verse in English was drawn, saved and sent
+  // with its full stop at the front of its last line (".that was made").
+  it("sets its words the way they run, whatever the page's language", () => {
+    for (const call of paint({}).texts) expect(call.direction, String(call.args[0])).toBe("ltr");
+    const arabic = { text: "فِي الْبَدْءِ كَانَ الْكَلِمَةُ.", reference: "يوحنا 1:1", note: "فاندايك" };
+    const plan = planPicture(arabic, DEFAULT_STYLE, { words: measure, reference: measure, note: measure })!;
+    const { ctx, calls } = standIn();
+    paintPicture(ctx, plan, faces, { look: null, mark: MARK_IMAGE });
+    const written = calls.filter((c) => c.op === "fillText");
+    const way = (words: string) => written.find((c) => String(c.args[0]).includes(words))?.direction;
+    expect([way("الْبَدْءِ"), way("يوحنا"), way("فاندايك")]).toEqual(["rtl", "rtl", "rtl"]);
+    // The name at the foot is English on every picture.
+    expect(written.at(-1)!.direction).toBe("ltr");
   });
 
   it("signs it Purify App at the foot, last and lowest", () => {
@@ -251,6 +267,16 @@ describe("a quote's picture as it is painted", () => {
     // Laid into the picture in his column.
     const laid = events.find((e) => e.on === "picture" && e.op === "drawImage" && String((e.args[0] as { tag?: string }).tag ?? "").startsWith("layer-") && e.args[1] === plan.portrait!.x);
     expect(laid).toBeDefined();
+  });
+
+  it("sets every run of an English quote left to right, whatever the page's language", () => {
+    for (const layout of ["portrait", "page", "seal"] as const) {
+      const { events } = paintQuoteOn(layout, "night");
+      const on = events.filter((e) => e.on === "picture" && (e.op === "set:direction" || e.op === "fillText"));
+      // The first letter is set only once the way is said, and it is never said otherwise.
+      expect(on[0]?.op, layout).toBe("set:direction");
+      expect(new Set(on.filter((e) => e.op === "set:direction").map((e) => e.args[0])), layout).toEqual(new Set(["ltr"]));
+    }
   });
 
   it("keeps his own colours on a light look, with no silver", () => {

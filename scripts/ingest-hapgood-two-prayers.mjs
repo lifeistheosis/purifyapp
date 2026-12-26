@@ -69,12 +69,19 @@ const READ = [
   [569, "eternal ! {Thrice.)", "eternal ! (Thrice.)"],
 ];
 
+/** What stands in the margin and the scan does not hold, found by eye by the second reader (2026-12-25). */
+const MARGIN = [
+  [125, "Secretly.", "beside everything after the Lord's Prayer, to the foot of the page"],
+  [565, "Secretly.", "beside the prayer “O God of spirits”"],
+  [568, "Choir. Lord, have mercy. (Thrice.)", "beside the litany's first three petitions"],
+];
+
 /** A break the rest of the book does not settle, settled by eye. */
 const DECIDED = {};
 
 /** Our own two lines over a prayer; every other instruction is the book's. */
 const PRIEST_LINE = "The priest says the last words, from “For thine is the kingdom.”";
-const NAMES_LINE = "NN. stands for the names of those you pray for.";
+const NAMES_LINE = "NN. stands for the names of the departed you pray for.";
 
 /**
  * The two prayers. A piece is [page, its first words, its last words]; `with` is a second
@@ -172,7 +179,7 @@ const PRAYERS = [
     title: "Prayers for the departed",
     subtitle: "The Trisagion for the departed, as printed in the Service Book",
     intro:
-      "Prayers for the rest of those who have fallen asleep in the Lord. This is the end of the Requiem Service, in Hapgood's order and her words, without the litany and the blessing, which are the deacon's and the priest's. Where the book prints NN., say the names of those you pray for: the departed you keep on the page of Your rule are set there for you.",
+      "Prayers for the rest of those who have fallen asleep in the Lord. This is the end of the Requiem Service, in Hapgood's order and her words. The litany, the short calls of the deacon and the priest, and the closing blessing with its “Bless.” are left out. Where the book prints NN., say the names of those you pray for: the departed you keep on the page of Your rule are set there for you.",
     source: `${BOOK}, pages 568 and 569 (the end of the General Panikhida or Requiem Service), with the prayers it refers to on pages 559 and 565. ${SCAN}`,
     pages: [559, 565, 568, 569],
     parts: [
@@ -213,7 +220,10 @@ const PRAYERS = [
         title: "O God of spirits, and of all flesh",
         instruction: NAMES_LINE,
         names: "departed",
-        pieces: [[565, "O God of spirits, and of all flesh,", "thy word is true."]],
+        pieces: [
+          [565, "O God of spirits, and of all flesh,", "thy word is true."],
+          [565, "For thou art the Resurrection,", "unto ages of ages.", { with: [565, "Amen.", "Amen."] }],
+        ],
       },
       {
         id: "more-honourable",
@@ -221,7 +231,7 @@ const PRAYERS = [
         pieces: [
           [568, "More honourable than the Cherubim,", "we magnify thee."],
           [568, "Glory to the Father,", "unto ages of ages. Amen."],
-          [568, "Lord, have mercy.", "(Thrice.) Bless."],
+          [568, "Lord, have mercy.", "(Thrice.)"],
         ],
       },
       {
@@ -406,6 +416,12 @@ const record = [
   "| prayer | page | left out |",
   "|---|---|---|",
   ...left.map(([id, n, gap]) => `| ${id} | ${n} | ${cell(gap)} |`),
+  "",
+  "In the margin, and not in the scan's text:",
+  "",
+  ...MARGIN.map(([n, words, where]) => `- Page ${n}: "${words}", ${where}.`),
+  "",
+  'Page 559 opens with its title, "A General Service of Prayer", which this script takes for the page\'s head.',
   "",
   "## The scan's text",
   "",

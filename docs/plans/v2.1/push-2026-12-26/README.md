@@ -10,8 +10,8 @@
 |---|---|---|---|
 | 1 | The seven names at the top of the admin's Traffic no longer run into each other on a phone | `../traffic-phone/tab-names.patch` | Admin |
 | 2 | David the King, Joseph the Betrothed and James the Brother of the Lord, on the Sunday after the Nativity. With it: the January heading's year for an Old calendar reader, the fast-free days' wrong date, and the Saints page's week, a day late east of Greenwich | `../../his-notes/30-for-main.patch` | Theology |
-| 3 | A reader whose page asks for a part of the site that is gone gets the page again, not "We hit a wall" | `../reader-errors/wall-for-main.patch` | Updates, to come |
-| 4 | The Bible's English stands in the right order when Purify is in Arabic or Urdu | to come | Commentaries, to come |
+| 3 | A reader whose page asks for a part of the site that is gone gets the page again, not "We hit a wall" | `../reader-errors/wall-for-main.patch`. How to walk it: that folder's README | Updates |
+| 4 | The Bible's English stands in the right order when Purify is in Arabic or Urdu | `../arabic-bible/for-main.patch`. How to look at it: that folder's README | Commentaries |
 
 ## What the checker proves, on the four together
 

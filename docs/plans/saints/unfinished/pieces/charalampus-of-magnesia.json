@@ -1,0 +1,134 @@
+{
+  "registry": {
+    "slug": "charalampus-of-magnesia",
+    "name": "St. Charalampus of Magnesia",
+    "epithet": "Hieromartyr · Wonderworker",
+    "reposed": "c. 202, under Septimius Severus",
+    "feastDays": [
+      "February 10"
+    ],
+    "pronoun": "his",
+    "shortBio": "A priest of Magnesia by the Greek tradition, its bishop by the Russian, tried in great old age under Septimius Severus for preaching Christ. Two soldiers, Porphyrius and Baptus, and three women who saw his tortures confessed Christ and were martyred; he was condemned to the sword about 202. Part of his skull is kept at the Monastery of St. Stephen, Meteora, and his day also recalls how Zakynthos, after asking his prayers, was delivered from the plague in 1728.",
+    "entrySource": "The Orthodox Church in America, Lives of the Saints, February 10, whose facts are theirs and the words ours; the Church of Greece (Apostoliki Diakonia), calendar of feasts, February 10; for the year, the Russian Church's calendar at Pravoslavie.ru, February 10",
+    "life": [],
+    "works": []
+  },
+  "calendar": [
+    {
+      "day": "02-10",
+      "name": "Hieromartyr Charalampus"
+    }
+  ],
+  "groups": [
+    "martyrs",
+    "wonderworkers"
+  ],
+  "knownForms": [
+    "Charalampos of Magnesia",
+    "Charalambos of Magnesia",
+    "Charalampius of Magnesia",
+    "Haralampus of Magnesia",
+    "Haralambos of Magnesia",
+    "Haralampos of Magnesia",
+    "Charalampus, Bishop of Magnesia",
+    "Haralampus, Bishop of Magnesia"
+  ],
+  "typedForms": [
+    "Charalampus",
+    "Charalampos",
+    "Charalambos",
+    "Charalampius",
+    "Charalampes",
+    "Charilampes",
+    "Haralampus",
+    "Haralampos",
+    "Haralambos",
+    "Haralambus",
+    "Haralampius",
+    "Haralambie",
+    "Haralampie",
+    "Haralampije",
+    "Haralampi",
+    "Haralampy",
+    "Harlampy",
+    "Harlampi",
+    "Harlampii",
+    "Kharlampy",
+    "Kharlampi",
+    "Kharlampii",
+    "Kharalampy",
+    "Kharalampii",
+    "Kharalampos",
+    "Hieromartyr Charalampus",
+    "Hieromartyr Haralambos",
+    "Charalampus the Wonderworker",
+    "Haralambos the Wonderworker"
+  ],
+  "entries": [],
+  "hymns": [],
+  "links": {
+    "history": [],
+    "councils": [],
+    "disciples": [],
+    "namedIn": [
+      "data/calendar/daily-saints.json:341 (February 10, the day's own line; its note reads \"Bishop of Magnesia in Thessaly, +202\")"
+    ]
+  },
+  "facts": [
+    {
+      "says": "A priest of Magnesia by the Greek tradition, its bishop by the Russian",
+      "source": "The Church of Greece (Apostoliki Diakonia), February 10; the Orthodox Church in America, Lives of the Saints, February 10; the Russian Church's Life at Pravoslavie.ru",
+      "where": "https://apostoliki-diakonia.gr/eortologio/february/10-february/; https://www.oca.org/saints/lives/2027/02/10/100475-hieromartyr-haralambos-bishop-of-magnesia-in-thessaly-the-martyr; https://days.pravoslavie.ru/Life/life421.htm",
+      "words": "Church of Greece: \"῾Ο ῞Αγιος Χαράλαμπος ἦταν ἱερεύς στή Μαγνησία τῆς Μικρᾶς ᾿Ασίας\". OCA, its closing sentence: \"In Greek hagiography and iconography Saint Haralampus is regarded as a priest, while Russian sources seem to regard him as a bishop.\" Russian Life: \"Святой Харалампий, епископ фессалийского города Магнезии\"."
+    },
+    {
+      "says": "tried in great old age under Septimius Severus for preaching Christ.",
+      "source": "The Orthodox Church in America, Lives of the Saints, February 10; the Russian Church's Life at Pravoslavie.ru; the Church of Greece, February 10",
+      "where": "https://www.oca.org/saints/lives/2027/02/10/100475-hieromartyr-haralambos-bishop-of-magnesia-in-thessaly-the-martyr; https://days.pravoslavie.ru/Life/life6905.htm; https://apostoliki-diakonia.gr/eortologio/february/10-february/",
+      "words": "Russian Life 6905: \"За Евангельскую проповедь святого епископа Харалампия привели на суд\" (in English, ours: for preaching the Gospel the holy bishop Charalampus was brought to trial). OCA: \"News of his preaching reached Lucian, the governor of the district, and the military commander Lucius. The saint was arrested and brought to trial, where he confessed his faith in Christ and refused to offer sacrifice to idols. Despite the bishop’s advanced age (he was 113 years old)\". Church of Greece: \"καί ἔζησε ἐπί αὐτοκρατορίας τοῦ Σεπτιμίου Σεβήρου (193-211 μ.Χ.)\"; \"τά φρικώδη βασανιστήρια στό γέροντα ἱερέα\" (in English, ours: the aged priest)."
+    },
+    {
+      "says": "Two soldiers, Porphyrius and Baptus, and three women who saw his tortures confessed Christ and were martyred",
+      "source": "The Orthodox Church in America, Lives of the Saints, February 10; the Church of Greece, February 10; the Russian Church's calendar, February 10",
+      "where": "https://www.oca.org/saints/lives/2027/02/10/100475-hieromartyr-haralambos-bishop-of-magnesia-in-thessaly-the-martyr; https://apostoliki-diakonia.gr/eortologio/february/10-february/; https://days.pravoslavie.ru/Days/20270210.html (saved in cal/ru/02-10.html)",
+      "words": "OCA: \"Seeing the Elder’s endurance and his complete lack of malice, two soldiers (Porphyrius and Baptus) openly confessed Christ, for which they were immediately beheaded with a sword. Three women who were watching the sufferings of Saint Haralampus also began to glorify Christ, and were quickly martyred.\" Church of Greece: \"Οἱ ῞Αγιοι αὐτοί Μάρτυρες ἐπίστεψαν στόν Χριστό κατά τό φρικτό μαρτύριο τοῦ ῾Αγίου Χαραλάμπους. ... οἱ δήμιοι Πορφύριος καί Βάπτος ἤ Δαῦκτος, ἀρνήθηκαν τά εἴδωλα καί ὁμολόγησαν τόν Χριστό. Τό ἴδιο ἔπραξαν καί τρεῖς ἀπό τίς παρευρισκόμενες ἐκεῖ γυναῖκες.\" Russian calendar: \"Сщмч. Харалампия и с ним мчч. Порфирия, Ваптоса и трех мучениц (202)\"."
+    },
+    {
+      "says": "he was condemned to the sword about 202. Reposed: c. 202, under Septimius Severus.",
+      "source": "The Orthodox Church in America, Lives of the Saints, February 10; the Russian Church's calendar and Life; the Church of Greece, February 10",
+      "where": "https://www.oca.org/saints/lives/2027/02/10/100475-hieromartyr-haralambos-bishop-of-magnesia-in-thessaly-the-martyr; https://days.pravoslavie.ru/Days/20270210.html (saved in cal/ru/02-10.html); https://days.pravoslavie.ru/Life/life421.htm; https://days.pravoslavie.ru/Life/life6905.htm; https://apostoliki-diakonia.gr/eortologio/february/10-february/",
+      "words": "OCA: \"And finally, the emperor sentenced Saint Haralampus to beheading with a sword.\"; \"The Hieromartyr Haralampus, Bishop of Magnesia, the martyrs Porphyrius and Baptus and three women martyrs suffered in the year 202.\" Russian Lives: \"пострадали в 202 году\"; \"преставился — прежде, чем меч коснулся его (+ 10 февраля 202)\". Church of Greece: \"Τέλος, διέταξε τόν ἀποκεφαλισμό τοῦ ῾Αγίου\"."
+    },
+    {
+      "says": "Part of his skull is kept at the Monastery of St. Stephen, Meteora",
+      "source": "The Church of Greece (Apostoliki Diakonia), February 10",
+      "where": "https://apostoliki-diakonia.gr/eortologio/february/10-february/",
+      "words": "Τμήματα τῆς τιμίας κάρας αὐτοῦ φυλάσσονται στήν ἱερά μονή ῾Αγίου Στεφάνου Μετεώρων καί στόν ὁμώνυμο προσκυνηματικό ναό τῆς κωμοπόλεως τῶν Θεσπιῶν τῆς Βοιωτίας. (In English, ours: Portions of his honoured skull are kept at the holy monastery of St. Stephen, Meteora, and in the pilgrims' church of his name at Thespies in Boeotia.)"
+    },
+    {
+      "says": "and his day also recalls how Zakynthos, after asking his prayers, was delivered from the plague in 1728.",
+      "source": "The Church of Greece (Apostoliki Diakonia), February 10",
+      "where": "https://apostoliki-diakonia.gr/eortologio/february/10-february/",
+      "words": "ἀνάμνησις τοῦ θαύματος τῆς ἀπαλλαγῆς τῆς νήσου Ζακύνθου ἐκ τῆς πανώλους. ῞Οταν τό ἔτος 1728 ἐνέσκυψε στή νῆσο τῆς Ζακύνθου πανούκλα, οἱ Χριστιανοί ἐστράφησαν στόν ῞Αγιο Χαράλαμπο καί ἐζήτησαν τή μεσιτεία του. (In English, ours: The remembrance of the miracle of the deliverance of the island of Zakynthos from the plague. When in the year 1728 a plague fell on the island, the Christians turned to St. Charalampus and asked his mediation.)"
+    },
+    {
+      "says": "Epithet: Hieromartyr, Wonderworker. Name: of Magnesia. Feast: February 10.",
+      "source": "The Orthodox Church in America, Lives of the Saints, February 10, the Life and the Kontakion; the Church of Greece, February 10",
+      "where": "https://www.oca.org/saints/lives/2027/02/10/100475-hieromartyr-haralambos-bishop-of-magnesia-in-thessaly-the-martyr; https://www.oca.org/saints/troparia/2027/02/10/100475-hieromartyr-haralambos-bishop-of-magnesia-in-thessaly-the-martyr; https://apostoliki-diakonia.gr/eortologio/february/10-february/",
+      "words": "OCA, the page's title: \"Hieromartyr Haralambos, Bishop of Magnesia in Thessaly\"; the Life: \"Many miracles were worked through his prayer\"; the Kontakion: \"You rose from the east like a star, hieromartyr Haralampus, / and enlightened the faithful with the brightness of your miracles.\" Church of Greece: \"Μνήμη τοῦ ἁγίου ἱερομάρτυρος Χαραλάμπους\". \"Wonderworker\" is our short word for what his Kontakion and his Life say; neither page prints the title itself."
+    }
+  ],
+  "disagreements": [
+    "Bishop or priest. A bishop: the OCA's Life, the two Russian Lives, the app's own calendar note, and A Dictionary of Christian Biography I (1877), p. 452 (archive.org dictionaryofchri0001will_q1g2, image n469), under Charalampes (1). A priest: the Church of Greece, and Baring-Gould, The Lives of the Saints II (1897), February 10, p. 248 (\"was priest at Magnesia\"). The OCA's page ends by saying that the Greeks regard him as a priest and Russian sources as a bishop. The entry gives both, each as its own tradition; \"Hieromartyr\" holds for either; no see is set.",
+    "Which Magnesia. In Asia Minor: the Church of Greece, and the text of the OCA's Life. In Thessaly: the title of the same OCA page, the two Russian Lives and the app's own calendar note. Baring-Gould and the Dictionary say only Magnesia, and so does the entry.",
+    "The year. 202: the OCA, the Russian calendar and Lives, the app's calendar and Baring-Gould. The Church of Greece gives no year for his death and puts his arrest in the persecution that Severus let loose in 198. The Dictionary: \"The circumstances seem to belong to the persecution of Diocletian, but it is referred to that of Severus, A.D. 198 (Men. Basil.)\". The entry says about 202, under Septimius Severus.",
+    "How he died. Beheaded: the Church of Greece. Condemned to the sword, and died in prayer before it fell: the OCA and the two Russian Lives. The entry says only that he was condemned to the sword, which all of them say.",
+    "Where and before whom. The emperor himself judged him, at Antioch of Pisidia (the OCA; Russian Life 421; Life 6905 has Antioch); the Church of Greece knows only the governor Lucian, at Magnesia. The entry names neither place nor judge.",
+    "The companions. Two soldiers (the OCA, the Russian Lives, Baring-Gould) or two of the executioners (the Church of Greece). The second is Baptus; the Church of Greece gives him a second name, Dauktos (\"Βάπτος ἤ Δαῦκτος\"), and the Dictionary calls him Adametus. They believed at the saint's endurance (the OCA, the Russian Lives) or at the miracle done on the governor (the Church of Greece). The entry says only that they saw his tortures.",
+    "The day. Baring-Gould says that the East keeps him on September 17; the three Churches' calendars opened all have February 10."
+  ],
+  "clergy": [
+    "The app's own calendar line for February 10 has the note \"Bishop of Magnesia in Thessaly, +202\", while the entry says a priest by the Greek tradition and a bishop by the Russian, and names no region. The two will stand side by side. Should the note read \"Hieromartyr of Magnesia, +202\", or is one tradition to be followed in both?"
+  ],
+  "notes": "The entry stands alone. One English hymn to him in an Orthodox service book was found, and it cannot be used: The Divine Liturgy of St John Chrysostom, the Greek Text with a Rendering in English, Third Edition (London: The Faith Press), pp. 137-138, prints a Dismissal Hymn and a Collect for \"10. CHARALAMPOS, GREAT MARTYR\" (archive.org divineliturgyofs0000unse). Its title page has no year; the library's record says only \"[19--]\", and archive.org's \"1900\" is wrong, since the book names Archbishop Germanos of Thyateira. The Christian East of Summer 1930 (vol. 11, no. 2, p. 96) reviews the second edition of the same book as new, so the third is later than that and no printing before 1931 is proved. The second edition (Faith Press, 1930 or just before) may print the same hymn, and would be free to use: no scan of it was found (the archive's full-text search gives the hymn's words only in the third edition and in printings of 1950 and later). The first edition (1914, the book COMMON.md names) has nothing for his day, and The Divine Liturgy of the Presanctified (1918), p. 38, only names his feast in a rubric. Two modern compilers in the public domain tell pieces of his Acts and are not proposed: Robert Owen, Sanctorale Catholicum (1880), pp. 83-84 (the dream of Galena), and Agnes Dunbar, A Dictionary of Saintly Women I (1904), pp. 329-330. Other martyrs bear the name: the Church of Greece's calendar has two in May, one of them with Christina, whom the Dictionary puts at Nicomedia, May 30. So only forms with \"of Magnesia\" are linked, and the bare name is for searches alone. His age, 113, is in the OCA's and the Russian Lives; the Church of Greece says only \"the aged priest\", so the entry says great old age. Not used: the private site saint.gr (saved in cal/gr/s*.html), which is not the Church of Greece."
+}

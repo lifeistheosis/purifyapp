@@ -3920,7 +3920,7 @@
   "prayers.rule.thanksgiving.title": "Orações depois da Comunhão",
   "prayers.rule.thanksgiving.description": "A ação de graças que o Livro de Serviços prescreve a quem comungou.",
   "prayers.rule.departed.title": "Orações pelos falecidos",
-  "prayers.rule.departed.description": "O Triságio pelos falecidos e a oração pelo seu repouso.",
+  "prayers.rule.departed.description": "O Triságio pelos falecidos e a oração pelo repouso deles.",
   "shop.openCart": "Abrir carrinho",
   "shop.openCartCount.one": "Abrir carrinho, {count} item",
   "shop.openCartCount.other": "Abrir carrinho, {count} itens",

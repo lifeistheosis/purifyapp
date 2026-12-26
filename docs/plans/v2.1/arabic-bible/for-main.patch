@@ -1,0 +1,523 @@
+diff --git a/app/globals.css b/app/globals.css
+index 6148f1d3b..7f810299c 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -8699,6 +8699,17 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
+ .hit-44.hit-44-trail::after {
+  inset-inline-start: -0.375rem;
+ }
++/* A verse's number says its name in the reader's language, and so the
++   reader's direction, which may not be the way the words beside it run: the
++   English under Arabic, an Arabic Bible under English. The mark names the
++   words' own (-ltr, -rtl) and the square goes by that. Until 2026-12-25 it
++   went by the reader's, and in Arabic lay over a verse's first words. */
++.hit-44.hit-44-ltr::after {
++ direction: ltr;
++}
++.hit-44.hit-44-rtl::after {
++ direction: rtl;
++}
+ 
+ /* A generic content entrance: a gentle fade + rise, matching the hero/
+    onboarding cascades. Opt a list into a stagger by setting
+diff --git a/components/bible/ChapterReader.tsx b/components/bible/ChapterReader.tsx
+index ff895b22c..67fa9e539 100644
+--- a/components/bible/ChapterReader.tsx
++++ b/components/bible/ChapterReader.tsx
+@@ -219,7 +219,14 @@ export function ChapterReader({
+         {candle ? <CandleVeil /> : null}
+         {choosing ? <OtOriginalHead /> : null}
+         {hebrewShown ? <HebrewHeadNote written={hebrewWritten} /> : null}
++        {/* Run as paragraphs, two verses share a line, and the block that holds
++            the lines sets their order, whatever each verse says of its own
++            words. So it says it: this is the app's English, left to right under
++            Arabic and Urdu too. Until 2026-12-25 it did not, and John 1 ended
++            "And he saith unto things than these." A Bible in another language
++            is not drawn here: its page says its own (DownloadedChapter.tsx). */}
+         <div
++          dir={flowable ? "ltr" : undefined}
+           className={cn("page-open-words space-y-2", flowable && "reading-flow", candle && "candle-reading")}
+           data-flow-default={flowable ? (proseByDefault(book) ? "prose" : "lines") : undefined}
+         >
+diff --git a/components/bible/DownloadedVerse.tsx b/components/bible/DownloadedVerse.tsx
+index 3d6488485..ab5392c17 100644
+--- a/components/bible/DownloadedVerse.tsx
++++ b/components/bible/DownloadedVerse.tsx
+@@ -14,7 +14,7 @@ import { highlightVars } from "@/lib/bible/highlightPalette";
+ import { isSecondTap, isTap, isTouchContextMenu, LONG_PRESS_MS, SCROLL_SLOP_PX, TOUCH_ECHO_MS, type TapAt } from "@/lib/bible/verseGesture";
+ import { useBookmarks } from "@/lib/bookmarks";
+ import { cn } from "@/lib/cn";
+-import { textDir } from "@/lib/i18n/textDir";
++import { textDir, type TextDirection } from "@/lib/i18n/textDir";
+ import { openVerseNote } from "@/lib/journal/openVerseNote";
+ import { keepText, verseKey } from "@/lib/remember/schedule";
+ import { shareLink } from "@/lib/site";
+@@ -46,7 +46,7 @@ export type FathersOnPage = {
+ };
+ 
+ /** A verse's mark where the Fathers comment on the app's verse it stands for. */
+-export type FathersMark = { verse: number; rail: boolean; open: () => void };
++export type FathersMark = { verse: number; rail: boolean; /** The way the words beside it run: its touch square leans away from them. */ dir: TextDirection; open: () => void };
+ 
+ const gestureTime = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+ 
+@@ -156,7 +156,7 @@ export function DownloadedVerse({
+   // as its highlight and note: marked, and opened, as the app's verse is.
+   const fathersAt = fathers ? fathersVerseOf(target, pageChapter, fathers.verses) : null;
+   const fathersMark: FathersMark | null =
+-    fathers && fathersAt !== null ? { verse: fathersAt, rail: fathers.rail, open: () => fathers.open(fathersAt, reference) } : null;
++    fathers && fathersAt !== null ? { verse: fathersAt, rail: fathers.rail, dir: textDir(bible.textLang), open: () => fathers.open(fathersAt, reference) } : null;
+   const link = shareLink(target ? `/bible/${book}/${target.chapter}#v${target.verse}` : `/bible/${book}/${pageChapter}`);
+ 
+   async function copy(text: string) {
+@@ -458,6 +458,7 @@ export function DownloadedVerse({
+         <VerseFocus
+           reference={reference}
+           verseText={words}
++          textLang={bible.textLang}
+           edition={bible.shortLabel}
+           link={link}
+           anchor={wordsRef}
+@@ -582,7 +583,7 @@ export function VerseLabel({ label, mark = null }: { label: number | string; mar
+           e.stopPropagation();
+           mark.open();
+         }}
+-        className="lg:hidden native-md-inline-flex group/cmt inline-flex items-baseline text-comment active:text-comment-hover transition-colors touch-manipulation hit-44 hit-44-lead"
++        className={cn("lg:hidden native-md-inline-flex group/cmt inline-flex items-baseline text-comment active:text-comment-hover transition-colors touch-manipulation hit-44 hit-44-lead", mark.dir === "rtl" ? "hit-44-rtl" : "hit-44-ltr")}
+         lang={locale}
+         dir={textDir(locale)}
+         aria-label={named}
+diff --git a/components/bible/VerseContextMenu.tsx b/components/bible/VerseContextMenu.tsx
+index 18e05c9d5..c219c4d15 100644
+--- a/components/bible/VerseContextMenu.tsx
++++ b/components/bible/VerseContextMenu.tsx
+@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { Check } from "@/components/ui/icons/Check";
+ import { cn } from "@/lib/cn";
++import { textDir } from "@/lib/i18n/textDir";
+ 
+ /**
+  * Right-click context menu for a verse. Used by VerseRow.
+@@ -43,7 +44,7 @@ export function VerseContextMenu({
+  y: number;
+  onClose: () => void;
+ }) {
+-  const { t } = useTranslate();
++  const { t, locale } = useTranslate();
+  const ref = useRef<HTMLDivElement>(null);
+ 
+  useEffect(() => {
+@@ -103,6 +104,9 @@ export function VerseContextMenu({
+  <div
+  ref={ref}
+  role="menu"
++ // Drawn beside the words it is about, whose language and direction are their own: the menu is the reader's.
++ lang={locale}
++ dir={textDir(locale)}
+  tabIndex={-1}
+  aria-label={t("bible.verseActions")}
+  className="fixed z-50 rounded-md border border-paper/15 bg-night-soft shadow-pop py-1 backdrop-blur-sm"
+diff --git a/components/bible/VerseFocus.tsx b/components/bible/VerseFocus.tsx
+index aac322c10..43224b610 100644
+--- a/components/bible/VerseFocus.tsx
++++ b/components/bible/VerseFocus.tsx
+@@ -20,6 +20,7 @@ import { Sheet } from "@/components/ui/Sheet";
+ import { highlightVars } from "@/lib/bible/highlightPalette";
+ import { useAndroidBack } from "@/lib/platform/useAndroidBack";
+ import { shareText } from "@/lib/share/shareImage";
++import { textDir } from "@/lib/i18n/textDir";
+ import { copyText } from "@/lib/ui/copyText";
+ import { createLiftGuard } from "@/lib/ui/liftGuard";
+ import { useReducedMotion } from "@/lib/ui/motion";
+@@ -68,6 +69,7 @@ export type StudyRow = { key: string; label: string; onSelect: () => void; locke
+ export function VerseFocus({
+   reference,
+   verseText,
++  textLang = "en",
+   edition,
+   link,
+   anchor,
+@@ -81,6 +83,8 @@ export function VerseFocus({
+ }: {
+   reference: string;
+   verseText: string;
++  /** The words' own language, whatever the reader's: the app's English, or a downloaded Bible's. It sets the way they run. */
++  textLang?: string;
+   /** The Bible the words are from, for the card and the picture: "KJV", "Brenton". */
+   edition: string;
+   /** The verse's own address, to share. */
+@@ -226,6 +230,8 @@ export function VerseFocus({
+                   keyboard. The words wear the page's dotted line where they can. */}
+               {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
+               <p
++                lang={textLang}
++                dir={textDir(textLang)}
+                 className={"mt-2.5 font-serif text-[22px] leading-[1.55] text-paper" + (onWord ? " verse-ghost-words" : "")}
+                 onClick={
+                   onWord
+@@ -287,7 +293,7 @@ export function VerseFocus({
+         document.body,
+       )}
+ 
+-      <StudySheet open={studyOpen} reference={reference} edition={edition} verseText={verseText} study={study} onClose={() => setStudyOpen(false)} />
++      <StudySheet open={studyOpen} reference={reference} edition={edition} verseText={verseText} textLang={textLang} study={study} onClose={() => setStudyOpen(false)} />
+ 
+       <HighlightNamesSheet open={naming !== undefined} focusId={naming ?? null} onClose={() => setNaming(undefined)} />
+ 
+@@ -356,6 +362,7 @@ function StudySheet({
+   reference,
+   edition,
+   verseText,
++  textLang,
+   study,
+   onClose,
+ }: {
+@@ -363,12 +370,13 @@ function StudySheet({
+   reference: string;
+   edition: string;
+   verseText: string;
++  textLang: string;
+   study: StudyRow[];
+   onClose: () => void;
+ }) {
+   return (
+     <Sheet open={open} onClose={onClose} title={`${reference} · ${edition}`} desktop>
+-      <p lang="en" dir="ltr" className="font-serif text-body leading-[1.6] text-paper/85">
++      <p lang={textLang} dir={textDir(textLang)} className="font-serif text-body leading-[1.6] text-paper/85">
+         {verseText}
+       </p>
+       <ul className="mt-4 grid grid-cols-2 gap-2.5 pb-2">
+diff --git a/components/bible/VerseRow.tsx b/components/bible/VerseRow.tsx
+index 31f5994d4..07f06b0fe 100644
+--- a/components/bible/VerseRow.tsx
++++ b/components/bible/VerseRow.tsx
+@@ -841,6 +841,8 @@ export function VerseRow({
+  className={cn(
+  "lg:hidden native-md-inline-flex group/cmt inline-flex items-baseline text-comment active:text-comment-hover transition-colors",
+  TAP_TARGET,
++ // Its name is the reader's, its line is the English's: the square goes by the line.
++ "hit-44-ltr",
+  )}
+  lang={locale}
+  dir={textDir(locale)}
+@@ -1263,11 +1265,15 @@ export function VerseRow({
+    is a finger's. One action for them, out of sight, a small pill under
+    the verse when a keyboard lands on it (app/globals.css, .verse-door).
+    On every screen from 2.0: a computer's hover tools, which took the
+-   keyboard until then, are gone, and its click opens the same window. */}
++   keyboard until then, are gone, and its click opens the same window.
++   In the reader's own words, so it runs as they do: the block round the
++   verses is the English's (ChapterReader.tsx). */}
+  <button
+  type="button"
+  data-verse-door=""
+  className="verse-door"
++ lang={locale}
++ dir={textDir(locale)}
+  onClick={() => setShowTools(true)}
+  data-mock-allow="target"
+  data-mock-why="out of sight until a keyboard lands on it, then a pill 44px tall"
+diff --git a/components/bible/WordPopover.tsx b/components/bible/WordPopover.tsx
+index 982981b16..50286915d 100644
+--- a/components/bible/WordPopover.tsx
++++ b/components/bible/WordPopover.tsx
+@@ -310,7 +310,7 @@ function WordDetails({
+ 
+  {/* Strong's definition */}
+  {entry?.d && (
+- <p className="mt-3 font-sans text-ui text-paper/85 leading-[1.5]">
++ <p lang="en" dir="ltr" className="mt-3 font-sans text-ui text-paper/85 leading-[1.5]">
+  <StrongsDefinition text={entry.d} />
+  </p>
+  )}
+diff --git a/lib/bible/__tests__/englishInArabic.test.ts b/lib/bible/__tests__/englishInArabic.test.ts
+new file mode 100644
+index 000000000..857bceabc
+--- /dev/null
++++ b/lib/bible/__tests__/englishInArabic.test.ts
+@@ -0,0 +1,139 @@
++// The Bible's English under Arabic and Urdu, and an Arabic Bible under English (found on the live site,
++// 2026-12-25). The rule in one line: what sets the way words run is the words' own language, never the reader's.
++//
++// What a reader would notice if this broke, with Purify in Arabic or Urdu:
++//   - words of Scripture in the wrong order wherever one verse ends and the next begins on the same line. John 1
++//     ended "And he saith unto things than these." Each verse said it runs left to right; the block that holds
++//     the lines did not, and that block sets the order of what shares a line. The lines themselves are read on
++//     the export by scripts/rtl-walk.mjs;
++//   - a held verse's window with its full stop at the front of the last line, and so a Greek word's meaning;
++//   - a double tap on a verse's first word opening the Fathers: the red number's touch square lay over it.
++// The picture made of a verse is held in lib/share/__tests__/drawVerseCard.test.ts.
++//
++// Drawn to static markup, as lib/bible/__tests__/referenceWraps.test.ts does: react-dom/server needs no DOM.
++
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++
++import { createElement, type ReactElement, type ReactNode } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { afterEach, describe, expect, it, vi } from "vitest";
++
++// A window is drawn over the page (createPortal), which static markup cannot do: here it is drawn where it stands.
++vi.mock("react-dom", async (original) => ({ ...(await original<typeof import("react-dom")>()), createPortal: (node: ReactNode) => node }));
++vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {}, prefetch: () => {} }), usePathname: () => "/bible/john/1/", useSearchParams: () => new URLSearchParams() }));
++
++import { ChapterReader } from "@/components/bible/ChapterReader";
++import { DownloadedChapter } from "@/components/bible/DownloadedChapter";
++import { VerseLabel } from "@/components/bible/DownloadedVerse";
++import { VerseContextMenu } from "@/components/bible/VerseContextMenu";
++import { VerseFocus } from "@/components/bible/VerseFocus";
++import { WordPopover } from "@/components/bible/WordPopover";
++import { MessagesProvider } from "@/components/i18n/MessagesProvider";
++import { DOWNLOADABLE_BIBLES } from "@/lib/bible/downloads/catalog";
++import { getMessages } from "@/lib/i18n";
++import type { LocaleCode } from "@/lib/i18n/locales";
++
++import john from "@/data/bible/john/1.json";
++
++const draw = (locale: LocaleCode, what: ReactElement) =>
++  renderToStaticMarkup(createElement(MessagesProvider, { locale, messages: getMessages(locale) } as Parameters<typeof MessagesProvider>[0], what));
++
++const chapter = (locale: LocaleCode, book = "john") =>
++  draw(locale, createElement(ChapterReader, { book, bookName: "John", chapter: 1, verses: john.verses.slice(0, 8), commentaryVerses: [1, 3], paragraphStarts: [1, 6] }));
++
++/** The opening tag of the first element whose attributes hold `mark`. */
++const tagWith = (html: string, mark: string) => {
++  const at = html.indexOf(mark);
++  expect(at, `${mark} is drawn`).toBeGreaterThanOrEqual(0);
++  return html.slice(html.lastIndexOf("<", at), html.indexOf(">", at) + 1);
++};
++
++/** The page a window stands on, as far as drawing one asks. */
++const onAPage = () => {
++  vi.stubGlobal("window", { innerWidth: 1200, innerHeight: 800, matchMedia: () => ({ matches: false }) });
++  vi.stubGlobal("document", { body: {} });
++};
++
++afterEach(() => vi.unstubAllGlobals());
++
++describe("the Bible's English under a language that runs right to left", () => {
++  for (const locale of ["ar", "ur"] as const) {
++    it(`${locale}: the block that holds the lines runs left to right, as its verses do`, () => {
++      const html = chapter(locale);
++      const block = tagWith(html, "reading-flow");
++      expect(block).toContain('dir="ltr"');
++      expect(html.match(/<p lang="en" dir="ltr"/g)).toHaveLength(8);
++    });
++
++    it(`${locale}: what is the reader's own inside it still runs right to left`, () => {
++      const html = chapter(locale);
++      const doors = html.match(/<button[^>]*data-verse-door=""[^>]*>/g) ?? [];
++      expect(doors).toHaveLength(8);
++      for (const door of doors) expect(door).toContain(`lang="${locale}" dir="rtl"`);
++      // The computer's right-click menu stands in the verse too, and measures the window to stay inside it.
++      onAPage();
++      const menu = draw(locale, createElement(VerseContextMenu, { x: 0, y: 0, onClose: () => {}, groups: [[{ label: "x", onClick: () => {} }]] }));
++      expect(tagWith(menu, 'role="menu"')).toContain(`lang="${locale}" dir="rtl"`);
++    });
++
++    it(`${locale}: a held verse's window, and a Greek word's meaning, run left to right`, () => {
++      onAPage();
++      const words = john.verses[2].text;
++      const held = draw(locale, createElement(VerseFocus, { reference: "John 1:3", verseText: words, edition: "KJV", link: "", anchor: { current: null }, copied: false, onCopy: () => {}, study: [], onClose: () => {} }));
++      expect(tagWith(held, "text-[22px]")).toContain('lang="en" dir="ltr"');
++      const word = draw(locale, createElement(WordPopover, { token: { w: "ἐγένετο", s: "1096" }, entry: { l: "γίνομαι", t: "gínomai", d: "to cause to be, i.e. to become." }, anchorRect: { left: 0, right: 40, top: 0, bottom: 20, width: 40, height: 20 } as DOMRect, onClose: () => {} } as unknown as Parameters<typeof WordPopover>[0]));
++      expect(word).toMatch(/<p lang="en" dir="ltr"[^>]*><span>to cause to be, i\.e\. to become\.<\/span>/);
++    });
++
++    it(`${locale}: the red number's touch square leans away from the words it stands before`, () => {
++      const numbers = chapter(locale).match(/<button[^>]*hit-44-lead[^>]*>/g) ?? [];
++      // Verses 1 and 3 have the Fathers; the button's name is the reader's, its square goes by the English.
++      expect(numbers).toHaveLength(2);
++      for (const n of numbers) expect(n).toMatch(new RegExp(`hit-44-ltr[^>]* lang="${locale}" dir="rtl"`));
++    });
++  }
++
++  it("the touch square's direction is the words', where the mark says it", () => {
++    const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
++    expect(css).toMatch(/\.hit-44\.hit-44-ltr::after \{\s*direction: ltr;\s*\}/);
++    expect(css).toMatch(/\.hit-44\.hit-44-rtl::after \{\s*direction: rtl;\s*\}/);
++  });
++
++  it("a reader in English or German sees nothing new: both run left to right already", () => {
++    for (const locale of ["en", "de"] as const) {
++      const html = chapter(locale);
++      expect(html).not.toContain('dir="rtl"');
++    }
++  });
++
++  it("a Bible in Arabic keeps its own direction, whatever language Purify is in", () => {
++    const arabic = DOWNLOADABLE_BIBLES.find((b) => b.textLang === "ar")!;
++    for (const locale of ["ar", "en"] as const) {
++      const html = draw(
++        locale,
++        createElement(DownloadedChapter, {
++          bible: arabic,
++          text: { state: "ready", page: { sections: [{ chapter: 1, verses: [[1, "في البدء كان الكلمة"], [2, "هذا كان في البدء"]] }], elsewhere: null } },
++          book: "john",
++          bookName: "John",
++          chapter: 1,
++        } as unknown as Parameters<typeof DownloadedChapter>[0]),
++      );
++      expect(tagWith(html, "<article")).toContain('lang="ar" dir="rtl"');
++      expect(html).not.toContain("reading-flow");
++    }
++  });
++
++  it("an Arabic Bible under English: its verse's window and its number's square run as the Arabic does", () => {
++    onAPage();
++    const held = draw("en", createElement(VerseFocus, { reference: "John 1:1", verseText: "في البدء كان الكلمة.", textLang: "ar", edition: "فاندايك", link: "", anchor: { current: null }, copied: false, onCopy: () => {}, study: [], onClose: () => {} }));
++    expect(tagWith(held, "text-[22px]")).toContain('lang="ar" dir="rtl"');
++    const number = draw("en", createElement(VerseLabel, { label: 1, mark: { verse: 1, rail: false, dir: "rtl", open: () => {} } }));
++    expect(tagWith(number, "hit-44-lead")).toContain("hit-44-rtl");
++    // The window is told the Bible's own language, never English by hand.
++    const read = (f: string) => readFileSync(join(process.cwd(), f), "utf8");
++    expect(read("components/bible/DownloadedVerse.tsx")).toContain("textLang={bible.textLang}");
++    expect(read("components/bible/VerseFocus.tsx")).not.toContain('lang="en"');
++  });
++});
+diff --git a/lib/bible/__tests__/verseGesture.test.ts b/lib/bible/__tests__/verseGesture.test.ts
+index fae61e966..c925f3d5b 100644
+--- a/lib/bible/__tests__/verseGesture.test.ts
++++ b/lib/bible/__tests__/verseGesture.test.ts
+@@ -135,7 +135,7 @@ describe("the verse's gestures (build 90 note 10)", () => {
+   });
+ 
+   it("gives a screen reader and a keyboard one action to the window, out of sight until a keyboard lands on it", () => {
+-    expect(src).toMatch(/<button\s+type="button"\s+data-verse-door=""\s+className="verse-door"\s+onClick=\{\(\) => setShowTools\(true\)\}\s+data-mock-allow="target"\s+data-mock-why="[^"]+"\s*>\s*\{t\("bible\.verseActionsFor", \{ reference: reference\(\) \}\)\}/);
++    expect(src).toMatch(/<button\s+type="button"\s+data-verse-door=""\s+className="verse-door"\s+lang=\{locale\}\s+dir=\{textDir\(locale\)\}\s+onClick=\{\(\) => setShowTools\(true\)\}\s+data-mock-allow="target"\s+data-mock-why="[^"]+"\s*>\s*\{t\("bible\.verseActionsFor", \{ reference: reference\(\) \}\)\}/);
+     const css = fs.readFileSync(path.resolve(__dirname, "../../../app/globals.css"), "utf8");
+     const door = css.slice(css.indexOf(".verse-door {"), css.indexOf("}", css.indexOf(".verse-door:focus-visible {")) + 1);
+     // Always out of the page's flow, so landing on it moves nothing.
+diff --git a/lib/share/__tests__/drawVerseCard.test.ts b/lib/share/__tests__/drawVerseCard.test.ts
+index 894a82f3a..a90a26e3f 100644
+--- a/lib/share/__tests__/drawVerseCard.test.ts
++++ b/lib/share/__tests__/drawVerseCard.test.ts
+@@ -27,19 +27,20 @@ import {
+  * never written over, and its signature at the foot are held here, on what
+  * is actually painted, and not only on the plan.
+  */
+-type Call = { op: string; args: unknown[]; font: string; alpha: number };
++type Call = { op: string; args: unknown[]; font: string; alpha: number; direction: string };
+ 
+ const size = (font: string) => Number(/(\d+(?:\.\d+)?)px/.exec(font)?.[1] ?? 10);
+ const measure: Measure = (text, s) => text.length * s * 0.5;
+ 
+ function standIn() {
+   const calls: Call[] = [];
+-  const state: Record<string, unknown> = { font: "10px serif", globalAlpha: 1, fillStyle: "#000", textAlign: "start" };
++  // A canvas takes the page's direction until it is told: here a page in Arabic.
++  const state: Record<string, unknown> = { font: "10px serif", globalAlpha: 1, fillStyle: "#000", textAlign: "start", direction: "rtl" };
+   const ctx = new Proxy(state, {
+     get(target, prop: string) {
+       if (prop in target) return target[prop];
+       return (...args: unknown[]) => {
+-        calls.push({ op: prop, args, font: String(target.font), alpha: Number(target.globalAlpha) });
++        calls.push({ op: prop, args, font: String(target.font), alpha: Number(target.globalAlpha), direction: String(target.direction) });
+         if (prop === "measureText") return { width: measure(String(args[0]), size(String(target.font))) };
+         if (prop === "createLinearGradient" || prop === "createRadialGradient") return { addColorStop() {} };
+         return undefined;
+@@ -137,6 +138,21 @@ describe("the picture as it is painted", () => {
+     expect(written).toContain("King James Version");
+   });
+ 
++  // Found on the live site, 2026-12-25: under Arabic and Urdu a verse in English was drawn, saved and sent
++  // with its full stop at the front of its last line (".that was made").
++  it("sets its words the way they run, whatever the page's language", () => {
++    for (const call of paint({}).texts) expect(call.direction, String(call.args[0])).toBe("ltr");
++    const arabic = { text: "فِي الْبَدْءِ كَانَ الْكَلِمَةُ.", reference: "يوحنا 1:1", note: "فاندايك" };
++    const plan = planPicture(arabic, DEFAULT_STYLE, { words: measure, reference: measure, note: measure })!;
++    const { ctx, calls } = standIn();
++    paintPicture(ctx, plan, faces, { look: null, mark: MARK_IMAGE });
++    const written = calls.filter((c) => c.op === "fillText");
++    const way = (words: string) => written.find((c) => String(c.args[0]).includes(words))?.direction;
++    expect([way("الْبَدْءِ"), way("يوحنا"), way("فاندايك")]).toEqual(["rtl", "rtl", "rtl"]);
++    // The name at the foot is English on every picture.
++    expect(written.at(-1)!.direction).toBe("ltr");
++  });
++
+   it("signs it Purify App at the foot, last and lowest", () => {
+     for (const look of ["light", "horizon", "christ", "trinity", "plain"]) {
+       const { plan, texts } = paint({ look });
+@@ -253,6 +269,16 @@ describe("a quote's picture as it is painted", () => {
+     expect(laid).toBeDefined();
+   });
+ 
++  it("sets every run of an English quote left to right, whatever the page's language", () => {
++    for (const layout of ["portrait", "page", "seal"] as const) {
++      const { events } = paintQuoteOn(layout, "night");
++      const on = events.filter((e) => e.on === "picture" && (e.op === "set:direction" || e.op === "fillText"));
++      // The first letter is set only once the way is said, and it is never said otherwise.
++      expect(on[0]?.op, layout).toBe("set:direction");
++      expect(new Set(on.filter((e) => e.op === "set:direction").map((e) => e.args[0])), layout).toEqual(new Set(["ltr"]));
++    }
++  });
++
+   it("keeps his own colours on a light look, with no silver", () => {
+     const { events } = paintQuoteOn("portrait", "day");
+     expect(events.some((e) => e.on.startsWith("layer-") && e.op === "fillRect" && e.composite === "saturation")).toBe(false);
+diff --git a/lib/share/drawVerseCard.ts b/lib/share/drawVerseCard.ts
+index df325cb64..ff4a60541 100644
+--- a/lib/share/drawVerseCard.ts
++++ b/lib/share/drawVerseCard.ts
+@@ -67,6 +67,20 @@ function drawWell(ctx: CanvasRenderingContext2D): void {
+   ctx.imageSmoothingQuality = "high";
+ }
+ 
++/** Letters of the scripts written right to left: Hebrew, Arabic, Syriac and their kin, and their joined forms. */
++const RIGHT_TO_LEFT = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
++
++/**
++ * The way words run on the canvas: as their own first letter does, whatever
++ * the page's language (what `dir="auto"` does for a page). A canvas takes the
++ * page's direction unless it is told, so under Arabic and Urdu a verse in
++ * English was drawn, saved and sent with its full stop at the front of its
++ * last line, and an Arabic Bible's verse the other way under English.
++ */
++export function wordsRun(text: string): "ltr" | "rtl" {
++  return RIGHT_TO_LEFT.test(/\p{L}/u.exec(text)?.[0] ?? "") ? "rtl" : "ltr";
++}
++
+ /** The two families the picture is set in, as this page's own stacks. */
+ export type Faces = { serif: string; sans: string };
+ 
+@@ -262,6 +276,7 @@ function strokeCross(ctx: CanvasRenderingContext2D, left: number, top: number, h
+  * join (Arabic) would come apart that way, so it is set whole.
+  */
+ function spacedLine(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, tracking: number, align: Align): void {
++  ctx.direction = wordsRun(text);
+   if (!tracking || /[؀-ۿݐ-ݿ]/.test(text)) {
+     ctx.textAlign = align === "left" ? "left" : "center";
+     ctx.fillText(text, x, y);
+@@ -311,6 +326,7 @@ export function paintPicture(ctx: CanvasRenderingContext2D, plan: PicturePlan, f
+   ctx.font = `${face.weight} ${plan.words.size}px ${face.face === "serif" ? faces.serif : faces.sans}`;
+   ctx.textAlign = plan.align === "left" ? "left" : "center";
+   const { lines, lineHeight, size, top } = plan.words;
++  ctx.direction = wordsRun(lines.join(" "));
+   lines.forEach((line, i) => ctx.fillText(line, plan.x, top + i * lineHeight + lineHeight / 2 + size * 0.35));
+ 
+   // A short rule, then the reference in spaced capitals, then its note.
+@@ -331,6 +347,7 @@ export function paintPicture(ctx: CanvasRenderingContext2D, plan: PicturePlan, f
+     ctx.globalAlpha = 0.55;
+     ctx.font = `500 ${note.size}px ${faces.sans}`;
+     ctx.textAlign = plan.align === "left" ? "left" : "center";
++    ctx.direction = wordsRun(note.lines.join(" "));
+     note.lines.forEach((line, i) => ctx.fillText(line, plan.x, note.baseline + i * note.lineHeight));
+   }
+ 
+@@ -1035,6 +1052,7 @@ function cssFont(font: QuoteFont, faces: Faces): string {
+ /** A run of type from its left edge: letter by letter when it is spaced. */
+ function setRun(ctx: CanvasRenderingContext2D, run: QuoteRun): void {
+   ctx.textAlign = "left";
++  ctx.direction = wordsRun(run.text);
+   if (!run.track) {
+     ctx.fillText(run.text, run.x, run.y);
+     return;
+@@ -1232,6 +1250,7 @@ function paintSeal(ctx: CanvasRenderingContext2D, env: PaintEnv, plan: QuotePlan
+   ctx.font = fontAt(size);
+   ctx.fillStyle = ink(0.84);
+   ctx.textAlign = "left";
++  ctx.direction = wordsRun(chars.join(""));
+   let a = -Math.PI / 2 + spread.span / 2 + spread.track / 2 / spread.rad;
+   for (const ch of chars) {
+     const w = ctx.measureText(ch).width;

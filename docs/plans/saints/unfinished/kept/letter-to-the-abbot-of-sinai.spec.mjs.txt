@@ -1,0 +1,45 @@
+// KEPT, WAITING FOR A PRIEST'S WORD. St. Gregory the Great's letter to John,
+// abbot of Mount Sinai (Register XI.1), taken off St. John Climacus's page: the
+// edition of 1898 takes this abbot for the saint without doubt, but the letter
+// is of September 1, 600, and most scholars now put the saint's repose near the
+// year 650 (J. Duffy, Dumbarton Oaks Papers 53, 1999, p. 2, note 5), so the
+// abbot of 600 may be another John.
+//
+// The finished text is letter-to-the-abbot-of-sinai.json, beside this file. To
+// make it again: paste the object below into LIVES of a spec under
+// scripts/menologion/ and run scripts/ingest-witness-lives.mjs. When it was
+// made, three scans were read (3 paragraphs found, one doubt, "rachanæ", which
+// the page prints) and printed page 52 was read whole on the page image
+// (https://archive.org/download/selectlibraryofn13scha/page/n67.jpg).
+//
+// Its line in the registry, if a priest says yes:
+//   slug letter-to-the-abbot-of-sinai, title "A Letter to the Abbot of Sinai",
+//   subtitle "From St. Gregory the Great", year "600", topics Prayer and
+//   Monasticism, blurb "St. Gregory the Great asks the prayers of John, abbot of
+//   Mount Sinai, whom the edition takes for St. John Climacus, and sends cloaks
+//   and beds for the hospital of the aged there. In the public-domain English of
+//   James Barmby (1898)."
+// Its row in the reading room: by gregory-the-dialogist, about john-climacus,
+// form letters, scope complete.
+export const LETTER = {
+  saint: "john-climacus",
+  slug: "letter-to-the-abbot-of-sinai",
+  title: "A Letter to the Abbot of Sinai",
+  subtitle: "From St. Gregory the Great",
+  originalLanguage: "la",
+  source:
+    "St. Gregory the Great, Register of Epistles, Book XI, Epistle 1, whole, tr. James Barmby (A Select Library of Nicene and Post-Nicene Fathers, Second Series, Vol. XIII, New York: Christian Literature Company, 1898), public domain. The letter is to John, abbot of Mount Sinai, and is of the year 600; it is the edition's own note that takes him for St. John Climacus. Most scholars now put the saint's repose near the year 650, and by that reckoning this abbot was another John. CCEL's transcription of the volume read word for word against archive.org's scans of the same printing and on the page image; where they differ, the printed page is followed. The edition's footnotes and their marks are left out.",
+  method:
+    "The letter is cut from CCEL's NPNF II 13 and compared with three scans of the 1898 printing, then read whole on the page image (selectlibraryofn13scha, n67, printed page 52).",
+  passages: [
+    {
+      vol: "npnf213",
+      from: "Gregory to John, Abbot of Mount Sina",
+      scans: ["selectlibraryofn13scha", "selectlibraryofn13schaff", "cu31924092898653"],
+      expect: 3,
+      title: "Register of Epistles XI.1",
+      author: "St. Gregory the Great",
+      citation: "St. Gregory the Great, Register of Epistles XI.1, To John, Abbot, tr. James Barmby (NPNF II 13, 1898), p. 52",
+    },
+  ],
+};

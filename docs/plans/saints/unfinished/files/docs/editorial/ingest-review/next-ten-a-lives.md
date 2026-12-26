@@ -99,10 +99,16 @@ Not cut from CCEL. The words are the tertullian.org transcription of the 1916 pr
   - doubt: "stop" (scan: "she said") …stop she said being…
 - **life-of-macrina §33**: 251 words, 3 paragraphs found in ldpd_11899093_000.
 
-## A Letter to the Abbot of Sinai (`data/saints/john-climacus/letter-to-the-abbot-of-sinai.json`)
+## Hymns to St. John Climacus (`data/saints/john-climacus/hymns-to-john-climacus.json`)
 
-The letter is cut from CCEL's NPNF II 13 and compared with three scans of the 1898 printing, then read whole on the page image (selectlibraryofn13scha, n67, printed page 52). The hymn was typed from the page image of archive.org's one scan of the 1914 book (divineliturgyofs0000orth_k2j5, n184, the English page 88), with the Greek of the facing page (n183) read beside it.
+Typed from the page images. The apolytikion: archive.org's one scan of the 1914 book (divineliturgyofs0000orth_k2j5, n184, the English page 88), with the Greek of the facing page (n183) read beside it. The kontakion: the page image CCEL shows of a facsimile of the 1891 book (ccel.org/ccel/shann/euchology, page 267), compared with CCEL's own text of that page, which has the same words; no open scan of it stands on archive.org, so the script compares the first hymn only.
 
-- **letter-to-the-abbot-of-sinai §1**: 349 words, 3 paragraphs found in selectlibraryofn13scha and selectlibraryofn13schaff and cu31924092898653.
-  - doubt: "rachanae" (scan: "rachaice and / radiance and / radiance and") …15 cloaks 30 rachanae and 15 beds…
-- **letter-to-the-abbot-of-sinai §2**: 52 words, 1 paragraphs found in divineliturgyofs0000orth_k2j5.
+- **hymns-to-john-climacus §1**: 52 words, 1 paragraphs found in divineliturgyofs0000orth_k2j5.
+
+## From the Great Canon and Other Hymns (`data/saints/andrew-of-crete/great-canon-and-other-hymns.json`)
+
+Typed from the page images. The irmoi: the images CCEL shows of a facsimile of the 1891 book (ccel.org/ccel/shann/euchology, pages 267 to 269), compared with CCEL's own text of those pages, which has the same words; no open scan of it stands on archive.org, so the script compares the other two only. The eighth ode: page 22 (byzantinemusichy00till, n33), compared with three scans of the printing and read beside the Greek in W. Christ and M. Paranikas, Anthologia graeca carminum christianorum (Leipzig, 1871), pages 154 and 155 (anthologiagraeca00chri). The stichera: pages 205 to 207 (officesfromserv00unkngoog, n223 to n225), compared with that scan and with the scan of a facsimile of the same printing; the Greek of the same four is on pages 83 and 84 of the book, and on pages 97 and 98 of the Anthologia.
+
+- **great-canon-and-other-hymns §2**: 218 words, 7 paragraphs found in byzantinemusichy00till and byzantinemusichy0000hjwt and byzantinemusichy0000till_z1y0.
+  - misreading: "i" (the scans read "t have / t have / t have")
+- **great-canon-and-other-hymns §3**: 217 words, 4 paragraphs found in officesfromserv00unkngoog and officesfromserv00churgoog.

@@ -1,0 +1,670 @@
+diff --git a/app/page.tsx b/app/page.tsx
+index 6115be8c..c1cc0134 100644
+--- a/app/page.tsx
++++ b/app/page.tsx
+@@ -11,6 +11,8 @@ import { toldVersion } from "@/lib/whatsNew/opens";
+ import { MadeOfStrip } from "@/components/marketing/MadeOfStrip";
+ import { AppsSection } from "@/components/marketing/AppsSection";
+ import { PhoneHome } from "@/components/marketing/phoneHome/PhoneHome";
++import { DayFront } from "@/components/marketing/day/DayFront";
++import { Inside } from "@/components/marketing/day/Inside";
+ import { HomeSectionScroller } from "@/components/marketing/HomeSectionScroller";
+ import { TodayMobileV3 } from "@/components/today/TodayMobileV3";
+ import { MobileTabBar } from "@/components/nav/MobileTabBar";
+@@ -170,7 +172,15 @@ export default async function Home() {
+  // read live, Google Play's from the Admin, kept in memory between visits
+  // (lib/marketing/storeRatingsLive.ts). Not in the apps' export, which has
+  // no server and leaves the website's front page out.
+- const proof = IS_STATIC_EXPORT ? null : await getStoreProof();
++ const proof = IS_STATIC_EXPORT
++  ? null
++  : {
++      ratings: { appStore: { rating: 5, count: 20, asOf: "2027-01-25", source: "default" }, googlePlay: { rating: 5, count: 40, asOf: "2027-01-25", source: "default" } },
++      reviews: [
++        { id: "one", store: "appStore", stars: 5, title: "A review's own title", quote: "A review stands here, word for word, as the store shows it.", name: "A reader", month: "2027-01" },
++        { id: "two", store: "googlePlay", stars: 5, quote: "The next one waits at the edge, for a thumb to bring it in.", name: "A reader", month: "2027-01" },
++      ],
++    } as unknown as Awaited<ReturnType<typeof getStoreProof>>;
+  const locale = await getServerLocale();
+  const isDe = locale === "de";
+  const m = getMessages(locale);
+@@ -245,129 +255,21 @@ export default async function Home() {
+  <main className="flex-1">
+  {/* PHONE (under 768px): its own front page, one story read top to
+  bottom, with nothing snapping (1.8). Hidden from 768px. */}
++ <DayFront />
+  <PhoneHome ratings={proof.ratings} reviews={proof.reviews} />
+ 
+- {/* HERO. Black-and-white surface (the older blue twilight was
+- swapped out for a pure dark register on the v6.1.1 polish);
+- the right column now holds a still typographic accent rather
+- than a phone-shaped card. */}
+- <section className={`${sectionBase} ${desktopOnly} relative overflow-hidden`}>
+- {/* The hero's own ground. */}
+- <div
+- aria-hidden
+- className="lm-hero pointer-events-none absolute inset-0 hidden md:block"
+- style={{
+- background: [
+- // Soft white halo behind the heading, quiet, candle-like.
+- "radial-gradient(ellipse 75% 60% at 25% 30%, rgba(255, 255, 255, 0.05) 0%, transparent 65%)",
+- // A second, fainter halo near the right column.
+- "radial-gradient(ellipse 55% 45% at 80% 70%, rgba(255, 255, 255, 0.03) 0%, transparent 70%)",
+- // Pure dark base, true black at the corners settling into night.
+- "linear-gradient(180deg, #050505 0%, #0a0a0c 55%, #121214 100%)",
+- ].join(", "),
+- }}
+- />
+- {/* Off-canvas cross. Bled off the right edge of the viewport and
+- layered behind the copy; clipped by the section's overflow-hidden.
+- It used to appear only from xl (1280px), so an iPad, landscape or
+- portrait, never showed it (reported 2026-09-27). From md it is
+- smaller and further off the edge, and faint where it sits behind
+- the heading; from xl it is the full piece, as before. Phones keep
+- the plain hero. */}
+- <div className="hidden md:block absolute top-1/2 right-0 -translate-y-1/2 translate-x-[30%] opacity-35 lg:translate-x-[12%] lg:opacity-70 xl:-translate-x-[4%] xl:opacity-100 pointer-events-none">
+- <HeroChristIcon />
+- </div>
+- <div className="mx-auto max-w-[1240px] w-full relative z-10">
+- <div className="text-paper max-w-[620px]">
+- {/* The release chip is for returning readers. */}
+- <div className="hidden md:block">
+- <WhatsNewChip isDe={isDe} version={toldVersion()} tagline={latestPatch()?.title ?? "What's new"} />
+- </div>
+- <h1
+- style={{ animationDelay: "240ms" }}
+- className="hero-copy-in font-sans text-heading md:text-display-sm lg:text-display font-bold leading-[1.05] tracking-[-0.025em]"
+- >
+- {t(m, "home.heroH1")}
+- </h1>
+- <p
+- style={{ animationDelay: "340ms" }}
+- className="hero-copy-in font-sans text-ui md:text-ui text-paper/85 mt-6 max-w-[520px]"
+- >
+- {t(m, "home.heroSubtitle")}
+- </p>
+- {/* "See today" goes through `trailing` rather than sitting here as a
+- sibling. The CTA is a column, button over install line, so a sibling in
+- a centered row was centered against both and sat below the middle of
+- the button. Passed in, it shares a row with the button alone. */}
+- <div style={{ animationDelay: "440ms" }} className="hero-copy-in mt-10 hidden md:block">
+- <DesktopInstallCTA
+- variant="inverse"
+- trailing={
+- <Link
+- href="/calendar"
+- className="font-sans text-ui font-medium text-paper/80 hover:text-paper transition-colors"
+- >
+- {t(m, "home.seeToday")}
+- </Link>
+- }
+- >
+- {t(m, "nav.openPurify")}
+- </DesktopInstallCTA>
+- </div>
+- </div>
+- </div>
+- </section>
+-
+- {/* FEATURES */}
+- <section className={`${sectionBase} ${desktopOnly} md:bg-night`}>
+- <div className="mx-auto max-w-[1240px] w-full">
+- <div className="text-center max-w-[720px] mx-auto mb-7 md:mb-16">
+- <p className="font-sans text-caption font-semibold text-paper/60 mb-4">
+- {isDe ? "Warum Purify" : "Why Purify"}
+- </p>
+- <h2 className="font-sans text-title md:text-display-sm lg:text-display font-bold text-paper tracking-[-0.025em] leading-[1.05]">
+- {isDe
+- ? "Vier Säulen, ein stiller Ort."
+- : "Four pillars, one quiet place."}
+- </h2>
+- </div>
+- <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-6 md:gap-10">
+- {homeFeatures.map((f, i) => {
+- const icon = featureIcons[i] ?? featureIcons[0];
+- return (
+- <div key={f.title} className="text-center">
+- <div className="mx-auto mb-4 h-18 w-18 flex items-center justify-center md:mb-6 md:h-48 md:w-48">
+- <Image
+- src={icon.src}
+- alt={icon.alt}
+- width={192}
+- height={192}
+- className="lm-invert h-18 w-18 object-contain md:h-48 md:w-48"
+- />
+- </div>
+- <h3 className="font-sans text-lede font-semibold text-paper md:mb-3">
+- {f.title}
+- </h3>
+- <p className="font-sans text-ui text-paper/70 leading-[1.55] md:max-w-[300px] md:mx-auto">
+- {f.body}
+- </p>
+- </div>
+- );
+- })}
+- </div>
+- </div>
+- </section>
++ <Inside />
+ 
+  {/* THE APPS. Purify on iPhone and Android: both stores, their ratings,
+      and the app rising into view with the scroll. */}
+- <AppsSection className={`${sectionBase} ${desktopOnly}`} ratings={proof.ratings} reviews={proof.reviews} />
++ <AppsSection className={`${desktopOnly} px-8 py-28`} ratings={proof.ratings} reviews={proof.reviews} />
+ 
+  {/* SCRIPTURE: one verse held on white, like a page of the Bible open on
+             the table (his word, 2026-11-28: "make this places background white
+             rather than black"). The palette's own paper, with its night for the
+             ink; Light and every look set it on their own second ground instead
+             (lm-band, app/globals.css), where the page is already light or its own. */}
+- <section className={`${sectionBase} ${desktopOnly} bg-paper text-night text-center lm-band`}>
++ <section className={`${desktopOnly} bg-paper px-8 py-36 text-night text-center lm-band`}>
+  <div className="mx-auto max-w-[820px] w-full">
+  <p lang="en" dir="ltr" className="font-serif text-title md:text-display-sm leading-[1.15] tracking-[-0.01em]">
+  {`“${FRONT_VERSE.en}”`}
+@@ -387,94 +289,12 @@ export default async function Home() {
+  </div>
+  </section>
+ 
+- {/* CATEGORIES */}
+- <section className={`${sectionBase} ${desktopOnly} bg-night`}>
+- <div className="mx-auto max-w-[1240px] w-full">
+- <div className="mb-12">
+- <p className="font-sans text-caption font-semibold text-paper/60 mb-4">
+- {isDe ? "Wo anfangen" : "Where to begin"}
+- </p>
+- <h2 className="font-sans text-title md:text-display-sm lg:text-display font-bold text-paper tracking-[-0.025em] leading-[1.05]">
+- {isDe ? "Fang an, wo du stehst." : "Begin where you stand."}
+- </h2>
+- </div>
+- <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+- {homeCategories.map((c) => (
+- <Link
+- key={c.label}
+- href={c.href}
+- className="block rounded-pill border border-paper/15 bg-paper/[0.04] px-5 py-4 font-sans text-ui font-medium text-paper text-center hover:bg-paper/10 hover:border-paper/30 transition-colors duration-150"
+- >
+- {c.label}
+- </Link>
+- ))}
+- </div>
+- </div>
+- </section>
+-
+- {/* CHALLENGES */}
+- <section className={`${sectionBase} ${desktopOnly} bg-night-soft`}>
+- <div className="mx-auto max-w-[1240px] w-full">
+- <div className="mb-12">
+- <p className="font-sans text-caption font-semibold text-paper/60 mb-4">
+- {isDe ? "Wege zu gehen" : "Paths to walk"}
+- </p>
+- <h2 className="font-sans text-title md:text-display-sm lg:text-display font-bold text-paper tracking-[-0.025em] leading-[1.05]">
+- {isDe
+- ? "Wo möchtest du anfangen?"
+- : "Where would you like to begin?"}
+- </h2>
+- </div>
+- <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+- {homeChallenges.map((ch) => (
+- <Link
+- key={ch.title}
+- href={ch.href}
+- className="lm-card group block rounded-[28px] p-8 ring-1 ring-inset ring-paper/10 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.5)] transition-transform motion-reduce:transition-none duration-200 hover:-translate-y-0.5"
+- style={{
+- background:
+- "radial-gradient(115% 90% at 88% 8%, rgba(255,255,255,0.06) 0%, transparent 55%), linear-gradient(155deg, #26262b 0%, #1a1a1d 60%, #151518 100%)",
+- }}
+- >
+- <p className="font-sans text-caption font-semibold text-gold/85 mb-4">
+- {ch.eyebrow}
+- </p>
+- <h3 className="font-sans text-lede md:text-lede font-semibold text-paper mb-3">
+- {ch.title}
+- </h3>
+- <p className="font-sans text-ui text-paper/65 leading-[1.6] mb-5">
+- {ch.body}
+- </p>
+- <span className="inline-flex items-center gap-1 font-sans text-detail font-medium text-paper/75 group-hover:text-gold transition-colors">
+- {isDe ? "Anfangen" : "Begin"}
+- <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
+- </span>
++ {/* THE CLOSE. */}
++ <section data-sans-headings="" className={`${desktopOnly} bg-night px-8 py-28 text-center`}>
++ <h2 className="text-[44px] leading-[1.05] tracking-[-0.025em] text-paper">{t(m, "home.beginWhereYouStand")}</h2>
++ <Link href="/prayers/today" className="mt-9 inline-flex min-h-[56px] items-center justify-center rounded-pill bg-paper px-9 font-sans text-body font-semibold text-on-paper transition-colors hover:bg-paper/90">
++ {t(m, "nav.openPurify")}
+  </Link>
+- ))}
+- </div>
+- </div>
+- </section>
+-
+- {/* What we are made of */}
+- <MadeOfStrip className={desktopOnly} />
+-
+- {/* FINAL CTA. */}
+- <section className={`${sectionBase} ${desktopOnly} bg-night`}>
+- <div className="mx-auto max-w-[1100px] w-full">
+- <h2 className="font-sans text-heading md:text-display lg:text-display-lg font-bold text-paper leading-[1.02] tracking-[-0.03em]">
+- {isDe ? "Purify öffnen." : "Open Purify."}
+- </h2>
+- <p className="mt-5 font-serif text-ui md:text-lede text-paper/75 leading-[1.6] max-w-[640px]">
+- {isDe
+- ? "Fang an, wo du stehst, bei einem Gebet, beim Heiligen des Tages, bei einem Vers des Evangeliums."
+- : "Begin where you stand, at a prayer, at the saint of the day, at a verse of the Gospel."}
+- </p>
+- <div className="mt-10">
+- <DesktopInstallCTA variant="inverse" className="text-body" offerInstall={false}>
+- {isDe ? "Purify öffnen" : "Open Purify"}
+- </DesktopInstallCTA>
+- </div>
+- </div>
+  </section>
+  </main>
+  <Footer />
+diff --git a/components/marketing/AppsSection.tsx b/components/marketing/AppsSection.tsx
+index b9180d2e..b9c4435d 100644
+--- a/components/marketing/AppsSection.tsx
++++ b/components/marketing/AppsSection.tsx
+@@ -114,14 +114,14 @@ export function AppsSection({
+     <section
+       ref={sectionRef}
+       aria-labelledby="apps-heading"
++      data-sans-headings=""
+       className={cn(className, "overflow-hidden md:bg-night-soft")}
+     >
+-      <div className="mx-auto grid w-full max-w-[1240px] items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,500px)] md:gap-16">
++      <div className="mx-auto grid w-full max-w-[1176px] items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,500px)] md:gap-16">
+         <div className="min-w-0">
+-          <p className="mb-4 font-sans text-detail font-semibold text-paper/60">{t("home.apps.eyebrow")}</p>
+-          <h2
++                    <h2
+             id="apps-heading"
+-            className="font-sans text-title font-bold leading-[1.05] tracking-[-0.025em] text-paper md:text-display-sm lg:text-display"
++            className="text-[44px] leading-[1.05] tracking-[-0.025em] text-paper"
+           >
+             {t("home.apps.title")}
+           </h2>
+@@ -135,16 +135,16 @@ export function AppsSection({
+             ))}
+           </div>
+ 
+-          <ul className="mt-8 flex flex-wrap gap-2.5">
++          <ul className="mt-9 flex flex-wrap gap-x-9 gap-y-3">
+             {STORE_ORDER.filter((id) => ratings[id].count > 0).map((id) => {
+               const r = ratings[id];
+               const shown = ratingText(r.rating);
+               return (
+                 <li
+                   key={id}
+-                  className="inline-flex items-center gap-2.5 rounded-pill border border-paper/12 bg-paper/[0.04] px-4 py-2"
++                  className="inline-flex items-center gap-2.5"
+                 >
+-                  <Stars label={t("home.apps.outOfFive", { rating: shown })} value={r.rating} />
++                  <Stars tone="ink" label={t("home.apps.outOfFive", { rating: shown })} value={r.rating} />
+                   <span className="font-sans text-ui font-semibold tabular-nums text-paper" aria-hidden>
+                     {shown}
+                   </span>
+@@ -155,19 +155,18 @@ export function AppsSection({
+               );
+             })}
+           </ul>
+-          <p className="mt-3 font-sans text-caption text-paper/45">{t("home.apps.asOf", { date: asOf })}</p>
++          <p className="mt-3 font-sans text-caption text-paper/60">{t("home.apps.asOf", { date: asOf })}</p>
+ 
+           {quoted.length > 0 ? (
+             <ul className="mt-8 grid max-w-[560px] gap-3">
+               {quoted.map((r) => (
+                 <li key={r.id}>
+-                  <figure className="rounded-xl border border-paper/12 bg-paper/[0.03] px-5 py-4">
+-                    <Stars label={t("home.apps.outOfFive", { rating: r.stars.toFixed(1) })} count={r.stars} outOf={5} />
+-                    {r.title ? <p className="mt-2 font-sans text-ui font-semibold text-paper">{r.title}</p> : null}
+-                    <blockquote className="mt-1 font-serif text-lede leading-[1.45] text-paper/90">
++                  <figure className="mt-2">
++                                        {r.title ? <p className="mt-2 font-sans text-ui font-semibold text-paper">{r.title}</p> : null}
++                    <blockquote className="mt-1 font-sans text-lede leading-[1.45] text-paper/90">
+                       &ldquo;{r.quote}&rdquo;
+                     </blockquote>
+-                    <figcaption className="mt-2.5 font-sans text-caption text-paper/55">
++                    <figcaption className="mt-2.5 font-sans text-caption text-paper/65">
+                       {r.name} · {STORE_NAME[r.store]} ·{" "}
+                       {new Intl.DateTimeFormat(dateLocale(locale), { month: "long", year: "numeric", timeZone: "UTC" }).format(
+                         new Date(`${r.month}-15T12:00:00Z`),
+@@ -187,10 +186,10 @@ export function AppsSection({
+             style={{ "--p": 1 } as CSSProperties}
+           >
+             <div className="absolute right-[2%] top-[2%] w-[200px] will-change-transform md:w-[230px]" style={back}>
+-              <PhoneFrame android src="/marketing/app-bible.webp" alt={t("home.apps.phoneAltBible")} />
++              <PhoneFrame android src="/marketing/app-bible.v2.webp" alt={t("home.apps.phoneAltBible")} />
+             </div>
+             <div className="absolute bottom-0 left-[4%] w-[220px] will-change-transform md:w-[256px]" style={front}>
+-              <PhoneFrame src="/marketing/app-today.webp" alt={t("home.apps.phoneAltToday")} priority />
++              <PhoneFrame src="/marketing/app-today.v2.webp" alt={t("home.apps.phoneAltToday")} priority />
+             </div>
+           </div>
+         </div>
+diff --git a/components/marketing/day/DayFront.tsx b/components/marketing/day/DayFront.tsx
+new file mode 100644
+index 00000000..73b2f290
+--- /dev/null
++++ b/components/marketing/day/DayFront.tsx
+@@ -0,0 +1,114 @@
++"use client";
++
++import Link from "next/link";
++import type { CSSProperties } from "react";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { PhoneStoreAsk } from "@/components/marketing/storeBits";
++import { useChurchDay } from "@/lib/calendar/useChurchDay";
++import { frontDay, type FrontPicture } from "@/lib/marketing/frontDay";
++
++const NIGHT = "var(--color-night)";
++const mix = (part: number) => `color-mix(in srgb, ${NIGHT} ${part}%, transparent)`;
++const mask = (image: string): CSSProperties => ({ maskImage: image, WebkitMaskImage: image, maskComposite: "intersect" });
++
++const PHONE_MASK = mask("linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / .55) 7%, black 14%, black 56%, rgb(0 0 0 / .5) 76%, transparent 96%)");
++const WIDE_MASK = mask(
++  "linear-gradient(to var(--words), transparent 0%, rgb(0 0 0 / .06) 8%, rgb(0 0 0 / .3) 20%, rgb(0 0 0 / .72) 33%, black 48%), linear-gradient(to bottom, transparent 0%, black 11%, black 74%, transparent 98%)",
++);
++
++/** The day's icon, whole: it melts into the page on the side the words are. */
++function Whole({ picture, alt }: { picture: FrontPicture; alt: string }) {
++  return (
++    <>
++      <div className="absolute inset-x-0 top-[44px] -z-10 lg:hidden" style={PHONE_MASK}>
++        {/* eslint-disable-next-line @next/next/no-img-element */}
++        <img src={picture.src} alt={alt} className="block aspect-[4/5] w-full object-cover" style={{ objectPosition: picture.focus }} />
++      </div>
++      <div className="absolute bottom-0 end-0 top-[40px] -z-10 hidden lg:block" style={{ ...WIDE_MASK, aspectRatio: "4 / 5" }}>
++        {/* eslint-disable-next-line @next/next/no-img-element */}
++        <img src={picture.src} alt={alt} className="block h-full w-full object-cover" style={{ objectPosition: picture.focus }} />
++      </div>
++    </>
++  );
++}
++
++/** A smaller picture, at its own size and never enlarged. */
++function Card({ picture, alt }: { picture: FrontPicture; alt: string }) {
++  const small = picture.width < 500;
++  return (
++    // eslint-disable-next-line @next/next/no-img-element
++    <img
++      src={picture.src}
++      alt={alt}
++      className={`block aspect-[4/5] rounded-[22px] object-cover shadow-[0_24px_70px_rgba(0,0,0,0.45)] ${small ? "w-[158px] md:w-[236px]" : "w-[236px] md:w-[400px]"}`}
++      style={{ objectPosition: picture.focus }}
++    />
++  );
++}
++
++/**
++ * The front page's first screen: the Church's day, with its icon filling it.
++ * Behind the icon the same picture, softened, lends the screen its light.
++ */
++export function DayFront() {
++  const { t, locale } = useTranslate();
++  const day = useChurchDay();
++  if (!day) return <section className="-mt-[72px] min-h-[100svh]" />;
++  const front = frontDay(day);
++  const { picture } = front;
++  const date = new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(day.today);
++  const long = front.title.length > 30;
++
++  return (
++    <div>
++    <section data-front-day={picture.dress} data-sans-headings="" className="relative isolate -mt-[72px] flex min-h-[100svh] [--words:right] rtl:[--words:left] flex-col justify-end overflow-hidden bg-night lg:justify-center">
++      {picture ? (
++        <div aria-hidden className="absolute inset-0 -z-20 overflow-hidden">
++          {/* eslint-disable-next-line @next/next/no-img-element */}
++          <img src={picture.src} alt="" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-35 blur-[72px] saturate-[0.7]" />
++        </div>
++      ) : null}
++      {picture?.dress === "whole" ? <Whole picture={picture} alt={front.title} /> : null}
++      {picture ? (
++        <>
++          <div aria-hidden className="absolute inset-0 -z-10 hidden lg:block" style={{ background: `linear-gradient(to var(--words), ${mix(82)} 0%, ${mix(58)} 42%, transparent 66%), linear-gradient(to top, ${NIGHT} 0%, transparent 26%)` }} />
++          <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[120px]" style={{ background: `linear-gradient(to bottom, ${mix(86)} 0%, ${mix(60)} 45%, transparent 100%)` }} />
++        </>
++      ) : null}
++
++      <div className="relative mx-auto w-full max-w-[1240px] px-5 pb-8 md:px-8 md:pb-[104px] lg:flex lg:items-center lg:justify-between lg:pb-0 lg:pt-[72px]">
++        {picture?.dress === "card" ? (
++          <div className="mb-8 lg:order-2 lg:mb-0 lg:me-10">
++            <Card picture={picture} alt={front.title} />
++          </div>
++        ) : null}
++        {/* On a phone the page's own ground rises behind the words, exactly as high as they stand. */}
++        <div className="relative lg:max-w-[620px]">
++          <div aria-hidden className="absolute -inset-x-8 -bottom-[104px] -top-[92px] -z-10 lg:hidden" style={{ background: `linear-gradient(to bottom, transparent 0, ${mix(76)} 78px, ${mix(90)} 150px, ${NIGHT} 250px)` }} />
++          <p className="text-balance font-sans text-[15px] font-medium text-paper/80 md:text-lede">
++            {[date, front.also, t(`calendar.fast.${day.fast.ruleId}.label`)].filter(Boolean).join(" · ")}
++          </p>
++          <p className={`mt-2 text-balance font-sans font-bold text-paper md:mt-4 ${long ? "text-[32px] leading-[1.08] tracking-[-0.028em] md:text-[50px] md:leading-[1.03] lg:text-[56px]" : "text-[38px] leading-[1.04] tracking-[-0.03em] md:text-[64px] md:leading-[1.0] lg:text-[72px]"}`}>
++            <Link href={front.href}>
++              {front.lines ? front.lines.map((line) => <span key={line} className="block">{line}</span>) : front.title}
++            </Link>
++          </p>
++          <h1 className="mt-3 text-pretty text-[19px] leading-[1.35] text-paper/90 md:mt-6 md:text-[26px]" style={{ "--heading-weight": 500 } as CSSProperties}>
++            The whole Orthodox life, in one app.
++          </h1>
++          <PhoneStoreAsk className="mt-6 md:hidden" rating={false} />
++          <div className="mt-10 hidden items-center gap-7 md:flex">
++            <Link href="/prayers/today" className="inline-flex min-h-[56px] items-center justify-center rounded-pill bg-paper px-9 font-sans text-body font-semibold text-on-paper transition-colors hover:bg-paper/90">
++              {t("nav.openPurify")}
++            </Link>
++            <a href="#apps-heading" className="inline-flex min-h-11 items-center font-sans text-body font-medium text-paper/85 transition-colors hover:text-paper">
++              {t("home.apps.eyebrow")}
++            </a>
++          </div>
++        </div>
++      </div>
++    </section>
++    </div>
++  );
++}
+diff --git a/components/marketing/day/Inside.tsx b/components/marketing/day/Inside.tsx
+new file mode 100644
+index 00000000..b211d37e
+--- /dev/null
++++ b/components/marketing/day/Inside.tsx
+@@ -0,0 +1,44 @@
++import Link from "next/link";
++
++import { T } from "@/components/i18n/T";
++
++/**
++ * What is inside, on a computer: the four things Purify holds, each as the
++ * app's own picture of it, and each a door. They were four line drawings.
++ */
++const TILES = [
++  { href: "/prayers", src: "/sections/prayers.v4.jpg", at: "50% 22%", k: "prayer" },
++  { href: "/bible", src: "/covers/saints/john-chrysostom.v1.jpg", at: "50% 0%", k: "fathers" },
++  { href: "/saints", src: "/covers/saints/saint-george.v1.jpg", at: "50% 0%", k: "saints" },
++  { href: "/calendar", src: "/front-draft/nativity.jpg", at: "50% 50%", k: "calendar" },
++] as const;
++
++export function Inside() {
++  return (
++    <section aria-labelledby="inside-title" data-sans-headings="" className="max-md:hidden bg-night px-8 pb-24 pt-28">
++      <div className="mx-auto w-full max-w-[1176px]">
++        <h2 id="inside-title" className="text-[44px] leading-[1.05] tracking-[-0.025em] text-paper">
++          <T k="home.fourPillars" />
++        </h2>
++        <ul className="mt-12 grid grid-cols-4 gap-6">
++          {TILES.map((tile) => (
++            <li key={tile.k}>
++              <Link href={tile.href} className="group block">
++                <span className="relative block aspect-[4/5] overflow-hidden rounded-[22px] bg-night-soft">
++                  {/* eslint-disable-next-line @next/next/no-img-element */}
++                  <img src={tile.src} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none" style={{ objectPosition: tile.at }} />
++                </span>
++                <span className="mt-5 block font-sans text-[19px] font-semibold leading-snug text-paper">
++                  <T k={`home.pillars.${tile.k}.title`} />
++                </span>
++                <span className="mt-1.5 block text-pretty font-sans text-[15px] leading-[1.5] text-paper/70">
++                  <T k={`home.pillars.${tile.k}.body`} />
++                </span>
++              </Link>
++            </li>
++          ))}
++        </ul>
++      </div>
++    </section>
++  );
++}
+diff --git a/components/marketing/phoneHome/PhoneHero.tsx b/components/marketing/phoneHome/PhoneHero.tsx
+index 3ca556fc..0890a84e 100644
+--- a/components/marketing/phoneHome/PhoneHero.tsx
++++ b/components/marketing/phoneHome/PhoneHero.tsx
+@@ -3,7 +3,7 @@
+ import { useRef, type CSSProperties } from "react";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+-import { PhoneFrame, PhoneStoreAsk } from "../storeBits";
++import { PhoneFrame } from "../storeBits";
+ import { useScrollProgress } from "./useScrollProgress";
+ 
+ /** 0 at the top of the page, 1 once three quarters of a screen has gone by. */
+@@ -45,31 +45,10 @@ export function PhoneHero() {
+   };
+ 
+   return (
+-    <section ref={sectionRef} aria-labelledby="phone-hero-title" className="relative overflow-hidden px-5 pb-14 pt-7">
+-      <div
+-        aria-hidden
+-        className="pointer-events-none absolute inset-x-0 top-0 h-[560px]"
+-        style={{
+-          background:
+-            "radial-gradient(120% 75% at 12% 0%, color-mix(in srgb, var(--color-paper) 6%, transparent), transparent 70%)",
+-        }}
+-      />
+-      <div className="relative">
+-        <h1
+-          id="phone-hero-title"
+-          className="text-balance text-[clamp(30px,8.6vw,36px)] leading-[1.08] tracking-[-0.02em] text-paper"
+-        >
+-          {t("home.heroH1")}
+-        </h1>
+-        <p className="mt-4 max-w-[34ch] text-pretty font-sans text-body leading-[1.55] text-paper/72">
+-          {t("home.heroSubtitle")}
+-        </p>
+-        {/* The rating stands once, beside the readers' own words (ReviewRow), its fuller place. */}
+-        <PhoneStoreAsk className="mt-7" rating={false} />
+-      </div>
++    <section ref={sectionRef} aria-label={t("nav.today")} className="relative overflow-hidden px-5 pb-14 pt-2">
+       <div
+         ref={stageRef}
+-        className="relative mx-auto mt-10 w-[min(68vw,270px)]"
++        className="relative mx-auto mt-4 w-[min(68vw,270px)]"
+         style={{ "--p": 0 } as CSSProperties}
+       >
+         <div className="pointer-events-none absolute left-1/2 top-[4%] aspect-square w-[160%] rounded-full" style={light} />
+diff --git a/components/marketing/phoneHome/PhoneHome.tsx b/components/marketing/phoneHome/PhoneHome.tsx
+index c811e4b9..9338980d 100644
+--- a/components/marketing/phoneHome/PhoneHome.tsx
++++ b/components/marketing/phoneHome/PhoneHome.tsx
+@@ -39,7 +39,7 @@ import { ReviewRow } from "./ReviewRow";
+  */
+ export function PhoneHome({ ratings, reviews }: { ratings: StoreRatings; reviews: readonly AppReview[] }) {
+   return (
+-    <div className="md:hidden">
++    <div className="md:hidden" data-sans-headings="">
+       <PhoneHero />
+       <PhonePillars />
+       <ReviewRow ratings={ratings} reviews={reviews} />
+diff --git a/lib/marketing/frontDay.ts b/lib/marketing/frontDay.ts
+new file mode 100644
+index 00000000..64067b02
+--- /dev/null
++++ b/lib/marketing/frontDay.ts
+@@ -0,0 +1,69 @@
++import { liturgicalGreeting } from "@/lib/calendar/orthodox";
++import type { ChurchDay } from "@/lib/calendar/useChurchDay";
++import type { SaintBrief } from "@/lib/saints/brief";
++import { SAINT_HEROES } from "@/lib/saints/heroes";
++import { faceFor } from "@/lib/marketing/frontFaces";
++
++/** A picture of the day. `whole` fills the screen; `card` stands at its own size, never enlarged. */
++export type FrontPicture = { src: string; width: number; height: number; focus: string; dress: "whole" | "card" };
++export type FrontDay = {
++  picture: FrontPicture;
++  /** The largest words: the season's greeting, the feast, or the saint whose icon it is. */
++  title: string;
++  href: string;
++  /** A greeting of two sentences, each on its own line. */
++  lines?: string[];
++  /** The day's saint, in the line above, when the icon is not his. */
++  also?: string;
++};
++
++const icon = (name: string, width: number, height: number, focus = "50% 50%"): FrontPicture => ({ src: `/front-draft/${name}.jpg`, width, height, focus, dress: "whole" });
++
++/** The feasts and seasons that have an icon of their own, by what the calendar already says of the day. */
++const SEASONS: { on: (day: ChurchDay) => boolean; picture: FrontPicture; says: "greeting" | "feast" }[] = [
++  { on: (d) => says(d, "Christ is risen!"), picture: icon("pascha", 938, 1200, "50% 34%"), says: "greeting" },
++  { on: (d) => says(d, "Behold, the Bridegroom"), picture: icon("christ", 1200, 1264, "50% 0%"), says: "greeting" },
++  { on: (d) => says(d, "Open to me") && !lead(d), picture: icon("christ", 1200, 1264, "50% 0%"), says: "greeting" },
++  { on: (d) => is(d, 11, 25), picture: icon("nativity", 1200, 1593, "50% 40%"), says: "greeting" },
++  { on: (d) => is(d, 7, 15), picture: icon("dormition", 1014, 1200, "50% 42%"), says: "feast" },
++];
++
++function linesOf(greeting: string): string[] | undefined {
++  const lines = greeting.split(/(?<=[.!]) (?=[A-Z])/);
++  return lines.length > 1 ? lines : undefined;
++}
++function says(d: ChurchDay, words: string): boolean {
++  return liturgicalGreeting(d.today).startsWith(words);
++}
++function is(d: ChurchDay, month: number, date: number): boolean {
++  return d.today.getUTCMonth() === month && d.today.getUTCDate() === date;
++}
++/** The first saint of the day whose large icon Purify has. */
++function lead(d: ChurchDay): SaintBrief | null {
++  return d.commemorations.map((c) => c.saint).find((s): s is SaintBrief => Boolean(s && SAINT_HEROES[s.slug])) ?? null;
++}
++
++/**
++ * The front page's day. In a feast or a season with an icon of its own, that
++ * icon and the season's own words. On any other day the day's saint: with his
++ * large icon where Purify has one, else with the picture it has, at its own
++ * size. The name on the page is always the one whose icon it is.
++ */
++export function frontDay(day: ChurchDay): FrontDay {
++  const season = SEASONS.find((s) => s.on(day));
++  if (season) {
++    const long = season.says === "greeting" && !is(day, 11, 25) && !says(day, "Christ is risen!");
++    const title = season.says === "greeting" ? liturgicalGreeting(day.today) : (day.headline?.name ?? "");
++    return { picture: season.picture, title, lines: linesOf(title), href: "/calendar", also: long ? day.headline?.name : undefined };
++  }
++  const saint = lead(day);
++  const hero = saint ? SAINT_HEROES[saint.slug] : undefined;
++  if (saint && hero) {
++    return { picture: { src: hero.file, width: hero.width, height: hero.height, focus: "50% 20%", dress: "whole" }, title: saint.name, href: `/saints/${saint.slug}` };
++  }
++  const faced = day.commemorations.map((c) => c.saint).find((s): s is SaintBrief => Boolean(s && faceFor(s)));
++  if (faced) return { picture: faceFor(faced), title: faced.name, href: `/saints/${faced.slug}` };
++  // No picture of anyone the day keeps: Christ's own icon and the greeting of every day, and the
++  // day's saint named in the line above. Never another face under a saint's name.
++  return { picture: icon("christ", 1200, 1264, "50% 0%"), title: liturgicalGreeting(day.today), lines: linesOf(liturgicalGreeting(day.today)), href: "/calendar", also: day.headline?.name };
++}
+diff --git a/lib/marketing/frontFaces.ts b/lib/marketing/frontFaces.ts
+new file mode 100644
+index 00000000..b24fff74
+--- /dev/null
++++ b/lib/marketing/frontFaces.ts
+@@ -0,0 +1,14 @@
++import type { SaintBrief } from "@/lib/saints/brief";
++import { SAINT_FACES } from "@/lib/today/saintFaces";
++import { HERITAGE_STEMS } from "@/lib/marketing/heritagePictures";
++import type { FrontPicture } from "@/lib/marketing/frontDay";
++
++/** The smaller picture Purify has of a saint, shown as a card at its own size. Never one marketing may not use. */
++export function faceFor(saint: SaintBrief): FrontPicture | null {
++  if (SAINT_FACES[saint.slug] !== undefined && !HERITAGE_STEMS.includes(`${saint.slug}.v1`)) {
++    return { src: `/covers/authors/${saint.slug}.v1.jpg`, width: 600, height: 750, focus: `50% ${SAINT_FACES[saint.slug]}%`, dress: "card" };
++  }
++  const url = saint.iconUrl;
++  if (!url || HERITAGE_STEMS.includes(url.slice(url.lastIndexOf("/") + 1).replace(/\.\w+$/, ""))) return null;
++  return { src: url, width: 315, height: 420, focus: "50% 12%", dress: "card" };
++}

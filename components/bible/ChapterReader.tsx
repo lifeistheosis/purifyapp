@@ -219,7 +219,14 @@ export function ChapterReader({
         {candle ? <CandleVeil /> : null}
         {choosing ? <OtOriginalHead /> : null}
         {hebrewShown ? <HebrewHeadNote written={hebrewWritten} /> : null}
+        {/* Run as paragraphs, two verses share a line, and the block that holds
+            the lines sets their order, whatever each verse says of its own
+            words. So it says it: this is the app's English, left to right under
+            Arabic and Urdu too. Until 2026-12-25 it did not, and John 1 ended
+            "And he saith unto things than these." A Bible in another language
+            is not drawn here: its page says its own (DownloadedChapter.tsx). */}
         <div
+          dir={flowable ? "ltr" : undefined}
           className={cn("page-open-words space-y-2", flowable && "reading-flow", candle && "candle-reading")}
           data-flow-default={flowable ? (proseByDefault(book) ? "prose" : "lines") : undefined}
         >

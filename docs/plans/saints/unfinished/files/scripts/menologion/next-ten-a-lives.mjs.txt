@@ -221,46 +221,145 @@ const MACRINA = [
 ];
 
 /*
- * ST. JOHN CLIMACUS. Two short passages, one work.
+ * ST. JOHN CLIMACUS. The Church's two hymns to him for the fourth Sunday of
+ * Great Lent, which is his. Both typed from the page image, as printed.
  *
- * THE LETTER. St. Gregory the Great to "John, Abbot of Mount Sina", Register
- * XI.1, whole, in the English of James Barmby (NPNF II 13, 1898), p. 52. The
- * letter does not call this John Climacus: the edition's first note does ("No
- * doubt the John called Climacus, Scholasticus, and Sinaita"), and the source
- * line says so. It is dated the first of September in the fourth indiction,
- * which is the year 600; most scholars now put the saint's repose near 650
- * (J. Duffy, Dumbarton Oaks Papers 53, 1999, p. 2, note 5), and by that this
- * abbot is another John. Cut from CCEL's volume and read on the page image.
- *
- * THE HYMN. The dismissal hymn of the fourth Sunday of Great Lent, which is
- * his, from The Divine Liturgy of St John Chrysostom: The Greek Text with a
- * Rendering in English (London, 1914), the English page 88, read word for word
- * on the page image, with the Greek beside it. The page names no tone; Tone 8
- * is the Orthodox Church in America's for the same hymn, and the Russian
+ * THE APOLYTIKION. The dismissal hymn of that Sunday in The Divine Liturgy of
+ * St John Chrysostom: The Greek Text with a Rendering in English (London,
+ * 1914), the English page 88, with the Greek beside it. The page names no tone;
+ * Tone 8 is the Orthodox Church in America's for the same hymn, and the Russian
  * Church's. The collect of that Sunday is the Mother of God's, not his.
  *
+ * THE KONTAKION. G. V. Shann, Euchology: A Manual of Prayers of the Holy
+ * Orthodox Church (Kidderminster, 1891), p. 267, under "On the fourth Sunday of
+ * the Fast". Read on CCEL's page image of a facsimile (archive.org's copy is
+ * lent only to members, so it is no scan for the script: `scans` is empty). The
+ * page prints Tone 3; the two Churches' pages have Tone 4, and the title follows
+ * them. The same page has that Sunday's troparion in the Slavonic use (Tone 1,
+ * "Thou, our God-bearing Father John, didst appear as a dweller in the desert"),
+ * not taken.
+ *
  * NOT HERE. His own Ladder: its first English, of 1858, could not be opened
- * anywhere, and the next is of 1959 and still in copyright.
+ * anywhere, and the next is of 1959 and still in copyright. St. Gregory the
+ * Great's letter to an abbot John of Mount Sinai (Register XI.1, of the year
+ * 600), which the edition takes to be to him: most scholars now put the saint's
+ * repose near 650, so it may be to another John, and it waits for a priest.
  */
 const JOHN = [
-  {
-    vol: "npnf213",
-    from: "Gregory to John, Abbot of Mount Sina",
-    scans: ["selectlibraryofn13scha", "selectlibraryofn13schaff", "cu31924092898653"],
-    expect: 3,
-    title: "Register of Epistles XI.1",
-    author: "St. Gregory the Great",
-    citation: "St. Gregory the Great, Register of Epistles XI.1, To John, Abbot, tr. James Barmby (NPNF II 13, 1898), p. 52",
-  },
   typed(
     ["divineliturgyofs0000orth_k2j5"],
     [
       "By the shedding of thy tears, thou hast rendered the barren desert fertile, and by thy deep-drawn sighs, hast increased an hundredfold the fruits of labour. Thou, O holy Father John, art become a torch-bearer enlightening the world by thy wonders. Do thou intercede with Christ, our God, to save our souls.",
     ],
     {
-      title: "Apolytikion of St. John Climacus (Tone 8)",
+      title: "Apolytikion (Tone 8)",
       voice: "liturgical",
       citation: "The Divine Liturgy of St John Chrysostom, Greek and English (London, 1914), p. 88, the Dismissal Hymn of the 4th Sunday of the Fast",
+    },
+  ),
+  typed(
+    [],
+    [
+      "The Lord hath placed thee on the height of true abstinence, like a bright star shining unto the ends of the earth, thee, our Teacher and Father John.",
+    ],
+    {
+      title: "Kontakion (Tone 4)",
+      voice: "liturgical",
+      citation: "G. V. Shann, Euchology (Kidderminster, 1891), p. 267, the Condakion of the fourth Sunday of the Fast",
+    },
+  ),
+];
+
+/*
+ * ST. ANDREW OF CRETE. His own hymns, in the public-domain prose that could be
+ * opened: three printings, each typed from its page images, as printed.
+ *
+ * THE IRMOI OF THE GREAT CANON. G. V. Shann, Euchology: A Manual of Prayers of
+ * the Holy Orthodox Church (Kidderminster, 1891), pp. 267-269, under "On
+ * Thursday of the fifth week". Read on CCEL's page images of a facsimile, and
+ * the same in CCEL's text of those pages (archive.org's copy is lent only to
+ * members, so it is no scan for the script: `scans` is empty). The numerals are
+ * the page's, one for each of the nine odes. LEFT OUT: the Condakion printed
+ * after the sixth ("My soul, my soul, arise!"), which is no irmos.
+ *
+ * THE EIGHTH ODE of the canon's first part, the part sung on Monday of the
+ * first week. H. J. W. Tillyard, Byzantine Music and Hymnography (London,
+ * 1923), p. 22. Read beside the Greek of W. Christ and M. Paranikas, Anthologia
+ * graeca carminum christianorum (Leipzig, 1871), pp. 154-155: he leaves out two
+ * of its stanzas and does not say so, the Jordan parted by Elijah's mantle and
+ * the last, to the Mother of God. The quotation marks that open his paragraphs
+ * are left out. "Elishah", "Gehennah" and "car" are the page's.
+ *
+ * THE FOUR STICHERA OF CHRISTMAS DAY. R. F. Littledale, Offices from the
+ * Service-Books of the Holy Eastern Church (London, 1863), pp. 205-207, "Hymn
+ * of Andrew of Jerusalem", with his note 62 (p. 282): "This is the writer better
+ * known as S. Andrew of Crete." The same four stand under that name in the
+ * Greek of Christ and Paranikas, pp. 97-98. The page sets them in lines, of what
+ * his preface calls "rhythmical prose"; each is one paragraph here, its lines
+ * run on with their capitals, as the app sets verse inside prose. The small
+ * capitals (Christ, God, Lord, Word, Father) are set plain, and the heading
+ * "The same." over the last three is left out. "O living City" has a small o on
+ * the page, and "Thy flesh" a capital.
+ *
+ * NOT HERE. His canon for the Nativity of the Theotokos, in N. Orloff's Ferial
+ * Menaion (London, 1900): archive.org has only a reprint lent to members. The
+ * part of the Great Canon in J. M. Neale's General Introduction, vol. II (1850),
+ * p. 876: only vol. I could be found. Neale's verse of 1862 is not used, since
+ * there is prose.
+ */
+const ANDREW = [
+  typed(
+    [],
+    [
+      "I. A help and protection hath he become to me unto salvation, he is my God, and I will glorify him, my fathers’ God, and I will exalt him; for he hath triumphed gloriously.",
+      "II. Give ear, O ye heavens, and I will speak, and I will sing Christ incarnate of the Virgin.",
+      "See now, see now, that I am he, God, who of old did rain manna in the desert, and draw water from the rock for my people, by mine own right hand and power.",
+      "III. O Lord, stablish my mind on the rock of thy commandments.",
+      "O Lord, stablish my fainting heart on the rock of thy commandments; for thou alone art holy and the Lord.",
+      "IV. The Prophet heard of thine advent, O Lord, and was afraid; for thou didst will to be born of a Virgin, and to appear unto men, and he cried, I have heard the report of thee, and I feared. Glory to thy might, O Lord.",
+      "V. Rising early from the night, I pray thee, O Lover of mankind, to enlighten and instruct me in thy commandments, and to teach me, O Saviour, to do thy will.",
+      "VI. I cried with my whole heart to the merciful God, and he heard me from the depths of hades, and raised my life from corruption.",
+      "VII. We have sinned, we have prevaricated, we have been unrighteous before thee. We have neither loved, neither kept those things that thou hast commanded. Still, reject us not at the last, O God of our fathers.",
+      "VIII. Him that heavenly Hosts glorify, and Cherubim and Seraphim fear, let every spirit and every creature sing, bless and set up for ever.",
+      "IX. The unspeakable birth from a seedless conception of a husbandless mother is an incorruptible fruit; for the birth of God regenerateth nature. Then do all generations right-believingly magnify thee as the divine-bride Mother.",
+    ],
+    {
+      title: "The Great Canon: Irmoi",
+      voice: "saint",
+      citation: "St. Andrew of Crete, The Great Canon, the irmoi (Tone 6), tr. G. V. Shann (Euchology, Kidderminster, 1891), pp. 267-269",
+    },
+  ),
+  typed(
+    ["byzantinemusichy00till", "byzantinemusichy0000hjwt", "byzantinemusichy0000till_z1y0"],
+    [
+      "Him, whom the legions of Heaven glorify, before whom Cherubim and Seraphim quake, let all life and creation praise, bless, and magnify for ever.",
+      "I have sinned, Saviour, have mercy upon me; raise my heart to return unto Thee, receive me penitent, pity me when I cry: I have sinned against Thee, save me: I have transgressed, have mercy upon me.",
+      "The charioteer Elijah, by his merits, mounted of yore upon the car and was borne up to heaven, far above earthly things. Do thou, my soul, imitate his ascent.",
+      "Elishah of old, receiving the mantle of Elijah, gained a double grace from the Lord. But thou, my soul, hast no share in this grace for thine intemperance.",
+      "The Shunammite in bygone days welcomed the righteous one with good intent, O my soul. But thou hast not received stranger nor wayfarer. Therefore in lamentation thou wilt be cast out from the bridegroom’s feast.",
+      "My wretched soul, thou hast imitated at all times the disposition of Gehazi. Put off such greed, even in old age renounce thy sins and flee from the fire of Gehennah.",
+      "Father, who art from everlasting with the Son, Blessed Comforter, Spirit Divine, Begetter of the Word of God, Word of the eternal Father, Spirit living and creating, Trinity in Unity, have mercy upon me.",
+    ],
+    {
+      title: "The Great Canon: Ode 8",
+      voice: "saint",
+      // The page has "I have sinned"; all three scans read the opening mark and the I as a T.
+      ocr: [["I", "i have sinned saviour"]],
+      citation: "St. Andrew of Crete, The Great Canon, Ode 8 of its first part, tr. H. J. W. Tillyard (Byzantine Music and Hymnography, London: The Faith Press, 1923), p. 22",
+    },
+  ),
+  typed(
+    ["officesfromserv00unkngoog", "officesfromserv00churgoog"],
+    [
+      "Exult, ye Just, ye Heavens, rejoice, Ye mountains, bound, for Christ is born. The Virgin sits, and like the Cherubim She beareth in her bosom God, The Word Incarnate. The Shepherds glorify the Child, The Magi bring gifts to their Lord, The Angels chant in song: “Glory to Thee, O uncontained God!”",
+      "The Father willed it, and the Word Did flesh become, The Virgin bore the God Who put on Man. The Star reveals, the Magi worship Him, The Shepherds wonder, and Creation joys.",
+      "O Maiden, God’s own Mother, Who hast the Saviour borne, Thou hast reversed the ancient curse of Eve. For thou hast been a Mother, As was the Father’s will, Bearing in thy bosom God, the Incarnate Word. The mystery is past searching out, We glorify it all by faith alone, Crying with thee and saying: “Glory to Thee, Inexplicable Lord!”",
+      "O come and let us sing The Mother of the Saviour, who is still After His birth a Maid; Rejoice, o living City of our King And God, where Christ was laid, And wrought salvation for us from all ill. With Gabriel in hymns we greet thee, And with the Shepherds magnify, Crying: “God’s Mother, we intreat thee, Intercede with Him on high, Who took Thy flesh, that our souls may be saved.”",
+    ],
+    {
+      title: "The Nativity of Christ",
+      voice: "saint",
+      citation: "St. Andrew of Crete, Stichera at the Praises of Christmas Day (Tone 4), tr. R. F. Littledale (Offices from the Service-Books of the Holy Eastern Church, London: Williams and Norgate, 1863), pp. 205-207",
     },
   ),
 ];
@@ -280,14 +379,26 @@ export const LIVES = [
   },
   {
     saint: "john-climacus",
-    slug: "letter-to-the-abbot-of-sinai",
-    title: "A Letter to the Abbot of Sinai",
-    subtitle: "From St. Gregory the Great, with the Church's hymn to St. John",
-    originalLanguage: "la",
+    slug: "hymns-to-john-climacus",
+    title: "Hymns to St. John Climacus",
+    subtitle: "For the fourth Sunday of Great Lent",
+    originalLanguage: "grc",
     source:
-      "St. Gregory the Great, Register of Epistles, Book XI, Epistle 1, whole, tr. James Barmby (A Select Library of Nicene and Post-Nicene Fathers, Second Series, Vol. XIII, New York: Christian Literature Company, 1898), public domain. The letter is to John, abbot of Mount Sinai, and is of the year 600; it is the edition's own note that takes him for St. John Climacus. Most scholars now put the saint's repose near the year 650, and by that reckoning this abbot was another John. CCEL's transcription of the volume read word for word against archive.org's scans of the same printing and on the page image; where they differ, the printed page is followed. The edition's footnotes and their marks are left out. The apolytikion is the dismissal hymn of the fourth Sunday of Great Lent, in the public-domain English of The Divine Liturgy of St John Chrysostom: The Greek Text with a Rendering in English (London: Williams & Norgate, 1914), read on the page image.",
+      "The apolytikion in the public-domain English of The Divine Liturgy of St John Chrysostom: The Greek Text with a Rendering in English (London: Williams & Norgate, 1914); the kontakion in that of G. V. Shann, Euchology: A Manual of Prayers of the Holy Orthodox Church (Kidderminster, 1891). Both are typed from the page image, as printed. The book of 1914 names no tone, and Shann's prints Tone 3 over the kontakion; the tones given here are the Orthodox Church in America's for these two hymns.",
     method:
-      "The letter is cut from CCEL's NPNF II 13 and compared with three scans of the 1898 printing, then read whole on the page image (selectlibraryofn13scha, n67, printed page 52). The hymn was typed from the page image of archive.org's one scan of the 1914 book (divineliturgyofs0000orth_k2j5, n184, the English page 88), with the Greek of the facing page (n183) read beside it.",
+      "Typed from the page images. The apolytikion: archive.org's one scan of the 1914 book (divineliturgyofs0000orth_k2j5, n184, the English page 88), with the Greek of the facing page (n183) read beside it. The kontakion: the page image CCEL shows of a facsimile of the 1891 book (ccel.org/ccel/shann/euchology, page 267), compared with CCEL's own text of that page, which has the same words; no open scan of it stands on archive.org, so the script compares the first hymn only.",
     passages: JOHN,
+  },
+  {
+    saint: "andrew-of-crete",
+    slug: "great-canon-and-other-hymns",
+    title: "From the Great Canon and Other Hymns",
+    subtitle: "For Great Lent and the Nativity of Christ",
+    originalLanguage: "grc",
+    source:
+      "Three public-domain printings, each typed from its page images, as printed. The irmoi of the Great Canon: G. V. Shann, Euchology: A Manual of Prayers of the Holy Orthodox Church (Kidderminster, 1891), where the numerals stand for the canon's nine odes; the kontakion printed after the sixth is left out. The eighth ode of the canon's first part, which is sung on Monday of the first week of Great Lent: H. J. W. Tillyard, Byzantine Music and Hymnography (London: The Faith Press, 1923); his English passes over two stanzas of the Greek, one on the Jordan parted by Elijah's mantle and the last, to the Mother of God. The four stichera at the Praises of Christmas Day: R. F. Littledale, Offices from the Service-Books of the Holy Eastern Church (London: Williams and Norgate, 1863), which gives them, as the Greek does, under the name Andrew of Jerusalem, and says in a note that he is St. Andrew of Crete; the lines of each hymn are run on here, with their capitals.",
+    method:
+      "Typed from the page images. The irmoi: the images CCEL shows of a facsimile of the 1891 book (ccel.org/ccel/shann/euchology, pages 267 to 269), compared with CCEL's own text of those pages, which has the same words; no open scan of it stands on archive.org, so the script compares the other two only. The eighth ode: page 22 (byzantinemusichy00till, n33), compared with three scans of the printing and read beside the Greek in W. Christ and M. Paranikas, Anthologia graeca carminum christianorum (Leipzig, 1871), pages 154 and 155 (anthologiagraeca00chri). The stichera: pages 205 to 207 (officesfromserv00unkngoog, n223 to n225), compared with that scan and with the scan of a facsimile of the same printing; the Greek of the same four is on pages 83 and 84 of the book, and on pages 97 and 98 of the Anthologia.",
+    passages: ANDREW,
   },
 ];

@@ -56,8 +56,9 @@ The Saints page's coming week stood **a day late for every reader east of Greenw
 - **On `main` with the patch:** typecheck, lint, the apps' check (`scripts/apps-compat.mjs`) and the website's build pass. The whole unit suite passes but for one test that fails there without the patch too (`androidOptimization.test.ts`, on a fresh machine).
 - **On the branch:** typecheck, lint, and the tests of every part that asks the calendar.
 - **In a browser, both copies:** December 27 on the New calendar and January 10 on the Old, at 360, 390 and 1280 wide; the longer heading in German, Greek, Russian and Arabic too. Nothing runs off the screen.
+- **In the app's own export** (2026-12-26), opened as the app: on December 27, New calendar, in New York and in Sydney, Today leads with St. Stephen and the calendar names the three; on January 10, Old calendar, in Belgrade, the three lead Today. December 26 and 28 do not name them.
 
-Not checked: the app's own Today on the two days, until 2.1's export is cut. On the website the three stand in the calendar; its Today page names no saint.
+On the website the three stand in the calendar; its Today page names no saint.
 
 ## Noticed, not changed
 

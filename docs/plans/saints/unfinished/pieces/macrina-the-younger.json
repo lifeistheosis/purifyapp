@@ -27,13 +27,7 @@
   "entries": [{ "work": "life-of-macrina", "by": "gregory-of-nyssa", "about": "macrina-the-younger", "form": "life", "scope": "complete" }],
   "links": {
     "history": [],
-    "disciples": [
-      {
-        "slug": "basil-the-great",
-        "relation": "Her brother, drawn by her to the ascetic life",
-        "blurb": "When he came home from his long studies, proud of his skill as a speaker, she took him in hand, and he gave up fame and property for a life of work with his own hands (St. Gregory of Nyssa, The Life of St. Macrina, 1916)."
-      }
-    ],
+    "disciples": [],
     "namedIn": [
       "lib/saints/saints.ts:851 (St. Basil the Great, life: \"his sister Macrina the Younger\")",
       "lib/saints/saints.ts:1779 (St. Gregory of Nyssa, short bio: \"brother of St. Basil and St. Macrina\")",
@@ -107,5 +101,5 @@
     "The girl healed of a disease of the eye: St. Gregory had it from the child's father, a soldier (pp. 73-77); oca.org says the sisters of the monastery told him. The entry says nothing of it."
   ],
   "clergy": [],
-  "notes": "The Life is whole and stands on her page only. If it should stand on St. Gregory of Nyssa's page too, as Jerome's Life of Paul does on both, copy the file and give her row sameAs. No second scan of the 1916 printing is on archive.org (five searches), so the second witness is Fordham's transcription, used for the comparison alone. The translator says (pp. 11-12) that in a few places he left out a synonym that adds nothing to the sense and recast a sentence with some freedom; nothing else is left out. He died in 1968: free by the house's rule (printed before 1931), as his Palladius already in the app. The link to St. Basil under disciples is his own brother's word for it (p. 28); leave it out if \"Disciples and successors\" is too strong for a brother. St. Peter of Sebaste has no page and is not on the app's calendar at January 9. Seen in passing, not mine to change: lib/saints/saints.ts:1781 says St. Gregory \"was the youngest of the brothers\", but he himself writes that Peter was \"the latest born of the family\" (Life of St. Macrina, pp. 36-37); and lib/saints/saints.ts:851 says the family \"gave five saints\" and then names six."
+  "notes": "The Life is whole and stands on her page only. If it should stand on St. Gregory of Nyssa's page too, as Jerome's Life of Paul does on both, copy the file and give her row sameAs. No second scan of the 1916 printing is on archive.org (five searches), so the second witness is Fordham's transcription, used for the comparison alone. The translator says (pp. 11-12) that in a few places he left out a synonym that adds nothing to the sense and recast a sentence with some freedom; nothing else is left out. He died in 1968: free by the house's rule (printed before 1931), as his Palladius already in the app. St. Peter of Sebaste has no page and is not on the app's calendar at January 9. Seen in passing, not mine to change: lib/saints/saints.ts:1781 says St. Gregory \"was the youngest of the brothers\", but he himself writes that Peter was \"the latest born of the family\" (Life of St. Macrina, pp. 36-37); and lib/saints/saints.ts:851 says the family \"gave five saints\" and then names six."
 }

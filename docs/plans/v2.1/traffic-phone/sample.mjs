@@ -4,7 +4,7 @@
 //
 //   answer(url, { state }) gives { status, body }, or null for an address the page should not have asked.
 //   state: "" (all answered), "unread" (every read of Traffic's fails), "empty" (no one here, no visits),
-//          "waiting" (one ticket is open, so the strip above every page has something to say).
+//          "waiting" (one ticket is open and one service does not answer, so the strip above every page speaks).
 
 const DAY = 86_400_000;
 const MIN = 60_000;
@@ -153,14 +153,14 @@ const sessions = () =>
   }));
 
 // ── The rest of the panel: quiet, so nothing but Traffic is on the picture ───────────────────────────────────────
-const probe = (service) => ({ service, status: "ok", detail: "", latencyMs: 40 });
+const probe = (service, status = "ok") => ({ service, status, detail: status === "ok" ? "" : "no answer in 10 seconds", latencyMs: 40 });
 
 export function answer(url, { state = "" } = {}) {
   const u = new URL(url);
   const q = u.searchParams;
   const ok = (body) => ({ status: 200, body });
   const down = { status: 502, body: { error: "Could not be read." } };
-  const traffic = /^\/api\/admin\/(stats|traffic|totals|sources|traffic\/map)$/.test(u.pathname);
+  const traffic = /^\/api\/admin\/(stats|traffic|totals|sources|audience|traffic\/map)$/.test(u.pathname);
   if (traffic && state === "unread") return down;
   const none = state === "empty";
   switch (u.pathname) {
@@ -182,7 +182,7 @@ export function answer(url, { state = "" } = {}) {
       return ok({ range, days: n, latest, points: none ? p.map((d) => ({ ...d, visitors: 0, views: 0, signups: 0 })) : p, generatedAt: at(0) });
     }
     case "/api/admin/totals":
-      return ok({ lifetimeVisitors: 123456, lifetimePageviews: 654321, lifetimeSignups: 4321, oldestSessionAt: "2026-05-21T00:00:00Z" });
+      return ok({ lifetimeVisitors: 123456, lifetimePageviews: 654321, lifetimeSignups: 4321, oldestSessionAt: "2026-01-01T00:00:00Z" });
     case "/api/admin/sources": {
       const whole = none ? 0 : inAll(q.get("range"));
       const tally = (rows, of) => {
@@ -212,9 +212,11 @@ export function answer(url, { state = "" } = {}) {
       // A few visits have no country, as on the live site.
       const unplaced = Math.round(whole * 0.003);
       const each = grow(COUNTRIES.map((c) => c[2]), whole - unplaced);
-      const countries = none ? [] : COUNTRIES.map(([key, name, , places], i) => place(key, name, each[i], places));
       const inside = q.get("in");
       const states = none ? [] : grow(STATES.map((s) => s[1]), Math.round(each[0] * 0.86));
+      const countries = none ? [] : COUNTRIES.map(([key, name, , places], i) => place(key, name, each[i], places));
+      // The states said on the country's card are the ones its own map counts.
+      if (countries.length) countries[0].places = STATES.slice(0, 3).map(([name], i) => ({ name, count: states[i] }));
       return ok({
         range: q.get("range"),
         total: whole,
@@ -227,10 +229,57 @@ export function answer(url, { state = "" } = {}) {
         generatedAt: at(0),
       });
     }
+    case "/api/admin/audience": {
+      const whole = none ? 0 : inAll("30d");
+      const part = (rows) => (none ? [] : rows.map(([name, k]) => [name, Math.round(whole * k)]));
+      return ok({
+        windowDays: 30,
+        total: whole,
+        countries: [],
+        languages: part([["en", 0.71], ["ro", 0.07], ["el", 0.06], ["sr", 0.04], ["es", 0.03], ["pt", 0.03], ["de", 0.02], ["ru", 0.02]]).map(([code, count]) => ({ code, count })),
+        browsers: part([["Chrome", 0.52], ["Safari", 0.31], ["Samsung Internet", 0.07], ["Firefox", 0.05], ["Edge", 0.05]]).map(([name, count]) => ({ name, count })),
+        devices: { mobile: Math.round(whole * 0.77), desktop: Math.round(whole * 0.23), unknown: 0 },
+        regions: part([["Texas", 0.043], ["California", 0.04], ["England", 0.039], ["Ontario", 0.032], ["Bucuresti", 0.029], ["Florida", 0.028], ["New York", 0.027], ["Attica", 0.025], ["Ohio", 0.022], ["Victoria", 0.02]]).map(([region, count], i) => ({ region, country: ["US", "US", "GB", "CA", "RO", "US", "US", "GR", "US", "AU"][i], count })),
+        partial: null,
+        generatedAt: at(0),
+      });
+    }
+    case "/api/admin/onboarding": {
+      const back = (share, of) => ({ count: Math.round(of * share), of, byBackground: { orthodox: 60, none: 20 }, byDoor: {}, byRoad: { practicing: 40, protestant: 20, catholic: 12 }, byIntent: { prayer: 44, fathers: 20, gospels: 16 }, ofBy: { road: { practicing: 150, protestant: 80, catholic: 50, seeker: 12 }, intent: { prayer: 140, fathers: 70, gospels: 60 } } });
+      return ok({
+        absent: false, truncated: false, days: 30, steps: {}, began: 600, skippedAt: { intent: 40, account: 30, background: 20 }, skipped: 90, finished: 480,
+        answers: { background: { orthodox: 210, protestant: 96, none: 80, catholic: 64, "prefer-not": 30 }, level: {}, role: {}, intent: { prayer: 260, fathers: 190, gospels: 170, saints: 150, beliefs: 120, history: 90, feasts: 80, liturgy: 70 } },
+        picks: { first: { prayer: 160, fathers: 90, gospels: 80, saints: 60 }, places: {} },
+        finishedBy: { background: {}, level: {}, intent: { prayer: 160, fathers: 90, gospels: 80, saints: 60 }, platform: {}, door: { "tiktok-bio": 24 }, route: {}, account: {}, road: { practicing: 180, protestant: 90, none: 80, catholic: 60, seeker: 40 } },
+        dayOne: {}, returned: { 2: back(0.4, 420), 7: back(0.3, 400), 30: back(0.2, 300) },
+        weeks: ["2026-11-23", "2026-11-30", "2026-12-07", "2026-12-14", "2026-12-21"].map((week, i) => ({ week, finished: [84, 96, 108, 120, 72][i], byBackground: {} })),
+        sentences: [],
+      });
+    }
+    case "/api/admin/ab":
+      return ok({ absent: false, tests: [] });
+    case "/api/admin/screens": {
+      const screens = [["today", 3200, 900, 40], ["bible-chapter", 2400, 700, 180], ["saint", 1200, 400, 90], ["prayers", 1000, 150, 30], ["chants", 600, 120, 60]].map(([screen, views, exits, medianSeconds]) => ({ screen, views, exits, wentOn: views - exits, medianSeconds, next: [{ screen: "today", count: Math.round(views * 0.3) }] }));
+      const place = { views: { views: 8400, visits: 2270, exits: 2270, open: 12, medianSeconds: 60, screens }, events: { closes: 900, closedOn: [{ screen: "today", count: 400 }, { screen: "bible-chapter", count: 300 }, { screen: "saint", count: 200 }], spans: { "under-10s": 200, "10s-1m": 400, "1m-5m": 200, "over-5m": 100 }, firstOpens: 500, cameBack: { 1: { count: 200, of: 480 }, 7: { count: 120, of: 400 }, 30: { count: 50, of: 250 } } } };
+      return ok({ absent: false, days: 30, countedAt: at(4), pageviews: { rows: 8400, cutAt: null }, events: { absent: false, rows: 1200, truncated: false }, where: { all: place, apps: place, web: place } });
+    }
+    case "/api/admin/engagement": {
+      const page = (path, views, visitors) => ({ path, views, visitors, viewsPerVisitor: Math.round((views / visitors) * 10) / 10 });
+      const pages = [page("/", 3200, 2400), page("/bible/john/1", 900, 600), page("/saints", 800, 500), page("/prayers", 700, 350), page("/saints/basil-the-great", 300, 200)];
+      return ok({ range: q.get("range"), days: 30, totals: { totalViews: 8400, visitors: 2800, avgPagesPerVisitor: 3, returningSessions: 700, returnRate: 25 }, sections: [["home", 3200, 2400], ["bible", 2400, 900], ["saints", 1600, 700], ["prayers", 1200, 400]].map(([section, views, visitors]) => ({ section, views, visitors, viewsPerVisitor: Math.round((views / visitors) * 10) / 10 })), topPages: pages, revisited: pages.slice(1), partial: null });
+    }
+    case "/api/admin/in-use":
+      return ok({
+        absent: false, truncated: false, days: 30,
+        bibles: [{ translation: "kjv", downloads: 60 }, { translation: "web", downloads: 40 }],
+        plans: [{ plan: "psalter", begun: 48, finished: 6 }, { plan: "gospels", begun: 36, finished: 9 }, { plan: "nativity", begun: 24, finished: 12 }],
+        journal: { written: 90, shared: 6 },
+        versions: [{ version: "2.0", deviceDays: 1800, share: 0.75 }, { version: "1.9", deviceDays: 480, share: 0.2 }, { version: "1.8", deviceDays: 120, share: 0.05 }],
+      });
     case "/api/admin/overview":
       return ok({ ordersPending: 0, ordersPendingStale: 0, ordersPendingUnchecked: 0, pendingNewestStaleAt: null, lastWebhookAt: at(30), lastWebhookLogReadable: true, lastWebhookLogMissing: false, lastReconcileAt: null, revenueTodayCents: 0, revenueSeries: [], revenueSource: "stripe", storePlus: null, ordersDegraded: false, paidPlus: 0, paidPro: 0 });
     case "/api/admin/health":
-      return ok({ probes: [probe(q.get("scope") === "outbound" ? "API.Bible (licensed Scripture)" : "Supabase Postgres")], generatedAt: at(0) });
+      return ok({ probes: [q.get("scope") === "outbound" ? probe("API.Bible (licensed Scripture)", state === "waiting" ? "fail" : "ok") : probe("Supabase Postgres")], generatedAt: at(0) });
     case "/api/admin/support":
       return ok({ open: state === "waiting" ? 1 : 0 });
     case "/api/admin/verification":
@@ -242,7 +291,7 @@ export function answer(url, { state = "" } = {}) {
     case "/api/admin/api-limits":
       return ok({ monthlyCalls: 1, mau: { ceiling: 1 } });
     case "/api/admin/timeline":
-      return ok({ now: at(0), from: at(7 * 24 * 60), more: false, line: null, events: [], readers: { times: [] }, unread: [], full: [] });
+      return ok({ now: at(0), from: at(7 * 24 * 60), more: false, line: state === "news" ? { at: at(60), basis: "use" } : null, events: state === "news" ? [9, 18, 27].map((m) => ({ id: `sample-${m}`, at: at(m), kind: "readers", title: "A new reader", detail: "", tab: "users" })) : [], readers: { times: [] }, unread: [], full: [] });
     case "/api/admin/usage":
       return ok({ ok: true });
     default:
