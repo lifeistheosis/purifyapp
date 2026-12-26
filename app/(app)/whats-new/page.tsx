@@ -8,7 +8,7 @@ import { ReleaseBoard } from "@/components/whats-new/ReleaseBoard";
 import { ReleaseDetails } from "@/components/whats-new/ReleaseDetails";
 import { TakeTheTour } from "@/components/whats-new/TakeTheTour";
 import { WhatsNewSeen } from "@/components/whats-new/WhatsNewSeen";
-import { RELEASE_HIGHLIGHTS } from "@/lib/whatsNew/highlights";
+import { RELEASE_HIGHLIGHTS, headlineKey } from "@/lib/whatsNew/highlights";
 import { getPatchNotes } from "@/lib/whatsNew/notes";
 import { rowPictures } from "@/lib/whatsNew/rowPictures";
 import { boardOf } from "@/lib/whatsNew/updateHierarchy";
@@ -41,6 +41,7 @@ async function WhatsNewContent() {
   // The release the page tells of is its newest note's: until this version's day, the one before it (lib/whatsNew/opens.ts).
   const release = featureRelease(newest?.version ?? RELEASE_HIGHLIGHTS.version);
   const banner = bannerOf(release);
+  const headline = headlineKey(release);
 
   return (
     <section data-sans-headings="" className="bg-night px-5 pb-16 pt-6 md:px-8 md:py-20">
@@ -58,8 +59,8 @@ async function WhatsNewContent() {
               <T k="whatsnew.isHere" replacements={{ name: "Purify " + release }} />
             </h1>
             <p className="mt-1.5 max-w-[34ch] text-balance font-sans text-ui leading-[1.45] text-paper/65 md:text-body">
-              {release === RELEASE_HIGHLIGHTS.version ? (
-                <T k={RELEASE_HIGHLIGHTS.title} />
+              {headline ? (
+                <T k={headline} />
               ) : (
                 <span lang="en" dir="ltr">
                   {newest?.kind}

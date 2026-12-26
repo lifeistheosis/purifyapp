@@ -156,7 +156,7 @@ index c9d29bb3..52719f26 100644
      return (
 diff --git a/components/theology/SideBySide.tsx b/components/theology/SideBySide.tsx
 new file mode 100644
-index 00000000..c9dd2823
+index 00000000..3a326f8f
 --- /dev/null
 +++ b/components/theology/SideBySide.tsx
 @@ -0,0 +1,172 @@
@@ -280,15 +280,15 @@ index 00000000..c9dd2823
 +
 +      <section className="mt-12 md:mt-16">
 +        <h2 className="text-title-sm leading-tight text-paper md:text-title">{t("study.apologetics.goDeeper")}</h2>
-+        {/* One list on a phone; three cards in a row where there is room. */}
-+        <ul className={cn(INDEX_LIST_LOOK, "mt-4 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent")}>
++        {/* One list on a phone and a tablet; three cards in a row where the longest word has room. */}
++        <ul className={cn(INDEX_LIST_LOOK, "mt-4 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent")}>
 +          {page.doors.map((door, k) => (
-+            <li key={door.href} className={cn(k && "border-t border-paper/[0.06]", "md:overflow-hidden md:rounded-2xl md:border md:border-paper/10 md:bg-paper/[0.03]")}>
-+              <Link href={door.href} className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors active:bg-paper/[0.04]">
++            <li key={door.href} className={cn(k && "border-t border-paper/[0.06]", "lg:overflow-hidden lg:rounded-2xl lg:border lg:border-paper/10 lg:bg-paper/[0.03]")}>
++              <Link href={door.href} className="flex h-full min-h-14 items-center gap-3 px-4 py-3 transition-colors active:bg-paper/[0.04]">
 +                <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-paper/[0.06] ring-1 ring-inset ring-paper/10">
 +                  <Image src={door.picture} alt="" fill sizes="48px" className="object-cover" />
 +                </span>
-+                <span className="min-w-0 flex-1 text-balance text-body font-semibold leading-snug text-paper">
++                <span className="min-w-0 flex-1 text-balance break-words text-body font-semibold leading-snug text-paper">
 +                  {door.titleKey ? t(door.titleKey) : <span {...EN}>{door.title}</span>}
 +                </span>
 +                <ChevronRight size={18} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
@@ -334,7 +334,7 @@ index 00000000..c9dd2823
 +}
 diff --git a/data/side-by-side/the-pope.json b/data/side-by-side/the-pope.json
 new file mode 100644
-index 00000000..ab56dd7c
+index 00000000..fe20c1f3
 --- /dev/null
 +++ b/data/side-by-side/the-pope.json
 @@ -0,0 +1,210 @@
@@ -343,8 +343,8 @@ index 00000000..ab56dd7c
 +  "beside": "catholic",
 +  "name": "The Pope",
 +  "question": "Do Orthodox Christians believe in the Pope?",
-+  "answer": "Not as Catholics do. For a thousand years East and West were one Church, and the Pope, the bishop of Rome, was first among its bishops.",
-+  "description": "What the Orthodox and Catholics both hold about the Pope of Rome, and where they differ: each side in its own words, from its own councils and catechisms.",
++  "answer": "Not as Catholics do. For about a thousand years East and West were one Church, and the Pope, the bishop of Rome, was first among its bishops.",
++  "description": "What Orthodox and Catholics both hold about the Pope, and where they differ: each side in its own words, from its own books.",
 +  "shared": {
 +    "say": "Both honor these popes as saints",
 +    "saints": [
@@ -367,7 +367,7 @@ index 00000000..ab56dd7c
 +    ]
 +  },
 +  "parting": {
-+    "say": "They differ on what “first” means",
++    "say": "Today they differ on what “first” means",
 +    "orthodox": {
 +      "quote": "first among equals",
 +      "who": "1895 · Church of Constantinople"
@@ -390,7 +390,7 @@ index 00000000..ab56dd7c
 +        }
 +      },
 +      "orthodox": {
-+        "quote": "Wherefore the Church, as the Body of Christ, can have no other Head than Jesus Christ. The Church being to abide through all generations of time needs also an ever-abiding Head; and such is Jesus Christ alone.",
++        "quote": "Wherefore the Church, as the Body of Christ, can have no other Head than Jesus Christ. The Church being to abide through all generations of time needs also an ever-abiding Head; and such is Jesus Christ alone. Wherefore also, the Apostles take no higher title than that of ministers of the Church.",
 +        "bright": [
 +          "no other Head than Jesus Christ"
 +        ],
@@ -404,7 +404,7 @@ index 00000000..ab56dd7c
 +        }
 +      },
 +      "beside": {
-+        "quote": "The Church has but one ruler and one governor, the invisible one, Christ, whom the eternal Father hath made head over all the Church, which is his body; the visible one, the Pope…",
++        "quote": "The Church has but one ruler and one governor, the invisible one, Christ, whom the eternal Father hath made head over all the Church, which is his body; the visible one, the Pope, who, as legitimate successor of Peter, the Prince of the Apostles, fills the Apostolic chair.",
 +        "bright": [
 +          "the invisible one, Christ",
 +          "the visible one, the Pope"
@@ -431,21 +431,21 @@ index 00000000..ab56dd7c
 +        }
 +      },
 +      "orthodox": {
-+        "quote": "…Peter’s true confession concerning the Lord, that ‘He is Christ, the Son of the living God.’ Upon this confession and faith the saving preaching of the Gospel by all the apostles and their successors rests unshaken.",
++        "quote": "…the fundamental and unshaken rock upon which the Lord has built His own Church, against which the gates of hell shall not prevail, being understood metaphorically of Peter’s true confession concerning the Lord, that ‘He is Christ, the Son of the living God.’ Upon this confession and faith the saving preaching of the Gospel by all the apostles and their successors rests unshaken.",
 +        "bright": [
 +          "Peter’s true confession"
 +        ],
 +        "cite": {
 +          "kind": "text",
 +          "author": "Church of Constantinople, 1895",
-+          "work": "Answer to Pope Leo XIII",
++          "work": "Answer to the Papal Encyclical on Union",
 +          "place": "p. 39",
 +          "edition": "ed. Metallinos (1896)",
 +          "scan": "https://archive.org/details/answerofgreatchu0000eust/page/39/mode/1up"
 +        }
 +      },
 +      "beside": {
-+        "quote": "…by the will and command of God the Church rests upon St. Peter, just as a building rests on its foundation. … It is consequently the office of St. Peter to support the Church, and to guard it in all its strength and indestructible unity.",
++        "quote": "From this text it is clear that by the will and command of God the Church rests upon St. Peter, just as a building rests on its foundation. Now the proper nature of a foundation is to be a principle of cohesion for the various parts of the building. It must be the necessary conditions of stability and strength. Remove it and the whole building falls. It is consequently the office of St. Peter to support the Church, and to guard it in all its strength and indestructible unity.",
 +        "bright": [
 +          "the Church rests upon St. Peter"
 +        ],
@@ -462,7 +462,7 @@ index 00000000..ab56dd7c
 +    {
 +      "question": "What does it mean to be first?",
 +      "both": {
-+        "quote": "For my honour is the honour of the universal Church: my honour is the solid vigour of my brethren.",
++        "quote": "For my honour is the honour of the universal Church: my honour is the solid vigour of my brethren. Then am I truly honoured when the honour due to all and each is not denied them.",
 +        "cite": {
 +          "kind": "text",
 +          "author": "Pope St. Gregory the Great",
@@ -480,14 +480,14 @@ index 00000000..ab56dd7c
 +        "cite": {
 +          "kind": "text",
 +          "author": "Church of Constantinople, 1895",
-+          "work": "Answer to Pope Leo XIII",
++          "work": "Answer to the Papal Encyclical on Union",
 +          "place": "p. 41",
 +          "edition": "ed. Metallinos (1896)",
 +          "scan": "https://archive.org/details/answerofgreatchu0000eust/page/41/mode/1up"
 +        }
 +      },
 +      "beside": {
-+        "quote": "…the Holy Apostolic See and the Roman Pontiff possesses the primacy over the whole world, and that the Roman Pontiff is the successor of Blessed Peter, Prince of the Apostles, and is true Vicar of Christ, and Head of the whole Church…",
++        "quote": "…that the Roman Pontiff is the successor of Blessed Peter, Prince of the Apostles, and is true Vicar of Christ, and Head of the whole Church, and Father and Teacher of all Christians; and that full power was given to him in Blessed Peter to rule, feed, and govern the Universal Church by Jesus Christ our Lord…",
 +        "bright": [
 +          "Head of the whole Church"
 +        ],
@@ -495,14 +495,14 @@ index 00000000..ab56dd7c
 +          "kind": "text",
 +          "author": "First Vatican Council, 1870",
 +          "work": "Pastor Aeternus",
-+          "place": "Chapter III, p. 234",
++          "place": "Chapter III, renewing the Council of Florence, p. 234",
 +          "edition": "in Manning (1871)",
 +          "scan": "https://archive.org/details/thevaticancounci00mannuoft/page/234/mode/1up"
 +        }
 +      }
 +    },
 +    {
-+      "question": "How is the Church kept in the truth?",
++      "question": "Who has the last word?",
 +      "both": {
 +        "quote": "Howbeit when he, the Spirit of truth, is come, he will guide you into all truth…",
 +        "cite": {
@@ -513,23 +513,23 @@ index 00000000..ab56dd7c
 +        }
 +      },
 +      "orthodox": {
-+        "quote": "…the Church is taught indeed by the Life-giving Spirit, but through the medium of the holy Fathers and Doctors (whose rule is acknowledged to be the Holy and Œcumenical Synods; for we shall not cease to say this ten thousand times)…",
++        "quote": "Each particular self-governing Church, both in the East and West, was totally independent and self-administered in the times of the seven Oecumenical Councils. And just as the bishops of the self-governing Churches of the East, so also those of Africa, Spain, Gaul, Germany, and Britain managed the affairs of their own Churches, each by their local synods, the Bishop of Rome having no right to interfere, and he himself also was equally subject and obedient to the decrees of synods. But on important questions which needed the sanction of the universal Church an appeal was made to an Oecumenical Council, which alone was and is the supreme tribunal in the universal Church.",
 +        "bright": [
-+          "the Holy and Œcumenical Synods"
++          "an Oecumenical Council"
 +        ],
 +        "cite": {
 +          "kind": "text",
-+          "author": "Synod of Jerusalem, 1672",
-+          "work": "Decree XII",
-+          "place": "p. 131",
-+          "edition": "tr. Robertson (1899)",
-+          "scan": "https://archive.org/details/actsdecreesofsyn00orth/page/131/mode/1up"
++          "author": "Church of Constantinople, 1895",
++          "work": "Answer to the Papal Encyclical on Union",
++          "place": "p. 43",
++          "edition": "ed. Metallinos (1896)",
++          "scan": "https://archive.org/details/answerofgreatchu0000eust/page/43/mode/1up"
 +        }
 +      },
 +      "beside": {
-+        "quote": "…the Roman Pontiff, when … he defines a doctrine regarding faith or morals to be held by the Universal Church, by the divine assistance promised to him in blessed Peter, is possessed of that infallibility with which the divine Redeemer willed that His Church should be endowed…",
++        "quote": "…that the Roman Pontiff, when he speaks ex cathedra, that is, when in discharge of the office of Pastor and Doctor of all Christians, by virtue of his supreme Apostolic authority he defines a doctrine regarding faith or morals to be held by the Universal Church, by the divine assistance promised to him in blessed Peter, is possessed of that infallibility with which the divine Redeemer willed that His Church should be endowed for defining doctrine regarding faith or morals: and that therefore such definitions of the Roman Pontiff are irreformable of themselves, and not from the consent of the Church.",
 +        "bright": [
-+          "the Roman Pontiff, when … he defines a doctrine"
++          "the Roman Pontiff, when he speaks ex cathedra"
 +        ],
 +        "cite": {
 +          "kind": "text",
@@ -700,10 +700,10 @@ index 51989b1c..152ed075 100644
    // turned to Theology. The hub leads back to Discover, a step to the hub
 diff --git a/lib/sideBySide/__tests__/pages.test.ts b/lib/sideBySide/__tests__/pages.test.ts
 new file mode 100644
-index 00000000..3a5a8e86
+index 00000000..f43802b0
 --- /dev/null
 +++ b/lib/sideBySide/__tests__/pages.test.ts
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,77 @@
 +import fs from "node:fs";
 +import path from "node:path";
 +
@@ -725,12 +725,13 @@ index 00000000..3a5a8e86
 +  });
 +
 +  it.each(pages.map((p) => [p.slug, p] as const))("%s: both sides are of one length, and each names its page in the book", (_, page) => {
-+    // Neither side a fifth longer in any question, nor a tenth over the whole page.
++    // Whole thoughts first, then one length: neither side is more than a third longer in any question, nor a tenth
++    // over the whole page.
 +    const [least, most] = [page.parts.map((p) => p.orthodox.quote.length), page.parts.map((p) => p.beside.quote.length)].map((all) => all.reduce((a, b) => a + b, 0)).sort((a, b) => a - b);
 +    expect(most / least).toBeLessThan(1.1);
 +    for (const part of page.parts) {
 +      const [short, long] = [part.orthodox.quote.length, part.beside.quote.length].sort((a, b) => a - b);
-+      expect(long / short, part.question).toBeLessThanOrEqual(1.2);
++      expect(long / short, part.question).toBeLessThanOrEqual(4 / 3);
 +      for (const side of [part.orthodox, part.beside]) {
 +        const { cite } = side;
 +        expect(cite.author).toMatch(/, \d{4}$/);
