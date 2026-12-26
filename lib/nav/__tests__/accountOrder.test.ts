@@ -116,11 +116,12 @@ describe("a chapter on a computer", () => {
     expect(screen).toContain('<details className="group/about border-t border-paper/[0.08]" data-fold-glide="">');
   });
 
-  it("fills the top bar at once as the page leaves its top", () => {
-    // The website's one bar, on the chapter as on every page (2026-12-02): the rule was written into the
-    // front page's own bar, while the chapters it was for drew AppNav.
-    const bar = code("components/nav/AppNav.tsx");
-    expect(bar).toContain('showBg ? "duration-0" : "duration-200",');
+  it("has the top bar's ground from the start, so its words are never read through the bar", () => {
+    // The website's one bar, on the chapter as on every page (2026-12-02). It filled at once as the page left its top,
+    // and that was a jump over the front page's picture (his word, 2026-12-26; barGround.test.ts): on a page of words
+    // the ground is there before anything can go under it.
+    expect(code("components/nav/AppNav.tsx")).toContain('data-bar-ground=""');
+    expect(code("app/globals.css")).toMatch(/\[data-bar-ground\]\s*\{\s*opacity: var\(--bar-ground, 1\);\s*\}/);
   });
 
   it("marks the chapter the reader is on in white, and says so", () => {

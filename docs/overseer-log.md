@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 12:21 · Suggestions · Five of the profile's pieces are drawn again and on his page, each alone, as stills: the incense, the dove, the snowfall, the Paschal egg and the gold dust. Next the three he turned down, then note 26. Needs Ven: a Yes, No or Maybe on each, no hurry.
 - 11:42 · Ven · Typed in the Overseer's chat, on the monthly and yearly prices for a visitor who is not signed in: "Yes, prices show". So the one part of the push that this machine could not see is right too.
 - 11:13 · Front page's checker · READY: yes to `fe6b7b2e`, eleven of twelve points proved on its own build (`docs/plans/v2.1/suggestions/notes/15-front-page/check.md`). Not checked: Safari, Firefox and a real phone.
 - 11:18 · Overseer · Pushed to `main`, at his "put it live when it passes": `42519554e`, 2.1's website, early, and `327ec1ce8`, the new front page. The guard passed every check.

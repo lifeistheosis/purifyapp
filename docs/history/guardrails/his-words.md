@@ -2,6 +2,7 @@
 
 Newest first: the date, his words, and the file the rule went into. No reader's name, no private figure.
 
+- **2026-12-26** · "ensure the top bar comes in smooth", with two pictures of the website's front page, the bar clear and then dark. The second time in two days: of the app's bar, on December 25, "I want this top bar to fade in rather than instantly show" · `.claude/rules/design.md`, "A bar over a picture fades in and out".
 - **2026-12-26** · "When it says needs you, I want you to make that extremely simplified. No long text ... just simply say what it is. Probably one sentence. And a simple explanation for how it gets there." Of what waits on him, on his page · `docs/plans/underseers/README.md`, "How an ask is written".
 - **2026-12-26** · "i like the new i just dont like how its placed and looks". On his page, of the red outline drawn again without the word, which the Overseer had taken from his answer below, wrongly · `.claude/rules/design.md`, "No spotlight, no glow".
 - **2026-12-26** · "Purify is primarily targeted towards orthodox christians but still must be palatable to non orthodox viewers". On his page, of the website's front page through the year, which named each day's saint and fast and explained neither · `.claude/rules/design.md`, "Orthodox first, open to everyone".

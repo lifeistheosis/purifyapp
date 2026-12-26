@@ -48,6 +48,7 @@ These read as AI-made and cheap to him. Tests in `lib/ui/__tests__/` and `checkM
 
 - **Every page switch is a transition**, in the motion the app already tunes in `app/globals.css`, never an instant cut. A card that opens its own page carries its picture into it.
 - **A page arrives whole, and the tap is answered at once.** One movement brings a page in, and nothing inside it fades or waits its turn after. First pictures come with it (`READY_PICTURES`), a long list shows its first rows at once (`useRowsNow`), and nothing is written on `<html>` during a switch. The record: `docs/plans/v2.1/smooth.md`.
+- **A bar over a picture fades in and out,** on the website and in the apps, never in one step (`lib/nav/barGround.ts`; `app/globals.css`, `--bar-turn`).
 - **A finish is a moment of its own.** When a reader ends a prayer, a lesson or a reading, the end is shown, smooth and well made.
 - Reduced motion stays still.
 

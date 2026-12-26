@@ -11049,6 +11049,42 @@ a[data-going] {
  view-transition-name: app-nav;
 }
 
+/* ── The website's bar comes in ──
+   His word, 2026-12-26: "ensure the top bar comes in smooth". lib/nav/barGround.ts writes --bar-in on the bar, 0 at the
+   top of a page and 1 once the page has moved, and says why it comes as it does.
+
+   The line follows it on every page. The ground follows it only where something stands behind the bar: the front page's
+   picture, which runs up under it, and the picture of a look. Everywhere else the ground is there from the start: it is
+   the page's own colour, so nothing is seen of it until a word goes under it, and no word is read through the bar. (In
+   Light the front page's picture begins under the bar, .mist-hero, so the ground is there from the start too.) */
+[data-bar-ground] {
+ opacity: var(--bar-ground, 1);
+}
+[data-bar-line] {
+ opacity: var(--bar-in, 0);
+}
+html:is([data-look], [data-candle-season]):not(:has([data-no-room])) [data-appnav],
+html:not([data-reading-mode="parchment"]):has(.mist-hero) [data-appnav] {
+ --bar-ground: var(--bar-in, 0);
+ --bar-blur: none;
+}
+/* The blur comes with the first movement, before anything is under the bar, and is gone at the top of the page. Over a
+   picture it waits for the whole ground and goes before the ground does, as on the apps' bars ("A page bar over a
+   picture"): a blur over a moving picture is drawn again on every frame (52 frames a second with it all the way, 59
+   without, on a machine with no graphics chip). It is on the bar itself: the bar is pictured apart (above), and a layer
+   inside such an element has no page behind it to blur. */
+[data-appnav][data-bar-in] {
+ -webkit-backdrop-filter: var(--bar-blur, blur(8px));
+ backdrop-filter: var(--bar-blur, blur(8px));
+}
+[data-appnav][data-bar-in="whole"] {
+ -webkit-backdrop-filter: blur(8px);
+ backdrop-filter: blur(8px);
+}
+:where([data-motion="full"]) [data-appnav][data-bar-in="whole"] {
+ transition: -webkit-backdrop-filter 160ms linear, backdrop-filter 160ms linear;
+}
+
 /* A picture that leads to its own page travels into it: the card's picture
    and the picture at the head of its page wear one name for the length of
    the change (lib/ui/routeMotion.ts, "A picture that leads to its own
