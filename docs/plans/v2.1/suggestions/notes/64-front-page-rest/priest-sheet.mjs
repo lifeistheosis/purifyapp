@@ -16,7 +16,7 @@ const ROOT = path.resolve(HERE, "../../../../../..");
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\bSt\. (?=\S)/g, "St.\u00a0");
 
 /** The answer to "where did the Church of the Apostles go?", Ven's own question and his own answer in short ("it's our church
- *  still being continued", December 26, 2026). These words are ours: they wait for his yes, then for the priest's. */
+ *  still being continued", December 26, 2026). The words are ours, with his yes the same evening ("Yes to the words"). */
 export const FIRST = {
   line: "Where did the Church of the Apostles go? She never left.",
   under: "The Orthodox Church is that same Church, continued to this day.",

@@ -11,7 +11,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 | By | What | Whose |
 |---|---|---|
 | Dec 26 | 2.1's website, early, and the new front page | Live (below) |
-| Dec 27 | His priest's answers: fasts, papacy study, Learn. lines | His |
+| Dec 27 | His priest's answers: fasts, papacy study, front page | His |
 | Dec 28 | Chant letters, sent | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
 | Dec 29 | The final build, step by step: `docs/plans/v2.1/december-29.md`. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
