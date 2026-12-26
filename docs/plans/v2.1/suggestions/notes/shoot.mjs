@@ -64,13 +64,16 @@ export async function open(browser, port, { kind, path, day, time }, over = {}) 
 if (process.argv[1]?.endsWith("shoot.mjs")) {
   const [port, out, ...specs] = process.argv.slice(2);
   const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--hide-scrollbars"] });
-  // Three at a time: more, and a page is photographed before its pictures are in.
+  // Three open at a time: more, and a page is photographed before its pictures are in. Each is photographed in its
+  // turn: once, with eight open and photographed together, a page's picture came out as another's.
+  let last = Promise.resolve();
+  const inTurn = (shot) => (last = last.then(shot));
   for (let i = 0; i < specs.length; i += 3) {
     await Promise.all(
       specs.slice(i, i + 3).map(async (spec) => {
         const one = parse(spec);
         const { ctx, page } = await open(browser, port, one);
-        await page.screenshot({ path: `${out}/${one.name}.png` });
+        await inTurn(() => page.screenshot({ path: `${out}/${one.name}.png` }));
         await ctx.close();
       }),
     );

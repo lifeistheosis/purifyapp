@@ -4,7 +4,7 @@ His notes of December 2026 that belong to the whole app, in the order the overse
 
 | Note | Folder | Stands at |
 |---|---|---|
-| 15, the front page | `15-front-page/` | maybe: he asked for other designs beside it, 2026-12-26 |
+| 15, the front page | `15-front-page/` | four designs of the same day, A to D, on his page: waits on his letter, one for a computer and one for a phone |
 | 26, a new reader's first steps | `26-first-steps/` | yes, 2026-12-26: to build after December 29 |
 | 31, the profile on a computer, and on a phone | `31-profile-computer/` | yes to both, 2026-12-26: to build after December 29 |
 | 49, Pray Together | `49-pray-together/` | yes to all three, 2026-12-26: to build after December 29 |

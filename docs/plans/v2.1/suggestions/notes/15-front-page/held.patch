@@ -1,17 +1,31 @@
 diff --git a/app/page.tsx b/app/page.tsx
-index 6115be8c..c1cc0134 100644
+index 6115be8c..b8901092 100644
 --- a/app/page.tsx
 +++ b/app/page.tsx
-@@ -11,6 +11,8 @@ import { toldVersion } from "@/lib/whatsNew/opens";
+@@ -11,6 +11,13 @@ import { toldVersion } from "@/lib/whatsNew/opens";
  import { MadeOfStrip } from "@/components/marketing/MadeOfStrip";
  import { AppsSection } from "@/components/marketing/AppsSection";
  import { PhoneHome } from "@/components/marketing/phoneHome/PhoneHome";
 +import { DayFront } from "@/components/marketing/day/DayFront";
++import { FrontApp } from "@/components/marketing/day/FrontApp";
++import { FrontOf } from "@/components/marketing/day/frontParts";
++import { TRIM } from "@/components/marketing/day/trim";
++import { FrontPiece } from "@/components/marketing/day/FrontPiece";
++import { FrontType } from "@/components/marketing/day/FrontType";
 +import { Inside } from "@/components/marketing/day/Inside";
  import { HomeSectionScroller } from "@/components/marketing/HomeSectionScroller";
  import { TodayMobileV3 } from "@/components/today/TodayMobileV3";
  import { MobileTabBar } from "@/components/nav/MobileTabBar";
-@@ -170,7 +172,15 @@ export default async function Home() {
+@@ -165,12 +172,23 @@ const sectionBase =
+ // owner's word of 2026-10-17, and these are hidden there.
+ const desktopOnly = "max-md:hidden";
+ 
+-export default async function Home() {
++export default async function Home({ searchParams }: { searchParams: Promise<{ front?: string }> }) {
++ // The drawing only: /?front=a, b, c or d opens that design.
++ const { front = "a" } = await searchParams;
++ const now = new Date().getTime();
+  // The stores' ratings and the chosen reviews, for both front pages: Apple's
   // read live, Google Play's from the Admin, kept in memory between visits
   // (lib/marketing/storeRatingsLive.ts). Not in the apps' export, which has
   // no server and leaves the website's front page out.
@@ -28,12 +42,15 @@ index 6115be8c..c1cc0134 100644
   const locale = await getServerLocale();
   const isDe = locale === "de";
   const m = getMessages(locale);
-@@ -245,129 +255,21 @@ export default async function Home() {
+@@ -245,138 +263,31 @@ export default async function Home() {
   <main className="flex-1">
   {/* PHONE (under 768px): its own front page, one story read top to
   bottom, with nothing snapping (1.8). Hidden from 768px. */}
-+ <DayFront />
-  <PhoneHome ratings={proof.ratings} reviews={proof.reviews} />
+- <PhoneHome ratings={proof.ratings} reviews={proof.reviews} />
++ <FrontOf now={now}>
++ {front === "b" ? <FrontPiece /> : front === "c" ? <FrontApp /> : front === "d" ? <FrontType /> : <DayFront />}
++ </FrontOf>
++ <PhoneHome ratings={proof.ratings} reviews={proof.reviews} phone={front !== "c"} />
  
 - {/* HERO. Black-and-white surface (the older blue twilight was
 - swapped out for a pure dark register on the v6.1.1 polish);
@@ -145,12 +162,12 @@ index 6115be8c..c1cc0134 100644
 - </div>
 - </div>
 - </section>
-+ <Inside />
++ <Inside className={front === "a" ? undefined : front === "d" ? "" : "pt-12"} />
  
   {/* THE APPS. Purify on iPhone and Android: both stores, their ratings,
       and the app rising into view with the scroll. */}
 - <AppsSection className={`${sectionBase} ${desktopOnly}`} ratings={proof.ratings} reviews={proof.reviews} />
-+ <AppsSection className={`${desktopOnly} px-8 py-28`} ratings={proof.ratings} reviews={proof.reviews} />
++ <AppsSection className={`${desktopOnly} px-8 py-24`} ratings={proof.ratings} reviews={proof.reviews} today={front !== "c"} />
  
   {/* SCRIPTURE: one verse held on white, like a page of the Bible open on
              the table (his word, 2026-11-28: "make this places background white
@@ -158,11 +175,23 @@ index 6115be8c..c1cc0134 100644
              ink; Light and every look set it on their own second ground instead
              (lm-band, app/globals.css), where the page is already light or its own. */}
 - <section className={`${sectionBase} ${desktopOnly} bg-paper text-night text-center lm-band`}>
-+ <section className={`${desktopOnly} bg-paper px-8 py-36 text-night text-center lm-band`}>
++ <section className={`${desktopOnly} bg-paper px-8 py-24 text-night text-center lm-band`}>
   <div className="mx-auto max-w-[820px] w-full">
-  <p lang="en" dir="ltr" className="font-serif text-title md:text-display-sm leading-[1.15] tracking-[-0.01em]">
+- <p lang="en" dir="ltr" className="font-serif text-title md:text-display-sm leading-[1.15] tracking-[-0.01em]">
++ <p lang="en" dir="ltr" className={`${TRIM} font-serif text-title md:text-display-sm leading-[1.15] tracking-[-0.01em]`}>
   {`“${FRONT_VERSE.en}”`}
-@@ -387,94 +289,12 @@ export default async function Home() {
+  </p>
+- {/* 44 tall to the touch (it was 20, the line's own height), its words
+-     where they stood: the box starts 12px higher and centres them. */}
++ {/* 44 tall to the touch, past its words on every side, and takes no room (hit-44). */}
+  <Link
+  href="/bible/nahum/1#v7"
+- className="lm-ink-gold mt-4 inline-flex min-h-11 items-center font-sans text-caption font-semibold text-night/70 hover:text-night transition-colors underline-offset-4 hover:underline"
++ className={`${TRIM} lm-ink-gold hit-44 mx-auto mt-8 block w-fit font-sans text-caption font-semibold text-night/70 hover:text-night transition-colors underline-offset-4 hover:underline`}
+  >
+  {/* The verse and its Bible, as every quotation of Scripture in the
+      app names them (1.8, lib/marketing/frontVerse.ts). */}
+@@ -387,100 +298,18 @@ export default async function Home() {
   </div>
   </section>
  
@@ -229,9 +258,9 @@ index 6115be8c..c1cc0134 100644
 - <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
 - </span>
 + {/* THE CLOSE. */}
-+ <section data-sans-headings="" className={`${desktopOnly} bg-night px-8 py-28 text-center`}>
-+ <h2 className="text-[44px] leading-[1.05] tracking-[-0.025em] text-paper">{t(m, "home.beginWhereYouStand")}</h2>
-+ <Link href="/prayers/today" className="mt-9 inline-flex min-h-[56px] items-center justify-center rounded-pill bg-paper px-9 font-sans text-body font-semibold text-on-paper transition-colors hover:bg-paper/90">
++ <section data-sans-headings="" className={`${desktopOnly} bg-night px-8 py-24 text-center`}>
++ <h2 className={`${TRIM} text-[40px] leading-[1.1] tracking-[-0.025em] text-paper`}>{t(m, "home.beginWhereYouStand")}</h2>
++ <Link href="/prayers/today" className="mt-8 inline-flex min-h-[56px] items-center justify-center rounded-pill bg-paper px-9 font-sans text-body font-semibold text-on-paper transition-colors hover:bg-paper/90">
 + {t(m, "nav.openPurify")}
   </Link>
 - ))}
@@ -262,11 +291,38 @@ index 6115be8c..c1cc0134 100644
   </section>
   </main>
   <Footer />
+  {/* One-tap "next section" control; advances the full-viewport home
+  panels one at a time and flips to back-to-top at the end. */}
+- <HomeSectionScroller />
++ <HomeSectionScroller edge={front !== "a"} />
+  </WebOnly>
+  )}
+  {/* PWA install prompt: web-only behavior, self-hides inside the app. */}
 diff --git a/components/marketing/AppsSection.tsx b/components/marketing/AppsSection.tsx
-index b9180d2e..b9c4435d 100644
+index b9180d2e..078b085d 100644
 --- a/components/marketing/AppsSection.tsx
 +++ b/components/marketing/AppsSection.tsx
-@@ -114,14 +114,14 @@ export function AppsSection({
+@@ -12,6 +12,7 @@ import {
+   type StoreId,
+   type StoreRatings,
+ } from "@/lib/marketing/storeRatings";
++import { TRIM } from "./day/trim";
+ import { PhoneFrame, STORE_NAME, Stars, StoreButton } from "./storeBits";
+ import { dateLocale } from "@/lib/i18n/deviceDates";
+ 
+@@ -51,8 +52,11 @@ export function AppsSection({
+   className,
+   ratings = STORE_RATINGS_DEFAULT,
+   reviews = [],
++  today = true,
+ }: {
+   className?: string;
++  /** False where the page's first screen is Today itself: a saint's page stands here instead. */
++  today?: boolean;
+   ratings?: StoreRatings;
+   reviews?: readonly AppReview[];
+ }) {
+@@ -114,60 +118,56 @@ export function AppsSection({
      <section
        ref={sectionRef}
        aria-labelledby="apps-heading"
@@ -274,23 +330,30 @@ index b9180d2e..b9c4435d 100644
        className={cn(className, "overflow-hidden md:bg-night-soft")}
      >
 -      <div className="mx-auto grid w-full max-w-[1240px] items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,500px)] md:gap-16">
-+      <div className="mx-auto grid w-full max-w-[1176px] items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,500px)] md:gap-16">
++      <div className="mx-auto grid w-full max-w-[1172px] items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,500px)] md:gap-16">
          <div className="min-w-0">
 -          <p className="mb-4 font-sans text-detail font-semibold text-paper/60">{t("home.apps.eyebrow")}</p>
 -          <h2
-+                    <h2
-             id="apps-heading"
+-            id="apps-heading"
 -            className="font-sans text-title font-bold leading-[1.05] tracking-[-0.025em] text-paper md:text-display-sm lg:text-display"
-+            className="text-[44px] leading-[1.05] tracking-[-0.025em] text-paper"
-           >
+-          >
++          <h2 id="apps-heading" className={cn(TRIM, "text-[40px] leading-[1.1] tracking-[-0.025em] text-paper")}>
              {t("home.apps.title")}
            </h2>
-@@ -135,16 +135,16 @@ export function AppsSection({
+-          <p className="mt-5 max-w-[520px] font-sans text-ui leading-[1.6] text-paper/75 md:text-lede">
++          <p className={cn(TRIM, "mt-6 max-w-[520px] text-pretty font-sans text-[19px] leading-[1.5] text-paper/75")}>
+             {t("home.apps.body")}
+           </p>
+ 
+-          <div className="mt-8 flex flex-wrap gap-3">
++          <div className="mt-8 flex flex-wrap gap-4">
+             {STORE_ORDER.map((id) => (
+               <StoreButton key={id} store={id} className="px-5" />
              ))}
            </div>
  
 -          <ul className="mt-8 flex flex-wrap gap-2.5">
-+          <ul className="mt-9 flex flex-wrap gap-x-9 gap-y-3">
++          <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-4">
              {STORE_ORDER.filter((id) => ratings[id].count > 0).map((id) => {
                const r = ratings[id];
                const shown = ratingText(r.rating);
@@ -298,39 +361,51 @@ index b9180d2e..b9c4435d 100644
                  <li
                    key={id}
 -                  className="inline-flex items-center gap-2.5 rounded-pill border border-paper/12 bg-paper/[0.04] px-4 py-2"
-+                  className="inline-flex items-center gap-2.5"
++                  className="inline-flex items-center gap-2"
                  >
 -                  <Stars label={t("home.apps.outOfFive", { rating: shown })} value={r.rating} />
+-                  <span className="font-sans text-ui font-semibold tabular-nums text-paper" aria-hidden>
 +                  <Stars tone="ink" label={t("home.apps.outOfFive", { rating: shown })} value={r.rating} />
-                   <span className="font-sans text-ui font-semibold tabular-nums text-paper" aria-hidden>
++                  <span className={cn(TRIM, "font-sans text-ui font-semibold tabular-nums text-paper")} aria-hidden>
                      {shown}
                    </span>
-@@ -155,19 +155,18 @@ export function AppsSection({
+-                  <span className="font-sans text-caption text-paper/65">
++                  <span className={cn(TRIM, "font-sans text-caption text-paper/65")}>
+                     {tn(id === "appStore" ? "home.apps.ratingsAppStore" : "home.apps.ratingsPlay", r.count)}
+                   </span>
+                 </li>
                );
              })}
            </ul>
 -          <p className="mt-3 font-sans text-caption text-paper/45">{t("home.apps.asOf", { date: asOf })}</p>
-+          <p className="mt-3 font-sans text-caption text-paper/60">{t("home.apps.asOf", { date: asOf })}</p>
++          <p className={cn(TRIM, "mt-4 font-sans text-caption text-paper/60")}>{t("home.apps.asOf", { date: asOf })}</p>
  
            {quoted.length > 0 ? (
-             <ul className="mt-8 grid max-w-[560px] gap-3">
+-            <ul className="mt-8 grid max-w-[560px] gap-3">
++            <ul className="mt-8 grid max-w-[560px] gap-4">
                {quoted.map((r) => (
                  <li key={r.id}>
 -                  <figure className="rounded-xl border border-paper/12 bg-paper/[0.03] px-5 py-4">
 -                    <Stars label={t("home.apps.outOfFive", { rating: r.stars.toFixed(1) })} count={r.stars} outOf={5} />
 -                    {r.title ? <p className="mt-2 font-sans text-ui font-semibold text-paper">{r.title}</p> : null}
 -                    <blockquote className="mt-1 font-serif text-lede leading-[1.45] text-paper/90">
-+                  <figure className="mt-2">
-+                                        {r.title ? <p className="mt-2 font-sans text-ui font-semibold text-paper">{r.title}</p> : null}
-+                    <blockquote className="mt-1 font-sans text-lede leading-[1.45] text-paper/90">
++                  <figure>
++                    {r.title ? <p className={cn(TRIM, "mb-4 font-sans text-ui font-semibold text-paper")}>{r.title}</p> : null}
++                    <blockquote className={cn(TRIM, "font-sans text-lede leading-[1.45] text-paper/90")}>
                        &ldquo;{r.quote}&rdquo;
                      </blockquote>
 -                    <figcaption className="mt-2.5 font-sans text-caption text-paper/55">
-+                    <figcaption className="mt-2.5 font-sans text-caption text-paper/65">
++                    <figcaption className={cn(TRIM, "mt-4 font-sans text-caption text-paper/65")}>
                        {r.name} · {STORE_NAME[r.store]} ·{" "}
                        {new Intl.DateTimeFormat(dateLocale(locale), { month: "long", year: "numeric", timeZone: "UTC" }).format(
                          new Date(`${r.month}-15T12:00:00Z`),
-@@ -187,10 +186,10 @@ export function AppsSection({
+@@ -183,14 +183,20 @@ export function AppsSection({
+         <div className="flex min-w-0 flex-col items-center">
+           <div
+             ref={stageRef}
++            data-mock-allow="mirror"
++            data-mock-why="the two phones' rise and lean, the same picture in either direction"
+             className="relative h-[480px] w-full max-w-[440px] md:h-[580px]"
              style={{ "--p": 1 } as CSSProperties}
            >
              <div className="absolute right-[2%] top-[2%] w-[200px] will-change-transform md:w-[230px]" style={back}>
@@ -339,25 +414,54 @@ index b9180d2e..b9c4435d 100644
              </div>
              <div className="absolute bottom-0 left-[4%] w-[220px] will-change-transform md:w-[256px]" style={front}>
 -              <PhoneFrame src="/marketing/app-today.webp" alt={t("home.apps.phoneAltToday")} priority />
-+              <PhoneFrame src="/marketing/app-today.v2.webp" alt={t("home.apps.phoneAltToday")} priority />
++              {today ? (
++                <PhoneFrame src="/front-draft/app-today-tall.webp" alt={t("home.apps.phoneAltToday")} priority />
++              ) : (
++                <PhoneFrame src="/marketing/app-saint.v2.webp" alt={t("home.apps.phoneAltSaint")} />
++              )}
              </div>
            </div>
          </div>
+diff --git a/components/marketing/HomeSectionScroller.tsx b/components/marketing/HomeSectionScroller.tsx
+index 634ffcbe..487c23bb 100644
+--- a/components/marketing/HomeSectionScroller.tsx
++++ b/components/marketing/HomeSectionScroller.tsx
+@@ -23,7 +23,7 @@ import { useEffect, useState } from "react";
+  * motion turned on and the arrow still static. At the end it is the up
+  * arrow, and still.
+  */
+-export function HomeSectionScroller() {
++export function HomeSectionScroller({ edge = false }: { edge?: boolean }) {
+   const [atEnd, setAtEnd] = useState(false);
+ 
+   useEffect(() => {
+@@ -79,8 +79,10 @@ export function HomeSectionScroller() {
+   // so the button lands on the content's true center (the page content centers
+   // within the viewport minus the scrollbar; a raw viewport-center left it
+   // sitting slightly off). The wrapper is click-through; only the button isn't.
++  // `edge`: at the end of the page's foot instead, where the first screen has
++  // a picture or words in its middle.
+   return (
+-    <div className="hidden md:flex fixed inset-x-0 bottom-8 z-40 justify-center pointer-events-none">
++    <div className={`hidden md:flex fixed inset-x-0 bottom-8 z-40 pointer-events-none ${edge ? "justify-end px-8" : "justify-center"}`}>
+       <button
+         type="button"
+         onClick={onTap}
 diff --git a/components/marketing/day/DayFront.tsx b/components/marketing/day/DayFront.tsx
 new file mode 100644
-index 00000000..73b2f290
+index 00000000..3c958127
 --- /dev/null
 +++ b/components/marketing/day/DayFront.tsx
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,96 @@
 +"use client";
 +
 +import Link from "next/link";
 +import type { CSSProperties } from "react";
 +
-+import { useTranslate } from "@/components/i18n/MessagesProvider";
-+import { PhoneStoreAsk } from "@/components/marketing/storeBits";
-+import { useChurchDay } from "@/lib/calendar/useChurchDay";
-+import { frontDay, type FrontPicture } from "@/lib/marketing/frontDay";
++import { FrontAsk, FrontLine, FrontTitle, useFront } from "@/components/marketing/day/frontParts";
++import { TRIM } from "@/components/marketing/day/trim";
++import { cn } from "@/lib/cn";
++import type { FrontPicture } from "@/lib/marketing/frontDay";
 +
 +const NIGHT = "var(--color-night)";
 +const mix = (part: number) => `color-mix(in srgb, ${NIGHT} ${part}%, transparent)`;
@@ -399,27 +503,18 @@ index 00000000..73b2f290
 +}
 +
 +/**
-+ * The front page's first screen: the Church's day, with its icon filling it.
-+ * Behind the icon the same picture, softened, lends the screen its light.
++ * A. The front page's first screen as it was drawn first: the Church's day,
++ * with its icon filling it.
 + */
 +export function DayFront() {
-+  const { t, locale } = useTranslate();
-+  const day = useChurchDay();
-+  if (!day) return <section className="-mt-[72px] min-h-[100svh]" />;
-+  const front = frontDay(day);
++  const f = useFront();
++  const { front, date, fast } = f;
 +  const { picture } = front;
-+  const date = new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(day.today);
 +  const long = front.title.length > 30;
 +
 +  return (
 +    <div>
 +    <section data-front-day={picture.dress} data-sans-headings="" className="relative isolate -mt-[72px] flex min-h-[100svh] [--words:right] rtl:[--words:left] flex-col justify-end overflow-hidden bg-night lg:justify-center">
-+      {picture ? (
-+        <div aria-hidden className="absolute inset-0 -z-20 overflow-hidden">
-+          {/* eslint-disable-next-line @next/next/no-img-element */}
-+          <img src={picture.src} alt="" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-35 blur-[72px] saturate-[0.7]" />
-+        </div>
-+      ) : null}
 +      {picture?.dress === "whole" ? <Whole picture={picture} alt={front.title} /> : null}
 +      {picture ? (
 +        <>
@@ -428,7 +523,7 @@ index 00000000..73b2f290
 +        </>
 +      ) : null}
 +
-+      <div className="relative mx-auto w-full max-w-[1240px] px-5 pb-8 md:px-8 md:pb-[104px] lg:flex lg:items-center lg:justify-between lg:pb-0 lg:pt-[72px]">
++      <div className="relative mx-auto w-full max-w-[1240px] px-5 pb-8 md:px-8 md:pb-24 lg:flex lg:items-center lg:justify-between lg:pb-0 lg:pt-[72px]">
 +        {picture?.dress === "card" ? (
 +          <div className="mb-8 lg:order-2 lg:mb-0 lg:me-10">
 +            <Card picture={picture} alt={front.title} />
@@ -437,41 +532,288 @@ index 00000000..73b2f290
 +        {/* On a phone the page's own ground rises behind the words, exactly as high as they stand. */}
 +        <div className="relative lg:max-w-[620px]">
 +          <div aria-hidden className="absolute -inset-x-8 -bottom-[104px] -top-[92px] -z-10 lg:hidden" style={{ background: `linear-gradient(to bottom, transparent 0, ${mix(76)} 78px, ${mix(90)} 150px, ${NIGHT} 250px)` }} />
-+          <p className="text-balance font-sans text-[15px] font-medium text-paper/80 md:text-lede">
-+            {[date, front.also, t(`calendar.fast.${day.fast.ruleId}.label`)].filter(Boolean).join(" · ")}
++          <p className={cn(TRIM, "text-balance font-sans text-[17px] leading-[1.3] text-paper/80 md:text-[19px]")}>
++            {[date, front.also, fast].filter(Boolean).join(" · ")}
 +          </p>
-+          <p className={`mt-2 text-balance font-sans font-bold text-paper md:mt-4 ${long ? "text-[32px] leading-[1.08] tracking-[-0.028em] md:text-[50px] md:leading-[1.03] lg:text-[56px]" : "text-[38px] leading-[1.04] tracking-[-0.03em] md:text-[64px] md:leading-[1.0] lg:text-[72px]"}`}>
++          <p className={cn(TRIM, "mt-4 text-balance font-sans font-bold text-paper md:mt-6", long ? "text-[32px] leading-[1.1] tracking-[-0.028em] md:text-[48px] md:leading-[1.04] lg:text-[56px]" : "text-[clamp(34px,9.7vw,38px)] leading-[1.06] tracking-[-0.03em] md:text-[64px] md:leading-[1.02] lg:text-[72px]")}>
 +            <Link href={front.href}>
 +              {front.lines ? front.lines.map((line) => <span key={line} className="block">{line}</span>) : front.title}
 +            </Link>
 +          </p>
-+          <h1 className="mt-3 text-pretty text-[19px] leading-[1.35] text-paper/90 md:mt-6 md:text-[26px]" style={{ "--heading-weight": 500 } as CSSProperties}>
-+            The whole Orthodox life, in one app.
-+          </h1>
-+          <PhoneStoreAsk className="mt-6 md:hidden" rating={false} />
-+          <div className="mt-10 hidden items-center gap-7 md:flex">
-+            <Link href="/prayers/today" className="inline-flex min-h-[56px] items-center justify-center rounded-pill bg-paper px-9 font-sans text-body font-semibold text-on-paper transition-colors hover:bg-paper/90">
-+              {t("nav.openPurify")}
-+            </Link>
-+            <a href="#apps-heading" className="inline-flex min-h-11 items-center font-sans text-body font-medium text-paper/85 transition-colors hover:text-paper">
-+              {t("home.apps.eyebrow")}
-+            </a>
-+          </div>
++          <FrontTitle className="mt-6 text-[19px] leading-[1.3] tracking-[-0.01em] md:mt-8 md:text-[28px]" />
++          <FrontLine className="mt-4 md:mt-6 lg:max-xl:max-w-[360px]" />
++          <FrontAsk className="mt-6 md:mt-8" />
 +        </div>
 +      </div>
 +    </section>
 +    </div>
 +  );
 +}
+diff --git a/components/marketing/day/FrontApp.tsx b/components/marketing/day/FrontApp.tsx
+new file mode 100644
+index 00000000..e834ebeb
+--- /dev/null
++++ b/components/marketing/day/FrontApp.tsx
+@@ -0,0 +1,89 @@
++"use client";
++
++import { useRef, type CSSProperties } from "react";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { FrontAsk, FrontLine, FrontTitle } from "@/components/marketing/day/frontParts";
++import { useScrollProgress } from "@/components/marketing/phoneHome/useScrollProgress";
++import { cn } from "@/lib/cn";
++
++/** The status bar's clock, as Apple's own pictures have it. */
++const STATUS_TIME = "9:41";
++
++/**
++ * A phone at any size: everything on it is measured in hundredths of its own
++ * width. Around the app's own screen, never a drawing of it. A fine metal
++ * edge parts it from the page: no light stands behind it. A visitor on
++ * Android sees the small round camera of an Android phone.
++ */
++export function DayPhone({ src, alt, className }: { src: string; alt: string; className?: string }) {
++  return (
++    <div
++      data-mock-allow="palette mirror"
++      data-mock-why="a drawn phone around a picture of the app in English: dark as the phone is on every palette, and laid out as the picture inside it is in every language"
++      className={cn("[container-type:inline-size]", className)}
++      dir="ltr"
++    >
++      <div className="rounded-[17cqw] bg-[#5a5a60] p-[0.7cqw]">
++        <div className="rounded-[16.3cqw] bg-[#050506] p-[2.5cqw]">
++          <div className="relative aspect-[390/844] overflow-hidden rounded-[13.8cqw] bg-[#101013]">
++            <div aria-hidden className="absolute inset-x-0 top-0 flex h-[5.57%] items-end justify-between px-[9.6cqw] pb-[1.1cqw] font-sans text-[3.7cqw] font-semibold leading-none text-white">
++              <span>{STATUS_TIME}</span>
++              <span className="flex items-end gap-[1.4cqw]">
++                <span className="flex items-end gap-[0.5cqw]">
++                  {[1.3, 1.9, 2.5, 3.1].map((h) => (
++                    <span key={h} className="w-[0.7cqw] rounded-[0.2cqw] bg-white" style={{ height: `${h}cqw` }} />
++                  ))}
++                </span>
++                <span className="h-[3.1cqw] w-[6cqw] rounded-[0.95cqw] border-[0.28cqw] border-white/55 p-[0.35cqw]">
++                  <span className="block h-full w-[82%] rounded-[0.45cqw] bg-white" />
++                </span>
++              </span>
++            </div>
++            <span aria-hidden data-store-pick="googlePlay" className="absolute left-1/2 top-[1.5%] aspect-square w-[5.4%] -translate-x-1/2 rounded-full bg-black" />
++            {(["appStore", "none"] as const).map((store) => (
++              <span key={store} aria-hidden data-store-pick={store} className="absolute left-1/2 top-[1.25%] h-[3.5%] w-[29%] -translate-x-1/2 rounded-full bg-black" />
++            ))}
++            {/* eslint-disable-next-line @next/next/no-img-element */}
++            <img src={src} alt={alt} className="absolute inset-x-0 bottom-0 aspect-[390/797] w-full" />
++          </div>
++        </div>
++      </div>
++    </div>
++  );
++}
++
++/** 0 at the top of the page, 1 once three quarters of a screen has gone by. */
++function lift(_top: number, viewport: number, scrollY: number): number {
++  return scrollY / (viewport * 0.75);
++}
++
++/**
++ * C. The app itself is the picture: a phone with today's Today on it, large
++ * and whole. The first screen shows its top and the page scrolls on into it.
++ * It says what Purify is before a word is read, and it changes each day by
++ * itself, because it is the app's own screen.
++ */
++export function FrontApp() {
++  const { t } = useTranslate();
++  const sectionRef = useRef<HTMLElement | null>(null);
++  const stageRef = useRef<HTMLDivElement | null>(null);
++  useScrollProgress(sectionRef, stageRef, lift, 0);
++  // A window under 720 tall: the words draw closer, so the phone still shows the day.
++  return (
++    <div>
++      <section ref={sectionRef} data-sans-headings="" className="overflow-hidden bg-night px-5 pb-16 pt-8 md:px-8 md:pb-0 md:pt-16 md:[@media(max-height:720px)]:pt-12">
++        <div className="mx-auto w-full max-w-[1172px] md:text-center">
++          <FrontTitle className="mx-auto text-[clamp(28px,8.2vw,32px)] leading-[1.14] tracking-[-0.025em] md:text-[48px] md:leading-[1.08] lg:text-[56px] lg:tracking-[-0.03em] md:[@media(max-height:720px)]:text-[40px]" />
++          <FrontLine className="mt-6 md:mt-8 md:[@media(max-height:720px)]:mt-6" />
++          <FrontAsk center className="mt-6 md:mt-8 md:[@media(max-height:720px)]:mt-6" />
++          <div ref={stageRef} className="mx-auto mt-8 w-[min(77vw,320px)] md:mt-12 md:w-[460px] md:[@media(max-height:720px)]:mt-8" style={{ "--p": 0 } as CSSProperties}>
++            <div className="md:will-change-transform md:[transform:translate3d(0,calc(var(--p,0)*-48px),0)]">
++              <DayPhone src="/front-draft/app-today.webp" alt={t("home.apps.phoneAltToday")} />
++            </div>
++          </div>
++        </div>
++      </section>
++    </div>
++  );
++}
+diff --git a/components/marketing/day/FrontPiece.tsx b/components/marketing/day/FrontPiece.tsx
+new file mode 100644
+index 00000000..040e06e4
+--- /dev/null
++++ b/components/marketing/day/FrontPiece.tsx
+@@ -0,0 +1,71 @@
++"use client";
++
++import Link from "next/link";
++
++import { FrontAsk, FrontLine, FrontTitle, SAYS, useFront } from "@/components/marketing/day/frontParts";
++import { TRIM } from "@/components/marketing/day/trim";
++import { cn } from "@/lib/cn";
++import { SAINT_HEROES } from "@/lib/saints/heroes";
++
++/**
++ * B. The day's icon as a piece in a museum: whole and sharp, its own square
++ * corners, nothing over it, nothing fading. Beside its foot, the label, which
++ * tells whoever walks in who this is and why he hangs here today.
++ */
++export function FrontPiece() {
++  const f = useFront();
++  const { picture, title, href } = f.front;
++  const made = SAINT_HEROES[f.slug]?.workDate;
++  return (
++    <div>
++      <section data-sans-headings="" className="bg-night px-5 pb-12 pt-6 md:px-8 md:py-12">
++        {/* On a phone and a tablet the label stands at the icon's side and the words under both; on a computer the words stand at its side and the label at their foot. */}
++        <div className="mx-auto grid w-full max-w-[1172px] grid-cols-[60%_minmax(0,1fr)] gap-x-4 md:grid-cols-[50%_minmax(0,1fr)] md:gap-x-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-16">
++          <Link href={href} className="block lg:row-span-2 lg:w-[clamp(320px,calc((100svh-72px-6rem)*0.8),min(calc(50vw-4rem),592px))]">
++            {/* A picture Purify has only small hangs small, on a mount as large as the others. */}
++            <span className={cn("grid aspect-[4/5] w-full place-items-center overflow-hidden", picture.dress === "card" && "bg-night-soft")}>
++              {/* eslint-disable-next-line @next/next/no-img-element */}
++              <img
++                src={picture.src}
++                alt={title}
++                className={cn("block object-cover", picture.dress === "whole" ? "h-full w-full" : "aspect-[4/5]", picture.dress === "card" && (picture.width < 500 ? "w-2/5" : "w-1/2"))}
++                style={{ objectPosition: picture.focus }}
++              />
++            </span>
++          </Link>
++          <div className="order-3 col-span-2 mt-8 md:mt-12 lg:order-none lg:col-span-1 lg:mt-0">
++            <FrontTitle className="text-[clamp(28px,8.2vw,32px)] leading-[1.14] tracking-[-0.025em] md:text-[48px] md:leading-[1.1] lg:text-[40px] xl:text-[48px]" />
++            <FrontLine className="mt-6 md:mt-8" />
++            <FrontAsk className="mt-6 md:mt-8" />
++          </div>
++          <div className="self-end font-sans text-[13px] leading-[1.4] text-paper/75 md:text-[17px] lg:mt-12">
++            <p className={cn(TRIM, "text-balance")}>
++              {f.date}
++              {f.front.also ? (
++                <>
++                  <span className="max-lg:hidden"> · </span>
++                  <span className="max-lg:block">{f.front.also}</span>
++                </>
++              ) : null}
++              <span className="max-lg:hidden"> · </span>
++              <span className="max-lg:block">{f.fast}</span>
++            </p>
++            <p className={cn(TRIM, "mt-4 text-balance text-[17px] font-semibold leading-[1.2] text-paper md:text-[28px]")}>{title}</p>
++            {f.who ? (
++              <p className={cn(TRIM, "mt-4 text-balance")}>
++                {f.who.was}
++                {f.who.year ? SAYS.died(f.who.year) : null}
++              </p>
++            ) : null}
++            {made ? (
++              <p className={cn(TRIM, "mt-4 text-[13px] text-paper/60")}>
++                {SAYS.icon(made)}
++                <span className="max-md:hidden">{SAYS.hangs}</span>
++              </p>
++            ) : null}
++          </div>
++        </div>
++      </section>
++    </div>
++  );
++}
+diff --git a/components/marketing/day/FrontType.tsx b/components/marketing/day/FrontType.tsx
+new file mode 100644
+index 00000000..37464d18
+--- /dev/null
++++ b/components/marketing/day/FrontType.tsx
+@@ -0,0 +1,76 @@
++"use client";
++
++import Link from "next/link";
++import { Fragment, type ReactNode } from "react";
++
++import { FrontAsk, FrontLine, FrontTitle, SAYS, useFront } from "@/components/marketing/day/frontParts";
++import { TRIM } from "@/components/marketing/day/trim";
++import { cn } from "@/lib/cn";
++
++/** Words that must stand together: "January 25", "Mark 8:11-21". */
++const held = (words: string) => words.replace(/ /g, "\u00a0");
++
++function Fact({ href, children }: { href: string; children: ReactNode }) {
++  return (
++    <Link href={href} className="text-paper underline-offset-[0.14em] hover:underline hover:decoration-[0.05em]">
++      {children}
++    </Link>
++  );
++}
++
++/**
++ * D. The day as a page of type. One size and one weight: the facts are
++ * white, the words that join them are quiet, so the white alone tells the
++ * day, and the sentences explain it to someone who has never kept one. Each
++ * fact is a door to its own page.
++ */
++export function FrontType() {
++  const f = useFront();
++  const { keeps, href, picture } = f.front;
++  const [weekday, ...rest] = f.date.split(" ");
++  const readings = f.day.readings;
++  return (
++    <div>
++      <section data-sans-headings="" className="bg-night px-5 pb-12 pt-8 md:flex md:min-h-[calc(100svh-72px)] md:flex-col md:justify-between md:px-8 md:pb-24 md:pt-16">
++        <p
++          className={cn(
++            TRIM,
++            "mx-auto w-full max-w-[1172px] text-pretty font-sans text-[clamp(26px,7.2vw,28px)] font-semibold leading-[1.22] tracking-[-0.02em] text-paper/50 md:text-[40px] lg:text-[48px] xl:text-[56px] xl:leading-[1.16] xl:tracking-[-0.03em]",
++          )}
++        >
++          {SAYS.today}
++          <Fact href="/calendar">
++            {weekday} {held(rest.join(" "))}
++          </Fact>
++          {SAYS.remembers}
++          <Fact href={href}>
++            {/* Only the face of the one who is named. */}
++            {f.slug ? (
++              // eslint-disable-next-line @next/next/no-img-element
++              <img src={picture.src} alt="" className="me-[0.22em] inline-block h-[1.02em] w-[0.82em] rounded-[0.16em] object-cover align-[-0.18em]" style={{ objectPosition: "50% 12%" }} />
++            ) : null}
++            {keeps.replace(". ", ".\u00a0")}
++          </Fact>
++          {f.who?.year ? SAYS.who(f.who.year) : null}
++          {SAYS.fast}
++          <Fact href="/calendar">{held(f.fast.toLowerCase())}</Fact>
++          {SAYS.readings}
++          {readings.map((r, i) => (
++            <Fragment key={r.label}>
++              {i === 0 ? null : i === readings.length - 1 ? SAYS.and : ", "}
++              <Fact href={`/bible/${r.book}/${r.chapter}#v${r.from}`}>{held(r.label)}</Fact>
++            </Fragment>
++          ))}
++          {"."}
++        </p>
++        <div className="mx-auto mt-8 w-full max-w-[1172px] md:mt-16 lg:flex lg:items-end lg:justify-between lg:gap-16">
++          <div className="lg:min-w-0 lg:flex-1">
++            <FrontTitle className="text-[22px] leading-[1.25] tracking-[-0.015em] md:text-[32px]" />
++            <FrontLine className="mt-4 md:mt-6" />
++          </div>
++          <FrontAsk className="mt-6 md:mt-8 lg:mt-0" />
++        </div>
++      </section>
++    </div>
++  );
++}
 diff --git a/components/marketing/day/Inside.tsx b/components/marketing/day/Inside.tsx
 new file mode 100644
-index 00000000..b211d37e
+index 00000000..39fddb2a
 --- /dev/null
 +++ b/components/marketing/day/Inside.tsx
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,47 @@
 +import Link from "next/link";
 +
 +import { T } from "@/components/i18n/T";
++import { TRIM } from "@/components/marketing/day/trim";
++import { cn } from "@/lib/cn";
 +
 +/**
 + * What is inside, on a computer: the four things Purify holds, each as the
@@ -484,25 +826,26 @@ index 00000000..b211d37e
 +  { href: "/calendar", src: "/front-draft/nativity.jpg", at: "50% 50%", k: "calendar" },
 +] as const;
 +
-+export function Inside() {
++/** `className` is the space over the heading: 96 from whatever the first screen ends with. */
++export function Inside({ className = "pt-24" }: { className?: string }) {
 +  return (
-+    <section aria-labelledby="inside-title" data-sans-headings="" className="max-md:hidden bg-night px-8 pb-24 pt-28">
-+      <div className="mx-auto w-full max-w-[1176px]">
-+        <h2 id="inside-title" className="text-[44px] leading-[1.05] tracking-[-0.025em] text-paper">
++    <section aria-labelledby="inside-title" data-sans-headings="" className={cn("max-md:hidden bg-night px-8 pb-24", className)}>
++      <div className="mx-auto w-full max-w-[1172px]">
++        <h2 id="inside-title" className={cn(TRIM, "text-[40px] leading-[1.1] tracking-[-0.025em] text-paper")}>
 +          <T k="home.fourPillars" />
 +        </h2>
 +        <ul className="mt-12 grid grid-cols-4 gap-6">
 +          {TILES.map((tile) => (
 +            <li key={tile.k}>
 +              <Link href={tile.href} className="group block">
-+                <span className="relative block aspect-[4/5] overflow-hidden rounded-[22px] bg-night-soft">
++                <span className="relative block aspect-[4/5] overflow-hidden rounded-[20px] bg-night-soft">
 +                  {/* eslint-disable-next-line @next/next/no-img-element */}
 +                  <img src={tile.src} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none" style={{ objectPosition: tile.at }} />
 +                </span>
-+                <span className="mt-5 block font-sans text-[19px] font-semibold leading-snug text-paper">
++                <span className={cn(TRIM, "mt-6 block font-sans text-[19px] font-semibold leading-[1.3] text-paper")}>
 +                  <T k={`home.pillars.${tile.k}.title`} />
 +                </span>
-+                <span className="mt-1.5 block text-pretty font-sans text-[15px] leading-[1.5] text-paper/70">
++                <span className={cn(TRIM, "mt-4 block text-pretty font-sans text-[15px] leading-[1.5] text-paper/70")}>
 +                  <T k={`home.pillars.${tile.k}.body`} />
 +                </span>
 +              </Link>
@@ -513,8 +856,177 @@ index 00000000..b211d37e
 +    </section>
 +  );
 +}
+diff --git a/components/marketing/day/frontParts.tsx b/components/marketing/day/frontParts.tsx
+new file mode 100644
+index 00000000..07aa6f6e
+--- /dev/null
++++ b/components/marketing/day/frontParts.tsx
+@@ -0,0 +1,105 @@
++"use client";
++
++import Link from "next/link";
++import { createContext, useContext, useMemo, type CSSProperties, type ReactNode } from "react";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { TRIM } from "@/components/marketing/day/trim";
++import { PhoneStoreAsk } from "@/components/marketing/storeBits";
++import { startOfDayUtc } from "@/lib/calendar/orthodox";
++import { churchDayOf, useChurchDay } from "@/lib/calendar/useChurchDay";
++import { cn } from "@/lib/cn";
++import { frontDay } from "@/lib/marketing/frontDay";
++
++/**
++ * What the front page's designs share: the same words, the same day and the
++ * same one thing to do, so that he compares designs and not words.
++ */
++
++// Each first screen stands in a <div>, out of reach of the old page's rule for short windows
++// (app/globals.css, "Short-viewport safety"), which sets every h1 of `main > section` to 40px.
++
++/** New words, for the 21 catalogs at the build. The first two stand in every design. */
++export const SAYS = {
++  title: "Pray, read the Bible and meet a saint, every day.",
++  line: "A free app for Orthodox Christians, and for anyone who is curious.",
++  // B's label
++  died: (year: string) => `, died on this day in ${year}`,
++  icon: (year: string) => `Icon of ${year}`,
++  hangs: ", Kirillo-Belozersky Monastery",
++  // D's sentences, in the order they stand
++  today: "Today is ",
++  remembers: ". The Church remembers ",
++  who: (year: string) => `, who died on this day in ${year}`,
++  fast: ". There is ",
++  readings: ". The readings are ",
++  and: " and ",
++} as const;
++
++/** The drawing's saint, in a line. At the build it is read from his record: his office, and the year when he died on this day. */
++const WAS: Record<string, { was: string; year?: string }> = {
++  "gregory-theologian": { was: "Archbishop of Constantinople", year: "390" },
++};
++
++/**
++ * The server's own time. The page arrives with its day and its words in it,
++ * before any code has run and for a search engine too; the visitor's clock
++ * then has the last word. Only the website draws this page (the apps' export
++ * leaves it out), so no day is baked into an app.
++ */
++const ServerTime = createContext(0);
++
++export function FrontOf({ now, children }: { now: number; children: ReactNode }) {
++  return <ServerTime.Provider value={now}>{children}</ServerTime.Provider>;
++}
++
++/** The visitor's own day, in their language. */
++export function useFront() {
++  const { t, locale } = useTranslate();
++  const now = useContext(ServerTime);
++  const served = useMemo(() => churchDayOf(startOfDayUtc(new Date(now)), "new"), [now]);
++  const day = useChurchDay() ?? served;
++  const front = frontDay(day);
++  const slug = front.href.startsWith("/saints/") ? front.href.slice(8) : "";
++  return {
++    t,
++    day,
++    front,
++    slug,
++    who: WAS[slug],
++    date: new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(day.today),
++    fast: t(`calendar.fast.${day.fast.ruleId}.label`),
++  };
++}
++
++/** The page's one main heading. */
++export function FrontTitle({ className }: { className?: string }) {
++  return (
++    <h1 className={cn(TRIM, "text-balance text-paper", className)} style={{ "--heading-weight": 600 } as CSSProperties}>
++      {SAYS.title}
++    </h1>
++  );
++}
++
++/** That it is an app, and who it is for. */
++export function FrontLine({ className }: { className?: string }) {
++  return <p className={cn(TRIM, "text-balance font-sans text-[17px] leading-[1.4] text-paper/75 md:text-[19px]", className)}>{SAYS.line}</p>;
++}
++
++/** One thing to do: the visitor's own store on a phone, Open Purify on a computer. */
++export function FrontAsk({ className, center }: { className?: string; center?: boolean }) {
++  const { t } = useTranslate();
++  return (
++    <div className={className}>
++      <PhoneStoreAsk className="md:hidden" rating={false} />
++      <div className={cn("hidden items-center gap-8 md:flex", center && "justify-center")}>
++        <Link href="/prayers/today" className="inline-flex h-14 shrink-0 items-center justify-center whitespace-nowrap rounded-pill bg-paper px-8 font-sans text-body font-semibold text-on-paper transition-colors hover:bg-paper/90">
++          {t("nav.openPurify")}
++        </Link>
++        <a href="#apps-heading" className="inline-flex min-h-11 items-center whitespace-nowrap font-sans text-body font-medium text-paper/85 transition-colors hover:text-paper">
++          {t("home.apps.eyebrow")}
++        </a>
++      </div>
++    </div>
++  );
++}
+diff --git a/components/marketing/day/trim.ts b/components/marketing/day/trim.ts
+new file mode 100644
+index 00000000..15a491d9
+--- /dev/null
++++ b/components/marketing/day/trim.ts
+@@ -0,0 +1,11 @@
++/**
++ * A line of type cut to its own letters: from the top of its capitals to the
++ * line they stand on. So a space given to it is the space the eye sees.
++ *
++ * One scale of spaces on the front page, in the site's own rem (17px):
++ * a half, 1, 1.5, 2, 3, 4 and 6 (Tailwind's 2, 4, 6, 8, 12, 16 and 24).
++ * docs/plans/v2.1/suggestions/notes/15-front-page/ruler.mjs measures it.
++ *
++ * In a file of its own, for a server component and a client one alike.
++ */
++export const TRIM = "[text-box:trim-both_cap_alphabetic]";
+diff --git a/components/marketing/phoneHome/PhoneClosing.tsx b/components/marketing/phoneHome/PhoneClosing.tsx
+index 36bd9ec5..cd9e3b54 100644
+--- a/components/marketing/phoneHome/PhoneClosing.tsx
++++ b/components/marketing/phoneHome/PhoneClosing.tsx
+@@ -3,6 +3,8 @@
+ import { useRef, type CSSProperties } from "react";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { cn } from "@/lib/cn";
++import { TRIM } from "../day/trim";
+ import { PhoneFrame, PhoneStoreAsk } from "../storeBits";
+ import { useScrollProgress } from "./useScrollProgress";
+ 
+@@ -37,22 +39,22 @@ export function PhoneClosing() {
+   };
+ 
+   return (
+-    <section aria-labelledby="phone-closing-title" className="overflow-hidden px-5 pt-20">
++    <section aria-labelledby="phone-closing-title" className="overflow-hidden px-5 pt-16">
+       <h2
+         id="phone-closing-title"
+-        className="text-balance text-[clamp(26px,7vw,30px)] leading-[1.12] tracking-[-0.02em] text-paper"
++        className={cn(TRIM, "text-balance text-[clamp(26px,7vw,30px)] leading-[1.12] tracking-[-0.02em] text-paper")}
+       >
+         {t("home.apps.title")}
+       </h2>
+-      <p className="mt-3 max-w-[34ch] text-pretty font-sans text-body leading-[1.55] text-paper/72">
++      <p className={cn(TRIM, "mt-6 max-w-[34ch] text-pretty font-sans text-body leading-[1.55] text-paper/72")}>
+         {t("home.apps.body")}
+       </p>
+-      <PhoneStoreAsk className="mt-7" rating={false} />
++      <PhoneStoreAsk className="mt-6" rating={false} />
+       <div
+         ref={stageRef}
+         data-mock-allow="mirror"
+         data-mock-why="the two phones' rise and lean, the same picture in either direction"
+-        className="relative mx-auto mt-10 h-[min(112vw,440px)] w-full max-w-[400px] [-webkit-mask-image:linear-gradient(to_bottom,black_56%,transparent)] [mask-image:linear-gradient(to_bottom,black_56%,transparent)]"
++        className="relative mx-auto mt-12 h-[min(112vw,440px)] w-full max-w-[400px] [-webkit-mask-image:linear-gradient(to_bottom,black_56%,transparent)] [mask-image:linear-gradient(to_bottom,black_56%,transparent)]"
+         style={{ "--p": 1 } as CSSProperties}
+       >
+         <div className="absolute end-[3%] top-0 w-[54%] will-change-transform" style={back}>
 diff --git a/components/marketing/phoneHome/PhoneHero.tsx b/components/marketing/phoneHome/PhoneHero.tsx
-index 3ca556fc..0890a84e 100644
+index 3ca556fc..258f5565 100644
 --- a/components/marketing/phoneHome/PhoneHero.tsx
 +++ b/components/marketing/phoneHome/PhoneHero.tsx
 @@ -3,7 +3,7 @@
@@ -526,8 +1038,34 @@ index 3ca556fc..0890a84e 100644
  import { useScrollProgress } from "./useScrollProgress";
  
  /** 0 at the top of the page, 1 once three quarters of a screen has gone by. */
-@@ -45,31 +45,10 @@ export function PhoneHero() {
+@@ -14,13 +14,12 @@ function heroProgress(_top: number, viewport: number, scrollY: number): number {
+ /**
+  * The phone front page's first screen: what Purify is, the visitor's own
+  * store with its rating, and the app itself below, Purify's Today screen in a
+- * phone that the reader's first scroll lifts into the light.
++ * phone that the reader's first scroll lifts.
+  *
+  * The phone is whole, not cut off at the foot of the screen as it was: the
+  * first screen shows its top, and the page scrolls on into it, so nothing has
+  * to fit one screen and nothing snaps. It rises a little faster than the page
+- * and grows a touch while the light behind it opens, all from the scroll
+- * position, and stands still with Purify's motion off.
++ * and grows a touch, from the scroll position, and stands still with Purify's motion off.
+  *
+  * Decorative to assistive technology: the closing section shows the same
+  * screen again with its description.
+@@ -35,46 +34,16 @@ export function PhoneHero() {
+     transform: "translate3d(0, calc(var(--p, 0) * -48px), 0) scale(calc(1 + var(--p, 0) * 0.04))",
+     transformOrigin: "50% 15%",
    };
+-  // The light behind the phone, in the page's own ink: a glow on the dark
+-  // palettes, a soft shade on Light.
+-  const light: CSSProperties = {
+-    background:
+-      "radial-gradient(closest-side, color-mix(in srgb, var(--color-paper) 14%, transparent), color-mix(in srgb, var(--color-paper) 4%, transparent) 58%, transparent)",
+-    opacity: "calc(0.55 + var(--p, 0) * 0.45)",
+-    transform: "translate3d(-50%, calc(var(--p, 0) * -36px), 0) scale(calc(0.9 + var(--p, 0) * 0.16))",
+-  };
  
    return (
 -    <section ref={sectionRef} aria-labelledby="phone-hero-title" className="relative overflow-hidden px-5 pb-14 pt-7">
@@ -552,33 +1090,207 @@ index 3ca556fc..0890a84e 100644
 -        {/* The rating stands once, beside the readers' own words (ReviewRow), its fuller place. */}
 -        <PhoneStoreAsk className="mt-7" rating={false} />
 -      </div>
-+    <section ref={sectionRef} aria-label={t("nav.today")} className="relative overflow-hidden px-5 pb-14 pt-2">
++    <section ref={sectionRef} aria-label={t("nav.today")} className="relative overflow-hidden px-5 pb-16 pt-4">
        <div
          ref={stageRef}
 -        className="relative mx-auto mt-10 w-[min(68vw,270px)]"
-+        className="relative mx-auto mt-4 w-[min(68vw,270px)]"
++        className="relative mx-auto w-[min(68vw,270px)]"
          style={{ "--p": 0 } as CSSProperties}
        >
-         <div className="pointer-events-none absolute left-1/2 top-[4%] aspect-square w-[160%] rounded-full" style={light} />
+-        <div className="pointer-events-none absolute left-1/2 top-[4%] aspect-square w-[160%] rounded-full" style={light} />
+         <div className="relative will-change-transform" style={phone}>
+-          <PhoneFrame src="/marketing/app-today.v2.webp" alt={t("home.apps.phoneAltToday")} priority />
++          <PhoneFrame src="/front-draft/app-today-tall.webp" alt={t("home.apps.phoneAltToday")} priority />
+         </div>
+       </div>
+     </section>
 diff --git a/components/marketing/phoneHome/PhoneHome.tsx b/components/marketing/phoneHome/PhoneHome.tsx
-index c811e4b9..9338980d 100644
+index c811e4b9..b1ec08c1 100644
 --- a/components/marketing/phoneHome/PhoneHome.tsx
 +++ b/components/marketing/phoneHome/PhoneHome.tsx
-@@ -39,7 +39,7 @@ import { ReviewRow } from "./ReviewRow";
+@@ -26,7 +26,7 @@ import { ReviewRow } from "./ReviewRow";
+  * - The pillars carry a line each again, and the reviews are a row of every
+  *   real one the Admin chose, under both stores' ratings (ReviewRow).
+  * - The phones stay, and still move with the scroll: the hero's phone lifts
+- *   into the light, and the closing pair rises and settles. Both follow
++ *  , and the closing pair rises and settles. Both follow
+  *   Purify's motion switch. No gold or yellow anywhere: stars and light take
+  *   the page's own ink.
+  *
+@@ -37,10 +37,10 @@ import { ReviewRow } from "./ReviewRow";
+  * The computer's front page (768px and up) is unchanged and hidden here,
+  * as this is hidden there.
   */
- export function PhoneHome({ ratings, reviews }: { ratings: StoreRatings; reviews: readonly AppReview[] }) {
+-export function PhoneHome({ ratings, reviews }: { ratings: StoreRatings; reviews: readonly AppReview[] }) {
++export function PhoneHome({ ratings, reviews, phone = true }: { ratings: StoreRatings; reviews: readonly AppReview[]; phone?: boolean }) {
    return (
 -    <div className="md:hidden">
+-      <PhoneHero />
 +    <div className="md:hidden" data-sans-headings="">
-       <PhoneHero />
++      {phone ? <PhoneHero /> : null}
        <PhonePillars />
        <ReviewRow ratings={ratings} reviews={reviews} />
+       <PhoneClosing />
+diff --git a/components/marketing/phoneHome/PhonePillars.tsx b/components/marketing/phoneHome/PhonePillars.tsx
+index abbd0b88..a3b4ceb7 100644
+--- a/components/marketing/phoneHome/PhonePillars.tsx
++++ b/components/marketing/phoneHome/PhonePillars.tsx
+@@ -2,6 +2,8 @@ import Image from "next/image";
+ import type { ReactNode } from "react";
+ 
+ import { T } from "@/components/i18n/T";
++import { TRIM } from "@/components/marketing/day/trim";
++import { cn } from "@/lib/cn";
+ 
+ /**
+  * What is inside, on a phone: the four pillars the desktop shows as large
+@@ -15,14 +17,14 @@ import { T } from "@/components/i18n/T";
+  */
+ export function PhonePillars() {
+   return (
+-    <section aria-labelledby="phone-pillars-title" className="px-5 pb-2 pt-14">
++    <section aria-labelledby="phone-pillars-title" className="px-5">
+       <h2
+         id="phone-pillars-title"
+-        className="text-balance text-[clamp(26px,7vw,30px)] leading-[1.12] tracking-[-0.02em] text-paper"
++        className={cn(TRIM, "text-balance text-[clamp(26px,7vw,30px)] leading-[1.12] tracking-[-0.02em] text-paper")}
+       >
+         <T k="home.fourPillars" />
+       </h2>
+-      <ul className="mt-7 border-t border-paper/10">
++      <ul className="mt-6 border-t border-paper/10">
+         <Pillar
+           icon="/fathers_widget_v2.png"
+           title={<T k="home.pillars.fathers.title" />}
+@@ -50,11 +52,11 @@ export function PhonePillars() {
+ 
+ function Pillar({ icon, title, body }: { icon: string; title: ReactNode; body: ReactNode }) {
+   return (
+-    <li className="flex items-start gap-4 border-b border-paper/10 py-5">
++    <li className="flex items-start gap-4 border-b border-paper/10 py-4">
+       <Image src={icon} alt="" width={56} height={56} className="lm-invert h-14 w-14 shrink-0 object-contain" />
+-      <div className="min-w-0 pt-1">
+-        <h3 className="text-[19px] leading-snug tracking-[-0.01em] text-paper">{title}</h3>
+-        <p className="mt-1.5 text-pretty font-sans text-[15px] leading-[1.55] text-paper/68">{body}</p>
++      <div className="min-w-0">
++        <h3 className={cn(TRIM, "text-[19px] leading-snug tracking-[-0.01em] text-paper")}>{title}</h3>
++        <p className={cn(TRIM, "mt-4 text-pretty font-sans text-[15px] leading-[1.5] text-paper/68")}>{body}</p>
+       </div>
+     </li>
+   );
+diff --git a/components/marketing/phoneHome/ReviewRow.tsx b/components/marketing/phoneHome/ReviewRow.tsx
+index e47b1ff5..4530e98e 100644
+--- a/components/marketing/phoneHome/ReviewRow.tsx
++++ b/components/marketing/phoneHome/ReviewRow.tsx
+@@ -3,6 +3,7 @@
+ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { TRIM } from "@/components/marketing/day/trim";
+ import { cn } from "@/lib/cn";
+ import { dateLocale } from "@/lib/i18n/deviceDates";
+ import {
+@@ -128,49 +129,49 @@ export function ReviewRow({ ratings, reviews }: { ratings: StoreRatings; reviews
+       <div className="px-5">
+         <h2
+           id="phone-reviews-title"
+-          className="text-balance text-[clamp(26px,7vw,30px)] leading-[1.12] tracking-[-0.02em] text-paper"
++          className={cn(TRIM, "text-balance text-[clamp(26px,7vw,30px)] leading-[1.12] tracking-[-0.02em] text-paper")}
+         >
+           {t("home.reviews.title")}
+         </h2>
+         {rated.length > 0 ? (
+           <>
+-            <ul className="mt-5 flex flex-col items-start gap-2">
++            <ul className="mt-6 grid gap-4">
+               {rated.map((id) => {
+                 const r = ratings[id];
+                 const shown = ratingText(r.rating);
+                 return (
+                   <li
+                     key={id}
+-                    className="inline-flex max-w-full items-center gap-2 rounded-pill border border-paper/12 bg-paper/[0.04] py-2 ps-3.5 pe-4"
++                    className="flex items-center gap-2"
+                   >
+                     <Stars label={t("home.apps.outOfFive", { rating: shown })} count={1} size={14} tone="ink" />
+-                    <span aria-hidden className="font-sans text-ui font-semibold tabular-nums text-paper">
++                    <span aria-hidden className={cn(TRIM, "font-sans text-ui font-semibold tabular-nums text-paper")}>
+                       {shown}
+                     </span>
+-                    <span className="min-w-0 font-sans text-detail text-paper/68">
++                    <span className={cn(TRIM, "min-w-0 font-sans text-detail text-paper/68")}>
+                       {tn(id === "appStore" ? "home.apps.ratingsAppStore" : "home.apps.ratingsPlay", r.count)}
+                     </span>
+                   </li>
+                 );
+               })}
+             </ul>
+-            <p className="mt-3 font-sans text-caption text-paper/55">{t("home.apps.asOf", { date: asOf })}</p>
++            <p className={cn(TRIM, "mt-4 font-sans text-caption text-paper/60")}>{t("home.apps.asOf", { date: asOf })}</p>
+           </>
+         ) : null}
+       </div>
+ 
+       {total > 0 ? (
+-        <div className="mt-7">
++        <div className="mt-8">
+           <ul
+             ref={trackRef}
+             aria-label={t("home.reviews.region")}
+             // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a row that scrolls sideways is scrolled from the keyboard, so it takes focus
+             tabIndex={0}
+-            className="flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto overscroll-x-contain px-5 pb-1 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper/60 [&::-webkit-scrollbar]:hidden"
++            className="flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto overscroll-x-contain px-5 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper/60 [&::-webkit-scrollbar]:hidden"
+           >
+             {reviews.map((r) => (
+               <li key={r.id} className="w-[86%] max-w-[340px] shrink-0 snap-start">
+-                <figure className="flex h-full flex-col rounded-2xl border border-paper/10 bg-paper/[0.035] p-5">
++                <figure className="flex h-full flex-col rounded-2xl border border-paper/10 bg-paper/[0.035] p-6">
+                   <Stars
+                     label={t("home.apps.outOfFive", { rating: r.stars.toFixed(1) })}
+                     count={r.stars}
+@@ -179,14 +180,14 @@ export function ReviewRow({ ratings, reviews }: { ratings: StoreRatings; reviews
+                     tone="ink"
+                   />
+                   {r.title ? (
+-                    <p className="mt-3 font-sans text-ui font-semibold leading-snug text-paper">{r.title}</p>
++                    <p className={cn(TRIM, "mt-4 font-sans text-ui font-semibold leading-snug text-paper")}>{r.title}</p>
+                   ) : null}
+-                  <blockquote className={cn("font-serif text-paper/90", r.title ? "mt-1.5" : "mt-3", quoteSize(r.quote))}>
++                  <blockquote className={cn(TRIM, "mt-4 font-sans text-paper/90", quoteSize(r.quote))}>
+                     &ldquo;{r.quote}&rdquo;
+                   </blockquote>
+-                  <figcaption className="mt-auto pt-5 font-sans">
+-                    <span className="block text-ui font-semibold text-paper/85">{r.name}</span>
+-                    <span className="mt-0.5 block text-detail text-paper/58">
++                  <figcaption className="mt-auto pt-6 font-sans">
++                    <span className={cn(TRIM, "block text-ui font-semibold text-paper/85")}>{r.name}</span>
++                    <span className={cn(TRIM, "mt-4 block text-detail text-paper/60")}>
+                       {STORE_NAME[r.store]} · {monthOf(r.month)}
+                     </span>
+                   </figcaption>
+diff --git a/components/marketing/storeBits.tsx b/components/marketing/storeBits.tsx
+index 4837ee24..7d6f5b6f 100644
+--- a/components/marketing/storeBits.tsx
++++ b/components/marketing/storeBits.tsx
+@@ -150,7 +150,10 @@ export function PhoneStoreAsk({
+               className={cn("mt-4", center && "justify-center")}
+             />
+           ) : null}
+-          <OtherStoreLink store={store === "googlePlay" ? "appStore" : "googlePlay"} className={rating ? "mt-1" : "mt-3"} />
++          {/* 24 from the button to the letters; the 44 a thumb needs reaches past them, over the space. */}
++          <span className={cn("flex", rating ? "mt-5" : "mt-6")}>
++            <OtherStoreLink store={store === "googlePlay" ? "appStore" : "googlePlay"} className="-my-[17.5px]" />
++          </span>
+         </div>
+       ))}
+       <div data-store-pick="none" className="grid-cols-[repeat(auto-fit,minmax(10.25rem,1fr))] gap-2.5">
 diff --git a/lib/marketing/frontDay.ts b/lib/marketing/frontDay.ts
 new file mode 100644
-index 00000000..64067b02
+index 00000000..42ef596f
 --- /dev/null
 +++ b/lib/marketing/frontDay.ts
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,74 @@
 +import { liturgicalGreeting } from "@/lib/calendar/orthodox";
 +import type { ChurchDay } from "@/lib/calendar/useChurchDay";
 +import type { SaintBrief } from "@/lib/saints/brief";
@@ -596,6 +1308,8 @@ index 00000000..64067b02
 +  lines?: string[];
 +  /** The day's saint, in the line above, when the icon is not his. */
 +  also?: string;
++  /** Whom or what the Church keeps today, by name, whatever the largest words are. */
++  keeps: string;
 +};
 +
 +const icon = (name: string, width: number, height: number, focus = "50% 50%"): FrontPicture => ({ src: `/front-draft/${name}.jpg`, width, height, focus, dress: "whole" });
@@ -635,18 +1349,21 @@ index 00000000..64067b02
 +  if (season) {
 +    const long = season.says === "greeting" && !is(day, 11, 25) && !says(day, "Christ is risen!");
 +    const title = season.says === "greeting" ? liturgicalGreeting(day.today) : (day.headline?.name ?? "");
-+    return { picture: season.picture, title, lines: linesOf(title), href: "/calendar", also: long ? day.headline?.name : undefined };
++    return { picture: season.picture, title, lines: linesOf(title), href: "/calendar", also: long ? day.headline?.name : undefined, keeps: day.headline?.name ?? title };
 +  }
 +  const saint = lead(day);
 +  const hero = saint ? SAINT_HEROES[saint.slug] : undefined;
 +  if (saint && hero) {
-+    return { picture: { src: hero.file, width: hero.width, height: hero.height, focus: "50% 20%", dress: "whole" }, title: saint.name, href: `/saints/${saint.slug}` };
++    return { picture: { src: hero.file, width: hero.width, height: hero.height, focus: "50% 20%", dress: "whole" }, title: saint.name, href: `/saints/${saint.slug}`, keeps: saint.name };
 +  }
-+  const faced = day.commemorations.map((c) => c.saint).find((s): s is SaintBrief => Boolean(s && faceFor(s)));
-+  if (faced) return { picture: faceFor(faced), title: faced.name, href: `/saints/${faced.slug}` };
++  for (const { saint: other } of day.commemorations) {
++    const picture = other ? faceFor(other) : null;
++    if (other && picture) return { picture, title: other.name, href: `/saints/${other.slug}`, keeps: other.name };
++  }
 +  // No picture of anyone the day keeps: Christ's own icon and the greeting of every day, and the
 +  // day's saint named in the line above. Never another face under a saint's name.
-+  return { picture: icon("christ", 1200, 1264, "50% 0%"), title: liturgicalGreeting(day.today), lines: linesOf(liturgicalGreeting(day.today)), href: "/calendar", also: day.headline?.name };
++  const greeting = liturgicalGreeting(day.today);
++  return { picture: icon("christ", 1200, 1264, "50% 0%"), title: greeting, lines: linesOf(greeting), href: "/calendar", also: day.headline?.name, keeps: day.headline?.name ?? greeting };
 +}
 diff --git a/lib/marketing/frontFaces.ts b/lib/marketing/frontFaces.ts
 new file mode 100644
