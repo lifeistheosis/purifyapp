@@ -13,7 +13,6 @@ For the next Overseer chat. What is in flight is in `docs/NOW.md` and is not sai
 
 | By | What | Next step |
 |---|---|---|
-| Now | The prices on /pricing, seen by a visitor who is not signed in | He was asked to look at them on his phone: this machine cannot see them (`docs/plans/v2.1/website-early/README.md`, "Live"). If they do not come, it goes to Updates at once |
 | Now | Eight of the profile's ten pieces, drawn again | Suggestions' fresh chat, session_01VuYTwb4sgKpqvsWSQLdTrX. When all ten have his yes, the whole pack once more, as one card |
 | Dec 27 | His priest: the nine fasts, then the study on the Papacy, then the Pope's page | He tells Theology's fasts chat, session_01VuYTwaTALkDZfRoD8cYXi7. It lands the fasts; the study waits for his yes typed to the Overseer too |
 | Dec 28 | The two prayers, and a recording for each chant | Typed in Theology's first chat, session_01VuYTwcQLFEwmvtHx5A9iKU |

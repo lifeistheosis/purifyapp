@@ -135,7 +135,7 @@ The website takes a version once he has tried it there (`.claude/rules/release.m
 
 **Not seen from here:**
 
-- **The monthly and yearly prices on /pricing.** The site sends the right public key, and this machine's own connection puts a secret one in its place, which the service refuses (its code 7723). So the page here shows the gift's price alone. He was asked to look.
+- **The monthly and yearly prices on /pricing.** The site sends the right public key, and this machine's own connection puts a secret one in its place, which the service refuses (its code 7723). So the page here shows the gift's price alone. **He looked himself, and they show** (his word in the Overseer's chat, 11:42 UTC the same day: "Yes, prices show").
 - A real account, a purchase, a letter truly sent, Safari, Firefox and a real phone.
 
 A thin upright line at the right of a computer's picture is the test browser's alone: it hides the scroll bar and keeps its place empty. With a real one it is gone.
