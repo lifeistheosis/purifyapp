@@ -5281,9 +5281,31 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
 .tour-bar-card {
  display: grid;
  min-height: 76px;
- grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+ grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
+ column-gap: 6px;
  align-items: center;
  pointer-events: auto;
+}
+/* Its buttons give way at their sides, and only as far as the words need:
+   with their full sides, the bar's words in German, Greek, Georgian and
+   Indonesian are wider than it is at 360, and in twelve languages at 320. */
+.tour-bar-card .tour-next,
+.tour-bar-card .tour-quiet {
+ display: inline-grid;
+ grid-template-columns: minmax(4px, 14px) auto minmax(4px, 14px);
+ padding: 0;
+}
+.tour-bar-card .tour-next {
+ grid-template-columns: minmax(12px, 18px) auto minmax(12px, 18px);
+}
+.tour-bar-card button > span {
+ grid-area: 1 / 2;
+}
+@media (max-width: 340px) {
+ .tour-bar-card .tour-next,
+ .tour-bar-card .tour-quiet {
+  font-size: 14px;
+ }
 }
 .tour-count {
  font-size: 13px;
@@ -5345,10 +5367,6 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
   background: color-mix(in srgb, var(--color-paper) 17%, transparent);
  }
 }
-.tour-next {
- display: inline-grid;
- padding: 0 18px;
-}
 /* At the end of a heading, which keeps its own height: 36 to the eye, 44 to a
    finger (.hit-44). */
 .tour-take {
@@ -5359,10 +5377,7 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
  font-family: var(--font-sans);
  font-size: 14px;
 }
-/* Next and Done in one place, so the button keeps one width. */
-.tour-next > span {
- grid-area: 1 / 1;
-}
+/* Next and Done stand in one place, so the button keeps one width. */
 .tour-next > span[aria-hidden="true"] {
  visibility: hidden;
 }

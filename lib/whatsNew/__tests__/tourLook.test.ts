@@ -154,8 +154,18 @@ describe("the tour's one bar", () => {
     // Both words are laid in the one place, so the button is one width from the first stop to the last.
     expect(html).toContain('<span>Next</span><span aria-hidden="true">Done</span>');
     expect(bar({ last: true })).toContain('<span aria-hidden="true">Next</span><span>Done</span>');
-    expect(BLOCK).toMatch(/\.tour-next > span \{\s*grid-area: 1 \/ 1;/);
+    expect(BLOCK).toMatch(/\.tour-bar-card button > span \{\s*grid-area: 1 \/ 2;/);
     expect(BLOCK).toMatch(/\.tour-next > span\[aria-hidden="true"\] \{\s*visibility: hidden;/);
+  });
+
+  it("fits its words in every language: the buttons give way at their sides, never the words", () => {
+    // Before: a fixed 14 and 18 points at each side. "Überspringen", "2 von 3", "Zurück" and "Weiter" then took 330 of
+    // the bar's 317 points at 360 wide, and Weiter ran out over its edge.
+    expect(BLOCK).toMatch(/\.tour-bar-card \{[^}]*grid-template-columns: minmax\(min-content, 1fr\) auto minmax\(min-content, 1fr\);/);
+    expect(BLOCK).toMatch(/\.tour-bar-card \.tour-quiet \{[^}]*grid-template-columns: minmax\(4px, 14px\) auto minmax\(4px, 14px\);[^}]*padding: 0;/);
+    expect(BLOCK).toMatch(/\.tour-bar-card \.tour-next \{\s*grid-template-columns: minmax\(12px, 18px\) auto minmax\(12px, 18px\);/);
+    expect(bar()).toContain("<span>Skip</span>");
+    expect(bar()).toContain("<span>Back</span>");
   });
 
   it("says the thing's name and line to a reader who hears the screen, and draws neither: the thing says them itself", () => {
