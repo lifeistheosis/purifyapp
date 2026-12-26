@@ -83,7 +83,7 @@ export function UndoBar({
   const bar = (
     <div
       className={cn(
-        "now-playing-lift undo-lift pointer-events-none fixed inset-x-0 bottom-0 px-3 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] md:pb-6",
+        "now-playing-lift over-player pointer-events-none fixed inset-x-0 bottom-0 px-3 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] md:pb-6",
         overSheet ? "z-[65]" : "z-[55]",
       )}
       style={{ transform: "translateY(calc(-1 * var(--now-playing-h, 0px)))" }}

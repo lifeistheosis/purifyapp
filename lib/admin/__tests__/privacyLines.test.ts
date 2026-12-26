@@ -32,7 +32,7 @@ const LINES = {
   // His yes to 59 (2026-11-10), as the page writes its apostrophe.
   "What is kept while reading travels with Plus (59, supabase/migrations/20261110012059_user_kept.sql)":
     "With Purify Plus, what you keep while reading travels too: your progress in each reading plan, Remember the verse&rsquo;s schedule (which verse is due when, not its words), the quotes and your own words that you chose to learn by heart (kept with their words, since they cannot be fetched again the way a verse can), your place in the Bible and in each long work, and your reading settings (palette, size, typeface, line spacing and Focus). Each is one small record that only your account can read or change, and it is deleted with your account.",
-  // 2.1: what of an update has been seen goes with the account (his word, 2026-12-25: "one time, one done"). The words wait on his yes.
+  // 2.1: what of an update has been seen goes with the account (his word, 2026-12-25: "one time, one done"). His yes to the words: 2026-12-26.
   "What of an update is seen (2.1, lib/library/seenSync.ts)":
     "Your account also remembers which new things in an update you have already seen, so no other device shows them to you as new again. It keeps only that: no time, and no device.",
   // Call 32, his yes of 2026-11-11 ("yes privacy and phone voice in v1.9"), the arbiter's words for it.

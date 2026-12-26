@@ -380,10 +380,14 @@ describe("the rope's door", () => {
     for (const rel of ["components/prayers/PrayersDesktop.tsx"]) {
       const code = read(rel);
       const learn = code.indexOf('<T k="ui.learnHowToPrayIt" />');
-      const door = code.indexOf('<Link href="/prayers/prayer-rope" data-rope-door="" data-tour="/prayers/prayer-rope" className={cn(PILL, "px-4 text-detail")}>');
+      const door = code.indexOf('<Link href="/prayers/prayer-rope" data-rope-door="" data-tour="/prayers/prayer-rope" className={cn(PILL, "relative px-4 text-detail")}>');
       expect(door, rel).toBeGreaterThan(learn);
       expect(code.slice(learn, door), rel).not.toContain("<div");
-      expect(code.slice(door, door + 200), rel).toContain('<T k="prayers.rope.title" />');
+      const inside = code.slice(door, code.indexOf("</Link>", door));
+      expect(inside, rel).toContain('<T k="prayers.rope.title" />');
+      // New in 2.1, it is marked on a computer as its tile is on a phone (December 26: only the phone's was).
+      expect(inside, rel).toContain('<NewGlow href="/prayers/prayer-rope" className="-inset-px" />');
+      expect(inside, rel).toMatch(/<NewFirst href="\/prayers\/prayer-rope" runsOn>/);
     }
   });
 });

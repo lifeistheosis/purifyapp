@@ -36,17 +36,17 @@ export const FIVE = [
   {
     name: "The old canon",
     at: ["open", "part-5"],
-    ask: "It was written for the bishops of one nation. We say that it “shows what the Church means by a first bishop,” and we end on it. The Synod of Moscow (2013) says that it may not be carried to the whole Church. The Orthodox and Catholic commission at Ravenna (2007) does carry it. May we?",
+    ask: "It was written for the bishops of each nation. We say that it “shows what the Church means by a first bishop,” and we end on it. The Holy Synod of the Russian Church (2013) says that it may not be carried to the whole Church. The Orthodox and Catholic commission at Ravenna (2007) does carry it. May we?",
   },
   {
     name: "St Peter's successor",
     at: ["part-2"],
-    ask: "“The bishop of Rome was truly St Peter's successor, and not the only one.” We say it from St Gregory and from the Synod of Jerusalem (1672). But Constantinople's letter of 1895 calls Peter's work at Rome “totally unknown to history.” Is our line right?",
+    ask: "“The bishop of Rome was truly St Peter's successor, and not the only one.” We say it from St Gregory, the Sixth Council and the Synod of Jerusalem (1672). But Constantinople's letter of 1895 calls Peter's work at Rome “totally unknown to history.” Is our line right?",
   },
   {
     name: "The title of Constantinople",
     at: ["part-1"],
-    ask: "St Gregory wrote against the title “Ecumenical,” even with the words “the precursor of Antichrist.” Constantinople keeps it to this day. We call it an old name of honour, and say that his warning is for every bishop who comes first, East or West. Is that right, and is it enough?",
+    ask: "St Gregory wrote that “whosoever calls himself, or desires to be called, Universal Priest,” is “the precursor of Antichrist.” He meant the title “Ecumenical,” which Constantinople keeps to this day. We call it an old name of honour, and say that his warning is “for every bishop who comes first, East or West.” Is that right?",
   },
   {
     name: "One rule for every Pope",
@@ -55,7 +55,8 @@ export const FIVE = [
   },
   {
     name: "Our own words",
-    ask: "What stands without quotation marks is ours. Is any of it wrong, too hard or too soft? And what else would you change, add or leave out?",
+    at: ["part-4"],
+    ask: "What stands without quotation marks is ours, this line too: “The canons put Rome first, and in none of them does its bishop rule the whole Church.” Is all of it right? If not, what would you change, add or leave out?",
   },
 ];
 
@@ -164,38 +165,38 @@ const CSS = `
   .k-mark { grid-row: 1 / span 2; width: 7mm; height: 12.4mm; margin: 0; background: url("${CROSS}") center / contain no-repeat; -webkit-mask: none; mask: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .k-title h1 { font-size: 21pt; line-height: 1.1; }
   .k-page .k-lede { grid-column: 2; margin: 1.4mm 0 0; max-width: none; font-size: 11.5pt; line-height: 1.35; }
-  .q { break-inside: avoid; padding-block: 2.6mm; border: 0; }
+  .q { break-inside: avoid; padding-block: 2.2mm; border: 0; }
   .five { border-block-start: 0.5mm solid #000000; }
-  .k-page .ask { margin: 0 0 2mm; font-size: 12pt; line-height: 1.38; }
+  .k-page .ask { margin: 0 0 1.8mm; font-size: 11.8pt; line-height: 1.36; }
   .answer { grid-template-columns: auto auto minmax(0, 1fr); gap: 0 6mm; align-items: end; }
   .answer button, .answer button[aria-pressed="true"] { min-height: 0; width: auto; padding: 0; border: 0; border-radius: 0; background: none; color: #000000; font-size: 12pt; line-height: 4.8mm; display: inline-flex; align-items: center; gap: 1.8mm; }
   .answer button::before { content: ""; width: 4.6mm; height: 4.6mm; border: 0.3mm solid #000000; }
   .answer button[aria-pressed="true"]::before { background-color: #000000; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .answer input { min-height: 0; height: 8mm; padding: 0; border: 0; border-radius: 0; border-block-end: 0.25mm solid #666666; font-size: 11pt; line-height: 1.2; }
   .answer input::placeholder { color: transparent; }
-  .answer::after { content: ""; grid-column: 1 / -1; height: 9mm; border-block-end: 0.25mm solid #666666; }
-  .q:last-child .answer::after { height: 18mm; background: linear-gradient(#666666, #666666) 0 9mm / 100% 0.25mm no-repeat; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .answer::after { content: ""; grid-column: 1 / -1; height: 8.4mm; border-block-end: 0.25mm solid #666666; }
+  .q:last-child .answer::after { height: 16.8mm; background: linear-gradient(#666666, #666666) 0 8.4mm / 100% 0.25mm no-repeat; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .there, .k-actions, .told, .by-hand { display: none; }
   .text { margin: 0; break-before: page; }
   .head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 6mm; align-items: baseline; margin-block-end: 4mm; padding-block-end: 2mm; border-block-end: 0.5mm solid #000000; }
   .text h2 { font-size: 14pt; line-height: 1.2; }
   .k-page .head p { margin: 0; font-size: 9.5pt; line-height: 1.3; text-align: end; }
-  .cols { columns: 2; column-gap: 8mm; column-fill: auto; }
-  .text article { padding-block: 0 3.8mm; break-inside: auto; }
+  .cols { columns: 2; column-gap: 7mm; column-fill: auto; }
+  .text article { padding-block: 0 3.4mm; break-inside: auto; }
   .text h3 { margin: 0 0 1.2mm; font-size: 12pt; line-height: 1.22; break-after: avoid; }
   .tag { margin-inline-start: 1mm; font-size: 9.2pt; }
-  .text article p, .text dd, .text dt { font-size: 10pt; line-height: 1.34; orphans: 3; widows: 3; }
+  .text article p, .text dd, .text dt { font-size: 9.8pt; line-height: 1.32; orphans: 3; widows: 3; }
   .text article > p + p { margin-block-start: 1.6mm; }
   .text .set { padding-inline: 4mm; }
-  .said { margin-block-start: 2.2mm; break-inside: avoid; font-size: 9.6pt; line-height: 1.3; }
+  .said { margin-block-start: 2mm; break-inside: avoid; font-size: 9.4pt; line-height: 1.29; }
   /* A name and its place run on in one line, the words under them. */
-  .text article .said .who, .text article .said .src { display: inline; font-size: 9.6pt; line-height: 1.3; }
+  .text article .said .who, .text article .said .src { display: inline; font-size: 9.4pt; line-height: 1.29; }
   .said .src::before { content: "· "; }
   .said .src a { display: inline; padding: 0; margin: 0; }
   .text .set .src { font-size: 9.2pt; }
   .text article .said .words, .text article .said .ours { margin-block-start: 0.5mm; }
   .text dl { gap: 1.4mm; }
-  .text dl > div { break-inside: avoid; font-size: 10pt; line-height: 1.34; }
+  .text dl > div { break-inside: avoid; font-size: 9.8pt; line-height: 1.32; }
   .text dt, .text dd { display: inline; }
 }
 `;

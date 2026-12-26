@@ -134,7 +134,7 @@ function PrivacyEn() {
  row linking your account to that provider; we never see your
  Google/Apple password, only the OAuth token.
  </p>
- {/* 2.1, waiting on his yes (docs/plans/v2.1/herald.md): lib/library/seenSync.ts. */}
+ {/* 2.1, his yes of 2026-12-26 (docs/plans/v2.1/herald.md): lib/library/seenSync.ts. */}
  <p className="mt-3 font-serif text-[16px] leading-[1.65] text-paper/88">
  Your account also remembers which new things in an update you have
  already seen, so no other device shows them to you as new again. It
@@ -1027,7 +1027,7 @@ function PrivacyDe() {
  -Zeile, die dein Konto mit jenem Anbieter verbindet; wir sehen
  nie dein Google- oder Apple-Passwort, nur das OAuth-Token.
  </p>
- {/* 2.1, waiting on his yes with the English (docs/plans/v2.1/herald.md). */}
+ {/* 2.1, his yes of 2026-12-26 with the English (docs/plans/v2.1/herald.md). */}
  <p className="mt-3 font-serif text-[16px] leading-[1.65] text-paper/88">
  Dein Konto merkt sich auch, welche Neuheiten eines Updates du schon
  gesehen hast, damit kein anderes Gerät sie dir noch einmal als neu

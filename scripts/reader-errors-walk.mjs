@@ -1,7 +1,7 @@
 // Walks what a reader meets when something of ours does not come or does not hold (readers' errors of 2026-12-01 to
 // 2026-12-08, docs/plans/v2.1/reader-errors/), on a built website, on the screens those errors named:
-//   npm run build
-//   WALK_NOW=2027-01-01T06:00:00Z NODE_OPTIONS="--import $PWD/scripts/lib/signed-in-stand-in.mjs" npx next start -p 3100
+//   node scripts/gate/website.mjs build
+//   node scripts/gate/website.mjs start --port 3100 --day 2027-01-01T06:00:00Z
 //   node scripts/reader-errors-walk.mjs http://localhost:3100 [--only stale,noise]
 //
 // (The stand-in lets a reader who is nobody onto the pages of an account, and sets the server's clock to the update's day:

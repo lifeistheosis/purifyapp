@@ -32,7 +32,6 @@ Also:
 - Pages open sooner, and each arrives whole.
 - The bell is one list by day, and you choose what reaches your phone.
 - Discover has a picture for every section, in the order you choose.
-- Search finds a saint by any name they are known by.
 - Chants stand in shelves, and the player is one bar.
 - Beside the Old Testament stands its Greek, or its Hebrew.
 - The store is easier to read.

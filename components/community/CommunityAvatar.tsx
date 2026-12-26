@@ -60,7 +60,7 @@ export function CommunityAvatar({
         data-mock-allow="picture"
         data-mock-why="a reader's face: their picture, or the first letter of their name where they have none, never empty"
         className={cn(
-          "relative inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full font-sans font-semibold text-paper/70",
+          "relative inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full font-sans font-semibold text-paper/70 [html[data-reading-mode=parchment]_&]:text-paper/80",
           // Over a banner the picture needs a solid ground; in a list the
           // faint tint the feed has always had.
           ring ? "bg-night-soft" : "bg-paper/[0.06]",

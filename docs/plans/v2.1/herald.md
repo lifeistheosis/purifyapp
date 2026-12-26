@@ -15,7 +15,7 @@ my PC, whenever I download the app again, it re-pops up with the new areas. I wa
 And the same day: "also ensure the harold system is objective and systemized so it's not just random try and figure it out
 process". The process, for every update, is one page: `docs/HERALD.md`. This file is the record of 2.1.
 
-Built on the branch for 2.1. **Waiting on his yes:** one new sentence of the privacy page. His yes of 2026-12-26: one top bar on every page, the tour's button, the invitation made small, and the word New in its better place. Of the tour as it is drawn now he said nothing against it.
+Built on the branch for 2.1. His yes of 2026-12-26: the privacy page's new sentence (typed: "yes to the privacy line"), one top bar on every page, the tour's button, the invitation made small, and the word New in its better place. Of the tour as it is drawn now he said nothing against it.
 
 The pictures: [the word New, before and after](herald/word-new.webp), [the outline and the tour, before and after](herald/tour-again.webp), [the news page and its button, before and after](herald/news-button.webp). The round before: [the news](herald/again.webp), [the red outline and a step of the tour](herald/outline-tour.webp), [one top bar](herald/one-bar.webp). The first round: [the notes before and after](herald/before-after.webp), [the notes](herald/notes.webp), [the tour](herald/tour.webp), [the marks](herald/marks.webp), [one look, two devices](herald/one-time.webp).
 
@@ -45,6 +45,8 @@ His answers of 2026-12-26, a maybe to each. On the outline and the tour: "outlin
 | The invitation leaves New and the tour, and is one line under Better: "Find a parish has an invitation to send a friend." | His word above, read as meant for the news too, and asked with it. By the rule as well: Find a parish was there, and gained something | Three new things, and each is one a reader will use |
 
 Better holds ten lines, so "The Fall of Constantinople, step by step, is in the app." made room: a reader comes upon it in History, and the full notes tell of both. A no on the invitation puts it back by undoing one commit, "The invitation is a small line of 2.1's news".
+
+**The privacy page's line,** the last under Better (December 26): "The privacy page names two more things we keep." The page promises that a change in what is kept is told here, and there are two since 2.0 (`docs/release/OWED.md`). It is Better by the rule: the page was there, and gained something. "Search finds a saint by any name they are known by." made room: of the ten it is the one no found thing is told by, and the one a reader meets only when they look for it. The full notes tell of both.
 
 Tried and not taken: New at the far end of a saint's row, before the arrow (it took the name's room, and Mark's and Luke's names broke in two); the outline with no word at all (his answer above). The button as a plain text link (it read as "See all", which opens a list), and as a card in the bar's form (it weighed more than the news).
 
@@ -97,7 +99,7 @@ Where: `lib/library/seenRecord.ts` (the record: three letters for each thing, on
 `newMarks.ts` (the device), `seenSync.ts` (the account). In the account's own record, `user_metadata.purify_seen`, as 2026
 Christmas is kept: no change to the database, and every signed-in reader's, Plus or not.
 
-**The privacy page says so,** in one new sentence that waits on his yes, in English and German: "Your account also
+**The privacy page says so,** in one new sentence, in English and German: "Your account also
 remembers which new things in an update you have already seen, so no other device shows them to you as new again. It keeps
 only that: no time, and no device."
 

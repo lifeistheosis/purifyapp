@@ -12,6 +12,7 @@ import type { ShelfCover } from "@/lib/chants/shelf";
 import { PrayersHero } from "@/components/mobile/PrayersHero";
 import { PictureTile, SoftTileGrid } from "@/components/mobile/SoftTiles";
 import { ChantsDoor } from "@/components/chants/ChantsDoor";
+import { NewFirst, NewGlow } from "@/components/library/NewMarks";
 import { PrayNow } from "@/components/prayers/PrayNow";
 import { PrayerBookContents } from "@/components/prayers/PrayerBookContents";
 import { RuleToday } from "@/components/prayers/RuleToday";
@@ -120,8 +121,14 @@ export function PrayersDesktop({ chantCovers }: { chantCovers: readonly ShelfCov
                 <Link href="/prayers/learning/jesus-prayer" className={cn(PILL, "px-4 text-detail")}>
                   <T k="ui.learnHowToPrayIt" />
                 </Link>
-                <Link href="/prayers/prayer-rope" data-rope-door="" data-tour="/prayers/prayer-rope" className={cn(PILL, "px-4 text-detail")}>
-                  <T k="prayers.rope.title" />
+                <Link href="/prayers/prayer-rope" data-rope-door="" data-tour="/prayers/prayer-rope" className={cn(PILL, "relative px-4 text-detail")}>
+                  {/* New in 2.1, as its tile on a phone says it: the outline, on the button's own edge, and the word first. */}
+                  <NewGlow href="/prayers/prayer-rope" className="-inset-px" />
+                  <span>
+                    <NewFirst href="/prayers/prayer-rope" runsOn>
+                      <T k="prayers.rope.title" />
+                    </NewFirst>
+                  </span>
                 </Link>
               </div>
             </div>

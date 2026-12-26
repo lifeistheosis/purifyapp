@@ -76,7 +76,7 @@ export function SaveStrip({
         data-foot-bar=""
         // What stands at the foot of the screen (lib/ui/readingPlace.ts).
         data-screen-edge="bottom"
-        className="now-playing-lift pointer-events-none fixed inset-x-0 bottom-0 z-[54] px-3"
+        className="now-playing-lift over-player pointer-events-none fixed inset-x-0 bottom-0 z-[54] px-3"
         style={{ transform: "translateY(calc(-1 * var(--now-playing-h, 0px)))" }}
       >
         <div

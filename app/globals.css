@@ -438,10 +438,10 @@ html.is-native .now-playing-lift {
  bottom: calc(var(--inset-bottom) + var(--tab-bar-h));
  padding-bottom: 0;
 }
-/* The line that says what happened (Undo, "That did not load") stands on the player with the gap the player itself keeps
-   from the tab bar, 3px. The room above counts the player as 56px, and it is 3.5rem, which on a phone (a rem of 17px) is
-   nearer 60: the line lay over its top edge (scripts/export-walk.mjs, 85). */
-html.is-native.has-now-playing .undo-lift {
+/* What stands on the player in its turn (the line that says what happened, the profile's save strip, the journal's
+   Write) keeps the gap the player itself keeps from the tab bar, 3px. The room above counts the player as 56px, and it is
+   3.5rem, which on a phone (a rem of 17px) is nearer 60: each lay over its top edge (scripts/export-walk.mjs, 85). */
+html.is-native.has-now-playing .over-player {
  margin-bottom: calc(3.5rem - 56px + 3px);
 }
 
