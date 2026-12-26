@@ -33,7 +33,7 @@ He is right on all three, and the highlighting goes.
 1. Read the live version of the page (`get_artifact`), and see that nobody changed it since `visualizer.html`.
 2. Send `index.html` as its new version. Its declaration stays as it is.
 3. Write the fields of `goals.json` on `goals/february` and `goals/v25`. Read both first: the Overseer may have changed a part, and what it wrote stays.
-4. Look at it in Claude's own viewer, then tell the Overseer the new version, so it does not send the older page again.
+4. Tell the Overseer the new version, so it does not send the older page again.
 5. `index.html` takes the place of `../visualizer.html`, and `../README.md` says how it is now.
 
 **New fields of a goal**, all of them optional: `from` (the day it was set), `say` (one sentence), `ways` (`t`, `say`, `state`, `who`, `his` when his word is what it waits for, `ask` when a row in "Needs you" carries it), `days` (`day`, `t`), `daysSay`, `far`, `also` (`t`, `rows`), and `say` in a part.
@@ -44,6 +44,7 @@ On a made-up board (`../checks/`, which holds no word of his real one). To run t
 
 - **The panel:** every agent, chat and goal at 1650 by 880; the keys; news coming in while it is open; ten windows from 900 by 600 to 2560 by 1300; every phone panel but the goals held to the live page's, word for word and place for place.
 - **His answers:** the 101 checks of the road from a tap to the Overseer, again on this page.
-- **The kit's check** on the opened panel, on every palette, at 390, 1032 and 1650.
+- **The kit's check** on the opened panel, on every palette, at 390, 1032 and 1650, and on the whole page in fourteen states at 360, 390, 412 and 1032.
+- **Claude's own viewer,** at 1650 by 880 and 390 by 844: opened, switched from the list and by key, answered with a yes that was kept and sent, and closed.
 
-**Not tried yet:** Claude's own viewer with this page, and his own computer and phone.
+**Not tried:** his own computer and phone.
