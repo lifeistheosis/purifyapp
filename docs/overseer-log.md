@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 02:33 · Commentaries · The Reading Room drawn for his yes, three asks on his page: one reader for every book, the room, and a book's end with his questions (`docs/plans/reading-room/README.md`). Looked at by the Overseer: yes recommended to all three. For 2.3.
+- 02:38 · Overseer · The small website push, put together again (`c61cebdff`): it builds, types and lint are clean, 18,204 unit tests pass and one fails for want of a file the Android build makes, the push guard's own checks pass in a rehearsal, and the website still serves both apps. The reload is being walked again.
 - 02:24 · Updates · On the branch: with no signal the page is not lost, and "once" is once where the tab keeps nothing (4b64a1b58), each with a test that fails on the old code, and the website's patch written again with the same.
 - 02:24 · Ven · The six story cards: maybe, with no words. Asked on his page which card, or what he would change.
 - 02:26 · Overseer · The small website push put together again on `c7999b53c` with the mended patch: only `lib/errors/staleReload.ts` and its test differ from the one that was checked. Being built, then walked again.
