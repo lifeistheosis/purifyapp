@@ -22,14 +22,15 @@ Tried on the branch as it stood that night: types, lint, the unit suite, the app
 
 1. **The app's own words in every language**, for 2.1, by December 28: `docs/plans/v2.1/words-in-every-language.md`. The next chat starts the translators for it.
 2. **The ten saints' words in the other twenty languages**, with the same translators: `docs/plans/saints/languages/README.md`. The kit there writes the lists, checks the words and puts them in.
-3. **Landing the ten**, after 2.1's final build, at his yes, and before February 10, 2027: the plan, "How to land it".
+3. **Landing the ten**, which have his yes, after 2.1's final build and before February 10, 2027: the plan, "How to land it". The share button's patch with them, once he has said yes to it.
 4. **St. Macrina's icon**, and a better photograph of Sts. Joachim and Anna's: `icons/README.md`.
 5. **His own list of saints**, when he sends it. `docs/plans/saints/tools/` holds the brief for who writes, the brief for who checks, and the scripts.
 
 ## Waits on him, on his page
 
 - **Butler's words for St. John of the Ladder**, yes or no (`asks/new-saints-climacus`). If yes, the plan's "What waits on Edgar" says which pages to type and compare.
-- The ten, with their icons and Hapgood's two short notes: **his yes, 2026-12-26**. With it he asks that the share button leave the middle of a saint's page: "somewhere in the top or the hamburger?" To be drawn for him; the chants' page has it in the top bar already (`components/chants/ChantPage.tsx`).
+- **The share button of a saint's page**, drawn at his word and built as a patch: `docs/plans/saints/share-button/` (`asks/saint-share`). It leaves the middle of the page for the top bar. After 2.1.
+- The ten, with their icons and Hapgood's two short notes: **his yes, 2026-12-26**.
 
 ## For others
 

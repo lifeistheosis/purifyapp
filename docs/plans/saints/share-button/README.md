@@ -1,0 +1,38 @@
+# The share button of a saint's page
+
+**Drawn for his yes, 2026-12-26. Built as `held.patch`, and not in the app.** It lands after 2.1's final build. It does not need the ten saints, nor they it.
+
+His words, on his page, 2026-12-26: "yes but also the share button doesn't really fit maybe we can add that somewhere else (somewhere in the top or the hamburger?)"
+
+## What changes
+
+On a phone and in the apps, Share leaves the middle of the page and stands in the top bar, beside Save. Nothing stands between the saint's title and "Life" any more, so the Life begins 68 pixels higher. On a computer nothing changes: there is no such bar, and Save and Share stand under the title beside the icon.
+
+| Before | After |
+|---|---|
+| ![Today](before.jpg) | ![With the change](after.jpg) |
+
+## Why the top bar, and not the menu
+
+- **It is the bar the other pages have.** A council, a chant and a doctrine carry Share there today. A History page carries Share and Save, in that order, since he said of them that "they're just floating there" (his note 67 of build 80). With the change, a saint's bar has the same buttons as a History page's, each on the same pixel. So "the top bar should always stay consistent throughout the app" (2026-12-25) is better kept than before: the saint's page was the one with Share outside the bar.
+- **The menu is on the website alone.** In the apps this bar has none, so a reader there would have lost Share.
+
+![The bar of each kind of page](bars.jpg)
+
+- **One ink.** Save was a shade brighter than search and the menu beside it. Share and Save now have the ink of both, as on a History page.
+
+## The risk
+
+On the website on a small phone, the saint's name in the bar, which comes when the page is scrolled, is cut a little sooner ("St. Charalam…" at 360 wide), as on a History page. In the apps there is more room, since the menu is not there.
+
+## Checked
+
+- Seen at 320, 360, 390 and 820 wide and on a computer: at the top and scrolled, with an icon on its plate (St. Demetrius) and with a picture under the bar (St. John Chrysostom), in English and in Arabic. Nothing runs over.
+- Tapped in a browser: Share gives the page's link, and Save saves, both from the bar.
+- Types and lint are right, and the 5,259 tests of the folders it touches pass.
+- The patch goes in on `4b3253d5a` alone, and together with the ten saints.
+- Not checked: a real phone, and the apps' own build with this change in it. The walk was changed and not run.
+
+## To land it
+
+`git apply --3way docs/plans/saints/share-button/held.patch`. It changes the saint's page, its head and the Save button, the test that held the old place (`saintPage.test.ts`), and the walk that measured it (`scripts/export-walk.mjs`).
