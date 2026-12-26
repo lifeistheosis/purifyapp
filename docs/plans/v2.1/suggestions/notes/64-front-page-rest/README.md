@@ -1,6 +1,6 @@
 # 64. The rest of the front page: each of his five words opens onto the real thing
 
-**He has tried it himself, and the next round is drawn from his words: `versions/README.md`,** each part more than one way, as still pictures for him to mix. What he said, and what each word changes, is below. Two patches hold what he tried. `held.patch` is the page he said yes to on December 26 at 18:32 UTC, in all 21 languages, with the small mends found since. `reveals.patch` goes on after it: the page he tried that evening, with a clean reveal for each part, three lines on the Church under "Learn.", and pictures that change smoothly. No app code is on the branch.
+**He has tried it himself, and the next round is drawn from his words: `versions/README.md`,** each part more than one way, as still pictures for him to mix. They are with him since 23:01 UTC, December 26. Whoever builds what he takes begins there, at "For the build of what he takes". What he said, and what each word changes, is below. Two patches hold what he tried. `held.patch` is the page he said yes to on December 26 at 18:32 UTC, in all 21 languages, with the small mends found since. `reveals.patch` goes on after it: the page he tried that evening, with a clean reveal for each part, three lines on the Church under "Learn.", and pictures that change smoothly. No app code is on the branch.
 
 His words, all typed in the Overseer's chat:
 

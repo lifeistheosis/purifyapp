@@ -1,13 +1,13 @@
-# Hand-over: Suggestions, 2026-12-26, 23:20 UTC
+# Hand-over: Suggestions, 2026-12-26, 23:42 UTC
 
-His notes that belong to the whole app, drawn for his yes. No app code is on the branch: each drawing is a patch beside its pictures, in `docs/plans/v2.1/suggestions/notes/`, and goes in after 2.1's final build is named on December 29.
+His notes that belong to the whole app, drawn for his yes. No app code is on the branch: each drawing is a patch beside its pictures, in `docs/plans/v2.1/suggestions/notes/`, and goes in after 2.1's final build is named on December 29. **For the website alone they are built before that,** in rounds, at his word of December 26, 22:54 UTC: `docs/plans/v2.1/desktop/README.md` says which round, and whose. The front page (note 64) is this section's, in round 2; the rest of this list is Updates'.
 
 ## Where each note stands
 
 | Note | Folder | Stands at |
 |---|---|---|
 | 15, the front page's opening | `15-front-page/` | Live since December 26 |
-| 64, the rest of the front page | `64-front-page-rest/` | Yes to `held.patch`, 18:32 UTC. Then he tried it with the reveals and the three lines on the Church (`reveals.patch`), and gave his word on each part at 21:43. **The next round is drawn (`versions/README.md`)**: each part more than one way, as still pictures on a private page where he mixes them. The Overseer looks first, then he answers with one name for each part. The words about the Church wait for his priest, and the chant for its singers |
+| 64, the rest of the front page | `64-front-page-rest/` | Yes to `held.patch`, 18:32 UTC. Then he tried it with the reveals and the three lines on the Church (`reveals.patch`), and gave his word on each part at 21:43. **The next round is drawn (`versions/README.md`)**: each part more than one way, as still pictures on a private page where he mixes them. **He has it since 23:01 UTC, with our pick: the names, one phone, the church.** It waits for one name for each part. The words about the Church wait for his priest, and the chant for its singers |
 | 26, a new reader's first steps | `26-first-steps/` | Yes, with the front page's church on its first step |
 | 31, the profile | `31-profile-computer/` | Yes to both. The page's name, "Your account", still needs its place, and he sees that first |
 | 32, "My saint is not here" | `32-saint-not-here/` | Yes. Its one new column wants his typed yes in the Overseer's chat |
@@ -19,7 +19,7 @@ His notes that belong to the whole app, drawn for his yes. No app code is on the
 
 ## When his answers come
 
-1. **Note 64, one name for each part:** build it (`versions/README.md`, "For the build of what he takes"), with its reveals, onto the page he scrolls, for the Overseer's look and then his. After his yes to that, the last checks run once. They are named in its README, "Where it stands", and their scripts stand beside it. The patch has `PATH_CHANT.plays` false, and a small one beside it brings back the "Learn." he said yes to at 18:32, in case his priest's word is late. A fresh checker comes last.
+1. **Note 64, one name for each part:** build it, with its reveals. `versions/README.md`, "For the build of what he takes", holds all it needs: how to start, what goes with each pick, the tests that fall, the 21 languages, and two mends that wait for his pick. Then it goes onto the page he scrolls, for the Overseer's look and then his. After his yes to that, the last checks run once. They are named in its README, "Where it stands", and their scripts stand beside it. The patch has `PATH_CHANT.plays` false, and a small one beside it brings back the "Learn." he said yes to at 18:32, in case his priest's word is late. A fresh checker comes last.
 2. **The priest's word on the three lines:** they go into the 21 languages, out of `PATH_CHURCH` in `lib/marketing/frontPath.ts`.
 3. **Note 54, a word on the Paschal light, or a look he likes:** draw from that and nothing else. Before anything of it ships, the clergy check: its questions and sources are in its README.
 4. **The Vault:** what he turned down goes there, by Posts.
