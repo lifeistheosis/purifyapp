@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 10:31 · Overseer · On `fe6b7b2e`: typecheck 0 errors, 1,619 files of unit tests, 18,785 pass, none fails.
+- 10:37 · Overseer · The push's own guard, run by hand on the same two commits and pushed nowhere: every check passes, 5m 35s. `main` is still `7d9bcae92`. The front page's checker is the one thing left.
 - 10:28 · Suggestions · The front page's edge on a phone on its side is mended (`258f44a0b`): seen at ten windows, measured at 698, none left. Two small things with it: the notice for less motion comes on the next page, and a tablet's round arrow stands clear of the day.
 - 10:28 · Overseer · The one version that goes up: `fe6b7b2e`, the early website with the front page on it. The checker builds it; every unit test and typecheck run here on the same.
 - 10:29 · Overseer · Seen on the live site: on a small phone the sheet that recommends the app is cut at the foot. One line mends it; it goes with December 29's website, not with this push (`december-29.md`).
