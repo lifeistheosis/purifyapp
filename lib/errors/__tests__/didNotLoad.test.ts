@@ -12,6 +12,7 @@ vi.mock("@/components/i18n/MessagesProvider", () => ({ useTranslate: () => ({ t:
 
 import { UndoBar } from "@/components/ui/UndoBar";
 import { onDidNotLoad, sayItDidNotLoad } from "@/lib/errors/didNotLoad";
+import { going, goingDone } from "@/lib/nav/going";
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 const MESSAGES = path.join(process.cwd(), "lib/i18n/messages");
@@ -30,6 +31,19 @@ describe("what a tap asked for did not load", () => {
     stop();
     sayItDidNotLoad();
     expect(heard).toHaveBeenCalledTimes(2);
+  });
+
+  it("is not said to a reader who has tapped a link since: they would take it for the page that is coming", () => {
+    vi.stubGlobal("window", Object.assign(new EventTarget(), { location: { origin: "https://localhost", pathname: "/bible/john/1", search: "" } }));
+    const heard = vi.fn();
+    onDidNotLoad(heard);
+    const link = { origin: "https://localhost", pathname: "/bible/john/2", search: "", target: "", hasAttribute: () => false, closest: () => null } as unknown as HTMLAnchorElement;
+    going(link, { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false } as MouseEvent);
+    sayItDidNotLoad();
+    expect(heard).not.toHaveBeenCalled();
+    goingDone();
+    sayItDidNotLoad();
+    expect(heard).toHaveBeenCalledTimes(1);
   });
 
   it("is said in the reader's own language, on every page and over a sheet", () => {
