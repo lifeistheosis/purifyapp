@@ -7,7 +7,7 @@ import { T } from "@/components/i18n/T";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Contact support",
+  title: "Get help",
   description:
     "Get help with an order or a question. We reply by email and give you a ticket number to track it.",
 };
@@ -22,7 +22,7 @@ export default async function ContactSupportPage() {
     <div className="mx-auto w-full max-w-[640px] px-5 pt-12 md:px-8 md:pt-16">
       <header className="text-center">
         <p className="font-sans text-caption font-semibold text-paper/60">
-          <T k="nav.support" />
+          <T k="nav.getHelp" />
         </p>
         <h1 className="mt-3 font-display-serif text-heading md:text-display-sm text-paper">
           <T k="ui.howCanWeHelp" />

@@ -62,6 +62,7 @@ const PAGES: Record<string, { name: string; in: string }> = {
   "/start": { name: "nav.discoverMenu.start", in: "app/(app)/start/page.tsx" },
   "/start/first-liturgy": { name: "start.liturgy.title", in: "app/(app)/start/first-liturgy/page.tsx" },
   "/support": { name: "nav.supportPurify", in: "app/(app)/support/page.tsx" },
+  "/support/contact": { name: "nav.getHelp", in: "app/(app)/support/contact/page.tsx" },
   "/terms": { name: "terms.eyebrow", in: "app/(app)/terms/page.tsx" },
   "/theology": { name: "nav.discoverMenu.theology", in: "app/(app)/theology/page.tsx" },
   "/topics": { name: "discover.tile.topics", in: "app/(app)/topics/page.tsx" },
@@ -82,7 +83,7 @@ const LINKS: Link[] = (() => {
   const add = (from: string, re: RegExp, href: number, key: number, prefix = "") => {
     for (const m of read(from).matchAll(re)) out.push({ from, href: m[href], key: prefix + m[key] });
   };
-  add("components/layout/Footer.tsx", /\{ label: t\("([^"]+)"\), href: "([^"]+)"/g, 2, 1);
+  add("components/layout/Footer.tsx", /\{ label: t\("([^"]+)"\), href: (?:websiteHref\()?"([^"]+)"/g, 2, 1);
   add("components/nav/siteNav.ts", /label: t\("([^"]+)"\), href: "([^"]+)"/g, 2, 1);
   add("components/nav/AccountMenu.tsx", /href: "([^"]+)", label: t\("([^"]+)"\)/g, 1, 2);
   add("components/nav/DiscoverDropdown.tsx", /\{ key: "([^"]+)", href: "([^"]+)" \}/g, 2, 1, "nav.discoverMenu.");

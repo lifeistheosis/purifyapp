@@ -8,6 +8,7 @@ import { TikTok } from "@/components/ui/icons/TikTok";
 import { Reddit } from "@/components/ui/icons/Reddit";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { LocaleSwitcher } from "@/components/i18n/LocaleSwitcher";
+import { websiteHref } from "@/lib/nav/websiteHref";
 import { shopEnabled } from "@/lib/shop/flags";
 import { walkthroughsEnabled } from "@/lib/walkthroughs/flags";
 import { CURRENT_VERSION } from "@/lib/whatsNew/version";
@@ -15,6 +16,9 @@ import { COPYRIGHT_LINE } from "@/lib/legal/entity";
 import { TEST_WEB_LABEL, isTestWeb } from "@/lib/testWeb";
 
 type LinkItem = { label: string; href: string; external?: boolean };
+
+/** The app's sans, said on the element: app/globals.css gives every heading the serif from outside the layers, which a class cannot beat. */
+const SANS = { fontFamily: "var(--font-sans)" } as const;
 
 export function Footer() {
  const { t } = useTranslate();
@@ -39,6 +43,10 @@ export function Footer() {
     { label: t("footer.saints"), href: "/saints" },
     { label: t("nav.reading"), href: "/reading" },
     { label: t("nav.discover"), href: "/discover" },
+    // Theology, Orthodox History, Chants, Community and Get help (his note 5 of 2026-12-23): five places the menu has
+    // and the footer had not.
+    { label: t("nav.discoverMenu.theology"), href: "/theology" },
+    { label: t("nav.discoverMenu.history"), href: "/history" },
     { label: t("discover.tile.councils"), href: "/councils" },
     { label: t("discover.tile.topics"), href: "/topics" },
     { label: t("discover.tile.heresies"), href: "/heresies" },
@@ -48,7 +56,8 @@ export function Footer() {
    ],
   },
   {
-   heading: t("footer.calendar"),
+   // Not "The Calendar": the calendar itself is the second link under it, and a thing stands once.
+   heading: t("onboard.day1.churchYear.title"),
    links: [
     // Today is the Today screen, as the bar's Today is (his word, 2026-11-29: "the today button sends
     // you to the calendar rather then the today screen").
@@ -64,6 +73,7 @@ export function Footer() {
     { label: t("prayers.rule.evening.title"), href: "/prayers/evening" },
     { label: t("prayers.jesusPrayer"), href: "/prayers/learning/jesus-prayer" },
     { label: t("ui.learnToPray"), href: "/prayers/learning" },
+    { label: t("chants.title"), href: "/chants" },
    ],
   },
   {
@@ -71,9 +81,12 @@ export function Footer() {
    links: [
     { label: t("nav.about"), href: "/about" },
     { label: "Purify Plus", href: "/pricing" },
+    { label: t("nav.community"), href: "/community" },
     { label: t("footer.privacy"), href: "/privacy" },
     { label: t("terms.eyebrow"), href: "/terms" },
     { label: t("footer.faq"), href: "/faq" },
+    // The way to write to us, by its own name: "Support" means giving to Purify, and nothing here said how to be helped.
+    { label: t("nav.getHelp"), href: websiteHref("/support/contact") },
     { label: t("nav.supportPurify"), href: "/support" },
     { label: t("nav.whatsNew"), href: "/whats-new" },
     { label: t("nav.account"), href: "/account" },
@@ -92,7 +105,7 @@ export function Footer() {
      {cols.map((col) => (
       <details key={col.heading} className="group border-b border-white/8">
        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
-        <h4 className="font-sans text-caption font-semibold text-paper/60">
+        <h4 style={SANS} className="font-sans text-caption font-semibold text-paper/60">
          {col.heading}
         </h4>
         <svg
@@ -123,7 +136,7 @@ export function Footer() {
     <div className="hidden md:grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10">
      {cols.map((col) => (
       <div key={col.heading}>
-       <h4 className="font-sans text-caption font-semibold text-paper/55 mb-5">
+       <h4 style={SANS} className="font-sans text-caption font-semibold text-paper/55 mb-5">
         {col.heading}
        </h4>
        {/* 44 to a finger, a tablet's (the arbiter's word of 2026-11-11:
@@ -222,7 +235,7 @@ export function Footer() {
        Purify
       </Link>
      </div>
-     <p className="font-serif italic text-ui text-paper/65 text-center">
+     <p className="font-sans text-ui text-paper/65 text-center">
       {t("footer.glory")}
      </p>
      <p className="font-sans text-caption text-paper/45 text-center sm:flex-1 sm:text-end">
