@@ -40,7 +40,7 @@ What waits on him stands on his page; the last column is the rest.
 | Shop | Rests (`docs/handoffs/shop.md`). Next, December 30: the front page, his yes is in | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
 | Admin | The gift's box, drawn again (session_01VuYTwaQNAeBpmBD5ZWoF2J). Next, December 30: Traffic on a phone, then what has his yes | |
-| Suggestions | The front page waits on his page; at his yes it goes up by itself after the early website. Now the profile's ten pieces (session_01VuYTwZpRk5QvhGYyMMTiWz). Next: note 21 | |
+| Suggestions | The front page: its first words change by turns (his ask), then his yes; it goes up by itself after the early website. Then the profile's ten pieces (session_01VuYTwZpRk5QvhGYyMMTiWz). Next: note 21 | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, to be asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`, "Waiting on him".
