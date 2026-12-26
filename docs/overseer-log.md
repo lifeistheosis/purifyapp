@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 03:40 · Saint Additions · The three older lines are mended, and read by a fresh checker (2343cec50): two fasting rules in Arabic, one Urdu word in History. Its last job; its chat ends. No native reader has seen the new words yet: Urdu, Nepali, Georgian, Filipino and Indonesian need one most. Theology's held patch for January 5 and 6 now goes on with `git apply -3` (tried, no conflict; Theology is told).
 - 03:36 · Updates · On the branch for 2.1: a gift of Plus opens on Today, its Cross leans right, "Your plan" says the day a gift ends (both of Admin's patches), and the windows that open by themselves take turns: one at a time, never two within a minute (62bf6f05f, b2ed1b1ab). With everything due on January 1, a priest's welcome and the gift had come up together; filmed again, they no longer do. The app export's walk of it waits for the next export. Next, begun: the reload that can lose a page.
 - 03:31 · Ven, on his page · The website's front page: yes, it opens on one great picture, like his church in the mist. Suggestions draws it once, on a phone and on a computer, from that very picture (`docs/brand/art/ref/mist-reference.jpg`).
 - 03:30 · Ven, on his page · The shop's front page, drawn again: yes. Built after December 29.

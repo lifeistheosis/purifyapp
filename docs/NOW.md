@@ -34,7 +34,7 @@ What waits on him stands on his page; the last column is the rest.
 |---|---|---|
 | Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves now and then: read this row before each report | The page's words on privacy |
 | Updates | "We hit a wall", then notes 5, 39, 2 (session_01VuYTwdNKUwRgtxB7fHsaVR). Next: a fresh chat for the final build | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
-| Saint Additions | The app's words are in every language; three lines being mended (session_01VuYTwcU3jjCtP1gfKVUV4Y). Next: the ten saints' languages, for after 2.1 | His list of saints |
+| Saint Additions | Rests (`docs/handoffs/saints.md`): the app's words are in every language. Next: the ten saints' languages, for after 2.1 | His list of saints |
 | Theology | Waiting for his two prayers and two recordings: session_01VuYTwcQLFEwmvtHx5A9iKU. The fasts of January, then note 44: session_01VuYTwaTALkDZfRoD8cYXi7. Next: note 22 | The letter to Souroti |
 | Commentaries | Rests (`docs/handoffs/commentaries.md`). Next, December 30: a chapter's end, then the Reading Room | |
 | Shop | Rests (`docs/handoffs/shop.md`). Next, December 30: the front page, his yes is in | |
