@@ -1,0 +1,337 @@
+diff --git a/components/gifts/GiftBridge.tsx b/components/gifts/GiftBridge.tsx
+index c18bf551..0efae76a 100644
+--- a/components/gifts/GiftBridge.tsx
++++ b/components/gifts/GiftBridge.tsx
+@@ -1,10 +1,23 @@
+ "use client";
+ 
+-// Checks for an unclaimed gift once per app open and shows the box.
++// Asks once per app open whether a gift waits for this reader, and shows the
++// box.
+ //
+-// Mounted in the (app) layout beside the other bridges. Deliberately quiet:
+-// signed-out readers, readers with no gift, and any failure all render
+-// nothing, so this can never get between someone and the app.
++// Mounted in RootFrame. Until 2026-12-26 it stood in the (app) layout, and
++// Today is app/page.tsx, outside that group: the apps open on Today, so a
++// reader who opened Purify, prayed there and closed it was never asked about
++// and never saw the gift that waited. It came at the first tap on another
++// page, to those who made one.
++//
++// Deliberately quiet: a reader who is not signed in is not asked about (and is
++// as soon as they are), and no gift or any failure renders nothing, so this
++// can never get between someone and the app. The box opens a moment after a
++// page has settled and never over something: the welcome questions, a
++// release's tour, a sheet, the app's opening; nor on the team's pages, a
++// sign-in, a payment or a prayer (the rules a priest's welcome keeps,
++// components/community/ClergyWelcomeHost.tsx). It waits for them, or for the
++// next page. Left by "Not now", it is there again the next time they open
++// Purify, until they open it.
+ //
+ // Why apiFetch and not a relative fetch: inside the native shell a relative
+ // /api call resolves to https://localhost, where app/api is stashed out of
+@@ -12,38 +25,109 @@
+ // registration was silently broken, and a gift that only ever appears on the
+ // web would be the same bug wearing a different hat.
+ 
++import dynamic from "next/dynamic";
++import { usePathname } from "next/navigation";
+ import { useEffect, useState } from "react";
++
++import { ClientErrorBoundary } from "@/components/ui/ClientErrorBoundary";
+ import { apiFetch } from "@/lib/api/client";
+-import { GiftBox, type PendingGift } from "./GiftBox";
++import { welcomeMayOpenOn } from "@/lib/community/clergyNews";
++import { isDesktopApp } from "@/lib/desktop/bridge";
++import { DESKTOP_HOME } from "@/lib/desktop/homeRedirect";
++import { exported } from "@/lib/errors/exported";
++import { partIsHere } from "@/lib/errors/partIsHere";
++import { isOnboarded, readResumeStage } from "@/lib/onboarding/state";
++import { readLocalSessionUser } from "@/lib/supabase/localSession";
++import { OVER_THE_PAGE } from "@/lib/ui/inPageMove";
++import { isOverlayOpen, setOverlayOpen } from "@/lib/ui/overlay";
++import { isRouteExiting } from "@/lib/ui/routeTransition";
++import { launchCoverUp } from "@/lib/whatsNew/tourDom";
++import { getTourState } from "@/lib/whatsNew/tourStore";
++
++import type { PendingGift } from "./GiftBox";
++
++const loadBox = () => import("./GiftBox").then((m) => exported(m, "GiftBox"));
++const GiftBox = dynamic(loadBox, { ssr: false });
+ 
+-/** Session guard: one lookup per app open, not per client-side navigation. */
+-let checkedThisSession = false;
++/** After the page comes up. The tour, a priest's welcome and Keep Plus look at 1.2 and 1.6 seconds: they come first. */
++const SETTLE_MS = 2000;
++/** How often to look again while something else is on the screen. */
++const RETRY_MS = 600;
++/** How long after they arrive it may still open on that page; then it waits for the next one. */
++const PATIENCE_MS = 15_000;
++
++/** Whose gift this open has asked about: one lookup each, not one per page. */
++let askedFor: string | null = null;
++
++/** The welcome questions, asked at home, and a release's tour come first, however long they take. */
++function theyComeFirst(pathname: string): boolean {
++  const home = pathname === "/" || (pathname === DESKTOP_HOME && isDesktopApp());
++  return (home && (!isOnboarded() || readResumeStage() !== null)) || getTourState().phase !== "idle";
++}
++
++/** Something else is on the screen, or the screen is still arriving. */
++const busy = () =>
++  document.visibilityState === "hidden" || isOverlayOpen() || isRouteExiting() || launchCoverUp() || document.querySelector(OVER_THE_PAGE) !== null;
+ 
+ export function GiftBridge() {
++  const pathname = usePathname() ?? "/";
++  const here = welcomeMayOpenOn(pathname);
+   const [gift, setGift] = useState<PendingGift | null>(null);
++  const [open, setOpen] = useState(false);
+ 
+   useEffect(() => {
+-    if (checkedThisSession) return;
+-    checkedThisSession = true;
+-
+-    let alive = true;
+-    (async () => {
++    const reader = readLocalSessionUser()?.id ?? null;
++    if (!here || !reader || askedFor === reader) return;
++    askedFor = reader;
++    void (async () => {
+       try {
+         const res = await apiFetch("/api/gifts/pending");
+         if (!res.ok) return;
+         const data = (await res.json()) as { gift: PendingGift | null };
+-        if (alive && data.gift) setGift(data.gift);
++        if (data.gift && readLocalSessionUser()?.id === reader) setGift(data.gift);
+       } catch {
+         // Never surface a gift-lookup failure. The gift stays unclaimed and
+         // will be found on the next open.
+       }
+     })();
++  }, [here, pathname]);
+ 
++  useEffect(() => {
++    if (!gift || open || !here) return;
++    let gone = false;
++    let timer = 0;
++    let since = Date.now();
++    const attempt = async () => {
++      if (theyComeFirst(pathname)) since = Date.now();
++      else if (!busy()) {
++        // Its script before it opens (lib/errors/partIsHere.ts): one that does not come leaves the gift for the next page.
++        if ((await partIsHere(loadBox)) && !gone && !busy() && !theyComeFirst(pathname)) setOpen(true);
++        return;
++      } else if (Date.now() - since > PATIENCE_MS) return;
++      timer = window.setTimeout(attempt, RETRY_MS);
++    };
++    timer = window.setTimeout(attempt, SETTLE_MS);
+     return () => {
+-      alive = false;
++      gone = true;
++      window.clearTimeout(timer);
+     };
+-  }, []);
++  }, [gift, open, here, pathname]);
++
++  // The other windows see that the box is up, and wait for it.
++  useEffect(() => {
++    if (!open) return;
++    setOverlayOpen(true);
++    return () => setOverlayOpen(false);
++  }, [open]);
+ 
+-  if (!gift) return null;
+-  return <GiftBox gift={gift} onDone={() => setGift(null)} />;
++  const done = () => {
++    setOpen(false);
++    setGift(null);
++  };
++  if (!gift || !open) return null;
++  return (
++    <ClientErrorBoundary fallback={null} onError={done}>
++      <GiftBox gift={gift} onDone={done} />
++    </ClientErrorBoundary>
++  );
+ }
+diff --git a/components/gifts/Reliquary.tsx b/components/gifts/Reliquary.tsx
+index a7793ce3..4a56fca0 100644
+--- a/components/gifts/Reliquary.tsx
++++ b/components/gifts/Reliquary.tsx
+@@ -163,17 +163,20 @@ export function Reliquary({
+         ) : null}
+ 
+         {/* Engraved three-bar Orthodox cross. Always present: it is the one
+-            thing that makes this Purify's box and not a generic chest. */}
++            thing that makes this Purify's box and not a generic chest. Its
++            footrest leans as the app's own mark does (components/ui/
++            PurifyMark.tsx): the left arm raised, the right lowered. The whole
++            of it is one colour, so its bars are not lighter where they meet. */}
+         <g
+           stroke="#eaeaec"
+-          strokeOpacity={Math.min(0.95, gilt + 0.2)}
++          opacity={Math.min(0.95, gilt + 0.2)}
+           strokeWidth="2"
+           strokeLinecap="round"
+         >
+           <line x1="100" y1="124" x2="100" y2="156" />
+           <line x1="91" y1="130" x2="109" y2="130" />
+           <line x1="85" y1="138" x2="115" y2="138" />
+-          <line x1="90" y1="150" x2="110" y2="146" />
++          <line x1="90" y1="146" x2="110" y2="150" />
+         </g>
+       </g>
+ 
+diff --git a/components/layout/AppFrame.tsx b/components/layout/AppFrame.tsx
+index 91cdfe0c..669c61b0 100644
+--- a/components/layout/AppFrame.tsx
++++ b/components/layout/AppFrame.tsx
+@@ -16,7 +16,6 @@ import type { ReactNode } from "react";
+ import { UpgradeModalProvider } from "@/components/billing/UpgradeModal";
+ import { ContentProvider } from "@/components/content/ContentProvider";
+ import { EikonBoxBridge } from "@/components/eikonBox/EikonBoxBridge";
+-import { GiftBridge } from "@/components/gifts/GiftBridge";
+ import { Footer } from "@/components/layout/Footer";
+ import { AppNav } from "@/components/nav/AppNav";
+ import { MobileTabBar } from "@/components/nav/MobileTabBar";
+@@ -54,10 +53,9 @@ export function AppFrame({ children }: { children: ReactNode }) {
+             RouteExitBridge and NowPlayingBar. Do not add a second mount here;
+             installPrayerSyncBridge has a module-level `started` flag and the
+             two teardowns would fight over it. */}
+-        {/* Shows a claimable gift once per app open; renders nothing otherwise. */}
+-        <GiftBridge />
+-        {/* Same posture for this month's EIKON Box: Pro members only, once per
+-            app open, silent for everyone else. */}
++        {/* This month's EIKON Box: Pro members only, once per app open, silent
++            for everyone else. (A gift's box is in RootFrame: the apps open on
++            Today, outside this group.) */}
+         <EikonBoxBridge />
+         {/* UpdateBridge is NOT here, for the same reason as PrayerSyncBridge:
+             the native app cold-starts onto Today, which is app/page.tsx and
+diff --git a/components/layout/RootFrame.tsx b/components/layout/RootFrame.tsx
+index 5d4e3409..f562801a 100644
+--- a/components/layout/RootFrame.tsx
++++ b/components/layout/RootFrame.tsx
+@@ -29,6 +29,7 @@ import { ClergyWelcomeHost } from "@/components/community/ClergyWelcomeHost";
+ import { DesktopPresenceBridge } from "@/components/desktop/DesktopPresenceBridge";
+ import { DiscordFirstRun } from "@/components/desktop/DiscordFirstRun";
+ import { ErrorReportBridge } from "@/components/errors/ErrorReportBridge";
++import { GiftBridge } from "@/components/gifts/GiftBridge";
+ import { LocaleBootstrap } from "@/components/i18n/LocaleBootstrap";
+ import { MessagesProvider } from "@/components/i18n/MessagesProvider";
+ import { KeepPlusHost } from "@/components/billing/KeepPlusHost";
+@@ -191,6 +192,9 @@ export function RootFrame({
+         {/* Plus that was given, in its last two days: when it ends, and the way to keep it, once (2.1).
+             Renders nothing, and loads nothing, for everyone else. */}
+         <KeepPlusHost />
++        {/* A gift that waits for this reader, once per app open. Here for the reason above: in the
++            (app) layout it never opened on Today. Renders nothing for everyone else. */}
++        <GiftBridge />
+         {/* And once more. This was in (app)/layout.tsx, so the palette did
+             not exist on Today, which is the app's front door and the screen a
+             phone reader returns to. Renders nothing until it is opened, and
+diff --git a/lib/build/__tests__/rootFrame.test.ts b/lib/build/__tests__/rootFrame.test.ts
+index 2fd205c8..278edd68 100644
+--- a/lib/build/__tests__/rootFrame.test.ts
++++ b/lib/build/__tests__/rootFrame.test.ts
+@@ -171,7 +171,6 @@ describe("components/layout/AppFrame.tsx", () => {
+     for (const name of [
+       "AppNav",
+       "SyncBridge",
+-      "GiftBridge",
+       "EikonBoxBridge",
+       "NativeBackBar",
+       "Footer",
+@@ -187,6 +186,8 @@ describe("components/layout/AppFrame.tsx", () => {
+     // The bridges that must outlive this group stay out of it.
+     expect(frame).not.toContain("<PrayerSyncBridge />");
+     expect(frame).not.toContain("<UpdateBridge />");
++    // A gift's box, too: the apps open on Today, outside this group, and it never opened there.
++    expect(frame).not.toContain("<GiftBridge />");
+   });
+ 
+   it("keeps the shell marked for focus mode, and the tab bar beside the screen, not around it", () => {
+@@ -231,6 +232,7 @@ describe("components/layout/RootFrame.tsx", () => {
+       // The ambience sheet (1.7): the sound plays on every screen, Today too.
+       "AmbienceSheet",
+       "StreakSavedHost",
++      "GiftBridge",
+       "CommandPaletteMount",
+       "AppNudge",
+       "PressToCopy",
+diff --git a/lib/errors/__tests__/staleReload.test.ts b/lib/errors/__tests__/staleReload.test.ts
+index 021b1886..a53d5e18 100644
+--- a/lib/errors/__tests__/staleReload.test.ts
++++ b/lib/errors/__tests__/staleReload.test.ts
+@@ -269,7 +269,7 @@ describe("a part of a screen loaded when it is wanted", () => {
+     // was kept as shown, so that reader was never offered it again.
+     const frame = read("components/layout/RootFrame.tsx");
+     const inFrame = lazy.filter((f) => frame.includes(`from "@/${f.replace(/\.tsx$/, "")}"`));
+-    expect(inFrame.sort()).toEqual(["components/billing/KeepPlusHost.tsx", "components/community/ClergyWelcomeHost.tsx", "components/whats-new/tour/TourHost.tsx"]);
++    expect(inFrame.sort()).toEqual(["components/billing/KeepPlusHost.tsx", "components/community/ClergyWelcomeHost.tsx", "components/gifts/GiftBridge.tsx", "components/whats-new/tour/TourHost.tsx"]);
+     for (const file of inFrame) {
+       const src = read(file);
+       const part = /const (\w+) = dynamic\((\w+), \{ ssr: false \}\);/.exec(src);
+diff --git a/lib/gifts/__tests__/giftOpens.test.ts b/lib/gifts/__tests__/giftOpens.test.ts
+new file mode 100644
+index 00000000..05192b37
+--- /dev/null
++++ b/lib/gifts/__tests__/giftOpens.test.ts
+@@ -0,0 +1,58 @@
++// Where a gift's box opens. What would go wrong if this broke: a reader the team gave Plus opens Purify each day,
++// prays on Today and closes it, and is never told (as it was until 2026-12-26: walked in the built app, the box asked
++// for nothing on Today and opened at the first tap on another page); or the box stands over the welcome questions, a
++// tour, a prayer or a payment.
++
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++import { createElement } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { describe, expect, it } from "vitest";
++
++import { Reliquary } from "@/components/gifts/Reliquary";
++import { welcomeMayOpenOn } from "@/lib/community/clergyNews";
++import { giftPresentation } from "@/lib/gifts/presentation";
++
++const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
++const bridge = read("components/gifts/GiftBridge.tsx");
++
++describe("a gift's box", () => {
++  it("is asked for on every page, Today too: it stands in the frame round them all", () => {
++    expect(read("components/layout/RootFrame.tsx")).toContain("<GiftBridge />");
++    expect(read("components/layout/AppFrame.tsx")).not.toContain("GiftBridge");
++  });
++
++  it("may open on Today, on both of its addresses, and on the page the letter leads to", () => {
++    for (const page of ["/", "/prayers/today", "/account/profile", "/bible/john/1"]) expect(welcomeMayOpenOn(page), page).toBe(true);
++  });
++
++  it("never opens over a prayer, a sign-in, a payment or the team's pages", () => {
++    for (const page of ["/prayers/morning", "/signin", "/premium", "/shop/checkout", "/admin"]) expect(welcomeMayOpenOn(page), page).toBe(false);
++    expect(bridge).toContain("const here = welcomeMayOpenOn(pathname);");
++  });
++
++  it("waits for the welcome questions and the tour, and for whatever else is on the screen", () => {
++    for (const looks of ["!isOnboarded()", "readResumeStage() !== null", 'getTourState().phase !== "idle"', "isOverlayOpen()", "isRouteExiting()", "launchCoverUp()", "document.querySelector(OVER_THE_PAGE) !== null"])
++      expect(bridge, looks).toContain(looks);
++    // The questions are asked at home alone. A reader who comes from the letter to a browser that never asked them is not kept waiting.
++    expect(bridge).toContain("home && (!isOnboarded() || readResumeStage() !== null)");
++  });
++
++  it("has the other windows wait for it, and takes no page down with it", () => {
++    expect(bridge).toContain("setOverlayOpen(true);");
++    expect(bridge).toContain("return () => setOverlayOpen(false);");
++    expect(bridge).toContain("<ClientErrorBoundary fallback={null} onError={done}>");
++    expect(bridge).toContain("partIsHere(loadBox)");
++  });
++});
++
++describe("the Cross on the box", () => {
++  // Until 2026-12-26 it leaned the other way, on every box, as if seen in a mirror.
++  it.each([30, 90, 180, 365])("leans as the app's own mark does, at %i days: the left arm of the footrest raised, the right lowered", (days) => {
++    const drawn = renderToStaticMarkup(createElement(Reliquary, { presentation: giftPresentation("plus", days), phase: "sealed" }));
++    const leaning = [...drawn.matchAll(/<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)"/g)].map((m) => m.slice(1).map(Number)).filter(([x1, y1, x2, y2]) => x1 !== x2 && y1 !== y2);
++    expect(leaning).toHaveLength(1);
++    const [x1, y1, x2, y2] = leaning[0];
++    expect((y2 - y1) / (x2 - x1)).toBeGreaterThan(0);
++  });
++});

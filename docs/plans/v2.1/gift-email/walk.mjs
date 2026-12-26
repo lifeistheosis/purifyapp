@@ -1,0 +1,144 @@
+// The built app with today.patch: a made-up reader, a made-up gift. Where does the box open, and what does it wait for?
+// Nothing leaves this machine: the app is served from out/, every other address is refused, and the three answers it
+// needs are given here.
+//
+//   git worktree add --detach <folder> HEAD && cp -al node_modules <folder>/ && cd <folder>
+//   git apply docs/plans/v2.1/gift-email/today.patch && node scripts/gate/export.mjs --allow-dirty
+//   node --no-warnings docs/plans/v2.1/gift-email/walk.mjs [part ...]     about a minute; OUT=<folder> keeps its pictures
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+const ROOT = process.env.ROOT ?? process.cwd();
+process.chdir(ROOT);
+const { openPhone } = await import(pathToFileURL(`${ROOT}/scripts/mock-check.mjs`));
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+const EXP = 4102444800;
+const user = { id: "11111111-1111-4111-8111-111111111111", email: "anna@example.com", aud: "authenticated", role: "authenticated", user_metadata: { full_name: "Anna" }, app_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
+const SESSION = JSON.stringify({ access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: user.id, exp: EXP, role: "authenticated", email: user.email })}.x`, refresh_token: "x", expires_at: EXP, expires_in: 3600, token_type: "bearer", user });
+// The name the account's client keeps the sign-in under follows the address this build was made with.
+const chunks = path.join(ROOT, "out/_next/static/chunks");
+const ref = fs.readdirSync(chunks).filter((f) => f.endsWith(".js")).map((f) => fs.readFileSync(path.join(chunks, f), "utf8").match(/https:\/\/([a-z0-9]+)\.supabase\.co/)?.[1]).find(Boolean) ?? "placeholder";
+const KEY = `sb-${ref}-auth-token`;
+const signedIn = { "purify.supabase.auth": JSON.stringify([{ name: KEY, value: SESSION }]) };
+const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+const GIFT = { id: "00000000-0000-4000-8000-000000000001", tier: "plus", days: 90, message: null, from_name: null };
+const json = (r, body) => r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
+
+const first = await openPhone({ scale: 1, set: {} });
+const browser = first.browser;
+await first.ctx.close();
+const results = [];
+const say = (ok, what) => { results.push(ok); console.log(`${ok ? "pass" : "FAIL"}  ${what}`); };
+const until = async (f, ms) => { const end = Date.now() + ms; while (Date.now() < end) { if (await f()) return true; await new Promise((r) => setTimeout(r, 150)); } return false; };
+
+async function phone(set, { gift = GIFT, fresh = false, day = null, account = 0 } = {}) {
+  const o = await openPhone({ scale: 1, set, browser });
+  // Outside a phone's own shell the account's client reads the sign-in from the cookie (lib/supabase/client.ts).
+  if (set["purify.supabase.auth"]) await o.ctx.addCookies([{ name: KEY, value: encodeURIComponent(SESSION), url: "https://localhost" }]);
+  if (day) await o.ctx.clock.install({ time: new Date(day) });
+  if (fresh) await o.ctx.addInitScript(() => { if (!sessionStorage.getItem("kept")) { localStorage.removeItem("purify:onboarded"); localStorage.removeItem("purify:whatsNewSeen"); sessionStorage.setItem("kept", "1"); } });
+  const seen = { asked: 0, claims: [], account: 0 };
+  let hold = Promise.resolve();
+  await o.ctx.route(/\/api\/gifts\/pending/, async (r) => { if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors }); seen.asked++; await hold; return json(r, { gift }); });
+  await o.ctx.route(/\/api\/gifts\/claim/, (r) => { if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors }); seen.claims.push(r.request().postData()); return json(r, { ok: true, plusUntil: "2027-03-26T15:00:00.000Z", proUntil: null }); });
+  // The account's own answer, which a release's tour waits for.
+  await o.ctx.route(/\/auth\/v1\/user/, async (r) => { if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors }); seen.account++; if (account) await new Promise((d) => setTimeout(d, account)); return json(r, user); });
+  const dialogs = () => o.page.locator('[role="dialog"]').count();
+  return {
+    ...o, seen, dialogs,
+    box: () => o.page.getByRole("dialog", { name: "A gift for you" }).count(),
+    words: async () => ((await dialogs()) ? (await o.page.locator('[role="dialog"]').first().innerText()).replace(/\s+/g, " ").slice(0, 90) : ""),
+    holdBack: () => { let open; hold = new Promise((r) => (open = r)); return open; },
+    move: async (to) => { await o.page.evaluate((h) => window.next?.router?.push(h), to); await o.page.waitForTimeout(3000); return new URL(o.page.url()).pathname.replace(/(.)\/$/, "$1"); },
+  };
+}
+const go = (page) => page.goto("https://localhost/", { waitUntil: "load" });
+const OUT = process.env.OUT;
+const shot = (p, name) => (OUT ? p.page.screenshot({ path: `${OUT}/${name}.png` }) : null);
+
+const parts = {
+  async today() {
+    const p = await phone(signedIn);
+    const t0 = Date.now(); await go(p.page);
+    say(await until(p.box, 15000), `Today: the box opens by itself, ${((Date.now() - t0) / 1000).toFixed(1)} s after the app opened, asked ${p.seen.asked} time`);
+    say((await p.page.evaluate(() => document.body.dataset.overlayOpen ?? null)) !== null, "Today: the other windows are told that something is up");
+    await shot(p, "walk-today");
+    await p.page.getByRole("button", { name: "Not now" }).click(); await p.page.waitForTimeout(900);
+    say(!(await p.box()), "Today: Not now puts it away");
+    const at = await p.move("/bible"); await p.page.waitForTimeout(3500);
+    say(!(await p.box()) && p.seen.asked === 1, `then ${at}: not asked again, no box`);
+    await go(p.page);
+    say(await until(p.box, 15000), "the next time the app opens, it is there again");
+    await p.page.getByRole("button", { name: "Claim gift" }).click();
+    await p.page.getByRole("button", { name: "Continue" }).waitFor({ timeout: 15000 });
+    say(p.seen.claims.length === 1 && p.seen.claims[0].includes(GIFT.id), `Claim gift claims it, once: ${p.seen.claims.join(" ")}`);
+    await p.page.waitForTimeout(1500); await p.page.getByRole("button", { name: "Continue" }).click(); await p.page.waitForTimeout(900);
+    say(!(await p.box()) && (await p.page.evaluate(() => document.body.dataset.overlayOpen ?? null)) === null, "Continue closes it, and the page is free again");
+    await p.ctx.close();
+  },
+  async firstSteps() {
+    const p = await phone(signedIn, { fresh: true });
+    await go(p.page); await until(async () => (await p.dialogs()) > 0, 12000); await p.page.waitForTimeout(8000);
+    say((await p.dialogs()) > 0 && !(await p.box()), `the first steps ("${(await p.words()).slice(0, 40)}"): no box over them`);
+    await shot(p, "walk-first-steps");
+    await p.ctx.close();
+  },
+  async afterFirstSteps() {
+    const p = await phone(signedIn, { fresh: true });
+    await go(p.page); await until(async () => (await p.dialogs()) > 0, 12000); await p.page.waitForTimeout(1500);
+    for (let i = 0; i < 12 && (await p.dialogs()) && !(await p.box()); i++) {
+      const out = p.page.locator('[role="dialog"]').first().getByRole("button", { name: /skip|not now|later|close|done|start|continue|next/i });
+      const n = await out.count(); if (!n) break;
+      const pick = (await p.page.locator('[role="dialog"]').first().getByRole("button", { name: /skip|not now|later|close/i }).count()) ? p.page.locator('[role="dialog"]').first().getByRole("button", { name: /skip|not now|later|close/i }).first() : out.first();
+      await pick.click().catch(() => {}); await p.page.waitForTimeout(1100);
+    }
+    say(await until(p.box, 25000), "once the first steps are put away, the box opens");
+    await p.ctx.close();
+  },
+  async tour() {
+    const p = await phone({ ...signedIn, "purify:whatsNewSeen": "2.0" }, { day: "2027-01-02T15:00:00Z" });
+    await go(p.page);
+    const up = await until(async () => (await p.dialogs()) > 0, 20000); await p.page.waitForTimeout(6000);
+    const words = await p.words();
+    say(up && !(await p.box()), `2.1's tour (January 2, the account answered ${p.seen.account} time): "${words.slice(0, 60)}" is up, no box over it`);
+    await shot(p, "walk-tour");
+    const out = p.page.getByRole("button", { name: /not now|later|skip|close/i }).first();
+    if (await out.count()) await out.click();
+    say(await until(p.box, 25000), "once the tour is put away, the box opens");
+    await p.ctx.close();
+  },
+  async tourSlow() {
+    // The account takes four seconds: the box may come first. The two still never stand over one another.
+    const p = await phone({ ...signedIn, "purify:whatsNewSeen": "2.0" }, { day: "2027-01-02T15:00:00Z", account: 4000 });
+    await go(p.page);
+    await until(async () => (await p.dialogs()) > 0, 20000); await p.page.waitForTimeout(4500);
+    const boxFirst = (await p.box()) > 0; const n = await p.dialogs();
+    say(n === 1, `a slow account: one window at a time (${boxFirst ? "the box" : "the tour"} first)`);
+    await p.page.getByRole("button", { name: /not now|later|skip|close/i }).first().click();
+    const next = await until(async () => (await p.dialogs()) > 0 && ((await p.box()) > 0) !== boxFirst, 20000);
+    say(next, `then the other one: "${(await p.words()).slice(0, 50)}"`);
+    await p.ctx.close();
+  },
+  async elsewhere() {
+    // Held back until the page stands, so the page itself is what decides.
+    for (const [to, wanted] of [["/prayers/morning", false], ["/signin", false], ["/premium", false], ["/saints", true]]) {
+      const p = await phone(signedIn); const free = p.holdBack();
+      await go(p.page); await p.page.waitForTimeout(2500);
+      const at = await p.move(to); free();
+      const came = await until(p.box, wanted ? 12000 : 6000);
+      say(at === to && came === wanted, `${at}: ${came ? "the box opens" : "no box"}`);
+      if (!wanted) { await p.move("/"); say(await until(p.box, 12000), `${to}, then Today: the box opens there`); }
+      await p.ctx.close();
+    }
+  },
+  async nobody() {
+    const out = await phone({}); await go(out.page); await out.page.waitForTimeout(7000);
+    say(out.seen.asked === 0 && !(await out.box()), `signed out: not asked about at all (asked ${out.seen.asked})`); await out.ctx.close();
+    const none = await phone(signedIn, { gift: null }); await go(none.page); await none.page.waitForTimeout(7000);
+    say(none.seen.asked === 1 && !(await none.box()), "no gift: asked once, nothing shown"); await none.ctx.close();
+  },
+};
+const only = process.argv.slice(2);
+await Promise.all(Object.entries(parts).filter(([n]) => !only.length || only.includes(n)).map(([n, f]) => f().catch((e) => say(false, `${n}: ${String(e).split("\n")[0]}`))));
+await browser.close();
+console.log(results.every(Boolean) ? `\nALL ${results.length} PASS` : `\n${results.filter((r) => !r).length} of ${results.length} FAILED`);
