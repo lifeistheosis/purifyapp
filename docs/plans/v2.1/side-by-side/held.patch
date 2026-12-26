@@ -156,7 +156,7 @@ index c9d29bb3..52719f26 100644
      return (
 diff --git a/components/theology/SideBySide.tsx b/components/theology/SideBySide.tsx
 new file mode 100644
-index 00000000..c9dd2823
+index 00000000..3a326f8f
 --- /dev/null
 +++ b/components/theology/SideBySide.tsx
 @@ -0,0 +1,172 @@
@@ -280,15 +280,15 @@ index 00000000..c9dd2823
 +
 +      <section className="mt-12 md:mt-16">
 +        <h2 className="text-title-sm leading-tight text-paper md:text-title">{t("study.apologetics.goDeeper")}</h2>
-+        {/* One list on a phone; three cards in a row where there is room. */}
-+        <ul className={cn(INDEX_LIST_LOOK, "mt-4 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent")}>
++        {/* One list on a phone and a tablet; three cards in a row where the longest word has room. */}
++        <ul className={cn(INDEX_LIST_LOOK, "mt-4 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent")}>
 +          {page.doors.map((door, k) => (
-+            <li key={door.href} className={cn(k && "border-t border-paper/[0.06]", "md:overflow-hidden md:rounded-2xl md:border md:border-paper/10 md:bg-paper/[0.03]")}>
-+              <Link href={door.href} className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors active:bg-paper/[0.04]">
++            <li key={door.href} className={cn(k && "border-t border-paper/[0.06]", "lg:overflow-hidden lg:rounded-2xl lg:border lg:border-paper/10 lg:bg-paper/[0.03]")}>
++              <Link href={door.href} className="flex h-full min-h-14 items-center gap-3 px-4 py-3 transition-colors active:bg-paper/[0.04]">
 +                <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-paper/[0.06] ring-1 ring-inset ring-paper/10">
 +                  <Image src={door.picture} alt="" fill sizes="48px" className="object-cover" />
 +                </span>
-+                <span className="min-w-0 flex-1 text-balance text-body font-semibold leading-snug text-paper">
++                <span className="min-w-0 flex-1 text-balance break-words text-body font-semibold leading-snug text-paper">
 +                  {door.titleKey ? t(door.titleKey) : <span {...EN}>{door.title}</span>}
 +                </span>
 +                <ChevronRight size={18} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
