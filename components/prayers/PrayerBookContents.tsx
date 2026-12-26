@@ -288,7 +288,7 @@ function Chapter({
               {isOpen ? null : <NewNumber section="prayers" n={fresh} />}
             </span>
             {isOpen ? null : (
-              <span className="mt-[3px] line-clamp-2 font-sans text-[13px] font-normal leading-[1.42] text-paper/48">{preview}</span>
+              <span className="mt-[3px] line-clamp-2 font-sans text-[13px] font-normal leading-[1.42] text-paper/50">{preview}</span>
             )}
           </span>
           <ChevronDown size={17} className="book-turn mt-[3px] shrink-0 text-paper/50" />

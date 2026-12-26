@@ -429,6 +429,10 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
   it("reads like a book's contents: a shut chapter names what is in it, a prayer shows its length", () => {
     const src = code(BOOK);
     expect(src).toContain('preview={chapter.lines.map(name).join(", ")}');
+    // Its grey is measured with another chapter open, when the card is longer and its sheen lighter under this line:
+    // at 48% it read 4.38:1 on Dark (4.32 in Arabic), a hair under what reading needs (checkMock by its pixels, 2026-12-26).
+    const grey = /line-clamp-2 [^"]*text-paper\/(\d+)"\}?>\{preview\}/.exec(src);
+    expect(Number(grey?.[1])).toBeGreaterThanOrEqual(50);
     expect(src).toMatch(/\{isOpen \? null : \(\s*<span className="mt-\[3px\] line-clamp-2/);
     expect(src).toContain('tn("prayers.approxMin", line.rule.estimatedMinutes)');
     // Its length a quiet figure at the row's end, with no dotted leader running to it (2.1, round 12, 6).

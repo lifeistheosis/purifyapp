@@ -15,9 +15,28 @@ my PC, whenever I download the app again, it re-pops up with the new areas. I wa
 And the same day: "also ensure the harold system is objective and systemized so it's not just random try and figure it out
 process". The process, for every update, is one page: `docs/HERALD.md`. This file is the record of 2.1.
 
-Built on the branch for 2.1. **Waiting on his yes:** the look, and one new sentence of the privacy page (below).
+Built on the branch for 2.1. **Waiting on his yes:** the look, drawn again (below), and one new sentence of the privacy page.
 
-The pictures: [the notes before and after](herald/before-after.webp), [the notes](herald/notes.webp), [the tour](herald/tour.webp), [the marks](herald/marks.webp), [one look, two devices](herald/one-time.webp).
+The pictures: [the news again, before and after](herald/again.webp), [the red outline and a step of the tour](herald/outline-tour.webp), [one top bar, before and after](herald/one-bar.webp). The first round's: [the notes before and after](herald/before-after.webp), [the notes](herald/notes.webp), [the tour](herald/tour.webp), [the marks](herald/marks.webp), [one look, two devices](herald/one-time.webp).
+
+## Drawn again, 2026-12-26
+
+His answer to the first round, a maybe: "I don't like the ui design its too bright. and it changes the top bar. the top bar should always stay consistent throughout the app."
+
+| The choice | Why | What it does for the reader |
+|---|---|---|
+| "Take the tour" is a quiet outlined button as wide as its words, not a white slab across the page | It was the brightest thing on the screen | The news is read first |
+| The title is the app's sans at a title's size, not a big white serif; every heading too | It shouted, and a serif is not the app's design | One voice down the page |
+| The rows stand on the page itself, as the Saints list's do; the grey glass boxes went | A lit box round every part made the whole page glow | One kind of list in the app |
+| The picture is a quarter darker | Its sky was the next brightest thing | The picture stays, and does not glare |
+| Each new prayer has its row, with its own icon | The update brings two, and the note had left them out | What came is all there |
+| The top bar is the app's own, and now the only one | Held against Settings' bar button by button, the page's was already the same. But 27 pages elsewhere wore an older bar: its arrow 6.5 points and its "i" 4.5 out of line, and 25 of them with no Search | Nothing moves in the bar from one page to the next |
+
+The first screen gives off 3.2% of a white screen's light; it was 10.2%. Measured on two exports at 390 wide, with no scrollbar. The outline, the number, the bell and the tour are as they were.
+
+**Checked on the export:** checkMock by its pixels on all 22 palettes and looks, at 390, 800 and 1032 and in Arabic: the news page, the prayer book with its outlines, and the bar. It found the prayer book's quiet line a hair under the reading contrast while another chapter is open (4.38 to 1), which is older than this and mended. The Herald walk is clean. Every kind of page was measured: Back stands at one place on all 103 that have it.
+
+By eye: it is the app's own page, not a drawing. Every icon is the app's and names its thing. Plus is not mentioned. No sample words: the names and the days are the update's own.
 
 ## What was wrong
 
@@ -78,9 +97,8 @@ export the same questions.
 - **The picture, the name, one line, the day.** What it is, at a glance. The paragraph under them went: it said what the
   rows say.
 - **New: four rows, a name and one line each, and a tap opens the thing itself.** A reader wants to try it, not read of
-  it. In the panels Settings and the bell already have, so it is one app. In all 21 languages, most of them in words the
-  app already had.
-- **In the library: each with its picture.** "Saints · 30 new" with four of their faces says more than eleven names did.
+  it. The rows are the Saints list's own, so it is one app. In all 21 languages, most of them in words the app already had.
+- **In the library: each with its picture.** "Saints · 30 new" beside one icon says more than eleven names did.
   Many are counted, few are named, and the number is counted from the files, so it is always true.
 - **Better and Fixed: one short line each,** no bullets, nothing to unfold. Everything that is there is on the page.
 - On a computer the four stand two by two.
