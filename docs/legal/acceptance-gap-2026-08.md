@@ -5,7 +5,7 @@
 The diagnosis below was incomplete. It is kept because it is accurate as far
 as it goes, but it explains only a quarter of the gap.
 
-The counts came back: **41 of 878 accounts have an acceptance row.** 4.7%. The
+The counts came back: **about one account in twenty has an acceptance row.** The
 native relative-fetch bug cannot account for that, because the website email
 path always worked.
 
@@ -18,13 +18,13 @@ the Terms.
 
 | Path | Asked | Recorded |
 |---|---|---|
-| Email, web | yes | yes (most of the 41) |
+| Email, web | yes | yes (most of those that have one) |
 | Email, native | yes | no, fixed by the change below |
 | Google, web | yes (checkbox gated the button) | **no** |
 | Google, in-app onboarding | **no** | **no** |
 
-Split of the 837: **572 post-feature** (`terms_acceptances` was created
-2026-07-10) and **265 pre-feature**, which are not a failure at all, only a
+Split of the rest: **two thirds post-feature** (`terms_acceptances` was created
+2026-07-10) and **a third pre-feature**, which are not a failure at all, only a
 period before the table existed.
 
 Fixed in the same release: the notice moved inside `OAuthButtons` so no call
@@ -87,7 +87,7 @@ statement that looks like evidence.
 
 ## What should be done
 
-**Update, 2026-08-02.** With 837 of 878 accounts affected, this is not a
+**Update, 2026-08-02.** With nearly every account affected, this is not a
 remediation cohort, it is the whole user base, and a flow built around
 apologising for a bug would be the wrong shape. `TERMS_VERSION` is 2026-07-31
 and genuinely recent, so the right move is a normal "our Terms were updated"

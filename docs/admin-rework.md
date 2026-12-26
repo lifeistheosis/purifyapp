@@ -342,8 +342,8 @@ instance before being trusted.
 3. **A failed load looked like a pending one.** `adminJson` resolves null on a
    403 and on a network error alike, so the tab sat on "Loading…" for ever.
    It now says the request did not answer, and that it cannot tell which.
-4. **Three values claimed to be the budget.** Column default $375, constant
-   $275, actual costs $258. The API now reports `goalSetForMonth` so the UI can
+4. **Three values claimed to be the budget.** The column's default, a
+   constant and the actual costs, no two the same. The API now reports `goalSetForMonth` so the UI can
    distinguish a goal somebody set from a default nobody chose. The goal lookup
    also stopped treating `0` as absent, which had silently replaced a deliberate
    "not asking this month" with the default.
@@ -930,7 +930,7 @@ Before starting, also do your own quick overview and audit of the existing analy
 
 ## Task 13 — Replace estimated subscription MRR with real Stripe + RevenueCat billing data, and make Revenue customizable
 
-Repo: C:\Users\Edgar\Homebase\projects\orthoapp (lifeistheosis/purifyapp). Prompted by Edgar's screenshot of the current Revenue tab: "Subs MRR · est. $24.98" is a formula (active subscriber count × list price), not a real billed number, while "Shop net" and "Donations" on the same screen are already real. Task: make subscription revenue real too, sourced from RevenueCat, and make the whole tab customizable rather than a fixed all-time/current snapshot.
+Repo: C:\Users\Edgar\Homebase\projects\orthoapp (lifeistheosis/purifyapp). Prompted by Edgar's screenshot of the current Revenue tab: "Subs MRR · est." is a formula (active subscriber count × list price), not a real billed number, while "Shop net" and "Donations" on the same screen are already real. Task: make subscription revenue real too, sourced from RevenueCat, and make the whole tab customizable rather than a fixed all-time/current snapshot.
 
 **Confirmed by reading the code, not assumed:**
 - app/api/shop/stripe-webhook/route.ts already settles real Stripe checkout sessions into shop_orders via lib/shop/webhookSettlement.ts, amount-verified. Shop net/Avg order/Top products in RevenueTab.tsx are already real. Nothing is broken here — Stripe's contribution to this screen does not need a data-source fix, only whatever "customizable" ends up requiring on the UI side (see below).

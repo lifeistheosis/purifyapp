@@ -10,21 +10,21 @@ The live figures (income, members, costs, the bank, accounts) go to him in the c
 
 ## The arithmetic
 
-- $5,000 unspent plus about $1,040 of costs (three months at $347) means **about $6,000 net must land in the bank by 28 February**.
+- $5,000 unspent means that much **plus three months of costs, net, must land in the bank by 28 February**. The sum goes to him in the chat.
 - **Store money arrives late.** Google Play pays around the 15th of the next month, and Apple within 45 days of the end of its month. So each place has its own last day for this goal: **the App Store December 26** (Apple's own month that begins on December 27 is paid about March 4), **Google Play January 31**, **the website about February 24**, since Stripe pays in about two days. The sources: `docs/plans/underseers/wide/README.md`. From December 27 on, whatever is sold for this goal is sold on the website first.
-- At today's rate, about $600 of the $6,000 arrives. **Today's subscriptions alone will not reach it.** It is reachable only with cash paid up front (a year, or for life), sold in December and January, while the costs stay flat.
+- **Today's subscriptions alone will not reach it.** It is reachable only with cash paid up front (a year, or for life), sold in December and January, while the costs stay flat.
 - **Honest odds: low to moderate.** The scenario below reaches it only if almost every lever lands.
 
 | Lever | When the cash lands | A plausible result | Risk |
 |---|---|---|---|
-| **Founding membership, Plus for life:** one premium price, capped, framed as founding rather than a discount | Web: days. Stores: 2 to 6 weeks | 25 at about $135 net = $3,400 | Gives up future monthly revenue; must look premium, never cheap |
-| **A year of Plus as a Christmas gift**, sold on the web. Two Christmases (25 December and 7 January) make a long gifting window. Reuses EIKON's gift claim (`/gift`) | Days (Stripe) | 20 at about $55 net = $1,100 | Must ship by about 10 December to matter |
-| **Recurring growth:** 2.0's account step, trials into members, keeping the five set to end | Stores, with the lag | About $900 in the window | Most of the gain lands after February |
-| **EIKON at Christmas:** the promo edits point to the shop | Days (Stripe) | About $400 margin (his margin figures needed) | The margin is unknown |
-| **Founding patrons:** one-time support, names in Credits | Days (Stripe) | About $500 | Not tax-deductible (Purify is a company): must be said plainly. Can read as begging if framed poorly |
-| **Costs held flat:** no paid ads, Supabase's egress fixed rather than paid for | | Keeps the $1,040 from growing | Supabase's grace ends 11 December |
+| **Founding membership, Plus for life:** one premium price, capped, framed as founding rather than a discount | Web: days. Stores: 2 to 6 weeks | 25 of them, a little over half of the goal | Gives up future monthly revenue; must look premium, never cheap |
+| **A year of Plus as a Christmas gift**, sold on the web. Two Christmases (25 December and 7 January) make a long gifting window. Reuses EIKON's gift claim (`/gift`) | Days (Stripe) | 20 of them, about a sixth | Must ship by about 10 December to matter |
+| **Recurring growth:** 2.0's account step, trials into members, keeping the five set to end | Stores, with the lag | About a seventh, in the window | Most of the gain lands after February |
+| **EIKON at Christmas:** the promo edits point to the shop | Days (Stripe) | Small (his margin figures needed) | The margin is unknown |
+| **Founding patrons:** one-time support, names in Credits | Days (Stripe) | Small | Not tax-deductible (Purify is a company): must be said plainly. Can read as begging if framed poorly |
+| **Costs held flat:** no paid ads, Supabase's egress fixed rather than paid for | | Keeps the costs from growing | Supabase's grace ends 11 December |
 
-Scenario total: about $6,300 in, minus $1,040 = **about $5,260 unspent**. It needs every row.
+Scenario total: **just over the goal**. It needs every row.
 
 ## The first moves, this week, each at his yes
 
