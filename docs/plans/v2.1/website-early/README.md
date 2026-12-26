@@ -141,3 +141,12 @@ The website takes a version once he has tried it there (`.claude/rules/release.m
 A thin upright line at the right of a computer's picture is the test browser's alone: it hides the scroll bar and keeps its place empty. With a real one it is gone.
 
 **The way back**, tried and not needed: `git commit-tree 7d9bcae92^{tree} -p 327ec1ce8` makes a commit that is the website of that morning, with no migration to undo.
+
+## The top bar, the same day
+
+**17:16 UTC, December 26, 2026:** `5002467f2`, seven files, pushed at 17:09 at his "put the top bar live once the checker says yes" (his note 63: "ensure the top bar comes in smooth"). A fresh checker sent it back three times and then said yes.
+
+- **What it does.** On the front page and the EIKON store the bar's ground comes in with the page and goes out the same way. On every other page it covers at once, so no word is read through it.
+- **Seen on the live site:** the bar at five sizes on the front page, the Bible and the shop; the title never readable behind the names at his own size (once, for one frame of 17 ms, at 1536 by 730); the store both ways in Light and in 2026 Christmas, on a computer and a phone, never more than 22 of 255 in a frame, where it was 196; 21 pages by eye; the apps' 57 addresses, every answer the same; the chants; what a search engine is told.
+- **Not seen:** Safari itself (its engine on Linux was tried, and Firefox), a real phone, pages of a signed-in reader.
+- **The way back:** `git commit-tree 327ec1ce8^{tree} -p 5002467f2`, at his word.

@@ -47,8 +47,7 @@ Older things that waited on him, asked again when their section starts: `docs/hi
 
 ## Live today
 
-- **Website:** main `327ec1ce8` since 11:32 UTC on December 26 (`docs/plans/v2.1/website-early/`; the way back is `7d9bcae92`), version 2.0: 2.1's website, early, the new front page, and Keep Plus, whose letter goes by itself on December 30. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
-- **Next, once its checker says yes:** the top bar (note 63).
+- **Website:** main `5002467f2` since 17:16 UTC on December 26 (`docs/plans/v2.1/website-early/`; the way back is `327ec1ce8`), version 2.0: 2.1's website, early, the new front page, its top bar that comes in with the page, and Keep Plus, whose letter goes by itself on December 30. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
 
 ## After January 1

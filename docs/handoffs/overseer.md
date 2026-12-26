@@ -4,7 +4,7 @@ For the next Overseer chat. What is in flight is in `docs/NOW.md` and is not sai
 
 ## Done in this chat
 
-- **Two website pushes, both live, each at his typed word.** `7d9bcae92` at 05:06 UTC, and `327ec1ce8` at 11:32 UTC: 2.1's website, early, and the new front page. What was seen after them: `docs/plans/v2.1/push-2026-12-26/`, `docs/plans/v2.1/website-early/README.md`. The branch holds `main` since `63e5e3399`.
+- **Three website pushes, all live, each at his typed word.** `7d9bcae92` at 05:06 UTC; `327ec1ce8` at 11:32 UTC, 2.1's website, early, and the new front page; `5002467f2` at 17:16 UTC, the top bar that comes in with the page. What was seen after them: `docs/plans/v2.1/push-2026-12-26/`, `docs/plans/v2.1/website-early/README.md`. The branch holds `main` since `8f0f2f614`.
 - **"All in" on his 62 notes.** Each was checked. 2.1's fixes are in; every drawing has his answer or a card on his page: `docs/plans/his-notes/all-in-2026-12-25.md`.
 - **Keep Plus is live** at his yes. Its letter goes out by itself at 11:00 UTC on December 30, and on 31 to whoever came back in between.
 - **December 29 is written down**, step by step: `docs/plans/v2.1/december-29.md`.
@@ -13,8 +13,7 @@ For the next Overseer chat. What is in flight is in `docs/NOW.md` and is not sai
 
 | By | What | Next step |
 |---|---|---|
-| Its checker | The website's top bar fades in (his note 63, December 26) | On the branch, in its third version. His word of December 26: "put the top bar live once the checker says yes". One push, the bar alone; what the checker said is in the log |
-| Now | The rest of the website's front page (his note 64, December 26: "a 10/10 UI experience") | Drawn by Suggestions' chat, session_01VuYTwdPq1Hx5Rh66DXTVzg, as one design. Its stills come to the Overseer first, then to his page with something he can try. Nothing is built before his yes |
+| Now | The rest of the website's front page (his note 64, December 26: "a 10/10 UI experience") | Drawn by Suggestions' chat, session_01VuYTwdPq1Hx5Rh66DXTVzg, as one design, with a private page he can scroll and tap. The Overseer has used every piece of it; its last mends come, then it goes on his page as `asks/front-page-rest`. At his yes `held.patch` goes in after the final build of December 29, since it touches the app's prayer rope, and needs a fresh checker |
 | His words | One card on his page: the Paschal light, his Maybe of December 26 without words. Of the profile's other pieces the star and the lilies have his yes, and seven his no | No third round: the app keeps the ones it has until he shows a look he likes (`docs/plans/his-notes/all-in-2026-12-25.md`) |
 | Dec 27 | His priest: the nine fasts, then the study on the Papacy, then the Pope's page | He tells Theology's fasts chat, session_01VuYTwaTALkDZfRoD8cYXi7. It lands the fasts; the study waits for his yes typed to the Overseer too |
 | Dec 28 | The two prayers, and a recording for each chant | Typed in Theology's first chat, session_01VuYTwcQLFEwmvtHx5A9iKU |

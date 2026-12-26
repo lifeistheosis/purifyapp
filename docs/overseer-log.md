@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 17:19 · Overseer · Live: the website's top bar comes in with the page, `5002467f2`, served since 17:16 (pushed at 17:09, at his "put the top bar live once the checker says yes"). Seen on the live site: the bar at five sizes, the title behind it, the store both ways, 21 pages, the apps' 57 addresses with no answer changed, the chants, what a search engine is told. Not tried: Safari itself, a real phone, signed-in pages. The way back is `327ec1ce8`.
+- 17:18 · Suggestions · Note 64: checkMock's two points mended, and two of its own: a phone's first tap on a saint was taken for a visitor leaving, and a computer's wall and phones moved with too much work. Building; then the page again.
+- 17:01 · The top bar's checker · Ready: no fault left that a reader would see. It broke the bar 70 ways and 69 were noticed; the one missed changes nothing on screen. Two comments were out of date, now right.
 - 16:43 · Suggestions · Note 64's page he can scroll and tap himself is ready, private, and with the Overseer first. The five remarks are taken (`7c0ff8a07`). Still running: speed, smoothness, the palettes, the apps' export, the whole suite.
 - 16:41 · Overseer · The top bar's last version (`9eaa8b3cc`), built: every unit test on the live site's code (18,808) and on the branch (18,837), none failed; both apps' exports; 82 deliberate breaks, every one noticed. Its checker looks at it now, and it goes live at its yes.
 - 16:19 · The top bar's checker · One fault in version three: on the EIKON store, in a light look, the bar turned from cream to black in one step. The Overseer found the same on the way down. The store now keeps the front page's rule, since its page is black on every palette, and no other page of the site is so far from its bar (137 kinds of page compared).
