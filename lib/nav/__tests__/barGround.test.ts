@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useBarGround } from "@/components/nav/useBarGround";
-import { COVER_OVER, FADE_OVER, barDriver, blurAt, coverAt, fadeAt, type BarWear } from "@/lib/nav/barGround";
+import { BLUR, COVER_OVER, FADE_OVER, barDriver, blurAt, coverAt, fadeAt, type BarWear } from "@/lib/nav/barGround";
 
 /**
  * The website's top bar comes in smooth (his word, 2026-12-26, with two pictures of the front page, the bar clear and
@@ -268,7 +268,7 @@ describe("the hook, on a bar that stands in a page", () => {
   const aThing = () => {
     const [style, marks] = [new Map<string, string>(), new Set<string>()];
     return {
-      style: { setProperty: (name: string, value: string) => void style.set(name, value) },
+      style: { setProperty: (name: string, value: string) => void (value ? style.set(name, value) : style.delete(name)) },
       toggleAttribute: (name: string, on: boolean) => void (on ? marks.add(name) : marks.delete(name)),
       wears: (name: string) => style.get(name),
       has: (name: string) => marks.has(name),
@@ -316,36 +316,41 @@ describe("the hook, on a bar that stands in a page", () => {
           for (const step of asked.splice(0)) step(time);
         }
       },
-      wears: () => [ground.wears("--bar-in"), line.wears("--bar-in"), ground.wears("--bar-cover"), bar.wears("--bar-blur"), bar.has("data-bar-covers")],
+      wears() {
+        // Safari before 18 knows the blur by its older name alone.
+        expect(bar.wears("-webkit-backdrop-filter")).toBe(bar.wears("backdrop-filter"));
+        return [ground.wears("--bar-in"), line.wears("--bar-in"), ground.wears("--bar-cover"), bar.wears("backdrop-filter"), bar.has("data-bar-covers")];
+      },
     };
   }
 
   it("dresses the bar where it first stands: bare at the top, and whole after a reload half way down", () => {
-    expect(aBar().wears()).toEqual(["0.000", "0.000", "0.000", "0.000", false]);
+    expect(aBar().wears()).toEqual(["0.000", "0.000", "0.000", undefined, false]);
     react.leave();
-    expect(aBar(600).wears()).toEqual(["1.000", "1.000", "1.000", "1.000", true]);
+    expect(aBar(600).wears()).toEqual(["1.000", "1.000", "1.000", "blur(8.00px)", true]);
   });
 
-  it("writes each number where the stylesheet reads it, as the page moves", () => {
+  it("writes each number where the stylesheet reads it, and the blur itself, never by a variable", () => {
     const it = aBar();
     it.scroll(24);
     it.frames(1);
     const [fade, , cover, blur, covers] = it.wears();
     expect(Number(fade)).toBeGreaterThan(0);
     expect(Number(fade)).toBeLessThan(0.2);
-    expect([cover, blur, covers]).toEqual(["1.000", "0.500", true]);
+    expect([cover, blur, covers]).toEqual(["1.000", "blur(4.00px)", true]);
     it.frames(90);
-    expect(it.wears()).toEqual(["0.600", "0.600", "1.000", "0.500", true]);
+    expect(it.wears()).toEqual(["0.600", "0.600", "1.000", "blur(4.00px)", true]);
     it.scroll(0);
     it.frames(90);
-    expect(it.wears()).toEqual(["0.000", "0.000", "0.000", "0.000", false]);
+    // No blur of nothing is left behind: it would still make a layer of the bar.
+    expect(it.wears()).toEqual(["0.000", "0.000", "0.000", undefined, false]);
   });
 
   it("is told of the menu each time it opens and closes, and goes on from where it was", () => {
     const it = aBar();
     for (let turn = 0; turn < 2; turn++) {
       it.draw(true);
-      expect(it.wears()).toEqual(["1.000", "1.000", "1.000", "1.000", true]);
+      expect(it.wears()).toEqual(["1.000", "1.000", "1.000", "blur(8.00px)", true]);
       it.draw(false);
       it.frames(1);
       // It fades from whole: a new driver at each menu would have jumped to bare.
@@ -406,18 +411,16 @@ describe("the bar that wears it", () => {
     expect(code("components/marketing/front/FrontOpening.tsx")).toContain('className="mist-hero"');
   });
 
-  it("is blurred with the ground that covers, and over the front page's picture as far as the page has gone, in Safari too", () => {
+  it("is blurred with the ground that covers, over what the hook wrote, and the front page keeps the hook's, in Safari too", () => {
     const blur = rules("[data-appnav]").filter(([, b]) => /backdrop-filter:/.test(b));
+    // A variable in it, and Safari on macOS 14 shows no blur at all (components/nav/useBarGround.ts).
     expect(blur.map(([s, b]) => [s, b.match(/(-webkit-)?backdrop-filter:[^;]*/g)])).toEqual([
-      ["[data-appnav][data-bar-covers]", ["-webkit-backdrop-filter: blur(8px)", "backdrop-filter: blur(8px)"]],
-      ["html:has(.mist-hero) [data-appnav][data-bar-covers]", ["-webkit-backdrop-filter: blur(calc(var(--bar-blur) * 8px))", "backdrop-filter: blur(calc(var(--bar-blur) * 8px))"]],
+      ["html:not(:has(.mist-hero)) [data-appnav][data-bar-covers]", [`-webkit-backdrop-filter: blur(${BLUR}px) !important`, `backdrop-filter: blur(${BLUR}px) !important`]],
     ]);
     // Nothing of it moves by itself: the page and the driver say where it stands.
     expect(rules("[data-appnav]").filter(([, b]) => /(?<!view-)transition/.test(b))).toEqual([]);
-    // Its number stays on the bar: handed down, each frame would work out again all that stands in it.
-    expect(css).toMatch(/@property --bar-blur\s*\{\s*syntax: "<number>";\s*inherits: false;\s*initial-value: 0;\s*\}/);
     // On the bar itself: pictured apart, a layer inside it has no page behind it to blur.
     expect(css).toMatch(/\[data-appnav\]\s*\{\s*view-transition-name: app-nav;/);
-    expect(bar).not.toMatch(/data-bar-(ground|line)="" className="[^"]*backdrop-blur/);
+    expect(bar).not.toMatch(/backdrop-blur|backdrop-filter/);
   });
 });

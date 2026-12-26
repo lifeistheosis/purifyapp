@@ -38,6 +38,9 @@ export const FADE_FAR = 160;
  */
 export const COVER_OVER = 8;
 
+/** The bar's blur when it is whole, in px. Every other page has it from app/globals.css, the same number. */
+export const BLUR = 8;
+
 const share = (of: number) => Math.min(1, Math.max(0, of));
 
 /** What the page's place asks of the fade: 0 at its top (and above it, where a phone pulls the page down), then to 1. */

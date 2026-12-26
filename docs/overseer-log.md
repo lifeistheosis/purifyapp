@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 15:32 · Overseer · Found before the push: Safari on macOS 14 shows no blur at all where its strength is a variable (WebKit's bug 297620). The bar's blur is a plain number now. The rest of the site's soft glass is made by a variable too (Tailwind's `backdrop-blur`), so those readers see it plain; for Updates, after the release.
 - 15:16 · Overseer · The top bar's third version: over the front page's picture the blur goes with the page and is whole before the title comes under the bar. The hook runs for real in its test now; broken on purpose in 71 ways, each was noticed. Next: the website's build, my own proofs, then the same checker.
 - 15:05 · Top bar's checker · Not ready: in a laptop's window one turn of the wheel leaves the front page's title readable behind the bar for about 370 ms, until the blur comes. The other four faults are gone. Its mend: let the blur in sooner. The bar, the hook and the driver need tests where they join.
 - 14:18 · Ven · On his page, the profile's eight pieces, drawn again: no to the incense, the dove, the snowfall, the egg, the gold dust, the Jordan waters and Candlelight; Maybe, without words, to the Paschal light. A new reader's first step: the church.
