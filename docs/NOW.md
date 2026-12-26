@@ -32,7 +32,7 @@ What waits on him stands on his page; the last column is the rest.
 
 | Section | Now | Also waits on him |
 |---|---|---|
-| Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
+| Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
 | Updates | 2.1's list is in (`docs/handoffs/updates.md`). Next, December 29: a fresh chat for the final build | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Saint Additions | Rests (`docs/handoffs/saints.md`). Next: the ten saints' languages, for after 2.1 | His list of saints |
 | Theology | Waiting for his two prayers and two recordings: session_01VuYTwcQLFEwmvtHx5A9iKU. For the fasts of January, and to land the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |

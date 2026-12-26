@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 19:07 · Overseer · The Overseer has moved to a fresh chat, session_01VuYTwcJCPrC3T3E2SEebVH. The hand-over is read; reports come here from now on.
 - 19:03 · Ven, to the Overseer · "yes to the fresh overseer chat". The hand-over is written over (`docs/handoffs/overseer.md`), and the small things found on the way stand by section in `docs/plans/v2.1/after.md`.
 - 18:32 · Ven, to the Overseer · "yes to the rest of the front page": note 64's design. It goes in after 2.1's final build, and up at his "put it live".
 - 18:26 · Overseer · Note 64 built again from its new patch (`c33087030`) and used piece by piece, on a phone and a computer, and in the viewer he opens the private page in: every piece works, the sound too, no error. A first tap on a saint names them and stays; the phones rise with less motion asked for too, and the wall stands still then. On a phone the page is half as long again as today's, on a computer the same length.
