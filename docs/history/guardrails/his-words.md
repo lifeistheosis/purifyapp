@@ -2,6 +2,7 @@
 
 Newest first: the date, his words, and the file the rule went into. No reader's name, no private figure.
 
+- **2026-12-26** · "i like the new i just dont like how its placed and looks". On his page, of the red outline drawn again without the word, which the Overseer had taken from his answer below, wrongly · `.claude/rules/design.md`, "No spotlight, no glow".
 - **2026-12-26** · "Purify is primarily targeted towards orthodox christians but still must be palatable to non orthodox viewers". On his page, of the website's front page through the year, which named each day's saint and fast and explained neither · `.claude/rules/design.md`, "Orthodox first, open to everyone".
 - **2026-12-26** · "i dont like that glow/highlight design as previously mentioned. lets use a better design direction for that. but the john 2 should look more minimal." On his page, of a chapter's end, where our cross stood in a soft pool of light. It ends "Light is a soft pool or nothing", which stood under "No light rays" · `.claude/rules/design.md`, "No spotlight, no glow".
 - **2026-12-26** · "outline got better but the new looks like it doesnt belong there and i dont like the shadow system on the right. how about a different approach and usually that highlighting system like that with the shadows is low quality." On his page, of 2.1's red outline with the word "New", and a step of its tour, where the screen is dark but for one lit thing · `.claude/rules/design.md`, "No spotlight, no glow".
