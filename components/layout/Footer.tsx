@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { ArrowUpLeft } from "@/components/ui/icons/ArrowUpLeft";
 import { Instagram } from "@/components/ui/icons/Instagram";
 import { Discord } from "@/components/ui/icons/Discord";
@@ -11,7 +12,7 @@ import { LocaleSwitcher } from "@/components/i18n/LocaleSwitcher";
 import { websiteHref } from "@/lib/nav/websiteHref";
 import { shopEnabled } from "@/lib/shop/flags";
 import { walkthroughsEnabled } from "@/lib/walkthroughs/flags";
-import { CURRENT_VERSION } from "@/lib/whatsNew/version";
+import { toldVersion } from "@/lib/whatsNew/opens";
 import { COPYRIGHT_LINE } from "@/lib/legal/entity";
 import { TEST_WEB_LABEL, isTestWeb } from "@/lib/testWeb";
 
@@ -20,8 +21,18 @@ type LinkItem = { label: string; href: string; external?: boolean };
 /** The app's sans, said on the element: app/globals.css gives every heading the serif from outside the layers, which a class cannot beat. */
 const SANS = { fontFamily: "var(--font-sans)" } as const;
 
+/**
+ * The version in the last line is the one a reader has been told of: the one before this until this version's day
+ * (lib/whatsNew/opens.ts), since the website carries a version days before it says so. The page as sent says the one
+ * before, whenever it was drawn, and the reader's own clock settles it, so the two never disagree as it wakes.
+ */
+const never = () => () => {};
+const told = () => toldVersion();
+const before = () => toldVersion(0);
+
 export function Footer() {
  const { t } = useTranslate();
+ const version = useSyncExternalStore(never, told, before);
 
  const cols: { heading: string; links: LinkItem[] }[] = [
   {
@@ -239,7 +250,7 @@ export function Footer() {
       {t("footer.glory")}
      </p>
      <p className="font-sans text-caption text-paper/45 text-center sm:flex-1 sm:text-end">
-      {COPYRIGHT_LINE} · {CURRENT_VERSION}{isTestWeb() ? ` · ${TEST_WEB_LABEL}` : ""} · {t("footer.copyright")}
+      {COPYRIGHT_LINE} · {version}{isTestWeb() ? ` · ${TEST_WEB_LABEL}` : ""} · {t("footer.copyright")}
      </p>
     </div>
    </div>

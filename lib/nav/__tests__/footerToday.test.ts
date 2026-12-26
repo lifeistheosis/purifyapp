@@ -3,7 +3,16 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+import { Footer } from "@/components/layout/Footer";
+import { toldVersion } from "@/lib/whatsNew/opens";
+import { CURRENT_VERSION } from "@/lib/whatsNew/version";
+
+vi.mock("@/components/i18n/MessagesProvider", () => ({ useTranslate: () => ({ t: (k: string) => k, locale: "en" }) }));
+vi.mock("@/components/i18n/LocaleSwitcher", () => ({ LocaleSwitcher: () => null }));
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
@@ -26,6 +35,26 @@ describe("each place once in the footer (2.1, his yes of 2026-12-14 to the minim
     const forwards = [...read("next.config.ts").matchAll(/\{\s*source: "([^"]+)",\s*destination: "[^"]+"/g)].map((m) => m[1]);
     expect(forwards.length).toBeGreaterThan(3);
     expect(hrefs.filter((h) => forwards.includes(h))).toEqual([]);
+  });
+});
+
+// 2.1's website goes up before January 1 and says nothing of 2.1 until then (2026-12-26): the footer said the build's own
+// number on every page from the push.
+describe("the version in the footer's last line", () => {
+  const OPENS = Date.parse(JSON.parse(read("data/library/new.json")).opens);
+  const drawn = () => renderToStaticMarkup(createElement(Footer));
+
+  it("is the one before this until this version's day, in the page as sent", () => {
+    expect(toldVersion(OPENS - 1)).not.toBe(CURRENT_VERSION);
+    expect(toldVersion(OPENS)).toBe(CURRENT_VERSION);
+    expect(drawn()).toContain(`· ${toldVersion(0)} ·`);
+    expect(drawn()).not.toContain(`· ${CURRENT_VERSION} ·`);
+  });
+
+  it("asks the reader's own clock, and names no build number of its own", () => {
+    const footer = read("components/layout/Footer.tsx");
+    expect(footer).toContain("const version = useSyncExternalStore(never, told, before);");
+    expect(footer).not.toContain("CURRENT_VERSION");
   });
 });
 
