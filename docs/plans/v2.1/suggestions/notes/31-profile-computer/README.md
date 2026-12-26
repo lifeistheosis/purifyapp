@@ -57,6 +57,8 @@ One rule: **the phone's Profile becomes the left column, and the phone's You bec
 
 ## For the build
 
+- **The card is built flat: no light behind the portrait.** His word the same night ("i dont like that glow/highlight design"; `.claude/rules/design.md`, "No spotlight, no glow"). The pictures here were drawn before it and still show the card lighter at its top. Note 54's patch takes the light out for every card, so the two are built together, 31 first. If he says no to 54, `.profile-light` still goes out of `ProfileTop`.
+- **8 px more above the card's picture** (`pt-6` to `pt-8` in `ReaderCard.tsx`): the tallest of note 54's frames, the dove, touches the card's edge at 6.
 - **Size and risk:** middling. All four sections of the account share the new frame, so each is walked by hand first. The apps draw the phone's page at any width and never the frame.
 - **Tests that hold today's shape and follow the build:** `lib/platform/__tests__/notInApps.test.ts`, `lib/nav/__tests__/oneSettings.test.ts`, `lib/i18n/__tests__/typedArrows.test.ts` (`ui.backToChooser`), and the walk of the export near line 2931 of `scripts/export-walk.mjs`.
 - The Data section has a second patron saint chooser: it goes on a computer, since the left column has it.
