@@ -18,8 +18,9 @@ as "$BIN/initdb" -D "$ROOM/data" -E UTF8 --locale=C.UTF-8 -A trust >/dev/null ||
 as "$BIN/pg_ctl" -D "$ROOM/data" -w -l "$ROOM/log" -o "-c listen_addresses='' -k $ROOM" start >/dev/null || exit 1
 
 BAD=0
-sql() { as psql -h "$ROOM" -X -q -A -t -v ON_ERROR_STOP=1 -c "$1" 2>&1; }
-file() { as psql -h "$ROOM" -X -q -v ON_ERROR_STOP=1 -1 < "$1" 2>&1 | grep -v "NOTICE\|^$"; return "${PIPESTATUS[0]}"; }
+DB=postgres
+sql() { as psql -h "$ROOM" -d "$DB" -X -q -A -t -v ON_ERROR_STOP=1 -c "$1" 2>&1; }
+file() { as psql -h "$ROOM" -d "$DB" -X -q -v ON_ERROR_STOP=1 -1 < "$1" 2>&1 | grep -v "NOTICE\|^$"; return "${PIPESTATUS[0]}"; }
 say() { if [ "$1" = ok ]; then echo "  ok   $2"; else BAD=$((BAD + 1)); echo "  NO   $2${3:+: $3}"; fi; }
 is() { local got; got="$(sql "$2")"; if [ "$got" = "$3" ]; then say ok "$1"; else say no "$1" "$got"; fi; }
 takes() { local out; if out="$(sql "$2")"; then say ok "$1"; else say no "$1" "$out"; fi; }
@@ -45,6 +46,7 @@ for who in anon authenticated; do
     refuses "$who cannot read $table" "set role $who; select * from public.$table;" "permission denied"
   done
   refuses "$who cannot write" "set role $who; $APP ('apple', '3234567890', 'App C');" "permission denied"
+  refuses "$who cannot touch the apps' counter" "set role $who; select nextval('public.niche_apps_id_seq');" "permission denied"
   is "$who sees nothing even if a right were handed back by mistake" "begin; grant select on public.niche_apps, public.niche_looks to $who; set local role $who; select (select count(*) from public.niche_apps) + (select count(*) from public.niche_looks); rollback;" "0"
 done
 
@@ -87,6 +89,17 @@ as psql -h "$ROOM" -X -q -A -t -c "explain (analyze, buffers, costs off, timing 
 echo "The way back"
 takes "both tables out" "drop table if exists public.niche_looks, public.niche_apps;"
 is "and nothing of them is left" "select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public'" "0"
+
+echo "The same where a new table is handed to nobody, as Supabase does since October 30, 2026"
+as "$BIN/createdb" -h "$ROOM" later && DB=later
+sql "grant usage on schema public to anon, authenticated, service_role;" >/dev/null
+sql "create table public.plain (n int);" >/dev/null
+refuses "a table that says nothing is closed to the server itself" "set role service_role; select * from public.plain;" "permission denied"
+if out="$(file "$HERE/recording.sql")"; then say ok "ours goes in"; else say no "ours goes in" "$out"; fi
+takes "the server writes, reads, changes and removes" "set role service_role; $APP ('apple', '1234567890', 'App A'); $LOOK ('2026-12-28', 'apple', 'us', 'orthodox', '{1}', '{10}'); select * from public.niche_looks; update public.niche_apps set listed = false; delete from public.niche_looks; delete from public.niche_apps;"
+for who in anon authenticated; do
+  refuses "$who still cannot read" "set role $who; select * from public.niche_looks;" "permission denied"
+done
 
 echo
 if [ "$BAD" = 0 ]; then echo "Every step holds."; else echo "$BAD do not hold."; exit 1; fi
