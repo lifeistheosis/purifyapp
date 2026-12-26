@@ -62,7 +62,7 @@ export function fastOf(date: Date): { kind: FastKind; label: string } | null {
 
 export function weekAhead(
   start: Date,
-  lookup: (d: Date) => Commemoration[] = commemorationsOn,
+  lookup: (d: Date) => Commemoration[] = (d) => commemorationsOn(d, "new"),
 ): { lines: WeekLine[]; saint: { name: string; slug: string } | null } {
   const first = startOfUtcDay(start);
   const days: WeekLine[] = [];

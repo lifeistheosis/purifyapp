@@ -2,7 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { commemorationsOn, shiftForStyle } from "@/lib/calendar/orthodox";
+import { commemorationsOn } from "@/lib/calendar/orthodox";
 import { identity } from "@/lib/profile/server";
 import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
 
@@ -106,7 +106,7 @@ async function openFeastPost(
   o: { day: string; calendar: FeastCalendar; userId: string; name: string; now: Date },
 ): Promise<boolean> {
   const [y, m, d] = o.day.split("-").map(Number);
-  const all = commemorationsOn(shiftForStyle(new Date(Date.UTC(y, m - 1, d, 12)), o.calendar));
+  const all = commemorationsOn(new Date(Date.UTC(y, m - 1, d, 12)), o.calendar);
   const headline = all.find((c) => c.kind === "feast") ?? all[0];
   if (!headline) return true;
   const text = feastThreadText(headline);

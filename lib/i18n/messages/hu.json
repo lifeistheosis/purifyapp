@@ -498,7 +498,7 @@
   "calendar.fast.fastFree": "Böjtmentes",
   "calendar.fast.none": "Nincs böjt",
   "calendar.fast.twelveDays.label": "Böjtmentes",
-  "calendar.fast.twelveDays.rule": "A karácsony tizenkét napja, vízkereszt előestéjéig (január 4.).",
+  "calendar.fast.twelveDays.rule": "A karácsony tizenkét napja, vízkereszt előestéjéig.",
   "calendar.fast.brightWeek.label": "Fényes hét, böjtmentes",
   "calendar.fast.brightWeek.rule": "A feltámadás hete, szerdán és pénteken is.",
   "calendar.fast.trinityWeek.label": "Szentháromság hete, böjtmentes",

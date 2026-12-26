@@ -498,7 +498,7 @@
   "calendar.fast.fastFree": "उपवासमुक्त",
   "calendar.fast.none": "उपवास छैन",
   "calendar.fast.twelveDays.label": "उपवासरहित",
-  "calendar.fast.twelveDays.rule": "क्रिसमसका बाह्र दिन, थियोफनीको पूर्वसन्ध्यासम्म (जनवरी ४)।",
+  "calendar.fast.twelveDays.rule": "क्रिसमसका बाह्र दिन, थियोफनीको पूर्वसन्ध्यासम्म।",
   "calendar.fast.brightWeek.label": "उज्यालो सप्ताह, उपवासरहित",
   "calendar.fast.brightWeek.rule": "पुनरुत्थानको सप्ताह, बुधबार र शुक्रबार पनि।",
   "calendar.fast.trinityWeek.label": "त्रित्व सप्ताह, उपवासरहित",

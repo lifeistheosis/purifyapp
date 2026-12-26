@@ -282,7 +282,8 @@ export function fastingStatus(date: Date, style: CalStyle, reckoning: PaschaReck
  kind: "fast-free",
  ruleId: "twelveDays",
  label: "Fast-free",
- rule: "Twelve Days of Christmas. No fast through Theophany Eve (Jan 4).",
+ // No date here: January 4 is the 17th on the civil calendar for an Old Calendar reader, and the eve itself is the 5th.
+ rule: "Twelve Days of Christmas. No fast until the eve of Theophany.",
  };
  }
  if (inRangeInclusive(d, pascha, brightWeekEnd)) {
@@ -546,22 +547,59 @@ export function formatReposeNote(note: string | undefined): string | undefined {
   .replace(/(^|\s|\()\+\s?(?=\p{L})/gu, "$1† ");
 }
 
+const DAVID_JOSEPH_JAMES = "Righteous David the King, Joseph the Betrothed, and James the Brother of the Lord";
+
 /**
- * Every commemoration we list for the given calendar date: major feasts,
- * named saints, plus any registry saints whose feast day matches. Items
- * with a `slug` that names a profile carry that saint in brief, so the UI
- * can show the icon and link the profile.
+ * David the King, Joseph the Betrothed and James the Brother of the Lord, the
+ * one commemoration here with no date of its own: the Sunday after the
+ * Nativity, December 26 to 31; or December 26 in a year with no such Sunday,
+ * the Nativity being one itself and the next the 1st of January.
+ *
+ * `civil` gives the weekday, the same in both calendars, and `fixed`, the same
+ * day in the reader's own calendar, gives the date. The Churches' calendars it
+ * was settled at: docs/plans/his-notes/30-sunday-after-nativity.md.
+ *
+ * It names no page, though St. James has one: the daily quiz draws from the
+ * day's pages, and the apps carry its days ahead (lib/catechism/select.ts).
  */
-export function commemorationsOn(date: Date): Commemoration[] {
- const entries = (DAILY[mmdd(date)] ?? []).map((c) => {
+function keptWithTheNativity(civil: Date, fixed: Date): Commemoration | null {
+ const day = fixed.getUTCDate();
+ if (fixed.getUTCMonth() !== 11 || day < 26) return null;
+ const dow = civil.getUTCDay();
+ if (dow === 0) return { name: DAVID_JOSEPH_JAMES, note: "on the Sunday after the Nativity" };
+ if (dow === 1 && day === 26) return { name: DAVID_JOSEPH_JAMES, note: "kept today when the Nativity falls on a Sunday" };
+ return null;
+}
+
+/**
+ * Every commemoration we list for a CIVIL day, in the reader's calendar: major
+ * feasts, named saints, plus any registry saints whose feast day matches.
+ * Items with a `slug` that names a profile carry that saint in brief, so the
+ * UI can show the icon and link the profile.
+ *
+ * The civil day and the style, as fastingStatus takes them, and it moves the
+ * fixed dates itself. Until 2026-12-25 it was handed the day already moved
+ * back 13 days, whose weekday is wrong for an Old Calendar reader, so it could
+ * not know a Sunday (his note 30). `style` is not optional: a caller that
+ * forgot it would show the New Calendar's saints to an Old Calendar reader.
+ */
+export function commemorationsOn(date: Date, style: CalStyle): Commemoration[] {
+ const civil = startOfDayUtc(date);
+ const fixed = shiftForStyle(civil, style);
+ const entries: Commemoration[] = (DAILY[mmdd(fixed)] ?? []).map((c) => {
  const saint = c.slug ? PROFILED_BY_SLUG.get(c.slug) : undefined;
  return { ...c, note: formatReposeNote(c.note), saint };
  });
 
+ // First on their Sunday, as the calendars print them; on the 26th the
+ // Synaxis of the Theotokos, the feast of the day itself, goes before them.
+ const three = keptWithTheNativity(civil, fixed);
+ if (three) entries.splice(fixed.getUTCDate() === 26 ? 1 : 0, 0, three);
+
  // Fold in any registry saints whose feast day matches but are not already
  // in the daily JSON (rare safety net, the JSON should cover the major ones).
  const inJson = new Set(entries.map((e) => e.slug).filter(Boolean));
- for (const s of feastsOn(date)) {
+ for (const s of feastsOn(fixed)) {
  if (!inJson.has(s.slug)) {
  entries.push({
  name: s.name,
@@ -1026,12 +1064,10 @@ export function monthGrid(
  const gridStart = addDays(first, -startDow);
  const cells: MonthCell[] = [];
  for (let i = 0; i < 42; i++) {
+ // The civil day throughout: the commemorations and the fast each move
+ // their own fixed dates for the reader's calendar.
  const d = addDays(gridStart, i);
- // The cell's own lookup date, shifted per reader. `d` stays civil below
- // for iso, day, inMonth and isToday, which are facts about the square
- // on the page rather than about the liturgical day it carries.
- const lookup = shiftForStyle(d, style);
- const commemorations = commemorationsOn(lookup);
+ const commemorations = commemorationsOn(d, style);
  const feast = commemorations.find((c) => c.kind === "feast");
  // No second feastsOn(d) here. It existed only to fill the `saints` field
  // that MonthCell no longer carries, and commemorationsOn already calls it
@@ -1121,6 +1157,7 @@ export function formatLongDate(d: Date, locale?: string): string {
  * Long-date format with both the civil (Gregorian) and the liturgical
  * (Julian) reckonings when the Old Calendar style is selected, e.g.
  * Saturday · May 17 / May 4, 2026
+ * Sunday · January 10, 2027 / December 28, 2026
  * For New Calendar, falls back to the single-style `formatLongDate`.
  *
  * `locale` is the reader's language. Without it the date is written in
@@ -1131,15 +1168,23 @@ export function formatLongDateDual(d: Date, style: "new" | "old", locale?: strin
  if (style === "new") return formatLongDate(d, locale);
  const julian = new Date(d);
  julian.setUTCDate(julian.getUTCDate() - 13);
+ // From January 1 to 13 the two dates stand in two years, so each says its own.
+ const oneYear = julian.getUTCFullYear() === d.getUTCFullYear();
  if (locale && writesDatesIn(locale)) {
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(d);
-  const dayOf = new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", timeZone: "UTC" });
-  return `${weekday} · ${dayOf.format(d)} / ${dayOf.format(julian)}, ${d.getUTCFullYear()}`;
+  const dayOf = new Intl.DateTimeFormat(locale, {
+   month: "long",
+   day: "numeric",
+   year: oneYear ? undefined : "numeric",
+   timeZone: "UTC",
+  });
+  return `${weekday} · ${dayOf.format(d)} / ${dayOf.format(julian)}${oneYear ? `, ${d.getUTCFullYear()}` : ""}`;
  }
  const dow = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][
  d.getUTCDay()
  ];
- return `${dow} · ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()} / ${MONTHS[julian.getUTCMonth()]} ${julian.getUTCDate()}, ${d.getUTCFullYear()}`;
+ const dayOf = (x: Date) => `${MONTHS[x.getUTCMonth()]} ${x.getUTCDate()}${oneYear ? "" : `, ${x.getUTCFullYear()}`}`;
+ return `${dow} · ${dayOf(d)} / ${dayOf(julian)}${oneYear ? `, ${d.getUTCFullYear()}` : ""}`;
 }
 
 /**

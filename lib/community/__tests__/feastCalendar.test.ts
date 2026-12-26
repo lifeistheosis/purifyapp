@@ -8,7 +8,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { commemorationsOn, shiftForStyle } from "@/lib/calendar/orthodox";
+import { commemorationsOn } from "@/lib/calendar/orthodox";
 import { dropHeldFeeds } from "@/lib/community/feedMemo";
 import { communityDay, feastThreadText } from "@/lib/community/feastText";
 import { cappedApi } from "@/lib/supabase/__tests__/cappedApi";
@@ -136,7 +136,7 @@ describe("the feed's saint of the day", () => {
 describe("opening the day's threads", () => {
   const expectedTitle = (day: string, calendar: "new" | "old") => {
     const [y, m, d] = day.split("-").map(Number);
-    const all = commemorationsOn(shiftForStyle(new Date(Date.UTC(y, m - 1, d, 12)), calendar));
+    const all = commemorationsOn(new Date(Date.UTC(y, m - 1, d, 12)), calendar);
     return feastThreadText(all.find((c) => c.kind === "feast") ?? all[0]).title;
   };
 

@@ -139,7 +139,7 @@ describe("the Church's year, as the day opens it", () => {
     let days = 0;
     for (let d = new Date(Date.UTC(2028, 0, 1)); d.getUTCFullYear() === 2028; d = new Date(d.getTime() + 86_400_000)) {
       days++;
-      const all = commemorationsOn(d);
+      const all = commemorationsOn(d, "new");
       const lead = all.find((c) => c.kind === "feast") ?? all[0];
       if (!lead?.saint) continue;
       withPage++;

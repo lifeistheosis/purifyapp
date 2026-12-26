@@ -1,6 +1,6 @@
 import { getImageProps } from "next/image";
 
-import { commemorationsOn, dayReadings, readingsOptionsFor, shiftForStyle } from "@/lib/calendar/orthodox";
+import { commemorationsOn, dayReadings, readingsOptionsFor } from "@/lib/calendar/orthodox";
 import { writerOf } from "@/lib/calendar/readingWriters";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 
@@ -31,7 +31,7 @@ export function dayPictures(iso: string, style: CalStyle): { src: string; sizes:
   const day = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12));
   if (Number.isNaN(day.getTime())) return [];
   const out: { src: string; sizes: string }[] = [];
-  commemorationsOn(shiftForStyle(day, style)).forEach((c, i) => {
+  commemorationsOn(day, style).forEach((c, i) => {
     const src = c.saint?.iconUrl;
     if (src) out.push({ src, sizes: i === 0 ? FIRST_SAINT_SIZES : ROW_PICTURE_SIZES });
   });

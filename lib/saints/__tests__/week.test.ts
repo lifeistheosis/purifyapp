@@ -2,15 +2,16 @@
 // ... rows ... the vertical that just keeps going down"). The drawing's first try showed St. Elias of Murom as an
 // empty plate among the faces and St. Ignatius twice on one screen; these hold the row to what it became.
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
+import { startOfDayLocal } from "@/lib/calendar/orthodox";
 import { SAINTS } from "@/lib/saints/saints";
 import { WEEK_AHEAD, weekSaints } from "@/lib/saints/week";
 
 const DAY = 86_400_000;
-// Friday 18 December 2026, the evening it was built.
-const today = new Date(2026, 11, 18);
-const ahead = (d: Date) => Math.round((d.getTime() - today.getTime()) / DAY);
+// Friday 18 December 2026, the evening it was built, as useToday hands the reader's day: noon UTC.
+const today = startOfDayLocal(new Date(2026, 11, 18));
+const ahead = (d: Date) => Math.round((startOfDayLocal(d).getTime() - today.getTime()) / DAY);
 const slugs = (week: ReturnType<typeof weekSaints>) => week.flatMap((d) => d.saints.map((s) => s.slug));
 
 describe("the Saints page's week", () => {
@@ -22,7 +23,7 @@ describe("the Saints page's week", () => {
     for (const { day } of week) {
       expect(ahead(day)).toBeGreaterThanOrEqual(1);
       expect(ahead(day)).toBeLessThanOrEqual(6);
-      expect(day.getDay()).not.toBe(today.getDay());
+      expect(day.getDay()).not.toBe(today.getUTCDay());
     }
   });
 
@@ -61,4 +62,32 @@ describe("the Saints page's week", () => {
     expect(saturday?.saints.map((s) => s.slug)).toContain("nicholas-the-wonderworker");
     expect(slugs(old)).not.toEqual(slugs(week));
   });
+});
+
+describe("the week, wherever the reader is", () => {
+  const zone = process.env.TZ;
+  afterEach(() => {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  });
+
+  // East of Greenwich every saint stood a day late until 2026-12-25: on Saturday the 26th in Athens, St. Stephen under
+  // Monday. In Auckland the row began a day late as well.
+  for (const tz of ["Europe/Athens", "Europe/Moscow", "Asia/Tbilisi", "Pacific/Auckland", "UTC", "America/New_York", "America/Los_Angeles"]) {
+    it(`gives each saint their own day in ${tz}`, () => {
+      process.env.TZ = tz;
+      const saturday = startOfDayLocal(new Date(2026, 11, 26, 20));
+      const days = weekSaints(SAINTS, saturday, "new", null).map(
+        (d) => `${new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" }).format(d.day)} ${d.saints[0].slug}`,
+      );
+      expect(days).toEqual([
+        "Sun, Dec 27 stephen-the-protomartyr",
+        "Mon, Dec 28 martyrs-of-nicomedia",
+        "Tue, Dec 29 holy-innocents",
+        "Wed, Dec 30 anysia-of-thessaloniki",
+        "Thu, Dec 31 melania-the-younger",
+        "Fri, Jan 1 basil-the-great",
+      ]);
+    });
+  }
 });

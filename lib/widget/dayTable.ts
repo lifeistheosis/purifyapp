@@ -177,18 +177,18 @@ const MOVABLE_GREAT_FEASTS: Record<number, string> = {
 };
 
 // Each helper below takes the CIVIL day and the reckoning, and splits them as
-// the app's screens do (2026-10-29): the fixed feasts and the commemorations
-// on the day shifted for the reader, the Paschal cycle on the civil day, which
-// both calendars keep alike. These took the shifted day for everything until
+// the app's screens do (2026-10-29): the fixed feasts on the day shifted for
+// the reader, the Paschal cycle on the civil day, which both calendars keep
+// alike, and the commemorations by the civil day and the style, which move
+// their own fixed dates. These took the shifted day for everything until
 // then, so an Old Calendar reader's widget put Pascha, Lent and the movable
 // feasts 13 days late.
 
 /** The great feast on this civil day in this reckoning, or null. */
 function greatFeastOn(civil: Date, style: "new" | "old", reckoning: PaschaReckoning): string | null {
-  const lookup = shiftForStyle(civil, style);
-  const md = monthDay(lookup);
+  const md = monthDay(shiftForStyle(civil, style));
   if (FIXED_GREAT_FEASTS[md]) {
-    const feast = commemorationsOn(lookup).find((c) => c.kind === "feast");
+    const feast = commemorationsOn(civil, style).find((c) => c.kind === "feast");
     return feast?.name ?? FIXED_GREAT_FEASTS[md];
   }
   const off = fromPascha(civil, reckoning);
@@ -241,8 +241,7 @@ type DayFacts = {
 
 /** One reckoning's answer for a civil day, before the countdowns. */
 function factsFor(civil: Date, style: "new" | "old", reckoning: PaschaReckoning): DayFacts {
-  const lookup = shiftForStyle(civil, style);
-  const commemorations = commemorationsOn(lookup);
+  const commemorations = commemorationsOn(civil, style);
   // Same rule as useChurchDay: the feast if the day has one, else the first.
   const headline =
     commemorations.find((c) => c.kind === "feast") ?? commemorations[0];

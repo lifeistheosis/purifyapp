@@ -1,4 +1,4 @@
-import { commemorationsOn, fastingStatus, shiftForStyle, type CalStyle, type FastKind } from "@/lib/calendar/orthodox";
+import { commemorationsOn, fastingStatus, type CalStyle, type FastKind } from "@/lib/calendar/orthodox";
 import en from "@/lib/i18n/messages/en.json";
 import { RULES } from "@/lib/prayers/rules";
 import { workHref } from "@/lib/reading/workHref";
@@ -185,7 +185,7 @@ export function bibleHref(book: string, chapter: number, verse = 1): string {
 export function fastDays(days: readonly Date[], style: CalStyle): LetterDay[] {
   return days.map((d) => {
     const status = fastingStatus(d, style);
-    const feasts = commemorationsOn(shiftForStyle(d, style))
+    const feasts = commemorationsOn(d, style)
       .filter((c) => c.kind === "feast")
       .map((c) => c.name);
     return {
