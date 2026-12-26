@@ -63,14 +63,23 @@ const psql = (sql: string, user = "postgres") => {
   if (r.status !== 0) throw new Error(`${r.stderr}\n${sql.slice(0, 200)}`);
   return r.stdout.trim();
 };
-/** Move every clock: the database's by its offset, this program's by its Date. */
+/** Move every clock: the database's by its offset, forward or back, and this program's by its Date. */
 const clock = (iso: string) => {
   const to = RealDate.parse(iso);
-  fs.writeFileSync(`${dir}/clock`, `+${((to - RealDate.now()) / 1000).toFixed(3)}`);
+  const by = (to - RealDate.now()) / 1000;
+  fs.writeFileSync(`${dir}/clock`, `${by < 0 ? "-" : "+"}${Math.abs(by).toFixed(3)}`);
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(to);
 };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** The API server learns of a new table a moment after it is made. Asked before that, the letters' code rightly finds no week. */
+async function weekKnown() {
+  for (let i = 0; i < 100; i++) {
+    if ((await realFetch(`http://127.0.0.1:${DOOR}/rest/v1/plus_weeks?limit=1`, { headers: { authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}` } }).catch(() => null))?.ok) return;
+    await wait(100);
+  }
+  throw new Error("the API server never learned of the week's table");
+}
 
 async function open(withTimer: boolean) {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), "free-week-"));
@@ -218,11 +227,15 @@ async function season(opts: { start: boolean; midnight?: () => Promise<void> }) 
   sent = [];
   strangers = [];
   const log: string[] = [];
+  const letters: string[] = [];
   let answer = "";
   clock("2026-12-25T18:00:00Z");
   people();
   const before = rowsOf(FREE);
-  if (opts.start) answer = psql(PASTE).split("\n").pop()!;
+  if (opts.start) {
+    answer = psql(PASTE).split("\n").pop()!;
+    await weekKnown();
+  }
   for (let t = RealDate.parse("2026-12-26T11:00:00Z"); t <= RealDate.parse("2027-02-06T11:00:00Z"); t += 86_400_000) {
     const day = new RealDate(t).toISOString();
     const d = day.slice(0, 10);
@@ -240,15 +253,18 @@ async function season(opts: { start: boolean; midnight?: () => Promise<void> }) 
     clock(day);
     const n = sent.length;
     const report = await runLifecycle(await admin(), new Date(day));
-    // The letter as it will be once its design has his yes; today its switch is off, and the job above sent none.
-    expect(report.keepPlus.position).toBe("off");
-    const keep = await runKeepPlus(await admin(), new Date(day), { position: "readers" });
+    // The letter is on since his yes of 2026-12-26 ("yes to keep plus"): the job above sent it, and a second run of the
+    // same day sends nobody a second one.
+    expect(report.keepPlus.position).toBe("readers");
+    const keep = report.keepPlus;
+    letters.push(...sent.slice(n).filter((s) => /free week/.test(s.subject)).map((s) => `${d} ${s.to.split("@")[0]}`));
+    if (keep.due) expect((await runKeepPlus(await admin(), new Date(day), { position: "readers" })).counts.sent, `${d}, run twice`).toBe(0);
     if (keep.due) log.push(`${d} the free week's letter: ${keep.due} still in it, ${keep.used} used it, ${keep.counts.sent} sent, ${keep.counts.duplicate} had it already${keep.errors.length ? ` ERRORS ${keep.errors}` : ""}`);
     for (const s of sent.slice(n)) log.push(`${d} ${s.to.split("@")[0]}: ${s.subject}`);
     const plusLines = (["plus_ending", "plus_ended", "winback"] as const).map((k) => `${k} ${report.byKind[k].sent}/${report.byKind[k].duplicate}`).join(" ");
     if (d === "2027-01-02") log.push(`${d} the job: ${plusLines} (sent/refused)`);
   }
-  return { answer, before, log, mails: (list: Who[]) => sent.filter((s) => list.some((w) => mail(w) === s.to)).map((s) => `${s.to.split("@")[0]}: ${s.subject}`) };
+  return { answer, before, log, letters, mails: (list: Who[]) => sent.filter((s) => list.some((w) => mail(w) === s.to)).map((s) => `${s.to.split("@")[0]}: ${s.subject}`) };
 }
 
 describe("the free week, from December 25 to February 6", () => {
@@ -262,6 +278,7 @@ describe("the free week, from December 25 to February 6", () => {
     // The job works here: a member who left is written to, so silence below means silence.
     expect(alone.some((m) => m.startsWith("leaver:") && /ended/.test(m))).toBe(true);
     expect(alone.some((m) => /free week/.test(m)), "no week, no letter").toBe(false);
+    expect(s.letters).toEqual([]);
     expect(strangers).toEqual([]);
   });
 
@@ -285,6 +302,8 @@ describe("the free week, from December 25 to February 6", () => {
     expect(ended).toBe("2027-01-02 05:00");
     expect(rowsOf(FREE), "every free account is exactly as it was").toBe(s.before);
     // The one letter, once, to the two who used the week, and no other word of it to anyone.
+    // On December 30, and on 31 to whoever came back in between; on no other day from December 26 to February 6.
+    expect(s.letters).toEqual(["2026-12-30 never", "2026-12-31 leftlongago"]);
     expect(s.mails([...WHO]).filter((m) => /free week/.test(m)).sort()).toEqual(["leftlongago: Your free week of Plus ends January 1", "never: Your free week of Plus ends January 1"]);
     expect(s.mails(["never", "neverToo", "leftLongAgo", "leftLastMonth"]).filter((m) => /Plus|Pro\b/.test(m) && !/free week/.test(m))).toEqual([]);
     expect(psql("select count(*) from cron.job"), "the timer took itself away").toBe("0");
@@ -304,6 +323,8 @@ describe("the free week, from December 25 to February 6", () => {
     console.log(`\n── the week, with no timer ──\nthe answer he sees: ${s.answer}\n${s.log.join("\n")}`);
     expect(s.answer.split("|")[4]).toMatch(/^NO, tell the chat/);
     // The one letter, once, to the two who used the week, and no other word of it to anyone.
+    // On December 30, and on 31 to whoever came back in between; on no other day from December 26 to February 6.
+    expect(s.letters).toEqual(["2026-12-30 never", "2026-12-31 leftlongago"]);
     expect(s.mails([...WHO]).filter((m) => /free week/.test(m)).sort()).toEqual(["leftlongago: Your free week of Plus ends January 1", "never: Your free week of Plus ends January 1"]);
     expect(s.mails(["never", "neverToo", "leftLongAgo", "leftLastMonth"]).filter((m) => /Plus|Pro\b/.test(m) && !/free week/.test(m))).toEqual([]);
     expect(s.log.find((l) => l.includes("the job:")), "the job did plan them, and each was refused").toMatch(/plus_ended 0\/4/);
@@ -329,6 +350,7 @@ describe("the free week, from December 25 to February 6", () => {
       strangers = [];
       expect((await run("2026-12-25T18:30:00Z")).due, "before it began").toBe(0);
       psql(PASTE);
+      await weekKnown();
       // Meanwhile one of them has bought Plus, and someone new has come: neither was given it now.
       clock("2026-12-25T21:00:00Z");
       await store("neverToo", "INITIAL_PURCHASE", "2026-12-25T21:00:00Z", "2027-01-25T21:00:00Z");
