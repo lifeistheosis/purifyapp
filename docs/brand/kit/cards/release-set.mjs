@@ -11,11 +11,17 @@
 //
 // A card: { id, picture, alt, title, line, plate? }. `plate` is "upright" (720 by 900, a 4:5 cut of a phone's screen)
 // unless it says "wide" (912 by 660, the cover's). `foot` is what stands after "Purify: Orthodox Hub" at the bottom.
+//
+// A prayer can be the picture itself: in place of `picture`, `words: { file, prayer, lines }`. The prayer stands in modern
+// English, large, and each old word small above the one that took its place, written "{Thee|You}" in `lines`. The words
+// are the app's own: a card whose old words are not a whole sentence of data/prayers/<file>, or whose new ones are not the
+// same sentence in data/prayers/modern/<file>, is refused.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "../../../..");
 const release = process.argv[2];
 const folder = process.argv[3];
 if (!/^\d+\.\d+$/.test(release ?? "")) throw new Error("Which release? node docs/brand/kit/cards/release-set.mjs 2.1 [folder]");
@@ -24,6 +30,59 @@ const LOOK = "release-2.0-2-first-weeks.html";
 const css = /<style>\n(?:\/\*[\s\S]*?\*\/\n)?([\s\S]*?)<\/style>/.exec(fs.readFileSync(path.join(here, LOOK), "utf8"))?.[1];
 if (!css) throw new Error(`${LOOK} has no style to read`);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+const PAIR = /\{([^|{}]+)\|([^|{}]+)\}/g;
+// The words take the very space of the other cards' plate, 900 tall, so the mark and the caption stand as they do there.
+const WORDS_CSS = `/* A prayer as the picture: modern English, and each old word small above the one that took its place. */
+.words {
+  flex: none;
+  box-sizing: border-box;
+  height: calc(900 * var(--u));
+  max-width: 100%;
+  margin-top: calc(34 * var(--u));
+  padding-bottom: calc(26 * var(--u));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: calc(122 * var(--u));
+  line-height: calc(124 * var(--u));
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  text-align: start;
+  color: var(--k-ink);
+}
+.words p { margin: 0; white-space: nowrap; }
+.words .opens { padding-top: calc(75 * var(--u)); }
+.words .opens:first-child { padding-top: calc(53 * var(--u)); }
+.words .pair { position: relative; }
+.words .old {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: calc(132 * var(--u));
+  font-size: calc(58 * var(--u));
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--k-ink-3);
+}
+`;
+/** The card's words, held to the prayer in the app's files, as it is printed and in modern English. */
+function prayer(card) {
+  const { file, prayer: id, lines } = card.words;
+  const read = (f) => JSON.parse(fs.readFileSync(path.join(root, "data/prayers", f), "utf8"));
+  const flat = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
+  for (const [side, text, name] of [
+    ["$1", read(file).prayers.find((p) => p.id === id)?.text, `data/prayers/${file}`],
+    ["$2", read(`modern/${file}`).prayers[id]?.text, `data/prayers/modern/${file}`],
+  ]) {
+    const words = flat(lines.join(" ").replace(PAIR, side));
+    const before = flat(text).split(words)[0];
+    if (before === flat(text)) throw new Error(`${card.id}: "${words}" is not in ${name}, ${id}`);
+    if ((before && !/[.!?] $/.test(before)) || !/[.!?]$/.test(words)) throw new Error(`${card.id}: "${words}" is not a whole sentence of ${name}, ${id}`);
+  }
+  return `<div class="words" dir="ltr" role="img" aria-label="${esc(card.alt)}">\n${lines
+    .map((l) => `    <p${l.search(PAIR) < 0 ? "" : ' class="opens"'}>${esc(l).replace(PAIR, '<span class="pair"><span class="old">$1</span>$2</span>')}</p>`)
+    .join("\n")}\n  </div>`;
+}
 
 const pages = set.cards.map((card, i) => {
   const cover = card.plate === "wide";
@@ -40,12 +99,12 @@ const pages = set.cards.map((card, i) => {
 <style>
 /* Written by release-set.mjs from ${release}/cards.json: change the words there and run it again. The look is the story
    card template's (his yes, 2026-12-02), as ${LOOK} has it. */
-${css}</style>
+${css}${card.words ? WORDS_CSS : ""}</style>
 </head>
 <body>
 <div class="card">
   <div class="mark"><img src="../../../../public/purify-cross-mark.png" alt="Purify"></div>
-  <div class="plate ${cover ? "wide" : "upright"}"><img src="${release}/${esc(card.picture)}" alt="${esc(card.alt)}"></div>
+  ${card.words ? prayer(card) : `<div class="plate ${cover ? "wide" : "upright"}"><img src="${release}/${esc(card.picture)}" alt="${esc(card.alt)}"></div>`}
 ${cover ? "" : `  <p class="eyebrow">${esc(set.eyebrow)}</p>\n`}  <h1${cover ? ' class="big"' : ""}>${esc(card.title)}</h1>
   <p class="line">${esc(card.line)}</p>
   <p class="site"><b>Purify: Orthodox Hub</b> · ${esc(set.foot)}</p>

@@ -209,10 +209,9 @@ async function cut(id, at, file, size, quality) {
 }
 for (const [id, where] of Object.entries(cuts)) {
   if (ONLY.length && !ONLY.includes(id)) continue;
-  record[id] = {
-    email: await cut(id, where.email, path.join(ROOT, `public/whats-new/2.1/email-${id}.jpg`), { width: 720 }, 82),
-    card: await cut(id, where.card, path.join(ROOT, `docs/brand/kit/cards/2.1/${id}.jpg`), { width: 936, height: 1170 }, 88),
-  };
+  record[id] = { email: await cut(id, where.email, path.join(ROOT, `public/whats-new/2.1/email-${id}.jpg`), { width: 720 }, 82) };
+  // No `card`: no story card shows this screen.
+  if (where.card) record[id].card = await cut(id, where.card, path.join(ROOT, `docs/brand/kit/cards/2.1/${id}.jpg`), { width: 936, height: 1170 }, 88);
   for (const [to, r] of Object.entries(record[id])) console.log(`${id} ${to}: ${r.width}x${r.height}, ${r.bytes} bytes`);
 }
 

@@ -33,16 +33,19 @@
       "line": "Evangelists, Prophets, Archangels and more. Eleven were asked for by readers."
     },
     {
-      "id": "invitation",
-      "picture": "invitation.jpg",
-      "alt": "The invitation a friend receives: a small church under a full moon, the words Come with me on Sunday, and the date, Sunday, January 3.",
-      "title": "Come with me on Sunday",
-      "line": "An invitation for a friend, with a guide to a first Liturgy."
-    },
-    {
       "id": "modern-english",
-      "picture": "english.jpg",
-      "alt": "O Heavenly King in modern English, from the morning prayers.",
+      "words": {
+        "file": "rules/after-meals.json",
+        "prayer": "thanksgiving",
+        "lines": [
+          "We thank {Thee|You},",
+          "O Christ our God,",
+          "that {Thou hast|You have}",
+          "satisfied us with",
+          "{Thy|Your} earthly gifts."
+        ]
+      },
+      "alt": "The prayer after meals in modern English: We thank You, O Christ our God, that You have satisfied us with Your earthly gifts. Small above You, You have and Your stand the old words: Thee, Thou hast and Thy.",
       "title": "Prayers in modern English",
       "line": "In every prayer, the Hours and the Akathist, if you choose it."
     },
