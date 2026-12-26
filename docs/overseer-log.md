@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 01:32 · Posts · Done: six story cards on his page, the hand-over pushed (bd5eb5a89). To Updates, from it: the invitation leaves the six points of 2.1's news page and stands among the smaller lines, asked of him with the redrawn page. The two cards that left are kept whole here; their Vault entries wait on purify-ads' branch `keep/vault-2-1-cards`, for the board's next publish.
 - 01:28 · Saint Additions · The share button of a saint's page, drawn (8a6282a4a): into the top bar beside Save, as on a History page, since the apps' bar has no menu to put it in. On his page.
 - 01:29 · Posts · The story cards again (99768d912): six, and modern English shows the prayer after meals in the new words, each old word small above the one that took its place. On his page.
 - 01:30 · Overseer editor · Done, as a draft: a wide panel for a computer, and the February goal filled in (3b51cd53f, `docs/plans/underseers/wide/`). Needs Ven: his yes, in that chat. From its sources, each store's last day for the February goal went into `docs/plans/goal-5k.md`: the App Store December 26, Google Play January 31, the website about February 24.
