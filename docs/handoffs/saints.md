@@ -27,7 +27,7 @@
 
 ## Seen, and not mended
 
-Older lines and screens, outside the job. The list, with where each stands, is in `docs/plans/v2.1/words/README.md`, "Seen on the way", and the Overseer was told of it. First among them: an Arabic fasting rule in two weeks can be read "until Wednesday and Friday"; about sixty English sentences stand in the code itself, where no catalog and no test reaches them; and in Arabic and Urdu the "..." menu of a Community post opens off the screen.
+Older lines and screens, outside the job. The list, with where each stands, is in `docs/plans/v2.1/words/README.md`, "Seen on the way", and the Overseer was told of it. First among them: about sixty English sentences stand in the code itself, where no catalog and no test reaches them. Updates has two of the list from the Overseer: in Arabic and Urdu the "..." menu of a Community post, which opens off the screen, and the saint's name on the calendar, away from its picture.
 
 ## For others
 

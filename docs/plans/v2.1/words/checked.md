@@ -75,14 +75,15 @@
 - The underseer's three lines read and right: crossrefsDesc (the verse is the echo), campaigns.edit.note, .icon.
 - Left as right: the masculine verb before an English name of a piece (the verb stands first and the piece comes after a colon: good Arabic for a noun of either gender); عيد الميلاد في 25 ديسمبر beside عيد الميلاد في 7 يناير (natural, and needed, since Antioch keeps the one day and Jerusalem and the Copts the other); القديس لاون الكبير; القديسة مريم المصرية; أسبوع مرفع الجبن.
 - Terms: both exactly the English.
-- Doubtful (the catalog, not our lines): calendar.fast.brightWeek.rule and trinityWeek.rule have the same "حتى الأربعاء والجمعة", which can read as "until Wednesday and Friday".
+- Doubtful (the catalog, not our lines): calendar.fast.brightWeek.rule and trinityWeek.rule have the same "حتى الأربعاء والجمعة", which can read as "until Wednesday and Friday". Mended the same night.
 
 ## ur: 3 changed
 - shop.arrivesShort 185 > 133: "آمد: 7 جنوری تا 25 جنوری" (arrival: ... to ...). Fits everywhere.
 - chants.shelf.lent: "عظیم روزہ اور عدالت" > "بڑا روزہ اور آخری عدالت". عدالت alone is first a law court; the same page already says آخری عدالت for the Last Judgment (chants.item.terrifyingJudgement.line). And one word for Great Lent in our lines: the calendar line has to say بڑے روزے, as every calendar and feast line does.
 - cardGift.signedInBody: "یہ سال" > "پورا ایک سال". "This year" is the calendar year; the gift is a whole year from the day it is opened. The same fault looked for in all twenty: found in tr, ka, ne, mended there.
 - The underseer's three lines read and right: crossrefsDesc, campaigns.edit.note, .icon.
-- Left as right: مقدس لیو اعظم (as the catalog's مقدس باسل اعظم); کلیسیائی اخراج for excommunications, and not the catalog's تکفیر, which is the Muslim word for declaring a man an unbeliever; دوری; پاسخا; خدا کی ماں; مے; تسبیح for the beads (the shop's word).
+- Left as right: مقدس لیو اعظم (as the catalog's مقدس باسل اعظم); کلیسیائی اخراج for excommunications, and not the catalog's تکفیر, which is the Muslim word for declaring a man an unbeliever (that older line is mended too); دوری; پاسخا; خدا کی ماں; مے; تسبیح for the beads (the shop's word).
+- Doubtful, and left: that older line (`study.history.era.estrangement.blurb`) opens with "ایک تاریخ نہیں بلکہ", and تاریخ is both "date" and "history". "کسی ایک تاریخ کا واقعہ نہیں بلکہ" has one reading. A native Christian could also say whether کلیسیا سے اخراج is the commoner form.
 - Terms: both exactly the English.
 - Doubtful: how Urdu-speaking Christians write Ignatius (اگناطیوس or اغناطیوس) and Leo: no Urdu source was found; a native Christian reader could say. In the catalog, not our lines: study.history.era.estrangement.blurb says تکفیریں; Great Lent has three names (عظیم روزہ 11 lines, بڑا روزہ / بڑے روزے 7, روزۂ کبیر 3).
 
