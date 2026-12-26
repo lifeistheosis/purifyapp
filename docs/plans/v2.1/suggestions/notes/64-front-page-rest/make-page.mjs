@@ -74,6 +74,8 @@ await b.close();
 /* ------------------------------------------------- every file the page names, whether or not it was asked for ---- */
 const named = new Set([...html.matchAll(/\/_next\/static\/[A-Za-z0-9_\-./~]+\.(?:js|css|woff2)|(?<=["\s])\/(?:front|marketing|covers)\/[A-Za-z0-9_\-./@]+\.(?:avif|webp|jpg)/g)].map((m) => m[0]));
 for (const n of [...named]) if (/^\/front\/church[^/]*\.(avif|webp)$/.test(n)) named.add(n.replace(/\.v1\./, "-still.v1.")).add(n.replace(/church[^/]*\.v1/, "mist.v1"));
+// A picture that comes by a tap (Learn) is asked for in one size and one kind: its others go with it, for another screen.
+for (const n of [...kept.keys()]) { const m = /^\/front\/([a-z]+)(?:-2x)?\.v1\.(?:avif|webp)$/.exec(n); if (m) for (const x of ["", "-2x"]) for (const kind of ["avif", "webp"]) named.add(`/front/${m[1]}${x}.v1.${kind}`); }
 // Letters: the page is in English here, so the faces of DM Sans, and whatever else a browser asked for above.
 for (const css of [...named].filter((n) => n.endsWith(".css"))) for (const m of (await (await fetch(HERE + css)).text()).matchAll(/url\(["']?([^"')]+\.woff2)/g)) if (/dmsans/.test(m[1])) named.add(new URL(m[1], HERE + css).pathname);
 await Promise.all([...named].filter((n) => !kept.get(n)).map(async (n) => { const r = await fetch(HERE + n); if (r.ok) kept.set(n, { body: Buffer.from(await r.arrayBuffer()), type: r.headers.get("content-type") ?? "" }); else missed.add(`${r.status} ${n}`); }));
@@ -188,8 +190,18 @@ function boot(FILES, PICS, SOUND) {
   self.matchMedia = (q) => (/prefers-reduced-motion/.test(q) ? media("not all and (min-width: 0px)") : media(q));
   try { localStorage.setItem("purify.motion.notice", "1"); } catch {}
 
-  // A link opens the site as it is today, beside this page.
+  // A link opens the site as it is today, beside this page. So do the search and the languages: the rest of the site, whose
+  // files are not here.
   addEventListener("click", (e) => {
+    if (e.composedPath().some((n) => n.matches?.('header button[aria-label="Search"], header [data-tour="search"], footer button'))) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const go = Object.assign(document.createElement("a"), { href: "https://purifyapp.net/", target: "_blank", rel: "noopener" });
+      document.body.append(go);
+      go.click();
+      go.remove();
+      return;
+    }
     const a = e.composedPath().find((n) => n.nodeName === "A");
     const to = a?.getAttribute("href");
     if (!to) return;

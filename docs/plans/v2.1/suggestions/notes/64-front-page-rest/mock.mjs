@@ -19,6 +19,9 @@ for (const w of widths.split(",").map(Number)) for (const mode of modes.split(",
   // every piece near once, so that the rope and the player are there, and all its pictures in
   const tall = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < tall; y += 600) { await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), y); await page.waitForTimeout(150); }
+  // what comes with a reveal has come: the page is measured at rest, as it is read
+  const late = await page.waitForFunction(() => !document.querySelector(".path [data-wait], .path [data-coming]"), null, { timeout: 8000 }).then(() => 0, () => page.evaluate(() => document.querySelectorAll(".path [data-wait], .path [data-coming]").length));
+  if (late) console.log(`${late} parts have not come at ${w}`);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" })); await page.waitForTimeout(500);
   const t = Date.now();
   const ok = printMockCheck(await checkMock(page, process.env.PART ?? "main", { pixels: true }), `${w} ${mode}`);

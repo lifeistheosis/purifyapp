@@ -4,6 +4,7 @@
 //
 // The repository is public: every reader's name, words and month, and each store's count, is replaced by a made-up one
 // before anything is photographed. The day is Monday, January 18, 2027, as in note 15's pictures.
+// SCREENS=1: a phone's page too, screen by screen, each piece where a thumb would stop to look at it.
 // PHONES="360x740,412x915" and DESKS="1920x1080" for other sizes; MODE=parchment and its like for a palette; LOCALE=ar.
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -78,30 +79,31 @@ async function one(spec) {
   for (let y = 0; y < tall; y += h * 0.8) await to(y);
   await p.evaluate(() => Promise.race([Promise.all([...document.images].filter((i) => i.getBoundingClientRect().width).map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 4000))]));
   await p.evaluate(madeUp, SAID);
-  if (phone) {
+  if (phone && !process.env.SCREENS) {
     await to(0);
     await still();
     // The phones as they stand once they have risen, where a hand that scrolls to them sees them.
     await p.addStyleTag({ content: ".path-phones > * { --went: 1 !important; animation: none !important } [style*='--p'] { --p: 1 !important }" });
     // In one picture of a whole page the browser leaves out what is far away and not yet drawn: each is drawn first.
-    await p.evaluate(async () => { for (const i of document.images) i.decoding = "sync"; await Promise.all([...document.images].filter((i) => i.currentSrc).map((i) => i.decode().catch(() => {}))); });
+    await p.evaluate(async () => { for (const i of document.images) i.decoding = "sync"; await Promise.race([Promise.all([...document.images].filter((i) => i.currentSrc).map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 4000))]); });
     await p.waitForTimeout(400);
     await p.screenshot({ path: `${out}/${name}.png`, fullPage: true });
     console.log(name, w, "x", await p.evaluate(() => document.documentElement.scrollHeight));
   } else {
     // Each window where a visitor's scroll brings a piece whole: the page's own sections, and its foot.
-    const stops = await p.evaluate(() => {
+    const stops = await p.evaluate((phone) => {
       const top = (e) => e.getBoundingClientRect().top + scrollY;
       const list = [0];
       const path = document.querySelector(".path");
       const bar = 73;
-      if (path) {
+      if (path && phone) path.querySelectorAll("section").forEach((e) => list.push(top(e) - bar));
+      else if (path) {
         document.querySelectorAll("[data-path-thing]").forEach((e) => list.push(top(e) - bar));
         for (const q of [".path-reviews", ".path-close"]) { const e = document.querySelector(q); if (e) list.push(top(e) - bar); }
       } else for (const e of document.querySelectorAll("main section, main [data-section]")) if (e.offsetHeight > 400 && top(e) > 100) list.push(top(e));
       list.push(document.documentElement.scrollHeight);
       return [...new Set(list.map(Math.round))].sort((a, b) => a - b);
-    });
+    }, phone);
     let i = 0;
     for (const y of stops) {
       await to(y);

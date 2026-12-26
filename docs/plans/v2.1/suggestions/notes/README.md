@@ -9,11 +9,11 @@ His notes of December 2026 that belong to the whole app, in the order the overse
 | 31, the profile on a computer, and on a phone | `31-profile-computer/` | yes to both, 2026-12-26: to build after December 29. The page's name is still to be placed, and he sees that first |
 | 49, Pray Together | `49-pray-together/` | yes to all three, 2026-12-26, its light taken out since: to build after December 29 |
 | 54, the profile's ten pieces and their tiles | `54-profile-pieces/` | answered, 2026-12-26. The tiles, the star and the lilies go in, after note 31. He said no to seven of the eight drawn again, and maybe to the Paschal light, his words awaited: no third round, the app keeps the eight it has until he shows a look he likes. The second round is in `kept/` |
-| 64, the rest of the front page | `64-front-page-rest/` | yes, 2026-12-26: it goes in once 2.1's build is named on December 29, and is live at his "put it live". Sing plays there only once the singers of Psalm 135 have said yes; until then it opens the chant's own page |
+| 64, the rest of the front page | `64-front-page-rest/` | yes to `held.patch`, 2026-12-26, 18:32 UTC. The same evening he tried it with the reveals and the three lines on the Church (`reveals.patch`), and asked for changes: the prayer rope and the verse at the foot go, the app's part is drawn anew, and more. **The next round is being drawn.** Nothing of it goes in before a yes of its own |
 | 21, looks of the player and of Today | `21-looks/` | to draw |
 | 32, "My saint is not here" | `32-saint-not-here/` | yes, 2026-12-26: to build after December 29, over note 31. Its one new column waits for his typed yes |
 
-**All of them together**, in the order they are built (26, 31, 32, 54, 49), over the new front page: tried on December 26 on `4f7332b37`. No clash, no type error. 34 unit tests fail of 18,822: eleven follow note 31, seventeen note 49, four note 26, and two are the pages that are only for looking. Each is named in its note's README, "For the build". Tried again the same day on `54fec1d4`, with note 54's second round and note 26's church: no clash, no type error.
+**All of them together**, in the order they are built (26, 31, 32, 54, 49, then 64 with both its patches), on `7054aee51`, tried on December 26, 21:35 UTC: no clash, no type error. Before note 64 was drawn, on `4f7332b37`, 34 unit tests failed of 18,822: eleven follow note 31, seventeen note 49, four note 26, and two are the pages that are only for looking. Each is named in its note's README, "For the build".
 
 ## How a drawing is made
 
@@ -23,6 +23,6 @@ His notes of December 2026 that belong to the whole app, in the order the overse
 4. **Pictures:** `shoot.mjs` (780 by 1688 for a phone, 2880 by 1800 for a computer, any palette), `strip.mjs` (several phones side by side), and `webp-film.mjs` for what moves: one picture that plays by itself on his page (how it is used: `15-front-page/film.mjs`). The before is taken from the same code without the change, at the same width, so the top bar stands still.
 5. **Check:** `check.mjs` runs `checkMock` on the seven palettes a reader can wear, the words on pictures measured by their pixels. Its by-eye list is answered in the note's own README. Then by eye at 360 by 640, 390 by 844, 412 by 915, 768, 1024 and 1440 wide, in Light and in Arabic.
 6. **Save** in the note's folder: `README.md` (what, why, what each choice does for the reader, the risk), `held.patch`, the pictures, and any script of its own. Cut the patch against the commit the copy began on, lay it on the branch's newest with `git apply --3way`, and cut it again from there. Cut straight against the newest, it undoes whatever others changed in the same files meanwhile.
-7. **On his page**, as one ask (`docs/plans/underseers/README.md`, "How an ask carries them").
+7. **On his page**, as one ask (`docs/plans/underseers/README.md`, "How an ask carries them"). What he should feel in his hand goes with it as a private page he scrolls and taps himself, made from the built one (`64-front-page-rest/make-page.mjs`): it is what he answers soonest.
 
 Readers, names and numbers in a drawing are made up: the repository is public.
