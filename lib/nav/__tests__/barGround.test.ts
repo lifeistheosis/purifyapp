@@ -408,20 +408,22 @@ describe("the bar that wears it", () => {
     expect(hook).not.toMatch(/useState|setState/);
   });
 
-  it("covers on every page but the front page, whose picture runs up under the bar", () => {
+  it("covers on every page but two: the front page, whose picture runs up under the bar, and the EIKON store, black on every palette", () => {
     expect(rules("[data-bar-ground]").map(([s, b]) => `${s} { ${b.trim()} }`)).toEqual([
       "[data-bar-ground] { opacity: var(--bar-cover, 0); }",
-      "html:has(.mist-hero) [data-bar-ground] { opacity: var(--bar-in, 0); }",
+      "html:has(.mist-hero, .eikon-veil-in) [data-bar-ground] { opacity: var(--bar-in, 0); }",
     ]);
     expect(rules("[data-bar-line]").map(([s, b]) => `${s} { ${b.trim()} }`)).toEqual(["[data-bar-line] { opacity: var(--bar-in, 0); }"]);
     expect(code("components/marketing/front/FrontOpening.tsx")).toContain('className="mist-hero"');
+    // The store's own ground, behind the bar on every palette. In Light the bar went from black to light in one frame.
+    expect(code("components/shop/eikon/EikonBoutique.tsx")).toMatch(/className="eikon-veil-in [^"]*\bfixed inset-0 -z-10 bg-\[#0a0a0a\]"/);
   });
 
-  it("is blurred with the ground that covers, over what the hook wrote, and the front page keeps the hook's, in Safari too", () => {
+  it("is blurred with the ground that covers, over what the hook wrote, and those two keep the hook's, in Safari too", () => {
     const blur = rules("[data-appnav]").filter(([, b]) => /backdrop-filter:/.test(b));
     // A variable in it, and Safari on macOS 14 shows no blur at all (components/nav/useBarGround.ts).
     expect(blur.map(([s, b]) => [s, b.match(/(-webkit-)?backdrop-filter:[^;]*/g)])).toEqual([
-      ["html:not(:has(.mist-hero)) [data-appnav][data-bar-covers]", [`-webkit-backdrop-filter: blur(${BLUR}px) !important`, `backdrop-filter: blur(${BLUR}px) !important`]],
+      ["html:not(:has(.mist-hero, .eikon-veil-in)) [data-appnav][data-bar-covers]", [`-webkit-backdrop-filter: blur(${BLUR}px) !important`, `backdrop-filter: blur(${BLUR}px) !important`]],
     ]);
     // Nothing of it moves by itself: the page and the driver say where it stands.
     expect(rules("[data-appnav]").filter(([, b]) => /(?<!view-)transition/.test(b))).toEqual([]);

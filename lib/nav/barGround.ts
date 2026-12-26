@@ -11,6 +11,8 @@
  *    eye can catch, and it goes the same way back. The breath grows shorter the further the page has gone. The blur goes
  *    with the page and waits for no breath: on a laptop one turn of the wheel brings the title under the bar while the
  *    ground is still on its way, and there it is a soft light behind the names, never letters among them.
+ *    The EIKON store is the same: its page is black on every palette, and in a light one the bar would go from black to
+ *    light in one frame. Its first word stands further off than the title.
  *  - On every other page no word may be read through the bar (2 Kings and Genesis, 2026-11-29). Its ground goes with the
  *    page, with no breath, and is whole, with its blur, after COVER_OVER, before the first word of any page can reach it.
  *

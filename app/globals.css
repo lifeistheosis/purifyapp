@@ -11054,23 +11054,25 @@ a[data-going] {
    written on the bar's layers, each 0 to 1: --bar-in, the fade, and --bar-cover, which is whole before a word can reach
    the bar. At the top of a page both are 0, and the bar wears nothing.
 
-   The line fades on every page. The ground covers on every page but the website's front page, whose picture runs up
-   under the bar: there it fades with the line. */
+   The line fades on every page. The ground covers on every page but two, and there it fades with the line: the website's
+   front page, whose picture runs up under the bar, and the EIKON store, black on every palette
+   (components/shop/eikon/EikonBoutique.tsx). In a light one the store's bar goes from black to light and back, and with
+   the ground that covers that was one frame. */
 [data-bar-ground] {
  opacity: var(--bar-cover, 0);
 }
 [data-bar-line] {
  opacity: var(--bar-in, 0);
 }
-html:has(.mist-hero) [data-bar-ground] {
+html:has(.mist-hero, .eikon-veil-in) [data-bar-ground] {
  opacity: var(--bar-in, 0);
 }
-/* The blur. Over the front page's picture it grows with the page, and is whole before the title comes under the bar: the
-   ground is still a breath behind there, and through it alone the title is read among the names. The bar's hook writes
-   that one on the bar, as a number (components/nav/useBarGround.ts says why). On every other page it is whole with the
+/* The blur. On those two it grows with the page, and is whole before the first word comes under the bar: the ground is
+   still a breath behind there, and through it alone the title is read among the names. The bar's hook writes that one on
+   the bar, as a number (components/nav/useBarGround.ts says why). On every other page it is whole with the
    ground that covers, over what the hook wrote. It is on the bar itself: the bar is pictured apart (above), and a layer
    inside such an element has no page behind it to blur. */
-html:not(:has(.mist-hero)) [data-appnav][data-bar-covers] {
+html:not(:has(.mist-hero, .eikon-veil-in)) [data-appnav][data-bar-covers] {
  -webkit-backdrop-filter: blur(8px) !important;
  backdrop-filter: blur(8px) !important;
 }
