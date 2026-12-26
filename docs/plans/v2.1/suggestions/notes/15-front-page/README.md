@@ -74,6 +74,7 @@ It tells everyone the day, so where the calendar is known to be wrong it is sile
 - **It was tried on a machine that plays a slow phone, not on one.** A phone that cannot keep up shows the still picture, and that was tried too.
 - **The page no longer opens on the day's saint.** The church is the same every day until there are more pictures like it. The day's row stands close under it for that, but it has a face on 131 days of 2027 alone: on 209 the calendar's first name has no page in Purify, on 16 the picture may not be used here, on 5 there is none, and on 4 the day is Pascha's or its like. Those days are words alone.
 - **A strict reading of the web's rules on movement** (WCAG 2.2.2) asks for a way to stop what moves by itself for more than five seconds. Here it is "less motion", on the device or in Purify's Settings, and no button on the page.
+- **A phone on its side opens on the church and one line of the title.** The store button begins below the window; on the page of today it begins inside it.
 - Smaller: "Free" is no longer on the first look. It stands further down, over the store buttons.
 
 ## What leaves the first screen
@@ -99,12 +100,15 @@ The middle of five first visits on the built website, today's (`186c89e0b`) agai
 On the early website's tree, on a built website unless told otherwise.
 
 - **Tests:** the website builds. 18,772 unit tests pass and one failed: `openedByTap.test.ts`, which this patch does not touch. It waits 20 thousandths of a second and the machine was busy; alone it passes five times of five. Types 0 errors, lint 0. With Keep Plus and the privacy line put back the whole round ran again: it builds, all 18,780 unit tests pass, types and lint 0, and `welcome.mjs` passes. The smoke tests: 58 pass, the two of the welcome among them, written anew for it. Six fail, and the same six fail on today's site here too: `history:26`, `meta-pages:17`, `prayers-today:7`, `seller-console:78`, `mobile-shell:276` and `:460`.
+- **After the mend of 10:25 UTC,** on the built website: it builds, types and lint 0, all unit tests pass but one file. `openedParts.test.ts` stops at the early website's own `KeepPlusHost.tsx`, which this patch does not touch; it is mended there since (`2dc8d991f`), and with that laid over it passes. The title in 21 languages on five windows, and every space, are as before. A phone on its side moves at 60 pictures a second with no wait longer than 17 thousandths, the processor four times slower.
 - **The apps:** their export builds without the front's pictures, and Today, a saint, "How you feel", the calendar and Discover open in it without an error. `scripts/apps-compat.mjs` passes, and what it lists to read is the early website's own list, with nothing of this patch in it.
 - **The welcome** (`welcome.mjs`): every way in and out named above, and each step counted once.
 - **The title** (`title.mjs`), all 21 languages on ten windows from 320 to 1920 wide: each of the five on one line, never two at once, and nothing else moves. On a computer it clears the church by 26 points or more, and by 12 in Filipino at 1024.
 - **The words on the picture** (`words.mjs`), against the lightest the mist ever becomes behind them: 5.8 to 1 or more in English on nine windows, 4.7 or more in the other twenty on three. Large letters ask for 3.
 - **The day's row** on thirteen days with the server's clock on each: silent on January 5 and 6, May 1, August 29 and September 14, 2027, and speaking on the days beside them. Pascha is Pascha.
 - **The spaces** (`ruler.mjs`), eight windows on five kinds of day: all on the scale, every line level, the church in the middle on a phone and a tablet.
+- **The picture has no edge** (`edge.mjs`). The front page's checker found one on December 26: in a window 844 to 1023 wide and low, a big phone on its side among them, the picture ended in an upright line before the window did. Now it goes dark at both sides before it ends. 698 windows from 320 to 3440 wide, moving and still, in English and Arabic, and in Light and Candlelight: none has an edge, where 256 of the first 1,396 had one. By eye at 956 by 440, 932 by 430, 844 by 390, 667 by 375, 1023 by 600, 1000 by 700 and 460 by 614, and at 956 by 440 in Arabic, Light and Candlelight.
+- **Nothing of the site's own stands on the button or the day.** The notice for a visitor who asks for less motion stood on a phone's one button: it no longer comes on this page, and comes on the next one as before (`notice.mjs`: two phones, a tablet, a computer). On a tablet held upright the round arrow touched the day in Georgian: there the picture gives a little (`arrow.mjs`: 21 languages on ten tablets, all clear).
 - `checkMock` with pixels on the seven palettes, on a phone and on a computer: pass.
 - **By eye:** from 320 by 568 to 3440 by 1300, a phone on its side too, in Light, Black, Candlelight and Monastery, in Arabic, Urdu, Turkish, Georgian, Greek, Russian and Filipino. And `checkMock`'s list: the parts are the site's own (the store button, "Open Purify", the saint's face, the fast's words, the readings' names, the top bar); no icon is new; Plus stands where the top bar has it and is promised to nobody; no sample words, the day is the calendar's own.
 
@@ -114,7 +118,7 @@ On the early website's tree, on a built website unless told otherwise.
 
 On a built website (`npm run build`, `next start`), with the scripts of this folder. Each was done here once; a second pair of eyes does it again on the tree that will be pushed.
 
-1. **The tree.** `held.patch` goes on the early website's tree as its README names it, and nothing else is in the push: 77 files, all in the patch. It is cut on the early website's tree of 09:30 UTC, `15f9ffc9bf0d7e93899f00a7b819ac8df582b362`, and makes `676cb593b63d373ed69826c98f36557766accff0` with it. Fitted again by the Overseer at 09:33 UTC: in one test, `windowTurns.test.ts`, only the lines around the page's own line had moved, and every added and removed line of the 77 files is the same as before.
+1. **The tree.** `held.patch` goes on the early website's tree as its README names it, and nothing else is in the push: 78 files, all in the patch. It is cut on `15f9ffc9bf0d7e93899f00a7b819ac8df582b362` and makes `3dfc85c1c6e2619bf1dcf6bff9094b7ec535107e` with it. The early website's tree moves once more: the Overseer fits the patch on it and gives the checker the one tree to build. Against what the checker had (`676cb593b63d373ed69826c98f36557766accff0`) only two files differ, `app/globals.css` and one line of `components/ui/MotionRoot.tsx`.
 2. **Nothing stands over the page until the tap, and every way out of the welcome works.** `welcome.mjs <port>`: eight seconds of waiting, the tap, a skip, the answers to the end, left halfway, back from a sign-in, Control held, the foot's button, the keyboard.
 3. **Everyone else meets what they meet today:** a phone, a tablet, a signed-in reader (`welcome.mjs` too), the apps, the Windows app and Testers mode (read `isComputersWebsite` and way 4 in `components/onboarding/FirstRunGate.tsx`).
 4. **Each step is counted once,** under today's names, and the server takes it. A headless browser is never counted: give it an ordinary user agent, as `welcome.mjs` does.
@@ -124,7 +128,8 @@ On a built website (`npm run build`, `next start`), with the scripts of this fol
 8. **It is as quick and as smooth as told here:** `speed.mjs today=<port> new=<port>`, `smooth.mjs <port>`.
 9. **`node scripts/apps-compat.mjs --web <the commit>`** passes, and the routes it lists are not this patch's.
 10. **The apps' export builds,** without `public/front/`, and Today, a saint's page and "How you feel" look as before: the patch touches the stylesheet, the saint's face and the calendar's day, which the apps share.
-11. **A real phone and Safari.** Not done here. An iPhone and an older Android, on the page itself: the mist, the words, the button under a thumb.
+11. **The picture ends in the dark in every window,** and nothing of the site's own stands on the button or the day: `edge.mjs <port> en,ar` (with `MODE=parchment` too), `notice.mjs <port>`, `arrow.mjs <port> all 768x1024 768x954 834x1194`.
+12. **A real phone and Safari.** Not done here. An iPhone and an older Android, on the page itself: the mist, the words, the button under a thumb.
 
 ## How it goes up, and the way back
 
@@ -136,6 +141,7 @@ On a built website (`npm run build`, `next start`), with the scripts of this fol
 ## For later
 
 - **Note 26's steps** come after the tap, and ask one thing of him there: whether its first step keeps the day's icon now that the page before it is the church.
+- **A phone on its side** could have the words beside the church, as a computer has. That is a new arrangement, so he sees it first.
 - **A reader's own Church** is kept on the device alone, so this page shows everyone the readings of the Slavic order. Correct it once the page is open, or leave the readings out for a reader who chose another.
 - **More pictures for the year,** when he makes them: the same style, his own pick (`docs/brand/art/mist/picked/`). Each is cut by the same script under a new name. The mist's script knows this picture's hills by their rows, so another picture's mist is its own small job, or stands still.
 - **A picture on the heritage list is never used** (`lib/marketing/heritagePictures.ts`); on those days the row has no face. A test holds it.

@@ -15,6 +15,7 @@ const port = process.argv[2];
 const PHONE = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
 const KINDS = {
   "phone, 3 to the point": { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: PHONE },
+  "phone on its side, 3 to the point": { viewport: { width: 956, height: 440 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, userAgent: PHONE },
   computer: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
   "computer, 2 to the point": { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
 };

@@ -1,5 +1,5 @@
 diff --git a/app/globals.css b/app/globals.css
-index 908ba0f55..da65687a8 100644
+index 908ba0f55..23f953897 100644
 --- a/app/globals.css
 +++ b/app/globals.css
 @@ -3394,7 +3394,7 @@ html.is-native body {
@@ -30,7 +30,7 @@ index 908ba0f55..da65687a8 100644
   font-size: 32px !important;
   }
   main > section h2 {
-@@ -3433,6 +3441,293 @@ html.is-native body {
+@@ -3433,6 +3441,306 @@ html.is-native body {
   }
  }
  
@@ -94,19 +94,32 @@ index 908ba0f55..da65687a8 100644
 +  --after: 3100;
 + }
 +}
-+/* A window so wide and low that the cut ends inside it: it ends in the dark, never at an edge. A phone on its side goes
-+   dark at both sides alike. */
++/* A window so wide and low that the cut ends inside it: it ends in the dark, never at an edge. */
 +@media (min-aspect-ratio: 5/2) and (min-width: 1024px) {
 + .mist-hero-art {
 +  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
 +  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
 + }
 +}
-+@media (min-aspect-ratio: 3/2) and (max-width: 1023px) {
++/* A phone on its side goes dark at both sides alike, as far out as the window's own side or, where the cut ends sooner, as
++   the cut's: slowly at first and slowly at last, so there is no line where it begins. The second window is the one narrow
++   and low enough for a phone's cut to end inside it. */
++@media (min-aspect-ratio: 13/10) and (max-width: 1023px), (max-aspect-ratio: 3/4) and (min-width: 440px) and (max-height: 660px) {
 + .mist-hero-art {
-+  --dark: linear-gradient(to right, transparent, #000 20%, #000 80%, transparent 98%) calc(var(--mist) * var(--before) - var(--at) * 1cqw) 0 / 100cqw 100% no-repeat;
++  --half: min(50cqw, var(--mist) * var(--after));
++  --dark: linear-gradient(to right,
++    transparent 2%, rgb(0 0 0 / 0.05) 5%, rgb(0 0 0 / 0.18) 8%, rgb(0 0 0 / 0.5) 13%, rgb(0 0 0 / 0.82) 18%, rgb(0 0 0 / 0.95) 21%, #000 24%,
++    #000 76%, rgb(0 0 0 / 0.95) 79%, rgb(0 0 0 / 0.82) 82%, rgb(0 0 0 / 0.5) 87%, rgb(0 0 0 / 0.18) 92%, rgb(0 0 0 / 0.05) 95%, transparent 98%)
++   calc(var(--mist) * var(--before) - var(--half)) 0 / calc(var(--half) * 2) 100% no-repeat;
 +  -webkit-mask: var(--dark);
 +  mask: var(--dark);
++ }
++}
++/* A tablet held upright: where a language needs a line more, the picture gives a little, so the round arrow at the foot of
++   the window (HomeSectionScroller) stands clear of the day. */
++@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
++ .mist-hero-stage {
++  grid-template-rows: minmax(max(42svh, 18rem), 1fr) auto;
 + }
 +}
 +/* A small computer: the church a little further from the words, so the longest of the languages clears it. */
@@ -1385,6 +1398,18 @@ index a04472ee3..48571d45c 100644
          decoding="async"
          onLoad={(e) => {
            // A picture that comes back at a pixel is no picture.
+diff --git a/components/ui/MotionRoot.tsx b/components/ui/MotionRoot.tsx
+index c0d0760e2..eff98e35e 100644
+--- a/components/ui/MotionRoot.tsx
++++ b/components/ui/MotionRoot.tsx
+@@ -48,5 +48,6 @@ export function MotionRoot() {
+   // (lib/ui/inPageMove.ts, the owner's ruling of 2026-11-13).
+   useEffect(() => moveQuestions(), []);
+ 
+-  return <MotionNotice />;
++  // Never on the front page, where on a phone it would stand on the one button: it comes on the next page.
++  return pathname === "/" ? null : <MotionNotice />;
+ }
 diff --git a/lib/build/__tests__/rootFrame.test.ts b/lib/build/__tests__/rootFrame.test.ts
 index 278edd683..2ccd09697 100644
 --- a/lib/build/__tests__/rootFrame.test.ts
