@@ -57,5 +57,8 @@ On the 29th nothing of this goes up: that day is the apps' build, its gate and h
 
 | Thing | Builder | State |
 |---|---|---|
-| Profile (31, 54), notifications (67), Discover (66) | Updates' chat for the website | starting |
-| Shop's front page (4) | Shop's chat | starting |
+| Profile (31, with 54) | session_01VuYTwbPjzfiNZ9Dumn4is4, Updates | started December 26, 23:29 UTC. First the place of the page's name, for him |
+| Shop's front page (4) | session_01VuYTwcBezUJUUesbf9SGnD, Shop | started December 26, 23:29 UTC |
+| Notifications (67), Discover (66) | the profile's builder, after it | with him since December 26, 23:14 and 23:01 UTC |
+
+**Drawn beside them, for his yes:** Orthodox History with the line to Christ (session_01VuYTwbeaDovVwDNf4QbggE; `../suggestions/notes/72-orthodox-history/`), then Theology on a computer and the Walkthroughs with Job (`../suggestions/notes/75-theology-computer/`).

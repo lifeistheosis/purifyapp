@@ -20,9 +20,9 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 
 **Both stores** on January 1 (his word, December 26).
 
-## His 62 notes
+## His 75 notes
 
-"Start all in on my notes ... 2.1's fixes now, draw the rest now, and build after December 29" (2026-12-25). Each is checked, with who has it and his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`.
+Each, with what stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. **On December 26 he asked for everything he said yes to, live.** So it is built now, for the website alone, in rounds, each at his "put it live": `docs/plans/v2.1/desktop/README.md`.
 
 ## The sections
 
@@ -32,15 +32,15 @@ What waits on him stands on his page; the last column is the rest.
 
 | Section | Now | Also waits on him |
 |---|---|---|
-| Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
-| Updates | 2.1's list is in (`docs/handoffs/updates.md`). Next, December 29: a fresh chat for the final build | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
-| Saint Additions | Rests (`docs/handoffs/saints.md`). Next: the ten saints' languages, for after 2.1 | His list of saints |
+| Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | Discover's boxes, the wide notifications, the front page's versions; the SQL of notes 8, 32 and 36 |
+| Updates | The website's new profile: session_01VuYTwbPjzfiNZ9Dumn4is4. December 29: a fresh chat for the final build (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
+| Saint Additions | Rests (`docs/handoffs/saints.md`). Next: the ten saints' languages | His list of saints |
 | Theology | Waiting for his two prayers and chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For the fasts of January, and to land the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
-| Commentaries | Rests (`docs/handoffs/commentaries.md`). Next, December 30: a chapter's end, then the Reading Room | |
-| Shop | Rests (`docs/handoffs/shop.md`). Next, December 30: the front page, his yes is in | |
+| Commentaries | Rests (`docs/handoffs/commentaries.md`). Next: a chapter's end, for the website's second round | |
+| Shop | Its new front page: session_01VuYTwcBezUJUUesbf9SGnD | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
-| Admin | Rests (`docs/handoffs/admin.md`). Next, December 30: Traffic on a phone, then what has his yes, the gift's box and email among them | |
-| Suggestions | session_01VuYTwdPq1Hx5Rh66DXTVzg: the rest of the front page (note 64), drawn again in variants, for his pick. In after the final build. Next: note 21 | |
+| Admin | Rests (`docs/handoffs/admin.md`). Next: the gift's box and email, then Traffic on a phone | |
+| Suggestions | Orthodox History and the line to Christ: session_01VuYTwbeaDovVwDNf4QbggE. The front page (note 64) waits for his pick: session_01VuYTwdPq1Hx5Rh66DXTVzg. Next: Theology on a computer, Job, note 21 | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`.

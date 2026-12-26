@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 23:32 · Overseer · To Suggestions: the front page's versions are good and wait for his pick; that chat keeps the front page alone.
+- 23:29 · Overseer · Three chats started: the website's new profile (Updates), the shop's new front page (Shop), both in copies and saved as patches, and the drawing of Orthodox History with the line to Christ (Suggestions).
+- 23:27 · Overseer · The pages he named, looked at live: the first saint on the line of patriarchs is the 101st name; of 62 saints 26 have an icon. The briefs: `notes/72-orthodox-history/` and `notes/75-theology-computer/`.
 - 23:22 · Overseer · The unit suite over the three new drawings together (18,847 tests): six fell. Three were the notifications' own and are mended; three read the old bar and change with it.
 - 23:18 · Suggestions · The front page's versions are saved and checked: a phone, a tablet, a computer, dark and Light. Two things found in the app on the way are in `docs/plans/v2.1/after.md`.
 - 23:14 · Overseer · The notifications on a computer drawn wide, checked, and with him for his yes (note 67).
