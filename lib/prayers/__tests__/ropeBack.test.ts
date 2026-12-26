@@ -235,10 +235,10 @@ describe("the rope is drawn from frames rendered once", () => {
     expect(screen).toContain("<PrayWith ");
   });
 
-  it("ends as a prayer ends: Purify's cross lit where the last knot was, Glory to God, nothing under it moving", () => {
-    // Purify's own mark in the rule's pool, in the rope's place (down the side, or on the knot in hand Up close), and
-    // the close under the count. The owner, 2026-12-19, on the rope's end: "replace the candle with our logo".
-    expect(endLamp).toMatch(/data-rope-end=""\s+data-moment=""[\s\S]*?<div className="rule-complete-lamp">\s*<div className="rule-complete-pool" \/>\s*<PurifyMark size=\{30\} \/>/);
+  it("ends as a prayer ends: Purify's cross drawn in where the last knot was, Glory to God, nothing under it moving", () => {
+    // Purify's own mark in the rope's place (down the side, or on the knot in hand Up close), and the close under the
+    // count. The owner, 2026-12-19, on the rope's end: "replace the candle with our logo"; 2026-12-26: no glow behind it.
+    expect(endLamp).toMatch(/data-rope-end=""\s+data-moment=""[\s\S]*?<div className="rule-complete-lamp">\s*<PurifyMark size=\{30\} \/>/);
     expect(endLamp).toContain('import { PurifyMark } from "@/components/ui/PurifyMark";');
     expect(endLamp).not.toMatch(/Lampada|Candle/);
     expect(screen).toContain("<RopeEndLamp");
@@ -248,8 +248,8 @@ describe("the rope is drawn from frames rendered once", () => {
     // it do not move when the rope ends.
     expect(screen).toMatch(/<div aria-hidden className="invisible col-start-1 row-start-1">\s*<RopeEndLines \/>/);
     const css = read("app/globals.css");
-    expect(css).toContain("[data-rope-end][data-moment] .rule-complete-pool {\n animation: rule-pool-in 1400ms var(--ease-house) both;");
-    expect(css).toContain(':where([data-motion="reduce"]) [data-rope-end][data-moment] :is(.rule-complete-pool, .rule-complete-lamp > svg, [data-rope-end-words], [data-rope-end-after]) {\n animation: none;');
+    expect(css).toContain("[data-moment] .rule-complete-lamp rect {\n animation: finish-line 420ms var(--ease-house) var(--when) backwards;");
+    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \[data-moment\] :is\(\.rule-complete-lamp rect,[^)]*\[data-rope-end-words\][^)]*\[data-rope-end-after\][^)]*\) \{\n animation: none;/);
     // The rope's last knot stays in the light as it fades: nothing slides on past the rope's end.
     expect(screen).toContain("<RopeView place={done ? null : placeFor(count)} handY={handY} reduced={reduced} skin={DEFAULT_SKIN} computer={computer} />");
   });
