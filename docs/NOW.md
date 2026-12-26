@@ -26,22 +26,22 @@ Asked of him and open: Google Play alone, or the App Store too.
 
 ## The sections
 
-Cards: `docs/roles/`. In overdrive: every section with a job runs at once. **Until 2.1's final build is cut on December 29, only Updates, Theology (note 30 and the two prayers) and the words of 2.1's day put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
+Cards: `docs/roles/`. The week's limit (11% on December 26, nine of it in two hours) must last until January 1: each section finishes the job in hand and rests, 2.1's two go on, and the Overseer starts the next ones one at a time. **Until 2.1's final build is cut on December 29, only Updates, Theology (note 30 and the two prayers) and the words of 2.1's day put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
 
-What waits on him stands on his page; the last column is only what does not.
+What waits on him stands on his page; the last column is the rest.
 
 | Section | Now | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves now and then: read this row before each report | The page's words on privacy |
 | Updates | 2.1's news, calmer; what Posts found; his notes 51, 52, 54, 5, 39 and 2; then 2.1's final build (session_01VuYTwdNKUwRgtxB7fHsaVR) | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
-| Saint Additions | The saints readers asked for, saved for after 2.1 (session_01VuYTweFE79bWLKt96rjJDk) | His list of saints |
-| Theology | The listening list for 2.1's two chants (session_01VuYTwcQLFEwmvtHx5A9iKU) | The letter to Souroti |
-| Commentaries | The Bible's English in Arabic and Urdu; then the Reading Room, drawn (session_01VuYTwb4yP5fzCCzyAqtJmT) | |
+| Saint Additions | Ten saints readers asked for, in English, for after 2.1 (session_01VuYTweFE79bWLKt96rjJDk). Next: the other languages | His list of saints |
+| Theology | The listening list for 2.1's two chants, then the last old words in the prayers (session_01VuYTwcQLFEwmvtHx5A9iKU). Next: notes 44 and 22 | The letter to Souroti |
+| Commentaries | Rests. Next: the Reading Room, drawn | |
 | Shop | A better front page, drawn (session_01VuYTwbCX4RQY9n6uN4tHct) | |
 | Posts | January 1's words, email and cards are ready (`docs/handoffs/posts.md`). Their pictures again, from the final build | |
-| Admin | Traffic on a phone is drawn. Next the leaderboard, the gift's email and why members leave (session_01VuYTwcN5ZBQF9L4cu5EJE1) | |
-| Suggestions | The website's front page and a new reader's first steps are drawn. Next the profile and Pray Together (session_01VuYTwb9UFo1o5Fp9xQ5Spb) | |
-| Company | Quiet. Its chat holds its own private notes | |
+| Admin | The leaderboard, drawn (session_01VuYTwcN5ZBQF9L4cu5EJE1). Next: the gift's email and why members leave | |
+| Suggestions | The profile on a computer and Pray Together, drawn (session_01VuYTwb9UFo1o5Fp9xQ5Spb). Next: notes 54, 21 and 32 | |
+| Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, to be asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`, "Waiting on him".
 
