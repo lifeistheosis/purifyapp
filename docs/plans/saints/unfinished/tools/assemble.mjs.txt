@@ -24,8 +24,10 @@ const ORDER = [
 const SHARED = [
   "lib/saints/saints.ts", "lib/saints/groups.ts", "lib/saints/iconRights.ts", "lib/saints/iconFaces.ts", "lib/saints/nameForms.ts",
   "lib/saints/pronoun.ts", "lib/saints/hymns.ts", "lib/saints/feastDay.ts", "lib/reading/entries.ts", "lib/reading/coverArt.ts", "lib/reading/cards.ts",
-  "lib/history/events.ts", "data/history/conversion-of-kievan-rus.json", "lib/today/saintFaces.ts", "data/calendar/daily-saints.json", "components/saints/lifeLoaders.ts",
+  "lib/history/events.ts", "data/history/conversion-of-kievan-rus.json", "data/saints/gregory-of-nyssa/i18n/de.json", "data/saints/basil-the-great/i18n/de.json", "lib/today/saintFaces.ts", "data/calendar/daily-saints.json", "components/saints/lifeLoaders.ts",
   "lib/i18n/messages/en.json", ...LANGS.map((l) => `lib/i18n/messages/${l}.json`),
+  "lib/i18n/__tests__/smallLabels.test.ts", "lib/saints/__tests__/intercession.test.ts", "lib/saints/__tests__/everySaintAPicture.test.ts",
+  "lib/saints/__tests__/webTags.test.ts", "lib/ui/__tests__/gateConfirmRun.test.ts", "lib/saints/webLayout.ts",
 ];
 const git = (...a) => execFileSync("git", ["-C", W, ...a], { encoding: "utf8" });
 git("checkout", "HEAD", "--", ...SHARED);
@@ -144,9 +146,18 @@ if (covers.length) put("lib/reading/coverArt.ts", '  "dionysius-the-areopagite":
 // (oca.org, October 26); the word comes from a Demetrius of Sirmium in the old martyrologies.
 if (pieces.some((p) => p.slug === "demetrius-of-thessalonica")) put("lib/saints/saints.ts", "Demetrius, deacon and later patron of Thessaloniki, was speared", () => "Demetrius, later the patron of Thessaloniki, was speared");
 
+// St. Macrina's page has her brother's own words, and two pages it opens said otherwise: St. Peter "was the latest born
+// of the family" (The Life of St. Macrina, p. 37), and St. Basil's page counted five saints where it names six.
+if (pieces.some((p) => p.slug === "macrina-the-younger")) {
+  put("lib/saints/saints.ts", "He was the youngest of the brothers, and in his early life leaned toward the career of a rhetorician", () => "In his early life he leaned toward the career of a rhetorician");
+  put("lib/saints/saints.ts", "Basil came of a family that gave five saints to the Church: his grandmother", () => "Basil came of a family that gave six more saints to the Church: his grandmother");
+  put("data/saints/gregory-of-nyssa/i18n/de.json", "Er war der jüngste der Brüder und neigte in seinem frühen Leben mehr zur Laufbahn", () => "In seinem frühen Leben neigte er mehr zur Laufbahn");
+  put("data/saints/basil-the-great/i18n/de.json", "die der Kirche fünf Heilige schenkte", () => "die der Kirche sechs weitere Heilige schenkte");
+}
+
 /* ---------- The reading room ---------- */
 const booked = pieces.filter((p) => p.registry.works.length);
-beforeClose("lib/reading/entries.ts", "export const AUTHOR_META", `  // Ten great saints (docs/plans/saints/README.md).\n${booked.map((p) => `  ${q(p.slug)}: { traditions: [${p.authorMeta.traditions.map(q).join(", ")}]${p.authorMeta.era ? `, era: ${q(p.authorMeta.era)}` : ""} },`).join("\n")}`);
+beforeClose("lib/reading/entries.ts", "export const AUTHOR_META", `  // Ten great saints (docs/plans/saints/README.md).\n${booked.map((p) => `${p.slug === "john-climacus" ? "  // Two hymns to him, so far: \"desert\" is added with his Life, so that they take no whole Life's place on that row.\n" : ""}  ${q(p.slug)}: { traditions: [${p.authorMeta.traditions.map(q).join(", ")}]${p.authorMeta.era ? `, era: ${q(p.authorMeta.era)}` : ""} },`).join("\n")}`);
 beforeClose("lib/reading/entries.ts", "export const ENTRIES", `  // Ten great saints (docs/plans/saints/README.md).\n${booked.flatMap((p) => p.entries.map((e) => `  ${q(`${p.slug}/${e.work}`)}: { by: ${e.by ? q(e.by) : "null"}${e.about ? `, about: ${q(e.about)}` : ""}, form: ${q(e.form)}, scope: ${q(e.scope)}, themes: [], review: R },`)).join("\n")}`);
 
 /* ---------- The calendar ---------- */
@@ -218,6 +229,12 @@ put("lib/saints/feastDay.ts", " * stays as the profile wrote it, which is what e
 // The room counted the second and fifth Sundays a week early: Pascha's own table (data/calendar/movable-readings.json) has them at -35 and -14.
 put("lib/reading/cards.ts", '  "Second Sunday of Great Lent": -42,\n  "Fifth Sunday of Great Lent": -21,\n', () => '  "Second Sunday of Great Lent": -35,\n  "Fourth Sunday of Great Lent": -21,\n  "Fifth Sunday of Great Lent": -14,\n');
 
+// St. Demetrius stands on other saints' webs, and his city's name is wider than a label on the narrowest phone.
+if (pieces.some((p) => p.slug === "demetrius-of-thessalonica")) {
+  put("lib/saints/webLayout.ts", '"Velich|kovsky"] as const;', () => '"Velich|kovsky", "Thessa|lonica"] as const;');
+  put("lib/ui/__tests__/gateConfirmRun.test.ts", '"Constantinople", "Velichkovsky", "Wonderworker"]', () => '"Constantinople", "Thessalonica", "Velichkovsky", "Wonderworker"]');
+}
+
 /* ---------- The words in each language ---------- */
 {
   const f = "components/saints/lifeLoaders.ts";
@@ -254,6 +271,31 @@ const entryIn = (slug: string): Loaders<SaintWords> =>
     beforeClose(f, "export const LIFE_LOADERS", "  ...Object.fromEntries(IN_EVERY_LANGUAGE.map((slug) => [slug, entryIn(slug)])),");
   }
   console.log(`${have.length} languages' words`);
+}
+
+/* ---------- The tests that count what the saints have ---------- */
+{
+  const f = "lib/i18n/__tests__/smallLabels.test.ts";
+  put(f, "// FAQ's gift question since (2.0).\n", () => "// FAQ's gift question since (2.0), and St. John of the Ladder's Sunday since the\n// ten great saints (docs/plans/saints/README.md).\n");
+  put(f, 'it("are forty-six, each with a key of its own"', () => 'it("are forty-seven, each with a key of its own"');
+  put(f, "    expect(feasts.length).toBe(4);\n", () => "    expect(feasts.length).toBe(5);\n");
+  put(f, "    expect(ALL.length).toBe(46);\n", () => "    expect(ALL.length).toBe(47);\n");
+  put(f, "    expect(new Set(ALL.map((pair) => pair.key)).size).toBe(46);\n", () => "    expect(new Set(ALL.map((pair) => pair.key)).size).toBe(47);\n");
+}
+if (pieces.some((p) => p.slug === "joachim-and-anna")) put("lib/saints/__tests__/intercession.test.ts", '  "irenarchus-and-the-seven-women": "Irenarchus with the seven women",\n', (a) => `${a}  "joachim-and-anna": "Joachim and his wife",\n`);
+if (hasIcon("john-kochurov")) {
+  const f = "lib/saints/__tests__/everySaintAPicture.test.ts";
+  const m = /  \/\/ A reader asked for him \(2026-12-18\)[^\n]*\n(?:  \/\/[^\n]*\n)*  "john-kochurov": [^\n]*\n/.exec(read(f));
+  if (!m) throw new Error(`${f}: St. John Kochurov's row has moved`);
+  put(f, m[0], () => "");
+}
+// How many webs there are is counted by hand after the assembly, and each new one looked at (helpers/webs.mjs).
+if (process.env.WEBS) {
+  const f = "lib/saints/__tests__/webTags.test.ts";
+  const n = process.env.WEBS;
+  put(f, "    expect(webs.length).toBe(125);\n", () => `    // ${n} with the ten great saints (docs/plans/saints/README.md), named in the Lives and the history already here.\n    expect(webs.length).toBe(${n});\n`);
+  put(f, 'it("gives every box on the 125 webs', () => `it("gives every box on the ${n} webs`);
+  put("lib/ui/__tests__/gateConfirmRun.test.ts", "    expect(webs.length).toBe(125);\n", () => `    // ${n} with the ten great saints (docs/plans/saints/README.md), named in the Lives and the history already here.\n    expect(webs.length).toBe(${n});\n`);
 }
 
 /* ---------- Files that are new or rewritten whole ---------- */
