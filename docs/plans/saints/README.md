@@ -88,5 +88,6 @@ Three helpers wrote the Lives and entries, and one found the icons. Two fresh ch
 - The types are right, and lint passes on every changed file.
 - The whole unit suite passes but for two: `newMarks.test.ts`, which waits for step 3 above (done once in a throwaway copy, and it passes), and `faintText.test.ts`, which failed that night on the branch without this work too (since `dfadbf312`).
 - The app's export builds: 80.6 MB packed, where the ceiling is 85.
+- The website builds, and serves the ten pages and their eight books.
 - The patch and the second way in give the same 68 files.
 - Not tried: the pages on a real phone, and the store builds.

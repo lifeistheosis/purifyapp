@@ -6,7 +6,7 @@ One for each section, under the overseer: one card, one chat. A card holds what 
 |---|---|---|
 | The overseer, his main chat | `overseer.md` | `docs/NOW.md` |
 | Updates: the app and the website | `updates.md` | `docs/handoffs/updates.md` |
-| Saint Additions | `saints.md` | `docs/handoffs/theology.md`, until it has its own |
+| Saint Additions | `saints.md` | `docs/handoffs/saints.md` |
 | Theology: prayers, chants, councils, history | `theology.md` | `docs/handoffs/theology.md` |
 | Commentaries: the Bible and its reader | `commentaries.md` | `docs/handoffs/commentaries.md` |
 | Shop: EIKON | `shop.md` | `docs/handoffs/shop.md` |
