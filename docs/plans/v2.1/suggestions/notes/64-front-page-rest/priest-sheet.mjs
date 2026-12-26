@@ -1,4 +1,5 @@
-// The priest's sheet: the three lines on the Church under "Learn." on the front page, each with the sentence under it.
+// The priest's sheet: what the front page says of the Church. First its answer to the question newcomers ask most, then the
+// three lines under "Learn.", each with the sentence under it.
 //
 //   node docs/plans/v2.1/suggestions/notes/64-front-page-rest/priest-sheet.mjs <out.html> [<out.pdf>]
 //
@@ -13,6 +14,16 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../../../../..");
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\bSt\. (?=\S)/g, "St.\u00a0");
+
+/** The answer to "where did the Church of the Apostles go?", Ven's own question and his own answer in short ("it's our church
+ *  still being continued", December 26, 2026). These words are ours: they wait for his yes, then for the priest's. */
+export const FIRST = {
+  line: "Where did the Church of the Apostles go? She never left.",
+  under: "The Orthodox Church is that same Church, continued to this day.",
+  from: "the Ecumenical Patriarchate’s own list of its bishops",
+  opens: "our page of them, back to the Apostle Andrew",
+  ask: "A Christian who is not Orthodox reads this first. Is it true as it stands, and is it said with love?",
+};
 
 /** `line`: Ven's own yes, December 26, 2026. `under`: the sentence that stands under it, out of our own pages. `from`: what it
  *  rests on. `opens`: the page it leads to. */
@@ -32,11 +43,11 @@ export const THREE = [
     ask: "Our study says that the Church received the books, read them, and wrote down their list over four centuries. Is “gathered” the right word?",
   },
   {
-    line: "About the Church the apostles left us.",
+    line: "About the Church the Apostles left us.",
     under: "She keeps what the Apostles taught and is shepherded by those they appointed and their successors.",
     from: "St. Clement of Rome, To the Corinthians 44",
     opens: "our study on the one Church",
-    ask: "The Church is Christ’s, and the apostles handed her on. Is “the apostles left us” right, or does it say too little?",
+    ask: "The Church is Christ’s, and the Apostles handed her on. Is “the Apostles left us” right, or does it say too little?",
   },
 ];
 
@@ -44,7 +55,7 @@ const ANSWER = `<div class="answer"><span class="box">Yes</span><span class="box
 
 const question = (q, i) => `
     <li class="q">
-      <p class="line"><strong>${i + 1}. Learn.</strong> ${esc(q.line)}</p>
+      <p class="line"><strong>${i + 1}.${i ? " Learn." : ""}</strong> ${esc(q.line)}</p>
       <p class="under">${esc(q.under)}</p>
       <p class="opens">From: ${esc(q.from)}. It opens ${esc(q.opens)}.</p>
       <p class="ask">${esc(q.ask)}</p>
@@ -63,30 +74,30 @@ body { background: none; }
 .k-title h1 { font-size: 19pt; line-height: 1.1; }
 .k-page .k-lede { grid-column: 2; margin: 1mm 0 0; max-width: none; font-size: 11pt; line-height: 1.35; }
 .three { margin: 0; padding: 0; list-style: none; border-block-start: 0.5mm solid #000000; }
-.q { break-inside: avoid; padding-block: 5mm 2.5mm; }
+.q { break-inside: avoid; padding-block: 3.6mm 1.6mm; }
 .k-page .q p { margin: 0; max-width: none; text-wrap: pretty; }
-.k-page .q .line { font-size: 15pt; line-height: 1.3; }
+.k-page .q .line { font-size: 14pt; line-height: 1.28; }
 .k-page strong { font-weight: 600; color: var(--k-ink); }
-.k-page .q .under { margin-block-start: 1.5mm; font-size: 11.5pt; line-height: 1.45; }
+.k-page .q .under { margin-block-start: 1.2mm; font-size: 11pt; line-height: 1.4; }
 .k-page .q .opens { margin-block-start: 1mm; font-size: 9.5pt; line-height: 1.4; color: var(--k-ink-3); }
-.k-page .q .ask { margin-block: 3mm 1mm; font-size: 11.5pt; line-height: 1.45; }
+.k-page .q .ask { margin-block: 2.2mm 0.6mm; font-size: 11pt; line-height: 1.4; }
 .k-page .q .ask:first-child { margin-block-start: 0; }
 .answer { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0 5mm; align-items: end; font-size: 11.5pt; line-height: 4.6mm; }
 .box { display: inline-flex; align-items: center; gap: 1.6mm; }
 .box::before { content: ""; width: 4.2mm; height: 4.2mm; border: 0.3mm solid #000000; }
-.rule { height: 7.6mm; border-block-end: 0.25mm solid #666666; }
+.rule { height: 7mm; border-block-end: 0.25mm solid #666666; }
 .rule.whole { grid-column: 1 / -1; }
 `;
 
 export function page() {
-  const missing = THREE.filter((q) => !q.under || !q.from || !q.opens);
+  const missing = [FIRST, ...THREE].filter((q) => !q.under || !q.from || !q.opens);
   if (missing.length) throw new Error(`no sentence yet under: ${missing.map((q) => q.line).join(" ")}`);
   const kit = fs.readFileSync(path.join(ROOT, "docs/brand/kit/artifact-template.html"), "utf8").match(/<style>([\s\S]*?)<\/style>/)[1];
   return `<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<title>Three lines on the Church</title>
+<title>The Church on our front page</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
@@ -96,12 +107,12 @@ export function page() {
 <main class="k-page">
   <header class="k-title">
     <span class="k-mark" role="img" aria-label="Purify"></span>
-    <h1>Three lines on the Church</h1>
-    <p class="k-lede">They will stand on Purify’s front page, one at a time, for people who are new to the Church. No one sees them before a priest’s word.</p>
+    <h1>The Church on our front page</h1>
+    <p class="k-lede">These words will stand on Purify’s front page, for people who are new to the Church. No one sees them before a priest’s word.</p>
   </header>
-  <ol class="three">${THREE.map(question).join("")}
+  <ol class="three">${[FIRST, ...THREE].map(question).join("")}
     <li class="q">
-      <p class="ask"><strong>4. The sentence under each line</strong> is ours, and rests on what is named below it. Are all three right? If not, what would you change?</p>
+      <p class="ask"><strong>5. The sentence under each line</strong> is ours. Are all four right? If not, what would you change?</p>
       ${ANSWER}
     </li>
   </ol>
