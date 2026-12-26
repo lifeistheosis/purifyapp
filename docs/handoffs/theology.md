@@ -1,6 +1,6 @@
 # Hand-over: Theology, 2026-12-26
 
-Two chats of Theology wait on him: the two prayers and the two chants (session_01VuYTwcQLFEwmvtHx5A9iKU), and the fasts of January (session_01VuYTwaTALkDZfRoD8cYXi7). Everything that could be made without his word is made, checked and on the branch. Notes 44 and 22 are drawn.
+Two chats of Theology wait on him: the two prayers and the two chants (session_01VuYTwcQLFEwmvtHx5A9iKU), and the fasts of January (session_01VuYTwaTALkDZfRoD8cYXi7). Everything that could be made without his word is made, checked and on the branch. Notes 44 and 22 are drawn, and the study on the Papacy is written again.
 
 ## Done, on the branch
 
@@ -11,6 +11,7 @@ Two chats of Theology wait on him: the two prayers and the two chants (session_0
 | The last days of the Nativity Fast lose their dates, which told an Old Calendar reader another month's | `lib/calendar/orthodox.ts`, 21 languages | 44309cc99 |
 | Note 44, a page for each day of the year: drawn, with its patch, pictures and reasons | `docs/plans/v2.1/day-pages/` | 73b9683f2 |
 | Note 22, the first side by side page, the Pope: drawn, with its patch, pictures, reasons, and one sheet of five questions for a priest | `docs/plans/v2.1/side-by-side/` | `92c56dd8` to `bd341c8d7`, and the one after it in that folder |
+| The study on the Papacy, written again from its sources: a patch, what each line stands on, and five questions for a priest, as a page of his and two sheets to print | `docs/plans/theology/papacy/` | `2e26ba89` and after, in that folder |
 | The two prayers for 2.1, and the same modern words over a reader's own departed and living | `docs/plans/v2.1/two-prayers.md` | 844118f4, 3f7acbb8, fd5ac8b9 |
 | Note 30: David, Joseph and James on the Sunday after the Nativity | `docs/plans/his-notes/30-sunday-after-nativity.md` | d9d713e0 |
 
@@ -19,6 +20,7 @@ Two chats of Theology wait on him: the two prayers and the two chants (session_0
 - **The fasts: his priest's answers on Sunday, December 27, and his own yes, typed in the fasts' chat, by December 28** (`asks/priest-fasts`). How they land: the folder's `README.md`, "How it lands". The apps need them in the build of December 29, the website before January 2 (question 3) and before Sunday, January 3 (the other two), when the Sunday letter prints both days. The other six questions change nothing until his priest speaks.
 - **Note 44: his yes, on his page, 04:43 UTC on December 26.** Built after December 29, once the priest has answered.
 - **Note 22, the Pope: a priest's word on the sheet, then his own yes, both in the Overseer's chat, which then starts the build** (`asks/side-by-side`; the questions as a page of his: https://claude.ai/artifact/WmdVeEzF7FmA77bJSbEJ7W). The words wait for both, however long it takes. What follows from each of the priest's answers: the folder's `README.md`, "If the priest says otherwise".
+- **The study on the Papacy: a priest's word on the sheet, then his own yes, both in the Overseer's chat, by December 28** (`asks/papacy-study`). Then it lands before 2.1's final build and goes up with the website: the folder's `README.md`, "How it lands". Without them it waits, and nothing breaks.
 - **The two prayers: his yes, typed in Theology's first chat, by December 28** (`asks/two-prayers`). A no to the modern English goes to the Overseer at once: 2.1's line "In every prayer" must change before the final build. What comes out then: `docs/editorial/modern-english/README.md`, the bullets of December 25 and 26.
 - **The two chants: one recording of each, by December 28** (`asks/chants`; his taps are kept by the listening page, in its collection `answers`). Then a short letter to each owner, for him to send; his recordings; and the chants, by `docs/plans/v2.1/chants-pre-lent/README.md` and `docs/chants/ADDING-A-CHANT.md`.
 - **Note 30 on the website:** the Overseer's push, at his "put it live" (`docs/plans/his-notes/30-for-main.patch`).
@@ -30,14 +32,16 @@ Two chats of Theology wait on him: the two prayers and the two chants (session_0
 
 ## Next, in this order
 
-1. **Note 22's build,** after the priest's word and his yes: "For the build" in its page. Before it goes live, `/theology/papacy` is mended (`docs/editorial-standards.md`, item 5, the note of December 26). Then the next pages from the same pattern, one by one: icons, the Bible and Tradition, the Creed.
+1. **Note 22's build,** after the priest's word and his yes: "For the build" in its page. Before it goes live, the mended study on the Papacy lands (`docs/plans/theology/papacy/`), and then the page may lead to it. Then the next pages from the same pattern, one by one: icons, the Bible and Tradition, the Creed.
 2. **Note 44's build,** at his yes: "For the build" in its page. It needs icons, with their rights, for eight great feasts.
-3. **From Saint Additions:** the saints of Great Lent's Sundays, by March 2027, made as note 30 was; and a line in St. John of Damascus for a priest (`docs/handoffs/saints.md`).
+3. **The other old studies, each read again as the Papacy was,** at his word: "The Annihilation of the Filioque" first, whose title is a verdict too. In St. Theodore's (`data/theology/theodore-the-studite-and-rome.json`) one line of ours is wrong: in St. Basil's Letter 214 the man he cannot reckon in communion is the one who received Rome's letter, not the one who sent it. The road of someone who comes from the Catholics leaves these studies out until they are mended (`lib/onboarding/week.ts`).
+4. **From Saint Additions:** the saints of Great Lent's Sundays, by March 2027, made as note 30 was; and a line in St. John of Damascus for a priest (`docs/handoffs/saints.md`).
 
 Until December 29 a drawing puts no app code or data on the branch (`docs/plans/v2.1/suggestions/notes/README.md`).
 
 ## What misleads
 
+- **A test server keeps a study's title and minutes from its start** (`lib/theology/topics.ts` reads them once), while the text changes at once. Start it again before a picture.
 - **Two more for his priest one day,** in no question of the page: fish on the Annunciation in Holy Week, where the Typikon allows less than we do; and fish on December 18 and 19, which the Greek lists end on the 17th.
 - **A made-up address answers 200 on the finished website** where a page streams, though the dev server says 404. `lib/seo/unknownAddress.ts` holds the true ones, and only `npm run build` and `npx next start` show it.
 - **An archive's copy may be a later printing under the same name:** Trent's catechism `catechismofcounc0000cath` is of 1962, the one of 1923 is `catechismofcounc0000jose`. The leaf with the year is read before a book is cited.

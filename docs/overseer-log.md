@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 08:08 · Ven · Typed here: "yes to keep plus", asked as the window, the button, and the letter to readers on December 30 and 31, with the picture of all three.
+- 08:11 · Overseer · The letter's switch is on in the code, with his words. The daily job can send it on December 30 and 31 alone (its own test, on the week's dates). Keep Plus goes back into the early website, so it is live before the letter.
 - 08:02 · Ven · Typed here: "yes to the privacy line". The privacy page's one new sentence, word for word, in English and German. It goes back into the early website if its second check has not begun, else up on the 29th.
 - 08:05 · Overseer · The privacy page promises to tell such a change in What's New. Compared with 2.0's page: two changes, and 2.1's news named neither (taps in our emails since December 20, and this one). Written in `docs/release/OWED.md`; Updates gives the news one line.
 - 07:55 · Ven · Typed here: "yes to the gift email". To the gift's box and the email's words, asked together. Built on December 30, with Admin; no email goes until he sends a gift himself.
