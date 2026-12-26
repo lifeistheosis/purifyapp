@@ -1,6 +1,6 @@
 # One Overseer, an Underseer for each section, and their chats
 
-**Where it stands:** the visualizer is his to use since 2026-12-25, with the six additions and before and after. Since 2026-12-26 his answers go to the Overseer by themselves. The system was switched on in the evening of the 25th: "yes to all". **Waiting for his yes:** a wide panel for a computer, and the February goal filled (`wide/`). The page's checks, on a made-up board: `checks/`.
+**Where it stands:** the visualizer is his to use since 2026-12-25, with the six additions and before and after. Since 2026-12-26 his answers go to the Overseer by themselves. The system was switched on in the evening of the 25th: "yes to all". The same night a computer got one wide panel, the February goal was filled, and each ask became one sentence (`wide/`). The page's checks, on a made-up board: `checks/`.
 
 ## His words, 2026-12-25
 
@@ -50,8 +50,8 @@ The page holds no data. It reads its own small store, and changes by itself as a
 |---|---|---|
 | `chats/<short name>` | `section`, `name` (2 to 4 words), `doing` (one short line), `step` (0 to 5 done), `state` (`working`, `needs`, `open`, `done`), `at`, `link`, `order` | The chat: when it starts, at each step, when it ends |
 | `sections/<id>` | `name`, `icon`, `holds`, `next`, `rules` (three short lines), `order` | Its Underseer |
-| `asks/<short name>` | `section`, `title`, `say`, `by` (a day, if it has one), `order`, and what stands below | Its Underseer. `answer` is his, `heard` is the Overseer's, which deletes the ask once it has acted |
-| `goals/<id>` | `name`, `when`, `day`, `parts` (`t`, `done`, `who`, `by`), `order` | The Overseer |
+| `asks/<short name>` | `section`, `title`, `say` (**one short sentence: what it is**), `more` (the rest), `by` (a day, if it has one), `order`, and what stands below | Its Underseer. `answer` is his, `heard` is the Overseer's, which deletes the ask once it has acted |
+| `goals/<id>` | `name`, `when`, `day`, `parts` (`t`, `say`, `done`, `who`, `by`), `order`; and `from`, `say`, `ways`, `days`, `daysSay`, `far`, `also` where they help (`wide/README.md`) | The Overseer |
 | `board/overseer` | `doing`, `state`, `at`, `link` | The Overseer |
 | `board/log` | `rows` (`at`, `section`, `say`), the newest 30 | Whoever finishes something |
 | `board/plan` | `used`, `at`, `starts` | He types `used` on the page |
@@ -72,7 +72,13 @@ No reader's name, no figure of money or accounts, no key.
 6. **Each chat's effort,** and "No word, 52 min" for one not heard from in 45 minutes.
 7. **Finished today,** in the line at the top.
 
-**How an ask carries them** (`asks/<short name>`, beside the fields above): `choices` (`["Yes", "No"]`, which shows as three, or two short names of his options), `look` (`before` and `after`, the ids `upload_asset` gives, with `w` and `h`; `after` alone when the thing is new), `link` with `linkSay`. Both pictures are the same screen at the same size, 780 by 1688 for a phone. His answer lands in `answer` (`say`, `note`, `at`, `sent`): **the Overseer reads `asks` each time it wakes**, writes `heard` on what is new, acts on it, then deletes it.
+**How an ask is written** (his word, 2026-12-26: "extremely simplified. No long text ... just simply say what it is. Probably one sentence"):
+
+- **`say` is one short sentence, about 15 words at most: what the thing is.** "It moves into the top bar, beside Save." Where nothing can be tapped, it also says where he answers.
+- **`more` holds the rest,** and opens only when he taps "More": what changed, "I recommend yes", the risk. A new line parts it. Nothing he needs is lost, and nothing long stands in his way. A long `say` is cut after its first sentence, and what follows goes under "More".
+- The `link` beside buttons only explains, so it waits under "More". Without buttons it is the way to answer, so it stands in sight; with neither, the page offers "Say it in the Overseer's chat".
+
+**How an ask carries the rest** (`asks/<short name>`, beside the fields above): `choices` (`["Yes", "No"]`, which shows as three, or two short names of his options), `look` (`before` and `after`, the ids `upload_asset` gives, with `w` and `h`; `after` alone when the thing is new), `link` with `linkSay`. Both pictures are the same screen at the same size, 780 by 1688 for a phone. His answer lands in `answer` (`say`, `note`, `at`, `sent`): **the Overseer reads `asks` each time it wakes**, writes `heard` on what is new, acts on it, then deletes it.
 
 Checked: every tap, drag, note and sheet on two phones and a computer; saved and taken back in the real viewer; the kit's check on six states at 360, 390, 412 and 1032 on every palette. Not seen on his own phone.
 
@@ -117,7 +123,7 @@ What was weak: five plain lists of one weight, half of it rules, the next job sa
 | Its other chats, and what comes after | Only when there are any |
 | Its own rules, folded | Rarely needed, one tap away |
 
-**How it is shown:** on a computer the agent he picked stays lit while the rest steps back, and a click on another agent opens that one without closing first. The Overseer's own panel has the day in three numbers and all nine sections. What is open stays true as reports come in, and never touches what he is typing. A new field, `after`, on a section says what comes after the job in hand.
+**How it is shown:** on a phone as a sheet from the foot, on a computer as one wide panel with the whole tree down its left side, so another agent is one click away (`wide/`). The Overseer's own panel has the day in three numbers and all nine sections. What is open stays true as reports come in, and never touches what he is typing. A new field, `after`, on a section says what comes after the job in hand.
 
 Checked: every kind of agent opened, answered, switched and closed on a phone and a computer; the page's earlier tests again; the kit's check on the panels at 360, 390, 412 and 1032 on every palette.
 
