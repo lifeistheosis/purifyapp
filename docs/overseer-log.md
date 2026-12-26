@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 02:06 · Updates · On the branch (1fa6553af): the tour with nothing darkened, its button beside "New", the invitation as one small line, and the top bar's name in the sans on every page. The word New is drawn again as the first of a row's small facts ("New · Feast April 25"), where it moves no name, and is on his page tonight.
 - 01:59 · Overseer · Admin's chat archived: its hand-over is read, and all its work is on the branch.
 - 01:58 · Ven · His page, of the red outline and the tour: "i like the new i just dont like how its placed and looks". The Overseer had read his first answer as no word at all, wrongly. Updates draws the word again, in a better place and look, and the rule in `.claude/rules/design.md` says so.
 - 01:57 · Overseer · More private figures taken out of thirteen documents: money, the last digits of two bank accounts, and counts of accounts. My sweep of 01:08 looked only for the push guard's own words and missed tables and sums. They stay in the public history, and in some code comments, until the repository is private. The guard should learn both shapes after 2.1.
