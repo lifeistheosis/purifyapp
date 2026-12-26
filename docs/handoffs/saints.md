@@ -32,6 +32,10 @@ Tried on the branch as it stood that night: types, lint, the unit suite, the app
 - **The share button of a saint's page**, drawn at his word and built as a patch: `docs/plans/saints/share-button/` (`asks/saint-share`). It leaves the middle of the page for the top bar. After 2.1.
 - The ten, with their icons and Hapgood's two short notes: **his yes, 2026-12-26**.
 
+## Seen, and not mended
+
+- In Arabic and Urdu, on a saint's page that opens on a picture (St. John Chrysostom), the name stands left and the title under it right: `components/saints/SaintHero.tsx` sets `dir="ltr"` on the heading itself. A `<bdi>` inside the heading would hold the letters and let the line follow the page. It was so before our work. It fits the next job, the words in every language.
+
 ## For others
 
 - **Theology:** on the Sundays of Great Lent the calendar's day names none of the saints kept that Sunday (St. Gregory Palamas, St. John of the Ladder, St. Mary of Egypt); only the season's label does (`lib/calendar/orthodox.ts`, `SUNDAYS_OF_LENT`).

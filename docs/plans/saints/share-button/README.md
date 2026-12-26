@@ -14,8 +14,11 @@ On a phone and in the apps, Share leaves the middle of the page and stands in th
 
 ## Why the top bar, and not the menu
 
-- **It is the bar the other pages have.** A council, a chant and a doctrine carry Share there today. A History page carries Share and Save, in that order, since he said of them that "they're just floating there" (his note 67 of build 80). With the change, a saint's bar has the same buttons as a History page's, each on the same pixel. So "the top bar should always stay consistent throughout the app" (2026-12-25) is better kept than before: the saint's page was the one with Share outside the bar.
+- **It is the bar the other pages have.** A council, a chant and a doctrine carry Share there today. A History page carries Share and Save, in that order, since he said of them that "they're just floating there" (his note 67 of build 80). With the change, a saint's bar has the same buttons as a History page's, each on the same pixel. So "the top bar should always stay consistent throughout the app" (2026-12-25) is better kept than before: of these five the saint's page was the one with Share outside the bar.
+- **Where Share is not in the bar, and stays as it is:** a prayer has Save, Share and About as words under "Begin", and Pray Together has Share beside its own button. A page with nothing to share, a list or Settings, has none.
 - **The menu is on the website alone.** In the apps this bar has none, so a reader there would have lost Share.
+
+![In the apps: a phone, a small phone scrolled, an iPad](apps.jpg)
 
 ![The bar of each kind of page](bars.jpg)
 
@@ -27,11 +30,13 @@ On the website on a small phone, the saint's name in the bar, which comes when t
 
 ## Checked
 
-- Seen at 320, 360, 390 and 820 wide and on a computer: at the top and scrolled, with an icon on its plate (St. Demetrius) and with a picture under the bar (St. John Chrysostom), in English and in Arabic. Nothing runs over.
+- **The app's own build** (Android's), with the ten saints and this change in it: it builds, and its walk passes on a saint's page (sections 8, 28 and 36), where it now asks that Share stand in the bar and nothing stand under the title.
+- In that build, the bar and the head on a phone, on an iPad (800 and 1032 wide) and in Arabic, on all 22 palettes and looks, by the project's own checker with its pixels: nothing fails.
+- On the website: 320, 360, 390 and 820 wide and a computer, at the top and scrolled, with an icon on its plate (St. Demetrius) and with a picture under the bar (St. John Chrysostom). Nothing runs over.
 - Tapped in a browser: Share gives the page's link, and Save saves, both from the bar.
 - Types and lint are right, and the 5,259 tests of the folders it touches pass.
 - The patch goes in on `4b3253d5a` alone, and together with the ten saints.
-- Not checked: a real phone, and the apps' own build with this change in it. The walk was changed and not run.
+- Not checked: a real phone, the iPhone's build, the website's build with this change, and the rest of the walk.
 
 ## To land it
 
