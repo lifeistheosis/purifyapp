@@ -6,6 +6,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { buildCsp } from "@/lib/security/headers";
+
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
 describe("the price before the sign-in on /pricing", () => {
@@ -23,5 +25,18 @@ describe("the price before the sign-in on /pricing", () => {
     expect(paywall).toMatch(/phase === "signed-out" && firstPlan\(tier === "pro" \? proOffers : plusOffers\)\) \{[\s\S]*?<ReadyBottom[\s\S]*?router\.push\("\/signin\?next=\/pricing"\);/);
     // With no plans to show (no key, a failed read), the sign-in foot as before.
     expect(paywall).toContain('bottom = <SignedOutFoot place="web" />;');
+  });
+
+  it("leaves a visitor the sign-in when the shop never answers, not the app stores alone", () => {
+    expect(paywall).toContain('setPhase((p) => (p !== "loading" ? p : readLocalSessionUser() ? "unavailable" : "signed-out"));');
+  });
+
+  it("asks only addresses that the pages' policy lists", () => {
+    const connect = buildCsp("n").split("; ").find((d) => d.startsWith("connect-src "));
+    const library = readFileSync(join(process.cwd(), "node_modules/@revenuecat/purchases-js/dist/Purchases.es.js"), "utf8");
+    for (const host of ["https://api.revenuecat.com", "https://e.revenue.cat"]) {
+      expect(library).toContain(`"${host}"`);
+      expect(connect).toContain(` ${host}`);
+    }
   });
 });

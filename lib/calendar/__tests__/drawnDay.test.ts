@@ -46,6 +46,13 @@ describe("the day the website draws the calendar for", () => {
     expect(read("app/globals.css")).toMatch(/html\[data-other-day\] \[data-calendar-drawn\] \{\s*visibility: hidden;/);
   });
 
+  it("leaves that reader the calendar's outline, never an empty page, until their own day is known", () => {
+    const client = read("components/calendar/CalendarClient.tsx");
+    expect(client).toMatch(/\{own \? null : \(\s*<div aria-hidden className="calendar-waits absolute inset-x-0 top-0">\s*<CalendarSkeleton \/>/);
+    // And no reader whose day it is ever sees the outline over it.
+    expect(read("app/globals.css")).toMatch(/html:not\(\[data-other-day\]\) \.calendar-waits \{\s*display: none;/);
+  });
+
   it("gives way to the reader's own day as soon as that is known", () => {
     const client = read("components/calendar/CalendarClient.tsx");
     expect(client).toContain("const today = useMemo(() => own ?? parseDayParam(drawn?.day ?? null), [own, drawn?.day]);");
