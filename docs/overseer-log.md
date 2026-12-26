@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 09:54 · Updates · The early website moves once more, to `f77c718b`: its full suite found one red test, which the push guard's own choice does not run. Three files, no change on a screen. Its checker so far: no true fault.
+- 09:58 · Overseer · The same tree here, and the front page's patch goes on it as it is. Every unit test runs on both together while the page's mend is made.
 - 09:51 · Ven · Typed in the Overseer's chat: "yes, put it back if it breaks". The question was: "If the live site breaks after this push, may I put today's version back right away?" So `7d9bcae92` goes back up at once if pages do not open, the apps cannot get what they need, or signing in or paying fails. A small fault in the look is not that: it is mended, with his yes.
 - 09:37 · The front page's checker · Not ready yet, one fault: on a big phone laid on its side (844 to 1023 wide and low) the picture stops 30 to 100 points short of the right edge. Suggestions mends it in the patch, and the checker looks again. Nothing else holds the page.
 - 09:34 · Suggestions · Done for now, and it rests until the front page needs a mend or his ten answers come. Every drawing tried together over the new front page: no clash, no type error. One question is kept for note 26's build (`docs/handoffs/suggestions.md`). Community's tags read again: none new.
