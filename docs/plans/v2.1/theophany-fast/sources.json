@@ -1,0 +1,489 @@
+{
+ "about": "Each Church's own words on the nine fasts, read on its own page. `en` is our translation. `differs` marks a Church that does otherwise.",
+ "read": "2026-12-26",
+ "sources": {
+  "oca": {
+   "short": "Orthodox Church in America",
+   "who": "Orthodox Church in America",
+   "what": "Fasting & Fast-Free Seasons of the Church",
+   "url": "https://www.oca.org/liturgics/outlines/fasting-fast-free-seasons-of-the-church"
+  },
+  "cyprus": {
+   "short": "Church of Cyprus",
+   "who": "Church of Cyprus",
+   "what": "The fasts of the church year 2026",
+   "url": "https://churchofcyprus.org.cy/events/%CE%BF%CE%B9-%CE%BD%CE%B7%CF%83%CF%84%CE%B5%CE%AF%CE%B5%CF%82-%CE%BA%CE%B1%CF%84%CE%AC-%CF%84%CE%BF-%CE%B5%CE%BA%CE%BA%CE%BB%CE%B7%CF%83%CE%B9%CE%B1%CF%83%CF%84%CE%B9%CE%BA%CF%8C-%CE%AD%CF%84%CE%BF"
+  },
+  "ilia": {
+   "short": "Church of Greece, Ilia",
+   "who": "Church of Greece, Metropolis of Ilia",
+   "what": "When and how we fast",
+   "url": "https://www.imilias.gr/pote-kai-pos-nisteyome"
+  },
+  "paraclete": {
+   "short": "Monastery of the Paraclete, Greece",
+   "who": "Church of Greece, Monastery of the Paraclete (Oropos)",
+   "what": "The fasts and relaxations of our Church, a table, on the site of the Monastery of Pantokrator",
+   "url": "https://www.impantokratoros.gr/nhsteia.el.aspx"
+  },
+  "bg202101": {
+   "short": "Bulgarian Patriarchate",
+   "who": "Bulgarian Patriarchate",
+   "what": "Church calendar, January 2021",
+   "url": "https://bg-patriarshia.bg/calendar/2021-1"
+  },
+  "bg202301": {
+   "short": "Bulgarian Patriarchate",
+   "who": "Bulgarian Patriarchate",
+   "what": "Church calendar, January 2023",
+   "url": "https://bg-patriarshia.bg/calendar/2023-1"
+  },
+  "bg202302": {
+   "short": "Bulgarian Patriarchate",
+   "who": "Bulgarian Patriarchate",
+   "what": "Church calendar, February 2023",
+   "url": "https://bg-patriarshia.bg/calendar/2023-2"
+  },
+  "bg202508": {
+   "short": "Bulgarian Patriarchate",
+   "who": "Bulgarian Patriarchate",
+   "what": "Church calendar, August 2025",
+   "url": "https://bg-patriarshia.bg/calendar/2025-8"
+  },
+  "bg202511": {
+   "short": "Bulgarian Patriarchate",
+   "who": "Bulgarian Patriarchate",
+   "what": "Church calendar, November 2025",
+   "url": "https://bg-patriarshia.bg/calendar/2025-11"
+  },
+  "bg202609": {
+   "short": "Bulgarian Patriarchate",
+   "who": "Bulgarian Patriarchate",
+   "what": "Church calendar, September 2026",
+   "url": "https://bg-patriarshia.bg/calendar/2026-9"
+  },
+  "ro2027": {
+   "short": "Romanian Church",
+   "who": "Romanian Orthodox Church, Archdiocese of Iași",
+   "what": "Orthodox calendar, January 2027",
+   "url": "https://doxologia.ro/calendar-ortodox/202701"
+  },
+  "harti": {
+   "short": "Romanian Church",
+   "who": "Romanian Orthodox Church, Archdiocese of Iași",
+   "what": "What we eat on the days marked harți",
+   "url": "https://doxologia.ro/ce-mancam-zilele-cu-harti-din-calendar"
+  },
+  "typ33": {
+   "short": "Russian Typikon",
+   "who": "Russian Orthodox Church, Typikon (Moscow, 2002)",
+   "what": "Chapter 33",
+   "url": "https://azbyka.ru/otechnik/Pravoslavnoe_Bogosluzhenie/tipikon/33"
+  },
+  "typ48": {
+   "short": "Russian Typikon",
+   "who": "Russian Orthodox Church, Typikon (Moscow, 2002)",
+   "what": "Chapter 48, the months",
+   "url": "https://azbyka.ru/otechnik/Pravoslavnoe_Bogosluzhenie/tipikon/48"
+  },
+  "typ49": {
+   "short": "Russian Typikon",
+   "who": "Russian Orthodox Church, Typikon (Moscow, 2002)",
+   "what": "Chapter 49, the Triodion",
+   "url": "https://azbyka.ru/otechnik/Pravoslavnoe_Bogosluzhenie/tipikon/49"
+  },
+  "azbyka": {
+   "short": "A Russian Orthodox portal",
+   "who": "Azbyka (a Russian Orthodox portal)",
+   "what": "Fasts and meals",
+   "url": "https://azbyka.ru/days/p-kalendar-postov-i-trapez"
+  },
+  "serbam": {
+   "short": "Serbian Diocese of Eastern America",
+   "who": "Serbian Orthodox Diocese of Eastern America",
+   "what": "The Elevation of the Cross",
+   "url": "https://serborth.org/news_190927_1"
+  },
+  "rts": {
+   "short": "Serbian television",
+   "who": "Radio Television of Serbia",
+   "what": "Theophany and its customs",
+   "url": "https://www.rts.rs/vesti/drustvo/4670375/bogojavljenje-praznik-obicaji.html"
+  },
+  "sr2022": {
+   "short": "a Serbian calendar",
+   "who": "A Serbian church calendar (a publisher's, not the Patriarchate's)",
+   "what": "January 2022",
+   "url": "https://pravoslavno.rs/kalendar/2022/01"
+  }
+ },
+ "quotes": [
+  {
+   "q": 1,
+   "s": "oca",
+   "say": "The Eve of Theophany - January 5"
+  },
+  {
+   "q": 1,
+   "s": "oca",
+   "say": "a strict fast is observed, in which no meat, eggs, dairy products, fish, wine or oil are to be eaten"
+  },
+  {
+   "q": 1,
+   "s": "cyprus",
+   "say": "Μονοήμερες αυστηρές Νηστείες (χωρίς κατάλυση οίνου και ελαίου):",
+   "en": "One-day strict fasts (without wine and oil):"
+  },
+  {
+   "q": 1,
+   "s": "cyprus",
+   "say": "Παραμονή των Θεοφανείων (Δευτέρα, 5 Ιανουαρίου 2026).",
+   "en": "The Eve of Theophany (Monday, January 5, 2026)."
+  },
+  {
+   "q": 1,
+   "s": "ilia",
+   "say": "Την νηστεύουμε αυστηρά, με ξηροφαγία, και μόνο άν πέσει Σάββατο ή Κυριακή καταλύουμε λάδι.",
+   "en": "We fast it strictly, with dry food, and only if it falls on a Saturday or Sunday do we take oil."
+  },
+  {
+   "q": 1,
+   "s": "bg202101",
+   "say": "Строг пост",
+   "en": "Strict fast"
+  },
+  {
+   "q": 1,
+   "s": "ro2027",
+   "say": "(Post)",
+   "en": "(Fast)"
+  },
+  {
+   "q": 1,
+   "s": "sr2022",
+   "say": "пост",
+   "en": "fast"
+  },
+  {
+   "q": 1,
+   "s": "typ48",
+   "say": "ядим с древяномаслием, испиваем же и вина. Сыра же и подобных ему, рыб никакоже дерзнем ясти",
+   "en": "we eat with olive oil, and we drink wine; cheese and the like, and fish, we in no way dare to eat",
+   "differs": true
+  },
+  {
+   "q": 1,
+   "s": "azbyka",
+   "say": "В Рождественский и Крещенский сочельники и в праздники Воздвижения Креста Господня и Усекновения главы Иоанна Предтечи разрешается пища с растительным маслом.",
+   "en": "On the eves of the Nativity and of Theophany, and on the feasts of the Exaltation of the Cross and the Beheading of John the Forerunner, food with vegetable oil is allowed.",
+   "differs": true
+  },
+  {
+   "q": 2,
+   "s": "typ33",
+   "say": "аще случится Христова Рождества праздник, и святых Богоявлений, в среду, или пяток, разрешаем на сыр и яица: миряне же на мясо.",
+   "en": "if the feast of Christ's Nativity, or of the holy Theophany, falls on a Wednesday or Friday, we allow cheese and eggs; and laymen, meat."
+  },
+  {
+   "q": 2,
+   "s": "ro2027",
+   "say": "(Harți)",
+   "en": "(Harți: no fast)"
+  },
+  {
+   "q": 2,
+   "s": "harti",
+   "say": "pentru a însemna zilele de dezlegare sau suspendare a totală a postului",
+   "en": "to mark the days when the fast is released, or wholly suspended"
+  },
+  {
+   "q": 2,
+   "s": "bg202101",
+   "say": "Блажи се",
+   "en": "Non-fasting food is eaten"
+  },
+  {
+   "q": 2,
+   "s": "bg202301",
+   "say": "Блажи се",
+   "en": "Non-fasting food is eaten"
+  },
+  {
+   "q": 2,
+   "s": "paraclete",
+   "say": "Τα Άγια Θεοφάνεια Εις πάντα",
+   "en": "Holy Theophany: all foods"
+  },
+  {
+   "q": 2,
+   "s": "azbyka",
+   "say": "По церковному Уставу, в праздники Рождества Христова и Богоявления, случившиеся в среду и пятницу, поста нет.",
+   "en": "By the Church's rule, on the feasts of Christ's Nativity and of Theophany that fall on a Wednesday or Friday, there is no fast."
+  },
+  {
+   "q": 2,
+   "s": "rts",
+   "say": "Без обзира на то у који дан падне, на Богојављење се никада не пости.",
+   "en": "Whatever day it falls on, one never fasts on Theophany."
+  },
+  {
+   "q": 2,
+   "s": "oca",
+   "say": "Afterfeast of the Nativity of Christ to Theophany Eve - Dec. 25 through Jan. 4",
+   "silent": true
+  },
+  {
+   "q": 3,
+   "s": "oca",
+   "say": "But from the 20th of December until the 25th, even if it be Saturday or Sunday, we do not allow fish."
+  },
+  {
+   "q": 3,
+   "s": "typ48",
+   "say": "От 20-го же числа, даже до 25, аще и суббота и неделя случится, не разрешаем на рыбы.",
+   "en": "From the 20th until the 25th, even if it be a Saturday or a Sunday, we do not allow fish."
+  },
+  {
+   "q": 3,
+   "s": "ilia",
+   "say": "Από 18 έως 23 Δεκεμβρίου κατάλυσις ελαίου, εκτός Τετάρτης και Παρασκευής.",
+   "en": "From December 18 to 23, oil, except Wednesday and Friday."
+  },
+  {
+   "q": 3,
+   "s": "cyprus",
+   "say": "έως την Πέμπτη, 17 Δεκεμβρίου 2026. Σε αυτή την περίοδο επιτρέπεται το ψάρι εκτός Τετάρτης και Παρασκευής.",
+   "en": "until Thursday, December 17, 2026. In this time fish is allowed, except Wednesday and Friday."
+  },
+  {
+   "q": 4,
+   "s": "oca",
+   "say": "In the week before Lent, meat is forbidden, but eggs, cheese and other dairy products (as well as fish) may be eaten on all days, including Wednesday and Friday."
+  },
+  {
+   "q": 4,
+   "s": "cyprus",
+   "say": "επιτρέπονται όλες οι τροφές εκτός κρέατος.",
+   "en": "all foods are allowed except meat."
+  },
+  {
+   "q": 4,
+   "s": "ilia",
+   "say": "απαγορεύεται η κρεοφαγία και επιτρέπεται – όλες τις ημέρες – η κατάλυση ψαριών, αυγών και όλων των γαλακτοκομικών προϊόντων.",
+   "en": "meat is forbidden, and fish, eggs and all dairy foods are allowed on every day."
+  },
+  {
+   "q": 4,
+   "s": "bg202302",
+   "say": "Блажи се риба и млечни храни",
+   "en": "Fish and dairy foods are eaten"
+  },
+  {
+   "q": 4,
+   "s": "typ33",
+   "say": "В седмицу же сырную, разрешают монаси и мирстии на сыр и яица. В среду же и пяток, в девятый час, единою днем.",
+   "en": "In Cheesefare Week monks and laymen are allowed cheese and eggs; on Wednesday and Friday, at the ninth hour, once in the day.",
+   "differs": true
+  },
+  {
+   "q": 5,
+   "s": "oca",
+   "say": "they may use wine but not oil; for on this one Saturday, alone among Saturdays of the year, olive oil is not permitted"
+  },
+  {
+   "q": 5,
+   "s": "typ49",
+   "say": "по единому укруху хлеба",
+   "en": "a piece of bread each"
+  },
+  {
+   "q": 5,
+   "s": "typ49",
+   "say": "по 6 смоквей, или фиников, и по единой мерней чаши вина",
+   "en": "6 figs or dates each, and one measured cup of wine each"
+  },
+  {
+   "q": 5,
+   "s": "cyprus",
+   "say": "Το Μεγάλο Σάββατο τηρείται αυστηρή νηστεία (δεν καταλύεται οίνος και έλαιο).",
+   "en": "On Great Saturday a strict fast is kept (no wine and oil).",
+   "differs": true
+  },
+  {
+   "q": 5,
+   "s": "ilia",
+   "say": "Το Μεγάλο Σάββατο , το μοναδικό Σάββατο του έτους που νηστεύουμε, είναι ημέρα αυστηρής νηστείας.",
+   "en": "Great Saturday, the only Saturday of the year that we fast, is a day of strict fast."
+  },
+  {
+   "q": 6,
+   "s": "cyprus",
+   "say": "Μονοήμερες αυστηρές Νηστείες (χωρίς κατάλυση οίνου και ελαίου):",
+   "en": "One-day strict fasts (without wine and oil):"
+  },
+  {
+   "q": 6,
+   "s": "oca",
+   "say": "certain other days, including the Eve of Theophany, the Beheading of St. John the Baptist, and the Elevation of the Cross"
+  },
+  {
+   "q": 6,
+   "s": "cyprus",
+   "say": "Αποτομή της Κεφαλής του Τιμίου Προδρόμου (Σάββατο, 29 Αυγούστου 2026). Φέτος, επειδή πέφτει Σάββατο, γίνεται κατάλυσις οίνου και ελαίου .",
+   "en": "The Beheading of the honourable Forerunner (Saturday, August 29, 2026). This year, since it falls on a Saturday, wine and oil are allowed."
+  },
+  {
+   "q": 6,
+   "s": "ilia",
+   "say": "Νηστεύουμε με ξηροφαγία , εκτός κι αν πέσει Σάββατο ή Κυριακή όπότε καταλύουμε οίνο και έλαιο.",
+   "en": "We fast with dry food, unless it falls on a Saturday or Sunday, when we take wine and oil."
+  },
+  {
+   "q": 6,
+   "s": "oca",
+   "say": "The Beheading of St. John the Baptist - August 29"
+  },
+  {
+   "q": 6,
+   "s": "oca",
+   "say": "this means that a strict fast is observed"
+  },
+  {
+   "q": 6,
+   "s": "bg202508",
+   "say": "Строг пост",
+   "en": "Strict fast"
+  },
+  {
+   "q": 6,
+   "s": "typ33",
+   "say": "На Воздвижение Честнаго Креста, и на усекновение Предтечи не ядим рыбы, но елей и вино пием",
+   "en": "On the Exaltation of the honourable Cross, and on the Beheading of the Forerunner, we eat no fish, but take oil and wine",
+   "differs": true
+  },
+  {
+   "q": 7,
+   "s": "typ33",
+   "say": "Аще ли случится Рождество Богородицы, или Сретение, или Успение, в среду, и пяток, разрешаем на рыбу и вино.",
+   "en": "If the Nativity of the Theotokos, or the Meeting, or the Dormition falls on a Wednesday or Friday, we allow fish and wine."
+  },
+  {
+   "q": 7,
+   "s": "typ33",
+   "say": "Праздник же Преображения и Введения, в кой день ни случится, разрешаем на рыбу и вино",
+   "en": "The feast of the Transfiguration and of the Entry, on whatever day it falls, we allow fish and wine"
+  },
+  {
+   "q": 7,
+   "s": "typ33",
+   "say": "Рождество и святых апостол Петра и Павла, и возлюбленнаго Иоанна Богослова, аще случится в среду и пяток, ядим рыбу, и пием вино",
+   "en": "(the Forerunner's) Nativity, and the holy apostles Peter and Paul, and the beloved John the Theologian, if it falls on a Wednesday or Friday, we eat fish, and drink wine"
+  },
+  {
+   "q": 7,
+   "s": "ilia",
+   "say": "Κατάλυση ιχθύος έχουμε τις παρακάτω εορτές, όταν αυτές συμπίπτουν κατά την Τετάρτη ή την Παρασκευή:",
+   "en": "Fish is allowed on the feasts below, when they fall on a Wednesday or Friday:"
+  },
+  {
+   "q": 7,
+   "s": "paraclete",
+   "say": "Κοίµησις της Θεοτόκου",
+   "en": "Dormition of the Theotokos (fish)"
+  },
+  {
+   "q": 7,
+   "s": "azbyka",
+   "say": "случившиеся в среду и пятницу, а также в период от Пасхи до Троицы в среду и пятницу разрешается рыба.",
+   "en": "falling on a Wednesday or Friday, and on Wednesdays and Fridays from Pascha to Trinity, fish is allowed."
+  },
+  {
+   "q": 7,
+   "s": "bg202508",
+   "say": "Разрешава се риба",
+   "en": "Fish is allowed"
+  },
+  {
+   "q": 7,
+   "s": "bg202511",
+   "say": "Разрешава се риба",
+   "en": "Fish is allowed"
+  },
+  {
+   "q": 7,
+   "s": "oca",
+   "say": "If it be a Saint who has a Vigil on Wednesday or Friday, or the Saint whose temple it is, we allow oil and wine and fish"
+  },
+  {
+   "q": 8,
+   "s": "cyprus",
+   "say": "Μονοήμερες αυστηρές Νηστείες (χωρίς κατάλυση οίνου και ελαίου):",
+   "en": "One-day strict fasts (without wine and oil):"
+  },
+  {
+   "q": 8,
+   "s": "oca",
+   "say": "certain other days, including the Eve of Theophany, the Beheading of St. John the Baptist, and the Elevation of the Cross"
+  },
+  {
+   "q": 8,
+   "s": "serbam",
+   "say": "the day has been declared a strict fast (without wine or oil), unless it falls on a Saturday or Sunday"
+  },
+  {
+   "q": 8,
+   "s": "cyprus",
+   "say": "Ύψωσις του Τιμίου Σταυρού (Δευτέρα, 14 Σεπτεμβρίου 2026).",
+   "en": "The Exaltation of the honourable Cross (Monday, September 14, 2026)."
+  },
+  {
+   "q": 8,
+   "s": "oca",
+   "say": "The Elevation of the Cross - September 14"
+  },
+  {
+   "q": 8,
+   "s": "bg202609",
+   "say": "Строг пост",
+   "en": "Strict fast"
+  },
+  {
+   "q": 8,
+   "s": "ilia",
+   "say": "Η νηστεία της Υψώσεως του Τιμίου Σταυρού (14 Σεπτεμβρίου)",
+   "en": "The fast of the Exaltation of the honourable Cross (September 14)"
+  },
+  {
+   "q": 8,
+   "s": "typ33",
+   "say": "На Воздвижение Честнаго Креста, и на усекновение Предтечи не ядим рыбы, но елей и вино пием",
+   "en": "On the Exaltation of the honourable Cross, and on the Beheading of the Forerunner, we eat no fish, but take oil and wine",
+   "differs": true
+  },
+  {
+   "q": 9,
+   "s": "cyprus",
+   "say": "Μονοήμερες αυστηρές Νηστείες (χωρίς κατάλυση οίνου και ελαίου):",
+   "en": "One-day strict fasts (without wine and oil):"
+  },
+  {
+   "q": 9,
+   "s": "cyprus",
+   "say": "Παραμονή των Χριστουγέννων (Πέμπτη, 24 Δεκεμβρίου 2026).",
+   "en": "The Eve of Christmas (Thursday, December 24, 2026)."
+  },
+  {
+   "q": 9,
+   "s": "ilia",
+   "say": "Την Παραμονή των Χριστουγέννων 24ην Δεκεμβρίου δεν καταλύομεν έλαιον και οίνον εκτός αν τύχη Σάββατο ή Κυριακή.",
+   "en": "On the Eve of Christmas, December 24, we take no oil and wine, unless it falls on a Saturday or Sunday."
+  },
+  {
+   "q": 9,
+   "s": "typ48",
+   "say": "рыбы же не ядим, но со древяномаслием",
+   "en": "we eat no fish, but with olive oil",
+   "differs": true
+  }
+ ]
+}
