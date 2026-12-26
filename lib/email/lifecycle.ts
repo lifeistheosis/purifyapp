@@ -555,7 +555,7 @@ export async function runLifecycle(admin: SupabaseClient, now: Date = new Date()
   bulkLeft = Math.max(0, bulkLeft - retention.spent);
   errors.push(...retention.report.errors);
 
-  // The free week is ending: told once, two days before, to the readers who used it. Off until his yes to its design.
+  // The free week is ending: told once, two days before, to the readers who used it. On at his yes of 2026-12-26.
   const keepPlus = await runKeepPlus(admin, now, { bulkLeft });
   bulkLeft = Math.max(0, bulkLeft - keepPlus.counts.sent - keepPlus.counts.failed);
   errors.push(...keepPlus.errors);
