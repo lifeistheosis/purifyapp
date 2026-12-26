@@ -100,6 +100,17 @@ describe("the error screen, which React may draw and throw away before one stand
     expect(drawn(gone())).toContain("error.h1");
   });
 
+  it("is the wall with no signal, where loading again would trade the page for the browser's own \"no internet\"", () => {
+    // Found on a built website, 2026-12-26: a verse held in flight mode, Image tapped, and the chapter was gone. The
+    // wall's Try again gives it back.
+    page({ signal: false });
+    expect(drawn(gone())).toContain("error.h1");
+    expect(reloadMends(gone())).toBe(false);
+    // The signal back, the same page and the same part.
+    Object.assign(navigator, { onLine: true });
+    expect(reloadMends(gone())).toBe(true);
+  });
+
   it("loads the page again once it stands, and says so if no page has come", () => {
     const screen = read("app/error.tsx");
     expect(screen).toContain("useState(() => reloadMends(error))");
@@ -131,6 +142,18 @@ describe("loading the page again", () => {
     expect(reloadMends(gone())).toBe(true);
   });
 
+  it("goes on once it is on its way, though the signal goes meanwhile", () => {
+    page();
+    reloadForStalePart();
+    Object.assign(navigator, { onLine: false });
+    expect(reloadMends(gone())).toBe(true);
+  });
+
+  it("needs no signal in the apps, which carry their pages with them", () => {
+    page({ signal: false, app: true });
+    expect(reloadMends(gone())).toBe(true);
+  });
+
   it("happens once where the tab can keep nothing, by asking what brought the page", () => {
     for (const store of ["full", "refused"] as const) {
       page({ store });
@@ -139,6 +162,17 @@ describe("loading the page again", () => {
       expect(reload, store).toHaveBeenCalledTimes(1);
       page({ store, broughtBy: "reload" });
       expect(reloadMends(gone()), store).toBe(false);
+    }
+  });
+
+  it("happens once there on a slow phone too, where a moment passes between two looks at the clock", () => {
+    // Found on a built website, 2026-12-26: of 24 taps 14 loaded the page more than once, five times at most.
+    for (const store of ["full", "refused"] as const) {
+      page({ store, broughtBy: "reload" });
+      let now = 1_000_000;
+      const clock = vi.spyOn(Date, "now").mockImplementation(() => now++);
+      expect(reloadMends(gone()), store).toBe(false);
+      clock.mockRestore();
     }
   });
 });

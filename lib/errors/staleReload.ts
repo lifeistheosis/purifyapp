@@ -64,10 +64,20 @@ function lastReload(): number | null {
  */
 export function reloadMends(error: unknown): boolean {
   if (typeof window === "undefined" || !isStaleBuildError(error)) return false;
+  const app = isNativeClient();
   // The apps carry one build each and cannot mix two: there the same words are
   // a fault of our own, shown and reported at once, never hidden by a reload.
-  if (isMixedBuildError(error) && isNativeClient()) return false;
-  return leaving() || mayReload(Date.now(), lastReload());
+  if (app && isMixedBuildError(error)) return false;
+  if (leaving()) return true;
+  // With no signal nothing brings the part, and the page would go for the
+  // browser's own "no internet". The error screen stands instead, and its Try
+  // again gives the page back. An app carries its pages and needs no signal.
+  if (!app && window.navigator?.onLine === false) return false;
+  // The clock is read last. Where the tab keeps nothing lastReload() answers
+  // with the clock itself, and read before it, it was a moment behind: a clock
+  // set back, which lets the page be loaded again.
+  const last = lastReload();
+  return mayReload(Date.now(), last);
 }
 
 /**

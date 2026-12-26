@@ -7,7 +7,7 @@ In 2.1 since 2026-12-25. The website gets it on the next push to `main`, the app
 - **An observer's margin** (`lib/ui/rootMargin.ts`). A margin built from a measured height goes through one helper, which always gives a value the browser takes, never "--12px" or "-NaNpx". Every place that measures uses it, and a test refuses one written by hand.
 - **Page switches** (`lib/ui/viewTransition.ts`). No transition starts while the page is in the background, and each of a transition's promises is caught.
 - **A part of the website's code that did not come**, after a silent drop or on a weak signal (`lib/errors/staleBuild.ts`, `staleReload.ts`, `exported.ts`, `partIsHere.ts`):
-  - the error screen loads the page again, once in a minute, and shows the wall only if the same part fails again;
+  - the error screen loads the page again, once in a minute, and shows the wall only if the same part fails again, or on the website with no signal, where the page would go for the browser's own "no internet" (the wall's Try again gives it back);
   - a part a tap asked for outside a drawing loads the page again too, but never with no signal, never while a field holds words, and never for a part the page asked for by itself. Then the page stays as it is and the failure is reported;
   - a part that lacks its export is a missing part, not React's error #130;
   - a window that opens by itself (a release's tour, a priest's welcome, Keep Plus) has its code first and is kept as shown only then. A failure in one takes only the window, never the page.
@@ -43,6 +43,7 @@ The new tests in `lib/errors/__tests__/`, `rootMargin.test.ts` and `observerMarg
 
 `wall-for-main.patch` is finding 1's mend and nothing else, made on main `c7999b53c`: `app/error.tsx` as it stands on this branch, the forty lines of `lib/errors/staleReload.ts` it needs, and their tests. The push of 2.1 changes every part of the site, so with this live first, a page open that day loads itself again instead of showing the wall.
 
+- **Mended after its first check, 2026-12-26.** With no signal the wall stands, as it does today, and the page is not lost. Where the tab keeps nothing, the clock is read last, so once is once on a slow phone too. Each has a test that fails on the patch as it was first checked; nothing else of it changed.
 - **On main as it is:** the walk below shows the wall and no reload, and the drawing test fails at "the second".
 - **On main plus the patch,** built the same way: a tap on a part that is gone loads the page again, once, and it comes back whole; gone again within the minute, the wall, reported once, and no loop. Eight pages read well down stand. Every test in `lib/errors` and `lib/ui` passes, the website builds, lint is clean.
 - **Left for 2.1:** a part that a finger's touch fetches ahead of the tap is still told to the errors list, though the page mends itself.

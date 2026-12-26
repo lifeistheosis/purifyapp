@@ -82,14 +82,15 @@ index c1d8d9ad..f7046920 100644
  
 diff --git a/lib/errors/__tests__/staleReload.test.ts b/lib/errors/__tests__/staleReload.test.ts
 new file mode 100644
-index 00000000..6383d35e
+index 00000000..f82584be
 --- /dev/null
 +++ b/lib/errors/__tests__/staleReload.test.ts
-@@ -0,0 +1,125 @@
+@@ -0,0 +1,158 @@
 +// When a page is loaded again for a part of the website's code that did not
 +// come (lib/errors/staleReload.ts). What a reader would notice if this broke:
-+// "We hit a wall." where the page would have come back whole, or a page that
-+// loads itself without end.
++// "We hit a wall." where the page would have come back whole, a page that loads
++// itself without end, or the page they are reading gone for the browser's "no
++// internet".
 +
 +import fs from "node:fs";
 +import path from "node:path";
@@ -108,6 +109,8 @@ index 00000000..6383d35e
 +const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 +
 +type Page = {
++  /** Whether there is a signal. */
++  signal?: boolean;
 +  /** Where the tab keeps things: as it should, full, or refused. */
 +  store?: "whole" | "full" | "refused";
 +  /** What brought the page. */
@@ -117,8 +120,8 @@ index 00000000..6383d35e
 +const kept = new Map<string, string>();
 +const reload = vi.fn();
 +
-+/** A page: what the tab keeps, and what brought it. */
-+function page({ store = "whole", broughtBy = "navigate" }: Page = {}) {
++/** A page: its signal, what the tab keeps, and what brought it. */
++function page({ signal = true, store = "whole", broughtBy = "navigate" }: Page = {}) {
 +  __resetStaleReload();
 +  kept.clear();
 +  reload.mockClear();
@@ -133,6 +136,7 @@ index 00000000..6383d35e
 +  vi.stubGlobal("window", {
 +    location: { pathname: "/saints", reload },
 +    performance: { getEntriesByType: () => [{ type: broughtBy }] },
++    navigator: { onLine: signal },
 +    get sessionStorage() {
 +      if (store === "refused") throw new DOMException("refused", "SecurityError");
 +      return sessionStorage;
@@ -170,6 +174,17 @@ index 00000000..6383d35e
 +    expect(drawn(gone())).toContain("error.h1");
 +  });
 +
++  it("is the wall with no signal, where loading again would trade the page for the browser's own \"no internet\"", () => {
++    // Found on a built website, 2026-12-26: a verse held in flight mode, Image tapped, and the chapter was gone. The
++    // wall's Try again gives it back.
++    page({ signal: false });
++    expect(drawn(gone())).toContain("error.h1");
++    expect(reloadMends(gone())).toBe(false);
++    // The signal back, the same page and the same part.
++    Object.assign(window.navigator, { onLine: true });
++    expect(reloadMends(gone())).toBe(true);
++  });
++
 +  it("loads the page again once it stands, and says so if no page has come", () => {
 +    const screen = read("app/error.tsx");
 +    expect(screen).toContain("useState(() => reloadMends(error))");
@@ -200,6 +215,13 @@ index 00000000..6383d35e
 +    expect(reloadMends(gone())).toBe(true);
 +  });
 +
++  it("goes on once it is on its way, though the signal goes meanwhile", () => {
++    page();
++    reloadForStalePart();
++    Object.assign(window.navigator, { onLine: false });
++    expect(reloadMends(gone())).toBe(true);
++  });
++
 +  it("happens once where the tab can keep nothing, by asking what brought the page", () => {
 +    for (const store of ["full", "refused"] as const) {
 +      page({ store });
@@ -210,13 +232,24 @@ index 00000000..6383d35e
 +      expect(reloadMends(gone()), store).toBe(false);
 +    }
 +  });
++
++  it("happens once there on a slow phone too, where a moment passes between two looks at the clock", () => {
++    // Found on a built website, 2026-12-26: of 24 taps 14 loaded the page more than once, five times at most.
++    for (const store of ["full", "refused"] as const) {
++      page({ store, broughtBy: "reload" });
++      let now = 1_000_000;
++      const clock = vi.spyOn(Date, "now").mockImplementation(() => now++);
++      expect(reloadMends(gone()), store).toBe(false);
++      clock.mockRestore();
++    }
++  });
 +});
 diff --git a/lib/errors/staleReload.ts b/lib/errors/staleReload.ts
 new file mode 100644
-index 00000000..cb6ef299
+index 00000000..30e4c0d3
 --- /dev/null
 +++ b/lib/errors/staleReload.ts
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,86 @@
 +// The window side of lib/errors/staleBuild.ts: load the page again for a part
 +// of the website's code that did not come, once a minute at most for the same
 +// page. Used by the error screen (app/error.tsx).
@@ -275,7 +308,16 @@ index 00000000..cb6ef299
 + */
 +export function reloadMends(error: unknown): boolean {
 +  if (typeof window === "undefined" || !isStaleBuildError(error)) return false;
-+  return leaving() || mayReload(Date.now(), lastReload());
++  if (leaving()) return true;
++  // With no signal nothing brings the part, and the page would go for the
++  // browser's own "no internet". The error screen stands instead, and its Try
++  // again gives the page back.
++  if (window.navigator?.onLine === false) return false;
++  // The clock is read last. Where the tab keeps nothing lastReload() answers
++  // with the clock itself, and read before it, it was a moment behind: a clock
++  // set back, which lets the page be loaded again.
++  const last = lastReload();
++  return mayReload(Date.now(), last);
 +}
 +
 +/** Loads the page again for a part that did not come, once, and keeps when. Never from a drawing. */
