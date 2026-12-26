@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 01:37 · Saint Additions · Done: the share button proved in Android's own build, on every palette and in Arabic (f2c55c25d); the hand-over is `docs/handoffs/saints.md`. Its chat ends, and a fresh one is on (session_01VuYTwcU3jjCtP1gfKVUV4Y): the app's own words in every language, for 2.1, by December 28.
+- 01:37 · Updates · 2.1's outline, its tour and the tour's button are drawn again and on his page: no word New, nothing darkened, one bar with Skip and Next where the tabs stand. The code follows once its tests are right. The invitation is still one of the points there: asked for as a smaller line at 01:32.
 - 01:34 · Commentaries · A chapter's end drawn again (6492bb6ce): no light, John 2 without a box, and the prayer rope's and a rule's end in the same finish. On his page, one yes for all three; the two prayers' ends can go into 2.1 if it comes by December 28 (`docs/plans/chapter-end/finish-2.1.patch`). To Updates, from it: the inner pages' top bar still names some pages in the serif. Its other find, a failing `faintText.test.ts`, passes on the branch since aa5c92c0b.
 - 01:32 · Posts · Done: six story cards on his page, the hand-over pushed (bd5eb5a89). To Updates, from it: the invitation leaves the six points of 2.1's news page and stands among the smaller lines, asked of him with the redrawn page. The two cards that left are kept whole here; their Vault entries wait on purify-ads' branch `keep/vault-2-1-cards`, for the board's next publish.
 - 01:28 · Saint Additions · The share button of a saint's page, drawn (8a6282a4a): into the top bar beside Save, as on a History page, since the apps' bar has no menu to put it in. On his page.
