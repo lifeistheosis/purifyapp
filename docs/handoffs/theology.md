@@ -1,43 +1,43 @@
 # Hand-over: Theology, 2026-12-26
 
-2.1's two prayers are made, checked and on the branch, and wait on his yes. His two chants wait on his choice of a recording. Two drawings are next.
+Two chats of Theology wait on him: the two prayers and the two chants (session_01VuYTwcQLFEwmvtHx5A9iKU), and the fasts of January (session_01VuYTwaTALkDZfRoD8cYXi7). Everything that could be made without his word is made, checked and on the branch. Note 44 is drawn.
 
 ## Done, on the branch
 
 | What | Where | Commits |
 |---|---|---|
-| Prayers after Communion, and Prayers for the departed: word for word from Hapgood's Service Book (1906), their modern English a draft, in 21 languages, found by the search | `docs/plans/v2.1/two-prayers.md` | 844118f4, 3f7acbb8 |
-| The same modern words over a reader's own departed and living, on a prayer campaign's page and in the sheets of Your rule. And our lines that called modern words "verbatim" or "her words", on the website since December 12, are true | the same page, "The same words over a reader's own" | fd5ac8b9 |
-| Note 30: David, Joseph and James on the Sunday after the Nativity, on both calendars | `docs/plans/his-notes/30-sunday-after-nativity.md` | d9d713e0 |
-| Note 40, its first two chants: 25 recordings of each for him to hear | A private page of his, "Two chants to choose", opened from his page. Nothing of it is kept here | |
+| Nine short questions on the fasts for his priest: a private page of his, and one sheet to print, sent in the chat. Every Church's own words, with links | `docs/plans/v2.1/theophany-fast/` (`priest-page.mjs`, `sources.json`) | 4d82cbe93, c7f86ff25 |
+| The mend for January 5 and 6, and for December 20 to 24 at a weekend: two patches, tested, held | the same folder, `README.md` | 4d82cbe93, 73b9683f2 |
+| The last days of the Nativity Fast lose their dates, which told an Old Calendar reader another month's | `lib/calendar/orthodox.ts`, 21 languages | 44309cc99 |
+| Note 44, a page for each day of the year: drawn, with its patch, pictures and reasons | `docs/plans/v2.1/day-pages/` | 73b9683f2 |
+| The two prayers for 2.1, and the same modern words over a reader's own departed and living | `docs/plans/v2.1/two-prayers.md` | 844118f4, 3f7acbb8, fd5ac8b9 |
+| Note 30: David, Joseph and James on the Sunday after the Nativity | `docs/plans/his-notes/30-sunday-after-nativity.md` | d9d713e0 |
 
 ## Open, and whose
 
-- **His yes to the two prayers, typed in Theology's chat, by December 28** (`asks/two-prayers`; doctrine is never a tap). The same yes covers the modern words over a reader's own departed and living. **A no to the modern English** goes to the Overseer at once: 2.1's line "In every prayer" must change before the final build. What comes out then is in `docs/editorial/modern-english/README.md`, the bullets of December 25 and 26. The printed prayers stand without it.
-- **His choice of one recording for each chant, by December 28** (`asks/chants`). His taps are kept by the listening page itself, in its collection `answers`, by the recording's YouTube id. Then: a short letter to each owner asking permission, for him to send from his own account; his recordings; and the chants, by `docs/plans/v2.1/chants-pre-lent/README.md` ("What follows here, once a recording is up") and `docs/chants/ADDING-A-CHANT.md`. `node scripts/herald.mjs` counts the chants 0 of 2 until then.
-- **Note 30 on the website:** the Overseer's push of December 26, at his "put it live". The patch that fits `main` at c7999b53c is `docs/plans/his-notes/30-for-main.patch`. If its checker finds something: a copy of that commit, the mend there, and the patch written again.
-- **His:** the letter to Souroti, and a priest to accept in the admin.
-- **A priest's,** once the clergy check opens (`docs/plans/v2.0/clergy-check.md`): the study of the canon of Scripture, two history stories, the archangels' names, and now these two prayers with their modern English (items 37 and 42 of `docs/editorial-standards.md`).
-- **The reader who asked for the prayers after Communion** is told, by him, once 2.1 is out.
-- **For the build of Pray Together:** a campaign's prayer inside the prayers names its printing only where the line over it does, and in a German reader's prayers that English psalm is marked as German (`components/campaigns/CampaignPrayerSteps.tsx`).
-- **Small, and left:** a German reader who opens the English wording of the Creed reads the old forms, with Modern picked too.
+- **The fasts: his priest's answers on Sunday, December 27, and his own yes, typed in the fasts' chat, by December 28** (`asks/priest-fasts`). How they land: the folder's `README.md`, "How it lands". The apps need them in the build of December 29, the website before January 2 (question 3) and before Sunday, January 3 (the other two), when the Sunday letter prints both days. The other six questions change nothing until his priest speaks.
+- **Note 44: a yes or a no on his page** (`asks/day-pages`). It is a design, so a tap is enough. Built after December 29, once the priest has answered.
+- **The two prayers: his yes, typed in Theology's first chat, by December 28** (`asks/two-prayers`). A no to the modern English goes to the Overseer at once: 2.1's line "In every prayer" must change before the final build. What comes out then: `docs/editorial/modern-english/README.md`, the bullets of December 25 and 26.
+- **The two chants: one recording of each, by December 28** (`asks/chants`; his taps are kept by the listening page, in its collection `answers`). Then a short letter to each owner, for him to send; his recordings; and the chants, by `docs/plans/v2.1/chants-pre-lent/README.md` and `docs/chants/ADDING-A-CHANT.md`.
+- **Note 30 on the website:** the Overseer's push, at his "put it live" (`docs/plans/his-notes/30-for-main.patch`).
+- **His:** the letter to Souroti, and a priest to accept in the admin. The reader who asked for the prayers after Communion is told by him, once 2.1 is out.
+- **A priest's,** once the clergy check opens (`docs/plans/v2.0/clergy-check.md`): the canon of Scripture, two history stories, the archangels' names, the two prayers with their modern English (`docs/editorial-standards.md`, items 37 and 42).
+- **A native reader's:** Arabic has two words for a strict fast (`calendar.fast.strict` says `صارم`, the calendar's other four lines `قاطع`). They mean the same. The Urdu line of the Twelve Days named the Transfiguration for Theophany and is mended on the branch; the live website has it wrong until its next push.
+- **For Saint Additions:** 52 days of the year have no saint of ours, and each saint added there gives a day its page (the list: `docs/plans/v2.1/day-pages/README.md`). **For the shop:** `data/shop/seed-products.json` still names a mosaic of the Arian Baptistery at Ravenna as its Theophany icon; it is not sold today.
+- **Small, and left:** a campaign's prayer in a German reader's prayers (`components/campaigns/CampaignPrayerSteps.tsx`, for the build of Pray Together); a German reader who opens the English Creed reads the old forms with Modern picked too.
 
 ## Next, in this order
 
-Drawings alone until 2.1's final build is cut on December 29: no app code, no data. How one is made: `docs/plans/v2.1/suggestions/notes/README.md`. His newest words on looks: no glow, no spotlight, one top bar (`.claude/rules/design.md`).
+1. **Note 22, the side by side pages.** His word: "yes five times is good, add the side by side pages too". Orthodox and Catholic, Orthodox and Protestant, each in its own words. A priest reads one before any reader does. So the first step is one page drawn, its sources named.
+2. **Note 44's build,** at his yes: "For the build" in its page. It needs icons, with their rights, for eight great feasts.
+3. **From Saint Additions:** the saints of Great Lent's Sundays, by March 2027, made as note 30 was; and a line in St. John of Damascus for a priest (`docs/handoffs/saints.md`).
 
-1. **44, a page for each day.** The phone first, on the calendar's own design (`docs/plans/v2.1/calendar-revamp/`: one calendar at every width, the chosen day holding its date, fast, saints and readings, all in the sans, each thing once). It shows the date, the fast, the saints, the readings, the day before and the day after. The fast, the readings and the movable feasts change each year, so the page names its year. New and Old calendar. `commemorationsOn` in `lib/calendar/orthodox.ts` knows the days that move since note 30.
-2. **22, the side by side pages.** His word: "yes five times is good, add the side by side pages too". Orthodox and Catholic, Orthodox and Protestant, each in its own words. A priest reads one before any reader does. So the first step is one page drawn, with its sources named.
-
-Then two small ones from Saint Additions (`docs/handoffs/saints.md`, "For others"): the saints of Great Lent's Sundays, wanted by March 2027, made as note 30 was; and a line in St. John of Damascus that a priest should see.
-
-No Community tag is Theology's: the three open ones are with Suggestions and the library (`docs/handoffs/suggestions.md`).
+Until December 29 a drawing puts no app code or data on the branch (`docs/plans/v2.1/suggestions/notes/README.md`).
 
 ## What misleads
 
-- **The scan's typed text has slips, so the picture of the page decides** (archive.org, `cu31924029363128`; a leaf's number is the printed page and 39).
-- **"O God of spirits" is printed twice,** on pages 91 and 565, with one capital and two marks different. The app keeps each as printed.
-- **"Transition was aborted" in a walk** comes when the screen's width changes in the same instant as a page switch. The live code does it too, and `lib/errors/noise.ts` knows it. Wait a moment after each change of width.
-- **Two browsers at once are the most this machine bears** with `checkMock` on every palette.
-- **A copy of `main` fails one test of `androidOptimization.test.ts`** with note 30's patch and without it.
-- **Closed to automated reading, and left alone:** goarch.org, antiochian.org, cpdl.org and YouTube's own pages.
+- **Two more for his priest one day,** in no question of the page: fish on the Annunciation in Holy Week, where the Typikon allows less than we do; and fish on December 18 and 19, which the Greek lists end on the 17th.
+- **A made-up address answers 200 on the finished website** where a page streams, though the dev server says 404. `lib/seo/unknownAddress.ts` holds the true ones, and only `npm run build` and `npx next start` show it.
+- **The scan's typed text of Hapgood has slips:** the picture of the page decides. "O God of spirits" is printed twice there with small differences, and the app keeps each.
+- **Two browsers at once are the most this machine bears.** Wait a moment after each change of width in a walk, or "Transition was aborted" appears; the live code does it too.
+- **Closed to automated reading, and left alone:** goarch.org, antiochian.org, ec-patr.org, spc.rs, patriarhia.ro's calendar, basilica.ro, ekklisiaonline.gr, calendar.rop.ru, cpdl.org and YouTube's own pages. Wikimedia Commons slows a second search.

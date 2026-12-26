@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Purify Overseer</title>
+<title>Purify Team View</title>
 <meta name="claude:search" content="A live board of one project and who is working on it: the goals at the top, the Overseer under them, a section for each Underseer, and each section's chats with the step their job stands at. Open it to see what is moving, what needs an answer, and the last reports. Black and white rings joined by thin lines, with small lights going up as work comes in. Also called the visualizer, the project map or the org tree.">
 <meta name="description" content="The whole project at a glance: the goals, the Overseer, each section's Underseer and its chats.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1089,41 +1089,109 @@ body {
 .whole svg { width: 18px; height: 18px; }
 .whole em { font-style: normal; font-size: 14px; line-height: 20px; font-weight: 600; }
 
-/* His words with a maybe. */
-.note { margin-block-start: 12px; }
-.note label { display: block; font-size: 14px; line-height: 20px; font-weight: 600; }
-.note textarea { box-sizing: border-box; display: block; width: 100%; margin-block-start: 8px; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--k-card); box-shadow: inset 0 0 0 1px var(--k-line-strong); color: var(--k-ink); font: 400 16px/23px var(--k-font-sans); resize: none; }
+/* His words with a maybe: typed, or said. */
+.note { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; margin-block-start: 12px; }
+.note label { font-size: 14px; line-height: 20px; font-weight: 600; }
+.rows .note .hears, .note .hears { margin: 0; font-size: 13px; line-height: 20px; color: var(--k-ink-2); text-align: end; }
+.field { position: relative; grid-column: 1 / -1; margin-block-start: 8px; }
+.note textarea { box-sizing: border-box; display: block; width: 100%; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--k-card); box-shadow: inset 0 0 0 1px var(--k-line-strong); color: var(--k-ink); font: 400 16px/23px var(--k-font-sans); resize: none; }
+.can-hear textarea { padding-inline-end: 62px; }
+/* A box he tapped shows its fine edge and the caret; the ring is for the keyboard. */
+.note textarea:focus { box-shadow: inset 0 0 0 1px var(--k-ink-3); } :root:not(.keys) .note textarea:focus-visible { outline: none; }
 .note textarea::placeholder { color: var(--k-ink-3); opacity: 1; }
+.mic { position: absolute; inset-block-end: 7px; inset-inline-end: 7px; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: inset 0 0 0 1px var(--k-line-strong); color: var(--k-ink); cursor: pointer; transition: background-color var(--k-duration-fast) ease, color var(--k-duration-fast) ease; }
+.mic svg { width: 21px; height: 21px; }
+/* While it listens, the button is filled and a light goes round it, as round everything else at work on this page. */
+.mic[aria-pressed="true"] { background: var(--k-ink); color: var(--k-ground); box-shadow: none; }
+.mic[aria-pressed="true"]::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 55%, var(--k-ink) 97%, transparent 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); }
+.moves .mic[aria-pressed="true"]::after { animation: round 1.8s linear infinite; }
 
-/* One picture, the whole screen. Nothing lies over it but the cross. */
-.full { box-sizing: border-box; width: 100%; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--k-ground); color: var(--k-ink); overflow: hidden; }
-.full[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+/* ── His answers as a stack of cards. All are one size, the next two show behind the one he is on, and nothing lies over it but the cross. ── */
+.full { --way-yes: color-mix(in srgb, var(--k-tier-1) 52%, var(--k-ground)); --way-no: color-mix(in srgb, var(--k-crimson) 88%, var(--k-ground)); --way-maybe: color-mix(in srgb, var(--k-ink) 34%, var(--k-ground)); box-sizing: border-box; width: 100%; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--k-ground); color: var(--k-ink); overflow: hidden; }
+.full[open] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
 .full button { font-family: var(--k-font-sans); }
 .full:focus, .full:focus-visible { outline: none; }
 .full::backdrop { background: transparent; }
-.full .pic { container-type: size; display: grid; place-items: center; min-height: 0; margin-block-start: env(safe-area-inset-top, 0px); overflow: hidden; }
-.full .look { width: min(100cqw, calc(100cqh * var(--r))); margin: 0; border-radius: 0; box-shadow: none; }
+.deck { container-type: size; position: relative; z-index: 1; min-height: 0; margin: calc(10px + env(safe-area-inset-top, 0px)) 10px 26px; transform-origin: 50% 0; }
+.card { position: absolute; inset: 0; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); row-gap: 14px; padding: var(--in, 16px); border-radius: 26px; background: var(--k-card); box-shadow: inset 0 0 0 1px var(--k-line); transform-origin: 50% 100%; }
+.card[data-at="1"] { transform: translateY(11px) scale(0.96); background: color-mix(in srgb, var(--k-card) 66%, var(--k-ground)); }
+.card[data-at="2"] { transform: translateY(21px) scale(0.92); background: color-mix(in srgb, var(--k-card) 34%, var(--k-ground)); }
+/* Behind the first, a card is only its edge: its words and picture come up with it. */
+.card > .about, .card > .pic { transition: opacity 200ms ease; } .card:not([data-at="0"], .leaving) > :is(.about, .pic) { opacity: 0; }
+.moves .card { transition: transform 460ms var(--k-ease-house) 60ms, background-color 460ms ease 60ms; }
+.card.leaving { z-index: 9 !important; will-change: transform; box-shadow: 0 0 0 2px color-mix(in srgb, var(--k-ground) 3%, transparent); }
+.about { min-width: 0; } .about::before { content: ""; float: inline-end; width: 92px; height: 46px; }
+.about b { display: block; font-size: 19px; line-height: 25px; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+.about .ask > span { display: block; margin-block-start: 3px; font-size: 15px; line-height: 21px; color: var(--k-ink-2); text-wrap: pretty; }
+.about small { font-size: 13px; line-height: 18px; color: var(--k-ink-3); }
+.about .plain { padding-inline: 0; }
+.plainly .about::before, .last .about::before { display: none; }
+.about .told:has(span:empty), .full.noting .about .told { display: none; }
+.card .pic { container-type: size; display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; border-radius: 14px; }
+.card .look { width: min(100cqw, calc(100cqh * var(--r))); margin: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--k-line-strong); }
 .full .tag { top: auto; bottom: 12px; }
-.full .shut { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); inset-inline-end: 10px; margin: 0; background: var(--k-card); box-shadow: 0 0 0 1px var(--k-line-strong), 0 4px 18px rgb(0 0 0 / 0.4); }
-.foot-bar { box-sizing: border-box; width: 100%; max-width: 520px; margin-inline: auto; padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+/* A card without a picture is its words, and so is the last one. */
+.plainly, .card.last { grid-template-rows: minmax(0, 1fr); place-items: center; }
+.plainly .about, .last .about { max-width: 680px; padding: 0; }
+.plainly .about b, .last .about b { font-size: 28px; line-height: 35px; letter-spacing: -0.02em; } .plainly .about .ask > span { margin-block: 10px 6px; font-size: 18px; line-height: 27px; }
+.last .about { display: grid; justify-items: center; text-align: center; } .tick { display: grid; place-items: center; width: 64px; height: 64px; margin-block-end: 22px; border-radius: 50%; background: var(--k-ink); color: var(--k-ground); } .tick svg { width: 30px; height: 30px; stroke-width: 2; } .last .about p { margin: 6px 0 0; font-size: 16px; line-height: 23px; color: var(--k-ink-2); }
+/* The colour of his answer, flat over the card, with the answer on it. */
+.wash { position: absolute; inset: 0; z-index: 2; display: grid; grid-auto-flow: column; place-content: center; align-items: center; column-gap: 14px; border-radius: inherit; background: color-mix(in srgb, var(--way-yes) 96%, transparent); color: var(--k-ink); }
+.wash.no { background: color-mix(in srgb, var(--way-no) 96%, transparent); } .wash.maybe { background: color-mix(in srgb, var(--way-maybe) 96%, transparent); }
+.wash b { font-size: 38px; line-height: 46px; font-weight: 700; letter-spacing: -0.02em; } .wash svg { width: 44px; height: 44px; stroke-width: 2.2; }
+/* The two round buttons stand on the card on a phone, and beside it on a computer. */
+button, a { -webkit-tap-highlight-color: transparent; }
+.full .shut { position: absolute; z-index: 10; inset-block-start: calc(18px + env(safe-area-inset-top, 0px)); inset-inline-end: 18px; margin: 0; background: var(--k-ground); box-shadow: inset 0 0 0 1px var(--k-line-strong); }
+.full .undo { inset-inline-end: 68px; }
+.foot-bar { position: relative; box-sizing: border-box; width: 100%; max-width: 560px; margin-inline: auto; padding: 8px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
 .foot-bar .picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; margin: 0; }
 .foot-bar .picks:has(:nth-child(4)) { grid-template-columns: none; grid-auto-columns: auto; }
 .foot-bar .picks[hidden] { display: none; }
 .foot-bar .pick { min-width: 0; min-height: 50px; padding: 0 8px; font-size: 16px; }
-.foot-bar p { margin: 0; text-align: center; font-size: 15px; line-height: 21px; color: var(--k-ink-2); }
-.foot-bar .done { width: 100%; margin-block-start: 6px; }
+@media (hover: hover) { .foot-bar .pick:not([aria-pressed="true"]):hover { background: none; box-shadow: inset 0 0 0 2px var(--way-yes); } .foot-bar .pick[data-pick="No"]:not([aria-pressed="true"]):hover { box-shadow: inset 0 0 0 2px var(--way-no); } .foot-bar .pick[data-pick="Maybe"]:not([aria-pressed="true"]):hover { box-shadow: inset 0 0 0 2px var(--way-maybe); } }
+.foot-bar .pick[aria-pressed="true"] { background: var(--way-yes); color: var(--k-ink); } .foot-bar .pick[data-pick="No"][aria-pressed="true"] { background: var(--way-no); } .foot-bar .pick[data-pick="Maybe"][aria-pressed="true"] { background: var(--way-maybe); }
+.foot-bar .go { width: 100%; margin: 0; }
+.foot-bar .calmly { margin: 10px 0 0; text-align: center; font-size: 13px; line-height: 18px; color: var(--k-ink-3); } .calmly .plain { padding: 0 6px; }
+/* The way into the cards, over the list. */
+.through { display: flex; align-items: center; column-gap: 10px; min-height: 48px; margin: 14px auto 22px; padding: 0 22px; border: 0; border-radius: var(--k-radius-pill); background: var(--k-card); box-shadow: inset 0 0 0 1px var(--k-line); color: var(--k-ink); font: 600 15px/20px var(--k-font-sans); cursor: pointer; transition: background-color var(--k-duration-fast) ease, transform var(--k-duration-fast) var(--k-ease-house); } .through[hidden] { display: none; } .through:active { transform: scale(0.98); } .through svg { width: 20px; height: 20px; }
+@media (hover: hover) { .through:hover { background: color-mix(in srgb, var(--k-ink) 14%, var(--k-ground)); } }
+/* While he writes or speaks, the cards step back whole, so he still sees what he speaks of. */
+.foot-bar .note { position: absolute; inset-block-end: 100%; inset-inline: 16px; margin: 0; padding-block-end: 6px; }
+.foot-bar .done { grid-column: 1 / -1; width: 100%; margin-block-start: 8px; }
+.noting .deck { transform: scale(var(--less, 0.8)); }
+/* The card steps back for the box, what he can tap on it does not: the slider and More keep their size under his finger. */
+.noting .grip { scale: calc(1 / var(--less, 0.8)); } .noting .card .more { min-height: calc(44px / var(--less, 0.8)); min-width: calc(44px / var(--less, 0.8)); margin-block: calc((18px - 44px / var(--less, 0.8)) / 2); }
+.moves .grip { transition: scale 420ms var(--k-ease-house); }
+.moves .deck { transition: transform 420ms var(--k-ease-house); }
 .full.going { background: transparent; }
 .full.going .foot-bar, .full.going .shut { opacity: 0; }
 @media (max-width: 700px) {
   /* A wide picture on a phone is read at a size that can be read: it slides sideways. */
-  .full .pic:has(.look.one:not(.tall)) { place-items: center start; overflow-x: auto; }
-  .full .look.one:not(.tall) { width: max(100cqw, calc(74cqh * var(--r))); touch-action: auto; }
+  .card .pic:has(.look.one:not(.tall)) { place-items: center start; overflow-x: auto; }
+  .card .look.one:not(.tall) { width: max(100cqw, calc(74cqh * var(--r))); touch-action: auto; }
 }
-.tell { margin-block-start: 22px; }
-.tell label { display: block; font-size: 15px; line-height: 21px; font-weight: 600; }
-.tell div { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px; margin-block-start: 8px; }
-.tell input { box-sizing: border-box; width: 100%; min-height: 50px; padding: 0 16px; border: 0; border-radius: 14px; background: none; box-shadow: inset 0 0 0 1px var(--k-line-strong); color: var(--k-ink); font: 600 18px/24px var(--k-font-sans); }
-.sheet .tell .k-button { margin: 0; }
+
+/* ── The week's limit: a number that rolls, and the week beside it as a line of a hundred marks. One notch of the wheel lights one mark. ── */
+.dial { display: grid; grid-template-columns: minmax(0, 1fr); margin-block-start: 10px; }
+.reel { position: relative; display: grid; justify-items: center; }
+.drum { position: relative; width: 150px; height: 232px; overflow: hidden; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; } .drum:active { cursor: grabbing; }
+.drum span { position: absolute; inset-block-start: calc(50% - 38px); inset-inline: 0; visibility: hidden; font-size: 66px; line-height: 76px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; text-align: center; }
+.unit { position: absolute; inset-block-start: calc(50% + 4px); inset-inline-start: 50%; margin-inline-start: calc(var(--half, 38px) + 11px); white-space: nowrap; font-size: 17px; line-height: 24px; font-weight: 500; color: var(--k-ink-2); pointer-events: none; }
+.moves .unit { transition: margin-inline-start var(--k-duration-fast) var(--k-ease-house); }
+.truth { min-height: 78px; margin-block-start: 10px; text-align: center; }
+.sheet .truth h3 { margin: 0; font-size: 24px; line-height: 31px; font-weight: 700; letter-spacing: -0.015em; } .truth p { margin: 4px 0 0; font-size: 16px; line-height: 23px; color: var(--k-ink-2); text-wrap: pretty; }
+.scale { position: relative; width: round(down, 100%, 50px); margin-inline: auto; padding-block-start: 30px; }
+.ticks { --mark: 1.25px; --marks: repeating-linear-gradient(90deg, currentColor 0 var(--mark), transparent var(--mark) 1cqi); container-type: inline-size; position: relative; height: 26px; color: var(--k-line-strong); }
+.ticks::before { content: ""; position: absolute; inset: 0; background: var(--marks); }
+.spent { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--marks); color: var(--k-ink); }
+/* The last lit mark stands taller: that is what his wheel moves. */
+.spent::after { content: ""; position: absolute; inset-block: -5px; inset-inline-end: calc(1cqi - var(--mark)); width: var(--mark); background: currentColor; }
+.now-mark { position: absolute; inset-block-start: 0; width: 60px; margin-inline-start: -30px; text-align: center; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--k-ink-2); }
+.scale input { position: absolute; inset-block-start: 21px; inset-inline: 0; width: 100%; height: 44px; margin: 0; opacity: 0; cursor: ew-resize; }
+.scale:has(input:focus-visible) .ticks { outline: 2px solid var(--k-ink); outline-offset: 8px; border-radius: 4px; }
+.scale ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 11px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 18px; color: var(--k-ink-3); } .scale .now { color: var(--k-ink); font-weight: 600; }
+.keeps { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 20px; margin-block-start: 16px; } .keeps p { margin: 0; font-size: 14px; line-height: 20px; color: var(--k-ink-3); }
+
 .plainlist a { color: var(--k-ink); text-underline-offset: 4px; text-decoration-color: var(--k-ink-3); }
 .rows .plain, .sheet .plain { padding-inline: 0; }
 .list .k-button { width: 100%; margin-block-start: 20px; }
@@ -1300,6 +1368,24 @@ body {
   .sheet.broad[open] { display: grid; grid-template-columns: 252px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   .sheet.alone { width: min(860px, 100vw - 96px); height: fit-content; max-height: calc(100dvh - 64px); margin-block: auto; }
   .sheet.alone[open] { display: grid; }
+  /* A card on a computer has room round it, so its stack is seen, and the two round buttons stand beside it. */
+  .deck { width: min(1480px, 100% - 168px); margin: 24px auto 34px; } .card { --in: 28px; row-gap: 20px; border-radius: 30px; }
+  .card[data-at="1"] { transform: translateY(14px) scale(0.965); } .card[data-at="2"] { transform: translateY(27px) scale(0.93); }
+  .full .shut { inset-block-start: 24px; inset-inline-end: 22px; } .full .undo { inset-inline: 22px auto; } .about::before { display: none; }
+  /* Beside a tall picture the words stand at its side, and over a wide one they stand on it: the two are one group in the middle. */
+  .card.above { grid-template-rows: auto minmax(0, calc((100cqw - 56px) / var(--r))); align-content: center; } .above .pic { place-items: center start; }
+  .card.beside { grid-template-columns: minmax(0, 400px) min(100cqw - 428px, calc((100cqh - 56px) * var(--r))); grid-template-rows: minmax(0, 1fr); column-gap: 72px; justify-content: center; align-items: center; } .beside .pic { height: 100%; }
+  .about b { font-size: 24px; line-height: 31px; letter-spacing: -0.015em; } .about .ask > span { margin-block: 4px 2px; font-size: 17px; line-height: 25px; } .about small { font-size: 14px; line-height: 20px; }
+  .beside .about b { font-size: 30px; line-height: 38px; letter-spacing: -0.02em; } .beside .about .ask > span { margin-block: 10px 8px; font-size: 19px; line-height: 28px; }
+  .plainly .about, .last .about { max-width: 860px; } .plainly .about b, .last .about b { font-size: 42px; line-height: 50px; } .plainly .about .ask > span { margin-block: 14px 10px; font-size: 22px; line-height: 32px; } .last .about p { font-size: 18px; line-height: 27px; }
+  /* The week's window is low and wide: the number at the left, what it means and the week at the right. */
+  .sheet.for-week { width: min(1056px, 100vw - 96px); } .for-week .main > header { padding-block-end: 14px; }
+  .for-week .cols { padding-block: 0 24px; padding-inline: 40px; scrollbar-gutter: auto; } .sheet.for-week .cols > div { max-width: none; }
+  .for-week .dial { grid-template: "reel truth" 1fr "reel scale" 1fr "keeps keeps" auto / 236px minmax(0, 1fr); column-gap: 40px; row-gap: 30px; margin: 0; }
+  .for-week .reel { grid-area: reel; justify-items: start; } .for-week .drum { width: 164px; margin-block-end: -6px; } .for-week .unit { inset-inline-start: 82px; }
+  .for-week .truth { grid-area: truth; align-self: end; min-height: 0; margin: 0; text-align: start; } .sheet.for-week .truth h3 { font-size: 28px; line-height: 36px; }
+  .for-week .scale { grid-area: scale; width: round(down, 100%, 100px); margin-inline: 0 auto; } .for-week .ticks { --mark: 2px; }
+  .for-week .keeps { grid-area: keeps; margin: 0; }
   .main { container-type: inline-size; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; }
   .main > header { padding-block: 30px 22px; padding-inline: 40px 30px; }
   .cols { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; padding-block: 4px 40px; padding-inline: 40px 32px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--k-line-strong) transparent; }
@@ -1319,7 +1405,6 @@ body {
   .sheet .cols .job h3 { font-size: 22px; line-height: 29px; }
   .main .agent-top .sub { text-wrap: pretty; } .sheet .face .ring { width: 56px; height: 56px; } .sheet .face .ring svg { width: 26px; height: 26px; }
   .cols .k-button { width: fit-content; min-width: 160px; padding-inline: 26px; }
-  .cols .tell .k-button { width: 100%; min-width: 0; padding-inline: 0; }
   .cols .path { margin-inline: -14px; }
   .cols .wants li:first-child, .cols .ways li:first-child button { padding-block-start: 8px; }
   /* The words run round the picture, so a long one leaves no hole under it. */
@@ -1405,6 +1490,7 @@ body {
 
   <section class="view list" id="needs-you" aria-label="Needs you" hidden>
     <p class="quiet" id="hint">Tap an answer. It goes to the Overseer by itself.</p>
+    <button type="button" class="through" id="through" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="2.5"/><path d="M6.5 18h11M9 21h6"/></svg>One by one</button>
     <ul class="rows" id="asks"></ul>
     <a class="k-button" id="answer" href="https://claude.ai/code" hidden>Answer in the Overseer's chat</a>
     <div id="past" hidden><h2 class="part">Answered</h2><ul class="rows" id="answered"></ul></div>
@@ -1439,6 +1525,10 @@ body {
     fold: '<path d="M6 9.5l6 6 6-6"/>',
     expand: '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
     slide: '<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>',
+    stop: '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>',
+    cards: '<rect x="4" y="4" width="16" height="11" rx="2.5"/><path d="M6.5 18h11M9 21h6"/>',
+    back: '<path d="M8.5 5L4 9.5 8.5 14"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/>',
   };
   const STEPS = ["Planned", "Built", "Checked", "Your yes", "Live"];
   const DOING = ["Planning", "Building", "Checking", "Your yes", "Going live"];
@@ -1562,7 +1652,7 @@ body {
   const pace = (used, past) => (used >= 90 ? "Nearly out: 2.1 alone" : used > past + 5 ? "Ahead of the week: fewer" : used < past - 5 ? "Room for more" : "In step with the week");
   function corners(b) {
     const p = b.plan, told = Number.isFinite(p?.used) && (p.gone || today(p.at)), past = gone(p), week = document.querySelector(".corner.week");
-    put($("used"), told ? `${p.used}% used` : "How much is used?"); put($("pace"), told ? pace(p.used, past ?? 0) : "Tap to type it in");
+    put($("used"), told ? `${p.used}% used` : "How much is used?"); put($("pace"), told ? pace(p.used, past ?? 0) : "Tap to set it");
     week.querySelector(".bar i").style.transform = `scaleX(${told ? p.used / 100 : 0})`; week.querySelector(".notch").style.insetInlineStart = `${past ?? 0}%`; week.querySelector(".notch").hidden = past === null;
     const rows = b.live?.rows || [], [web, ...apps] = rows, one = rows.every((r) => r.say === web?.say);
     document.querySelector(".corner.live").hidden = !rows.length; put($("live"), !rows.length ? "" : one ? `${web.say} everywhere` : `Website ${web.say}, apps ${apps[0].say}`); put($("coming"), b.live?.next ? `Next: ${b.live.next}` : "");
@@ -1623,27 +1713,58 @@ body {
   }
   const toldLine = (a) => { const e = make("p", "told"); e.setAttribute("role", "status"); e.dataset.told = a.id; e.append(make("span")); return e; };
   /* Every place that shows this answer says the same. */
-  function marks() { const all = new Map([...[seat?.up, seat?.down, opened?.seat].flatMap((s) => (s ? seated(s) : [])), ...board().asks].map((a) => [a.id, a])); for (const e of document.querySelectorAll("[data-told]")) { const a = all.get(e.dataset.told); if (a) told(e, a); } }
+  function marks() { const end = deck && pile.querySelector(".sums"); if (end) sums(end); const all = new Map([...[seat?.up, seat?.down, opened?.seat].flatMap((s) => (s ? seated(s) : [])), ...board().asks].map((a) => [a.id, a])); for (const e of document.querySelectorAll("[data-told]")) { const a = all.get(e.dataset.told); if (a) told(e, a); } }
 
   function choices(box, a) {
     const words = wordsOf(a); box.hidden = !words.length;
-    if (box.dataset.words !== words.join("|")) { box.dataset.words = words.join("|"); box.replaceChildren(...words.map((w) => { const p = make("button", "pick", w); p.type = "button"; p.dataset.pick = w; p.dataset.key = a.id; return p; })); }
-    for (const p of box.children) { p.setAttribute("aria-pressed", String(a.answer?.say === p.dataset.pick)); p.disabled = !!a.off; }
+    if (box.dataset.words !== words.join("|")) { box.dataset.words = words.join("|"); box.replaceChildren(...words.map((w) => { const p = make("button", "pick", w); p.type = "button"; p.dataset.pick = w; return p; })); }
+    /* On the cards the same buttons serve one ask after another, so each is told every time whose answer it gives. */
+    for (const p of box.children) { p.dataset.key = a.id; p.setAttribute("aria-pressed", String(a.answer?.say === p.dataset.pick)); p.disabled = !!a.off; }
   }
   const byHand = matchMedia("(hover: hover) and (pointer: fine)");
+  const LONG = 1500;
   function noteBox(a, where) {
-    const n = make("div", "note"), l = make("label", "", "What would make it a yes?"), t = make("textarea"); t.id = `note-${where}-${a.id}`; l.htmlFor = t.id; t.rows = 3; t.maxLength = 600; t.placeholder = "Say it in your own words"; t.dataset.note = a.id;
-    t.addEventListener("input", () => { inHand.add(a.id); drafts.set(a.id, t.value); marks(); clearTimeout(typing.get(a.id)); typing.set(a.id, setTimeout(() => keepNote(a.id), 700)); });
-    t.addEventListener("keydown", (e) => { if (e.key !== "Enter" || e.shiftKey || e.isComposing || !byHand.matches) return; e.preventDefault(); if (full.open) leave(); else { inHand.add(a.id); t.blur(); } });
-    n.append(l, t); return n;
+    const n = make("div", "note"), l = make("label", "", "What would make it a yes?"), t = make("textarea"), box = make("div", "field"), ear_ = make("button", "mic"), says = make("small", "hears"); t.id = `note-${where}-${a.id}`; l.htmlFor = t.id; t.rows = 3; t.maxLength = LONG; t.placeholder = "Say it in your own words"; t.dataset.note = a.id;
+    t.addEventListener("input", () => { if (talking?.t === t) hush(true); inHand.add(a.id); drafts.set(a.id, t.value); marks(); clearTimeout(typing.get(a.id)); typing.set(a.id, setTimeout(() => keepNote(a.id), 700)); });
+    t.addEventListener("keydown", (e) => { if (e.key !== "Enter" || e.shiftKey || e.isComposing || !byHand.matches) return; e.preventDefault(); if (full.open) finish(); else { inHand.add(a.id); t.blur(); } });
+    ear_.type = "button"; ear_.append(icon("mic")); ear_.dataset.key = a.id; says.setAttribute("role", "status"); /* The caret stays in the box while he talks, so nothing is sent before he is done. */
+    ear_.addEventListener("pointerdown", (e) => e.preventDefault()); ear_.addEventListener("click", () => speak(a.id, t));
+    box.append(t, ear_); n.append(l, says, box); listen(n); return n;
   }
+
+  /* ── His voice in place of typing: Claude turns it into words, and the sound never reaches this page. Where Claude does not offer it, there is no button. ── */
+  let ear = null, talking = null, hears = "idle", sorry = "";
+  const SORRY = { not_granted: "The microphone is off for this page. Type it instead.", unavailable: "Voice does not work here. Type it instead.", rate_limited: "Too many tries. Wait a minute.", upstream_error: "That did not work. Tap it once more." };
+  function listen(n) {
+    const b = n.querySelector(".mic"), t = n.querySelector("textarea"), mine_ = talking?.t === t && hears !== "idle"; b.hidden = !ear; n.classList.toggle("can-hear", !!ear);
+    const now = mine_ ? hears : "idle"; if (b.dataset.state !== now) { b.dataset.state = now; b.replaceChildren(icon(mine_ ? "stop" : "mic")); } b.setAttribute("aria-label", mine_ ? "Stop listening" : "Say it"); b.setAttribute("aria-pressed", String(mine_));
+    put(n.querySelector(".hears"), mine_ ? { starting: "One moment", listening: "Listening", finishing: "One moment" }[hears] || "" : sorry);
+  }
+  const listens = () => document.querySelectorAll(".note").forEach(listen);
+  const joined = (a, b) => (!a ? b.trimStart() : /\s$/.test(a) || /^[\s.,!?;:]/.test(b) || !b ? a + b : `${a} ${b}`).slice(0, LONG);
+  /* What is said shows at once as a guess, and is replaced by the settled words. */
+  function spoken(words, settled) {
+    if (!talking) return; const { id, t } = talking, all = joined(talking.base, words || ""); if (settled) talking.base = all; if (t.value !== all) t.value = all;
+    t.scrollTop = t.scrollHeight; drafts.set(id, all); inHand.add(id); clearTimeout(typing.get(id)); if (settled) { marks(); typing.set(id, setTimeout(() => keepNote(id), 700)); }
+  }
+  function speak(id, t) {
+    if (!ear) return; if (hears !== "idle") return void hush(); sorry = ""; talking = { id, t, base: t.value }; inHand.add(id); hears = "starting"; let go; try { go = ear.start(); } catch (e) { go = Promise.reject(e); } listens(); t.focus({ preventScroll: true });
+    Promise.resolve(go).catch((e) => { const why = e?.code; talking = null; hears = "idle"; if (why === "not_granted" || why === "unavailable") ear = null; sorry = SORRY[why] || ""; listens(); });
+  }
+  /* The last words come in before it ends. When he starts to type, what stands there is his. */
+  async function hush(typed) { if (!ear || hears === "idle") return; if (typed) talking = null; try { await Promise.race([ear.stop(), new Promise((ok) => setTimeout(ok, 2500))]); } catch { /* it had ended by itself */ } talking = null; }
+  Promise.resolve(window.claude?.use?.("dictation")).then((d) => {
+    if (!d) return; ear = d; d.onPartial(({ text }) => spoken(text, false)); d.onFinal(({ text }) => spoken(text, true));
+    d.onState(({ state }) => { hears = state; if (state === "idle") setTimeout(() => { if (hears === "idle") { talking = null; listens(); } }, 0); listens(); }); listens();
+  }, () => { /* typing stays */ });
+
   /* The box is there while it is a maybe, and what he is typing is never written over. It moves only at his tap: when a page comes in, nothing inside it moves by itself. */
   function note(at, a, where) {
-    let n = at.querySelector(".note"); const on = a.answer?.say === "Maybe" && !a.off; if (!on) { n?.remove(); return null; }
+    let n = at.querySelector(".note"); const on = a.answer?.say === "Maybe" && !a.off; if (n && (!on || n.querySelector("textarea").dataset.note !== a.id)) { n.remove(); n = null; } if (!on) return null;
     if (!n) { n = noteBox(a, where); at.querySelector(".picks").after(n); if (moves() && inHand.has(a.id)) n.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: EASE }); }
     const t = n.querySelector("textarea"); if (document.activeElement !== t) { const v = drafts.get(a.id) ?? a.answer.note ?? ""; if (t.value !== v) t.value = v; } return n;
   }
-  const boxOf = (id) => (full.open ? full : (sheet.open ? sheet : $("needs-you")).querySelector(`[data-k="${CSS.escape(id)}"]`))?.querySelector("textarea");
+  const boxOf = (id) => (full.open ? foot : (sheet.open ? sheet : $("needs-you")).querySelector(`[data-k="${CSS.escape(id)}"]`))?.querySelector("textarea");
 
   /* One write at a time for each ask, in the order he made them. */
   function write(id, to) {
@@ -1660,18 +1781,20 @@ body {
     if ((a.answer.note || "") === words) return (queue.get(id) || Promise.resolve()).then(() => true, () => false); return give(id, { say: "Maybe", note: words, at: stamp(), sent: null });
   }
   /* His words are finished when he leaves their box: then they go. */
-  async function release(id) { if (!inHand.delete(id)) return; marks(); if (!(await keepNote(id))) return; const a = find(id); if (a && said(a) && !a.answer.sent && !onWay.has(id)) ring(); }
+  async function release(id) { if (talking?.id === id) await hush(); if (!inHand.delete(id)) return; marks(); if (!(await keepNote(id))) return; const a = find(id); if (a && said(a) && !a.answer.sent && !onWay.has(id)) ring(); }
   const letGo = () => { for (const id of [...inHand]) release(id); };
 
   async function answer(id, word) {
-    const a = find(id), t = performance.now(); if (!a || t - (taps.get(id) ?? -1e4) < 450 || t - moved < 600) return; taps.set(id, t);
-    const was = a.answer || null, same = was?.say === word; if (same && word === "Maybe" && (drafts.get(id) ?? was.note)) return void boxOf(id)?.focus();
+    const a = find(id), t = performance.now(), card = onTop(id), last = taps.get(id); if (!a || (last?.word === word && t - last.t < 450) || (card ? t < deck.busy : t - moved < 600)) return; taps.set(id, { word, t });
+    const was = a.answer || null, same = was?.say === word; if (same && word === "Maybe" && (card || (drafts.get(id) ?? was.note))) return void boxOf(id)?.focus();
+    /* On a card, the answer it already has sends it on its way: only the list takes one back. */
+    if (same && card) return deal(word);
     const to = same ? null : { say: word, note: word === "Maybe" ? (drafts.get(id) ?? "").trim() : "", at: stamp(), sent: null }; clearTimeout(typing.get(id));
     if (to?.say === "Maybe") inHand.add(id); else inHand.delete(id); if (to) back.delete(id); else back.add(id);
-    const kept = give(id, to); if (full.open) { bottom(find(id)); if (to && word !== "Maybe") setTimeout(leave, moves() ? 260 : 120); }
+    if (talking?.id === id) hush(true); const kept = give(id, to); if (card) { if (word === "Maybe") bottom(); else deal(word); }
     if (to?.say === "Maybe") boxOf(id)?.focus({ preventScroll: false });
     /* Taken back before it was sent, there is nothing to tell the Overseer. */
-    if (!(await kept)) { if (full.open) bottom(find(id) || a); } else if (!example && !inHand.has(id) && (to || was?.sent || a.heard)) ring();
+    if (!(await kept)) { if (full.open && deck) anew(); } else if (!example && !inHand.has(id) && (to || was?.sent || a.heard)) ring();
   }
   function send(id) { const a = find(id); if (!a || example) return; if (inHand.has(id)) return void release(id); if (a.answer?.sent) a.answer = { ...a.answer, sent: null }; if (!ringing) ring(); }
 
@@ -1736,35 +1859,87 @@ body {
     f.addEventListener("pointerup", (e) => { if (from && !from.on) set(where(e)); from = null; }); f.addEventListener("pointercancel", () => { from = null; });
     grip.addEventListener("keydown", (e) => { const to = { ArrowLeft: at - 5, ArrowRight: at + 5, Home: 0, End: 100 }[e.key]; if (to === undefined) return; e.preventDefault(); still(); set(to); });
     set(50);
-    /* Once, as it first comes into sight, the line sways to show that it moves. */
-    new IntersectionObserver((seen, o) => { if (!seen.some((x) => x.isIntersecting)) return; o.disconnect(); if (moves()) hint = f.animate([{ "--at": "50%" }, { "--at": "66%", offset: 0.3 }, { "--at": "36%", offset: 0.7 }, { "--at": "50%" }], { duration: 1500, delay: 350, easing: "ease-in-out" }); }, { threshold: 0.6 }).observe(f);
+    /* Once, as it first comes into sight, the line sways to show that it moves. On a card, once that card is on top. */
+    const sway = () => { if (moves()) hint = f.animate([{ "--at": "50%" }, { "--at": "66%", offset: 0.3 }, { "--at": "36%", offset: 0.7 }, { "--at": "50%" }], { duration: 1500, delay: 350, easing: "ease-in-out" }); };
+    if (big) f.sway = () => { f.sway = null; sway(); }; else new IntersectionObserver((seen, o) => { if (!seen.some((x) => x.isIntersecting)) return; o.disconnect(); sway(); }, { threshold: 0.6 }).observe(f);
     return f;
   }
 
-  /* ── One picture, the whole screen: a cross to leave, and his answer along the foot ── */
-  const full = $("full"); let from = null;
-  function bottom(a) {
-    const foot = full.querySelector(".foot-bar"), box = foot.querySelector(".picks"); choices(box, a); const n = note(foot, a, "full"); let d = foot.querySelector(".done");
-    if (n && !d) { d = make("button", "k-button done", "Send"); d.type = "button"; d.addEventListener("click", leave); foot.append(d); } else if (!n) d?.remove(); full.classList.toggle("noting", !!n);
+  /* ── His answers as a stack of cards, the whole screen. The card he answers leaves to its answer's side: a yes to the left in green, a no to
+     the right in red, a maybe straight down in gray once he has said what he means. The next one is already behind it. ── */
+  const full = $("full"), pile = make("div", "deck"), foot = make("div", "foot-bar"), again_ = make("button", "shut undo"), cross_ = make("button", "shut");
+  let deck = null, leaving = false; const onTop = (id) => full.open && !!deck && deck.ids[deck.at] === id, END = "";
+  for (const [b, name, words] of [[again_, "back", "Bring the last card back"], [cross_, "close", "Close"]]) { b.type = "button"; b.append(icon(name)); b.setAttribute("aria-label", words); } again_.addEventListener("click", undo); cross_.addEventListener("click", leave);
+  /* The order of the list, from the one he opened, on and round: only what still waits for a tap. */
+  const canTap = (a) => waits(a) && wordsOf(a).length > 0, inOrder = () => { const ids = seat?.up.ids || [], all = [...board().asks].sort(byDay); return [...ids.map(find).filter(Boolean), ...all.filter((a) => !ids.includes(a.id))]; };
+  /* An ask that has left the board while its card is up is still known by what it was. */
+  const asked = (id) => find(id) || [seat?.up, seat?.down, opened?.seat].flatMap((s) => (s ? seated(s) : [])).find((a) => a.id === id);
+  function gather() {
+    const all = inOrder(), from = all.findIndex((a) => a.id === deck.ids[0]), ahead = new Set(deck.ids.slice(deck.at)); for (const a of [...all.slice(from + 1), ...all.slice(0, from + 1)]) if (canTap(a) && !ahead.has(a.id) && (!deck.ids.includes(a.id) || missed.has(a.id))) deck.ids.push(a.id);
+    /* What was settled or answered elsewhere meanwhile is not shown again. */
+    deck.ids = deck.ids.filter((id, i) => i <= deck.at || canTap(find(id) || { off: 1 }));
   }
+  /* The last card is made before he gets there, so what it says is counted again each time. */
+  function sums(at) {
+    const last = asked(deck.last), many = [...deck.ways].filter(([id, [, w]]) => w && said(asked(id) || {})).length, rest_ = board().asks.filter((x) => waits(x) && !canTap(x)).length, how_ = last ? tell(last) : [], fine = many > 1 && !example && !how_[1] && how_ !== LATER, key = [many, deck.last, rest_, fine].join(); if (at.dataset.was === key) return; at.dataset.was = key;
+    const more = !rest_ ? "" : rest_ === 1 ? "One more is answered in its chat." : `${rest_} more are answered in their chats.`, p = (w) => (w ? [make("p", "", w)] : []);
+    at.replaceChildren(...(fine ? p(`${many} answers are on their way. ${more}`.trim()) : [...(last ? [toldLine(last)] : []), ...p(more)]));
+  }
+  const factsOf = (a, at) => [fromWho(a), deck.ids.length > 1 && `${at + 1} of ${deck.ids.length}`].filter(Boolean).join(" · ");
+  function face(id, at) {
+    const c = make("article", "card"), a = asked(id); c.dataset.k = id; if (!a) { c.classList.add("last"); const t = make("div", "about"), r = make("div", "tick"); r.append(icon("check")); t.append(r, make("b", "", "That was the last one."), make("div", "sums")); c.append(t); return c; }
+    const l = lookOf(a), t = make("div", "about"); t.append(...words(a, factsOf(a, at)), toldLine(a)); c.append(t); c.setAttribute("aria-label", a.title);
+    if (!l) { c.classList.add("plainly"); return c; } const f = compare(l, true), p = make("div", "pic"); c.style.setProperty("--r", String(l.w / l.h)); c.classList.add(l.w / l.h < 1.9 ? "beside" : "above"); if (l.h > l.w) c.classList.add("tall"); p.append(f); c.append(p); return c;
+  }
+  /* The board has changed while he is on a card: what he is on stays, and what comes after it is true again. */
+  function anew() { gather(); bottom(); stack(); }
+  const cardOf = (id) => [...pile.children].find((c) => c.dataset.k === id && !c.classList.contains("leaving"));
+  /* The card he is on, and the two behind it. Each is made before its turn, so its picture is there when it comes up. */
+  function stack() {
+    const want = [...deck.ids, END].slice(deck.at, deck.at + 3); for (const c of [...pile.children]) if (!c.classList.contains("leaving") && !want.includes(c.dataset.k)) c.remove();
+    want.forEach((id, i) => { let c = cardOf(id); const born_ = !c; if (born_) { c = face(id, deck.at + i); if (i === 2 || !moves()) pile.prepend(c); else pile.append(c); } const a = asked(id), s = c.querySelector(".under small"); if (a && s) put(s, factsOf(a, deck.at + i)); c.dataset.at = String(i); c.inert = i > 0; c.style.zIndex = String(3 - i); if (born_ && i === 2 && deck.at && moves()) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 120, easing: "ease-out", fill: "backwards" }); });
+    marks(); again_.hidden = !deck.at; const f = cardOf(want[0])?.querySelector(".look"); if (f?.sway) setTimeout(() => { if (f.isConnected && f.closest('[data-at="0"]')) f.sway?.(); }, deck.at ? 300 : 120);
+  }
+  function bottom() {
+    const id = deck.ids[deck.at], a = asked(id), box = foot.querySelector(".picks"), go = foot.querySelector(".go"), many = deck.ids.length; full.setAttribute("aria-label", a?.title || "That was the last one"); foot.dataset.k = id || "";
+    if (a) choices(box, a); else { box.hidden = true; box.dataset.words = ""; box.replaceChildren(); } const n = a ? note(foot, a, "full") : (foot.querySelector(".note")?.remove(), null); full.classList.toggle("noting", !!n); if (n && !n.querySelector(".done")) { const d = make("button", "k-button done", "Send"); d.type = "button"; d.dataset.key = a.id; d.addEventListener("click", finish); n.append(d); }
+    /* A card with nothing to tap is only looked at, and the last one says so. */
+    const words_ = !a ? "Done" : (a.off || !wordsOf(a).length) && many > deck.at + 1 ? "Next" : ""; go.hidden = !words_; put(go, words_); if (n) pile.style.setProperty("--less", String(Math.max(0.5, 1 - (n.offsetHeight + 14) / pile.offsetHeight)));
+  }
+  /* A flat wash of the answer's colour, with the answer on it. */
+  const wayOf = (word) => (word === "No" ? "no" : word === "Maybe" ? "maybe" : word ? "yes" : "on");
+  function wash(way, word) { const w = make("div", `wash ${way}`), t = make("b", "", word); if (["Yes", "No"].includes(word)) w.append(icon(word === "Yes" ? "check" : "close")); w.append(t); return w; }
+  const thrown = (way) => (way === "maybe" ? `translateY(${Math.round(innerHeight * 1.06)}px) scale(0.95)` : way === "on" ? "translateY(-28px)" : `translateX(${way === "no" ? "" : "-"}${Math.round(innerWidth * 1.1)}px) rotate(${way === "no" ? 6 : -6}deg)`);
+  function deal(word) {
+    const id = deck.ids[deck.at], c = cardOf(id ?? END), way = wayOf(word), still = !moves(); if (!c || performance.now() < deck.busy) return; deck.busy = performance.now() + (still ? 180 : 470); deck.ways.set(id, [way, word]); if (word) deck.last = id;
+    c.classList.add("leaving"); c.inert = true; deck.at += 1; gather(); const hit = foot.querySelector(`[data-pick="${CSS.escape(word || "")}"]`); bottom(); stack(); if (still) return void c.remove(); if (way !== "on") c.append(wash(way, word));
+    c.querySelector(".wash")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 130, easing: "ease-out", fill: "both" }); if (hit?.isConnected) hit.animate([{ backgroundColor: `var(--way-${way})`, color: "var(--k-ink)" }, { backgroundColor: `var(--way-${way})`, color: "var(--k-ink)", offset: 0.45 }, {}], { duration: 620, easing: "ease-out" });
+    c.animate(way === "on" ? [{ opacity: 1, transform: "none" }, { opacity: 0, transform: thrown(way) }] : [{ transform: "none" }, { transform: thrown(way) }], { duration: way === "on" ? 220 : way === "maybe" ? 460 : 500, easing: way === "on" ? "ease-out" : "cubic-bezier(0.55, 0.02, 0.75, 0.35)", fill: "forwards" }).finished.then(() => c.remove(), () => c.remove());
+  }
+  /* The last card comes back from where it went, with its answer on it, so a wrong tap is put right before it is sent. */
+  function undo() {
+    if (!deck?.at || performance.now() < deck.busy) return; deck.busy = performance.now() + (moves() ? 430 : 180); deck.at -= 1; const id = deck.ids[deck.at], [way, word] = deck.ways.get(id) || ["on", ""]; cardOf(id)?.remove(); stack(); bottom(); const c = cardOf(id); if (!c || !moves()) return;
+    c.animate(way === "on" ? [{ opacity: 0, transform: thrown(way) }, { opacity: 1, transform: "none" }] : [{ transform: thrown(way) }, { transform: "none" }], { duration: 460, easing: EASE }); if (way !== "on") { const w = wash(way, word); c.append(w); w.animate([{ opacity: 1 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }], { duration: 520, easing: "ease-in" }).finished.then(() => w.remove(), () => w.remove()); }
+  }
+  /* A maybe is finished when he sends it, by the button or by Enter. */
+  async function finish() { const id = deck?.ids[deck.at]; if (!id || !find(id) || deck.ending) return; deck.ending = true; await hush(); deck.ending = false; if (!onTop(id)) return; release(id); deal("Maybe"); }
   function whole(id, thumb) {
-    const a = board().asks.find((x) => x.id === id), l = a && lookOf(a); if (!l) return; from = thumb;
-    const x = make("button", "shut"), pic = make("div", "pic"), foot = make("div", "foot-bar"), f = compare(l, true); x.type = "button"; x.setAttribute("aria-label", "Close"); x.append(icon("close")); x.addEventListener("click", leave); full.setAttribute("aria-label", a.title);
-    f.style.setProperty("--r", String(l.w / l.h)); pic.append(f); foot.append(make("div", "picks")); if (!wordsOf(a).length) { foot.append(make("p", "", "This one is said in the Overseer's chat.")); }
-    full.replaceChildren(pic, foot, x); bottom(a); full.showModal(); full.focus(); document.documentElement.style.overflow = "hidden";
-    if (moves()) { full.animate([{ backgroundColor: "transparent" }, {}], { duration: 260, easing: "ease-out" }); foot.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 120, easing: EASE, fill: "backwards" }); x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 180, fill: "backwards" }); fly(f, true); }
+    const a = find(id); if (!a || full.open) return; deck = { ids: [id], at: 0, ways: new Map(), last: "", busy: 0 }; gather(); const box = make("div", "picks"), go = make("button", "k-button go"); go.type = "button"; go.addEventListener("click", () => (asked(deck.ids[deck.at]) ? deal("") : leave()));
+    const calm_ = make("p", "calmly", "Your device asks for less motion. "), stir = make("button", "plain", "Show it here"); stir.type = "button"; stir.dataset.motion = "on"; calm_.append(stir); calm_.hidden = moves(); pile.replaceChildren(); foot.replaceChildren(box, go, calm_); full.replaceChildren(pile, foot, again_, cross_); full.classList.remove("noting"); full.showModal(); full.focus(); stack(); bottom(); document.documentElement.style.overflow = "hidden"; if (!moves()) return;
+    const f = pile.querySelector('[data-at="0"] .look'), in_ = { duration: 420, easing: EASE, fill: "backwards" }; full.animate([{ backgroundColor: "transparent" }, {}], { duration: 260, easing: "ease-out" });
+    for (const c of pile.children) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" }); if (!(f && fly(f, thumb, true))) pile.animate([{ transform: "translateY(18px)" }, { transform: "none" }], in_); foot.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { ...in_, delay: 80 }); cross_.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 140, fill: "backwards" });
   }
   /* The picture grows out of its place in the list, and goes back there. */
-  function fly(f, out) {
-    const a = from?.isConnected ? from.getBoundingClientRect() : null, b = f.getBoundingClientRect(); if (!a?.width || !b.width) return null;
-    const small = { transformOrigin: "0 0", transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width})` }, whole = { transformOrigin: "0 0", transform: "none" };
-    return f.animate(out ? [small, whole] : [whole, small], { duration: out ? 440 : 300, easing: EASE });
+  function fly(f, thumb, out) {
+    const a = thumb?.isConnected ? thumb.getBoundingClientRect() : null, b = f.getBoundingClientRect(); if (!a?.width || !b.width || a.bottom < 0 || a.top > innerHeight || full.classList.contains("noting")) return null;
+    const small = { transformOrigin: "0 0", transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width})` }, large = { transformOrigin: "0 0", transform: "none" }, p = f.closest(".pic"); p.style.overflow = "visible";
+    const run = f.animate(out ? [small, large] : [large, small], { duration: out ? 440 : 300, easing: EASE }); run.finished.then(() => { p.style.overflow = ""; }, () => {}); return run;
   }
-  let leaving = false;
+  const thumbOf = (id) => { const b = [...(sheet.open ? sheet : $("needs-you")).querySelectorAll("[data-whole]")].find((x) => x.dataset.whole === id); return b?.closest(".side")?.querySelector(".look") || b || null; };
   async function leave() {
     if (!full.open || leaving) return; leaving = true; letGo();
-    if (moves()) { full.classList.add("going"); const f = full.querySelector(".look"), g = fly(f, false) || f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }); await g.finished.catch(() => {}); }
-    full.close(); full.classList.remove("going"); document.documentElement.style.overflow = ""; leaving = false; render();
+    if (moves()) { full.classList.add("going"); const id = deck.ids[deck.at], c = cardOf(id ?? END), f = c?.querySelector(".look"), g = f && fly(f, thumbOf(id), false); const h = pile.animate([{ opacity: 1, transform: getComputedStyle(pile).transform }, g ? { opacity: 1 } : { opacity: 0, transform: "translateY(14px)" }], { duration: g ? 300 : 200, easing: "ease-in", fill: "forwards" }); await h.finished.catch(() => {}); h.cancel(); }
+    full.close(); full.classList.remove("going", "noting"); full.replaceChildren(); deck = null; document.documentElement.style.overflow = ""; leaving = false; render();
   }
   full.addEventListener("cancel", (e) => { e.preventDefault(); leave(); });
 
@@ -1804,14 +1979,14 @@ body {
       li.dataset.look = key; li.querySelector(".side")?.remove(); li.className = l ? (l.h > l.w ? "has-look tall" : "has-look") : "";
       if (l) { const side = make("div", "side"), more = make("button", "whole"); more.type = "button"; more.append(icon("expand"), make("em", "", "Full screen")); more.dataset.whole = a.id; side.append(compare(l), more); t.after(side); }
     };
-    const [up, down] = places(b.asks), stood = [...$("asks").children].map((x) => x.dataset.k); keep($("asks"), up, row, fill); keep($("answered"), down, row, fill); $("past").hidden = !down.length; put($("hint"), up.length ? "Tap an answer. It goes to the Overseer by itself." : "Nothing needs you now.");
+    const [up, down] = places(b.asks), stood = [...$("asks").children].map((x) => x.dataset.k); keep($("asks"), up, row, fill); keep($("answered"), down, row, fill); $("past").hidden = !down.length; put($("hint"), up.length ? "Tap an answer. It goes to the Overseer by itself." : "Nothing needs you now."); $("through").hidden = up.filter(canTap).length < 2;
     if (stood.some((k, i) => $("asks").children[i]?.dataset.k !== k)) moved = performance.now();
     const link = talk(); $("answer").hidden = !link || up.some(bare); if (link) $("answer").href = link;
     keep($("log"), [...b.log].sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 12).map((r) => ({ ...r, id: `${r.at} ${r.say}` })), () => { const li = make("li"); li.append(make("span"), make("small")); return li; }, (li, r) => { put(li.children[0], r.say); put(li.children[1], [nameOf(r.section), clock(r.at)].filter(Boolean).join(" · ")); });
     const last = Math.max(...[...b.log, ...b.chats, b.over || {}].map((x) => +new Date(x.at) || 0));
     put($("fresh"), example ? "Tap anything to look closer." : last > 0 ? `Last report ${since(last)}.` : "Nothing on the board yet.");
     $("calm").hidden = !less.matches || chosen;
-    arrange(before); refill();
+    arrange(before); refill(); if (full.open && deck && !leaving) anew();
   }
 
   /* What stays glides to its new place, what is new comes in, what has gone fades where it stood, and the lines follow. */
@@ -1941,7 +2116,7 @@ body {
     for (const e of main.isConnected ? [main] : sheet.children) e.animate([{ opacity: 0, transform: "translateY(8px)" }, here], { duration: 260, easing: EASE });
   }
   function sink() {
-    if (!sheet.open || going) return; letGo(); if (!moves()) { sheet.close(); return; }
+    if (!sheet.open || going) return; letGo(); week?.stop(); week = null; if (!moves()) { sheet.close(); return; }
     sheet.classList.add("going"); going = sheet.animate([here, away()], { duration: wide.matches ? 170 : 240, easing: "cubic-bezier(0.4, 0, 0.9, 0.6)", fill: "forwards" });
     going.finished.then(() => { sheet.close(); sheet.classList.remove("going"); going.cancel(); going = null; }, () => {});
   }
@@ -1950,16 +2125,48 @@ body {
   const go = (link, words) => { if (!/^https:\/\//.test(link || "")) return []; const a = make("a", `k-button${wide.matches ? " k-button-quiet" : ""}`, words); a.href = link; return [a]; };
   const clockDay = (at) => new Date(at).toLocaleString("en-US", { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
   const nextStart = (p) => { const end = +new Date(p?.starts); if (!end) return ""; return new Date(Date.now() + ((((end - Date.now()) % WEEK) + WEEK) % WEEK)).toISOString(); };
-  function weekForm() {
-    const form = make("form", "tell"), label = make("label", "", "How much is used, in %"), row = make("div"), box = make("input"), save = make("button", "k-button", "Save"), note = make("p", "sub");
-    box.id = "tell-used"; label.htmlFor = box.id; box.type = "number"; box.inputMode = "numeric"; box.min = "0"; box.max = "100"; box.required = true; if (Number.isFinite(board().plan?.used)) box.value = String(board().plan.used); save.type = "submit"; row.append(box, save); form.append(label, row, note);
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault(); const used = Math.round(+box.value); if (box.value === "" || !(used >= 0 && used <= 100)) { note.textContent = "A number from 0 to 100."; return; }
-      if (example) { note.textContent = "An example: nothing is saved."; return; }
-      try { if (!store) throw 0; await store.doc("board/plan").set({ starts: real.plan?.starts || "2027-01-01T08:00:00Z", used, at: new Date().toISOString() }); sink(); } catch { note.textContent = "That did not save. Try it once more."; }
-    });
-    return form;
+  /* ── The week's limit, turned by the wheel: a notch is one percent, wherever the pointer stands in the window. The finger slides it on a phone, and the
+     number can be typed. Once it rests it is kept by itself. The app's own wheel (components/bible/WheelPicker.tsx) steps the same way. ── */
+  const NOTCH = 40, RESTS = 700, bound = (v) => Math.max(0, Math.min(100, v)); let week = null;
+  const VERDICT = (used, past) => (past === null ? ["How much is used", "The Overseer sets it beside how much of the week has gone."] : used >= 90 ? ["Nearly out", "Only the next release goes on. Everything else rests."] : used > past + 5 ? ["Ahead of the week", "Some sections pause, and the next release goes first."] : used < past - 5 ? ["Room for more", "The Overseer opens more sections."] : ["In step with the week", "The sections at work keep going."]);
+  function dial(p) {
+    const d = make("div", "dial"), drum = make("div", "drum"), rows = Array.from({ length: 101 }, (_, i) => make("span", "", String(i))), unit = make("span", "unit", "% used"), truth = make("div", "truth"), h = make("h3"), w = make("p"), scale = make("div", "scale"), lit = make("i", "spent"), mark = make("span", "now-mark", "Now"), range = make("input"), names = make("ol"), keep_ = make("div", "keeps"), says = make("p"), past = gone(p), end = +new Date(nextStart(p)) || 0;
+    let value = Number.isFinite(p?.used) ? bound(Math.round(p.used)) : 0, seen = value, tick = 0, then = 0, rest = 0, dirty = false, typed = "", typedAt = 0, carried = 0, drag = null; const was = new Set();
+    drum.setAttribute("aria-hidden", "true"); drum.append(...rows); truth.setAttribute("aria-live", "polite"); truth.append(h, w); says.setAttribute("role", "status");
+    range.type = "range"; range.id = "tell-used"; range.min = "0"; range.max = "100"; range.step = "1"; range.value = String(value); range.setAttribute("aria-label", "How much of this week's limit is used, in %");
+    if (end) { const today_ = Math.min(6, Math.floor((past / 100) * 7)); for (let i = 0; i < 7; i++) { const li = make("li", i === today_ ? "now" : "", new Date(end - WEEK + i * 864e5).toLocaleDateString("en-US", { weekday: "short" })); names.append(li); } mark.style.insetInlineStart = `${past}%`; } else mark.hidden = true;
+    const ticks = make("div", "ticks"); ticks.append(lit); scale.append(mark, ticks, range, names); says.textContent = example ? "An example: nothing is saved." : byHand.matches ? "Turn your scroll wheel, or type the number." : "Slide the numbers, or the line.";
+    keep_.append(says, line("https://claude.ai/new#settings/usage", "Find it in Settings, Usage")); const reel = make("div", "reel"); reel.append(drum, unit); d.append(reel, truth, scale, keep_);
+    /* "% used" keeps one distance from every number. While the wheel turns it only makes room, so it does not tremble. */
+    const pen = document.createElement("canvas").getContext("2d"), wide_ = (n) => { pen.font = `700 66px ${getComputedStyle(document.body).fontFamily}`; return Math.round((pen.measureText(String(n)).width - 2 * String(n).length) / 2); }; let half = 0;
+    /* Everything is drawn from one figure that runs after his hand, so a fast turn flows and never jumps. */
+    function draw() {
+      const mid = Math.round(seen), now = new Set(); for (let i = Math.max(0, mid - 3); i <= Math.min(100, mid + 3); i++) { const off = seen - i, far = Math.abs(off), y = Math.sign(off) * (Math.min(far, 1) * 62 + Math.max(far - 1, 0) * 37), size = 1 - Math.min(far, 1) * 0.54 - Math.max(Math.min(far, 3) - 1, 0) * 0.07, e = rows[i]; now.add(i); e.style.transform = `translateY(${y.toFixed(2)}px) scale(${size.toFixed(4)})`; e.style.opacity = String(Math.max(0, far < 1 ? 1 - far * 0.4 : far <= 2 ? 0.6 : 0.6 - (far - 2) * 1.2).toFixed(3)); e.style.visibility = "visible"; }
+      for (const i of was) if (!now.has(i)) rows[i].style.visibility = ""; was.clear(); for (const i of now) was.add(i); lit.style.width = `${seen}%`; const need = wide_(mid); if (need > half || (need !== half && seen === value && !drag)) { half = need; unit.style.setProperty("--half", `${half}px`); }
+    }
+    const run = (t) => { const dt = Math.min(48, t - (then || t - 16)); then = t; seen += (value - seen) * (1 - Math.exp(-dt / 60)); if (Math.abs(value - seen) < 0.004) seen = value; draw(); tick = seen === value || drag ? 0 : requestAnimationFrame(run); if (!tick) then = 0; };
+    const roll = () => { if (!moves()) { seen = value; draw(); } else if (!tick) tick = requestAnimationFrame(run); };
+    const tellIt = () => { const [a, b] = VERDICT(value, past); say(h, a); put(w, b); if (range.value !== String(value)) range.value = String(value); };
+    function set(v) { v = bound(Math.round(v)); const moved_ = v !== value; value = v; if (moved_) tellIt(); if (!drag) roll(); if (example) return; dirty = true; if (moved_) put(says, ""); clearTimeout(rest); rest = setTimeout(save, RESTS); }
+    async function save() {
+      clearTimeout(rest); if (!dirty || drag || example) return; dirty = false; const used = value, plan = { starts: real.plan?.starts || "2027-01-01T08:00:00Z", used, at: new Date().toISOString() }; let ok = true;
+      const before = saving; saving = (async () => { await before.catch(() => {}); if (!store) throw 0; await store.doc("board/plan").set(plan); })(); try { await saving; } catch { ok = false; } if (value === used && !dirty) put(says, ok ? "Saved" : "That did not save. Turn it once more.");
+    }
+    range.addEventListener("input", () => set(+range.value));
+    drum.addEventListener("pointerdown", (e) => { if (e.button) return; cancelAnimationFrame(tick); tick = 0; then = 0; drag = { y: e.clientY, v: seen, at: e.timeStamp, last: seen, speed: 0 }; drum.setPointerCapture(e.pointerId); });
+    drum.addEventListener("pointermove", (e) => { if (!drag) return; seen = bound(drag.v + (e.clientY - drag.y) / 48); const dt = e.timeStamp - drag.at; if (dt > 0) { drag.speed = drag.speed * 0.6 + ((seen - drag.last) / dt) * 0.4; drag.at = e.timeStamp; drag.last = seen; } draw(); set(seen); });
+    const drop = (e) => { if (!drag) return; const go_ = e.type === "pointerup" && e.timeStamp - drag.at < 80 ? drag.speed * 170 : 0; drag = null; set(seen + go_); }; drum.addEventListener("pointerup", drop); drum.addEventListener("pointercancel", drop);
+    const wheel = (e) => {
+      if (e.ctrlKey) return; e.preventDefault(); if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return; const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY, sum = carried && Math.sign(carried) !== Math.sign(px) ? px : carried + px;
+      if (Math.abs(sum) < NOTCH) { carried = sum; return; } carried = 0; set(value - Math.sign(sum));
+    };
+    const keys = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return; const by = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key]; if (by && e.target !== range) { e.preventDefault(); return set(value + by); }
+      if (!/^\d$/.test(e.key)) return; e.preventDefault(); const t = performance.now(), more = t - typedAt < 1400 ? typed + e.key : e.key; typed = +more > 100 ? e.key : more; typedAt = t; set(+typed);
+    };
+    draw(); tellIt(); return { d, start: () => { sheet.addEventListener("wheel", wheel, { passive: false }); sheet.addEventListener("keydown", keys); }, stop: () => { sheet.removeEventListener("wheel", wheel); sheet.removeEventListener("keydown", keys); cancelAnimationFrame(tick); save(); } };
   }
+  let saving = Promise.resolve();
   const line = (link, words) => { const a = make("a", "plain", words); a.href = link; return a; };
   const list = (words) => { const ul = make("ul", "plainlist"); ul.append(...words.map((w) => make("li", "", w))); return ul; };
   const talk = () => (!example && /^https:\/\//.test(board().over?.link || "") ? board().over.link : "");
@@ -1969,9 +2176,8 @@ body {
   /* ── The two corners, opened ── */
   const aside = (title, ...rest) => { const d = make("div"); d.append(make("h3", "", title), ...rest); return right(d); };
   function weekly() {
-    const p = board().plan, next = nextStart(p), past = gone(p);
-    return [head("This week's limit", next ? `Starts again ${clockDay(next)}` : "What the plan gives in a week"), weekForm(), make("p", "words", "Claude shows it under Settings, Usage. No chat can see it, so type it in once a day."), line("https://claude.ai/new#settings/usage", "Open Settings, Usage"),
-      aside("What the Overseer does with it", list([past === null ? "It sets it beside how much of the week has gone." : `${past}% of the week has gone.`, "Less used than that: more sections open.", "More: some pause, and the next release goes first."]))];
+    const p = board().plan, next = nextStart(p); week?.stop(); week = dial(p); week.start();
+    return [head("This week's limit", next ? `Starts again ${clockDay(next)}` : "What the plan gives in a week"), week.d];
   }
   function served() {
     const l = board().live || {}, ul = make("ul", "plainlist");
@@ -2085,7 +2291,7 @@ body {
   /* On a phone what is open is one column, as it was made. On a computer it lies wide: its name along the top, and two columns under it. */
   const TREE = ["over", "sect", "chat", "goal"];
   function lay(out) {
-    const broad = wide.matches, railed = broad && TREE.includes(opened.kind); shows = out.map((x) => x.outerHTML).join(""); sheet.classList.toggle("broad", railed); sheet.classList.toggle("alone", broad && !railed);
+    const broad = wide.matches, railed = broad && TREE.includes(opened.kind); shows = out.map((x) => x.outerHTML).join(""); sheet.classList.toggle("broad", railed); sheet.classList.toggle("alone", broad && !railed); sheet.classList.toggle("for-week", opened.kind === "week");
     if (!broad) { main.remove(); rail.remove(); sheet.replaceChildren(...out); return marks(); }
     const [name, ...rest] = out, cols = make("div", "cols"), a = make("div"), z = make("div"); for (const x of rest) (x.dataset.side ? z : a).append(x);
     cols.append(...[a, z].filter((d) => d.childElementCount)); cols.classList.toggle("one", cols.childElementCount < 2); main.replaceChildren(name, cols); if (railed) beside();
@@ -2094,14 +2300,14 @@ body {
   const build = (kind, key) => (kind === "week" ? weekly() : kind === "live" ? served() : kind === "goal" ? goal(key) : agent(kind, key));
   /* What is open stays true while it is open, and what he is typing is never touched. */
   let opened = null, shows = "";
-  const writing = () => { const e = document.activeElement; return !!e && sheet.contains(e) && /^(TEXTAREA|INPUT)$/.test(e.tagName); };
+  const writing = () => { const e = document.activeElement; return !!e && sheet.contains(e) && e.type !== "range" && /^(TEXTAREA|INPUT)$/.test(e.tagName); };
   function refill() {
     if (!sheet.open || going || !opened || !TREE.includes(opened.kind)) return; if (rail.isConnected) beside(); if (writing()) return marks();
     const out = build(opened.kind, opened.key); if (!out) return sink(); if (out.map((x) => x.outerHTML).join("") === shows) return marks(); const e = document.activeElement, on = !e || !sheet.contains(e) ? "" : e.dataset.pick ? `[data-key="${CSS.escape(e.dataset.key)}"][data-pick="${CSS.escape(e.dataset.pick)}"]` : e.dataset.more ? `[data-more="${CSS.escape(e.dataset.more)}"]` : "";
     const roll = () => sheet.querySelector(".cols") || sheet, y = roll().scrollTop, rules = !!sheet.querySelector("details[open]"), open = held(sheet); lay(out); reopen(sheet, open); if (on) sheet.querySelector(on)?.focus({ preventScroll: true }); if (rules) { const d = sheet.querySelector("details"); if (d) d.open = true; } roll().scrollTop = y;
   }
   function show(kind, key) {
-    if (sheet.open && !going && opened?.kind === kind && opened.key === key) return; const was = opened; opened = { kind, key }; const out = build(kind, key); if (!out) { opened = was; return; } lay(out); rise();
+    if (sheet.open && !going && opened?.kind === kind && opened.key === key) return; const was = opened; if (week && kind !== "week") { week.stop(); week = null; } opened = { kind, key }; const out = build(kind, key); if (!out) { opened = was; return; } lay(out); rise();
   }
   /* A window made wider or narrower while something is open: it is laid out again for its new size. */
   function relay() { if (!sheet.open || going || !opened) return; if (writing()) { shows = ""; return; } const out = build(opened.kind, opened.key), open = held(sheet); if (out) { lay(out); reopen(sheet, open); } }
@@ -2147,11 +2353,12 @@ body {
     if (scrollY > 60) { if (!moves()) scrollTo(0, 0); else { scrollTo({ top: 0, behavior: "smooth" }); await new Promise((ok) => { const t = setTimeout(ok, 800); addEventListener("scrollend", () => { clearTimeout(t); ok(); }, { once: true }); }); } }
     example = on; seat = null; if (view !== "now") look("now"); render();
   }
+  $("through").addEventListener("click", () => { const a = inOrder().find(canTap); if (a) whole(a.id, null); });
   document.addEventListener("click", (e) => {
     const p = e.target.closest("[data-pick]"); if (p) return void answer(p.dataset.key, p.dataset.pick);
     const s = e.target.closest("[data-send]"); if (s) return send(s.dataset.send);
     const m = e.target.closest("[data-more]"); if (m) return unfold(m);
-    const w = e.target.closest("[data-whole]"); if (w) return whole(w.dataset.whole, w.closest(".side")?.querySelector(".look") || w);
+    const w = e.target.closest("[data-whole]"); if (w) return whole(w.dataset.whole, thumbOf(w.dataset.whole));
     const t = e.target.closest("[data-open],[data-view],[data-example],[data-motion]"); if (!t) return;
     if (t.dataset.open) show(t.dataset.open, t.dataset.key);
     else if (t.dataset.view) { if (sheet.contains(t)) sink(); look(t.dataset.view); try { history.replaceState(null, "", `#${view}`); } catch { /* the frame may refuse */ } }
@@ -2159,8 +2366,8 @@ body {
     else { chosen = true; try { localStorage.setItem("overseer:motion", "on"); } catch { /* kept for this visit only */ } calm(); shown = false; render(); }
   });
   addEventListener("hashchange", () => look(location.hash.slice(1)));
-  /* Leaving the box, by a tap anywhere else on the page, sends his words. Going to another window sends nothing. */
-  document.addEventListener("focusout", (e) => { const id = e.target.dataset?.note; if (id && document.hasFocus() && e.relatedTarget?.dataset?.key !== id) release(id); });
+  /* Leaving the box, by a tap anywhere else on the page, sends his words. Going to another window sends nothing, and on a card only Send does. */
+  document.addEventListener("focusout", (e) => { const n = e.target.closest?.(".note"), id = n?.querySelector("textarea").dataset.note; if (id && !full.open && document.hasFocus() && !n.contains(e.relatedTarget) && e.relatedTarget?.dataset?.key !== id) release(id); });
 
   /* On a computer, the way from the thing under the pointer up to the Overseer is lit, and the rest steps back. */
   function heat(n) {
@@ -2172,7 +2379,9 @@ body {
   tree.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse" && wide.matches) heat(e.target.closest(".node")); });
   tree.addEventListener("pointerleave", () => heat(null));
 
-  const calm = () => { document.documentElement.classList.toggle("moves", moves()); $("calm").hidden = !less.matches || chosen; };
+  const calm = () => { document.documentElement.classList.toggle("moves", moves()); $("calm").hidden = !less.matches || chosen; for (const e of document.querySelectorAll(".calmly")) e.hidden = moves(); };
+  /* The ring round a box is for one who comes by the keyboard. */
+  addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentElement.classList.add("keys"); }, true); addEventListener("pointerdown", () => document.documentElement.classList.remove("keys"), true);
   let settled = 0; const settle = () => { if (ticking || !shown || view !== "now") return; if (fit()) return render(); lines(); clearTimeout(settled); settled = setTimeout(shine, 180); };
   const resized = new ResizeObserver(settle); resized.observe(tree);
   wide.addEventListener("change", () => { settle(); relay(); }); less.addEventListener("change", () => { calm(); settle(); });

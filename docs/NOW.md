@@ -15,7 +15,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 | Dec 28 | Two chant recordings | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
 | Dec 29 | Yes or no: Keep Plus (a button, a pop-up, the letter that the free week ends) | His |
-| Dec 29 | The final build: the gate, his walk on a phone, his yes to the words, the email and the cards. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
+| Dec 29 | The final build, step by step: `docs/plans/v2.1/december-29.md`. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
 | Jan 1 | It opens by itself. The free week of Plus ends that night | |
 
 **Both stores** on January 1 (his word, December 26).
@@ -33,14 +33,14 @@ What waits on him stands on his page; the last column is the rest.
 | Section | Now | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves now and then: read this row before each report | The page's words on privacy |
-| Updates | The word New, the prayer rope's end, "We hit a wall", notes 5, 39, 2 (session_01VuYTwdNKUwRgtxB7fHsaVR). Next: a fresh chat for the final build | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
-| Saint Additions | The app's own words in every language, by Dec 28 (session_01VuYTwcU3jjCtP1gfKVUV4Y). Next: the ten saints' languages, for after 2.1 | His list of saints |
-| Theology | Waiting for his two prayers and two recordings: session_01VuYTwcQLFEwmvtHx5A9iKU. The fasts of January, then note 44: session_01VuYTwaTALkDZfRoD8cYXi7. Next: note 22 | The letter to Souroti |
+| Updates | "We hit a wall", then notes 5, 39, 2 (session_01VuYTwdNKUwRgtxB7fHsaVR). Next: a fresh chat for the final build | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
+| Saint Additions | Rests (`docs/handoffs/saints.md`): the app's words are in every language. Next: the ten saints' languages, for after 2.1 | His list of saints |
+| Theology | Waiting for his two prayers and two recordings: session_01VuYTwcQLFEwmvtHx5A9iKU. For the fasts of January: session_01VuYTwaTALkDZfRoD8cYXi7. Note 22: session_01VuYTwatiExQ86TmdKqMrDu | The letter to Souroti |
 | Commentaries | Rests (`docs/handoffs/commentaries.md`). Next, December 30: a chapter's end, then the Reading Room | |
 | Shop | Rests (`docs/handoffs/shop.md`). Next, December 30: the front page, his yes is in | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
-| Admin | The gift's email, then why members leave, drawn (session_01VuYTwdcTXhxBimiov2Z5rg) | The leaderboard's SQL |
-| Suggestions | Note 54, then the front page on one great picture (session_01VuYTwZpRk5QvhGYyMMTiWz). Next: note 21 | |
+| Admin | Rests (`docs/handoffs/admin.md`). Next, December 30: Traffic on a phone, then what has his yes, and the gift's box drawn | The leaderboard's SQL |
+| Suggestions | The front page on one great picture (session_01VuYTwZpRk5QvhGYyMMTiWz). Next: note 21 | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, to be asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`, "Waiting on him".

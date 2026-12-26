@@ -1,36 +1,51 @@
 # Hand-over: Admin, 2026-12-26
 
-Written by the chat that drew Traffic on a phone and the leaderboard (session_01VuYTwcN5ZBQF9L4cu5EJE1). **It put no app code on the branch**, and nothing went to the website.
+Written by the chat that drew the gift's email and why members leave (session_01VuYTwdcTXhxBimiov2Z5rg). **It put no app code on the branch.** No email was sent, no gift was given, and nothing went to the website.
 
 ## Done
 
-- **Traffic on a phone, drawn:** `docs/plans/v2.1/traffic-phone/`. He said yes on his page on 2026-12-26.
-- **The leaderboard, drawn** (his note 36): `docs/plans/v2.1/leaderboard/`, with the pictures, the reason for each choice, the SQL of its two tables and what proves it. On his page as an ask, `leaderboard`.
+- **The gift's email, drawn** (note 6): `docs/plans/v2.1/gift-email/`, `75f222364`. It holds the email, and his step that shows it before it goes. On his page: `gift-email`.
+- **Two faults of today's gift, found on the way, are in 2.1** (by Updates, `62bf6f05f` and `b2ed1b1ab`): in the apps the box never opened on Today, and "Your plan" said that a gift renews.
+- **Why members leave, drawn** (note 8): `docs/plans/v2.1/leave-reasons/`, `9e5b2d8e1`. One tap in Messages gives a reply its reason, and Money counts them. On his page: `leave-reasons`.
 
 ## Open
 
+**To build once the final build of December 29 is cut, each at its own yes.** All five patches go on together, Traffic's two before the leaderboard's (tried on `a97cde734`). Each README says how. Then every check of `docs/OPERATIONS.md`, "Done means proved", and a look by a chat that did not build it.
+
+| What | His yes | The next step |
+|---|---|---|
+| Traffic on a phone | Given, December 26 | `docs/plans/v2.1/traffic-phone/`: `chart-days.patch`, then `draft.patch`. It changes the bar on all 15 admin pages on a phone at once |
+| The gift's email | To the drawing, on his page; to its words, typed in the Overseer's chat | `gift-email/draft.patch`. No SQL |
+| Why members leave | To the drawing, on his page; to its SQL, typed in the Overseer's chat | `leave-reasons/draft.patch`, and `reasons.sql` into the migrations' folder |
+| The leaderboard | The same two | The recording first, since a day not recorded cannot be had later. Then `leaderboard/draft.patch`, on top of Traffic's two |
+
+**The rest:**
+
 | What | Whose | The next step |
 |---|---|---|
-| Traffic on a phone, to build | This section, once the final build of December 29 is cut | `chart-days.patch`, then `draft.patch`, both in the plan's folder. Then every check of `docs/OPERATIONS.md`, "Done means proved", and a look by a chat that did not build it. It changes the bar on all 15 admin pages on a phone at once |
-| The leaderboard | His yes to the drawing, on his page; his yes to the SQL, typed in the Overseer's chat | The recording first, since a day not recorded cannot be had later. Then the page: its `draft.patch` goes on top of Traffic's two. Its README, "For whoever builds it" |
-| Traffic's names run into each other, live today | The Overseer: December 26's small push | `docs/plans/v2.1/traffic-phone/tab-names.patch`, with its test |
+| **A gift's days are lost when the store next writes,** live today: at the renewal of a member who pays, and on the last day of one who is leaving | His word to begin. It touches billing | Each event from the store writes its own last day over the row (`lib/billing/webhookGrant.ts`). Tried for both. `docs/audit/findings.yaml` first. Until then, a gift to a member is given after their paid time |
+| The gift box's own look | This section: one small drawing | A soft light and a burst, serif letters, English in every language, and neither the day it ends nor that nothing is charged (`gift-email/README.md`, "Next, by itself") |
+| Traffic's names run into each other, live today | The Overseer: December 26's small push | `traffic-phone/tab-names.patch`, with its test |
 | The chart's line runs one day ahead, live today | This section, after December 29 | `chart-days.patch`, with its test. It can land without the drawing |
-| The email that goes with a gift of Plus (note 6) | This section's next chat: a drawing first | Designed in `lib/email/` itself. It says when the gift ends and that nothing is charged. The box as it opens: `docs/plans/gift/img/opened.jpg`. Today `app/api/admin/gifts/route.ts` keeps the gift and sends nothing |
-| How a reply gets its reason, and why members leave (note 8) | The same chat, after it: a drawing first | The bars are drawn already in `docs/plans/v2.1/admin-next/`. What is missing is how a reply in Messages is given its reason |
 | New readers and In use | This section, after Traffic is built | A drawing for each. Until then they keep today's insides |
-| The panel's older halo: the switch's chosen part, Home's days and bars, the map's busiest countries | His word, with the next admin drawing | It is his pick of 2026-10-30, and "No spotlight, no glow" is newer. The tokens `--adm-lit`, `--adm-lit-soft`, `--adm-glow` and `--adm-heat-hot` in `app/admin/admin-theme.css`; a test holds the glow (`lib/admin/__tests__/dailyParts.test.ts`). The leaderboard's patch takes it off the bar at the foot alone |
+| The panel's older halo: a switch's chosen part, the open request in Messages, Home's days and bars, the map's busiest countries | His word | It is his pick of 2026-10-30, and "No spotlight, no glow" is newer. The tokens `--adm-lit`, `--adm-lit-soft`, `--adm-glow` and `--adm-heat-hot` in `app/admin/admin-theme.css`, and `.lit` in `components/admin/needed/needed.module.css`; a test holds the glow (`lib/admin/__tests__/dailyParts.test.ts`). Note 8's pictures leave it out, and its patch does not take it off. The leaderboard's takes it off the bar at the foot alone |
 | With the eye on, some figures can still be read, live today | This section, not begun | The rule "BLUR FOR EVERYTHING" in `admin-theme.css` misses rows such as `HorizontalBars`. Traffic's drawing hides them on Now and Where from. Onboarding and Screens do not, and Money, Content and the shop were not looked at |
-| Small: Money's "This month" touches "30 days" at 360; three pairs of text sizes half a pixel apart in `components/admin/parts.tsx`; the search finds only the side he is on (Operations or Owner) | This section, not begun | Each by itself, or with the next page drawn |
+| Small: Messages shows our whole letter quoted under a reply by email, and a request's number twice on a phone; Money's "This month" touches "30 days" at 360; three pairs of text sizes half a pixel apart in `components/admin/parts.tsx`; the search finds only the side he is on (Operations or Owner) | This section, not begun | Each by itself, or with the next page drawn |
 
 **For other sections:**
 
-- **Any new table names the server's rights in its SQL** (`grant ... to service_role`). Since October 30, 2026 Supabase can give a new table to nobody, our own server included. Ours still did it by itself on December 16, so nothing is broken. How it is worded and proved: `docs/plans/v2.1/leaderboard/recording.sql` and `prove.sh`.
+- **Any new table names the server's rights in its SQL** (`grant ... to service_role`): since October 30, 2026 Supabase can give a new table to nobody, our own server included. How it is worded and proved: `leave-reasons/reasons.sql` and `prove.sh`.
 - **The App Store does not find Purify** for fifteen words in Romanian, Serbian, Bulgarian, Greek and Georgian, which the app speaks. The words are in the leaderboard's README, for whoever next writes the store's listing.
+- **The kit's own check fails on the branch** (`node docs/brand/kit/check.mjs`): its page template is behind the two sheets, and `docs/brand/kit/email/brief.html` uses three colours that are not the app's.
+- **"Your plan" is faint over the icon's scroll** at the head of that page in the app, about 4 to 1.
 
 ## What misleads
 
 - **The admin is not in the app's export.** Draw it on `next dev` at `/admin/shell-preview`: the real admin, its reads answered by made-up figures (`sample.mjs`). A real figure never goes into a picture, nor another app's name: the repository is public.
-- After `next dev`, run `rm -rf .next && npx next typegen`, or the types fail on what it left behind.
+- After `next dev` or a build, run `rm -rf .next && npx next typegen`, or the types fail on what it left behind.
+- **A reply by email quotes our whole letter.** Never look for a word in it: our letter names every reason.
+- **A patch that reads a new table fails one test until its SQL stands in the migrations' folder** (`tablesInFolder.test.ts`).
+- **A smaller control for a computer is written `lg:pointer-fine:`,** never `lg:` alone: `touchTargets.test.ts` refuses it, and an iPad is wide too.
 - **The map tells a double tap by the clock.** A test that freezes the clock sees every second tap as a double one. Let it run (`page.clock.install`).
 - `.adm-topbar` and the admin's headings have rules that beat a class. Measure what is drawn, not what the class says.
 - An owner's page belongs in a branch of its own in `AdminShell.tsx`, never in `COMPONENTS`: `lib/admin/__tests__/rail.test.ts` reads that list as the pages everyone can reach.

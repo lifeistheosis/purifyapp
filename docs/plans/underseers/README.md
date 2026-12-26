@@ -1,6 +1,6 @@
 # One Overseer, an Underseer for each section, and their chats
 
-**Where it stands:** the visualizer is his to use since 2026-12-25, with the six additions and before and after. Since 2026-12-26 his answers go to the Overseer by themselves. The system was switched on in the evening of the 25th: "yes to all". The same night a computer got one wide panel, the February goal was filled, and each ask became one sentence (`wide/`). The page's checks, on a made-up board: `checks/`.
+**Where it stands:** the visualizer is his to use since 2026-12-25, with the six additions and before and after. Since 2026-12-26 his answers go to the Overseer by themselves. The system was switched on in the evening of the 25th: "yes to all". The same night a computer got one wide panel, the February goal was filled, and each ask became one sentence (`wide/`). Since 04:02 UTC that night the week is set with the scroll wheel, his answers are a stack of cards, and a maybe can be spoken (`cards/`). The page's checks, on a made-up board: `checks/`.
 
 ## His words, 2026-12-25
 
@@ -12,7 +12,7 @@
 
 ## The visualizer
 
-"Purify Overseer", on claude.ai, his alone: https://claude.ai/artifact/RdjEfoKS7trV7iRhZLKinC. Its editor is the chat "Overseer editor" (session_01VuYTwc1qekL8Gg5GoJmqaf), at his word of 2026-12-25: "i guess you will be the overseer editor". Its source is `visualizer.html`, made from the kit (`docs/brand/design-kit.md`), and passes the kit's check at 360, 390, 412 and 1032 in all four of its states. Pictures: `phone.jpg` (today, and the example), `computer-example.jpg`.
+"Purify Team View", on claude.ai, his alone (named "Purify Overseer" until 02:35 UTC on 2026-12-26): https://claude.ai/artifact/RdjEfoKS7trV7iRhZLKinC. Its editor is the chat "Overseer editor" (session_01VuYTwc1qekL8Gg5GoJmqaf), at his word of 2026-12-25: "i guess you will be the overseer editor". Its source is `visualizer.html`, made from the kit (`docs/brand/design-kit.md`), and passes the kit's check at 360, 390, 412 and 1032 in all four of its states. Pictures: `phone.jpg` (today, and the example), `computer-example.jpg`.
 
 | The choice | Why | What it does for him |
 |---|---|---|
@@ -64,9 +64,9 @@ No reader's name, no figure of money or accounts, no key.
 
 "yes to all. and also ensure it include a before and after with a image slider to show me the different in what im accepting if its needed", then "just add a button to open the image up full screen. and the image has a x button top right and a yes, no, and a maybe in the middle allowing a box ... to show the text that is a maybe with more context" (2026-12-25). Pictures: `additions/`.
 
-1. **Yes, Maybe, No in "Needs you".** A tap answers, a second tap takes it back, and a maybe opens a box for his words. Each goes to the Overseer's chat by itself (below). Too big for a tap, so typed in the chat: the website, the stores, money, legal words, doctrine, and anything sent to readers.
-2. **Before and after,** where the thing asked can be seen: one picture with a line that follows the finger. "Full screen" opens it whole, with a cross at the top and the same three answers along the foot.
-3. **This week's limit,** top left: the share used, which he types once a day, beside how much of the week has gone.
+1. **Yes, Maybe, No in "Needs you".** A tap answers, a second tap takes it back, and a maybe opens a box for his words, typed or, in Chrome or Edge on a computer, spoken. Each goes to the Overseer's chat by itself (below). Too big for a tap, so typed in the chat: the website, the stores, money, legal words, doctrine, and anything sent to readers.
+2. **Before and after,** where the thing asked can be seen: one picture with a line that follows the finger. "Full screen", or "One by one" over the list, opens the asks as a stack of cards, with a cross at the top and the same three answers along the foot: a Yes leaves to the left, a No to the right, a Maybe goes down, and the next one is behind it (`cards/`).
+3. **This week's limit,** top left: the share used, beside how much of the week has gone. A click opens it, and he turns the scroll wheel, slides or types the number once a day (`cards/`).
 4. **Live now,** top right: the version readers have, and the next one.
 5. **The next job** under a section at rest.
 6. **Each chat's effort,** and "No word, 52 min" for one not heard from in 45 minutes.
@@ -88,11 +88,11 @@ Checked: every tap, drag, note and sheet on two phones and a computer; saved and
 
 His words, 2026-12-26: "when you click send blank answer to the overseer, it literally opens a whole new Claude chat, which is not practical. find some type of way to automate this process." On his page since 00:34 UTC that night: "yes, do all of it".
 
-**The road.** A tap is kept on the board at once. Then the page sets one timed task, bound to the Overseer's own chat, to ring about 75 seconds ahead, so taps close together make one ring. The chat wakes, writes `heard` on each answer (`at`, copied from the answer, and `say`, one plain line), and acts. One line under the buttons says where the answer is: "Sending", "Sent. The Overseer gets it in a minute or two.", then "The Overseer has it." with that line. A maybe goes when he leaves its box, or presses Enter on a computer. Taking back an answer that was sent is told too.
+**The road.** A tap is kept on the board at once. Then the page sets one timed task, bound to the Overseer's own chat, to ring about 75 seconds ahead, so taps close together make one ring. The chat wakes, writes `heard` on each answer (`at`, copied from the answer, and `say`, one plain line), and acts. One line under the buttons says where the answer is: "Sending", "Sent. The Overseer gets it in a minute or two.", then "The Overseer has it." with that line. A maybe goes when he leaves its box, or presses Enter on a computer; on a card, when he presses Send. Taking back an answer that was sent is told too.
 
 **The first tap asks him once.** Claude shows "Give this artifact access?", and he presses Allow. If he declines, closes it or is signed out, the answer is still kept on the board, and the line says so, with "Send" where another try helps.
 
-**What it can reach.** The page may call one tool, `update_trigger` of the connector "Claude Code Remote". That tool could change any of his timed tasks, so the page passes one id alone, read from `board/bell`, and only his account can open the page or write to its board. Nothing rings by itself: only his tap sets it.
+**What it can reach.** The page may call one tool, `update_trigger` of the connector "Claude Code Remote". That tool could change any of his timed tasks, so the page passes one id alone, read from `board/bell`, and only his account can open the page or write to its board. Nothing rings by itself: only his tap sets it. The page may also listen (`dictation`), after a click on the microphone: it gets the words, never the sound.
 
 **Tried,** 2026-12-26: from end to end with a test row, tapped at 00:35:10 UTC and heard at 00:37:22, with no new chat; 101 checks on two phones and a computer; Claude's own viewer in seven states (allowed before, asked and allowed, declined, closed, signed out, not answering, not there). **Not tried:** the call with his own permission, which only his first tap can show, and his own phone.
 

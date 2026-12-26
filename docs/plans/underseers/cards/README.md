@@ -1,6 +1,6 @@
 # The week's wheel, his answers as cards, and his voice
 
-**Where it stands:** drawn and built on 2026-12-26, and waiting for his yes. It is not on his page yet: that is `../visualizer.html`, and the new page is `next.html` here.
+**Where it stands:** on his page since 04:02 UTC on 2026-12-26: "yes put all three on my page". Its source is `../visualizer.html`.
 
 ## His words, 2026-12-26
 
@@ -31,22 +31,17 @@
 - **The wheel** follows `lib/ui/wheelSteps.ts`: a notch of a mouse is one step whatever its size, a trackpad steps each 40 px. The board is written once, 0.7 s after the last turn.
 - **An answer** takes the road it always took (`../README.md`, "How his answers reach the Overseer"). An answer that could not be saved comes back as a card at the end, and says so. An ask that was settled in a chat meanwhile says that, and Next goes on.
 - **A Maybe** goes when he presses Send, not when he opens the box.
-- **The voice** is Claude's own (`dictation`). The page gets the words and never the sound. It is offered in Chrome and Edge on a computer. Where it is not offered (Safari, Firefox, the Claude app on a phone) there is no microphone, and he types.
+- **The voice** is Claude's own (`dictation`), in every box of a Maybe. Claude asks him once for the microphone. The page gets the words and never the sound. It is offered in Chrome and Edge on a computer. Where it is not offered (Safari, Firefox, the Claude app on a phone) there is no microphone, and he types.
 - **A device that asks for less motion** gets the next card without the flight, and one line on the card turns the motion on.
-
-## To put it on his page, at his yes
-
-1. Compare the live page with `../visualizer.html`: the Overseer may have sent a newer one.
-2. Declare what the page may use again, whole, with `dictation: {}` added. Claude asks him once for the microphone.
-3. Send `next.html`, then move it to `../visualizer.html`, and tell the Overseer the new version.
 
 ## Checked
 
-The checks in `../checks/` now expect this page, so until it is live they are run on it: `PAGE=docs/plans/underseers/cards/next.html node docs/plans/underseers/checks/cards.mjs week`. The commands stand at the top of each file.
+The checks in `../checks/` hold this page: `node docs/plans/underseers/checks/cards.mjs week`. The commands stand at the top of each file.
 
 - **New, `cards.mjs`:** the wheel, the keys and a save that fails; the three ways a card goes, a double click, Back, a stop halfway, news that comes in meanwhile, less motion; six window sizes from 360 to 1920 wide; the voice, from the first word to a no to the microphone.
 - **All that was there before:** the panels, the keys, the phone, and the road from a tap to the Overseer.
 - **The kit's check** on every palette, at 360, 390 and 1650.
 - **Claude's own viewer,** at 1650 by 880 and 390 by 844: the wheel, a yes, and a maybe with his words, each read back from the board.
+- **The board of that night,** a copy of it: the five asks that waited, each as the top card, on a computer and a phone. After it went up, the page was read back: the same file.
 
 **Not tried:** his own computer, and a real microphone. Here a stand-in spoke.

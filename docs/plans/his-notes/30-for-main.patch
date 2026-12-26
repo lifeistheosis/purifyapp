@@ -972,7 +972,7 @@ index 9a8ca6ebb..f935c1d6f 100644
    "calendar.fast.none": "کوئی روزہ نہیں",
    "calendar.fast.twelveDays.label": "بلا روزہ",
 -  "calendar.fast.twelveDays.rule": "کرسمس کے بارہ دن۔ تجلی کی شام (4 جنوری) تک کوئی روزہ نہیں۔",
-+  "calendar.fast.twelveDays.rule": "کرسمس کے بارہ دن، تجلی کی شام تک۔",
++  "calendar.fast.twelveDays.rule": "کرسمس کے بارہ دن، ظہورِ خداوندی کی شام تک۔",
    "calendar.fast.brightWeek.label": "روشن ہفتہ، بلا روزہ",
    "calendar.fast.brightWeek.rule": "قیامت کا ہفتہ۔ بدھ اور جمعہ کو بھی روزہ نہیں۔",
    "calendar.fast.trinityWeek.label": "تثلیث کا ہفتہ، بلا روزہ",

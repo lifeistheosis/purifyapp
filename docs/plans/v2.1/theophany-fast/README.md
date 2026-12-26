@@ -57,7 +57,7 @@ The fasting companion's letters read the same rules and are switched off.
 ## How it lands
 
 1. His typed yes, with his priest's word, goes into `docs/history/guardrails/his-words.md`.
-2. `git apply` the patch or patches, then typecheck, the unit tests and lint, and push to the branch.
+2. `git apply` the patch or patches (`git apply -3` when a newer line beside one stops it), then typecheck, the unit tests and lint, and push to the branch.
 3. The rows of the matrix are marked mended, with the date.
 4. The build of December 29 takes it. The website has it before January 2 for question 3, and before January 3 for the other two.
 

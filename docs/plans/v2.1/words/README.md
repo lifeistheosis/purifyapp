@@ -21,7 +21,7 @@ To run one, copy it out as a `.mjs` file; its first lines say how. Everyone in t
 
 ## Seen on the way, and not mended
 
-Older than this job, and outside it. None of it stops 2.1.
+Older than this job, and outside it. None of it stops 2.1. Three lines with a wrong meaning were mended the same night; the rest stands.
 
 **English in the code itself**
 
@@ -29,10 +29,11 @@ Older than this job, and outside it. None of it stops 2.1.
 - The general error "Something went wrong." (`lib/community/client.ts`, `lib/trapeza/client.ts`, `lib/shop/useAsyncData.ts`), and the times on a Community post ("2h", "just now": `timeAgo` in `lib/community/types.ts`; `lib/community/relativeTime.ts` beside it already knows every language).
 - Two of them carry a long dash: `components/offline/OfflineStates.tsx` ("isn't available yet") and `components/shop/BuyerRefundSection.tsx` ("Approved").
 
-**A wrong meaning**
+**A wrong meaning, mended the same night**
 
-- Arabic, `calendar.fast.brightWeek.rule` and `trinityWeek.rule`: "حتى الأربعاء والجمعة" can be read "until Wednesday and Friday". "في الأربعاء والجمعة أيضًا" says "on Wednesday and Friday too", as the new Cheesefare line does.
-- Urdu, `study.history.era.estrangement.blurb`: "تکفیریں" for the excommunications of 1054 is the Muslim word for calling a man an unbeliever. The new line says "کلیسیائی اخراج".
+- Arabic, `calendar.fast.brightWeek.rule` and `trinityWeek.rule`: "حتى الأربعاء والجمعة" can be read "until Wednesday and Friday". They say "بما فيه الأربعاء والجمعة" now, "Wednesday and Friday included". The new Cheesefare line says "في الأربعاء والجمعة أيضًا", "on Wednesday and Friday too": it has a verb before it, and these two have none, so there "on Wednesday" could be heard as when the week falls.
+- Urdu, `study.history.era.estrangement.blurb`: "تکفیریں" for the excommunications of 1054 is the Muslim word for calling a man an unbeliever. It says "کلیسیائی اخراج" now, as the new line does.
+- The rest of both catalogs was read for the same two words. No other line had that meaning.
 
 **Cut or crowded on a small phone**
 
