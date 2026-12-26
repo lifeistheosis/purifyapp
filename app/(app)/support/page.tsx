@@ -2,7 +2,8 @@ import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { SupportBody } from "@/components/support/SupportBody";
 
 export const metadata = {
-  title: "Support Purify",
+  // The whole of it: the layout would add Purify after a name that ends in it.
+  title: { absolute: "Support Purify" },
   description:
     "Where what Purify earns goes, and the two ways to help: Purify Plus and the EIKON shop. The saints, the Scriptures, the prayers and the calendar are free and stay free.",
 };

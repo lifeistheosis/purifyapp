@@ -1,111 +1,148 @@
-# 15. The website's front page: one great picture
+# 15. The website's front page: one great picture, and first words that change
 
-**Waits on his yes** (ask `front-page`). Drawn 2026-12-26 on the website's own code, and tried on the branch at `1d4803bfd`. The change is `held.patch`, and none of it is on the branch as app code. Built after December 29. What came before it: `kept/`.
+**Waits on his yes** (ask `front-page`). Drawn again on December 26 with his new words, and made ready to go live by itself. The change is `held.patch`, and none of it is on the branch. It goes up alone, after the early website (`../../../website-early/`), once a checker has proved it and he has typed "put it live". What came before it: `kept/`.
 
-His words, all of December 26 on his page: "not any of these", of four designs. "Yes" to "Should it open on one great picture, like your church in the mist?". Then, of the first drawing of it (05:24 UTC): "this is perfect just move the "pray with..." and the open purify button lower and optimally but other than that its perfect. and mobile should have the church in the middle and maybe add moving mist effect looping that matches the image?"
+His words, all of December 26:
+
+- Of four designs: "not any of these". To "Should it open on one great picture, like your church in the mist?": "Yes".
+- Of the first drawing (05:24 UTC): "this is perfect just move the "pray with..." and the open purify button lower and optimally but other than that its perfect. and mobile should have the church in the middle and maybe add moving mist effect looping that matches the image?"
+- Of the second (06:46): "make the "[pray with the]" change to different terms like "[learn about the] Orthodox Church every day"", "[read about the]" "and other terms that would fit. with clean animations".
+- Before it, to the Overseer (05:39): "can we make all the desktop changes live?"
 
 ![On a phone](after-phone.jpg)
 
 ![On a computer](after-computer.jpg)
 
-`moving.webp` is what his page shows: both, with the mist going, 12 seconds that close on themselves. The day in it is Monday, January 18, 2027.
+`moving.webp` is what his page shows: a phone and a computer, the mist going and the title once through all its words, 18 seconds that close on themselves. The day in it is Monday, January 18, 2027.
 
-## The three things he asked for
+## The first words change by turns
 
-- **The church stands in the middle on a phone.** The picture is cut again, as wide on one side of the cross as on the other. On a tablet too.
-- **The line and the button stand lower on a computer, level with the church itself:** their middle is half way between the top of its cross and its foot. So the eye takes the church and the words as one thing. The button ends above the mist, in every language and on every window tried.
-- **The mist goes by,** some of it behind the church and some before its foot. It is his picture's own mist, so it matches: where it begins is his picture, and nothing jumps when it comes. The church, the moon and the hills stand still.
+| | It says | Why it is true every day |
+|---|---|---|
+| 1 | **Pray with the** Orthodox Church, every day. | His. The prayer book and the day's prayers |
+| 2 | **Learn about the** | His. The catechism, the Fathers, the history |
+| 3 | **Sing with the** | The chants |
+| 4 | **Read about the** | His. The saints of the day and their lives |
+| 5 | **Discover the** | For someone new |
 
-One thing follows from the lower button: the night is lighter there, and the quiet "Download for Windows" could not be read on it. It is a dark button beside the white one now. Only a visitor on Windows sees it.
+- **In this order** each change is seen whole: "Pray with the" to "Sing with the" would change one word and look like a mistake.
+- **One is truer: "Read with the".** What one reads each day is the Church's own Epistle and Gospel, so she reads and we read with her. His words stand in the drawing; the other is one word to change.
+- **Not "Fast with the".** With "every day" it would be untrue.
 
-## How the mist is made, and how it goes
+**How it moves.** The old words leave upward in a fifth of a second. Only when they are gone do the new ones come up from below, in two fifths. Then three seconds of rest, long enough to read the whole line. No typing, no blur, no light, no bounce. Nothing else on the page moves by a point: each term stands on one line on the narrowest phone. Out of sight it rests.
 
-- `scripts/art/front-mist.mjs` takes the mist off his picture by its own light: first the hills' outlines, then what lies over them. It is laid back in long strips that close on themselves. Nothing was generated.
-- **Seven flat layers, back to front:** the far ridge, two strips of far mist, the ground, two strips of near mist, and the dark hill before all. The church is on the still picture under them, and the mist before its foot thins as it climbs the wall.
-- **Slow:** the near mist takes 110 and 166 seconds to go round, the far mist 184 and 282. That is 4 to 10 points a second on a phone, 7 to 17 on a computer. No two go together, so it never looks the same twice in a visit.
-- **It never holds the page back.** It is asked for once the page has come and has nothing left to do. It stands still when it is out of sight.
-- **It is never brought** to a visitor who asks for less motion or saves data. A device that stutters gets the still picture back after some ninety frames.
+**It is one heading.** Google and a screen reader have "Pray with the Orthodox Church, every day." alone. The title stands on it, still, for a visitor who asks for less motion and in a page the browser has translated.
+
+**In 21 languages each has five whole sentences,** never a piece put before a fixed end. In German, Russian, Ukrainian, Polish, Serbian, Hungarian and Georgian the Church's name changes its form after another verb, so the verbs there are ones that keep it. In Turkish, Nepali and Urdu the verb ends the sentence, so there the last line changes.
+
+## The welcome waits for the tap
+
+Today, on a computer, our welcome's questions cover the front page 2.2 seconds after a new visitor comes, so nobody new sees the page. **Now they wait until someone taps "Open Purify".** Only when they open is changed. Their steps, words and counts are the same (new steps are note 26, after December 29).
+
+- **After it:** who answers goes to their first step, as before. Who skips goes to Today, since they had asked to open Purify; before, a skip left them on the front page.
+- **Who left halfway** goes on from there at the tap. Who comes back from a sign-in in the same tab goes on by themselves.
+- **As today:** a phone, a tablet, the apps, the Windows app, a signed-in reader, and every other page of the website.
+- **How it is measured:** the same counts go on (`onboarding_step`, `onboarding_skipped`, `onboarding_finished`; `route` new, `platform` web). Two weeks before against two weeks after, for each visit of the front page. Fewer will begin, since today it begins by itself; what counts is how many finish.
+
+## The day's row says nothing the calendar has wrong
+
+It tells everyone the day, so where the calendar is known to be wrong it is silent. All of this is worked out in `lib/marketing/frontDays.ts`, with a test for a whole year.
+
+- **The fast is left out** on the days whose rule waits for the priest's word (`docs/editorial/fasting-rule-matrix.md`, A1, A2, A4 to A7). In 2027, on the New Calendar: January 5, January 6 (a Wednesday), May 1 (Great Saturday), August 29, September 14. On the Old: January 2, 3 and 18, May 1, September 11 and 27. December 20 to 24 too, when they are a Saturday or a Sunday. That is two kinds of day more than the four he was told of. A day speaks again by itself once its rule is put right.
+- **Pascha, Lazarus Saturday to Great Saturday, the Ascension and Pentecost lead by their own names,** as Today has them. The calendar's first name for May 2, 2027 is the relics of a saint, and the front page would have said that on Pascha.
+
+## The picture, as he asked
+
+- **The church stands in the middle on a phone,** and on a tablet.
+- **The line and the button stand level with the church on a computer:** their middle is half way between the top of its cross and its foot. The button ends above the mist, in every language and window tried. The night is lighter there, so "Download for Windows", which only a visitor on Windows sees, is a dark button beside the white one.
+- **The mist goes by,** some behind the church and some before its foot. It is his picture's own mist: where it begins is his picture. The church, the moon and the hills stand still.
+
+**How the mist is made and goes.** `scripts/art/front-mist.mjs` takes the mist off his picture by its own light and lays it back in long strips that close on themselves. Nothing was generated. Seven flat layers go back to front, the near mist round in 110 and 166 seconds, the far in 184 and 282, so it never looks the same twice in a visit. It is asked for once the page has nothing left to do. It is never brought to a visitor who asks for less motion or saves data, and a device that stutters gets the still picture back after some ninety frames.
 
 ## Each choice, and why
 
 - **The picture is his church in the mist**, the first he called insane (`docs/brand/art/ref/mist-reference.jpg`). Someone Orthodox knows the dome and the cross at once. Anyone else sees a church at night with its lights on and its door open.
-- **It is cut by hand for each width** (`scripts/art/front.mjs`), and the church stands whole on every screen tried, from 320 to 3440 wide. Church and moon are his, pixel for pixel. Only the empty sky and the hills at the sides are drawn on from its own edges.
-- **One line: "Pray with the Orthodox Church, every day."** What one does here, with whom, and how often. "With" lets a stranger in, and nothing in it is less Orthodox. It takes the place of a title and the two sentences under it. It is in all 21 languages.
+- **It is cut by hand for each width** (`scripts/art/front.mjs`), and the church stands whole from 320 to 3440 wide. Church and moon are his, pixel for pixel. Only the empty sky and the hills at the sides are drawn on from its own edges.
 - **One button.** On a phone the visitor's own store, from a tablet up "Open Purify".
-- **The day, quiet under it:** the date and the fast, the saint or the feast with a face, the Epistle and the Gospel. Each opens its own page. It has no box and no light, and it is on the first look of every phone.
-- **The words stand on the picture's own dark:** under the hill on a phone, in the night beside the church on a computer. No shade, light or box is laid behind them.
+- **The day, quiet under it:** the date and the fast, the saint or the feast with a face, the Epistle and the Gospel. Each opens its own page. No box and no light, and it is on the first look of every phone.
+- **The words stand on the picture's own dark.** No shade, light or box is laid behind them.
 - **The picture has no edge.** Where it is darkest it is the page's own ground, on every dark palette. In Light it keeps its own night, and the day stands on the light page.
-- **Nothing fades in** but the mist. The page arrives whole, and it is the same page without scripts.
 - **One scale of spaces and sizes,** the one he said yes to for the shop: 8, 12, 16, 24, 40, 64. All in DM Sans, and the top bar as it is.
 
 ## The risk
 
-**It was tried on a machine that plays a slow phone, not on one.** A phone that cannot keep up shows the still picture, and that was tried too.
-
-As before: **the page no longer opens on the day's saint.** The church is the same every day until there are more pictures like it. The day's row stands close under it for that, but **it has a face on 135 days of 2027 alone.** On 209 the calendar's first name has no page of its own in Purify, on 16 the picture may not be used here, on 5 there is none. On those days the row is words alone.
-
-Smaller: "Free" is no longer on the first look. It still stands further down, over the store buttons.
+- **It was tried on a machine that plays a slow phone, not on one.** A phone that cannot keep up shows the still picture, and that was tried too.
+- **The page no longer opens on the day's saint.** The church is the same every day until there are more pictures like it. The day's row stands close under it for that, but it has a face on 131 days of 2027 alone: on 209 the calendar's first name has no page in Purify, on 16 the picture may not be used here, on 5 there is none, and on 4 the day is Pascha's or its like. Those days are words alone.
+- **A strict reading of the web's rules on movement** (WCAG 2.2.2) asks for a way to stop what moves by itself for more than five seconds. Here it is "less motion", on the device or in Purify's Settings, and no button on the page.
+- Smaller: "Free" is no longer on the first look. It stands further down, over the store buttons.
 
 ## What leaves the first screen
 
-The "New" chip (What's new keeps its place in the page's foot), the old title and its two sentences, "See today", the big white cross on a computer, and the light behind the phone. On a phone the drawn phone with Today moves down one screen, unchanged. **The rest of both pages is as today,** so its titles are still in Lora while the first screen is in DM Sans: the page has two kinds of letters until the rest follows.
+The "New" chip (What's new keeps its place in the page's foot), the old title and its two sentences, "See today", the big white cross on a computer, and the light behind the phone. On a phone the drawn phone with Today moves down one screen, unchanged. **The rest of both pages is as today,** so its titles are still in Lora while the first screen is in DM Sans.
 
-## What it does to the page's speed
+## Speed
 
-Both websites were built as the live one is (at `186c89e0b`), and opened five times each by a visitor who had never been there (`speed.mjs`). The middle of the five:
+The middle of five first visits on the built website, today's (`186c89e0b`) against this one. The slow phone has 1.6 megabits and a processor four times slower.
 
-| | A slow phone, today | new | A computer, today | new |
-|---|---|---|---|---|
-| The first thing seen | 3.25 s | 3.27 s | 0.56 s | 0.58 s |
-| The largest thing seen | 3.25 s | 3.27 s | 1.36 s | 0.58 s |
-| What travels in all | 1,403 KB | 1,461 KB | 1,493 KB | 1,545 KB |
-| How much the page moves by itself | 0 | 0 | 0 | 0 |
+| | Today | New |
+|---|---|---|
+| Slow phone: something is seen, and the largest thing | 3.27 s, 3.27 s | 3.29 s, 3.29 s |
+| Computer: the same | 0.64 s, 1.38 s | 0.64 s, 0.64 s |
+| What travels to a phone, to a computer | 1,403 and 1,493 KB | 1,462 and 1,546 KB |
 
-- **A phone opens it as fast as today's.** The church is the first picture it loads: 30 KB. Today's first is 49.
-- **On a computer the page is whole in under half the time,** since nothing waits to fade in.
-- **The mist is 38 KB on a phone and 40 on a computer, after everything else.** The phone's is not in the table: it comes later than the table looks.
-- **Most of the wait is the site's own code** (900 KB), the same before and after. That is its own job.
-- A returning visitor's browser keeps the pictures for a year.
-
-**How smoothly it goes** (`smooth.mjs`, the processor four times slower, the page watched for six seconds): 60 pictures a second on a phone and on a computer, still or moving, and never more than 17 thousandths of a second between two. The page itself does no work for it: nothing is laid out or coloured anew, the layers' places change and that is all. The drawing goes from 1 % to 12 % of one processor on a phone and to 21 % on a computer, here without a graphics chip; a phone's chip does that part. Out of sight it is back where it was.
-
-## By eye (checkMock's list, answered)
-
-- **From the app's own parts:** the store button, "Open Purify", the saint's face, the fast's words, the readings' names and the top bar are the site's own. New: the picture's place, the title's words, the day's row, the mist and the dark Windows button.
-- **Icons:** none is new. Plus stands where the top bar has it and is promised to nobody.
-- **Sample words:** none. The day is the calendar's own for that date.
-- **New words:** the one line (`home.heroH1`). "Every day" is what the calendar, the prayers and the readings do.
+- **Nothing jumps** as it loads, on either.
+- **The mist comes last:** 38 KB on a phone, 40 on a computer, after everything else is there.
+- **It moves smoothly,** tried with the processor four times slower: a phone and a computer at 60 pictures a second with no wait longer than 17 thousandths of a second. A computer with a fine screen gives 57 here and once waits 50, where a program draws what a graphics chip draws on a real one. Nothing is laid out anew as it moves, and out of sight nothing moves at all.
 
 ## Checked
 
-- `checkMock` with pixels on the seven palettes, on a phone, on a computer and on a feast: pass.
-- `ruler.mjs`, eight window sizes on five days (a saint, a feast, Holy Thursday, a weekday of Lent, a day with no face): every space on the scale, every line level, the church in the middle on a phone and a tablet, the words level with it on a computer.
-- `words.mjs`, the title against the lightest the mist ever becomes behind it: 5.8 to 1 or more in English on ten windows at 24 moments of the mist, 4.7 or more at six moments in all 21 languages on three windows and in the long titles on six more (large letters ask for 3). The moving mist never comes behind a word: the lightest is the still sky. For this the long titles in Greek, Filipino, Russian and Serbian are a size smaller in a low window.
-- The words and both buttons clear the church in all 21 languages on six windows, by 21 points at the least.
-- Where the mist begins against his picture: off by less than one step in 255 on average.
-- By eye from 320 by 568 to 3440 by 1300, a phone on its side too, in Light, Black, Candlelight and Monastery, in Arabic, Urdu, Georgian, Greek, Russian and Filipino.
-- The guards, on a built website: a slow phone, less motion, saved data, out of sight.
-- On the branch at `1d4803bfd`: the typecheck 0 errors, lint clean, and 18,781 unit tests pass (three failed at `6ec62c1b2` and are mended: two read the old page's heading, one was the calendar's own). The website's build passed at `186c89e0b`. A new test holds the page's numbers to the mist's files (`frontMist.test.ts`).
-- **The number of tests told here before was wrong:** the first drawing's whole run was 18,737 passed, not 18,714 with one mended.
+On the early website's tree, on a built website unless told otherwise.
 
-**Not checked:** a real phone, Safari, the apps' export (they never show this page; its pictures are set aside from them), and the 21 titles read by someone who speaks each language.
+- **Tests:** the website builds. 18,772 unit tests pass and one failed: `openedByTap.test.ts`, which this patch does not touch. It waits 20 thousandths of a second and the machine was busy; alone it passes five times of five. Types 0 errors, lint 0. The smoke tests: 58 pass, the two of the welcome among them, written anew for it. Six fail, and the same six fail on today's site here too: `history:26`, `meta-pages:17`, `prayers-today:7`, `seller-console:78`, `mobile-shell:276` and `:460`.
+- **The apps:** their export builds without the front's pictures, and Today, a saint, "How you feel" and the calendar open in it without an error. `scripts/apps-compat.mjs` passes, and what it lists to read is the early website's own list, with nothing of this patch in it.
+- **The welcome** (`welcome.mjs`): every way in and out named above, and each step counted once.
+- **The title** (`title.mjs`), all 21 languages on ten windows from 320 to 1920 wide: each of the five on one line, never two at once, and nothing else moves. On a computer it clears the church by 26 points or more, and by 12 in Filipino at 1024.
+- **The words on the picture** (`words.mjs`), against the lightest the mist ever becomes behind them: 5.8 to 1 or more in English on nine windows, 4.7 or more in the other twenty on three. Large letters ask for 3.
+- **The day's row** on thirteen days with the server's clock on each: silent on January 5 and 6, May 1, August 29 and September 14, 2027, and speaking on the days beside them. Pascha is Pascha.
+- **The spaces** (`ruler.mjs`), eight windows on five kinds of day: all on the scale, every line level, the church in the middle on a phone and a tablet.
+- `checkMock` with pixels on the seven palettes, on a phone and on a computer: pass.
+- **By eye:** from 320 by 568 to 3440 by 1300, a phone on its side too, in Light, Black, Candlelight and Monastery, in Arabic, Urdu, Turkish, Georgian, Greek, Russian and Filipino. And `checkMock`'s list: the parts are the site's own (the store button, "Open Purify", the saint's face, the fast's words, the readings' names, the top bar); no icon is new; Plus stands where the top bar has it and is promised to nobody; no sample words, the day is the calendar's own.
 
-## For the build, after his yes
+**Not checked:** a real phone, Safari, and the titles read by someone who speaks each language.
 
-- **The fasts first.** The row tells the world the day's fast, and four days are known to be wrong: January 5, January 6 when it is a Wednesday or a Friday, August 29 and September 14 (`docs/editorial/fasting-rule-matrix.md`, A4 to A7). They wait on the priest's sheet. If they are not settled, the row leaves the fast out on those days.
-- **The welcome must not cover the page.** Looked at on the live site on December 26: on a computer it covers the front page for every new visitor about two seconds after it opens; on a phone it does not. It begins when a visitor taps "Open Purify" (note 26, his yes), so note 26's step goes with this page or before it. Without it, a new visitor on a computer never sees this picture.
-- **Look at it on a real phone,** an old Android one if there is one, before it goes live.
+## What a checker has to prove, before it goes up
+
+On a built website (`npm run build`, `next start`), with the scripts of this folder. Each was done here once; a second pair of eyes does it again on the tree that will be pushed.
+
+1. **The tree.** `held.patch` goes on the early website's tree as its README names it, and nothing else is in the push: 77 files, all in the patch. It was cut on `370bc8ea48b76caf2be20f656cf5cca708b0566d` and goes just as cleanly on that tree with Keep Plus and the privacy line put back, as the early website is cut since 08:19 UTC. They share the 21 catalogs and one test, `windowTurns.test.ts`.
+2. **Nothing stands over the page until the tap, and every way out of the welcome works.** `welcome.mjs <port>`: eight seconds of waiting, the tap, a skip, the answers to the end, left halfway, back from a sign-in, Control held, the foot's button, the keyboard.
+3. **Everyone else meets what they meet today:** a phone, a tablet, a signed-in reader (`welcome.mjs` too), the apps, the Windows app and Testers mode (read `isComputersWebsite` and way 4 in `components/onboarding/FirstRunGate.tsx`).
+4. **Each step is counted once,** under today's names, and the server takes it. A headless browser is never counted: give it an ordinary user agent, as `welcome.mjs` does.
+5. **The fast is left out on its days and on no other,** and Pascha is called Pascha: `frontDays.test.ts`, then the page itself with the server's clock and the browser's on such a day.
+6. **The title is one heading and nothing else moves,** in all 21 languages: `title.mjs <port> all <windows>`, `words.mjs <port> <windows>`. Still with less motion asked for, and in a page the browser has translated.
+7. **No error the page of today does not have.** In Georgian and Nepali it has one today: the date over the reviews is written one way by the server and another by the browser.
+8. **It is as quick and as smooth as told here:** `speed.mjs today=<port> new=<port>`, `smooth.mjs <port>`.
+9. **`node scripts/apps-compat.mjs --web <the commit>`** passes, and the routes it lists are not this patch's.
+10. **The apps' export builds,** without `public/front/`, and Today, a saint's page and "How you feel" look as before: the patch touches the stylesheet, the saint's face and the calendar's day, which the apps share.
+11. **A real phone and Safari.** Not done here. An iPhone and an older Android, on the page itself: the mist, the words, the button under a thumb.
+
+## How it goes up, and the way back
+
+- **By itself, after the early website, at his typed "put it live".** One website push a round and at most one a day, so it is the next one. On `main` as the early website left it: `git apply --index held.patch`, one commit, no migration.
+- **The branch has to have it before the next push made from the branch,** or that push takes the page away again. No app code goes on the branch before December 29, so it is taken in from `main` right after, and before 2.1's own push.
+- **The way back** is that one commit undone (`git revert`): the early website's page, and the welcome that opens by itself. Nothing is kept on a server or on a device that the old page cannot read.
+- **For two weeks after,** watch what Google sends, since the page's words change, and the welcome's counts.
+
+## For later
+
+- **Note 26's steps** come after the tap, and ask one thing of him there: whether its first step keeps the day's icon now that the page before it is the church.
 - **A reader's own Church** is kept on the device alone, so this page shows everyone the readings of the Slavic order. Correct it once the page is open, or leave the readings out for a reader who chose another.
 - **More pictures for the year,** when he makes them: the same style, his own pick (`docs/brand/art/mist/picked/`). Each is cut by the same script under a new name. The mist's script knows this picture's hills by their rows, so another picture's mist is its own small job, or stands still.
 - **A picture on the heritage list is never used** (`lib/marketing/heritagePictures.ts`); on those days the row has no face. A test holds it.
-- **The day's small script carries the page's nonce,** as every script of the site must (`lib/security/__tests__/scriptNonce.test.ts`).
-- **One main heading,** the opening's, the same on a phone and on a computer (note 39 asks for one). What Google is told of the app still takes its words from `home.heroSubtitle`, which no page shows any more: keep it, or give that line words of its own.
+- **What Google is told of the app** still takes its words from `home.heroSubtitle`, which no page shows any more: keep it, or give that line words of its own.
 - **Left unused by it,** for the Vault: `HeroChristIcon.tsx`, `WhatsNewChip.tsx`, and the words `home.seeToday`.
 - **It mends one thing on the way:** the thin dark sliver over a saint's face on the "How you feel" pages (`centredStyle`). Nothing else in the apps changes its look.
-- **After it is live:** two weeks of watching what Google sends, since the page's words change.
-
-Size: medium. Hard: medium. Risk: it is the front door, so it goes out alone, with the old page one step away.
 
 ## To draw it again
 
-In a copy (`../README.md`): `git apply held.patch`, start the website, then `../shoot.mjs` with `phone:/@2027-01-18` and `desk:/@2027-01-18`. `ruler.mjs` measures the spaces, `words.mjs` the words against the mist, `speed.mjs` and `smooth.mjs` two built websites, `joined.mjs` lays pictures side by side. `node scripts/art/front.mjs` cuts the picture again, and `node scripts/art/front.mjs mist` its mist.
+In a copy (`../README.md`): `git apply held.patch`, start the website, then `../shoot.mjs` with `phone:/@2027-01-18` and `desk:/@2027-01-18`. `film.mjs` takes the moving picture from a built website. `node scripts/art/front.mjs` cuts the picture again, and `node scripts/art/front.mjs mist` its mist. **The dev server can go on serving an old stylesheet** after `app/globals.css` changed: stop it and remove `.next/dev/cache`.

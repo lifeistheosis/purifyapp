@@ -64,7 +64,7 @@ The mend stood alone in `second-pick.patch`: two lines, a test that fails withou
 - **Does step 1 follow the front page?** He said yes to this step with the day's icon on it. The front page now opens on the church in the mist (`../15-front-page/`), so a reader who taps "Open Purify" would go from the one to the other. Ask him once, when that page has his yes: keep the icon, or the same picture and "Pray with the Orthodox Church, every day." on both.
 - **The day comes from one place.** `front-day.patch` is what is left of the first front page's own reading of the day. The new one has its own (`lib/marketing/frontDays.ts`): use that, and let the older file go.
 - **The counts:** the steps change, so the counting of the welcome changes with them (`lib/onboarding/counting.ts`), and the old and the new are never added together. The test of the account's place has ended (`lib/ab/tests.ts`, `ends: "2026-11-24"`), so nothing holds the questions still.
-- **The website and the app are one:** on the website it begins when a visitor taps Open Purify.
+- **The website and the app are one:** on the website it begins when a visitor taps Open Purify. That wait is built in note 15's patch (`../15-front-page/`), which goes live first: here only the steps change.
 - **Measured by one number:** how many of those who begin come back the next day.
 
 Size: medium to large. Hard: medium. Risk: every new reader passes here, so it opens to a part of them first.

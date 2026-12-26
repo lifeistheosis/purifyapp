@@ -43,6 +43,14 @@ function documentForNothing() {
 
 const gone = () => Object.assign(new Error("Failed to load chunk /_next/static/chunks/0ab1.js from module 4821"), { name: "ChunkLoadError" });
 const settle = () => new Promise((resolve) => setTimeout(resolve, 30));
+/**
+ * What a tap leads to, waited for: thirty milliseconds were too few for it on a machine that builds beside the tests.
+ * Then a moment more, in which the page draws it: a tap before that found the window shut and open in one breath.
+ */
+const comes = async (check: () => void) => {
+  await vi.waitFor(check, { timeout: 4000, interval: 20 });
+  await settle();
+};
 
 type Props = { open?: boolean; onClose: () => void; words: string };
 
@@ -100,12 +108,12 @@ describe("a window that a tap opens", () => {
     expect(load).not.toHaveBeenCalled();
     await here.write("John 1:3");
     await here.tap();
-    expect(drawn).toHaveBeenLastCalledWith("John 1:3");
+    await comes(() => expect(drawn).toHaveBeenLastCalledWith("John 1:3"));
     await here.leave();
     const again = await page(Window);
     await again.tap();
+    await comes(() => expect(drawn).toHaveBeenCalledTimes(2));
     expect(load).toHaveBeenCalledTimes(1);
-    expect(drawn).toHaveBeenCalledTimes(2);
     await again.leave();
   });
 
@@ -114,8 +122,8 @@ describe("a window that a tap opens", () => {
     const here = await page(openedByTap(load), true);
     expect(load).not.toHaveBeenCalled();
     await here.tap();
+    await comes(() => expect(drawn).toHaveBeenCalledTimes(1));
     expect(load).toHaveBeenCalledTimes(1);
-    expect(drawn).toHaveBeenCalledTimes(1);
     await here.leave();
   });
 
@@ -127,14 +135,14 @@ describe("a window that a tap opens", () => {
     const here = await page(openedByTap(load));
     await here.write("Please pray for my mother");
     await here.tap();
-    expect(here.log).toEqual({ mounted: 1, unmounted: 0, closed: 1, wrote: "Please pray for my mother" });
+    await comes(() => expect(here.log).toEqual({ mounted: 1, unmounted: 0, closed: 1, wrote: "Please pray for my mother" }));
     expect(line).toHaveBeenCalledTimes(1);
     expect(reportError).toHaveBeenCalledTimes(1);
     expect(reload).not.toHaveBeenCalled();
     // The signal is back.
     load.mockImplementation(async () => Sheet);
     await here.tap();
-    expect(drawn).toHaveBeenLastCalledWith("Please pray for my mother");
+    await comes(() => expect(drawn).toHaveBeenLastCalledWith("Please pray for my mother"));
     expect(here.log.unmounted).toBe(0);
     await here.leave();
   });
@@ -148,12 +156,12 @@ describe("a window that a tap opens", () => {
     const here = await page(openedByTap(async () => Fails), true);
     await here.write("Amen");
     await here.tap();
-    expect(here.log).toEqual({ mounted: 1, unmounted: 0, closed: 1, wrote: "Amen" });
+    await comes(() => expect(here.log).toEqual({ mounted: 1, unmounted: 0, closed: 1, wrote: "Amen" }));
     expect(line).toHaveBeenCalledTimes(1);
     expect(reportError).toHaveBeenCalledTimes(1);
     broken = false;
     await here.tap();
-    expect(drawn).toHaveBeenLastCalledWith("Amen");
+    await comes(() => expect(drawn).toHaveBeenLastCalledWith("Amen"));
     await here.leave();
   });
 
@@ -167,7 +175,7 @@ describe("a window that a tap opens", () => {
     const here = await page(Old as ComponentType<Props>, false, uncaught);
     await here.write("Please pray for my mother");
     await here.tap();
-    expect(here.log.unmounted).toBe(1);
+    await comes(() => expect(here.log.unmounted).toBe(1));
     expect(uncaught).toHaveBeenCalledTimes(1);
     await here.leave();
   });

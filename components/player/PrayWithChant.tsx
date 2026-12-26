@@ -371,7 +371,7 @@ export function AskCard({ onChoose, onDismiss }: { onChoose: () => void; onDismi
           move(0);
         }}
         className={cn(
-          "mx-auto flex max-w-md touch-none items-center gap-3 rounded-[18px] bg-night-soft p-3 shadow-[0_14px_34px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-paper/10",
+          "mx-auto flex max-w-md touch-none items-center gap-2.5 rounded-[18px] bg-night-soft p-3 shadow-[0_14px_34px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-paper/10",
           // Faded, not unmounted, as the tab bar is; and no taps while it is.
           covered ? "pointer-events-none" : "pointer-events-auto",
           "transition-[transform,translate,scale,opacity] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] [:where([data-motion=reduce])_&]:transition-none",
@@ -388,7 +388,7 @@ export function AskCard({ onChoose, onDismiss }: { onChoose: () => void; onDismi
         <button
           type="button"
           onClick={onDismiss}
-          className="tap-press min-h-11 shrink-0 px-2 font-sans text-caption font-semibold text-paper/60"
+          className="tap-press min-h-11 shrink-0 px-1.5 font-sans text-caption font-semibold text-paper/60"
         >
           {t("chant.ask.notNow")}
         </button>

@@ -135,7 +135,7 @@ export function PrayNow({
                   {c.resume ? <span className="mb-1.5 flex">{chip}</span> : null}
                   <span className="block font-heading text-ui font-semibold leading-snug text-paper">{c.title}</span>
                   {c.description ? (
-                    <span className="mt-0.5 block truncate font-sans text-caption text-paper/55">{c.description}</span>
+                    <span className="mt-0.5 block truncate font-sans text-caption text-paper/55 md:line-clamp-2 md:whitespace-normal md:text-pretty">{c.description}</span>
                   ) : null}
                 </span>
                 {c.minutes ? (

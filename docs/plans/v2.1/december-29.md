@@ -20,7 +20,7 @@ All of it is inside the apps too, but for the letter, so it is settled before th
 ## What is ready (Updates, December 26)
 
 - **The list is in**, and pushed. What was done and how to try each part again: `docs/handoffs/updates.md`.
-- **The app is light enough:** 80.0 MB against 85.0, on the last export of December 26 (`fcd5dfcc2`).
+- **The app is light enough:** 80.0 MB against 85.0, on the last export of December 26 (`fcd5dfcc2`). After it came only the small print's lines (`858a52a9e`: twelve files the app shares, walked on the website by its own checker, not yet in the app), and then the front page.
 - **Two lines still say NO**, and both are his: the chants (0 of 2) and his yes on the note. `node scripts/herald.mjs` names them.
 - `node scripts/release.mjs check` stops on three things more, each of that day: this clone is shallow (`git fetch --unshallow origin`), no way back is written (`release.mjs back`), and the email has not been opened (`release.mjs email`).
 
@@ -28,7 +28,7 @@ All of it is inside the apps too, but for the letter, so it is settled before th
 
 The gate comes before the builds, not after: no build reaches him, his download page or a store before it passes.
 
-1. **Nothing more goes on the branch.** Updates says that its list is in, or names what waits. The other sections hold their patches. From here to the end of step 3 no app code is pushed: a fault found is saved as a patch under `docs/`, and a mend means a new commit and the gate again on it.
+1. **Nothing more goes on the branch.** Updates says that its list is in, or names what waits. The other sections hold their patches. **One thing is taken in from `main` first:** the new front page goes live by itself, so it is on `main` before it is here, and a website pushed from a branch without it would take the page away again (`suggestions/notes/15-front-page/README.md`). The build is cut with it in, since it touches the stylesheet, the saint's face and the calendar's day, which the apps share. From here to the end of step 3 no app code is pushed: a fault found is saved as a patch under `docs/`, and a mend means a new commit and the gate again on it.
    - If the chants have come: `node scripts/herald.mjs find`, their two rows in the note, `node scripts/release.mjs note 2.1`, `node scripts/herald.mjs`, then `node scripts/drop.mjs draft 2.1` and `check 2.1`. Without them `updateMinimum.test.ts` will refuse the push that raises a store's number.
 2. **A fresh Updates chat names the commit and cuts its export:** `node scripts/gate/export.mjs`. It reads the website's public key by itself; no key is ever typed, printed or saved.
 3. **A fresh checker runs the gate** on that commit, at max effort, and reads it line by line.

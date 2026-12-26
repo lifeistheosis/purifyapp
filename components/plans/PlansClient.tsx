@@ -148,9 +148,9 @@ export function PlansClient({ minutes }: { minutes: Record<string, number> }) {
                       />
                     </span>
                     <span className="relative block font-sans text-ui font-semibold leading-tight text-paper">{t(`plans.${plan.id}.name`)}</span>
-                    <span className="relative mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-caption text-paper/70">
+                    <span className="relative mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-sans text-caption text-paper/70">
                       {where}
-                      {locked ? <span className={PREMIUM_CHIP}>{t("study.purifyPlus")}</span> : null}
+                      {locked ? <span className={cn(PREMIUM_CHIP, "px-2")}>{t("study.purifyPlus")}</span> : null}
                     </span>
                   </Link>
                 </li>

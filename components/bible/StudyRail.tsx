@@ -67,11 +67,11 @@ function CommentaryCard({
  >
  {iconAuthor && <SaintIcon author={iconAuthor} size="sm" />}
  <div className="min-w-0 flex-1 leading-tight">
- <p lang="en" dir="ltr" className="font-sans text-caption font-semibold text-paper/70 truncate">
+ <p lang="en" dir="ltr" className="line-clamp-2 text-pretty font-sans text-caption font-semibold text-paper/70">
  {title}
  </p>
  {subtitle && (
- <p lang="en" dir="ltr" className="font-sans text-eyebrow italic text-paper/55 truncate">
+ <p lang="en" dir="ltr" className="line-clamp-2 text-pretty font-sans text-eyebrow italic text-paper/55">
  {subtitle}
  </p>
  )}
