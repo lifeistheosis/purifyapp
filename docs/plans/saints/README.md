@@ -1,6 +1,6 @@
 # The next ten saints
 
-Saint Additions, begun 2026-12-25. Nothing here is in the app: 2.1 has its own saints and its final build is cut on December 29. The work is saved beside this page as a patch, to land after that.
+Saint Additions, 2026-12-25 and 26. **Made and checked in English, and not in the app:** 2.1 has its own saints, and its final build is cut on December 29. The work is `ten-saints.patch` beside this page. What is left before it lands: our own few words about each saint in the other twenty languages (`languages/`).
 
 ## What readers asked for, and where each stands
 
@@ -11,62 +11,82 @@ Read from Edgar's Community tags, his notes 16, 22, 30 and 32, `docs/plans/v2.1/
 | The saints of the four posts he tagged on 10 December | All in the app since 13 December, but the one below |
 | The rare saint of posts `b4a0520e` and `7f4f1372` | Looked for a third time, by both names, in the Orthodox Church in America's search, the Russian calendar's alphabetical list and the Church of Greece's calendar: on none of them. **Noted and left**, until a Church's own list or a blessing is shown |
 | Fr. Seraphim Rose | Not yet a saint on any calendar. The bishops of the Russian Church Abroad blessed the preparing of his glorification in May 2026, and no day is set. **Noted and left; to be looked at again** |
-| St. John Kochurov | In the app (October 31) without a picture. His picture is looked for with the ten |
+| St. John Kochurov (his feast is October 31) | In the app already, without a picture. His photograph of 1916 names no photographer, so its rights are not settled. Whom to ask: `icons/README.md` |
 | Edgar's own list | Still to come. Not waited for |
 
 ## The ten, and why these
 
-He said yes to these ten by name on 2026-12-18 (`docs/plans/v2.1/suggestions/round-1.md`, item 5, "Great saints missing"), and none was built. So they come before any new pick. Each is on the app's calendar already, as a line that opens nothing.
+He said yes to these ten by name on 2026-12-18 (`docs/plans/v2.1/suggestions/round-1.md`, item 5, "Great saints missing"), and none was built. So they came before any new pick. Each was on the app's calendar already, as a line that opened nothing.
 
 **The feast's source:** the Orthodox Church in America (oca.org, Lives of the Saints, by day), the Church of Greece (apostoliki-diakonia.gr, Εορτολόγιο), and the Russian Church's calendar (days.pravoslavie.ru, Sretensky Monastery), each opened on 2026-12-25.
 
-| # | Saint | Feast | On the calendars of | The Life, in whose words |
-|---|---|---|---|---|
-| 1 | St. Demetrius of Thessalonica | October 26 | America, Greece, Russia | Hapgood's Service Book (1906), his hymn and its note; Baring-Gould (1897), who tells the oldest Passion |
-| 2 | St. Panteleimon the Healer | July 27 | America, Greece, Russia | Hapgood (1906), his hymn and its note; Procopius on his church and monastery |
-| 3 | St. John Climacus, of the Ladder | March 30, and the fourth Sunday of Great Lent | America, Greece, Russia | St. Gregory the Great's letter to him (NPNF II 13); Butler, who tells Daniel of Raithu's Life, **on Edgar's word only** |
-| 4 | St. Macrina the Younger | July 19 | America, Greece, Russia | Her brother St. Gregory of Nyssa, the Life of St. Macrina, tr. Lowther Clarke (1916), whole |
-| 5 | Sts. Joachim and Anna | September 9; Anna also July 25 | America, Greece, Russia | St. John of Damascus, the first sermon on the Dormition (tr. Allies, 1898) and On the Orthodox Faith IV.14 (NPNF II 9) |
-| 6 | St. Olga of Kiev | July 11 | America, Greece, Russia | The Russian Primary Chronicle, tr. Cross (1930) |
-| 7 | St. Vladimir of Kiev | July 15 | America, Russia. The Church of Greece's short list for July does not name him | The Russian Primary Chronicle, tr. Cross (1930) |
-| 8 | St. Andrew of Crete | July 4 | America, Greece, Russia | No Life in free English. His own words: from the Great Canon, tr. Neale (1862) |
-| 9 | St. Charalampus of Magnesia | February 10 | America, Greece, Russia | Looked for; if none is found, the short entry |
-| 10 | St. Blaise of Sebaste | February 11 | America, Greece, Russia | Looked for; if none is found, the short entry |
+| # | Saint | Feast | On the calendars of | What the page gives beside our short entry | Icon |
+|---|---|---|---|---|---|
+| 1 | St. Demetrius of Thessalonica | October 26 | America, Greece, Russia | His martyrdom: Baring-Gould (vol. XI, 1898), who tells the oldest Passion; Hapgood's note and the Church's hymn (1906) | Vatopedi, about 1300 |
+| 2 | St. Panteleimon the Healer | July 27 | America, Greece, Russia | Hapgood's note and the hymn (1906); Procopius on his church (tr. Stewart, 1888) | Greek, 1647 |
+| 3 | St. John Climacus, of the Ladder | March 30, and the fourth Sunday of Great Lent | America, Greece, Russia | The Church's two hymns to him (1914; Shann, 1891). His Life: Butler, **on Edgar's word only** | Dionysiou, 1547 |
+| 4 | St. Macrina the Younger | July 19 | America, Greece, Russia | Her Life by her brother St. Gregory of Nyssa, whole (tr. Lowther Clarke, 1916) | None yet |
+| 5 | Sts. Joachim and Anna | September 9; Anna also July 25 | America, Greece, Russia | St. John of Damascus on them (tr. Allies, 1898; NPNF II 9, 1899), and four hymns (1914) | 15th century, Recklinghausen |
+| 6 | St. Olga of Kiev | July 11 | America, Greece, Russia | The Russian Primary Chronicle (tr. Cross, 1930) | Russian, early 18th century |
+| 7 | St. Vladimir of Kiev | July 15 | America, Russia. The Church of Greece's short list for July does not name him | The Russian Primary Chronicle (tr. Cross, 1930) | Novgorod school, 1750 to 1800 |
+| 8 | St. Andrew of Crete | July 4 | America, Greece, Russia | His own hymns: from the Great Canon (Shann, 1891; Tillyard, 1923), and four for Christmas (Littledale, 1863) | Stavronikita, 1545 |
+| 9 | St. Charalampus of Magnesia | February 10 | America, Greece, Russia | The entry alone: no witness that may be printed was found | Greek, 18th century |
+| 10 | St. Blaise of Sebaste | February 11 | America, Greece, Russia | The entry alone, for the same reason | Novgorod school, 16th century |
 
-**In reserve,** the first to take the place of one that falls out: the Prophet Elijah (July 20), from Scripture. After him David, Jonah, Joseph the Betrothed, Photini, Helen, Patrick.
+Where every fact was read, where the sources disagree, and what was left out and why: `notes/`, one file a saint. The icons, their rights and the next best of each: `icons/README.md`.
 
-**Where his table is not followed, and why.** It named Baring-Gould for four martyrs. Opened, he calls the Acts of Panteleimon "filled with fable" and those of Charalampus and Blaise untrustworthy, so he is used for Demetrius alone, whose oldest Passion he finds "thoroughly trustworthy". It named an apocryphal book for Joachim and Anna: a Father's words stand in its place. It named a dictionary for John Climacus: a letter written to him by a saint is better.
+**Where his table is not followed, and why.** It named Baring-Gould for four martyrs. Opened, he calls the Acts of Panteleimon "filled with fable" and those of Charalampus and Blaise untrustworthy, so he is used for Demetrius alone, whose oldest Passion he finds "thoroughly trustworthy". It named an apocryphal book for Joachim and Anna: a Father's words stand in its place. It named a dictionary for John Climacus: it is a source of his entry. This plan first named St. Gregory the Great's letter to an abbot of Sinai for him: whether that abbot is the saint is asked of a priest, and the letter waits in `kept/`. It named Neale's verse for Andrew of Crete: prose of his own hymns was found instead.
 
-## What "whole" means, for each
+**In reserve** for a next round: the Prophet Elijah (July 20), from Scripture; then David, Jonah, Joseph the Betrothed, Photini, Helen, Patrick.
 
-The standard is `docs/editorial/menologion-month.md`; the files each saint touches are its step 5.
+## How to land it
 
-- [ ] The feast, with its source (the table above), and the calendar's line opens the page
-- [ ] The entry: two or three plain sentences of fact, 80 words at most, its source named under it
-- [ ] The Life, only in a witness's own words, public domain, every word read against the printed page
-- [ ] The icon, only the saint's own, its rights read at the source and written down; or on the list of permissions awaited (`docs/1.9-build/ICON-PERMISSIONS.md`)
-- [ ] Groups, teachers and disciples, councils, History; the reading room's row and cover for a Life
-- [ ] Every other spelling a reader may type
-- [ ] Our words about the saint in the app's other 20 languages. A witness's words stay in the English they were printed in, as everywhere
-- [ ] The clergy item in `docs/editorial-standards.md`, where a line touches doctrine
-- [ ] The page seen on a phone and a computer
+After 2.1's final build, and before February 10 and 11, 2027, the first two of the ten feasts.
 
-## Who does what
+1. **The languages first**, as `languages/README.md` says. They go into the patch.
+2. `git apply --3way docs/plans/saints/ten-saints.patch`. It was made on `2ddb4ff22` and put in again on `06f86fbf8`, both on 2026-12-26. Where the branch has moved too far for it, `tools/put-in.mjs.txt` puts the ten in again; its first lines say how.
+3. Written again, never by hand: `node --experimental-strip-types scripts/emit-saint-briefs.mjs`, `node scripts/saint-names.mjs`, `node --experimental-strip-types scripts/reading-stats.mjs`, `node scripts/new-in-release.mjs`. The last lists what is new in a release: until it is run, `newMarks.test.ts` fails, as it should. Two counts in `lib/library/__tests__/seenSync.test.ts` follow it, the saints and the books (on 2.1's list they would go from 30 to 40 and from 11 to 19).
+4. The clergy item (`clergy-item.md`) goes into `docs/editorial-standards.md` under the next free number.
+5. The checks of `AGENTS.md`, "Done". Two counts may have moved with other saints: the webs in `webTags.test.ts` and `gateConfirmRun.test.ts` (133 with the ten), and the small labels in `smallLabels.test.ts`.
 
-The folder it is built in is apart from the branch, so no app data reaches the branch before December 29. Each helper hands in its pieces; the Underseer alone puts them into the shared files.
+**Also in the patch, beside the ten:**
+- A fault: the reading room counted the second and the fifth Sunday of Great Lent a week early, so St. Gregory Palamas and St. Mary of Egypt would have stood at its top on the wrong Sunday. Mended, with a test (`lib/reading/__tests__/movableFeasts.test.ts`).
+- St. Gregory of Nyssa's page called him the youngest of the brothers. St. Peter of Sebaste was, by St. Gregory's own words in the new Life. St. Basil's page said that his family gave five saints and named six. Both mended, in English and German.
+- St. Lupus's page called St. Demetrius a deacon, which no source of the Church says of him, and put August 23 a day after the leavetaking of the Dormition, which is that day. Both mended, and his master's name there opens the new page.
 
-| Part | Who | Effort |
-|---|---|---|
-| The Lives and entries of 3, 4, 8 | Helper 1 | max |
-| The Lives and entries of 5, 6, 7 | Helper 2 | max |
-| The Lives and entries of 1, 2, 9, 10 | Helper 3 | max |
-| Ten icons, and St. John Kochurov's | Helper 4 | xhigh |
-| Putting them together | The Underseer | max |
-| Twenty languages | Four helpers, five each | high |
-| Reading every quotation, fact, feast, right and translation again | Fresh checkers who wrote none of it | max |
+## Rights to know
+
+Every text here was printed before 1931, so it is free in the United States, which is the house's rule. Two translators died in 1968, W. K. Lowther Clarke (St. Macrina's Life) and H. J. W. Tillyard (one of St. Andrew's three sections), so in Britain and the European Union their English may be protected until the end of 2038. The app already carries Clarke's Palladius (1918) the same way.
+
+## If found later
+
+- St. Macrina's icon, and a better photograph of Sts. Joachim and Anna's (`icons/README.md`).
+- The first English of The Ladder (Father Robert of Mount St. Bernard's Abbey, 1856 or 1858): no scan was found, and it would give St. John Climacus his own book.
+- The second edition (about 1930) of the Greek and English Liturgy printed at London: it may hold a hymn to St. Charalampus, which the third edition has.
 
 ## What waits on Edgar
 
-1. The ten, when he has seen their pictures.
-2. Butler's words for St. John Climacus. Thirty-two saints in the app already have Butler, at his word each time.
-3. Landing the patch after 2.1's final build.
+1. **The ten**, now that he can see their pictures. With them, by name, the one modern writer his table does not have: Isabel Hapgood's two short notes on Sts. Demetrius and Panteleimon (Service Book, 1906).
+2. **Butler's words for St. John Climacus**, yes or no. Thirty-two saints in the app already have Butler, at his word each time. If yes: Butler, March 30 (1812 edition, vol. 3, pages 308 to 315, archive.org `livesoffathersma03butl_0`), typed and compared with the scan as the others were; the two hymns become its last sections, and the room's "desert" and Lent rows take it.
+3. **Landing the patch**, after 2.1's final build and the languages.
+
+## How it was made
+
+- [x] The feast, with its source (the table above), and the calendar's line opens the page
+- [x] The entry: plain sentences of fact, 80 words at most, its source named under it
+- [x] The Life, only in a witness's own words, public domain, every word read against the printed page
+- [x] The icon for nine, only the saint's own, its rights read at the source and written down. St. Macrina's is looked for
+- [x] Groups, teachers and disciples, councils, History; the reading room's rows and cover for a Life
+- [x] Every other spelling a reader may type
+- [x] The clergy item, where a line touches doctrine: `clergy-item.md`
+- [x] The page seen on a phone and a computer
+- [ ] Our words about the saint in the app's other 20 languages. A witness's words stay in the English they were printed in, as everywhere
+
+Three helpers wrote the Lives and entries, and one found the icons. Two fresh checkers who wrote none of it read every quoted word on its printed page, and every fact, feast, name and link; what they found is mended. The standard is `docs/editorial/menologion-month.md`.
+
+**Tried on the branch as it stood on 2026-12-26, with the nine icons:**
+- The types are right, and lint passes on every changed file.
+- The whole unit suite passes but for two: `newMarks.test.ts`, which waits for step 3 above (done once in a throwaway copy, and it passes), and `faintText.test.ts`, which failed that night on the branch without this work too (since `dfadbf312`).
+- The app's export builds: 80.6 MB packed, where the ceiling is 85.
+- The patch and the second way in give the same 68 files.
+- Not tried: the pages on a real phone, and the store builds.

@@ -1,6 +1,6 @@
 # The ten saints in the other twenty languages
 
-**Not begun.** The ten are whole in English; this is the next job of Saint Additions. Until it is done, a reader in another language sees the ten entries in English under the app's own notice, as with any page not yet put into their language. The ten do not land before it.
+**Not begun.** The ten are whole in English. The next Saint Additions chat does this with the translators it starts for the app's own words, which come first (`docs/plans/v2.1/words-in-every-language.md`, by December 28). Until it is done, a reader in another language sees the ten entries in English under the app's own notice, as with any page not yet put into their language. The ten do not land before it.
 
 What is put into each language is small: ten entries of 80 words at most, their epithets, and four bynames. Names stay English, and a witness's own words (the Lives, the hymns) stay in the English they were printed in, as everywhere in the app.
 
