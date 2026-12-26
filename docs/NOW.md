@@ -1,6 +1,6 @@
 # Now
 
-One screen. Rewritten when the state changes, never added to. The page before it, whole: `docs/history/NOW-to-2026-12-25.md`. Updated 2026-12-25.
+One screen. Rewritten when the state changes, never added to. The page before it, whole: `docs/history/NOW-to-2026-12-25.md`. Updated 2026-12-26.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027. How far it is goes to him in the chat alone: `node scripts/owner-report.mjs`.
 
@@ -11,7 +11,7 @@ One screen. Rewritten when the state changes, never added to. The page before it
 | By | What | Whose |
 |---|---|---|
 | Dec 26 | One small website push: this Sunday's saints, the Bible's English in Arabic and Urdu, "We hit a wall", the names at the top of Traffic (`docs/plans/v2.1/traffic-phone/tab-names.patch`) | A checker, then his "put it live" |
-| Dec 27 | How an update tells its news, drawn again: calmer, the top bar left alone. Then his yes, and one line of the privacy page | Updates, then his |
+| Dec 27 | His yes to 2.1's news, drawn again: calmer, one top bar everywhere. And one line of the privacy page | His |
 | Dec 28 | Two chant recordings | His |
 | Dec 28 | His yes to the two prayers, in Theology's chat | His |
 | Dec 29 | Yes or no: Keep Plus (a button, a pop-up, the letter that the free week ends) | His |
@@ -33,14 +33,14 @@ What waits on him stands on his page; the last column is the rest.
 | Section | Now | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves now and then: read this row before each report | The page's words on privacy |
-| Updates | 2.1's news, calmer; what Posts found; his notes 51, 52, 54, 5, 39 and 2; then 2.1's final build (session_01VuYTwdNKUwRgtxB7fHsaVR) | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
-| Saint Additions | Ten saints readers asked for, in English, for after 2.1 (session_01VuYTweFE79bWLKt96rjJDk). Next: the other languages | His list of saints |
+| Updates | His notes 51, 52, 54, 5, 39 and 2; then 2.1's final build (session_01VuYTwdNKUwRgtxB7fHsaVR) | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
+| Saint Additions | Ten saints readers asked for, in English, for after 2.1 (session_01VuYTweFE79bWLKt96rjJDk). Next, by Dec 28: `docs/plans/v2.1/words-in-every-language.md` | His list of saints |
 | Theology | The listening list for 2.1's two chants, then the last old words in the prayers (session_01VuYTwcQLFEwmvtHx5A9iKU). Next: notes 44 and 22 | The letter to Souroti |
-| Commentaries | Rests. Next: the Reading Room, drawn | |
-| Shop | A better front page, drawn (session_01VuYTwbCX4RQY9n6uN4tHct) | |
+| Commentaries | The Reading Room, drawn (session_01VuYTwb4yP5fzCCzyAqtJmT) | |
+| Shop | Rests. Next: the front page, built | |
 | Posts | January 1's words, email and cards are ready (`docs/handoffs/posts.md`). Their pictures again, from the final build | |
 | Admin | The leaderboard, drawn (session_01VuYTwcN5ZBQF9L4cu5EJE1). Next: the gift's email and why members leave | |
-| Suggestions | The profile on a computer and Pray Together, drawn (session_01VuYTwb9UFo1o5Fp9xQ5Spb). Next: notes 54, 21 and 32 | |
+| Suggestions | Pray Together, drawn (session_01VuYTwb9UFo1o5Fp9xQ5Spb). Next: notes 54, 21 and 32 | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, to be asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`, "Waiting on him".
