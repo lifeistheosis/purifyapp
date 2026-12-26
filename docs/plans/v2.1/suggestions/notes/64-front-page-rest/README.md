@@ -1,10 +1,14 @@
 # 64. The rest of the front page: each of his five words opens onto the real thing
 
-**It waits for his yes.** No app code is on the branch: the whole change is `held.patch`. The opening, its round arrow, the day's row and the top bar are as they are today.
+**His yes is in, and he asked for more on top of it.** `held.patch` is the page he said yes to on December 26 at 18:32 UTC, in all 21 languages, with the small mends found since. It is kept as it is until the new round has a yes of its own. No app code is on the branch. The opening, its round arrow, the day's row and the top bar are as they are today.
 
-His words:
+His words, all typed in the Overseer's chat:
 
-- 2026-12-26, 13:44 UTC, in the Overseer's chat: "I also want the rest of the front page redesigned. i want a 10/10 UI experience".
+- 2026-12-26, 13:44 UTC: "I also want the rest of the front page redesigned. i want a 10/10 UI experience".
+- 18:32 UTC: "yes to the rest of the front page".
+- 19:37 UTC: "i want clean reveal animations for each part".
+- 19:40 UTC, with a picture of "Learn." from his phone: "this part could be nice learn. about the church of the 1st millennium/century/age and the. it switches to learn. about the church who compiled scripture. and make the image transition smooth also for every transition". And a moment later: "learn. about the church the apostles left behind".
+- 19:45 UTC: "yes use your wording for the learn lines": "About the Church of the first millennium.", "About the Church that gathered the Scriptures.", "About the Church the apostles left us." His priest sees them, with the sentence under each, before any reader does (`priest-sheet.mjs`).
 - From before, and kept: "I want someone to be able to scroll through the different reviews that we put" (2026-10-17). The phones of the app go on moving, whatever the device asks for (2026-09-27). The round arrow at the opening, with its nudge, is the one he asked back (2026-10-01).
 
 | Today | Drawn |
@@ -90,7 +94,9 @@ It allows by name what is dark on every palette (the page is one night under his
 
 ## Where it stands
 
-2026-12-26, 18:11 UTC. The Overseer looked at the pictures (15:57 UTC, five small remarks, all taken), then built the patch and used every piece on a phone and a computer (17:01 UTC): it goes to Ven once `checkMock` passes, and it does. What that last look brought, theirs and ours:
+2026-12-26, 20:10 UTC. **The new round is being drawn:** a clean reveal for each part, the three lines under "Learn.", each with its own picture, sentence and page, and every picture on the page changing smoothly. The rest of this file tells the page of 18:32 UTC.
+
+What came before it. The Overseer looked at the pictures (15:57 UTC, five small remarks, all taken), then built the patch and used every piece on a phone and a computer (17:01 UTC): it goes to Ven once `checkMock` passes, and it does. What that last look brought, theirs and ours:
 
 - **Every verse is a thumb tall** at every width from 300 to 1200, on a phone and in a window. Three were not at 800, and one was not on a large iPhone. On a large phone the letters grow with it, so that the lines break as on a small one.
 - **"What readers say." fills its row,** so it mirrors to the pixel in Arabic.
@@ -99,6 +105,6 @@ It allows by name what is dark on every palette (the page is one night under his
 - **Two links have their whole height again:** the lines under "Psalm 135" and "St. John Chrysostom" stood over a part of them.
 - **A keyboard's ring is seen whole on everything,** on a phone, a tablet and in Arabic. The rope's goes round the knot in hand, a saint reached comes to the middle of the row, and nothing reached lies under the top bar.
 
-`held.patch` is cut from `aa3076557`, with the website's top bar as it went live. The last checks run now, and this file will say each one: speed, every language, the apps' export, the whole unit suite.
+`held.patch` is cut from `aa3076557`, with the website's top bar as it went live, and lies clean on the branch of 19:57 UTC. In it `PATH_CHANT.plays` is false: the button opens the chant's own page until the singers say yes. The last checks run once, on the version he takes.
 
 The scripts beside this file, against a build that is served: `mock.mjs` (checkMock), `verses.mjs` (is a verse too low for a thumb), `covered.mjs` (does anything stand over a link), `rings.mjs` and `back.mjs` (the keyboard, forth and back), `finger.mjs` (a real finger's scroll), `whole.mjs` with `cut.py` and `page.py` (the pictures), `make-page.mjs` (the page he scrolls), `phones.mjs` (the app's two pictures), `clock.cjs` (a server on another day).
