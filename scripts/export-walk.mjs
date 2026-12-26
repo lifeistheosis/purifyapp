@@ -12415,6 +12415,20 @@ await section(85, async () => {
   });
   must(Boolean(over) && over.line[1] <= over.player[0], `with a chapter playing the line stands above its player (${JSON.stringify(over)})`);
   await heard.page.screenshot({ path: path.join(SHOTS, "did-not-load-player-390.png") });
+
+  // And the journal's Write, which rides on the player too (December 26: it lay 3px over its edge).
+  await heard.page.locator('[data-tab-bar] a[href^="/bible"]').tap();
+  await heard.page.locator('[data-route-content] a[href^="/journal"]:visible').first().tap();
+  const write = heard.page.locator(".over-player button:visible").first();
+  await write.waitFor({ state: "visible", timeout: 12000 }).catch(() => {});
+  await heard.page.waitForTimeout(900);
+  const rides = await heard.page.evaluate(() => {
+    const button = [...document.querySelectorAll(".over-player button")].find((e) => e.getClientRects().length)?.getBoundingClientRect();
+    const mini = document.querySelector("[data-mini-player]")?.getBoundingClientRect();
+    return button && mini ? { write: [Math.round(button.top), Math.round(button.bottom)], player: [Math.round(mini.top), Math.round(mini.bottom)] } : null;
+  });
+  must(Boolean(rides) && rides.write[1] <= rides.player[0], `and so does the journal's Write (${JSON.stringify(rides)})`);
+  await heard.page.screenshot({ path: path.join(SHOTS, "write-player-390.png") });
   await heard.ctx.close();
 });
 

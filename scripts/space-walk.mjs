@@ -2,7 +2,8 @@
 // a computer, Space begins a prayer, and each press glides to the next part; Shift and Space goes back"). The sums are
 // held by lib/prayers/__tests__/spaceKey.test.ts.
 //
-//   npm run build && npx next start -p 3100
+//   node scripts/gate/website.mjs build
+//   node scripts/gate/website.mjs start --port 3100
 //   node scripts/space-walk.mjs http://localhost:3100
 //
 // On each prayer, in three windows, from the head of the page:
