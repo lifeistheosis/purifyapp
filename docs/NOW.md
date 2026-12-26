@@ -10,7 +10,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 
 | By | What | Whose |
 |---|---|---|
-| When checked | "Put it live": 2.1's website goes up early, held things left out (`docs/plans/v2.1/website-early/`) | Updates, then him |
+| When checked | "Put it live": 2.1's website goes up early (`docs/plans/v2.1/website-early/`), and the new front page with it | Two checkers, then him |
 | Dec 27 | His priest's answers on the fasts | His |
 | Dec 28 | Two chant recordings | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
@@ -40,7 +40,7 @@ What waits on him stands on his page; the last column is the rest.
 | Shop | Rests (`docs/handoffs/shop.md`). Next, December 30: the front page, his yes is in | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
 | Admin | Rests (`docs/handoffs/admin.md`). Next, December 30: Traffic on a phone, then what has his yes, the gift's box and email among them | |
-| Suggestions | The front page, its first words changing by turns; at his yes it goes up after the early website. Then the profile's ten pieces (session_01VuYTwZpRk5QvhGYyMMTiWz). Next: note 21 | |
+| Suggestions | The profile's ten pieces (session_01VuYTwZpRk5QvhGYyMMTiWz). The front page has his yes and is being checked (session_01VuYTwd3KirFkCQ9bNwJtw5). Next: note 21 | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`.

@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 09:00 · Ven · On his page: yes to the front page with its changing words, as it is drawn, and yes to the Save bar on the profile.
+- 09:03 · Overseer · The early website's tree made on this machine from the branch alone: the same hash, `3b3aeead`. With the front page on it: `d5674277`. A fresh checker has that one (session_01VuYTwd3KirFkCQ9bNwJtw5). Both go up in one push of two commits, at his "put it live". Updates' finished chat is archived.
 - 08:39 · Updates · Its last word: 2.1's list is in and handed over (`docs/handoffs/updates.md`). 18,784 tests pass, the app is 80.0 MB of 85.0. 2.1's news has the line it owed: "The privacy page names two more things we keep."; "Search finds a saint by any name they are known by." made room and stands in the long note. New for December 29: before he submits, the two stores' privacy forms are read against our privacy page.
 - 08:24 · Suggestions · The front page is on his page, moving: five first words by turns (Pray with, Learn about, Sing with, Read about, Discover), whole sentences in 21 languages, and on a computer the welcome waits for the tap. The patch goes cleanly on the early website's tree, with a list of what a checker has to prove. Not tried: a real phone, Safari. I looked at it: right as he asked. Next there: the profile's ten pieces, one card each.
 - 08:19 · Updates, early website · Cut again with both yeses in it (the privacy line with the account's memory, Keep Plus with its letter's switch); held back is one thing, the two prayers. Tree `3b3aeead` on `7d9bcae92`, no migration. Left: the build, the whole suite, the walks and the checker's second round. About 10:00 UTC.
