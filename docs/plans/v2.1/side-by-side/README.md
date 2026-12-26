@@ -32,7 +32,8 @@ The Pope is the Overseer's pick for the first page, and I found no better: both 
 - **Whole thoughts first, then the same length.** A passage runs until its thought is finished. In each question neither side is more than a third longer than the other, and over the whole page not more than a tenth. A test holds this for every page of the kind.
 - **No colour, flag or mark for a side,** and no heading that sums a side up for it.
 - **Each side speaks only through its own official teaching:** a council, a catechism, a letter of a Church or of a Pope. The Fathers and the ancient popes are saints to both, so they stand in the shared part alone, and neither side gets to claim them here.
-- **Our own words are few:** the question, the short answer, the four smaller questions and five short lines. Two of the lines stand under a verse and say one more thing that both keep: that the Church stands on the faith Peter confessed, and that both accept the first seven councils. Without them the page would make a Catholic choose between that faith and Peter, and would read as if Catholics had no councils. The note under the tiles says that the editorials wrote them (`docs/editorial-standards.md`, item 27).
+- **Our own words are few:** the question, the short answer, the four smaller questions and six short lines. The note under the tiles says that our editorial team wrote them (`docs/editorial-standards.md`, item 27).
+- **Three of those lines stand under a verse, each for one reason.** "St. Paul says this of Jesus Christ": on a page about the Pope, a stranger could take the "he" of Colossians for him. "The faith St. Peter confessed": both Churches stand on it, and without the line a Catholic would have to choose between that faith and Peter. "The first seven Ecumenical Councils": it says what a council is, and that Catholics have them too.
 - **Some words are brighter,** so a reader who only looks still finds both answers. The page says who marked them.
 - **Every source opens the page of the book itself.** A stranger does not have to trust us.
 - **Three doors at the foot:** what the Orthodox believe, what happened in 1054, and a first Liturgy.
@@ -75,7 +76,7 @@ The scans are the links in `data/side-by-side/the-pope.json`, inside the patch.
 | "first among its bishops" | The same, 15: "the see of Rome occupying the first place, exercising a primacy of honour", in an order the ecumenical councils sanctioned between the fourth century and the seventh |
 | "differ on what 'first' meant" | The same, 16: the West came to see in it a right the Pope has as Peter's successor, and this "was not adopted in the East" |
 | "the Church stands on the faith St. Peter confessed" | For us the letter of 1895 itself, p. 39. For Catholics today's Catechism, 424 |
-| "Both also accept the first seven Ecumenical Councils" | Pope John Paul II, *Duodecimum Saeculum*, 1987, 1: the seventh is the "last Council fully recognized by both the Catholic Church and the Orthodox Church". What a council is, we say as our own dictionary does (`data/dictionary/terms.json`) |
+| "Both also accept the first seven Ecumenical Councils" | Pope John Paul II, *Duodecimum Saeculum*, 1987, 1: the seventh is the "last Council fully recognized by both the Catholic Church and the Orthodox Church". That a council speaks for the whole Church: *Lumen Gentium* 25, and the letter of 1895, p. 43. We do not say "bishops from the whole Church": the council of 381 was one of Eastern bishops, and the West received it later |
 
 The text of Chieti also says that Rome "did not exercise canonical authority over the churches of the East" (19), and that reception "by the Church as a whole" is the last test of a council (18), which is the priest's third question. It is the work of a commission, not a decree of either Church.
 
@@ -103,7 +104,7 @@ The five questions stand on the front of the sheet, the least sure first. What f
 - **It is doctrine in front of strangers.** One wrong word costs more than the page brings. So a priest first.
 - **One letter carries three of the four Orthodox answers,** and right beside our words it is sharp: it says "Papists" twice (p. 37, the second time in the very sentence we quote the end of), and that St. Peter's work at Rome is "totally unknown to history" (p. 41, the sentence before ours), where our own life of St. Clement follows St. Irenaeus. Just above our words on p. 43 it calls the bishop of Rome "equal in honour" to those of the other Churches, which sits badly beside "first". Whoever opens the scan may read on. The priest is asked (question 2).
 - **On the rock, neither side is as simple as its passage.** St. Cyprian says the Church was built upon Peter, and he is ours. Today's Catechism calls Simon himself the rock (881), and also says that Christ built His Church on the faith he confessed (424). The page says the second, and leaves the first to the two passages. If the priest asks for more, one line of ours takes the place of the one there now: "Both have Fathers who say the rock is Peter, and Fathers who say it is his faith."
-- **On the last word, a Catholic has the bishops too.** Gathered in a council with the Pope, they hold the same power (*Lumen Gentium* 22; the Catechism, 883 and 884). The page says that both accept the first seven councils, and goes no further. And the two passages do not speak of quite the same act: the letter's council judges, the Pope's word defines.
+- **On the last word, a Catholic has the bishops too.** Gathered in a council with the Pope, they hold the same power (*Lumen Gentium* 22; the Catechism, 883 and 884). The page says that both accept the first seven councils as speaking for the whole Church, and goes no further. And the two passages do not speak of quite the same act: the letter's council judges, the Pope's word defines.
 - **The voices are old,** because old books are the free ones, and so is their English.
 - **The page speaks English to every reader:** its quotations and our own words, as our studies do. Only the app's labels around them follow the reader's language. Our words can be put into other languages once a priest has spoken.
 
@@ -142,7 +143,7 @@ Protestants do not speak with one voice. So each of their pages names the Church
 
 Small in size, not hard. The risk is in the words, not in the code.
 
-1. The one new line, "Each side speaks for itself, from its own books. The editorials wrote the rest, and marked the brighter words.", in the other twenty languages. `lib/i18n/__tests__/catalogs.test.ts` fails until then, as it should.
+1. The one new line, "Each side speaks for itself, from its own books. Our editorial team wrote the rest, and marked the brighter words.", in the other twenty languages. `lib/i18n/__tests__/catalogs.test.ts` fails until then, as it should.
 2. A way in: a link from the 1054 page, and an entry in the app's search. Without one the page is found from Google alone.
 3. `data/side-by-side/**` joins the paths of `.claude/rules/content.md`, so its rules load with it.
 4. Both app exports again, one after the other, as for any release. With the patch in, on December 26, both came out whole and the page's folder stood in neither (`scripts/native-build.mjs` sets it aside, and a test holds that).
@@ -161,11 +162,11 @@ To see it now: `git apply docs/plans/v2.1/side-by-side/held.patch` in a separate
 ## Checked, 2026-12-26
 
 - **Every quotation,** by a reader who wrote none of it, against the picture of each page. The first round found four bad cuts, and they were mended. The second found every letter right, and seven faults around the quotations: they are mended too. The third passed every quotation, and found one line of ours that could mislead: mended.
-- **Our own lines,** by a second reader who has seen none of it: still running.
+- **Our own lines and the sheet's five questions,** by a second reader who had seen none of it. Nothing in them was unfair, and nothing contradicted a passage beside it. Four small faults were found and mended: the "he" of Colossians, the bishops of 381, the word "editorials", which a stranger does not know, and one line of the second question. The mended lines were read once more, and stand.
 - **The page:** `checkMock` with pixels, on a phone and a computer, in seven palettes, in Light and in Arabic. Measured at 360, 390, 412, 768, 1024 and 1440 wide: nothing runs over, the two panels are always of one height, and the first screen holds the whole answer. In all 21 languages, at five widths, nothing is cut. Share, back, search, menu, the verses, the book links and the three doors were each tapped.
-- **The finished website,** built with the patch: the page answers 200, a made-up address beside it is a true 404, every word is there without JavaScript, with one title and its place in the sitemap.
-- **The apps:** both exports built with the patch in, Android and iPhone. The page's folder is in neither.
+- **The finished website,** built with the final words: the page and its three doors answer 200, a made-up address beside it is a true 404, every word is there without JavaScript, with one title and its place in the sitemap.
+- **The apps:** both exports built with the patch in, Android and iPhone, before the last of our own words changed. The page's folder is in neither.
 - **The code:** types and lint clean. The whole unit suite passes, 18,737 tests, but for `catalogs.test.ts`, which waits for the twenty languages. After the last words changed, the nearest tests, types, lint and every measure of the page were run again.
 - **The sheet:** the kit's check at 360, 390, 412 and 1032 wide on five palettes; on a phone, tapped, copied and loaded again; in print a front and a back on Letter and on A4, and every word of the page read back out of both files.
 
-**Not checked:** a real phone, and paper out of a real printer. The page read by a Catholic.
+**Not checked:** a real phone, and paper out of a real printer. The page read by a Catholic. The Greek of the letter and the Latin of the council, beside their English.
