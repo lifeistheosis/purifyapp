@@ -161,7 +161,9 @@ describe("a language's words wait for their faces", () => {
     const loading = loadClientLanguage("ar").then((m) => {
       ready = m;
     });
-    await tick(200);
+    // Until the faces are asked for, and not for a time: with two suites running, the catalog took longer than 200 ms.
+    await vi.waitFor(() => expect(asked).toHaveLength(3), { timeout: 4000 });
+    await tick();
     expect(ready).toBeNull();
     expect(asked.map(([font]) => font)).toEqual([
       "400 1em 'DM Sans', 'DM Sans Fallback'",
