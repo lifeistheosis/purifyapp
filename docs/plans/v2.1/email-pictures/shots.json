@@ -39,13 +39,6 @@
         "width": 720,
         "height": 900,
         "bytes": 24474
-      },
-      "card": {
-        "cut": "whole",
-        "file": "docs/brand/kit/cards/2.1/invitation.jpg",
-        "width": 936,
-        "height": 1170,
-        "bytes": 43327
       }
     },
     "rope": {
@@ -86,18 +79,6 @@
         "width": 720,
         "height": 419,
         "bytes": 35930
-      },
-      "card": {
-        "cut": [
-          0,
-          86,
-          412,
-          515
-        ],
-        "file": "docs/brand/kit/cards/2.1/english.jpg",
-        "width": 936,
-        "height": 1170,
-        "bytes": 103973
       }
     },
     "saints": {

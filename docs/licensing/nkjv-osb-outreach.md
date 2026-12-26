@@ -68,8 +68,8 @@ Subject: NKJV + Orthodox Study Bible licensing for "Purify" - an Orthodox compan
 > Could you point me to your current rate sheet, term length options, and the application process for digital app licensing at this scale? Happy to share more about the product, projected user counts, and launch timeline on a call.
 >
 > Thank you,
-> Edgar Jesus Augustin
-> lifeistheosis@gmail.com - 305-861-2249
+> [his name]
+> [his address for this, and his number if he wishes]
 > Purify (orthoapp), [https://purify.example.com]
 
 ## What to do while waiting

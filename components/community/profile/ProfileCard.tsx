@@ -269,8 +269,10 @@ export function ProfileFace({
             halo,
           )}
         >
-          {/* No handle, no lone @: a reader not signed in, on the Plus page's try window. */}
-          {profile.handle ? <span className={beside ? "col-start-2 [overflow-wrap:anywhere]" : undefined}>@{profile.handle}</span> : null}
+          {/* No handle, no lone @: a reader not signed in, on the Plus page's try window. A handle is Latin letters by its
+              rule (lib/profile/handle.ts), so it runs left to right on a page that does not: in Arabic and Urdu its @
+              stood after the name. */}
+          {profile.handle ? <span dir="ltr" className={beside ? "col-start-2 [overflow-wrap:anywhere]" : undefined}>@{profile.handle}</span> : null}
           {beside ? <span className="col-start-3 justify-self-start whitespace-nowrap">{afterHandle}</span> : afterHandle}
         </p>
       ) : null}
@@ -287,7 +289,9 @@ export function ProfileFace({
           )}
         >
           <span className="sr-only">{t("profile.statusAria", { status: profile.status })}</span>
-          <span aria-hidden>
+          {/* Their words run as their own first letter does, never as the page: under Arabic or Urdu an English status had
+              its full stop at the front. */}
+          <span aria-hidden dir="auto">
             {open}
             <SymbolText text={profile.status} />
             {close}

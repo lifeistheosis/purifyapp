@@ -1,6 +1,7 @@
 {
   "basis": "data/prayers/rules/pre-communion.json",
   "source": "Modern English by Purify, only the old forms changed. The traditional text: Isabel Florence Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church. Houghton Mifflin, Boston, 1906. Public domain. Transcription source: the Cornell University Library scan at archive.org (cu31924029363128). Text verbatim, including Hapgood's spelling and punctuation; scan line-break hyphenation is rejoined only where the same word appears unbroken elsewhere in the volume.",
+  "intro": "The prayers the Church appoints for those preparing to receive the Holy Mysteries. Hapgood prints a selection of six, and these are they, in her order and in modern English.",
   "review": {
     "status": "awaiting-clergy-review",
     "drafted": "2026-12-12",

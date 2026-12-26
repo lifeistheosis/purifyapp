@@ -59,7 +59,7 @@ export function MutedReadersCard() {
               // Asked again behind the card (Updates 93).
               void load();
             }}
-            className="mt-2 font-sans text-detail font-semibold text-gold-pale hover:text-paper"
+            className="inline-flex min-h-[44px] items-center font-sans text-detail font-semibold text-gold-pale hover:text-paper"
           >
             {t("community.tryAgain")}
           </button>

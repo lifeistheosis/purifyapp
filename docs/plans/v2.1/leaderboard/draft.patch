@@ -1,0 +1,1723 @@
+diff --git a/components/admin/AdminMobileNav.tsx b/components/admin/AdminMobileNav.tsx
+index e8f27853..e94b757b 100644
+--- a/components/admin/AdminMobileNav.tsx
++++ b/components/admin/AdminMobileNav.tsx
+@@ -298,9 +298,7 @@ export function AdminMobileNav({
+                   className="flex h-[58px] w-full flex-col items-center justify-center gap-1 rounded-2xl px-1"
+                   style={{ color: on ? "var(--adm-ink)" : "var(--adm-ink-3)" }}
+                 >
+-                  <span style={on ? { filter: "var(--adm-glow)" } : undefined}>
+-                    {ADMIN_TAB_ICONS[t.id] ?? ADMIN_TAB_ICON_FALLBACK}
+-                  </span>
++                  {ADMIN_TAB_ICONS[t.id] ?? ADMIN_TAB_ICON_FALLBACK}
+                   <span className={cn("w-full truncate text-center font-sans text-[11px]", on ? "font-semibold" : "font-medium")}>
+                     {t.label}
+                   </span>
+@@ -318,7 +316,7 @@ export function AdminMobileNav({
+               className="flex h-[58px] w-full flex-col items-center justify-center gap-1 rounded-2xl px-1"
+               style={{ color: moreOn ? "var(--adm-ink)" : "var(--adm-ink-3)" }}
+             >
+-              <span aria-hidden className="flex h-[18px] items-center gap-[3px]" style={moreOn ? { filter: "var(--adm-glow)" } : undefined}>
++              <span aria-hidden className="flex h-[18px] items-center gap-[3px]">
+                 <i className="h-1 w-1 rounded-full bg-current" />
+                 <i className="h-1 w-1 rounded-full bg-current" />
+                 <i className="h-1 w-1 rounded-full bg-current" />
+diff --git a/components/admin/AdminShell.tsx b/components/admin/AdminShell.tsx
+index a804f826..7937040c 100644
+--- a/components/admin/AdminShell.tsx
++++ b/components/admin/AdminShell.tsx
+@@ -49,6 +49,7 @@ import { ArrowUpRight } from "@/components/ui/icons/ArrowUpRight";
+ import { Share } from "@/components/ui/icons/Share";
+ import { Check } from "@/components/ui/icons/Check";
+ import { ADMIN_TAB_ICONS, ADMIN_TAB_ICON_FALLBACK } from "./nav-icons";
++import { LeaderboardTab } from "./strategy/Leaderboard";
+ import { MoneyOverviewTab } from "./tabs/MoneyOverviewTab";
+ import { OrdersTab } from "./tabs/OrdersTab";
+ import { RevenueTab } from "./tabs/RevenueTab";
+@@ -1091,6 +1092,10 @@ export function AdminShell({
+                 <TabBoundary label={current.label} onRetry={() => setReloadKey((n) => n + 1)}>
+                   {Current ? (
+                     <Current key={reloadKey} />
++                  ) : active === "owner-leaderboard" ? (
++                    // The owner's too, with no gate before it loads: nothing in its code is private, and its route
++                    // answers the owner alone.
++                    <LeaderboardTab key={reloadKey} />
+                   ) : (
+                     <OwnerSection key={reloadKey} ownerEmail={adminEmail} panel={ownerPanelOf(active)} />
+                   )}
+diff --git a/components/admin/nav-icons.tsx b/components/admin/nav-icons.tsx
+index 3cc58ca7..debe5016 100644
+--- a/components/admin/nav-icons.tsx
++++ b/components/admin/nav-icons.tsx
+@@ -238,6 +238,13 @@ export const ADMIN_TAB_ICONS: Record<string, ReactNode> = {
+     </svg>
+   ),
+   // Markets: a pin dropped on a place.
++  // Who stands where: a winner's stand, the middle step the highest.
++  "owner-leaderboard": (
++    <svg {...S}>
++      <path d="M2.8 16.8V11h4.8v5.8M7.6 16.8V6h4.8v10.8M12.4 16.8v-4h4.8v4" />
++      <path d="M2.4 16.8h15.2" />
++    </svg>
++  ),
+   "owner-markets": (
+     <svg {...S}>
+       <path d="M10 17.4s5.4-4.6 5.4-8.6a5.4 5.4 0 1 0-10.8 0c0 4 5.4 8.6 5.4 8.6Z" />
+diff --git a/components/admin/strategy/Leaderboard.tsx b/components/admin/strategy/Leaderboard.tsx
+new file mode 100644
+index 00000000..9f995584
+--- /dev/null
++++ b/components/admin/strategy/Leaderboard.tsx
+@@ -0,0 +1,411 @@
++"use client";
++
++import { useState, type ReactNode } from "react";
++
++import { BUTTONS, HowItIsRead, MondayRound } from "./LeaderboardRead";
++import { PlaceLine } from "./PlaceLine";
++import { patchJson } from "../adminFetch";
++import { Head } from "../money/Head";
++import { Btn } from "../needed/parts";
++import { Choice, Empty, Fact, OpenRow, PanelHead, Part, PlainList, Quiet, Tray, TwoSides, bare, ink, ink2, ink3, line } from "../parts";
++import { Select, Sensitive, Skeleton } from "../primitives";
++import { ChevronDown } from "@/components/ui/icons/ChevronDown";
++import { READ, dayBefore, dayWords, foldsOf, inCountry, moved, nth, type Board, type BoardRow, type Fold, type Leaderboard, type LeaderboardAct, type OurPlace, type OurRow, type Side, type Span } from "@/lib/admin/leaderboard";
++import { useLiveData } from "@/lib/admin/useLiveData";
++
++/**
++ * Where Purify stands among the Orthodox apps (his note 36; docs/plans/v2.1/leaderboard/README.md). The page opens on
++ * the board, with Purify's own row open: its place, its move and its month are said there and nowhere else. Under it,
++ * what this week changed, then each word and country, then how the places are read.
++ *
++ * Every figure is worked out in lib/admin/leaderboard.ts. The names of the other apps come from the database alone.
++ */
++
++const ADDRESS = "/api/admin/leaderboard";
++/** What a change needs: the act, and true once the server has kept it. */
++export type Act = (body: LeaderboardAct) => Promise<string | null>;
++
++export function LeaderboardTab() {
++  const live = useLiveData<Leaderboard>(ADDRESS, 300_000);
++  const act: Act = async (body) => {
++    const refused = await patchJson(ADDRESS, body, "POST");
++    if (!refused) live.refresh();
++    return refused;
++  };
++  if (live.data) return <LeaderboardView data={live.data} act={act} />;
++  if (live.loading)
++    return (
++      <div className="space-y-3" aria-busy>
++        <Skeleton w={220} h={16} />
++        <Skeleton w="100%" h={320} />
++      </div>
++    );
++  return (
++    <div className="flex flex-wrap items-center gap-x-3 font-sans text-[13.5px]" role="status">
++      <span style={ink2}>The leaderboard could not be read.</span>
++      <Quiet onClick={live.refresh}>Try again</Quiet>
++    </div>
++  );
++}
++
++function LeaderboardView({ data, act }: { data: Leaderboard; act: Act }) {
++  // On its day the round stands at the head of the page. It stays there for this visit once it is done, to say so.
++  const [monday] = useState(data.monday.due <= data.today);
++  return (
++    <div data-leaderboard className="-mt-3">
++      {monday ? (
++        <div className="mb-6">
++          <MondayRound data={data} act={act} />
++        </div>
++      ) : null}
++      <BoardPart data={data} act={act} />
++      <div className="lg:grid lg:grid-cols-2 lg:gap-x-14">
++        {data.week.length ? (
++          <Part>
++            <Head title="This week" desc="On the App Store" />
++            <PlainList rows={data.week} />
++          </Part>
++        ) : null}
++        {data.words.length ? <OurPlaces data={data} /> : null}
++      </div>
++      <Part>
++        <HowItIsRead data={data} act={act} round={!monday} />
++      </Part>
++    </div>
++  );
++}
++
++// ── The board ────────────────────────────────────────────────────────────
++
++const SIDES = [["iphone", "iPhone"], ["android", "Android"], ["both", "Together"]] as const satisfies readonly (readonly [Side, string])[];
++const SPANS: Record<Span, string> = { day: "In a day", week: "In a week", month: "In a month" };
++
++const count = (n: number) => n.toLocaleString("en-US");
++const hour = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
++
++/** What an app is, in its row's quiet line. */
++function facts(r: BoardRow, side: Side): string {
++  if (side === "both") return [r.stores.iphone && `iPhone ${nth(r.stores.iphone)}`, r.stores.android && `Android ${nth(r.stores.android)}`].filter(Boolean).join(" · ");
++  const stars = r.stars ? r.stars.toFixed(1) : null;
++  const size = side === "android" ? r.downloads && `${r.downloads} downloads` : r.ratings && `${count(r.ratings)} ${r.ratings === 1 ? "rating" : "ratings"}`;
++  return [stars, size].filter(Boolean).join(" · ") || "No ratings yet";
++}
++
++/** What the places rest on, and when they were read. */
++function basis(board: Board, data: Leaderboard): string {
++  const read = board.day === data.today ? `read at ${hour(board.at)}` : `read on ${dayWords(board.day, "long")}`;
++  if (board.side === "both") return `The mean of both stores. Android is from ${dayWords(data.monday.last as string, "long")}`;
++  if (board.side === "iphone" && board.day < dayBefore(data.today, 1)) return `Apple has not answered since ${dayWords(board.day, "long")}. These are that day's places`;
++  if (board.days.length < 2 && board.read < board.asked) return `The first day: ${board.read} of ${board.asked} searches read so far`;
++  return `By their average place in ${board.asked} searches, ${read}`;
++}
++
++function BoardPart({ data, act }: { data: Leaderboard; act: Act }) {
++  const [side, setSide] = useState<Side>("iphone");
++  const [span, setSpan] = useState<Span>("week");
++  // Ours stands open until he opens another, or closes it (null).
++  const [open, setOpen] = useState<string | null | undefined>(undefined);
++  const [wide, setWide] = useState<readonly number[]>([]);
++  const [gone, setGone] = useState<{ key: string; name: string; place: number } | null>(null);
++
++  const board = data.boards[side];
++  const choice = <Choice label="Which store" options={SIDES} value={side} onChange={(s) => { setSide(s); setWide([]); setGone(null); }} />;
++  if (!board)
++    return (
++      <section>
++        {choice}
++        <div className="mt-2">
++          <Empty>{side === "iphone" ? "Nothing is written down yet. Apple's searches are read one by one, and the first places show within the hour." : `Android is looked at by hand on Mondays. The first round is ${dayWords(data.monday.due, "long")}.`}</Empty>
++        </div>
++      </section>
++    );
++
++  const us = board.rows.find((r) => r.ours);
++  const over = board.spans.includes(span) ? span : board.spans[0];
++  const opened = open === undefined ? us : board.rows.find((r) => r.key === open);
++  const shown = opened ?? us ?? board.rows[0];
++  const takeOff = async (r: BoardRow) => {
++    const refused = await act({ act: "off", app: r.key });
++    if (!refused) {
++      setGone({ key: r.key, name: r.name, place: r.place });
++      setOpen(null);
++    }
++    return refused;
++  };
++  const panel = (r: BoardRow, full: boolean) => <AppPanel key={`${side}-${r.key}-${full}`} r={r} us={us} board={board} today={board.day === data.today} full={full} onOff={() => takeOff(r)} />;
++
++  const row = (r: BoardRow) => {
++    const move = over ? moved(r.place, r.was[over]) : { say: "", by: 0 };
++    return (
++      <OpenRow
++        key={r.key}
++        words={{
++          lead: <Place n={r.place} />,
++          title: r.ours ? <span className="font-[650]">{r.name}</span> : r.name,
++          under: facts(r, side),
++          value: move.by > 0 ? move.say : move.say === "Same" && !r.ours ? null : <span className="font-normal" style={ink3}>{move.say}</span>,
++        }}
++        open={opened?.key === r.key}
++        shown={shown?.key === r.key}
++        onToggle={() => setOpen(opened?.key === r.key ? null : r.key)}
++      >
++        {panel(r, false)}
++      </OpenRow>
++    );
++  };
++  const ghost = gone ? (
++    <li key="gone" className="flex min-h-14 items-center justify-between gap-3 font-sans text-[13.5px] lg:-mx-3 lg:px-3" style={{ borderTop: line, ...ink3 }} role="status">
++      <span className="min-w-0 [overflow-wrap:anywhere]">{gone.name} is off the board.</span>
++      <Quiet
++        onClick={async () => {
++          if (!(await act({ act: "back", app: gone.key }))) setGone(null);
++        }}
++      >
++        Put it back
++      </Quiet>
++    </li>
++  ) : null;
++  const rows = (list: readonly BoardRow[]) => list.flatMap((r) => (gone?.place === r.place ? [ghost, row(r)] : [row(r)]));
++  const fold = (f: Fold) => {
++    const on = wide.includes(f.from);
++    return [
++      <FoldRow key={`fold-${f.from}`} on={on} onToggle={() => setWide(on ? wide.filter((n) => n !== f.from) : [...wide, f.from])}>
++        {`${nth(f.from)} to ${nth(f.to)}`}
++      </FoldRow>,
++      ...(on ? rows(board.rows.slice(f.from - 1, f.to)) : []),
++    ];
++  };
++
++  return (
++    <section aria-label="The board">
++      <div className="mb-2 flex items-center justify-between gap-3">
++        {choice}
++        {board.spans.length > 1 ? (
++          <Select size="sm" look="line" className="w-auto shrink-0 !border-transparent !text-[13.5px] !min-h-11" ariaLabel="Moves over" value={over} onChange={(s: Span) => setSpan(s)} options={board.spans.map((s) => ({ value: s, label: SPANS[s] }))} align="end" menuMinWidth={150} />
++        ) : over ? (
++          <span className="font-sans text-[13.5px]" style={ink3}>
++            {SPANS[over]}
++          </span>
++        ) : null}
++      </div>
++      <TwoSides
++        side={shown ? <div className="adm-panel-enter">{panel(shown, true)}</div> : null}
++        list={
++          <div key={side} className="adm-panel-enter">
++            <Head title={`${count(board.rows.length)} Orthodox apps`} desc={basis(board, data)} />
++            <ul>{foldsOf(board.rows).flatMap((x) => ("from" in x ? fold(x) : rows([x])))}</ul>
++          </div>
++        }
++      />
++    </section>
++  );
++}
++
++/** One line for the rows that are folded away; they open under it. */
++const FoldRow = ({ on, onToggle, children }: { on: boolean; onToggle: () => void; children: ReactNode }) => (
++  <li style={{ borderTop: line }} className="lg:-mx-3 lg:px-3">
++    <button type="button" aria-expanded={on} onClick={onToggle} className="adm-control flex min-h-11 w-full items-center justify-between gap-3 py-2 text-start font-sans text-[13.5px] leading-[18px]" style={{ ...bare, ...ink3 }}>
++      {children}
++      <ChevronDown size={16} aria-hidden className={`shrink-0 transition-transform duration-200 ${on ? "rotate-180" : ""}`} />
++    </button>
++  </li>
++);
++
++const Place = ({ n }: { n: number }) => (
++  <span className="block w-7 font-sans text-[14.5px] leading-5 tabular-nums" style={ink2}>
++    <span aria-hidden>{n}</span>
++    <span className="sr-only">{nth(n)}</span>
++  </span>
++);
++
++/** Ours is its month alone. Another app is its month beside ours, and its figures and ours in two columns. */
++function AppPanel({ r, us, board, today, full, onOff }: { r: BoardRow; us: BoardRow | undefined; board: Board; today: boolean; full: boolean; onOff: () => Promise<string | null> }) {
++  const other = !r.ours;
++  const lines = [{ name: r.name, places: r.line }, ...(us && other ? [{ name: us.name, places: us.line }] : [])];
++  const drawn = board.days.length > 1;
++  return (
++    <>
++      {full ? <PanelHead title={<Sensitive value={r.name} />} under={drawn ? "Its place, day by day" : undefined} /> : null}
++      <div className="grid gap-6">
++        {drawn ? <PlaceLine days={board.days} lines={lines} end={today ? "today" : dayWords(board.day)} /> : <p className="font-sans text-[13.5px] leading-[18px]" style={ink3}>Its line begins tomorrow.</p>}
++        {us && other ? <Versus r={r} us={us} board={board} /> : null}
++        {other ? <TakeOff name={r.name} onOff={onOff} /> : null}
++      </div>
++    </>
++  );
++}
++
++/** The admin's column heads are small capitals (.adm th); what a row is about is written plainly. */
++const plain = "text-start !whitespace-normal !normal-case !tracking-normal";
++
++/** Their figure, then ours, in two columns that keep their places to the foot. */
++function Versus({ r, us, board }: { r: BoardRow; us: BoardRow; board: Board }) {
++  const there = board.side === "iphone" ? "android" : board.side === "android" ? "iphone" : null;
++  const place = (n: number | null) => (n === null ? null : nth(n));
++  const rows: { name: string; sub?: string; theirs: string | null; ours: string | null }[] = [
++    { name: "Average place", theirs: r.average.toFixed(1), ours: us.average.toFixed(1) },
++    ...(r.gained !== null && r.gainedFrom ? [{ name: "New ratings", sub: `Since ${dayWords(r.gainedFrom)}`, theirs: count(r.gained), ours: us.gained === null ? null : count(us.gained) }] : []),
++    ...(there && (r.stores[there] || us.stores[there]) ? [{ name: there === "android" ? "On Android" : "On iPhone", theirs: place(r.stores[there]), ours: place(us.stores[there]) }] : []),
++    ...(r.updatedOn ? [{ name: "Last update", theirs: dayWords(r.updatedOn), ours: us.updatedOn ? dayWords(us.updatedOn) : null }] : []),
++  ];
++  const gaps = r.gaps.map((g) => ({ name: g.term, sub: board.side === "both" ? `${g.country}, ${g.store === "apple" ? "iPhone" : "Android"}` : g.country, theirs: nth(g.theirs), ours: place(g.ours) }));
++  const cell = "w-[4.75rem] py-2 ps-2 text-end text-[14px] leading-[18px]";
++  const draw = (x: (typeof rows)[number]) => (
++    <tr key={x.name + x.sub} className="h-11" style={{ borderTop: line }}>
++      <th scope="row" className={`${plain} py-2 !text-[13.5px] !font-normal leading-[18px]`} style={ink2}>
++        {x.name}
++        {x.sub ? (
++          <span className="block text-[12px] leading-4" style={ink3}>
++            {x.sub}
++          </span>
++        ) : null}
++      </th>
++      <td className={`${cell} font-medium`} style={ink}>
++        {x.theirs ?? "not found"}
++      </td>
++      <td className={cell} style={ink3}>
++        {x.ours ?? "not found"}
++      </td>
++    </tr>
++  );
++  return (
++    <table className="w-full border-collapse font-sans tabular-nums">
++      <thead>
++        <tr>
++          <td />
++          <th scope="col" className="pb-2 text-end">
++            This app
++          </th>
++          <th scope="col" className="pb-2 text-end">
++            {us.name}
++          </th>
++        </tr>
++      </thead>
++      <tbody>{rows.map(draw)}</tbody>
++      {gaps.length ? (
++        <tbody>
++          <tr style={{ borderTop: line }}>
++            <th scope="rowgroup" colSpan={3} className={`${plain} pb-3 pt-6 !text-[14px] !font-medium leading-5`} style={ink}>
++              {`Ahead of ${us.name} in ${r.ahead} of ${board.asked} searches`}
++              <span className="mt-0.5 block text-[12px] font-normal leading-4" style={ink3}>
++                Furthest in these
++              </span>
++            </th>
++          </tr>
++          {gaps.map(draw)}
++        </tbody>
++      ) : null}
++    </table>
++  );
++}
++
++function TakeOff({ name, onOff }: { name: string; onOff: () => Promise<string | null> }) {
++  const [asks, setAsks] = useState(false);
++  const [busy, setBusy] = useState(false);
++  const [refused, setRefused] = useState<string | null>(null);
++  if (!asks) return <Quiet onClick={() => setAsks(true)}>Take it off the board</Quiet>;
++  return (
++    <Tray>
++      <p className="font-sans text-[13.5px] leading-5 [overflow-wrap:anywhere]" style={ink}>
++        {refused ?? `Take ${name} off the board? You can put it back.`}
++      </p>
++      <span className={`${BUTTONS} grid grid-cols-2 gap-2`}>
++        <Btn onClick={() => setAsks(false)}>Keep it</Btn>
++        <Btn
++          primary
++          busy={busy}
++          onClick={async () => {
++            setBusy(true);
++            const no = await onOff();
++            setBusy(false);
++            setRefused(no);
++          }}
++        >
++          Take it off
++        </Btn>
++      </span>
++    </Tray>
++  );
++}
++
++// ── Our places ───────────────────────────────────────────────────────────
++
++/** How many show before the rest are asked for. */
++const FIRST = 5;
++
++function OurPlaces({ data }: { data: Leaderboard }) {
++  const [by, setBy] = useState<"words" | "countries">("words");
++  const [open, setOpen] = useState<string | null>(null);
++  const [rest, setRest] = useState(false);
++  const rows = data[by];
++  const more = rows.slice(FIRST);
++  const lost = more.filter((r) => !r.best).length;
++  const row = (r: OurRow) => (
++    <OpenRow
++      key={r.id}
++      always
++      words={{
++        title: r.name,
++        under: bestOf(r, by),
++        value: r.best ? r.average.toFixed(1) : <span className="font-normal" style={ink3}>not found</span>,
++        note: r.was === undefined || Math.abs(r.was - r.average) < 0.05 ? undefined : `${r.was.toFixed(1)} a week ago`,
++      }}
++      open={open === r.id}
++      shown={false}
++      onToggle={() => setOpen(open === r.id ? null : r.id)}
++    >
++      <PlacesOf r={r} data={data} by={by} />
++    </OpenRow>
++  );
++  return (
++    <Part>
++      <Head title="Our places" desc="The average place on the App Store" />
++      <Choice label="Our places by" options={[["words", "By word"], ["countries", "By country"]]} value={by} onChange={(v) => { setBy(v); setOpen(null); setRest(false); }} />
++      <ul className="mt-2">
++        {rows.slice(0, FIRST).map(row)}
++        {more.length ? (
++          <FoldRow on={rest} onToggle={() => setRest(!rest)}>
++            {`${more.length} more${lost ? `, ${lost} of them where Purify is not found yet` : ""}`}
++          </FoldRow>
++        ) : null}
++        {rest ? more.map(row) : null}
++      </ul>
++    </Part>
++  );
++}
++
++const bestOf = (r: OurRow, by: "words" | "countries") => (r.best ? `Best ${by === "words" ? `in ${inCountry(r.best.name)}` : `for ${r.best.name}`}, ${nth(r.best.place as number)}` : r.places.map((p) => p.name).join(", "));
++
++/** Every place behind an average, and for a word its places on Google beside them. */
++function PlacesOf({ r, data, by }: { r: OurRow; data: Leaderboard; by: "words" | "countries" }) {
++  const play = by === "words" ? data.play[r.id] : undefined;
++  const google = by === "words" ? data.google[r.id] : undefined;
++  return (
++    <div>
++      {[...r.places].sort((a, b) => (a.place ?? READ + 1) - (b.place ?? READ + 1)).map((p) => (
++        <Fact key={p.id} name={p.name} sub={p.day === data.today || p.place === null ? undefined : `As of ${dayWords(p.day)}`} action={<Move p={p} />}>
++          {p.place === null ? <span className="font-normal" style={ink3}>Not in the first {READ}</span> : nth(p.place)}
++        </Fact>
++      ))}
++      {play ? (
++        <Fact name="Google Play" sub={`United States, ${dayWords(play.day)}`}>
++          {play.place === null ? <span className="font-normal" style={ink3}>Not in the first {READ}</span> : nth(play.place)}
++        </Fact>
++      ) : null}
++      {google ? (
++        <Fact name="Google's web search" sub={`Our average place, ${dayWords(google.day)}`}>
++          {google.place.toFixed(1)}
++        </Fact>
++      ) : null}
++    </div>
++  );
++}
++
++function Move({ p }: { p: OurPlace }) {
++  const m = moved(p.place, p.was);
++  return m.by === 0 ? null : (
++    <span className="shrink-0 font-sans text-[12.5px] tabular-nums" style={m.by > 0 ? ink2 : ink3}>
++      {m.say}
++    </span>
++  );
++}
+diff --git a/components/admin/strategy/LeaderboardRead.tsx b/components/admin/strategy/LeaderboardRead.tsx
+new file mode 100644
+index 00000000..24f8c36a
+--- /dev/null
++++ b/components/admin/strategy/LeaderboardRead.tsx
+@@ -0,0 +1,284 @@
++"use client";
++
++import { useEffect, useRef, useState, type ReactNode } from "react";
++
++import type { Act } from "./Leaderboard";
++import { Head } from "../money/Head";
++import { Btn } from "../needed/parts";
++import { Empty, Fact, OpenRow, PlainList, Quiet, bare, ink, ink2, ink3, line } from "../parts";
++import { ArrowUpRight } from "@/components/ui/icons/ArrowUpRight";
++import { MONDAY_COUNTRY, dayWords, readMonday, searches, storeLink, wordsOf, type Language, type Leaderboard } from "@/lib/admin/leaderboard";
++
++/**
++ * How the leaderboard is read, and what he can change in it: the round he does by hand on Mondays, the words and their
++ * countries, and the apps he added or took off (docs/plans/v2.1/leaderboard/README.md).
++ */
++
++/** Buttons a finger can hit: the admin's own are 38 px high. */
++export const BUTTONS = "[&_button]:min-h-11";
++
++export function HowItIsRead({ data, act, round }: { data: Leaderboard; act: Act; round: boolean }) {
++  const [open, setOpen] = useState<string | null>(null);
++  const toggle = (id: string) => () => setOpen(open === id ? null : id);
++  const apple = data.boards.iphone;
++  const words = new Set(data.languages.flatMap((l) => l.words)).size;
++  const countries = new Set(data.languages.flatMap((l) => l.countries.map((c) => c.code))).size;
++  const off = apple?.off ?? [];
++  return (
++    <>
++      <Head title="How it is read" />
++      <div className="lg:-mx-3 lg:[&_li]:px-3">
++        <PlainList rows={[{ id: "iphone", title: "iPhone", under: "Apple's own feed, once a day. A phone can differ by a few places.", value: apple ? `${apple.read} of ${apple.asked}` : null, note: apple ? "read today" : null }]} />
++      </div>
++      <ul>
++        {round ? (
++          <OpenRow always words={{ title: "Android and Google", under: `By hand on Mondays, about five minutes. The next is ${dayWords(data.monday.due, "long")}.` }} open={open === "monday"} shown={false} onToggle={toggle("monday")}>
++            <Round data={data} act={act} />
++          </OpenRow>
++        ) : null}
++        <OpenRow always words={{ title: "Words and countries", under: `${words} words in ${countries} countries` }} open={open === "words"} shown={false} onToggle={toggle("words")}>
++          <Words languages={data.languages} act={act} />
++        </OpenRow>
++        <OpenRow always words={{ title: "Apps", under: off.length ? `${off.length} taken off the board` : "Add one, or take one off" }} open={open === "apps"} shown={false} onToggle={toggle("apps")}>
++          <Apps off={off} act={act} />
++        </OpenRow>
++      </ul>
++    </>
++  );
++}
++
++// ── Monday ───────────────────────────────────────────────────────────────
++
++/** On its day, at the head of the page. */
++export function MondayRound({ data, act }: { data: Leaderboard; act: Act }) {
++  const [open, setOpen] = useState(false);
++  const due = data.monday.due <= data.today;
++  return (
++    <ul className="[&>li]:!border-t-transparent">
++      <OpenRow always words={{ title: "Monday's round", under: due ? "Google Play and Google, by hand, about five minutes" : `Done. The next is ${dayWords(data.monday.due, "long")}.`, calls: due }} open={open} shown={false} onToggle={() => setOpen(!open)}>
++        <Round data={data} act={act} />
++      </OpenRow>
++    </ul>
++  );
++}
++
++const playSearch = (word: string) => `https://play.google.com/store/search?${new URLSearchParams({ q: word, c: "apps", hl: "en", gl: MONDAY_COUNTRY.toUpperCase() })}`;
++const CONSOLE = "https://search.google.com/search-console/performance/search-analytics";
++
++function Round({ data, act }: { data: Leaderboard; act: Act }) {
++  const [text, setText] = useState("");
++  const [said, setSaid] = useState<string | null>(null);
++  const [busy, setBusy] = useState(false);
++  const round = readMonday(text);
++  const play = Object.keys(round?.play ?? {}).length;
++  const google = Object.keys(round?.google ?? {}).length;
++  return (
++    <div className="grid gap-6">
++      <Step title="1. Open each word, and take a picture of it" note="On the computer, in the Chrome that is signed out.">
++        <ul className="grid grid-cols-2 gap-x-6">
++          {searches("play", data.languages).map(({ term }) => (
++            <li key={term} style={{ borderTop: line }}>
++              <Door href={playSearch(term)}>{term}</Door>
++            </li>
++          ))}
++        </ul>
++      </Step>
++      <Step title="2. One picture of Google's own report" note="Its searches of the last seven days.">
++        <div style={{ borderTop: line }}>
++          <Door href={CONSOLE}>Search Console</Door>
++        </div>
++      </Step>
++      <Step title="3. Send them to the chat, and paste its line">
++        <textarea
++          aria-label="The chat's line"
++          rows={2}
++          value={text}
++          onChange={(e) => { setText(e.target.value); setSaid(null); }}
++          className="adm-quiet-field block w-full rounded-[var(--adm-radius-sm)] border px-3 py-3 font-sans text-[15px] leading-6"
++          style={quiet}
++        />
++        {said || text.trim() ? (
++          <p role="status" className="mt-2 font-sans text-[13.5px] leading-[18px]" style={ink2}>
++            {said ?? (round ? `${dayWords(round.day, "long")}: ${play} searches on Google Play, ${google} on Google` : "That is not the chat's line. Nothing is saved.")}
++          </p>
++        ) : null}
++        {round && !said ? (
++          <div className={`${BUTTONS} mt-3`}>
++            <Btn
++              primary
++              wide
++              busy={busy}
++              onClick={async () => {
++                setBusy(true);
++                const refused = await act({ act: "monday", monday: round });
++                setBusy(false);
++                setSaid(refused ?? "Saved. Android and Together are up to date.");
++              }}
++            >
++              Save Monday&apos;s places
++            </Btn>
++          </div>
++        ) : null}
++      </Step>
++    </div>
++  );
++}
++
++const Step = ({ title, note, children }: { title: string; note?: string; children: ReactNode }) => (
++  <div>
++    <p className="font-sans text-[14px] font-medium leading-5" style={ink}>
++      {title}
++    </p>
++    {note ? (
++      <p className="mt-0.5 font-sans text-[12px] leading-4" style={ink3}>
++        {note}
++      </p>
++    ) : null}
++    <div className="mt-3">{children}</div>
++  </div>
++);
++
++const Door = ({ href, children }: { href: string; children: ReactNode }) => (
++  <a href={href} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-between gap-2 py-2 font-sans text-[13.5px] leading-[18px]" style={ink}>
++    <span className="min-w-0">{children}</span>
++    <ArrowUpRight size={14} aria-hidden className="shrink-0" style={ink3} />
++  </a>
++);
++
++const quiet = { borderColor: "var(--adm-line-strong)", background: "var(--adm-control)", color: "var(--adm-ink)" } as const;
++
++// ── The words ────────────────────────────────────────────────────────────
++
++function Words({ languages, act }: { languages: readonly Language[]; act: Act }) {
++  const [editing, setEditing] = useState<string | null>(null);
++  return (
++    <div>
++      <p className="mb-3 font-sans text-[12px] leading-4" style={ink3}>
++        Each country counts by its share of our readers
++      </p>
++      {languages.map((l) => (
++        <div key={l.id} style={{ borderTop: line }}>
++          {editing === l.id ? (
++            <WordsField l={l} act={act} onDone={() => setEditing(null)} />
++          ) : (
++            <button type="button" onClick={() => setEditing(l.id)} aria-label={`Change the ${l.name} words`} className="adm-control block w-full py-3 text-start font-sans" style={bare}>
++              <span className="block text-[13.5px] font-medium leading-[18px]" style={ink}>
++                {l.name}
++              </span>
++              <span className="mt-0.5 block text-[13.5px] leading-[18px]" style={ink2}>
++                {l.words.join(", ")}
++              </span>
++              <span className="mt-0.5 block text-[12px] leading-4" style={ink3}>
++                {l.countries.map((c) => `${c.name} ${c.weight}%`).join(" · ")}
++              </span>
++            </button>
++          )}
++        </div>
++      ))}
++    </div>
++  );
++}
++
++function WordsField({ l, act, onDone }: { l: Language; act: Act; onDone: () => void }) {
++  const [text, setText] = useState(l.words.join("\n"));
++  const [busy, setBusy] = useState(false);
++  const [refused, setRefused] = useState<string | null>(null);
++  const field = useRef<HTMLTextAreaElement>(null);
++  // He tapped the words to change them, so the caret is in them.
++  useEffect(() => field.current?.focus(), []);
++  const words = wordsOf(text);
++  const changed = words.length > 0 && words.join("\n") !== l.words.join("\n");
++  return (
++    <label className="block py-3 font-sans">
++      <span className="block text-[13.5px] font-medium leading-[18px]" style={ink}>
++        {l.name}
++      </span>
++      <span className="mt-0.5 block text-[12px] leading-4" style={ink3}>
++        {refused ?? "One search a line. A new one has no past to compare with."}
++      </span>
++      <textarea
++        ref={field}
++        rows={Math.max(4, l.words.length)}
++        value={text}
++        onChange={(e) => setText(e.target.value)}
++        className="adm-quiet-field mt-3 block w-full rounded-[var(--adm-radius-sm)] border px-3 py-3 text-[15px] leading-6"
++        style={quiet}
++      />
++      <span className={`${BUTTONS} mt-3 grid grid-cols-2 gap-2`}>
++        <Btn onClick={onDone}>Cancel</Btn>
++        {changed ? (
++          <Btn
++            primary
++            busy={busy}
++            onClick={async () => {
++              setBusy(true);
++              const no = await act({ act: "words", language: l.id, words });
++              setBusy(false);
++              if (no) setRefused(no);
++              else onDone();
++            }}
++          >
++            Save the words
++          </Btn>
++        ) : null}
++      </span>
++    </label>
++  );
++}
++
++// ── The apps ─────────────────────────────────────────────────────────────
++
++function Apps({ off, act }: { off: readonly { key: string; name: string }[]; act: Act }) {
++  const [link, setLink] = useState("");
++  const [said, setSaid] = useState<string | null>(null);
++  const [busy, setBusy] = useState(false);
++  const known = storeLink(link);
++  return (
++    <div className="grid gap-6">
++      <div>
++        {off.length ? off.map((a) => <Fact key={a.key} name={a.name} action={<Quiet onClick={() => void act({ act: "back", app: a.key })}>Put it back</Quiet>} />) : <Empty>No app is taken off.</Empty>}
++      </div>
++      <label className="block font-sans">
++        <span className="block text-[14px] font-medium leading-5" style={ink}>
++          Add an app
++        </span>
++        <span className="mt-0.5 block text-[12px] leading-4" style={ink3}>
++          Its link in the App Store or Google Play
++        </span>
++        <input
++          inputMode="url"
++          autoCapitalize="none"
++          autoCorrect="off"
++          spellCheck={false}
++          value={link}
++          onChange={(e) => { setLink(e.target.value); setSaid(null); }}
++          className="adm-quiet-field mt-3 min-h-11 w-full rounded-[var(--adm-radius-sm)] border px-3 text-[15px]"
++          style={quiet}
++        />
++        {said || link.trim() ? (
++          <span role="status" className="mt-2 block text-[13.5px] leading-[18px]" style={ink2}>
++            {said ?? (known ? (known.store === "apple" ? "On the App Store" : "On Google Play") : "That is not an app's link in either store.")}
++          </span>
++        ) : null}
++        {known && !said ? (
++          <span className={`${BUTTONS} mt-3 block`}>
++            <Btn
++              primary
++              wide
++              busy={busy}
++              onClick={async () => {
++                setBusy(true);
++                const refused = await act({ act: "add", link: link.trim() });
++                setBusy(false);
++                setSaid(refused ?? "Added. It stands on the board once a search finds it.");
++                if (!refused) setLink("");
++              }}
++            >
++              Add it to the board
++            </Btn>
++          </span>
++        ) : null}
++      </label>
++    </div>
++  );
++}
+diff --git a/components/admin/strategy/PlaceLine.tsx b/components/admin/strategy/PlaceLine.tsx
+new file mode 100644
+index 00000000..4d287970
+--- /dev/null
++++ b/components/admin/strategy/PlaceLine.tsx
+@@ -0,0 +1,162 @@
++"use client";
++
++import { Fragment, useState, type KeyboardEvent, type PointerEvent } from "react";
++
++import { SERIES_DASH } from "../charts";
++import { ink2, ink3 } from "../parts";
++import { dayWords, nth } from "@/lib/admin/leaderboard";
++import { useReducedMotion } from "@/lib/ui/motion";
++
++export type PlaceSeries = { name: string; places: readonly (number | null)[] };
++
++const W = 600;
++/** Kept free over the best place and under the worst. */
++const ROOM = 8;
++/** So few places apart, a line is drawn in the middle: one place must never look like a leap. */
++const LEAST = 6;
++/** Two labels closer than this would touch. */
++const APART = 16;
++
++/**
++ * An app's place day by day, first at the top, and ours beside it as a dashed line. The row above says where each
++ * stands now, so the line says only where it began, in a margin of its own, as wide as the row's place. A day is picked
++ * as on the admin's other lines (TrendLine): a mouse over it, a finger along it, or the arrow keys.
++ */
++export function PlaceLine({ days, lines, end }: { days: readonly string[]; lines: readonly PlaceSeries[]; end: string }) {
++  const reduced = useReducedMotion();
++  const [picked, setPicked] = useState<number | null>(null);
++  const all = lines.flatMap((l) => l.places).filter((p) => p !== null);
++  if (days.length < 2 || !all.length) return null;
++
++  const last = days.length - 1;
++  const height = lines.length > 1 ? 116 : 84;
++  const best = Math.min(...all);
++  const worst = Math.max(...all);
++  const range = Math.max(LEAST, worst - best);
++  const x = (i: number) => (i / last) * W;
++  const y = (place: number) => ROOM + ((place - best + (range - worst + best) / 2) / range) * (height - 2 * ROOM);
++  const path = (places: PlaceSeries["places"]) => places.map((p, i) => (p === null ? "" : `${i && places[i - 1] !== null ? "L" : "M"}${x(i).toFixed(1)},${y(p).toFixed(1)}`)).join("");
++
++  const pickAt = (e: PointerEvent<HTMLDivElement>) => {
++    const r = e.currentTarget.getBoundingClientRect();
++    setPicked(Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / Math.max(1, r.width))) * last));
++  };
++  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
++    if (e.key === "Escape") return setPicked(null);
++    const from = picked ?? last;
++    const to = { ArrowLeft: from - 1, ArrowRight: from + 1, Home: 0, End: last }[e.key];
++    if (to === undefined) return;
++    e.preventDefault();
++    setPicked(Math.min(last, Math.max(0, to)));
++  };
++  const at = (l: PlaceSeries, i: number) => {
++    const p = l.places[i];
++    return p === null ? "not on the board" : nth(p);
++  };
++  const said = (i: number) => [dayWords(days[i]), ...lines.map((l) => (lines.length > 1 ? `${l.name} ${at(l, i)}` : at(l, i)))].join(", ");
++  const left = picked === null ? 0 : (picked / last) * 100;
++  // Where each line begins, and its words beside that, pushed apart when two begin together.
++  const starts = lines.map((l) => {
++    const first = l.places.findIndex((p) => p !== null);
++    return first < 0 ? null : { first, place: l.places[first] as number, top: y(l.places[first] as number) };
++  });
++  const [one, two] = starts;
++  if (one && two && one.first === two.first && Math.abs(one.top - two.top) < APART) {
++    const mid = (one.top + two.top) / 2;
++    const up = one.place <= two.place ? 1 : -1;
++    one.top = mid - (up * APART) / 2;
++    two.top = mid + (up * APART) / 2;
++  }
++
++  // Time runs from left to right in the drawing, whatever way the page's words run.
++  return (
++    <div dir="ltr" className="font-sans">
++      {lines.length > 1 ? (
++        <p className="mb-3 flex flex-wrap gap-x-6 text-[12.5px] leading-[17px]" style={ink2}>
++          {lines.map((l, i) => (
++            <span key={l.name} className="flex min-w-0 items-center gap-2">
++              <svg aria-hidden width="20" height="2" className="shrink-0">
++                <line x1="1" x2="19" y1="1" y2="1" stroke={i ? "var(--adm-ink-2)" : "var(--adm-ink)"} strokeWidth="2" strokeLinecap="round" strokeDasharray={SERIES_DASH[i]} />
++              </svg>
++              <span className="min-w-0 [overflow-wrap:anywhere]">{l.name}</span>
++            </span>
++          ))}
++        </p>
++      ) : null}
++      <div
++        className="relative ms-[2.625rem] cursor-crosshair"
++        style={{ height, touchAction: "pan-y" }}
++        role="slider"
++        tabIndex={0}
++        aria-label={`${lines[0].name}, its place day by day`}
++        aria-valuemin={0}
++        aria-valuemax={last}
++        aria-valuenow={picked ?? last}
++        aria-valuetext={said(picked ?? last)}
++        onPointerDown={pickAt}
++        onPointerMove={pickAt}
++        onPointerLeave={(e) => e.pointerType === "mouse" && setPicked(null)}
++        onKeyDown={onKey}
++      >
++        <svg aria-hidden width="100%" height={height} viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" className={`block overflow-visible${reduced ? "" : " adm-trend-draw"}`}>
++          <line x1={0} x2={W} y1={height} y2={height} stroke="var(--adm-line-strong)" vectorEffect="non-scaling-stroke" />
++          {[...lines].reverse().map((l, k) => {
++            const i = lines.length - 1 - k;
++            return <path key={l.name} d={path(l.places)} fill="none" stroke={i ? "var(--adm-ink-2)" : "var(--adm-ink)"} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={SERIES_DASH[i] || undefined} vectorEffect="non-scaling-stroke" />;
++          })}
++        </svg>
++        {lines.map((l, i) => {
++          const from = starts[i];
++          const now = l.places[last];
++          return (
++            <span key={l.name} aria-hidden>
++              {from ? (
++                <span className="absolute text-[12px] leading-4 tabular-nums" style={{ ...ink2, right: `calc(${100 - (from.first / last) * 100}% + 8px)`, top: from.top - 8 }}>
++                  {nth(from.place)}
++                </span>
++              ) : null}
++              {now !== null ? <Dot left={100} top={y(now)} second={i > 0} /> : null}
++            </span>
++          );
++        })}
++        {picked !== null ? (
++          <span aria-hidden className="pointer-events-none">
++            <span className="absolute top-0 w-px" style={{ left: `${left}%`, height, background: "var(--chart-hover)" }} />
++            {lines.map((l, i) => {
++              const p = l.places[picked];
++              return p === null ? null : <Dot key={l.name} left={left} top={y(p)} second={i > 0} />;
++            })}
++            <span
++              className="absolute -top-1 w-max rounded-[var(--adm-radius-sm)] border p-2 text-[12px] leading-4 tabular-nums"
++              style={{ left: `${left}%`, transform: `translate(-${left}%, -100%)`, background: "var(--adm-sheet)", borderColor: "var(--adm-line-strong)", color: "var(--adm-ink)" }}
++            >
++              {lines.length > 1 ? (
++                <span className="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5">
++                  <span className="col-span-2" style={ink3}>
++                    {dayWords(days[picked])}
++                  </span>
++                  {lines.map((l) => (
++                    <Fragment key={l.name}>
++                      <span style={ink2}>{l.name}</span>
++                      <span className="text-end">{at(l, picked)}</span>
++                    </Fragment>
++                  ))}
++                </span>
++              ) : (
++                `${dayWords(days[picked])} · ${at(lines[0], picked)}`
++              )}
++            </span>
++          </span>
++        ) : null}
++      </div>
++      <p aria-hidden className="ms-[2.625rem] mt-2 flex justify-between text-[12px] leading-4 tabular-nums" style={ink3}>
++        <span>{dayWords(days[0])}</span>
++        <span>{end}</span>
++      </p>
++    </div>
++  );
++}
++
++const Dot = ({ left, top, second }: { left: number; top: number; second: boolean }) => (
++  <span className="absolute block size-2 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: `${left}%`, top, background: second ? "var(--adm-ink-2)" : "var(--adm-ink)" }} />
++);
+diff --git a/lib/admin/__tests__/leaderboard.test.ts b/lib/admin/__tests__/leaderboard.test.ts
+new file mode 100644
+index 00000000..2188d0a3
+--- /dev/null
++++ b/lib/admin/__tests__/leaderboard.test.ts
+@@ -0,0 +1,186 @@
++import { describe, expect, it } from "vitest";
++
++import { foldsOf, leaderboardOf, mondayDue, moved, nth, readMonday, searches, storeLink, wordsOf, type Language, type Look, type NicheApp } from "../leaderboard";
++
++// Where Purify stands among the Orthodox apps (docs/plans/v2.1/leaderboard/README.md). Every app here is made up.
++
++const LANGUAGES: Language[] = [
++  { id: "en", name: "English", words: ["one", "two"], countries: [{ code: "us", name: "United States", weight: 75 }, { code: "ca", name: "Canada", weight: 25 }] },
++];
++const app = (id: number, more: Partial<NicheApp> = {}): NicheApp => ({ id, store: "apple", storeId: String(id), name: `App ${id}`, orthodox: true, listed: null, sameAs: null, version: null, updatedOn: null, stars: null, downloads: null, firstSeen: "2026-01-01", ...more });
++const look = (day: string, country: string, term: string, apps: (number | null)[], more: Partial<Look> = {}): Look => ({ day, source: "apple", country, term, apps, ratings: [], place: null, at: `${day}T12:00:00Z`, ...more });
++/** All four searches of a day, each with the same apps in the same order. */
++const day = (d: string, apps: (number | null)[]) => searches("apple", LANGUAGES).map((s) => look(d, s.country.code, s.term, apps));
++const board = (apps: NicheApp[], looks: Look[], today = "2026-03-10") => leaderboardOf({ apps, looks, languages: LANGUAGES, ours: ["1", "org.example.ours"], today });
++const places = (b: ReturnType<typeof board>, side: "iphone" | "android" | "both" = "iphone") => b.boards[side]?.rows.map((r) => [r.key, r.place]);
++
++describe("a place", () => {
++  it("is said as a person says it", () => {
++    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 101, 111].map(nth)).toEqual(["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "101st", "111th"]);
++  });
++
++  it("moves up when the number falls, and says nothing with nothing to compare", () => {
++    expect(moved(3, 7)).toEqual({ say: "Up 4", by: 4 });
++    expect(moved(7, 3)).toEqual({ say: "Down 4", by: -4 });
++    expect(moved(3, 3).say).toBe("Same");
++    expect(moved(3, null).say).toBe("New");
++    expect(moved(null, 3).say).toBe("Gone");
++    expect(moved(3, undefined).say).toBe("");
++    expect(moved(null, null).say).toBe("");
++  });
++});
++
++describe("the board", () => {
++  it("orders by the average place, and a country counts by our readers in it", () => {
++    // 2 is first in Canada alone, 1 is first in the United States alone: three readers in four are there.
++    const b = board([app(1), app(2)], [look("2026-03-10", "us", "one", [1, 2]), look("2026-03-10", "us", "two", [1, 2]), look("2026-03-10", "ca", "one", [2, 1]), look("2026-03-10", "ca", "two", [2, 1])]);
++    expect(places(b)).toEqual([["1", 1], ["2", 2]]);
++    expect(b.boards.iphone?.rows.map((r) => r.average)).toEqual([1.25, 1.75]);
++  });
++
++  it("counts an app a search did not list as fifty-first there", () => {
++    const b = board([app(1), app(2)], [look("2026-03-10", "us", "one", [1, 2]), look("2026-03-10", "us", "two", [null, 1]), look("2026-03-10", "ca", "one", [1, 2]), look("2026-03-10", "ca", "two", [1, 2])]);
++    // 1: 1st and 2nd in the United States, 1st and 1st in Canada.
++    expect(b.boards.iphone?.rows.find((r) => r.key === "1")?.average).toBeCloseTo(1.5 * 0.75 + 1 * 0.25);
++    // 2: 2nd and not found, 2nd and 2nd.
++    expect(b.boards.iphone?.rows.find((r) => r.key === "2")?.average).toBeCloseTo(26.5 * 0.75 + 2 * 0.25);
++  });
++
++  it("holds the apps that say they are Orthodox and were found for two words, ours, and his own word over both", () => {
++    const apps = [app(1), app(2), app(3, { orthodox: false }), app(4), app(5, { listed: false }), app(6, { orthodox: false, listed: true })];
++    const looks = [look("2026-03-10", "us", "one", [2, 3, 4, 5, 6, 1]), look("2026-03-10", "us", "two", [2, 3, 5, 6])];
++    const b = board(apps, looks);
++    // 3 never says so, 4 was found for one word alone, 5 he took off, 6 he added.
++    expect(b.boards.iphone?.rows.map((r) => r.key)).toEqual(["2", "6", "1"]);
++    expect(b.boards.iphone?.off).toEqual([{ key: "5", name: "App 5" }]);
++  });
++
++  it("knows ours by its id in the store, never by its name", () => {
++    const b = board([app(1, { name: "Another name" }), app(2, { name: "Purify" })], day("2026-03-10", [2, 1]));
++    expect(b.boards.iphone?.rows.filter((r) => r.ours).map((r) => r.key)).toEqual(["1"]);
++  });
++
++  it("never takes no answer for not found: a silent search keeps its last places, and says from which day", () => {
++    const b = board([app(1), app(2)], [...day("2026-03-01", [2, 1]), look("2026-03-10", "us", "one", [1, 2])]);
++    expect(b.boards.iphone).toMatchObject({ read: 1, asked: 4, day: "2026-03-10" });
++    expect(b.words.find((w) => w.id === "two")?.places.map((p) => [p.place, p.day])).toEqual([[2, "2026-03-01"], [2, "2026-03-01"]]);
++  });
++
++  it("counts its line and its moves from the last day that was read", () => {
++    const b = board([app(1), app(2)], [...day("2026-02-20", [2, 1]), ...day("2026-03-07", [1, 2])]).boards.iphone;
++    expect(b).toMatchObject({ day: "2026-03-07", read: 0 });
++    expect(b?.days.at(-1)).toBe("2026-03-07");
++    expect(b?.rows[0]).toMatchObject({ key: "1", place: 1, was: { day: 2, week: 2 } });
++  });
++
++  it("offers no span it has no record for, and no day on Android", () => {
++    const looks = [...day("2026-03-01", [1, 2]), ...day("2026-03-10", [1, 2])];
++    expect(board([app(1), app(2)], looks).boards.iphone?.spans).toEqual(["day", "week"]);
++    const play = ["2026-02-02", "2026-03-02", "2026-03-09"].flatMap((d) => ["one", "two"].map((t) => look(d, "us", t, [11, 12], { source: "play" })));
++    const b = board([app(1), app(2), app(11, { store: "play", storeId: "org.example.ours", sameAs: 1 }), app(12, { store: "play", sameAs: 2 })], [...looks, ...play]);
++    expect(b.boards.android?.spans).toEqual(["week", "month"]);
++  });
++
++  it("puts one app in both stores in one row, and the mean of both places it", () => {
++    const apps = [app(1), app(2), app(11, { store: "play", storeId: "org.example.ours", sameAs: 1 }), app(12, { store: "play", storeId: "org.example.b", sameAs: 2 })];
++    const b = board(apps, [...day("2026-03-10", [1, 2]), look("2026-03-09", "us", "one", [12, null, null, 11], { source: "play" }), look("2026-03-09", "us", "two", [12, null, null, 11], { source: "play" })]);
++    expect(places(b, "android")).toEqual([["2", 1], ["1", 2]]);
++    // 2 is second and first, ours is first and fourth.
++    expect(b.boards.both?.rows.map((r) => [r.key, r.average, r.stores])).toEqual([["2", 1.5, { iphone: 2, android: 1 }], ["1", 2.5, { iphone: 1, android: 2 }]]);
++  });
++
++  it("has no board for a store nothing was read from", () => {
++    const b = board([app(1)], day("2026-03-10", [1]));
++    expect([b.boards.android, b.boards.both]).toEqual([null, null]);
++    expect(board([], []).boards.iphone).toBeNull();
++  });
++
++  it("says how many ratings are new, over the countries that had a count then too", () => {
++    const looks = [look("2026-03-01", "us", "one", [1, 2], { ratings: [10, 100] }), look("2026-03-01", "us", "two", [1, 2]), look("2026-03-10", "us", "one", [1, 2], { ratings: [14, 107] }), look("2026-03-10", "us", "two", [1, 2]), look("2026-03-10", "ca", "one", [1, 2], { ratings: [3, 30] }), look("2026-03-10", "ca", "two", [1, 2])];
++    expect(board([app(1), app(2)], looks).boards.iphone?.rows.map((r) => [r.key, r.ratings, r.gained, r.gainedFrom])).toEqual([["1", 17, 4, "2026-03-01"], ["2", 137, 7, "2026-03-01"]]);
++  });
++
++  it("says where another app stands before us, what costs most readers first", () => {
++    const b = board([app(1), app(2)], [look("2026-03-10", "us", "one", [2, null, 1]), look("2026-03-10", "us", "two", [1, 2]), look("2026-03-10", "ca", "one", [2]), look("2026-03-10", "ca", "two", [2, 1])]);
++    const them = b.boards.iphone?.rows.find((r) => r.key === "2");
++    expect(them?.ahead).toBe(3);
++    // In Canada we are not found, fifty places behind a first; in the United States two behind, with three times the readers.
++    expect(them?.gaps.map((g) => [g.country, g.term, g.theirs, g.ours])).toEqual([["Canada", "one", 1, null], ["United States", "one", 1, 3], ["Canada", "two", 1, 2]]);
++  });
++});
++
++describe("the board as it opens", () => {
++  const rows = (n: number, us: number) => Array.from({ length: n }, (_, i) => ({ place: i + 1, ours: i + 1 === us })) as unknown as Parameters<typeof foldsOf>[0];
++  const shape = (n: number, us: number) => foldsOf(rows(n, us)).map((x) => ("from" in x ? `${x.from}-${x.to}` : x.place));
++
++  it("shows who leads, ours between its neighbours, and folds the rest", () => {
++    expect(shape(84, 21)).toEqual([1, "2-19", 20, 21, 22, "23-84"]);
++  });
++
++  it("folds nothing that would hide one app alone, and holds at both ends", () => {
++    expect(shape(6, 4)).toEqual([1, 2, 3, 4, 5, 6]);
++    expect(shape(5, 1)).toEqual([1, 2, "3-5"]);
++    expect(shape(30, 30)).toEqual([1, "2-28", 29, 30]);
++  });
++
++  it("shows the first ten when ours is not on it", () => {
++    expect(shape(30, 0)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, "11-30"]);
++  });
++});
++
++describe("this week", () => {
++  it("says what moved for us, who updated and who is new, five at most", () => {
++    const apps = [app(1), app(2, { updatedOn: "2026-03-08" }), app(3, { firstSeen: "2026-03-09" })];
++    const looks = [...day("2026-03-03", [2, null, null, null, 1]), ...day("2026-03-10", [1, 2, 3])];
++    const said = board(apps, looks).week;
++    expect(said.map((s) => s.title)).toEqual(["Up 4 for “one”", "Up 4 for “two”", "App 2 updated on Sunday", "App 3 is new"]);
++    expect(said[0].under).toBe("United States · from 5th to 1st");
++    expect(said[2].under).toBe("It fell 1, to 2nd");
++  });
++
++  it("is silent until there is a week to speak of", () => {
++    expect(board([app(1)], [...day("2026-03-08", [1]), ...day("2026-03-10", [1])]).week).toEqual([]);
++  });
++
++  it("says a search that finds us now, and one that no longer does", () => {
++    const looks = [look("2026-03-03", "us", "one", [2]), look("2026-03-03", "us", "two", [1]), look("2026-03-10", "us", "one", [2, 1]), look("2026-03-10", "us", "two", [2])];
++    expect(board([app(1), app(2)], looks).week.map((s) => [s.title, s.under])).toEqual([
++      ["Found now for “one”", "United States · 2nd, and not in the first 50 a week ago"],
++      ["No longer found for “two”", "United States · 1st a week ago"],
++    ]);
++  });
++});
++
++describe("Monday's round", () => {
++  it("is asked for from Monday to Thursday, once", () => {
++    // 2026-12-28 is a Monday.
++    expect(mondayDue("2026-12-28", null)).toBe("2026-12-28");
++    expect(mondayDue("2026-12-31", "2026-12-21")).toBe("2026-12-28");
++    expect(mondayDue("2027-01-01", "2026-12-21")).toBe("2027-01-04");
++    expect(mondayDue("2026-12-28", "2026-12-28")).toBe("2027-01-04");
++    expect(mondayDue("2026-12-27", null)).toBe("2026-12-28");
++  });
++
++  it("asks Google Play for the first language's words, in one country", () => {
++    expect(searches("play", LANGUAGES).map((s) => [s.country.code, s.term])).toEqual([["us", "one"], ["us", "two"]]);
++    expect(searches("apple", LANGUAGES)).toHaveLength(4);
++  });
++
++  it("reads the chat's line, and nothing that is not it", () => {
++    const good = { day: "2026-12-28", play: { one: ["org.a", null] }, google: { one: 9.4 } };
++    expect(readMonday(JSON.stringify(good))).toEqual(good);
++    for (const bad of ["", "hello", "{}", JSON.stringify({ ...good, day: "2026-12-29" }), JSON.stringify({ ...good, play: { one: [] } }), JSON.stringify({ ...good, play: { one: [3] } }), JSON.stringify({ ...good, google: { one: 0 } }), JSON.stringify({ day: good.day })]) expect(readMonday(bad), bad).toBeNull();
++  });
++});
++
++describe("what he types", () => {
++  it("takes a link to an app in either store, and nothing else", () => {
++    expect(storeLink("https://apps.apple.com/us/app/some-app/id1234567890?mt=8")).toEqual({ store: "apple", storeId: "1234567890" });
++    expect(storeLink(" https://play.google.com/store/apps/details?hl=en&id=org.example.app ")).toEqual({ store: "play", storeId: "org.example.app" });
++    for (const bad of ["", "id1234567890", "https://example.com/id1234567890", "https://apps.apple.com/us/developer/x/id12", "https://play.google.com/store/search?q=x", "javascript:https://apps.apple.com/us/app/x/id1234567890"]) expect(storeLink(bad), bad).toBeNull();
++  });
++
++  it("keeps each word once, trimmed and in small letters", () => {
++    expect(wordsOf(" Orthodox \n\northodox\nchurch   fathers\n")).toEqual(["orthodox", "church fathers"]);
++  });
++});
+diff --git a/lib/admin/__tests__/pages.test.ts b/lib/admin/__tests__/pages.test.ts
+index 419b5b87..e6d98e05 100644
+--- a/lib/admin/__tests__/pages.test.ts
++++ b/lib/admin/__tests__/pages.test.ts
+@@ -236,9 +236,9 @@ describe("the Tools pages and Strategy as he picked them (r3-17, 2026-10-30)", (
+     const owner = ADMIN_PAGE_GROUPS.filter((g) => g.mode === "owner").flatMap((g) => g.pages);
+     expect(owner.map((p) => p.label)).toEqual(["Strategy"]);
+     // His revamp (2026-12-09): one page, and Counted, The model, Markets and
+-    // the investor plan open from its rows; their links still land.
+-    expect(tabs("owner-investors")).toEqual(["owner-investors"]);
+-    expect(owner[0].views.map((v) => v.label)).toEqual(["Overview", "Counted", "The model", "Markets", "The investor plan"]);
++    // the investor plan open from its rows; their links still land. The leaderboard (his note 36) stands beside it.
++    expect(tabs("owner-investors")).toEqual(["owner-investors", "owner-leaderboard"]);
++    expect(owner[0].views.map((v) => v.label)).toEqual(["Overview", "Leaderboard", "Counted", "The model", "Markets", "The investor plan"]);
+     for (const id of ["owner-today", "owner-model", "owner-markets", "owner-plan"]) expect(pageOf(id)?.id).toBe("owner-investors");
+   });
+ 
+diff --git a/lib/admin/__tests__/tabs.test.ts b/lib/admin/__tests__/tabs.test.ts
+index 26510bf2..3df34439 100644
+--- a/lib/admin/__tests__/tabs.test.ts
++++ b/lib/admin/__tests__/tabs.test.ts
+@@ -85,7 +85,8 @@ describe("ownerPanelOf", () => {
+     // Guards the default: add a fourth owner tab and forget to extend the
+     // mapping, and it would silently render "Where we are" under the new
+     // label rather than failing.
+-    const panels = OWNER_TAB_IDS.map(ownerPanelOf);
+-    expect(new Set(panels).size).toBe(OWNER_TAB_IDS.length);
++    // The leaderboard is no panel of the owner dashboard: the shell draws it itself (AdminShell.tsx).
++    const ids = OWNER_TAB_IDS.filter((id) => id !== "owner-leaderboard");
++    expect(new Set(ids.map(ownerPanelOf)).size).toBe(ids.length);
+   });
+ });
+diff --git a/lib/admin/leaderboard.ts b/lib/admin/leaderboard.ts
+new file mode 100644
+index 00000000..0ec98617
+--- /dev/null
++++ b/lib/admin/leaderboard.ts
+@@ -0,0 +1,509 @@
++/**
++ * The leaderboard's arithmetic: where Purify stands among the Orthodox apps, worked out from what the stores' own
++ * searches answered (docs/plans/v2.1/leaderboard/README.md, his note 36). Pure, so a move can always be explained, and
++ * so the drawing and the page count alike.
++ *
++ * ONE MEASURE ORDERS EVERYTHING: the average place. A store's search is read to its fiftieth app, so an app it did not
++ * list there counts as fifty-first. Each country's searches are averaged, and a country counts by how many of our
++ * readers live in it.
++ */
++
++/** How far down each search is read. */
++export const READ = 50;
++const AFTER = READ + 1;
++/** How many days the lines go back. */
++export const LINE_DAYS = 30;
++
++export type Store = "apple" | "play";
++export type Side = "iphone" | "android" | "both";
++export type Span = "day" | "week" | "month";
++const SPAN_DAYS: Record<Span, number> = { day: 1, week: 7, month: 30 };
++
++/** A row of niche_apps. */
++export type NicheApp = {
++  id: number;
++  store: Store;
++  storeId: string | null;
++  name: string;
++  orthodox: boolean;
++  /** His word on it: true, he added it; false, he took it off; null, the rule decides. */
++  listed: boolean | null;
++  /** On Google Play: the same app on the App Store. */
++  sameAs: number | null;
++  version: string | null;
++  updatedOn: string | null;
++  stars: number | null;
++  downloads: string | null;
++  firstSeen: string;
++};
++
++/** A row of niche_looks: one search on one day, the apps in the store's own order. */
++export type Look = {
++  day: string;
++  source: Store | "google";
++  country: string;
++  term: string;
++  apps: readonly (number | null)[];
++  ratings: readonly number[];
++  place: number | null;
++  at: string;
++};
++
++export type Country = { code: string; name: string; weight: number };
++/** Words are asked in the countries of their language. He changes both in the admin (site_settings). */
++export type Language = { id: string; name: string; words: readonly string[]; countries: readonly Country[] };
++/** The country Google Play is looked at in, by hand on Mondays, for the first language's words. */
++export const MONDAY_COUNTRY = "us";
++
++export type BoardRow = {
++  key: string;
++  name: string;
++  ours: boolean;
++  place: number;
++  average: number;
++  /** Its place then. null: it was not on the board. Left out: nothing was written down that far back. */
++  was: Partial<Record<Span, number | null>>;
++  /** Over the countries we ask in, and how many of them are new since `gainedFrom`. */
++  ratings: number | null;
++  gained: number | null;
++  gainedFrom: string | null;
++  stars: number | null;
++  version: string | null;
++  updatedOn: string | null;
++  downloads: string | null;
++  /** Its place on each store's own board. */
++  stores: { iphone: number | null; android: number | null };
++  line: (number | null)[];
++  /** In how many of our searches it stands before us, and where that costs us most, by our readers there. */
++  ahead: number;
++  gaps: { term: string; country: string; store: Store; theirs: number; ours: number | null }[];
++};
++
++export type Board = {
++  side: Side;
++  /** When its newest search was read, and on which day. Its line ends there, and its moves are counted back from it. */
++  at: string;
++  day: string;
++  /** What there is to compare with. */
++  spans: Span[];
++  days: string[];
++  /** How many searches it rests on, and how many of them were read today. */
++  asked: number;
++  read: number;
++  rows: BoardRow[];
++  off: { key: string; name: string }[];
++};
++
++export type OurPlace = { id: string; name: string; place: number | null; was?: number | null; day: string };
++export type OurRow = { id: string; name: string; average: number; was?: number; best: OurPlace | null; places: OurPlace[] };
++export type Said = { id: string; title: string; under: string };
++
++export type Leaderboard = {
++  today: string;
++  boards: Record<Side, Board | null>;
++  /** Our places on the App Store, by word and by country. */
++  words: OurRow[];
++  countries: OurRow[];
++  /** The same words on Google Play, and our average place on Google's web search. */
++  play: Record<string, { place: number | null; day: string }>;
++  google: Record<string, { place: number; day: string }>;
++  week: Said[];
++  languages: readonly Language[];
++  /** The Monday that is due, and the last that was done. */
++  monday: { due: string; last: string | null };
++};
++
++// ── Words ────────────────────────────────────────────────────────────────
++
++/** 1st, 2nd, 3rd, 11th. */
++export function nth(n: number): string {
++  const tens = n % 100;
++  return `${n}${tens > 10 && tens < 14 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;
++}
++
++/** What moved, in a word, and by how many places. Nothing is said when there is nothing to compare with. */
++export function moved(now: number | null, was: number | null | undefined): { say: string; by: number } {
++  const by = was === undefined ? 0 : (was ?? AFTER) - (now ?? AFTER);
++  if (was === undefined || (was === null && now === null)) return { say: "", by };
++  if (was === null) return { say: "New", by };
++  if (now === null) return { say: "Gone", by };
++  return { say: by > 0 ? `Up ${by}` : by < 0 ? `Down ${-by}` : "Same", by };
++}
++
++export const inCountry = (name: string) => (name.startsWith("United ") ? `the ${name}` : name);
++
++// ── Days ─────────────────────────────────────────────────────────────────
++
++const DAY = 86_400_000;
++export const dayBefore = (day: string, n: number) => new Date(Date.parse(day) - n * DAY).toISOString().slice(0, 10);
++export const weekday = (day: string) => new Date(day).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
++/** "Dec 21", or "December 21" in a sentence. */
++export const dayWords = (day: string, month: "short" | "long" = "short") => new Date(day).toLocaleDateString("en-US", { month, day: "numeric", timeZone: "UTC" });
++
++/** The Monday that is due: this week's until Thursday, then the next one. One that is done is never asked for again. */
++export function mondayDue(today: string, last: string | null): string {
++  const since = (new Date(today).getUTCDay() + 6) % 7;
++  const monday = dayBefore(today, since);
++  const done = last !== null && last >= monday;
++  return !done && since <= 3 ? monday : dayBefore(monday, -7);
++}
++
++// ── What was written down ────────────────────────────────────────────────
++
++type Search = { country: Country; term: string };
++
++/** Every search of a day in one store. */
++export function searches(store: Store, languages: readonly Language[]): Search[] {
++  if (store === "apple") return languages.flatMap((l) => l.countries.flatMap((country) => l.words.map((term) => ({ country, term }))));
++  const [first] = languages;
++  const country = first?.countries.find((c) => c.code === MONDAY_COUNTRY);
++  return country ? first.words.map((term) => ({ country, term })) : [];
++}
++
++const keyOf = (country: string, term: string) => `${country}|${term}`;
++
++/** One store's searches, as they were written down day by day. */
++class Book {
++  /** The days something was written down, and the newest of them. */
++  readonly days: string[];
++  readonly last: string;
++  readonly at: string;
++  private readonly looks = new Map<string, Look[]>();
++  /** Each app's ratings, by country, day by day. */
++  private readonly counts = new Map<number, Map<string, { day: string; n: number }[]>>();
++
++  constructor(looks: readonly Look[]) {
++    const inOrder = [...looks].sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
++    for (const look of inOrder) {
++      const k = keyOf(look.country, look.term);
++      const kept = this.looks.get(k);
++      if (kept) kept.push(look);
++      else this.looks.set(k, [look]);
++      look.ratings.forEach((n, i) => {
++        const id = look.apps[i];
++        if (id === null || id === undefined) return;
++        const by = this.counts.get(id) ?? new Map<string, { day: string; n: number }[]>();
++        this.counts.set(id, by);
++        const list = by.get(look.country) ?? [];
++        by.set(look.country, list);
++        if (list.at(-1)?.day === look.day) list[list.length - 1] = { day: look.day, n };
++        else list.push({ day: look.day, n });
++      });
++    }
++    this.days = [...new Set(inOrder.map((l) => l.day))];
++    this.last = this.days.at(-1) as string;
++    this.at = looks.reduce((at, l) => (l.at > at ? l.at : at), "");
++  }
++
++  /** The search as it stood on a day: that day's answer, or the last one before it. No answer is never "not found". */
++  on(day: string, s: Search): Look | null {
++    return (this.looks.get(keyOf(s.country.code, s.term)) ?? []).findLast((l) => l.day <= day) ?? null;
++  }
++
++  /** An app's ratings on a day, country by country, each as last read by then. */
++  ratings(id: number, day: string): Map<string, number> {
++    const out = new Map<string, number>();
++    for (const [country, list] of this.counts.get(id) ?? []) {
++      const last = list.findLast((x) => x.day <= day);
++      if (last) out.set(country, last.n);
++    }
++    return out;
++  }
++}
++
++const placeIn = (look: Look, id: number): number | null => {
++  const i = look.apps.indexOf(id);
++  return i < 0 ? null : i + 1;
++};
++
++/** Each app's average place on a day in one store. An app that no search listed is not in it. */
++function averages(book: Book, day: string, asked: readonly Search[]): Map<number, number> {
++  const got = new Map<number, number>();
++  let all = 0;
++  for (const code of new Set(asked.map((s) => s.country.code))) {
++    const here = asked.filter((s) => s.country.code === code);
++    const answered = here.flatMap((s) => book.on(day, s) ?? []);
++    if (!answered.length) continue;
++    all += here[0].country.weight;
++    const each = here[0].country.weight / answered.length;
++    for (const look of answered) look.apps.forEach((id, i) => id !== null && got.set(id, (got.get(id) ?? 0) + each * (READ - i)));
++  }
++  return new Map([...got].map(([id, sum]) => [id, AFTER - sum / all]));
++}
++
++// ── The board ────────────────────────────────────────────────────────────
++
++type Entry = { key: string; name: string; ours: boolean; apple: NicheApp | null; play: NicheApp | null };
++type Books = Record<Store, Book | null>;
++
++/**
++ * The apps of the niche: ours, any he added, and any that says it is Orthodox and was found for two of the words, but
++ * for those he took off. One entry an app, whichever stores it is in.
++ */
++function entries(apps: readonly NicheApp[], ours: readonly string[], books: Books, languages: readonly Language[]): { on: Entry[]; off: Entry[] } {
++  const words = new Map<number, Set<string>>();
++  for (const store of ["apple", "play"] as const) {
++    const book = books[store];
++    for (const s of book ? searches(store, languages) : []) for (const id of book?.on(book.last, s)?.apps ?? []) if (id !== null) words.set(id, (words.get(id) ?? new Set()).add(s.term));
++  }
++
++  const ids = new Set(apps.map((a) => a.id));
++  const twin = new Map(apps.flatMap((a) => (a.sameAs === null ? [] : [[a.sameAs, a] as const])));
++  const on: Entry[] = [];
++  const off: Entry[] = [];
++  for (const a of apps) {
++    if (a.sameAs !== null && ids.has(a.sameAs)) continue;
++    const play = a.store === "play" ? a : (twin.get(a.id) ?? null);
++    const each = a === play || !play ? [a] : [a, play];
++    const entry: Entry = { key: String(a.id), name: a.name, ours: each.some((x) => x.storeId !== null && ours.includes(x.storeId)), apple: a.store === "apple" ? a : null, play };
++    if (!entry.ours && each.some((x) => x.listed === false)) off.push(entry);
++    else if (entry.ours || each.some((x) => x.listed || (x.orthodox && (words.get(x.id)?.size ?? 0) >= 2))) on.push(entry);
++  }
++  return { on, off };
++}
++
++function boardOf(side: Side, books: Books, all: { on: Entry[]; off: Entry[] }, today: string, languages: readonly Language[]): Board | null {
++  const stores = (side === "iphone" ? ["apple"] : side === "android" ? ["play"] : ["apple", "play"]) as Store[];
++  const open = stores.flatMap((store) => (books[store] ? [{ store, book: books[store], asked: searches(store, languages) }] : []));
++  if (open.length < stores.length) return null;
++  const mine = all.on.filter((e) => stores.some((s) => e[s]));
++  const us = mine.find((e) => e.ours);
++
++  const memo = new Map<string, Map<string, { place: number; average: number }>>();
++  const placesOn = (day: string) => {
++    const kept = memo.get(day);
++    if (kept) return kept;
++    const by = open.map((o) => ({ store: o.store, average: averages(o.book, day, o.asked) }));
++    const out = new Map(
++      mine
++        .map((e) => ({ e, average: by.reduce((sum, b) => sum + (b.average.get(e[b.store]?.id ?? -1) ?? AFTER), 0) / by.length }))
++        .filter((r) => r.average < AFTER)
++        .sort((a, b) => a.average - b.average || a.e.name.localeCompare(b.e.name))
++        .map((r, i) => [r.e.key, { place: i + 1, average: r.average }] as const),
++    );
++    memo.set(day, out);
++    return out;
++  };
++
++  const day = open.map((o) => o.book.last).sort().at(-1) as string;
++  // The first day every store in it had a record. Before that there is nothing to compare with.
++  const start = open.map((o) => o.book.days[0]).sort().at(-1) as string;
++  // Google Play is read on Mondays, so a day says nothing there.
++  const spans = (["day", "week", "month"] as const).filter((s) => dayBefore(day, SPAN_DAYS[s]) >= start && (s !== "day" || side === "iphone"));
++  const days = Array.from({ length: LINE_DAYS + 1 }, (_, i) => dayBefore(day, LINE_DAYS - i)).filter((d) => d >= start);
++
++  const rows = mine.flatMap((e): BoardRow[] => {
++    const now = placesOn(day).get(e.key);
++    const face = side === "android" ? e.play : (e.apple ?? e.play);
++    const book = face && books[face.store];
++    if (!now || !face || !book) return [];
++    const counts = book.ratings(face.id, day);
++    const from = [dayBefore(day, SPAN_DAYS.month), book.days[0]].sort().at(-1) as string;
++    const then = from < day ? book.ratings(face.id, from) : new Map<string, number>();
++    const both = [...counts].filter(([country]) => then.has(country));
++    const before = e.ours
++      ? []
++      : open.flatMap((o) =>
++          o.asked.flatMap((s) => {
++            const look = o.book.on(day, s);
++            const theirs = look && e[o.store] ? placeIn(look, (e[o.store] as NicheApp).id) : null;
++            const here = look && us?.[o.store] ? placeIn(look, (us[o.store] as NicheApp).id) : null;
++            return theirs !== null && theirs < (here ?? AFTER) ? [{ term: s.term, country: s.country.name, store: o.store, theirs, ours: here, by: ((here ?? AFTER) - theirs) * s.country.weight }] : [];
++          }),
++        );
++    return [
++      {
++        key: e.key,
++        name: face.name,
++        ours: e.ours,
++        ...now,
++        was: Object.fromEntries(spans.map((s) => [s, placesOn(dayBefore(day, SPAN_DAYS[s])).get(e.key)?.place ?? null])),
++        ratings: counts.size ? [...counts.values()].reduce((a, b) => a + b, 0) : null,
++        gained: both.length ? both.reduce((sum, [country, n]) => sum + n - (then.get(country) as number), 0) : null,
++        gainedFrom: both.length ? from : null,
++        stars: face.stars,
++        version: face.version,
++        updatedOn: face.updatedOn,
++        downloads: e.play?.downloads ?? null,
++        stores: { iphone: null, android: null },
++        line: days.map((d) => placesOn(d).get(e.key)?.place ?? null),
++        ahead: before.length,
++        gaps: before.sort((a, b) => b.by - a.by).slice(0, 3).map(({ term, country, store, theirs, ours }) => ({ term, country, store, theirs, ours })),
++      },
++    ];
++  });
++
++  return {
++    side,
++    at: open.map((o) => o.book.at).sort().at(-1) as string,
++    day,
++    spans,
++    days,
++    asked: open.reduce((n, o) => n + o.asked.length, 0),
++    read: open.reduce((n, o) => n + o.asked.filter((s) => o.book.on(today, s)?.day === today).length, 0),
++    rows: rows.sort((a, b) => a.place - b.place),
++    off: all.off.filter((e) => stores.some((s) => e[s])).map(({ key, name }) => ({ key, name })),
++  };
++}
++
++export type Fold = { from: number; to: number };
++
++/**
++ * The board as it opens: who leads, who stands just before us, ours, and who stands just after. What lies between is
++ * one line each, which opens. Without ours on it, the first ten.
++ */
++export function foldsOf(rows: readonly BoardRow[]): (BoardRow | Fold)[] {
++  const us = rows.findIndex((r) => r.ours);
++  const near = (i: number) => (us < 0 ? i < 10 : i === 0 || Math.abs(i - us) <= 1);
++  const out: (BoardRow | Fold)[] = [];
++  for (let i = 0; i < rows.length; i += 1) {
++    if (near(i)) {
++      out.push(rows[i]);
++      continue;
++    }
++    let to = i;
++    while (to + 1 < rows.length && !near(to + 1)) to += 1;
++    // A line that hides one app would be as tall as the app.
++    out.push(to === i ? rows[i] : { from: i + 1, to: to + 1 });
++    i = to;
++  }
++  return out;
++}
++
++// ── Our own places ───────────────────────────────────────────────────────
++
++/** By word, a country counts by our readers in it; by country, each of its words counts alike. */
++function ourRows(book: Book, id: number, languages: readonly Language[], by: "word" | "country"): OurRow[] {
++  const groups = new Map<string, { s: Search; place: number | null; was?: number | null; day: string }[]>();
++  for (const s of searches("apple", languages)) {
++    const look = book.on(book.last, s);
++    if (!look) continue;
++    const then = book.on(dayBefore(book.last, SPAN_DAYS.week), s);
++    const k = by === "word" ? s.term : s.country.code;
++    groups.set(k, [...(groups.get(k) ?? []), { s, place: placeIn(look, id), was: then ? placeIn(then, id) : undefined, day: look.day }]);
++  }
++  const mean = (list: readonly { s: Search }[], place: (x: number) => number | null | undefined) => {
++    const weight = (s: Search) => (by === "word" ? s.country.weight : 1);
++    return list.reduce((sum, x, i) => sum + (place(i) ?? AFTER) * weight(x.s), 0) / list.reduce((sum, x) => sum + weight(x.s), 0);
++  };
++  return [...groups]
++    .map(([k, list]): OurRow => {
++      const places = list.map((x): OurPlace => ({ id: keyOf(x.s.country.code, x.s.term), name: by === "word" ? x.s.country.name : x.s.term, place: x.place, was: x.was, day: x.day }));
++      return {
++        id: k,
++        name: by === "word" ? k : list[0].s.country.name,
++        average: mean(list, (i) => list[i].place),
++        was: list.every((x) => x.was !== undefined) ? mean(list, (i) => list[i].was) : undefined,
++        best: places.filter((p) => p.place !== null).sort((a, b) => (a.place as number) - (b.place as number))[0] ?? null,
++        places,
++      };
++    })
++    .sort((a, b) => a.average - b.average);
++}
++
++// ── The week, said ───────────────────────────────────────────────────────
++
++/** At most five things: the searches of ours that moved most, by our readers there; then who updated, then who is new. */
++function weekOf(board: Board, words: readonly OurRow[], apps: readonly NicheApp[], languages: readonly Language[]): Said[] {
++  if (!board.spans.includes("week")) return [];
++  const since = dayBefore(board.day, SPAN_DAYS.week);
++  const weight = new Map(languages.flatMap((l) => l.countries.map((c) => [c.name, c.weight])));
++  const moves = words
++    .flatMap((w) => w.places.map((p) => ({ ...p, word: w.name, by: moved(p.place, p.was).by })))
++    .filter((p) => Math.abs(p.by) >= 2)
++    .sort((a, b) => b.by * (weight.get(b.name) ?? 0) - a.by * (weight.get(a.name) ?? 0));
++  const ours = [...moves.filter((m) => m.by > 0).slice(0, 2), ...moves.filter((m) => m.by < 0).slice(-1)].map((m): Said => {
++    const word = `“${m.word}”`;
++    if (m.was == null) return { id: m.id, title: `Found now for ${word}`, under: `${m.name} · ${nth(m.place as number)}, and not in the first ${READ} a week ago` };
++    if (m.place === null) return { id: m.id, title: `No longer found for ${word}`, under: `${m.name} · ${nth(m.was)} a week ago` };
++    return { id: m.id, title: `${moved(m.place, m.was).say} for ${word}`, under: `${m.name} · from ${nth(m.was)} to ${nth(m.place)}` };
++  });
++  const others = board.rows.filter((r) => !r.ours);
++  const updated = others.filter((r) => r.updatedOn !== null && r.updatedOn > since && r.was.week != null).slice(0, 1).map((r): Said => {
++    const { by } = moved(r.place, r.was.week);
++    return { id: `updated-${r.key}`, title: `${r.name} updated on ${weekday(r.updatedOn as string)}`, under: by > 0 ? `It rose ${by}, to ${nth(r.place)}` : by < 0 ? `It fell ${-by}, to ${nth(r.place)}` : `It is still ${nth(r.place)}` };
++  });
++  const first = new Map(apps.map((a) => [String(a.id), a.firstSeen]));
++  const fresh = others.filter((r) => (first.get(r.key) ?? "") > since).slice(0, 1).map((r): Said => ({ id: `new-${r.key}`, title: `${r.name} is new`, under: `First seen on ${weekday(first.get(r.key) as string)}, now ${nth(r.place)}` }));
++  return [...ours, ...updated, ...fresh];
++}
++
++// ── The page ─────────────────────────────────────────────────────────────
++
++/** Everything the page shows, from the two tables and his lists. `ours`: our ids in the stores (lib/appUpdate/release.ts). */
++export function leaderboardOf({ apps, looks, languages, ours, today }: { apps: readonly NicheApp[]; looks: readonly Look[]; languages: readonly Language[]; ours: readonly string[]; today: string }): Leaderboard {
++  const bookOf = (source: Store) => {
++    const mine = looks.filter((l) => l.source === source);
++    return mine.length ? new Book(mine) : null;
++  };
++  const books: Books = { apple: bookOf("apple"), play: bookOf("play") };
++  const all = entries(apps, ours, books, languages);
++  const boards = { iphone: boardOf("iphone", books, all, today, languages), android: boardOf("android", books, all, today, languages), both: boardOf("both", books, all, today, languages) };
++  for (const store of ["iphone", "android"] as const) {
++    const places = new Map(boards[store]?.rows.map((r) => [r.key, r.place]));
++    for (const board of Object.values(boards)) for (const r of board?.rows ?? []) r.stores[store] = places.get(r.key) ?? null;
++  }
++
++  const us = all.on.find((e) => e.ours);
++  const words = books.apple && us?.apple ? ourRows(books.apple, us.apple.id, languages, "word") : [];
++  const play: Leaderboard["play"] = {};
++  for (const s of searches("play", languages)) {
++    const look = books.play?.on(books.play.last, s);
++    if (look && us?.play) play[s.term] = { place: placeIn(look, us.play.id), day: look.day };
++  }
++  const google: Leaderboard["google"] = {};
++  for (const l of looks) if (l.source === "google" && l.place !== null && l.day <= today && l.day > (google[l.term]?.day ?? "")) google[l.term] = { place: l.place, day: l.day };
++  const last = books.play?.last ?? null;
++  return {
++    today,
++    boards,
++    words,
++    countries: books.apple && us?.apple ? ourRows(books.apple, us.apple.id, languages, "country") : [],
++    play,
++    google,
++    week: boards.iphone ? weekOf(boards.iphone, words, apps, languages) : [],
++    languages,
++    monday: { due: mondayDue(today, last), last },
++  };
++}
++
++// ── What he changes ──────────────────────────────────────────────────────
++
++/** What the page asks of its route. Each is written by the server, which answers a refusal in plain words. */
++export type LeaderboardAct =
++  | { act: "off" | "back"; app: string }
++  | { act: "add"; link: string }
++  | { act: "words"; language: string; words: string[] }
++  | { act: "monday"; monday: Monday };
++
++/** The store and the app a store link names, or null. */
++export function storeLink(text: string): { store: Store; storeId: string } | null {
++  const apple = /^https:\/\/apps\.apple\.com\/\S*\/id(\d{6,})/.exec(text.trim());
++  if (apple) return { store: "apple", storeId: apple[1] };
++  const play = /^https:\/\/play\.google\.com\/store\/apps\/details\?(?:\S*&)?id=([A-Za-z][\w]*(?:\.[\w]+)+)/.exec(text.trim());
++  return play ? { store: "play", storeId: play[1] } : null;
++}
++
++/** The words he typed, one a line: trimmed, in small letters, each once. */
++export const wordsOf = (text: string): string[] => [...new Set(text.split("\n").map((w) => w.trim().toLowerCase().replace(/\s+/g, " ")).filter(Boolean))];
++
++// ── Monday's line ────────────────────────────────────────────────────────
++
++export type Monday = { day: string; play: Record<string, (string | null)[]>; google: Record<string, number> };
++
++/** The one line the chat gives him after it has read his pictures. null: it is not that line, and nothing is saved. */
++export function readMonday(text: string): Monday | null {
++  try {
++    const { day, play = {}, google = {} } = JSON.parse(text) as Partial<Monday>;
++    if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day) || weekday(day) !== "Monday") return null;
++    const lists = Object.values(play);
++    const places = Object.values(google);
++    const good =
++      lists.length + places.length > 0 &&
++      lists.every((l) => Array.isArray(l) && l.length > 0 && l.length <= READ && l.every((n) => n === null || (typeof n === "string" && n !== ""))) &&
++      places.every((p) => typeof p === "number" && p >= 1);
++    return good ? { day, play, google } : null;
++  } catch {
++    return null;
++  }
++}
+diff --git a/lib/admin/pages.ts b/lib/admin/pages.ts
+index e36fc803..25eed043 100644
+--- a/lib/admin/pages.ts
++++ b/lib/admin/pages.ts
+@@ -321,6 +321,8 @@ export const ADMIN_PAGE_GROUPS: AdminPageGroup[] = [
+         sentence: "Where Purify is, and what comes next.",
+         views: [
+           { tab: "owner-investors", label: "Overview" },
++          // His note 36 (2026-12-24): "an actual live leaderboard ... that ranks the apps in my niche".
++          { tab: "owner-leaderboard", label: "Leaderboard", title: "Leaderboard", sentence: "Where Purify stands among the Orthodox apps." },
+           { tab: "owner-today", label: "Counted", folded: true },
+           { tab: "owner-model", label: "The model", folded: true },
+           { tab: "owner-markets", label: "Markets", folded: true },
+diff --git a/lib/admin/tabs.ts b/lib/admin/tabs.ts
+index 329ca6f4..442e073e 100644
+--- a/lib/admin/tabs.ts
++++ b/lib/admin/tabs.ts
+@@ -16,7 +16,7 @@
+ 
+ export type AdminMode = "ops" | "owner";
+ 
+-export type OwnerTabId = "owner-today" | "owner-model" | "owner-markets" | "owner-investors" | "owner-plan";
++export type OwnerTabId = "owner-today" | "owner-model" | "owner-markets" | "owner-investors" | "owner-plan" | "owner-leaderboard";
+ 
+ export const OWNER_TAB_IDS: readonly OwnerTabId[] = [
+   "owner-today",
+@@ -25,6 +25,8 @@ export const OWNER_TAB_IDS: readonly OwnerTabId[] = [
+   "owner-investors",
+   // The investor plan, one tap from Strategy since his yes of 2026-12-09 (docs/plans/v2.0/admin-review.md, 15).
+   "owner-plan",
++  // Where Purify stands among the Orthodox apps (docs/plans/v2.1/leaderboard/README.md).
++  "owner-leaderboard",
+ ];
+ 
+ const OWNER_SET: ReadonlySet<string> = new Set(OWNER_TAB_IDS);
+@@ -46,7 +48,7 @@ export function resolveTab(requested: string, isOwner: boolean): string {
+   return !isOwner && isOwnerTab(requested) ? "overview" : requested;
+ }
+ 
+-/** Which of the owner dashboard's panels a tab id names. */
++/** Which of the owner dashboard's panels a tab id names. The leaderboard is none of them: the shell draws it itself. */
+ export function ownerPanelOf(id: string): "today" | "model" | "markets" | "investors" | "plan" {
+   if (id === "owner-plan") return "plan";
+   if (id === "owner-model") return "model";

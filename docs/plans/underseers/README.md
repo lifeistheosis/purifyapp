@@ -1,6 +1,6 @@
 # One Overseer, an Underseer for each section, and their chats
 
-**Where it stands:** the visualizer is his to use since 2026-12-25, with the six additions and before and after. Since 2026-12-26 his answers go to the Overseer by themselves. The system was switched on in the evening of the 25th: "yes to all".
+**Where it stands:** the visualizer is his to use since 2026-12-25, with the six additions and before and after. Since 2026-12-26 his answers go to the Overseer by themselves. The system was switched on in the evening of the 25th: "yes to all". **Waiting for his yes:** a wide panel for a computer, and the February goal filled (`wide/`). The page's checks, on a made-up board: `checks/`.
 
 ## His words, 2026-12-25
 

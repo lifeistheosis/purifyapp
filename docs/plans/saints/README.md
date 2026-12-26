@@ -66,7 +66,7 @@ Every text here was printed before 1931, so it is free in the United States, whi
 
 ## What waits on Edgar
 
-1. **The ten**, now that he can see their pictures. With them, by name, the one modern writer his table does not have: Isabel Hapgood's two short notes on Sts. Demetrius and Panteleimon (Service Book, 1906).
+1. ~~The ten, now that he can see their pictures, and with them Isabel Hapgood's two short notes on Sts. Demetrius and Panteleimon (Service Book, 1906), a writer his table does not have.~~ **His yes, on his page, 2026-12-26:** "yes but also the share button doesn't really fit maybe we can add that somewhere else (somewhere in the top or the hamburger?)". The button is on every saint's page (`components/saints/SaintHero.tsx`), so it is a job of its own: `share-button/`.
 2. **Butler's words for St. John Climacus**, yes or no. Thirty-two saints in the app already have Butler, at his word each time. If yes: Butler, March 30 (1812 edition, vol. 3, pages 308 to 315, archive.org `livesoffathersma03butl_0`), typed and compared with the scan as the others were; the two hymns become its last sections, and the room's "desert" and Lent rows take it.
 3. **Landing the patch**, after 2.1's final build and the languages.
 
@@ -88,5 +88,6 @@ Three helpers wrote the Lives and entries, and one found the icons. Two fresh ch
 - The types are right, and lint passes on every changed file.
 - The whole unit suite passes but for two: `newMarks.test.ts`, which waits for step 3 above (done once in a throwaway copy, and it passes), and `faintText.test.ts`, which failed that night on the branch without this work too (since `dfadbf312`).
 - The app's export builds: 80.6 MB packed, where the ceiling is 85.
+- The website builds, and serves the ten pages and their eight books.
 - The patch and the second way in give the same 68 files.
 - Not tried: the pages on a real phone, and the store builds.

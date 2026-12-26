@@ -2,7 +2,7 @@
 
 The Suggestions chat (session_01VuYTwc7HKwrEvY5iuHdR1H), at his word "yes start the suggestions chat". Suggestions only: nothing here is built until he says yes, and each yes goes to the chat whose lane it is.
 
-Read as a new reader on a phone (390 px) on the live site, purifyapp.net, main `9f726d2db`, 2026-12-18 about 19:00 UTC. Stills beside this file in `round-1/`. Numbers from `node scripts/owner-report.mjs` the same hour: 3,983 accounts, 128 new this week; 26 paying Plus (0.7% of accounts), 5 set to end (19%), 16 cancelled in the store in 30 days; 1 shop order in 30 days. The goal: $5,000 unspent by about 28 February (`docs/plans/goal-5k.md`), and only money paid up front lands in time.
+Read as a new reader on a phone (390 px) on the live site, purifyapp.net, main `9f726d2db`, 2026-12-18 about 19:00 UTC. Stills beside this file in `round-1/`. The numbers of that hour (`node scripts/owner-report.mjs`) were told to him in the chat. The goal: `docs/plans/goal-5k.md`, and only money paid up front lands in time.
 
 Ranked by what each brings.
 

@@ -632,7 +632,7 @@ placement, targeting, experiment or subscriber attribute is used.
 
 His point about the tarot company is right in kind and wrong in scale for now.
 They spent a million dollars because they had the traffic to spend it on. Purify's
-1.5 letter went to 2,186 accounts. The system below is built for small numbers:
+1.5 letter went to every account that takes email. The system below is built for small numbers:
 few tests, one at a time, big differences only.
 
 ### 4.1 Assignment: stable per device, naming nobody

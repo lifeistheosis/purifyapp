@@ -30,7 +30,7 @@ justified, phone first, `checkMock` clean. Work on `ccr-07896cf2-bo0afd`; main o
 
 - 9 products live, $14.99 to $29.99: 7 Special Order (bought from the supplier after a sale), 2 sold out (the ring,
   the 33-knot rope). Checkout on; shipping $4.99, free from $45; 15% off, and 10% off three or more.
-- 0 paid orders in the last 30 days (`node scripts/owner-report.mjs`).
+- Paid orders: `node scripts/owner-report.mjs`, told to him in the chat.
 - Variants live since 2026-12-16 (`abe57df44`); no product has types yet. Which first is his
   (`docs/plans/v2.1/shop-variants.md`, call 4).
 - Asked of him: the shop's lead says "inspected by hand"; true only if Special Order items pass through his hands.

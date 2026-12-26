@@ -7,7 +7,7 @@
 --
 -- What it does: makes two new tables. It reads, changes and removes nothing that exists.
 -- What is kept: public facts from the stores alone. No reader, no account, no device, no address.
--- Who can use them: the server alone. RLS is on with no policy, and the public keys have no rights on them.
+-- Who can use them: the server alone, let in by name. RLS is on with no policy, and the public keys have no rights.
 -- Safe to run twice. Proved on Postgres 16 with prove.sh beside this file.
 -- The way back: drop table if exists public.niche_looks, public.niche_apps;
 
@@ -35,8 +35,8 @@ create table if not exists public.niche_apps (
   updated_on date,
   stars      numeric(3, 2) check (stars between 0 and 5),
   downloads  text,
-  first_seen date not null default (now() at time zone 'utc')::date,
-  read_on    date not null default (now() at time zone 'utc')::date,
+  first_seen date not null default (now() at time zone 'America/New_York')::date,
+  read_on    date not null default (now() at time zone 'America/New_York')::date,
   unique (store, store_id),
   check (same_as is null or store = 'play')
 );
@@ -50,6 +50,7 @@ comment on table public.niche_apps is
 -- One row a search, a day --------------------------------------------------------------------------------------------
 
 create table if not exists public.niche_looks (
+  -- Edgar's day, in New York, as the page counts it.
   day       date not null,
   -- apple: Apple's own search feed. play: Google Play, from Monday's pictures. google: Google's web search, from our
   -- own Search Console.
@@ -78,7 +79,10 @@ comment on table public.niche_looks is
 
 -- The server alone ---------------------------------------------------------------------------------------------------
 
--- No policy of any kind, on purpose.
+-- No policy of any kind, on purpose. The server's own rights are written out: since October 30, 2026 Supabase can hand
+-- a new table to nobody, our server included, unless its SQL says so.
 alter table public.niche_apps enable row level security;
 alter table public.niche_looks enable row level security;
 revoke all on table public.niche_apps, public.niche_looks from anon, authenticated;
+revoke all on sequence public.niche_apps_id_seq from anon, authenticated;
+grant select, insert, update, delete on table public.niche_apps, public.niche_looks to service_role;

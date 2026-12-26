@@ -102,12 +102,49 @@ h1.big { font-size: calc(104 * var(--u)); line-height: 1; }
   color: var(--k-ink-3);
 }
 .site b { font-weight: 600; color: var(--k-ink); }
+/* A prayer as the picture: modern English, and each old word small above the one that took its place. */
+.words {
+  flex: none;
+  box-sizing: border-box;
+  height: calc(900 * var(--u));
+  max-width: 100%;
+  margin-top: calc(34 * var(--u));
+  padding-bottom: calc(26 * var(--u));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: calc(122 * var(--u));
+  line-height: calc(124 * var(--u));
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  text-align: start;
+  color: var(--k-ink);
+}
+.words p { margin: 0; white-space: nowrap; }
+.words .opens { padding-top: calc(75 * var(--u)); }
+.words .opens:first-child { padding-top: calc(53 * var(--u)); }
+.words .pair { position: relative; }
+.words .old {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: calc(132 * var(--u));
+  font-size: calc(58 * var(--u));
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--k-ink-3);
+}
 </style>
 </head>
 <body>
 <div class="card">
   <div class="mark"><img src="../../../../public/purify-cross-mark.png" alt="Purify"></div>
-  <div class="plate upright"><img src="2.1/english.jpg" alt="O Heavenly King in modern English, from the morning prayers."></div>
+  <div class="words" dir="ltr" role="img" aria-label="The prayer after meals in modern English: We thank You, O Christ our God, that You have satisfied us with Your earthly gifts. Small above You, You have and Your stand the old words: Thee, Thou hast and Thy.">
+    <p class="opens">We thank <span class="pair"><span class="old">Thee</span>You</span>,</p>
+    <p>O Christ our God,</p>
+    <p class="opens">that <span class="pair"><span class="old">Thou hast</span>You have</span></p>
+    <p>satisfied us with</p>
+    <p class="opens"><span class="pair"><span class="old">Thy</span>Your</span> earthly gifts.</p>
+  </div>
   <p class="eyebrow">New in Purify 2.1</p>
   <h1>Prayers in modern English</h1>
   <p class="line">In every prayer, the Hours and the Akathist, if you choose it.</p>

@@ -246,25 +246,33 @@ No old forms, so unchanged: The Jesus Prayer
 
 ## Prayers of protection
 
+*About.* When fear presses in, the Church does not improvise; she prays the Psalms. Psalm 90 is the Church's great psalm of protection, prayed at the Sixth Hour and at Compline; Psalm 26 answers fear with trust; the verses of Psalm 67 are prayed with the sign of the Cross. The petitions that close the rule ask the guard of the holy angels. Every text is carried from public-domain sources, **in modern English**.
+
+Changes: carried verbatim from → carried from · sources. → sources, in modern English.
+
 ### Psalm 90
 
-*Rubric.* He that **dwells** in the help of the Most High. The Church's psalm of shelter, prayed at the Sixth Hour and at Compline. Septuagint numbering; Brenton's translation.
+*Rubric.* He that **dwells** in the help of the Most High. The Church's psalm of shelter, prayed at the Sixth Hour and at Compline. Septuagint numbering; Brenton's translation, **in modern English**.
 
 He that dwells in the help of the Highest, shall sojourn under the shelter of the God of heaven. He shall say to the Lord, **You are** my helper and my refuge: my God; I will hope in him. For he shall deliver **you** from the snare of the hunters, from every troublesome matter. He shall overshadow **you** with his shoulders, and **you shall** trust under his wings: his truth shall cover **you** with a shield. **You shall** not be afraid of terror by night; nor of the arrow flying by day; nor of the evil thing that walks in darkness; nor of calamity, and the evil spirit at noon-day. A thousand shall fall at **your** side, and ten thousand at **your** right hand; but it shall not come **near you**. Only with **your** eyes **shall you** observe and see the reward of sinners. For **you**, O Lord, **are** my hope: **you**, my soul, **have** made the Most High **your** refuge. No evils shall come upon **you**, and no scourge shall draw **near** to **your** dwelling. For he shall give his angels charge concerning **you**, to keep **you** in all **your** ways. They shall bear **you** up on their hands, lest at any time **you** dash **your** foot against a stone. **You shall** tread on the asp and basilisk: and **you shall** trample on the lion and dragon. For he has hoped in me, and I will deliver him: I will protect him, because he has known my name. He shall call upon me, and I will **listen** to him: I am with him in affliction; and I will deliver him, and glorify him. I will satisfy him with length of days, and **show** him my salvation.
 
-Changes: dwelleth → dwells · Thou art → You are · thee → you (7) · thou shalt → you shall (2) · Thou shalt → You shall (2) · thy → your (6) · nigh thee → near you · thine → your · shalt thou → shall you · thou → you (3) · art → are · hast → have · nigh → near · hearken → listen · shew → show
+Changes: dwelleth → dwells · translation. → translation, in modern English. · Thou art → You are · thee → you (7) · thou shalt → you shall (2) · Thou shalt → You shall (2) · thy → your (6) · nigh thee → near you · thine → your · shalt thou → shall you · thou → you (3) · art → are · hast → have · nigh → near · hearken → listen · shew → show
 
 ### Psalm 26
 
+*Rubric.* The Lord is my light and my Saviour; whom shall I fear? Septuagint numbering; Brenton's translation, **in modern English**.
+
 The Lord is my light and my Saviour; whom shall I fear? the Lord is the defender of my life; of whom shall I be afraid? When evil-doers drew **near** against me to eat up my flesh, my persecutors and **my** enemies, they fainted and fell. Though an army should set itself in array against me, my heart shall not be afraid: though war should rise up against me, in this am I confident. One thing have I asked of the Lord, this will I earnestly seek: that I should dwell in the house of the Lord, all the days of my life, that I should behold the fair beauty of the Lord, and survey his temple. For in the day of **my** afflictions he hid me in his tabernacle: he sheltered me in the secret of his tabernacle; he set me up on a rock. And now, behold, he has lifted up **my** head over **my** enemies: I went round and offered in his tabernacle the sacrifice of joy; I will sing even sing psalms to the Lord. Hear, O Lord, my voice which I have uttered aloud: pity me, and **listen** to me. My heart said to **you**, I have diligently sought **your** face: **your** face, O Lord, I will seek. **Do** not **turn your** face away from me, **do** not **turn** away from **your** servant in anger: be my helper, **do not** forsake me; and, O God my Saviour, **do not** overlook me. For my father and my mother have forsaken me, but the Lord has taken me to himself. Teach me, O Lord, in **your** way, and guide me in a right path, because of **my** enemies. **Do** not **deliver me** over to the desire of **those who** afflict me; for unjust witnesses have risen up against me, and injustice has lied within herself. I believe that I shall see the goodness of the Lord in the land of the living. Wait on the Lord: be of good courage, and let **your** heart be strengthened: **yes** wait on the Lord.
 
-Changes: nigh → near · mine → my (5) · hearken → listen · thee → you · thy → your (5) · Turn → Do · thy → turn your · turn → do · thou → turn · be thou my → be my · forsake me not → do not forsake me · overlook me not → do not overlook me · Deliver me not → Do not deliver me · them that → those who · yea → yes
+Changes: translation. → translation, in modern English. · nigh → near · mine → my (5) · hearken → listen · thee → you · thy → your (5) · Turn → Do · thy → turn your · turn → do · thou → turn · be thou my → be my · forsake me not → do not forsake me · overlook me not → do not overlook me · Deliver me not → Do not deliver me · them that → those who · yea → yes
 
 ### Let God arise
 
+*Rubric.* The opening verses of Psalm 67, prayed with the sign of the Cross. Septuagint numbering; Brenton's translation, **in modern English**.
+
 Let God arise, and let his enemies be scattered; and let **those who** hate him flee from before him. As smoke vanishes, let them vanish: as wax melts before the fire, so let the sinners perish from before God. But let the righteous rejoice; let them exult before God: let them be delighted with joy.
 
-Changes: them that → those who
+Changes: translation. → translation, in modern English. · them that → those who
 
 ### For the guard of the angel
 
@@ -326,6 +334,8 @@ Changes: Thy → Your (12) · mine → my (3) · Thee → You (2) · Thou mighte
 
 ### The Prayer of St. Ephrem
 
+*Rubric.* Make a prostration after each petition. Choose the wording your parish uses; both are given **in modern English**.
+
 *ROCOR (Jordanville).* O Lord and Master of my life, take from me the spirit of sloth, faint-heartedness, lust of power, and idle talk. (Prostration)
 
 But give rather the spirit of chastity, humility, patience, and love to **Your** servant. (Prostration)
@@ -338,7 +348,7 @@ But give rather the spirit of chastity, humility, patience, and love to **Your**
 
 **Yes**, O Lord and King, grant me to see my own transgressions, and not to judge my brother; for blessed **are You to the** ages of ages. Amen. (Prostration)
 
-Changes: Thy → Your · Yea → Yes · art Thou → are You · unto → to the · give me not → do not give me · art Thou unto → are You to the
+Changes: verbatim → in modern English · Thy → Your · Yea → Yes · art Thou → are You · unto → to the · give me not → do not give me · art Thou unto → are You to the
 
 ### The Prayer of St. Ephrem, once more
 
@@ -382,9 +392,17 @@ No old forms, so unchanged: The Paschal Troparion
 
 ## The Nicene Creed
 
+*About.* The Symbol of Faith confessed at Nicaea in 325 and completed at Constantinople in 381. The Church prays it at every Divine Liturgy and in the daily rule. It is offered here in more than one language; switch wordings with the tabs, each with its own source. The text carries no Filioque, as the Councils gave it.
+
+Changes: each kept verbatim with → each with
+
 Same as in the Morning Rule: The Symbol of Faith
 
 ## Prayers before Communion
+
+*About.* The prayers the Church appoints for those preparing to receive the Holy Mysteries. Hapgood prints a selection of six, and these are they, in her order and **in modern English**.
+
+Changes: her words → in modern English
 
 ### A Prayer of St. Basil the Great
 
@@ -429,6 +447,10 @@ I believe, O Lord, and I confess, that **you are** in very truth the Christ, the
 Changes: thou art → you are · didst come → came · thine → your (3) · Wherefore → Therefore · thee → you · unto → to (2)
 
 ## Prayers after Communion
+
+*About.* The Church's thanksgiving for those who have received the Holy Mysteries. These are the prayers Hapgood prints at the end of the Divine Liturgy, all of them, in her order and **in modern English**.
+
+Changes: her words → in modern English
 
 ### I thank you, O Lord my God
 
@@ -540,6 +562,10 @@ Changes: thou → you · barest → bore · thee → you · unto → to the
 
 ## Prayers for the departed
 
+*About.* Prayers for the rest of those who have fallen asleep in the Lord. This is the end of the Requiem Service, in Hapgood's order and **in modern English**. The litany, the short calls of the deacon and the priest, and the closing blessing with its “Bless.” are left out. Where the book prints NN., say the names of those you pray for: the departed you keep on the page of Your rule are set there for you.
+
+Changes: her words → in modern English
+
 ### The Trisagion
 
 O Holy God, Holy Mighty, Holy Immortal One, have mercy upon us. (**Three times**.)
@@ -606,25 +632,27 @@ Same as in the Prayers after Communion: The Lord's Prayer
 
 ### Psalm 5
 
+*Rubric.* Hear my words, O Lord. Septuagint numbering; Brenton's translation, **in modern English**.
+
 **Listen** to my words, O Lord, attend to my cry. Attend to the voice of my supplication, my King, and my God: for to **you**, O Lord, will I pray. In the morning **you shall** hear my voice: in the morning will I wait upon **you**, and will look up. For **you are** not a god that desires iniquity; neither shall the worker of wickedness dwell with **you**. Neither shall the transgressors continue in **your** sight: **you hate**, O Lord, all **those who** work iniquity. **You will** destroy all that speak falsehood: the Lord abhors the bloody and deceitful man. But I will enter into **your** house in the multitude of **your** mercy: I will worship in **your** fear toward **your** holy temple. Lead me, O Lord, in **your** righteousness because of **my** enemies; make my way plain before **your** face. For there is no truth in their mouth; their heart is vain; their throat is an open sepulchre; with their tongues they have used deceit. Judge them, O God; let them fail of their counsels: cast them out according to the abundance of their ungodliness; for they have provoked **you**, O Lord. But let all that trust on **you** be glad in **you**: they shall exult for ever, and **you shall** dwell among them; and all that love **your** name shall rejoice in **you**. For **you**, Lord, **shall** bless the righteous: **you have encompassed** us as with a shield of favour.
 
-Changes: Hearken → Listen · thee → you (7) · thou shalt → you shall (2) · thou art → you are · thy → your (7) · thou hatest → you hate · them that → those who · Thou wilt → You will · thine → your · mine → my · thou → you · shalt → shall · thou hast compassed → you have encompassed
+Changes: translation. → translation, in modern English. · Hearken → Listen · thee → you (7) · thou shalt → you shall (2) · thou art → you are · thy → your (7) · thou hatest → you hate · them that → those who · Thou wilt → You will · thine → your · mine → my · thou → you · shalt → shall · thou hast compassed → you have encompassed
 
 ### Psalm 89
 
-*Rubric.* Lord, **You have** been our refuge. Septuagint numbering; Brenton's translation.
+*Rubric.* Lord, **You have** been our refuge. Septuagint numbering; Brenton's translation, **in modern English**.
 
 Lord, **you have** been our refuge in all generations. Before the mountains existed, and before the earth and the world were formed, even from age to age, **You are**. **Do** not **turn** man back to his low place, whereas **you said**, Return, **you** sons of men? For a thousand years in **your** sight are as the yesterday which is past, and as a watch in the night. Years shall be vanity to them: let the morning pass away as grass. In the morning let it flower, and pass away: in the evening let it droop, let it be withered and dried up. For we have perished in **your** anger, and in **your** wrath we have been troubled. **You have** set our transgressions before **you**: our age is in the light of **your** countenance. For all our days are gone, and we have passed away in **your** wrath: our years have spun out their tale as a spider. As for the days of our years, in them are seventy years; and if men should be in strength, eighty years: and the greater part of them would be labour and trouble; for weakness overtakes us, and we shall be chastened. Who knows the power of **your** wrath? and who knows how to number his days because of the fear of **your** wrath? So manifest **your** right hand, and those that are instructed in wisdom in the heart. Return, O Lord, how long? and be **entreated** concerning **your** servants. We have been satisfied in the morning with **your** mercy; and we did exult and rejoice: let us rejoice in all our days, in return for the days wherein **you afflicted** us, the years wherein we saw evil. And look upon **your** servants, and upon **your** works; and guide their children. And let the brightness of the Lord our God be upon us: and direct for us the works of our hands.
 
-Changes: Thou hast → You have · thou hast → you have · Thou art → You are · Turn not → Do not turn · thou saidst → you said · ye → you · thy → your (11) · thine → your · thee → you · intreated → entreated · thou didst afflict → you afflicted · and do thou direct → and direct
+Changes: Thou hast → You have · translation. → translation, in modern English. · thou hast → you have · Thou art → You are · Turn not → Do not turn · thou saidst → you said · ye → you · thy → your (11) · thine → your · thee → you · intreated → entreated · thou didst afflict → you afflicted · and do thou direct → and direct
 
 ### Psalm 100
 
-*Rubric.* Mercy and judgment will I sing **to You**, O Lord. Septuagint numbering; Brenton's translation.
+*Rubric.* Mercy and judgment will I sing **to You**, O Lord. Septuagint numbering; Brenton's translation, **in modern English**.
 
 A Psalm of David. I will sing to **you**, O Lord, of mercy and judgment; I will sing a psalm, and I will be wise in a blameless way. When **will you** come to me? I walked in the innocence of my heart, in the midst of my house. I have not set before **my** eyes any unlawful thing; I have hated transgressors. A perverse heart has not cleaved to me; I have not known an evil man, forasmuch as he turns away from me. Him **who secretly** speaks against his neighbour, him have I driven from me: he that is proud in look and insatiable in heart, with him I have not eaten. **My** eyes shall be upon the faithful of the land, that they may dwell with me: he that walked in a perfect way, the same ministered to me. The proud doer **did** not **dwell** in the midst of my house; the unjust speaker **did** not **prosper** in my sight. Early did I slay all the sinners of the land, that I might destroy out of the city of the Lord all that work iniquity.
 
-Changes: unto Thee → to You · thee → you · wilt thou → will you · mine → my · that privily → who secretly · Mine → My · dwelt not → did not dwell · prospered not → did not prosper
+Changes: unto Thee → to You · translation. → translation, in modern English. · thee → you · wilt thou → will you · mine → my · that privily → who secretly · Mine → My · dwelt not → did not dwell · prospered not → did not prosper
 
 ### Dismissal of the Hour
 
@@ -640,25 +668,29 @@ No old forms, so unchanged: Opening blessing · Troparion of the day
 
 ### Psalm 16
 
+*Rubric.* Hear, O Lord, my righteousness. Septuagint numbering; Brenton's translation, **in modern English**.
+
 **Listen**, O Lord of my righteousness, attend to my petition; give ear to my prayer not uttered with deceitful lips. Let my judgment come forth from **your** presence; let **my** eyes behold righteousness. **You have** proved **my** heart; **you have** visited me by night; **you have** tried me as with fire, and unrighteousness has not been found in me: I am purposed that my mouth shall not speak amiss. As for the works of men, by the words of **your** lips I have guarded myself from hard ways. Direct my steps in **your** paths, that my steps **do** not **slip**. I have cried, for **you heard** me, O God: incline **your** ear to me, and **listen** to my words. **Show** the marvels of **your** mercies, **you who save those who** hope in **you**. Keep me as the apple of the eye from those that resist **your** right hand: **you shall** screen me by the covering of **your** wings, from the face of the ungodly that have afflicted me: **my** enemies have **encompassed** my soul. They have enclosed themselves with their own fat: their mouth has spoken pride. They have now cast me out and **encompassed** me round about: they have set their eyes so as to bow them down to the ground. They **lay in** wait for me as a lion ready for prey, and like a lion's whelp dwelling in secret places. Arise, O Lord, **confront** them, and cast them down: deliver my soul from the ungodly: draw **your** sword, because of the enemies of **your** hand: O Lord, destroy them from the earth; scatter them in their life, though their belly has been filled with **your** hidden treasures: they have been satisfied with uncleanness, and have left the remnant of their possessions to their babes. But I shall appear in righteousness before **your** face: I shall be satisfied when **your** glory appears.
 
-Changes: Hearken → Listen · thy → your (10) · mine → my (3) · Thou hast → You have · thou hast → you have (2) · slip not → do not slip · thou heardest → you heard · thine → your (2) · hearken → listen · Shew → Show · thou that savest them that → you who save those who · thee → you · thou shalt → you shall · compassed about → encompassed · compassed → encompassed · laid → lay in · prevent → confront
+Changes: translation. → translation, in modern English. · Hearken → Listen · thy → your (10) · mine → my (3) · Thou hast → You have · thou hast → you have (2) · slip not → do not slip · thou heardest → you heard · thine → your (2) · hearken → listen · Shew → Show · thou that savest them that → you who save those who · thee → you · thou shalt → you shall · compassed about → encompassed · compassed → encompassed · laid → lay in · prevent → confront
 
 For the clergy: Brenton's "prevent them" (its old sense: go to meet them) is given as "confront them".
 
 ### Psalm 24
 
-*Rubric.* **To You**, O Lord, have I lifted up my soul. Septuagint numbering; Brenton's translation.
+*Rubric.* **To You**, O Lord, have I lifted up my soul. Septuagint numbering; Brenton's translation, **in modern English**.
 
 To **you**, O Lord, have I lifted up my soul. O my God, I have trusted in **you**: let me not be confounded, neither let **my** enemies laugh me to scorn. For none of **those who** wait on **you** shall in any **way** be ashamed: let them be ashamed that transgress without cause. **Show** me **your** ways, O Lord; and teach me **your** paths. Lead me in **your** truth, and teach me: for **you are** God my Saviour: and I have waited on **you** all the day. Remember **your** compassions, O Lord, and **your** mercies, for they are from everlasting. **Do** not **remember** the sins of my youth, nor my sins of ignorance: remember me according to **your** mercy, for **your** goodness' sake, O Lord. Good and upright is the Lord: therefore will he instruct sinners in the way. The meek will he guide in judgment: the meek will he teach his ways. All the ways of the Lord are mercy and truth to **those who** seek his covenant and his testimonies. For **your** name's sake, O Lord, also be merciful to my sin; for it is great. Who is the man that fears the Lord? he shall instruct him in the way which he has chosen. His soul shall dwell in prosperity; and his seed shall inherit the earth. The Lord is the strength of **those who** fear him; and his covenant is to manifest truth to them. **My** eyes are continually to the Lord; for he shall draw my feet out of the snare. Look upon me, and have mercy upon me; for I am an only child and poor. The afflictions of my heart have been multiplied; deliver me from my distresses. Look upon **my** affliction and my trouble; and forgive all my sins. Look upon **my** enemies; for they have been multiplied; and they have hated me with unjust hatred. Keep my soul, and deliver me: let me not be ashamed; for I have hoped in **you**. The harmless and upright joined themselves to me: for I waited for **you**, O Lord. Deliver Israel, O God, out of all his afflictions.
 
-Changes: Unto Thee → To You · thee → you (6) · mine → my (3) · them that → those who (3) · wise → way · Shew → Show · thy → your (8) · thou art → you are · Remember not → Do not remember · , do thou also → , also · Mine → My
+Changes: Unto Thee → To You · translation. → translation, in modern English. · thee → you (6) · mine → my (3) · them that → those who (3) · wise → way · Shew → Show · thy → your (8) · thou art → you are · Remember not → Do not remember · , do thou also → , also · Mine → My
 
 ### Psalm 50
 
+*Rubric.* Have mercy on me, O God. Septuagint numbering; Brenton's translation, **in modern English**.
+
 Have mercy upon me, O God, according to **your** great mercy; and according to the multitude of **your** compassions blot out my transgression. Wash me thoroughly from **my** iniquity, and cleanse me from my sin. For I am conscious of **my** iniquity; and my sin is continually before me. Against **you** only have I sinned, and done evil before **you**: that **you might** be justified in **your** sayings, and **might** overcome when **you are** judged. For, behold, I was conceived in iniquities, and in sins did my mother conceive me. For, behold, **you love** truth: **you have** manifested to me the secret and hidden things of **your** wisdom. **You shall** sprinkle me with hyssop, and I shall be purified: **you shall** wash me, and I shall be made whiter than snow. **You shall** cause me to hear gladness and joy: the afflicted bones shall rejoice. Turn away **your** face from my sins, and blot out all **my** iniquities. Create in me a clean heart, O God; and renew a right spirit in my inward parts. **Do** not **cast me** away from **your** presence; and **do** not **remove your** holy Spirit from me. Restore to me the joy of **your** salvation: establish me with **your** directing Spirit. Then will I teach transgressors **your** ways; and ungodly men shall turn to **you**. Deliver me from blood-guiltiness, O God, the God of my salvation: and my tongue shall joyfully declare **your** righteousness. O Lord, **you shall** open my lips; and my mouth shall declare **your** praise. For if **you desired** sacrifice, I would have given it: **you will** not take pleasure in whole-burnt-offerings. Sacrifice to God is a broken spirit: a broken and humbled heart God will not despise. Do good, O Lord, to Sion in **your** good pleasure; and let the walls of Jerusalem be built. Then **you shall** be pleased with a sacrifice of righteousness, offering, and whole-burnt-sacrifices: then shall they offer calves upon **your** altar.
 
-Changes: thy → your (12) · mine → my (3) · thee → you (3) · thou mightest → you might · mightest → might · thou art → you are · thou lovest → you love · thou hast → you have · Thou shalt → You shall (2) · thou shalt → you shall (2) · Cast me not → Do not cast me · remove → do · thy → remove your · thou desiredst → you desired · thou wilt → you will · shalt thou → you shall · thine → your
+Changes: translation. → translation, in modern English. · thy → your (12) · mine → my (3) · thee → you (3) · thou mightest → you might · mightest → might · thou art → you are · thou lovest → you love · thou hast → you have · Thou shalt → You shall (2) · thou shalt → you shall (2) · Cast me not → Do not cast me · remove → do · thy → remove your · thou desiredst → you desired · thou wilt → you will · shalt thou → you shall · thine → your
 
 ### Troparion of Pentecost
 
@@ -680,29 +712,29 @@ No old forms, so unchanged: Opening blessing
 
 ### Psalm 53
 
-*Rubric.* O God, in **Your** name save me. Septuagint numbering; Brenton's translation.
+*Rubric.* O God, in **Your** name save me. Septuagint numbering; Brenton's translation, **in modern English**.
 
 Save me, O God, by **your** name, and judge me by **your** might. O God, hear my prayer; **listen** to the words of my mouth. For strangers have risen up against me, and mighty men have sought my life: they have not set God before them. Pause. For **behold**! God assists me; and the Lord is the helper of my soul. He shall return evil to **my** enemies; utterly destroy them in **your** truth. I will willingly sacrifice to **you**: I will give thanks to **your** name, O Lord; for it is good. For **you have** delivered me out of all affliction, and **my** eye has seen my desire upon **my** enemies.
 
-Changes: Thy → Your · thy → your (4) · hearken → listen · lo → behold · mine → my (3) · thee → you · thou hast → you have
+Changes: Thy → Your · translation. → translation, in modern English. · thy → your (4) · hearken → listen · lo → behold · mine → my (3) · thee → you · thou hast → you have
 
 ### Psalm 54
 
-*Rubric.* Give ear, O God, **to** my prayer. Septuagint numbering; Brenton's translation.
+*Rubric.* Give ear, O God, **to** my prayer. Septuagint numbering; Brenton's translation, **in modern English**.
 
 **Listen**, O God, to my prayer; and **do** not **disregard** my supplication. Attend to me, and **listen** to me: I was grieved in my meditation, and troubled; because of the voice of the enemy, and because of the oppression of the sinner: for they brought iniquity against me, and were wrathfully angry with me. My heart was troubled within me; and the fear of death fell upon me. Fear and trembling came upon me, and darkness covered me. And I said, O that I had wings as those of a dove! then would I flee away, and be at rest. **Behold**! I have fled afar off, and lodged in the wilderness. Pause. I waited for him that should deliver me from distress of spirit and tempest. Destroy, O Lord, and divide their tongues: for I have seen iniquity and **dispute** in the city. Day and night he shall go round about it upon its walls: iniquity and sorrow and unrighteousness are in the midst of it; and usury and craft have not failed from its streets. For if an enemy had reproached me, I would have endured it; and if one who hated me had spoken **boastfully** against me, I would have **hidden** myself from him. But **you**, O man like minded, my guide, and my acquaintance, who in companionship with me sweetened our food: we walked in the house of God in concord. Let death come upon them, and let them go down alive into Hades, for iniquity is in their dwellings, in the midst of them. I cried to God, and the Lord **listened** to me. Evening, and morning, and at noon I will declare and make known my wants: and he shall hear my voice. He shall deliver my soul in peace from **those who** draw **near** to me: for they were with me in many cases. God shall hear, and bring them low, even he that has existed from eternity. Pause. For they suffer no reverse, and therefore they have not feared God. He has reached forth his hand for retribution; they have profaned his covenant. They were scattered at the anger of his countenance, and his heart drew **near** them. His words were smoother than oil, yet are they darts. Cast **your** care upon the Lord, and he shall sustain **you**; he shall never **allow** the righteous to be moved. But **you**, O God, **shall** bring them down to the pit of destruction; bloody and crafty men shall not live out half their days; but I will hope in **you**, O Lord.
 
-Changes: unto → to · Hearken → Listen · disregard not → do not disregard · hearken → listen · Lo → Behold · gainsaying → dispute · vauntingly → boastfully · hid → hidden · thou → you (2) · hearkened → listened · them that → those who · nigh → near (2) · thy → your · thee → you (2) · suffer → allow · shalt → shall
+Changes: unto → to · translation. → translation, in modern English. · Hearken → Listen · disregard not → do not disregard · hearken → listen · Lo → Behold · gainsaying → dispute · vauntingly → boastfully · hid → hidden · thou → you (2) · hearkened → listened · them that → those who · nigh → near (2) · thy → your · thee → you (2) · suffer → allow · shalt → shall
 
 For the clergy: "Gainsaying" is given as "dispute". "Suffer" (allow) is given as "allow".
 
 ### Psalm 90
 
-*Rubric.* He that **dwells** in the help of the Most High. Septuagint numbering; Brenton's translation.
+*Rubric.* He that **dwells** in the help of the Most High. Septuagint numbering; Brenton's translation, **in modern English**.
 
 He that dwells in the help of the Highest, shall sojourn under the shelter of the God of heaven. He shall say to the Lord, **You are** my helper and my refuge: my God; I will hope in him. For he shall deliver **you** from the snare of the hunters, from every troublesome matter. He shall overshadow **you** with his shoulders, and **you shall** trust under his wings: his truth shall cover **you** with a shield. **You shall** not be afraid of terror by night; nor of the arrow flying by day; nor of the evil thing that walks in darkness; nor of calamity, and the evil spirit at noon-day. A thousand shall fall at **your** side, and ten thousand at **your** right hand; but it shall not come **near you**. Only with **your** eyes **shall you** observe and see the reward of sinners. For **you**, O Lord, **are** my hope: **you**, my soul, **have** made the Most High **your** refuge. No evils shall come upon **you**, and no scourge shall draw **near** to **your** dwelling. For he shall give his angels charge concerning **you**, to keep **you** in all **your** ways. They shall bear **you** up on their hands, lest at any time **you** dash **your** foot against a stone. **You shall** tread on the asp and basilisk: and **you shall** trample on the lion and dragon. For he has hoped in me, and I will deliver him: I will protect him, because he has known my name. He shall call upon me, and I will **listen** to him: I am with him in affliction; and I will deliver him, and glorify him. I will satisfy him with length of days, and **show** him my salvation.
 
-Changes: dwelleth → dwells · Thou art → You are · thee → you (7) · thou shalt → you shall (2) · Thou shalt → You shall (2) · thy → your (6) · nigh thee → near you · thine → your · shalt thou → shall you · thou → you (3) · art → are · hast → have · nigh → near · hearken → listen · shew → show
+Changes: dwelleth → dwells · translation. → translation, in modern English. · Thou art → You are · thee → you (7) · thou shalt → you shall (2) · Thou shalt → You shall (2) · thy → your (6) · nigh thee → near you · thine → your · shalt thou → shall you · thou → you (3) · art → are · hast → have · nigh → near · hearken → listen · shew → show
 
 ### Troparion of the Crucifixion
 
@@ -724,29 +756,29 @@ No old forms, so unchanged: Opening blessing
 
 ### Psalm 83
 
-*Rubric.* How beloved are **Your** dwellings. Septuagint numbering; Brenton's translation.
+*Rubric.* How beloved are **Your** dwellings. Septuagint numbering; Brenton's translation, **in modern English**.
 
 How amiable are **your** tabernacles, O Lord of hosts! My soul longs, and faints for the courts of the Lord: my heart and my flesh have exulted in the living God. **Yes**, the sparrow has found himself a home, and the turtle-dove a nest for herself, where she may lay her young, even **your** altars, O Lord of hosts, my King, and my God. Blessed are **those who** dwell in **your** house: they will praise **you** evermore. Pause. Blessed is the man whose help is of **you**, O Lord; in his heart he has purposed to go up the valley of weeping, to the place which he has appointed, for there the law-giver will grant blessings. They shall go from strength to strength: the God of gods shall be seen in Sion. O Lord God of hosts, hear my prayer: **listen**, O God of Jacob. Pause. Behold, O God our defender, and look upon the face of **your** anointed. For one day in **your** courts is better than thousands. I would rather be an **outcast** in the house of God, than dwell in the tents of sinners. For the Lord loves mercy and truth: God will give grace and glory: the Lord will not withhold good things from **those who** walk in innocence. O Lord of hosts, blessed is the man that trusts in **you**.
 
-Changes: Thy → Your · thy → your (3) · Yea → Yes · thine → your (2) · they that → those who · thee → you (3) · hearken → listen · abject → outcast · them that → those who
+Changes: Thy → Your · translation. → translation, in modern English. · thy → your (3) · Yea → Yes · thine → your (2) · they that → those who · thee → you (3) · hearken → listen · abject → outcast · them that → those who
 
 For the clergy: "An abject" (one cast aside) is given as "an outcast".
 
 ### Psalm 84
 
-*Rubric.* **You have** been gracious, O Lord, **to Your** land. Septuagint numbering; Brenton's translation.
+*Rubric.* **You have** been gracious, O Lord, **to Your** land. Septuagint numbering; Brenton's translation, **in modern English**.
 
 O Lord, **you have** taken pleasure in **your** land: **you have** turned back the captivity of Jacob. **You have** forgiven **your** people their transgressions; **you have** covered all their sins. Pause. **You have** caused all **your** wrath to cease: **you have** turned from **your** fierce anger. Turn us, O God of our salvation, and turn **your** anger away from us. **Would you** be angry with us for ever? or **will you** continue **your** wrath from generation to generation? O God, **you will** turn and **give** us **life**; and **your** people shall rejoice in **you**. **Show** us **your** mercy, O Lord, and grant us **your** salvation. I will hear what the Lord God will say concerning me: for he shall speak peace to his people, and to his saints, and to those that turn their heart toward him. Moreover his salvation is near **those who** fear him; that glory may dwell in our land. Mercy and truth are met together: righteousness and peace have kissed each other. Truth has sprung out of the earth; and righteousness has looked down from heaven. For the Lord will give goodness; and our land shall yield her fruit. Righteousness shall go before him; and shall set his steps in the way.
 
-Changes: Thou hast → You have · unto Thy → to Your · thou hast → you have (4) · thy → your (8) · Thou hast → You have (2) · thine → your · Wouldest thou → Would you · wilt thou → will you · thou wilt → you will · quicken us → give us life · thee → you · Shew → Show · them that → those who
+Changes: Thou hast → You have · unto Thy → to Your · translation. → translation, in modern English. · thou hast → you have (4) · thy → your (8) · Thou hast → You have (2) · thine → your · Wouldest thou → Would you · wilt thou → will you · thou wilt → you will · quicken us → give us life · thee → you · Shew → Show · them that → those who
 
 ### Psalm 85
 
-*Rubric.* Bow down **Your** ear, O Lord. Septuagint numbering; Brenton's translation.
+*Rubric.* Bow down **Your** ear, O Lord. Septuagint numbering; Brenton's translation, **in modern English**.
 
 O Lord, incline **your** ear, and **listen** to me; for I am poor and needy. Preserve my soul, for I am holy; save **your** servant, O God, who hopes in **you**. Pity me, O Lord: for to **you** will I cry all the day. Rejoice the soul of **your** servant: for to **you**, O Lord, have I lifted up my soul. For **you**, O Lord, **are** kind, and gentle; and plenteous in mercy to all that call upon **you**. Give ear to my prayer, O Lord; and attend to the voice of my supplication. In the day of my trouble I cried to **you**: for **you heard** me. There is none like **you**, O Lord, among the gods; and there are no works like **your** works. All nations whom **you have** made shall come, and shall worship before **you**, O Lord; and shall glorify **your** name. For **you are** great, and **do** wonders: **you are** the only and the great God. Guide me, O Lord, in **your** way, and I will walk in **your** truth: let my heart rejoice, that I may fear **your** name. I will give **you** thanks, O Lord my God, with all my heart; and I will glorify **your** name for ever. For **your** mercy is great toward me; and **you have** delivered my soul from the lowest hell. O God, transgressors have risen up against me, and an assembly of violent men have sought my life; and have not set **you** before them. But **you**, O Lord God, **are** compassionate and merciful, long-suffering, and abundant in mercy and true. Look upon me, and have mercy upon me: give **your** strength to **your** servant, and save the son of **your** handmaid. Establish with me a token for good; and let **those who** hate me see it and be ashamed; because **you**, O Lord, **have** helped me, and comforted me.
 
-Changes: Thine → Your · thine → your (2) · hearken → listen · thy → your (10) · thee → you (8) · thou → you (3) · art → are (2) · thou didst hear → you heard · to thee → you · to thy → your · thou hast → you have (2) · thou art → you are (2) · doest → do · Look thou upon → Look upon · them that → those who · hast → have
+Changes: Thine → Your · translation. → translation, in modern English. · thine → your (2) · hearken → listen · thy → your (10) · thee → you (8) · thou → you (3) · art → are (2) · thou didst hear → you heard · to thee → you · to thy → your · thou hast → you have (2) · thou art → you are (2) · doest → do · Look thou upon → Look upon · them that → those who · hast → have
 
 ### Troparion of the death of Christ
 
@@ -823,6 +855,10 @@ Changes: Thy → Your · Do Thou bless me, do Thou → Bless me,
 No old forms, so unchanged: Opening blessing
 
 ## The Kontakion of the Akathist to the Most Holy Theotokos
+
+*About.* Stand if you are able: the hymn is sung standing, which is what its name means. The opening Kontakion is given here in **modern English, from Isabel Hapgood's printing of** 1906. The stanzas that follow it, twelve ikoi and twelve kontakia, are being set from a public-domain printing and checked line by line, and none is shown until it has been.
+
+Changes: as Isabel Hapgood printed it in → in modern English, from Isabel Hapgood's printing of
 
 ### Kontakion 1
 

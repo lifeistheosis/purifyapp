@@ -32,7 +32,11 @@ general." The plan: `docs/plans/v2.1/modern-english-prayers.md`.
 - `review.md`: made from it. Each prayer in modern English with its changes in bold, then the changes one by one, and
   what is for the clergy or for the owner to decide.
 - `data/prayers/modern/<file>.json`: made from it, the overlays the app reads (`lib/prayers/modern.ts`): only the
-  fields that change, by prayer id, the source line a reader sees under Sources, and the review mark.
+  fields that change, by prayer id, the source line a reader sees under Sources, and the review mark. A wording that
+  names its own printing (the Creed's English, St. Ephrem's two) has our line before it too, when its words changed.
+- `credits` in `changes.json`: our own lines about a text, the one over a prayer and the rule's About. Where one says
+  the words are the printing's ("verbatim", "her words"), over the modern words it says "in modern English", or no
+  longer says it (the Creed's, where one of the wordings is the printed German).
 - `node scripts/modern-english.mjs` writes them. With `--check` it writes nothing and fails if they are stale; either
   way it fails on a change that matches nothing and on any old form left in a modern text.
 
@@ -57,6 +61,21 @@ general." The plan: `docs/plans/v2.1/modern-english-prayers.md`.
   said". If he says no, the two files come out of
   `changes.json`, `lib/prayers/modern.ts` and `data/prayers/modern/rules/`, and 2.1's note no longer says "In every
   prayer".
+- Since 2026-12-26, so that "In every prayer" is true wherever a prayer stands: the words over a reader's own departed
+  and living (`lib/prayers/commemoration.ts`), inside the morning and evening prayers and on a prayer campaign's page.
+  "O God of spirits" there is page 91's printing under the very changes it has in the prayers for the departed; our own
+  English line over the living says "Your servants" for "Thy servants". Both are part of the same ask, so with a no they
+  come out too (`DEPARTED_PRAYER_MODERN`, `LIVING_MODERN`). With them, two places that showed approved words in the old
+  form only: the psalm on a campaign's page, and the sheet that opens a prayer of Your rule. A psalm read from the Bible
+  keeps the Bible's words, on that page as in the prayers. `lib/prayers/__tests__/modernPlaces.test.ts` makes the lines
+  again from the page and the changes, and asks every screen that shows a prayer's words to read the reader's choice.
+- The same day, faults its second reader found, older than these words, mended with them. On the website since
+  2026-12-12: under Sources the Creed and St. Ephrem's prayer named their printing alone while their words were ours;
+  and the line over fifteen psalms and St. Ephrem's prayer, with About on four pages, called modern words "verbatim",
+  "her words" or the translator's own. Seen by testers alone, since campaigns are not open yet: a campaign's psalm
+  inside a German reader's prayers stayed in the old words whatever they had picked.
+- Known and left: a German reader who opens the English wording of the Creed reads it as printed, with Modern picked
+  too (`data/prayers/rules/creed.de.json`; `lib/prayers/useModernRule.ts` leaves a German rule as it is).
 - No priest reviews Purify at present (the standing note, `docs/editorial-standards.md`, Clergy / theological review,
   item 8), so the modern text is marked awaiting clergy review: item 37 of that queue, and
   `lib/prayers/__tests__/modernEnglish.test.ts`, which runs `--check` and holds the Church's own words.

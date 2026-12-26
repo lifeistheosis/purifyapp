@@ -1,0 +1,165 @@
+diff --git a/app/(app)/saints/[slug]/page.tsx b/app/(app)/saints/[slug]/page.tsx
+index 8b1a64d75..c28c9c846 100644
+--- a/app/(app)/saints/[slug]/page.tsx
++++ b/app/(app)/saints/[slug]/page.tsx
+@@ -13,6 +13,7 @@ import { MiraclesSection } from "@/components/saints/MiraclesSection";
+ import { LicensedWorksSection } from "@/components/saints/LicensedWorksSection";
+ import { HymnsSection } from "@/components/saints/HymnsSection";
+ import { BookmarkSaintButton } from "@/components/saints/BookmarkSaintButton";
++import { ShareButton } from "@/components/ui/ShareButton";
+ import { MobileTopBar } from "@/components/nav/MobileTopBar";
+ import { DayEnd } from "@/components/onboarding/DayFrame";
+ import { getLicensedWorks } from "@/lib/saints/licensedWorks";
+@@ -202,8 +203,14 @@ export default async function SaintPage({ params }: { params: Params }) {
+   };
+   const panels: SaintDoorPanels = {};
+   for (const id of saintTabs(doors)) panels[id] = panel[id]();
+-  // Save rides in the top bar on a phone, beside the way back (round 3b D).
+-  const save = <BookmarkSaintButton slug={saint.slug} name={saint.name} variant="bar" />;
++  // Share and Save, a pair after the bar's search on a phone, as an event's are (EventBarActions). Share stood alone
++  // under his title until his word of 2026-12-26: it "doesn't really fit".
++  const actions = (
++    <>
++      <ShareButton title={saint.name} round className="border-0 bg-transparent text-paper/70 hover:text-paper" />
++      <BookmarkSaintButton slug={saint.slug} name={saint.name} variant="bar" />
++    </>
++  );
+ 
+   return (
+     <>
+@@ -228,7 +235,7 @@ export default async function SaintPage({ params }: { params: Params }) {
+         backFallback="/saints"
+         revealTitleOn="saint-name"
+         overlay={Boolean(hero)}
+-        trailing={save}
++        trailing={actions}
+       />
+       <section className="bg-night px-5 md:px-8">
+         <SaintInReadersLanguage slug={saint.slug}>
+diff --git a/components/saints/BookmarkSaintButton.tsx b/components/saints/BookmarkSaintButton.tsx
+index cf3d71db3..af370da92 100644
+--- a/components/saints/BookmarkSaintButton.tsx
++++ b/components/saints/BookmarkSaintButton.tsx
+@@ -26,7 +26,8 @@ import { TOP_ICON, TOP_PLATE } from "@/components/nav/topPlate";
+  *
+  * In the top bar on a phone (1.8, round 3b D: the bookmark beside the way
+  * back, on a round plate over the picture), `variant="bar"` draws it the size
+- * and weight of the bar's other buttons; the bar gives it its plate.
++ * and weight of the bar's other buttons, in the ink of its search and its
++ * menu; the bar gives it its plate.
+  */
+ export function BookmarkSaintButton({
+   slug,
+@@ -63,7 +64,7 @@ export function BookmarkSaintButton({
+         variant === "bar"
+           ? saved
+             ? "text-paper"
+-            : "text-paper/80 hover:text-paper"
++            : "text-paper/70 hover:text-paper"
+           : saved
+             ? "border-paper/50 text-paper"
+             : "border-paper/15 text-paper/75 hover:border-paper/35 hover:text-paper",
+diff --git a/components/saints/SaintHero.tsx b/components/saints/SaintHero.tsx
+index 88a5e408b..089e1d09f 100644
+--- a/components/saints/SaintHero.tsx
++++ b/components/saints/SaintHero.tsx
+@@ -21,14 +21,12 @@ type Props = {
+  *
+  * On a phone: the icon fills the top of the screen and fades in as the page
+  * opens (SaintHeroPicture), the name in Lora set over its foot, at the
+- * start of the line as the design draws it, and under it his title; then
+- * Share; then the doors (SaintDoors), each arriving after the one above. Save
+- * is in the top bar beside the way back on a phone, as the design puts it (the
+- * page passes it to MobileTopBar), and beside Share on a computer, which has
+- * no such bar.
++ * start of the line as the design draws it, and under it his title; then the
++ * doors (SaintDoors), each arriving after the one above. Share and Save are a
++ * pair in the top bar on a phone (the page passes them to MobileTopBar), and
++ * stand under his title on a computer, which has no such bar.
+  *
+- * The request for more of his writings stood in this row, between what asking
+- * means and Share, until 2.1: it is in the Writings now, at their foot, or at
++ * The request for more of his writings stood under his title too, until 2.1: it is in the Writings now, at their foot, or at
+  * the foot of his Life where he has no Writings yet (his yes of 2026-12-14 to
+  * the minimalist batch, 6; the page's `ask`).
+  *
+@@ -70,10 +68,10 @@ export function SaintHero({ saint, hero }: Props) {
+         </div>
+         <div
+           data-saint-actions=""
+-          className={cn("saint-head-in mt-5 flex items-center gap-2", hero ? "justify-start" : "justify-center md:justify-start")}
++          className="saint-head-in mt-5 hidden items-center gap-2 md:flex native-md-hidden"
+           style={{ "--i": 2 } as CSSProperties}
+         >
+-          <BookmarkSaintButton slug={saint.slug} name={saint.name} className="hidden md:inline-flex native-md-hidden" />
++          <BookmarkSaintButton slug={saint.slug} name={saint.name} />
+           <ShareButton title={saint.name} round />
+         </div>
+       </div>
+diff --git a/lib/saints/__tests__/saintPage.test.ts b/lib/saints/__tests__/saintPage.test.ts
+index 985a1c16c..6a3febe49 100644
+--- a/lib/saints/__tests__/saintPage.test.ts
++++ b/lib/saints/__tests__/saintPage.test.ts
+@@ -135,14 +135,20 @@ describe("a saint's page", () => {
+     expect(keyframes).not.toContain("transform");
+   });
+ 
+-  it("puts Save in the bar on a phone and Share at the end of the row, as the design does", () => {
++  it("puts Share and Save in the bar on a phone, a pair as an event's are, and nothing under his title", () => {
++    // His word of 2026-12-26: Share "doesn't really fit" in the middle of the page.
+     const page = code(PAGE);
+-    expect(page).toMatch(/<BookmarkSaintButton[^>]*variant="bar"/);
+-    expect(page).toMatch(/trailing=\{save\}/);
++    expect(page).toMatch(/const actions = \(\s*<>\s*<ShareButton title=\{saint\.name\} round [^>]*\/>\s*<BookmarkSaintButton[^>]*variant="bar"[^>]*\/>\s*<\/>\s*\);/);
++    expect(page).toMatch(/trailing=\{actions\}/);
++    // One ink with the bar's own search and menu, as on an event's page.
++    expect(page).toMatch(/<ShareButton[^>]*className="border-0 bg-transparent text-paper\/70 hover:text-paper"/);
++    expect(code("components/saints/BookmarkSaintButton.tsx")).toContain('"text-paper/70 hover:text-paper"');
++    // A computer has no such bar: the row under his title is the computer's alone, and never the iPad app's, which has.
+     const hero = code("components/saints/SaintHero.tsx");
+-    expect(hero).toContain("<ShareButton title={saint.name} round />");
+-    // A computer has no such bar: Save stays in its row there.
+-    expect(hero).toContain('className="hidden md:inline-flex native-md-hidden"');
++    const row = hero.match(/<div\s+data-saint-actions=""\s+className="([^"]*)"[\s\S]*?<\/div>/);
++    expect(row?.[1].split(" ")).toEqual(expect.arrayContaining(["hidden", "md:flex", "native-md-hidden"]));
++    expect(row?.[0]).toContain("<ShareButton title={saint.name} round />");
++    expect(hero.match(/<ShareButton/g)).toHaveLength(1);
+   });
+ 
+   it("asks for more of his writings in the Writings, at their foot, not under his name (2.1)", () => {
+diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
+index 3fff463cf..7dc5f5861 100644
+--- a/scripts/export-walk.mjs
++++ b/scripts/export-walk.mjs
+@@ -4544,7 +4544,9 @@ await section(36, async () => {
+       const hero = document.querySelector("[data-saint-hero]");
+       const h1 = document.querySelector("h1#saint-name");
+       const pill = [...document.querySelectorAll("a, button")].find((b) => (b.textContent ?? "").trim() === labels.ask);
+-      const actions = document.querySelector("[data-saint-actions]");
++      // Share is in the page's bar since 2.1 (his word of 2026-12-26), and nothing stands between his title and the doors.
++      const actions = [...(bar?.querySelectorAll("button") ?? [])].find((b) => b.getAttribute("aria-label") === labels.share);
++      const under = document.querySelector("[data-saint-actions]");
+       const title = bar?.querySelector("[data-topbar-title]");
+       const group = [...document.querySelectorAll("[role=group]")].find((g) => g.getAttribute("aria-label") === labels.doors);
+       const tabs = group ? [...group.children].map((t) => (t.textContent ?? "").trim()) : [];
+@@ -4558,16 +4560,18 @@ await section(36, async () => {
+         h1: h1 ? Math.round(r(h1).bottom) : null,
+         // 2.1 (his yes of 2026-12-14, the minimalist batch, 6): the request is in the Writings, not under the name.
+         askInHead: Boolean(pill?.closest("header")) || Boolean(document.querySelector("header [data-saint-explainer]")),
+-        actions: actions ? Math.round(r(actions).bottom) : null,
++        actions: actions && r(actions).height > 0 ? Math.round(r(actions).bottom) : null,
++        under: under ? Math.round(r(under).height) : 0,
+         vh,
+         title: title ? getComputedStyle(title).opacity : null,
+         tabs,
+         h1s: document.querySelectorAll("h1").length,
+       };
+-    }, { ask: en["saints.ask.label"], doors: en["saints.sectionSwitcher"] });
++    }, { ask: en["saints.ask.label"], doors: en["saints.sectionSwitcher"], share: en["common.share"] });
+     must(top.bars === 1 && !top.backBar, `${size.width}px: one bar, the page's own (${top.bars} bar${top.bars === 1 ? "" : "s"}${top.backBar ? ", and the back bar" : ""})`);
+     must(top.overlay && Boolean(top.hero) && top.hero.kind === "picture" && top.hero.left === 0 && top.hero.right === top.vw && top.hero.top <= 0, `${size.width}px: the picture spans the screen from its top, under the clear bar (${top.hero ? `${top.hero.left}..${top.hero.right} of ${top.vw}, top ${top.hero.top}` : "no picture"})`);
+     must(top.h1s === 1 && top.h1 !== null && top.h1 < top.vh && top.actions !== null && top.actions < top.vh, `${size.width}px: the name and Share are on the first screen, and the name is the one heading (name ends ${top.h1}, Share ends ${top.actions}, of ${top.vh})`);
++    must(top.under === 0, `${size.width}px: Share is in the bar, and no row stands under his title (${top.under}px)`);
+     must(!top.askInHead, `${size.width}px: no request for his writings under his name (it is in the Writings)`);
+     must(top.title === "0", `${size.width}px: the bar keeps its name back at the top (opacity ${top.title})`);
+     must(top.tabs.join(",") === [en["saints.tab.life"], en["saints.writings"], en["saints.door.web"]].join(","), `${size.width}px: St John Chrysostom has three doors, Life, Writings and Web (${top.tabs.join(", ") || "no doors"})`);
