@@ -37,10 +37,10 @@ What waits on him stands on his page; the last column is the rest.
 | Saint Additions | The app's own words in every language, by Dec 28 (session_01VuYTwcU3jjCtP1gfKVUV4Y). Next: the ten saints' languages, for after 2.1 | His list of saints |
 | Theology | Waiting for his two prayers and two recordings: session_01VuYTwcQLFEwmvtHx5A9iKU. The fasts of January, then note 44: session_01VuYTwaTALkDZfRoD8cYXi7. Next: note 22 | The letter to Souroti |
 | Commentaries | Rests (`docs/handoffs/commentaries.md`). Next, December 30: a chapter's end, then the Reading Room | |
-| Shop | Rests (`docs/handoffs/shop.md`). Next, December 30: the front page, at his yes | |
+| Shop | Rests (`docs/handoffs/shop.md`). Next, December 30: the front page, his yes is in | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
 | Admin | The gift's email, then why members leave, drawn (session_01VuYTwdcTXhxBimiov2Z5rg) | The leaderboard's SQL |
-| Suggestions | Note 32 drawn, now 54 (session_01VuYTwZpRk5QvhGYyMMTiWz). Next: note 21 | The front page: none of the four | |
+| Suggestions | Note 54, then the front page on one great picture (session_01VuYTwZpRk5QvhGYyMMTiWz). Next: note 21 | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, to be asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`, "Waiting on him".

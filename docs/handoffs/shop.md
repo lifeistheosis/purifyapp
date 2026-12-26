@@ -11,7 +11,7 @@ Written by the chat that drew the shop's front page a second time (session_01VuY
 
 | What | Whose | The next step |
 |---|---|---|
-| The shop's front page | His yes, on his page | After the final build of December 29: `git apply docs/plans/shop/front-page/held.patch`, then the plan's list, "The build". Then every check of `docs/OPERATIONS.md`, "Done means proved", and a look by a chat that did not build it |
+| The shop's front page | This section: his yes is in (2026-12-26, 03:30 UTC, on his page) | After the final build of December 29: `git apply docs/plans/shop/front-page/held.patch`, then the plan's list, "The build". Then every check of `docs/OPERATIONS.md`, "Done means proved", and a look by a chat that did not build it |
 | Nineteen words of the shop still in English in the 20 other languages (`shop.arrives*`, `shop.shelf.*`, `shop.delivery*`), live today | Saint Additions, which is doing the app's words by December 28. The Overseer is told | The front page needs them before it is built |
 | "Last one" and "Only 2 left" are cut off on a phone, live today, on every list of the shop | This section, with the build above | The drawing's card mends the front page. The other lists take the same order: the name, the price with what is left beside it, then the day |
 | The second photograph of the 33-knot rope is read from another company's server | Him, in the admin | Save our own copy or take it out, at his yes |
