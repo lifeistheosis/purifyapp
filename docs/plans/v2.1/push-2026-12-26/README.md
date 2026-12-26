@@ -1,6 +1,6 @@
 # The small website push of December 26
 
-**Where it stands:** the first check is done (the code, the days, the apps), below. Two faults of the reload go back to Updates; then it is built and checked again. It goes live only at Ven's typed "put it live" in the Overseer's chat. The website alone: nothing of it reaches the phone apps of today, which carry their own list of the days.
+**Where it stands:** the first check found two faults of the reload. Updates mended both, and what goes live is `c61cebdff`, built again. The second check (the built website) passes. The reload's own last walk is under way. It goes live only at Ven's typed "put it live" in the Overseer's chat. The website alone: nothing of it reaches the phone apps of today, which carry their own list of the days.
 
 **Why before 2.1:** this Sunday, December 27, has its saints; and the 2.1 push changes every part of the site, so the mend for "We hit a wall" has to be there before it. In Sydney Sunday begins at 13:00 UTC on December 26, in New York at 05:00 UTC on December 27.
 
@@ -51,6 +51,36 @@ By a fresh checker, 2026-12-26, on the four together (`7acf542e4`, on the Overse
 **There before, and still there:** a page already open when this goes live still shows the wall, since its error screen is the old one: the mend works from the next push on. And if the code of the 2.0 tour is gone, a returning reader's front page on a computer becomes "This page couldn't load": 2.1 mends it.
 
 **Not checked by it:** Safari, Firefox, a real phone, the two apps running, pages behind a sign-in, the shop, and purifyapp.net itself.
+
+## The mend
+
+`c61cebdff` stands on `c7999b53c` alone and holds the four. It differs from the first checked commit, `7acf542e4`, in two files: `lib/errors/staleReload.ts` and its test. With no signal nothing is loaded again and the wall stands as it does today; the clock is read once. By the Overseer, on it: the build, typecheck and lint pass, 18,204 unit tests pass (the one that fails is `androidOptimization.test.ts`, as before), the push guard's own checks pass in a rehearsal, and `apps-compat.mjs` says that it serves every store build.
+
+## The second check: the built website, by touch
+
+By another fresh checker, 2026-12-26, on `7acf542e4` beside `c7999b53c`, both built. The mended commit differs in the reload alone, which the first checker walks again on `c61cebdff`.
+
+| Part | Verdict | What it rests on |
+|---|---|---|
+| The calendar | Yes | The three stand on December 27 alone; the Epistle, the Gospel, the fast and the other saints as on today's site in 480 views; the long heading whole in all 21 languages; Sydney, Athens, New York and Honolulu right in 180 openings |
+| The Saints page's coming week | Yes | Right in nine time zones. Today's site is a day late everywhere east of Greenwich |
+| The Bible in Arabic and Urdu | Yes | Measured from the words' own boxes in 540 views: none at fault, 132 on today's site. In English eight chapters are the same to the pixel |
+| "We hit a wall", with a signal | Yes, but for fault 1 | 23 taps after a new build took the old one's place: the wall never seen, one load each, and the next tap works |
+| The admin's Traffic | Yes, but for fault 2 | Every name whole and answering a tap at 360, 390, 412 and 768. On a computer all 43 views of the admin are the same |
+| What was not touched | Yes | The same to the pixel on an ordinary day, in English and Arabic, on a phone and a computer. No page error |
+
+**Its faults. None holds the push:**
+
+1. **In Community, half-written words can go without a word said.** A reader has a window open from before an update, writes half a reply or changes their profile, and taps "Share as a picture" for the first time: the page loads again and the words are gone. Today they go too, but the wall tells them so. It is rare, and it can happen from the next update on. For 2.1, with Updates.
+2. **On a phone, Traffic opens with its lit name out of sight** when he comes to Screens or In use by the search, a link or a reload. Only he meets it. For 2.1, with Updates.
+3. After the reload the reader stands at the top of the page, as after the wall today.
+4. In Arabic and Urdu a chapter is 3 px wider than a phone's screen. The page clips it, so nobody sees it.
+
+**For him to know:** in the day's own list St. Stephen stands second on the 27th, under the three; on Today and in the month he leads.
+
+**Not checked by it:** Safari, Firefox, a real phone, the apps, purifyapp.net itself, the shop's front (its switch is not in a build made here), and anything that needs a real account.
+
+**There before, found on the way:** the line on the last days of the Nativity Fast says "Dec 20 to 24" to an Old calendar reader too (Theology); on a computer a dotted word opened from a verse's window opens its card behind the window, and a hold on a verse's last word, beside a red number, opens the next verse (Commentaries, with the reader).
 
 ## After his yes
 

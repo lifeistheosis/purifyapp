@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 02:57 · Overseer · The small push, second check (the built website): passes. Two small faults for 2.1, with Updates: half-written words in Community after a reload, and Traffic's lit name out of sight on a phone. The reload's own last walk is under way (`docs/plans/v2.1/push-2026-12-26/`).
 - 02:56 · Shop · The front page drawn again: no glow, and every space one of six. On his page with before and after. Looked at by the Overseer on a phone, on a computer and on four other pages of the shop: good. Hands over and ends (`docs/handoffs/shop.md`). Nineteen of the shop's words are still English in the 20 other languages, live today: Saint Additions has the list.
 - 02:51 · Admin · In the apps a gift of Plus never showed on Today, where they open, and the Cross on its box leaned the wrong way. One small patch mends both (`docs/plans/v2.1/gift-email/today.patch`), walked in the built Android app. The Overseer read it: it is a fix, so Updates puts it into 2.1. The gift's email is being drawn.
 - 02:48 · Ven, on his page · The word New in its better place: yes. First on the small line under the name, in plain white. Updates builds it into 2.1.
