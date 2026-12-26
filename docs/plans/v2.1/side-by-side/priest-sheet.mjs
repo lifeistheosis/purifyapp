@@ -43,7 +43,7 @@ const esc = (s) =>
 export const FIVE = [
   {
     name: "The rock",
-    ask: "We answer with St. Peter’s confession. The letter we quote says all the Fathers read the verse so. We left that out: some, St. Cyprian among them, say the Church was built upon Peter himself. Is the confession the right answer?",
+    ask: "We answer with St. Peter’s confession. Our source, a letter of 1895, says that all the Fathers read the verse so. We left that out: some, St. Cyprian among them, say the Church was built upon Peter himself. Is the confession the right answer?",
   },
   {
     name: "The letter of 1895",
@@ -168,11 +168,11 @@ const CSS = `
   .words article { break-inside: avoid; padding-block: 2.4mm 0; }
   .words article:nth-of-type(2) { break-before: page; padding-block-start: 0; }
   .words h3 { margin: 0 0 0.4mm; font-size: 11.2pt; line-height: 1.22; }
-  .words article p, .words .pair, .words .both { font-size: 9.8pt; line-height: 1.31; }
+  .words article p, .words .pair, .words .both { font-size: 9.8pt; line-height: 1.28; }
   .words article p + p { margin-block-start: 1mm; }
   .words .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6mm; margin-block-start: 1.2mm; }
   .words .both { display: block; margin: 0; }
-  .words article .who { font-size: 9.8pt; line-height: 1.31; }
+  .words article .who { font-size: 9.8pt; line-height: 1.28; }
   /* A name, its words and their source run on in one line. */
   .words .both p, .words .pair p { display: inline; margin: 0; }
   .words .both .also { display: block; margin-block-start: 0.5mm; }
@@ -182,7 +182,7 @@ const CSS = `
   .k-page a { text-decoration: none; }
   .words .few .src { white-space: nowrap; }
   .k-page .words .turn { display: block; margin-block-start: 1mm; font-size: 9pt; line-height: 1.3; text-align: end; }
-  .k-page .words .doors { margin: 0; padding-block-start: 2.4mm; font-size: 9.8pt; line-height: 1.31; }
+  .k-page .words .doors { margin: 0; padding-block-start: 2.4mm; font-size: 9.8pt; line-height: 1.28; }
   .k-actions, .told, .by-hand { display: none; }
 }
 `;
