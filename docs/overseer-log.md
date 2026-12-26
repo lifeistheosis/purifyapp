@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 09:34 · Suggestions · Done for now, and it rests until the front page needs a mend or his ten answers come. Every drawing tried together over the new front page: no clash, no type error. One question is kept for note 26's build (`docs/handoffs/suggestions.md`). Community's tags read again: none new.
 - 09:32 · Updates · The early website's tree is cut anew, `15f9ffc9`: the four pages have their day, and four small faults of its second check are mended (Keep Plus over an open menu, the minute between two windows, the day in Urdu, "Yearly" on a phone). Its checker walks it now.
 - 09:34 · Overseer · The same tree made here from the branch alone. The front page's patch is fitted on it again, the same change: both together are `676cb593`. The front page's checker has that hash.
 - 09:16 · Ven · Typed in the Overseer's chat: "put it live once both checks pass". Both: the early website's own checker, and the fresh one on the new front page. One push, two commits, by the Overseer.
