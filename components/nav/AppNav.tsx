@@ -126,8 +126,8 @@ export function AppNav() {
       className="sticky top-0 z-40 border-b border-transparent"
     >
       {/* Its ground and its line, apart, since they come in apart (lib/nav/barGround.ts; app/globals.css, "The
-          website's bar comes in"): the line fades, and the ground covers before a word can reach it, but over the front
-          page's picture, where it fades too. */}
+          website's bar comes in"): the line fades, and the ground covers before a word can reach it. On the front page
+          and the EIKON store the ground fades too. */}
       <span aria-hidden="true" data-bar-ground="" className="absolute inset-x-0 -bottom-px top-0 -z-10 bg-night/85" />
       <span aria-hidden="true" data-bar-line="" className="absolute inset-x-0 -bottom-px -z-10 border-b border-white/8" />
 

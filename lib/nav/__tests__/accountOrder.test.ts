@@ -120,7 +120,7 @@ describe("a chapter on a computer", () => {
 
   it("has the top bar's ground before a word can reach the bar, so none is read through it", () => {
     // The website's one bar, on the chapter as on every page (2026-12-02). It filled at once as the page had gone 32px;
-    // it fades in over the front page's picture alone (his word, 2026-12-26; barGround.test.ts), and here it covers.
+    // it fades in on the front page and the EIKON store alone (his word, 2026-12-26; barGround.test.ts). Here it covers.
     // The chapter's first words stand 36.9 under it on a computer.
     expect(coverAt(36.9)).toBe(1);
     expect(code("components/nav/AppNav.tsx")).toContain('data-bar-ground=""');
