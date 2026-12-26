@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 23:42 · Overseer · Note 70, the pages nobody has redone: looked through on the live site, twelve in order with the faults found (`docs/plans/v2.1/desktop/old-pages.md`). Most share one old look, so one new page frame is drawn first, with Theology on a computer. One fault of content, for Saint Additions: chapter 5 of On the Incarnation, the only one in 180 headings
 - 23:39 · Overseer · The profile's builder placed "Your account" in one quiet line over the four rows; the picture is with him. Told it to build the five lit pieces of that page flat, by his rule of no glow. Two asks on his page: Discover's boxes, the notifications on a computer. The hand-over is brought up to now
 - 23:30 · Overseer · To Suggestions: the front page's versions are good and wait for his pick; that chat keeps the front page alone.
 - 23:29 · Overseer · Three chats started: the website's new profile (Updates), the shop's new front page (Shop), both in copies and saved as patches, and the drawing of Orthodox History with the line to Christ (Suggestions).

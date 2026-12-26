@@ -53,11 +53,15 @@ On the 29th nothing of this goes up: that day is the apps' build, its gate and h
 - **For some weeks the website looks newer than the apps:** the profile, the shop and Discover on a phone's browser will not match the app until its next version. That is how he wants it: the website gets each version first.
 - **The week's limit** must last until January 1. So the builders start two or three at a time, not all at once.
 
+## After the rounds
+
+The pages nobody has redone yet, ranked, with the faults found on the way: `old-pages.md` (his word, December 26, 22:48 UTC). Nothing there is drawn. The first step is one new page frame, drawn with Theology on a computer.
+
 ## Where each stands
 
 | Thing | Builder | State |
 |---|---|---|
-| Profile (31, with 54) | session_01VuYTwbPjzfiNZ9Dumn4is4, Updates | started December 26, 23:29 UTC. First the place of the page's name, for him |
+| Profile (31, with 54) | session_01VuYTwbPjzfiNZ9Dumn4is4, Updates | started December 26, 23:29 UTC. The place of the page's name is drawn and with him since 23:38 (`profile/name-before-after.jpg`) |
 | Shop's front page (4) | session_01VuYTwcBezUJUUesbf9SGnD, Shop | started December 26, 23:29 UTC |
 | Notifications (67), Discover (66) | the profile's builder, after it | with him since December 26, 23:14 and 23:01 UTC |
 
