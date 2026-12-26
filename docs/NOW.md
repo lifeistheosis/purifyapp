@@ -10,7 +10,6 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 
 | By | What | Whose |
 |---|---|---|
-| Dec 26 | One small website push, checked and ready: this Sunday's saints, the Bible's English in Arabic and Urdu, the names at the top of Traffic (`docs/plans/v2.1/push-2026-12-26/`) | His "put it live" |
 | Dec 27 | His priest's answers on the fasts. One line of the privacy page | His |
 | Dec 28 | Two chant recordings | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
@@ -47,7 +46,7 @@ Older things that waited on him, to be asked again when their section starts: `d
 
 ## Live today
 
-- **Website:** main `c7999b53c`, version 2.0, with the free week of Plus and its letter. The way back for the week: `select public.end_plus_weeks('christmas-2026');`
+- **Website:** main `7d9bcae92` since December 26 (`docs/plans/v2.1/push-2026-12-26/`; the way back is `c7999b53c`), version 2.0, with the free week of Plus and its letter. The way back for the week: `select public.end_plus_weeks('christmas-2026');`
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
 
 ## After January 1
