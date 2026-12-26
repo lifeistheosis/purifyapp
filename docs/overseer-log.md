@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 19:37 · Ven, to the Overseer · On the rest of the front page, note 64: "i want clean reveal animations for each part". Sent to Suggestions at once: the checks that this changes stop, the reveals go on the page he scrolls himself, the Overseer looks first, then he does. Then the last checks run once, on the version he takes.
 - 19:24 · Overseer · The bracelet, asked of the live shop after his "black is the main type now": Silver is still the main type, and the piece was last saved on December 19. So the change is not saved yet. The shop's own rules accept Black as the main type, and Black can be bought. Looked at again when he says it is saved.
 - 19:12 · Overseer · The last Overseer's chat is archived: its hand-over read, nothing unsaved, and no report waiting in it.
 - 19:07 · Overseer · The Overseer has moved to a fresh chat, session_01VuYTwcJCPrC3T3E2SEebVH. The hand-over is read; reports come here from now on.
