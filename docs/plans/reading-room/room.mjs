@@ -45,6 +45,7 @@ const lines = (t) => [
  *  picture sinks into the page above and below, on every palette, and on a computer at its sides too, so it is no box. */
 const STAGE = `[data-room="stage"] [data-stage-part="backdrop"] > div{background:linear-gradient(to bottom,var(--color-night) 0%,color-mix(in srgb,var(--color-night) 45%,transparent) 14%,color-mix(in srgb,var(--color-night) 30%,transparent) 50%,var(--color-night) 92%)}
 html[data-reading-mode="parchment"] [data-room="stage"] [data-stage-part="backdrop"] > div{background:linear-gradient(to bottom,var(--color-night) 0%,transparent 16%,transparent 50%,var(--color-night) 92%)}
+@media (max-width:767px){[data-room="stage"] > [data-stage-part] + div{min-height:448px}}
 @media (min-width:768px){[data-room="stage"] [data-stage-part="backdrop"]{mask-image:linear-gradient(to right,transparent,#000 16%,#000 78%,transparent)}}`;
 
 const drawRoom = ({ words, book, art, at, fathers, title, foot, ears, today }) => {
@@ -53,7 +54,6 @@ const drawRoom = ({ words, book, art, at, fathers, title, foot, ears, today }) =
   const st = home.querySelector("[data-featured]");
   st.setAttribute("data-drawn", "");
   st.setAttribute("data-room", "stage");
-  st.querySelector('[data-stage-part="poster"]').parentElement.classList.replace("min-h-[484px]", "min-h-[448px]");
   const img = st.querySelector('[data-stage-part="backdrop"] img');
   img.parentElement.querySelector("source")?.remove();
   img.src = art;
@@ -94,7 +94,7 @@ export async function reading({ drawn, whole, ...o }) {
       fathers: FATHERS.map(father).join(""), title: t("footer.theFathers"), foot: lines(t),
       ears: icon("Headphones", 12, "me-1 inline-block align-[-1.5px]"), today: "ephraim-the-syrian/hymns-on-the-nativity",
     };
-    await put(r, `${Object.values(arg).join("")}<i class="font-sans! gap-3.5! md:gap-7! min-h-[448px]"></i>`, drawRoom, arg);
+    await put(r, `${Object.values(arg).join("")}<i class="font-sans! gap-3.5! md:gap-7!"></i>`, drawRoom, arg);
     await r.page.addStyleTag({ content: STAGE });
   }
   // Every row's covers come as the row does: down the page once, then back to its head.
@@ -110,7 +110,8 @@ export async function reading({ drawn, whole, ...o }) {
 const columns = (drawn, tall = 1500) => async (to) => {
   const r = await reading({ drawn, whole: true, scale: 1 });
   const h = await r.page.evaluate(() => document.documentElement.scrollHeight), all = [];
-  await r.page.setViewportSize({ width: 390, height: 844 });
+  // The tab bar floats over the page; put away here, so the whole page can be read.
+  await r.page.evaluate(() => { for (const e of document.querySelectorAll("nav, div")) if (getComputedStyle(e).position === "fixed" && e.getBoundingClientRect().top > innerHeight / 2) e.style.visibility = "hidden"; });
   for (let y = 0; y < h; y += tall) all.push(await r.page.screenshot({ fullPage: true, clip: { x: 0, y, width: 390, height: Math.min(tall, h - y) } }));
   await r.ctx.close();
   console.log(`${drawn ? "drawn" : "today"}: ${h}px long`);
