@@ -18,7 +18,7 @@ For whoever checks the study, or lands it (`README.md`). The quotations a reader
 | Our line | What says so |
 |---|---|
 | In the 590s St Eulogius wrote "As you have commanded", and called him Universal Pope; Gregory would have neither | *Letters* VIII.30. Book VIII is the year 597 to 598 (NPNF II 12, introduction) |
-| He had already written against the title "Ecumenical", or Universal | V.18, to St John the Faster, January 595; V.43, to Alexandria and Antioch. The edition prints the one title as "Universal" throughout |
+| He had already written against the title "Ecumenical", or Universal | V.18, to St John the Faster, January 595; V.43, to Alexandria and Antioch. In both the edition prints it as "Universal". That it is one title: V.19, "oikoumenikon (oecumenical) patriarch", and IX.68, "the proud and pestiferous title of oecumenical, that is to say, universal" (NPNF II 13) |
 | An old name of honour | The same introduction, on Book V: "The title itself was not a new one", given "as a title of honour to patriarchs generally"; Justinian had so styled the Patriarch of Constantinople |
 | He heard in it one bishop set over all | V.43, on the card. VII.33: "he proudly puts himself above all others" |
 | The Church keeps both men as saints | March 12, St Gregory the Dialogist, and September 2, St John the Faster (oca.org) |
@@ -36,9 +36,9 @@ For whoever checks the study, or lands it (`README.md`). The quotations a reader
 |---|---|
 | Rome, where he ended his life; Alexandria, to which he sent Mark; Antioch, seven years; Peter's See alone has grown strong in authority | VII.40. "Mark" is the letter's "his disciple as evangelist" |
 | The Synod of Jerusalem named successors of Peter in all three | Decree X, paragraph 5 (in the app): Clement at Rome, Evodius at Antioch, Mark at Alexandria |
-| The bishop of Rome was truly St Peter's successor, and not the only one | **Ours,** from the two above and from the Sixth Council, which calls Pope Agatho Peter's "imitator and the successor in his see" (in the app, `the-prosphoneticus`). Asked of the priest (2) |
+| The bishop of Rome was truly St Peter's successor, and not the only one | **Ours,** from the two above and from the Sixth Council, which calls Pope Agatho Peter's "imitator and the successor in his see" (in the app, `the-prosphoneticus`). Asked of the priest (2), beside what the letter of the Church of Constantinople says, 1895, XIV: Peter's "apostolic action at Rome is totally unknown to history" (the English of 1896, p. 41, archive.org/details/answerofgreatchu0000eust) |
 | Card 5: Eulogius "occupies Peter's chair" | VII.40 |
-| Card 6, St Irenaeus: "a matter of necessity"; "this Church" is Rome, founded by Peter and Paul; his Greek is lost, and what he means here is much discussed | III.3.2: "For it is a matter of necessity that", and the sentence before: "founded and organized at Rome by the two most glorious apostles, Peter and Paul". The edition's own note: "Both the text and meaning have here given rise to much discussion", and its translators are "far from sure" of their rendering (ANF 1, p. 415) |
+| Card 6, St Irenaeus: "a matter of necessity"; "this Church" is Rome, founded by Peter and Paul; his Greek is lost; others translate that every Church must "resort" to Rome | III.3.2: "For it is a matter of necessity that", and the sentence before: "founded and organized at Rome by the two most glorious apostles, Peter and Paul". The edition's own note: "Both the text and meaning have here given rise to much discussion", its translators are "far from sure that the rendering given above is correct", and it prints a Roman Catholic one beside it, of Berington and Kirk: "it is necessary that every Church (that is, those who are on every side faithful) resort" (ANF 1, p. 415) |
 | Card 7: the first place is fitting for St Leo | Theodoret, Letter 113 (NPNF II 3) |
 
 ## 3. St Peter and the Apostles
@@ -73,7 +73,7 @@ For whoever checks the study, or lands it (`README.md`). The quotations a reader
 
 | Our line | What says so |
 |---|---|
-| The councils heard Rome, and then judged | The Fifth Council itself, on the letters of St Cyril and St Leo: earlier councils "did not approve their letters simply or without inquiry" (NPNF II 14, introduction to the council) |
+| Councils heard Rome, and then judged | Not every one: of the Pope and the Second it is written, "Nor was he invited to be present" (NPNF II 14, introduction). The Fifth Council itself, on the letters of St Cyril and St Leo: earlier councils "did not approve their letters simply or without inquiry" (NPNF II 14, introduction to the council) |
 | Vigilius had often condemned the writings called the Three Chapters | The Sentence itself, paragraph 4: he "had often condemned them orally and in writing". The writings: paragraph 25. The council condemned Theodore of Mopsuestia himself with his, but of Blessed Theodoret only what he wrote against St Cyril and Ephesus, and the letter said to be of Ibas |
 | He stayed away, and forbade the council to condemn them | The same introduction. The excursus after his letter: the council did "exactly that which he 'by the authority of the Apostolic See' in his Constitutum had forbidden it to do" |
 | Six months later he agreed | The note before his letter, in the same volume: "six months afterwards wrote a letter to the Patriarch Eutychius" |
@@ -108,4 +108,5 @@ Four more had been hidden with them, and are back in their edition's own words: 
 ## Known, and left out
 
 - **The Creed.** The study says nothing of "and the Son". The study on it stands among the next ones to read, as it did.
+- **Why Leo II condemned Honorius:** "not because he taught heresy, but because he was not active enough in opposing it" (the *Catholic Encyclopedia*, "Pope St. Leo II"). The council said more, and its own words are on the page.
 - **Why Pope Vigilius wavered,** and what the Emperor had to do with it: a history of its own.

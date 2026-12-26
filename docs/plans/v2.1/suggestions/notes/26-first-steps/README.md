@@ -60,6 +60,7 @@ The mend stood alone in `second-pick.patch`: two lines, a test that fails withou
 
 ## For the build, after his yes
 
+- **`held.patch` goes on with `git apply --3way`**, after `front-day.patch` (tried on December 26 on the branch at `2e324588b`, no clash). A plain apply of it stops in `lib/onboarding/week.ts`.
 - **The glow leaves the app's own classes** (`.ob-wf-cross`, `.ob-pill`, `.ob-says-ln`, `.ob-pick`, `.ob-pick-n` in `app/globals.css`), not only these screens. The tests that hold it change in the same commit (`whereFrom.test.ts`, `lookingFor.test.ts`), and Settings' "First focus" wears the same cards.
 - **Does step 1 follow the front page?** He said yes to this step with the day's icon on it. The front page now opens on the church in the mist (`../15-front-page/`), so a reader who taps "Open Purify" would go from the one to the other. Ask him once, when that page has his yes: keep the icon, or the same picture and "Pray with the Orthodox Church, every day." on both.
 - **The day comes from one place.** `front-day.patch` is what is left of the first front page's own reading of the day. The new one has its own (`lib/marketing/frontDays.ts`): use that, and let the older file go.
