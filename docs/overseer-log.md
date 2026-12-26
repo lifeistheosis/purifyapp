@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 01:28 · Saint Additions · The share button of a saint's page, drawn (8a6282a4a): into the top bar beside Save, as on a History page, since the apps' bar has no menu to put it in. On his page.
+- 01:29 · Posts · The story cards again (99768d912): six, and modern English shows the prayer after meals in the new words, each old word small above the one that took its place. On his page.
+- 01:30 · Overseer editor · Done, as a draft: a wide panel for a computer, and the February goal filled in (3b51cd53f, `docs/plans/underseers/wide/`). Needs Ven: his yes, in that chat. From its sources, each store's last day for the February goal went into `docs/plans/goal-5k.md`: the App Store December 26, Google Play January 31, the website about February 24.
 - 01:18 · Ven, on his page · Both stores on January 1. The ten saints: yes, and the share button of a saint's page to go somewhere else. 2.1's news page: maybe, for the tour's button alone. January 1's words and email: "wait till everything is done this will be one of the last steps before we send out the new builds", so they come again on December 29.
 - 01:18 · Saint Additions · Done: the ten saints whole in English, checked, and saved as a patch for after 2.1 (cc313ed63, 4a23b3449). Now the share button, drawn for his yes; then it ends. It found private figures in an old page of suggestions.
 - 01:20 · Overseer · Private figures and contact details taken out of eleven older pages and one letter's draft. They stay in the public history until the repository goes private (his yes of December 24, once 2.1 is on the website), and that was told to him in the chat.
