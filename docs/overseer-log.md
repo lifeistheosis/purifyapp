@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 05:19 · Overseer editor · The archive, 2.0 beside 2.1, is on his page since 05:15 at his typed yes in that chat (`55f6584f1`). On December 29 it is told the final build's commit.
 - 05:13 · Overseer · The ICXC bracelet, looked at on the live website: it opens on the Black one there too, with Silver as the kind chosen. On his page: the Black card, "Main type", "Save product". It is his by hand. The three faults with code went to Updates.
 - 05:12 · Overseer editor · The archive he asked for on his page (2.0 beside 2.1, under "Live now") is built, checked and shown to him; it waits for his yes in that chat (`docs/plans/underseers/archive/README.md`). On December 29 it is told the final build's commit, for its 2.1 pictures.
 - 05:08 · Overseer · The older apps against 2.1 (`docs/plans/v2.1/apps-routes.md`, a checker's reading of 1.9's and 2.0's own code): every route they call keeps working. Seven faults, none that stops the build. Live today: the ICXC bracelet opens on a Black picture in those apps and sells the Silver, his to mend in Admin; many likes push other notices out of their bell. For January 1: the update pop-up can name the old version, and 1.9's What's New ends on a line that is not true there. The three with code go to Updates; the steps are in `docs/plans/v2.1/december-29.md`.
