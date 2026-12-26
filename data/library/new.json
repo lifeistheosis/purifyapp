@@ -15,13 +15,6 @@
       ]
     },
     {
-      "href": "/parishes",
-      "say": [
-        "invite.title",
-        "invite.body"
-      ]
-    },
-    {
       "href": "/prayers/prayer-rope",
       "say": [
         "prayers.rope.title",
@@ -92,9 +85,7 @@
     ],
     "chants": [],
     "calendar": [],
-    "parishes": [
-      "/parishes"
-    ],
+    "parishes": [],
     "prayers": [
       "/prayers/prayer-rope",
       "/prayers/departed",

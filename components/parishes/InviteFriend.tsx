@@ -25,7 +25,6 @@ export function InviteFriend() {
       <button
         type="button"
         data-invite-friend=""
-        data-tour="/parishes"
         aria-haspopup="dialog"
         onClick={() => {
           // Made on the tap, so the Sunday is the one coming then; the same object after, as the sheet asks.

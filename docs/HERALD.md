@@ -21,7 +21,7 @@ out process" (2026-12-25).
    |---|---|---|
    | **New** | It did not exist in the last store build, and a tap opens it | 6 |
    | **In the library** | One more of what the library already holds; up to three of a section by name, more by their number | 9 |
-   | **Better** | It existed, and changed for the reader. A page drawn again is here | 10 |
+   | **Better** | It existed, and changed for the reader. A page drawn again is here, and a page that gained something | 10 |
    | **Fixed** | It was wrong, and is right | 8 |
 
    The library's nine are what his minimum asks for by name (two chants, two stories, two prayers), beside the saints,

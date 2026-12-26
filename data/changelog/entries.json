@@ -15,15 +15,6 @@
         ]
       },
       {
-        "title": "Come with me on Sunday",
-        "text": "Send a friend an invitation, with what a first Liturgy is like.",
-        "href": "/parishes",
-        "say": [
-          "invite.title",
-          "invite.body"
-        ]
-      },
-      {
         "title": "Prayer rope",
         "text": "A knot for every Jesus Prayer.",
         "href": "/prayers/prayer-rope",
@@ -127,7 +118,7 @@
       },
       {
         "category": "library",
-        "text": "The Fall of Constantinople, step by step, is in the app."
+        "text": "Find a parish has an invitation to send a friend."
       },
       {
         "category": "shop",

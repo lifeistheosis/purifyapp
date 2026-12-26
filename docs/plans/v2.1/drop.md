@@ -29,7 +29,6 @@ Also:
 
 - Two new stories in Orthodox History: Justinian Builds Hagia Sophia, and St Nino and the Conversion of Georgia.
 - New in Theology: The canon of Scripture.
-- The Fall of Constantinople, step by step, is now in the app.
 - Pages open sooner, and each arrives whole.
 - The bell is one list by day, and you choose what reaches your phone.
 - Discover has a picture for every section, in the order you choose.

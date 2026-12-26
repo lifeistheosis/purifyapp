@@ -21,7 +21,7 @@ The pictures: [the outline and the tour, before and after](herald/tour-again.web
 
 ## Each choice, and why: the outline, the tour and its button
 
-His answers of 2026-12-26, a maybe to each. On the outline and the tour: "outline got better but the new looks like it doesnt belong there and i dont like the shadow system on the right. how about a different approach and usually that highlighting system like that with the shadows is low quality." On the news: "take the tour button could look better and fit better with a new design". One design, with no other versions of it.
+His answers of 2026-12-26, a maybe to each. On the outline and the tour: "outline got better but the new looks like it doesnt belong there and i dont like the shadow system on the right. how about a different approach and usually that highlighting system like that with the shadows is low quality." On the news: "take the tour button could look better and fit better with a new design". On the story cards: "come with me on sunday. is honestly not that important as a major highlight." One design, with no other versions of it.
 
 | The choice | Why | What it does for the reader |
 |---|---|---|
@@ -37,6 +37,9 @@ His answers of 2026-12-26, a maybe to each. On the outline and the tour: "outlin
 | The first page, "Welcome back", stays, in the app's sans and with no glow | He said yes to it on 2026-12-05 | The one moment the update is named |
 | The prayer rope is shown at its door on Prayers | On its own page the outline would stand round "0 of 33", which does not say what is new | They see where to find it tomorrow |
 | Take the tour stands at the end of the heading New, and looks like the tour's own Next, a little smaller | It starts a walk through the very rows under that heading. Under the date it belonged to nothing, and it pushed the last new thing under the tabs | One look says what it will show, and all of New is on the first screen |
+| The invitation leaves New and the tour, and is one line under Better: "Find a parish has an invitation to send a friend." | His word above, read as meant for the news too, and asked with it. By the rule as well: Find a parish was there, and gained something | Three new things, and each is one a reader will use |
+
+Better holds ten lines, so "The Fall of Constantinople, step by step, is in the app." made room: a reader comes upon it in History, and the full notes tell of both. A no on the invitation puts it back by undoing one commit, "The invitation is a small line of 2.1's news".
 
 Tried and not taken: the button as a plain text link (it read as "See all", which opens a list), and as a card in the bar's form (it weighed more than the news).
 
@@ -99,7 +102,7 @@ Its first run compared 2.1 with the 2.0 in the stores and found 22 new things. T
 - **left out two:** the bell, which is one list by day with a choice of what reaches the phone; and the Greek or the Hebrew
   beside the Old Testament. Both are told now, under Better.
 - **called one new that was not:** the Calendar was there in 2.0 and is redrawn, so it is under Better, and its red outline is
-  gone. New has four rows, each of which did not exist.
+  gone. New has three rows, each of which did not exist. (It had four: the invitation is a line under Better since 26 December.)
 - **no tour,** though he asked for one on every update of the app (2026-12-05). It is now the note's own new rows, so nothing in
   it had to be written or translated.
 - **no posts and no store text.** All 21 pieces of the drop, Google Play's in 21 languages, are drafted from the note.
@@ -119,7 +122,7 @@ export the same questions.
 
 - **The picture, the name, one line, the day.** What it is, at a glance. The paragraph under them went: it said what the
   rows say.
-- **New: four rows, a name and one line each, and a tap opens the thing itself.** A reader wants to try it, not read of
+- **New: a few rows, a name and one line each, and a tap opens the thing itself.** A reader wants to try it, not read of
   it. The rows are the Saints list's own, so it is one app. In all 21 languages, most of them in words the app already had.
 - **In the library: each with its picture.** "Saints · 30 new" beside one icon says more than eleven names did.
   Many are counted, few are named, and the number is counted from the files, so it is always true.
@@ -130,8 +133,7 @@ export the same questions.
 picture inside it is the thing to look at. **The number** is as it was. The extra "30 new" lines on Reading, Chants and Theology went, since
 the door and the outlines had said it. **The bell's card** is unchanged: it already carries the same picture and line.
 
-Also outlined now, from the note's own rows: the prayer rope on Prayers, and Prayers and The calendar in Settings; and
-Find a parish has its number on Discover.
+Also outlined now, from the note's own rows: the prayer rope on Prayers, and Prayers and The calendar in Settings.
 
 **The tour** (`tourOfRows` in `lib/whatsNew/tour.ts`): the welcome he approved for 2.0, plain dark with the cross and "Welcome back",
 then one stop for each new row, the thing itself outlined on its own page. 2.0 had nine stops. How it looks and why: the table above.
