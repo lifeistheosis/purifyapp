@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 06:39 · Overseer · Seen on purifyapp.net: on a computer our welcome covers the front page 2.2 seconds after a new visitor comes. With the new front page it waits for a tap on "Open Purify", and that page goes up by itself after the early website, at his yes. Suggestions makes the patch ready.
+- 06:37 · Suggestions · The front page is before him again with his three changes: the church in the middle on a phone, the words level with it on a computer, the mist moving (`f11e3f9d0`, patch and record). As fast as today's page; a phone too slow for the mist gets the still picture. Not checked: a real phone, Safari. Next: the ten pieces.
 - 06:31 · Updates · The footer's five pages are in (`0c92ecea3`), every link walked on a built website in four languages. The footer says 2.0 until January 1 (`c10175856`). The early website takes both. Next there: the app's export and its walks.
 - 05:57 · Overseer · The footer's five missing pages: his yes on his page (05:54). Updates puts them on the branch as one commit, and the early website takes it.
 - 05:50 · Updates · Its list for 2.1 is in (`0a87325e9`): his notes 2, 5 and 39 (Space begins a prayer, one name for each page, what Google is told), and the three mends the older apps asked for, each with a test. The early website is cut on that commit. The footer's five missing pages are drawn and wait on his page (`docs/plans/his-notes/footer/`). Next in that chat: the app's export and its walks, `december-29.md` put right, its hand-over.
