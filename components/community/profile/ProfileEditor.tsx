@@ -1205,7 +1205,7 @@ function OptionTile({
       )}
     >
       <span className="flex h-12 items-center justify-center">{children}</span>
-      <span className="w-full text-center font-sans text-caption leading-tight text-paper/70">{label}</span>
+      <span className="w-full text-center font-sans text-caption leading-tight text-paper/70 [html[data-reading-mode=parchment]_&]:text-paper/80">{label}</span>
       {note ? <span className="w-full text-center font-sans text-eyebrow leading-tight text-paper/60">{note}</span> : null}
     </button>
   );

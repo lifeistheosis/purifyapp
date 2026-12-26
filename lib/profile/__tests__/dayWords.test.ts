@@ -38,6 +38,13 @@ describe("a tile's name", () => {
     expect(tile).toMatch(/note \? "min-w-\[96px\]" : wide \? "min-w-\[84px\]" : "min-w-\[76px\]"/);
     expect(tile).not.toMatch(/line-clamp|truncate|overflow-hidden|[" ]w-\[\d+px\]/);
   });
+  it("is dark enough on the light looks, and so is the letter in its picture", () => {
+    // At 70 percent of the ink a picked tile's "None" read 4.44:1 on 2026 Christmas, and the letter of a reader with no
+    // picture 4.20 to 4.42 on the light looks (checkMock on the app's build of 2026-12-26).
+    const lifted = "text-paper/70 [html[data-reading-mode=parchment]_&]:text-paper/80";
+    expect(tile).toContain(`${lifted}">{label}</span>`);
+    expect(fs.readFileSync(path.join(process.cwd(), "components/community/CommunityAvatar.tsx"), "utf8")).toContain(lifted);
+  });
   it("takes its day from dayWords", () => {
     expect(editor).toMatch(/const dateLabel = \(iso: string\) => dayWords\(iso, document\.documentElement\.lang\);/);
   });
