@@ -3,11 +3,8 @@ import Image from "next/image";
 import { DesktopInstallCTA } from "@/components/pwa/DesktopInstallCTA";
 import { AppNav } from "@/components/nav/AppNav";
 import { Footer } from "@/components/layout/Footer";
-import { HeroChristIcon } from "@/components/marketing/HeroChristIcon";
-import { WhatsNewChip } from "@/components/marketing/WhatsNewChip";
+import { FrontOpening } from "@/components/marketing/front/FrontOpening";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
-import { latestPatch } from "@/lib/changelog";
-import { toldVersion } from "@/lib/whatsNew/opens";
 import { MadeOfStrip } from "@/components/marketing/MadeOfStrip";
 import { AppsSection } from "@/components/marketing/AppsSection";
 import { PhoneHome } from "@/components/marketing/phoneHome/PhoneHome";
@@ -246,85 +243,13 @@ export default async function Home() {
  {/* The website's one bar, the same on every page (his word, 2026-12-02; components/nav/AppNav.tsx). */}
  <AppNav />
  <main className="flex-1">
- {/* PHONE (under 768px): its own front page, one story read top to
+ {/* The first screen, the same on a phone and on a computer: one great picture, one line, one
+     button, and the day under them (2.1). */}
+ <FrontOpening messages={m} locale={locale} />
+
+ {/* PHONE (under 768px): its own front page after that, one story read top to
  bottom, with nothing snapping (1.8). Hidden from 768px. */}
  <PhoneHome ratings={proof.ratings} reviews={proof.reviews} />
-
- {/* HERO. Black-and-white surface (the older blue twilight was
- swapped out for a pure dark register on the v6.1.1 polish);
- the right column now holds a still typographic accent rather
- than a phone-shaped card. */}
- <section className={`${sectionBase} ${desktopOnly} relative overflow-hidden`}>
- {/* The hero's own ground. */}
- <div
- aria-hidden
- className="lm-hero pointer-events-none absolute inset-0 hidden md:block"
- style={{
- background: [
- // Soft white halo behind the heading, quiet, candle-like.
- "radial-gradient(ellipse 75% 60% at 25% 30%, rgba(255, 255, 255, 0.05) 0%, transparent 65%)",
- // A second, fainter halo near the right column.
- "radial-gradient(ellipse 55% 45% at 80% 70%, rgba(255, 255, 255, 0.03) 0%, transparent 70%)",
- // Pure dark base, true black at the corners settling into night.
- "linear-gradient(180deg, #050505 0%, #0a0a0c 55%, #121214 100%)",
- ].join(", "),
- }}
- />
- {/* Off-canvas cross. Bled off the right edge of the viewport and
- layered behind the copy; clipped by the section's overflow-hidden.
- It used to appear only from xl (1280px), so an iPad, landscape or
- portrait, never showed it (reported 2026-09-27). From md it is
- smaller and further off the edge, and faint where it sits behind
- the heading; from xl it is the full piece, as before. Phones keep
- the plain hero. */}
- <div className="hidden md:block absolute top-1/2 right-0 -translate-y-1/2 translate-x-[30%] opacity-35 lg:translate-x-[12%] lg:opacity-70 xl:-translate-x-[4%] xl:opacity-100 pointer-events-none">
- <HeroChristIcon />
- </div>
- <div className="mx-auto max-w-[1240px] w-full relative z-10">
- <div className="text-paper max-w-[620px]">
- {/* The release chip is for returning readers. */}
- <div className="hidden md:block">
- <WhatsNewChip version={toldVersion()} tagline={latestPatch()?.title ?? "What's new"} />
- </div>
- {/* The page's one <h1> is the phone's (PhoneHero), the page a search engine reads: this document holds both, and
-     the same heading stood in it twice (his note 39). Here it is a heading to a screen reader, and looks as it did. */}
- <div
- role="heading"
- aria-level={1}
- data-hero-heading=""
- style={{ animationDelay: "240ms", fontFamily: "var(--font-heading)" }}
- className="hero-copy-in text-heading md:text-display-sm lg:text-display font-bold leading-[1.05] tracking-[-0.025em]"
- >
- {t(m, "home.heroH1")}
- </div>
- <p
- style={{ animationDelay: "340ms" }}
- className="hero-copy-in font-sans text-ui md:text-ui text-paper/85 mt-6 max-w-[520px]"
- >
- {t(m, "home.heroSubtitle")}
- </p>
- {/* "See today" goes through `trailing` rather than sitting here as a
- sibling. The CTA is a column, button over install line, so a sibling in
- a centered row was centered against both and sat below the middle of
- the button. Passed in, it shares a row with the button alone. */}
- <div style={{ animationDelay: "440ms" }} className="hero-copy-in mt-10 hidden md:block">
- <DesktopInstallCTA
- variant="inverse"
- trailing={
- <Link
- href="/calendar"
- className="font-sans text-ui font-medium text-paper/80 hover:text-paper transition-colors"
- >
- {t(m, "home.seeToday")}
- </Link>
- }
- >
- {t(m, "nav.openPurify")}
- </DesktopInstallCTA>
- </div>
- </div>
- </div>
- </section>
 
  {/* FEATURES */}
  <section className={`${sectionBase} ${desktopOnly} md:bg-night`}>

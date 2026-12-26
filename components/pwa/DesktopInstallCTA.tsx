@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { askToOpen } from "@/lib/onboarding/openPurify";
 import { isDesktopApp } from "@/lib/desktop/bridge";
 import { WINDOWS_DOWNLOAD, isWindowsComputer } from "@/lib/desktop/download";
 import { isNativeClient } from "@/lib/platform/native";
@@ -21,7 +22,8 @@ type Variant = "primary" | "secondary" | "tertiary" | "ghost" | "inverse";
  * then fired a browser install prompt or opened an explainer modal. The plain
  * link into the product existed only in a branch a new visitor never reached,
  * so the button that said "Open Purify" did not open Purify. Now the link is
- * unconditional.
+ * unconditional. For a new visitor on a computer the welcome comes up at the
+ * tap (2.1, lib/onboarding/openPurify.ts), and it ends inside Purify too.
  *
  * The second line was "Download Purify", which installed the website as an
  * app and read as a download of something else. On 2026-09-27 the owner asked
@@ -36,6 +38,7 @@ export function DesktopInstallCTA({
   variant = "inverse",
   className,
   offerInstall = true,
+  downloadBeside = false,
   trailing,
 }: {
   /** The localized "Open Purify" label, threaded in from the page. */
@@ -49,6 +52,12 @@ export function DesktopInstallCTA({
    * false.
    */
   offerInstall?: boolean;
+  /**
+   * The download as a dark button in the button's own row, instead of a quiet
+   * line under it: on the front page the two stand on the picture, where the
+   * sky is too light for a thin line (2.1).
+   */
+  downloadBeside?: boolean;
   /**
    * A quieter action that belongs beside the button, such as the hero's "See
    * today". It is passed in rather than placed next to this component so it
@@ -79,6 +88,10 @@ export function DesktopInstallCTA({
     <span className="inline-grid grid-cols-1 justify-items-start gap-y-3 sm:grid-cols-[auto_auto] sm:items-center sm:gap-x-4 sm:gap-y-2">
       <Link
         href="/prayers/today"
+        onClick={(e) => {
+          // A tap that opens a new tab or a new window is the link's own.
+          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && askToOpen()) e.preventDefault();
+        }}
         className={cn(
           "font-sans text-ui leading-none font-medium whitespace-nowrap inline-flex items-center justify-center rounded-pill transition-[background-color,color,box-shadow,transform,translate,scale] motion-reduce:transition-none duration-200 ease-out cursor-pointer",
           variant === "inverse"
@@ -95,7 +108,12 @@ export function DesktopInstallCTA({
       {onWindows && (
         <a
           href={WINDOWS_DOWNLOAD.url}
-          className="justify-self-center font-sans text-caption text-paper/55 underline decoration-paper/25 underline-offset-4 transition-colors hover:text-paper/85 hover:decoration-paper/50 sm:col-start-1 sm:row-start-2"
+          className={cn(
+            "font-sans transition-colors",
+            downloadBeside
+              ? "inline-flex items-center justify-center whitespace-nowrap rounded-pill bg-night px-8 py-4 text-ui font-medium leading-none text-paper ring-1 ring-inset ring-paper/25 hover:bg-night/85 max-xl:[&:lang(ka)]:px-5 sm:col-start-2 sm:row-start-1"
+              : "justify-self-center text-caption text-paper/55 underline decoration-paper/25 underline-offset-4 hover:text-paper/85 hover:decoration-paper/50 sm:col-start-1 sm:row-start-2",
+          )}
         >
           {t("home.downloadWindows")}
         </a>

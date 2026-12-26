@@ -14,21 +14,13 @@ const read = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8");
 const PAGE = read("app/page.tsx");
 
 describe("the front page's one heading", () => {
-  it("is the phone's, the page Google reads: the document holds one <h1>", () => {
-    const parts = ["components/marketing", "components/marketing/phoneHome"].flatMap((dir) =>
+  it("is the opening's, the same on a phone and on a computer: the document holds one <h1>", () => {
+    const parts = ["components/marketing", "components/marketing/front", "components/marketing/phoneHome"].flatMap((dir) =>
       readdirSync(join(process.cwd(), dir)).filter((f) => f.endsWith(".tsx")).map((f) => `${dir}/${f}`),
     );
     const opens = ["app/page.tsx", ...parts].filter((f) => /<h1[\s>]/.test(read(f).replace(/\{\/\*[\s\S]*?\*\/\}/g, "")));
-    expect(opens).toEqual(["components/marketing/phoneHome/PhoneHero.tsx"]);
-  });
-
-  it("is still the computer's to a screen reader, and to the eye", () => {
-    const hero = PAGE.slice(PAGE.indexOf('role="heading"') - 20, PAGE.indexOf('t(m, "home.heroH1")'));
-    expect(hero).toMatch(/aria-level=\{1\}/);
-    // What every <h1> takes from the stylesheet, and this no longer does by itself.
-    expect(hero).toMatch(/fontFamily: "var\(--font-heading\)"/);
-    expect(hero).toMatch(/\bfont-bold\b/);
-    expect(read("app/globals.css").match(/main > section :is\(h1, \[data-hero-heading\]\)/g)).toHaveLength(2);
+    expect(opens).toEqual(["components/marketing/front/FrontTitle.tsx"]);
+    expect(PAGE).not.toMatch(/role="heading"/);
   });
 });
 

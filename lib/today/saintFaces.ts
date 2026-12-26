@@ -1,4 +1,5 @@
 import { avifFor, plainPictureUrl, streamedUrl } from "@/lib/media/streamed";
+import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import type { Gaze, QuoteFace } from "@/lib/share/verseCard";
 
 /**
@@ -103,11 +104,17 @@ export function saintPicture(saint: { slug: string; iconUrl?: string } | null | 
   const focusY = SAINT_FACES[saint.slug];
   if (focusY !== undefined) {
     const src = streamedUrl(coverFile(saint.slug), native);
-    return { kind: "cover", src, avif: avifFor(src), fallback: saint.iconUrl ?? null, focusY };
+    return { kind: "cover", src, avif: avifFor(src, native || IS_STATIC_EXPORT), fallback: saint.iconUrl ?? null, focusY };
   }
   if (saint.iconUrl) return { kind: "icon", src: saint.iconUrl, focusY: ICON_FOCUS };
   return null;
 }
+
+/**
+ * A picture at the width a small circle shows it at, from the website's own optimizer: St Athanasius's portrait is
+ * 75 KB whole and 25 KB so (2.1, the front page). For the website's own pages alone: the apps have no optimizer.
+ */
+export const smallPicture = (file: string, width: 128 | 256 | 384) => `/_next/image?url=${encodeURIComponent(file)}&w=${width}&q=75`;
 
 /**
  * Where his face is on each cover, and the way he looks, for his picture
@@ -327,6 +334,26 @@ export function centredFace(
   const y = Math.min(fy * tall * zoom - fy, Math.max(1 - fy - tall * (1 - fy) * zoom, 0.5 - fy));
   // Rounded toward safety: the zoom up and the moves toward nothing, so no edge comes inside the frame.
   return { zoom: Math.ceil(zoom * 1000) / 1000, x: Math.trunc(x * 1e4) / 1e4, y: Math.trunc(y * 1e4) / 1e4 };
+}
+
+/**
+ * The same as a style for the picture. It stands at its own height, past its frame, and is moved in whole: cut to the
+ * frame's square first, its top came down into the frame with it, and a sliver of the plate showed over St Athanasius
+ * (found on the front page's row, 2026-12-26).
+ */
+export function centredStyle(
+  [fx, fy]: readonly [number, number],
+  tall: number,
+  { zoom, x, y }: { zoom: number; x: number; y: number },
+): { height: string; maxHeight: "none"; transformOrigin: "0 0"; transform: string } {
+  const share = (n: number) => `${+(n * 100).toFixed(2)}%`;
+  return {
+    height: share(tall),
+    maxHeight: "none",
+    transformOrigin: "0 0",
+    // A move down is a share of the picture's own height.
+    transform: `translate(${share(fx + x - fx * zoom)}, ${share((fy + y) / tall - fy * zoom)}) scale(${zoom})`,
+  };
 }
 
 /**

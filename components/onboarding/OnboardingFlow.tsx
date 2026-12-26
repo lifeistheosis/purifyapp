@@ -153,15 +153,20 @@ export function OnboardingFlow({
   onDone,
   startAt = "welcome",
   catechismAvailable = false,
+  tapped = false,
 }: {
   /** Fires once the overlay has faded: the Day 1 step when the reader
    *  reached the handoff (with the roads on, the first step of their week),
-   *  null when they skipped or left for another page. */
-  onDone: (dayOne: { key: DayOneKey | string; href: string } | null) => void;
+   *  null when they skipped or left for another page, `elsewhere` when it was
+   *  the second and they are on their way there. */
+  onDone: (dayOne: { key: DayOneKey | string; href: string } | null, elsewhere?: boolean) => void;
   /** "level" when the reader is already signed in (a resumed sign-in or a brand-new account). */
   startAt?: OnboardingStart;
   /** One optional line on the account step, shown only while the bank has questions. */
   catechismAvailable?: boolean;
+  /** It came up at a tap (lib/onboarding/openPurify.ts), so the keyboard and a screen reader go on in here: what was
+   *  tapped is under it now. */
+  tapped?: boolean;
 }) {
   const { t } = useTranslate();
   const router = useRouter();
@@ -273,6 +278,9 @@ export function OnboardingFlow({
     lockBodyScroll();
     return unlockBodyScroll;
   }, []);
+  useEffect(() => {
+    if (tapped) scroller.current?.focus({ preventScroll: true });
+  }, [tapped]);
 
   // The counts (lib/onboarding/count.ts): a new run as the overlay opens, then
   // each screen once as it is reached. Declared before the screen's count, so
@@ -551,7 +559,7 @@ export function OnboardingFlow({
   }
 
   const finish = useCallback(
-    (reached: boolean) => {
+    (reached: boolean, elsewhere = false) => {
       markOnboarded({ again: returning });
       clearResumeStage();
       clearReminderWish();
@@ -582,7 +590,7 @@ export function OnboardingFlow({
       setExiting(true);
       // A skip ends the onboarding without the slate: ready ahead here too.
       startReadyAhead();
-      window.setTimeout(() => onDone(reached ? dayOne : null), 420);
+      window.setTimeout(() => onDone(reached ? dayOne : null, elsewhere), 420);
     },
     [onDone, dayOne, returning, level, intent, route, step],
   );
@@ -653,7 +661,7 @@ export function OnboardingFlow({
     setResumeStage("reminders");
     setExiting(true);
     window.setTimeout(() => {
-      onDone(null);
+      onDone(null, true);
       router.push("/signin?next=/");
     }, 420);
   }
@@ -708,7 +716,8 @@ export function OnboardingFlow({
       role="dialog"
       aria-modal="true"
       aria-label={returning ? t("onboard.returning.title") : t("onboard.welcome.eyebrow")}
-      className={`lm-hero fixed inset-0 z-[100] flex flex-col overflow-y-auto [overflow-anchor:none] text-paper safe-pb-edge ${exiting ? "ob-exit" : ""}`}
+      tabIndex={tapped ? -1 : undefined}
+      className={`lm-hero fixed inset-0 z-[100] flex flex-col overflow-y-auto [overflow-anchor:none] text-paper outline-none safe-pb-edge ${exiting ? "ob-exit" : ""}`}
       style={{
         background:
           "radial-gradient(120% 55% at 50% 0%, rgba(255,255,255,0.05) 0%, transparent 55%), #101013",
@@ -806,7 +815,7 @@ export function OnboardingFlow({
                 {t("catechism.onboardLine")}{" "}
                 <Link
                   href="/catechism"
-                  onClick={() => finish(false)}
+                  onClick={() => finish(false, true)}
                   className="text-paper/80 underline decoration-paper/30 underline-offset-2 hover:decoration-paper"
                 >
                   {t("catechism.onboardLink")}

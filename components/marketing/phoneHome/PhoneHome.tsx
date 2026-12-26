@@ -1,6 +1,6 @@
 import type { AppReview, StoreRatings } from "@/lib/marketing/storeRatings";
+import { PhoneApp } from "./PhoneApp";
 import { PhoneClosing } from "./PhoneClosing";
-import { PhoneHero } from "./PhoneHero";
 import { PhonePillars } from "./PhonePillars";
 import { ReviewRow } from "./ReviewRow";
 
@@ -13,6 +13,9 @@ import { ReviewRow } from "./ReviewRow";
  * before, and it was badly optimized to look more simplified. So we might as
  * well just remake the whole thing just for the mobile web version." Then:
  * "I'm only talking about the front page."
+ *
+ * Since 2.1 its first screen is the one every width shares (components/marketing/front/FrontOpening.tsx), and this is
+ * what follows it on a phone.
  *
  * What changed from the September page, and why:
  *
@@ -40,7 +43,7 @@ import { ReviewRow } from "./ReviewRow";
 export function PhoneHome({ ratings, reviews }: { ratings: StoreRatings; reviews: readonly AppReview[] }) {
   return (
     <div className="md:hidden">
-      <PhoneHero />
+      <PhoneApp />
       <PhonePillars />
       <ReviewRow ratings={ratings} reviews={reviews} />
       <PhoneClosing />

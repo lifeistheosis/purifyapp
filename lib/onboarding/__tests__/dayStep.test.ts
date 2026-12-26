@@ -232,7 +232,7 @@ describe("where the day is read", () => {
     expect(hook).toContain('import { churchDayOf } from "@/lib/calendar/useChurchDay";');
     expect(hook).toContain("const day = churchDayOf(churchDay, style, order);");
     expect(hook).not.toMatch(/commemorationsOn|dayReadings|shiftForStyle/);
-    expect(flat("lib/calendar/useChurchDay.ts")).toContain('export function churchDayOf(today: Date, style: CalStyle, order: CourseOrder = "slavic"): ChurchDay {');
+    expect(flat("lib/calendar/churchDay.ts")).toContain('export function churchDayOf(today: Date, style: CalStyle, order: CourseOrder = "slavic"): ChurchDay {');
   });
 
   it("the card opens the first of the day's readings and starts their walk at the tap, before the page opens", () => {

@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from "react";
 
 import { cn } from "@/lib/cn";
-import { ICON_FOCUS, centredFace, faceShift, iconPoint, type SaintPicture } from "@/lib/today/saintFaces";
+import { ICON_FOCUS, centredFace, centredStyle, faceShift, iconPoint, smallPicture, type SaintPicture } from "@/lib/today/saintFaces";
 import { useArrivingImage } from "@/lib/ui/useArrivingImage";
 
 /**
@@ -35,6 +35,8 @@ export function SaintFace({
   zoom = 1,
   across,
   centred,
+  lazy = false,
+  width,
   className,
 }: {
   picture: SaintPicture;
@@ -46,6 +48,10 @@ export function SaintFace({
    * or for an icon the point it was found at by eye (iconPoint). Left out, the frame is cut as before.
    */
   centred?: { cover: readonly [number, number] | null };
+  /** Asked for only once it is near the screen, and after what the page opens on. */
+  lazy?: boolean;
+  /** The width it is asked for at, for a small circle on a page of the website's own (smallPicture). Left out, it comes whole. */
+  width?: 128 | 256 | 384;
   className?: string;
 }) {
   const sources = picture.kind === "cover" && picture.fallback ? [picture.src, picture.fallback] : [picture.src];
@@ -53,7 +59,7 @@ export function SaintFace({
   const [jpegOnly, setJpegOnly] = useState(false);
   const src = sources[at];
   const cover = picture.kind === "cover" && at === 0;
-  const avif = cover && !jpegOnly ? picture.avif : null;
+  const avif = cover && !jpegOnly && !width ? picture.avif : null;
   // The element is new for each source and for the JPEG after its AVIF (its key).
   const key = src ? (avif ? src : `${src}#jpeg`) : null;
   const failed = (img: HTMLImageElement) => {
@@ -69,11 +75,7 @@ export function SaintFace({
   const fx = cover && across !== undefined ? across : null;
   const point = centred ? (cover ? centred.cover : iconPoint(src)) : null;
   const centre = point ? centredFace(point, tall) : null;
-  const style: CSSProperties = centre && point ? {
-    objectPosition: `50% ${+(point[1] * 100).toFixed(2)}%`,
-    transform: `translate(${+(centre.x * 100).toFixed(2)}%, ${+(centre.y * 100).toFixed(2)}%) scale(${centre.zoom})`,
-    transformOrigin: `${+(point[0] * 100).toFixed(2)}% ${+(point[1] * 100).toFixed(2)}%`,
-  } : {
+  const style: CSSProperties = centre && point ? centredStyle(point, tall, centre) : {
     objectPosition: `50% ${focusY}%`,
     ...(zoom === 1
       ? {}
@@ -90,9 +92,10 @@ export function SaintFace({
       <img
         key={key ?? undefined}
         ref={ref}
-        src={src}
+        src={width ? smallPicture(src, width) : src}
         alt=""
         aria-hidden
+        loading={lazy ? "lazy" : undefined}
         decoding="async"
         onLoad={(e) => {
           // A picture that comes back at a pixel is no picture.

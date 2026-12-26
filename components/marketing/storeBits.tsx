@@ -124,12 +124,15 @@ export function StoreRating({
 export function PhoneStoreAsk({
   className,
   rating = true,
+  other = true,
   ratings,
   starTone,
   align = "start",
 }: {
   className?: string;
   rating?: boolean;
+  /** The store the visitor is not on, as a quiet line under the button. Left out where the page has it further down. */
+  other?: boolean;
   /** The numbers the page was handed; the committed defaults without them. */
   ratings?: StoreRatings;
   starTone?: StarTone;
@@ -150,7 +153,7 @@ export function PhoneStoreAsk({
               className={cn("mt-4", center && "justify-center")}
             />
           ) : null}
-          <OtherStoreLink store={store === "googlePlay" ? "appStore" : "googlePlay"} className={rating ? "mt-1" : "mt-3"} />
+          {other ? <OtherStoreLink store={store === "googlePlay" ? "appStore" : "googlePlay"} className={rating ? "mt-1" : "mt-3"} /> : null}
         </div>
       ))}
       <div data-store-pick="none" className="grid-cols-[repeat(auto-fit,minmax(10.25rem,1fr))] gap-2.5">

@@ -96,7 +96,7 @@ describe("the head an app's page carries", () => {
       m[2] ? "(retired)" : [...m[1].matchAll(/"([^"]+)"/g)].map((part) => part[1]).join("/"),
     );
     expect(entries.slice(0, 3)).toEqual(["app/api", "app/(app)/campaigns/[id]", "app/(app)/florilegium/[id]"]);
-    expect(entries.slice(-23, -18)).toEqual([
+    expect(entries.slice(-24, -19)).toEqual([
       "app/opengraph-image.png",
       "app/opengraph-image.alt.txt",
       "app/sitemap.ts",
@@ -108,7 +108,7 @@ describe("the head an app's page carries", () => {
     // recordings with the list that can pull one, the read-aloud covers, and
     // History's pictures; in 1.8 the Bible read aloud; and in 1.9 the shop's
     // product photos (the full optimize) and the Bibles a reader downloads.
-    expect(entries.slice(-18, -11)).toEqual([
+    expect(entries.slice(-19, -12)).toEqual([
       "public/kitchen-photos",
       "public/audio/chants",
       "public/covers",
@@ -134,8 +134,9 @@ describe("the head an app's page carries", () => {
     // until the apps carried the journey with 2.1 (docs/plans/v2.1/SCOPE.md, B1),
     // so their two slots stand retired too (lib/history/journey.ts); and in 2.1
     // an email's /go/ link, a redirect on the website that the apps claim and
-    // open themselves (lib/links/go.ts, lib/native/appLinks.ts).
-    expect(entries.slice(-11)).toEqual([
+    // open themselves (lib/links/go.ts, lib/native/appLinks.ts); and the
+    // picture the website's front page opens on (components/marketing/front/).
+    expect(entries.slice(-12)).toEqual([
       "app/(app)/p",
       "instrumentation.ts",
       "app/audio",
@@ -147,8 +148,9 @@ describe("the head an app's page carries", () => {
       "(retired)",
       "(retired)",
       "app/go",
+      "public/front",
     ]);
-    for (const entry of entries.slice(-23).filter((e) => e !== "(retired)")) {
+    for (const entry of entries.slice(-24).filter((e) => e !== "(retired)")) {
       expect(fs.existsSync(path.join(ROOT, entry)), `${entry} is set aside by the build and is not there`).toBe(true);
     }
   });

@@ -269,6 +269,10 @@ const STASH_PATHS = [
   // and open the page themselves (lib/native/appLinks.ts). Appended, for the
   // slot-index reason above.
   ["app", "go"],
+  // The picture the website's front page opens on (2.1,
+  // components/marketing/front/): the apps open on Today and never show it.
+  // Appended, for the slot-index reason above.
+  ["public", "front"],
 ];
 
 // Setting them aside, putting them back, and what a stopped build left

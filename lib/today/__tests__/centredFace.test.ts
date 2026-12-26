@@ -2,7 +2,7 @@
 // drawing: St John's and St Paul's heads stood cut at the frame's top).
 import { describe, expect, it } from "vitest";
 
-import { COVER_FACES, centredFace, iconPoint } from "@/lib/today/saintFaces";
+import { COVER_FACES, centredFace, centredStyle, iconPoint } from "@/lib/today/saintFaces";
 
 /** Where the face lands in the frame, and where the picture's edges land, for a cut and a point. */
 function landing(point: readonly [number, number], tall: number) {
@@ -38,6 +38,21 @@ describe("a face brought to the middle of its frame", () => {
       expect(l.right).toBeGreaterThanOrEqual(1 - 1e-6);
       expect(l.top).toBeLessThanOrEqual(1e-6);
       expect(l.bottom).toBeGreaterThanOrEqual(1 - 1e-6);
+    }
+  });
+
+  it("as a style, the picture itself covers the frame and stands where it was measured", () => {
+    for (const [x, y] of [...Object.values(COVER_FACES).map(([a, b]) => [a, b] as const), [0.5, 0.5] as const, [0.1, 0.1] as const]) {
+      const l = landing([x, y], 1.25);
+      const style = centredStyle([x, y], 1.25, l.c);
+      const [dx, dy, zoom] = /^translate\((-?[\d.]+)%, (-?[\d.]+)%\) scale\(([\d.]+)\)$/.exec(style.transform)!.slice(1).map(Number);
+      // From the picture's own corner, its width the frame's and its height its own.
+      const tall = parseFloat(style.height) / 100;
+      const [left, top] = [dx / 100, (dy / 100) * tall];
+      expect(left).toBeCloseTo(l.left, 3);
+      expect(top).toBeCloseTo(l.top, 3);
+      expect(left + zoom).toBeCloseTo(l.right, 3);
+      expect(top + tall * zoom).toBeCloseTo(l.bottom, 3);
     }
   });
 
