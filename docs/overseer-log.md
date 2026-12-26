@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 02:18 · Overseer editor · On his page at his yes: the wide panel, the goals filled, and each ask in one short sentence, the rest under "More" (9b446d6db). His word: "extremely simplified. No long text ... Probably one sentence." Passed to the seven chats at work. Being drawn: the week's window turned by the wheel, and his answers as a stack of cards.
 - 02:10 · Suggestions · Done: four designs of the website's front page wait for his letter (C on a phone, B on a computer recommended), and the light is out of the first steps and of Pray Together (09a019256). Archived. From it: which lights still stand in the app itself (the Verse of the Day, the Remember card, the speaker's band, the Plus button), to be asked of him once, after 2.1; and the calendar's fast on January 5 and 6.
 - 02:12 · Overseer · Started: Suggestions (notes 32, then 54) and Admin (notes 6, then 8), each drawings alone.
 - 02:13 · Overseer · Seen in the code: on January 5, 2027, the Eve of Theophany, our calendar says "No fast", and on January 6, a Wednesday, "Wednesday fast". The OCA's list keeps the Eve as a strict fast. It waited in `docs/editorial/fasting-rule-matrix.md` for a priest. The apps carry their own calendar, so it has to be in the build of December 29. A fresh Theology chat makes one page of questions for his priest, and the mend as a patch: nothing lands without his yes.
