@@ -2,7 +2,7 @@
 
 **His words.** December 26, 04:42 UTC, a Maybe to the gift's email: "that is actually our old animation of the box and font. lets redesign that animation". December 25: "sending a gift to them in terms of the premium, I wanted to actually show something visually ... I also want to test that out and make sure that system's fully set up and whatever they see actually looks good."
 
-**Where it stands:** drawn, and working in the built Android app, for his yes on his page (`gift-email`). It is a patch. None of it is in 2.1, on the website or in a store. No email was sent and no gift was made on a real account. At his yes it is built after December 29 together with the email, whose words want his typed yes besides (`../gift-email/README.md`).
+**Where it stands:** drawn, and working in the built Android app. **He said yes on December 26, at 07:55 UTC,** typed in the Overseer's chat, to it and to the email's words: "yes to the gift email". It is a patch. None of it is in 2.1, on the website or in a store. No email was sent and no gift was made on a real account. It is built after December 29, together with the email (`../gift-email/README.md`).
 
 - `opening.webp`: it moving. The email, the box, the opening, the card, and again. Filmed from the built app at 30 frames a second, so that any phone plays it in time; the app itself draws it at the screen's own rate, 60 on most phones.
 - `strip.png`: the opening in seven stills.

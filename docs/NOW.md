@@ -39,7 +39,7 @@ What waits on him stands on his page; the last column is the rest.
 | Commentaries | Rests (`docs/handoffs/commentaries.md`). Next, December 30: a chapter's end, then the Reading Room | |
 | Shop | Rests (`docs/handoffs/shop.md`). Next, December 30: the front page, his yes is in | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
-| Admin | Rests (`docs/handoffs/admin.md`): the gift's box is on his page. Next, December 30: Traffic on a phone, then what has his yes | |
+| Admin | Rests (`docs/handoffs/admin.md`). Next, December 30: Traffic on a phone, then what has his yes, the gift's box and email among them | |
 | Suggestions | The front page, its first words changing by turns; at his yes it goes up after the early website. Then the profile's ten pieces (session_01VuYTwZpRk5QvhGYyMMTiWz). Next: note 21 | |
 | Company | Quiet; its chat holds private notes | |
 

@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 07:55 · Ven · Typed here: "yes to the gift email". To the gift's box and the email's words, asked together. Built on December 30, with Admin; no email goes until he sends a gift himself.
 - 07:51 · Admin · The gift's box is drawn again and before him, moving, with its email (`30d58968b`, `docs/plans/v2.1/gift-box/`): a plain dark box tied with a red cord, where a reliquary with the Cross stood. Tried in the built Android app and on the built website; not on a real phone or an iPhone. A patch for after December 29. The email's words still want his typed yes here. That chat ends.
 - 07:02 · Overseer · Theology's next chat is begun for the papacy study (session_01VuYTwbcVCg4kb3geLN6a4z): plain and without heat, each claim with its source, as a patch, with one sheet for his priest before Sunday noon UTC. With the priest's word and his typed yes by December 28 it goes into 2.1.
 - 07:00 · Ven · Typed here: "fix the papacy study too".
