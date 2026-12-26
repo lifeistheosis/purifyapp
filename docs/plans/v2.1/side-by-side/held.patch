@@ -334,7 +334,7 @@ index 00000000..c9dd2823
 +}
 diff --git a/data/side-by-side/the-pope.json b/data/side-by-side/the-pope.json
 new file mode 100644
-index 00000000..312ec620
+index 00000000..ab56dd7c
 --- /dev/null
 +++ b/data/side-by-side/the-pope.json
 @@ -0,0 +1,210 @@
@@ -415,7 +415,7 @@ index 00000000..312ec620
 +          "work": "",
 +          "place": "p. 102",
 +          "edition": "tr. McHugh and Callan (1923)",
-+          "scan": "https://archive.org/details/catechismofcounc0000cath/page/102/mode/1up"
++          "scan": "https://archive.org/details/catechismofcounc0000jose/page/102/mode/1up"
 +        }
 +      }
 +    },
@@ -548,6 +548,85 @@ index 00000000..312ec620
 +    "liturgy"
 +  ]
 +}
+diff --git a/lib/admin/screensSummary.ts b/lib/admin/screensSummary.ts
+index a753a441..76de5a51 100644
+--- a/lib/admin/screensSummary.ts
++++ b/lib/admin/screensSummary.ts
+@@ -87,6 +87,7 @@ export const SCREEN_NAMES: Record<ScreenKey, string> = {
+   "theology-topic": "A theology topic",
+   "theology-step": "A step of Theology's path",
+   "theology-reading": "A theology study, read part by part",
++  "side-by-side": "A question told by two Churches",
+   topics: "Topics",
+   topic: "A topic",
+   apologetics: "Apologetics",
+diff --git a/lib/analytics/screens.ts b/lib/analytics/screens.ts
+index 5b28a110..4ac66f72 100644
+--- a/lib/analytics/screens.ts
++++ b/lib/analytics/screens.ts
+@@ -76,6 +76,7 @@ export const SCREENS = [
+   "theology-topic",
+   "theology-step",
+   "theology-reading",
++  "side-by-side",
+   "topics",
+   "topic",
+   "apologetics",
+@@ -194,6 +195,8 @@ const RULES: readonly (readonly [string, ScreenKey])[] = [
+   ["/theology/*", "theology-topic"],
+   ["/theology/path/*", "theology-step"],
+   ["/theology/*/read", "theology-reading"],
++  // A question told by the Orthodox and by another Church, each in its own words (note 22).
++  ["/orthodox-and-catholic/*", "side-by-side"],
+   ["/topics", "topics"],
+   ["/topics/*", "topic"],
+   ["/apologetics", "apologetics"],
+diff --git a/lib/build/__tests__/rootFrame.test.ts b/lib/build/__tests__/rootFrame.test.ts
+index 278edd68..6aeb73f8 100644
+--- a/lib/build/__tests__/rootFrame.test.ts
++++ b/lib/build/__tests__/rootFrame.test.ts
+@@ -96,7 +96,7 @@ describe("the head an app's page carries", () => {
+       m[2] ? "(retired)" : [...m[1].matchAll(/"([^"]+)"/g)].map((part) => part[1]).join("/"),
+     );
+     expect(entries.slice(0, 3)).toEqual(["app/api", "app/(app)/campaigns/[id]", "app/(app)/florilegium/[id]"]);
+-    expect(entries.slice(-23, -18)).toEqual([
++    expect(entries.slice(-24, -19)).toEqual([
+       "app/opengraph-image.png",
+       "app/opengraph-image.alt.txt",
+       "app/sitemap.ts",
+@@ -108,7 +108,7 @@ describe("the head an app's page carries", () => {
+     // recordings with the list that can pull one, the read-aloud covers, and
+     // History's pictures; in 1.8 the Bible read aloud; and in 1.9 the shop's
+     // product photos (the full optimize) and the Bibles a reader downloads.
+-    expect(entries.slice(-18, -11)).toEqual([
++    expect(entries.slice(-19, -12)).toEqual([
+       "public/kitchen-photos",
+       "public/audio/chants",
+       "public/covers",
+@@ -134,8 +134,10 @@ describe("the head an app's page carries", () => {
+     // until the apps carried the journey with 2.1 (docs/plans/v2.1/SCOPE.md, B1),
+     // so their two slots stand retired too (lib/history/journey.ts); and in 2.1
+     // an email's /go/ link, a redirect on the website that the apps claim and
+-    // open themselves (lib/links/go.ts, lib/native/appLinks.ts).
+-    expect(entries.slice(-11)).toEqual([
++    // open themselves (lib/links/go.ts, lib/native/appLinks.ts); and the pages
++    // that tell a question by two Churches side by side, for whoever comes from
++    // a search (note 22, docs/plans/v2.1/side-by-side/).
++    expect(entries.slice(-12)).toEqual([
+       "app/(app)/p",
+       "instrumentation.ts",
+       "app/audio",
+@@ -147,8 +149,9 @@ describe("the head an app's page carries", () => {
+       "(retired)",
+       "(retired)",
+       "app/go",
++      "app/(app)/orthodox-and-catholic",
+     ]);
+-    for (const entry of entries.slice(-23).filter((e) => e !== "(retired)")) {
++    for (const entry of entries.slice(-24).filter((e) => e !== "(retired)")) {
+       expect(fs.existsSync(path.join(ROOT, entry)), `${entry} is set aside by the build and is not there`).toBe(true);
+     }
+   });
 diff --git a/lib/citations/cite.ts b/lib/citations/cite.ts
 index 29a81d73..1dcaccfc 100644
 --- a/lib/citations/cite.ts
