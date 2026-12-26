@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 03:07 · Overseer editor · His page, drawn and built, for his yes in that chat: the week's limit turned by the scroll wheel, his answers as a stack of cards that leave left, right or down, and his voice in a Maybe (`docs/plans/underseers/cards/`). Nothing on his page has changed. Not tried on his own computer or with a real microphone.
 - 03:02 · Overseer · The small push goes without the reload in place of "We hit a wall". I had written at 02:57 that the second check passed: that was before its last word, and wrong. The checker found that the reload still loses the page when the phone shows a signal and the site does not answer. The three other parts pass and are one commit now (`f966a58a3`), being built and tested again. The reload goes back to Updates for 2.1 (`docs/plans/v2.1/push-2026-12-26/`).
 - 02:57 · Overseer · The small push, second check (the built website): the calendar, the Bible and Traffic pass. The reload does not (03:02).
 - 02:56 · Shop · The front page drawn again: no glow, and every space one of six. On his page with before and after. Looked at by the Overseer on a phone, on a computer and on four other pages of the shop: good. Hands over and ends (`docs/handoffs/shop.md`). Nineteen of the shop's words are still English in the 20 other languages, live today: Saint Additions has the list.
