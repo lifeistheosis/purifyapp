@@ -1,5 +1,5 @@
 diff --git a/app/globals.css b/app/globals.css
-index 76ef2ad0..e4c5d722 100644
+index dc7640803..97965c2ff 100644
 --- a/app/globals.css
 +++ b/app/globals.css
 @@ -3529,7 +3529,7 @@ html.is-native body {
@@ -78,7 +78,7 @@ index 76ef2ad0..e4c5d722 100644
  html[data-reading-mode="black"] .lm-card,
  html[data-reading-mode="black"] .lm-violet {
   background: var(--color-night-soft) !important;
-@@ -15020,25 +15005,6 @@ html[data-look] .lm-hero {
+@@ -15014,25 +14999,6 @@ html[data-look] .lm-hero {
  html[data-look] .lm-hero[role="dialog"] {
   background: var(--color-night) !important;
  }
@@ -105,7 +105,7 @@ index 76ef2ad0..e4c5d722 100644
     cream; under a look each is the look's own paper, mixed from its tokens,
     so no cream is left on a pink, a lilac or a white page. */
 diff --git a/app/page.tsx b/app/page.tsx
-index 67039ce2..6deba87f 100644
+index 67039ce29..17a797323 100644
 --- a/app/page.tsx
 +++ b/app/page.tsx
 @@ -1,168 +1,25 @@
@@ -299,12 +299,13 @@ index 67039ce2..6deba87f 100644
   return (
   <>
   {/* This document is the front door's. Inside the apps the shell hands it
-@@ -246,174 +91,13 @@ export default async function Home() {
+@@ -245,175 +90,16 @@ export default async function Home() {
+  <main className="flex-1">
   {/* The first screen, the same on a phone and on a computer: one great picture, one line, one
       button, and the day under them (2.1). */}
++ <div>
   <FrontOpening messages={m} locale={locale} />
-+ <OpeningArrow />
- 
+-
 - {/* PHONE (under 768px): its own front page after that, one story read top to
 - bottom, with nothing snapping (1.8). Hidden from 768px. */}
 - <PhoneHome ratings={proof.ratings} reviews={proof.reviews} />
@@ -399,7 +400,8 @@ index 67039ce2..6deba87f 100644
 - {c.label}
 - </Link>
 - ))}
-- </div>
++ <OpeningArrow />
+  </div>
 - </div>
 - </section>
 -
@@ -448,7 +450,7 @@ index 67039ce2..6deba87f 100644
 -
 - {/* What we are made of */}
 - <MadeOfStrip className={desktopOnly} />
--
+ 
 - {/* FINAL CTA. */}
 - <section className={`${sectionBase} ${desktopOnly} bg-night`}>
 - <div className="mx-auto max-w-[1100px] w-full">
@@ -480,7 +482,7 @@ index 67039ce2..6deba87f 100644
   {/* PWA install prompt: web-only behavior, self-hides inside the app. */}
 diff --git a/components/marketing/AppsSection.tsx b/components/marketing/AppsSection.tsx
 deleted file mode 100644
-index b9180d2e..00000000
+index b9180d2ef..000000000
 --- a/components/marketing/AppsSection.tsx
 +++ /dev/null
 @@ -1,200 +0,0 @@
@@ -686,7 +688,7 @@ index b9180d2e..00000000
 -}
 diff --git a/components/marketing/HomeSectionScroller.tsx b/components/marketing/HomeSectionScroller.tsx
 deleted file mode 100644
-index 634ffcbe..00000000
+index 634ffcbeb..000000000
 --- a/components/marketing/HomeSectionScroller.tsx
 +++ /dev/null
 @@ -1,108 +0,0 @@
@@ -800,7 +802,7 @@ index 634ffcbe..00000000
 -}
 diff --git a/components/marketing/MadeOfStrip.tsx b/components/marketing/MadeOfStrip.tsx
 deleted file mode 100644
-index 26227ea3..00000000
+index 26227ea3e..000000000
 --- a/components/marketing/MadeOfStrip.tsx
 +++ /dev/null
 @@ -1,108 +0,0 @@
@@ -914,10 +916,10 @@ index 26227ea3..00000000
 -}
 diff --git a/components/marketing/front/OpeningArrow.tsx b/components/marketing/front/OpeningArrow.tsx
 new file mode 100644
-index 00000000..de8c2cf1
+index 000000000..856ff0206
 --- /dev/null
 +++ b/components/marketing/front/OpeningArrow.tsx
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,53 @@
 +"use client";
 +
 +import { useEffect, useState } from "react";
@@ -933,7 +935,8 @@ index 00000000..de8c2cf1
 + * The round arrow at the foot of the opening, on a tablet and a computer: there is more under it, and a press brings the
 + * first piece of that. It nudges downward while Purify's motion is on (the owner asked for the nudge back on 2026-10-01).
 + * It stands over the foot of the window, clear of the day (app/globals.css, .mist-hero-day), and goes once the visitor is
-+ * on their way: under the opening nothing snaps, and the page goes where the hand goes.
++ * on their way: under the opening nothing snaps, and the page goes where the hand goes. It keeps inside the box it shares
++ * with the opening (app/page.tsx), so a page that comes back half way down never shows it there.
 + */
 +export function OpeningArrow() {
 +  const { t } = useTranslate();
@@ -955,7 +958,7 @@ index 00000000..de8c2cf1
 +
 +  // Centred by the row it stands in, which a tap goes through: only the button takes one.
 +  return (
-+    <div className={cn("pointer-events-none fixed inset-x-0 bottom-8 z-40 hidden justify-center transition-[opacity,visibility] duration-300 motion-reduce:transition-none md:flex", gone && "invisible opacity-0")}>
++    <div className={cn("pointer-events-none sticky bottom-8 z-40 hidden h-0 items-end justify-center transition-[opacity,visibility] duration-300 motion-reduce:transition-none md:flex", gone && "invisible opacity-0")}>
 +      <button
 +        type="button"
 +        onClick={go}
@@ -972,7 +975,7 @@ index 00000000..de8c2cf1
 +}
 diff --git a/components/marketing/front/path/FrontPath.tsx b/components/marketing/front/path/FrontPath.tsx
 new file mode 100644
-index 00000000..8d0ee360
+index 000000000..8d0ee360d
 --- /dev/null
 +++ b/components/marketing/front/path/FrontPath.tsx
 @@ -0,0 +1,49 @@
@@ -1027,7 +1030,7 @@ index 00000000..8d0ee360
 +}
 diff --git a/components/marketing/front/path/PathApp.tsx b/components/marketing/front/path/PathApp.tsx
 new file mode 100644
-index 00000000..286cba15
+index 000000000..286cba15f
 --- /dev/null
 +++ b/components/marketing/front/path/PathApp.tsx
 @@ -0,0 +1,59 @@
@@ -1092,10 +1095,10 @@ index 00000000..286cba15
 +}
 diff --git a/components/marketing/front/path/PathClose.tsx b/components/marketing/front/path/PathClose.tsx
 new file mode 100644
-index 00000000..1bc320d7
+index 000000000..51149401c
 --- /dev/null
 +++ b/components/marketing/front/path/PathClose.tsx
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,62 @@
 +import Link from "next/link";
 +
 +import { DesktopInstallCTA } from "@/components/pwa/DesktopInstallCTA";
@@ -1105,6 +1108,7 @@ index 00000000..1bc320d7
 +import { PATH_COME, PATH_WORDS } from "@/lib/marketing/frontPath";
 +import { FRONT_VERSE } from "@/lib/marketing/frontVerse";
 +import { TRIM } from "../trim";
++import { PathLink } from "./bits";
 +import { LABEL } from "./look";
 +
 +/** How wide the picture stands, for the browser to choose its file by. */
@@ -1112,8 +1116,9 @@ index 00000000..1bc320d7
 +
 +/**
 + * The page's end, laid out as its beginning is: the words in the night at the left, and where the church stood far off in
-+ * the mist, its door, half open. One thing to do, the same on a phone, where the stores have had their place already. The
-+ * verse stands under it as the day stands under the opening.
++ * the mist, its door, half open. One thing to do, the same on a phone, where the stores have had their place already, and
++ * beside it, quiet, the way to a parish: whom these words call, they call to the Church. The verse stands under them as the
++ * day stands under the opening.
 + */
 +export function PathClose({ messages, long }: { messages: Messages; long: boolean }) {
 +  const come = `${t(messages, `bible.books.${PATH_COME.book}`)} ${PATH_COME.chapter}:${PATH_COME.from}`;
@@ -1138,10 +1143,12 @@ index 00000000..1bc320d7
 +            {PATH_WORDS.come}
 +          </h2>
 +          <p className={cn(LABEL, "mt-4")}>{come}</p>
-+          <div className="mt-6 md:mt-10">
++          {/* From 640 the button's own grid keeps a gap at its side: with ours it makes the same 1.5rem as on a phone. */}
++          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-5 sm:gap-x-2 md:mt-10">
 +            <DesktopInstallCTA variant="inverse" offerInstall={false}>
 +              {t(messages, "nav.openPurify")}
 +            </DesktopInstallCTA>
++            <PathLink href="/parishes">{t(messages, "parishes.title")}</PathLink>
 +          </div>
 +        </div>
 +      </div>
@@ -1156,7 +1163,7 @@ index 00000000..1bc320d7
 +}
 diff --git a/components/marketing/front/path/PathDiscover.tsx b/components/marketing/front/path/PathDiscover.tsx
 new file mode 100644
-index 00000000..4d8a1b73
+index 000000000..4d8a1b73b
 --- /dev/null
 +++ b/components/marketing/front/path/PathDiscover.tsx
 @@ -0,0 +1,170 @@
@@ -1332,7 +1339,7 @@ index 00000000..4d8a1b73
 +}
 diff --git a/components/marketing/front/path/PathLearn.tsx b/components/marketing/front/path/PathLearn.tsx
 new file mode 100644
-index 00000000..837c0ba2
+index 000000000..837c0ba21
 --- /dev/null
 +++ b/components/marketing/front/path/PathLearn.tsx
 @@ -0,0 +1,72 @@
@@ -1410,7 +1417,7 @@ index 00000000..837c0ba2
 +}
 diff --git a/components/marketing/front/path/PathPray.tsx b/components/marketing/front/path/PathPray.tsx
 new file mode 100644
-index 00000000..daa10564
+index 000000000..daa105644
 --- /dev/null
 +++ b/components/marketing/front/path/PathPray.tsx
 @@ -0,0 +1,125 @@
@@ -1541,10 +1548,10 @@ index 00000000..daa10564
 +}
 diff --git a/components/marketing/front/path/PathRead.tsx b/components/marketing/front/path/PathRead.tsx
 new file mode 100644
-index 00000000..722aaea6
+index 000000000..74766f3be
 --- /dev/null
 +++ b/components/marketing/front/path/PathRead.tsx
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,95 @@
 +"use client";
 +
 +import { useState, type KeyboardEvent } from "react";
@@ -1560,6 +1567,9 @@ index 00000000..722aaea6
 +import { LABEL, QUIET } from "./look";
 +import { PathThing, PathWords } from "./PathStage";
 +import { useTurn } from "./useTurn";
++
++/** The line under his words, and the room it takes. */
++const ON = "mt-3.5 -mb-2.5 min-h-11";
 +
 +/**
 + * Read: the opening of the Gospel of John, and St. John Chrysostom on the verse the visitor taps. One passage, one Father,
@@ -1602,16 +1612,20 @@ index 00000000..722aaea6
 +              <span className={cn(LABEL, "block")}>{said.work}</span>
 +            </p>
 +          </div>
-+          <Held className="mt-4" lines={[...verses].sort((a, b) => b.words.length - a.words.length).slice(0, 2).map((v) => [{ set: his, words: quoted(v.words) }])}>
++          {/* Where the Gospel leads stands right under his words and turns with them: the room kept for the longest of
++              the five is at the piece's end, and no hole stands over the line. */}
++          <Held className="mt-4" lines={[...verses].sort((a, b) => b.words.length - a.words.length).slice(0, 2).map((v) => [{ set: his, words: quoted(v.words) }, { set: ON, words: "" }])}>
 +            <blockquote aria-live="polite" lang="en" dir="ltr" className={his}>
 +              <Said turn={turn} by={said.n}>
 +                {quoted(said.words)}
 +              </Said>
 +            </blockquote>
++            <Said turn={turn} by={`on-${said.n}`}>
++              <PathLink href="/bible/john/1" className={cn("flex w-fit", ON)}>
++                {t("onboard.day1.gospelJohn.title")}
++              </PathLink>
++            </Said>
 +          </Held>
-+          <PathLink href="/bible/john/1" className="mt-3.5">
-+            {t("onboard.day1.gospelJohn.title")}
-+          </PathLink>
 +        </div>
 +      </PathWords>
 +      <PathThing>
@@ -1635,7 +1649,7 @@ index 00000000..722aaea6
 +}
 diff --git a/components/marketing/front/path/PathReviews.tsx b/components/marketing/front/path/PathReviews.tsx
 new file mode 100644
-index 00000000..60f94d62
+index 000000000..60f94d629
 --- /dev/null
 +++ b/components/marketing/front/path/PathReviews.tsx
 @@ -0,0 +1,108 @@
@@ -1749,10 +1763,10 @@ index 00000000..60f94d62
 +}
 diff --git a/components/marketing/front/path/PathRope.tsx b/components/marketing/front/path/PathRope.tsx
 new file mode 100644
-index 00000000..c8dd84bd
+index 000000000..8bfd36fdb
 --- /dev/null
 +++ b/components/marketing/front/path/PathRope.tsx
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,46 @@
 +"use client";
 +
 +import { useSyncExternalStore } from "react";
@@ -1777,6 +1791,12 @@ index 00000000..c8dd84bd
 +const BEGINS = 4;
 +
 +/**
++ * How far the light in the hand reaches here, on a computer and on a phone: over the knots beside the one in hand too, so
++ * a first look sees a rope and not one knot (path.css, .rope-hand-light).
++ */
++const LIGHT = { computer: 330, phone: 220 };
++
++/**
 + * The rope of the app's own page (components/prayers/RopeView.tsx), its knot in hand at the middle of the box it is given,
 + * and at its end the cross in the knot's place.
 + */
@@ -1788,17 +1808,17 @@ index 00000000..c8dd84bd
 +  const inset = computer ? ARC_COMPUTER_BOX_PX - ARC_COMPUTER_APEX_PX : Math.min(ROPE_ARC.inset, ARC_BOX_PX);
 +  return (
 +    <>
-+      <RopeView place={done ? null : placeFor(BEGINS + count)} handY={null} reduced={less} skin={DEFAULT_SKIN} computer={computer} />
++      <RopeView place={done ? null : placeFor(BEGINS + count)} handY={null} reduced={less} skin={DEFAULT_SKIN} computer={computer} light={computer ? LIGHT.computer : LIGHT.phone} />
 +      {done ? <RopeEndLamp className="pointer-events-none absolute top-1/2 -translate-y-1/2" style={{ insetInlineEnd: inset, translate: "50% 0" }} /> : null}
 +    </>
 +  );
 +}
 diff --git a/components/marketing/front/path/PathSing.tsx b/components/marketing/front/path/PathSing.tsx
 new file mode 100644
-index 00000000..6390500b
+index 000000000..f5b49eb91
 --- /dev/null
 +++ b/components/marketing/front/path/PathSing.tsx
-@@ -0,0 +1,176 @@
+@@ -0,0 +1,182 @@
 +"use client";
 +
 +import Link from "next/link";
@@ -1818,7 +1838,7 @@ index 00000000..6390500b
 +import type { PathChant } from "@/lib/marketing/frontPath.server";
 +import { lineAt, wordAt, wordsOf } from "@/lib/player/captions";
 +import { clockNow, subscribeClock, useSungLines } from "@/lib/player/clock";
-+import { Held, PathHead, Said } from "./bits";
++import { Held, PathHead, PathLink, Said } from "./bits";
 +import { LABEL, headSize } from "./look";
 +import { PathThing, PathWords } from "./PathStage";
 +import { useNear } from "./useNear";
@@ -1834,7 +1854,8 @@ index 00000000..6390500b
 +/**
 + * Sing: a chant that plays at a tap, its words following it in the heading's own place. The psalm's lines come two by two,
 + * a half of a verse and its Alleluia, and each word lights as it is sung (the chant's own timing file). Nothing sounds
-+ * by itself. Where the recording may not play here (PATH_CHANT.plays) the same button opens the chant's page.
++ * by itself. The round button stands under the words it lights; on a phone, on the picture's foot. Where the recording
++ * may not play here (PATH_CHANT.plays) the same button opens the chant's page.
 + */
 +export function PathSing({ index, long, chant, alt }: { index: number; long: boolean; chant: PathChant; alt: string }) {
 +  const { t } = useTranslate();
@@ -1843,9 +1864,10 @@ index 00000000..6390500b
 +  const couplets = useMemo(() => coupletsOf(chant), [chant]);
 +  // The longest of them hold the place's height, so nothing under them moves as they are sung.
 +  const longest = useMemo(() => [...couplets].sort((a, b) => b.join(" ").length - a.join(" ").length).slice(0, 3), [couplets]);
-+  const controls = useRef<HTMLDivElement>(null);
-+  // Whether the recording may play is asked for as the piece comes near, not as the page opens.
-+  const near = useNear(controls);
++  const picture = useRef<HTMLImageElement>(null);
++  // Whether the recording may play is asked for as the piece comes near, not as the page opens. The picture says when: on
++  // a computer the words of every piece stand in one place.
++  const near = useNear(picture);
 +
 +  return (
 +    <section aria-labelledby="path-sing" className="path-piece path-sing">
@@ -1855,27 +1877,30 @@ index 00000000..6390500b
 +            <SungWords couplets={couplets} chant={chant} />
 +          </PathHead>
 +        </Held>
++        <div className="path-foot">
++          <div className="path-play">
++            {PATH_CHANT.plays && near ? (
++              <PlayRound chant={chant} title={title} />
++            ) : (
++              <Link href={href} aria-label={`${t("prayers.play")}, ${title}`} className={ROUND}>
++                <Play size={24} centered />
++              </Link>
++            )}
++            <p className="font-sans">
++              <Link href={href} prefetch={false} className="-my-2 inline-flex min-h-11 items-center text-[15px] font-medium text-paper transition-colors hover:text-paper/70 motion-reduce:transition-none">
++                {title}
++              </Link>
++              {chant.variant.performer ? <span className={cn(LABEL, "-mt-2 block")}>{t("chants.sungBy", { name: chant.variant.performer })}</span> : null}
++            </p>
++          </div>
++          <PathLink href="/chants">{t("chants.row.all")}</PathLink>
++        </div>
 +      </PathWords>
 +      <PathThing wide>
 +        <picture className="contents">
 +          <source type="image/avif" sizes={SIZES} srcSet="/front/chanters.v1.avif 1024w, /front/chanters-2x.v1.avif 1840w" />
-+          <img src="/front/chanters.v1.webp" sizes={SIZES} srcSet="/front/chanters.v1.webp 1024w, /front/chanters-2x.v1.webp 1840w" width={1024} height={765} loading="lazy" decoding="async" alt={alt} className="path-chanters" />
++          <img ref={picture} src="/front/chanters.v1.webp" sizes={SIZES} srcSet="/front/chanters.v1.webp 1024w, /front/chanters-2x.v1.webp 1840w" width={1024} height={765} loading="lazy" decoding="async" alt={alt} className="path-chanters" />
 +        </picture>
-+        <div ref={controls} className="path-play">
-+          {PATH_CHANT.plays && near ? (
-+            <PlayRound chant={chant} title={title} />
-+          ) : (
-+            <Link href={href} aria-label={`${t("prayers.play")}, ${title}`} className={ROUND}>
-+              <Play size={24} centered />
-+            </Link>
-+          )}
-+          <p className="font-sans">
-+            <Link href={href} prefetch={false} className="-my-2 inline-flex min-h-11 items-center text-[15px] font-medium text-paper transition-colors hover:text-paper/70 motion-reduce:transition-none">
-+              {title}
-+            </Link>
-+            {chant.variant.performer ? <span className={cn(LABEL, "-mt-2 block")}>{t("chants.sungBy", { name: chant.variant.performer })}</span> : null}
-+          </p>
-+        </div>
 +      </PathThing>
 +    </section>
 +  );
@@ -1937,7 +1962,8 @@ index 00000000..6390500b
 +          <span key={half} lang={variant.language} dir={textDir(variant.language)} className="block rtl:text-right">
 +            {wordsOf(text).map((w, i) => (
 +              <span key={i} className={cn("transition-colors duration-200 motion-reduce:transition-none", i <= litTo && "text-paper")}>
-+                {i ? ` ${w}` : w}
++                {/* A line of its own each: the space is for whoever hears them, and for a search engine. */}
++                {i || half ? ` ${w}` : w}
 +              </span>
 +            ))}
 +          </span>
@@ -1977,7 +2003,7 @@ index 00000000..6390500b
 +}
 diff --git a/components/marketing/front/path/PathStage.tsx b/components/marketing/front/path/PathStage.tsx
 new file mode 100644
-index 00000000..20a6d130
+index 000000000..20a6d1304
 --- /dev/null
 +++ b/components/marketing/front/path/PathStage.tsx
 @@ -0,0 +1,63 @@
@@ -2046,7 +2072,7 @@ index 00000000..20a6d130
 +}
 diff --git a/components/marketing/front/path/bits.tsx b/components/marketing/front/path/bits.tsx
 new file mode 100644
-index 00000000..67d20f0a
+index 000000000..67d20f0a5
 --- /dev/null
 +++ b/components/marketing/front/path/bits.tsx
 @@ -0,0 +1,70 @@
@@ -2122,7 +2148,7 @@ index 00000000..67d20f0a
 +}
 diff --git a/components/marketing/front/path/look.ts b/components/marketing/front/path/look.ts
 new file mode 100644
-index 00000000..24c3f193
+index 000000000..24c3f1934
 --- /dev/null
 +++ b/components/marketing/front/path/look.ts
 @@ -0,0 +1,15 @@
@@ -2143,10 +2169,10 @@ index 00000000..24c3f193
 +  );
 diff --git a/components/marketing/front/path/path.css b/components/marketing/front/path/path.css
 new file mode 100644
-index 00000000..a191425f
+index 000000000..04d47eb01
 --- /dev/null
 +++ b/components/marketing/front/path/path.css
-@@ -0,0 +1,543 @@
+@@ -0,0 +1,569 @@
 +/*
 + * The front page under its first screen (2.1; components/marketing/front/path/, and
 + * docs/plans/v2.1/suggestions/notes/64-front-page-rest/): one night with the picture over it, on every palette.
@@ -2373,9 +2399,16 @@ index 00000000..a191425f
 +  margin-inline: auto;
 + }
 +}
-+/* Its wool is black, and away from the hand's light it was lost on the night of an ordinary screen: here it has more. */
++/* Its wool is black, and beside the knot in hand it was lost on the night of an ordinary screen. Here the light in the hand
++   is stronger and reaches the knots beside it, softly (PathRope, LIGHT). It falls on the wool alone: nothing glows behind. */
 +.path-rope [data-rope-view] > canvas {
 + filter: brightness(1.7);
++}
++.path-rope .rope-hand-light {
++ --near: rgb(0 0 0 / 0.27);
++ filter: brightness(1.65);
++ -webkit-mask-image: linear-gradient(to bottom, transparent, var(--near) 24%, var(--near) 34%, #000 43%, #000 57%, var(--near) 66%, var(--near) 76%, transparent);
++ mask-image: linear-gradient(to bottom, transparent, var(--near) 24%, var(--near) 34%, #000 43%, #000 57%, var(--near) 66%, var(--near) 76%, transparent);
 +}
 +/* Learn: the icon, whole. */
 +.path-icon {
@@ -2411,27 +2444,26 @@ index 00000000..a191425f
 + height: auto;
 + margin-inline: calc(-1 * var(--path-side));
 +}
++.path-play {
++ position: relative;
++ display: flex;
++ align-items: center;
++ gap: 1rem;
++}
 +@media (max-width: 1023.98px) {
 + .path-sing .path-thing {
 +  margin: 0 calc(-1 * var(--path-side));
 +  padding: 0 var(--path-side);
 + }
-+}
-+.path-play {
-+ display: flex;
-+ align-items: center;
-+ gap: 1rem;
-+ margin-top: -1rem;
-+ position: relative;
++ /* The round button stands on the picture's foot. */
++ .path-sing .path-foot {
++  position: relative;
++  margin-top: -1rem;
++ }
 +}
 +@media (min-width: 1024px) {
-+ .path-sing .path-thing {
-+  flex-direction: column;
-+  align-items: flex-start;
-+  justify-content: center;
-+ }
 + .path-chanters {
-+  width: min(100%, calc((var(--path-row) - 9rem) * 1.338));
++  width: min(100%, calc((var(--path-row) - 4rem) * 1.338));
 +  margin-inline: 0;
 + }
 +}
@@ -2559,14 +2591,34 @@ index 00000000..a191425f
 +  mask-image: linear-gradient(to bottom, transparent, #000 7rem, #000 calc(100% - 7rem), transparent);
 + }
 + .path-column {
++  --high: calc(var(--tall) - 0.75rem);
 +  display: grid;
 +  flex: none;
 +  gap: 0.75rem;
-+  width: calc((var(--tall) - 0.75rem) * 0.8);
++  width: calc(var(--high) * 0.8);
 +  transform: translateY(calc((var(--p, 0.5) - 0.5) * var(--way, 1) * 5rem));
 + }
 + .path-column:nth-child(even) {
 +  --way: -1;
++ }
++ .path-saint {
++  height: var(--high);
++  aspect-ratio: auto;
++ }
++ /* The wall runs out at the window's edge. In two shapes of window it would leave a sliver of a column there, too narrow to
++    see or to point at: its icons are cut a little narrower, and the last shows a good third. */
++ .path-wall {
++  container-type: size;
++ }
++ @container (min-aspect-ratio: 43/50) and (max-aspect-ratio: 47/50) {
++  .path-column {
++   width: calc((100% - 3rem) / 4.4);
++  }
++ }
++ @container (min-aspect-ratio: 32/50) and (max-aspect-ratio: 36/50) {
++  .path-column {
++   width: calc((100% - 2.25rem) / 3.4);
++  }
 + }
 +}
 +/* The app: two phones, the front one whole. */
@@ -2692,7 +2744,7 @@ index 00000000..a191425f
 +}
 diff --git a/components/marketing/front/path/useNear.ts b/components/marketing/front/path/useNear.ts
 new file mode 100644
-index 00000000..ce15739b
+index 000000000..ce15739bc
 --- /dev/null
 +++ b/components/marketing/front/path/useNear.ts
 @@ -0,0 +1,21 @@
@@ -2721,7 +2773,7 @@ diff --git a/components/marketing/phoneHome/useScrollProgress.ts b/components/ma
 similarity index 89%
 rename from components/marketing/phoneHome/useScrollProgress.ts
 rename to components/marketing/front/path/useScrollProgress.ts
-index d4199785..0a157cb8 100644
+index d41997854..0a157cb8a 100644
 --- a/components/marketing/phoneHome/useScrollProgress.ts
 +++ b/components/marketing/front/path/useScrollProgress.ts
 @@ -5,7 +5,7 @@ import { useEffect, type RefObject } from "react";
@@ -2765,7 +2817,7 @@ index d4199785..0a157cb8 100644
        viewport = window.innerHeight || 1;
 diff --git a/components/marketing/front/path/useTurn.ts b/components/marketing/front/path/useTurn.ts
 new file mode 100644
-index 00000000..d5cf9706
+index 000000000..d5cf9706f
 --- /dev/null
 +++ b/components/marketing/front/path/useTurn.ts
 @@ -0,0 +1,32 @@
@@ -2803,7 +2855,7 @@ index 00000000..d5cf9706
 +}
 diff --git a/components/marketing/phoneHome/PhoneApp.tsx b/components/marketing/phoneHome/PhoneApp.tsx
 deleted file mode 100644
-index 38b7fdd3..00000000
+index 38b7fdd32..000000000
 --- a/components/marketing/phoneHome/PhoneApp.tsx
 +++ /dev/null
 @@ -1,40 +0,0 @@
@@ -2849,7 +2901,7 @@ index 38b7fdd3..00000000
 -}
 diff --git a/components/marketing/phoneHome/PhoneClosing.tsx b/components/marketing/phoneHome/PhoneClosing.tsx
 deleted file mode 100644
-index 36bd9ec5..00000000
+index 36bd9ec59..000000000
 --- a/components/marketing/phoneHome/PhoneClosing.tsx
 +++ /dev/null
 @@ -1,68 +0,0 @@
@@ -2923,7 +2975,7 @@ index 36bd9ec5..00000000
 -}
 diff --git a/components/marketing/phoneHome/PhoneHome.tsx b/components/marketing/phoneHome/PhoneHome.tsx
 deleted file mode 100644
-index 4156d835..00000000
+index 4156d8355..000000000
 --- a/components/marketing/phoneHome/PhoneHome.tsx
 +++ /dev/null
 @@ -1,52 +0,0 @@
@@ -2981,7 +3033,7 @@ index 4156d835..00000000
 -}
 diff --git a/components/marketing/phoneHome/PhonePillars.tsx b/components/marketing/phoneHome/PhonePillars.tsx
 deleted file mode 100644
-index abbd0b88..00000000
+index abbd0b880..000000000
 --- a/components/marketing/phoneHome/PhonePillars.tsx
 +++ /dev/null
 @@ -1,61 +0,0 @@
@@ -3048,7 +3100,7 @@ index abbd0b88..00000000
 -}
 diff --git a/components/marketing/phoneHome/ReviewRow.tsx b/components/marketing/phoneHome/ReviewRow.tsx
 deleted file mode 100644
-index e47b1ff5..00000000
+index e47b1ff56..000000000
 --- a/components/marketing/phoneHome/ReviewRow.tsx
 +++ /dev/null
 @@ -1,243 +0,0 @@
@@ -3296,7 +3348,7 @@ index e47b1ff5..00000000
 -  );
 -}
 diff --git a/components/marketing/storeBits.tsx b/components/marketing/storeBits.tsx
-index 7b099e2e..8be81ba9 100644
+index 7b099e2ec..8be81ba98 100644
 --- a/components/marketing/storeBits.tsx
 +++ b/components/marketing/storeBits.tsx
 @@ -126,6 +126,7 @@ export function PhoneStoreAsk({
@@ -3339,7 +3391,7 @@ index 7b099e2e..8be81ba9 100644
   *  for someone reading on a borrowed phone, without a second button. */
  function OtherStoreLink({ store, className }: { store: StoreId; className?: string }) {
 diff --git a/components/prayers/PrayerRope.tsx b/components/prayers/PrayerRope.tsx
-index f97ec144..0da8b2de 100644
+index f97ec1442..0da8b2ded 100644
 --- a/components/prayers/PrayerRope.tsx
 +++ b/components/prayers/PrayerRope.tsx
 @@ -37,7 +37,7 @@
@@ -3593,10 +3645,10 @@ index f97ec144..0da8b2de 100644
 -}
 diff --git a/components/prayers/RopeView.tsx b/components/prayers/RopeView.tsx
 new file mode 100644
-index 00000000..c9e1ed7a
+index 000000000..ed9ac67e7
 --- /dev/null
 +++ b/components/prayers/RopeView.tsx
-@@ -0,0 +1,228 @@
+@@ -0,0 +1,231 @@
 +"use client";
 +
 +// The prayer rope down the side, drawn: moved whole out of ./PrayerRope.tsx, where its story is, so the website's front
@@ -3636,8 +3688,11 @@ index 00000000..c9e1ed7a
 + * count (null until it is measured: the middle). The rope moves round the arc on every frame, setting off and coming to
 + * rest softly (glide), drawn on two canvases: its standing light down the whole screen, and the hand's light in the soft
 + * band on the hand's line, a canvas no larger than that band. Reduced motion moves it at once. In a right-to-left language the whole is mirrored: a ")" down the left side.
++ *
++ * `light` is how far the hand's light reaches above and below its line: the band as tall as that, and its falling off a
++ * mask in the stylesheet of whoever asks for another (the website's front page, path.css).
 + */
-+export function RopeView({ place, handY, reduced, skin, computer }: { place: number | null; handY: number | null; reduced: boolean; skin: string; computer: boolean }) {
++export function RopeView({ place, handY, reduced, skin, computer, light = HAND_LIGHT_PX }: { place: number | null; handY: number | null; reduced: boolean; skin: string; computer: boolean; light?: number }) {
 +  const box = useRef<HTMLDivElement>(null);
 +  const dark = useRef<HTMLCanvasElement>(null);
 +  const lit = useRef<HTMLCanvasElement>(null);
@@ -3668,7 +3723,7 @@ index 00000000..c9e1ed7a
 +    // The lit rope only where its light is seen: the band on the hand's line, not the whole screen again.
 +    const layers = [
 +      [dark.current, map.dark, pictures.dark, 0, height],
-+      [lit.current, map.lit, pictures.lit, hy - HAND_LIGHT_PX, HAND_LIGHT_PX * 2],
++      [lit.current, map.lit, pictures.lit, hy - light, light * 2],
 +    ] as const;
 +    for (const [canvas, pass, picture, top, tall] of layers) {
 +      if (!canvas) continue;
@@ -3693,7 +3748,7 @@ index 00000000..c9e1ed7a
 +      places.sort((a, c) => Math.abs(c - at.current) - Math.abs(a - at.current));
 +      for (const q of places) drawArcPiece(g, picture, pass, ropeArcPiece(q), q - at.current, at2);
 +    }
-+  }, [skin, computer]);
++  }, [skin, computer, light]);
 +
 +  // The skin's two pictures, decoded before the first drawing, so the rope arrives whole.
 +  useEffect(() => {
@@ -3779,7 +3834,7 @@ index 00000000..c9e1ed7a
 +    >
 +      <canvas ref={dark} className="absolute inset-0 h-full w-full rtl:-scale-x-100" />
 +      {/* The hand's light: the lit rope, seen only in a soft band on the hand's line, where the knot in hand is. */}
-+      <div className="rope-hand-light absolute inset-x-0" style={{ top: `calc(var(--rope-hand, 50%) - ${HAND_LIGHT_PX}px)`, height: HAND_LIGHT_PX * 2 }}>
++      <div className="rope-hand-light absolute inset-x-0" style={{ top: `calc(var(--rope-hand, 50%) - ${light}px)`, height: light * 2 }}>
 +        <canvas ref={lit} className="absolute inset-0 h-full w-full rtl:-scale-x-100" />
 +      </div>
 +    </div>
@@ -3826,7 +3881,7 @@ index 00000000..c9e1ed7a
 +  if (over > 0) one(near + 1, over);
 +}
 diff --git a/components/shop/eikon/EikonStory.tsx b/components/shop/eikon/EikonStory.tsx
-index dfad47ad..8831ca60 100644
+index dfad47adf..8831ca60c 100644
 --- a/components/shop/eikon/EikonStory.tsx
 +++ b/components/shop/eikon/EikonStory.tsx
 @@ -30,7 +30,7 @@ import type { ShopProductFull } from "@/lib/shop/types";
@@ -3839,7 +3894,7 @@ index dfad47ad..8831ca60 100644
  
  function firstSentence(md: string | null): string | null {
 diff --git a/lib/citations/__tests__/quotes.test.ts b/lib/citations/__tests__/quotes.test.ts
-index e4dc6613..3a510ae6 100644
+index e4dc66130..3a510ae6b 100644
 --- a/lib/citations/__tests__/quotes.test.ts
 +++ b/lib/citations/__tests__/quotes.test.ts
 @@ -489,9 +489,10 @@ describe("the verse on the front page", () => {
@@ -3857,7 +3912,7 @@ index e4dc6613..3a510ae6 100644
  });
  
 diff --git a/lib/i18n/__tests__/serverLocale.test.ts b/lib/i18n/__tests__/serverLocale.test.ts
-index 92d1ed75..769294d6 100644
+index 92d1ed75a..769294d60 100644
 --- a/lib/i18n/__tests__/serverLocale.test.ts
 +++ b/lib/i18n/__tests__/serverLocale.test.ts
 @@ -31,7 +31,6 @@ const ROOT = process.cwd();
@@ -3869,7 +3924,7 @@ index 92d1ed75..769294d6 100644
    "app/(app)/account/(you)/page.tsx": "the computer's twin of the account page, hidden in the apps (serverWords.test.ts)",
    // The rest of the sweep, as listed to the arbiter on 2026-11-10, is the
 diff --git a/lib/i18n/__tests__/serverWords.test.ts b/lib/i18n/__tests__/serverWords.test.ts
-index 074b6dcd..3b0d3cdd 100644
+index 074b6dcdd..3b0d3cdd1 100644
 --- a/lib/i18n/__tests__/serverWords.test.ts
 +++ b/lib/i18n/__tests__/serverWords.test.ts
 @@ -38,6 +38,7 @@ const NEVER_DRAWN_IN_THE_APPS: Record<string, string> = {
@@ -3882,7 +3937,7 @@ index 074b6dcd..3b0d3cdd 100644
    "components/i18n/ContentNotYetTranslated.tsx": "the note that a text is not translated yet, kept off phones on purpose",
 diff --git a/lib/marketing/__tests__/frontPath.test.ts b/lib/marketing/__tests__/frontPath.test.ts
 new file mode 100644
-index 00000000..c675c673
+index 000000000..c675c673f
 --- /dev/null
 +++ b/lib/marketing/__tests__/frontPath.test.ts
 @@ -0,0 +1,86 @@
@@ -3974,7 +4029,7 @@ index 00000000..c675c673
 +});
 diff --git a/lib/marketing/frontPath.server.ts b/lib/marketing/frontPath.server.ts
 new file mode 100644
-index 00000000..bfa4a508
+index 000000000..30f5fef75
 --- /dev/null
 +++ b/lib/marketing/frontPath.server.ts
 @@ -0,0 +1,110 @@
@@ -4003,11 +4058,11 @@ index 00000000..bfa4a508
 + * own verse, and is understood by someone who has read nothing else.
 + */
 +const SPEAKS: Readonly<Record<number, readonly [from: string, to: string]>> = {
-+  1: ["Is it of things in the field?", "what no one ever learned before this man."],
++  1: ["If He is Creator of all things, He must be first;", "both creatures and ages, are after Him."],
 +  2: ["As therefore the expression,", "has declared to us His Co-eternity."],
-+  3: ["As then light, however many myriads", "by the greatness of the creation."],
++  3: ["That is to say, that of created things, not one,", "without the power of the Son."],
 +  4: ["Since when \"life\" has come to be with us,", "and death cannot overcome it."],
-+  5: ["But let it not trouble thee", "and thou shalt enjoy great happiness."],
++  5: ["Therefore do not thou shut thy doors", "and thou shalt enjoy great happiness."],
 +};
 +
 +export type PathVerse = {
@@ -4090,7 +4145,7 @@ index 00000000..bfa4a508
 +export const pathIcon = () => SECTION_MEDIA.prayers!;
 diff --git a/lib/marketing/frontPath.ts b/lib/marketing/frontPath.ts
 new file mode 100644
-index 00000000..f6cb126d
+index 000000000..f6cb126d0
 --- /dev/null
 +++ b/lib/marketing/frontPath.ts
 @@ -0,0 +1,63 @@
@@ -4158,7 +4213,7 @@ index 00000000..f6cb126d
 +  "arsenius-the-great",
 +] as const;
 diff --git a/lib/marketing/frontVerse.ts b/lib/marketing/frontVerse.ts
-index 9e27a61e..28fa4448 100644
+index 9e27a61e6..28fa44489 100644
 --- a/lib/marketing/frontVerse.ts
 +++ b/lib/marketing/frontVerse.ts
 @@ -1,8 +1,8 @@
@@ -4173,7 +4228,7 @@ index 9e27a61e..28fa4448 100644
   * until the owner's word of 2026-10-18 to swap copyrighted wording for the
   * public-domain originals. Like every quotation of Scripture in the app, it
 diff --git a/lib/prayers/__tests__/ropeBack.test.ts b/lib/prayers/__tests__/ropeBack.test.ts
-index aa9da5b8..2a77108c 100644
+index aa9da5b84..7eb02384a 100644
 --- a/lib/prayers/__tests__/ropeBack.test.ts
 +++ b/lib/prayers/__tests__/ropeBack.test.ts
 @@ -36,7 +36,8 @@ import {
@@ -4186,8 +4241,22 @@ index aa9da5b8..2a77108c 100644
  const upClose = read("components/prayers/RopeUpClose.tsx");
  const endLamp = read("components/prayers/RopeEndLamp.tsx");
  
+@@ -201,8 +202,11 @@ describe("the rope is drawn from frames rendered once", () => {
+     // The band is its box, as far above the hand's line as below it, and the lit rope is drawn in it alone: a second
+     // canvas the height of the screen was two thirds dark work on every frame.
+     expect(screen).toContain("export const HAND_LIGHT_PX = 128;");
+-    expect(screen).toContain('<div className="rope-hand-light absolute inset-x-0" style={{ top: `calc(var(--rope-hand, 50%) - ${HAND_LIGHT_PX}px)`, height: HAND_LIGHT_PX * 2 }}>');
+-    expect(screen).toContain("[lit.current, map.lit, pictures.lit, hy - HAND_LIGHT_PX, HAND_LIGHT_PX * 2],");
++    expect(screen).toContain("light = HAND_LIGHT_PX }");
++    expect(screen).toContain('<div className="rope-hand-light absolute inset-x-0" style={{ top: `calc(var(--rope-hand, 50%) - ${light}px)`, height: light * 2 }}>');
++    expect(screen).toContain("[lit.current, map.lit, pictures.lit, hy - light, light * 2],");
++    // The rope's own page takes that band as it is; only the website's front page asks for a taller one.
++    expect(read("components/prayers/PrayerRope.tsx")).not.toMatch(/<RopeView[^>]*light=/);
+     expect(screen).toContain("g.setTransform(dpr, 0, 0, dpr, 0, -top * dpr);");
+   });
+ 
 diff --git a/lib/seo/__tests__/frontPage.test.ts b/lib/seo/__tests__/frontPage.test.ts
-index 1267bc76..08063e9e 100644
+index 1267bc767..08063e9ec 100644
 --- a/lib/seo/__tests__/frontPage.test.ts
 +++ b/lib/seo/__tests__/frontPage.test.ts
 @@ -15,7 +15,7 @@ const PAGE = read("app/page.tsx");
@@ -4200,7 +4269,7 @@ index 1267bc76..08063e9e 100644
      );
      const opens = ["app/page.tsx", ...parts].filter((f) => /<h1[\s>]/.test(read(f).replace(/\{\/\*[\s\S]*?\*\/\}/g, "")));
 diff --git a/lib/ui/__tests__/lookSurfaces.test.ts b/lib/ui/__tests__/lookSurfaces.test.ts
-index e54b3e97..828361e9 100644
+index e54b3e977..828361e98 100644
 --- a/lib/ui/__tests__/lookSurfaces.test.ts
 +++ b/lib/ui/__tests__/lookSurfaces.test.ts
 @@ -142,9 +142,6 @@ const NAMED: Named = {
@@ -4271,7 +4340,7 @@ index e54b3e97..828361e9 100644
  
  describe("the shop's feast card and its doors stand on the shop's own surfaces", () => {
 diff --git a/lib/ui/__tests__/motionDoctrine.test.ts b/lib/ui/__tests__/motionDoctrine.test.ts
-index c4077803..d6315b1b 100644
+index c40778033..d6315b1bf 100644
 --- a/lib/ui/__tests__/motionDoctrine.test.ts
 +++ b/lib/ui/__tests__/motionDoctrine.test.ts
 @@ -171,8 +171,9 @@ describe("motion doctrine", () => {
@@ -21304,7 +21373,7 @@ HcmV?d00001
 
 diff --git a/scripts/art/front-path.mjs b/scripts/art/front-path.mjs
 new file mode 100644
-index 00000000..6ad29645
+index 000000000..6ad296450
 --- /dev/null
 +++ b/scripts/art/front-path.mjs
 @@ -0,0 +1,51 @@
@@ -21360,7 +21429,7 @@ index 00000000..6ad29645
 +
 +await Promise.all(CUTS.map(make));
 diff --git a/scripts/gate/inpage.mjs b/scripts/gate/inpage.mjs
-index fc4e7f65..027e89f5 100644
+index fc4e7f656..027e89f59 100644
 --- a/scripts/gate/inpage.mjs
 +++ b/scripts/gate/inpage.mjs
 @@ -768,7 +768,7 @@ export function gateInPage() {

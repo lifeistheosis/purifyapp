@@ -2,9 +2,6 @@
 //
 //   node whole.mjs <address> <outDir> <name>=phone|desk[:<path>] ...
 //
-// Then `cut.py` lays the phone's page side by side in windows, and `page.py` the computer's. The server runs on the day of
-// the pictures through `clock.cjs`. ROOT is a folder with the site's node_modules.
-//
 // The repository is public: every reader's name, words and month, and each store's count, is replaced by a made-up one
 // before anything is photographed. The day is Monday, January 18, 2027, as in note 15's pictures.
 // PHONES="360x740,412x915" and DESKS="1920x1080" for other sizes; MODE=parchment and its like for a palette; LOCALE=ar.
@@ -86,6 +83,8 @@ async function one(spec) {
     await still();
     // The phones as they stand once they have risen, where a hand that scrolls to them sees them.
     await p.addStyleTag({ content: ".path-phones, [style*='--p'] { --p: 1 !important }" });
+    // In one picture of a whole page the browser leaves out what is far away and not yet drawn: each is drawn first.
+    await p.evaluate(async () => { for (const i of document.images) i.decoding = "sync"; await Promise.all([...document.images].filter((i) => i.currentSrc).map((i) => i.decode().catch(() => {}))); });
     await p.waitForTimeout(400);
     await p.screenshot({ path: `${out}/${name}.png`, fullPage: true });
     console.log(name, w, "x", await p.evaluate(() => document.documentElement.scrollHeight));
