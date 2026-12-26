@@ -44,6 +44,7 @@ From the chat that brought 2.1 to its final build. **Next: a fresh Updates chat,
 - Saints and Chants wear the older back bar (`components/nav/NativeBackBar.tsx`), which never names its page once scrolled.
 - The app counts the player as 56 points where it is nearly 60. The line that says what happened, the Save bar and the journal's Write are mended (`.over-player`). The readings' own bar ("1 of 4") still touches the player's edge while something plays: some forty places are measured from it, so the count itself is put right, after 2.1.
 - Month names in Georgian and Nepali are English in Chrome. The contact form's labels are English in Arabic and Urdu. In Russian the footer's heading and its first link are the same word. A Bible chapter in Arabic is three points wider than the phone, unseen.
+- On the account page, signed out, "Already have one? Sign in" is 20 points high on a tablet; a finger needs 44. On a phone it has them.
 - A list's pinned row could move with the top bar when it steps aside: an idea, not drawn.
 - **Four kept patches name `NewPill`**, which is gone; the word is on the small line now: `v2.1/chant-shelves/held.patch`, and `held-layers`, `held-rows` and `held-forms` in `v2.1/suggestions/round-10/`. The tour's old look is in git at `23075ad7`.
 - Not looked at in Safari: there is none here. The gate's looks are Chrome's.
