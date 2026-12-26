@@ -7,7 +7,7 @@ His notes of December 2026 that belong to the whole app, in the order the overse
 | 15, the front page | `15-front-page/` | drawn, waits on his yes |
 | 26, a new reader's first steps | `26-first-steps/` | drawn, waits on his yes |
 | 31, the profile on a computer, and on a phone | `31-profile-computer/` | drawn, waits on his yes |
-| 49, Pray Together | `49-pray-together/` | to draw |
+| 49, Pray Together | `49-pray-together/` | drawn, waits on his yes |
 | 54, the profile's ten pieces | `54-profile-pieces/` | begun: read and decided, nothing drawn yet |
 | 21, looks of the player and of Today | `21-looks/` | to draw |
 | 32, "My saint is not here" | `32-saint-not-here/` | to draw |
