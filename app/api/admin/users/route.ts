@@ -69,11 +69,11 @@ type AuthWalk = {
  *
  * The walk cannot be skipped: every response carries `providers` for the donut,
  * which is the whole population rather than a sample, so it runs even when
- * nothing is being searched. At 1,344 accounts and perPage 200 that is seven
- * SEQUENTIAL GoTrue admin calls, and UsersTab refetches on a 300ms debounce. A
+ * nothing is being searched. It is a row of SEQUENTIAL GoTrue admin calls,
+ * 200 accounts each, and UsersTab refetches on a 300ms debounce. A
  * thumb typing "edgar" on a phone routinely runs slower than 300ms per
- * character, so the debounce coalesced nothing and that search cost roughly
- * thirty-five round trips.
+ * character, so the debounce coalesced nothing and that search cost
+ * dozens of round trips.
  *
  * Module scope with a short TTL is the right shape here. This is an admin-only
  * surface with one operator, so the hit rate while typing is effectively total,

@@ -34,7 +34,7 @@ export const dynamic = "force-dynamic";
  * changed TERMS_VERSION between the two cannot send the wrong notice.
  *
  * AS A JOB, SINCE 2026-09-19. Every account is twenty days of Resend's Free
- * plan, and "press Send again tomorrow" reached 165 of 2,083 accounts and then
+ * plan, and "press Send again tomorrow" reached one in twelve of them and then
  * nobody. POST now starts an email job (lib/email/jobs.ts): the first share
  * goes at once, inside the month's bulk budget, and the heartbeat sends the
  * rest on the hour, in the order chosen here, until every account has it.

@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 00:12 · Admin · Done: Traffic on a phone, drawn, and on his page for his yes with before and after (`docs/plans/v2.1/traffic-phone/`). Nothing is built. Live today, for its section after December 29: the chart's line runs one day ahead (`chart-days.patch`), the eye leaves some figures readable, and at 360 Money's "This month" touches "30 days". It also saw a real count in a comment of the code: the Overseer took that one out, and four others like it.
 - 00:07 · Updates · Done: the mend for "We hit a wall" alone, for the small push (`docs/plans/v2.1/reader-errors/wall-for-main.patch`, 10042461). Walked on a website built from `main`: as it is, a tap on a missing part shows the wall and nothing reloads; with the patch the page loads itself again once, and there is no loop. Next for Updates: 2.1's news page, calmer; the early "2.1 is here"; the three from Posts; his notes. Needs Ven: nothing yet.
 - 00:01 · His page · Its first ring reached this chat by itself ("Answers from the Overseer's page"), with no new answer on it, so nothing was done.
 
