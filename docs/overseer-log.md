@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 10:28 · Suggestions · The front page's edge on a phone on its side is mended (`258f44a0b`): seen at ten windows, measured at 698, none left. Two small things with it: the notice for less motion comes on the next page, and a tablet's round arrow stands clear of the day.
+- 10:28 · Overseer · The one version that goes up: `fe6b7b2e`, the early website with the front page on it. The checker builds it; every unit test and typecheck run here on the same.
+- 10:29 · Overseer · Seen on the live site: on a small phone the sheet that recommends the app is cut at the foot. One line mends it; it goes with December 29's website, not with this push (`december-29.md`).
 - 10:26 · Ven · Typed in the Overseer's chat, on the four small things the early website changes (2.0's welcome window and tour gone until January 1, the price panel on a small phone, no wide search field on Discover, one paragraph on money in About): "those are fine, put it live when it passes".
 - 10:03 · Overseer · Every unit test on both updates together, `f77c718b` with the front page as it stood then: 18,785 pass, none fails.
 - 10:05 · Ven · Typed in the Overseer's chat: "send me the link when it's live".
