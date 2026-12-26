@@ -1,6 +1,6 @@
 # 31. The profile on a computer, and the same on a phone
 
-**Waits on his yes**, one for each. Drawn 2026-12-26 on the website's own code at `b726e0bd`; the change is `held.patch`, and none of it is on the branch as app code.
+**Yes**, to the computer and to the phone, on his page, 2026-12-26. Built after 2.1's final build is cut on December 29. Drawn 2026-12-26 on the website's own code at `b726e0bd`; the change is `held.patch`, and none of it is on the branch as app code.
 
 His word, December 24: it "should get revamped in desktop design". The day drawn is Friday, January 29, 2027. The reader is made up, and so is every number (`../reader.mjs`).
 
