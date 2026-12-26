@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 23:39 · Overseer · The profile's builder placed "Your account" in one quiet line over the four rows; the picture is with him. Told it to build the five lit pieces of that page flat, by his rule of no glow. Two asks on his page: Discover's boxes, the notifications on a computer. The hand-over is brought up to now
 - 23:30 · Overseer · To Suggestions: the front page's versions are good and wait for his pick; that chat keeps the front page alone.
 - 23:29 · Overseer · Three chats started: the website's new profile (Updates), the shop's new front page (Shop), both in copies and saved as patches, and the drawing of Orthodox History with the line to Christ (Suggestions).
 - 23:27 · Overseer · The pages he named, looked at live: the first saint on the line of patriarchs is the 101st name; of 62 saints 26 have an icon. The briefs: `notes/72-orthodox-history/` and `notes/75-theology-computer/`.
