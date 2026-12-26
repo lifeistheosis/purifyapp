@@ -1,6 +1,6 @@
 # The small website push of December 26
 
-**Where it stands:** three parts, one commit, `f966a58a3` on `main` `c7999b53c`. The reload in place of "We hit a wall" was the fourth and is **left out**: both checkers say no to it (below). It is being built and tested again, and a checker looks at it once more on the built website. It goes live only at Ven's typed "put it live" in the Overseer's chat. The website alone: nothing of it reaches the phone apps of today, which carry their own list of the days.
+**Where it stands:** three parts, one commit, `f966a58a3` on `main` `c7999b53c`. The reload in place of "We hit a wall" was the fourth and is **left out**: both checkers say no to it (below). Built and tested again by the Overseer: the build, typecheck and lint pass, 18,195 unit tests pass (the one that fails is `androidOptimization.test.ts`, as on `main` today), the push guard's own checks pass in a rehearsal, and `apps-compat.mjs` says that it serves every store build. A checker looks at it once more on the built website. It goes live only at Ven's typed "put it live" in the Overseer's chat. The website alone: nothing of it reaches the phone apps of today, which carry their own list of the days.
 
 **Why now:** this Sunday, December 27, has its saints. In Sydney Sunday begins at 13:00 UTC on December 26, in New York at 05:00 UTC on December 27.
 

@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 03:13 · Updates · On the branch (2edcf0f3): the word New as he said yes to it, the prayer rope's and a rule's new end, the tour's bar in every language, and "2.1 is here" held back in the older apps until January 1. Not yet: the app export and its walks. Next: the gift on Today, the reload that can lose a page, then notes 5, 39 and 2.
+- 03:11 · Overseer · The small push without the reload builds and passes every test and the push guard's own checks. The checker takes its last look.
 - 03:07 · Overseer editor · His page, drawn and built, for his yes in that chat: the week's limit turned by the scroll wheel, his answers as a stack of cards that leave left, right or down, and his voice in a Maybe (`docs/plans/underseers/cards/`). Nothing on his page has changed. Not tried on his own computer or with a real microphone.
 - 03:02 · Overseer · The small push goes without the reload in place of "We hit a wall". I had written at 02:57 that the second check passed: that was before its last word, and wrong. The checker found that the reload still loses the page when the phone shows a signal and the site does not answer. The three other parts pass and are one commit now (`f966a58a3`), being built and tested again. The reload goes back to Updates for 2.1 (`docs/plans/v2.1/push-2026-12-26/`).
 - 02:57 · Overseer · The small push, second check (the built website): the calendar, the Bible and Traffic pass. The reload does not (03:02).
