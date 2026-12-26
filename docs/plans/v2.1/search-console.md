@@ -56,18 +56,22 @@ fix" is not pressed for the rows that are as meant.
 
 **What is left:**
 
-1. **The shop's made-up addresses** answer 200 with "Icon not found" or "Store not
-   found" (`/shop/icons/x`, `/shop/x`), noindex, and should be a true 404:
-   `lib/seo/unknownAddress.ts` learns them as it learned the prayers. Small, safe.
+1. **Done in 2.1 (2026-12-26): the shop's made-up addresses.** They answered 200 with
+   "Icon not found" or "Store not found" (`/shop/icons/x`, `/shop/x`, and
+   `/shop/category/x`). The pages themselves now answer a true 404, and only when the
+   shop's database has answered: while it does not, a real icon is never told gone.
+   On the live website after its push:
+   `node scripts/search-engine-walk.mjs https://purifyapp.net`.
 2. **The 738.** The report's own list is needed (the row, then Export). Then, for the
    sections it names: what only Purify has at the head of the page, a title of its
    own, and links to it from the strong pages. Medium; the Bible's chapters are more
    than half of the sitemap (1,363), and their text stands on many other sites.
 3. **The 80.** The same export, to send each moved address to where it went.
 4. **The front page.** Its title is "Purify, Orthodox prayer, calendar, and
-   Scripture": it never says "app", and the page does not tell Google that Purify is
-   one (no `SoftwareApplication` data); its heading stands twice in the page. With the
-   front page's redesign, the words his to approve.
+   Scripture": it never says "app". That waits for the front page's redesign, the
+   words his to approve. **Done in 2.1:** the page tells Google that Purify is an app
+   (`appJsonLd`, `lib/seo/jsonld.ts`: free, Android and iOS, both stores, and no
+   rating, since Google forbids one gathered elsewhere), and its heading stands once.
 5. **Watch it** on Mondays, with the leaderboard's pictures (`leaderboard/README.md`).
 
 ## What people come from Google for (three months to 2026-12-24)
