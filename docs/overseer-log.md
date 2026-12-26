@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 15:16 · Overseer · The top bar's third version: over the front page's picture the blur goes with the page and is whole before the title comes under the bar. The hook runs for real in its test now; broken on purpose in 71 ways, each was noticed. Next: the website's build, my own proofs, then the same checker.
+- 15:05 · Top bar's checker · Not ready: in a laptop's window one turn of the wheel leaves the front page's title readable behind the bar for about 370 ms, until the blur comes. The other four faults are gone. Its mend: let the blur in sooner. The bar, the hook and the driver need tests where they join.
 - 14:18 · Ven · On his page, the profile's eight pieces, drawn again: no to the incense, the dove, the snowfall, the egg, the gold dust, the Jordan waters and Candlelight; Maybe, without words, to the Paschal light. A new reader's first step: the church.
 - 14:20 · Overseer · Each is heard on his page. No third round of the seven: the app keeps the ones it has today until he shows a look he likes. The Paschal light waits for his words.
 - 14:09 · Ven · Typed in the Overseer's chat: "put the top bar live once the checker says yes". One push to `main`, the top bar alone (his note 63).

@@ -8,18 +8,20 @@
  *
  *  - Over the front page's picture the ground fades in: a little for each pixel the page goes, whole after FADE_OVER,
  *    and always a breath behind. One turn of the wheel brings it in over a fifth of a second, no frame of it a step the
- *    eye can catch, and it goes the same way back. The breath grows shorter the further the page has gone, so on a quick
- *    scroll the title is hardly seen through half a ground.
+ *    eye can catch, and it goes the same way back. The breath grows shorter the further the page has gone. The blur goes
+ *    with the page and waits for no breath: on a laptop one turn of the wheel brings the title under the bar while the
+ *    ground is still on its way, and there it is a soft light behind the names, never letters among them.
  *  - On every other page no word may be read through the bar (2 Kings and Genesis, 2026-11-29). Its ground goes with the
- *    page, with no breath, and is whole after COVER_OVER, before the first word of any page can reach it.
+ *    page, with no breath, and is whole, with its blur, after COVER_OVER, before the first word of any page can reach it.
  *
- * The line fades on every page. Which ground a page has is in app/globals.css, "The website's bar comes in". Held by
+ * The line fades on every page. Which of the two a page has is in app/globals.css, "The website's bar comes in". Held by
  * lib/nav/__tests__/barGround.test.ts.
  */
 
 /**
- * The page has gone this far when the fade is whole, in px. The front page's title meets the bar after 53 in the lowest
- * window tried (1024 by 600).
+ * The page has gone this far when the front page's blur is whole, and the ground too, but for its breath, in px. The
+ * title's first letter stands 44.6 under the bar where it is nearest (Russian, 1024 by 600), of 21 languages on two low
+ * windows. In Arabic a mark over the letters stands 20 under it, and comes while the blur is still growing.
  */
 export const FADE_OVER = 40;
 
@@ -44,11 +46,21 @@ export const fadeAt = (scrollY: number) => share(scrollY / FADE_OVER);
 /** The same of the ground that covers. */
 export const coverAt = (scrollY: number) => share(scrollY / COVER_OVER);
 
+/** The same of the blur over the front page's picture: it begins where the ground that covers is whole. */
+export const blurAt = (scrollY: number) => share((scrollY - COVER_OVER) / (FADE_OVER - COVER_OVER));
+
 /** Where the fade stands `ms` later, on its way from `now` to `goal`. It lands on the goal itself, never beside it. */
 export function nextFade(now: number, goal: number, scrollY: number, ms: number): number {
   const breath = FADE_SOFT + (FADE_QUICK - FADE_SOFT) * share((scrollY - FADE_OVER) / (FADE_FAR - FADE_OVER));
   const next = goal + (now - goal) * Math.exp(-ms / breath);
   return Math.abs(goal - next) < 0.01 ? goal : next;
+}
+
+/** What the bar wears, each 0 to 1. Only the fade has a breath: the other two are where the page puts them. */
+export interface BarWear {
+  fade: number;
+  cover: number;
+  blur: number;
 }
 
 /** What the driver asks of the window, and what it writes on the bar. */
@@ -58,7 +70,7 @@ export interface BarPage {
   still(): boolean;
   frame(step: (time: number) => void): number;
   cancel(id: number): void;
-  wear(fade: number, cover: number): void;
+  wear(now: BarWear): void;
 }
 
 /**
@@ -69,17 +81,15 @@ export interface BarPage {
 export function barDriver(page: BarPage) {
   /** Null until the bar has stood anywhere. */
   let fade: number | null = null;
-  let cover = 0;
   let menu = false;
   let frame = 0;
   let last = 0;
 
   const fadeGoal = () => (menu ? 1 : fadeAt(page.scrollY()));
-  const coverGoal = () => (menu ? 1 : coverAt(page.scrollY()));
   const put = (value: number) => {
     fade = value;
-    cover = coverGoal();
-    page.wear(value, cover);
+    const y = page.scrollY();
+    page.wear({ fade, cover: menu ? 1 : coverAt(y), blur: menu ? 1 : blurAt(y) });
   };
   const step = (time: number) => {
     put(nextFade(fade ?? 0, fadeGoal(), page.scrollY(), last ? time - last : 1000 / 60));

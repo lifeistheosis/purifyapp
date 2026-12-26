@@ -13,9 +13,9 @@ For the next Overseer chat. What is in flight is in `docs/NOW.md` and is not sai
 
 | By | What | Next step |
 |---|---|---|
-| His word | The website's top bar fades in (his note 63, December 26) | Built and tested, on the branch; what its checker said is in the log. It goes up at his "put it live", or with December 29's website |
+| Its checker | The website's top bar fades in (his note 63, December 26) | On the branch, in its third version. His word of December 26: "put the top bar live once the checker says yes". One push, the bar alone; what the checker said is in the log |
 | Now | The rest of the website's front page (his note 64, December 26: "a 10/10 UI experience") | Drawn by Suggestions' chat, session_01VuYTwdPq1Hx5Rh66DXTVzg, as one design. Its stills come to the Overseer first, then to his page with something he can try. Nothing is built before his yes |
-| Now | Nine cards on his page: eight of the profile's ten pieces, drawn again, and a new reader's first step | The same chat takes his answers (`docs/handoffs/suggestions.md`). When all ten pieces have his yes, the whole pack once more, as one card |
+| His words | One card on his page: the Paschal light, his Maybe of December 26 without words. Of the profile's other pieces the star and the lilies have his yes, and seven his no | No third round: the app keeps the ones it has until he shows a look he likes (`docs/plans/his-notes/all-in-2026-12-25.md`) |
 | Dec 27 | His priest: the nine fasts, then the study on the Papacy, then the Pope's page | He tells Theology's fasts chat, session_01VuYTwaTALkDZfRoD8cYXi7. It lands the fasts; the study waits for his yes typed to the Overseer too |
 | Dec 28 | The two prayers, and a recording for each chant | Typed in Theology's first chat, session_01VuYTwcQLFEwmvtHx5A9iKU |
 | Dec 28 | His yes on the whole note of 2.1 | Asked by the Overseer. `node scripts/herald.mjs` says what is still missing |

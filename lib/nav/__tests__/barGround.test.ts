@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { COVER_OVER, FADE_OVER, barDriver, coverAt, fadeAt } from "@/lib/nav/barGround";
+import { useBarGround } from "@/components/nav/useBarGround";
+import { COVER_OVER, FADE_OVER, barDriver, blurAt, coverAt, fadeAt, type BarWear } from "@/lib/nav/barGround";
 
 /**
  * The website's top bar comes in smooth (his word, 2026-12-26, with two pictures of the front page, the bar clear and
@@ -11,11 +12,46 @@ import { COVER_OVER, FADE_OVER, barDriver, coverAt, fadeAt } from "@/lib/nav/bar
  *
  * What went wrong: the bar waited for the page to go 32px and then put on its ground, its line and its blur in one frame.
  *
- * What would go wrong if this broke: the bar jumps in again over the front page's picture; or it comes in softly over a
- * page of words, which are then read through it (2 Kings and Genesis, 2026-11-29; the first version of this did it on
- * every look, 2026-12-26); or it stands on a page before the page has moved, and cuts the picture or the light behind it
- * (that version again, on the studies, the store and the way to the front page in Light).
+ * What would go wrong if this broke: the bar jumps in again over the front page's picture; or the title there is read
+ * among the bar's names, after one turn of the wheel on a laptop (the second version, 2026-12-26: a third of a second,
+ * until its blur came); or the bar comes in softly over a page of words, which are then read through it (2 Kings and
+ * Genesis, 2026-11-29; the first version did it on every look); or it stands on a page before the page has moved, and
+ * cuts the picture or the light behind it (that version again, on the studies, the store and the way to the front page
+ * in Light).
  */
+
+/** React's hooks, stood in for, so that the hook runs here as it is: what it keeps, and each effect with what it follows. */
+const react = vi.hoisted(() => {
+  const kept: { value?: unknown; on?: unknown[]; undo?: void | (() => void) }[] = [];
+  let at = 0;
+  let due: (() => void)[] = [];
+  return {
+    hooks: {
+      useRef: (first: unknown) => (kept[at++] ??= { value: { current: first } }).value,
+      useEffect: (run: () => void | (() => void), on?: unknown[]) => {
+        const slot = (kept[at++] ??= {});
+        if (slot.on && on && slot.on.length === on.length && on.every((x, i) => Object.is(x, slot.on![i]))) return;
+        slot.on = on;
+        due.push(() => {
+          slot.undo?.();
+          slot.undo = run();
+        });
+      },
+    },
+    /** The bar is drawn, and its effects run after it. */
+    draw(component: () => void) {
+      [at, due] = [0, []];
+      component();
+      for (const run of due) run();
+    },
+    leave() {
+      for (const slot of kept.splice(0)) slot.undo?.();
+    },
+  };
+});
+vi.mock("react", () => react.hooks);
+const asks = vi.hoisted(() => ({ lessMotion: false }));
+vi.mock("@/lib/ui/motion", () => ({ prefersReducedMotion: () => asks.lessMotion }));
 
 const read = (f: string) => fs.readFileSync(path.join(process.cwd(), f), "utf8");
 const code = (f: string) =>
@@ -26,13 +62,15 @@ const code = (f: string) =>
 
 /** The nearest a page's first word stands to the bar, in px: 129 pages of the live site on five windows, 2026-12-26. */
 const NEAREST_WORD = 9.5;
-/** The nearest the front page's title does, in the lowest window tried (1024 by 600). */
-const NEAREST_TITLE = 53;
+/** The nearest the front page's title does, its first letter: 21 languages on two low windows, the same day. */
+const NEAREST_TITLE = 44.6;
+/** And in Arabic a mark over its letters. */
+const NEAREST_MARK = 19.9;
 
 /** A window that stands still until it is told: where the page is, the frames asked of it, what the bar wears. */
 function aWindow({ y = 0, still = false } = {}) {
   const asked = new Map<number, (time: number) => void>();
-  const worn: { fade: number; cover: number }[] = [];
+  const worn: BarWear[] = [];
   let [at, time, id] = [y, 0, 0];
   const drive = barDriver({
     scrollY: () => at,
@@ -42,7 +80,7 @@ function aWindow({ y = 0, still = false } = {}) {
       return id;
     },
     cancel: (n) => void asked.delete(n),
-    wear: (fade, cover) => void worn.push({ fade, cover }),
+    wear: (now) => void worn.push(now),
   });
   drive.follow();
   return {
@@ -68,18 +106,21 @@ function aWindow({ y = 0, still = false } = {}) {
 }
 
 /** What the bar wears at each frame while the page moves: `y` says where the page is at a moment, in ms. */
-function film(y: (ms: number) => number, { hz = 60, ms = 1500 } = {}): { t: number; y: number; v: number; cover: number }[] {
+function film(y: (ms: number) => number, { hz = 60, ms = 1500 } = {}): { t: number; y: number; v: number; cover: number; blur: number }[] {
   const w = aWindow({ y: y(0) });
-  const out = [{ t: 0, y: y(0), v: w.bar().fade, cover: w.bar().cover }];
+  const now = (t: number) => ({ t, y: y(t), v: w.bar().fade, cover: w.bar().cover, blur: w.bar().blur });
+  const out = [now(0)];
   for (let t = 1000 / hz; t <= ms; t += 1000 / hz) {
     w.scroll(y(t));
     w.frame(1000 / hz);
-    out.push({ t, y: y(t), v: w.bar().fade, cover: w.bar().cover });
+    out.push(now(t));
   }
   expect(w.waiting(), "a frame is still asked for though nothing moves").toBe(0);
   return out;
 }
 type Film = ReturnType<typeof film>;
+const WHOLE: BarWear = { fade: 1, cover: 1, blur: 1 };
+const BARE: BarWear = { fade: 0, cover: 0, blur: 0 };
 const biggestStep = (rows: Film) => Math.max(...rows.slice(1).map((r, i) => Math.abs(r.v - rows[i].v)));
 const reaches = (rows: Film, v: number) => rows.find((r) => r.v >= v)!.t;
 
@@ -87,6 +128,7 @@ const reaches = (rows: Film, v: number) => rows.find((r) => r.v >= v)!.t;
 const glide = (px: number, over: number) => (t: number) => px * (0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, t / over)));
 /** One turn of a mouse's wheel. */
 const wheel = glide(100, 200);
+const slow = (t: number) => t / 15;
 /** Three turns, a page down, a thumb's throw, and a way down the page in one step. */
 const quick = { turns: glide(300, 330), page: glide(790, 460), thumb: (t: number) => 1500 * (1 - Math.exp(-t / 600)), jump: (t: number) => (t > 0 ? 4000 : 0) };
 
@@ -98,15 +140,28 @@ describe("over the front page's picture the ground fades in", () => {
     expect(rows.at(-1)!.v).toBe(1);
   });
 
-  it("never in one step on a quick scroll, and hardly lets the title be seen through half a ground", () => {
-    for (const [name, y] of Object.entries(quick)) {
+  it("never in one step on a quick scroll, and is soon over the title", () => {
+    for (const [name, y] of Object.entries({ wheel, ...quick })) {
       const rows = film(y);
       expect(biggestStep(rows), name).toBeLessThan(0.3);
       expect(rows.at(-1)!.v, name).toBe(1);
-      // Until a quarter of the title at most is seen through it (the ground is 85% of the night: 1 - 0.85 * 0.88).
+      // Ten frames after the title comes, a quarter of its light at most is left (the ground is 85% of the night: 1 - 0.85 * 0.88).
       const meets = rows.find((r) => r.y >= NEAREST_TITLE)!.t;
-      expect(reaches(rows, 0.88) - meets, name).toBeLessThan(130);
+      expect(reaches(rows, 0.88) - meets, name).toBeLessThan(170);
     }
+  });
+
+  it("lets no letter of the title be read among the names: the blur is whole before the title comes, and waits for no breath", () => {
+    for (const [name, y] of Object.entries({ wheel, slow, ...quick })) {
+      for (const r of film(y)) if (r.y >= NEAREST_TITLE) expect(r.blur, `${name}, ${Math.round(r.y)}px down`).toBe(1);
+    }
+    // A mark over an Arabic letter comes sooner, and meets the blur while it grows.
+    expect(blurAt(NEAREST_MARK)).toBeGreaterThan(0.33);
+    // It begins from nothing where the ground that covers is whole, since the bar has no blur before (the stylesheet, below).
+    expect(blurAt(COVER_OVER)).toBe(0);
+    // It grows with the page, a little at a time under a slow hand.
+    const steps = film(slow).slice(1).map((r, i, rows) => r.blur - (rows[i - 1]?.blur ?? 0));
+    expect(Math.max(...steps)).toBeLessThan(0.05);
   });
 
   it("goes the same way back, and is wholly gone at the top", () => {
@@ -132,14 +187,14 @@ describe("over the front page's picture the ground fades in", () => {
 describe("on every other page no word is read through the bar", () => {
   it("is whole before the first word of any page can reach it, with no breath to wait for", () => {
     expect(COVER_OVER).toBeLessThan(NEAREST_WORD);
-    for (const [name, y] of Object.entries({ wheel, slow: (t: number) => t / 15, ...quick })) {
+    for (const [name, y] of Object.entries({ wheel, slow, ...quick })) {
       for (const r of film(y)) if (r.y >= NEAREST_WORD) expect(r.cover, `${name}, ${Math.round(r.y)}px down`).toBe(1);
     }
   });
 
   it("wears nothing at the top, so what stands behind the bar is not cut: a look, a study's light, the store", () => {
-    for (const y of [0, -80]) expect([coverAt(y), fadeAt(y)]).toEqual([0, 0]);
-    expect(aWindow().bar()).toEqual({ fade: 0, cover: 0 });
+    for (const y of [0, -80]) expect([coverAt(y), fadeAt(y), blurAt(y)]).toEqual([0, 0, 0]);
+    expect(aWindow().bar()).toEqual(BARE);
     expect(film((t) => 100 - wheel(t)).at(-1)!.cover).toBe(0);
   });
 });
@@ -147,25 +202,25 @@ describe("on every other page no word is read through the bar", () => {
 describe("what moves it", () => {
   it("is there at once where the bar first stands, a reload half way down a page", () => {
     const w = aWindow({ y: 600 });
-    expect(w.worn).toEqual([{ fade: 1, cover: 1 }]);
+    expect(w.worn).toEqual([WHOLE]);
     expect(w.waiting()).toBe(0);
   });
 
   it("is whole at once under the phone's open menu, at the top of a page too, and fades out after it", () => {
     const w = aWindow();
     w.drive.menu(true);
-    expect(w.bar()).toEqual({ fade: 1, cover: 1 });
+    expect(w.bar()).toEqual(WHOLE);
     expect(w.waiting()).toBe(0);
     w.drive.menu(false);
     w.frame();
     expect(w.bar().fade).toBeGreaterThan(0.8);
     for (let i = 0; i < 90; i++) w.frame();
-    expect(w.bar()).toEqual({ fade: 0, cover: 0 });
+    expect(w.bar()).toEqual(BARE);
     // Opened while the bar is on its way: whole, and nothing left running under the menu.
     w.scroll(20);
     w.frame();
     w.drive.menu(true);
-    expect(w.bar()).toEqual({ fade: 1, cover: 1 });
+    expect(w.bar()).toEqual(WHOLE);
     expect(w.waiting()).toBe(0);
   });
 
@@ -201,10 +256,122 @@ describe("what moves it", () => {
     w.scroll(FADE_OVER / 2);
     expect(w.bar().fade).toBe(0.5);
     w.scroll(300);
-    expect(w.bar()).toEqual({ fade: 1, cover: 1 });
+    expect(w.bar()).toEqual(WHOLE);
     w.scroll(0);
-    expect(w.bar()).toEqual({ fade: 0, cover: 0 });
+    expect(w.bar()).toEqual(BARE);
     expect(w.waiting()).toBe(0);
+  });
+});
+
+describe("the hook, on a bar that stands in a page", () => {
+  /** Something with a style and marks of its own, as the browser gives it. */
+  const aThing = () => {
+    const [style, marks] = [new Map<string, string>(), new Set<string>()];
+    return {
+      style: { setProperty: (name: string, value: string) => void style.set(name, value) },
+      toggleAttribute: (name: string, on: boolean) => void (on ? marks.add(name) : marks.delete(name)),
+      wears: (name: string) => style.get(name),
+      has: (name: string) => marks.has(name),
+    };
+  };
+  let [asked, listening]: [((time: number) => void)[], Set<() => void>] = [[], new Set()];
+  const win = {
+    scrollY: 0,
+    addEventListener: (type: string, fn: () => void) => void (type === "scroll" && listening.add(fn)),
+    removeEventListener: (type: string, fn: () => void) => void (type === "scroll" && listening.delete(fn)),
+  };
+  let time = 0;
+  beforeEach(() => {
+    [asked, listening, time, win.scrollY, asks.lessMotion] = [[], new Set(), 0, 0, false];
+    vi.stubGlobal("window", win);
+    vi.stubGlobal("requestAnimationFrame", (step: (time: number) => void) => asked.push(step));
+    vi.stubGlobal("cancelAnimationFrame", (id: number) => void (asked[id - 1] = () => {}));
+  });
+  afterEach(() => {
+    react.leave();
+    vi.unstubAllGlobals();
+  });
+
+  /** The header with its two layers, at a place of the page, and the page's hand on it. */
+  function aBar(y = 0) {
+    win.scrollY = y;
+    const [ground, line] = [aThing(), aThing()];
+    const layers: Record<string, unknown> = { "[data-bar-ground]": ground, "[data-bar-line]": line };
+    const bar = { ...aThing(), querySelectorAll: (which: string) => which.split(",").map((one) => layers[one.trim()]) };
+    const ref = { current: bar as unknown as HTMLElement };
+    const draw = (menuOpen: boolean) => react.draw(() => useBarGround(ref, menuOpen));
+    draw(false);
+    return {
+      bar,
+      ground,
+      line,
+      draw,
+      scroll(to: number) {
+        win.scrollY = to;
+        for (const heard of [...listening]) heard();
+      },
+      frames(n: number) {
+        for (let i = 0; i < n; i++) {
+          time += 1000 / 60;
+          for (const step of asked.splice(0)) step(time);
+        }
+      },
+      wears: () => [ground.wears("--bar-in"), line.wears("--bar-in"), ground.wears("--bar-cover"), bar.wears("--bar-blur"), bar.has("data-bar-covers")],
+    };
+  }
+
+  it("dresses the bar where it first stands: bare at the top, and whole after a reload half way down", () => {
+    expect(aBar().wears()).toEqual(["0.000", "0.000", "0.000", "0.000", false]);
+    react.leave();
+    expect(aBar(600).wears()).toEqual(["1.000", "1.000", "1.000", "1.000", true]);
+  });
+
+  it("writes each number where the stylesheet reads it, as the page moves", () => {
+    const it = aBar();
+    it.scroll(24);
+    it.frames(1);
+    const [fade, , cover, blur, covers] = it.wears();
+    expect(Number(fade)).toBeGreaterThan(0);
+    expect(Number(fade)).toBeLessThan(0.2);
+    expect([cover, blur, covers]).toEqual(["1.000", "0.500", true]);
+    it.frames(90);
+    expect(it.wears()).toEqual(["0.600", "0.600", "1.000", "0.500", true]);
+    it.scroll(0);
+    it.frames(90);
+    expect(it.wears()).toEqual(["0.000", "0.000", "0.000", "0.000", false]);
+  });
+
+  it("is told of the menu each time it opens and closes, and goes on from where it was", () => {
+    const it = aBar();
+    for (let turn = 0; turn < 2; turn++) {
+      it.draw(true);
+      expect(it.wears()).toEqual(["1.000", "1.000", "1.000", "1.000", true]);
+      it.draw(false);
+      it.frames(1);
+      // It fades from whole: a new driver at each menu would have jumped to bare.
+      expect(Number(it.wears()[0])).toBeGreaterThan(0.8);
+      it.frames(90);
+      expect(it.wears()[0]).toBe("0.000");
+    }
+    expect(listening.size).toBe(1);
+  });
+
+  it("asks at each move whether the reader wants less motion", () => {
+    const it = aBar();
+    asks.lessMotion = true;
+    it.scroll(20);
+    expect(it.wears()[0]).toBe("0.500");
+    expect(asked).toHaveLength(0);
+  });
+
+  it("leaves nothing behind when the bar goes: no ear on the scroll, no frame that still writes", () => {
+    const it = aBar();
+    it.scroll(300);
+    expect(asked).toHaveLength(1);
+    react.leave();
+    expect(listening.size).toBe(0);
+    it.frames(3);
+    expect(it.wears()[0]).toBe("0.000");
   });
 });
 
@@ -219,19 +386,14 @@ describe("the bar that wears it", () => {
     expect(bar).toContain('data-bar-ground="" className="absolute inset-x-0 -bottom-px top-0 -z-10 bg-night/85"');
     expect(bar).toContain('data-bar-line="" className="absolute inset-x-0 -bottom-px -z-10 border-b border-white/8"');
     expect(bar).toContain('className="sticky top-0 z-40 border-b border-transparent"');
+    expect(bar).toContain("const barRef = useRef<HTMLElement>(null);");
     expect(bar).toContain("useBarGround(barRef, open);");
+    expect(bar).toMatch(/<header\s+ref=\{barRef\}/);
     expect(bar).not.toContain("useScrolled");
   });
 
-  it("is moved on the bar itself, never through React, and stops when the bar goes", () => {
-    expect(hook).toContain('bar.style.setProperty("--bar-in", fade.toFixed(3));');
-    expect(hook).toContain('bar.style.setProperty("--bar-cover", cover.toFixed(3));');
-    expect(hook).toContain('bar.toggleAttribute("data-bar-whole", fade === 1);');
-    expect(hook).toContain('bar.toggleAttribute("data-bar-covers", cover === 1);');
-    expect(hook).toContain("still: prefersReducedMotion,");
+  it("is moved without React drawing it, and without a wait on the scroll", () => {
     expect(hook).toContain('window.addEventListener("scroll", drive.follow, { passive: true });');
-    expect(hook).toMatch(/return \(\) => \{\s*window\.removeEventListener\("scroll", drive\.follow\);\s*drive\.stop\(\);/);
-    expect(hook).toContain("driver.current?.menu(menuOpen);");
     expect(hook).not.toMatch(/useState|setState/);
   });
 
@@ -244,17 +406,16 @@ describe("the bar that wears it", () => {
     expect(code("components/marketing/front/FrontOpening.tsx")).toContain('className="mist-hero"');
   });
 
-  it("is blurred once the ground is whole, in Safari too, and over the picture never on the way there", () => {
-    const blur = Object.fromEntries(rules("[data-appnav]").filter(([, b]) => /backdrop-filter:/.test(b)));
-    expect(Object.keys(blur)).toEqual(["[data-appnav][data-bar-covers]", "html:has(.mist-hero) [data-appnav]:not([data-bar-whole])"]);
-    for (const [name, worn] of [["[data-appnav][data-bar-covers]", "blur(8px)"], ["html:has(.mist-hero) [data-appnav]:not([data-bar-whole])", "none"]]) {
-      expect(blur[name].match(/backdrop-filter:[^;]*/g), name).toEqual([`backdrop-filter: ${worn}`, `backdrop-filter: ${worn}`]);
-      expect(blur[name], name).toContain(`-webkit-backdrop-filter: ${worn};`);
-    }
-    // It comes over 160ms where the reader has motion, and goes at once, since the ground is still whole then.
-    expect(css).toMatch(/:where\(\[data-motion="full"\]\) \[data-appnav\]\[data-bar-whole\]\s*\{\s*transition: -webkit-backdrop-filter 160ms linear, backdrop-filter 160ms linear;\s*\}/);
-    // It never grows with the ground, which would draw it again on each frame of the way.
-    expect(css).not.toMatch(/backdrop-filter: blur\(calc\([^)]*var\(--bar-/);
+  it("is blurred with the ground that covers, and over the front page's picture as far as the page has gone, in Safari too", () => {
+    const blur = rules("[data-appnav]").filter(([, b]) => /backdrop-filter:/.test(b));
+    expect(blur.map(([s, b]) => [s, b.match(/(-webkit-)?backdrop-filter:[^;]*/g)])).toEqual([
+      ["[data-appnav][data-bar-covers]", ["-webkit-backdrop-filter: blur(8px)", "backdrop-filter: blur(8px)"]],
+      ["html:has(.mist-hero) [data-appnav][data-bar-covers]", ["-webkit-backdrop-filter: blur(calc(var(--bar-blur) * 8px))", "backdrop-filter: blur(calc(var(--bar-blur) * 8px))"]],
+    ]);
+    // Nothing of it moves by itself: the page and the driver say where it stands.
+    expect(rules("[data-appnav]").filter(([, b]) => /(?<!view-)transition/.test(b))).toEqual([]);
+    // Its number stays on the bar: handed down, each frame would work out again all that stands in it.
+    expect(css).toMatch(/@property --bar-blur\s*\{\s*syntax: "<number>";\s*inherits: false;\s*initial-value: 0;\s*\}/);
     // On the bar itself: pictured apart, a layer inside it has no page behind it to blur.
     expect(css).toMatch(/\[data-appnav\]\s*\{\s*view-transition-name: app-nav;/);
     expect(bar).not.toMatch(/data-bar-(ground|line)="" className="[^"]*backdrop-blur/);
