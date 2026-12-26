@@ -259,6 +259,9 @@ export const PAGE_BARS = "[data-tab-bar], .mini-player, .reader-dock";
 /** A layer that stands over the whole page while it is up: the full player, a sheet, a dialog. */
 export const OVER_THE_PAGE = '[aria-modal="true"]';
 
+/** A menu of the website's top bar that is open, which is no such layer: its button says so. */
+export const OPEN_MENU = 'header [aria-expanded="true"]';
+
 let quieted: { el: HTMLElement; was: string }[] = [];
 
 /**

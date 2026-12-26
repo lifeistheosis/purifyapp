@@ -6,6 +6,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { OPEN_MENU } from "@/lib/ui/inPageMove";
 import { APART_MS, endTurn, mayTakeTurn, minuteGone, passTurn, resetTurnsForTests, takeTurn, waitForTurn } from "@/lib/ui/windowTurns";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
@@ -135,7 +136,7 @@ describe("who takes turns", () => {
 
   it("Keep Plus waits while a menu of the top bar is open, and lets the page settle again after it", () => {
     const src = read("components/billing/KeepPlusHost.tsx");
-    expect(src).toContain('const OPEN_MENU = \'header [aria-expanded="true"]\';');
+    expect(OPEN_MENU).toBe('header [aria-expanded="true"]');
     expect(src).toContain("document.querySelector(`${OVER_THE_PAGE}, ${OPEN_MENU}`) !== null");
     expect(src).toMatch(/if \(stood\) \{\s*stood = false;\s*timer = window\.setTimeout\(\(\) => void attempt\(day\), SETTLE_MS\);/);
   });

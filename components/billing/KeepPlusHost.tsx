@@ -10,7 +10,7 @@ import { keepPlusAsk, keepPlusAskedKey, keepPlusMayOpenOn } from "@/lib/entitlem
 import { cachedPremiumTier } from "@/lib/entitlements/usePremiumTier";
 import { exported } from "@/lib/errors/exported";
 import { partIsHere } from "@/lib/errors/partIsHere";
-import { OVER_THE_PAGE } from "@/lib/ui/inPageMove";
+import { OPEN_MENU, OVER_THE_PAGE } from "@/lib/ui/inPageMove";
 import { isOverlayOpen } from "@/lib/ui/overlay";
 import { isRouteExiting } from "@/lib/ui/routeTransition";
 import { endTurn, mayTakeTurn, passTurn, takeTurn, waitForTurn } from "@/lib/ui/windowTurns";
@@ -36,9 +36,6 @@ const SETTLE_MS = 1600;
 const RETRY_MS = 600;
 /** How long after they arrive it may still open on that page. */
 const PATIENCE_MS = 15_000;
-
-/** A menu of the top bar that is open: its button says so. */
-const OPEN_MENU = 'header [aria-expanded="true"]';
 
 const busy = () =>
   !mayTakeTurn("keep") ||
