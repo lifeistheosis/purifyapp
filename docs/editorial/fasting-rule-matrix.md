@@ -41,7 +41,7 @@ that decides it.
 | A5 | **Jan 6, Theophany** on a Wed/Fri | "Wednesday fast" | Great Feast; fast released | e.g. 2027-01-06 is a Wednesday. **Reviewer to confirm the release.** |
 | A6 | **Sep 14, Exaltation of the Cross** | No rule; "no fast" unless it lands on a Wed/Fri | Strict fast | `daily-saints.json` already has the feast on the correct date; the fasting table simply has no rule for it. |
 | A7 | **Aug 29, Beheading of the Forerunner** | Same | Strict fast | Same. |
-| A8 | **Cheesefare week** (Pascha−56 to Pascha−49) | Ordinary Wed/Fri rule | Dairy permitted all week, meat forbidden, including Wed and Fri | The adjacent pre-Lent fast-free week (Publican and Pharisee) *is* handled at `:205-212`; Cheesefare was missed. |
+| A8 | **Cheesefare week** (Pascha−56 to Pascha−49) | Ordinary Wed/Fri rule | Dairy permitted all week, meat forbidden, including Wed and Fri | The adjacent pre-Lent fast-free week (Publican and Pharisee) *is* handled at `:205-212`; Cheesefare was missed. **Mended for 2.1** (2026-12-12, `cheesefareWeek` in `lib/calendar/orthodox.ts`): no meat, and everything else every day. A priest is still asked whether it is right. |
 | A9 | **Great Feasts on a Wed/Fri** generally | "Wednesday/Friday year-round fast" | Fast relaxed to some degree | Affects Dormition (Aug 15), Nativity of the Theotokos (Sep 8), Entry (Nov 21), Ss Peter and Paul (Jun 29). **The degree of relaxation varies by jurisdiction; this is the row most in need of a ruling.** Nov 21 is the sharpest because it falls inside the Nativity Fast and currently returns `nativityWedFri` = strict. |
 
 ## B. Verified correct, for the record
