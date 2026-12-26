@@ -452,6 +452,7 @@ function TryingOnScreen({ tryer }: { tryer: PlusTry }) {
         row={tryer.row}
         next={tryer.next}
         onNext={tryer.start}
+        onGone={tryer.back}
         head={<PlusTryHead name={t(tryer.row.name)} onBack={tryer.back} />}
       />
     </div>

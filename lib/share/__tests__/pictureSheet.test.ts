@@ -68,7 +68,7 @@ describe("the picture sheet", () => {
       "components/councils/CouncilWords.tsx",
     ]) {
       const source = read(file);
-      expect(source, file).toMatch(/dynamic\(\(\) => import\("@\/components\/share\/PictureSheet"\)/);
+      expect(source, file).toMatch(/openedByTap\(\(\) => import\("@\/components\/share\/PictureSheet"\)/);
       expect(source, file).toContain("quote={quote}");
     }
     expect(read("components/today/SaintWindow.tsx")).toContain("face: quoteFace(saint, isNativeClient())");

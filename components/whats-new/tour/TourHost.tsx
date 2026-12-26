@@ -61,7 +61,8 @@ import { whatsNewUnseen } from "@/lib/whatsNew/version";
 // (as components/nav/ScrollResetBridge.tsx does).
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-const loadLayer = () => import("./TourLayer").then((m) => exported(m, "TourLayer"));
+/** The layer's script: for the offer here, and for Take the tour (components/whats-new/TakeTheTour.tsx). */
+export const loadLayer = () => import("./TourLayer").then((m) => exported(m, "TourLayer"));
 const TourLayer = dynamic(loadLayer, { ssr: false });
 
 /** After the home screen comes up, before the title page: Today's own entrance first. */

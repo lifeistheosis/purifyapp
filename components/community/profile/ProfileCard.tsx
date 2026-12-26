@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
@@ -28,11 +27,12 @@ import type { PublicProfile } from "@/lib/profile/publicProfile";
 import { networkName } from "@/lib/profile/socialLinks";
 import type { PictureWords } from "@/lib/share/verseCard";
 import { PictureCreditNote } from "@/components/saints/PictureCredit";
+import { openedByTap } from "@/components/ui/openedByTap";
 import { exported } from "@/lib/errors/exported";
 
 // Words as a picture, loaded on the first Share: a profile carries no canvas
 // for a reader who never shares (components/today/VerseCardActions.tsx).
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
+const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
 
 /**
  * The pieces of a Community profile, shared by the profile viewer, the

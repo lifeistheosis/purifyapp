@@ -84,6 +84,6 @@ describe("the Verse of the Day card", () => {
     const source = fs.readFileSync("components/today/VerseCardActions.tsx", "utf8");
     for (const key of ["today.verse.openChapter", "today.verse.copyVerseText", "today.verse.copyLink"]) expect(source).toContain(`t("${key}")`);
     // Share is the picture's sheet now, loaded on the tap.
-    expect(source).toMatch(/dynamic\(\(\) => import\("@\/components\/share\/PictureSheet"\)/);
+    expect(source).toMatch(/openedByTap\(\(\) => import\("@\/components\/share\/PictureSheet"\)/);
   });
 });

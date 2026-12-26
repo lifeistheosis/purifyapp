@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { readParagraphAnnotation, useParagraphAnnotation, writeParagraphAnnotation } from "@/lib/saints/annotations";
 import {
@@ -28,11 +27,12 @@ import { cn } from "@/lib/cn";
 import { shareLink } from "@/lib/site";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { MarkedText } from "@/components/reading/MarkedText";
+import { openedByTap } from "@/components/ui/openedByTap";
 import { exported } from "@/lib/errors/exported";
 
 
 // Asked for when a note is first opened: no paragraph carries the sheet until then.
-const WordsNoteSheet = dynamic(() => import("@/components/reading/WordsNoteSheet").then((m) => exported(m, "WordsNoteSheet")), { ssr: false });
+const WordsNoteSheet = openedByTap(() => import("@/components/reading/WordsNoteSheet").then((m) => exported(m, "WordsNoteSheet")));
 
 /**
  * One paragraph inside a saint's writing. Mirrors the affordances of the

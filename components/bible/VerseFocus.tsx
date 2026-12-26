@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { createPortal } from "react-dom";
 
@@ -29,9 +28,10 @@ import { softTick } from "@/lib/ui/softTick";
 
 import { HighlightNamesSheet } from "./HighlightNamesSheet";
 import { HighlightPicker } from "./HighlightPicker";
+import { openedByTap } from "@/components/ui/openedByTap";
 import { exported } from "@/lib/errors/exported";
 
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
+const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
 
 /** Study's mark: two Greek letters, the same in every language (not a word to translate). */
 const GREEK_MARK = "αβ";

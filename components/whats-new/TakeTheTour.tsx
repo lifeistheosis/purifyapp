@@ -20,6 +20,8 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { loadLayer } from "@/components/whats-new/tour/TourHost";
+import { partForTap } from "@/lib/errors/partIsHere";
 import { tourNow } from "@/lib/whatsNew/tour";
 import { writeTourMark } from "@/lib/whatsNew/tourState";
 import { startTour } from "@/lib/whatsNew/tourStore";
@@ -34,8 +36,13 @@ export function TakeTheTour() {
   }, [tour]);
 
   if (!tour) return null;
+  // Its script first: when that does not come the page stays, a line says so, and the next tap asks again.
+  const take = async () => {
+    const page = window.location.pathname;
+    if (await partForTap(loadLayer, () => window.location.pathname === page)) startTour(tour.version, { route: pathname, via: "replay" });
+  };
   return (
-    <button type="button" data-tour-replay="" onClick={() => startTour(tour.version, { route: pathname, via: "replay" })} className="tour-take hit-44">
+    <button type="button" data-tour-replay="" onClick={() => void take()} className="tour-take hit-44">
       {t("tour.replay")}
     </button>
   );

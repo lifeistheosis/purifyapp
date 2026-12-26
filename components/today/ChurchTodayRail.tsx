@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useChurchDay } from "@/lib/calendar/useChurchDay";
@@ -37,10 +36,11 @@ import { SpeakerBand } from "./SpeakerBand";
 import { TodaySayingCard } from "./TodaySayingCard";
 import { textDir } from "@/lib/i18n/textDir";
 import { movePage } from "@/lib/ui/inPageMove";
+import { openedByTap } from "@/components/ui/openedByTap";
 import { exported } from "@/lib/errors/exported";
 
 // Loaded on the tap, as the verse's is: Today carries no canvas for a reader who never shares.
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
+const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
 
 /**
  * "The Church today": the day's saint, the fast and the readings as three

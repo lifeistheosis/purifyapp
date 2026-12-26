@@ -12,15 +12,31 @@ export const GOING_ATTR = "data-going";
 /** A switch that never comes must not leave a link dimmed: longer than any page takes, short enough to be noticed. */
 export const GOING_MS = 4000;
 
+/** How long after the tap the reader still counts as on their way, where the page has not come (onTheWay). */
+export const ON_THE_WAY_MS = 10_000;
+
 let held: Element | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
+/** When a link that leaves this page was last tapped, while its page has not come. */
+let tappedAt = Number.NEGATIVE_INFINITY;
 
-/** The page came, or it is not coming. */
-export function goingDone(): void {
+/** The link is let go of; its page may still be coming. */
+function letGo(): void {
   if (timer) clearTimeout(timer);
   timer = null;
   held?.removeAttribute(GOING_ATTR);
   held = null;
+}
+
+/** The page came. */
+export function goingDone(): void {
+  letGo();
+  tappedAt = Number.NEGATIVE_INFINITY;
+}
+
+/** Whether a tapped link's page is still on its way: a page loaded again now would bring the reader back (lib/errors/staleReload.ts). */
+export function onTheWay(): boolean {
+  return Date.now() - tappedAt < ON_THE_WAY_MS;
 }
 
 /** Whether this tap on this link leaves the page it stands on, for another page of the app, in this window. */
@@ -34,9 +50,10 @@ export function leaves(link: HTMLAnchorElement, event: Pick<MouseEvent, "button"
 export function going(link: HTMLAnchorElement, event: MouseEvent): void {
   goingDone();
   // Taken already by something that asks first (components/marketing/AppNudge.tsx, which lets go of it too when it is second).
-  if (event.defaultPrevented) return;
-  if (!link.closest("[data-route-content]") || !leaves(link, event, window.location)) return;
+  if (event.defaultPrevented || !leaves(link, event, window.location)) return;
+  tappedAt = Date.now();
+  if (!link.closest("[data-route-content]")) return;
   held = link;
   link.setAttribute(GOING_ATTR, "");
-  timer = setTimeout(goingDone, GOING_MS);
+  timer = setTimeout(letGo, GOING_MS);
 }

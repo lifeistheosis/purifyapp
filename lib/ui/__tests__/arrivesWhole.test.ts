@@ -6,7 +6,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { bySwitch, pageOpened, quietEntrance, resetRouteMotionForTests } from "@/lib/ui/routeMotion";
-import { GOING_ATTR, GOING_MS, going, goingDone, leaves } from "@/lib/nav/going";
+import { GOING_ATTR, GOING_MS, ON_THE_WAY_MS, going, goingDone, leaves, onTheWay } from "@/lib/nav/going";
 
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 const code = (p: string) => read(p).replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
@@ -160,6 +160,29 @@ describe("the tap is answered at once", () => {
     const bar = link({}, false);
     going(bar, plain);
     expect(bar.attrs.has(GOING_ATTR)).toBe(false);
+  });
+
+  it("a reader who has tapped a link is on their way until its page comes, a bar's link too, so that nothing brings them back meanwhile", () => {
+    // lib/errors/staleReload.ts: a part of the page being left that does not come loads that page again.
+    vi.useFakeTimers();
+    vi.stubGlobal("window", { location: here });
+    expect(onTheWay()).toBe(false);
+    for (const tapped of [link(), link({}, false)]) {
+      going(tapped, plain);
+      expect(onTheWay()).toBe(true);
+      // Longer than the link looks held: a page that is slow to come is still coming.
+      vi.advanceTimersByTime(GOING_MS + 1);
+      expect(onTheWay()).toBe(true);
+      goingDone();
+      expect(onTheWay()).toBe(false);
+    }
+    going(link(), plain);
+    vi.advanceTimersByTime(ON_THE_WAY_MS + 1);
+    expect(onTheWay()).toBe(false);
+    // Not by a link that stays here, nor by one that something has asked about first.
+    going(link({ pathname: "/discover/" }), plain);
+    going(link(), { ...plain, defaultPrevented: true } as MouseEvent);
+    expect(onTheWay()).toBe(false);
   });
 
   it("a tap the website's app sheet takes for itself leaves no card held behind it", () => {

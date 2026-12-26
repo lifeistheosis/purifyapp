@@ -115,19 +115,19 @@ describe("the preview's frame", () => {
   it("says what stays free under a page, and Next names the following feature", () => {
     const rows = plusRowsLedBy(null);
     const plans = row("plans");
-    const out = render(createElement(PlusTryPage, { row: plans, next: rows[rows.indexOf(plans) + 1], onNext: () => {} }));
+    const out = render(createElement(PlusTryPage, { row: plans, next: rows[rows.indexOf(plans) + 1], onNext: () => {}, onGone: () => {} }));
     expect(out).toContain(html(say("en", "plus.plans.keep")));
     expect(out).toContain(`${html(say("en", "plus.try.next", { feature: say("en", "remember.title") }))}<svg`);
     expect(out).not.toContain("plus-try-minute");
   });
 
   it("gives a sound its minute and says so: Rain plays for a minute, then stops", () => {
-    const out = render(createElement(PlusTryPage, { row: row("ambience"), next: row("plans"), onNext: () => {} }));
+    const out = render(createElement(PlusTryPage, { row: row("ambience"), next: row("plans"), onNext: () => {}, onGone: () => {} }));
     expect(out).toContain("Rain plays for a minute, then stops.");
     expect(out).toContain("plus-try-minute-fill");
     expect(out).toContain("Next: Reading plans");
     // In the reader's language, the sound's own name in it.
-    expect(render(createElement(PlusTryPage, { row: row("ambience"), next: null, onNext: () => {} }), "de")).toContain(
+    expect(render(createElement(PlusTryPage, { row: row("ambience"), next: null, onNext: () => {}, onGone: () => {} }), "de")).toContain(
       html(say("de", "plus.try.minute", { sound: say("de", "ambience.rain") })),
     );
   });
@@ -138,7 +138,7 @@ describe("the preview's frame", () => {
     // the strip's tile moved 13.3px under the finger. Every sound's line stands in the same place, unseen, and
     // the line is as tall as the tallest of them; the one said is the one playing.
     for (const lang of ["en", "ar"]) {
-      const out = render(createElement(PlusTryPage, { row: row("ambience"), next: row("plans"), onNext: () => {} }), lang);
+      const out = render(createElement(PlusTryPage, { row: row("ambience"), next: row("plans"), onNext: () => {}, onGone: () => {} }), lang);
       expect(out.indexOf('data-try-sound-line=""'), lang).toBeGreaterThan(-1);
       const room = out.slice(out.indexOf('data-try-sound-line=""'));
       for (const t of AMBIENCE_TRACKS) {
@@ -151,7 +151,7 @@ describe("the preview's frame", () => {
   it("offers no Next after the last feature", () => {
     const rows = plusRowsLedBy(null);
     const last = rows[rows.length - 1];
-    expect(render(createElement(PlusTryPage, { row: last, next: null, onNext: () => {} }))).not.toContain("data-plus-try-next");
+    expect(render(createElement(PlusTryPage, { row: last, next: null, onNext: () => {}, onGone: () => {} }))).not.toContain("data-plus-try-next");
   });
 });
 

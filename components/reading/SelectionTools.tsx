@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -21,10 +20,11 @@ import { parsePlace, readAt, writeAt, type MarkPlace } from "@/lib/marks/place";
 import { shareLink } from "@/lib/site";
 import { copyText } from "@/lib/ui/copyText";
 import { createLiftGuard } from "@/lib/ui/liftGuard";
+import { openedByTap } from "@/components/ui/openedByTap";
 import { exported } from "@/lib/errors/exported";
 
-const WordsNoteSheet = dynamic(() => import("./WordsNoteSheet").then((m) => exported(m, "WordsNoteSheet")), { ssr: false });
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
+const WordsNoteSheet = openedByTap(() => import("./WordsNoteSheet").then((m) => exported(m, "WordsNoteSheet")));
+const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
 
 /**
  * Any words of a text, selected and marked (build 93 note 13, the owner's

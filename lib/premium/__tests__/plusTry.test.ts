@@ -72,7 +72,7 @@ describe("every row, in depth (his note 39)", () => {
     expect(PLUS_ROWS).toHaveLength(15);
     expect([...TRY_PREVIEW_IDS].sort()).toEqual(PLUS_ROWS.map((r) => r.id).sort());
     const host = code("components/billing/PlusTry.tsx");
-    const files = new Map([...host.matchAll(/^\s*"?([a-z-]+)"?: lazy\(\(\) => import\("\.\/plusTry\/(Try\w+)"\)\),?\s*$/gm)].map((m) => [m[1], m[2]]));
+    const files = new Map([...host.matchAll(/^\s*"?([a-z-]+)"?: screen\(\(\) => import\("\.\/plusTry\/(Try\w+)"\)\),?\s*$/gm)].map((m) => [m[1], m[2]]));
     expect(files.size).toBe(15);
     // Each its own screen: no two rows share one.
     expect(new Set(files.values()).size).toBe(15);

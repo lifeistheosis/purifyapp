@@ -100,8 +100,8 @@ export function UndoBar({
                 : "pointer-events-auto motion-safe:animate-[undo-in_220ms_cubic-bezier(0.22,1,0.36,1)_40ms_backwards]",
             )}
           >
-            <p className="min-w-0 flex-1 truncate font-sans text-ui text-paper">{drawn.label}</p>
-            {drawn.go ? (
+            <p className={cn("min-w-0 flex-1 font-sans text-ui text-paper", drawn.only ? "py-2.5 pe-2.5" : "truncate")}>{drawn.label}</p>
+            {drawn.only ? null : drawn.go ? (
               // The way to where the thing now is, in the action's own place and look.
               <Link
                 href={drawn.go.href}

@@ -1,16 +1,16 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Share } from "@/components/ui/icons/Share";
+import { openedByTap } from "@/components/ui/openedByTap";
 import { exported } from "@/lib/errors/exported";
 import { INVITE_LOOK, INVITE_STYLE, invitation } from "@/lib/parishes/invite";
 import { dayOf } from "@/lib/start/liturgyPlan";
 
 // Loaded on the tap: the page carries no canvas for a reader who never invites.
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")), { ssr: false });
+const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
 
 /**
  * "Come with me on Sunday" on Find a parish: the card under the guide's own, for the one who goes and would bring a

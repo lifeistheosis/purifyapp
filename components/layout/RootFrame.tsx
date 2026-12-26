@@ -28,6 +28,7 @@ import { useAskCampaignsAtFirstLaunch } from "@/lib/campaigns/useCampaignsOpen";
 import { ClergyWelcomeHost } from "@/components/community/ClergyWelcomeHost";
 import { DesktopPresenceBridge } from "@/components/desktop/DesktopPresenceBridge";
 import { DiscordFirstRun } from "@/components/desktop/DiscordFirstRun";
+import { DidNotLoad } from "@/components/errors/DidNotLoad";
 import { ErrorReportBridge } from "@/components/errors/ErrorReportBridge";
 import { GiftBridge } from "@/components/gifts/GiftBridge";
 import { LocaleBootstrap } from "@/components/i18n/LocaleBootstrap";
@@ -214,6 +215,9 @@ export function RootFrame({
         {/* The errors list (admin A10): a script or a promise that fails on any
             screen, reported once (lib/errors/report.ts); renders nothing. */}
         <ErrorReportBridge />
+        {/* What a tap asked for did not come, and the page stays: one line at the foot (lib/errors/partIsHere.ts).
+            Here because it is said over whatever page, or sheet, the reader is on. Renders nothing until then. */}
+        <DidNotLoad />
         {/* Every download a reader starts, told to the bell's sheet and to the
             phone (lib/downloads), and Purify's own ask before the phone's
             prompt. Inside the provider because what it tells the phone and

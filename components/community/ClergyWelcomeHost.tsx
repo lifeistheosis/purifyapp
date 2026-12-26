@@ -12,7 +12,7 @@ import { getInbox, inboxReadFor, markClergyWelcomed, useInbox } from "@/lib/comm
 import { isDesktopApp } from "@/lib/desktop/bridge";
 import { DESKTOP_HOME } from "@/lib/desktop/homeRedirect";
 import { exported } from "@/lib/errors/exported";
-import { partIsHere } from "@/lib/errors/partIsHere";
+import { partForTap, partIsHere } from "@/lib/errors/partIsHere";
 import { isOnboarded, readResumeStage } from "@/lib/onboarding/state";
 import { fetchMyProfile } from "@/lib/profile/client";
 import type { ClergyMark } from "@/lib/profile/clergy";
@@ -113,7 +113,7 @@ export function ClergyWelcomeHost() {
 
   /**
    * Opens it for the reader now signed in; `still` is asked again once their profile has been read. Opening by itself
-   * it has its script first (lib/errors/partIsHere.ts); asked for, one that does not come loads the page again.
+   * it has its script first (lib/errors/partIsHere.ts); asked for, it has it too, and one that does not come is said.
    */
   const show = useCallback(async (still: () => boolean, byItself: boolean) => {
     const now = getInbox();
@@ -123,7 +123,7 @@ export function ClergyWelcomeHost() {
     opening.current = true;
     let shown = false;
     try {
-      const [next, here] = await Promise.all([readCard(now.clergy), !byItself || partIsHere(loadWindow)]);
+      const [next, here] = await Promise.all([readCard(now.clergy), byItself ? partIsHere(loadWindow) : partForTap(loadWindow, still)]);
       if (!here || !still() || readLocalSessionUser()?.id !== reader) return;
       setCard(next);
       setOpen(true);

@@ -59,7 +59,13 @@ export function FeatureShowcase({
   className?: string;
 }) {
   const { t } = useTranslate();
-  const [at, setAt] = useState<number | null>(null);
+  const [at, turnTo] = useState<number | null>(null);
+  // The poster whose feature did not come: it stands with its mark, and is asked for again the next time it is opened.
+  const [gone, setGone] = useState<number | null>(null);
+  const setAt = (i: number | null) => {
+    setGone(null);
+    turnTo(i);
+  };
   const item = at === null ? null : items[at];
   const before = at !== null && at > 0 ? items[at - 1] : null;
   const after = at !== null && at < items.length - 1 ? items[at + 1] : null;
@@ -67,7 +73,7 @@ export function FeatureShowcase({
   // The feature itself, live in the sheet, as Try it draws it for a reader
   // without Plus (build 89 note 12: Cross-references only dropped the reader
   // into the Bible, and the mark and Discord led nowhere).
-  const live = item && owned && item.row && TRY_PREVIEW_IDS.includes(item.id) ? item.row : null;
+  const live = item && owned && item.row && TRY_PREVIEW_IDS.includes(item.id) && gone !== at ? item.row : null;
 
   return (
     <>
@@ -97,7 +103,7 @@ export function FeatureShowcase({
           <div className="pb-2">
             {live ? (
               <div data-plan-preview={item.id}>
-                <TryPreview row={live} owned />
+                <TryPreview row={live} owned onGone={() => setGone(at)} />
               </div>
             ) : (
               // The poster, opened: its mark large in its own light.

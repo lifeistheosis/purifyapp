@@ -26,6 +26,8 @@ export type UndoEntry = {
    * too"). Its tap goes there and closes the bar.
    */
   go?: { label: string; href: string };
+  /** The line alone, and whole: there is nothing to undo and nowhere to go ("That did not load. Try again in a moment."). */
+  only?: true;
 };
 
 export function useUndo(ms: number = UNDO_MS) {
