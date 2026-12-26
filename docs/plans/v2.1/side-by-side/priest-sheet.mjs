@@ -26,6 +26,15 @@ export function fromPatch(name) {
 const PAGE = JSON.parse(fromPatch("data/side-by-side/the-pope.json"));
 const VERSE = { colossians: "Colossians", matthew: "Matthew", john: "John" };
 
+/** The page's other words: its one new line, out of the patch, and the names of its three doors, out of the app. */
+const EN = JSON.parse(fs.readFileSync(path.join(ROOT, "lib/i18n/messages/en.json"), "utf8"));
+const NOTE = JSON.parse(/^\+ {2}"sideBySide\.note": (".*"),$/m.exec(fs.readFileSync(path.join(HERE, "held.patch"), "utf8"))[1]);
+const DOORS = {
+  beliefs: EN["onboard.day1.theology.title"],
+  schism: /slug: "great-schism-1054",\s+title: "([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, "lib/history/events.ts"), "utf8"))[1],
+  liturgy: EN["start.liturgy.title"],
+};
+
 /** Text for the page. "St. Peter", "p. 39" and "Metallinos (1896)" never break in two. */
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\b(St\.|p\.|tr\.|ed\.) (?=\S)/g, "$1\u00a0").replace(/ (?=\(\d{4}\))/g, "\u00a0");
@@ -34,11 +43,11 @@ const esc = (s) =>
 export const FIVE = [
   {
     name: "The rock",
-    ask: "We answer with St. Peter’s confession. Some Fathers, St. Cyprian among them, also say the Church was built upon Peter himself. Is the confession the right answer?",
+    ask: "We answer with St. Peter’s confession. The letter we quote says all the Fathers read the verse so. We left that out: some, St. Cyprian among them, say the Church was built upon Peter himself. Is the confession the right answer?",
   },
   {
     name: "The letter of 1895",
-    ask: "The Church of Constantinople’s letter speaks for us three times. Elsewhere it is sharp: it says “Papists”, and that St. Peter’s work at Rome is “totally unknown to history”. May it speak for us? If not, the Confession the four Patriarchs signed in 1643 can take its place.",
+    ask: "The Church of Constantinople’s letter speaks for us three times. Right beside our words it is sharp: it says “Papists”, and that St. Peter’s work at Rome is “totally unknown to history”. May it speak for us? If not, whose words should?",
   },
   {
     name: "The last word",
@@ -50,7 +59,7 @@ export const FIVE = [
   },
   {
     name: "Our own words",
-    ask: "The short answer under the page’s title comes from no book. Is it right? And what else would you change, add or leave out?",
+    ask: "What stands without quotation marks is ours, the short answer above all. Is it right? And what else would you change, add or leave out?",
   },
 ];
 
@@ -78,7 +87,7 @@ const said = ({ quote, bright = [] }) => {
 
 const source = (c) =>
   c.kind === "scripture"
-    ? `${VERSE[c.book]}\u00a0${c.chapter}:${c.from}`
+    ? `${VERSE[c.book]}\u00a0${c.chapter}:${c.from}, King James Version`
     : `<a href="${esc(c.scan)}">${esc([c.author, c.work, c.place, c.edition].filter(Boolean).join(", "))}</a>`;
 
 const side = (label, s) => `<div><p class="who">${label}</p> <p>${said(s)}</p> <p class="src">${s.who ? esc(s.who) : source(s.cite)}</p></div>`;
@@ -86,7 +95,7 @@ const side = (label, s) => `<div><p class="who">${label}</p> <p>${said(s)}</p> <
 const part = (p) => `
     <article>
       <h3>${esc(p.question)}</h3>
-      <div class="both"><p class="who">Both</p> <p>${said(p.both)}</p> <p class="src">${source(p.both.cite)}</p></div>
+      <div class="both"><p class="who">Both</p> <p>${said(p.both)}</p> <p class="src">${source(p.both.cite)}</p>${p.both.also ? ` <p class="also">${esc(p.both.also)}</p>` : ""}</div>
       <div class="pair">${side("Orthodox", p.orthodox)}${side("Catholic", p.beside)}</div>
     </article>`;
 
@@ -121,6 +130,8 @@ const CSS = `
 .words article .who { margin-block-end: 2px; font-size: var(--k-text-ui); line-height: 20px; font-weight: 600; color: var(--k-ink); }
 .words article .src { margin-block-start: 4px; font-size: var(--k-text-ui); line-height: 20px; color: var(--k-ink-3); }
 .words .src a { display: inline-block; padding-block: 12px; margin-block: -12px; color: var(--k-ink-3); }
+.words article .also { margin-block-start: var(--k-space-3); }
+.k-page .words .doors { margin: var(--k-space-6) 0 0; max-width: none; line-height: 1.5; }
 .k-page .told { margin: var(--k-space-3) 0 0; font-size: var(--k-text-ui); line-height: 20px; color: var(--k-ink-2); }
 .k-page .told:empty { display: none; }
 .by-hand { display: block; width: 100%; min-height: 220px; margin-block-start: var(--k-space-3); padding: var(--k-space-3) var(--k-space-4); border: 1px solid var(--k-line-strong); border-radius: var(--k-radius-md); background-color: var(--k-card); color: var(--k-ink); font: 16px/22px var(--k-font-sans); }
@@ -129,7 +140,7 @@ const CSS = `
 
 /* One sheet of paper, both sides, black on white. The front: the questions, each with two boxes to tick and two lines to
    write on, and the words the page opens with. The back: the page's four questions, the two sides in two columns. */
-@page { margin: 9mm 12mm; }
+@page { margin: 8mm 10mm; }
 @media print {
   :root, :root[data-theme], :root[data-reading-mode] { --k-ground: #ffffff; --k-card: #ffffff; --k-ink-base: #000000; --k-ink-2-share: 100%; --k-ink-3-share: 78%; color-scheme: light; }
   body { background: none; }
@@ -140,7 +151,7 @@ const CSS = `
   .k-mark { grid-row: 1 / span 2; width: 6mm; height: 10.7mm; margin: 0; background: url("${CROSS}") center / contain no-repeat; -webkit-mask: none; mask: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .k-title h1 { font-size: 19pt; line-height: 1.1; }
   .k-page .k-lede { grid-column: 2; margin: 1mm 0 0; max-width: none; font-size: 11pt; line-height: 1.35; }
-  .q { break-inside: avoid; padding-block: 2.8mm; border: 0; }
+  .q { break-inside: avoid; padding-block: 2.6mm; border: 0; }
   .five { padding-block-end: 1.2mm; border-block-start: 0.5mm solid #000000; }
   .k-page .ask { margin: 0 0 1.5mm; font-size: 11.5pt; line-height: 1.4; }
   .answer { grid-template-columns: auto auto minmax(0, 1fr); gap: 0 5mm; align-items: end; }
@@ -154,21 +165,24 @@ const CSS = `
   .head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 6mm; align-items: baseline; }
   .words h2 { font-size: 13pt; line-height: 1.2; }
   .k-page .head p { margin: 0; font-size: 9pt; line-height: 1.3; text-align: end; }
-  .words article { break-inside: avoid; padding-block: 3mm 0; }
+  .words article { break-inside: avoid; padding-block: 2.4mm 0; }
   .words article:nth-of-type(2) { break-before: page; padding-block-start: 0; }
-  .words h3 { margin: 0 0 0.8mm; font-size: 11.5pt; line-height: 1.25; }
-  .words article p, .words .pair, .words .both { font-size: 9.8pt; line-height: 1.34; }
+  .words h3 { margin: 0 0 0.4mm; font-size: 11.2pt; line-height: 1.22; }
+  .words article p, .words .pair, .words .both { font-size: 9.8pt; line-height: 1.31; }
   .words article p + p { margin-block-start: 1mm; }
-  .words .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7mm; margin-block-start: 1.2mm; }
+  .words .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6mm; margin-block-start: 1.2mm; }
   .words .both { display: block; margin: 0; }
-  .words article .who { font-size: 9.8pt; line-height: 1.34; }
+  .words article .who { font-size: 9.8pt; line-height: 1.31; }
   /* A name, its words and their source run on in one line. */
   .words .both p, .words .pair p { display: inline; margin: 0; }
+  .words .both .also { display: block; margin-block-start: 0.5mm; }
+  .words article .note { margin-block-start: 1.6mm; }
   .words article .src { margin: 0; font-size: 8.8pt; line-height: 1.3; }
   .words .src a { display: inline; padding: 0; margin: 0; }
   .k-page a { text-decoration: none; }
   .words .few .src { white-space: nowrap; }
   .k-page .words .turn { display: block; margin-block-start: 1mm; font-size: 9pt; line-height: 1.3; text-align: end; }
+  .k-page .words .doors { margin: 0; padding-block-start: 2.4mm; font-size: 9.8pt; line-height: 1.31; }
   .k-actions, .told, .by-hand { display: none; }
 }
 `;
@@ -227,7 +241,7 @@ export function page() {
   <section class="words">
     <div class="head">
       <h2>The page, word for word</h2>
-      <p>Each quotation was read in its book on December 26, 2026. “…” marks words left out.</p>
+      <p>Each quotation was read in its book, December 26, 2026. “…”: words left out. Bold is ours.</p>
     </div>
     <article>
       <h3>${esc(PAGE.question)}</h3>
@@ -235,8 +249,10 @@ export function page() {
       <p>${esc(PAGE.shared.say)}: ${esc(names.slice(0, -1).join(", "))} and ${esc(names.at(-1))}.</p>
       <p>${esc(PAGE.parting.say)}:</p>
       <div class="pair few">${side("Orthodox", PAGE.parting.orthodox)}${side("Catholic", PAGE.parting.beside)}</div>
+      <p class="note">${esc(NOTE)}</p>
       <p class="turn">Its four questions are on the back.</p>
     </article>${PAGE.parts.map(part).join("")}
+    <p class="doors"><strong>${esc(EN["study.apologetics.goDeeper"])}</strong> ${PAGE.doors.map((d) => esc(DOORS[d])).join(" · ")}</p>
   </section>
 </main>
 <script>${JS}</script>
@@ -257,7 +273,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     await tab.goto(`file://${out}`, { waitUntil: "networkidle" });
     await tab.evaluate(() => document.fonts.ready);
     for (const [format, file] of [["Letter", path.resolve(process.argv[3])], ["A4", path.resolve(process.argv[3]).replace(/\.pdf$/, "-a4.pdf")]]) {
-      const pdf = await tab.pdf({ path: file, format, preferCSSPageSize: false, margin: { top: "9mm", bottom: "9mm", left: "12mm", right: "12mm" } });
+      const pdf = await tab.pdf({ path: file, format, preferCSSPageSize: false, margin: { top: "8mm", bottom: "8mm", left: "10mm", right: "10mm" } });
       const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
       // One sheet: a front and a back, never a third page.
       console.log(`${file} ${format}: ${pages} page${pages === 1 ? "" : "s"}`);

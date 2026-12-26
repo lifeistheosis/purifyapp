@@ -32,7 +32,7 @@ The Pope is the Overseer's pick for the first page, and I found no better: both 
 - **Whole thoughts first, then the same length.** A passage runs until its thought is finished. In each question neither side is more than a third longer than the other, and over the whole page not more than a tenth. A test holds this for every page of the kind.
 - **No colour, flag or mark for a side,** and no heading that sums a side up for it.
 - **Each side speaks only through its own official teaching:** a council, a catechism, a Church's own letter. The Fathers and the ancient popes are saints to both, so they stand in the shared part alone, and neither side gets to claim them here.
-- **Our own words are few:** the question, the short answer, the four smaller questions and three short lines.
+- **Our own words are few:** the question, the short answer, the four smaller questions and four short lines. One of them, "Both also accept the first seven Ecumenical Councils", stands under the last question's verse, so that nobody reads there that Catholics have no councils.
 - **Some words are brighter,** so a reader who only looks still finds both answers. The page says that we marked them.
 - **Every source opens the page of the book itself.** A stranger does not have to trust us.
 - **Three doors at the foot:** what the Orthodox believe, what happened in 1054, and a first Liturgy.
@@ -55,8 +55,8 @@ The scans are the links in `data/side-by-side/the-pope.json`, inside the patch.
 
 **What the cuts leave out.** A reader who had written none of it found every letter right and four cuts wrong: they made a passage short by taking out what limits it or finishes it. So every passage was made whole, and what is still left out is this:
 
-- *The letter, p. 39:* the first half of its sentence. It speaks of "the Papists", and says that all the Fathers "without exception" read the rock so. St. Cyprian does not (below), so the page does not repeat it.
-- *The letter, p. 41:* the second half of its sentence. The same honor was later given to Constantinople. That is who is first among the Orthodox, and this page leaves it alone.
+- *The letter, p. 39:* the first half of its sentence. It speaks of "the Papists", and says that "all the divine and sacred Fathers without exception" read the rock so. St. Cyprian does not (below), so the page does not repeat it, and the priest is told (question 1).
+- *The letter, p. 41:* the end of its sentence, which cites the twenty-eighth canon of Chalcedon for the honor given to Constantinople.
 - *Pastor Aeternus III:* its opening, which renews the Council of Florence (so the source line names it), and its last clause, "as is also contained in the acts of the General Councils and in the Sacred Canons."
 - *Pastor Aeternus IV:* its solemn opening, down to "a dogma divinely revealed", and the condemnation in the sentence after it.
 - *St. Philaret:* the sentence before, from St. Paul: no other foundation than Jesus Christ.
@@ -67,7 +67,9 @@ The scans are the links in `data/side-by-side/the-pope.json`, inside the patch.
 
 **Is it still what each Church teaches?** Yes, on both sides. The Second Vatican Council repeats the council of 1870 on the Pope and calls him the visible head of the whole Church (*Lumen Gentium* 18 and 25), and today's *Catechism of the Catholic Church* says it at 882 and 891. Read at vatican.va on December 26. The letter of 1895 stands on Metropolitan Kallistos Ware's list of the chief Orthodox statements since 787 (*The Orthodox Church*, the chapter on Holy Tradition).
 
-**Rights.** All six books were printed before 1931, so all are free in the United States. One may still be protected in countries that count seventy years from a translator's death: the English of Trent's catechism of 1923. Donovan's English of 1829 is free everywhere and says the same, but without the words "the Pope". The four icons have their rights in `lib/saints/iconRights.ts`. Today's Catechism, the Second Vatican Council and Metropolitan Kallistos's book are under copyright: they are named here, and never quoted on the page.
+**Our short answer says no more than both Churches have said together.** Their joint commission wrote at Chieti in 2016 (*Synodality and Primacy during the First Millennium*, 15 and 18, on the Vatican's own site) that in the first thousand years the see of Rome held "the first place, exercising a primacy of honour", and that the great questions of faith were settled by the ecumenical councils, which it counts from Nicaea to the Seventh.
+
+**Rights.** All six books were printed before 1931, so all are free in the United States. One may still be protected in countries that count seventy years from a translator's death: the English of Trent's catechism of 1923. Donovan's English of 1829 is free everywhere and says the same, but without the words "the Pope". The four icons have their rights in `lib/saints/iconRights.ts`. Today's Catechism, the Second Vatican Council, the text of Chieti and Metropolitan Kallistos's book are under copyright: they are named here, and never quoted on the page.
 
 **The Metallinos edition bears no year on its title page.** Its editor signs the preface on January 4/16, 1896.
 
@@ -76,7 +78,12 @@ The scans are the links in `data/side-by-side/the-pope.json`, inside the patch.
 The five questions stand on the front of the sheet, the least sure first. What follows from each answer:
 
 1. **The rock.** St. Cyprian, in our own library, says that the Church was built upon Peter (*Epistle* LXX, 3 and LXXII, 7, ANF 5). If the answer should say so, a line for it is found and read first.
-2. **The letter of 1895.** Another voice is found and read: *The Orthodox Confession of the Catholic and Apostolic Eastern Church*, signed by the Patriarchs of Constantinople, Alexandria, Antioch and Jerusalem on March 11, 1643 (ed. Overbeck, London: Thomas Baker, 1898; scan `cu31924029363094`, the signatures on p. 10). It answers all three: the rock is Christ, and the apostles after him (p. 67); the precedency of Old and New Rome came from the emperors, "for the Honour of the Empire" (p. 66); the Church "in her general Councils" may judge "Patriarchs, Popes, Bishops, and all others" (p. 68). The tile's words, "first among equals", are the letter's alone, so the tile would change too. It is not the first choice: its line on Rome stands inside a passage on the rank of Jerusalem, and its line on the councils turns at once to "severe Canonical Punishment".
+2. **The letter of 1895.** Each answer gets a voice of its own, and the priest's choice comes first. These are the best I found, each read in its book:
+   - *The rock:* St. John Chrysostom, on Matthew, NPNF I 10: "that is, on the faith of his confession." It is in our library.
+   - *To be first:* the first sentence of the twenty-eighth canon of Chalcedon: "the Fathers rightly granted privileges to the throne of old Rome, because it was the royal city" (NPNF II 14). Pope St. Leo refused that canon.
+   - *The last word:* St. Philaret, p. 45: "But the mean, by which the Œcumenical Church utters her decisions, is an Œcumenical Council."
+
+   What it costs: a Father, and a canon that Rome refused, would then speak for one side alone, which this page does nowhere else. The tile's words, "first among equals", are the letter's, so the tile would change too. The *Orthodox Confession* of 1643, which the four Patriarchs signed (ed. Overbeck, London: Thomas Baker, 1898; scan `cu31924029363094`), was read and weighed as well. It serves the last question only (p. 68: the Church "in her general Councils" may judge "Patriarchs, Popes, Bishops, and all others"). On the rock it speaks of Christ and all the apostles, and on Rome it has half a sentence.
 3. **The last word.** Many Orthodox teachers add that the whole Church must receive a council (Metropolitan Kallistos calls this "fairly widely accepted", in a careful form). His book is under copyright, so it would be told in one line of ours, credited to the editorials, in the priest's own wording.
 4. **St. Gregory.** One line of ours would say why he wrote it. The risk: in the part that belongs to both, it leans to one side.
 5. **Our short answer.** The priest's words take its place. Anything else is changed in the one file of words, and every new quotation is read in its book again.
@@ -84,9 +91,10 @@ The five questions stand on the front of the sheet, the least sure first. What f
 ## The risk
 
 - **It is doctrine in front of strangers.** One wrong word costs more than the page brings. So a priest first.
-- **One letter carries three of the four Orthodox answers,** and elsewhere it is sharp: it says "Papists" twice (p. 37), and that St. Peter's work at Rome is "totally unknown to history" (p. 41), where our own life of St. Clement follows St. Irenaeus. Whoever opens the scan may read on. The priest is asked (question 2).
+- **One letter carries three of the four Orthodox answers,** and right beside our words it is sharp: it says "Papists" twice (p. 37, the second time in the very sentence we quote the end of), and that St. Peter's work at Rome is "totally unknown to history" (p. 41, the sentence before ours), where our own life of St. Clement follows St. Irenaeus. Just above our words on p. 43 it calls the bishop of Rome "equal in honour" to those of the other Churches, which sits badly beside "first". Whoever opens the scan may read on. The priest is asked (question 2).
+- **On the rock, neither side is as simple as its passage.** St. Cyprian says the Church was built upon Peter, and he is ours. Today's Catechism says that Christ built it on the faith Peter confessed (424), and that Simon himself is its rock (881). If the priest or a Catholic reader asks for it, one line of ours under the verse says so: "Both have teachers who say the rock is Peter, and teachers who say it is his faith."
+- **On the last word, a Catholic has the bishops too.** Gathered in a council with the Pope, they hold the same power (*Lumen Gentium* 22; the Catechism, 883 and 884). The page says that both accept the first seven councils, and goes no further. And the two passages do not speak of quite the same act: the letter's council judges, the Pope's word defines.
 - **The voices are old,** because old books are the free ones, and so is their English.
-- **Catholics hold the councils too,** together with the Pope. The fourth question shows only where the two differ, so it does not say this. If a priest or a Catholic reader finds that unfair, one line of ours mends it: "Both keep the first seven councils."
 - **The quotations are English in every language.** Around them the page is in the reader's own.
 
 ## The study behind it is not ready to lead into
@@ -127,10 +135,10 @@ Small in size, not hard. The risk is in the words, not in the code.
 1. The one new line, "Each side speaks for itself, from its own books. The brighter words are marked by us.", in the other twenty languages. `lib/i18n/__tests__/catalogs.test.ts` fails until then, as it should.
 2. A way in: a link from the 1054 page, and an entry in the app's search. Without one the page is found from Google alone.
 3. `data/side-by-side/**` joins the paths of `.claude/rules/content.md`, so its rules load with it.
-4. Both app exports, one after the other: the folder is set aside from them (`scripts/native-build.mjs`), and a test holds that, but no export was made with it yet.
+4. Both app exports again, one after the other, as for any release. With the patch in, on December 26, both came out whole and the page's folder stood in neither (`scripts/native-build.mjs` sets it aside, and a test holds that).
 5. Then the sitemap, sent in Search Console.
 
-To see it now: `git apply docs/plans/v2.1/side-by-side/held.patch` in a separate copy of the branch, then `/orthodox-and-catholic/the-pope`. `pictures.mjs` takes the stills. `priest-sheet.mjs` makes the sheet, and reads the words out of the patch, so the two can never differ.
+To see it now: `git apply docs/plans/v2.1/side-by-side/held.patch` in a separate copy of the branch, then `/orthodox-and-catholic/the-pope`. `pictures.mjs` takes the stills. `priest-sheet.mjs` makes the sheet, and reads the page's words out of the patch, so the two can never differ.
 
 ## By eye (checkMock's list, answered)
 
@@ -142,10 +150,11 @@ To see it now: `git apply docs/plans/v2.1/side-by-side/held.patch` in a separate
 
 ## Checked, 2026-12-26
 
-- **Every quotation,** by a reader who wrote none of it, against the picture of each page. The first round found four bad cuts, and they were mended. The second round, on the words as they stand now, is still running.
+- **Every quotation,** by a reader who wrote none of it, against the picture of each page. The first round found four bad cuts, and they were mended. The second found every letter right, and seven faults around the quotations: they are mended too. The third, on the words changed since then, is still running.
 - **The page:** `checkMock` with pixels, on a phone and a computer, in seven palettes, in Light and in Arabic. Measured at 360, 390, 412, 768, 1024 and 1440 wide: nothing runs over, the two panels are always of one height, and the first screen holds the whole answer. In all 21 languages, at five widths, nothing is cut. Share, back, search, menu, the verses, the book links and the three doors were each tapped.
 - **The finished website,** built with the patch: the page answers 200, a made-up address beside it is a true 404, every word is there without JavaScript, with one title and its place in the sitemap.
-- **The code:** types and lint clean. The whole unit suite passes, 18,737 tests, but for `catalogs.test.ts`, which waits for the twenty languages.
+- **The apps:** both exports built with the patch in, Android and iPhone. The page's folder is in neither.
+- **The code:** types and lint clean. The whole unit suite passes, 18,737 tests, but for `catalogs.test.ts`, which waits for the twenty languages. After the last words changed, the nearest tests, types, lint and every measure of the page were run again.
 - **The sheet:** the kit's check at 360, 390, 412 and 1032 wide on five palettes; on a phone, tapped, copied and loaded again; in print a front and a back on Letter and on A4, and every word of the page read back out of both files.
 
-**Not checked:** a real phone, and paper out of a real printer. The two app exports with the patch in. The page read by a Catholic.
+**Not checked:** a real phone, and paper out of a real printer. The page read by a Catholic.
