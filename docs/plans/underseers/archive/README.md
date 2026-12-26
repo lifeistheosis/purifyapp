@@ -1,6 +1,6 @@
 # The archive: 2.0 beside 2.1
 
-**Where it stands:** built and checked on 2026-12-26. It waits for his yes, and his page does not have it yet. `page.patch` is the whole change to `../visualizer.html`.
+**Where it stands:** on his page since 05:15 UTC on 2026-12-26: "yes put the archive on my page". The page's code is `../visualizer.html`, the board's document is `archive/v21`, and the 40 pictures are the page's own assets.
 
 ## His words, 2026-12-26
 
@@ -31,18 +31,18 @@
 
 **On December 29** the 2.1 pictures are taken again from the final build: `shoot/run.mjs`, `shoot/shots.mjs`, `shoot/webp.py`, in that order. The head of each says how. The 2.0 ones never change. **A later version** needs its names in `shoot/rig.mjs`, its screens in `shoot/items.mjs`, and a document of its own.
 
-## At his yes
+## Changing it
 
-1. Compare the live page with `../visualizer.html`, then `git apply docs/plans/underseers/archive/page.patch`.
-2. Upload `pictures/` as the page's assets, and write `document.json` to the board as `archive/v21` with the asset ids in it.
-3. Update the page, read it back, give `archive/` its row in `../README.md`, and delete `page.patch`.
+1. Upload the new pictures as the page's assets. Match each to its id by its fingerprint: `list_assets` gives a `source_sha256`, and `sha256sum` gives the file's.
+2. Write the document to the board with the ids where `document.json` has file names: `archive/v21` for 2.1, `archive/<version>` for a later one.
+3. The page needs no new version: it shows the change by itself. Open every screen once in both sizes.
 
 ## Checked
 
 - **`../checks/archive.mjs`, 84 checks:** both doors, the wheel and a trackpad's swipe, the keys, the names, the line, what is new, the two sizes, a report that comes in while he looks, an earlier version, less motion, and seven window sizes from 360 to 1920 wide.
 - **All that was there before:** the week, the cards, the voice, the road of an answer, the panels, the phone.
 - **The kit's check** on every palette: the front page with its door from 360 to 1032 wide, the archive from 360 to 1650.
-- **Claude's own viewer,** at 1650 by 880 and 390 by 844.
+- **Claude's own viewer,** at 1650 by 880 and 390 by 844, on a copy of that day's board with the real picture ids: all 23 views show the picture their name says.
 - **The shooting tools,** run from this folder: seven pictures came out the same to the pixel.
 
 **Not tried:** his own computer and his own phone.
