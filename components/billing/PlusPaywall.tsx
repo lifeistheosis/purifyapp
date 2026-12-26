@@ -555,7 +555,8 @@ export function ReadyBottom({
   // time the features scroll.
   return (
     <PlansDock
-      className={cn("paywall-in sticky z-10 mt-6 pb-2", side && SIDE_CARD)}
+      // on-tab-bar: down to the foot as the apps' tab bar goes, and up with it (app/globals.css).
+      className={cn("paywall-in sticky z-10 mt-6 pb-2", side && SIDE_CARD, "on-tab-bar")}
       style={{ ...DOCK_BOTTOM, animationDelay: "420ms" }}
       offers={offers}
       plan={selected}

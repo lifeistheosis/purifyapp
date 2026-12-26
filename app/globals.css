@@ -930,15 +930,45 @@ html[data-bible-hint-seen] p[data-bible-hint] {
 [data-mobile-topbar][data-revealed] [data-topbar-title][data-reveal] {
  opacity: 1;
 }
-:where([data-motion="full"]) [data-mobile-topbar][data-overlay],
 :where([data-motion="full"]) [data-mobile-topbar] [data-topbar-title][data-reveal] {
- transition-property: opacity, background-color, border-color;
- transition-duration: 200ms;
- transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+ transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-:where([data-motion="full"]) [data-mobile-topbar][data-overlay] :is(a, button) {
- transition-property: background-color, color, border-color;
- transition-duration: 200ms;
+
+/* A bar over a picture fades to solid and back (his note 51, 2026-12-25, on build 118: "I want this top bar to fade
+   in rather than instantly show"): a page's bar (above) and the tab bar ("The bar over the picture", below), its
+   ground, its line, its plates and its name's halo as one, on the house curve. It was 200ms, and in the apps none of
+   it was seen: the rule that rolls a bar aside on a long page (body[data-bars-screen], below) named the clip alone,
+   and a transition replaces whatever stood before it. So the turn has a name, --bar-turn, and every rule that sets a
+   transition on one of these bars carries it on (lib/ui/__tests__/barFade.test.ts holds them to it).
+
+   320ms, chosen from films of 200 and 320 on Prayers and on a saint's page: at 200 most of the change is over within
+   two frames of a phone and still reads as a switch. */
+:root {
+ --bar-fade: var(--duration-base);
+}
+:where([data-motion="full"]) :is([data-tab-topbar], [data-mobile-topbar][data-overlay]) {
+ --bar-turn: background-color var(--bar-fade) var(--ease-house), border-color var(--bar-fade) var(--ease-house);
+ transition: var(--bar-turn);
+}
+/* The blur behind a page's solid bar comes once the ground is whole, and goes before the ground does: a blur over a
+   moving picture is drawn again on every frame. */
+:where([data-motion="full"]) [data-mobile-topbar][data-overlay][data-solid] {
+ --bar-turn: background-color var(--bar-fade) var(--ease-house), border-color var(--bar-fade) var(--ease-house),
+  -webkit-backdrop-filter 0s linear var(--bar-fade), backdrop-filter 0s linear var(--bar-fade);
+}
+:where([data-motion="full"]) [data-tab-topbar] h1 {
+ transition: text-shadow var(--bar-fade) var(--ease-house);
+}
+/* What stands on a plate. A press still springs as .tap-press says: this weighs more than its rest and less than its
+   press. The chant's button comes and goes by a list of its own (.chant-in-bar), which carries the same turn. */
+:where([data-motion="full"] [data-tab-topbar]) [data-tab-actions] > button,
+:where([data-motion="full"] [data-tab-topbar]) span:is([data-pill-plate], .premium-pill),
+:where([data-motion="full"] [data-mobile-topbar][data-overlay]) :is(a, button):not(.chant-in-bar) {
+ transition:
+  transform 220ms var(--ease-house),
+  color var(--bar-fade) var(--ease-house),
+  background-color var(--bar-fade) var(--ease-house),
+  border-color var(--bar-fade) var(--ease-house);
 }
 
 /* ── The page: the Bible reader with no bar (1.8) ──
@@ -1138,8 +1168,11 @@ body[data-bars-screen] [data-tab-bar] {
   transform var(--reader-back-duration) var(--ease-house),
   visibility 0s;
 }
-body[data-bars-screen] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates])) {
- transition: clip-path var(--reader-back-duration) var(--ease-house);
+/* Its shape is said at rest too: no browser moves between no clip and one, so until his note 51 was looked into the
+   bar went at once. At rest the clip lets half a rem out at the foot, for the keyboard's ring and Linen's stitches. */
+body[data-bars-screen] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates]), [data-back-bar]) {
+ clip-path: inset(0 0 -0.5rem 0);
+ transition: clip-path var(--reader-back-duration) var(--ease-house), var(--bar-turn, background-color 0s);
 }
 body[data-bars-screen][data-bars-away] [data-tab-bar] {
  opacity: 0;
@@ -1152,9 +1185,11 @@ body[data-bars-screen][data-bars-away] [data-tab-bar] {
   transform var(--reader-away-duration) var(--reader-away-ease),
   visibility 0s linear var(--reader-away-duration);
 }
-body[data-bars-screen][data-bars-away] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates])) {
+/* A page with a row of its own pinned under the bar keeps the bar (data-bars-away="foot", lib/ui/scrollAway.ts):
+   without it the row hung in the air, the page passing above it. */
+body[data-bars-screen][data-bars-away="all"] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates]), [data-back-bar]) {
  clip-path: inset(0 0 calc(100% - var(--inset-top)) 0);
- transition: clip-path var(--reader-away-duration) var(--reader-away-ease);
+ transition: clip-path var(--reader-away-duration) var(--reader-away-ease), var(--bar-turn, background-color 0s);
 }
 /* A bar the keyboard is in stays in sight. */
 body[data-bars-screen][data-bars-away] [data-tab-bar]:has(:focus-visible) {
@@ -1163,8 +1198,37 @@ body[data-bars-screen][data-bars-away] [data-tab-bar]:has(:focus-visible) {
  transform: none;
  pointer-events: auto;
 }
-body[data-bars-screen][data-bars-away] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates])):has(:focus-visible) {
- clip-path: none;
+body[data-bars-screen][data-bars-away] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates]), [data-back-bar]):has(:focus-visible) {
+ clip-path: inset(0 0 -0.5rem 0);
+}
+/* What stands on the tab bar goes down to the foot with it and comes back up with it (his note 52, 2026-12-25, on
+   build 118: "the saved at the bottom is just floating"): the mini player, the day's readings, a toast, the
+   journal's button and the profile's save strip (.now-playing-lift), a chant's player, a letter's field, Theology's
+   search, and what says so of itself (.on-tab-bar). They stayed where the bar had been, the page passing under
+   them. All go by one length, so two that stand one over the other keep their distance, and by `translate`, since
+   several hold a transform of their own. A fade of their own, for a sheet, rides on the same list. */
+body[data-bars-screen] :is(.now-playing-lift, .chant-dock, .shop-composer, .theology-search-pill, .on-tab-bar) {
+ transition:
+  translate var(--reader-back-duration) var(--ease-house),
+  opacity var(--duration-fast) var(--ease-house);
+}
+body[data-bars-screen][data-bars-away] :is(.now-playing-lift, .chant-dock, .shop-composer, .theology-search-pill, .on-tab-bar) {
+ transition:
+  translate var(--reader-away-duration) var(--reader-away-ease),
+  opacity var(--duration-fast) var(--ease-house);
+}
+html.is-native:not(.reader-focus) body[data-bars-screen][data-bars-away] :is(.now-playing-lift, .chant-dock, .shop-composer, .theology-search-pill, .on-tab-bar) {
+ translate: 0 calc(var(--tab-bar-h) - 0.375rem);
+}
+/* The shop's buy bar stands at the foot on a phone alone, and in the page itself on a tablet. */
+@media (min-width: 768px) {
+ html.is-native:not(.reader-focus) body[data-bars-screen][data-bars-away] .on-tab-bar.on-tab-bar-phone {
+  translate: none;
+ }
+}
+:where([data-motion="reduce"]) body[data-bars-screen] :is(.now-playing-lift, .chant-dock, .shop-composer, .theology-search-pill, .on-tab-bar),
+:where([data-motion="reduce"]) body[data-bars-screen][data-bars-away] :is(.now-playing-lift, .chant-dock, .shop-composer, .theology-search-pill, .on-tab-bar) {
+ transition: none;
 }
 
 /* What stands behind a sheet goes with it (build 89 note 16, his words: "make
@@ -2490,7 +2554,8 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
    over); its graphite, held or quiet, stands on the plate (data-pill-plate,
    MobilePremiumButton). The bar's name wears the close halo while the bar is
    clear (Gate 2.1-1, finding 2: "Prayers" read 4.33:1 on Candlelight over
-   the Pantocrator's halo, and the bare quiet pill 3.56:1).
+   the Pantocrator's halo, and the bare quiet pill 3.56:1). It turns as a
+   page's bar does ("A bar over a picture fades", above).
    On the web the bar is not pinned, so it is lifted to stand over the
    picture it covers. Phones only. Prayers' Pantocrator and, from note 71,
    You's Ladder. */
@@ -2530,11 +2595,6 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
    0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent),
    0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
  }
-}
-:where([data-motion="full"]) [data-tab-topbar] {
- transition-property: background-color, border-color;
- transition-duration: 200ms;
- transition-timing-function: var(--ease-house);
 }
 
 /* The picture and the verse fade in as Prayers opens, the picture slowly and
@@ -3260,6 +3320,13 @@ html.has-cart-fab .back-to-top {
  textarea,
  select {
  font-size: 16px;
+ }
+}
+/* A text box's drag corner is a computer's: a finger reads a long text by scrolling the box (seen in the picture of
+   his note 52, on About me). */
+@media (pointer: coarse) {
+ textarea {
+  resize: none;
  }
 }
 
@@ -8510,6 +8577,27 @@ html[data-reading-mode="black"] .set-panel {
 .paywall-in {
  animation: paywall-in 620ms var(--ease-house) both;
 }
+/* The plans held at the foot (.on-tab-bar) have a flat foot of their own. When the tab bar has gone and they have
+   come down in its place, their ground runs on to the screen's edge; no further, or the page would grow by it. */
+[data-plans-dock].on-tab-bar::after {
+ content: "";
+ position: absolute;
+ inset-inline: 0;
+ top: calc(100% - 1px);
+ height: calc(var(--inset-bottom, 0px) + var(--now-playing-h) + 0.375rem + 1px);
+ background: inherit;
+ opacity: 0;
+ pointer-events: none;
+ transition: opacity var(--reader-back-duration) var(--ease-house);
+}
+body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
+ opacity: 1;
+ transition: opacity var(--reader-away-duration) var(--reader-away-ease);
+}
+:where([data-motion="reduce"]) [data-plans-dock].on-tab-bar::after,
+:where([data-motion="reduce"]) body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
+ transition: none;
+}
 @keyframes paywall-mark-in {
  from { opacity: 0; transform: scale(0.72) translateY(6px); }
  60% { transform: scale(1.06) translateY(0); }
@@ -13747,6 +13835,8 @@ html[data-reading-mode="parchment"] [data-prayer-reader] [data-line][data-lit] {
   opacity var(--duration-base) var(--ease-house),
   scale var(--duration-base) var(--ease-house),
   color 150ms var(--ease-house),
+  background-color var(--bar-fade) var(--ease-house),
+  border-color var(--bar-fade) var(--ease-house),
   visibility 0s linear var(--duration-base);
 }
 .chant-in-bar[data-on] {

@@ -434,7 +434,9 @@ export function CartClient() {
         data-foot-bar
         className={cn(
           "fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-night/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-transform motion-reduce:transition-none duration-300 ease-house safe-pb md:hidden",
-          checkoutVisible ? "translate-y-full" : "translate-y-0",
+          // on-tab-bar: down to the foot as the apps' tab bar goes, and up with it (app/globals.css). Only while it
+          // shows: hidden, it waits under the foot by the same `translate`.
+          checkoutVisible ? "translate-y-full" : "on-tab-bar translate-y-0",
         )}
       >
         <div className="mx-auto flex max-w-[560px] items-center justify-between gap-4">

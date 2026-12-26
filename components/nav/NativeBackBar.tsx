@@ -89,6 +89,8 @@ export function NativeBackBar() {
       className={TOP_BAR}
       // What stands at the top of the screen (lib/ui/readingPlace.ts).
       data-screen-edge="top"
+      // On a long page it steps aside as every other top bar does (lib/ui/scrollAway.ts).
+      data-back-bar=""
     >
       <button type="button" onClick={() => goBack(router, "/")} aria-label={t("nav.back")} className={TOP_BACK}>
         <ChevronLeft {...TOP_ICON} className="rtl:-scale-x-100" />

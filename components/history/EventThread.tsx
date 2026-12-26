@@ -214,7 +214,7 @@ function ThreadMap({ steps, home, current }: { steps: ThreadStep[]; home: Thread
   const move = `translate(${FRAME.w / 2 - here.x * k}px, ${FRAME.h / 2 - here.y * k}px) scale(${k})`;
   const label = own ? `${t("history.thread.map")}: ${own.name}` : home ? `${t("history.thread.map")}: ${home.name}` : t("history.thread.map");
   return (
-    <div className="sticky top-[calc(var(--history-sticky-top)+0.5rem)] z-10 overflow-hidden rounded-[16px] bg-night-soft ring-1 ring-inset ring-paper/10" data-thread-map="">
+    <div className="sticky top-[calc(var(--history-sticky-top)+0.5rem)] z-10 overflow-hidden rounded-[16px] bg-night-soft ring-1 ring-inset ring-paper/10" data-thread-map="" data-under-bar="">
       <svg viewBox={`0 0 ${FRAME.w} ${FRAME.h}`} role="img" aria-label={label} className="block h-[150px] w-full">
         <g style={{ transform: move }} className="motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-[var(--ease-house)]">
           {land ? <path d={land} className="fill-paper/[0.11]" /> : null}

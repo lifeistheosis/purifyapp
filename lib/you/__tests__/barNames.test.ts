@@ -60,7 +60,8 @@ describe("the bar over a page's picture", () => {
 
   it("turns in the bar's own motion: nothing new moves, and with motion off it is at once", () => {
     const css = fs.readFileSync(path.join(ROOT, "app/globals.css"), "utf8");
-    expect(css).toMatch(/:where\(\[data-motion="full"\]\) \[data-tab-topbar\] \{\s*transition-property: background-color, border-color;\s*transition-duration: 200ms;/);
+    // Its ground and its line, in the bar's own turn (his note 51; lib/ui/__tests__/barFade.test.ts).
+    expect(css).toMatch(/:where\(\[data-motion="full"\]\) :is\(\[data-tab-topbar\], \[data-mobile-topbar\]\[data-overlay\]\) \{\s*--bar-turn: background-color var\(--bar-fade\) var\(--ease-house\), border-color var\(--bar-fade\) var\(--ease-house\);\s*transition: var\(--bar-turn\);/);
     // No scroll-tied fade of the hero's words was added for this.
     const you = css.slice(css.indexOf(".you-hero-picture {"), css.indexOf(".you-hero-ring {"));
     expect(you).not.toMatch(/animation-timeline|view\(|scroll\(/);

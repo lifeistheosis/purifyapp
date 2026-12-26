@@ -140,7 +140,7 @@ describe("faint text on every palette", () => {
 
   // Every share the app writes above 40 and under 70 percent (1.9, the
   // Themes chat's sweep, section 25 of its notes). The rules above named 45,
-  // 50, 55 and 60; the app also writes 42, 48, 52, 56 and 58 (about twenty
+  // 50, 55 and 60; the app also writes 42, 52, 56 and 58 (about twenty
   // places), which a palette drew as written: Theology's "7 citations from
   // the Fathers", at 52, was 2.93:1 on Light, 4.10:1 on Candlelight and
   // 4.43:1 on Monastery. 40 stays out, as above (decorative or disabled marks;
@@ -148,7 +148,7 @@ describe("faint text on every palette", () => {
   const WRITTEN = sharesWritten().filter((share) => share > 40 && share < 70);
 
   it("reads the shares the app writes above 40 and under 70 percent, the odd ones too", () => {
-    for (const share of [42, 45, 48, 50, 52, 55, 56, 58, 60, 65]) expect(WRITTEN).toContain(share);
+    for (const share of [42, 45, 50, 52, 55, 56, 58, 60, 65]) expect(WRITTEN).toContain(share);
   });
 
   for (const mode of MODES) {
@@ -325,7 +325,7 @@ describe("faint text on every look", () => {
   });
 
   // On a look every share the app writes from 40 up to 70 percent is held,
-  // not only the four above: the odd ones (42, 48, 52, 56, 58, about twenty
+  // not only the four above: the odd ones (42, 52, 56, 58, about twenty
   // uses) and the ones between 60 and 70 (62, 65, 66, 68, about 170). Light's
   // darker ink carries 68 percent (62 to 66 fell short on its cards and are
   // lifted since the Themes chat's sweep); a look's own ink, a shade lighter, was

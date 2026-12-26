@@ -29,7 +29,7 @@ export function EraHeader({
   const hint = [t("study.history.chooseEra"), tn("study.history.eraCount", count)].join(", ");
   return (
     <>
-      <div className="history-era-head -mx-5 border-b border-paper/8 px-5 md:-mx-8 md:px-8 lg:mx-0 lg:px-0">
+      <div className="history-era-head -mx-5 border-b border-paper/8 px-5 md:-mx-8 md:px-8 lg:mx-0 lg:px-0" data-under-bar="">
         <h2 id={`era-${era.id}`} className="text-lede font-bold leading-tight text-paper">
           <button
             type="button"

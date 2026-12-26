@@ -201,6 +201,7 @@ export function SaintDoors({
           ref={stripRef}
           aria-hidden
           data-pinned={pinned ? "" : undefined}
+          data-under-bar=""
           // On a phone a solid band under the bar, as the 1.7 switch was; on a
           // computer the row alone, clear of the study rail beside the page.
           className="saint-doors-pin fixed inset-x-0 top-12 below-topbar z-20 bg-night px-5 py-2 md:pointer-events-none md:top-[72px] md:bg-transparent md:px-8"

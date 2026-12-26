@@ -552,6 +552,7 @@ function JourneyStage({
     <div
       ref={box}
       data-thread-map=""
+      data-under-bar=""
       data-journey-stage=""
       data-relief={relief ? "" : undefined}
       className={cn(

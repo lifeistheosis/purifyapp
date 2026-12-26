@@ -27,8 +27,8 @@ export const BAR_SOLID = "data-bar-solid";
  * clear, through the tab's name: two names crossing, and on a short page,
  * which never scrolls the picture away, left crossed (measured 2026-11-11:
  * from 140px of scroll on, the picture's foot not due for another 130px).
- * The bar turns as it always has, in its own 200ms where Purify's motion is
- * on and at once where it is off, so there is nothing new that moves. Give
+ * The bar fades as it turns where Purify's motion is on (--bar-fade, app/globals.css)
+ * and turns at once where it is off. Give
  * the element a little room above its first line (the You hero's is 12px)
  * and the bar has closed before the words arrive.
  */

@@ -134,6 +134,7 @@ export function StudyReader({
       <nav
         aria-label={t("saints.contents")}
         data-part-segments=""
+        data-under-bar=""
         className="fixed inset-x-0 top-12 below-topbar z-20 bg-night/95 px-5 pb-1.5 md:static md:bg-transparent md:px-0"
       >
         <ol className="mx-auto flex w-full max-w-[680px] gap-[5px]">

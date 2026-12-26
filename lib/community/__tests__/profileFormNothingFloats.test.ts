@@ -41,12 +41,14 @@ describe("the profile form, with nothing floating", () => {
     expect(clergy).toMatch(/role="radio"[\s\S]{0,200}className=\{cn\(CHOICE_ROW, rank === r \? CHOICE_LIT : CHOICE_QUIET\)\}/);
   });
 
-  it("keeps its save bar on the tab bar, the whole width and solid, never a box over the words", () => {
-    const at = editor.indexOf("data-foot-bar");
-    expect(at).toBeGreaterThan(0);
-    const bar = editor.slice(at, editor.indexOf(">", at));
-    expect(bar).toMatch(/fixed inset-x-0/);
-    expect(bar).toMatch(/\bbg-night\b/);
-    expect(bar).not.toMatch(/rounded-|shadow-|backdrop-blur|inset-x-4/);
+  // Its save bar: a band the whole width on the website, and on the apps' tab bar in that bar's own rounded form (his
+  // note 52, 2026-12-25; lib/ui/__tests__/onTabBar.test.ts). Never a box of its own over the words.
+  it("keeps its save bar at the foot, solid, and on the website the whole width", () => {
+    const strip = read("components/community/profile/SaveStrip.tsx");
+    const web = strip.slice(strip.lastIndexOf("  return (\n"));
+    expect(web).toMatch(/data-foot-bar=""/);
+    expect(web).toMatch(/"fixed inset-x-0 [^"]*\bbg-night\b[^"]*"/);
+    expect(web).not.toMatch(/rounded-|shadow-|inset-x-4/);
+    expect(strip).not.toMatch(/backdrop-blur|bg-night(-soft)?\//);
   });
 });

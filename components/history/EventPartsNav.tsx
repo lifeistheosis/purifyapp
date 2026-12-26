@@ -126,6 +126,7 @@ export function EventPartsNav({ parts }: { parts: EventPart[] }) {
   return (
     <nav
       data-event-parts
+      data-under-bar=""
       data-under-map={underMap ? "" : undefined}
       aria-label={t("study.history.partsNav")}
       className={cn(

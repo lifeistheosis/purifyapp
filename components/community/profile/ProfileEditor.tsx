@@ -9,6 +9,7 @@ import { ProfileAboutDoor, ProfileBanner, ProfileFace, ProfileTop, profileSurfac
 import { Medal } from "@/components/community/profile/ProfileBadges";
 import { ProfileEffect } from "@/components/community/profile/ProfileEffect";
 import { ClergyRequestCard } from "@/components/community/profile/ClergyRequestCard";
+import { SaveStrip } from "@/components/community/profile/SaveStrip";
 import { SocialLinkIcon } from "@/components/community/profile/SocialLinkIcon";
 import { ImageCropSheet, type CropShape } from "@/components/profile/ImageCropSheet";
 import { PatronChooser } from "@/components/profile/PatronChooser";
@@ -20,6 +21,7 @@ import { apiFetch } from "@/lib/api/client";
 import { BOOKS, getBook } from "@/lib/bible/books";
 import { cn } from "@/lib/cn";
 import { holdStillAway } from "@/lib/ui/stillWhileAway";
+import { UNDO_MS } from "@/lib/ui/useUndo";
 import { uploadAvatar } from "@/lib/community/client";
 import {
   fetchMyProfile,
@@ -53,11 +55,11 @@ import {
   type Cosmetics,
 } from "@/lib/profile/cosmetics";
 import { STANDING_BADGES, shownBadges } from "@/lib/profile/badges";
+import { dayWords } from "@/lib/profile/dayWords";
 import { nameColorClass } from "@/lib/profile/nameColor";
 import { MAX_SOCIAL_LINKS, SOCIAL_NETWORKS, networkName, shownLinks, type SocialNetwork } from "@/lib/profile/socialLinks";
 import { HANDLE_COOLDOWN_MS, HANDLE_MAX, handleProblem, normalizeHandle } from "@/lib/profile/handle";
 import { verseRef, type MyProfile, type PublicProfile } from "@/lib/profile/publicProfile";
-import { dateLocale } from "@/lib/i18n/deviceDates";
 
 /**
  * Editing your Community profile, with the card drawn live beside the form,
@@ -126,6 +128,9 @@ const NO_BANNER = "#3a3a40";
  * is a placeholder, and the gate fails one (scripts/mock-check.mjs, "dashed").
  */
 const NO_COLOUR = "block size-full rounded-full border-[1.5px] border-paper/[0.28]";
+
+/** How long "Saved." is said, as the florilegium says its own (components/florilegium/AddToFlorilegium.tsx). */
+const SAID_MS = 2400;
 
 const STATUS_MAX = 60;
 const BIO_MAX = 190;
@@ -204,7 +209,7 @@ export function ProfileEditor() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [patrons, setPatrons] = useState<Patron[]>([]);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string; stays?: number } | null>(null);
   // Minutes until the handle may change again, worked out when the profile
   // arrives rather than on every render.
   const [cooldownMinutes, setCooldownMinutes] = useState(0);
@@ -247,6 +252,13 @@ export function ProfileEditor() {
       alive = false;
     };
   }, []);
+
+  // "Saved." is said for a moment and leaves; what went wrong stays until the reader's next change.
+  useEffect(() => {
+    if (message?.tone !== "ok") return;
+    const id = window.setTimeout(() => setMessage(null), message.stays ?? SAID_MS);
+    return () => window.clearTimeout(id);
+  }, [message]);
 
   // The patron saint's chooser, as Settings and You draw it (build 95 note 17).
   const patronRows = useMemo(() => patronList(patrons), [patrons]);
@@ -436,7 +448,7 @@ export function ProfileEditor() {
         };
     setSaved(fresh);
     setDraft(next);
-    setMessage({ tone: "ok", text: trying ? t("profile.savedFreeParts") : t("profile.saved") });
+    setMessage(trying ? { tone: "ok", text: t("profile.savedFreeParts"), stays: UNDO_MS } : { tone: "ok", text: t("profile.saved") });
   }
 
   async function changePhoto(file: File) {
@@ -1033,61 +1045,40 @@ export function ProfileEditor() {
         </div>
       </div>
 
-      {/* The save bar, while there is something to save, and it says so. It
-          stands on the tab bar, the whole width, solid as the tab bar is, the
-          shop's buy bar's form (components/shop/BuyBar.tsx); it floated over
-          the page as a box with a shadow (build 103 note 4: "it shouldn't
-          have floating unoptimized boxes or buttons"). It steps away with the
-          other bars at the foot while a field has the keyboard (data-foot-bar). */}
-      {dirty || message ? (
-        <div
-          role="region"
-          aria-label={t("profile.saveBar")}
-          data-foot-bar
-          className="fixed inset-x-0 z-40 border-t border-paper/10 bg-night px-5 py-2 bottom-[calc(var(--tab-bar-h)+var(--now-playing-h)+env(safe-area-inset-bottom,0px))] md:bottom-0"
-        >
-          <div className="mx-auto flex w-full max-w-[640px] items-center justify-between gap-3">
-          <p
-            role="status"
-            className={cn(
-              "min-w-0 flex-1 font-sans text-detail",
-              message?.tone === "error" ? "text-rose-300" : message ? "text-paper/80" : "text-paper/70",
-            )}
+      {/* What is unsaved and the way to save it, then "Saved." for a moment (components/community/profile/SaveStrip.tsx). */}
+      <SaveStrip
+        line={
+          message ?? (dirty ? { tone: "unsaved", text: trying ? t("profile.tryingNote") : t("profile.unsaved") } : null)
+        }
+      >
+        {dirty ? (
+          <button
+            type="button"
+            onClick={() => {
+              setDraft(saved);
+              setMessage(null);
+            }}
+            disabled={saving}
+            className="inline-flex min-h-11 items-center rounded-pill px-3.5 font-sans text-detail font-medium text-paper/65 hover:text-paper disabled:opacity-50"
           >
-            {message ? message.text : trying ? t("profile.tryingNote") : t("profile.unsaved")}
-          </p>
-          <div className="flex shrink-0 items-center gap-2">
-            {dirty ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setDraft(saved);
-                  setMessage(null);
-                }}
-                disabled={saving}
-                className="inline-flex min-h-11 items-center rounded-pill px-3.5 font-sans text-detail font-medium text-paper/65 hover:text-paper disabled:opacity-50"
-              >
-                {t("profile.reset")}
-              </button>
-            ) : null}
-            {dirty && trying && !freeDirty ? (
-              <button type="button" onClick={() => upgrade.open("profile")} className={cn(PREMIUM_CTA, "min-h-11 px-4 text-detail")}>
-                {t("profile.plusUnlock")}
-              </button>
-            ) : dirty ? (
-              <button
-                type="button"
-                onClick={() => void save()}
-                disabled={saving || Boolean(problem)}
-                className="inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night disabled:opacity-50"
-              >
-                {saving ? t("profile.saving") : t("common.save")}
-              </button>
-            ) : null}
-          </div>
-          </div>
-        </div>
-      ) : null}
+            {t("profile.reset")}
+          </button>
+        ) : null}
+        {dirty && trying && !freeDirty ? (
+          <button type="button" onClick={() => upgrade.open("profile")} className={cn(PREMIUM_CTA, "min-h-11 px-4 text-detail")}>
+            {t("profile.plusUnlock")}
+          </button>
+        ) : dirty ? (
+          <button
+            type="button"
+            onClick={() => void save()}
+            disabled={saving || Boolean(problem)}
+            className="inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night disabled:opacity-50"
+          >
+            {saving ? t("profile.saving") : t("common.save")}
+          </button>
+        ) : null}
+      </SaveStrip>
 
       <ImageCropSheet
         open={crop?.open ?? false}
@@ -1205,14 +1196,16 @@ function OptionTile({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex flex-col items-center gap-1.5 rounded-xl border px-2 pb-2 pt-3 transition-colors disabled:cursor-default",
-        note ? "w-[96px]" : wide ? "w-[84px]" : "w-[76px]",
+        "flex w-min flex-col items-center gap-1.5 rounded-xl border px-2 pb-2 pt-3 transition-colors disabled:cursor-default",
+        // Never narrower than its longest word, so a name is whole in every language: "Candlelight" lost its last
+        // letter (his note 54, 2026-12-25).
+        note ? "min-w-[96px]" : wide ? "min-w-[84px]" : "min-w-[76px]",
         selected ? "border-paper/50 bg-paper/[0.08]" : "border-paper/10 hover:border-paper/30",
         disabled && "opacity-55 hover:border-paper/10",
       )}
     >
       <span className="flex h-12 items-center justify-center">{children}</span>
-      <span className="line-clamp-2 w-full text-center font-sans text-caption leading-tight text-paper/70">{label}</span>
+      <span className="w-full text-center font-sans text-caption leading-tight text-paper/70">{label}</span>
       {note ? <span className="w-full text-center font-sans text-eyebrow leading-tight text-paper/60">{note}</span> : null}
     </button>
   );
@@ -1250,16 +1243,7 @@ function Toggle({ label, hint, on, onChange }: { label: string; hint: string; on
 }
 
 /** "2027-04-11" as "April 11", in the reader's language. */
-function dateLabel(iso: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
-  const d = new Date(`${iso}T12:00:00Z`);
-  const lang = document.documentElement.lang;
-  try {
-    return new Intl.DateTimeFormat(lang ? dateLocale(lang) : undefined, { month: "long", day: "numeric", timeZone: "UTC" }).format(d);
-  } catch {
-    return iso;
-  }
-}
+const dateLabel = (iso: string) => dayWords(iso, document.documentElement.lang);
 
 /** A custom two-colour theme: top and bottom, each its own picker. */
 function ColorPair({
