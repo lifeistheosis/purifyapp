@@ -22,8 +22,7 @@ describe("a look's picture stands down where the page is not a reader's room", (
   const css = read("app/globals.css");
 
   it("hides the picture behind the page and the foot over it under [data-no-room]", () => {
-    // The rule that names the picture itself: the website's top bar asks after the mark too (barGround.test.ts).
-    const rule = css.match(/([^{}]*:has\(\[data-no-room\]\)\s+body::before[^{}]*)\{([^}]*)\}/);
+    const rule = css.match(/([^{}]*:has\(\[data-no-room\]\)[^{}]*)\{([^}]*)\}/);
     expect(rule, "a rule under :has([data-no-room])").not.toBeNull();
     const [, selector, body] = rule!;
     expect(selector).toMatch(/:has\(\[data-no-room\]\)\s+body::before/);

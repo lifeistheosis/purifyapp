@@ -11050,38 +11050,33 @@ a[data-going] {
 }
 
 /* ── The website's bar comes in ──
-   His word, 2026-12-26: "ensure the top bar comes in smooth". lib/nav/barGround.ts writes --bar-in on the bar, 0 at the
-   top of a page and 1 once the page has moved, and says why it comes as it does.
+   His word, 2026-12-26: "ensure the top bar comes in smooth". lib/nav/barGround.ts says how and why, and writes two
+   things on the bar, each 0 to 1: --bar-in, the fade, and --bar-cover, which is whole before a word can reach the bar.
+   At the top of a page both are 0, and the bar wears nothing.
 
-   The line follows it on every page. The ground follows it only where something stands behind the bar: the front page's
-   picture, which runs up under it, and the picture of a look. Everywhere else the ground is there from the start: it is
-   the page's own colour, so nothing is seen of it until a word goes under it, and no word is read through the bar. (In
-   Light the front page's picture begins under the bar, .mist-hero, so the ground is there from the start too.) */
+   The line fades on every page. The ground covers on every page but the website's front page, whose picture runs up
+   under the bar: there it fades with the line. */
 [data-bar-ground] {
- opacity: var(--bar-ground, 1);
+ opacity: var(--bar-cover, 0);
 }
 [data-bar-line] {
  opacity: var(--bar-in, 0);
 }
-html:is([data-look], [data-candle-season]):not(:has([data-no-room])) [data-appnav],
-html:not([data-reading-mode="parchment"]):has(.mist-hero) [data-appnav] {
- --bar-ground: var(--bar-in, 0);
- --bar-blur: none;
+html:has(.mist-hero) [data-bar-ground] {
+ opacity: var(--bar-in, 0);
 }
-/* The blur comes with the first movement, before anything is under the bar, and is gone at the top of the page. Over a
-   picture it waits for the whole ground and goes before the ground does, as on the apps' bars ("A page bar over a
-   picture"): a blur over a moving picture is drawn again on every frame (52 frames a second with it all the way, 59
-   without, on a machine with no graphics chip). It is on the bar itself: the bar is pictured apart (above), and a layer
-   inside such an element has no page behind it to blur. */
-[data-appnav][data-bar-in] {
- -webkit-backdrop-filter: var(--bar-blur, blur(8px));
- backdrop-filter: var(--bar-blur, blur(8px));
-}
-[data-appnav][data-bar-in="whole"] {
+/* The blur comes once the ground is whole and goes before the ground does, as on the apps' bars ("A bar over a picture
+   fades to solid and back"): a blur over a moving picture is drawn again on every frame. It is on the bar itself: the
+   bar is pictured apart (above), and a layer inside such an element has no page behind it to blur. */
+[data-appnav][data-bar-covers] {
  -webkit-backdrop-filter: blur(8px);
  backdrop-filter: blur(8px);
 }
-:where([data-motion="full"]) [data-appnav][data-bar-in="whole"] {
+html:has(.mist-hero) [data-appnav]:not([data-bar-whole]) {
+ -webkit-backdrop-filter: none;
+ backdrop-filter: none;
+}
+:where([data-motion="full"]) [data-appnav][data-bar-whole] {
  transition: -webkit-backdrop-filter 160ms linear, backdrop-filter 160ms linear;
 }
 

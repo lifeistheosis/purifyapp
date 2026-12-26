@@ -126,8 +126,7 @@ export function AppNav() {
       className="sticky top-0 z-40 border-b border-transparent"
     >
       {/* Its ground and its line, apart, since they come in apart (lib/nav/barGround.ts; app/globals.css, "The
-          website's bar comes in"): on a page of words the ground is there from the start and only the line comes
-          with the page, over the front page's picture both do. */}
+          website's bar comes in"): the line fades, and the ground covers at once, but over the front page's picture. */}
       <span aria-hidden="true" data-bar-ground="" className="absolute inset-x-0 -bottom-px top-0 -z-10 bg-night/85" />
       <span aria-hidden="true" data-bar-line="" className="absolute inset-x-0 -bottom-px -z-10 border-b border-white/8" />
 

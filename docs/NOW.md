@@ -40,7 +40,7 @@ What waits on him stands on his page; the last column is the rest.
 | Shop | Rests (`docs/handoffs/shop.md`). Next, December 30: the front page, his yes is in | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
 | Admin | Rests (`docs/handoffs/admin.md`). Next, December 30: Traffic on a phone, then what has his yes, the gift's box and email among them | |
-| Suggestions | Rests (`docs/handoffs/suggestions.md`). Next: his answers on notes 54 and 26, then note 21 | |
+| Suggestions | Draws the rest of the front page (note 64). Next: notes 54 and 26, then 21 | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`.
@@ -48,7 +48,7 @@ Older things that waited on him, asked again when their section starts: `docs/hi
 ## Live today
 
 - **Website:** main `327ec1ce8` since 11:32 UTC on December 26 (`docs/plans/v2.1/website-early/`; the way back is `7d9bcae92`), version 2.0: 2.1's website, early, the new front page, and Keep Plus, whose letter goes by itself on December 30. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
-- **Next, at his "put it live":** the top bar that fades in (his note 63; its check is in the log).
+- **Next, at his "put it live":** the top bar that fades in (note 63).
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
 
 ## After January 1

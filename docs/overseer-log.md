@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 13:25 · Top bar's checker · Not ready, and right: with the ground there from the start, words were read through the bar on the looks, the studies and the store had an edge under it at the top, and in Light a pale band came on the way to the front page.
+- 13:44 · Ven · Typed in the Overseer's chat: "I also want the rest of the front page redesigned. i want a 10/10 UI experience". His note 64. Suggestions draws it in a fresh chat, one design, for his yes first.
+- 13:47 · Overseer · The top bar's second version: nothing worn at the top of any page, whole after 8 points on every page, and a fade over the front page's picture alone. 72 films on a stepped clock, all 22 palettes and looks: no word is read through it.
 - 12:42 · Suggestions · All eight pieces are drawn again and on his page, each on its own card, and the first question of note 26: the church or the day's icon. Next it saves the patch, the pictures and the README on the branch. Needs Ven: a Yes or a No on each.
 - 13:02 · Overseer · The website's top bar fades in with the page (his note 63): built, tested and on the branch, `54fec1d45`. On the live site's own code: the build, 18,794 unit tests, the apps' check. Both app builds pass. A fresh checker has it.
 - 12:21 · Suggestions · Five of the profile's pieces are drawn again and on his page, each alone, as stills: the incense, the dove, the snowfall, the Paschal egg and the gold dust. Next the three he turned down, then note 26. Needs Ven: a Yes, No or Maybe on each, no hurry.

@@ -7,6 +7,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { coverAt } from "@/lib/nav/barGround";
+
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
@@ -116,12 +118,13 @@ describe("a chapter on a computer", () => {
     expect(screen).toContain('<details className="group/about border-t border-paper/[0.08]" data-fold-glide="">');
   });
 
-  it("has the top bar's ground from the start, so its words are never read through the bar", () => {
-    // The website's one bar, on the chapter as on every page (2026-12-02). It filled at once as the page left its top,
-    // and that was a jump over the front page's picture (his word, 2026-12-26; barGround.test.ts): on a page of words
-    // the ground is there before anything can go under it.
+  it("has the top bar's ground before a word can reach the bar, so none is read through it", () => {
+    // The website's one bar, on the chapter as on every page (2026-12-02). It filled at once as the page had gone 32px;
+    // it fades in over the front page's picture alone (his word, 2026-12-26; barGround.test.ts), and here it covers.
+    // The chapter's first words stand 36.9 under it on a computer.
+    expect(coverAt(36.9)).toBe(1);
     expect(code("components/nav/AppNav.tsx")).toContain('data-bar-ground=""');
-    expect(code("app/globals.css")).toMatch(/\[data-bar-ground\]\s*\{\s*opacity: var\(--bar-ground, 1\);\s*\}/);
+    expect(code("app/globals.css")).toMatch(/\n\[data-bar-ground\]\s*\{\s*opacity: var\(--bar-cover, 0\);\s*\}/);
   });
 
   it("marks the chapter the reader is on in white, and says so", () => {
