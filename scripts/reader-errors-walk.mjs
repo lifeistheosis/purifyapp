@@ -1,9 +1,11 @@
 // Walks what a reader meets when something of ours does not come or does not hold (readers' errors of 2026-12-01 to
 // 2026-12-08, docs/plans/v2.1/reader-errors/), on a built website, on the screens those errors named:
-//   npm run build && NODE_OPTIONS="--import $PWD/scripts/lib/signed-in-stand-in.mjs" npx next start -p 3100
+//   npm run build
+//   WALK_NOW=2027-01-01T06:00:00Z NODE_OPTIONS="--import $PWD/scripts/lib/signed-in-stand-in.mjs" npx next start -p 3100
 //   node scripts/reader-errors-walk.mjs http://localhost:3100 [--only stale,noise]
 //
-// (The stand-in lets a reader who is nobody onto the pages of an account, for the two parts that need one.)
+// (The stand-in lets a reader who is nobody onto the pages of an account, and sets the server's clock to the update's day:
+// two parts need the one, and Take the tour needs the other.)
 //
 // A silent drop is played by answering "not found" for every part of the code the page has not asked for yet: that is
 // what a page from an older build meets. A website that does not answer is played by a server of the walk's own in front
@@ -455,13 +457,15 @@ const WALKS = {
   /** A reader who taps for a picture and then, before the website has answered, taps to another page: they arrive there. A
    *  page loaded again meanwhile would have brought them back. */
   async going(must) {
-    const { ctx, page, seen, drop, go, wall, lineNow } = await open({ slow: { heads: 900, pages: 3500 } });
+    // On a computer, whose menu stands at the top of every page: on a phone's website the links to other pages are behind a tap.
+    const { ctx, page, seen, drop, go, wall, lineNow } = await open({ device: DESK, slow: { heads: 900, pages: 3500 } });
     await go("/councils/first-nicaea");
+    await page.locator("[data-council-share]").scrollIntoViewIfNeeded();
     drop();
-    await shareCouncil(page);
+    await page.locator("[data-council-share]").click();
     await page.waitForTimeout(150);
     drop(false);
-    await page.locator('footer a[href="/calendar"]').first().tap();
+    await page.locator('header a[href="/calendar"]').first().click();
     await page.waitForTimeout(3000);
     const told = await lineNow();
     await page.waitForFunction(() => location.pathname.startsWith("/calendar"), null, { timeout: 9000 }).catch(() => {});
@@ -558,11 +562,16 @@ const WALKS = {
       drop();
       let told = 0;
       for (let tap = 0; tap < 3 && (await wall()) === null; tap++) {
-        const again = page.waitForEvent("load", { timeout: 4000 }).then(() => true, () => false);
+        const again = page.waitForEvent("load", { timeout: 12_000 }).then(() => "loaded", () => null);
         await shareCouncil(page);
-        if (await again) await page.waitForFunction(() => typeof window.next?.router?.push === "function", null, { timeout: 30_000 });
-        else if (await line(3000)) told += 1;
-        await page.waitForTimeout(1200);
+        // Whichever comes first: the page loaded again, or the line.
+        const how = await Promise.race([again, line(11_000).then((yes) => (yes ? "said" : again))]);
+        if (how === "loaded") await page.waitForFunction(() => typeof window.next?.router?.push === "function", null, { timeout: 30_000 });
+        else if (how === "said") {
+          told += 1;
+          await page.waitForFunction(() => document.querySelectorAll("[data-undo-bar]").length === 0, null, { timeout: 12_000 });
+        }
+        await page.waitForTimeout(600);
       }
       loads.push(`${seen.documents.length - 1}${told === 2 && (await wall()) === null ? "" : ` and ${told} lines, ${await wall()}`}`);
       await ctx.close();

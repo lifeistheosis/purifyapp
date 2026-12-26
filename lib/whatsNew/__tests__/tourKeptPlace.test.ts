@@ -9,14 +9,19 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { reduceTour, IDLE, type TourState } from "@/lib/whatsNew/tour";
-import { KEPT_PLACE_MS, keptPlace, placeFrom } from "@/lib/whatsNew/tourStore";
+import { getTourState, keepStart, KEPT_PLACE_KEY, KEPT_PLACE_MS, keptPlace, placeFrom, resetTourForTests } from "@/lib/whatsNew/tourStore";
 
 const started = reduceTour(IDLE, { type: "start", version: "1.9", origin: { route: "/whats-new", via: "replay" } });
 const third = reduceTour(reduceTour(reduceTour(started, { type: "found", index: 0 }), { type: "next" }), { type: "found", index: 1 });
 const moving = reduceTour(third, { type: "next" });
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  resetTourForTests();
+});
 
 describe("the tour's kept place", () => {
   it("is kept on a stop and taken up at that stop, looked for afresh", () => {
@@ -38,6 +43,17 @@ describe("the tour's kept place", () => {
     expect(placeFrom("not json", 1000)).toBeNull();
     expect(placeFrom(JSON.stringify({ at: 1000, version: "0.1", index: 0, origin: { route: "/" } }), 1000)).toBeNull();
     expect(placeFrom(JSON.stringify({ at: 1000, version: "1.9", index: 99, origin: { route: "/" } }), 1000)).toBeNull();
+  });
+
+  it("is the first stop where the page is loaded again for the tour's own script, and nothing starts on the page that goes", () => {
+    const kept = new Map<string, string>();
+    vi.stubGlobal("window", { sessionStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) } });
+    expect(getTourState().phase).toBe("idle");
+    keepStart("2.1", { route: "/whats-new", via: "replay" });
+    expect(getTourState().phase).toBe("idle");
+    const back = placeFrom(kept.get(KEPT_PLACE_KEY)!, Date.now() + 2_000) as Extract<TourState, { phase: "step" }>;
+    expect([back.phase, back.version, back.index]).toEqual(["step", "2.1", 0]);
+    expect(back.origin).toEqual({ route: "/whats-new", via: "replay" });
   });
 
   it("is written on every move and read once a page load, for the tab only", () => {

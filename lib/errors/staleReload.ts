@@ -178,15 +178,17 @@ export async function whatOfThePart(error: unknown): Promise<"gone" | "there" | 
 /**
  * Loads the page again for a part that did not come, if that gives it back and takes nothing: the website answers for
  * it, the reader is still on it and not on their way to another, and has written nothing on it. True once it is on its
- * way; false, and the page stays, or the error screen says so.
+ * way; false, and the page stays, or the error screen says so. `first` is called as it goes, to keep what the page that
+ * comes takes up again (a tour that was asked for).
  */
-export async function mendByReload(error: unknown, wanted: () => boolean = () => true): Promise<boolean> {
+export async function mendByReload(error: unknown, wanted: () => boolean = () => true, first?: () => void): Promise<boolean> {
   if (leaving()) return true;
   if (!reloadMends(error) || wroteHere()) return false;
   const at = window.location.pathname;
   if (!(await siteAnswers())) return false;
   // Asked again after the wait: a reader goes on tapping and writing meanwhile.
   if (!wanted() || window.location.pathname !== at || onTheWay() || isRouteExiting() || wroteHere() || holdsWords(window.document)) return false;
+  first?.();
   reloadForStalePart();
   return true;
 }

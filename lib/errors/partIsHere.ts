@@ -37,9 +37,10 @@ export async function partIsHere(load: () => Promise<unknown>): Promise<boolean>
  * nothing from the reader (mendByReload). It does not answer, or the reader has written something here: a line says that
  * it did not load, and the next tap asks again.
  *
- * `wanted` is asked after each wait: a reader who has closed the window or left the page is told nothing.
+ * `wanted` is asked after each wait: a reader who has closed the window or left the page is told nothing. `first` is called
+ * as the page is loaded again, for what is to go on in the page that comes.
  */
-export async function partForTap<T>(load: () => Promise<T>, wanted: () => boolean): Promise<T | null> {
+export async function partForTap<T>(load: () => Promise<T>, wanted: () => boolean, first?: () => void): Promise<T | null> {
   let failed: unknown;
   try {
     return await load();
@@ -57,7 +58,7 @@ export async function partForTap<T>(load: () => Promise<T>, wanted: () => boolea
     }
   }
   if (!wanted()) return null;
-  if (part === "gone" && (await mendByReload(failed, wanted))) return null;
+  if (part === "gone" && (await mendByReload(failed, wanted, first))) return null;
   if (!wanted()) return null;
   reportError({ source: "screen", message: failed });
   sayItDidNotLoad();

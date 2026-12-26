@@ -141,6 +141,12 @@ export function startTour(version: string, origin: TourOrigin): void {
   if (tour) dispatchTour({ type: "start", version: tour.version, origin, at: Date.now() });
 }
 
+/** Take the tour, whose own script the page is being loaded again for: it begins in the page that comes, as one under way goes on. */
+export function keepStart(version: string, origin: TourOrigin): void {
+  const tour = tourFor(version);
+  if (tour) keepPlace(reduceTour(IDLE, { type: "start", version: tour.version, origin, at: Date.now() }));
+}
+
 export function skipTour(): void {
   dispatchTour({ type: "skip" });
 }

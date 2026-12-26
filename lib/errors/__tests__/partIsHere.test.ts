@@ -111,9 +111,11 @@ describe("a window's code, asked for by a tap", () => {
     for (const said of [reload, line, reportError]) expect(said).not.toHaveBeenCalled();
   });
 
-  it("is gone with an older build: the page is loaded again, unreported, where that takes nothing", async () => {
+  it("is gone with an older build: the page is loaded again, unreported, where that takes nothing, and what goes on in it is kept first", async () => {
     page(true);
-    expect(await partForTap(() => Promise.reject(gone()), () => true)).toBeNull();
+    const keep = vi.fn(() => expect(reload).not.toHaveBeenCalled());
+    expect(await partForTap(() => Promise.reject(gone()), () => true, keep)).toBeNull();
+    expect(keep).toHaveBeenCalledTimes(1);
     expect(reload).toHaveBeenCalledTimes(1);
     expect(line).not.toHaveBeenCalled();
     expect(reportError).not.toHaveBeenCalled();
@@ -121,6 +123,7 @@ describe("a window's code, asked for by a tap", () => {
 
   it("leaves the page as it is, says so in one line and reports it once, wherever the reload would take something or bring nothing", async () => {
     vi.useFakeTimers({ now: 1_000_000 });
+    const keep = vi.fn();
     const cases: [string, () => void][] = [
       ["the website does not answer", () => site(null, null)],
       ["it answers for neither the part nor the page", () => site(503, 503)],
@@ -131,9 +134,10 @@ describe("a window's code, asked for by a tap", () => {
       vi.clearAllMocks();
       so();
       const error = gone();
-      const came = partForTap(() => Promise.reject(error), () => true);
+      const came = partForTap(() => Promise.reject(error), () => true, keep);
       await vi.advanceTimersByTimeAsync(2 * ASK_MS + 1_000);
       expect(await came, what).toBeNull();
+      expect(keep, what).not.toHaveBeenCalled();
       expect(reload, what).not.toHaveBeenCalled();
       expect(line, what).toHaveBeenCalledTimes(1);
       expect(reportError, what).toHaveBeenCalledTimes(1);
@@ -165,7 +169,7 @@ describe("a window's code, asked for by a tap", () => {
 
   it("is fetched before the tour that What's New's button starts, and a tour that cannot start is not begun", () => {
     const take = read("components/whats-new/TakeTheTour.tsx");
-    expect(take).toMatch(/if \(await partForTap\(loadLayer, \(\) => window\.location\.pathname === page\)\) startTour\(/);
+    expect(take).toMatch(/if \(await partForTap\(loadLayer, \(\) => window\.location\.pathname === page, \(\) => keepStart\(tour\.version, from\)\)\) startTour\(tour\.version, from\);/);
     expect(take.match(/startTour\(/g)).toHaveLength(1);
   });
 });

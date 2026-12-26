@@ -24,7 +24,7 @@ import { loadLayer } from "@/components/whats-new/tour/TourHost";
 import { partForTap } from "@/lib/errors/partIsHere";
 import { tourNow } from "@/lib/whatsNew/tour";
 import { writeTourMark } from "@/lib/whatsNew/tourState";
-import { startTour } from "@/lib/whatsNew/tourStore";
+import { keepStart, startTour } from "@/lib/whatsNew/tourStore";
 
 export function TakeTheTour() {
   const { t } = useTranslate();
@@ -36,10 +36,12 @@ export function TakeTheTour() {
   }, [tour]);
 
   if (!tour) return null;
-  // Its script first: when that does not come the page stays, a line says so, and the next tap asks again.
+  // Its script first: when that does not come the page stays, a line says so, and the next tap asks again; or the page is
+  // loaded again for it, and the tour begins there.
   const take = async () => {
     const page = window.location.pathname;
-    if (await partForTap(loadLayer, () => window.location.pathname === page)) startTour(tour.version, { route: pathname, via: "replay" });
+    const from = { route: pathname, via: "replay" } as const;
+    if (await partForTap(loadLayer, () => window.location.pathname === page, () => keepStart(tour.version, from))) startTour(tour.version, from);
   };
   return (
     <button type="button" data-tour-replay="" onClick={() => void take()} className="tour-take hit-44">
