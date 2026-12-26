@@ -10,11 +10,12 @@ Written by the Overseer on 2026-12-26 for whoever carries that day: a fresh Upda
 | Dec 28 | The two prayers, typed in Theology's first chat | Their line goes into the words of the day | A no to the modern English changes "In every prayer" in the note, the email, the cards and both stores before the build |
 | Dec 28 | One recording for each chant | Theology lands the chants | 2.1 goes without them: `herald.mjs` says 0 of 2, his own minimum. He is told, and decides |
 | Dec 28 | His priest's word on the fasts, and his own, typed in the fasts' chat | Theology lands the patches of `theophany-fast/` that are right. The website needs them before January 2 and 3 | The patches stay out. The calendar says on January 5 and 6 what it says today |
+| Dec 28 | One line when something does not load (a tap on his page is enough) | It stays | The line comes out. The page, and what a reader wrote on it, still stay |
 | Dec 29, before the build | Keep Plus: the button, the pop-up, the letter, typed | The letter's switch (`KEEP_PLUS_EMAIL`, `lib/email/keepPlus.server.ts`) goes on with the website: it is sent on December 30 and 31 at 11:00 UTC | The switch stays off. Updates takes out the pop-up (`<KeepPlusHost />` in `components/layout/RootFrame.tsx`) and the plan screen's button (`components/premium/PlanScreen.tsx`): their design has no yes. The Plus page still shows its plans to a reader whose week ends, or they could not buy |
 
 **Settled:** both stores on January 1. The invitation is a small line of the news, at his yes of December 26, so Posts makes it small in the email and the stores' words too. The words, the email and the cards come before him last, on this day, with this build's own pictures.
 
-The first and the last are inside the apps too, so they are settled before the build is cut, not before the website goes up.
+All of it is inside the apps too, but for the letter, so it is settled before the build is cut, not before the website goes up.
 
 ## The day, in order
 
@@ -24,6 +25,7 @@ The first and the last are inside the apps too, so they are settled before the b
    - `scripts/export-walk.mjs`, section 59, looks on What's New in German for "Versionshinweise", which 2.1's page no longer has, and may be as old for French and Arabic. Mended before the gate, on an export.
    - `scripts/rtl-walk.mjs out` stops on the calendar's saint, whose name stands away from its picture in Arabic and Urdu, unless Updates mended it.
    - "2.1 is here" must not reach the 1.9 and 2.0 apps before January 1 (held in `ca9fb41af`): prove it, since the website takes 2.1 first.
+   - **The largest late change** is what happens when a part of the page does not load (`59b094fe2` to `32ff0f8b3`, 54 files, `reader-errors/README.md`): `scripts/reader-errors-walk.mjs` on this website, and each of the twelve windows a tap opens, by touch on the export. Its own chat had not tried it in the app.
    - On January 1 with everything due at once, one window at a time (`lib/ui/windowTurns.ts`): walked on the export, not only in the tests.
    - `node scripts/apps-compat.mjs`: the website still serves every store build (it passes on December 26). The routes it lists are read against the older apps' own code in `apps-routes.md`, begun on December 26 so that a fault can still be mended. On the day only what changed after that reading is read again.
 4. **He walks it on his phone.** Posts takes the pictures again from this build and shows him the words, the email and the six cards.
