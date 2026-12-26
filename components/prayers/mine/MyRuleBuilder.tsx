@@ -9,6 +9,7 @@ import { RuleHead } from "@/components/prayers/mine/RuleHead";
 import { Book } from "@/components/ui/icons/Book";
 import { Plus } from "@/components/ui/icons/Plus";
 import { libraryRule, libraryRules } from "@/lib/prayers/library";
+import { modernFileFor } from "@/lib/prayers/modern";
 import {
   MY_RULE_PARTS,
   addItem,
@@ -27,6 +28,7 @@ import {
 import { sourceOnce } from "@/lib/prayers/sourceOnce";
 import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
 import { useIntentions } from "@/lib/prayers/storage";
+import { useModernOverlays } from "@/lib/prayers/useModernRule";
 import { readMyRule, useMyRule, writeMyRule } from "@/lib/prayers/useMyRule";
 import { movePage } from "@/lib/ui/inPageMove";
 
@@ -382,7 +384,12 @@ export function MyRuleBuilder() {
 
   const openedItem = rule[opened.part][opened.index];
   const openedRule = openedItem && openedItem.kind === "prayer" ? library.find((r) => r.id === openedItem.rule) : undefined;
-  const openedPrayer = openedItem && openedItem.kind === "prayer" ? openedRule?.rule.prayers.find((p) => p.id === openedItem.prayer) : undefined;
+  // Its words in the English the reader picked in Settings, Prayers, as the rule is prayed (2.1, MyRuleReader.tsx).
+  const openedFile = openedRule?.lang === "en" ? modernFileFor(openedRule.id) : undefined;
+  const overlays = useModernOverlays([openedFile]);
+  const openedModern = openedFile && openedItem?.kind === "prayer" ? overlays[openedFile]?.prayers[openedItem.prayer] : undefined;
+  const openedBook = openedItem?.kind === "prayer" ? openedRule?.rule.prayers.find((p) => p.id === openedItem.prayer) : undefined;
+  const openedPrayer = openedBook && { ...openedBook, ...openedModern };
 
   return (
     <section
@@ -446,7 +453,7 @@ export function MyRuleBuilder() {
         <ItemSheet
           open={itemOpen}
           onClose={() => setItemOpen(false)}
-          title={titleOf(openedItem)}
+          title={openedModern?.title ?? titleOf(openedItem)}
           from={openedItem.kind === "prayer" ? t("prayers.mine.fromRule", { rule: ruleNameOf(openedItem.rule) }) : t("prayers.mine.namesSub")}
           words={openedPrayer ? (openedPrayer.text ?? openedPrayer.variants?.[0]?.text ?? openedPrayer.instruction) : undefined}
           lang={openedRule?.lang}

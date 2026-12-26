@@ -1,6 +1,7 @@
 {
   "basis": "data/prayers/rules/thanksgiving.json",
   "source": "Modern English by Purify, only the old forms changed. The traditional text: Isabel Florence Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church. Houghton Mifflin, Boston, 1906, pages 123 to 126. Public domain. Transcription source: the Cornell University Library scan at archive.org (cu31924029363128). Text verbatim, including Hapgood's spelling and punctuation; words the page breaks at a line's end are rejoined.",
+  "intro": "The Church's thanksgiving for those who have received the Holy Mysteries. These are the prayers Hapgood prints at the end of the Divine Liturgy, all of them, in her order and in modern English.",
   "review": {
     "status": "awaiting-clergy-review",
     "drafted": "2026-12-25",

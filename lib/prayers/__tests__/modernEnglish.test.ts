@@ -120,6 +120,53 @@ describe("the prayers in modern English", () => {
     expect(LESSON_OVERLAY.review.status).toBe("awaiting-clergy-review");
   });
 
+  it("never puts its own words under a printing's name alone: a wording with a source of its own says first whose modern English it is", () => {
+    const lead = read<{ sourceLead: string }>("docs/editorial/modern-english/changes.json").sourceLead;
+    /** What stands under Sources, as the reader lists it: each wording's own line, else the prayer's, else the rule's. */
+    const credits = (rule: Rule, p: Prayer) =>
+      p.variants?.length
+        ? p.variants.map((v) => ({ words: v.text, source: v.source }))
+        : [{ words: [p.title, p.text, p.refrain, p.instruction].join("\n"), source: p.source ?? rule.source }];
+    let wordings = 0;
+    for (const { file, rule, modern } of OVERLAYS)
+      rule.prayers.forEach((p, i) =>
+        credits(rule, p).forEach((printed, n) => {
+          const shown = credits(modern, modern.prayers[i])[n];
+          const at = `${file} ${p.id} ${n}`;
+          if (shown.words !== printed.words) expect(shown.source, at).toBe(`${lead} ${printed.source}`);
+          // The German wording of the Creed is not changed, and keeps its printing's name alone.
+          else if (p.variants) expect(shown.source, at).toBe(printed.source);
+          if (p.variants && shown.words !== printed.words) wordings += 1;
+        }),
+      );
+    // The Creed in English, and St. Ephrem's prayer in its two wordings.
+    expect(wordings).toBe(3);
+    const reader = src("components/prayers/PrayerRuleReader.tsx");
+    expect(reader).toContain("(p.variants ?? []).map((v) => `${v.jurisdiction} · ${v.source}`)");
+    expect(reader).toContain('(p.variants?.length ? [] : [p.source ?? rule.source ?? ""])');
+  });
+
+  it("never says of its own words that they are the printing's: the line over a prayer and About say modern English there", () => {
+    /** Words of ours that call a text the printing's own, to the letter. */
+    const PRINTED = /verbatim|word for word|\bher (?:own )?words\b|\bprinted it\b|\btranslation\b(?!, in modern English)/;
+    let lines = 0;
+    for (const { file, rule, modern } of OVERLAYS) {
+      expect(modern.intro ?? "", `${file}: About`).not.toMatch(PRINTED);
+      // Under Sources the traditional text is named as such; no line there speaks of the words on the page.
+      expect(modern.source, `${file}: Sources`).not.toContain("given below");
+      if (PRINTED.test(rule.intro ?? "")) lines += 1;
+      rule.prayers.forEach((p, i) => {
+        const after = modern.prayers[i];
+        const at = `${file} ${p.id}: "${after.instruction}"`;
+        if (pairs(p, after).some(([, printed, words]) => printed !== words)) expect(after.instruction ?? "", at).not.toMatch(PRINTED);
+        else expect(after.instruction ?? "", at).not.toContain("modern English");
+        if (PRINTED.test(p.instruction ?? "")) lines += 1;
+      });
+    }
+    // Six About texts, the line over St. Ephrem's prayer, and those over fifteen psalms.
+    expect(lines).toBeGreaterThanOrEqual(22);
+  });
+
   it("keeps the Church's own words, prayer by prayer, and the Creed's procession from the Father alone", () => {
     for (const { file, rule, modern } of OVERLAYS) {
       rule.prayers.forEach((p, i) => {
@@ -228,7 +275,8 @@ describe("the choice, in Settings' Prayers", () => {
     expect(modernFileFor("morning")).toBe("rules/morning.json");
     // A campaign's prayer inside a rule, and Learn to pray's quoted prayer.
     const campaigns = src("components/campaigns/CampaignPrayerSteps.tsx");
-    expect(campaigns).toMatch(/useModernOverlays\(contentLang === "en" \?/);
+    // Whatever language the rule around it is prayed in: the psalm is the book's English file in every one.
+    expect(campaigns).toMatch(/useModernOverlays\(wanted\.map\(\(w\) => modernFileFor\(w\.key\.split\("\/"\)\[0\]\)\)\);/);
     expect(campaigns).toMatch(/psalm\.ref\.rule === "psalter" \? undefined : modernFileFor/);
     const lesson = src("components/prayers/LessonView.tsx");
     expect(lesson).toMatch(/useModernLessonPrayer\(lesson\.id, coming \? "" : lang\)/);

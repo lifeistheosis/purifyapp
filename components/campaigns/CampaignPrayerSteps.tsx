@@ -50,8 +50,10 @@ export function CampaignPrayerSteps({
   }
   const keys = wanted.map((w) => w.key).join(" ");
   // A prayer from the prayer book in the English the reader picked in Settings,
-  // Prayers (2.1, lib/prayers/modern.ts); a psalm from the Bible keeps the Bible's.
-  const overlays = useModernOverlays(contentLang === "en" ? wanted.map((w) => modernFileFor(w.key.split("/")[0])) : []);
+  // Prayers (2.1, lib/prayers/modern.ts), whatever language the rule around it
+  // is prayed in: these are the book's English files in every one of them. A
+  // psalm from the Bible keeps the Bible's.
+  const overlays = useModernOverlays(wanted.map((w) => modernFileFor(w.key.split("/")[0])));
   const [loaded, setLoaded] = useState<{ keys: string; psalms: Record<string, CampaignPrayerText | null> } | null>(null);
 
   useEffect(() => {
@@ -89,9 +91,8 @@ export function CampaignPrayerSteps({
             key={key}
             ruleId={home.ruleId}
             // An id of its own: a reader's rule may hold the same psalm under the
-            // book's id. And its own printing, which the step says under its
-            // words: the page's foot names the printing of the rule being
-            // prayed, which is not this psalm's.
+            // book's id. Its own printing goes with it, though no screen inside
+            // the prayers shows it yet: Sources names the rule's own prayers alone.
             prayer={{ ...psalm.prayer, ...words, id: `campaign-${psalm.prayer.id}`, source: words ? modern!.source : psalm.source, origin: psalm.prayer.origin ?? home }}
             title={prayerName(psalm.entry, t)}
             // A psalm read from the Bible's file has no place in the prayer

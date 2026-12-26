@@ -1,6 +1,7 @@
 {
   "basis": "data/prayers/rules/departed.json",
   "source": "Modern English by Purify, only the old forms changed. The traditional text: Isabel Florence Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church. Houghton Mifflin, Boston, 1906, pages 568 and 569 (the end of the General Panikhida or Requiem Service), with the prayers it refers to on pages 559 and 565. Public domain. Transcription source: the Cornell University Library scan at archive.org (cu31924029363128). Text verbatim, including Hapgood's spelling and punctuation; words the page breaks at a line's end are rejoined.",
+  "intro": "Prayers for the rest of those who have fallen asleep in the Lord. This is the end of the Requiem Service, in Hapgood's order and in modern English. The litany, the short calls of the deacon and the priest, and the closing blessing with its “Bless.” are left out. Where the book prints NN., say the names of those you pray for: the departed you keep on the page of Your rule are set there for you.",
   "review": {
     "status": "awaiting-clergy-review",
     "drafted": "2026-12-25",

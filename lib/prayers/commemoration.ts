@@ -22,9 +22,13 @@
 // living is in the app. Ours are marked COMMEMORATION_REVIEW for a future
 // clergy review (docs/editorial-standards.md, Clergy item 17).
 //
+// Both follow the English a reader picked in Settings, Prayers (2.1), as every
+// prayer does: DEPARTED_PRAYER_MODERN and livingLine, below.
+//
 // Pure and safe on the server. The reader's choice of prayers is kept on the
 // device by lib/prayers/useCommemoration.ts.
 
+import type { PrayerEnglish } from "@/lib/prayers/english";
 import type { Prayer } from "@/lib/prayers/types";
 
 /** The prayers that can carry "Those I pray for". */
@@ -118,6 +122,14 @@ export function commemorationPlacement(prayers: readonly Pick<Prayer, "id" | "or
 /** Our first-person words over the living, in every language (marked below). */
 export const LIVING_KEY = "prayers.commemorate.living";
 
+/** The same words for a reader who prays in modern English (2.1): the English catalog's own line, with "Your" for "Thy". */
+export const LIVING_MODERN = "Remember, O Lord, Your servants for whom I pray, and have mercy on them.";
+
+/** Our words over the living: `line`, the catalog's in the reader's language; in English, in the English they picked. */
+export function livingLine(line: string, locale: string, english: PrayerEnglish): string {
+  return locale === "en" && english === "modern" ? LIVING_MODERN : line;
+}
+
 /**
  * The Church's prayer for the departed, verbatim, as Isabel Florence Hapgood
  * prints it in her Service Book of the Holy Orthodox-Catholic Apostolic
@@ -141,13 +153,37 @@ export const DEPARTED_PRAYER = {
   source: "Hapgood, Service Book (1906), the Divine Liturgy, the litany for the departed, p. 91",
 } as const;
 
+/**
+ * The same prayer for a reader who prays in modern English (2.1,
+ * lib/prayers/english.ts): page 91's lines with only their old forms changed,
+ * by the very changes that make it modern in the Prayers for the departed,
+ * where the book prints it again (docs/editorial/modern-english/changes.json,
+ * "rules/departed#god-of-spirits", then "everywhere"). Never edited by hand:
+ * lib/prayers/__tests__/modernPlaces.test.ts makes these lines from the
+ * printed ones and those changes, and holds them equal.
+ */
+export const DEPARTED_PRAYER_MODERN = {
+  lines: [
+    "O God of spirits, and of all flesh, who have trampled down death, and overthrown the Devil, and given life to your world:",
+    "O you, the same Lord, give rest to the souls of your departed servants, NN., in a place of brightness, a place of verdure, a place of repose, from which all sickness, sorrow and sighing have fled away.",
+    "Pardon every transgression which they have committed, whether by word, or deed, or thought.",
+    "For you are a good God, and love mankind; because there is no man who lives and does not sin; for you alone are without sin, and your righteousness is to all eternity, and your word is true.",
+  ],
+  source: `Modern English by Purify, only the old forms changed. The traditional text: ${DEPARTED_PRAYER.source}`,
+} as const;
+
+/** The prayer in the English the reader picked, and where it is printed. */
+export function departedIn(english: PrayerEnglish): { readonly lines: readonly string[]; readonly source: string } {
+  return english === "modern" ? DEPARTED_PRAYER_MODERN : DEPARTED_PRAYER;
+}
+
 /** Names as the prayer says them: each as written, parted by commas. */
 const said = (names: readonly string[]) => names.map((n) => n.trim()).filter(Boolean).join(", ");
 
-/** The prayer at the reader's departed: the edition's NN. given their names, as written. */
-export function departedPrayer(names: readonly string[]): string[] {
+/** The prayer at the reader's departed: the edition's NN. given their names, as written. As printed, unless the reader picked Modern. */
+export function departedPrayer(names: readonly string[], english: PrayerEnglish = "traditional"): string[] {
   const named = said(names);
-  return DEPARTED_PRAYER.lines.map((line) => line.replace("NN.", () => named));
+  return departedIn(english).lines.map((line) => line.replace("NN.", () => named));
 }
 
 /**
@@ -178,5 +214,5 @@ export const COMMEMORATION_REVIEW = {
   status: "awaiting-clergy-review",
   drafted: "2026-10-18",
   basis:
-    "Ours: the first-person line over the living (\"Remember, O Lord, Thy servants for whom I pray, and have mercy on them\"), the line under each name from the prayer wall (\"I also pray for N., for their intention\"), the choice of prayers that carry the list, and its place before the dismissal. The Church's: Hapgood's \"O God of spirits, and of all flesh\" over the departed, verbatim (the Divine Liturgy, the litany for the departed, p. 91).",
+    "Ours: the first-person line over the living (\"Remember, O Lord, Thy servants for whom I pray, and have mercy on them\"), the line under each name from the prayer wall (\"I also pray for N., for their intention\"), the choice of prayers that carry the list, and its place before the dismissal. The Church's: Hapgood's \"O God of spirits, and of all flesh\" over the departed, verbatim (the Divine Liturgy, the litany for the departed, p. 91). In modern English, for a reader who picked it (drafted 2026-12-26): that prayer by the changes of the Prayers for the departed, and \"Your servants\" over the living (docs/editorial/modern-english/README.md).",
 } as const;

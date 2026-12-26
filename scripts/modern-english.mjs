@@ -16,8 +16,11 @@
 // prayers joined in as lib/prayers/hours.ts joins them, an akathist's refrains,
 // and the English among a prayer's variants; a German variant stays as it is),
 // and Learn to pray's lessons, whose quoted prayer alone changes, never the
-// lesson's own words. It refuses a change that matches nothing, an old form
-// left in a modern text, and a prayer whose paragraphs would change in number.
+// lesson's own words. Our own lines about a text (the line over a prayer, the
+// rule's About) no longer say that the words are the printing's, and most say
+// "in modern English" (`credits`). It refuses a change that matches nothing, an
+// old form left in a modern text, and a prayer whose paragraphs would change in
+// number.
 // The rules the changes follow: docs/editorial/modern-english/README.md.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -176,7 +179,7 @@ function load(entry) {
   for (const field of ["title", "subtitle", "intro"])
     if (json[field] && oldForms(json[field]).length)
       errors.push(`${file}: the rule's ${field} has old forms (${oldForms(json[field]).join(", ")}) and no way to change them`);
-  return { file, shape, title: json.title, source: json.source, items: ruleItems(file, json) };
+  return { file, shape, title: json.title, source: json.source, intro: json.intro, items: ruleItems(file, json) };
 }
 
 function modernize(file, id, value) {
@@ -192,11 +195,15 @@ function modernize(file, id, value) {
   return out;
 }
 
+/** A line of ours that said the words are the printing's own, as it reads over the modern ones. A prayer's words never pass here. */
+const credit = (line) => spec.credits.reduce((out, c, i) => apply(out, c, `credits ${i}`), line);
+
 const results = spec.files.map((entry) => {
-  const { file, shape, title, source, items } = load(entry);
+  const { file, shape, title, source, intro, items } = load(entry);
   const done = items.map((p) => {
     const after = {};
     for (const field of FIELDS) if (typeof p[field] === "string") after[field] = modernize(file, p.id, p[field]);
+    if (after.instruction) after.instruction = credit(after.instruction);
     // A cross mark is the opening words of the line the Cross is made at: it follows its line.
     let cross;
     if (Array.isArray(p.cross)) {
@@ -207,18 +214,25 @@ const results = spec.files.map((entry) => {
     }
     let variants;
     if (Array.isArray(p.variants)) {
-      variants = p.variants.map((v) => (GERMAN.test(v.jurisdiction ?? "") || typeof v.text !== "string" ? v : { ...v, text: modernize(file, p.id, v.text) }));
+      // A wording names its own printing under Sources, so one whose words changed says first whose modern English it is.
+      variants = p.variants.map((v) => {
+        if (GERMAN.test(v.jurisdiction ?? "") || typeof v.text !== "string") return v;
+        const text = modernize(file, p.id, v.text);
+        return text === v.text || !v.source ? { ...v, text } : { ...v, source: `${spec.sourceLead} ${v.source}`, text };
+      });
       if (variants.every((v, i) => v.text === p.variants[i].text)) variants = undefined;
     }
     return { id: p.id, before: p, after, variants, cross };
   });
   // A file drafted on another day than the rest says its own.
   const review = typeof entry === "object" && entry.drafted ? { ...spec.review, drafted: entry.drafted } : spec.review;
-  return { file, shape, title, source, review, items: done };
+  const about = intro ? { before: intro, after: credit(intro) } : null;
+  return { file, shape, title, source, about: about && about.after !== about.before ? about : null, review, items: done };
 });
 
 const keys = [
   ...spec.everywhere.map((c, i) => [`everywhere ${i}`, c]),
+  ...spec.credits.map((c, i) => [`credits ${i}`, c]),
   ...Object.entries(spec.prayers).flatMap(([id, s]) => (s.changes ?? []).map((c, i) => [`${id} ${i}`, c])),
 ];
 for (const [key, c] of keys) if (!used.get(key)) errors.push(`change "${Array.isArray(c) ? c[0] : c.pattern}" (${key}) matches nothing`);
@@ -236,7 +250,7 @@ if (errors.length) {
 
 const changedFields = (p) => Object.fromEntries(FIELDS.filter((f) => p.after[f] !== undefined && p.after[f] !== p.before[f]).map((f) => [f, p.after[f]]));
 const outputs = new Map();
-for (const { file, shape, source, review, items } of results) {
+for (const { file, shape, source, about, review, items } of results) {
   const changed = {};
   for (const p of items) {
     const fields = changedFields(p);
@@ -247,7 +261,7 @@ for (const { file, shape, source, review, items } of results) {
   const overlay =
     shape === "lessons"
       ? { basis: `data/prayers/${file}.json`, review, lessons: changed }
-      : { basis: `data/prayers/${file}.json`, source: `${spec.sourceLead} ${source}`, review, prayers: changed };
+      : { basis: `data/prayers/${file}.json`, source: `${spec.sourceLead} ${source}`, ...(about ? { intro: about.after } : {}), review, prayers: changed };
   outputs.set(join(ROOT, "data/prayers/modern", `${file}.json`), `${JSON.stringify(overlay, null, 2)}\n`);
 }
 
@@ -269,8 +283,12 @@ const lines = [
 ];
 const seen = new Map(); // the modern words of a prayer already shown -> where
 const noteOf = (file, id) => ({ ...(spec.prayers[id] ?? {}), ...(spec.prayers[`${file}#${id}`] ?? {}) });
-for (const { file, title: ruleTitle, items } of results) {
+for (const { file, title: ruleTitle, about, items } of results) {
   lines.push("", `## ${ruleTitle}`);
+  if (about) {
+    const c = compare(about.before, about.after);
+    lines.push("", `*About.* ${c.markdown}`, "", `Changes: ${c.list.join(" · ")}`);
+  }
   const same = [];
   const unchanged = [];
   for (const p of items) {
