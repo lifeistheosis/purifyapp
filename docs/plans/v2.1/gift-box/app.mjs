@@ -37,6 +37,8 @@ export const GIFTS = {
   de: { id: ID, tier: "plus", days: 90, message: "Danke für deine Hilfe. Gott segne dich.", from_name: null },
   ka: { id: ID, tier: "plus", days: 90, message: "გმადლობთ დახმარებისთვის. ღმერთმა დაგლოცოთ.", from_name: null },
   ar: { id: ID, tier: "plus", days: 90, message: "شكرًا لك على مساعدتك. بارك الله فيك.", from_name: null },
+  /** A name with nowhere to part. */
+  name: { id: ID, tier: "plus", days: 365, message: null, from_name: "Konstantinopapadimitriou-Alexandropoulos" },
 };
 export const lastDay = (gift) => new Date(NOW + gift.days * 86_400_000).toISOString();
 
@@ -54,9 +56,10 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 /**
  * The app on a phone of this size, or in a computer's window (`touch: false`). `claim` is how the claim answers: after
  * how many ms, and `ok: false` for no; it is read afresh at each tap. `waits: false` is a gift still on its printed card.
- * Its clock starts at NOW and runs.
+ * `letters` is the phone's own text size, in percent (lib/ui/phoneTextSize.ts: up to 150 on an iPhone; Android's own
+ * goes to 200). Its clock starts at NOW and runs.
  */
-export async function app({ gift = GIFTS.ours, lang = "en", width = 390, height = 844, scale = 2, motion = "on", touch = true, waits = true, claim = { after: 60, ok: true }, set = {} } = {}) {
+export async function app({ gift = GIFTS.ours, lang = "en", width = 390, height = 844, scale = 2, motion = "on", touch = true, letters = 100, waits = true, claim = { after: 60, ok: true }, set = {} } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: "dark", isMobile: touch, hasTouch: touch, locale: "en-US", timezoneId: "America/New_York", ...(touch ? { userAgent: NATIVE_UA } : {}), ...motionOptions(motion) });
   await pinMotion(ctx, motion);
   await ctx.addInitScript(
@@ -65,6 +68,7 @@ export async function app({ gift = GIFTS.ours, lang = "en", width = 390, height 
     },
     { "purify:onboarded": "99", "purify:whatsNewSeen": "99", "purify.supabase.auth": JSON.stringify([{ name: KEY, value: SESSION }]), ...(lang === "en" ? {} : { "CapacitorStorage.purify_locale": lang }), ...set },
   );
+  if (letters !== 100) await ctx.addInitScript((p) => addEventListener("DOMContentLoaded", () => document.documentElement.style.setProperty("-webkit-text-size-adjust", `${p}%`)), letters);
   await ctx.addCookies([{ name: KEY, value: encodeURIComponent(SESSION), url: "https://localhost" }, ...(lang === "en" ? [] : [{ name: "purify_locale", value: lang, url: "https://localhost" }])]);
   await serveLikeTheShell(ctx, OUT, {});
   const seen = { asked: 0, claims: [], redeemed: 0 };
@@ -107,8 +111,24 @@ export async function waiting(how) {
   await o.page.locator(".giftbox-side").first().waitFor({ state: "attached" });
   return o;
 }
+/** The printed card's page, its card read and its button there. */
+export async function printed(how) {
+  const o = await app({ gift: GIFTS.friend, waits: false, ...how });
+  await go(o.page, "/gift/card/?code=ABCDEFGHJKLMNPQRSTUVWXYZ");
+  await o.page.locator(".gift-after button").waitFor({ timeout: 15_000 });
+  return o;
+}
 /** The one button. */
 export const button = (page) => page.locator(".giftbox-foot button");
+/** Asked for, and not opened: the box says so. `claim` can be turned, to let the next tap open it. */
+export async function failed({ claim = { after: 60, ok: false }, ...how } = {}) {
+  const o = await waiting({ claim, ...how });
+  await o.page.waitForTimeout(700);
+  await button(o.page).click();
+  await o.page.locator('.giftbox [role="alert"]').waitFor();
+  await o.page.waitForTimeout(500);
+  return { ...o, claim };
+}
 /** Opened and come to rest. */
 export async function opened(how) {
   const o = await waiting(how);
