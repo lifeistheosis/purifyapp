@@ -474,25 +474,20 @@ is what `MAX_CAMPAIGN_REMINDERS_PER_RUN` actually caps.
    refers to Whop. Worth confirming it is intentional.
 
    **THE WHOLE REVENUE PICTURE, so nobody assembles it from one rail again.**
-   Purify has earned **$24.98** in its lifetime:
-
-   | Rail | Amount | What |
-   |---|---|---|
-   | Stripe | $19.99 | Pro (Monthly), 31 July, web checkout |
-   | RevenueCat / Play Billing | $4.99 | owner's report, 2026-08-22 |
-   | EIKON shop | $0.00 | never |
+   What Purify has earned stands on three rails: Stripe (the web checkout),
+   RevenueCat with Play Billing, and the EIKON shop. The sums went to him.
+   They came out of this file on 2026-12-26: the repository is public.
 
    The RevenueCat side does not touch Stripe, so reading the Stripe dashboard
-   alone understates revenue by a fifth and reading it as "one payment ever" is
-   true only of that rail. The database carries two active entitlements with
-   `plus_source: "google"`, which is the Play side, plus the one Stripe Pro.
+   alone understates revenue. The database carries the Play side as
+   entitlements with `plus_source: "google"`, beside Stripe's.
 
    Two consequences. Anything that reports what Purify earns should use the
-   measured $24.98 and not `lib/premium/mrr.ts`, which multiplies subscriber
+   measured sum and not `lib/premium/mrr.ts`, which multiplies subscriber
    counts by list price because no billed amount is stored anywhere and
    `REVENUECAT_V2_API_KEY` is unset. And the app IS monetized, which is the
-   condition that matters for the API.Bible free licence: two paying
-   subscribers crosses it, while the call and MAU ceilings are nowhere near.
+   condition that matters for the API.Bible free licence: any paying
+   subscriber crosses it, while the call and MAU ceilings are nowhere near.
 2. **The paid_at migration** needs sign-off before the PR.
 3. ~~**Render env**~~ **RESOLVED the same day, and the list above was wrong.**
    Read from the Render and GitHub dashboards rather than inferred from
@@ -1027,24 +1022,15 @@ requests came back with exactly 1,000.
 
 | | |
 |---|---|
-| Accounts | 2,295 (Google 1,781, Apple 329, email 185) |
-| Signed in within 7 / 30 days | 130 / 687 |
 | Visits, all time | 39,347 since 2026-05-21, 615,035 page views |
 | Visits by month | Jun 6,984 · Jul 5,570 · Aug 9,498 · Sep 14,313 |
-| Sign-ups by month | Jun 161 · Jul 530 · Aug 872 · Sep 601 |
 | Page views, 30 days | 229,852 in 14,013 visits; median 7 pages a visit |
 | Where they go, 30 days | Prayers 85,427 · Bible 45,035 · Saints 27,246 · Home 27,675 |
-| Paying subscribers | 6 by the panel's count (4 Plus, 2 Pro). Plus by source: 11 comp, 5 Google Play, 1 gift |
-| MRR, at list price | $49.96 |
-| Shop | 70 checkouts started, 4 paid, $94.88; 0 shipped |
-| Costs switched on | $147 a month |
-| Devices that can be pushed to | 310 (172 Android, 138 iPhone) |
-| Opted in to email lists | 1 |
-| Play installed audience | 989 on 2026-08-25, the last import |
 
 "Visits" are browser-tab sessions, not people: `purify:sid` lives in
-sessionStorage. "Signed in within 30 days" is `last_sign_in_at`, which moves
-on a sign-in and not on use, so it undercounts readers who stay signed in.
+sessionStorage. "Signed in within 30 days" in the panel is `last_sign_in_at`,
+which moves on a sign-in and not on use, so it undercounts readers who stay
+signed in. Accounts, members, money and devices stood in this table too. They came out of this file on 2026-12-26: the repository is public.
 
 **What is not repaired, and why.** F-33, because it is the Stripe settlement
 path. The roughly forty other reads that ask for more than 1,000 rows in one
@@ -3382,7 +3368,7 @@ two ledger commits that had been waiting. `origin/main` had not moved.
 - The front page and the unsubscribe page answer 200, `/api/admin/drop`
   still refuses a visitor, and `sw.js` still names `purify-1.5.2`.
 - In the owner's own Chrome, signed in as an admin, the release email's card
-  read: "New versions of Purify", 1.5, "2336 accounts, everyone who has not
+  read: "New versions of Purify", 1.5, "[the count] accounts, everyone who has not
   unsubscribed", and one thing in the way: "There is no published note for
   1.5." So the new audience reads the real table and counts every account.
 
@@ -3464,7 +3450,7 @@ and nobody is verified. Put to the owner with the push.
 112e6b7d) were accepted in the owner's admin on his word to send, which
 makes them drafts. None is published and no email has gone.
 
-## Addendum, 2026-10-06 (16:30Z): the picture fix pushed, the 1.5 notes published, and the release email sent to 1,571 of 2,339
+## Addendum, 2026-10-06 (16:30Z): the picture fix pushed, the 1.5 notes published, and the release email sent to two thirds of the accounts
 
 The owner: "Okay, well, just push out the image fix then, so we could send
 out these emails ASAP. And also, there is no daily limit for my recent
@@ -3546,26 +3532,26 @@ entry are local and ride with the next push.
 ## Addendum, 2026-10-06 (16:50Z): email counted by the month, Apple's hidden addresses found, and a push that was not made
 
 The owner: "start calculating emails monthly rather than ... daily", "we
-have 2,339 users and we only sent out 8,469 emails. So something's not adding
-up, right? We should have sent out 2,339 emails", and "lift the daily break".
+have [the count] users and we only sent out 8,469 emails. So something's not adding
+up, right? We should have sent out [the count] emails", and "lift the daily break".
 
 **What Resend itself says** (read in his own Chrome, signed in, 16:25Z):
 "Monthly limit 4,272 / 50,000, Renews Oct 27", "Daily limit: Unlimited", rate
 limit 10 requests a second. Metrics over the last 15 days: 3,708 emails,
 90.72% delivered, 9.28% bounced, of the bounces 325 transient and 19
 permanent, no complaints. The figure 8,469 is on none of the pages looked at
-(Usage, Metrics, Emails, Logs). The release email had reached 1,571 of 2,339
-because the day's budget held the other 768, which is the whole of what did
+(Usage, Metrics, Emails, Logs). The release email had reached two thirds of the
+accounts because the day's budget held the rest, which is the whole of what did
 not add up.
 
 **The bounces are Apple's hidden addresses.** All 30 bounced rows on the
 first page of Resend's bounced list were to privaterelay.appleid.com, and the
 one opened read: "Unauthorized Sender to Apple Private Relay: The email
 couldn't be delivered because of a misconfiguration within your Apple
-Developer Portal." Counted from the admin's own list of accounts: 233 of
-2,339 hold such an address, the first from 2026-08-07, the day after the
-iPhone app opened. 80 of them were among the 1,571 already sent to, and 153
-are among the 768 still owed. No email of ours has ever reached one. The fix
+Developer Portal." Counted from the admin's own list of accounts: one in ten
+holds such an address, the first from 2026-08-07, the day after the
+iPhone app opened. A third of them were among those already sent to, and the
+rest among those still owed. No email of ours has ever reached one. The fix
 is the owner's, in Apple Developer: register the sending domain, its `send`
 subdomain and the sending address for Sign in with Apple.
 
@@ -3690,11 +3676,10 @@ September 27. The count starts again on October 27. No limit on a day."
 
 **The rest of the release email.** Two presses of the new share, the same
 request the panel's button makes: 400 sent in 68 seconds, then 215 in 40,
-none failed. The job then read 2,186 sent of 2,338, none failed, none
-pending, and carried the line "153 use Apple's hidden address and wait until
+none failed. The job then read all sent but Apple's, none failed, none
+pending, and carried the line "[the count] use Apple's hidden address and wait until
 Apple accepts our mail." It stays running until they are sent to or its
-window closes on 2026-10-27. The audience is one smaller than this morning's
-2,339.
+window closes on 2026-10-27. The audience is one smaller than this morning's.
 
 **What the count does and does not say.**
 - 2,186 is what was handed to Resend. 80 of the first 1,571 were Apple's

@@ -11,7 +11,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 | By | What | Whose |
 |---|---|---|
 | Dec 26 | One small website push: this Sunday's saints, the Bible's English in Arabic and Urdu, "We hit a wall", the names at the top of Traffic (`docs/plans/v2.1/push-2026-12-26/`) | A checker, then his "put it live" |
-| Dec 27 | His yes to 2.1's outline, its tour and the tour's button, drawn again. And one line of the privacy page | His |
+| Dec 27 | His yes to 2.1's outline and tour. And one line of the privacy page | His |
 | Dec 28 | Two chant recordings | His |
 | Dec 28 | His yes to the two prayers, in Theology's chat | His |
 | Dec 29 | Yes or no: Keep Plus (a button, a pop-up, the letter that the free week ends) | His |
@@ -35,11 +35,11 @@ What waits on him stands on his page; the last column is the rest.
 | Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves now and then: read this row before each report | The page's words on privacy |
 | Updates | The tour and the outline drawn again; his notes 51, 52, 54, 5, 39 and 2; then 2.1's final build (session_01VuYTwdNKUwRgtxB7fHsaVR) | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
 | Saint Additions | The app's own words in every language, by Dec 28 (session_01VuYTwcU3jjCtP1gfKVUV4Y). Next: the ten saints' languages, for after 2.1 | His list of saints |
-| Theology | The listening list for 2.1's two chants, then the last old words in the prayers (session_01VuYTwcQLFEwmvtHx5A9iKU). Next: notes 44 and 22 | The letter to Souroti |
+| Theology | Waits for his yes to the two prayers and his two recordings (session_01VuYTwcQLFEwmvtHx5A9iKU). Next: notes 44 and 22 | The letter to Souroti |
 | Commentaries | The Reading Room, drawn (session_01VuYTweHaF7vCKPNj37giaK). A chapter's end waits for his yes | |
 | Shop | The front page drawn again: no glow, one scale of spaces (session_01VuYTwZwHWCN8nUVkhzb5bB) | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
-| Admin | The leaderboard, drawn (session_01VuYTwcN5ZBQF9L4cu5EJE1). Next: the gift's email and why members leave | |
+| Admin | Rests. Next: the gift's email and why members leave | The leaderboard's SQL |
 | Suggestions | Three other designs of the website's front page (session_01VuYTwbUaxF5MyAQwHDcF7e). Next: notes 54, 21 and 32 | |
 | Company | Quiet; its chat holds private notes | |
 

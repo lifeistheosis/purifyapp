@@ -1,6 +1,6 @@
 # The release email's link tag, tested end to end (2026-12-19)
 
-His ask (`docs/overseer-log.md`, 19:42, "yes to both"): 2.0's release email went to 3,764 readers in its first week
+His ask (`docs/overseer-log.md`, 19:42, "yes to both"): 2.0's release email went to every reader who takes them in its first week
 (8 to 14 Dec) and only 3 visits carried its tag (`purify-link://email-release-2.0` in `analytics_sessions.referrer`).
 Is the tag lost on the way, or was the email not opened or clicked? Report what is broken and the fix before the next
 release email.
