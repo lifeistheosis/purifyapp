@@ -39,8 +39,8 @@ What waits on him stands on his page; the last column is the rest.
 | Commentaries | Rests (`docs/handoffs/commentaries.md`). Next, December 30: a chapter's end, then the Reading Room | |
 | Shop | Rests (`docs/handoffs/shop.md`). Next, December 30: the front page, his yes is in | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
-| Admin | Why members leave, drawn (session_01VuYTwdcTXhxBimiov2Z5rg). The gift's email is drawn | The leaderboard's SQL |
-| Suggestions | Note 54, then the front page on one great picture (session_01VuYTwZpRk5QvhGYyMMTiWz). Next: note 21 | |
+| Admin | The gift's email and why members leave are drawn. Now the gift's box (session_01VuYTwdcTXhxBimiov2Z5rg) | The leaderboard's SQL |
+| Suggestions | The front page on one great picture (session_01VuYTwZpRk5QvhGYyMMTiWz). Next: note 21 | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, to be asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`, "Waiting on him".
