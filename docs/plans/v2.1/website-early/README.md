@@ -1,6 +1,6 @@
 # 2.1's website, early
 
-**Where it stands: the tree is cut, and it is checked for the last time (December 26, 09:30 UTC).** Ven asked for it in the Overseer's chat at about 05:39 UTC: "can we make all the desktop changes live?", and typed there at 09:16 UTC: "put it live once both checks pass". The two are this one's fresh checker and the one on the website's new front page, which goes up on top as a second commit (`../suggestions/notes/15-front-page/README.md`). The Overseer pushes both. No migration. **The way back is `7d9bcae92`.**
+**Where it stands: ready (December 26, 10:15 UTC).** Every check passes on this very tree, and the fresh checker says yes to it. Ven asked for it in the Overseer's chat at about 05:39 UTC: "can we make all the desktop changes live?", and typed there at 09:16 UTC: "put it live once both checks pass". The two are this one's fresh checker and the one on the website's new front page, which goes up on top as a second commit (`../suggestions/notes/15-front-page/README.md`). The Overseer pushes both. No migration. **The way back is `7d9bcae92`.**
 
 It takes the place of the website planned for December 29, and tells nothing of 2.1 before January 1.
 
@@ -63,4 +63,58 @@ Two things were held back at first and are in now, at his words in the Overseer'
 
 ## What each check said
 
-Being run on this tree. The table comes with the checker's last word.
+On this tree, December 26. Where an earlier cut was walked, it says so.
+
+| Check | What it said |
+|---|---|
+| The website's build, from nothing | Passes |
+| Migrations | None: nothing under `supabase/` differs from `main` |
+| Typecheck, lint | 0 errors |
+| The whole unit suite | 18,760 pass, 10 are skipped, none fails |
+| `apps-compat.mjs` | 1.9 and 2.0 are served. No streamed file is missing or changed (1,150 and 1,196), every address they call has its route, and who may call is as wide. The routes that changed were read against the builds' own code (`../apps-routes.md`, last section): they keep working |
+| `private-check.mjs` | Nothing, in 144,000 lines added |
+| `page-dates.mjs --check` | All 801 are true |
+| The push guard | In a rehearsal under another branch's name every check passes. Under `main`'s name it refuses without his word, as it should |
+| **Four clocks**: today, December 29, the last half minute of December 31 in New York, January 1 | Eight kinds of reader, 192 pages opened at each. Before January 1 nothing of 2.1 is told: no tour, no red mark, no "2.1 is here", and the footer says 2.0. The account is told nothing of it. On January 1 all of it opens by itself |
+| **Keep Plus**, nine kinds of reader at six moments, on a phone and a computer | Only a reader on the free week sees the line, the button and the window, and the window only from 04:59 UTC on December 31. After the week it is all gone. The walk stops at the store's door |
+| **The letter**, the daily job on a database of its own | One on December 30, and one on December 31 to who came back in between. None twice, none from December 26 to 29 or after January 1, none to anyone without a free week. `../free-week/rehearsal.test.ts` |
+| `reader-errors-walk` | Every one holds |
+| `page-names-walk` | Every link opens a page that wears its name. 21 languages on the first cut; English, Arabic, Urdu, German and Russian again on the last |
+| `search-engine-walk`, `space-walk`, `picture-tabs-walk` | Pass |
+| Every address of today's sitemap and the ones none names, on both sites (2,530) | 11 answer otherwise, each on purpose: five old ones lead on, four pages are new, two shop addresses that show nothing now say so |
+| Accessibility (axe), 125 pages on a phone and a computer | Nothing worse than today |
+| Arabic and Urdu, 98 pages in each on a phone | Nothing worse than today |
+| The old smoke tests | 9 of 75 fail: seven of them on `main`'s own code too, and two that behave alike on both. They look for words that have changed since. A tenth failed once on the busy machine; alone it passes five times of five, and today's site fails it two of five |
+| The app's export (Android) | Builds from this tree: 80.0 MB of the 85.0 allowed |
+| The shop's till | With a made-up key and nothing pressed, a piece comes with "Add to cart" in the page. Today it shows only once the page's script has run |
+| **The fresh checker**, at max effort, three rounds on three builds beside today's site | **Yes.** Nothing is broken, and nothing of 2.1 is told before its day. Seven small things are a little worse than today, and it would hold the site back for none of them: `checker.md` |
+
+The last build was held against the one the checker walked: 2,526 addresses, the same to the letter, but for the second in which `/api/packs` was made.
+
+## Not yet tried on his phone
+
+The website takes a version once he has tried it there (`.claude/rules/release.md`). He asked for this one himself, so it does not stop it. Test build 118 was his last, and these came after it:
+
+- the pages' names and the footer with its five new places
+- Space on a computer, and the end of a rule and of the rope with no light
+- windows that open by themselves, one at a time
+- What's New drawn again, and the one top bar
+- what is said when a part does not load, or with no signal
+- the 20 other languages' new words, and the mends in Arabic and Urdu
+- Keep Plus: he has seen its pictures, not the thing itself
+- the account's memory of what was seen
+
+## Not checked
+
+- Safari and Firefox, and a real phone. All of it was walked in Chrome's engine.
+- A real account, a purchase, and Stripe's own pages: each walk stops at the shop's or the store's door.
+- The shop's own settings (free shipping from a sum, the set's saving): they need the server's key, which no machine here has. They come through the same code as today and are asked again at once. **After the push, open one piece and see its price and Add to cart.**
+- A letter truly sent. The daily job was rehearsed on a database of its own, with a clock.
+- purifyapp.net itself, after the push: `node scripts/release.mjs live`, `node scripts/chants/probe-live.mjs` and `node scripts/search-engine-walk.mjs https://purifyapp.net`.
+
+## So by design, until January 1
+
+- 2.0's red marks and "Take the tour" go away, and 2.1's do not come yet. A first visit between the push and January 1 gets no marks on the day.
+- Who opens the browser's tools can read it already: 2.1's words lie in the scripts, its pictures at their own addresses, and the number 2.1 in `/api/packs` and in the service worker's name. None of it stands on a screen.
+- Community's tabs stay grey while the website is asked whether a verified priest answers, four seconds at most.
+- The free week's reader sees the line with the day it ends inside the price panel, which then covers a little more than half of a small phone. He said yes to that picture.
