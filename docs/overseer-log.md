@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 05:57 · Overseer · The footer's five missing pages: his yes on his page (05:54). Updates puts them on the branch as one commit, and the early website takes it.
 - 05:50 · Updates · Its list for 2.1 is in (`0a87325e9`): his notes 2, 5 and 39 (Space begins a prayer, one name for each page, what Google is told), and the three mends the older apps asked for, each with a test. The early website is cut on that commit. The footer's five missing pages are drawn and wait on his page (`docs/plans/his-notes/footer/`). Next in that chat: the app's export and its walks, `december-29.md` put right, its hand-over.
 - 05:44 · Overseer · Updates' next chat is begun for it (session_01VuYTwZujEwfDW2ajhjEM74): 2.1's website as one commit on `main`'s code, without what still waits for his typed yes (the two prayers, the privacy line, Keep Plus), checked by a fresh checker. It goes up only at his "put it live".
 - 05:39 · Ven · Typed here: "can we make all the desktop changes live?" Looked at on purifyapp.net, on a computer, beside the ten computer screens of his archive: eight are live already; Discover's pictures and "Come with me on Sunday" are not.
