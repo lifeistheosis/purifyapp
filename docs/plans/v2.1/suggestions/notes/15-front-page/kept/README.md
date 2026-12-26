@@ -142,3 +142,7 @@ Size: medium. Hard: medium for C, more for B (the icons) and D (the sentences). 
 ## To draw it again
 
 In a copy (`../../README.md`): `git apply held.patch`, `node pictures.mjs <the copy>` (it cuts the feasts' pictures, the Nativity from `nativity.jpg`), start the website, then `node phone-screen.mjs <port> <the copy>` for the app in C. `/?front=a`, `b`, `c` or `d` opens a design. `../shoot.mjs` photographs it, `whole.mjs` its whole page, `ruler.mjs` measures its spaces, `sheet.mjs` puts several side by side.
+
+## The church in the mist, as it was first drawn
+
+**His words: "this is perfect", but for three things** (2026-12-26, 05:24 UTC): the line and the button lower, the church in the middle on a phone, the mist moving. Here the church stands to the left on a phone, the words stand high on a computer, and the mist is still. Kept because all the rest of the page after it is this one. `church-first-phone.jpg`, `church-first-computer.jpg`, and `church-first-strip.jpg` as his page showed it, new beside today's. Its change: `git show 89f1e54f6:docs/plans/v2.1/suggestions/notes/15-front-page/held.patch`.

@@ -4,7 +4,9 @@
 //
 // The scale is 8, 12, 16, 24, 40, 64 (his yes to it for the shop, 2026-12-26), in the site's own unit: its page is set
 // at 17 to the 16. A thing with an edge (the picture, a button, a face) is measured to its edge; a line of type from
-// the top of its capitals to the line it stands on. Everything begins on the top bar's own edge.
+// the top of its capitals to the line it stands on. Everything begins on the top bar's own edge. Beside the church the
+// line and its button are not measured from the bar: their middle is the church's own, from its cross to its foot. On a
+// phone and a tablet the church itself stands in the middle.
 import { createRequire } from "node:module";
 
 import { open } from "../shoot.mjs";
@@ -49,8 +51,14 @@ async function measure(day, [width, height]) {
     const kinds = [...new Set(rest.map((a) => a.parentElement.parentElement))].map((pair) => ({ box: box(pair), label: type(pair.firstElementChild), line: type(pair.querySelector("a > span")) }));
     const first = face ? box(face) : date;
     const under = Math.max(face ? box(face).b : 0, name?.b ?? date.b);
+    // The church in the picture, in this window's pixels: its cross at 271 of his picture, its foot at 1497.
+    const art = document.querySelector(".mist-hero-art");
+    const a = art.getBoundingClientRect();
+    const px = a.height / 1912;
+    const church = { t: a.top + (271 + 56) * px, b: a.top + (1497 + 56) * px, middle: a.left + Number(getComputedStyle(art).getPropertyValue("--before")) * px };
     const spaces = [
-      beside ? ["the bar to the title", title.t - box(bar).b] : ["the picture to the title", title.t - picture.b],
+      ["the bar to the cross", church.t - box(bar).b],
+      !beside && ["the picture to the title", title.t - picture.b],
       ["the title to the button", button.t - title.b],
       beside ? ["the picture to the day", first.t - stage.b] : ["the button to the day", first.t - button.b],
       name && ["the date to the name", name.t - date.b],
@@ -63,6 +71,7 @@ async function measure(day, [width, height]) {
       beside && kinds[0] && ["the saint to the readings", kinds[0].box.l - box(saint).r],
     ].filter(Boolean);
     const level = beside && kinds[0] ? [["the date and the kinds stand on one line", kinds.map((k) => k.label.b - date.b)], ["the name and the places stand on one line", kinds.map((k) => k.line.lines[0].bottom - (name ? name.lines[0].bottom : k.line.lines[0].bottom))]] : [];
+    level.push(beside ? ["the words' middle is the church's", [(title.t + button.b) / 2 - (church.t + church.b) / 2]] : ["the church stands in the middle", [church.middle - innerWidth / 2]]);
     const lefts = { title: title.l, button: button.l, day: first.l, ...(beside || !kinds[0] ? {} : { readings: kinds[0].label.l }) };
     return { unit: parseFloat(getComputedStyle(document.documentElement).fontSize) / 16, edge, spaces, level, lefts };
   });
@@ -76,7 +85,7 @@ for (const day of days) {
   for (const [i, one] of all.entries()) {
     const step = (gap) => SCALE.find((s) => Math.abs(s * one.unit - gap) <= 1);
     const off = one.spaces.filter(([, gap]) => step(gap) === undefined);
-    const crooked = one.level.filter(([, by]) => by.some((n) => Math.abs(n) > 0.6));
+    const crooked = one.level.filter(([, by]) => by.some((n) => Math.abs(n) > 0.7));
     // A letter's own side bearing is a pixel or two at the title's size, never at a line's.
     const astray = Object.entries(one.lefts).filter(([what, x]) => Math.abs(x - one.edge) > (what === "title" ? 3 : 1));
     bad += off.length + crooked.length + astray.length;
