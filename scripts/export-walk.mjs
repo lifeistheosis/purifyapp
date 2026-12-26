@@ -11182,7 +11182,8 @@ await section(72, async () => {
   // His words: "instead of just a generic amen button, make it so that when
   // you scroll past the bottom, it creates like an animation". No Amen; the
   // last prayer is carried past the reading place by a hand, and the end
-  // answers: the lampada's soft pool, the closing line settling in, Reset.
+  // answers: the lampada and the closing line settling in. (A soft pool of light stood behind it until his word of
+  // 2026-12-26, no glow: docs/plans/chapter-end/README.md.)
   const endState = (page) =>
     page.evaluate(() => {
       const end = document.querySelector("[data-rule-end]");
@@ -11204,6 +11205,20 @@ await section(72, async () => {
         height: end ? Math.round(end.getBoundingClientRect().height) : 0,
       };
     });
+  // The app holds the moment for 1.6 seconds, and the finger's last draw can end after it: read at one instant, the end
+  // had answered and gone quiet before the walk looked. So the page writes the answer down as it comes.
+  const listen = (page) =>
+    page.evaluate(() => {
+      const end = document.querySelector("[data-rule-end]");
+      window.__answers = [];
+      new MutationObserver(() => {
+        if (!end.hasAttribute("data-moment")) return;
+        const answer = { names: [] };
+        window.__answers.push(answer);
+        requestAnimationFrame(() => (answer.names = [...new Set(end.getAnimations({ subtree: true }).map((a) => a.animationName ?? "").filter(Boolean))]));
+      }).observe(end, { attributes: true, attributeFilter: ["data-moment"] });
+    });
+  const answers = (page) => page.evaluate(() => window.__answers);
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   for (const size of [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
     const w = `${size.width}x${size.height}`;
@@ -11215,6 +11230,7 @@ await section(72, async () => {
     await page.waitForTimeout(900);
     const before = await endState(page);
     must(!before.amen && !before.words && before.height > 200, `${w}: no Amen button, and the end keeps its room before it answers (${before.height}px)`);
+    await listen(page);
     // A hand through the rule to its end. The finger starts mid-screen, above
     // the chant question's card at the foot, which follows a finger down to
     // go (components/player/PrayWithChant.tsx) and so moves no page.
@@ -11233,11 +11249,12 @@ await section(72, async () => {
       last = y;
     }
     const during = await endState(page);
-    must(during.words === en["prayers.reader.complete"] && during.lamp && during.moment, `${w}: reaching the end completes the rule, and the end answers with the lampada and the closing line ("${during.words}")`);
+    const said = await answers(page);
+    must(during.words === en["prayers.reader.complete"] && during.lamp && said.length === 1, `${w}: reaching the end completes the rule, and the end answers once, with the lampada and the closing line ("${during.words}", ${said.length} answer(s))`);
     must(!during.resetAtEnd && during.resetBySign && during.resetSays === en["prayers.prayAgain"], `${w}: and Pray again stands beside "Prayed today" at the top, not under the end (${during.resetAtEnd ? "a button at the end" : "none at the end"}, ${during.resetBySign ? `"${during.resetSays}" at the top` : "none at the top"})`);
     await page.waitForTimeout(2200);
     const after = await endState(page);
-    must(after.running === 0 && after.forever === 0, `${w}: the moment plays once and rests, nothing running after it and nothing that loops (${after.running} running, ${after.forever} forever; ${[...new Set(during.names)].join(", ")})`);
+    must(after.running === 0 && after.forever === 0, `${w}: the moment plays once and rests, nothing running after it and nothing that loops (${after.running} running, ${after.forever} forever; ${(said[0]?.names ?? []).join(", ")})`);
     const kept = await page.evaluate(() => {
       const d = new Date();
       const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
