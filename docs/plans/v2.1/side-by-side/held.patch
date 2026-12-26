@@ -1,0 +1,779 @@
+diff --git a/app/(app)/orthodox-and-catholic/[page]/page.tsx b/app/(app)/orthodox-and-catholic/[page]/page.tsx
+new file mode 100644
+index 00000000..2234a365
+--- /dev/null
++++ b/app/(app)/orthodox-and-catholic/[page]/page.tsx
+@@ -0,0 +1,80 @@
++import type { Metadata } from "next";
++import { notFound } from "next/navigation";
++
++import { MobileTopBar } from "@/components/nav/MobileTopBar";
++import { SideBySide, type SideBySideView } from "@/components/theology/SideBySide";
++import { ShareButton } from "@/components/ui/ShareButton";
++import { shownCite } from "@/lib/citations/shown";
++import { publishedEvents } from "@/lib/history/events";
++import { getSaint } from "@/lib/saints/saints";
++import { sideBySidePage, sideBySidePages, type Door, type SideBySidePage } from "@/lib/sideBySide/pages";
++
++// A question told by the Orthodox and the Catholics side by side (his note 22, docs/plans/v2.1/side-by-side/): the
++// website's, for whoever comes from a search. The apps open no link to it and do not carry it.
++
++type Params = { params: Promise<{ page: string }> };
++
++export const dynamicParams = false;
++
++export function generateStaticParams() {
++  return sideBySidePages("catholic").map(({ slug }) => ({ page: slug }));
++}
++
++export async function generateMetadata({ params }: Params): Promise<Metadata> {
++  const { page: slug } = await params;
++  const page = sideBySidePage("catholic", slug);
++  if (!page) return { title: "Theology" };
++  return { title: page.question, description: page.description, alternates: { canonical: `/orthodox-and-catholic/${slug}` } };
++}
++
++const SCHISM = "great-schism-1054";
++
++function doorOf(door: Door): SideBySideView["doors"][number] {
++  if (door === "beliefs") return { href: "/theology", picture: "/discover/tiles/theology.v2.webp", titleKey: "onboard.day1.theology.title" };
++  if (door === "liturgy") return { href: "/start/first-liturgy", picture: "/discover/tiles/start.v2.webp", titleKey: "start.liturgy.title" };
++  return { href: `/history/${SCHISM}`, picture: `/history/media/${SCHISM}.v1.jpg`, title: publishedEvents().find((e) => e.slug === SCHISM)?.title ?? "" };
++}
++
++/** The page with its saints and its sources read from the library. */
++function viewOf(page: SideBySidePage): SideBySideView {
++  const cited = <Q extends { cite: Parameters<typeof shownCite>[0] }>(q: Q) => {
++    const cite = shownCite(q.cite);
++    if (!cite) throw new Error(`side by side, ${page.slug}: a quotation without its source`);
++    return { ...q, cite };
++  };
++  return {
++    question: page.question,
++    answer: page.answer,
++    beside: page.beside,
++    shared: {
++      say: page.shared.say,
++      saints: page.shared.saints.map(({ slug, short }) => {
++        const saint = getSaint(slug);
++        if (!saint?.iconUrl) throw new Error(`side by side, ${page.slug}: ${slug} has no page or no icon`);
++        return { href: `/saints/${slug}`, name: saint.name, short, icon: saint.iconUrl };
++      }),
++    },
++    parting: page.parting,
++    parts: page.parts.map((p) => ({ question: p.question, both: cited(p.both), orthodox: cited(p.orthodox), beside: cited(p.beside) })),
++    doors: page.doors.map(doorOf),
++  };
++}
++
++export default async function OrthodoxAndCatholicPage({ params }: Params) {
++  const { page: slug } = await params;
++  const page = sideBySidePage("catholic", slug);
++  if (!page) notFound();
++  return (
++    <>
++      <MobileTopBar
++        title={page.name}
++        back
++        backFallback="/theology"
++        revealTitleOn="side-by-side-title"
++        searchPlace="theology"
++        trailing={<ShareButton title={page.question} round className="border-0 bg-transparent text-paper/80 hover:text-paper" />}
++      />
++      <SideBySide page={viewOf(page)} />
++    </>
++  );
++}
+diff --git a/app/sitemap.ts b/app/sitemap.ts
+index b08cd333..c2b7617c 100644
+--- a/app/sitemap.ts
++++ b/app/sitemap.ts
+@@ -19,6 +19,7 @@ import { planIdParams } from "@/lib/prayers/rules";
+ import { COLLECTION_SLUGS } from "@/lib/reading/feelings";
+ import { PATH_IDS } from "@/lib/reading/paths";
+ import { webSlugs } from "@/lib/saints/web";
++import { sideBySidePages } from "@/lib/sideBySide/pages";
+ import { THEOLOGY_SUBJECTS } from "@/lib/theology/subjects";
+ import { topicParams } from "@/lib/theology/topics";
+ import { listLiveStoreSlugs, listPublishedProductIndex } from "@/lib/shop/catalog";
+@@ -162,6 +163,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+     "/theology/creed",
+     ...topicParams().flatMap(({ topic }) => [`/theology/${topic}`, `/theology/${topic}/read`]),
+     ...THEOLOGY_SUBJECTS.map((subject) => `/theology/path/${subject.id}`),
++    ...sideBySidePages("catholic").map(({ slug }) => `/orthodox-and-catholic/${slug}`),
+     "/plans",
+     ...READING_PLANS.map((plan) => `/plans/${plan.id}`),
+     "/fathers-on",
+diff --git a/components/citations/SourceLine.tsx b/components/citations/SourceLine.tsx
+index c9d29bb3..52719f26 100644
+--- a/components/citations/SourceLine.tsx
++++ b/components/citations/SourceLine.tsx
+@@ -4,6 +4,7 @@ import Link from "next/link";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { textDir } from "@/lib/i18n/textDir";
++import { ArrowUpRight } from "@/components/ui/icons/ArrowUpRight";
+ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+ import type { ShownCite } from "@/lib/citations/cite";
+ import { cn } from "@/lib/cn";
+@@ -45,6 +46,27 @@ export function SourceLine({ cite, className }: { cite: ShownCite; className?: s
+       </p>
+     );
+   }
++  if (cite.kind === "text" && cite.scan) {
++    // The book's own page, where a stranger can see the words for themselves (note 22). Its words are all English, and so
++    // is its side; the arrow keeps to the last of them.
++    return (
++      <a
++        href={cite.scan}
++        target="_blank"
++        rel="noopener noreferrer"
++        data-cite="text"
++        lang="en"
++        dir="ltr"
++        className={cn("tap-press hit-44 inline-block max-w-full text-balance text-paper/60 hover:text-paper", words, className)}
++      >
++        <Words cite={{ ...cite, author: glued(cite.author), work: glued(cite.work), place: glued(cite.place), edition: glued(cite.edition) }} t={t} />
++        <span className="whitespace-nowrap">
++          {"\u00a0"}
++          <ArrowUpRight size={14} className="inline-block align-[-2px]" />
++        </span>
++      </a>
++    );
++  }
+   if (cite.kind === "text") {
+     return (
+       <p data-cite="text" lang={locale} dir={textDir(locale)} className={cn(words, "text-paper/60", className)}>
+@@ -101,6 +123,9 @@ export function SourceLine({ cite, className }: { cite: ShownCite; className?: s
+   );
+ }
+ 
++/** A number kept with the word it belongs to, so a line never opens on "XII, p. 131". */
++const glued = (words: string) => words.replace(/ (?=(?:[0-9]+|[IVXLC]+)\b)/g, "\u00a0");
++
+ function Words({ cite, t }: { cite: Exclude<ShownCite, { kind: "untraced" | "inexact" | "summary" }>; t: T }) {
+   if (cite.kind === "scripture") {
+     return (
+diff --git a/components/theology/SideBySide.tsx b/components/theology/SideBySide.tsx
+new file mode 100644
+index 00000000..c9dd2823
+--- /dev/null
++++ b/components/theology/SideBySide.tsx
+@@ -0,0 +1,172 @@
++"use client";
++
++// One question, told by the Orthodox and by another Church side by side (his note 22, docs/plans/v2.1/side-by-side/),
++// for whoever comes from a search and knows nothing of us. First the answer and what both hold; then, for each part of
++// the question, one text both keep and the two readings of it. The two sides stand in one kind of panel, of one size:
++// under each other on a phone, beside each other from a tablet up. Neither has a colour, a mark or a word of its own.
++
++import Image from "next/image";
++import Link from "next/link";
++import { Fragment } from "react";
++
++import { SourceLine } from "@/components/citations/SourceLine";
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { INDEX_LIST_LOOK } from "@/components/mobile/IndexRows";
++import { PictureCreditNote } from "@/components/saints/PictureCredit";
++import { ChevronRight } from "@/components/ui/icons/ChevronRight";
++import type { ShownCite } from "@/lib/citations/cite";
++import { cn } from "@/lib/cn";
++import type { Few, SideBySidePage } from "@/lib/sideBySide/pages";
++
++type ShownSide = { quote: string; bright: string[]; cite: ShownCite };
++
++export type SideBySideView = Pick<SideBySidePage, "question" | "answer" | "beside"> & {
++  shared: { say: string; saints: { href: string; name: string; short: string; icon: string }[] };
++  parting: SideBySidePage["parting"];
++  parts: { question: string; both: { quote: string; cite: ShownCite }; orthodox: ShownSide; beside: ShownSide }[];
++  doors: { href: string; picture: string; titleKey?: string; title?: string }[];
++};
++
++const PANEL = "rounded-2xl border border-paper/10 bg-paper/[0.03]";
++/** The page's own words and the quotations are English, whatever language the page is read in. A quotation, its label
++    and its source start on one side, the English one, in a right-to-left language too. */
++const EN = { lang: "en", dir: "ltr" } as const;
++const OPEN = "“";
++const CLOSE = "”";
++const quoted = (words: string) => OPEN + words + CLOSE;
++
++export function SideBySide({ page }: { page: SideBySideView }) {
++  const { t } = useTranslate();
++  const sides = [
++    { key: "orthodox", name: t("onboard.background.orthodox") },
++    { key: "beside", name: t(`onboard.background.${page.beside}`) },
++  ] as const;
++
++  return (
++    <article data-side-by-side data-sans-headings="" className="mx-auto max-w-[1200px] bg-night px-5 pb-16 pt-6 md:px-8 md:pt-12">
++      <header className="grid gap-6 md:grid-cols-2 md:items-end">
++        <div {...EN}>
++          <h1 id="side-by-side-title" className="text-balance text-title leading-tight text-paper md:text-heading lg:text-display-sm">
++            {page.question}
++          </h1>
++          <p className="mt-4 text-pretty text-lede leading-[1.45] text-paper/85">{page.answer}</p>
++        </div>
++        <div>
++          <p {...EN} className="text-ui text-paper/70">
++            {page.shared.say}
++          </p>
++          <ul className="mt-2 grid grid-cols-4 gap-2 md:gap-4">
++            {page.shared.saints.map((s) => (
++              <li key={s.href}>
++                <Link href={s.href} prefetch={false} aria-label={s.name} className="press-card block rounded-xl">
++                  <span className="relative block aspect-[3/4] w-full overflow-hidden rounded-xl bg-paper/[0.06] ring-1 ring-inset ring-paper/10">
++                    <Image src={s.icon} alt="" fill sizes="(min-width: 768px) 127px, 82px" priority className="object-cover object-top" />
++                  </span>
++                  <PictureCreditNote src={s.icon} />
++                  <span {...EN} className="-mx-2 mt-2 block text-center text-ui leading-snug text-paper/85">
++                    {s.short}
++                  </span>
++                </Link>
++              </li>
++            ))}
++          </ul>
++        </div>
++      </header>
++
++      <div className="mt-6">
++        <p {...EN} className="text-ui text-paper/70">
++          {page.parting.say}
++        </p>
++        <div className="mt-2 grid grid-cols-2 gap-2 md:gap-6">
++          {sides.map((side) => (
++            <InFew key={side.key} name={side.name} few={page.parting[side.key]} />
++          ))}
++        </div>
++      </div>
++
++      <p className="mt-6 text-pretty text-ui leading-normal text-paper/70">{t("sideBySide.note")}</p>
++
++      {page.parts.map((part) => (
++        <section key={part.question} className="mt-12 md:mt-16">
++          <h2 {...EN} className="text-balance text-title-sm leading-tight text-paper md:text-title">
++            {part.question}
++          </h2>
++          <figure dir="ltr" className="mt-4">
++            <p className="text-ui font-semibold text-paper">{t("chants.words.both")}</p>
++            <blockquote {...EN} className="mt-2 text-lede leading-[1.45] text-paper">
++              {quoted(part.both.quote)}
++            </blockquote>
++            <figcaption className="mt-2">
++              <SourceLine cite={part.both.cite} className="text-ui" />
++            </figcaption>
++          </figure>
++          <div className="mt-4 grid auto-rows-fr gap-2 md:grid-cols-2 md:gap-6">
++            {sides.map((side) => (
++              <figure key={side.key} dir="ltr" data-side={side.key} className={cn(PANEL, "flex flex-col p-4 md:p-6")}>
++                <h3 className="text-ui text-paper">{side.name}</h3>
++                <blockquote {...EN} className="mt-2 text-body leading-[1.5] text-paper/70">
++                  <Said {...part[side.key]} />
++                </blockquote>
++                <figcaption className="mt-auto pt-2">
++                  <SourceLine cite={part[side.key].cite} className="text-ui" />
++                </figcaption>
++              </figure>
++            ))}
++          </div>
++        </section>
++      ))}
++
++      <section className="mt-12 md:mt-16">
++        <h2 className="text-title-sm leading-tight text-paper md:text-title">{t("study.apologetics.goDeeper")}</h2>
++        {/* One list on a phone; three cards in a row where there is room. */}
++        <ul className={cn(INDEX_LIST_LOOK, "mt-4 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent")}>
++          {page.doors.map((door, k) => (
++            <li key={door.href} className={cn(k && "border-t border-paper/[0.06]", "md:overflow-hidden md:rounded-2xl md:border md:border-paper/10 md:bg-paper/[0.03]")}>
++              <Link href={door.href} className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors active:bg-paper/[0.04]">
++                <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-paper/[0.06] ring-1 ring-inset ring-paper/10">
++                  <Image src={door.picture} alt="" fill sizes="48px" className="object-cover" />
++                </span>
++                <span className="min-w-0 flex-1 text-balance text-body font-semibold leading-snug text-paper">
++                  {door.titleKey ? t(door.titleKey) : <span {...EN}>{door.title}</span>}
++                </span>
++                <ChevronRight size={18} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
++              </Link>
++            </li>
++          ))}
++        </ul>
++      </section>
++    </article>
++  );
++}
++
++function InFew({ name, few }: { name: string; few: Few }) {
++  return (
++    <figure dir="ltr" className={cn(PANEL, "px-3.5 py-4 md:p-6")}>
++      <figcaption className="text-ui text-paper/70">{name}</figcaption>
++      <blockquote {...EN} className="mt-2 text-body font-semibold leading-tight text-paper md:text-lede lg:text-title">
++        {OPEN}
++        {few.quote}
++        {/* The closing mark hangs over the edge, so at 360 wide the words still stand on two lines. */}
++        <span className="-me-2">{CLOSE}</span>
++      </blockquote>
++      <p {...EN} className="mt-2 text-ui leading-snug text-paper/70">
++        {few.who}
++      </p>
++    </figure>
++  );
++}
++
++/** A side's words, those that answer the question brighter than the rest. */
++function Said({ quote, bright }: { quote: string; bright: string[] }) {
++  const said = quoted(quote);
++  const parts: { text: string; lit: boolean }[] = [];
++  let at = 0;
++  for (const words of bright) {
++    const from = said.indexOf(words, at);
++    if (from < 0) continue;
++    parts.push({ text: said.slice(at, from), lit: false }, { text: words, lit: true });
++    at = from + words.length;
++  }
++  parts.push({ text: said.slice(at), lit: false });
++  return parts.map((p, k) => (p.lit ? <strong key={k} className="font-semibold text-paper">{p.text}</strong> : <Fragment key={k}>{p.text}</Fragment>));
++}
+diff --git a/data/side-by-side/the-pope.json b/data/side-by-side/the-pope.json
+new file mode 100644
+index 00000000..312ec620
+--- /dev/null
++++ b/data/side-by-side/the-pope.json
+@@ -0,0 +1,210 @@
++{
++  "slug": "the-pope",
++  "beside": "catholic",
++  "name": "The Pope",
++  "question": "Do Orthodox Christians believe in the Pope?",
++  "answer": "Not as Catholics do. For a thousand years East and West were one Church, and the Pope, the bishop of Rome, was first among its bishops.",
++  "description": "What the Orthodox and Catholics both hold about the Pope of Rome, and where they differ: each side in its own words, from its own councils and catechisms.",
++  "shared": {
++    "say": "Both honor these popes as saints",
++    "saints": [
++      {
++        "slug": "clement-of-rome",
++        "short": "St. Clement"
++      },
++      {
++        "slug": "leo-the-great",
++        "short": "St. Leo"
++      },
++      {
++        "slug": "gregory-the-dialogist",
++        "short": "St. Gregory"
++      },
++      {
++        "slug": "agatho-of-rome",
++        "short": "St. Agatho"
++      }
++    ]
++  },
++  "parting": {
++    "say": "They differ on what “first” means",
++    "orthodox": {
++      "quote": "first among equals",
++      "who": "1895 · Church of Constantinople"
++    },
++    "beside": {
++      "quote": "Head of the whole Church",
++      "who": "1870 · First Vatican Council"
++    }
++  },
++  "parts": [
++    {
++      "question": "Does the Church have a head on earth?",
++      "both": {
++        "quote": "And he is the head of the body, the church…",
++        "cite": {
++          "kind": "scripture",
++          "book": "colossians",
++          "chapter": 1,
++          "from": 18
++        }
++      },
++      "orthodox": {
++        "quote": "Wherefore the Church, as the Body of Christ, can have no other Head than Jesus Christ. The Church being to abide through all generations of time needs also an ever-abiding Head; and such is Jesus Christ alone.",
++        "bright": [
++          "no other Head than Jesus Christ"
++        ],
++        "cite": {
++          "kind": "text",
++          "author": "St. Philaret’s Longer Catechism, 1839",
++          "work": "",
++          "place": "p. 77",
++          "edition": "tr. Blackmore (1845)",
++          "scan": "https://archive.org/details/doctrineofrussia00russ_0/page/77/mode/1up"
++        }
++      },
++      "beside": {
++        "quote": "The Church has but one ruler and one governor, the invisible one, Christ, whom the eternal Father hath made head over all the Church, which is his body; the visible one, the Pope…",
++        "bright": [
++          "the invisible one, Christ",
++          "the visible one, the Pope"
++        ],
++        "cite": {
++          "kind": "text",
++          "author": "Catechism of the Council of Trent, 1566",
++          "work": "",
++          "place": "p. 102",
++          "edition": "tr. McHugh and Callan (1923)",
++          "scan": "https://archive.org/details/catechismofcounc0000cath/page/102/mode/1up"
++        }
++      }
++    },
++    {
++      "question": "On what rock is the Church built?",
++      "both": {
++        "quote": "…thou art Peter, and upon this rock I will build my church; and the gates of hell shall not prevail against it.",
++        "cite": {
++          "kind": "scripture",
++          "book": "matthew",
++          "chapter": 16,
++          "from": 18
++        }
++      },
++      "orthodox": {
++        "quote": "…Peter’s true confession concerning the Lord, that ‘He is Christ, the Son of the living God.’ Upon this confession and faith the saving preaching of the Gospel by all the apostles and their successors rests unshaken.",
++        "bright": [
++          "Peter’s true confession"
++        ],
++        "cite": {
++          "kind": "text",
++          "author": "Church of Constantinople, 1895",
++          "work": "Answer to Pope Leo XIII",
++          "place": "p. 39",
++          "edition": "ed. Metallinos (1896)",
++          "scan": "https://archive.org/details/answerofgreatchu0000eust/page/39/mode/1up"
++        }
++      },
++      "beside": {
++        "quote": "…by the will and command of God the Church rests upon St. Peter, just as a building rests on its foundation. … It is consequently the office of St. Peter to support the Church, and to guard it in all its strength and indestructible unity.",
++        "bright": [
++          "the Church rests upon St. Peter"
++        ],
++        "cite": {
++          "kind": "text",
++          "author": "Pope Leo XIII, 1896",
++          "work": "The Unity of the Church",
++          "place": "p. 374",
++          "edition": "Great Encyclical Letters (1903)",
++          "scan": "https://archive.org/details/greatencyclicall00cathuoft/page/374/mode/1up"
++        }
++      }
++    },
++    {
++      "question": "What does it mean to be first?",
++      "both": {
++        "quote": "For my honour is the honour of the universal Church: my honour is the solid vigour of my brethren.",
++        "cite": {
++          "kind": "text",
++          "author": "Pope St. Gregory the Great",
++          "work": "Letters",
++          "place": "Book VIII, Epistle XXX, p. 241",
++          "edition": "NPNF II 12 (1895)",
++          "scan": "https://archive.org/details/selectlibraryofn12scha/page/241/mode/1up"
++        }
++      },
++      "orthodox": {
++        "quote": "The divine Fathers, honouring the Bishop of Rome only as the bishop of the capital city of the empire, gave him the honorary prerogative of presidency, considering him simply as the bishop first in order, that is, first among equals…",
++        "bright": [
++          "first among equals"
++        ],
++        "cite": {
++          "kind": "text",
++          "author": "Church of Constantinople, 1895",
++          "work": "Answer to Pope Leo XIII",
++          "place": "p. 41",
++          "edition": "ed. Metallinos (1896)",
++          "scan": "https://archive.org/details/answerofgreatchu0000eust/page/41/mode/1up"
++        }
++      },
++      "beside": {
++        "quote": "…the Holy Apostolic See and the Roman Pontiff possesses the primacy over the whole world, and that the Roman Pontiff is the successor of Blessed Peter, Prince of the Apostles, and is true Vicar of Christ, and Head of the whole Church…",
++        "bright": [
++          "Head of the whole Church"
++        ],
++        "cite": {
++          "kind": "text",
++          "author": "First Vatican Council, 1870",
++          "work": "Pastor Aeternus",
++          "place": "Chapter III, p. 234",
++          "edition": "in Manning (1871)",
++          "scan": "https://archive.org/details/thevaticancounci00mannuoft/page/234/mode/1up"
++        }
++      }
++    },
++    {
++      "question": "How is the Church kept in the truth?",
++      "both": {
++        "quote": "Howbeit when he, the Spirit of truth, is come, he will guide you into all truth…",
++        "cite": {
++          "kind": "scripture",
++          "book": "john",
++          "chapter": 16,
++          "from": 13
++        }
++      },
++      "orthodox": {
++        "quote": "…the Church is taught indeed by the Life-giving Spirit, but through the medium of the holy Fathers and Doctors (whose rule is acknowledged to be the Holy and Œcumenical Synods; for we shall not cease to say this ten thousand times)…",
++        "bright": [
++          "the Holy and Œcumenical Synods"
++        ],
++        "cite": {
++          "kind": "text",
++          "author": "Synod of Jerusalem, 1672",
++          "work": "Decree XII",
++          "place": "p. 131",
++          "edition": "tr. Robertson (1899)",
++          "scan": "https://archive.org/details/actsdecreesofsyn00orth/page/131/mode/1up"
++        }
++      },
++      "beside": {
++        "quote": "…the Roman Pontiff, when … he defines a doctrine regarding faith or morals to be held by the Universal Church, by the divine assistance promised to him in blessed Peter, is possessed of that infallibility with which the divine Redeemer willed that His Church should be endowed…",
++        "bright": [
++          "the Roman Pontiff, when … he defines a doctrine"
++        ],
++        "cite": {
++          "kind": "text",
++          "author": "First Vatican Council, 1870",
++          "work": "Pastor Aeternus",
++          "place": "Chapter IV, p. 240",
++          "edition": "in Manning (1871)",
++          "scan": "https://archive.org/details/thevaticancounci00mannuoft/page/240/mode/1up"
++        }
++      }
++    }
++  ],
++  "doors": [
++    "beliefs",
++    "schism",
++    "liturgy"
++  ]
++}
+diff --git a/lib/citations/cite.ts b/lib/citations/cite.ts
+index 29a81d73..1dcaccfc 100644
+--- a/lib/citations/cite.ts
++++ b/lib/citations/cite.ts
+@@ -81,6 +81,8 @@ export type TextCite = {
+   place: string;
+   /** The public-domain edition, named so it can be found: "ANF 3 (1885)". */
+   edition: string;
++  /** The scan of the very page, where a reader may see the words in the book. The line then opens it. */
++  scan?: string;
+ };
+ 
+ export type InexactCite = {
+@@ -124,7 +126,7 @@ export type ShownCite =
+       /** The edition: "NPNF I 10", "tr. Pusey". */
+       edition?: string;
+     }
+-  | { kind: "text"; author: string; work: string; place: string; edition: string }
++  | { kind: "text"; author: string; work: string; place: string; edition: string; scan?: string }
+   | { kind: "inexact"; of: ShownPlace }
+   | { kind: "untraced" }
+   /**
+@@ -146,7 +148,7 @@ export type ShownPlace = Extract<ShownCite, { kind: "scripture" | "father" }>;
+  */
+ export function staticShown(c: Cite): ShownCite | null {
+   if (c.kind === "untraced") return { kind: "untraced" };
+-  if (c.kind === "text") return { kind: "text", author: c.author, work: c.work, place: c.place, edition: c.edition };
++  if (c.kind === "text") return { kind: "text", author: c.author, work: c.work, place: c.place, edition: c.edition, ...(c.scan ? { scan: c.scan } : {}) };
+   return null;
+ }
+ 
+diff --git a/lib/citations/shown.ts b/lib/citations/shown.ts
+index 558f4c25..dfd55d22 100644
+--- a/lib/citations/shown.ts
++++ b/lib/citations/shown.ts
+@@ -156,7 +156,7 @@ export function shownCite(c: Cite): ShownCite | null {
+     case "council":
+       return shownCouncil(c);
+     case "text":
+-      return { kind: "text", author: c.author, work: c.work, place: c.place, edition: c.edition };
++      return { kind: "text", author: c.author, work: c.work, place: c.place, edition: c.edition, ...(c.scan ? { scan: c.scan } : {}) };
+     case "inexact": {
+       const of = shownCite(c.of);
+       return of && (of.kind === "scripture" || of.kind === "father") ? { kind: "inexact", of } : null;
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index 5988d607..36661f8a 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -1416,6 +1416,7 @@
+   "study.history.whatHappened": "What happened",
+   "study.history.whatFlowed": "What flowed from it",
+   "study.apologetics.goDeeper": "Go deeper",
++  "sideBySide.note": "Each side speaks for itself, from its own books. The brighter words are marked by us.",
+   "study.theology.searchLibrary": "Search the library",
+   "study.theology.featured": "Featured studies",
+   "study.theology.recentlyAdded": "Recently added",
+diff --git a/lib/nav/backBar.ts b/lib/nav/backBar.ts
+index 51989b1c..152ed075 100644
+--- a/lib/nav/backBar.ts
++++ b/lib/nav/backBar.ts
+@@ -90,6 +90,10 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
+   /^\/heresies\/[^/]+$/,
+   /^\/apologetics\/[^/]+$/,
+   /^\/theology\/creed$/,
++  // A question told by two Churches side by side (note 22): its own bar, the
++  // page's name once its heading has gone up under it, the way back to
++  // Theology.
++  /^\/orthodox-and-catholic\/[^/]+$/,
+   // Theology's hub, a step of its path and a study read part by part (1.8,
+   // round 3 r3-13): phone pages with their own bar, whose search opens
+   // turned to Theology. The hub leads back to Discover, a step to the hub
+diff --git a/lib/sideBySide/__tests__/pages.test.ts b/lib/sideBySide/__tests__/pages.test.ts
+new file mode 100644
+index 00000000..3a5a8e86
+--- /dev/null
++++ b/lib/sideBySide/__tests__/pages.test.ts
+@@ -0,0 +1,76 @@
++import fs from "node:fs";
++import path from "node:path";
++
++import { describe, expect, it } from "vitest";
++
++import { getSaint } from "@/lib/saints/saints";
++import { sideBySidePage, sideBySidePages, type SideBySidePage } from "@/lib/sideBySide/pages";
++
++// What makes a side by side page fair and true, held for every page of the kind (docs/plans/v2.1/side-by-side/).
++const pages = [...sideBySidePages("catholic"), ...sideBySidePages("protestant")];
++const verse = (book: string, chapter: number, n: number): string =>
++  (JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "bible", book, `${chapter}.json`), "utf8")) as { verses: { n: number; text: string }[] }).verses.find((v) => v.n === n)?.text ?? "";
++const ours = (p: SideBySidePage) => [p.name, p.question, p.answer, p.description, p.shared.say, p.parting.say, ...p.parts.map((x) => x.question)];
++
++describe("the side by side pages", () => {
++  it("open by their own address, each once", () => {
++    expect(new Set(pages.map((p) => `${p.beside}/${p.slug}`)).size).toBe(pages.length);
++    expect(sideBySidePage("catholic", "the-pope")?.question).toBe("Do Orthodox Christians believe in the Pope?");
++  });
++
++  it.each(pages.map((p) => [p.slug, p] as const))("%s: both sides are of one length, and each names its page in the book", (_, page) => {
++    // Neither side a fifth longer in any question, nor a tenth over the whole page.
++    const [least, most] = [page.parts.map((p) => p.orthodox.quote.length), page.parts.map((p) => p.beside.quote.length)].map((all) => all.reduce((a, b) => a + b, 0)).sort((a, b) => a - b);
++    expect(most / least).toBeLessThan(1.1);
++    for (const part of page.parts) {
++      const [short, long] = [part.orthodox.quote.length, part.beside.quote.length].sort((a, b) => a - b);
++      expect(long / short, part.question).toBeLessThanOrEqual(1.2);
++      for (const side of [part.orthodox, part.beside]) {
++        const { cite } = side;
++        expect(cite.author).toMatch(/, \d{4}$/);
++        expect(cite.edition).toMatch(/\(\d{4}\)$/);
++        // Free to quote: a book printed in the United States before 1931, or older.
++        expect(Number(/\((\d{4})\)$/.exec(cite.edition)?.[1])).toBeLessThan(1931);
++        // The scan opens at the page the line names.
++        const printed = /p\. (\d+)$/.exec(cite.place)?.[1];
++        expect(cite.scan).toMatch(new RegExp(`^https://archive\\.org/details/[\\w.-]+/page/${printed}/mode/1up$`));
++        // The brighter words are the side's own, in their order.
++        let at = 0;
++        for (const words of side.bright) {
++          const from = side.quote.indexOf(words, at);
++          expect(from, words).toBeGreaterThanOrEqual(at);
++          at = from + words.length;
++        }
++        expect(side.bright.length).toBeGreaterThan(0);
++      }
++    }
++  });
++
++  it.each(pages.map((p) => [p.slug, p] as const))("%s: the few words at the top are said again, whole, below", (_, page) => {
++    for (const side of ["orthodox", "beside"] as const) {
++      expect(page.parts.some((part) => part[side].quote.includes(page.parting[side].quote)), page.parting[side].quote).toBe(true);
++    }
++  });
++
++  it.each(pages.map((p) => [p.slug, p] as const))("%s: Scripture is the app's own, word for word", (_, page) => {
++    for (const { both } of page.parts) {
++      if (both.cite.kind !== "scripture") continue;
++      const { book, chapter, from, to = from } = both.cite;
++      const whole = Array.from({ length: to - from + 1 }, (_x, k) => verse(book, chapter, from + k)).join(" ");
++      expect(whole).toContain(both.quote.replace(/^…|…$/g, ""));
++    }
++  });
++
++  it.each(pages.map((p) => [p.slug, p] as const))("%s: the saints of both have a page and an icon", (_, page) => {
++    for (const { slug } of page.shared.saints) expect(getSaint(slug)?.iconUrl, slug).toBeTruthy();
++  });
++
++  it.each(pages.map((p) => [p.slug, p] as const))("%s: no word judges or mocks, ours or a side's", (_, page) => {
++    const quotes = page.parts.flatMap((x) => [x.orthodox.quote, x.beside.quote, x.both.quote]);
++    for (const words of [...ours(page), ...quotes]) {
++      expect(words).not.toMatch(/papis|papal pretension|schismatic|heretic|heres|romish|innovat|usurp|arrogan|anathema|so-called/i);
++    }
++    // Ours alone: no verdict, and no em dash.
++    for (const words of ours(page)) expect(words).not.toMatch(/\b(true|false|wrong|right|error|mistake|really|only the)\b|\u2014/i);
++  });
++});
+diff --git a/lib/sideBySide/pages.ts b/lib/sideBySide/pages.ts
+new file mode 100644
+index 00000000..1d834585
+--- /dev/null
++++ b/lib/sideBySide/pages.ts
+@@ -0,0 +1,54 @@
++import type { ScriptureCite, TextCite } from "@/lib/citations/cite";
++
++import thePope from "@/data/side-by-side/the-pope.json";
++
++/**
++ * The side by side pages (his note 22, docs/plans/v2.1/side-by-side/): one question a stranger brings from a search,
++ * told by the Orthodox and by another Church, each in its own words. What the two hold in common comes first, then one
++ * text both keep, then the two readings of it: the same place, the same size, the same length.
++ *
++ * Every quotation is public domain and word for word, and names its book, its page and the scan of that page. The two
++ * sides are never set in our words: ours are the question, the answer at the top and the short lines between.
++ */
++
++/** Words in a side's own voice, the few that answer the question marked, and the printed page they stand on. */
++export type Side = { quote: string; bright: string[]; cite: TextCite & { scan: string } };
++
++export type Part = {
++  question: string;
++  /** What both keep: Scripture, or a saint of both. */
++  both: { quote: string; cite: ScriptureCite | TextCite };
++  orthodox: Side;
++  beside: Side;
++};
++
++export type Few = { quote: string; who: string };
++
++/** Where the page leads, by the words the app already has (components/theology/SideBySide.tsx). */
++export type Door = "beliefs" | "schism" | "liturgy";
++
++export type SideBySidePage = {
++  slug: string;
++  /** The Church told beside ours: its label is the word the app has for it (onboard.background.*). */
++  beside: "catholic" | "protestant";
++  name: string;
++  question: string;
++  answer: string;
++  description: string;
++  shared: { say: string; saints: { slug: string; short: string }[] };
++  /** The few words each side would say, in its own voice: they stand again, whole, in one of the parts. */
++  parting: { say: string; orthodox: Few; beside: Few };
++  parts: Part[];
++  doors: Door[];
++};
++
++const PAGES = [thePope] as SideBySidePage[];
++
++/** The pages beside one Church: /orthodox-and-catholic/<slug>. */
++export function sideBySidePages(beside: SideBySidePage["beside"]): SideBySidePage[] {
++  return PAGES.filter((p) => p.beside === beside);
++}
++
++export function sideBySidePage(beside: SideBySidePage["beside"], slug: string): SideBySidePage | undefined {
++  return sideBySidePages(beside).find((p) => p.slug === slug);
++}
+diff --git a/scripts/native-build.mjs b/scripts/native-build.mjs
+index 0d617c7c..4af6f7ae 100644
+--- a/scripts/native-build.mjs
++++ b/scripts/native-build.mjs
+@@ -269,6 +269,11 @@ const STASH_PATHS = [
+   // and open the page themselves (lib/native/appLinks.ts). Appended, for the
+   // slot-index reason above.
+   ["app", "go"],
++  // A question told by the Orthodox and the Catholics side by side (note 22,
++  // docs/plans/v2.1/side-by-side/): the website's, for whoever comes from a
++  // search. The apps claim no link to it. Appended, for the slot-index reason
++  // above.
++  ["app", "(app)", "orthodox-and-catholic"],
+ ];
+ 
+ // Setting them aside, putting them back, and what a stopped build left
