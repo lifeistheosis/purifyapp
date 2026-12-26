@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -19,12 +18,14 @@ import { quoted, readWhereFrom, saintByline, saintPictureInput, saintQuote, type
 
 import { SaintFace } from "./SaintFace";
 import { PictureCreditNote } from "@/components/saints/PictureCredit";
+import { openedByTap } from "@/components/ui/openedByTap";
+import { exported } from "@/lib/errors/exported";
 
 type WindowSaint = Pick<SaintBrief, "slug" | "name" | "epithet"> & Partial<Pick<SaintBrief, "feastDays" | "iconUrl">>;
 
 // Loaded on the tap, as the verse card loads it: Today carries no canvas for
 // a reader who never shares.
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
+const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
 
 /**
  * The saint's window (1.8, the owner's round 12: "a tap on him opens a window

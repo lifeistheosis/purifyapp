@@ -1,66 +1,97 @@
 {
-  "release": "2.0",
+  "release": "2.1",
+  "day": "2027-01-01",
+  "opens": "2027-01-01T05:00:00.000Z",
   "since": {
-    "version": "1.9",
-    "commit": "6700c2e6570dae62bb5b602a900fff7abfb613d7",
-    "date": "2026-11-17"
+    "version": "2.0",
+    "commit": "39cdaf15cc118d8f35146c1d66a11ca7a6beb930"
   },
+  "rows": [
+    {
+      "href": "/settings/calendar",
+      "say": [
+        "settings.church",
+        "settings.churchHint"
+      ]
+    },
+    {
+      "href": "/prayers/prayer-rope",
+      "say": [
+        "prayers.rope.title",
+        "whatsnew.v21.rope"
+      ]
+    },
+    {
+      "href": "/settings/prayers",
+      "say": [
+        "whatsnew.v21.english",
+        "whatsnew.v21.englishLine"
+      ]
+    }
+  ],
   "sections": {
     "saints": [
-      "/saints/theodora-the-empress",
-      "/saints/the-twelve-apostles"
+      "/saints/apostle-james-brother-of-the-lord",
+      "/saints/apostle-luke",
+      "/saints/apostle-mark",
+      "/saints/archangel-barachiel",
+      "/saints/archangel-gabriel",
+      "/saints/archangel-jegudiel",
+      "/saints/archangel-jeremiel",
+      "/saints/archangel-raphael",
+      "/saints/archangel-selaphiel",
+      "/saints/archangel-uriel",
+      "/saints/athanasius-of-brest",
+      "/saints/christopher-of-lycia",
+      "/saints/dionysius-the-areopagite",
+      "/saints/ignatius-brianchaninov",
+      "/saints/innocent-of-kherson",
+      "/saints/ivan-of-bohemia",
+      "/saints/john-kochurov",
+      "/saints/ludmila-of-bohemia",
+      "/saints/optina-elders",
+      "/saints/philaret-of-moscow",
+      "/saints/prophet-amos",
+      "/saints/prophet-ezekiel",
+      "/saints/prophet-isaiah",
+      "/saints/prophet-jeremiah",
+      "/saints/prophet-joel",
+      "/saints/prophet-moses",
+      "/saints/prophet-zechariah",
+      "/saints/symeon-of-thessalonica",
+      "/saints/theophilus-of-antioch",
+      "/saints/wenceslas-of-bohemia"
     ],
     "reading": [
-      "/saints/the-twelve-apostles/the-didache",
-      "/saints/john-of-damascus/disputation-between-a-saracen-and-a-christian"
+      "/saints/apostle-james-brother-of-the-lord/life-of-james-the-just",
+      "/saints/apostle-luke/life-of-luke",
+      "/saints/apostle-mark/life-of-mark",
+      "/saints/dionysius-the-areopagite/life-of-dionysius-the-areopagite",
+      "/saints/prophet-amos/life-of-amos",
+      "/saints/prophet-ezekiel/life-of-ezekiel",
+      "/saints/prophet-isaiah/life-of-isaiah",
+      "/saints/prophet-jeremiah/life-of-jeremiah",
+      "/saints/prophet-joel/life-of-joel",
+      "/saints/prophet-moses/life-of-moses",
+      "/saints/prophet-zechariah/life-of-zechariah"
     ],
-    "history": [],
+    "history": [
+      "/history/building-of-hagia-sophia",
+      "/history/conversion-of-georgia"
+    ],
     "councils": [],
     "theology": [
-      "/theology/baptism-and-chrismation",
-      "/theology/fasting",
-      "/theology/holy-church",
-      "/theology/holy-tradition",
-      "/theology/prayer-for-the-departed",
-      "/theology/repentance-and-confession",
-      "/theology/the-holy-icons",
-      "/theology/the-last-judgment",
-      "/theology/the-priesthood",
-      "/theology/the-saints-and-their-relics",
-      "/topics/angels",
-      "/topics/creation",
-      "/topics/faith",
-      "/topics/free-will",
-      "/topics/grace",
-      "/topics/holy-scripture",
-      "/topics/prayer",
-      "/topics/the-cross",
-      "/topics/the-holy-spirit",
-      "/topics/the-resurrection",
-      "/heresies/agnoetism",
-      "/heresies/angel-worship",
-      "/heresies/aphthartodocetism",
-      "/heresies/artemonism",
-      "/heresies/donatism",
-      "/heresies/double-predestination",
-      "/heresies/eustathianism",
-      "/heresies/hydroparastatae",
-      "/heresies/severianism",
-      "/heresies/the-three-chapters",
-      "/apologetics/faith-alone",
-      "/apologetics/icons-and-idolatry",
-      "/apologetics/infant-baptism",
-      "/apologetics/praying-to-the-saints",
-      "/apologetics/suffering-and-evil",
-      "/apologetics/the-body-and-blood",
-      "/apologetics/the-brothers-of-the-lord",
-      "/apologetics/the-canon-of-scripture",
-      "/apologetics/the-gospels",
-      "/apologetics/the-resurrection-as-history"
+      "/theology/the-canon-of-scripture"
     ],
-    "chants": [
-      "/chants/agni-parthene",
-      "/chants/terrifying-judgement"
+    "chants": [],
+    "calendar": [],
+    "parishes": [],
+    "prayers": [
+      "/prayers/prayer-rope"
+    ],
+    "settings": [
+      "/settings/calendar",
+      "/settings/prayers"
     ]
   }
 }

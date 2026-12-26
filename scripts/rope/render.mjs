@@ -17,7 +17,10 @@
 // where each sprite stands in it, with the arc's geometry, in data/prayers/rope-arc.json, which the app reads.
 //
 //   node scripts/rope/render.mjs --three /path/to/node_modules/three/build [--skin black-wool] [--out public/art/rope]
-//     [--only strip|up-close|arc] [--arc-scales 2,3]
+//     [--only strip|up-close|up-close-path|arc] [--arc-scales 2,3]
+//
+// Up close's line on the screen (data/prayers/rope-up-close.json, "path") comes with its pictures; up-close-path writes
+// the line alone and leaves the pictures as they are.
 //
 // The arc is rendered at twice the CSS size for a phone, and at three times for a computer, where the rope is drawn
 // half as large again and stays as sharp on a sharp screen (public/art/rope/<skin>/arc/<pass>@3x.webp, mapped under
@@ -86,7 +89,8 @@ const FRAMINGS = {
   short: { w: 828, h: 1370, fov: 43, th: 51.3 },
 };
 const geometry = { frames: UP_CLOSE_FRAMES, framings: {} };
-for (const [name, f] of doing("up-close") ? Object.entries(FRAMINGS) : []) {
+const PATH_ONLY = ONLY === "up-close-path";
+for (const [name, f] of doing("up-close") || PATH_ONLY ? Object.entries(FRAMINGS) : []) {
   const page = await browser.newPage({ viewport: { width: f.w, height: f.h } });
   await page.route("**/three/*", (r) => r.fulfill({ body: fs.readFileSync(path.join(THREE_DIR, path.basename(new URL(r.request().url()).pathname))), contentType: "text/javascript" }));
   await page.route("**/upclose.html*", (r) => r.fulfill({ body: fs.readFileSync(path.join(HERE, "upclose.html")), contentType: "text/html" }));
@@ -95,6 +99,13 @@ for (const [name, f] of doing("up-close") ? Object.entries(FRAMINGS) : []) {
   await page.goto(`http://rope.local/upclose.html?${view}`);
   await page.waitForFunction(() => window.__done, null, { timeout: 300000 });
   const hand = await page.evaluate(() => window.__hand);
+  const line = await page.evaluate(() => window.__path);
+  geometry.framings[name] = { w: f.w, h: f.h, hand, path: line };
+  if (PATH_ONLY) {
+    console.log(`up close ${name}: the line alone, ${line.x.length} points, the knot in hand at ${hand.x},${hand.y}`);
+    await page.close();
+    continue;
+  }
   const dir = path.join(OUT, "up-close", name);
   fs.mkdirSync(dir, { recursive: true });
   let bytes = 0;
@@ -105,11 +116,14 @@ for (const [name, f] of doing("up-close") ? Object.entries(FRAMINGS) : []) {
     await sharp(png).webp({ quality: 72, alphaQuality: 80, effort: 6 }).toFile(file);
     bytes += fs.statSync(file).size;
   }
-  geometry.framings[name] = { w: f.w, h: f.h, hand };
   console.log(`up close ${name}: ${UP_CLOSE_FRAMES} pictures, ${f.w} by ${f.h}, ${(bytes / 1024).toFixed(0)} KB, the knot in hand at ${hand.x},${hand.y} -> ${path.relative(ROOT, dir)}`);
   await page.close();
 }
-if (doing("up-close")) fs.writeFileSync(path.join(ROOT, "data/prayers/rope-up-close.json"), `${JSON.stringify(geometry, null, 2)}\n`);
+if (doing("up-close") || PATH_ONLY) {
+  // The line's numbers on one row each: the file is read by people too.
+  const text = JSON.stringify(geometry, null, 2).replace(/\[\s+([-\d.,\s]+?)\s+\]/g, (_, inside) => `[${inside.replace(/\s+/g, " ")}]`);
+  fs.writeFileSync(path.join(ROOT, "data/prayers/rope-up-close.json"), `${text}\n`);
+}
 
 // The "(": the arc's radius and how far in from the screen's edge the knot in hand stands (CSS pixels, his stills'),
 // the resting angles each pass needs (in places round the arc from the hand: the lit pass only where the hand's band

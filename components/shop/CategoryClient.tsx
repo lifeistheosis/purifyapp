@@ -13,6 +13,7 @@ import { shopSaint } from "@/lib/shop/bySaint";
 import { fetchShopHome, fetchShopProducts, peekShopHome } from "@/lib/shop/catalogClient";
 import { CategoryChips } from "@/components/shop/CategoryChips";
 import { CATEGORY_LABELS } from "@/lib/shop/format";
+import { useShopSeed } from "@/lib/shop/seed";
 import { useAsyncData } from "@/lib/shop/useAsyncData";
 import type { ShopCategory } from "@/lib/shop/types";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -50,6 +51,7 @@ export function CategoryClient({ category }: { category: string }) {
     if (q || readyOnly || saint) setFilters({ q, readyOnly, saint });
   }, []);
 
+  const seed = useShopSeed();
   const { data, error, loading, reload } = useAsyncData(
     () =>
       valid
@@ -61,6 +63,8 @@ export function CategoryClient({ category }: { category: string }) {
           })
         : Promise.resolve([]),
     [category],
+    // On the website the page brings its pieces itself (lib/shop/seed.tsx).
+    () => (seed.category?.name === category ? seed.category.products : null),
   );
 
   const shown = useMemo(
@@ -85,7 +89,7 @@ export function CategoryClient({ category }: { category: string }) {
   // keeps its place with nothing in it, so the kinds with nothing in them do
   // not drop out of it, moving the rest 170px sideways, under a page that has
   // already arrived (Gate 2.0 cause 3, a category's chips).
-  const { data: home, loading: homeLoading } = useAsyncData(fetchShopHome, [], peekShopHome);
+  const { data: home, loading: homeLoading } = useAsyncData(fetchShopHome, [], () => seed.home ?? peekShopHome());
   const counts = home?.categories;
   const categories = (Object.keys(CATEGORY_LABELS) as ShopCategory[]).filter(
     (c) => c === category || !counts || (counts[c] ?? 0) > 0,

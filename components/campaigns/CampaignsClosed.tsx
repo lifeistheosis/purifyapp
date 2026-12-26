@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { askCampaignsAgain } from "@/lib/campaigns/useCampaignsOpen";
+import { NoSignalLine } from "@/components/ui/NoSignalLine";
+import { askCampaignsAgain, useCampaignsUnanswered } from "@/lib/campaigns/useCampaignsOpen";
 
 /**
  * What a campaign's address shows when campaigns are not this reader's to
@@ -20,11 +22,21 @@ import { askCampaignsAgain } from "@/lib/campaigns/useCampaignsOpen";
  *                  in the words the board already uses for a read that
  *                  failed, with Try again. It is asked again by itself when
  *                  the signal returns (lib/campaigns/useCampaignsOpen.ts).
+ *                  With no signal, each Try again says so under the button
+ *                  (components/ui/NoSignalLine.tsx; Gate 2.1-1, finding 1:
+ *                  the tap changed nothing).
  *
  * Nothing of campaigns is drawn in either: no board, no name, no count.
  */
 export function CampaignsClosed({ unreached }: { unreached: boolean }) {
   const { t } = useTranslate();
+  const silent = useCampaignsUnanswered();
+  // Each Try again, counted: with no signal the line under it comes again at each tap.
+  const [tries, setTries] = useState(0);
+  const retry = () => {
+    setTries((n) => n + 1);
+    askCampaignsAgain();
+  };
   return (
     <section data-campaigns-closed={unreached ? "unreached" : "closed"} className="flex min-h-[70vh] items-center justify-center px-5 py-16">
       <div className="mx-auto w-full max-w-[520px] text-center">
@@ -35,7 +47,7 @@ export function CampaignsClosed({ unreached }: { unreached: boolean }) {
           {unreached ? (
             <button
               type="button"
-              onClick={askCampaignsAgain}
+              onClick={retry}
               className="tap-press inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night transition-colors hover:bg-paper/90"
             >
               {t("community.tryAgain")}
@@ -49,6 +61,7 @@ export function CampaignsClosed({ unreached }: { unreached: boolean }) {
             </Link>
           )}
         </div>
+        {unreached && silent ? <NoSignalLine tries={tries} className="mt-3" /> : null}
       </div>
     </section>
   );

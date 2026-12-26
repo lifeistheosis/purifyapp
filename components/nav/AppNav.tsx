@@ -26,6 +26,7 @@ import { litPlace } from "@/lib/nav/litPlace";
 import { useCloseMenuWhenRowReturns, useNavFit } from "@/components/nav/useNavCompact";
 import { SectionInfo } from "@/components/faq/SectionInfo";
 import { NotificationsButton } from "@/components/nav/NotificationsButton";
+import { SearchTrigger } from "@/components/search/SearchTrigger";
 import { sectionOfPath } from "@/lib/faq/sectionFaq";
 
 /**
@@ -93,7 +94,7 @@ export function AppNav() {
     ...(shopEnabled() ? ["/shop"] : []),
     ...SECONDARY.map((it) => it.href),
     "/account",
-    "/premium",
+    "/pricing",
   ]);
   function isActive(href: string) {
     return lit === href;
@@ -273,23 +274,30 @@ export function AppNav() {
           )}
           {holdsPlus ? null : (
             <span data-plus-pill="" className="contents">
-              <PremiumNavCta active={isActive("/premium")} />
+              <PremiumNavCta active={isActive("/pricing")} />
             </span>
           )}
         </div>
 
-        <button
-          type="button"
-          aria-label={t("nav.menuToggle")}
-          aria-expanded={open}
-          className={cn(
-            "col-start-3 row-start-1 justify-self-end inline-flex items-center justify-center h-11 w-11 rounded-pill border border-paper/20 text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2",
-            !compact && "lg:hidden",
-          )}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <Close size={18} /> : <Menu size={20} />}
-        </button>
+        {/* Below lg, or wherever the row does not fit: the section's "i", search and, for a reader signed in,
+            the bell, then the menu, one bar (2.1, his yes of 2026-12-14 to the minimalist batch, 2). On a
+            phone they stood in a second row under this one, the tab's own (MobileHeader), which the website
+            no longer draws (globals.css, "One bar on a phone's browser, the tabs too"). Signed out, no bell,
+            as on the computer. The "i" steps aside on a phone under 360 wide, where the row has no room. */}
+        <div data-appnav-phone="" className={cn("col-start-3 row-start-1 flex items-center gap-1 justify-self-end", !compact && "lg:hidden")}>
+          {section ? <SectionInfo section={section} className="text-paper/80 max-[359.98px]:hidden" /> : null}
+          <SearchTrigger iconSize={22} className="text-paper/80" tour="search" />
+          {signedIn ? <NotificationsButton desktop /> : null}
+          <button
+            type="button"
+            aria-label={t("nav.menuToggle")}
+            aria-expanded={open}
+            className="ms-1 inline-flex h-11 w-11 items-center justify-center rounded-pill border border-paper/20 text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2"
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <Close size={18} /> : <Menu size={20} />}
+          </button>
+        </div>
       </div>
 
       {open && (
@@ -328,7 +336,7 @@ export function AppNav() {
               <div data-plus-pill="" className="mt-4">
                 <PremiumNavCta
                   fullWidth
-                  active={isActive("/premium")}
+                  active={isActive("/pricing")}
                   onClick={() => setOpen(false)}
                 />
               </div>

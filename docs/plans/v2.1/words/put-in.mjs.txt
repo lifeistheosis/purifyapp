@@ -1,0 +1,34 @@
+// node put-in.mjs [--write] : the translators' lines into the catalogs, by key, after the line that stands before them in en.json.
+// Run from the repository. The folder WORDS holds english.json (the new keys and their English, in the order of en.json) and out/<lang>.json.
+// A line a catalog already has is never touched: it is named instead.
+import { readFileSync, writeFileSync } from "node:fs";
+const W = process.env.WORDS ?? "words", DIR = (process.env.TREE ?? ".") + "/lib/i18n/messages/";
+const LANGS = ["ru","uk","bg","sr","pl","el","ro","ar","ur","tr","de","fr","it","es","pt","ka","hu","fil","id","ne"];
+const write = process.argv.includes("--write");
+const en = JSON.parse(readFileSync(DIR + "en.json", "utf8")), order = Object.keys(en);
+const asked = JSON.parse(readFileSync(W + "/english.json", "utf8"));
+for (const k of Object.keys(asked)) if (en[k] !== asked[k]) console.log(`THE ENGLISH CHANGED: ${k}\n  was ${asked[k]}\n  is  ${en[k]}`);
+const EXTRA = { ar: { "library.newCount.one": "الجديد: {count}" } };
+for (const l of LANGS) {
+  const raw = readFileSync(DIR + l + ".json", "utf8"), cat = JSON.parse(raw);
+  if (JSON.stringify(cat, null, 2) + "\n" !== raw) throw new Error(l + " is not written the usual way");
+  const add = { ...JSON.parse(readFileSync(`${W}/out/${l}.json`, "utf8")), ...(EXTRA[l] ?? {}) };
+  const keys = Object.keys(cat), has = new Set(keys);
+  let prev = null, put = 0; const kept = [];
+  for (const k of order) {
+    if (has.has(k)) { if (k in add && !(l in EXTRA && k in EXTRA[l])) kept.push(k); prev = k; continue; }
+    if (!(k in add)) continue;
+    let at = prev === null ? 0 : keys.indexOf(prev) + 1;
+    // past the plural forms the language has beside the line before (few, many), which English does not
+    const stem = prev?.replace(/\.(zero|one|two|few|many|other)$/, "");
+    if (stem && stem !== prev) while (at < keys.length && keys[at].startsWith(stem + ".") && !(keys[at] in en)) at++;
+    keys.splice(at, 0, k); has.add(k); cat[k] = add[k]; prev = k; put++;
+  }
+  const out = JSON.stringify(Object.fromEntries(keys.map((k) => [k, cat[k]])), null, 2) + "\n";
+  // Nothing that stood there has changed or gone.
+  const was = JSON.parse(raw), is = JSON.parse(out);
+  for (const k in was) if (is[k] !== was[k]) throw new Error(`${l} ${k} changed`);
+  if (Object.keys(is).length !== Object.keys(was).length + put) throw new Error(l + " count");
+  if (write) writeFileSync(DIR + l + ".json", out);
+  console.log(`${l}: ${put} put in${kept.length ? `; already there, left as they stand: ${kept.join(" ")}` : ""}`);
+}

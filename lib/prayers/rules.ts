@@ -359,12 +359,9 @@ export const RULES: RuleMeta[] = [
  href: "/prayers/personal",
  },
  {
- // Reasoned Belief, in the app's own Community tab: "something that is
- // desperately needed is [...] prayers of preparation before receiving the
- // Eucharist AND Thanksgiving prayers after receiving the Eucharist".
- // This is the first half. The book prints six under one heading and calls
- // it "a selection"; the subtitle keeps that word rather than implying the
- // set is exhaustive.
+ // Hapgood prints six under one heading and calls it "a selection"; the
+ // subtitle keeps that word rather than implying the set is exhaustive. The
+ // thanksgiving after Communion follows it.
  id: "pre-communion",
  title: "Prayers before Communion",
  titleDe: "Gebete vor der Kommunion",

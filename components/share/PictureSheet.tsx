@@ -53,6 +53,7 @@ import {
   type LoadedImage,
 } from "@/lib/share/drawVerseCard";
 import { saveImage, shareImage } from "@/lib/share/shareImage";
+import { copyText as putOnClipboard } from "@/lib/ui/copyText";
 import {
   DEFAULT_STYLE,
   FLOWER_PLATES,
@@ -124,6 +125,8 @@ export function PictureSheet({
   referenceLabel,
   lead,
   leadLabel,
+  opens,
+  carriesLink = false,
   quote,
   layer,
 }: {
@@ -152,6 +155,13 @@ export function PictureSheet({
   lead?: Look;
   /** The name under the lead look's tile. */
   leadLabel?: string;
+  /** With `lead`, how a picture that is no verse opens: an invitation's letter and shape (lib/parishes/invite.ts). */
+  opens?: Partial<PictureStyle>;
+  /**
+   * The caption holds the address the picture is sent for. A computer's browser can only save a picture, with no words
+   * beside it, so there the caption is put on the clipboard for the reader to paste.
+   */
+  carriesLink?: boolean;
   /**
    * Whose words these are (lib/share/verseCard.ts, QuoteSubject): with it the
    * sheet offers the quote's own layouts and looks in place of the verse's,
@@ -162,7 +172,7 @@ export function PictureSheet({
 }) {
   const { t } = useTranslate();
   const id = useId();
-  const [style, setStyle] = useState<PictureStyle>(() => (quote ? QUOTE_STYLE : lead ? { ...DEFAULT_STYLE, look: lead.id } : DEFAULT_STYLE));
+  const [style, setStyle] = useState<PictureStyle>(() => (quote ? QUOTE_STYLE : lead ? { ...DEFAULT_STYLE, look: lead.id, ...opens } : DEFAULT_STYLE));
   const [tab, setTab] = useState<Tab>("look");
   const [photo, setPhoto] = useState<LoadedImage | null>(null);
   const [fits, setFits] = useState(true);
@@ -235,7 +245,10 @@ export function PictureSheet({
       const file = cardFileName(name);
       const outcome = how === "save" ? await saveImage(picture, file, caption) : await shareImage(picture, file, caption);
       if (outcome === "shared") onClose();
-      else if (outcome === "saved") setStatus(t("today.verse.pictureSaved"));
+      else if (outcome === "saved") {
+        const copied = carriesLink && (await putOnClipboard(caption).catch(() => false));
+        setStatus(copied ? `${t("today.verse.pictureSaved")} · ${t("common.linkCopied")}` : t("today.verse.pictureSaved"));
+      }
       else if (outcome === "failed") setStatus(t("today.verse.couldNotMakePicture"));
     } catch {
       setStatus(t("today.verse.couldNotMakePicture"));
@@ -524,7 +537,9 @@ function LookTile({
       >
         {drawn ? <canvas ref={ref} width={TILE * TILE_SCALE} height={TILE * TILE_SCALE} aria-hidden className="block size-full" /> : children}
       </span>
-      <span className={cn("line-clamp-2 max-w-full break-words text-center font-sans text-[10.5px] leading-tight hyphens-auto", on ? "font-semibold text-paper" : "text-paper/60")}>{label}</span>
+      {/* The name whole, on as many lines as it takes (Gate 2.1-3, finding A): the lead look is a Father's portrait,
+          named under it, and "John of Damascus" in the tile's 56px ran to three lines, cut at two. */}
+      <span data-look-name="" className={cn("max-w-full break-words text-center font-sans text-[10.5px] leading-tight hyphens-auto", on ? "font-semibold text-paper" : "text-paper/60")}>{label}</span>
     </button>
   );
 }
@@ -617,7 +632,7 @@ function LayoutTile({
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "tap-press flex h-[58px] min-w-0 flex-1 items-center gap-2 rounded-[14px] border px-2 font-sans text-[12.5px] font-semibold",
+        "tap-press flex h-[58px] min-w-0 flex-1 items-center gap-2 rounded-[14px] border px-2 font-sans text-[13px] font-semibold",
         on ? "reader-lit border-[1.5px] border-paper text-paper" : "border-paper/10 bg-linear-to-b from-paper/[0.07] to-paper/[0.025] text-paper/70",
       )}
     >
@@ -672,7 +687,7 @@ function Choice({ on, disabled = false, onClick, children }: { on: boolean; disa
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "tap-press hit-44 h-9 rounded-pill border px-3 font-sans text-[12.5px] disabled:opacity-40",
+        "tap-press hit-44 h-9 rounded-pill border px-3 font-sans text-[13px] disabled:opacity-40",
         on ? "border-paper/60 bg-paper/10 text-paper" : "border-paper/20 text-paper/80",
       )}
     >

@@ -9,9 +9,10 @@ import { apiFetch } from "@/lib/api/client";
 import { christmasSeason, giftSeasonYear } from "@/lib/gifts/season";
 import type { KeptNotifications } from "@/lib/notifications/kept";
 import { productHref } from "@/lib/shop/productHref";
-import { RELEASE_BANNER } from "@/lib/whatsNew/banner";
+import { bannerOf } from "@/lib/whatsNew/banner";
+import { toldVersion } from "@/lib/whatsNew/opens";
 import { RELEASE_INDEX } from "@/lib/whatsNew/releaseIndex";
-import { CURRENT_VERSION, featureRelease } from "@/lib/whatsNew/version";
+import { featureRelease } from "@/lib/whatsNew/version";
 
 import type { FeedItem } from "./feed";
 
@@ -32,10 +33,11 @@ function compareVersions(a: string, b: string): number {
 /**
  * This build's release, pinned, and the ones before it as history: "when we move to version 2.1, the version 2.0
  * gets unpinned and it gets put down on the list" (his word, 2026-12-18). Never a release newer than the build's
- * own: the website may know of one the app has not been given yet.
+ * own: the website may know of one the app has not been given yet. Nor one before its day (lib/whatsNew/opens.ts).
  */
 export function releaseItems(fresh: boolean): { pinned: FeedItem | null; past: FeedItem[] } {
-  const own = featureRelease(CURRENT_VERSION);
+  const own = featureRelease(toldVersion());
+  const banner = bannerOf(own);
   const rows = RELEASE_INDEX.filter((r) => compareVersions(r.version, own) <= 0);
   const mine = rows.find((r) => r.version === own) ?? null;
   const pinned: FeedItem | null = mine
@@ -47,7 +49,7 @@ export function releaseItems(fresh: boolean): { pinned: FeedItem | null; past: F
         fresh,
         title: mine.title,
         detail: mine.version,
-        picture: RELEASE_BANNER ? { src: RELEASE_BANNER.avif, alt: RELEASE_BANNER.alt } : null,
+        picture: banner ? { src: banner.avif, alt: banner.alt } : null,
       }
     : null;
   // The two feature releases before it: a patch is part of its release, and a long run of old updates the reader

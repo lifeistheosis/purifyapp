@@ -51,9 +51,10 @@ describe("the phone's tab bar", () => {
       expect(bars.length, file).toBeGreaterThan(0);
       // Prayers and the Bible carry their section's "i" beside the title (2.0, his yes of 2026-11-30 to the drawings).
       const info = INFO[file];
+      // And the same two draw the Plus pill quiet (2.1, the fifty, 42): the tabs for reading and prayer.
       // You leaves the streak out of its bar, since its own streak row says it (2.1, round 12, 1, his yes of 2026-12-20).
       const own = file === "components/mobile/YouMobile.tsx" ? " streak={false}" : "";
-      for (const bar of bars) expect(bar, file).toBe(`<MobileHeader titleKey="${key}"${info ? ` info="${info}"` : ""}${own} />`);
+      for (const bar of bars) expect(bar, file).toBe(`<MobileHeader titleKey="${key}"${info ? ` info="${info}" quietPlus` : ""}${own} />`);
     }
     // Today's own bar is gone, so nothing can draw it again.
     expect(existsSync(join(root, "components/today/MobileTopTabs.tsx"))).toBe(false);
@@ -132,6 +133,38 @@ describe("the phone's tab bar", () => {
     const provider = today.indexOf("<UpgradeModalProvider>");
     expect(provider).toBeGreaterThan(-1);
     expect(provider).toBeLessThan(today.indexOf("<MobileHeader"));
+  });
+});
+
+/*
+ * His word of 2026-12-25, on the pictures of What's new: "it changes the top bar. the top bar should always stay
+ * consistent throughout the app". Counted in the apps that night: What's new wore the page bar to the pixel, but a
+ * second, older bar stood on 27 kinds of page (Saints, Chants, Community, the shop), its way back 6.5px further left,
+ * its last button 4.5px further right, its ground a shade thinner, and no search in it.
+ */
+describe("the bar of every other page", () => {
+  const OWN = code("components/nav/MobileTopBar.tsx");
+  const BACK = code("components/nav/NativeBackBar.tsx");
+
+  it("is one bar: a page's own and the apps' back bar are drawn from the same parts, with nothing of their own", () => {
+    expect(OWN).toContain('className={cn("md:hidden native-md-flex", TOP_BAR)}');
+    expect(BACK).toContain("className={TOP_BAR}");
+    expect(code("components/nav/topPlate.ts")).toContain('export const TOP_BAR = "topbar-safe sticky top-0 z-30 flex h-12 items-center gap-1 ');
+    for (const bar of [OWN, BACK]) for (const part of ["TOP_BACK", "TOP_BAR", "TOP_ICON"]) expect(bar).toMatch(new RegExp(`import \\{[^}]*\\b${part}\\b[^}]*\\} from "@/components/nav/topPlate";`));
+    // No height, margin or ground beside those, so no button can move from page to page.
+    expect(BACK).not.toMatch(/className="[^"]*\b(?:bg-|px-|h-1|w-1|border-)/);
+  });
+
+  it("holds the way back, then search, then what the page adds, at one step apart", () => {
+    const step = "shrink-0 items-center gap-0.5";
+    const inOrder = (bar: string, parts: string[]) => {
+      const at = parts.map((p) => bar.indexOf(p));
+      expect(at.every((i) => i > 0), `${parts}: ${at}`).toBe(true);
+      expect(at).toEqual([...at].sort((a, b) => a - b));
+    };
+    inOrder(BACK, ["className={TOP_BACK}", step, "<SearchTrigger />", "<SectionInfo section={info} />"]);
+    const row = OWN.slice(OWN.indexOf(step));
+    inOrder(row, ["{beforeSearch}", "<SearchTrigger />", "{trailing}"]);
   });
 });
 
@@ -215,7 +248,8 @@ describe("search and the bell", () => {
   it("as are the back button, the menu button and a sheet's close", () => {
     // From build 89 note 15 the way back is drawn from the plate everything
     // opposite it shares (lib/ui/__tests__/topPlates.test.ts).
-    expect(code("components/nav/MobileTopBar.tsx")).toMatch(/const backClass = `\$\{TOP_PLATE\} /);
+    expect(code("components/nav/MobileTopBar.tsx")).toContain("className={TOP_BACK}");
+    expect(code("components/nav/topPlate.ts")).toContain("export const TOP_BACK = `${TOP_PLATE} ");
     expect(code("components/nav/topPlate.ts")).toContain('"h-11 w-11 ');
     expect(code("components/nav/SiteMenuButton.tsx")).toContain('className="h-11 w-11 ');
     expect(code("components/ui/Sheet.tsx")).toContain('className="inline-flex h-11 w-11 shrink-0');
@@ -235,7 +269,7 @@ describe("search and the bell", () => {
     // Still wrapped, so the plates over Prayers' picture (globals.css,
     // `[data-tab-actions] > button`) leave the pill its own silver.
     // The pill for a reader who does not hold Plus alone (2.1, docs/plans/v2.1/topbar-revamp/).
-    expect(bar).toMatch(/\{holds \? null : \(\s*<span data-plus-pill="" className="inline-flex">\s*<MobilePremiumButton \/>\s*<\/span>\s*\)\}\s*<SearchTrigger iconSize=\{24\} className="text-paper\/80"(?: tour="search")? \/>\s*<NotificationsButton \/>\s*<\/div>/);
+    expect(bar).toMatch(/\{holds \? null : \(\s*<span data-plus-pill="" className="inline-flex">\s*<MobilePremiumButton quiet=\{quietPlus\} \/>\s*<\/span>\s*\)\}\s*<SearchTrigger iconSize=\{24\} className="text-paper\/80"(?: tour="search")? \/>\s*<NotificationsButton \/>\s*<\/div>/);
     // No margin on any of the three, so the one gap is all the room between them.
     const margin = /(?:^|[\s"'`:])-?m[sexylrtb]?-(?:\d|\[|px\b|auto\b)/;
     const cluster = bar.slice(bar.indexOf("data-tab-actions"), bar.indexOf("</header>"));
@@ -251,13 +285,18 @@ describe("search and the bell", () => {
     // And from 2.0 (his word, 2026-11-28: one bell for everything), an order's new word. Purify's announcement is
     // the release's update, lit as a release not yet seen; the weekly board message left the bell (2026-12-05).
     // And from 2.1 the clergy seal just given, until its welcome is closed (his word, 2026-12-23).
-    expect(bell).toContain("const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || ordersNew.size > 0 || sealNew;");
+    // The version's notes light it once for a reader, and not once for each device (2.1, lib/library/seenSync.ts).
+    expect(bell).toContain("const news = useAccountHeard() && whatsNewUnseen(seen, toldVersion());");
+    expect(bell).toContain("const lit = inbox.unread > 0 || news || hasUnseenEnd(downloads) || ordersNew.size > 0 || sealNew;");
     // No count until 2.0; his word, 2026-12-06: "make it fully white when there's a notification but add a red
     // circle with a # on how many new notifications it has". Each new thing is counted once; past nine, "9+".
     expect(bell).toContain('<Bell size={24} filled={lit} />');
     expect(bell).toContain('(lit ? "text-paper" : "text-paper/80")');
-    expect(bell).toContain("const count = inbox.unread + (whatsNewUnseen(seen) ? 1 : 0) + downloads.filter((d) => isEnded(d) && !d.seen).length + ordersNew.size + (sealNew ? 1 : 0);");
-    expect(bell).toMatch(/\{lit && count > 0 \? \(\s*<span\s+aria-hidden\s+data-bell-count=""/);
+    expect(bell).toContain("const count = inbox.unread + (news ? 1 : 0) + downloads.filter((d) => isEnded(d) && !d.seen).length + ordersNew.size + (sealNew ? 1 : 0);");
+    // For a reader signed in alone (2.1, his yes of 2026-12-14 to the minimalist batch, 2: no red "1" for a
+    // visitor signed out); signed out, the bell is still drawn filled.
+    expect(bell).toContain("const counted = mounted && readLocalSessionUser() !== null;");
+    expect(bell).toMatch(/\{lit && counted && count > 0 \? \(\s*<span\s+aria-hidden\s+data-bell-count=""/);
     expect(bell).toMatch(/data-bell-count=""\s+className="[^"]*\bbg-crimson\b[^"]*\btext-white\b[^"]*"/);
     expect(bell).toContain('{count > 9 ? "9+" : count}');
     // No second poller: the tab bar's badge keeps the one store fresh.

@@ -6,6 +6,7 @@ import type { ShelfCover } from "@/lib/chants/shelf";
 import { cn } from "@/lib/cn";
 
 import { ChantCover } from "./ChantCover";
+import { WarmChantWords } from "./WarmChantWords";
 
 /**
  * The chants door on Prayers (1.9, build 98 note 3). His words, of the play
@@ -67,6 +68,8 @@ export function ChantsDoor({ covers, className }: { covers: readonly ShelfCover[
         </span>
         <ChevronRight size={18} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
       </span>
+      {/* The faces of the chants' words, asked for here, before the library and a chant are opened. */}
+      <WarmChantWords />
     </Link>
   );
 }

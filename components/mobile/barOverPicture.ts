@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, type RefObject } from "react";
+import { topInset } from "@/lib/ui/rootMargin";
 
 /**
  * The attribute on <html> that turns the tab bar solid again once a page's
@@ -26,8 +27,8 @@ export const BAR_SOLID = "data-bar-solid";
  * clear, through the tab's name: two names crossing, and on a short page,
  * which never scrolls the picture away, left crossed (measured 2026-11-11:
  * from 140px of scroll on, the picture's foot not due for another 130px).
- * The bar turns as it always has, in its own 200ms where Purify's motion is
- * on and at once where it is off, so there is nothing new that moves. Give
+ * The bar fades as it turns where Purify's motion is on (--bar-fade, app/globals.css)
+ * and turns at once where it is off. Give
  * the element a little room above its first line (the You hero's is 12px)
  * and the bar has closed before the words arrive.
  */
@@ -81,7 +82,7 @@ export function watchBarOverPicture(el: HTMLElement | null, first: HTMLElement |
       solid(gone || reached);
     },
     // 0 for the picture leaving, 1 for the words no longer whole in sight.
-    { rootMargin: `-${top}px 0px 0px 0px`, threshold: [0, 1] },
+    { rootMargin: topInset(top), threshold: [0, 1] },
   );
   io.observe(el);
   if (first) io.observe(first);

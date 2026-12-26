@@ -12,9 +12,9 @@ The levels are `docs/plans/levels.md`: Level 1, Purify pays its own bills; Level
 
 ## What the scan found (2026-11-24, from the code)
 
-1. 15 sections and about 45 views (`lib/admin/pages.ts`) for 17 paying members.
+1. 15 sections and about 45 views (`lib/admin/pages.ts`) for a small number of paying members.
 2. The same money in five places: Money (Overview, Revenue, Subscriptions, Costs), Goals, Strategy, Sustainability and Home. His rule "each thing once on a screen" holds the admin too.
-3. Subscriptions splits 17 people ten ways (paying, comped, gifted, grandfathered, active Plus, trial, Pro, Plus only, supporters, by source) as separate cards.
+3. Subscriptions splits a few people ten ways (paying, comped, gifted, grandfathered, active Plus, trial, Pro, Plus only, supporters, by source) as separate cards.
 4. Traffic has about 20 panels. Live and the charts stay as they are (his rule); the other panels are the room to cut.
 5. Strategy (the plan, the model, markets, investors) is Level 3 work in the daily menu.
 6. Home is closest to right but does not answer "are we at Level 1?".

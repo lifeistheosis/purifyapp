@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { NewSectionLine } from "@/components/library/NewMarks";
 import type { ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -106,8 +105,6 @@ export function TheologyHub({
 
   return (
     <div data-theology-head={head}>
-      {/* What is new here since the update, and the way to clear it (build 102 note 5). */}
-      <NewSectionLine section="theology" className="mb-3" />
       <div data-tour="theology-path">
         {head === "first" ? (
           <FirstStep steps={steps} progress={progress} />
@@ -123,7 +120,7 @@ export function TheologyHub({
           <h2 id="theology-path" className="font-serif text-[17px] font-bold leading-tight text-paper">
             {t("study.theology.byFaith")}
           </h2>
-          {walked > 0 ? <span className="shrink-0 font-sans text-[12.5px] tabular-nums text-paper/55">{of}</span> : null}
+          {walked > 0 ? <span className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">{of}</span> : null}
         </div>
         <p className="sr-only">{t("study.theology.byFaithLead")}</p>
         <PathPlates steps={steps} states={states} className="mt-3" />

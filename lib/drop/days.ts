@@ -138,15 +138,18 @@ export function dropDays(from: string, count: number = OCCASIONS.length, before:
 
 /**
  * When each moment of a drop is due, counted in days from the drop day: the
- * day the announcement goes out. A store can take a week to review a build,
- * so the notes are accepted, the builds walked on a phone and both submitted
- * a week ahead. The store-day pieces follow each store from the day itself,
+ * day the announcement goes out. The final build is made, walked on a phone and
+ * handed to both stores three days ahead, and the notes accepted the day before
+ * that (his word, 2026-12-25: "I submit it 2-3 days prior ... that final build
+ * will be fully made on that day"; a week until then). A store can take longer,
+ * most of all round a holiday, so sooner is safer: each can hold an approved
+ * build for the day. The store-day pieces follow each store from the day itself,
  * what comes after waits for the phones to update, and the numbers wait for
  * the first week to be over.
  */
 export const MOMENT_DUE: Readonly<Record<Moment, { days: number; word: "By" | "On" | "From" }>> = {
-  ready: { days: -7, word: "By" },
-  submit: { days: -7, word: "By" },
+  ready: { days: -4, word: "By" },
+  submit: { days: -3, word: "By" },
   web: { days: 0, word: "On" },
   stores: { days: 0, word: "From" },
   after: { days: 3, word: "From" },

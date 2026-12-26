@@ -29,7 +29,7 @@ export const dynamic = "force-dynamic";
  *
  * The rows are counted here, not in the database, because the rules are a
  * table of names in TypeScript that a SQL copy would have to be kept in step
- * with. Thirty days was about 14,000 sessions on 2026-10-03, fourteen pages.
+ * with. Thirty days is many pages of them.
  *
  * ALL OF THEM, AND QUICKLY. Up to 2026-12-15 one read stopped at 40,000 rows
  * and All time said 40,000 (the owner: "all time option caps the 40k"). The

@@ -4,10 +4,11 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
-import { TOP_ICON, TOP_PLATE } from "@/components/nav/topPlate";
+import { TOP_BACK, TOP_BAR, TOP_ICON } from "@/components/nav/topPlate";
 import { goBack } from "@/lib/nav/goBack";
 import { leaveBy, type Room } from "@/lib/nav/readerWay";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+import { PurifyMark } from "@/components/ui/PurifyMark";
 import { Search } from "@/components/ui/icons/Search";
 import { SearchTrigger } from "@/components/search/SearchTrigger";
 import { openSearch } from "@/lib/search/open";
@@ -17,6 +18,7 @@ import { WebOnly } from "@/components/platform/PlatformGate";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import type { LocaleCode } from "@/lib/i18n/locales";
 import { textDir } from "@/lib/i18n/textDir";
+import { topInset } from "@/lib/ui/rootMargin";
 
 /**
  * Compact 48px header for mobile-only surfaces (the Bible reader, a saint's
@@ -91,6 +93,8 @@ export function MobileTopBar({
   plates = false,
   searchPlace,
   beforeSearch,
+  ownSearch = false,
+  brand = false,
 }: {
   title?: string;
   /**
@@ -135,6 +139,17 @@ export function MobileTopBar({
   searchPlace?: string;
   /** A button that comes and goes, before search; it keeps its own place while hidden. Not drawn with `plates`. */
   beforeSearch?: React.ReactNode;
+  /**
+   * The page searches its own list in a field of its own (the reading room, the journal, Saved), so
+   * the bar draws no magnifier: one search on a screen (2.1, the fifty, 10, his yes of 2026-12-14).
+   * A page whose field only opened the one search drops the field instead, as Prayers did.
+   */
+  ownSearch?: boolean;
+  /**
+   * With no way back: the Purify mark at the start, home, as the website's own bar has it on every
+   * other page (2.1, the fifty, 19: the website's Today lost its back arrow and its corner stood empty).
+   */
+  brand?: boolean;
 }) {
   const router = useRouter();
   const { t, locale } = useTranslate();
@@ -182,7 +197,7 @@ export function MobileTopBar({
     let reached = first ? first.getBoundingClientRect().top < foot() : true;
     mark("data-revealed", gone);
     mark("data-solid", gone || reached);
-    const margin = { rootMargin: `-${Math.round(foot())}px 0px 0px 0px` };
+    const margin = { rootMargin: topInset(foot()) };
     const io = new IntersectionObserver(
       ([entry]) => {
         const top = entry.rootBounds?.top ?? 0;
@@ -214,15 +229,24 @@ export function MobileTopBar({
     };
   }, [revealTitleOn, solidFrom, overlay, pathname]);
 
-  const backClass = `${TOP_PLATE} text-paper/80 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2`;
-
+  const brandControl =
+    brand && !back ? (
+      <Link
+        href="/"
+        aria-label="Purify"
+        data-topbar-brand=""
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-gold-pale transition-colors hover:text-paper"
+      >
+        <PurifyMark size={22} />
+      </Link>
+    ) : null;
   const backControl = back ? (
     back === true ? (
       <button
         type="button"
         aria-label={t("nav.back")}
         onClick={() => goBack(router, backFallback ?? "/")}
-        className={backClass}
+        className={TOP_BACK}
       >
         <ChevronLeft {...TOP_ICON} className="rtl:-scale-x-100" />
       </button>
@@ -230,7 +254,7 @@ export function MobileTopBar({
       <Link
         href={back}
         aria-label={t("nav.back")}
-        className={backClass}
+        className={TOP_BACK}
         // A page of a room: back to where the reader was before the room,
         // if they came from somewhere. A tap that is the browser's to take
         // (a new tab) is left to it, and so is a reader with nothing behind
@@ -290,19 +314,15 @@ export function MobileTopBar({
       // What stands at the top of the screen (lib/ui/readingPlace.ts).
       data-screen-edge="top"
       data-overlay={overlay && revealTitleOn ? "" : undefined}
-      className={cn(
-        "md:hidden native-md-flex sticky top-0 z-30",
-        // `topbar-safe` (globals.css) pads the bar below the iOS notch on the
-        // WEB (viewport-fit=cover puts content under it); the native shell has
-        // its own inset handling, so the rule is scoped to non-native.
-        "topbar-safe h-12 px-2 flex items-center gap-1",
-        // 95%: the reader's second line sits where the verses scroll under
-        // the bar, and at 92% their text ghosted through behind it.
-        "bg-night/95 backdrop-blur border-b border-white/8",
-      )}
+      // `topbar-safe` (globals.css) pads the bar below the iOS notch on the
+      // WEB (viewport-fit=cover puts content under it); the native shell has
+      // its own inset handling, so the rule is scoped to non-native. Its
+      // ground is 95%: the reader's second line sits where the verses scroll
+      // under the bar, and at 92% their text ghosted through behind it.
+      className={cn("md:hidden native-md-flex", TOP_BAR)}
     >
-      {backControl}
-      <div className={cn("min-w-0 flex-1 flex flex-col justify-center", !back && "pl-3")}>
+      {backControl ?? brandControl}
+      <div className={cn("min-w-0 flex-1 flex flex-col justify-center", !back && !brandControl && "pl-3")}>
         {center ? (
           <div className="flex min-w-0 justify-center">{center}</div>
         ) : revealTitleOn ? (
@@ -335,10 +355,12 @@ export function MobileTopBar({
           for. It is not part of the `trailing` fallback chain on purpose: a
           page that passes its own trailing action (a translation switcher,
           say) must not thereby lose the only way a phone has to open the
-          palette. The menu closes the row on the web. */}
+          palette. The one exception is a page that searches its own list in
+          a field of its own (`ownSearch`): one search on a screen. The menu
+          closes the row on the web. */}
       <div className="flex shrink-0 items-center gap-0.5">
         {beforeSearch}
-        {searchPlace ? (
+        {ownSearch ? null : searchPlace ? (
           <button
             type="button"
             onClick={() => {

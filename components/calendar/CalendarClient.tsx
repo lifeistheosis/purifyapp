@@ -46,6 +46,7 @@ import { useCourseOrder } from "@/lib/calendar/useChurch";
 import { CalendarSkeleton } from "@/components/calendar/CalendarSkeleton";
 import { PhoneCalendar } from "@/components/calendar/PhoneCalendar";
 import { DayEnd } from "@/components/onboarding/DayFrame";
+import type { DrawnDay } from "@/lib/calendar/serverDay.server";
 
 type CalStyle = "new" | "old";
 
@@ -73,13 +74,21 @@ function parseDayParam(d: string | null): Date | null {
   return Number.isNaN(dt.getTime()) ? null : dt;
 }
 
-export function CalendarClient() {
+/**
+ * `drawn` is the day the website's own page was drawn for, on this visit
+ * (lib/calendar/serverDay.server.ts); none in the apps.
+ */
+export function CalendarClient({ drawn = null }: { drawn?: DrawnDay | null }) {
   const params = useSearchParams();
-  // The reader's own local day, resolved after mount. Null for the first
-  // frame, which is the whole point: a value baked at build time is the bug
-  // this component exists to fix.
-  const today = useToday();
-  const [persistedStyle] = useCalendarStyleDefault();
+  // The reader's own local day. Null where the page is drawn on the server
+  // and while it is taken over, which is the whole point: a value baked at
+  // build time is the bug this component exists to fix. Until it is known the
+  // website shows the day it drew the page for, and only to a reader whose
+  // day that is (otherDayPrepaint, and `data-calendar-drawn` in globals.css).
+  const own = useToday();
+  const today = useMemo(() => own ?? parseDayParam(drawn?.day ?? null), [own, drawn?.day]);
+  const [ownStyle] = useCalendarStyleDefault();
+  const persistedStyle = own ? ownStyle : (drawn?.style ?? ownStyle);
   const order = useCourseOrder();
 
   // The URL wins when it names a reckoning; a link someone shared (or
@@ -146,7 +155,7 @@ export function CalendarClient() {
   // One calendar at every width since 2.1 (PhoneCalendar.tsx, widened on a
   // computer): the computer's own page told the day twice, a feast card and
   // the readings over the month and the same day again beside it.
-  return (
+  const calendar = (
     <PhoneCalendar
       style={style}
       mParam={mParam}
@@ -165,5 +174,17 @@ export function CalendarClient() {
       pascha={view.pascha}
       end={dayEnd}
     />
+  );
+  return (
+    <div className="relative">
+      {/* A reader whose day is not the drawn one is not shown it, and sees the outline in its place until their own
+          day is known: with nothing there the page stood empty for a second on a slow phone (2026-12-26). */}
+      {own ? null : (
+        <div aria-hidden className="calendar-waits absolute inset-x-0 top-0">
+          <CalendarSkeleton />
+        </div>
+      )}
+      <div data-calendar-drawn={own ? undefined : ""}>{calendar}</div>
+    </div>
   );
 }

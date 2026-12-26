@@ -54,7 +54,7 @@ describe("the tab bar", () => {
     // In the chapter it would open, it goes nowhere: no move, no fade.
     expect(bar).toMatch(/if \(open && alreadyAtPlace\(pathname, open\)\) \{\s*e\.preventDefault\(\);\s*return;\s*\}/);
     // From the whole list, the plans and the journal, where it is lit, it moves.
-    expect(bar).toMatch(/if \(!active \|\| open\) \{\s*haptic\("light"\);\s*beginRouteExit\(\);/);
+    expect(bar).toMatch(/if \(!here \|\| open\) \{\s*haptic\("light"\);\s*beginRouteExit\(\);/);
     // Still lit everywhere it was.
     for (const route of ['p === "/bible"', 'p.startsWith("/bible/")', 'p === "/plans"', 'p === "/journal"', 'p === "/walkthroughs"']) {
       expect(bible, route).toContain(route);
@@ -129,7 +129,7 @@ describe("Discover, where the two went", () => {
     expect(shop).toContain('href: "/shop"');
   });
 
-  it("has a Community door, under the name its screen wears (no longer \"Chat\"), with the unread dot on it", () => {
+  it("has a Community door, under the name its screen wears (2.1: no longer \"Chat\"), with the unread dot on it", () => {
     expect(entries).not.toContain('label: <T k="nav.chat" />');
     const chat = entries.slice(entries.indexOf('label: <T k="nav.community" />'));
     expect(chat).toContain('href: "/community"');

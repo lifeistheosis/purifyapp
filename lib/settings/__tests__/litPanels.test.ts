@@ -14,7 +14,7 @@ import { ModePages } from "@/components/settings/ReadingModePages";
 import { getMessages } from "@/lib/i18n";
 import { ANSWER_PICTURES } from "@/lib/onboarding/pictures";
 import { INTENTS } from "@/lib/onboarding/space";
-import { READING_THEMES, isFreeTheme, type ReadingTheme } from "@/lib/reader/readingModes";
+import { READING_THEMES, isFreeTheme, themeAttributes, type ReadingTheme } from "@/lib/reader/readingModes";
 
 import { JOHN_1_OPENING } from "../preview";
 
@@ -221,6 +221,51 @@ describe("the reading modes", () => {
     }
   });
 
+  it("holds every name to 4.5:1 where the row carries it under the panel's edge, on every light ground (Gate 2.1-2)", () => {
+    // Gate 2.1-2's light pass (2026-12-18): on a phone 390 wide the fourth
+    // name of Settings' row, "Candlelight", runs under the panel's edge, and
+    // the pixels under its letters there are the panel's ring (its ink at 8
+    // percent) under the tail of the small page's shadow. At 70 percent of the
+    // ink it read 4.32:1 on 2026 Christmas (4.38 in Arabic), and 4.58 to 4.69
+    // on the families' looks, which passed by less than the pixels can stray.
+    //
+    // The ground here is that ring over the panel's darkest stop, the look's
+    // own night, under an eighth of the shadow's strength, where the export
+    // read the name's first row of pixels: on Christmas (220, 224, 222), the
+    // export's (221, 223, 219). The panel is lighter than its night where the
+    // row stands on most looks, so this is the worst a name can meet there.
+    const hex = (raw: string) => [1, 3, 5].map((i) => parseInt(raw.slice(i, i + 2), 16));
+    const lin = (c: number) => (c / 255 <= 0.03928 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
+    const lum = ([r, g, b]: number[]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    const over = (top: number[], under: number[], share: number) => top.map((v, i) => v * share + under[i] * (1 - share));
+    const ratio = (a: number[], b: number[]) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+    const light = READING_THEMES.filter((theme) => themeAttributes(theme.id).mode === "parchment");
+    // Light, the seven light looks of the families and the season's.
+    expect(light.length).toBeGreaterThanOrEqual(9);
+    // The small page's shadow on a light ground, and the ring of a look's panel and of Light's.
+    const shadow = /rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)\s*$/.exec(decls('html[data-reading-mode="parchment"] .set-mode-page')["box-shadow"] ?? "");
+    expect(shadow, "the small page's shadow on a light ground").not.toBeNull();
+    const shade = [1, 2, 3].map((i) => Number(shadow![i]));
+    const tail = Number(shadow![4]) / 8;
+    const lookRing = Number(/inset 0 0 0 1px color-mix\(in srgb, var\(--color-paper\) (\d+)%/.exec(decls('html[data-look][data-reading-mode="parchment"] .set-panel')["box-shadow"] ?? "")?.[1]) / 100;
+    const lightRing = Number(/inset 0 0 0 1px rgb\(\d+ \d+ \d+ \/ ([\d.]+)\)/.exec(decls('html[data-reading-mode="parchment"] .set-panel')["box-shadow"] ?? "")?.[1]);
+    expect([lookRing, lightRing]).toEqual([0.08, 0.08]);
+    const named = decls('html[data-reading-mode="parchment"] .set-mode-name').color ?? decls(".set-mode-name").color ?? "";
+    const share = Number(/var\(--color-paper\) (\d+)%, transparent\)/.exec(named)?.[1]) / 100;
+    expect(share, named).toBeGreaterThan(0);
+    const short = light
+      .map((theme) => {
+        const own = decls(theme.look ? `html[data-look="${theme.id}"]` : `html[data-reading-mode="${theme.id}"]`);
+        const night = hex(own["--color-night"] ?? "");
+        const ink = hex(own["--color-paper"] ?? "");
+        const ground = over(shade, over(ink, night, theme.look ? lookRing : lightRing), tail);
+        return { id: theme.id, r: ratio(over(ink, ground, share), ground) };
+      })
+      .filter(({ r }) => !(r >= 4.5))
+      .map(({ id, r }) => `${id}: ${r.toFixed(2)}:1 at ${Math.round(share * 100)} percent of the ink`);
+    expect(short, short.join("\n")).toEqual([]);
+  });
+
   it("wears each palette's own ground, ink and accent, as its block in the stylesheet sets them", () => {
     // A look's tokens are under its own attribute (1.9); the rest under their mode.
     const looks = new Set(READING_THEMES.filter((t) => t.look).map((t) => t.id));
@@ -339,11 +384,11 @@ describe("first focus", () => {
   it("stands every line of a name on paper on Light and every light look, over the darkest picture", () => {
     const drawn = draw(createElement(FirstFocus, { intent: null, level: null, again: false, label: "First focus", onPick: () => {} }));
     expect([...drawn.matchAll(/<span aria-hidden="true" class="set-focus-wash [^"]*to-night\/90"/g)]).toHaveLength(INTENTS.length);
-    // The name as the arithmetic below takes it: 12px type at 1.2, 8px up from the card's foot.
+    // The name as the arithmetic below takes it: 12px type at 1.2, 8px up from the card's foot. A label inside its
+    // picture, it keeps 12px under the 13px floor of 2.1 (lib/ui/__tests__/textFloor.test.ts).
     const names = [...drawn.matchAll(/<span class="(absolute inset-x-2\.5 bottom-2 [^"]*)">/g)].map((m) => m[1].split(" "));
     expect(names).toHaveLength(INTENTS.length);
-    for (const cls of names) expect(cls).toEqual(expect.arrayContaining(["bottom-2", "text-caption", "leading-[1.2]"]));
-    expect(THEME["--text-caption"]).toBe("12px");
+    for (const cls of names) expect(cls).toEqual(expect.arrayContaining(["bottom-2", "text-[12px]", "leading-[1.2]"]));
     const height = parseFloat(decls(".set-focus-card").height);
     const top = (height - 8 - 3 * 12 * 1.2) / height;
 

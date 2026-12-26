@@ -19,7 +19,7 @@ His yes to every recommendation on the Priorities page (https://claude.ai/artifa
 
 ## Why the date matters
 
-The account step after the welcome is on the main web since 2026-11-25 and reaches phones only with 2.0. Until then sign-ups in the apps stay near 2.7% of visitors, where they were about 5.5% with it (`docs/handoffs/store-build.md`). Level 1, Purify paying its own bills, needs about 36 paying members; there were 17 on 2026-11-24 (`docs/plans/levels.md`). So each open piece below is either needed for 2.0 or moves to 2.1.
+The account step after the welcome is on the main web since 2026-11-25 and reaches phones only with 2.0. Until then sign-ups in the apps stay near 2.7% of visitors, where they were about 5.5% with it (`docs/handoffs/store-build.md`). Level 1, Purify paying its own bills, needs more paying members than there are (`docs/plans/levels.md`). So each open piece below is either needed for 2.0 or moves to 2.1.
 
 ## A. Built on the branch: ships with 2.0, needs only the gate
 

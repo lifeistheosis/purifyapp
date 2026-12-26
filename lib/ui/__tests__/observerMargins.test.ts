@@ -34,29 +34,33 @@ const MARGINS = FILES.flatMap((file) => {
   return [...src.matchAll(/rootMargin:\s*`([^`]*)`/g)].map((m) => ({ file, margin: m[1], src }));
 });
 
+/** Every margin built through the safe helper (lib/ui/rootMargin.ts): the file, and what the helper is given. */
+const HELPED = FILES.flatMap((file) => {
+  const src = fs.readFileSync(file, "utf8");
+  return [...src.matchAll(/rootMargin:\s*(?:topInset|insets)\(([^\n]*)\)(?:,| \})/g)].map((m) => ({ file, given: m[1], src }));
+});
+
 describe("an observer's margin", () => {
   it("is found in the places this test knows of", () => {
     // A positive control: an empty scan would pass everything below.
-    expect(MARGINS.length).toBeGreaterThanOrEqual(6);
-    expect(MARGINS.map((m) => m.file)).toContain("components/start/liturgy/FirstLiturgyGuide.tsx");
+    expect(HELPED.length).toBeGreaterThanOrEqual(7);
+    expect(HELPED.map((h) => h.file)).toContain("components/start/liturgy/FirstLiturgyGuide.tsx");
   });
 
-  it("never reads a place on the screen as it is written: a place can be over the screen, and its minus then doubles", () => {
-    for (const { file, margin } of MARGINS) {
-      expect(margin, file).not.toMatch(/getBoundingClientRect\(\)\.(top|bottom|left|right|x|y)/);
-    }
+  it("is never written by hand from a measured value: it goes through lib/ui/rootMargin.ts, which always gives one the browser takes", () => {
+    // Readers' errors of 2026-12-01 to 2026-12-08: the guide on iOS 1.9 still threw
+    // "rootMargin must be specified as an absolute length or a percentage".
+    for (const { file, margin } of MARGINS) expect(margin, `${file}: ${margin}`).not.toContain("${");
   });
 
-  it("is built from a value that cannot be under nothing: a height, a style, or one held at nothing or more", () => {
-    for (const { file, margin, src } of MARGINS) {
-      for (const [, name] of margin.matchAll(/-\$\{([A-Za-z_]+)\}px/g)) {
+  it("is never built from a place on the screen, as it is given or where it was set: the margin would be wrong for the life of the page", () => {
+    // The helper stops the throw. It cannot know that a height read while the page stood elsewhere is the wrong one.
+    const PLACE = /getBoundingClientRect\(\)\.(top|bottom|left|right|x|y)/;
+    for (const { file, given, src } of HELPED) {
+      expect(given, file).not.toMatch(PLACE);
+      for (const [name] of given.matchAll(/\b[A-Za-z_]+\b(?!\s*[.(])/g)) {
         const set = new RegExp(`(?:const|let)\\s+${name}\\s*=\\s*([^;]+);`).exec(src);
-        expect(set, `${file}: where ${name} is set`).not.toBeNull();
-        const from = set![1];
-        const safe = /^Math\.max\(0,/.test(from) || /offsetHeight|getBoundingClientRect\(\)\.height|getComputedStyle\([^)]*\)\.top/.test(from);
-        expect(safe, `${file}: ${name} = ${from}`).toBe(true);
-        // A place on the screen is never part of it, even held at nothing: the margin would be wrong for the life of the page.
-        expect(from, `${file}: ${name}`).not.toMatch(/getBoundingClientRect\(\)\.(top|bottom)/);
+        if (set) expect(set[1], `${file}: ${name}`).not.toMatch(PLACE);
       }
     }
   });
@@ -64,6 +68,6 @@ describe("an observer's margin", () => {
   it("the guide's strip reads where its foot stands once it is stuck, by its own style", () => {
     const guide = fs.readFileSync("components/start/liturgy/FirstLiturgyGuide.tsx", "utf8").replace(/\s+/g, " ");
     expect(guide).toContain("const foot = Math.max(0, Math.round((parseFloat(getComputedStyle(strip).top) || 0) + strip.offsetHeight));");
-    expect(guide).toContain("{ rootMargin: `-${foot}px 0px 0px 0px`, threshold: 0 }");
+    expect(guide).toContain("{ rootMargin: topInset(foot), threshold: 0 }");
   });
 });

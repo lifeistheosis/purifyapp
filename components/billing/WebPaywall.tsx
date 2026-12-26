@@ -49,6 +49,7 @@ import { NO_OFFERS, firstPlan, type Plan, type PlusOffers } from "@/lib/billing/
 import {
   getWebPlusPackages,
   getWebProPackages,
+  getWebVisitorPackages,
   isWebPlusActive,
   isWebProActive,
   purchaseWebPlus,
@@ -57,8 +58,10 @@ import {
   webOffer,
   type WebPlusPackages,
 } from "@/lib/billing/revenuecatWeb";
+import { markAccountFrom } from "@/lib/analytics/moreCount";
 import { cn } from "@/lib/cn";
 import { emitEntitlementsChanged } from "@/lib/entitlements/refresh";
+import { useGivenPlus } from "@/lib/entitlements/useGivenPlus";
 import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
 import { PLAY_STORE_URL } from "@/lib/site";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
@@ -78,6 +81,8 @@ export function WebPaywall() {
   const router = useRouter();
   // The entitlement row: what the reader holds however it was bought.
   const held = usePremiumTier();
+  // Plus that was given and has an end (the free week): theirs for now, and the plans still to be had.
+  const given = useGivenPlus(held === "plus");
 
   // Without the Web Billing key the website cannot sell, and says where to.
   const [phase, setPhase] = useState<Phase>(() => (webBillingAvailable() ? "loading" : "unavailable"));
@@ -108,6 +113,14 @@ export function WebPaywall() {
       // getUser(), which can hang on a jammed auth lock and strand the page.
       const user = readLocalSessionUser();
       if (!user) {
+        // The price first, before any sign-in (2.1, the fifty, 41): the plans as the checkout offers
+        // them, read for a visitor; signing in is asked when the reader chooses to join.
+        const visitor = await getWebVisitorPackages();
+        const plusV = offersOf(visitor.plus);
+        const proV = offersOf(visitor.pro);
+        setPlusOffers(plusV);
+        setProOffers(proV);
+        setSelected(firstPlan(plusV) ?? firstPlan(proV) ?? "yearly");
         setPhase("signed-out");
         return;
       }
@@ -194,10 +207,12 @@ export function WebPaywall() {
 
   // If the bootstrap hangs (a slow or unreachable web offering), the reader
   // is not left on the waiting bar: after a grace period, the way to the app.
+  // A visitor not signed in still has the website's own way, the sign-in, as
+  // the page gave before it read them the prices (2.1).
   useEffect(() => {
     if (phase !== "loading") return;
     const timer = window.setTimeout(() => {
-      setPhase((p) => (p === "loading" ? "unavailable" : p));
+      setPhase((p) => (p !== "loading" ? p : readLocalSessionUser() ? "unavailable" : "signed-out"));
     }, 8000);
     return () => window.clearTimeout(timer);
   }, [phase]);
@@ -263,7 +278,9 @@ export function WebPaywall() {
   }, [manageUrl, router]);
 
   const ownsPro = phase === "subscribed" || held === "pro";
-  const ownsPlus = ownsPro || active === "plus" || held === "plus";
+  const ownsPlus = ownsPro || active === "plus" || (held === "plus" && !given);
+  // Held, but not yet known whether it was given: neither "You have Plus" nor the plans, for a moment.
+  const askingGiven = held === "plus" && given === undefined && active !== "plus";
 
   const lifeSold = life?.open && !life.owned ? life : null;
   const lifeDock = lifeSold ? { quote: lifeSold, on: lifeOn, onPick: setLifeOn, onBuy: () => void onBuyLife() } : undefined;
@@ -273,7 +290,7 @@ export function WebPaywall() {
     bottom = <LifeOwnedFoot foundingNumber={life?.foundingNumber ?? null} waiting={!life?.owned} />;
   } else if (ownsPro) {
     bottom = <ProOwnedFoot onManage={onManage} />;
-  } else if (tier === "plus" && ownsPlus) {
+  } else if (tier === "plus" && ownsPlus && !askingGiven) {
     bottom = (
       <PlusOwnedFoot
         onManage={onManage}
@@ -291,11 +308,30 @@ export function WebPaywall() {
         }
       />
     );
-  } else if (phase === "loading" || (phase === "ready" && held === "loading" && heldGrace)) {
+  } else if (phase === "loading" || askingGiven || (phase === "ready" && held === "loading" && heldGrace)) {
     bottom = (
       <PaywallFoot>
         <div aria-hidden className="h-[50px] w-full animate-pulse rounded-pill bg-paper/[0.06] motion-reduce:animate-none" />
       </PaywallFoot>
+    );
+  } else if (phase === "signed-out" && firstPlan(tier === "pro" ? proOffers : plusOffers)) {
+    // The plans and their prices, and the button asks for the sign-in at the moment of buying.
+    bottom = (
+      <ReadyBottom
+        place="web"
+        tier={tier}
+        offers={tier === "pro" ? proOffers : plusOffers}
+        selected={selected}
+        onSelect={setSelected}
+        plusOwned={false}
+        busy={busy}
+        note={note}
+        onSubscribe={() => {
+          markAccountFrom("plus");
+          router.push("/signin?next=/pricing");
+        }}
+        onManage={onManage}
+      />
     );
   } else if (phase === "signed-out") {
     bottom = <SignedOutFoot place="web" />;
@@ -325,6 +361,7 @@ export function WebPaywall() {
         // On the Pro tab: Plus bought somewhere and billed, so the reader is
         // told to cancel it once Pro starts. A grant is never billed.
         plusOwned={active === "plus"}
+        givenEndsOn={given}
         busy={busy}
         note={note}
         onSubscribe={onSubscribe}

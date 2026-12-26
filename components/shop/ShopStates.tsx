@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Skeleton, SkeletonList } from "@/components/ui/Skeleton";
 import { isNetworkFailure } from "@/lib/api/networkFailure";
@@ -175,16 +175,45 @@ export function ShopError({
   // is the engine's own ("Failed to fetch"), which told a reader nothing, so
   // it is shown the same plain line as no message at all. The plain line is
   // in the catalogs, so a phone set to Greek reads it in Greek.
-  const ours = message && !isNetworkFailure(message) ? message : null;
+  const silent = isNetworkFailure(message);
+  const ours = message && !silent ? message : null;
+  const said = ours ?? t("shop.couldntReachTheShop");
+  // With no signal, each Try again answers in the line itself: it becomes "No
+  // signal. Check your connection and try again." (auth.noSignal), and comes
+  // again at each tap (Gate 2.1-1, finding 1: on the shop and its stores the
+  // tap changed nothing). In the line, not under the button as Community's is
+  // (components/ui/NoSignalLine.tsx), since this line already asks the reader
+  // to check the connection, and a screen says each thing once. Both lines'
+  // places are held from the first frame, so the change moves nothing.
+  const [tries, setTries] = useState(0);
+  const retry = onRetry
+    ? () => {
+        setTries((n) => n + 1);
+        onRetry();
+      }
+    : undefined;
+  const now = silent && tries > 0 ? t("auth.noSignal") : said;
   return (
     <div className="mx-auto max-w-[520px] px-5 py-16 text-center">
-      <p className="font-serif text-body text-paper/70 leading-[1.6]">
-        {ours ?? t("shop.couldntReachTheShop")}
+      <p role={silent ? "status" : undefined} data-no-signal={silent ? "" : undefined} className="grid font-serif text-body text-paper/70 leading-[1.6]">
+        {silent ? (
+          <>
+            <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+              {said}
+            </span>
+            <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+              {t("auth.noSignal")}
+            </span>
+          </>
+        ) : null}
+        <span key={silent ? tries : 0} className={cn("col-start-1 row-start-1", silent && tries > 0 && "rise-in")}>
+          {now}
+        </span>
       </p>
-      {onRetry ? (
+      {retry ? (
         <button
           type="button"
-          onClick={onRetry}
+          onClick={retry}
           className="tap-press mt-5 inline-flex min-h-[44px] items-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper hover:border-paper/45"
         >
           {t("error.tryAgain")}

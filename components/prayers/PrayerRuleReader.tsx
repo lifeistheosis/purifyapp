@@ -72,6 +72,7 @@ import { PrayerStep } from "@/components/prayers/service/PrayerStep";
 import { RuleEnd } from "@/components/prayers/service/RuleEnd";
 import { goToPrayer, useLitLine } from "@/components/prayers/service/useLitLine";
 import { usePassedSteps } from "@/components/prayers/service/usePassedSteps";
+import { useSpaceKey } from "@/components/prayers/service/useSpaceKey";
 import { isRuleBookmarked, toggleRuleBookmark } from "@/lib/prayers/bookmarks";
 import { carriedFor } from "@/lib/campaigns/carried";
 import { useCarried } from "@/lib/campaigns/useCarried";
@@ -86,9 +87,9 @@ import { markWallPrayed, unmarkWallPrayed, wallNamesFor } from "@/lib/prayers/wa
 const COMMEMORATION_ID = "commemoration";
 /**
  * How long the end's answer is held (build 93 note 14): past its last motion
- * (globals.css, "The end of a rule": the pool and the lines after it end at
- * 1400ms), then let go, so nothing can play it again. A pool shown again, by
- * a palette changed at the end, would otherwise grow in a second time.
+ * (globals.css, "A finish, the same at every end": the last of it ends at
+ * 1200ms), then let go, so nothing can play it again: a palette changed at
+ * the end would otherwise draw it a second time.
  */
 const MOMENT_MS = 1600;
 import { isKept } from "@/lib/rhythm/marks";
@@ -174,6 +175,8 @@ export function PrayerRuleReader({
   // lands in each new prayer (build 97 note 1; build 89 note 7's Easy Scroll,
   // whose snapping went at build 93 note 2): the phone's own scroll.
   useLitLine(article);
+  // On a computer, Space begins and each press glides to the next part (his note 2 of 2026-12-23).
+  useSpaceKey(article);
 
   const snap = useSyncExternalStore(subscribe, () => readSnap(rule.id), () => SERVER_SNAP);
   const done = useMemo(() => new Set(snap.done), [snap.done]);

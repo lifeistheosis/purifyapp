@@ -112,7 +112,7 @@ export function CouncilShelf({ council, books, others }: { council: ShelfCouncil
         ) : null}
 
         {council.picture ? (
-          <p data-council-credit="" className="mt-10 font-sans text-[11px] leading-snug text-paper/45">
+          <p data-council-credit="" className="mt-10 font-sans text-[13px] leading-snug text-paper/45">
             {council.picture.credit}
           </p>
         ) : null}

@@ -1,0 +1,35 @@
+// The letter in a long language and in Arabic, to see that it holds. These words are the drawing's own: no email is
+// sent in another language, and no one who speaks them has read these.
+export const other = (giftDay) => ({
+  de: (g) => ({
+    lang: "de",
+    kind: "Ein Geschenk",
+    subject: "Ein Geschenk für dich: drei Monate Plus",
+    preheader: "Dafür wird nichts berechnet, weder dann noch danach.",
+    title: "Purify hat dir drei Monate Plus geschenkt",
+    until: `Öffne es heute, dann gehört es dir bis zum ${giftDay(g.endsAt, "de").replace(/ /g, "\u00a0")}.`,
+    wish: "Möge es dir beim Beten und beim Lesen eine Hilfe sein.",
+    how: "Es beginnt an dem Tag, an dem du es öffnest, und wenn es endet, bleibt alles, was du gespeichert hast. Dafür wird nichts berechnet, weder dann noch danach.",
+    open: "Dein Geschenk öffnen",
+    signOff: "Edgar, das Purify-Team",
+    why: "Du bekommst diese E-Mail, weil Purify dir ein Geschenk gemacht hat. Antworte auf sie, und ein Mensch liest es.",
+    unsubscribe: "Abmelden",
+    sender: "Dies ist eine Service-E-Mail von Purify Orthodox LLC",
+  }),
+  ar: (g) => ({
+    lang: "ar",
+    dir: "rtl",
+    kind: "هدية",
+    subject: "هدية لك: ثلاثة أشهر من Plus",
+    preheader: "لا يُحسب عليك شيء، لا حينها ولا بعدها.",
+    title: "أهداك Purify ثلاثة أشهر من Plus",
+    until: `افتحها اليوم فتبقى لك حتى ${giftDay(g.endsAt, "ar").replace(/ /g, "\u00a0")}.`,
+    wish: "نرجو أن تعينك في صلاتك وفي قراءتك.",
+    how: "تبدأ يوم تفتحها، وحين تنتهي يبقى كل ما حفظته. لا يُحسب عليك شيء، لا حينها ولا بعدها.",
+    open: "افتح هديتك",
+    signOff: "إدغار، فريق Purify",
+    why: "تصلك هذه الرسالة لأن Purify قدّم لك هدية. ردّ عليها فيقرأها شخص منا.",
+    unsubscribe: "إلغاء الاشتراك",
+    sender: "هذه رسالة خدمة من Purify Orthodox LLC",
+  }),
+});

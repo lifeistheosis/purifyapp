@@ -92,7 +92,7 @@ const SWEPT = [
   "home.seeToday", "signin.newHere", "signup.alreadyHaveAccount", "prayers.openTodaysPrayer",
   "prayers.today.readPassage", "prayers.today.openRule", "prayers.today.learnHow", "prayers.today.psalter",
   "prayers.today.browseSaints", "prayers.today.learnLink", "prayers.hours.allHours", "prayers.akathists.openAll",
-  "study.gatherTheLinesThatStrike", "study.enter", "ui.backToChooser", "ui.accountX", "ui.setAPasswordFirst",
+  "study.gatherTheLinesThatStrike", "study.enter", "ui.accountX", "ui.setAPasswordFirst",
   "ui.manage", "ui.citationsFromTheFathers", "ui.openTheCouncil", "ui.useLocallyX", "ui.createAnAccountX",
   "ui.takingTooLongOpenYour", "ui.seeAll", "shop.allCampaigns", "shop.freeShippingOnEveryOrder", "shop.messagesX",
   "shop.viewTheOrder", "shop.viewYourApplicationStatus", "shop.yourOrdersX", "shop.readTheLife",
@@ -160,7 +160,9 @@ describe("no typed arrow in the pages and components", () => {
   it("the footer no longer strips an arrow the words no longer carry", () => {
     const footer = code("components/layout/Footer.tsx");
     expect(footer.includes('t("prayers.openTodaysPrayer").replace('), "the footer still strips a mark from today's prayer").toBe(false);
-    expect(footer.includes('{ label: t("prayers.openTodaysPrayer"), href: "/prayers/today" }'), "today's prayer in the footer, its words as the catalogue says them").toBe(true);
+    // Today's prayer left the footer in 2.1: it was the same page as Today, in the calendar's group (his yes
+    // of 2026-12-14 to the minimalist batch, 7; lib/nav/__tests__/footerToday.test.ts holds each place once).
+    expect(footer.includes('{ label: t("nav.today"), href: "/prayers/today" }'), "Today in the footer, its words as the catalogue says them").toBe(true);
   });
 });
 

@@ -404,7 +404,7 @@ export function fastingStatus(date: Date, style: CalStyle, reckoning: PaschaReck
  ruleId: stricter ? "nativityFinal" : "nativityWeekday",
  label: stricter ? "Nativity Fast, wine and oil" : "Nativity Fast, fish allowed",
  rule: stricter
- ? "The final stretch before Nativity (Dec 20 to 24). Wine and oil only on weekdays."
+ ? "The final stretch before Nativity. Wine and oil only on weekdays."
  : "Nativity Fast. Fish allowed on weekdays, except Wednesday and Friday.",
  };
  }

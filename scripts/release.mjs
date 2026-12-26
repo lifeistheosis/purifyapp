@@ -170,6 +170,13 @@ function note(v) {
   const name = v.split(".").length > 2 ? "" : String(draft.name ?? had ?? "").trim();
   const entry = { version: v, ...(name ? { name } : {}), kind: draft.kind, date: longDate(draft.date), blurb: draft.blurb, items: draft.items };
   writeJson("data/changelog/entries.json", [entry, ...json("data/changelog/entries.json").filter((e) => e.version !== v)]);
+  // The bell's own small list of updates goes with it (lib/whatsNew/releaseIndex.ts).
+  writeJson(
+    "data/changelog/release-index.json",
+    json("data/changelog/entries.json")
+      .filter((e) => /^[A-Za-z]+\s+\d{1,2},\s*\d{4}$/.test(e.date.trim()))
+      .map((e) => ({ version: e.version, date: new Date(`${e.date} 12:00 UTC`).toISOString().slice(0, 10), title: e.kind })),
+  );
   const patch = { id: `v${v.replaceAll(".", "-")}`, version: v, date: draft.date, title: draft.title || draft.kind, intro: long.intro, sections: long.sections };
   writeJson("data/changelog/patches.json", [patch, ...json("data/changelog/patches.json").filter((p) => p.version !== v)]);
 
@@ -177,15 +184,20 @@ function note(v) {
   // and its reason is left empty on purpose, so the unit test refuses the
   // release until somebody writes why.
   const listPath = `data/changelog/checklists/${v}.json`;
-  const before = exists(listPath) ? json(listPath).categories ?? {} : {};
-  const filed = new Set(draft.items.filter((it) => typeof it !== "string").map((it) => it.category));
+  const kept = exists(listPath) ? json(listPath) : {};
+  const before = kept.categories ?? {};
+  const filed = new Set(draft.items.flatMap((it) => (typeof it !== "string" && it.category ? [it.category] : [])));
   const categories = Object.fromEntries(
     CATEGORIES.map((c) => [c, filed.has(c) ? { status: "shipped" } : { status: "skipped", reason: before[c]?.reason ?? "" }]),
   );
-  writeJson(listPath, { version: v, categories });
+  // What was found new, and where each is told, is kept (node scripts/herald.mjs find).
+  writeJson(listPath, { version: v, categories, ...(kept.found ? { found: kept.found } : {}) });
   const open = CATEGORIES.filter((c) => categories[c].status === "skipped" && !categories[c].reason);
   console.log(`Note ${v}: ${draft.items.length} lines, ${long.sections.length} sections, in entries.json and patches.json.`);
   console.log(open.length ? `Write a reason in ${listPath} for: ${open.join(", ")}.` : `Checklist ${listPath} is complete.`);
+  // What the app outlines in red is this version's, from the files and from the note's own rows (scripts/new-in-release.mjs).
+  if (versions().version === v) spawnSync(process.execPath, ["scripts/new-in-release.mjs"], { stdio: "inherit" });
+  else console.log(`When the version is bumped to ${v}: node scripts/new-in-release.mjs`);
 }
 
 // ---------------------------------------------------------------- bump
@@ -390,6 +402,7 @@ function check() {
   }
   if (entries[0]?.version === want) {
     line(!JSON.stringify([entries[0], patches[0]]).includes(EM_DASH), "no em dash in the note");
+    line(spawnSync(process.execPath, ["scripts/new-in-release.mjs", "--check"], { stdio: "ignore" }).status === 0, "what the app outlines in red is this version's (data/library/new.json)", "node scripts/new-in-release.mjs");
     const listPath = `data/changelog/checklists/${want}.json`;
     line(exists(listPath), `the Update Hierarchy checklist exists (${listPath})`);
     if (exists(listPath)) {
@@ -403,6 +416,9 @@ function check() {
       }
     }
   }
+
+  // The Herald: everything new is found and told, in one form, on one day (docs/HERALD.md).
+  if (want === release) line(spawnSync(process.execPath, ["scripts/herald.mjs"], { stdio: "ignore" }).status === 0, "the Herald is ready: all found, enough, one form, one day", "node scripts/herald.mjs says which line is not");
 
   console.log("\nThe top of What's New");
   const hl = highlights();
@@ -461,6 +477,16 @@ function check() {
         ? "node scripts/release.mjs board"
         : "a newer message: written in Admin, Patch notes, the board message, then node scripts/patch-notes.mjs pull --apply",
     );
+    // Told on its own date (lib/whatsNew/board.ts), so the day and the words are the drop's and the note's, to the letter.
+    if (want === release && exists(dropPath)) {
+      let own = null;
+      try {
+        own = boardEntry({ drop: json(dropPath), note: ownNote });
+      } catch (e) {
+        line(false, e.message, "node scripts/release.mjs board");
+      }
+      if (own) line(JSON.stringify(json("data/changelog/board.json").find((m) => m.headline === own.headline)) === JSON.stringify(own), `${release}'s message is the drop's own, and waits for ${own.date}`, "node scripts/release.mjs board");
+    }
   }
 
   console.log("\nGit");

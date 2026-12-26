@@ -226,9 +226,9 @@ describe("with motion reduced, the way into a piece's page on the export stays s
 
   it("puts the query page's mark in with no <ViewTransition> around it where the screen cannot move", () => {
     expect(ret).toContain('const mark = <span aria-hidden data-route-mark={page} className="route-mark" />;');
-    const still = ret.indexOf("if (!canMove()) return mark;");
-    expect(still).toBeGreaterThan(-1);
-    expect(still).toBeLessThan(ret.indexOf("<ViewTransition default="));
+    // The mark alone, where it cannot (the link's own focus is let go of beside it either way, lib/nav/letGoOfTap.ts).
+    expect(ret).toMatch(/\{canMove\(\) \? \(\s*<ViewTransition default="none"[\s\S]*?<\/ViewTransition>\s*\) : \(\s*mark\s*\)\}/);
+    expect(ret.match(/<ViewTransition default=/g)).toHaveLength(1);
   });
 
   it("and the bridge's own mark is never put in by a page switch: it stands from the first draw, whatever the page", () => {

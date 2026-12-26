@@ -18,14 +18,15 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { forgetHold, useSignedHold } from "@/lib/auth/signedHold";
+import { cn } from "@/lib/cn";
 import { getClientPlan, type ClientPlan } from "@/lib/entitlements/client";
+import { givenPlusEnds } from "@/lib/entitlements/keepPlus";
 import { PLUS_ROWS, PRO_ROWS, SOON_LABEL, rowsHere } from "@/lib/premium/plusRows";
 import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { FeatureShowcase, type ShowcaseItem } from "@/components/premium/FeatureShowcase";
 import { PREMIUM_CTA, PREMIUM_GHOST } from "@/components/premium/PremiumUI";
 import { deviceDateLocale } from "@/lib/i18n/deviceDates";
-import { isNativeClient } from "@/lib/platform/native";
 
 // How the plan came, and when it renews, in the reader's language (the Plus
 // page and Your plan in all twenty-one languages, 2026-11-10). The stores keep
@@ -49,15 +50,17 @@ function fmtDate(iso: string): string {
   });
 }
 
+/** Plus that was given, by us with thanks or as a gift: the day here is the day it ends, never one it renews on. */
+const wasGiven = (plan: ClientPlan): boolean => plan.source === "comp" || plan.source === "gift";
+
 function billing(plan: ClientPlan, t: (key: string, replacements?: Record<string, string | number>) => string): { label: string; value: string } {
   const until = plan.tier === "pro" ? plan.proUntil : plan.plusUntil;
-  const comp = plan.source === "comp";
   if (plan.supporter && !until) return { label: t("yourPlan.access"), value: t("yourPlan.lifetime") };
   if (!until) return { label: t("yourPlan.renews"), value: t("yourPlan.notRecorded") };
   const farFuture = new Date(until).getFullYear() >= 2090;
-  if (comp) {
+  if (wasGiven(plan)) {
     return {
-      label: t("yourPlan.source.comp"),
+      label: sourceLabel(plan.source, t),
       value: farFuture ? t("yourPlan.noExpiry") : t("yourPlan.until", { date: fmtDate(until) }),
     };
   }
@@ -83,14 +86,14 @@ const FREE: ClientPlan = {
 
 /**
  * Where a reader without Plus is sent from this screen: the page their Plus
- * button opens (components/nav/MobilePremiumButton.tsx). In the apps that is
- * /pricing, the one Plus page (round 3 of the fifteen screens): this screen
- * was the only thing in the apps that still opened /premium, the older table
- * of plans with its list of ticks. The website keeps /premium, where its own
- * Plus button leads.
+ * button opens (components/nav/MobilePremiumButton.tsx), /pricing, the one
+ * Plus page. The apps have opened it alone since round 3 of the fifteen
+ * screens; the website's Plus links led to /premium, the older table of plans
+ * with its list of ticks, until 2.1 (his yes of 2026-12-14 to the minimalist
+ * batch, 7: "point all Plus links to one page").
  */
 function noPlan(): string {
-  return isNativeClient() ? "/pricing" : "/premium";
+  return "/pricing";
 }
 
 export function PlanScreen() {
@@ -207,9 +210,10 @@ export function PlanView({ plan }: { plan: ClientPlan }) {
 
       <div className="relative mx-auto w-full max-w-[680px] px-5 md:px-8">
         {/* Status */}
-        <div className="reveal-rise mt-5 grid grid-cols-3 gap-2" style={delay(1)}>
+        {/* Given Plus says so once, over its end: "Complimentary" stood in two tiles, and out of one of them on a phone. */}
+        <div className={cn("reveal-rise mt-5 grid gap-2", wasGiven(plan) ? "grid-cols-2" : "grid-cols-3")} style={delay(1)}>
           <StatTile label={t("ui.plan")} value={isPro ? "Pro" : "Plus"} />
-          <StatTile label={t("ui.accessVia")} value={source} />
+          {wasGiven(plan) ? null : <StatTile label={t("ui.accessVia")} value={source} />}
           <StatTile label={bill.label} value={bill.value} />
         </div>
 
@@ -224,11 +228,17 @@ export function PlanView({ plan }: { plan: ClientPlan }) {
           <Link href="/prayers/today" className={PREMIUM_CTA}>
             {t("ui.backToReading")}
           </Link>
-          {plan.source !== "comp" && (
+          {/* Given Plus with an end can be kept (his word, 2026-12-25); anything billed is managed. A gift keeps the way to
+              manage: a member who pays reads "gift" here too, from the day they open one to their next renewal. */}
+          {givenPlusEnds(plan) ? (
+            <Link href="/pricing" className={PREMIUM_GHOST}>
+              {t("plus.screen.keepIt")}
+            </Link>
+          ) : plan.source !== "comp" ? (
             <Link href="/pricing" className={PREMIUM_GHOST}>
               {t("ui.manageSubscription")}
             </Link>
-          )}
+          ) : null}
         </div>
         {plan.source === "comp" && (
           <p className="reveal-rise mt-4 text-center font-sans text-caption text-paper/45" style={delay(3)}>

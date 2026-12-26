@@ -242,7 +242,7 @@ export function ChantDock({
           <ChantCover cover={now.cover} size="thumb" className="w-12 shrink-0 rounded-[8px]" />
           <span className="min-w-0">
             <span className="block truncate font-sans text-[14px] font-semibold leading-[19px] text-paper">{now.title}</span>
-            <span className="block truncate font-sans text-[12.5px] leading-[17px] text-paper/60">{now.by}</span>
+            <span className="block truncate font-sans text-[13px] leading-[17px] text-paper/60">{now.by}</span>
           </span>
         </div>
       ) : null}

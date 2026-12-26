@@ -36,7 +36,7 @@ describe("the @handle and Follows you", () => {
   it("keeps the @handle in the middle column and the mark beside it, on one line", () => {
     const { cls, inner } = row("herman", MARK, "@herman");
     expect(cls).toEqual(expect.arrayContaining(["grid", "grid-cols-[1fr_auto_1fr]", "items-center"]));
-    expect(inner).toMatch(/<span class="col-start-2[^"]*">@herman<\/span>/);
+    expect(inner).toMatch(/<span dir="ltr" class="col-start-2[^"]*">@herman<\/span>/);
     expect(inner).toMatch(/<span class="col-start-3 justify-self-start whitespace-nowrap"><span data-mark="">Follows you<\/span><\/span>/);
     expect(inner.indexOf("@herman")).toBeLessThan(inner.indexOf("Follows you"));
   });
@@ -45,7 +45,7 @@ describe("the @handle and Follows you", () => {
     const { cls, inner } = row("herman", null, "@herman");
     expect(cls).toEqual(expect.arrayContaining(["flex", "flex-wrap", "justify-center"]));
     expect(cls).not.toContain("grid");
-    expect(inner).toBe("<span>@herman</span>");
+    expect(inner).toBe('<span dir="ltr">@herman</span>');
   });
 
   it("centres the mark alone where there is no handle (the Plus page's try window)", () => {

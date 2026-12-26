@@ -54,7 +54,7 @@ describe("handleProblem", () => {
 
 describe("handleBase", () => {
   it("reduces a display name the way profile_handle_base() does", () => {
-    expect(handleBase("Edgar Jesus Augustin")).toBe("edgarjesusaugustin");
+    expect(handleBase("John Mark Carpenter")).toBe("johnmarkcarpenter");
     expect(handleBase("St. Mary")).toBe("st.mary");
     expect(handleBase("...dots...")).toBe("dots");
   });

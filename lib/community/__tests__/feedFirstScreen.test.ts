@@ -79,8 +79,9 @@ describe("the community feed, as it opens", () => {
     // it. The skeleton row is that tall, line included.
     expect(tabs).toMatch(/"flex items-end gap-3 border-b border-paper\/\[0\.08\]"/);
     expect(tabs).toMatch(/community-tab hit-44 relative min-h-11 /);
+    // And while it is asked whether clergy answer, so Ask a Priest never comes and goes (the fifty, 32).
     expect(client).toMatch(
-      /result === undefined \? \(\s*<div aria-hidden className="flex h-\[calc\(2\.75rem\+1px\)\] items-end gap-6 border-b border-paper\/\[0\.08\] pb-3">/,
+      /result === undefined \|\| clergy === undefined \? \(\s*<div aria-hidden className="flex h-\[calc\(2\.75rem\+1px\)\] items-end gap-6 border-b border-paper\/\[0\.08\] pb-3">/,
     );
   });
 });

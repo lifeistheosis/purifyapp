@@ -61,9 +61,10 @@ const PILL =
  * A campaign's own page (1.9), built as a saint's page is: its picture at
  * the head under a clear bar, its name over the picture's foot, then what a
  * reader does with it. Pray goes to the prayer, which stands whole on the
- * page with the name in it, word for word from the prayer book and with its
- * printing. Add to my prayers puts the name into the reader's own prayers
- * (CampaignJoinSheet). Share sends its link, which names nobody.
+ * page with the name in it, the prayer book's words in the English the reader
+ * picked and with their printing. Add to my prayers puts the name into the
+ * reader's own prayers (CampaignJoinSheet). Share sends its link, which names
+ * nobody.
  *
  * Nobody is counted: the page says who asked, what for, and until when.
  *
@@ -366,8 +367,8 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
 
       {picturesOn ? <CampaignPictures campaignId={campaign.id} mine={mine} result={pictures} reload={reloadPictures} onNotice={said} /> : null}
 
-      {/* The prayer, whole, with the name in it: word for word from the
-          prayer book, and where it is printed. */}
+      {/* The prayer, whole, with the name in it: the prayer book's words, in
+          the English the reader picked, and where they are printed. */}
       <h2 id="campaign-prayer" tabIndex={-1} className="mt-8 scroll-mt-24 font-heading text-lede leading-tight text-paper focus:outline-none">
         {t("campaigns.thePrayer")}
       </h2>

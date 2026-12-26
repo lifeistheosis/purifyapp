@@ -55,6 +55,17 @@ export function deviceDateLocale(): string | undefined {
   return writesDatesIn(navigator.language) ? undefined : "en";
 }
 
+/**
+ * A day named inside a sentence, "January 1": its parts stay on one line, and
+ * it stands by itself beside a word of the other direction (two isolates).
+ * Without them the Urdu line drew the day's number beside "Plus", as "Plus 1",
+ * and the month on the next line (2026-12-26).
+ */
+export function dayInSentence(day: string | Date, locale: string): string {
+  const said = new Date(day).toLocaleDateString(dateLocale(locale), { day: "numeric", month: "long" });
+  return `\u2068${said.replace(/\s/g, "\u00a0")}\u2069`;
+}
+
 /** Tests ask again after changing what the engine says. */
 export function forgetDeviceDatesForTests(): void {
   answers.clear();

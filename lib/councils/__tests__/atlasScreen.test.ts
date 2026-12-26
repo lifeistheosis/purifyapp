@@ -45,7 +45,9 @@ describe("the door on the page", () => {
   });
 
   it("loads the atlas only when it is first wanted", () => {
-    expect(DOOR).toMatch(/dynamic\(\(\) => loadAtlas\(\)\.then\(\(m\) => m\.MapAtlas\), \{ ssr: false \}\)/);
+    expect(DOOR).toMatch(/openedByTap\(\(\) => loadAtlas\(\)\.then\(\(m\) => exported\(m, "MapAtlas"\)\)\)/);
+    // Its own close takes a step; when its script does not come the door is simply shut again.
+    expect(DOOR).toContain("onFailed={() => setAtlas(null)}");
   });
 });
 

@@ -5,17 +5,23 @@ import { useEffect, useRef, useState } from "react";
 
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { Sheet } from "@/components/ui/Sheet";
 import { fetchCommunityPosts } from "@/lib/community/client";
 import { communityEnabled } from "@/lib/community/flags";
 import { timeAgo, type CommunityPost } from "@/lib/community/types";
 
 /**
- * "Discussed in Community", at the foot of a Bible chapter: the latest posts
- * about this chapter (a verse shared from it, or a conversation that names
- * it), and a way to start one. Read on the device, like the feed, so the
- * phone apps' local-first chapters get it too; renders nothing until there
- * is something to show or a way to start, and nothing at all while
- * Community is switched off.
+ * A chapter's Community, at its foot: one quiet row, with the conversations
+ * behind it (2.1, his yes of 2026-12-14 to the minimalist batch, 4: "move
+ * 'Discussed in Community' out of Scripture, behind a link"). Where readers
+ * have talked about the chapter (a verse shared from it, or a conversation
+ * that names it), the row says how many and opens a sheet with the latest
+ * posts, Start a conversation and See all; where none has, the row is Start a
+ * conversation itself. Until 2.1 the posts stood in a card under the chapter,
+ * in the reading. Read on the device, like the feed, so the phone apps'
+ * local-first chapters get it too; nothing at all while Community is switched
+ * off.
  *
  * Nothing on a page moves after it arrives (Updates 97, 2026-11-15). The
  * section stands above the chapter's foot (KeepScrolling) and its answer
@@ -24,7 +30,7 @@ import { timeAgo, type CommunityPost } from "@/lib/community/types";
  * off or was never reached draws nothing: offline nobody knows that no one
  * has discussed the chapter, and the quiet card drawn for that moved the foot
  * 83 to 91px in the frame after a chapter opened at its end. A reader at the
- * foot sees the section once its place has gone below the screen.
+ * foot sees the row once its place has gone below the screen.
  */
 const SHOWN = 3;
 
@@ -35,6 +41,7 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string; 
   // The chapter whose section may be drawn: its answer is in and its place has been below the screen.
   const [placed, setPlaced] = useState<string | null>(null);
   const slot = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
   const enabled = communityEnabled();
 
   useEffect(() => {
@@ -76,19 +83,35 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string; 
   // Until then an empty holder keeps the place from the first frame. It takes no room: the margins run through it.
   if (!loaded || loaded.ref !== ref || placed !== ref) return <div ref={slot} />;
   const posts = loaded.posts.slice(0, SHOWN);
+  const about = `${bookName} ${chapter}`;
+  // One row, a thumb's height, on the page without a box: its name in the ink, one quiet line under it.
+  const row = "tap-press mt-10 flex min-h-11 w-full items-center gap-3 rounded-xl py-2 text-start";
+  const words = (name: string, line: string) => (
+    <>
+      <span className="min-w-0 flex-1">
+        <span className="block font-sans text-ui font-semibold leading-snug text-paper">{name}</span>
+        <span className="mt-0.5 block font-sans text-detail leading-snug text-paper/60">{line}</span>
+      </span>
+      <ChevronRight size={16} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
+    </>
+  );
+
+  // No one has talked about it yet: the row is the way to start.
+  if (posts.length === 0) {
+    return (
+      <Link data-reader-chrome data-chapter-discussed="start" href={`/community?about=${encodeURIComponent(ref)}#conversations`} className={row}>
+        {words(t("bible.discussedStart"), t("bible.discussedNone", { chapter: about }))}
+      </Link>
+    );
+  }
 
   return (
-    <section data-reader-chrome aria-labelledby="chapter-discussed" className="mt-10 rounded-2xl border border-paper/10 bg-paper/[0.03] p-5">
-      <h2 id="chapter-discussed" className="font-serif text-lede text-paper">
-        {t("bible.discussedTitle")}
-      </h2>
-      <p className="mt-1 font-sans text-detail text-paper/60">
-        {loaded.posts.length > 0
-          ? tn("bible.discussedCount", loaded.posts.length, { chapter: `${bookName} ${chapter}` })
-          : t("bible.discussedNone", { chapter: `${bookName} ${chapter}` })}
-      </p>
-      {posts.length > 0 ? (
-        <ul className="mt-4 space-y-2">
+    <>
+      <button type="button" data-reader-chrome data-chapter-discussed="open" aria-haspopup="dialog" onClick={() => setOpen(true)} className={row}>
+        {words(t("bible.discussedTitle"), tn("bible.discussedCount", loaded.posts.length, { chapter: about }))}
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t("bible.discussedTitle")}>
+        <ul className="space-y-2">
           {posts.map((p) => (
             <li key={p.id}>
               {/* On paper no well: a black one is grey there (Light turns only /20 and /30 into its warm shade),
@@ -112,23 +135,23 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string; 
             </li>
           ))}
         </ul>
-      ) : null}
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Link
-          href={`/community?about=${encodeURIComponent(ref)}#conversations`}
-          className="inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night"
-        >
-          {t("bible.discussedStart")}
-        </Link>
-        {loaded.posts.length > SHOWN ? (
+        <div className="mt-4 flex flex-wrap gap-2">
           <Link
-            href="/community#conversations"
-            className="inline-flex min-h-11 items-center rounded-pill border border-paper/20 px-4 font-sans text-detail font-semibold text-paper/80 hover:border-paper/40"
+            href={`/community?about=${encodeURIComponent(ref)}#conversations`}
+            className="inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night"
           >
-            {t("bible.discussedAll")}
+            {t("bible.discussedStart")}
           </Link>
-        ) : null}
-      </div>
-    </section>
+          {loaded.posts.length > SHOWN ? (
+            <Link
+              href="/community#conversations"
+              className="inline-flex min-h-11 items-center rounded-pill border border-paper/20 px-4 font-sans text-detail font-semibold text-paper/80 hover:border-paper/40"
+            >
+              {t("bible.discussedAll")}
+            </Link>
+          ) : null}
+        </div>
+      </Sheet>
+    </>
   );
 }

@@ -1,0 +1,393 @@
+diff --git a/lib/calendar/__tests__/nativityLastDays.test.ts b/lib/calendar/__tests__/nativityLastDays.test.ts
+new file mode 100644
+index 000000000..3ec2a3650
+--- /dev/null
++++ b/lib/calendar/__tests__/nativityLastDays.test.ts
+@@ -0,0 +1,88 @@
++// December 20 to 24, the last days before the Nativity, on both calendars.
++//
++// Until 2.1 a Saturday or a Sunday among them said "fish allowed", while the
++// weekdays around it allowed wine and oil alone. The Churches' own words, with
++// their links: docs/plans/v2.1/theophany-fast/sources.json, question 3.
++//
++// Dates are civil, at UTC noon. By the Old Calendar they are January 2 to 6.
++
++import { readdirSync, readFileSync } from "node:fs";
++import { join } from "node:path";
++import { describe, expect, it } from "vitest";
++
++import { fastNotAllowedKey } from "@/lib/calendar/fastFoods";
++import { fastingStatus, type CalStyle } from "@/lib/calendar/orthodox";
++import { fastDays } from "@/lib/email/retention/letters";
++import { buildDayTable } from "@/lib/widget/dayTable";
++
++const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
++const kind = (iso: string, style: CalStyle) => fastingStatus(at(iso), style).kind;
++const rule = (iso: string, style: CalStyle) => fastingStatus(at(iso), style).ruleId;
++
++describe("December 20 to 24 on a Saturday or a Sunday", () => {
++  it("allows wine and oil, not fish", () => {
++    expect(kind("2027-01-02", "old")).toBe("wine-oil"); // Saturday, December 20
++    expect(kind("2027-01-03", "old")).toBe("wine-oil"); // Sunday, December 21
++    expect(kind("2028-12-23", "new")).toBe("wine-oil"); // Saturday
++    expect(kind("2028-12-24", "new")).toBe("wine-oil"); // Sunday, the eve
++    expect(fastNotAllowedKey(kind("2027-01-02", "old"))).toBe("calendar.fast.not.wineOil");
++  });
++
++  it("allows fish on the Saturdays and Sundays before them, as before", () => {
++    expect(kind("2026-12-19", "new")).toBe("fish"); // Saturday
++    expect(kind("2026-12-13", "new")).toBe("fish"); // Sunday
++    expect(kind("2026-12-27", "old")).toBe("fish"); // Sunday, December 14
++    expect(kind("2028-01-01", "old")).toBe("fish"); // Saturday, December 19
++  });
++
++  it("leaves their weekdays as they were", () => {
++    expect(rule("2027-01-04", "old")).toBe("nativityFinal"); // Monday
++    expect(rule("2027-01-05", "old")).toBe("nativityFinal"); // Tuesday
++    expect(rule("2027-01-06", "old")).toBe("nativityWedFri"); // Wednesday, the eve: strict already
++    expect(kind("2027-01-06", "old")).toBe("strict");
++    expect(rule("2027-12-24", "new")).toBe("nativityWedFri"); // Friday, the eve: strict already
++    expect(kind("2027-12-24", "new")).toBe("strict");
++  });
++
++  it("moves no other day, from 2026 to 2036", () => {
++    let weekends = 0;
++    for (const style of ["new", "old"] as CalStyle[]) {
++      for (let t = Date.UTC(2026, 0, 1, 12); t <= Date.UTC(2036, 11, 31, 12); t += 86_400_000) {
++        const day = new Date(t);
++        const church = new Date(t - (style === "old" ? 13 * 86_400_000 : 0));
++        const last = church.getUTCMonth() === 11 && church.getUTCDate() >= 20 && church.getUTCDate() <= 24;
++        const dow = day.getUTCDay();
++        const status = fastingStatus(day, style);
++        const name = `${style} ${day.toISOString().slice(0, 10)}`;
++        if (last && (dow === 0 || dow === 6)) {
++          weekends++;
++          expect(status.kind, name).toBe("wine-oil");
++        }
++        expect(status.ruleId === "nativityFinal", name).toBe(last && dow !== 3 && dow !== 5);
++        if (last) expect(status.kind, name).not.toBe("fish");
++      }
++    }
++    expect(weekends).toBeGreaterThan(20);
++  });
++});
++
++describe("their words", () => {
++  const dir = join(process.cwd(), "lib/i18n/messages");
++  const catalogs = readdirSync(dir).filter((f) => f.endsWith(".json"));
++
++  it("no longer say wine and oil are for weekdays only, in any language: one sentence, the same on a Saturday", () => {
++    expect(catalogs.length).toBe(21);
++    for (const file of catalogs) {
++      const line = (JSON.parse(readFileSync(join(dir, file), "utf8")) as Record<string, string>)["calendar.fast.nativityFinal.rule"];
++      expect(line, file).toMatch(/\S/);
++      expect(line.split(/[.।۔]\s+\S/).length, file).toBe(1);
++    }
++    expect(fastingStatus(at("2027-01-02"), "old").rule).toBe("The last days before the Nativity. Wine and oil allowed.");
++  });
++
++  it("give the widgets and the fasting letter the same day", () => {
++    const { days } = buildDayTable(at("2027-01-02"), 2);
++    expect(days["2027-01-02"].old).toMatchObject({ fastLabel: "Nativity Fast, wine and oil", fastKind: "wine-oil", fastRule: "nativityFinal" });
++    expect(fastDays([at("2027-01-02"), at("2027-01-03")], "old").map((d) => d.fast?.label)).toEqual(["Nativity Fast, wine and oil", "Nativity Fast, wine and oil"]);
++  });
++});
+diff --git a/lib/calendar/orthodox.ts b/lib/calendar/orthodox.ts
+index 349ed6f66..e9bf48bcf 100644
+--- a/lib/calendar/orthodox.ts
++++ b/lib/calendar/orthodox.ts
+@@ -382,8 +382,11 @@ export function fastingStatus(date: Date, style: CalStyle, reckoning: PaschaReck
+ 
+  // ----- Nativity Fast -----
+  if (inRangeInclusive(f, nativityStart, nativityEnd)) {
++ // December 20 to 24, the last days: no fish on any of them, a Saturday or a
++ // Sunday too. Until 2.1 their weekend said fish. Each Church's own words:
++ // docs/plans/v2.1/theophany-fast/sources.json, question 3.
+  const stricter = day >= 20 && month === 11;
+- if (dow === 0 || dow === 6) {
++ if ((dow === 0 || dow === 6) && !stricter) {
+  return {
+  kind: "fish",
+  ruleId: "nativityWeekend",
+@@ -404,7 +407,7 @@ export function fastingStatus(date: Date, style: CalStyle, reckoning: PaschaReck
+  ruleId: stricter ? "nativityFinal" : "nativityWeekday",
+  label: stricter ? "Nativity Fast, wine and oil" : "Nativity Fast, fish allowed",
+  rule: stricter
+- ? "The final stretch before Nativity. Wine and oil only on weekdays."
++ ? "The last days before the Nativity. Wine and oil allowed."
+  : "Nativity Fast. Fish allowed on weekdays, except Wednesday and Friday.",
+  };
+  }
+diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
+index 629605200..eadc0ec54 100644
+--- a/lib/i18n/messages/ar.json
++++ b/lib/i18n/messages/ar.json
+@@ -540,7 +540,7 @@
+   "calendar.fast.nativityWedFri.label": "صوم الميلاد، قاطع",
+   "calendar.fast.nativityWedFri.rule": "بلا لحم أو ألبان أو سمك أو خمر أو زيت.",
+   "calendar.fast.nativityFinal.label": "صوم الميلاد، خمر وزيت",
+-  "calendar.fast.nativityFinal.rule": "الأيام الأخيرة قبل الميلاد. الخمر والزيت في أيام الأسبوع فقط.",
++  "calendar.fast.nativityFinal.rule": "الأيام الأخيرة قبل الميلاد.",
+   "calendar.fast.nativityWeekday.label": "صوم الميلاد، يسمح بالسمك",
+   "calendar.fast.nativityWeekday.rule": "في أيام الأسبوع، ما عدا الأربعاء والجمعة.",
+   "calendar.fast.apostlesWeekend.label": "صوم الرسل، يسمح بالسمك",
+diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
+index 6f673ecfb..a4996fbb8 100644
+--- a/lib/i18n/messages/bg.json
++++ b/lib/i18n/messages/bg.json
+@@ -524,7 +524,7 @@
+   "calendar.fast.nativityWedFri.label": "Рождественски пост, строг",
+   "calendar.fast.nativityWedFri.rule": "Без месо, млечни, риба, вино и олио.",
+   "calendar.fast.nativityFinal.label": "Рождественски пост, вино и олио",
+-  "calendar.fast.nativityFinal.rule": "Последните дни преди Рождество. Вино и олио само в делнични дни.",
++  "calendar.fast.nativityFinal.rule": "Последните дни преди Рождество.",
+   "calendar.fast.nativityWeekday.label": "Рождественски пост, разрешена риба",
+   "calendar.fast.nativityWeekday.rule": "В делнични дни, освен сряда и петък.",
+   "calendar.fast.apostlesWeekend.label": "Петров пост, разрешена риба",
+diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
+index 7b15c84b8..c5e6dfc33 100644
+--- a/lib/i18n/messages/de.json
++++ b/lib/i18n/messages/de.json
+@@ -524,7 +524,7 @@
+   "calendar.fast.nativityWedFri.label": "Weihnachtsfasten, streng",
+   "calendar.fast.nativityWedFri.rule": "Kein Fleisch, keine Milchprodukte, kein Fisch, kein Wein, kein Öl.",
+   "calendar.fast.nativityFinal.label": "Weihnachtsfasten, Wein und Öl",
+-  "calendar.fast.nativityFinal.rule": "Die letzte Strecke vor Weihnachten. An Wochentagen nur Wein und Öl.",
++  "calendar.fast.nativityFinal.rule": "Die letzte Strecke vor Weihnachten.",
+   "calendar.fast.nativityWeekday.label": "Weihnachtsfasten, Fisch erlaubt",
+   "calendar.fast.nativityWeekday.rule": "An Wochentagen, außer Mittwoch und Freitag.",
+   "calendar.fast.apostlesWeekend.label": "Apostelfasten, Fisch erlaubt",
+diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
+index 3f24138f9..7b65de91e 100644
+--- a/lib/i18n/messages/el.json
++++ b/lib/i18n/messages/el.json
+@@ -524,7 +524,7 @@
+   "calendar.fast.nativityWedFri.label": "Νηστεία των Χριστουγέννων, αυστηρή",
+   "calendar.fast.nativityWedFri.rule": "Χωρίς κρέας, γαλακτερά, ψάρι, οίνο ή έλαιο.",
+   "calendar.fast.nativityFinal.label": "Νηστεία των Χριστουγέννων, οίνος και έλαιο",
+-  "calendar.fast.nativityFinal.rule": "Οι τελευταίες ημέρες πριν από τα Χριστούγεννα. Οίνος και έλαιο μόνο τις καθημερινές.",
++  "calendar.fast.nativityFinal.rule": "Οι τελευταίες ημέρες πριν από τα Χριστούγεννα.",
+   "calendar.fast.nativityWeekday.label": "Νηστεία των Χριστουγέννων, κατάλυση ιχθύος",
+   "calendar.fast.nativityWeekday.rule": "Τις καθημερινές, εκτός Τετάρτης και Παρασκευής.",
+   "calendar.fast.apostlesWeekend.label": "Νηστεία των Αγίων Αποστόλων, κατάλυση ιχθύος",
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index 5988d607b..a36448d76 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -527,7 +527,7 @@
+   "calendar.fast.nativityWedFri.label": "Nativity Fast, strict",
+   "calendar.fast.nativityWedFri.rule": "No meat, dairy, fish, wine, or oil.",
+   "calendar.fast.nativityFinal.label": "Nativity Fast, wine and oil",
+-  "calendar.fast.nativityFinal.rule": "The final stretch before Nativity. Wine and oil only on weekdays.",
++  "calendar.fast.nativityFinal.rule": "The last days before the Nativity.",
+   "calendar.fast.nativityWeekday.label": "Nativity Fast, fish allowed",
+   "calendar.fast.nativityWeekday.rule": "On weekdays, except Wednesday and Friday.",
+   "calendar.fast.apostlesWeekend.label": "Apostles' Fast, fish allowed",
+diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
+index bcab0deec..e786dc3bc 100644
+--- a/lib/i18n/messages/es.json
++++ b/lib/i18n/messages/es.json
+@@ -524,7 +524,7 @@
+   "calendar.fast.nativityWedFri.label": "Ayuno de la Natividad, estricto",
+   "calendar.fast.nativityWedFri.rule": "Sin carne, lácteos, pescado, vino ni aceite.",
+   "calendar.fast.nativityFinal.label": "Ayuno de la Natividad, vino y aceite",
+-  "calendar.fast.nativityFinal.rule": "El último tramo antes de la Natividad. Vino y aceite solo entre semana.",
++  "calendar.fast.nativityFinal.rule": "El último tramo antes de la Natividad.",
+   "calendar.fast.nativityWeekday.label": "Ayuno de la Natividad, se permite pescado",
+   "calendar.fast.nativityWeekday.rule": "Entre semana, excepto miércoles y viernes.",
+   "calendar.fast.apostlesWeekend.label": "Ayuno de los Apóstoles, se permite pescado",
+diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
+index 441393413..3d7ef5081 100644
+--- a/lib/i18n/messages/fil.json
++++ b/lib/i18n/messages/fil.json
+@@ -524,7 +524,7 @@
+   "calendar.fast.nativityWedFri.label": "Ayuno ng Kapanganakan, mahigpit",
+   "calendar.fast.nativityWedFri.rule": "Walang karne, gatas, isda, alak, o langis.",
+   "calendar.fast.nativityFinal.label": "Ayuno ng Kapanganakan, alak at langis",
+-  "calendar.fast.nativityFinal.rule": "Ang huling bahagi bago ang Pasko. Alak at langis lamang sa mga karaniwang araw.",
++  "calendar.fast.nativityFinal.rule": "Ang huling bahagi bago ang Pasko.",
+   "calendar.fast.nativityWeekday.label": "Ayuno ng Kapanganakan, pinapayagan ang isda",
+   "calendar.fast.nativityWeekday.rule": "Sa mga karaniwang araw, maliban sa Miyerkules at Biyernes.",
+   "calendar.fast.apostlesWeekend.label": "Ayuno ng mga Apostol, pinapayagan ang isda",
+diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
+index ac35d66d2..ac69e0fa0 100644
+--- a/lib/i18n/messages/fr.json
++++ b/lib/i18n/messages/fr.json
+@@ -524,7 +524,7 @@
+   "calendar.fast.nativityWedFri.label": "Carême de la Nativité, strict",
+   "calendar.fast.nativityWedFri.rule": "Ni viande, ni laitages, ni poisson, ni vin, ni huile.",
+   "calendar.fast.nativityFinal.label": "Carême de la Nativité, vin et huile",
+-  "calendar.fast.nativityFinal.rule": "La dernière ligne droite avant la Nativité. Vin et huile seulement en semaine.",
++  "calendar.fast.nativityFinal.rule": "La dernière ligne droite avant la Nativité.",
+   "calendar.fast.nativityWeekday.label": "Carême de la Nativité, poisson autorisé",
+   "calendar.fast.nativityWeekday.rule": "En semaine, sauf le mercredi et le vendredi.",
+   "calendar.fast.apostlesWeekend.label": "Carême des Apôtres, poisson autorisé",
+diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
+index 72709aa71..1406cfcaa 100644
+--- a/lib/i18n/messages/hu.json
++++ b/lib/i18n/messages/hu.json
+@@ -524,7 +524,7 @@
+   "calendar.fast.nativityWedFri.label": "Karácsonyi böjt, szigorú",
+   "calendar.fast.nativityWedFri.rule": "Hús, tejtermék, hal, bor és olaj nélkül.",
+   "calendar.fast.nativityFinal.label": "Karácsonyi böjt, bor és olaj",
+-  "calendar.fast.nativityFinal.rule": "Az utolsó szakasz karácsony előtt. Bor és olaj csak hétköznap.",
++  "calendar.fast.nativityFinal.rule": "Az utolsó szakasz karácsony előtt.",
+   "calendar.fast.nativityWeekday.label": "Karácsonyi böjt, hal engedélyezett",
+   "calendar.fast.nativityWeekday.rule": "Hétköznap, kivéve szerdát és pénteket.",
+   "calendar.fast.apostlesWeekend.label": "Apostolok böjtje, hal engedélyezett",
+diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
+index 839594d03..1df8ddb40 100644
+--- a/lib/i18n/messages/id.json
++++ b/lib/i18n/messages/id.json
+@@ -524,7 +524,7 @@
+   "calendar.fast.nativityWedFri.label": "Puasa Natal, ketat",
+   "calendar.fast.nativityWedFri.rule": "Tanpa daging, susu, ikan, anggur, atau minyak.",
+   "calendar.fast.nativityFinal.label": "Puasa Natal, anggur dan minyak",
+-  "calendar.fast.nativityFinal.rule": "Hari-hari terakhir menjelang Natal. Anggur dan minyak hanya pada hari kerja.",
++  "calendar.fast.nativityFinal.rule": "Hari-hari terakhir menjelang Natal.",
+   "calendar.fast.nativityWeekday.label": "Puasa Natal, ikan diperbolehkan",
+   "calendar.fast.nativityWeekday.rule": "Pada hari kerja, kecuali Rabu dan Jumat.",
+   "calendar.fast.apostlesWeekend.label": "Puasa Para Rasul, ikan diperbolehkan",
+diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
+index 0874e25f2..40a6c48e3 100644
+--- a/lib/i18n/messages/it.json
++++ b/lib/i18n/messages/it.json
+@@ -524,7 +524,7 @@
+   "calendar.fast.nativityWedFri.label": "Digiuno della Natività, stretto",
+   "calendar.fast.nativityWedFri.rule": "Niente carne, latticini, pesce, vino o olio.",
+   "calendar.fast.nativityFinal.label": "Digiuno della Natività, vino e olio",
+-  "calendar.fast.nativityFinal.rule": "L'ultimo tratto prima della Natività. Vino e olio solo nei giorni feriali.",
++  "calendar.fast.nativityFinal.rule": "L'ultimo tratto prima della Natività.",
+   "calendar.fast.nativityWeekday.label": "Digiuno della Natività, pesce consentito",
+   "calendar.fast.nativityWeekday.rule": "Nei giorni feriali, tranne mercoledì e venerdì.",
+   "calendar.fast.apostlesWeekend.label": "Digiuno degli Apostoli, pesce consentito",
+diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
+index af6ad9629..24d029429 100644
+--- a/lib/i18n/messages/ka.json
++++ b/lib/i18n/messages/ka.json
+@@ -524,7 +524,7 @@
+   "calendar.fast.nativityWedFri.label": "შობის მარხვა, მკაცრი",
+   "calendar.fast.nativityWedFri.rule": "ხორცის, რძის ნაწარმის, თევზის, ღვინისა და ზეთის გარეშე.",
+   "calendar.fast.nativityFinal.label": "შობის მარხვა, ღვინო და ზეთი",
+-  "calendar.fast.nativityFinal.rule": "ბოლო დღეები შობამდე. ღვინო და ზეთი მხოლოდ სამუშაო დღეებში.",
++  "calendar.fast.nativityFinal.rule": "ბოლო დღეები შობამდე.",
+   "calendar.fast.nativityWeekday.label": "შობის მარხვა, თევზი ნებადართულია",
+   "calendar.fast.nativityWeekday.rule": "სამუშაო დღეებში, გარდა ოთხშაბათისა და პარასკევისა.",
+   "calendar.fast.apostlesWeekend.label": "მოციქულთა მარხვა, თევზი ნებადართულია",
+diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
+index dec649d79..0ec15ee16 100644
+--- a/lib/i18n/messages/ne.json
++++ b/lib/i18n/messages/ne.json
+@@ -524,7 +524,7 @@
+   "calendar.fast.nativityWedFri.label": "जन्मपर्वको उपवास, कडा",
+   "calendar.fast.nativityWedFri.rule": "मासु, दूधजन्य, माछा, मद्य वा तेल बिना।",
+   "calendar.fast.nativityFinal.label": "जन्मपर्वको उपवास, मद्य र तेल",
+-  "calendar.fast.nativityFinal.rule": "क्रिसमसअघिका अन्तिम दिनहरू। मद्य र तेल कार्यदिनमा मात्र।",
++  "calendar.fast.nativityFinal.rule": "क्रिसमसअघिका अन्तिम दिनहरू।",
+   "calendar.fast.nativityWeekday.label": "जन्मपर्वको उपवास, माछा अनुमति छ",
+   "calendar.fast.nativityWeekday.rule": "बुधबार र शुक्रबारबाहेक कार्यदिनमा।",
+   "calendar.fast.apostlesWeekend.label": "प्रेरितहरूको उपवास, माछा अनुमति छ",
+diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
+index 119246616..4e0f00a81 100644
+--- a/lib/i18n/messages/pl.json
++++ b/lib/i18n/messages/pl.json
+@@ -532,7 +532,7 @@
+   "calendar.fast.nativityWedFri.label": "Post filipowy, ścisły",
+   "calendar.fast.nativityWedFri.rule": "Bez mięsa, nabiału, ryb, wina i oliwy.",
+   "calendar.fast.nativityFinal.label": "Post filipowy, wino i oliwa",
+-  "calendar.fast.nativityFinal.rule": "Ostatnie dni przed Bożym Narodzeniem. Wino i oliwa tylko w dni powszednie.",
++  "calendar.fast.nativityFinal.rule": "Ostatnie dni przed Bożym Narodzeniem.",
+   "calendar.fast.nativityWeekday.label": "Post filipowy, dozwolona ryba",
+   "calendar.fast.nativityWeekday.rule": "W dni powszednie, oprócz środy i piątku.",
+   "calendar.fast.apostlesWeekend.label": "Post Piotrowy, dozwolona ryba",
+diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
+index 62050ec3a..373a48208 100644
+--- a/lib/i18n/messages/pt.json
++++ b/lib/i18n/messages/pt.json
+@@ -524,7 +524,7 @@
+   "calendar.fast.nativityWedFri.label": "Jejum da Natividade, estrito",
+   "calendar.fast.nativityWedFri.rule": "Sem carne, laticínios, peixe, vinho ou azeite.",
+   "calendar.fast.nativityFinal.label": "Jejum da Natividade, vinho e azeite",
+-  "calendar.fast.nativityFinal.rule": "A reta final antes da Natividade. Vinho e azeite apenas nos dias de semana.",
++  "calendar.fast.nativityFinal.rule": "A reta final antes da Natividade.",
+   "calendar.fast.nativityWeekday.label": "Jejum da Natividade, peixe permitido",
+   "calendar.fast.nativityWeekday.rule": "Nos dias de semana, exceto quarta e sexta.",
+   "calendar.fast.apostlesWeekend.label": "Jejum dos Apóstolos, peixe permitido",
+diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
+index 28036037f..64b17cd2a 100644
+--- a/lib/i18n/messages/ro.json
++++ b/lib/i18n/messages/ro.json
+@@ -529,7 +529,7 @@
+   "calendar.fast.nativityWedFri.label": "Postul Crăciunului, post aspru",
+   "calendar.fast.nativityWedFri.rule": "Fără carne, lactate, pește, vin sau untdelemn.",
+   "calendar.fast.nativityFinal.label": "Postul Crăciunului, vin și untdelemn",
+-  "calendar.fast.nativityFinal.rule": "Ultima parte înainte de Crăciun. Vin și untdelemn doar în zilele de lucru.",
++  "calendar.fast.nativityFinal.rule": "Ultima parte înainte de Crăciun.",
+   "calendar.fast.nativityWeekday.label": "Postul Crăciunului, dezlegare la pește",
+   "calendar.fast.nativityWeekday.rule": "În zilele de lucru, în afară de miercuri și vineri.",
+   "calendar.fast.apostlesWeekend.label": "Postul Sfinților Apostoli, dezlegare la pește",
+diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
+index 68612d35f..45e7308a2 100644
+--- a/lib/i18n/messages/ru.json
++++ b/lib/i18n/messages/ru.json
+@@ -532,7 +532,7 @@
+   "calendar.fast.nativityWedFri.label": "Рождественский пост, строгий",
+   "calendar.fast.nativityWedFri.rule": "Без мяса, молочного, рыбы, вина и елея.",
+   "calendar.fast.nativityFinal.label": "Рождественский пост, вино и елей",
+-  "calendar.fast.nativityFinal.rule": "Последние дни перед Рождеством. Вино и елей только в будни.",
++  "calendar.fast.nativityFinal.rule": "Последние дни перед Рождеством.",
+   "calendar.fast.nativityWeekday.label": "Рождественский пост, разрешена рыба",
+   "calendar.fast.nativityWeekday.rule": "В будни, кроме среды и пятницы.",
+   "calendar.fast.apostlesWeekend.label": "Петров пост, разрешена рыба",
+diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
+index 0725a2cb8..ae0c8ae88 100644
+--- a/lib/i18n/messages/sr.json
++++ b/lib/i18n/messages/sr.json
+@@ -528,7 +528,7 @@
+   "calendar.fast.nativityWedFri.label": "Божићни пост, строги",
+   "calendar.fast.nativityWedFri.rule": "Без меса, млечних производа, рибе, вина и уља.",
+   "calendar.fast.nativityFinal.label": "Божићни пост, вино и уље",
+-  "calendar.fast.nativityFinal.rule": "Последњи дани пред Божић. Вино и уље само радним данима.",
++  "calendar.fast.nativityFinal.rule": "Последњи дани пред Божић.",
+   "calendar.fast.nativityWeekday.label": "Божићни пост, дозвољена риба",
+   "calendar.fast.nativityWeekday.rule": "Радним данима, осим среде и петка.",
+   "calendar.fast.apostlesWeekend.label": "Петровски пост, дозвољена риба",
+diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
+index 555b5de31..61d93f626 100644
+--- a/lib/i18n/messages/tr.json
++++ b/lib/i18n/messages/tr.json
+@@ -524,7 +524,7 @@
+   "calendar.fast.nativityWedFri.label": "Noel Orucu, sıkı",
+   "calendar.fast.nativityWedFri.rule": "Et, süt ürünleri, balık, şarap ve zeytinyağı yok.",
+   "calendar.fast.nativityFinal.label": "Noel Orucu, şarap ve zeytinyağı",
+-  "calendar.fast.nativityFinal.rule": "Noel'den önceki son günler. Şarap ve zeytinyağı yalnızca hafta içi.",
++  "calendar.fast.nativityFinal.rule": "Noel'den önceki son günler.",
+   "calendar.fast.nativityWeekday.label": "Noel Orucu, balık serbest",
+   "calendar.fast.nativityWeekday.rule": "Çarşamba ve cuma hariç hafta içi.",
+   "calendar.fast.apostlesWeekend.label": "Havariler Orucu, balık serbest",
+diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
+index b384cccc9..54ad952b8 100644
+--- a/lib/i18n/messages/uk.json
++++ b/lib/i18n/messages/uk.json
+@@ -532,7 +532,7 @@
+   "calendar.fast.nativityWedFri.label": "Різдвяний піст, суворий",
+   "calendar.fast.nativityWedFri.rule": "Без м'яса, молочного, риби, вина та олії.",
+   "calendar.fast.nativityFinal.label": "Різдвяний піст, вино та олія",
+-  "calendar.fast.nativityFinal.rule": "Останні дні перед Різдвом. Вино та олія лише в будні.",
++  "calendar.fast.nativityFinal.rule": "Останні дні перед Різдвом.",
+   "calendar.fast.nativityWeekday.label": "Різдвяний піст, дозволена риба",
+   "calendar.fast.nativityWeekday.rule": "У будні, крім середи та п'ятниці.",
+   "calendar.fast.apostlesWeekend.label": "Петрів піст, дозволена риба",
+diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
+index 79df157d6..6e06e0bf9 100644
+--- a/lib/i18n/messages/ur.json
++++ b/lib/i18n/messages/ur.json
+@@ -524,7 +524,7 @@
+   "calendar.fast.nativityWedFri.label": "میلاد کا روزہ، سخت",
+   "calendar.fast.nativityWedFri.rule": "گوشت، دودھ کی مصنوعات، مچھلی، مے اور تیل کے بغیر۔",
+   "calendar.fast.nativityFinal.label": "میلاد کا روزہ، مے اور تیل",
+-  "calendar.fast.nativityFinal.rule": "کرسمس سے پہلے کے آخری دن۔ مے اور تیل صرف کام کے دنوں میں۔",
++  "calendar.fast.nativityFinal.rule": "کرسمس سے پہلے کے آخری دن۔",
+   "calendar.fast.nativityWeekday.label": "میلاد کا روزہ، مچھلی کی اجازت",
+   "calendar.fast.nativityWeekday.rule": "بدھ اور جمعہ کے سوا کام کے دنوں میں۔",
+   "calendar.fast.apostlesWeekend.label": "رسولوں کا روزہ، مچھلی کی اجازت",

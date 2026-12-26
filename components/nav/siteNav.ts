@@ -46,7 +46,7 @@ export function useSiteNav(): {
     { key: "calendar", label: t("nav.calendar"), href: "/calendar" },
     { key: "community", label: t("nav.community"), href: "/community" },
   ];
-  const secondary: SiteNavItem[] = [{ key: "support", label: t("nav.support"), href: "/support" }];
+  const secondary: SiteNavItem[] = [{ key: "support", label: t("nav.supportPurify"), href: "/support" }];
   const menu: SiteNavItem[] = [
     ...primary,
     ...(shopEnabled() ? [{ key: "shop", label: t("nav.shop"), href: "/shop" }] : []),

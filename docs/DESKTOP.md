@@ -2,8 +2,9 @@
 
 Windows, macOS and Linux, built with Tauri 2. Source in `desktop/`. Written
 2026-09-25. **Windows shipped on 2026-09-27, unsigned, at the owner's call**:
-the installer is the asset of the GitHub release `desktop-v1.4.0`, and the
-home page offers it to Windows visitors as "Download for Windows"
+the installer is `data/desktop/Purify_1.4.1_x64-setup.exe`, handed over by the
+website at `/api/download/windows` (until 2026-12-24 it was a file of a GitHub
+release, which a private repository keeps to itself), and the home page offers it to Windows visitors as "Download for Windows"
 (`lib/desktop/download.ts`, `components/pwa/DesktopInstallCTA.tsx`). It was
 built on this PC with `npm run tauri build -- --bundles nsis` in `desktop/`,
 `PURIFY_DISCORD_CLIENT_ID` set from `desktop/discord-client-id.txt`. macOS
@@ -267,7 +268,7 @@ end, which needs the redirect URL below and a signed build.
    turn it on."
 6. **A download page.** Done for Windows on 2026-09-27, before signing, by
    the owner's choice: the hero's "Download for Windows". A new installer is
-   a new release (`desktop-vX.Y.Z`) and a new url in `lib/desktop/download.ts`.
+   a new file in `data/desktop/` and its name in `lib/desktop/download.ts`.
    Until item 2 is done, Windows shows "Windows protected your PC" on first
    run, and until item 3 is done, Google and Apple sign-in in the app fail.
 

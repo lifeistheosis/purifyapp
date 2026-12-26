@@ -101,11 +101,15 @@ describe("the ground", () => {
     expect(ground.size[1]).toBeGreaterThan(5);
   });
 
-  it("is the website's, fetched, and the apps' export leaves it out until 2.1", () => {
-    expect(read("scripts/native-build.mjs")).toContain('["app", "history-grounds.json"]');
+  it("is fetched, never handed over, and the apps carry it from 2.1 as they carry the journey", () => {
+    // The website's until 2.1; from 2.1 the apps carry the journey (docs/plans/v2.1/SCOPE.md, B1),
+    // so their export no longer sets its ground aside.
+    expect(read("scripts/native-build.mjs")).not.toContain('["app", "history-grounds.json"]');
     expect(code("components/history/EventJourney.tsx")).toContain('fetch("/history-grounds.json")');
-    // The journey itself is the website's: the apps keep the Thread.
-    expect(code("components/history/EventArticle.tsx")).toContain("IS_STATIC_EXPORT ? null : eventJourney(");
+    expect(code("app/history-grounds.json/route.ts")).toContain('export const dynamic = "force-static";');
+    // The journey is every reader's where an event has one, in the apps as on the website.
+    expect(code("components/history/EventArticle.tsx")).toContain("const journey = eventJourney(meta.slug, body.chronology);");
+    expect(code("components/history/EventArticle.tsx")).not.toContain("IS_STATIC_EXPORT ? null : eventJourney(");
   });
 });
 
@@ -200,7 +204,13 @@ describe("the stage", () => {
   });
 
   it("is the whole screen, pinned while its steps are read, each step a screen of the scroll", () => {
-    expect(stageCode).toContain("[--board-h:calc(100svh-var(--history-sticky-top))]");
+    expect(stageCode).toContain("[--board-h:calc(100svh-var(--history-sticky-top)-var(--board-foot,0px))]");
+    // In the apps the board stops above the tab bar and the mini player, so the words card at its foot is never
+    // under them (2.1); on the website --board-foot is unset, and the board is the whole screen under the bar.
+    const css = read("app/globals.css");
+    expect(css).toMatch(/html\.is-native \[data-journey\] \{\s*--board-foot: calc\(var\(--tab-bar-h\) \+ var\(--inset-bottom\) \+ var\(--now-playing-h\)\);\s*--board-card-inset: 0px;\s*\}/);
+    expect(css).not.toMatch(/:root[^}]*--board-foot/);
+    expect(stageCode).toContain("bottom-[calc(0.75rem+var(--board-card-inset,env(safe-area-inset-bottom,0px)))]");
     expect(stageCode).toMatch(/sticky top-\[var\(--history-sticky-top\)\] z-10 h-\[var\(--board-h\)\]/);
     // The steps' list lies over the pinned board, a half board before the first and after the last, so the first step starts at the board's middle and the last ends there.
     expect(stageCode).toContain("-mt-[var(--board-h)] py-[calc(var(--board-h)/2)]");

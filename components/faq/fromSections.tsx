@@ -2,6 +2,7 @@ import { T } from "@/components/i18n/T";
 import { SECTION_FAQ, SECTIONS } from "@/lib/faq/sectionFaq";
 
 import type { QA } from "./FaqList";
+import { WriteToUs } from "./WriteToUs";
 
 /**
  * Each section's own questions behind its "i" (2.0, lib/faq/sectionFaq.ts),
@@ -27,6 +28,11 @@ export const FROM_SECTIONS: QA[] = (() => {
                   <T k={key} />
                 </p>
               ))}
+              {item.write ? (
+                <p>
+                  <WriteToUs className="text-paper underline decoration-paper/30 underline-offset-2 hover:decoration-paper" />
+                </p>
+              ) : null}
             </>
           ),
         },

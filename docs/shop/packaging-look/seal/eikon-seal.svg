@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1.625in" height="1.625in" viewBox="0 0 1625 1625">
+  <!-- EIKON seal. Cut: a circle 1.5 in across, centred. Bleed: black to every edge. Keep everything 1/16 in inside the cut. -->
+  <rect width="1625" height="1625" fill="#000000"/>
+  <path fill="#ffffff" transform="translate(613.30 462.50) scale(2.25080)" d="M73 0 L104.2 0 L104.2 311 L73 311 Z M41 32 L136 32 L136 63.6 L41 63.6 Z M0 96 L177 96 L177 128 L0 128 Z M41 196.2 L136 244.3 L136 279.7 L41 231 Z"/>
+</svg>

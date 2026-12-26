@@ -5,7 +5,7 @@
 // (docs/plans/v2.0/whats-new-board/). The same evening, on the line under Release notes: "remove
 // this to clear up space". Every test here fails on build 106's code.
 
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -34,7 +34,7 @@ const GONE_LINES = [
 ];
 
 describe("What's new opens on the update itself", () => {
-  it("reads top to bottom as one announcement: picture, date, 'Purify 2.0 is here.', what it brings, the tour, who it is from", () => {
+  it("reads top to bottom as one announcement: picture, 'Purify 2.1 is here.', its line, its day, the update itself with its tour, the ones before it, who it is from", () => {
     const at = (s: string) => {
       const i = PAGE.indexOf(s);
       expect(i, s).toBeGreaterThan(-1);
@@ -42,16 +42,15 @@ describe("What's new opens on the update itself", () => {
     };
     const order = [
       'data-release-banner=""',
-      "{entries[0]?.date",
       '<h1 id="whats-new-title"',
-      '<T k="whatsnew.isHere" replacements={{ name: "Purify " + RELEASE_HIGHLIGHTS.version }} />',
-      "<ReleaseHighlights bare",
-      '<TakeTheTour look="button" />',
-      '<WhatsNewWord k="signature">',
-      // Then the release's own notes and one row to the ones before it (2.1, round 12, 8).
+      '<T k="whatsnew.isHere" replacements={{ name: "Purify " + release }} />',
+      "<T k={headline} />",
+      "{newest?.date",
       'data-release-notes=""',
-      "<ReleaseDetails entry={entries[0]} editable />",
+      "<ReleaseBoard board={board}",
+      "tour={<TakeTheTour />}",
       'href="/whats-new/earlier"',
+      '<WhatsNewWord k="signature">',
     ].map(at);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(catalog("en.json")["whatsnew.isHere"]).toBe("{name} is here.");
@@ -68,16 +67,34 @@ describe("What's new opens on the update itself", () => {
     }
   });
 
-  it("draws the release's card bare inside it, and the tour as its one button", () => {
-    const card = read("components/whats-new/ReleaseHighlights.tsx");
-    expect(card).toContain("export function ReleaseHighlights({ name, bare = false }");
-    // The bare card has no frame of its own: the page's title names the release.
-    const bare = card.slice(card.indexOf("if (bare) {"), card.indexOf("return (\n    <section"));
-    expect(bare).toContain('<div data-release-highlights="">');
-    expect(bare).not.toMatch(/CARD|CARD_BG|<section/);
+  // His word, 2026-12-26: "take the tour button could look better and fit better with a new design". It stood alone
+  // under the day, an outlined pill with a lamp in it, and it and its air put the fourth new thing under the tabs.
+  it("has the tour as its one button, when the release has one: at the end of the heading New, over what it walks through", () => {
     const tour = read("components/whats-new/TakeTheTour.tsx");
-    expect(tour).toContain('export function TakeTheTour({ look = "row" }: { look?: "row" | "button" })');
-    expect(tour).toMatch(/className="tap-press mt-7 inline-flex min-h-12 w-full [^"]*bg-paper [^"]*text-on-paper[^"]*"/);
+    // The tour's own Next, a little smaller (./tourLook.test.ts holds the two to one look). Quiet: it was once a white
+    // pill from edge to edge, by far the brightest thing on the page ("I don't like the ui design its too bright").
+    expect(tour).toContain('className="tour-take hit-44"');
+    expect(tour).not.toMatch(/components\/ui\/icons|bg-paper(?!\/)|text-on-paper/);
+    const board = read("components/whats-new/ReleaseBoard.tsx");
+    expect(board).toContain('<Part id="fresh" inCard={inCard} name={<T k="library.new" />} end={tour}>');
+    expect(board.match(/end=\{/g)).toHaveLength(1);
+    // Beside the heading and not under it, and the heading keeps its own height.
+    expect(board).toMatch(/<div className="flex items-center justify-between gap-4">\s*<Name [\s\S]*?<\/Name>\s*\{end\}\s*<\/div>/);
+    expect(read("app/globals.css")).toMatch(/\.tour-take \{[^}]*min-height: 36px;\s*margin-block: -8px;/);
+    // The pills that opened a picture of each thing went in 2.1: a row opens the thing itself.
+    expect(existsSync(join(process.cwd(), "components/whats-new/ReleaseHighlights.tsx"))).toBe(false);
+  });
+
+  // His word, 2026-12-25, on 2.1's page: "I don't like the ui design its too bright." Under its picture the first
+  // screen gave off five times the light it does now.
+  it("is calm: the app's own rows on the page's ground, in its sans, with no lit panel and a quieter picture", () => {
+    expect(PAGE).toContain('<section data-sans-headings="" className="bg-night ');
+    expect(PAGE).not.toMatch(/text-display/);
+    const board = read("components/whats-new/ReleaseBoard.tsx");
+    expect(board).not.toMatch(/set-panel|font-heading/);
+    // A row as the Saints page draws one: the page's own ground until it is touched.
+    expect(board).toContain('className={cn("press-card hover:bg-paper/[0.04]", look)}');
+    expect(read("components/whats-new/ReleaseBannerPicture.tsx")).toContain('<span aria-hidden className="absolute inset-0 bg-black/25" />');
   });
 
   it("keeps to what is new: the small post about Purify is gone, its Discord a row of Settings' Purify (2.1, round 12, 8)", () => {

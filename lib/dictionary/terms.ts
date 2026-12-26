@@ -1,4 +1,5 @@
 import data from "@/data/dictionary/terms.json";
+import { AKATHISTS_HREF } from "@/lib/prayers/akathists";
 
 /**
  * The Orthodox dictionary (1.7): the words a reader meets in church and in
@@ -27,7 +28,22 @@ export type DictionaryTerm = {
   see?: DictionaryLink[];
 };
 
-export const DICTIONARY: readonly DictionaryTerm[] = (data as { terms: DictionaryTerm[] }).terms;
+/**
+ * Where a link to a list goes while the list would hold one thing: the thing itself (his word of 2026-12-11, "No
+ * single page for single item stuff"; lib/prayers/akathists.ts). The list's address only sends a reader on, through
+ * a page that draws nothing while it does (Gate 2.1-2: the Akathist's own "see" link opened through 23 blank frames,
+ * 433ms), so a link goes straight to where it leads.
+ */
+const OPENS: Readonly<Record<string, string>> = { "/prayers/akathists": AKATHISTS_HREF };
+
+/** A term's link as a reader follows it. */
+export function linkHref(href: string): string {
+  return OPENS[href.replace(/\/$/, "")] ?? href;
+}
+
+export const DICTIONARY: readonly DictionaryTerm[] = (data as { terms: DictionaryTerm[] }).terms.map((t) =>
+  t.see ? { ...t, see: t.see.map((link) => ({ ...link, href: linkHref(link.href) })) } : t,
+);
 
 /** Letters and accents folded away, so "theosis" finds "Theósis". */
 export function fold(s: string): string {

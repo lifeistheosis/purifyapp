@@ -1,0 +1,396 @@
+diff --git a/app/(app)/prayers/evening/page.tsx b/app/(app)/prayers/evening/page.tsx
+index 2575bbf1..bdfe3c08 100644
+--- a/app/(app)/prayers/evening/page.tsx
++++ b/app/(app)/prayers/evening/page.tsx
+@@ -16,7 +16,7 @@ export const metadata = {
+ export default async function EveningRulePage() {
+   return (
+     <>
+-      <MobileTopBar titleKey="prayers.rule.evening.title" back backFallback="/prayers" revealTitleOn="prayer-title" beforeSearch={<ChantInBar />} />
++      <MobileTopBar titleKey="prayers.rule.evening.title" back backFallback="/prayers" revealTitleOn="prayer-title" overlay beforeSearch={<ChantInBar />} />
+       <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14">
+         <RecordPrayerOpened id="evening" titleKey="today.prayNow.eveningFallback" href="/prayers/evening" />
+         <RuleInReadersLanguage rule={eveningRule as Rule} file="rules/evening.json" ruleHref="/prayers/evening" titleKey="prayers.rule.evening.title" />
+diff --git a/app/globals.css b/app/globals.css
+index de87d3c9..dbb5ce04 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -16469,3 +16469,28 @@ html[data-art] :is(
+ :where([data-motion="full"]) .amb-tile .amb-tile-picture img {
+   transition: filter 400ms var(--ease-house);
+ }
++
++/* MOCK (Suggestions, a prayer's page): the page's quiet actions, as equal tiles under Begin. */
++.prayer-tile {
++  display: flex;
++  min-height: 64px;
++  flex-direction: column;
++  align-items: center;
++  justify-content: center;
++  gap: 6px;
++  border-radius: 16px;
++  background: color-mix(in srgb, var(--color-paper) 7%, transparent);
++  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 10%, transparent);
++  color: var(--color-paper);
++  font-family: var(--font-sans);
++  font-size: 13px;
++  font-weight: 600;
++}
++.prayer-tile:active { background: color-mix(in srgb, var(--color-paper) 12%, transparent); }
++.prayer-tile[aria-pressed="true"] { background: color-mix(in srgb, var(--color-paper) 14%, transparent); }
++
++/* MOCK (Suggestions, Today on a computer): the hour's icon melts leftwards into the head's ground. */
++.today-hero-picture {
++  -webkit-mask-image: linear-gradient(to left, #000 38%, rgb(0 0 0 / 0.35) 72%, transparent 100%);
++  mask-image: linear-gradient(to left, #000 38%, rgb(0 0 0 / 0.35) 72%, transparent 100%);
++}
+diff --git a/components/prayers/DayTimeline.tsx b/components/prayers/DayTimeline.tsx
+index 9482ea11..b5ce5ca8 100644
+--- a/components/prayers/DayTimeline.tsx
++++ b/components/prayers/DayTimeline.tsx
+@@ -60,7 +60,7 @@ function useNow(): { hour: string; part: DayPart } | null {
+   return now;
+ }
+ 
+-export function DayTimeline({ variant, className }: { variant: "hours" | "day"; className?: string }) {
++export function DayTimeline({ variant, className, columns = false }: { variant: "hours" | "day"; className?: string; columns?: boolean }) {
+   const { t } = useTranslate();
+   const now = useNow();
+ 
+@@ -73,7 +73,7 @@ export function DayTimeline({ variant, className }: { variant: "hours" | "day";
+ 
+   const groups = dayTimeline();
+   return (
+-    <div className={cn("space-y-7", className)}>
++    <div className={cn("space-y-7", columns && "lg:grid lg:grid-cols-5 lg:gap-x-8 lg:space-y-0", className)}>
+       {groups.map(({ part, slots }) => {
+         const lit = now?.part === part;
+         const label = `day-part-${part}`;
+@@ -83,7 +83,7 @@ export function DayTimeline({ variant, className }: { variant: "hours" | "day";
+               {t(`prayers.timeline.part.${part}`)}
+               {lit ? <span className="font-normal text-paper/65">{t("prayers.timeline.now")}</span> : null}
+             </TodayHeading>
+-            <Rows slots={slots} lit={(s) => lit && s.id === slots[0].id} quiet={!lit && now !== null} className="mt-1" />
++            <Rows slots={slots} lit={(s) => lit && s.id === slots[0].id} quiet={!lit && now !== null} compact={columns} className="mt-1" />
+           </section>
+         );
+       })}
+@@ -96,6 +96,7 @@ function Rows({
+   lit,
+   nowWord,
+   quiet = false,
++  compact = false,
+   className,
+ }: {
+   slots: TimelineSlot[];
+@@ -104,6 +105,7 @@ function Rows({
+   nowWord?: string;
+   /** A part of the day the clock is not in: a step back. */
+   quiet?: boolean;
++  compact?: boolean;
+   className?: string;
+ }) {
+   const { t, locale } = useTranslate();
+@@ -119,7 +121,7 @@ function Rows({
+           slot.minutes ? t("today.minRead", { count: slot.minutes }) : null,
+         ].filter(Boolean);
+         return (
+-          <li key={slot.id} className="relative ps-7">
++          <li key={slot.id} className={cn("relative ps-7", compact && "lg:ps-0")}>
+             {/* The line, from the mark above to the mark below. */}
+             <span
+               aria-hidden
+@@ -135,6 +137,7 @@ function Rows({
+               className={cn(
+                 "absolute start-[3px] top-[23px] size-[9px] rounded-full",
+                 on ? "bg-paper ring-4 ring-paper/15" : "bg-night ring-1 ring-inset ring-paper/40",
++                compact && "lg:hidden",
+               )}
+             />
+             <Link
+@@ -150,7 +153,7 @@ function Rows({
+               <ArtPlate id={slot.id} size="sm" />
+               <span className="flex min-w-0 flex-1 flex-col pt-1">
+                 <span className="flex flex-wrap items-baseline gap-x-2">
+-                  <span className={cn("font-serif text-lede font-semibold leading-tight", on ? "text-paper" : quiet ? "text-paper/70" : "text-paper/85")}>
++                  <span className={cn("font-serif text-lede font-semibold leading-tight", compact && "lg:text-ui", on ? "text-paper" : quiet ? "text-paper/70" : "text-paper/85")}>
+                     {t(slot.titleKey)}
+                   </span>
+                   {on && nowWord ? <span className="font-sans text-caption font-semibold text-paper/70">{nowWord}</span> : null}
+@@ -164,12 +167,12 @@ function Rows({
+                 ) : null}
+               </span>
+               {on ? (
+-                <span className="mt-1 inline-flex min-h-9 shrink-0 items-center gap-1 self-center rounded-pill bg-paper px-3.5 font-sans text-caption font-semibold text-night">
++                <span className={cn("mt-1 inline-flex min-h-9 shrink-0 items-center gap-1 self-center rounded-pill bg-paper px-3.5 font-sans text-caption font-semibold text-night", compact && "lg:hidden")}>
+                   {t("today.prayNow.begin")}
+                   <ChevronRight size={13} className="shrink-0 rtl:-scale-x-100" />
+                 </span>
+               ) : (
+-                <ChevronRight size={16} className="shrink-0 self-center text-paper/35 rtl:-scale-x-100" />
++                <ChevronRight size={16} className={cn("shrink-0 self-center text-paper/35 rtl:-scale-x-100", compact && "lg:hidden")} />
+               )}
+             </Link>
+           </li>
+diff --git a/components/prayers/PrayersTodayClient.tsx b/components/prayers/PrayersTodayClient.tsx
+index a13961fb..359f12df 100644
+--- a/components/prayers/PrayersTodayClient.tsx
++++ b/components/prayers/PrayersTodayClient.tsx
+@@ -103,7 +103,30 @@ export function PrayersTodayClient({ verse }: { verse?: ReactNode }) {
+           components/layout/Footer.tsx exactly, so the H1's left edge lands on
+           the Purify wordmark's at every width. Do not change one without the
+           others. */}
+-      <div className="relative mx-auto w-full max-w-[680px] px-5 py-10 md:px-8 md:py-12 lg:max-w-[1240px] lg:pb-24">
++      {/* MOCK (Suggestions, Today on a computer): the computer's Today, drawn afresh. No dateline and no
++          Jesus Prayer at the foot: the hour's prayer as the head, the Church's day in one row, the
++          day's word, the day's prayers across the width, and the reader's own thread last. */}
++      <div className="relative mx-auto hidden w-full max-w-[1240px] px-8 pb-24 pt-10 lg:block">
++        <TodayHourRule hero />
++        <section aria-labelledby="today-church-wide" className="mt-6">
++          <h2 id="today-church-wide" className="sr-only">{t("today.churchToday")}</h2>
++          <ChurchTodayRail row />
++        </section>
++        <section aria-labelledby="today-verse" className="mx-auto mt-16 max-w-[880px]">{verse}</section>
++        <section aria-labelledby="today-pray-wide" className="mt-16">
++          <TodayHeading id="today-pray-wide">{t("prayers.timeline.title")}</TodayHeading>
++          <DayTimeline variant="day" columns className="mt-6" />
++        </section>
++        <div className="mt-16 grid grid-cols-3 items-start gap-8 empty:hidden">
++          <StreakCard />
++          <FirstLiturgyReminder />
++          <NameDayCard />
++          <TodayDiptychs heading={t("prayers.today.diptychHeading")} namedayLabel={t("prayers.today.namedayNote")} />
++          <TodayPersonalRail />
++          {day && <OnThisDayHistory date={day.today} style={calendarStyle} />}
++        </div>
++      </div>
++      <div className="relative mx-auto w-full max-w-[680px] px-5 py-10 md:px-8 md:py-12 lg:hidden">
+         <TodayMasthead day={day} />
+ 
+         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-x-10">
+diff --git a/components/prayers/TodayHourRule.tsx b/components/prayers/TodayHourRule.tsx
+index 3f1d3a33..587a6a58 100644
+--- a/components/prayers/TodayHourRule.tsx
++++ b/components/prayers/TodayHourRule.tsx
+@@ -15,6 +15,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { RhythmRow } from "@/components/rhythm/RhythmRow";
+ import { Skeleton } from "@/components/ui/Skeleton";
+ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
++import { serviceArt } from "@/lib/prayers/serviceArt";
+ 
+ /**
+  * The one thing to pray now, as the first object under the dateline.
+@@ -75,7 +76,7 @@ function ymdLocal(d: Date): string {
+   ).padStart(2, "0")}`;
+ }
+ 
+-export function TodayHourRule() {
++export function TodayHourRule({ hero = false }: { hero?: boolean } = {}) {
+   const { t } = useTranslate();
+   const rhythm = useDailyRhythm();
+   const [ready, setReady] = useState(false);
+@@ -143,6 +144,36 @@ export function TodayHourRule() {
+   const strand = rhythm?.strands.find((s) => s.id === "prayer") ?? null;
+   const prayedAny = Boolean(strand?.rhythm.some((d) => d.kept));
+ 
++  if (hero) {
++    // MOCK (Suggestions, Today on a computer): the hour's prayer as the page's head, its icon at
++    // the right melting into the page, as a prayer's own page opens on it.
++    const art = serviceArt(rule.id).src;
++    return (
++      <section aria-labelledby="today-act" className="today-hero relative overflow-hidden rounded-[28px] bg-night-deep">
++        {/* eslint-disable-next-line @next/next/no-img-element */}
++        <img src={art} alt="" aria-hidden decoding="async" className="today-hero-picture absolute inset-y-0 end-0 h-full w-[56%] object-cover object-[50%_42%]" />
++        <div className="relative flex min-h-[400px] max-w-[54%] flex-col justify-center px-12 py-12">
++          <p className="font-sans text-ui text-paper/70">{ready ? greetingLine : NBSP}</p>
++          <h2 id="today-act" className="mt-2 text-display-sm leading-[1.04] tracking-[-0.015em] text-paper">
++            {ready ? t(rule.titleKey) : NBSP}
++          </h2>
++          <p className="mt-3 font-sans text-ui text-paper/65">
++            {[minutes != null ? t("today.minRead", { count: minutes }) : null, ready && prayedNow ? t("prayers.today.alreadyPrayed", { label: t(rule.labelKey) }) : null].filter(Boolean).join(" · ")}
++          </p>
++          <div className="mt-8">
++            <Link
++              href={rule.href}
++              className="tap-press inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[16px] bg-paper px-9 font-sans text-ui font-semibold text-night shadow-[0_14px_30px_-14px_rgba(0,0,0,0.7)] focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4"
++            >
++              <span>{t("today.prayNow.begin")}</span>
++              <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
++            </Link>
++          </div>
++        </div>
++      </section>
++    );
++  }
++
+   return (
+     <section aria-labelledby="today-act">
+       {/* No box and no tint (1.7): the act is the page's first words and its
+diff --git a/components/prayers/service/ServiceHeader.tsx b/components/prayers/service/ServiceHeader.tsx
+index 621e5f35..f851e48b 100644
+--- a/components/prayers/service/ServiceHeader.tsx
++++ b/components/prayers/service/ServiceHeader.tsx
+@@ -12,6 +12,7 @@ import { Check } from "@/components/ui/icons/Check";
+ import { Info } from "@/components/ui/icons/Info";
+ import type { Rule } from "@/lib/prayers/types";
+ import { textDir } from "@/lib/i18n/textDir";
++import { serviceArt } from "@/lib/prayers/serviceArt";
+ 
+ /** Save, drawn as Share's own round button beside it (components/ui/ShareButton.tsx, round): the two quiet marks match. */
+ const ROUND =
+@@ -79,21 +80,29 @@ export function ServiceHeader({
+   const [about, setAbout] = useState(false);
+   const meta = [
+     t("prayers.reader.aboutMin", { min: rule.estimatedMinutes }),
+-    tn("prayers.reader.prayerCount", rule.prayers.length),
++    `${rule.prayers.length} parts`, // MOCK: one service in its parts (a new key at the build)
+     rule.jurisdiction,
+   ].filter(Boolean);
+ 
+   return (
+     <header className="flex flex-col items-center text-center">
+-      <ArtPlate id={artId} size="md" className="shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]" />
++      {/* MOCK (Suggestions, a prayer's page): on a phone the icon fills the head from the screen's top,
++          under the clear bar, and melts into the page, as a chant's page does (ChantPage); the name
++          stands on its foot. A computer keeps the plate. */}
++      <div className="prayer-head-picture under-topbar relative -mx-5 -mt-8 w-[calc(100%+2.5rem)] md:hidden">
++        {/* eslint-disable-next-line @next/next/no-img-element */}
++        <img src={serviceArt(artId).src} alt="" fetchPriority="high" decoding="async" className="picture-melt aspect-[4/5] max-h-[62svh] w-full object-cover object-top" />
++        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/80 to-transparent" />
++      </div>
++      <ArtPlate id={artId} size="md" className="hidden shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)] md:block" />
+       <h1
+         id={titleId}
+-        className="mt-6 text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper text-balance md:text-heading"
++        className="doctrine-shadow relative -mt-16 md:mt-6 text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper text-balance md:text-heading"
+       >
+         {title}
+       </h1>
+       {rule.subtitle ? (
+-        <p lang={contentLang} dir={textDir(contentLang)} className="mt-2 max-w-[44ch] font-serif text-detail italic leading-[1.55] text-paper/60">
++        <p lang={contentLang} dir={textDir(contentLang)} className="doctrine-shadow relative mt-2 max-w-[44ch] font-serif text-detail italic leading-[1.55] text-paper/70">
+           {rule.subtitle}
+         </p>
+       ) : null}
+@@ -118,42 +127,36 @@ export function ServiceHeader({
+         </p>
+       ) : null}
+ 
+-      <div data-service-actions="" className="mt-6 flex w-full max-w-[340px] items-center justify-center gap-3">
+-        {onBookmark ? (
+-          <button
+-            type="button"
+-            onClick={onBookmark}
+-            aria-pressed={bookmarked}
+-            aria-label={bookmarked ? t("prayers.reader.removeRuleBookmark") : t("prayers.reader.bookmarkRule")}
+-            title={bookmarked ? t("prayers.reader.bookmarked") : t("prayers.reader.bookmarkRule")}
+-            className={ROUND}
+-          >
+-            <Bookmark size={18} filled={bookmarked} />
+-          </button>
+-        ) : null}
++      {/* MOCK (Suggestions, a prayer's page): Begin alone, wide; under it the page's three quiet
++          actions as equal tiles, each its mark over its word. */}
++      <div data-service-actions="" className="mt-7 w-full max-w-[360px]">
+         <button
+           type="button"
+           onClick={onBegin}
+-          className="tap-press inline-flex min-h-12 min-w-0 flex-1 items-center justify-center rounded-[14px] bg-paper px-6 font-sans text-ui font-semibold text-night shadow-[0_10px_24px_-12px_rgba(0,0,0,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
++          className="tap-press inline-flex min-h-[52px] w-full items-center justify-center rounded-[16px] bg-paper px-6 font-sans text-ui font-semibold text-night shadow-[0_14px_30px_-14px_rgba(0,0,0,0.7)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+         >
+           {t("today.prayNow.begin")}
+         </button>
+-        <ShareButton title={title} round />
++        <div className="mt-3 grid grid-cols-3 gap-2.5">
++          {onBookmark ? (
++            <button type="button" onClick={onBookmark} aria-pressed={bookmarked} className="prayer-tile">
++              <Bookmark size={20} filled={bookmarked} />
++              <span>{bookmarked ? t("prayers.reader.bookmarked") : t("common.save")}</span>
++            </button>
++          ) : <span />}
++          <ShareButton title={title} tile />
++          {rule.intro ? (
++            <button type="button" onClick={() => setAbout(true)} aria-haspopup="dialog" className="prayer-tile md:hidden native-md-flex">
++              <Info size={20} />
++              <span>{t("chants.tab.about")}</span>
++            </button>
++          ) : <span />}
++        </div>
+       </div>
+ 
+       <PrayWith className="mt-5 justify-center" />
+ 
+-      {rule.intro ? (
+-        <button
+-          type="button"
+-          onClick={() => setAbout(true)}
+-          aria-haspopup="dialog"
+-          className="tap-press mt-3 inline-flex min-h-11 items-center gap-1.5 px-2 font-sans text-detail font-semibold text-paper/70 hover:text-paper md:hidden native-md-inline-flex"
+-        >
+-          <Info size={16} className="shrink-0" />
+-          {t("prayers.reader.aboutThis")}
+-        </button>
+-      ) : null}
++      
+ 
+       {notInYourLanguage ? (
+         <p className="mt-3 font-sans text-caption text-paper/50">{t("prayers.reader.notInYourLanguage")}</p>
+diff --git a/components/today/ChurchTodayRail.tsx b/components/today/ChurchTodayRail.tsx
+index a94560c9..f9f1e422 100644
+--- a/components/today/ChurchTodayRail.tsx
++++ b/components/today/ChurchTodayRail.tsx
+@@ -97,7 +97,7 @@ const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").the
+  * to the commemoration and the fast but not to the readings or the count to
+  * Pascha, lives in lib/calendar/useChurchDay.ts.
+  */
+-export function ChurchTodayRail() {
++export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
+   const day = useChurchDay();
+   const { fasting, fastApplies } = useSpace();
+   const { t, tn } = useTranslate();
+@@ -228,7 +228,7 @@ export function ChurchTodayRail() {
+ 
+   return (
+     <div data-church-today="">
+-      <div className="flex flex-col gap-2">
++      <div className={row ? "grid grid-cols-3 items-stretch gap-4 [&>*]:h-full" : "flex flex-col gap-2"}>
+         {headlineSaint && words ? <SaintWordsBand saint={headlineSaint} words={words} /> : <SaintBand saint={saint} />}
+ 
+         {/* This day in Church history (1.9, U9): under the day's saints, on
+diff --git a/components/ui/ShareButton.tsx b/components/ui/ShareButton.tsx
+index e985e902..35023f96 100644
+--- a/components/ui/ShareButton.tsx
++++ b/components/ui/ShareButton.tsx
+@@ -26,6 +26,7 @@ export function ShareButton({
+   className,
+   round = false,
+   quiet = false,
++  tile = false,
+ }: {
+   title?: string;
+   /** Catalog key resolved client-side; wins over title when set. */
+@@ -45,6 +46,8 @@ export function ShareButton({
+    * note of 2026-12-12: the ringed circle alone under the name "just looks off").
+    */
+   quiet?: boolean;
++  /** MOCK: a prayer's action tile, the mark over its word. */
++  tile?: boolean;
+ }) {
+   const { t } = useTranslate();
+   const [copied, setCopied] = useState(false);
+@@ -66,6 +69,15 @@ export function ShareButton({
+     }
+   }
+ 
++  if (tile) {
++    return (
++      <button type="button" onClick={onShare} className={cn("prayer-tile", className)}>
++        {copied ? <Check size={20} strokeWidth={1.8} /> : <ShareIcon size={20} stroke={1.7} />}
++        <span>{copied ? t("common.linkCopied") : t("common.share")}</span>
++      </button>
++    );
++  }
++
+   if (quiet) {
+     return (
+       <button

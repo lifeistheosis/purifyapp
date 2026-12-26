@@ -1,0 +1,74 @@
+// The pages only a signed-in reader sees, as the made-up reader. node signed.mjs <what> <langs> [widths]
+//   card      the gift card signed in, and each answer to "Open my gift"
+//   profile   Settings, Profile: the Community card (the handle, the status)
+//   security  Settings, Security: both lists fail, Try again is tapped, both come
+// CHECK=1 runs checkMock on each, on every palette and look, with pixels.
+// Run from the repository, copied out as a .mjs file. A local server first (its address in PORT), the same as more.mjs.
+// Pictures go to the folder OUT (looks/). Everyone here is made up, and nothing is sent anywhere.
+const REPO = process.env.REPO ?? process.cwd();
+import { createRequire } from "node:module";
+const require = createRequire(`${REPO}/package.json`); const { chromium } = require("playwright");
+const { signIn } = await import(`${REPO}/docs/plans/v2.1/suggestions/notes/reader.mjs`);
+const { checkMock, EVERY, WORN } = await import(`${REPO}/scripts/mock-check.mjs`);
+const [what, langs, widths = "360"] = process.argv.slice(2); const PORT = Number(process.env.PORT ?? 3124), BASE = `http://localhost:${PORT}`, OUT = process.env.OUT ?? "looks";
+const PHONE = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+const NAMES = { ru: "Мария", ka: "მარიამი", ne: "मारिया", ar: "ماريا" };
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--hide-scrollbars"] });
+async function open(lang, w, extra) {
+  const c = await b.newContext({ viewport: { width: w, height: 844 }, colorScheme: "dark", locale: lang === "fil" ? "fil-PH" : lang, ...(w < 700 ? { isMobile: true, hasTouch: true, userAgent: PHONE } : { hasTouch: w < 1000 }) });
+  await c.addInitScript(() => { localStorage.setItem("purify:onboarded", "99"); localStorage.setItem("purify:whatsNewSeen", "99"); localStorage.setItem("purify:tour", JSON.stringify({ "2.0": "finished", "2.1": "finished" })); });
+  await signIn(c, PORT, "2026-12-26", "1");
+  await c.addCookies([{ name: "purify_locale", value: lang, url: BASE }]);
+  await extra?.(c);
+  const p = await c.newPage(); p.on("pageerror", (e) => console.log("  page error", lang, String(e).slice(0, 140)));
+  return { c, p };
+}
+const say = async (p, lang, name, sel) => {
+  await p.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+  if (!process.env.CHECK) return;
+  const r = await checkMock(p, sel, { pixels: !process.env.NOPIX, palettes: process.env.WORN ? WORN : EVERY });
+  console.log(`${name} ${lang}: ${r.failures.length ? "" : "checkMock passes"}`); const seen = new Set();
+  for (const f of r.failures) { const k = `${f.check} ${f.what}: ${f.detail}`; if (!seen.has(k)) { seen.add(k); console.log("   NO", k.slice(0, 260)); } }
+  for (const u of r.unmeasured.slice(0, 6)) console.log("   ??", u.slice(0, 200));
+};
+const jobs = {
+  async card(lang, w) {
+    let answer = 0; const A = [[200, { result: "yours" }], [500, {}]]; let read = "ok";
+    const { c, p } = await open(lang, w, async (c) => {
+      await c.route(/\/api\/gifts\/card\?code=/, (r) => read === "ok" ? r.fulfill({ json: { card: { fromName: NAMES[lang] ?? "Maria", toName: "Anna", message: null, days: 365, opened: false } } }) : r.fulfill({ status: read === "missing" ? 404 : 500, json: {} }));
+      await c.route(/\/api\/gifts\/card\/redeem/, (r) => { const [status, json] = A[answer++ % 2]; return r.fulfill({ status, json }); });
+    });
+    const go = async () => { await p.goto(BASE + "/gift/card?code=ABCDEFGHJKLMNPQRSTUVWXYZ", { waitUntil: "domcontentloaded" }); await p.locator("#gift-title").first().waitFor({ timeout: 20000 }); await p.waitForTimeout(1500); };
+    await go(); await say(p, lang, "card-in", ".gift-page"); await p.screenshot({ path: `${OUT}/in-card-${lang}.png` });
+    for (const n of ["yours", "generic"]) { await p.locator(".gift-after button, .gift-page button").first().tap(); await p.waitForTimeout(700); await p.screenshot({ path: `${OUT}/in-card-${n}-${lang}.png` }); }
+    for (const n of ["missing", "failed"]) { read = n; await go(); await p.screenshot({ path: `${OUT}/in-card-${n}-${lang}.png` }); }
+    await c.close();
+  },
+  async profile(lang, w) {
+    const { c, p } = await open(lang, w);
+    await p.goto(BASE + "/account/profile/edit", { waitUntil: "domcontentloaded" }); await p.getByText("@catherine").first().waitFor({ timeout: 25000 }); await p.waitForTimeout(1500);
+    await say(p, lang, `profile ${w}`, "main :has(> [data-profile-top])"); await p.screenshot({ path: `${OUT}/in-profile-${w}-${lang}.png` });
+    console.log(`profile ${w} ${lang}:`, JSON.stringify(await p.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => e.children.length === 0 && /@catherine|slowly\./.test(e.textContent)).map((e) => { const r = e.getBoundingClientRect(), k = e.closest("[dir]"); return { words: e.textContent.trim(), dir: getComputedStyle(e).direction, from: k === document.documentElement ? "page" : k?.getAttribute("dir"), x: Math.round(r.left), w: Math.round(r.width) }; }))));
+    await c.close();
+  },
+  async security(lang, w) {
+    let bad = true; const asked = { block: 0, mute: 0 };
+    const { c, p } = await open(lang, w, async (c) => {
+      await c.route(/\/api\/community\/block/, (r) => { asked.block++; return bad ? r.fulfill({ status: 500, json: {} }) : r.fulfill({ json: { blocks: [{ id: "b1", blocked_name: "Peter", created_at: "2026-12-01T00:00:00Z" }] } }); });
+      await c.route(/\/api\/community\/mute/, (r) => { asked.mute++; return bad ? r.fulfill({ status: 500, json: {} }) : r.fulfill({ json: { mutes: [] } }); });
+    });
+    await p.goto(BASE + "/account/security", { waitUntil: "domcontentloaded" });
+    const again = p.locator("section button.min-h-\\[44px\\]"); await again.nth(1).waitFor({ timeout: 25000 }); await p.waitForTimeout(900);
+    const boxes = await again.evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [e.textContent.trim(), Math.round(r.width), Math.round(r.height)]; }));
+    await say(p, lang, `security ${w}`, "main");
+    await again.first().scrollIntoViewIfNeeded(); await p.screenshot({ path: `${OUT}/in-security-${w}-${lang}.png` });
+    bad = false; const before = { ...asked };
+    const press = async (l) => (w < 1000 ? l.tap() : l.click());
+    await press(again.nth(1)); await p.waitForTimeout(600); await press(again.first()); await p.waitForTimeout(600);
+    console.log(`security ${w} ${lang}: Try again`, JSON.stringify(boxes), "asked again", asked.block - before.block, asked.mute - before.mute, "left", await again.count(), "name shown", await p.getByText("Peter").count());
+    await p.screenshot({ path: `${OUT}/in-security-after-${w}-${lang}.png` }); await c.close();
+  },
+};
+const list = langs.split(",").flatMap((l) => widths.split(",").map((w) => [l, Number(w)]));
+for (let i = 0; i < list.length; i += 3) await Promise.all(list.slice(i, i + 3).map(([l, w]) => jobs[what](l, w).catch((e) => console.log(`${what} ${l} ${w}: NOT SEEN`, String(e).split("\n")[0].slice(0, 200)))));
+await b.close();

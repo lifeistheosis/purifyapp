@@ -18,6 +18,7 @@
  * that answers 5xx.
  */
 
+import { isNoise } from "@/lib/errors/noise";
 import { countPlatform } from "@/lib/onboarding/count";
 import { isNativeClient } from "@/lib/platform/native";
 import { SITE_URL } from "@/lib/site";
@@ -43,6 +44,9 @@ export function reportError(input: ErrorReportInput): void {
     const page = input.page ?? window.location.pathname;
     const message =
       input.message instanceof Error ? input.message.message : typeof input.message === "string" ? input.message : undefined;
+    // What says nothing about our own code is left out, from every caller
+    // (the window's ears, the error screens, the boundaries): lib/errors/noise.ts.
+    if (input.source === "screen" && isNoise({ message, name: input.message instanceof Error ? input.message.name : undefined })) return;
     const key = `${input.source}|${page}|${message ?? ""}|${input.status ?? ""}`;
     if (seen.has(key) || sent >= MAX_PER_VISIT) return;
     seen.add(key);

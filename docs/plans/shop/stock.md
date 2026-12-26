@@ -1,5 +1,7 @@
 # The shop's stock (2026-12-19, built for his yes)
 
+**The page was redrawn on 2026-12-23** (`docs/plans/v2.1/admin-next/README.md`): it asks him to buy only what someone waits for. The rules and the route below stand.
+
 His word, relayed by the overseer: "build a stock system for the shop, part of the whole system: what is in stock and
 what is on order; how much to order, the pieces in the shop never ordered yet included; an order takes its unit from
 stock, assigned to the buyer; when a piece runs out it turns from in stock to special order by itself. Join it to what
@@ -130,3 +132,48 @@ function and its grants exactly as held (only its comment names the new file), u
 (`stock/payment-step.sql`) is gone so the SQL lives in one place. `stockPlan.test.ts` and `stock/sqltest.mjs` read the
 migration: 49 checks on a scratch Postgres (the first migration alone with its gaps shown, then this one twice on top).
 It goes to the website and production in the next round's one push, with the round's other work.
+
+## Live: the payment step's fixes (2026-12-19, 10:03 UTC)
+
+Main `baa96313b`, at his "put it live" in the Updates chat, carried `20261219085846_shop_stock_payment_lock.sql` with
+the same text as the branch. Checked by the Shop chat: the Supabase Preview check on `baa96313b` reads success, so
+production runs the step with the hold on the order's pieces and the late payer sent to the supplier; purifyapp.net
+serves `dpl=baa96313b`, and the Stock view's route answers 403 to a visitor (live, the admin's alone):
+https://purifyapp.net/admin#tab=stock.
+
+## Fixed: the Stock page blamed its SQL for a wrong column (2026-12-22)
+
+The overseer, probing live: the Stock page told him "Run the stock SQL first" while that SQL had run. The stock read
+asked the photos for `shop_product_media.position`, a column they never had (it is `sort_order`), in the route and in
+`lib/shop/stockShelf.ts`; and every "does not exist" was read as the stock SQL missing. The same read fed the EIKON
+Box's link to the shop's counts, which then quietly kept the box's own shelf. Now: the photos are read by `sort_order`
+(the primary first, as the shop shows them, `firstPhotos`); "run the SQL first" is said only when that SQL's own
+objects are named in the error (`lib/shop/sqlMissing.ts`, for the stock, the packing and the costs), and any other
+fault shows its own words on the page; the box's link and its costs drop only for their own SQL and otherwise throw.
+`lib/shop/__tests__/sqlMissing.test.ts` holds it, and checks every column the stock's and the box's reads name against
+the tables the migrations make (it fails on `position`). Probed live: the fixed read answers 200 with rows; the old one
+answers 400, "column shop_product_media.position does not exist".
+
+## What arrives is the waiting buyer's first (2026-12-23)
+
+Found while answering his "do you think it's ready to be pushed out?". Until then an arrival joined the count the shop
+sells from, whoever it was bought for, and nothing took it out again when it was posted. So after a special order was
+bought, received and posted, the shop said one was here and ready to ship. The next shopper could buy it, and that
+buyer was in no list to buy for, since the count said there was one.
+
+Now, by the same record as before (`shop_stock_moves`; no migration):
+
+- **It arrived:** the buyers who are short have theirs first, the first who paid first, each unit written against
+  their order as a sale's is. What is left over joins the count (`shareOut`, `giveToBuyers`). An order he already
+  marked bought, or on its way, is still short until its piece is here.
+- **Put it aside:** one is on the shelf and someone waits. It is theirs once he says so, and the shop stops selling it.
+- **Sent again** (the console's reship): what the order took before left with the first parcel, so its buyer waits
+  anew, in To buy and on the order's own line in Orders (`stillTaken`).
+- **Refunded before it was posted:** what the order took is still here. Stock shows it first, and he answers: Put it
+  back (a waiting buyer first, else the shelf), or It isn't here. A tracking number, or a step to Shipped since, means
+  it was posted, and nothing is asked (`leftHere`, `fromRefunds`).
+- **The page says whose a piece is:** "1 more put aside for a buyer" beside the count, never in it.
+
+Live since 2026-12-23, 20:00 UTC (main `0856ce1fa`). What was already wrong in the live counts is not repaired by it: a count that is one too high stays so until he
+taps Count again. Held by `stockRoute.test.ts` (the real route on a pretend database that knows the real columns),
+`stockPlan.test.ts`, `stockPlaces.test.ts`, and `scripts/shop-admin-walk.mjs` by tap.

@@ -26,7 +26,7 @@ import { PACK_SCHEMAS, PACKS_FORMAT, readNextUpdate, type Packs } from "./types"
  *   window is carried forward by it.
  * - "board" is getBoardMessage(), the message the bell shows: the row
  *   published from the admin panel, or the committed file when the table is
- *   empty or out of reach. Publishing a message reaches the apps within the
+ *   empty or out of reach, and neither before its own date. Publishing a message reaches the apps within the
  *   time the answer is kept (MADE_FOR_MS), with no deploy at all.
  * - "covers" (1.9) is the read-aloud covers' own map (lib/readAloud/covers.ts):
  *   each book's figure, its file under /covers/ and its name in every
@@ -49,7 +49,7 @@ export async function buildPacks(now: Date = new Date()): Promise<Packs> {
   base.setUTCDate(base.getUTCDate() - 1);
   const [table, board] = await Promise.all([
     getVerseOfDayTable(base, VERSE_DAYS_AHEAD),
-    getBoardMessage(),
+    getBoardMessage(now.getTime()),
   ]);
   // TEMPORARY (lib/today/machineVerse.ts): each day carries its machine
   // translations, for the languages with no Bible of their own, so a verse

@@ -1,4 +1,88 @@
-# Baton: Admin panel 3 (the admin panel's side of the Admin role)
+# Baton: the admin panel (session_01VuYTwctVARf1vpxtfHD7NW, from 2026-12-09)
+
+Written 2026-12-17, about 18:45 UTC, by the admin panel chat at the overseer's ask (CLAUDE.md, "Nothing lives only in
+a chat's machine"). The older baton of an earlier admin chat follows below, kept for its gotchas.
+
+## Role and scope
+
+- The admin panel's pages and look, web only: `app/admin`, `components/admin`, `lib/admin` and their API. Branch
+  `ccr-07896cf2-bo0afd`. A change goes live "taken alone" at his word: cherry-picked onto main alone, pushed through
+  the guard, main merged back into the branch, the deploy watched, `docs/NOW.md` written.
+- The roster, from 2026-12-17 (the overseer): once photos per style is done, new shop features belong to the EIKON
+  shop chat (session_01VuYTwdaausMGwfmRDYZdV3, `docs/handoffs/eikon-shop.md`). The admin's look stays here.
+- A live push is the Updates chat's (one website push per round, at most one a day, CLAUDE.md); a live line carries the page's link
+  ("Live means a link": the admin's tab, as `https://purifyapp.net/admin#tab=email`).
+- His standing rules for this chat: simplified mode (short, plain, each item says what and why), every design
+  justified and answered yes or no, no em dashes, nothing changes without his yes.
+
+## Live on main (this chat's, newest first)
+
+- `d5429335` and `08676bb1` (the round's push of 2026-12-19, seen in the live build `440c63c3`): "Waiting for an
+  answer" on the admin's Home (https://purifyapp.net/admin#tab=today; `docs/plans/v2.1/answer-queue/`) and the four
+  phone faults (Content's whole names and 44px links, Services' times at the end, Traffic's days 44 by 44, More's You
+  card; `docs/plans/v2.1/overseer-ui-10/phone/`).
+- `1c59a444` (2026-12-18, seen live 20:00 UTC, at his word "Yes put it live"): the Email page redrawn (what is going
+  out first, its count as two facts, the send as one choice with its letter folded, the month in one figure, the
+  rest as one list; `docs/plans/v2.1/email-page/`). The 2.0 release email's "3766 sent of 3758": nobody got it twice.
+- `3adccf28` (2026-12-17, seen live 22:07 UTC, at his word "Put it all live"): the UI review's 8, 9 and 10
+  (Traffic's two live figures, More as one list, figures in the words' face with no glow) and its three faults
+  fixed (Content fits a phone, Services' heartbeat its own row, Clergy review one line an area).
+- `23dbd56e` (2026-12-17, seen live 19:09 UTC, at his word "Put it live"): photos per style. In the editor each
+  photo can be given to one of a product's styles; the product page shows the chosen style's photos and those for
+  every style. Its migration (`shop_product_media.option_value`) ran on production by the Supabase Preview check
+  (success); the column answers 200 to the anon key. From here, new shop features belong to the EIKON shop chat.
+- `22dcc404` (2026-12-17): the rail shows no dollar figure on Money.
+- `260c0aad` (2026-12-15): Sources counts every visit for All time, not the first 40,000 (`pageAllCounted`,
+  `lib/supabase/pageAll.ts`).
+- `442de7cb` (2026-12-15): the product editor's Photos: paste, drop, drag, one cover.
+- `27400664` (2026-12-14): ip-api.com dropped; a reader's address goes to ipwho.is alone, over https.
+- `ce2dfc73` (2026-12-14): the period switches are 44px on a phone.
+- `76e70984` and the Live commits before it (2026-12-13): the Live screen redrawn at his yes.
+- Before those: the Strategy page and the update minimum, the import of a Temu listing (photos, video, prices), the
+  listing video and its player, the packing slip. Their records are in `git log origin/main`.
+
+## Waiting on his word
+
+- **Handed to the Updates chat for the round** (2026-12-20): the email tap counter, at his yes ("yes to the email tap
+  counter", 01:38, typed in the overseer's chat: the SQL, the privacy words and the Mailings card). Commits in order:
+  `935b5be2`, `74395c88`, `020162dc`, `23b3da1c`, `2829547b`, code alone (its docs folder is not on main); one
+  conflict, `scripts/native-build.mjs`, resolved by keeping main's file and appending `["app", "go"]` after
+  `["app", "history-relief"]`. It carries `supabase/migrations/20261219195844_link_taps.sql`. Dry run on main
+  `440c63c3`: typecheck clean, 2,204 tests, apps-compat OK. Live links once up: https://purifyapp.net/admin#tab=email
+  (Mailings) and https://purifyapp.net/privacy. Still his, through the Updates chat: the reader app's Play signing
+  SHA-256 in `assetlinks.json` (Android opens `/go/` and `/gift` in the app) and the iPhone's Associated Domains.
+
+## Done, his to act on (no code)
+
+- **EIKON packaging**: `docs/shop/packaging.md` (six sizes, his yes; where to buy, his choice "Temu plus Uline", with
+  links checked live 2026-12-15), the box look `docs/shop/packaging-look/`, the seal sticker's print files
+  `docs/shop/packaging-look/seal/`. Ordering is his.
+- **Week one's posts**: `docs/brand/kit/editor/` (drawn by the app's share renderer).
+
+## Gotchas found this round
+
+- **One website push per round, at most one a day** (his word, 2026-12-19, CLAUDE.md): this chat no longer pushes to main. Work ready
+  for the website is named to the overseer (its commits, and any migration, whose SQL still needs his yes here); the
+  Updates chat carries every chat's ready commits to main in one push, at his word. The "taken alone" pattern below
+  is the Updates chat's now.
+- **Never take `6db6f39e3` to main before the 2.1 drop** (the overseer, 2026-12-18, `docs/overseer-log.md`): it names
+  the version 2.1 for test build 113. A live push takes this chat's own commits alone, cherry-picked onto
+  `origin/main`, never a merge of the branch.
+- A drawing of a shop page on the native export needs the export cut as the store build cuts it:
+  `node scripts/gate/export.mjs` does that (the public key, and every NEXT_PUBLIC switch the workflow writes).
+  Built without `NEXT_PUBLIC_SHOP_ENABLED`, every `/shop` page is a 404 in the export; without
+  `NEXT_PUBLIC_SITE_URL`, the export calls purifyapp.onrender.com (`lib/site.ts`).
+- On the export a product is `/shop/icons/detail/?slug=<slug>`, the slash before the query included.
+- The admin previews on `next dev` need the public key too (the proxy makes a Supabase client), and never while a
+  native build runs (it sets `app/admin` and `app/api` aside).
+- After `next dev` and a native build, the guard's typecheck can fail on stale `.next/dev/types`:
+  `rm -rf .next && npx next typegen`, then push.
+- `lib/build/__tests__/androidOptimization.test.ts` had two failures on 2026-12-17 with or without this chat's
+  changes (Android sign-in and resource keep rules): not this lane's, named here so no one takes them for it.
+
+---
+
+# Earlier: Admin panel 3 (the admin panel's side of the Admin role, 2026-11-13)
 
 Written 2026-11-13, about 05:50 UTC, by session_01VuYTwdp6mhe99XWbxc6bLH, and brought up to date about 06:30 UTC after the arbiter's second round. The job (sections 2 and 3 of `docs/plans/owner-desk.md`, then the kit's look in the letters) is pushed; the next admin-panel job starts from here.
 

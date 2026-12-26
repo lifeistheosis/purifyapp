@@ -190,7 +190,7 @@ describe("the chapter opens like a book", () => {
     expect(screen).not.toMatch(/<hr\b/);
   });
 
-  it("brings the name, the chapter, the rule and the first lines in one after another, after the route's fade", () => {
+  it("its opening, where words come in on a screen already there: the name, the chapter, the rule and the first lines, one after another (a page arrives whole: lib/ui/__tests__/arrivesWhole.test.ts)", () => {
     const css = rules();
     expect(css).toMatch(/@keyframes page-open-rise \{\s*from \{ opacity: 0; transform: translateY\(var\(--rise-title, 6px\)\); \}/);
     expect(css).toMatch(/@keyframes page-open-fade \{\s*from \{ opacity: 0; \}/);
@@ -208,7 +208,6 @@ describe("the chapter opens like a book", () => {
       expect(body, selector).toMatch(/\bbackwards;/);
       expect(body, selector).not.toMatch(/\b(both|forwards)\b/);
     }
-    expect(css).toMatch(/\.route-fade :is\(\.page-open-title, \.page-open-sub, \.page-open-rule, \.page-open-after, \.page-open-words\) \{\s*--page-open-start: var\(--duration-route-enter\);/);
     // The verses arrive in reading order, a tight step apart.
     expect(css).toContain("var(--line, 0) * var(--stagger-step-tight)");
     expect(css).toMatch(/\.page-open-words > :nth-child\(8\) \{ --line: 7; \}/);
@@ -251,14 +250,16 @@ describe("the chapter opens like a book", () => {
 describe("the ••• sheet: the reader's settings, and what stood above the title and in the bar, one tap away", () => {
   const more = code(MORE);
 
-  it("holds the one search, the book's chapters, the translation, the Greek and the bookmark, in that order", () => {
+  it("holds the one search, the translation, the Greek and the bookmark, in that order", () => {
     expect(more).toContain("<BibleSearch layer onNavigate={onClose} />");
-    expect(more).toContain("<MobileChapterStrip book={bibleBook} current={chapter} onPick={onClose} />");
+    // No row of chapters (the fifty, 21, his yes of 2026-12-14): the title opens them as a grid, the
+    // pill turns them, and the strip here was a third way to do one thing.
+    expect(more).not.toContain("<MobileChapterStrip");
     // What the chapter is read in: the English's name, or a downloaded Bible's (1.9).
     expect(more).toMatch(/<SheetRow label=\{t\("bible\.translationLabel"\)\} value=\{label\} onClick=\{openTranslations\} \/>/);
     expect(more).toMatch(/\{showInterlinear \? \(\s*<ToggleRow on=\{greek\} touch label=\{t\("bible\.interlinearGreek"\)\} onClick=\{toggleGreek\} \/>/);
     expect(more).toMatch(/<ToggleRow on=\{saved\} touch label=\{t\("bible\.bookmarkThisChapter"\)\} onClick=\{toggleSaved\} \/>/);
-    const order = ["<BibleSearch layer", "<MobileChapterStrip", 't("bible.translationLabel")', 't("bible.interlinearGreek")', 't("bible.bookmarkThisChapter")'].map((part) => more.indexOf(part));
+    const order = ["<BibleSearch layer", 't("bible.translationLabel")', 't("bible.interlinearGreek")', 't("bible.bookmarkThisChapter")'].map((part) => more.indexOf(part));
     expect(order.every((at, i) => at > -1 && (i === 0 || at > order[i - 1])), order.join(", ")).toBe(true);
     // The bookmark is the same one the computer's Save writes.
     expect(more).toMatch(/kind: "bible-chapter",\s*book,\s*bookName,\s*chapter,/);
@@ -297,15 +298,10 @@ describe("the ••• sheet: the reader's settings, and what stood above the t
     }
   });
 
-  it("lights what is on white: a switch that is on, and the chapter being read", () => {
+  it("lights what is on white: a switch that is on", () => {
     const settings = code("components/bible/ReaderSettingsMenu.tsx");
     expect(settings).toContain('"reader-lit border-paper bg-paper text-night"');
     expect(settings).not.toMatch(/border-gold text-night bg-gold/);
-    const strip = code("components/bible/MobileChapterStrip.tsx");
-    expect(strip).toMatch(/<ChipScroller\b[^>]*bleed="phone"/);
-    expect(strip).toMatch(/aria-current=\{active \? "page" : undefined\}/);
-    expect(strip).toContain('"reader-lit bg-paper font-semibold text-night"');
-    expect(strip).not.toMatch(/\bborder\b/);
     expect(rules()).toMatch(/\.reader-lit \{\s*box-shadow: 0 0 14px -2px rgb\(255 255 255 \/ 0\.42\);/);
   });
 
@@ -395,8 +391,8 @@ describe("the floating pill, with Listen", () => {
     // lines showed on either side of it (1.9). The ramp keeps its 127px.
     // Laid out at the open running line's height and shifted down by the
     // difference while the line is closed: its top 164px over the pill's foot
-    // (146px + 18px), the rest past the foot of the screen (Gate 2.0, 2026-11-13).
-    expect(rules()).toMatch(/\.pill-fade \{\s*bottom: calc\(-1 \* var\(--pill-lift, 12px\)\);\s*height: calc\(146px \+ 4\.125rem \+ var\(--pill-lift, 12px\)\);\s*transform: translateY\(calc\(4\.125rem - 18px\)\);\s*background: linear-gradient\(to bottom, transparent, var\(--color-night\) 127px\);/);
+    // (149px + 15px since the 13px floor of 2.1), the rest past the foot of the screen (Gate 2.0, 2026-11-13).
+    expect(rules()).toMatch(/\.pill-fade \{\s*bottom: calc\(-1 \* var\(--pill-lift, 12px\)\);\s*height: calc\(149px \+ 4\.125rem \+ var\(--pill-lift, 12px\)\);\s*transform: translateY\(calc\(4\.125rem - 15px\)\);\s*background: linear-gradient\(to bottom, transparent, var\(--color-night\) 127px\);/);
     for (const file of ["components/bible/MobileChapterPill.tsx", "components/bible/ReaderDock.tsx", "components/saints/MobileWorkPill.tsx"]) {
       const src = code(file);
       expect(src, file).toMatch(/\["--pill-lift" as string\]:\s*"calc\(var\(--tab-bar-h\)/);

@@ -1,0 +1,768 @@
+diff --git a/app/api/admin/subscriptions/leaving/route.ts b/app/api/admin/subscriptions/leaving/route.ts
+new file mode 100644
+index 00000000..fea510ab
+--- /dev/null
++++ b/app/api/admin/subscriptions/leaving/route.ts
+@@ -0,0 +1,22 @@
++import { NextResponse } from "next/server";
++
++import { getAdminUser } from "@/lib/admin/access";
++import { readLeavingCount } from "@/lib/support/leavingReasons";
++import { ticketNumber } from "@/lib/support/ticketNumber";
++
++export const dynamic = "force-dynamic";
++
++/**
++ * Why members leave, for the bars (his note 8, 2026-12-25): how many gave each reason, and the number of the newest
++ * reply that has none yet. Never a name, an address or a word of what they wrote. An unread count is an error, never 0.
++ */
++export async function GET() {
++  if (!(await getAdminUser())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
++  try {
++    const { next, ...count } = await readLeavingCount();
++    return NextResponse.json({ ...count, next: next ? ticketNumber(next) : null }, { headers: { "Cache-Control": "no-store" } });
++  } catch (e) {
++    console.warn("[admin] why members leave, unread:", (e as Error).message);
++    return NextResponse.json({ error: "Why members leave could not be read." }, { status: 500 });
++  }
++}
+diff --git a/app/api/admin/support/route.ts b/app/api/admin/support/route.ts
+index 3387f062..906243bb 100644
+--- a/app/api/admin/support/route.ts
++++ b/app/api/admin/support/route.ts
+@@ -3,6 +3,8 @@ import { z } from "zod";
+ 
+ import { getAdminUser } from "@/lib/admin/access";
+ import { createAdminClient } from "@/lib/supabase/admin";
++import { LEAVING_REASONS } from "@/lib/support/leaving";
++import { setLeavingReason } from "@/lib/support/leavingReasons";
+ import { sendTicketReplyEmail } from "@/lib/support/ticketEmails";
+ import {
+   addStaffReply,
+@@ -97,6 +99,12 @@ const actionSchema = z.discriminatedUnion("action", [
+     // A short emoji, or empty string to clear.
+     reaction: z.string().max(8),
+   }),
++  z.object({
++    /** Why a member leaves, given to their reply; null takes it back. Nothing is sent, and where it stands is unchanged. */
++    action: z.literal("reason"),
++    ticketId: z.string().uuid(),
++    reason: z.enum(LEAVING_REASONS).nullable(),
++  }),
+ ]);
+ 
+ export async function POST(req: Request) {
+@@ -160,6 +168,13 @@ export async function POST(req: Request) {
+     return NextResponse.json({ ok });
+   }
+ 
++  if (parsed.data.action === "reason") {
++    const done = await setLeavingReason(parsed.data.ticketId, parsed.data.reason);
++    if (done === "not-a-reply") return NextResponse.json({ error: "This is not a reply to why they are leaving." }, { status: 409 });
++    if (done === "failed") return NextResponse.json({ error: "The reason was not kept." }, { status: 500 });
++    return NextResponse.json({ ok: true });
++  }
++
+   const ok = await setTicketStatus(parsed.data.ticketId, parsed.data.status);
+   return NextResponse.json({ ok });
+ }
+diff --git a/components/admin/SupportConsole.tsx b/components/admin/SupportConsole.tsx
+index 89690811..c31602c0 100644
+--- a/components/admin/SupportConsole.tsx
++++ b/components/admin/SupportConsole.tsx
+@@ -35,6 +35,7 @@ import {
+   type SheetOrder,
+ } from "./needed/ConsoleSheets";
+ import { Bar5, Btn, Icon, Segmented, State, bubbleClass, bubbleOursClass, litClass, systemClass } from "./needed/parts";
++import { LeavingReasonPick } from "./needed/LeavingReason";
+ import { OrderStrip, READER_ACTIONS, ReaderPane, type ReaderAction } from "./needed/ReaderPane";
+ import { take, takeInitial, writeParams } from "@/lib/admin/handoff";
+ import { readerSees } from "@/lib/admin/orderStory";
+@@ -58,6 +59,7 @@ import {
+ } from "@/lib/admin/support";
+ import { ageText, hoursBetween } from "@/lib/shop/funnel";
+ import { orderConfirmationNumber } from "@/lib/shop/orderNumber";
++import { LEAVING_LABEL, isLeavingReply, type LeavingReason } from "@/lib/support/leaving";
+ import { ticketNumber, type Ticket, type TicketMessage } from "@/lib/support/ticketNumber";
+ import { cardHeadline, trackingCard } from "@/lib/support/trackingCard";
+ 
+@@ -105,7 +107,7 @@ function RequestRow({ t, on, onOpen, now }: { t: FullTicket; on: boolean; onOpen
+           </span>
+           {kind ? (
+             <span className="shrink-0 rounded-[var(--adm-radius-xs)] px-1.5" style={{ background: "var(--adm-panel-2)", color: "var(--adm-ink-2)" }}>
+-              {kind}
++              {kind === "Leaving" && t.leaving_reason ? LEAVING_LABEL[t.leaving_reason] : kind}
+             </span>
+           ) : null}
+         </span>
+@@ -125,12 +127,13 @@ export function SupportConsole({
+   const now = new Date();
+   const [tickets, setTickets] = useState<FullTicket[]>(initial);
+   const [inbox, setInbox] = useState<Inbox>("waiting");
+-  // A request named in the address (#tab=messages&t=TKT-...), or an order
+-  // handed over from its page (Reply), opened once the list is in.
++  // A request named in the address (#tab=messages&t=TKT-...) or by another
++  // page (Money, a reply with no reason yet), or an order handed over from
++  // its page (Reply), opened once the list is in.
+   const [handed] = useState(() => {
+     const note = take("messages");
+     return {
+-      ticket: takeInitial(["messages"], "t"),
++      ticket: note?.t ?? takeInitial(["messages"], "t"),
+       order: note?.order ?? null,
+       email: note?.email ?? null,
+     };
+@@ -173,6 +176,8 @@ export function SupportConsole({
+   const [busy, setBusy] = useState(false);
+   const [note, setNote] = useState<string | null>(null);
+   const [sheet, setSheet] = useState<Sheet>(null);
++  /** The request whose last tapped reason was not kept. */
++  const [unkept, setUnkept] = useState<string | null>(null);
+   const replyRef = useRef<HTMLTextAreaElement | null>(null);
+ 
+   const refresh = useCallback(async () => {
+@@ -218,6 +223,8 @@ export function SupportConsole({
+   const sheetOrder: SheetOrder | null = order ? { ...order, events: order.events } : null;
+   const firstWords = selected?.messages.find((m) => m.author === "customer")?.body ?? "";
+   const kind = selected ? requestKind({ orderId: selected.order_id, subject: selected.subject, body: firstWords }) : null;
++  // A member who is leaving writes about Plus, whatever their words name.
++  const aboutPlus = kind === "Plus" || kind === "Leaving";
+   const rule = storeRefundRule(file?.plan?.source ?? null);
+   const name = file?.reader.name ?? selected?.name ?? null;
+ 
+@@ -248,6 +255,23 @@ export function SupportConsole({
+     await refresh();
+   }
+ 
++  /** Why a member leaves, given to their reply; null takes it back. A tap that was not kept goes back to what it was. */
++  async function giveReason(reason: LeavingReason | null) {
++    if (!selected) return;
++    const { id, leaving_reason: before } = selected;
++    const put = (r: LeavingReason | null | undefined) => setTickets((ts) => ts.map((t) => (t.id === id ? { ...t, leaving_reason: r } : t)));
++    setUnkept(null);
++    put(reason);
++    const res = await fetch("/api/admin/support", {
++      method: "POST",
++      headers: { "Content-Type": "application/json" },
++      body: JSON.stringify({ action: "reason", ticketId: id, reason }),
++    }).catch(() => null);
++    if (res?.ok) return;
++    put(before);
++    setUnkept(id);
++  }
++
+   async function sendReply() {
+     if (!selected || !reply.trim()) return;
+     setBusy(true);
+@@ -290,7 +314,7 @@ export function SupportConsole({
+     if (a === "refund") {
+       // A request about Plus, or a reader with no order to refund, is about
+       // their plan: only the store it was bought in can refund that.
+-      if (kind === "Plus" || !order || order.payment_status !== "paid") setSheet("store");
++      if (aboutPlus || !order || order.payment_status !== "paid") setSheet("store");
+       else setSheet("refund");
+       return;
+     }
+@@ -407,7 +431,7 @@ export function SupportConsole({
+                 <p className="mt-1 font-sans text-[12px]" style={ink3}>
+                   <Sensitive value={selected.name} fallback="" />
+                   {selected.name ? " · " : ""}
+-                  <span className="font-sans tabular-nums">{ticketNumber(selected.id)}</span> · {fromForm ? "from the contact form" : "started by you"}
++                  <span className="font-sans tabular-nums">{ticketNumber(selected.id)}</span> · {kind === "Leaving" ? "by email" : fromForm ? "from the contact form" : "started by you"}
+                 </p>
+               </div>
+               {state ? (
+@@ -429,6 +453,11 @@ export function SupportConsole({
+               <OrderStrip file={file} asked={asked} onOpen={() => order && setSheet("tracking")} />
+             </div>
+ 
++            {/* Over their words: their mail app quotes our whole letter under them. */}
++            {isLeavingReply(selected.subject) ? (
++              <LeavingReasonPick value={selected.leaving_reason} failed={unkept === selected.id} onPick={(r) => void giveReason(r)} />
++            ) : null}
++
+             {matchedLine ? <p className={`mt-4 ${systemClass}`}>{matchedLine}</p> : null}
+ 
+             <ol className="mt-4 flex flex-col gap-3">
+@@ -604,7 +633,7 @@ export function SupportConsole({
+         <GiftSheet
+           name={name}
+           email={file?.reader.email ?? selected?.email ?? null}
+-          rule={kind === "Plus" ? rule : null}
++          rule={aboutPlus ? rule : null}
+           onClose={() => setSheet(null)}
+           onSent={(days) => {
+             setSheet(null);
+diff --git a/components/admin/needed/LeavingReason.tsx b/components/admin/needed/LeavingReason.tsx
+new file mode 100644
+index 00000000..d1f7efc0
+--- /dev/null
++++ b/components/admin/needed/LeavingReason.tsx
+@@ -0,0 +1,70 @@
++"use client";
++
++import type { CSSProperties } from "react";
++
++import { LEAVING_LABEL, LEAVING_REASONS, type LeavingReason } from "@/lib/support/leaving";
++
++/** Three over two on every screen, so that no choice falls alone on a line. */
++const ROWS = [LEAVING_REASONS.slice(0, 3), LEAVING_REASONS.slice(3)];
++
++/**
++ * Why a member leaves, given to their own reply with one tap (his note 8, 2026-12-25; lib/support/leaving.ts), on a reply
++ * to "Would you tell us why?" alone. Tapped again, it is taken back. The reader is sent nothing, and where the request
++ * stands does not change.
++ *
++ * The chosen one is solid, as every choice in the panel is, with no light round it. A finger gets 44px, a mouse 32.
++ */
++export function LeavingReasonPick({
++  value,
++  failed,
++  onPick,
++}: {
++  /** The reason it has, null for none yet, undefined when it could not be read. */
++  value: LeavingReason | null | undefined;
++  /** The last tap was not kept. */
++  failed: boolean;
++  onPick: (reason: LeavingReason | null) => void;
++}) {
++  const unread = value === undefined;
++  const line = unread ? "Not read, so none is shown" : failed ? "That tap was not kept" : value ? "Counted in Money" : "One tap, and Money counts it";
++  return (
++    <div className="mt-5 max-w-[520px]" role="group" aria-label="Why they leave">
++      <p className="flex items-baseline justify-between gap-3 font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
++        <span className="font-medium">Why they leave</span>
++        <span role="status" style={unread || failed ? { color: "var(--adm-critical)" } : undefined}>
++          {line}
++        </span>
++      </p>
++      {unread ? null : (
++        <div className="mt-2 space-y-1.5">
++          {ROWS.map((row) => (
++            <div key={row[0]} className="flex gap-1.5">
++              {row.map((r) => {
++                const on = r === value;
++                return (
++                  <button
++                    key={r}
++                    type="button"
++                    aria-pressed={on}
++                    onClick={() => onPick(on ? null : r)}
++                    className="adm-control adm-outline inline-flex min-h-11 grow items-center justify-center whitespace-nowrap rounded-[var(--adm-radius-sm)] border px-1 font-sans text-[12.5px] font-medium lg:pointer-fine:min-h-8"
++                    style={
++                      {
++                        "--_bg": on ? "var(--adm-accent)" : "var(--adm-control)",
++                        "--_bg-hover": on ? "var(--adm-accent)" : "var(--adm-panel-2)",
++                        "--_bd": on ? "var(--adm-accent)" : "var(--adm-line-strong)",
++                        color: on ? "var(--adm-on-accent)" : "var(--adm-ink-2)",
++                      } as CSSProperties
++                    }
++                  >
++                    {LEAVING_LABEL[r]}
++                  </button>
++                );
++              })}
++            </div>
++          ))}
++        </div>
++      )}
++    </div>
++  );
++}
+diff --git a/components/admin/subscriptions/WhyTheyLeave.tsx b/components/admin/subscriptions/WhyTheyLeave.tsx
+new file mode 100644
+index 00000000..9b3f00af
+--- /dev/null
++++ b/components/admin/subscriptions/WhyTheyLeave.tsx
+@@ -0,0 +1,59 @@
++"use client";
++
++import { useEffect, useState } from "react";
++
++import { adminJson } from "@/lib/admin/fetchJson";
++import { handTo } from "@/lib/admin/handoff";
++import { LEAVING_LABEL, type LeavingCount } from "@/lib/support/leaving";
++
++import { Bars, Panel, PanelLink, Quiet } from "../daily/parts";
++
++/**
++ * Why members leave, counted from their replies in Messages (his note 8, 2026-12-25; lib/support/leaving.ts). It stands
++ * under the members set to end. Counts alone: no name, no address and none of their words come here. A reply that has no
++ * reason yet is said beside them, and its door opens that reply.
++ */
++export function WhyTheyLeave() {
++  const [read, setRead] = useState<LeavingCount | "failed" | null>(null);
++  useEffect(() => {
++    let alive = true;
++    void adminJson<LeavingCount>("/api/admin/subscriptions/leaving").then((c) => alive && setRead(c ?? "failed"));
++    return () => {
++      alive = false;
++    };
++  }, []);
++  if (!read) return null;
++  if (read === "failed") {
++    return (
++      <Panel title="Why they leave">
++        <p className="font-sans text-[12.5px]" style={{ color: "var(--adm-critical)" }}>
++          The reasons could not be read. This is not a count of none.
++        </p>
++      </Panel>
++    );
++  }
++  const replies = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "reply" : "replies"}`;
++  const since = read.since ? new Date(read.since).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "";
++  return (
++    <Panel title="Why they leave">
++      {read.counted ? (
++        <>
++          <Quiet className="mb-2">
++            From {read.counted === 1 ? "1 member's reply" : `${read.counted.toLocaleString("en-US")} members' replies`}, since {since}.
++          </Quiet>
++          <Bars lit={false} labelWidth={124} rows={read.reasons.map((r) => ({ key: r.reason, label: LEAVING_LABEL[r.reason], value: r.count }))} />
++        </>
++      ) : read.waiting ? null : (
++        <Quiet>No one has replied to our email yet. It asks each member who turns renewal off.</Quiet>
++      )}
++      {read.waiting ? (
++        <div className={"flex items-center justify-between gap-3" + (read.counted ? " mt-2" : "")}>
++          <Quiet>
++            {replies(read.waiting)} {read.waiting === 1 ? "has" : "have"} no reason yet.
++          </Quiet>
++          {read.next ? <PanelLink onClick={() => handTo("messages", { t: read.next as string })}>{read.waiting === 1 ? "Open it" : "Open the newest"}</PanelLink> : null}
++        </div>
++      ) : null}
++    </Panel>
++  );
++}
+diff --git a/components/admin/tabs/SubscriptionsTab.tsx b/components/admin/tabs/SubscriptionsTab.tsx
+index 6cf8cdb8..dab719ed 100644
+--- a/components/admin/tabs/SubscriptionsTab.tsx
++++ b/components/admin/tabs/SubscriptionsTab.tsx
+@@ -13,6 +13,7 @@ import { LocksPanel } from "./LocksPanel";
+ import { PlusOverTime } from "../subscriptions/PlusOverTime";
+ import { MemberCounts } from "../subscriptions/MemberCounts";
+ import { SetToEnd } from "../subscriptions/SetToEnd";
++import { WhyTheyLeave } from "../subscriptions/WhyTheyLeave";
+ 
+ type Subs = {
+   activePlus: number;
+@@ -420,6 +421,7 @@ function MembersPanel() {
+             .map((m) => ({ userId: m.userId, name: m.name, email: m.email, source: m.source, nextBilling: m.nextBilling, endReason: m.endReason ?? null }))}
+         />
+       ) : null}
++      <WhyTheyLeave />
+       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+         <StatCard label="Members" value={loaded ? members.length : "—"} accent />
+         <StatCard
+diff --git a/components/plus/LeavingQuestion.tsx b/components/plus/LeavingQuestion.tsx
+index a601fd30..3fc07f25 100644
+--- a/components/plus/LeavingQuestion.tsx
++++ b/components/plus/LeavingQuestion.tsx
+@@ -5,6 +5,7 @@ import { useState } from "react";
+ import { ChoiceRow } from "@/components/community/profile/ProfileChoosers";
+ import { Button } from "@/components/ui/Button";
+ import { Sheet } from "@/components/ui/Sheet";
++import { LEAVING_REASONS, type LeavingReason } from "@/lib/support/leaving";
+ 
+ /**
+  * One question for a member who has turned Plus's renewal off (his word, 2026-12-11: "make it show
+@@ -19,9 +20,6 @@ import { Sheet } from "@/components/ui/Sheet";
+  * words move into the app's messages and it is wired to `plusEndsOn` (lib/billing/revenuecat.ts).
+  */
+ 
+-export const LEAVING_REASONS = ["too-expensive", "not-using", "missing", "trying", "other"] as const;
+-export type LeavingReason = (typeof LEAVING_REASONS)[number];
+-
+ export const LEAVING_WORDS = {
+   title: "Why did you cancel Plus?",
+   lead: "One tap helps us make Purify better.",
+diff --git a/lib/admin/support.ts b/lib/admin/support.ts
+index 61fc8ad9..e737cc29 100644
+--- a/lib/admin/support.ts
++++ b/lib/admin/support.ts
+@@ -25,6 +25,7 @@ import type { BuyerOrderStatus } from "@/lib/shop/status";
+ import type { ShopFulfillmentStatus } from "@/lib/shop/types";
+ import type { TicketStatus } from "@/lib/support/ticketNumber";
+ import { isLegalSubject } from "@/lib/support/inbox";
++import { isLeavingReply } from "@/lib/support/leaving";
+ 
+ /** What /api/admin/support/reader answers: the reader beside a request. */
+ export type ReaderFile = {
+@@ -119,10 +120,12 @@ const PLUS_WORDS = /\b(plus|pro|subscription|subscribed|charged|charge|billing|b
+ /**
+  * A word for the row: what the request is about, or null when it is none of
+  * these. Legal first: a request sent to the legal inbox (lib/support/inbox.ts)
+- * is a legal matter even when it names an order or a charge.
++ * is a legal matter even when it names an order or a charge. Then a member's
++ * reply to why they are leaving (lib/support/leaving.ts), whatever it names.
+  */
+-export function requestKind(input: { orderId: string | null; subject: string; body: string }): "Legal" | "Order" | "Plus" | null {
++export function requestKind(input: { orderId: string | null; subject: string; body: string }): "Legal" | "Leaving" | "Order" | "Plus" | null {
+   if (isLegalSubject(input.subject)) return "Legal";
++  if (isLeavingReply(input.subject)) return "Leaving";
+   const text = `${input.subject}\n${input.body}`;
+   if (input.orderId || orderNumberIn(text)) return "Order";
+   if (PLUS_WORDS.test(text)) return "Plus";
+diff --git a/lib/email/templates/account.ts b/lib/email/templates/account.ts
+index 4f9d7066..c4499b66 100644
+--- a/lib/email/templates/account.ts
++++ b/lib/email/templates/account.ts
+@@ -2,6 +2,7 @@ import { buildEmail, longDate, siteUrl as url, type EmailContent } from "./build
+ import { FIRST_WEEK_ASK } from "../retention/firstWeekWords";
+ import { ASK_HREF } from "@/lib/community/halves";
+ import { CLERGY_REQUEST_HREF, type ClergyRank } from "@/lib/profile/clergy";
++import { LEAVING_SUBJECT } from "@/lib/support/leaving";
+ 
+ export { longDate, type EmailContent };
+ 
+@@ -118,8 +119,8 @@ export function plusEndingEmail(opts: { endsOn: Date; store: BillingStore; pro?:
+ export function cancelQuestionEmail(opts: { endsOn: Date | null }): EmailContent {
+   return build({
+     eyebrow: "Membership",
+-    subject: "Would you tell us why?",
+-    heading: "Would you tell us why?",
++    subject: LEAVING_SUBJECT,
++    heading: LEAVING_SUBJECT,
+     paragraphs: [
+       opts.endsOn
+         ? `We saw that your Purify Plus membership is set to end on ${longDate(opts.endsOn)}. Thank you for the time you spent with it.`
+diff --git a/lib/support/__tests__/leaving.test.ts b/lib/support/__tests__/leaving.test.ts
+new file mode 100644
+index 00000000..a3103109
+--- /dev/null
++++ b/lib/support/__tests__/leaving.test.ts
+@@ -0,0 +1,160 @@
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++/**
++ * Why members leave (his note 8, 2026-12-25): a reply to "Would you tell us why?" gets its reason with one tap in
++ * Messages, and Money counts the reasons. The real routes, against an in-memory stand-in for the service role.
++ *
++ * What would go wrong if this broke: a reply that is not known as one, so its reason is never asked; a member counted
++ * twice; a count that was not read shown as none; a reason set by someone who is not the admin; a name or an address in
++ * what the bars are drawn from. Every reader here is a SAMPLE (the repository is public).
++ */
++
++type Row = Record<string, unknown>;
++type Table = "support_tickets" | "leaving_reasons";
++
++const state = vi.hoisted(() => ({
++  admin: true,
++  /** A table the database does not answer for, as before its SQL has run. */
++  gone: null as string | null,
++  db: { support_tickets: [] as Record<string, unknown>[], leaving_reasons: [] as Record<string, unknown>[] },
++}));
++
++/** Just the calls these routes make of the service role. */
++function service() {
++  return {
++    from(table: Table) {
++      const tests: ((r: Row) => boolean)[] = [];
++      let job: "read" | "delete" = "read";
++      const answer = () => {
++        if (state.gone === table) return { data: null, error: { message: `no ${table}` } };
++        const rows = state.db[table].filter((r) => tests.every((t) => t(r)));
++        if (job === "delete") state.db[table] = state.db[table].filter((r) => !rows.includes(r));
++        return { data: rows, error: null };
++      };
++      const b = {
++        select: () => b,
++        order: () => b,
++        limit: () => b,
++        eq: (c: string, v: unknown) => (tests.push((r) => r[c] === v), b),
++        in: (c: string, v: unknown[]) => (tests.push((r) => v.includes(r[c])), b),
++        ilike: (c: string, v: string) => (tests.push((r) => String(r[c]).toLowerCase().includes(v.replace(/%/g, "").toLowerCase())), b),
++        range: () => Promise.resolve(answer()),
++        delete: () => ((job = "delete"), b),
++        upsert: (row: Row) => {
++          if (state.gone === table) return Promise.resolve({ error: { message: `no ${table}` } });
++          state.db[table] = [...state.db[table].filter((r) => r.ticket_id !== row.ticket_id), row];
++          return Promise.resolve({ error: null });
++        },
++        maybeSingle: () => Promise.resolve({ ...answer(), data: answer().data?.[0] ?? null }),
++        then: (ok: (v: unknown) => unknown) => Promise.resolve(answer()).then(ok),
++      };
++      return b;
++    },
++  };
++}
++
++vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => service() }));
++vi.mock("@/lib/admin/access", () => ({ getAdminUser: async () => (state.admin ? { id: "owner" } : null) }));
++vi.mock("@/lib/support/ticketEmails", () => ({
++  sendTicketReplyEmail: () => {
++    throw new Error("a reason is never sent to anyone");
++  },
++}));
++
++import { GET as bars } from "@/app/api/admin/subscriptions/leaving/route";
++import { GET as list, POST as act } from "@/app/api/admin/support/route";
++import { requestKind } from "@/lib/admin/support";
++import { cancelQuestionEmail } from "@/lib/email/templates/account";
++import { LEAVING_LABEL, countLeaving, isLeavingReply, type LeavingReason } from "@/lib/support/leaving";
++
++const A = "7c41a9e2-0000-4000-8000-000000000001";
++const B = "b8130f5a-0000-4000-8000-000000000002";
++const OTHER = "3f90b6d1-0000-4000-8000-000000000003";
++const row = (id: string, email: string, subject: string, day: string) => ({ id, email, name: "Sample Reader", subject, status: "open", order_id: null, user_id: null, created_at: day, updated_at: day, messages: [{ id: `${id}-m`, author: "customer", body: "sample words", created_at: day }] });
++const ask = (body: unknown) => act(new Request("http://test/api/admin/support", { method: "POST", body: JSON.stringify(body) }));
++const reasonOf = async (id: string) => {
++  const { tickets } = (await (await list(new Request("http://test/api/admin/support"))).json()) as { tickets: { id: string; leaving_reason?: LeavingReason | null }[] };
++  return tickets.find((t) => t.id === id)?.leaving_reason;
++};
++
++beforeEach(() => {
++  state.admin = true;
++  state.gone = null;
++  state.db = {
++    support_tickets: [row(A, "one@example.com", "Re: Would you tell us why?", "2026-12-26T10:00:00Z"), row(B, "two@example.com", "AW: Would you tell us why?", "2026-12-20T10:00:00Z"), row(OTHER, "three@example.com", "Where is my order?", "2026-12-21T10:00:00Z")],
++    leaving_reasons: [],
++  };
++});
++
++describe("which request it is", () => {
++  const letter = cancelQuestionEmail({ endsOn: null });
++
++  it("knows a reply by the email's own subject, whatever the mail app puts before it", () => {
++    for (const before of ["Re: ", "RE: ", "AW: ", "Απ: ", "Re: [External] ", ""]) expect(isLeavingReply(`${before}${letter.subject}`), before).toBe(true);
++    for (const other of ["Where is my order?", "Would you tell me why the fast is long?", ""]) expect(isLeavingReply(other), other).toBe(false);
++  });
++
++  it("offers the reasons in the words the email uses", () => {
++    for (const r of ["too-expensive", "not-using", "missing"] as const) expect(letter.text).toContain(LEAVING_LABEL[r].toLowerCase());
++  });
++
++  it("names it Leaving, whatever its words name, and a legal request stays legal", () => {
++    for (const body of ["The charge was too much for me", "I lost my prayer rope and my order", "no time"]) expect(requestKind({ orderId: null, subject: "Re: Would you tell us why?", body })).toBe("Leaving");
++    expect(requestKind({ orderId: null, subject: "Legal: Re: Would you tell us why?", body: "" })).toBe("Legal");
++    expect(requestKind({ orderId: null, subject: "Charged twice for Plus?", body: "" })).toBe("Plus");
++  });
++});
++
++describe("one tap in Messages", () => {
++  it("gives a reply its reason, changes it, and takes it back", async () => {
++    expect(await reasonOf(A)).toBeNull();
++    expect((await ask({ action: "reason", ticketId: A, reason: "too-expensive" })).status).toBe(200);
++    expect(await reasonOf(A)).toBe("too-expensive");
++    await ask({ action: "reason", ticketId: A, reason: "missing" });
++    expect(await reasonOf(A)).toBe("missing");
++    expect(state.db.leaving_reasons).toHaveLength(1);
++    await ask({ action: "reason", ticketId: A, reason: null });
++    expect(await reasonOf(A)).toBeNull();
++    expect(state.db.support_tickets.find((t) => t.id === A)?.status).toBe("open");
++  });
++
++  it("refuses a request that is not such a reply, a reason nobody named, and anyone but the admin", async () => {
++    expect((await ask({ action: "reason", ticketId: OTHER, reason: "missing" })).status).toBe(409);
++    expect((await ask({ action: "reason", ticketId: A, reason: "a-reason-nobody-named" })).status).toBe(400);
++    state.admin = false;
++    expect((await ask({ action: "reason", ticketId: A, reason: "missing" })).status).toBe(404);
++    expect((await bars()).status).toBe(403);
++    expect(state.db.leaving_reasons).toHaveLength(0);
++  });
++
++  it("leaves the reason out when it cannot be read, and never says there is none", async () => {
++    state.gone = "leaving_reasons";
++    expect(await reasonOf(A)).toBeUndefined();
++    expect((await ask({ action: "reason", ticketId: A, reason: "missing" })).status).toBe(500);
++    expect((await bars()).status).toBe(500);
++  });
++});
++
++describe("the bars", () => {
++  it("count the reasons, name the reply that has none, and hold no one's name, address or words", async () => {
++    await ask({ action: "reason", ticketId: B, reason: "not-using" });
++    const text = await (await bars()).text();
++    expect(JSON.parse(text)).toEqual({ counted: 1, since: "2026-12-20T10:00:00Z", reasons: [{ reason: "not-using", count: 1 }], waiting: 1, next: "TKT-7C41A9E2" });
++    expect(text).not.toMatch(/@|Sample|sample words/);
++  });
++
++  it("count a member once, by the newest of their replies that has a reason", () => {
++    const r = (id: string, email: string, day: string, reason: LeavingReason | null) => ({ id, email, created_at: `2026-12-${day}T00:00:00Z`, reason });
++    const c = countLeaving([
++      r("1", "a@example.com", "01", "other"),
++      r("2", "A@example.com ", "05", "too-expensive"),
++      r("3", "a@example.com", "09", null),
++      r("4", "b@example.com", "03", "too-expensive"),
++      r("5", "c@example.com", "02", "trying"),
++      r("6", "d@example.com", "04", null),
++      r("7", "e@example.com", "07", null),
++    ]);
++    expect(c).toEqual({ counted: 3, since: "2026-12-02T00:00:00Z", reasons: [{ reason: "too-expensive", count: 2 }, { reason: "trying", count: 1 }], waiting: 2, next: "7" });
++    expect(countLeaving([])).toEqual({ counted: 0, since: null, reasons: [], waiting: 0, next: null });
++  });
++});
+diff --git a/lib/support/leaving.ts b/lib/support/leaving.ts
+new file mode 100644
+index 00000000..94ded12d
+--- /dev/null
++++ b/lib/support/leaving.ts
+@@ -0,0 +1,66 @@
++// Why members leave, counted from their own replies (his note 8, 2026-12-25).
++//
++// A member who turns Plus's renewal off gets one email that asks why (cancelQuestionEmail,
++// lib/email/templates/account.ts). The reply lands in Messages, where he gives it one of five reasons with one tap, and
++// Money counts them. The app's own question (components/plus/LeavingQuestion.tsx) offers the same five, so its answers
++// can join the same count.
++//
++// NOTHING IS GUESSED. A mail app quotes our letter under the reply, and our letter names every reason.
++//
++// Pure: the server's part is lib/support/leavingReasons.ts.
++
++/**
++ * The email's subject, and what a reply to it is known by. If its words ever change, keep the old ones here too, or the
++ * earlier replies fall out of the count.
++ */
++export const LEAVING_SUBJECT = "Would you tell us why?";
++
++export const LEAVING_REASONS = ["too-expensive", "not-using", "missing", "trying", "other"] as const;
++export type LeavingReason = (typeof LEAVING_REASONS)[number];
++
++/** As he reads them, in Messages and in Money: the email's own words. */
++export const LEAVING_LABEL: Record<LeavingReason, string> = {
++  "too-expensive": "Too expensive",
++  "not-using": "Not using it",
++  missing: "Something missing",
++  trying: "Just trying it",
++  other: "Something else",
++};
++
++/** A reply to that email, whatever the mail app put before the subject ("Re:", "AW:"). */
++export const isLeavingReply = (subject: string): boolean => subject.toLowerCase().includes(LEAVING_SUBJECT.toLowerCase());
++
++export type LeavingReply = { id: string; email: string; created_at: string; reason: LeavingReason | null };
++
++export type LeavingCount = {
++  /** Members whose reply has a reason, and the day the first of those replies came. */
++  counted: number;
++  since: string | null;
++  /** The reasons given, the most given first. */
++  reasons: { reason: LeavingReason; count: number }[];
++  /** Members whose reply has no reason yet, and the newest such reply. */
++  waiting: number;
++  next: string | null;
++};
++
++/** One member, one reason: who wrote more than once counts once, by the newest of their replies that has one. */
++export function countLeaving(replies: readonly LeavingReply[]): LeavingCount {
++  const members = new Map<string, LeavingReply>();
++  for (const r of [...replies].sort((a, b) => b.created_at.localeCompare(a.created_at))) {
++    const who = r.email.trim().toLowerCase();
++    const kept = members.get(who);
++    if (!kept || (!kept.reason && r.reason)) members.set(who, r);
++  }
++  const all = [...members.values()];
++  const counted = all.filter((r) => r.reason);
++  const waiting = all.filter((r) => !r.reason).sort((a, b) => b.created_at.localeCompare(a.created_at));
++  return {
++    counted: counted.length,
++    since: counted.map((r) => r.created_at).sort()[0] ?? null,
++    reasons: LEAVING_REASONS.map((reason) => ({ reason, count: counted.filter((r) => r.reason === reason).length }))
++      .filter((r) => r.count > 0)
++      .sort((a, b) => b.count - a.count),
++    waiting: waiting.length,
++    next: waiting[0]?.id ?? null,
++  };
++}
+diff --git a/lib/support/leavingReasons.ts b/lib/support/leavingReasons.ts
+new file mode 100644
+index 00000000..8778d2e7
+--- /dev/null
++++ b/lib/support/leavingReasons.ts
+@@ -0,0 +1,48 @@
++import "server-only";
++
++import { createAdminClient } from "@/lib/supabase/admin";
++import { pageAll, pageAllIn } from "@/lib/supabase/pageAll";
++
++import { LEAVING_REASONS, LEAVING_SUBJECT, countLeaving, isLeavingReply, type LeavingCount, type LeavingReason } from "./leaving";
++
++/**
++ * The reasons he gave to members' replies (lib/support/leaving.ts), in public.leaving_reasons. Service role alone: a
++ * reader can read their own request, and his word on it is not theirs to read, so it stands in a table of its own.
++ */
++
++/** The reasons of these requests. Null when they could not be read, which is not "no reason yet". */
++export async function readReasons(ids: string[]): Promise<Map<string, LeavingReason> | null> {
++  if (ids.length === 0) return new Map();
++  try {
++    const rows = await pageAllIn<{ ticket_id: string; reason: LeavingReason }>(ids, (some, from, to) =>
++      createAdminClient().from("leaving_reasons").select("ticket_id, reason").in("ticket_id", some).order("ticket_id").range(from, to),
++    );
++    return new Map(rows.filter((r) => LEAVING_REASONS.includes(r.reason)).map((r) => [r.ticket_id, r.reason]));
++  } catch (e) {
++    console.warn("[support] leaving reasons unread", (e as Error).message);
++    return null;
++  }
++}
++
++/** Give a reply its reason, or take it back with null. Refused for a request that is not a reply to the question. */
++export async function setLeavingReason(ticketId: string, reason: LeavingReason | null): Promise<"kept" | "not-a-reply" | "failed"> {
++  const admin = createAdminClient();
++  const { data: ticket, error } = await admin.from("support_tickets").select("id, subject").eq("id", ticketId).maybeSingle();
++  if (error) return "failed";
++  if (!ticket || !isLeavingReply(String(ticket.subject))) return "not-a-reply";
++  const { error: unkept } = reason
++    ? await admin.from("leaving_reasons").upsert({ ticket_id: ticketId, reason, chosen_at: new Date().toISOString() }, { onConflict: "ticket_id" })
++    : await admin.from("leaving_reasons").delete().eq("ticket_id", ticketId);
++  if (unkept) console.warn("[support] leaving reason not kept", unkept.message);
++  return unkept ? "failed" : "kept";
++}
++
++/** The count for Money. The addresses are read to count a member once, and go no further. Throws when it is unread. */
++export async function readLeavingCount(): Promise<LeavingCount> {
++  const replies = await pageAll<{ id: string; email: string; created_at: string }>((from, to) =>
++    createAdminClient().from("support_tickets").select("id, email, created_at").ilike("subject", `%${LEAVING_SUBJECT}%`).order("id").range(from, to),
++  );
++  const reasons = await readReasons(replies.map((r) => r.id));
++  if (!reasons) throw new Error("reasons unread");
++  return countLeaving(replies.map((r) => ({ ...r, reason: reasons.get(r.id) ?? null })));
++}
+diff --git a/lib/support/ticketNumber.ts b/lib/support/ticketNumber.ts
+index c8fdfdeb..269658d8 100644
+--- a/lib/support/ticketNumber.ts
++++ b/lib/support/ticketNumber.ts
+@@ -1,6 +1,8 @@
+ // Pure helpers + types, safe to import from client and server (no server-only
+ // dependency). The service-role logic lives in ./tickets.
+ 
++import type { LeavingReason } from "./leaving";
++
+ /** Human-friendly ticket number derived from the ticket UUID (no column). */
+ export function ticketNumber(ticketId: string): string {
+   return `TKT-${ticketId.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+@@ -28,4 +30,6 @@ export type Ticket = {
+   user_id: string | null;
+   created_at: string;
+   updated_at: string;
++  /** On a member's reply to why they are leaving: the reason he gave it, null for none yet, absent when it could not be read. */
++  leaving_reason?: LeavingReason | null;
+ };
+diff --git a/lib/support/tickets.ts b/lib/support/tickets.ts
+index 890f3778..985433bb 100644
+--- a/lib/support/tickets.ts
++++ b/lib/support/tickets.ts
+@@ -1,6 +1,8 @@
+ import "server-only";
+ 
+ import { createAdminClient } from "@/lib/supabase/admin";
++import { isLeavingReply } from "./leaving";
++import { readReasons } from "./leavingReasons";
+ import type {
+   Ticket,
+   TicketMessage,
+@@ -156,9 +158,13 @@ export async function listTickets(
+ 
+   const { data, error } = res;
+   if (error || !data) return [];
+-  return (data as unknown as (Ticket & { messages?: TicketMessage[] })[]).map(
++  const rows = data as unknown as (Ticket & { messages?: TicketMessage[] })[];
++  // Why a member leaves, on their reply to that question (lib/support/leaving.ts).
++  const reasons = await readReasons(rows.filter((t) => isLeavingReply(t.subject)).map((t) => t.id));
++  return rows.map(
+     (t) => ({
+       ...(t as Ticket),
++      ...(reasons && isLeavingReply(t.subject) ? { leaving_reason: reasons.get(t.id) ?? null } : {}),
+       messages: (t.messages ?? []).sort((a, b) =>
+         a.created_at.localeCompare(b.created_at),
+       ),

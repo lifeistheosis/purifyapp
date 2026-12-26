@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { NAME_HAS_TEXT, NAME_ONE_LINE, RELEASE_NAME_MAX } from "./releaseName";
-import { UPDATE_CATEGORY_IDS, itemKey, itemText } from "./updateHierarchy";
+import { UPDATE_CATEGORY_IDS, itemKey, itemLine } from "./updateHierarchy";
 
 /**
  * The shape of one patch note as the admin editor, the actions route, the
@@ -38,12 +38,17 @@ export const NoteItemInput = z.union([
   z.string().max(8000),
   z
     .object({
-      category: z.enum(UPDATE_CATEGORY_IDS),
+      category: z.enum(UPDATE_CATEGORY_IDS).optional(),
+      /** A row of What's new, from 2.1: its name, the page it opens, and the keys that say it in 21 languages. */
+      title: z.string().trim().min(1).max(80).optional(),
+      href: z.string().max(200).regex(/^\/[^/]/, "a row opens a page of the app").optional(),
+      say: z.union([z.tuple([z.string().max(80)]), z.tuple([z.string().max(80), z.string().max(80)])]).optional(),
       text: z.string().max(8000),
       before: LinePictureInput.optional(),
       after: LinePictureInput.optional(),
     })
-    .refine((it) => Boolean(it.before) === Boolean(it.after), "a line takes a before and an after together, or neither"),
+    .refine((it) => Boolean(it.before) === Boolean(it.after), "a line takes a before and an after together, or neither")
+    .refine((it) => Boolean(it.category || it.title), "a line has a category, a name, or both"),
 ]);
 
 export const PatchNoteInput = z.object({
@@ -79,7 +84,7 @@ export function emDashField(n: PatchNoteInput): string | null {
   if (EM_DASH.test(n.kind)) return "kind";
   if (EM_DASH.test(n.title)) return "title";
   if (EM_DASH.test(n.blurb)) return "blurb";
-  const i = n.items.findIndex((it) => EM_DASH.test(itemText(it)));
+  const i = n.items.findIndex((it) => EM_DASH.test(itemLine(it)));
   if (i >= 0) return `item ${i + 1}`;
   return null;
 }

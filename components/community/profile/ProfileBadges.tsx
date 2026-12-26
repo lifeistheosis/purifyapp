@@ -16,7 +16,7 @@ import { Shield } from "@/components/ui/icons/Shield";
 import { Sun } from "@/components/ui/icons/Sun";
 import { PurifyMark } from "@/components/ui/PurifyMark";
 import { cn } from "@/lib/cn";
-import { STANDING_BADGES, type BadgeId, type EarnedBadge } from "@/lib/profile/badges";
+import { EARNED_BADGES, STANDING_BADGES, type BadgeId, type EarnedBadge } from "@/lib/profile/badges";
 import { recordDate } from "@/lib/profile/dates";
 
 /**
@@ -249,9 +249,19 @@ export function Medal({ id, size = 56, lit = false, className }: { id: BadgeId; 
  * With motion on, the words hand over as the house's pieces do (the mini
  * player's card and pill, app/globals.css): the old fade, the new follow.
  */
-export function MedalCase({ badges, initial = null }: { badges: EarnedBadge[]; initial?: BadgeId | null }) {
+/**
+ * `toEarn`, on a reader's own profile alone: after the badges they hold, the ones
+ * their own practice can still earn, quiet (the medal unlit and faint, the name
+ * fainter), each saying what earns it when chosen (2.1, the fifty, 31, his yes of
+ * 2026-12-14: only the badges held were shown, so nobody knew what else there
+ * was). The badges the team grants, and the standing ones, are never offered.
+ */
+export function MedalCase({ badges: held0, initial = null, toEarn = false }: { badges: EarnedBadge[]; initial?: BadgeId | null; toEarn?: boolean }) {
   const { t, locale } = useTranslate();
   const [picked, setPicked] = useState<BadgeId | null>(null);
+  const earned = new Set<BadgeId>(held0.map((b) => b.id));
+  const notYet = (id: BadgeId) => !earned.has(id);
+  const badges: EarnedBadge[] = toEarn ? [...held0, ...EARNED_BADGES.filter((id) => !earned.has(id)).map((id) => ({ id, since: null }))] : held0;
   if (badges.length === 0) {
     return <p className="py-6 text-center font-sans text-detail text-paper/50">{t("profile.noBadges")}</p>;
   }
@@ -264,7 +274,7 @@ export function MedalCase({ badges, initial = null }: { badges: EarnedBadge[]; i
         {badges.map((b) => {
           const on = b.id === lit;
           return (
-            <li key={b.id} id={`badge-${b.id}`} className="min-w-0">
+            <li key={b.id} id={`badge-${b.id}`} data-badge-to-earn={notYet(b.id) ? "" : undefined} className="min-w-0">
               <button
                 type="button"
                 aria-pressed={on}
@@ -276,8 +286,8 @@ export function MedalCase({ badges, initial = null }: { badges: EarnedBadge[]; i
                     : "hover:bg-paper/[0.04]",
                 )}
               >
-                <Medal id={b.id} size={58} lit={on} />
-                <span className="mt-[7px] line-clamp-2 w-full text-balance break-words font-sans text-[12.5px] font-semibold leading-tight text-paper/90">
+                <Medal id={b.id} size={58} lit={on && !notYet(b.id)} className={notYet(b.id) ? "opacity-40" : undefined} />
+                <span className={cn("mt-[7px] line-clamp-2 w-full text-balance break-words font-sans text-[13px] font-semibold leading-tight", notYet(b.id) ? "text-paper/60" : "text-paper/90")}>
                   {t(`profile.badge.${b.id}`)}
                 </span>
                 {b.since ? (
@@ -296,7 +306,7 @@ export function MedalCase({ badges, initial = null }: { badges: EarnedBadge[]; i
         aria-live="polite"
         className="mt-2.5 flex items-center gap-3 rounded-2xl border border-paper/15 bg-paper/[0.06] px-3.5 py-3 shadow-[0_0_22px_rgb(255_255_255/0.06)]"
       >
-        <Medal id={shown.id} size={40} lit />
+        <Medal id={shown.id} size={40} lit={!notYet(shown.id)} className={notYet(shown.id) ? "opacity-40" : undefined} />
         <span className="grid min-w-0 flex-1">
           {badges.map((b) => {
             const on = b.id === shown.id;
@@ -314,6 +324,7 @@ export function MedalCase({ badges, initial = null }: { badges: EarnedBadge[]; i
               >
                 <span className="block font-serif text-[16px] font-semibold leading-snug text-paper">{t(`profile.badge.${b.id}`)}</span>
                 <span className="mt-0.5 block font-sans text-detail leading-snug text-paper/72">{t(`profile.badgeAbout.${b.id}`)}</span>
+                {notYet(b.id) ? <span className="mt-0.5 block font-sans text-caption text-paper/60">{t("profile.badgeToEarn")}</span> : null}
                 {b.since ? (
                   <span className="mt-0.5 block font-sans text-caption text-paper/50">
                     {t("profile.badgeSince", { date: recordDate(b.since, locale, { month: "long", year: "numeric" }) })}

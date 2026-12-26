@@ -48,7 +48,10 @@ describe("Your plan's posters", () => {
 
   it("open, for every Plus feature, onto the feature itself, live, drawn as the reader's own", () => {
     for (const r of PLUS_ROWS) expect(TRY_PREVIEW_IDS, r.id).toContain(r.id);
-    expect(showcase).toContain("<TryPreview row={live} owned />");
+    expect(showcase).toContain("<TryPreview row={live} owned onGone={() => setGone(at)} />");
+    // One that does not come leaves the poster its mark, and the next opening asks for it again.
+    expect(showcase).toContain("TRY_PREVIEW_IDS.includes(item.id) && gone !== at ? item.row : null;");
+    expect(showcase).toMatch(/const setAt = \(i: number \| null\) => \{\s*setGone\(null\);\s*turnTo\(i\);\s*\};/);
     expect(showcase).toContain("item.row && TRY_PREVIEW_IDS.includes(item.id)");
     // The line under it, and the way to the feature where it has a page.
     expect(showcase).toContain("item.sub");

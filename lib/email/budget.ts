@@ -21,11 +21,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * The account moved to Resend Pro on 2026-09-27: 50,000 emails a month and no
  * daily cap. The budget stayed a day's all the same, 1,600, the month spread
  * over 31 days, as a brake of our own. On 2026-10-06 that brake cut the 1.5
- * release email at 1,571 of 2,339 accounts with 45,000 of the month unspent,
+ * release email two thirds of the way with nine tenths of the month unspent,
  * and the owner said so: "there is no daily limit for my recent subscription
  * ... There is a monthly limit", then "start calculating emails monthly
  * rather than daily" and "lift the daily brake". Resend's own Usage page that
- * day read "Monthly limit 4,272 / 50,000, Renews Oct 27" and "Daily limit:
+ * day read "Monthly limit" of 50,000, "Renews Oct 27", and "Daily limit:
  * Unlimited".
  *
  * So the month is the budget, the same month Resend counts.

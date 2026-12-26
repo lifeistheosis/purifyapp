@@ -78,7 +78,7 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
         return eikon ? (
           <div className="mt-2 flex items-center gap-3.5">
             <EikonBox width={66} />
-            <p className="min-w-0 font-sans text-[12.5px] leading-[1.35] text-paper/60">{t("shop.shippedBoxAhead")}</p>
+            <p className="min-w-0 font-sans text-[13px] leading-[1.35] text-paper/60">{t("shop.shippedBoxAhead")}</p>
           </div>
         ) : null;
       }
@@ -98,7 +98,7 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
             {tracking ? (
               <div className="min-w-0">
                 <p className="font-sans text-caption text-paper/60">{link?.carrier ?? t("shop.tracking")}</p>
-                <p className="break-all font-sans text-[12.5px] tabular-nums text-paper/90">{trackingInFours(tracking)}</p>
+                <p className="break-all font-sans text-[13px] tabular-nums text-paper/90">{trackingInFours(tracking)}</p>
               </div>
             ) : null}
           </div>

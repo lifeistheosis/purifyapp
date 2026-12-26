@@ -117,7 +117,7 @@ function ChurchChooser() {
   };
 
   return (
-    <Row icon={<ChurchIcon size={18} />} label={t("settings.church")} description={t("settings.churchHint")}>
+    <Row icon={<ChurchIcon size={18} />} label={t("settings.church")} description={t("settings.churchHint")} tour="/settings/calendar">
       <div data-settings-church="" className="mt-3">
         <button
           ref={trigger}

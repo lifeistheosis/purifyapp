@@ -79,7 +79,7 @@ describe("the head of Prayers", () => {
   it("runs the picture under the one tab bar, which goes clear over it on a phone and solid once it has gone", () => {
     // The bar is the one every tab wears, with no prop of its own for this.
     // Its one prop is the section's "i" beside the title (2.0, lib/faq/sectionFaq.ts).
-    expect(code(PAGE)).toContain('header={<MobileHeader titleKey="nav.prayers" info="prayers" />}');
+    expect(code(PAGE)).toContain('header={<MobileHeader titleKey="nav.prayers" info="prayers" quietPlus />}');
     // The observer is shared with the Ladder at the top of You since note 71
     // (components/mobile/barOverPicture.ts), and watches this picture.
     // And since 1.9 the verse standing on it, so the tab's name and the verse never cross
@@ -99,7 +99,10 @@ describe("the head of Prayers", () => {
     // Clear from the first paint while the picture is on the page, solid once it has gone.
     expect(phones).toContain("html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] {");
     expect(phones).toContain("background-color: transparent;");
-    expect(phones).toContain("html:not(.is-native):has(.prayers-hero) [data-tab-topbar] {");
+    // On a phone's browser the tab's bar is not drawn (2.1, his yes of 2026-12-14 to the minimalist batch, 2):
+    // the picture starts under the website's header, which is the one bar there.
+    expect(phones).not.toContain("html:not(.is-native):has(.prayers-hero) [data-tab-topbar] {");
+    expect(css).toMatch(/html:not\(\.is-native\) \.you-hero,\s*html:not\(\.is-native\) \.prayers-hero \{\s*--hero-top: 0px;/);
     // Pulled up by the bar's own height, the inset with it in the apps.
     expect(css).toMatch(/\.prayers-hero \{\s*--hero-top: calc\(3\.75rem \+ 1px\);/);
     expect(css).toMatch(/html\.is-native \.prayers-hero \{\s*--hero-top: calc\(3\.75rem \+ 1px \+ var\(--inset-top\)\);/);
@@ -322,7 +325,8 @@ describe("Ways to pray (note 72, r3-26 A: the icon tiles; 2.1, round 12, 5)", ()
     // The sheet's own cuts for the four it drew.
     expect(tileCrop("pentecost")).toEqual({ zoom: 1.22, focus: "50% 30%" });
     expect(tileCrop("theotokos-of-vladimir")).toEqual({ zoom: 1.12, focus: "42% 40%" });
-    expect(tileCrop("three-hierarchs")).toEqual({ zoom: 1.18, focus: "50% 9%" });
+    // With its deeper shade (Gate 2.1-3, finding B; tileShade.test.ts).
+    expect(tileCrop("three-hierarchs")).toEqual({ zoom: 1.18, focus: "50% 9%", deepShade: true });
     expect(tileCrop("christ-pantocrator")).toEqual({ zoom: 1.04, focus: "50% 21%" });
     for (const { slug } of HOUR_STARTS) {
       const icon = serviceArt(slug).slug;
@@ -385,7 +389,7 @@ describe("Ways to pray (note 72, r3-26 A: the icon tiles; 2.1, round 12, 5)", ()
     expect(tiles).toContain('lit && "tile-lit"');
     // Cut to the tile's corners itself, and said to stand on the picture: it is pictured apart from the
     // picture while that travels to its page and back (1.9, lib/ui/routeMotion.ts, data-carry-over).
-    expect(tiles).toContain('<span aria-hidden data-carry-over="" className="tile-shade absolute inset-0 rounded-[inherit]" />');
+    expect(tiles).toContain('<span aria-hidden data-carry-over="" className={cn("tile-shade absolute inset-0 rounded-[inherit]", crop?.deepShade && "tile-shade-deep")} />');
     // The picture arrives whole, over the tile's own ground.
     expect(tiles).toMatch(/<ArrivingImage\s+src=\{picture\}/);
   });
@@ -411,7 +415,7 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
     for (const c of book) for (const l of c.lines) if (l.kind === "prayer") expect(hours.has(l.rule.id), l.rule.id).toBe(false);
   });
 
-  it("closes Devotional on the akathists, names what is planned at each page's foot, and leaves Your rule's names to its tile", () => {
+  it("closes Devotional on the akathists, keeps what is planned in its data alone, and leaves Your rule's names to its tile", () => {
     expect(kinds(1)).toEqual(["upon-waking", "before-meals", "after-meals", "before-sleep"]);
     expect(kinds(2)).toEqual(["lent-ephrem", "pascha"]);
     expect(kinds(3)).toEqual(["jesus-prayer", "repentance", "protection", "pre-communion", "akathists"]);
@@ -425,17 +429,21 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
   it("reads like a book's contents: a shut chapter names what is in it, a prayer shows its length", () => {
     const src = code(BOOK);
     expect(src).toContain('preview={chapter.lines.map(name).join(", ")}');
+    // Its grey is measured with another chapter open, when the card is longer and its sheen lighter under this line:
+    // at 48% it read 4.38:1 on Dark (4.32 in Arabic), a hair under what reading needs (checkMock by its pixels, 2026-12-26).
+    const grey = /line-clamp-2 [^"]*text-paper\/(\d+)"\}?>\{preview\}/.exec(src);
+    expect(Number(grey?.[1])).toBeGreaterThanOrEqual(50);
     expect(src).toMatch(/\{isOpen \? null : \(\s*<span className="mt-\[3px\] line-clamp-2/);
     expect(src).toContain('tn("prayers.approxMin", line.rule.estimatedMinutes)');
     // Its length a quiet figure at the row's end, with no dotted leader running to it (2.1, round 12, 6).
-    expect(src).toContain('{length ? <span data-book-length="" className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">{length}</span> : null}');
+    expect(src).toMatch(/className="shrink-0 font-sans text-\[13px\] tabular-nums text-paper\/55">\s*\{length \? <span data-book-length="">\{length\}<\/span> : null\}/);
     expect(src).not.toContain("book-leader");
     // Today's prayer by the page's own name, the Hours lit and named once the page knows the hour.
     expect(src).toContain('t("notFound.todaysPrayer")');
     expect(src).toContain('line={hourNow ? `${t(`prayers.rule.${hourNow}.title`)} · ${t("prayers.hoursIndex.nowMark")}` : t("ui.sanctifyTheDay")}');
     expect(src).toContain("lit={hourNow !== null}");
-    expect(src).toContain('t("study.planned")');
-    // The dotted leader is gone (2.1, round 12, 6): the minutes stand alone at the row's end.
+    // What is planned is not named on the page (his yes of 2026-12-14, the minimalist batch, 3): no "Planned ·" line.
+    expect(src).not.toContain('t("study.planned")');
     expect(read(CSS)).not.toContain(".book-leader");
   });
 

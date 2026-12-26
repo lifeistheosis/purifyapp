@@ -104,6 +104,8 @@ const SELF_TEST = has("--self-test");
 // ways, with a track loaded in the player, or with a sound playing alone. --cpu slows the page as a
 // phone is for Now Playing's timings (4 by default).
 const LOADED = flag("--loaded");
+// The bar at the foot, its own picture changing this much in one frame (of 255), is a blink (footCut, `own`).
+const BLINK = 3;
 // --end-at <ms> (with --loaded track): a diagnosis (Updates 98m): before each switch the track is moved
 // on so that it ends this long after the tap, as the stand-in recording (the bell) once ended by chance
 // in You to Prayers' recording; what the foot does when a track ends and rolls on, seen on every switch.
@@ -836,7 +838,10 @@ async function loadedTour() {
       if (!(await until(soundButton, 15000))) throw new Error("no sound button on the Bible's pill");
       await sleep(600);
       await tapWhere(soundButton);
-      const aSound = centre("[role='dialog'] button[aria-pressed='false']");
+      // A sound's own tile: since the ambience's revamp (2.0) the sleep timer's four choices stand
+      // in the sheet before the tiles, folded and inert until a sound plays, and the first button
+      // not pressed was "15 min", out of reach, so no sound began (Gate 2.1-2, 2026-12-18).
+      const aSound = centre("[role='dialog'] button[data-ambience-tile][aria-pressed='false']");
       if (!(await until(aSound, 8000))) throw new Error("no sound in the ambience sheet");
       await sleep(500);
       await tapWhere(aSound);
@@ -910,8 +915,15 @@ async function loadedTour() {
         if (two) fails.push(`one surface: ${two} frame(s) with the dock and the mini player both drawn`);
         if (none) fails.push(`one surface: ${none} frame(s) with no player at the foot (a cut between them)`);
         // The foot as the reader sees it, which during a switch is the browser's pictures and not the
-        // page: half or more of the change at the foot in one frame, outside reduced motion, is a cut.
-        if (MODE !== "reduce" && foot && foot.total >= 4 && foot.share >= 0.5) fails.push(`cut at the foot: ${Math.round(foot.share * 100)}% of its change in one frame, ${foot.ms}ms after the tap`);
+        // page. The same bar before and after stands still through a switch, so any change of its own
+        // picture in one frame is a blink. It changes by 0.9 of 255 at most as it stands, and by 6 to
+        // 10 when it is see-through for a frame (build 117's gate). Until then this counted the page's
+        // own fade in the 4px either side of the bar, on most pairs with Today.
+        // Where the bar and the dock change into each other, half or more of the change in one frame,
+        // outside reduced motion, is a cut.
+        if (MODE !== "reduce" && foot && foot.own) {
+          if (foot.own.worst >= BLINK) fails.push(`the bar at the foot blinks: ${foot.own.worst} of 255 of its own picture in one frame, ${foot.own.ms}ms after the tap`);
+        } else if (MODE !== "reduce" && foot && foot.total >= 4 && foot.share >= 0.5) fails.push(`cut at the foot: ${Math.round(foot.share * 100)}% of its change in one frame, ${foot.ms}ms after the tap`);
         if (shown.length !== 1) fails.push(`one surface: the foot shows ${shown.join(" and ") || "nothing"} after the switch`);
         const unsure = r.v.unsure.length > 0 && !fails.length;
         if (fails.length) failed += 1;
@@ -1026,6 +1038,23 @@ async function footCut(rec, a, b) {
     for (let i = 0; i < a.length; i++) t += Math.abs(a[i] - b[i]);
     return t / a.length;
   };
+  // The bar's own picture, its edges left out, where the same bar stands before and after.
+  let own = null;
+  if (a && b && Math.abs(a.top - b.top) < 2 && Math.abs(a.bottom - b.bottom) < 2) {
+    const inside = await Promise.all(
+      after.map(async (f) => {
+        const buf = Buffer.from(f.data, "base64");
+        const { width: w, height: h } = await sharp(buf).metadata();
+        const y = Math.round(((a.top + 4) / HEIGHT) * h);
+        return sharp(buf).extract({ left: Math.round(w * 0.08), top: y, width: Math.round(w * 0.84), height: Math.max(1, Math.round(((a.bottom - 4) / HEIGHT) * h) - y) }).resize(96, 24, { fit: "fill" }).greyscale().raw().toBuffer();
+      }),
+    );
+    own = { worst: 0, ms: 0 };
+    for (let i = 1; i < inside.length; i++) {
+      const step = Math.round(d(inside[i - 1], inside[i]) * 10) / 10;
+      if (step > own.worst) own = { worst: step, ms: Math.round(after[i].t - rec.tapped) };
+    }
+  }
   const total = d(px[0], px[px.length - 1]);
   let worst = 0;
   let at = 1;
@@ -1039,6 +1068,7 @@ async function footCut(rec, a, b) {
     share: total > 0 ? Math.round((worst / total) * 100) / 100 : 0,
     ms: Math.round(after[at].t - rec.tapped),
     frames: after.length,
+    own,
     // Each frame's time from the tap and its step from the one before, as a share of the whole change.
     steps: px.map((p, i) => ({ ms: Math.round(after[i].t - rec.tapped), share: i && total > 0 ? Math.round((d(px[i - 1], p) / total) * 100) / 100 : 0 })),
   };

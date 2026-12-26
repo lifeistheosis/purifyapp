@@ -379,6 +379,9 @@ const WAVE_ONE = [
   "photian-council",
   "moscow-patriarchate-established",
   "non-chalcedonian-estrangement",
+  // 2.1, round 8 (his yes of 2026-12-18): the two stories of the update minimum.
+  "conversion-of-georgia",
+  "building-of-hagia-sophia",
 ];
 
 type Block = { kind: string; text?: string; items?: string[]; source?: string };

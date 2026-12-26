@@ -1,0 +1,161 @@
+{
+ "february": {
+  "day": "2027-02-28",
+  "name": "The February goal",
+  "order": 2,
+  "parts": [],
+  "say": "What is left in the company's bank after every cost, by the last day of February.",
+  "when": "End of February",
+  "from": "2026-11-28",
+  "ways": [
+   {
+    "t": "Founding membership",
+    "say": "Plus for life, for the first 20 users.",
+    "state": "Your word",
+    "his": true,
+    "who": "overseer"
+   },
+   {
+    "t": "Readers who keep Plus",
+    "say": "When the free week ends, readers can choose to keep Plus.",
+    "ask": "keep-plus",
+    "state": "Being built",
+    "who": "updates"
+   },
+   {
+    "t": "A year of Plus, as a gift",
+    "say": "A reader buys a year of Plus for a friend.",
+    "state": "On sale",
+    "who": "admin"
+   },
+   {
+    "t": "The shop",
+    "say": "A new front page that shows the pieces and prices first.",
+    "state": "Being drawn",
+    "who": "shop"
+   },
+   {
+    "t": "Why members leave",
+    "say": "Find out why, then fix it.",
+    "state": "Later",
+    "who": "admin"
+   }
+  ],
+  "daysSay": "A sale counts once its money is in the bank, so each store has its own last day.",
+  "days": [
+   {
+    "day": "2026-11-28",
+    "t": "You set the goal"
+   },
+   {
+    "day": "2026-12-26",
+    "t": "The App Store's last sales in time"
+   },
+   {
+    "day": "2027-01-07",
+    "t": "Old Calendar Christmas, the next day for gifts"
+   },
+   {
+    "day": "2027-01-31",
+    "t": "Google Play's last sales in time"
+   },
+   {
+    "day": "2027-02-24",
+    "t": "The website's last sales in time"
+   },
+   {
+    "day": "2027-02-28",
+    "t": "The last day"
+   }
+  ],
+  "far": "Told to you in the chat alone, because it is money."
+ },
+ "v21": {
+  "day": "2027-01-01",
+  "name": "2.1 goes live",
+  "order": 1,
+  "parts": [
+   {
+    "done": true,
+    "t": "30 new saints"
+   },
+   {
+    "done": true,
+    "t": "Two history stories"
+   },
+   {
+    "done": true,
+    "t": "The list of what is new"
+   },
+   {
+    "by": "Dec 28",
+    "t": "Two chants, from your recordings",
+    "who": "You"
+   },
+   {
+    "by": "Dec 28",
+    "t": "Two prayers",
+    "who": "Theology"
+   },
+   {
+    "by": "Dec 28",
+    "t": "Your word on how news is told",
+    "who": "You"
+   },
+   {
+    "by": "Dec 29",
+    "t": "Your word on Keep Plus",
+    "who": "You"
+   },
+   {
+    "by": "Dec 29",
+    "t": "The reader-error fixes",
+    "who": "Updates"
+   },
+   {
+    "by": "Dec 29",
+    "t": "The final build, and your walk on a phone",
+    "who": "Updates"
+   },
+   {
+    "by": "Dec 29",
+    "t": "The website, then the stores",
+    "who": "You"
+   }
+  ],
+  "when": "January 1"
+ },
+ "v25": {
+  "name": "2.5, the next big update",
+  "order": 3,
+  "parts": [
+   {
+    "t": "Listen",
+    "say": "The Bible, the saints and the councils read aloud, and ten minutes a day."
+   },
+   {
+    "t": "The Reading Room",
+    "say": "One reading screen, and words that open a card."
+   },
+   {
+    "t": "Pray Together",
+    "say": "Prayer campaigns made new, and the nine o'clock prayer."
+   },
+   {
+    "t": "The New Look",
+    "say": "Every section redrawn, and a front page that opens on the day."
+   }
+  ],
+  "when": "After January 1",
+  "say": "Told in four parts. The website takes each as it is done, and the apps get them together.",
+  "also": {
+   "t": "With 2.1, in all",
+   "rows": [
+    "50 saints",
+    "10 chants",
+    "10 history stories",
+    "10 prayers"
+   ]
+  }
+ }
+}

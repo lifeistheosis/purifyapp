@@ -1,19 +1,28 @@
-// New in the library, shown where it is (build 102 note 5, his word of 2026-12-04; his yes to
-// the drawing, 2026-12-05 about 18:10 UTC: "yes to all and add it in the new build"). The
-// design: a red number on each Discover door with new things since 1.9, a fine red edge and
-// a red "New" on each new thing where it stands until it is opened, "New in 2.0" on its own
-// page, a New filter on Saints, and "Mark all as seen" for a section. Only for a reader who
-// knew the library before. Every test here fails on build 103's code, which had none of it.
+// The Herald's marks (build 102 note 5, his word of 2026-12-04; his yes to the drawing, 2026-12-05: "yes to all and add
+// it in the new build"): a red number on each Discover door with something new behind it, a fine red outline with the
+// word New on the thing where it stands, and "New in 2.1" on its own page. Only for a reader who knew Purify before.
+// From 2.1 (his word, 2026-12-25: "whenever you view one of the highlighted red new items, it goes away forever ... I
+// want it to be one time, one done") a thing is seen when it has stood on the screen, a number when its door has been
+// gone through, and both go with the account (./seenSync.test.ts). Until then a list drawn was a list seen, all thirty
+// of Saints' for a reader who saw four, and each device started over.
 
 import fs from "node:fs";
 import path from "node:path";
 
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import baseline from "@/data/release/content-baseline.json";
+import entries from "@/data/changelog/entries.json";
 import manifest from "@/data/library/new.json";
+import { prayerBook } from "@/lib/prayers/book";
+import { CURRENT_VERSION, featureRelease } from "@/lib/whatsNew/version";
+import { contentIds, fromTree } from "@/scripts/lib/content-ids.mjs";
 
 const read = (f: string) => fs.readFileSync(path.join(process.cwd(), f), "utf8");
 const has = (dir: string, slug: string) => fs.readdirSync(path.join(process.cwd(), dir)).some((f) => f.replace(/\.[^.]+$/, "") === slug);
+const sections = manifest.sections as Record<string, string[]>;
+/** What the note tells as New: the app's own new parts. */
+const rows = (entries.find((e) => e.version === manifest.release)?.items ?? []).flatMap((it) => (typeof it === "object" && "title" in it && !("category" in it) ? [(it as { href: string }).href] : []));
 
 /** A device's storage, as a phone keeps it. */
 const kept = new Map<string, string>();
@@ -25,169 +34,207 @@ const storage = {
 
 type Marks = typeof import("@/lib/library/newMarks");
 let marks: Marks;
+/** An hour into the version's day: nothing is marked before it (lib/whatsNew/opens.ts). */
+const THE_DAY = Date.parse(manifest.opens) + 3_600_000;
 
 beforeAll(async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: THE_DAY });
   Object.assign(globalThis, { localStorage: storage, window: { localStorage: storage, addEventListener() {}, removeEventListener() {} } });
   marks = await import("@/lib/library/newMarks");
 });
 beforeEach(() => kept.clear());
+afterAll(() => vi.useRealTimers());
 
-describe("what is new since 1.9 (data/library/new.json)", () => {
-  it("is counted from 1.9 for 2.0, in every Discover section", () => {
-    expect(manifest.release).toBe("2.0");
-    expect(manifest.since.version).toBe("1.9");
-    expect(Object.keys(manifest.sections).sort()).toEqual(["chants", "councils", "history", "reading", "saints", "theology"]);
+const settled = () => new Promise((r) => setTimeout(r, 90));
+const updater = () => storage.setItem("purify:tour", JSON.stringify({ "2.0": "finished" }));
+const now = () => marks.peekNewMarks();
+
+describe("nothing is marked before the version's day, and everything is on it", () => {
+  it("opens by itself, on a device that was here the evening before", () => {
+    updater();
+    vi.setSystemTime(Date.parse(manifest.opens) - 60_000);
+    expect([now().knew, now().on, now().count("saints"), marks.marksLeft()]).toEqual([false, false, 0, false]);
+    // What they open that evening uses nothing up: the door, a thing itself, a list, all of it.
+    marks.markSeen("/saints");
+    marks.markSeen(sections.saints[0]);
+    marks.markAllSeen("reading");
+    vi.setSystemTime(THE_DAY);
+    expect([now().knew, now().on, now().count("saints"), marks.marksLeft()]).toEqual([true, true, sections.saints.length, true]);
+    expect([now().door("saints"), now().door("reading")]).toEqual([sections.saints.length, sections.reading.length]);
+  });
+});
+
+describe("what is new in this version (data/library/new.json, written by scripts/new-in-release.mjs)", () => {
+  // 2.1 came to its website push still outlining 2.0's things, and none of its own thirty saints (found 2026-12-25).
+  it("is this version's, since the last store build, on the day its note is dated", () => {
+    expect(manifest.release, "run node scripts/new-in-release.mjs").toBe(featureRelease(CURRENT_VERSION));
+    expect(manifest.since).toEqual({ version: baseline.version, commit: baseline.commit });
+    const note = entries.find((e) => e.version === manifest.release);
+    expect(new Date(`${note?.date} 12:00 UTC`).toISOString().slice(0, 10)).toBe(manifest.day);
+  });
+
+  it("holds every saint, chant and story the last store build did not have, and no other", () => {
+    const ids = contentIds(fromTree(process.cwd())) as Record<string, string[]>;
+    for (const kind of ["saints", "chants", "history"] as const) {
+      expect(sections[kind], `${kind}: run node scripts/new-in-release.mjs`).toEqual(ids[kind].filter((id) => !baseline.ids[kind].includes(id)).map((id) => `/${kind}/${id}`));
+    }
+  });
+
+  // 2.1's two prayers were counted for his minimum and nowhere else: no outline, no line in the note (Posts, 2026-12-25).
+  it("holds every prayer that joined the book, at the address the app opens it by", () => {
+    const ids = (contentIds(fromTree(process.cwd())) as Record<string, string[]>).prayers.filter((id) => !baseline.ids.prayers.includes(id));
+    const joined = sections.prayers.filter((href) => !rows.includes(href));
+    expect(joined).toHaveLength(ids.length);
+    const files = new Map(prayerBook().flatMap((c) => c.lines).flatMap((l) => (l.kind === "prayer" ? [[`${l.rule.file}`, l.rule.href] as const] : [])));
+    for (const id of ids.filter((i) => i.startsWith("rules/"))) expect(joined, id).toContain(files.get(`${id}.json`));
   });
 
   it("names only things that are there, each once", () => {
-    const all = Object.values(manifest.sections).flat();
+    const all = Object.values(sections).flat();
     expect(new Set(all).size).toBe(all.length);
-    const profiled = read("data/calendar/profiled-saints.json");
-    for (const href of manifest.sections.saints) expect(profiled, href).toContain(`"${href.split("/")[2]}"`);
-    for (const href of manifest.sections.reading) {
-      const [, , saint, work] = href.split("/");
-      expect(has(`data/saints/${saint}`, work), href).toBe(true);
-    }
-    for (const href of manifest.sections.theology) {
-      const [, kind, slug] = href.split("/");
-      expect(["theology", "topics", "heresies", "apologetics"], href).toContain(kind);
-      expect(has(`data/${kind}`, slug), href).toBe(true);
-    }
-    for (const href of manifest.sections.chants) expect(has("data/chants", href.split("/")[2]), href).toBe(true);
+    for (const href of sections.reading) expect(has(`data/saints/${href.split("/")[2]}`, href.split("/")[3]), href).toBe(true);
+    for (const href of sections.theology) expect(has(`data/${href.split("/")[1]}`, href.split("/")[2]), href).toBe(true);
   });
 
-  it("holds what 2.0 added: two saints, two works, ten in each of the four studies, two chants", () => {
-    expect(manifest.sections.saints).toEqual(["/saints/theodora-the-empress", "/saints/the-twelve-apostles"]);
-    expect(manifest.sections.reading).toHaveLength(2);
-    const kinds = manifest.sections.theology.map((h) => h.split("/")[1]);
-    for (const kind of ["theology", "topics", "heresies", "apologetics"]) expect(kinds.filter((k) => k === kind), kind).toHaveLength(10);
-    expect(manifest.sections.chants).toEqual(["/chants/agni-parthene", "/chants/terrifying-judgement"]);
+  it("marks the app's own new parts too, from the rows of the note that open them", () => {
+    for (const href of rows) expect([...sections.calendar, ...sections.parishes, ...sections.prayers, ...sections.settings], href).toContain(href);
+    // And nothing else but the prayers that joined the book.
+    expect([...sections.calendar, ...sections.parishes, ...sections.settings].filter((href) => !rows.includes(href))).toEqual([]);
   });
 });
 
-describe("who sees the marks, and what clears them", () => {
-  it("shows them only to a reader who knew the library before: never to a new reader", () => {
-    expect(marks.knewTheLibrary()).toBe(false);
-    storage.setItem("purify:tour", JSON.stringify({ "2.0": "new" }));
-    expect(marks.knewTheLibrary()).toBe(false);
-    for (const mark of ["seen", "skipped", "finished"]) {
-      storage.setItem("purify:tour", JSON.stringify({ "2.0": mark }));
-      expect(marks.knewTheLibrary(), mark).toBe(true);
+describe("who sees the marks", () => {
+  it("a reader whose device had an earlier version, by any trace of it", () => {
+    expect(marks.knewTheLibrary(), "nothing on the device").toBe(false);
+    for (const [key, value] of [
+      ["purify:tour", JSON.stringify({ "2.0": "new" })],
+      ["purify:tour", JSON.stringify({ "1.9": "skipped" })],
+      ["purify:whatsNewSeen", "2.0"],
+      ["purify:onboarded", "4"],
+    ]) {
+      kept.clear();
+      storage.setItem(key, value);
+      expect(marks.knewTheLibrary(), `${key} ${value}`).toBe(true);
     }
   });
 
-  it("knows a new thing by its address, whatever the router adds to it", () => {
-    expect(marks.plainPath("/chants/agni-parthene/?from=discover#words")).toBe("/chants/agni-parthene");
-    expect(marks.inRelease("/saints/the-twelve-apostles/the-didache#s3")).toBe(true);
-    expect(marks.inRelease("/saints/john-chrysostom")).toBe(false);
-  });
-
-  it("clears a thing once it is opened, and a whole section at once, on this device alone", () => {
-    marks.markSeen("/saints/theodora-the-empress/");
-    const one = JSON.parse(storage.getItem("purify:libraryNew") ?? "{}");
-    expect(one).toEqual({ release: "2.0", seen: ["/saints/theodora-the-empress"], noticed: [] });
-    // An address that is not new leaves nothing behind.
-    marks.markSeen("/saints/john-chrysostom");
-    expect(JSON.parse(storage.getItem("purify:libraryNew") ?? "{}").seen).toHaveLength(1);
-    marks.markAllSeen("theology");
-    const all = JSON.parse(storage.getItem("purify:libraryNew") ?? "{}");
-    expect(all.seen).toHaveLength(41);
-    expect(all.seen).toEqual(expect.arrayContaining(manifest.sections.theology));
-  });
-
-  // Build 105 note 2, his word of 2026-12-05: "the red new item notifications stops guiding the user it
-  // should lead them all the way to the item. ie in the photo doctrine, foundations, heresies, and
-  // apologetics doesn't have a rew new item notification # tag". A section's count can be cut to one
-  // way into it, so each step on the way carries its own number. Build 105's count took no way.
-  it("counts what is new along one way into a section, so each step on the way has its own number", () => {
-    expect(marks.countUnseen("theology", [])).toBe(40);
-    for (const way of ["/theology/", "/topics/", "/heresies/", "/apologetics/"]) expect(marks.countUnseen("theology", [], way), way).toBe(10);
-    const opened = [manifest.sections.theology.find((h) => h.startsWith("/heresies/")) ?? ""];
-    expect(marks.countUnseen("theology", opened, "/heresies/")).toBe(9);
-    expect(marks.countUnseen("theology", opened, "/topics/")).toBe(10);
-    expect(marks.countUnseen("theology", opened)).toBe(39);
-  });
-});
-
-// His word, 2026-12-18: "the new in 2.0 and like notifications just aren't going away after I already viewed
-// it ... those are actual like notifiers on the topics. Make sure those go away. And for the third photo, where
-// like baptism, chrismation, etc., that can disappear also. But when you go into it, just make sure the new in 2.0
-// is gray". Until then a thing stayed new, and its door kept counting it, until the thing itself was opened.
-describe("seen once is enough", () => {
-  const updater = () => storage.setItem("purify:tour", JSON.stringify({ "2.0": "finished" }));
-  // The store as a component reads it: the snapshot of the moment.
-  const now = () => marks.peekNewMarks();
-
-  it("keeps a new thing marked while its list shows it, and not after", () => {
-    updater();
-    const baptism = "/theology/baptism-and-chrismation";
-    expect(now().isNew(baptism)).toBe(true);
-    expect(now().count("theology", "/theology/")).toBe(10);
-    const release = marks.holdNew(`${baptism}/`);
-    // On screen: still marked, so the reader sees what came; the door's number still counts it.
-    expect(now().isNew(baptism)).toBe(true);
-    expect(now().count("theology", "/theology/")).toBe(10);
-    expect(JSON.parse(storage.getItem("purify:libraryNew") ?? "{}").noticed).toEqual([baptism]);
-    release();
-    // Off screen: no longer new, the door's number is down, and it stays so on this device.
-    expect(now().isNew(baptism)).toBe(false);
-    expect(now().count("theology", "/theology/")).toBe(9);
-    expect(now().count("theology")).toBe(manifest.sections.theology.length - 1);
-    // A release twice, or a second mark of the same thing leaving, changes nothing more.
-    release();
-    expect(now().count("theology", "/theology/")).toBe(9);
-  });
-
-  it("clears a door's number once its list has been shown, every thing in it", () => {
-    updater();
-    const doctrine = manifest.sections.theology.filter((h) => h.startsWith("/theology/"));
-    const releases = doctrine.map((h) => marks.holdNew(h));
-    expect(now().count("theology", "/theology/")).toBe(10);
-    for (const r of releases) r();
-    expect(now().count("theology", "/theology/")).toBe(0);
-    // The other ways keep their numbers until their own lists are shown.
-    for (const way of ["/topics/", "/heresies/", "/apologetics/"]) {
-      expect(now().count("theology", way), way).toBe(manifest.sections.theology.filter((h) => h.startsWith(way)).length);
-    }
-  });
-
-  it("holds a thing shown twice at once until both marks have gone", () => {
-    updater();
-    const chant = "/chants/agni-parthene";
-    const a = marks.holdNew(chant);
-    const b = marks.holdNew(chant);
-    a();
-    expect(now().isNew(chant)).toBe(true);
-    b();
-    expect(now().isNew(chant)).toBe(false);
-  });
-
-  it("still clears at once when opened, and a new reader still sees no marks", () => {
-    updater();
-    marks.markSeen("/chants/terrifying-judgement");
-    expect(now().isNew("/chants/terrifying-judgement")).toBe(false);
-    kept.clear();
+  it("never a new reader, the next day either: the first open writes down that Purify was not here before", () => {
+    marks.openMarks();
+    storage.setItem("purify:onboarded", "4");
+    storage.setItem("purify:whatsNewSeen", "2.1");
     expect(now().on).toBe(false);
   });
 
-  it("holds each mark in a list while it shows, and says New in 2.0 in grey on the thing's own page", () => {
+  it("lets go what 2.0 kept on each device alone", () => {
+    storage.setItem("purify:libraryNew", JSON.stringify({ release: "2.0", seen: [], noticed: [] }));
+    marks.openMarks();
+    expect(storage.getItem("purify:libraryNew")).toBeNull();
+  });
+});
+
+describe("one look and it is done", () => {
+  it("an outline stays while the list that shows it is open, and is gone the next time", async () => {
+    updater();
+    const mark = "/saints/apostle-mark";
+    expect(now().isNew(mark)).toBe(true);
+    const release = marks.holdNew(`${mark}/`);
+    await settled();
+    expect(now().isNew(mark), "still marked while it is looked at").toBe(true);
+    release();
+    expect(now().isNew(mark)).toBe(false);
+    expect(now().count("saints"), "only the one looked at").toBe(sections.saints.length - 1);
+    release();
+    expect(now().count("saints")).toBe(sections.saints.length - 1);
+  });
+
+  it("a thing shown twice at once waits for both marks to go", async () => {
+    updater();
+    const story = "/history/conversion-of-georgia";
+    const a = marks.holdNew(story);
+    const b = marks.holdNew(story);
+    await settled();
+    a();
+    expect(now().isNew(story)).toBe(true);
+    b();
+    expect(now().isNew(story)).toBe(false);
+  });
+
+  it("a thing opened is seen, whatever the router adds to its address", () => {
+    updater();
+    expect(marks.plainPath("/saints/prophet-moses/?from=discover#life")).toBe("/saints/prophet-moses");
+    marks.markSeen("/saints/prophet-moses/");
+    expect(now().isNew("/saints/prophet-moses")).toBe(false);
+    // An address that is not new leaves nothing behind.
+    const before = storage.getItem("purify:seen");
+    marks.markSeen("/saints/john-chrysostom");
+    expect(storage.getItem("purify:seen")).toBe(before);
+    expect(marks.inRelease("/saints/prophet-moses")).toBe(true);
+    expect(marks.inRelease("/saints/john-chrysostom")).toBe(false);
+  });
+
+  it("a number goes when its door is gone through, though the things behind it are still outlined", () => {
+    updater();
+    expect(now().door("saints")).toBe(sections.saints.length);
+    marks.markSeen("/saints");
+    expect(now().door("saints")).toBe(0);
+    expect(now().count("saints")).toBe(sections.saints.length);
+    // Theology's number leads on to the way its new thing is on (build 105 note 2), and each goes in its turn.
+    marks.markSeen("/theology");
+    expect(now().door("theology")).toBe(0);
+    expect(now().door("theology", "/theology/")).toBe(1);
+    for (const way of ["/topics/", "/heresies/", "/apologetics/"]) expect(now().door("theology", way), way).toBe(0);
+    marks.markSeen("/theology/doctrine");
+    expect(now().door("theology", "/theology/")).toBe(0);
+    // A section with no door of its own (Settings) counts what has not been opened, one page after another.
+    expect(now().door("settings")).toBe(sections.settings.length);
+    marks.markSeen(sections.settings[0]);
+    expect(now().door("settings")).toBe(sections.settings.length - 1);
+  });
+
+  it("a shut chapter's number is what inside it has not been looked at, and does not come back when it is shut again", async () => {
+    updater();
+    const [one, two] = sections.reading;
+    const chapter = ["/prayers/repentance", `${one}/`, two];
+    expect(now().shut(chapter)).toBe(2);
+    // Opened, and one of the two has stood on the screen: outlined still, and no longer counted.
+    const release = marks.holdNew(one);
+    await settled();
+    expect([now().isNew(one), now().shut(chapter)]).toEqual([true, 1]);
+    release();
+    expect([now().isNew(one), now().shut(chapter)]).toEqual([false, 1]);
+    marks.markSeen(two);
+    expect(now().shut(chapter)).toBe(0);
+  });
+
+  it("all of a section, or all of it, at once", () => {
+    updater();
+    marks.markAllSeen("saints");
+    expect(now().count("saints")).toBe(0);
+    expect(now().count("reading")).toBe(sections.reading.length);
+    marks.markAllSeen();
+    expect(JSON.parse(storage.getItem("purify:seen") ?? "{}").seen, "a star, and not forty-nine names").toEqual({ s: { [manifest.release]: "*" } });
+  });
+
+  it("counts a thing as seen only when it has stood on the screen, for half a second", () => {
     const src = read("components/library/NewMarks.tsx");
-    for (const name of ["NewGlow", "NewPill"]) {
-      const body = src.slice(src.indexOf(`export function ${name}`), src.indexOf("\n}\n", src.indexOf(`export function ${name}`)));
-      expect(body, name).toContain("useShownNew(href, live);");
-    }
-    expect(src).toMatch(/useEffect\(\(\) => \(live \? holdNew\(href\) : undefined\), \[href, live\]\)/);
+    const look = src.slice(src.indexOf("function useLookedAt("), src.indexOf("export function NewGlow"));
+    expect(look).toContain("new IntersectionObserver(");
+    expect(look).toMatch(/threshold: 0\.55/);
+    expect(src).toContain("const LOOKED_AT_MS = 500;");
+    expect(src.slice(src.indexOf("export function NewGlow"))).toContain("useLookedAt(ref, href, live);");
+    // Its own page says so in grey, never the red of a notice (his word, 2026-12-18).
     const onPage = src.slice(src.indexOf("export function NewOnPage"), src.indexOf("\n}\n", src.indexOf("export function NewOnPage")));
     expect(onPage).toContain('data-new-opened=""');
-    expect(onPage).not.toMatch(/crimson|lib-new-dot/);
     expect(onPage).toContain("bg-paper/45");
+    expect(onPage).not.toMatch(/crimson/);
   });
 });
 
 describe("where the marks stand", () => {
   it("puts a number on each Discover door with new things", () => {
     const discover = read("components/mobile/DiscoverMobile.tsx");
-    for (const section of Object.keys(manifest.sections)) expect(discover, section).toContain(`section: "${section}"`);
+    // Every section Discover has a door to; Prayers and Settings outline their own rows.
+    for (const section of Object.keys(sections).filter((s) => s !== "prayers" && s !== "settings")) expect(discover, section).toContain(`section: "${section}"`);
     expect(discover).toContain("count={e.section ? <NewCount section={e.section} /> : undefined}");
   });
 
@@ -209,7 +256,7 @@ describe("where the marks stand", () => {
     expect(room.indexOf("<CoverRow", room.indexOf("<FeaturedWork"))).toBe(row);
   });
 
-  it("edges and names each new thing in its list, until it is opened", () => {
+  it("outlines each new thing in its list until it is opened, and says New among its small facts", () => {
     for (const f of [
       "components/saints/SaintRow.tsx",
       "components/theology/StudyShelves.tsx",
@@ -218,11 +265,28 @@ describe("where the marks stand", () => {
       "app/(app)/apologetics/page.tsx",
       "components/chants/ChantRow.tsx",
       "components/reading/CoverRow.tsx",
+      "components/history/EventRow.tsx",
+      "components/mobile/SoftTiles.tsx",
+      "components/settings/SettingsClient.tsx",
+      "components/prayers/PrayerBookContents.tsx",
     ]) {
       const src = read(f);
       expect(src, f).toMatch(/<NewGlow href=/);
-      expect(src, f).toMatch(/<NewPill href=/);
+      // His word, 2026-12-26: "i like the new i just dont like how its placed and looks" (a red pill over the name).
+      // Where it stands and how it looks: wordNew.test.ts.
+      expect(src, f).toMatch(/<(?:NewFirst|NewUntilOpened)\s+href=/);
+      expect(src, f).not.toMatch(/NewPill|NewSaid/);
     }
+    // The row headed "New in 2.1" has said the word for all of its covers.
+    expect(read("components/reading/ReadingRoom.tsx")).toMatch(/<CoverRow id="new"[\s\S]{0,260}underNew/);
+  });
+
+  it("numbers a shut chapter of the prayer book, and outlines its new prayers without two edges touching", () => {
+    const book = read("components/prayers/PrayerBookContents.tsx");
+    expect(book).toContain("fresh={marks.shut(chapter.lines.map((line) => (line.kind === \"prayer\" ? line.rule.href : line.href)))}");
+    // Only while it is shut: open, its new prayers are outlined, and a thing is said once.
+    expect(book).toContain('{isOpen ? null : <NewNumber section="prayers" n={fresh} />}');
+    expect(book).toContain('<NewGlow href={href} className="inset-[2px] rounded-[10px]" />');
   });
 
   it("says so on each new thing's own page", () => {
@@ -239,25 +303,22 @@ describe("where the marks stand", () => {
     expect(read("components/layout/RootFrame.tsx")).toContain("<NewSeen />");
   });
 
-  it("gives Saints a New filter, and each section its one way to clear it all", () => {
+  it("gives Saints, the one long list, a New filter and a way to clear it all; no section says its count twice", () => {
     const saints = read("components/saints/SaintsBrowser.tsx");
     // A card of its own on the kinds' shelf since Suggestions round 2, 2A (his yes, 2026-12-18).
     expect(saints).toContain('<KindCard label={t("library.new")} count={newCount} picture={faces.get("new") ?? null} active={onlyNew}');
     expect(saints).toContain('<MarkAllSeen section="saints" />');
-    expect(read("components/reading/ReadingRoom.tsx")).toContain('<NewSectionLine section="reading"');
-    expect(read("components/theology/TheologyHub.tsx")).toContain('<NewSectionLine section="theology"');
-    expect(read("components/chants/ChantsHome.tsx")).toContain('<NewSectionLine section="chants"');
+    for (const f of ["components/reading/ReadingRoom.tsx", "components/theology/TheologyHub.tsx", "components/chants/ChantsHome.tsx"]) expect(read(f), f).not.toMatch(/NewSectionLine|MarkAllSeen/);
   });
 
   it("is the Church's red, still: no pulse, no glow that moves", () => {
     const css = read("app/globals.css");
-    for (const rule of [".lib-new-edge {", ".lib-new-dot {"]) {
-      const at = css.indexOf(rule);
-      expect(at, rule).toBeGreaterThan(0);
-      const body = css.slice(at, css.indexOf("}", at));
-      expect(body, rule).toContain("var(--color-crimson)");
-      expect(body, rule).not.toMatch(/animation|transition/);
-    }
+    // One line and nothing else, inside its own box: a windowed row would cut a line drawn past it.
+    const at = css.indexOf("\n.lib-new-edge {");
+    expect(at).toBeGreaterThan(0);
+    expect(css.slice(at, css.indexOf("}", at)).replace(/\s+/g, " ").trim()).toBe(".lib-new-edge { box-shadow: inset 0 0 0 1.5px var(--color-crimson);");
+    expect(css).not.toContain(".lib-new-dot");
+    expect(read("components/library/NewMarks.tsx")).toContain('"lib-new-edge pointer-events-none absolute inset-0 rounded-[inherit]"');
     // In code, not in its comments (which say "never a pulse").
     expect(read("components/library/NewMarks.tsx").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")).not.toMatch(/animate-|pulse/);
   });
@@ -280,7 +341,6 @@ describe("where the marks stand", () => {
     expect(joinsBelow).toMatch(/bottom: -2px;[\s\S]*border-end-start-radius: 0;[\s\S]*clip-path: inset\(0 0 2px 0\);/);
     expect(rule(".theology-rule:has(.lib-new-edge) + .theology-rule:has(.lib-new-edge):has(+ .theology-rule .lib-new-edge) .lib-new-edge")).toContain("clip-path: inset(2px 0 2px 0);");
     // Still the Church's red, still: nothing here moves.
-    expect(rule(".theology-rule .lib-new-edge")).toContain("var(--color-crimson)");
     expect(rule(".theology-rule .lib-new-edge")).not.toMatch(/animation|transition/);
   });
 

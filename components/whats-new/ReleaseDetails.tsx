@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 
 import type { Entry } from "@/lib/whatsNew/entries";
 import { cleanName } from "@/lib/whatsNew/releaseName";
-import { groupLines, type ShownLine, type UpdateCategoryId } from "@/lib/whatsNew/updateHierarchy";
+import { boardOf, groupLines, type ShownLine, type UpdateCategoryId } from "@/lib/whatsNew/updateHierarchy";
 import { Book } from "@/components/ui/icons/Book";
 import { Cart } from "@/components/ui/icons/Cart";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
@@ -12,6 +12,7 @@ import { Seal } from "@/components/ui/icons/Seal";
 import { Settings } from "@/components/ui/icons/Settings";
 import { BeforeAfter } from "./BeforeAfter";
 import { OwnerEditDoor } from "./OwnerEdit";
+import { ReleaseBoard } from "./ReleaseBoard";
 
 /**
  * One release inside the /whats-new changelog.
@@ -34,7 +35,8 @@ import { OwnerEditDoor } from "./OwnerEdit";
  *   a line    with a before and an after, the two in one frame under it.
  *
  * A release written before 1.4 is a flat list of strings and reads the same
- * way, without a category's head.
+ * way, without a category's head. One written from 2.1 on is drawn in the form
+ * every update takes from then (ReleaseBoard.tsx).
  */
 const SHOWN = 5;
 
@@ -58,7 +60,8 @@ export function ReleaseDetails({
   /** On the page, his Edit in place (components/whats-new/OwnerEdit.tsx), drawn for him alone; not in the admin tab's preview. */
   editable?: boolean;
 }) {
-  const { uncategorised, groups } = groupLines(e.items);
+  const board = boardOf(e.items);
+  const { uncategorised, groups } = groupLines(board ? [] : e.items);
   const name = cleanName(e.name);
 
   // A release's notes are English, its number, name and kind with them, and
@@ -104,7 +107,8 @@ export function ReleaseDetails({
         {editable ? <OwnerEditDoor version={e.version} /> : null}
         {/* The release's own words, which step aside while he edits them. */}
         <div className="group-data-[editing]/rel:hidden">
-          {e.blurb ? <p className="font-sans text-detail leading-[1.6] text-paper/80">{e.blurb}</p> : null}
+          {board ? <ReleaseBoard board={board} inCard /> : null}
+          {e.blurb && !board ? <p className="font-sans text-detail leading-[1.6] text-paper/80">{e.blurb}</p> : null}
 
           {uncategorised.length > 0 ? (
             <div className="mt-4">

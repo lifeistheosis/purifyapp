@@ -4,8 +4,9 @@
 // saying, you know, like a, just make an animation for when they complete the
 // prayers." The arbiter's yes of 2026-11-11 04:05 UTC to the plan and its
 // still (docs/1.9-build/notes/build-93/14b-rule-complete-plan.png): the
-// lampada's soft pool, "Glory to God. The rule is complete for today."
-// settling in, Reset, no Amen button, motion off set at once.
+// candle, "Glory to God. The rule is complete for today." settling in, Reset,
+// no Amen button, motion off set at once. Its pool of light went at his word
+// of 2026-12-26, against glow in any design (docs/plans/chapter-end/).
 // scripts/export-walk.mjs, section 72, walks it on the export.
 
 import fs from "node:fs";
@@ -24,7 +25,7 @@ const code = (rel: string) =>
 const READER = code("components/prayers/PrayerRuleReader.tsx");
 const END = code("components/prayers/service/RuleEnd.tsx");
 const CSS = read("app/globals.css");
-const BLOCK = CSS.slice(CSS.indexOf("/* The end of a rule (1.9, build 93 note 14"), CSS.indexOf(':where([data-motion="reduce"]) [data-rule-end]'));
+const BLOCK = CSS.slice(CSS.indexOf("/* A finish, the same at every end"), CSS.indexOf("/* The rope's page (components/prayers/PrayerRope.tsx), Up close"));
 
 describe("the end of a rule", () => {
   it("is reached, not pressed: no Amen button, the last prayer counted as it is carried past", () => {
@@ -51,9 +52,13 @@ describe("the end of a rule", () => {
     // The checker's palette switch found it: a pool shown again (a palette
     // changed at the end) grew in a second time while the moment was held.
     const held = Number(/const MOMENT_MS = (\d+);/.exec(READER)?.[1]);
-    const motions = [...BLOCK.matchAll(/animation: [\w-]+ (\d+)ms var\(--ease-house\)(?: (\d+)ms)? both;/g)].map((m) => Number(m[1]) + Number(m[2] ?? 0));
-    expect(motions).toHaveLength(4);
-    expect(held).toBeGreaterThan(Math.max(...motions));
+    const words = [...BLOCK.matchAll(/animation: [\w-]+ (\d+)ms var\(--ease-house\) (\d+)ms both;/g)].map((m) => Number(m[1]) + Number(m[2]));
+    const line = Number(/animation: finish-line (\d+)ms/.exec(BLOCK)?.[1]);
+    const mark = [...BLOCK.matchAll(/--when: (\d+)ms;/g)].map((m) => line + Number(m[1]));
+    expect(words).toHaveLength(2);
+    // Four bars of the cross, four parts of the candle.
+    expect(mark).toHaveLength(8);
+    expect(held).toBeGreaterThan(Math.max(...words, ...mark));
     expect(READER).toContain("letGo.current = window.setTimeout(() => setMoment(false), MOMENT_MS);");
   });
 
@@ -65,10 +70,10 @@ describe("the end of a rule", () => {
     );
   });
 
-  it("draws the lampada from the house's icons in a soft pool and the closing line, and no Reset under it", () => {
+  it("draws the candle from the house's icons and the closing line, nothing behind it, and no Reset under it", () => {
     expect(END).toContain('import { Lampada } from "@/components/ui/icons/Lampada";');
     expect(END).toContain('<div aria-hidden className="rule-complete-lamp">');
-    expect(END).toContain('<div className="rule-complete-pool" />');
+    expect(END).not.toMatch(/pool|glow/);
     expect(END).toContain('t("prayers.reader.complete")');
     // The fifty, 7 (his yes of 2026-12-14): one stray tap under the closing line undid the day. Reset
     // stands beside the day's mark at the head of the page.
@@ -88,19 +93,21 @@ describe("the end of a rule", () => {
     expect(END).toContain("min-h-[15rem]");
   });
 
-  it("moves once in the house's motion: a soft pool, never rays, no loop, still with motion off", () => {
-    expect(BLOCK).toContain("background: radial-gradient(closest-side, color-mix(in srgb, var(--color-paper) 11%, transparent), transparent);");
-    expect(BLOCK).not.toMatch(/conic-gradient|repeating-/);
+  it("moves once in the house's motion: the mark drawn in, no light behind it, no loop, still with motion off", () => {
+    // His word of 2026-12-26 (.claude/rules/design.md, "No spotlight, no glow"): nothing stands behind the mark.
+    expect(BLOCK).not.toMatch(/gradient|shadow|blur/);
+    // Nor the light the prayers are read by (service/PrayerLight.tsx): it goes out as the rule ends.
+    expect(BLOCK).toMatch(/:is\(\.prayer-light, \.prayer-light-breath\):has\(~ article \[data-rule-complete-words\]\) \{\n opacity: 0;/);
+    expect(READER).toMatch(/<PrayerLight \/>[\s\S]*<article ref=\{article\} data-prayer-reader/);
+    expect(CSS).not.toMatch(/rule-complete-pool|rule-pool-in|rule-lamp-lit/);
     expect(BLOCK).not.toMatch(/infinite|alternate/);
-    for (const name of ["rule-pool-in", "rule-lamp-lit", "rule-words-settle", "page-open-fade"]) {
+    for (const name of ["finish-line", "rule-words-settle", "page-open-fade"]) {
       expect(BLOCK, name).toMatch(new RegExp(`animation: ${name} \\d+ms var\\(--ease-house\\)`));
     }
     // An escape weighs what the rules it quiets weigh (globals.css, the
     // motion doctrine): written lighter, the walk found the end still moving
     // with motion off.
-    expect(CSS).toContain(':where([data-motion="reduce"]) [data-rule-end][data-moment] :is(.rule-complete-pool, .rule-complete-lamp > svg, [data-rule-complete-words], [data-rule-complete-after]) {\n animation: none;');
-    // No pool on paper, nor on a look.
-    expect(BLOCK).toMatch(/html\[data-reading-mode="parchment"\] \.rule-complete-pool,\s*html\[data-look\] \.rule-complete-pool \{\s*display: none;/);
+    expect(BLOCK).toMatch(/:where\(\[data-motion="reduce"\]\) \[data-moment\] :is\(\.rule-complete-lamp rect, \.rule-complete-lamp path, \[data-rule-complete-words\][^)]*\[data-rule-complete-after\][^)]*\) \{\n animation: none;/);
     // No sparkle anywhere in it.
     expect(END).not.toMatch(/Sparkle|✦|✧|✨/);
   });

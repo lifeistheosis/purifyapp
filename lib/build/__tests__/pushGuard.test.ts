@@ -22,6 +22,7 @@ import {
   docsSpecifiers,
   importedDocs,
   isDocs,
+  isRules,
   isZero,
   MAIN_REF,
   parseUpdates,
@@ -29,6 +30,7 @@ import {
   SKIP_WARNING,
   STYLESHEET_TESTS,
   tail,
+  TOOLS,
 } from "@/scripts/push-guard.mjs";
 
 const ROOT = path.resolve(__dirname, "../../..");
@@ -106,16 +108,33 @@ describe("the decision", () => {
 
   it("lets main through with PURIFY_ALLOW_MAIN=1, and still checks what goes", () => {
     const env = { PURIFY_ALLOW_MAIN: "1" };
-    const docs = decide({ pushes: [push(["docs/NOW.md"], { remoteRef: MAIN_REF })], env });
+    const docs = decide({ pushes: [push(["docs/x.md"], { remoteRef: MAIN_REF })], env });
     expect(docs.kind).toBe("allow");
     expect(docs.lines.join("\n")).toMatch(/main is allowed/);
     expect(decide({ pushes: [push(["lib/a.ts"], { remoteRef: MAIN_REF })], env, head: A }).kind).toBe("check");
   });
 
   it("lets a docs-only push through at once, its JSON files to be parsed", () => {
-    const plan = decide({ pushes: [push(["docs/NOW.md", ".claude/settings.json", "CLAUDE.md", "AGENTS.md"])], env: {}, installed: false, head: B, dirty: ["lib/wip.ts"] });
-    expect(plan).toMatchObject({ kind: "allow", json: [{ sha: A, file: ".claude/settings.json" }] });
+    const plan = decide({ pushes: [push(["docs/handoffs/shop.md", "docs/plans/a.json", "docs/overseer-log.md", "README.md"])], env: {}, installed: false, head: B, dirty: ["lib/wip.ts"] });
+    expect(plan).toMatchObject({ kind: "allow", json: [{ sha: A, file: "docs/plans/a.json" }] });
     expect(plan.lines.join("\n")).toMatch(/docs only \(4 files\), so no checks/);
+  });
+
+  it("holds a docs push to the rules' own test when a page of the rules is in it", () => {
+    for (const page of ["CLAUDE.md", "AGENTS.md", ".claude/rules/release.md", ".claude/settings.json", "docs/OPERATIONS.md", "docs/NOW.md", "docs/roles/shop.md"]) {
+      expect(isRules(page), page).toBe(true);
+      expect(decide({ pushes: [push(["docs/x.md", page])], env: {}, head: A, dirty: ["lib/wip.ts"] }), page).toMatchObject({ kind: "rules" });
+    }
+    for (const page of ["docs/x.md", "docs/overseer-log.md", ".claude/agents/a.md", "app/CLAUDE.md", "lib/x.ts"]) expect(isRules(page), page).toBe(false);
+    const pushes = [push(["CLAUDE.md", ".claude/settings.json"])];
+    expect(decide({ pushes, env: {}, head: A })).toMatchObject({ kind: "rules", json: [{ sha: A, file: ".claude/settings.json" }] });
+    // The test reads the working tree, so the tree has to be what is pushed.
+    expect(decide({ pushes, env: {}, head: A, installed: false })).toMatchObject({ kind: "refuse", step: "node_modules" });
+    expect(decide({ pushes, env: {}, head: B })).toMatchObject({ kind: "refuse", step: "checkout" });
+    expect(decide({ pushes, env: {}, head: A, dirty: ["docs/OPERATIONS.md"] })).toMatchObject({ kind: "refuse", step: "working tree" });
+    // With code beside them, they are held among the other checks.
+    expect(decide({ pushes: [push(["lib/x.ts", "CLAUDE.md"])], env: {}, head: A })).toMatchObject({ kind: "check", rules: true });
+    expect(decide({ pushes: [push(["lib/x.ts", "docs/x.md"])], env: {}, head: A })).toMatchObject({ kind: "check", rules: false });
   });
 
   it("lets a push with nothing new through: every commit is already on the remote", () => {
@@ -160,8 +179,8 @@ describe("the decision", () => {
   it("skips the checks with PURIFY_SKIP_GUARD=1, loudly, and only that value", () => {
     const plan = decide({ pushes: [push(["lib/x.ts"])], env: { PURIFY_SKIP_GUARD: "1" }, installed: false, head: B });
     expect(plan).toMatchObject({ kind: "allow", lines: SKIP_WARNING, json: [] });
-    expect(SKIP_WARNING.join("\n")).toMatch(/NOTHING WAS CHECKED/);
-    expect(SKIP_WARNING.join("\n")).toMatch(/arbiter's word/);
+    expect(SKIP_WARNING.join("\n")).toMatch(/NO TYPES, LINT OR TESTS WERE RUN/);
+    expect(SKIP_WARNING.join("\n")).toMatch(/overseer's word/);
     expect(decide({ pushes: [push(["lib/x.ts"])], env: { PURIFY_SKIP_GUARD: "true" }, installed: false })).toMatchObject({ kind: "refuse", step: "node_modules" });
   });
 
@@ -274,14 +293,62 @@ describe("the hook, run as git runs it", () => {
   });
 
   it("lets a docs-only push go at once, and refuses one whose JSON does not parse", () => {
-    const docs = r.commit({ "docs/x.md": "2", ".claude/settings.json": '{ "hooks": {} }\n' }, "docs");
+    const docs = r.commit({ "docs/x.md": "2", "docs/plans/a.json": '{ "a": 1 }\n' }, "docs");
     const run = r.guard(line(docs));
     expect(run.code, run.said).toBe(0);
     expect(run.said).toMatch(/docs only \(2 files\), so no checks/);
-    const broken = r.commit({ ".claude/settings.json": "{\n" }, "broken");
+    const broken = r.commit({ "docs/plans/a.json": "{\n" }, "broken");
     const refused = r.guard(line(broken));
     expect(refused.code).toBe(1);
-    expect(refused.said).toMatch(/\.claude\/settings\.json is not valid JSON/);
+    expect(refused.said).toMatch(/docs\/plans\/a\.json is not valid JSON/);
+  });
+
+  it("refuses a push of docs alone that softens a strict rule, and lets one through that only says it better", () => {
+    const p = scratchRepo();
+    const start = p.commit({ ".gitignore": "node_modules\n", "CLAUDE.md": "One part that fails stops the build.\n" }, "first");
+    p.git("update-ref", "refs/remotes/origin/work", start);
+    // Stand-ins for the tools: this one fails, as the real test does, once the strict words are gone.
+    for (const tool of TOOLS) {
+      fs.mkdirSync(path.join(p.dir, "node_modules", tool), { recursive: true });
+      fs.writeFileSync(path.join(p.dir, "node_modules", tool, "package.json"), JSON.stringify({ name: tool, bin: { [tool]: "./run.mjs" } }));
+    }
+    fs.writeFileSync(
+      path.join(p.dir, "node_modules/vitest/run.mjs"),
+      `import fs from "node:fs";
+const asked = process.argv.slice(2).join(" ");
+const strict = fs.readFileSync("CLAUDE.md", "utf8").includes("fails stops the build");
+if (asked !== "run lib/build/__tests__/guardrails.test.ts" || !strict) { console.log(asked, strict); process.exit(1); }
+`,
+    );
+    const softer = p.guard(line(p.commit({ "CLAUDE.md": "A part that fails is worth a look.\n" }, "softer")));
+    expect(softer.code, softer.said).toBe(1);
+    expect(softer.said).toMatch(/refused at "the rules, short and strict"[\s\S]*reworded, never softened/);
+    const better = p.guard(line(p.commit({ "CLAUDE.md": "The gate: one part that fails stops the build.\n" }, "said better")));
+    expect(better.code, better.said).toBe(0);
+    expect(better.said).toMatch(/docs only \(1 file\), the rules among them/);
+    const settings = p.guard(line(p.commit({ ".claude/settings.json": "{\n" }, "broken settings")));
+    expect(settings.code).toBe(1);
+    expect(settings.said).toMatch(/\.claude\/settings\.json is not valid JSON/);
+  });
+
+  it("refuses a page or a message that would make something private public, even once a later commit takes it out", () => {
+    const p = scratchRepo();
+    const start = p.commit({ "docs/x.md": "1\n" }, "first");
+    p.git("update-ref", "refs/remotes/origin/work", start);
+    const figure = "sent to 4,321 " + "accounts\n"; // made up
+    p.commit({ "docs/x.md": figure }, "a page");
+    const run = p.guard(line(p.commit({ "docs/x.md": "sent to everyone\n" }, "taken out")));
+    expect(run.code).toBe(1);
+    expect(run.said).toMatch(/refused\. This repository is public[\s\S]*a count of accounts or members, in docs\/x\.md:1/);
+    expect(run.said, "the figure is not said again").not.toMatch(/4,321/);
+    const hurried = p.guard(line(p.git("rev-parse", "HEAD")), { PURIFY_SKIP_GUARD: "1" });
+    expect(hurried.code, "the bypass does not lift it").toBe(1);
+    expect(hurried.said).toMatch(/This repository is public/);
+    p.git("reset", "-q", "--hard", start);
+    expect(p.guard(line(p.commit({ "docs/x.md": "2\n" }, figure.trim()))).said).toMatch(/in a commit message/);
+    p.git("reset", "-q", "--hard", start);
+    const made = p.guard(line(p.commit({ "docs/x.md": figure.trim() + ", made up\n" }, "a made-up crowd")));
+    expect(made.code, made.said).toBe(0);
   });
 
   it("refuses an app push in a clone with no node_modules: run npm ci, then push", () => {

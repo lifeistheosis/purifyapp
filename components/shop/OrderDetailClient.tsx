@@ -159,14 +159,14 @@ function OrderPage({
       <header className="flex items-start gap-3.5 pt-5 md:pt-10 lg:pt-0">
         <OrderPieces items={order.items} width={order.items.length > 1 ? 60 : 70} height={88} rounded="rounded-2xl" />
         <div className="min-w-0 flex-1">
-          <p className="font-sans text-[11.5px] font-medium tracking-[0.06em] tabular-nums text-paper/50">
+          <p className="font-sans text-[13px] font-medium tracking-[0.06em] tabular-nums text-paper/50">
             {orderConfirmationNumber(order.id)}
           </p>
           <h1 className="mt-0.5 font-heading text-[23px] font-semibold leading-[1.18] text-paper">
             {first}
             {more ? <span className="font-medium text-paper/60"> {tn("shop.andMore", more)}</span> : null}
           </h1>
-          <p className="mt-1 font-sans text-[12.5px] text-paper/60">
+          <p className="mt-1 font-sans text-[13px] text-paper/60">
             {t("shop.placed")} {placed} · {formatPrice(order.total_cents, order.currency)} · {storeName}
           </p>
         </div>
@@ -187,7 +187,7 @@ function OrderPage({
             ) : null}
             <Link
               href="/shop/policies#returns"
-              className="shop-raise tap-press flex min-h-[74px] flex-col items-center justify-center gap-[7px] rounded-2xl px-1.5 text-center font-sans text-[12.5px] font-semibold leading-tight text-paper/90"
+              className="shop-raise tap-press flex min-h-[74px] flex-col items-center justify-center gap-[7px] rounded-2xl px-1.5 text-center font-sans text-[13px] font-semibold leading-tight text-paper/90"
             >
               <ReturnsGlyph size={20} />
               {t("shop.returns")}
@@ -289,7 +289,7 @@ function Tile({
       aria-controls={controls}
       onClick={onClick}
       className={cn(
-        "shop-raise tap-press flex min-h-[74px] flex-col items-center justify-center gap-[7px] rounded-2xl px-1.5 text-center font-sans text-[12.5px] font-semibold leading-tight",
+        "shop-raise tap-press flex min-h-[74px] flex-col items-center justify-center gap-[7px] rounded-2xl px-1.5 text-center font-sans text-[13px] font-semibold leading-tight",
         pressed ? "text-paper ring-1 ring-paper/50" : "text-paper/90",
       )}
     >

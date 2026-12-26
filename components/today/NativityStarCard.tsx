@@ -4,11 +4,10 @@ import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
 import { useToday } from "@/lib/calendar/useToday";
 import { cn } from "@/lib/cn";
-import { useSpace } from "@/lib/onboarding/useSpace";
-import { NATIVITY_PATH, nativityFastDay } from "@/lib/reading/nativity";
+import { NATIVITY_PATH } from "@/lib/reading/nativity";
+import { useNativityFastDay } from "@/lib/reading/useNativityFastDay";
 import { NIGHT_H, NIGHT_STARS, STAR_PX, STAR_X, claimRise, riseFrom, starTop } from "@/lib/reading/nativityStar";
 import { claimNativityRow } from "@/lib/reading/useNativityRow";
 import { keyOf } from "@/lib/rhythm/dayKey";
@@ -46,15 +45,11 @@ const FIELD_W = 350;
 export function NativityStarCard({ days, className }: { days: readonly NativityDayReading[]; className?: string }) {
   const { t } = useTranslate();
   const today = useToday();
-  const [style] = useCalendarStyleDefault();
   // The horizon's gradient, by an id of letters alone, so url(#...) reads it in every engine.
   const edgeId = `nat-edge-${useId().replace(/[^A-Za-z0-9_-]/g, "")}`;
-  // nativity.ts reads a wall-clock day; useToday carries the reader's day at
-  // UTC noon (lib/rhythm/dayKey.ts), so it is handed over as that day at noon.
-  const n = today ? nativityFastDay(new Date(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate(), 12), style) : null;
   // Not on the Catholic's or the Protestant's road: the fast's days are not counted for them (lib/onboarding/road.ts, fastApplies).
-  const { fastApplies } = useSpace();
-  const shown = fastApplies && n !== null && n <= days.length;
+  const n = useNativityFastDay();
+  const shown = n !== null && n <= days.length;
   const day = today ? keyOf(today) : null;
 
   // Whether the star rises this time: once per day, decided once per view
@@ -178,7 +173,11 @@ export function NativityStarCard({ days, className }: { days: readonly NativityD
       {/* The words, clear of the star: it stands three quarters across. */}
       <span className="relative block w-[64%] pb-12 ps-[18px] pt-4">
         <span className="block font-sans text-caption font-semibold text-paper/65">
-          {t("today.nativityStar.eyebrow", { n, total: days.length })}
+          {/* The day of the fast, counted: the fast itself is named once on Today, in The Church
+              today's Fast with what the day allows, its fuller place. It stood here, in the lead
+              under the star and in The Fast (2.1, the fifty, 11, his yes of 2026-12-14, and his
+              rule of 2026-11-22: one place for the fast). */}
+          {t("plans.dayOf", { day: n, total: days.length })}
         </span>
         <span className="mt-1.5 block font-serif text-title-sm font-bold leading-[1.2] text-paper">
           {t("today.nativityStar.title")}

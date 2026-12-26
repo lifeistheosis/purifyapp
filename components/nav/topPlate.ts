@@ -17,3 +17,14 @@ export const TOP_PLATE = "h-11 w-11 inline-flex shrink-0 items-center justify-ce
  * its 1.8 line. The save was drawn at 19px on a 1.7 line, the share at 18px.
  */
 export const TOP_ICON = { size: 20, strokeWidth: 1.8 } as const;
+
+/**
+ * The bar those buttons stand in, on every page: a page's own (MobileTopBar) and the apps' back bar (NativeBackBar)
+ * alike (his word, 2026-12-25: "the top bar should always stay consistent throughout the app"). The back bar kept its
+ * own margin, button and ground until 2.1, so on 27 pages Back stood 6.5px further left and the last button 4.5px
+ * further right, and the bar had no search.
+ */
+export const TOP_BAR = "topbar-safe sticky top-0 z-30 flex h-12 items-center gap-1 border-b border-white/8 bg-night/95 px-2 backdrop-blur";
+
+/** The way back in it. */
+export const TOP_BACK = `${TOP_PLATE} text-paper/80 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2`;

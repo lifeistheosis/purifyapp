@@ -18,12 +18,20 @@ import { WeekStrip } from "./WeekStrip";
  * so the card can run the whole width of a page without an empty half (the
  * account page, his word of 2026-11-29: "this section can use some
  * optimizing"). Below lg, and by default, the week stands under the count.
+ *
+ * Never a zero (2.1, his yes of 2026-12-14 to the minimalist batch, 1: no
+ * "0-day streak" box on Today or the account). Nothing is drawn before a first
+ * day is kept, as the bar's flame and the rope (TopBarStreak, StreakRow); its
+ * height is held only where the device keeps a kept day (data-kept, set before
+ * the first paint by lib/streak/streakPrepaint.ts), so nothing under it moves.
+ * Once a streak has lapsed the card names the way back and the best, not a 0.
  */
 export function StreakCard({ className, layout = "stack" }: { className?: string; layout?: "stack" | "row" }) {
   const { t, tn } = useTranslate();
   const view = useStreak();
   const [open, setOpen] = useState(false);
-  if (!view.ready) return <div aria-hidden className={cn("h-[168px] rounded-2xl border border-paper/10 bg-paper/[0.03]", className)} />;
+  if (!view.ready) return <div aria-hidden data-streak-card-hold="" className={cn("hidden h-[168px] rounded-2xl border border-paper/10 bg-paper/[0.03] [html[data-kept]_&]:block", className)} />;
+  if (view.best === 0 && !view.keptToday) return null;
   const state = view.current === 0 ? "out" : view.keptToday ? "lit" : "pending";
   return (
     <div
@@ -52,11 +60,11 @@ export function StreakCard({ className, layout = "stack" }: { className?: string
               view.current > 0 ? "text-streak" : "text-paper/45",
             )}
           >
-            {tn("streak.count", view.current)}
+            {view.current > 0 ? tn("streak.count", view.current) : t("streak.startShort")}
           </span>
-          <span className="mt-1.5 block font-sans text-detail text-paper/60">
-            {view.keptToday ? t("streak.keptShort") : view.current > 0 ? t("streak.notYetShort") : t("streak.startShort")}
-            {view.best > 0 ? ` · ${tn("streak.best", view.best)}` : ""}
+          <span className="mt-1.5 block font-sans text-detail text-paper/60 first-letter:uppercase">
+            {view.current > 0 ? `${view.keptToday ? t("streak.keptShort") : t("streak.notYetShort")} · ` : ""}
+            {tn("streak.best", view.best)}
           </span>
         </span>
       </button>

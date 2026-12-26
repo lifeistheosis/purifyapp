@@ -9,7 +9,7 @@ import { listAkathists } from "@/lib/prayers/akathists";
 import { RULE_FILES } from "@/lib/prayers/library";
 import { bumpRefusal, minimumProgress, nextVersion, UPDATE_MINIMUM, type ContentIds } from "@/lib/release/updateMinimum";
 import { SAINTS } from "@/lib/saints/saints";
-import { CURRENT_VERSION } from "@/lib/whatsNew/version";
+import { CURRENT_RELEASE as RELEASE } from "@/lib/appUpdate/release";
 import { contentIds, fromTree } from "../../../scripts/lib/content-ids.mjs";
 
 // "A minimum for every update" (CLAUDE.md, his word of 2026-12-09).
@@ -63,8 +63,14 @@ describe("the minimum every update keeps", () => {
     expect(bumpRefusal("2.1", "2.0", minimumProgress(was, enough))).toBeNull();
   });
 
-  it("holds the app's own version to it", () => {
+  // The stores take an update only once it keeps the minimum. The app's own version may carry the next one's name
+  // before then, so a test build says what it will be (his word, 2026-12-18: "send me the new v2.1 version", then
+  // "Yes, name it 2.1"): the store release is held, here, by the update prompt, which is raised past the last store
+  // build only when a store serves the next (lib/appUpdate/release.ts).
+  it("holds the store release to it", () => {
     expect(nextVersion("2.0")).toBe("2.1");
-    expect(bumpRefusal(CURRENT_VERSION, baseline.version, minimumProgress(was, now))).toBeNull();
+    const newest = live.builds[live.builds.length - 1];
+    const served = RELEASE.androidVersionCode > newest.android || RELEASE.iosBuildNumber > newest.ios;
+    expect(served ? bumpRefusal(RELEASE.versionName, baseline.version, minimumProgress(was, now)) : null).toBeNull();
   });
 });

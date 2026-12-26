@@ -1,32 +1,26 @@
 // The tour on the page (1.8; the engine mended for the owner's note 51 of
-// build 85, "laggy and buggy ... certain parts where it doesn't even show"):
-// finding a stop's element, when to give up on it, where the story's foot
-// stands, how far the page moves, and the lit part of the element. The
-// geometry and the rules are pure and tested
+// build 85, "laggy and buggy ... certain parts where it doesn't even show";
+// made smaller for 2.1, with nothing darkened and nothing lit): finding a
+// stop's element, when to give up on it, how far the page moves, and where the
+// red outline stands on it. The geometry and the rules are pure and tested
 // (lib/whatsNew/__tests__/tourDom.test.ts); the measuring is apart from them,
 // and called from effects, observers and handlers only, never while rendering.
 //
-// What his photo of build 85 showed (r18/build85-notes/51): the atlas door is
-// taller than the room left between the bars, and the ring wrapped all of it,
-// so the ring and part of the door ran on under the tab bar. The rule now:
-//   - THE STAGE. What is lit stays between the bars (lib/ui/readingPlace.ts,
-//     the band; the bar that holds the element itself is left out, so Today's
-//     magnifier can be lit in Today's bar) and clear of the story's foot, the
-//     words at the edge of the screen. The words never cover what they point
-//     at.
+//   - THE STAGE. What is outlined stays between the page's top bar
+//     (lib/ui/readingPlace.ts, the band; a bar that holds the element itself
+//     is left out) and the tour's own bar at the foot, which never covers what
+//     it speaks of.
 //   - THE MOVE. The page brings the element to the stage's reading place, the
-//     house standard; one too tall for it starts near the stage's top, and
-//     only the part on the stage is lit. While the tour shows a stop the page
-//     has the foot's height of room after its end (app/globals.css,
-//     html[data-tour-room]), so the last thing on a page can rise above the
-//     words as well. An element held in place (fixed or sticky) does not
-//     move: the words go to the other edge when they would cover it.
+//     house standard, and only when it is not in its middle already; one too
+//     tall for the stage starts near its top.
 //   - THE WAIT. A stop waits for its page, not for a clock: while the page is
 //     still arriving (a skeleton, its parts drawn one after another) it waits;
 //     only a page that has settled without the element, or one that never
 //     settles, passes the stop over.
+//   - THE OUTLINE. It stands on a card's or a tile's own edge, and a breath
+//     inside a row of a card, as the app's own lists wear it.
 
-import { bandOf, inReadingZone, readScreen, shiftToReadingPlace, type Span } from "@/lib/ui/readingPlace";
+import { bandOf, readScreen, shiftToReadingPlace, type Span } from "@/lib/ui/readingPlace";
 import { isRouteExiting } from "@/lib/ui/routeTransition";
 
 import { TOUR_ATTR } from "./tour";
@@ -34,17 +28,14 @@ import { TOUR_ATTR } from "./tour";
 /** A box on the screen, in CSS pixels from the window's top left. */
 export type Box = { top: number; left: number; width: number; height: number };
 
-/** Where the story's foot stands: at the foot of the screen, or at its top. */
-export type FootPlace = "top" | "bottom";
-
-/** The stage: where a lit element may show. */
+/** The stage: where the element of a stop may show. */
 export type Stage = { top: number; bottom: number; left: number; right: number };
 
-/** Between the stage and the foot's words, and the stage's sides from the window's. */
+/** Between the stage and the tour's bar, and the stage's sides from the window's. */
 export const STAGE_GAP = 12;
 export const STAGE_EDGE = 4;
-/** Less than this of an element on the stage, and nothing of it is lit. */
-export const MIN_LIT_PX = 8;
+/** Less than this of an element on the stage, and it cannot be shown. */
+export const MIN_SHOWN_PX = 8;
 
 /** "/theology/" and "/theology" are one page; the app's export writes the first. */
 export function normalizePath(path: string): string {
@@ -59,34 +50,20 @@ export function samePage(pathname: string | null | undefined, route: string): bo
 // ---------------------------------------------------------------------------
 // The stage.
 
-/**
- * The story's foot at one edge of the screen: `height` all of it, from the
- * screen's edge (the phone's own edge is inside it) to where its night begins
- * to rise.
- */
-export function footBox(place: FootPlace, height: number, view: { height: number }): Span {
-  const h = Math.max(0, Math.min(height, view.height));
-  return place === "bottom" ? { top: view.height - h, bottom: view.height } : { top: 0, bottom: h };
-}
-
-/** The room between the bars (`band`), clear of the foot's words at their edge, inside the window. */
-export function stageOf(band: Span, foot: Span | null, place: FootPlace, view: { width: number; height: number }): Stage {
-  let top = Math.max(0, band.top);
-  let bottom = Math.min(view.height, band.bottom);
-  if (foot) {
-    if (place === "bottom") bottom = Math.min(bottom, foot.top - STAGE_GAP);
-    else top = Math.max(top, foot.bottom + STAGE_GAP);
-  }
+/** The room between the bars (`band`), clear of the tour's bar at the foot (`bar`, all of it, from the screen's edge). */
+export function stageOf(band: Span, bar: number, view: { width: number; height: number }): Stage {
+  const top = Math.max(0, band.top);
+  const bottom = Math.min(view.height, band.bottom, view.height - Math.max(0, bar) - STAGE_GAP);
   return { top, bottom: Math.max(top, bottom), left: STAGE_EDGE, right: view.width - STAGE_EDGE };
 }
 
-/** The part of a box on the stage: what is lit. Null when too little of it is there. */
-export function litBox(box: Box, stage: Stage): Box | null {
+/** The part of a box on the stage: what is outlined. Null when too little of it is there. */
+export function shownBox(box: Box, stage: Stage): Box | null {
   const top = Math.max(box.top, stage.top);
   const bottom = Math.min(box.top + box.height, stage.bottom);
   const left = Math.max(box.left, stage.left);
   const right = Math.min(box.left + box.width, stage.right);
-  if (bottom - top < MIN_LIT_PX || right - left < MIN_LIT_PX) return null;
+  if (bottom - top < MIN_SHOWN_PX || right - left < MIN_SHOWN_PX) return null;
   return { top, left, width: right - left, height: bottom - top };
 }
 
@@ -109,33 +86,32 @@ export type PlanInput = {
   view: { width: number; height: number };
   /** Between the bars, the element's own bar left out. */
   band: Span;
-  /** The phone's own edges: nothing is lit under them. */
+  /** The phone's own edges: nothing is outlined under them. */
   insets: { top: number; bottom: number };
-  /** The story's foot: its height, the phone's own edge inside it. */
-  foot: { height: number };
+  /** The tour's bar: its height from the screen's edge, the phone's own edge inside it. */
+  bar: number;
   scrollY: number;
-  /** How far the page can scroll, the room after its end included. */
+  /** How far the page can scroll. */
   maxScrollY: number;
 };
 
 export type Plan = {
-  /** Where the words stand. */
-  place: FootPlace;
   /** Where the page goes (the window's scrollY). */
   scrollTo: number;
-  /** What is lit once it is there: the element held to the stage, or null when none of it can be. */
-  lit: Box | null;
+  /** What is outlined once it is there: the element held to the stage, or null when none of it can be shown. */
+  shown: Box | null;
   stage: Stage;
 };
 
+/** The room an element has over it and under it on the stage before its page is left as it came. */
+export const STILL_AIR = 12;
+
 /**
- * A stop, planned before anything moves: where the words stand, where the
- * page goes, and what is lit there. The words stand at the foot, near the
- * thumb, as the story draws them, unless the element shows better with them
- * at the top (one held low on the screen: a pill at the foot). The page moves
- * only when the element is not already in the stage's middle (read aloud's
- * zone, lib/ui/readingPlace.ts), and then to the stage's reading place, a
- * tall one starting near its top so that as much of it shows as can.
+ * A stop, planned before anything moves: where the page goes, and what is
+ * outlined there. A page is shown as it came whenever the element stands whole
+ * on it; only one that is out of sight, or cut, brings its page to it, to the
+ * stage's reading place (lib/ui/readingPlace.ts), a tall one starting near its
+ * top so that as much of it shows as can.
  */
 export function planStop(p: PlanInput): Plan {
   // The band never reaches under the phone's own edges.
@@ -143,53 +119,63 @@ export function planStop(p: PlanInput): Plan {
     top: Math.max(p.band.top, Math.max(0, p.insets.top)),
     bottom: Math.min(p.band.bottom, p.view.height - Math.max(0, p.insets.bottom)),
   };
-  const choose = (place: FootPlace) => {
-    const stage = stageOf(band, footBox(place, p.foot.height, p.view), place, p.view);
-    let scrollTo = p.scrollY;
-    const block = { top: p.box.top, bottom: p.box.top + p.box.height };
-    if (!p.pinned && !inReadingZone(stage, block)) {
-      const shift = shiftToReadingPlace(stage, block);
-      scrollTo = Math.min(Math.max(0, p.scrollY + shift), Math.max(0, p.maxScrollY));
-    }
-    const moved = { ...p.box, top: p.box.top - (scrollTo - p.scrollY) };
-    const lit = litBox(moved, stage);
-    return { place, scrollTo, lit, stage, shown: lit ? lit.width * lit.height : 0 };
-  };
-  const bottom = choose("bottom");
-  const top = choose("top");
-  const pick = top.shown > bottom.shown + 1 ? top : bottom;
-  return { place: pick.place, scrollTo: pick.scrollTo, lit: pick.lit, stage: pick.stage };
+  const stage = stageOf(band, p.bar, p.view);
+  const block = { top: p.box.top, bottom: p.box.top + p.box.height };
+  let scrollTo = p.scrollY;
+  const whole = block.top >= stage.top + STILL_AIR && block.bottom <= stage.bottom - STILL_AIR;
+  if (!p.pinned && !whole) {
+    const shift = shiftToReadingPlace(stage, block);
+    scrollTo = Math.min(Math.max(0, p.scrollY + shift), Math.max(0, p.maxScrollY));
+  }
+  return { scrollTo, shown: shownBox({ ...p.box, top: p.box.top - (scrollTo - p.scrollY) }, stage), stage };
 }
 
-/** A lit element that moved further than this from its light is planned again, not just followed. */
+/** An element that moved further than this from its outline is planned again, not just followed. */
 export const REPLAN_PX = 24;
 
-/**
- * What takes a tap round the lit box and does nothing with it: above, below,
- * before and after it, and the box itself too unless the stop asks for a try.
- * Drawn from the light's own variables (--tour-x, --tour-y, --tour-w,
- * --tour-h), so they follow it as it moves with nothing rendered; with the
- * light gone out the box is nothing and the four cover the whole screen.
- * Drawn over every stop and under the close (2.0, his word of 2026-11-29:
- * "when on the guided update showcase make it lock click anywhere else other
- * than the buttons"), which takes back build 93 note 8's tap let through to
- * the page.
- */
-export type Blocker = { name: string; style: Record<string, string | number> };
+// ---------------------------------------------------------------------------
+// The outline.
 
-export function tapBlockers(tryIt: boolean): Blocker[] {
-  const x = "var(--tour-x, 0px)";
-  const y = "var(--tour-y, 0px)";
-  const w = "var(--tour-w, 0px)";
-  const h = "var(--tour-h, 0px)";
-  const parts: Blocker[] = [
-    { name: "above", style: { top: 0, left: 0, right: 0, height: y } },
-    { name: "below", style: { top: `calc(${y} + ${h})`, left: 0, right: 0, bottom: 0 } },
-    { name: "before", style: { top: y, height: h, left: 0, width: x } },
-    { name: "after", style: { top: y, height: h, left: `calc(${x} + ${w})`, right: 0 } },
-  ];
-  if (!tryIt) parts.push({ name: "over", style: { top: y, left: x, width: w, height: h } });
-  return parts;
+/** The outline: the box it stands on, and its corners' radius, in px. */
+export type Ring = { box: Box; radius: number };
+
+/** A row of a card wears it this far inside its own edge, with these corners (Settings' own rows: SettingsClient.tsx). */
+export const ROW_INSET = 3;
+export const ROW_RADIUS = 15;
+/** Bare words, with no edge of their own, wear it this far outside, with these corners. */
+export const BARE_OUTSET = 8;
+export const BARE_RADIUS = 14;
+
+/**
+ * Where the outline stands on an element. A card, a tile or a button has four round corners of its own: it stands on
+ * its edge, as in the app's lists. A row of a card has the card's corners or none: a breath inside it. Words with no
+ * room beside them (`pad`, the element's own padding at its sides) have no edge at all: a little outside them, never
+ * past the screen's.
+ */
+export function ringOf(p: { shown: Box; corners: readonly [number, number, number, number]; pad: number; view: { width: number } }): Ring {
+  const { shown, corners, pad, view } = p;
+  if (corners[0] > 0 && corners.every((c) => Math.abs(c - corners[0]) < 0.5)) return { box: shown, radius: corners[0] };
+  if (pad >= BARE_OUTSET) {
+    return {
+      box: { top: shown.top + ROW_INSET, left: shown.left + ROW_INSET, width: Math.max(0, shown.width - 2 * ROW_INSET), height: Math.max(0, shown.height - 2 * ROW_INSET) },
+      radius: ROW_RADIUS,
+    };
+  }
+  const left = Math.max(STAGE_EDGE, shown.left - BARE_OUTSET);
+  const right = Math.min(view.width - STAGE_EDGE, shown.left + shown.width + BARE_OUTSET);
+  return { box: { top: shown.top - BARE_OUTSET, left, width: right - left, height: shown.height + 2 * BARE_OUTSET }, radius: BARE_RADIUS };
+}
+
+/** The outline for the part of `el` on the stage, by its own corners and its own room. */
+export function ringOn(el: Element, shown: Box): Ring {
+  const style = window.getComputedStyle(el);
+  const px = (value: string) => (value.trim().endsWith("%") ? (parseFloat(value) / 100) * Math.min(shown.width, shown.height) : parseFloat(value)) || 0;
+  return ringOf({
+    shown,
+    corners: [px(style.borderTopLeftRadius), px(style.borderTopRightRadius), px(style.borderBottomRightRadius), px(style.borderBottomLeftRadius)],
+    pad: Math.min(parseFloat(style.paddingInlineStart) || 0, parseFloat(style.paddingInlineEnd) || 0),
+    view: { width: window.innerWidth },
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -241,31 +227,17 @@ export function lookVerdict(l: Looking): "wait" | "missing" {
 }
 
 // ---------------------------------------------------------------------------
-// Between two pages of the story (build 108 note 5, his word of 2026-12-06:
-// "the tour is buggy overrall and laggy").
+// Still.
 //
-// Filmed on the export at a phone's size, slowed four times: at every stop on
-// a page of its own the quiet blinked white (the browser's picture of the page
-// switch held the tour inside the page's, and the page passes through its own
-// ground), the tab bar stood over Skip, Back and Next for about 0.4 s, and the
-// light was moving while the new page did its first, heaviest work (John 1:
-// its whole chapter laid out at once, 0.23 s and again 0.13 s, the light
-// stopping and starting over it). So the tour carries its own switch: the
-// light goes out and the screen goes to the night (DIP_MS), the page changes
-// unseen under it, and the light comes up on the new thing once the page has
-// gone still (pageStill), the night lifting as it does (DIP_LIFT_MS). The
-// browser pictures nothing while the tour is on (lib/ui/routeMotion.ts,
-// TOUR_ON_ATTR).
+// The page moves, and the outline comes, only once the page has gone still: a
+// move made while a page is still laying itself out stops and starts (John 1,
+// its whole chapter laid out at once, filmed for build 108 note 5).
 
-/** The screen going to the night before the page changes under it, the light going out with it. */
-export const DIP_MS = 200;
-/** The night lifting off the new page as the light comes up on its new thing. */
-export const DIP_LIFT_MS = 320;
 /** Frames drawn with no change to the page, in a row, before it is still. */
 export const STILL_FRAMES = 3;
 /** The longest a frame may take and the page still be counted still: two frames of a phone's 60. */
 export const STILL_FRAME_MS = 34;
-/** Found this long ago, the light comes up whether or not the page has gone still. */
+/** Found this long ago, the outline comes whether or not the page has gone still. */
 export const STILL_CAP_MS = 700;
 
 export type Stillness = {
@@ -278,9 +250,8 @@ export type Stillness = {
 };
 
 /**
- * Whether a page that came under the night has gone still enough for the light to come up on it: no
- * change for a few frames and the last frame drawn in time, or found long enough ago that it should
- * come up anyway. A light that moves while its page is still laying itself out stops and starts.
+ * Whether a page has gone still enough for the outline to come: no change for a few frames and the last frame drawn in
+ * time, or found long enough ago that it should come anyway.
  */
 export function pageStill(s: Stillness): boolean {
   if (s.sinceFound >= STILL_CAP_MS) return true;
@@ -288,9 +259,9 @@ export function pageStill(s: Stillness): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// The glide: the light and the page together, on the house curve.
+// The glide: the page to the new thing, on the house curve.
 
-/** The light's move to the next stop and the page's under it, as long as the story's pages take to turn. */
+/** The page's move to a stop that stands further down it. */
 export const GLIDE_MS = 560;
 
 /** A cubic Bezier timing curve, as CSS draws one: x is time, y is progress. */
@@ -327,20 +298,6 @@ export function mixNumber(a: number, b: number, u: number): number {
   return a + (b - a) * u;
 }
 
-export function mixBox(a: Box, b: Box, u: number): Box {
-  return {
-    top: mixNumber(a.top, b.top, u),
-    left: mixNumber(a.left, b.left, u),
-    width: mixNumber(a.width, b.width, u),
-    height: mixNumber(a.height, b.height, u),
-  };
-}
-
-/** A box closed to a point at another's middle: the light gone out where it stood. */
-export function closedAt(b: Box): Box {
-  return { top: b.top + b.height / 2, left: b.left + b.width / 2, width: 0, height: 0 };
-}
-
 // ---------------------------------------------------------------------------
 // Measuring.
 
@@ -352,7 +309,7 @@ function drawn(el: Element): boolean {
   return style.visibility !== "hidden" && style.display !== "none" && parseFloat(style.opacity) > 0;
 }
 
-/** The element a stop lights, when it is on screen: the first drawn one. */
+/** The element a stop shows, when it is on screen: the first drawn one. */
 export function findTarget(target: string): HTMLElement | null {
   if (typeof document === "undefined") return null;
   const all = document.querySelectorAll<HTMLElement>(`[${TOUR_ATTR}="${CSS.escape(target)}"]`);

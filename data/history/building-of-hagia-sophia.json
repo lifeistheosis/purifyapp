@@ -1,0 +1,149 @@
+{
+  "slug": "building-of-hagia-sophia",
+  "context": [
+    {
+      "kind": "para",
+      "text": "The Great Church of Constantinople was dedicated to the Wisdom of God, in Greek Hagia Sophia, and stood beside the imperial palace at the heart of Constantine's city. Two churches had stood there before Justinian's. The first, of the fourth century, burned in the riots of 404 after St John Chrysostom was sent into exile; the second, rebuilt under Theodosius II, burned in its turn on 15 January 532, the first day of the Nika riot."
+    },
+    {
+      "kind": "para",
+      "text": "That riot, named for the cry of the crowds in the Hippodrome, Nika, Conquer, came close to driving Justinian from his throne, and left the centre of the city in ashes. Procopius of Caesarea, who lived through it and wrote the history of the emperor's buildings, saw the burning of the church as part of God's providence:"
+    },
+    {
+      "kind": "blockquote",
+      "text": "God permitted them to effect this crime, knowing how great the beauty of this church would be when restored.",
+      "source": "Procopius, The Buildings of Justinian, Book I, Chapter 1, in W. R. Lethaby and H. Swainson, The Church of Sancta Sophia, Constantinople (London, 1894), after the translation of Aubrey Stewart"
+    }
+  ],
+  "narrative": [
+    {
+      "kind": "para",
+      "text": "Justinian did not rebuild the old basilica. On 23 February 532, little more than a month after the fire, work began on a church of a kind no one had raised before: a vast square hall roofed by a dome on four great arches, with half-domes opening east and west. The emperor gave it to two men who were geometers as much as builders, Anthemius of Tralles and Isidore of Miletus. Workmen were gathered from every land, and marble and columns were brought from across the empire."
+    },
+    {
+      "kind": "para",
+      "text": "Procopius describes the dome as seeming to hang over the church rather than rest on it, and he tells of the moments when the building nearly failed: piers that cracked under the weight of the eastern arch before it was closed, and columns that shed flakes of stone under the northern and southern arches, until the emperor had the work above them taken down and raised again once the mortar had dried. Of what a worshipper felt inside, he writes:"
+    },
+    {
+      "kind": "blockquote",
+      "text": "Whoever enters there to worship perceives at once that it is not by any human strength or skill, but by the favour of God, that this work has been perfected; the mind rises sublime to commune with God, feeling that He cannot be far off, but must especially love to dwell in the place which He has chosen",
+      "source": "Procopius, The Buildings of Justinian, Book I, Chapter 1, in W. R. Lethaby and H. Swainson, The Church of Sancta Sophia, Constantinople (London, 1894), after the translation of Aubrey Stewart"
+    },
+    {
+      "kind": "para",
+      "text": "The church was built in under six years. It was solemnly dedicated on 26 December 537, in the eleventh year of Justinian's reign, with Patriarch Menas presiding. The historian Evagrius, writing later in the same century, called it a work without equal:"
+    },
+    {
+      "kind": "blockquote",
+      "text": "a vast and incomparable work, such as has never been before recorded, namely the largest edifice of the Church, a noble and surpassing structure, beyond the power of words to describe.",
+      "source": "Evagrius Scholasticus, Ecclesiastical History, Book IV, Chapter 31, tr. E. Walford (London, 1846)"
+    },
+    {
+      "kind": "para",
+      "text": "On 7 May 558 earthquakes brought down the eastern part of the dome, crushing the holy table, the ciborium and the ambo. Isidore the Younger, nephew of the first Isidore, raised a new dome higher than the old, and the church was consecrated again on 24 December 562 by Patriarch Eutychius. For that day the court poet Paul the Silentiary wrote a description of the church in verse, which ends on its lamps seen far out at sea at night."
+    }
+  ],
+  "chronology": [
+    {
+      "date": "15 January 532",
+      "text": "The second church of Hagia Sophia burns on the first day of the Nika riot."
+    },
+    {
+      "date": "23 February 532",
+      "text": "Work begins on Justinian's church under Anthemius of Tralles and Isidore of Miletus.",
+      "pivotal": true
+    },
+    {
+      "date": "26 December 537",
+      "text": "The church is solemnly dedicated, with Patriarch Menas.",
+      "pivotal": true
+    },
+    {
+      "date": "7 May 558",
+      "text": "Earthquakes bring down the eastern part of the dome."
+    },
+    {
+      "date": "24 December 562",
+      "text": "The church, its dome raised higher by Isidore the Younger, is consecrated again by Patriarch Eutychius."
+    }
+  ],
+  "significance": [
+    {
+      "kind": "para",
+      "text": "For nine hundred years Hagia Sophia was the cathedral of the Patriarch of Constantinople and the church in which the emperors were crowned. Its services shaped the worship of the whole Orthodox world, and the Liturgy that is served across it today grew up there. The Church remembers its builder: St Justinian the Great is commemorated with the Empress Theodora on 14 November."
+    },
+    {
+      "kind": "para",
+      "text": "Paul the Silentiary saw the church as a light for more than the eye:"
+    },
+    {
+      "kind": "blockquote",
+      "text": "Yet not only does it guide the merchant at night, like the rays from the Pharos on the coast of Africa, but it also shows the way to the living God.",
+      "source": "Paul the Silentiary, Description of the Church of St Sophia, in W. R. Lethaby and H. Swainson, The Church of Sancta Sophia, Constantinople (London, 1894)"
+    }
+  ],
+  "consequences": [
+    {
+      "kind": "para",
+      "text": "Hagia Sophia's history runs through the rest of this timeline. The legates of Rome laid their bull of excommunication on its altar in 1054; the crusaders sacked it in 1204; the last Liturgy was served in it on the night before Constantinople fell in 1453, and it was made a mosque. Its dome on a square became the pattern of churches from the Balkans to Russia."
+    }
+  ],
+  "uncertainty": "The building and its dates rest on contemporary witnesses: Procopius, who wrote his Buildings within twenty years of the dedication and describes the church as first built, before the dome fell in 558; Marcellinus Comes and the Paschal Chronicle for the dates; Evagrius; and Paul the Silentiary for the church as rebuilt. Some later chronicles give 27 December 537 for the dedication, and the later Byzantine accounts that it took seventeen years to build are contradicted by Theophanes and the rest. The words often put in Justinian's mouth at the dedication, \"Solomon, I have surpassed thee\", come from a much later legend and are not given here.",
+  "people": [
+    {
+      "name": "St Justinian the Great",
+      "saint": "justinian-the-great",
+      "role": "Emperor from 527 to 565, who rebuilt the church after the Nika riot and, by Procopius's account, took part in its building himself."
+    },
+    {
+      "name": "St Theodora",
+      "saint": "theodora-the-empress",
+      "role": "Empress and Justinian's wife, who by the historians' account held him to his throne in the Nika riot; she died in 548."
+    },
+    {
+      "name": "Anthemius of Tralles",
+      "role": "Geometer and architect, who with Isidore designed the church and prepared its models."
+    },
+    {
+      "name": "Isidore of Miletus",
+      "role": "Architect with Anthemius; his nephew Isidore the Younger raised the second, higher dome after 558."
+    },
+    {
+      "name": "St Menas of Constantinople",
+      "saint": "menas-of-constantinople",
+      "role": "Patriarch of Constantinople from 536 to 552, who presided at the dedication in 537."
+    },
+    {
+      "name": "St Eutychius of Constantinople",
+      "saint": "eutychius-of-constantinople",
+      "role": "Patriarch who consecrated the church again in 562 after its dome was rebuilt."
+    },
+    {
+      "name": "Procopius of Caesarea",
+      "role": "Historian of Justinian's reign, whose Buildings gives the first full description of the church."
+    },
+    {
+      "name": "Paul the Silentiary",
+      "role": "Court poet, whose verse description of the church was written for its second consecration in 562."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Procopius, The Buildings of Justinian, Book I, Chapter 1, and Paul the Silentiary, Description of the Church of St Sophia, both in W. R. Lethaby and H. Swainson, The Church of Sancta Sophia, Constantinople: A Study of Byzantine Building (London, 1894), chapters II and III",
+      "kind": "primary",
+      "url": "https://archive.org/details/gri_33125001110812",
+      "note": "The burning and rebuilding, the architects, the dome, the cracked piers and arches, the worshipper's impression, and the lamps at night; with the authors' chapter on the dates of 532, 537, 558 and 562 from Marcellinus Comes, the Paschal Chronicle and Theophanes. Their Procopius follows Aubrey Stewart's translation for the Palestine Pilgrims' Text Society (1886). Quoted verbatim."
+    },
+    {
+      "label": "Evagrius Scholasticus, Ecclesiastical History, Book IV, Chapter 31, tr. E. Walford (London, 1846)",
+      "kind": "primary",
+      "url": "https://www.tertullian.org/fathers/evagrius_4_book4.htm",
+      "note": "The church described by a writer of the later sixth century, with its measurements. Quoted verbatim."
+    }
+  ],
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2026-12-18",
+    "basis": "Rests on Procopius and Paul the Silentiary in Lethaby and Swainson's English of 1894, read from the archive.org scan's text, and on Evagrius in Walford's translation of 1846, each quoted verbatim. The dates follow Lethaby and Swainson's reading of the chronicles. The rest is our paraphrase."
+  }
+}

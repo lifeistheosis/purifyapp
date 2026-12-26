@@ -40,6 +40,12 @@ let answer: boolean | null = null;
 let asking = false;
 /** The server could not be reached for the answer: "not yes" for every door, and said as itself on a campaign's own page. */
 let unreached = false;
+/**
+ * The last ask had no answer at all: the request itself failed, which is no connection, and not a server that answered
+ * with a failure. The card that says the server was not reached says "No signal" at each Try again only then
+ * (components/campaigns/CampaignsClosed.tsx; Gate 2.1-1, finding 1).
+ */
+let unanswered = false;
 /** Whether the return of a signal is already being waited for, so it is waited for once. */
 let listening = false;
 /** The server has answered once in this page load: a page switch is held for the first answer alone (holdForCampaignsDoor). */
@@ -83,7 +89,7 @@ function ask(again = false): void {
   void apiFetch("/api/campaigns/open")
     .then(async (res) => {
       // A no is an answer (404 while campaigns are closed for this reader). A server that fails gave none.
-      if (!res.ok) return { open: false, on: new Set<CampaignPart>(), missed: res.status >= 500 };
+      if (!res.ok) return { open: false, on: new Set<CampaignPart>(), missed: res.status >= 500, silent: false };
       let told: unknown = null;
       try {
         told = ((await res.json()) as { parts?: unknown }).parts;
@@ -92,13 +98,14 @@ function ask(again = false): void {
       }
       const said = (told && typeof told === "object" ? told : {}) as Record<string, unknown>;
       // Only a part this build knows and has, and only a plain yes.
-      return { open: true, on: new Set(CAMPAIGN_PART_NAMES.filter((p) => said[p] === true && partInThisBuild(p))), missed: false };
+      return { open: true, on: new Set(CAMPAIGN_PART_NAMES.filter((p) => said[p] === true && partInThisBuild(p))), missed: false, silent: false };
     })
-    .catch(() => ({ open: false, on: new Set<CampaignPart>(), missed: true }))
-    .then(({ open, on, missed }) => {
+    .catch(() => ({ open: false, on: new Set<CampaignPart>(), missed: true, silent: true }))
+    .then(({ open, on, missed, silent }) => {
       answer = open;
       partsOn = on;
       unreached = missed;
+      unanswered = silent;
       heard = true;
       // A server that was not reached said nothing to keep.
       if (!missed) keepAnswer(open);
@@ -228,6 +235,16 @@ export function useCampaignsAnswer(): boolean | null {
   return useSyncExternalStore(subscribe, campaignsInBuild() ? readAnswer : closedAnswer, campaignsInBuild() ? unasked : closedAnswer);
 }
 
+/** Whether the last ask had no answer at all (no connection). Exported for the test that holds it. */
+export function campaignsUnansweredNow(): boolean {
+  return campaignsInBuild() && unanswered;
+}
+
+/** The same, for the card that says the server was not reached: "No signal" at each Try again only for a lost signal. */
+export function useCampaignsUnanswered(): boolean {
+  return useSyncExternalStore(subscribe, campaignsUnansweredNow, never);
+}
+
 /** What a campaign's own page is to draw: the campaign, a wait, that campaigns are not open, or that the server was not reached. */
 export type CampaignsDoor = "asking" | "open" | "closed" | "unreached";
 
@@ -316,6 +333,7 @@ export function __forgetCampaignsOpen(): void {
   answer = null;
   asking = false;
   unreached = false;
+  unanswered = false;
   listening = false;
   partsOn = new Set();
 }

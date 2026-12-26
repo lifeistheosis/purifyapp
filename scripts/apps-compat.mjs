@@ -63,18 +63,22 @@ export function streamedRoots(source) {
   return list ? [...list[1].matchAll(/"(\/[^"]+)"/g)].map((m) => m[1]) : [];
 }
 
-/** Every /api/ address a build's code names, with a variable part as ":p". */
+/**
+ * Every /api/ address a build's code names, with a variable part as ":p": written alone ("/api/packs"), after the site's
+ * own address in a variable (`${site}/api/packs`, as both apps ask for the packs and for the way back from a sign-in), or
+ * after it in full (in a comment too, so the full stop of a sentence is not the address's).
+ */
 export function askedApis(ref) {
   let text = "";
   try {
-    text = git(["grep", "-hoP", "[\"'`]/api/[A-Za-z0-9_/.\\-]+(\\$\\{[^}]*\\}[A-Za-z0-9_/.\\-]*)*", ref, "--", "components", "lib", "app", ":!app/api", ":!**/__tests__/**"]);
+    text = git(["grep", "-hoP", "(?:[\"'`}]|purifyapp\\.net)/api/[A-Za-z0-9_/.\\-]+(\\$\\{[^}]*\\}[A-Za-z0-9_/.\\-]*)*", ref, "--", "components", "lib", "app", ":!app/api", ":!**/__tests__/**"]);
   } catch {
     return [];
   }
   const asked = new Set();
   for (const raw of text.split("\n")) {
-    const a = raw.replace(/^["'`]/, "").replace(/\$\{[^}]*\}/g, ":p").replace(/\/+$/, "");
-    if (a && a !== "/api/..." && a !== "/api") asked.add(a);
+    const a = raw.replace(/^(?:["'`}]|purifyapp\.net)/, "").replace(/\$\{[^}]*\}/g, ":p").replace(/[/.]+$/, "");
+    if (a && a !== "/api") asked.add(a);
   }
   return [...asked].sort();
 }

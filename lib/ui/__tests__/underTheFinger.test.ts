@@ -75,7 +75,6 @@ describe("what is over the saints' filters", () => {
     expect(src).toMatch(/\{todays \? null : featured\.map\(\(s\) => \(\s*<div key=\{s\.slug\} className="mt-10">\s*<FeaturedSaintCard saint=\{s\} \/>/);
     expect(src).not.toMatch(/!isFiltering &&\s*featured\.map/);
     expect(src).not.toMatch(/isFiltering[^\n]*todays \?/);
-    expect(src).not.toMatch(/!isFiltering &&\s*featured\.map/);
     // A saint it shows is still found in the list where the filter is hers.
     expect(src).toContain("const pool = isFiltering ? saints : rest;");
   });

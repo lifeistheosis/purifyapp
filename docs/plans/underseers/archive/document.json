@@ -1,0 +1,16 @@
+{"id": "v21", "name": "2.1", "was": "2.0", "order": 21, "sizes": {"phone": [1236, 2538], "pc": [2880, 1800]},
+  "items": [
+    {"id": "discover", "name": "Discover", "say": "A picture for every section.", "phone": ["ba-discover-phone-v20", "ba-discover-phone-v21"], "pc": ["ba-discover-pc-v20", "ba-discover-pc-v21"], "half": ["phone", "pc"]},
+    {"id": "calendar", "name": "Calendar", "say": "Redrawn, with a picture by each reading.", "phone": ["ba-calendar-phone-v20", "ba-calendar-phone-v21"], "pc": ["ba-calendar-pc-v20", "ba-calendar-pc-v21"], "half": ["pc"]},
+    {"id": "chants", "name": "Chants", "say": "In shelves, and by language.", "phone": ["ba-chants-phone-v20", "ba-chants-phone-v21"], "pc": ["ba-chants-pc-v20", "ba-chants-pc-v21"]},
+    {"id": "chant", "name": "A chant", "say": "One bar to play, and more of the words.", "phone": ["ba-chant-phone-v20", "ba-chant-phone-v21"], "pc": ["ba-chant-pc-v20", "ba-chant-pc-v21"]},
+    {"id": "feelings", "name": "How you feel", "say": "An icon first, and a face by each verse.", "phone": ["ba-feelings-phone-v20", "ba-feelings-phone-v21"], "pc": ["ba-feelings-pc-v20", "ba-feelings-pc-v21"]},
+    {"id": "prayers", "name": "Prayers", "say": "One to begin, then every way to pray.", "phone": ["ba-prayers-phone-v20", "ba-prayers-phone-v21"], "half": ["phone"]},
+    {"id": "english", "name": "Modern English", "say": "The prayers in today's words.", "phone": ["ba-english-phone-v20", "ba-english-phone-v21"], "pc": ["ba-english-pc-v20", "ba-english-pc-v21"]},
+    {"id": "bell", "name": "The bell", "say": "One list, day by day.", "phone": ["ba-bell-phone-v20", "ba-bell-phone-v21"]},
+    {"id": "store", "name": "The store", "say": "Larger pictures, easier to read.", "phone": ["ba-store-phone-v20", "ba-store-phone-v21"], "pc": ["ba-store-pc-v20", "ba-store-pc-v21"], "half": ["phone", "pc"]},
+    {"id": "news", "name": "What's new", "say": "Shorter, and all on one list.", "phone": ["ba-news-phone-v20", "ba-news-phone-v21"]},
+    {"id": "rope", "name": "Prayer rope", "say": "A knot for every Jesus Prayer.", "phone": ["", "ba-rope-phone-v21"], "pc": ["", "ba-rope-pc-v21"]},
+    {"id": "church", "name": "Your Church", "say": "The day's readings, as your Church reads them.", "phone": ["", "ba-church-phone-v21"], "pc": ["", "ba-church-pc-v21"]},
+    {"id": "sunday", "name": "Invite a friend", "say": "A card to send: Come with me on Sunday.", "phone": ["", "ba-sunday-phone-v21"], "pc": ["", "ba-sunday-pc-v21"]}
+  ]}

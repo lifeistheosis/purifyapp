@@ -190,7 +190,10 @@ export function EventJourney({ journey, pictures = [] }: { journey: JourneyData;
     // in the room beside it at every computer's width.
     <div
       data-journey=""
-      className="relative -mx-5 mt-5 [--board-h:calc(100svh-var(--history-sticky-top))] md:-mx-8 lg:mx-[calc((100%-100vw)/4+1.5rem)] lg:[--board-h:calc(100svh-var(--history-sticky-top)-2rem)]"
+      // --board-foot is 0 on the website; in the apps it is the room the tab bar and the mini player
+      // take at the screen's foot (app/globals.css), so the board, and the words card at its foot,
+      // stop above them (2.1).
+      className="relative -mx-5 mt-5 [--board-h:calc(100svh-var(--history-sticky-top)-var(--board-foot,0px))] md:-mx-8 lg:mx-[calc((100%-100vw)/4+1.5rem)] lg:[--board-h:calc(100svh-var(--history-sticky-top)-2rem-var(--board-foot,0px))]"
     >
       <JourneyStage
         journey={journey}
@@ -549,6 +552,7 @@ function JourneyStage({
     <div
       ref={box}
       data-thread-map=""
+      data-under-bar=""
       data-journey-stage=""
       data-relief={relief ? "" : undefined}
       className={cn(
@@ -775,7 +779,7 @@ function JourneyStage({
         ref={card}
         aria-hidden
         data-journey-card=""
-        className="pointer-events-none absolute inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] grid lg:bottom-5 lg:start-5 lg:end-auto lg:w-[26rem]"
+        className="pointer-events-none absolute inset-x-3 bottom-[calc(0.75rem+var(--board-card-inset,env(safe-area-inset-bottom,0px)))] grid lg:bottom-5 lg:start-5 lg:end-auto lg:w-[26rem]"
       >
         {journey.steps.map((s, i) => (
           <div
@@ -994,6 +998,9 @@ function StagePlate({
     };
     const map = new Image();
     map.decoding = "async";
+    // In the apps the map is the website's (lib/history/media.ts), and WebGL takes a picture
+    // from another address only when it came as one it may read: the website says it may.
+    map.crossOrigin = "anonymous";
     const build = () => {
       if (!live || scene) return;
       const k = Math.min(2, window.devicePixelRatio || 1);
@@ -1041,6 +1048,10 @@ function StagePlate({
           {picture.avif ? <source type="image/avif" srcSet={picture.avif} /> : null}
           <img
             ref={img}
+            // The scene draws this picture with WebGL (./depthScene.ts); in the apps it is the
+            // website's, which WebGL reads only when it came as shared, as the website allows.
+            // Before its address, so it is asked for once, already as shared.
+            crossOrigin={depth ? "anonymous" : undefined}
             src={picture.src}
             alt={picture.alt}
             width={picture.width}
@@ -1067,7 +1078,7 @@ function StagePlate({
           />
         ) : null}
       </span>
-      <figcaption lang="en" dir="ltr" className="px-1 pb-0.5 pt-1.5 font-sans text-[11px] leading-snug text-paper/65">
+      <figcaption lang="en" dir="ltr" className="px-1 pb-0.5 pt-1.5 font-sans text-[13px] leading-snug text-paper/65">
         {creditByline(picture.credit)}
       </figcaption>
     </figure>

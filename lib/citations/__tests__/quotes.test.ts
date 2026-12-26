@@ -570,11 +570,14 @@ describe("a Father, or a council, in a study of Theology or Apologetics", () => 
       return out;
     };
     // 63 to 116 in the library on 2026-12-05: the ten studies of 2.0 (docs/plans/v2.0/study-content.md).
-    expect(kinds("theology")).toEqual({ work: 116, council: 9, untraced: 42, page: 64 });
+    // 2.1, 2026-12-18: the canon of Scripture, 3 in the library and 12 from works the app does not
+    // carry, each named by its edition and place and read word for word on its page at ccel.org.
+    expect(kinds("theology")).toEqual({ work: 119, council: 9, untraced: 42, page: 64, text: 12 });
     // 9 to 15 in the library on 2026-11-10: the three passages each on deism and on sola scriptura (call 19).
     // 5 to 7 from an edition's page on 2026-11-11: St Irenaeus and St Vincent of Lerins, works the library does not carry (call 25).
     // 2.0, 2026-12-05: the ten new answers, 34 in the library and St Irenaeus from his edition's page.
-    expect(kinds("apologetics")).toEqual({ work: 49, page: 8 });
+    // 2.1, 2026-12-18: the short answer on the canon (three in the library) left for the full study in Doctrine.
+    expect(kinds("apologetics")).toEqual({ work: 46, page: 8 });
     for (const { where, q } of entries("theology")) if (q.cite?.kind === "untraced") expect(q.cite.searched.length, where).toBeGreaterThan(40);
   });
 
@@ -605,7 +608,9 @@ describe("a Father, or a council, in a study of Theology or Apologetics", () => 
   it("quotes a council from its own document where the app carries it, and opens the council that exists", () => {
     const councils = studies("theology").flatMap(({ f, j }) => (j.councils ?? []).map((c, i) => ({ where: `${f} council ${i}`, c })));
     // 16 to 23 on 2026-12-05: the councils the ten studies of 2.0 quote, each from its own document.
-    expect(councils.length).toBe(23);
+    // 23 to 29 on 2026-12-18: the canon of Scripture's six, five from the councils' own documents and
+    // the Apostolic Canons from their edition (NPNF II 14), which the app does not carry.
+    expect(councils.length).toBe(29);
     for (const { where, c } of councils) {
       expect(c.cite, where).toBeTruthy();
       expect(check(c.text, c.cite!), where).toBeNull();
@@ -618,7 +623,8 @@ describe("a Father, or a council, in a study of Theology or Apologetics", () => 
     // once the app carried them, the sentence against Nestorius and the Sixth Council's on Honorius;
     // and the Theotokos study adds Cyril's first Anathematism, the Formula of Reunion and Chalcedon.
     // 2.0, 2026-12-05: the ten new studies add seven, each from the council's own document.
-    expect(councils.filter(({ c }) => c.cite?.kind === "council").length).toBe(17);
+    expect(councils.filter(({ c }) => c.cite?.kind === "council").length).toBe(22);
+    expect(councils.filter(({ c }) => c.cite?.kind === "text").length).toBe(1);
     expect(councils.filter(({ c }) => c.cite?.kind === "inexact").length).toBe(0);
     expect(councils.filter(({ c }) => c.cite?.kind === "untraced").length).toBe(6);
   });

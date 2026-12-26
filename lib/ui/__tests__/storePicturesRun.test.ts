@@ -68,7 +68,10 @@ describe("b. the commentary sheet in Arabic", () => {
   it("pulls Continue reading and the verse's count to the start and end, never left or right", () => {
     const sheet = read("components/bible/MobileCommentarySheet.tsx");
     expect(sheet).toContain('className="-ms-1 mt-1 inline-flex min-h-11 items-center gap-1.5');
-    expect(sheet).toContain('<span className="ms-2 rounded-full bg-paper/10');
+    // The count stands after the verse in a row with a gap, which follows the reading direction (2.1: it was
+    // `ms-2` inside the verse's name, where it read as "John 1:127"; lib/bible/__tests__/commentaryCount.test.ts).
+    expect(sheet).toContain('<p className="mt-0.5 flex min-w-0 items-center gap-2">');
+    expect(sheet).toContain('<span data-commentary-count="" className="shrink-0 rounded-full bg-paper/10');
     expect(sheet).not.toMatch(/className="[^"]*(?:^|\s)-?m[lr]-[\d[]/m);
   });
 });

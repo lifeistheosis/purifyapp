@@ -28,6 +28,8 @@ export type ModernOverlay = {
   basis: string;
   /** What a reader sees under Sources: our modern English, and the traditional text's own source. */
   source: string;
+  /** The rule's About, where it said the words are the printing's own: over these it no longer does. */
+  intro?: string;
   review: ModernReview;
   /** By prayer id: only the fields that change. */
   prayers: Record<string, ModernPrayer>;
@@ -74,12 +76,13 @@ export function modernFileFor(ruleId: string): string | undefined {
  * The rule with its overlay laid over it: each prayer's changed fields taken
  * from the overlay, everything else (its id, its place, its cross marks, its
  * audio) kept, and the rule's source line our own, which names the
- * traditional text's.
+ * traditional text's. About follows where it speaks of whose words these are.
  */
 export function applyModern(rule: Rule, overlay: ModernOverlay): Rule {
   return {
     ...rule,
     source: overlay.source,
+    ...(overlay.intro ? { intro: overlay.intro } : {}),
     prayers: rule.prayers.map((p) => {
       const o = overlay.prayers[p.id];
       return o ? { ...p, ...o } : p;

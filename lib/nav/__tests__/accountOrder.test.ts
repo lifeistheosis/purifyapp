@@ -112,7 +112,7 @@ describe("a chapter on a computer", () => {
     // Pictured, the two folds cross-faded and took 0.6s; from 2026-12-05 they glide where they stand
     // (lib/ui/__tests__/foldGlide.test.ts), which Gate 20's motion walk asked of the fold the 11-29 fix had made.
     const screen = code("components/bible/ChapterScreen.tsx");
-    expect(screen).toContain('<details className="page-open-after group/intro mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]" data-fold-glide="">');
+    expect(screen).toContain('<details className="page-open-after group/intro mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]" data-fold-glide="" data-before-you-read="">');
     expect(screen).toContain('<details className="group/about border-t border-paper/[0.08]" data-fold-glide="">');
   });
 

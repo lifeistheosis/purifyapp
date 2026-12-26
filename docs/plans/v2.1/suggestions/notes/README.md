@@ -1,0 +1,25 @@
+# His notes, drawn for his yes
+
+His notes of December 2026 that belong to the whole app, in the order the overseer set (`docs/plans/his-notes/all-in-2026-12-25.md`, "To draw or prepare now"). A drawing is not a build: no code here is on the branch as app code, and nothing is built before his yes and before 2.1's final build is cut.
+
+| Note | Folder | Stands at |
+|---|---|---|
+| 15, the front page | `15-front-page/` | one great picture, his church in the mist, drawn 2026-12-26: on his page, waits on his yes. The four designs before it are in `kept/` |
+| 26, a new reader's first steps | `26-first-steps/` | yes, 2026-12-26, its light taken out since: to build after December 29 |
+| 31, the profile on a computer, and on a phone | `31-profile-computer/` | yes to both, 2026-12-26: to build after December 29 |
+| 49, Pray Together | `49-pray-together/` | yes to all three, 2026-12-26, its light taken out since: to build after December 29 |
+| 54, the profile's ten pieces and their tiles | `54-profile-pieces/` | a maybe, 2026-12-26: each piece goes on his page alone, moving, and the whole pack once more at the end. To build with note 31, after it |
+| 21, looks of the player and of Today | `21-looks/` | to draw |
+| 32, "My saint is not here" | `32-saint-not-here/` | yes, 2026-12-26: to build after December 29, over note 31. Its one new column waits for his typed yes |
+
+## How a drawing is made
+
+1. **Read first:** the note's row in `all-in-2026-12-25.md`, his own words where it points, `.claude/rules/design.md`, and what stands today.
+2. **A copy to draw in**, outside the repository, so the branch never holds the change: `git worktree add --detach <folder> origin/ccr-07896cf2-bo0afd`, its own `node_modules`, and the website's dev server on a port of its own with placeholder Supabase settings. A page of the app is seen as the app sees it with the kind `app` (`shoot.mjs`). A page of a signed-in reader is seen by a made-up one (`reader.mjs`).
+3. **Change the app's own components**, and only what is proposed. A piece that no page shows on its own gets a page under `app/draft/` that hands the real component made-up rows.
+4. **Pictures:** `shoot.mjs` (780 by 1688 for a phone, 2880 by 1800 for a computer, any palette), `strip.mjs` (several phones side by side). The before is taken from the same code without the change, at the same width, so the top bar stands still.
+5. **Check:** `check.mjs` runs `checkMock` on the seven palettes a reader can wear, the words on pictures measured by their pixels. Its by-eye list is answered in the note's own README. Then by eye at 360 by 640, 390 by 844, 412 by 915, 768, 1024 and 1440 wide, in Light and in Arabic.
+6. **Save** in the note's folder: `README.md` (what, why, what each choice does for the reader, the risk), `held.patch`, the pictures, and any script of its own.
+7. **On his page**, as one ask (`docs/plans/underseers/README.md`, "How an ask carries them").
+
+Readers, names and numbers in a drawing are made up: the repository is public.

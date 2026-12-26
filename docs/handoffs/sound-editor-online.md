@@ -67,3 +67,28 @@ Plain words; no em dashes; phone first; no side stripes, sparkle stars or light 
 ## Report
 
 To the arbiter with `send_message` to `session_01VuYTwc1qekL8Gg5GoJmqaf` if you have that tool. If not, write the report to a file in purify-ads and say so in your chat; the arbiter reads your chat. First report: what you found in step 0 (paths, how the two modes work today), then the plan.
+
+## Added 2026-12-17 by the autoposter's chat, at his word: the editor's Settings
+
+His words, with a picture of the editor: "allow 1080p/720p/480p 30/60 fps preview so a quality and fps button for
+previews", "allow a input and output also for the tab (in settings) and allow a settings button in the editor", then
+"Build it" to its drawing. A gear beside the menu's button opens one window (`tools/ssm-local/editor-set.js`):
+Preview, Sound (Input, Output) and Recording. The recorder's microphone window is now its Sound and Recording parts
+(`editor-rec.js` gives Settings its `mic`, `hear` and `nudge`; the phone's sheet is unchanged), and the arrow beside
+Record opens it at Sound. Quality sizes are copies made from the full film (`film-copies.mjs`): on his PC from the
+render (`server.mjs`, `/_edit/film`), on the board from its full film (`/api/editor/film`). Pull purify-ads
+`ssm-online` before changing any of these files. The record: purify-ads `tools/ssm-local/README.md`, "Settings".
+Later the same day, his picture from his PC ("fix the design on this. its not wide enough"): Windows' long device
+names pushed the Sound part past the window's edge. The window is 460 wide now, a part never grows past it, a longer
+name ends in an ellipsis, and an open list names the chosen device once (purify-ads `7d6e2c6`; the walk holds it
+with his own device names).
+
+## Added 2026-12-17 by the autoposter's chat, at his word: live captions over the picture
+
+His words: an overlay "so you don't have to re-render every time you want to put captions ... while I'm recording, it
+shows the caption ... keep that same caption style and put the caption at the bottom", then "like a scroll ... the
+previous text and ... the text that's gonna come ... caption form and it's wide ... time it good". `editor-caps.js`
+and `editor-caps.css` draw the script's lines (`editor-rec.js` `scriptLines`) on the editor's own clock (`editor.js`
+`paintHead` calls `caps.at`), three in view; the recorder leaves the Script panel shut while they show (`capsOn`);
+Settings, Preview has their switch (`ed.livecap`). Its names are `ed-livecap`: `#ed-caps` is the export's own
+Captions on/off and was left as it was. The record: purify-ads `tools/ssm-local/README.md`, "Live captions".

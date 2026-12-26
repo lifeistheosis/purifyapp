@@ -8,8 +8,7 @@
 //
 // So every `origin-left` in the app's class strings carries its right-to-left
 // counterpart on the same line. Keyed on the page's direction,
-// `[[dir=rtl]_&]:origin-right`, as the house's own tour strip is in
-// globals.css; Tailwind's `rtl:` also matches by language, which checkMock's
+// `[[dir=rtl]_&]:origin-right`; Tailwind's `rtl:` also matches by language, which checkMock's
 // turn of a page already in Arabic does not follow, but it is right for a
 // reader and is accepted. The admin panel is his own tool, in English on the
 // website, and is not read.
@@ -58,11 +57,9 @@ describe("a fill grows from the start of its line", () => {
     expect(unturned).toEqual([]);
   });
 
-  it("keys the three mended on the page's direction, as the tour strip is", () => {
+  it("keys the three mended on the page's direction", () => {
     for (const file of ["components/saints/KeepReading.tsx", "components/bible/KeepScrolling.tsx", "components/ui/ProgressBar.tsx"]) {
       expect(readFileSync(path.join(ROOT, file), "utf8"), file).toContain("origin-left [[dir=rtl]_&]:origin-right");
     }
-    const css = readFileSync(path.join(ROOT, "app/globals.css"), "utf8");
-    expect(css).toMatch(/\[dir="rtl"\] \.tour-strip > i::after \{\s*transform-origin: 100% 50%;/);
   });
 });

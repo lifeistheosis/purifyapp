@@ -12,15 +12,17 @@ Read with `node scripts/owner-report.mjs --json` (the owner digest's `daily`: re
 
 ## Day by day (read 2026-12-08, 21:51 UTC)
 
-| Day | 1.9 (from 17 Nov) readers | 1.9 new accounts | 2.0 (from 7 Dec) readers | 2.0 new accounts |
-|---|---|---|---|---|
-| 1 | 792 | 27 | 753 | 13 |
-| 2 | 709 | 29 | (8 Dec, still running) | |
-| 3 | 667 | 17 | | |
-| 4 | 704 | 25 | | |
-| 5 | 681 | 16 | | |
-| 6 | 772 | 23 | | |
-| 7 | 703 | 15 | | |
-| **Week** | **5,028** | **152** | | |
+| Day | 1.9 (from 17 Nov) readers | 2.0 (from 7 Dec) readers |
+|---|---|---|
+| 1 | 792 | 753 |
+| 2 | 709 | (8 Dec, still running) |
+| 3 | 667 |  |
+| 4 | 704 |  |
+| 5 | 681 |  |
+| 6 | 772 |  |
+| 7 | 703 |  |
+| **Week** | **5,028** |  |
+
+New accounts a day went to him in the chat. They came out of this file on 2026-12-26: the repository is public.
 
 Day 1 of 2.0 was the day before the announcements, so the week's test is the days from 8 December. The day-7 SQL in the kit (`numbers`, Releases, step 6) reads the same week from the database on or after 15 December, with each figure beside the week before.

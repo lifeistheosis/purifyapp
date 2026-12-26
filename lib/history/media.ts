@@ -44,7 +44,7 @@ export type EventPicture = {
   credit: string;
   /** The date line of the step this picture shows, where it shows one (lib/history/events.ts, media.gallery). */
   step?: string;
-  /** How near each part of it is (bright is near), for the journey's Plus look: on the website, where DEPTH_MAPS has one. */
+  /** How near each part of it is (bright is near), for the journey's Plus look, where DEPTH_MAPS has one: the website's file, which the apps ask the website for as they ask for the picture. */
   depth?: string;
 };
 
@@ -53,7 +53,9 @@ export type EventPicture = {
  * (docs/plans/v2.0/history-journey.md): as the reader scrolls through a step,
  * its picture moves as a scene, the near parts a little more than the far.
  * scripts/history/depth_maps.py writes each one's map beside it
- * (<name>.depth.webp), in public/history/media, which the apps do not carry.
+ * (<name>.depth.webp), in public/history/media, which the apps do not carry:
+ * from 2.1 they ask the website for it, as for the picture (historyMediaSrc),
+ * under the same headers that let a page draw it (next.config.ts).
  * Paintings and photographs that show a scene in depth; a flat map and a
  * church's fresco are not here, and stay still.
  */
@@ -148,6 +150,6 @@ export function eventGallery(meta: HistoryEventMeta, native: boolean): EventPict
     alt: g.alt,
     credit: creditLine(g),
     ...(g.step ? { step: g.step } : {}),
-    ...(!native && DEPTH_MAPS.has(g.src) ? { depth: depthOf(g.src) } : {}),
+    ...(DEPTH_MAPS.has(g.src) ? { depth: historyMediaSrc(depthOf(g.src), native) } : {}),
   }));
 }

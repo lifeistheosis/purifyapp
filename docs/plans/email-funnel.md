@@ -207,8 +207,8 @@ already records acceptance, so the version is known. Missing is the send.
 | We deleted your account | deletion completed | MISSING |
 
 **Payment failed is the highest-value email on this board.** Involuntary churn
-that nobody is told about is money already won and then dropped. With lifetime
-revenue at $24.98, recovering one failed charge beats any campaign here. Build
+that nobody is told about is money already won and then dropped. With
+revenue this small, recovering one failed charge beats any campaign here. Build
 it before anything in Phase 1 or 2.
 
 **Personalized User Updates.** Two that are actually possible today:

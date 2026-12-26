@@ -1,6 +1,7 @@
 {
   "basis": "data/prayers/akathists/theotokos.json",
   "source": "Modern English by Purify, only the old forms changed. The traditional text: Isabel Florence Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (Boston: Houghton Mifflin, 1906), public domain: the Akathist's opening Kontakion, which the volume prints in the Divine Liturgy celebrated by a Bishop (Cornell University Library copy, archive.org cu31924029363128, scan page 125).",
+  "intro": "Stand if you are able: the hymn is sung standing, which is what its name means. The opening Kontakion is given here in modern English, from Isabel Hapgood's printing of 1906. The stanzas that follow it, twelve ikoi and twelve kontakia, are being set from a public-domain printing and checked line by line, and none is shown until it has been.",
   "review": {
     "status": "awaiting-clergy-review",
     "drafted": "2026-12-12",

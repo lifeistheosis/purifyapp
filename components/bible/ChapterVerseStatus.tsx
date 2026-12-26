@@ -78,13 +78,20 @@ export function ChapterVerseStatus({
     // The words from each verse to the end, read from the English of each
     // row (the Greek beside it is not counted), or from a downloaded Bible's
     // (1.9, components/bible/DownloadedChapter.tsx).
-    const wordsFrom = new Map<number, number>();
-    let sum = 0;
-    for (let i = verses.length - 1; i >= 0; i -= 1) {
-      const text = verses[i].querySelector("p[data-own-press], p[data-verse-words]")?.textContent ?? "";
-      sum += text.split(/\s+/).filter(Boolean).length;
-      wordsFrom.set(Number(verses[i].id.slice(1)), sum);
-    }
+    // Counted when the line first has a verse to say, never as the chapter opens: it was 37 ms of the opening of John 1
+    // at a phone's speed, for a line that is shut there (2.1's reoptimization, docs/plans/v2.1/smooth.md).
+    let counted: Map<number, number> | null = null;
+    const wordsFrom = () => {
+      if (counted) return counted;
+      counted = new Map<number, number>();
+      let sum = 0;
+      for (let i = verses.length - 1; i >= 0; i -= 1) {
+        const text = verses[i].querySelector("p[data-own-press], p[data-verse-words]")?.textContent ?? "";
+        sum += text.split(/\s+/).filter(Boolean).length;
+        counted.set(Number(verses[i].id.slice(1)), sum);
+      }
+      return counted;
+    };
     let open = false;
     let current = 1;
     let raf = 0;
@@ -104,7 +111,7 @@ export function ChapterVerseStatus({
         if (n && moved) {
           current = n;
           setVerse(n);
-          const words = wordsFrom.get(n) ?? 0;
+          const words = wordsFrom().get(n) ?? 0;
           // Under a minute's reading left says nothing worth a line.
           setMinutes(words >= WORDS_A_MINUTE ? Math.round(words / WORDS_A_MINUTE) : null);
         }

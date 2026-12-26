@@ -113,7 +113,7 @@ describe("in the app-wide search: each is found as its own page", () => {
 
   it("opens the journal and the Florilegium themselves, not Settings", () => {
     expect(corpus).toContain('{ id: "page-journal", ...said("journal.title", "Your journal"), href: "/journal"');
-    expect(corpus).toContain('{ id: "page-florilegium", label: "Florilegium", href: "/florilegium"');
+    expect(corpus).toContain('{ id: "page-florilegium", ...said("study.florilegium.title", "The Florilegium"), href: "/florilegium"');
     expect(corpus).not.toContain('"/settings#journal"');
   });
 });

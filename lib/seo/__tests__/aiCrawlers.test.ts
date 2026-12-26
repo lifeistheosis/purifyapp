@@ -105,3 +105,17 @@ describe("the open library", () => {
     }
   });
 });
+
+// The addresses that lead a crawler nowhere (2026-12-24, his Search Console's lists): Google had spent its visits on
+// signing in, once for every page it can send a reader back to, on the Bible's search and on the calendar's every month.
+describe("the dead ends", () => {
+  const everyone = { allow: ["/"], disallow: NEVER_CRAWLABLE };
+
+  it("are closed: signing in, a search of the Bible, the calendar at another day", () => {
+    for (const at of ["/signin", "/signin?next=%2Fsaints", "/bible?q=mercy", "/calendar?m=2027-01", "/calendar?d=2027-01-07&style=old"]) expect(isAllowed(at, everyone), at).toBe(false);
+  });
+
+  it("and the pages beside them stay open", () => {
+    for (const at of ["/", "/bible", "/bible/john/3", "/calendar", "/saints", "/shop", "/shop/icons/a-piece"]) expect(isAllowed(at, everyone), at).toBe(true);
+  });
+});

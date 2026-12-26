@@ -61,6 +61,7 @@ export function MobileHeader({
   titleKey,
   sticky = true,
   info,
+  quietPlus = false,
   streak = true,
 }: {
   title?: string;
@@ -73,6 +74,8 @@ export function MobileHeader({
    * already holds Plus, search and the bell. None on Today or You.
    */
   info?: SectionId;
+  /** The tabs for reading and prayer draw the Plus pill quiet (MobilePremiumButton; the fifty, 42). */
+  quietPlus?: boolean;
   /**
    * The streak's flame (TopBarStreak). You leaves it out: its streak row says the same, and a screen says each
    * thing once (2.1, round 12 item 1, his yes of 2026-12-20). The other tabs keep it.
@@ -157,7 +160,7 @@ export function MobileHeader({
               computer's bar: docs/plans/v2.1/topbar-revamp/). */}
           {holds ? null : (
             <span data-plus-pill="" className="inline-flex">
-              <MobilePremiumButton />
+              <MobilePremiumButton quiet={quietPlus} />
             </span>
           )}
           <SearchTrigger iconSize={24} className="text-paper/80" tour="search" />

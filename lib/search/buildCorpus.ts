@@ -61,17 +61,21 @@ function said(key: string, fallback: string): { label: string; labelKey: string 
   return { label: say(key, fallback), labelKey: key };
 }
 
-/** The fixed pages by their own names; the admin's Live names a reader's page from them first (lib/admin/pageNames.ts). */
+/**
+ * The fixed pages, each by the key its own screen names itself with, so a row and its page say the same in every language
+ * (his note 5; lib/nav/__tests__/oneName.test.ts). The admin's Live names a reader's page from them first
+ * (lib/admin/pageNames.ts).
+ */
 export const STATIC_PAGES: SearchItem[] = [
-  { id: "page-calendar", label: "The Church calendar", href: "/calendar", group: "Other" },
+  { id: "page-calendar", ...said("nav.calendar", "Calendar"), href: "/calendar", group: "Other", keywords: "church calendar feasts" },
   { id: "page-discover", ...said("nav.discover", "Discover"), href: "/discover", group: "Other" },
   { id: "page-reading", ...said("nav.reading", "Reading"), href: "/reading", group: "Other" },
   // Chants (1.7), where the Kitchen was; each chant is a row of its own below.
   { id: "page-chants", ...said("chants.title", "Chants"), href: "/chants", group: "Prayers", keywords: "chant hymn hymns music sung byzantine znamenny troparion kontakion psalm tone" },
-  { id: "page-support", label: "Support Purify", href: "/support", group: "Other", keywords: "support plus shop help" },
-  { id: "page-pricing", label: "Pricing", href: "/pricing", group: "Other", keywords: "app pass subscription free" },
-  { id: "page-whats-new", label: "What's new", href: "/whats-new", group: "Other", keywords: "release notes changelog updates" },
-  { id: "page-about", label: "About Purify", href: "/about", group: "Other" },
+  { id: "page-support", ...said("nav.supportPurify", "Support Purify"), href: "/support", group: "Other", keywords: "support plus shop" },
+  { id: "page-pricing", ...said("plus.sheet.title", "Purify Plus"), href: "/pricing", group: "Other", keywords: "pricing price app pass subscription free" },
+  { id: "page-whats-new", ...said("nav.whatsNew", "What's new"), href: "/whats-new", group: "Other", keywords: "release notes changelog updates" },
+  { id: "page-about", ...said("nav.about", "About"), href: "/about", group: "Other", keywords: "purify" },
   { id: "page-parishes", ...said("parishes.title", "Find a parish"), href: "/parishes", group: "Other", keywords: "church near me parish finder directory locator jurisdiction" },
   { id: "page-start", ...said("nav.discoverMenu.start", "Start here"), href: "/start", group: "Other", keywords: "new to orthodoxy beginner inquirer catechumen convert first steps where to begin" },
   // Your first Liturgy (1.7): the guide for an inquirer going to a first Divine Liturgy.
@@ -81,26 +85,26 @@ export const STATIC_PAGES: SearchItem[] = [
   // and settings"; before it the palette could not find the journal, a
   // reading plan, the walkthrough, the Hours or a single setting. Each is
   // named as its own screen names itself, so the row and the page agree.
-  { id: "page-prayers-today", label: "Today's prayer", href: "/prayers/today", group: "Prayers", keywords: "daily rule now pray" },
-  { id: "page-hours", label: "The Hours", href: "/prayers/hours", group: "Prayers", keywords: "first third sixth ninth hour compline horologion" },
+  { id: "page-prayers-today", ...said("notFound.todaysPrayer", "Today's prayer"), href: "/prayers/today", group: "Prayers", keywords: "daily rule now pray" },
+  { id: "page-hours", ...said("ui.theHours", "The Hours"), href: "/prayers/hours", group: "Prayers", keywords: "first third sixth ninth hour compline horologion" },
   // The akathists' list, only while there is one to list: one akathist is found as itself (below, and
   // lib/prayers/akathists.ts, AKATHISTS_HREF; his word of 2026-12-11, no page for one thing).
-  ...(AKATHISTS_HREF === "/prayers/akathists" ? [{ id: "page-akathists", label: "Akathists", href: "/prayers/akathists", group: "Prayers" as const, keywords: "akathist hymn theotokos" }] : []),
-  { id: "page-learning", label: "Learn to pray", href: "/prayers/learning", group: "Prayers", keywords: "beginner lessons how to pray new start here" },
-  { id: "page-personal", label: "Your rule: your own prayers and the names you carry", href: "/prayers/personal", group: "Prayers", keywords: "my rule own rule builder order prayers morning evening personal names living departed intentions pray for diptychs" },
+  ...(AKATHISTS_HREF === "/prayers/akathists" ? [{ id: "page-akathists", ...said("prayers.akathists", "Akathists"), href: "/prayers/akathists", group: "Prayers" as const, keywords: "akathist hymn theotokos" }] : []),
+  { id: "page-learning", ...said("ui.learnToPray", "Learn to pray"), href: "/prayers/learning", group: "Prayers", keywords: "beginner lessons how to pray new start here" },
+  { id: "page-personal", ...said("prayers.mine.title", "Your rule"), href: "/prayers/personal", group: "Prayers", keywords: "my rule own rule builder order prayers morning evening personal names living departed intentions pray for diptychs" },
   { id: "page-saints", ...said("nav.saints", "Saints"), href: "/saints", group: "Saints", keywords: "lives all the saints index" },
-  { id: "page-catechism", label: "Today's Catechism", href: "/catechism", group: "Other", keywords: "questions answers learn faith quiz" },
+  { id: "page-catechism", ...said("catechism.eyebrow", "Today's Catechism"), href: "/catechism", group: "Other", keywords: "questions answers learn faith quiz" },
   { id: "page-plans", ...said("plans.title", "Reading plans"), href: "/plans", group: "Reading", keywords: "plan schedule daily reading" },
   { id: "page-journal", ...said("journal.title", "Your journal"), href: "/journal", group: "Other", keywords: "notes diary write reflection" },
-  { id: "page-saved", label: "Your saved", href: "/saved", group: "Other", keywords: "bookmarks highlights favourites favorites saved verses" },
-  { id: "page-florilegium", label: "Florilegium", href: "/florilegium", group: "Reading", keywords: "gather collect quotes passages collection" },
-  { id: "page-fasting", label: "The Fast", href: "/fasting", group: "Other", keywords: "fasting lent wine oil fish rule" },
-  { id: "page-theology", label: "Theology", href: "/theology", group: "Topics", keywords: "doctrine teaching" },
-  { id: "page-councils", label: "The Ecumenical Councils", href: "/councils", group: "Councils & Heresies", keywords: "council canons nicaea" },
-  { id: "page-history", label: "Orthodox History", href: "/history", group: "History", keywords: "timeline church history" },
+  { id: "page-saved", ...said("study.saved.eyebrow", "Your saved"), href: "/saved", group: "Other", keywords: "bookmarks highlights favourites favorites saved verses" },
+  { id: "page-florilegium", ...said("study.florilegium.title", "The Florilegium"), href: "/florilegium", group: "Reading", keywords: "gather collect quotes passages collection" },
+  { id: "page-fasting", ...said("today.fastEyebrow", "The Fast"), href: "/fasting", group: "Other", keywords: "fasting lent wine oil fish rule" },
+  { id: "page-theology", ...said("nav.discoverMenu.theology", "Theology"), href: "/theology", group: "Topics", keywords: "doctrine teaching" },
+  { id: "page-councils", ...said("councils.eyebrow", "The Ecumenical Councils"), href: "/councils", group: "Councils & Heresies", keywords: "council canons nicaea" },
+  { id: "page-history", ...said("nav.discoverMenu.history", "Orthodox History"), href: "/history", group: "History", keywords: "timeline church history" },
   { id: "page-community", ...said("nav.community", "Community"), href: "/community", group: "Other", keywords: "chat posts prayer wall people" },
-  { id: "page-faq", label: "FAQ", href: "/faq", group: "Other", keywords: "help questions answers" },
-  { id: "page-privacy", label: "Privacy", href: "/privacy", group: "Other", keywords: "data policy" },
+  { id: "page-faq", ...said("faq.eyebrow", "FAQ"), href: "/faq", group: "Other", keywords: "help questions answers" },
+  { id: "page-privacy", ...said("privacy.eyebrow", "Privacy"), href: "/privacy", group: "Other", keywords: "data policy" },
 ];
 
 /**
@@ -135,6 +139,7 @@ const SETTINGS: SearchItem[] = [
   { id: "setting-security", ...said("account.tabs.security", "Security"), sublabel: IN_ACCOUNT, sublabelKey: "settings.account", href: "/account/security", group: "Settings", keywords: "password email sign in google apple sessions devices blocked muted" },
   { id: "setting-notifications", ...said("settings.notifications", "Notifications"), sublabel: IN_ACCOUNT, sublabelKey: "settings.account", href: "/account/notifications", group: "Settings", keywords: "push reminders prayer reminder alerts email" },
   { id: "setting-export", ...said("settings.export", "Export your library"), sublabel: IN_SETTINGS, sublabelKey: "nav.settings", href: "/account/export", group: "Settings", keywords: "download backup my data" },
+  // The journal and the Florilegium are in Settings to be chosen (build 93 note 9), so a search finds them there too.
 ];
 
 export async function buildSearchCorpus(): Promise<SearchItem[]> {
@@ -378,7 +383,7 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
   // Behind their switches: a row for a screen this build does not have
   // would open the front door instead.
   if (walkthroughsEnabled()) {
-    items.push({ id: "page-walkthroughs", label: "Walkthroughs", href: "/walkthroughs", group: "Reading", keywords: "guided reading study book" });
+    items.push({ id: "page-walkthroughs", ...said("walk.hubTitle", "Walkthroughs"), href: "/walkthroughs", group: "Reading", keywords: "guided reading study book" });
     for (const w of Object.values(WALKTHROUGHS)) {
       items.push({
         id: `walkthrough-${w.book}`,

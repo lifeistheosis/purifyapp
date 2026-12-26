@@ -116,6 +116,39 @@ export async function getWebProPackages(
   }
 }
 
+/**
+ * The plans for a visitor not signed in (2.1, the fifty, 41, his yes of
+ * 2026-12-14): /pricing led with "Sign in to continue" and showed no price.
+ * The offerings are read under an anonymous RevenueCat id, which buys nothing
+ * and writes no entitlement: the price and what it includes come first, and
+ * the sign-in is asked at the moment of buying, after which the account's own
+ * id takes the checkout over (ensureConfigured's changeUser). A shop already
+ * configured for an account reads under it.
+ */
+export async function getWebVisitorPackages(): Promise<{ plus: WebPlusPackages; pro: WebPlusPackages }> {
+  const empty: WebPlusPackages = { monthly: null, yearly: null, offering: null };
+  if (!webBillingAvailable()) return { plus: empty, pro: empty };
+  try {
+    const { Purchases, LogLevel } = await import("@revenuecat/purchases-js");
+    if (!Purchases.isConfigured()) {
+      Purchases.setLogLevel(LogLevel.Warn);
+      const visitor = Purchases.generateRevenueCatAnonymousAppUserId();
+      Purchases.configure(WEB_API_KEY, visitor);
+      configuredUser = visitor;
+    }
+    const offerings = await Purchases.getSharedInstance().getOfferings();
+    const current = offerings.current;
+    const all = offerings.all ?? {};
+    const pro = all["pro"] ?? all["purify_pro"] ?? all["default_pro"] ?? null;
+    return {
+      plus: { monthly: current?.monthly ?? null, yearly: current?.annual ?? null, offering: current ?? null },
+      pro: { monthly: pro?.monthly ?? null, yearly: pro?.annual ?? null, offering: pro ?? null },
+    };
+  } catch {
+    return { plus: empty, pro: empty };
+  }
+}
+
 /** Formatted price string for a package, straight from RevenueCat (live). */
 export function packagePrice(pkg: Package | null): string | null {
   return pkg?.webBillingProduct?.currentPrice?.formattedPrice ?? null;

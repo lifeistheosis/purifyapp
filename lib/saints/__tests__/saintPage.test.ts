@@ -145,6 +145,19 @@ describe("a saint's page", () => {
     expect(hero).toContain('className="hidden md:inline-flex native-md-hidden"');
   });
 
+  it("asks for more of his writings in the Writings, at their foot, not under his name (2.1)", () => {
+    // His yes of 2026-12-14 to the minimalist batch, 6: "move 'Ask for more writings' into the Writings tab".
+    const hero = code("components/saints/SaintHero.tsx");
+    expect(hero).not.toContain("BumpButton");
+    expect(hero).not.toContain("bump");
+    const page = code(PAGE);
+    expect(page).toContain("<LicensedWorksSection works={licensedWorks} />\n        {ask}\n      </div>");
+    // Where he has no Writings yet, the ask stands at the foot of his Life, so it is never lost.
+    expect(page).toContain('{doors.includes("writings") ? null : <div className="mt-12">{ask}</div>}');
+    expect(page.match(/<BumpButton\b/g)).toHaveLength(1);
+    expect(page).toContain("complete={effectiveSaint.complete}");
+  });
+
   it("asks with one clear pill: no triangle, no bare count, and the sheet he liked behind a drawn i", () => {
     const bump = code("components/saints/BumpButton.tsx");
     expect(bump).not.toMatch(/RequestMark|<path d="M6\.5 1\.4/);

@@ -163,7 +163,8 @@ export function BuyBar({
         // The bottom pad has to clear the home indicator on mobile web, where
         // safe-pb is inert (no tab bar out here). max() so it never drops
         // below the 12px this bar wants on a phone with no inset at all.
-        "fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-night/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur safe-pb",
+        // on-tab-bar: down to the foot as the apps' tab bar goes, and up with it (app/globals.css).
+        "fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-night/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur safe-pb on-tab-bar on-tab-bar-phone",
         "md:static md:rounded-2xl md:border md:border-paper/10 md:bg-night-soft/60 md:p-6 md:backdrop-blur-none",
       )}
     >

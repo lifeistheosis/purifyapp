@@ -109,10 +109,10 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
     // 43 webs cut a long name at its second line ("Holy Apostle and Evangelist John", "Eustratius, Auxentius,
     // Eugene, Mardarius and Orestes"); the box held two. Each box now holds the lines its name takes on the
     // narrowest phone, the middle saint's name in its share of the web, and nothing meets.
-    // 121 from 2026-12-19: St Paisios and St Arsenius of Cappadocia, joined (124 on the branch, with the stories
-    // of St Nino and Hagia Sophia).
-    // 122 from 2026-12-19: one of the archangels added that day, named in other Lives (125 on the branch).
-    expect(webs.length).toBe(122);
+    // 122 from 2026-12-18: the stories of St Nino and Hagia Sophia gave three saints a web.
+    // 124 from 2026-12-19: St Paisios and St Arsenius of Cappadocia, joined.
+    // 125 from 2026-12-19: one of the archangels added that day, named in other Lives.
+    expect(webs.length).toBe(125);
     let long = 0;
     for (const web of webs) {
       const lines = web.nodes.map((n) => nameLines(nameOf(n)));
@@ -227,7 +227,7 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
     expect(CSS).toMatch(/body::after \{[^}]*z-index: 35;/);
     expect(card).toContain("saint-web-sheet saint-web-card fixed inset-x-3 z-40");
     expect(card).toContain("saint-web-handle saint-web-pull fixed left-1/2 z-40");
-    expect(card).toContain("text-[12px] font-medium leading-4 text-paper/75");
+    expect(card).toContain("text-[13px] font-medium leading-4 text-paper/75");
   });
 
   it("draw the card's light so the line under its name reads over any saint's icon, a white one too", () => {
@@ -235,14 +235,14 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
     // over St Augustine's on St Ambrose's web, on Candlelight (the hold of 2026-11-12, export 20ef5bb3c).
     const card = fs.readFileSync(path.join(ROOT, "components/saints/web/WebCard.tsx"), "utf8");
     const opacity = Number(/\.saint-web-card-light \{[^}]*opacity: ([\d.]+);/.exec(CSS)?.[1]);
-    const share = Number(/text-\[12px\] font-medium leading-4 text-paper\/(\d+)/.exec(card)?.[1]) / 100;
+    const share = Number(/text-\[13px\] font-medium leading-4 text-paper\/(\d+)/.exec(card)?.[1]) / 100;
     expect(opacity > 0 && share > 0).toBe(true);
     // Over parchment it is not drawn, and it goes out when the card stands tall: there, at 0.16, a year at 60 read
     // 3.75:1 over St Augustine's on Candlelight.
     expect(CSS).toMatch(/html\[data-reading-mode="parchment"\] \.saint-web-card-light \{\s*display: none;/);
     expect(CSS).toMatch(/\.saint-web-card\[data-state="tall"\] \.saint-web-card-light \{\s*opacity: 0;/);
     // The tall face's fainter lines: a saint's years and a tie's heading.
-    const tallShares = [...card.matchAll(/text-\[12\.5px\] font-(?:medium|semibold)(?: leading-4)? text-paper\/(\d+)/g)].map((m) => Number(m[1]) / 100);
+    const tallShares = [...card.matchAll(/text-\[13px\] font-(?:medium|semibold)(?: leading-4)? text-paper\/(\d+)/g)].map((m) => Number(m[1]) / 100);
     expect(tallShares.length).toBeGreaterThanOrEqual(2);
     // A palette's token as the cascade gives it: the base, its mode's block, then its look's.
     const tokenOf = (name: string, mode: string | null, look: string | null): Rgb | null => {

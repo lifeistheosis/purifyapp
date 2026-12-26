@@ -1,0 +1,293 @@
+diff --git a/app/(app)/prayers/evening/page.tsx b/app/(app)/prayers/evening/page.tsx
+index 2575bbf1..bdfe3c08 100644
+--- a/app/(app)/prayers/evening/page.tsx
++++ b/app/(app)/prayers/evening/page.tsx
+@@ -16,7 +16,7 @@ export const metadata = {
+ export default async function EveningRulePage() {
+   return (
+     <>
+-      <MobileTopBar titleKey="prayers.rule.evening.title" back backFallback="/prayers" revealTitleOn="prayer-title" beforeSearch={<ChantInBar />} />
++      <MobileTopBar titleKey="prayers.rule.evening.title" back backFallback="/prayers" revealTitleOn="prayer-title" overlay beforeSearch={<ChantInBar />} />
+       <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14">
+         <RecordPrayerOpened id="evening" titleKey="today.prayNow.eveningFallback" href="/prayers/evening" />
+         <RuleInReadersLanguage rule={eveningRule as Rule} file="rules/evening.json" ruleHref="/prayers/evening" titleKey="prayers.rule.evening.title" />
+diff --git a/app/globals.css b/app/globals.css
+index 3bf6c4e6..c50562ae 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -16511,3 +16511,23 @@ html[data-art] :is(
+ :where([data-motion="full"]) .amb-tile .amb-tile-picture img {
+   transition: filter 400ms var(--ease-house);
+ }
++
++/* MOCK (Suggestions, a prayer's page): the prayer's icon, deep and soft behind the whole page.
++   Blurred far past any line, so it is a colour, never a picture behind the words; fainter on the
++   light palettes, where a dark wash would muddy the paper. */
++.prayer-wash {
++  position: fixed;
++  inset: 0;
++  z-index: 0;
++  pointer-events: none;
++  overflow: hidden;
++  opacity: 0.2;
++}
++.prayer-wash img {
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++  filter: blur(64px) saturate(1.1);
++  transform: scale(1.3);
++}
++html[data-reading-mode="parchment"] .prayer-wash { opacity: 0.08; }
+diff --git a/components/prayers/DayTimeline.tsx b/components/prayers/DayTimeline.tsx
+index 9482ea11..dedcef2e 100644
+--- a/components/prayers/DayTimeline.tsx
++++ b/components/prayers/DayTimeline.tsx
+@@ -60,7 +60,7 @@ function useNow(): { hour: string; part: DayPart } | null {
+   return now;
+ }
+ 
+-export function DayTimeline({ variant, className }: { variant: "hours" | "day"; className?: string }) {
++export function DayTimeline({ variant, className, columns = false }: { variant: "hours" | "day"; className?: string; columns?: boolean }) {
+   const { t } = useTranslate();
+   const now = useNow();
+ 
+@@ -73,7 +73,7 @@ export function DayTimeline({ variant, className }: { variant: "hours" | "day";
+ 
+   const groups = dayTimeline();
+   return (
+-    <div className={cn("space-y-7", className)}>
++    <div className={cn("space-y-7", columns && "lg:grid lg:grid-cols-5 lg:gap-x-8 lg:space-y-0", className)}>
+       {groups.map(({ part, slots }) => {
+         const lit = now?.part === part;
+         const label = `day-part-${part}`;
+@@ -83,7 +83,7 @@ export function DayTimeline({ variant, className }: { variant: "hours" | "day";
+               {t(`prayers.timeline.part.${part}`)}
+               {lit ? <span className="font-normal text-paper/65">{t("prayers.timeline.now")}</span> : null}
+             </TodayHeading>
+-            <Rows slots={slots} lit={(s) => lit && s.id === slots[0].id} quiet={!lit && now !== null} className="mt-1" />
++            <Rows slots={slots} lit={(s) => lit && s.id === slots[0].id} quiet={!lit && now !== null} compact={columns} className="mt-1" />
+           </section>
+         );
+       })}
+@@ -96,6 +96,7 @@ function Rows({
+   lit,
+   nowWord,
+   quiet = false,
++  compact = false,
+   className,
+ }: {
+   slots: TimelineSlot[];
+@@ -104,6 +105,8 @@ function Rows({
+   nowWord?: string;
+   /** A part of the day the clock is not in: a step back. */
+   quiet?: boolean;
++  /** MOCK: a computer's column: no thread, no second Begin (the hour's Begin heads the page). */
++  compact?: boolean;
+   className?: string;
+ }) {
+   const { t, locale } = useTranslate();
+@@ -119,7 +122,7 @@ function Rows({
+           slot.minutes ? t("today.minRead", { count: slot.minutes }) : null,
+         ].filter(Boolean);
+         return (
+-          <li key={slot.id} className="relative ps-7">
++          <li key={slot.id} className={cn("relative ps-7", compact && "lg:ps-0")}>
+             {/* The line, from the mark above to the mark below. */}
+             <span
+               aria-hidden
+@@ -135,6 +138,7 @@ function Rows({
+               className={cn(
+                 "absolute start-[3px] top-[23px] size-[9px] rounded-full",
+                 on ? "bg-paper ring-4 ring-paper/15" : "bg-night ring-1 ring-inset ring-paper/40",
++                compact && "lg:hidden",
+               )}
+             />
+             <Link
+@@ -150,7 +154,7 @@ function Rows({
+               <ArtPlate id={slot.id} size="sm" />
+               <span className="flex min-w-0 flex-1 flex-col pt-1">
+                 <span className="flex flex-wrap items-baseline gap-x-2">
+-                  <span className={cn("font-serif text-lede font-semibold leading-tight", on ? "text-paper" : quiet ? "text-paper/70" : "text-paper/85")}>
++                  <span className={cn("font-serif text-lede font-semibold leading-tight", compact && "lg:text-ui", on ? "text-paper" : quiet ? "text-paper/70" : "text-paper/85")}>
+                     {t(slot.titleKey)}
+                   </span>
+                   {on && nowWord ? <span className="font-sans text-caption font-semibold text-paper/70">{nowWord}</span> : null}
+@@ -164,12 +168,12 @@ function Rows({
+                 ) : null}
+               </span>
+               {on ? (
+-                <span className="mt-1 inline-flex min-h-9 shrink-0 items-center gap-1 self-center rounded-pill bg-paper px-3.5 font-sans text-caption font-semibold text-night">
++                <span className={cn("mt-1 inline-flex min-h-9 shrink-0 items-center gap-1 self-center rounded-pill bg-paper px-3.5 font-sans text-caption font-semibold text-night", compact && "lg:hidden")}>
+                   {t("today.prayNow.begin")}
+                   <ChevronRight size={13} className="shrink-0 rtl:-scale-x-100" />
+                 </span>
+               ) : (
+-                <ChevronRight size={16} className="shrink-0 self-center text-paper/35 rtl:-scale-x-100" />
++                <ChevronRight size={16} className={cn("shrink-0 self-center text-paper/35 rtl:-scale-x-100", compact && "lg:hidden")} />
+               )}
+             </Link>
+           </li>
+diff --git a/components/prayers/PrayerRuleReader.tsx b/components/prayers/PrayerRuleReader.tsx
+index c5c21e46..4d9f1b08 100644
+--- a/components/prayers/PrayerRuleReader.tsx
++++ b/components/prayers/PrayerRuleReader.tsx
+@@ -333,7 +333,7 @@ export function PrayerRuleReader({
+       {/* The light behind the prayer: the palette's own soft pool, or nothing
+           (service/PrayerLight.tsx; globals.css, .prayer-light). The icon
+           itself heads the page. */}
+-      <PrayerLight />
++      <PrayerLight art={artId ?? rule.id} />
+       {/* When this prayer is today's step of a reader's first week (2.0, off for readers), its own
+           end keeps the day (the owner's yes of 2026-11-23). This draws nothing: no retention loops
+           inside prayers, so nothing of the week stands on this page (components/onboarding/DayFrame.tsx). */}
+diff --git a/components/prayers/PrayersTodayClient.tsx b/components/prayers/PrayersTodayClient.tsx
+index a13961fb..cfe6b010 100644
+--- a/components/prayers/PrayersTodayClient.tsx
++++ b/components/prayers/PrayersTodayClient.tsx
+@@ -132,22 +132,6 @@ export function PrayersTodayClient({ verse }: { verse?: ReactNode }) {
+             {/* Your name day (1.8), on that day only, as on the apps' Today. */}
+             <NameDayCard className="mt-6" />
+ 
+-            {/* The day's prayers (1.7): the daily rule and the Hours down one
+-                line, by part of the day, the part the clock is in lit. The
+-                reader keeps every route on all 366 days, including the
+-                Evening Rule at 8am. */}
+-            <section aria-labelledby="today-pray" className="mt-12">
+-              <TodayHeading id="today-pray">
+-                {t("prayers.timeline.title")}
+-              </TodayHeading>
+-              <DayTimeline variant="day" className="mt-5" />
+-              {/* Chants (1.7): the library, where the Anthem's row was. min-w-11:
+-                  the word alone was 43px wide, a pixel short of a finger's 44
+-                  (the pre-build gate's first run, gate-run-1.md). */}
+-              <Link href="/chants" className={`mt-6 inline-flex min-h-11 min-w-11 items-center ${QUIET_LINK}`}>
+-                {t("chants.title")}
+-              </Link>
+-            </section>
+           </div>
+ 
+           {/* ── The Church's column, and the reader's own thread ────────── */}
+@@ -186,6 +170,23 @@ export function PrayersTodayClient({ verse }: { verse?: ReactNode }) {
+           </div>
+         </div>
+ 
++        {/* MOCK (Suggestions, Today on a computer): the day's prayers across the whole width, by part of the day. */}
++            {/* The day's prayers (1.7): the daily rule and the Hours down one
++            line, by part of the day, the part the clock is in lit. The
++            reader keeps every route on all 366 days, including the
++            Evening Rule at 8am. */}
++        <section aria-labelledby="today-pray" className="mt-12 lg:mt-16 lg:border-t lg:border-paper/12 lg:pt-12">
++          <TodayHeading id="today-pray">
++            {t("prayers.timeline.title")}
++          </TodayHeading>
++          <DayTimeline variant="day" columns className="mt-5" />
++          {/* Chants (1.7): the library, where the Anthem's row was. min-w-11:
++              the word alone was 43px wide, a pixel short of a finger's 44
++              (the pre-build gate's first run, gate-run-1.md). */}
++          <Link href="/chants" className={`mt-6 inline-flex min-h-11 min-w-11 items-center ${QUIET_LINK}`}>
++            {t("chants.title")}
++          </Link>
++        </section>
+         {/* The prayer of the heart closes the spread. It used to be the
+             largest, and the only filled and bordered, object in the main
+             column, byte-identical on all 366 days. Same words, set small and
+diff --git a/components/prayers/TodayMasthead.tsx b/components/prayers/TodayMasthead.tsx
+index a0dc4cc8..f8d5c587 100644
+--- a/components/prayers/TodayMasthead.tsx
++++ b/components/prayers/TodayMasthead.tsx
+@@ -119,25 +119,7 @@ export function TodayMasthead({ day }: { day: ChurchDay | null }) {
+         </div>
+ 
+         <div className="min-w-0 shrink-0">
+-          {!fastApplies ? null : day ? (
+-            <Link
+-              href="/fasting"
+-              className={cn("group hit-44 inline-flex items-baseline gap-2.5", FOCUS)}
+-            >
+-              <span
+-                aria-hidden
+-                className={cn(
+-                  "inline-block h-[7px] w-[7px] -translate-y-[2px] rounded-full",
+-                  FAST_DOT[day.fast.kind],
+-                )}
+-              />
+-              <span className="font-serif text-lede text-paper transition-colors duration-200 group-hover:text-gold">
+-                {t(FAST_SHORT_KEY[day.fast.kind])}
+-              </span>
+-            </Link>
+-          ) : (
+-            <Skeleton className="h-[23px] w-[150px]" />
+-          )}
++          {/* MOCK: the fast once, in its card under The Church today. */}
+           {/* Pascha's count, under the fast (1.8): The Church today beside
+               it carried the count as a row until round 3 r3-21 put it on the
+               dateline of the apps' Today, so it stands on this page's
+diff --git a/components/prayers/service/PrayerLight.tsx b/components/prayers/service/PrayerLight.tsx
+index a0ef51b3..3dbd493d 100644
+--- a/components/prayers/service/PrayerLight.tsx
++++ b/components/prayers/service/PrayerLight.tsx
+@@ -26,14 +26,23 @@
+ 
+ import { useCandleSeason } from "@/components/reader/CandleVeil";
+ import { useCandlelightWorn } from "@/components/theme/useWornPalette";
++import { serviceArt } from "@/lib/prayers/serviceArt";
+ 
+-export function PrayerLight() {
++export function PrayerLight({ art }: { art?: string } = {}) {
++  const wash = art ? serviceArt(art).src : null;
+   // The palette worn, not the one stored: Candlelight at Vespers wears it over a reader's own.
+   useCandleSeason(useCandlelightWorn());
+   // The breath drifts a little from side to side and back, the same way in every language, so
+   // the mirror check of scripts/mock-check.mjs is told why it does not turn in Arabic.
+   return (
+     <>
++      {/* MOCK (Suggestions, a prayer's page): the prayer's own icon, deep and soft behind the whole page. */}
++      {wash ? (
++        <div aria-hidden className="prayer-wash">
++          {/* eslint-disable-next-line @next/next/no-img-element */}
++          <img src={wash} alt="" decoding="async" />
++        </div>
++      ) : null}
+       <div aria-hidden className="prayer-light" />
+       <div
+         aria-hidden
+diff --git a/components/prayers/service/ServiceHeader.tsx b/components/prayers/service/ServiceHeader.tsx
+index 621e5f35..b1d90b20 100644
+--- a/components/prayers/service/ServiceHeader.tsx
++++ b/components/prayers/service/ServiceHeader.tsx
+@@ -12,6 +12,7 @@ import { Check } from "@/components/ui/icons/Check";
+ import { Info } from "@/components/ui/icons/Info";
+ import type { Rule } from "@/lib/prayers/types";
+ import { textDir } from "@/lib/i18n/textDir";
++import { serviceArt } from "@/lib/prayers/serviceArt";
+ 
+ /** Save, drawn as Share's own round button beside it (components/ui/ShareButton.tsx, round): the two quiet marks match. */
+ const ROUND =
+@@ -85,15 +86,23 @@ export function ServiceHeader({
+ 
+   return (
+     <header className="flex flex-col items-center text-center">
+-      <ArtPlate id={artId} size="md" className="shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]" />
++      {/* MOCK (Suggestions, a prayer's page): on a phone the icon fills the head from the screen's top,
++          under the clear bar, and melts into the page, as a chant's page does (ChantPage); the name
++          stands on its foot. A computer keeps the plate. */}
++      <div className="prayer-head-picture under-topbar relative -mx-5 -mt-8 w-[calc(100%+2.5rem)] md:hidden">
++        {/* eslint-disable-next-line @next/next/no-img-element */}
++        <img src={serviceArt(artId).src} alt="" fetchPriority="high" decoding="async" className="picture-melt aspect-[4/5] max-h-[62svh] w-full object-cover object-top" />
++        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/80 to-transparent" />
++      </div>
++      <ArtPlate id={artId} size="md" className="hidden shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)] md:block" />
+       <h1
+         id={titleId}
+-        className="mt-6 text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper text-balance md:text-heading"
++        className="doctrine-shadow relative -mt-16 md:mt-6 text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper text-balance md:text-heading"
+       >
+         {title}
+       </h1>
+       {rule.subtitle ? (
+-        <p lang={contentLang} dir={textDir(contentLang)} className="mt-2 max-w-[44ch] font-serif text-detail italic leading-[1.55] text-paper/60">
++        <p lang={contentLang} dir={textDir(contentLang)} className="doctrine-shadow relative mt-2 max-w-[44ch] font-serif text-detail italic leading-[1.55] text-paper/70">
+           {rule.subtitle}
+         </p>
+       ) : null}

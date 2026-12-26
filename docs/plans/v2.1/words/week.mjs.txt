@@ -1,0 +1,24 @@
+// node week.mjs <langs> : Today's first-week card on its longest name (the non-Chalcedonian Churches), then what it says once kept: Tomorrow: <name>
+// Run from the repository, copied out as a .mjs file. A local server first (its address in PORT), and no more.
+// Pictures go to the folder OUT (looks/). Everyone here is made up, and nothing is sent anywhere.
+const REPO = process.env.REPO ?? process.cwd();
+import { createRequire } from "node:module";
+const require = createRequire(`${REPO}/package.json`); const { chromium } = require("playwright");
+const PORT = Number(process.env.PORT ?? 3124), BASE = `http://localhost:${PORT}`;
+const langs = process.argv[2].split(",");
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--hide-scrollbars"] });
+async function one(lang) {
+  const c = await b.newContext({ viewport: { width: 360, height: 700 }, colorScheme: "dark", isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36 PurifyNative" });
+  await c.addInitScript((lang) => { for (const [k, v] of Object.entries({ "purify:onboarded": "99", "purify:whatsNewSeen": "99", "purify:tour": JSON.stringify({ "2.0": "finished", "2.1": "finished" }), "purify:background": "christian", "purify:level": "inquirer", "purify:firststeps.eligible": "1", "purify:week": JSON.stringify({ at: 4, day: "2026-12-20", passed: 0 }) })) localStorage.setItem(k, v); document.cookie = "purify_locale=" + lang; localStorage.setItem("CapacitorStorage.purify_locale", lang); }, lang);
+  await c.addCookies([{ name: "purify_locale", value: lang, url: BASE }]);
+  const p = await c.newPage(); await p.goto(BASE + "/", { waitUntil: "domcontentloaded", timeout: 40000 }); await p.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+  const card = p.locator("[data-first-step]").first();
+  const seen = await card.waitFor({ timeout: 12000 }).then(() => true, () => false);
+  if (!seen) { console.log(lang, "NO CARD", await p.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))).slice(0, 700))); await c.close(); return; }
+  await p.waitForTimeout(500);
+  const cut = await card.evaluate((el) => [...el.querySelectorAll("*")].filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflow !== "visible").map((n) => n.textContent.slice(0, 60)));
+  console.log(lang, "card seen", cut.length ? "CUT " + JSON.stringify(cut) : "nothing cut", "|", (await card.innerText()).replace(/\n+/g, " / "));
+  await p.screenshot({ path: `${process.env.OUT ?? "looks"}/m-week-${lang}.png` }); await c.close();
+}
+for (let i = 0; i < langs.length; i += 4) await Promise.all(langs.slice(i, i + 4).map((l) => one(l).catch((e) => console.log(l, "NOT SEEN", String(e).split("\n")[0].slice(0, 160)))));
+await b.close();

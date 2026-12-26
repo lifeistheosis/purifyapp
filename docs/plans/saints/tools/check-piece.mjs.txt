@@ -1,0 +1,70 @@
+// The shape of a saint's piece (writers.md), before it is put in. Copy it as .mjs, then:
+// CODE=<the code folder> node --experimental-strip-types check-piece.mjs <file.json> ...
+import fs from "node:fs";
+import path from "node:path";
+const W = process.env.CODE ?? process.cwd();
+const load = async (p) => import(path.join(W, p));
+const { SAINTS } = await load("lib/saints/saints.ts");
+const { SAINT_GROUPS } = await load("lib/saints/groups.ts");
+const calendar = JSON.parse(fs.readFileSync(path.join(W, "data/calendar/daily-saints.json"), "utf8"));
+const topics = new Set(SAINTS.flatMap((s) => s.works.flatMap((w) => w.topics)));
+const slugs = new Set(SAINTS.map((s) => s.slug));
+const groupIds = new Set(SAINT_GROUPS.map((g) => g.id));
+const events = fs.readFileSync(path.join(W, "lib/history/events.ts"), "utf8");
+const words = (s) => s.split(/\s+/).filter(Boolean).length;
+const MOVABLE = new Set(["Second Sunday of Great Lent", "Fourth Sunday of Great Lent", "Fifth Sunday of Great Lent", "Antipascha (Thomas Sunday)", "Third Sunday of Pascha"]);
+const DAY = /^(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}$/;
+let bad = 0;
+for (const file of process.argv.slice(2)) {
+  const say = (m) => { bad++; console.log(`${path.basename(file)}: ${m}`); };
+  let p;
+  try { p = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { say(`not JSON: ${e.message}`); continue; }
+  const r = p.registry ?? {};
+  for (const k of ["slug", "name", "epithet", "reposed", "feastDays", "pronoun", "shortBio", "entrySource", "life", "works"]) if (r[k] === undefined) say(`registry.${k} is missing`);
+  if (path.basename(file, ".json") !== r.slug) say(`the file is not named for the slug ${r.slug}`);
+  if (slugs.has(r.slug)) say(`${r.slug} is already in the app`);
+  if (!/^Sts?\. /.test(r.name ?? "")) say(`name should start with "St." or "Sts."`);
+  if (words(r.shortBio ?? "") > 80) say(`the entry is ${words(r.shortBio)} words, 80 at most`);
+  if (words(r.shortBio ?? "") < 25) say(`the entry is only ${words(r.shortBio ?? "")} words`);
+  if (r.life?.length) say("life must be empty");
+  if (!["his", "her", "their"].includes(r.pronoun)) say("pronoun is his, her or their");
+  for (const d of r.feastDays ?? []) if (!DAY.test(d) && !MOVABLE.has(d)) say(`feast day "${d}" is not written as the app writes them`);
+  const ours = JSON.stringify({ ...r, works: r.works }) + JSON.stringify(p.links?.disciples ?? []);
+  if (/[\u2014\u2013]/.test(ours)) say("a dash (em or en) in our own words");
+  if (/�/.test(JSON.stringify(p))) say("a replacement character");
+  for (const w of r.works ?? []) {
+    for (const k of ["slug", "title", "year", "blurb", "topics"]) if (!w[k]?.length) say(`work ${w.slug}: ${k} is missing`);
+    for (const t of w.topics ?? []) if (!topics.has(t)) say(`work ${w.slug}: topic "${t}" is not in use (${[...topics].slice(0, 25).join(", ")} ...)`);
+    const f = path.join(W, "data/saints", r.slug, `${w.slug}.json`);
+    if (!fs.existsSync(f)) { say(`work file missing: ${path.relative(W, f)}`); continue; }
+    const doc = JSON.parse(fs.readFileSync(f, "utf8"));
+    if (doc.title !== w.title) say(`work ${w.slug}: the file's title is "${doc.title}", the registry's "${w.title}"`);
+    if ((doc.subtitle ?? "") !== (w.subtitle ?? "")) say(`work ${w.slug}: the subtitles differ`);
+    for (const s of doc.sections) if (!s.voice || !s.citation || !s.paragraphs?.length || (s.voice === "witness" && !s.voiceAuthor)) say(`work ${w.slug} section ${s.n}: voice, citation, voiceAuthor or words missing`);
+    if (/[\u2014\u2013]/.test(doc.title + (doc.subtitle ?? "") + doc.source + doc.sections.map((s) => s.title + s.citation).join())) say(`work ${w.slug}: a dash in a title, source or citation of ours`);
+    if (!(p.entries ?? []).some((e) => e.work === w.slug)) say(`no entries row for ${w.slug}`);
+  }
+  {
+    // lib/saints/__tests__/nameLinks.test.ts: every word of a linked form is in the saint's own card, by its first six letters.
+    const SMALL = new Set(["the", "of", "st", "st.", "saint", "apostle", "abba", "son", "and"]);
+    const card = [r.name, r.byname, r.epithet, r.see, r.shortBio].join(" ").toLowerCase();
+    for (const f of p.knownForms ?? []) {
+      if (!/\s/.test(f)) say(`known form "${f}" is one word: it belongs under typedForms`);
+      for (const w of f.toLowerCase().replace(/,/g, "").split(/\s+/)) if (!SMALL.has(w) && !card.includes(w.slice(0, 6))) say(`known form "${f}": "${w}" is nowhere in the card, so it belongs under typedForms`);
+    }
+  }
+  for (const c of p.calendar ?? []) {
+    const line = calendar[c.day]?.find((l) => l.name === c.name);
+    if (!line) say(`no calendar line "${c.name}" on ${c.day} (there: ${(calendar[c.day] ?? []).map((l) => l.name).join(" | ")})`);
+    else if (line.slug) say(`the line "${c.name}" already opens ${line.slug}`);
+  }
+  if (!(p.calendar ?? []).length) say("no calendar line named");
+  for (const g of p.groups ?? []) if (!groupIds.has(g)) say(`group "${g}" does not exist (${[...groupIds].join(", ")})`);
+  if (!(p.groups ?? []).length) say("no group");
+  for (const e of p.links?.history ?? []) if (!events.includes(`slug: "${e}"`)) say(`no History event "${e}"`);
+  for (const d of p.links?.disciples ?? []) if (!slugs.has(d.slug)) say(`disciple ${d.slug} has no page in the app (fine only if it is one of the ten)`);
+  if ((p.facts ?? []).length < 3) say("facts: each statement of the entry needs its source written out");
+  for (const f of p.facts ?? []) if (!f.says || !f.source || !f.where || !f.words) say(`a fact lacks says, source, where or words: ${JSON.stringify(f).slice(0, 120)}`);
+}
+console.log(bad ? `${bad} to mend` : "the shape is right");
+process.exit(bad ? 1 : 0);

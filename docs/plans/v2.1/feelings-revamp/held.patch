@@ -1,0 +1,489 @@
+diff --git a/app/(app)/reading/collections/[slug]/page.tsx b/app/(app)/reading/collections/[slug]/page.tsx
+index 6005ba9cf..544b7ae8e 100644
+--- a/app/(app)/reading/collections/[slug]/page.tsx
++++ b/app/(app)/reading/collections/[slug]/page.tsx
+@@ -35,8 +35,8 @@ export default async function CollectionPage({ params }: { params: Params }) {
+   const page = collectionPage(slug, IS_STATIC_EXPORT);
+   return (
+     <>
+-      <MobileTopBar titleKey={collectionNameKey(slug)} back backFallback="/reading" revealTitleOn="collection-title" />
+-      <CollectionView slug={slug} passages={page.passages} sources={page.sources} />
++      <MobileTopBar titleKey={collectionNameKey(slug)} back backFallback="/reading" revealTitleOn="collection-title" overlay />
++      <CollectionView slug={slug} passages={page.passages} sources={page.sources} cover={page.cover} others={page.others} />
+     </>
+   );
+ }
+diff --git a/components/reading/CollectionView.tsx b/components/reading/CollectionView.tsx
+index 6e8797805..9a471895b 100644
+--- a/components/reading/CollectionView.tsx
++++ b/components/reading/CollectionView.tsx
+@@ -2,68 +2,106 @@
+ 
+ import { SourceLine } from "@/components/citations/SourceLine";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { CoverArt } from "@/components/player/CoverArt";
++import { FatherFace } from "@/components/theology/FatherFace";
++import { Book } from "@/components/ui/icons/Book";
+ import type { ShownPassage } from "@/lib/reading/collectionView";
+-import { collectionIntroKey, collectionNameKey, type CollectionSlug } from "@/lib/reading/feelings";
++import { collectionIntroKey, collectionNameKey, type CollectionSlug, type FeelingDoor } from "@/lib/reading/feelings";
+ import type { TileCard } from "@/lib/reading/select";
+ 
+ import { CoverRow, CoverTile, cardMeta } from "./CoverRow";
++import { FeelingsRow } from "./FeelingsRow";
+ 
+ /**
+- * A Purify collection (1.8): a calm page to read. The feeling's name, one
+- * line of introduction in our own words, then the passages, each in the
+- * words of its text and in the reading face, with its exact place under it:
+- * the author, the work by its own numbering and its edition, or the book,
+- * chapter and verses and the translation: the line every quotation in the
+- * app has (components/citations/SourceLine.tsx, 1.8). The place is the link,
+- * and it opens the passage where it stands, the paragraph in its work or the
+- * verses in the Bible. At the foot, the books the Fathers' passages come
+- * from, to read whole.
++ * A Purify collection (1.8; redrawn for 2.1 at his ask of 2026-12-19, "revamped designs for the how you feel
++ * pages. better incorporate icons and imagery and revamped clean simplistic design"): a calm page to read.
+  *
+- * The passages are English in every language, as the app's texts are, and
+- * marked so; the page says so in one line to a reader in another language.
+- * The names of the books of the Bible are the reader's (bible.books.*).
++ * It opens with the icon its door wears on the reading room's row, carried in from the door as a band under the
++ * clear bar, the feeling's name on its foot, as a reading plan's page opens with its tile's picture
++ * (components/plans/PlanHead.tsx, the same band and shade). One line of introduction in our own words under it.
++ *
++ * Then the passages, each in the words of its text and in the reading face, with its exact place under it, the
++ * line every quotation in the app has (components/citations/SourceLine.tsx), now beside the face of who wrote it:
++ * the Father, or the writer of the Scripture book as the Calendar's readings wear him
++ * (lib/calendar/readingWriters.ts), in the round frame the app's quotations use (components/theology/FatherFace.tsx).
++ * A book with no writer whose picture the app has (the Psalms, Sirach) wears the book's plate, as a citation of a
++ * work does (components/citations/CitationCard.tsx): never another saint's face over words that are not his.
++ *
++ * At the foot, one plain sentence on where the words are from, the books the Fathers' passages come from, to read
++ * whole, and the other feelings' doors, as the room draws them.
++ *
++ * The passages are English in every language, as the app's texts are, and marked so; the foot says so in one line
++ * to a reader in another language. The names of the books of the Bible are the reader's (bible.books.*).
+  */
+ export function CollectionView({
+   slug,
+   passages,
+   sources,
++  cover,
++  others,
+ }: {
+   slug: CollectionSlug;
+   passages: ShownPassage[];
+   sources: TileCard[];
++  cover: { src: string; focusY: number } | null;
++  others: FeelingDoor[];
+ }) {
+-  const { t, tn, locale } = useTranslate();
++  const { t, locale } = useTranslate();
+ 
+   return (
+-    <article data-collection={slug} className="bg-night px-5 pb-24 pt-5 md:px-8 md:pt-14">
++    <article data-collection={slug} className="min-h-screen bg-night px-5 pb-24 md:px-8 md:pt-14">
+       <div className="mx-auto w-full max-w-[680px]">
+-        <header>
+-          <h1 id="collection-title" className="text-heading font-semibold leading-[1.08] tracking-[-0.02em] text-paper text-balance md:text-display-sm">
+-            {t(collectionNameKey(slug))}
+-          </h1>
+-          <p className="mt-3 max-w-[46ch] font-sans text-body leading-[1.55] text-paper/70">{t(collectionIntroKey(slug))}</p>
+-          <p className="mt-3 font-sans text-caption text-paper/50">
+-            {tn("reading.collection.passages", passages.length)}
+-            {locale !== "en" ? ` · ${t("reading.collection.english")}` : ""}
+-          </p>
++        <header className="plan-head relative" data-collection-head="">
++          <div
++            data-plan-picture="saint"
++            data-carry-into={cover?.src}
++            className="plan-head-picture under-topbar relative -mx-5 overflow-hidden bg-night-soft md:mx-0"
++          >
++            <CoverArt
++              src={cover?.src ?? null}
++              fallback={null}
++              size={420}
++              className="absolute inset-0 h-full w-full"
++              style={cover ? { objectPosition: `50% ${cover.focusY}%` } : undefined}
++            />
++            <div aria-hidden className="plan-head-shade" />
++          </div>
++          <div className="plan-head-words relative">
++            <h1 id="collection-title" className="text-balance font-serif text-heading font-bold leading-[1.1] tracking-[-0.01em] text-paper">
++              {t(collectionNameKey(slug))}
++            </h1>
++          </div>
++          <p className="mt-1 max-w-[46ch] text-pretty font-sans text-body leading-[1.55] text-paper/70">{t(collectionIntroKey(slug))}</p>
+         </header>
+ 
+-        <ol className="mt-10 md:mt-14">
++        <ol className="mt-9 md:mt-12">
+           {passages.map((p, i) => (
+-            <li key={`${p.href}-${i}`} className="border-t border-paper/10 py-9 first:border-t-0 first:pt-2 md:py-11">
++            <li key={`${p.href}-${i}`} data-passage="" className="py-8 first:pt-0 md:py-10">
+               <figure>
+                 <blockquote lang="en" dir="ltr" className="font-serif text-[19px] leading-[1.7] text-paper/90 md:text-[21px]">
+                   <p>{p.text}</p>
+                 </blockquote>
+-                <figcaption className="mt-4">
+-                  <SourceLine cite={p} />
++                <figcaption className="mt-4 flex items-center gap-3">
++                  {p.face ? (
++                    <FatherFace father={{ slug: p.face.slug, name: "", iconUrl: p.face.iconUrl }} size={34} centred />
++                  ) : (
++                    <span aria-hidden data-passage-mark="book" className="theology-plate grid size-[34px] shrink-0 place-items-center rounded-full text-paper/85">
++                      <Book size={17} />
++                    </span>
++                  )}
++                  <span className="min-w-0 flex-1">
++                    <SourceLine cite={p} />
++                  </span>
+                 </figcaption>
+               </figure>
+             </li>
+           ))}
+         </ol>
+ 
+-        <p className="mt-4 border-t border-paper/10 pt-8 font-sans text-detail leading-[1.55] text-paper/55">{t("reading.collection.note")}</p>
++        <p className="mt-6 font-sans text-detail leading-[1.55] text-paper/55">
++          {t("reading.collection.note")}
++          {locale !== "en" ? ` ${t("reading.collection.english")}` : ""}
++        </p>
+ 
+         {sources.length ? (
+           <CoverRow id="sources" title={t("reading.collection.sources")} className="mt-12">
+@@ -72,6 +110,8 @@ export function CollectionView({
+             ))}
+           </CoverRow>
+         ) : null}
++
++        <FeelingsRow doors={others} className="mt-12" />
+       </div>
+     </article>
+   );
+diff --git a/components/reading/FeelingsRow.tsx b/components/reading/FeelingsRow.tsx
+index 059897836..3a048fe8e 100644
+--- a/components/reading/FeelingsRow.tsx
++++ b/components/reading/FeelingsRow.tsx
+@@ -135,6 +135,9 @@ function Door({ door, light }: { door: FeelingDoor; light: string }) {
+           </span>
+           {src && !gone ? (
+             <span aria-hidden className={cn("absolute inset-0", ARRIVE, loaded ? "opacity-100" : "opacity-0")}>
++              {/* The icon is what travels into the head of the feeling's page, its name and fade pictured over it
++                  while it does (2.1; lib/ui/routeMotion.ts, data-carry and data-carry-over). */}
++              <span data-carry={src} className="absolute inset-0 overflow-hidden rounded-[8px]">
+               <picture className="contents">
+                 {avif && !jpegOnly ? <source type="image/avif" srcSet={avif} /> : null}
+                 <img
+@@ -160,7 +163,8 @@ function Door({ door, light }: { door: FeelingDoor; light: string }) {
+                   className="absolute inset-0 h-full w-full object-cover"
+                 />
+               </picture>
+-              <span className="absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-3.5 pt-12 text-center" style={{ backgroundImage: FADE }}>
++              </span>
++              <span data-carry-over="" className="absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-3.5 pt-12 text-center" style={{ backgroundImage: FADE }}>
+                 <span className={cn(NAME, "[text-shadow:0_1px_2px_rgba(0,0,0,0.5)]")} style={size}>
+                   {name}
+                 </span>
+diff --git a/components/theology/FatherFace.tsx b/components/theology/FatherFace.tsx
+index fb3944a98..e93635a51 100644
+--- a/components/theology/FatherFace.tsx
++++ b/components/theology/FatherFace.tsx
+@@ -29,11 +29,14 @@ export function FatherFace({
+   father,
+   size,
+   zoom = 1.4,
++  centred = false,
+   className,
+ }: {
+   father?: { slug?: string; name: string; iconUrl?: string };
+   size: number;
+   zoom?: number;
++  /** The face brought to the frame's middle (SaintFace, `centred`), as the How you feel pages ask (2.1). */
++  centred?: boolean;
+   className?: string;
+ }) {
+   const onDevice = useMounted();
+@@ -50,7 +53,14 @@ export function FatherFace({
+     >
+       <FacePlate size="disc" />
+       {picture ? (
+-        <SaintFace key={picture.src} picture={picture} zoom={zoom} across={father?.slug ? COVER_FACES[father.slug]?.[0] : undefined} className="relative" />
++        <SaintFace
++          key={picture.src}
++          picture={picture}
++          zoom={zoom}
++          across={father?.slug ? COVER_FACES[father.slug]?.[0] : undefined}
++          centred={centred ? { cover: father?.slug && COVER_FACES[father.slug] ? [COVER_FACES[father.slug][0], COVER_FACES[father.slug][1]] : null } : undefined}
++          className="relative"
++        />
+       ) : null}
+     </span>
+     {/* A picture whose licence asks its maker be named says so to a screen reader (2026-11-11). */}
+diff --git a/components/today/SaintFace.tsx b/components/today/SaintFace.tsx
+index e77686de5..a04472ee3 100644
+--- a/components/today/SaintFace.tsx
++++ b/components/today/SaintFace.tsx
+@@ -3,7 +3,7 @@
+ import { useState, type CSSProperties } from "react";
+ 
+ import { cn } from "@/lib/cn";
+-import { ICON_FOCUS, faceShift, type SaintPicture } from "@/lib/today/saintFaces";
++import { ICON_FOCUS, centredFace, faceShift, iconPoint, type SaintPicture } from "@/lib/today/saintFaces";
+ import { useArrivingImage } from "@/lib/ui/useArrivingImage";
+ 
+ /**
+@@ -34,12 +34,18 @@ export function SaintFace({
+   picture,
+   zoom = 1,
+   across,
++  centred,
+   className,
+ }: {
+   picture: SaintPicture;
+   zoom?: number;
+   /** Where the face is across the cover portrait, 0 to 1 (COVER_FACES). */
+   across?: number;
++  /**
++   * The face brought to the frame's middle (2.1, centredFace): the cover's face, across and down (COVER_FACES),
++   * or for an icon the point it was found at by eye (iconPoint). Left out, the frame is cut as before.
++   */
++  centred?: { cover: readonly [number, number] | null };
+   className?: string;
+ }) {
+   const sources = picture.kind === "cover" && picture.fallback ? [picture.src, picture.fallback] : [picture.src];
+@@ -55,11 +61,19 @@ export function SaintFace({
+     else setAt((n) => n + 1);
+   };
+   const { ref, onArrive } = useArrivingImage(key, failed);
++  // The picture's height over its width, once it has come (a cover is cut four wide by five tall).
++  const [tall, setTall] = useState(1.25);
+   if (!src) return null;
+   const focusY = cover ? picture.focusY : ICON_FOCUS;
+   // About his face where the portrait has him to one side; else about the middle.
+   const fx = cover && across !== undefined ? across : null;
+-  const style: CSSProperties = {
++  const point = centred ? (cover ? centred.cover : iconPoint(src)) : null;
++  const centre = point ? centredFace(point, tall) : null;
++  const style: CSSProperties = centre && point ? {
++    objectPosition: `50% ${+(point[1] * 100).toFixed(2)}%`,
++    transform: `translate(${+(centre.x * 100).toFixed(2)}%, ${+(centre.y * 100).toFixed(2)}%) scale(${centre.zoom})`,
++    transformOrigin: `${+(point[0] * 100).toFixed(2)}% ${+(point[1] * 100).toFixed(2)}%`,
++  } : {
+     objectPosition: `50% ${focusY}%`,
+     ...(zoom === 1
+       ? {}
+@@ -82,7 +96,10 @@ export function SaintFace({
+         decoding="async"
+         onLoad={(e) => {
+           // A picture that comes back at a pixel is no picture.
+-          if (e.currentTarget.naturalWidth > 1) onArrive(e);
++          if (e.currentTarget.naturalWidth > 1) {
++            if (centred) setTall(e.currentTarget.naturalHeight / e.currentTarget.naturalWidth);
++            onArrive(e);
++          }
+           else setAt((n) => n + 1);
+         }}
+         onError={(e) => failed(e.currentTarget)}
+diff --git a/lib/reading/collectionView.ts b/lib/reading/collectionView.ts
+index 5038d7c88..c54d49433 100644
+--- a/lib/reading/collectionView.ts
++++ b/lib/reading/collectionView.ts
+@@ -3,9 +3,14 @@ import "server-only";
+ import type { ShownCite } from "@/lib/citations/cite";
+ import { shownCite } from "@/lib/citations/shown";
+ 
++import { READING_ICON_ONLY, writerOf } from "@/lib/calendar/readingWriters";
++import { getSaint } from "@/lib/saints/saints";
++
++import { FEELING_COVERS } from "./authorCovers";
+ import { allCards } from "./cards";
++import { coverSrc } from "./coverArt";
+ import { PASSAGES, type Passage } from "./collections";
+-import type { CollectionSlug } from "./feelings";
++import { COLLECTION_SLUGS, type CollectionSlug, type FeelingDoor } from "./feelings";
+ import { apart, pictureOf, tileOf, type TileCard } from "./select";
+ 
+ // The place under a passage is the line every quotation in the app has
+@@ -27,13 +32,36 @@ export { markOf, placeOf } from "@/lib/citations/shown";
+  * chapter and verses and the translation; or the author, the work by its
+  * own numbering ("Institutes 8.21") and its edition.
+  */
+-export type ShownPassage = Extract<ShownCite, { kind: "scripture" | "father" }> & { text: string };
++export type ShownPassage = Extract<ShownCite, { kind: "scripture" | "father" }> & { text: string; face: PassageFace | null };
++
++/**
++ * Whose face stands beside a passage's line (2.1, his ask of 2026-12-19: "better incorporate icons and imagery"):
++ * the Father who wrote it, or the writer of the Scripture book it is from, as the Calendar's readings wear him
++ * (lib/calendar/readingWriters.ts). Null where the book has no writer with a picture (the Psalms, Sirach): the
++ * line then wears the book's plate, never another saint's face over words that are not his.
++ */
++export type PassageFace = { slug: string; iconUrl?: string };
++
++function faceOf(p: Passage): PassageFace | null {
++  if (p.kind === "father") {
++    const saint = getSaint(p.saint);
++    return saint ? { slug: saint.slug, ...(saint.iconUrl ? { iconUrl: saint.iconUrl } : {}) } : null;
++  }
++  const writer = writerOf(p.book);
++  if (!writer) return null;
++  return { slug: writer.slug ?? READING_ICON_ONLY[p.book], iconUrl: writer.iconUrl };
++}
+ 
+ export type CollectionPageData = {
+   slug: CollectionSlug;
+   passages: ShownPassage[];
+   /** The books the Fathers' passages come from, once each, in the order they first appear. */
+   sources: TileCard[];
++  /** The icon its door wears on the reading room's row, which leads its page (the door's picture carried in), and
++   * where the faces in it are, so the band keeps them at every width. */
++  cover: { src: string; focusY: number } | null;
++  /** The other feelings' doors, as the room draws them, for the foot of the page. */
++  others: FeelingDoor[];
+ };
+ 
+ function shown(p: Passage): ShownPassage {
+@@ -46,7 +74,7 @@ function shown(p: Passage): ShownPassage {
+     // lib/reading/__tests__/collections.test.ts holds every passage to a place that exists.
+     throw new Error(`A collection's passage names a place the app does not have: ${JSON.stringify(p)}`);
+   }
+-  return { ...cite, text: p.text };
++  return { ...cite, text: p.text, face: faceOf(p) };
+ }
+ 
+ export function collectionPage(slug: CollectionSlug, native: boolean): CollectionPageData {
+@@ -63,5 +91,16 @@ export function collectionPage(slug: CollectionSlug, native: boolean): Collectio
+     if (card) sources.push(tileOf(card));
+   }
+   // Never two of one picture side by side (lib/reading/select.ts, apart).
+-  return { slug, passages: passages.map(shown), sources: apart(sources, pictureOf) };
++  const door = (s: CollectionSlug): FeelingDoor => {
++    const art = FEELING_COVERS[s];
++    return { slug: s, count: PASSAGES[s].length, ...(art ? { cover: { src: coverSrc(art, native) } } : {}) };
++  };
++  const art = FEELING_COVERS[slug];
++  return {
++    slug,
++    passages: passages.map(shown),
++    sources: apart(sources, pictureOf),
++    cover: art ? { src: coverSrc(art, native), focusY: art.focusY } : null,
++    others: COLLECTION_SLUGS.filter((s) => s !== slug).map(door),
++  };
+ }
+diff --git a/lib/today/__tests__/centredFace.test.ts b/lib/today/__tests__/centredFace.test.ts
+new file mode 100644
+index 000000000..f42273c8f
+--- /dev/null
++++ b/lib/today/__tests__/centredFace.test.ts
+@@ -0,0 +1,54 @@
++// A face brought to the middle of its round frame (2.1, the How you feel pages; the overseer's note on the
++// drawing: St John's and St Paul's heads stood cut at the frame's top).
++import { describe, expect, it } from "vitest";
++
++import { COVER_FACES, centredFace, iconPoint } from "@/lib/today/saintFaces";
++
++/** Where the face lands in the frame, and where the picture's edges land, for a cut and a point. */
++function landing(point: readonly [number, number], tall: number) {
++  const c = centredFace(point, tall)!;
++  const [fx, fy] = point;
++  const off = fy * (tall - 1);
++  const at = (frame: number, origin: number, move: number) => origin + (frame - origin) * c.zoom + move;
++  return {
++    c,
++    face: [at(fx, fx, c.x), at(fy, fy, c.y)],
++    left: at(0, fx, c.x),
++    right: at(1, fx, c.x),
++    top: at(-off, fy, c.y),
++    bottom: at(tall - off, fy, c.y),
++  };
++}
++
++describe("a face brought to the middle of its frame", () => {
++  it("St John and St Paul, high in their portraits, come to the middle, closer than before", () => {
++    for (const slug of ["apostle-john", "apostle-paul"]) {
++      const [x, y] = COVER_FACES[slug];
++      const l = landing([x, y], 1.25);
++      expect(l.c.zoom).toBeGreaterThan(1.4);
++      expect(l.face[0]).toBeCloseTo(0.5, 2);
++      expect(l.face[1]).toBeCloseTo(0.5, 2);
++    }
++  });
++
++  it("never lets an edge of the picture inside the frame", () => {
++    for (const [x, y] of [...Object.values(COVER_FACES).map(([a, b]) => [a, b] as const), [0.5, 0.5] as const, [0.1, 0.1] as const]) {
++      const l = landing([x, y], 1.25);
++      expect(l.left).toBeLessThanOrEqual(1e-6);
++      expect(l.right).toBeGreaterThanOrEqual(1 - 1e-6);
++      expect(l.top).toBeLessThanOrEqual(1e-6);
++      expect(l.bottom).toBeGreaterThanOrEqual(1 - 1e-6);
++    }
++  });
++
++  it("keeps the house's 1.4 for a face already near the middle, and declines a picture wider than tall", () => {
++    expect(centredFace([0.5, 0.5], 1.333)!.zoom).toBe(1.4);
++    expect(centredFace([0.5, 0.5], 0.8)).toBeNull();
++  });
++
++  it("knows the writers' icons the passages wear, by eye", () => {
++    expect(iconPoint("/saints/icons/prophet-moses.jpg")).toEqual([0.5, 0.5]);
++    expect(iconPoint("/saints/icons/king-solomon.jpg")).toEqual([0.46, 0.3]);
++    expect(iconPoint("/saints/icons/no-such-icon.jpg")).toBeNull();
++  });
++});
+diff --git a/lib/today/saintFaces.ts b/lib/today/saintFaces.ts
+index bb47092e7..79d57e8f5 100644
+--- a/lib/today/saintFaces.ts
++++ b/lib/today/saintFaces.ts
+@@ -284,8 +284,51 @@ const ICON_FACES: Readonly<Record<string, readonly [number, number, number?]>> =
+   "eutychius-of-constantinople.v2.jpg": [0.47, 0.2],
+   "sophronius-of-jerusalem.v2.jpg": [0.47, 0.23],
+   "irene-the-empress.v2.jpg": [0.53, 0.47],
++  // 2.1, the How you feel pages (his ask of 2026-12-19, the faces centred at the overseer's note): the writers'
++  // and a Father's icons the passages wear where no portrait is streamed, each face found by eye.
++  "john-cassian.v2.jpg": [0.48, 0.35],
++  "prophet-isaiah.jpg": [0.5, 0.28],
++  "prophet-moses.jpg": [0.5, 0.5],
++  "king-solomon.jpg": [0.46, 0.3],
+ };
+ 
++/** Where the face is in a carried icon placed by eye (ICON_FACES above), 0 to 1 across and down; null for any other. */
++export function iconPoint(src: string): readonly [number, number] | null {
++  const file = src.split(/[?#]/)[0].split("/").pop() ?? "";
++  const at = ICON_FACES[file];
++  return at ? [at[0], at[1]] : null;
++}
++
++/**
++ * A face brought to the middle of its round frame (2.1, the How you feel pages: St John's and St Paul's heads
++ * stood cut at the frame's top, their faces a fifth of the way down a portrait brought 1.4 times closer about
++ * them). The picture fills the frame's width and is cut at its face's height (object-position), so the face
++ * stands at `point` in the frame; this finds the least zoom from `least` to `most` that lets the face be moved
++ * to the frame's middle both ways with no edge of the picture coming inside the frame, and the moves, each a
++ * share of the frame. `tall` is the picture's height over its width (a cover is 1.25); a picture wider than
++ * tall, or a point outside it, is cut as it always was (null).
++ */
++export function centredFace(
++  point: readonly [number, number],
++  tall: number,
++  least = 1.4,
++  most = 2.4,
++): { zoom: number; x: number; y: number } | null {
++  const [fx, fy] = point;
++  if (!(tall >= 1) || !(fx > 0 && fx < 1 && fy > 0 && fy < 1)) return null;
++  const needs = [least];
++  if (fx < 0.5) needs.push(0.5 / fx);
++  if (fx > 0.5) needs.push(0.5 / (1 - fx));
++  if (fy * tall < 0.5) needs.push(0.5 / (fy * tall));
++  if (fy > 0.5) needs.push(0.5 / (tall * (1 - fy)));
++  const zoom = Math.min(most, Math.max(...needs));
++  const room = zoom - 1;
++  const x = Math.min(fx * room, Math.max(-(1 - fx) * room, 0.5 - fx));
++  const y = Math.min(fy * tall * zoom - fy, Math.max(1 - fy - tall * (1 - fy) * zoom, 0.5 - fy));
++  // Rounded toward safety: the zoom up and the moves toward nothing, so no edge comes inside the frame.
++  return { zoom: Math.ceil(zoom * 1000) / 1000, x: Math.trunc(x * 1e4) / 1e4, y: Math.trunc(y * 1e4) / 1e4 };
++}
++
+ /**
+  * Where the face is across a carried icon placed by eye (ICON_FACES above),
+  * 0 to 1, for a frame cut about it (faceShift); undefined for any other, a

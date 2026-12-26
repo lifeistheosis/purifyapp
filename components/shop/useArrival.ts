@@ -17,10 +17,12 @@ export function useArrival(dispatchMinDays: number, dispatchMaxDays: number) {
   const arrival = arrivalWindow(now, dispatchMinDays, dispatchMaxDays);
   const day = new Intl.DateTimeFormat(dateLocale(locale), { month: "short", day: "numeric", timeZone: "UTC" });
   const words = { from: day.format(arrival.from), to: day.format(arrival.to) };
+  // On its card the line may take two, and a day is never parted from its month.
+  const whole = (date: string) => date.replace(/ /g, "\u00a0");
   const note = christmasNote(now, arrival);
   return {
     about: t("shop.arrivesAbout", words),
-    short: t("shop.arrivesShort", words),
+    short: t("shop.arrivesShort", { from: whole(words.from), to: whole(words.to) }),
     christmas: note ? t(christmasNoteKey(note)) : null,
   };
 }

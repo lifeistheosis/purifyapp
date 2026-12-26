@@ -254,14 +254,16 @@ const STASH_PATHS = [
   // (scripts/lib/export-stash.mjs; lib/build/__tests__/stashOrder.test.ts).
   null,
   // The cities' own grounds for the Step by step journey on an event's page
-  // (2.0, docs/plans/v2.0/history-journey.md): the website's until 2.1, as the
-  // journey is (components/history/EventArticle.tsx, IS_STATIC_EXPORT); the
-  // apps keep the Thread and its map. Appended, for the slot-index reason above.
-  ["app", "history-grounds.json"],
+  // (2.0, docs/plans/v2.0/history-journey.md), the website's until 2.1, as the
+  // journey was: the apps carry the journey from 2.1 (docs/plans/v2.1/SCOPE.md,
+  // B1), and its ground with it (36 KB). The slot stays, empty, so every entry
+  // after it keeps its place.
+  null,
   // The cities' reliefs for the journey's Plus look (2.0, the same plan): the
   // land's relief and the sea's depth in greys, as pictures, the website's
-  // until 2.1 as the journey is. Appended, for the slot-index reason above.
-  ["app", "history-relief"],
+  // until 2.1 as the journey was; carried from 2.1 with it (151 KB). The slot
+  // stays, empty, for the same reason.
+  null,
   // An email's /go/ link (lib/links/go.ts, 2026-12-19): a redirect on the
   // website, a route handler with no static form. The apps claim /go/ from 2.1
   // and open the page themselves (lib/native/appLinks.ts). Appended, for the
@@ -366,6 +368,28 @@ function withBin(env) {
 }
 function run(cmd, extraEnv = {}) {
   execSync(cmd, { stdio: "inherit", env: withBin({ ...process.env, ...extraEnv }) });
+}
+
+// The bundler loads a code file with a script element it does not mark `async`. As a page opens, React looks for each
+// file the page names as `script[async][src="..."]`, finds none marked, and puts in a second copy: eight for You on
+// its first opening, each read again and run again, 49 ms at a phone's speed (build 116, slowed four times, 2.1's
+// reoptimization). So the runtime marks its own. The ready-ahead does too (lib/nav/readyAhead.ts).
+function markLoadedChunks(dir) {
+  const chunks = path.join(dir, "_next", "static", "chunks");
+  let marked = 0;
+  for (const name of fs.readdirSync(chunks)) {
+    if (!name.startsWith("turbopack-") || !name.endsWith(".js")) continue;
+    const file = path.join(chunks, name);
+    const was = fs.readFileSync(file, "utf8");
+    const now = was.replace(/\b(\w+)=document\.createElement\("script"\);\1\.crossOrigin=/g, (_, el) => {
+      marked += 1;
+      return `${el}=document.createElement("script");${el}.async=!0,${el}.crossOrigin=`;
+    });
+    if (now !== was) fs.writeFileSync(file, now);
+  }
+  // A new Next may write its loader another way: say so, rather than ship every file twice again in silence.
+  if (!marked) throw new Error("markLoadedChunks: the bundler's loader was not found in turbopack-*.js, so every page would load its code twice");
+  console.log(`• marked the bundler's own script elements async (${marked} place), so a page's code is loaded once`);
 }
 
 // Prune the RSC prefetch payload duplicate that `next build` emits per route.
@@ -761,6 +785,18 @@ run("node --experimental-strip-types scripts/emit-saint-briefs.mjs --check");
 // only the current content set is bundled.
 fs.rmSync(path.join(ROOT, "out"), { recursive: true, force: true });
 
+// And from a clean compile. `next build` keeps Turbopack's compiled modules on
+// disk (.next/cache/turbopack) and reuses them, and in a checkout that has built
+// before they can be stale: on 2026-12-18 an export cut at 22:28 from the
+// branch's head carried a stylesheet older than 17:40, its JavaScript current
+// but app/globals.css as it stood hours before (two rules taken out of the
+// source at 19:47 and 20:16 still in it, three added at 17:40, 17:47 and 22:16
+// missing; the cache's folder was first written at 00:52). A walk of such an
+// export walks styles that are not the code's. The store workflows build from
+// a fresh checkout with no such folder, and the website's stylesheet matched
+// main's source; a local export, the gate's among them, now starts with none.
+fs.rmSync(path.join(ROOT, ".next", "cache", "turbopack"), { recursive: true, force: true });
+
 // The home screen widget's day table, emitted BEFORE the export so Next copies
 // it out of public/ into out/ like any other static asset. That is what makes
 // it readable offline inside the bundle.
@@ -824,6 +860,7 @@ if (localContentEnabled()) {
 // Trim the redundant RSC prefetch duplicates now that the export is complete
 // (after the content package + its integrity gate, so nothing downstream reads
 // the pruned files).
+markLoadedChunks(path.join(ROOT, "out"));
 pruneFullPayloadDuplicates(path.join(ROOT, "out"));
 pruneSegmentCache(path.join(ROOT, "out"));
 pruneRouterFiles(path.join(ROOT, "out"));

@@ -162,8 +162,9 @@ export function useLitLine(ref: RefObject<HTMLElement | null>) {
 }
 
 /**
- * Takes the reader to a prayer of the page: Begin, and a prayer opened from
- * Your rule today (/prayers/personal/<part>#<step>). Its first line stands
+ * Takes the reader to a prayer of the page: Begin, a press of Space
+ * (./useSpaceKey.ts), and a prayer opened from Your rule today
+ * (/prayers/personal/<part>#<step>). Its first line stands
  * over the band's middle, where the scroll lights it (build 97 note 1), with
  * the prayer's name just above, and the focus goes to the name without
  * moving the page.
@@ -173,12 +174,14 @@ export function useLitLine(ref: RefObject<HTMLElement | null>) {
  * the name goes to the middle, because the line lit is the one there:
  * with the name there, the line lit would be the last of the prayer before,
  * and the prayer landed on would step back as one not being prayed. A step
- * with no lines (none today) is set by its name.
+ * with no lines (none today) is set by its name. Answers where the page is
+ * going, as goToReadingPlace does.
  */
-export function goToPrayer(id: string, { smooth = true }: { smooth?: boolean } = {}): void {
+export function goToPrayer(id: string, { smooth = true }: { smooth?: boolean } = {}): number | null {
   const step = document.getElementById(id);
-  if (!step) return;
+  if (!step) return null;
   const title = document.getElementById(`${id}-title`);
-  goToReadingPlace(step.querySelector("[data-line]") ?? title ?? step, { smooth, align: "top" });
+  const going = goToReadingPlace(step.querySelector("[data-line]") ?? title ?? step, { smooth, align: "top" });
   title?.focus({ preventScroll: true });
+  return going;
 }

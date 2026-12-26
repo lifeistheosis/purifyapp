@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { StoreClient } from "@/components/shop/StoreClient";
-import { getStore, listLiveStoreSlugs } from "@/lib/shop/catalog";
+import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
+import { shopSeed } from "@/lib/shop/answers.server";
+import { catalogAnswers, getStore, listLiveStoreSlugs } from "@/lib/shop/catalog";
+import { ShopSeedProvider } from "@/lib/shop/seed";
 import { shopPublicRobots } from "@/lib/shop/seo";
 
 type Params = { params: Promise<{ store: string }> };
@@ -26,8 +30,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 // Server shell (metadata + generateStaticParams); the storefront is a client
-// component so it works in the native local-first export.
+// component so it works in the native local-first export. On the website the
+// page carries the store and its pieces (shopSeed), and an address that names no store is a true 404, where it was a
+// page that said so with the status of one that exists (his note 39, Google's "soft 404").
 export default async function StorePage({ params }: Params) {
   const { store: slug } = await params;
-  return <StoreClient slug={slug} />;
+  if (!IS_STATIC_EXPORT && !(await getStore(slug)) && (await catalogAnswers())) notFound();
+  return (
+    <ShopSeedProvider seed={await shopSeed({ page: "store", slug })}>
+      <StoreClient slug={slug} />
+    </ShopSeedProvider>
+  );
 }

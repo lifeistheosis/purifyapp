@@ -14,6 +14,7 @@ import { useChantAvailability } from "@/lib/chants/live";
 import { recordingTail, sameRecording } from "@/lib/chants/media";
 import { chantLineKey, chantTitleKey, kindKey } from "@/lib/chants/names";
 import { playChant, rememberChantWords, warmTiming } from "@/lib/chants/play";
+import { warmChantWords } from "@/lib/chants/wordFaces";
 import type { Chant, ChantIndexRow } from "@/lib/chants/types";
 import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
 import { useOwnPlayer } from "@/lib/player/pagePlayer";
@@ -124,6 +125,8 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
 
   // The timed words, asked for as the page opens, so they light at once.
   useEffect(() => warmTiming(indexVariant), [indexVariant]);
+  // The faces of the chants beside it, which may be in another script (lib/chants/wordFaces.ts).
+  useEffect(() => warmChantWords(), []);
 
   // The dock is this chant's player here: while what the mini player would
   // show is one of these recordings, it steps aside; streamed, or from its

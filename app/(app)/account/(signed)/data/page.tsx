@@ -6,6 +6,7 @@ import { PushOptIn } from "@/components/profile/PushOptIn";
 import { CommunityPushSwitch } from "@/components/profile/CommunityPushSwitch";
 import { EmailPreferences } from "@/components/profile/EmailPreferences";
 import { PatronSaintPicker } from "@/components/profile/PatronSaintPicker";
+import { NotInApps } from "@/components/platform/NotInApps";
 
 export const metadata = { title: "Data" };
 
@@ -33,13 +34,15 @@ export default function DataTabPage() {
   return (
     <div className="flex flex-col gap-8">
       <ProfileSyncStatus />
-      <div className="hidden md:contents native-md-hidden" data-desktop-only="">
-        <ProfileSettings />
-        <PushOptIn />
-        <CommunityPushSwitch />
-        <EmailPreferences />
-        <PatronSaintPicker />
-      </div>
+      <NotInApps>
+        <div className="hidden md:contents native-md-hidden" data-desktop-only="">
+          <ProfileSettings />
+          <PushOptIn />
+          <CommunityPushSwitch />
+          <EmailPreferences />
+          <PatronSaintPicker />
+        </div>
+      </NotInApps>
       {/* One Sync now: the status above carries it (1.8). */}
       <ProfileData signedIn withSync={false} />
       <ProfileDanger signedIn />

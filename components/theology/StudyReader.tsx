@@ -49,7 +49,7 @@ export function ReaderPartLine({ total }: { total: number }) {
   const { t } = useTranslate();
   const part = usePart(total);
   return (
-    <p aria-live="polite" className="truncate font-sans text-[11.5px] font-medium leading-tight text-paper/55">
+    <p aria-live="polite" className="truncate font-sans text-[13px] font-medium leading-tight text-paper/55">
       {t("paths.part", { n: part, total })}
     </p>
   );
@@ -134,6 +134,7 @@ export function StudyReader({
       <nav
         aria-label={t("saints.contents")}
         data-part-segments=""
+        data-under-bar=""
         className="fixed inset-x-0 top-12 below-topbar z-20 bg-night/95 px-5 pb-1.5 md:static md:bg-transparent md:px-0"
       >
         <ol className="mx-auto flex w-full max-w-[680px] gap-[5px]">

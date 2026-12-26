@@ -33,6 +33,7 @@ import { Eyebrow } from "@/components/ui/Graphite";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { findersByRegion } from "@/lib/parishes/finders";
 
+import { InviteFriend } from "./InviteFriend";
 import { RegionOrder } from "./RegionOrder";
 
 // The mark at the end of each row: an arrow leaving to the upper right.
@@ -89,6 +90,9 @@ export function ParishFinderList() {
           </span>
           <ChevronRight size={18} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
         </Link>
+
+        {/* And for the one who goes already: a friend invited (2.1). */}
+        <InviteFriend />
 
         {/* Said of the directories, so it stands with them and not over the card. */}
         <p className="mt-8 max-w-[64ch] font-sans text-detail text-paper/55 leading-[1.6]">

@@ -1,0 +1,159 @@
+{
+  "registry": {
+    "slug": "andrew-of-crete",
+    "name": "St. Andrew of Crete",
+    "epithet": "Archbishop of Crete · Author of the Great Canon",
+    "born": "Damascus",
+    "reposed": "8th century (Lesbos)",
+    "feastDays": [
+      "July 4"
+    ],
+    "see": "Gortyna",
+    "pronoun": "his",
+    "shortBio": "Born at Damascus in the seventh century, he went to Jerusalem as a boy and became a monk. The patriarchate, whose secretary he was, sent him to Constantinople on the business of the Sixth Ecumenical Council. He became a deacon of Hagia Sophia, then bishop of Gortyna in Crete. He wrote the Great Canon of Repentance, sung in the first and fifth weeks of Great Lent, and many other hymns. He reposed on Lesbos, returning to Crete from Constantinople.",
+    "entrySource": "The Orthodox Church in America, Lives of the Saints, July 4, whose facts are theirs and the words ours; A Dictionary of Christian Biography I (1877), under Andreas Cretensis; The Catholic Encyclopedia I (1907), under St. Andrew of Crete",
+    "life": [],
+    "works": [
+      {
+        "slug": "great-canon-and-other-hymns",
+        "title": "From the Great Canon and Other Hymns",
+        "subtitle": "For Great Lent and the Nativity of Christ",
+        "year": "Late 7th or early 8th century",
+        "blurb": "The irmoi that open the odes of his Great Canon of Repentance, most of the eighth ode of its first part, and his four hymns for the Praises of Christmas Day. In the public-domain English of G. V. Shann (1891), H. J. W. Tillyard (1923) and R. F. Littledale (1863).",
+        "topics": [
+          "Repentance",
+          "Lent",
+          "Hymnography",
+          "Nativity"
+        ]
+      }
+    ]
+  },
+  "calendar": [
+    {
+      "day": "07-04",
+      "name": "St. Andrew, Archbishop of Crete"
+    }
+  ],
+  "groups": [
+    "church-fathers",
+    "hierarchs"
+  ],
+  "knownForms": [
+    "Andrew, Archbishop of Crete"
+  ],
+  "typedForms": [
+    "Andreas of Crete",
+    "Andrew of Jerusalem",
+    "Andrew the Jerusalemite",
+    "Andrew of Gortyna"
+  ],
+  "authorMeta": {
+    "traditions": [
+      "greek"
+    ],
+    "era": "councils"
+  },
+  "entries": [
+    {
+      "work": "great-canon-and-other-hymns",
+      "by": "andrew-of-crete",
+      "form": "hymns",
+      "scope": "selections"
+    }
+  ],
+  "links": {
+    "history": [],
+    "councils": [],
+    "disciples": [],
+    "namedIn": [
+      "lib/saints/saints.ts:1595 (St. Mary of Egypt, life: \"the Great Canon of St. Andrew of Crete sung throughout\")",
+      "lib/saints/saints.ts:7588 (St. Patapius of Egypt, entry: \"St. Andrew of Crete wrote three homilies on him.\")",
+      "data/saints/mary-of-egypt/life-by-sophronius.json:25 (a framing line: \"the Great Canon of St. Andrew of Crete\")",
+      "data/calendar/daily-saints.json:1599 (his line of 07-04, note \"composer of the Great Canon, +740\")"
+    ]
+  },
+  "facts": [
+    {
+      "says": "Born at Damascus in the seventh century (and the card's born)",
+      "source": "The Orthodox Church in America, Lives of the Saints, July 4; A Dictionary of Christian Biography I (1877), Andreas Cretensis, pp. 111-112; for the century, The Catholic Encyclopedia I (1907), St. Andrew of Crete",
+      "where": "https://www.oca.org/saints/lives/2027/07/04/101894-saint-andrew-archbishop-of-crete; dictionaryofchri0001will_q1g2.txt, lines 19026 to 19120; https://www.newadvent.org/cathen/01473b.htm",
+      "words": "\"was born in the city of Damascus into a pious Christian family\"; the dictionary: \"was born at Damascus\"; the encyclopedia: \"b. at Damascus about the middle of the seventh century\""
+    },
+    {
+      "says": "He went to Jerusalem as a boy and became a monk",
+      "source": "The Orthodox Church in America, Lives of the Saints, July 4; The Catholic Encyclopedia I (1907), St. Andrew of Crete",
+      "where": "https://www.oca.org/saints/lives/2027/07/04/101894-saint-andrew-archbishop-of-crete; https://www.newadvent.org/cathen/01473b.htm",
+      "words": "\"At fourteen years of age he went off to Jerusalem and there he accepted monastic tonsure at the monastery of Saint Savva the Sanctified.\"; the encyclopedia: \"At the age of fifteen he repaired to Jerusalem, entered a monastery\""
+    },
+    {
+      "says": "The patriarchate, whose secretary he was, sent him to Constantinople on the business of the Sixth Ecumenical Council",
+      "source": "The Orthodox Church in America, Lives of the Saints, July 4; A Dictionary of Christian Biography I (1877), Andreas Cretensis, pp. 111-112; The Catholic Encyclopedia I (1907), St. Andrew of Crete",
+      "where": "https://www.oca.org/saints/lives/2027/07/04/101894-saint-andrew-archbishop-of-crete; dictionaryofchri0001will_q1g2.txt, lines 19026 to 19120; https://www.newadvent.org/cathen/01473b.htm",
+      "words": "\"was appointed a secretary for the Patriarchate\"; \"the locum tenens of the Jerusalem Patriarchate, Theodore, included archdeacon Andrew among the representatives of the Holy City sent to the Sixth Ecumenical Council\"; the dictionary: \"Theodore, bishop of Jerusalem, deputed him to attend the 6th General Council\"; the encyclopedia: \"finally sent by Theodore in 685 to felicitate the Emperor, Constantine Pogonatus, on the holding of the Sixth General Council\". \"On the business of\" is true by all three"
+    },
+    {
+      "says": "He became a deacon of Hagia Sophia",
+      "source": "The Orthodox Church in America, Lives of the Saints, July 4; A Dictionary of Christian Biography I (1877), Andreas Cretensis, pp. 111-112; R. F. Littledale, Offices from the Service-Books of the Holy Eastern Church (London, 1863), note 62, pp. 282-283",
+      "where": "https://www.oca.org/saints/lives/2027/07/04/101894-saint-andrew-archbishop-of-crete; dictionaryofchri0001will_q1g2.txt, lines 19026 to 19120; https://archive.org/download/officesfromserv00unkngoog/page/n301.jpg",
+      "words": "\"he was appointed archdeacon at the church of Hagia Sophia\"; the dictionary: \"At Constantinople he was ordained deacon, and appointed guardian of orphans\"; Littledale: \"was made a Deacon of the Great Church\""
+    },
+    {
+      "says": "Then bishop of Gortyna in Crete (and the card's see, and the epithet Archbishop of Crete)",
+      "source": "The Orthodox Church in America, Lives of the Saints, July 4; A Dictionary of Christian Biography I (1877), Andreas Cretensis, pp. 111-112; The Catholic Encyclopedia I (1907), St. Andrew of Crete",
+      "where": "https://www.oca.org/saints/lives/2027/07/04/101894-saint-andrew-archbishop-of-crete; dictionaryofchri0001will_q1g2.txt, lines 19026 to 19120; https://www.newadvent.org/cathen/01473b.htm",
+      "words": "\"Saint Andrew was ordained bishop of the city of Gortineia on the island of Crete\"; the page's title is \"Saint Andrew, Archbishop of Crete\"; the dictionary: \"He subsequently became archbishop of Crete\"; the encyclopedia: \"appointed to the metropolitan see of Gortyna, in Crete\""
+    },
+    {
+      "says": "He wrote the Great Canon of Repentance, sung in the first and fifth weeks of Great Lent, and many other hymns",
+      "source": "The Orthodox Church in America, Lives of the Saints, July 4; G. V. Shann, Euchology (Kidderminster, 1891), p. 269, note",
+      "where": "https://www.oca.org/saints/lives/2027/07/04/101894-saint-andrew-archbishop-of-crete; https://ccel.org/ccel/shann/euchology/euchology/png/0299=269.png",
+      "words": "\"composed many inspired writings, including the Great Canon of Repentance which is sung on Monday through Thursday of the first week of Lent\"; \"On Thursday of the fifth week, the Great Canon is sung continuously in its entirety\"; \"and many other Church hymns\"; Shann, of the irmoi printed under Thursday of the fifth week: they \"are also sung at the Great Compline on Monday, Tuesday, Wednesday and Thursday of the First Week of the Fast.\""
+    },
+    {
+      "says": "He reposed on Lesbos, returning to Crete from Constantinople",
+      "source": "The Orthodox Church in America, Lives of the Saints, July 4; the second apolytikion at saint.gr, a private site",
+      "where": "https://www.oca.org/saints/lives/2027/07/04/101894-saint-andrew-archbishop-of-crete; https://www.saint.gr/07/04/index.aspx",
+      "words": "\"He died on the island of Mytilene, while returning to Crete from Constantinople, where he had been on churchly business.\"; the apolytikion: \"ἐν Ἐρεσῶ δέ, κοιμηθείς Ἱεράρχα\", he fell asleep in Eresos. Mytilene is the chief town of Lesbos, by which the island is also called, and Eresos is a town on it"
+    },
+    {
+      "says": "Reposed in the 8th century",
+      "source": "The Orthodox Church in America, Lives of the Saints, July 4; the calendar of the Russian Church, July 4, and the app's own line (+740)",
+      "where": "https://www.oca.org/saints/lives/2027/07/04/101894-saint-andrew-archbishop-of-crete; https://days.pravoslavie.ru/Days/20270704.html; data/calendar/daily-saints.json:1600",
+      "words": "\"Church historians are not of the same opinion as to the date of death of the saint. One suggests the year 712, while others -- the year 726.\"; \"Свт. Андрея, архиеп. Критского (740)\""
+    },
+    {
+      "says": "Kept on July 4",
+      "source": "The Orthodox Church in America, Lives of the Saints, July 4; the calendars of the Church of Greece and of the Russian Church, July 4",
+      "where": "https://www.oca.org/saints/lives/2027/07/04/101894-saint-andrew-archbishop-of-crete; https://apostoliki-diakonia.gr/eortologio-agion/ (July: \"Ανδρέου αρχιεπισκόπου Κρήτης\") and https://days.pravoslavie.ru/Days/20270704.html",
+      "words": "\"Saint Andrew, Archbishop of Crete\"; \"Άγιος Ανδρέας ο Ιεροσολυμίτης Αρχιεπίσκοπος Κρήτης\"; \"Свт. Андрея, архиеп. Критского\""
+    },
+    {
+      "says": "The irmoi and the eighth ode are from his Great Canon, and the ode is of the canon's first part, sung on Monday of the first week",
+      "source": "W. Christ and M. Paranikas, Anthologia graeca carminum christianorum (Leipzig, 1871), pp. 147-157, from the Triodion; G. V. Shann, Euchology (1891), p. XXV; H. J. W. Tillyard, Byzantine Music and Hymnography (London, 1923), p. 22",
+      "where": "https://archive.org/details/anthologiagraeca00chri; https://ccel.org/ccel/shann/euchology; https://archive.org/download/byzantinemusichy00till/page/n33.jpg",
+      "words": "under the name ΑΝΔΡΕΟΥ ΚΡΗΤΗΣ: \"Τοῦ μεγάλου κανόνος τὸ πρῶτον τμῆμα ψαλλόμενον τῇ β΄ τῆς α΄ ἑβδομάδος τῶν νηστειῶν ἐν τῷ ἀποδείπνῳ\", with the same irmoi (Βοηθὸς καὶ σκεπαστής) and the same eighth ode; Shann: \"The Great Canon of S. Andrew of Crete. Page 62. For the Irmi of this vide page 267, et seq.\"; Tillyard: \"Saint Andrew of Crete is supposed to have written nineteen canons, of which the Great Canon, sung in Lent, is the most famous ... I quote the eighth ode\""
+    },
+    {
+      "says": "The four hymns for Christmas Day are his: Andrew of Jerusalem is St. Andrew of Crete",
+      "source": "R. F. Littledale, Offices (London, 1863), p. 205 and note 62, p. 282; W. Christ and M. Paranikas, Anthologia graeca carminum christianorum (Leipzig, 1871), pp. XLII and 97-98; saint.gr, a private site, July 4",
+      "where": "https://archive.org/download/officesfromserv00unkngoog/page/n223.jpg and n300.jpg; https://archive.org/details/anthologiagraeca00chri; https://www.saint.gr/07/04/index.aspx",
+      "words": "\"Hymn of Andrew of Jerusalem\"; \"This is the writer better known as S. Andrew of Crete.\"; the Anthologia prints the same four under \"ΑΝΔΡΕΟΥ ΙΕΡΟΣΟΛΥΜΙΤΟΥ, Ἰδιόμελα εἰς τὴν Χριστοῦ γέννησιν\" and explains the name: \"Hierosolymitani cognomen sortitus est, quod iuvenis patriarchae Hierosolymitano ab epistulis fuit\"; the Church of Greece calls him \"ο Ιεροσολυμίτης Αρχιεπίσκοπος Κρήτης\""
+    }
+  ],
+  "disagreements": [
+    "The council of 712, which rejected the Sixth Ecumenical Council at the emperor Philippicus's will. Hefele, A History of the Councils of the Church V (Edinburgh, 1896), p. 258, names him among the bishops who joined in it (\"particularly Germanus of Cyzicus, Andrew of Crete, and others\"); the Catholic Encyclopedia (1907) says he attended it, \"but in the following year amended his course\"; Littledale (1863), note 62, calls Monothelitism \"a heresy which he afterwards abandoned\". St. Theophanes' Chronicle (PG 108, 736), as A. I. Vinogradov's study quotes it (azbyka.ru, note 60), has St. Andrew and Germanus of Cyzicus sign the council and anathematize the Sixth; the study answers that he gave way in words only, thinking otherwise in his heart. The Life at oca.org, both Russian Lives and the Dictionary of Christian Biography say nothing of it. It is not in the entry.",
+    "The Sixth Ecumenical Council itself. oca.org and the Dictionary of Christian Biography say the patriarchate of Jerusalem sent him to it in 680, and oca.org that he contended there against the heresy. The Catholic Encyclopedia has him sent in 685, after it, to congratulate the emperor. The Council's Acts name another man as Jerusalem's envoy, the monk and priest George (Hefele V, p. 151; a note in the article L'Église maronite du Ve au IXe siècle, Échos d'Orient IX, 1906, says that George sat in every session and signed). So the entry says \"on the business of\" the Council, and no more.",
+    "The year of his repose: 712 or 726 (oca.org), 740 (the Russian Church, and the app's line), 740 or 720 (the Catholic Encyclopedia), about 732 (Littledale). Oudin and Papebroch would put him at 840 to 850; the Dictionary of Christian Biography thinks a likeness of name misled them, and that some of the works they argue from are by later namesakes. The entry gives no year, and the card says 8th century.",
+    "The year he was made bishop: in the reign of Justinian II, 685 to 695 (oca.org), toward the end of the 7th century (Christ and Paranikas, p. XLII), 711 (Littledale). Not given.",
+    "His years at Jerusalem: oca.org has him tonsured at fourteen in the monastery of St. Sabbas; the Catholic Encyclopedia has him enter \"a monastery\" at fifteen. The entry says \"as a boy\" and names no monastery.",
+    "His office at Hagia Sophia: archdeacon (oca.org), deacon (the Dictionary of Christian Biography, the Catholic Encyclopedia, Littledale). The entry says deacon.",
+    "oca.org also tells that he could not speak until he was seven, and spoke after receiving Communion. No other source opened tells it, so it is left out.",
+    "His see: oca.org, the Russian Life 4153 and the Catholic Encyclopedia say Gortyna. Vinogradov holds that his first city in Crete is not known, and that he had Gortyna only from 712. The entry says Gortyna."
+  ],
+  "clergy": [
+    "St. Theophanes says that St. Andrew and St. Germanus of Constantinople (then of Cyzicus) signed the council of 712, which rejected the Sixth Ecumenical Council at the emperor's will. Neither page says so. Is the silence right, or should each page say it, with their return to the Council?",
+    "Tillyard's English of the stanza to the Trinity in Ode 8 (1923, p. 22) does not call on the Son in its first line, where the Greek does, and can be read as if the Spirit begot the Word. It is left out. May it stand with a note that says what the Greek says?"
+  ],
+  "notes": "THE WORK. His own words, in prose, so Neale's verse is not used. Three sections from three printings, each read on its page images: the irmoi of the Great Canon (Shann, 1891), the eighth ode of its first part (Tillyard, 1923), and the four Christmas hymns he is credited with under his other name, Andrew of Jerusalem (Littledale, 1863). Of the canon's 250 stanzas this is a small part, so the scope is selections and the title says From. THE TITLE. If only the Great Canon is wanted, take the third passage out of the spec, run the ingest again, and call it \"From the Great Canon\"; \"Hymns for Lent and the Nativity\" is the other title tried. All three fit every cover size (lib/reading/coverText.ts). TILLYARD'S ENGLISH passes over two stanzas of the ode without saying so (the Jordan parted by Elijah's mantle, and the last, to the Mother of God); found by reading it beside the Greek, and the source line says it. He died in 1968 (archive.org's catalogue has 1881-1968), the same year as Lowther Clarke, whose Palladius the app already uses: free by the house's rule as printed before 1931, but in Britain both men's words stay in copyright to the end of 2038. Section 2 is the one to drop if that matters. LITTLEDALE prints the four hymns in lines; the reader has no line breaks inside a paragraph, so each is one paragraph with its lines run on, as the house sets a couplet in prose. The source line says so. NOT OPENED: N. Orloff's Ferial Menaion of 1900 (his canon of September 8), which archive.org has only as a reprint lent to members; the part of the Great Canon in J. M. Neale's General Introduction II (1850), p. 876, of which only volume I was found; the study of his life in Échos d'Orient V (1902), p. 380, to which the 1906 volume points, and which archive.org does not have. COUNCIL AND HISTORY links are empty on purpose, and he is not put in the group council-fathers: his part in the Council of 680 is in doubt, and he is named at the false council of 712 (see disagreements). If you want the link all the same, the council is third-constantinople and its event third-council-of-constantinople. THE OTHER ANDREW OF CRETE is the martyr of October 17 (data/calendar/daily-saints.json:2768, \"Venerable-martyr Andrew of Crete the Just\", +767): his line stays without a slug. Every other text in the app that says \"Andrew of Crete\" means this saint. READING ROOM: themes that would fit are lent for sections 1 and 2 (\"The Great Canon is sung in the first week of Great Lent, and whole on Thursday of the fifth\") and nativity for section 3 (\"His four hymns for the Praises of Christmas Day\")."
+}

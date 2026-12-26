@@ -5,7 +5,8 @@ import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 
 import { getNewTestamentCategories, getOldTestamentCategories } from "@/lib/bible/books";
-import { PROSE_BOOKS, READING_FLOW_PREPAINT, paragraphsIn, proseByDefault } from "../flowDefault";
+import { BIBLE_PREPAINT } from "@/lib/bible/firstTime";
+import { PROSE_BOOKS, paragraphsIn, proseByDefault } from "../flowDefault";
 
 // Paragraphs by default for the books told as stories (2.1, round 6 item 2, his yes of 2026-12-18). What a
 // reader would notice if this broke: the Gospels still a list of lines, the Psalms run together as prose,
@@ -45,7 +46,7 @@ describe("drawn before the first paint, so nothing turns under the reader", () =
       document: { documentElement: { setAttribute: (k: string, v: string) => (set[k] = v) } },
     };
     sandbox.window = sandbox;
-    vm.runInNewContext(READING_FLOW_PREPAINT, sandbox);
+    vm.runInNewContext(BIBLE_PREPAINT, sandbox);
     return set;
   }
 

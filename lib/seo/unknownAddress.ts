@@ -20,7 +20,8 @@
  * itself would call notFound(): an address with a dot in it (a file, which
  * public/ serves), an index, and any address of another shape are left to
  * the routes (Next answers an address no route has with a true 404 itself).
- * The shop's stores come from the database and are not checked here.
+ * The shop's stores and pieces come from the database and are not checked here: no outline comes before those pages, so
+ * they answer a true 404 themselves (app/(app)/shop, his note 39).
  *
  * A prayer read through the generic reader (/prayers/[planId]) and a lesson (/prayers/learning/[lessonId]) were left
  * out, and answered 200 to any made-up name under the Prayers section's loading outline: Google's "soft 404" in Search

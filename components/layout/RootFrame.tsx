@@ -28,9 +28,12 @@ import { useAskCampaignsAtFirstLaunch } from "@/lib/campaigns/useCampaignsOpen";
 import { ClergyWelcomeHost } from "@/components/community/ClergyWelcomeHost";
 import { DesktopPresenceBridge } from "@/components/desktop/DesktopPresenceBridge";
 import { DiscordFirstRun } from "@/components/desktop/DiscordFirstRun";
+import { DidNotLoad } from "@/components/errors/DidNotLoad";
 import { ErrorReportBridge } from "@/components/errors/ErrorReportBridge";
+import { GiftBridge } from "@/components/gifts/GiftBridge";
 import { LocaleBootstrap } from "@/components/i18n/LocaleBootstrap";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
+import { KeepPlusHost } from "@/components/billing/KeepPlusHost";
 import { AppNudge } from "@/components/marketing/AppNudge";
 import { NativeBridge } from "@/components/native/NativeBridge";
 import { PackBridge } from "@/components/native/PackBridge";
@@ -58,7 +61,6 @@ import { StreakSavedHost } from "@/components/streak/StreakSavedHost";
 import { AppThemeController } from "@/components/theme/AppThemeController";
 import { KeepsakeSync } from "@/components/theme/KeepsakeSync";
 import { InputModality } from "@/components/ui/InputModality";
-import { ArtRoot } from "@/components/art/ArtRoot";
 import { MotionRoot } from "@/components/ui/MotionRoot";
 import { UpdateBridge } from "@/components/update/UpdateBridge";
 import { TourHost } from "@/components/whats-new/tour/TourHost";
@@ -162,8 +164,6 @@ export function RootFrame({
             phone speed check, and in a browser that asked for calm says so
             once. */}
         <MotionRoot />
-        {/* Silver Night's mark on <html> while it is on (2.0, components/art/ArtRoot.tsx). */}
-        <ArtRoot />
         {children}
         {/* Here, not in (app)/layout.tsx. Today is app/page.tsx, outside the
             (app) group, so a bar mounted there would unmount on every Today
@@ -190,6 +190,12 @@ export function RootFrame({
             and again from the bell's line. Here for the reason above. Renders nothing, and loads
             nothing, for everyone else. */}
         <ClergyWelcomeHost />
+        {/* Plus that was given, in its last two days: when it ends, and the way to keep it, once (2.1).
+            Renders nothing, and loads nothing, for everyone else. */}
+        <KeepPlusHost />
+        {/* A gift that waits for this reader, once per app open. Here for the reason above: in the
+            (app) layout it never opened on Today. Renders nothing for everyone else. */}
+        <GiftBridge />
         {/* And once more. This was in (app)/layout.tsx, so the palette did
             not exist on Today, which is the app's front door and the screen a
             phone reader returns to. Renders nothing until it is opened, and
@@ -209,6 +215,9 @@ export function RootFrame({
         {/* The errors list (admin A10): a script or a promise that fails on any
             screen, reported once (lib/errors/report.ts); renders nothing. */}
         <ErrorReportBridge />
+        {/* What a tap asked for did not come, and the page stays: one line at the foot (lib/errors/partIsHere.ts).
+            Here because it is said over whatever page, or sheet, the reader is on. Renders nothing until then. */}
+        <DidNotLoad />
         {/* Every download a reader starts, told to the bell's sheet and to the
             phone (lib/downloads), and Purify's own ask before the phone's
             prompt. Inside the provider because what it tells the phone and

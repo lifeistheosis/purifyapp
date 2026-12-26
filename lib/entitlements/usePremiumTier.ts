@@ -41,6 +41,11 @@ function readCache(): PremiumTier | null {
   return null;
 }
 
+/** What this device last knew, without asking anyone: for a question that only a reader with Plus is ever asked. */
+export function cachedPremiumTier(): PremiumTier | null {
+  return typeof window === "undefined" ? null : readCache();
+}
+
 function writeCache(t: PremiumTier) {
   remembered = t;
   try {

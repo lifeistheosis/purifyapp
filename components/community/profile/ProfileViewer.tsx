@@ -525,7 +525,7 @@ export function ProfileViewer({
                 <CommunityAvatar name={m.name} url={m.avatar} size={36} />
                 <span className="min-w-0">
                   <span className="block truncate font-sans text-ui font-semibold text-paper">{m.name}</span>
-                  <span className="block truncate font-sans text-caption text-paper/55">@{m.handle}</span>
+                  <span className="block truncate font-sans text-caption text-paper/55"><bdi>@{m.handle}</bdi></span>
                 </span>
               </button>
             </li>
@@ -653,7 +653,7 @@ export function ProfileViewer({
                     label={t("profile.sections")}
                     panels={{
                       about: <ProfileAboutDoor profile={profile} onNavigate={onClose} onPicture={onPicture} inCommon={inCommon} />,
-                      badges: <MedalCase badges={profile.badges} />,
+                      badges: <MedalCase badges={profile.badges} toEarn={mine} />,
                       posts: postList,
                       campaigns: campaigns.length > 0 ? <ProfileCampaigns campaigns={campaigns} onOpen={onClose} /> : undefined,
                     }}

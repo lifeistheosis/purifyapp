@@ -45,7 +45,7 @@ describe("the greeting, drawn", () => {
     // The small line is the date and the feast's rank; the fast and the count
     // stand under the saint's name (1.9, the fifteen screens).
     expect(out).toContain(">Sunday, November 8 · Feast<");
-    expect(out).toContain(">No fast · 175 days until Pascha<");
+    expect(out).toContain(">No fast<");
     expect(out).toContain(SYNAXIS);
     expect(out).toContain('src="/saints/icons/archangel-michael.v3.jpg"');
     expect(out).toContain('href="/saints/archangel-michael#hymns"');
@@ -62,7 +62,7 @@ describe("the greeting, drawn", () => {
   it("marks a great feast, and the fast it falls in", async () => {
     const out = await draw("orthodox", NOV_21);
     expect(out).toContain(`>Saturday, November 21 · ${en["today.greet.greatFeast"]}<`);
-    expect(out).toContain(`>${en["calendar.fast.nativityWeekend.label"]} · `);
+    expect(out).toContain(`>${en["calendar.fast.nativityWeekend.label"]}<`);
     expect(out).toContain("Entrance of the Most Holy Theotokos into the Temple");
     // The Theotokos has an akathist but no hymns of the feast in the library.
     expect(out).not.toContain(en["today.greet.hymns"]);
@@ -97,16 +97,24 @@ describe("the greeting, drawn", () => {
   });
 
   // Pascha's count left The Church today's rows for the date line (round 3
-  // r3-21, the owner's pick A), as the Prayers day card writes it.
-  it("ends every reader's date line with Pascha's count", async () => {
+  // r3-21, the owner's pick A), as the Prayers day card writes it; from the Triodion alone since 2.1
+  // (the fifty, 12, his yes of 2026-12-14: "keep it simplified, better on the eyes").
+  it("ends every reader's date line with Pascha's count, from the Triodion", async () => {
     const orthodox = await draw("orthodox", new Date(Date.UTC(2026, 10, 13, 12)));
-    // For the Orthodox reader the count stands under the saint, after the fast (1.9).
+    // In November, 170 days out, no count: the fast alone under the saint.
     expect(orthodox).toContain(">Friday, November 13<");
-    expect(orthodox).toContain(`>${en["calendar.fast.fridayFast.label"]} · 170 days until Pascha<`);
-    expect(await draw("orthodox", NOV_8)).toContain(">No fast · 175 days until Pascha<");
+    expect(orthodox).toContain(`>${en["calendar.fast.fridayFast.label"]}<`);
+    expect(orthodox).not.toContain("until Pascha");
+    expect(await draw("orthodox", NOV_8)).toContain(">No fast<");
     for (const type of ["learning", "new"] as const) {
-      expect(await draw(type, NOV_8), type).toContain("Sunday, November 8 · 175 days until Pascha");
+      const out = await draw(type, NOV_8);
+      expect(out, type).toContain(">Sunday, November 8<");
+      expect(out, type).not.toContain("until Pascha");
     }
+    // The Sunday of the Publican and the Pharisee, seventy days out, opens the count.
+    const orthodoxTriodion = await draw("orthodox", new Date(Date.UTC(2027, 1, 21, 12)));
+    expect(orthodoxTriodion).toContain("70 days until Pascha");
+    expect(await draw("learning", new Date(Date.UTC(2027, 1, 20, 12)))).not.toContain("until Pascha");
     // On the day itself, and one day before it.
     expect(await draw("learning", new Date(Date.UTC(2027, 4, 2, 12)))).toContain(`Sunday, May 2 · ${en["prayers.paschaToday"]}`);
     expect(await draw("learning", new Date(Date.UTC(2027, 4, 1, 12)))).toContain("Saturday, May 1 · 1 day until Pascha");
@@ -139,5 +147,39 @@ describe("the greeting, drawn", () => {
         expect(white[0]).toContain("text-night");
       }
     }
+  });
+});
+
+// The fifty, 11 (his yes of 2026-12-14): the star band said "Nativity Fast · day 30 of 40", the line
+// under the saint "Nativity Fast, fish allowed" right under it, and The Church today's Fast said it a
+// third time. The fast is said once, in The Fast, its fuller place (his rule of 2026-11-22).
+describe("the fast said once under the Nativity star", () => {
+  const drawWithStar = async (today: Date) => {
+    live.type = "orthodox";
+    live.today = today;
+    const verses = await loadHourVerses();
+    const star = createElement("span", { "data-star": "" });
+    return renderToString(
+      createElement(MessagesProvider, { locale: "en", messages: en } as ProviderProps, createElement(GreetingHeader, { verses, star })),
+    );
+  };
+
+  it("leaves the fast to the star on the fast's days", async () => {
+    const out = await drawWithStar(NOV_21);
+    expect(out).toContain('data-star=""');
+    expect(out).toContain("Entrance of the Most Holy Theotokos into the Temple");
+    expect(out).not.toContain(en["calendar.fast.nativityWeekend.label"]);
+  });
+
+  it("keeps it under the saint on the other days", async () => {
+    expect(await drawWithStar(NOV_8)).toContain(">No fast<");
+  });
+
+  it("and the star counts the fast's day without naming the fast", async () => {
+    const { readFileSync } = await import("node:fs");
+    const card = readFileSync("components/today/NativityStarCard.tsx", "utf8");
+    expect(card).toContain('{t("plans.dayOf", { day: n, total: days.length })}');
+    expect(card).not.toContain("today.nativityStar.eyebrow");
+    expect(en["plans.dayOf"]).toBe("Day {day} of {total}");
   });
 });

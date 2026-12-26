@@ -4,19 +4,15 @@ import type { Saint } from "@/lib/saints/saints";
 import { NewOnPage } from "@/components/library/NewMarks";
 import { heroTitle } from "@/lib/saints/page";
 import { cn } from "@/lib/cn";
-import { T } from "@/components/i18n/T";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { BookmarkSaintButton } from "./BookmarkSaintButton";
-import { BumpButton } from "./BumpButton";
-import { FeastDays } from "./FeastDays";
 import { SaintHeroPicture } from "./SaintHeroPicture";
 import { SaintHeroTitle } from "./SaintInReadersLanguage";
 
 type Props = {
-  saint: Pick<Saint, "slug" | "name" | "epithet" | "feastDays" | "iconUrl" | "complete">;
+  saint: Pick<Saint, "slug" | "name" | "epithet" | "feastDays" | "iconUrl">;
   /** The saint's hero picture (lib/saints/heroes.ts), its address decided by the build. */
   hero: { src: string; width: number; height: number } | null;
-  bump: { bumped: boolean; total: number; signedIn: boolean };
 };
 
 /**
@@ -25,16 +21,16 @@ type Props = {
  *
  * On a phone: the icon fills the top of the screen and fades in as the page
  * opens (SaintHeroPicture), the name in Lora set over its foot, at the
- * start of the line as the design draws it, and under it his title and his
- * feast day; then one row, what asking for his writings means, the request,
- * and Share; then the doors (SaintDoors), each arriving after the one above.
- * Save is in the top bar beside the way back on a phone, as the design puts
- * it (the page passes it to MobileTopBar), and at the end of the row on a
- * computer, which has no such bar.
+ * start of the line as the design draws it, and under it his title; then
+ * Share; then the doors (SaintDoors), each arriving after the one above. Save
+ * is in the top bar beside the way back on a phone, as the design puts it (the
+ * page passes it to MobileTopBar), and beside Share on a computer, which has
+ * no such bar.
  *
- * The design's row opens with "Listen to his Life". No saint's Life has a
- * recording in the app yet (read-aloud covers the Bible), so the request
- * keeps that place until one does, rather than a button with nothing to play.
+ * The request for more of his writings stood in this row, between what asking
+ * means and Share, until 2.1: it is in the Writings now, at their foot, or at
+ * the foot of his Life where he has no Writings yet (his yes of 2026-12-14 to
+ * the minimalist batch, 6; the page's `ask`).
  *
  * Without a sharp picture of him, the icon stands at its own size on its
  * plate and the name is centred under it, as before. On a tablet and a
@@ -43,7 +39,7 @@ type Props = {
  * The h1 carries the id the top bar watches: the bar's name arrives when
  * this one has scrolled away (MobileTopBar, revealTitleOn).
  */
-export function SaintHero({ saint, hero, bump }: Props) {
+export function SaintHero({ saint, hero }: Props) {
   const title = heroTitle(saint.epithet);
   const picture = Boolean(hero || saint.iconUrl);
   return (
@@ -64,35 +60,21 @@ export function SaintHero({ saint, hero, bump }: Props) {
           <h1 id="saint-name" lang="en" dir="ltr" className="text-title leading-[1.1] text-balance text-paper md:text-display">
             {saint.name}
           </h1>
-          <p className="mt-2 font-sans text-ui leading-snug text-paper/70">
-            {title ? (
-              <>
-                <SaintHeroTitle english={title} />
-                <span aria-hidden className="mx-1.5">
-                  ·
-                </span>
-              </>
-            ) : null}
-            <span className="whitespace-nowrap">
-              <T k="saints.feastLabel" /> <FeastDays days={saint.feastDays.slice(0, 1)} />
-            </span>
-          </p>
+          {/* His title alone under his name: the feast days are said once, in the facts of his Life and the
+              computer's rail (his yes of 2026-12-14 to the minimalist batch, 5). */}
+          {title ? (
+            <p className="mt-2 font-sans text-ui leading-snug text-paper/70">
+              <SaintHeroTitle english={title} />
+            </p>
+          ) : null}
         </div>
-        <div className="saint-head-in mt-5" style={{ "--i": 2 } as CSSProperties}>
-          <BumpButton
-            slug={saint.slug}
-            saintName={saint.name}
-            initialBumped={bump.bumped}
-            initialTotal={bump.total}
-            signedIn={bump.signedIn}
-            complete={saint.complete}
-            trailing={
-              <>
-                <BookmarkSaintButton slug={saint.slug} name={saint.name} className="hidden md:inline-flex native-md-hidden" />
-                <ShareButton title={saint.name} round />
-              </>
-            }
-          />
+        <div
+          data-saint-actions=""
+          className={cn("saint-head-in mt-5 flex items-center gap-2", hero ? "justify-start" : "justify-center md:justify-start")}
+          style={{ "--i": 2 } as CSSProperties}
+        >
+          <BookmarkSaintButton slug={saint.slug} name={saint.name} className="hidden md:inline-flex native-md-hidden" />
+          <ShareButton title={saint.name} round />
         </div>
       </div>
     </header>

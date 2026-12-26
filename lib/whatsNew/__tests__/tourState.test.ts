@@ -19,7 +19,8 @@ import {
   type OfferInput,
 } from "../tourState";
 import { dispatchTour, getTourState, markFor, resetTourForTests } from "../tourStore";
-import { CURRENT_VERSION, WHATS_NEW_SEEN_KEY, compareVersions, whatsNewUnseen } from "../version";
+import { toldVersion } from "../opens";
+import { WHATS_NEW_SEEN_KEY, compareVersions, whatsNewUnseen } from "../version";
 
 function storage() {
   const map = new Map<string, string>();
@@ -256,8 +257,8 @@ describe("what each move of the tour keeps", () => {
       dispatchTour(offer);
       expect(getTourState().phase).toBe("offer");
       expect(readTourMark("1.8")).toBe("seen");
-      expect(store.getItem(WHATS_NEW_SEEN_KEY)).toBe(CURRENT_VERSION);
-      expect(whatsNewUnseen(store.getItem(WHATS_NEW_SEEN_KEY))).toBe(false);
+      expect(store.getItem(WHATS_NEW_SEEN_KEY)).toBe(toldVersion());
+      expect(whatsNewUnseen(store.getItem(WHATS_NEW_SEEN_KEY), toldVersion())).toBe(false);
       dispatchTour({ type: "skip" });
       expect(getTourState()).toBe(IDLE);
       expect(readTourMark("1.8")).toBe("skipped");

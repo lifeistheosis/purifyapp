@@ -17,11 +17,15 @@ export const SECTIONS = ["prayers", "saints", "calendar", "bible", "councils", "
 
 export type SectionId = (typeof SECTIONS)[number];
 
-/** A question's key, and the keys of its answer's paragraphs. */
-export type SectionQuestion = { q: string; a: readonly string[] };
+/**
+ * A question's key, and the keys of its answer's paragraphs. `write`: the answer asks the reader to write to us, so the
+ * way there stands under it (components/faq/WriteToUs.tsx). Two answers sent the reader to "the Support page" to write, and
+ * that page is about supporting Purify and has nowhere to write (his note 5, 2026-12-23).
+ */
+export type SectionQuestion = { q: string; a: readonly string[]; write?: true };
 
 /** Telling us of a mistake: the same question wherever a section's words could hold one. */
-const MISTAKE: SectionQuestion = { q: "sectionFaq.mistake.q", a: ["sectionFaq.mistake.a"] };
+const MISTAKE: SectionQuestion = { q: "sectionFaq.mistake.q", a: ["sectionFaq.mistake.a"], write: true };
 
 export const SECTION_FAQ: Record<SectionId, readonly SectionQuestion[]> = {
   prayers: [
@@ -30,12 +34,14 @@ export const SECTION_FAQ: Record<SectionId, readonly SectionQuestion[]> = {
   ],
   saints: [
     { q: "sectionFaq.saints.lives.q", a: ["sectionFaq.saints.lives.a"] },
-    { q: "sectionFaq.saints.ask.q", a: ["sectionFaq.saints.ask.a"] },
+    { q: "sectionFaq.saints.ask.q", a: ["sectionFaq.saints.ask.a"], write: true },
     { q: "sectionFaq.saints.translate.q", a: ["sectionFaq.saints.translate.a"] },
     { q: "sectionFaq.saints.publicDomain.q", a: ["sectionFaq.saints.publicDomain.a"] },
-    { q: "sectionFaq.saints.owners.q", a: ["sectionFaq.saints.owners.a"] },
+    { q: "sectionFaq.saints.owners.q", a: ["sectionFaq.saints.owners.a"], write: true },
   ],
   calendar: [
+    // The two reckonings are said here, behind the calendar's (i), and not again at the page's foot (his
+    // minimalist batch of 2026-12-14, 5).
     { q: "faq.calendar.q", a: ["ui.theDefaultIsTheNew"] },
     { q: "faq.fasting.q", a: ["ui.trustYourPriestTheFasting"] },
     { q: "faq.jurisdiction.q", a: ["ui.noneInParticularWeTry"] },

@@ -8,14 +8,14 @@
 // This file is the tour as data, and the arithmetic of moving through it.
 // Who is offered it, and what the device keeps, is ./tourState.ts. The store
 // the screens share is ./tourStore.ts. The layer that moves between screens
-// and lights each element is components/whats-new/tour/TourLayer.tsx, and
+// and outlines each element is components/whats-new/tour/TourLayer.tsx, and
 // its look is components/whats-new/tour/TourLook.tsx with the "tour-" rules
 // in app/globals.css: the look can be replaced without touching any of this.
 //
 // A STEP names a page, an element on it and two catalog keys. The element is
 // the one carrying data-tour="<target>". The tour goes to the page with the
 // app's own client navigation (so the export and the apps move offline), waits
-// for the element, and lights it. It waits for the page rather than for a
+// for the element, and outlines it. It waits for the page rather than for a
 // clock: while the page is still arriving (its skeleton, its parts drawn one
 // after another) the tour waits, and only a page that has come and gone still
 // without the element (a screen not in this build, or one not drawn for this
@@ -25,11 +25,13 @@
 // No React and no DOM here, so all of it is tested in node
 // (lib/whatsNew/__tests__/tour.test.ts).
 
+import manifest from "@/data/library/new.json";
 import { christmasSeason } from "@/lib/reader/christmas";
 
-import { featureRelease } from "./version";
+import { isTold } from "./opens";
+import { CURRENT_VERSION, featureRelease } from "./version";
 
-/** The attribute that marks what a step lights: data-tour="<target>". */
+/** The attribute that marks what a step shows: data-tour="<target>". */
 export const TOUR_ATTR = "data-tour";
 
 export type TourStep = {
@@ -41,7 +43,7 @@ export type TourStep = {
    * page the reader is already on.
    */
   route: string | null;
-  /** The element to light: the one carrying data-tour="<target>". */
+  /** The element to outline: the one carrying data-tour="<target>". */
   target: string;
   /** Catalog keys: a title, and the stop's one line of the story. */
   title: string;
@@ -55,12 +57,6 @@ export type TourStep = {
    */
   bodyFree?: string;
   /**
-   * The lit element takes taps while the step is shown, so the reader can try
-   * it (Community's switch). Only for an element that stays on its page when
-   * used: a tap that leaves the page ends the tour.
-   */
-  tryIt?: boolean;
-  /**
    * Its screen is being built beside the tour and its element is not marked
    * yet. The tour passes over it without looking, and the pop-up does not
    * name it. lib/whatsNew/__tests__/tour.test.ts holds this true: a step
@@ -71,7 +67,7 @@ export type TourStep = {
    * The stop is the season's: shown only through it (December 2026, by the phone's own calendar,
    * lib/reader/christmas.ts), when its look's shelf stands in Reading mode and its line is true. Out
    * of it the step is passed over from the start and never counted, as an awaiting one is, so the
-   * tour never waits on a page with nothing to light (build 108 note 3).
+   * tour never waits on a page with nothing to show (build 108 note 3).
    */
   season?: true;
 };
@@ -79,14 +75,6 @@ export type TourStep = {
 export type Tour = {
   /** The release it belongs to, "1.8". Its patches (1.8.1) share it. */
   version: string;
-  /**
-   * How its title page and close look. "night" (1.8, 1.9): the intro's night, its stars and
-   * horizon, and the release's number large. "welcome" (from 2.0): plain dark, the cross alone,
-   * and the reader greeted by the name on their account where the number stood (his word of
-   * 2026-12-05, "welcome back, whatever the name they put, or welcome back just in general",
-   * and his yes the same day to plain dark: the night goes). Left out, "night".
-   */
-  look?: "night" | "welcome";
   /** The pop-up's name and its one line, catalog keys. */
   name: string;
   line: string;
@@ -134,7 +122,6 @@ const TOUR_1_8: Tour = {
       target: "community-halves",
       title: "tour.step.community.title",
       body: "tour.story.community",
-      tryIt: true,
     },
     {
       id: "listen",
@@ -258,7 +245,6 @@ const TOUR_1_9: Tour = {
  */
 const TOUR_2_0: Tour = {
   version: "2.0",
-  look: "welcome",
   name: "whatsnew.highlights.eyebrow",
   line: "whatsnew.highlights.title",
   highlights: ["bell", "notes", "books"],
@@ -313,19 +299,58 @@ const TOUR_2_0: Tour = {
   ],
 };
 
+/** The most stops a tour has (his word on 2.0's nine: five at most; docs/plans/his-notes.md, note 35). */
+export const TOUR_MAX = 5;
+
+/**
+ * A row that opens a page new as a whole is shown at its door, by the row's address: there the thing says its name, and
+ * the reader learns where it is kept. The door is marked with that address, and wears the outline a new thing wears.
+ */
+export const DOORS: Readonly<Record<string, string>> = { "/prayers/prayer-rope": "/prayers" };
+
+/**
+ * From 2.1 a release's tour is its note's own New rows (the Herald, docs/HERALD.md): each a stop on the page the row
+ * opens (or at its door, DOORS), in the row's own name and line, which every language already has. So a tour is not
+ * written, only its elements are marked: data-tour="<the row's address>" on what is new there, a thing that says its own
+ * name, since the tour's bar does not say it again (lib/whatsNew/__tests__/tourRows.test.ts names one that is missing).
+ */
+export function tourOfRows(release: string, rows: readonly { href: string; say: readonly string[] }[]): Tour | null {
+  const steps = rows.slice(0, TOUR_MAX).map((r) => ({ id: r.href, route: DOORS[r.href] ?? r.href, target: r.href, title: r.say[0], body: r.say[1] }));
+  if (steps.length < HIGHLIGHTS_MIN) return null;
+  return {
+    version: release,
+    name: "whatsnew.highlights.eyebrow",
+    line: "whatsnew.highlights.title",
+    highlights: steps.slice(0, HIGHLIGHTS_MAX).map((s) => s.id),
+    steps,
+  };
+}
+
+/** How many of what the release brings the pop-up names. */
+export const HIGHLIGHTS_MIN = 2;
+export const HIGHLIGHTS_MAX = 3;
+
+const TOUR_NEW = tourOfRows(manifest.release, manifest.rows);
+
 /**
  * Every release that has a tour, newest first. Only this build's own release
  * is ever shown (TourHost and Take the tour ask for CURRENT_VERSION's), so
  * 1.8's and 1.9's stay as their records, and only 2.0's markers are held
  * (lib/whatsNew/__tests__/tour20.test.ts).
  */
-export const TOURS: readonly Tour[] = [TOUR_2_0, TOUR_1_9, TOUR_1_8];
+export const TOURS: readonly Tour[] = [...(TOUR_NEW ? [TOUR_NEW] : []), TOUR_2_0, TOUR_1_9, TOUR_1_8];
 
 /** The tour of the release `version` belongs to, or null when it has none. */
 export function tourFor(version: string): Tour | null {
   const release = featureRelease(version.trim());
   return TOURS.find((t) => t.version === release) ?? null;
 }
+
+/**
+ * The tour a reader may be shown now: this build's own, from its day (./opens.ts). Never an older one before it: every
+ * tour's name and line are the newest release's words.
+ */
+export const tourNow = (): Tour | null => (isTold() ? tourFor(CURRENT_VERSION) : null);
 
 /**
  * The stop's line for this reader: `bodyFree` where Purify Plus is not
@@ -335,10 +360,6 @@ export function tourFor(version: string): Tour | null {
 export function storyKey(step: TourStep, plusSold: boolean): string {
   return !plusSold && step.bodyFree ? step.bodyFree : step.body;
 }
-
-/** How many of what the release brings the pop-up names. */
-export const HIGHLIGHTS_MIN = 2;
-export const HIGHLIGHTS_MAX = 3;
 
 /**
  * The steps the pop-up names: its highlights, in their order, but never a
@@ -395,15 +416,6 @@ export function stepCount(index: number, count: number, missing: readonly number
   return { at: index - passed + 1, of: Math.max(1, count - missing.length) };
 }
 
-/**
- * At the close, the last page of the story that was shown: the last step not passed over, or null
- * when every one was. Its words stay under the close's night as the night comes in, so the foot is
- * covered, never cut away first with the page showing in its place (build 108 note 5).
- */
-export function lastShownStep(count: number, missing: readonly number[]): number | null {
-  return stepAfter(count, -1, count, missing);
-}
-
 /** Where the tour was started from, and how: the pop-up, or Take the tour. */
 export type TourOrigin = { route: string; via: "offer" | "replay" };
 
@@ -413,9 +425,7 @@ export type TourState =
   | { phase: "offer"; version: string }
   /**
    * A step. Until its element is found the layer is moving to it (going to
-   * its page, waiting for the element); once found it is lit, with its words.
-   * `shown` is the last step found, whose words stay on the card, quieted,
-   * while the tour moves on: a step passed over never shows its words.
+   * its page, waiting for the element); once found it wears the outline.
    */
   | {
       phase: "step";
@@ -423,11 +433,10 @@ export type TourState =
       index: number;
       dir: 1 | -1;
       found: boolean;
-      shown: number | null;
       missing: readonly number[];
       origin: TourOrigin;
     }
-  /** The end card: where to take the tour again. */
+  /** Past its last step: the layer goes back to where it began, and is gone. */
   | { phase: "end"; version: string; missing: readonly number[]; origin: TourOrigin };
 
 export type TourAction =
@@ -442,7 +451,7 @@ export type TourAction =
   | { type: "back" }
   /** Skip, Escape, Android's back, or the reader leaving the page: it ends. */
   | { type: "skip" }
-  /** The end card's Done. */
+  /** Done, or nothing left to show: it closes. */
   | { type: "finish" };
 
 export const IDLE: TourState = { phase: "idle" };
@@ -454,9 +463,8 @@ function at(
   dir: 1 | -1,
   missing: readonly number[],
   origin: TourOrigin,
-  shown: number | null,
 ): TourState {
-  return { phase: "step", version, index, dir, found: false, shown, missing, origin };
+  return { phase: "step", version, index, dir, found: false, missing, origin };
 }
 
 /**
@@ -478,26 +486,24 @@ export function reduceTour(state: TourState, action: TourAction): TourState {
       const missing = awaitingSteps(tour, action.at === undefined ? undefined : new Date(action.at));
       const first = stepAfter(-1, 1, tour.steps.length, missing);
       if (first === null) return { phase: "end", version: action.version, missing, origin: action.origin };
-      return at(action.version, first, 1, missing, action.origin, null);
+      return at(action.version, first, 1, missing, action.origin);
     }
 
     case "found":
       if (state.phase !== "step" || state.index !== action.index || state.found) return state;
-      return { ...state, found: true, shown: action.index };
+      return { ...state, found: true };
 
     case "missing": {
       if (state.phase !== "step" || state.index !== action.index) return state;
       const tour = tourFor(state.version);
       const count = tour?.steps.length ?? 0;
       const missing = state.missing.includes(action.index) ? state.missing : [...state.missing, action.index];
-      // A lit step whose element went has no words to keep on the card.
-      const shown = state.shown === action.index ? null : state.shown;
       const onward = stepAfter(action.index, state.dir, count, missing);
-      if (onward !== null) return at(state.version, onward, state.dir, missing, state.origin, shown);
+      if (onward !== null) return at(state.version, onward, state.dir, missing, state.origin);
       // Going back and nothing is left behind it: on to the next step there is.
       if (state.dir === -1) {
         const ahead = stepAfter(action.index, 1, count, missing);
-        if (ahead !== null) return at(state.version, ahead, 1, missing, state.origin, shown);
+        if (ahead !== null) return at(state.version, ahead, 1, missing, state.origin);
       }
       return { phase: "end", version: state.version, missing, origin: state.origin };
     }
@@ -507,14 +513,14 @@ export function reduceTour(state: TourState, action: TourAction): TourState {
       const count = tourFor(state.version)?.steps.length ?? 0;
       const onward = stepAfter(state.index, 1, count, state.missing);
       if (onward === null) return { phase: "end", version: state.version, missing: state.missing, origin: state.origin };
-      return at(state.version, onward, 1, state.missing, state.origin, state.index);
+      return at(state.version, onward, 1, state.missing, state.origin);
     }
 
     case "back": {
       if (state.phase !== "step" || !state.found) return state;
       const count = tourFor(state.version)?.steps.length ?? 0;
       const before = stepAfter(state.index, -1, count, state.missing);
-      return before === null ? state : at(state.version, before, -1, state.missing, state.origin, state.index);
+      return before === null ? state : at(state.version, before, -1, state.missing, state.origin);
     }
 
     case "skip":
@@ -523,6 +529,13 @@ export function reduceTour(state: TourState, action: TourAction): TourState {
     case "finish":
       return state.phase === "end" ? IDLE : state;
   }
+}
+
+/** Whether the step shown is the last: Next is Done there. */
+export function atLastStop(state: TourState): boolean {
+  if (state.phase !== "step") return false;
+  const count = tourFor(state.version)?.steps.length ?? 0;
+  return stepAfter(state.index, 1, count, state.missing) === null;
 }
 
 /** Whether Back has a step to go to from the one shown. */

@@ -1,0 +1,202 @@
+diff --git a/docs/plans/reader-map.json b/docs/plans/reader-map.json
+index 5ae3550d..7300b75a 100644
+--- a/docs/plans/reader-map.json
++++ b/docs/plans/reader-map.json
+@@ -650,7 +650,7 @@
+         "does": "The Psalter by kathisma, the four Gospels a chapter a day and Proverbs in a month, with your place kept and your streak counted."
+       },
+       "readers": 1112,
+-      "differentWeeks": 530,
++      "differentWeeks": 670,
+       "differentPages": 15,
+       "weeks": [
+         {
+@@ -676,7 +676,7 @@
+         "does": "The Psalter by kathisma, the four Gospels a chapter a day and Proverbs in a month, with your place kept and your streak counted."
+       },
+       "readers": 8896,
+-      "differentWeeks": 472,
++      "differentWeeks": 598,
+       "differentPages": 14,
+       "weeks": [
+         {
+@@ -702,7 +702,7 @@
+         "does": "The great events told step by step, with a map that moves to each place as you read."
+       },
+       "readers": 2224,
+-      "differentWeeks": 260,
++      "differentWeeks": 350,
+       "differentPages": 12,
+       "weeks": [
+         {
+@@ -728,7 +728,7 @@
+         "does": "See the passages a verse echoes across both Testaments, the Psalms and the prophets among them, with their words beside it, and open any of them in one tap."
+       },
+       "readers": 2224,
+-      "differentWeeks": 292,
++      "differentWeeks": 342,
+       "differentPages": 15,
+       "weeks": [
+         {
+@@ -815,7 +815,7 @@
+       "id": "newcomer",
+       "plus": null,
+       "readers": 5460,
+-      "differentWeeks": 260,
++      "differentWeeks": 350,
+       "differentPages": 13,
+       "weeks": [
+         {
+@@ -1050,7 +1050,7 @@
+   "count": {
+     "readers": 30024,
+     "noRoad": 3336,
+-    "weeks": 2897,
++    "weeks": 3393,
+     "faults": 0
+   }
+ }
+diff --git a/docs/plans/reader-map.txt b/docs/plans/reader-map.txt
+index da08ae7e..fb06775f 100644
+--- a/docs/plans/reader-map.txt
++++ b/docs/plans/reader-map.txt
+@@ -92,14 +92,14 @@ The plan it belongs to is docs/plans/reader-map.md.
+   sets of answers the screens can give (a skip is an answer too): 30024
+   of them, with no road (Purify as it always was): 3336
+   practicing: 3336 sets of answers, 675 different weeks, 16 different pages, ending at Start with the Fathers
+-  returning: 1112 sets of answers, 530 different weeks, 15 different pages, ending at Find a parish
+-  catechumen: 8896 sets of answers, 472 different weeks, 14 different pages, ending at Find a parish
+-  catholic: 2224 sets of answers, 260 different weeks, 12 different pages, ending at Find a parish
+-  protestant: 2224 sets of answers, 292 different weeks, 15 different pages, ending at Your first Liturgy or Find a parish
++  returning: 1112 sets of answers, 670 different weeks, 15 different pages, ending at Find a parish
++  catechumen: 8896 sets of answers, 598 different weeks, 14 different pages, ending at Find a parish
++  catholic: 2224 sets of answers, 350 different weeks, 12 different pages, ending at Find a parish
++  protestant: 2224 sets of answers, 342 different weeks, 15 different pages, ending at Your first Liturgy or Find a parish
+   christian: 2224 sets of answers, 315 different weeks, 13 different pages, ending at Your first Liturgy
+   seeker: 1212 sets of answers, 93 different weeks, 12 different pages, ending at Your first Liturgy
+-  newcomer: 5460 sets of answers, 260 different weeks, 13 different pages, ending at Your first Liturgy
+-  different first weeks in all: 2897
++  newcomer: 5460 sets of answers, 350 different weeks, 13 different pages, ending at Your first Liturgy
++  different first weeks in all: 3393
+   weeks that are not seven pages, hold a page twice or miss their door: 0
+ 
+ 8. THE PAGES A WEEK CAN HOLD
+diff --git a/docs/plans/reader-map/web.html b/docs/plans/reader-map/web.html
+index b6225a4a..d87eee3c 100644
+--- a/docs/plans/reader-map/web.html
++++ b/docs/plans/reader-map/web.html
+@@ -933,7 +933,7 @@ body {
+     <span class="k-eyebrow">For 2.0, the mock-up phase</span>
+     <h1>The reader web</h1>
+     <p class="k-lede">Every screen, section and way a new reader can take, from the first open to the road's door.</p>
+-    <p class="k-meta">30,024 sets of answers, 8 roads, 2,897 different first weeks. Drawn from the app's own rules, 22 November 2026.</p>
++    <p class="k-meta">30,024 sets of answers, 8 roads, 3,393 different first weeks. Drawn from the app's own rules, 22 November 2026.</p>
+   </header>
+ 
+   <section aria-label="The web">
+@@ -1233,7 +1233,7 @@ body {
+     <p>Light one road to read it step by step. All together, this is what the questions can make.</p>
+     <div class="k-stats">
+       <div class="k-stat"><span class="k-stat-label">Sets of answers</span><span class="k-stat-change">What the screens can give, a skip counted as an answer</span><span class="k-stat-value">30,024</span></div>
+-      <div class="k-stat"><span class="k-stat-label">Different first weeks</span><span class="k-stat-change">From 9 weeks written by hand, arranged by the reader's picks</span><span class="k-stat-value">2,897</span></div>
++      <div class="k-stat"><span class="k-stat-label">Different first weeks</span><span class="k-stat-change">From 9 weeks written by hand, arranged by the reader's picks</span><span class="k-stat-value">3,393</span></div>
+       <div class="k-stat"><span class="k-stat-label">With no road</span><span class="k-stat-change">Sets of answers that leave Purify as it always was</span><span class="k-stat-value">3,336</span></div>
+       <div class="k-stat"><span class="k-stat-label">Weeks that are not whole</span><span class="k-stat-change">Not seven pages, a page twice, or the door missed</span><span class="k-stat-value">0</span></div>
+     </div>
+@@ -1273,7 +1273,7 @@ body {
+ 
+   <section class="k-section" data-trail="returning" hidden>
+     <h2>The Returning road</h2>
+-    <p>1,112 of the 30,024 sets of answers land here. The reader's picks then arrange the week: 530 different first weeks come from this road, over 15 pages.</p>
++    <p>1,112 of the 30,024 sets of answers land here. The reader's picks then arrange the week: 670 different first weeks come from this road, over 15 pages.</p>
+     <h3>Who lands here</h3>
+     <div class="k-table-wrap">
+       <table class="k-table">
+@@ -1303,7 +1303,7 @@ body {
+ 
+   <section class="k-section" data-trail="catechumen" hidden>
+     <h2>The Catechumen road</h2>
+-    <p>8,896 of the 30,024 sets of answers land here. The reader's picks then arrange the week: 472 different first weeks come from this road, over 14 pages.</p>
++    <p>8,896 of the 30,024 sets of answers land here. The reader's picks then arrange the week: 598 different first weeks come from this road, over 14 pages.</p>
+     <h3>Who lands here</h3>
+     <div class="k-table-wrap">
+       <table class="k-table">
+@@ -1340,7 +1340,7 @@ body {
+ 
+   <section class="k-section" data-trail="catholic">
+     <h2>The Catholic road</h2>
+-    <p>2,224 of the 30,024 sets of answers land here. The reader's picks then arrange the week: 260 different first weeks come from this road, over 12 pages.</p>
++    <p>2,224 of the 30,024 sets of answers land here. The reader's picks then arrange the week: 350 different first weeks come from this road, over 12 pages.</p>
+     <h3>Who lands here</h3>
+     <div class="k-table-wrap">
+       <table class="k-table">
+@@ -1371,7 +1371,7 @@ body {
+ 
+   <section class="k-section" data-trail="protestant" hidden>
+     <h2>The Protestant road</h2>
+-    <p>2,224 of the 30,024 sets of answers land here. The reader's picks then arrange the week: 292 different first weeks come from this road, over 15 pages.</p>
++    <p>2,224 of the 30,024 sets of answers land here. The reader's picks then arrange the week: 342 different first weeks come from this road, over 15 pages.</p>
+     <h3>Who lands here</h3>
+     <div class="k-table-wrap">
+       <table class="k-table">
+@@ -1478,7 +1478,7 @@ body {
+ 
+   <section class="k-section" data-trail="newcomer" hidden>
+     <h2>The Newcomer road</h2>
+-    <p>5,460 of the 30,024 sets of answers land here. The reader's picks then arrange the week: 260 different first weeks come from this road, over 13 pages.</p>
++    <p>5,460 of the 30,024 sets of answers land here. The reader's picks then arrange the week: 350 different first weeks come from this road, over 13 pages.</p>
+     <h3>Who lands here</h3>
+     <div class="k-table-wrap">
+       <table class="k-table">
+diff --git a/lib/onboarding/__tests__/week.test.ts b/lib/onboarding/__tests__/week.test.ts
+index d9babe98..76812f83 100644
+--- a/lib/onboarding/__tests__/week.test.ts
++++ b/lib/onboarding/__tests__/week.test.ts
+@@ -173,6 +173,29 @@ describe("one reader's week", () => {
+     expect(week("catholic", ["fathers", "prayer", "saints"])).toEqual(["fathersPath", "nicaea", "leo", "morningRule", "jesusPrayer", "schism", "parish"]);
+   });
+ 
++  it("keeps every one of the first three picks: none is dropped off the end of the week", () => {
++    // A pick further down the road than the week reaches was counted as already held, and cut with
++    // the days past the sixth: a catechumen who asked for the Gospels, then a rule of prayer, got none.
++    expect(week("catechumen", ["gospels", "prayer"], "learning")[3]).toBe("morningRule");
++    const lost: string[] = [];
++    for (const road of ROADS) {
++      for (const lean of road === "protestant" ? LEANS : LEANS.slice(0, 1)) {
++        for (const level of [...LEVELS, null] as (Level | null)[]) {
++          for (const a of INTENTS) {
++            for (const b of INTENTS) {
++              for (const c of INTENTS) {
++                const picks = [...new Set([a, b, c])];
++                const hrefs = weekFor({ road, lean, level, picks }).map((s) => s.href);
++                for (const p of picks) if (!hrefs.includes(WEEK_STEPS[pickStep(p, level, road, lean)].href)) lost.push(`${road} ${lean} ${level}: ${picks.join(", ")} loses ${p}`);
++              }
++            }
++          }
++        }
++      }
++    }
++    expect(lost.length, lost.slice(0, 5).join("\n")).toBe(0);
++  });
++
+   it("on the seeker's road a pick of the councils or of the Church's history is the road's own day: no front page is added, and no day is pushed off the week", () => {
+     // A reader is a seeker because one of these three was the first thing they asked for (road.ts).
+     expect(week("seeker", ["fathers"])).toEqual(["fathersPath", "ignatius", "pentecost", "nicaea", "ephesus", "trisagion", "firstLiturgy"]);
+diff --git a/lib/onboarding/week.ts b/lib/onboarding/week.ts
+index c0ec2106..e7ccb36c 100644
+--- a/lib/onboarding/week.ts
++++ b/lib/onboarding/week.ts
+@@ -242,9 +242,10 @@ export function weekFor(o: { road: Road; lean: Lean; level: Level | null; picks:
+ 
+   const [first, second, third] = o.picks.map((p) => WEEK_STEPS[pickStep(p, o.level, o.road, o.lean)]);
+   if (first && !same(first, last)) body = [first, ...body.filter((s) => !same(s, first))];
+-  const held = (s: WeekStep) => same(s, last) || body.some((b) => same(b, s));
+-  if (second && !held(second)) body.splice(3, 0, second);
+-  if (third && !held(third)) body.splice(4, 0, third);
++  // Held only among the six days that stay: a step further down is cut below, and the pick with
++  // it. The second is looked at again last, since the third's day can push it off the end.
++  const held = (s: WeekStep) => same(s, last) || body.slice(0, WEEK_LENGTH - 1).some((b) => same(b, s));
++  for (const [pick, at] of [[second, 3], [third, 4], [second, 3]] as const) if (pick && !held(pick)) body.splice(at, 0, pick);
+ 
+   return [...body.slice(0, WEEK_LENGTH - 1), last];
+ }

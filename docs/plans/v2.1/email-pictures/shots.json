@@ -1,0 +1,161 @@
+{
+  "day": "2027-01-01T09:30:00-05:00",
+  "view": [
+    412,
+    846
+  ],
+  "scale": 3,
+  "pictures": {
+    "church": {
+      "email": {
+        "cut": [
+          0,
+          150,
+          412,
+          478
+        ],
+        "file": "public/whats-new/2.1/email-church.jpg",
+        "width": 720,
+        "height": 835,
+        "bytes": 28729
+      },
+      "card": {
+        "cut": [
+          0,
+          133,
+          412,
+          515
+        ],
+        "file": "docs/brand/kit/cards/2.1/church.jpg",
+        "width": 936,
+        "height": 1170,
+        "bytes": 49149
+      }
+    },
+    "invitation": {
+      "email": {
+        "cut": "whole",
+        "file": "public/whats-new/2.1/email-invitation.jpg",
+        "width": 720,
+        "height": 900,
+        "bytes": 24474
+      }
+    },
+    "rope": {
+      "email": {
+        "cut": [
+          0,
+          60,
+          412,
+          372
+        ],
+        "file": "public/whats-new/2.1/email-rope.jpg",
+        "width": 720,
+        "height": 650,
+        "bytes": 29431
+      },
+      "card": {
+        "cut": [
+          8,
+          0,
+          388,
+          485
+        ],
+        "file": "docs/brand/kit/cards/2.1/rope.jpg",
+        "width": 936,
+        "height": 1170,
+        "bytes": 60775
+      }
+    },
+    "english": {
+      "email": {
+        "cut": [
+          0,
+          92,
+          412,
+          240
+        ],
+        "file": "public/whats-new/2.1/email-english.jpg",
+        "width": 720,
+        "height": 419,
+        "bytes": 35930
+      }
+    },
+    "saints": {
+      "email": {
+        "cut": [
+          0,
+          58,
+          412,
+          372
+        ],
+        "file": "public/whats-new/2.1/email-saints.jpg",
+        "width": 720,
+        "height": 650,
+        "bytes": 44953
+      },
+      "card": {
+        "cut": [
+          0,
+          58,
+          412,
+          515
+        ],
+        "file": "docs/brand/kit/cards/2.1/saints.jpg",
+        "width": 936,
+        "height": 1170,
+        "bytes": 111623
+      }
+    },
+    "calendar": {
+      "email": {
+        "cut": [
+          0,
+          146,
+          412,
+          500
+        ],
+        "file": "public/whats-new/2.1/email-calendar.jpg",
+        "width": 720,
+        "height": 874,
+        "bytes": 26124
+      },
+      "card": {
+        "cut": [
+          0,
+          146,
+          412,
+          515
+        ],
+        "file": "docs/brand/kit/cards/2.1/calendar.jpg",
+        "width": 936,
+        "height": 1170,
+        "bytes": 41180
+      }
+    },
+    "banner": {
+      "cut": [
+        66,
+        0,
+        900,
+        506
+      ],
+      "file": "public/whats-new/2.1/email-banner.jpg",
+      "width": 960,
+      "height": 540,
+      "bytes": 25741
+    },
+    "cover": {
+      "cut": [
+        167,
+        0,
+        699,
+        506
+      ],
+      "file": "docs/brand/kit/cards/2.1/cover.jpg",
+      "width": 1216,
+      "height": 880,
+      "bytes": 41900
+    }
+  }
+}

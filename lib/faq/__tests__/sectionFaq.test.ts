@@ -92,10 +92,10 @@ describe("where the \"i\" stands", () => {
   });
 
   it("stands beside the title on Prayers and the Bible, at the end of the back bar, and after search on the shared bar", () => {
-    expect(code("components/mobile/PrayersMobile.tsx")).toContain('<MobileHeader titleKey="nav.prayers" info="prayers" />');
-    expect(code("components/mobile/BibleMobile.tsx")).toContain('<MobileHeader titleKey="nav.bible" info="bible" />');
+    expect(code("components/mobile/PrayersMobile.tsx")).toContain('<MobileHeader titleKey="nav.prayers" info="prayers" quietPlus />');
+    expect(code("components/mobile/BibleMobile.tsx")).toContain('<MobileHeader titleKey="nav.bible" info="bible" quietPlus />');
     expect(code("components/mobile/MobileHeader.tsx")).toContain('<SectionInfo section={info} className="-ms-1.5 text-paper/80" />');
-    expect(code("components/nav/NativeBackBar.tsx")).toContain('<SectionInfo section={info} className="ms-auto text-paper/80" />');
+    expect(code("components/nav/NativeBackBar.tsx")).toContain("<SectionInfo section={info} />");
     expect(BACK_BAR_SECTIONS).toEqual(["saints", "chants", "catechism", "community", "shop"]);
     // On a computer: first in the app bar's right-hand group, in its links' ink, named on hover (his yes to the drawing).
     const appNav = code("components/nav/AppNav.tsx");

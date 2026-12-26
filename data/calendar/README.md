@@ -13,6 +13,8 @@ The user's preference is stored as two independent axes:
 
 Pascha stays one calculation across all matrices. Only the fixed feasts and saint commemorations shift.
 
+One commemoration has no date, so it is not in `daily-saints.json`: David the King, Joseph the Betrothed and James the Brother of the Lord, kept on the Sunday after the Nativity. The rule is `keptWithTheNativity` in `lib/calendar/orthodox.ts`, and its sources are in `docs/plans/his-notes/30-sunday-after-nativity.md`.
+
 ## The profiled saints
 
 `profiled-saints.json` is written by a script and is not edited by hand. It is the saints registry (`lib/saints/saints.ts`) cut down to what a day needs of each profile: the slug, the name, the epithet, the feast days, the icon and a reading time. The calendar reads this file and never the registry, so a screen that only names today's saint does not load every saint's life. `lib/saints/brief.ts` has the reasoning.

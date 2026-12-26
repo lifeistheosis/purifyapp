@@ -1,0 +1,269 @@
+diff --git a/app/(app)/councils/page.tsx b/app/(app)/councils/page.tsx
+index 596a6117..fac2acf7 100644
+--- a/app/(app)/councils/page.tsx
++++ b/app/(app)/councils/page.tsx
+@@ -40,11 +40,11 @@ export default function CouncilsPage() {
+  <div className="mx-auto max-w-[1200px] w-full">
+  {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
+  <ArtHead place="councils" />
+- <p className="font-sans text-caption font-semibold text-paper/60">
++ <p data-r12-hide="14" className="font-sans text-caption font-semibold text-paper/60">
+  <T k="councils.eyebrow" />
+  </p>
+  <h1 id="councils-title" className="mt-2 max-w-[560px] font-serif text-[27px] font-bold leading-[1.13] tracking-[-0.01em] text-balance text-paper md:text-display-sm">
+- <T k="councils.h1" />
++ <span data-r12-hide="14"><T k="councils.h1" /></span><span data-r12-only="14"><T k="councils.eyebrow" /></span>
+  </h1>
+ 
+  {/* The seven, a band each with its icon. */}
+diff --git a/app/(app)/history/page.tsx b/app/(app)/history/page.tsx
+index 221612f4..0e4a0ca5 100644
+--- a/app/(app)/history/page.tsx
++++ b/app/(app)/history/page.tsx
+@@ -36,14 +36,14 @@ export default function HistoryPage() {
+   const count = publishedEvents().length;
+   const lead = (
+     <header className="pt-6 md:pt-14">
+-      <p className="font-sans text-caption font-semibold text-paper/60">
++      <p data-r12-hide="14" className="font-sans text-caption font-semibold text-paper/60">
+         <T k="nav.discoverMenu.history" />
+       </p>
+       <h1
+         id="history-title"
+         className="mt-2 max-w-[720px] text-heading font-bold leading-[1.1] tracking-[-0.01em] text-paper text-balance md:text-display-sm"
+       >
+-        <T k="study.history.lead" />
++        <span data-r12-hide="14"><T k="study.history.lead" /></span><span data-r12-only="14"><T k="nav.discoverMenu.history" /></span>
+       </h1>
+       <p className="mt-3 font-sans text-ui text-paper/70">
+         <T k="study.history.countLine" count={count} replacements={{ eras: HISTORY_ERAS.length }} />
+diff --git a/app/(app)/saints/page.tsx b/app/(app)/saints/page.tsx
+index d75f3628..47100fa4 100644
+--- a/app/(app)/saints/page.tsx
++++ b/app/(app)/saints/page.tsx
+@@ -21,7 +21,7 @@ export default function SaintsPage() {
+         {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
+         <ArtHead place="saints" />
+         <header className="border-b border-paper/8 pb-7 md:pb-10">
+-          <div className="mb-5 flex items-center gap-2.5 text-gold">
++          <div data-r12-hide="14" className="mb-5 flex items-center gap-2.5 text-gold">
+             <Cross size={18} aria-hidden />
+             <p className="font-sans text-detail font-semibold text-paper/55">
+               <T k="saints.eyebrow" />
+@@ -33,7 +33,7 @@ export default function SaintsPage() {
+             <T k="saints.h1" />
+           </h1>
+           {/* The Greek line, for every reader but a Greek one: chosen on the device. */}
+-          <SaintsGreekLine />
++          <div data-r12-hide="14"><SaintsGreekLine /></div>
+           <p className="mt-5 md:mt-6 max-w-[620px] font-sans text-ui md:text-body text-paper/75 leading-relaxed">
+             <T k="saints.indexLead" />
+           </p>
+diff --git a/app/globals.css b/app/globals.css
+index 2ac163bd..09e862a4 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -16600,3 +16600,24 @@ html[data-art] :is(
+ :where([data-motion="reduce"]) .today-hero-picture {
+   animation: none;
+ }
++
++/* MOCK (Suggestions round 12, his word "from this point on make the 2nd version made and then send
++   both for all of them"): each item's proposal behind html[data-r12="N"], which only the drawing
++   sets; without it every page draws as today. Held in round-12/item-05-14.patch, never committed. */
++[data-r12-only] { display: none !important; }
++html[data-r12="5"] [data-r12-only~="5"],
++html[data-r12="9"] [data-r12-only~="9"],
++html[data-r12="10"] [data-r12-only~="10"],
++html[data-r12="11"] [data-r12-only~="11"],
++html[data-r12="12"] [data-r12-only~="12"],
++html[data-r12="13"] [data-r12-only~="13"],
++html[data-r12="14"] [data-r12-only~="14"] { display: contents !important; }
++html[data-r12="5"] [data-r12-hide~="5"],
++html[data-r12="9"] [data-r12-hide~="9"],
++html[data-r12="10"] [data-r12-hide~="10"],
++html[data-r12="11"] [data-r12-hide~="11"],
++html[data-r12="12"] [data-r12-hide~="12"],
++html[data-r12="13"] [data-r12-hide~="13"],
++html[data-r12="14"] [data-r12-hide~="14"] { display: none !important; }
++/* 5: Pray now says the hour's prayer alone. */
++html[data-r12="5"] [data-r12-praynow] li:nth-child(n + 2) { display: none; }
+diff --git a/components/fasting/FastingTrackerClient.tsx b/components/fasting/FastingTrackerClient.tsx
+index c617dccf..ff6c1282 100644
+--- a/components/fasting/FastingTrackerClient.tsx
++++ b/components/fasting/FastingTrackerClient.tsx
+@@ -177,9 +177,9 @@ export function FastingTrackerClient() {
+         {/* The opening, as a chapter opens: the mark, the small line, the title, the short rule. */}
+         <header className="text-center">
+           <PurifyMark aria-hidden size={22} className="page-open-sub mx-auto block text-paper" />
+-          <p className="page-open-sub mt-3 font-sans text-detail font-semibold text-paper/60">{t("today.fastEyebrow")}</p>
++          <p data-r12-hide="14" className="page-open-sub mt-3 font-sans text-detail font-semibold text-paper/60">{t("today.fastEyebrow")}</p>
+           <h1 className="page-open-title mx-auto mt-1.5 max-w-[14ch] text-balance font-heading text-[34px] font-normal leading-[1.08] tracking-[-0.3px] text-paper md:max-w-none md:text-[44px]">
+-            {t("fasting.h1")}
++            <span data-r12-hide="14">{t("fasting.h1")}</span><span data-r12-only="14">{t("today.fastEyebrow")}</span>
+           </h1>
+           <span aria-hidden className="page-open-rule mx-auto mt-5 block h-px w-7 bg-paper/25" />
+         </header>
+diff --git a/components/mobile/PrayersMobile.tsx b/components/mobile/PrayersMobile.tsx
+index 8a1b2398..c2211415 100644
+--- a/components/mobile/PrayersMobile.tsx
++++ b/components/mobile/PrayersMobile.tsx
+@@ -105,13 +105,36 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
+         <h2 className={H2}>
+           <T k="today.prayNow.eyebrow" />
+         </h2>
+-        <div className="mt-3">
++        <div className="mt-3" data-r12-praynow="">
+           <PrayNow variant="mobile" leaveOut={["jesus-prayer"]} />
+         </div>
+       </section>
+ 
++      {/* MOCK (round 12, item 5): Ways to pray, one row of the app's own picture tiles. */}
++      <div data-r12-only="5">
++        <section aria-labelledby="prayers-ways" className="mt-10">
++          <h2 id="prayers-ways" className={H2}>Ways to pray</h2>
++          <SoftTileGrid className="mt-3">
++            <PictureTile
++              href="/prayers/hours"
++              heading="h3"
++              label={<T k="ui.theHours" />}
++              sub={hourNow ? (<><span aria-hidden className="tile-dot" /><T k="prayers.timeline.now" /> · <T k={`prayers.rule.${hourNow}.title`} /></>) : <T k="ui.sanctifyTheDay" />}
++              picture={hourArt?.src ?? null}
++              crop={hourArt ? tallTileCrop(hourArt.slug) : undefined}
++              lit={hourNow !== null}
++              className="row-span-2"
++            />
++            <PictureTile href="/prayers/prayer-rope" heading="h3" label={<T k="prayers.jesusPrayer" />} sub={<T k="prayers.rope.title" />} picture="/art/rope/black-wool/arc/lit.webp" />
++            <PictureTile href="/chants" heading="h3" label={<T k="chants.title" />} picture={chantCovers[0]?.src ?? null} />
++            <PictureTile href={AKATHISTS_HREF} heading="h3" label={<T k="prayers.akathists" />} sub={<T k="ui.hymnsOfPraise" />} picture={AKATHISTS.src} crop={tileCrop(AKATHISTS.slug)} />
++            <PictureTile href="/prayers/learning" heading="h3" label={<T k="ui.learnToPray" />} sub={<T k="ui.aBeginnersPath" />} picture={LEARNING.src} crop={tileCrop(LEARNING.slug)} />
++          </SoftTileGrid>
++        </section>
++      </div>
++
+       {/* The prayer of the heart */}
+-      <section className="mt-10">
++      <section data-r12-hide="5" className="mt-10">
+         <h2 className={H2}>
+           <T k="prayers.heart.eyebrow" />
+         </h2>
+@@ -157,7 +180,7 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
+           tallTileCrop). On a tablet in the apps, three across the column,
+           each one row tall; at a tablet's two pixels to the point no icon is
+           drawn past its own pixels by more than the phones allow. */}
+-      <section data-practices="" aria-labelledby="prayers-practices" className="mt-10">
++      <section data-r12-hide="5" data-practices="" aria-labelledby="prayers-practices" className="mt-10">
+         <h2 id="prayers-practices" className={H2}>
+           <T k="ui.practices" />
+         </h2>
+@@ -208,7 +231,8 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
+           <T k="prayers.bookTitle" />
+         </h2>
+         <div className="mt-3">
+-          <PrayerBookContents hourNow={hourNow} leaveOut={ABOVE_THE_BOOK} />
++          <div data-r12-hide="5"><PrayerBookContents hourNow={hourNow} leaveOut={ABOVE_THE_BOOK} /></div>
++          <div data-r12-only="5"><PrayerBookContents hourNow={hourNow} leaveOut={[...ABOVE_THE_BOOK, hourPart]} /></div>
+         </div>
+       </section>
+     </MobileShell>
+diff --git a/components/reading/ReadingRoom.tsx b/components/reading/ReadingRoom.tsx
+index 25df4a96..8b69c639 100644
+--- a/components/reading/ReadingRoom.tsx
++++ b/components/reading/ReadingRoom.tsx
+@@ -410,6 +410,23 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
+                 </CoverRow>
+               ) : null}
+ 
++              {/* MOCK (round 12, item 11): the seven places as one row of picture tiles, each opening its list. */}
++              <div data-r12-only="11">
++                <CoverRow id="by-place" title="By place">
++                  {traditions.map((row) => {
++                    const pic = (row.cards.find((c) => c.cover && !c.cover.bookOnly) ?? row.cards.find((c) => c.cover))?.cover?.src;
++                    return (
++                      <Link key={row.id} href={`?tradition=${row.id}`} className="dark-island relative block aspect-[3/4] w-[132px] shrink-0 overflow-hidden rounded-[14px] bg-night-soft">
++                        {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves files as they are. */}
++                        {pic ? <img src={pic} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : null}
++                        <span aria-hidden className="absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-night-deep via-night-deep/80 to-transparent" />
++                        <span className="absolute inset-x-0 bottom-0 px-2.5 pb-2.5 font-heading text-[15px] font-bold leading-[1.15] text-paper">{t(traditionKey(row.id))}</span>
++                      </Link>
++                    );
++                  })}
++                </CoverRow>
++              </div>
++              <div data-r12-hide="11">
+               {traditions.map((row) => (
+                 <CoverRow
+                   key={row.id}
+@@ -423,6 +440,7 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
+                   ))}
+                 </CoverRow>
+               ))}
++              </div>
+ 
+               <section aria-labelledby="row-library" className="mt-11">
+                 <h2 id="row-library" className="text-[19px] font-semibold leading-tight tracking-[-0.01em] text-paper md:text-title-sm">
+diff --git a/components/shop/ShopHomeClient.tsx b/components/shop/ShopHomeClient.tsx
+index 4aecde9c..a5709fbb 100644
+--- a/components/shop/ShopHomeClient.tsx
++++ b/components/shop/ShopHomeClient.tsx
+@@ -332,6 +332,7 @@ export function ShopHomeClient() {
+           </p>
+         </Link>
+         <Link
++          data-r12-hide="13"
+           href="/shop/sell"
+           data-mock-allow="stripe" data-mock-why="the line between the shop's two columns on a wide screen"
+           className="group block border-t border-paper/10 py-7 md:border-s md:border-t-0 md:py-9 md:ps-10"
+@@ -348,7 +349,7 @@ export function ShopHomeClient() {
+       </section>
+ 
+       {/* Merchant disclosure */}
+-      <footer className="px-5 pt-6 md:px-0">
++      <footer data-r12-hide="13" className="px-5 pt-6 md:px-0">
+         <p className="font-sans text-caption text-paper/55">{t("shop.merchantsJoinPurifyShopBy")}</p>
+       </footer>
+     </div>
+diff --git a/components/shop/ShopSubTabs.tsx b/components/shop/ShopSubTabs.tsx
+index 32a8d9db..5596170f 100644
+--- a/components/shop/ShopSubTabs.tsx
++++ b/components/shop/ShopSubTabs.tsx
+@@ -82,7 +82,7 @@ export function ShopSubTabs() {
+           {TABS.map((tab) => {
+             const active = tab.href === current;
+             return (
+-              <li key={tab.href}>
++              <li key={tab.href} data-r12-hide={tab.href === "/shop" ? undefined : "12"}>
+                 <Link
+                   href={tab.href}
+                   aria-current={active ? "page" : undefined}
+diff --git a/components/theology/TheologyHub.tsx b/components/theology/TheologyHub.tsx
+index 66f2d89e..d2580312 100644
+--- a/components/theology/TheologyHub.tsx
++++ b/components/theology/TheologyHub.tsx
+@@ -137,8 +137,10 @@ export function TheologyHub({
+         </h2>
+         <p className="mt-1.5 max-w-[60ch] font-sans text-[13px] leading-[1.5] text-paper/55">{t("study.theology.footLine")}</p>
+         <div className="mt-3.5">{slots.waysRows}</div>
+-        {slots.councils}
+-        {slots.more}
++        <div data-r12-hide="10">
++          {slots.councils}
++          {slots.more}
++        </div>
+       </section>
+     </div>
+   );
+@@ -175,11 +177,11 @@ function FirstStep({ steps, progress }: { steps: PathStep[]; progress: PathProgr
+       <div className="theology-tray relative mt-4 overflow-hidden rounded-[20px]">
+         <WholeIcon src={step.picture.src} eager className="theology-card-picture h-[188px] w-full" />
+         <div className="relative -mt-3.5 px-4 pb-4">
+-          <p className="font-sans text-caption font-semibold text-paper/55">{t("readingsFlow.of", { n: step.n, total: steps.length })}</p>
++          <p className="font-sans text-caption font-semibold text-paper/55">{t("readingsFlow.of", { n: step.n, total: steps.length })}{step.reads[0] ? <span data-r12-only="9">{" · "}<ReadMeta read={step.reads[0]} progress={progress} /></span> : null}</p>
+           <h3 id="theology-head" className="mt-0.5 font-serif text-[22px] font-bold leading-tight text-paper">
+             {step.title}
+           </h3>
+-          {done ? null : <NextRow step={step} steps={steps} progress={progress} short />}
++          {done ? null : <div data-r12-hide="9"><NextRow step={step} steps={steps} progress={progress} short /></div>}
+           {done ? (
+             <a href="#go-deeper" className={BUTTON}>
+               {t("study.apologetics.goDeeper")}

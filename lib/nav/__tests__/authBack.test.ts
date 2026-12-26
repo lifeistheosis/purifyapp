@@ -44,7 +44,7 @@ describe("the way back out of the sign-in pages", () => {
   it("is the house's chevron, named Back in the reader's language, a finger's size, mirrored where the page runs right to left", () => {
     const back = code(BACK);
     expect(back).toContain('aria-label={t("nav.back")}');
-    expect(back).toContain('<ChevronLeft size={22} className="rtl:-scale-x-100" />');
+    expect(back).toContain('<ChevronLeft {...TOP_ICON} className="rtl:-scale-x-100" />');
     expect(back).toMatch(/className="[^"]*\bsize-11\b[^"]*"/);
     expect(back).toContain('type="button"');
     for (const { code: locale } of LOCALES) {

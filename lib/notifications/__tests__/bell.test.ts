@@ -106,7 +106,7 @@ describe("the sheet", () => {
 
   it("lights the bell for a release not yet seen, an order's new word or the clergy seal just given too", () => {
     expect(read("components/nav/NotificationsButton.tsx")).toContain(
-      "const lit = inbox.unread > 0 || whatsNewUnseen(seen) || hasUnseenEnd(downloads) || ordersNew.size > 0 || sealNew;",
+      "const lit = inbox.unread > 0 || news || hasUnseenEnd(downloads) || ordersNew.size > 0 || sealNew;",
     );
   });
 });

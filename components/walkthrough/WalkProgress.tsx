@@ -38,6 +38,7 @@ export function WalkProgress({
   return (
     <div
       data-walk-progress
+      data-under-bar=""
       className="sticky top-12 below-topbar z-20 -mx-5 bg-night px-5 pb-1 pt-3 md:top-[72px] md:-mx-8 md:px-8"
     >
       <div aria-hidden className="h-[3px] w-full overflow-hidden rounded-full bg-paper/10">

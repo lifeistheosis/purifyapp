@@ -45,7 +45,7 @@ describe("a line's pictures, read back from the table and the file", () => {
   it("go through the admin tab's own editor untouched", () => {
     const tab = read("components/admin/releases/notes.tsx");
     expect(tab).toContain("...(typeof it !== \"string\" && it.before && it.after ? { before: it.before, after: it.after } : {}),");
-    expect(tab).toContain("? { category: it.category, text, before: it.before, after: it.after }");
+    expect(tab).toContain("...(it.before && it.after ? { before: it.before, after: it.after } : {})");
   });
 });
 
@@ -93,7 +93,9 @@ describe("his editing in place", () => {
 
   it("stands on the page and not in the admin tab's preview", () => {
     // The newest release on What's new, and every one before it on Earlier updates (2.1, round 12, 8).
-    expect(read("app/(app)/whats-new/page.tsx")).toContain("<ReleaseDetails entry={entries[0]} editable />");
+    // From 2.1 the newest note stands open on the page, and his door under it; a note of the old form keeps its card.
+    expect(read("app/(app)/whats-new/page.tsx")).toContain("{newest && board ? <OwnerEditDoor version={newest.version} /> : null}");
+    expect(read("app/(app)/whats-new/page.tsx")).toContain("<ReleaseDetails entry={newest} editable />");
     expect(read("app/(app)/whats-new/earlier/page.tsx")).toContain("<ReleaseDetails key={entry.version} entry={entry} when={when} editable />");
     expect(read("components/admin/releases/notes.tsx")).not.toMatch(/<ReleaseDetails[^>]*editable/);
   });

@@ -3,8 +3,10 @@
 import { usePathname, useRouter } from "next/navigation";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { shouldShowBack } from "@/lib/nav/backBar";
+import { searchesItself, shouldShowBack } from "@/lib/nav/backBar";
 import { SectionInfo } from "@/components/faq/SectionInfo";
+import { TOP_BACK, TOP_BAR, TOP_ICON } from "@/components/nav/topPlate";
+import { SearchTrigger } from "@/components/search/SearchTrigger";
 import { BACK_BAR_SECTIONS, sectionOfPath } from "@/lib/faq/sectionFaq";
 import { goBack } from "@/lib/nav/goBack";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
@@ -58,6 +60,12 @@ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
  * in lib/nav/backBar.ts for why the obvious `history.length > 1` test is wrong
  * and must not come back. The way back itself is lib/nav/goBack.ts (1.7),
  * shared with a page's own top bar, whose chevron had no floor at all.
+ *
+ * ── The same bar as a page's own ────────────────────────────────────────
+ *
+ * Its ground, its margin and its buttons are the page bar's (./topPlate.ts), and it holds what that one holds in the
+ * same places: the way back, search, then the section's "i". A page that searches its own list draws no magnifier
+ * here either (searchesItself, lib/nav/backBar.ts).
  */
 export function NativeBackBar() {
   const pathname = usePathname() ?? "";
@@ -78,19 +86,19 @@ export function NativeBackBar() {
       // match, and cancels <main>'s .safe-pt with a negative margin so nothing
       // double-pads at rest. Reproducing that by hand here is how the bar ends
       // up half under the status bar again. See globals.css.
-      className="topbar-safe sticky top-0 z-30 flex items-center border-b border-white/8 bg-night/92 px-1 backdrop-blur"
+      className={TOP_BAR}
       // What stands at the top of the screen (lib/ui/readingPlace.ts).
       data-screen-edge="top"
+      // On a long page it steps aside as every other top bar does (lib/ui/scrollAway.ts).
+      data-back-bar=""
     >
-      <button
-        type="button"
-        onClick={() => goBack(router, "/")}
-        aria-label={t("nav.back")}
-        className="tap-press hit-44 inline-flex h-10 w-10 items-center justify-center rounded-pill text-paper/80 hover:text-paper"
-      >
-        <ChevronLeft size={22} className="rtl:-scale-x-100" />
+      <button type="button" onClick={() => goBack(router, "/")} aria-label={t("nav.back")} className={TOP_BACK}>
+        <ChevronLeft {...TOP_ICON} className="rtl:-scale-x-100" />
       </button>
-      {info ? <SectionInfo section={info} className="ms-auto text-paper/80" /> : null}
+      <div className="ms-auto flex shrink-0 items-center gap-0.5">
+        {searchesItself(pathname) ? null : <SearchTrigger />}
+        {info ? <SectionInfo section={info} /> : null}
+      </div>
     </div>
   );
 }

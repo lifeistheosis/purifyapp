@@ -580,7 +580,7 @@ function UpgradeSheet({
           <div className="scrollbar-panel lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pb-6 lg:pe-2">
             {tryer.row ? (
               // A feature tried: its own screen for a moment, then Next.
-              <PlusTryPage row={tryer.row} next={tryer.next} onNext={tryer.start} />
+              <PlusTryPage row={tryer.row} next={tryer.next} onNext={tryer.start} onGone={tryer.back} />
             ) : (
               <>
                 {/* The features working, in depth: the one this lock was for

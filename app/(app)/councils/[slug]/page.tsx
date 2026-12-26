@@ -185,7 +185,7 @@ export default async function CouncilProfilePage({
  >
  {facts.map((f) => (
  <div key={f.key} className="min-w-0 px-3.5 py-2.5">
- <dt className="text-[11px] font-semibold text-paper/50">
+ <dt className="text-[13px] font-semibold text-paper/50">
  <T k={f.key} />
  </dt>
  <dd lang="en" dir="ltr" className="mt-0.5 text-[13.5px] font-semibold leading-snug text-paper">{f.value}</dd>
@@ -367,7 +367,7 @@ export default async function CouncilProfilePage({
 
  {/* The head's picture, credited where every picture of History is. */}
  {picture ? (
- <p data-council-credit="" lang="en" dir="ltr" className="mt-10 font-sans text-[11px] leading-snug text-paper/45">
+ <p data-council-credit="" lang="en" dir="ltr" className="mt-10 font-sans text-[13px] leading-snug text-paper/45">
  {picture.credit}
  </p>
  ) : null}

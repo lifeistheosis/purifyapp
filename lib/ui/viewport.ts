@@ -35,11 +35,36 @@ export type VisibleFrame = {
 };
 
 let frameCache: VisibleFrame | null = null;
+let keyboardCache = false;
+/**
+ * Whether each may have changed since it was last read. Reading the visual viewport makes the browser lay the page
+ * out first, there and then, and React reads a store again at every change it makes: with a page switch under way
+ * each reading styled and laid out the page being put in, half done (61 of the 938 ms from a tap on You to You, on
+ * build 116 with the processor slowed four times). So it is read once, and again only when the screen says it moved.
+ */
+const stale = { frame: true, keyboard: true };
+let watched: VisualViewport | null = null;
+
+/** Listens before any reader of the store does, so theirs find it said. */
+function watch(vv: VisualViewport): void {
+  if (watched === vv) return;
+  watched = vv;
+  stale.frame = stale.keyboard = true;
+  const moved = () => {
+    stale.frame = stale.keyboard = true;
+  };
+  vv.addEventListener("resize", moved);
+  vv.addEventListener("scroll", moved);
+  window.addEventListener("resize", moved);
+}
 
 function readFrame(): VisibleFrame | null {
   if (typeof window === "undefined") return null;
   const vv = window.visualViewport;
   if (!vv) return null;
+  watch(vv);
+  if (!stale.frame) return frameCache;
+  stale.frame = false;
   // A pinch zoom moves the visual viewport too. A zoomed page is the reader's
   // own doing: keep the last unzoomed frame rather than chase their fingers.
   if (Math.abs(vv.scale - 1) > 0.01) return frameCache;
@@ -90,8 +115,13 @@ export function keyboardCovers(width: number, height: number, top: number, windo
 function readKeyboard(): boolean {
   if (typeof window === "undefined") return false;
   const vv = window.visualViewport;
-  if (!vv || Math.abs(vv.scale - 1) > 0.01) return false;
-  return keyboardCovers(Math.round(vv.width), Math.round(vv.height), Math.round(vv.offsetTop), window.innerHeight);
+  if (!vv) return false;
+  watch(vv);
+  if (!stale.keyboard) return keyboardCache;
+  stale.keyboard = false;
+  keyboardCache =
+    Math.abs(vv.scale - 1) <= 0.01 && keyboardCovers(Math.round(vv.width), Math.round(vv.height), Math.round(vv.offsetTop), window.innerHeight);
+  return keyboardCache;
 }
 
 const noKeyboard = () => false;

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { NewFirst, NewGlow, NewUntilOpened } from "@/components/library/NewMarks";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { Play } from "@/components/ui/icons/Play";
 import { cn } from "@/lib/cn";
@@ -166,6 +167,7 @@ export function PictureTile({
   tone = "a",
   external = false,
   priority = false,
+  tour,
   className,
 }: {
   href: string;
@@ -190,6 +192,8 @@ export function PictureTile({
   external?: boolean;
   /** On the first screen: its picture is asked for at once, not when scrolled to. */
   priority?: boolean;
+  /** The tile is where an update's tour shows the page it opens: that page's address (lib/whatsNew/tour.ts, DOORS). */
+  tour?: string;
   /** The tile's size where it is wider than a phone's two across (the computer's Prayers, 2.0). */
   className?: string;
 }) {
@@ -200,6 +204,7 @@ export function PictureTile({
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       data-lit={lit || undefined}
+      data-tour={tour}
       className={cn(
         "lm-card press-card group relative flex min-h-[146px] flex-col justify-end overflow-hidden rounded-[22px] pb-3 ps-3.5 pe-3 pt-3 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.55)] ring-1 ring-inset ring-paper/10",
         lit && "tile-lit",
@@ -236,7 +241,8 @@ export function PictureTile({
           appear on it all at once when the change was over (1.9). The shade
           is cut to the tile's corners itself, since a thing pictured apart is
           not cut by the tile around it. */}
-      <span aria-hidden data-carry-over="" className="tile-shade absolute inset-0 rounded-[inherit]" />
+      <span aria-hidden data-carry-over="" className={cn("tile-shade absolute inset-0 rounded-[inherit]", crop?.deepShade && "tile-shade-deep")} />
+      <NewGlow href={href} />
       {/* A long one-word name breaks at a hyphen rather than running out of
           the tile ("Walkthroughs" did on a 375 px phone, 1.8), as the
           calendar's cells do. */}
@@ -244,8 +250,14 @@ export function PictureTile({
         {label}
       </Heading>
       {sub ? (
-        <p data-carry-over="" className={cn("tile-line relative mt-1 font-sans text-caption leading-[1.35]", lit ? "text-paper" : "text-paper/80")}>{sub}</p>
-      ) : null}
+        <p data-carry-over="" className={cn("tile-line relative mt-1 font-sans text-caption leading-[1.35]", lit ? "text-paper" : "text-paper/80")}>
+          <NewFirst href={href} runsOn>
+            {sub}
+          </NewFirst>
+        </p>
+      ) : (
+        <NewUntilOpened href={href} className="tile-line relative mt-1 font-sans text-caption leading-[1.35]" />
+      )}
     </Tag>
   );
 }

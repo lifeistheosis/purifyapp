@@ -1,6 +1,6 @@
 # Every prayer in modern English (2.1)
 
-His word of 2026-12-12: "yes do the rest of the prayers". Built on the branch (`414c132c3`); the words are
+His word of 2026-12-12: "yes do the rest of the prayers". Built on the branch (`414c132c3`) and on the website from `7ccdfbd0`, at his yes ("yes push it and fix the errors too"); the words are
 `docs/editorial/modern-english/review.md`, prayer by prayer. Photographed from the Android export at phone width:
 `sheet.jpg` (Settings' line beside the Third Hour), and `3-akathist.jpg`.
 

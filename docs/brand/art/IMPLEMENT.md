@@ -71,3 +71,7 @@ His words: "implement everything and send screengrabs at the very end", "yea all
 - **Letters**: both have a picture slot, but the release letter's look 3 and the others' look 2 are designs he said yes to as they are; a picture in them waits for his yes on that look.
 - **Rearranging the tiles**: the hold-to-move is built for a list; the tiles keep the reader's order but cannot be rearranged yet.
 - **Before readers have it**: his yes on these screens, the missing pictures, the gate's walk, then `ART_LIVE`.
+
+## Discover lit for every reader, 2026-12-24
+
+His word on build 116: "can you make this design the standard? just remove the text for orthodox christians since they already know it". So section 2 is every reader's now, in the live tile (`components/discover/DoorTiles.tsx`; `ArtTiles.tsx` and `DiscoverDoors.tsx` went into it), and the tiles can be rearranged. "It's all grey? what's up with that": the black and white rule and `ArtRoot.tsx` are gone, and Testers mode no longer lights the rest. The heads, onboarding's cards and the Plus pages wait behind `ART_LIVE` for his yes. The record: `docs/plans/v2.1/discover-pictures.md`.

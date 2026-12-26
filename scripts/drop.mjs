@@ -108,8 +108,7 @@ function start(release) {
   write(file(release), `${JSON.stringify(drop, null, 2)}\n`);
   console.log(`Started ${file(release)}: it covers ${drop.covers.join(", ")}.`);
   console.log("Now write, in that file:");
-  console.log("  points   what the release brought, ten at most. Each names the note line it comes from.");
-  console.log("  also     smaller things worth a line where there is room.");
+  console.log("  points   nothing: draft takes them, and also, from the note. Tune them once they are there.");
   console.log("  never    what may not be said yet (switched off, not built, not seen working), with why.");
   console.log("  figures  the numbers a caption or a card may carry, with where each comes from.");
   console.log("  builds   the two store build numbers, once the builds are made.");

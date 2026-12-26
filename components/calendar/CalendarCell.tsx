@@ -93,7 +93,7 @@ function CalendarCellImpl({
  // roughly 47 fetches of the page payload for a screen where at most one
  // will be tapped. Same call made twice before for the same reason, both
  // with measurements: MobileChapterStrip (one page view fired 137 requests)
- // and SaintCard (1,093 cards on the scroll thread). The month is already
+ // and the saints' cards (1,093 on the scroll thread). The month is already
  // on the device, so there is no latency here to hide. The three month-nav
  // links keep their prefetch; three is not a storm.
  prefetch={false}
@@ -165,7 +165,7 @@ function CalendarCellImpl({
  {label && (
  <span
  className={cn(
- "mt-auto font-sans text-eyebrow leading-[1.25] hidden md:line-clamp-2",
+ "mt-auto font-sans text-eyebrow leading-[1.25] hidden md:line-clamp-3",
  "[overflow-wrap:anywhere] hyphens-auto",
  cell.hasFeast ? "rubric opacity-90 [html[data-reading-mode=parchment][data-look]_&]:opacity-100 [html[data-reading-mode=cappadocian]_&]:opacity-100" : "text-paper/60",
  )}

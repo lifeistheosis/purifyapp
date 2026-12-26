@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { createContext, Fragment, memo, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { flushSync } from "react-dom";
@@ -37,6 +36,8 @@ import {
   type CommunityHalf,
   type FeedFilter,
 } from "@/lib/community/halves";
+import { tabsWithClergy } from "@/lib/community/clergyActive";
+import { useClergyActive } from "./useClergyActive";
 import { useCampaignsAnswerForSwitch } from "@/lib/campaigns/useCampaignsOpen";
 import { PostCampaignCard } from "@/components/community/PostCampaignCard";
 import { runningCampaign } from "@/lib/community/runningCampaign";
@@ -86,7 +87,6 @@ import { nameColorClass } from "@/lib/profile/nameColor";
 import { Skeleton, SkeletonList } from "@/components/ui/Skeleton";
 import { Book } from "@/components/ui/icons/Book";
 import { Cross as CrossIcon } from "@/components/ui/icons/Cross";
-import { Quill } from "@/components/ui/icons/Quill";
 import { Share } from "@/components/ui/icons/Share";
 import { PurifyMark } from "@/components/ui/PurifyMark";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -103,11 +103,13 @@ import { catchUpOpened, isFollowingOpened } from "@/lib/ui/showOpened";
 import { haptic, scrollBehavior } from "@/lib/ui/motion";
 import { Close } from "@/components/ui/icons/Close";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
+import { openedByTap } from "@/components/ui/openedByTap";
+import { exported } from "@/lib/errors/exported";
 
 // A line shared as a picture opens the picture sheet the verse and the
 // saints use, loaded on the first tap: the feed carries no canvas for a
 // reader who never shares.
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
+const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
 
 /**
  * Community: Pray together and Talk together.
@@ -410,6 +412,13 @@ function CommunityScreen({
   const [viewing, setViewing] = useState<{ handle: string; seed: ProfileSeed | null } | null>(null);
   const [hovered, setHovered] = useState<HoverTarget | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
+  // Ask a Priest only while there is a priest to ask (2.1, the fifty, 32): undefined while asked.
+  const clergy = useClergyActive();
+  useEffect(() => {
+    // Once it is known that there is none, a reader left on Ask a Priest (its tab gone) is put back on All.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (clergy && !clergy.stands && filter === "questions") setFilter("all");
+  }, [clergy, filter]);
   const [followingFeed, setFollowingFeed] = useState<PostsResult | undefined>(undefined);
   // Ask a Priest reads its own list: questions are fewer than the feed's fifty.
   const [questionsFeed, setQuestionsFeed] = useState<PostsResult | undefined>(undefined);
@@ -930,7 +939,7 @@ function CommunityScreen({
                 the sliders (FeedTabs). The feed is fifty posts, already here,
                 so a kind filters on the device and asks nothing of the server.
                 Following and Ask a Priest ask: each is its own list. */}
-            {result === undefined ? (
+            {result === undefined || clergy === undefined ? (
               // As tall as the tabs that take its place (FeedTabs: a tab's
               // min-h-11 and the 1px line under the row), so the sign-in under
               // it does not step down a pixel as the posts arrive (1.9,
@@ -942,12 +951,18 @@ function CommunityScreen({
               </div>
             ) : (
               <FeedTabs
-                tabs={feedTabs(Boolean(groupId))}
+                tabs={tabsWithClergy(feedTabs(Boolean(groupId)), clergy.stands)}
                 sliders={feedSliders({ signedIn: Boolean(me), inGroup: Boolean(groupId) })}
                 filter={filter}
                 onFilter={setFilter}
               />
             )}
+            {/* Who answers here, said where the questions are (the fifty, 32). */}
+            {filter === "questions" && clergy?.active ? (
+              <p data-clergy-active="" className="mt-3 font-sans text-caption text-paper/60">
+                {t("community.clergyActive", { count: clergy.active })}
+              </p>
+            ) : null}
 
             <div className="mt-3.5">
               {authSettled && me ? (
@@ -1315,9 +1330,11 @@ function Composer({
   );
 
   // Folded, one line with no box around it (1.8, r3-02 B): the reader's
-  // picture, a field set into the page, and Share a line beside it. Each
-  // opens the page inside the tap, so the page can hand its field the focus
-  // there, where a phone raises its keyboard for it.
+  // picture and a field set into the page. It opens the page inside the tap,
+  // so the page can hand its field the focus there, where a phone raises its
+  // keyboard for it. The page holds the three kinds (a discussion, Ask a
+  // Priest, Share a line), so the Share a line pill that stood beside the
+  // field was a second way in (2.1, the fifty, 34, his yes of 2026-12-14).
   return (
     <div data-composer="">
       <div className="flex items-center gap-2.5">
@@ -1350,15 +1367,6 @@ function Composer({
           className="community-well min-h-[44px] min-w-0 flex-1 truncate rounded-[14px] border border-paper/[0.09] bg-black/30 px-3.5 text-left font-sans text-ui text-paper/45 transition-colors hover:border-paper/25 hover:text-paper/65"
         >
           {fieldAsks ? t("community.askPrompt") : groupId ? t("community.composePromptGroup") : t("community.composePrompt")}
-        </button>
-        <button
-          type="button"
-          data-compose-open="share"
-          onClick={() => flushSync(() => show({ from: "share" }))}
-          className="tap-press inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[14px] border border-paper/10 bg-gradient-to-b from-paper/[0.08] to-paper/[0.03] px-3 font-sans text-detail font-semibold text-paper/80 transition-colors hover:border-paper/30 hover:text-paper"
-        >
-          <Quill size={16} className="shrink-0" />
-          {t("community.shareALine")}
         </button>
       </div>
       {avatarError ? <p className="mt-2 font-sans text-detail text-rose-300">{avatarError}</p> : null}
@@ -2189,7 +2197,7 @@ function PostCardInner({
             {removed ? (
               <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 pt-0.5 font-sans leading-tight">
                 <span className="text-[14.5px] text-paper/70">{t("community.removedByAuthor")}</span>
-                <span className="text-[12.5px] text-paper/50">· {timeAgo(post.created_at)}</span>
+                <span className="text-[13px] text-paper/50">· {timeAgo(post.created_at)}</span>
               </p>
             ) : (
             <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 pt-0.5 leading-tight">
@@ -2215,7 +2223,7 @@ function PostCardInner({
                   Outside the name's button (1.9): a tap on the cross says what
                   it means, and a tap on the name still opens the profile. */}
               <SupporterMarkButton tier={post.author_mark} />
-              <span className="font-sans text-[12.5px] text-paper/50">
+              <span className="font-sans text-[13px] text-paper/50">
                 · {timeAgo(post.created_at)} · {t(POST_KIND_KEYS[post.kind])}
                 {/* Changed since it was written: said once, as quietly as when. */}
                 {view.edited_at ? ` · ${t("community.edited")}` : null}

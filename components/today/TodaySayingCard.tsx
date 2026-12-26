@@ -36,7 +36,6 @@
 // checked later is one entry there; the picture of the saying shares the same
 // face.
 
-import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 
 import { sayingQuote, type Saying } from "@/lib/today/saying";
@@ -46,9 +45,11 @@ import { isNativeClient } from "@/lib/platform/native";
 import { sayingFace } from "@/lib/today/saintFaces";
 
 import { SpeakerBand } from "./SpeakerBand";
+import { openedByTap } from "@/components/ui/openedByTap";
+import { exported } from "@/lib/errors/exported";
 
 // Loaded on the tap, as the verse's and the saint's are: Today carries no canvas for a reader who never shares.
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
+const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
 
 export function TodaySayingCard({ saying }: { saying: Saying }) {
   const { t, locale } = useTranslate();

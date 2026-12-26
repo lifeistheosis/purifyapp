@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { useIsNative } from "@/lib/platform/native";
 import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 
@@ -36,12 +35,19 @@ import { useUpgradeModal } from "@/components/billing/UpgradeModal";
  * Selling, a tap opens the upgrade sheet, so a reader is never taken out of
  * what they were reading. The link stays for a reader who already holds a
  * plan (their plan, not a pitch) and for a mount with no UpgradeModalProvider
- * above it, where the per-platform destination still applies (native to
- * /pricing for the store's paywall, web to the /premium showcase).
+ * above it: /pricing, the one Plus page, the store's paywall in the apps and
+ * the website's own (2.1, his yes of 2026-12-14 to the minimalist batch, 7;
+ * the website's led to the older /premium showcase until then).
  */
-export function MobilePremiumButton() {
+/**
+ * `quiet` on the tabs for reading and prayer, the Bible and Prayers (2.1, the
+ * fifty, 42, his yes of 2026-12-14): the selling pill there is the held one's
+ * graphite, with no silver and no glow, in the same place, so the bar is the
+ * same on every tab and the page under it is the thing lit. Today, Discover
+ * and You keep the silver.
+ */
+export function MobilePremiumButton({ quiet = false }: { quiet?: boolean } = {}) {
   const { t } = useTranslate();
-  const isNative = useIsNative();
   const tier = usePremiumTier();
   const upgrade = useUpgradeModal();
   const activated = tier === "plus" || tier === "pro";
@@ -56,12 +62,14 @@ export function MobilePremiumButton() {
   // export walk holds whole).
   const pill = (
     <span
-      // Held, over a page's picture the graphite stands on a plate as search
-      // and the bell do (app/globals.css, "the bar over the picture").
-      data-pill-plate={activated ? "" : undefined}
+      // The graphite, held or quiet, stands on a plate over a page's picture
+      // as search and the bell do (app/globals.css, "the bar over the
+      // picture"). The quiet one stood bare there until Gate 2.1-1's finding
+      // 2: its word read 3.56:1 on Candlelight over the Pantocrator.
+      data-pill-plate={activated || quiet ? "" : undefined}
       className={cn(
         "inline-flex h-9 items-center whitespace-nowrap rounded-pill px-3 font-sans text-caption font-semibold min-[380px]:px-3.5 min-[380px]:text-ui transition-[background,border-color,color] duration-150 motion-reduce:transition-none",
-        activated
+        activated || quiet
           ? "border border-paper/15 bg-paper/[0.05] text-paper/90 group-hover:border-paper/30 group-hover:bg-paper/10"
           : "premium-pill",
       )}
@@ -79,7 +87,7 @@ export function MobilePremiumButton() {
   }
 
   return (
-    <Link href={activated ? "/plan" : isNative ? "/pricing" : "/premium"} aria-label={said} className={box}>
+    <Link href={activated ? "/plan" : "/pricing"} aria-label={said} className={box}>
       {pill}
     </Link>
   );

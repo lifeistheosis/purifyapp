@@ -1,4 +1,3 @@
-import { READING_FLOW_PREPAINT } from "@/lib/reader/flowDefault";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 // The website's faces (DM Sans, DM Serif Display, Lora, the Noto faces of the other scripts, and Cardo for the
@@ -16,6 +15,7 @@ import { MOTION_PREPAINT } from "@/lib/ui/motionPrepaint";
 import { STORE_PREPAINT } from "@/lib/platform/storePrepaint";
 import { STREAK_PREPAINT } from "@/lib/streak/streakPrepaint";
 import { PLUS_PREPAINT } from "@/lib/entitlements/plusPrepaint";
+import { BIBLE_PREPAINT } from "@/lib/bible/firstTime";
 import { doorPrepaint } from "@/lib/campaigns/doorPrepaint";
 import { LANGUAGE_PREPAINT } from "@/lib/i18n/languagePrepaint";
 import { serverOpening } from "@/lib/campaigns/opening";
@@ -27,7 +27,6 @@ import { getLocale } from "@/lib/i18n/locales";
 import { NONCE_HEADER } from "@/lib/security/headers";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import { isTestWeb } from "@/lib/testWeb";
-import { ART_LIVE } from "@/lib/art/art";
 
 // The website's head: what a search engine, a link preview and a home-screen
 // install read. The apps get APP_METADATA below.
@@ -98,8 +97,7 @@ const APP_METADATA: Metadata = {
 export const metadata: Metadata = IS_STATIC_EXPORT ? APP_METADATA : WEBSITE_METADATA;
 
 export const viewport: Viewport = {
- themeColor: "#101013",
- colorScheme: "dark",
+ // The colour scheme and the browser's bar colour are not here: they are in the layout's own <head>, below.
  // viewport-fit=cover lets the page extend under iOS notch / home-indicator,
  // and the new safe-area utilities in globals.css (.safe-pb / .safe-bottom)
  // keep the bottom tab bar from sitting under the home indicator on phones.
@@ -143,9 +141,6 @@ export default async function RootLayout({
  // any touch, shows the quiet edge, not the keyboard's ring (build 89 note 11;
  // the campaigns chat's item 11, the page for a new post at its own address).
  data-input="pointer"
- // Silver Night, once lit (2.0, lib/art/art.ts): written here so no picture shows
- // in colour before the page wakes; components/art/ArtRoot.tsx keeps it for Testers mode.
- data-art={ART_LIVE ? "" : undefined}
  // The pre-paint scripts below set data-reading-mode (and, under /admin,
  // data-adm-theme) on this element before React hydrates, which is the
  // whole point of running them early. React sees attributes on <html> that
@@ -156,6 +151,16 @@ export default async function RootLayout({
  // (the faces' variables are on :root, from app/fonts/google/faces.css)
  className="h-full antialiased"
  >
+ {/* Said once for the whole app, and never taken back. In `viewport` above these two belong to a page, so every page
+     switch took them out of the head and wrote them again a moment later, and each time the whole document was styled
+     anew: light for that moment, then dark. On build 116, slowed four times, that was 1,035 of the 1,524 ms from the
+     tap on "next chapter" to the chapter, and it set 1,109 words of John 1 fading from their colour to the same colour
+     (his word, 2026-12-24: "the app feels clunky in regards to things loading in and pages opening up").
+     lib/ui/__tests__/pageSwitchCost.test.ts holds them here; scripts/first-open.mjs measures it. */}
+ <head>
+ <meta name="color-scheme" content="dark" />
+ <meta name="theme-color" content="#101013" />
+ </head>
  <body className="min-h-full flex flex-col">
  {/* Every pre-paint script carries suppressHydrationWarning: browsers hide a
      nonce from the page once it has been checked, so React reads nonce=""
@@ -224,13 +229,14 @@ export default async function RootLayout({
  suppressHydrationWarning
  dangerouslySetInnerHTML={{ __html: PLUS_PREPAINT }}
  />
- {/* The reader's own choice of paragraphs, before a chapter paints: sets data-paragraphs on <html>
-     where they made one, so a chapter runs as paragraphs or as lines from the first frame and never
-     turns under them (2.1, round 6 item 2). lib/reader/flowDefault.ts. */}
+ {/* What the Bible's first-time words this device has shown, before a chapter paints: sets
+     data-bible-hint-seen and data-bible-intro-seen on <html>, so "Before you read" and the line on
+     the red verse numbers stand the first time alone and are never drawn and then taken away (2.1,
+     his yes of 2026-12-14). lib/bible/firstTime.ts. */}
  <script
  nonce={nonce}
  suppressHydrationWarning
- dangerouslySetInnerHTML={{ __html: READING_FLOW_PREPAINT }}
+ dangerouslySetInnerHTML={{ __html: BIBLE_PREPAINT }}
  />
  {/* The reader's language, before the launch slate paints: sets lang and
      dir on <html> from the language this device last applied, else from the

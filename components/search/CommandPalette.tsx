@@ -603,7 +603,7 @@ export function CommandPalette() {
               {fixFound[0].group === "Saints" ? <Face src={fixFound[0].picture} name={fixFound[0].label} size={64} /> : null}
               <span className="min-w-0">
                 <span className="block font-serif text-[18px] font-bold leading-[1.2] text-paper">{fixFound[0].label}</span>
-                {fixFound[0].sublabel ? <span className="mt-1 block truncate font-sans text-[12.5px] text-paper/55">{fixFound[0].sublabel}</span> : null}
+                {fixFound[0].sublabel ? <span className="mt-1 block truncate font-sans text-[13px] text-paper/55">{fixFound[0].sublabel}</span> : null}
               </span>
             </button>
             <div className="mt-2.5 border-t border-paper/[0.06] pt-1">
@@ -672,7 +672,7 @@ export function CommandPalette() {
                         clearWords();
                         setRecent([]);
                       }}
-                      className="hit-44 font-sans text-[12.5px] font-semibold text-paper/62 hover:text-paper"
+                      className="hit-44 font-sans text-[13px] font-semibold text-paper/62 hover:text-paper"
                     >
                       {t("study.clear")}
                     </button>
@@ -746,7 +746,7 @@ export function CommandPalette() {
                           <button
                             type="button"
                             onClick={() => setExpanded((cur) => new Set(cur).add(s.key))}
-                            className="hit-44 font-sans text-[12.5px] font-semibold text-paper/62 hover:text-paper"
+                            className="hit-44 font-sans text-[13px] font-semibold text-paper/62 hover:text-paper"
                           >
                             {t("common.all")} <span className="tabular-nums">{s.rows.length}</span>
                           </button>

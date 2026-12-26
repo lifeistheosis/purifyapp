@@ -150,22 +150,20 @@ function AboutEn() {
  rel="noopener noreferrer"
  className="text-gold hover:text-paper underline underline-offset-2 decoration-gold/35"
  >
- @purifymylife
+ <bdi>@purifymylife</bdi>
  </a>{" "}
  <T k="ui.existForTheCommunityNot" />
  </p>
+ {/* The Support page's own words on what is free and what Purify earns, so the two pages say the same (his note 5).
+     Until 2.1 this said that Purify lived from gifts and that a subscription was still to come. */}
  <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
- <T k="ui.purifyIsFundedTodayBy" />{" "}
+ <T k="support.lead" />{" "}
  <Link
  href="/support"
  className="text-gold underline decoration-gold/50 hover:decoration-gold underline-offset-2"
  >
- <T k="ui.supportPage" />
+ <T k="nav.supportPurify" />
  </Link>
- <T k="ui.theCoreSpiritualTreasuryEvery" />
- </p>
- <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
- <T k="ui.aHeavierInfrastructureLayerIs" />
  </p>
 
  {/* §5 Contributors */}

@@ -1,0 +1,1875 @@
+diff --git a/app/(app)/account/(signed)/notifications/page.tsx b/app/(app)/account/(signed)/notifications/page.tsx
+index 7cfecaf89..0a13fa9aa 100644
+--- a/app/(app)/account/(signed)/notifications/page.tsx
++++ b/app/(app)/account/(signed)/notifications/page.tsx
+@@ -1,5 +1,5 @@
+ import { PushOptIn } from "@/components/profile/PushOptIn";
+-import { CommunityPushSwitch } from "@/components/profile/CommunityPushSwitch";
++import { AlertSwitches } from "@/components/profile/AlertSwitches";
+ import { EmailPreferences } from "@/components/profile/EmailPreferences";
+ 
+ export const metadata = { title: "Notifications" };
+@@ -24,7 +24,7 @@ export default function NotificationsPage() {
+   return (
+     <div>
+       <PushOptIn />
+-      <CommunityPushSwitch className="mt-7 block" />
++      <AlertSwitches className="mt-7 block" />
+       <EmailPreferences />
+     </div>
+   );
+diff --git a/components/community/NotificationsInbox.tsx b/components/community/NotificationsInbox.tsx
+index 21bc805dc..9ce769044 100644
+--- a/components/community/NotificationsInbox.tsx
++++ b/components/community/NotificationsInbox.tsx
+@@ -28,8 +28,10 @@ import { useEffect, useState } from "react";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { Check } from "@/components/ui/icons/Check";
+ import { Hands } from "@/components/ui/icons/Hands";
++import { Heart } from "@/components/ui/icons/Heart";
+ import { HaloedHead } from "@/components/ui/icons/HaloedHead";
+ import { Seal } from "@/components/ui/icons/Seal";
++import { Share } from "@/components/ui/icons/Share";
+ import { SkeletonList } from "@/components/ui/Skeleton";
+ import { cn } from "@/lib/cn";
+ import {
+@@ -149,6 +151,9 @@ export const KIND_KEYS: Record<string, string> = {
+   approved: "community.approvedYours",
+   // 2.1: the owner tagged the reader's post (lib/community/notify.ts, notifyOfTag).
+   tagged: "community.tookIntoAccount",
++  // 2.1, his word of 2026-12-18: "When someone likes, shares, comments".
++  like: "community.likedYourPost",
++  share: "community.sharedYourPost",
+ };
+ 
+ /**
+@@ -206,9 +211,11 @@ export function NoticeAppeal({ n }: { n: Pick<CommunityNotification, "kind"> })
+   return <>{t(REMOVED_APPEAL_KEY, { email: SUPPORT_EMAIL })}</>;
+ }
+ 
+-/** One line glyph per kind, so the list can be read down its left edge. */
+-function KindGlyph({ kind }: { kind: string }) {
++/** One line glyph per kind, so the list can be read down its left edge (and the bell's, components/nav/bell/). */
++export function KindGlyph({ kind }: { kind: string }) {
+   if (kind === "prayed" || kind === "care") return <Hands size={18} />;
++  if (kind === "like") return <Heart size={18} />;
++  if (kind === "share") return <Share size={18} />;
+   if (kind === "name_day") return <HaloedHead size={18} />;
+   if (kind === "approved") return <Check size={17} />;
+   if (kind === "tagged") return <Seal size={18} />;
+diff --git a/components/nav/NotificationsSheet.tsx b/components/nav/NotificationsSheet.tsx
+index 4750c434f..bbb306b69 100644
+--- a/components/nav/NotificationsSheet.tsx
++++ b/components/nav/NotificationsSheet.tsx
+@@ -2,31 +2,35 @@
+ 
+ import Link from "next/link";
+ import { usePathname } from "next/navigation";
++import { useMemo } from "react";
+ 
+-import { InboxHeading as Heading, NoticeAppeal, NoticeLine } from "@/components/community/NotificationsInbox";
++import { InboxHeading as Heading } from "@/components/community/NotificationsInbox";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { FeedRow, PinnedCards } from "@/components/nav/bell/BellRows";
+ import { DownloadsSection } from "@/components/nav/DownloadsSection";
+-import { INDEX_LIST_LOOK } from "@/components/mobile/IndexRows";
+-import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+-import { Cross } from "@/components/ui/icons/Cross";
+-import { ReleaseBannerPicture } from "@/components/whats-new/ReleaseBannerPicture";
+ import { Sheet } from "@/components/ui/Sheet";
+ import { Skeleton } from "@/components/ui/Skeleton";
+-import { cn } from "@/lib/cn";
+-import { aboutPrayer, fromPurify, inboxReadFor, useInbox, type CommunityNotification } from "@/lib/community/inbox";
++import { UndoBar } from "@/components/ui/UndoBar";
++import { inboxReadFor, useInbox, type CommunityNotification } from "@/lib/community/inbox";
+ import { campaignNoticeHref, notificationTarget } from "@/lib/community/notificationTarget";
+-import { relativeTime } from "@/lib/community/relativeTime";
++import { buildFeed, gatherLikes, type DayKey, type FeedItem } from "@/lib/notifications/feed";
++import { useKeptNotifications } from "@/lib/notifications/kept";
+ import type { OrderNotice } from "@/lib/notifications/orders";
+-import { BANNER_CARRY, RELEASE_BANNER } from "@/lib/whatsNew/banner";
+-
+-/** Rows shown here; the whole inbox is in Chat. */
+-const SHOWN = 20;
++import { removeFromBell, restoreToBell, useRemovedKeys } from "@/lib/notifications/removed";
++import { pieceItems, releaseItems, reminderItems, useNewPieces, useVideos, videoItems } from "@/lib/notifications/sources";
++import { useIsNative } from "@/lib/platform/native";
++import { useUndo } from "@/lib/ui/useUndo";
+ 
+ const NO_KEYS: ReadonlySet<string> = new Set();
+ 
+-const ROW = "flex items-center gap-3 px-4 py-3";
++const DAY_KEYS: Record<DayKey, string> = {
++  today: "notifications.day.today",
++  yesterday: "notifications.day.yesterday",
++  week: "notifications.day.week",
++  earlier: "notifications.day.earlier",
++};
+ 
+-/** Where a row opens: the person, or what was said. Chat opens either on load. */
++/** Where a community row opens: the person, or what was said. Chat opens either on load. */
+ function hrefOf(n: CommunityNotification): string | null {
+   // A notice about a prayer campaign: the campaign's own pages.
+   const campaign = campaignNoticeHref(n);
+@@ -37,80 +41,24 @@ function hrefOf(n: CommunityNotification): string | null {
+   return null;
+ }
+ 
+-function Forward() {
+-  return <ChevronLeft size={16} className="shrink-0 rotate-180 text-paper/35 rtl:rotate-0" />;
+-}
+-
+-/** One notice as a row: what happened, when, and where it opens. */
+-function NoticeRow({
+-  n,
+-  first,
+-  fresh,
+-  locale,
+-  onClose,
+-}: {
+-  n: CommunityNotification;
+-  first: boolean;
+-  fresh: ReadonlySet<string>;
+-  locale: string;
+-  onClose: () => void;
+-}) {
+-  const href = hrefOf(n);
+-  const isNew = fresh.has(n.id) || !n.read_at;
+-  const body = (
+-    <>
+-      <span className="min-w-0 flex-1">
+-        <span className={cn("block font-sans text-detail leading-snug", isNew ? "text-paper" : "text-paper/70")}>
+-          <NoticeLine n={n} />
+-        </span>
+-        <span className="mt-0.5 block truncate font-sans text-caption text-paper/45">
+-          {relativeTime(n.created_at, locale)}
+-          {n.excerpt ? (
+-            <>
+-              {" · "}
+-              <span className="font-serif italic">{n.excerpt}</span>
+-            </>
+-          ) : null}
+-        </span>
+-        {n.kind === "removed" ? (
+-          <span className="mt-0.5 block font-sans text-caption text-paper/60">
+-            <NoticeAppeal n={n} />
+-          </span>
+-        ) : null}
+-      </span>
+-      {href ? <Forward /> : null}
+-    </>
+-  );
+-  return (
+-    <li className={first ? undefined : "border-t border-paper/[0.06]"}>
+-      {href ? (
+-        <Link href={href} onClick={onClose} className={cn(ROW, "transition-colors active:bg-paper/[0.04]")}>
+-          {body}
+-        </Link>
+-      ) : (
+-        // Nothing left to open (a row from before profiles whose
+-        // post is gone): said, but not offered as a link.
+-        <div className={ROW}>{body}</div>
+-      )}
+-    </li>
+-  );
+-}
+-
+ /**
+- * The bell's sheet, from the phone tab bar (NotificationsButton): what other
+- * readers sent (replies, mentions, follows, prayers), then what Purify sent
+- * (a post approved or taken down, with its reason, then What's new). One place
+- * for both, where the bell used to open the patch notes and the inbox could
+- * only be found inside Chat.
++ * The bell's sheet, from the phone tab bar (NotificationsButton) and the computer's top bar: one list of
++ * everything that came, with its history (2.1, his word of 2026-12-18: "I wanted to show the actual history and I
++ * want it to be easily swipeable"; docs/plans/v2.1/notifications-revamp/).
+  *
+- * Rows that came in since the reader last looked are written brighter. No
+- * dot, and no count: the sheet is already the place the reader chose to look.
+- * The inbox itself is lib/community/inbox.ts, the one store the Chat list and
+- * the tab bar read too.
++ *  - Pinned: the newest update and the newest YouTube video, side by side. The update before leaves the pin for
++ *    the list on its own date ("when we move to version 2.1, the version 2.0 gets unpinned and it gets put down on
++ *    the list").
++ *  - Then, while there is one, every download on this phone with its state (DownloadsSection): a live tool, not a
++ *    history.
++ *  - Then everything else, newest first, under its day: other readers (replies, likes gathered, shares, follows,
++ *    prayers), the reader's orders, today's prayer reminders, new pieces in the shop, past updates and videos,
++ *    and what Purify's moderators sent about the reader's own posts. Never Purify's own community posts (his word).
++ *  - Each row swipes away (components/ui/SwipeRow.tsx), with Undo over the sheet; what was removed stays removed
++ *    (lib/notifications/removed.ts).
+  *
+- * Above both, while there is one, every download on this phone with its state
+- * and its end (1.9, build 95 note 23; DownloadsSection): the app's own
+- * notifications of what the reader asked for, which need no account.
++ * Rows that came in since the reader last looked are written brighter. No dot, and no count: the sheet is already
++ * the place the reader chose to look.
+  */
+ export function NotificationsSheet({
+   open,
+@@ -133,7 +81,7 @@ export function NotificationsSheet({
+   /**
+    * The account signed in as the sheet opened. The inbox is shown only once it has been read for
+    * this account (lib/community/inbox.ts, inboxReadFor); until then its rows stand as the skeleton,
+-   * never as "Nothing from other readers yet" (build 108 note 6).
++   * never as an empty list (build 108 note 6).
+    */
+   account?: string | null;
+   /** The rows that were unread as the sheet opened. Opening marks them read. */
+@@ -147,92 +95,81 @@ export function NotificationsSheet({
+   /** The orders whose word was new as the sheet opened. */
+   freshOrders?: ReadonlySet<string>;
+ }) {
+-  const { t, tn, locale } = useTranslate();
++  const { t, tn } = useTranslate();
+   const pathname = usePathname() ?? "/";
+   const inbox = useInbox();
+   // Read for the reader now signed in, or still the skeleton (inboxReadFor).
+   const ready = signedIn && inboxReadFor(inbox, account);
+-  const rows = ready ? inbox.notifications.slice(0, SHOWN) : [];
+-  // What Purify's moderators sent stands under "From Purify" (lib/community/inbox.ts, fromPurify).
+-  // One bell for everything (2.0, his word 2026-11-28): the reader's orders,
+-  // prayer (Pray together), other readers, and Purify, each under its own
+-  // name, each thing once.
+-  const prayer = rows.filter(aboutPrayer);
+-  const fromReaders = rows.filter((n) => !fromPurify(n) && !aboutPrayer(n));
+-  const purifySent = ready ? rows.filter(fromPurify) : [];
+-  const shownOrders = signedIn ? orders : [];
++  const removed = useRemovedKeys();
++  const kept = useKeptNotifications();
++  const videos = useVideos();
++  const pieces = useNewPieces();
++  const native = useIsNative();
++  const { entry, offer, undo } = useUndo();
++
++  const feed = useMemo(() => {
++    const now = new Date();
++    const releases = releaseItems(whatsNewFresh);
++    const shown = videoItems(videos, null);
++    const community = ready
++      ? gatherLikes(
++          inbox.notifications.map<FeedItem>((n) => ({
++            key: `community:${n.id}`,
++            kind: "community",
++            at: n.created_at,
++            href: hrefOf(n),
++            fresh: fresh.has(n.id) || !n.read_at,
++            notice: n,
++          })),
++        )
++      : [];
++    const bought = (signedIn ? orders : []).map<FeedItem>((o) => ({
++      key: `order:${o.id}`,
++      kind: "order",
++      at: o.at,
++      href: o.href,
++      fresh: freshOrders.has(o.id),
++      title: o.more ? `${o.first} ${tn("shop.andMore", o.more)}` : o.first,
++      detail: t(o.statusKey),
++    }));
++    return buildFeed({
++      pinned: [releases.pinned, shown.pinned],
++      items: [...releases.past, ...shown.past, ...community, ...bought, ...reminderItems(kept, now), ...pieceItems(pieces, native, null)],
++      removed,
++      now,
++    });
++  }, [whatsNewFresh, videos, ready, inbox.notifications, fresh, signedIn, orders, freshOrders, kept, pieces, native, removed, t, tn]);
++
++  const update = feed.pinned.find((p) => p.kind === "update") ?? null;
++  const video = feed.pinned.find((p) => p.kind === "video") ?? null;
++
++  function remove(item: FeedItem) {
++    removeFromBell(item.key);
++    offer({ label: t("notifications.removed"), restore: () => restoreToBell(item.key) });
++  }
+ 
+   return (
+-    <Sheet open={open} onClose={onClose} title={t("settings.notifications")} bodyClassName="pt-1" desktop={desktop}>
+-      {/* The release, pinned first (2.0, his word 2026-12-05): "One of the notifications that's going to be
+-          pinned at the top is going to be the new update, and everything else after". It opens What's new,
+-          where the tour is, and stays until the next release takes its place. */}
+-      <section className="mb-6" data-bell="pinned">
+-        <Heading>{t("notifications.pinned")}</Heading>
+-        <ul className={cn(INDEX_LIST_LOOK, RELEASE_BANNER && "overflow-hidden")}>
+-          <li>
+-            {/* The release's own picture over its row (2.0, docs/plans/v2.0/update-images.md): it
+-                travels into the head of What's new as the page opens. */}
+-            {RELEASE_BANNER ? (
+-              <Link href="/whats-new" onClick={onClose} tabIndex={-1} aria-hidden className="block dark-island">
+-                <ReleaseBannerPicture banner={RELEASE_BANNER} carry={{ from: BANNER_CARRY }} />
+-              </Link>
+-            ) : null}
+-            <Link href="/whats-new" onClick={onClose} className={cn(ROW, "min-h-11 transition-colors active:bg-paper/[0.04]")}>
+-              {RELEASE_BANNER ? null : (
+-                <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper/[0.07]">
+-                  <Cross size={18} className="text-paper/85" />
+-                </span>
+-              )}
+-              <span className="min-w-0 flex-1">
+-                <span className={cn("block font-heading text-ui font-semibold leading-tight", whatsNewFresh ? "text-paper" : "text-paper/75")}>
+-                  {t("whatsnew.highlights.eyebrow")}
+-                </span>
+-                <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/55">{t("whatsnew.highlights.title")}</span>
+-              </span>
+-              <Forward />
+-            </Link>
+-          </li>
+-        </ul>
+-      </section>
+-      <DownloadsSection fresh={freshDownloads} />
+-      {shownOrders.length > 0 ? (
+-        <section className="mb-6" data-bell="orders">
+-          <Heading>{t("shop.yourOrders")}</Heading>
+-          <ul className={INDEX_LIST_LOOK}>
+-            {shownOrders.map((o, i) => (
+-              <li key={o.id} className={i > 0 ? "border-t border-paper/[0.06]" : undefined}>
+-                <Link href={o.href} onClick={onClose} className={cn(ROW, "transition-colors active:bg-paper/[0.04]")}>
+-                  <span className="min-w-0 flex-1">
+-                    <span className={cn("block font-heading text-ui font-semibold leading-tight", freshOrders.has(o.id) ? "text-paper" : "text-paper/75")}>
+-                      {o.first}
+-                      {o.more ? <span className="font-sans font-medium text-paper/60"> {tn("shop.andMore", o.more)}</span> : null}
+-                    </span>
+-                    <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/55">
+-                      {t(o.statusKey)} · {relativeTime(o.at, locale)}
+-                    </span>
+-                  </span>
+-                  <Forward />
+-                </Link>
+-              </li>
+-            ))}
+-          </ul>
+-        </section>
+-      ) : null}
+-      {ready && prayer.length > 0 ? (
+-        <section className="mb-6" data-bell="prayer">
+-          <Heading>{t("community.prayTogether")}</Heading>
+-          <ul className={INDEX_LIST_LOOK}>
+-            {prayer.map((n, i) => (
+-              <NoticeRow key={n.id} n={n} first={i === 0} fresh={fresh} locale={locale} onClose={onClose} />
+-            ))}
+-          </ul>
+-        </section>
+-      ) : null}
+-      <section data-bell="readers">
+-        <Heading>{t("community.notifications")}</Heading>
++    <>
++      <Sheet open={open} onClose={onClose} title={t("settings.notifications")} bodyClassName="pt-1" desktop={desktop}>
++        {update || video ? (
++          <section className="mb-6" data-bell="pinned">
++            <Heading>{t("notifications.pinned")}</Heading>
++            <PinnedCards update={update} video={video} onOpen={onClose} />
++          </section>
++        ) : null}
++        <DownloadsSection fresh={freshDownloads} />
++        {feed.days.map(({ day, items }) => (
++          <section key={day} className="mb-5" data-bell-day={day}>
++            <Heading>{t(DAY_KEYS[day])}</Heading>
++            <ul>
++              {items.map((item) => (
++                <FeedRow key={item.key} item={item} onOpen={onClose} onRemove={() => remove(item)} />
++              ))}
++            </ul>
++          </section>
++        ))}
+         {!signedIn ? (
+-          <div className={cn(INDEX_LIST_LOOK, "px-4 pt-3 pb-1")}>
++          <div className="px-1 pt-1" data-bell="sign-in">
+             <p className="font-sans text-detail leading-snug text-paper/70">{t("notifications.signInForReaders")}</p>
+             <Link
+               href={`/signin?next=${pathname}`}
+@@ -243,38 +180,19 @@ export function NotificationsSheet({
+             </Link>
+           </div>
+         ) : !ready ? (
+-          <ul aria-hidden className={INDEX_LIST_LOOK}>
++          <ul aria-hidden>
+             {[0, 1].map((i) => (
+-              <li key={i} className={cn("px-4 py-3", i > 0 && "border-t border-paper/[0.06]")}>
++              <li key={i} className={i > 0 ? "border-t border-paper/[0.06] py-3" : "py-3"}>
+                 <Skeleton className="h-3.5 w-2/3" />
+                 <Skeleton className="mt-2 h-3 w-1/3" weight="faint" />
+               </li>
+             ))}
+           </ul>
+-        ) : fromReaders.length === 0 ? (
+-          <p className={cn(INDEX_LIST_LOOK, "px-4 py-3 font-sans text-detail text-paper/55")}>{t("notifications.readersEmpty")}</p>
+-        ) : (
+-          <ul className={INDEX_LIST_LOOK}>
+-            {fromReaders.map((n, i) => (
+-              <NoticeRow key={n.id} n={n} first={i === 0} fresh={fresh} locale={locale} onClose={onClose} />
+-            ))}
+-          </ul>
+-        )}
+-      </section>
+-
+-      {/* Purify's one announcement is the release's update pinned above (his word, 2026-12-05:
+-          "Throw away the weekly notes"); the weekly board message no longer stands here. */}
+-      {purifySent.length > 0 ? (
+-      <section className="mt-6" data-bell="purify">
+-        <Heading>{t("notifications.fromPurify")}</Heading>
+-        <ul className={INDEX_LIST_LOOK}>
+-          {/* What Purify's moderators sent this reader, newest first, above What's new. */}
+-          {purifySent.map((n, i) => (
+-            <NoticeRow key={n.id} n={n} first={i === 0} fresh={fresh} locale={locale} onClose={onClose} />
+-          ))}
+-        </ul>
+-      </section>
+-      ) : null}
+-    </Sheet>
++        ) : feed.days.length === 0 ? (
++          <p className="px-1 py-3 font-sans text-detail text-paper/55">{t("notifications.caughtUp")}</p>
++        ) : null}
++      </Sheet>
++      <UndoBar entry={entry} onUndo={undo} overSheet />
++    </>
+   );
+ }
+diff --git a/components/nav/bell/BellRows.tsx b/components/nav/bell/BellRows.tsx
+new file mode 100644
+index 000000000..e18e441e7
+--- /dev/null
++++ b/components/nav/bell/BellRows.tsx
+@@ -0,0 +1,191 @@
++"use client";
++// The bell's rows (2.1, his word of 2026-12-18: "revamp the design so it easily shows the notifications, it shows
++// it good, minimalist, clean, and in a swipeable format"; docs/plans/v2.1/notifications-revamp/).
++//
++//  - PinnedCards: the newest update and the newest YouTube video, side by side, each on its own picture with its
++//    words under it, never on it. With no video, the update takes the whole width, as it did.
++//  - FeedRow: one thing that came, on the sheet's own ground: a small round mark for its kind, one line saying what
++//    happened, a quiet line with when. The house's swipe row takes it away (components/ui/SwipeRow.tsx: left, or
++//    right in Arabic and Urdu; Remove on a faint ground, no red, no icon; a Remove button for the keyboard), and
++//    the house's undo bar offers it back.
++
++import Link from "next/link";
++
++import { KindGlyph, NoticeAppeal, NoticeLine } from "@/components/community/NotificationsInbox";
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { Candle } from "@/components/ui/icons/Candle";
++import { Cross } from "@/components/ui/icons/Cross";
++import { Play } from "@/components/ui/icons/Play";
++import { Tag } from "@/components/ui/icons/Tag";
++import { Truck } from "@/components/ui/icons/Truck";
++import { SwipeRow } from "@/components/ui/SwipeRow";
++import { ReleaseBannerPicture } from "@/components/whats-new/ReleaseBannerPicture";
++import { cn } from "@/lib/cn";
++import { relativeTime } from "@/lib/community/relativeTime";
++import type { FeedItem } from "@/lib/notifications/feed";
++import { BANNER_CARRY, RELEASE_BANNER } from "@/lib/whatsNew/banner";
++
++const ROW = "flex w-full items-center gap-3 py-3 pe-1 text-start";
++
++function Mark({ item }: { item: FeedItem }) {
++  const glyph =
++    item.kind === "community" && item.notice ? (
++      <KindGlyph kind={item.notice.kind} />
++    ) : item.kind === "update" ? (
++      <Cross size={16} />
++    ) : item.kind === "video" ? (
++      <Play size={16} />
++    ) : item.kind === "reminder" ? (
++      <Candle size={17} />
++    ) : item.kind === "shop" ? (
++      <Tag size={17} />
++    ) : (
++      <Truck size={17} />
++    );
++  return (
++    <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper/[0.07] text-paper/80">
++      {glyph}
++    </span>
++  );
++}
++
++/** What the row says first, in the reader's language. */
++function Line({ item }: { item: FeedItem }) {
++  const { t, tn } = useTranslate();
++  if (item.kind === "community" && item.notice) {
++    if (item.notice.kind === "like" && item.gathered) {
++      return (
++        <>
++          <span className="font-semibold">{item.gathered.first}</span> {tn("notifications.likedOthers", item.gathered.others)}
++        </>
++      );
++    }
++    return <NoticeLine n={item.notice} />;
++  }
++  if (item.kind === "update") return <>{t("notifications.updateLine", { version: item.detail ?? "" })}</>;
++  if (item.kind === "video") return <>{item.title}</>;
++  if (item.kind === "reminder") return <>{t(item.title === "evening" ? "notifications.reminderEvening" : "notifications.reminderMorning")}</>;
++  if (item.kind === "shop") return <>{t("notifications.newPiece", { name: item.title ?? "" })}</>;
++  return <>{item.title}</>;
++}
++
++/** The quiet line: when, then what was said or what it is. */
++function Quiet({ item }: { item: FeedItem }) {
++  const { t, locale } = useTranslate();
++  const when = relativeTime(item.at, locale);
++  const after =
++    item.kind === "community"
++      ? item.notice?.excerpt ?? null
++      : item.kind === "update"
++        ? item.title ?? null
++        : item.kind === "video"
++          ? t("notifications.videoOn")
++          : item.kind === "order"
++            ? item.detail ?? null
++            : null;
++  return (
++    <span className="mt-0.5 block truncate font-sans text-caption text-paper/50">
++      {when}
++      {after ? (
++        <>
++          {" · "}
++          {item.kind === "community" ? <span className="font-serif italic">{after}</span> : after}
++        </>
++      ) : null}
++    </span>
++  );
++}
++
++export function FeedRow({ item, onOpen, onRemove }: { item: FeedItem; onOpen: () => void; onRemove: () => void }) {
++  const { t } = useTranslate();
++  const body = (
++    <>
++      <Mark item={item} />
++      <span className="min-w-0 flex-1">
++        <span className={cn("block font-sans text-detail leading-snug", item.fresh ? "text-paper" : "text-paper/70")}>
++          <Line item={item} />
++        </span>
++        <Quiet item={item} />
++        {item.notice?.kind === "removed" ? (
++          <span className="mt-0.5 block font-sans text-caption text-paper/60">
++            <NoticeAppeal n={item.notice} />
++          </span>
++        ) : null}
++      </span>
++    </>
++  );
++  const external = item.href?.startsWith("https://") ?? false;
++  return (
++    <SwipeRow onRemove={onRemove} removeLabel={t("common.remove")} className="border-t border-paper/[0.06] first:border-t-0">
++      {item.href ? (
++        external ? (
++          <a href={item.href} target="_blank" rel="noopener noreferrer" onClick={onOpen} className={cn(ROW, "active:opacity-80")}>
++            {body}
++          </a>
++        ) : (
++          <Link href={item.href} onClick={onOpen} className={cn(ROW, "active:opacity-80")}>
++            {body}
++          </Link>
++        )
++      ) : (
++        <div className={ROW}>{body}</div>
++      )}
++    </SwipeRow>
++  );
++}
++
++function PinnedCard({
++  item,
++  eyebrow,
++  title,
++  onOpen,
++  update,
++}: {
++  item: FeedItem;
++  eyebrow: string;
++  title: string;
++  onOpen: () => void;
++  update?: boolean;
++}) {
++  const picture =
++    update && RELEASE_BANNER ? (
++      <ReleaseBannerPicture banner={RELEASE_BANNER} carry={{ from: BANNER_CARRY }} />
++    ) : item.picture ? (
++      <span className="relative block aspect-[16/9] w-full overflow-hidden bg-night-soft">
++        <img src={item.picture.src} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
++        <span aria-hidden className="absolute bottom-2 start-2 grid h-7 w-7 place-items-center rounded-full bg-night/80 text-paper">
++          <Play size={13} />
++        </span>
++      </span>
++    ) : null;
++  const words = (
++    <>
++      <span className="dark-island block">{picture}</span>
++      <span className="block px-3 pb-3 pt-2.5">
++        <span className="block font-sans text-caption text-paper/55">{eyebrow}</span>
++        <span className={cn("mt-0.5 line-clamp-2 block font-sans text-detail font-semibold leading-snug", item.fresh ? "text-paper" : "text-paper/75")}>{title}</span>
++      </span>
++    </>
++  );
++  const look = "block min-h-11 overflow-hidden rounded-2xl border border-paper/10 bg-paper/[0.03] transition-colors active:bg-paper/[0.06]";
++  return item.href?.startsWith("https://") ? (
++    <a href={item.href} target="_blank" rel="noopener noreferrer" onClick={onOpen} className={look}>
++      {words}
++    </a>
++  ) : (
++    <Link href={item.href ?? "/whats-new"} onClick={onOpen} className={look}>
++      {words}
++    </Link>
++  );
++}
++
++export function PinnedCards({ update, video, onOpen }: { update: FeedItem | null; video: FeedItem | null; onOpen: () => void }) {
++  const { t } = useTranslate();
++  if (!update && !video) return null;
++  return (
++    <div className={cn("grid gap-3", update && video ? "grid-cols-2" : "grid-cols-1")}>
++      {update ? <PinnedCard item={update} update eyebrow={t("whatsnew.highlights.eyebrow")} title={t("whatsnew.highlights.title")} onOpen={onOpen} /> : null}
++      {video ? <PinnedCard item={video} eyebrow={t("notifications.newVideo")} title={video.title ?? ""} onOpen={onOpen} /> : null}
++    </div>
++  );
++}
+diff --git a/components/profile/AlertSwitches.tsx b/components/profile/AlertSwitches.tsx
+new file mode 100644
+index 000000000..72fde0807
+--- /dev/null
++++ b/components/profile/AlertSwitches.tsx
+@@ -0,0 +1,66 @@
++"use client";
++// What reaches the reader's phone from outside the app (2.1, his word of 2026-12-18: "so that someone can customize
++// their notifications on what notifications they receive ... distinctions on which notifications. So community, the
++// shop, updates"; docs/plans/v2.1/notifications-revamp/). One card of three switches: Community, Shop and Updates.
++// His answer the same day: the new two are off until the reader turns them on, as Community is. The bell inside the
++// app shows everything whatever they say.
++//
++// Shop and Updates are kept on the device for now; they go up to the reader's profile with their columns, whose SQL
++// waits for his yes, and every sender reads them there.
++
++import { useEffect, useState } from "react";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { CommunityPushSwitch } from "@/components/profile/CommunityPushSwitch";
++import { Row, Section, Switch as LitSwitch } from "@/components/settings/LitPanel";
++import { Cross } from "@/components/ui/icons/Cross";
++import { Tag } from "@/components/ui/icons/Tag";
++import { keepNotifications, useKeptNotifications } from "@/lib/notifications/kept";
++
++export function AlertSwitches({ className }: { className?: string }) {
++  const { t } = useTranslate();
++  const kept = useKeptNotifications();
++  const [shop, setShop] = useState(false);
++  const [updates, setUpdates] = useState(false);
++  useEffect(() => {
++    setShop(kept?.shop === true);
++    setUpdates(kept?.updates === true);
++  }, [kept?.shop, kept?.updates]);
++  return (
++    <div className={className}>
++      <Section id="alerts" title={t("notifications.alertsTitle")} hint={t("notifications.alertsHint")}>
++        <CommunityPushSwitch variant="inSection" />
++        <Row
++          icon={<Tag size={18} />}
++          label={t("notifications.alertsShop")}
++          description={t("notifications.alertsShopHint")}
++          control={
++            <LitSwitch
++              on={shop}
++              onChange={(on) => {
++                setShop(on);
++                keepNotifications({ shop: on });
++              }}
++              label={t("notifications.alertsShop")}
++            />
++          }
++        />
++        <Row
++          icon={<Cross size={18} />}
++          label={t("notifications.alertsUpdates")}
++          description={t("notifications.alertsUpdatesHint")}
++          control={
++            <LitSwitch
++              on={updates}
++              onChange={(on) => {
++                setUpdates(on);
++                keepNotifications({ updates: on });
++              }}
++              label={t("notifications.alertsUpdates")}
++            />
++          }
++        />
++      </Section>
++    </div>
++  );
++}
+diff --git a/components/profile/CommunityPushSwitch.tsx b/components/profile/CommunityPushSwitch.tsx
+index 5df0d6577..d56fe8ca6 100644
+--- a/components/profile/CommunityPushSwitch.tsx
++++ b/components/profile/CommunityPushSwitch.tsx
+@@ -31,8 +31,11 @@ export function CommunityPushSwitch({
+   variant = "card",
+   className,
+ }: {
+-  /** "card": Settings, Notifications. "row": a line among others, as beside the reminders. */
+-  variant?: "card" | "row";
++  /**
++   * "card": a card of its own. "row": a line among others, as beside the reminders. "inSection": one row of
++   * Settings' card of alerts (2.1, components/profile/AlertSwitches.tsx), beside Shop and Updates.
++   */
++  variant?: "card" | "row" | "inSection";
+   className?: string;
+ }) {
+   const { t } = useTranslate();
+@@ -128,6 +131,10 @@ export function CommunityPushSwitch({
+     );
+   }
+ 
++  if (variant === "inSection") {
++    return <Row icon={<Bell size={18} />} label={t("notifications.alertsCommunity")} description={t("notifications.alertsCommunityHint")} control={card} />;
++  }
++
+   return (
+     <div className={className} aria-busy={waiting || undefined}>
+       <Section id="community">
+diff --git a/components/ui/UndoBar.tsx b/components/ui/UndoBar.tsx
+index 0ac101e85..730b1e57d 100644
+--- a/components/ui/UndoBar.tsx
++++ b/components/ui/UndoBar.tsx
+@@ -15,6 +15,7 @@
+ 
+ import Link from "next/link";
+ import { useEffect, useLayoutEffect, useState } from "react";
++import { createPortal } from "react-dom";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { cn } from "@/lib/cn";
+@@ -30,7 +31,18 @@ import type { UndoEntry } from "@/lib/ui/useUndo";
+  */
+ export const UNDO_LEAVE_MS = 200;
+ 
+-export function UndoBar({ entry, onUndo, onGo }: { entry: UndoEntry | null; onUndo: () => void; onGo?: () => void }) {
++export function UndoBar({
++  entry,
++  onUndo,
++  onGo,
++  overSheet = false,
++}: {
++  entry: UndoEntry | null;
++  onUndo: () => void;
++  onGo?: () => void;
++  /** Over a sheet (z-[60]) rather than the page: the bell's removals (2.1). */
++  overSheet?: boolean;
++}) {
+   const { t } = useTranslate();
+   // The bar drawn: the live entry, or the last one while it goes.
+   const [drawn, setDrawn] = useState<UndoEntry | null>(entry);
+@@ -62,9 +74,19 @@ export function UndoBar({ entry, onUndo, onGo }: { entry: UndoEntry | null; onUn
+     if (!showing) return;
+     return toastRises();
+   }, [showing]);
+-  return (
++  // Over a sheet it is put at the page's root, beside the sheet's own layer: drawn where the sheet was opened (the
++  // tab bar's layer), it would stand under it.
++  const [root, setRoot] = useState<HTMLElement | null>(null);
++  useEffect(() => {
++    if (overSheet) setRoot(document.body);
++  }, [overSheet]);
++  if (overSheet && !root) return null;
++  const bar = (
+     <div
+-      className="now-playing-lift pointer-events-none fixed inset-x-0 bottom-0 z-[55] px-3 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] md:pb-6"
++      className={cn(
++        "now-playing-lift pointer-events-none fixed inset-x-0 bottom-0 px-3 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] md:pb-6",
++        overSheet ? "z-[65]" : "z-[55]",
++      )}
+       style={{ transform: "translateY(calc(-1 * var(--now-playing-h, 0px)))" }}
+     >
+       <div role="status" aria-live="polite" className="mx-auto max-w-md">
+@@ -105,4 +127,5 @@ export function UndoBar({ entry, onUndo, onGo }: { entry: UndoEntry | null; onUn
+       </div>
+     </div>
+   );
++  return overSheet && root ? createPortal(bar, root) : bar;
+ }
+diff --git a/data/changelog/release-index.json b/data/changelog/release-index.json
+new file mode 100644
+index 000000000..c4b2f282c
+--- /dev/null
++++ b/data/changelog/release-index.json
+@@ -0,0 +1,517 @@
++[
++  {
++    "version": "2.1",
++    "date": "2026-12-18",
++    "title": "Your Church, and the readings for every day"
++  },
++  {
++    "version": "2.0",
++    "date": "2026-12-04",
++    "title": "Your first weeks, kept day by day, and many more of the Fathers"
++  },
++  {
++    "version": "1.9",
++    "date": "2026-11-10",
++    "title": "Keep a journal by the Church's day, and go deeper into every verse"
++  },
++  {
++    "version": "1.8",
++    "date": "2026-10-27",
++    "title": "Hear the New Testament, and walk to the Nativity with the Church"
++  },
++  {
++    "version": "1.7.2",
++    "date": "2026-10-19",
++    "title": "A new Plus page, steadier reading and lighter pictures"
++  },
++  {
++    "version": "1.7.1",
++    "date": "2026-10-17",
++    "title": "Your streak in view, a reading room on a stage, and every quotation with its source"
++  },
++  {
++    "version": "1.7",
++    "date": "2026-10-17",
++    "title": "A calmer Purify to read, pray and listen"
++  },
++  {
++    "version": "1.6",
++    "date": "2026-10-15",
++    "title": "A simpler Purify, in your language"
++  },
++  {
++    "version": "1.5.2",
++    "date": "2026-10-05",
++    "title": "A smoother Purify on your phone"
++  },
++  {
++    "version": "1.5.1",
++    "date": "2026-10-04",
++    "title": "A lighter, faster Purify"
++  },
++  {
++    "version": "1.5",
++    "date": "2026-10-04",
++    "title": "Streaks, the Greek Old Testament, and a Community of its own"
++  },
++  {
++    "version": "1.4",
++    "date": "2026-09-27",
++    "title": "iPad, Windows, and what you asked for"
++  },
++  {
++    "version": "1.3",
++    "date": "2026-08-28",
++    "title": "A way back, and a saint who was only a name"
++  },
++  {
++    "version": "1.2",
++    "date": "2026-08-20",
++    "title": "The Fathers say what they actually wrote"
++  },
++  {
++    "version": "1.1",
++    "date": "2026-08-12",
++    "title": "Luke and Job are opened, and every voice is a saint"
++  },
++  {
++    "version": "1.0",
++    "date": "2026-08-06",
++    "title": "Purify on iPhone"
++  },
++  {
++    "version": "Beta 3.0",
++    "date": "2026-08-02",
++    "title": "What the app was not saying"
++  },
++  {
++    "version": "Beta 2.9",
++    "date": "2026-08-01",
++    "title": "The app moves like one thing"
++  },
++  {
++    "version": "Beta 2.8",
++    "date": "2026-08-01",
++    "title": "Daniel is whole again, and the app stops saying everything twice"
++  },
++  {
++    "version": "Beta 2.7",
++    "date": "2026-07-31",
++    "title": "The app knows what day it is"
++  },
++  {
++    "version": "Beta 2.6",
++    "date": "2026-07-27",
++    "title": "Six new studies, the saints in Discover, and a cross where the goalpost was"
++  },
++  {
++    "version": "Beta 2.5",
++    "date": "2026-07-25",
++    "title": "A lighter app and a clearer bar"
++  },
++  {
++    "version": "Beta 2.4",
++    "date": "2026-07-25",
++    "title": "A calmer hand on the phone"
++  },
++  {
++    "version": "Beta 2.3",
++    "date": "2026-07-19",
++    "title": "Purify learns your language"
++  },
++  {
++    "version": "Beta 2.2",
++    "date": "2026-07-18",
++    "title": "The shop finds its voice, and its word of honor"
++  },
++  {
++    "version": "Beta 2.1",
++    "date": "2026-07-17",
++    "title": "The plan finds its shape, and reading finds its light"
++  },
++  {
++    "version": "Beta 2.0.1",
++    "date": "2026-07-14",
++    "title": "A cleaner walk through the whole app"
++  },
++  {
++    "version": "Beta 2.0",
++    "date": "2026-07-13",
++    "title": "The fast kept, the table shared, and prayers held in common"
++  },
++  {
++    "version": "Beta 1.9.5",
++    "date": "2026-07-12",
++    "title": "Sign-in that cannot jam, and a Plus screen worthy of the name"
++  },
++  {
++    "version": "Beta 1.9.4",
++    "date": "2026-07-12",
++    "title": "Purify Plus opens again, and highlights learn to look like ink"
++  },
++  {
++    "version": "Beta 1.9.3",
++    "date": "2026-07-11",
++    "title": "One hand for every symbol, and two checkout bugs caught live"
++  },
++  {
++    "version": "Beta 1.9.2",
++    "date": "2026-07-11",
++    "title": "The shop, refined: a cart, honest orders, and a smoother checkout"
++  },
++  {
++    "version": "Beta 1.9.1",
++    "date": "2026-07-11",
++    "title": "The Fathers, doubled: the whole Psalter with Augustine"
++  },
++  {
++    "version": "Beta 1.9",
++    "date": "2026-07-11",
++    "title": "The shop comes inside"
++  },
++  {
++    "version": "Beta 1.8.2",
++    "date": "2026-07-11",
++    "title": "The account pages, mended"
++  },
++  {
++    "version": "Beta 1.8.1",
++    "date": "2026-07-10",
++    "title": "Launch-day repairs, with thanks"
++  },
++  {
++    "version": "Beta 1.8",
++    "date": "2026-07-10",
++    "title": "The doors open: the EIKON shop, Purify Plus, and the Hours"
++  },
++  {
++    "version": "Beta 1.7",
++    "date": "2026-07-04",
++    "title": "A walk through the history of the Church"
++  },
++  {
++    "version": "Alpha v9.9.5",
++    "date": "2026-06-13",
++    "title": "Two of the Fathers' great works join the library, complete"
++  },
++  {
++    "version": "Alpha v9.9",
++    "date": "2026-06-12",
++    "title": "Apologetics opens, the catena grows, and the house is set in order"
++  },
++  {
++    "version": "Alpha v9.8",
++    "date": "2026-06-11",
++    "title": "Eighteen new saints, the dogma-exegesis library, and the councils before Nicaea"
++  },
++  {
++    "version": "Alpha v9.7",
++    "date": "2026-06-10",
++    "title": "Search anything, the multi-verse Bible, the Nicene Creed, and the small promises kept"
++  },
++  {
++    "version": "Alpha v9.6",
++    "date": "2026-06-08",
++    "title": "The Prayer Rope Anthem in French and Arabic, a remembered translation, and the calendar on your own time"
++  },
++  {
++    "version": "Alpha v9.5",
++    "date": "2026-06-06",
++    "title": "The Prayer Rope Anthem, Install Purify, St. Isaac the Syrian, and a cinematic reader"
++  },
++  {
++    "version": "Alpha v9.0",
++    "date": "2026-06-05",
++    "title": "A reading hub, a fuller prayer book, six Serbian saints, and a few quiet fixes"
++  },
++  {
++    "version": "Alpha v8.9.2",
++    "date": "2026-06-05",
++    "title": "Housekeeping: the language menu, the back-to-top control, and a calmer scroll"
++  },
++  {
++    "version": "Alpha v8.9",
++    "date": "2026-06-04",
++    "title": "A quieter palette, a redrawn calendar, and a floating mobile bar"
++  },
++  {
++    "version": "Alpha v8.5",
++    "date": "2026-06-03",
++    "title": "The Heresies archive, cross-linked with the Councils"
++  },
++  {
++    "version": "Alpha v8.4",
++    "date": "2026-06-03",
++    "title": "The Topics index, grown from one entry to five"
++  },
++  {
++    "version": "Alpha v8.3",
++    "date": "2026-06-03",
++    "title": "Chrysostom's Homilies on Acts, now in the reader"
++  },
++  {
++    "version": "Alpha v8.2",
++    "date": "2026-06-03",
++    "title": "Chrysostom's Homilies on Matthew, now in the reader"
++  },
++  {
++    "version": "Alpha v8.1",
++    "date": "2026-06-02",
++    "title": "The prayer section, rebuilt as a quiet prayer book"
++  },
++  {
++    "version": "Alpha v8.0",
++    "date": "2026-05-31",
++    "title": "The Seven Ecumenical Councils, complete, and their Fathers made saints"
++  },
++  {
++    "version": "Alpha v7.6",
++    "date": "2026-05-30",
++    "title": "The miracles of the saints, in the exact words of those who saw them"
++  },
++  {
++    "version": "Alpha v7.5",
++    "date": "2026-05-30",
++    "title": "Four saints: Justin the Philosopher in full, plus Mark of Ephesus, Isaac the Syrian, and Nikon"
++  },
++  {
++    "version": "Alpha v7.0",
++    "date": "2026-05-30",
++    "title": "The prayer rope, the diptychs, the Hours, the akathists"
++  },
++  {
++    "version": "Alpha v6.9",
++    "date": "2026-05-29",
++    "title": "Deutsch, the site speaks German now"
++  },
++  {
++    "version": "Alpha v6.8",
++    "date": "2026-05-28",
++    "title": "The essence and energies, in the words of the Fathers"
++  },
++  {
++    "version": "Alpha v6.7",
++    "date": "2026-05-28",
++    "title": "Cyril of Alexandria + the essence-energies shelf"
++  },
++  {
++    "version": "Alpha v6.6",
++    "date": "2026-05-28",
++    "title": "Licensed Works on the saints"
++  },
++  {
++    "version": "Alpha v6.5",
++    "date": "2026-05-28",
++    "title": "Bump the saints, fortified perimeter"
++  },
++  {
++    "version": "Alpha v6.4.3",
++    "date": "2026-05-27",
++    "title": "The site now opens in your language"
++  },
++  {
++    "version": "Alpha v6.4.2",
++    "date": "2026-05-27",
++    "title": "Mobile Today + Discover, the menologion vocabulary"
++  },
++  {
++    "version": "Alpha v6.4.1",
++    "date": "2026-05-27",
++    "title": "Full UI translation, 13 locales"
++  },
++  {
++    "version": "Alpha v6.4",
++    "date": "2026-05-27",
++    "title": "Roadmap scaffolding from the Discord cycle"
++  },
++  {
++    "version": "Alpha v6.3",
++    "date": "2026-05-26",
++    "title": "Auth hardened, hero rebuilt"
++  },
++  {
++    "version": "Alpha v6.2",
++    "date": "2026-05-26",
++    "title": "A real account system"
++  },
++  {
++    "version": "Alpha v6.1",
++    "date": "2026-05-25",
++    "title": "The app on your phone, and a clearer account choice"
++  },
++  {
++    "version": "Alpha v6.0",
++    "date": "2026-05-24",
++    "title": "A major release: the Councils, at last"
++  },
++  {
++    "version": "Alpha v5.9",
++    "date": "2026-05-23",
++    "title": "Nicaea refined, Constantinople opened"
++  },
++  {
++    "version": "Alpha v5.8",
++    "date": "2026-05-23",
++    "title": "The Councils, beginning at Nicaea"
++  },
++  {
++    "version": "Alpha v5.7",
++    "date": "2026-05-23",
++    "title": "The Apostolic Fathers, the whole way through"
++  },
++  {
++    "version": "Alpha v5.6",
++    "date": "2026-05-23",
++    "title": "Credibility, the floor under the work"
++  },
++  {
++    "version": "Alpha v5.5",
++    "date": "2026-05-23",
++    "title": "The full company of the Twelve"
++  },
++  {
++    "version": "Alpha v5.4",
++    "date": "2026-05-22",
++    "title": "Account, made real"
++  },
++  {
++    "version": "Alpha v5.3",
++    "date": "2026-05-22",
++    "title": "The front door"
++  },
++  {
++    "version": "Alpha v5.2",
++    "date": "2026-05-22",
++    "title": "The calendar as a menologion"
++  },
++  {
++    "version": "Alpha v5.1",
++    "date": "2026-05-22",
++    "title": "The illuminated calendar"
++  },
++  {
++    "version": "Alpha v5.0",
++    "date": "2026-05-21",
++    "title": "A major release"
++  },
++  {
++    "version": "Alpha v4.0",
++    "date": "2026-05-20",
++    "title": "A major release, welcome"
++  },
++  {
++    "version": "Alpha v3.9",
++    "date": "2026-05-19",
++    "title": "Mobile Bible reader, UI cleanup"
++  },
++  {
++    "version": "Alpha v3.8",
++    "date": "2026-05-19",
++    "title": "Cleaner Koine ↔ English"
++  },
++  {
++    "version": "Alpha v3.7",
++    "date": "2026-05-19",
++    "title": "Mobile Bible reader, highlight fix and commentary popup"
++  },
++  {
++    "version": "Alpha v3.6",
++    "date": "2026-05-19",
++    "title": "Icon-corner polish, monochrome cross, hero declutter, donate links"
++  },
++  {
++    "version": "Alpha v3.5",
++    "date": "2026-05-19",
++    "title": "Prayer section, whole new revision with Byzantine icons"
++  },
++  {
++    "version": "Alpha v3.10",
++    "date": "2026-05-19",
++    "title": "St. John Chrysostom's complete Homilies on John"
++  },
++  {
++    "version": "Alpha v3.4",
++    "date": "2026-05-18",
++    "title": "Big patch, prayer reset, Bible chrome, live funding, Discord"
++  },
++  {
++    "version": "Alpha v3.3",
++    "date": "2026-05-18",
++    "title": "Accounts, saved, and highlighted writings"
++  },
++  {
++    "version": "Alpha v3.2",
++    "date": "2026-05-18",
++    "title": "Title hygiene + canonical routing + new-saint icons"
++  },
++  {
++    "version": "Alpha v3.1",
++    "date": "2026-05-17",
++    "title": "The icon corner on the home page"
++  },
++  {
++    "version": "Alpha v3.0",
++    "date": "2026-05-17",
++    "title": "Daily prayer"
++  },
++  {
++    "version": "Alpha v2.5",
++    "date": "2026-05-17",
++    "title": "Massive content patch"
++  },
++  {
++    "version": "Alpha v2.4",
++    "date": "2026-05-16",
++    "title": "Saints, faces and full text"
++  },
++  {
++    "version": "Alpha v2.3",
++    "date": "2026-05-16",
++    "title": "Less scroll, better picker"
++  },
++  {
++    "version": "Alpha v2.2",
++    "date": "2026-05-16",
++    "title": "Bible reader polish"
++  },
++  {
++    "version": "Alpha v2.1",
++    "date": "2026-05-16",
++    "title": "Calendar polish, Koine accuracy"
++  },
++  {
++    "version": "Alpha v2.0",
++    "date": "2026-05-16",
++    "title": "Calendar"
++  },
++  {
++    "version": "Alpha v1.5",
++    "date": "2026-05-16",
++    "title": "John and the Fathers"
++  },
++  {
++    "version": "Alpha v1.4.1",
++    "date": "2026-05-16",
++    "title": "Bible fixes"
++  },
++  {
++    "version": "Alpha v1.3",
++    "date": "2026-05-16",
++    "title": "Click any Greek word"
++  },
++  {
++    "version": "Alpha v1.2",
++    "date": "2026-05-16",
++    "title": "Interlinear"
++  },
++  {
++    "version": "Alpha v1.1",
++    "date": "2026-05-16",
++    "title": "Polish patch"
++  },
++  {
++    "version": "Alpha v1.0",
++    "date": "2026-05-15",
++    "title": "First release"
++  }
++]
+diff --git a/lib/community/inbox.ts b/lib/community/inbox.ts
+index b67080f0f..a58588963 100644
+--- a/lib/community/inbox.ts
++++ b/lib/community/inbox.ts
+@@ -27,7 +27,22 @@ import { readLocalSessionUser } from "@/lib/supabase/localSession";
+ export type CommunityNotification = {
+   id: string;
+   /** A reply was the only kind until 20261002000000_community_social.sql. */
+-  kind: "reply" | "mention" | "follow" | "name_day" | "prayed" | "gift" | "question" | "answer" | "approved" | "removed" | "care" | "tagged";
++  kind:
++    | "reply"
++    | "mention"
++    | "follow"
++    | "name_day"
++    | "prayed"
++    | "gift"
++    | "question"
++    | "answer"
++    | "approved"
++    | "removed"
++    | "care"
++    | "tagged"
++    // 2.1, his word of 2026-12-18 ("When someone likes, shares, comments"): asked for with inbox=4.
++    | "like"
++    | "share";
+   post_id: string | null;
+   reply_id: string | null;
+   actor_name: string;
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index 2733dc7cd..8a29b5338 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -2772,6 +2772,28 @@
+   "notifications.fromPurify": "From Purify",
+   "notifications.pinned": "Pinned",
+   "notifications.downloads": "Downloads",
++  "notifications.day.today": "Today",
++  "notifications.day.yesterday": "Yesterday",
++  "notifications.day.week": "This week",
++  "notifications.day.earlier": "Earlier",
++  "notifications.updateLine": "Purify {version}",
++  "notifications.newVideo": "New video",
++  "notifications.videoOn": "On YouTube",
++  "notifications.reminderMorning": "Time for Morning Prayers",
++  "notifications.reminderEvening": "Time for Evening Prayers",
++  "notifications.newPiece": "{name} is new in the shop",
++  "notifications.likedOthers.one": "and {count} other liked your post",
++  "notifications.likedOthers.other": "and {count} others liked your post",
++  "notifications.removed": "Removed",
++  "notifications.caughtUp": "You're all caught up.",
++  "notifications.alertsTitle": "On your phone",
++  "notifications.alertsHint": "What reaches you outside the app",
++  "notifications.alertsCommunity": "Community",
++  "notifications.alertsCommunityHint": "Replies, likes, follows and prayers",
++  "notifications.alertsShop": "Shop",
++  "notifications.alertsShopHint": "New pieces, when Purify sends word",
++  "notifications.alertsUpdates": "Updates",
++  "notifications.alertsUpdatesHint": "New versions and videos",
+   "downloads.downloaded": "Downloaded",
+   "downloads.savedToListen": "Saved to listen offline",
+   "downloads.saving": "Saving, {percent}%",
+@@ -2829,6 +2851,8 @@
+   "community.answeredYou": "answered your question",
+   "community.approvedYours": "approved your post",
+   "community.tookIntoAccount": "has taken your post into account",
++  "community.likedYourPost": "liked your post",
++  "community.sharedYourPost": "shared your post",
+   "community.campaignApproved": "Purify approved your prayer campaign",
+   "community.campaignUpdate": "A prayer campaign in your prayers has an update",
+   "community.careNote": "We read what you wrote, and we are praying for you. If you are in danger or thinking of harming yourself, please reach out now: call or text 988 in the US or Canada, call 116 123 in the UK and Ireland, or find a free helpline in your country at findahelpline.com. In an emergency, call your local emergency number.",
+diff --git a/lib/notifications/__tests__/feed.test.ts b/lib/notifications/__tests__/feed.test.ts
+new file mode 100644
+index 000000000..aa584f8a1
+--- /dev/null
++++ b/lib/notifications/__tests__/feed.test.ts
+@@ -0,0 +1,53 @@
++// The bell's one list (2.1, docs/plans/v2.1/notifications-revamp/): pinned apart, removed left out, ninety days
++// kept, nothing not yet due, newest first under its day, and likes on one post gathered into one row.
++import { describe, expect, it } from "vitest";
++
++import type { CommunityNotification } from "@/lib/community/inbox";
++import { buildFeed, dayKey, gatherLikes, HISTORY_DAYS, type FeedItem } from "../feed";
++
++const NOW = new Date(2026, 11, 18, 15, 0); // 18 December 2026, 3 pm, local
++const at = (daysAgo: number, hour = 12) => new Date(2026, 11, 18 - daysAgo, hour, 0).toISOString();
++const item = (key: string, daysAgo: number, hour = 12): FeedItem => ({ key, kind: "community", at: at(daysAgo, hour), href: null, fresh: false });
++
++describe("the bell's list", () => {
++  it("names each day as the reader's calendar does", () => {
++    expect(dayKey(at(0, 1), NOW)).toBe("today");
++    expect(dayKey(at(1, 23), NOW)).toBe("yesterday");
++    expect(dayKey(at(6), NOW)).toBe("week");
++    expect(dayKey(at(7), NOW)).toBe("earlier");
++  });
++
++  it("keeps the pinned apart, leaves out what was removed, and keeps ninety days", () => {
++    const pinned = item("update:2.1", 0);
++    const feed = buildFeed({
++      pinned: [pinned, null],
++      items: [pinned, item("a", 0, 9), item("b", 1), item("gone", 2), item("old", HISTORY_DAYS + 1), item("b", 1)],
++      removed: new Set(["gone"]),
++      now: NOW,
++    });
++    expect(feed.pinned.map((p) => p.key)).toEqual(["update:2.1"]);
++    expect(feed.days.map((d) => [d.day, d.items.map((i) => i.key)])).toEqual([
++      ["today", ["a"]],
++      ["yesterday", ["b"]],
++    ]);
++  });
++
++  it("holds back what is not yet due, as a reminder later today", () => {
++    const feed = buildFeed({ pinned: [], items: [item("later", 0, 21), item("earlier", 0, 7)], removed: new Set(), now: NOW });
++    expect(feed.days.flatMap((d) => d.items.map((i) => i.key))).toEqual(["earlier"]);
++  });
++
++  it("gathers likes on one post into one row, the newest name first", () => {
++    const like = (id: string, name: string, hour: number, fresh = false): FeedItem => ({
++      ...item(`community:${id}`, 0, hour),
++      fresh,
++      notice: { id, kind: "like", post_id: "p1", reply_id: null, actor_name: name, excerpt: null, read_at: null, created_at: at(0, hour) } as CommunityNotification,
++    });
++    const rows = gatherLikes([like("1", "Anna", 9), like("2", "John", 11, true), like("3", "Maria", 13), item("other", 0, 10)]);
++    const gathered = rows.find((r) => r.notice?.kind === "like");
++    expect(rows).toHaveLength(2);
++    expect(gathered?.key).toBe("community:3");
++    expect(gathered?.gathered).toEqual({ first: "Maria", others: 2 });
++    expect(gathered?.fresh).toBe(true);
++  });
++});
+diff --git a/lib/notifications/feed.ts b/lib/notifications/feed.ts
+new file mode 100644
+index 000000000..d27afb27d
+--- /dev/null
++++ b/lib/notifications/feed.ts
+@@ -0,0 +1,125 @@
++// The bell's one list (2.1, his word of 2026-12-18: "I wanted to show the actual history and I want it to be
++// easily swipeable"; docs/plans/v2.1/notifications-revamp/). Every source the bell reads is said as a FeedItem:
++// the newest update and the newest video stand pinned, and everything else is one list, newest first, under its
++// day. What the reader swiped away is left out by its key, and nothing older than HISTORY_DAYS is kept.
++//
++// Pure: no React, no storage, no network, so the rules are held by lib/notifications/__tests__/feed.test.ts.
++
++import type { CommunityNotification } from "@/lib/community/inbox";
++
++/** How long the bell keeps what came. */
++export const HISTORY_DAYS = 90;
++
++export type FeedKind = "update" | "video" | "community" | "reminder" | "shop" | "order";
++
++export type FeedItem = {
++  /**
++   * One name for the thing on every device, so a removal follows the reader there:
++   * "update:2.0", "video:<id>", "community:<id>", "reminder:2026-12-18:morning", "shop:<slug>", "order:<id>".
++   */
++  key: string;
++  kind: FeedKind;
++  /** When it came, as an ISO time. */
++  at: string;
++  /** Where a tap opens it, or null when there is nothing left to open. */
++  href: string | null;
++  /** Came since the reader last looked: written brighter, as the bell always has. No dot and no count. */
++  fresh: boolean;
++  /** Its own name: the update's, the video's, the product's, the prayer's. */
++  title?: string | null;
++  /** The quiet words after the time: what was said, a version's number. */
++  detail?: string | null;
++  /** The picture a pinned card stands on. */
++  picture?: { src: string; alt: string } | null;
++  /** A community row's notice, said in the inbox's own words. */
++  notice?: CommunityNotification;
++  /** Readers who liked the same post, gathered into one row: the newest name, and how many more. */
++  gathered?: { first: string; others: number } | null;
++};
++
++export type DayKey = "today" | "yesterday" | "week" | "earlier";
++
++export type Feed = { pinned: FeedItem[]; days: { day: DayKey; items: FeedItem[] }[] };
++
++const DAY_MS = 86_400_000;
++
++/** The reader's own calendar day, as a number of days. */
++function localDay(d: Date): number {
++  return Math.floor((d.getTime() - d.getTimezoneOffset() * 60_000) / DAY_MS);
++}
++
++/** Which of the list's four headings a time stands under. */
++export function dayKey(at: string, now: Date): DayKey {
++  const diff = localDay(now) - localDay(new Date(at));
++  if (diff <= 0) return "today";
++  if (diff === 1) return "yesterday";
++  if (diff < 7) return "week";
++  return "earlier";
++}
++
++/**
++ * The bell's list. The pinned are given whole (each leaves the pin when the next one comes, and then stands in
++ * the list on its own date). The rest: what was removed and what is older than HISTORY_DAYS left out, anything not
++ * yet due (a reminder later today) held back, newest first, gathered under its day.
++ */
++export function buildFeed({
++  pinned,
++  items,
++  removed,
++  now,
++}: {
++  pinned: readonly (FeedItem | null | undefined)[];
++  items: readonly FeedItem[];
++  removed: ReadonlySet<string>;
++  now: Date;
++}): Feed {
++  const pins = pinned.filter((p): p is FeedItem => !!p);
++  const pinnedKeys = new Set(pins.map((p) => p.key));
++  const since = now.getTime() - HISTORY_DAYS * DAY_MS;
++  const until = now.getTime() + 60_000;
++  const seen = new Set<string>();
++  const list = items
++    .filter((i) => {
++      if (pinnedKeys.has(i.key) || removed.has(i.key) || seen.has(i.key)) return false;
++      seen.add(i.key);
++      const t = Date.parse(i.at);
++      return Number.isFinite(t) && t >= since && t <= until;
++    })
++    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
++  const days: Feed["days"] = [];
++  for (const item of list) {
++    const day = dayKey(item.at, now);
++    const last = days[days.length - 1];
++    if (last && last.day === day) last.items.push(item);
++    else days.push({ day, items: [item] });
++  }
++  return { pinned: pins, days };
++}
++
++/**
++ * Likes on one post, gathered: "Maria and 3 others liked your post" is one row, not four (the plan, "Likes
++ * gathered"). The row takes the newest like's time and key, and is fresh while any of them is.
++ */
++export function gatherLikes(rows: readonly FeedItem[]): FeedItem[] {
++  const out: FeedItem[] = [];
++  const byPost = new Map<string, FeedItem[]>();
++  for (const row of rows) {
++    const n = row.notice;
++    if (n?.kind === "like" && n.post_id) {
++      const list = byPost.get(n.post_id) ?? [];
++      list.push(row);
++      byPost.set(n.post_id, list);
++    } else out.push(row);
++  }
++  for (const likes of byPost.values()) {
++    const sorted = [...likes].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
++    const newest = sorted[0];
++    const names = new Set(sorted.map((l) => l.notice?.actor_name ?? ""));
++    out.push({
++      ...newest,
++      fresh: sorted.some((l) => l.fresh),
++      gathered: sorted.length > 1 ? { first: newest.notice?.actor_name ?? "", others: names.size - 1 } : null,
++    });
++  }
++  return out;
++}
+diff --git a/lib/notifications/kept.ts b/lib/notifications/kept.ts
+index 7a217b266..04609e56f 100644
+--- a/lib/notifications/kept.ts
++++ b/lib/notifications/kept.ts
+@@ -31,7 +31,15 @@ export type KeptReminders =
+ 
+ export type KeptEmail = { shopOffers: boolean; productUpdates: boolean; communityDigest?: boolean; releaseNews?: boolean; monthlyNote?: boolean };
+ 
+-export type KeptNotifications = { user: string; reminders?: KeptReminders; community?: boolean; email?: KeptEmail };
++export type KeptNotifications = {
++  user: string;
++  reminders?: KeptReminders;
++  community?: boolean;
++  /** 2.1: alerts outside the app for new pieces in the shop, and for new versions and videos. */
++  shop?: boolean;
++  updates?: boolean;
++  email?: KeptEmail;
++};
+ 
+ let cache: { raw: string | null; user: string | null; value: KeptNotifications | null } = { raw: null, user: null, value: null };
+ const listeners = new Set<() => void>();
+diff --git a/lib/notifications/removed.ts b/lib/notifications/removed.ts
+new file mode 100644
+index 000000000..251803c78
+--- /dev/null
++++ b/lib/notifications/removed.ts
+@@ -0,0 +1,77 @@
++"use client";
++// What the reader swiped out of the bell (2.1, his word of 2026-12-18: "you could swipe left, remove it"), kept by
++// each row's FeedItem key. His answer the same day: removed "On all their devices", which needs one small table of
++// what each reader removed (docs/plans/v2.1/notifications-revamp/, its SQL for his yes). Until that table is there,
++// the device keeps the list, and a signed-in reader's removals go up to it once it is.
++
++import { useMemo, useSyncExternalStore } from "react";
++
++export const BELL_REMOVED_KEY = "purify:bellRemoved";
++
++type Removed = Record<string, string>;
++
++const EMPTY: Removed = {};
++let cache: { raw: string | null; value: Removed } = { raw: null, value: EMPTY };
++const listeners = new Set<() => void>();
++
++function readRaw(): string | null {
++  try {
++    return window.localStorage.getItem(BELL_REMOVED_KEY);
++  } catch {
++    return null;
++  }
++}
++
++function read(): Removed {
++  if (typeof window === "undefined") return EMPTY;
++  const raw = readRaw();
++  if (raw === cache.raw) return cache.value;
++  let value: Removed = EMPTY;
++  try {
++    const parsed = raw ? (JSON.parse(raw) as unknown) : null;
++    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) value = parsed as Removed;
++  } catch {
++    value = EMPTY;
++  }
++  cache = { raw, value };
++  return value;
++}
++
++function write(next: Removed): void {
++  try {
++    window.localStorage.setItem(BELL_REMOVED_KEY, JSON.stringify(next));
++  } catch {
++    // A full or closed store: the row comes back on the next open, which is the safe direction.
++  }
++  for (const f of listeners) f();
++}
++
++/** Take a row out of the bell. */
++export function removeFromBell(key: string): void {
++  write({ ...read(), [key]: new Date().toISOString() });
++}
++
++/** Undo: put it back. */
++export function restoreToBell(key: string): void {
++  const next = { ...read() };
++  delete next[key];
++  write(next);
++}
++
++function subscribe(cb: () => void): () => void {
++  listeners.add(cb);
++  const onStorage = (e: StorageEvent) => {
++    if (e.key === BELL_REMOVED_KEY) cb();
++  };
++  window.addEventListener("storage", onStorage);
++  return () => {
++    listeners.delete(cb);
++    window.removeEventListener("storage", onStorage);
++  };
++}
++
++/** The keys the reader removed. */
++export function useRemovedKeys(): ReadonlySet<string> {
++  const removed = useSyncExternalStore(subscribe, read, () => EMPTY);
++  return useMemo(() => new Set(Object.keys(removed)), [removed]);
++}
+diff --git a/lib/notifications/sources.ts b/lib/notifications/sources.ts
+new file mode 100644
+index 000000000..c684151df
+--- /dev/null
++++ b/lib/notifications/sources.ts
+@@ -0,0 +1,156 @@
++"use client";
++// What the bell's one list is made of, besides the inbox and the orders it already read (2.1; the plan is
++// docs/plans/v2.1/notifications-revamp/): the updates, the YouTube videos, new pieces in the shop and the reader's
++// own prayer reminders, each said as a FeedItem (./feed.ts).
++
++import { useEffect, useState } from "react";
++
++import { apiFetch } from "@/lib/api/client";
++import type { KeptNotifications } from "@/lib/notifications/kept";
++import { productHref } from "@/lib/shop/productHref";
++import { RELEASE_BANNER } from "@/lib/whatsNew/banner";
++import { RELEASE_INDEX } from "@/lib/whatsNew/releaseIndex";
++import { CURRENT_VERSION, featureRelease } from "@/lib/whatsNew/version";
++
++import type { FeedItem } from "./feed";
++
++/** How many updates before this build's stand in the list. */
++export const PAST_UPDATES = 2;
++
++/** "2.0" against "2.1", by their numbers: below 0 when `a` is the older. */
++function compareVersions(a: string, b: string): number {
++  const pa = a.split(".").map(Number);
++  const pb = b.split(".").map(Number);
++  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
++    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
++    if (d) return d;
++  }
++  return 0;
++}
++
++/**
++ * This build's release, pinned, and the ones before it as history: "when we move to version 2.1, the version 2.0
++ * gets unpinned and it gets put down on the list" (his word, 2026-12-18). Never a release newer than the build's
++ * own: the website may know of one the app has not been given yet.
++ */
++export function releaseItems(fresh: boolean): { pinned: FeedItem | null; past: FeedItem[] } {
++  const own = featureRelease(CURRENT_VERSION);
++  const rows = RELEASE_INDEX.filter((r) => compareVersions(r.version, own) <= 0);
++  const mine = rows.find((r) => r.version === own) ?? null;
++  const pinned: FeedItem | null = mine
++    ? {
++        key: `update:${mine.version}`,
++        kind: "update",
++        at: `${mine.date}T12:00:00Z`,
++        href: "/whats-new",
++        fresh,
++        title: mine.title,
++        detail: mine.version,
++        picture: RELEASE_BANNER ? { src: RELEASE_BANNER.avif, alt: RELEASE_BANNER.alt } : null,
++      }
++    : null;
++  // The two feature releases before it: a patch is part of its release, and a long run of old updates the reader
++  // never had would crowd the list.
++  const past = rows
++    .filter((r) => r !== mine && /^\d+\.\d+$/.test(r.version))
++    .slice(0, PAST_UPDATES)
++    .map<FeedItem>((r) => ({
++      key: `update:${r.version}`,
++      kind: "update",
++      at: `${r.date}T12:00:00Z`,
++      href: "/whats-new",
++      fresh: false,
++      title: r.title,
++      detail: r.version,
++    }));
++  return { pinned, past };
++}
++
++/** The reader's prayer reminders, for their own day alone, so they never crowd the history. */
++export function reminderItems(kept: KeptNotifications | null, now: Date): FeedItem[] {
++  if (kept?.reminders?.kind !== "subscribed") return [];
++  const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
++  const out: FeedItem[] = [];
++  for (const which of ["morning", "evening"] as const) {
++    const m = /^(\d{1,2}):(\d{2})$/.exec(kept.reminders.times[which] ?? "");
++    if (!m) continue;
++    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(m[1]), Number(m[2]));
++    out.push({
++      key: `reminder:${day}:${which}`,
++      kind: "reminder",
++      at: at.toISOString(),
++      href: `/prayers/${which}`,
++      fresh: false,
++      title: which,
++    });
++  }
++  return out;
++}
++
++export type Video = { id: string; title: string; published: string; picture: string };
++export type NewPiece = { slug: string; name: string; published: string };
++
++/** Read once an open, shared by every bell on the screen; nothing when signed out of the network. */
++function shared<T>(path: string, pick: (json: unknown) => T[]) {
++  let promise: Promise<T[]> | null = null;
++  let value: T[] = [];
++  return function useShared(): T[] {
++    const [list, setList] = useState<T[]>(value);
++    useEffect(() => {
++      let alive = true;
++      promise ??= apiFetch(path)
++        .then((r) => (r.ok ? r.json() : null))
++        .then((json) => (value = json ? pick(json) : []))
++        .catch(() => (value = []));
++      void promise.then((v) => alive && setList(v));
++      return () => {
++        alive = false;
++      };
++    }, []);
++    return list;
++  };
++}
++
++const isString = (v: unknown): v is string => typeof v === "string" && v.length > 0;
++
++/** Purify's newest YouTube videos, read by the website from the channel's own public feed. */
++export const useVideos = shared<Video>("/api/notifications/videos?v=1", (json) => {
++  const list = (json as { videos?: unknown }).videos;
++  return Array.isArray(list)
++    ? list.filter((v): v is Video => !!v && isString(v.id) && isString(v.title) && isString(v.published) && isString(v.picture))
++    : [];
++});
++
++/** Pieces new in the shop, newest first. */
++export const useNewPieces = shared<NewPiece>("/api/shop/new?v=1", (json) => {
++  const list = (json as { pieces?: unknown }).pieces;
++  return Array.isArray(list)
++    ? list.filter((p): p is NewPiece => !!p && isString(p.slug) && isString(p.name) && isString(p.published))
++    : [];
++});
++
++/** The newest video pinned beside the update; the ones before it in the list. */
++export function videoItems(videos: readonly Video[], seenAt: string | null): { pinned: FeedItem | null; past: FeedItem[] } {
++  const sorted = [...videos].sort((a, b) => Date.parse(b.published) - Date.parse(a.published));
++  const items = sorted.map<FeedItem>((v) => ({
++    key: `video:${v.id}`,
++    kind: "video",
++    at: v.published,
++    href: `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`,
++    fresh: !seenAt || Date.parse(v.published) > Date.parse(seenAt),
++    title: v.title,
++    picture: { src: v.picture, alt: v.title },
++  }));
++  return { pinned: items[0] ?? null, past: items.slice(1) };
++}
++
++export function pieceItems(pieces: readonly NewPiece[], native: boolean, seenAt: string | null): FeedItem[] {
++  return pieces.map((p) => ({
++    key: `shop:${p.slug}`,
++    kind: "shop",
++    at: p.published,
++    href: productHref(p.slug, native),
++    fresh: !seenAt || Date.parse(p.published) > Date.parse(seenAt),
++    title: p.name,
++  }));
++}
+diff --git a/lib/whatsNew/__tests__/releaseIndex.test.ts b/lib/whatsNew/__tests__/releaseIndex.test.ts
+new file mode 100644
+index 000000000..197807ddb
+--- /dev/null
++++ b/lib/whatsNew/__tests__/releaseIndex.test.ts
+@@ -0,0 +1,18 @@
++// The bell's small list of releases is entries.json's own versions, days and names, in its order (2.1).
++import { describe, expect, it } from "vitest";
++
++import { ENTRIES } from "@/lib/whatsNew/entries";
++import { RELEASE_INDEX } from "@/lib/whatsNew/releaseIndex";
++
++const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
++const iso = (s: string) => {
++  const m = /^([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})$/.exec(s.trim());
++  return m ? `${m[3]}-${String(MONTHS.indexOf(m[1].toLowerCase()) + 1).padStart(2, "0")}-${m[2].padStart(2, "0")}` : null;
++};
++
++describe("the release index", () => {
++  it("is entries.json's versions, days and names, in step", () => {
++    const want = ENTRIES.filter((e) => iso(e.date)).map((e) => ({ version: e.version, date: iso(e.date), title: e.kind }));
++    expect(RELEASE_INDEX).toEqual(want);
++  });
++});
+diff --git a/lib/whatsNew/releaseIndex.ts b/lib/whatsNew/releaseIndex.ts
+new file mode 100644
+index 000000000..2e0f7a1fa
+--- /dev/null
++++ b/lib/whatsNew/releaseIndex.ts
+@@ -0,0 +1,12 @@
++import index from "@/data/changelog/release-index.json";
++
++/** One release as the bell's history says it: its number, its day and its name. */
++export type ReleaseIndexRow = { version: string; date: string; title: string };
++
++/**
++ * Every release, newest first (2.1, the bell's history of updates; docs/plans/v2.1/notifications-revamp/). A small
++ * copy of each note's version, date and name in data/changelog/entries.json, so the bell, which every screen
++ * carries, does not carry every note (AGENTS.md, "A page carries what it shows"). `release.mjs note` writes both;
++ * lib/whatsNew/__tests__/releaseIndex.test.ts holds them in step.
++ */
++export const RELEASE_INDEX: readonly ReleaseIndexRow[] = index as ReleaseIndexRow[];

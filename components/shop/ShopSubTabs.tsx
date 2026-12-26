@@ -78,6 +78,7 @@ export function ShopSubTabs() {
       // and cancels the inset painting the bar has already done. The condition
       // is shouldShowBack(), the same call the bar renders from, so this row
       // cannot drift out of step with it.
+      data-under-bar=""
       className={cn(
         "md:hidden native-md-block sticky sticky-safe-top z-20 bg-night border-b border-white/8",
         shouldShowBack(pathname) && "under-back-bar",

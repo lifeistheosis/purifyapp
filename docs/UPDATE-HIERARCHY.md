@@ -72,13 +72,42 @@ fix. Checked on 2026-09-14 by bumping a scratch copy to 1.4: no checklist
 failed, a checklist claiming perks shipped with no perks line failed naming
 it, an honest checklist passed.
 
+## The form of a note
+
+From 2.1 every update's note is written in one form (his word, 2026-12-25:
+"revamp the patch notes ... for every single update ... more simplified, more
+clean"; the reasons are `docs/plans/v2.1/herald.md`). What is new is found by
+`node scripts/herald.mjs find` and never remembered, and which part a thing
+stands in is a fact, not a choice (`docs/HERALD.md`). Four parts, each short:
+
+- **New**: what the last store build did not have at all; a page drawn again is
+  Better. At most six rows with no category, each `{ "title", "text", "href",
+  "say" }`. The name is two to five words, the line one sentence, `href` the
+  page a tap opens, and `say` the two catalog keys that say both in all 21
+  languages. Use a key the app already has; a new one is `whatsnew.v<version>.*`.
+- **In the library**: rows with a category (`saints` for the saints, `library`
+  for the rest). More than three new things in a section are one row with their
+  number ("30 new") that opens the section; three or fewer are a row each, by
+  their own titles. At most nine.
+- **Better**: at most ten plain lines filed under any category but `fixes`.
+- **Fixed**: at most eight, filed under `fixes`.
+
+A plain line is under sixty letters, and is the change and not its story. The
+long note in `patch-long-<version>.json` is where a story goes. The numbers are
+`NOTE_FORM` in `lib/whatsNew/updateHierarchy.ts`, and
+`lib/whatsNew/__tests__/noteForm.test.ts` refuses a note past them, a row that
+opens nothing, a count that is not true and a language left out.
+
+`node scripts/release.mjs note <version>` then writes what the app outlines in
+red (`data/library/new.json`), from the files and from the note's own New rows,
+so the two are never kept apart.
+
 ## How readers see it
 
-`components/whats-new/ReleaseDetails.tsx` groups a release's categorised lines
-under short emoji headings, in the order above, and leaves out categories with
-no lines. Old releases, which are plain strings, render exactly as before. The
-admin editor's preview is the same component, so what the owner sees there is
-what readers get.
+`components/whats-new/ReleaseBoard.tsx` draws a note in that form, open and
+whole, on What's new, in Earlier updates and in the admin editor's preview. A
+note from before 2.1 keeps its card (`ReleaseDetails.tsx`): its lines under the
+six headings, in the order above.
 
 ## When time is short
 

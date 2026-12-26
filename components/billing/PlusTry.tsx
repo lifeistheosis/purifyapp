@@ -20,28 +20,19 @@
 // under the page. Each feature's screen is its own file (./plusTry), read the
 // first time it is tried, so the Plus page costs nothing more until then.
 
-import {
-  Suspense,
-  lazy as reactLazy,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentType,
-  type LazyExoticComponent,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { createElement, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
 import { flushSync } from "react-dom";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Close } from "@/components/ui/icons/Close";
+import { ClientErrorBoundary } from "@/components/ui/ClientErrorBoundary";
 import { AMBIENCE_TRACKS, getAmbienceTrack } from "@/lib/ambience/ambience";
 import { useAmbience } from "@/lib/ambience/player";
 import { cn } from "@/lib/cn";
+import { exported } from "@/lib/errors/exported";
+import { useTapPart, type TapPart } from "@/lib/errors/useTapPart";
 import { nextTryRow, trySoundOf } from "@/lib/premium/plusTry";
 import { beginTry, endTrySound, useTrySound } from "@/lib/premium/plusTrySound";
 import { plusRowsLedBy, rowsHere, type PlusRow } from "@/lib/premium/plusRows";
@@ -57,61 +48,62 @@ import { TryWindow } from "./plusTry/TryKit";
  */
 export type TryProps = { row: PlusRow; owned?: boolean };
 
-type TryModule = { default: ComponentType<TryProps> };
-type TryScreen = LazyExoticComponent<ComponentType<TryProps>>;
+type TryScreen = TapPart<ComponentType<TryProps>>;
 
-/** The screens React has begun to read on the way: each stays on that way, so it never mounts twice. */
-const ON_THE_WAY = new Set<TryScreen>();
-/** Each screen's file, to be read before it is shown (readTryScreen). */
-const FILE_OF = new Map<TryScreen, () => Promise<TryModule>>();
-
-/** React's lazy, which also keeps the screen's file and says when React first asks for it. */
-function lazy(file: () => Promise<TryModule>): TryScreen {
-  const screen: TryScreen = reactLazy(() => {
-    ON_THE_WAY.add(screen);
-    return file();
-  });
-  FILE_OF.set(screen, file);
-  return screen;
-}
+/** A feature's screen: its file is read the first time it is tried, and kept. */
+const screen = (file: () => Promise<{ default: ComponentType<TryProps> }>): TryScreen => ({
+  load: () => file().then((m) => exported(m, "default")),
+  here: null,
+});
 
 /** Each feature's screen, by its row's id: every one of the fifteen (his note 39; Compare joined in 1.9). */
 const PREVIEWS: Readonly<Record<string, TryScreen>> = {
-  "word-study": lazy(() => import("./plusTry/TryWordStudy")),
-  "reading-modes": lazy(() => import("./plusTry/TryReadingModes")),
-  "cross-refs": lazy(() => import("./plusTry/TryCrossRefs")),
-  journal: lazy(() => import("./plusTry/TryJournal")),
-  offline: lazy(() => import("./plusTry/TryOffline")),
-  ambience: lazy(() => import("./plusTry/TryAmbience")),
-  compare: lazy(() => import("./plusTry/TryCompare")),
-  plans: lazy(() => import("./plusTry/TryPlans")),
-  remember: lazy(() => import("./plusTry/TryRemember")),
-  florilegium: lazy(() => import("./plusTry/TryFlorilegium")),
-  sync: lazy(() => import("./plusTry/TrySync")),
-  "immersive-history": lazy(() => import("./plusTry/TryHistory")),
-  profile: lazy(() => import("./plusTry/TryProfile")),
-  "supporter-mark": lazy(() => import("./plusTry/TryMark")),
-  "discord-frames": lazy(() => import("./plusTry/TryDiscord")),
+  "word-study": screen(() => import("./plusTry/TryWordStudy")),
+  "reading-modes": screen(() => import("./plusTry/TryReadingModes")),
+  "cross-refs": screen(() => import("./plusTry/TryCrossRefs")),
+  journal: screen(() => import("./plusTry/TryJournal")),
+  offline: screen(() => import("./plusTry/TryOffline")),
+  ambience: screen(() => import("./plusTry/TryAmbience")),
+  compare: screen(() => import("./plusTry/TryCompare")),
+  plans: screen(() => import("./plusTry/TryPlans")),
+  remember: screen(() => import("./plusTry/TryRemember")),
+  florilegium: screen(() => import("./plusTry/TryFlorilegium")),
+  sync: screen(() => import("./plusTry/TrySync")),
+  "immersive-history": screen(() => import("./plusTry/TryHistory")),
+  profile: screen(() => import("./plusTry/TryProfile")),
+  "supporter-mark": screen(() => import("./plusTry/TryMark")),
+  "discord-frames": screen(() => import("./plusTry/TryDiscord")),
 };
-
-/** What each row draws: on the way, or whole once its file was read before it was first shown. */
-const SCREENS: Record<string, ComponentType<TryProps>> = { ...PREVIEWS };
 
 /**
  * Read a feature's screen before it is shown, so Try it and Next show it
  * whole (Gate 2.0 on /pricing/: the window waited, then the screen replaced
  * it at once and the words under it jumped 121px). Never fails: a screen
- * whose file does not come is shown by the waiting window as before.
+ * whose file does not come is asked for again by the waiting window.
  */
 export function readTryScreen(id: string): Promise<void> {
-  const screen = PREVIEWS[id];
-  const file = screen ? FILE_OF.get(screen) : undefined;
-  if (!screen || !file || SCREENS[id] !== screen || ON_THE_WAY.has(screen)) return Promise.resolve();
-  return file().then(
-    (mod) => {
-      if (!ON_THE_WAY.has(screen)) SCREENS[id] = mod.default;
+  const it = PREVIEWS[id];
+  if (!it || it.here) return Promise.resolve();
+  return it.load().then(
+    (came) => {
+      it.here = came;
     },
     () => {},
+  );
+}
+
+/**
+ * A feature's screen, or its window waiting while the file is read. One that
+ * does not come, or fails, takes only itself (components/ui/openedByTap.tsx):
+ * a line says so, and `onGone` puts back what stood there before.
+ */
+function FeatureScreen({ of, onGone, ...props }: TryProps & { of: TryScreen; onGone: () => void }) {
+  const came = useTapPart(of, true, onGone);
+  if (!came) return <TryWindow loading />;
+  return (
+    <ClientErrorBoundary fallback={null} asked onError={onGone}>
+      {createElement(came, props)}
+    </ClientErrorBoundary>
   );
 }
 
@@ -122,16 +114,12 @@ export const TRY_PREVIEW_IDS: readonly string[] = Object.keys(PREVIEWS);
  * One feature's live preview, as Try it shows it, for a place other than the
  * Plus page: Your plan's posters (components/premium/FeatureShowcase.tsx,
  * build 89 note 12), where the reader has the feature (`owned`). His word:
- * "I want each one visualized, explained". Null for a row with none.
+ * "I want each one visualized, explained". Null for a row with none; one
+ * that does not come gives way (`onGone`).
  */
-export function TryPreview({ row, owned = false }: { row: PlusRow; owned?: boolean }) {
-  const Preview = SCREENS[row.id];
-  if (!Preview) return null;
-  return (
-    <Suspense fallback={<TryWindow loading />}>
-      <Preview key={row.id} row={row} owned={owned} />
-    </Suspense>
-  );
+export function TryPreview({ row, owned = false, onGone }: { row: PlusRow; owned?: boolean; onGone: () => void }) {
+  const preview = PREVIEWS[row.id];
+  return preview ? <FeatureScreen key={row.id} of={preview} row={row} owned={owned} onGone={onGone} /> : null;
 }
 
 export type PlusTry = {
@@ -235,7 +223,7 @@ export function PlusTryHead({ name, onBack, onClose }: { name: string; onBack: (
       </button>
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 font-sans text-ui font-semibold leading-tight text-paper">{name}</p>
-        <span className="mt-0.5 block font-sans text-[12.5px] font-medium leading-tight text-paper/50">{t("profile.previewing")}</span>
+        <span className="mt-0.5 block font-sans text-[13px] font-medium leading-tight text-paper/50">{t("profile.previewing")}</span>
       </div>
       {onClose ? (
         <button
@@ -255,20 +243,23 @@ export function PlusTryHead({ name, onBack, onClose }: { name: string; onBack: (
  * The feature's own screen, then (for a sound) its minute passing, then one
  * line: what stays free, or the sound and its minute, and Next. `head` stands
  * above it where the place has no title bar of its own (the apps' screen).
+ * A screen that does not come leads back to the list (`onGone`).
  */
 export function PlusTryPage({
   row,
   next,
   onNext,
+  onGone,
   head,
 }: {
   row: PlusRow;
   next: PlusRow | null;
   onNext: (id: string) => void;
+  onGone: () => void;
   head?: ReactNode;
 }) {
   const { t } = useTranslate();
-  const Preview = SCREENS[row.id];
+  const preview = PREVIEWS[row.id];
   const top = useRef<HTMLDivElement>(null);
   const sound = trySoundOf(row.id);
 
@@ -280,32 +271,28 @@ export function PlusTryPage({
   return (
     <div ref={top} data-plus-try={row.id} className="scroll-mt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-1">
       {head}
-      {Preview ? (
-        <Suspense fallback={<TryWindow loading />}>
-          <Preview key={row.id} row={row} />
-        </Suspense>
-      ) : null}
+      {preview ? <FeatureScreen key={row.id} of={preview} row={row} onGone={onGone} /> : null}
       {sound ? <TryMinute /> : null}
       <div className="mt-2.5 flex items-start justify-between gap-3">
         {sound ? (
           // The sound's line in the room of the longest: every sound's line stands in the same place,
           // unseen, so a name that takes two lines where Rain's took one grows nothing as it begins (the
           // strip's tile moved 13.3px under the finger at 390 as the sea began; Updates 28's walk).
-          <p data-try-sound-line="" className="grid min-w-0 font-sans text-[12.5px] leading-[1.4] text-paper/60">
+          <p data-try-sound-line="" className="grid min-w-0 font-sans text-[13px] leading-[1.4] text-paper/60">
             <span className="col-start-1 row-start-1">
               <SoundLine fallback={sound} />
             </span>
             <SoundLineRoom />
           </p>
         ) : (
-          <p className="min-w-0 font-sans text-[12.5px] leading-[1.4] text-paper/60">{row.keep ? t(row.keep) : null}</p>
+          <p className="min-w-0 font-sans text-[13px] leading-[1.4] text-paper/60">{row.keep ? t(row.keep) : null}</p>
         )}
         {next ? (
           <button
             type="button"
             onClick={() => onNext(next.id)}
             data-plus-try-next={next.id}
-            className="tap-press -my-3 inline-flex min-h-11 shrink-0 items-center gap-0.5 font-sans text-[12.5px] font-semibold text-paper"
+            className="tap-press -my-3 inline-flex min-h-11 shrink-0 items-center gap-0.5 font-sans text-[13px] font-semibold text-paper"
           >
             {t("plus.try.next", { feature: t(next.name) })}
             <ChevronRight size={13} className="rtl:-scale-x-100" />

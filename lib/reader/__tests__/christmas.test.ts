@@ -215,8 +215,8 @@ describe("the look", () => {
 
   it("makes Today's lead an evergreen night, the Nativity star's too, and the tab bar's lit tab red, in this look alone", () => {
     expect(CSS).toContain('html[data-look="christmas2026"] .day-lead,\nhtml[data-look="christmas2026"] .day-lead .dark-island {\n --color-night: #0f2c1d;');
-    expect(CSS).toContain('html[data-look="christmas2026"] [data-tab-link][aria-current="page"] {\n color: var(--color-festal);');
-    expect(code("components/nav/MobileTabBar.tsx")).toContain('data-tab-link=""');
+    expect(CSS).toContain('html[data-look="christmas2026"] [data-tab-link="lit"] {\n color: var(--color-festal);');
+    expect(code("components/nav/MobileTabBar.tsx")).toContain('data-tab-link={active ? "lit" : ""}');
   });
 
   // Build 108 note 2 (his word of 2026-12-06: "the fade on the bottom of the theme is a little too high"):

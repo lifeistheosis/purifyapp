@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { corsPreflight, withCors } from "@/lib/api/cors";
-import { getStore, listProducts } from "@/lib/shop/catalog";
+import { storeAnswer } from "@/lib/shop/answers.server";
 import { shopEnabled } from "@/lib/shop/flags";
 import { getOwnStorePreview } from "@/lib/shop/storePreview";
 
@@ -33,9 +33,9 @@ export async function GET(
   }
 
   const { slug } = await params;
-  const store = await getStore(slug);
+  const answer = await storeAnswer(slug);
 
-  if (!store || store.status !== "live") {
+  if (!answer) {
     // Not live. The owner may still look at their own; nobody else may.
     const preview = new URL(req.url).searchParams.get("preview") === "1";
     if (preview) {
@@ -58,13 +58,8 @@ export async function GET(
     );
   }
 
-  const products = await listProducts({ storeSlug: slug, limit: 60 });
-
   return withCors(
-    NextResponse.json(
-      { store, products },
-      { headers: { "Cache-Control": "public, max-age=30, stale-while-revalidate=300" } },
-    ),
+    NextResponse.json(answer, { headers: { "Cache-Control": "public, max-age=30, stale-while-revalidate=300" } }),
     req,
   );
 }

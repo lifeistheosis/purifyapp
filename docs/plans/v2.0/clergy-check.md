@@ -57,3 +57,15 @@ The reader reads their own row as today (self-read), so they see the address the
 ## Cost
 
 About 6 to 9 hours, roughly $15 to $25 of usage, after his yes on this page and the SQL. The screens come to him as stills first.
+
+## His word of 2026-12-23, and what it adds
+
+"We also need a better way to check if someone is actually a priest also. Can you mark that down? Maybe add that to like the notification, you know, verify your priesthood, etc." Nothing above was built by then. It comes right after the harness (`docs/plans/after-upgrade.md`), at his go.
+
+Put to him by the overseer, and his yes the same day ("Yeah, I think these are all good"):
+
+- **The gap in the plan above.** It lets the directory page be enough alone. A directory proves that the priest exists, not that the reader asking is that priest: anyone can copy a name from it.
+- **So two things are proven, always.** The priest is real: the name stands in the official directory of a Church on Purify's own list. And it is really them: the code sent to the church email, or, without one, the parish's own word, asked through the contact details the directory gives and never through the ones in the request.
+- **The bell** says it in his words, "Verify your priesthood", to every reader with an open request, with one button to finish.
+- **Checked again every year**, and the seal comes off if their Church suspends them.
+- **No photo of an identity document or an ordination paper is asked for:** easy to fake, and a risk to keep.

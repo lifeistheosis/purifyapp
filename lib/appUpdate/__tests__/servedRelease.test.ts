@@ -130,6 +130,24 @@ describe("the version named to installed apps", () => {
     expect(servedNames([])).toEqual({ versionName: CURRENT_RELEASE.versionName, androidVersionName: CURRENT_RELEASE.versionName, iosVersionName: CURRENT_RELEASE.versionName });
   });
 
+  // January 1: the number is raised on the host the hour the store serves 2.1, and the record is written with a push that
+  // comes after. Between the two the pop-up said "You have 2.0. The current version is 2.0." (fault 3 of
+  // docs/plans/v2.1/apps-routes.md).
+  it("is this release's as soon as a store's number is above the record, each store by itself", () => {
+    const newest = (store: "android" | "ios") => Math.max(...LIVE_APPS.builds.map((b) => b[store] ?? 0));
+    const before = servedNames();
+
+    process.env.ANDROID_VERSION_CODE = String(newest("android"));
+    process.env.IOS_BUILD_NUMBER = String(newest("ios"));
+    expect(servedRelease()).toMatchObject(before);
+
+    process.env.ANDROID_VERSION_CODE = String(newest("android") + 9);
+    expect(servedRelease()).toMatchObject({ androidVersionName: CURRENT_RELEASE.versionName, iosVersionName: before.iosVersionName, versionName: before.iosVersionName });
+
+    process.env.IOS_BUILD_NUMBER = String(newest("ios") + 1);
+    expect(servedRelease()).toMatchObject({ androidVersionName: CURRENT_RELEASE.versionName, iosVersionName: CURRENT_RELEASE.versionName, versionName: CURRENT_RELEASE.versionName });
+  });
+
   it("is shown by the app as its own store's", () => {
     const check = fs.readFileSync(path.join(process.cwd(), "lib/appUpdate/check.ts"), "utf8");
     expect(check).toContain('(platform === "ios" ? latest.iosVersionName : latest.androidVersionName) ?? latest.versionName');

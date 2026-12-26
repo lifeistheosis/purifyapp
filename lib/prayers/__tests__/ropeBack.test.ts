@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -43,10 +42,14 @@ const endLamp = read("components/prayers/RopeEndLamp.tsx");
 
 describe("a reader's old rope, read back", () => {
   it("keeps the old rope's prayers as their ids, so a choice kept before 1.6 is found again", () => {
-    // The old rope's four lines, as its settings kept them (components/prayers/PrayerRope.tsx before 5ebf50f3a).
-    const old = execFileSync("git", ["show", "5ebf50f3a^:components/prayers/PrayerRope.tsx"], { cwd: ROOT, encoding: "utf8" });
-    const oldLines = [...old.slice(old.indexOf("const LINES = ["), old.indexOf("] as const;")).matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-    expect(oldLines).toHaveLength(4);
+    // The old rope's four lines, as its settings kept them (components/prayers/PrayerRope.tsx before 5ebf50f3a), written
+    // out here: read from the history, they were missing wherever the repository had been fetched without it.
+    const oldLines = [
+      "Lord Jesus Christ, Son of God, have mercy on me, a sinner.",
+      "Lord Jesus Christ, have mercy on me.",
+      "Most Holy Theotokos, save us.",
+      "Holy God, Holy Mighty, Holy Immortal, have mercy on us.",
+    ];
     expect(ROPE_LINES.map((l) => l.id)).toEqual(oldLines);
   });
 
@@ -103,12 +106,13 @@ describe("the rope slides a knot at a tap", () => {
     expect(read("lib/ui/motion.ts")).toMatch(/Haptics\.impact\([\s\S]*navigator\.vibrate/);
   });
 
-  it("slides at one steady speed, never eased or bounced, and at once with motion reduced", () => {
+  it("sets off and comes to rest softly, never past its knot, and at once with motion reduced", () => {
+    // How it moves is ropeGlide.test.ts's; both looks move by it.
     const view = screen.slice(screen.indexOf("function RopeView("));
-    expect(view).toContain("const speed = Math.max(1, Math.ceil(left / 2)) / MS_A_PLACE;");
-    expect(view).toContain("at.current = Math.min(target.current, at.current + speed * (now - last));");
-    expect(view).toMatch(/if \(reduced\) \{\s*at\.current = place;\s*draw\(\);/);
-    expect(view).not.toMatch(/cubic-bezier|spring|overshoot|ease-out|easeOut/);
+    expect(view).toContain("const on = glide(at.current, speed.current, target.current, now - last);");
+    expect(view).toMatch(/if \(place < target\.current \|\| reduced\) \{\s*at\.current = place;\s*speed\.current = 0;/);
+    expect(view).toMatch(/if \(reduced\) \{\s*draw\(\);\s*return;/);
+    expect(view).not.toMatch(/cubic-bezier|spring|overshoot|easeOut/);
     // The whole field is the knot's button, so a tap anywhere counts.
     expect(screen).toMatch(/<button\s+type="button"\s+onClick=\{next\}[\s\S]*?className="absolute inset-0 z-0 cursor-pointer"/);
   });
@@ -177,30 +181,42 @@ describe("the rope is drawn from frames rendered once", () => {
     expect(view).toContain("places.sort((a, c) => Math.abs(c - at.current) - Math.abs(a - at.current));");
     const piece = screen.slice(screen.indexOf("function drawArcPiece("));
     expect(piece).toContain("one(near, 1);");
-    expect(piece).toContain("if (share > 0.001) one(near + 1, share);");
+    expect(piece).toContain("const over = share > 0.001 ? handOver(share, place.behind) : 0;");
+    expect(piece).toContain("if (over < 1) one(near, 1);");
+    expect(piece).toContain("if (over > 0) one(near + 1, over);");
     expect(piece).toContain("g.rotate(-turn);");
     // Mirrored for a right-to-left language: a ")" down the left side.
     expect(view.match(/rtl:-scale-x-100/g)).toHaveLength(2);
     expect(view).toContain('"pointer-events-none absolute inset-y-0 end-0 z-0');
     // The end's cross stands where the knot in hand was.
-    expect(screen).toContain("style={{ top: handY ?? \"50%\", ...(computer ? {} : { insetInlineEnd: ROPE_ARC.inset - 50 }) }}");
+    expect(screen).toContain("style={{ top: \"var(--rope-hand, 50%)\", ...(computer ? {} : { insetInlineEnd: ROPE_ARC.inset - 50 }) }}");
     expect(screen).toMatch(/className="rope-end-lamp pointer-events-none absolute z-0 grid w-\[100px\] -translate-y-1\/2 place-items-center"/);
   });
 
   it("lights the knot in hand with a soft band of the lit turn, a pool of light and never rays or a glow", () => {
     const css = read("app/globals.css");
     const rule = css.slice(css.indexOf(".rope-hand-light {"), css.indexOf("}", css.indexOf(".rope-hand-light {")));
-    expect(rule).toMatch(/mask-image: linear-gradient\(180deg, transparent calc\(var\(--hand-y, 50%\) - 128px\)/);
+    expect(rule).toMatch(/mask-image: linear-gradient\(180deg, transparent, rgb\(0 0 0 \/ 0\.15\) 24px, [^;]*#000 88px, #000 168px, [^;]*transparent 256px\);/);
     expect(rule).not.toMatch(/conic|radial|blur|shadow/);
-    expect(screen).toMatch(/<div className="rope-hand-light absolute inset-0" style=\{handY === null \? undefined : \(\{ "--hand-y": `\$\{handY\}px` \}/);
+    // The band is its box, as far above the hand's line as below it, and the lit rope is drawn in it alone: a second
+    // canvas the height of the screen was two thirds dark work on every frame.
+    expect(screen).toContain("export const HAND_LIGHT_PX = 128;");
+    expect(screen).toContain('<div className="rope-hand-light absolute inset-x-0" style={{ top: `calc(var(--rope-hand, 50%) - ${HAND_LIGHT_PX}px)`, height: HAND_LIGHT_PX * 2 }}>');
+    expect(screen).toContain("[lit.current, map.lit, pictures.lit, hy - HAND_LIGHT_PX, HAND_LIGHT_PX * 2],");
+    expect(screen).toContain("g.setTransform(dpr, 0, 0, dpr, 0, -top * dpr);");
   });
 
   it("holds the knot in hand level with the count, in the light of the fixed still", () => {
     // The hand's line is the count's middle, measured again when the words around it change size.
     expect(screen).toContain("const handY = useHandLine(section, countLine);");
-    expect(screen).toContain('<p ref={countLine} className="mt-10 font-sans text-paper" aria-live="polite">');
-    expect(screen).toContain("setY(Math.round(a.top - b.top + a.height / 2));");
-    expect(screen).toContain("const hy = hand.current ?? height / 2;");
+    // Found before the page is painted and written onto the page itself, so the rope is never seen at the middle first:
+    // a page switch in the apps has taken its picture before a state set there is drawn (the gate for build 116).
+    expect(screen).toContain('s.style.setProperty("--rope-hand", `${line}px`);');
+    expect(screen).toMatch(/function useHandLine\([\s\S]{0,140}useLayoutEffect\(\(\) => \{/);
+    expect(screen).toMatch(/function useRoomToSpare\([\s\S]{0,60}useLayoutEffect\(\(\) => \{/);
+    expect(screen).toContain('<p ref={countLine} data-rope-count="" className="pe-24 font-sans text-paper" aria-live="polite">');
+    expect(screen).toContain("const line = Math.round(a.top - b.top + a.height / 2);");
+    expect(screen).toContain("const hy = hand.current ?? (parseFloat(getComputedStyle(b).getPropertyValue(\"--rope-hand\")) || height / 2);");
     expect(screen).toContain("const { x, y, f } = ropeArcAt(k, place.apexX, place.hy, place.zoom);");
     // The hand's light as strong as the fixed still's spot at the knot (260 at 10.8 units, decay 1.6: about 5.9).
     expect(skins.skins["black-wool"].hand).toBe(5.9);
@@ -219,10 +235,10 @@ describe("the rope is drawn from frames rendered once", () => {
     expect(screen).toContain("<PrayWith ");
   });
 
-  it("ends as a prayer ends: Purify's cross lit where the last knot was, Glory to God, nothing under it moving", () => {
-    // Purify's own mark in the rule's pool, in the rope's place (down the side, or on the knot in hand Up close), and
-    // the close under the count. The owner, 2026-12-19, on the rope's end: "replace the candle with our logo".
-    expect(endLamp).toMatch(/data-rope-end=""\s+data-moment=""[\s\S]*?<div className="rule-complete-lamp">\s*<div className="rule-complete-pool" \/>\s*<PurifyMark size=\{30\} \/>/);
+  it("ends as a prayer ends: Purify's cross drawn in where the last knot was, Glory to God, nothing under it moving", () => {
+    // Purify's own mark in the rope's place (down the side, or on the knot in hand Up close), and the close under the
+    // count. The owner, 2026-12-19, on the rope's end: "replace the candle with our logo"; 2026-12-26: no glow behind it.
+    expect(endLamp).toMatch(/data-rope-end=""\s+data-moment=""[\s\S]*?<div className="rule-complete-lamp">\s*<PurifyMark size=\{30\} \/>/);
     expect(endLamp).toContain('import { PurifyMark } from "@/components/ui/PurifyMark";');
     expect(endLamp).not.toMatch(/Lampada|Candle/);
     expect(screen).toContain("<RopeEndLamp");
@@ -232,8 +248,8 @@ describe("the rope is drawn from frames rendered once", () => {
     // it do not move when the rope ends.
     expect(screen).toMatch(/<div aria-hidden className="invisible col-start-1 row-start-1">\s*<RopeEndLines \/>/);
     const css = read("app/globals.css");
-    expect(css).toContain("[data-rope-end][data-moment] .rule-complete-pool {\n animation: rule-pool-in 1400ms var(--ease-house) both;");
-    expect(css).toContain(':where([data-motion="reduce"]) [data-rope-end][data-moment] :is(.rule-complete-pool, .rule-complete-lamp > svg, [data-rope-end-words], [data-rope-end-after]) {\n animation: none;');
+    expect(css).toContain("[data-moment] .rule-complete-lamp rect {\n animation: finish-line 420ms var(--ease-house) var(--when) backwards;");
+    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \[data-moment\] :is\(\.rule-complete-lamp rect,[^)]*\[data-rope-end-words\][^)]*\[data-rope-end-after\][^)]*\) \{\n animation: none;/);
     // The rope's last knot stays in the light as it fades: nothing slides on past the rope's end.
     expect(screen).toContain("<RopeView place={done ? null : placeFor(count)} handY={handY} reduced={reduced} skin={DEFAULT_SKIN} computer={computer} />");
   });
@@ -292,17 +308,20 @@ describe("Up close, for Plus (his pick of 2026-12-19, \"use this design\")", () 
     expect(screen).toMatch(/\{fits \? \(\s*<Choice\s+legend=\{t\("prayers\.rope\.look"\)\}/);
   });
 
-  it("slides a knot in half a second at one steady speed, one whole picture at a time, still with motion off", () => {
-    expect(upClose).toContain("export const UP_CLOSE_SLIDE_MS = 500;");
-    expect(upClose).toContain("const speed = Math.max(1, Math.ceil(left)) / UP_CLOSE_SLIDE_MS;");
-    expect(upClose).toContain("at.current = Math.min(travel, at.current + speed * (now - last));");
-    expect(upClose).toMatch(/if \(reduced\) \{\s*at\.current = travel;\s*draw\(\);/);
+  it("moves on every frame of the screen, each picture slid along the rope to where it is, still with motion off", () => {
+    expect(upClose).toContain("const on = glide(at.current, speed.current, travel, now - last);");
+    expect(upClose).toMatch(/if \(reduced\) \{\s*at\.current = travel;\s*speed\.current = 0;\s*draw\(\);/);
     expect(upClose).not.toMatch(/spring|overshoot|bounce|houseEase/i);
-    // Never two pictures at once: laid one over the other, they showed as two ropes parting on every tap in a phone's
-    // browser (his report, 2026-12-19).
-    const draw = upClose.slice(upClose.indexOf("const draw = useCallback("), upClose.indexOf("}, []);", upClose.indexOf("const draw = useCallback(")));
-    expect(draw.match(/drawImage\(/g)).toHaveLength(1);
-    expect(draw).not.toContain("globalAlpha");
+    const draw = upClose.slice(upClose.indexOf("const draw = useCallback("), upClose.indexOf("}, [framing]);", upClose.indexOf("const draw = useCallback(")));
+    // At rest, the picture as it was rendered.
+    expect(draw).toMatch(/if \(share < 0\.001\) \{\s*g\.drawImage\(all\[i % UP_CLOSE_FRAMES\], 0, 0, c\.width, c\.height\);\s*return;/);
+    // Never a picture where the rope is not: laid one over the other where each was taken, two showed as two ropes parting
+    // on every tap in a phone's browser (his report, 2026-12-19). Between two, each goes through its strips.
+    expect(draw.match(/drawImage\(/g)).toHaveLength(2);
+    expect(draw).toContain("for (const [sx, sy, sw, sh, dx, dy, dw, dh] of upCloseStrips(framing, by)) g.drawImage(picture, sx, sy, sw, sh, dx, dy, dw, dh);");
+    expect(draw).toContain("const over = handOver(share, keeps.current.behind());");
+    expect(draw).toContain("if (over < 1) lay(all[i], share / UP_CLOSE_FRAMES);");
+    expect(draw).toContain("lay(all[(i + 1) % UP_CLOSE_FRAMES], (share - 1) / UP_CLOSE_FRAMES);");
     expect(upClose).toContain('for (const p of held) if ("close" in p) p.close();');
     // A tap moves it on; a new look never moves the hand on the rope.
     expect(screen).toContain("setTravel((x) => x + 1);");
@@ -313,13 +332,13 @@ describe("Up close, for Plus (his pick of 2026-12-19, \"use this design\")", () 
   it("keeps its words readable over the wool: a dark island on every palette, the app's halo, the grey lines raised", () => {
     // Up close from the first, and down the side since the "(" passes under the words (his word: "allow the rope to go
     // under the UI it gives the UI more depth"): both looks, the same island and halo.
-    expect(screen).toContain('className={cn("dark-island rope-island relative isolate min-h-[calc(100svh-3rem)] overflow-hidden bg-night px-5 pb-10 pt-6", upClose && "rope-up-close")}');
-    expect(screen).toContain('<div className="doctrine-shadow pointer-events-none relative z-[1] flex flex-col pe-24">');
+    expect(screen).toContain('className={cn("rope-page dark-island rope-island relative isolate overflow-hidden bg-night px-5", upClose && "rope-up-close")}');
     const css = read("app/globals.css");
     expect(css).toContain(".rope-island .text-paper\\/60 {\n color: color-mix(in srgb, var(--color-paper) 88%, transparent);");
     // The controls too stand on the halo, at the whole ink, and the island's ink is the dark palette's on every palette
     // (measured: "Your rope" read 2.9 to 4.4:1 on a 9:16 phone without them).
-    expect(screen).toContain('<div className="doctrine-shadow relative z-[1] mt-12 flex flex-col items-start gap-4 pe-24">');
+    const words = screen.slice(screen.indexOf('<div className="rope-words doctrine-shadow">'), screen.indexOf("<Sheet open={open}"));
+    for (const part of ["data-rope-name", "data-rope-prayer", "data-rope-count", "data-rope-hint", "data-rope-controls", "<PrayWith", 'k="prayers.rope.yourRope"']) expect(words).toContain(part);
     expect(css).toContain(".rope-island .text-paper\\/80 {\n color: var(--color-paper);");
     expect(css).toContain(".rope-island {\n --color-paper: #ffffff;");
     expect(css).toContain('html[data-reading-mode="parchment"] .rope-island .doctrine-shadow {\n text-shadow: 0 2px 18px rgb(0 0 0 / 0.7);');
@@ -339,14 +358,27 @@ describe("the rope's foot, clear", () => {
   });
 });
 
+describe("the rope's foot, clear", () => {
+  it("keeps Pray with's chant question away from the rope, whose foot and bead its card covered (his report)", () => {
+    expect(screen).toContain('<PrayWith className="flex-wrap" ask={false} />');
+    const prayWith = read("components/player/PrayWith.tsx");
+    expect(prayWith).toContain("const { asking, dismiss } = useChantAsk(audio.playing, ask);");
+    // Kept away, it is never scheduled there, so the day's one question is not spent on the rope.
+    const chant = read("components/player/PrayWithChant.tsx");
+    expect(chant).toMatch(/useEffect\(\(\) => \{\s*\/\/[^\n]*\n\s*if \(!enabled\) return;\s*const off = chantAskLater\(/);
+    // Every other prayer screen asks as before.
+    expect(read("components/prayers/service/ServiceHeader.tsx")).toContain('<PrayWith className="mt-5 justify-center" />');
+  });
+});
+
 describe("the rope's door", () => {
   // On a phone the rope is the Jesus Prayer's own tile in Ways to pray from 2.1 (round 12, 5, his yes of 2026-12-20).
   it("opens from the Jesus Prayer's tile on a phone's Prayers, and beside Learn how to pray it on a computer's", () => {
-    expect(read("components/mobile/PrayersMobile.tsx")).toMatch(/href="\/prayers\/prayer-rope"\s+heading="h3"\s+label=\{<T k="prayers\.jesusPrayer" \/>\}\s+sub=\{<T k="prayers\.rope\.title" \/>\}/);
+    expect(read("components/mobile/PrayersMobile.tsx")).toMatch(/href="\/prayers\/prayer-rope"\s+tour="\/prayers\/prayer-rope"\s+heading="h3"\s+label=\{<T k="prayers\.jesusPrayer" \/>\}\s+sub=\{<T k="prayers\.rope\.title" \/>\}/);
     for (const rel of ["components/prayers/PrayersDesktop.tsx"]) {
       const code = read(rel);
       const learn = code.indexOf('<T k="ui.learnHowToPrayIt" />');
-      const door = code.indexOf('<Link href="/prayers/prayer-rope" data-rope-door="" className={cn(PILL, "px-4 text-detail")}>');
+      const door = code.indexOf('<Link href="/prayers/prayer-rope" data-rope-door="" data-tour="/prayers/prayer-rope" className={cn(PILL, "px-4 text-detail")}>');
       expect(door, rel).toBeGreaterThan(learn);
       expect(code.slice(learn, door), rel).not.toContain("<div");
       expect(code.slice(door, door + 200), rel).toContain('<T k="prayers.rope.title" />');
@@ -361,11 +393,43 @@ describe("the rope's address", () => {
   });
 });
 
+describe("the rope's page holds still (his words on build 115)", () => {
+  // "I'm able to scroll up and down" (2026-12-23), "I'm able to scroll down on the prayer rope section" (2026-12-24): the
+  // page was at least a screen tall with the tab bar's room under it, 106 to 254px more than any phone shows.
+  // scripts/rope-still-walk.mjs draws a finger along it in the export, on phones of every size.
+  const css = read("app/globals.css");
+  const page = css.slice(css.indexOf("/* The rope's page holds still"), css.indexOf("/* The rope's page on a computer"));
+
+  it("is the screen under its bar and no more, with the room of what floats at its foot kept inside it", () => {
+    expect(page).toMatch(/\.rope-page \{\s*--rope-bar: 51px;[^}]*height: calc\(100svh - var\(--rope-bar\)\);\s*padding-bottom: calc\(var\(--rope-foot\) \+ 0\.5rem\);/);
+    expect(page).toMatch(/html\.is-native \.rope-page \{\s*--rope-bar: calc\(3rem \+ var\(--inset-top\)\);\s*--rope-foot: calc\(var\(--inset-bottom\) \+ var\(--tab-bar-h\) \+ var\(--now-playing-h\) \+ var\(--readings-flow-h\)\);/);
+    expect(page).toMatch(/html\.is-native \.safe-pb:has\(\.rope-page\),[^{]*\{\s*padding-bottom: 0;/);
+    expect(screen).not.toMatch(/min-h-\[calc\(100svh/);
+  });
+
+  it("gives a finger nothing to draw, and lets it be drawn only where the words do not fit", () => {
+    expect(page).toMatch(/touch-action: pinch-zoom;/);
+    expect(page).toMatch(/\.rope-page\[data-rope-over\] \{\s*overflow-y: auto;\s*touch-action: pan-y pinch-zoom;/);
+    expect(screen).toContain('s.toggleAttribute("data-rope-over", end - words.offsetTop > room.clientHeight + 1);');
+  });
+
+  it("closes its spaces up together on a short screen, and no theme's picture covers Your rope", () => {
+    expect(page).toContain("grid-template-rows: minmax(0.75rem, 4rem) auto minmax(0.5rem, 0.75rem) auto minmax(0.75rem, 2.5rem) auto minmax(0.375rem, 1.5rem) auto minmax(0.5rem, 3rem) auto minmax(0, 1fr);");
+    expect(page).toContain("@container rope (max-height: 31rem)");
+    expect(css).toMatch(/html\[data-look\]:has\(\.rope-page\) body::after \{\s*display: none;/);
+    // And neither does the room a look keeps for that picture: it is outweighed, wherever it stands in the sheet. With a
+    // theme on, the page was still 256px taller than the screen (the gate for build 116, 2026-12-24).
+    expect(css).toMatch(/html\.is-native \.safe-pb:has\(\.rope-page\),\s*html\.is-native\[data-look\]:has\(\.rope-page\) \.safe-pb:not\(\[data-foot-bar\]\):has\(\.rope-page\) \{\s*padding-bottom: 0;/);
+    // On the website the footer waits on every other page.
+    expect(page).toMatch(/@media \(max-width: 47\.99rem\), \(hover: none\) \{\s*main:has\(\.rope-page\) ~ \[data-app-chrome\] footer \{ display: none; \}/);
+  });
+});
+
 describe("the rope on a computer", () => {
   // His yes of 2026-12-19 to docs/plans/v2.1/rope-arc/desktop.jpg: the words and the rope together in the middle of the
   // window, the rope half as large again beside the words and never under them, its ends fading into the dark.
   const css = read("app/globals.css");
-  const block = css.slice(css.indexOf("@media (min-width: 48rem) {\n [data-rope-look=\"side\"] {"));
+  const block = css.slice(css.indexOf("/* The rope's page on a computer"), css.indexOf("/* The words and the controls alike stand on the halo there"));
 
   it("stands half as large again beside the words, the knot in hand 480px past the column's start", () => {
     expect(ARC_COMPUTER).toEqual({ zoom: 1.5, maxDegrees: 62, gap: 480, fade: 170 });
@@ -383,7 +447,9 @@ describe("the rope on a computer", () => {
   });
 
   it("fills the window under the menu bar with the count at its middle, the page's name for screen readers only", () => {
-    expect(block).toMatch(/display: flex;\s*flex-direction: column;\s*justify-content: center;\s*min-height: calc\(100svh - 73px\);/);
+    expect(block).toMatch(/\.rope-page \{\s*--rope-bar: 73px;/);
+    expect(block).toMatch(/display: flex;\s*flex-direction: column;\s*justify-content: center;\s*height: auto;\s*min-height: calc\(100svh - var\(--rope-bar\)\);\s*padding-block: 2rem 3rem;/);
+    expect(block).toContain("align-content: center;");
     expect(screen).toContain("md:block md:sr-only native-md-hidden");
   });
 

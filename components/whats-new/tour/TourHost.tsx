@@ -10,7 +10,8 @@
 // the home screen (Today in the apps; the front page on a computer; the
 // Windows app's home) once nothing else is on it: not over the onboarding, a
 // sheet, or the store's "a new version is available" (they share one update
-// screen per open), and not while a screen is still changing. Never on the
+// screen per open), and not while a screen is still changing. Of the windows
+// that open by themselves it comes first (lib/ui/windowTurns.ts). Never on the
 // mobile website, whose front page is there to send people to the app
 // (components/onboarding/FirstRunGate.tsx says the same of the onboarding).
 // Take the tour on What's New starts it anywhere.
@@ -28,33 +29,40 @@
 // page waits for its usual moment, arriving as its own entrance, as it does
 // on the website.
 //
-// Renders nothing until the tour is on, and the layer's script is loaded only
-// then, or on the open whose intro it continues.
+// Renders nothing until the tour is on. The layer's script is loaded only on an
+// open that offers it, and before it is offered (lib/errors/partIsHere.ts).
 
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect } from "react";
 
+import { ClientErrorBoundary } from "@/components/ui/ClientErrorBoundary";
 import { isDesktopApp } from "@/lib/desktop/bridge";
 import { DESKTOP_HOME } from "@/lib/desktop/homeRedirect";
+import { exported } from "@/lib/errors/exported";
+import { partIsHere } from "@/lib/errors/partIsHere";
 import { isOnboarded, onboardedBefore, readResumeStage } from "@/lib/onboarding/state";
+import { accountHeard } from "@/lib/library/newMarks";
 import { isTesting } from "@/lib/onboarding/testing";
 import { mobileStore } from "@/lib/platform/mobileWeb";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { isOverlayOpen } from "@/lib/ui/overlay";
 import { isRouteExiting } from "@/lib/ui/routeTransition";
+import { mayTakeTurn, passTurn, takeTurn, waitForTurn } from "@/lib/ui/windowTurns";
 import { getSeenSnapshot } from "@/lib/whatsNew/seenStore";
-import { tourFor } from "@/lib/whatsNew/tour";
+import { tourNow } from "@/lib/whatsNew/tour";
 import { holdIntro, introHeld, launchCoverUp, releaseIntro } from "@/lib/whatsNew/tourDom";
 import { claimUpdateScreen, decideOffer, marksKept, readTourMark, writeTourMark } from "@/lib/whatsNew/tourState";
-import { offerTour, useTour } from "@/lib/whatsNew/tourStore";
-import { CURRENT_VERSION, whatsNewUnseen } from "@/lib/whatsNew/version";
+import { offerTour, skipTour, useTour } from "@/lib/whatsNew/tourStore";
+import { toldVersion } from "@/lib/whatsNew/opens";
+import { whatsNewUnseen } from "@/lib/whatsNew/version";
 
 // On the server there is no layout to read and useLayoutEffect only warns
 // (as components/nav/ScrollResetBridge.tsx does).
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-const loadLayer = () => import("./TourLayer").then((m) => m.TourLayer);
+/** The layer's script: for the offer here, and for Take the tour (components/whats-new/TakeTheTour.tsx). */
+export const loadLayer = () => import("./TourLayer").then((m) => exported(m, "TourLayer"));
 const TourLayer = dynamic(loadLayer, { ssr: false });
 
 /** After the home screen comes up, before the title page: Today's own entrance first. */
@@ -76,12 +84,12 @@ let holding = false;
 let seenAtOpen: string | null = null;
 
 function decide(): ReturnType<typeof decideOffer> {
-  const tour = tourFor(CURRENT_VERSION);
+  const tour = tourNow();
   return decideOffer({
     hasTour: tour !== null,
     mark: tour ? readTourMark(tour.version) : null,
     seenVersion: getSeenSnapshot(),
-    current: CURRENT_VERSION,
+    current: toldVersion(),
     signedIn: readLocalSessionUser() !== null,
     onboardedBefore: onboardedBefore(),
     onboarded: isOnboarded(),
@@ -95,20 +103,31 @@ function isHome(pathname: string): boolean {
   return pathname === "/" || (pathname === DESKTOP_HOME && isDesktopApp());
 }
 
-/** Something other than the intro is on the screen, or the screen is still arriving. */
+/** Something other than the intro is on the screen, or was a moment ago, or the screen is still arriving. */
 function busyBesidesIntro(): boolean {
   return (
+    !mayTakeTurn("tour") ||
     isOverlayOpen() ||
     isRouteExiting() ||
     document.visibilityState === "hidden" ||
     !isOnboarded() ||
-    readResumeStage() !== null
+    readResumeStage() !== null ||
+    // Whether this reader was shown it on another device is still being asked (lib/library/seenSync.ts).
+    !accountHeard()
   );
 }
 
 /** Something else is on the screen, or the screen is still arriving. */
 function busy(): boolean {
   return busyBesidesIntro() || launchCoverUp();
+}
+
+/** The screen, for the title page: its turn among the windows that open by themselves, and this open's one update screen. */
+function takeUpdateScreen(): boolean {
+  if (!takeTurn("tour")) return false;
+  if (claimUpdateScreen("tour")) return true;
+  passTurn("tour");
+  return false;
 }
 
 /** The intro lifts as it always does; the title page waits for its usual moment. */
@@ -128,7 +147,7 @@ export function TourHost() {
   useIsoLayoutEffect(() => {
     if (decided) return;
     decided = true;
-    const tour = tourFor(CURRENT_VERSION);
+    const tour = tourNow();
     if (!tour) return;
     seenAtOpen = getSeenSnapshot();
     const decision = decide();
@@ -160,14 +179,14 @@ export function TourHost() {
         letIntroGo();
         return;
       }
-      const tour = tourFor(CURRENT_VERSION);
-      if (!tour || decide() !== "offer" || !claimUpdateScreen("tour")) {
+      const tour = tourNow();
+      if (!tour || decide() !== "offer" || !takeUpdateScreen()) {
         pending = false;
         letIntroGo();
         return;
       }
       pending = false;
-      offerTour(CURRENT_VERSION);
+      offerTour(toldVersion());
       // The title page takes the intro once it is drawn over it; if it is not
       // drawn in time, the intro lifts, and the title page comes on its own.
       watchdog = window.setTimeout(letIntroGo, HOLD_MAX_MS);
@@ -183,13 +202,18 @@ export function TourHost() {
 
   useEffect(() => {
     if (!pending || !isHome(pathname) || mobileStore() !== null) return;
+    // The others wait for it, here at home, for as long as it looks for its moment.
+    const stopWaiting = waitForTurn("tour");
     const began = Date.now();
     let timer = 0;
+    let left = false;
+    let here = false;
     const attempt = () => {
-      if (!pending) return;
-      const tour = tourFor(CURRENT_VERSION);
+      if (left || !pending) return stopWaiting();
+      const tour = tourNow();
       // Still to be offered: nothing has marked it since the open decided.
       if (!tour || decide() !== "offer") {
+        stopWaiting();
         pending = false;
         letIntroGo();
         return;
@@ -197,7 +221,8 @@ export function TourHost() {
       // The reader has opened this release's notes on this open (the bell,
       // What's New): that was the update's screen, and the title page would
       // be a second. Take the tour stays on What's New.
-      if (whatsNewUnseen(seenAtOpen) && !whatsNewUnseen(getSeenSnapshot())) {
+      if (whatsNewUnseen(seenAtOpen, toldVersion()) && !whatsNewUnseen(getSeenSnapshot(), toldVersion())) {
+        stopWaiting();
         pending = false;
         letIntroGo();
         writeTourMark(tour.version, "seen");
@@ -205,16 +230,35 @@ export function TourHost() {
       }
       if (holding || busy()) {
         if (Date.now() - began < PATIENCE_MS) timer = window.setTimeout(attempt, RETRY_MS);
+        else stopWaiting();
         return;
       }
+      // Its script first: offered, the tour is kept as shown. Without it, it is offered another time.
+      if (!here) {
+        void partIsHere(loadLayer).then((came) => {
+          here = came;
+          if (came) attempt();
+          else stopWaiting();
+        });
+        return;
+      }
+      stopWaiting();
       pending = false;
-      if (!claimUpdateScreen("tour")) return;
-      offerTour(CURRENT_VERSION);
+      if (!takeUpdateScreen()) return;
+      offerTour(toldVersion());
     };
     timer = window.setTimeout(attempt, SETTLE_MS);
-    return () => window.clearTimeout(timer);
+    return () => {
+      left = true;
+      window.clearTimeout(timer);
+      stopWaiting();
+    };
   }, [pathname]);
 
   if (state.phase === "idle") return null;
-  return <TourLayer />;
+  return (
+    <ClientErrorBoundary fallback={null} onError={skipTour}>
+      <TourLayer />
+    </ClientErrorBoundary>
+  );
 }

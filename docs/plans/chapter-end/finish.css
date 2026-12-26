@@ -1,0 +1,54 @@
+/* The drawings read this, and finish-2.1.patch puts it, from the next line on, where the pool of light stands in app/globals.css. */
+/* A finish, the same at every end: a rule (components/prayers/service/RuleEnd.tsx), a rope (components/prayers/
+   RopeEndLamp.tsx), and later a chapter and a book. A page opens with its name and a short line drawn out from the
+   middle (.page-open-rule). It closes with that line drawn again, and this time it becomes the mark: Purify's cross (the
+   owner, 2026-12-19: "replace the candle with our logo"), or the candle of a rule. Nothing stands behind it: until
+   2026-12-26 it was a soft pool of light ("i dont like that glow/highlight design ... lets use a better design direction
+   for that"). Nothing loops, and with motion off it is simply there. */
+.rule-complete-lamp {
+ display: grid;
+ place-items: center;
+ width: 88px;
+ height: 64px;
+ color: var(--color-paper);
+}
+/* The cross (components/ui/PurifyMark.tsx): its crossbar from the middle, the post up and down from it, then the title
+   and the footrest, each about its own middle, in the mark's own units. */
+[data-moment] .rule-complete-lamp rect {
+ animation: finish-line 420ms var(--ease-house) var(--when) backwards;
+}
+.rule-complete-lamp rect:nth-of-type(3) { --x: 50px; --y: 63px; --from: 0, 1; --when: 0ms; }
+.rule-complete-lamp rect:nth-of-type(1) { --x: 50px; --y: 63px; --from: 1, 0; --when: 200ms; }
+.rule-complete-lamp rect:nth-of-type(2) { --x: 50px; --y: 27px; --from: 0, 1; --when: 420ms; }
+.rule-complete-lamp rect:nth-of-type(4) { --x: 50px; --y: 138px; --from: 0, 1; --turn: 18deg; --when: 500ms; }
+/* The candle (components/ui/icons/Lampada.tsx): the ground it stands on, the taper up from it, the wick, the flame. */
+[data-moment] .rule-complete-lamp path {
+ animation: finish-line 420ms var(--ease-house) var(--when) backwards;
+}
+.rule-complete-lamp path:nth-of-type(4) { --x: 12px; --y: 21px; --from: 0, 1; --when: 0ms; }
+.rule-complete-lamp path:nth-of-type(3) { --x: 12px; --y: 21px; --from: 1, 0; --when: 200ms; }
+.rule-complete-lamp path:nth-of-type(2) { --x: 12px; --y: 9.6px; --from: 1, 0; --when: 480ms; }
+.rule-complete-lamp path:nth-of-type(1) { --x: 12px; --y: 8.2px; --from: 0, 0; --when: 560ms; }
+/* The soft light the prayers are read by (.prayer-light, above: his pick of 2026-10-27, for while you pray) goes out as
+   the rule ends, so nothing stands behind its candle. */
+:is(.prayer-light, .prayer-light-breath):has(~ article [data-rule-complete-words]) {
+ opacity: 0;
+ transition: opacity 700ms var(--ease-house);
+}
+@keyframes finish-line {
+ from { transform: translate(var(--x), var(--y)) rotate(var(--turn, 0deg)) scale(var(--from)) translate(calc(-1 * var(--x)), calc(-1 * var(--y))); }
+ to { transform: translate(var(--x), var(--y)) rotate(var(--turn, 0deg)) scale(1, 1) translate(calc(-1 * var(--x)), calc(-1 * var(--y))); }
+}
+/* The words, after the mark: the name rises a little into place, the quiet line under it comes, then what follows. */
+[data-moment] :is([data-rule-complete-words], [data-rope-end-words], [data-finish-words]) {
+ animation: rule-words-settle 700ms var(--ease-house) 420ms both;
+}
+[data-moment] :is([data-rule-complete-after], [data-rope-end-after], [data-finish-after]) {
+ animation: page-open-fade 500ms var(--ease-house) 700ms both;
+}
+:where([data-motion="reduce"]) :is(.prayer-light, .prayer-light-breath):has(~ article [data-rule-complete-words]) {
+ transition: none;
+}
+:where([data-motion="reduce"]) [data-moment] :is(.rule-complete-lamp rect, .rule-complete-lamp path, [data-rule-complete-words], [data-rope-end-words], [data-finish-words], [data-rule-complete-after], [data-rope-end-after], [data-finish-after]) {
+ animation: none;
+}

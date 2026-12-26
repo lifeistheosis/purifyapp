@@ -273,7 +273,7 @@ function PartLabel({ children, count }: { children: React.ReactNode; count: numb
   return (
     <h2 className="flex items-baseline justify-between px-1 font-sans text-caption font-semibold text-paper/55">
       {children}
-      {count !== null ? <span className="text-[11.5px] font-semibold normal-case tracking-normal tabular-nums text-paper/50">{count}</span> : null}
+      {count !== null ? <span className="text-[13px] font-semibold normal-case tracking-normal tabular-nums text-paper/50">{count}</span> : null}
     </h2>
   );
 }

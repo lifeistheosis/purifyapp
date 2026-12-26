@@ -9,6 +9,7 @@ import { RuleHead } from "@/components/prayers/mine/RuleHead";
 import { Book } from "@/components/ui/icons/Book";
 import { Plus } from "@/components/ui/icons/Plus";
 import { libraryRule, libraryRules } from "@/lib/prayers/library";
+import { modernFileFor } from "@/lib/prayers/modern";
 import {
   MY_RULE_PARTS,
   addItem,
@@ -24,8 +25,10 @@ import {
   type MyRuleItem,
   type MyRulePart,
 } from "@/lib/prayers/myRule";
+import { sourceOnce } from "@/lib/prayers/sourceOnce";
 import { ruleIdForHour } from "@/lib/prayers/ruleForHour";
 import { useIntentions } from "@/lib/prayers/storage";
+import { useModernOverlays } from "@/lib/prayers/useModernRule";
 import { readMyRule, useMyRule, writeMyRule } from "@/lib/prayers/useMyRule";
 import { movePage } from "@/lib/ui/inPageMove";
 
@@ -235,8 +238,10 @@ export function MyRuleBuilder() {
   // The names the step will read: the living, then the reposed.
   const groups = [living, departed].map((list) => list.map((n) => n.name.trim()).filter(Boolean)).filter((g) => g.length > 0);
   const namesLine = groups.length ? groups.map((g) => listed(g, locale)).join(locale === "ar" || locale === "ur" ? "؛ " : "; ") : t("prayers.mine.namesSub");
-  const rowsOf = (p: MyRulePart): ReorderRow[] =>
-    rule[p].map((item) => {
+  const rowsOf = (p: MyRulePart): ReorderRow[] => {
+    // Where a prayer comes from, said on the first of its run alone (the fifty, 26).
+    const says = sourceOnce(rule[p].map((item) => (item.kind === "prayer" ? item.rule : null)));
+    return rule[p].map((item, i) => {
       if (item.kind === "names") {
         return { key: itemKey(item), title: t("prayers.mine.names"), meta: namesLine, lit: true };
       }
@@ -245,12 +250,13 @@ export function MyRuleBuilder() {
       return {
         key: itemKey(item),
         title: prayer?.title ?? t("prayers.mine.missing"),
-        meta: [t("prayers.mine.fromRule", { rule: ruleNameOf(item.rule) }), prayer ? t("today.minRead", { count: partMinutes([item], lookup) }) : null]
+        meta: [says[i] ? t("prayers.mine.fromRule", { rule: ruleNameOf(item.rule) }) : null, prayer ? t("today.minRead", { count: partMinutes([item], lookup) }) : null]
           .filter(Boolean)
           .join(" · "),
         lang: from?.lang,
       };
     });
+  };
 
   function remove(p: MyRulePart, index: number) {
     const item = rule[p][index];
@@ -378,7 +384,12 @@ export function MyRuleBuilder() {
 
   const openedItem = rule[opened.part][opened.index];
   const openedRule = openedItem && openedItem.kind === "prayer" ? library.find((r) => r.id === openedItem.rule) : undefined;
-  const openedPrayer = openedItem && openedItem.kind === "prayer" ? openedRule?.rule.prayers.find((p) => p.id === openedItem.prayer) : undefined;
+  // Its words in the English the reader picked in Settings, Prayers, as the rule is prayed (2.1, MyRuleReader.tsx).
+  const openedFile = openedRule?.lang === "en" ? modernFileFor(openedRule.id) : undefined;
+  const overlays = useModernOverlays([openedFile]);
+  const openedModern = openedFile && openedItem?.kind === "prayer" ? overlays[openedFile]?.prayers[openedItem.prayer] : undefined;
+  const openedBook = openedItem?.kind === "prayer" ? openedRule?.rule.prayers.find((p) => p.id === openedItem.prayer) : undefined;
+  const openedPrayer = openedBook && { ...openedBook, ...openedModern };
 
   return (
     <section
@@ -442,7 +453,7 @@ export function MyRuleBuilder() {
         <ItemSheet
           open={itemOpen}
           onClose={() => setItemOpen(false)}
-          title={titleOf(openedItem)}
+          title={openedModern?.title ?? titleOf(openedItem)}
           from={openedItem.kind === "prayer" ? t("prayers.mine.fromRule", { rule: ruleNameOf(openedItem.rule) }) : t("prayers.mine.namesSub")}
           words={openedPrayer ? (openedPrayer.text ?? openedPrayer.variants?.[0]?.text ?? openedPrayer.instruction) : undefined}
           lang={openedRule?.lang}

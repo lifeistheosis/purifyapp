@@ -188,10 +188,17 @@ export function useScrollAway(): void {
  *
  * Its own attributes on <body>, BARS_SCREEN_ATTR while it watches and BARS_AWAY_ATTR while the bars are away, and
  * its own rules in app/globals.css ("The bars step aside on every long page"): the tab bar sinks and fades as the
- * reader's does, and the top bar rises under the strip that stays over the status bar.
+ * reader's does, and the top bar rises under the strip that stays over the status bar. What stands on the tab bar
+ * goes down to the foot with it and comes back up with it (his note 52): the same rules say what that is.
+ *
+ * A page that pins a row of its own under the top bar (a saint's doors, an era's name, a step of a walk) keeps that
+ * bar, and only the foot steps aside: without it the row hung under nothing, the page passing above it (found with his
+ * note 51, 2026-12-25). Each such row says so, UNDER_BAR_ATTR, and BARS_AWAY_ATTR says which: "all", or "foot".
  */
 export const BARS_SCREEN_ATTR = "data-bars-screen";
 export const BARS_AWAY_ATTR = "data-bars-away";
+/** On a row its page pins right under the top bar. */
+export const UNDER_BAR_ATTR = "data-under-bar";
 /** A page that scrolls less than one more screen is short: its bars never leave. */
 export const LONG_PAGE_SCREENS = 1;
 /** This near the page's end the bars are back: the reader has come to its foot, where its last doors are. */
@@ -206,6 +213,22 @@ export function stepBars(prev: Away, y: number, byHand: boolean, room: number, s
   return stepAway(prev, y, byHand);
 }
 
+/** Which bars go: all of them, or the foot's alone where a row this device draws is pinned under the top one. */
+export function barsThatGo(): "all" | "foot" {
+  return [...document.querySelectorAll(`[${UNDER_BAR_ATTR}]`)].some((row) => row.getClientRects().length > 0) ? "foot" : "all";
+}
+
+/** Is a keyboard's focus in the tab bar? It stays in sight then (app/globals.css), and so must what stands on it. */
+function keyedTabBar(): boolean {
+  const at = document.activeElement;
+  try {
+    return !!at?.closest("[data-tab-bar]") && at.matches(":focus-visible");
+  } catch {
+    // A web view that cannot read :focus-visible draws no such focus either.
+    return false;
+  }
+}
+
 /**
  * Mounted once, by the apps' tab bar (components/nav/MobileTabBar.tsx), with the page's address: each page opens
  * with its bars in sight.
@@ -218,7 +241,7 @@ export function useBarsAway(path: string): void {
     let hand = -Infinity;
     let raf = 0;
     const show = (away: boolean) => {
-      if (away) body.setAttribute(BARS_AWAY_ATTR, "");
+      if (away) body.setAttribute(BARS_AWAY_ATTR, barsThatGo());
       else body.removeAttribute(BARS_AWAY_ATTR);
     };
     const back = () => {
@@ -233,6 +256,7 @@ export function useBarsAway(path: string): void {
       const byHand = now - hand <= HAND_MS && hand > pageMovedAt && now >= footSettlesAt;
       const room = document.documentElement.scrollHeight - window.innerHeight;
       const next = stepBars(state, window.scrollY, byHand, room, window.innerHeight);
+      if (next.away && !state.away && keyedTabBar()) return back();
       if (next.away !== state.away) show(next.away);
       state = next;
     };

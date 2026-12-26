@@ -1,0 +1,75 @@
+{
+  "version": "2.1",
+  "categories": {
+    "fixes": {
+      "status": "shipped"
+    },
+    "saints": {
+      "status": "shipped"
+    },
+    "library": {
+      "status": "shipped"
+    },
+    "shop": {
+      "status": "shipped"
+    },
+    "perks": {
+      "status": "shipped"
+    },
+    "stats": {
+      "status": "skipped",
+      "reason": "No totals are restated this release. The saints (thirty new), the Churches (twenty-four) and the readings (every day) are each named on their own line."
+    }
+  },
+  "found": {
+    "page:/prayers/prayer-rope": "Prayer rope",
+    "page:/settings/[part]": [
+      "Your Church",
+      "Modern English"
+    ],
+    "page:/shop/[store]/[piece]": "The store is easier to read.",
+    "page:/whats-new/earlier": {
+      "not": "part",
+      "why": "Earlier updates stand on a page of their own."
+    },
+    "words:bible.ot": "Beside the Old Testament stands its Greek, or its Hebrew.",
+    "words:chants.shelf": "Chants stand in shelves, and the player is one bar.",
+    "words:church": "Your Church",
+    "words:clergy.welcome": {
+      "not": "few",
+      "why": "A priest's welcome, once he is verified."
+    },
+    "words:invite": "Find a parish has an invitation to send a friend.",
+    "words:notifications.day": "The bell is one list by day; pick what reaches your phone.",
+    "words:notifications.likedOthers": "The bell is one list by day; pick what reaches your phone.",
+    "words:plus.keep": {
+      "not": "days",
+      "why": "The last two days of the Christmas week of Plus."
+    },
+    "words:shop.kind": "The store is easier to read.",
+    "words:shop.shelf": "The store is easier to read.",
+    "words:whatsnew.v21": {
+      "not": "part",
+      "why": "The words of this note."
+    },
+    "words:calendar.fast": "Cheesefare Week keeps from meat alone.",
+    "words:community": [
+      "The bell is one list by day; pick what reaches your phone.",
+      {
+        "not": "few",
+        "why": "Pin and Tag are a moderator's."
+      }
+    ],
+    "words:notifications": "The bell is one list by day; pick what reaches your phone.",
+    "words:prayers.rope": "Prayer rope",
+    "words:settings": [
+      "Your Church",
+      "Modern English"
+    ],
+    "words:shop": "The store is easier to read.",
+    "words:whatsnew": {
+      "not": "part",
+      "why": "The four parts of a note, and Earlier updates."
+    }
+  }
+}

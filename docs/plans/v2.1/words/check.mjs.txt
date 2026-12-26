@@ -1,0 +1,61 @@
+// node check.mjs <lang> [<lang> ...]   Errors must be mended. Warnings must be looked at and either mended or meant.
+// Run from the repository. The folder WORDS holds english.json (the new keys and their English, in the order of en.json) and out/<lang>.json.
+import { readFileSync } from "node:fs";
+const W = process.env.WORDS ?? "words", DIR = "lib/i18n/messages/";
+const en = JSON.parse(readFileSync(W + "/english.json", "utf8")), keys = Object.keys(en);
+const LIMIT = { "settings.prayerEnglishTraditional": 16, "settings.prayerEnglishModern": 14, "plus.plan.life": 15, "giveGift.now": 10, "orderGift.barTitle": 22, "giveGift.barTitle": 22, "orderGift.claimedYours": 16, "orderGift.claimedOther": 20, "orderGift.waiting": 20, "orderGift.onItsWay": 16, "orderGift.retry": 20, "chants.playAll": 18, "community.tag": 16, "community.untag": 20, "giveGift.from": 16, "giveGift.to": 16, "calendar.fast.meatFree": 20, "orderGift.claim": 16, "shop.savePercent": 20 };
+const SAME_OK = new Set(["orderGift.title", "orderGift.numberPlaceholder"]);
+const SCRIPT = { ru: "Cyrillic", uk: "Cyrillic", bg: "Cyrillic", sr: "Cyrillic", el: "Greek", ar: "Arabic", ur: "Arabic", ka: "Georgian", ne: "Devanagari" };
+const KEEP = /Purify|Plus|EIKON|Box|Google Play|App Store|EIK-72D8D24B|\{\w+\}/g;
+const ph = (s) => (s.match(/\{\w+\}/g) ?? []).sort().join(" ");
+let bad = 0;
+for (const l of process.argv.slice(2)) {
+  const err = [], warn = [];
+  const E = (k, m) => err.push(`${k}: ${m}`), M = (k, m) => warn.push(`${k}: ${m}`);
+  let d; const raw = readFileSync(`${W}/out/${l}.json`, "utf8");
+  try { d = JSON.parse(raw); } catch (e) { console.log(l, "DOES NOT PARSE", e.message); bad++; continue; }
+  if (JSON.stringify(Object.keys(d)) !== JSON.stringify(keys)) {
+    const miss = keys.filter((k) => !(k in d)), extra = Object.keys(d).filter((k) => !keys.includes(k));
+    E("keys", miss.length || extra.length ? `missing: ${miss.join(" ") || "none"}; not asked: ${extra.join(" ") || "none"}` : "not in the English file's order");
+  }
+  const c = JSON.parse(readFileSync(DIR + l + ".json", "utf8")), all = Object.values(c).join("\n");
+  const count = (re) => (all.match(re) ?? []).length;
+  const curly = count(/\p{L}’\p{L}/gu), straight = count(/\p{L}'\p{L}/gu);
+  const marks = { "“ ”": count(/“[^”\n]+”/g), "„ “": count(/„[^“\n]+“/g), "„ ”": count(/„[^”\n]+”/g), "« »": count(/«[^»\n]+»/g), '" "': count(/"[^"\n]+"/g) };
+  for (const k of keys) {
+    const s = d[k], e = en[k]; if (s === undefined) continue;
+    if (typeof s !== "string" || !s.trim()) { E(k, "empty"); continue; }
+    if (s !== s.trim()) E(k, "a space at an end");
+    if (/ {2,}/.test(s)) E(k, "two spaces");
+    if (ph(s) !== ph(e)) E(k, `placeholders ${ph(s) || "none"} for ${ph(e) || "none"}`);
+    if (/[—–―‒]/.test(s)) E(k, "a dash");
+    if (/\s-\s/.test(s)) E(k, "a hyphen used as a dash");
+    if (/&#?\w{2,8};/.test(s)) E(k, "an HTML entity");
+    if (/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(s) && !(l === "ne" && /[\u200c\u200d]/.test(s)) && !(l === "ur" && /\u200c/.test(s))) M(k, "a mark that cannot be seen");
+    if (e.includes("·") !== s.includes("·")) E(k, "the middle dot");
+    const end = (x) => (/[.۔।]$/.test(x) ? "." : /[?؟;;]$/.test(x) ? "?" : ""), a = end(e), b = end(s);
+    if (a !== b) E(k, `ends with "${b || "nothing"}", the English with "${a || "nothing"}"`);
+    if (l === "el" && /\?$/.test(s)) E(k, "a Greek question ends with ;");
+    if ((l === "ar" || l === "ur") && /\?/.test(s)) E(k, "an Arabic or Urdu question ends with ؟");
+    if (l === "ur" && /\.$/.test(s)) M(k, "ends with . where Urdu has ۔ (see the catalog)");
+    if (l === "ne" && /\.$/.test(s)) M(k, "ends with . where Nepali has ।");
+    if (["ru", "uk", "bg", "sr", "hu"].includes(l) && /\{date\}[.]/.test(s)) E(k, "a full stop after {date}, which has its own");
+    if (l === "hu" && /\{(day|jan7|from|to)\}\./.test(s)) E(k, "a full stop after a day, which has its own");
+    if (/\{(day|jan7|date|from|to|name|a|b|duration)\}[-'’\p{L}]/u.test(s)) M(k, "an ending fixed onto a placeholder: read it with values.md");
+    if (s === e && !SAME_OK.has(k)) (e.split(" ").length > 2 ? E : M)(k, "the same as the English");
+    if (LIMIT[k] && [...s].length > LIMIT[k]) M(k, `${[...s].length} letters, room for about ${LIMIT[k]}: "${s}"`);
+    else if ([...s].length > e.length * 1.7 + 12) M(k, `long: ${[...s].length} letters for ${e.length}`);
+    if (SCRIPT[l]) {
+      const rest = s.replace(KEEP, " ");
+      const own = new RegExp(`\\p{Script=${SCRIPT[l]}}`, "u");
+      for (const w of rest.match(/[\p{L}\p{M}]+/gu) ?? []) { const lat = /\p{Script=Latin}/u.test(w); if (lat && own.test(w)) E(k, `letters of two alphabets in "${w}"`); else if (lat) M(k, `a word in Latin letters: "${w}"`); }
+    } else if (/[\p{Script=Cyrillic}\p{Script=Greek}]/u.test(s)) E(k, "a Cyrillic or Greek letter");
+    if (/\p{L}'\p{L}/u.test(s) && curly > straight) M(k, `' where the catalog writes ’ (${curly} to ${straight})`);
+    if (/\p{L}’\p{L}/u.test(s) && straight > curly) M(k, `’ where the catalog writes ' (${straight} to ${curly})`);
+  }
+  console.log(`\n== ${l}: ${err.length} errors, ${warn.length} to look at.   Quotation marks in the catalog: ${Object.entries(marks).filter(([, n]) => n).map(([m, n]) => `${m} ${n}`).join(", ")}`);
+  for (const x of err) console.log("  ERROR " + x);
+  for (const x of warn) console.log("  look  " + x);
+  bad += err.length;
+}
+process.exit(bad ? 1 : 0);

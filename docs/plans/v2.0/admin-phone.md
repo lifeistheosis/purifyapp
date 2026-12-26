@@ -9,7 +9,7 @@ The theme's part is done and live (`2f1daa73`: a look's picture behind the page 
 1. **The top bar is a search box.** It takes the bar's width for something used now and then, and squeezes the bell and the eye to its sides. The page's name stands again below it, so the first 330 px say little.
 2. **The section's tabs run off the edge** ("Screen..." cut mid-word), with nothing to say the row scrolls.
 3. **Two rows of white pills, one over the other**: the section's tabs and the range (Now, Today, 7 days, 30 days). Two controls of the same weight compete, and the eye cannot tell which one changes what.
-4. **The numbers' second lines are cut short** ("of website visits, Google m...", "iPhone 46%, Android 43%,..."): the part cut is the information.
+4. **The numbers' second lines are cut short** ("of website visits, Google m...", the shares of iPhone and Android): the part cut is the information.
 5. **The map is small**: a 300 px strip with dots on Europe tells little, and its own "+" is the only way into it.
 6. **The Christmas garland over the page**: fixed and live.
 

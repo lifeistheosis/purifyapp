@@ -44,6 +44,7 @@ import { flushSync } from "react-dom";
 
 import { canGlide, glide } from "./glide";
 import { canMove, isReturning, untilSettled } from "./routeMotion";
+import { quiet } from "./viewTransition";
 
 /** On <html> for the length of a change inside a page; app/globals.css times the pictures by it. */
 export const IN_PAGE_ATTR = "data-in-page";
@@ -258,6 +259,9 @@ export const PAGE_BARS = "[data-tab-bar], .mini-player, .reader-dock";
 /** A layer that stands over the whole page while it is up: the full player, a sheet, a dialog. */
 export const OVER_THE_PAGE = '[aria-modal="true"]';
 
+/** A menu of the website's top bar that is open, which is no such layer: its button says so. */
+export const OPEN_MENU = 'header [aria-expanded="true"]';
+
 let quieted: { el: HTMLElement; was: string }[] = [];
 
 /**
@@ -308,7 +312,7 @@ function picture(update: () => unknown, parts: MoveParts, fallback: () => void):
     fallback();
     return;
   }
-  transition.ready.then(undefined, () => {});
+  quiet(transition);
   ending = transition.finished.then(undress, undress);
 }
 

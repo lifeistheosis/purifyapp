@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { BibleFirstTime } from "@/components/bible/BibleFirstTime";
 import { BibleLanguageOffer } from "@/components/bible/BibleLanguageOffer";
 import { BibleSearch } from "@/components/bible/BibleSearch";
 import { BookChapterSidebar } from "@/components/bible/BookChapterSidebar";
@@ -46,6 +47,7 @@ import { cn } from "@/lib/cn";
 import { useScrollAway } from "@/lib/ui/scrollAway";
 import Link from "next/link";
 import { LICENCE_PAGES } from "@/lib/credits/licencePages";
+import { WebOnly } from "@/components/platform/PlatformGate";
 
 /** Where a mark in a book's introduction leads: its source, under the introduction. */
 const INTRO_SOURCE = "intro-source-";
@@ -185,6 +187,8 @@ export function ChapterScreen({
   // A Bible numbered as the Hebrew (the Van Dyck, the Reina-Valera, the
   // Serbian) is where most Bibles are already, so its page says nothing.
   const psalmLine = slug === "psalms" && downloaded?.bible.psalms !== "hebrew" ? hebrewLine(chapter) : null;
+  // The line that says the red verse numbers open the Fathers, where they do (the first time alone, 2.1).
+  const showsHint = hasChapterCommentary && !usingLicensed && (!downloaded || downloaded.bible.id === "en-web");
   const verses = downloaded?.text.state === "ready" && downloaded.text.page.last ? downloaded.text.page.last : totalVerses;
   // Listen, wherever the page shows words a voice may read (1.9): not a
   // licensed translation, nor a downloaded page that only says where its verses stand.
@@ -225,9 +229,13 @@ export function ChapterScreen({
         <BibleLanguageOffer />
         {/* Twenty seconds of a chapter keeps the day for the streak. */}
         <KeepDay strand="day:reading" />
-        <div data-reader-chrome className="contents">
-          <BookChapterSidebar book={book} current={chapter} />
-        </div>
+        {/* The computer's parts of this screen are the website's alone: the apps never show them, at any width, and
+            drew them hidden with every chapter (2.1; components/platform/NotInApps.tsx says why). */}
+        <WebOnly>
+          <div data-reader-chrome className="contents">
+            <BookChapterSidebar book={book} current={chapter} />
+          </div>
+        </WebOnly>
         {/* On a phone and a tablet the page starts under the round plates
             (under-plates, globals.css): the plates' row and the design's
             space under it. The computer's header is 72px tall and fixed. */}
@@ -241,43 +249,45 @@ export function ChapterScreen({
                 not comment on has no rail, and the text stands in the middle,
                 so the toolbar takes the text's width there. Phones and
                 tablets have the round buttons over the page instead. */}
-            <div className="hidden md:block native-md-hidden" data-reader-chrome>
-              {/* The two groups part to the ends of one line. A book with no rail
-                  stands in the text's 680 pixels, where the pills do not fit on one
-                  line: there the line takes the width its pills need, centred over
-                  the text as the title is, and never less than the text's (his word,
-                  2026-11-29: "button pills clearly bugged", Wisdom 2, where the second
-                  group stood under the first on a line of its own). Only a screen too
-                  narrow for one line lets the second group under the first, at the
-                  left, as before ("the reader is clearly has ui bugs and
-                  misalignments", 2 Kings 16). */}
-              <div
-                className={cn("mb-4 flex items-center justify-between gap-2.5 flex-wrap", !railShown && "mx-auto w-fit min-w-[min(680px,100%)] max-w-full")}
-                data-reader-toolbar=""
-              >
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <TranslationSwitcher currentSlug={slug} configuredLicensed={configuredLicensed} />
-                  <BookSwitcher currentSlug={slug} />
-                  <ChapterBookmarkButton book={slug} bookName={book.name} chapter={chapter} />
+            <WebOnly>
+              <div className="hidden md:block native-md-hidden" data-reader-chrome>
+                {/* The two groups part to the ends of one line. A book with no rail
+                    stands in the text's 680 pixels, where the pills do not fit on one
+                    line: there the line takes the width its pills need, centred over
+                    the text as the title is, and never less than the text's (his word,
+                    2026-11-29: "button pills clearly bugged", Wisdom 2, where the second
+                    group stood under the first on a line of its own). Only a screen too
+                    narrow for one line lets the second group under the first, at the
+                    left, as before ("the reader is clearly has ui bugs and
+                    misalignments", 2 Kings 16). */}
+                <div
+                  className={cn("mb-4 flex items-center justify-between gap-2.5 flex-wrap", !railShown && "mx-auto w-fit min-w-[min(680px,100%)] max-w-full")}
+                  data-reader-toolbar=""
+                >
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <TranslationSwitcher currentSlug={slug} configuredLicensed={configuredLicensed} />
+                    <BookSwitcher currentSlug={slug} />
+                    <ChapterBookmarkButton book={slug} bookName={book.name} chapter={chapter} />
+                  </div>
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    {/* Read aloud, where the chapter has a reading (1.7). It
+                        stood at the end of the title's line until the title
+                        became the page's opening (1.8). */}
+                    {listens ? <ListenButton book={slug} chapter={chapter} bookName={book.name} bible={downloaded?.bible ?? null} /> : null}
+                    {/* Ambience, lit while a sound plays (1.7, the owner's
+                        note 25): the computer's place for the phone's sound
+                        button on the chapter's pill. */}
+                    <AmbienceButton variant="toolbar" />
+                    <ReaderSettingsMenu showInterlinear={greekOffered} startSize={BIBLE_START_SIZE} />
+                    {greekOffered && <InterlinearToggle />}
+                    <ReaderFocusButton />
+                  </div>
                 </div>
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  {/* Read aloud, where the chapter has a reading (1.7). It
-                      stood at the end of the title's line until the title
-                      became the page's opening (1.8). */}
-                  {listens ? <ListenButton book={slug} chapter={chapter} bookName={book.name} bible={downloaded?.bible ?? null} /> : null}
-                  {/* Ambience, lit while a sound plays (1.7, the owner's
-                      note 25): the computer's place for the phone's sound
-                      button on the chapter's pill. */}
-                  <AmbienceButton variant="toolbar" />
-                  <ReaderSettingsMenu showInterlinear={greekOffered} startSize={BIBLE_START_SIZE} />
-                  {greekOffered && <InterlinearToggle />}
-                  <ReaderFocusButton />
+                <div className={cn("mb-6", !railShown && "mx-auto max-w-[680px] xl:max-w-[clamp(680px,calc(465px+17.1vw),794px)]")}>
+                  <BibleSearch />
                 </div>
               </div>
-              <div className={cn("mb-6", !railShown && "mx-auto max-w-[680px] xl:max-w-[clamp(680px,calc(465px+17.1vw),794px)]")}>
-                <BibleSearch />
-              </div>
-            </div>
+            </WebOnly>
 
             <RestoreTranslation testament={book.testament} />
             {/* A change of translation keeps the reader's verse: once the
@@ -394,7 +404,7 @@ export function ChapterScreen({
                     book is buggy"); folded by their own height, they pushed the chapter down 64px in one
                     frame at a phone's speed (Gate 20's motion walk, 2026-12-05). */}
                 {intro && introFacts ? (
-                  <details className="page-open-after group/intro mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]" data-fold-glide="">
+                  <details className="page-open-after group/intro mb-6 rounded-[18px] border border-paper/10 bg-paper/[0.03]" data-fold-glide="" data-before-you-read="">
                     <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-5 font-sans text-detail font-semibold text-paper/70 transition-colors group-open/intro:text-paper/90 [&::-webkit-details-marker]:hidden">
                       <T k="bible.beforeYouRead" />
                       <svg aria-hidden width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-paper/50 transition-transform duration-300 ease-house group-open/intro:rotate-180 motion-reduce:transition-none">
@@ -432,7 +442,7 @@ export function ChapterScreen({
                   </details>
                 ) : null}
                 {intro && !introFacts && (
-                  <details className="page-open-after mb-6 group rounded-md border border-paper/10 bg-paper/[0.03] open:bg-paper/[0.05] transition-colors">
+                  <details className="page-open-after mb-6 group rounded-md border border-paper/10 bg-paper/[0.03] open:bg-paper/[0.05] transition-colors" data-before-you-read="">
                     <summary className="cursor-pointer list-none px-6 py-4 flex items-center justify-between">
                       <span className="font-sans text-caption font-semibold text-paper/55 group-open:text-paper/75 transition-colors">
                         <T k="bible.aboutThisBook" />
@@ -448,14 +458,19 @@ export function ChapterScreen({
                   </details>
                 )}
 
+                {/* "Before you read" and the line under it, the first time alone (2.1, his yes of 2026-12-14 to
+                    the minimalist batch, 8): what this device has seen is read before the page paints, and
+                    app/globals.css keeps them away from then on (lib/bible/firstTime.ts). */}
+                <BibleFirstTime book={slug} chapter={chapter} intro={Boolean(intro)} hint={showsHint} />
+
                 {/* Commentary discoverability. The desktop study rail (lg+) is always
                     visible; below lg, and on a tablet in the apps, the Fathers open by
                     tapping a marked verse number, which first-time readers don't discover
                     (community, #purify-suggestions: "How am I able to read his
                     commentary?"). This names the affordance, as one plain line: it was a
                     red-tinted box until 1.7. */}
-                {hasChapterCommentary && !usingLicensed && (!downloaded || downloaded.bible.id === "en-web") && (
-                  <p className="page-open-after mb-6 lg:hidden native-md-block font-sans text-detail leading-[1.55] text-paper/70">
+                {showsHint && (
+                  <p className="page-open-after mb-6 lg:hidden native-md-block font-sans text-detail leading-[1.55] text-paper/70" data-bible-hint="">
                     <span className="font-semibold text-paper"><T k="bible.readWithFathers" /></span>{" "}
                     <T k="bible.commentaryHint1" />{" "}
                     <span className="font-semibold text-comment"><T k="bible.commentaryHintRed" /></span>{" "}

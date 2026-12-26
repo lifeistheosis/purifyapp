@@ -20,7 +20,7 @@ describe("the picture sheet", () => {
       expect(sheet, prop).toMatch(new RegExp(`\\n  ${prop},\\n`));
     }
     // The Theology deck's portrait lead still opens first and is drawn as the verse's looks are.
-    expect(sheet).toMatch(/lead \? \{ \.\.\.DEFAULT_STYLE, look: lead\.id \}/);
+    expect(sheet).toMatch(/lead \? \{ \.\.\.DEFAULT_STYLE, look: lead\.id, \.\.\.opens \}/);
     expect(sheet).toContain("{LOOKS.map((look) => (");
   });
 
@@ -68,12 +68,22 @@ describe("the picture sheet", () => {
       "components/councils/CouncilWords.tsx",
     ]) {
       const source = read(file);
-      expect(source, file).toMatch(/dynamic\(\(\) => import\("@\/components\/share\/PictureSheet"\)/);
+      expect(source, file).toMatch(/openedByTap\(\(\) => import\("@\/components\/share\/PictureSheet"\)/);
       expect(source, file).toContain("quote={quote}");
     }
     expect(read("components/today/SaintWindow.tsx")).toContain("face: quoteFace(saint, isNativeClient())");
     // The face on the picture is the face beside the words on the band.
     expect(read("components/today/ChurchTodayRail.tsx")).toContain("const face = useMemo(() => quoteFace(saint, isNativeClient()), [saint]);");
     expect(read("components/today/TodaySayingCard.tsx")).toContain("const face = useMemo(() => sayingFace(saying, isNativeClient()), [saying]);");
+  });
+
+  // Gate 2.1-3, finding A: on a doctrine's reading, Share opens the sheet on the Father's portrait, named under its
+  // tile, and "John of Damascus" in the tile's 56px ran to three lines, cut at two. A control's name is read whole.
+  it("writes a look's name under its tile whole, on as many lines as it takes", () => {
+    const tile = sheet.slice(sheet.indexOf("function LookTile("), sheet.indexOf("function LookTile(") + 3000);
+    const name = tile.match(/<span data-look-name="" className=\{cn\("([^"]*)"/);
+    expect(name, "the look's name").not.toBeNull();
+    expect(name![1]).not.toMatch(/line-clamp|truncate|overflow-hidden|whitespace-nowrap/);
+    expect(name![1]).toContain("break-words");
   });
 });

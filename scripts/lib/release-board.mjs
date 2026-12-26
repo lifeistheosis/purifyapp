@@ -100,7 +100,9 @@ export function boardEntry({ drop, note }) {
  * board.json with `entry` in it, newest first. A week holds one message: the
  * release's own is put in again when it changed (same headline), and another
  * message in that week (the owner's, pulled from the table) is only replaced
- * when asked, so his words are never lost by rerunning this.
+ * when asked, so his words are never lost by rerunning this. A release has one
+ * message too: written again for another day, it leaves the week it stood in
+ * (2.1's day moved to January, and its message of December stayed behind it).
  * @param {BoardMessage[]} board
  * @param {BoardMessage} entry
  * @param {{ replace?: boolean }} [options]
@@ -108,18 +110,19 @@ export function boardEntry({ drop, note }) {
  */
 export function placeBoardEntry(board, entry, options = {}) {
   const held = board.find((m) => m.week === entry.week);
-  const newer = board.filter((m) => m.week !== entry.week && m.date > entry.date);
-  if (held && JSON.stringify(held) === JSON.stringify(entry)) return { board, change: "same", newer };
+  const own = (/** @type {BoardMessage} */ m) => m.headline === entry.headline;
+  const newer = board.filter((m) => m.week !== entry.week && !own(m) && m.date > entry.date);
+  if (held && JSON.stringify(held) === JSON.stringify(entry) && board.filter(own).length === 1) return { board, change: "same", newer };
   if (held && held.headline !== entry.headline && !options.replace) {
     throw new Error(
       `board.json already has a message for ${entry.week}: "${held.headline}". ` +
         `Writing the release's would replace it. If that is right, run it again with --replace.`,
     );
   }
-  const rest = board.filter((m) => m.week !== entry.week);
+  const rest = board.filter((m) => m.week !== entry.week && !own(m));
   const at = rest.findIndex((m) => m.date < entry.date);
   const next = at < 0 ? [...rest, entry] : [...rest.slice(0, at), entry, ...rest.slice(at)];
-  return { board: next, change: held ? "replaced" : "added", newer };
+  return { board: next, change: held || board.some(own) ? "replaced" : "added", newer };
 }
 
 /**

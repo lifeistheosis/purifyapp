@@ -474,25 +474,20 @@ is what `MAX_CAMPAIGN_REMINDERS_PER_RUN` actually caps.
    refers to Whop. Worth confirming it is intentional.
 
    **THE WHOLE REVENUE PICTURE, so nobody assembles it from one rail again.**
-   Purify has earned **$24.98** in its lifetime:
-
-   | Rail | Amount | What |
-   |---|---|---|
-   | Stripe | $19.99 | Pro (Monthly), 31 July, web checkout |
-   | RevenueCat / Play Billing | $4.99 | owner's report, 2026-08-22 |
-   | EIKON shop | $0.00 | never |
+   What Purify has earned stands on three rails: Stripe (the web checkout),
+   RevenueCat with Play Billing, and the EIKON shop. The sums went to him.
+   They came out of this file on 2026-12-26: the repository is public.
 
    The RevenueCat side does not touch Stripe, so reading the Stripe dashboard
-   alone understates revenue by a fifth and reading it as "one payment ever" is
-   true only of that rail. The database carries two active entitlements with
-   `plus_source: "google"`, which is the Play side, plus the one Stripe Pro.
+   alone understates revenue. The database carries the Play side as
+   entitlements with `plus_source: "google"`, beside Stripe's.
 
    Two consequences. Anything that reports what Purify earns should use the
-   measured $24.98 and not `lib/premium/mrr.ts`, which multiplies subscriber
+   measured sum and not `lib/premium/mrr.ts`, which multiplies subscriber
    counts by list price because no billed amount is stored anywhere and
    `REVENUECAT_V2_API_KEY` is unset. And the app IS monetized, which is the
-   condition that matters for the API.Bible free licence: two paying
-   subscribers crosses it, while the call and MAU ceilings are nowhere near.
+   condition that matters for the API.Bible free licence: any paying
+   subscriber crosses it, while the call and MAU ceilings are nowhere near.
 2. **The paid_at migration** needs sign-off before the PR.
 3. ~~**Render env**~~ **RESOLVED the same day, and the list above was wrong.**
    Read from the Render and GitHub dashboards rather than inferred from
@@ -1027,24 +1022,15 @@ requests came back with exactly 1,000.
 
 | | |
 |---|---|
-| Accounts | 2,295 (Google 1,781, Apple 329, email 185) |
-| Signed in within 7 / 30 days | 130 / 687 |
 | Visits, all time | 39,347 since 2026-05-21, 615,035 page views |
 | Visits by month | Jun 6,984 · Jul 5,570 · Aug 9,498 · Sep 14,313 |
-| Sign-ups by month | Jun 161 · Jul 530 · Aug 872 · Sep 601 |
 | Page views, 30 days | 229,852 in 14,013 visits; median 7 pages a visit |
 | Where they go, 30 days | Prayers 85,427 · Bible 45,035 · Saints 27,246 · Home 27,675 |
-| Paying subscribers | 6 by the panel's count (4 Plus, 2 Pro). Plus by source: 11 comp, 5 Google Play, 1 gift |
-| MRR, at list price | $49.96 |
-| Shop | 70 checkouts started, 4 paid, $94.88; 0 shipped |
-| Costs switched on | $147 a month |
-| Devices that can be pushed to | 310 (172 Android, 138 iPhone) |
-| Opted in to email lists | 1 |
-| Play installed audience | 989 on 2026-08-25, the last import |
 
 "Visits" are browser-tab sessions, not people: `purify:sid` lives in
-sessionStorage. "Signed in within 30 days" is `last_sign_in_at`, which moves
-on a sign-in and not on use, so it undercounts readers who stay signed in.
+sessionStorage. "Signed in within 30 days" in the panel is `last_sign_in_at`,
+which moves on a sign-in and not on use, so it undercounts readers who stay
+signed in. Accounts, members, money and devices stood in this table too. They came out of this file on 2026-12-26: the repository is public.
 
 **What is not repaired, and why.** F-33, because it is the Stripe settlement
 path. The roughly forty other reads that ask for more than 1,000 rows in one
@@ -1849,7 +1835,7 @@ a row for everyone who ever had access, and `scripts/grandfather-plus.mjs`
 writes one for every account with a synced bookmark, note or collection
 before the paywall is enforced. How many accounts that is was not counted,
 so whether that run takes the table past a thousand is not known; out of
-2,295 accounts it well may. From then the Revenue tab and /invest would have
+that many accounts it well may. From then the Revenue tab and /invest would have
 counted paying members from a thousand rows in no stated order, and a push
 to Plus or Pro members would have left out members whose row was not among
 them.
@@ -3295,9 +3281,9 @@ and Discord.
 ## Addendum, 2026-10-06: an unsubscribe button on every email, and release news for every account
 
 The owner, across one exchange. On hearing that the release email would
-reach two readers: "only 2 people turned on emails? how? we sent out 2,000?"
-(the 2,000 were the terms notice, an account notice, which had gone to 2,226
-of 2,336 accounts). On hearing that the privacy page made release news an
+reach two readers: "only 2 people turned on emails? how? we sent out [the count]?"
+(those were the terms notice, an account notice, which had gone to every
+account). On hearing that the privacy page made release news an
 optional list: "but that's just updates to the application?". And then:
 "ensure all emails we send has a unsubscribe button. but yes send out the
 v1.5 emails ensure it has a good design".
@@ -3382,7 +3368,7 @@ two ledger commits that had been waiting. `origin/main` had not moved.
 - The front page and the unsubscribe page answer 200, `/api/admin/drop`
   still refuses a visitor, and `sw.js` still names `purify-1.5.2`.
 - In the owner's own Chrome, signed in as an admin, the release email's card
-  read: "New versions of Purify", 1.5, "2336 accounts, everyone who has not
+  read: "New versions of Purify", 1.5, "[the count] accounts, everyone who has not
   unsubscribed", and one thing in the way: "There is no published note for
   1.5." So the new audience reads the real table and counts every account.
 
@@ -3422,7 +3408,7 @@ from the site's own origin, which is the one place the fault cannot show.
 - Every email since the cross went into the shell, in any mail app that
   loads pictures directly. Gmail fetches them through its own servers and
   does not apply this rule, which is why nobody had reported it.
-- The 1.5 letter would have gone to 2,336 accounts with its two pictures
+- The 1.5 letter would have gone to every account with its two pictures
   under the same rule. It was held.
 - The apps are another origin too (`https://localhost`,
   `capacitor://localhost`). Since 2026-09-27 they ask the optimizer for
@@ -3464,7 +3450,7 @@ and nobody is verified. Put to the owner with the push.
 112e6b7d) were accepted in the owner's admin on his word to send, which
 makes them drafts. None is published and no email has gone.
 
-## Addendum, 2026-10-06 (16:30Z): the picture fix pushed, the 1.5 notes published, and the release email sent to 1,571 of 2,339
+## Addendum, 2026-10-06 (16:30Z): the picture fix pushed, the 1.5 notes published, and the release email sent to two thirds of the accounts
 
 The owner: "Okay, well, just push out the image fix then, so we could send
 out these emails ASAP. And also, there is no daily limit for my recent
@@ -3503,15 +3489,15 @@ published rows and 95 in the file, nothing to change, so the letter built
 from this tree is the letter the server built.
 
 **The send.** The server's draft, read before anything went: release, the
-list "New versions of Purify", 1.5, 2,339 accounts, no blockers, no words
-refused, the postal address set, 1,571 left for bulk today. It went as job
+list "New versions of Purify", 1.5, every account, no blockers, no words
+refused, the postal address set, two thirds of them left for bulk today. It went as job
 ce60d014, oldest accounts first, in four steps so that each answer came back
-whole: 100 at 16:06Z (19 seconds, none failed), then 499, 401 and 571. One
+whole: 100 at 16:06Z (19 seconds, none failed), then three larger ones. One
 send in the second step failed on Resend's ten-a-second limit and went in
-the third. At 16:13:51Z the log read 1,571 sent, none failed, none pending,
-768 not yet reached, first at 16:06:12Z and last at 16:12:49Z.
+the third. At 16:13:51Z the log read that share sent, none failed, none
+pending, the rest not yet reached, first at 16:06:12Z and last at 16:12:49Z.
 
-**The 768.** The day's budget of 1,600 is ours, not Resend's: the plan has
+**The rest.** The day's budget of 1,600 is ours, not Resend's: the plan has
 no daily cap, as the owner said and as `lib/email/budget.ts` says itself.
 The job is running with no limit of its own, so the heartbeat sends the rest
 after 00:00Z. He was offered the budget changed to follow the month and a
@@ -3522,7 +3508,7 @@ the build (`docs/DROP.md`, moment 4), and no store has build 73 or 27. That
 was not said to the owner before the send. The website has everything the
 email describes and the email's button leads there, but a reader who only
 uses a phone app was told of things the app does not show yet. He was told
-after the first 1,571, with the one thing that closes the gap: the two
+after the first two thirds, with the one thing that closes the gap: the two
 builds submitted.
 
 **Sent as written, by his choice.** The letter says "put a question to
@@ -3537,7 +3523,7 @@ send may now carry `early`: D3.1 stays in every check as a warning until a
 store serves the build, and an early send without his words is refused
 (commit 8446a659, local).
 
-**Not done.** The 768. The store builds, which are his to submit. The
+**Not done.** The rest of the accounts. The store builds, which are his to submit. The
 Purify sender's picture in Gmail, which is set on a Google account for
 support@purifyapp.net and not by Resend: the domain has no MX yet, so the
 address cannot take the code Google would send. Commit 8446a659 and this
@@ -3546,26 +3532,26 @@ entry are local and ride with the next push.
 ## Addendum, 2026-10-06 (16:50Z): email counted by the month, Apple's hidden addresses found, and a push that was not made
 
 The owner: "start calculating emails monthly rather than ... daily", "we
-have 2,339 users and we only sent out 8,469 emails. So something's not adding
-up, right? We should have sent out 2,339 emails", and "lift the daily break".
+have [the count] users and we only sent out 8,469 emails. So something's not adding
+up, right? We should have sent out [the count] emails", and "lift the daily break".
 
 **What Resend itself says** (read in his own Chrome, signed in, 16:25Z):
 "Monthly limit 4,272 / 50,000, Renews Oct 27", "Daily limit: Unlimited", rate
 limit 10 requests a second. Metrics over the last 15 days: 3,708 emails,
 90.72% delivered, 9.28% bounced, of the bounces 325 transient and 19
 permanent, no complaints. The figure 8,469 is on none of the pages looked at
-(Usage, Metrics, Emails, Logs). The release email had reached 1,571 of 2,339
-because the day's budget held the other 768, which is the whole of what did
+(Usage, Metrics, Emails, Logs). The release email had reached two thirds of the
+accounts because the day's budget held the rest, which is the whole of what did
 not add up.
 
 **The bounces are Apple's hidden addresses.** All 30 bounced rows on the
 first page of Resend's bounced list were to privaterelay.appleid.com, and the
 one opened read: "Unauthorized Sender to Apple Private Relay: The email
 couldn't be delivered because of a misconfiguration within your Apple
-Developer Portal." Counted from the admin's own list of accounts: 233 of
-2,339 hold such an address, the first from 2026-08-07, the day after the
-iPhone app opened. 80 of them were among the 1,571 already sent to, and 153
-are among the 768 still owed. No email of ours has ever reached one. The fix
+Developer Portal." Counted from the admin's own list of accounts: one in ten
+holds such an address, the first from 2026-08-07, the day after the
+iPhone app opened. A third of them were among those already sent to, and the
+rest among those still owed. No email of ours has ever reached one. The fix
 is the owner's, in Apple Developer: register the sending domain, its `send`
 subdomain and the sending address for Sign in with Apple.
 
@@ -3589,10 +3575,10 @@ subdomain and the sending address for Sign in with Apple.
 by the session's own safety check, as a production deploy, although the
 owner had asked for the brake to be lifted. It was not tried another way. He
 was given the one line to run himself. Until it is live, the site still runs
-the day's budget, and at 00:00Z the heartbeat will send to all 768, the 153
+the day's budget, and at 00:00Z the heartbeat will send to all the rest, those
 hidden addresses among them.
 
-**Not done.** The 768. The traffic work he asked for in the same message
+**Not done.** The rest of the accounts. The traffic work he asked for in the same message
 (where a visit came from, what it was read on, in Traffic and in the live
 feed) is being mapped and is not built.
 
@@ -3690,15 +3676,14 @@ September 27. The count starts again on October 27. No limit on a day."
 
 **The rest of the release email.** Two presses of the new share, the same
 request the panel's button makes: 400 sent in 68 seconds, then 215 in 40,
-none failed. The job then read 2,186 sent of 2,338, none failed, none
-pending, and carried the line "153 use Apple's hidden address and wait until
+none failed. The job then read all sent but Apple's, none failed, none
+pending, and carried the line "[the count] use Apple's hidden address and wait until
 Apple accepts our mail." It stays running until they are sent to or its
-window closes on 2026-10-27. The audience is one smaller than this morning's
-2,339.
+window closes on 2026-10-27. The audience is one smaller than this morning's.
 
 **What the count does and does not say.**
-- 2,186 is what was handed to Resend. 80 of the first 1,571 were Apple's
-  hidden addresses and bounced before the wait was built. Those 80 are
+- The log's count is what was handed to Resend. Some of the first were Apple's
+  hidden addresses and bounced before the wait was built. Those are
   recorded as sent, so the job will not try them again once Apple is set up:
   they need a send of their own then, and so does every earlier email they
   never received.
@@ -3987,7 +3972,7 @@ each live session `from` and `on`; the Sources panel drew with real totals.
   direct and told him nothing. Commit `3b053d47` (local) counts the
   website's sources apart: of 522 website visits in seven days, 62 came from
   a search. It waits for a push.
-- Email reads 0 for seven days on the day 2,186 release emails went out.
+- Email reads 0 for seven days on the day the release emails went out.
   That is the limit the panel already states, now measured: a click from a
   mail app arrives with no referrer. It will stay near nothing until the
   links in our emails carry a tag, which is his to allow.
@@ -4004,7 +3989,7 @@ The owner, to two things put to him ("tag the emails", and a push of the
 website-only count): "do all push all".
 
 **Why.** The first real numbers that afternoon read email 0 for seven days,
-on the day 2,186 release emails went out. A click from a mail app arrives
+on the day the release emails went out. A click from a mail app arrives
 with no referrer, as the panel already said, so nothing kept could tell it
 from a typed address.
 

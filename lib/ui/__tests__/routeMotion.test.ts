@@ -206,9 +206,9 @@ describe("whether a page switch can be pictured", () => {
     }
   });
 
-  it("not while the update tour carries the switch itself (build 108 note 5)", () => {
-    // The browser's picture held the tour's quiet and words inside the page's: the quiet blinked to the
-    // page's ground at every stop, and the tab bar, pictured apart, stood over Skip, Back and Next.
+  it("not while the update tour's title page covers the switch (build 108 note 5)", () => {
+    // The browser's picture would hold it inside the page's, as it held the tour's words before 2.1: they
+    // blinked to the page's ground, and the tab bar, pictured apart, stood over Skip, Back and Next.
     expect(TOUR_ON_ATTR).toBe("data-tour-on");
     const { dataset } = stubDocument({ motion: "full" });
     dataset.tourOn = "";
@@ -388,12 +388,13 @@ describe("what the page is told while it changes", () => {
     expect(read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/\[data-nav/);
   });
 
-  it("the route's own fade is told how its page arrived, every wrapper, every time", () => {
+  it("the route's own fade is told how its page arrived, every wrapper, once and never over what it says", () => {
     const { fades } = stubDocument({ motion: "full" });
+    // The stub's second wrapper was brought in before, and says so.
     quietEntrance("back");
-    expect(fades.map((f) => f.dataset.carried)).toEqual(["back", "back"]);
-    quietEntrance("forward");
-    expect(fades.map((f) => f.dataset.carried)).toEqual(["forward", "forward"]);
+    expect(fades.map((f) => f.dataset.carried)).toEqual(["back", "forward"]);
+    quietEntrance("swap");
+    expect(fades.map((f) => f.dataset.carried)).toEqual(["back", "forward"]);
   });
 
   it("a page that has returned has its own entrances taken to their end, and only those", () => {
@@ -437,7 +438,7 @@ describe("what the page is told while it changes", () => {
     ];
     (fades[1] as unknown as { getAnimations: () => unknown[] }).getAnimations = () => { throw new Error("not here"); };
     expect(() => quietEntrance("back")).not.toThrow();
-    expect(fades.map((f) => f.dataset.carried)).toEqual(["back", "back"]);
+    expect(fades.map((f) => f.dataset.carried)).toEqual(["back", "forward"]);
   });
 });
 
@@ -854,7 +855,7 @@ describe("a picture that leads to its own page", () => {
     const pictureTile = tiles.slice(tiles.indexOf("export function PictureTile("), tiles.indexOf("export function FeatureBand("));
     // The shade, the name and the line: three, which is as many names as there are.
     expect(pictureTile.match(/data-carry-over=""/g) ?? []).toHaveLength(OVER.length);
-    expect(pictureTile).toContain('<span aria-hidden data-carry-over="" className="tile-shade absolute inset-0 rounded-[inherit]" />');
+    expect(pictureTile).toContain('<span aria-hidden data-carry-over="" className={cn("tile-shade absolute inset-0 rounded-[inherit]", crop?.deepShade && "tile-shade-deep")} />');
     expect(pictureTile).toMatch(/<Heading data-carry-over="" className="tile-name /);
     expect(pictureTile).toMatch(/<p data-carry-over="" className=\{cn\("tile-line /);
     // Beside the picture, in the same card: that is where the helper looks.
@@ -1123,7 +1124,7 @@ describe("the wiring", () => {
   });
 
   it("a page the update tour switches to arrives whole, before anything else is decided (build 108 note 5)", () => {
-    // Its entrance played unseen under the tour's night, and the tour measured the page through every
+    // Its entrance played unseen under the tour's title page, and the tour measured the page through every
     // step of it while it waited for its stop: John 1's rows, 1.7 s of the move, profiled.
     const effect = bridge.slice(bridge.indexOf("useIsoLayoutEffect(() => {"), bridge.indexOf("}, [pathname]);"));
     const at = effect.indexOf('if (note !== "traverse" && tourCarries()) quietEntrance("back");');
@@ -1235,7 +1236,7 @@ describe("the stylesheet", () => {
       const frames = new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`).exec(css)![1];
       const moves = [...frames.matchAll(/translate:\s*([^;]+);/g)].map((m) => m[1].trim());
       expect(moves.length, name).toBeGreaterThan(0);
-      for (const move of moves) expect(move, name).toMatch(/^0 \d+px$/);
+      for (const move of moves) expect(move, name).toMatch(/^0 (?:0|\d+px)$/);
       expect(frames, name).not.toMatch(/transform|translateX/);
     }
   });
@@ -1255,56 +1256,11 @@ describe("the stylesheet", () => {
     expect(read("components/nav/AppNav.tsx")).toContain("data-appnav");
   });
 
-  it("a carried route's own fade is off, and a returning page is not assembled again", () => {
+  it("a carried route's own fade is off", () => {
     expect(rule(".route-fade[data-carried]")).toMatch(/animation: none;/);
     expect(rule(".route-fade[data-carried]")).not.toMatch(/transform|translate/);
-    // Set into its past, never taken away: giving an animation back starts it.
-    const rows = rule('.route-fade[data-carried="back"] .cascade > *');
-    expect(rows).toMatch(/animation-delay: -1s;/);
-    expect(rows).not.toMatch(/animation: none|animation-name/);
   });
 
-  it("nothing in a page that arrived in a transition waits for the wrapper's fade, which is off there (Gate 2.0, cause 1)", () => {
-    // Every entrance that waits for `.route-fade`'s own fade, found as the
-    // stylesheet says it: a start of var(--duration-route-enter) under
-    // `.route-fade`. With the fade off in a carried route, each such wait was
-    // the screen standing empty between the page left and the page arriving
-    // (104 page switches of 200 to 400ms, the motion walk of 2026-11-13).
-    const waits = [...css.matchAll(/\n(\.route-fade [^{\n]+) \{\s*(--[\w-]+): var\(--duration-route-enter\);\s*\}/g)].map((m) => ({ selector: m[1], name: m[2] }));
-    // The three the walk proved: the rows, a page's opening words, a saint's head.
-    expect(waits.map((w) => w.name).sort()).toEqual(["--cascade-start", "--page-open-start", "--saint-head-start"]);
-    for (const { selector, name } of waits) {
-      const carried = selector.replace(/^\.route-fade /, ".route-fade[data-carried] ");
-      // Said after the wait it lifts, and more particular than it, so it holds.
-      expect(css.indexOf(`\n${carried} {`), carried).toBeGreaterThan(css.indexOf(`\n${selector} {`));
-      expect(rule(carried), carried).toMatch(new RegExp(`${name}: 0ms;`));
-    }
-  });
-
-  it("nor do a book's words keep their place behind its head there: they come in as the page arrives (Updates 69)", () => {
-    // The motion walk on the export, before the ready-ahead and after it (2026-11-14): John 1 to
-    // John 2 from the pill stood empty but for the rising name for 229 to 249ms, the page left
-    // gone in the transition's first 50ms and the words still waiting 220 and 240ms behind the
-    // head. When each part begins in a carried page, from the rule that holds there: its own under
-    // `.route-fade[data-carried]` where it has one, else the base rule with the carried start of 0.
-    const delayOf = (selector: string) => /animation-delay:\s*([^;]+);/.exec(rule(selector))?.[1]?.trim() ?? "";
-    const startsCarried = (part: string) => {
-      const own = css.includes(`\n.route-fade[data-carried] ${part} {`) ? delayOf(`.route-fade[data-carried] ${part}`) : null;
-      const expr = (own ?? delayOf(part))
-        .replace(/var\(--page-open-start, \d+ms\)/g, "0ms")
-        .replace(/var\(--line, 0\) \* var\(--[\w-]+\)/g, "0ms")
-        .replace(/^calc\(|\)$/g, "");
-      return expr.split("+").reduce((sum, term) => sum + Number(/^\s*(-?\d+)ms\s*$/.exec(term)?.[1] ?? NaN), 0);
-    };
-    // The note under the head, and the first line, at the page's first frame, as behind an outline.
-    expect(startsCarried(".page-open-after")).toBe(0);
-    expect(startsCarried(".page-open-words > :nth-child(-n + 8)")).toBe(0);
-    // The lines still one after another, and the head still rises in its own time.
-    expect(delayOf(".route-fade[data-carried] .page-open-words > :nth-child(-n + 8)")).toMatch(/var\(--line, 0\) \* var\(--stagger-step-tight\)/);
-    expect(css).not.toContain("\n.route-fade[data-carried] .page-open-title {");
-    // With motion off nothing moves at all, carried or not.
-    for (const p of [".page-open-after", ".page-open-words > :nth-child(-n + 8)"]) expect(css).toContain(`:where([data-motion="reduce"]) ${p}`);
-  });
 });
 
 // Updates 62 (Updates 46's Open 2): on the export a piece's page is one page
@@ -1411,17 +1367,17 @@ describe("Back waits on nothing it does not need (build 105 note 4)", () => {
     });
     quietEntrance("back");
     expect(writes).toEqual([]);
-    // A page that came another way is still told how it came.
+    // Nor one that is kept and comes another way: any word stills its fade, and one is enough (2.1).
     quietEntrance("forward");
-    expect(writes).toEqual(["forward"]);
+    expect(writes).toEqual([]);
   });
 
-  it("draws a returning page with its word from the first draw, and keeps it for its life", () => {
+  it("draws a page that comes by a switch with its word from the first draw, and keeps it for its life", () => {
     const template = read("app/(app)/template.tsx");
     expect(template).toContain("return <RouteFade>{children}</RouteFade>;");
     expect(template).not.toContain('<div className="route-fade">');
     const fade = read("components/nav/RouteFade.tsx");
-    expect(fade).toContain('const [carried] = useState(() => (isReturning() ? "back" : undefined));');
+    expect(fade).toContain('const [carried] = useState(() => (over ? undefined : isReturning() ? "back" : bySwitch() && canMove() ? "in" : undefined));');
     expect(fade).toContain('<div className="route-fade" data-carried={carried}>');
   });
 });

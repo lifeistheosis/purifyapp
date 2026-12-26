@@ -180,9 +180,13 @@
  var(--font-noto-naskh), var(--font-noto-serif-georgian),
  var(--font-noto-sans-devanagari), Georgia, serif;
 
- /* Type scale — size only (line-height stays per-element via leading-*). */
- --text-eyebrow: 11px;       /* labels, kickers, micro-UI            */
- --text-caption: 12px;       /* captions, meta, dense UI             */
+ /* Type scale — size only (line-height stays per-element via leading-*).
+    Nothing a reader reads is smaller than 13px (2.1, the fifty, 4, his yes of
+    2026-12-14: "Nothing smaller than 13px"): the eyebrow and the caption keep
+    their names and their place, and are quieter by tone and weight, not size.
+    lib/ui/__tests__/textFloor.test.ts holds the floor and its few exceptions. */
+ --text-eyebrow: 13px;       /* labels, kickers, micro-UI            */
+ --text-caption: 13px;       /* captions, meta, dense UI             */
  --text-detail: 13px;        /* secondary body, list detail          */
  --text-ui: 14px;            /* default UI text, buttons, nav        */
  --text-body: 17px;          /* reading body                         */
@@ -390,6 +394,16 @@ html.is-native {
  --tab-bar-h: 86px;
  --inset-top: env(safe-area-inset-top, 0px);
  --inset-bottom: env(safe-area-inset-bottom, 0px);
+}
+/* The History journey's board in the apps (2.1, docs/plans/v2.1/SCOPE.md B1):
+   the tab bar and the mini player float over the screen's foot there, so the
+   board stops above them, and the words card at its foot is never under them
+   (the first export's phone picture had the step's words behind the tab bar).
+   The safe area is in that room already, so the card does not add it again.
+   On the website both stay unset: the board is the whole screen under the bar. */
+html.is-native [data-journey] {
+ --board-foot: calc(var(--tab-bar-h) + var(--inset-bottom) + var(--now-playing-h));
+ --board-card-inset: 0px;
 }
 /* The actual app-shell padding only applies inside the native shell.
    It makes room for the mini player too (--now-playing-h, 0 when none is
@@ -692,6 +706,52 @@ html.is-native .below-topbar {
  }
 }
 
+/* ── The Bible's first-time words (2.1) ──
+   His yes of 2026-12-14 to the minimalist batch, 8: a book's "Before you
+   read" at the head of its first chapter, and the line that says the red
+   verse numbers open the Fathers, the first time alone. lib/bible/firstTime.ts
+   marks <html> before the page paints with what this device has seen
+   (BIBLE_PREPAINT, and BibleFirstTime on a page change), so they are never
+   drawn and then taken away. The element names lift these over the apps'
+   own `native-md-block`. */
+html[data-bible-intro-seen] details[data-before-you-read],
+html[data-bible-hint-seen] p[data-bible-hint] {
+ display: none;
+}
+
+/* ── One bar on a phone's browser, the tabs too (2.1) ──
+   His yes of 2026-12-14 to the minimalist batch, 2: "drop the second header
+   row with Plus/search/bell". On a phone's browser the tabs (Prayers, the
+   Bible, Discover, You, Reading) drew their own bar, the title with the
+   section's "i", Plus, search and the bell, under the website's header: two
+   bars. The website's header is the one bar now: the "i", search and, for a
+   reader signed in, the bell stand in it beside the menu, Plus in the menu
+   (components/nav/AppNav.tsx, data-appnav-phone). The tab's own bar keeps
+   its name for a screen reader, the page's one h1, and draws nothing; its
+   buttons are not drawn at all, so a keyboard never lands on one unseen. The
+   pictures that ran up under it (Prayers' Pantocrator, You's Ladder) start
+   under the header. The apps keep the tab's bar, their one bar. */
+@media (max-width: 767.98px) {
+ html:not(.is-native) [data-tab-topbar] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+ }
+ html:not(.is-native) [data-tab-topbar] :is(button, a, [data-tab-actions]) {
+  display: none;
+ }
+ html:not(.is-native) .you-hero,
+ html:not(.is-native) .prayers-hero {
+  --hero-top: 0px;
+ }
+}
+
 /* ── A page bar over a picture (1.7) ──
    A saint's page on a phone (the owner's note 19 of 2026-10-16, and the iOS
    artist page he pointed at): the saint's icon fills the top of the screen,
@@ -870,15 +930,45 @@ html.is-native .below-topbar {
 [data-mobile-topbar][data-revealed] [data-topbar-title][data-reveal] {
  opacity: 1;
 }
-:where([data-motion="full"]) [data-mobile-topbar][data-overlay],
 :where([data-motion="full"]) [data-mobile-topbar] [data-topbar-title][data-reveal] {
- transition-property: opacity, background-color, border-color;
- transition-duration: 200ms;
- transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+ transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-:where([data-motion="full"]) [data-mobile-topbar][data-overlay] :is(a, button) {
- transition-property: background-color, color, border-color;
- transition-duration: 200ms;
+
+/* A bar over a picture fades to solid and back (his note 51, 2026-12-25, on build 118: "I want this top bar to fade
+   in rather than instantly show"): a page's bar (above) and the tab bar ("The bar over the picture", below), its
+   ground, its line, its plates and its name's halo as one, on the house curve. It was 200ms, and in the apps none of
+   it was seen: the rule that rolls a bar aside on a long page (body[data-bars-screen], below) named the clip alone,
+   and a transition replaces whatever stood before it. So the turn has a name, --bar-turn, and every rule that sets a
+   transition on one of these bars carries it on (lib/ui/__tests__/barFade.test.ts holds them to it).
+
+   320ms, chosen from films of 200 and 320 on Prayers and on a saint's page: at 200 most of the change is over within
+   two frames of a phone and still reads as a switch. */
+:root {
+ --bar-fade: var(--duration-base);
+}
+:where([data-motion="full"]) :is([data-tab-topbar], [data-mobile-topbar][data-overlay]) {
+ --bar-turn: background-color var(--bar-fade) var(--ease-house), border-color var(--bar-fade) var(--ease-house);
+ transition: var(--bar-turn);
+}
+/* The blur behind a page's solid bar comes once the ground is whole, and goes before the ground does: a blur over a
+   moving picture is drawn again on every frame. */
+:where([data-motion="full"]) [data-mobile-topbar][data-overlay][data-solid] {
+ --bar-turn: background-color var(--bar-fade) var(--ease-house), border-color var(--bar-fade) var(--ease-house),
+  -webkit-backdrop-filter 0s linear var(--bar-fade), backdrop-filter 0s linear var(--bar-fade);
+}
+:where([data-motion="full"]) [data-tab-topbar] h1 {
+ transition: text-shadow var(--bar-fade) var(--ease-house);
+}
+/* What stands on a plate. A press still springs as .tap-press says: this weighs more than its rest and less than its
+   press. The chant's button comes and goes by a list of its own (.chant-in-bar), which carries the same turn. */
+:where([data-motion="full"] [data-tab-topbar]) [data-tab-actions] > button,
+:where([data-motion="full"] [data-tab-topbar]) span:is([data-pill-plate], .premium-pill),
+:where([data-motion="full"] [data-mobile-topbar][data-overlay]) :is(a, button):not(.chant-in-bar) {
+ transition:
+  transform 220ms var(--ease-house),
+  color var(--bar-fade) var(--ease-house),
+  background-color var(--bar-fade) var(--ease-house),
+  border-color var(--bar-fade) var(--ease-house);
 }
 
 /* ── The page: the Bible reader with no bar (1.8) ──
@@ -1078,8 +1168,11 @@ body[data-bars-screen] [data-tab-bar] {
   transform var(--reader-back-duration) var(--ease-house),
   visibility 0s;
 }
-body[data-bars-screen] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates])) {
- transition: clip-path var(--reader-back-duration) var(--ease-house);
+/* Its shape is said at rest too: no browser moves between no clip and one, so until his note 51 was looked into the
+   bar went at once. At rest the clip lets half a rem out at the foot, for the keyboard's ring and Linen's stitches. */
+body[data-bars-screen] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates]), [data-back-bar]) {
+ clip-path: inset(0 0 -0.5rem 0);
+ transition: clip-path var(--reader-back-duration) var(--ease-house), var(--bar-turn, background-color 0s);
 }
 body[data-bars-screen][data-bars-away] [data-tab-bar] {
  opacity: 0;
@@ -1092,9 +1185,11 @@ body[data-bars-screen][data-bars-away] [data-tab-bar] {
   transform var(--reader-away-duration) var(--reader-away-ease),
   visibility 0s linear var(--reader-away-duration);
 }
-body[data-bars-screen][data-bars-away] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates])) {
+/* A page with a row of its own pinned under the bar keeps the bar (data-bars-away="foot", lib/ui/scrollAway.ts):
+   without it the row hung in the air, the page passing above it. */
+body[data-bars-screen][data-bars-away="all"] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates]), [data-back-bar]) {
  clip-path: inset(0 0 calc(100% - var(--inset-top)) 0);
- transition: clip-path var(--reader-away-duration) var(--reader-away-ease);
+ transition: clip-path var(--reader-away-duration) var(--reader-away-ease), var(--bar-turn, background-color 0s);
 }
 /* A bar the keyboard is in stays in sight. */
 body[data-bars-screen][data-bars-away] [data-tab-bar]:has(:focus-visible) {
@@ -1103,8 +1198,37 @@ body[data-bars-screen][data-bars-away] [data-tab-bar]:has(:focus-visible) {
  transform: none;
  pointer-events: auto;
 }
-body[data-bars-screen][data-bars-away] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates])):has(:focus-visible) {
- clip-path: none;
+body[data-bars-screen][data-bars-away] :is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates]), [data-back-bar]):has(:focus-visible) {
+ clip-path: inset(0 0 -0.5rem 0);
+}
+/* What stands on the tab bar goes down to the foot with it and comes back up with it (his note 52, 2026-12-25, on
+   build 118: "the saved at the bottom is just floating"): the mini player, the day's readings, a toast, the
+   journal's button and the profile's save strip (.now-playing-lift), a chant's player, a letter's field, Theology's
+   search, and what says so of itself (.on-tab-bar). They stayed where the bar had been, the page passing under
+   them. All go by one length, so two that stand one over the other keep their distance, and by `translate`, since
+   several hold a transform of their own. A fade of their own, for a sheet, rides on the same list. */
+body[data-bars-screen] :is(.now-playing-lift, .chant-dock, .shop-composer, .theology-search-pill, .on-tab-bar) {
+ transition:
+  translate var(--reader-back-duration) var(--ease-house),
+  opacity var(--duration-fast) var(--ease-house);
+}
+body[data-bars-screen][data-bars-away] :is(.now-playing-lift, .chant-dock, .shop-composer, .theology-search-pill, .on-tab-bar) {
+ transition:
+  translate var(--reader-away-duration) var(--reader-away-ease),
+  opacity var(--duration-fast) var(--ease-house);
+}
+html.is-native:not(.reader-focus) body[data-bars-screen][data-bars-away] :is(.now-playing-lift, .chant-dock, .shop-composer, .theology-search-pill, .on-tab-bar) {
+ translate: 0 calc(var(--tab-bar-h) - 0.375rem);
+}
+/* The shop's buy bar stands at the foot on a phone alone, and in the page itself on a tablet. */
+@media (min-width: 768px) {
+ html.is-native:not(.reader-focus) body[data-bars-screen][data-bars-away] .on-tab-bar.on-tab-bar-phone {
+  translate: none;
+ }
+}
+:where([data-motion="reduce"]) body[data-bars-screen] :is(.now-playing-lift, .chant-dock, .shop-composer, .theology-search-pill, .on-tab-bar),
+:where([data-motion="reduce"]) body[data-bars-screen][data-bars-away] :is(.now-playing-lift, .chant-dock, .shop-composer, .theology-search-pill, .on-tab-bar) {
+ transition: none;
 }
 
 /* What stands behind a sheet goes with it (build 89 note 16, his words: "make
@@ -1647,6 +1771,26 @@ html.foot-handover::view-transition-old(foot-player) {
  }
 }
 
+/* Bones that wait a beat before they are drawn (Gate 2.1-2). With no signal a
+   read fails at once, and the shop's home drew Shop by saint's and New in's
+   bones for two frames before "We couldn't reach the shop" took their place,
+   with motion reduced (the walk's Explore, 4 taps of 9; with motion on the
+   switch's own fade covered them). Hidden in their place for their first
+   150ms, so an answer that comes at once, yes or no, is the first thing drawn
+   there, and a read that takes longer shows them as before, inside the fifth
+   of a second a screen may stand without them. Not motion: reduced motion
+   keeps it. The beat ends on the bones' own visibility, so a bar that hides
+   its contents (lib/ui/__tests__/rootFlagRestyle.test.ts) still hides them.
+   lib/shop/__tests__/bonesBeat.test.ts holds it. */
+.bones-beat {
+ animation: bones-beat 0s linear 150ms both;
+}
+@keyframes bones-beat {
+ from {
+  visibility: hidden;
+ }
+}
+
 /* The fade the pill floats on, as drawn: the words go quiet under it, down
    to the tab bar. The page's own ground, so every palette has it. */
 /* The fade a reader's pill floats on (the Bible's chapter pill, the dock
@@ -1669,8 +1813,8 @@ html.foot-handover::view-transition-old(foot-player) {
     48 to 52px at once as a chapter arrived with its line open (Gate 2.0,
     2026-11-13, the span under the pill). The same look at rest, open or
     closed. */
- height: calc(146px + 4.125rem + var(--pill-lift, 12px));
- transform: translateY(calc(4.125rem - 18px));
+ height: calc(149px + 4.125rem + var(--pill-lift, 12px));
+ transform: translateY(calc(4.125rem - 15px));
  background: linear-gradient(to bottom, transparent, var(--color-night) 127px);
 }
 /* The running line over the pill ("v 7 of 38 · 3 min left", "Hymn I of 19 ·
@@ -1679,8 +1823,8 @@ html.foot-handover::view-transition-old(foot-player) {
    stands, and a verse showed on either side of its words. While the line is
    open the fade is solid up to its top with 4px to spare, and the words above
    it go quiet over the same 127px as before. The open line and the pill under
-   it: 11px at 1.35 and 0.25rem of padding, the 0.375rem gap, the pill's
-   3.5rem. A look with a picture at its foot lifts the foot instead
+   it: 13px at 1.35 (the 13px floor of 2.1, the fifty, 4) and 0.25rem of
+   padding, the 0.375rem gap, the pill's 3.5rem. A look with a picture at its foot lifts the foot instead
    (--foot-raise, below). lib/bible/__tests__/runningLineGround.test.ts holds
    the sum; scripts measure it on the export. */
 [data-screen-edge="bottom"]:has(> [data-running-line][data-open]) > .pill-fade {
@@ -1708,9 +1852,9 @@ html[data-reading-mode="parchment"] .reader-lit {
 
 /* The chapter opens like a book (ChapterScreen, ChapterReader): the book's
    name rises into place, its chapter comes in under it, the short rule draws
-   out from its middle, and the first lines arrive one after another. It
-   waits for the route's own fade, as the cascade does, so the two do not
-   multiply into one soft mush. A few pixels of rise on the name alone, which
+   out from its middle, and the first lines arrive one after another. Not as a
+   page opens, since 2.1: a page arrives whole (below), and this plays where
+   words come in on a screen that is already there. A few pixels of rise on the name alone, which
    holds only text; the rule only scales; everything else only fades. Each
    fills backwards, so nothing keeps a transform or a stacking context once
    it has arrived (the verse tools and the Fathers' sheet open from inside
@@ -1753,30 +1897,6 @@ html[data-reading-mode="parchment"] .reader-lit {
 .page-open-words > :nth-child(6) { --line: 5; }
 .page-open-words > :nth-child(7) { --line: 6; }
 .page-open-words > :nth-child(8) { --line: 7; }
-.route-fade :is(.page-open-title, .page-open-sub, .page-open-rule, .page-open-after, .page-open-words) {
- --page-open-start: var(--duration-route-enter);
-}
-/* No fade to wait for in a page that arrived in a transition: the cascade's
-   reason, below at `.route-fade[data-carried] .cascade > *`. */
-.route-fade[data-carried] :is(.page-open-title, .page-open-sub, .page-open-rule, .page-open-after, .page-open-words) {
- --page-open-start: 0ms;
-}
-/* Nor do its words keep their place behind its head there. The page being
-   left is gone in the transition's first 50ms, and the words waiting their
-   220 and 240ms behind the head left the page empty, its rising name aside,
-   for up to a quarter of a second: John 1 to John 2 from the pill, 14 frames
-   over 229 to 249ms, on the export before the ready-ahead and after it (the
-   motion walk, Updates 69, 2026-11-14). As behind an outline that is going
-   (`.route-fade[data-after-outline]`, below), the words come in as the page
-   arrives, the first eight lines one after another, and the head still rises
-   in its own time. Where the wrapper still fades (a phone with no View
-   Transitions) they keep their place behind the head. */
-.route-fade[data-carried] .page-open-after {
- animation-delay: 0ms;
-}
-.route-fade[data-carried] .page-open-words > :nth-child(-n + 8) {
- animation-delay: calc(var(--line, 0) * var(--stagger-step-tight));
-}
 /* A set known by heart (2.0, components/today/RememberCard.tsx): the chapter's opening, in the
    card. The set's name rises a few pixels into place, a short rule draws out from its middle, and
    the line fades in under it, each a step after the one before. No light moves and nothing
@@ -1825,14 +1945,6 @@ html[data-reading-mode="parchment"] .reader-lit {
 .saint-head-in {
  animation: cascade-in var(--duration-base) var(--ease-house) backwards;
  animation-delay: calc(var(--saint-head-start, 160ms) + var(--i, 0) * var(--stagger-step));
-}
-.route-fade .saint-head-in {
- --saint-head-start: var(--duration-route-enter);
-}
-/* The same: in a page that arrived in a transition there is no fade to wait
-   for (the cascade's reason, at `.route-fade[data-carried] .cascade > *`). */
-.route-fade[data-carried] .saint-head-in {
- --saint-head-start: 0ms;
 }
 :where([data-motion="reduce"]) .saint-icon-in,
 :where([data-motion="reduce"]) .saint-head-in {
@@ -2442,7 +2554,8 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
    over); its graphite, held or quiet, stands on the plate (data-pill-plate,
    MobilePremiumButton). The bar's name wears the close halo while the bar is
    clear (Gate 2.1-1, finding 2: "Prayers" read 4.33:1 on Candlelight over
-   the Pantocrator's halo, and the bare quiet pill 3.56:1).
+   the Pantocrator's halo, and the bare quiet pill 3.56:1). It turns as a
+   page's bar does ("A bar over a picture fades", above).
    On the web the bar is not pinned, so it is lifted to stand over the
    picture it covers. Phones only. Prayers' Pantocrator and, from note 71,
    You's Ladder. */
@@ -2451,10 +2564,6 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] {
   background-color: transparent;
   border-bottom-color: transparent;
- }
- html:not(.is-native):has(.you-hero) [data-tab-topbar],
- html:not(.is-native):has(.prayers-hero) [data-tab-topbar] {
-  position: relative;
  }
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button,
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
@@ -2486,11 +2595,6 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
    0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent),
    0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
  }
-}
-:where([data-motion="full"]) [data-tab-topbar] {
- transition-property: background-color, border-color;
- transition-duration: 200ms;
- transition-timing-function: var(--ease-house);
 }
 
 /* The picture and the verse fade in as Prayers opens, the picture slowly and
@@ -3032,12 +3136,21 @@ html[data-reading-mode="parchment"] .tile-shade {
  background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--color-night) 70%, transparent) 62%, color-mix(in srgb, var(--color-night) 92%, transparent) 100%);
 }
 /* The prayer rope's hand light (components/prayers/PrayerRope.tsx; his yes of 2026-12-19, "beautiful"): the lit turn
-   of the rope shows only in a soft band on the hand's line, level with the count (--hand-y, measured by the screen;
-   the middle until it is), so a knot catches the light as it slides in and leaves it in shade. A soft pool, never
+   of the rope shows only in a soft band on the hand's line, level with the count, so a knot catches the light as it
+   slides in and leaves it in shade. The band is the box itself, 128px above the line and as much below it
+   (HAND_LIGHT_PX; the screen stands it there): the lit rope is drawn no larger than its light. A soft pool, never
    rays (CLAUDE.md, "No light rays"). */
 .rope-hand-light {
- -webkit-mask-image: linear-gradient(180deg, transparent calc(var(--hand-y, 50%) - 128px), rgb(0 0 0 / 0.15) calc(var(--hand-y, 50%) - 104px), rgb(0 0 0 / 0.5) calc(var(--hand-y, 50%) - 80px), rgb(0 0 0 / 0.85) calc(var(--hand-y, 50%) - 60px), #000 calc(var(--hand-y, 50%) - 40px), #000 calc(var(--hand-y, 50%) + 40px), rgb(0 0 0 / 0.85) calc(var(--hand-y, 50%) + 60px), rgb(0 0 0 / 0.5) calc(var(--hand-y, 50%) + 80px), rgb(0 0 0 / 0.15) calc(var(--hand-y, 50%) + 104px), transparent calc(var(--hand-y, 50%) + 128px));
- mask-image: linear-gradient(180deg, transparent calc(var(--hand-y, 50%) - 128px), rgb(0 0 0 / 0.15) calc(var(--hand-y, 50%) - 104px), rgb(0 0 0 / 0.5) calc(var(--hand-y, 50%) - 80px), rgb(0 0 0 / 0.85) calc(var(--hand-y, 50%) - 60px), #000 calc(var(--hand-y, 50%) - 40px), #000 calc(var(--hand-y, 50%) + 40px), rgb(0 0 0 / 0.85) calc(var(--hand-y, 50%) + 60px), rgb(0 0 0 / 0.5) calc(var(--hand-y, 50%) + 80px), rgb(0 0 0 / 0.15) calc(var(--hand-y, 50%) + 104px), transparent calc(var(--hand-y, 50%) + 128px));
+ -webkit-mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.15) 24px, rgb(0 0 0 / 0.5) 48px, rgb(0 0 0 / 0.85) 68px, #000 88px, #000 168px, rgb(0 0 0 / 0.85) 188px, rgb(0 0 0 / 0.5) 208px, rgb(0 0 0 / 0.15) 232px, transparent 256px);
+ mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.15) 24px, rgb(0 0 0 / 0.5) 48px, rgb(0 0 0 / 0.85) 68px, #000 88px, #000 168px, rgb(0 0 0 / 0.85) 188px, rgb(0 0 0 / 0.5) 208px, rgb(0 0 0 / 0.15) 232px, transparent 256px);
+}
+/* A tile whose picture is pale where a two-line name stands starts its shade higher (lib/prayers/iconCrops.ts,
+   deepShade). "Learn to pray" breaks onto two lines on a 360 to 390px phone, and its first line stood on the three
+   Hierarchs' white omophoria at 2.19:1 on Candlelight (Gate 2.1-3, finding B); with this it reads 4.08:1 there at
+   360px and 6.26:1 at 390. Parchment keeps its own wash, which already held it (4.43:1). */
+.tile-shade-deep,
+html[data-reading-mode="candlelight"] .tile-shade-deep {
+ background: linear-gradient(180deg, transparent 14%, color-mix(in srgb, var(--color-night) 46%, transparent) 44%, color-mix(in srgb, var(--color-night) 86%, transparent) 100%);
 }
 .tile-name {
  text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
@@ -3209,6 +3322,13 @@ html.has-cart-fab .back-to-top {
  font-size: 16px;
  }
 }
+/* A text box's drag corner is a computer's: a finger reads a long text by scrolling the box (seen in the picture of
+   his note 52, on About me). */
+@media (pointer: coarse) {
+ textarea {
+  resize: none;
+ }
+}
 
 /* Nothing on a phone is wider than the phone.
    When one box anywhere reaches past the right edge, a phone does not clip
@@ -3274,7 +3394,7 @@ html.is-native body {
 
  /* Short-viewport safety: shrink display headings so content always fits. */
  @media (min-width: 768px) and (max-height: 720px) {
- main > section h1 {
+ main > section :is(h1, [data-hero-heading]) {
  font-size: 40px !important;
  line-height: 1.05 !important;
  }
@@ -3284,7 +3404,7 @@ html.is-native body {
  }
  }
  @media (min-width: 768px) and (max-height: 600px) {
- main > section h1 {
+ main > section :is(h1, [data-hero-heading]) {
  font-size: 32px !important;
  }
  main > section h2 {
@@ -3985,10 +4105,13 @@ h6 {
  font-weight: 700;
 }
 
-/* The phone's tab bar names its screen in the app's sans (2.1, redrawn with the
-   computer's bar: docs/plans/v2.1/topbar-revamp/). Unlayered and more specific
-   than the rule above, which a `font-sans` utility cannot beat. */
-[data-tab-topbar] h1 {
+/* The phone's top bar names its page in the app's sans, a tab's (2.1, redrawn
+   with the computer's bar: docs/plans/v2.1/topbar-revamp/) and a page's under
+   it, where that name is the page's own heading (the prayer rope, Settings,
+   the Calendar, the reading room). Unlayered and more specific than the rule
+   above, which a `font-sans` utility cannot beat. */
+[data-tab-topbar] h1,
+[data-mobile-topbar] h1 {
  font-family: var(--font-sans);
  font-weight: 600;
 }
@@ -4023,6 +4146,15 @@ html[data-holds-plus] [data-plus-pill] {
  outline: 2px solid rgba(255, 255, 255, 0.7);
  outline: 2px solid color-mix(in srgb, var(--color-paper) 70%, transparent);
  outline-offset: 2px;
+}
+
+/* A heading given the focus by a script is the place the reader has come to,
+   not a thing to press: Tab never stops on it (tabindex -1), and it draws no
+   ring. With Space going from prayer to prayer (2.1, note 2) a white box
+   stood round each prayer's name; the focus:outline-none written on it lost
+   to the rule above, which stands in no layer. */
+:is(h1, h2, h3, h4)[tabindex="-1"]:focus-visible {
+ outline: none;
 }
 
 /* Never after a mouse click or a tap. :focus-visible alone was not enough:
@@ -4890,57 +5022,28 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
  transform: none;
 }
 
-/* "New" badge glow: a soft, breathing gold halo that draws the eye to an
-   unread release note, like a notification dot. Used by the badge in
-   components/marketing/WhatsNewChip.tsx; it is only rendered while the
-   current version is unseen, so the glow stops once the user opens it. */
-@keyframes new-glow {
- 0%,
- 100% {
- box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
- }
- 50% {
- box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.55);
- }
-}
-.new-glow {
- animation: new-glow 2s ease-in-out infinite;
-}
-:where([data-motion="reduce"]) .new-glow {
- animation: none;
-}
+/* ── What's New: the tour (1.8; drawn again for 2.1) ─────────────────────
+   A reader who has updated is shown what the release brings (the owner's
+   note 49 of build 80): See what's new and Skip, then each new thing on its
+   own page in turn, with Skip, where the tour stands, Back and Next.
 
-/* ── What's New: the tour (1.8) ──────────────────────────────────────────
-   The owner's note 49 of build 80: a reader who has updated is shown what
-   the release brings, See what's new and Skip, and a guided tour that lights
-   each new thing on its own screen in turn, with Next, Back, where it stands
-   and Skip at every step (components/whats-new/tour/).
-
-   Its look is his pick B of sheet r3-14, "The story of 1.8" (2026-10-31: "the
-   story of 1.8 B."): the title page on the intro's own night, the cross with
-   the horizon under it and the release written in beneath them; a page of
-   the story for each new thing, the screen quiet, dark and low (grey until
-   build 108 note 5, below), the new thing alone in its full light with a
-   bloom of white behind it, and at the foot
-   a line of the story in Lora with the pages as a strip, Skip, Back and Next;
-   the close on the night again. TourLook.tsx draws these classes from what
-   it is handed and decides nothing. Where the lit thing stands, the engine
-   writes on .tour-root (--tour-x, --tour-y, --tour-w, --tour-h, and
-   --tour-open, 0 for the light gone out and 1 for it up) on every frame of a
-   move, and these rules draw the quiet, the bloom and the taps around it from
-   them.
-
-   On the page's tokens, so every palette carries it; the title page and the
-   close are the night on every palette, as the intro is (dark-island). On
-   Parchment the bloom is ink, and nothing glows. Each animation has its
-   escape under data-motion="reduce" at the end of the block: the title page
-   stands finished, as the intro does with motion off, and the pages change in
-   place with the quiet and the light already there. */
+   Drawn again at his word of 2026-12-26 ("i dont like the shadow system on
+   the right. how about a different approach and usually that highlighting
+   system like that with the shadows is low quality"): the page stands as it
+   is, nothing darkened and nothing lit, and the new thing wears the Herald's
+   red outline. One bar at the foot, in the tab bar's place and form. All in
+   the app's sans, on the page's tokens; nothing glows. TourLook.tsx draws
+   these classes from what it is handed and decides nothing; where the outline
+   stands, the engine writes on .tour-root (--tour-x, --tour-y, --tour-w,
+   --tour-h, --tour-r), once, when the page has gone still. The look before it
+   stands in docs/plans/v2.1/herald.md. Each movement has its escape under
+   data-motion="reduce" at the end of the block. */
 .tour-root {
  position: fixed;
  inset: 0;
  z-index: 90;
  pointer-events: none;
+ font-family: var(--font-sans);
 }
 /* The title page continues the apps' intro, so it stands over the intro's
    cover (z 200, components/native/LaunchFrame.tsx) until the cover is gone
@@ -4948,21 +5051,20 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
 .tour-root[data-tour-root="offer"] {
  z-index: 210;
 }
-/* While a stop is shown the page has room after its end, the height of the
-   story's foot, so the last thing on a page can rise above the words
-   (lib/whatsNew/tourDom.ts, planStop). */
-html[data-tour-room] {
- padding-bottom: var(--tour-room, 0px);
-}
 
-/* ── The night: the title page and the close ── */
+/* ── The title page ── */
 .tour-night {
+ --tour-cross-top: calc(var(--inset-top, env(safe-area-inset-top, 0px)) + clamp(36px, 11.25vh, 120px));
+ --tour-words-at: 420ms;
  position: absolute;
  inset: 0;
  overflow: hidden;
  pointer-events: auto;
  color: var(--color-paper);
  background: var(--color-night);
+}
+.tour-night[data-entrance="intro"] {
+ --tour-words-at: 300ms;
 }
 .tour-night-sky {
  position: absolute;
@@ -4981,10 +5083,7 @@ html[data-tour-room] {
  top: 71%;
 }
 /* The intro's cross, standing higher so the release can write itself in
-   under it, with the light it took in the intro. */
-.tour-night {
- --tour-cross-top: calc(var(--inset-top, env(safe-area-inset-top, 0px)) + clamp(36px, 11.25vh, 120px));
-}
+   under it. */
 .tour-cross {
  position: absolute;
  left: 50%;
@@ -4993,7 +5092,6 @@ html[data-tour-room] {
  width: auto;
  max-width: none;
  translate: -50% 0;
- filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.7)) drop-shadow(0 0 26px rgb(255 255 255 / 0.25));
 }
 .tour-night-words {
  position: absolute;
@@ -5005,52 +5103,35 @@ html[data-tour-room] {
  padding: calc(var(--tour-cross-top) + 78px) 30px calc(var(--inset-bottom, env(safe-area-inset-bottom, 0px)) + 18px);
  text-align: center;
 }
-.tour-night[data-night="close"] .tour-night-words {
- padding-top: calc(var(--tour-cross-top) + 90px);
-}
 /* The small line (rule 3 of the fifteen screens, 1.9): sentence case, never
    capitals spaced out. */
 .tour-brand {
- font-family: var(--font-sans);
  font-size: var(--text-caption);
  font-weight: 600;
- color: color-mix(in srgb, var(--color-paper) 62%, transparent);
+ color: color-mix(in srgb, var(--color-paper) 70%, transparent);
 }
-.tour-version {
- margin-top: 2px;
- font-family: var(--font-heading);
- font-size: 66px;
- font-weight: 700;
- line-height: 78px;
- letter-spacing: -0.02em;
- font-variant-numeric: lining-nums;
- color: var(--color-paper);
- text-shadow: 0 0 22px rgb(255 255 255 / 0.35), 0 0 2px rgb(255 255 255 / 0.6);
-}
-.tour-release {
- margin-top: 8px;
- max-width: 340px;
- font-family: var(--font-heading);
- font-size: 20px;
- font-weight: 600;
- line-height: 27px;
- text-wrap: balance;
- color: color-mix(in srgb, var(--color-paper) 94%, transparent);
-}
-/* 2.0's "welcome" look (his word and his yes of 2026-12-05): the reader greeted large where the
-   number stood, under Purify and the number small. A long name breaks rather than leaves the page. */
+/* The reader greeted large, under Purify and the number small (his word and
+   his yes of 2026-12-05). A long name breaks rather than leaves the page. */
 .tour-greeting {
  margin-top: 6px;
  max-width: 330px;
- font-family: var(--font-heading);
- font-size: 34px;
+ font-family: var(--font-sans);
+ font-size: 32px;
  font-weight: 700;
- line-height: 40px;
+ line-height: 39px;
  letter-spacing: -0.02em;
  text-wrap: balance;
  overflow-wrap: anywhere;
  color: var(--color-paper);
- text-shadow: 0 0 22px rgb(255 255 255 / 0.25);
+}
+.tour-release {
+ margin-top: 10px;
+ max-width: 320px;
+ font-size: 17px;
+ font-weight: 500;
+ line-height: 25px;
+ text-wrap: balance;
+ color: color-mix(in srgb, var(--color-paper) 88%, transparent);
 }
 /* Three of what is new: quiet rows, a short rule between them. Never pills. */
 .tour-highlights {
@@ -5058,8 +5139,8 @@ html[data-tour-room] {
  max-width: 300px;
 }
 .tour-highlight {
- font-size: 13.5px;
- line-height: 19px;
+ font-size: 14px;
+ line-height: 20px;
  color: color-mix(in srgb, var(--color-paper) 70%, transparent);
 }
 .tour-highlight + .tour-highlight::before {
@@ -5067,7 +5148,7 @@ html[data-tour-room] {
  display: block;
  width: 18px;
  height: 1px;
- margin: 8px auto;
+ margin: 9px auto;
  background: color-mix(in srgb, var(--color-paper) 25%, transparent);
 }
 .tour-night-actions {
@@ -5078,83 +5159,24 @@ html[data-tour-room] {
  max-width: 340px;
  gap: 6px;
 }
-.tour-close-title {
- font-family: var(--font-heading);
- font-size: 30px;
- font-weight: 700;
- line-height: 38px;
- color: var(--color-paper);
- text-shadow: 0 0 18px rgb(255 255 255 / 0.25);
-}
-.tour-close-line {
- margin-top: 18px;
- max-width: 300px;
- font-family: var(--font-serif);
- font-size: 18px;
- line-height: 26px;
- text-wrap: balance;
- color: color-mix(in srgb, var(--color-paper) 88%, transparent);
-}
-.tour-bell {
- display: inline-grid;
- vertical-align: -3px;
- margin: 0 2px;
- color: var(--color-paper);
- filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.6));
-}
-.tour-signature {
- margin-top: 70px;
- font-family: var(--font-serif);
- font-size: 15px;
- font-style: italic;
- line-height: 22px;
- color: color-mix(in srgb, var(--color-paper) 60%, transparent);
-}
-
-/* The night's own entrance, on the website and wherever no intro came before
-   it: the night comes, the stars come out, the horizon rises under the cross
-   as the cross takes the light (the intro's own lines), and the release
-   writes itself in. */
+/* Its own entrance, on the website and wherever no intro came before it. */
 .tour-night[data-entrance="own"] {
  animation: tour-fade-in 320ms linear backwards;
 }
-.tour-night[data-night="title"][data-entrance="own"] .tour-stars > i {
- animation: tour-fade-in 840ms ease-out backwards;
- animation-delay: var(--star-at);
-}
-.tour-night[data-night="title"][data-entrance="own"] .tour-horizon {
- animation: tour-horizon-rise 1560ms var(--ease-house) backwards;
-}
-.tour-night[data-night="title"][data-entrance="own"] .tour-horizon-level {
- animation: tour-horizon-level 1520ms ease-out 280ms backwards;
-}
 .tour-night[data-entrance="own"] .tour-cross {
- animation:
-  tour-fade-in 420ms var(--ease-house) 120ms backwards,
-  tour-cross-lit 1200ms ease-out 600ms backwards;
+ animation: tour-fade-in 420ms var(--ease-house) 120ms backwards;
 }
-/* Over the intro: the night, the stars and the horizon are already there, and
-   the cross moves up from where the intro left it, at the middle of the
-   screen and as tall as the phone's logo draws it (LAUNCH_CROSS_PX). */
+/* Over the intro: the cross moves up from where the intro left it, at the
+   middle of the screen and as tall as the phone's logo draws it
+   (LAUNCH_CROSS_PX), and gives back the light it took there; the intro's
+   stars and horizon fade as it rises, so nothing is cut. */
 .tour-night[data-entrance="intro"] .tour-cross {
  animation: tour-cross-up 760ms var(--ease-house) backwards;
 }
-/* Plain dark (2.0's "welcome" look; his yes of 2026-12-05: the night goes). Over the intro, its
-   stars and horizon, already on the screen, fade as the cross rises, so nothing is cut; on its own
-   entrance they are not drawn (TourLook.tsx, Night). */
-.tour-night[data-ground="plain"][data-entrance="intro"] :is(.tour-stars, .tour-horizon) {
+.tour-night[data-entrance="intro"] :is(.tour-stars, .tour-horizon) {
  animation: tour-fade-out 700ms var(--ease-house) forwards;
 }
 /* The words: each rises in after the one before it (--at, its place). */
-.tour-night {
- --tour-words-at: 1300ms;
-}
-.tour-night[data-entrance="intro"] {
- --tour-words-at: 300ms;
-}
-.tour-night[data-night="close"] {
- --tour-words-at: 420ms;
-}
 .tour-night-words > *,
 .tour-highlight {
  animation: tour-rise 480ms var(--ease-house) backwards;
@@ -5163,15 +5185,14 @@ html[data-tour-room] {
 .tour-highlights {
  animation: none;
 }
-/* The night lifts away as the intro does, its words first: they rise away in
-   the first half of the lift, and the night fades after them over the page
-   that has come under it, so no word of the title page ever stands over the
-   page (build 108 note 5: filmed on the export, Welcome back and See what's
-   new stood over Today for a third of a second as the night went first).
-   Opacity and transform alone, on every screen: no blur, which is drawn again
-   over the whole screen on every frame it moves. */
+/* The title page goes as the intro does, its words first: they rise away at
+   the tap, and the ground fades after them over the page that has come under
+   it, so no word of it ever stands over the page (build 108 note 5). Opacity
+   and transform alone. */
 .tour-night[data-leaving] {
  pointer-events: none;
+}
+.tour-night[data-leaving="all"] {
  animation: tour-fade-out 600ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
 }
 .tour-night[data-leaving] > * {
@@ -5193,219 +5214,12 @@ html[data-tour-room] {
   transform: translateY(12px);
  }
 }
-@keyframes tour-horizon-rise {
- from {
-  transform: translateY(40vh);
- }
-}
-@keyframes tour-horizon-level {
- from {
-  opacity: 0.2;
- }
-}
-@keyframes tour-cross-lit {
- from {
-  filter: drop-shadow(0 0 0 rgb(255 255 255 / 0)) drop-shadow(0 0 0 rgb(255 255 255 / 0));
- }
-}
 @keyframes tour-cross-up {
  from {
   top: calc(50% - 40px);
   height: 80px;
+  filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.7)) drop-shadow(0 0 26px rgb(255 255 255 / 0.25));
  }
-}
-
-/* ── A page of the story ── */
-/* The quiet: the page dark and low, the lit thing clear in its own light.
-   One layer that darkens what is behind it, with a soft hole where the lit
-   thing is. It greyed the page, with a filter on what was behind it, until
-   that was found to be the tour's lag: such a layer is drawn again over the
-   whole screen on every frame the page or the light moves. On a computer at
-   his word of 2026-11-29 ("the take the tour system is laggy on pc"; through
-   the seven stops of 1.9 at 1402 by 886, 135 frames over 25ms with the grey,
-   47 with the dark), and on a phone at build 108's note 5 (his word of
-   2026-12-06: "the tour is buggy overrall and laggy"), where the Android web
-   view drops frames under such a filter as it does under the gift box's and
-   the verse card's (their own notes in this file). It comes and goes by its
-   own colour, never by the opacity of a box around it.
-   lib/whatsNew/__tests__/tourCalm.test.ts holds it. */
-.tour-hush {
- position: absolute;
- inset: 0;
- pointer-events: none;
-}
-.tour-hush-veil {
- --tour-cx: calc(var(--tour-x, 0px) + var(--tour-w, 0px) / 2);
- --tour-cy: calc(var(--tour-y, 0px) + var(--tour-h, 0px) / 2);
- --tour-rx: calc((var(--tour-w, 0px) / 2 + 16px) * var(--tour-open, 0) + 0.5px);
- --tour-ry: calc((var(--tour-h, 0px) / 2 + 16px) * var(--tour-open, 0) + 0.5px);
- position: absolute;
- inset: 0;
- background: rgb(0 0 0 / 0);
- -webkit-mask-image: radial-gradient(var(--tour-rx) var(--tour-ry) at var(--tour-cx) var(--tour-cy), transparent 58%, #000 100%);
- mask-image: radial-gradient(var(--tour-rx) var(--tour-ry) at var(--tour-cx) var(--tour-cy), transparent 58%, #000 100%);
-}
-/* It comes in as a page of the story is first shown, from See what's new or
-   from Take the tour alike, and goes at Skip (below). */
-.tour-hush[data-shown] .tour-hush-veil {
- background: rgb(0 0 0 / 0.6);
- animation: tour-hush-dark 560ms var(--ease-house) 200ms backwards;
-}
-@keyframes tour-hush-dark {
- from {
-  background-color: rgb(0 0 0 / 0);
- }
-}
-/* The bloom of white behind the lit thing. Plain white on the quiet, with no
-   blend mode: a blend mode here makes the tour's layer a group of its own,
-   and the quiet, inside that group, then has nothing behind it to grey
-   (seen on the export: the page stayed in full colour). */
-.tour-bloom {
- position: absolute;
- left: 0;
- top: 0;
- width: calc(var(--tour-w, 0px) + 90px);
- height: calc(var(--tour-h, 0px) + 90px);
- transform: translate(calc(var(--tour-x, 0px) - 45px), calc(var(--tour-y, 0px) - 45px));
- border-radius: 50%;
- opacity: var(--tour-open, 0);
- background: radial-gradient(closest-side, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.07) 55%, rgb(255 255 255 / 0));
-}
-/* The night between two pages of the story (build 108 note 5, his word of
-   2026-12-06: "the tour is buggy overrall and laggy"). Where a stop stands on
-   a page of its own, the light goes out and the screen goes to the night, the
-   page changes unseen under it, and the night lifts as the light comes up on
-   the new thing once the page has gone still (lib/whatsNew/tourDom.ts, DIP_MS
-   and DIP_LIFT_MS; the engine writes data-dip on the root). The browser's
-   picture of the page switch held the tour inside the page's: the quiet blinked
-   to the page's ground at every stop, and the tab bar stood over Skip, Back and
-   Next. Opacity alone, under the story's foot, which stays. */
-.tour-dip {
- position: absolute;
- inset: 0;
- pointer-events: none;
- background: var(--color-night);
- opacity: 0;
- transition: opacity 320ms var(--ease-house);
-}
-.tour-root[data-dip] .tour-dip {
- opacity: 1;
- transition-duration: 200ms;
-}
-/* What takes a tap round the lit thing and does nothing with it (TourLayer). */
-.tour-block {
- position: absolute;
- pointer-events: auto;
- touch-action: none;
-}
-
-/* The story's foot: the night rising from the screen's edge, the pages as a
-   strip, the line of the story, Skip, Back and Next. At the top instead over
-   a thing held low on the screen. */
-.tour-foot {
- position: absolute;
- inset-inline: 0;
- bottom: 0;
- pointer-events: none;
- padding: 64px 0 calc(var(--inset-bottom, env(safe-area-inset-bottom, 0px)) + 22px);
- background: linear-gradient(180deg, transparent 0, color-mix(in srgb, var(--color-night) 88%, transparent) 40px, color-mix(in srgb, var(--color-night) 98%, transparent) 64px, var(--color-night) 96px);
- animation: tour-fade-in 420ms var(--ease-house) 260ms backwards;
-}
-.tour-foot[data-place="top"] {
- top: 0;
- bottom: auto;
- padding: calc(var(--inset-top, env(safe-area-inset-top, 0px)) + 18px) 0 64px;
- background: linear-gradient(0deg, transparent 0, color-mix(in srgb, var(--color-night) 88%, transparent) 40px, color-mix(in srgb, var(--color-night) 98%, transparent) 64px, var(--color-night) 96px);
-}
-.tour-foot-body {
- max-width: 560px;
- margin: 0 auto;
- padding: 0 24px;
- pointer-events: auto;
-}
-.tour-strip {
- display: flex;
- gap: 5px;
- height: 3px;
-}
-.tour-strip > i {
- position: relative;
- flex: 1;
- overflow: hidden;
- border-radius: 2px;
- background: color-mix(in srgb, var(--color-paper) 16%, transparent);
-}
-.tour-strip > i::after {
- content: "";
- position: absolute;
- inset: 0;
- background: var(--color-paper);
- box-shadow: 0 0 8px rgb(255 255 255 / 0.7);
- transform: scaleX(0);
- transform-origin: 0 50%;
- transition: transform 380ms var(--ease-house) 200ms;
-}
-[dir="rtl"] .tour-strip > i::after {
- transform-origin: 100% 50%;
-}
-.tour-strip > i[data-on]::after {
- transform: scaleX(1);
-}
-.tour-page {
- margin-top: 15px;
- animation: tour-page-in 420ms var(--ease-house) 120ms backwards;
-}
-@keyframes tour-page-in {
- from {
-  opacity: 0;
-  transform: translateY(10px);
- }
-}
-.tour-foot-body[data-moving] .tour-page {
- opacity: 0.4;
- transition: opacity var(--duration-fast) var(--ease-house);
-}
-/* Where the page stands and its title, and Skip below: 70% of the ink, so they read at 4.5:1 or
-   more on every palette (52% and 64% fell to 3.1:1 on Light and 4.2:1 on Candlelight, found on
-   the 2.0 stills; lib/whatsNew/__tests__/tour20.test.ts measures them). */
-.tour-page-k {
- font-size: 12px;
- font-weight: 600;
- line-height: 16px;
- letter-spacing: 0.01em;
- font-variant-numeric: tabular-nums;
- color: color-mix(in srgb, var(--color-paper) 70%, transparent);
-}
-.tour-page-s {
- margin-top: 9px;
- font-family: var(--font-serif);
- font-size: 19px;
- line-height: 27px;
- text-wrap: pretty;
- color: color-mix(in srgb, var(--color-paper) 94%, transparent);
-}
-.tour-ctl {
- display: flex;
- align-items: center;
- justify-content: space-between;
- gap: 10px;
- margin-top: 18px;
- margin-inline-start: -8px;
-}
-.tour-ctl-way {
- display: flex;
- gap: 8px;
-}
-/* The tour leaving at Skip: the quiet, the bloom, the night between pages and the foot go together. */
-.tour-root[data-exiting] .tour-hush-veil {
- background: transparent;
- transition: background-color 240ms var(--ease-house);
-}
-.tour-root[data-exiting] .tour-bloom,
-.tour-root[data-exiting] .tour-dip,
-.tour-root[data-exiting] .tour-foot {
- opacity: 0;
- transition: opacity 240ms var(--ease-house);
 }
 @keyframes tour-lift-clear {
  to {
@@ -5414,9 +5228,98 @@ html[data-tour-room] {
  }
 }
 
-/* The buttons. The way on is the lit one: white with a soft white glow. */
-.tour-primary,
-.tour-secondary,
+/* ── A stop: the page as it is ── */
+/* The outline on the new thing: the line a new thing wears in its list
+   (.lib-new-edge), drawn over the page at the place measured on it. It fades
+   in once the page has gone still, and out as the tour moves on. */
+.tour-ring {
+ position: absolute;
+ left: 0;
+ top: 0;
+ width: var(--tour-w, 0px);
+ height: var(--tour-h, 0px);
+ transform: translate(var(--tour-x, 0px), var(--tour-y, 0px));
+ border-radius: var(--tour-r, 20px);
+ box-shadow: inset 0 0 0 1.5px var(--color-crimson);
+ opacity: 0;
+ transition: opacity 160ms var(--ease-house);
+}
+.tour-root[data-ring] .tour-ring {
+ opacity: 1;
+ transition-duration: var(--duration-base);
+}
+/* What takes a tap on the page and does nothing with it (TourLayer). */
+.tour-block {
+ position: absolute;
+ inset: 0;
+ pointer-events: auto;
+ touch-action: none;
+}
+/* The bar, where the tabs stand (components/nav/MobileTabBar.tsx), and as
+   tall. Pictured apart from the page in a page switch, as the tab bar is, so
+   it stands still while the page behind it changes (lib/ui/routeMotion.ts). */
+.tour-bar {
+ position: absolute;
+ inset-inline: 0;
+ bottom: 0;
+ padding-inline: 12px;
+ pointer-events: none;
+ view-transition-name: tour-bar;
+ animation: tour-fade-in var(--duration-fast) var(--ease-house) backwards;
+}
+.tour-bar-card {
+ display: grid;
+ min-height: 76px;
+ grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
+ column-gap: 6px;
+ align-items: center;
+ pointer-events: auto;
+}
+/* Its buttons give way at their sides, and only as far as the words need:
+   with their full sides, the bar's words in German, Greek, Georgian and
+   Indonesian are wider than it is at 360, and in twelve languages at 320. */
+.tour-bar-card .tour-next,
+.tour-bar-card .tour-quiet {
+ display: inline-grid;
+ grid-template-columns: minmax(4px, 14px) auto minmax(4px, 14px);
+ padding: 0;
+}
+.tour-bar-card .tour-next {
+ grid-template-columns: minmax(12px, 18px) auto minmax(12px, 18px);
+}
+.tour-bar-card button > span {
+ grid-area: 1 / 2;
+}
+@media (max-width: 340px) {
+ .tour-bar-card .tour-next,
+ .tour-bar-card .tour-quiet {
+  font-size: 14px;
+ }
+}
+.tour-count {
+ font-size: 13px;
+ font-weight: 500;
+ line-height: 18px;
+ white-space: nowrap;
+ font-variant-numeric: tabular-nums;
+ color: color-mix(in srgb, var(--color-paper) 70%, transparent);
+}
+.tour-way {
+ display: flex;
+ justify-content: flex-end;
+ gap: 2px;
+}
+/* The tour leaving: the bar and the outline go together, and the tabs come
+   back. */
+.tour-root[data-exiting] .tour-bar {
+ opacity: 0;
+ transition: opacity var(--duration-fast) var(--ease-house);
+}
+
+/* The buttons. */
+.tour-see,
+.tour-next,
+.tour-take,
 .tour-quiet {
  display: inline-flex;
  min-height: 44px;
@@ -5427,115 +5330,90 @@ html[data-tour-room] {
  font-weight: 600;
  line-height: 1.2;
  text-align: center;
+ white-space: nowrap;
  transition:
   opacity var(--duration-fast) var(--ease-house),
   background-color var(--duration-fast) var(--ease-house),
-  color var(--duration-fast) var(--ease-house),
   scale var(--duration-instant) var(--ease-house);
 }
-.tour-primary {
- min-height: 48px;
+.tour-see {
+ min-height: 52px;
  padding: 0 24px;
+ white-space: normal;
  background: var(--color-paper);
  color: var(--color-night);
- box-shadow: 0 0 18px rgb(255 255 255 / 0.22), 0 6px 14px rgb(0 0 0 / 0.35);
 }
-.tour-night .tour-primary {
- min-height: 52px;
+/* What moves the tour on, and what starts it from What's new (TakeTheTour.tsx):
+   one button. */
+.tour-next,
+.tour-take {
+ color: var(--color-paper);
+ background: color-mix(in srgb, var(--color-paper) 12%, transparent);
 }
-.tour-ctl .tour-primary {
- min-width: 92px;
- min-height: 44px;
+@media (hover: hover) {
+ .tour-next:hover,
+ .tour-take:hover {
+  background: color-mix(in srgb, var(--color-paper) 17%, transparent);
+ }
 }
-.tour-secondary {
- min-width: 80px;
- padding: 0 18px;
- font-weight: 500;
- color: color-mix(in srgb, var(--color-paper) 86%, transparent);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 18%, transparent);
+/* At the end of a heading, which keeps its own height: 36 to the eye, 44 to a
+   finger (.hit-44). */
+.tour-take {
+ flex: none;
+ min-height: 36px;
+ margin-block: -8px;
+ padding: 0 16px;
+ font-family: var(--font-sans);
+ font-size: 14px;
+}
+/* Next and Done stand in one place, so the button keeps one width. */
+.tour-next > span[aria-hidden="true"] {
+ visibility: hidden;
 }
 .tour-quiet {
  padding: 0 14px;
- font-size: 14px;
  font-weight: 500;
- color: color-mix(in srgb, var(--color-paper) 70%, transparent);
+ color: color-mix(in srgb, var(--color-paper) 72%, transparent);
 }
-.tour-primary:active:not(:disabled),
-.tour-secondary:active:not(:disabled),
+.tour-quiet:disabled {
+ visibility: hidden;
+}
+.tour-see:active,
+.tour-next:active,
+.tour-take:active,
 .tour-quiet:active {
  scale: var(--press-scale-sm);
 }
-.tour-primary:disabled,
-.tour-secondary:disabled {
- opacity: 0.35;
-}
-/* The lit candle (components/ui/icons/Lampada.tsx) on a lit plate, on What's
-   New's Take the tour (components/whats-new/TakeTheTour). */
-.tour-mark {
- display: grid;
- flex: none;
- width: 40px;
- height: 40px;
- place-items: center;
- border-radius: 50%;
- color: var(--color-paper);
- background: var(--color-night-soft);
- background: linear-gradient(180deg, color-mix(in srgb, var(--color-night-soft) 88%, var(--color-paper)), var(--color-night-soft));
- box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-paper) 14%, transparent), 0 0 18px rgb(255 255 255 / 0.16), 0 4px 10px rgb(0 0 0 / 0.45);
-}
-
-/* Parchment: the quiet is ink, the bloom is ink, and nothing glows. */
-html[data-reading-mode="parchment"] .tour-bloom {
- background: radial-gradient(closest-side, color-mix(in srgb, var(--color-paper) 12%, transparent), color-mix(in srgb, var(--color-paper) 4%, transparent) 55%, transparent);
-}
-html[data-reading-mode="parchment"] .tour-strip > i::after,
-html[data-reading-mode="parchment"] .tour-ctl .tour-primary {
- box-shadow: none;
-}
-html[data-reading-mode="parchment"] .tour-mark {
- background: linear-gradient(180deg, #fdf9f0, #ece2cb);
- box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(43 35 23 / 0.1), 0 2px 5px rgb(70 52 20 / 0.22);
-}
-
 /* Motion off: the title page stands finished, as the intro does with motion
-   off; the pages change in place with the quiet and the light already there;
-   the night goes at once. */
-:where([data-motion="reduce"]) .tour-hush-veil,
-:where([data-motion="reduce"]) .tour-strip > i::after,
-:where([data-motion="reduce"]) .tour-foot-body[data-moving] .tour-page,
-:where([data-motion="reduce"]) .tour-root[data-exiting] .tour-hush-veil,
-:where([data-motion="reduce"]) .tour-root[data-exiting] .tour-bloom,
-:where([data-motion="reduce"]) .tour-dip,
-:where([data-motion="reduce"]) .tour-root[data-exiting] .tour-dip,
-:where([data-motion="reduce"]) .tour-root[data-exiting] .tour-foot,
-:where([data-motion="reduce"]) .tour-primary,
-:where([data-motion="reduce"]) .tour-secondary,
+   off; the outline and the bar are there at once, and go at once. */
+:where([data-motion="reduce"]) .tour-ring,
+:where([data-motion="reduce"]) .tour-root[data-ring] .tour-ring,
+:where([data-motion="reduce"]) .tour-root[data-exiting] .tour-bar,
+:where([data-motion="reduce"]) .tour-see,
+:where([data-motion="reduce"]) .tour-next,
+:where([data-motion="reduce"]) .tour-take,
 :where([data-motion="reduce"]) .tour-quiet {
  transition: none;
 }
 :where([data-motion="reduce"]) .tour-night,
 :where([data-motion="reduce"]) .tour-night *,
-:where([data-motion="reduce"]) .tour-night[data-night="title"][data-entrance="own"] .tour-stars > i,
-:where([data-motion="reduce"]) .tour-night[data-night="title"][data-entrance="own"] .tour-horizon,
-:where([data-motion="reduce"]) .tour-night[data-night="title"][data-entrance="own"] .tour-horizon-level,
 :where([data-motion="reduce"]) .tour-night[data-entrance="own"] .tour-cross,
 :where([data-motion="reduce"]) .tour-night[data-entrance="intro"] .tour-cross,
-:where([data-motion="reduce"]) .tour-hush[data-shown] .tour-hush-veil,
 :where([data-motion="reduce"]) .tour-night-words > *,
 :where([data-motion="reduce"]) .tour-highlight,
-:where([data-motion="reduce"]) .tour-foot,
-:where([data-motion="reduce"]) .tour-page {
+:where([data-motion="reduce"]) .tour-bar {
  animation: none;
 }
-:where([data-motion="reduce"]) .tour-night[data-leaving] {
+:where([data-motion="reduce"]) .tour-night[data-leaving="all"] {
  animation: none;
  opacity: 0;
 }
-:where([data-motion="reduce"]) .tour-night[data-ground="plain"] :is(.tour-stars, .tour-horizon) {
+:where([data-motion="reduce"]) .tour-night[data-entrance="intro"] :is(.tour-stars, .tour-horizon) {
  display: none;
 }
-:where([data-motion="reduce"]) .tour-primary:active:not(:disabled),
-:where([data-motion="reduce"]) .tour-secondary:active:not(:disabled),
+:where([data-motion="reduce"]) .tour-see:active,
+:where([data-motion="reduce"]) .tour-next:active,
+:where([data-motion="reduce"]) .tour-take:active,
 :where([data-motion="reduce"]) .tour-quiet:active {
  scale: none;
 }
@@ -8418,6 +8296,16 @@ html[data-reading-mode="parchment"] .set-mode-page {
 html[data-reading-mode="parchment"] .set-mode[aria-pressed="true"] .set-mode-page {
  box-shadow: 0 0 0 2px var(--color-paper), 0 10px 16px -8px rgb(70 52 20 / 0.5);
 }
+/* The names under the small pages at 75 percent of the ink on a light
+   ground, as the shelves, the reader's shelf and the Plus sheet draw theirs.
+   At 70 a name Settings' row carries under its panel's edge (the fourth, on a
+   phone) stands on the panel's ring under the tail of its small page's shadow:
+   "Candlelight" read 4.32:1 there on 2026 Christmas, 4.38 in Arabic, and 4.58
+   to 4.69 on the families' looks, measured on the export (Gate 2.1-2,
+   2026-12-18). lib/settings/__tests__/litPanels.test.ts holds it. */
+html[data-reading-mode="parchment"] .set-mode-name {
+ color: color-mix(in srgb, var(--color-paper) 75%, transparent);
+}
 html[data-reading-mode="parchment"] .set-well,
 html[data-reading-mode="parchment"] .set-slider-track {
  box-shadow: inset 0 2px 5px rgb(70 52 20 / 0.2), inset 0 0 0 1px rgb(43 35 23 / 0.08);
@@ -8446,6 +8334,27 @@ html[data-reading-mode="black"] .set-panel {
 }
 .paywall-in {
  animation: paywall-in 620ms var(--ease-house) both;
+}
+/* The plans held at the foot (.on-tab-bar) have a flat foot of their own. When the tab bar has gone and they have
+   come down in its place, their ground runs on to the screen's edge; no further, or the page would grow by it. */
+[data-plans-dock].on-tab-bar::after {
+ content: "";
+ position: absolute;
+ inset-inline: 0;
+ top: calc(100% - 1px);
+ height: calc(var(--inset-bottom, 0px) + var(--now-playing-h) + 0.375rem + 1px);
+ background: inherit;
+ opacity: 0;
+ pointer-events: none;
+ transition: opacity var(--reader-back-duration) var(--ease-house);
+}
+body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
+ opacity: 1;
+ transition: opacity var(--reader-away-duration) var(--reader-away-ease);
+}
+:where([data-motion="reduce"]) [data-plans-dock].on-tab-bar::after,
+:where([data-motion="reduce"]) body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
+ transition: none;
 }
 @keyframes paywall-mark-in {
  from { opacity: 0; transform: scale(0.72) translateY(6px); }
@@ -8759,15 +8668,35 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
  mask-image: linear-gradient(to left, rgb(0 0 0 / 0.1) 35%, rgb(0 0 0 / 0.85));
 }
 
-/* Discover's tiles (2.1, round 12, 2; components/discover/DoorTiles.tsx): the
-   picture as one layer, faded toward the name at the bottom, as a band's is
-   above. The shade laid over the picture first let a hair of it show round the
-   bottom corners, the bands' fault of build 80 note 1. The figures are the
-   shade's own: night at the foot, a quarter of the picture halfway up the
-   shade, the whole picture from three quarters of the tile up. */
+/* Discover's tiles (components/discover/DoorTiles.tsx): the picture as one
+   layer, faded toward the name at the bottom, as a band's is above. A shade
+   laid over the picture let a hair of it show round the bottom corners, the
+   bands' fault of build 80 note 1. The figures are the shade's own on the
+   design he chose (2026-12-24): the ground at the foot, three tenths of the
+   picture halfway up the shade, the whole picture from three fifths up. */
 .tile-picture {
-  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.25) 37.5%, rgb(0 0 0 / 1) 75%);
-  mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.25) 37.5%, rgb(0 0 0 / 1) 75%);
+  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.3) 30%, rgb(0 0 0 / 1) 60%);
+  mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.3) 30%, rgb(0 0 0 / 1) 60%);
+}
+/* A name of two or three lines climbs past that shade: "New here? Start here"
+   in German and in Georgian stands across the lit doorway, at 2.6:1 under its
+   letters. So the words' own foot carries a second shade, as tall as they are
+   and 24px to fade in, and only under a name of more than one line: one line
+   and its padding come to 32px at most and two to 46px at least, so past 40px
+   the height jumps from nothing to the whole. A one-line name stands on the
+   picture's own shade alone. The ground is the tile's, dark on every palette. */
+.tile-foot {
+  isolation: isolate;
+}
+.tile-foot::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: -1;
+  height: clamp(0px, calc((100% - 40px) * 100), calc(100% + 24px));
+  background: linear-gradient(to top, rgb(11 11 14 / 0.6) calc(100% - 24px), rgb(11 11 14 / 0));
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-night-deep) 60%, transparent) calc(100% - 24px), transparent);
 }
 
 /* Discover's doors, held and moved (1.9, build 95 note 9, his word: "allow
@@ -9842,31 +9771,6 @@ html[data-reading-mode="parchment"] .part-segment[data-state="current"] {
 /* Clamp. Must stay last so it wins over the specific rules above. */
 .cascade > *:nth-child(n + 14) { --i: 13; }
 
-/* Sequence the two phases. An `(app)` route is wrapped in `.route-fade`,
-   so without this the page-level cross-fade and the cascade run at the
-   same time and multiply into each other: a child at 50% inside a wrapper
-   at 50% paints at 25%, and the surface reads as one soft mush rather
-   than as content arriving in order. Waiting one `--duration-base` makes
-   it fade, THEN cascade — the whole reason the effect reads as deliberate.
-   Today (`app/page.tsx`) sits outside the `(app)` group and has no route
-   fade, so its cascade correctly starts at zero without any exception
-   here. Specificity beats the base rule, so it needs no `!important`. */
-.route-fade .cascade > * {
- --cascade-start: var(--duration-route-enter);
-}
-/* Except where there is no fade to wait for (1.9, Gate 2.0). A page that
-   arrived in a transition has its wrapper's fade turned off
-   (`.route-fade[data-carried]`, below: the picture brings the page in), and
-   the page being left is gone in the transition's first 50ms. Waiting the
-   fade's 260ms all the same left the screen empty between the two, its bars
-   aside, for a quarter to a third of a second on 104 page switches (the
-   motion walk, 2026-11-13). Its rows start as it arrives. Where the wrapper
-   still fades (a phone with no View Transitions), they wait for it as
-   before. */
-.route-fade[data-carried] .cascade > * {
- --cascade-start: 0ms;
-}
-
 :where([data-motion="reduce"]) .cascade > * {
  animation: none;
  opacity: 1;
@@ -10673,6 +10577,13 @@ body[data-route-exit] [data-route-content] {
  transition: none;
 }
 
+/* The link a reader has tapped, until its page is there (lib/nav/going.ts): the tap is answered in the same frame,
+   on the thing that was touched. The same dim as a tab's, on the card alone. Opacity only, as above. */
+a[data-going] {
+ opacity: 0.55;
+ transition: opacity var(--duration-instant) var(--ease-house);
+}
+
 /* ── Every page switch moves (1.9, build 89 note 4) ───────────────────
    The owner, 2026-11-10: "it just instantly pulls up the page ... I want that
    to be the standard too with every single page switch." The fade above
@@ -10710,17 +10621,47 @@ body[data-route-exit] [data-route-content] {
    View Transitions (an iPhone before iOS 18) none of this applies and pages
    change as they did; on iOS 18.0 and 18.1, which have the transitions and
    not yet the class, the two pages cross-fade plainly. */
+/* Each says both of its ends, though the second is only how the picture stands
+   (2.1, build 117's gate). With one left out the browser asks the picture for
+   it again on every frame, and begins the movement anew on the screen's own
+   thread each time: some sixty times in one page switch, traced. Now and then
+   one of those fell in the switch's last frame and the page was missing from
+   it: a blank screen between the bars, one frame long, on five of sixty taps
+   from Discover to Prayers with a chant playing, and on none of sixty with
+   both ends said (docs/plans/v2.1/smooth.md). */
 @keyframes route-leave {
+ from { opacity: 1; }
  to { opacity: 0; }
 }
 @keyframes route-arrive {
  from { opacity: 0; }
+ to { opacity: 1; }
 }
 @keyframes route-settle {
  from { opacity: 0; translate: 0 14px; }
+ to { opacity: 1; translate: 0 0; }
 }
 @keyframes route-sink {
+ from { opacity: 1; translate: 0 0; }
  to { opacity: 0; translate: 0 14px; }
+}
+/* The browser's own two fades leave an end out too, and they move whatever is
+   pictured and has no fade of its own (the tab bar, the player at the foot, a
+   carried picture): the player went see-through for a frame on five taps of
+   forty, and on none of forty since. So the same two stand in for them, blended
+   as the browser blends its own: in step over one another, and plainly where
+   there is one. */
+::view-transition-old(*) {
+ animation-name: route-leave;
+ mix-blend-mode: plus-lighter;
+}
+::view-transition-new(*) {
+ animation-name: route-arrive;
+ mix-blend-mode: plus-lighter;
+}
+::view-transition-old(*):only-child,
+::view-transition-new(*):only-child {
+ mix-blend-mode: normal;
 }
 ::view-transition-old(root.nav-forward),
 ::view-transition-old(root.nav-back),
@@ -10975,10 +10916,12 @@ body[data-route-exit] [data-route-content] {
  animation: in-page-rest-in 160ms var(--ease-house) 60ms both;
 }
 @keyframes in-page-rest-out {
+ from { opacity: 1; }
  to { opacity: 0; }
 }
 @keyframes in-page-rest-in {
  from { opacity: 0; }
+ to { opacity: 1; }
 }
 /* A part that leaves (a card dismissed) folds away from its foot as what
    followed it glides up into its place, and a part that comes is let down
@@ -11001,28 +10944,52 @@ body[data-route-exit] [data-route-content] {
  to { clip-path: inset(0 0 0 0); }
 }
 
-/* A route that arrived in a transition has been brought in already; its own
-   fade on top would bring it in twice (routeMotion.quietEntrance). Its rows
-   still come in after it, in their order, as they do after the fade.
+/* A PAGE ARRIVES WHOLE (2.1, the owner's word of 2026-12-24: "the app feels clunky in regards to things loading in
+   and pages opening up. a reoptimization is needed to smooth out the app"). One movement brings a page in, the
+   browser's own picture of it or, where there is none, the wrapper's fade, and nothing inside it waits for a turn of
+   its own. Until then its parts came in one after another behind it: on Prayers the words waited 280ms and took 800
+   to clear, "Your rule" 460 and 600, a saint's icon 900, the Bible's lines a step apart. Filmed on build 116, each
+   read as a page with holes in it that were still loading, on tabs opened many times a day.
 
-   A route that RETURNED is not assembled again: the reader has seen it, so
-   it is whole in the picture that comes back. The rows' entrance is not
-   taken away (taking an animation away and giving it back starts it), it is
-   set a second into its past, where it has finished. */
-.route-fade[data-carried] {
+   The entrances themselves stand where they are written, for what comes in on a screen already there (a set known by
+   heart). This is the one place that says a page does not play them. Each is named plainly:
+   a list in one :is() would be tried on every element of every page (docs/plans/v2.1/smooth.md). A new entrance on
+   a page is named here too (lib/ui/__tests__/arrivesWhole.test.ts). */
+.route-fade .cascade > *,
+.route-fade .title-in,
+.route-fade .page-open-title,
+.route-fade .page-open-sub,
+.route-fade .page-open-rule,
+.route-fade .page-open-after,
+.route-fade .page-open-words > *,
+.route-fade .saint-icon-in,
+.route-fade .saint-head-in,
+.route-fade .prayers-hero-img,
+.route-fade .prayers-hero-in,
+.route-fade .you-hero-img,
+.route-fade .you-hero-in,
+.route-fade .profile-top-in,
+.route-fade .reveal-rise,
+.route-fade li.rise-in,
+.route-fade [data-community-picture] .community-head-img,
+[data-arrives-whole] .cascade > *,
+[data-arrives-whole] .title-in {
  animation: none;
 }
-.route-fade[data-carried="back"] .cascade > * {
- animation-delay: -1s;
+
+/* The welcome's question alone, over Today (components/onboarding/RoadCards.tsx, SecondChance): its night comes up over
+   the screen the reader is on. It stands among Today's own parts, and until 2.1 their entrance was the only one it had. */
+.cascade > [data-second-chance] {
+ animation: cascade-in var(--duration-base) var(--ease-house) backwards;
 }
-/* Nor is an outline that came in a picture (a page that was slow to come,
-   components/nav/RouteTransition.tsx). An outline is the shape of its page
-   and nothing more, and the picture brings it in whole. With its rows held
-   back until "after the fade", as a page's are, what settled in for the
-   first quarter of a second was an empty page (seen in stills,
-   2026-11-11). */
-.route-fade[data-carried] [data-route-loading] .cascade > * {
- animation-delay: -1s;
+:where([data-motion="reduce"]) .cascade > [data-second-chance] {
+ animation: none;
+}
+
+/* A route that arrived in a transition has been brought in already; its own
+   fade on top would bring it in twice (routeMotion.quietEntrance). */
+.route-fade[data-carried] {
+ animation: none;
 }
 
 /* A page that was slow to come (1.9). Its outline arrives as a page does,
@@ -11036,36 +11003,6 @@ body[data-route-exit] [data-route-content] {
 [data-outline-ghost] * {
  animation: none !important;
  transition: none !important;
-}
-
-/* And the page's rows come in as its outline goes. As a rule they wait for
-   the wrapper's own fade (above, "Sequence the two phases"). Here there is
-   no fade to wait for, and the wait would be a quarter of a second of an
-   emptied page between the outline and the words. The wrapper is told for as
-   long as the rows take to come in, and then untold. */
-.route-fade[data-after-outline] .cascade > * {
- --cascade-start: 0ms;
-}
-/* The same for the page's other entrances that wait for that fade: a page
-   that opens like a book (a Father's work, the Bible's chapter: "The chapter
-   opens like a book", above) and a saint's head. Behind an outline that is
-   going they begin with its dissolve. A book's words keep no fifth of a
-   second behind its head here either: that is the outline's own time, and
-   they come in under its lines as the lines go. Waiting both, a work opened
-   at a passage stood empty for up to 700ms after its outline, gliding down
-   to the passage with no words on it (cause 7, the gate's walk with motion
-   on, 2026-11-14). */
-.route-fade[data-after-outline] :is(.page-open-title, .page-open-sub, .page-open-rule, .page-open-after, .page-open-words) {
- --page-open-start: 0ms;
-}
-.route-fade[data-after-outline] .page-open-after {
- animation-delay: 0ms;
-}
-.route-fade[data-after-outline] .page-open-words > :nth-child(-n + 8) {
- animation-delay: calc(var(--line, 0) * var(--stagger-step-tight));
-}
-.route-fade[data-after-outline] .saint-head-in {
- --saint-head-start: 0ms;
 }
 
 /* Airbnb-style listing card. The surface rises a few px with a soft shadow
@@ -11934,7 +11871,7 @@ html[data-reading-mode="parchment"] .history-saved-lit {
    classic mobile hover bug. Phones get the badge and the breathing glow, and
    no tooltip.
 
-   The pulse is the same shape as .new-glow above: a box-shadow that breathes
+   The pulse is a box-shadow that breathes
    rather than a transform, so it never moves the text baseline it sits on. */
 @keyframes verified-glow {
  0%,
@@ -13321,79 +13258,61 @@ html[data-candle-season] .prayer-light-breath {
  display: none;
 }
 
-/* The end of a rule (1.9, build 93 note 14; components/prayers/service/RuleEnd.tsx).
-   Reaching the end completes the rule, and the end answers once: the
-   lampada's soft pool of the palette's own light grows to rest as its line
-   brightens, the closing line settles in, then Reset. Light is a soft pool or
-   nothing (CLAUDE.md, "No light rays"): a plain radial gradient in the
-   palette's own ink, no beams, no sparkle, no burst, and nothing loops or
-   breathes after it. On Light and on a look, no pool. With motion off, all
-   of it simply stands. */
+/* A finish, the same at every end: a rule (components/prayers/service/RuleEnd.tsx), a rope (components/prayers/
+   RopeEndLamp.tsx), and later a chapter and a book. A page opens with its name and a short line drawn out from the
+   middle (.page-open-rule). It closes with that line drawn again, and this time it becomes the mark: Purify's cross (the
+   owner, 2026-12-19: "replace the candle with our logo"), or the candle of a rule. Nothing stands behind it: until
+   2026-12-26 it was a soft pool of light ("i dont like that glow/highlight design ... lets use a better design direction
+   for that"). Nothing loops, and with motion off it is simply there. */
 .rule-complete-lamp {
- position: relative;
  display: grid;
  place-items: center;
  width: 88px;
  height: 64px;
- color: color-mix(in srgb, var(--color-paper) 90%, transparent);
+ color: var(--color-paper);
 }
-.rule-complete-lamp > svg {
- position: relative;
+/* The cross (components/ui/PurifyMark.tsx): its crossbar from the middle, the post up and down from it, then the title
+   and the footrest, each about its own middle, in the mark's own units. */
+[data-moment] .rule-complete-lamp rect {
+ animation: finish-line 420ms var(--ease-house) var(--when) backwards;
 }
-.rule-complete-pool {
- position: absolute;
- inset: -26px -84px;
- border-radius: 9999px;
- background: radial-gradient(closest-side, color-mix(in srgb, var(--color-paper) 11%, transparent), transparent);
- pointer-events: none;
+.rule-complete-lamp rect:nth-of-type(3) { --x: 50px; --y: 63px; --from: 0, 1; --when: 0ms; }
+.rule-complete-lamp rect:nth-of-type(1) { --x: 50px; --y: 63px; --from: 1, 0; --when: 200ms; }
+.rule-complete-lamp rect:nth-of-type(2) { --x: 50px; --y: 27px; --from: 0, 1; --when: 420ms; }
+.rule-complete-lamp rect:nth-of-type(4) { --x: 50px; --y: 138px; --from: 0, 1; --turn: 18deg; --when: 500ms; }
+/* The candle (components/ui/icons/Lampada.tsx): the ground it stands on, the taper up from it, the wick, the flame. */
+[data-moment] .rule-complete-lamp path {
+ animation: finish-line 420ms var(--ease-house) var(--when) backwards;
 }
-html[data-reading-mode="parchment"] .rule-complete-pool,
-html[data-look] .rule-complete-pool {
- display: none;
+.rule-complete-lamp path:nth-of-type(4) { --x: 12px; --y: 21px; --from: 0, 1; --when: 0ms; }
+.rule-complete-lamp path:nth-of-type(3) { --x: 12px; --y: 21px; --from: 1, 0; --when: 200ms; }
+.rule-complete-lamp path:nth-of-type(2) { --x: 12px; --y: 9.6px; --from: 1, 0; --when: 480ms; }
+.rule-complete-lamp path:nth-of-type(1) { --x: 12px; --y: 8.2px; --from: 0, 0; --when: 560ms; }
+/* The soft light the prayers are read by (.prayer-light, above: his pick of 2026-10-27, for while you pray) goes out as
+   the rule ends, so nothing stands behind its candle. */
+:is(.prayer-light, .prayer-light-breath):has(~ article [data-rule-complete-words]) {
+ opacity: 0;
+ transition: opacity 700ms var(--ease-house);
 }
-[data-rule-end][data-moment] .rule-complete-pool {
- animation: rule-pool-in 1400ms var(--ease-house) both;
+@keyframes finish-line {
+ from { transform: translate(var(--x), var(--y)) rotate(var(--turn, 0deg)) scale(var(--from)) translate(calc(-1 * var(--x)), calc(-1 * var(--y))); }
+ to { transform: translate(var(--x), var(--y)) rotate(var(--turn, 0deg)) scale(1, 1) translate(calc(-1 * var(--x)), calc(-1 * var(--y))); }
 }
-[data-rule-end][data-moment] .rule-complete-lamp > svg {
- animation: rule-lamp-lit 1400ms var(--ease-house) both;
+/* The words, after the mark: the name rises a little into place, the quiet line under it comes, then what follows. */
+[data-moment] :is([data-rule-complete-words], [data-rope-end-words], [data-finish-words]) {
+ animation: rule-words-settle 700ms var(--ease-house) 420ms both;
 }
-[data-rule-end][data-moment] [data-rule-complete-words] {
- animation: rule-words-settle 700ms var(--ease-house) 300ms both;
+[data-moment] :is([data-rule-complete-after], [data-rope-end-after], [data-finish-after]) {
+ animation: page-open-fade 500ms var(--ease-house) 700ms both;
 }
-[data-rule-end][data-moment] [data-rule-complete-after] {
- animation: page-open-fade 500ms var(--ease-house) 900ms both;
+:where([data-motion="reduce"]) :is(.prayer-light, .prayer-light-breath):has(~ article [data-rule-complete-words]) {
+ transition: none;
 }
-@keyframes rule-pool-in {
- from { opacity: 0; transform: scale(0.6); }
-}
-@keyframes rule-lamp-lit {
- from { opacity: 0.35; }
+:where([data-motion="reduce"]) [data-moment] :is(.rule-complete-lamp rect, .rule-complete-lamp path, [data-rule-complete-words], [data-rope-end-words], [data-finish-words], [data-rule-complete-after], [data-rope-end-after], [data-finish-after]) {
+ animation: none;
 }
 @keyframes rule-words-settle {
  from { opacity: 0; transform: translateY(8px); }
-}
-:where([data-motion="reduce"]) [data-rule-end][data-moment] :is(.rule-complete-pool, .rule-complete-lamp > svg, [data-rule-complete-words], [data-rule-complete-after]) {
- animation: none;
-}
-/* The end of a rope (components/prayers/PrayerRope.tsx): a rule's end, in the rope's place. The last knot stays in
-   the light as the rope fades; Purify's cross is lit where it was held (in place of the lampada, at the owner's word
-   of 2026-12-19: "replace the candle with our logo"), its soft pool growing to rest as its line brightens, and "Glory to God." settles in under the count. The same pool and the same moves as a rule's end (no
-   rays, no sparkle, nothing loops or breathes after it), no pool on Light or on a look, and with motion off all of it
-   simply stands. */
-[data-rope-end][data-moment] .rule-complete-pool {
- animation: rule-pool-in 1400ms var(--ease-house) both;
-}
-[data-rope-end][data-moment] .rule-complete-lamp > svg {
- animation: rule-lamp-lit 1400ms var(--ease-house) both;
-}
-[data-rope-end][data-moment] [data-rope-end-words] {
- animation: rule-words-settle 700ms var(--ease-house) 300ms both;
-}
-[data-rope-end][data-moment] [data-rope-end-after] {
- animation: page-open-fade 500ms var(--ease-house) 900ms both;
-}
-:where([data-motion="reduce"]) [data-rope-end][data-moment] :is(.rule-complete-pool, .rule-complete-lamp > svg, [data-rope-end-words], [data-rope-end-after]) {
- animation: none;
 }
 /* The rope's page (components/prayers/PrayerRope.tsx), Up close (his pick of 2026-12-19, "use this design") and down
    the side since the side became a "(" that passes under the words (his word the same day: "allow the rope to go under
@@ -13413,20 +13332,89 @@ html[data-look] .rule-complete-pool {
 .rope-island {
  --color-paper: #ffffff;
 }
+/* The rope's page holds still (his words on build 115, 2026-12-23 and 24: "I'm able to scroll up and down", "I'm able to
+   scroll down on the prayer rope section"; scripts/rope-still-walk.mjs). It is the screen under its bar and no more
+   (--rope-bar: the website's, or the phone app's with the status bar's room), and it keeps free at its foot what floats
+   there (--rope-foot: the tab bar, the player), so there is nothing to slide to and nothing on it stands behind a bar.
+   The wool and the dark go on to the screen's foot, under the tab bar. */
+.rope-page {
+ --rope-bar: 51px;
+ --rope-foot: calc(var(--now-playing-h) + var(--readings-flow-h));
+ height: calc(100vh - var(--rope-bar));
+ height: calc(100svh - var(--rope-bar));
+ padding-bottom: calc(var(--rope-foot) + 0.5rem);
+ overscroll-behavior: contain;
+ touch-action: pinch-zoom;
+}
+html.is-native .rope-page {
+ --rope-bar: calc(3rem + var(--inset-top));
+ --rope-foot: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h));
+}
+/* The page keeps that room itself, so the frame's own (.safe-pb) would only make it taller than the screen; and so would
+   the room a look gives its picture at the foot (256px and more, the rule after the looks'), which stands down here with
+   the picture. Named twice over so it outweighs that rule wherever it stands: with a theme on, the page still slid. */
+html.is-native .safe-pb:has(.rope-page),
+html.is-native[data-look]:has(.rope-page) .safe-pb:not([data-foot-bar]):has(.rope-page) {
+ padding-bottom: 0;
+}
+/* The words, the count and the controls down one column, and the spaces between them: each as it was drawn (4rem, 2.5rem,
+   1.5rem, 3rem) where there is room, and all of them closing up together where there is not. */
+.rope-room {
+ height: 100%;
+ container: rope / size;
+}
+.rope-words {
+ display: grid;
+ height: 100%;
+ grid-template-columns: minmax(0, 1fr);
+ grid-template-rows: minmax(0.75rem, 4rem) auto minmax(0.5rem, 0.75rem) auto minmax(0.75rem, 2.5rem) auto minmax(0.375rem, 1.5rem) auto minmax(0.5rem, 3rem) auto minmax(0, 1fr);
+}
+.rope-words > [data-rope-name] { grid-row: 2; }
+.rope-words > [data-rope-prayer] { grid-row: 4; }
+.rope-words > [data-rope-count] { grid-row: 6; }
+.rope-words > [data-rope-hint] { grid-row: 8; }
+.rope-words > [data-rope-controls] { grid-row: 10; gap: 1rem; }
+/* A short screen, or one with the player open on it: the words a size smaller, and Pray with on one line, over the wool. */
+@container rope (max-height: 31rem) {
+ .rope-words > [data-rope-prayer] { font-size: 1.1875rem; line-height: 1.4; }
+ .rope-words > [data-rope-controls] { gap: 0.25rem; padding-inline-end: 0; }
+ .rope-number { font-size: 3.25rem; }
+}
+/* The smallest phones there are (320 by 568). */
+@container rope (max-height: 27rem) {
+ .rope-words > [data-rope-prayer] { font-size: 1.0625rem; line-height: 1.35; }
+ .rope-number { font-size: 2.5rem; }
+}
+/* Even so too much for the screen (the largest text on the smallest phone): the page may be drawn up, so nothing is out of
+   reach. The screen says so itself (useRoomToSpare). */
+.rope-page[data-rope-over] {
+ overflow-y: auto;
+ touch-action: pan-y pinch-zoom;
+}
+.rope-page[data-rope-over] .rope-words > [data-rope-controls] {
+ padding-bottom: calc(var(--rope-foot) + 1rem);
+}
+/* On the website the footer waits on every other page: under a finger the rope has the whole screen. */
+@media (max-width: 47.99rem), (hover: none) {
+ main:has(.rope-page) ~ [data-app-chrome] footer { display: none; }
+}
 /* The rope's page on a computer (his yes of 2026-12-19 to docs/plans/v2.1/rope-arc/desktop.jpg): the words and the
    rope stand together in the middle of the window under the menu bar, the count at its middle; the rope, half as large
    again (lib/prayers/rope.ts, ARC_COMPUTER), stands beside the column of words and never under it, so the words need
    no halo there (the overseer's note: on the plain dark ground it showed as faint boxes); its ends fade into the dark
    at the window's top and foot. The column starts so that the words and the rope together sit in the middle. */
 @media (min-width: 48rem) {
+ .rope-page {
+  --rope-bar: 73px;
+ }
+ /* The column in the middle of the room, as the computer's still has it. */
+ .rope-words {
+  align-content: center;
+  grid-template-rows: minmax(0, 2.5rem) auto 0.75rem auto minmax(0.75rem, 2.5rem) auto minmax(0.5rem, 1.5rem) auto minmax(0.75rem, 3rem) auto;
+ }
  [data-rope-look="side"] {
   --rope-column: max(2rem, 50vw - 406px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: calc(100svh - 73px);
   padding-inline-start: var(--rope-column);
-  padding-block: 2rem 3rem;
  }
  [data-rope-look="side"] [data-rope-arc] {
   inset-inline-start: calc(var(--rope-column) + 350px);
@@ -13441,6 +13429,24 @@ html[data-look] .rule-complete-pool {
  [data-rope-look="side"] .doctrine-shadow,
  html[data-reading-mode="parchment"] [data-rope-look="side"] .doctrine-shadow {
   text-shadow: none;
+ }
+}
+/* A computer, with a mouse: a window tall at least, the footer under it, as every page of the website there. */
+@media (min-width: 48rem) and (hover: hover) {
+ html:not(.is-native) .rope-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: auto;
+  min-height: calc(100svh - var(--rope-bar));
+  padding-block: 2rem 3rem;
+ }
+ html:not(.is-native) .rope-room {
+  height: auto;
+  container-type: normal;
+ }
+ html:not(.is-native) .rope-words {
+  height: auto;
  }
 }
 /* The words and the controls alike stand on the halo there (rope-up-close.md, choice 5), on Light too: the island is
@@ -13569,6 +13575,8 @@ html[data-reading-mode="parchment"] [data-prayer-reader] [data-line][data-lit] {
   opacity var(--duration-base) var(--ease-house),
   scale var(--duration-base) var(--ease-house),
   color 150ms var(--ease-house),
+  background-color var(--bar-fade) var(--ease-house),
+  border-color var(--bar-fade) var(--ease-house),
   visibility 0s linear var(--duration-base);
 }
 .chant-in-bar[data-on] {
@@ -14543,6 +14551,11 @@ html:is([data-look], [data-candle-season]):has([data-no-room]) body::before,
 html[data-look]:has([data-no-room]) body::after {
  display: none;
 }
+/* The rope's page is a dark island from bar to foot and holds still, so nothing on it can be brought up clear of a look's
+   foot: there the foot stands down too, and Your rope is never under it. */
+html[data-look]:has(.rope-page) body::after {
+ display: none;
+}
 /* So the running line over the reader's pill stands clear of the words under
    it on a look too (fresh eyes L2): while it is open the whole foot rises,
    solid up to the line's top with 4px to spare and its own fade above, as
@@ -14556,7 +14569,7 @@ html[data-look]:has([data-no-room]) body::after {
  initial-value: 0px;
 }
 html[data-look]:not([data-look="nightsky"], [data-look="linen"]):has([data-running-line][data-open]) body::after {
- --foot-raise: max(0px, calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h, 0px) + 31px + 4.125rem - var(--foot-solid)));
+ --foot-raise: max(0px, calc(var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h, 0px) + 34px + 4.125rem - var(--foot-solid)));
 }
 html[data-look]:not([data-look="nightsky"], [data-look="linen"]) body::after {
  transition: --foot-raise 300ms var(--ease-house);
@@ -14680,7 +14693,7 @@ html[data-look][data-reading-mode="parchment"] .set-panel {
   inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 8%, transparent),
   0 12px 28px -18px color-mix(in srgb, var(--color-paper) 45%, transparent);
 }
-html[data-look][data-reading-mode="parchment"] :is(.rule-med-disc:not([data-add]), .tour-mark, .set-btn, .set-switch-knob, .shop-knob) {
+html[data-look][data-reading-mode="parchment"] :is(.rule-med-disc:not([data-add]), .set-btn, .set-switch-knob, .shop-knob) {
  background: linear-gradient(180deg, var(--look-paper-high), var(--look-paper-low));
 }
 html[data-look][data-reading-mode="parchment"] :is(.community-half-thumb, .community-tray::after) {
@@ -15020,15 +15033,19 @@ html[data-look="christmas2026"] .day-lead :is(.text-paper\/65, .text-paper\/75) 
 
 /* The tab bar's lit tab in Christmas red; its other two signs (the heavier
    label and stroke) stand as on every look. */
-html[data-look="christmas2026"] [data-tab-link][aria-current="page"] {
+html[data-look="christmas2026"] [data-tab-link="lit"] {
  color: var(--color-festal);
 }
 
-/* The look's quiet words at 76 percent: its green ink is a little lighter than
+/* The look's quiet words at 76 percent, every share of them, as each light
+   look of the families has its own: its green ink is a little lighter than
    Light's near black, so the shares Light leaves as they are (68 among them)
-   would stand under 4.5:1 on its soft grounds (faintText.test.ts). */
+   would stand under 4.5:1 on its soft grounds, and the three Light draws at
+   its own 70 percent (62, 65 and 66, missing from this list until Gate 2.1-2)
+   did stand under it on Today's readings band, the day's ground with the
+   Bible's picture over it: "· 1 more" at 4.29:1 (faintText.test.ts). */
 @layer utilities {
- :where(html[data-look="christmas2026"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/68) {
+ :where(html[data-look="christmas2026"]) :is(.text-paper\/40, .text-paper\/42, .text-paper\/45, .text-paper\/48, .text-paper\/50, .text-paper\/52, .text-paper\/55, .text-paper\/56, .text-paper\/58, .text-paper\/60, .text-paper\/62, .text-paper\/65, .text-paper\/66, .text-paper\/68) {
   color: color-mix(in oklab, var(--color-paper) 76%, transparent);
  }
  :where(html[data-look="christmas2026"]) .placeholder\:text-paper\/55::placeholder {
@@ -16371,53 +16388,28 @@ body[data-sheet-up] .journal-add {
  animation: none;
 }
 
-/* Silver Night (2.0, lib/art/art.ts): the app's pictures stand in black and
-   white while data-art is on (components/art/ArtRoot.tsx): every picture still
-   waiting for its own, and, at his word "yea all" (2026-11-27), the real icons
-   and works too (the saints, history, the covers, the services, theology).
-   Kept in colour, by folder: the shop's goods and EIKON (a buyer sees the real
-   thing), the readers' own photos and campaigns (another bucket), the kitchen's
-   food, the banner looks a reader chose (/themes/) and What's New's pictures of
-   the app. The chants' own icons are /audio/art/. The second list is the same
-   folders as the website's image optimizer writes them; the third, the covers
-   and history's pictures as the apps ask them of the website
-   (lib/media/streamed.ts). A picture behind an inline style is written
-   url(/x) in the exported page and url("/x") once the app has drawn it, so
-   both are named. A picture's blurred preview while it comes is a data: URI,
-   drawn only in these places, and stands grey with it. */
-html[data-art] :is(
-  img[src^="/saints/"], img[src^="/history/"], img[src^="/covers/"], img[src^="/icons/"],
-  img[src^="/sections/"], img[src^="/discover/"], img[src^="/theology/"], img[src^="/learn/"],
-  img[src^="/premium/"], img[src^="/share/"], img[src^="/audio/art/"],
-  img[src*="url=%2Fsaints%2F"], img[src*="url=%2Fhistory%2F"], img[src*="url=%2Fcovers%2F"], img[src*="url=%2Ficons%2F"],
-  img[src*="url=%2Fsections%2F"], img[src*="url=%2Fdiscover%2F"], img[src*="url=%2Ftheology%2F"], img[src*="url=%2Faudio%2Fart%2F"],
-  img[src^="https://purifyapp.net/covers/"], img[src^="https://purifyapp.net/history/"],
-  [style*="url(/saints/"], [style*="url(/history/"], [style*="url(/covers/"], [style*="url(/icons/"],
-  [style*="url(/discover/"], [style*="url(/theology/"], [style*="url(/sections/"], [style*="url(/audio/art/"],
-  [style*='url("/saints/'], [style*='url("/history/'], [style*='url("/covers/'], [style*='url("/icons/'],
-  [style*='url("/discover/'], [style*='url("/theology/'], [style*='url("/sections/'], [style*='url("/audio/art/'],
-  [style*="url(https://purifyapp.net/covers/"], [style*="url(https://purifyapp.net/history/"],
-  [style*='url("https://purifyapp.net/covers/'], [style*='url("https://purifyapp.net/history/'],
-  [style*="url(data:image"], [style*='url("data:image']
-) {
- filter: grayscale(1);
-}
-
-/* New in the library (build 102 note 5, components/library/NewMarks.tsx): a new
-   thing's card has a fine red edge and a soft red light within it, still; the
-   page's own mark is a red dot with the same light. The Church's red, its token. */
+/* The Herald outline (components/library/NewMarks.tsx): one fine red line round a new
+   thing, and nothing else, still (2.1, his word of 2026-12-25: "more simplified, more
+   clean"; until then it had a red light within it too). The Church's red, its token.
+   Inward, never outward: a windowed list's rows are painted inside their own boxes
+   (.cv-row's content-visibility), and a line past the row would be cut there. */
 .lib-new-edge {
-  /* Inward, never outward: a windowed list's rows are painted inside their own
-     boxes (.cv-row's content-visibility), so a light that reached past the row
-     would stop in a straight line (build 102 note 2's fault). */
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--color-crimson) 80%, transparent),
-    inset 0 0 30px -6px color-mix(in srgb, var(--color-crimson) 50%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--color-crimson);
 }
-.lib-new-dot {
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--color-crimson) 22%, transparent),
-    0 0 10px color-mix(in srgb, var(--color-crimson) 60%, transparent);
+/* A new thing's small line, "New" first (NewFirst). It is one line, always: a fact with no room after the word falls to
+   a line below it, which is not shown, so no row is taller for being new. The two points above and below are for the
+   marks that Nepali and Georgian set over and under their letters. */
+.new-first {
+  display: flex;
+  flex-wrap: wrap;
+  max-height: calc(1.5em + 4px);
+  max-height: calc(1lh + 4px);
+  margin-block: -2px;
+  padding-block: 2px;
+  overflow: hidden;
+}
+.new-first > * {
+  white-space: pre;
 }
 
 /* New things in a list whose rows stand edge to edge: the study trays of Doctrine,
@@ -16431,8 +16423,6 @@ html[data-art] :is(
 .theology-rule .lib-new-edge {
   inset: 2px;
   border-radius: 12px;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-crimson) 80%, transparent);
-  background: color-mix(in srgb, var(--color-crimson) 7%, transparent);
 }
 .theology-rule:has(.lib-new-edge) + .theology-rule:has(.lib-new-edge) .lib-new-edge {
   top: -2px;
@@ -16552,4 +16542,16 @@ html[data-art] :is(
 }
 :where([data-motion="reduce"]) .today-hero-picture {
   animation: none;
+}
+
+/*
+ * The calendar the website draws for the day of the visit (lib/calendar/serverDay.server.ts) is never shown to a reader
+ * whose own day is another: it keeps its room, unseen, until the page has the reader's day, a moment later. The
+ * calendar's outline stands there meanwhile, for that reader alone.
+ */
+html[data-other-day] [data-calendar-drawn] {
+  visibility: hidden;
+}
+html:not([data-other-day]) .calendar-waits {
+  display: none;
 }

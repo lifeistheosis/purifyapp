@@ -1,0 +1,1263 @@
+diff --git a/components/calendar/CalendarClient.tsx b/components/calendar/CalendarClient.tsx
+index 519db0c63..bf6d0a516 100644
+--- a/components/calendar/CalendarClient.tsx
++++ b/components/calendar/CalendarClient.tsx
+@@ -39,7 +39,6 @@ import {
+   paschaReckoningFor,
+   dayReadings,
+   readingsOptionsFor,
+-  shiftForStyle,
+ } from "@/lib/calendar/orthodox";
+ import { useToday } from "@/lib/calendar/useToday";
+ import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+@@ -111,10 +110,10 @@ export function CalendarClient() {
+       (day.getUTCFullYear() === year && day.getUTCMonth() === month
+         ? day
+         : new Date(Date.UTC(year, month, 1, 12)));
+-    // The commemorations use the style-shifted date; the readings and the
+-    // fast take the civil day, as useChurchDay does (the readings follow the
+-    // Paschal cycle, which both calendars keep on the same day, and the fast
+-    // moves only its fixed dates itself). The official calendar's list
++    // All three take the civil day, as useChurchDay hands it to them: the
++    // readings follow the Paschal cycle, which both calendars keep on the
++    // same day, and the commemorations and the fast each move only their
++    // fixed dates themselves. The official calendar's list
+     // answers a New Calendar reader (1.6); an Old Calendar reader is not
+     // handed it (readingsOptionsFor), and which readings they should be shown
+     // is still an editorial question.
+@@ -126,7 +125,7 @@ export function CalendarClient() {
+       year,
+       month,
+       selectedDay,
+-      selectedCommemorations: commemorationsOn(shiftForStyle(selectedDay, style)),
++      selectedCommemorations: commemorationsOn(selectedDay, style),
+       selectedFast: fastingStatus(selectedDay, style, reckoning),
+       pascha: paschaInfo(day, reckoning),
+       grid: monthGrid(year, month, day, style, reckoning),
+diff --git a/components/calendar/dayPictures.ts b/components/calendar/dayPictures.ts
+index a5caa545f..0443b1fdc 100644
+--- a/components/calendar/dayPictures.ts
++++ b/components/calendar/dayPictures.ts
+@@ -1,6 +1,6 @@
+ import { getImageProps } from "next/image";
+ 
+-import { commemorationsOn, dayReadings, readingsOptionsFor, shiftForStyle } from "@/lib/calendar/orthodox";
++import { commemorationsOn, dayReadings, readingsOptionsFor } from "@/lib/calendar/orthodox";
+ import { writerOf } from "@/lib/calendar/readingWriters";
+ import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
+ 
+@@ -31,7 +31,7 @@ export function dayPictures(iso: string, style: CalStyle): { src: string; sizes:
+   const day = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12));
+   if (Number.isNaN(day.getTime())) return [];
+   const out: { src: string; sizes: string }[] = [];
+-  commemorationsOn(shiftForStyle(day, style)).forEach((c, i) => {
++  commemorationsOn(day, style).forEach((c, i) => {
+     const src = c.saint?.iconUrl;
+     if (src) out.push({ src, sizes: i === 0 ? FIRST_SAINT_SIZES : ROW_PICTURE_SIZES });
+   });
+diff --git a/lib/calendar/__tests__/daySwitch.test.ts b/lib/calendar/__tests__/daySwitch.test.ts
+index 3aeeea705..0602f2223 100644
+--- a/lib/calendar/__tests__/daySwitch.test.ts
++++ b/lib/calendar/__tests__/daySwitch.test.ts
+@@ -4,7 +4,7 @@ import path from "node:path";
+ import { afterEach, describe, expect, it, vi } from "vitest";
+ 
+ import { FIRST_SAINT_SIZES, ROW_PICTURE_SIZES, dayPictures, isoShift } from "@/components/calendar/dayPictures";
+-import { commemorationsOn, shiftForStyle } from "@/lib/calendar/orthodox";
++import { commemorationsOn } from "@/lib/calendar/orthodox";
+ 
+ /**
+  * Switching days on the computer's calendar (his word, 2026-12-17: "on the site can we optimize the switching
+@@ -77,7 +77,7 @@ describe("the website asks for a day's pictures ahead", () => {
+   it("a day's pictures are its saints' icons in their order, the first at its larger size, then its readings' writers", () => {
+     const iso = "2026-12-15";
+     const pics = dayPictures(iso, "new");
+-    const saints = commemorationsOn(shiftForStyle(new Date(Date.UTC(2026, 11, 15, 12)), "new"));
++    const saints = commemorationsOn(new Date(Date.UTC(2026, 11, 15, 12)), "new");
+     const withIcons = saints.filter((c) => c.saint?.iconUrl);
+     expect(withIcons.length).toBeGreaterThan(0);
+     expect(pics.slice(0, withIcons.length).map((p) => p.src)).toEqual(withIcons.map((c) => c.saint!.iconUrl));
+diff --git a/lib/calendar/__tests__/longDate.test.ts b/lib/calendar/__tests__/longDate.test.ts
+index 5f7f60067..1c11360e6 100644
+--- a/lib/calendar/__tests__/longDate.test.ts
++++ b/lib/calendar/__tests__/longDate.test.ts
+@@ -41,10 +41,30 @@ describe("formatLongDateDual", () => {
+     expect(greek).toContain(" / ");
+     expect(greek).toContain("2026");
+     expect(greek).not.toMatch(/November|October|Friday/);
+-    // Across a year's end the two dates fall in different months and years
+-    // of the civil calendar; the year printed is the civil one, as before.
+-    const english = formatLongDateDual(at(2027, 1, 5), "old", "en");
+-    expect(english).toBe(formatLongDateDual(at(2027, 1, 5), "old"));
+-    expect(english).toContain("January 5 / December 23, 2027");
++  });
++
++  it("gives each date its own year from January 1 to 13, when the two stand in two years", () => {
++    // It read "January 10 / December 28, 2027" until 2026-12-25 (his note 30): that December 28 is in 2026.
++    expect(formatLongDateDual(at(2027, 1, 10), "old", "en")).toBe("Sunday · January 10, 2027 / December 28, 2026");
++    for (let day = 1; day <= 31; day++) {
++      const d = at(2027, 1, day);
++      const church = new Date(d.getTime() - 13 * 86_400_000);
++      const english = formatLongDateDual(d, "old", "en");
++      expect(english).toBe(formatLongDateDual(d, "old"));
++      if (day <= 13) {
++        expect(english).toContain(`January ${day}, 2027 / December ${church.getUTCDate()}, 2026`);
++      } else {
++        expect(english).toContain(`January ${day} / January ${church.getUTCDate()}, 2027`);
++        expect(english).not.toContain("2026");
++      }
++    }
++    for (const locale of ["de", "el", "ru", "ro", "sr", "ka", "ar"]) {
++      const said = formatLongDateDual(at(2027, 1, 10), "old", locale);
++      const digits = said.replace(/[٠-٩]/g, (c) => String("٠١٢٣٤٥٦٧٨٩".indexOf(c)));
++      const [civil, church] = digits.split(" / ");
++      expect(civil, locale).toContain("2027");
++      expect(church, locale).toContain("2026");
++      expect(church, locale).not.toContain("2027");
++    }
+   });
+ });
+diff --git a/lib/calendar/__tests__/oneReckoning.test.ts b/lib/calendar/__tests__/oneReckoning.test.ts
+index 447650991..18c2b6731 100644
+--- a/lib/calendar/__tests__/oneReckoning.test.ts
++++ b/lib/calendar/__tests__/oneReckoning.test.ts
+@@ -2,27 +2,28 @@
+ //
+ // Purify supports two reckonings, and they differ in only one of the two
+ // cycles. The menaion (the fixed cycle: each date's saints and feasts, the
+-// fixed fasts) falls 13 days later for an Old Calendar reader, so a
+-// commemoration is looked up on the day `shiftForStyle` moves back. The
+-// Paschal cycle (Lent, Holy Week, Pascha, Pentecost, the readings counted from
+-// Pascha) and the weekday do NOT move: both reckonings keep Pascha on the same
+-// civil day, and a Wednesday is a Wednesday in both.
++// fixed fasts) falls 13 days later for an Old Calendar reader. The Paschal
++// cycle (Lent, Holy Week, Pascha, Pentecost, the readings counted from Pascha)
++// and the weekday do NOT move: both reckonings keep Pascha on the same civil
++// day, and a Wednesday is a Wednesday in both.
+ //
+ // So there are two mistakes to guard against, and both have happened:
+ //
+-// 1. A commemoration looked up on the civil day. /fasting did this until
+-//    2026-08-02, and the month grid after it, so an Old Calendar reader was
+-//    shown New Calendar saints on one screen and their own on the next.
+-//    Every file that calls commemorationsOn must shift (or go through
+-//    useChurchDay, which owns the shift).
++// 1. A commemoration looked up without the reader's calendar. /fasting did
++//    this until 2026-08-02, and the month grid after it, so an Old Calendar
++//    reader was shown New Calendar saints on one screen and their own on the
++//    next. commemorationsOn now takes the style and will not compile without
++//    it (2026-12-25).
+ //
+-// 2. A Paschal-cycle function handed the shifted day. Until 2026-10-29 every
+-//    surface handed fastingStatus the shifted day, and it read the weekday and
+-//    Lent from it: an Old Calendar reader's Wednesday and Friday fast showed
+-//    on Tuesday and Thursday, and Lent and Bright Week came 13 days late. A
+-//    reader reported it. fastingStatus and currentSeason now take the civil
+-//    day and the style and move only their fixed dates themselves, and none
+-//    of the functions below may be given a shifted day.
++// 2. A function that reads the weekday or the Paschal cycle handed the shifted
++//    day. Until 2026-10-29 every surface handed fastingStatus the shifted day,
++//    and it read the weekday and Lent from it: an Old Calendar reader's
++//    Wednesday and Friday fast showed on Tuesday and Thursday, and Lent and
++//    Bright Week came 13 days late. A reader reported it. commemorationsOn was
++//    the last, and so it could not know the Sunday after the Nativity (his
++//    note 30). fastingStatus, currentSeason and commemorationsOn take the
++//    civil day and the style and move only their fixed dates themselves, and
++//    none of the functions below may be given a shifted day.
+ //
+ // This reads source because there is no type that can express "you passed
+ // the wrong one of two dates". If it fails, pass the civil day (and the
+@@ -37,17 +38,9 @@ const ROOT = process.cwd();
+ // neither was lib/prayers/season.ts.
+ const SURFACES = ["app", "components", "lib"];
+ 
+-/** Calling the fixed-cycle lookup directly, rather than via useChurchDay. */
+-const RAW_COMMEMORATIONS = /\bcommemorationsOn\s*\(/;
+-// A CALL, not a mention. This was /\bshiftForStyle\b/, which an unused import
+-// satisfies: deleting the shift from a lookup while leaving the symbol in the
+-// import block kept this guard green. Found by planting exactly that
+-// regression in lib/prayers/season.ts and watching the suite stay green.
+-const HAS_SHIFT = /\bshiftForStyle\s*\(/;
+-const VIA_HOOK = /\buseChurchDay\b/;
+-
+ /** Functions that read the Paschal cycle or the weekday: civil day only. */
+ const CIVIL_ONLY = [
++  "commemorationsOn",
+   "fastingStatus",
+   "currentSeason",
+   "dayReadings",
+@@ -112,23 +105,13 @@ function shiftedCivilCalls(src: string): string[] {
+ }
+ 
+ describe("one reckoning per reader", () => {
+-  it("every surface that looks up a commemoration applies the shift", () => {
+-    const offenders: string[] = [];
+-    for (const { rel, src } of sources()) {
+-      if (!RAW_COMMEMORATIONS.test(src)) continue;
+-      if (VIA_HOOK.test(src) || HAS_SHIFT.test(src)) continue;
+-      offenders.push(rel);
+-    }
+-    expect(
+-      offenders,
+-      `These call commemorationsOn without shiftForStyle and without ` +
+-        `useChurchDay, so an Old (Julian) Calendar reader sees the New ` +
+-        `Calendar saints here and their own everywhere else:\n  ` +
+-        offenders.join("\n  "),
+-    ).toEqual([]);
++  it("the day's commemorations ask for the reader's calendar, with none taken for granted", () => {
++    // A style left optional would show the New Calendar's saints to an Old Calendar reader wherever one was forgotten.
++    const engine = fs.readFileSync(path.join(ROOT, "lib/calendar/orthodox.ts"), "utf8");
++    expect(engine).toContain("export function commemorationsOn(date: Date, style: CalStyle): Commemoration[] {");
+   });
+ 
+-  it("no surface hands a Paschal-cycle function the shifted day", () => {
++  it("no surface hands a function that reads the weekday or the Paschal cycle the shifted day", () => {
+     const offenders: string[] = [];
+     for (const { rel, src } of sources()) {
+       for (const call of shiftedCivilCalls(src)) offenders.push(`${rel}: ${call}`);
+@@ -153,9 +136,12 @@ describe("one reckoning per reader", () => {
+     expect(shiftedCivilCalls("const todayLookup = shiftForStyle(day, style); dayReadings(todayLookup, o);")).toEqual([
+       "dayReadings(todayLookup)",
+     ]);
++    // And on the shapes the calendar's own calls had until 2026-12-25.
++    expect(shiftedCivilCalls("const lookup = shiftForStyle(d, s); commemorationsOn(lookup, s); fastingStatus(d, s);")).toEqual([
++      "commemorationsOn(lookup)",
++    ]);
++    expect(shiftedCivilCalls("commemorationsOn(shiftForStyle(day, style), style)")).toEqual(["commemorationsOn(shiftForStyle(...))"]);
+     // The right shape passes.
+-    expect(
+-      shiftedCivilCalls("const lookup = shiftForStyle(d, s); commemorationsOn(lookup); fastingStatus(d, s);"),
+-    ).toEqual([]);
++    expect(shiftedCivilCalls("const md = monthDay(shiftForStyle(d, s)); commemorationsOn(d, s); fastingStatus(d, s);")).toEqual([]);
+   });
+ });
+diff --git a/lib/calendar/__tests__/reposeNote.test.ts b/lib/calendar/__tests__/reposeNote.test.ts
+index c3edfd9b5..a724eb859 100644
+--- a/lib/calendar/__tests__/reposeNote.test.ts
++++ b/lib/calendar/__tests__/reposeNote.test.ts
+@@ -24,14 +24,14 @@ describe("the mark before a repose", () => {
+   });
+ 
+   it("gives Pelagia of Tarsus her dagger on May 4", () => {
+-    const pelagia = commemorationsOn(new Date(Date.UTC(2027, 4, 4, 12))).find((c) => /Pelagia of Tarsus/.test(c.name));
++    const pelagia = commemorationsOn(new Date(Date.UTC(2027, 4, 4, 12)), "new").find((c) => /Pelagia of Tarsus/.test(c.name));
+     expect(pelagia?.note).toBe("† ca. 290");
+   });
+ 
+   it("leaves no repose plus on any day of the year", () => {
+     // 2028 is a leap year, so February 29 is read too.
+     for (let t = Date.UTC(2028, 0, 1, 12); t < Date.UTC(2029, 0, 1, 12); t += 86_400_000) {
+-      for (const c of commemorationsOn(new Date(t))) {
++      for (const c of commemorationsOn(new Date(t), "new")) {
+         expect(c.note ?? "", c.name).not.toMatch(/(^|\s|\()\+/);
+       }
+     }
+diff --git a/lib/calendar/__tests__/sundayAfterNativity.test.ts b/lib/calendar/__tests__/sundayAfterNativity.test.ts
+new file mode 100644
+index 000000000..4739213ba
+--- /dev/null
++++ b/lib/calendar/__tests__/sundayAfterNativity.test.ts
+@@ -0,0 +1,139 @@
++// David the King, Joseph the Betrothed and James the Brother of the Lord, on the Sunday after the Nativity (his note
++// 30): the one commemoration in the calendar with no date of its own. Until 2026-12-25 no day named them.
++//
++// The days below are read from the Churches' own calendars, never worked out from the code: the Orthodox Church in
++// America's for the New calendar, the Russian for the Old, and the Church of Cyprus's books. The addresses are in
++// docs/plans/his-notes/30-sunday-after-nativity.md.
++
++import { describe, expect, it } from "vitest";
++import fs from "node:fs";
++import path from "node:path";
++
++import { churchCalendar } from "@/lib/catechism/select";
++import { coursePosition } from "@/lib/calendar/course";
++import { commemorationsOn, fastingStatus, monthGrid, type CalStyle } from "@/lib/calendar/orthodox";
++import { churchDayOf } from "@/lib/calendar/useChurchDay";
++import { feastThreadText } from "@/lib/community/feastText";
++import { churchDayLine } from "@/lib/journal/churchDay";
++import { buildDayTable } from "@/lib/widget/dayTable";
++
++const DAY = 86_400_000;
++const THREE = "Righteous David the King, Joseph the Betrothed, and James the Brother of the Lord";
++const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
++const names = (iso: string, style: CalStyle) => commemorationsOn(at(iso), style).map((c) => c.name);
++const three = (iso: string, style: CalStyle) => commemorationsOn(at(iso), style).find((c) => c.name === THREE);
++
++describe("the Sunday after the Nativity", () => {
++  it("names the three on December 27, 2026, first in the day's list, for a reader on the New calendar", () => {
++    expect(names("2026-12-27", "new")).toEqual([
++      THREE,
++      "Protomartyr and Archdeacon Stephen",
++      "St. Theodore the Branded, Confessor",
++      "St. Theodore I of Constantinople",
++    ]);
++    // The day as it is in a year when the 27th is not the Sunday, and nothing lost from it.
++    expect(names("2026-12-27", "new").slice(1)).toEqual(names("2024-12-27", "new"));
++    expect(three("2026-12-27", "new")?.note).toBe("on the Sunday after the Nativity");
++    expect(three("2027-01-10", "new")).toBeUndefined();
++  });
++
++  it("names them on January 10, 2027 for a reader on the Old", () => {
++    expect(names("2027-01-10", "old")).toEqual([THREE, "20,000 Martyrs Burned at Nicomedia"]);
++    expect(three("2027-01-10", "old")?.note).toBe("on the Sunday after the Nativity");
++    expect(three("2026-12-27", "old")).toBeUndefined();
++  });
++
++  it("keeps them on December 26 when the Nativity is itself a Sunday, after the Synaxis of the Theotokos", () => {
++    // The New calendar's 2022 and 2033; the Old's civil January 8 of 2024 and 2029.
++    for (const [iso, style] of [["2022-12-26", "new"], ["2033-12-26", "new"], ["2024-01-08", "old"], ["2029-01-08", "old"]] as const) {
++      expect(names(iso, style), `${style} ${iso}`).toEqual(["Synaxis of the Most Holy Theotokos", THREE]);
++      expect(three(iso, style)?.note).toBe("kept today when the Nativity falls on a Sunday");
++    }
++    // The next Sunday is January 1, and is not theirs.
++    expect(three("2023-01-01", "new")).toBeUndefined();
++    expect(three("2024-01-14", "old")).toBeUndefined();
++  });
++
++  it("is December 26 itself when that is the Sunday, and as late as the 31st", () => {
++    expect(names("2021-12-26", "new")).toEqual(["Synaxis of the Most Holy Theotokos", THREE]);
++    expect(three("2021-12-26", "new")?.note).toBe("on the Sunday after the Nativity");
++    expect(names("2023-12-31", "new")[0]).toBe(THREE);
++  });
++
++  it("comes once after every Nativity, on the Sunday the day's readings are that Sunday's", () => {
++    for (const style of ["new", "old"] as const) {
++      for (let year = 1901; year <= 2098; year++) {
++        // The Nativity by this calendar, on the civil one, and the twelve days after it.
++        const nativity = Date.UTC(year, 11, style === "new" ? 25 : 38, 12);
++        const kept: Date[] = [];
++        for (let i = -20; i <= 20; i++) {
++          const d = new Date(nativity + i * DAY);
++          if (commemorationsOn(d, style).some((c) => c.name === THREE)) kept.push(d);
++        }
++        expect(kept, `${style} ${year}`).toHaveLength(1);
++        const after = Math.round((kept[0].getTime() - nativity) / DAY);
++        if (new Date(nativity).getUTCDay() === 0) {
++          expect(after, `${style} ${year}`).toBe(1);
++        } else {
++          expect(kept[0].getUTCDay(), `${style} ${year}`).toBe(0);
++          expect(after, `${style} ${year}`).toBeGreaterThanOrEqual(1);
++          expect(after, `${style} ${year}`).toBeLessThanOrEqual(6);
++          const course = coursePosition(kept[0], style);
++          expect(course && "kind" in course ? course.kind : null, `${style} ${year}`).toBe("sunday-after-nativity");
++        }
++      }
++    }
++  });
++});
++
++describe("where the day is read", () => {
++  it("leaves St. Stephen at the head of December 27, on Today, the month, the journal and the widget", () => {
++    const day = churchDayOf(at("2026-12-27"), "new");
++    expect(day.headline?.name).toBe("Protomartyr and Archdeacon Stephen");
++    expect(day.headlineSaint?.slug).toBe("stephen-the-protomartyr");
++    expect(day.commemorations.map((c) => c.name)).toContain(THREE);
++    const cell = monthGrid(2026, 11, at("2026-12-25"), "new").find((c) => c.iso === "2026-12-27");
++    expect(cell).toMatchObject({ hasFeast: true, headlineName: "Protomartyr and Archdeacon Stephen" });
++    expect(churchDayLine(at("2026-12-27"), "new").headline).toBe("Protomartyr and Archdeacon Stephen");
++    expect(buildDayTable(at("2026-12-27"), 1).days["2026-12-27"].new.saint).toBe("Protomartyr and Archdeacon Stephen");
++  });
++
++  it("leads with the three where the day keeps no feast, as on January 10, 2027 by the Old calendar", () => {
++    const day = churchDayOf(at("2027-01-10"), "old");
++    expect(day.headline?.name).toBe(THREE);
++    expect(monthGrid(2027, 0, at("2027-01-10"), "old").find((c) => c.iso === "2027-01-10")?.headlineName).toBe(THREE);
++    expect(buildDayTable(at("2027-01-10"), 1).days["2027-01-10"].old.saint).toBe(THREE);
++    // The community's thread for the day says it whole.
++    expect(feastThreadText(day.headline!).title).toBe(`Today we remember ${THREE}`);
++  });
++
++  it("names no page, so no day's quiz changes: the apps carry those days ahead", () => {
++    expect(three("2026-12-27", "new")).not.toHaveProperty("slug");
++    expect(three("2026-12-27", "new")?.saint).toBeUndefined();
++    // The same saints for the quiz as in a year when the day is not the Sunday.
++    expect([...churchCalendar("2026-12-27", "new").saints]).toEqual([...churchCalendar("2024-12-27", "new").saints]);
++    expect([...churchCalendar("2027-01-10", "old").saints]).toEqual([...churchCalendar("2026-01-10", "old").saints]);
++    expect(churchCalendar("2026-12-27", "new").saints.has("stephen-the-protomartyr")).toBe(true);
++  });
++});
++
++describe("the days without a fast after the Nativity", () => {
++  it("end before the eve of Theophany in either calendar: January 4, and January 17 for the Old", () => {
++    expect(fastingStatus(at("2027-01-04"), "new").ruleId).toBe("twelveDays");
++    expect(fastingStatus(at("2027-01-05"), "new").ruleId).not.toBe("twelveDays");
++    expect(fastingStatus(at("2027-01-17"), "old").ruleId).toBe("twelveDays");
++    expect(fastingStatus(at("2027-01-18"), "old").ruleId).not.toBe("twelveDays");
++  });
++
++  it("say so with no date, which would be wrong on one calendar or the other", () => {
++    expect(fastingStatus(at("2027-01-04"), "new").rule).not.toMatch(/\d/);
++    const dir = path.join(process.cwd(), "lib/i18n/messages");
++    const catalogs = fs.readdirSync(dir).filter((f) => f.endsWith(".json"));
++    expect(catalogs).toHaveLength(21);
++    for (const f of catalogs) {
++      const line = (JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) as Record<string, string>)["calendar.fast.twelveDays.rule"];
++      expect(line, f).toBeTruthy();
++      expect(line, f).not.toMatch(/\p{Nd}|\(|\)/u);
++    }
++  });
++});
+diff --git a/lib/calendar/mode.ts b/lib/calendar/mode.ts
+index feaf0f104..c57be13f1 100644
+--- a/lib/calendar/mode.ts
++++ b/lib/calendar/mode.ts
+@@ -1,7 +1,6 @@
+ import {
+   commemorationsOn,
+   fastingStatus,
+-  shiftForStyle,
+   type CalStyle,
+   type FastKind,
+   type PaschaReckoning,
+@@ -57,15 +56,13 @@ export function modeFor(opts: {
+  * `date` is in the UTC-noon frame every "today" surface passes around
+  * (`useToday()`, `useChurchDay().day`, `startOfDayLocal`), not a wall-clock
+  * Date; lib/rhythm/dayKey.ts explains why mixing the two is off by one day
+- * for half the planet. The commemorations are looked up on the day shifted
+- * for Old Calendar readers, exactly as the month grid does it; the fast takes
+- * the civil day and the style, and moves only its fixed dates.
+- * lib/calendar/__tests__/oneReckoning.test.ts holds both.
++ * for half the planet. The commemorations and the fast each take the civil day
++ * and the style, exactly as the month grid hands them, and move only their
++ * fixed dates. lib/calendar/__tests__/oneReckoning.test.ts holds both.
+  */
+ export function resolveMode(date: Date, style: CalStyle = "new", reckoning: PaschaReckoning = "orthodox"): LiturgicalMode {
+-  const lookup = shiftForStyle(date, style);
+   return modeFor({
+-    hasFeast: commemorationsOn(lookup).some((c) => c.kind === "feast"),
++    hasFeast: commemorationsOn(date, style).some((c) => c.kind === "feast"),
+     fast: fastingStatus(date, style, reckoning).kind,
+   });
+ }
+diff --git a/lib/calendar/orthodox.ts b/lib/calendar/orthodox.ts
+index 02a502044..d410fa35a 100644
+--- a/lib/calendar/orthodox.ts
++++ b/lib/calendar/orthodox.ts
+@@ -282,7 +282,8 @@ export function fastingStatus(date: Date, style: CalStyle, reckoning: PaschaReck
+  kind: "fast-free",
+  ruleId: "twelveDays",
+  label: "Fast-free",
+- rule: "Twelve Days of Christmas. No fast through Theophany Eve (Jan 4).",
++ // No date here: January 4 is the 17th on the civil calendar for an Old Calendar reader, and the eve itself is the 5th.
++ rule: "Twelve Days of Christmas. No fast until the eve of Theophany.",
+  };
+  }
+  if (inRangeInclusive(d, pascha, brightWeekEnd)) {
+@@ -546,22 +547,59 @@ export function formatReposeNote(note: string | undefined): string | undefined {
+   .replace(/(^|\s|\()\+\s?(?=\p{L})/gu, "$1† ");
+ }
+ 
++const DAVID_JOSEPH_JAMES = "Righteous David the King, Joseph the Betrothed, and James the Brother of the Lord";
++
++/**
++ * David the King, Joseph the Betrothed and James the Brother of the Lord, the
++ * one commemoration here with no date of its own: the Sunday after the
++ * Nativity, December 26 to 31; or December 26 in a year with no such Sunday,
++ * the Nativity being one itself and the next the 1st of January.
++ *
++ * `civil` gives the weekday, the same in both calendars, and `fixed`, the same
++ * day in the reader's own calendar, gives the date. The Churches' calendars it
++ * was settled at: docs/plans/his-notes/30-sunday-after-nativity.md.
++ *
++ * It names no page, though St. James has one: the daily quiz draws from the
++ * day's pages, and the apps carry its days ahead (lib/catechism/select.ts).
++ */
++function keptWithTheNativity(civil: Date, fixed: Date): Commemoration | null {
++ const day = fixed.getUTCDate();
++ if (fixed.getUTCMonth() !== 11 || day < 26) return null;
++ const dow = civil.getUTCDay();
++ if (dow === 0) return { name: DAVID_JOSEPH_JAMES, note: "on the Sunday after the Nativity" };
++ if (dow === 1 && day === 26) return { name: DAVID_JOSEPH_JAMES, note: "kept today when the Nativity falls on a Sunday" };
++ return null;
++}
++
+ /**
+- * Every commemoration we list for the given calendar date: major feasts,
+- * named saints, plus any registry saints whose feast day matches. Items
+- * with a `slug` that names a profile carry that saint in brief, so the UI
+- * can show the icon and link the profile.
++ * Every commemoration we list for a CIVIL day, in the reader's calendar: major
++ * feasts, named saints, plus any registry saints whose feast day matches.
++ * Items with a `slug` that names a profile carry that saint in brief, so the
++ * UI can show the icon and link the profile.
++ *
++ * The civil day and the style, as fastingStatus takes them, and it moves the
++ * fixed dates itself. Until 2026-12-25 it was handed the day already moved
++ * back 13 days, whose weekday is wrong for an Old Calendar reader, so it could
++ * not know a Sunday (his note 30). `style` is not optional: a caller that
++ * forgot it would show the New Calendar's saints to an Old Calendar reader.
+  */
+-export function commemorationsOn(date: Date): Commemoration[] {
+- const entries = (DAILY[mmdd(date)] ?? []).map((c) => {
++export function commemorationsOn(date: Date, style: CalStyle): Commemoration[] {
++ const civil = startOfDayUtc(date);
++ const fixed = shiftForStyle(civil, style);
++ const entries: Commemoration[] = (DAILY[mmdd(fixed)] ?? []).map((c) => {
+  const saint = c.slug ? PROFILED_BY_SLUG.get(c.slug) : undefined;
+  return { ...c, note: formatReposeNote(c.note), saint };
+  });
+ 
++ // First on their Sunday, as the calendars print them; on the 26th the
++ // Synaxis of the Theotokos, the feast of the day itself, goes before them.
++ const three = keptWithTheNativity(civil, fixed);
++ if (three) entries.splice(fixed.getUTCDate() === 26 ? 1 : 0, 0, three);
++
+  // Fold in any registry saints whose feast day matches but are not already
+  // in the daily JSON (rare safety net, the JSON should cover the major ones).
+  const inJson = new Set(entries.map((e) => e.slug).filter(Boolean));
+- for (const s of feastsOn(date)) {
++ for (const s of feastsOn(fixed)) {
+  if (!inJson.has(s.slug)) {
+  entries.push({
+  name: s.name,
+@@ -1026,12 +1064,10 @@ export function monthGrid(
+  const gridStart = addDays(first, -startDow);
+  const cells: MonthCell[] = [];
+  for (let i = 0; i < 42; i++) {
++ // The civil day throughout: the commemorations and the fast each move
++ // their own fixed dates for the reader's calendar.
+  const d = addDays(gridStart, i);
+- // The cell's own lookup date, shifted per reader. `d` stays civil below
+- // for iso, day, inMonth and isToday, which are facts about the square
+- // on the page rather than about the liturgical day it carries.
+- const lookup = shiftForStyle(d, style);
+- const commemorations = commemorationsOn(lookup);
++ const commemorations = commemorationsOn(d, style);
+  const feast = commemorations.find((c) => c.kind === "feast");
+  // No second feastsOn(d) here. It existed only to fill the `saints` field
+  // that MonthCell no longer carries, and commemorationsOn already calls it
+@@ -1121,6 +1157,7 @@ export function formatLongDate(d: Date, locale?: string): string {
+  * Long-date format with both the civil (Gregorian) and the liturgical
+  * (Julian) reckonings when the Old Calendar style is selected, e.g.
+  * Saturday · May 17 / May 4, 2026
++ * Sunday · January 10, 2027 / December 28, 2026
+  * For New Calendar, falls back to the single-style `formatLongDate`.
+  *
+  * `locale` is the reader's language. Without it the date is written in
+@@ -1131,15 +1168,23 @@ export function formatLongDateDual(d: Date, style: "new" | "old", locale?: strin
+  if (style === "new") return formatLongDate(d, locale);
+  const julian = new Date(d);
+  julian.setUTCDate(julian.getUTCDate() - 13);
++ // From January 1 to 13 the two dates stand in two years, so each says its own.
++ const oneYear = julian.getUTCFullYear() === d.getUTCFullYear();
+  if (locale && writesDatesIn(locale)) {
+   const weekday = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(d);
+-  const dayOf = new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", timeZone: "UTC" });
+-  return `${weekday} · ${dayOf.format(d)} / ${dayOf.format(julian)}, ${d.getUTCFullYear()}`;
++  const dayOf = new Intl.DateTimeFormat(locale, {
++   month: "long",
++   day: "numeric",
++   year: oneYear ? undefined : "numeric",
++   timeZone: "UTC",
++  });
++  return `${weekday} · ${dayOf.format(d)} / ${dayOf.format(julian)}${oneYear ? `, ${d.getUTCFullYear()}` : ""}`;
+  }
+  const dow = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][
+  d.getUTCDay()
+  ];
+- return `${dow} · ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()} / ${MONTHS[julian.getUTCMonth()]} ${julian.getUTCDate()}, ${d.getUTCFullYear()}`;
++ const dayOf = (x: Date) => `${MONTHS[x.getUTCMonth()]} ${x.getUTCDate()}${oneYear ? "" : `, ${x.getUTCFullYear()}`}`;
++ return `${dow} · ${dayOf(d)} / ${dayOf(julian)}${oneYear ? `, ${d.getUTCFullYear()}` : ""}`;
+ }
+ 
+ /**
+diff --git a/lib/calendar/useChurchDay.ts b/lib/calendar/useChurchDay.ts
+index 378521a87..0159f000f 100644
+--- a/lib/calendar/useChurchDay.ts
++++ b/lib/calendar/useChurchDay.ts
+@@ -12,9 +12,10 @@
+ // The shift is deliberately partial, and that asymmetry is the whole reason
+ // this is a named module rather than a one-liner:
+ //
+-//   - commemorations and the fast are looked up on the SHIFTED date, because
+-//     they hang off the fixed MM-DD menologion, which is what the two
+-//     reckonings disagree about.
++//   - commemorations and the fast's fixed dates hang off the fixed MM-DD
++//     menologion, which is what the two reckonings disagree about. Both take
++//     the CIVIL date and the style, and move those dates themselves: a Sunday
++//     or a Wednesday is the same day in both.
+ //   - readings and the count to Pascha stay on the CIVIL date, because both
+ //     styles compute Pascha from the same Julian algorithm, so shifting them
+ //     would move the paschal cycle twice.
+@@ -32,7 +33,6 @@ import {
+   paschaInfo,
+   dayReadings,
+   readingsOptionsFor,
+-  shiftForStyle,
+   type CalStyle,
+   type Commemoration,
+   type FastingStatus,
+@@ -81,14 +81,13 @@ export type ChurchDay = {
+  * else.
+  */
+ export function churchDayOf(today: Date, style: CalStyle, order: CourseOrder = "slavic"): ChurchDay {
+-  const lookup = shiftForStyle(today, style);
+   // The Pascha the reader keeps: the Western for the Orthodox Church of Finland on the New calendar.
+   const reckoning = paschaReckoningFor(order, style);
+   // On the civil day, as before: both calendars reckon Pascha alike, so
+   // shifting the readings would move the Paschal cycle twice. The official
+   // list is a New Calendar one and is kept from an Old Calendar reader.
+   const appointed = dayReadings(today, readingsOptionsFor(style, order));
+-  const commemorations = commemorationsOn(lookup);
++  const commemorations = commemorationsOn(today, style);
+   const headline =
+     commemorations.find((c) => c.kind === "feast") ?? commemorations[0];
+   return {
+diff --git a/lib/catechism/select.ts b/lib/catechism/select.ts
+index c037e9a87..1895a12c0 100644
+--- a/lib/catechism/select.ts
++++ b/lib/catechism/select.ts
+@@ -11,8 +11,8 @@
+ //   1. seed = the first 32 bits of sha256(`${date}:${reckoning}`), driving a
+ //      xorshift32. Every random choice below reads from that one stream, so
+ //      the output is a function of (bank, date, reckoning, calendar data).
+-//   2. anchor: the day's commemorations on the SHIFTED date and its readings
+-//      on the CIVIL date, exactly as useChurchDay splits them. Any eligible
++//   2. anchor: the day's commemorations by the reckoning and its readings on
++//      the CIVIL date, exactly as useChurchDay splits them. Any eligible
+ //      question whose calendar_anchor matches is a candidate; one is drawn.
+ //      Skipped when the bank holds fewer than ANCHOR_MIN_BANK eligible
+ //      questions, because a small bank cannot both anchor and keep the
+@@ -91,7 +91,7 @@ export const churchCalendar: CalendarLookup = (date, reckoning) => {
+   const civil = dateFromIso(date);
+   const shifted = shiftForStyle(civil, reckoning);
+   const saints = new Set<string>();
+-  for (const c of commemorationsOn(shifted)) if (c.slug) saints.add(c.slug);
++  for (const c of commemorationsOn(civil, reckoning)) if (c.slug) saints.add(c.slug);
+   for (const s of feastsOn(shifted)) saints.add(s.slug);
+   const readings = new Set<string>();
+   for (const r of readingsOn(civil)) readings.add(`${r.book}:${r.chapter}`);
+diff --git a/lib/community/__tests__/feastCalendar.test.ts b/lib/community/__tests__/feastCalendar.test.ts
+index 8d2e7c886..960c27a3a 100644
+--- a/lib/community/__tests__/feastCalendar.test.ts
++++ b/lib/community/__tests__/feastCalendar.test.ts
+@@ -8,7 +8,7 @@
+ import type { SupabaseClient } from "@supabase/supabase-js";
+ import { beforeEach, describe, expect, it, vi } from "vitest";
+ 
+-import { commemorationsOn, shiftForStyle } from "@/lib/calendar/orthodox";
++import { commemorationsOn } from "@/lib/calendar/orthodox";
+ import { dropHeldFeeds } from "@/lib/community/feedMemo";
+ import { communityDay, feastThreadText } from "@/lib/community/feastText";
+ import { cappedApi } from "@/lib/supabase/__tests__/cappedApi";
+@@ -136,7 +136,7 @@ describe("the feed's saint of the day", () => {
+ describe("opening the day's threads", () => {
+   const expectedTitle = (day: string, calendar: "new" | "old") => {
+     const [y, m, d] = day.split("-").map(Number);
+-    const all = commemorationsOn(shiftForStyle(new Date(Date.UTC(y, m - 1, d, 12)), calendar));
++    const all = commemorationsOn(new Date(Date.UTC(y, m - 1, d, 12)), calendar);
+     return feastThreadText(all.find((c) => c.kind === "feast") ?? all[0]).title;
+   };
+ 
+diff --git a/lib/community/feast.ts b/lib/community/feast.ts
+index e4ed1bb71..3fe0f7ad0 100644
+--- a/lib/community/feast.ts
++++ b/lib/community/feast.ts
+@@ -2,7 +2,7 @@ import "server-only";
+ 
+ import type { SupabaseClient } from "@supabase/supabase-js";
+ 
+-import { commemorationsOn, shiftForStyle } from "@/lib/calendar/orthodox";
++import { commemorationsOn } from "@/lib/calendar/orthodox";
+ import { identity } from "@/lib/profile/server";
+ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
+ 
+@@ -106,7 +106,7 @@ async function openFeastPost(
+   o: { day: string; calendar: FeastCalendar; userId: string; name: string; now: Date },
+ ): Promise<boolean> {
+   const [y, m, d] = o.day.split("-").map(Number);
+-  const all = commemorationsOn(shiftForStyle(new Date(Date.UTC(y, m - 1, d, 12)), o.calendar));
++  const all = commemorationsOn(new Date(Date.UTC(y, m - 1, d, 12)), o.calendar);
+   const headline = all.find((c) => c.kind === "feast") ?? all[0];
+   if (!headline) return true;
+   const text = feastThreadText(headline);
+diff --git a/lib/email/retention/letters.ts b/lib/email/retention/letters.ts
+index 47010efbd..ca3b77a5f 100644
+--- a/lib/email/retention/letters.ts
++++ b/lib/email/retention/letters.ts
+@@ -1,4 +1,4 @@
+-import { commemorationsOn, fastingStatus, shiftForStyle, type CalStyle, type FastKind } from "@/lib/calendar/orthodox";
++import { commemorationsOn, fastingStatus, type CalStyle, type FastKind } from "@/lib/calendar/orthodox";
+ import en from "@/lib/i18n/messages/en.json";
+ import { RULES } from "@/lib/prayers/rules";
+ import { workHref } from "@/lib/reading/workHref";
+@@ -185,7 +185,7 @@ export function bibleHref(book: string, chapter: number, verse = 1): string {
+ export function fastDays(days: readonly Date[], style: CalStyle): LetterDay[] {
+   return days.map((d) => {
+     const status = fastingStatus(d, style);
+-    const feasts = commemorationsOn(shiftForStyle(d, style))
++    const feasts = commemorationsOn(d, style)
+       .filter((c) => c.kind === "feast")
+       .map((c) => c.name);
+     return {
+diff --git a/lib/email/weekly.ts b/lib/email/weekly.ts
+index 9f9621d0b..48b594dc7 100644
+--- a/lib/email/weekly.ts
++++ b/lib/email/weekly.ts
+@@ -62,7 +62,7 @@ export function fastOf(date: Date): { kind: FastKind; label: string } | null {
+ 
+ export function weekAhead(
+   start: Date,
+-  lookup: (d: Date) => Commemoration[] = commemorationsOn,
++  lookup: (d: Date) => Commemoration[] = (d) => commemorationsOn(d, "new"),
+ ): { lines: WeekLine[]; saint: { name: string; slug: string } | null } {
+   const first = startOfUtcDay(start);
+   const days: WeekLine[] = [];
+diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
+index eddb6c3be..8b73a3a18 100644
+--- a/lib/i18n/messages/ar.json
++++ b/lib/i18n/messages/ar.json
+@@ -514,7 +514,7 @@
+   "calendar.fast.fastFree": "بلا صوم",
+   "calendar.fast.none": "بلا صوم",
+   "calendar.fast.twelveDays.label": "بلا صوم",
+-  "calendar.fast.twelveDays.rule": "أيام الميلاد الاثنا عشر. لا صوم حتى عشية الظهور الإلهي (4 يناير).",
++  "calendar.fast.twelveDays.rule": "أيام الميلاد الاثنا عشر، حتى عشية الظهور الإلهي.",
+   "calendar.fast.brightWeek.label": "أسبوع النور، بلا صوم",
+   "calendar.fast.brightWeek.rule": "أسبوع القيامة. لا صوم حتى الأربعاء والجمعة.",
+   "calendar.fast.trinityWeek.label": "أسبوع الثالوث، بلا صوم",
+diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
+index 12a4dedf3..2b1966bec 100644
+--- a/lib/i18n/messages/bg.json
++++ b/lib/i18n/messages/bg.json
+@@ -498,7 +498,7 @@
+   "calendar.fast.fastFree": "Без пост",
+   "calendar.fast.none": "Без пост",
+   "calendar.fast.twelveDays.label": "Без пост",
+-  "calendar.fast.twelveDays.rule": "Дванадесетте дни на Рождество. Няма пост до навечерието на Богоявление (4 януари).",
++  "calendar.fast.twelveDays.rule": "Дванадесетте дни на Рождество, до навечерието на Богоявление.",
+   "calendar.fast.brightWeek.label": "Светла седмица, без пост",
+   "calendar.fast.brightWeek.rule": "Седмицата на Възкресението. Няма пост дори в сряда и петък.",
+   "calendar.fast.trinityWeek.label": "Седмица след Петдесетница, без пост",
+diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
+index 732284055..805233302 100644
+--- a/lib/i18n/messages/de.json
++++ b/lib/i18n/messages/de.json
+@@ -498,7 +498,7 @@
+   "calendar.fast.fastFree": "Ohne Fasten",
+   "calendar.fast.none": "Kein Fasten",
+   "calendar.fast.twelveDays.label": "Fastenfrei",
+-  "calendar.fast.twelveDays.rule": "Die zwölf Weihnachtstage. Kein Fasten bis zum Vorabend von Theophanie (4. Januar).",
++  "calendar.fast.twelveDays.rule": "Die zwölf Weihnachtstage, bis zum Vorabend von Theophanie.",
+   "calendar.fast.brightWeek.label": "Lichte Woche, fastenfrei",
+   "calendar.fast.brightWeek.rule": "Die Woche der Auferstehung. Kein Fasten, auch nicht am Mittwoch und Freitag.",
+   "calendar.fast.trinityWeek.label": "Dreifaltigkeitswoche, fastenfrei",
+diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
+index 6255d7438..65a35e712 100644
+--- a/lib/i18n/messages/el.json
++++ b/lib/i18n/messages/el.json
+@@ -498,7 +498,7 @@
+   "calendar.fast.fastFree": "Κατάλυσις εις πάντα",
+   "calendar.fast.none": "Χωρίς νηστεία",
+   "calendar.fast.twelveDays.label": "Κατάλυση εις πάντα",
+-  "calendar.fast.twelveDays.rule": "Το Δωδεκαήμερο των Χριστουγέννων. Κατάλυση έως την παραμονή των Θεοφανείων (4 Ιανουαρίου).",
++  "calendar.fast.twelveDays.rule": "Το Δωδεκαήμερο των Χριστουγέννων, έως την παραμονή των Θεοφανείων.",
+   "calendar.fast.brightWeek.label": "Διακαινήσιμος Εβδομάδα, κατάλυση",
+   "calendar.fast.brightWeek.rule": "Η εβδομάδα της Αναστάσεως. Κατάλυση εις πάντα, ακόμη και Τετάρτη και Παρασκευή.",
+   "calendar.fast.trinityWeek.label": "Εβδομάδα του Αγίου Πνεύματος, κατάλυση",
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index 0686b6aca..80f6038b7 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -499,7 +499,7 @@
+   "calendar.fast.meatFree": "No meat",
+   "calendar.fast.none": "No fast",
+   "calendar.fast.twelveDays.label": "Fast-free",
+-  "calendar.fast.twelveDays.rule": "Twelve Days of Christmas. No fast through Theophany Eve (Jan 4).",
++  "calendar.fast.twelveDays.rule": "Twelve Days of Christmas, until the eve of Theophany.",
+   "calendar.fast.brightWeek.label": "Bright Week, fast-free",
+   "calendar.fast.brightWeek.rule": "The week of the Resurrection. No fast, even on Wednesday and Friday.",
+   "calendar.fast.trinityWeek.label": "Trinity Week, fast-free",
+diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
+index bb6a48f3d..42e01c2a7 100644
+--- a/lib/i18n/messages/es.json
++++ b/lib/i18n/messages/es.json
+@@ -498,7 +498,7 @@
+   "calendar.fast.fastFree": "Sin ayuno",
+   "calendar.fast.none": "Sin ayuno",
+   "calendar.fast.twelveDays.label": "Sin ayuno",
+-  "calendar.fast.twelveDays.rule": "Los Doce Días de Navidad. No hay ayuno hasta la víspera de la Teofanía (4 de enero).",
++  "calendar.fast.twelveDays.rule": "Los Doce Días de Navidad, hasta la víspera de la Teofanía.",
+   "calendar.fast.brightWeek.label": "Semana Luminosa, sin ayuno",
+   "calendar.fast.brightWeek.rule": "La semana de la Resurrección. No hay ayuno, ni siquiera el miércoles y el viernes.",
+   "calendar.fast.trinityWeek.label": "Semana de la Trinidad, sin ayuno",
+diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
+index 9a5a17b49..74303b41f 100644
+--- a/lib/i18n/messages/fil.json
++++ b/lib/i18n/messages/fil.json
+@@ -498,7 +498,7 @@
+   "calendar.fast.fastFree": "Malaya sa ayuno",
+   "calendar.fast.none": "Walang ayuno",
+   "calendar.fast.twelveDays.label": "Walang ayuno",
+-  "calendar.fast.twelveDays.rule": "Ang Labindalawang Araw ng Pasko. Walang ayuno hanggang bisperas ng Teofania (Enero 4).",
++  "calendar.fast.twelveDays.rule": "Ang Labindalawang Araw ng Pasko, hanggang bisperas ng Teofania.",
+   "calendar.fast.brightWeek.label": "Maliwanag na Linggo, walang ayuno",
+   "calendar.fast.brightWeek.rule": "Ang linggo ng Muling Pagkabuhay. Walang ayuno, kahit Miyerkules at Biyernes.",
+   "calendar.fast.trinityWeek.label": "Linggo ng Trinidad, walang ayuno",
+diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
+index f22a11dc1..9a608bc83 100644
+--- a/lib/i18n/messages/fr.json
++++ b/lib/i18n/messages/fr.json
+@@ -498,7 +498,7 @@
+   "calendar.fast.fastFree": "Sans jeûne",
+   "calendar.fast.none": "Sans jeûne",
+   "calendar.fast.twelveDays.label": "Sans jeûne",
+-  "calendar.fast.twelveDays.rule": "Les douze jours de Noël. Pas de jeûne jusqu'à la veille de la Théophanie (4 janvier).",
++  "calendar.fast.twelveDays.rule": "Les douze jours de Noël, jusqu'à la veille de la Théophanie.",
+   "calendar.fast.brightWeek.label": "Semaine Radieuse, sans jeûne",
+   "calendar.fast.brightWeek.rule": "La semaine de la Résurrection. Pas de jeûne, même le mercredi et le vendredi.",
+   "calendar.fast.trinityWeek.label": "Semaine de la Trinité, sans jeûne",
+diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
+index 2396c76f0..1f0f2a452 100644
+--- a/lib/i18n/messages/hu.json
++++ b/lib/i18n/messages/hu.json
+@@ -498,7 +498,7 @@
+   "calendar.fast.fastFree": "Böjtmentes",
+   "calendar.fast.none": "Nincs böjt",
+   "calendar.fast.twelveDays.label": "Böjtmentes",
+-  "calendar.fast.twelveDays.rule": "A karácsony tizenkét napja. Nincs böjt vízkereszt előestéjéig (január 4.).",
++  "calendar.fast.twelveDays.rule": "A karácsony tizenkét napja, vízkereszt előestéjéig.",
+   "calendar.fast.brightWeek.label": "Fényes hét, böjtmentes",
+   "calendar.fast.brightWeek.rule": "A feltámadás hete. Nincs böjt, még szerdán és pénteken sem.",
+   "calendar.fast.trinityWeek.label": "Szentháromság hete, böjtmentes",
+diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
+index 0a0509829..22882724a 100644
+--- a/lib/i18n/messages/id.json
++++ b/lib/i18n/messages/id.json
+@@ -498,7 +498,7 @@
+   "calendar.fast.fastFree": "Bebas puasa",
+   "calendar.fast.none": "Tanpa puasa",
+   "calendar.fast.twelveDays.label": "Tanpa puasa",
+-  "calendar.fast.twelveDays.rule": "Dua Belas Hari Natal. Tidak ada puasa hingga malam Teofani (4 Januari).",
++  "calendar.fast.twelveDays.rule": "Dua Belas Hari Natal, hingga malam Teofani.",
+   "calendar.fast.brightWeek.label": "Pekan Cerah, tanpa puasa",
+   "calendar.fast.brightWeek.rule": "Pekan Kebangkitan. Tidak ada puasa, bahkan pada Rabu dan Jumat.",
+   "calendar.fast.trinityWeek.label": "Pekan Tritunggal, tanpa puasa",
+diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
+index 0551efb2a..a7c8e00b5 100644
+--- a/lib/i18n/messages/it.json
++++ b/lib/i18n/messages/it.json
+@@ -498,7 +498,7 @@
+   "calendar.fast.fastFree": "Senza digiuno",
+   "calendar.fast.none": "Senza digiuno",
+   "calendar.fast.twelveDays.label": "Senza digiuno",
+-  "calendar.fast.twelveDays.rule": "I Dodici Giorni di Natale. Nessun digiuno fino alla vigilia della Teofania (4 gennaio).",
++  "calendar.fast.twelveDays.rule": "I Dodici Giorni di Natale, fino alla vigilia della Teofania.",
+   "calendar.fast.brightWeek.label": "Settimana Luminosa, senza digiuno",
+   "calendar.fast.brightWeek.rule": "La settimana della Risurrezione. Nessun digiuno, nemmeno mercoledì e venerdì.",
+   "calendar.fast.trinityWeek.label": "Settimana della Trinità, senza digiuno",
+diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
+index 55b636830..d1ee66da7 100644
+--- a/lib/i18n/messages/ka.json
++++ b/lib/i18n/messages/ka.json
+@@ -498,7 +498,7 @@
+   "calendar.fast.fastFree": "უმარხვო",
+   "calendar.fast.none": "მარხვა არ არის",
+   "calendar.fast.twelveDays.label": "უმარხვო",
+-  "calendar.fast.twelveDays.rule": "შობის თორმეტი დღე. მარხვა არ არის ნათლისღების წინა დღემდე (4 იანვარი).",
++  "calendar.fast.twelveDays.rule": "შობის თორმეტი დღე, ნათლისღების წინა დღემდე.",
+   "calendar.fast.brightWeek.label": "ბრწყინვალე შვიდეული, უმარხვო",
+   "calendar.fast.brightWeek.rule": "აღდგომის შვიდეული. მარხვა არ არის ოთხშაბათსა და პარასკევსაც კი.",
+   "calendar.fast.trinityWeek.label": "სამების შვიდეული, უმარხვო",
+diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
+index 2315e5f53..0c3847ff8 100644
+--- a/lib/i18n/messages/ne.json
++++ b/lib/i18n/messages/ne.json
+@@ -498,7 +498,7 @@
+   "calendar.fast.fastFree": "उपवासमुक्त",
+   "calendar.fast.none": "उपवास छैन",
+   "calendar.fast.twelveDays.label": "उपवासरहित",
+-  "calendar.fast.twelveDays.rule": "क्रिसमसका बाह्र दिन। थियोफनीको पूर्वसन्ध्यासम्म (जनवरी ४) उपवास छैन।",
++  "calendar.fast.twelveDays.rule": "क्रिसमसका बाह्र दिन, थियोफनीको पूर्वसन्ध्यासम्म।",
+   "calendar.fast.brightWeek.label": "उज्यालो सप्ताह, उपवासरहित",
+   "calendar.fast.brightWeek.rule": "पुनरुत्थानको सप्ताह। बुधबार र शुक्रबार पनि उपवास छैन।",
+   "calendar.fast.trinityWeek.label": "त्रित्व सप्ताह, उपवासरहित",
+diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
+index d1605300a..42ce36bb9 100644
+--- a/lib/i18n/messages/pl.json
++++ b/lib/i18n/messages/pl.json
+@@ -506,7 +506,7 @@
+   "calendar.fast.fastFree": "Bezpostny",
+   "calendar.fast.none": "Brak postu",
+   "calendar.fast.twelveDays.label": "Bez postu",
+-  "calendar.fast.twelveDays.rule": "Dwanaście dni Bożego Narodzenia. Bez postu do wigilii Objawienia Pańskiego (4 stycznia).",
++  "calendar.fast.twelveDays.rule": "Dwanaście dni Bożego Narodzenia, do wigilii Objawienia Pańskiego.",
+   "calendar.fast.brightWeek.label": "Tydzień Paschalny, bez postu",
+   "calendar.fast.brightWeek.rule": "Tydzień Zmartwychwstania. Bez postu, nawet w środę i piątek.",
+   "calendar.fast.trinityWeek.label": "Tydzień po Pięćdziesiątnicy, bez postu",
+diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
+index 2ca3c1d5e..6f220c52d 100644
+--- a/lib/i18n/messages/pt.json
++++ b/lib/i18n/messages/pt.json
+@@ -498,7 +498,7 @@
+   "calendar.fast.fastFree": "Sem jejum",
+   "calendar.fast.none": "Sem jejum",
+   "calendar.fast.twelveDays.label": "Sem jejum",
+-  "calendar.fast.twelveDays.rule": "Os Doze Dias do Natal. Sem jejum até a véspera da Teofania (4 de janeiro).",
++  "calendar.fast.twelveDays.rule": "Os Doze Dias do Natal, até a véspera da Teofania.",
+   "calendar.fast.brightWeek.label": "Semana Luminosa, sem jejum",
+   "calendar.fast.brightWeek.rule": "A semana da Ressurreição. Sem jejum, mesmo na quarta e na sexta.",
+   "calendar.fast.trinityWeek.label": "Semana da Trindade, sem jejum",
+diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
+index b3ccf7798..252de53a0 100644
+--- a/lib/i18n/messages/ro.json
++++ b/lib/i18n/messages/ro.json
+@@ -503,7 +503,7 @@
+   "calendar.fast.fastFree": "Fără post",
+   "calendar.fast.none": "Fără post",
+   "calendar.fast.twelveDays.label": "Fără post",
+-  "calendar.fast.twelveDays.rule": "Cele Douăsprezece Zile ale Crăciunului. Nu se postește până în ajunul Bobotezei (4 ianuarie).",
++  "calendar.fast.twelveDays.rule": "Cele Douăsprezece Zile ale Crăciunului, până în ajunul Bobotezei.",
+   "calendar.fast.brightWeek.label": "Săptămâna Luminată, fără post",
+   "calendar.fast.brightWeek.rule": "Săptămâna Învierii. Nu se postește nici miercurea, nici vinerea.",
+   "calendar.fast.trinityWeek.label": "Săptămâna Treimii, fără post",
+diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
+index 29ad5a586..3d9e0255a 100644
+--- a/lib/i18n/messages/ru.json
++++ b/lib/i18n/messages/ru.json
+@@ -506,7 +506,7 @@
+   "calendar.fast.fastFree": "Без поста",
+   "calendar.fast.none": "Без поста",
+   "calendar.fast.twelveDays.label": "Сплошная седмица",
+-  "calendar.fast.twelveDays.rule": "Святки. Поста нет до навечерия Богоявления (4 января).",
++  "calendar.fast.twelveDays.rule": "Святки, до навечерия Богоявления.",
+   "calendar.fast.brightWeek.label": "Светлая седмица, поста нет",
+   "calendar.fast.brightWeek.rule": "Седмица Воскресения Христова. Поста нет даже в среду и пятницу.",
+   "calendar.fast.trinityWeek.label": "Троицкая седмица, поста нет",
+diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
+index 26d9e4ce7..0447e3564 100644
+--- a/lib/i18n/messages/sr.json
++++ b/lib/i18n/messages/sr.json
+@@ -502,7 +502,7 @@
+   "calendar.fast.fastFree": "Без поста",
+   "calendar.fast.none": "Без поста",
+   "calendar.fast.twelveDays.label": "Трапава седмица",
+-  "calendar.fast.twelveDays.rule": "Дванаест дана Божића. Нема поста до навечерја Богојављења (4. јануара).",
++  "calendar.fast.twelveDays.rule": "Дванаест дана Божића, до навечерја Богојављења.",
+   "calendar.fast.brightWeek.label": "Светла седмица, нема поста",
+   "calendar.fast.brightWeek.rule": "Седмица Васкрсења. Нема поста, чак ни средом и петком.",
+   "calendar.fast.trinityWeek.label": "Тројичка седмица, нема поста",
+diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
+index 1da55c20a..5ee46a9c3 100644
+--- a/lib/i18n/messages/tr.json
++++ b/lib/i18n/messages/tr.json
+@@ -498,7 +498,7 @@
+   "calendar.fast.fastFree": "Oruçsuz",
+   "calendar.fast.none": "Oruç yok",
+   "calendar.fast.twelveDays.label": "Oruçsuz",
+-  "calendar.fast.twelveDays.rule": "Noel'in On İki Günü. Epifani arifesine kadar (4 Ocak) oruç yok.",
++  "calendar.fast.twelveDays.rule": "Noel'in On İki Günü, Epifani arifesine kadar.",
+   "calendar.fast.brightWeek.label": "Aydınlık Hafta, oruçsuz",
+   "calendar.fast.brightWeek.rule": "Diriliş haftası. Çarşamba ve cuma bile oruç yok.",
+   "calendar.fast.trinityWeek.label": "Üçleme Haftası, oruçsuz",
+diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
+index 5217684f3..e35c91b90 100644
+--- a/lib/i18n/messages/uk.json
++++ b/lib/i18n/messages/uk.json
+@@ -506,7 +506,7 @@
+   "calendar.fast.fastFree": "Без посту",
+   "calendar.fast.none": "Без посту",
+   "calendar.fast.twelveDays.label": "Суцільний тиждень",
+-  "calendar.fast.twelveDays.rule": "Святки. Посту немає до навечір'я Богоявлення (4 січня).",
++  "calendar.fast.twelveDays.rule": "Святки, до навечір'я Богоявлення.",
+   "calendar.fast.brightWeek.label": "Світлий тиждень, посту немає",
+   "calendar.fast.brightWeek.rule": "Тиждень Воскресіння Христового. Посту немає навіть у середу та п'ятницю.",
+   "calendar.fast.trinityWeek.label": "Троїцький тиждень, посту немає",
+diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
+index 9a8ca6ebb..f935c1d6f 100644
+--- a/lib/i18n/messages/ur.json
++++ b/lib/i18n/messages/ur.json
+@@ -498,7 +498,7 @@
+   "calendar.fast.fastFree": "روزے سے آزاد",
+   "calendar.fast.none": "کوئی روزہ نہیں",
+   "calendar.fast.twelveDays.label": "بلا روزہ",
+-  "calendar.fast.twelveDays.rule": "کرسمس کے بارہ دن۔ تجلی کی شام (4 جنوری) تک کوئی روزہ نہیں۔",
++  "calendar.fast.twelveDays.rule": "کرسمس کے بارہ دن، ظہورِ خداوندی کی شام تک۔",
+   "calendar.fast.brightWeek.label": "روشن ہفتہ، بلا روزہ",
+   "calendar.fast.brightWeek.rule": "قیامت کا ہفتہ۔ بدھ اور جمعہ کو بھی روزہ نہیں۔",
+   "calendar.fast.trinityWeek.label": "تثلیث کا ہفتہ، بلا روزہ",
+diff --git a/lib/journal/churchDay.ts b/lib/journal/churchDay.ts
+index 02a019d0a..7fa7ef02d 100644
+--- a/lib/journal/churchDay.ts
++++ b/lib/journal/churchDay.ts
+@@ -7,9 +7,9 @@
+ //
+ // From the app's own calendar (lib/calendar/orthodox.ts), on the day the
+ // reader's calendar keeps, as Today names it (lib/calendar/useChurchDay.ts):
+-// the commemorations on the shifted day, the fast on the civil day.
++// the civil day and the reader's calendar, for the commemorations and the fast.
+ 
+-import { commemorationsOn, fastingStatus, shiftForStyle, type CalStyle, type FastingStatus, type PaschaReckoning, type ReadingKind } from "@/lib/calendar/orthodox";
++import { commemorationsOn, fastingStatus, type CalStyle, type FastingStatus, type PaschaReckoning, type ReadingKind } from "@/lib/calendar/orthodox";
+ 
+ export type ChurchDayLine = {
+   /** The day's feast, else its first saint; null on a day the menologion leaves empty. */
+@@ -23,7 +23,7 @@ const FASTING = new Set<FastingStatus["kind"]>(["strict", "wine-oil", "fish", "f
+ 
+ /** What the Church keeps on `date`, by the reader's calendar. */
+ export function churchDayLine(date: Date, style: CalStyle, reckoning: PaschaReckoning = "orthodox"): ChurchDayLine {
+-  const commemorations = commemorationsOn(shiftForStyle(date, style));
++  const commemorations = commemorationsOn(date, style);
+   const head = commemorations.find((c) => c.kind === "feast") ?? commemorations[0];
+   const fast = fastingStatus(date, style, reckoning);
+   return { headline: head?.name ?? null, fast: FASTING.has(fast.kind) ? fast : null };
+diff --git a/lib/onboarding/__tests__/dayStep.test.ts b/lib/onboarding/__tests__/dayStep.test.ts
+index c5d189ac4..b81f7a735 100644
+--- a/lib/onboarding/__tests__/dayStep.test.ts
++++ b/lib/onboarding/__tests__/dayStep.test.ts
+@@ -139,7 +139,7 @@ describe("the Church's year, as the day opens it", () => {
+     let days = 0;
+     for (let d = new Date(Date.UTC(2028, 0, 1)); d.getUTCFullYear() === 2028; d = new Date(d.getTime() + 86_400_000)) {
+       days++;
+-      const all = commemorationsOn(d);
++      const all = commemorationsOn(d, "new");
+       const lead = all.find((c) => c.kind === "feast") ?? all[0];
+       if (!lead?.saint) continue;
+       withPage++;
+diff --git a/lib/saints/__tests__/brief.test.ts b/lib/saints/__tests__/brief.test.ts
+index 2c0aff826..3ced03edd 100644
+--- a/lib/saints/__tests__/brief.test.ts
++++ b/lib/saints/__tests__/brief.test.ts
+@@ -91,7 +91,7 @@ describe("the calendar on the saints in brief", () => {
+     const bySlug = new Map(SAINTS.map((s) => [s.slug, s]));
+     let resolved = 0;
+     for (let d = new Date(Date.UTC(YEAR, 0, 1, 12)); d.getUTCFullYear() === YEAR; d = new Date(d.getTime() + 86_400_000)) {
+-      for (const c of commemorationsOn(d)) {
++      for (const c of commemorationsOn(d, "new")) {
+         const profile = c.slug ? bySlug.get(c.slug) : undefined;
+         // A slug that names a profile resolves, and one that does not, does not.
+         expect(c.saint?.slug, `${d.toISOString().slice(0, 10)} ${c.name}`).toBe(profile?.slug);
+diff --git a/lib/saints/__tests__/saints.integrity.test.ts b/lib/saints/__tests__/saints.integrity.test.ts
+index 3ea11cade..913b5d13f 100644
+--- a/lib/saints/__tests__/saints.integrity.test.ts
++++ b/lib/saints/__tests__/saints.integrity.test.ts
+@@ -238,7 +238,7 @@ describe("menologion cross-links", () => {
+       // against the wrong day's commemorations.
+       const [mm, dd] = day.split("-").map((n) => parseInt(n, 10));
+       const date = new Date(Date.UTC(2028, mm - 1, dd));
+-      const names = commemorationsOn(date).map((c) => normalise(c.name));
++      const names = commemorationsOn(date, "new").map((c) => normalise(c.name));
+       const seen = new Set<string>();
+       for (const n of names) {
+         if (!n) continue;
+diff --git a/lib/saints/__tests__/week.test.ts b/lib/saints/__tests__/week.test.ts
+index f414af67d..4e0ff1702 100644
+--- a/lib/saints/__tests__/week.test.ts
++++ b/lib/saints/__tests__/week.test.ts
+@@ -2,15 +2,16 @@
+ // ... rows ... the vertical that just keeps going down"). The drawing's first try showed St. Elias of Murom as an
+ // empty plate among the faces and St. Ignatius twice on one screen; these hold the row to what it became.
+ 
+-import { describe, expect, it } from "vitest";
++import { afterEach, describe, expect, it } from "vitest";
+ 
++import { startOfDayLocal } from "@/lib/calendar/orthodox";
+ import { SAINTS } from "@/lib/saints/saints";
+ import { WEEK_AHEAD, weekSaints } from "@/lib/saints/week";
+ 
+ const DAY = 86_400_000;
+-// Friday 18 December 2026, the evening it was built.
+-const today = new Date(2026, 11, 18);
+-const ahead = (d: Date) => Math.round((d.getTime() - today.getTime()) / DAY);
++// Friday 18 December 2026, the evening it was built, as useToday hands the reader's day: noon UTC.
++const today = startOfDayLocal(new Date(2026, 11, 18));
++const ahead = (d: Date) => Math.round((startOfDayLocal(d).getTime() - today.getTime()) / DAY);
+ const slugs = (week: ReturnType<typeof weekSaints>) => week.flatMap((d) => d.saints.map((s) => s.slug));
+ 
+ describe("the Saints page's week", () => {
+@@ -22,7 +23,7 @@ describe("the Saints page's week", () => {
+     for (const { day } of week) {
+       expect(ahead(day)).toBeGreaterThanOrEqual(1);
+       expect(ahead(day)).toBeLessThanOrEqual(6);
+-      expect(day.getDay()).not.toBe(today.getDay());
++      expect(day.getDay()).not.toBe(today.getUTCDay());
+     }
+   });
+ 
+@@ -62,3 +63,31 @@ describe("the Saints page's week", () => {
+     expect(slugs(old)).not.toEqual(slugs(week));
+   });
+ });
++
++describe("the week, wherever the reader is", () => {
++  const zone = process.env.TZ;
++  afterEach(() => {
++    if (zone === undefined) delete process.env.TZ;
++    else process.env.TZ = zone;
++  });
++
++  // East of Greenwich every saint stood a day late until 2026-12-25: on Saturday the 26th in Athens, St. Stephen under
++  // Monday. In Auckland the row began a day late as well.
++  for (const tz of ["Europe/Athens", "Europe/Moscow", "Asia/Tbilisi", "Pacific/Auckland", "UTC", "America/New_York", "America/Los_Angeles"]) {
++    it(`gives each saint their own day in ${tz}`, () => {
++      process.env.TZ = tz;
++      const saturday = startOfDayLocal(new Date(2026, 11, 26, 20));
++      const days = weekSaints(SAINTS, saturday, "new", null).map(
++        (d) => `${new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" }).format(d.day)} ${d.saints[0].slug}`,
++      );
++      expect(days).toEqual([
++        "Sun, Dec 27 stephen-the-protomartyr",
++        "Mon, Dec 28 martyrs-of-nicomedia",
++        "Tue, Dec 29 holy-innocents",
++        "Wed, Dec 30 anysia-of-thessaloniki",
++        "Thu, Dec 31 melania-the-younger",
++        "Fri, Jan 1 basil-the-great",
++      ]);
++    });
++  }
++});
+diff --git a/lib/saints/week.ts b/lib/saints/week.ts
+index c42e0345b..5a75f03c3 100644
+--- a/lib/saints/week.ts
++++ b/lib/saints/week.ts
+@@ -1,4 +1,4 @@
+-import { commemorationsOn, shiftForStyle, type CalStyle } from "@/lib/calendar/orthodox";
++import { commemorationsOn, startOfDayLocal, type CalStyle } from "@/lib/calendar/orthodox";
+ import type { Saint } from "@/lib/saints/saints";
+ 
+ /** One day of the coming week and its saints. */
+@@ -14,15 +14,19 @@ export const WEEK_AHEAD = 6;
+  * saint with a page and an icon here once, in the calendar's order; today's saint (the big card above the row) and the
+  * featured left out, and a day with none of its own left out. A saint still waiting on an icon's permission keeps their
+  * place in the list below and on their day in the Calendar: the row is faces.
++ *
++ * `today` is the reader's day at noon UTC (lib/calendar/useToday.ts), so it is read by its UTC parts. Each day out is
++ * that date at the reader's own midnight, as the row names its weekday, and is asked of the calendar at noon UTC again:
++ * handed on as it was, midnight in Athens was still the day before, and every saint stood a day late there (2026-12-25).
+  */
+ export function weekSaints(saints: readonly Saint[], today: Date, style: CalStyle, todaySlug: string | null): WeekDay[] {
+   const bySlug = new Map(saints.map((s) => [s.slug, s]));
+   const seen = new Set<string>(todaySlug ? [todaySlug] : []);
+   const out: WeekDay[] = [];
+   for (let i = 1; i <= WEEK_AHEAD; i++) {
+-    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
++    const day = new Date(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i);
+     const these: Saint[] = [];
+-    for (const c of commemorationsOn(shiftForStyle(day, style))) {
++    for (const c of commemorationsOn(startOfDayLocal(day), style)) {
+       const saint = c.slug ? bySlug.get(c.slug) : undefined;
+       if (saint?.iconUrl && !saint.featured && !seen.has(saint.slug)) {
+         seen.add(saint.slug);
+diff --git a/lib/search/__tests__/day.test.ts b/lib/search/__tests__/day.test.ts
+index 8fcf40c20..ede0764f8 100644
+--- a/lib/search/__tests__/day.test.ts
++++ b/lib/search/__tests__/day.test.ts
+@@ -13,7 +13,7 @@ import path from "node:path";
+ 
+ import { describe, expect, it } from "vitest";
+ 
+-import { commemorationsOn, dayReadings, readingsOptionsFor, shiftForStyle, type CalStyle, type Commemoration, type ReadingRef } from "@/lib/calendar/orthodox";
++import { commemorationsOn, dayReadings, readingsOptionsFor, type CalStyle, type Commemoration, type ReadingRef } from "@/lib/calendar/orthodox";
+ 
+ import { DAY_EYEBROW, DAY_ROW_PX, DAY_SLOTS, READING_KIND_LABEL, calendarDayHref, dayRows, feastsFirst, saintHref, type DayHour, type TheDay } from "../day";
+ import { DOORS, type DoorId } from "../places";
+@@ -131,12 +131,12 @@ describe("what each place shows of the day", () => {
+ });
+ 
+ describe("every day of two years, in both reckonings", () => {
+-  // The calls lib/calendar/useChurchDay.ts makes: the readings on the civil
+-  // day, the commemorations on the day the reader's calendar keeps.
++  // The calls lib/calendar/useChurchDay.ts makes: the readings and the
++  // commemorations each take the civil day and the reader's calendar.
+   const churchDay = (today: Date, style: CalStyle): TheDay => ({
+     today,
+     readings: dayReadings(today, readingsOptionsFor(style)).readings,
+-    commemorations: commemorationsOn(shiftForStyle(today, style)),
++    commemorations: commemorationsOn(today, style),
+     hour: THIRD,
+     events: [],
+   });
+diff --git a/lib/today/__tests__/greeting.test.ts b/lib/today/__tests__/greeting.test.ts
+index 3f6f0be9c..e4279a9a6 100644
+--- a/lib/today/__tests__/greeting.test.ts
++++ b/lib/today/__tests__/greeting.test.ts
+@@ -28,7 +28,7 @@ const civil = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d
+ /** What useChurchDay hands the greeting, and the lookup day it uses. */
+ function churchDay(today: Date, style: CalStyle = "new") {
+   const lookup = shiftForStyle(today, style);
+-  const commemorations = commemorationsOn(lookup);
++  const commemorations = commemorationsOn(today, style);
+   const headline = commemorations.find((c) => c.kind === "feast") ?? commemorations[0];
+   return { day: { today, headline, fast: fastingStatus(today, style) }, lookup };
+ }
+diff --git a/lib/widget/__tests__/dayTable.test.ts b/lib/widget/__tests__/dayTable.test.ts
+index 694cc6d7e..0f7b43cd4 100644
+--- a/lib/widget/__tests__/dayTable.test.ts
++++ b/lib/widget/__tests__/dayTable.test.ts
+@@ -4,7 +4,6 @@ import { buildDayTable } from "../dayTable";
+ import {
+   commemorationsOn,
+   fastingStatus,
+-  shiftForStyle,
+ } from "@/lib/calendar/orthodox";
+ 
+ /**
+@@ -25,8 +24,7 @@ const at = (k: string) => new Date(`${k}T12:00:00Z`);
+ 
+ /** The app's own answer for a civil day, in one reckoning. */
+ function appAnswer(civilKey: string, style: "new" | "old") {
+-  const lookup = shiftForStyle(at(civilKey), style);
+-  const c = commemorationsOn(lookup);
++  const c = commemorationsOn(at(civilKey), style);
+   return {
+     headline: c.find((x) => x.kind === "feast") ?? c[0],
+     fast: fastingStatus(at(civilKey), style),
+@@ -59,8 +57,7 @@ describe("buildDayTable", () => {
+   it("AGREES WITH THE APP in both reckonings, across a year", () => {
+     /**
+      * useChurchDay picks the feast if the day has one, else the first
+-     * commemoration, having first shifted the lookup date for the reader's
+-     * calendar style. The widget must not disagree with the screen beside it.
++     * commemoration, on the day the reader's calendar keeps. The widget must not disagree with the screen beside it.
+      */
+     const t = buildDayTable(START, 366);
+     const off: string[] = [];
+@@ -82,8 +79,7 @@ describe("buildDayTable", () => {
+     const t = buildDayTable(START, 366);
+     let feastDays = 0;
+     for (const [k, e] of Object.entries(t.days)) {
+-      const lookup = shiftForStyle(at(k), "new");
+-      const feast = commemorationsOn(lookup).find((x) => x.kind === "feast");
++      const feast = commemorationsOn(at(k), "new").find((x) => x.kind === "feast");
+       if (!feast) continue;
+       feastDays++;
+       expect(e.new.saint, `${k} should lead with its feast`).toBe(feast.name);
+diff --git a/lib/widget/dayTable.ts b/lib/widget/dayTable.ts
+index ee84bca7c..00e1c7447 100644
+--- a/lib/widget/dayTable.ts
++++ b/lib/widget/dayTable.ts
+@@ -177,18 +177,18 @@ const MOVABLE_GREAT_FEASTS: Record<number, string> = {
+ };
+ 
+ // Each helper below takes the CIVIL day and the reckoning, and splits them as
+-// the app's screens do (2026-10-29): the fixed feasts and the commemorations
+-// on the day shifted for the reader, the Paschal cycle on the civil day, which
+-// both calendars keep alike. These took the shifted day for everything until
++// the app's screens do (2026-10-29): the fixed feasts on the day shifted for
++// the reader, the Paschal cycle on the civil day, which both calendars keep
++// alike, and the commemorations by the civil day and the style, which move
++// their own fixed dates. These took the shifted day for everything until
+ // then, so an Old Calendar reader's widget put Pascha, Lent and the movable
+ // feasts 13 days late.
+ 
+ /** The great feast on this civil day in this reckoning, or null. */
+ function greatFeastOn(civil: Date, style: "new" | "old", reckoning: PaschaReckoning): string | null {
+-  const lookup = shiftForStyle(civil, style);
+-  const md = monthDay(lookup);
++  const md = monthDay(shiftForStyle(civil, style));
+   if (FIXED_GREAT_FEASTS[md]) {
+-    const feast = commemorationsOn(lookup).find((c) => c.kind === "feast");
++    const feast = commemorationsOn(civil, style).find((c) => c.kind === "feast");
+     return feast?.name ?? FIXED_GREAT_FEASTS[md];
+   }
+   const off = fromPascha(civil, reckoning);
+@@ -241,8 +241,7 @@ type DayFacts = {
+ 
+ /** One reckoning's answer for a civil day, before the countdowns. */
+ function factsFor(civil: Date, style: "new" | "old", reckoning: PaschaReckoning): DayFacts {
+-  const lookup = shiftForStyle(civil, style);
+-  const commemorations = commemorationsOn(lookup);
++  const commemorations = commemorationsOn(civil, style);
+   // Same rule as useChurchDay: the feast if the day has one, else the first.
+   const headline =
+     commemorations.find((c) => c.kind === "feast") ?? commemorations[0];

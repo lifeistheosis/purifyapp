@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { reportError } from "@/lib/errors/report";
-import { isStaleBuildError, mayReload, reloadKey } from "@/lib/errors/staleBuild";
+import { forgetWriting, LEAVING_MS, mendByReload, reloadMends } from "@/lib/errors/staleReload";
 
 export default function GlobalError({
   error,
@@ -18,32 +18,33 @@ export default function GlobalError({
   // degrades to raw keys, which is acceptable on a crash page.
   const { t } = useTranslate();
   // A part of the website's code that is no longer there, after a silent drop
-  // (lib/errors/staleBuild.ts): the page is loaded again at once, once, and
-  // the wall is not shown. Decided on the first draw, so the wall never flashes.
-  const [reloading] = useState(() => {
-    if (typeof window === "undefined" || !isStaleBuildError(error)) return false;
-    const key = reloadKey(window.location.pathname);
-    let last: number | null = null;
-    try {
-      const kept = window.sessionStorage.getItem(key);
-      last = kept === null ? null : Number(kept);
-    } catch {
-      /* storage refused: reload, and hold back by nothing */
-    }
-    if (!mayReload(Date.now(), last)) return false;
-    try {
-      window.sessionStorage.setItem(key, String(Date.now()));
-    } catch {
-      /* storage refused */
-    }
-    return true;
-  });
+  // (lib/errors/staleBuild.ts): the website is asked, and when it answers the
+  // page is loaded again, once, and the wall is not shown. Asked on the first
+  // draw, so the wall never flashes, and only asked: React may draw this more
+  // than once before it stands, so the page is loaded again below, by the
+  // screen that does (lib/errors/staleReload.ts).
+  const [reloading, setReloading] = useState(() => reloadMends(error));
   useEffect(() => {
-    if (reloading) window.location.reload();
-  }, [reloading]);
+    if (!reloading) return;
+    let here = true;
+    let late = 0;
+    void mendByReload(error, () => here).then((going) => {
+      if (!here) return;
+      // The website does not answer, or the reader had written something on this page: say so, and Try again gives the
+      // page back. Or the page is on its way: still here after that, it has not come, and the same is said.
+      if (!going) setReloading(false);
+      else late = window.setTimeout(() => setReloading(false), LEAVING_MS);
+    });
+    return () => {
+      here = false;
+      window.clearTimeout(late);
+    };
+  }, [error, reloading]);
 
   useEffect(() => {
-    // The errors list (admin A10): the screen that failed, once.
+    // The errors list (admin A10): the screen that failed, once. Not a stale
+    // part being mended by the reload: only one that the reload did not mend.
+    if (reloading) return;
     reportError({ source: "screen", message: error });
     if (process.env.NODE_ENV === "development") {
       // Surface in dev so the developer can see what blew up without
@@ -51,7 +52,7 @@ export default function GlobalError({
 
       console.error("[error.tsx]", error);
     }
-  }, [error]);
+  }, [error, reloading]);
 
   if (reloading) return <main className="min-h-screen bg-night" aria-busy="true" />;
   return (
@@ -74,7 +75,11 @@ export default function GlobalError({
         <div className="mt-10 flex items-center justify-center gap-3 flex-wrap">
           <button
             type="button"
-            onClick={() => reset()}
+            onClick={() => {
+              // The page is drawn afresh: what was written on it went with it, and this screen has said so.
+              forgetWriting();
+              reset();
+            }}
             className="rounded-pill border border-gold/55 bg-gold/15 hover:bg-gold/25 px-5 h-[44px] font-sans text-ui font-semibold text-paper transition-colors"
           >
             {t("error.tryAgain")}

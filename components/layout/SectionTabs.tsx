@@ -106,6 +106,7 @@ export function SectionTabs({
     <div className={className}>
       <div
         ref={rowRef}
+        data-under-bar=""
         className="sticky top-12 below-topbar z-20 -mx-5 bg-night px-5 py-2 md:top-[72px] md:-mx-8 md:px-8"
       >
         <SegmentedSwitch

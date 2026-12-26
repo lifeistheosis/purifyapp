@@ -1,8 +1,15 @@
 "use client";
 
 // "Take the tour", on What's New (1.8, the owner's note 49 of build 80): the
-// release's guided tour, again or for the first time, from wherever the
-// reader is. The end card of the tour says this is where it lives.
+// release's guided tour, again or for the first time, from the page that
+// tells of it.
+//
+// It stands at the end of the heading New, over the very rows the tour walks
+// through, as "See all" does over a list, and it is the tour's own button: the
+// Next of its bar, a little smaller (app/globals.css, .tour-take; his word of
+// 2026-12-26, "take the tour button could look better and fit better with a
+// new design"). No icon: the lamp on it stood for the light the tour no longer
+// has.
 //
 // Being on What's New is seeing the update, so this marks the release's tour
 // seen (lib/whatsNew/tourState.ts): a reader who comes here before Today is
@@ -13,51 +20,32 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
-import { Lampada } from "@/components/ui/icons/Lampada";
-import { tourFor } from "@/lib/whatsNew/tour";
+import { loadLayer } from "@/components/whats-new/tour/TourHost";
+import { partForTap } from "@/lib/errors/partIsHere";
+import { tourNow } from "@/lib/whatsNew/tour";
 import { writeTourMark } from "@/lib/whatsNew/tourState";
-import { startTour } from "@/lib/whatsNew/tourStore";
-import { CURRENT_VERSION } from "@/lib/whatsNew/version";
+import { keepStart, startTour } from "@/lib/whatsNew/tourStore";
 
-export function TakeTheTour({ look = "row" }: { look?: "row" | "button" }) {
+export function TakeTheTour() {
   const { t } = useTranslate();
   const pathname = usePathname() ?? "/whats-new";
-  const tour = tourFor(CURRENT_VERSION);
+  const tour = tourNow();
 
   useEffect(() => {
     if (tour) writeTourMark(tour.version, "seen");
   }, [tour]);
 
   if (!tour) return null;
-  if (look === "button") {
-    return (
-      <button
-        type="button"
-        data-tour-replay=""
-        onClick={() => startTour(tour.version, { route: pathname, via: "replay" })}
-        className="tap-press mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-on-paper transition-colors hover:bg-paper/90 sm:w-auto"
-      >
-        <Lampada size={17} />
-        {t("tour.replay")}
-      </button>
-    );
-  }
+  // Its script first: when that does not come the page stays, a line says so, and the next tap asks again; or the page is
+  // loaded again for it, and the tour begins there.
+  const take = async () => {
+    const page = window.location.pathname;
+    const from = { route: pathname, via: "replay" } as const;
+    if (await partForTap(loadLayer, () => window.location.pathname === page, () => keepStart(tour.version, from))) startTour(tour.version, from);
+  };
   return (
-    <button
-      type="button"
-      data-tour-replay=""
-      onClick={() => startTour(tour.version, { route: pathname, via: "replay" })}
-      className="tap-press group flex w-full items-center gap-4 rounded-[20px] border border-paper/12 bg-paper/[0.03] px-4 py-3.5 text-start transition-colors hover:border-paper/25 hover:bg-paper/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
-    >
-      <span aria-hidden className="tour-mark">
-        <Lampada size={18} />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-sans text-ui font-semibold text-paper">{t("tour.replay")}</span>
-        <span className="mt-0.5 block font-sans text-caption text-paper/55">{t(tour.name)}</span>
-      </span>
-      <ChevronRight size={16} className="shrink-0 text-paper/50 transition-colors group-hover:text-paper rtl:-scale-x-100" />
+    <button type="button" data-tour-replay="" onClick={() => void take()} className="tour-take hit-44">
+      {t("tour.replay")}
     </button>
   );
 }

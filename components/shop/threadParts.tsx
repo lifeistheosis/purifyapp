@@ -28,7 +28,7 @@ export function DayRule({ iso }: { iso: string }) {
     day: "numeric",
   });
   return (
-    <li aria-hidden className="pb-2.5 pt-4 text-center font-sans text-[11.5px] font-semibold text-paper/50">
+    <li aria-hidden className="pb-2.5 pt-4 text-center font-sans text-[13px] font-semibold text-paper/50">
       {label}
     </li>
   );

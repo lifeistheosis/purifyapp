@@ -1,11 +1,10 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useChurchDay } from "@/lib/calendar/useChurchDay";
 import { FAST_META } from "@/components/calendar/fastMeta";
-import { fastNotAllowedKey } from "@/lib/calendar/fastFoods";
+import { fastNotAllowedKey, fastRuleKey } from "@/lib/calendar/fastFoods";
 import type { FastKind, ReadingRef } from "@/lib/calendar/orthodox";
 import { localBookNames, referenceIn } from "@/lib/bible/books";
 import { dayWalk, hrefOf, leadsOn, startReadingsFlow } from "@/lib/readings/flow";
@@ -37,9 +36,11 @@ import { SpeakerBand } from "./SpeakerBand";
 import { TodaySayingCard } from "./TodaySayingCard";
 import { textDir } from "@/lib/i18n/textDir";
 import { movePage } from "@/lib/ui/inPageMove";
+import { openedByTap } from "@/components/ui/openedByTap";
+import { exported } from "@/lib/errors/exported";
 
 // Loaded on the tap, as the verse's is: Today carries no canvas for a reader who never shares.
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
+const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
 
 /**
  * "The Church today": the day's saint, the fast and the readings as three
@@ -178,6 +179,8 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
   const view = fasting === "hidden" ? null : fastView(fast.kind, fasting);
   const plain = view?.mode === "plain";
   const notKey = plain ? null : fastNotAllowedKey(fast.kind);
+  // The line under the title says only what the title does not; none where it says all (lib/calendar/fastFoods.ts).
+  const ruleKey = plain ? null : fastRuleKey(fast.ruleId);
   const fastBody = view ? (
     <>
       <span className="block font-sans text-caption font-semibold text-paper/55">{t("today.fastEyebrow")}</span>
@@ -189,9 +192,9 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
         <span className="min-w-0">{plain ? t("today.fastPlain.label") : t(`calendar.fast.${fast.ruleId}.label`)}</span>
       </span>
       {/* The fast in words, never in pills (1.9, the fifteen screens): the day's rule, and what it keeps from. */}
-      <span className="mt-1 block font-sans text-ui leading-5 text-paper/70">
-        {plain ? t("today.fastPlain.rule") : t(`calendar.fast.${fast.ruleId}.rule`)}
-      </span>
+      {plain || ruleKey ? (
+        <span className="mt-1 block font-sans text-ui leading-5 text-paper/70">{plain ? t("today.fastPlain.rule") : ruleKey ? t(ruleKey) : null}</span>
+      ) : null}
       {notKey ? <span className="mt-0.5 block font-sans text-ui leading-5 text-paper/70">{t(notKey)}</span> : null}
     </>
   ) : null;

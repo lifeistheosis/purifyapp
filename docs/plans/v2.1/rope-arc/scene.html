@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}canvas{display:block}</style></head><body>
+<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script>
+<script type="module">
+// The side look as a "(" (his word, 2026-12-19: "can you make it ( type of design rather than virtical"): the same black
+// wool rope as scripts/rope/strip.html (its wool, bead, lights and hand light), laid on an arc whose deepest point is
+// the knot in hand, level with the count, the rope curving away past the screen's right edge above and below. Drawn
+// in the screen's own CSS pixels (an orthographic camera over a phone's page at twice its size), so a still is the
+// page's own size.
+//   ?w=390&h=844      the page, in CSS pixels
+//   ?hy=322           the hand's line on the page (the count's middle)
+//   ?ax=80            the knot in hand's middle, this far in from the right edge
+//   ?r=950            the arc's radius
+//   ?place=13         the place on the rope in the hand (12 knots prayed: placeFor(12))
+//   ?pass=dark|lit    the standing light, or with the hand's light on every knot (the page shows it in a band)
+//   ?shift=0          the rope moved this far along the arc (CSS px), for the ground it sweeps between two places
+//   ?zoom=1           the rope this many times its phone size (a computer's stage)
+//   ?maxdeg=360       the rope drawn only this far round the arc from the hand, either way (a computer's rope stops
+//                     before it turns back, and fades into the dark)
+import * as THREE from "three";
+const q = new URLSearchParams(location.search);
+const PW = +(q.get("w") || 390), PH = +(q.get("h") || 844), SCALE = 2;
+const HY = +(q.get("hy") || 322), AX = +(q.get("ax") || 80), R = +(q.get("r") || 950);
+const PLACE = +(q.get("place") || 13), PASS = q.get("pass") || "dark", SHIFT = +(q.get("shift") || 0);
+const ZOOM = +(q.get("zoom") || 1), MAXDEG = +(q.get("maxdeg") || 360);
+const PLACE_PX = 116 * ZOOM, STEP = 0.44, K = STEP / PLACE_PX; // units a CSS pixel, as the strip's at zoom 1
+const TURN = 11;
+let seed = 20261219;
+const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(PW * SCALE, PH * SCALE); renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.5;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+// Screen space: x right, y up, the page's top-left corner at (0, 0); y = -yCss * K.
+const cam = new THREE.OrthographicCamera(0, PW * K, 0, -PH * K, 0.1, 100);
+cam.position.set(0, 0, 16); cam.lookAt(0, 0, 0);
+const tex = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
+  g.fillStyle = "#808080"; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) { const v = 90 + rand() * 120; g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 0.6 + rand();
+    const x = rand() * 256, y = rand() * 256; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 10 + rand() * 10, y + (rand() - 0.5) * 4); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+})();
+tex.repeat.set(14, 2);
+const wool = new THREE.MeshPhysicalMaterial({ color: 0x0b0b0c, roughness: 1, bumpMap: tex, bumpScale: 2.6, sheen: 0.7, sheenRoughness: 0.6, sheenColor: new THREE.Color(0x55555b) });
+const wood = new THREE.MeshStandardMaterial({ color: 0x3b2417, roughness: 0.95, metalness: 0, bumpMap: tex, bumpScale: 0.6 });
+scene.add(new THREE.HemisphereLight(0xdfe3ea, 0x101012, 0.25));
+const key = new THREE.DirectionalLight(0xfff8f0, 1.5); key.position.set(-6, 7, 9); scene.add(key);
+const rim = new THREE.DirectionalLight(0xcfd6e6, 3.0); rim.position.set(6, -2, -6); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(4, -6, 6); scene.add(fill);
+if (PASS === "lit") { const hand = new THREE.DirectionalLight(0xfff6ea, 5.9); hand.position.set(-5, 3.2, 9); scene.add(hand); }
+// The arc: its deepest point the knot in hand at (PW - AX, HY), its centre R to the right of it.
+const cx = PW - AX + R, cy = HY;
+const at = (s) => { const f = s / R; return { x: cx - R * Math.cos(f), y: cy + R * Math.sin(f), tx: Math.sin(f), ty: Math.cos(f) }; };
+const toWorld = (x, y) => new THREE.Vector3(x * K, -y * K, 0);
+const knotGeo = new THREE.TorusKnotGeometry(0.15, 0.078, 420, 18, 3, 4);
+const coreGeo = new THREE.SphereGeometry(0.17, 24, 16);
+const beadGeo = new THREE.SphereGeometry(0.24, 40, 30);
+const turns = Array.from({ length: TURN - 1 }, () => rand() * Math.PI);
+const Z = new THREE.Vector3(0, 0, 1);
+for (let p = -12; p <= 14; p++) {
+  const place = PLACE + p;
+  const { x, y, tx, ty } = at(p * PLACE_PX + SHIFT);
+  if (y < -120 * ZOOM || y > PH + 120 * ZOOM) continue;
+  if (Math.abs((p * PLACE_PX + SHIFT) / R) > (MAXDEG * Math.PI) / 180) continue;
+  const i = ((place % TURN) + TURN) % TURN;
+  if (i === TURN - 1) { const bead = new THREE.Mesh(beadGeo, wood); bead.position.copy(toWorld(x, y)); scene.add(bead); continue; }
+  const m = new THREE.Mesh(knotGeo, wool);
+  m.position.copy(toWorld(x, y)); m.scale.set(1, 1, 1.25);
+  m.quaternion.setFromUnitVectors(Z, new THREE.Vector3(tx, -ty, 0).normalize());
+  m.rotateZ(turns[i]);
+  const core = new THREE.Mesh(coreGeo, wool); core.scale.set(1, 1, 1.2); m.add(core);
+  scene.add(m);
+}
+// The cord: two strands twisted round the arc, a whole turn in every knot's length.
+for (const ph of [0, Math.PI]) {
+  const pts = []; const N = 2400;
+  for (let j = 0; j <= N; j++) {
+    const s0 = (-13 + 28 * j / N) * PLACE_PX, lim = (MAXDEG * Math.PI / 180) * R + PLACE_PX / 2;
+    const s = Math.max(-lim - SHIFT, Math.min(lim - SHIFT, s0)); const { x, y, tx, ty } = at(s + SHIFT);
+    const a = ph + (s / PLACE_PX) * Math.PI * 2;
+    // in the page's plane the normal is (ty, -tx); the strands go round it and out of the page
+    const nx = ty, ny = -tx; const r = 0.045;
+    const w = toWorld(x, y);
+    pts.push(new THREE.Vector3(w.x + Math.cos(a) * r * nx, w.y - Math.cos(a) * r * ny, Math.sin(a) * r));
+  }
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, 0.045, 8, false), wool));
+}
+renderer.render(scene, cam);
+window.__done = true;
+</script></body></html>

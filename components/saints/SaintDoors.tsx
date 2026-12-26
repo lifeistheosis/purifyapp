@@ -16,6 +16,8 @@ import { DOOR, DOOR_COLS, DOOR_OFF, DOOR_ON, SLIM, SLIM_OFF, SLIM_ON, SLIM_TRACK
 import { cn } from "@/lib/cn";
 import type { SaintDoor, SaintTab } from "@/lib/saints/page";
 import { hashFor, tabFromHash } from "@/lib/ui/sectionTabs";
+import { topInset } from "@/lib/ui/rootMargin";
+import { useAfterOpening } from "@/lib/ui/useRowsNow";
 
 // On the server there is no layout to read (components/nav/ScrollResetBridge.tsx).
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -96,6 +98,7 @@ export function SaintDoors({
   const doorsRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const panelsRef = useRef<HTMLDivElement>(null);
+  const opened = useAfterOpening();
   const settle = useRef(false);
   const [pinned, setPinned] = useState(false);
   const slim = parts.length > 1;
@@ -118,7 +121,7 @@ export function SaintDoors({
           const edge = entry.rootBounds?.top ?? top;
           setPinned(!entry.isIntersecting && entry.boundingClientRect.bottom <= edge + 1);
         },
-        { rootMargin: `-${top}px 0px 0px 0px`, threshold: 0 },
+        { rootMargin: topInset(top), threshold: 0 },
       );
       io.observe(doorsEl);
     };
@@ -198,6 +201,7 @@ export function SaintDoors({
           ref={stripRef}
           aria-hidden
           data-pinned={pinned ? "" : undefined}
+          data-under-bar=""
           // On a phone a solid band under the bar, as the 1.7 switch was; on a
           // computer the row alone, clear of the study rail beside the page.
           className="saint-doors-pin fixed inset-x-0 top-12 below-topbar z-20 bg-night px-5 py-2 md:pointer-events-none md:top-[72px] md:bg-transparent md:px-8"
@@ -235,7 +239,9 @@ export function SaintDoors({
             aria-labelledby={`saint-door-${id}`}
             hidden={id !== current}
           >
-            {panels[id]}
+            {/* A door that is shut is drawn once the page has opened: St John Chrysostom's shut doors were 595
+                elements, all drawn before his page could be seen (2.1; lib/ui/useRowsNow.ts). */}
+            {id === current || opened ? panels[id] : null}
           </div>
         ))}
       </div>

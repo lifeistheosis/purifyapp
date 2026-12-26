@@ -9,9 +9,15 @@
 // "can you make it ( type of design rather than virtical", "do a bigger curve", "move left", "allow the rope to go
 // under the UI it gives the UI more depth"; docs/plans/v2.1/rope-arc/): it bends round an arc whose deepest point is
 // the knot in hand and passes under the prayer's words, which stand on the app's halo on a dark island, as Up close's
-// do. A tap anywhere is the next knot: the rope moves round the arc one knot at a steady speed, the next knot comes
-// into the light, and the phone gives a small tick. After every tenth knot the rope moves on past its wooden bead. The rope and all of Your rope are free for every reader (his word, 2026-12-19); Ambience under Pray
+// do. A tap anywhere is the next knot: the rope moves round the arc one knot, setting off and coming to rest softly
+// (lib/prayers/ropeGlide.ts), the next knot comes into the light, and the phone gives a small tick. After every tenth knot the rope moves on past its wooden bead. The rope and all of Your rope are free for every reader (his word, 2026-12-19); Ambience under Pray
 // with stays Plus, as everywhere.
+//
+// The page holds still (his words on build 115, 2026-12-23 and 24: "I'm able to scroll up and down", "I'm able to scroll
+// down on the prayer rope section"): it is the screen under the bar and no more, with everything on it between that bar
+// and what floats at the foot, its spaces closing up on a short phone (app/globals.css, "The rope's page holds still").
+// It was at least a whole screen tall with the tab bar's room under it, so it slid under the finger that prayed it, and
+// on a small phone Your rope stood behind the tab bar.
 //
 // The rope's end is a prayer's end (his rule, "A finish is a moment of its own"): the last knot stays in the light as
 // the rope fades, Purify's cross is lit where it was, its soft pool growing to rest, and "Glory to God." comes under the
@@ -31,7 +37,7 @@
 // so); on a computer the rope is down the side and Look is not offered. Over the wool the page is a dark island on every
 // palette, its words on the app's own halo (doctrine-shadow).
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { T } from "@/components/i18n/T";
@@ -63,6 +69,7 @@ import {
   type RopeArcPass,
   type RopeLook,
 } from "@/lib/prayers/rope";
+import { glide, handOver, pace } from "@/lib/prayers/ropeGlide";
 import { haptic, useReducedMotion } from "@/lib/ui/motion";
 
 import { RopeEndLamp } from "./RopeEndLamp";
@@ -70,8 +77,8 @@ import { RopeUpClose } from "./RopeUpClose";
 
 /** One knot's place on the screen, in CSS pixels (232 at 2x: scripts/rope/arc.html), along the arc. */
 export const PLACE_PX = ROPE_ARC.place;
-/** The steady speed of the rope: one knot's place in this many milliseconds. */
-export const MS_A_PLACE = 380;
+/** The hand's light reaches this far above and below the hand's line (app/globals.css, .rope-hand-light): the lit rope is drawn there alone. */
+export const HAND_LIGHT_PX = 128;
 /** The box the arc is drawn in, at the section's right: as far in as the knot in hand and its neighbours reach. */
 export const ARC_BOX_PX = 240;
 /**
@@ -100,6 +107,7 @@ export function PrayerRope() {
   const section = useRef<HTMLElement>(null);
   const countLine = useRef<HTMLParagraphElement>(null);
   const handY = useHandLine(section, countLine);
+  useRoomToSpare(section);
   const startedAt = useRef<string>("");
   // The count the next tap reads, kept beside the state so the tap's own work (the rope prayed, kept once) is done in
   // the handler and never inside a state update, which React may run twice.
@@ -142,7 +150,7 @@ export function PrayerRope() {
       ref={section}
       data-prayer-rope=""
       data-rope-look={upClose ? "up-close" : "side"}
-      className={cn("dark-island rope-island relative isolate min-h-[calc(100svh-3rem)] overflow-hidden bg-night px-5 pb-10 pt-6", upClose && "rope-up-close")}
+      className={cn("rope-page dark-island rope-island relative isolate overflow-hidden bg-night px-5", upClose && "rope-up-close")}
     >
       {/* The whole field is the rope: a tap anywhere on it is the next knot. */}
       <button
@@ -160,53 +168,56 @@ export function PrayerRope() {
           {done ? (
             <RopeEndLamp
               className="rope-end-lamp pointer-events-none absolute z-0 grid w-[100px] -translate-y-1/2 place-items-center"
-              style={{ top: handY ?? "50%", ...(computer ? {} : { insetInlineEnd: ROPE_ARC.inset - 50 }) }}
+              style={{ top: "var(--rope-hand, 50%)", ...(computer ? {} : { insetInlineEnd: ROPE_ARC.inset - 50 }) }}
             />
           ) : null}
         </>
       )}
 
-      <div className="doctrine-shadow pointer-events-none relative z-[1] flex flex-col pe-24">
-        {/* Where the phone's bar is not (a computer), the page names itself; on a phone the bar's title is the h1. */}
-        <h1 className="mt-4 hidden font-sans text-title-sm font-semibold text-paper md:block md:sr-only native-md-hidden">
-          <T k="prayers.rope.title" />
-        </h1>
-        <p className="mt-10 font-sans text-caption font-semibold text-paper/60">
-          <T k={line.name} />
-        </p>
-        <p className="mt-3 max-w-[30ch] font-serif text-title-sm leading-[1.45] text-paper">
-          <T k={line.words} />
-        </p>
-        <p ref={countLine} className="mt-10 font-sans text-paper" aria-live="polite">
-          <span className="text-[64px] font-semibold leading-none tabular-nums">{done ? choice.knotCount : count}</span>
-          <span className="ms-2 text-ui text-paper/60">{t("prayers.rope.ofTotal", { total: String(choice.knotCount) })}</span>
-        </p>
-        {/* Under the count, one place that keeps one height: the hint while the rope is prayed, and at its end the
-            rope's close, as a rule's end has it. The close's own lines, never seen, hold the place's height from the
-            first knot, so nothing under it moves when the rope ends. */}
-        <div className="mt-6 grid">
-          <div aria-hidden className="invisible col-start-1 row-start-1">
-            <RopeEndLines />
-          </div>
-          <p className={cn("col-start-1 row-start-1 font-sans text-caption text-paper/60", done && "invisible")}>
-            <T k="prayers.rope.tapNext" />
+      {/* Where the phone's bar is not (a computer), the page names itself; on a phone the bar's title is the h1. */}
+      <h1 className="hidden font-sans text-title-sm font-semibold text-paper md:block md:sr-only native-md-hidden">
+        <T k="prayers.rope.title" />
+      </h1>
+      {/* The words, the count and the controls, with the spaces between them (.rope-words): each space has the size it was
+          drawn at and gives way, all of them together, where the screen is short. */}
+      <div className="rope-room relative z-[1] pointer-events-none">
+        <div className="rope-words doctrine-shadow">
+          <p data-rope-name="" className="pe-24 font-sans text-caption font-semibold text-paper/60">
+            <T k={line.name} />
           </p>
-          <div data-rope-end="" data-moment={done ? "" : undefined} aria-live="polite" className="col-start-1 row-start-1">
-            {done ? <RopeEndLines /> : null}
+          <p data-rope-prayer="" className="max-w-[calc(30ch+6rem)] pe-24 font-serif text-title-sm leading-[1.45] text-paper">
+            <T k={line.words} />
+          </p>
+          <p ref={countLine} data-rope-count="" className="pe-24 font-sans text-paper" aria-live="polite">
+            <span className="rope-number text-[64px] font-semibold leading-none tabular-nums">{done ? choice.knotCount : count}</span>
+            <span className="ms-2 text-ui text-paper/60">{t("prayers.rope.ofTotal", { total: String(choice.knotCount) })}</span>
+          </p>
+          {/* Under the count, one place that keeps one height: the hint while the rope is prayed, and at its end the
+              rope's close, as a rule's end has it. The close's own lines, never seen, hold the place's height from the
+              first knot, so nothing under it moves when the rope ends. */}
+          <div data-rope-hint="" className="grid pe-24">
+            <div aria-hidden className="invisible col-start-1 row-start-1">
+              <RopeEndLines />
+            </div>
+            <p className={cn("col-start-1 row-start-1 font-sans text-caption text-paper/60", done && "invisible")}>
+              <T k="prayers.rope.tapNext" />
+            </p>
+            <div data-rope-end="" data-moment={done ? "" : undefined} aria-live="polite" className="col-start-1 row-start-1">
+              {done ? <RopeEndLines /> : null}
+            </div>
+          </div>
+          <div data-rope-controls="" className="pointer-events-auto flex flex-col items-start pe-24">
+            <PrayWith className="flex-wrap" ask={false} />
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="tap-press inline-flex min-h-11 items-center gap-2 px-3 font-sans text-detail font-semibold text-paper/80"
+            >
+              <Sliders size={16} aria-hidden />
+              <T k="prayers.rope.yourRope" />
+            </button>
           </div>
         </div>
-      </div>
-
-      <div className="doctrine-shadow relative z-[1] mt-12 flex flex-col items-start gap-4 pe-24">
-        <PrayWith className="flex-wrap" ask={false} />
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="tap-press inline-flex min-h-11 items-center gap-2 px-3 font-sans text-detail font-semibold text-paper/80"
-        >
-          <Sliders size={16} aria-hidden />
-          <T k="prayers.rope.yourRope" />
-        </button>
       </div>
 
       <Sheet open={open} onClose={() => setOpen(false)} title={t("prayers.rope.yourRope")}>
@@ -258,19 +269,25 @@ function RopeEndLines() {
  * Where the knot in hand stands: level with the count (the fixed still, 4679dc5be), measured from the top of the
  * rope's section. The count moves when the prayer's words wrap otherwise (another prayer, another language, the
  * face arriving), so it is measured again whenever the section or the words around the count change size.
+ *
+ * It is written onto the page itself (--rope-hand) before the page is painted, and not only kept: in the apps a page
+ * switch takes its picture of the new page before anything set here is drawn, so the band of the hand's light stood at
+ * the middle and then jumped 126px to the count as the page came in (the gate for build 116).
  */
 type ElementRef = RefObject<HTMLElement | null>;
 
 function useHandLine(section: ElementRef, mark: ElementRef): number | null {
   const [y, setY] = useState<number | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const s = section.current;
     const m = mark.current;
     if (!s || !m) return;
     const measure = () => {
       const a = m.getBoundingClientRect();
       const b = s.getBoundingClientRect();
-      setY(Math.round(a.top - b.top + a.height / 2));
+      const line = Math.round(a.top - b.top + a.height / 2);
+      s.style.setProperty("--rope-hand", `${line}px`);
+      setY(line);
     };
     measure();
     const watch = new ResizeObserver(measure);
@@ -280,6 +297,32 @@ function useHandLine(section: ElementRef, mark: ElementRef): number | null {
     return () => watch.disconnect();
   }, [section, mark]);
   return y;
+}
+
+/**
+ * Says when the page's words do not fit the screen even with every space closed up (the largest text on a small phone,
+ * a long language with the player open): only then the page may be drawn up and down, so nothing on it is out of reach
+ * (.rope-page[data-rope-over]).
+ */
+function useRoomToSpare(section: ElementRef) {
+  useLayoutEffect(() => {
+    const s = section.current;
+    const words = s?.querySelector<HTMLElement>(".rope-words");
+    const last = words?.querySelector<HTMLElement>("[data-rope-controls]");
+    const room = words?.parentElement;
+    if (!s || !words || !last || !room) return;
+    // Where the last control ends, without the room added under it once the page may be drawn up.
+    const measure = () => {
+      const end = last.offsetTop + last.offsetHeight - (parseFloat(getComputedStyle(last).paddingBottom) || 0);
+      s.toggleAttribute("data-rope-over", end - words.offsetTop > room.clientHeight + 1);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(room);
+    for (const part of words.children) watch.observe(part);
+    void document.fonts?.ready.then(measure);
+    return () => watch.disconnect();
+  }, [section]);
 }
 
 function Choice({
@@ -350,9 +393,9 @@ function useUpCloseFits(): boolean {
  * The rope down the right side, as a "(" (lib/prayers/rope.ts, "The side look as a "(""). `place` is the place on the
  * rope that stands in the hand (placeFor), or null at the rope's end, where the rope fades with its last knot in the
  * light and rests out of sight until the next rope begins at its first knot. `handY` is the hand's line, level with the
- * count (null until it is measured: the middle). The rope moves round the arc at one steady speed, frame by frame, drawn
- * on two canvases: its standing light, and the hand's light seen in the soft band on the hand's line. Reduced motion
- * moves it at once. In a right-to-left language the whole is mirrored: a ")" down the left side.
+ * count (null until it is measured: the middle). The rope moves round the arc on every frame, setting off and coming to
+ * rest softly (glide), drawn on two canvases: its standing light down the whole screen, and the hand's light in the soft
+ * band on the hand's line, a canvas no larger than that band. Reduced motion moves it at once. In a right-to-left language the whole is mirrored: a ")" down the left side.
  */
 function RopeView({ place, handY, reduced, skin, computer }: { place: number | null; handY: number | null; reduced: boolean; skin: string; computer: boolean }) {
   const box = useRef<HTMLDivElement>(null);
@@ -360,6 +403,8 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
   const lit = useRef<HTMLCanvasElement>(null);
   const art = useRef<{ dark: HTMLImageElement; lit: HTMLImageElement } | null>(null);
   const at = useRef(place ?? 0);
+  const speed = useRef(0);
+  const keeps = useRef(pace());
   const target = useRef(place ?? 0);
   const frame = useRef(0);
   const hand = useRef(handY);
@@ -370,7 +415,8 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
     if (!b || !pictures) return;
     const width = b.clientWidth;
     const height = b.clientHeight;
-    const hy = hand.current ?? height / 2;
+    // Until the line is kept it is read off the page, where it was written first (useHandLine).
+    const hy = hand.current ?? (parseFloat(getComputedStyle(b).getPropertyValue("--rope-hand")) || height / 2);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const map = ropeArcSprites(skin, computer);
     // A phone's rope stands 116px in from the screen's edge; a computer's beside the words, half as large again, and
@@ -378,15 +424,16 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
     const zoom = computer ? ARC_COMPUTER.zoom : 1;
     const apexX = computer ? ARC_COMPUTER_APEX_PX : width - ROPE_ARC.inset;
     const maxF = computer ? (ARC_COMPUTER.maxDegrees * Math.PI) / 180 : Infinity;
-    const at2 = { apexX, hy, zoom, scale: map.scale, maxF };
+    const at2 = { apexX, hy, zoom, scale: map.scale, maxF, width, behind: keeps.current.behind() };
+    // The lit rope only where its light is seen: the band on the hand's line, not the whole screen again.
     const layers = [
-      [dark.current, map.dark, pictures.dark],
-      [lit.current, map.lit, pictures.lit],
+      [dark.current, map.dark, pictures.dark, 0, height],
+      [lit.current, map.lit, pictures.lit, hy - HAND_LIGHT_PX, HAND_LIGHT_PX * 2],
     ] as const;
-    for (const [canvas, pass, picture] of layers) {
+    for (const [canvas, pass, picture, top, tall] of layers) {
       if (!canvas) continue;
       const w = Math.round(width * dpr);
-      const h = Math.round(height * dpr);
+      const h = Math.round(tall * dpr);
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
@@ -395,7 +442,7 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
       if (!g) continue;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, w, h);
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.setTransform(dpr, 0, 0, dpr, 0, -top * dpr);
       const first = Math.floor(at.current) - 4;
       const last = Math.ceil(at.current) + 4;
       // The cord first, a place of it between each two knots, under them all: it shows only between the knots.
@@ -433,21 +480,23 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
   useEffect(() => {
     if (place === null) return;
     // A new rope begins at its first knot, where a turn begins: set there at once, while the rope is out of sight.
-    if (place < target.current) at.current = place;
+    if (place < target.current || reduced) {
+      at.current = place;
+      speed.current = 0;
+    }
     target.current = place;
     cancelAnimationFrame(frame.current);
     if (reduced) {
-      at.current = place;
       draw();
       return;
     }
     let last = performance.now();
     const step = (now: number) => {
-      const left = target.current - at.current;
-      // One steady speed; only a long run of quick taps moves faster, still steadily, so the rope keeps up.
-      const speed = Math.max(1, Math.ceil(left / 2)) / MS_A_PLACE;
-      at.current = Math.min(target.current, at.current + speed * (now - last));
-      last = now;
+      if (now > last) keeps.current.frame(now - last);
+      const on = glide(at.current, speed.current, target.current, now - last);
+      at.current = on.at;
+      speed.current = on.speed;
+      last = Math.max(last, now);
       draw();
       if (at.current < target.current) frame.current = requestAnimationFrame(step);
     };
@@ -490,7 +539,7 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
     >
       <canvas ref={dark} className="absolute inset-0 h-full w-full rtl:-scale-x-100" />
       {/* The hand's light: the lit rope, seen only in a soft band on the hand's line, where the knot in hand is. */}
-      <div className="rope-hand-light absolute inset-0" style={handY === null ? undefined : ({ "--hand-y": `${handY}px` } as CSSProperties)}>
+      <div className="rope-hand-light absolute inset-x-0" style={{ top: `calc(var(--rope-hand, 50%) - ${HAND_LIGHT_PX}px)`, height: HAND_LIGHT_PX * 2 }}>
         <canvas ref={lit} className="absolute inset-0 h-full w-full rtl:-scale-x-100" />
       </div>
     </div>
@@ -501,11 +550,11 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
  * One piece of the rope (a knot, the bead or a place of the cord) `k` places round the arc from the hand, the knot in
  * hand at `place.apexX`, drawn `place.zoom` times its phone size from pictures of `place.scale` pixels a CSS pixel,
  * and nothing past `place.maxF` round the arc. At a resting place it is its own render; between two it is drawn from
- * the two nearest angles, the nearer whole and the next over it as far as the piece has come, each turned the rest of
- * the way: the same outline twice, so its light moves with it and nothing is doubled. Past the last angle a pass holds,
+ * the nearest angle turned the rest of the way, one angle handing over to the next midway: the same outline, so its light
+ * moves with it and nothing is doubled. Past the last angle a pass holds,
  * its last is turned on; more than a place past it, the piece is out of sight.
  */
-type ArcPlace = { apexX: number; hy: number; zoom: number; scale: number; maxF: number };
+type ArcPlace = { apexX: number; hy: number; zoom: number; scale: number; maxF: number; width: number; behind: boolean };
 
 function drawArcPiece(g: CanvasRenderingContext2D, picture: HTMLImageElement, pass: RopeArcPass, piece: string, k: number, place: ArcPlace) {
   const list = pass.sprites[piece];
@@ -516,6 +565,8 @@ function drawArcPiece(g: CanvasRenderingContext2D, picture: HTMLImageElement, pa
   const reach = piece === "cord" ? (0.5 * ROPE_ARC.place) / ROPE_ARC.radius : 0;
   if (Math.abs(f) + reach > place.maxF + 1e-9) return;
   const size = place.zoom / place.scale;
+  // Out past the screen's edge, where the arc leaves it: not drawn at all.
+  if (x - (list[0].w * size) / 2 > place.width) return;
   const k0 = Math.floor(k);
   const near = Math.min(Math.max(k0, pass.from), pass.to);
   const share = k0 >= pass.from && k0 < pass.to ? k - k0 : 0;
@@ -529,6 +580,8 @@ function drawArcPiece(g: CanvasRenderingContext2D, picture: HTMLImageElement, pa
     g.drawImage(picture, s.x, s.y, s.w, s.h, -s.ax * size, -s.ay * size, s.w * size, s.h * size);
     g.restore();
   };
-  one(near, 1);
-  if (share > 0.001) one(near + 1, share);
+  // At its angle, or between two: one hands over to the next on the way, and only then are both drawn.
+  const over = share > 0.001 ? handOver(share, place.behind) : 0;
+  if (over < 1) one(near, 1);
+  if (over > 0) one(near + 1, over);
 }

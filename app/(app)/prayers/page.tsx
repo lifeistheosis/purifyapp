@@ -2,9 +2,10 @@ import { PrayersMobile } from "@/components/mobile/PrayersMobile";
 import { PrayersDesktop } from "@/components/prayers/PrayersDesktop";
 import { chantIndex } from "@/lib/chants/registry.server";
 import { chantShelf } from "@/lib/chants/shelf";
+import { NotInApps } from "@/components/platform/NotInApps";
 
 export const metadata = {
-  title: "Prayer",
+  title: "Prayers",
   description:
     "Daily prayer in the Orthodox tradition: today's rule, morning and evening rules, the prayer of the heart, akathists, the liturgical hours, and a beginner's path.",
 };
@@ -33,11 +34,13 @@ export default function PrayersPage() {
   return (
     <>
       <PrayersMobile chantCovers={chantCovers} />
-      <div className="hidden md:block native-md-hidden">
-        <section className="relative bg-night min-h-[calc(100dvh-72px)] md:py-8">
-          <PrayersDesktop chantCovers={chantCovers} />
-        </section>
-      </div>
+      <NotInApps>
+        <div className="hidden md:block native-md-hidden">
+          <section className="relative bg-night min-h-[calc(100dvh-72px)] md:py-8">
+            <PrayersDesktop chantCovers={chantCovers} />
+          </section>
+        </div>
+      </NotInApps>
     </>
   );
 }

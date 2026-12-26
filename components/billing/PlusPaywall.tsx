@@ -63,13 +63,14 @@ import { nativePlatform, useIsNative } from "@/lib/platform/native";
 import { NO_OFFERS, firstPlan, type Plan, type PlusOffers } from "@/lib/billing/offers";
 import { PRO_SOLD_ROWS, PRO_TERMS, SOON_LABEL } from "@/lib/premium/plusRows";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { dateLocale } from "@/lib/i18n/deviceDates";
+import { dayInSentence } from "@/lib/i18n/deviceDates";
 import {
   DockNote,
   FeatureRow,
   KeptHero,
   PlansDock,
   PlusReviews,
+  StaysFree,
   type BuyPlace,
   type LifeDock,
 } from "@/components/billing/KeptPaywall";
@@ -452,6 +453,7 @@ function TryingOnScreen({ tryer }: { tryer: PlusTry }) {
         row={tryer.row}
         next={tryer.next}
         onNext={tryer.start}
+        onGone={tryer.back}
         head={<PlusTryHead name={t(tryer.row.name)} onBack={tryer.back} />}
       />
     </div>
@@ -469,6 +471,8 @@ type ReadyProps = {
   plusOwned: boolean;
   /** The day Plus ends when renewal is off (keep-members step 4); null while it renews. */
   plusEndsOn?: string | null;
+  /** The day given Plus ends (the free week, 2026-12-25): said in one line over the button that keeps it. */
+  givenEndsOn?: string | null;
   busy: "buy" | "restore" | null;
   note: Note | null;
   onSubscribe: () => void;
@@ -505,6 +509,7 @@ export function ReadyBottom({
   onSelect,
   plusOwned,
   plusEndsOn = null,
+  givenEndsOn = null,
   busy,
   note,
   onSubscribe,
@@ -512,7 +517,7 @@ export function ReadyBottom({
   onManage,
   life,
 }: ReadyProps) {
-  const { t } = useTranslate();
+  const { t, locale } = useTranslate();
   const side = useSideCard();
   const tierName = t(tier === "pro" ? "profile.badge.pro" : "plus.sheet.title");
   const tierAvailable = Boolean(offers.monthly || offers.yearly);
@@ -550,10 +555,12 @@ export function ReadyBottom({
 
   // The plans, the action and the small print, held at the bottom the whole
   // time the features scroll.
-  return (
+  const dock = (
     <PlansDock
-      className={cn("paywall-in sticky z-10 mt-6 pb-2", side && SIDE_CARD)}
+      // on-tab-bar: down to the foot as the apps' tab bar goes, and up with it (app/globals.css).
+      className={cn("paywall-in sticky z-10 mt-6 pb-2", side && SIDE_CARD, "on-tab-bar")}
       style={{ ...DOCK_BOTTOM, animationDelay: "420ms" }}
+      keepClassName={place === "web" ? "max-lg:hidden" : undefined}
       offers={offers}
       plan={selected}
       onPlan={onSelect}
@@ -565,6 +572,11 @@ export function ReadyBottom({
           {tier === "pro" && plusOwned ? (
             <p className="mt-3 text-center font-sans text-caption leading-relaxed text-paper/55">{both}</p>
           ) : null}
+          {tier === "plus" && givenEndsOn ? (
+            <p data-given-ends="" className="mx-auto mt-3 max-w-[340px] text-balance text-center font-sans text-detail leading-relaxed text-paper/75">
+              {t("plus.screen.endsOn", { day: dayInSentence(givenEndsOn, locale) })}
+            </p>
+          ) : null}
           {message ? <DockNote>{message}</DockNote> : null}
         </>
       }
@@ -572,6 +584,17 @@ export function ReadyBottom({
       onRestore={onRestore}
       life={tier === "plus" && place === "web" ? life : undefined}
     />
+  );
+  if (place !== "web") return dock;
+  // On the website's page below a computer's width, the line of what stays
+  // free stands at the end of the list, just over the dock, and not in it:
+  // with a browser's own bars on the screen, the dock covered more than half
+  // of a phone's page, the title included (2.1's website, 2026-12-26).
+  return (
+    <>
+      <StaysFree className="mx-auto mt-6 max-w-[520px] px-5 lg:hidden" />
+      {dock}
+    </>
   );
 }
 
@@ -670,7 +693,7 @@ export function PlusOwnedFoot({
   endsOn?: string | null;
 }) {
   const { t, locale } = useTranslate();
-  const day = endsOn ? new Date(endsOn).toLocaleDateString(dateLocale(locale), { day: "numeric", month: "long" }) : null;
+  const day = endsOn ? dayInSentence(endsOn, locale) : null;
   return (
     <PaywallFoot>
       <p className="text-center font-heading text-title-sm font-semibold text-paper">{t("plus.screen.plusTitle")}</p>

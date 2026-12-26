@@ -324,8 +324,10 @@ for the next push the website takes at his word, with nothing urgent in it.
   and Finland's Western Pascha reaches the feasts, the fasts and the seasons (step B, below). The Churches' names and
   the picker's lines are in all 21 languages. Walked on a phone the same night: choosing the Finnish Church closes the
   sheet, keeps the Church and the New calendar, and the calendar gives 16 February 2026 as Lent's strict first day and
-  6 April as Bright Monday, where a reader with no Church chosen has Cheesefare week and Holy Monday. It reaches readers
-  with the next push he gives the website, and the apps with the next store builds.
+  6 April as Bright Monday, where a reader with no Church chosen has Cheesefare week and Holy Monday. To the website at
+  his word, 2026-12-18: "Put it live": its 22 commits taken alone onto main (7c2b078d4, the web build and every check
+  passed, apps-compat: every store build still served), then main merged back into the branch (no file changes). Seen
+  live at 01:09:14 UTC and walked on the live site with the same answers. The apps take it with the next store builds.
 
 ## Step B: Finland's Pascha through the whole app (built 2026-12-17, his "Yes to both")
 
@@ -368,8 +370,8 @@ Pascha); the course reads Matthew's 11th week there, as the Russian Church does.
   Estonia (above); every Church now has its proof.
 - The two lines that say "Winter readings may differ": answered, his yes to the Czech line (through the overseer)
   and "Yes to both" (Finland's line, and step B), 2026-12-17.
-- Opening the setting: answered, 2026-12-18: "Open the setting". Open on the branch; the website and the apps take it
-  at his word.
+- Opening the setting: answered, 2026-12-18: "Open the setting", then "Put it live": on the website as 7c2b078d4; the
+  apps with the next store builds.
 
 An Old calendar reader's day on the branch, Thursday 17 December 2026 (4 December): the day's own Epistle and Gospel,
 then St Barbara's, as azbyka.ru gives them (`jurisdictions/old-calendar-2026-12-17.png`). On the website today the

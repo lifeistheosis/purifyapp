@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
@@ -9,10 +8,12 @@ import { Play } from "@/components/ui/icons/Play";
 import { DOOR_ASPECT, stillView } from "@/lib/councils/atlas";
 import type { MapItem, MapPlace, MapStep } from "@/lib/councils/map";
 import { prefersReducedMotion } from "@/lib/ui/motion";
+import { openedByTap } from "@/components/ui/openedByTap";
+import { exported } from "@/lib/errors/exported";
 
 /** The atlas's script comes when it is first wanted, not with the page. */
 const loadAtlas = () => import("./MapAtlas");
-const MapAtlas = dynamic(() => loadAtlas().then((m) => m.MapAtlas), { ssr: false });
+const MapAtlas = openedByTap(() => loadAtlas().then((m) => exported(m, "MapAtlas")));
 
 /**
  * A step's page opened from the atlas, so that coming back to this page
@@ -132,7 +133,8 @@ export function CouncilMap({
 
   const first = steps[0]?.year;
   const last = steps[n - 1]?.year;
-  const warm = () => void loadAtlas();
+  // Ahead of the tap, which asks for it again and says so if it does not come.
+  const warm = () => void loadAtlas().catch(() => {});
 
   return (
     <section aria-labelledby={`${id}-title`} className="mt-14">
@@ -201,6 +203,7 @@ export function CouncilMap({
           play={atlas.play}
           closing={closing}
           onClose={close}
+          onFailed={() => setAtlas(null)}
           onOpenStep={openStep}
         />
       ) : null}

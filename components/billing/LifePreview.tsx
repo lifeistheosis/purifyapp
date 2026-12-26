@@ -25,7 +25,7 @@ const AFTER = quoteFor({ open: true, foundingLeft: 0, credit: "plus", owned: fal
 function Frame({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (
     <section data-frame={id} className="mx-auto w-full max-w-[412px]">
-      <p className="px-5 pb-2 pt-8 font-sans text-[12px] font-semibold text-paper/65">{label}</p>
+      <p className="px-5 pb-2 pt-8 font-sans text-[13px] font-semibold text-paper/65">{label}</p>
       <PaywallScreen>{children}</PaywallScreen>
     </section>
   );

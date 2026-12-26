@@ -1401,8 +1401,14 @@ async function walkScreen(ctx, at, kept) {
                 return false;
               };
               if (el.matches("[role=combobox], input, textarea") || parts.every(still) || still(el)) return { open: true, leftAlone: true };
+              // A bar counts while it stands: drawn, and not faded or stepped away, the app's own rule
+              // (lib/ui/readingPlace.ts, standing). Since 2.1 (round 12, 20) the bars of a long page step
+              // aside as the reader reads on, hidden: what opens may then use the whole screen, and does.
               const bars = (edge) =>
-                [...document.querySelectorAll(`[data-screen-edge="${edge}"]`)].map((b) => b.getBoundingClientRect()).filter((r) => r.height > 0 && r.bottom > 0 && r.top < innerHeight);
+                [...document.querySelectorAll(`[data-screen-edge="${edge}"]`)]
+                  .filter((b) => getComputedStyle(b).visibility !== "hidden" && parseFloat(getComputedStyle(b).opacity) > 0)
+                  .map((b) => b.getBoundingClientRect())
+                  .filter((r) => r.height > 0 && r.bottom > 0 && r.top < innerHeight);
               const floor = Math.min(innerHeight, ...bars("bottom").map((r) => r.top));
               const ceiling = Math.max(0, ...bars("top").map((r) => r.bottom));
               const end = Math.max(...parts.map((p) => p.getBoundingClientRect().bottom));

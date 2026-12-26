@@ -75,8 +75,23 @@ describe("the parts of Plus, each shown as it looks", () => {
     expect(parts).toContain("data-plus-feature={row.id}");
     // A specimen is a picture of the part: unseen by a screen reader, and never in the way of the tap.
     expect(parts).toMatch(/<span aria-hidden data-plus-specimen=\{id\} className="pointer-events-none/);
-    // What stays free is still said under the list.
-    expect(parts).toContain('t("plus.general.keep")');
+    // What stays free is said once, where Plus is sold: just above Join Plus in the dock, and no longer
+    // faint at the foot of the list (2.1, the fifty, 44, his word "do recommended").
+    expect(parts).not.toContain('t("plus.general.keep")');
+    const kept = code("components/billing/KeptPaywall.tsx");
+    expect(kept.match(/t\("plus\.general\.keep"\)/g)).toHaveLength(1);
+    expect(kept).toContain('data-dock-keep=""');
+    const dock = kept.slice(kept.indexOf("export function PlansDock"));
+    expect(dock.match(/<StaysFree /g)).toHaveLength(1);
+    expect(dock.indexOf("<StaysFree ")).toBeGreaterThan(dock.indexOf("{note}"));
+    expect(dock.indexOf("<StaysFree ")).toBeLessThan(dock.indexOf("{href ? ("));
+    // On the website's page below a computer's width it stands just over the dock, at the end of the list:
+    // in it, the dock covered more than half of a phone's page (2.1's website, 2026-12-26). One of the two
+    // shows at any width, and the apps' screen and the sheets keep it in the dock.
+    const page = code("components/billing/PlusPaywall.tsx");
+    expect(page).toContain('keepClassName={place === "web" ? "max-lg:hidden" : undefined}');
+    expect(page).toMatch(/if \(place !== "web"\) return dock;[\s\S]{0,60}<>\s*<StaysFree className="[^"]*\blg:hidden" \/>\s*\{dock\}/);
+    expect(code("components/billing/UpgradeModal.tsx")).not.toContain("keepClassName");
   });
 
   it("stands on the Plus page in the apps and on the website", () => {
@@ -190,17 +205,23 @@ describe("what each specimen shows is the app's own", () => {
   });
 });
 
-describe("one Plus page in the apps", () => {
+describe("one Plus page, in the apps and on the website", () => {
   it("sends a reader with no plan from Your plan to the page their Plus button opens", () => {
     const plan = code("components/premium/PlanScreen.tsx");
-    expect(plan).toContain('return isNativeClient() ? "/pricing" : "/premium";');
+    expect(plan).toContain('return "/pricing";');
     expect(plan).toContain("const NO_PLAN = noPlan();");
     expect(plan).toContain("router.replace(NO_PLAN)");
-    // The same two places the header's button leads.
-    expect(code("components/nav/MobilePremiumButton.tsx")).toContain('isNative ? "/pricing" : "/premium"');
+    // The same place the header's buttons lead, the phone's and the computer's.
+    expect(code("components/nav/MobilePremiumButton.tsx")).toContain('href={activated ? "/plan" : "/pricing"}');
+    expect(code("components/nav/PremiumNavCta.tsx")).toContain('href={activated ? "/plan" : "/pricing"}');
   });
 
-  it("keeps the older page for the website", () => {
+  it("links every Plus door on the website to /pricing too (2.1, his yes of 2026-12-14: \"point all Plus links to one page\")", () => {
+    for (const file of ["components/nav/MobilePremiumButton.tsx", "components/nav/PremiumNavCta.tsx", "components/premium/PlanScreen.tsx", "components/layout/Footer.tsx", "components/nav/AppNav.tsx", "components/nav/SiteMenuButton.tsx"]) {
+      expect(code(file), file).not.toMatch(/["'`]\/premium["'`]/);
+    }
+    expect(code("components/layout/Footer.tsx")).toContain('{ label: "Purify Plus", href: "/pricing" }');
+    // The older page stays for the links already out in the world.
     expect(fs.existsSync(path.join(process.cwd(), "app/(app)/premium/page.tsx"))).toBe(true);
   });
 });

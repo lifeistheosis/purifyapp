@@ -80,7 +80,7 @@ export function OrderSide({ order, now }: { order: BuyerOrder; now: number }) {
         <div className="flex items-start gap-3">
           <PiecePhoto photo={piecePhoto(order.items[0]?.product ?? null)} sizes="56px" className="rounded-[11px]" style={{ width: 56, height: 70 }} />
           <div className="min-w-0 flex-1">
-            <p className="font-sans text-[11.5px] font-medium tracking-[0.06em] tabular-nums text-paper/50">{orderConfirmationNumber(order.id)}</p>
+            <p className="font-sans text-[13px] font-medium tracking-[0.06em] tabular-nums text-paper/50">{orderConfirmationNumber(order.id)}</p>
             <p className="mt-0.5 font-heading text-[16.5px] font-semibold leading-snug text-paper">
               {first}
               {more ? <span className="font-medium text-paper/60"> {tn("shop.andMore", more)}</span> : null}
@@ -97,7 +97,7 @@ export function OrderSide({ order, now }: { order: BuyerOrder; now: number }) {
           <MarksRow order={order} />
         </div>
         {estimate && !estimate.late ? (
-          <p className="mt-2.5 font-sans text-[12.5px] text-paper/80">
+          <p className="mt-2.5 font-sans text-[13px] text-paper/80">
             {t("shop.shipEstimate", { from: day(estimate.from), to: day(estimate.to) })}
           </p>
         ) : null}

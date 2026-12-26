@@ -1,0 +1,36 @@
+diff --git a/app/admin/admin-theme.css b/app/admin/admin-theme.css
+index 257d7f78..5410660c 100644
+--- a/app/admin/admin-theme.css
++++ b/app/admin/admin-theme.css
+@@ -1869,6 +1869,14 @@ html[data-input="pointer"] .adm :is(input, select, textarea):is([class*="focus:b
+ .adm-seg-scroll::-webkit-scrollbar {
+   display: none;
+ }
++/* In the row that slides, the switch is as wide as its names. Held to the screen, its buttons shrank to the 44px
++   `tall` gives them and each long name ran into the next one: Traffic's seven, seen 2026-12-25. */
++.adm-seg-scroll .adm-seg {
++  max-width: none;
++}
++.adm-seg-scroll .adm-seg-btn {
++  flex: none;
++}
+ /* A switch that only overflows on a phone: from 768px it fits, so its last
+    segment is not faded as if there were more (Traffic's days, 7d to 120d). */
+ @media (min-width: 768px) {
+diff --git a/lib/admin/__tests__/phoneFaults.test.ts b/lib/admin/__tests__/phoneFaults.test.ts
+index 30053715..87ca0747 100644
+--- a/lib/admin/__tests__/phoneFaults.test.ts
++++ b/lib/admin/__tests__/phoneFaults.test.ts
+@@ -31,6 +31,12 @@ describe("the admin's four phone faults", () => {
+     expect(rule.slice(0, rule.indexOf("}"))).toMatch(/min-height: 44px;\s*min-width: 44px;/);
+   });
+ 
++  it("a page's views keep their own width in the row that slides, so no name runs into the next (Traffic's seven)", () => {
++    const css = read("app/admin/admin-theme.css");
++    expect(css).toMatch(/\.adm-seg-scroll \.adm-seg \{\s*max-width: none;/);
++    expect(css).toMatch(/\.adm-seg-scroll \.adm-seg-btn \{\s*flex: none;/);
++  });
++
+   it("More's You card: Refresh and Settings 44px under a thumb, the sync line from the start", () => {
+     expect(read("components/admin/Freshness.tsx")).toMatch(/pointer-coarse:min-h-11/);
+     const shell = read("components/admin/AdminShell.tsx");

@@ -297,7 +297,7 @@ export function RememberCardView({
       <div className="relative">
         {/* The head stands in the verse's light: on the four dark looks where
             it read under 4.5:1 there, its ink rises (.remember-head, app/globals.css). */}
-        <p id={titleId} className="remember-head font-sans text-[12.5px] font-semibold text-paper/60">
+        <p id={titleId} className="remember-head font-sans text-[13px] font-semibold text-paper/60">
           {title ?? t("remember.title")}
           <span className="text-paper/45"> · {t("plus.badge")}</span>
           {badge}

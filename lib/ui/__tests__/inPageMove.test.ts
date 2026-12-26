@@ -271,7 +271,9 @@ describe("Gate 2.0's in-page faults under his ruling, each moved (Updates 22)", 
   it("Try it reads the feature's screen first and cross-fades to it, and back", () => {
     const tryIt = read("components/billing/PlusTry.tsx");
     expect(tryIt).toMatch(/Promise\.race\(\[readTryScreen\(next\), new Promise\(\(resolve\) => setTimeout\(resolve, HOLD_MS\)\)\]\)\.then\(\(\) =>\s*movePage\(\(\) => \{\s*beginTry\(next\);/);
-    expect(tryIt.match(/const Preview = SCREENS\[row\.id\];/g)).toHaveLength(2);
+    // Read before it is shown, it is drawn whole at once; the waiting window only stands where it is not here yet.
+    expect(tryIt).toMatch(/return it\.load\(\)\.then\(\s*\(came\) => \{\s*it\.here = came;\s*\},\s*\(\) => \{\},\s*\);/);
+    expect(tryIt.match(/<FeatureScreen key=\{row\.id\} of=\{preview\} row=\{row\}/g)).toHaveLength(2);
     expect(tryIt).toContain("flushSync(() => setId(null));");
   });
 

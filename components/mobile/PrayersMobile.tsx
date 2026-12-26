@@ -26,7 +26,7 @@ const H2 = "text-lede leading-tight tracking-[-0.005em] text-paper";
 const AKATHISTS = serviceArt("akathist-theotokos");
 const LEARNING = serviceArt("learning");
 /** The prayer rope, lit, on its tile (the rope's own picture, public/art/rope). */
-const ROPE_ART = "/art/rope/black-wool/arc/lit.webp";
+const ROPE_ART = "/art/rope/black-wool/arc/lit-tile.webp";
 
 /** What stands above the book, so the book leaves it out: as on the computer (PrayersDesktop.tsx). */
 const ABOVE_THE_BOOK = ["hours", "akathists", "jesus-prayer"] as const;
@@ -84,7 +84,7 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
 
   return (
     <MobileShell
-      header={<MobileHeader titleKey="nav.prayers" info="prayers" />}
+      header={<MobileHeader titleKey="nav.prayers" info="prayers" quietPlus />}
       hero={
         <PrayersHero>
           <RuleToday hourPart={hourPart} />
@@ -131,6 +131,7 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
           />
           <PictureTile
             href="/prayers/prayer-rope"
+            tour="/prayers/prayer-rope"
             heading="h3"
             label={<T k="prayers.jesusPrayer" />}
             sub={<T k="prayers.rope.title" />}

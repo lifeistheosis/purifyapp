@@ -1,0 +1,167 @@
+diff --git a/app/(app)/settings/page.tsx b/app/(app)/settings/page.tsx
+index 3ca9a46f..b7e003a5 100644
+--- a/app/(app)/settings/page.tsx
++++ b/app/(app)/settings/page.tsx
+@@ -1,6 +1,7 @@
+ import { MobileTopBar } from "@/components/nav/MobileTopBar";
+ import { SettingsClient } from "@/components/settings/SettingsClient";
+ import { T } from "@/components/i18n/T";
++import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+ 
+ export const metadata = {
+   title: "Settings",
+@@ -39,6 +40,22 @@ export default function SettingsPage() {
+           <div>
+             <SettingsClient />
+           </div>
++          {/* MOCK (round 12, item 7, redrawn): the settings used every day stay on the page; the rest,
++              one row each, open their own page. */}
++          <div data-r12-only="7">
++            <section className="mt-7">
++              <ul className="overflow-hidden rounded-2xl border border-paper/10 bg-paper/[0.03]">
++                {([["account", "settings.account"], ["space", "settings.space"], ["prayers", "nav.prayers"], ["calendar", "settings.calendar"], ["language", "settings.language"], ["data", "account.tabs.data"], ["device", "settings.storage"], ["about", "settings.eyebrow"]] as const).map(([id, k], i) => (
++                  <li key={id} className={i === 0 ? undefined : "border-t border-paper/[0.06]"}>
++                    <a href={`/settings#${id}`} className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-3">
++                      <span className="min-w-0 font-heading text-ui font-semibold leading-tight text-paper"><T k={k} /></span>
++                      <ChevronRight size={16} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
++                    </a>
++                  </li>
++                ))}
++              </ul>
++            </section>
++          </div>
+         </article>
+       </section>
+     </>
+diff --git a/app/(app)/theology/page.tsx b/app/(app)/theology/page.tsx
+index 1c850204..5ef8ad42 100644
+--- a/app/(app)/theology/page.tsx
++++ b/app/(app)/theology/page.tsx
+@@ -13,6 +13,7 @@ import { THEOLOGY_TOPICS } from "@/lib/theology/topics";
+ import { loadAllTopics } from "@/lib/topics/topics";
+ import { MobileTopBar } from "@/components/nav/MobileTopBar";
+ import { GalleryBand } from "@/components/ui/GalleryBand";
++import { PictureTile, SoftTileGrid } from "@/components/mobile/SoftTiles";
+ import { T } from "@/components/i18n/T";
+ import { FathersShelf } from "@/components/theology/FathersShelf";
+ import { RecentStudies, type RecentStudy } from "@/components/theology/RecentStudies";
+@@ -150,7 +151,7 @@ export default async function TheologyHubPage() {
+               more: (
+                 <>
+                   <FathersShelf fathers={fathers} />
+-                  <div className="mt-7">
++                  <div data-r12-hide="10" className="mt-7">
+                     <GalleryBand
+                       href="/history"
+                       heading="h3"
+@@ -161,6 +162,13 @@ export default async function TheologyHubPage() {
+                       line={<T k="study.everyDoctrineHereWasConfessed" />}
+                     />
+                   </div>
++                  {/* MOCK (round 12, item 10, redrawn): the Councils and History, side by side. */}
++                  <div data-r12-only="10">
++                    <SoftTileGrid className="mt-7">
++                      <PictureTile href="/councils" heading="h3" label={<T k="councils.eyebrow" />} picture="/discover/tiles/councils.v2.webp" />
++                      <PictureTile href="/history" heading="h3" label={<T k="nav.discoverMenu.history" />} picture={HISTORY_PICTURE} />
++                    </SoftTileGrid>
++                  </div>
+                 </>
+               ),
+             }}
+diff --git a/app/globals.css b/app/globals.css
+index 2ac163bd..d270cb19 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -16600,3 +16600,20 @@ html[data-art] :is(
+ :where([data-motion="reduce"]) .today-hero-picture {
+   animation: none;
+ }
++
++/* MOCK (Suggestions round 12, his "7, no. Redesign. ... 10, no. Redesign. 11, ... Redesign."): each
++   redesign behind html[data-r12="N"], which only the drawing sets; without it every page draws as
++   today. Held in round-12/redesign-07-10-11.patch, never committed. */
++[data-r12-only] { display: none !important; }
++html[data-r12="7"] [data-r12-only~="7"],
++html[data-r12="10"] [data-r12-only~="10"],
++html[data-r12="11"] [data-r12-only~="11"] { display: contents !important; }
++html[data-r12="7"] [data-r12-hide~="7"],
++html[data-r12="10"] [data-r12-hide~="10"],
++html[data-r12="11"] [data-r12-hide~="11"] { display: none !important; }
++/* 7, redrawn: Reading, the settings used every day, stays on the page; its looks as small swatches. */
++html[data-r12="7"] .set-root section:not(#reading) { display: none !important; }
++html[data-r12="7"] .set-mode > :first-child { height: 46px !important; min-height: 0 !important; aspect-ratio: auto !important; overflow: hidden; }
++html[data-r12="7"] .set-mode > :first-child * { visibility: hidden; }
++/* 7, redrawn: the chosen look is shown by its own ring; its check, made for a taller page, steps aside. */
++html[data-r12="7"] .set-mode-check { display: none !important; }
+diff --git a/components/reading/ReadingRoom.tsx b/components/reading/ReadingRoom.tsx
+index 25df4a96..a77a7cc4 100644
+--- a/components/reading/ReadingRoom.tsx
++++ b/components/reading/ReadingRoom.tsx
+@@ -2,6 +2,7 @@
+ 
+ import { ArtHead } from "@/components/art/ArtHead";
+ import Link from "next/link";
++import { Chip } from "@/components/chants/Chip";
+ import { NewSectionLine } from "@/components/library/NewMarks";
+ import { NEW_RELEASE, useNewMarks } from "@/lib/library/newMarks";
+ import { useSearchParams } from "next/navigation";
+@@ -410,6 +411,9 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
+                 </CoverRow>
+               ) : null}
+ 
++              {/* MOCK (round 12, item 11, redrawn): the seven places as one shelf, chosen with chips. */}
++              <div data-r12-only="11"><PlaceShelf rows={traditions} /></div>
++              <div data-r12-hide="11">
+               {traditions.map((row) => (
+                 <CoverRow
+                   key={row.id}
+@@ -423,6 +427,7 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
+                   ))}
+                 </CoverRow>
+               ))}
++              </div>
+ 
+               <section aria-labelledby="row-library" className="mt-11">
+                 <h2 id="row-library" className="text-[19px] font-semibold leading-tight tracking-[-0.01em] text-paper md:text-title-sm">
+@@ -449,3 +454,28 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
+     </div>
+   );
+ }
++
++/** MOCK (round 12, item 11, redrawn): the places as one shelf; the reader picks the place with the app's own chips. */
++function PlaceShelf({ rows }: { rows: ReturnType<typeof traditionRows> }) {
++  const { t } = useTranslate();
++  const [at, setAt] = useState(rows[0]?.id ?? "");
++  const row = rows.find((r) => r.id === at) ?? rows[0];
++  if (!row) return null;
++  return (
++    <section aria-labelledby="by-place-title" className="mt-11">
++      <h2 id="by-place-title" className="min-w-0 text-[19px] font-semibold leading-tight tracking-[-0.01em] text-paper">By place</h2>
++      <div className="mt-3 flex flex-wrap gap-2">
++        {rows.map((r) => (
++          <Chip key={r.id} active={r.id === row.id} onClick={() => setAt(r.id)}>
++            {t(traditionKey(r.id))}
++          </Chip>
++        ))}
++      </div>
++      <CoverRow id="by-place" title={<span className="sr-only">{t(traditionKey(row.id))}</span>} seeAll={row.total > row.cards.length ? `?tradition=${row.id}` : undefined}>
++        {row.cards.map((c) => (
++          <CoverTile key={c.key} card={c} meta={cardMeta(c, t)} />
++        ))}
++      </CoverRow>
++    </section>
++  );
++}
+diff --git a/components/theology/TheologyHub.tsx b/components/theology/TheologyHub.tsx
+index 66f2d89e..da758cf1 100644
+--- a/components/theology/TheologyHub.tsx
++++ b/components/theology/TheologyHub.tsx
+@@ -137,7 +137,7 @@ export function TheologyHub({
+         </h2>
+         <p className="mt-1.5 max-w-[60ch] font-sans text-[13px] leading-[1.5] text-paper/55">{t("study.theology.footLine")}</p>
+         <div className="mt-3.5">{slots.waysRows}</div>
+-        {slots.councils}
++        <div data-r12-hide="10">{slots.councils}</div>
+         {slots.more}
+       </section>
+     </div>

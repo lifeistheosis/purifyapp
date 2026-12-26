@@ -6,10 +6,10 @@ His words, 2026-12-23: on the pipeline's drawing, "Honestly, that looks so beaut
 
 | What | Stands |
 |---|---|
-| Catalogue and Stock | **Built in the real admin**, on the branch. They go live at his "put it live" |
-| The bell's list, the tapped field, a search's one cross, a chart's height | Fixed in the real admin, on the branch, the same |
+| Catalogue and Stock | **Live** since 2026-12-23, 20:00 UTC, at his "put it live" (main `0856ce1fa`): https://purifyapp.net/admin#tab=shop, https://purifyapp.net/admin#tab=stock |
+| The bell's list, the tapped field, a search's one cross, a chart's height | Live, the same |
 | The names Run, Build and Grow | His yes. They come with the new frame, once he has seen every page |
-| The other pages (twelve in all) | **Drawn, for his yes.** `app/admin/next-preview`; he was sent it as one file to tap through |
+| The other pages (twelve in all) | **Drawn, for his yes.** https://purifyapp.net/admin/next-preview, for him alone; he was sent it as one file to tap through too |
 
 Pictures: `run-phone.jpg`, `build-grow-phone.jpg`, `computer.jpg` (the drawing); `real-phone.jpg`, `real-catalogue.jpg`, `real-stock.jpg` (the real admin, on a pretend shop, which is why its checks did not answer).
 
@@ -41,11 +41,13 @@ He asked whether it was ready to go out. The pages were walked again, this time 
 
 The rules are written in `docs/plans/shop/stock.md`, "What arrives is the waiting buyer's first".
 
-## How it goes live
+## How it went live
 
-The branch holds far more than the admin (2.1 is on it, unfinished), so **the branch is never pushed to main whole.** Only this work's own files go: 56, listed by `git diff --name-only d6448bec0~1 <head> -- app components lib scripts data docs/plans/v2.1/admin-next docs/plans/v2.1/pipeline`. None of them differed from main before this work, and nothing outside the admin imports them, so no reader's page changes. No migration, no key. The way back is main as it stands, `b83832e33`.
+The branch holds far more than the admin (2.1 is on it, unfinished), so **the branch is never pushed to main whole.** Only this work's own files went: 56, listed by `git diff --name-only d6448bec0~1 <head> -- app components lib scripts data docs/plans/v2.1/admin-next docs/plans/v2.1/pipeline`. None of them differed from main before this work, and nothing outside the admin imports them, so no reader's page changes. No migration, no key. The way back is the main before it, `b83832e33`.
 
-**Not yet seen by anyone:** his real orders and purchases, which no chat can read. The first look at Stock is his.
+Checked before the push: the production build and every test on those exact files (18,047 pass; the two that fail need a file only an Android build makes), the push guard, the store apps, and each of the page's own queries tried on the live database with the public key, filters and all. After it: the site serves `0856ce1fa` (20:00 UTC), its reader pages answer, and a stranger gets a 404 for the admin and its drawings and a 403 for its data.
+
+**Not yet seen by anyone:** his real orders and purchases, which no chat can read. The first look at Stock is his. He was asked to count four pieces once, since an old arrival may have left their counts too high: the pendant necklace (2), the wall cross (1), the 33-knot rope (2) and the bracelet's silver and black bundle (1).
 
 ## The choices
 

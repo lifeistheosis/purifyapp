@@ -11,9 +11,9 @@ export const dynamic = "force-dynamic";
 //
 // Counted in the database (lib/admin/rollups.ts). This route used to select
 // the sessions with .limit(50_000) and tally them here, and the API hands
-// back at most 1,000 rows whatever the limit says: on 2026-10-03 every chart
-// on the tab was drawn from 1,000 of 13,976 sessions, under a total that read
-// "1000 sess.".
+// back at most 1,000 rows whatever the limit says, so every chart on the tab
+// was drawn from the first 1,000 sessions, under a total that read
+// "1000 sess." (2026-10-03).
 export async function GET() {
   const admin = await getAdminUser();
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });

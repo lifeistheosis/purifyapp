@@ -33,7 +33,7 @@ Read when he asks, never on a schedule. Counts are head requests and move no row
 
 Saved as network secrets on his personal cloud environment (the proxy adds them; no chat sees the values). Each is read-only, and deleting it at its source stops it at once.
 
-- `api.mercury.com`: a Mercury read-only API token. Accounts and transactions: `GET /api/v1/accounts`, `GET /api/v1/account/<id>/transactions`. It cannot move money. On its first read both accounts (Checking ••2088, Savings ••4241) held $0 and no transactions.
+- `api.mercury.com`: a Mercury read-only API token. Accounts and transactions: `GET /api/v1/accounts`, `GET /api/v1/account/<id>/transactions`. It cannot move money.
 - `api.revenuecat.com`: a RevenueCat v2 secret key, read only. Project `proj2ed00c93`. `GET /v2/projects/proj2ed00c93/metrics/overview` gives MRR, 28-day revenue, active subscriptions and trials, new customers, active users.
 
 What a chat reports from these is analysis, not the books: the accounting record for tax is the bank's statements and receipts in accounting software, checked by a CPA.
@@ -47,7 +47,7 @@ Known gap: the bank is empty until the stores' payouts and the bills move to Mer
 **Every transaction noted** (his word, 2026-12-02: "note every transaction from now on"). He writes a note on each Mercury transaction, in Mercury (open the transaction, Note); the chats cannot, because the Mercury key here is read-only on purpose, and a key that could write could also send money. The note is what the bank reading trusts first (`lib/owner/bank.mjs`, `NOTED`):
 - "Owner contribution" on his own money moved in, and "Owner draw" on money he takes out: neither is Purify's earnings nor its costs, so both stay out of the month's in and out, the running costs and the goals, and show under their own names.
 - Any other note leaves the line to its counterparty, as before. A few cents a payer sends to check the account ("ACCTVERIFY", Google's two in November 2026) are a "Bank account check", not a payout.
-- `node scripts/owner-report.mjs` ends its bank part with the lines that still have no note, each with what it is read as meanwhile, so none is missed. The first list, 2026-12-02: Google's three check deposits and $0.32 sent on 30 November to "Edgar's Account", a linked Mercury account outside the company (an owner draw, read as a transfer until noted).
+- `node scripts/owner-report.mjs` ends its bank part with the lines that still have no note, each with what it is read as meanwhile, so none is missed. The first list went to him on 2026-12-02.
 
 ## In the admin panel (2026-11-24, his "reflects the newest data autonomously")
 

@@ -18,20 +18,22 @@
 //    Markdown file at the root) goes at once. A docs file that code imports is
 //    code here: the admin panel imports docs/plans/*/drop.json and the cards
 //    beside them, and a broken one breaks the website's build. The JSON files
-//    of a docs push must parse.
+//    of a docs push must parse. The pages a chat works by (isRules) run one
+//    test first, the one that keeps their strict lines strict.
 // 3. Anything else runs the checks, stopping at the first failure: the two
 //    stylesheet tests, the links and sitemap tests (LINK_TESTS), npm run
 //    typecheck, eslint on the changed files, and the unit tests that import
 //    them (vitest related). The checks read the working
 //    tree, so the tree has to be exactly the commit being pushed.
 // 4. PURIFY_SKIP_GUARD=1 skips the checks with a loud warning: an emergency,
-//    at the arbiter's word only. It never lifts the refusal of main.
+//    at the overseer's word only. It never lifts the refusal of main,
+//    the private check or the check on the apps in readers' hands.
 // 5. A push to main (allowed) must still serve the apps in readers' hands: the
 //    website runs ahead of the store builds (his word, 2026-11-28), so
 //    scripts/apps-compat.mjs holds what main is about to be to the commits in
 //    data/release/live-apps.json, and refuses what would fail them.
 //
-// docs/OPERATIONS.md, section 5, says the same for people. Everything that
+// docs/OPERATIONS.md, "The push guard", says the same for people. Everything that
 // decides is a pure function, and lib/build/__tests__/pushGuard.test.ts
 // imports this file as it is; git and the checks run only from main() below.
 
@@ -39,6 +41,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { privatePlaces } from "./private-check.mjs";
 
 export const MAIN_REF = "refs/heads/main";
 
@@ -52,6 +56,12 @@ export const STYLESHEET_TESTS = ["lib/ui/__tests__/stylesheetCloses.test.ts", "l
  * They read the app's folders, not its imports, so vitest related would never pick them up; they run every time.
  */
 export const LINK_TESTS = ["lib/seo/__tests__/internalLinks.test.ts", "lib/seo/__tests__/sitemap.test.ts", "lib/seo/__tests__/unknownAddress.test.ts", "lib/seo/__tests__/saintLinks.test.ts"];
+
+/**
+ * The rules a chat works by, short and strict (his word, 2026-12-25: "ensure whatever is in that rule set doesn't actually
+ * ruin our actual workflow"). Those pages are docs, so without this a push of them alone would soften a rule unseen.
+ */
+export const RULES_TEST = "lib/build/__tests__/guardrails.test.ts";
 
 /** The packages the checks run, each proved installed by its package.json. */
 export const TOOLS = ["typescript", "eslint", "vitest", "next"];
@@ -78,8 +88,9 @@ const BAR = "!".repeat(72);
 /** The loud warning a skipped guard prints. */
 export const SKIP_WARNING = [
   BAR,
-  "!! PUSH GUARD SKIPPED (PURIFY_SKIP_GUARD=1). NOTHING WAS CHECKED.",
-  "!! This is for an emergency, and only at the arbiter's word.",
+  "!! PUSH GUARD SKIPPED (PURIFY_SKIP_GUARD=1): NO TYPES, LINT OR TESTS WERE RUN.",
+  "!! Only what cannot be taken back was still checked: main, anything private, the apps in readers' hands.",
+  "!! This is for an emergency, and only at the overseer's word.",
   "!! Say so in your report, and run the checks once it is over:",
   "!! npm run typecheck, npm run test:unit and npm run lint.",
   BAR,
@@ -93,7 +104,10 @@ export const SKIP_WARNING = [
  * @typedef {{ kind: "refuse", step: string, lines: string[] }} Refuse
  * @typedef {{ kind: "allow", lines: string[], json: Array<{ sha: string, file: string }> }} Allow
  *   json: the JSON files a docs push changes. Each one its commit still has must parse.
- * @typedef {{ kind: "check", lines: string[], files: string[], lint: string[], related: string[] }} Check
+ * @typedef {{ kind: "rules", lines: string[], json: Array<{ sha: string, file: string }> }} Rules
+ *   A docs push with a page of the rules in it: its JSON must parse, and the rules' test must pass.
+ * @typedef {{ kind: "check", lines: string[], files: string[], lint: string[], related: string[], rules: boolean }} Check
+ *   rules: a page of the rules is among them.
  */
 
 /** A sha of zeros: git's way of saying that a ref is new on the remote, or is being deleted. */
@@ -132,6 +146,15 @@ export function parseUpdates(text) {
 export function isDocs(file) {
   const f = String(file).replace(/\\/g, "/");
   return f.startsWith("docs/") || f.startsWith(".claude/") || /^[^/]+\.md$/i.test(f);
+}
+
+/**
+ * A page a chat works by, or the settings that close the way around this guard: what RULES_TEST reads and holds.
+ * @param {string} file a path from the root of the repository
+ */
+export function isRules(file) {
+  const f = String(file).replace(/\\/g, "/");
+  return /^(?:CLAUDE\.md|AGENTS\.md|\.claude\/settings\.json|docs\/OPERATIONS\.md|docs\/NOW\.md)$/.test(f) || /^(?:\.claude\/rules|docs\/roles|docs\/history\/guardrails)\//.test(f);
 }
 
 /**
@@ -182,7 +205,7 @@ const listed = (/** @type {string[]} */ files) => [...files.slice(0, 12).map((f)
  * @param {string} [facts.head] the commit checked out
  * @param {string[]} [facts.dirty] the paths where the working tree is not that commit
  * @param {(file: string) => boolean} [facts.exists] the file stands in the working tree
- * @returns {Refuse | Allow | Check}
+ * @returns {Refuse | Allow | Rules | Check}
  */
 export function decide({ pushes, env, imported = () => false, installed = true, head = "", dirty = [], exists = () => true }) {
   if (refusesMain(pushes, env)) {
@@ -206,8 +229,9 @@ export function decide({ pushes, env, imported = () => false, installed = true, 
   }
   const isCode = (/** @type {string} */ f) => !isDocs(f) || imported(f);
   const code = files.filter(isCode);
-  if (!code.length) {
-    const json = pushes.flatMap((p) => p.files.filter((f) => /\.json$/i.test(f)).map((file) => ({ sha: p.localSha, file })));
+  const rules = files.some(isRules);
+  const json = pushes.flatMap((p) => p.files.filter((f) => /\.json$/i.test(f)).map((file) => ({ sha: p.localSha, file })));
+  if (!code.length && !rules) {
     return { kind: "allow", lines: [...said, `push guard: docs only (${plural(files.length, "file")}), so no checks.`], json };
   }
 
@@ -230,7 +254,7 @@ export function decide({ pushes, env, imported = () => false, installed = true, 
       ],
     };
   }
-  const changed = [...new Set(dirty)].filter(isCode).sort();
+  const changed = [...new Set(dirty)].filter((f) => (code.length > 0 && isCode(f)) || (rules && isRules(f))).sort();
   if (changed.length) {
     return {
       kind: "refuse",
@@ -242,6 +266,7 @@ export function decide({ pushes, env, imported = () => false, installed = true, 
       ],
     };
   }
+  if (!code.length) return { kind: "rules", lines: [...said, `push guard: docs only (${plural(files.length, "file")}), the rules among them. Running their test:`], json };
   const standing = code.filter(exists);
   return {
     kind: "check",
@@ -249,6 +274,7 @@ export function decide({ pushes, env, imported = () => false, installed = true, 
     files,
     lint: standing.filter((f) => LINTED.test(f)),
     related: standing.filter((f) => TRACED.test(f)),
+    rules,
   };
 }
 
@@ -430,15 +456,34 @@ function run(step, { root, env }) {
   return false;
 }
 
+/** Where a check runs: the root of the repository, with nothing git set for the hook. */
+function whereChecksRun(/** @type {string} */ root) {
+  const env = { ...process.env };
+  for (const name of GIT_LOCATORS) delete env[name];
+  return { root, env };
+}
+
+/** The rules are still short, and their strict lines still strict. */
+function rulesHold(/** @type {string} */ root) {
+  return run(
+    {
+      name: "the rules, short and strict",
+      command: process.execPath,
+      args: [binOf(root, "vitest", "vitest"), "run", RULES_TEST],
+      reproduce: `npx vitest run ${RULES_TEST}`,
+      hint: () => "A strict rule is reworded, never softened: to change one is his to do. See the table in that test.",
+    },
+    whereChecksRun(root),
+  );
+}
+
 /**
  * The checks of an app push, in order, stopping at the first failure.
  * @param {Check} plan
  * @param {string} root
  */
 export function runChecks(plan, root) {
-  const env = { ...process.env };
-  for (const name of GIT_LOCATORS) delete env[name];
-  const where = { root, env };
+  const where = whereChecksRun(root);
   const node = process.execPath;
   const vitest = binOf(root, "vitest", "vitest");
   const win = process.platform === "win32";
@@ -446,6 +491,7 @@ export function runChecks(plan, root) {
 
   if (!run({ name: "stylesheet tests", command: node, args: [vitest, "run", ...STYLESHEET_TESTS], reproduce: `npx vitest run ${STYLESHEET_TESTS.join(" ")}` }, where)) return false;
   if (!run({ name: "links and sitemap", command: node, args: [vitest, "run", ...LINK_TESTS], reproduce: `npx vitest run ${LINK_TESTS.join(" ")}` }, where)) return false;
+  if (plan.rules && !rulesHold(root)) return false;
   if (nextTypesMissing(root) && !run({ name: "next typegen (its types were missing)", command: node, args: [binOf(root, "next", "next"), "typegen"], reproduce: "npx next typegen" }, where)) return false;
   const typecheck = {
     name: "typecheck",
@@ -503,14 +549,19 @@ export async function main(args) {
   try {
     const updates = parseUpdates(text);
     if (!updates.length) return 0;
-    // The refusal of main and the bypass need nothing from git, so they come first.
-    if (refusesMain(updates, env) || env.PURIFY_SKIP_GUARD === "1") {
+    // The refusal of main needs nothing from git, so it comes first. The bypass comes after the two checks of what
+    // cannot be taken back: something private made public, and an app in readers' hands broken.
+    const early = () => {
       const plan = decide({ pushes: updates.map((u) => ({ ...u, files: [] })), env });
       for (const line of plan.lines) say(line);
       return plan.kind === "refuse" ? 1 : 0;
-    }
+    };
+    if (refusesMain(updates, env)) return early();
     const root = gitOut(["rev-parse", "--show-toplevel"], process.cwd()).trim();
+    if (!nothingPrivate(updates, root, remote)) return 1;
     if (!appsStillServed(updates, root)) return 1;
+    if (env.PURIFY_SKIP_GUARD === "1") return early();
+    if (!datesStand(updates, root)) return 1;
     const pushes = updates.map((u) => {
       const files = pushedFiles(u, { cwd: root, remote });
       const peeled = isZero(u.localSha) ? u.localSha : gitOut(["rev-parse", "--verify", "--quiet", `${u.localSha}^{commit}`], root).trim();
@@ -528,7 +579,7 @@ export async function main(args) {
     });
     for (const line of plan.lines) say(line);
     if (plan.kind === "refuse") return 1;
-    if (plan.kind === "allow") {
+    if (plan.kind === "allow" || plan.kind === "rules") {
       for (const { sha, file } of plan.json) {
         if (git(["cat-file", "-e", `${sha}:${file}`], root).status !== 0) continue; // deleted by this push
         try {
@@ -538,14 +589,32 @@ export async function main(args) {
           return 1;
         }
       }
-      return 0;
+      return plan.kind === "allow" || rulesHold(root) ? 0 : 1;
     }
     return runChecks(plan, root) ? 0 : 1;
   } catch (error) {
     say(`push guard: refused, because it could not finish: ${error instanceof Error ? error.message : String(error)}`);
-    say("A guard that cannot check lets nothing through. If this is the guard's own fault, tell the arbiter.");
+    say("A guard that cannot check lets nothing through. If this is the guard's own fault, tell the overseer.");
     return 1;
   }
+}
+
+/**
+ * Nothing private goes into a public repository (scripts/private-check.mjs; CLAUDE.md, "Never write down"): read in each
+ * commit this push makes public, its message too, since taking a line out in a later commit leaves it in the history.
+ */
+function nothingPrivate(/** @type {{ localSha: string }[]} */ updates, /** @type {string} */ root, /** @type {string} */ remote) {
+  const shas = [...new Set(updates.map((u) => u.localSha).filter((sha) => !isZero(sha)))];
+  const fresh = shas.length ? gitOut(["rev-list", "--no-merges", ...shas, "--not", `--remotes=${remote}`], root).split("\n").filter(Boolean) : [];
+  const found = fresh.flatMap((sha) =>
+    privatePlaces(gitOut(["show", "--format=", "--unified=0", "--no-color", "--no-ext-diff", sha], root), gitOut(["show", "--no-patch", "--format=%B", sha], root)).map(({ what, where }) => `${what}, in ${where} (${sha.slice(0, 9)})`),
+  );
+  if (!found.length) return true;
+  say("push guard: refused. This repository is public, and these commits would put in it:");
+  for (const line of listed([...new Set(found)])) say(line);
+  say('Take it out of the commit itself (git commit --amend, or a soft reset), and tell it to him in the chat (CLAUDE.md, "Never write down").');
+  say('If the figure or the address is made up, say "made up" on its line.');
+  return false;
 }
 
 /**
@@ -567,6 +636,22 @@ function appsStillServed(/** @type {{ remoteRef: string; localSha: string }[]} *
     }
   }
   return true;
+}
+
+/**
+ * The sitemap tells Google the day each page's words changed (scripts/page-dates.mjs), and Google believes it only while
+ * it holds: a push to main carries the days of what it changes. Read from the tree the guard stands in, so only when
+ * that is what is pushed.
+ */
+function datesStand(/** @type {{ remoteRef: string; localSha: string }[]} */ updates, /** @type {string} */ root) {
+  const script = path.join(root, "scripts", "page-dates.mjs");
+  const head = gitOut(["rev-parse", "HEAD"], root).trim();
+  if (!updates.some((u) => u.remoteRef === MAIN_REF && u.localSha === head) || !existsSync(script)) return true;
+  const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", script, "--check"], { cwd: root, encoding: "utf8" });
+  if (r.status === 0) return true;
+  for (const line of `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n")) if (line) say(`  ${line}`);
+  say("push guard: refused. Some pages on their way to the website have no day in the sitemap yet; see above, and push again.");
+  return false;
 }
 
 /** True when node was started on this file (not when a test imports it). */

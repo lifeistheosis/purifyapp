@@ -228,6 +228,8 @@ Pentecost, the Anastasis and the Three Hierarchs.
 
 Made with Google's Gemini by the owner from the prompts in `docs/brand/art/PLAN.md` (2026-11-27), each picked by him, and built into `public/art/` by `scripts/art/build.mjs`. They are Purify's own artwork, not the work of a third party, so no outside licence applies. None recreates a holy icon (his word, 2026-11-27), but for the one exception he made by name: the daily rule's picture shows an icon on the wall ("ignore the daily rule flag for that one"). Dark for readers until 2.0 (`lib/art/art.ts`, `ART_LIVE`).
 
+From 2.1 the twelve places' pictures are the doors of Discover, on a phone and on a computer (his word, 2026-12-24; `components/discover/DoorTiles.tsx`), where the tiles recorded above stood; those are still drawn by Search, Theology, Community's head, onboarding and the shared pictures.
+
 | File | Place | Source in docs/brand/art |
 |---|---|---|
 | `public/art/parish.{webp,avif}` | Find a parish | `ref/mist-reference.jpg` |
@@ -245,6 +247,8 @@ Made with Google's Gemini by the owner from the prompts in `docs/brand/art/PLAN.
 | `public/art/walkthroughs.{webp,avif}` | Walkthroughs | `mist/picked/discover-walkthroughs.jpg` |
 | `public/art/chat.{webp,avif}` | Chat | `mist/picked/discover-chat.jpg` |
 | `public/art/plus.{webp,avif}` | Purify Plus | `mist/picked/plus-library.jpg` |
+| `public/whats-new/2.0/banner.{webp,avif}` | The 2.0 release, over the bell's pinned update and at the head of What's new | `ref/mist-reference.jpg`, from his full-size copy `docs/plans/v2.0/update-images/banner-2.0-original.jpg`, cut to 16:9 at 1600 by 900 |
+| `public/whats-new/2.1/banner.{webp,avif}` | The 2.1 release, in the same two places | `mist/picked/email-release.jpg`, cut to 16:9 at its full height and enlarged to 1600 by 900 (`docs/plans/v2.1/banner-2.1/`); his yes, 2026-12-18 |
 
 ## The pictures readers share, at more of their pixels (2.0)
 

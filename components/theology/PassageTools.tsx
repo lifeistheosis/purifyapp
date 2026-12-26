@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
 
@@ -8,10 +7,12 @@ import { plainPictureUrl } from "@/lib/media/streamed";
 import { portraitLook, type Look } from "@/lib/share/verseCard";
 import { medallionName, type DeckPassage } from "@/lib/theology/page";
 import { SAINT_FACES, coverFile } from "@/lib/today/saintFaces";
+import { openedByTap } from "@/components/ui/openedByTap";
+import { exported } from "@/lib/errors/exported";
 
 // Loaded on the tap of Share, as the verse card loads it: a page carries no
 // canvas for a reader who never shares.
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
+const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
 
 /**
  * What every passage of a study carries (1.8, round 3 r3-13): "every quote

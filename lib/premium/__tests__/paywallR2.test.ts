@@ -193,14 +193,14 @@ describe("the plans, held at the bottom", () => {
     expect(screen).toMatch(/if \(!wide\) \{\s*return \(\s*<>\s*\{children\}\s*\{side\}\s*<\/>/);
     // In the card, the dock and the word where nothing is sold take its frame, and nothing is held to the bottom.
     expect(screen).toContain('const SIDE_CARD = "lg:static lg:mt-0 lg:rounded-[26px] lg:border lg:border-paper/10 lg:bg-night-soft');
-    expect(screen).toContain('className={cn("paywall-in sticky z-10 mt-6 pb-2", side && SIDE_CARD)}');
+    expect(screen).toContain('className={cn("paywall-in sticky z-10 mt-6 pb-2", side && SIDE_CARD, "on-tab-bar")}');
     expect(screen).toMatch(/export function PaywallFoot[\s\S]{0,200}const side = useSideCard\(\);[\s\S]{0,300}side && SIDE_CARD/);
   });
 
   it("make the billed price the big number and the month it comes to the small one", () => {
     const dock = bare("components/billing/KeptPaywall.tsx");
     expect(dock).toMatch(/text-\[20px\] font-bold[^>]*>\{billed\}/);
-    expect(dock).toMatch(/text-\[12\.5px\][^>]*>\{t\("plus\.perMonth", \{ price: chosen\.perMonth \}\)\}/);
+    expect(dock).toMatch(/text-\[13px\][^>]*>\{t\("plus\.perMonth", \{ price: chosen\.perMonth \}\)\}/);
     // Both the store's: the price it bills, and the month as it works it out.
     expect(bare("lib/billing/revenuecat.ts")).toContain("pkg.product.pricePerMonthString");
     expect(bare("lib/billing/revenuecatWeb.ts")).toContain("base?.pricePerMonth?.formattedPrice");

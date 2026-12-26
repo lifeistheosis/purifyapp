@@ -4,12 +4,15 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 
+import { ClientErrorBoundary } from "@/components/ui/ClientErrorBoundary";
 import { clergyMarkOf, clergyServes, welcomeMayOpenOn, type ClergyNews } from "@/lib/community/clergyNews";
 import { onClergyWelcomeAsked } from "@/lib/community/clergyWelcomeOpen";
 import { ASK_HASH } from "@/lib/community/halves";
 import { getInbox, inboxReadFor, markClergyWelcomed, useInbox } from "@/lib/community/inbox";
 import { isDesktopApp } from "@/lib/desktop/bridge";
 import { DESKTOP_HOME } from "@/lib/desktop/homeRedirect";
+import { exported } from "@/lib/errors/exported";
+import { partForTap, partIsHere } from "@/lib/errors/partIsHere";
 import { isOnboarded, readResumeStage } from "@/lib/onboarding/state";
 import { fetchMyProfile } from "@/lib/profile/client";
 import type { ClergyMark } from "@/lib/profile/clergy";
@@ -19,6 +22,7 @@ import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { OVER_THE_PAGE } from "@/lib/ui/inPageMove";
 import { isOverlayOpen } from "@/lib/ui/overlay";
 import { isRouteExiting } from "@/lib/ui/routeTransition";
+import { endTurn, mayTakeTurn, passTurn, takeTurn, waitForTurn } from "@/lib/ui/windowTurns";
 import { launchCoverUp } from "@/lib/whatsNew/tourDom";
 import { claimUpdateScreen } from "@/lib/whatsNew/tourState";
 import { getTourState } from "@/lib/whatsNew/tourStore";
@@ -30,12 +34,13 @@ import { getTourState } from "@/lib/whatsNew/tourStore";
  *
  * It opens as they arrive on a page, a moment after the page has settled, and never over something: not the welcome
  * questions, a sheet, the tour or the app's opening; not on the team's own pages, a sign-in, a payment or a prayer.
- * A release's tour and the store's "new version" wait the same moment, so the three take turns; the welcome comes as
- * soon as the tour is put away.
+ * A release's tour, the store's "new version" and the others that open by themselves wait the same moment, so they take
+ * turns, a minute apart (lib/ui/windowTurns.ts): after the tour, the welcome comes with the next page.
  * News that comes while they are in the middle of a page waits for the next one. Closing it, in any way, is having
  * read it; left open and the app closed, it is there again the next time.
  */
-const ClergyWelcome = dynamic(() => import("./ClergyWelcome").then((m) => m.ClergyWelcome), { ssr: false });
+const loadWindow = () => import("./ClergyWelcome").then((m) => exported(m, "ClergyWelcome"));
+const ClergyWelcome = dynamic(loadWindow, { ssr: false });
 
 /** After the page comes up: its own entrance first. */
 const SETTLE_MS = 1200;
@@ -57,9 +62,10 @@ function tourUp(): boolean {
   return getTourState().phase !== "idle";
 }
 
-/** Something else is on the screen, or the screen is still arriving. */
+/** Something else is on the screen, or was a moment ago, or the screen is still arriving. */
 function busy(): boolean {
   return (
+    !mayTakeTurn("clergy") ||
     document.visibilityState === "hidden" ||
     isOverlayOpen() ||
     isRouteExiting() ||
@@ -105,19 +111,26 @@ export function ClergyWelcomeHost() {
     arrivedAt.current = Date.now();
   }, [pathname, returns]);
 
-  /** Opens it for the reader now signed in; `still` is asked again once their profile has been read. */
-  const show = useCallback(async (still: () => boolean) => {
+  /**
+   * Opens it for the reader now signed in; `still` is asked again once their profile has been read. Opening by itself
+   * it has its script first (lib/errors/partIsHere.ts); asked for, it has it too, and one that does not come is said.
+   */
+  const show = useCallback(async (still: () => boolean, byItself: boolean) => {
     const now = getInbox();
     const reader = readLocalSessionUser()?.id ?? null;
     if (opening.current || !now.clergy || !reader || !inboxReadFor(now, reader)) return;
+    if (byItself && !takeTurn("clergy")) return;
     opening.current = true;
+    let shown = false;
     try {
-      const next = await readCard(now.clergy);
-      if (!still() || readLocalSessionUser()?.id !== reader) return;
+      const [next, here] = await Promise.all([readCard(now.clergy), byItself ? partIsHere(loadWindow) : partForTap(loadWindow, still)]);
+      if (!here || !still() || readLocalSessionUser()?.id !== reader) return;
       setCard(next);
       setOpen(true);
+      shown = true;
     } finally {
       opening.current = false;
+      if (byItself && !shown) passTurn("clergy");
     }
   }, []);
 
@@ -126,6 +139,8 @@ export function ClergyWelcomeHost() {
     if (!due || open || Date.now() - arrivedAt.current > PATIENCE_MS) return;
     let gone = false;
     let timer = 0;
+    // Those after it wait for it, for as long as it looks for its moment here.
+    const stopWaiting = waitForTurn("clergy");
     const attempt = () => {
       // These two come first however long they take: the time they are given is not counted against the welcome.
       if (questionsFirst(pathname) || tourUp()) {
@@ -135,46 +150,52 @@ export function ClergyWelcomeHost() {
       }
       if (busy()) {
         if (Date.now() - arrivedAt.current < PATIENCE_MS) timer = window.setTimeout(attempt, RETRY_MS);
+        else stopWaiting();
         return;
       }
       // Taken here, before their profile is read: neither of the other two comes up meanwhile. When one of them had
       // this open first and is done, the welcome still comes: it is the only word they are given of what they now are.
       claimUpdateScreen("clergy");
-      void show(() => !gone && !busy());
+      stopWaiting();
+      void show(() => !gone && !busy(), true);
     };
     timer = window.setTimeout(attempt, SETTLE_MS);
     return () => {
       gone = true;
       window.clearTimeout(timer);
+      stopWaiting();
     };
   }, [due, open, pathname, returns, show]);
 
   // Asked for by the bell's line: at once, whatever page it is on, as the bell's own sheet goes down.
-  useEffect(() => onClergyWelcomeAsked(() => void show(() => true)), [show]);
+  useEffect(() => onClergyWelcomeAsked(() => void show(() => true, false)), [show]);
 
   function done() {
     setOpen(false);
+    endTurn("clergy");
     markClergyWelcomed();
   }
 
   if (!card) return null;
   return (
-    <ClergyWelcome
-      open={open}
-      name={card.name}
-      photo={card.photo}
-      mark={card.mark}
-      serves={card.serves}
-      onClose={done}
-      onOpenQuestions={(e: MouseEvent<HTMLAnchorElement>) => {
-        done();
-        // From another page the link goes there itself. On Community the router would only change the address, which
-        // fires no `hashchange`, so the page is told (lib/push/open.ts, onlyTheHashChanges).
-        if (!onlyTheHashChanges(window.location, { pathname: "/community", hash: ASK_HASH })) return;
-        e.preventDefault();
-        window.history.replaceState(null, "", window.location.pathname + window.location.search + ASK_HASH);
-        window.dispatchEvent(new HashChangeEvent("hashchange"));
-      }}
-    />
+    <ClientErrorBoundary fallback={null} onError={() => (passTurn("clergy"), setCard(null))}>
+      <ClergyWelcome
+        open={open}
+        name={card.name}
+        photo={card.photo}
+        mark={card.mark}
+        serves={card.serves}
+        onClose={done}
+        onOpenQuestions={(e: MouseEvent<HTMLAnchorElement>) => {
+          done();
+          // From another page the link goes there itself. On Community the router would only change the address, which
+          // fires no `hashchange`, so the page is told (lib/push/open.ts, onlyTheHashChanges).
+          if (!onlyTheHashChanges(window.location, { pathname: "/community", hash: ASK_HASH })) return;
+          e.preventDefault();
+          window.history.replaceState(null, "", window.location.pathname + window.location.search + ASK_HASH);
+          window.dispatchEvent(new HashChangeEvent("hashchange"));
+        }}
+      />
+    </ClientErrorBoundary>
   );
 }

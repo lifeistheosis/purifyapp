@@ -137,7 +137,10 @@ async function openChooser(page, kind) {
 
   let sheet = await openChooser(page);
   const chips = await sheet.locator("[data-learn-kinds] button").allInnerTexts();
-  say(chips.join("|") === "A verse|A quote|Your own words", `the sheet offers three kinds (${chips.join(", ")})`);
+  // The sets by topic among them since his yes of 2026-11-30 (lib/remember/sets.ts, SETS_LIVE; an export built with
+  // NEXT_PUBLIC_LEARN_SETS=0 has the three alone).
+  const kinds = process.env.NEXT_PUBLIC_LEARN_SETS === "0" ? "A verse|A quote|Your own words" : "A verse|A quote|A set|Your own words";
+  say(chips.join("|") === kinds, `the sheet offers its kinds (${chips.join(", ")})`);
   say((await sheet.locator("[data-learn-choose]").getAttribute("data-learn-choose")) === "verse", "it opens on A verse");
   say(/Save a verse/.test(await sheet.innerText()), "with no kept verse, it says how one comes to be here");
   await still(page, "02-choose-verse-empty", '[role="dialog"]');

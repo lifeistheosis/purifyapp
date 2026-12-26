@@ -2,7 +2,6 @@
 
 import { ArtHead } from "@/components/art/ArtHead";
 import Link from "next/link";
-import { NewSectionLine } from "@/components/library/NewMarks";
 import { useEffect, useMemo, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -18,6 +17,7 @@ import { firstVersion } from "@/lib/chants/firstVersion";
 import { chantLineKey, chantTitleKey } from "@/lib/chants/names";
 import { chantHref } from "@/lib/chants/neighbours";
 import { warmTiming } from "@/lib/chants/play";
+import { warmChantWords } from "@/lib/chants/wordFaces";
 import { chantsHome, restingChant } from "@/lib/chants/select";
 import { SHELVES, baseLanguage, homeShelves, languagesIn, shelfKey, sungIn } from "@/lib/chants/shelves";
 import type { ChantIndexRow, ChantIndexVariant } from "@/lib/chants/types";
@@ -85,8 +85,6 @@ export function ChantsHome({ index }: { index: ChantIndexRow[] }) {
         <header>
           <h1 className="text-title font-bold leading-tight tracking-[-0.01em] text-paper md:text-heading">{t("chants.title")}</h1>
           <p className="mt-2 max-w-[52ch] font-sans text-ui leading-[1.55] text-paper/60">{t("chants.lead")}</p>
-          {/* What is new here since the update, and the way to clear it (build 102 note 5). */}
-          <NewSectionLine section="chants" className="mt-2" />
         </header>
 
         {/* The library's languages, one choice for all of it (2.1): a small choice that filters what is
@@ -177,6 +175,8 @@ function Featured({ row, language, withVersions }: { row: ChantIndexRow; languag
   const href = chantHref(row.slug, language);
   // The timed words, asked for before the tap, so Now Playing opens on them.
   useEffect(() => warmTiming(variant), [variant]);
+  // The faces of the chants' words, before one is opened (lib/chants/wordFaces.ts; Gate 2.1-1, finding 6).
+  useEffect(() => warmChantWords(), []);
 
   return (
     <section aria-labelledby="chants-featured" className="mt-6">

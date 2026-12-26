@@ -184,7 +184,7 @@ function Tile({
           style={{ objectPosition: cover?.focus }}
         />
         <span aria-hidden className="you-tile-shade absolute inset-0" />
-        <span className="absolute end-2 top-2 inline-flex h-6 min-w-7 items-center justify-center gap-1 rounded-xl bg-night/70 px-[7px] font-sans text-[12.5px] font-bold tabular-nums text-paper ring-1 ring-inset ring-paper/15">
+        <span className="absolute end-2 top-2 inline-flex h-6 min-w-7 items-center justify-center gap-1 rounded-xl bg-night/70 px-[7px] font-sans text-[13px] font-bold tabular-nums text-paper ring-1 ring-inset ring-paper/15">
           {count}
         </span>
         <span className="absolute inset-x-2.5 bottom-2.5 text-start">

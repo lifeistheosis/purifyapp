@@ -21,6 +21,14 @@ describe("a part of the website's code that did not come", () => {
     expect(isStaleBuildError(new Error("Loading CSS chunk 77 failed."))).toBe(true);
     expect(isStaleBuildError(new TypeError("Failed to fetch dynamically imported module: https://purifyapp.net/_next/static/chunks/a.js"))).toBe(true);
     expect(isStaleBuildError(new TypeError("Importing a module script failed."))).toBe(true);
+    // Turbopack's wording, as readers' errors showed it (2026-12).
+    expect(isStaleBuildError(new Error("Failed to load chunk /_next/static/chunks/0ab1.js?dpl=4e1f0c2"))).toBe(true);
+    // One build's part calling into another's: the minified call that finds no export.
+    expect(isStaleBuildError(new TypeError("(0 , E.u) is not a function"))).toBe(true);
+    expect(isStaleBuildError(new TypeError("(0, B.u) is not a function"))).toBe(true);
+    // A real fault that only looks alike is not one.
+    expect(isStaleBuildError(new TypeError("t.map is not a function"))).toBe(false);
+    expect(isStaleBuildError(new TypeError("(0 , E.u)(...).then is not a function"))).toBe(false);
     expect(isStaleBuildError(new TypeError("Cannot read properties of undefined (reading 'map')"))).toBe(false);
     expect(isStaleBuildError(null)).toBe(false);
     expect(isStaleBuildError("Loading chunk 1 failed")).toBe(false);
@@ -36,8 +44,8 @@ describe("a part of the website's code that did not come", () => {
 
   it("loads the page again from the error screen, and shows the wall only otherwise", () => {
     const screen = read("app/error.tsx");
-    expect(screen).toContain("isStaleBuildError(error)");
-    expect(screen).toContain("window.location.reload()");
+    expect(screen).toContain("reloadMends(error)");
+    expect(screen).toContain("mendByReload(error, () => here)");
     expect(screen).toMatch(/if \(reloading\) return <main className="min-h-screen bg-night" aria-busy="true" \/>;/);
   });
 
@@ -47,5 +55,21 @@ describe("a part of the website's code that did not come", () => {
     // The apps' export is one build each: the id is in the website's branch alone.
     const native = config.slice(config.indexOf("const nextConfig"), config.indexOf(": {\n      ...AGENT_RULES,\n      // BUILD MEMORY"));
     expect(native).not.toContain("deploymentId");
+  });
+});
+
+describe("a lazily loaded part's named export", () => {
+  it("is handed over when it is there, and is a stale part when it is not", async () => {
+    const { exported } = await import("@/lib/errors/exported");
+    const Sheet = () => null;
+    expect(exported({ Sheet }, "Sheet")).toBe(Sheet);
+    let thrown: unknown = null;
+    try {
+      exported({ Other: Sheet } as { Sheet?: typeof Sheet; Other: typeof Sheet }, "Sheet");
+    } catch (e) {
+      thrown = e;
+    }
+    // Not React's #130 later, but an error the stale-build path reloads for.
+    expect(isStaleBuildError(thrown)).toBe(true);
   });
 });

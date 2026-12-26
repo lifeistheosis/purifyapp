@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/client";
-import { UPDATE_CATEGORIES, type LinePicture, type NoteItem, type UpdateCategoryId } from "@/lib/whatsNew/updateHierarchy";
+import { UPDATE_CATEGORIES, headOf, type LineHead, type LinePicture, type NoteItem, type UpdateCategoryId } from "@/lib/whatsNew/updateHierarchy";
 
 /**
  * His editing in place on /whats-new (2.0). His word, 2026-11-29: "if a
@@ -104,7 +104,7 @@ export function OwnerEditDoor({ version }: { version: string }) {
 }
 
 /** A line as the form holds it. */
-type FormLine = { text: string; category: UpdateCategoryId | ""; before: LinePicture | null; after: LinePicture | null };
+type FormLine = Partial<LineHead> & { text: string; category: UpdateCategoryId | ""; before: LinePicture | null; after: LinePicture | null };
 
 const FIELD =
   "mt-1 block min-h-11 w-full resize-none border-b border-paper/10 bg-transparent pb-2 font-sans text-[16px] leading-[24px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:border-paper/30 focus:outline-none";
@@ -116,7 +116,7 @@ function toLines(items: readonly NoteItem[]): FormLine[] {
   return items.map((it) =>
     typeof it === "string"
       ? { text: it, category: "", before: null, after: null }
-      : { text: it.text, category: it.category, before: it.before ?? null, after: it.after ?? null },
+      : { ...headOf(it), text: it.text, category: it.category ?? "", before: it.before ?? null, after: it.after ?? null },
   );
 }
 
@@ -126,11 +126,13 @@ export function toItems(lines: readonly FormLine[]): NoteItem[] {
   for (const l of lines) {
     const text = l.text.trim();
     if (!text) continue;
+    // A row's name and the page it opens stay its own (2.1).
+    const head = headOf(l);
     if (!l.category) {
-      out.push(text);
+      out.push(head ? { ...head, text } : text);
       continue;
     }
-    out.push(l.before && l.after ? { category: l.category, text, before: l.before, after: l.after } : { category: l.category, text });
+    out.push({ category: l.category, ...head, text, ...(l.before && l.after ? { before: l.before, after: l.after } : {}) });
   }
   return out;
 }

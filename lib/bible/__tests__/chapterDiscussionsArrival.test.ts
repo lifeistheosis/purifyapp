@@ -48,12 +48,34 @@ describe("a chapter's Community section moves nothing when it arrives", () => {
     expect(src).not.toMatch(/<div ref=\{slot\} className=/);
   });
 
-  it("keeps the section itself as it was online (preconditions)", () => {
-    expect(src).toContain(
-      '<section data-reader-chrome aria-labelledby="chapter-discussed" className="mt-10 rounded-2xl border border-paper/10 bg-paper/[0.03] p-5">',
-    );
-    expect(src).toContain('t("bible.discussedNone", { chapter: `${bookName} ${chapter}` })');
+  it("keeps the row itself as it is online (preconditions)", () => {
+    expect(src).toContain('const row = "tap-press mt-10 flex min-h-11 w-full items-center gap-3 rounded-xl py-2 text-start";');
+    expect(src).toContain('t("bible.discussedNone", { chapter: about })');
     // Nothing is asked of the feed while Community is switched off.
     expect(src).toContain("if (!enabled) return;");
+  });
+});
+
+// 2.1, his yes of 2026-12-14 to the minimalist batch (4): "move 'Discussed in Community' out of
+// Scripture, behind a link". The chapter's foot holds one quiet row; the posts stand in a sheet.
+describe("a chapter's Community stands behind one row, out of the reading", () => {
+  const src = code("components/bible/ChapterDiscussions.tsx");
+
+  it("is one row on the page, never a card of posts", () => {
+    expect(src).not.toContain("<section");
+    expect(src).not.toContain("rounded-2xl border border-paper/10 bg-paper/[0.03] p-5");
+    // Where no one has talked about the chapter, the row is the way to start one.
+    expect(src).toMatch(/<Link data-reader-chrome data-chapter-discussed="start" href=\{`\/community\?about=\$\{encodeURIComponent\(ref\)\}#conversations`\} className=\{row\}>/);
+    // Otherwise it says how many and opens the sheet.
+    expect(src).toMatch(/<button type="button" data-reader-chrome data-chapter-discussed="open" aria-haspopup="dialog" onClick=\{\(\) => setOpen\(true\)\} className=\{row\}>/);
+    expect(src).toContain('tn("bible.discussedCount", loaded.posts.length, { chapter: about })');
+  });
+
+  it("draws the posts only inside the sheet", () => {
+    const sheet = src.indexOf('<Sheet open={open} onClose={() => setOpen(false)} title={t("bible.discussedTitle")}>');
+    expect(sheet).toBeGreaterThan(0);
+    expect(src.indexOf("{posts.map(")).toBeGreaterThan(sheet);
+    expect(src.indexOf("</Sheet>")).toBeGreaterThan(src.indexOf("{posts.map("));
+    expect(src.match(/\{posts\.map\(/g)).toHaveLength(1);
   });
 });

@@ -47,7 +47,8 @@ describe("the tab's own bar", () => {
 
   it("is not the reading room's: its page's own bar is, Back to Discover, and the apps' back bar stands aside", () => {
     expect(code("components/reading/ReadingRoom.tsx")).not.toContain("MobileHeader");
-    expect(code("app/(app)/reading/page.tsx")).toContain('<MobileTopBar titleKey="nav.reading" back backFallback="/discover" />');
+    // Its own search is the room's field, so its bar draws no magnifier (2.1, the fifty, 10).
+    expect(code("app/(app)/reading/page.tsx")).toContain('<MobileTopBar titleKey="nav.reading" back backFallback="/discover" ownSearch />');
     expect(OWN_HEADER_PATTERNS.some((p) => p.test("/reading"))).toBe(true);
   });
 });

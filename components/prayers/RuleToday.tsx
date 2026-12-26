@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 import { MY_RULE_IDS, type MyRulePart } from "@/lib/prayers/myRule";
 import { partHref, ruleToday, stepWindow, type RuleToday as RuleTodayModel, type RuleTodayRow } from "@/lib/prayers/ruleToday";
+import { sourceOnce } from "@/lib/prayers/sourceOnce";
 import { PRAYER_EVENT, useTodayDone } from "@/lib/prayers/storage";
 import { useMyRule } from "@/lib/prayers/useMyRule";
 import { isKept } from "@/lib/rhythm/marks";
@@ -132,11 +133,12 @@ export function RuleChecklist({ today, ruleName }: { today: RuleTodayModel; rule
 
   const titleOf = (row: RuleTodayRow): string =>
     row.kind === "part" ? t(PART_TITLE[row.part]) : row.kind === "names" ? t("prayers.mine.names") : row.title;
-  const subOf = (row: RuleTodayRow): string => {
+  const subOf = (row: RuleTodayRow, says: boolean): string => {
     if (row.done) return t("shop.prayedToday");
     if (row.kind === "part") return row.tonight ? t("prayers.ruleToday.tonight") : tn("prayers.reader.prayerCount", row.count);
     if (row.kind === "names") return t("prayers.mine.namesSub");
-    return t("prayers.mine.fromRule", { rule: ruleName(row.fromRule) });
+    // Where a prayer comes from, on the first of its run alone (the fifty, 26).
+    return says ? t("prayers.mine.fromRule", { rule: ruleName(row.fromRule) }) : "";
   };
 
   const nextIndex = today.next ? today.steps.indexOf(today.next) : -1;
@@ -147,6 +149,7 @@ export function RuleChecklist({ today, ruleName }: { today: RuleTodayModel; rule
     ...today.steps.slice(fold.start, fold.end),
     ...(today.other && today.other.part !== "morning" ? [today.other] : []),
   ];
+  const says = sourceOnce(shown.map((row) => (row.kind !== "part" && row.fromRule && !row.done ? row.fromRule : null)));
   const started = today.steps.some((s) => s.done);
   const line =
     today.done === today.total ? t("shop.prayedToday") : t("prayers.ruleToday.progress", { done: today.done, left: today.total - today.done });
@@ -164,7 +167,7 @@ export function RuleChecklist({ today, ruleName }: { today: RuleTodayModel; rule
       </div>
 
       <ul className="mt-3">
-        {shown.map((row) => (
+        {shown.map((row, i) => (
           <li key={row.key} className="border-t border-paper/[0.07] first:border-t-0">
             <Link
               href={row.href}
@@ -183,7 +186,7 @@ export function RuleChecklist({ today, ruleName }: { today: RuleTodayModel; rule
                 <span className={cn("block truncate font-sans text-[15px] font-semibold leading-snug", row.done ? "text-paper/50" : "text-paper")}>
                   {titleOf(row)}
                 </span>
-                <span className="mt-0.5 block truncate font-sans text-detail text-paper/55">{subOf(row)}</span>
+                {subOf(row, says[i]) ? <span className="mt-0.5 block truncate font-sans text-detail text-paper/55">{subOf(row, says[i])}</span> : null}
               </span>
               <span className="shrink-0 font-sans text-detail tabular-nums text-paper/50">{t("today.minRead", { count: row.minutes })}</span>
             </Link>

@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
@@ -28,10 +27,12 @@ import type { PublicProfile } from "@/lib/profile/publicProfile";
 import { networkName } from "@/lib/profile/socialLinks";
 import type { PictureWords } from "@/lib/share/verseCard";
 import { PictureCreditNote } from "@/components/saints/PictureCredit";
+import { openedByTap } from "@/components/ui/openedByTap";
+import { exported } from "@/lib/errors/exported";
 
 // Words as a picture, loaded on the first Share: a profile carries no canvas
 // for a reader who never shares (components/today/VerseCardActions.tsx).
-const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").then((m) => m.PictureSheet), { ssr: false });
+const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
 
 /**
  * The pieces of a Community profile, shared by the profile viewer, the
@@ -268,8 +269,10 @@ export function ProfileFace({
             halo,
           )}
         >
-          {/* No handle, no lone @: a reader not signed in, on the Plus page's try window. */}
-          {profile.handle ? <span className={beside ? "col-start-2 [overflow-wrap:anywhere]" : undefined}>@{profile.handle}</span> : null}
+          {/* No handle, no lone @: a reader not signed in, on the Plus page's try window. A handle is Latin letters by its
+              rule (lib/profile/handle.ts), so it runs left to right on a page that does not: in Arabic and Urdu its @
+              stood after the name. */}
+          {profile.handle ? <span dir="ltr" className={beside ? "col-start-2 [overflow-wrap:anywhere]" : undefined}>@{profile.handle}</span> : null}
           {beside ? <span className="col-start-3 justify-self-start whitespace-nowrap">{afterHandle}</span> : afterHandle}
         </p>
       ) : null}
@@ -286,7 +289,9 @@ export function ProfileFace({
           )}
         >
           <span className="sr-only">{t("profile.statusAria", { status: profile.status })}</span>
-          <span aria-hidden>
+          {/* Their words run as their own first letter does, never as the page: under Arabic or Urdu an English status had
+              its full stop at the front. */}
+          <span aria-hidden dir="auto">
             {open}
             <SymbolText text={profile.status} />
             {close}
@@ -427,7 +432,7 @@ export function PatronCard({ patron, onNavigate }: { patron: { slug: string; nam
         <span className={cn(EYEBROW, "block")}>{t("profile.patronSaint")}</span>
         <span className="mt-1 block font-serif text-[17px] font-semibold leading-snug text-paper">{patron.name}</span>
         {/* Its line is kept while the name day is read, so nothing moves when it comes. */}
-        <span className="mt-[3px] block min-h-[1.25em] font-sans text-[12.5px] leading-tight text-paper/55">
+        <span className="mt-[3px] block min-h-[1.25em] font-sans text-[13px] leading-tight text-paper/55">
           {facts?.nameDay ? t("profile.patronNameDay", { date: facts.nameDay }) : null}
         </span>
       </span>
@@ -540,7 +545,7 @@ export function VerseCard({
       ) : null}
       {/* The two round buttons 44px apart, centre to centre, so their reach never overlaps. */}
       <div className="relative mt-2.5 flex items-center gap-3">
-        <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 font-sans text-[12.5px] text-paper/55">
+        <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 font-sans text-[13px] text-paper/55">
           <span className="font-semibold text-paper/90">{reference}</span>
           <span>{edition}</span>
         </p>

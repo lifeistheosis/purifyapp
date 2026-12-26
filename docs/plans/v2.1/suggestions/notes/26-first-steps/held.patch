@@ -1,0 +1,379 @@
+diff --git a/app/draft/first/page.tsx b/app/draft/first/page.tsx
+new file mode 100644
+index 00000000..d37afdda
+--- /dev/null
++++ b/app/draft/first/page.tsx
+@@ -0,0 +1,11 @@
++"use client";
++import { Suspense } from "react";
++import { useSearchParams } from "next/navigation";
++import { FIRST_STEPS, FirstSteps, type FirstStep } from "@/components/onboarding/first/FirstSteps";
++function At() {
++  const s = useSearchParams().get("s") as FirstStep | null;
++  return <FirstSteps at={s && FIRST_STEPS.includes(s) ? s : "today"} />;
++}
++export default function Page() {
++  return <Suspense fallback={null}><At /></Suspense>;
++}
+diff --git a/components/onboarding/LookingFor.tsx b/components/onboarding/LookingFor.tsx
+index 892e775e..25c9cdb7 100644
+--- a/components/onboarding/LookingFor.tsx
++++ b/components/onboarding/LookingFor.tsx
+@@ -70,7 +70,7 @@ export function LookingFor({
+         className="onboard-step-in mt-2 font-sans text-ui leading-[1.45] text-paper/60"
+         style={{ animationDelay: "130ms" }}
+       >
+-        {t("onboard.intent.lookingForSub")}
++        Pick as many as you like. You begin with the first.
+       </p>
+ 
+       <ul aria-labelledby={`${id}q`} className="mt-6 grid grid-cols-2 gap-2.5">
+diff --git a/components/onboarding/first/FirstSteps.tsx b/components/onboarding/first/FirstSteps.tsx
+new file mode 100644
+index 00000000..c8cc492b
+--- /dev/null
++++ b/components/onboarding/first/FirstSteps.tsx
+@@ -0,0 +1,325 @@
++"use client";
++
++import { useState, type CSSProperties, type ReactNode } from "react";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { OAuthButtons } from "@/components/auth/OAuthButtons";
++import { LookingFor } from "@/components/onboarding/LookingFor";
++import { PrimaryButton } from "@/components/onboarding/PrimaryButton";
++import { WhereFrom, WhereFromSky } from "@/components/onboarding/WhereFrom";
++import { Check } from "@/components/ui/icons/Check";
++import { Search } from "@/components/ui/icons/Search";
++import { PurifyMark } from "@/components/ui/PurifyMark";
++import { CHURCHES, type Church, type ChurchId } from "@/lib/calendar/churches";
++import { useChurchDay } from "@/lib/calendar/useChurchDay";
++import { cn } from "@/lib/cn";
++import { frontDay, type FrontPicture } from "@/lib/marketing/frontDay";
++import { ANSWER_PICTURES } from "@/lib/onboarding/pictures";
++import { ROAD_PILLS, togglePick, type Background, type Intent } from "@/lib/onboarding/space";
++import { WEEK_STEPS, weekFor, type WeekStep } from "@/lib/onboarding/week";
++
++export const FIRST_STEPS = ["today", "prayer", "finish", "account", "where", "church", "looking", "week"] as const;
++export type FirstStep = (typeof FIRST_STEPS)[number];
++
++const NIGHT = "var(--color-night)";
++const mix = (part: number) => `color-mix(in srgb, ${NIGHT} ${part}%, transparent)`;
++const CHRIST: FrontPicture = { src: "/sections/prayers.v4.jpg", width: 1290, height: 1359, focus: "50% 0%", dress: "whole" };
++
++/** The icon from edge to edge, melting into the page where the words begin. */
++function IconGround({ picture, alt, height = "h-[62svh]" }: { picture: FrontPicture; alt: string; height?: string }) {
++  const m = "linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / .55) 7%, black 14%, black 56%, rgb(0 0 0 / .5) 76%, transparent 96%)";
++  return (
++    <>
++      <div className="absolute inset-x-0 top-[40px] -z-10" style={{ maskImage: m, WebkitMaskImage: m }}>
++        {/* eslint-disable-next-line @next/next/no-img-element */}
++        <img src={picture.src} alt={alt} className={cn("block w-full object-cover", height)} style={{ objectPosition: picture.focus }} />
++      </div>
++      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[120px]" style={{ background: `linear-gradient(to bottom, ${mix(86)} 0%, ${mix(66)} 45%, transparent 100%)` }} />
++    </>
++  );
++}
++
++/** The page's own ground, rising behind the words exactly as high as they stand. */
++function Shade() {
++  return <div aria-hidden className="absolute inset-x-0 bottom-0 -top-[92px] -z-10" style={{ background: `linear-gradient(to bottom, transparent 0, ${mix(76)} 78px, ${mix(90)} 150px, ${NIGHT} 250px)` }} />;
++}
++
++// A drawing of still screens: in the build each of these buttons goes to the next step.
++const onward = () => {};
++
++/**
++ * Nothing glows (his word, 2026-12-26: .claude/rules/design.md, "No spotlight, no glow"). The app's own question and
++ * cards light the cross, the answer picked and its number from behind (app/globals.css, .ob-wf-cross, .ob-pill,
++ * .ob-says-ln, .ob-pick, .ob-pick-n). The white pill and the ring say it alone. At the build it leaves those classes.
++ */
++const NO_GLOW = "[&_.ob-wf-cross]:![filter:none] [&_:is(.ob-pill,.ob-says-ln,.ob-pick,.ob-pick-n)]:!shadow-none";
++
++/** Back, the three questions as three parts, and Skip. */
++function Bar({ question, brand = false, skip = true }: { question?: 1 | 2 | 3; brand?: boolean; skip?: boolean }) {
++  const { t } = useTranslate();
++  return (
++    <div className="flex h-[68px] shrink-0 items-center gap-3 px-3 pt-3">
++      {brand ? (
++        <span className="flex flex-1 items-center gap-3 ps-3 text-paper">
++          <PurifyMark size={24} />
++          <span className="font-sans text-[20px] font-bold tracking-[-0.01em]">Purify</span>
++        </span>
++      ) : (
++        <button type="button" aria-label={t("onboard.back")} className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper rtl:-scale-x-100">
++          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
++            <path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
++          </svg>
++        </button>
++      )}
++      {brand ? null : (
++        <span aria-hidden className="flex flex-1 gap-1.5">
++          {question ? [1, 2, 3].map((n) => <span key={n} className={cn("h-1 flex-1 rounded-full", n <= question ? "bg-paper" : "bg-paper/16")} />) : null}
++        </span>
++      )}
++      {skip ? (
++        <button type="button" className="inline-flex min-h-11 shrink-0 items-center rounded-pill px-3 font-sans text-caption font-medium text-paper">
++          {t("onboard.skip")}
++        </button>
++      ) : null}
++    </div>
++  );
++}
++
++function Screen({ children, className }: { children: ReactNode; className?: string }) {
++  return (
++    <div data-first-screen="" data-sans-headings="" className={cn(NO_GLOW, "fixed inset-0 z-[100] isolate flex flex-col overflow-y-auto bg-night text-paper", className)}>
++      {children}
++    </div>
++  );
++}
++
++export function FirstSteps({ at }: { at: FirstStep }) {
++  const day = useChurchDay();
++  if (!day) return <Screen>{null}</Screen>;
++  switch (at) {
++    case "today":
++      return <TodayFirst />;
++    case "prayer":
++      return <OnePrayer />;
++    case "finish":
++      return <Finish />;
++    case "account":
++      return <Account />;
++    case "where":
++      return <Where />;
++    case "church":
++      return <YourChurch />;
++    case "looking":
++      return <Looking />;
++    case "week":
++      return <Week />;
++  }
++}
++
++function TodayFirst() {
++  const { t, locale } = useTranslate();
++  const day = useChurchDay();
++  if (!day) return null;
++  const front = frontDay(day);
++  const date = new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(day.today);
++  return (
++    <Screen>
++      <IconGround picture={front.picture} alt={front.title} />
++      <Bar brand />
++      <div className="relative mt-auto px-6 pb-9">
++        <Shade />
++        <p className="font-sans text-[15px] font-medium text-paper/80">{[date, front.also, t(`calendar.fast.${day.fast.ruleId}.label`)].filter(Boolean).join(" · ")}</p>
++        <h1 className="mt-2 text-balance text-[38px] leading-[1.04] tracking-[-0.03em] text-paper" style={{ "--heading-weight": 700 } as CSSProperties}>
++          {front.title}
++        </h1>
++        <p className="mt-3 font-sans text-[19px] font-medium leading-[1.35] text-paper/90">The whole Orthodox life, in one app.</p>
++        <div className="mt-8">
++          <PrimaryButton onClick={onward}>{t("onboard.welcome.begin")}</PrimaryButton>
++        </div>
++      </div>
++    </Screen>
++  );
++}
++
++function OnePrayer() {
++  const { t } = useTranslate();
++  return (
++    <Screen>
++      <IconGround picture={CHRIST} alt="Christ Pantocrator" />
++      <Bar skip={false} />
++      <div className="relative mt-auto px-6 pb-5 text-center">
++        <Shade />
++        <h1 className="font-sans text-[15px] text-paper/80" style={{ "--heading-weight": 500 } as CSSProperties}>
++          {t("onboard.day1.jesusPrayer.title")}
++        </h1>
++        <p className="mt-3 text-balance font-serif text-[29px] leading-[1.32] text-paper">{t("prayers.today.jesusPrayerText")}</p>
++        <div className="mt-8">
++          <PrimaryButton onClick={onward}>{t("community.respond.amen")}</PrimaryButton>
++        </div>
++        <button type="button" className="mt-2 inline-flex min-h-11 items-center px-4 font-sans text-caption font-medium text-paper/70">
++          {t("onboard.reminders.notNow")}
++        </button>
++      </div>
++    </Screen>
++  );
++}
++
++/** The finish every end wears (docs/plans/chapter-end/README.md): the cross, sharp, with nothing behind it. */
++function Finish() {
++  const { t } = useTranslate();
++  return (
++    <Screen className="items-center justify-center text-center">
++      <span className="-mt-16 text-paper">
++        <PurifyMark size={76} />
++      </span>
++      <h1 className="mt-9 text-[28px] leading-[1.15] tracking-[-0.02em] text-paper">{t("prayers.rope.glory")}</h1>
++    </Screen>
++  );
++}
++
++function Account() {
++  const { t } = useTranslate();
++  return (
++    <Screen>
++      <Bar skip={false} />
++      <div className="flex flex-1 flex-col px-6 pb-5 pt-5">
++        <h1 className="text-balance text-[30px] leading-[1.1] tracking-[-0.025em] text-paper">{t("onboard.account.title")}</h1>
++        <p className="mt-3 font-sans text-ui leading-[1.6] text-paper/75">{t("onboard.account.body")}</p>
++        <div className="mt-auto flex flex-col">
++          <OAuthButtons redirectTo="/" />
++          <button type="button" className="mt-3 min-h-12 rounded-pill border border-paper/20 bg-paper/[0.04] font-sans text-ui font-medium text-paper">
++            {t("ui.signUpWithEmail")}
++          </button>
++          <button type="button" className="mt-2 inline-flex min-h-11 items-center self-center px-4 font-sans text-caption font-medium text-paper/75">
++            {t("onboard.account.skip")}
++          </button>
++        </div>
++      </div>
++    </Screen>
++  );
++}
++
++function Where() {
++  const [answer, setAnswer] = useState<Background | null>("protestant");
++  return (
++    <Screen>
++      <WhereFromSky />
++      <Bar question={1} />
++      <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pb-9 pt-12">
++        <WhereFrom answer={answer} pills={ROAD_PILLS} onChoose={setAnswer} onContinue={() => {}} onPreferNot={() => {}} />
++      </div>
++    </Screen>
++  );
++}
++
++function YourChurch() {
++  const { t, locale } = useTranslate();
++  const day = useChurchDay();
++  const sorted = [...CHURCHES].sort((a, b) => t(`church.${a.id}`).localeCompare(t(`church.${b.id}`), locale));
++  const first = sorted[0]!.id;
++  const [church, setChurch] = useState<ChurchId | null>(first);
++  if (!day) return null;
++  const front = frontDay(day);
++  const date = new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(day.today);
++  const row = (c: Church | null) => {
++    const on = (c?.id ?? null) === church;
++    return (
++      <li key={c?.id ?? "none"}>
++        <button type="button" aria-pressed={on} onClick={() => setChurch(c?.id ?? null)} className={cn("flex min-h-[58px] w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-start", on ? "bg-paper text-night" : "text-paper")}>
++          <span className="min-w-0 flex-1">
++            <span className="block font-sans text-ui font-semibold leading-snug">{c ? t(`church.${c.id}`) : t("onboard.been.notYet")}</span>
++            <span className={cn("mt-0.5 block font-sans text-caption leading-snug", on ? "text-night/70" : "text-paper/65")}>
++              {c ? (c.calendar === "new" ? t("settings.churchNewCalendar") : t("settings.churchOldCalendar")) : "We help you find one near you"}
++            </span>
++          </span>
++          {on ? <Check size={18} aria-hidden className="shrink-0" /> : null}
++        </button>
++      </li>
++    );
++  };
++  return (
++    <Screen className="overflow-hidden">
++      <Bar question={2} />
++      <div className="px-6 pt-5">
++        <h1 className="text-balance text-[30px] leading-[1.1] tracking-[-0.025em] text-paper">Do you go to an Orthodox church?</h1>
++        <p className="mt-2 font-sans text-ui leading-[1.5] text-paper/75">It sets your calendar, fasts and readings.</p>
++        <label className="mt-5 flex min-h-12 items-center gap-3 rounded-pill bg-paper/[0.08] px-4 text-paper/85">
++          <Search size={17} aria-hidden />
++          <span className="font-sans text-ui">{t("common.search")}</span>
++        </label>
++      </div>
++      <ul className="mt-3 flex-1 overflow-hidden px-2">
++        {row(null)}
++        {sorted.slice(0, 8).map(row)}
++      </ul>
++      <div className="absolute inset-x-0 bottom-0 px-6 pb-9 pt-16" style={{ background: `linear-gradient(to top, ${NIGHT} 0%, ${NIGHT} 72%, transparent 100%)` }}>
++        <p className="mb-4 text-center font-sans text-caption font-medium leading-[1.45] text-paper/80">
++          {date} · {front.title}
++        </p>
++        <PrimaryButton onClick={onward}>{t("onboard.continue")}</PrimaryButton>
++      </div>
++    </Screen>
++  );
++}
++
++function Looking() {
++  const [picks, setPicks] = useState<Intent[]>(["gospels", "prayer"]);
++  return (
++    <Screen>
++      <Bar question={3} />
++      <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-5">
++        <LookingFor picks={picks} onToggle={(i) => setPicks((p) => togglePick(p, i))} onContinue={() => {}} />
++      </div>
++    </Screen>
++  );
++}
++
++/**
++ * The app's own week for this reader (weekFor), with two changes: the first
++ * Liturgy stands on the Sunday, and a reader who named their Church is not
++ * asked to find a parish, so their road's next step comes in its place.
++ */
++function heldWeek(today: Date, picks: readonly Intent[]): WeekStep[] {
++  const own = weekFor({ road: "catechumen", lean: "bible", level: "learning", picks });
++  const rest = [...own, WEEK_STEPS.readings].filter((s) => s.key !== "firstLiturgy" && s.key !== "parish").slice(0, 6);
++  const sunday = (7 - today.getUTCDay()) % 7;
++  return [...rest.slice(0, sunday), WEEK_STEPS.firstLiturgy, ...rest.slice(sunday)];
++}
++
++function Week() {
++  const { t, locale } = useTranslate();
++  const day = useChurchDay();
++  if (!day) return null;
++  const week = heldWeek(day.today, ["gospels", "prayer"]);
++  const first = week[0]!;
++  const picture = ANSWER_PICTURES.gospels;
++  const dayName = (n: number) => new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(new Date(day.today.getTime() + n * 86_400_000));
++  return (
++    <Screen>
++      <IconGround picture={{ src: "/covers/saints/apostle-john.v1.jpg", width: 976, height: 1220, focus: "50% 6%", dress: "whole" }} alt={picture.src} height="h-[45svh]" />
++      <Bar />
++      <div className="relative mt-auto px-6 pb-9">
++        <Shade />
++        <p className="font-sans text-[15px] font-medium text-paper/80">{t("onboard.week.title")} · {t("nav.today")}</p>
++        <h1 className="mt-1.5 text-balance text-[36px] leading-[1.05] tracking-[-0.03em] text-paper" style={{ "--heading-weight": 700 } as CSSProperties}>
++          {t(first.titleKey)}
++        </h1>
++        <p className="mt-2 font-sans text-ui leading-[1.5] text-paper/80">{first.bodyKey ? t(first.bodyKey) : null}</p>
++        <div className="mt-5">
++          <PrimaryButton onClick={onward}>{t("onboard.day1.open")}</PrimaryButton>
++        </div>
++        <ol className="mt-6">
++          {week.slice(1).map((step, i) => {
++            const sunday = step.key === "firstLiturgy";
++            return (
++              <li key={step.key} className="flex min-h-[38px] items-center gap-4 font-sans text-ui">
++                <span className={cn("w-10 shrink-0", sunday ? "font-semibold text-paper" : "text-paper/60")}>{dayName(i + 1)}</span>
++                <span className={cn("min-w-0 flex-1", sunday ? "font-semibold text-paper" : "text-paper/85")}>{t(step.titleKey)}</span>
++              </li>
++            );
++          })}
++        </ol>
++      </div>
++    </Screen>
++  );
++}
+diff --git a/lib/onboarding/week.ts b/lib/onboarding/week.ts
+index c0ec2106..e7ccb36c 100644
+--- a/lib/onboarding/week.ts
++++ b/lib/onboarding/week.ts
+@@ -242,9 +242,10 @@ export function weekFor(o: { road: Road; lean: Lean; level: Level | null; picks:
+ 
+   const [first, second, third] = o.picks.map((p) => WEEK_STEPS[pickStep(p, o.level, o.road, o.lean)]);
+   if (first && !same(first, last)) body = [first, ...body.filter((s) => !same(s, first))];
+-  const held = (s: WeekStep) => same(s, last) || body.some((b) => same(b, s));
+-  if (second && !held(second)) body.splice(3, 0, second);
+-  if (third && !held(third)) body.splice(4, 0, third);
++  // Held only among the six days that stay: a step further down is cut below, and the pick with
++  // it. The second is looked at again last, since the third's day can push it off the end.
++  const held = (s: WeekStep) => same(s, last) || body.slice(0, WEEK_LENGTH - 1).some((b) => same(b, s));
++  for (const [pick, at] of [[second, 3], [third, 4], [second, 3]] as const) if (pick && !held(pick)) body.splice(at, 0, pick);
+ 
+   return [...body.slice(0, WEEK_LENGTH - 1), last];
+ }

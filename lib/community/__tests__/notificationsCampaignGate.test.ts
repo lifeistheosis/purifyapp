@@ -17,6 +17,7 @@ const CAMPAIGN = "33333333-3333-4333-8333-333333333333";
 
 const state = vi.hoisted(() => ({
   rows: [] as Record<string, unknown>[],
+  listFilters: [] as string[],
   unreadFilters: [] as string[],
   adminAsked: [] as string[][],
 }));
@@ -29,38 +30,35 @@ vi.mock("@/lib/supabase/server", () => ({
     from: (name: string) => {
       expect(name).toBe("community_notifications");
       return {
+        // As the database answers: the filters first, whichever the route chains, then the newest, then the limit.
         select: (_cols: string, opts?: { count?: string; head?: boolean }) => {
-          if (opts?.head) {
-            // The unread count, with whatever filters the route chains: everything unread, or,
-            // for an older app, all but the notices it cannot draw.
-            const unread = state.rows.filter((r) => !r.read_at);
-            const passes = (r: Record<string, unknown>, filters: string[]) =>
-              filters.every((filter) => {
-                const neq = /^(\w+)\.neq\.(\w+)$/.exec(filter);
-                if (neq) return r[neq[1]] !== neq[2];
-                const notIn = /^(\w+)\.not\.in\.\((.*)\)$/.exec(filter);
-                if (notIn) return !notIn[2].split(",").includes(String(r[notIn[1]]));
-                if (filter === "target_kind.is.null,target_kind.neq.campaign") return r.target_kind == null || r.target_kind !== "campaign";
-                throw new Error(`a filter the mock does not know: ${filter}`);
-              });
-            const counted = (filters: string[]): Record<string, unknown> => ({
-              neq: (col: string, val: string) => {
-                state.unreadFilters.push(`${col}.neq.${val}`);
-                return counted([...filters, `${col}.neq.${val}`]);
-              },
-              or: (filter: string) => {
-                state.unreadFilters.push(filter);
-                return counted([...filters, filter]);
-              },
-              not: (col: string, op: string, val: string) => {
-                state.unreadFilters.push(`${col}.not.${op}.${val}`);
-                return counted([...filters, `${col}.not.${op}.${val}`]);
-              },
-              then: (resolve: (v: unknown) => unknown) => Promise.resolve({ count: unread.filter((r) => passes(r, filters)).length, error: null }).then(resolve),
+          const passes = (r: Record<string, unknown>, filters: string[]) =>
+            filters.every((filter) => {
+              const neq = /^(\w+)\.neq\.(\w+)$/.exec(filter);
+              if (neq) return r[neq[1]] !== neq[2];
+              const notIn = /^(\w+)\.not\.in\.\((.*)\)$/.exec(filter);
+              if (notIn) return !notIn[2].split(",").includes(String(r[notIn[1]]));
+              if (filter === "target_kind.is.null,target_kind.neq.campaign") return r.target_kind == null || r.target_kind !== "campaign";
+              throw new Error(`a filter the mock does not know: ${filter}`);
             });
-            return { is: () => counted([]) };
-          }
-          return { order: () => ({ limit: async () => ({ data: state.rows, error: null }) }) };
+          const told = opts?.head ? state.unreadFilters : state.listFilters;
+          const asked = (filters: string[]): Record<string, unknown> => {
+            const also = (filter: string) => {
+              told.push(filter);
+              return asked([...filters, filter]);
+            };
+            const drawn = () => state.rows.filter((r) => passes(r, filters));
+            return {
+              neq: (col: string, val: string) => also(`${col}.neq.${val}`),
+              or: (filter: string) => also(filter),
+              not: (col: string, op: string, val: string) => also(`${col}.not.${op}.${val}`),
+              order: () => ({
+                limit: async (n: number) => ({ data: drawn().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, n), error: null }),
+              }),
+              then: (resolve: (v: unknown) => unknown) => Promise.resolve({ count: drawn().filter((r) => !r.read_at).length, error: null }).then(resolve),
+            };
+          };
+          return opts?.head ? { is: () => asked([]) } : asked([]);
         },
       };
     },
@@ -96,6 +94,7 @@ const get = async (query: string) => {
 
 beforeEach(() => {
   state.rows = [care, approved, update, reply];
+  state.listFilters = [];
   state.unreadFilters = [];
   state.adminAsked = [];
 });
@@ -186,5 +185,40 @@ describe("likes and shares (2.1, the bell's revamp)", () => {
     expect(body.notifications.map((n) => n.id)).toEqual(["n6", "n7", "n1"]);
     expect(body.unread).toBe(3);
     expect(state.unreadFilters).toEqual([]);
+  });
+});
+
+// Live from 2.1's website, for the apps already in readers' hands (docs/plans/v2.1/apps-routes.md, fault 2): the list
+// took the newest fifty and then left out what the app cannot draw, while the count left it out of the whole table. A
+// reader whose posts gather many likes was told of three notices, opened an empty bell, and the three were marked read.
+describe("many likes on top of what an older app can draw", () => {
+  const like = (n: number) => ({ id: `like-${n}`, kind: "like", post_id: "p1", reply_id: null, actor_name: "Maria", excerpt: null, read_at: null, created_at: `2026-12-20T10:${String(n).padStart(2, "0")}:00Z`, target_kind: null });
+  const old = (n: number) => ({ ...reply, id: `reply-${n}`, created_at: `2026-12-19T10:0${n}:00Z` });
+  const three = [old(3), old(2), old(1)];
+
+  it.each([60, 48])("%i of them never hide the others: what the bell counts, it shows", async (likes) => {
+    state.rows = [...Array.from({ length: likes }, (_, i) => like(i)), ...three];
+    for (const q of ["", "?inbox=2", "?inbox=3"]) {
+      const body = await get(q);
+      expect(body.notifications.map((n) => n.id), q).toEqual(["reply-3", "reply-2", "reply-1"]);
+      expect(body.unread, q).toBe(3);
+    }
+  });
+
+  it("asks the list and the count the same question", async () => {
+    for (const q of ["", "?inbox=2", "?inbox=3", "?inbox=4"]) {
+      state.listFilters = [];
+      state.unreadFilters = [];
+      await get(q);
+      expect(state.listFilters, q).toEqual(state.unreadFilters);
+    }
+  });
+
+  it("still hands the newest fifty and no more", async () => {
+    state.rows = Array.from({ length: 60 }, (_, i) => ({ ...reply, id: `r${i}`, created_at: `2026-12-20T11:${String(i).padStart(2, "0")}:00Z` }));
+    const body = await get("?inbox=2");
+    expect(body.notifications).toHaveLength(50);
+    expect(body.notifications[0].id).toBe("r59");
+    expect(body.unread).toBe(60);
   });
 });

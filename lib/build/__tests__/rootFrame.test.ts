@@ -51,9 +51,9 @@ describe("app/layout.tsx", () => {
     ).toEqual(["components/layout/RootFrame.tsx"]);
   });
 
-  it("draws nothing of its own but the document and its pre-paint scripts", () => {
+  it("draws nothing of its own but the document, the two lines of its head and its pre-paint scripts", () => {
     const tags = [...code("app/layout.tsx").matchAll(/<([A-Za-z][A-Za-z0-9.]*)[\s>/]/g)].map((m) => m[1]);
-    const drawn = [...new Set(tags.filter((t) => !["html", "body", "script"].includes(t)))];
+    const drawn = [...new Set(tags.filter((t) => !["html", "head", "meta", "body", "script"].includes(t)))];
     // Readonly is the layout's props type, written with angle brackets.
     expect(drawn.filter((t) => t !== "Readonly")).toEqual(["RootFrame"]);
   });
@@ -130,10 +130,11 @@ describe("the head an app's page carries", () => {
     // the line of Constantinople's bishops back to Christ, the website's
     // until the apps carried it with 2.0 (his word, 2026-12-05), so its slot
     // stands retired (lib/history/succession.ts); and the cities' grounds for the
-    // Step by step journey, the website's until 2.1 as the journey is
-    // (lib/history/journey.ts), with their reliefs for its Plus look; and an
-    // email's /go/ link, a redirect on the website that the 2.1 apps claim
-    // and open themselves (lib/links/go.ts, lib/native/appLinks.ts).
+    // Step by step journey, with their reliefs for its Plus look, the website's
+    // until the apps carried the journey with 2.1 (docs/plans/v2.1/SCOPE.md, B1),
+    // so their two slots stand retired too (lib/history/journey.ts); and in 2.1
+    // an email's /go/ link, a redirect on the website that the apps claim and
+    // open themselves (lib/links/go.ts, lib/native/appLinks.ts).
     expect(entries.slice(-11)).toEqual([
       "app/(app)/p",
       "instrumentation.ts",
@@ -143,8 +144,8 @@ describe("the head an app's page carries", () => {
       "public/audio/listen",
       "app/(app)/give",
       "(retired)",
-      "app/history-grounds.json",
-      "app/history-relief",
+      "(retired)",
+      "(retired)",
       "app/go",
     ]);
     for (const entry of entries.slice(-23).filter((e) => e !== "(retired)")) {
@@ -170,7 +171,6 @@ describe("components/layout/AppFrame.tsx", () => {
     for (const name of [
       "AppNav",
       "SyncBridge",
-      "GiftBridge",
       "EikonBoxBridge",
       "NativeBackBar",
       "Footer",
@@ -186,6 +186,8 @@ describe("components/layout/AppFrame.tsx", () => {
     // The bridges that must outlive this group stay out of it.
     expect(frame).not.toContain("<PrayerSyncBridge />");
     expect(frame).not.toContain("<UpdateBridge />");
+    // A gift's box, too: the apps open on Today, outside this group, and it never opened there.
+    expect(frame).not.toContain("<GiftBridge />");
   });
 
   it("keeps the shell marked for focus mode, and the tab bar beside the screen, not around it", () => {
@@ -230,6 +232,7 @@ describe("components/layout/RootFrame.tsx", () => {
       // The ambience sheet (1.7): the sound plays on every screen, Today too.
       "AmbienceSheet",
       "StreakSavedHost",
+      "GiftBridge",
       "CommandPaletteMount",
       "AppNudge",
       "PressToCopy",

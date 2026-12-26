@@ -151,7 +151,11 @@ export function ServiceHeader({
               className="prayer-action tap-press"
             >
               <Bookmark size={18} filled={bookmarked} />
-              <span>{bookmarked ? t("prayers.reader.bookmarked") : t("common.save")}</span>
+              {/* Save and Saved, the Bible's own pair (ChapterBookmarkButton): near enough in width in every
+                  language that the mark and its word stay where the finger left them. "Bookmarked" ran 48px
+                  wider in English, and the two, centred in their share of the row, jumped 24px sideways at
+                  the tap (gate 2.1-4, the motion walk on six prayer pages). */}
+              <span>{bookmarked ? t("common.saved") : t("common.save")}</span>
             </button>
           ) : null}
           <ShareButton title={title} action />

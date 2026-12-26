@@ -74,6 +74,8 @@ export const RETURN_HOLD_MS = 200;
  */
 export const SETTLE_MS = 360;
 
+import { pageShown, quiet } from "./viewTransition";
+
 type Transition = { finished: Promise<unknown>; ready: Promise<unknown>; skipTransition: () => void };
 type MovingDocument = Document & { startViewTransition?: (update: () => unknown) => Transition };
 
@@ -214,29 +216,48 @@ export function takeNav(from: string, to: string): NavNote {
 }
 
 /**
- * Set on <html> while the update tour is on the screen (components/whats-new/tour/TourLayer.tsx).
- * The tour carries its own page switches: the screen goes to the night between two of its pages and
- * the page changes unseen. A picture of the page taken by the browser would hold the tour's quiet and
- * words inside it: the quiet blinked to the page's own ground at every stop, and the tab bar, pictured
- * apart, stood over Skip, Back and Next for the length of the switch (build 108 note 5, his word of
- * 2026-12-06: "the tour is buggy overrall and laggy").
+ * Set on <html> while the update tour's title page covers the screen (components/whats-new/tour/TourLayer.tsx): its
+ * first stop's page comes under it, unseen. A picture of the page taken by the browser would hold the title page inside
+ * it. The tour before 2.1 had this fault at every stop: its words blinked to the page's own ground, and the tab bar,
+ * pictured apart, stood over Skip, Back and Next for the length of the switch (build 108 note 5, his word of
+ * 2026-12-06: "the tour is buggy overrall and laggy"). From one stop to the next the switch is pictured as any other,
+ * and the tour's bar stands still over it by a name of its own (app/globals.css, .tour-bar).
  */
 export const TOUR_ON_ATTR = "data-tour-on";
 
-/** Whether the update tour is carrying page switches itself (TOUR_ON_ATTR). */
+/** Whether a page of the app has opened yet: any page drawn after it is brought by a switch. */
+let opened = false;
+
+/** The first page is on the screen (components/nav/RouteTransition.tsx). */
+export function pageOpened(): void {
+  opened = true;
+}
+
+/**
+ * Whether a page being drawn now comes by a page switch, and not as the app or the website starts. Asked at a page's
+ * first draw, so that how it arrives is known before it is styled at all (components/nav/RouteFade.tsx). Never
+ * asked of markup the server drew: a component asks useTakingOver first (lib/ui/useTakingOver.ts, which says why).
+ */
+export function bySwitch(): boolean {
+  return opened;
+}
+
+/** Whether the update tour's title page covers a page switch (TOUR_ON_ATTR). */
 export function tourCarries(): boolean {
   return typeof document !== "undefined" && document.documentElement.dataset.tourOn !== undefined;
 }
 
 /**
  * Whether this screen can picture a page switch, and may: the browser has View Transitions, motion
- * is on, the tour is not carrying the switch itself (TOUR_ON_ATTR), and the browser has not just
+ * is on, the tour's title page does not cover the switch (TOUR_ON_ATTR), and the browser has not just
  * taken a step through history of its own (noteBrowserStep).
  */
 export function canMove(): boolean {
   if (typeof document === "undefined") return false;
   if (inBrowserStep()) return false;
   if (typeof (document as MovingDocument).startViewTransition !== "function") return false;
+  // Never while the page is in the background: the browser aborts it (lib/ui/viewTransition.ts).
+  if (!pageShown()) return false;
   const { dataset } = document.documentElement;
   return dataset.motion !== "reduce" && dataset.tourOn === undefined;
 }
@@ -316,8 +337,8 @@ export function returnBy(step: () => void): void {
     // The step is taken even if the browser never ran the update at all.
     take();
   };
+  quiet(transition);
   transition.finished.then(end, end);
-  transition.ready.then(undefined, () => {});
 }
 
 /**
@@ -443,9 +464,9 @@ export function endNav(): void {
 export function quietEntrance(kind: NavKind): void {
   if (typeof document === "undefined") return;
   for (const el of document.querySelectorAll<HTMLElement>(".route-fade")) {
-    // A page that returns wears the word from its first draw (components/nav/RouteFade.tsx):
-    // written again, the browser would style the whole page a second time for it (build 105 note 4).
-    if (el.dataset.carried !== kind) el.dataset.carried = kind;
+    // A page wears the word from its first draw (components/nav/RouteFade.tsx): written again, the browser
+    // would style the whole page a second time for it (build 105 note 4).
+    if (el.dataset.carried === undefined) el.dataset.carried = kind;
     if (kind === "back") settleWithin(el);
   }
 }
@@ -750,6 +771,7 @@ function carryBack(way: Way): void {
 
 /** Test seam. */
 export function resetRouteMotionForTests(): void {
+  opened = false;
   noted = null;
   browserStepAt = Number.NEGATIVE_INFINITY;
   settledAt = 0;

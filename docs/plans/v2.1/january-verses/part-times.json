@@ -1,0 +1,109 @@
+{
+  "note": "Where each chosen verse's part starts and ends in its recording, in seconds into the chapter. Measured by scripts/verse-part-times.py; do not edit by hand.",
+  "times": {
+    "matthew.3.2:Repent ye: for the kingdom of heaven is at hand.": {
+      "at": 5.42,
+      "end": 8.11,
+      "verse": [
+        4.78,
+        8.11
+      ]
+    },
+    "1-peter.2.9:ye should shew forth the praises of him who hath called you out of darkness into his marvellous light": {
+      "at": 70.9,
+      "end": 75.79,
+      "verse": [
+        64.04,
+        75.79
+      ]
+    },
+    "luke.19.40:I tell you that, if these should hold their peace, the stones would immediately cry out.": {
+      "at": 267.97,
+      "end": 272.93,
+      "verse": [
+        266.08,
+        272.93
+      ]
+    },
+    "2-timothy.3.16:All scripture is given by inspiration of God, and is profitable for doctrine, for reproof, for correction, for instruction in righteousness": {
+      "at": 103.6,
+      "end": 112.29,
+      "verse": [
+        103.6,
+        112.29
+      ]
+    },
+    "luke.20.13:I will send my beloved son: it may be they will reverence him when they see him.": {
+      "at": 83.41,
+      "end": 87.92,
+      "verse": [
+        80.49,
+        87.92
+      ]
+    },
+    "titus.2.7:In all things shewing thyself a pattern of good works": {
+      "at": 35.98,
+      "end": 38.84,
+      "verse": [
+        35.98,
+        42.76
+      ]
+    },
+    "hebrews.6.1:let us go on unto perfection": {
+      "at": 3.02,
+      "end": 5.04,
+      "verse": [
+        0.0,
+        10.65
+      ]
+    },
+    "luke.21.28:look up, and lift up your heads; for your redemption draweth nigh.": {
+      "at": 187.15,
+      "end": 190.77,
+      "verse": [
+        184.63,
+        190.77
+      ]
+    },
+    "luke.18.38:Jesus, thou Son of David, have mercy on me.": {
+      "at": 246.93,
+      "end": 249.74,
+      "verse": [
+        245.68,
+        249.74
+      ]
+    },
+    "mark.8.23:And he took the blind man by the hand, and led him out of the town": {
+      "at": 144.75,
+      "end": 148.59,
+      "verse": [
+        144.75,
+        153.64
+      ]
+    },
+    "hebrews.10.9:Lo, I come to do thy will, O God.": {
+      "at": 60.75,
+      "end": 63.45,
+      "verse": [
+        59.92,
+        66.73
+      ]
+    },
+    "ephesians.5.1:Be ye therefore followers of God, as dear children": {
+      "at": 0.0,
+      "end": 3.01,
+      "verse": [
+        0.0,
+        3.01
+      ]
+    },
+    "matthew.25.21:Well done, thou good and faithful servant: thou hast been faithful over a few things, I will make thee ruler over many things": {
+      "at": 118.17,
+      "end": 126.58,
+      "verse": [
+        116.8,
+        128.98
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # About Purify
 
-The foundation file for the content skills in `.claude/skills`. Every skill reads this before drafting a line. It describes who is speaking, to whom, and about what.
+Who Purify is, read before drafting a line for it. It describes who is speaking, to whom, and about what.
 
 This is a brand file, not a person. Where an upstream skill asks about "you" or "your career", answer for Purify.
 

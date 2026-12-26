@@ -18,6 +18,7 @@ import {
 } from "@/lib/shop/browse";
 import { fetchShopStore, peekShopStore } from "@/lib/shop/catalogClient";
 import { CategoryChips } from "@/components/shop/CategoryChips";
+import { useShopSeed } from "@/lib/shop/seed";
 import { useAsyncData } from "@/lib/shop/useAsyncData";
 import type { ShopCategory, ShopProductFull, ShopStore } from "@/lib/shop/types";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -61,6 +62,7 @@ function contactHref(store: ShopStore): string {
 
 export function StoreClient({ slug }: { slug: string }) {
   const { t } = useTranslate();
+  const seed = useShopSeed();
   const { data, error, loading, reload } = useAsyncData(
     () =>
       fetchShopStore(slug).catch((e: unknown) => {
@@ -74,7 +76,8 @@ export function StoreClient({ slug }: { slug: string }) {
       }),
     [slug],
     // Read already by the door that opened it, the room is whole as it opens.
-    () => peekShopStore(slug),
+    // On the website the page brings it (lib/shop/seed.tsx).
+    () => (seed.store?.store.slug === slug ? seed.store : peekShopStore(slug)),
   );
   // Declared before the early returns so hook order stays stable.
   const [filters, setFilters] = useState<BrowseFilters>({});

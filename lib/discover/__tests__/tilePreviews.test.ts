@@ -6,19 +6,19 @@ import { describe, expect, it } from "vitest";
 
 import { TILE_PREVIEWS } from "../tilePreviews.generated";
 
-// Discover's tiles show a tiny blurred preview until their picture loads
-// (1.8). The table is written by scripts/tile-previews.mjs; this fails when a
+// Discover's tiles, and the older pictures Theology and Community still draw,
+// show a tiny blurred preview until their picture loads (1.8). The table is written by scripts/tile-previews.mjs; this fails when a
 // picture is added or changed and the table was not written again.
 
-const dir = path.join(process.cwd(), "public", "discover", "tiles");
+const FOLDERS = ["/art", "/discover/tiles"];
 
 describe("the tile previews", () => {
   it("has one for every tile picture, made from the picture as it is now", () => {
-    const files = fs.readdirSync(dir).filter((f) => f.endsWith(".webp")).sort();
-    expect(Object.keys(TILE_PREVIEWS).sort(), "run: node scripts/tile-previews.mjs").toEqual(files.map((f) => `/discover/tiles/${f}`));
+    const files = FOLDERS.flatMap((folder) => fs.readdirSync(path.join(process.cwd(), "public", folder)).filter((f) => f.endsWith(".webp")).map((f) => `${folder}/${f}`)).sort();
+    expect(Object.keys(TILE_PREVIEWS).sort(), "run: node scripts/tile-previews.mjs").toEqual(files);
     for (const f of files) {
-      const of = crypto.createHash("sha1").update(fs.readFileSync(path.join(dir, f))).digest("hex").slice(0, 12);
-      expect(TILE_PREVIEWS[`/discover/tiles/${f}`].of, `${f} changed: run node scripts/tile-previews.mjs`).toBe(of);
+      const of = crypto.createHash("sha1").update(fs.readFileSync(path.join(process.cwd(), "public", f))).digest("hex").slice(0, 12);
+      expect(TILE_PREVIEWS[f].of, `${f} changed: run node scripts/tile-previews.mjs`).toBe(of);
     }
   });
 

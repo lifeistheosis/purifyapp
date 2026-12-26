@@ -307,8 +307,9 @@ export function EventArticle({
   const secondary = body.sources.filter((s) => s.kind === "secondary");
   const scripture = meta.rel?.scripture ?? [];
   const here = { slug: meta.slug, title: meta.title };
-  // The journey is the website's until 2.1 (docs/plans/v2.0/SCOPE.md): the apps keep the Thread.
-  const journey = IS_STATIC_EXPORT ? null : eventJourney(meta.slug, body.chronology);
+  // The journey, where an event has one, for every reader on the website (2.0) and in the apps from
+  // 2.1, as the 2.0 story card promised (docs/plans/v2.1/SCOPE.md, B1); elsewhere the Thread.
+  const journey = eventJourney(meta.slug, body.chronology);
 
   const parts: EventPart[] = [
     { id: PART_IDS.happened, labelKey: "study.history.pill.story" },
@@ -338,8 +339,8 @@ export function EventArticle({
         {body.chronology?.length ? (
           <>
             <Subhead k="study.history.stepByStep" />
-            {/* The plain list for every reader, the Thread with its map for Plus (1.9); on the website,
-                where an event has one, the journey on its own map for every reader (2.0, the apps with 2.1). */}
+            {/* The plain list for every reader, the Thread with its map for Plus (1.9); where an event
+                has one, the journey on its own map for every reader (the website from 2.0, the apps from 2.1). */}
             {journey ? (
               <EventJourney journey={journey} pictures={pictures} />
             ) : (

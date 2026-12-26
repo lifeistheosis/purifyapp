@@ -66,6 +66,7 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 import { checkMock, EVERY, LOOKS as THEMES } from "./mock-check.mjs";
+import { READING_THEMES } from "../lib/reader/readingModes.ts";
 import { screens } from "./lib/screens.mjs";
 import { assertMotion, motionOptions, motionWords, pinMotion } from "./lib/motion.mjs";
 import { NATIVE_UA, go, serveLikeTheShell } from "./lib/shell-server.mjs";
@@ -111,10 +112,16 @@ const LIGHT = argv.includes("--light");
 if (LIGHT) argv.splice(argv.indexOf("--light"), 1);
 // The light looks are those worn on the parchment ground, read from the registry: the list was written by name, and
 // when Desert left the registry (Linen is the seventh now) the light walk refused to start (Gate 6b, 2026-11-16).
-// Seven are still asked for, and any other count is said.
-const SEVEN = THEMES.filter(([, mode]) => mode === "parchment").map(([label]) => label);
-const LIGHT_LOOKS = THEMES.filter(([label]) => SEVEN.includes(label));
-if (LIGHT && SEVEN.length !== 7) throw new Error(`--light: the registry has ${SEVEN.length} light looks (${SEVEN.join(", ")}), not seven`);
+// Seven of the families are still asked for, and any other count is said. The season's look (2.0, 2026 Christmas,
+// lib/reader/christmas.ts) is worn on the same ground, so it is walked with them and named: the registry's eighth
+// light look stopped the light walk before it began in Gate 2.1-2 (2026-12-18), "not seven".
+const SEASON = new Set(READING_THEMES.filter((theme) => theme.season).map((theme) => theme.label));
+const ON_PARCHMENT = THEMES.filter(([, mode]) => mode === "parchment").map(([label]) => label);
+const SEVEN = ON_PARCHMENT.filter((label) => !SEASON.has(label));
+const SEASONS = ON_PARCHMENT.filter((label) => SEASON.has(label));
+const LIGHT_LOOKS = THEMES.filter(([label]) => ON_PARCHMENT.includes(label));
+if (LIGHT && SEVEN.length !== 7) throw new Error(`--light: the registry has ${SEVEN.length} light looks of the families (${SEVEN.join(", ")}), not seven`);
+const LIGHT_WORDS = `on the seven light looks${SEASONS.length ? ` and the season's (${SEASONS.join(", ")})` : ""}`;
 // Every palette and look at once, all 21 (Updates 92, 2026-11-15: the brief asked checkMock on all 21). --every.
 const EVERY_ONE = argv.includes("--every");
 if (EVERY_ONE) argv.splice(argv.indexOf("--every"), 1);
@@ -127,7 +134,7 @@ if (!SELF_TEST) checkStoreExport(OUT);
 if (!fs.existsSync(path.join(OUT, "index.html"))) throw new Error(`no native export in ${OUT}: run npm run build:android first`);
 
 const list = SELF_TEST ? [] : (ONLY ?? screens(OUT));
-if (!SELF_TEST) console.log(`${list.length} screens ${ON}${LANG ? `, in ${LANG}` : ""}${LIGHT ? ", on the seven light looks" : ""}, ${WORKERS} at a time, ${ONLINE ? "reading the main web" : "with no network"}, ${motionWords("on")}, ${readerWords()}`);
+if (!SELF_TEST) console.log(`${list.length} screens ${ON}${LANG ? `, in ${LANG}` : ""}${LIGHT ? `, ${LIGHT_WORDS}` : ""}, ${WORKERS} at a time, ${ONLINE ? "reading the main web" : "with no network"}, ${motionWords("on")}, ${readerWords()}`);
 
 // The website, as the apps name it: purifyapp.net in the store builds, its Render address in an export
 // built without NEXT_PUBLIC_SITE_URL (lib/site.ts).

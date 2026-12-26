@@ -55,7 +55,9 @@ export type Align =
   /** A short block centred in the band, a taller one's top at the reading place. */
   | "auto"
   /** Its top at the band's middle whatever its height: a line the prayer pages light there (LIT_AT). */
-  | "top";
+  | "top"
+  /** Its top at the reading place whatever its height: a rule's end, so the prayer over it has been passed. */
+  | "place";
 
 /** The reading place: this far down the band. */
 export const READING_PLACE = 0.4;
@@ -271,18 +273,19 @@ export function visibleBand(around?: Element | null): Span {
  * Scrolls the page so what it is given stands at the reading place (several
  * elements stand there together: a range of verses). Smooth unless asked
  * otherwise or Purify's motion setting is off. `band` is one measured a
- * moment ago, to save measuring twice. Answers where the page is going, or
- * null when there is nothing to go to.
+ * moment ago, to save measuring twice. `into` is how far into it to go, for a
+ * line taller than the screen. Answers where the page is going, or null when
+ * there is nothing to go to.
  */
 export function goToReadingPlace(
   target: Element | readonly Element[],
-  { smooth = true, align = "auto", band }: { smooth?: boolean; align?: Align; band?: Span } = {},
+  { smooth = true, align = "auto", band, into = 0 }: { smooth?: boolean; align?: Align; band?: Span; into?: number } = {},
 ): number | null {
   if (typeof window === "undefined") return null;
   const list: readonly Element[] = Array.isArray(target) ? target : [target as Element];
   const block = spanOf(list.map((el) => el.getBoundingClientRect()));
   if (!block) return null;
-  const shift = shiftToReadingPlace(band ?? visibleBand(), block, align);
+  const shift = shiftToReadingPlace(band ?? visibleBand(), block, align) + into;
   const end = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const top = Math.min(end, Math.max(0, window.scrollY + shift));
   const glides = smooth && !prefersReducedMotion();

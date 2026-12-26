@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The pre-push guard: docs/OPERATIONS.md, section 5. The logic is
+# The pre-push guard: docs/OPERATIONS.md, "The push guard". The logic is
 # scripts/push-guard.mjs. This file only hands it what git gives a pre-push
 # hook: the remote's name and address as arguments, the refs on stdin.
 # Every Claude session on this repository turns it on at its start

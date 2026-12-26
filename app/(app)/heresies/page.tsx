@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NewGlow, NewPill } from "@/components/library/NewMarks";
+import { NewFirst, NewGlow } from "@/components/library/NewMarks";
 
 import { T } from "@/components/i18n/T";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
@@ -82,12 +82,13 @@ export default async function HeresiesIndexPage() {
                     {/* New in the library, until it is opened (build 102 note 5). */}
                     <NewGlow href={`/heresies/${h.slug}`} />
                     <span className="min-w-0 flex-1">
-                      <NewPill href={`/heresies/${h.slug}`} className="mb-1" />
                       <span lang="en" dir="ltr" className="block font-serif text-[17px] font-semibold leading-[1.3] text-paper rtl:text-right">
                         {h.name}
                       </span>
-                      <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-detail leading-[1.45] text-paper/65 rtl:text-right">
-                        {h.heresiarch}
+                      <span className="mt-0.5 block font-sans text-detail leading-[1.45] text-paper/65">
+                        <NewFirst href={`/heresies/${h.slug}`} runsOn>
+                          <span lang="en" dir="ltr">{h.heresiarch}</span>
+                        </NewFirst>
                       </span>
                     </span>
                     <ChevronRight size={16} className="shrink-0 text-paper/55 rtl:-scale-x-100" />

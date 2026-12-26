@@ -49,7 +49,3 @@ export function paragraphsIn(choice: boolean | null, book: string | null): boole
  */
 export const READING_FLOW_PREPAINT_LINE =
   "var p=s.getItem('purify.reader.paragraphs');if(p==='1'||p==='0')d.setAttribute('data-paragraphs',p==='1'?'on':'off');";
-
-/** The same line as a script of its own, for a layout that has no Bible pre-paint script to carry it. */
-export const READING_FLOW_PREPAINT =
-  "(function(){try{var s=window.localStorage,d=document.documentElement;" + READING_FLOW_PREPAINT_LINE + "}catch(e){}})();";

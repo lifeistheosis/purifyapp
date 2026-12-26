@@ -607,7 +607,7 @@ export function StartCampaign() {
               </p>
             ) : null}
             <div className="mx-auto flex h-[62px] w-full max-w-[640px] items-center gap-3 pe-3.5 ps-5">
-              <p data-campaign-audience-line={kept ? "circle" : "everyone"} className="flex min-w-0 flex-1 items-center gap-1.5 font-sans text-[12.5px] text-paper/70">
+              <p data-campaign-audience-line={kept ? "circle" : "everyone"} className="flex min-w-0 flex-1 items-center gap-1.5 font-sans text-[13px] text-paper/70">
                 {kept ? <Lock size={14} className="shrink-0 text-paper/70" /> : <Globe className="shrink-0 text-paper/70" />}
                 <span className="truncate">{kept ? t("campaigns.onlyCircle", { circle: kept.name }) : t("community.postingPublicly")}</span>
               </p>

@@ -18,7 +18,7 @@ describe("no cart-pressure line", () => {
   });
 
   it("answers false where the setting is asked for, keeping the field", () => {
-    const config = read("app/api/shop/catalog/config/route.ts");
+    const config = read("lib/shop/answers.server.ts");
     expect(config).toContain("showCartDemand: false,");
     expect(config).not.toContain("showCartDemand: settings.showCartDemand");
   });

@@ -100,3 +100,7 @@ it where its page has been opened, as they do for Next.
 - Checked: typecheck and lint clean; the full suite, 17,364 passed and none failed (two more source-reading tests of
   the player, `lib/player/__tests__/steps.test.ts`, read the new lines: Next carrying the language, and the opened
   language after the version playing); the export; the shelves' walk and the player's walk on it, every check passed.
+- On the website from `8c0c9f3c` (deployed 22:58 UTC), at his word. Checked on purifyapp.net: the five shelves on a
+  laptop and a phone with each chant once, the six languages in one row, Arabic chosen keeping only what is sung in
+  it and opening each chant in it, and a chant's page opened in Arabic and in Greek showing that version. The apps
+  take it with the next store build.

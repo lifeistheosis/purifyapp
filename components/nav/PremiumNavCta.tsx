@@ -87,7 +87,7 @@ export function PremiumNavCta({
 
   return (
     <Link
-      href={activated ? "/plan" : "/premium"}
+      href={activated ? "/plan" : "/pricing"}
       onClick={onClick}
       className={className}
     >

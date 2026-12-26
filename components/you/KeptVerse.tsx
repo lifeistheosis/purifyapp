@@ -134,7 +134,7 @@ export function KeptVerse({
       <span aria-hidden className="verse-cross-lit inline-flex text-paper">
         <Cross size={24} />
       </span>
-      <span id="you-verse-title" className="mt-2 block font-sans text-[12.5px] font-semibold leading-snug text-paper/60">
+      <span id="you-verse-title" className="mt-2 block font-sans text-[13px] font-semibold leading-snug text-paper/60">
         {t(chosen ? "learn.learning" : "you.verse.title")}
       </span>
       {words ? (

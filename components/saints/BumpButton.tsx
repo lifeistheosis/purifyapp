@@ -82,24 +82,30 @@ const PILL =
 const LABEL = "min-w-0 text-center leading-tight text-balance break-words";
 
 /**
- * The saint's actions on one row (1.7, the owner's note 19): what asking
- * means, the request itself as one clear pill, and Save. Under it, one quiet
- * line: how many readers asked, in words, or an invitation when nobody has
- * yet. Never a bare 0, and no triangle: the owner named both.
+ * The request on one row (1.7, the owner's note 19): what asking means and
+ * the request itself as one clear pill. Under it, one quiet line: how many
+ * readers asked, in words, or an invitation when nobody has yet. Never a bare
+ * 0, and no triangle: the owner named both. Since 2.1 it stands at the foot
+ * of the Writings (or of his Life where he has none yet), at the start of the
+ * line as the panel's words do; it was in the row under his name, with Save
+ * and Share beside it (`trailing`).
  */
 function ActionRow({
   explain,
   main,
   trailing,
   note,
+  why,
 }: {
   explain: ReactNode;
   main: ReactNode;
   trailing?: ReactNode;
   note?: ReactNode;
+  /** What an ask does, one quiet line under its count (2.1, the fifty, 37, his yes of 2026-12-14). */
+  why?: ReactNode;
 }) {
   return (
-    <div className="mx-auto w-full max-w-[420px] md:mx-0">
+    <div className="w-full max-w-[420px]">
       <div className="flex items-center gap-2">
         {explain}
         {main}
@@ -110,6 +116,7 @@ function ActionRow({
           {note}
         </p>
       ) : null}
+      {why ? <p data-saint-ask-why="" className="mt-1 font-sans text-caption leading-snug text-paper/55">{why}</p> : null}
     </div>
   );
 }
@@ -278,6 +285,7 @@ export function BumpButton({
           </Link>
         }
         note={count}
+        why={t("saints.ask.order")}
       />
     );
   }
@@ -340,6 +348,7 @@ export function BumpButton({
           count
         )
       }
+      why={t("saints.ask.order")}
     />
   );
 }

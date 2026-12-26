@@ -2,9 +2,8 @@
 // should see is the actual update guided visual ... that says welcome back, whatever the name they
 // put, or welcome back just in general ... it also guides the user to each section and also what
 // was added. They can also easily skip"), and his yes the same day to its still on plain dark.
-// lib/whatsNew/tour.ts (TOUR_2_0), components/whats-new/tour/TourLook.tsx and TourLayer.tsx, and
-// the "tour-" rules of app/globals.css. This build's own tour is held here; 1.9's stays as the
-// record of 1.9 (./tour.test.ts).
+// lib/whatsNew/tour.ts (TOUR_2_0) and the welcome it brought, which every tour has had since. How a
+// stop looks is held by ./tourLook.test.ts, and 1.9's tour, as the record of 1.9, by ./tour.test.ts.
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -14,7 +13,7 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { TourClose, TourTitlePage } from "@/components/whats-new/tour/TourLook";
+import { TourTitlePage } from "@/components/whats-new/tour/TourLook";
 
 import { IDLE, TOURS, awaitingSteps, highlightSteps, reduceTour, stepCount, storyKey, tourFor } from "../tour";
 import { CURRENT_VERSION, featureRelease } from "../version";
@@ -33,16 +32,17 @@ const TOUR = tourFor("2.0")!;
 const GREETINGS = ["tour.welcomeBack", "tour.welcomeBackPlain"];
 
 describe("the 2.0 tour as data", () => {
-  it("is this build's own, for 2.0 and its patches, and greets the reader", () => {
+  it("is 2.0's own, for 2.0 and its patches, and greets the reader", () => {
     expect(TOUR.version).toBe("2.0");
-    expect(featureRelease(CURRENT_VERSION)).toBe("2.0");
-    expect(tourFor(CURRENT_VERSION)).toBe(TOUR);
+    expect(tourFor("2.0")).toBe(TOUR);
     expect(tourFor("2.0.1")).toBe(TOUR);
-    expect(TOURS[0]).toBe(TOUR);
-    expect(TOUR.look).toBe("welcome");
-    // 1.8's and 1.9's keep the night they were shown on.
-    expect(tourFor("1.9")?.look ?? "night").toBe("night");
-    expect(tourFor("1.8")?.look ?? "night").toBe("night");
+    // A later build shows its own release's tour or none, never 2.0's (his word, 2026-12-18:
+    // "it should not show v2.0 as the latest version on the v2.1 version").
+    const release = featureRelease(CURRENT_VERSION);
+    const shown = tourFor(CURRENT_VERSION);
+    if (release === "2.0") expect(shown).toBe(TOUR);
+    else expect(shown === null || shown.version === release).toBe(true);
+    expect(TOURS.map((t) => t.version).indexOf("2.0")).toBe(TOURS.map((t) => t.version).indexOf("1.9") - 1);
   });
 
   it("goes to nine stops in walking order, his yes to all nine (build 108 notes 3 and 4)", () => {
@@ -66,7 +66,7 @@ describe("the 2.0 tour as data", () => {
     const targets = TOUR.steps.map((s) => s.target);
     expect(new Set(ids).size).toBe(ids.length);
     expect(new Set(targets).size).toBe(targets.length);
-    expect(TOUR.steps.some((s) => s.awaiting || s.tryIt)).toBe(false);
+    expect(TOUR.steps.some((s) => s.awaiting)).toBe(false);
   });
 
   it("stops on 2026 Christmas only through December 2026, and never waits on it after", () => {
@@ -105,7 +105,7 @@ describe("the 2.0 tour as data", () => {
     // The Bible's own top bar carries its i; John 1 has Listen; Theology draws the four ways once;
     // the chant is in this build's library; Reading mode is where the season's look is chosen.
     expect(at("section-info").route).toBe("/bible");
-    expect(read("components/mobile/BibleMobile.tsx")).toContain('<MobileHeader titleKey="nav.bible" info="bible" />');
+    expect(read("components/mobile/BibleMobile.tsx")).toContain('<MobileHeader titleKey="nav.bible" info="bible" quietPlus />');
     expect(at("listen").route).toBe("/bible/john/1");
     expect(at("ways").route).toBe("/theology");
     expect(read("app/(app)/theology/page.tsx")).toContain("<WaysRows counts={counts} />");
@@ -179,7 +179,7 @@ describe("the 2.0 tour's words", () => {
       const page = CATALOGS[lang]["ui.readingMode"].split(" ")[0];
       expect(line.toLowerCase(), lang).toContain(page.slice(0, Math.max(3, page.length - 2)).toLowerCase());
     }
-    // Each thing once (his word, 2026-11-22): the shelf it lights already says what the look costs and
+    // Each thing once (his word, 2026-11-22): the shelf it stops at already says what the look costs and
     // that it stays, so the line says what it is and where, never that again.
     expect(CATALOGS.en["settings.seasonShelfLine"]).toMatch(/free/i);
     expect(CATALOGS.en["tour.story.christmas"]).not.toMatch(/free|keep/i);
@@ -248,7 +248,7 @@ describe("where each stop's element is marked", () => {
     expect(marked("season")).toContain("components/settings/ReadingModeGallery.tsx");
   });
 
-  it("lights the four ways together, the chant's row in the list, and the season's shelf", () => {
+  it("is the four ways together, the chant's row in the list, and the season's shelf", () => {
     expect(read("components/theology/TheologyLibrary.tsx")).toContain('<ul data-theology-ways="rows" data-tour="ways"');
     // A row that runs down the page, never a cover in a rail that can stand past the screen's side.
     const chants = read("components/chants/ChantRow.tsx");
@@ -258,7 +258,7 @@ describe("where each stop's element is marked", () => {
     expect(read("components/settings/ReadingModeGallery.tsx")).toContain('data-season-shelf="" data-tour="season"');
   });
 
-  it("lights Your books with or without books, and the Creed's door alone", () => {
+  it("is Your books with or without books, and the Creed's door alone", () => {
     const books = read("components/reading/YourBooks.tsx");
     expect(books).toContain('data-your-books="empty" data-tour="books"');
     expect(books).toContain('data-your-books="" data-tour="books"');
@@ -266,12 +266,11 @@ describe("where each stop's element is marked", () => {
   });
 });
 
-describe("the title page and the close", () => {
+describe("the welcome", () => {
   // React hoists a preload for the cross ahead of the markup when drawing on a server.
   const draw = (el: ReactElement) => renderToStaticMarkup(el).replace(/^(<link rel="preload"[^>]*>)+/, "");
   const noop = () => {};
-  const WORDS = { see: "See what's new", skip: "Skip", next: "Next", back: "Back", done: "Done" };
-  const title = (greeting: string | undefined, entrance: "intro" | "own") =>
+  const title = (greeting: string, entrance: "intro" | "own") =>
     draw(
       createElement(TourTitlePage, {
         brand: "Purify",
@@ -279,7 +278,7 @@ describe("the title page and the close", () => {
         greeting,
         line: "Your first weeks, kept day by day, and many more of the Fathers.",
         highlights: ["One bell for everything", "The Fathers, told briefly", "Your books"],
-        words: WORDS,
+        words: { see: "See what's new", skip: "Skip" },
         titleId: "t",
         entrance,
         crossSrc: "/purify-cross-mark.png",
@@ -298,47 +297,27 @@ describe("the title page and the close", () => {
 
   it("stands on plain dark: the cross alone, and over the intro its stars and horizon only to fade", () => {
     const own = title("Welcome back", "own");
-    expect(own).toContain('data-ground="plain"');
     expect(own).toContain('class="tour-cross"');
     expect(own).not.toContain("tour-stars");
     expect(own).not.toContain("tour-horizon");
-    const intro = title("Welcome back", "intro");
-    expect(intro).toContain('data-ground="plain"');
-    expect(intro).toContain("tour-stars");
+    expect(title("Welcome back", "intro")).toContain("tour-stars");
     const css = read("app/globals.css");
-    expect(css).toMatch(/\.tour-night\[data-ground="plain"\]\[data-entrance="intro"\] :is\(\.tour-stars, \.tour-horizon\) \{\s*animation: tour-fade-out 700ms/);
-    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.tour-night\[data-ground="plain"\] :is\(\.tour-stars, \.tour-horizon\) \{\s*display: none;/);
-    expect(css).toMatch(/\.tour-greeting \{[^}]*font-size: 34px;[^}]*overflow-wrap: anywhere;/);
-  });
-
-  it("keeps 1.9's night and number where there is no greeting", () => {
-    const html = title(undefined, "own");
-    expect(html).not.toContain("data-ground");
-    expect(html).toContain("tour-stars");
-    expect(html).toMatch(/<p class="tour-version"[^>]*>2\.0<\/p>/);
-  });
-
-  it("closes on plain dark too", () => {
-    const close = (plain: boolean) =>
-      draw(createElement(TourClose, { title: "That was 2.0", line: "The story stays in What's new, under the bell {bell}.", signature: "Edgar", words: WORDS, titleId: "c", crossSrc: "/purify-cross-mark.png", plain, onDone: noop }));
-    expect(close(true)).toContain('data-ground="plain"');
-    expect(close(true)).not.toContain("tour-stars");
-    expect(close(false)).toContain("tour-stars");
+    expect(css).toMatch(/\.tour-night\[data-entrance="intro"\] :is\(\.tour-stars, \.tour-horizon\) \{\s*animation: tour-fade-out 700ms/);
+    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.tour-night\[data-entrance="intro"\] :is\(\.tour-stars, \.tour-horizon\) \{\s*display: none;/);
   });
 
   it("takes the name from the account on the device, with no network, and greets plainly without one", () => {
     const layer = read("components/whats-new/tour/TourLayer.tsx");
     expect(layer).toContain("const meta = (readLocalSessionUser()?.user_metadata ?? {}) as { display_name?: unknown };");
     expect(layer).toContain('return name ? t("tour.welcomeBack", { name }) : t("tour.welcomeBackPlain");');
-    expect(layer).toContain('greeting={tour.look === "welcome" ? greeting : undefined}');
-    expect(layer).toContain('plain={tour.look === "welcome"}');
+    expect(layer).toContain("greeting={greeting}");
   });
 });
 
-describe("the stops' words read on every palette", () => {
-  // Where the page stands and its title ("1 of 4 · One bell for everything"), and Skip, are the
-  // ink at a share over the foot's ground, the palette's night. Found on the 2.0 stills: 3.1:1 on
-  // Light and 4.2:1 on Candlelight at 52%, and Skip 4.4:1 on Light at 64% (4.5:1 is the floor).
+describe("the tour's quiet words read on every palette", () => {
+  // Where the tour stands ("1 of 4"), Back and Skip are the ink at a share over the bar's ground,
+  // the palette's night-soft, and Skip on the title page over its night. Found on the 2.0 stills:
+  // 3.1:1 on Light and 4.2:1 on Candlelight at 52%, and Skip 4.4:1 on Light at 64% (4.5:1 is the floor).
   const css = read("app/globals.css");
   const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const lum = (rgb: number[]) => {
@@ -352,7 +331,7 @@ describe("the stops' words read on every palette", () => {
     const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
     return (x + 0.05) / (y + 0.05);
   };
-  /** A palette's night and ink, from the first block of its rules that sets both. */
+  /** A palette's night, its cards' ground and its ink, from the first block of its rules that sets them. */
   const palette = (selector: string) => {
     let from = 0;
     for (;;) {
@@ -360,8 +339,9 @@ describe("the stops' words read on every palette", () => {
       expect(at, selector).toBeGreaterThan(-1);
       const body = css.slice(at, css.indexOf("}", at));
       const night = body.match(/--color-night:\s*(#[0-9a-f]{6})/i)?.[1];
+      const soft = body.match(/--color-night-soft:\s*(#[0-9a-f]{6})/i)?.[1];
       const paper = body.match(/--color-paper:\s*(#[0-9a-f]{6})/i)?.[1];
-      if (night && paper) return { night: hex(night), paper: hex(paper) };
+      if (night && soft && paper) return { night: hex(night), soft: hex(soft), paper: hex(paper) };
       from = at + 1;
     }
   };
@@ -385,27 +365,20 @@ describe("the stops' words read on every palette", () => {
     return Number(m![1]) / 100;
   };
 
-  for (const rule of [".tour-page-k", ".tour-quiet"]) {
-    it(`${rule} reaches 4.5:1 on all five`, () => {
+  for (const [rule, ground] of [[".tour-count", "soft"], [".tour-quiet", "soft"], [".tour-quiet", "night"]] as const) {
+    it(`${rule} reaches 4.5:1 on all five, on ${ground === "soft" ? "the bar" : "the title page"}`, () => {
       const k = share(rule);
-      for (const [name, { night, paper }] of Object.entries(PALETTES)) {
-        const ink = paper.map((v, i) => v * k + night[i] * (1 - k));
-        expect(ratio(ink, night), `${rule} on ${name}`).toBeGreaterThanOrEqual(4.5);
+      for (const [name, palette] of Object.entries(PALETTES)) {
+        const ink = palette.paper.map((v, i) => v * k + palette[ground][i] * (1 - k));
+        expect(ratio(ink, palette[ground]), `${rule} on ${name}`).toBeGreaterThanOrEqual(4.5);
       }
     });
   }
 });
 
 // Found on the first stop's still in Arabic (2026-12-05): checkMock's mirror rule, read over the
-// whole screen for the first time, flagged the tour's tap guards and the unread dot on Discover's tab.
+// whole screen for the first time, flagged the unread dot on Discover's tab.
 describe("the first stop in a right-to-left language", () => {
-  it("allows the tap guards by name and reason: they stand where the lit thing was measured", () => {
-    const layer = read("components/whats-new/tour/TourLayer.tsx");
-    const guard = layer.slice(layer.indexOf("blockers.map("), layer.indexOf('className="tour-block"') + 400);
-    expect(guard).toContain('data-mock-allow="mirror"');
-    expect(guard).toMatch(/data-mock-why="takes a tap round the thing the tour lights[^"]+"/);
-  });
-
   it("puts the unread dots at the glyph's end, so they cross to its other side in Arabic", () => {
     const inbox = read("components/community/NotificationsInbox.tsx");
     const unread = inbox.slice(inbox.indexOf("export function UnreadDot"), inbox.indexOf("export const KIND_KEYS"));

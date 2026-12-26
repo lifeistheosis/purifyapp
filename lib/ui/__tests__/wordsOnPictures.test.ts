@@ -168,7 +168,7 @@ describe("the Plus pill where the bar stands over a picture", () => {
 
   // Gate 2.1-1, finding 2 (docs/handoffs/gate-2.1-1-walks/FINDINGS.md): over the Pantocrator the quiet pill of
   // Prayers and the Bible stood bare, its word at 3.56:1 on Candlelight, and the bar's name "Prayers" read 4.33:1.
-  it("lays the held graphite pill on the same plate", () => {
+  it("lays the graphite pill, held or quiet, on the same plate", () => {
     const plates = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
       m[1].includes("html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] > button"),
     );
@@ -176,7 +176,7 @@ describe("the Plus pill where the bar stands over a picture", () => {
     for (const hero of [".you-hero", ".prayers-hero"]) {
       expect(selectors).toContain(`html:has(${hero}):not([data-bar-solid]) [data-tab-actions] [data-pill-plate]`);
     }
-    expect(read("components/nav/MobilePremiumButton.tsx")).toContain('data-pill-plate={activated ? "" : undefined}');
+    expect(read("components/nav/MobilePremiumButton.tsx")).toContain('data-pill-plate={activated || quiet ? "" : undefined}');
   });
 
   it("gives the bar's name the close halo while the bar is clear over the picture, paper under the ink on Light", () => {

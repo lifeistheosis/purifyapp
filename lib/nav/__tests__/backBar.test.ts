@@ -6,6 +6,7 @@ import {
   BACK_FALLBACK_MS,
   backOutcome,
   OWN_HEADER_PATTERNS,
+  searchesItself,
   shouldShowBack,
   TAB_ROOTS,
 } from "../backBar";
@@ -114,6 +115,39 @@ function concrete(route: string): string {
 }
 
 const PAGES = routes();
+
+/** A page's file and every component it draws, as far as their imports go. */
+function drawnBy(file: string, seen = new Set<string>()): Set<string> {
+  if (seen.has(file)) return seen;
+  seen.add(file);
+  for (const [, spec] of read(file).matchAll(/from "([^"]+)"/g)) {
+    const base = spec.startsWith("@/components/") ? path.join(process.cwd(), spec.slice(2)) : spec.startsWith(".") ? path.resolve(path.dirname(file), spec) : null;
+    if (base && fs.existsSync(`${base}.tsx`)) drawnBy(`${base}.tsx`, seen);
+  }
+  return seen;
+}
+
+/*
+ * One search on a screen (2.1, the fifty, 10), on the back bar as on a page's own: until 2.1 it had no search at all,
+ * so 25 of its pages could not be searched from (his word, 2026-12-25: "the top bar should always stay consistent
+ * throughout the app").
+ */
+describe("the back bar's search", () => {
+  const under = PAGES.filter((p) => !p.ownHeader && shouldShowBack(concrete(p.route)));
+
+  it("stands on every page but those that search their own list in a field of their own", () => {
+    expect(under.length).toBeGreaterThan(25);
+    const own = under.filter((p) =>
+      // The journal's own field is in a sheet that a post opens, not on the page.
+      [...drawnBy(path.join(APP, p.file))].some((f) => !f.includes(`${path.sep}journal${path.sep}`) && /<(SearchDoor|ShopBrowseControls)\b/.test(read(f))),
+    );
+    expect(own.map((p) => p.route).sort()).toEqual(["/dictionary", "/saints", "/shop/[store]", "/shop/category/[category]"]);
+    for (const p of under) expect(searchesItself(concrete(p.route)), p.route).toBe(own.includes(p));
+    expect(searchesItself("/saints/")).toBe(true);
+    // A store is told from the shop's own pages by name, so each of those is named.
+    for (const p of under.filter((x) => /^\/shop\/[^/[]+$/.test(x.route))) expect(searchesItself(p.route), p.route).toBe(false);
+  });
+});
 
 describe("NativeBackBar exclusions vs the tree", () => {
   it("scanned a real tree and resolved the layout chain", () => {

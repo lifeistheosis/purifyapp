@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NewGlow, NewPill } from "@/components/library/NewMarks";
+import { NewGlow, NewUntilOpened } from "@/components/library/NewMarks";
 
 import { T } from "@/components/i18n/T";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
@@ -84,7 +84,6 @@ export default async function TopicsIndexPage() {
                     </span>
                   ) : null}
                   <div className="min-w-0 flex-1 py-0.5">
-                    <NewPill href={`/topics/${card.slug}`} className="mb-1.5" />
                     <h2 lang="en" dir="ltr" className="font-serif text-[17px] font-bold leading-tight text-paper rtl:text-right">
                       {card.title}
                     </h2>
@@ -92,7 +91,9 @@ export default async function TopicsIndexPage() {
                       {card.short}
                     </p>
                     <p className="mt-2 flex items-center justify-between gap-3 font-sans text-caption text-paper/55">
-                      <T k="topics.citations" count={card.citations} />
+                      <NewUntilOpened href={`/topics/${card.slug}`}>
+                        <T k="topics.citations" count={card.citations} />
+                      </NewUntilOpened>
                       <ChevronRight size={14} className="shrink-0 rtl:-scale-x-100" />
                     </p>
                   </div>

@@ -30,8 +30,10 @@ notes 15, 26 and 28, 2026-10-16):
   the website for them, and a website still running an older build left a
   chant untimed on the phone. The old copies under `public/audio/chants/`
   stay, frozen, for those builds: never edit one, and never add one.
-- The words on screen are the Church's published text, never a transcript.
-  His transcript only gives each line its time.
+- The words on screen are the words the recording sings, line by line, each
+  word timed and checked against the singing (his word, 2026-11-29;
+  `.claude/rules/content.md`, "Chant words as sung"). No printing's words are
+  laid over them.
 - No priest reviews Purify yet. Write the prose as canonically as it can be
   written, cite it, invent nothing, and leave it marked
   `awaiting-clergy-review`.
@@ -106,19 +108,13 @@ For a chant with the slug `christ-is-risen` and a version `el-byzantine`:
    version 2, each word with its start and end. Then the model hears every
    stretch on its own, and a word it did not hear is listed as `unheard` on
    its line: read the report, and listen to every line marked `?`.
-   A line whose words could not be confirmed carries `unsure` in the data
-   file, saying why; a line that is the nearest public-domain wording rather
-   than the words sung (a choir singing a wording still under copyright, or
-   one no public-domain printing has) carries `nearest`. Since build 93
-   neither is shown at all: a line is shown only where the recording sings
-   its words and a published text of the chant in that language has them,
-   and every other line also carries `hidden`, saying why. A hidden line
-   keeps its place and its time in the data, so the recording plays and the
-   lines around it stay timed, but the page does not carry it and the timing
-   file the app is given leaves it out. The version's `wordsSource` says it
-   in prose. Check every line against the singing with a speech model before
-   a chant ships, as docs/chants/lyrics-check.md did, and lift `hidden` only
-   for words confirmed both ways.
+   Every line the recording sings is shown, in the words it sings (his word,
+   2026-11-29, which lifted build 93's hiding of lines no printing has).
+   A line whose words could not be heard for certain carries `unsure` in the
+   data file, saying why, and is listened to again before the chant ships; a
+   guess is never shown as if it were certain. The version's `wordsSource`
+   says in prose where the words come from. Check every line against the
+   singing with a speech model first, as docs/chants/lyrics-check.md did.
 4. **The prose.** `about.what`, `about.history` and `about.when`, in English,
    plain, with no em dash, nothing invented, every claim resting on a source
    in `sources`. Set `review` to `{ "status": "awaiting-clergy-review", "since": "<today>" }`.

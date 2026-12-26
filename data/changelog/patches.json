@@ -1,5 +1,50 @@
 [
   {
+    "id": "v2-1",
+    "version": "2.1",
+    "date": "2027-01-01",
+    "title": "Your Church, and the readings for every day",
+    "intro": "2.1 is a release for keeping the Church's year as your own Church keeps it. Choose your Church in Settings, and every day's Epistle and Gospel follow the order it reads, on the New calendar or the Old, for any year. The Calendar is redrawn and quick to move through, there is a prayer rope to pray with, thirty saints join the Lives, and the prayers can be prayed in modern English.",
+    "sections": [
+      {
+        "heading": "Your Church",
+        "body": "Settings now begins its calendar with Your Church: twenty-four Churches, each by its own name. Choose yours, and the day's readings follow the order it reads, the Greek Churches' or the Slavic, or a Church's own where its books keep one, each checked against a published calendar, its own or a sister Church's that keeps the same order. Choosing a Church sets the calendar it keeps, and you can still change that for a parish that keeps the other. The Orthodox Church of Finland keeps Pascha on the Western date, and for its readers Lent, Holy Week, the feasts and the fasts move with it."
+      },
+      {
+        "heading": "The readings for every day",
+        "body": "Every day now has its Epistle and Gospel, worked out by Purify for any year and on both calendars, where before a day past the published list showed only its saints. The readings follow the weeks after Pentecost, turn to Luke after the Elevation, and keep the Sundays before and after the Nativity and Theophany as the Church does."
+      },
+      {
+        "heading": "The Calendar",
+        "body": "One calendar on a phone and a computer, in the app's new design: the month beside the day you choose, its saint, its fast and its readings. Moving from day to day is quick and smooth, and only the day's panel moves. The fast's marks are clearer, and Cheesefare Week keeps from meat alone, as the Church keeps it."
+      },
+      {
+        "heading": "The prayer rope",
+        "body": "A prayer rope to pray with, of black wool, a knot for every prayer. Tap anywhere and the next knot comes to hand. Choose the prayer, the knots and how it feels, and it keeps your place when you leave. It is free for every reader; with Purify Plus it can also be seen up close, from the hand that holds it."
+      },
+      {
+        "heading": "Thirty new saints",
+        "body": "The Evangelists Mark and Luke, St James the Brother of the Lord, the Prophets Moses, Isaiah, Jeremiah, Ezekiel, Zechariah, Joel and Amos, the Archangels Gabriel, Raphael, Uriel, Selaphiel, Jegudiel, Barachiel and Jeremiel, St Theophilus of Antioch, St John Kochurov, and eleven saints you asked for: St Christopher of Lycia, St Ludmila, St Wenceslas and St Ivan of Bohemia, St Dionysius the Areopagite, St Symeon of Thessalonica, St Philaret of Moscow, St Ignatius Brianchaninov, St Innocent of Kherson, St Athanasius of Brest, and the Holy Elders of Optina. Each reading now shows the icon of the one who wrote it, and search finds a saint however you type the name."
+      },
+      {
+        "heading": "Prayers in modern English",
+        "body": "In Settings, under Prayers, choose Traditional or Modern English. Modern prays every prayer of the prayer book in Purify's modern English; Traditional keeps the words as their books print them, now read against the printed page, as the Old Testament is."
+      },
+      {
+        "heading": "Come with me on Sunday",
+        "body": "On Find a parish, send a friend an invitation to their first Liturgy: a picture with the day on it, in a look you choose, and with it the guide that says what they will see."
+      },
+      {
+        "heading": "The chants",
+        "body": "The chant player is one bar with Play at its middle, and on a computer it runs along the foot of the window as a music app's does. The Chants library stands in shelves, and a shelf plays straight through."
+      },
+      {
+        "heading": "And more",
+        "body": "Discover has pictures of its own, one for every section, in the order you choose, with a line under each for anyone still finding their way. Prayers stands in four parts on a phone, How you feel is redrawn, and in Settings each part opens on a page of its own. History has two new stories, St Nino and the conversion of Georgia and Justinian builds Hagia Sophia, and the Fall of Constantinople, step by step, opens in the app as it does on the website. The store reads at one size scale, and with Purify Plus the bars no longer show a Plus button. The bell keeps one list, day by day, and in Settings you choose what reaches your phone: Community, the shop or updates. With the original beside an Old Testament chapter, its Greek stands first, and the Hebrew is a choice."
+      }
+    ]
+  },
+  {
     "id": "v2-0",
     "version": "2.0",
     "date": "2026-12-04",

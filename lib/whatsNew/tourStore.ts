@@ -6,10 +6,12 @@
 
 import { useSyncExternalStore } from "react";
 
+import { endTurn } from "@/lib/ui/windowTurns";
+
 import { IDLE, reduceTour, tourFor, type TourAction, type TourOrigin, type TourState } from "./tour";
 import { markWhatsNewSeen } from "./seenStore";
 import { writeTourMark, type TourMark } from "./tourState";
-import { CURRENT_VERSION } from "./version";
+import { toldVersion } from "./opens";
 
 let state: TourState = IDLE;
 const listeners = new Set<() => void>();
@@ -51,7 +53,6 @@ export function placeFrom(raw: string | null, now: number): TourState | null {
       index,
       dir: p.dir === -1 ? -1 : 1,
       found: false,
-      shown: null,
       missing,
       origin: { route: origin.route, via: origin.via === "offer" ? "offer" : "replay" },
     };
@@ -122,7 +123,9 @@ export function dispatchTour(action: TourAction): void {
   // The pop-up is the update's one screen: the bell does not light for the
   // same release once it has been shown (lib/whatsNew/tourState.ts). The
   // build's own version, as the bell reads it: a patch's, not its release's.
-  if (after.phase === "offer" && before.phase !== "offer") markWhatsNewSeen(CURRENT_VERSION);
+  if (after.phase === "offer" && before.phase !== "offer") markWhatsNewSeen(toldVersion());
+  // Put away, in any way: no other window comes up behind it for a minute.
+  if (after.phase === "idle") endTurn("tour");
   listeners.forEach((cb) => cb());
 }
 
@@ -136,6 +139,12 @@ export function offerTour(version: string): void {
 export function startTour(version: string, origin: TourOrigin): void {
   const tour = tourFor(version);
   if (tour) dispatchTour({ type: "start", version: tour.version, origin, at: Date.now() });
+}
+
+/** Take the tour, whose own script the page is being loaded again for: it begins in the page that comes, as one under way goes on. */
+export function keepStart(version: string, origin: TourOrigin): void {
+  const tour = tourFor(version);
+  if (tour) keepPlace(reduceTour(IDLE, { type: "start", version: tour.version, origin, at: Date.now() }));
 }
 
 export function skipTour(): void {

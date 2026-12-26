@@ -686,6 +686,32 @@
       "to"
     ]
   ],
+  "credits": [
+    [
+      "Brenton's translation.",
+      "Brenton's translation, in modern English."
+    ],
+    [
+      "both are given verbatim",
+      "both are given in modern English"
+    ],
+    [
+      "each kept verbatim with its own source",
+      "each with its own source"
+    ],
+    [
+      "Every text is carried verbatim from public-domain sources",
+      "Every text is carried from public-domain sources, in modern English"
+    ],
+    [
+      "in her order and her words",
+      "in her order and in modern English"
+    ],
+    [
+      "is given here as Isabel Hapgood printed it in 1906",
+      "is given here in modern English, from Isabel Hapgood's printing of 1906"
+    ]
+  ],
   "prayers": {
     "rules/morning#trisagion": {
       "note": "Until 2026-12-12 the app's text read \"Holy God, visit and heal\". At the owner's word (\"yes fix holy one and push it\") it reads \"Holy One\" in the traditional text too, as Hapgood, the app's own source, prints it (docs/editorial/ingest-review/hapgood-matins.md, line 48) and the Greek has it."
@@ -766,6 +792,10 @@
         [
           "I despair not of",
           "I do not despair of"
+        ],
+        [
+          "thou who lovest mankind has said",
+          "you who love mankind have said"
         ]
       ],
       "clergy": "\"Endued flesh\" (put on flesh, as a garment) is given as \"put on flesh\".",

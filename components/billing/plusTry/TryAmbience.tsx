@@ -86,7 +86,7 @@ export default function TryAmbience({ row, owned = false }: TryProps) {
             >
               <AmbiencePhoto track={track} className="-mx-2.5 -mt-2.5 mb-1.5" />
               <span className="relative flex items-start justify-between gap-1">
-                <span data-try-ambience-name="" className="block font-sans text-[12.5px] font-semibold leading-[1.15]">{t(track.labelKey)}</span>
+                <span data-try-ambience-name="" className="block font-sans text-[13px] font-semibold leading-[1.15]">{t(track.labelKey)}</span>
                 {ended ? <PlusLock size={12} className="mt-0.5 shrink-0 opacity-60" /> : null}
               </span>
               {/* The state's line is always there, so the name never moves when a state comes or goes. */}

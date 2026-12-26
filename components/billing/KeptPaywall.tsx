@@ -233,7 +233,7 @@ export function FeatureRow({
           {name}
           {soon ? <SoonPill label={soon} /> : null}
         </p>
-        <p className="mt-0.5 font-sans text-[12.5px] leading-[1.4] text-paper/60">{body}</p>
+        <p className="mt-0.5 font-sans text-[13px] leading-[1.4] text-paper/60">{body}</p>
         {children}
         {keep ? <p className="mt-1.5 font-sans text-caption leading-[1.45] text-paper/45">{keep}</p> : null}
         {onTry ? (
@@ -306,7 +306,6 @@ export function PlusFeatureRows({
           );
         })}
       </ul>
-      {!ledBy && all ? <p className="mt-3 font-sans text-caption leading-[1.5] text-paper/45">{t("plus.general.keep")}</p> : null}
     </div>
   );
 }
@@ -342,7 +341,7 @@ export function PlusReviews({ className }: { className?: string }) {
               <blockquote lang="en" dir="ltr" className="mt-1.5 font-serif text-[13.5px] leading-[1.5] text-paper/75">
                 {`“${r.quote}”`}
               </blockquote>
-              <figcaption className="mt-1.5 font-sans text-[11.5px] leading-snug text-paper/45">
+              <figcaption className="mt-1.5 font-sans text-[13px] leading-snug text-paper/45">
                 <span lang="en" dir="ltr" className="font-semibold text-paper/65">
                   {r.name}
                 </span>
@@ -408,10 +407,13 @@ function PlanSwitch({
   const { t } = useTranslate();
   // Three choices share the row with Plus for life: Yearly, which carries its
   // saving, is given the room for its whole name (checkMock's cut rule, 360 wide).
-  const choice = (on: boolean, wide = false) =>
+  // With two, the row is halved, and Yearly grows past its half where its
+  // whole name needs it: a phone cut it in fourteen of the 21 languages.
+  const choice = (on: boolean, wide = false, whole = false) =>
     cn(
       "paywall-choice flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-pill px-2 font-sans text-[14.5px] font-semibold",
       wide ? "flex-[1.8]" : "flex-1",
+      whole && "min-w-fit",
       life && "px-1 text-[13.5px]",
       on ? "bg-paper text-night shadow-[0_0_18px_-4px_rgba(255,255,255,0.55)]" : "text-paper/60 hover:text-paper",
     );
@@ -428,7 +430,7 @@ function PlanSwitch({
               onPlan(p);
             }}
             aria-pressed={on}
-            className={choice(on, !!life && p === "yearly" && !!save)}
+            className={choice(on, !!life && p === "yearly" && !!save, !life && p === "yearly" && !!save)}
           >
             <span className="truncate">{t(p === "yearly" ? "plus.plan.yearly" : "plus.plan.monthly")}</span>
             {p === "yearly" && save ? (
@@ -465,7 +467,7 @@ function LifePlan({ quote }: { quote: LifetimeQuote }) {
           {t("plus.life.once", { price: dollars(quote.youPay) })}
         </p>
         {founding ? (
-          <p className="shrink-0 font-sans text-[12.5px] text-paper/65 tabular-nums">
+          <p className="shrink-0 font-sans text-[13px] text-paper/65 tabular-nums">
             {t("plus.life.left", { left: quote.foundingLeft, places: quote.foundingPlaces })}
           </p>
         ) : null}
@@ -483,6 +485,19 @@ function LifePlan({ quote }: { quote: LifetimeQuote }) {
 
 /** Where a subscription is bought: an app store in the apps, the web checkout on the website. */
 export type BuyPlace = "store" | "web";
+
+/**
+ * What stays free, said once where Plus is sold (2.1, the fifty, 44, his word "do recommended"): the
+ * line that stood faint at the foot of the list, in its own words, just above the button.
+ */
+export function StaysFree({ className }: { className?: string }) {
+  const { t } = useTranslate();
+  return (
+    <p data-dock-keep="" className={cn("text-center font-sans text-[13px] leading-[1.45] text-paper/65", className)}>
+      {t("plus.general.keep")}
+    </p>
+  );
+}
 
 /**
  * The plans, the price, the trial, the action and the small print, held at
@@ -522,6 +537,7 @@ export function PlansDock({
   className,
   style,
   life,
+  keepClassName,
 }: {
   offers: PlusOffers | null;
   plan: Plan;
@@ -545,6 +561,8 @@ export function PlansDock({
   style?: CSSProperties;
   /** Plus for life, on the website's Plus tab only (2.0). */
   life?: LifeDock;
+  /** Where the dock leaves the line of what stays free to the end of the list (ReadyBottom, on the website's page). */
+  keepClassName?: string;
 }) {
   const { t, tn, locale } = useTranslate();
   const lifeOn = life?.on === true;
@@ -587,7 +605,7 @@ export function PlansDock({
             <div className={cn("flex items-baseline justify-between gap-3", plans.length > 1 && "mt-3")}>
               <p className="font-sans text-[20px] font-bold leading-tight tracking-[-0.01em] text-paper tabular-nums">{billed}</p>
               {yearly && chosen.perMonth ? (
-                <p className="shrink-0 font-sans text-[12.5px] text-paper/55 tabular-nums">{t("plus.perMonth", { price: chosen.perMonth })}</p>
+                <p className="shrink-0 font-sans text-[13px] text-paper/55 tabular-nums">{t("plus.perMonth", { price: chosen.perMonth })}</p>
               ) : null}
             </div>
             <p className="mt-0.5 font-sans text-[13px] leading-snug text-paper/70">
@@ -599,6 +617,8 @@ export function PlansDock({
         ) : null}
 
         {note}
+
+        <StaysFree className={cn((plans.length > 1 || life || (!lifeOn && chosen && billed) || note) && "mt-3.5", keepClassName)} />
 
         {href ? (
           <Link href={href} onClick={onNavigate} className={action}>
@@ -623,14 +643,14 @@ export function PlansDock({
             read 4.37. The words are the same. */}
         {lifeOn ? (
           // One payment: nothing renews, so no renewal line; what it is, and who bills it.
-          <p className="mt-2 text-center font-sans text-[11.5px] leading-[1.45] text-paper/65">{t("plus.life.fine")}</p>
+          <p className="mt-2 text-center font-sans text-[13px] leading-[1.45] text-paper/65">{t("plus.life.fine")}</p>
         ) : terms || cancel ? (
-          <p className="mt-2 text-center font-sans text-[11.5px] leading-[1.45] text-paper/65">
+          <p className="mt-2 text-center font-sans text-[13px] leading-[1.45] text-paper/65">
             {[terms, renews, cancel].filter(Boolean).join(" ")}
           </p>
         ) : null}
 
-        <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-4 font-sans text-[11.5px] font-semibold text-paper/55">
+        <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-4 font-sans text-[13px] font-semibold text-paper/55">
           {onRestore ? (
             <button type="button" onClick={onRestore} disabled={busy !== null} className={cn(links, "disabled:opacity-50")}>
               {busy === "restore" ? t("plus.restoring") : t("plus.restore")}

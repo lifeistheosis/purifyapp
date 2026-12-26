@@ -1,6 +1,6 @@
 # Purify voice
 
-The voice file for the content skills in `.claude/skills`. Read this before drafting anything published under Purify's name.
+Purify's voice. Read this before drafting anything published under Purify's name.
 
 `docs/editorial-standards.md` is the binding source. Where this file and that file disagree, that file wins.
 

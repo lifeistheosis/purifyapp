@@ -59,7 +59,7 @@ describe("the page for a new post", () => {
   });
 
   it("sets its house rules at an ink every palette reads at 4.5:1", () => {
-    const strength = Number(page.match(/text-\[11\.5px\] leading-\[1\.5\] text-paper\/(\d+)">\{t\("community\.houseRules"\)\}/)?.[1]);
+    const strength = Number(page.match(/text-\[13px\] leading-\[1\.5\] text-paper\/(\d+)">\{t\("community\.houseRules"\)\}/)?.[1]);
     expect(strength).toBeGreaterThan(0);
     const palettes = {
       Dark: { paper: css.match(/--color-paper: (#[0-9a-f]{6});/i)![1], night: css.match(/--color-night: (#[0-9a-f]{6});/i)![1] },

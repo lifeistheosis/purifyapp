@@ -24,6 +24,7 @@ import {
 } from "@/lib/appUpdate/check";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Sheet } from "@/components/ui/Sheet";
+import { endTurn, passTurn, takeTurn } from "@/lib/ui/windowTurns";
 import { claimUpdateScreen } from "@/lib/whatsNew/tourState";
 
 /** One check per app open, not per client-side navigation. */
@@ -44,8 +45,10 @@ export function UpdateBridge() {
         if (!alive || !found) return;
         // One update screen per open (1.8): when the pop-up for the release
         // the reader has just updated to is already up, this waits for the
-        // next open (lib/whatsNew/tourState.ts).
-        if (!claimUpdateScreen("store")) return;
+        // next open (lib/whatsNew/tourState.ts). So it does when another
+        // window that opens by itself is up or due (lib/ui/windowTurns.ts).
+        if (!takeTurn("store")) return;
+        if (!claimUpdateScreen("store")) return passTurn("store");
         setStatus(found);
         setOpen(true);
       })
@@ -59,10 +62,15 @@ export function UpdateBridge() {
 
   if (!status) return null;
 
+  const close = () => {
+    setOpen(false);
+    endTurn("store");
+  };
+
   return (
     <Sheet
       open={open}
-      onClose={() => setOpen(false)}
+      onClose={close}
       title={t("update.title")}
       openFull
       bodyClassName="space-y-5"
@@ -88,7 +96,7 @@ export function UpdateBridge() {
           href={storeUrlFor(status.latest)}
           target="_blank"
           rel="noreferrer"
-          onClick={() => setOpen(false)}
+          onClick={close}
           className="tap-press inline-flex w-full items-center justify-center gap-2 rounded-pill bg-gold px-7 py-3.5 font-sans text-ui font-semibold text-night transition-colors duration-200 hover:bg-gold-soft focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4"
         >
           {t("update.cta")}
@@ -96,7 +104,7 @@ export function UpdateBridge() {
 
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={close}
           className="tap-press inline-flex w-full items-center justify-center rounded-pill border border-paper/20 px-7 py-3 font-sans text-ui font-medium text-paper/80 transition-colors duration-200 hover:border-paper/40 hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4"
         >
           {t("update.later")}

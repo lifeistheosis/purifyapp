@@ -7,6 +7,8 @@ How each step works is in `docs/RELEASE.md`.
 
 ## 1. Freeze the scope
 
+- [ ] `node scripts/herald.mjs day <the day>`: the one day the whole update opens on, by itself (`docs/HERALD.md`).
+- [ ] `node scripts/herald.mjs find`, and each new thing it lists has its line in the note or its reason.
 - [ ] `since-<previous>.md` lists every change readers can see since the last
       note, each with its commit and whether it is live, gated, or waits for
       the store builds.
@@ -19,20 +21,24 @@ How each step works is in `docs/RELEASE.md`.
 - [ ] `docs/release/OWED.md` read: every line under "Owed" is in the note, in
       Purify's voice, and is moved to "Said" with this version. Those are
       promises (the privacy page's, mostly) and the note is where they are kept.
-- [ ] `patch-note-<version>.json`: plain lines first, then lines under the six
-      categories. From Purify to readers, leading with what they get.
+- [ ] `patch-note-<version>.json`, in the one form (docs/UPDATE-HIERARCHY.md,
+      "The form of a note"): New as rows that open the thing, In the library,
+      Better, Fixed. From Purify to readers, leading with what they get. New
+      words in all 21 languages.
 - [ ] `patch-long-<version>.json`: the intro and the sections.
-- [ ] `node scripts/release.mjs note <version>`
+- [ ] `node scripts/release.mjs note <version>`, which also writes what the app
+      outlines in red (`data/library/new.json`); after more is added to the
+      library, `node scripts/new-in-release.mjs` again.
 - [ ] A reason written in `data/changelog/checklists/<version>.json` for every
       skipped category.
-- [ ] The highlights at the top of What's New: `lib/whatsNew/highlights.ts`,
-      real screenshots in `public/whats-new/<version>/`, strings in all 21
-      languages.
+- [ ] The headline at the top of What's New: `lib/whatsNew/highlights.ts`, its
+      two strings in all 21 languages, and the release's picture
+      (`lib/whatsNew/banner.ts`).
 - [ ] Sent to the owner's queue:
       `node scripts/patch-notes.mjs propose --file docs/plans/v<version>/patch-note-<version>.json --apply`
 - [ ] The owner accepted it in `/admin?tab=patch-notes`. Until then the
-      website shows the last release's note under this release's highlights,
-      and Admin, Email has no release email to send. Then
+      website shows the file's own note from its day (lib/whatsNew/notes.ts), and Admin,
+      Email has no release email to send. Then
       `node scripts/patch-notes.mjs pull --apply`.
 
 ## 3. The versions
@@ -50,6 +56,7 @@ All green on the commit that will be pushed.
 
 - [ ] `node scripts/release.mjs back`: the commit on `origin/main` this push
       will replace, written under "If it goes wrong" at the end of this file.
+- [ ] `node scripts/herald.mjs`: every line ok.
 - [ ] `node scripts/release.mjs check`
 - [ ] `npm run typecheck`
 - [ ] `npm run test:unit`
@@ -59,6 +66,7 @@ All green on the commit that will be pushed.
       the app with no network, at a phone's size and a computer's. Every
       check passes. `node scripts/export-perf.mjs` beside it when a page's
       weight changed.
+- [ ] `node scripts/herald-walk.mjs`, on that export too: silent the evening before the day, all of it on the day, once.
 - [ ] `npm run build:ios` (after the Android one, never beside it)
 - [ ] `npm run build`
 - [ ] A browser walk of what changed, at a phone's width and a computer's.
@@ -68,10 +76,10 @@ All green on the commit that will be pushed.
 Drafted now, sent later. The owner sends every one. How a drop works is in
 `docs/DROP.md`.
 
-- [ ] The drop, `drop.json`: `node scripts/drop.mjs new <version>`, the points
-      written (ten at most, each naming the note line it comes from), what may
-      not be said yet under `never`, then `node scripts/drop.mjs draft` and
-      every piece read and tuned. A patch has none: it is added to its
+- [ ] The drop, `drop.json`: `node scripts/drop.mjs new <version>`, what may
+      not be said yet under `never`, then `node scripts/drop.mjs draft`, which
+      takes its points from the note and writes Google Play's text in every
+      language, and every piece read and tuned. A patch has none: it is added to its
       release's, or gets a line for the stores in `announcements.md`.
 - [ ] `node scripts/drop.mjs kit`: the check passes with no piece left without
       words, `drop.md` is written, and the kit is published for the owner.
@@ -135,9 +143,15 @@ Drafted now, sent later. The owner sends every one. How a drop works is in
 - [ ] GitHub Actions, "Android build", on `main`, local-first checked.
 - [ ] GitHub Actions, "iOS build (signed)".
 - [ ] Submitted to Google Play and to the App Store.
-- [ ] After a store is serving the build: its number raised in
-      `lib/appUpdate/release.ts`, committed and pushed. Each store on its own
-      day.
+- [ ] After a store is serving the build, and never before: its number
+      raised on the website's host (`ANDROID_VERSION_CODE`,
+      `IOS_BUILD_NUMBER`, Render's environment). The host's number wins over
+      the one in `lib/appUpdate/release.ts`, which does nothing while the
+      host holds one. Each store on its own day.
+- [ ] The same build added to `data/release/live-apps.json` (its commit and
+      its two numbers), committed and pushed, so that the next push is held
+      to it. Before or after the number: until it is there, the update
+      pop-up names this release (`lib/appUpdate/release.ts`, aheadOfRecord).
 
 ## 8. Afterwards
 

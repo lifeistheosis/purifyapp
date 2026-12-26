@@ -34,6 +34,7 @@ import {
 } from "@/lib/shop/catalogClient";
 import { featuredIcon, newIn } from "@/lib/shop/featured";
 import { formatPrice } from "@/lib/shop/format";
+import { useShopSeed } from "@/lib/shop/seed";
 import { useAsyncData } from "@/lib/shop/useAsyncData";
 import type { ShopProductFull } from "@/lib/shop/types";
 import { useIsNative } from "@/lib/platform/native";
@@ -97,15 +98,17 @@ export function ShopHomeClient() {
   const native = useIsNative();
   // Both start from the last answer this visit when there is one, so a
   // reader coming back to the shop sees the shop at once (useAsyncData).
-  const { data, error, loading, reload } = useAsyncData(fetchShopHome, [], peekShopHome);
-  const { data: config, loading: configLoading } = useAsyncData(fetchShopConfig, [], peekShopConfig);
+  // On the website the page brings the answers itself (lib/shop/seed.tsx).
+  const seed = useShopSeed();
+  const { data, error, loading, reload } = useAsyncData(fetchShopHome, [], () => seed.home ?? peekShopHome());
+  const { data: config, loading: configLoading } = useAsyncData(fetchShopConfig, [], () => seed.config ?? peekShopConfig());
   // Shop by saint and the featured icon are read from the whole catalogue,
   // not from the home's few lists: the home carries the newest pieces, and a
   // saint whose icons are older would be missing from the row.
   const { data: pool, error: poolError } = useAsyncData(
     () => fetchShopProducts(CATALOGUE),
     [],
-    () => peekShopProducts(CATALOGUE),
+    () => seed.catalogue ?? peekShopProducts(CATALOGUE),
   );
 
   // Each piece once. The home payload carries three overlapping lists; the
@@ -383,10 +386,14 @@ function TrustItem({ icon, children }: { icon: ReactNode; children: ReactNode })
   );
 }
 
-/** New in's place while the home is read: its heading and four cards. */
+/**
+ * New in's place while the home is read: its heading and four cards, drawn
+ * only after a beat (.bones-beat, app/globals.css), so a shop that answers at
+ * once, or cannot be reached at once, never shows them for a frame or two.
+ */
 function NewInBones() {
   return (
-    <div aria-hidden className="mt-5 px-5 md:mt-14 md:px-0">
+    <div aria-hidden className="bones-beat mt-5 px-5 md:mt-14 md:px-0">
       <Skeleton weight="strong" className="h-6 w-28 motion-reduce:animate-none" />
       <ShopGridSkeleton count={NEW_IN} />
     </div>

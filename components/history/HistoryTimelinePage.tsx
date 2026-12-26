@@ -68,6 +68,8 @@ import { EventPeekSheet } from "./EventPeekSheet";
 import { HistorySearchInline } from "./HistorySearch";
 import { TimelineCore } from "./TimelineCore";
 import { ActiveFilterChips, TimelineFilters } from "./TimelineFilters";
+import { topInset } from "@/lib/ui/rootMargin";
+import { useIsPhoneWidth } from "@/lib/ui/viewport";
 
 const ALL_EVENTS = publishedEvents();
 const CENTURIES = centuriesInDataset();
@@ -94,6 +96,7 @@ function readState(): TimelineState {
 }
 
 export function HistoryTimelinePage({ lead }: { lead?: ReactNode }) {
+  const phone = useIsPhoneWidth();
   const { t } = useTranslate();
   const isNative = useIsNative();
   const router = useRouter();
@@ -227,7 +230,7 @@ export function HistoryTimelinePage({ lead }: { lead?: ReactNode }) {
       },
       // The top of the root pushed down to the line, so the first row in
       // document order that still crosses it is the reader's place.
-      { rootMargin: `-${Math.round(line)}px 0px 0px 0px`, threshold: 0 },
+      { rootMargin: topInset(line), threshold: 0 },
     );
     for (const row of rows) observer.observe(row);
 
@@ -308,36 +311,37 @@ export function HistoryTimelinePage({ lead }: { lead?: ReactNode }) {
   return (
     <div className="history-line mx-auto w-full max-w-[1440px] px-5 md:px-8" onClickCapture={cancelPendingUrlWrite}>
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 xl:grid-cols-[250px_minmax(0,1fr)_330px]">
-        {/* The computer's own column: search, eras, centuries, filters. */}
-        <aside className="hidden xl:block">
-          <div className="sticky top-[88px] max-h-[calc(100vh-110px)] space-y-8 overflow-y-auto pe-2 pt-2 scrollbar-thin">
-            {/* A 250px column: the short line fits it in every language. */}
-            <HistorySearchInline short />
-            <div>
-              <p className="mb-2 font-sans text-caption font-semibold text-paper/60">{t("study.eras")}</p>
-              <EraJumpList activeEra={activeEra} counts={eraCounts} onJump={jumpToEra} />
+        {/* The computer's own column: search, eras, centuries, filters. Never drawn on a phone, where it stood hidden,
+            190 elements of the page (2.1). */}
+        {phone ? null : (
+          <aside className="hidden xl:block">
+            <div className="sticky top-[88px] max-h-[calc(100vh-110px)] space-y-8 overflow-y-auto pe-2 pt-2 scrollbar-thin">
+              {/* A 250px column: the short line fits it in every language. */}
+              <HistorySearchInline short />
+              <div>
+                <p className="mb-2 font-sans text-caption font-semibold text-paper/60">{t("study.eras")}</p>
+                <EraJumpList activeEra={activeEra} counts={eraCounts} onJump={jumpToEra} />
+              </div>
+              <CenturyScrubber
+                id="history-century-scrubber-sidebar"
+                centuries={CENTURIES}
+                active={activeCentury}
+                onJump={jumpToCentury}
+              />
+              {/* The Eras list above is the column's one place for the eras. */}
+              <TimelineFilters value={state} onChange={update} eras={false} />
             </div>
-            <CenturyScrubber
-              id="history-century-scrubber-sidebar"
-              centuries={CENTURIES}
-              active={activeCentury}
-              onJump={jumpToCentury}
-            />
-            {/* The Eras list above is the column's one place for the eras. */}
-            <TimelineFilters value={state} onChange={update} eras={false} />
-          </div>
-        </aside>
+          </aside>
+        )}
 
         {/* The line: the one timeline. */}
         <div className="min-w-0">
           {lead}
           <ContinueExploring slug={continueAt} onGo={jumpToEvent} />
 
-          {/* A phone: the field opens the one search on History, Filter beside it. */}
-          <div className="mt-5 flex items-center gap-2 md:hidden">
-            <HistorySearchInline short className="min-w-0 flex-1" />
-            {filterButton}
-          </div>
+          {/* A phone: Filter. The bar's magnifier is the one search, opened on History, as on Prayers;
+              the field that stood here opened the same search (2.1, the fifty, 10: one search on a screen). */}
+          <div className="mt-5 flex items-center gap-2 md:hidden">{filterButton}</div>
           {/* A tablet: the field, the eras and the filters beside it. */}
           <div className="mt-6 hidden items-center gap-2 md:flex xl:hidden">
             <HistorySearchInline className="min-w-0 flex-1" />

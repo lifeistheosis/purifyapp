@@ -113,7 +113,7 @@ export function Eyebrow({ label, count, end, className }: { label: ReactNode; co
   return (
     <div className={cn("flex items-baseline gap-2 font-sans text-caption font-semibold text-paper/55", className)}>
       <span className="min-w-0 truncate">{label}</span>
-      {count !== undefined ? <span className="text-[11.5px] font-semibold normal-case tracking-normal tabular-nums text-paper/45">{count}</span> : null}
+      {count !== undefined ? <span className="text-[13px] font-semibold normal-case tracking-normal tabular-nums text-paper/45">{count}</span> : null}
       {end ? <span className="ms-auto shrink-0 normal-case tracking-normal">{end}</span> : null}
     </div>
   );
@@ -284,7 +284,7 @@ export function WordRow({
             typed
           )}
         </span>
-        {count !== undefined ? <span className="shrink-0 font-sans text-[12.5px] tabular-nums text-paper/50">{count}</span> : null}
+        {count !== undefined ? <span className="shrink-0 font-sans text-[13px] tabular-nums text-paper/50">{count}</span> : null}
       </button>
       {/* A shortcut for the finger; the row itself is the way in for a keyboard. */}
       <button
@@ -377,7 +377,7 @@ export function EmptyLine({ children }: { children: ReactNode }) {
 export function OfflineLine() {
   const { t } = useTranslate();
   return (
-    <p role="status" className="flex items-center gap-2.5 rounded-[12px] border border-paper/[0.08] bg-paper/[0.045] px-3 py-2.5 font-sans text-[12.5px] font-medium leading-[1.4] text-paper/72">
+    <p role="status" className="flex items-center gap-2.5 rounded-[12px] border border-paper/[0.08] bg-paper/[0.045] px-3 py-2.5 font-sans text-[13px] font-medium leading-[1.4] text-paper/72">
       <NoSignal size={18} className="shrink-0 text-paper/60" />
       {t("search.offline")}
     </p>
@@ -506,7 +506,7 @@ export function Doors({
             onClick={() => onPick(id)}
             className={cn(
               "search-door-tile flex shrink-0 flex-col items-center text-center font-sans font-semibold",
-              small ? "gap-1.5 text-[11px]" : "gap-[7px] text-[11.5px]",
+              small ? "gap-1.5 text-[13px]" : "gap-[7px] text-[13px]",
               // The chosen door in full ink and its lit tile; the others at 75, the least house share
               // that reads 4.5:1 on all five palettes on this sheet's ground (Light read 4.21 at 62,
               // 4.45 at 72, 4.6 and up from 74: the gate's third run, 2026-11-11). A door that is off

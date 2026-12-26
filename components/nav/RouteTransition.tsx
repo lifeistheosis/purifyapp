@@ -1,20 +1,38 @@
 "use client";
 
-import { Suspense, ViewTransition, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Component, Suspense, ViewTransition, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 import { noteOpening, openingWritten } from "@/lib/nav/addressOpening";
+import { going, goingDone } from "@/lib/nav/going";
+import { letGoOfTap } from "@/lib/nav/letGoOfTap";
 import { noteWayRoute, noteWayTap } from "@/lib/nav/readerWay";
 import { isNativeClient } from "@/lib/platform/native";
 import { overlayOwnsBack } from "@/lib/platform/useAndroidBack";
 import { outlinesForgotten } from "@/lib/ui/outlineLeave";
-import { arrived, beginNav, browserStepDone, canMove, carryIn, dropReturn, endNav, isReturning, liftFrom, namedByQuery, noteBrowserStep, noteNav, pageOf, quietEntrance, returnBy, samePage, takeNav, tourCarries } from "@/lib/ui/routeMotion";
+import { arrived, beginNav, browserStepDone, canMove, carryIn, dropReturn, endNav, isReturning, liftFrom, namedByQuery, noteBrowserStep, noteNav, pageOf, pageOpened, quietEntrance, returnBy, samePage, takeNav, tourCarries } from "@/lib/ui/routeMotion";
 import { endRouteExit } from "@/lib/ui/routeTransition";
 
 // On the server there is no layout to read and useLayoutEffect only warns
 // (the same choice components/nav/ScrollResetBridge.tsx makes).
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+/**
+ * The tapped link lets go of the focus as its page is about to go (lib/nav/letGoOfTap.ts, which says why). A class,
+ * for the one moment React gives a component between the new page being ready and the old one being taken out.
+ */
+class LetGoOfTap extends Component<{ page: string }> {
+  getSnapshotBeforeUpdate(before: { page: string }) {
+    if (before.page !== this.props.page) letGoOfTap();
+    return null;
+  }
+  // React asks for this one beside the one above.
+  componentDidUpdate() {}
+  render() {
+    return null;
+  }
+}
 
 /**
  * Every page switch moves (1.9, build 89 note 4). The why, and the two ways
@@ -93,6 +111,9 @@ export function RouteTransition() {
   const [settled, setSettled] = useState(pathname);
   const changing = !samePage(settled, pathname);
 
+  // A page drawn from here on comes by a switch (components/nav/RouteFade.tsx, lib/ui/useRowsNow.ts).
+  useEffect(() => pageOpened(), []);
+
   useEffect(() => {
     // Before the router's own listener (a child's effects run before its
     // parents', and the router is this bridge's ancestor), so the step is
@@ -115,11 +136,15 @@ export function RouteTransition() {
     // lifted now, to travel (routeMotion, "A picture that leads to its own
     // page"). Capturing, so it is lifted before anything the tap does.
     // And the address a tapped link opens, for the page arriving to read its
-    // place from before the router writes it (lib/nav/addressOpening.ts).
+    // place from before the router writes it (lib/nav/addressOpening.ts). The
+    // link itself is held, so the tap is answered at once (lib/nav/going.ts).
     const onTap = (event: MouseEvent) => {
       liftFrom(event.target);
       const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
-      if (link instanceof HTMLAnchorElement) noteOpening(link.href);
+      if (link instanceof HTMLAnchorElement) {
+        noteOpening(link.href);
+        going(link, event);
+      }
     };
     // And where the page stood at every tap, for a reader who is leaving it
     // for a room they will come back out of (lib/nav/readerWay.ts). Once now
@@ -180,6 +205,7 @@ export function RouteTransition() {
     // can commit, and leaves the effect below until the picture is over.
     setSettled(pathname);
     if (samePage(from, pathname)) return;
+    goingDone();
     // The tab bar's dim is lifted here, before the new page is pictured or
     // painted (RouteExitBridge lifts it again after, and is the one that
     // holds when this does not run).
@@ -197,10 +223,10 @@ export function RouteTransition() {
       return;
     }
     noteWayRoute(note);
-    // The update tour carries this switch itself, under its night (lib/ui/routeMotion.ts,
-    // TOUR_ON_ATTR): the page arrives whole, as a page that returns does. Its entrance played
-    // unseen, and the tour, waiting for its stop, measured the page through every step of it (John
-    // 1's rows, 1.7 s of the move, profiled for build 108 note 5).
+    // The update tour's title page covers this switch (lib/ui/routeMotion.ts, TOUR_ON_ATTR): the
+    // page arrives whole, as a page that returns does. Its entrance played unseen, and the tour,
+    // waiting for its stop, measured the page through every step of it (John 1's rows, 1.7 s of the
+    // move, profiled for build 108 note 5).
     if (note !== "traverse" && tourCarries()) quietEntrance("back");
     // The page a step of the browser's brought has committed, unpictured: the next change may be pictured.
     if (note === "traverse") browserStepDone();
@@ -218,6 +244,7 @@ export function RouteTransition() {
 
   return (
     <>
+      <LetGoOfTap page={pathname} />
       <ViewTransition default="none" update={changing && canMove() ? "route-mark" : "none"}>
         <span aria-hidden data-route-mark={pathname} className="route-mark" />
       </ViewTransition>
@@ -258,6 +285,7 @@ function QueryRoute({ pathname, queryRef }: { pathname: string; queryRef: RefObj
     queryRef.current = search;
     setSettled(page);
     if (from === page) return;
+    goingDone();
     openingWritten();
     outlinesForgotten();
     const note = takeNav(from, page);
@@ -285,10 +313,16 @@ function QueryRoute({ pathname, queryRef }: { pathname: string; queryRef: RefObj
   // stands from the first draw, so no other way had one). So the boundary is
   // put in only where the screen can move.
   const mark = <span aria-hidden data-route-mark={page} className="route-mark" />;
-  if (!canMove()) return mark;
   return (
-    <ViewTransition default="none" update={changing && canMove() ? "route-mark" : "none"}>
-      {mark}
-    </ViewTransition>
+    <>
+      <LetGoOfTap page={page} />
+      {canMove() ? (
+        <ViewTransition default="none" update={changing && canMove() ? "route-mark" : "none"}>
+          {mark}
+        </ViewTransition>
+      ) : (
+        mark
+      )}
+    </>
   );
 }

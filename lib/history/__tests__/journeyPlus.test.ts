@@ -60,10 +60,16 @@ describe("the Plus look is for Plus, on the website", () => {
     expect(STAGE).toMatch(/\{lean \? \(\s*<canvas\s+ref=\{air\}\s+aria-hidden/);
   });
 
-  it("leaves the apps as they are: the reliefs and the depth maps are set aside from their export", () => {
+  it("comes to the apps with 2.1: the reliefs carried, the depth maps asked of the website as the pictures are", () => {
     const build = read("scripts/native-build.mjs");
-    expect(build).toContain('["app", "history-relief"]');
+    // The reliefs are the apps' own from 2.1 (151 KB); the history's pictures, and their depth maps beside them, stay the website's.
+    expect(build).not.toContain('["app", "history-relief"]');
     expect(build).toContain('["public", "history", "media"]');
+    // In the apps a depth map is the website's address, as its picture is (lib/history/media.ts)...
+    expect(code("lib/history/media.ts")).toContain("depth: historyMediaSrc(depthOf(g.src), native)");
+    // ...and WebGL reads both only as shared pictures, which the website's headers allow (next.config.ts).
+    expect(STAGE).toContain('map.crossOrigin = "anonymous";');
+    expect(STAGE).toMatch(/crossOrigin=\{depth \? "anonymous" : undefined\}\s*src=\{picture\.src\}/);
   });
 });
 
@@ -229,10 +235,17 @@ describe("each step's picture as a scene", () => {
     }
   });
 
-  it("is the website's: the apps' gallery carries no depth", () => {
+  it("is the website's file, which the apps ask the website for from 2.1, as they ask for the picture", () => {
     const web = eventGallery(meta, false).filter((p) => p.depth);
     expect(web.length).toBe(DEPTH_MAPS.size);
-    expect(eventGallery(meta, true).some((p) => p.depth)).toBe(false);
+    for (const p of web) expect(p.depth?.startsWith("/history/media/")).toBe(true);
+    // In the apps every depth map is the website's address, beside its picture's (lib/history/media.ts).
+    const apps = eventGallery(meta, true).filter((p) => p.depth);
+    expect(apps.length).toBe(DEPTH_MAPS.size);
+    for (const p of apps) {
+      expect(p.depth?.startsWith("https://")).toBe(true);
+      expect(p.depth).toBe(p.src.replace(/\.jpg$/, ".depth.webp"));
+    }
   });
 
   it("moves a little, by the reader's scroll alone", () => {

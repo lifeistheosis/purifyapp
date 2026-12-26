@@ -34,6 +34,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { adminJson } from "@/lib/admin/fetchJson";
+import { exported } from "@/lib/errors/exported";
 import { Skeleton } from "./primitives";
 
 // Type-only, so TypeScript erases it and the module never reaches the
@@ -45,7 +46,7 @@ type Panel = "today" | "model" | "markets" | "investors" | "plan";
 type ActualsPayload = { actuals: Actuals; ownerListIsExplicit: boolean };
 
 const OwnerDashboard = dynamic(
-  () => import("@/components/owner/OwnerDashboard").then((m) => m.OwnerDashboard),
+  () => import("@/components/owner/OwnerDashboard").then((m) => exported(m, "OwnerDashboard")),
   {
     ssr: false,
     loading: () => (

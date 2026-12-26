@@ -16,7 +16,6 @@ import type { ReactNode } from "react";
 import { UpgradeModalProvider } from "@/components/billing/UpgradeModal";
 import { ContentProvider } from "@/components/content/ContentProvider";
 import { EikonBoxBridge } from "@/components/eikonBox/EikonBoxBridge";
-import { GiftBridge } from "@/components/gifts/GiftBridge";
 import { Footer } from "@/components/layout/Footer";
 import { AppNav } from "@/components/nav/AppNav";
 import { MobileTabBar } from "@/components/nav/MobileTabBar";
@@ -54,10 +53,9 @@ export function AppFrame({ children }: { children: ReactNode }) {
             RouteExitBridge and NowPlayingBar. Do not add a second mount here;
             installPrayerSyncBridge has a module-level `started` flag and the
             two teardowns would fight over it. */}
-        {/* Shows a claimable gift once per app open; renders nothing otherwise. */}
-        <GiftBridge />
-        {/* Same posture for this month's EIKON Box: Pro members only, once per
-            app open, silent for everyone else. */}
+        {/* This month's EIKON Box: Pro members only, once per app open, silent
+            for everyone else. (A gift's box is in RootFrame: the apps open on
+            Today, outside this group.) */}
         <EikonBoxBridge />
         {/* UpdateBridge is NOT here, for the same reason as PrayerSyncBridge:
             the native app cold-starts onto Today, which is app/page.tsx and

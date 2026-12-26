@@ -3,10 +3,12 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import manifest from "@/data/library/new.json";
 import { ENTRIES } from "@/lib/whatsNew/entries";
 import { RELEASE_HIGHLIGHTS } from "@/lib/whatsNew/highlights";
 import { RELEASE_EMAIL } from "@/lib/whatsNew/releaseEmail";
 import { releaseName } from "@/lib/whatsNew/releaseName";
+import { OPENS_AT } from "@/lib/whatsNew/opens";
 import { CURRENT_VERSION } from "@/lib/whatsNew/version";
 import {
   checkLive,
@@ -79,7 +81,11 @@ describe("what live asks, read from the branch", () => {
   it("looks for the kind of the current note and the name the page draws", () => {
     const note = ENTRIES.find((e) => e.version === CURRENT_VERSION);
     expect(note, `no ${CURRENT_VERSION} note in data/changelog/entries.json`).toBeDefined();
-    expect(plan.kind).toBe(note!.kind);
+    // This version's from its day; until then the site rightly tells of the one before it (lib/whatsNew/opens.ts).
+    expect(planFromBranch(ROOT, OPENS_AT).kind).toBe(note!.kind);
+    const eve = planFromBranch(ROOT, OPENS_AT - 1);
+    expect([eve.version, eve.told]).toEqual([CURRENT_VERSION, manifest.since.version]);
+    expect(eve.kind).toBe(ENTRIES.find((e) => e.version === manifest.since.version)!.kind);
     expect(plan.name).toBe(releaseName(CURRENT_VERSION, ENTRIES));
   });
 

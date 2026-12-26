@@ -23,3 +23,14 @@ export function readerTypeOf(level: Level | null, background: Background | null)
   if (background && background !== "orthodox" && background !== "prefer-not") return "new";
   return "orthodox";
 }
+
+/**
+ * Whether the reader has said they are Orthodox: Practicing, whose own line is "Baptized Orthodox, whether
+ * a convert or from the cradle", or Orthodox with nothing said after it. Someone preparing to be received
+ * is still learning. Narrower than the type above, which also holds a reader who has said nothing: Discover
+ * leaves its lines out for those who know the words, never for a stranger (his word, 2026-12-24: "remove
+ * the text for orthodox christians since they already know it").
+ */
+export function saidOrthodox(level: Level | null, background: Background | null): boolean {
+  return level === "practicing" || (level === null && background === "orthodox");
+}

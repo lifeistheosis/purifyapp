@@ -142,7 +142,7 @@ export function InboxList({
                 <span className="flex items-baseline gap-2">
                   <span className={cn("min-w-0 truncate font-sans text-[15px] text-paper", row.unread ? "font-bold" : "font-semibold")}>
                     {row.name}
-                    {row.support ? <span className="text-[12.5px] font-medium text-paper/50"> · {t("shop.inboxSupport")}</span> : null}
+                    {row.support ? <span className="text-[13px] font-medium text-paper/50"> · {t("shop.inboxSupport")}</span> : null}
                   </span>
                   <span
                     className={cn(
@@ -161,7 +161,7 @@ export function InboxList({
                   <span
                     className={cn(
                       "mt-0.5 block font-sans leading-[1.4]",
-                      compact ? "truncate text-[12.5px]" : "line-clamp-2 text-[13.5px]",
+                      compact ? "truncate text-[13px]" : "line-clamp-2 text-[13.5px]",
                       row.unread ? "text-paper/80" : "text-paper/50",
                     )}
                   >

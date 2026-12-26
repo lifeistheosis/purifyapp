@@ -221,6 +221,21 @@ export async function getStore(slug: string): Promise<ShopStore | null> {
   }
 }
 
+/**
+ * Whether the catalog can be read at this moment. A page that finds no piece and no store asks this before it answers
+ * "not found" for real (his note 39): getStore and getProduct say null for a thing that is not there and for a database
+ * that did not answer, and the second is no reason to tell a search engine that a piece is gone.
+ */
+export async function catalogAnswers(): Promise<boolean> {
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.from("shop_stores").select("slug").limit(1);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
 export type ListProductsOptions = {
   category?: ShopCategory;
   inventory?: ShopInventoryStatus;

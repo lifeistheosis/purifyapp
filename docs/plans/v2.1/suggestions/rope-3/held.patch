@@ -1,0 +1,232 @@
+diff --git a/app/(app)/prayers/rope-whole/page.tsx b/app/(app)/prayers/rope-whole/page.tsx
+new file mode 100644
+index 00000000..16d680eb
+--- /dev/null
++++ b/app/(app)/prayers/rope-whole/page.tsx
+@@ -0,0 +1,13 @@
++import { MobileTopBar } from "@/components/nav/MobileTopBar";
++import { RopeMock } from "@/components/prayers/RopeMock";
++
++export const metadata = { title: "Prayer rope" };
++
++export default function RopeWholePage() {
++  return (
++    <>
++      <MobileTopBar title="Prayer rope" back backFallback="/prayers" />
++      <RopeMock variant="whole" />
++    </>
++  );
++}
+diff --git a/app/(app)/prayers/rope/page.tsx b/app/(app)/prayers/rope/page.tsx
+new file mode 100644
+index 00000000..8e7dc9a8
+--- /dev/null
++++ b/app/(app)/prayers/rope/page.tsx
+@@ -0,0 +1,13 @@
++import { MobileTopBar } from "@/components/nav/MobileTopBar";
++import { RopeMock } from "@/components/prayers/RopeMock";
++
++export const metadata = { title: "Prayer rope" };
++
++export default function RopePage() {
++  return (
++    <>
++      <MobileTopBar title="Prayer rope" back backFallback="/prayers" />
++      <RopeMock variant="arc" />
++    </>
++  );
++}
+diff --git a/components/prayers/RopeMock.tsx b/components/prayers/RopeMock.tsx
+new file mode 100644
+index 00000000..d30f6f04
+--- /dev/null
++++ b/components/prayers/RopeMock.tsx
+@@ -0,0 +1,188 @@
++"use client";
++
++// MOCK (Suggestions, the prayer rope, two variants for his yes). Drawn from the app's own parts:
++// the bar (MobileTopBar on the page), the prayer in the reader's serif, Pray with (PrayWith), the
++// house Sheet for "Your rope", icons from components/ui/icons. Strings are English here; new keys at the build.
++import { useEffect, useMemo, useState } from "react";
++
++import { PrayWith } from "@/components/player/PrayWith";
++import { Sheet } from "@/components/ui/Sheet";
++import { Sliders } from "@/components/ui/icons/Sliders";
++import { cn } from "@/lib/cn";
++
++const LINES = {
++  jesus: { label: "The Jesus Prayer", words: "Lord Jesus Christ, Son of God, have mercy on me, a sinner." },
++  theotokos: { label: "To the Theotokos", words: "Most Holy Theotokos, save us." },
++  trisagion: { label: "The Trisagion", words: "Holy God, Holy Mighty, Holy Immortal, have mercy on us." },
++} as const;
++type Line = keyof typeof LINES;
++const COLOURS = { black: "Black wool", red: "Red", blue: "Blue" } as const;
++type Colour = keyof typeof COLOURS;
++const KNOT_TONE: Record<Colour, string> = {
++  black: "var(--color-paper)",
++  red: "#c0504a",
++  blue: "#6f8fbf",
++};
++
++export function RopeMock({ variant }: { variant: "arc" | "whole" }) {
++  const [knots, setKnots] = useState<33 | 50 | 100>(33);
++  const [line, setLine] = useState<Line>("jesus");
++  const [colour, setColour] = useState<Colour>("black");
++  const [count, setCount] = useState(0);
++  const [open, setOpen] = useState(false);
++  useEffect(() => {
++    const n = Number(new URLSearchParams(window.location.search).get("n") ?? "0");
++    // eslint-disable-next-line react-hooks/set-state-in-effect -- the drawing's starting knot
++    if (n > 0) setCount(n);
++  }, []);
++  const at = count % knots;
++  const tone = KNOT_TONE[colour];
++
++  return (
++    <section className="relative min-h-[calc(100svh-3rem)] bg-night px-5 pb-10 pt-6">
++      {/* The whole field is the rope: a tap anywhere on it is the next knot. */}
++      <button
++        type="button"
++        aria-label={`Next knot, ${at} of ${knots}`}
++        onClick={() => setCount((c) => c + 1)}
++        className="absolute inset-0 z-0 cursor-pointer"
++      />
++      {variant === "arc" ? <ArcRope knots={knots} at={at} tone={tone} /> : null}
++
++      <div className={cn("pointer-events-none relative z-[1] flex flex-col", variant === "arc" ? "pe-20" : "items-center text-center")}>
++        {variant === "whole" ? <WholeRope knots={knots} at={at} tone={tone} /> : null}
++        <p className={cn("font-sans text-caption font-semibold text-paper/60", variant === "whole" ? "mt-8" : "mt-10")}>{LINES[line].label}</p>
++        <p className="mt-3 max-w-[30ch] font-serif text-title-sm leading-[1.45] text-paper">{LINES[line].words}</p>
++        {variant === "arc" ? (
++          <p className="mt-10 font-sans text-paper">
++            <span className="text-[64px] font-semibold leading-none tabular-nums">{at}</span>
++            <span className="ms-2 text-ui text-paper/60">of {knots}</span>
++          </p>
++        ) : null}
++        <p className="mt-6 font-sans text-caption text-paper/60">Tap anywhere for the next knot</p>
++      </div>
++
++      <div className={cn("relative z-[1] mt-12 flex flex-col gap-4", variant === "arc" ? "items-start pe-24" : "items-center")}>
++        <PrayWith className={variant === "arc" ? "flex-wrap" : "justify-center"} />
++        <button type="button" onClick={() => setOpen(true)} className="tap-press inline-flex min-h-11 items-center gap-2 px-3 font-sans text-detail font-semibold text-paper/80">
++          <Sliders size={16} />
++          Your rope
++        </button>
++      </div>
++
++      <Sheet open={open} onClose={() => setOpen(false)} title="Your rope">
++        <Choice legend="Knots" value={String(knots)} options={[["33", "33"], ["50", "50"], ["100", "100"]]} onPick={(v) => setKnots(Number(v) as 33 | 50 | 100)} />
++        <Choice legend="The prayer" value={line} options={Object.entries(LINES).map(([k, v]) => [k, v.label])} onPick={(v) => setLine(v as Line)} />
++      </Sheet>
++    </section>
++  );
++}
++
++function Choice({ legend, value, options, onPick }: { legend: string; value: string; options: [string, string][]; onPick: (v: string) => void }) {
++  return (
++    <fieldset className="mb-5">
++      <legend className="mb-2 font-sans text-caption font-semibold text-paper/60">{legend}</legend>
++      <div className="flex flex-wrap gap-2">
++        {options.map(([k, label]) => (
++          <button
++            key={k}
++            type="button"
++            aria-pressed={value === k}
++            onClick={() => onPick(k)}
++            className={cn("tap-press min-h-11 rounded-pill px-4 font-sans text-detail font-semibold", value === k ? "bg-paper text-night" : "bg-paper/[0.07] text-paper/85")}
++          >
++            {label}
++          </button>
++        ))}
++      </div>
++    </fieldset>
++  );
++}
++
++/** The knots of the shop's own Greek 33-knot rope, traced from its photo (1200 by 1200 px). */
++const KNOTS: [number, number][] = [[547.0, 719.5], [534.4, 678.0], [523.5, 636.7], [503.7, 599.4], [488.3, 559.6], [470.9, 519.8], [458.0, 480.0], [450.5, 437.7], [438.8, 398.6], [436.8, 358.3], [441.9, 316.8], [453.7, 277.3], [469.2, 239.3], [489.9, 202.5], [517.5, 170.5], [558.6, 154.0], [602.9, 150.1], [647.1, 155.7], [686.4, 175.5], [712.8, 208.6], [741.5, 240.3], [758.4, 279.2], [763.0, 321.3], [769.5, 361.8], [761.1, 404.8], [752.3, 445.9], [743.7, 486.4], [734.5, 527.9], [718.9, 567.1], [700.7, 605.5], [680.8, 643.2], [661.7, 681.9], [639.5, 719.9]];
++// Made for the drawing from the shop photo (rope-2/assets): the rope brightened to read on the dark ground.
++// The rope is ours, drawn: each knot the true shape of a komboskini knot (a rounded knot of wool
++// with the strand crossing over it), its three wooden beads and its knotted cross, at the places
++// traced from the shop's own photo of its Greek 33-knot rope. No photo is shown.
++const BEADS: [number, number][] = [[441, 318], [765, 318], [595, 815]];
++const CROSS: [number, number][] = [[595, 872], [595, 925], [595, 978], [595, 1031], [542, 925], [648, 925]];
++
++function angleAt(i: number): number {
++  const a = KNOTS[Math.max(0, i - 1)];
++  const b = KNOTS[Math.min(KNOTS.length - 1, i + 1)];
++  return (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
++}
++
++/** One knot: the wool's body, and the strand crossing over it twice, as the knot is tied. */
++function Knot({ x, y, angle, state }: { x: number; y: number; angle: number; state: "done" | "now" | "ahead" }) {
++  const body = state === "ahead" ? "color-mix(in srgb, var(--color-paper) 16%, var(--color-night))" : "var(--color-paper)";
++  const weave = state === "ahead" ? "color-mix(in srgb, var(--color-paper) 30%, var(--color-night))" : "var(--color-night)";
++  return (
++    <g transform={`translate(${x} ${y}) rotate(${angle})`}>
++      {/* The knot's wool, a little fuller than the cord, and its shade underneath. */}
++      <ellipse cx={0} cy={0} rx={24} ry={21} fill={body} />
++      <path d="M -22 7 C -12 19, 12 19, 22 7" fill="none" stroke={weave} strokeWidth={4} strokeLinecap="round" opacity={state === "ahead" ? 0.5 : 0.28} />
++      {/* The strand wound round it three times, as the knot is tied. */}
++      <path d="M -17 -12 C -9 -3, -9 9, -15 15 M -5 -19 C 4 -8, 4 8, -3 19 M 8 -17 C 16 -7, 16 6, 10 16" fill="none" stroke={weave} strokeWidth={2.6} strokeLinecap="round" opacity={state === "ahead" ? 0.9 : 0.42} />
++    </g>
++  );
++}
++
++function DrawnRope({ at, view, tassel = false }: { at: number; view: string; tassel?: boolean }) {
++  const now = KNOTS[Math.min(at, 32)];
++  const cord = KNOTS.map(([x, y], i) => `${i ? "L" : "M"} ${x} ${y}`).join(" ");
++  return (
++    <svg aria-hidden viewBox={view} preserveAspectRatio="xMidYMid meet" className="h-full w-full" data-mock-allow="palette" data-mock-why="the rope's wooden beads, their own colour on every palette, as an icon's are">
++      <defs>
++        <radialGradient id="rope-pool">
++          <stop offset="0" stopColor="var(--color-paper)" stopOpacity="0.2" />
++          <stop offset="1" stopColor="var(--color-paper)" stopOpacity="0" />
++        </radialGradient>
++      </defs>
++      <circle cx={now[0]} cy={now[1]} r={110} fill="url(#rope-pool)" />
++      {/* The cord under the knots, closing the loop through the bead at its foot. */}
++      <path d={`${cord} L ${BEADS[2][0]} ${BEADS[2][1]} Z`} fill="none" stroke="var(--color-paper)" strokeOpacity={0.14} strokeWidth={6} strokeLinejoin="round" />
++      {KNOTS.map(([x, y], i) => (
++        <Knot key={i} x={x} y={y} angle={angleAt(i)} state={i < at ? "done" : i === at ? "now" : "ahead"} />
++      ))}
++      {BEADS.map(([x, y], i) => (
++        <g key={i}>
++          <circle cx={x} cy={y} r={24} fill="#8a4a2b" />
++          <circle cx={x - 7} cy={y - 8} r={8} fill="#b8754c" opacity={0.7} />
++        </g>
++      ))}
++      {CROSS.map(([x, y], i) => (
++        <Knot key={`c${i}`} x={x} y={y} angle={i >= 4 ? 0 : 90} state={at >= 33 ? "done" : "ahead"} />
++      ))}
++      {tassel ? (
++        <path d="M 585 1055 L 605 1055 L 640 1190 L 550 1190 Z" fill="color-mix(in srgb, var(--color-paper) 16%, var(--color-night))" />
++      ) : null}
++    </svg>
++  );
++}
++
++/** Variant 1: the rope down the side: the strand in hand runs down the right edge, the knot at the middle. */
++function ArcRope({ at }: { knots: number; at: number; tone: string }) {
++  const [x, y] = KNOTS[Math.min(at, 32)];
++  const w = 520;
++  const h = w * (844 / 390);
++  return (
++    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[844px] overflow-hidden">
++      <DrawnRope at={at} view={`${x - w * 0.84} ${y - h * 0.42} ${w} ${h}`} />
++    </div>
++  );
++}
++
++/** Variant 2: the whole rope, the count in its loop. */
++function WholeRope({ knots, at }: { knots: number; at: number; tone: string }) {
++  return (
++    <div className="relative mt-2 h-[380px] w-[300px]">
++      <DrawnRope at={at} tassel view="330 90 540 1110" />
++      <p className="pointer-events-none absolute inset-x-0 top-[118px] font-sans text-paper">
++        <span className="block text-[48px] font-semibold leading-none tabular-nums">{at}</span>
++        <span className="mt-1 block text-detail text-paper/70">of {knots}</span>
++      </p>
++    </div>
++  );
++}

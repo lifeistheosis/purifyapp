@@ -12,17 +12,16 @@ import { Lampada } from "@/components/ui/icons/Lampada";
  * the reading place, as every prayer before it is counted
  * (./usePassedSteps.ts). There is no Amen button to press. When the rule
  * becomes complete during the visit, the end answers once (`moment`): the
- * click in the hand the completion already gives, the lampada's soft pool of
- * the palette's own light growing to rest as its line brightens, "Glory to
- * God. The rule is complete for today." settling in. Nothing
- * moves after it, nothing loops, the pool does not breathe: no rays, no
- * sparkle, no burst (CLAUDE.md). A rule already complete when the page opens
- * shows the same end at rest, with no moment: it was said once. With motion
- * off it is all simply there (globals.css, "The end of a rule").
+ * click in the hand the completion already gives, the candle drawn in from
+ * the line it stands on, "Glory to God. The rule is complete for today."
+ * settling in. Nothing moves after it, nothing loops, and nothing stands
+ * behind it (.claude/rules/design.md, "No spotlight, no glow"). A rule
+ * already complete when the page opens shows the same end at rest, with no
+ * moment: it was said once. With motion off it is all simply there
+ * (globals.css, "A finish, the same at every end").
  *
  * The end keeps its height from the first paint, so nothing under it moves
- * when its words come; on Light and on a look there is no pool (paper cannot
- * glow, and a look's picture is its sign), the lampada's line alone.
+ * when its words come.
  *
  * Reset is not here since 2.1 (the fifty, 7, his yes of 2026-12-14): under
  * the closing line, where a thumb rests after the last prayer, one stray tap
@@ -51,7 +50,6 @@ export function RuleEnd({
       {complete ? (
         <>
           <div aria-hidden className="rule-complete-lamp">
-            <div className="rule-complete-pool" />
             <Lampada size={32} />
           </div>
           <p role="status" data-rule-complete-words="" className="font-serif text-body italic leading-[1.6] text-paper/80">

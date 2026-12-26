@@ -1,14 +1,128 @@
 {
   "version": "2.1",
-  "kind": "",
-  "date": "",
-  "title": "",
-  "blurb": "",
+  "kind": "Your Church, and the readings for every day",
+  "date": "2027-01-01",
+  "title": "Your Church, and the readings for every day",
+  "blurb": "Purify 2.1 knows your Church. Choose it in Settings from twenty-four, and every day's Epistle and Gospel follow the order your Church reads, on the New calendar or the Old, for any year. The Calendar is redrawn and quick to move through, there is a prayer rope to pray with, thirty saints join the Lives, and the prayers can be prayed in modern English.",
   "items": [
-    "A plain line.",
+    {
+      "title": "Your Church",
+      "text": "The day's readings, as your Church reads them.",
+      "href": "/settings/calendar",
+      "say": [
+        "settings.church",
+        "settings.churchHint"
+      ]
+    },
+    {
+      "title": "Prayer rope",
+      "text": "A knot for every Jesus Prayer.",
+      "href": "/prayers/prayer-rope",
+      "say": [
+        "prayers.rope.title",
+        "whatsnew.v21.rope"
+      ]
+    },
+    {
+      "title": "Modern English",
+      "text": "In every prayer, the Hours and the Akathist, if you choose it.",
+      "href": "/settings/prayers",
+      "say": [
+        "whatsnew.v21.english",
+        "whatsnew.v21.englishLine"
+      ]
+    },
+    {
+      "category": "saints",
+      "title": "Saints",
+      "text": "30 new",
+      "href": "/saints",
+      "say": [
+        "discover.tile.saints"
+      ]
+    },
+    {
+      "category": "library",
+      "title": "Reading",
+      "text": "11 new",
+      "href": "/reading",
+      "say": [
+        "discover.tile.reading"
+      ]
+    },
+    {
+      "category": "library",
+      "title": "Justinian Builds Hagia Sophia",
+      "text": "Orthodox History",
+      "href": "/history/building-of-hagia-sophia"
+    },
+    {
+      "category": "library",
+      "title": "St Nino and the Conversion of Georgia",
+      "text": "Orthodox History",
+      "href": "/history/conversion-of-georgia"
+    },
+    {
+      "category": "library",
+      "title": "The canon of Scripture",
+      "text": "Theology",
+      "href": "/theology/the-canon-of-scripture"
+    },
+    {
+      "category": "library",
+      "text": "Pages open sooner, and each arrives whole."
+    },
+    {
+      "category": "library",
+      "text": "The Calendar is redrawn, and quick from day to day."
+    },
+    {
+      "category": "library",
+      "text": "The bell is one list by day; pick what reaches your phone."
+    },
+    {
+      "category": "library",
+      "text": "Discover has a picture for every section, in your order."
+    },
+    {
+      "category": "library",
+      "text": "Search finds a saint by any name they are known by."
+    },
+    {
+      "category": "library",
+      "text": "Chants stand in shelves, and the player is one bar."
+    },
+    {
+      "category": "library",
+      "text": "Beside the Old Testament stands its Greek, or its Hebrew."
+    },
+    {
+      "category": "library",
+      "text": "Find a parish has an invitation to send a friend."
+    },
+    {
+      "category": "shop",
+      "text": "The store is easier to read."
+    },
+    {
+      "category": "perks",
+      "text": "With Purify Plus, the prayer rope can be seen up close."
+    },
     {
       "category": "fixes",
-      "text": "A line filed under a category."
+      "text": "Cheesefare Week keeps from meat alone."
+    },
+    {
+      "category": "fixes",
+      "text": "The fast's marks are clearer: strict, wine and oil, fish."
+    },
+    {
+      "category": "fixes",
+      "text": "After the Trisagion: \"Holy One, visit and heal\"."
+    },
+    {
+      "category": "fixes",
+      "text": "The prayers before Communion read as their book prints them."
     }
   ]
 }

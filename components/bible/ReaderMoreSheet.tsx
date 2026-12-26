@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Sheet } from "@/components/ui/Sheet";
-import { getBook } from "@/lib/bible/books";
 import { useInterlinear } from "@/lib/bible/interlinear";
 import { warmInterlinear } from "@/lib/bible/warmInterlinear";
 import { useBookmarks } from "@/lib/bookmarks";
@@ -13,7 +12,6 @@ import { isNativeClient } from "@/lib/platform/native";
 import { softTick } from "@/lib/ui/softTick";
 
 import { BibleSearch } from "./BibleSearch";
-import { MobileChapterStrip } from "./MobileChapterStrip";
 import { ToggleRow } from "./ReaderSettingsMenu";
 import { TranslationList, useTranslationChoice } from "./TranslationList";
 
@@ -28,7 +26,6 @@ import { TranslationList, useTranslationChoice } from "./TranslationList";
  *    opening the same sheet Aa opened, which this sheet makes way for,
  *  - the search: the app's one search (BibleSearch), opened on the Bible,
  *    where Everything is one door away for a reader who wants all of Purify,
- *  - the book's chapters, the slim strip with the one being read lit,
  *  - the translation, opening its own sheet as its pill did (this sheet goes
  *    first, so one sheet never opens over another),
  *  - the Greek beside the English, where it is offered,
@@ -37,7 +34,11 @@ import { TranslationList, useTranslationChoice } from "./TranslationList";
  * Until build 87 it also held "Search Purify" at its foot, the same screen
  * opened on Everything, and a Book row, which the chapter's title has done
  * since r3-20 A (it opens the books sheet). Two searches for one job and a
- * row for the title's: the owner's note 82 of build 86.
+ * row for the title's: the owner's note 82 of build 86. Until 2.1 it held the
+ * book's chapters too, a slim strip with the one being read lit: the title
+ * opens the same chapters as a grid, and the pill turns them one by one, so
+ * the strip was a third way to do one thing (the fifty, 21, his yes of
+ * 2026-12-14).
  *
  * The way back is the round button opposite; the pill at the foot turns the
  * chapter and holds Listen. lib/bible/__tests__/readerScreen.test.ts holds
@@ -81,7 +82,6 @@ export function ReaderMoreSheet({
   }, [open, showInterlinear, greek, book, chapter, webGreek]);
   const bookmarks = useBookmarks();
   const saved = bookmarks.isBookmarked({ kind: "bible-chapter", book, chapter });
-  const bibleBook = getBook(book);
   const name = t(`bible.books.${book}`);
 
   /** This sheet goes, then the translations open. */
@@ -110,14 +110,6 @@ export function ReaderMoreSheet({
           <SheetRow label={t("bible.readerSettings")} icon={<AaMark />} onClick={onSettings} />
           {/* The one search, on the Bible first (note 82). */}
           <BibleSearch layer onNavigate={onClose} />
-          {bibleBook ? (
-            // The strip runs to the sheet's edges as it ran to the screen's:
-            // its row reaches past its box by the page's gutter, which is a
-            // little more than the sheet's.
-            <div className="mx-1">
-              <MobileChapterStrip book={bibleBook} current={chapter} onPick={onClose} />
-            </div>
-          ) : null}
           <div className="space-y-2.5">
             <SheetRow label={t("bible.translationLabel")} value={label} onClick={openTranslations} />
             {showInterlinear ? (

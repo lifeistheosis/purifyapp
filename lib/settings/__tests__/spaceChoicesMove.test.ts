@@ -56,6 +56,6 @@ describe("Your space: a choice that changes its row's height", () => {
   it("the row lends its box to what grows it", () => {
     const panel = code("components/settings/LitPanel.tsx");
     expect(panel).toMatch(/rowRef\?: Ref<HTMLDivElement>;/);
-    expect(panel).toContain('<div ref={rowRef} className="set-row">');
+    expect(panel).toContain('<div ref={rowRef} data-tour={tour} className="set-row">');
   });
 });

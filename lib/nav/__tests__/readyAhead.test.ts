@@ -7,7 +7,10 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { READY_AHEAD_PAGES, namedInPayload, readyPages, type ReadyAheadEnv } from "../readyAhead";
+import { ART, DOOR_ART } from "@/lib/art/art";
+import { sectionMedia } from "@/lib/media/sections";
+
+import { READY_AHEAD_PAGES, READY_PICTURES, RESUME_MS, namedInPayload, readyPages, readyPictures, type ReadyAheadEnv } from "../readyAhead";
 
 const ROOT = path.resolve(__dirname, "../../..");
 const read = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n");
@@ -50,6 +53,10 @@ function fakeEnv(bundle: Record<string, string>, opts: { stopAfter?: number } = 
     },
     run: (module) => {
       log.push(`run ${module}`);
+    },
+    picture: async (address) => {
+      log.push(`picture ${address}`);
+      if (address.includes("gone")) throw new Error("no such picture");
     },
     idle: async () => {
       steps += 1;
@@ -152,6 +159,57 @@ describe("the pages and the places that start it", () => {
     expect(shell).toMatch(/isOnboarded\(\)\) startReadyAhead\(\)/);
     expect(shell).toMatch(/"load"/);
     expect(read("components/layout/RootFrame.tsx")).toMatch(/<ReadyAhead \/>/);
+  });
+
+  it("the pictures are ready before any page's code, each once, and one that fails is left to the page", async () => {
+    const all = Object.values(READY_PICTURES).flat();
+    const { env, log } = fakeEnv({});
+    const done = new Set<string>();
+    expect(await readyPictures(done, { ...env, picture: async (a) => { await env.picture(a === all[0] ? `${a}?gone` : a!); } })).toBe(true);
+    expect(log).toEqual([`picture ${all[0]}?gone`, ...all.slice(1).map((a) => `picture ${a}`)]);
+    // A run that goes on reads none of them twice, and a tap stops it.
+    expect(await readyPictures(done, env)).toBe(true);
+    expect(log).toHaveLength(all.length);
+    expect(await readyPictures(new Set(), { ...env, going: () => false })).toBe(false);
+    expect(source).toMatch(/readyPictures\(drawn, env\)\.then\(\(on\) => on && readyPages\(READY_AHEAD_PAGES, ready, env\)\)/);
+  });
+
+  it("the pictures are the ones the pages draw: the registries' own addresses, and files the app carries", () => {
+    expect(READY_PICTURES["/prayers/"]?.[0]).toBe(sectionMedia("prayers")?.src);
+    expect(READY_PICTURES["/account/"]).toEqual([sectionMedia("you")?.src]);
+    // Discover's, the ten on a phone's first screen, in the order the doors stand in.
+    const doors = [...read("components/mobile/DiscoverMobile.tsx").matchAll(/href: "(\/[a-z]+)"/g)].map((m) => m[1]);
+    expect(READY_PICTURES["/discover/"]).toEqual(doors.slice(0, 10).map((href) => ART[DOOR_ART[href]].avif));
+    expect(read("components/discover/DoorTiles.tsx")).toMatch(/loading=\{i < 10 \? "eager" : "lazy"\}\s*decoding=\{i < 10 \? "sync" : "async"\}/);
+    expect(read("components/mobile/PrayersMobile.tsx")).toContain(`const ROPE_ART = "${READY_PICTURES["/prayers/"]?.[1]}";`);
+    for (const address of Object.values(READY_PICTURES).flat()) expect(fs.existsSync(path.join(process.cwd(), "public", address!)), address).toBe(true);
+    // The rope's tile is drawn 167px wide: its own small picture, not the 1539px one of the rope's screen.
+    expect(fs.statSync(path.join(process.cwd(), "public/art/rope/black-wool/arc/lit-tile.webp")).size).toBeLessThan(60_000);
+  });
+
+  it("goes on by itself once a reader who tapped has been still: until 2.1 the first tap ended it for the visit", () => {
+    expect(RESUME_MS).toBeGreaterThanOrEqual(1000);
+    expect(RESUME_MS).toBeLessThanOrEqual(2000);
+    expect(source).toMatch(/if \(stopped && ready\.size < READY_AHEAD_PAGES\.length\) goOnWhenStill\(\);/);
+    expect(source).toMatch(/const TOUCHED = \["pointerdown", "pointermove", "keydown", "scroll"\] as const;/);
+    expect(source).toMatch(/else startReadyAhead\(\);\s*\}, RESUME_MS\);/);
+    // A tap that comes before it has begun only puts it off too.
+    expect(read("components/nav/ReadyAhead.tsx")).toMatch(/const dropped = \(\) => \{\s*document\.removeEventListener\("pointerdown", dropped, true\);\s*window\.clearTimeout\(timer\);\s*if \(isOnboarded\(\)\) goOnWhenStill\(\);\s*\};/);
+  });
+
+  it("a page's code is loaded once: every script element is marked as React looks for it", () => {
+    // React's own words for a script it may already have: script[async][src="..."] (react-dom, getScriptSelectorFromKey).
+    const dom = fs.readFileSync(path.join(process.cwd(), "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js"), "utf8");
+    expect(dom).toContain('"script[async]"');
+    expect(source).toMatch(/el\.async = true;\s*el\.src = file;/);
+    const build = read("scripts/native-build.mjs");
+    expect(build).toContain('markLoadedChunks(path.join(ROOT, "out"));');
+    // The step itself, on the loader as this Next writes it.
+    const step = /was\.replace\((\/.+\/g), \(_, el\) => \{/.exec(build)?.[1] ?? "";
+    const loader = 'let n=document.createElement("script");n.crossOrigin=null,n.src=t';
+    const re = new RegExp(step.slice(1, -2), "g");
+    expect(loader.replace(re, (_, el) => `${el}=document.createElement("script");${el}.async=!0,${el}.crossOrigin=`)).toBe('let n=document.createElement("script");n.async=!0,n.crossOrigin=null,n.src=t');
+    expect(build).toMatch(/if \(!marked\) throw new Error/);
   });
 
   it("is stopped by a tap, a key or the background", () => {

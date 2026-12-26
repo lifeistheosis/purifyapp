@@ -7,6 +7,7 @@ import { HeroChristIcon } from "@/components/marketing/HeroChristIcon";
 import { WhatsNewChip } from "@/components/marketing/WhatsNewChip";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { latestPatch } from "@/lib/changelog";
+import { toldVersion } from "@/lib/whatsNew/opens";
 import { MadeOfStrip } from "@/components/marketing/MadeOfStrip";
 import { AppsSection } from "@/components/marketing/AppsSection";
 import { PhoneHome } from "@/components/marketing/phoneHome/PhoneHome";
@@ -26,6 +27,7 @@ import { OPEN_AT_FIRST_PAINT } from "@/lib/platform/launchFrame";
 import { getStoreProof } from "@/lib/marketing/storeRatingsLive";
 import { shownCite } from "@/lib/citations/shown";
 import { FRONT_VERSE, FRONT_VERSE_CITE } from "@/lib/marketing/frontVerse";
+import { appJsonLd } from "@/lib/seo/jsonld";
 
 // Single source of truth for the saints corpus size: derive it from the
 // data so the home copy can never drift from what /saints actually renders.
@@ -239,6 +241,8 @@ export default async function Home() {
      (app/globals.css, [data-no-room]; his word of 2026-12-06, "the front page on web should have no
      artifacts on the bottom from the theme"). The apps' Today, above, keeps its own. */}
  <span hidden data-no-room="" />
+ {/* Purify is an app, said where a search engine reads it (his note 39). */}
+ {!IS_STATIC_EXPORT && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appJsonLd(t(m, "home.heroSubtitle"))) }} />}
  {/* The website's one bar, the same on every page (his word, 2026-12-02; components/nav/AppNav.tsx). */}
  <AppNav />
  <main className="flex-1">
@@ -280,14 +284,19 @@ export default async function Home() {
  <div className="text-paper max-w-[620px]">
  {/* The release chip is for returning readers. */}
  <div className="hidden md:block">
- <WhatsNewChip isDe={isDe} tagline={latestPatch()?.title ?? "What's new"} />
+ <WhatsNewChip version={toldVersion()} tagline={latestPatch()?.title ?? "What's new"} />
  </div>
- <h1
- style={{ animationDelay: "240ms" }}
- className="hero-copy-in font-sans text-heading md:text-display-sm lg:text-display font-bold leading-[1.05] tracking-[-0.025em]"
+ {/* The page's one <h1> is the phone's (PhoneHero), the page a search engine reads: this document holds both, and
+     the same heading stood in it twice (his note 39). Here it is a heading to a screen reader, and looks as it did. */}
+ <div
+ role="heading"
+ aria-level={1}
+ data-hero-heading=""
+ style={{ animationDelay: "240ms", fontFamily: "var(--font-heading)" }}
+ className="hero-copy-in text-heading md:text-display-sm lg:text-display font-bold leading-[1.05] tracking-[-0.025em]"
  >
  {t(m, "home.heroH1")}
- </h1>
+ </div>
  <p
  style={{ animationDelay: "340ms" }}
  className="hero-copy-in font-sans text-ui md:text-ui text-paper/85 mt-6 max-w-[520px]"

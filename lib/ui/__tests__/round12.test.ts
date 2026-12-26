@@ -83,8 +83,10 @@ describe("6. The prayer book as a plain list", () => {
 
   it("each prayer its name, and its minutes a quiet figure at the row's end, with no dotted leader", () => {
     const book = read("components/prayers/PrayerBookContents.tsx");
+    // Its name, and nothing over it.
     expect(book).toContain('<span className="min-w-0 flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>');
-    expect(book).toContain('<span data-book-length="" className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">');
+    // A new prayer says New there until it is opened (2.1).
+    expect(book.replace(/\s+/g, " ")).toContain('<NewUntilOpened href={href} className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55"> {length ? <span data-book-length="">{length}</span> : null} </NewUntilOpened>');
     expect(book).not.toMatch(/book-leader|\bLeader\b/);
     expect(read("app/globals.css")).not.toContain(".book-leader");
   });
@@ -95,13 +97,14 @@ describe("8. What's new: this release, then one row", () => {
   const earlier = read("app/(app)/whats-new/earlier/page.tsx");
 
   it("What's new holds the release's story and its own notes, then Earlier updates as one row", () => {
-    expect(page).toContain("{entries[0] ? <ReleaseDetails entry={entries[0]} editable /> : null}");
+    // Drawn whole on the page from 2.1 (his word, 2026-12-25; lib/whatsNew/__tests__/noteForm.test.ts).
+    expect(page).toContain("{newest && board ? <ReleaseBoard board={board} pictures={rowPictures(newest.version, newest.items)} tour={<TakeTheTour />} /> : null}");
     expect(page).toMatch(/<Link\s+href="\/whats-new\/earlier"\s+data-earlier-updates=""/);
     expect(page).toContain('<T k="whatsnew.earlier" />');
     // No months, no Expand all, and no small post about Purify.
     expect(page).not.toMatch(/groupByYearMonth|<details|ChangelogControls|data-changelog|data-about-purify/);
     // Its date once, at the head: the release's box wears none.
-    expect(page).not.toMatch(/<ReleaseDetails entry=\{entries\[0\]\}[^/]*when=/);
+    expect(page).not.toMatch(/<ReleaseDetails entry=\{newest\}[^/]*when=/);
     // The New mark still goes on arrival.
     expect(page).toContain("<WhatsNewSeen />");
     expect(read("components/whats-new/ChangelogControls.tsx")).not.toContain("markWhatsNewSeen");
@@ -317,25 +320,22 @@ describe("5. Prayers in four parts", () => {
   });
 });
 
-describe("2. Discover on one screen", () => {
+describe("2. Discover's doors as tiles, and Arrange sections", () => {
+  // The tiles took their own pictures and the lines under them on 2026-12-24 (his word: "can you make this design
+  // the standard?"); lib/discover/__tests__/doorGrid.test.ts holds that. This holds what round 12 brought and stays.
   const discover = read("components/mobile/DiscoverMobile.tsx");
   const library = read("components/discover/DiscoverLibrary.tsx");
   const tiles = read("components/discover/DoorTiles.tsx");
 
-  it("draws the library's doors as tiles, and the two doors for a newcomer as quiet rows under them", () => {
-    expect(discover).toContain('const NEWCOMER = ["/start", "/parishes"];');
-    expect(discover).toContain("const library = entries.filter((e) => !NEWCOMER.includes(e.href));");
-    expect(discover).toMatch(/<DiscoverLibrary\s+tiles=\{library\.map/);
-    expect(discover).toMatch(/rows=\{\s*<IndexList className="mt-4" data-newcomer-rows="">/);
-    // Each row is a finger's height (44px), as a tap target needs.
-    expect(discover).toMatch(/<Link href=\{e\.href\} className="flex min-h-11 items-center/);
+  it("draws every door as a tile, the two for a newcomer among them, under the name its own screen gives it", () => {
+    expect(discover).not.toContain("NEWCOMER");
+    expect(discover).not.toContain("data-newcomer-rows");
     // The Community door wears the name the top bar and its own screen give it (his drawing, 2026-12-20).
     expect(discover).toMatch(/label: <T k="nav\.community" \/>,\s*href: "\/community"/);
   });
 
-  it("each tile is its picture and its name, two across, with no line under it", () => {
-    expect(tiles).toContain('<ul data-door-tiles="" className="grid grid-cols-2 gap-3">');
-    expect(tiles).toContain('className="dark-island relative block aspect-[16/9] overflow-hidden rounded-[16px] bg-night-deep"');
+  it("each tile is its picture and its name on the picture's dark foot, two across", () => {
+    expect(tiles).toContain('className="dark-island relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-night-deep"');
     // The picture as one masked layer, as a band's is: a shade laid over it showed a hair of the picture round the corners.
     expect(tiles).toContain('<span aria-hidden data-tile-picture="" className="tile-picture absolute inset-0 bg-night-soft">');
     expect(read("app/globals.css")).toMatch(/\.tile-picture \{\s*-webkit-mask-image: linear-gradient\(to top, rgb\(0 0 0 \/ 0\) 0%/);
@@ -344,10 +344,9 @@ describe("2. Discover on one screen", () => {
     expect(tiles).toMatch(/data-tile-name="" className="relative min-w-0 break-words hyphens-auto /);
     // Never an empty box while its picture comes: the tiny preview, blurred, under it.
     expect(tiles).toMatch(/door\.preview \? \(\s*<span aria-hidden className="absolute inset-0 scale-110 bg-cover bg-center blur-md"/);
-    expect(tiles).not.toMatch(/\bline\b\??:/);
     // In the reader's own order, laid before the first paint by the list's own script.
     expect(tiles).toMatch(/useSyncExternalStore\(subscribeOrder, \(\) => readOrder\(first\)\.join\("\\n"\), \(\) => firstKey\)/);
-    expect(read("lib/discover/doorOrder.ts")).toContain("[data-door-tiles]>[data-door=");
+    expect(read("lib/discover/doorOrder.ts")).toContain("[data-door-tiles]");
   });
 
   it("Arrange sections turns the tiles into today's list to move them, and Done back, in the house's motion", () => {
@@ -356,9 +355,17 @@ describe("2. Discover on one screen", () => {
     expect(library).toMatch(/data-arrange-open=""\s*onClick=\{\(\) => turn\(true\)\}/);
     expect(library).toContain('{t("common.done")}');
     expect(library).toContain('{t("discover.arrange")}');
-    // The list holds only the tiles' doors: the two rows always close the page, so a move there would change nothing.
-    expect(discover).toMatch(/doors=\{library\.map\(\(e, i\) => \(\{\s*id: e\.href,/);
-    // The computer's grid holds every door, so the script lays its order from all of them.
-    expect(discover).toContain("orderPrepaint(library.map((e) => e.href), entries.map((e) => e.href))");
+    // The list, the tiles and the computer's grid hold the same doors, so the script lays one order for the three.
+    expect(discover).toMatch(/doors=\{entries\.map\(\(e, i\) => \{/);
+    expect(discover).toContain("orderPrepaint(entries.map((e) => e.href))");
+  });
+
+  it("in Arrange sections the bands carry their names alone (his yes, 2026-12-24)", () => {
+    // The lines ran past two lines on a 360px phone in 20 languages; the list is for moving the sections.
+    const doors = discover.slice(discover.indexOf("doors={entries.map("), discover.indexOf("ui.throughThePrayersOfOur"));
+    expect(doors).toContain("<GalleryBand");
+    expect(doors).not.toMatch(/\bline=\{/);
+    // A band draws its line only when it is given one.
+    expect(read("components/ui/GalleryBand.tsx")).toMatch(/\{line != null \? \(\s*<span/);
   });
 });

@@ -38,6 +38,7 @@ const FORMS = [
   ["saints.web.openHisPage", "saints.web.openHerPage", "saints.web.openTheirPage"],
   ["saints.web.yearByYearHis", "saints.web.yearByYearHer", "saints.web.yearByYearTheir"],
   ["saints.web.undatedHis", "saints.web.undatedHer", "saints.web.undatedTheir"],
+  ["saints.readHisLife", "saints.readHerLife", "saints.readTheirLife"],
   ["desktop.presence.readHisLife", "desktop.presence.readHerLife", "desktop.presence.readTheirLife"],
   ["desktop.presence.readHisWords", "desktop.presence.readHerWords", "desktop.presence.readTheirWords"],
 ] as const;

@@ -1,0 +1,38 @@
+# Hand-over: Posts, 2026-12-26
+
+2.1's day, January 1, 2027: what is said on it, and the pictures that go with it. **Nothing was sent, posted or put live, and no video was made.** The board and the poster: `autoposter-shop.md`.
+
+## Done
+
+- **The story cards, changed at his word** (`99768d91`, `3e4a8eda`): six stills. The Sunday card is out, and modern English shows a prayer itself, the new words large, each old word small above the one that took its place. Each choice, and why: `docs/brand/kit/cards/2.1/README.md`. On his page again as `cards-2-1`; a yes there approves the look and posts nothing.
+- **The two cards that left** are whole in `docs/brand/kit/cards/2.1/kept/`. Their Vault entries are written and saved, and not on the board yet (below).
+- **From the chat before:** every word of the day (`docs/plans/v2.1/drop.json`; to read them, `drop.md`) and the release email (`lib/whatsNew/releaseEmail.ts`).
+
+## His answers of December 26
+
+- **The words and the email:** maybe. "wait till everything is done this will be one of the last steps before we send out the new builds". Nothing in them changes until the final build stands.
+- **The stores:** both, on January 1.
+
+## Open, in order
+
+| By | What | Whose |
+|---|---|---|
+| Dec 28 | **Does the invitation stay one of 2.1's six points?** He called it "not that important as a major highlight", of the cards. My pick: one of the smaller lines, in the note, the email and the stores. The note is inside the app, so it is settled before the build | The Overseer asks. Updates changes the note, Posts the rest |
+| Dec 28 | The two prayers. The note names them (`ea7e8c99`). After his yes, their line goes into `also`. After a no, "every prayer" changes in the points, the email, the English card, both stores, Community and the letter | Posts |
+| Dec 28 | When the two chants land: their line in the note, then in `also` and the App Store text, and "new chant" comes out of `never` | Posts |
+| Dec 29 | From the final build's export: the pictures again, then the cards, each looked at. The two commands: `docs/plans/v2.1/email-pictures/README.md`. The saints lose the word "New". The English card has no screen in it and stays | Posts |
+| Dec 29 | The words, the email and the cards before him once more, with that build's own pictures, as one of the last steps. The asks `words-2-1`, `email-2-1` and `cards-2-1` are written again that day | Posts |
+| After the build | `node scripts/drop.mjs cards <folder>`: small copies in the admin. It writes app code, so not before | Posts |
+| Jan 1 | He posts, in the order `node scripts/drop.mjs status` gives, `discord-appstore` among them. The cards' foot names iOS and Android only once Apple serves 2.1 (`foot` in `cards.json`, then draw them again) | Him |
+| Jan 1 | The email, at his yes, typed in the chat. If the invitation is still in it, its picture says Sunday, January 3: sent on that day or later, the picture is taken again first | Him |
+| The board's next publish | The Vault's two entries: merge purify-ads `keep/vault-2-1-cards` into `ssm-online`. **First file the board's newer videos into its books:** on December 26 a publish would have dropped five from Posts until the next morning's count (they are named in that branch's commit) | Posts |
+
+"2.1 is here" would still reach the 1.9 apps three days early, when the website takes 2.1 on December 29. It is with Updates.
+
+## What misleads
+
+- **The app's page of prayers has a soft light behind its words**, his own pick of October 27 ("the icon's light behind"), so the email's picture of modern English has it too. Whether "No glow" reaches the app's page is his to say, after December 29.
+- **The prayer rope does not keep its count** once a reader leaves the page. Never write that it keeps your place.
+- **The drafts of `lib/drop/compose.ts`** say a point's name twice when its short line is its name. Read each draft. To be fixed after the build.
+- **St. James is in no picture:** who holds his icon is not on record, and it may be Greece.
+- **The store pictures** (`docs/plans/v1.9/store/`) still show the old Calendar and Discover. New ones are a job of their own, at his word.

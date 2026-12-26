@@ -39,6 +39,8 @@ import {
   shareSource,
   type ComposeKind,
 } from "@/lib/community/compose";
+import { kindsWithClergy } from "@/lib/community/clergyActive";
+import { useClergyActive } from "./useClergyActive";
 import { useFlorilegia, type FlorilegiumItem } from "@/lib/florilegium/florilegium";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
@@ -47,6 +49,7 @@ import { prefersReducedMotion } from "@/lib/ui/motion";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
 import { useKeyboardUp, useVisibleFrame } from "@/lib/ui/viewport";
 import { useCoversVersion } from "@/lib/readAloud/useCovers";
+import { topInset } from "@/lib/ui/rootMargin";
 
 /**
  * Making a post in Community, a page of its own (1.8): the owner's pick of
@@ -149,7 +152,9 @@ export function ComposePage({
     if (request.chapter) setChapter(request.chapter);
   }
 
-  const kinds = composeKinds(inGroup);
+  // No door to ask while there is no priest to ask (2.1, the fifty, 32); while unknown, it stands.
+  const clergy = useClergyActive();
+  const kinds = kindsWithClergy(composeKinds(inGroup), clergy?.stands ?? true);
   const kind = composeKindIn(chosen, inGroup);
   const head = composeHead(kind, { inGroup, chapter });
   const about = composeAbout(kind, chapter);
@@ -286,7 +291,7 @@ export function ComposePage({
         const top = entry.rootBounds?.top ?? root.getBoundingClientRect().top + edge;
         setFolded(!entry.isIntersecting && entry.boundingClientRect.bottom <= top + 1);
       },
-      { root, rootMargin: `-${edge}px 0px 0px 0px`, threshold: 0 },
+      { root, rootMargin: topInset(edge), threshold: 0 },
     );
     io.observe(doors);
     return () => io.disconnect();
@@ -605,7 +610,7 @@ export function ComposePage({
                             >
                               <span className="min-w-0 flex-1">
                                 <FoldedLine text={item.text} on={on} />
-                                <span className="mt-1 block truncate font-sans text-[11.5px] text-paper/50">{shareSource(item)}</span>
+                                <span className="mt-1 block truncate font-sans text-[13px] text-paper/50">{shareSource(item)}</span>
                               </span>
                               <span
                                 aria-hidden
@@ -667,7 +672,7 @@ export function ComposePage({
                 post"). In the feed only, and only where campaigns are open to them. */}
             {campaignsOpen && !inGroup ? <PostCampaignPick picked={attached} onPick={setAttached} /> : null}
 
-            <p className="mt-8 font-sans text-[11.5px] leading-[1.5] text-paper/66">{t("community.houseRules")}</p>
+            <p className="mt-8 font-sans text-[13px] leading-[1.5] text-paper/66">{t("community.houseRules")}</p>
           </div>
           </div>
         </div>
@@ -683,7 +688,7 @@ export function ComposePage({
             </p>
           ) : null}
           <div className="mx-auto flex h-[62px] w-full max-w-[640px] items-center gap-3 pe-3.5 ps-5">
-            <p data-compose-audience="" className="flex min-w-0 flex-1 items-center gap-1.5 font-sans text-[12.5px] text-paper/66">
+            <p data-compose-audience="" className="flex min-w-0 flex-1 items-center gap-1.5 font-sans text-[13px] text-paper/66">
               {audience.mark === "church" ? <Church size={15} className="shrink-0 text-paper/70" /> : <Globe />}
               <span className="truncate">{t(audience.key)}</span>
             </p>

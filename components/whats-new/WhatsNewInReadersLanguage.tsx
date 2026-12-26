@@ -18,7 +18,6 @@ import { textDir } from "@/lib/i18n/textDir";
  */
 export type WhatsNewWords = {
   signature: string;
-  releaseNotes: string;
   update: string;
   updates: string;
 };

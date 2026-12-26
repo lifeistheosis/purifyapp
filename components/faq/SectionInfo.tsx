@@ -13,6 +13,8 @@ import { cn } from "@/lib/cn";
 import { SECTION_FAQ, sectionTitleKey, type SectionId } from "@/lib/faq/sectionFaq";
 import { haptic } from "@/lib/ui/motion";
 
+import { WriteToUs } from "./WriteToUs";
+
 /** The button's own look: the top's one round button (components/nav/topPlate.ts), in the bar's own ink, as its search is. */
 export const SECTION_INFO_BUTTON = `${TOP_PLATE} text-paper/70 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2`;
 
@@ -78,6 +80,12 @@ export function SectionInfo({ section, className }: { section: SectionId; classN
                         {t(key)}
                       </p>
                     ))}
+                    {item.write ? (
+                      <WriteToUs
+                        onClick={() => setOpen(false)}
+                        className="inline-flex min-h-11 items-center font-sans text-ui text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper"
+                      />
+                    ) : null}
                   </div>
                 ) : null}
               </div>

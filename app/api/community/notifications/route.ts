@@ -82,6 +82,31 @@ function isNewNotice(r: Row): boolean {
   return r.target_kind === "campaign" || r.kind === "care";
 }
 
+/** What a question to the database can be narrowed by, as far as onlyDrawn needs it. */
+type Question = {
+  neq: (column: string, value: string) => Question;
+  not: (column: string, operator: string, value: string) => Question;
+  or: (filters: string) => Question;
+};
+
+/**
+ * What this inbox can draw, said to the database, and said the same way to the list and to the count of the unread. The
+ * list used to take the newest fifty and only then leave out what an older app cannot draw, while the count left it out
+ * of the whole table: a reader of 1.9 or 2.0 with fifty likes on top was told of three notices, opened an empty bell,
+ * and the three were marked read (docs/plans/v2.1/apps-routes.md, fault 2). `campaigns` is false where the removal
+ * notice's two columns are not there yet, and so no campaign's notice either.
+ */
+function onlyDrawn<Q>(level: number, question: Q, campaigns: boolean): Q {
+  // Each of these answers the same question, narrower: the client's own type for it is too deep to be handed round.
+  let q = question as unknown as Question;
+  if (level < 3) q = q.neq("kind", "tagged");
+  if (level < 4) q = q.not("kind", "in", "(like,share)");
+  if (level < 2) q = q.neq("kind", "care");
+  // A null target_kind is every older kind, so it is kept by name.
+  if (level < 2 && campaigns) q = q.or("target_kind.is.null,target_kind.neq.campaign");
+  return q as unknown as Q;
+}
+
 /**
  * Each campaign notice that names a post, with the campaign the post is the
  * thread of, so a tap opens the campaign's updates. Read with the service
@@ -132,8 +157,11 @@ async function handleGET(req: Request) {
   const clergyRead = asksClergy(req) ? readClergyNews(supabase, user.id) : null;
   const withClergy = async () => (clergyRead ? { clergy: await clergyRead } : {});
 
+  const level = inboxLevel(req);
   const list = (cols: string) =>
-    supabase.from("community_notifications").select(cols).order("created_at", { ascending: false }).limit(50);
+    onlyDrawn(level, supabase.from("community_notifications").select(cols), cols === COLS_WITH_REMOVAL)
+      .order("created_at", { ascending: false })
+      .limit(50);
   let { data, error } = await list(COLS_WITH_REMOVAL);
   if (error && isColumnAbsent(error)) ({ data, error } = await list(COLS_WITH_HANDLE));
   if (error && isColumnAbsent(error)) ({ data, error } = await list(COLS));
@@ -145,9 +173,8 @@ async function handleGET(req: Request) {
   }
 
   const asksNew = asksForNewNotices(req);
-  const drawsTags = inboxLevel(req) >= 3;
-  const drawsLikes = inboxLevel(req) >= 4;
-  const rows = ((data ?? []) as unknown as Row[]).filter((r) => (drawsTags || !isTagNotice(r)) && (drawsLikes || !isLikeOrShare(r)));
+  // Said again here, so that no older app is ever handed a row it cannot draw, whatever the question above became.
+  const rows = ((data ?? []) as unknown as Row[]).filter((r) => (level >= 3 || !isTagNotice(r)) && (level >= 4 || !isLikeOrShare(r)));
   const notifications = asksNew ? await withCampaignIds(rows) : rows.filter((r) => !isNewNotice(r));
 
   // Count over the whole table, not over the fifty rows we just fetched.
@@ -160,20 +187,13 @@ async function handleGET(req: Request) {
   // was going unused.
   //
   // `head: true` sends no rows back, so this costs one index scan and no
-  // payload. RLS still scopes it to the caller.
-  const unreadQuery = () => {
-    const q = supabase.from("community_notifications").select("id", { count: "exact", head: true }).is("read_at", null);
-    // An inbox that cannot draw a "tagged" notice, or a like or a share, is not told of an unread one either.
-    const shown = drawsTags ? q : q.neq("kind", "tagged");
-    return drawsLikes ? shown : shown.not("kind", "in", "(like,share)");
-  };
-  // An inbox that cannot draw a 1.9 notice is not told of an unread one. A
-  // null target_kind is every older kind, so it is kept by name.
-  let { count, error: countError } = asksNew
-    ? await unreadQuery()
-    : await unreadQuery().neq("kind", "care").or("target_kind.is.null,target_kind.neq.campaign");
-  // Before the removal notice's SQL there is no target_kind, and so no 1.9 notice to leave out.
-  if (countError && !asksNew && isColumnAbsent(countError)) ({ count, error: countError } = await unreadQuery());
+  // payload. RLS still scopes it to the caller. An inbox is not told of an
+  // unread notice it cannot draw (onlyDrawn, the list's own question).
+  const unreadOf = (campaigns: boolean) =>
+    onlyDrawn(level, supabase.from("community_notifications").select("id", { count: "exact", head: true }).is("read_at", null), campaigns);
+  let { count, error: countError } = await unreadOf(true);
+  // Before the removal notice's SQL there is no target_kind, and so no campaign's notice to leave out.
+  if (countError && !asksNew && isColumnAbsent(countError)) ({ count, error: countError } = await unreadOf(false));
 
   const unread = countError
     ? notifications.filter((n) => !n.read_at).length
