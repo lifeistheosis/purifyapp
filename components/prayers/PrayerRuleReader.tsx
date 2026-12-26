@@ -72,6 +72,7 @@ import { PrayerStep } from "@/components/prayers/service/PrayerStep";
 import { RuleEnd } from "@/components/prayers/service/RuleEnd";
 import { goToPrayer, useLitLine } from "@/components/prayers/service/useLitLine";
 import { usePassedSteps } from "@/components/prayers/service/usePassedSteps";
+import { useSpaceKey } from "@/components/prayers/service/useSpaceKey";
 import { isRuleBookmarked, toggleRuleBookmark } from "@/lib/prayers/bookmarks";
 import { carriedFor } from "@/lib/campaigns/carried";
 import { useCarried } from "@/lib/campaigns/useCarried";
@@ -174,6 +175,8 @@ export function PrayerRuleReader({
   // lands in each new prayer (build 97 note 1; build 89 note 7's Easy Scroll,
   // whose snapping went at build 93 note 2): the phone's own scroll.
   useLitLine(article);
+  // On a computer, Space begins and each press glides to the next part (his note 2 of 2026-12-23).
+  useSpaceKey(article);
 
   const snap = useSyncExternalStore(subscribe, () => readSnap(rule.id), () => SERVER_SNAP);
   const done = useMemo(() => new Set(snap.done), [snap.done]);
