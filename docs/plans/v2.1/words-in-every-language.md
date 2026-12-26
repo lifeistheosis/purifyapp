@@ -15,3 +15,10 @@
 5. **The check:** a test in `lib/i18n/__tests__/catalogs.test.ts` that fails when a line of `en.json` is missing from any catalog, `testers.` and a plural form the language does not have apart. It fails on the catalogs as they are, and passes at the end.
 6. **A fresh checker,** at max effort, who wrote none of it, reads every line beside the English.
 7. **Seen on a phone** at 360 wide, in German, Russian, Georgian, Arabic and Nepali: the gift pages, the shop and a piece, Chants, Settings. No word is cut and nothing runs over.
+
+## Two small faults to mend with it
+
+Found by Suggestions on the live site while drawing the profile, on 2026-12-26.
+
+- In Arabic and Urdu a reader's handle shows its @ after the name, and an English status has its full stop at the wrong end (`components/community/profile/ProfileCard.tsx`). The way: `docs/plans/v2.1/arabic-bible/README.md`, where a direction comes from the words and never from the reader.
+- On Security, "Try again" is 20 pixels high, too small for a finger.
