@@ -1,0 +1,730 @@
+diff --git a/components/fasting/FastingTrackerClient.tsx b/components/fasting/FastingTrackerClient.tsx
+index b9bcb9dcf..490fa6dd9 100644
+--- a/components/fasting/FastingTrackerClient.tsx
++++ b/components/fasting/FastingTrackerClient.tsx
+@@ -18,7 +18,7 @@ import { usePaschaReckoning } from "@/lib/calendar/useChurch";
+ import type { PaschaReckoning } from "@/lib/calendar/pascha";
+ import { useToday } from "@/lib/calendar/useToday";
+ import { useFastCheckins, dayKey, isFastingDay } from "@/lib/fasting/tracker";
+-import { type CheckinStatus, localDayToUtcNoon } from "@/lib/fasting/streak";
++import { type CheckinStatus, letPass, localDayToUtcNoon } from "@/lib/fasting/streak";
+ import { dateLocale } from "@/lib/i18n/deviceDates";
+ import { fastNotAllowedKey, fastRuleKey } from "@/lib/calendar/fastFoods";
+ import { movePage } from "@/lib/ui/inPageMove";
+@@ -122,7 +122,9 @@ export function FastingTrackerClient() {
+     [tick],
+   );
+   const kindOf = useCallback((d: Date) => ruleFor(d, style, reckoning).kind, [style, reckoning]);
+-  const { byDay, streak, summary, mark, clear } = useFastCheckins(kindOf, today);
++  // A fast the app did not yet show as one never ends a streak (lib/fasting/streak.ts, letPass).
++  const passes = useCallback((d: Date) => letPass(ruleFor(d, style, reckoning).ruleId, d), [style, reckoning]);
++  const { byDay, streak, summary, mark, clear } = useFastCheckins(kindOf, today, passes);
+   // Every day kept, whole or in part: the number on the second card, and what its line is counted by.
+   const keptInAll = summary.kept + summary.partial;
+ 
+diff --git a/lib/calendar/__tests__/oldCalendar.test.ts b/lib/calendar/__tests__/oldCalendar.test.ts
+index a838ff089..85c588639 100644
+--- a/lib/calendar/__tests__/oldCalendar.test.ts
++++ b/lib/calendar/__tests__/oldCalendar.test.ts
+@@ -79,8 +79,8 @@ describe("the fixed fasts move 13 days", () => {
+     expect(oldRule("2027-01-06")).toBe("nativityWedFri");
+     expect(oldRule("2027-01-07")).toBe("twelveDays");
+     expect(oldRule("2027-01-17")).toBe("twelveDays");
+-    // Civil January 18 is Julian January 5, a Monday.
+-    expect(oldRule("2027-01-18")).toBe("noFast");
++    // Civil January 18 is Julian January 5, the Eve of Theophany, a Monday.
++    expect(oldRule("2027-01-18")).toBe("theophanyEve");
+   });
+ 
+   it("keeps the Dormition Fast from civil August 14 to 27", () => {
+diff --git a/lib/calendar/__tests__/theophany.test.ts b/lib/calendar/__tests__/theophany.test.ts
+new file mode 100644
+index 000000000..d3dd91a45
+--- /dev/null
++++ b/lib/calendar/__tests__/theophany.test.ts
+@@ -0,0 +1,119 @@
++// Theophany and its eve, on both calendars.
++//
++// Until 2.1 January 5, the Eve of Theophany, read "No fast" unless it fell on
++// a Wednesday or a Friday, and January 6, the feast, read "Wednesday fast" or
++// "Friday fast" when it fell on one. The Churches' own words, with their
++// links: docs/plans/v2.1/theophany-fast/sources.json.
++//
++// Dates are civil, at UTC noon. By the Old Calendar the eve is January 18 and
++// the feast January 19.
++
++import { describe, expect, it } from "vitest";
++
++import en from "@/lib/i18n/messages/en.json";
++import { fastNotAllowedKey } from "@/lib/calendar/fastFoods";
++import { fastingStatus, type CalStyle } from "@/lib/calendar/orthodox";
++import { churchDayLine } from "@/lib/journal/churchDay";
++import { isFastDay } from "@/lib/prayers/season";
++import { buildDayTable } from "@/lib/widget/dayTable";
++
++const at = (iso: string) => new Date(`${iso}T12:00:00Z`);
++const kind = (iso: string, style: CalStyle) => fastingStatus(at(iso), style).kind;
++const rule = (iso: string, style: CalStyle) => fastingStatus(at(iso), style).ruleId;
++const words = en as Record<string, string>;
++
++describe("January 5, the Eve of Theophany", () => {
++  it("is a strict fast from Monday to Friday", () => {
++    expect(kind("2027-01-05", "new")).toBe("strict"); // Tuesday
++    expect(kind("2028-01-05", "new")).toBe("strict"); // Wednesday
++    expect(kind("2029-01-05", "new")).toBe("strict"); // Friday
++    expect(kind("2027-01-18", "old")).toBe("strict"); // Monday
++    expect(kind("2030-01-18", "old")).toBe("strict"); // Friday
++  });
++
++  it("allows wine and oil on a Saturday or a Sunday", () => {
++    expect(kind("2030-01-05", "new")).toBe("wine-oil"); // Saturday
++    expect(kind("2031-01-05", "new")).toBe("wine-oil"); // Sunday
++    expect(kind("2031-01-18", "old")).toBe("wine-oil"); // Saturday
++    expect(kind("2032-01-18", "old")).toBe("wine-oil"); // Sunday
++  });
++
++  it("says why, and what it keeps from, under a title that does not name the day again", () => {
++    expect(words["calendar.fast.theophanyEve.label"]).toBe("Strict fast");
++    expect(words["calendar.fast.theophanyEve.rule"]).toBe("The Eve of Theophany. No meat, dairy, fish, wine, or oil.");
++    expect(words["calendar.fast.theophanyEveWeekend.label"]).toBe("Fast, wine and oil");
++    expect(words["calendar.fast.theophanyEveWeekend.rule"]).toBe("The Eve of Theophany, on a Saturday or Sunday.");
++    expect(fastNotAllowedKey(kind("2030-01-05", "new"))).toBe("calendar.fast.not.wineOil");
++  });
++});
++
++describe("January 6, Theophany", () => {
++  it("is not a fast, even on a Wednesday or a Friday", () => {
++    expect(kind("2027-01-06", "new")).toBe("fast-free"); // Wednesday
++    expect(kind("2034-01-06", "new")).toBe("fast-free"); // Friday
++    expect(kind("2028-01-19", "old")).toBe("fast-free"); // Wednesday
++    expect(kind("2029-01-19", "old")).toBe("fast-free"); // Friday
++    expect(words["calendar.fast.theophany.label"]).toBe("Fast-free");
++    expect(words["calendar.fast.theophany.rule"]).toBe("The feast of Theophany, even on a Wednesday or Friday.");
++  });
++
++  it("reads as before on its other days, when nothing is kept from", () => {
++    expect(rule("2028-01-06", "new")).toBe("noFast"); // Thursday
++    expect(rule("2029-01-06", "new")).toBe("noFast"); // Saturday
++    expect(rule("2027-01-19", "old")).toBe("noFast"); // Tuesday
++  });
++});
++
++describe("nothing else moves", () => {
++  it("keeps each rule to its own day of the reader's calendar, from 2026 to 2036", () => {
++    const seen = new Set<string>();
++    for (const style of ["new", "old"] as CalStyle[]) {
++      const eve = style === "new" ? "01-05" : "01-18";
++      const feast = style === "new" ? "01-06" : "01-19";
++      for (let t = Date.UTC(2026, 0, 1, 12); t <= Date.UTC(2036, 11, 31, 12); t += 86_400_000) {
++        const day = new Date(t);
++        const iso = day.toISOString().slice(0, 10);
++        const dow = day.getUTCDay();
++        const id = fastingStatus(day, style).ruleId;
++        const want = iso.endsWith(eve)
++          ? dow === 0 || dow === 6
++            ? "theophanyEveWeekend"
++            : "theophanyEve"
++          : iso.endsWith(feast) && (dow === 3 || dow === 5)
++            ? "theophany"
++            : null;
++        if (want) expect(id, `${style} ${iso}`).toBe(want);
++        else expect(id, `${style} ${iso}`).not.toMatch(/^theophany/);
++        if (want) seen.add(`${style} ${want}`);
++      }
++    }
++    expect(seen.size).toBe(6);
++  });
++
++  it("leaves the days on either side as they were", () => {
++    expect(rule("2027-01-04", "new")).toBe("twelveDays");
++    expect(rule("2027-01-07", "new")).toBe("noFast"); // Thursday
++    expect(rule("2027-01-08", "new")).toBe("fridayFast");
++    expect(rule("2027-01-17", "old")).toBe("twelveDays");
++    expect(rule("2027-01-20", "old")).toBe("wednesdayFast");
++  });
++});
++
++describe("what else reads the fast", () => {
++  it("gives the widgets the same day, on both calendars", () => {
++    const { days } = buildDayTable(at("2027-01-05"), 15);
++    expect(days["2027-01-05"].new).toMatchObject({ saint: "Eve of Theophany", fastLabel: "Strict fast", fastKind: "strict", fastRule: "theophanyEve" });
++    expect(days["2027-01-06"].new).toMatchObject({ fastLabel: "Fast-free", fastKind: "fast-free", fastRule: "theophany" });
++    expect(days["2027-01-18"].old).toMatchObject({ saint: "Eve of Theophany", fastLabel: "Strict fast", fastKind: "strict", fastRule: "theophanyEve" });
++  });
++
++  it("heads the journal's page with the eve's fast, and Theophany's with none", () => {
++    expect(churchDayLine(at("2027-01-05"), "new").fast?.kind).toBe("strict");
++    expect(churchDayLine(at("2027-01-06"), "new").fast).toBeNull();
++  });
++
++  it("suggests the prayers of a fast on the eve, and not on the feast", () => {
++    expect(isFastDay(at("2027-01-05"), "new")).toBe(true);
++    expect(isFastDay(at("2027-01-06"), "new")).toBe(false);
++  });
++});
+diff --git a/lib/calendar/orthodox.ts b/lib/calendar/orthodox.ts
+index d410fa35a..45055bca6 100644
+--- a/lib/calendar/orthodox.ts
++++ b/lib/calendar/orthodox.ts
+@@ -107,6 +107,9 @@ export type FastKind =
+ 
+ export type FastRuleId =
+  | "twelveDays"
++ | "theophanyEve"
++ | "theophanyEveWeekend"
++ | "theophany"
+  | "brightWeek"
+  | "trinityWeek"
+  | "publicanWeek"
+@@ -286,6 +289,37 @@ export function fastingStatus(date: Date, style: CalStyle, reckoning: PaschaReck
+  rule: "Twelve Days of Christmas. No fast until the eve of Theophany.",
+  };
+  }
++
++ // ----- Theophany and its eve -----
++ // January 5 is a one-day fast whatever its weekday: strict, with wine and oil
++ // on a Saturday or a Sunday. January 6 lifts the Wednesday and Friday fast; on
++ // its other days nothing is kept from, and it reads "No fast" as any day does.
++ // Until 2.1 the eve read "No fast" and the feast "Wednesday fast". Each
++ // Church's own words: docs/plans/v2.1/theophany-fast/sources.json.
++ if (month === 0 && day === 5) {
++ if (dow === 0 || dow === 6) {
++ return {
++ kind: "wine-oil",
++ ruleId: "theophanyEveWeekend",
++ label: "Fast, wine and oil",
++ rule: "The Eve of Theophany, on a Saturday or Sunday. Wine and oil allowed.",
++ };
++ }
++ return {
++ kind: "strict",
++ ruleId: "theophanyEve",
++ label: "Strict fast",
++ rule: "The Eve of Theophany. No meat, dairy, fish, wine, or oil.",
++ };
++ }
++ if (month === 0 && day === 6 && (dow === 3 || dow === 5)) {
++ return {
++ kind: "fast-free",
++ ruleId: "theophany",
++ label: "Fast-free",
++ rule: "The feast of Theophany. No fast, even on a Wednesday or Friday.",
++ };
++ }
+  if (inRangeInclusive(d, pascha, brightWeekEnd)) {
+  return {
+  kind: "fast-free",
+diff --git a/lib/fasting/__tests__/streak.test.ts b/lib/fasting/__tests__/streak.test.ts
+index 0e84cf578..e2bd665a4 100644
+--- a/lib/fasting/__tests__/streak.test.ts
++++ b/lib/fasting/__tests__/streak.test.ts
+@@ -1,10 +1,11 @@
+ import { describe, it, expect } from "vitest";
+-import type { FastKind } from "@/lib/calendar/orthodox";
++import { fastingStatus, type CalStyle, type FastKind } from "@/lib/calendar/orthodox";
+ import {
+   isFastingDay,
+   dayKey,
+   localDayToUtcNoon,
+   computeStreak,
++  letPass,
+   summarize,
+   type CheckinStatus,
+   type FastCheckin,
+@@ -157,3 +158,44 @@ describe("day-key frame", () => {
+     ]);
+   });
+ });
++
++describe("the Eve of Theophany, which the app called no fast until 2.1", () => {
++  // As the Fast screen reads them (components/fasting/FastingTrackerClient.tsx).
++  const fastOf = (d: Date, style: CalStyle) => fastingStatus(localDayToUtcNoon(d), style);
++  const streakOn = (today: Date, style: CalStyle, marks: Map<string, CheckinStatus>) =>
++    computeStreak(marks, (d) => fastOf(d, style).kind, today, undefined, (d) => letPass(fastOf(d, style).ruleId, d));
++
++  /** Every fasting day of a stretch marked kept, but for the days left out. */
++  const keptBut = (from: Date, to: Date, style: CalStyle, left: string[]) => {
++    const marks = new Map<string, CheckinStatus>();
++    for (const d = new Date(from); d <= to; d.setDate(d.getDate() + 1)) {
++      if (isFastingDay(fastOf(d, style).kind) && !left.includes(dayKey(d))) marks.set(dayKey(d), "kept");
++    }
++    return marks;
++  };
++
++  it("never ends the streak of a reader who could not mark it, on either calendar", () => {
++    const kept = keptBut(new Date(2026, 10, 15), new Date(2027, 0, 8), "new", ["2027-01-05"]);
++    expect(streakOn(new Date(2027, 0, 8), "new", kept)).toBe(kept.size);
++    const old = keptBut(new Date(2026, 10, 28), new Date(2027, 0, 22), "old", ["2027-01-18"]);
++    expect(streakOn(new Date(2027, 0, 22), "old", old)).toBe(old.size);
++    expect(Math.min(kept.size, old.size)).toBeGreaterThan(40);
++  });
++
++  it("counts when it is marked, and ends the streak when it is marked broken", () => {
++    const kept = keptBut(new Date(2026, 10, 15), new Date(2027, 0, 8), "new", []);
++    expect(kept.get("2027-01-05")).toBe("kept");
++    expect(streakOn(new Date(2027, 0, 8), "new", kept)).toBe(kept.size);
++    expect(streakOn(new Date(2027, 0, 8), "new", new Map(kept).set("2027-01-05", "broken"))).toBe(1);
++  });
++
++  it("is a fast like any other from January 2028", () => {
++    const kept = keptBut(new Date(2027, 10, 15), new Date(2028, 0, 7), "new", ["2028-01-05"]);
++    expect(streakOn(new Date(2028, 0, 7), "new", kept)).toBe(1);
++  });
++
++  it("lets no other unmarked fast pass", () => {
++    const kept = keptBut(new Date(2026, 10, 15), new Date(2027, 0, 8), "new", ["2026-12-23"]);
++    expect(streakOn(new Date(2027, 0, 8), "new", kept)).toBe(3); // January 5 and 8, and December 24
++  });
++});
+diff --git a/lib/fasting/streak.ts b/lib/fasting/streak.ts
+index 4c571f604..a25d7b1e7 100644
+--- a/lib/fasting/streak.ts
++++ b/lib/fasting/streak.ts
+@@ -1,4 +1,4 @@
+-import { startOfDayLocal, type FastKind } from "@/lib/calendar/orthodox";
++import { startOfDayLocal, type FastKind, type FastRuleId } from "@/lib/calendar/orthodox";
+ import { keyOf, todayKey } from "@/lib/rhythm/dayKey";
+ 
+ /**
+@@ -43,6 +43,18 @@ export function isFastingDay(kind: FastKind): boolean {
+   );
+ }
+ 
++/**
++ * Whether a fast left unmarked is let pass, and the streak goes on over it.
++ *
++ * The Eve of Theophany alone, through January 2027: until 2.1 the app called
++ * it "No fast" and gave no way to mark it, so counted it would end the streak
++ * of a reader who updates after it, for a day the app itself told them was
++ * free. Marked, it counts. From January 2028 it is a fast like any other.
++ */
++export function letPass(ruleId: FastRuleId, day: Date): boolean {
++  return (ruleId === "theophanyEve" || ruleId === "theophanyEveWeekend") && day.getFullYear() <= 2027;
++}
++
+ /**
+  * Local calendar-day key, "YYYY-MM-DD", in the reader's own timezone.
+  *
+@@ -74,7 +86,8 @@ export const localDayToUtcNoon = startOfDayLocal;
+  *   - non-fasting days are skipped (they neither count nor break),
+  *   - a "kept" or "partial" fasting day extends the streak,
+  *   - a "broken" fasting day ends it,
+- *   - an unmarked PAST fasting day ends it,
++ *   - an unmarked PAST fasting day ends it, unless `passes` lets it pass
++ *     (letPass, above),
+  *   - today, if a fasting day left unmarked, is forgiven (the day is not
+  *     over): it neither counts nor breaks, so the streak survives until
+  *     tomorrow.
+@@ -87,6 +100,7 @@ export function computeStreak(
+   kindOf: (d: Date) => FastKind,
+   today: Date,
+   maxScan = 400,
++  passes: (d: Date) => boolean = () => false,
+ ): number {
+   let streak = 0;
+   // THE WALK IS IN THE UTC-NOON FRAME, the keying is off UTC getters, and only
+@@ -108,7 +122,7 @@ export function computeStreak(
+         streak++;
+       } else if (st === "broken") {
+         break;
+-      } else if (i !== 0) {
++      } else if (i !== 0 && !passes(local)) {
+         // an unmarked fasting day in the past ends the streak; today is forgiven
+         break;
+       }
+diff --git a/lib/fasting/tracker.ts b/lib/fasting/tracker.ts
+index dce32e13d..a06c2f6e1 100644
+--- a/lib/fasting/tracker.ts
++++ b/lib/fasting/tracker.ts
+@@ -99,7 +99,7 @@ function subscribe(cb: () => void): () => void {
+  * Live check-ins plus the mark/clear mutators and the derived streak. All
+  * mutators read-modify-write the whole array (a reader's marks are small).
+  */
+-export function useFastCheckins(kindOf: (d: Date) => FastKind, today: Date = new Date()) {
++export function useFastCheckins(kindOf: (d: Date) => FastKind, today: Date = new Date(), passes?: (d: Date) => boolean) {
+   const list = useSyncExternalStore(subscribe, readSnapshot, () => EMPTY);
+ 
+   const byDay = useMemo(() => {
+@@ -121,9 +121,9 @@ export function useFastCheckins(kindOf: (d: Date) => FastKind, today: Date = new
+   // the whole array from the rules-of-hooks checker.
+   const todayKey = dayKey(today);
+   const streak = useMemo(
+-    () => computeStreak(statusByDay, kindOf, today),
++    () => computeStreak(statusByDay, kindOf, today, undefined, passes),
+     // eslint-disable-next-line react-hooks/exhaustive-deps -- `today` is keyed by todayKey
+-    [statusByDay, kindOf, todayKey],
++    [statusByDay, kindOf, passes, todayKey],
+   );
+ 
+   const summary = useMemo(() => summarize(list), [list]);
+diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
+index e58593e3a..cf93f0776 100644
+--- a/lib/i18n/messages/ar.json
++++ b/lib/i18n/messages/ar.json
+@@ -515,6 +515,12 @@
+   "calendar.fast.none": "بلا صوم",
+   "calendar.fast.twelveDays.label": "بلا صوم",
+   "calendar.fast.twelveDays.rule": "أيام الميلاد الاثنا عشر، حتى عشية الظهور الإلهي.",
++  "calendar.fast.theophanyEve.label": "صوم صارم",
++  "calendar.fast.theophanyEve.rule": "عشية الظهور الإلهي. بلا لحم أو ألبان أو سمك أو خمر أو زيت.",
++  "calendar.fast.theophanyEveWeekend.label": "صوم، خمر وزيت",
++  "calendar.fast.theophanyEveWeekend.rule": "عشية الظهور الإلهي، في يوم سبت أو أحد.",
++  "calendar.fast.theophany.label": "بلا صوم",
++  "calendar.fast.theophany.rule": "عيد الظهور الإلهي، حتى في يوم أربعاء أو جمعة.",
+   "calendar.fast.brightWeek.label": "أسبوع النور، بلا صوم",
+   "calendar.fast.brightWeek.rule": "أسبوع القيامة، حتى الأربعاء والجمعة.",
+   "calendar.fast.trinityWeek.label": "أسبوع الثالوث، بلا صوم",
+diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
+index 04251be38..e870dcef6 100644
+--- a/lib/i18n/messages/bg.json
++++ b/lib/i18n/messages/bg.json
+@@ -499,6 +499,12 @@
+   "calendar.fast.none": "Без пост",
+   "calendar.fast.twelveDays.label": "Без пост",
+   "calendar.fast.twelveDays.rule": "Дванадесетте дни на Рождество, до навечерието на Богоявление.",
++  "calendar.fast.theophanyEve.label": "Строг пост",
++  "calendar.fast.theophanyEve.rule": "Навечерието на Богоявление. Без месо, млечни, риба, вино и олио.",
++  "calendar.fast.theophanyEveWeekend.label": "Пост, вино и олио",
++  "calendar.fast.theophanyEveWeekend.rule": "Навечерието на Богоявление, в събота или неделя.",
++  "calendar.fast.theophany.label": "Без пост",
++  "calendar.fast.theophany.rule": "Празникът Богоявление, дори в сряда или петък.",
+   "calendar.fast.brightWeek.label": "Светла седмица, без пост",
+   "calendar.fast.brightWeek.rule": "Седмицата на Възкресението, дори в сряда и петък.",
+   "calendar.fast.trinityWeek.label": "Седмица след Петдесетница, без пост",
+diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
+index a3c48e3f1..579782234 100644
+--- a/lib/i18n/messages/de.json
++++ b/lib/i18n/messages/de.json
+@@ -499,6 +499,12 @@
+   "calendar.fast.none": "Kein Fasten",
+   "calendar.fast.twelveDays.label": "Fastenfrei",
+   "calendar.fast.twelveDays.rule": "Die zwölf Weihnachtstage, bis zum Vorabend von Theophanie.",
++  "calendar.fast.theophanyEve.label": "Strenges Fasten",
++  "calendar.fast.theophanyEve.rule": "Der Vorabend von Theophanie. Kein Fleisch, keine Milchprodukte, kein Fisch, kein Wein, kein Öl.",
++  "calendar.fast.theophanyEveWeekend.label": "Fasten, Wein und Öl",
++  "calendar.fast.theophanyEveWeekend.rule": "Der Vorabend von Theophanie, an einem Samstag oder Sonntag.",
++  "calendar.fast.theophany.label": "Fastenfrei",
++  "calendar.fast.theophany.rule": "Das Fest der Theophanie, auch an einem Mittwoch oder Freitag.",
+   "calendar.fast.brightWeek.label": "Lichte Woche, fastenfrei",
+   "calendar.fast.brightWeek.rule": "Die Woche der Auferstehung, auch am Mittwoch und Freitag.",
+   "calendar.fast.trinityWeek.label": "Dreifaltigkeitswoche, fastenfrei",
+diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
+index 4313cba4a..9275fef2a 100644
+--- a/lib/i18n/messages/el.json
++++ b/lib/i18n/messages/el.json
+@@ -499,6 +499,12 @@
+   "calendar.fast.none": "Χωρίς νηστεία",
+   "calendar.fast.twelveDays.label": "Κατάλυση εις πάντα",
+   "calendar.fast.twelveDays.rule": "Το Δωδεκαήμερο των Χριστουγέννων, έως την παραμονή των Θεοφανείων.",
++  "calendar.fast.theophanyEve.label": "Αυστηρή νηστεία",
++  "calendar.fast.theophanyEve.rule": "Η παραμονή των Θεοφανείων. Χωρίς κρέας, γαλακτερά, ψάρι, οίνο ή έλαιο.",
++  "calendar.fast.theophanyEveWeekend.label": "Νηστεία, κατάλυση οίνου και ελαίου",
++  "calendar.fast.theophanyEveWeekend.rule": "Η παραμονή των Θεοφανείων, Σάββατο ή Κυριακή.",
++  "calendar.fast.theophany.label": "Κατάλυση εις πάντα",
++  "calendar.fast.theophany.rule": "Η εορτή των Θεοφανείων, ακόμη και Τετάρτη ή Παρασκευή.",
+   "calendar.fast.brightWeek.label": "Διακαινήσιμος Εβδομάδα, κατάλυση",
+   "calendar.fast.brightWeek.rule": "Η εβδομάδα της Αναστάσεως, ακόμη και Τετάρτη και Παρασκευή.",
+   "calendar.fast.trinityWeek.label": "Εβδομάδα του Αγίου Πνεύματος, κατάλυση",
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index 29607473c..def0766c8 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -500,6 +500,12 @@
+   "calendar.fast.none": "No fast",
+   "calendar.fast.twelveDays.label": "Fast-free",
+   "calendar.fast.twelveDays.rule": "Twelve Days of Christmas, until the eve of Theophany.",
++  "calendar.fast.theophanyEve.label": "Strict fast",
++  "calendar.fast.theophanyEve.rule": "The Eve of Theophany. No meat, dairy, fish, wine, or oil.",
++  "calendar.fast.theophanyEveWeekend.label": "Fast, wine and oil",
++  "calendar.fast.theophanyEveWeekend.rule": "The Eve of Theophany, on a Saturday or Sunday.",
++  "calendar.fast.theophany.label": "Fast-free",
++  "calendar.fast.theophany.rule": "The feast of Theophany, even on a Wednesday or Friday.",
+   "calendar.fast.brightWeek.label": "Bright Week, fast-free",
+   "calendar.fast.brightWeek.rule": "The week of the Resurrection, Wednesday and Friday too.",
+   "calendar.fast.trinityWeek.label": "Trinity Week, fast-free",
+diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
+index 9aa16b695..6ed3b8a5c 100644
+--- a/lib/i18n/messages/es.json
++++ b/lib/i18n/messages/es.json
+@@ -499,6 +499,12 @@
+   "calendar.fast.none": "Sin ayuno",
+   "calendar.fast.twelveDays.label": "Sin ayuno",
+   "calendar.fast.twelveDays.rule": "Los Doce Días de Navidad, hasta la víspera de la Teofanía.",
++  "calendar.fast.theophanyEve.label": "Ayuno estricto",
++  "calendar.fast.theophanyEve.rule": "La víspera de la Teofanía. Sin carne, lácteos, pescado, vino ni aceite.",
++  "calendar.fast.theophanyEveWeekend.label": "Ayuno, vino y aceite",
++  "calendar.fast.theophanyEveWeekend.rule": "La víspera de la Teofanía, en sábado o domingo.",
++  "calendar.fast.theophany.label": "Sin ayuno",
++  "calendar.fast.theophany.rule": "La fiesta de la Teofanía, incluso en miércoles o viernes.",
+   "calendar.fast.brightWeek.label": "Semana Luminosa, sin ayuno",
+   "calendar.fast.brightWeek.rule": "La semana de la Resurrección, incluso el miércoles y el viernes.",
+   "calendar.fast.trinityWeek.label": "Semana de la Trinidad, sin ayuno",
+diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
+index 83a8f74c2..0344ab34a 100644
+--- a/lib/i18n/messages/fil.json
++++ b/lib/i18n/messages/fil.json
+@@ -499,6 +499,12 @@
+   "calendar.fast.none": "Walang ayuno",
+   "calendar.fast.twelveDays.label": "Walang ayuno",
+   "calendar.fast.twelveDays.rule": "Ang Labindalawang Araw ng Pasko, hanggang bisperas ng Teofania.",
++  "calendar.fast.theophanyEve.label": "Mahigpit na ayuno",
++  "calendar.fast.theophanyEve.rule": "Ang bisperas ng Teofania. Walang karne, gatas, isda, alak, o langis.",
++  "calendar.fast.theophanyEveWeekend.label": "Ayuno, alak at langis",
++  "calendar.fast.theophanyEveWeekend.rule": "Ang bisperas ng Teofania, sa araw ng Sabado o Linggo.",
++  "calendar.fast.theophany.label": "Walang ayuno",
++  "calendar.fast.theophany.rule": "Ang kapistahan ng Teofania, kahit Miyerkules o Biyernes.",
+   "calendar.fast.brightWeek.label": "Maliwanag na Linggo, walang ayuno",
+   "calendar.fast.brightWeek.rule": "Ang linggo ng Muling Pagkabuhay, kahit Miyerkules at Biyernes.",
+   "calendar.fast.trinityWeek.label": "Linggo ng Trinidad, walang ayuno",
+diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
+index 1d7b7bd02..b09ce5053 100644
+--- a/lib/i18n/messages/fr.json
++++ b/lib/i18n/messages/fr.json
+@@ -499,6 +499,12 @@
+   "calendar.fast.none": "Sans jeûne",
+   "calendar.fast.twelveDays.label": "Sans jeûne",
+   "calendar.fast.twelveDays.rule": "Les douze jours de Noël, jusqu'à la veille de la Théophanie.",
++  "calendar.fast.theophanyEve.label": "Jeûne strict",
++  "calendar.fast.theophanyEve.rule": "La veille de la Théophanie. Ni viande, ni laitages, ni poisson, ni vin, ni huile.",
++  "calendar.fast.theophanyEveWeekend.label": "Jeûne, vin et huile",
++  "calendar.fast.theophanyEveWeekend.rule": "La veille de la Théophanie, un samedi ou un dimanche.",
++  "calendar.fast.theophany.label": "Sans jeûne",
++  "calendar.fast.theophany.rule": "La fête de la Théophanie, même un mercredi ou un vendredi.",
+   "calendar.fast.brightWeek.label": "Semaine Radieuse, sans jeûne",
+   "calendar.fast.brightWeek.rule": "La semaine de la Résurrection, même le mercredi et le vendredi.",
+   "calendar.fast.trinityWeek.label": "Semaine de la Trinité, sans jeûne",
+diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
+index 7abf4cf60..16b0d74bc 100644
+--- a/lib/i18n/messages/hu.json
++++ b/lib/i18n/messages/hu.json
+@@ -499,6 +499,12 @@
+   "calendar.fast.none": "Nincs böjt",
+   "calendar.fast.twelveDays.label": "Böjtmentes",
+   "calendar.fast.twelveDays.rule": "A karácsony tizenkét napja, vízkereszt előestéjéig.",
++  "calendar.fast.theophanyEve.label": "Szigorú böjt",
++  "calendar.fast.theophanyEve.rule": "Vízkereszt előestéje. Hús, tejtermék, hal, bor és olaj nélkül.",
++  "calendar.fast.theophanyEveWeekend.label": "Böjt, bor és olaj",
++  "calendar.fast.theophanyEveWeekend.rule": "Vízkereszt előestéje, szombaton vagy vasárnap.",
++  "calendar.fast.theophany.label": "Böjtmentes",
++  "calendar.fast.theophany.rule": "Vízkereszt ünnepe, szerdán vagy pénteken is.",
+   "calendar.fast.brightWeek.label": "Fényes hét, böjtmentes",
+   "calendar.fast.brightWeek.rule": "A feltámadás hete, szerdán és pénteken is.",
+   "calendar.fast.trinityWeek.label": "Szentháromság hete, böjtmentes",
+diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
+index b4613a847..a7beef574 100644
+--- a/lib/i18n/messages/id.json
++++ b/lib/i18n/messages/id.json
+@@ -499,6 +499,12 @@
+   "calendar.fast.none": "Tanpa puasa",
+   "calendar.fast.twelveDays.label": "Tanpa puasa",
+   "calendar.fast.twelveDays.rule": "Dua Belas Hari Natal, hingga malam Teofani.",
++  "calendar.fast.theophanyEve.label": "Puasa ketat",
++  "calendar.fast.theophanyEve.rule": "Sehari sebelum Teofani. Tanpa daging, susu, ikan, anggur, atau minyak.",
++  "calendar.fast.theophanyEveWeekend.label": "Puasa, anggur dan minyak",
++  "calendar.fast.theophanyEveWeekend.rule": "Sehari sebelum Teofani, pada hari Sabtu atau Minggu.",
++  "calendar.fast.theophany.label": "Tanpa puasa",
++  "calendar.fast.theophany.rule": "Hari raya Teofani, bahkan pada hari Rabu atau Jumat.",
+   "calendar.fast.brightWeek.label": "Pekan Cerah, tanpa puasa",
+   "calendar.fast.brightWeek.rule": "Pekan Kebangkitan, bahkan pada Rabu dan Jumat.",
+   "calendar.fast.trinityWeek.label": "Pekan Tritunggal, tanpa puasa",
+diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
+index 039fe61fa..8cd9618ac 100644
+--- a/lib/i18n/messages/it.json
++++ b/lib/i18n/messages/it.json
+@@ -499,6 +499,12 @@
+   "calendar.fast.none": "Senza digiuno",
+   "calendar.fast.twelveDays.label": "Senza digiuno",
+   "calendar.fast.twelveDays.rule": "I Dodici Giorni di Natale, fino alla vigilia della Teofania.",
++  "calendar.fast.theophanyEve.label": "Digiuno stretto",
++  "calendar.fast.theophanyEve.rule": "La vigilia della Teofania. Niente carne, latticini, pesce, vino o olio.",
++  "calendar.fast.theophanyEveWeekend.label": "Digiuno, vino e olio",
++  "calendar.fast.theophanyEveWeekend.rule": "La vigilia della Teofania, di sabato o domenica.",
++  "calendar.fast.theophany.label": "Senza digiuno",
++  "calendar.fast.theophany.rule": "La festa della Teofania, anche di mercoledì o venerdì.",
+   "calendar.fast.brightWeek.label": "Settimana Luminosa, senza digiuno",
+   "calendar.fast.brightWeek.rule": "La settimana della Risurrezione, anche mercoledì e venerdì.",
+   "calendar.fast.trinityWeek.label": "Settimana della Trinità, senza digiuno",
+diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
+index 6455f6d5e..e8ca0c477 100644
+--- a/lib/i18n/messages/ka.json
++++ b/lib/i18n/messages/ka.json
+@@ -499,6 +499,12 @@
+   "calendar.fast.none": "მარხვა არ არის",
+   "calendar.fast.twelveDays.label": "უმარხვო",
+   "calendar.fast.twelveDays.rule": "შობის თორმეტი დღე, ნათლისღების წინა დღემდე.",
++  "calendar.fast.theophanyEve.label": "მკაცრი მარხვა",
++  "calendar.fast.theophanyEve.rule": "ნათლისღების წინა დღე. ხორცის, რძის ნაწარმის, თევზის, ღვინისა და ზეთის გარეშე.",
++  "calendar.fast.theophanyEveWeekend.label": "მარხვა, ღვინო და ზეთი",
++  "calendar.fast.theophanyEveWeekend.rule": "ნათლისღების წინა დღე, შაბათს ან კვირას.",
++  "calendar.fast.theophany.label": "უმარხვო",
++  "calendar.fast.theophany.rule": "ნათლისღების დღესასწაული, ოთხშაბათს ან პარასკევსაც კი.",
+   "calendar.fast.brightWeek.label": "ბრწყინვალე შვიდეული, უმარხვო",
+   "calendar.fast.brightWeek.rule": "აღდგომის შვიდეული, ოთხშაბათსა და პარასკევსაც კი.",
+   "calendar.fast.trinityWeek.label": "სამების შვიდეული, უმარხვო",
+diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
+index afedfb197..37e5336bb 100644
+--- a/lib/i18n/messages/ne.json
++++ b/lib/i18n/messages/ne.json
+@@ -499,6 +499,12 @@
+   "calendar.fast.none": "उपवास छैन",
+   "calendar.fast.twelveDays.label": "उपवासरहित",
+   "calendar.fast.twelveDays.rule": "क्रिसमसका बाह्र दिन, थियोफनीको पूर्वसन्ध्यासम्म।",
++  "calendar.fast.theophanyEve.label": "कडा उपवास",
++  "calendar.fast.theophanyEve.rule": "थियोफनीको पूर्वसन्ध्या। मासु, दूधजन्य, माछा, मद्य वा तेल बिना।",
++  "calendar.fast.theophanyEveWeekend.label": "उपवास, मद्य र तेल",
++  "calendar.fast.theophanyEveWeekend.rule": "थियोफनीको पूर्वसन्ध्या, शनिबार वा आइतबार।",
++  "calendar.fast.theophany.label": "उपवासरहित",
++  "calendar.fast.theophany.rule": "थियोफनीको पर्व, बुधबार वा शुक्रबार भए पनि।",
+   "calendar.fast.brightWeek.label": "उज्यालो सप्ताह, उपवासरहित",
+   "calendar.fast.brightWeek.rule": "पुनरुत्थानको सप्ताह, बुधबार र शुक्रबार पनि।",
+   "calendar.fast.trinityWeek.label": "त्रित्व सप्ताह, उपवासरहित",
+diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
+index 74c89fb3f..8f40d6329 100644
+--- a/lib/i18n/messages/pl.json
++++ b/lib/i18n/messages/pl.json
+@@ -507,6 +507,12 @@
+   "calendar.fast.none": "Brak postu",
+   "calendar.fast.twelveDays.label": "Bez postu",
+   "calendar.fast.twelveDays.rule": "Dwanaście dni Bożego Narodzenia, do wigilii Objawienia Pańskiego.",
++  "calendar.fast.theophanyEve.label": "Ścisły post",
++  "calendar.fast.theophanyEve.rule": "Wigilia Objawienia Pańskiego. Bez mięsa, nabiału, ryb, wina i oliwy.",
++  "calendar.fast.theophanyEveWeekend.label": "Post, wino i oliwa",
++  "calendar.fast.theophanyEveWeekend.rule": "Wigilia Objawienia Pańskiego, w sobotę lub niedzielę.",
++  "calendar.fast.theophany.label": "Bez postu",
++  "calendar.fast.theophany.rule": "Święto Objawienia Pańskiego, nawet w środę lub piątek.",
+   "calendar.fast.brightWeek.label": "Tydzień Paschalny, bez postu",
+   "calendar.fast.brightWeek.rule": "Tydzień Zmartwychwstania, nawet w środę i piątek.",
+   "calendar.fast.trinityWeek.label": "Tydzień po Pięćdziesiątnicy, bez postu",
+diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
+index 0757c7400..bc71a6ce8 100644
+--- a/lib/i18n/messages/pt.json
++++ b/lib/i18n/messages/pt.json
+@@ -499,6 +499,12 @@
+   "calendar.fast.none": "Sem jejum",
+   "calendar.fast.twelveDays.label": "Sem jejum",
+   "calendar.fast.twelveDays.rule": "Os Doze Dias do Natal, até a véspera da Teofania.",
++  "calendar.fast.theophanyEve.label": "Jejum estrito",
++  "calendar.fast.theophanyEve.rule": "A véspera da Teofania. Sem carne, laticínios, peixe, vinho ou azeite.",
++  "calendar.fast.theophanyEveWeekend.label": "Jejum, vinho e azeite",
++  "calendar.fast.theophanyEveWeekend.rule": "A véspera da Teofania, num sábado ou domingo.",
++  "calendar.fast.theophany.label": "Sem jejum",
++  "calendar.fast.theophany.rule": "A festa da Teofania, mesmo numa quarta ou sexta-feira.",
+   "calendar.fast.brightWeek.label": "Semana Luminosa, sem jejum",
+   "calendar.fast.brightWeek.rule": "A semana da Ressurreição, mesmo na quarta e na sexta.",
+   "calendar.fast.trinityWeek.label": "Semana da Trindade, sem jejum",
+diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
+index 21a152cf3..e21e3a3cd 100644
+--- a/lib/i18n/messages/ro.json
++++ b/lib/i18n/messages/ro.json
+@@ -504,6 +504,12 @@
+   "calendar.fast.none": "Fără post",
+   "calendar.fast.twelveDays.label": "Fără post",
+   "calendar.fast.twelveDays.rule": "Cele Douăsprezece Zile ale Crăciunului, până în ajunul Bobotezei.",
++  "calendar.fast.theophanyEve.label": "Post aspru",
++  "calendar.fast.theophanyEve.rule": "Ajunul Bobotezei. Fără carne, lactate, pește, vin sau untdelemn.",
++  "calendar.fast.theophanyEveWeekend.label": "Post, dezlegare la vin și untdelemn",
++  "calendar.fast.theophanyEveWeekend.rule": "Ajunul Bobotezei, sâmbăta sau duminica.",
++  "calendar.fast.theophany.label": "Fără post",
++  "calendar.fast.theophany.rule": "Praznicul Bobotezei, chiar și miercurea sau vinerea.",
+   "calendar.fast.brightWeek.label": "Săptămâna Luminată, fără post",
+   "calendar.fast.brightWeek.rule": "Săptămâna Învierii, chiar și miercurea și vinerea.",
+   "calendar.fast.trinityWeek.label": "Săptămâna Treimii, fără post",
+diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
+index 735d616a8..148969a6e 100644
+--- a/lib/i18n/messages/ru.json
++++ b/lib/i18n/messages/ru.json
+@@ -507,6 +507,12 @@
+   "calendar.fast.none": "Без поста",
+   "calendar.fast.twelveDays.label": "Сплошная седмица",
+   "calendar.fast.twelveDays.rule": "Святки, до навечерия Богоявления.",
++  "calendar.fast.theophanyEve.label": "Строгий пост",
++  "calendar.fast.theophanyEve.rule": "Навечерие Богоявления. Без мяса, молочного, рыбы, вина и елея.",
++  "calendar.fast.theophanyEveWeekend.label": "Пост, вино и елей",
++  "calendar.fast.theophanyEveWeekend.rule": "Навечерие Богоявления, в субботу или воскресенье.",
++  "calendar.fast.theophany.label": "Без поста",
++  "calendar.fast.theophany.rule": "Праздник Богоявления, даже в среду или пятницу.",
+   "calendar.fast.brightWeek.label": "Светлая седмица, поста нет",
+   "calendar.fast.brightWeek.rule": "Седмица Воскресения Христова, даже в среду и пятницу.",
+   "calendar.fast.trinityWeek.label": "Троицкая седмица, поста нет",
+diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
+index bb48a9cca..225ab0e1b 100644
+--- a/lib/i18n/messages/sr.json
++++ b/lib/i18n/messages/sr.json
+@@ -503,6 +503,12 @@
+   "calendar.fast.none": "Без поста",
+   "calendar.fast.twelveDays.label": "Трапава седмица",
+   "calendar.fast.twelveDays.rule": "Дванаест дана Божића, до навечерја Богојављења.",
++  "calendar.fast.theophanyEve.label": "Строги пост",
++  "calendar.fast.theophanyEve.rule": "Навечерје Богојављења. Без меса, млечних производа, рибе, вина и уља.",
++  "calendar.fast.theophanyEveWeekend.label": "Пост, вино и уље",
++  "calendar.fast.theophanyEveWeekend.rule": "Навечерје Богојављења, суботом или недељом.",
++  "calendar.fast.theophany.label": "Без поста",
++  "calendar.fast.theophany.rule": "Празник Богојављења, чак и средом или петком.",
+   "calendar.fast.brightWeek.label": "Светла седмица, нема поста",
+   "calendar.fast.brightWeek.rule": "Седмица Васкрсења, чак и средом и петком.",
+   "calendar.fast.trinityWeek.label": "Тројичка седмица, нема поста",
+diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
+index dac161460..b3c15390f 100644
+--- a/lib/i18n/messages/tr.json
++++ b/lib/i18n/messages/tr.json
+@@ -499,6 +499,12 @@
+   "calendar.fast.none": "Oruç yok",
+   "calendar.fast.twelveDays.label": "Oruçsuz",
+   "calendar.fast.twelveDays.rule": "Noel'in On İki Günü, Epifani arifesine kadar.",
++  "calendar.fast.theophanyEve.label": "Sıkı oruç",
++  "calendar.fast.theophanyEve.rule": "Epifani arifesi. Et, süt ürünleri, balık, şarap ve zeytinyağı yok.",
++  "calendar.fast.theophanyEveWeekend.label": "Oruç, şarap ve zeytinyağı",
++  "calendar.fast.theophanyEveWeekend.rule": "Epifani arifesi, cumartesi veya pazar günü.",
++  "calendar.fast.theophany.label": "Oruçsuz",
++  "calendar.fast.theophany.rule": "Epifani bayramı, çarşamba veya cuma günü bile.",
+   "calendar.fast.brightWeek.label": "Aydınlık Hafta, oruçsuz",
+   "calendar.fast.brightWeek.rule": "Diriliş haftası, çarşamba ve cuma bile.",
+   "calendar.fast.trinityWeek.label": "Üçleme Haftası, oruçsuz",
+diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
+index 3bd31a14d..e47820f4b 100644
+--- a/lib/i18n/messages/uk.json
++++ b/lib/i18n/messages/uk.json
+@@ -507,6 +507,12 @@
+   "calendar.fast.none": "Без посту",
+   "calendar.fast.twelveDays.label": "Суцільний тиждень",
+   "calendar.fast.twelveDays.rule": "Святки, до навечір'я Богоявлення.",
++  "calendar.fast.theophanyEve.label": "Строгий піст",
++  "calendar.fast.theophanyEve.rule": "Навечір'я Богоявлення. Без м'яса, молочного, риби, вина та олії.",
++  "calendar.fast.theophanyEveWeekend.label": "Піст, вино та олія",
++  "calendar.fast.theophanyEveWeekend.rule": "Навечір'я Богоявлення, у суботу або неділю.",
++  "calendar.fast.theophany.label": "Без посту",
++  "calendar.fast.theophany.rule": "Свято Богоявлення, навіть у середу або п'ятницю.",
+   "calendar.fast.brightWeek.label": "Світлий тиждень, посту немає",
+   "calendar.fast.brightWeek.rule": "Тиждень Воскресіння Христового, навіть у середу та п'ятницю.",
+   "calendar.fast.trinityWeek.label": "Троїцький тиждень, посту немає",
+diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
+index ed3d5fb53..781b92245 100644
+--- a/lib/i18n/messages/ur.json
++++ b/lib/i18n/messages/ur.json
+@@ -499,6 +499,12 @@
+   "calendar.fast.none": "کوئی روزہ نہیں",
+   "calendar.fast.twelveDays.label": "بلا روزہ",
+   "calendar.fast.twelveDays.rule": "کرسمس کے بارہ دن، تجلی کی شام تک۔",
++  "calendar.fast.theophanyEve.label": "سخت روزہ",
++  "calendar.fast.theophanyEve.rule": "ظہورِ خداوندی سے ایک دن پہلے۔ گوشت، دودھ کی مصنوعات، مچھلی، مے اور تیل کے بغیر۔",
++  "calendar.fast.theophanyEveWeekend.label": "روزہ، مے اور تیل",
++  "calendar.fast.theophanyEveWeekend.rule": "ظہورِ خداوندی سے ایک دن پہلے، ہفتہ یا اتوار کو۔",
++  "calendar.fast.theophany.label": "بلا روزہ",
++  "calendar.fast.theophany.rule": "ظہورِ خداوندی کی عید، بدھ یا جمعہ کو بھی۔",
+   "calendar.fast.brightWeek.label": "روشن ہفتہ، بلا روزہ",
+   "calendar.fast.brightWeek.rule": "قیامت کا ہفتہ، بدھ اور جمعہ کو بھی۔",
+   "calendar.fast.trinityWeek.label": "تثلیث کا ہفتہ، بلا روزہ",
+diff --git a/lib/widget/labels.ts b/lib/widget/labels.ts
+index ecc05699e..eb34c5539 100644
+--- a/lib/widget/labels.ts
++++ b/lib/widget/labels.ts
+@@ -61,6 +61,9 @@ export type LabelsInput = {
+  */
+ const FAST_RULES: Record<FastRuleId, true> = {
+   twelveDays: true,
++  theophanyEve: true,
++  theophanyEveWeekend: true,
++  theophany: true,
+   brightWeek: true,
+   trinityWeek: true,
+   publicanWeek: true,
