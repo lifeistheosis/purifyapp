@@ -30,9 +30,11 @@ Six screens ask before anything is given, and the last one is a wait ("Setting u
 - **The fast** follows the answer as it does today, and is changed in Settings.
 - **"Skip"** stands on every question. The prayer and the account have their own way past, so each stands once.
 
-## A fault found on the way
+## A fault found on the way, in the app today
 
-A reader's second pick can vanish from their week (`lib/onboarding/week.ts`, `weekFor`): it is counted as already there when it stands further down than the week reaches. Of the 990 ways to pick two answers in order, 31 lose the second; a reader preparing to be received who picks The Gospels, then A rule of prayer, gets no rule of prayer. One line mends it, in `held.patch`. It is in the app today, so it need not wait for this design.
+A reader's second or third pick can vanish from their week (`lib/onboarding/week.ts`, `weekFor`). It is counted as already there when it stands further down than the week reaches, and is cut with the days past the sixth. A reader who has started going and picks The Gospels, then A rule of prayer, gets no rule of prayer. Of all the ways to pick two, 3 in 100 lose the second; of all the ways to pick three, about 9 in 100 lose one.
+
+The mend stands alone in `second-pick.patch`: two lines, a test that fails without them, and the reader map written again. The welcome's 391 tests, the types and lint pass with it. It need not wait for this design.
 
 ## By eye (checkMock's list, answered)
 
