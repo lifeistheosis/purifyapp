@@ -126,6 +126,7 @@ const CSS = `
 .words article p { margin: 0; max-width: none; line-height: 1.5; text-wrap: pretty; }
 .words article > p + p { margin-block-start: var(--k-space-3); }
 .words .pair, .words .both { display: grid; gap: var(--k-space-5); margin-block-start: var(--k-space-5); }
+.words article .note { margin-block-start: var(--k-space-5); }
 .words .both { gap: 0; }
 .words article .who { margin-block-end: 2px; font-size: var(--k-text-ui); line-height: 20px; font-weight: 600; color: var(--k-ink); }
 .words article .src { margin-block-start: 4px; font-size: var(--k-text-ui); line-height: 20px; color: var(--k-ink-3); }

@@ -12,7 +12,7 @@ His words: "yes five times is good, add the side by side pages too note that" (D
 | `phone-rock.png`, `phone-last-word.png` | Two of its four questions: what both keep, then the two answers |
 | `phone-foot.png` | Where the page leads |
 | `computer.png`, `computer-below.png` | The same page on a computer |
-| `the-pope-for-his-priest.pdf` | One sheet of paper for his priest, both sides: five questions in front, the page's words behind |
+| `the-pope-for-his-priest.pdf` | One sheet of paper for his priest, both sides: five questions in front, the page's words behind. The same as a page of his own, to tap: https://claude.ai/artifact/WmdVeEzF7FmA77bJSbEJ7W |
 
 ## What it is
 

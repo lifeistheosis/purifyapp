@@ -10,7 +10,7 @@ Two chats of Theology wait on him: the two prayers and the two chants (session_0
 | The mend for January 5 and 6, and for December 20 to 24 at a weekend: two patches, tested, held | the same folder, `README.md` | 4d82cbe93, 73b9683f2 |
 | The last days of the Nativity Fast lose their dates, which told an Old Calendar reader another month's | `lib/calendar/orthodox.ts`, 21 languages | 44309cc99 |
 | Note 44, a page for each day of the year: drawn, with its patch, pictures and reasons | `docs/plans/v2.1/day-pages/` | 73b9683f2 |
-| Note 22, the first side by side page, the Pope: drawn, with its patch, pictures, reasons, and one sheet of five questions for a priest | `docs/plans/v2.1/side-by-side/` | `92c56dd8`, `6fa67c79`, `6fe53044`, and the commits after them in that folder |
+| Note 22, the first side by side page, the Pope: drawn, with its patch, pictures, reasons, and one sheet of five questions for a priest | `docs/plans/v2.1/side-by-side/` | `92c56dd8` to `bd341c8d7`, and the one after it in that folder |
 | The two prayers for 2.1, and the same modern words over a reader's own departed and living | `docs/plans/v2.1/two-prayers.md` | 844118f4, 3f7acbb8, fd5ac8b9 |
 | Note 30: David, Joseph and James on the Sunday after the Nativity | `docs/plans/his-notes/30-sunday-after-nativity.md` | d9d713e0 |
 
@@ -18,7 +18,7 @@ Two chats of Theology wait on him: the two prayers and the two chants (session_0
 
 - **The fasts: his priest's answers on Sunday, December 27, and his own yes, typed in the fasts' chat, by December 28** (`asks/priest-fasts`). How they land: the folder's `README.md`, "How it lands". The apps need them in the build of December 29, the website before January 2 (question 3) and before Sunday, January 3 (the other two), when the Sunday letter prints both days. The other six questions change nothing until his priest speaks.
 - **Note 44: his yes, on his page, 04:43 UTC on December 26.** Built after December 29, once the priest has answered.
-- **Note 22, the Pope: a priest's word on the sheet, then his own yes, typed in the chat that builds it** (`asks/side-by-side`). The words wait for both, however long it takes. What follows from each of the priest's answers: the folder's `README.md`, "If the priest says otherwise".
+- **Note 22, the Pope: a priest's word on the sheet, then his own yes, both in the Overseer's chat, which then starts the build** (`asks/side-by-side`; the questions as a page of his: https://claude.ai/artifact/WmdVeEzF7FmA77bJSbEJ7W). The words wait for both, however long it takes. What follows from each of the priest's answers: the folder's `README.md`, "If the priest says otherwise".
 - **The two prayers: his yes, typed in Theology's first chat, by December 28** (`asks/two-prayers`). A no to the modern English goes to the Overseer at once: 2.1's line "In every prayer" must change before the final build. What comes out then: `docs/editorial/modern-english/README.md`, the bullets of December 25 and 26.
 - **The two chants: one recording of each, by December 28** (`asks/chants`; his taps are kept by the listening page, in its collection `answers`). Then a short letter to each owner, for him to send; his recordings; and the chants, by `docs/plans/v2.1/chants-pre-lent/README.md` and `docs/chants/ADDING-A-CHANT.md`.
 - **Note 30 on the website:** the Overseer's push, at his "put it live" (`docs/plans/his-notes/30-for-main.patch`).
