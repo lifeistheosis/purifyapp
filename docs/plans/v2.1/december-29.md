@@ -21,7 +21,7 @@ All of it is inside the apps too, but for the letter, so it is settled before th
 
 - **The list is in**, and pushed. What was done and how to try each part again: `docs/handoffs/updates.md`.
 - **The app is light enough:** 80.0 MB against 85.0, on the last export of December 26 (`fcd5dfcc2`). After it came only the small print's lines (`858a52a9e`: twelve files the app shares, walked on the website by its own checker, not yet in the app), and then the front page.
-- **Two lines still say NO**, and both are his: the chants (0 of 2) and his yes on the note. `node scripts/herald.mjs` names them.
+- **Three lines say NO** (`node scripts/herald.mjs`, December 26, 19:10 UTC). Two are his: the chants (0 of 2) and his yes on the note. **The third came in with the front page, and is the Updates chat's, before the commit is named:** `words:home.heroH1` is new, and nothing says where it is told. Only the website has that page, and none of the four reasons fits that. Suggested: a fifth reason, `site`, "only the website has it, and the note is the app's" (`NOT_TOLD` in `lib/whatsNew/herald.ts`, with its test), and its entry in `data/changelog/checklists/2.1.json`.
 - `node scripts/release.mjs check` stops on three things more, each of that day: this clone is shallow (`git fetch --unshallow origin`), no way back is written (`release.mjs back`), and the email has not been opened (`release.mjs email`).
 
 ## The day, in order
