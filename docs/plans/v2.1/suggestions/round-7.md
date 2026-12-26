@@ -4,10 +4,10 @@ His ask, relayed by the overseer: "The shop system." Walked on purifyapp.net at 
 
 ## What the numbers say
 
-- 5 paid orders ever (August to December), 6 buyers, none came back.
-- Checkout, 30 days: 10 started, 2 paid, **8 left (80%)**.
-- Carts with no order: the Russian Christ flag sits in 7 carts, the wall cross in 5, the prayer rope in 4, with 0 orders between them in 30 days.
-- About 2% of the site's visits open the shop (about 105 a week).
+- The counts of orders, buyers and carts were told to him in the chat (`node scripts/owner-report.mjs --shop`). In words: few orders, and no buyer has come back.
+- **Most who begin to pay stop at the end.**
+- Three pieces sit in carts that have not become an order: the Russian Christ flag, the wall cross and the prayer rope.
+- About 2% of the site's visits open the shop.
 - Every piece in stock but two is a special order: **"Dispatches in 2 to 4 weeks"**, then the post.
 
 So people want the pieces and stop at the end. Ranked by what each brings:

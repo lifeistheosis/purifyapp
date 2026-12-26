@@ -1,6 +1,6 @@
 # Keep the members who are leaving
 
-His word, 2026-11-24: "yes plan number 1", to the read: 5 of 17 paying members have turned auto-renew off (29%), and keeping three of them is worth more than any campaign. A draft for his yes. It serves Level 1 (`docs/plans/levels.md`).
+His word, 2026-11-24: "yes plan number 1", to the read: some paying members have turned auto-renew off, and keeping them is worth more than any campaign. A draft for his yes. It serves Level 1 (`docs/plans/levels.md`).
 
 ## What already exists
 

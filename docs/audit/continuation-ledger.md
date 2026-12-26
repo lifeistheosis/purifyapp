@@ -1849,7 +1849,7 @@ a row for everyone who ever had access, and `scripts/grandfather-plus.mjs`
 writes one for every account with a synced bookmark, note or collection
 before the paywall is enforced. How many accounts that is was not counted,
 so whether that run takes the table past a thousand is not known; out of
-2,295 accounts it well may. From then the Revenue tab and /invest would have
+that many accounts it well may. From then the Revenue tab and /invest would have
 counted paying members from a thousand rows in no stated order, and a push
 to Plus or Pro members would have left out members whose row was not among
 them.
@@ -3297,7 +3297,7 @@ and Discord.
 The owner, across one exchange. On hearing that the release email would
 reach two readers: "only 2 people turned on emails? how? we sent out 2,000?"
 (the 2,000 were the terms notice, an account notice, which had gone to 2,226
-of 2,336 accounts). On hearing that the privacy page made release news an
+of every account). On hearing that the privacy page made release news an
 optional list: "but that's just updates to the application?". And then:
 "ensure all emails we send has a unsubscribe button. but yes send out the
 v1.5 emails ensure it has a good design".
@@ -3422,7 +3422,7 @@ from the site's own origin, which is the one place the fault cannot show.
 - Every email since the cross went into the shell, in any mail app that
   loads pictures directly. Gmail fetches them through its own servers and
   does not apply this rule, which is why nobody had reported it.
-- The 1.5 letter would have gone to 2,336 accounts with its two pictures
+- The 1.5 letter would have gone to every account with its two pictures
   under the same rule. It was held.
 - The apps are another origin too (`https://localhost`,
   `capacitor://localhost`). Since 2026-09-27 they ask the optimizer for
@@ -3503,7 +3503,7 @@ published rows and 95 in the file, nothing to change, so the letter built
 from this tree is the letter the server built.
 
 **The send.** The server's draft, read before anything went: release, the
-list "New versions of Purify", 1.5, 2,339 accounts, no blockers, no words
+list "New versions of Purify", 1.5, every account, no blockers, no words
 refused, the postal address set, 1,571 left for bulk today. It went as job
 ce60d014, oldest accounts first, in four steps so that each answer came back
 whole: 100 at 16:06Z (19 seconds, none failed), then 499, 401 and 571. One

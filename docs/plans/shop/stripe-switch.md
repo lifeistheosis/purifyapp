@@ -16,7 +16,7 @@ go; the old account stays open until then." Plan only.
 - **`STRIPE_GIFT_PLUS_PRICE_ID`**: the gift's Price, an object in the old account. The shop, the gift card and Plus
   for life put their prices in each checkout and need no object.
 - **Web Plus** is sold by RevenueCat's Web Billing (`lib/billing/revenuecatWeb.ts`), on a Stripe account connected
-  in RevenueCat's own dashboard, not by our key. The owner report counts 2 paying by Stripe.
+  in RevenueCat's own dashboard, not by our key. The owner report counts who pays by Stripe.
 
 ## What cannot move by itself
 
