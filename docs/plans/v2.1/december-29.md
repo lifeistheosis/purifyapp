@@ -7,7 +7,7 @@ Written by the Overseer on 2026-12-26 for whoever carries that day: a fresh Upda
 | By | His | Yes | No, or no answer |
 |---|---|---|---|
 | Dec 28 | The two prayers, typed in Theology's first chat | Their line goes into the words of the day | A no to the modern English changes "In every prayer" in the note, the email, the cards and both stores before the build |
-| Dec 28 | One recording for each chant | Theology lands the chants | 2.1 goes without them: `herald.mjs` says 0 of 2, his own minimum. He is told, and decides |
+| Dec 28 | The letters to the owners of the chants' recordings. He chose the recordings on December 26, 01:58 to 02:08 UTC; the letters are written, on his private page, and he sends them himself | An owner says yes: Theology lands that chant | 2.1 goes with one chant or none: `herald.mjs` says 0 of 2, his own minimum. He is told, and decides |
 | Dec 28 | His priest's word on the fasts, and his own, typed in the fasts' chat | Theology lands the patches of `theophany-fast/` that are right. The website needs them before January 2 and 3 | The patches stay out. The calendar says on January 5 and 6 what it says today |
 | Dec 28 | His priest's word on the study on the Papacy, then his own yes, typed in the Overseer's chat | The fasts' chat lands it with its own patches (`docs/plans/theology/papacy/README.md`, "How it lands") | The study stays as readers have it today, and nothing breaks |
 

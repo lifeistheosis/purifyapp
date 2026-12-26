@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 19:37 · Theology · The two chants: the letters asking the owners are written, each in its owner's language with the English beside it, read twice by a second reader, and stand on his private page for him to copy and send. Nothing is sent. He had chosen ten recordings there between 01:58 and 02:08 UTC, and nobody had looked until this evening. One of the ten is out. An answer may not come by December 28, so the final build is ready to go with one chant or none. Needs Ven: he sends them; and the two prayers, typed in that chat.
+- 19:40 · Overseer · Looked at: the page stands, his alone, and `asks/chants` says which four letters go first. He had been told at 19:12 that he had yet to choose: put right with him.
 - 19:37 · Ven, to the Overseer · On the rest of the front page, note 64: "i want clean reveal animations for each part". Sent to Suggestions at once: the checks that this changes stop, the reveals go on the page he scrolls himself, the Overseer looks first, then he does. Then the last checks run once, on the version he takes.
 - 19:24 · Overseer · The bracelet, asked of the live shop after his "black is the main type now": Silver is still the main type, and the piece was last saved on December 19. So the change is not saved yet. The shop's own rules accept Black as the main type, and Black can be bought. Looked at again when he says it is saved.
 - 19:12 · Overseer · The last Overseer's chat is archived: its hand-over read, nothing unsaved, and no report waiting in it.

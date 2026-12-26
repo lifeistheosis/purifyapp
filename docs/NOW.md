@@ -12,7 +12,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 |---|---|---|
 | Dec 26 | 2.1's website, early, and the new front page | Live (below) |
 | Dec 27 | His priest's answers: the fasts, then the papacy study | His |
-| Dec 28 | Two chant recordings | His |
+| Dec 28 | Chant letters, sent | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
 | Dec 29 | The final build, step by step: `docs/plans/v2.1/december-29.md`. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes); the website it needs is live | Overseer |
@@ -35,7 +35,7 @@ What waits on him stands on his page; the last column is the rest.
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
 | Updates | 2.1's list is in (`docs/handoffs/updates.md`). Next, December 29: a fresh chat for the final build | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Saint Additions | Rests (`docs/handoffs/saints.md`). Next: the ten saints' languages, for after 2.1 | His list of saints |
-| Theology | Waiting for his two prayers and two recordings: session_01VuYTwcQLFEwmvtHx5A9iKU. For the fasts of January, and to land the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
+| Theology | Waiting for his two prayers and chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For the fasts of January, and to land the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Commentaries | Rests (`docs/handoffs/commentaries.md`). Next, December 30: a chapter's end, then the Reading Room | |
 | Shop | Rests (`docs/handoffs/shop.md`). Next, December 30: the front page, his yes is in | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
