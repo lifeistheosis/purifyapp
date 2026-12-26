@@ -13,7 +13,7 @@ import { formatLongDate, formatLongDateDual, formatMonthDay, formatMonthYear } f
 import { relativeTime } from "@/lib/community/relativeTime";
 import { recordDate } from "@/lib/profile/dates";
 
-import { dateLocale, deviceDateLocale, forgetDeviceDatesForTests, writesDatesIn } from "../deviceDates";
+import { dateLocale, dayInSentence, deviceDateLocale, forgetDeviceDatesForTests, writesDatesIn } from "../deviceDates";
 import { LOCALES } from "../locales";
 
 afterEach(() => {
@@ -212,6 +212,16 @@ describe("every screen that asks the device for a date", () => {
   it("and more than twenty places do", () => {
     const using = sources.filter((path) => readFileSync(join(root, path), "utf8").includes("dateLocale("));
     expect(using.length).toBeGreaterThan(20);
+  });
+});
+
+describe("a day named inside a sentence", () => {
+  it("stays on one line and stands by itself: beside Plus the Urdu line read \"Plus 1\", the month under it", () => {
+    expect(dayInSentence("2027-01-01T12:00:00Z", "en")).toBe("\u2068January\u00a01\u2069");
+    for (const { code } of LOCALES) {
+      const said = dayInSentence("2027-01-01T12:00:00Z", code);
+      expect(said, code).toMatch(/^\u2068[^ ]*[1\u0967][^ ]*\u2069$/); // Nepali writes its own 1
+    }
   });
 });
 

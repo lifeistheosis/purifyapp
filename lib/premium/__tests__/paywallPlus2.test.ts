@@ -166,6 +166,16 @@ describe("the button: his pick B", () => {
   });
 });
 
+describe("the two plans' names", () => {
+  it("Yearly keeps its whole name beside its saving, past its half of the row where a language needs it", () => {
+    const out = dock({ place: "web" });
+    const [yearly, monthly] = ["plus.plan.yearly", "plus.plan.monthly"].map((k) => out.match(new RegExp(`<button[^>]*class="([^"]*)"[^>]*><span class="truncate">${html(EN[k])}<`))?.[1] ?? "");
+    expect(yearly).toMatch(/\bmin-w-fit\b/);
+    expect(yearly).not.toMatch(/\bmin-w-0\b/);
+    expect(monthly).toMatch(/\bmin-w-0\b/);
+  });
+});
+
 describe("renews automatically until you cancel", () => {
   const renews = (lang: string) => html(say(lang, "plus.fine.renews"));
 

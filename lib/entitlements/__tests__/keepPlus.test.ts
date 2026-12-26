@@ -44,7 +44,7 @@ describe("given Plus, and the way to keep it", () => {
     expect(host).toMatch(/const loadWindow = \(\) => import\("\.\/KeepPlus"\)/);
     expect(host).toMatch(/if \(day && !asked\(day\)\) void attempt\(day\);/);
     // Looked for again while the app's own opening is still up: it looked once, and gave up, on the first page of the day.
-    expect(host).toMatch(/if \(busy\(\)\) \{\s*if \(Date\.now\(\) - since < PATIENCE_MS\) timer = window\.setTimeout\(\(\) => void attempt\(day\), RETRY_MS\);/);
+    expect(host).toMatch(/if \(busy\(\)\) \{\s*stood = true;\s*if \(Date\.now\(\) - since < PATIENCE_MS\) timer = window\.setTimeout\(\(\) => void attempt\(day\), RETRY_MS\);/);
     expect(read("components/layout/RootFrame.tsx").match(/<KeepPlusHost \/>/g)).toHaveLength(1);
   });
 

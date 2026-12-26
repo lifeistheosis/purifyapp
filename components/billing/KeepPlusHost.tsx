@@ -22,9 +22,10 @@ import { getTourState } from "@/lib/whatsNew/tourStore";
  * a reader rests on (lib/entitlements/keepPlus.ts). For everyone else it renders nothing, asks for nothing and loads
  * nothing: a reader the device does not already know to hold Plus is never looked up.
  *
- * It waits for the page to settle and never stands over something: a sheet, the tour, the app's opening. Nor does it
- * follow another window that opened by itself within the minute: then it waits for the next such page
- * (lib/ui/windowTurns.ts). Closing it in any way is an answer, and it is not asked again.
+ * It waits for the page to settle and never stands over something: a sheet, the tour, the app's opening, a menu a reader
+ * has open in the top bar. When that is put away the page settles again before it comes. Nor does it follow another
+ * window that opened by itself within the minute: then it waits for the next such page (lib/ui/windowTurns.ts). Closing
+ * it in any way is an answer, and it is not asked again.
  */
 const loadWindow = () => import("./KeepPlus").then((m) => exported(m, "KeepPlus"));
 const KeepPlus = dynamic(loadWindow, { ssr: false });
@@ -36,8 +37,17 @@ const RETRY_MS = 600;
 /** How long after they arrive it may still open on that page. */
 const PATIENCE_MS = 15_000;
 
+/** A menu of the top bar that is open: its button says so. */
+const OPEN_MENU = 'header [aria-expanded="true"]';
+
 const busy = () =>
-  !mayTakeTurn("keep") || document.visibilityState === "hidden" || isOverlayOpen() || isRouteExiting() || launchCoverUp() || getTourState().phase !== "idle" || document.querySelector(OVER_THE_PAGE) !== null;
+  !mayTakeTurn("keep") ||
+  document.visibilityState === "hidden" ||
+  isOverlayOpen() ||
+  isRouteExiting() ||
+  launchCoverUp() ||
+  getTourState().phase !== "idle" ||
+  document.querySelector(`${OVER_THE_PAGE}, ${OPEN_MENU}`) !== null;
 
 const asked = (ends: string): boolean => {
   try {
@@ -57,13 +67,20 @@ export function KeepPlusHost() {
     if (!keepPlusMayOpenOn(pathname) || cachedPremiumTier() !== "plus") return;
     let alive = true;
     let timer = 0;
+    let stood = false;
     const since = Date.now();
     // A gift's box waits until it is known whether this one is due.
     const stopWaiting = waitForTurn("keep");
     const attempt = async (day: string) => {
       if (busy()) {
+        stood = true;
         if (Date.now() - since < PATIENCE_MS) timer = window.setTimeout(() => void attempt(day), RETRY_MS);
         else stopWaiting();
+        return;
+      }
+      if (stood) {
+        stood = false;
+        timer = window.setTimeout(() => void attempt(day), SETTLE_MS);
         return;
       }
       if (!takeTurn("keep")) return;

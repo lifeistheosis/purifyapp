@@ -8,7 +8,7 @@ import { Close } from "@/components/ui/icons/Close";
 import { Sheet } from "@/components/ui/Sheet";
 import { cn } from "@/lib/cn";
 import { endsAtChristmas } from "@/lib/entitlements/keepPlus";
-import { dateLocale } from "@/lib/i18n/deviceDates";
+import { dayInSentence } from "@/lib/i18n/deviceDates";
 
 /**
  * "Your free Plus ends on January 1", once (his word, 2026-12-25: "or maybe a pop up?").
@@ -19,8 +19,7 @@ import { dateLocale } from "@/lib/i18n/deviceDates";
  */
 export function KeepPlus({ open, ends, onKeep, onClose }: { open: boolean; ends: string; onKeep: (e: MouseEvent<HTMLAnchorElement>) => void; onClose: () => void }) {
   const { t, locale } = useTranslate();
-  const day = new Date(ends).toLocaleDateString(dateLocale(locale), { day: "numeric", month: "long" });
-  const title = t("plus.keep.title", { day });
+  const title = t("plus.keep.title", { day: dayInSentence(ends, locale) });
   const christmas = endsAtChristmas(ends);
   return (
     <Sheet

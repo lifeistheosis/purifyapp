@@ -12,15 +12,25 @@
 // those before it, then opens as the reader comes to a page (each host keeps
 // its own rules for which pages, and for how long after they arrive).
 //
+// The minute holds through a reload and an address typed: the tab keeps the
+// moment too (2026-12-26, "Welcome back", a reload, and Keep Plus at once).
+//
 // What a reader opens is not one of these. A tour they start themselves ends
-// as one does, so nothing comes up behind it.
+// as one does, so nothing comes up behind it. The website's word about the app
+// (components/marketing/AppNudge.tsx) comes up on a tap, so it waits in no
+// order, but it keeps the minute as the others do.
 
 /** In the order they come: what introduces Purify and its release first, then what is a reader's own, then what is offered. */
 const ORDER = ["questions", "tour", "store", "clergy", "saved", "keep", "gift"] as const;
 export type OwnWindow = (typeof ORDER)[number];
+/** The website's word about the app: it keeps the minute, and waits for no one. */
+type OnTap = "app";
 
 /** Between one that was put away and the next. */
 export const APART_MS = 60_000;
+
+/** Where the tab keeps when the last was put away. */
+const AWAY_KEY = "purify:window.away";
 
 let up: OwnWindow | null = null;
 let lastAway = Number.NEGATIVE_INFINITY;
@@ -32,11 +42,22 @@ export function waitForTurn(which: OwnWindow): () => void {
   return () => void waiting.delete(which);
 }
 
+/** Whether a minute has gone since the last one was put away, on this page or the one loaded before it. */
+export function minuteGone(): boolean {
+  let last = lastAway;
+  try {
+    last = Math.max(last, Number(window.sessionStorage.getItem(AWAY_KEY)) || 0);
+  } catch {
+    // No storage: this page's own memory stands.
+  }
+  const since = Date.now() - last;
+  return since < 0 || since >= APART_MS;
+}
+
 /** Whether it would be given the screen now. */
 export function mayTakeTurn(which: OwnWindow): boolean {
   if (up !== null) return up === which;
-  const since = Date.now() - lastAway;
-  if (since >= 0 && since < APART_MS) return false;
+  if (!minuteGone()) return false;
   return !ORDER.slice(0, ORDER.indexOf(which)).some((before) => waiting.has(before));
 }
 
@@ -49,9 +70,14 @@ export function takeTurn(which: OwnWindow): boolean {
 }
 
 /** It was put away: the next waits a minute. */
-export function endTurn(which: OwnWindow): void {
+export function endTurn(which: OwnWindow | OnTap): void {
   if (up === which) up = null;
   lastAway = Date.now();
+  try {
+    window.sessionStorage.setItem(AWAY_KEY, String(lastAway));
+  } catch {
+    // As above.
+  }
 }
 
 /** It took the screen and never came up (its script did not come, the reader moved on): nobody waits for it. */
@@ -64,4 +90,9 @@ export function resetTurnsForTests(): void {
   up = null;
   lastAway = Number.NEGATIVE_INFINITY;
   waiting.clear();
+  try {
+    window.sessionStorage.removeItem(AWAY_KEY);
+  } catch {
+    // As above.
+  }
 }

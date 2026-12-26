@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { APART_MS, endTurn, mayTakeTurn, passTurn, resetTurnsForTests, takeTurn, waitForTurn } from "@/lib/ui/windowTurns";
+import { APART_MS, endTurn, mayTakeTurn, minuteGone, passTurn, resetTurnsForTests, takeTurn, waitForTurn } from "@/lib/ui/windowTurns";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
@@ -14,7 +14,10 @@ beforeEach(() => {
   resetTurnsForTests();
   vi.useFakeTimers({ now: Date.parse("2027-01-01T15:00:00Z"), toFake: ["Date"] });
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 const later = (ms: number) => vi.setSystemTime(Date.now() + ms);
 
@@ -75,6 +78,23 @@ describe("the windows that open by themselves", () => {
     expect(mayTakeTurn("gift")).toBe(true);
   });
 
+  it("keep the minute through a page loaded afresh: a reload, or an address typed", async () => {
+    const tab = new Map<string, string>();
+    vi.stubGlobal("window", { sessionStorage: { getItem: (k: string) => tab.get(k) ?? null, setItem: (k: string, v: string) => void tab.set(k, v), removeItem: (k: string) => void tab.delete(k) } });
+    takeTurn("tour");
+    endTurn("tour");
+    vi.resetModules();
+    const loaded = await import("@/lib/ui/windowTurns");
+    expect(loaded.minuteGone).not.toBe(minuteGone);
+    later(2_000);
+    expect(loaded.mayTakeTurn("keep")).toBe(false);
+    later(APART_MS - 2_000);
+    expect(loaded.mayTakeTurn("keep")).toBe(true);
+    // What the tab holds that is no time holds nobody back.
+    for (const [key] of tab) tab.set(key, "not a time");
+    expect(loaded.mayTakeTurn("keep")).toBe(true);
+  });
+
   it("are not held for ever by a clock that was set back", () => {
     endTurn("tour");
     later(-3_600_000);
@@ -101,6 +121,23 @@ describe("who takes turns", () => {
     // The tour ends in one place, however it ends; the questions are asked before anything else can be.
     expect(read("lib/whatsNew/tourStore.ts")).toContain('if (after.phase === "idle") endTurn("tour");');
     expect(read("components/onboarding/FirstRunGate.tsx")).toMatch(/onDone=\{\(dayOne\) => \{\s*setStart\(null\);[\s\S]{0,120}endTurn\("questions"\);/);
+  });
+
+  it("the website's word about the app keeps the minute too: a tap within it goes where it goes", () => {
+    endTurn("app");
+    expect(mayTakeTurn("keep")).toBe(false);
+    later(APART_MS);
+    expect(mayTakeTurn("keep")).toBe(true);
+    const src = read("components/marketing/AppNudge.tsx");
+    expect(src).toContain("if (seen() || inTask(window.location.pathname) || !minuteGone()) return;");
+    expect(src, "however it is put away").toMatch(/function markSeen\(\) \{\s*endTurn\("app"\);/);
+  });
+
+  it("Keep Plus waits while a menu of the top bar is open, and lets the page settle again after it", () => {
+    const src = read("components/billing/KeepPlusHost.tsx");
+    expect(src).toContain('const OPEN_MENU = \'header [aria-expanded="true"]\';');
+    expect(src).toContain("document.querySelector(`${OVER_THE_PAGE}, ${OPEN_MENU}`) !== null");
+    expect(src).toMatch(/if \(stood\) \{\s*stood = false;\s*timer = window\.setTimeout\(\(\) => void attempt\(day\), SETTLE_MS\);/);
   });
 
   it("nothing else in the frame round every page opens a window by a timer of its own", () => {

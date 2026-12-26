@@ -10,6 +10,7 @@ import { goingDone } from "@/lib/nav/going";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
 import { useDraggableSheet } from "@/lib/ui/useDraggableSheet";
+import { endTurn, minuteGone } from "@/lib/ui/windowTurns";
 import { useMobileStore, type StoreId } from "@/lib/platform/mobileWeb";
 import { readStoreRatings, type StoreRatings } from "@/lib/marketing/storeRatings";
 import { StoreButton, StoreRating } from "./storeBits";
@@ -36,6 +37,10 @@ import { StoreButton, StoreRating } from "./storeBits";
  * usually the search results. Going on replaces that entry with the page they
  * asked for, and staying steps back off it, so the history ends up as if the
  * pop-up had never been there.
+ *
+ * It keeps a minute's distance from the windows that open by themselves, and
+ * they from it (lib/ui/windowTurns.ts): a tap within that minute goes where it
+ * goes, and a later one is asked.
  *
  * It never interrupts a task already under way: signing in or up, an account,
  * checkout and orders, email preferences, a purchase, the gift an EIKON card
@@ -94,6 +99,7 @@ function seen(): boolean {
 }
 
 function markSeen() {
+  endTurn("app");
   try {
     sessionStorage.setItem(SEEN_KEY, "1");
   } catch {
@@ -130,7 +136,7 @@ export function AppNudge() {
     if (!store) return;
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (seen() || inTask(window.location.pathname)) return;
+      if (seen() || inTask(window.location.pathname) || !minuteGone()) return;
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
       let url: URL;

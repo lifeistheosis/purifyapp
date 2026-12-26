@@ -63,7 +63,7 @@ import { nativePlatform, useIsNative } from "@/lib/platform/native";
 import { NO_OFFERS, firstPlan, type Plan, type PlusOffers } from "@/lib/billing/offers";
 import { PRO_SOLD_ROWS, PRO_TERMS, SOON_LABEL } from "@/lib/premium/plusRows";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { dateLocale } from "@/lib/i18n/deviceDates";
+import { dayInSentence } from "@/lib/i18n/deviceDates";
 import {
   DockNote,
   FeatureRow,
@@ -574,7 +574,7 @@ export function ReadyBottom({
           ) : null}
           {tier === "plus" && givenEndsOn ? (
             <p data-given-ends="" className="mx-auto mt-3 max-w-[340px] text-balance text-center font-sans text-detail leading-relaxed text-paper/75">
-              {t("plus.screen.endsOn", { day: new Date(givenEndsOn).toLocaleDateString(dateLocale(locale), { day: "numeric", month: "long" }) })}
+              {t("plus.screen.endsOn", { day: dayInSentence(givenEndsOn, locale) })}
             </p>
           ) : null}
           {message ? <DockNote>{message}</DockNote> : null}
@@ -693,7 +693,7 @@ export function PlusOwnedFoot({
   endsOn?: string | null;
 }) {
   const { t, locale } = useTranslate();
-  const day = endsOn ? new Date(endsOn).toLocaleDateString(dateLocale(locale), { day: "numeric", month: "long" }) : null;
+  const day = endsOn ? dayInSentence(endsOn, locale) : null;
   return (
     <PaywallFoot>
       <p className="text-center font-heading text-title-sm font-semibold text-paper">{t("plus.screen.plusTitle")}</p>
