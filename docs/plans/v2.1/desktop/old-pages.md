@@ -37,6 +37,7 @@ Each section mends its own, with its next work.
 |---|---|
 | Saint Additions | **On the Incarnation, chapter 5** opens with St. Athanasius's own words set as the editor's summary, small and grey (seen twice). It is the only one: 180 chapter headings in six works were read. The edition has no summary there; the file's paragraph opens with "§5.", which the rule in `lib/saints/divisions.ts` takes for one. Readers' marks are kept by the paragraph's number, so it is not split in two |
 | Saint Additions | The chart of centuries shows one saint in the first, under "Apostles 24": only saints with a full year are counted |
+| Saint Additions | St. Ignatius is the "second bishop of Antioch" in his Life and the "third" over his letter to the Romans. Both can be said, with St. Peter counted or not; the two pages should say one |
 | Updates | `/calendar` on a computer: "Wonderwork-er" breaks, eleven names are cut in the squares, and on the 27th St. Stephen's own is gone |
 | Updates | `/about`: a space before a comma, "practice , most often". `/privacy`: "lat/long ," and "tag(the" (spacing alone, and still his yes). `/support/contact`: Send touches the foot's line |
 | Updates | A soft light still stands behind the marks of Topics, the heresies, Apologetics and the Florilegium |

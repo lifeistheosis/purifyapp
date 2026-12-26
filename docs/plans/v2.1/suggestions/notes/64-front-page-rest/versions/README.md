@@ -154,7 +154,7 @@ Nothing is translated before his priest has read it, and before Edgar's yes to t
 | The years | The same three | "The Church's history" (`onboard.day1.history.title`), "Today", "Find a parish" (`parishes.title`) |
 | The Our Father | "The prayer every Christian knows.", "The Lord's Prayer" | "Pray.", "Morning prayers" (`prayers.rule.morning.title`) |
 
-**What stays in English for everyone,** as it does on its own page: the twenty names, or the years' five sentences, or the prayer (but for German), and the facts on the wall. So a visitor in Greek or Arabic meets English names in the first thing under the opening. It is the names' second risk, and a larger one for the years. It can be mended for the names: only twenty show, and each could be written in every language, with a source for it.
+**What stays in English for everyone,** as it does on its own page: the twenty names, or the years' five sentences, or the prayer (but for German), and the facts on the wall. So a visitor in Greek or Arabic meets English names in the first thing under the opening. It is the names' second risk, and a larger one for the years. It can be mended for the names: only twenty show, and each could be written in every language, with a source for it. **If he takes the names, they are** (the Overseer, December 26, 23:46 UTC): it is part of the build. He is told of the risk with his pick.
 
 Never tried in any language but English: the question at its size in German, Georgian and Filipino (`fits.mjs`), and both lists in Arabic.
 
