@@ -18,6 +18,7 @@ Nothing designed ships without his yes.
 - **Mockups.** Draw from the app's own component, rendered from the app export, and change only what is proposed. Never draw interface by hand. `checkMock` (`scripts/mock-check.mjs`) passes before he sees it, and its by-eye list is answered.
 - **Phone first**, 360 to 412 wide, then wider.
 - **Every design is justified**: a short reason for each choice (what it is, why, what it does for the reader).
+- **Orthodox first, open to everyone.** What a newcomer meets (the front page, the first steps, a store picture, an advert) makes sense in one look to someone who is not Orthodox, and is no less Orthodox for it.
 - Sample words are plain, Plus is never promised to every reader, and a string that exists is used again. A new one goes into all 21 catalogs in the same commit.
 - A page, report, card or email starts from the kit (`docs/brand/design-kit.md`), and `node docs/brand/kit/check.mjs` passes. Emails are designed in `lib/email/` itself: one heading, one quiet line, and a centred foot that always has the way to unsubscribe, who sent it, the company's registered address and the site.
 
