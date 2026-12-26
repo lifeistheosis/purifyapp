@@ -527,7 +527,7 @@
   "calendar.fast.nativityWedFri.label": "Noel Orucu, sıkı",
   "calendar.fast.nativityWedFri.rule": "Et, süt ürünleri, balık, şarap ve zeytinyağı yok.",
   "calendar.fast.nativityFinal.label": "Noel Orucu, şarap ve zeytinyağı",
-  "calendar.fast.nativityFinal.rule": "Noel'den önceki son günler (20-24 Aralık). Şarap ve zeytinyağı yalnızca hafta içi.",
+  "calendar.fast.nativityFinal.rule": "Noel'den önceki son günler. Şarap ve zeytinyağı yalnızca hafta içi.",
   "calendar.fast.nativityWeekday.label": "Noel Orucu, balık serbest",
   "calendar.fast.nativityWeekday.rule": "Çarşamba ve cuma hariç hafta içi.",
   "calendar.fast.apostlesWeekend.label": "Havariler Orucu, balık serbest",

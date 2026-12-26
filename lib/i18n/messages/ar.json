@@ -543,7 +543,7 @@
   "calendar.fast.nativityWedFri.label": "صوم الميلاد، قاطع",
   "calendar.fast.nativityWedFri.rule": "بلا لحم أو ألبان أو سمك أو خمر أو زيت.",
   "calendar.fast.nativityFinal.label": "صوم الميلاد، خمر وزيت",
-  "calendar.fast.nativityFinal.rule": "الأيام الأخيرة قبل الميلاد (20 إلى 24 ديسمبر). الخمر والزيت في أيام الأسبوع فقط.",
+  "calendar.fast.nativityFinal.rule": "الأيام الأخيرة قبل الميلاد. الخمر والزيت في أيام الأسبوع فقط.",
   "calendar.fast.nativityWeekday.label": "صوم الميلاد، يسمح بالسمك",
   "calendar.fast.nativityWeekday.rule": "في أيام الأسبوع، ما عدا الأربعاء والجمعة.",
   "calendar.fast.apostlesWeekend.label": "صوم الرسل، يسمح بالسمك",

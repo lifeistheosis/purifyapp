@@ -527,7 +527,7 @@
   "calendar.fast.nativityWedFri.label": "Nativity Fast, strict",
   "calendar.fast.nativityWedFri.rule": "No meat, dairy, fish, wine, or oil.",
   "calendar.fast.nativityFinal.label": "Nativity Fast, wine and oil",
-  "calendar.fast.nativityFinal.rule": "The final stretch before Nativity (Dec 20 to 24). Wine and oil only on weekdays.",
+  "calendar.fast.nativityFinal.rule": "The final stretch before Nativity. Wine and oil only on weekdays.",
   "calendar.fast.nativityWeekday.label": "Nativity Fast, fish allowed",
   "calendar.fast.nativityWeekday.rule": "On weekdays, except Wednesday and Friday.",
   "calendar.fast.apostlesWeekend.label": "Apostles' Fast, fish allowed",

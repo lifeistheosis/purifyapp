@@ -531,7 +531,7 @@
   "calendar.fast.nativityWedFri.label": "Божићни пост, строги",
   "calendar.fast.nativityWedFri.rule": "Без меса, млечних производа, рибе, вина и уља.",
   "calendar.fast.nativityFinal.label": "Божићни пост, вино и уље",
-  "calendar.fast.nativityFinal.rule": "Последњи дани пред Божић (20. до 24. децембра). Вино и уље само радним данима.",
+  "calendar.fast.nativityFinal.rule": "Последњи дани пред Божић. Вино и уље само радним данима.",
   "calendar.fast.nativityWeekday.label": "Божићни пост, дозвољена риба",
   "calendar.fast.nativityWeekday.rule": "Радним данима, осим среде и петка.",
   "calendar.fast.apostlesWeekend.label": "Петровски пост, дозвољена риба",

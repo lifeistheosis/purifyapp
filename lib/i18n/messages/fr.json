@@ -527,7 +527,7 @@
   "calendar.fast.nativityWedFri.label": "Carême de la Nativité, strict",
   "calendar.fast.nativityWedFri.rule": "Ni viande, ni laitages, ni poisson, ni vin, ni huile.",
   "calendar.fast.nativityFinal.label": "Carême de la Nativité, vin et huile",
-  "calendar.fast.nativityFinal.rule": "La dernière ligne droite avant la Nativité (du 20 au 24 décembre). Vin et huile seulement en semaine.",
+  "calendar.fast.nativityFinal.rule": "La dernière ligne droite avant la Nativité. Vin et huile seulement en semaine.",
   "calendar.fast.nativityWeekday.label": "Carême de la Nativité, poisson autorisé",
   "calendar.fast.nativityWeekday.rule": "En semaine, sauf le mercredi et le vendredi.",
   "calendar.fast.apostlesWeekend.label": "Carême des Apôtres, poisson autorisé",

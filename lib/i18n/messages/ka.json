@@ -527,7 +527,7 @@
   "calendar.fast.nativityWedFri.label": "შობის მარხვა, მკაცრი",
   "calendar.fast.nativityWedFri.rule": "ხორცის, რძის ნაწარმის, თევზის, ღვინისა და ზეთის გარეშე.",
   "calendar.fast.nativityFinal.label": "შობის მარხვა, ღვინო და ზეთი",
-  "calendar.fast.nativityFinal.rule": "ბოლო დღეები შობამდე (20-24 დეკემბერი). ღვინო და ზეთი მხოლოდ სამუშაო დღეებში.",
+  "calendar.fast.nativityFinal.rule": "ბოლო დღეები შობამდე. ღვინო და ზეთი მხოლოდ სამუშაო დღეებში.",
   "calendar.fast.nativityWeekday.label": "შობის მარხვა, თევზი ნებადართულია",
   "calendar.fast.nativityWeekday.rule": "სამუშაო დღეებში, გარდა ოთხშაბათისა და პარასკევისა.",
   "calendar.fast.apostlesWeekend.label": "მოციქულთა მარხვა, თევზი ნებადართულია",

@@ -527,7 +527,7 @@
   "calendar.fast.nativityWedFri.label": "Karácsonyi böjt, szigorú",
   "calendar.fast.nativityWedFri.rule": "Hús, tejtermék, hal, bor és olaj nélkül.",
   "calendar.fast.nativityFinal.label": "Karácsonyi böjt, bor és olaj",
-  "calendar.fast.nativityFinal.rule": "Az utolsó szakasz karácsony előtt (december 20-24.). Bor és olaj csak hétköznap.",
+  "calendar.fast.nativityFinal.rule": "Az utolsó szakasz karácsony előtt. Bor és olaj csak hétköznap.",
   "calendar.fast.nativityWeekday.label": "Karácsonyi böjt, hal engedélyezett",
   "calendar.fast.nativityWeekday.rule": "Hétköznap, kivéve szerdát és pénteket.",
   "calendar.fast.apostlesWeekend.label": "Apostolok böjtje, hal engedélyezett",

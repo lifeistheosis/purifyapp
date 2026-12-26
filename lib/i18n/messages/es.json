@@ -527,7 +527,7 @@
   "calendar.fast.nativityWedFri.label": "Ayuno de la Natividad, estricto",
   "calendar.fast.nativityWedFri.rule": "Sin carne, lácteos, pescado, vino ni aceite.",
   "calendar.fast.nativityFinal.label": "Ayuno de la Natividad, vino y aceite",
-  "calendar.fast.nativityFinal.rule": "El último tramo antes de la Natividad (20 al 24 de diciembre). Vino y aceite solo entre semana.",
+  "calendar.fast.nativityFinal.rule": "El último tramo antes de la Natividad. Vino y aceite solo entre semana.",
   "calendar.fast.nativityWeekday.label": "Ayuno de la Natividad, se permite pescado",
   "calendar.fast.nativityWeekday.rule": "Entre semana, excepto miércoles y viernes.",
   "calendar.fast.apostlesWeekend.label": "Ayuno de los Apóstoles, se permite pescado",

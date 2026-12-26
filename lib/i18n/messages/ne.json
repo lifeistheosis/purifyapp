@@ -527,7 +527,7 @@
   "calendar.fast.nativityWedFri.label": "जन्मपर्वको उपवास, कडा",
   "calendar.fast.nativityWedFri.rule": "मासु, दूधजन्य, माछा, मद्य वा तेल बिना।",
   "calendar.fast.nativityFinal.label": "जन्मपर्वको उपवास, मद्य र तेल",
-  "calendar.fast.nativityFinal.rule": "क्रिसमसअघिका अन्तिम दिनहरू (डिसेम्बर २०-२४)। मद्य र तेल कार्यदिनमा मात्र।",
+  "calendar.fast.nativityFinal.rule": "क्रिसमसअघिका अन्तिम दिनहरू। मद्य र तेल कार्यदिनमा मात्र।",
   "calendar.fast.nativityWeekday.label": "जन्मपर्वको उपवास, माछा अनुमति छ",
   "calendar.fast.nativityWeekday.rule": "बुधबार र शुक्रबारबाहेक कार्यदिनमा।",
   "calendar.fast.apostlesWeekend.label": "प्रेरितहरूको उपवास, माछा अनुमति छ",

@@ -527,7 +527,7 @@
   "calendar.fast.nativityWedFri.label": "Рождественски пост, строг",
   "calendar.fast.nativityWedFri.rule": "Без месо, млечни, риба, вино и олио.",
   "calendar.fast.nativityFinal.label": "Рождественски пост, вино и олио",
-  "calendar.fast.nativityFinal.rule": "Последните дни преди Рождество (20-24 декември). Вино и олио само в делнични дни.",
+  "calendar.fast.nativityFinal.rule": "Последните дни преди Рождество. Вино и олио само в делнични дни.",
   "calendar.fast.nativityWeekday.label": "Рождественски пост, разрешена риба",
   "calendar.fast.nativityWeekday.rule": "В делнични дни, освен сряда и петък.",
   "calendar.fast.apostlesWeekend.label": "Петров пост, разрешена риба",

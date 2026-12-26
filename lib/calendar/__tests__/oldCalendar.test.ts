@@ -10,6 +10,8 @@
 // Dates are civil, at UTC noon. Pascha 2026 is April 12 and Pascha 2027 is
 // May 2, the same civil day in both reckonings.
 
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { currentSeason, dayReadings, fastingStatus, readingsOptionsFor } from "@/lib/calendar/orthodox";
 
@@ -103,5 +105,27 @@ describe("the readings", () => {
   it("read the Paschal table on the civil day", () => {
     expect(dayReadings(day("2026-04-12"), readingsOptionsFor("old")).source).toBe("paschal");
     expect(dayReadings(day("2026-04-12"), readingsOptionsFor("new")).source).toBe("paschal");
+  });
+});
+
+describe("a fast's line carries no date", () => {
+  // The Church's date is thirteen days off the phone's for an Old Calendar reader: "Dec 20 to 24" stood under
+  // January 4 and 5 until 2.1.
+  it("in any language", () => {
+    const dir = join(process.cwd(), "lib/i18n/messages");
+    const dated = readdirSync(dir)
+      .filter((f) => f.endsWith(".json"))
+      .flatMap((f) =>
+        Object.entries(JSON.parse(readFileSync(join(dir, f), "utf8")) as Record<string, string>)
+          .filter(([key, words]) => /^calendar\.fast(Short)?\./.test(key) && /\p{N}/u.test(words))
+          .map(([key]) => `${f} ${key}`),
+      );
+    expect(dated).toEqual([]);
+  });
+
+  it("nor in the calendar's own words, which the fasting letter prints", () => {
+    for (let t = Date.UTC(2026, 0, 1, 12); t < Date.UTC(2028, 0, 1, 12); t += 86_400_000) {
+      for (const style of ["new", "old"] as const) expect(fastingStatus(new Date(t), style).rule).not.toMatch(/\d/);
+    }
   });
 });
