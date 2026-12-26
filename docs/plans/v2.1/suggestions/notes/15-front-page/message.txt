@@ -1,0 +1,36 @@
+The website's front page: his church in the night, its mist going by, and the day under it
+
+His yes to the page as drawn (December 26, 09:00 UTC), "put it live once both
+checks pass" (09:16) and "put it live when it passes" (10:26), in the
+overseer's chat. The website's first page alone; nothing of 2.1 is told before
+January 1. No migration. Way back: git revert this one commit, and the early
+website under it stays as it is.
+
+- The first look is one great picture: his church before the moon, whole on
+  every phone and computer. The picture's own mist goes slowly by, once all
+  else has come. It stands still for whoever asks for less motion or saves
+  data, on a slow device, and out of sight.
+- One line in place of the old title, in all 21 languages: "Pray with the
+  Orthodox Church, every day." Its first words change by turns: learn about,
+  sing with, read about, discover. Nothing around them moves.
+- One button: "Open Purify" on a computer and a tablet, with "Download for
+  Windows" beside it for a visitor on Windows, and the visitor's own store on a
+  phone.
+- On a computer the welcome waits for a tap on "Open Purify" and no longer
+  covers the page by itself. Its steps, words and counts are as before. The
+  apps, the Windows app, a phone and a signed-in reader meet what they met.
+- Under the picture, the day: its saint or feast, the fast, the Epistle and the
+  Gospel, each a way to its own page. Where the calendar's fast waits for the
+  priest's word, the row says nothing of it.
+- With less motion asked for, the site's notice about it comes on the next
+  page, and no longer over the first one.
+- Gone from the first look: the "New" line, the old title and its two
+  sentences, "See today", the white cross. The rest of the page is as it was.
+- Search engines read one heading where there were two. The page's title, its
+  description and its address are unchanged.
+
+What was proved and what was not:
+docs/plans/v2.1/suggestions/notes/15-front-page/check.md
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01VuYTwd3KirFkCQ9bNwJtw5
