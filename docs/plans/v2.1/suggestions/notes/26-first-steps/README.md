@@ -1,10 +1,19 @@
 # 26. A new reader's first steps
 
-**Yes**, on his page, 2026-12-26. Built after 2.1's final build is cut on December 29, without the light behind the cross: his word the same night (`.claude/rules/design.md`, "No spotlight, no glow"). Drawn 2026-12-26 on the app's own code at `52e55463`; the change is `held.patch`, and none of it is on the branch as app code. Drawn together with the front page (`../15-front-page/`): the two are one first impression, and open on the same icon.
+**Yes**, on his page, 2026-12-26. Built after 2.1's final build is cut on December 29. Drawn 2026-12-26 on the app's own code; the change is `held.patch`, cut again the same night at `b180a5b0` without its light (below), and none of it is on the branch as app code. Drawn together with the front page (`../15-front-page/`): the two are one first impression, and open on the same icon.
 
 His word: "we need a better onboarding system". "What are you looking for" stays, "very very important", and his picture cards stay. No Plus in it.
 
 `before.jpg` is today's welcome, `after.jpg` the new one, for the same made-up reader: from a Protestant church, now going to an Orthodox one, who picks The Gospels, then A rule of prayer.
+
+## The light is out
+
+His word the same night: no glow behind anything (`.claude/rules/design.md`, "No spotlight, no glow"). He said yes knowing that it goes. The first drawing is kept: `kept/after-lit.jpg`.
+
+- **Behind the cross**, on the finish (3) and over "Where are you coming from?" (5). The cross stands sharp, with nothing behind it. At the build the finish is the one a chapter and the prayer rope end on (`docs/plans/chapter-end/README.md`), if he says yes to that one: every end wears the same.
+- **The blurred picture of the day** behind the other steps (all but 5). They stand on the app's own ground.
+- **The white glow round a picked answer** (5) **and a picked card** (7). The white pill, the ring and the number say it alone.
+- **What stays:** the stars and the horizon of step 5. The horizon is his own pick of October 28, the same in the app's opening and in the adverts, and it lights nothing up. Whether its glow goes too is his to say.
 
 ## What is weak today
 
@@ -45,12 +54,14 @@ The mend stands alone in `second-pick.patch`: two lines, a test that fails witho
 
 ## Checked
 
-`checkMock` passes on all eight steps on the seven palettes. By eye at 360 by 640, 390 and 412, in Light and in Arabic (the new lines are still in English there). On the smallest phone the icon behind the week steps back so the words stay clear.
+`checkMock` passes on all eight steps on the seven palettes, and again on all eight without the light. By eye at 360 by 640, 390 and 412, in Light and in Arabic (the new lines are still in English there); without the light, at 390. On the smallest phone the icon behind the week steps back so the words stay clear. Types: no errors, with the front page and Pray Together drawn in beside it. Lint asks only for the new lines in the catalogs.
 
 **Not checked:** a real phone, and the movement from step to step.
 
 ## For the build, after his yes
 
+- **The glow leaves the app's own classes** (`.ob-wf-cross`, `.ob-pill`, `.ob-says-ln`, `.ob-pick`, `.ob-pick-n` in `app/globals.css`), not only these screens. The tests that hold it change in the same commit (`whereFrom.test.ts`, `lookingFor.test.ts`), and Settings' "First focus" wears the same cards.
+- **Step 1 opens as the front page does.** He is choosing among four (`../15-front-page/`), with new words. If he likes them, "The whole Orthodox life, in one app." becomes the front page's own line.
 - **The counts:** the steps change, so the counting of the welcome changes with them (`lib/onboarding/counting.ts`), and the old and the new are never added together. The test of the account's place has ended (`lib/ab/tests.ts`, `ends: "2026-11-24"`), so nothing holds the questions still.
 - **The website and the app are one:** on the website it begins when a visitor taps Open Purify.
 - **Measured by one number:** how many of those who begin come back the next day.

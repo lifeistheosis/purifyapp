@@ -122,7 +122,9 @@ Never another face under a saint's name. What mends A and B, at the build:
 - With JavaScript off, all four stand whole.
 - The typecheck of the drawing's copy, and lint on what it changes.
 
-**Not checked:** the unit tests and the website's build with the change in, German or another long language, a real phone, and how fast the icon arrives on a slow connection.
+- The unit tests of the folders that read these files (`lib/ui`, `lib/nav`, `lib/marketing`, `lib/calendar`, `lib/i18n` and seven more): 3,036 pass and eight ask for their share of the build (below). None is a fault a visitor would see.
+
+**Not checked:** the website's build with the change in, German or another long language, a real phone, and how fast the icon arrives on a slow connection.
 
 ## For the build, after his letter
 
@@ -132,6 +134,7 @@ Never another face under a saint's name. What mends A and B, at the build:
 - **The day's sentence** (D): one for each kind of fast and feast, in every language, and a feast is celebrated, not remembered.
 - **The icons** go through `scripts/fetch-saint-heroes.mjs`, each recorded in `docs/licensing/SAINT_HEROES.md`, each read against `.claude/rules/content.md`. No picture on the page is on the list of works in Greece and Italy (`lib/marketing/heritagePictures.ts`), and a test keeps it so.
 - **The day is the visitor's:** the server draws its own, and the visitor's clock then corrects it. Dates are written by the browser's language, so the two must agree on the words.
+- **The eight tests that ask for their share:** the greeting takes the reader's own Pascha (`paschaReckoning`), the date a language the device can write (`deviceDates`), the drawn phone's fixed colours are named with their reason and the old page's leave the list (`lookSurfaces`, `lightSurfaces`), the verse's band and its line keep the classes the looks reach (`lookSurfaces`), and the list of faint shades loses the one that is gone (`faintText`).
 - **After it is live:** two weeks of watching what Google sends, since the page's words change.
 
 Size: medium. Hard: medium for C, more for B (the icons) and D (the sentences). Risk: it is the front door, so it goes out alone, with the old page one step away.

@@ -30,10 +30,10 @@ index 892e775e..25c9cdb7 100644
        <ul aria-labelledby={`${id}q`} className="mt-6 grid grid-cols-2 gap-2.5">
 diff --git a/components/onboarding/first/FirstSteps.tsx b/components/onboarding/first/FirstSteps.tsx
 new file mode 100644
-index 00000000..9098ec59
+index 00000000..c8cc492b
 --- /dev/null
 +++ b/components/onboarding/first/FirstSteps.tsx
-@@ -0,0 +1,332 @@
+@@ -0,0 +1,325 @@
 +"use client";
 +
 +import { useState, type CSSProperties, type ReactNode } from "react";
@@ -66,7 +66,6 @@ index 00000000..9098ec59
 +  const m = "linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / .55) 7%, black 14%, black 56%, rgb(0 0 0 / .5) 76%, transparent 96%)";
 +  return (
 +    <>
-+      <Light src={picture.src} strength={0.35} />
 +      <div className="absolute inset-x-0 top-[40px] -z-10" style={{ maskImage: m, WebkitMaskImage: m }}>
 +        {/* eslint-disable-next-line @next/next/no-img-element */}
 +        <img src={picture.src} alt={alt} className={cn("block w-full object-cover", height)} style={{ objectPosition: picture.focus }} />
@@ -81,16 +80,15 @@ index 00000000..9098ec59
 +  return <div aria-hidden className="absolute inset-x-0 bottom-0 -top-[92px] -z-10" style={{ background: `linear-gradient(to bottom, transparent 0, ${mix(76)} 78px, ${mix(90)} 150px, ${NIGHT} 250px)` }} />;
 +}
 +
-+/** The day's own light, kept behind the questions, so the whole way in is one room. */
-+function Light({ src, strength = 0.2 }: { src: string; strength?: number }) {
-+  return (
-+    <div aria-hidden className="absolute inset-0 -z-20 overflow-hidden">
-+      {/* eslint-disable-next-line @next/next/no-img-element */}
-+      <img src={src} alt="" className="absolute inset-0 h-full w-full scale-125 object-cover blur-[72px] saturate-[0.7]" style={{ opacity: strength }} />
-+      <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom, transparent 0%, ${NIGHT} 62%)` }} />
-+    </div>
-+  );
-+}
++// A drawing of still screens: in the build each of these buttons goes to the next step.
++const onward = () => {};
++
++/**
++ * Nothing glows (his word, 2026-12-26: .claude/rules/design.md, "No spotlight, no glow"). The app's own question and
++ * cards light the cross, the answer picked and its number from behind (app/globals.css, .ob-wf-cross, .ob-pill,
++ * .ob-says-ln, .ob-pick, .ob-pick-n). The white pill and the ring say it alone. At the build it leaves those classes.
++ */
++const NO_GLOW = "[&_.ob-wf-cross]:![filter:none] [&_:is(.ob-pill,.ob-says-ln,.ob-pick,.ob-pick-n)]:!shadow-none";
 +
 +/** Back, the three questions as three parts, and Skip. */
 +function Bar({ question, brand = false, skip = true }: { question?: 1 | 2 | 3; brand?: boolean; skip?: boolean }) {
@@ -125,7 +123,7 @@ index 00000000..9098ec59
 +
 +function Screen({ children, className }: { children: ReactNode; className?: string }) {
 +  return (
-+    <div data-first-screen="" data-sans-headings="" className={cn("fixed inset-0 z-[100] isolate flex flex-col overflow-y-auto bg-night text-paper", className)}>
++    <div data-first-screen="" data-sans-headings="" className={cn(NO_GLOW, "fixed inset-0 z-[100] isolate flex flex-col overflow-y-auto bg-night text-paper", className)}>
 +      {children}
 +    </div>
 +  );
@@ -134,22 +132,21 @@ index 00000000..9098ec59
 +export function FirstSteps({ at }: { at: FirstStep }) {
 +  const day = useChurchDay();
 +  if (!day) return <Screen>{null}</Screen>;
-+  const front = frontDay(day);
 +  switch (at) {
 +    case "today":
 +      return <TodayFirst />;
 +    case "prayer":
 +      return <OnePrayer />;
 +    case "finish":
-+      return <Finish light={CHRIST.src} />;
++      return <Finish />;
 +    case "account":
-+      return <Account light={front.picture.src} />;
++      return <Account />;
 +    case "where":
 +      return <Where />;
 +    case "church":
-+      return <YourChurch light={front.picture.src} />;
++      return <YourChurch />;
 +    case "looking":
-+      return <Looking light={front.picture.src} />;
++      return <Looking />;
 +    case "week":
 +      return <Week />;
 +  }
@@ -173,7 +170,7 @@ index 00000000..9098ec59
 +        </h1>
 +        <p className="mt-3 font-sans text-[19px] font-medium leading-[1.35] text-paper/90">The whole Orthodox life, in one app.</p>
 +        <div className="mt-8">
-+          <PrimaryButton>{t("onboard.welcome.begin")}</PrimaryButton>
++          <PrimaryButton onClick={onward}>{t("onboard.welcome.begin")}</PrimaryButton>
 +        </div>
 +      </div>
 +    </Screen>
@@ -193,7 +190,7 @@ index 00000000..9098ec59
 +        </h1>
 +        <p className="mt-3 text-balance font-serif text-[29px] leading-[1.32] text-paper">{t("prayers.today.jesusPrayerText")}</p>
 +        <div className="mt-8">
-+          <PrimaryButton>{t("community.respond.amen")}</PrimaryButton>
++          <PrimaryButton onClick={onward}>{t("community.respond.amen")}</PrimaryButton>
 +        </div>
 +        <button type="button" className="mt-2 inline-flex min-h-11 items-center px-4 font-sans text-caption font-medium text-paper/70">
 +          {t("onboard.reminders.notNow")}
@@ -203,12 +200,11 @@ index 00000000..9098ec59
 +  );
 +}
 +
-+function Finish({ light }: { light: string }) {
++/** The finish every end wears (docs/plans/chapter-end/README.md): the cross, sharp, with nothing behind it. */
++function Finish() {
 +  const { t } = useTranslate();
 +  return (
 +    <Screen className="items-center justify-center text-center">
-+      <Light src={light} strength={0.3} />
-+      <div aria-hidden className="absolute left-1/2 top-[40%] -z-10 size-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: "radial-gradient(closest-side, color-mix(in srgb, var(--color-paper) 15%, transparent), transparent)" }} />
 +      <span className="-mt-16 text-paper">
 +        <PurifyMark size={76} />
 +      </span>
@@ -217,11 +213,10 @@ index 00000000..9098ec59
 +  );
 +}
 +
-+function Account({ light }: { light: string }) {
++function Account() {
 +  const { t } = useTranslate();
 +  return (
 +    <Screen>
-+      <Light src={light} />
 +      <Bar skip={false} />
 +      <div className="flex flex-1 flex-col px-6 pb-5 pt-5">
 +        <h1 className="text-balance text-[30px] leading-[1.1] tracking-[-0.025em] text-paper">{t("onboard.account.title")}</h1>
@@ -253,7 +248,7 @@ index 00000000..9098ec59
 +  );
 +}
 +
-+function YourChurch({ light }: { light: string }) {
++function YourChurch() {
 +  const { t, locale } = useTranslate();
 +  const day = useChurchDay();
 +  const sorted = [...CHURCHES].sort((a, b) => t(`church.${a.id}`).localeCompare(t(`church.${b.id}`), locale));
@@ -280,7 +275,6 @@ index 00000000..9098ec59
 +  };
 +  return (
 +    <Screen className="overflow-hidden">
-+      <Light src={light} />
 +      <Bar question={2} />
 +      <div className="px-6 pt-5">
 +        <h1 className="text-balance text-[30px] leading-[1.1] tracking-[-0.025em] text-paper">Do you go to an Orthodox church?</h1>
@@ -298,17 +292,16 @@ index 00000000..9098ec59
 +        <p className="mb-4 text-center font-sans text-caption font-medium leading-[1.45] text-paper/80">
 +          {date} · {front.title}
 +        </p>
-+        <PrimaryButton>{t("onboard.continue")}</PrimaryButton>
++        <PrimaryButton onClick={onward}>{t("onboard.continue")}</PrimaryButton>
 +      </div>
 +    </Screen>
 +  );
 +}
 +
-+function Looking({ light }: { light: string }) {
++function Looking() {
 +  const [picks, setPicks] = useState<Intent[]>(["gospels", "prayer"]);
 +  return (
 +    <Screen>
-+      <Light src={light} />
 +      <Bar question={3} />
 +      <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-5">
 +        <LookingFor picks={picks} onToggle={(i) => setPicks((p) => togglePick(p, i))} onContinue={() => {}} />
@@ -349,7 +342,7 @@ index 00000000..9098ec59
 +        </h1>
 +        <p className="mt-2 font-sans text-ui leading-[1.5] text-paper/80">{first.bodyKey ? t(first.bodyKey) : null}</p>
 +        <div className="mt-5">
-+          <PrimaryButton>{t("onboard.day1.open")}</PrimaryButton>
++          <PrimaryButton onClick={onward}>{t("onboard.day1.open")}</PrimaryButton>
 +        </div>
 +        <ol className="mt-6">
 +          {week.slice(1).map((step, i) => {

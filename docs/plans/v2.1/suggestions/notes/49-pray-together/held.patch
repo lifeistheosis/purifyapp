@@ -34,10 +34,10 @@ index 9b5e763d..a1352126 100644
      </CampaignsGate>
    );
 diff --git a/components/campaigns/CampaignBoard.tsx b/components/campaigns/CampaignBoard.tsx
-index 482dd891..a558a463 100644
+index 482dd891..7e78bf1d 100644
 --- a/components/campaigns/CampaignBoard.tsx
 +++ b/components/campaigns/CampaignBoard.tsx
-@@ -1,52 +1,45 @@
+@@ -1,52 +1,42 @@
  "use client";
  
  import Link from "next/link";
@@ -69,9 +69,6 @@ index 482dd891..a558a463 100644
 -const DOOR_ROW = "set-link rule-way flex w-full items-center gap-3 text-start";
 +const NIGHT = "var(--color-night)";
 +const ground = (part: number) => `color-mix(in srgb, ${NIGHT} ${part}%, transparent)`;
-+const ink = (part: number) => `color-mix(in srgb, var(--color-paper) ${part}%, transparent)`;
-+/** The soft light one prayer's page has behind its icon. */
-+const POOL = `radial-gradient(closest-side, ${ink(11)} 0%, ${ink(9)} 30%, ${ink(5)} 58%, ${ink(1.5)} 82%, transparent 100%)`;
 +const MELT = "linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / .5) 5%, black 12%, black 58%, rgb(0 0 0 / .5) 78%, transparent 97%)";
 +
 +/** How many of those asking stand on the board before the rest are asked for. */
@@ -112,7 +109,7 @@ index 482dd891..a558a463 100644
    useCampaignUpkeep(true);
  
    useEffect(() => {
-@@ -54,117 +47,124 @@ export function CampaignBoard() {
+@@ -54,117 +44,124 @@ export function CampaignBoard() {
      void fetchBoard().then((res) => {
        if (live) setBoard(res);
      });
@@ -299,8 +296,8 @@ index 482dd891..a558a463 100644
 -        <p className="mt-9 border-t border-paper/10 pt-5 font-sans text-caption leading-[1.6] text-paper/70">{t("shop.campaignsAreThePrayersOf")}</p>
        </div>
 -    </section>
-+      <div className="relative isolate hidden md:block">
-+        <div aria-hidden className="absolute -inset-[34%] -z-10 rounded-full" style={{ background: POOL }} />
++      {/* Whole, and nothing behind it: his word, 2026-12-26 (.claude/rules/design.md, "No spotlight, no glow"). */}
++      <div className="hidden md:block">
 +        {/* eslint-disable-next-line @next/next/no-img-element */}
 +        <img src="/shop/media/holy-trinity-rublev-mounted.jpg" alt="The Holy Trinity, by St Andrei Rublev" width={964} height={1200} className="block h-[340px] w-auto rounded-[10px] shadow-[0_18px_50px_-12px_rgb(0_0_0/.55)] lg:h-[min(500px,56svh)]" />
 +      </div>
@@ -336,10 +333,10 @@ index 482dd891..a558a463 100644
    );
  }
 diff --git a/components/campaigns/CampaignPage.tsx b/components/campaigns/CampaignPage.tsx
-index b4f6c489..bad16214 100644
+index c985c726..36a7a786 100644
 --- a/components/campaigns/CampaignPage.tsx
 +++ b/components/campaigns/CampaignPage.tsx
-@@ -4,79 +4,56 @@ import Link from "next/link";
+@@ -4,81 +4,53 @@ import Link from "next/link";
  import { useRouter, useSearchParams } from "next/navigation";
  import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
  
@@ -385,9 +382,10 @@ index b4f6c489..bad16214 100644
 -import { cn } from "@/lib/cn";
 +import { NEED_ICON, campaignPicture, kindLabel, setIn, standingLabel } from "@/lib/campaigns/words";
  import { blockCommunityAuthor } from "@/lib/community/client";
--import { DEPARTED_PRAYER, departedPrayer } from "@/lib/prayers/commemoration";
-+import { departedPrayer } from "@/lib/prayers/commemoration";
+-import { departedIn, departedPrayer, livingLine } from "@/lib/prayers/commemoration";
++import { departedPrayer, livingLine } from "@/lib/prayers/commemoration";
  import { getPrayerIcon } from "@/lib/prayers/icons";
+ import { usePrayerEnglish } from "@/lib/prayers/usePrayerEnglish";
 -import { SUPPORT_EMAIL } from "@/lib/legal/entity";
  import { goBack } from "@/lib/nav/goBack";
 -import { hashFor, tabFromHash } from "@/lib/ui/sectionTabs";
@@ -399,17 +397,15 @@ index b4f6c489..bad16214 100644
 -/** The saint's row's pill (components/saints/BumpButton.tsx). */
 -const PILL =
 -  "tap-press inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-pill px-4 font-sans text-ui font-semibold motion-safe:transition-colors";
-+/** The light behind the icon: a soft pool of the page's own ink, falling off with no edge. */
-+const ink = (part: number) => `color-mix(in srgb, var(--color-paper) ${part}%, transparent)`;
-+const POOL = `radial-gradient(closest-side, ${ink(11)} 0%, ${ink(9)} 30%, ${ink(5)} 58%, ${ink(1.5)} 82%, transparent 100%)`;
- 
+-
  /**
 - * A campaign's own page (1.9), built as a saint's page is: its picture at
 - * the head under a clear bar, its name over the picture's foot, then what a
 - * reader does with it. Pray goes to the prayer, which stands whole on the
-- * page with the name in it, word for word from the prayer book and with its
-- * printing. Add to my prayers puts the name into the reader's own prayers
-- * (CampaignJoinSheet). Share sends its link, which names nobody.
+- * page with the name in it, the prayer book's words in the English the reader
+- * picked and with their printing. Add to my prayers puts the name into the
+- * reader's own prayers (CampaignJoinSheet). Share sends its link, which names
+- * nobody.
 + * One prayer's page, redrawn (note 49), one column on a phone and on a computer: the icon whole, who it is for
 + * and what its asker says, how many have prayed, the prayer with the name in it, and Amen.
   *
@@ -435,12 +431,13 @@ index b4f6c489..bad16214 100644
   */
  export function CampaignPage({ bar, plainBar }: { bar: ReactNode; plainBar: ReactNode }) {
    const { t } = useTranslate();
-@@ -126,12 +103,10 @@ export function CampaignPage({ bar, plainBar }: { bar: ReactNode; plainBar: Reac
+@@ -128,12 +100,11 @@ export function CampaignPage({ bar, plainBar }: { bar: ReactNode; plainBar: Reac
  }
  
  function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
 -  const { t, tn, locale } = useTranslate();
 +  const { t, locale } = useTranslate();
++  const [english] = usePrayerEnglish();
    const router = useRouter();
    const [campaign, setCampaign] = useState(first);
 -  const carried = useCarried();
@@ -450,7 +447,7 @@ index b4f6c489..bad16214 100644
    // Set when the change sheet hears that a moderator has read the campaign; asked once, as that sheet is put away.
    const readAgain = useRef(false);
    const [confirm, setConfirm] = useState<"takeDown" | "block" | null>(null);
-@@ -139,62 +114,21 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+@@ -141,64 +112,21 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
    const [busy, setBusy] = useState(false);
    const [notice, setNotice] = useState<string | null>(null);
    const [failed, setFailed] = useState<string | null>(null);
@@ -495,6 +492,8 @@ index b4f6c489..bad16214 100644
 -          banner: campaign.banner ?? null,
 -        }
 -      : null;
+-  // The prayer on this page in the English the reader picked in Settings, Prayers (2.1), as it is prayed.
+-  const [english] = usePrayerEnglish();
 -  const psalm = useCampaignPrayer(pick?.prayer ?? (campaign.prayer_rule && campaign.prayer_id ? { rule: campaign.prayer_rule, id: campaign.prayer_id } : null));
 -  // The icon its creator chose (2.0, lib/campaigns/banner.ts), or its kind's.
 -  const icon = getPrayerIcon(campaignPicture(campaign.for_whom, campaign.banner));
@@ -516,7 +515,7 @@ index b4f6c489..bad16214 100644
    // The ••• at the top is the bar's, and asks (lib/campaigns/pageMenu.ts).
    useEffect(() => {
      const open = () => setSheet("menu");
-@@ -202,33 +136,6 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+@@ -206,33 +134,6 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
      return () => window.removeEventListener(CAMPAIGN_MENU_EVENT, open);
    }, []);
  
@@ -550,7 +549,7 @@ index b4f6c489..bad16214 100644
    /** Its creator keeps it out of "Prayed by many", or lets it stand there (his yes to item 118). */
    async function list(next: boolean) {
      if (busy) return;
-@@ -243,20 +150,6 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+@@ -247,20 +148,6 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
      setCampaign({ ...campaign, listed: next });
    }
  
@@ -571,7 +570,7 @@ index b4f6c489..bad16214 100644
    function said(message: string) {
      setSheet(null);
      setFailed(null);
-@@ -348,200 +241,95 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+@@ -352,200 +239,96 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
      goBack(router, HOME);
    }
  
@@ -593,27 +592,27 @@ index b4f6c489..bad16214 100644
 -
 -      {picturesOn ? <CampaignPictures campaignId={campaign.id} mine={mine} result={pictures} reload={reloadPictures} onNotice={said} /> : null}
 -
--      {/* The prayer, whole, with the name in it: word for word from the
--          prayer book, and where it is printed. */}
+-      {/* The prayer, whole, with the name in it: the prayer book's words, in
+-          the English the reader picked, and where they are printed. */}
 -      <h2 id="campaign-prayer" tabIndex={-1} className="mt-8 scroll-mt-24 font-heading text-lede leading-tight text-paper focus:outline-none">
 -        {t("campaigns.thePrayer")}
 -      </h2>
 -      {campaign.for_whom === "departed" ? (
 -        <>
 -          <div lang="en" dir="ltr" className="mt-3">
--            {departedPrayer([name]).map((line, i) => (
+-            {departedPrayer([name], english).map((line, i) => (
 -              <p key={i} className={cn("break-words font-serif text-[16px] italic leading-[1.6] text-paper/90", i > 0 && "mt-2")}>
 -                {line}
 -              </p>
 -            ))}
 -          </div>
 -          <p className="mt-3 font-sans text-caption leading-relaxed text-paper/70">
--            {t("prayers.reader.sourceLabel")} {DEPARTED_PRAYER.source}
+-            {t("prayers.reader.sourceLabel")} {departedIn(english).source}
 -          </p>
 -        </>
 -      ) : (
 -        <div className="mt-3">
--          <p className="break-words font-serif text-[16px] italic leading-[1.6] text-paper/90">{t("prayers.commemorate.living")}</p>
+-          <p className="break-words font-serif text-[16px] italic leading-[1.6] text-paper/90">{livingLine(t("prayers.commemorate.living"), locale, english)}</p>
 -          <p className="mt-2 break-words font-serif text-[16px] leading-[1.6] text-paper">{name}</p>
 -        </div>
 -      )}
@@ -749,10 +748,10 @@ index b4f6c489..bad16214 100644
 -          </header>
 +      <section className="under-topbar relative isolate overflow-x-clip bg-night px-5 text-paper">
 +        <div className="relative mx-auto flex min-h-[100svh] w-full max-w-[560px] flex-col items-center pb-5 pt-[calc(3.75rem+env(safe-area-inset-top,0px))] text-center md:min-h-0 md:pb-16 md:pt-6">
-+          {/* The icon whole, as it hangs on a wall, in a soft pool of the page's own ink. 255 at three pixels to the
-+              point is 765, and the smallest of the needs' files is 766 high: none is drawn past its own pixels. */}
-+          <div className="relative -z-10">
-+            <div aria-hidden className="absolute left-1/2 top-1/2 -z-10 size-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: POOL }} />
++          {/* The icon whole, as it hangs on a wall, with nothing behind it (his word, 2026-12-26: .claude/rules/design.md,
++              "No spotlight, no glow"). 255 at three pixels to the point is 765, and the smallest of the needs' files is
++              766 high: none is drawn past its own pixels. */}
++          <div>
 +            <ArrivingImage src={icon.src} alt={icon.alt} decoding="async" className="block h-[min(255px,33svh)] w-auto rounded-[8px] shadow-[0_18px_50px_-12px_rgb(0_0_0/.55)] md:h-[320px]" />
 +          </div>
  
@@ -798,18 +797,19 @@ index b4f6c489..bad16214 100644
 +            </p>
 +          ) : null}
 +
-+          {/* The prayer, with the name in it: the app's own line for the living, Hapgood's prayer for the reposed. */}
++          {/* The prayer, with the name in it, in the English the reader picked (Settings, Prayers): the app's own line for
++              the living, Hapgood's prayer for the reposed. */}
 +          <div id="campaign-prayer" className="my-auto w-full max-w-[25em] py-7 font-sans text-[21px] font-medium leading-[1.42] tracking-[-0.01em] text-paper md:max-w-[23em] md:text-[23px]">
 +            {campaign.for_whom === "departed" ? (
 +              <div lang="en" dir="ltr" className="space-y-3 text-start text-[18px]">
-+                {departedPrayer([name]).map((line, i) => (
++                {departedPrayer([name], english).map((line, i) => (
 +                  <p key={i}>{line}</p>
 +                ))}
 +              </div>
              ) : (
 -              about
 +              <>
-+                <p className="text-balance">{t("prayers.commemorate.living")}</p>
++                <p className="text-balance">{livingLine(t("prayers.commemorate.living"), locale, english)}</p>
 +                <p dir="auto" className="mt-2 font-bold">
 +                  {name}
 +                </p>
@@ -850,7 +850,7 @@ index b4f6c489..bad16214 100644
        <CampaignReportSheet open={sheet === "report"} campaignId={campaign.id} onClose={() => setSheet(null)} onDone={said} />
        {/* Its picture and its words, its creator's to change at any time (2.0); its title stays as it was
            started. The sheet is its creator's whatever the campaign's state, so reading the campaign again
-@@ -549,7 +337,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+@@ -553,7 +336,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
        {mine ? <CampaignChangeSheet open={sheet === "change"} campaign={campaign} onClose={closeChange} onDone={changed} onLate={heardLate} /> : null}
  
        {/* The menu at the top: what its creator can do, or Report and Block. */}
@@ -859,7 +859,7 @@ index b4f6c489..bad16214 100644
          {/* Settings' own rows (components/settings/LitPanel.tsx): a glyph on
              its plate, the words, and what the row does. */}
          <div className="set-panel mb-1 mt-1">
-@@ -569,14 +357,6 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+@@ -573,14 +356,6 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
                    control={<Switch on={campaign.keep_after_end === true} onChange={(on) => void keep(on)} label={t("campaigns.keepAfter")} />}
                  />
                ) : null}
@@ -874,7 +874,7 @@ index b4f6c489..bad16214 100644
                {running && manyOn ? (
                  <Row
                    icon={<Orans size={17} />}
-@@ -645,10 +425,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+@@ -649,10 +424,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
        <ConfirmDialog
          open={confirm === "takeDown"}
          title={t("campaigns.takeDown")}

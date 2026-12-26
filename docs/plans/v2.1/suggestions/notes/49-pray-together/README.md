@@ -1,6 +1,8 @@
 # 49. Pray Together, redrawn
 
-**Yes**, on his page, 2026-12-26, to all three: the phone's list, one prayer's page, and the computer. Built after 2.1's final build is cut on December 29, without the pool of light behind the icons: his word the same night (`.claude/rules/design.md`, "No spotlight, no glow"). Drawn 2026-12-26 on the app's own code at `b726e0bd`; the change is `held.patch`, and none of it is on the branch as app code.
+**Yes**, on his page, 2026-12-26, to all three: the phone's list, one prayer's page, and the computer. Built after 2.1's final build is cut on December 29. Drawn 2026-12-26 on the app's own code; the change is `held.patch`, cut again the same night at `b180a5b0`, and none of it is on the branch as app code.
+
+**The pool of light behind the icons is out,** on the board and on one prayer's page: his word the same night (`.claude/rules/design.md`, "No spotlight, no glow"). Each icon hangs whole on the page's own ground. The lit pictures are kept in `kept/`. The page also prays in the English a reader picked, which 2.1 brought after the first drawing.
 
 His word: "prayer campaigns fully revamped". "It has to be clean and minimal, and yes mobile and desktop". "The overview should be brief". "Especially for mobile, I want it to feel smooth, look smooth, and I want it to be shareable".
 
@@ -59,7 +61,7 @@ A name stands on it only if the one who asked says so.
 
 ## Checked
 
-Types: no errors. Lint: clean on what changed. `checkMock` passes on the seven palettes for the board and for one prayer, each on a phone and on a computer. By eye: the eight pictures, 360 by 640 and 820 wide, and the four new screens in Light and in Arabic (the new words are still in English there).
+Types: no errors. Lint: clean on what changed. `checkMock` passes on the seven palettes for the board and for one prayer, each on a phone and on a computer. By eye: the eight pictures, 360 by 640 and 820 wide, and the four new screens in Light and in Arabic (the new words are still in English there). Without the pool: types, `checkMock` on the seven palettes for all four, and the four pictures by eye.
 
 The first drawing of the board on a computer failed by eye, though nobody had looked: the names lay on the icon and it cut a halo. It was drawn again as above.
 
