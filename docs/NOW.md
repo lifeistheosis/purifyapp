@@ -40,7 +40,7 @@ What waits on him stands on his page; the last column is the rest.
 | Shop | Rests (`docs/handoffs/shop.md`). Next, December 30: the front page, his yes is in | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
 | Admin | Rests (`docs/handoffs/admin.md`). Next, December 30: Traffic on a phone, then what has his yes, the gift's box and email among them | |
-| Suggestions | session_01VuYTwb4sgKpqvsWSQLdTrX: eight of the profile's ten pieces, drawn again (`docs/handoffs/suggestions.md`). Then note 21 | |
+| Suggestions | Rests (`docs/handoffs/suggestions.md`). Next: his answers on notes 54 and 26, then note 21 | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`.

@@ -2,9 +2,23 @@
 
 **Yes**, on his page, 2026-12-26. Built after 2.1's final build is cut on December 29. Drawn 2026-12-26 on the app's own code; the change is `held.patch`, cut again the same night at `b180a5b0` without its light (below), and none of it is on the branch as app code. Drawn together with the first front page (`../15-front-page/kept/`), which opened on the same icon. He turned that page down, and the new one (`../15-front-page/`) opens on his church in the mist.
 
+**One question of his is open, on his page since December 26, 12:42 UTC** (`asks/first-step-church`): the first step on that same church, or on the day's icon as he said yes to it. Next section.
+
 His word: "we need a better onboarding system". "What are you looking for" stays, "very very important", and his picture cards stay. No Plus in it.
 
 `before.jpg` is today's welcome, `after.jpg` the new one, for the same made-up reader: from a Protestant church, now going to an Orthodox one, who picks The Gospels, then A rule of prayer.
+
+## The first step: the church, or the day's icon
+
+`church.jpg` shows the front page as it is today, the first step he said yes to, and the first step on the church.
+
+- **What it is.** The front page's own church, name and title, each in the place it has there. The store's button goes, "Begin" comes at the foot, where every later step has its button, and the day's saint stands small under the title.
+- **Why.** The front page opens on the church since December 26. A reader who taps "Open Purify" stays in one place, and only the button changes.
+- **I recommend the church. The risk:** the day's icon no longer fills the first screen a new reader sees.
+- **Checked:** `checkMock` passes on the seven palettes with pixels. The church, the title and the mark stand within 1 px of where the front page has them, at 360 by 640, 390 by 844 and 412 by 915, and "Begin" is seen on each without a scroll.
+- **Not checked:** a real phone, and the movement from the front page into it.
+- **If he says the church:** `church.patch` goes on after `front-day.patch` and `held.patch`. The apps' export leaves `public/front/` out (`scripts/native-build.mjs`, "public", "front"), so the build brings the church along: the 2x size alone is enough, 31 KB in AVIF and 41 in WebP. On the website the step repeats the page just left, so there the tap may go straight to the prayer: show him that at the build.
+- **If he says the icon:** nothing changes, and `church.patch` stays here.
 
 ## The light is out
 
@@ -62,7 +76,7 @@ The mend stood alone in `second-pick.patch`: two lines, a test that fails withou
 
 - **`held.patch` goes on with `git apply --3way`**, after `front-day.patch` (tried on December 26 on the branch at `2e324588b`, no clash). A plain apply of it stops in `lib/onboarding/week.ts`.
 - **The glow leaves the app's own classes** (`.ob-wf-cross`, `.ob-pill`, `.ob-says-ln`, `.ob-pick`, `.ob-pick-n` in `app/globals.css`), not only these screens. The tests that hold it change in the same commit (`whereFrom.test.ts`, `lookingFor.test.ts`), and Settings' "First focus" wears the same cards.
-- **Does step 1 follow the front page?** He said yes to this step with the day's icon on it. The front page now opens on the church in the mist (`../15-front-page/`), so a reader who taps "Open Purify" would go from the one to the other. Ask him once, when that page has his yes: keep the icon, or the same picture and "Pray with the Orthodox Church, every day." on both.
+- **Step 1 waits for his answer:** the church or the day's icon (above).
 - **The day comes from one place.** `front-day.patch` is what is left of the first front page's own reading of the day. The new one has its own (`lib/marketing/frontDays.ts`): use that, and let the older file go. The older one also greets everyone by one Pascha, whatever their Church's (`paschaReckoning.test.ts`).
 - **Found by every unit test on December 26, to mend at the build:** `FirstSteps.tsx` asks the device for a date in a language the device may not write (`lib/i18n/__tests__/deviceDates.test.ts`), and four new lines and the icon's name wait for the 21 catalogs (`hardcodedScan.test.ts` names them). `app/draft/first/` is only for looking and does not go in.
 - **The counts:** the steps change, so the counting of the welcome changes with them (`lib/onboarding/counting.ts`), and the old and the new are never added together. The test of the account's place has ended (`lib/ab/tests.ts`, `ends: "2026-11-24"`), so nothing holds the questions still.
