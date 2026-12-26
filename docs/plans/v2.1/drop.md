@@ -530,7 +530,7 @@ purifyapp.net
 
 Waits on: his yes on the look
 
-> Stills, one for the release and one for each point: docs/brand/kit/cards/2.1/README.md.
+> Stills, one for the release and five for what is new: docs/brand/kit/cards/2.1/README.md.
 
 The files are in `docs/brand/kit/cards` in this repository.
 
