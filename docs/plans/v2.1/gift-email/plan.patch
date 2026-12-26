@@ -1,0 +1,91 @@
+diff --git a/components/premium/PlanScreen.tsx b/components/premium/PlanScreen.tsx
+index e58e7c2d..56eae649 100644
+--- a/components/premium/PlanScreen.tsx
++++ b/components/premium/PlanScreen.tsx
+@@ -50,15 +50,17 @@ function fmtDate(iso: string): string {
+   });
+ }
+ 
++/** Plus that was given, by us with thanks or as a gift: the day here is the day it ends, never one it renews on. */
++const wasGiven = (plan: ClientPlan): boolean => plan.source === "comp" || plan.source === "gift";
++
+ function billing(plan: ClientPlan, t: (key: string, replacements?: Record<string, string | number>) => string): { label: string; value: string } {
+   const until = plan.tier === "pro" ? plan.proUntil : plan.plusUntil;
+-  const comp = plan.source === "comp";
+   if (plan.supporter && !until) return { label: t("yourPlan.access"), value: t("yourPlan.lifetime") };
+   if (!until) return { label: t("yourPlan.renews"), value: t("yourPlan.notRecorded") };
+   const farFuture = new Date(until).getFullYear() >= 2090;
+-  if (comp) {
++  if (wasGiven(plan)) {
+     return {
+-      label: t("yourPlan.source.comp"),
++      label: sourceLabel(plan.source, t),
+       value: farFuture ? t("yourPlan.noExpiry") : t("yourPlan.until", { date: fmtDate(until) }),
+     };
+   }
+@@ -209,9 +211,9 @@ export function PlanView({ plan }: { plan: ClientPlan }) {
+       <div className="relative mx-auto w-full max-w-[680px] px-5 md:px-8">
+         {/* Status */}
+         {/* Given Plus says so once, over its end: "Complimentary" stood in two tiles, and out of one of them on a phone. */}
+-        <div className={cn("reveal-rise mt-5 grid gap-2", plan.source === "comp" ? "grid-cols-2" : "grid-cols-3")} style={delay(1)}>
++        <div className={cn("reveal-rise mt-5 grid gap-2", wasGiven(plan) ? "grid-cols-2" : "grid-cols-3")} style={delay(1)}>
+           <StatTile label={t("ui.plan")} value={isPro ? "Pro" : "Plus"} />
+-          {plan.source === "comp" ? null : <StatTile label={t("ui.accessVia")} value={source} />}
++          {wasGiven(plan) ? null : <StatTile label={t("ui.accessVia")} value={source} />}
+           <StatTile label={bill.label} value={bill.value} />
+         </div>
+ 
+@@ -226,7 +228,8 @@ export function PlanView({ plan }: { plan: ClientPlan }) {
+           <Link href="/prayers/today" className={PREMIUM_CTA}>
+             {t("ui.backToReading")}
+           </Link>
+-          {/* Given Plus with an end can be kept (his word, 2026-12-25); anything billed is managed. */}
++          {/* Given Plus with an end can be kept (his word, 2026-12-25); anything billed is managed. A gift keeps the way to
++              manage: a member who pays reads "gift" here too, from the day they open one to their next renewal. */}
+           {givenPlusEnds(plan) ? (
+             <Link href="/pricing" className={PREMIUM_GHOST}>
+               {t("plus.screen.keepIt")}
+diff --git a/lib/premium/__tests__/givenPlan.test.ts b/lib/premium/__tests__/givenPlan.test.ts
+new file mode 100644
+index 00000000..9eadce8d
+--- /dev/null
++++ b/lib/premium/__tests__/givenPlan.test.ts
+@@ -0,0 +1,38 @@
++// Your plan for Plus that was given (his note 6, 2026-12-25: "make sure that system's fully set up and whatever they see
++// actually looks good"). Until 2.1 a gift's reader read "Renews on" over the day their gift ends, though nothing renews.
++
++import { createElement } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { describe, expect, it } from "vitest";
++
++import { MessagesProvider } from "@/components/i18n/MessagesProvider";
++import { PlanView } from "@/components/premium/PlanScreen";
++import type { ClientPlan } from "@/lib/entitlements/client";
++
++const plan = (source: string, plusUntil = "2027-03-25T16:00:00.000Z"): ClientPlan => ({ tier: "plus", plusUntil, proUntil: null, source, supporter: false });
++const words = (p: ClientPlan) =>
++  renderToStaticMarkup(createElement(MessagesProvider, { locale: "en" } as Parameters<typeof MessagesProvider>[0], createElement(PlanView, { plan: p })))
++    .replace(/<[^>]+>/g, "|")
++    .replace(/\|+/g, "|");
++
++describe("Your plan", () => {
++  it("says when a gift ends, once, and never that it renews", () => {
++    const gift = words(plan("gift"));
++    expect(gift).toContain("|Gift|Until March 25, 2027|");
++    expect(gift.match(/\|Gift\|/g)).toHaveLength(1);
++    expect(gift).not.toMatch(/Renews|Access via/);
++    // A member who pays reads "gift" here from the day they open one to their next renewal, and must find the way to manage it.
++    expect(gift).toContain("|Manage subscription|");
++    // The thanks are for Plus we gave with thanks, not for a gift.
++    expect(gift).not.toContain("Complimentary");
++  });
++
++  it("keeps what each other plan said", () => {
++    const paid = words(plan("google"));
++    expect(paid).toContain("|Access via|Google Play|Renews on|March 25, 2027|");
++    expect(paid).toContain("|Manage subscription|");
++    const comp = words(plan("comp", "2099-01-01T00:00:00.000Z"));
++    expect(comp).toContain("|Complimentary|No expiry|");
++    expect(comp).not.toMatch(/Renews|Manage subscription|Access via/);
++  });
++});
