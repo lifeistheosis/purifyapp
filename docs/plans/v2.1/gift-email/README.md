@@ -4,7 +4,7 @@ His note 6, 2026-12-25: "sending a gift to them in terms of the premium, I wante
 
 **Being drawn. The first piece is ready, and it is the only one with a day on it.**
 
-## For 2.1, if he wants it: `today.patch`
+## For 2.1, with Updates since 2026-12-26 (a fix, under his order "2.1's fixes now"): `today.patch`
 
 Small, app code, and only a build the stores serve can carry it, so it is in readers' hands on January 1 only if it is in the final build of December 29.
 

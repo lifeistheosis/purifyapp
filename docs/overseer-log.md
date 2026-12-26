@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 02:51 · Admin · In the apps a gift of Plus never showed on Today, where they open, and the Cross on its box leaned the wrong way. One small patch mends both (`docs/plans/v2.1/gift-email/today.patch`), walked in the built Android app. The Overseer read it: it is a fix, so Updates puts it into 2.1. The gift's email is being drawn.
 - 02:48 · Ven, on his page · The word New in its better place: yes. First on the small line under the name, in plain white. Updates builds it into 2.1.
 - 02:49 · Commentaries · Hands over and ends: his four yeses are recorded, and the build from December 30 stands in seven steps (`docs/handoffs/commentaries.md`). The prayer rope's end was tried in a real export and matches the drawing. A line of the final gate's walk that failed by its own timing (section 72) is mended.
 - 02:46 · Overseer · The website's front page: its three asks came down from his page and one stands there instead: should it open on one great picture, in the style he chose for Purify's art? None of the four wore it. Nothing is drawn before he answers.
