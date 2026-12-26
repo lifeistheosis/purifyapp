@@ -110,7 +110,7 @@ On the drawing itself, December 26, 22:53 to 23:20 UTC:
 - **`looks/` leaves,** and so do the four cookies in `FrontPath.tsx`. What he takes gets its own file and its own place in `path.css`. The other versions stay in this folder.
 - **"Discover."** `opening()` is gone, so its test goes, and a new one holds each fact in `PATH_WHO` to that saint's own page. St. Clement's picture (`covers/authors/clement-of-rome.v1.jpg`) wants its AVIF (`node scripts/covers-avif.mjs`), a row in `docs/licensing/COVER_ICONS.md`, and an entry in `scripts/fetch-author-covers.mjs` and in `lib/today/saintFaces.ts`.
 - **"Sing."** Its picture still has the mask, and gets the door's fade. `PATH_CHANT.plays` stays false until the singers say yes.
-- **Two addresses of today's page fall,** the same in all versions: `/bible/psalms/1` and `/bible/nahum/1`. Our advice: let them. `/bible` is still linked, and leads to both.
+- **Two addresses of today's page fall,** the same in all versions: `/bible/psalms/1` and `/bible/nahum/1`. They may (the Overseer, December 26, 23:44 UTC): `/bible` is still linked, and leads to both.
 
 ### What goes with each pick
 
@@ -154,7 +154,11 @@ Nothing is translated before his priest has read it, and before Edgar's yes to t
 | The years | The same three | "The Church's history" (`onboard.day1.history.title`), "Today", "Find a parish" (`parishes.title`) |
 | The Our Father | "The prayer every Christian knows.", "The Lord's Prayer" | "Pray.", "Morning prayers" (`prayers.rule.morning.title`) |
 
-**What stays in English for everyone,** as it does on its own page: the twenty names, or the years' five sentences, or the prayer (but for German), and the facts on the wall. So a visitor in Greek or Arabic meets English names in the first thing under the opening. It is the names' second risk, and a larger one for the years. It can be mended for the names: only twenty show, and each could be written in every language, with a source for it.
+**What stays in English for everyone,** as it does on its own page: the twenty names, or the years' five sentences, or the prayer (but for German), and the facts on the wall. So a visitor in Greek or Arabic would meet English in the first thing under the opening.
+
+**If he takes the names, the twenty that show are written in every language, with a source for each, as part of the build** (the Overseer, the same evening). They are Andrew the Apostle, Stachys the Apostle, Onesimos, Polycarp I, Plutarch, Sedekion, Diogenes, Eleutherios, Felix and Polycarp II, then Meletios IV, Gregory VII, Constantine VI, Basil III, Photios II, Benjamin, Maximos V, Athenagoras, Dimitrios and Bartholomew. With them go "St.", "1st century" and how each language numbers its patriarchs. None of it is in the catalogs: Andrew and Bartholomew stand there inside sentences alone, in another case. They are kept where the line's own page can use them too (note 73), so that a name is written one way on both.
+
+If he takes the years, their five sentences are the same question, and larger: ask before building.
 
 Never tried in any language but English: the question at its size in German, Georgian and Filipino (`fits.mjs`), and both lists in Arabic.
 
