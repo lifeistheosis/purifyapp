@@ -281,26 +281,85 @@ const WALKS = {
     return p;
   },
 
+  // The eye: every figure, place and count of the two new pages blurs. What finds the way stays: names, buttons, dates.
+  async eye() {
+    const p = await open();
+    const sharp = () => p.evaluate(() => {
+      const w = document.createTreeWalker(document.querySelector("[data-adm-view]"), NodeFilter.SHOW_TEXT);
+      const out = [];
+      while (w.nextNode()) {
+        const text = w.currentNode.textContent.trim();
+        const el = w.currentNode.parentElement;
+        if (!text || !el.getClientRects().length) continue;
+        let hidden = false;
+        for (let e = el; e; e = e.parentElement) hidden ||= /blur/.test(getComputedStyle(e).filter);
+        if (!hidden) out.push(text);
+      }
+      return out;
+    });
+    const WAY = /^(\d+ days|All \d+( countries)?|(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d+)$/;
+    const told = (all) => all.filter((t) => (/\d/.test(t) && !WAY.test(t)) || /California|Victoria|United States|Germany/.test(t));
+    const clear = told(await sharp());
+    say("with the eye off the figures and places are read", clear.includes("12") && clear.includes("Los Angeles, California"), clear.slice(0, 6));
+    await tap(p, "button", "Blur the screen");
+    say("a tap on the eye hides every one on Now", told(await sharp()).length === 0, told(await sharp()));
+    await tap(p, "button", "Where from", 900);
+    say("and on Where from", told(await sharp()).length === 0, told(await sharp()));
+    await tap(p, "button", "Now", 900);
+    await tap(p, "button", "Unblur the screen");
+    say("a second tap brings them back", told(await sharp()).length === clear.length, told(await sharp()).length);
+    return p;
+  },
+
+  // One top bar (.claude/rules/design.md): the admin's is the app's own, measured beside it at one width.
+  async appBar() {
+    const p = await open();
+    const measure = (page, sel) => page.locator(sel).first().evaluate((bar) => {
+      const at = (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y - bar.getBoundingClientRect().top, w: r.width, h: r.height }; };
+      const name = bar.querySelector("h1");
+      const s = getComputedStyle(name);
+      const mark = (label) => at(bar.querySelector(`button[aria-label^="${label}"] svg`));
+      const bell = [...bar.querySelectorAll("button")].at(-1).querySelector("svg");
+      return { height: bar.getBoundingClientRect().height, name: [s.fontSize, s.fontWeight, s.letterSpacing].join(), nameY: at(name).y, search: mark("Search"), bell: at(bell) };
+    });
+    const mine = await measure(p, ".adm-topbar");
+    const app = await p.context().newPage();
+    await app.goto(`${BASE}/discover`, { waitUntil: "load", timeout: 60_000 });
+    await app.evaluate(() => document.documentElement.classList.add("is-native"));
+    await app.waitForTimeout(500);
+    const theirs = await measure(app, "[data-tab-topbar]");
+    await app.close();
+    const near = (a, b, by = 0.6) => Math.abs(a - b) <= by;
+    say("as tall as the app's bar", near(mine.height, theirs.height), [mine.height, theirs.height]);
+    say("the page's name in the same letter, on the same line", mine.name === theirs.name && near(mine.nameY, theirs.nameY), [mine, theirs]);
+    for (const m of ["search", "bell"]) say(`${m === "bell" ? "the bell" : "search"} at the same size and height, in the same place but for the admin's narrower margin`, near(mine[m].w, theirs[m].w) && near(mine[m].y, theirs[m].y) && near(mine[m].x, theirs[m].x, 4.5), [mine[m], theirs[m]]);
+    return p;
+  },
+
   // The bar and the row are every page's on a phone: each page's name whole, its views reachable, nothing sideways.
   async everyPage() {
     const { ADMIN_PAGES, phoneViews } = await import("../../../../lib/admin/pages.ts");
     const p = await open("today", { width: 360, height: 780 });
     let good = 0;
     const wrong = [];
+    const bars = new Set();
     for (const page of ADMIN_PAGES) {
       await p.evaluate((t) => { location.hash = `tab=${t}`; }, page.views[0].tab);
       await p.waitForTimeout(500);
       const seen = await p.evaluate(() => {
         const h = document.querySelector(".adm-topbar h1");
         const row = document.querySelector("[data-phone-views] [role=group]");
-        return { name: h?.textContent, cut: h ? h.scrollWidth > h.clientWidth : true, views: row ? [...row.children].map((b) => b.textContent) : [], slides: row ? row.scrollWidth - row.clientWidth : 0, wide: document.documentElement.scrollWidth };
+        const buttons = [...document.querySelectorAll(".adm-topbar button")].map((b) => { const r = b.getBoundingClientRect(); return `${b.getAttribute("aria-label").replace(/,.*/, "")} ${Math.round(r.x)} ${Math.round(r.y)} ${Math.round(r.width)}`; }).join(" | ");
+        return { buttons, name: h?.textContent, cut: h ? h.scrollWidth > h.clientWidth : true, views: row ? [...row.children].map((b) => b.textContent) : [], slides: row ? row.scrollWidth - row.clientWidth : 0, wide: document.documentElement.scrollWidth };
       });
       const views = phoneViews(page).map((v) => v.label);
+      bars.add(seen.buttons);
       if (seen.name === page.label && !seen.cut && seen.views.join() === (views.length > 1 ? views.join() : "") && seen.wide <= 360) good += 1;
       else wrong.push([page.label, seen]);
       if (seen.slides > 0) console.log(`      ${page.label}: its ${views.length} views slide by ${seen.slides} px, fading at the end`);
     }
     say(`all ${ADMIN_PAGES.length} pages stand in it at 360`, good === ADMIN_PAGES.length, wrong);
+    say("the same three buttons in the same three places on every one", bars.size === 1, [...bars]);
     return p;
   },
 

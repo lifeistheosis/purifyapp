@@ -291,7 +291,7 @@ export function answer(url, { state = "" } = {}) {
     case "/api/admin/api-limits":
       return ok({ monthlyCalls: 1, mau: { ceiling: 1 } });
     case "/api/admin/timeline":
-      return ok({ now: at(0), from: at(7 * 24 * 60), more: false, line: null, events: [], readers: { times: [] }, unread: [], full: [] });
+      return ok({ now: at(0), from: at(7 * 24 * 60), more: false, line: state === "news" ? { at: at(60), basis: "use" } : null, events: state === "news" ? [9, 18, 27].map((m) => ({ id: `sample-${m}`, at: at(m), kind: "readers", title: "A new reader", detail: "", tab: "users" })) : [], readers: { times: [] }, unread: [], full: [] });
     case "/api/admin/usage":
       return ok({ ok: true });
     default:

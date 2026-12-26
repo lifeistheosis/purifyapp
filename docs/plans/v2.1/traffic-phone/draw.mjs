@@ -137,6 +137,7 @@ const LOOKS = {
     await p.keyboard.type("sou");
     await p.waitForTimeout(300);
   }],
+  bell: [{ state: "news", ...NOW_READY }, null, FRAME],
   unread: [{ state: "unread" }],
   empty: [{ state: "empty" }],
   waiting: [{ state: "waiting" }],
