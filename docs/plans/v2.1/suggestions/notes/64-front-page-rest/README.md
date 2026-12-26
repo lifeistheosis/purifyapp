@@ -1,6 +1,6 @@
 # 64. The rest of the front page: each of his five words opens onto the real thing
 
-**He has tried it himself, and the next round is being drawn from his words** (21:43 UTC, below, with what each changes). Two patches hold what stands. `held.patch` is the page he said yes to on December 26 at 18:32 UTC, in all 21 languages, with the small mends found since. `reveals.patch` goes on after it: the page he tried that evening, with a clean reveal for each part, three lines on the Church under "Learn.", and pictures that change smoothly. No app code is on the branch.
+**He has tried it himself, and the next round is drawn from his words: `versions/README.md`,** each part more than one way, as still pictures for him to mix. What he said, and what each word changes, is below. Two patches hold what he tried. `held.patch` is the page he said yes to on December 26 at 18:32 UTC, in all 21 languages, with the small mends found since. `reveals.patch` goes on after it: the page he tried that evening, with a clean reveal for each part, three lines on the Church under "Learn.", and pictures that change smoothly. No app code is on the branch.
 
 His words, all typed in the Overseer's chat:
 
@@ -17,14 +17,14 @@ His words, all typed in the Overseer's chat:
 | The part | What follows |
 |---|---|
 | The mist at the opening | A little quicker, enough to be seen |
-| "Pray.", the prayer rope | It goes. The page speaks to everyone who comes, not to Orthodox Christians alone. What stands in its place is to be drawn |
+| "Pray.", the prayer rope | It goes. The page speaks to everyone who comes, not to Orthodox Christians alone. What stands in its place is drawn three ways |
 | "Learn." | His three lines lead. The picture changes more softly, the space over "Next" is the same under each line, and nothing jumps when it is pressed |
 | "Read." | Stays |
-| "Discover." | Gets words that say whom one meets there: to be drawn |
-| "Take Purify with you." | Drawn anew: larger ratings, better phones |
+| "Discover." | His words: "The Apostles, and those they taught." The sentence under them waits for his yes |
+| "Take Purify with you." | Drawn anew, three ways: a far larger rating, solid phones with the app's pages in full light |
 | "What readers say." and "Come and see." | Stay. The door's picture is made clean, and the verse under it goes |
 
-What he asked variants of comes to him as still pictures first. The rest of this file tells the page he tried.
+What he asked variants of comes to him as still pictures first: `versions/`. The rest of this file tells the page he tried.
 
 | Today | Drawn |
 |---|---|
@@ -156,7 +156,7 @@ It allows by name what is dark on every palette (the page is one night under his
 
 ## Where it stands
 
-2026-12-26, 21:46 UTC. **He tried it on the page he scrolls, where it stands since 21:17 UTC, and the next round is being drawn.** Since then one small mend, which is in the patch: what a keyboard reaches stands there at once, and does not fade in under its ring.
+2026-12-26, 21:46 UTC. **He tried it on the page he scrolls, where it stands since 21:17 UTC, and the next round is drawn (`versions/`).** Since then one small mend, which is in the patch: what a keyboard reaches stands there at once, and does not fade in under its ring.
 
 Checked on that build, which is both patches with the chant playing:
 
