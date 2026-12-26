@@ -23,10 +23,10 @@ index b9bcb9dcf..490fa6dd9 100644
    const keptInAll = summary.kept + summary.partial;
  
 diff --git a/lib/calendar/__tests__/oldCalendar.test.ts b/lib/calendar/__tests__/oldCalendar.test.ts
-index a838ff089..85c588639 100644
+index d60ad558f..b9e3f4e11 100644
 --- a/lib/calendar/__tests__/oldCalendar.test.ts
 +++ b/lib/calendar/__tests__/oldCalendar.test.ts
-@@ -79,8 +79,8 @@ describe("the fixed fasts move 13 days", () => {
+@@ -81,8 +81,8 @@ describe("the fixed fasts move 13 days", () => {
      expect(oldRule("2027-01-06")).toBe("nativityWedFri");
      expect(oldRule("2027-01-07")).toBe("twelveDays");
      expect(oldRule("2027-01-17")).toBe("twelveDays");
@@ -163,7 +163,7 @@ index 000000000..d3dd91a45
 +  });
 +});
 diff --git a/lib/calendar/orthodox.ts b/lib/calendar/orthodox.ts
-index d410fa35a..45055bca6 100644
+index 349ed6f66..04b4b3845 100644
 --- a/lib/calendar/orthodox.ts
 +++ b/lib/calendar/orthodox.ts
 @@ -107,6 +107,9 @@ export type FastKind =
@@ -358,10 +358,10 @@ index dce32e13d..a06c2f6e1 100644
  
    const summary = useMemo(() => summarize(list), [list]);
 diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
-index e58593e3a..cf93f0776 100644
+index 56a286a8e..ebcdb0801 100644
 --- a/lib/i18n/messages/ar.json
 +++ b/lib/i18n/messages/ar.json
-@@ -515,6 +515,12 @@
+@@ -516,6 +516,12 @@
    "calendar.fast.none": "بلا صوم",
    "calendar.fast.twelveDays.label": "بلا صوم",
    "calendar.fast.twelveDays.rule": "أيام الميلاد الاثنا عشر، حتى عشية الظهور الإلهي.",
@@ -372,13 +372,13 @@ index e58593e3a..cf93f0776 100644
 +  "calendar.fast.theophany.label": "بلا صوم",
 +  "calendar.fast.theophany.rule": "عيد الظهور الإلهي، حتى في يوم أربعاء أو جمعة.",
    "calendar.fast.brightWeek.label": "أسبوع النور، بلا صوم",
-   "calendar.fast.brightWeek.rule": "أسبوع القيامة، حتى الأربعاء والجمعة.",
+   "calendar.fast.brightWeek.rule": "أسبوع القيامة، بما فيه الأربعاء والجمعة.",
    "calendar.fast.trinityWeek.label": "أسبوع الثالوث، بلا صوم",
 diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
-index 04251be38..e870dcef6 100644
+index d6bcc0690..50632fe12 100644
 --- a/lib/i18n/messages/bg.json
 +++ b/lib/i18n/messages/bg.json
-@@ -499,6 +499,12 @@
+@@ -500,6 +500,12 @@
    "calendar.fast.none": "Без пост",
    "calendar.fast.twelveDays.label": "Без пост",
    "calendar.fast.twelveDays.rule": "Дванадесетте дни на Рождество, до навечерието на Богоявление.",
@@ -392,10 +392,10 @@ index 04251be38..e870dcef6 100644
    "calendar.fast.brightWeek.rule": "Седмицата на Възкресението, дори в сряда и петък.",
    "calendar.fast.trinityWeek.label": "Седмица след Петдесетница, без пост",
 diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
-index a3c48e3f1..579782234 100644
+index d65af7cd2..a3806b351 100644
 --- a/lib/i18n/messages/de.json
 +++ b/lib/i18n/messages/de.json
-@@ -499,6 +499,12 @@
+@@ -500,6 +500,12 @@
    "calendar.fast.none": "Kein Fasten",
    "calendar.fast.twelveDays.label": "Fastenfrei",
    "calendar.fast.twelveDays.rule": "Die zwölf Weihnachtstage, bis zum Vorabend von Theophanie.",
@@ -409,10 +409,10 @@ index a3c48e3f1..579782234 100644
    "calendar.fast.brightWeek.rule": "Die Woche der Auferstehung, auch am Mittwoch und Freitag.",
    "calendar.fast.trinityWeek.label": "Dreifaltigkeitswoche, fastenfrei",
 diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
-index 4313cba4a..9275fef2a 100644
+index ba25ba7dc..18d90cccd 100644
 --- a/lib/i18n/messages/el.json
 +++ b/lib/i18n/messages/el.json
-@@ -499,6 +499,12 @@
+@@ -500,6 +500,12 @@
    "calendar.fast.none": "Χωρίς νηστεία",
    "calendar.fast.twelveDays.label": "Κατάλυση εις πάντα",
    "calendar.fast.twelveDays.rule": "Το Δωδεκαήμερο των Χριστουγέννων, έως την παραμονή των Θεοφανείων.",
@@ -426,7 +426,7 @@ index 4313cba4a..9275fef2a 100644
    "calendar.fast.brightWeek.rule": "Η εβδομάδα της Αναστάσεως, ακόμη και Τετάρτη και Παρασκευή.",
    "calendar.fast.trinityWeek.label": "Εβδομάδα του Αγίου Πνεύματος, κατάλυση",
 diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
-index 29607473c..def0766c8 100644
+index 5988d607b..4e18c082c 100644
 --- a/lib/i18n/messages/en.json
 +++ b/lib/i18n/messages/en.json
 @@ -500,6 +500,12 @@
@@ -443,10 +443,10 @@ index 29607473c..def0766c8 100644
    "calendar.fast.brightWeek.rule": "The week of the Resurrection, Wednesday and Friday too.",
    "calendar.fast.trinityWeek.label": "Trinity Week, fast-free",
 diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
-index 9aa16b695..6ed3b8a5c 100644
+index ded915b53..c9b33499e 100644
 --- a/lib/i18n/messages/es.json
 +++ b/lib/i18n/messages/es.json
-@@ -499,6 +499,12 @@
+@@ -500,6 +500,12 @@
    "calendar.fast.none": "Sin ayuno",
    "calendar.fast.twelveDays.label": "Sin ayuno",
    "calendar.fast.twelveDays.rule": "Los Doce Días de Navidad, hasta la víspera de la Teofanía.",
@@ -460,10 +460,10 @@ index 9aa16b695..6ed3b8a5c 100644
    "calendar.fast.brightWeek.rule": "La semana de la Resurrección, incluso el miércoles y el viernes.",
    "calendar.fast.trinityWeek.label": "Semana de la Trinidad, sin ayuno",
 diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
-index 83a8f74c2..0344ab34a 100644
+index b80630ff3..635a37f62 100644
 --- a/lib/i18n/messages/fil.json
 +++ b/lib/i18n/messages/fil.json
-@@ -499,6 +499,12 @@
+@@ -500,6 +500,12 @@
    "calendar.fast.none": "Walang ayuno",
    "calendar.fast.twelveDays.label": "Walang ayuno",
    "calendar.fast.twelveDays.rule": "Ang Labindalawang Araw ng Pasko, hanggang bisperas ng Teofania.",
@@ -477,10 +477,10 @@ index 83a8f74c2..0344ab34a 100644
    "calendar.fast.brightWeek.rule": "Ang linggo ng Muling Pagkabuhay, kahit Miyerkules at Biyernes.",
    "calendar.fast.trinityWeek.label": "Linggo ng Trinidad, walang ayuno",
 diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
-index 1d7b7bd02..b09ce5053 100644
+index 83aaf6ec2..b87a4951e 100644
 --- a/lib/i18n/messages/fr.json
 +++ b/lib/i18n/messages/fr.json
-@@ -499,6 +499,12 @@
+@@ -500,6 +500,12 @@
    "calendar.fast.none": "Sans jeûne",
    "calendar.fast.twelveDays.label": "Sans jeûne",
    "calendar.fast.twelveDays.rule": "Les douze jours de Noël, jusqu'à la veille de la Théophanie.",
@@ -494,10 +494,10 @@ index 1d7b7bd02..b09ce5053 100644
    "calendar.fast.brightWeek.rule": "La semaine de la Résurrection, même le mercredi et le vendredi.",
    "calendar.fast.trinityWeek.label": "Semaine de la Trinité, sans jeûne",
 diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
-index 7abf4cf60..16b0d74bc 100644
+index 175254974..7c9a983e1 100644
 --- a/lib/i18n/messages/hu.json
 +++ b/lib/i18n/messages/hu.json
-@@ -499,6 +499,12 @@
+@@ -500,6 +500,12 @@
    "calendar.fast.none": "Nincs böjt",
    "calendar.fast.twelveDays.label": "Böjtmentes",
    "calendar.fast.twelveDays.rule": "A karácsony tizenkét napja, vízkereszt előestéjéig.",
@@ -511,10 +511,10 @@ index 7abf4cf60..16b0d74bc 100644
    "calendar.fast.brightWeek.rule": "A feltámadás hete, szerdán és pénteken is.",
    "calendar.fast.trinityWeek.label": "Szentháromság hete, böjtmentes",
 diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
-index b4613a847..a7beef574 100644
+index 46a09f64d..565dfa7ce 100644
 --- a/lib/i18n/messages/id.json
 +++ b/lib/i18n/messages/id.json
-@@ -499,6 +499,12 @@
+@@ -500,6 +500,12 @@
    "calendar.fast.none": "Tanpa puasa",
    "calendar.fast.twelveDays.label": "Tanpa puasa",
    "calendar.fast.twelveDays.rule": "Dua Belas Hari Natal, hingga malam Teofani.",
@@ -528,10 +528,10 @@ index b4613a847..a7beef574 100644
    "calendar.fast.brightWeek.rule": "Pekan Kebangkitan, bahkan pada Rabu dan Jumat.",
    "calendar.fast.trinityWeek.label": "Pekan Tritunggal, tanpa puasa",
 diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
-index 039fe61fa..8cd9618ac 100644
+index dedc5112e..57d7024ba 100644
 --- a/lib/i18n/messages/it.json
 +++ b/lib/i18n/messages/it.json
-@@ -499,6 +499,12 @@
+@@ -500,6 +500,12 @@
    "calendar.fast.none": "Senza digiuno",
    "calendar.fast.twelveDays.label": "Senza digiuno",
    "calendar.fast.twelveDays.rule": "I Dodici Giorni di Natale, fino alla vigilia della Teofania.",
@@ -545,10 +545,10 @@ index 039fe61fa..8cd9618ac 100644
    "calendar.fast.brightWeek.rule": "La settimana della Risurrezione, anche mercoledì e venerdì.",
    "calendar.fast.trinityWeek.label": "Settimana della Trinità, senza digiuno",
 diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
-index 6455f6d5e..e8ca0c477 100644
+index 8b1c10b20..8acf0ff34 100644
 --- a/lib/i18n/messages/ka.json
 +++ b/lib/i18n/messages/ka.json
-@@ -499,6 +499,12 @@
+@@ -500,6 +500,12 @@
    "calendar.fast.none": "მარხვა არ არის",
    "calendar.fast.twelveDays.label": "უმარხვო",
    "calendar.fast.twelveDays.rule": "შობის თორმეტი დღე, ნათლისღების წინა დღემდე.",
@@ -562,10 +562,10 @@ index 6455f6d5e..e8ca0c477 100644
    "calendar.fast.brightWeek.rule": "აღდგომის შვიდეული, ოთხშაბათსა და პარასკევსაც კი.",
    "calendar.fast.trinityWeek.label": "სამების შვიდეული, უმარხვო",
 diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
-index afedfb197..37e5336bb 100644
+index a86c5d5e1..61cc39aa0 100644
 --- a/lib/i18n/messages/ne.json
 +++ b/lib/i18n/messages/ne.json
-@@ -499,6 +499,12 @@
+@@ -500,6 +500,12 @@
    "calendar.fast.none": "उपवास छैन",
    "calendar.fast.twelveDays.label": "उपवासरहित",
    "calendar.fast.twelveDays.rule": "क्रिसमसका बाह्र दिन, थियोफनीको पूर्वसन्ध्यासम्म।",
@@ -579,10 +579,10 @@ index afedfb197..37e5336bb 100644
    "calendar.fast.brightWeek.rule": "पुनरुत्थानको सप्ताह, बुधबार र शुक्रबार पनि।",
    "calendar.fast.trinityWeek.label": "त्रित्व सप्ताह, उपवासरहित",
 diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
-index 74c89fb3f..8f40d6329 100644
+index eaedf4f61..0f7658505 100644
 --- a/lib/i18n/messages/pl.json
 +++ b/lib/i18n/messages/pl.json
-@@ -507,6 +507,12 @@
+@@ -508,6 +508,12 @@
    "calendar.fast.none": "Brak postu",
    "calendar.fast.twelveDays.label": "Bez postu",
    "calendar.fast.twelveDays.rule": "Dwanaście dni Bożego Narodzenia, do wigilii Objawienia Pańskiego.",
@@ -596,10 +596,10 @@ index 74c89fb3f..8f40d6329 100644
    "calendar.fast.brightWeek.rule": "Tydzień Zmartwychwstania, nawet w środę i piątek.",
    "calendar.fast.trinityWeek.label": "Tydzień po Pięćdziesiątnicy, bez postu",
 diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
-index 0757c7400..bc71a6ce8 100644
+index f010d7436..2c3824318 100644
 --- a/lib/i18n/messages/pt.json
 +++ b/lib/i18n/messages/pt.json
-@@ -499,6 +499,12 @@
+@@ -500,6 +500,12 @@
    "calendar.fast.none": "Sem jejum",
    "calendar.fast.twelveDays.label": "Sem jejum",
    "calendar.fast.twelveDays.rule": "Os Doze Dias do Natal, até a véspera da Teofania.",
@@ -613,10 +613,10 @@ index 0757c7400..bc71a6ce8 100644
    "calendar.fast.brightWeek.rule": "A semana da Ressurreição, mesmo na quarta e na sexta.",
    "calendar.fast.trinityWeek.label": "Semana da Trindade, sem jejum",
 diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
-index 21a152cf3..e21e3a3cd 100644
+index e117a4a74..7431a9d28 100644
 --- a/lib/i18n/messages/ro.json
 +++ b/lib/i18n/messages/ro.json
-@@ -504,6 +504,12 @@
+@@ -505,6 +505,12 @@
    "calendar.fast.none": "Fără post",
    "calendar.fast.twelveDays.label": "Fără post",
    "calendar.fast.twelveDays.rule": "Cele Douăsprezece Zile ale Crăciunului, până în ajunul Bobotezei.",
@@ -630,10 +630,10 @@ index 21a152cf3..e21e3a3cd 100644
    "calendar.fast.brightWeek.rule": "Săptămâna Învierii, chiar și miercurea și vinerea.",
    "calendar.fast.trinityWeek.label": "Săptămâna Treimii, fără post",
 diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
-index 735d616a8..148969a6e 100644
+index 8f38999d6..406466acc 100644
 --- a/lib/i18n/messages/ru.json
 +++ b/lib/i18n/messages/ru.json
-@@ -507,6 +507,12 @@
+@@ -508,6 +508,12 @@
    "calendar.fast.none": "Без поста",
    "calendar.fast.twelveDays.label": "Сплошная седмица",
    "calendar.fast.twelveDays.rule": "Святки, до навечерия Богоявления.",
@@ -647,10 +647,10 @@ index 735d616a8..148969a6e 100644
    "calendar.fast.brightWeek.rule": "Седмица Воскресения Христова, даже в среду и пятницу.",
    "calendar.fast.trinityWeek.label": "Троицкая седмица, поста нет",
 diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
-index bb48a9cca..225ab0e1b 100644
+index efc6d8833..34446bf62 100644
 --- a/lib/i18n/messages/sr.json
 +++ b/lib/i18n/messages/sr.json
-@@ -503,6 +503,12 @@
+@@ -504,6 +504,12 @@
    "calendar.fast.none": "Без поста",
    "calendar.fast.twelveDays.label": "Трапава седмица",
    "calendar.fast.twelveDays.rule": "Дванаест дана Божића, до навечерја Богојављења.",
@@ -664,10 +664,10 @@ index bb48a9cca..225ab0e1b 100644
    "calendar.fast.brightWeek.rule": "Седмица Васкрсења, чак и средом и петком.",
    "calendar.fast.trinityWeek.label": "Тројичка седмица, нема поста",
 diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
-index dac161460..b3c15390f 100644
+index 1702f8ce6..be30e54b2 100644
 --- a/lib/i18n/messages/tr.json
 +++ b/lib/i18n/messages/tr.json
-@@ -499,6 +499,12 @@
+@@ -500,6 +500,12 @@
    "calendar.fast.none": "Oruç yok",
    "calendar.fast.twelveDays.label": "Oruçsuz",
    "calendar.fast.twelveDays.rule": "Noel'in On İki Günü, Epifani arifesine kadar.",
@@ -681,10 +681,10 @@ index dac161460..b3c15390f 100644
    "calendar.fast.brightWeek.rule": "Diriliş haftası, çarşamba ve cuma bile.",
    "calendar.fast.trinityWeek.label": "Üçleme Haftası, oruçsuz",
 diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
-index 3bd31a14d..e47820f4b 100644
+index aed41a7d2..9ce69912d 100644
 --- a/lib/i18n/messages/uk.json
 +++ b/lib/i18n/messages/uk.json
-@@ -507,6 +507,12 @@
+@@ -508,6 +508,12 @@
    "calendar.fast.none": "Без посту",
    "calendar.fast.twelveDays.label": "Суцільний тиждень",
    "calendar.fast.twelveDays.rule": "Святки, до навечір'я Богоявлення.",
@@ -698,10 +698,10 @@ index 3bd31a14d..e47820f4b 100644
    "calendar.fast.brightWeek.rule": "Тиждень Воскресіння Христового, навіть у середу та п'ятницю.",
    "calendar.fast.trinityWeek.label": "Троїцький тиждень, посту немає",
 diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
-index ed3d5fb53..781b92245 100644
+index 96c6df3eb..7c09f26de 100644
 --- a/lib/i18n/messages/ur.json
 +++ b/lib/i18n/messages/ur.json
-@@ -499,6 +499,12 @@
+@@ -500,6 +500,12 @@
    "calendar.fast.none": "کوئی روزہ نہیں",
    "calendar.fast.twelveDays.label": "بلا روزہ",
    "calendar.fast.twelveDays.rule": "کرسمس کے بارہ دن، تجلی کی شام تک۔",
