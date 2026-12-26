@@ -52,15 +52,17 @@ One rule: **the phone's Profile becomes the left column, and the phone's You bec
 - By eye at 360, 390, 820, 1032 and 1440 wide, in Light, and in Arabic, where both columns change sides.
 - The held column measured at 720, 789 and 1,000 px high: its foot is always on the screen.
 - Types: no errors.
+- **Fitted again on December 26**, on the branch at `2e324588b`: one place had moved under it, the old strip's "Back". Types: no errors, alone and with notes 32 and 54 over it. Every unit test with the three together: eleven fail, each because it reads the shape of today's page (below); the rest pass.
 
-**Not checked:** a real phone, the app's export, the unit tests against the change. The editor with the name in it is not drawn.
+**Not checked:** a real phone, the app's export. The editor with the name in it is not drawn.
 
 ## For the build
 
 - **The card is built flat: no light behind the portrait.** His word the same night ("i dont like that glow/highlight design"; `.claude/rules/design.md`, "No spotlight, no glow"). The pictures here were drawn before it and still show the card lighter at its top. Note 54's patch takes the light out for every card, so the two are built together, 31 first. If he says no to 54, `.profile-light` still goes out of `ProfileTop`.
 - **8 px more above the card's picture** (`pt-6` to `pt-8` in `ReaderCard.tsx`): the tallest of note 54's frames, the dove, touches the card's edge at 6.
 - **Size and risk:** middling. All four sections of the account share the new frame, so each is walked by hand first. The apps draw the phone's page at any width and never the frame.
-- **Tests that hold today's shape and follow the build:** `lib/platform/__tests__/notInApps.test.ts`, `lib/nav/__tests__/oneSettings.test.ts`, `lib/i18n/__tests__/typedArrows.test.ts` (`ui.backToChooser`), and the walk of the export near line 2931 of `scripts/export-walk.mjs`.
+- **The page has to say its own name, "Your account"** (his note 5, `lib/nav/__tests__/oneName.test.ts`), and the strip that said it goes. The place for it is one line over the sections in the left column. It is not in the picture he said yes to, so he sees it before it is built.
+- **Tests that hold today's shape and follow the build:** that one; `oneSettings.test.ts` beside it; `lib/platform/__tests__/notInApps.test.ts`; `patronChooser`, `patronHome` and `youAndProfileOnePiece` in `lib/profile/__tests__/`; `lib/you/__tests__/youTab.test.ts`; and the walk of the export near line 2931 of `scripts/export-walk.mjs`.
 - The Data section has a second patron saint chooser: it goes on a computer, since the left column has it.
 - **The card's name is in Lora today**, his pick of October 31, and in DM Sans here, by his later rule for every design. The build sets it so wherever the card stands, or one card would wear two letters.
 - The picture that flies from You lands on the card's picture (`lib/ui/routeMotion.ts`, `carryIn`).

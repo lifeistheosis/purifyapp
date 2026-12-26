@@ -24,6 +24,8 @@ His word: "revamped seasonal and profile effects designs", with a picture of the
 | `frames.jpg` | The four frames, large |
 | `sizes.jpg` | The tiles in Light, in Arabic, and on the smallest phone |
 
+These four were taken before the last movements and before the picture's own room (below). They are taken again for the whole pack; the ten cards on his page are the newest.
+
 ## What is weak today
 
 - **The tiles have three widths** and stand two across: a third of the screen beside them is empty.
@@ -90,8 +92,8 @@ Each stands on one thin gold ring, so they are a family, and each has one figure
 - In motion: three or more moments of each film, large. Each round closes on itself within one level of 255, there is no seam in the river, and nothing falls over a word. Only what is cheap for a phone moves (`transform`, and the smoke's `opacity`).
 - The spaces by a ruler on the open profile and the small card, with each frame (`cards.mjs <port> ruler`).
 - By eye at 360 by 640, 390 by 844, 412 by 915, 768, 1024 and 1440 wide, in Light and in Arabic, and the names in all 21 languages.
-- Types and lint: no errors. Unit tests of the profile, the Community, Plus, the languages and the looks: 4,368 pass, none fails.
-- Together with the drawings of notes 26, 31, 32 and 49: they go on without a clash, and the open profile holds on a phone and a computer.
+- Types and lint: no errors. Every unit test, on the branch at `711245512`: all pass (18,787, and ten are skipped) without `app/draft/pieces/`. With it one fails, since that page has no name in the counts, and it does not go in.
+- Together with the drawings of notes 26, 31, 32 and 49: they go on without a clash, and the open profile holds on a phone and a computer. With 31 and 32 under it, the types have no errors and no test fails for this patch.
 - By eye, `checkMock`'s list: the card, the editor, the save bar and "Preview" are the app's own; no icon is added; no word is new; the verse is the app's own King James.
 
 **Not checked:** a real phone and how smooth it runs there, the app's export, and its walk (`scripts/export-walk.mjs`, where the patch changes one number: thirteen flakes, not ten).

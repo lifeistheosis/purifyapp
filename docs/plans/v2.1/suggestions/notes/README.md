@@ -4,9 +4,9 @@ His notes of December 2026 that belong to the whole app, in the order the overse
 
 | Note | Folder | Stands at |
 |---|---|---|
-| 15, the front page | `15-front-page/` | one great picture, his church in the mist: "perfect", 2026-12-26, and drawn again the same day with first words that change by turns, the welcome behind a tap and the wrong fasts left out. On his page, waits on his yes. It does not wait for December 29: it goes live by itself after the early website, once it is checked and he types "put it live". What came before it is in `kept/` |
+| 15, the front page | `15-front-page/` | one great picture, his church in the mist: "perfect", 2026-12-26, and drawn again the same day with first words that change by turns, the welcome behind a tap and the wrong fasts left out. **Yes, 2026-12-26.** It does not wait for December 29: it goes live with the early website, once both are checked. What came before it is in `kept/` |
 | 26, a new reader's first steps | `26-first-steps/` | yes, 2026-12-26, its light taken out since: to build after December 29 |
-| 31, the profile on a computer, and on a phone | `31-profile-computer/` | yes to both, 2026-12-26: to build after December 29 |
+| 31, the profile on a computer, and on a phone | `31-profile-computer/` | yes to both, 2026-12-26: to build after December 29. The page's name is still to be placed, and he sees that first |
 | 49, Pray Together | `49-pray-together/` | yes to all three, 2026-12-26, its light taken out since: to build after December 29 |
 | 54, the profile's ten pieces and their tiles | `54-profile-pieces/` | a maybe, 2026-12-26: each piece is on his page alone, the effects moving, and the whole pack comes once more at the end. To build with note 31, after it |
 | 21, looks of the player and of Today | `21-looks/` | to draw |
