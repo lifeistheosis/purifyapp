@@ -16,7 +16,7 @@ His words: "fix the papacy study too" (December 26, in the Overseer's chat).
 
 ## What it is now
 
-The same address, the same place in the list, the same kind of study, and its essay is as long as it was, to the word. It opens on what the Church holds: Christ is her one Head, her bishops are brothers, one of them is first, and an old canon says how. Then come five short parts: what St Gregory made of the great names, St Peter's See in three places, Peter among the Apostles, Rome in the canons, and who has the last word. It ends on that old canon. The ten quotations readers see today were already word for word right, and all ten still stand, some of them cut shorter. What stood around them was not. There are twelve more now. In words that is little, some ninety more on the whole page, but on a phone the five parts together stand about two fifths taller: there are eight councils, where there were four, and each has a box of its own. If that is too much, canon 3 of 381 goes first, since canon 28 says it again.
+The same address, the same place in the list, the same kind of study, and its summary and essay together are as long as they were, to the word. It opens on what the Church holds: Christ is her one Head, her bishops are brothers, one of them is first, and an old canon says how. Then come five short parts: what St Gregory made of the great names, St Peter's See in three places, Peter among the Apostles, Rome in the canons, and who has the last word. It ends on that old canon. The ten quotations readers see today were already word for word right, and all ten still stand, some of them cut shorter. What stood around them was not. There are twelve more now. In words that is little, some ninety more, or 250 with the lines that name each work. But on a phone the five parts together stand about two fifths taller: there are eight councils, where there were four, and each has a box of its own. If that is too much, canon 3 of 381 goes first, since canon 28 says it again.
 
 ## Each change, and why
 
@@ -30,7 +30,7 @@ The same address, the same place in the list, the same kind of study, and its es
 | "This manifest folly of Pope Stephen"; Firmilian "answered him directly" | "Folly of Stephen", in a letter to St Cyprian. Later councils followed neither side in everything, and all three are saints | "Pope" was added, and the letter was not sent to him |
 | Canon 6 of Nicaea speaks of "equal patriarchal jurisdiction" | Alexandria keeps her rights by the example of Rome's | The canon says nothing of equal |
 | Chalcedon passed canon 28 "without him" | The council wrote to St Leo as to its head and asked for his assent. He refused, and the East kept the canon | Both halves are in the letters |
-| Nothing of what speaks for Rome | St Irenaeus on Rome, whole, with a card of his own. Sardica's appeals, St Celestine's letter at Ephesus, "Peter spoke through Agatho", St Gregory on Constantinople, Theodoret to St Leo, the other form of St Cyprian's chapter | A Catholic knows these. Left out, they answer the whole page |
+| Nothing of what speaks for Rome | St Irenaeus on Rome, with a card of his own. Sardica's appeals, St Celestine's letter at Ephesus, "Peter spoke through Agatho", St Gregory on Constantinople, Theodoret to St Leo, the other form of St Cyprian's chapter | A Catholic knows these. Left out, they answer the whole page |
 | The Synod of Douzy, 871 | The bishops of Africa to Pope St Celestine, about 424 | No free English of Douzy was found. The Africans say the same, and stand in our own library |
 | "Popes who fell, popes who failed"; "cannot survive this single fact"; Liberius | Vigilius, Agatho and Honorius, plainly: Vigilius had often condemned the same writings himself, and the Catholic answer on Honorius stands beside him | St Jerome's line on Liberius has no traced source, so nothing is said of him |
 | Papal infallibility "does not derive from a council" | What the council of 1870 taught, in its own words | It was defined by a council, theirs |
@@ -48,8 +48,8 @@ What stays by choice: "Began as a thread on Purify's Discord server ... Why does
 
 ## If the priest says otherwise
 
-1. **The old canon.** The opening loses its three sentences on the canon ("An old canon ... a first bishop"), and the study ends at "the first bishop too." The canon's own box stays among the councils, or goes, as he says.
-2. **The successor.** The last sentence of the second part goes. If he doubts St Peter's work at Rome itself, its first sentence goes into St Gregory's mouth, whose letter says so: "Gregory calls Rome St Peter's See, where he ended his life."
+1. **The old canon.** The opening loses its two sentences on the canon ("An old canon ... a first bishop"), and the study ends at "the first bishop too." The canon's own box stays among the councils, or goes, as he says.
+2. **The successor.** The last sentence of the second part goes. If he doubts St Peter's work at Rome itself, its first sentence goes into St Gregory's mouth, whose letter says so (VII.40): "Gregory calls Rome the See where Peter ended his life."
 3. **The title.** The last sentence of the first part goes, or takes his words.
 4. **One rule.** The facts stay, and that sentence goes.
 5. **Our own words.** His take their place.
@@ -80,4 +80,8 @@ One fresh helper, who wrote none of it, read every quotation on its own page, ev
 - Nothing was said of St Celestine's letter at Ephesus, nor that St Gregory believed Chalcedon had offered Rome the name. Both stand there now.
 - St Celestine had lost his "St", and three lines had a "he" or an "it" that could be read two ways.
 
-MENDED
+It then read the mended lines once more, and they hold. It named one more of ours, on St Irenaeus: what is in doubt there is the English itself, and the page says so now. Two small words in the last part and five places in these notes were set right with it.
+
+**Run, on the final words, December 26:** the types, the lint of the changed files, and the tests of `components` and of the nearest parts of `lib` (358 files). The patch applies to the branch. Every piece of the study was found on the priest's page and in both prints. By eye: the first screen, the changed cards and the last part, on a phone and on a computer, and the study in its list and in the app's search. Nothing runs past the screen at 360, 390, 412 and 1440 points.
+
+**Not run:** the two app builds, the website's build and the whole test suite. They belong to the day it lands. **Not read:** the Greek and the Latin behind these translations, and M. Bévenot's book on St Cyprian (`sources.md`). The trial of the marks is the writer's own, and the helper did not repeat it.

@@ -1,5 +1,5 @@
 diff --git a/data/theology/papacy.json b/data/theology/papacy.json
-index ba5bd9f86..b852b1fe5 100644
+index ba5bd9f86..d0726feac 100644
 --- a/data/theology/papacy.json
 +++ b/data/theology/papacy.json
 @@ -1,262 +1,469 @@
@@ -86,7 +86,7 @@ index ba5bd9f86..b852b1fe5 100644
      {
        "kind": "para",
 -      "text": "If the See of Rome were infallible by office, no occupant could fall. The historical record refuses the claim. Liberius signed an Arian-leaning creed under pressure; Jerome records it. Honorius I was condemned by name as a heretic by the Sixth Ecumenical Council (Constantinople III, 681), and the condemnation was repeated by his successors. Vigilius wavered on the condemnation of the Three Chapters until the Council of Constantinople II forced his hand. Each is a stone removed from the foundation of papal infallibility."
-+      "text": "On questions of faith the councils heard Rome, and then judged. In 553 Pope Vigilius, who had often condemned the writings called the Three Chapters, stayed away from the Fifth Council and forbade it to condemn them. It did, and six months later he agreed. In 681 the Sixth Council said that Peter had spoken through Pope St Agatho, and condemned an earlier Pope, Honorius, for a letter that upheld a heresy. Agatho's successor, Leo II, confirmed the sentence. Catholics answer that Honorius gave an opinion, and defined nothing. The Church sees one rule here: a Pope is honoured for confessing Peter's faith, and answers to the Church when he does not."
++      "text": "On questions of faith, councils heard Rome, and then judged. In 553 Pope Vigilius, who had often condemned the writings called the Three Chapters, stayed away from the Fifth Council and forbade it to condemn them. It condemned them, and six months later he agreed. In 681 the Sixth Council said that Peter had spoken through Pope St Agatho, and condemned an earlier Pope, Honorius, for a letter that upheld a heresy. Agatho's successor, Leo II, confirmed the sentence. Catholics answer that Honorius gave an opinion, and defined nothing. The Church sees one rule here: a Pope is honoured for confessing Peter's faith, and answers to the Church when he does not."
 +    },
 +    {
 +      "kind": "para",
@@ -214,7 +214,7 @@ index ba5bd9f86..b852b1fe5 100644
 +      "work": "Against Heresies",
 +      "reference": "Book III, Chapter 3, 2 (ANF 1)",
 +      "text": "every Church should agree with this Church, on account of its pre-eminent authority, that is, the faithful everywhere, inasmuch as the apostolical tradition has been preserved continuously by those [faithful men] who exist everywhere.",
-+      "gloss": "He calls this “a matter of necessity.” “This Church” is Rome, founded, he says, by Peter and Paul. His Greek is lost, and what he means here is much discussed.",
++      "gloss": "He calls this “a matter of necessity.” “This Church” is Rome, founded, he says, by Peter and Paul. His Greek is lost; others translate that every Church must “resort” to Rome.",
 +      "cite": {
 +        "kind": "text",
 +        "author": "St Irenaeus of Lyons",
