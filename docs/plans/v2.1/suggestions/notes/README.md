@@ -4,11 +4,12 @@ His notes of December 2026 that belong to the whole app, in the order the overse
 
 | Note | Folder | Stands at |
 |---|---|---|
-| 15, the front page | `15-front-page/` | one great picture, his church in the mist: "perfect", 2026-12-26, and drawn again the same day with first words that change by turns, the welcome behind a tap and the wrong fasts left out. **Yes, 2026-12-26.** It does not wait for December 29: it goes live with the early website, once both are checked. What came before it is in `kept/` |
-| 26, a new reader's first steps | `26-first-steps/` | yes, 2026-12-26, its light taken out since: to build after December 29. One question is on his page: the first step on the front page's church, or on the day's icon |
+| 15, the front page | `15-front-page/` | one great picture, his church in the mist: "perfect", 2026-12-26, and drawn again the same day with first words that change by turns, the welcome behind a tap and the wrong fasts left out. **Yes, 2026-12-26, and live since that day.** What came before it is in `kept/` |
+| 26, a new reader's first steps | `26-first-steps/` | yes, 2026-12-26, its light taken out since, and its first step on the front page's church ("The church", the same day): to build after December 29. Nothing waits for him |
 | 31, the profile on a computer, and on a phone | `31-profile-computer/` | yes to both, 2026-12-26: to build after December 29. The page's name is still to be placed, and he sees that first |
 | 49, Pray Together | `49-pray-together/` | yes to all three, 2026-12-26, its light taken out since: to build after December 29 |
-| 54, the profile's ten pieces and their tiles | `54-profile-pieces/` | 2026-12-26: yes to the star and the lilies. The other eight are drawn a second time, stills, each on his page alone. What he takes is shown moving, then the whole pack comes once more. To build with note 31, after it |
+| 54, the profile's ten pieces and their tiles | `54-profile-pieces/` | answered, 2026-12-26. The tiles, the star and the lilies go in, after note 31. He said no to seven of the eight drawn again, and maybe to the Paschal light, his words awaited: no third round, the app keeps the eight it has until he shows a look he likes. The second round is in `kept/` |
+| 64, the rest of the front page | `64-front-page-rest/` | yes, 2026-12-26: it goes in once 2.1's build is named on December 29, and is live at his "put it live". Sing plays there only once the singers of Psalm 135 have said yes; until then it opens the chant's own page |
 | 21, looks of the player and of Today | `21-looks/` | to draw |
 | 32, "My saint is not here" | `32-saint-not-here/` | yes, 2026-12-26: to build after December 29, over note 31. Its one new column waits for his typed yes |
 

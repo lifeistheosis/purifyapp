@@ -5,7 +5,7 @@
 // Each folder holds incense, snow, gold, eggs, dove, paschal, jordan and candle.png as stills.mjs takes them (780 by
 // 1688), and eggs-face and dove-face.png as faces.mjs does. The first round is drawn by kept/first-round.patch.
 import { createRequire } from "node:module";
-const sharp = createRequire(new URL("../../../../../../package.json", import.meta.url))("sharp");
+const sharp = createRequire(new URL("../../../../../../../package.json", import.meta.url))("sharp");
 const [a, b, faces, rounds] = process.argv.slice(2);
 const label = (t, w, h = 40) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><text x="0" y="${h - 13}" font-family="DejaVu Sans, sans-serif" font-size="19" fill="#e9e6df">${t}</text></svg>`);
 const W = 330, H = 714, GAP = 12, PAIR = 2 * W + GAP, OUT = 36;

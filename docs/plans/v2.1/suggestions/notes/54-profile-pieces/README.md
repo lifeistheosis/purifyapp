@@ -1,117 +1,79 @@
 # 54. The profile's ten pieces
 
-**State, December 26, 13:10 UTC. Second round: eight new stills are on his page, each with Yes or No to it alone.** Two are taken from the first round, the Nativity star and the Dormition lilies. None of it is on the branch as app code, and nothing is built before his yes and before 2.1's final build is cut (December 29). Until he takes a new one, the app keeps the piece it has today.
+**State, December 26, 19:30 UTC. Answered.** Three things go in at the build: the tiles, the Nativity star and the Dormition lilies. The other eight pieces stay as the app has them today. There is no third round until he shows a look he likes. One ask stays on his page, `asks/piece-paschal-light-2`, until he says what he would change.
 
-His words: "revamped seasonal and profile effects designs", then "we would have to go through each design one by one then a whole pack like this". The first round, with the tiles and the reasons for them, is whole in `kept/first-round.md`.
+His words: "revamped seasonal and profile effects designs", then "we would have to go through each design one by one then a whole pack like this".
 
-| Piece | He said to the first | Why the first fell short | The second | His page |
-|---|---|---|---|---|
-| Incense | Maybe: "i see the vision its just not there right now" | Two faint wisps at the sides. Nothing said what they were | A brass censer stands above the tabs. Its smoke climbs beside the picture and passes behind it | `asks/piece-incense-2` |
-| Theophany dove | Maybe: "could be a better design" | A small bird on a plain ring | The dove comes down head first and its wings are the frame, the Jordan at its foot | `asks/piece-dove-2` |
-| Snowfall | Maybe: "snow at the bottom could look way better and the snowflakes are alright" | A flat white edge | A field under the moon, firs, and a white church alone in it. The flakes are the same | `asks/piece-snowfall-2` |
-| Paschal eggs | Maybe: "unsure" | Three eggs sat under the chin and hid part of the picture | The whole frame is one egg in red enamel and gold | `asks/piece-eggs-2`, with the first beside it |
-| Gold dust | Maybe: "unsure also could be a better design" | Thirteen large flakes, like confetti | Thousands of torn flecks, thick at the top and gone before the words | `asks/piece-gold-dust-2`, with the first beside it |
-| Paschal light | No, without words | A row of candles stuck on at the foot | The crown of lights that hangs under a church's dome, the picture in its middle | `asks/piece-paschal-light-2` |
-| Jordan waters | No, without words | A river along the foot | Drops of the blessed water, and the bowl they came from | `asks/piece-jordan-waters-2` |
-| Candlelight | No, without words | One lamp at one side: the card leaned to it | Two turned brass stands, a candle lit each side of the picture | `asks/piece-candlelight-2` |
+| Piece | First round, 10:50 UTC | Second round, 14:16 UTC | What the app shows |
+|---|---|---|---|
+| Nativity star | **Yes** | | The new drawing |
+| Dormition lilies | **Yes** | | The new drawing, once the clergy check has read its source |
+| Paschal light | No, without words | Maybe, without words | Today's, until his words |
+| Theophany dove | Maybe: "could be a better design" | No, without words | Today's, without the white light behind it |
+| Paschal eggs | Maybe: "unsure" | No, without words | Today's |
+| Incense | Maybe: "i see the vision its just not there right now" | No, without words | Today's |
+| Gold dust | Maybe: "unsure also could be a better design" | No, without words | Today's |
+| Snowfall | Maybe: "snow at the bottom could look way better and the snowflakes are alright" | No, without words | Today's |
+| Jordan waters | No, without words | No, without words | Today's |
+| Candlelight | No, without words | No, without words | Today's |
 
-| Picture | What it shows |
-|---|---|
-| `rounds.jpg` | Each of the eight, the first beside the second |
-| `faces.jpg` | The two frames, large and at 100, 56 and 40 px, both rounds |
-| `places.jpg` | The small plates, the editor, the window where Plus is tried, the shared page, Arabic, a computer |
+`now.jpg` is the whole pack as it goes in: the tiles, the star and the lilies on an open profile, and the window where Plus is tried. `held.patch` holds that and nothing more.
 
-The reader is made up: Philip, in his own saint's icon (the Peribleptos church, Ohrid, 14th century, public domain).
+**What his answers say together** (the Overseer's reading, not his words): he took the two quiet, fine frames that go round the picture, and turned down every one that put an object on the card.
 
-## The thought behind all eight
+## What goes in
 
-**The profile is an icon corner.** The picture is the icon, and the row of tabs under it is the shelf. So each piece belongs to the card the way a thing belongs to that corner: it hangs over the icon, stands on the shelf beside it, or is the icon's own frame. The two he took at once already did this: they go evenly round the picture and are finely made. The others looked put on top of the card.
+- **One tile for all five sets,** three across on a phone and beside the card on a computer, six on a tablet. The plate is the reader's own card, small. The name is whole, on two lines when it needs them, with the day alone under it.
+- **A season's piece can be tried before its day.** The card wears it with the app's own "Preview" mark, and the bar says "Theophany dove · Returns January 6". It cannot be saved before its day.
+- **Chosen is a fine ring.** A second tap takes a season's piece off again.
+- **An effect fills its tile.** Today the tile is a small window on a card five times as wide, and it often looks empty. Now the same specks go the same way at the tile's own size (`--k` in `app/globals.css`). On an open profile nothing of an effect changes.
+- **The star and the lilies** (`components/community/profile/art/frames.ts`): each one figure on one gold ring, a finer drawing from 56 px up and a plainer one below.
+- **The card is flat,** by his "No spotlight, no glow" (`.claude/rules/design.md`). Out are the light behind the picture, behind five of the older frames, round a name day's picture and round the profile's tabs. A name day keeps its thin ring.
+- **The picture stands in its own room:** the name's capitals are 24 px under it, 18 on a small card, so every frame stands clear.
 
-- **Each is a real thing with its own edges.** The metal, the wax, the water and the snow are worked out as forms with light on them, and the smoke the way smoke flows, by small programs in `scripts/art/profile/`. Nothing was paid for, and no picture was taken from anywhere.
-- **No glow, no beam, and no shadow that points at something** (`.claude/rules/design.md`). A flame is a flame, and it lights nothing round it.
-- **The words always stay in front.** The candle stands keep the name between them, so a long one takes two lines. A drop can stand behind the first or last letter of a very long name.
-- **Only the snow takes room from the profile:** 80 px at the foot. The first snow took 40, the first candles 108 and the river 100.
+Why each: `kept/first-round.md`.
 
-## Where each comes from
+## The lilies' source, for the clergy check
 
-Read on December 26, for the clergy check before anything ships.
+Read on December 26. Lilies at the feast are written down as the custom of two Greek islands:
 
-- **Dormition lilies** (he has taken the drawing). Lilies at the feast are written down, as the custom of two Greek islands:
-  - Pastra on Kefalonia, "The Miracle with the Lilies of the Panagia Gravalliotissa", August 17, 2022, no author named, "According to local tradition". Lilies cut about the Ascension are laid before the icon. "In a few days the lilies dry up, according to the laws of nature." "The lilies come to life and bud on August 15th for the Feast of the Dormition and Metastasis of the Mother of God." "After the Divine Liturgy of the Feast of the Dormition, the priest distributes them as a blessing to the Christians." https://www.johnsanidopoulos.com/2022/08/the-miracle-with-lilies-of-panagia.html
-  - Leipsoi in the Dodecanese, by Anastasia Chaini, from the Greek Reporter, August 14, 2011: "According to the custom, held since 1943, spring lilies are placed around the icon, and then die and bloom again in August." https://www.johnsanidopoulos.com/2011/08/august-15th-customs-and-traditions-in.html
-  - **How strong it is:** a blog and a newspaper, about two parishes. Neither names a book or a bishop, and I found none that does.
-- **Paschal light.** On Mount Athos, "During Vigils or night offices preceding major feast days", "Christmas, Easter and Pentecost" among them, "the great corona or crown-shaped chandelier in the middle of the Catholicon" is lit and set in motion: https://holymountain.omeka.net/exhibits/show/holy-mountain/catalogue/dance-of-light. Andrew Gould calls it "a triumphant crown forever suspended just above the liturgy" (2012): https://orthodoxartsjournal.org/an-icon-of-the-kingdom-of-god-the-integrated-expression-of-all-the-liturgical-arts-part-7-lamps/
-- **Jordan waters.** At Theophany "the celebrant immerses the Cross into the water three times and then proceeds to sprinkle the water in the four directions of the world" (https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-church-year/epiphany). In the weeks after, the priest visits homes, "sprinkling them with holy water" (https://orthodoxwiki.org/Holy_water). The bowl, the cross and the basil stand together in a picture of the National Museum of Art in Bucharest, by its caption: "bowl of water, blessing cross, candle, aspergillum made of basil branches" (https://en.wikipedia.org/wiki/Great_Blessing_of_Waters).
-- **Theophany dove.** The "Spirit of God descending like a dove", Matthew 3:16. The water at its foot is the Jordan, as in the icon of the feast.
-- **Paschal egg.** In Russia "the Easter egg symbolizes the tomb of Christ and His resurrection from its depths", and one of porcelain "was not unlike a precious miniature icon" in the home's holy corner: https://www.tretyakovgallerymagazine.com/node/6240
-- **Incense.** "Let my prayer be set forth before thee as incense", Psalm 140 (141), sung at Vespers. At home "it certainly is permissible", says Fr. John Whiteford ("Censing at Home", January 16, 2018), with a hand censer, never one that swings: https://orthochristian.com/109924.html. A standing one, as drawn: "Some Orthodox Christians use a standing censer on their home altars" (https://orthodoxwiki.org/Censer).
-- **Candlelight.** "Orthodox faithful light candles before the Icons as a sign of their faith and hope in God's help": https://www.pravmir.com/the-church-building-and-its-servers/. That a tall stand is set at each side of an icon I hold from memory: that page does not say it.
-- **Gold dust.** "After gilding, loose fragments of leaf are brushed from the surface with a skewing mop" (Kevin Howell, 1999): https://buildingconservation.com/articles/gilding/gilding.htm. An icon's gold is laid in the same leaf.
-- **Snowfall.** The winter, no feast. The church is drawn after the Church of the Intercession on the Nerl, near Vladimir, which stands alone in its meadow. It is a likeness, not measured from a plan.
+- Pastra on Kefalonia, "The Miracle with the Lilies of the Panagia Gravalliotissa", August 17, 2022, no author named, "According to local tradition". Lilies cut about the Ascension are laid before the icon. "The lilies come to life and bud on August 15th for the Feast of the Dormition and Metastasis of the Mother of God." "After the Divine Liturgy of the Feast of the Dormition, the priest distributes them as a blessing to the Christians." https://www.johnsanidopoulos.com/2022/08/the-miracle-with-lilies-of-panagia.html
+- Leipsoi in the Dodecanese, by Anastasia Chaini, from the Greek Reporter, August 14, 2011: "According to the custom, held since 1943, spring lilies are placed around the icon, and then die and bloom again in August." https://www.johnsanidopoulos.com/2011/08/august-15th-customs-and-traditions-in.html
 
-**What a priest is asked**
+**How strong it is:** a blog and a newspaper, about two parishes. Neither names a book or a bishop, and I found none that does. **What a priest is asked:** does he know the custom, and may lilies stand for the feast? If he says no, the lilies go back to today's drawing: one name less in `DRAW` (`art/frames.ts`), and today's `case` back in `AvatarFrame.tsx`.
 
-1. Lilies at the Dormition: does he know the custom, and may they stand for the feast?
-2. The dove: may the Spirit's dove hold a reader's own picture? At the Jordan it comes down on Christ.
-3. The crown of lights: it is lit on every great feast, not at Pascha alone. May it carry the name "Paschal light"?
-4. The bowl: basil is what many Churches sprinkle with, others a brush. Is one drawing right for all?
+## The risk
 
-## How each would move, after his yes
-
-Nothing new moves yet: the falling flakes are the first round's. Only `transform` and `opacity`, and all of it stands still when a reader asks for less motion.
-
-| Piece | How it would move |
-|---|---|
-| Incense | The smoke rises slowly and thins, one breath following another. The censer stands still |
-| Gold dust | It settles by a few px, and a fleck catches the light once in a while |
-| Paschal light | The crown sways a little, as on Mount Athos at a vigil, and the flames breathe |
-| Candlelight | The two flames breathe, never together |
-| Jordan waters | The drops land once, as if just sprinkled, then rest |
-| Snowfall | As he saw it: the flakes fall, the field rests |
-| Dove, egg | Still, like the two he took |
-
-The flames of the crown and of the stands are part of their pictures today. To breathe, they are cut out as pictures of their own (`crown.mjs` and `stand.mjs`, in `scripts/art/profile/`).
-
-## The risks
-
-- **0.4 MB more in the app:** nine pictures in `public/profile/`. The gold dust and the drops are the largest, 100 and 117 KB. An open profile loads only the piece it wears.
-- **A member who wears an old piece gets the new drawing** at the update. They can take it off or pick another.
-- **The crown is rich.** On a quiet profile it may be a lot.
-- **The dove at 40 px**, beside a post, reads as white wings first.
+Low: it touches only profiles, and nothing on the server. A member who wears the star or the lilies gets the new drawing at the update. They can take it off or pick another.
 
 ## Checked
 
-- **The patch** goes on the branch's newest (`54fec1d4`) with a plain `git apply`. With notes 26, 31, 32 and 49, in the order of the build, there is no clash and no type error.
-- **Every unit test** on that patch, without `app/draft/`: all pass (18,828, and ten are skipped). Types: 0 errors. Lint: no error, and four warnings in `ProfileEditor.tsx` that are there today.
-- **`checkMock` with pixels, on the seven palettes:** the eight on an open profile; then, on the final code, the candle stands again, the plates, the window where Plus is tried and the shared page. All pass.
+- **The patch** goes on the branch's newest (`7054aee51`) with a plain `git apply`.
+- **Types:** no error. **Lint:** no error; the four warnings in `ProfileEditor.tsx` are there today.
+- **Unit tests:** `lib/profile`, `lib/ui`, `lib/i18n`, `components/community`, `components/billing`: 2,062 pass, none fails.
 - **Tapped** (`draw.mjs <copy> <port> tap`): the dove before its day has no Save, a second tap takes it off, the star saves and stays on, and only the star is sent.
-- **By eye, large:** each of the eight on a phone; in the editor, on the shared page, where Plus is tried, on a computer, in Arabic and in Light; long names at 390 and 360 wide. In Arabic the thing on the shelf changes sides with the rest, and no drop stands behind the close button.
-- **By eye, `checkMock`'s list:** the card, the tabs and the plates are the app's own; no icon is added; no word is new; the verse is the app's own King James.
-- **The pictures on his page are the final code's,** dot for dot (in Jordan waters one value differs, by 9 of 255).
+- **By eye, large:** the tiles moving and still, in Light, in Arabic, and on a phone 360 wide; the star, the lilies, the eggs, the dove and the snow on an open profile; the window where Plus is tried.
 
-**Not checked:** a real phone and how smooth it runs there, the app's export and its walk, the website's build, and movement, since nothing new moves.
+**Not checked:** the whole unit suite on this smaller patch, `checkMock` again (it passed on both rounds, whose tiles, star and lilies these are), a real phone, the app's export and its walk.
 
 ## For the build
 
-1. **`git apply --3way held.patch`, after notes 26, 31 and 32.** It holds both rounds whole: the tiles, the star and the lilies he took, and the eight. A piece he turns down goes back to what the app has today.
-2. **`app/draft/pieces/` is only for looking** and does not go in.
-3. **Note 31's card needs 8 px more above its picture** (`pt-6` to `pt-8` in `ReaderCard.tsx`), for the dove's tail. If that card ever shows an effect too, it puts a `ProfileStand` down after the face and gives the face `stands`, as the four places do that show one today (`specksPlaced.test.ts` holds it).
-4. **The frame is still named "Paschal eggs"**, in 21 languages, and it is one egg now. "Paschal egg" is truer. Its id, `pascha-eggs`, stays.
-5. **When a piece moves, three things follow it:** the list of what moves in `cosmetics.test.ts`, the count of the gold dust's pictures in `scripts/export-walk.mjs`, and the effects' table in `cards.mjs`, which is still the first round's.
-6. **On a tablet** the editor's card is wider than the picture of the drops, so its outer edges stay clear.
-7. Nothing changes on the server. An app a reader has now draws its own old piece for the same name.
-8. Then the whole pack goes on his page once, tiles and all: "then a whole pack like this".
+1. **`git apply --3way held.patch`, after notes 26, 31 and 32.** The page that was only for looking is no longer in it. To look again: `git apply --include='app/draft/*' kept/second-round.patch`.
+2. **Note 31's card needs 8 px more above its picture** (`pt-6` to `pt-8` in `ReaderCard.tsx`), so the star's point stands clear of its edge.
+3. **The whole pack goes on his page once more before it goes live,** as he asked: "then a whole pack like this". `now.jpg` is it.
+4. Nothing changes in `scripts/export-walk.mjs`, and there is no new picture in the app.
 
-Size: medium. Hard: the movement of the smoke; the rest is small. Risk: low, it touches only profiles that wear a piece.
+Size: small. Hard: nothing. Risk: low.
 
-## For the Vault, once he has answered
+## For the Vault
 
-The first row of candles, the river and the hanging lamp, which he turned down on December 26; and of the other five, whichever of the two drawings he does not take. Kept because the lamp and the candles are good drawings that stood in the wrong place. They are whole in `kept/first-round.patch` (`art/effects.ts` and `art/frames.ts`). Posts puts them on the board.
+By Posts, on the board. Two rounds, December 26, 2026:
+
+- **The first round's** candles in a row, river and hanging lamp, three flakes-and-field pieces (gold dust, snowfall, incense), three eggs and dove: `kept/first-round.patch`, seen in `kept/strip.jpg`.
+- **The second round's** censer, dove whose wings are the frame, snow field with the white church, one egg, torn gold leaf, drops and bowl, and two brass stands: `kept/second-round.patch`, seen in `kept/rounds.jpg` and `kept/faces.jpg`.
+
+Kept because each is a whole, sourced drawing in code (`kept/second-round.md`, "Where each comes from"), and one could serve elsewhere: a feast's page, a share picture, a card. **The crown of lights is not in the Vault:** he said Maybe to it, and his words are awaited.
 
 ## To draw it again
 
-In a copy (`../README.md`, "How a drawing is made") that holds the patch:
-
-- `stills.mjs` takes any place, in any language and palette; `faces.mjs` the frames at every size; `rounds.mjs` lays the two rounds side by side.
-- `draw.mjs` takes the plates and taps them; `cards.mjs` makes the films of what moves, and measures the spaces about the picture.
-- A picture is worked out again by its own program, whose head says how: `node scripts/art/profile/crown.mjs public/profile/paschal-crown.v1.webp`.
+In a copy (`../README.md`, "How a drawing is made") that holds `held.patch` and the page of step 1: `stills.mjs` takes any place, in any language and palette (`MOVE=1` in motion); `draw.mjs` takes the tiles and taps them; `faces.mjs` the frames at every size. `cards.mjs` made the first round's films.
