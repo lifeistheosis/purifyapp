@@ -9,9 +9,7 @@
 // The page is the real admin. Its reads are answered from sample.mjs, where every app and figure is made up, and each
 // picture says so on itself. A check that fails makes the script fail.
 
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -105,6 +103,24 @@ const under = async (page, words) => {
   await page.waitForTimeout(500);
 };
 
+/** The app's own sans, for the pictures drawn beside the app's screens. */
+const FACE = `@font-face{font-family:DM;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(ROOT, "public/invest/fonts/dm-sans-latin.woff2")).toString("base64")}) format("woff2");font-weight:100 1000}
+*{margin:0;box-sizing:border-box}`;
+
+/** Side by side, a short name over each, one height: his page slides a wide picture sideways. */
+async function sideBySide(cells) {
+  const page = await browser.newPage({ viewport: { width: 1600, height: 980 }, deviceScaleFactor: 2 });
+  await page.setContent(`<style>${FACE}
+body{background:#1b1b1e;font-family:DM;color:#fff;display:inline-flex;gap:30px;padding:34px 34px 38px}
+figcaption{font-size:23px;font-weight:600;letter-spacing:-.01em;margin:0 4px 18px;white-space:nowrap}
+img{display:block;height:844px;border-radius:40px;box-shadow:0 0 0 1px rgb(255 255 255/.12)}
+</style>${cells.map(([name, png]) => `<figure><figcaption>${name}</figcaption><img src="data:image/png;base64,${png.toString("base64")}"></figure>`).join("")}`);
+  await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
+  const png = await page.locator("body").screenshot();
+  await page.close();
+  return png;
+}
+
 /** The SQL as the file has it, without its comments: its lines, by the table they are about. */
 function sqlLines() {
   const whole = fs.readFileSync(path.join(HERE, "recording.sql"), "utf8").replace(/^\s*--.*$/gm, "").replace(/^comment on [\s\S]*?;$/gm, "");
@@ -112,25 +128,25 @@ function sqlLines() {
   const second = all.findIndex((l) => l.text.startsWith("create table if not exists public.niche_looks"));
   return [all.slice(0, second), all.slice(second)];
 }
-/** One table of it on a screen of its own: what it is in plain words, then its SQL. */
-async function sqlScreen(title, says, lines) {
-  const font = fs.readFileSync(path.join(ROOT, "public/invest/fonts/dm-sans-latin.woff2")).toString("base64");
+/** One table of it on a sheet of its own: what it is in plain words, then its SQL. His page shows the strip at about half
+ *  its size on a phone, so the sheet is wide and its type large enough to read there. */
+const SHEET = 620;
+async function sqlSheet(title, says, lines) {
   const safe = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const html = `<!doctype html><html lang="en"><style>
-@font-face{font-family:DM;src:url(data:font/woff2;base64,${font}) format("woff2");font-weight:100 1000}
-*{margin:0;box-sizing:border-box}
-body{width:390px;height:844px;background:#0c0c0e;color:#fff;font-family:DM;padding:32px 20px}
-h1{font-size:22px;line-height:28px;font-weight:650;letter-spacing:-.01em}
-p{font-size:15px;line-height:21px;color:#a9a9b0;margin-top:4px}
-ol{list-style:none;padding:0;margin-top:24px;font-size:12.5px;line-height:18px;color:#b4b4bb}
-li{overflow-wrap:anywhere;text-indent:-12px}
+${FACE}
+body{width:${SHEET}px;height:844px;background:#0c0c0e;color:#fff;font-family:DM;padding:32px}
+h1{font-size:28px;line-height:36px;font-weight:650;letter-spacing:-.01em}
+p{font-size:19px;line-height:26px;color:#a9a9b0;margin-top:4px}
+ol{list-style:none;padding:0;margin-top:20px;font-size:17px;line-height:23px;color:#b4b4bb}
+li{overflow-wrap:anywhere;text-indent:-16px}
 b{font-weight:600;color:#fff}
-</style><h1>${title}</h1><p>${says}</p><ol>${lines.map((l) => `<li style="padding-left:${12 + Math.min(l.deep, 6) * 6}px">${l.deep === 2 ? safe(l.text).replace(/^(?!check|unique|primary)[a-z_]+/, "<b>$&</b>") : safe(l.text)}</li>`).join("")}</ol></html>`;
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+</style><h1>${title}</h1><p>${says}</p><ol>${lines.map((l) => `<li style="padding-left:${16 + Math.min(l.deep, 6) * 8}px">${l.deep === 2 ? safe(l.text).replace(/^(?!check|unique|primary)[a-z_]+/, "<b>$&</b>") : safe(l.text)}</li>`).join("")}</ol></html>`;
+  const page = await browser.newPage({ viewport: { width: SHEET, height: 844 }, deviceScaleFactor: 2 });
   await page.setContent(html);
   await page.evaluate(() => document.fonts.ready);
   const long = await page.evaluate(() => document.querySelector("ol").getBoundingClientRect().bottom);
-  if (long > 812) throw new Error(`${title}: the SQL is ${long} px long and runs off its screen`);
+  if (long > 812) throw new Error(`${title}: the SQL is ${long} px long and runs off its sheet`);
   // A picture on its own ground, not a page of the app: every rule but the palettes.
   const held = printMockCheck(await checkMock(page, "body", { pixels: true, palettes: ["default"] }), title);
   if (!held) throw new Error(`${title}: the check failed`);
@@ -160,18 +176,10 @@ async function pictures() {
     ["2. An app, beside ours", await still(app)],
     ["3. The week, and each word", await still(week)],
     ["4. Mondays, five minutes", await still(monday)],
-    ["5. The SQL: the apps", await sqlScreen("A row for each app", "Public facts from the stores, and whether you added it or took it off.", apps)],
-    ["6. The SQL: the searches", await sqlScreen("A row for each search, each day", "The first fifty apps, in the store's order. Both tables are new and open to the server alone. Nothing that exists is touched.", looks)],
+    ["5. The SQL: the apps", await sqlSheet("A row for each app", "Public facts from the stores, nothing of a reader, and whether you added the app or took it off.", apps)],
+    ["6. The SQL: the searches", await sqlSheet("A row for each search, each day", "The first fifty apps, in the store's order. Both tables are new and open to the server alone. Nothing that exists is touched.", looks)],
   ];
-  const room = fs.mkdtempSync(path.join(os.tmpdir(), "leaderboard-"));
-  const files = cells.map(([name, png], i) => {
-    const f = path.join(room, `${i}.png`);
-    fs.writeFileSync(f, png);
-    return `${f}|${name}`;
-  });
-  // Phone screens side by side, as his page shows them (docs/plans/v2.1/suggestions/notes/strip.mjs).
-  process.stdout.write(execFileSync("node", [path.join(HERE, "../suggestions/notes/strip.mjs"), path.join(HERE, "strip.jpg"), "2", ...files]));
-  fs.rmSync(room, { recursive: true });
+  await keep("strip", await sideBySide(cells), 82);
 }
 
 // ── The checks ──────────────────────────────────────────────────────────
