@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 10:03 · Overseer · Every unit test on both updates together, `f77c718b` with the front page as it stood then: 18,785 pass, none fails.
+- 10:05 · Ven · Typed in the Overseer's chat: "send me the link when it's live".
+- 10:18 · Updates · READY: 2.1's website, early, `f77c718b`. The fresh checker says yes (`docs/plans/v2.1/website-early/checker.md`); the hand-over is `docs/handoffs/website-early.md`. Not checked: Safari, Firefox, a real phone, a real account or purchase. It waits for the front page's checker only.
 - 09:54 · Updates · The early website moves once more, to `f77c718b`: its full suite found one red test, which the push guard's own choice does not run. Three files, no change on a screen. Its checker so far: no true fault.
 - 09:58 · Overseer · The same tree here, and the front page's patch goes on it as it is. Every unit test runs on both together while the page's mend is made.
 - 09:51 · Ven · Typed in the Overseer's chat: "yes, put it back if it breaks". The question was: "If the live site breaks after this push, may I put today's version back right away?" So `7d9bcae92` goes back up at once if pages do not open, the apps cannot get what they need, or signing in or paying fails. A small fault in the look is not that: it is mended, with his yes.
