@@ -1,6 +1,8 @@
 # The app's own words, in every language
 
-**Not begun. For 2.1, on the branch by December 28.** The next Saint Additions chat does it first, with the translators it starts for the ten saints (`docs/plans/saints/languages/README.md`), then the saints.
+**Done, 2026-12-26, for 2.1** (the words and the test: `ea1c67a1e`; the two small faults: `d6c5682c`). The 178 lines and Arabic's plural form stand in all 20 languages. Four translators wrote them, and a fresh checker who wrote none read every line beside the English and mended some in each language. A test now refuses a line that comes without all 21. What was kept for the next lines, what was seen on the way and what was not checked: `docs/plans/v2.1/words/README.md`.
+
+The job, as it was given:
 
 186 of the app's own lines stand in English in all 20 other languages, live today on the website (119 of them in the apps too). Found by Shop, counted again by the Overseer on 2026-12-26. Most were added in December: the gift pages (91), the shop (47), a new reader's first week (9), the community (8), the chants (7), campaigns (6), and a few in Settings, the calendar and the Bible.
 

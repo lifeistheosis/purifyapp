@@ -1,6 +1,6 @@
 # The shop's front page
 
-**Where it stands:** drawn a second time on 2026-12-26, waiting for his yes. Nothing is built, and no app code goes on the branch before 2.1's final build is cut on December 29.
+**Where it stands:** drawn a second time on 2026-12-26, and **he said yes that night** (03:30 UTC, on his page). Nothing is built, and no app code goes on the branch before 2.1's final build is cut on December 29.
 
 **His words.** On December 23, from a computer: "I'd say also a better front page design for the shop." The idea has his yes (`docs/plans/his-notes.md`, note 4): the icon beside the words and the button, with the first pieces and their prices on the same screen. On December 26, of the first drawing: "yes but again with the highlight/glow in the back as previously mentioned. ensure the ui is optimized in terms in sizing and spacing".
 

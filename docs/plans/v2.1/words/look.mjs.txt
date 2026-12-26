@@ -1,0 +1,103 @@
+// node look.mjs <langs> [pages]    pictures at 360 wide into looks/, and what is cut or runs over. Made-up names only.
+// Run from the repository, copied out as a .mjs file. A local server first (its address in BASE), started with NEXT_PUBLIC_SHOP_ENABLED=1.
+// Pictures go to the folder OUT (looks/). Everyone here is made up, and nothing is sent anywhere.
+const REPO = process.env.REPO ?? process.cwd();
+import fs from "node:fs";
+import { measure } from "./measure.mjs";
+import { createRequire } from "node:module";
+const require = createRequire(`${REPO}/package.json`);
+const { chromium } = require("playwright");
+const OUT = process.env.OUT ?? "looks", BASE = process.env.BASE ?? "http://localhost:3123";
+fs.mkdirSync(OUT, { recursive: true });
+const langs = process.argv[2].split(","), W = Number(process.env.W ?? 360);
+const NAMES = { ru: "Мария", uk: "Марія", bg: "Мария", sr: "Марија", el: "Μαρία", ar: "ماريا", ur: "ماریہ", ka: "მარიამი", ne: "मारिया" };
+const day = (n) => new Date(Date.now() + n * 864e5).toISOString();
+const order = (id, number, o = {}) => ({ id, number, paidAt: day(-o.ago ?? -9), months: 1, delivered: false, claimed: false, mine: false, ...o });
+const FREE = { running: false, pro: false, until: null }, PLUS = { running: true, pro: false, until: day(40) };
+const GIFT = {
+  "gift-out": { signedIn: false },
+  "gift-way": { signedIn: true, plus: FREE, orders: [order("1", "EIK-72D8D24B", { ago: 3 }), order("2", "EIK-1A2B3C4D", { ago: 30, delivered: true, claimed: true, mine: true }), order("3", "EIK-5E6F7A8B", { ago: 40, delivered: true, claimed: true }), order("4", "EIK-9C0D1E2F", { ago: 5 })] },
+  "gift-err": { signedIn: true, plus: FREE, orders: [order("1", "EIK-72D8D24B", { ago: 9, delivered: true }), order("2", "EIK-1A2B3C4D", { ago: 30, delivered: true })] },
+  "gift-earlier": { signedIn: true, plus: FREE, orders: [order("1", "EIK-72D8D24B", { ago: 60, delivered: true, claimed: true, mine: true })] },
+  "gift-none": { signedIn: true, plus: FREE, orders: [] },
+  "gift-plus": { signedIn: true, plus: PLUS, orders: [order("1", "EIK-72D8D24B", { ago: 9, delivered: true })] },
+  "gift-pro": { signedIn: true, plus: { ...PLUS, pro: true }, orders: [order("1", "EIK-72D8D24B", { ago: 9, delivered: true })] },
+  "gift-no": { signedIn: true, plus: FREE, orders: [] },
+  "gift-wait": { signedIn: true, plus: FREE, orders: [order("1", "EIK-72D8D24B", { ago: 9, delivered: true })] },
+  "gift-lit": { signedIn: true, plus: PLUS, orders: [order("1", "EIK-72D8D24B", { ago: 9, delivered: true, claimed: true, mine: true })] },
+};
+const card = (lang, opened = false) => ({ card: { fromName: NAMES[lang] ?? "Maria", toName: "Anna", message: null, days: 365, opened } });
+const PAGES = {
+  "gift-out": { url: "/gift", ready: "#gift-title", sec: "section.gift-page" },
+  "gift-way": { url: "/gift", ready: "form", sec: "section.gift-page" },
+  "gift-none": { url: "/gift", ready: "form", sec: "section.gift-page" },
+  "gift-err": { url: "/gift", ready: "[role=alert]", sec: "section.gift-page" },
+  "gift-earlier": { url: "/gift", ready: "form", sec: "section.gift-page" },
+  "give-plain": { url: "/give", ready: "#give-from", sec: "section.gift-page", at: "2027-02-10T12:00:00Z" },
+  "shop-dec": { url: "/shop", ready: "#shop-kinds", sec: "main", at: "2026-12-08T12:00:00Z" },
+  "gift-plus": { url: "/gift", ready: "#gift-title", sec: "section.gift-page" },
+  "gift-pro": { url: "/gift", ready: "#gift-title", sec: "section.gift-page" },
+  "gift-load": { url: "/gift", ready: ".gift-foot-now button", sec: "section.gift-page" },
+  "gift-wait": { url: "/gift", ready: "#gift-title", sec: "section.gift-page" },
+  "gift-no": { url: "/gift", ready: "form", sec: "section.gift-page", act: async (p) => { const f = p.locator("form input"); await f.nth(0).fill("EIK-00000000"); await f.nth(1).fill("00000"); await p.locator("form button[type=submit]").click(); await p.locator("[role=alert]").first().waitFor({ timeout: 8000 }); } },
+  "give-err": { url: "/give", ready: "#give-from", sec: "section.gift-page", act: async (p) => { await p.locator("#give-from").fill("Maria"); await p.locator("#give-to").fill("Anna"); await p.locator("#give-email").fill("anna@example.com"); await p.locator("form button[type=submit]").click(); await p.locator("[role=alert]").first().waitFor({ timeout: 8000 }); } },
+  "gift-lit": { url: "/gift", ready: ".gift-check", sec: "section.gift-page" },
+  "gift-lit-android": { url: "/gift", ready: ".gift-check", sec: "section.gift-page", ua: "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36" },
+  "gift-lit-iphone": { url: "/gift", ready: ".gift-check", sec: "section.gift-page", ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1" },
+  give: { url: "/give", ready: "#give-from", sec: "section.gift-page" },
+  thanks: { url: "/give/thanks?on=2027-01-07", ready: "#gift-title", sec: "section.gift-page" },
+  "thanks-now": { url: "/give/thanks", ready: "#gift-title", sec: "section.gift-page" },
+  card: { url: "/gift/card?code=ABCDEFGHJKLMNPQRSTUVWXYZ", ready: ".gift-after a", sec: "section.gift-page" },
+  "card-opened": { url: "/gift/card?code=ABCDEFGHJKLMNPQRSTUVWXYZ", ready: ".gift-after a", sec: "section.gift-page" },
+  shop: { url: "/shop", ready: "#shop-kinds", sec: "main" },
+  rope: { url: "/shop/icons/detail?slug=greek-33-knot-prayer-rope", ready: "[data-whole-policy]", sec: "main", full: true },
+  ring: { url: "/shop/icons/detail?slug=icxc-bracelet", ready: "[data-whole-policy]", sec: "main", full: true },
+  chants: { url: "/chants", ready: "h1", sec: "main" },
+  settings: { url: "/settings/prayers", ready: "[role=radiogroup], .set-track", sec: "main" },
+};
+const pages = (process.argv[3] ?? Object.keys(PAGES).join(",")).split(",");
+const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--disable-features=LocalNetworkAccessChecks,LocalNetworkAccessChecksWebSockets"] });
+const catalog = new Map();
+async function one(lang) {
+  const ctx = await browser.newContext({ viewport: { width: W, height: 780 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, colorScheme: "dark", locale: lang === "fil" ? "fil-PH" : lang });
+  await ctx.addCookies([{ name: "purify_locale", value: lang, url: BASE }]);
+  await ctx.addInitScript(() => { localStorage.setItem("purify:whatsNewSeen", "99"); localStorage.setItem("purify:onboarded", "99"); });
+  let now = "";
+  await ctx.route(/\/api\/gifts\/card\/checkout$/, (r) => r.fulfill({ status: 400, json: { code: "invalid" } }));
+  await ctx.route(/\/api\/gifts\/order$/, (r) => now === "gift-load" ? r.fulfill({ status: 500, json: {} }) : r.fulfill({ json: GIFT[now.replace(/-(android|iphone)$/, "")] ?? { signedIn: false } }));
+  await ctx.route(/\/api\/gifts\/card\?code=/, (r) => r.fulfill({ json: card(lang, now === "card-opened") }));
+  await ctx.route(/\/api\/shop\/catalog\//, async (r) => {
+    const u = new URL(r.request().url()), at = u.pathname + u.search;
+    if (!catalog.has(at)) catalog.set(at, fetch("https://purifyapp.net" + at).then(async (x) => ({ status: x.status, body: await x.text() })));
+    const a = await catalog.get(at); await r.fulfill({ status: a.status, contentType: "application/json", body: a.body });
+  });
+  await ctx.route(/\/api\/gifts\/order\/claim$/, async (r) => { if (now === "gift-wait") await new Promise((d) => setTimeout(d, 6000)); await r.fulfill({ json: { result: now === "gift-no" ? "no_order" : "not_paid" } }).catch(() => {}); });
+  await ctx.route((u) => u.pathname === "/give", async (r) => {
+    if (now !== "give-plain" || r.request().resourceType() !== "document") return r.fallback();
+    const a = await r.fetch(); const body = (await a.text()).replace(/(\\?"choices\\?":\[\\?"now\\?"),[^\]]*\]/g, "$1]");
+    await r.fulfill({ response: a, body });
+  });
+  let page = await ctx.newPage();
+  for (const p of pages) {
+    now = p; const P = PAGES[p];
+    if (P.ua) { await page.close(); page = await ctx.newPage(); await page.addInitScript((ua) => Object.defineProperty(navigator, "userAgent", { get: () => ua }), P.ua); }
+    if (P.at) { await page.close(); page = await ctx.newPage(); await page.clock.setFixedTime(new Date(P.at)); }
+    try {
+      await page.goto(BASE + P.url, { waitUntil: "domcontentloaded", timeout: 60000 });
+      await page.locator(P.ready).first().waitFor({ state: "attached", timeout: 20000 });
+      if (P.act) { await page.waitForTimeout(600); await P.act(page); }
+      await page.waitForTimeout(p.startsWith("gift-lit") ? 1600 : 900);
+      const found = await page.evaluate(measure);
+      console.log(`${lang} ${p}: ${found.length ? found.join("\n    ") : "nothing cut, nothing over the edge"}`);
+      if (P.full) { await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); }); await page.waitForTimeout(300); await page.screenshot({ path: `${OUT}/${p}-${lang}.png`, fullPage: true }); continue; }
+      const box = await page.locator(P.sec).first().boundingBox();
+      const h = Math.min(Math.ceil((box?.height ?? 780) + (box?.y ?? 0)), Number(process.env.MAXH ?? 3000));
+      await page.setViewportSize({ width: W, height: Math.max(780, h) }); await page.waitForTimeout(400);
+      await page.screenshot({ path: `${OUT}/${p}-${lang}.png` });
+      await page.setViewportSize({ width: W, height: 780 });
+    } catch (e) { console.log(`${lang} ${p}: NOT SEEN (${String(e).split("\n")[0].slice(0, 140)})`); }
+  }
+  await ctx.close();
+}
+for (let i = 0; i < langs.length; i += 3) await Promise.all(langs.slice(i, i + 3).map(one));
+await browser.close();

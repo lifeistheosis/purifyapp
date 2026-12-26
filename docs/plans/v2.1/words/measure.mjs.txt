@@ -1,0 +1,23 @@
+// Runs in the page (page.evaluate(measure)): the words cut short, and the words past the edge of the screen. For look.mjs and more.mjs.
+// Words cut short, and boxes past the edge of the page: measured on what is on the screen.
+export const measure = () => {
+  const out = [], w = document.documentElement.clientWidth, seen = new Set();
+  for (const el of document.querySelectorAll("body *")) {
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!own) continue;
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    if (!r.width || !r.height || cs.visibility === "hidden" || Number(cs.opacity) === 0 || el.closest("[aria-hidden=true],.sr-only")) continue;
+    if ((r.left >= w - 1 || r.right <= 1) && el.closest("[inert],[role=dialog],aside")) continue; // the cart, waiting off the screen
+    const words = el.textContent.trim().replace(/\s+/g, " ").slice(0, 70);
+    if (seen.has(words)) continue;
+    const rail = el.closest(".overflow-x-auto,[data-rail],.no-scrollbar,ul[class*=snap]");
+    const rg = document.createRange(); rg.selectNodeContents(el);
+    const t = rg.getBoundingClientRect();
+    let clip = null; for (let p = el; p && p !== document.body; p = p.parentElement) { const c = getComputedStyle(p); if (c.overflowX !== "visible") { clip = p; break; } }
+    const cut = clip && !rail ? (() => { const b = clip.getBoundingClientRect(); return t.right > b.right + 1.5 || t.left < b.left - 1.5; })() : false;
+    if (cut) { out.push(`CUT "${words}"`); seen.add(words); }
+    else if (!rail && (t.right > w + 1 || t.left < -1)) { out.push(`OVER THE EDGE "${words}"`); seen.add(words); }
+  }
+  if (document.documentElement.scrollWidth > w + 1) out.push(`THE PAGE IS ${document.documentElement.scrollWidth} WIDE`);
+  return out;
+};

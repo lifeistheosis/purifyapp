@@ -1,0 +1,105 @@
+// The places outside the gift pages and the shop where our lines stand. node more.mjs <what,what> <langs>   pictures at 360 in looks/
+//   week       Today, the first week's card on its longest name (the church the week is about), a new reader of another tradition
+//   fast       Today and the calendar in Cheesefare Week (2027-03-10)
+//   start      starting a prayer campaign: the name's own hint
+//   edit       a campaign its creator opened: the menu, the sheet, and Saved
+//   why        Genesis 1 with the Greek beside it: "Why the Greek?" opened (only where data/reading/why-the-greek.json says reviewed)
+//   compose    a post in Community: Add your prayer campaign, with none started
+//   load       the gift page, signed in, when the gift will not load
+//   post       a post's menu for the one who may tag: Tag, and Tagged beside the time
+// Run from the repository, copied out as a .mjs file. A local server first (its address in PORT), started with NEXT_PUBLIC_COMMUNITY_ENABLED=1 and the made-up reader's answers (docs/plans/v2.1/suggestions/notes/reader.mjs).
+// Pictures go to the folder OUT (looks/). Everyone here is made up, and nothing is sent anywhere.
+const REPO = process.env.REPO ?? process.cwd();
+import { createRequire } from "node:module";
+import { measure } from "./measure.mjs";
+const require = createRequire(`${REPO}/package.json`); const { chromium } = require("playwright");
+const { signIn } = await import(`${REPO}/docs/plans/v2.1/suggestions/notes/reader.mjs`);
+const [what, langs] = process.argv.slice(2); const PORT = Number(process.env.PORT ?? 3124), BASE = `http://localhost:${PORT}`, OUT = process.env.OUT ?? "looks";
+const PHONE = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+const TITLE = { de: "Gebet für Anna", ru: "Молитва за Анну", ka: "ლოცვა ანასთვის", ar: "صلاة من أجل حنّة", ne: "अन्नाको लागि प्रार्थना" };
+const campaign = (lang) => ({ id: "11111111-1111-4111-8111-111111111111", title: TITLE[lang] ?? "Prayer for Anna", intention: "general", for_whom: "living", subject_name: "Anna", details: null, days: 40, starts_on: "2026-12-20", ends_on: "2027-01-28", ends_at: null, prayer_rule: null, prayer_id: null, place_country: null, place_name: null, status: "active", creator_name: "Catherine", creator_handle: "catherine", created_at: "2026-12-20T10:00:00Z", mine: true, editable: true, listed: false });
+import fs from "node:fs";
+const word = (lang, k) => JSON.parse(fs.readFileSync(`${REPO}/lib/i18n/messages/${lang}.json`, "utf8"))[k];
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--hide-scrollbars"] });
+async function open(lang, { signed = true, store = {}, at = null, extra } = {}) {
+  const c = await b.newContext({ viewport: { width: 360, height: 844 }, colorScheme: "dark", locale: lang === "fil" ? "fil-PH" : lang, isMobile: true, hasTouch: true, userAgent: PHONE });
+  await c.addInitScript((rows) => { for (const [k, v] of Object.entries({ "purify:onboarded": "99", "purify:whatsNewSeen": "99", "purify:tour": JSON.stringify({ "2.0": "finished", "2.1": "finished" }), ...rows })) localStorage.setItem(k, v); }, store);
+  if (signed) await signIn(c, PORT, "2026-12-26", "1");
+  await c.addCookies([{ name: "purify_locale", value: lang, url: BASE }]);
+  await c.route(/\/api\/campaigns\/open/, (r) => r.fulfill({ json: { parts: {} } }));
+  await extra?.(c);
+  const p = await c.newPage(); if (at) await p.clock.setFixedTime(new Date(at));
+  p.on("pageerror", (e) => console.log("  page error", lang, String(e).slice(0, 140)));
+  return { c, p };
+}
+const go = async (p, path) => { await p.goto(BASE + path, { waitUntil: "domcontentloaded", timeout: 40000 }); await p.addStyleTag({ content: "nextjs-portal{display:none!important}" }); };
+const shot = async (p, name, lang) => { const cut = await p.evaluate(measure); if (cut.length) console.log(`  ${lang} ${name}:`, cut.join(" | ")); await p.screenshot({ path: `${OUT}/${name}-${lang}.png` }); };
+const jobs = {
+  async week(lang) {
+    const { c, p } = await open(lang, { signed: false, store: { "purify:background": "christian", "purify:level": "inquirer", "purify:firststeps.eligible": "1", "purify:week": JSON.stringify({ at: 4, day: "2026-12-20", passed: 0 }) } });
+    await go(p, "/today"); await p.waitForTimeout(3500); await shot(p, "m-week", lang); await c.close();
+  },
+  async fast(lang) {
+    const { c, p } = await open(lang, { signed: false, at: "2027-03-10T12:00:00Z", store: { "purify:church": "oca" } });
+    await go(p, "/today"); await p.waitForTimeout(3000); await shot(p, "m-fast", lang);
+    await go(p, "/calendar"); await p.waitForTimeout(3000); await shot(p, "m-fastcal", lang); await c.close();
+  },
+  async start(lang) {
+    const { c, p } = await open(lang); await go(p, "/campaigns/new"); const hint = p.locator("[data-campaign-title-locked-hint]"); await hint.waitFor({ timeout: 20000 }); await p.waitForTimeout(700);
+    await shot(p, "m-start", lang); await c.close();
+  },
+  async edit(lang) {
+    let given = null; const row = campaign(lang);
+    const { c, p } = await open(lang, { extra: async (c) => {
+      await c.route(/\/api\/campaigns\/11111111-[^/]*\/words/, (r) => { given = r.request().postDataJSON(); return r.fulfill({ json: { ok: true, waiting: false } }); });
+      await c.route(/\/api\/campaigns\/11111111-[^/?]*$/, (r) => { if (r.request().method() === "PATCH") { given = r.request().postDataJSON(); return r.fulfill({ json: { ok: true, waiting: false } }); } return r.fulfill({ json: { campaign: { ...row, details: given?.words ?? row.details } } }); });
+      await c.route(/\/api\/campaigns\/11111111-[^/]*\/(thread|pictures)/, (r) => r.fulfill({ json: { notes: [], pictures: [], thread: [], open: true } }));
+      await c.route(/\/api\/campaigns\/state/, (r) => r.fulfill({ json: { states: {}, rows: [] } }));
+    } });
+    await go(p, "/campaigns/detail?id=" + row.id); await p.locator("h1").filter({ hasText: row.title }).first().waitFor({ timeout: 20000 }); await p.waitForTimeout(900);
+    await p.getByRole("button", { name: word(lang, "bible.moreActions"), exact: true }).first().tap({ timeout: 8000 }); await p.waitForTimeout(900); await shot(p, "m-menu", lang);
+    await p.locator("[role=dialog] .set-panel button").first().tap(); await p.locator("[data-campaign-change]").waitFor({ timeout: 8000 }); await p.waitForTimeout(900); await shot(p, "m-edit", lang);
+    await p.locator("[data-campaign-pictures-choice] button").nth(3).tap(); await p.locator("[data-campaign-change] > div:last-child button").tap(); await p.waitForTimeout(900); await shot(p, "m-saved", lang); await c.close();
+  },
+  async compose(lang) {
+    const { c, p } = await open(lang, { extra: async (c) => { await c.route(/\/api\/community\/posts/, (r) => r.fulfill({ json: { posts: [] } })); await c.route(/\/api\/campaigns\/mine/, (r) => r.fulfill({ json: { signedIn: true, started: [], carried: [] } })); } });
+    await go(p, "/community"); await p.locator("[data-compose-open=field]").first().waitFor({ timeout: 25000 }); await p.waitForTimeout(900); await p.locator("[data-compose-open=field]").first().tap();
+    await p.locator("[data-compose-add-campaign]").waitFor({ timeout: 10000 }); await p.locator("[data-compose-add-campaign]").tap(); await p.waitForTimeout(900); await p.locator("[data-compose-add-campaign]").scrollIntoViewIfNeeded(); await shot(p, "m-compose", lang); await c.close();
+  },
+};
+jobs.why = async (lang) => {
+  const { c, p } = await open(lang, { signed: false, store: { "purify:interlinear": "1" } });
+  await go(p, "/bible/genesis/1"); const why = p.locator("[data-ot-original] summary"); await why.waitFor({ timeout: 25000 }); await p.waitForTimeout(1500); await why.tap(); await p.waitForTimeout(900);
+  await p.locator("[data-ot-original]").evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 90)); await p.waitForTimeout(400); await shot(p, "m-why", lang); await c.close();
+};
+jobs.post = async (lang) => {
+  const ids = ["22222222-2222-4222-8222-222222222221", "22222222-2222-4222-8222-222222222222"]; let bad = true;
+  const words = { de: "Bitte betet für meine Großmutter.", ru: "Помолитесь о моей бабушке.", ka: "გთხოვთ, ილოცოთ ბებიაჩემისთვის.", ar: "صلّوا من أجل جدّتي.", ne: "मेरी हजुरआमाको लागि प्रार्थना गर्नुहोस्।" };
+  const post = (id, name, hours) => ({ id, kind: "discussion", title: null, body: words[lang] ?? "Please pray for my grandmother.", quote_text: null, quote_source: null, quote_href: null, author_name: name, author_avatar: null, author_handle: name.toLowerCase(), author_verified: false, author_mark: null, reply_count: 0, like_count: 0, dislike_count: 0, created_at: new Date(Date.now() - hours * 3600e3).toISOString() });
+  const { c, p } = await open(lang, { extra: async (c) => {
+    await c.route(/\/api\/community\/posts/, (r) => r.fulfill({ json: { posts: [post(ids[0], "Anna", 2), post(ids[1], "Peter", 5)] } }));
+    await c.route(/\/api\/community\/mine/, (r) => r.fulfill({ json: { postIds: [], replyIds: [], reactions: {}, responses: {}, moderator: true, owner: true, tagged: [ids[1]] } }));
+    await c.route(/\/api\/community\/tags/, (r) => bad ? r.fulfill({ status: 500, json: {} }) : r.fulfill({ json: { ok: true } }));
+  } });
+  await go(p, "/community"); const menus = p.getByRole("button", { name: word(lang, "community.postActions"), exact: true }); await menus.nth(1).waitFor({ timeout: 25000 }); await p.waitForTimeout(1200);
+  await menus.nth(1).tap(); await p.waitForTimeout(600); await shot(p, "m-untag", lang); await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  await menus.first().tap(); await p.waitForTimeout(600); await shot(p, "m-tag", lang);
+  await p.getByRole("menuitem").nth(2).tap(); await p.waitForTimeout(900); await shot(p, "m-tagfail", lang); await c.close();
+};
+jobs.refuse = async (lang) => {
+  const row = { ...campaign(lang), listed: true };
+  const { c, p } = await open(lang, { extra: async (c) => {
+    await c.route(/\/api\/community\/posts/, (r) => r.request().method() === "POST" ? r.fulfill({ status: 403, json: { ok: false, code: "campaign_not_yours", error: "no" } }) : r.fulfill({ json: { posts: [] } }));
+    await c.route(/\/api\/campaigns\/mine/, (r) => r.fulfill({ json: { signedIn: true, started: [row], carried: [] } }));
+  } });
+  await go(p, "/community"); await p.locator("[data-compose-open=field]").first().waitFor({ timeout: 25000 }); await p.waitForTimeout(900); await p.locator("[data-compose-open=field]").first().tap();
+  await p.locator("[data-compose-add-campaign]").waitFor({ timeout: 10000 }); await p.locator("[data-compose-add-campaign]").tap(); await p.waitForTimeout(1200); await shot(p, "m-choose", lang);
+  await c.close();
+};
+jobs.load = async (lang) => {
+  const { c, p } = await open(lang, { extra: async (c) => { await c.route(/\/api\/gifts\/order$/, (r) => r.fulfill({ status: 500, json: {} })); } });
+  await go(p, "/gift"); await p.locator(".gift-foot-now button").waitFor({ timeout: 20000 }); await p.waitForTimeout(700); await shot(p, "m-load", lang); await c.close();
+};
+const list = langs.split(",").flatMap((l) => what.split(",").map((w) => [w, l]));
+for (let i = 0; i < list.length; i += 4) await Promise.all(list.slice(i, i + 4).map(([w, l]) => jobs[w](l).then(() => console.log(w, l, "seen"), (e) => console.log(w, l, "NOT SEEN", String(e).split("\n")[0].slice(0, 200)))));
+await b.close();

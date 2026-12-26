@@ -1,0 +1,19 @@
+// node incode.mjs   run from the repository, copied out as a .mjs file; it writes incode.txt.
+// Sentences a reader sees that stand in the code and not in a catalog. A rough list: JSX text and the words of ? : inside JSX.
+import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
+const R = process.cwd(); const require = createRequire(R + "/package.json"); const ts = require("typescript");
+const files = []; const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (!/node_modules|__tests__|\.next/.test(p)) walk(p); } else if (p.endsWith(".tsx")) files.push(p); } };
+walk(R + "/components"); walk(R + "/app");
+const skip = /admin|\/email|testers|\(operator\)|legal|privacy|terms|opengraph|twitter-image|\/dev\/|\/press|\/docs\/|preview/i;
+const words = (s) => (s.match(/[A-Za-z][A-Za-z']+/g) ?? []).length;
+const out = new Map();
+for (const f of files) {
+  if (skip.test(f)) continue; const src = ts.createSourceFile(f, fs.readFileSync(f, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const seen = []; const put = (n, s) => { s = s.replace(/\s+/g, " ").trim(); if (words(s) >= 3 && /[a-z]/.test(s)) seen.push([src.getLineAndCharacterOfPosition(n.getStart()).line + 1, s]); };
+  const inJsx = (n) => { for (let p = n.parent; p; p = p.parent) { if (ts.isJsxExpression(p)) return ts.isJsxElement(p.parent) || ts.isJsxFragment(p.parent); if (ts.isCallExpression(p) || ts.isJsxAttribute(p)) return false; } return false; };
+  const go = (n) => { if (ts.isJsxText(n)) put(n, n.text); else if (ts.isStringLiteral(n) && inJsx(n)) put(n, n.text); else if (ts.isJsxAttribute(n) && n.initializer && ts.isStringLiteral(n.initializer) && /^(aria-label|title|placeholder|alt|label|heading|body|description)$/.test(n.name.getText())) put(n, n.initializer.text); ts.forEachChild(n, go); };
+  go(src); if (seen.length) out.set(f.slice(R.length + 1), seen);
+}
+const by = {}; let total = 0; for (const [f, s] of out) { total += s.length; const k = f.split("/").slice(0, 3).join("/"); by[k] = (by[k] ?? 0) + s.length; }
+console.log(total, "in", out.size, "files"); console.log(Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([k, n]) => `${n} ${k}`).join("\n"));
+fs.writeFileSync("incode.txt", [...out].map(([f, s]) => f + "\n" + s.map(([l, t]) => `  ${l}: ${t.slice(0, 160)}`).join("\n")).join("\n"));
