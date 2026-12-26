@@ -163,6 +163,25 @@ export async function put(reader, html, draw, arg) {
 }
 export const shoot = (reader, name, o = {}) => reader.page.screenshot({ path: path.isAbsolute(name) ? name : path.join(HERE, "img", `${name}.jpg`), type: "jpeg", quality: 88, ...o });
 
+const sharp = require("sharp");
+/** Several pictures as one: side by side, or one under another, with a gap between; `per` starts a new line after so many. */
+export async function join(parts, to, { across = false, gap = 0, per = across ? parts.length : 1, ground = "#000000", quality = 92 } = {}) {
+  const sizes = await Promise.all(parts.map((p) => sharp(p).metadata()));
+  const lines = [];
+  for (let i = 0; i < parts.length; i += per) lines.push(parts.slice(i, i + per).map((input, j) => ({ input, ...sizes[i + j] })));
+  const put = [];
+  let y = 0, wide = 0;
+  for (const line of lines) {
+    let x = 0;
+    for (const { input, width } of line) { put.push({ input, left: x, top: y }); x += width + gap; }
+    wide = Math.max(wide, x - gap);
+    y += Math.max(...line.map((l) => l.height)) + gap;
+  }
+  await sharp({ create: { width: wide, height: y - gap, channels: 3, background: ground } })
+    .composite(put)
+    .jpeg({ quality, chromaSubsampling: "4:4:4" }).toFile(to);
+}
+
 // ── A finger ───────────────────────────────────────────────────────────────
 const settled = async (page) => {
   for (let i = 0, still = 0, last = -1; i < 60 && still < 4; i++) {
@@ -213,11 +232,12 @@ export async function hold(reader, selector, name) {
   // At rest: a palette put on starts a finish's own moment again.
   await reader.page.addStyleTag({ content: "[data-moment] *, [data-moment] { animation: none !important; }" });
   await reader.page.waitForTimeout(300);
-  const said = await checkMock(reader.page, selector, { palettes: EVERY, pixels: true });
+  const said = [];
+  for (const at of [selector].flat()) said.push([at, await checkMock(reader.page, at, { palettes: EVERY, pixels: true })]);
   const wide = await reader.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   await reader.ctx.close();
   return () => {
-    const good = printMockCheck(said, `${name}, ${EVERY.length} palettes and looks`);
+    const good = said.map(([at, one]) => printMockCheck(one, `${name}, ${EVERY.length} palettes and looks (${at})`)).every(Boolean);
     if (wide > 0) console.log(`  NO   the page runs ${wide}px past the screen's side`);
     return good && wide <= 0;
   };

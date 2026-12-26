@@ -11,7 +11,7 @@
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { FINISH, ROOT, T, app, browser, finish, hold, json, open, put, readTo, shoot, wayOn } from "../reading-room/kit.mjs";
+import { FINISH, ROOT, T, app, browser, finish, hold, join, json, open, put, readTo, shoot, wayOn } from "../reading-room/kit.mjs";
 
 const IMG = path.join(path.dirname(fileURLToPath(import.meta.url)), "img");
 const sharp = createRequire(path.join(ROOT, "package.json"))("sharp");
@@ -116,15 +116,7 @@ async function moment() {
     frames.push(await reader.page.screenshot({ clip }));
   }
   await reader.ctx.close();
-  await sheet(frames, path.join(IMG, "moment.jpg"), { across: true });
-}
-/** Several pictures as one: side by side, or one under another with a dark line between. */
-async function sheet(parts, to, { across = false, gap = 0 } = {}) {
-  const sizes = await Promise.all(parts.map((p) => sharp(p).metadata()));
-  const at = (i, k) => sizes.slice(0, i).reduce((n, m) => n + m[k] + gap, 0);
-  await sharp({ create: { width: across ? at(parts.length, "width") - gap : sizes[0].width, height: across ? sizes[0].height : at(parts.length, "height") - gap, channels: 3, background: "#000000" } })
-    .composite(parts.map((input, i) => ({ input, left: across ? at(i, "width") : 0, top: across ? 0 : at(i, "height") })))
-    .jpeg({ quality: 92, chromaSubsampling: "4:4:4" }).toFile(to);
+  await join(frames, path.join(IMG, "moment.jpg"), { across: true });
 }
 /** Three harder ends side by side: the next book, a long name, and the Bible's last chapter. */
 async function others() {
@@ -135,12 +127,12 @@ async function others() {
     await reader.ctx.close();
     return shot;
   }));
-  await sheet(parts, path.join(IMG, "other-chapters.jpg"), { across: true, gap: 24 });
+  await join(parts, path.join(IMG, "other-chapters.jpg"), { across: true, gap: 24 });
 }
 /** What he sees on his page: a chapter's end, and under it the prayer rope's, each at its own size, 780 by 1688 in all. */
 async function both(side) {
   const cut = (file, top) => sharp(path.join(IMG, file)).extract({ left: 0, top: top * 2, width: 780, height: 836 }).toBuffer();
-  await sheet([await cut(`${side}.jpg`, 143), await cut(`rope-${side}.jpg`, 64)], path.join(IMG, `both-${side}.jpg`), { gap: 16 });
+  await join([await cut(`${side}.jpg`, 143), await cut(`rope-${side}.jpg`, 64)], path.join(IMG, `both-${side}.jpg`), { gap: 16 });
 }
 
 const wanted = (o) => Object.entries(o).filter(([k]) => !only || (args.includes("--check") ? only.some((x) => k.includes(x)) : only.includes(k)));
