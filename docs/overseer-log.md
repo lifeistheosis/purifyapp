@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 18:32 · Ven, to the Overseer · "yes to the rest of the front page": note 64's design. It goes in after 2.1's final build, and up at his "put it live".
 - 18:26 · Overseer · Note 64 built again from its new patch (`c33087030`) and used piece by piece, on a phone and a computer, and in the viewer he opens the private page in: every piece works, the sound too, no error. A first tap on a saint names them and stays; the phones rise with less motion asked for too, and the wall stands still then. On a phone the page is half as long again as today's, on a computer the same length.
 - 18:18 · Suggestions · Note 64 is on his page (`asks/front-page-rest`), with the page he scrolls and uses. checkMock passes at 390, 800 and 1032, with pixels. Beside his look it runs the speed, the 21 languages, the apps' export and the whole suite.
 - 17:19 · Overseer · Live: the website's top bar comes in with the page, `5002467f2`, served since 17:16 (pushed at 17:09, at his "put the top bar live once the checker says yes"). Seen on the live site: the bar at five sizes, the title behind it, the store both ways, 21 pages, the apps' 57 addresses with no answer changed, the chants, what a search engine is told. Not tried: Safari itself, a real phone, signed-in pages. The way back is `327ec1ce8`.
