@@ -10,7 +10,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 
 | By | What | Whose |
 |---|---|---|
-| Dec 26 | One small website push: this Sunday's saints, the Bible's English in Arabic and Urdu, the names at the top of Traffic (`docs/plans/v2.1/push-2026-12-26/`) | A checker, then his "put it live" |
+| Dec 26 | One small website push, checked and ready: this Sunday's saints, the Bible's English in Arabic and Urdu, the names at the top of Traffic (`docs/plans/v2.1/push-2026-12-26/`) | His "put it live" |
 | Dec 27 | His priest's answers on the fasts. One line of the privacy page | His |
 | Dec 28 | Two chant recordings | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |

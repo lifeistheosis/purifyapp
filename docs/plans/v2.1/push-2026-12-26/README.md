@@ -1,6 +1,6 @@
 # The small website push of December 26
 
-**Where it stands:** three parts, one commit, `f966a58a3` on `main` `c7999b53c`. The reload in place of "We hit a wall" was the fourth and is **left out**: both checkers say no to it (below). Built and tested again by the Overseer: the build, typecheck and lint pass, 18,195 unit tests pass (the one that fails is `androidOptimization.test.ts`, as on `main` today), the push guard's own checks pass in a rehearsal, and `apps-compat.mjs` says that it serves every store build. A checker looks at it once more on the built website. It goes live only at Ven's typed "put it live" in the Overseer's chat. The website alone: nothing of it reaches the phone apps of today, which carry their own list of the days.
+**Where it stands:** checked, and waiting for Ven's typed "put it live" in the Overseer's chat. Three parts, one commit, `f966a58a3` on `main` `c7999b53c`. The reload in place of "We hit a wall" was the fourth and is **left out**: both checkers say no to it (below). By the Overseer: the build, typecheck and lint pass, 18,195 unit tests pass (the one that fails is `androidOptimization.test.ts`, as on `main` today), the push guard's own checks pass in a rehearsal, and `apps-compat.mjs` says that it serves every store build. By the checker, on the built website: yes (below, "The last look"). The website alone: nothing of it reaches the phone apps of today, which carry their own list of the days.
 
 **Why now:** this Sunday, December 27, has its saints. In Sydney Sunday begins at 13:00 UTC on December 26, in New York at 05:00 UTC on December 27.
 
@@ -89,6 +89,20 @@ By another fresh checker, 2026-12-26, on `7acf542e4` beside `c7999b53c`, both bu
 **Not checked by it:** Safari, Firefox, a real phone, the apps, purifyapp.net itself, the shop's front (its switch is not in a build made here), and anything that needs a real account.
 
 **There before, found on the way:** the line on the last days of the Nativity Fast says "Dec 20 to 24" to an Old calendar reader too (Theology); on a computer a dotted word opened from a verse's window opens its card behind the window, and a hold on a verse's last word, beside a red number, opens the next verse (Commentaries, with the reader). After one failed tap the same tap meets the wall each time, even with the signal back, until the reader loads the page by hand; and with cookies refused and a part gone for good, every tap loads the page again (both end with 2.1's reload, once it is right).
+
+## The last look, on `f966a58a3`
+
+By the same checker, 2026-12-26, 03:03 to 03:20 UTC, on the built website beside today's. **May it go live: yes.**
+
+| Line | Answer | What it rests on |
+|---|---|---|
+| Only the reload is out | Yes | Against the first checked commit four files differ, and those four are `main`'s own |
+| "We hit a wall" is as on today's site | Yes | The website not answering, a weak signal, and five doors whose part was gone: the wall, the same to the pixel on both, and "Try again" gives the page back |
+| The day it goes up | Yes | 27 pages open on today's code, then this build in its place: links, a chapter and the front page load once and whole. Five taps show the wall once, as after any update today |
+| The three parts | Yes | The calendar on December 26, 27 and 28 and on January 10 (Old), the Saints page's week in Sydney and New York (24 of 24), John 1 and Psalm 22 in 36 views, Traffic's seven names |
+| What was not touched | Yes | The same to the pixel as today's site, but for John 1 in Arabic, which is the mend |
+
+**Not checked:** Safari, Firefox, a real phone, the shop's front, a real account, and purifyapp.net itself.
 
 ## After his yes
 
