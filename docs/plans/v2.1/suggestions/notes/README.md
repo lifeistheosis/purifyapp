@@ -8,7 +8,7 @@ His notes of December 2026 that belong to the whole app, in the order the overse
 | 26, a new reader's first steps | `26-first-steps/` | yes, 2026-12-26, its light taken out since: to build after December 29 |
 | 31, the profile on a computer, and on a phone | `31-profile-computer/` | yes to both, 2026-12-26: to build after December 29 |
 | 49, Pray Together | `49-pray-together/` | yes to all three, 2026-12-26, its light taken out since: to build after December 29 |
-| 54, the profile's ten pieces and their tiles | `54-profile-pieces/` | a maybe, 2026-12-26: each piece goes on his page alone, moving, and the whole pack once more at the end. To build with note 31, after it |
+| 54, the profile's ten pieces and their tiles | `54-profile-pieces/` | a maybe, 2026-12-26: each piece is on his page alone, the effects moving, and the whole pack comes once more at the end. To build with note 31, after it |
 | 21, looks of the player and of Today | `21-looks/` | to draw |
 | 32, "My saint is not here" | `32-saint-not-here/` | yes, 2026-12-26: to build after December 29, over note 31. Its one new column waits for his typed yes |
 

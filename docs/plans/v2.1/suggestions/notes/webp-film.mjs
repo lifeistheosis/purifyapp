@@ -23,15 +23,17 @@ function chunk(id, data) {
   return Buffer.concat([head, data, Buffer.alloc(data.length % 2)]);
 }
 
-/** The picture's own data out of a still WebP. */
+/** The picture's own data out of a still WebP, with what it lets through when it has that. */
 function pictureIn(file) {
+  const found = [];
   for (let at = 12; at < file.length; ) {
     const id = file.toString("latin1", at, at + 4);
     const n = file.readUInt32LE(at + 4);
-    if (id === "VP8 " || id === "VP8L") return chunk(id, file.subarray(at + 8, at + 8 + n));
+    if (id === "ALPH" || id === "VP8 " || id === "VP8L") found.push(chunk(id, file.subarray(at + 8, at + 8 + n)));
     at += 8 + n + (n % 2);
   }
-  throw new Error("no picture in it");
+  if (!found.length) throw new Error("no picture in it");
+  return Buffer.concat(found);
 }
 
 /** Raw pixels, three bytes each, as a lossy picture for `add`. Mist and smoke want a quality of 95: under it they step. */
@@ -40,22 +42,50 @@ export async function encode(raw, w, h, quality, effort = 5) {
   return pictureIn(await still.toBuffer());
 }
 
+/** The same, seen only where `mask` (a byte a pixel) is not 0, over a ground that stands still. */
+export async function encodeSeen(raw, mask, w, h, quality, effort = 5) {
+  const still = sharp(seen(raw, mask), { raw: { width: w, height: h, channels: 4 } }).webp({ quality, alphaQuality: 100, effort, smartSubsample: true });
+  return pictureIn(await still.toBuffer());
+}
+
+/**
+ * Every pixel as it is; with a mask, those it lets through. For small things that cross a flat ground, flakes and snow:
+ * a lossy part leaves a trail of a level or two where they were. Rounded to steps of 8 or 16 levels (never the ground
+ * itself) they look the same and weigh no more than lossy ones.
+ */
+export async function encodeExact(raw, w, h, mask = null, effort = 5) {
+  const still = sharp(mask ? seen(raw, mask) : raw, { raw: { width: w, height: h, channels: mask ? 4 : 3 } }).webp({ lossless: true, effort });
+  return pictureIn(await still.toBuffer());
+}
+
+function seen(raw, mask) {
+  const out = Buffer.alloc(mask.length * 4);
+  for (let i = 0; i < mask.length; i++) {
+    if (!mask[i]) continue;
+    raw.copy(out, i * 4, i * 3, i * 3 + 3);
+    out[i * 4 + 3] = 255;
+  }
+  return out;
+}
+
 export class Film {
   constructor(width, height) {
     this.width = width;
     this.height = height;
     this.parts = [];
+    this.over = false;
   }
 
-  /** A picture at an even place, shown for `ms`. */
-  add(picture, { x, y, w, h }, ms) {
+  /** A picture at an even place, shown for `ms`; `over` when it lets what is under it through (a mask). */
+  add(picture, { x, y, w, h }, ms, over = false) {
     if (x % 2 || y % 2) throw new Error("a part stands at an even place");
-    this.parts.push(chunk("ANMF", Buffer.concat([u24(x / 2), u24(y / 2), u24(w - 1), u24(h - 1), u24(Math.round(ms)), Buffer.from([2]), picture])));
+    this.over ||= over;
+    this.parts.push(chunk("ANMF", Buffer.concat([u24(x / 2), u24(y / 2), u24(w - 1), u24(h - 1), u24(Math.round(ms)), Buffer.from([over ? 0 : 2]), picture])));
   }
 
   /** Writes it, going round for as long as it is seen. Returns its bytes. */
   save(file) {
-    const size = Buffer.concat([Buffer.from([2, 0, 0, 0]), u24(this.width - 1), u24(this.height - 1)]);
+    const size = Buffer.concat([Buffer.from([this.over ? 18 : 2, 0, 0, 0]), u24(this.width - 1), u24(this.height - 1)]);
     const body = Buffer.concat([Buffer.from("WEBP", "latin1"), chunk("VP8X", size), chunk("ANIM", Buffer.from([0, 0, 0, 255, 0, 0])), ...this.parts]);
     const riff = Buffer.alloc(8);
     riff.write("RIFF", 0, "latin1");

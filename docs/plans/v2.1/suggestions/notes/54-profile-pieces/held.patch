@@ -1,9 +1,9 @@
 diff --git a/app/draft/pieces/page.tsx b/app/draft/pieces/page.tsx
 new file mode 100644
-index 000000000..eaaf2b3b3
+index 000000000..79130c185
 --- /dev/null
 +++ b/app/draft/pieces/page.tsx
-@@ -0,0 +1,210 @@
+@@ -0,0 +1,212 @@
 +"use client";
 +
 +// The drawing of note 54 (docs/plans/v2.1/suggestions/notes/54-profile-pieces/):
@@ -13,7 +13,7 @@ index 000000000..eaaf2b3b3
 +//   ?s=editor                                  the editor, in the app's own frame
 +//   ?s=card&frame=nativity-star&fx=incense     a profile as others see it (&w=358, &theme=paschal, &still=1)
 +//   ?s=face&frame=pascha-eggs                  the picture alone in its frame (&size=200, &initial=1)
-+//   ?s=viewer&fx=snowfall                      the profile opened in Community (&posts=6, &banner=%235b1a2b)
++//   ?s=viewer&fx=snowfall                      the profile opened in Community (&posts=6, &banner=%235b1a2b, &bare=1)
 +//   ?s=try                                     the Plus page's window to try them in
 +
 +import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -149,7 +149,9 @@ index 000000000..eaaf2b3b3
 +      themePrimary: theme?.primary ?? null,
 +      themeAccent: theme?.accent ?? null,
 +    };
-+    return reader(wears, avatar, Number(q.get("posts") ?? 0));
++    const whole = reader(wears, avatar, Number(q.get("posts") ?? 0));
++    // A short profile, so that what stands at the foot is seen with nothing cut above it.
++    return q.get("bare") ? { ...whole, favoriteVerse: null, bio: null, joinedAt: null } : whole;
 +  }, [q, picture, avatar]);
 +  const [ready, setReady] = useState(false);
 +  useEffect(() => {
@@ -215,10 +217,10 @@ index 000000000..eaaf2b3b3
 +  );
 +}
 diff --git a/app/globals.css b/app/globals.css
-index 98cf123fe..164d70779 100644
+index c7c1299b6..eeaa7fe27 100644
 --- a/app/globals.css
 +++ b/app/globals.css
-@@ -2517,6 +2517,15 @@ html[data-reading-mode="parchment"] .words-halo {
+@@ -2523,6 +2523,15 @@ html[data-reading-mode="parchment"] .words-halo {
    0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent),
    0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
  }
@@ -234,7 +236,7 @@ index 98cf123fe..164d70779 100644
  /* The same halo, closer at the letters, for small words whose strokes are
     thin (1.9, Gate 4b's fault A, mended by Updates 92). Under a stroke a
     pixel wide the three layers cover about three quarters of the ground, and
-@@ -11963,10 +11972,11 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -11987,10 +11996,11 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  /* ── The Community profile: fade and doors (1.8, r3-28 A) ───────────────
     The owner's pick of 2026-10-31 (notes 75 and 81): a reader's profile laid
     out like a saint's page (components/community/profile/ProfileCard.tsx,
@@ -250,7 +252,7 @@ index 98cf123fe..164d70779 100644
     The top is as tall as --profile-top-h (300px on the full profile), held
     behind the words, and catches no pointer. A free profile's banner is one
     of four greys (lib/profile/cosmetics.ts, GREYS); a profile with a banner,
-@@ -11980,11 +11990,6 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12004,11 +12014,6 @@ html[data-reading-mode="parchment"] .history-saved-lit {
   overflow: hidden;
   pointer-events: none;
  }
@@ -262,7 +264,7 @@ index 98cf123fe..164d70779 100644
  /* The banner fades from whole at the top to nothing under the status. */
  .profile-banner {
   position: absolute;
-@@ -12023,6 +12028,13 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12047,6 +12052,13 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  .profile-top-in {
   animation: saint-icon-in 900ms var(--ease-house) backwards;
  }
@@ -276,7 +278,7 @@ index 98cf123fe..164d70779 100644
  /* A medal tapped in the case lights; the one before goes out. */
  .profile-medal {
   filter: drop-shadow(0 5px 7px rgb(0 0 0 / 0.55));
-@@ -12039,15 +12051,12 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12063,15 +12075,12 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  }
  
  /* ── Profile effects and frames (Purify Plus, 2026-10-01) ─────────────
@@ -298,7 +300,7 @@ index 98cf123fe..164d70779 100644
     Gold here is a Plus cosmetic's (lib/ui/__tests__/noGold.test.ts). */
  .pfx {
   position: absolute;
-@@ -12060,160 +12069,186 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12084,160 +12093,187 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  .pfx .pfx-p {
   position: absolute;
   display: block;
@@ -355,13 +357,13 @@ index 98cf123fe..164d70779 100644
 +.pfx-air {
 + position: absolute;
 + inset: 0;
- }
--.pfx-incense .pfx-p.pfx-near {
-- filter: blur(12px);
++}
 +.pfx-quiet .pfx-air {
 + -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--end) - 76px), transparent var(--end));
 + mask-image: linear-gradient(180deg, #000 calc(var(--end) - 76px), transparent var(--end));
-+}
+ }
+-.pfx-incense .pfx-p.pfx-near {
+- filter: blur(12px);
 +.pfx-quiet.pfx-incense .pfx-air {
 + -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 70px, #000 calc(var(--end) - 76px), transparent var(--end));
 + mask-image: linear-gradient(180deg, transparent 0, #000 70px, #000 calc(var(--end) - 76px), transparent var(--end));
@@ -402,18 +404,18 @@ index 98cf123fe..164d70779 100644
 +.pfx .pfx-fall {
 + translate: -50% calc(var(--y) - 50%);
 + animation: pfx-fall var(--d) linear var(--delay) infinite;
++}
++:where([dir="rtl"]) .pfx .pfx-fall {
++ translate: 50% calc(var(--y) - 50%);
  }
 -.pfx-snowfall .pfx-p.pfx-near {
 - background: rgb(255 255 255 / 0.7);
 - filter: blur(0.8px);
-+:where([dir="rtl"]) .pfx .pfx-fall {
-+ translate: 50% calc(var(--y) - 50%);
-+}
 +.pfx-gold-dust .pfx-turn {
-+ animation: pfx-turn calc(var(--d) * 0.3) ease-in-out var(--delay) infinite;
++ animation: pfx-turn calc(var(--d) / 3) ease-in-out var(--delay) infinite;
 +}
 +.pfx-snowfall .pfx-turn {
-+ animation: pfx-spin calc(var(--d) * 1.6) linear var(--delay) infinite;
++ animation: pfx-spin var(--d) linear var(--delay) infinite;
 +}
 +@keyframes pfx-spin {
 + to { transform: rotate(60deg); }
@@ -447,11 +449,10 @@ index 98cf123fe..164d70779 100644
 + width: 128px;
 + height: 360px;
 + inset-inline-start: calc(50% - 180px);
-+ animation: pfx-climb 11s ease-in-out infinite;
++ animation: pfx-climb 12s ease-in-out infinite;
 +}
 +.pfx-incense .pfx-p.pfx-thread-b {
 + inset-inline-start: calc(50% + 52px);
-+ animation-duration: 13s;
 + animation-delay: -6s;
 +}
 +.pfx-tile.pfx-incense .pfx-p {
@@ -549,7 +550,8 @@ index 98cf123fe..164d70779 100644
 - animation: pfx-fall var(--d, 3.5s) linear var(--delay, 0s) infinite backwards;
 +.pfx-flame > path {
 + transform-origin: 0 0;
-+ animation: pfx-flame 2.3s ease-in-out infinite;
++ /* Three breaths to one swing of the lamp. */
++ animation: pfx-flame calc(7s / 3) ease-in-out infinite;
 +}
 +.pfx-candle .pfx-flame {
 + animation: pfx-lit 420ms ease-out calc(var(--i, 0) * 190ms + 300ms) backwards;
@@ -587,7 +589,8 @@ index 98cf123fe..164d70779 100644
 -  top: 0;
 -  translate: 0 calc(100cqh - var(--pfx-b) - 100%);
 - }
-+/* Jordan waters: the river at the foot, each row drifting at its own pace. */
++/* Jordan waters: the river at the foot. Each row goes its own wave's length in the same time, so the near ones, whose
++   waves are longer, go by quicker than the far ones. */
 +@keyframes pfx-row {
 + to { transform: translate3d(var(--p, 0px), 0, 0); }
 +}
@@ -599,7 +602,7 @@ index 98cf123fe..164d70779 100644
 + top: 0;
 + left: 0;
 + translate: 0 var(--at);
-+ animation: pfx-row var(--d) linear infinite;
++ animation: pfx-row 12s linear infinite;
  }
  
 -:where([data-motion="reduce"]) .pfx .pfx-p {
@@ -611,7 +614,7 @@ index 98cf123fe..164d70779 100644
   animation: none;
  }
  
-@@ -12222,20 +12257,12 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12246,20 +12282,12 @@ html[data-reading-mode="parchment"] .history-saved-lit {
   35% { transform: scale(0.94, 1.08); }
   60% { transform: scale(1.05, 0.95); }
  }
@@ -1158,10 +1161,10 @@ index 000000000..9594bf692
 +  );
 +}
 diff --git a/components/community/profile/ProfileCard.tsx b/components/community/profile/ProfileCard.tsx
-index 38fc0ac93..1f7857ce5 100644
+index 5d35d54a1..1ca2f1e47 100644
 --- a/components/community/profile/ProfileCard.tsx
 +++ b/components/community/profile/ProfileCard.tsx
-@@ -41,8 +41,9 @@ const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").the
+@@ -41,8 +41,9 @@ const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet")
   *
   * Laid out as the owner picked it, r3-28 A, "fade and doors" (notes 75 and
   * 81, 2026-10-31; Homebase/boards/purify-master/variants/r3-28-profile.html):
@@ -1173,7 +1176,7 @@ index 38fc0ac93..1f7857ce5 100644
   * name in Lora; the status as one quiet line; Follow; then the doors
   * (ProfileDoors.tsx). No streak (refinement 4: a count of days kept, shown to
   * everyone, runs against "on prayer, no figures"), and no status bubble.
-@@ -51,7 +52,7 @@ const PictureSheet = dynamic(() => import("@/components/share/PictureSheet").the
+@@ -51,7 +52,7 @@ const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet")
   * black, white and four greys, a Plus member's the Church's colours and gold
   * (lib/profile/cosmetics.ts). This file draws what it is given, and the
   * server gives a free reader the greys alone (visibleCosmetics); nothing
@@ -1252,7 +1255,7 @@ index 38fc0ac93..1f7857ce5 100644
    const beside = Boolean(profile.handle && afterHandle);
    return (
      <div className="relative flex flex-col items-center text-center">
-@@ -231,7 +233,7 @@ export function ProfileFace({
+@@ -231,14 +233,15 @@ export function ProfileFace({
          size={compact ? 64 : 100}
          ring={5}
          decoration={profile.cosmetics.decoration}
@@ -1261,7 +1264,17 @@ index 38fc0ac93..1f7857ce5 100644
        />
        <Name
          id={nameAs === "h2" ? "profile-name" : undefined}
-@@ -393,7 +395,8 @@ function usePatron(slug: string, locale: string): { icon: string | null; nameDay
+         // The size before the leading: a later text size takes a line height
+-        // with it in the class merge (lib/cn.ts).
++        // with it in the class merge (lib/cn.ts). Its capitals stand 24px under
++        // the picture (18 on a small card), and 8 or more under the lowest frame.
+         className={cn(
+-          compact ? "mt-3 text-[21px]" : "mt-4 text-[27px]",
++          compact ? "mt-[14px] text-[21px]" : "mt-[19px] text-[27px]",
+           "flex max-w-full flex-wrap items-center justify-center gap-x-1.5 break-words font-serif leading-[1.1] tracking-[-0.2px] text-paper",
+         )}
+         // Lora at 600, as the sheet sets it: the sitewide heading rule is 700.
+@@ -393,7 +396,8 @@ function usePatron(slug: string, locale: string): { icon: string | null; nameDay
      let live = true;
      void import("@/lib/profile/patron").then((m) => {
        const facts = m.patronFacts(slug);
@@ -1272,7 +1285,7 @@ index 38fc0ac93..1f7857ce5 100644
      return () => {
        live = false;
 diff --git a/components/community/profile/ProfileEditor.tsx b/components/community/profile/ProfileEditor.tsx
-index c50655c21..a5c4ea46c 100644
+index 8900915f5..a5c4ea46c 100644
 --- a/components/community/profile/ProfileEditor.tsx
 +++ b/components/community/profile/ProfileEditor.tsx
 @@ -7,7 +7,8 @@ import { useUpgradeModal } from "@/components/billing/UpgradeModal";
@@ -1657,7 +1670,7 @@ index c50655c21..a5c4ea46c 100644
 -      )}
 -    >
 -      <span className="flex h-12 items-center justify-center">{children}</span>
--      <span className="w-full text-center font-sans text-caption leading-tight text-paper/70">{label}</span>
+-      <span className="w-full text-center font-sans text-caption leading-tight text-paper/70 [html[data-reading-mode=parchment]_&]:text-paper/80">{label}</span>
 -      {note ? <span className="w-full text-center font-sans text-eyebrow leading-tight text-paper/60">{note}</span> : null}
 -    </button>
 -  );
@@ -1667,10 +1680,10 @@ index c50655c21..a5c4ea46c 100644
  function Toggle({ label, hint, on, onChange }: { label: string; hint: string; on: boolean; onChange: (on: boolean) => void }) {
    return (
 diff --git a/components/community/profile/ProfileEffect.tsx b/components/community/profile/ProfileEffect.tsx
-index 241938683..2ffdb2117 100644
+index 241938683..7e2c9c1df 100644
 --- a/components/community/profile/ProfileEffect.tsx
 +++ b/components/community/profile/ProfileEffect.tsx
-@@ -1,168 +1,281 @@
+@@ -1,168 +1,287 @@
  "use client";
  
 -import type { CSSProperties } from "react";
@@ -1832,25 +1845,27 @@ index 241938683..2ffdb2117 100644
 +
 +/**
 + * A thing that falls: how far along (%), how far down it rests (px), its size, how long the whole way down takes (s),
-+ * its drawing and its sway (px). It begins at its rest, so the first moment is the still picture. Those whose lanes
-+ * touch take the same time, so none ever comes down over another, and the card is as full at any moment as at the first.
++ * how much higher than the others it begins (px), its drawing and its sway (px). It begins at its rest, so the first
++ * moment is the still picture. On a card all take 24 s, for ways of different lengths: each side has its own pace, no two
++ * of a side ever meet, and after 24 s the card is as it was. Some rest above the card, to be on their way when others go.
 + */
-+type Falls = { x: number; y: number; s: number; d: number; k?: number; dx?: number };
++type Falls = { x: number; y: number; s: number; d: number; up?: number; k?: number; dx?: number };
 +
 +// Gold leaf: a large flake each side of the picture, the small ones about it.
 +const LEAF: Falls[] = [
-+  { x: 10, y: 40, s: 11, d: 25, k: 4, dx: 8 },
-+  { x: 8, y: 132, s: 7.5, d: 25, k: 16, dx: 8 },
-+  { x: 6, y: 236, s: 5.6, d: 25, k: 21, dx: 8 },
-+  { x: 27, y: 22, s: 4, d: 21, k: 3, dx: -6 },
-+  { x: 24, y: 84, s: 6, d: 21, k: 8, dx: -8 },
-+  { x: 19, y: 184, s: 4.4, d: 21, k: 12, dx: -6 },
-+  { x: 76, y: 32, s: 6.4, d: 22, k: 10, dx: -8 },
-+  { x: 75, y: 124, s: 4.6, d: 22, k: 6, dx: 6 },
-+  { x: 71, y: 206, s: 3.6, d: 22, k: 20, dx: 6 },
-+  { x: 91, y: 78, s: 10, d: 26, k: 9, dx: -8 },
-+  { x: 86, y: 168, s: 7, d: 26, k: 2, dx: -6 },
-+  { x: 95, y: 226, s: 4.4, d: 26, k: 15, dx: -6 },
++  { x: 10, y: 40, s: 11, d: 24, k: 4, dx: 8 },
++  { x: 8, y: 132, s: 7.5, d: 24, k: 16, dx: 8 },
++  { x: 6, y: 236, s: 5.6, d: 24, k: 21, dx: 8 },
++  { x: 27, y: 22, s: 4, d: 24, up: 62, k: 3, dx: -6 },
++  { x: 24, y: 84, s: 6, d: 24, up: 62, k: 8, dx: -8 },
++  { x: 19, y: 184, s: 4.4, d: 24, up: 62, k: 12, dx: -6 },
++  { x: 22, y: -46, s: 5, d: 24, up: 62, k: 14, dx: -8 },
++  { x: 76, y: 32, s: 6.4, d: 24, up: 40, k: 10, dx: -8 },
++  { x: 75, y: 124, s: 4.6, d: 24, up: 40, k: 6, dx: 6 },
++  { x: 74, y: 206, s: 3.6, d: 24, up: 40, k: 20, dx: 6 },
++  { x: 91, y: 78, s: 10, d: 24, up: 14, k: 9, dx: -8 },
++  { x: 86, y: 168, s: 7, d: 24, up: 14, k: 2, dx: -6 },
++  { x: 95, y: 226, s: 4.4, d: 24, up: 14, k: 15, dx: -6 },
 +];
 +// In a tile the last of a set rest just past its edges, out of sight, so there is always one on its way in.
 +const LEAF_TILE: Falls[] = [
@@ -1866,24 +1881,26 @@ index 241938683..2ffdb2117 100644
 +  { x: 84, y: -5, s: 4.6, d: 13, k: 3, dx: -4 },
 +];
 +
-+// Snow in three depths: crystals near, small ones behind them, and far flakes that are only round.
++// Snow in three depths, the nearer the quicker: crystals near, small ones behind them, and far flakes that are only round.
 +const SNOW: Falls[] = [
-+  { x: 14, y: 46, s: 11, d: 23, k: 0, dx: 12 },
-+  { x: 7, y: 152, s: 8, d: 23, k: 1, dx: 12 },
-+  { x: 11, y: 256, s: 7, d: 23, k: 2, dx: 12 },
-+  { x: 87, y: 66, s: 12, d: 24, k: 2, dx: -12 },
-+  { x: 77, y: 176, s: 9, d: 24, k: 0, dx: -12 },
-+  { x: 82, y: 276, s: 7.5, d: 24, k: 1, dx: -12 },
-+  { x: 27, y: 22, s: 5, d: 29, k: 1, dx: 8 },
-+  { x: 24, y: 112, s: 5.4, d: 29, k: 0, dx: 8 },
-+  { x: 20, y: 214, s: 5.4, d: 29, k: 2, dx: 8 },
-+  { x: 74, y: 26, s: 5.4, d: 30, k: 1, dx: -8 },
-+  { x: 95, y: 128, s: 5, d: 30, k: 0, dx: -8 },
-+  { x: 91, y: 238, s: 5, d: 30, k: 1, dx: -8 },
++  { x: 14, y: 46, s: 11, d: 24, up: 90, k: 0, dx: 12 },
++  { x: 7, y: 152, s: 8, d: 24, up: 90, k: 1, dx: 12 },
++  { x: 11, y: 256, s: 7, d: 24, up: 90, k: 2, dx: 12 },
++  { x: 16, y: -52, s: 9, d: 24, up: 90, k: 1, dx: 12 },
++  { x: 87, y: 66, s: 12, d: 24, up: 90, k: 2, dx: -12 },
++  { x: 77, y: 176, s: 9, d: 24, up: 90, k: 0, dx: -12 },
++  { x: 82, y: 276, s: 7.5, d: 24, up: 90, k: 1, dx: -12 },
++  { x: 90, y: -36, s: 8, d: 24, up: 90, k: 0, dx: -12 },
++  { x: 27, y: 22, s: 5, d: 24, up: 30, k: 1, dx: 8 },
++  { x: 24, y: 112, s: 5.4, d: 24, up: 30, k: 0, dx: 8 },
++  { x: 20, y: 214, s: 5.4, d: 24, up: 30, k: 2, dx: 8 },
++  { x: 74, y: 26, s: 5.4, d: 24, up: 30, k: 1, dx: -8 },
++  { x: 95, y: 128, s: 5, d: 24, up: 30, k: 0, dx: -8 },
++  { x: 91, y: 238, s: 5, d: 24, up: 30, k: 1, dx: -8 },
 +];
 +const SNOW_FAR: Falls[] = [
 +  [5, 18], [19, 74], [32, 44], [10, 98], [29, 168], [4, 208], [35, 14], [67, 12], [80, 48], [94, 30], [72, 92], [78, 146], [96, 182], [70, 222], [12, 262], [86, 274], [40, 268], [61, 286],
-+].map(([x, y], i) => ({ x, y, s: 1 + (i % 3) * 0.28, d: 36 + (i % 3) * 2, dx: i % 2 ? 6 : -6 }));
++].map(([x, y], i) => ({ x, y, s: 1 + (i % 3) * 0.28, d: 24, dx: i % 2 ? 6 : -6 }));
 +const SNOW_TILE: Falls[] = [
 +  { x: 28, y: 29, s: 12, d: 13, k: 0, dx: 4 },
 +  { x: 70, y: 43, s: 10.5, d: 13, k: 2, dx: -4 },
@@ -1911,16 +1928,18 @@ index 241938683..2ffdb2117 100644
 +
 +/** One thing on its way down. A card grows as its profile comes, so it is placed by a transform (specksPlaced.test.ts). */
 +function Falling({ p, end, className, children }: { p: Falls; end: number; className?: string; children: React.ReactNode }) {
++  const above = -ABOVE - (p.up ?? 0);
 +  return (
 +    <span
 +      className={cn("pfx-p pfx-fall", className)}
 +      style={
 +        {
 +          insetInlineStart: `${p.x}%`,
++          "--above": `${above}px`,
 +          "--y": `${p.y}px`,
 +          "--dx": `${p.dx ?? 0}px`,
 +          "--d": `${p.d}s`,
-+          "--delay": `${(-((p.y + ABOVE) / (end + ABOVE + BELOW)) * p.d).toFixed(2)}s`,
++          "--delay": `${(-((p.y - above) / (end + BELOW - above)) * p.d).toFixed(2)}s`,
 +        } as CSSProperties
 +      }
 +    >
@@ -1963,7 +1982,7 @@ index 241938683..2ffdb2117 100644
        aria-hidden="true"
 -      className={cn("pfx", `pfx-${effect}`, quiet && CROSSING.includes(effect) && "pfx-quiet")}
 +      className={cn("pfx", `pfx-${effect}`, tile ? "pfx-tile" : "pfx-quiet")}
-+      style={{ "--above": `${-ABOVE}px`, "--end": `${end}px`, "--below": `${end + BELOW}px` } as CSSProperties}
++      style={{ "--end": `${end}px`, "--below": `${end + BELOW}px` } as CSSProperties}
        data-effect={effect}
        // Said to the guardrails' measure (scripts/mock-check.mjs), which reads only what the page says.
        data-mock-allow="gold mirror"
@@ -2021,7 +2040,7 @@ index 241938683..2ffdb2117 100644
 +      return (
 +        <span className="pfx-p pfx-foot pfx-river" style={{ width: W, height: H }}>
 +          {river(id, W, H, k).map((r, i) => (
-+            <Svg key={i} w={r.w} h={r.h} box={`0 ${r.y} ${r.w} ${r.h}`} art={r.art} className="pfx-row" style={{ "--at": `${r.y}px`, "--p": `${-r.P}px`, "--d": `${(7 + i * 1.6).toFixed(1)}s` } as CSSProperties} />
++            <Svg key={i} w={r.w} h={r.h} box={`0 ${r.y} ${r.w} ${r.h}`} art={r.art} className="pfx-row" style={{ "--at": `${r.y}px`, "--p": `${-r.P}px` } as CSSProperties} />
 +          ))}
 +        </span>
 +      );
@@ -2087,7 +2106,7 @@ index 241938683..2ffdb2117 100644
 +  }
 +}
 diff --git a/components/community/profile/ProfileViewer.tsx b/components/community/profile/ProfileViewer.tsx
-index 9e2e3b949..088607803 100644
+index 9d796b383..de1510995 100644
 --- a/components/community/profile/ProfileViewer.tsx
 +++ b/components/community/profile/ProfileViewer.tsx
 @@ -19,7 +19,7 @@ import {
@@ -2129,7 +2148,7 @@ index 9e2e3b949..088607803 100644
  
          {/* The grab strip over the top edge: on a phone the card drags from
              here both ways, and from its body when scrolled up. */}
-@@ -592,10 +599,16 @@ export function ProfileViewer({
+@@ -592,16 +599,23 @@ export function ProfileViewer({
            <Close size={15} />
          </button>
  
@@ -2149,7 +2168,15 @@ index 9e2e3b949..088607803 100644
  
            {profile ? (
              // With no seed from the feed the whole profile arrives at once, after
-@@ -691,6 +704,7 @@ export function ProfileViewer({
+             // its loading lines: it fades in (filling backwards, so it keeps no
+             // stacking context once it is there), as its doors do below.
+-            <div className={cn("relative mx-auto w-full max-w-[560px] px-4 pb-8 pt-[50px] md:px-6", !seed && ARRIVE)}>
++            // On a phone the picture stands 40px under the handle: the dove of Theophany, whose tail is up, is clear of it.
++            <div className={cn("relative mx-auto w-full max-w-[560px] px-4 pb-8 pt-[57px] md:px-6 md:pt-[50px]", !seed && ARRIVE)}>
+               <ProfileFace
+                 profile={profile}
+                 actions={actions}
+@@ -691,6 +705,7 @@ export function ProfileViewer({
              </div>
            )}
          </div>
@@ -2158,7 +2185,7 @@ index 9e2e3b949..088607803 100644
  
        <ConfirmDialog
 diff --git a/components/community/profile/SaveStrip.tsx b/components/community/profile/SaveStrip.tsx
-index e4a533cfb..8e217e434 100644
+index a7d0e374e..186b1b808 100644
 --- a/components/community/profile/SaveStrip.tsx
 +++ b/components/community/profile/SaveStrip.tsx
 @@ -62,7 +62,7 @@ export function SaveStrip({
@@ -3047,10 +3074,10 @@ index 000000000..72b0d7c8d
 +export const stops = (s: readonly (readonly [number, string, number?])[]): string =>
 +  s.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a !== undefined ? ` stop-opacity="${a}"` : ""}/>`).join("");
 diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
-index 04251be38..9479cdd23 100644
+index 6ce368fd8..a01972a84 100644
 --- a/lib/i18n/messages/bg.json
 +++ b/lib/i18n/messages/bg.json
-@@ -3024,8 +3024,8 @@
+@@ -3014,8 +3014,8 @@
    "profile.inSeason": "Налично сега",
    "profile.returns": "Връща се на {date}",
    "profile.frameName.pascha-eggs": "Пасхални яйца",
@@ -3062,10 +3089,10 @@ index 04251be38..9479cdd23 100644
    "profile.effectName.paschal-embers": "Пасхална светлина",
    "profile.effectName.theophany-drops": "Йорданови води",
 diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
-index 4313cba4a..833d3ef5b 100644
+index 9f4bdc6fb..92859655c 100644
 --- a/lib/i18n/messages/el.json
 +++ b/lib/i18n/messages/el.json
-@@ -3024,7 +3024,7 @@
+@@ -3014,7 +3014,7 @@
    "profile.inSeason": "Διαθέσιμο τώρα",
    "profile.returns": "Επιστρέφει στις {date}",
    "profile.frameName.pascha-eggs": "Πασχαλινά αυγά",
@@ -3075,10 +3102,10 @@ index 4313cba4a..833d3ef5b 100644
    "profile.frameName.dormition-lilies": "Κρίνα της Κοιμήσεως",
    "profile.effectName.paschal-embers": "Πασχαλινό φως",
 diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
-index 7abf4cf60..fee54b388 100644
+index 320458d00..988be2ec2 100644
 --- a/lib/i18n/messages/hu.json
 +++ b/lib/i18n/messages/hu.json
-@@ -3026,7 +3026,7 @@
+@@ -3016,7 +3016,7 @@
    "profile.frameName.pascha-eggs": "Húsvéti tojások",
    "profile.frameName.nativity-star": "Betlehemi csillag",
    "profile.frameName.theophany-dove": "Vízkereszti galamb",
@@ -3088,10 +3115,10 @@ index 7abf4cf60..fee54b388 100644
    "profile.effectName.theophany-drops": "A Jordán vizei",
    "profile.err.out_of_season": "Ez a maga idején tér vissza.",
 diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
-index 735d616a8..1b6f66ab2 100644
+index b5ce32d12..709d6bc65 100644
 --- a/lib/i18n/messages/ru.json
 +++ b/lib/i18n/messages/ru.json
-@@ -3080,8 +3080,8 @@
+@@ -3070,8 +3070,8 @@
    "profile.inSeason": "Доступно сейчас",
    "profile.returns": "Вернётся {date}",
    "profile.frameName.pascha-eggs": "Пасхальные яйца",
@@ -3103,10 +3130,10 @@ index 735d616a8..1b6f66ab2 100644
    "profile.effectName.paschal-embers": "Пасхальный свет",
    "profile.effectName.theophany-drops": "Иорданские воды",
 diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
-index bb48a9cca..af20f0a54 100644
+index be22153b0..78ef58d6f 100644
 --- a/lib/i18n/messages/sr.json
 +++ b/lib/i18n/messages/sr.json
-@@ -3056,7 +3056,7 @@
+@@ -3046,7 +3046,7 @@
    "profile.returns": "Враћа се {date}",
    "profile.frameName.pascha-eggs": "Васкршња јаја",
    "profile.frameName.nativity-star": "Божићна звезда",
@@ -3116,10 +3143,10 @@ index bb48a9cca..af20f0a54 100644
    "profile.effectName.paschal-embers": "Васкршња светлост",
    "profile.effectName.theophany-drops": "Јорданске воде",
 diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
-index 3bd31a14d..0d1bd23b5 100644
+index 4ae61f9b9..b9a30fc56 100644
 --- a/lib/i18n/messages/uk.json
 +++ b/lib/i18n/messages/uk.json
-@@ -3080,7 +3080,7 @@
+@@ -3070,7 +3070,7 @@
    "profile.returns": "Повернеться {date}",
    "profile.frameName.pascha-eggs": "Пасхальні яйця",
    "profile.frameName.nativity-star": "Різдвяна зірка",
@@ -3152,10 +3179,10 @@ index a8765b6eb..98e7bc3d3 100644
    });
  });
 diff --git a/lib/profile/__tests__/dayWords.test.ts b/lib/profile/__tests__/dayWords.test.ts
-index ca5d47e2f..0069dd531 100644
+index 20994ba22..d3bf4db7b 100644
 --- a/lib/profile/__tests__/dayWords.test.ts
 +++ b/lib/profile/__tests__/dayWords.test.ts
-@@ -30,13 +30,24 @@ describe("a season's day, in the reader's language", () => {
+@@ -30,20 +30,31 @@ describe("a season's day, in the reader's language", () => {
    });
  });
  
@@ -3184,6 +3211,18 @@ index ca5d47e2f..0069dd531 100644
 +    }
 +    expect(editor.match(/className=\{PIECES\}/g)).toHaveLength(5);
    });
+   it("is dark enough on the light looks, and so is the letter in its picture", () => {
+-    // At 70 percent of the ink a picked tile's "None" read 4.44:1 on 2026 Christmas, and the letter of a reader with no
+-    // picture 4.20 to 4.42 on the light looks (checkMock on the app's build of 2026-12-26).
+-    const lifted = "text-paper/70 [html[data-reading-mode=parchment]_&]:text-paper/80";
+-    expect(tile).toContain(`${lifted}">{label}</span>`);
+-    expect(fs.readFileSync(path.join(process.cwd(), "components/community/CommunityAvatar.tsx"), "utf8")).toContain(lifted);
++    // At 70 percent of the ink a tile's name read 4.44:1 on 2026 Christmas, and the letter of a reader with no picture
++    // 4.20 to 4.42 on the light looks (checkMock on the app's build of 2026-12-26). This tile takes 80 percent on every
++    // look, and a picked one all of it.
++    expect(tile).toContain('on ? "text-paper" : "text-paper/80")}>{label}</span>');
++    expect(read("components/community/CommunityAvatar.tsx")).toContain("text-paper/70 [html[data-reading-mode=parchment]_&]:text-paper/80");
+   });
    it("takes its day from dayWords", () => {
      expect(editor).toMatch(/const dateLabel = \(iso: string\) => dayWords\(iso, document\.documentElement\.lang\);/);
 diff --git a/lib/profile/__tests__/profileA.test.ts b/lib/profile/__tests__/profileA.test.ts
@@ -3206,7 +3245,7 @@ index aee10216e..9aa35c844 100644
  });
  
 diff --git a/lib/profile/__tests__/specksPlaced.test.ts b/lib/profile/__tests__/specksPlaced.test.ts
-index 264d27a81..285708aec 100644
+index 264d27a81..b14961ebc 100644
 --- a/lib/profile/__tests__/specksPlaced.test.ts
 +++ b/lib/profile/__tests__/specksPlaced.test.ts
 @@ -1,18 +1,29 @@
@@ -3247,7 +3286,7 @@ index 264d27a81..285708aec 100644
  const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
  const EFFECT = read("components/community/profile/ProfileEffect.tsx");
  const CSS = read("app/globals.css");
-@@ -24,33 +35,68 @@ function rule(css: string, selector: string, from = 0): string {
+@@ -24,33 +35,70 @@ function rule(css: string, selector: string, from = 0): string {
    return css.slice(at, css.indexOf("}", at));
  }
  
@@ -3308,21 +3347,23 @@ index 264d27a81..285708aec 100644
 +      const html = renderToStaticMarkup(createElement(ProfileEffect, { effect, ...props }));
 +      const px = (style: string, name: string) => parseFloat(new RegExp(`${name}:(-?[\\d.]+)`).exec(style)?.[1] ?? "NaN");
 +      const layer = /class="pfx [^"]*"[^>]*?style="([^"]+)"/.exec(html)?.[1] ?? "";
-+      const [above, end, below] = ["--above", "--end", "--below"].map((n) => px(layer, n));
++      const [end, below] = ["--end", "--below"].map((n) => px(layer, n));
 +      const falls = [...html.matchAll(/class="pfx-p pfx-fall( pfx-far)?[^"]*" style="([^"]+)"/g)].filter((m) => !m[1]).map((m) => m[2]);
 +      expect(falls.length, effect).toBeGreaterThanOrEqual(8);
 +      let least = 99;
 +      for (let t = 0; t < 120; t += 0.25) {
 +        const seen = falls.filter((f) => {
 +          const way = (((t - px(f, "--delay")) / px(f, "--d")) % 1 + 1) % 1;
-+          const y = above + (below - above) * way;
++          const y = px(f, "--above") + (below - px(f, "--above")) * way;
 +          return y > 0 && y < end - faint;
 +        }).length;
 +        least = Math.min(least, seen);
 +      }
 +      expect(least, `${effect} on ${where}`).toBeGreaterThanOrEqual(few);
 +      // And the first moment is the still picture: each begins where it rests.
-+      for (const f of falls) expect(above + (below - above) * (-px(f, "--delay") / px(f, "--d"))).toBeCloseTo(px(f, "--y"), 0);
++      for (const f of falls) expect(px(f, "--above") + (below - px(f, "--above")) * (-px(f, "--delay") / px(f, "--d"))).toBeCloseTo(px(f, "--y"), 0);
++      // On a card all come round together, so what a reader watches for long never jumps.
++      if ("quiet" in props) expect(new Set([...html.matchAll(/--d:([\d.]+s)/g)].map((m) => m[1]))).toEqual(new Set(["24s"]));
      }
    });
 +
@@ -3393,7 +3434,7 @@ index ccab37ae5..2715c3fc1 100644
      }
    });
 diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
-index 4d65fe8d8..7d9be1312 100644
+index 91dd83bd8..1ea0d7e70 100644
 --- a/scripts/export-walk.mjs
 +++ b/scripts/export-walk.mjs
 @@ -8892,7 +8892,7 @@ await section(50, async () => {
@@ -3401,7 +3442,7 @@ index 4d65fe8d8..7d9be1312 100644
      must(p.island && Array.isArray(plus) && plus.some(gold), `${theme}: a Plus card stays dark, its gold its own (${p.island ? "dark" : "follows the palette"}, ${plus ? plus.filter(gold).length : 0} gold)`);
      if (theme === "parchment") {
 -      must(still.flame === "none" && still.dust.length === 10 && still.dust.every((n) => n === "none") && still.rays === "none", `with motion off the flame, the dust and the light hold still (${still.flame}; ${[...new Set(still.dust)].join(",")}; ${still.rays})`);
-+      must(still.flame === "none" && still.dust.length === 12 && still.dust.every((n) => n === "none") && still.rays === "none", `with motion off the flame, the dust and the light hold still (${still.flame}; ${[...new Set(still.dust)].join(",")}; ${still.rays})`);
++      must(still.flame === "none" && still.dust.length === 13 && still.dust.every((n) => n === "none") && still.rays === "none", `with motion off the flame, the dust and the light hold still (${still.flame}; ${[...new Set(still.dust)].join(",")}; ${still.rays})`);
        must(still.doors.length >= 2 && still.doors.every((d) => d === "0s") && still.arrive === "none", `and the doors change at once, nothing fading in (${[...new Set(still.doors)].join(",")}; ${still.arrive})`);
        await page.screenshot({ path: path.join(SHOTS, "profile-plus-parchment.png") });
      }

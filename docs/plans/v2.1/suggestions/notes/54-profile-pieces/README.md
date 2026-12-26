@@ -1,12 +1,25 @@
 # 54. The seasonal frames, the profile effects and their tiles
 
-**His answer, 04:42 UTC on December 26, a Maybe:** "we would have to go through each design one by one then a whole pack like this". So each piece gets a card of its own on his page, moving, and the whole pack comes once more at the end. Drawn 2026-12-26 on the app's own code at `c7f86ff2`; the change is `held.patch`, and none of it is on the branch as app code.
+**His answer, 04:42 UTC on December 26, a Maybe:** "we would have to go through each design one by one then a whole pack like this". So each piece has a card of its own on his page, with Yes or No to it alone. The whole pack comes once more when each has its answer. A piece he does not take is drawn again, that one alone. Drawn 2026-12-26 on the app's own code; the change is `held.patch`, and none of it is on the branch as app code.
+
+| His page | Piece | His answer |
+|---|---|---|
+| `asks/piece-eggs` | Paschal eggs, a still | |
+| `asks/piece-star` | Nativity star, a still | |
+| `asks/piece-dove` | Theophany dove, a still | |
+| `asks/piece-lilies` | Dormition lilies, a still | |
+| `asks/piece-paschal-light` | Paschal light, 8 seconds | |
+| `asks/piece-jordan-waters` | Jordan waters, 12 seconds | |
+| `asks/piece-incense` | Incense, 12 seconds | |
+| `asks/piece-gold-dust` | Gold dust, 24 seconds | |
+| `asks/piece-candlelight` | Candlelight, 7 seconds | |
+| `asks/piece-snowfall` | Snowfall, 24 seconds | |
 
 His word: "revamped seasonal and profile effects designs", with a picture of the tiles (`docs/plans/his-notes/54-seasonal-and-effects.jpg`). So the tile was drawn first, then the ten pieces. The reader is made up: Philip, in his own saint's icon (the Peribleptos church, Ohrid, 14th century, public domain).
 
 | Picture | What it shows |
 |---|---|
-| `strip.jpg` | On his page: the tiles today, the tiles new, and the six open profiles |
+| `strip.jpg` | The whole pack: the tiles today, the tiles new, and the six open profiles |
 | `before-profiles.jpg` | The same six profiles today, taken in motion |
 | `frames.jpg` | The four frames, large |
 | `sizes.jpg` | The tiles in Light, in Arabic, and on the smallest phone |
@@ -45,14 +58,15 @@ Each stands on one thin gold ring, so they are a family, and each has one figure
 | Effect | What is drawn | How it moves | Source |
 |---|---|---|---|
 | Paschal light | A row of thin beeswax candles at the foot | They are lit one from another, once, then the flames breathe | The flame passed at midnight on Pascha |
-| Jordan waters | Rows of engraved waves at the foot | Each row drifts at its own pace | The river in the Theophany icon |
+| Jordan waters | Rows of engraved waves at the foot | Each row drifts, the near ones quicker than the far | The river in the Theophany icon |
 | Incense | One thread of smoke on each side of the picture | It climbs slowly and thins | "Let my prayer be set forth before thee as incense", Psalm 140 (141), sung at Vespers |
-| Gold dust | Twelve torn flakes of gold leaf, each with a light and a dark side | They come down and turn | The gold leaf of icons and manuscripts |
+| Gold dust | Thirteen torn flakes of gold leaf, each with a light and a dark side | They come down and turn | The gold leaf of icons and manuscripts |
 | Candlelight | The hanging lamp before the icons, beside the picture | It swings a little, and its flame breathes | The lampada |
-| Snowfall | Crystals in three depths, and snow lying at the foot | They fall at three paces | None: it is the winter |
+| Snowfall | Crystals in two sizes, round flakes far behind them, and snow lying at the foot | They come down, the near ones quicker than the far, and turn slowly | None: it is the winter |
 
 - **The flames are drawn flames.** No pool of light stands round them, and nothing else has one.
-- **Nothing crosses a word.** What falls keeps to the sides and ends above the tabs. Candles, river and snow have room of their own at the foot, and a long profile goes out above them as it scrolls.
+- **Nothing falls over a word.** What falls keeps to the sides, goes behind the words and ends above the tabs. On this card no gold leaf or crystal comes nearer to a word than 4 px; a longer line under the name has some pass behind it, as the far snow does here, in dots of 2 or 3 px. Candles, river and snow have room of their own at the foot, and a long profile goes out above them as it scrolls.
+- **Each comes round exactly:** the lamp in 7 seconds, the smoke and the river in 12, the gold leaf and the snow in 24. Who watches for long sees no jump.
 - **Never empty:** at every moment at least seven flakes are on a card, and four in a tile.
 - **With less motion asked for, all of it holds still**, whole, as in the pictures.
 - The names and ids stay, so what a reader wears now simply becomes the new drawing.
@@ -60,6 +74,8 @@ Each stands on one thin gold ring, so they are a family, and each has one figure
 ## What else changes, by his rule of the same night
 
 "No spotlight, no glow" (`.claude/rules/design.md`). **The card is flat:** no light behind the portrait. Out too are the light behind four older frames, the one round a name day's picture, and the one round the profile's own tabs. A name day keeps its thin ring.
+
+**The picture stands in its own room.** With a card for each piece, two of them were too near something: the dove's tail to the handle of the sheet (5 px), and the eggs to the name (6 px). Now, on every profile, the picture is 40 px under the handle and the name's capitals are 24 px under the picture (18 on a small card), so every frame stands 8 px or more clear.
 
 ## The risk
 
@@ -71,22 +87,23 @@ Each stands on one thin gold ring, so they are a family, and each has one figure
 
 - `checkMock` with pixels, on the seven palettes: the six cards, each effect with a frame; the tiles on a phone and on a computer; the open profile with candles and with snow; the window where Plus is tried. All pass. The whole editor fails on one thing that is there today: the two small circles of "Your own two colors" are 27 px high and need 44.
 - Tapped: the dove before its day has no Save, a second tap takes it off, the star saves and stays on. Only the star is sent.
-- In motion at four moments, and up close: no seam in the river, no flake over a word. Only what is cheap for a phone moves (`transform`, and the smoke's `opacity`).
+- In motion: three or more moments of each film, large. Each round closes on itself within one level of 255, there is no seam in the river, and nothing falls over a word. Only what is cheap for a phone moves (`transform`, and the smoke's `opacity`).
+- The spaces by a ruler on the open profile and the small card, with each frame (`cards.mjs <port> ruler`).
 - By eye at 360 by 640, 390 by 844, 412 by 915, 768, 1024 and 1440 wide, in Light and in Arabic, and the names in all 21 languages.
 - Types and lint: no errors. Unit tests of the profile, the Community, Plus, the languages and the looks: 4,368 pass, none fails.
 - Together with the drawings of notes 26, 31, 32 and 49: they go on without a clash, and the open profile holds on a phone and a computer.
 - By eye, `checkMock`'s list: the card, the editor, the save bar and "Preview" are the app's own; no icon is added; no word is new; the verse is the app's own King James.
 
-**Not checked:** a real phone and how smooth it runs there, the app's export, and its walk (`scripts/export-walk.mjs`, where the patch changes one number: twelve flakes, not ten).
+**Not checked:** a real phone and how smooth it runs there, the app's export, and its walk (`scripts/export-walk.mjs`, where the patch changes one number: thirteen flakes, not ten).
 
 ## For the build
 
-- **After note 31**, with `git apply --3way held.patch`: a plain apply stops in `ProfileCard.tsx`. Alone it goes on the branch at `fc5dd29e`.
+- **After note 31**, with `git apply --3way held.patch`: a plain apply stops in `ProfileCard.tsx`. Alone it goes on the branch at `711245512`.
 - **Note 31's card needs 8 px more above its picture** (`pt-6` to `pt-8` in `ReaderCard.tsx`): the dove's tail touches the card's edge there.
 - `app/draft/pieces/` is only for looking and does not go in.
 - Gold may now stand in two more files, `art/frames.ts` and `art/effects.ts`; `noGold.test.ts` names them. Five more tests held the old look and follow the new one, each with its meaning kept.
 - Nothing changes on the server. An app a reader has now draws its own old piece for the same name.
-- Updates' two small mends of the old tile for 2.1 (`aa5c92c0`) are under this patch, and the new tile takes its place.
+- Updates' three small mends of the old tile for 2.1 (`aa5c92c0`, `e8d5fb461`) are under this patch, and the new tile takes its place: its name is dark enough on every look, and the test that holds this follows it.
 - The letters of the card stay as they are: Lora, his own pick.
 
 ## Left out on purpose
@@ -95,4 +112,4 @@ Each stands on one thin gold ring, so they are a family, and each has one figure
 - Two tiles across: larger, but the season's set alone would fill the phone.
 - Green leaves with the eggs: they read as Christmas. Smoke in engraved lines: too near the water.
 
-`draw.mjs` takes every picture again and taps the tiles. `kept/` holds the first draft of the frames in code, by the chat before, never shown.
+`cards.mjs` makes the ten cards again, each film in one to three minutes; the films themselves are on his page and not here, 13 MB in all. `draw.mjs` takes every other picture and taps the tiles. `kept/` holds the first draft of the frames in code, by the chat before, never shown.
