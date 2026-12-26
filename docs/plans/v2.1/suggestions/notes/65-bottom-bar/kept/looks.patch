@@ -1,0 +1,125 @@
+diff --git a/app/globals.css b/app/globals.css
+index dc764080..0c460be5 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -395,6 +395,9 @@ html.is-native {
+  --inset-top: env(safe-area-inset-top, 0px);
+  --inset-bottom: env(safe-area-inset-bottom, 0px);
+ }
++/* DRAWING ONLY: the room each of the new looks takes, its hairline counted. */
++html.is-native:is([data-bar-look="flat"], [data-bar-look="icons"], [data-bar-look="one"]) { --tab-bar-h: 53px; }
++html.is-native[data-bar-look="words"] { --tab-bar-h: 47px; }
+ /* The History journey's board in the apps (2.1, docs/plans/v2.1/SCOPE.md B1):
+    the tab bar and the mini player float over the screen's foot there, so the
+    board stops above them, and the words card at its foot is never under them
+diff --git a/components/nav/MobileTabBar.tsx b/components/nav/MobileTabBar.tsx
+index a6365adf..514016ae 100644
+--- a/components/nav/MobileTabBar.tsx
++++ b/components/nav/MobileTabBar.tsx
+@@ -341,6 +341,18 @@ export function MobileTabBar() {
+   // the caption size held to the cell; the step, when there is one, is a
+   // fraction of a pixel.
+   const listRef = useRef<HTMLUListElement>(null);
++  // DRAWING ONLY: which of the looks the stills show. The one he picks stays, the others and this go.
++  const [look, setLook] = useState<"now" | "flat" | "icons" | "one" | "words">("now");
++  const [tried, setTry] = useState({ icon: 22, word: 11, row: 52, gap: 3, top: 0 });
++  useLayoutEffect(() => {
++    const drawn = new URLSearchParams(window.location.search).get("bar") ?? localStorage.getItem("draw:bar");
++    if (!drawn) return;
++    document.documentElement.dataset.barLook = drawn;
++    const [icon, word, row, gap, top] = (localStorage.getItem("draw:size") ?? "22,11,52,3,0").split(",").map(Number);
++    setTry({ icon, word, row, gap, top });
++    document.documentElement.style.setProperty("--tab-bar-h", `${row + 1}px`);
++    setLook(drawn as "flat");
++  }, []);
+   const labelsKey = TABS.map((tab) => tab.label).join("|");
+   useLayoutEffect(() => {
+     const list = listRef.current;
+@@ -384,7 +396,86 @@ export function MobileTabBar() {
+       live = false;
+       observer?.disconnect();
+     };
+-  }, [labelsKey]);
++  }, [labelsKey, look]);
++
++  if (look !== "now") {
++    return (
++      <nav
++        aria-label={t("nav.tabBarLabel")}
++        data-tab-bar
++        style={{ viewTransitionName: "tab-bar" }}
++        data-screen-edge="bottom"
++        aria-hidden={overlayOpen || undefined}
++        className={cn(
++          "md:hidden native-md-block fixed inset-x-0 bottom-0 z-50 pointer-events-none",
++          "transition-opacity duration-200",
++          overlayOpen && "opacity-0",
++        )}
++      >
++        {/* The top bar's own ground and hairline, turned over: the page stands between two edges of one frame. */}
++        <div className={cn("border-t border-paper/8 bg-night safe-bottom-pad", overlayOpen ? "pointer-events-none" : "pointer-events-auto")}>
++          <ul ref={listRef} className={cn("mx-auto flex max-w-md items-stretch", look === "words" ? "justify-between px-[10px]" : "px-2")}>
++            {TABS.map(({ key, label, href, open, Icon, box, lines = TAB_LINES }) => {
++              const active = key === shown;
++              const here = key === lit;
++              const frame = frameGlyph(box, lines[0]);
++              const named = look === "flat" || look === "words" || (look === "one" && active);
++              return (
++                <li key={key} className={cn("min-w-0", look !== "words" && "flex-1")}>
++                  <Link
++                    href={open ?? href}
++                    aria-label={label}
++                    aria-current={here ? "page" : undefined}
++                    data-tab-link={active ? "lit" : ""}
++                    style={look === "flat" ? { height: tried.row, gap: tried.gap, paddingTop: tried.top } : undefined}
++                    onClick={(e) => {
++                      if (open && alreadyAtPlace(pathname, open)) {
++                        e.preventDefault();
++                        return;
++                      }
++                      if (!here || open) {
++                        haptic("light");
++                        beginRouteExit();
++                        setStood(null);
++                        setGoing({ key, from: pathname });
++                      }
++                    }}
++                    className={cn(
++                      "tap-press flex flex-col items-center justify-center rounded-xl font-sans font-medium transition-colors duration-200",
++                      false,
++                      (look === "icons" || look === "one") && "h-[52px]",
++                      look === "words" && "h-[46px] px-3",
++                      active ? "text-paper" : "text-paper/55 hover:text-paper/80",
++                    )}
++                  >
++                    {look !== "words" ? (
++                      <span className="relative inline-flex">
++                        <Icon
++                          key={active ? "on" : "off"}
++                          size={look === "icons" ? 25 : look === "one" ? 24 : tried.icon}
++                          viewBox={frame.viewBox}
++                          strokeWidth={frame.strokeFor(active ? (lines[0] + lines[1]) / 2 : lines[0] * 1.12)}
++                          className={cn(active && key !== stood && "tab-pop")}
++                        />
++                        {key === "discover" ? <NotificationsBadge /> : null}
++                      </span>
++                    ) : null}
++                    <span
++                      data-tab-label
++                      className={cn("relative inline-block max-w-full truncate leading-[1.4]", look === "words" && "tracking-[-0.005em]", !named && "sr-only", look === "one" && active && "mt-[3px]")}
++                      style={{ fontSize: look === "words" ? "14px" : `min(var(--tab-label-size, ${tried.word}px), ${tried.word}px)` }}
++                    >
++                      {label}
++                    </span>
++                  </Link>
++                </li>
++              );
++            })}
++          </ul>
++        </div>
++      </nav>
++    );
++  }
+ 
+   return (
+     <nav

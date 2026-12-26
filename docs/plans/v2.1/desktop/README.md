@@ -1,0 +1,61 @@
+# Everything he said yes to, live on the website
+
+His word, December 26, 2026, 22:54 UTC, in the Overseer's chat: "Can we launch like version 2.1 on desktop? Like make sure it's recent. Everything we already agreed on, make it recent. Especially that series of yes and no's we went through yesterday. Make sure all that's up live."
+
+It takes the place of his earlier word for these ("build after December 29", `docs/plans/his-notes/all-in-2026-12-25.md`) **for the website alone**. The apps' 2.1 stays as it was tried.
+
+## What is live already
+
+2.1's website is live since December 26 (`../website-early/README.md`): the new front page, Discover's pictures, the calendar, What's New drawn again, Keep Plus, one name for each page and the rest of its list. Two things look old on purpose: the website still says 2.0, and the bell still tells 2.0, so that the website and both apps open 2.1 on one day, January 1. **The Overseer's advice: leave those two.**
+
+What he misses on his computer is what he said yes to on December 25 and 26 and nobody has built yet. That is this list.
+
+## The rounds
+
+Each round is one push to `main`, at his typed "put it live" in the Overseer's chat, one a day at most, and only after a fresh checker's yes on that very tree. A thing that is not ready waits for the next round and holds nothing back.
+
+| Round | What | Whose | Before it goes up |
+|---|---|---|---|
+| **1** | The profile on a computer and a phone (note 31), with the star, the lilies and the tiles (54) | Updates | He sees where the page's name "Your account" stands, and the whole pack once more, as he asked. The clergy check reads the lilies' source; without it the lilies wait |
+| | The shop's front page (note 4) | Shop | Nineteen words in 20 languages first |
+| | The small mends the branch holds since the last push | Overseer | |
+| | The notifications on a computer (note 67) | Updates | His yes to the picture |
+| | Discover's boxes (note 66) | Updates | His pick of A, B or C |
+| **2** | A new reader's first steps (note 26) | Updates | Every new reader passes here: its checker walks each path |
+| | The rest of the front page (note 64) | Suggestions | His pick of the versions, and his priest's word on the lines about the Church |
+| | A chapter's own end | Commentaries | "Chapter read" is written in 21 languages; the pull onward must feel as it does today |
+| | Ten saints, and the share button in the top bar (note 16) | Saint Additions | Their 20 other languages |
+| | The gift's box and its email (note 6) | Admin | Nothing is sent before his typed yes to its words. It could serve the gifts of January 7 |
+| **3** | Pray Together (note 49) | Updates | The largest. The privacy page before anything is counted, a priest on the icons and two prayers, the moderators ready. It opens to everyone at once, and one switch closes it |
+| | A page for each day (note 44) | Theology | His priest on the fasts. Six new lines in 20 languages. Eight great feasts want an icon with its rights |
+| **Beside them** | Traffic on a phone, in the admin | Admin | |
+| **At a typed yes each** | "My saint is not here" (32, one column), why members leave (8, one table), the leaderboard (36, two tables) | Updates, Admin | New SQL: each wants its own yes |
+| **Later, 2.3** | The Reading Room (18) | Commentaries | Large. It is a version of its own |
+
+**The bottom bar (note 65) is not here:** the website on a phone has none. It goes into the apps' next version.
+
+## How it goes up without touching the apps' 2.1
+
+1. **Nobody puts these on the branch before 2.1's build is named** (`../december-29.md`). Each builder works in a copy of the branch, and saves the finished thing in this folder: one patch, its record, its pictures.
+2. **The website's tree** is made as the early one was: the branch's head, with the round's patches on it, less `../website-early/two-prayers.patch` while the two prayers wait. One commit on `main`.
+3. **The round's checker** works on that tree, built: every changed page on a phone and a computer, in Arabic, on the seven palettes; Keep Plus and `/pricing`; `apps-compat.mjs`, and every changed route read against the store builds and against 2.1's own code; nothing of 2.1 told before January 1.
+4. **`main` is not taken into the branch before 2.1's commit is named,** or the apps' build would hold designs that no phone has tried. Right after, it is taken in, and the branch and the website are one again.
+
+**The patches fit.** Tried on December 26, 23:19 UTC, laid one after another on the branch's head: 31, 32, 54, 67, 66, 26 (three), 49, the share button, the ten saints, the gift's two, Traffic, 8, 36, 65 and 64 all go on without a clash. Two want a hand: the shop's front page in two files (`ProductCard.tsx`, `useArrival.ts`), and a page for each day in one (`scripts/native-build.mjs`).
+
+## December 29 comes first
+
+On the 29th nothing of this goes up: that day is the apps' build, its gate and his walk. If the week's limit gets short, these rounds wait and the release does not.
+
+## The risks
+
+- **New designs go up in the days before a launch.** Each round is checked whole, one goes up a day at most, and the way back is one command (`node scripts/release.mjs back`). A fault found after the push is mended or taken back the same hour.
+- **For some weeks the website looks newer than the apps:** the profile, the shop and Discover on a phone's browser will not match the app until its next version. That is how he wants it: the website gets each version first.
+- **The week's limit** must last until January 1. So the builders start two or three at a time, not all at once.
+
+## Where each stands
+
+| Thing | Builder | State |
+|---|---|---|
+| Profile (31, 54), notifications (67), Discover (66) | Updates' chat for the website | starting |
+| Shop's front page (4) | Shop's chat | starting |

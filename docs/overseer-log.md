@@ -4,6 +4,17 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 23:22 · Overseer · The unit suite over the three new drawings together (18,847 tests): six fell. Three were the notifications' own and are mended; three read the old bar and change with it.
+- 23:18 · Suggestions · The front page's versions are saved and checked: a phone, a tablet, a computer, dark and Light. Two things found in the app on the way are in `docs/plans/v2.1/after.md`.
+- 23:14 · Overseer · The notifications on a computer drawn wide, checked, and with him for his yes (note 67).
+- 23:01 · Overseer · Discover's boxes drawn three ways (B recommended), and the bar at its best size, both with him. The link to the front page's versions given to him, with what to pick.
+- 22:57 · Ven, to the Overseer · The list made before the bigger plan: "Can you actually check if you guys completed that?" Checked line by line: about half is done and live (`docs/plans/his-notes/old-list-2026-12-26.md`).
+- 22:54 · Ven, to the Overseer · "Everything we already agreed on, make it recent ... Make sure all that's up live." So what has his yes is built now for the website, in rounds: `docs/plans/v2.1/desktop/README.md`. The apps' 2.1 stays as it was tried.
+- 22:52 · Ven, to the Overseer · Note 67: "Make the notifications on desktop horizontal with its own optimized design rather than vertical."
+- 22:50 · Ven, to the Overseer · On Discover's boxes: "let's do variant designs because just looks too cramped in."
+- 22:48 · Ven, to the Overseer · Notes 70 to 75: a look through the pages not redone yet, every patriarch with a profile, Orthodox History, the line from Bartholomew back to Christ with every icon, the Walkthroughs with Job, Theology on a computer.
+- 22:45 · Ven, to the Overseer · Note 66: no line under Discover's boxes for an Orthodox reader; for everyone else a short line inside a bigger box.
+- 22:44 · Ven, to the Overseer · The apps' bottom bar: "lets do A but ensure its sized optimally".
 - 22:31 · Overseer · The bar looked at in the code: a raised box with a border and a shadow, 86 points of every screen, in the apps alone. Sent to Suggestions as note 65, for after the front page: one drawing, before and after, with the box gone and the five words kept. Built after December 29.
 - 22:31 · Suggestions · "Take Purify with you" is drawn three ways, on plain phones of our own with the app's real 2.1 screens; the church door's picture is clean with our own tools, nothing to buy; Christ stands above the line of names, larger and apart. Next: the three whole pages and the parts side by side on one private page, for the Overseer first.
 - 22:30 · Ven, to the Overseer · A new note, 65: "And also, can we remake the bottom navigation bar on mobile and make it more minimal?"

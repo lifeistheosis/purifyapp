@@ -1,0 +1,106 @@
+diff --git a/app/globals.css b/app/globals.css
+index dc764080..e7a992d8 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -391,7 +391,7 @@ html.has-readings-flow {
+    place; the real per-screen bug was fixed offsets (below-topbar / -line)
+    that ignored the taller pinned bar, not the inset source. */
+ html.is-native {
+- --tab-bar-h: 86px;
++ --tab-bar-h: 57px;
+  --inset-top: env(safe-area-inset-top, 0px);
+  --inset-bottom: env(safe-area-inset-bottom, 0px);
+ }
+diff --git a/components/nav/MobileTabBar.tsx b/components/nav/MobileTabBar.tsx
+index a6365adf..132ba19c 100644
+--- a/components/nav/MobileTabBar.tsx
++++ b/components/nav/MobileTabBar.tsx
+@@ -403,13 +403,10 @@ export function MobileTabBar() {
+       // Hidden from assistive tech too while a sheet is open, for the same
+       // reason it is hidden visually: it is outside the open dialog.
+       aria-hidden={overlayOpen || undefined}
+-      // Full-width wrapper is transparent and ignores pointer events so taps
+-      // in the side gutters fall through to content; only the floating bar
+-      // itself is interactive.
+       className={cn(
+-        // native-md-block, so a tablet keeps the bar. The pill stays max-w-md and
+-        // centred rather than stretching; see the native-md-* rules in globals.css.
+-        "md:hidden native-md-block fixed inset-x-0 bottom-0 z-50 px-3 safe-bottom-pad pointer-events-none",
++        // native-md-block, so a tablet keeps the bar. Its ground goes from edge to edge, and
++        // the tabs stay max-w-md and centred; see the native-md-* rules in globals.css.
++        "md:hidden native-md-block fixed inset-x-0 bottom-0 z-50 pointer-events-none",
+         // Faded rather than unmounted: the sheet slides up over 200ms, and a
+         // bar that blinks out instantly is visible in the gap before the sheet
+         // covers it. Matching durations makes the handoff read as one motion.
+@@ -417,24 +414,17 @@ export function MobileTabBar() {
+         overlayOpen && "opacity-0",
+       )}
+     >
++      {/* No box: the top bar's own ground and hairline, turned over, so the page stands between two edges of one frame
++          (note 65, his pick A of 2026-12-26: "lets do A but ensure its sized optimally"). */}
+       <div
+         className={cn(
+-          "relative mx-auto mb-1.5 max-w-md overflow-visible",
++          "border-t border-paper/8 bg-night safe-bottom-pad",
+           // The tap interception lives here, on the only part of the bar that
+           // is interactive, so this is what has to be switched off.
+           overlayOpen ? "pointer-events-none" : "pointer-events-auto",
+-          // Grounded bar: a solid elevated surface (no glassy blur or sheen),
+-          // a single hairline border, and a restrained shadow so it reads as a
+-          // quiet raised bar rather than a floating glass pill.
+-          "rounded-3xl border border-white/10 bg-night-soft",
+-          "shadow-[0_4px_18px_rgba(0,0,0,0.4)] px-2 py-2",
+-          // Below 360px (iPad Slide Over, the narrowest Split View) the bar's
+-          // own gutters are what stand between "Community" and an ellipsis at
+-          // the label floor. Cells stay well over the 44px touch minimum.
+-          "max-[359px]:px-1",
+         )}
+       >
+-        <ul ref={listRef} className="flex items-stretch gap-1 max-[359px]:gap-0">
++        <ul ref={listRef} className="mx-auto flex max-w-md items-stretch px-2">
+           {TABS.map(({ key, label, href, open, Icon, box, lines = TAB_LINES }) => {
+             const active = key === shown;
+             // Where the reader is, for a screen reader and for a second tap: the page itself, never the one coming.
+@@ -486,16 +476,10 @@ export function MobileTabBar() {
+                       setGoing({ key, from: pathname });
+                     }
+                   }}
++                  // 56 points tall and 75 wide on a 390 phone: a thumb wants 44 by 44.
+                   className={cn(
+-                    "tap-press",
+-                    // rounded-2xl, not the old rounded-[26px]: with no
+-                    // compartment behind it the radius now only shapes the
+-                    // focus ring, and 26px on a 58px-square cell drew a circle.
+-                    "h-[58px] flex flex-col items-center justify-center gap-1.5 rounded-2xl",
+-                    "font-sans text-caption tracking-[0.01em] transition-colors duration-200",
+-                    active
+-                      ? "text-paper font-semibold"
+-                      : "text-paper/55 hover:text-paper/80 font-medium",
++                    "tap-press flex h-[56px] flex-col items-center justify-center gap-[3px] rounded-xl font-sans font-medium transition-colors duration-200",
++                    active ? "text-paper" : "text-paper/55 hover:text-paper/80",
+                   )}
+                 >
+                   {/* Active tabs also thicken the stroke. With the colour
+@@ -510,9 +494,10 @@ export function MobileTabBar() {
+                   <span className="relative inline-flex">
+                     <Icon
+                       key={active ? "on" : "off"}
+-                      size={22}
++                      size={24}
+                       viewBox={frame.viewBox}
+-                      strokeWidth={frame.strokeFor(active ? lines[1] : lines[0])}
++                      // A little nearer to one another than 1 and 2: without a box round them, twice the line shouts.
++                      strokeWidth={frame.strokeFor(active ? (lines[0] + lines[1]) / 2 : lines[0] * 1.12)}
+                       className={cn(active && key !== stood && "tab-pop")}
+                     />
+                     {/* Chat's unread dot. Chat is a tile on Discover now, so
+@@ -531,7 +516,8 @@ export function MobileTabBar() {
+                       its neighbours' shorter words leave. */}
+                   <span
+                     data-tab-label
+-                    className="inline-block max-w-full truncate leading-none"
++                    // The line has room under it for the letters that hang, Arabic's first of all.
++                    className="inline-block max-w-full truncate leading-[1.4]"
+                     style={{ fontSize: `var(--tab-label-size, ${TAB_LABEL_MAX_PX}px)` }}
+                   >
+                     {label}
