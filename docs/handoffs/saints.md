@@ -19,6 +19,7 @@
 3. **A saint's name in Arabic and Urdu**: on a page that opens on a picture (St. John Chrysostom) the name stands left and the title under it right. `components/saints/SaintHero.tsx` sets `dir="ltr"` on the heading itself; a `<bdi>` inside it would hold the letters and let the line follow the page.
 4. **St. Macrina's icon**, and a better photograph of Sts. Joachim and Anna's: `docs/plans/saints/icons/README.md`.
 5. **His own list of saints**, when he sends it: `docs/plans/saints/tools/`.
+6. **Two whom readers asked for are on no Church's calendar we could find**: the saint of the Community posts `b4a0520e` and `7f4f1372`, and Fr. Seraphim Rose, whose glorification is being prepared. Noted and left, to be looked at again: the plan, first table.
 
 ## Waits on him, on his page
 
