@@ -7,6 +7,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { coverAt } from "@/lib/nav/barGround";
+
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const code = (p: string) => read(p).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
@@ -116,11 +118,13 @@ describe("a chapter on a computer", () => {
     expect(screen).toContain('<details className="group/about border-t border-paper/[0.08]" data-fold-glide="">');
   });
 
-  it("fills the top bar at once as the page leaves its top", () => {
-    // The website's one bar, on the chapter as on every page (2026-12-02): the rule was written into the
-    // front page's own bar, while the chapters it was for drew AppNav.
-    const bar = code("components/nav/AppNav.tsx");
-    expect(bar).toContain('showBg ? "duration-0" : "duration-200",');
+  it("has the top bar's ground before a word can reach the bar, so none is read through it", () => {
+    // The website's one bar, on the chapter as on every page (2026-12-02). It filled at once as the page had gone 32px;
+    // it fades in on the front page and the EIKON store alone (his word, 2026-12-26; barGround.test.ts). Here it covers.
+    // The chapter's first words stand 36.9 under it on a computer.
+    expect(coverAt(36.9)).toBe(1);
+    expect(code("components/nav/AppNav.tsx")).toContain('data-bar-ground=""');
+    expect(code("app/globals.css")).toMatch(/\n\[data-bar-ground\]\s*\{\s*opacity: var\(--bar-cover, 0\);\s*\}/);
   });
 
   it("marks the chapter the reader is on in white, and says so", () => {

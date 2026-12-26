@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 
 /**
- * Returns true once the window has been scrolled past `threshold` pixels.
- * Used by the top nav to fade in its dark background after the hero.
+ * Returns true once the window has been scrolled past `threshold` pixels
+ * (the round arrow back to the top, components/nav/ScrollToTop.tsx).
  */
-export function useScrolled(threshold = 32) {
+export function useScrolled(threshold: number) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {

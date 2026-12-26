@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { PremiumNavCta } from "@/components/nav/PremiumNavCta";
-import { useScrolled } from "@/lib/useScrolled";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import {
   DiscoverDropdown,
@@ -23,6 +22,7 @@ import { useMyPicture } from "@/lib/profile/myPicture";
 import { useSiteNav } from "@/components/nav/siteNav";
 import { alreadyAtPlace } from "@/lib/bible/lastRead";
 import { litPlace } from "@/lib/nav/litPlace";
+import { useBarGround } from "@/components/nav/useBarGround";
 import { useCloseMenuWhenRowReturns, useNavFit } from "@/components/nav/useNavCompact";
 import { SectionInfo } from "@/components/faq/SectionInfo";
 import { NotificationsButton } from "@/components/nav/NotificationsButton";
@@ -58,7 +58,6 @@ import { sectionOfPath } from "@/lib/faq/sectionFaq";
 export function AppNav() {
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
-  const scrolled = useScrolled();
   // The reader's name and picture, shared with the phone header and the
   // account page (lib/profile/myPicture.ts, which also keeps this nav's old
   // note on never calling auth from an auth callback). Held in one store, so a
@@ -72,6 +71,9 @@ export function AppNav() {
   const tier = usePremiumTier();
   const holdsPlus = tier === "plus" || tier === "pro";
   const { t } = useTranslate();
+  const barRef = useRef<HTMLElement>(null);
+  // Its ground and its line come in with the page, and are whole under the open menu.
+  useBarGround(barRef, open);
   const rowRef = useRef<HTMLDivElement>(null);
   // How the row fits at lg and up (lib/nav/navFit.ts): its own spacing, a snug
   // one where that does not fit (a Plus reader's row, with the bell, needed
@@ -103,11 +105,9 @@ export function AppNav() {
     return lit === "/discover" || (lit !== null && DISCOVER_CHILD_HREFS.includes(lit));
   }
 
-  // Always show the bg when the mobile menu is open, even at the very top.
-  const showBg = scrolled || open;
-
   return (
     <header
+      ref={barRef}
       // On a phone, a page that brings its own MobileTopBar replaces this
       // header with it (globals.css, "One bar on a phone"); the attribute is
       // what that rule finds, and what pictures the bar apart from the page
@@ -123,17 +123,14 @@ export function AppNav() {
       // non-notched devices, so this is a no-op there; the native shell uses
       // safe-pt instead and never renders this web nav.
       style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
-      className={cn(
-        // It fills at once as the page leaves its top, and clears over 200ms when it comes back:
-        // filling over 200ms, a quick glide or one turn of the wheel carried the page under a bar
-        // still clear, and the two were read through each other (2 Kings and Genesis, 2026-11-29).
-        "sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter]",
-        showBg ? "duration-0" : "duration-200",
-        showBg
-          ? "bg-night/85 backdrop-blur border-b border-white/8"
-          : "bg-transparent border-b border-transparent",
-      )}
+      className="sticky top-0 z-40 border-b border-transparent"
     >
+      {/* Its ground and its line, apart, since they come in apart (lib/nav/barGround.ts; app/globals.css, "The
+          website's bar comes in"): the line fades, and the ground covers before a word can reach it. On the front page
+          and the EIKON store the ground fades too. */}
+      <span aria-hidden="true" data-bar-ground="" className="absolute inset-x-0 -bottom-px top-0 -z-10 bg-night/85" />
+      <span aria-hidden="true" data-bar-line="" className="absolute inset-x-0 -bottom-px -z-10 border-b border-white/8" />
+
       {/* Tighter gaps between lg and xl so the English row fits from 1024px;
           where it still does not, the snug gaps, and then the menu (useNavFit). */}
       <div
