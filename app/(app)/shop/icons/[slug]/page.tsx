@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import { ProductDetailClient } from "@/components/shop/ProductDetailClient";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import { addressOf, atOwnAddress, kindOf, piecePath, slugOfAddress, withQuery } from "@/lib/shop/address";
 import { shopSeed } from "@/lib/shop/answers.server";
-import { getProduct, listPublishedProductIndex, listPublishedProductSlugs } from "@/lib/shop/catalog";
+import { catalogAnswers, getProduct, listPublishedProductIndex, listPublishedProductSlugs } from "@/lib/shop/catalog";
 import { ShopSeedProvider } from "@/lib/shop/seed";
 import { factsScript, pieceFacts, pieceMetadata } from "@/lib/shop/seo";
 
@@ -57,12 +57,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 // Server shell. In the native local-first export the product renders and fetches client-side; on the website the page
 // carries the piece (shopSeed) and says what it is to a search engine, and a piece opened at an address not its own is
-// sent on to it, for good (308), with its query.
+// sent on to it, for good (308), with its query. An address that names no piece is a true 404 (his note 39).
 export default async function ProductPage({ params, searchParams }: Params) {
   const { slug: segment } = await params;
   if (IS_STATIC_EXPORT) return <ProductDetailClient slug={segment} />;
   const slug = slugOfAddress(segment);
   const product = await getProduct(slug);
+  if (!product && (await catalogAnswers())) notFound();
   if (product && !atOwnAddress("icons", segment, product)) permanentRedirect(withQuery(piecePath(product), await searchParams));
   return (
     <ShopSeedProvider seed={await shopSeed({ page: "piece", slug })}>

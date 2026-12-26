@@ -1,14 +1,17 @@
 "use client";
 
-// The hero "What's new" chip. It carries a glowing "New" badge that behaves
-// like a notification: it pulses while the current release is unseen, and
-// clears the moment the reader opens the changelog (here on click, and again
-// on the /whats-new page itself). The seen state is the version string in
-// localStorage, read through useSyncExternalStore so there is no hydration
-// flash; the badge returns on its own the next time we ship a bump.
+// The hero "What's new" chip. While the current release is unseen the word
+// New stands first on its line, plain and white as on every new thing in the
+// app (his word of 2026-12-26, note 56; components/library/NewMarks.tsx): it
+// was a filled badge with a halo breathing behind it. It clears the moment the
+// reader opens the changelog (here on click, and again on the /whats-new page
+// itself). The seen state is the version string in localStorage, read through
+// useSyncExternalStore so there is no hydration flash; the word returns on its
+// own the next time we ship a bump.
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useAccountHeard } from "@/lib/library/newMarks";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import {
@@ -26,17 +29,18 @@ import {
 // scripts the front door loads, on the website and at every start of the
 // apps, to show one title (docs/1.9-build/notes/optimization-fable.md,
 // item 8). lib/whatsNew/__tests__/notesStayOffTheClient.test.ts holds it.
-export function WhatsNewChip({ isDe, version, tagline }: { isDe: boolean; version: string; tagline: string }) {
+export function WhatsNewChip({ version, tagline }: { version: string; tagline: string }) {
+  const { t } = useTranslate();
   const seenVersion = useSyncExternalStore(
     subscribeSeen,
     getSeenSnapshot,
     getServerSeenSnapshot,
   );
-  // Hold the badge back until the component has mounted on the client. The
-  // server can't read localStorage, so an SSR render of the badge would show
+  // Hold the word back until the component has mounted on the client. The
+  // server can't read localStorage, so an SSR render of the word would show
   // it to *everyone* on first paint and then yank it away once hydration
   // learns the reader has already seen this release, the split-second "New"
-  // flash. Gating on `mounted` means the first paint never carries the badge;
+  // flash. Gating on `mounted` means the first paint never carries it;
   // it then appears (and stays) only for readers who genuinely haven't opened
   // the current version. No flash, no flicker.
   const [mounted, setMounted] = useState(false);
@@ -57,12 +61,15 @@ export function WhatsNewChip({ isDe, version, tagline }: { isDe: boolean; versio
       style={{ animationDelay: "120ms" }}
       className="hero-copy-in group inline-flex items-center gap-2 rounded-pill border border-paper/20 bg-paper/[0.06] px-3 py-1.5 mb-7 hover:bg-paper/10 hover:border-paper/35 transition-colors duration-150"
     >
-      {isUnseen && (
-        <span className="new-glow font-sans text-caption font-semibold px-2 py-0.5 rounded-pill bg-premium text-night">
-          {isDe ? "Neu" : "New"}
-        </span>
-      )}
       <span className="font-sans text-caption sm:text-detail text-paper/85 group-hover:text-paper transition-colors">
+        {isUnseen && (
+          <>
+            <span data-new-mark="" className="font-semibold text-paper">
+              {t("library.new")}
+            </span>
+            {" · "}
+          </>
+        )}
         {version} · {tagline}
       </span>
       <ChevronRight size={14} aria-hidden className="shrink-0 text-paper/55 transition-colors group-hover:text-paper rtl:-scale-x-100" />

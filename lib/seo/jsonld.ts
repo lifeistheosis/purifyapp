@@ -19,6 +19,7 @@
 
 import type { Saint } from "@/lib/saints/saints";
 import type { SectionVoice, WritingContent } from "@/lib/saints/load";
+import { CURRENT_RELEASE } from "@/lib/appUpdate/release";
 import { SITE_URL } from "@/lib/site";
 import { saintPictureCredit } from "@/lib/credits/saintPictures";
 
@@ -29,6 +30,30 @@ const PUBLISHER = {
 } as const;
 
 export type JsonLd = Record<string, unknown>;
+
+/**
+ * The front page tells a search engine that Purify is an app (his note 39; docs/plans/v2.1/search-console.md): its name
+ * in the stores, what it runs on, that getting it costs nothing, and where to get it. The words are the page's own,
+ * handed in, so the two never part. `ReferenceApplication` is what the App Store files it under (Reference).
+ *
+ * NO RATING, ever, though the page shows the stores' own: Google's rules for reviews forbid ratings gathered from other
+ * sites ("Don't aggregate reviews or ratings from other websites"), and the price of it is the whole site's standing.
+ */
+export function appJsonLd(description: string): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    name: "Purify",
+    alternateName: "Purify: Orthodox Hub",
+    description,
+    url: SITE_URL,
+    applicationCategory: "ReferenceApplication",
+    operatingSystem: "Android, iOS",
+    offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+    installUrl: [CURRENT_RELEASE.androidStoreUrl, CURRENT_RELEASE.iosStoreUrl],
+    publisher: PUBLISHER,
+  };
+}
 
 /**
  * Person + ProfilePage for a saint. `sameAs` is passed in, never guessed.

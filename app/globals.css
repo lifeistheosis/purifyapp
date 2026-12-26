@@ -3394,7 +3394,7 @@ html.is-native body {
 
  /* Short-viewport safety: shrink display headings so content always fits. */
  @media (min-width: 768px) and (max-height: 720px) {
- main > section h1 {
+ main > section :is(h1, [data-hero-heading]) {
  font-size: 40px !important;
  line-height: 1.05 !important;
  }
@@ -3404,7 +3404,7 @@ html.is-native body {
  }
  }
  @media (min-width: 768px) and (max-height: 600px) {
- main > section h1 {
+ main > section :is(h1, [data-hero-heading]) {
  font-size: 32px !important;
  }
  main > section h2 {
@@ -5011,26 +5011,6 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
  animation: none;
  opacity: 1;
  transform: none;
-}
-
-/* "New" badge glow: a soft, breathing gold halo that draws the eye to an
-   unread release note, like a notification dot. Used by the badge in
-   components/marketing/WhatsNewChip.tsx; it is only rendered while the
-   current version is unseen, so the glow stops once the user opens it. */
-@keyframes new-glow {
- 0%,
- 100% {
- box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
- }
- 50% {
- box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.55);
- }
-}
-.new-glow {
- animation: new-glow 2s ease-in-out infinite;
-}
-:where([data-motion="reduce"]) .new-glow {
- animation: none;
 }
 
 /* ── What's New: the tour (1.8; drawn again for 2.1) ─────────────────────
@@ -11882,7 +11862,7 @@ html[data-reading-mode="parchment"] .history-saved-lit {
    classic mobile hover bug. Phones get the badge and the breathing glow, and
    no tooltip.
 
-   The pulse is the same shape as .new-glow above: a box-shadow that breathes
+   The pulse is a box-shadow that breathes
    rather than a transform, so it never moves the text baseline it sits on. */
 @keyframes verified-glow {
  0%,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { CategoryClient } from "@/components/shop/CategoryClient";
 import { shopSeed } from "@/lib/shop/answers.server";
@@ -37,6 +38,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 // skeleton (live-broken on prod /shop/category/*, fixed here).
 export default async function CategoryPage({ params }: Params) {
   const { category } = await params;
+  // The shop's kinds are a fixed list: any other name is no page at all (his note 39).
+  if (category !== "all" && !(category in CATEGORY_LABELS)) notFound();
   return (
     <ShopSeedProvider seed={await shopSeed({ page: "category", category })}>
       <CategoryClient category={category} />

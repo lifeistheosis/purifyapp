@@ -78,6 +78,14 @@ describe("how the word looks", () => {
     }
   });
 
+  it("is the same on the website's front page, in the release's own line, with no light behind it", () => {
+    const chip = read("components/marketing/WhatsNewChip.tsx");
+    expect(chip).toMatch(/<span data-new-mark="" className="font-semibold text-paper">\s*\{t\("library\.new"\)\}/);
+    expect(chip.indexOf('t("library.new")')).toBeLessThan(chip.indexOf("{version} · {tagline}"));
+    expect(chip).not.toMatch(/bg-premium|new-glow/);
+    expect(read("app/globals.css")).not.toMatch(/new-glow/);
+  });
+
   it("stands under the name or beside it, never over it", () => {
     for (const [file, name] of [
       ["components/saints/SaintRow.tsx", "{saint.name}"],
