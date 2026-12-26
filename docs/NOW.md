@@ -36,7 +36,7 @@ What waits on him stands on his page; the last column is the rest.
 | Updates | His notes 51, 52, 54, 5, 39 and 2; then 2.1's final build (session_01VuYTwdNKUwRgtxB7fHsaVR) | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
 | Saint Additions | Ten saints readers asked for, in English, for after 2.1 (session_01VuYTweFE79bWLKt96rjJDk). Next, by Dec 28: `docs/plans/v2.1/words-in-every-language.md` | His list of saints |
 | Theology | The listening list for 2.1's two chants, then the last old words in the prayers (session_01VuYTwcQLFEwmvtHx5A9iKU). Next: notes 44 and 22 | The letter to Souroti |
-| Commentaries | The Reading Room, drawn (session_01VuYTwb4yP5fzCCzyAqtJmT) | |
+| Commentaries | The Reading Room, drawn (session_01VuYTweHaF7vCKPNj37giaK) | |
 | Shop | Rests. Next: the front page, built | |
 | Posts | January 1's words, email and cards are ready (`docs/handoffs/posts.md`). Their pictures again, from the final build | |
 | Admin | The leaderboard, drawn (session_01VuYTwcN5ZBQF9L4cu5EJE1). Next: the gift's email and why members leave | |
