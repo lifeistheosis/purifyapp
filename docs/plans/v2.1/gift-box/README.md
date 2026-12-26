@@ -86,13 +86,13 @@ On the final version, in the built Android app and with a made-up reader and gif
 - **Every way to take it** (`walk.mjs`, 45 of 45): opened, left, hurried, a double tap, a slow network, a failure, no answer at all, a keyboard, less motion, and the printed card as far as Today. The email's own walk passes with this box too: it comes over Today by itself, one window at a time.
 - **Its speed** (`walk.mjs real`): from the tap to rest 1.5 seconds and no late frame; on a processor four times slower 1.6 seconds and two.
 
-On the branch as it stood that day (`37cbc673a`), with the email's patch and this one on it: types, lint, the whole unit suite (18,814 passed, none failed) and the website's build. The boxes of the app and of the email are one drawing, and a test holds them together.
+On the branch as it stood that day (`37cbc673a`), with the email's patch and this one on it: types, lint, the whole unit suite (18,814 passed, none failed) and the website's build. In that built website the box came, opened and went on a phone and on a computer: over a page, over Today, and from the printed card. The boxes of the app and of the email are one drawing, and a test holds them together.
 
 **Not checked:** an iPhone's own engine; a real phone, so its smoothness, the tick in the hand, the notch and Android's Back are proved by numbers and tests alone; a screen reader speaking it; real mail apps; a gift with no last day.
 
 ## Seen on the way, and left
 
-None of it is this job's. Each is live today.
+None of it is this job's. Each is live today, or in 2.1.
 
 - The gift that comes with an order: its page (`/gift`), `/give` and its thanks still have serif titles, and `/gift` a light behind its card. The sheet for what a reader has earned and the one for a saved streak still glow.
 - A gift is marked as opened a moment before its days are written. Should the writing fail between the two, it must be given again by hand.

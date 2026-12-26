@@ -11,7 +11,7 @@ Written by the chat that drew the gift's email and why members leave (session_01
 
 ## Open
 
-**To build once the final build of December 29 is cut, each at its own yes.** All six patches go on together, Traffic's two before the leaderboard's and the gift's email before its box (tried on `871ac6cac`). Each README says how. Then every check of `docs/OPERATIONS.md`, "Done means proved", and a look by a chat that did not build it.
+**To build once the final build of December 29 is cut, each at its own yes.** All six patches go on together, Traffic's two before the leaderboard's and the gift's email before its box (tried on `37cbc673a`). Each README says how. Then every check of `docs/OPERATIONS.md`, "Done means proved", and a look by a chat that did not build it.
 
 | What | His yes | The next step |
 |---|---|---|
