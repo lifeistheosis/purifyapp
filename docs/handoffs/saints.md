@@ -23,7 +23,7 @@
 
 ## Waits on him, on his page
 
-**Butler's words for St. John of the Ladder**, yes or no (`asks/new-saints-climacus`). If yes, the plan's "What waits on Edgar" says which pages to type and compare.
+Nothing now. **Butler's words for St. John of the Ladder** are left out: he was "unsure" (2026-12-26), and they go in only on his word (the plan, "What waits on Edgar").
 
 ## Seen, and not mended
 

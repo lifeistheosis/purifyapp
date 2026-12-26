@@ -1,6 +1,6 @@
 # 26. A new reader's first steps
 
-**Yes**, on his page, 2026-12-26. Built after 2.1's final build is cut on December 29. Drawn 2026-12-26 on the app's own code; the change is `held.patch`, cut again the same night at `b180a5b0` without its light (below), and none of it is on the branch as app code. Drawn together with the front page (`../15-front-page/`): the two are one first impression, and open on the same icon.
+**Yes**, on his page, 2026-12-26. Built after 2.1's final build is cut on December 29. Drawn 2026-12-26 on the app's own code; the change is `held.patch`, cut again the same night at `b180a5b0` without its light (below), and none of it is on the branch as app code. Drawn together with the first front page (`../15-front-page/kept/`), which opened on the same icon. He turned that page down, and the new one (`../15-front-page/`) opens on his church in the mist.
 
 His word: "we need a better onboarding system". "What are you looking for" stays, "very very important", and his picture cards stay. No Plus in it.
 
@@ -61,7 +61,8 @@ The mend stands alone in `second-pick.patch`: two lines, a test that fails witho
 ## For the build, after his yes
 
 - **The glow leaves the app's own classes** (`.ob-wf-cross`, `.ob-pill`, `.ob-says-ln`, `.ob-pick`, `.ob-pick-n` in `app/globals.css`), not only these screens. The tests that hold it change in the same commit (`whereFrom.test.ts`, `lookingFor.test.ts`), and Settings' "First focus" wears the same cards.
-- **Step 1 opens as the front page does.** He is choosing among four (`../15-front-page/`), with new words. If he likes them, "The whole Orthodox life, in one app." becomes the front page's own line.
+- **Does step 1 follow the front page?** He said yes to this step with the day's icon on it. The front page now opens on the church in the mist (`../15-front-page/`), so a reader who taps "Open Purify" would go from the one to the other. Ask him once, when that page has his yes: keep the icon, or the same picture and "Pray with the Orthodox Church, every day." on both.
+- **The day comes from one place.** `front-day.patch` is what is left of the first front page's own reading of the day. The new one has its own (`lib/marketing/frontDays.ts`): use that, and let the older file go.
 - **The counts:** the steps change, so the counting of the welcome changes with them (`lib/onboarding/counting.ts`), and the old and the new are never added together. The test of the account's place has ended (`lib/ab/tests.ts`, `ends: "2026-11-24"`), so nothing holds the questions still.
 - **The website and the app are one:** on the website it begins when a visitor taps Open Purify.
 - **Measured by one number:** how many of those who begin come back the next day.
@@ -70,4 +71,4 @@ Size: medium to large. Hard: medium. Risk: every new reader passes here, so it o
 
 ## To draw it again
 
-`git apply` of `../15-front-page/held.patch`, then of this one, in a copy (`../README.md`); `node ../15-front-page/pictures.mjs <the copy>`; start the website, then `../shoot.mjs` with `app:/draft/first?s=today` (prayer, finish, account, where, church, looking, week).
+`git apply` of `front-day.patch` (the two files this one takes from the first front page), then of `held.patch`, in a copy (`../README.md`); `node ../15-front-page/kept/pictures.mjs <the copy>`; start the website, then `../shoot.mjs` with `app:/draft/first?s=today` (prayer, finish, account, where, church, looking, week).

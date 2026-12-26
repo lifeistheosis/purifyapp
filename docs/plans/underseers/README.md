@@ -1,6 +1,6 @@
 # One Overseer, an Underseer for each section, and their chats
 
-**Where it stands:** the visualizer is his to use since 2026-12-25, with the six additions and before and after. Since 2026-12-26 his answers go to the Overseer by themselves. The system was switched on in the evening of the 25th: "yes to all". The same night a computer got one wide panel, the February goal was filled, and each ask became one sentence (`wide/`). Since 04:02 UTC that night the week is set with the scroll wheel, his answers are a stack of cards, and a maybe can be spoken (`cards/`). The page's checks, on a made-up board: `checks/`.
+**Where it stands:** the visualizer is his to use since 2026-12-25, with the six additions and before and after. Since 2026-12-26 his answers go to the Overseer by themselves. The system was switched on in the evening of the 25th: "yes to all". The same night a computer got one wide panel, the February goal was filled, and each ask became one sentence (`wide/`). Since 04:02 UTC that night the week is set with the scroll wheel, his answers are a stack of cards, and a maybe can be spoken (`cards/`). Since 05:15 UTC it keeps 2.0 beside 2.1 (`archive/`). The page's checks, on a made-up board: `checks/`.
 
 ## His words, 2026-12-25
 
@@ -52,6 +52,7 @@ The page holds no data. It reads its own small store, and changes by itself as a
 | `sections/<id>` | `name`, `icon`, `holds`, `next`, `rules` (three short lines), `order` | Its Underseer |
 | `asks/<short name>` | `section`, `title`, `say` (**one short sentence: what it is**), `more` (the rest), `by` (a day, if it has one), `order`, and what stands below | Its Underseer. `answer` is his, `heard` is the Overseer's, which deletes the ask once it has acted |
 | `goals/<id>` | `name`, `when`, `day`, `parts` (`t`, `say`, `done`, `who`, `by`), `order`; and `from`, `say`, `ways`, `days`, `daysSay`, `far`, `also` where they help (`wide/README.md`) | The Overseer |
+| `archive/<version>` | `name`, `was`, `order`, `sizes`, `items` (`id`, `name`, `say`, `half`, and `phone` and `pc` as the before's and the after's asset id, empty for a new thing) | The overseer editor, at each release (`archive/README.md`) |
 | `board/overseer` | `doing`, `state`, `at`, `link` | The Overseer |
 | `board/log` | `rows` (`at`, `section`, `say`), the newest 30 | Whoever finishes something |
 | `board/plan` | `used`, `at`, `starts` | He types `used` on the page |
@@ -67,7 +68,7 @@ No reader's name, no figure of money or accounts, no key.
 1. **Yes, Maybe, No in "Needs you".** A tap answers, a second tap takes it back, and a maybe opens a box for his words, typed or, in Chrome or Edge on a computer, spoken. Each goes to the Overseer's chat by itself (below). Too big for a tap, so typed in the chat: the website, the stores, money, legal words, doctrine, and anything sent to readers.
 2. **Before and after,** where the thing asked can be seen: one picture with a line that follows the finger. "Full screen", or "One by one" over the list, opens the asks as a stack of cards, with a cross at the top and the same three answers along the foot: a Yes leaves to the left, a No to the right, a Maybe goes down, and the next one is behind it (`cards/`).
 3. **This week's limit,** top left: the share used, beside how much of the week has gone. A click opens it, and he turns the scroll wheel, slides or types the number once a day (`cards/`).
-4. **Live now,** top right: the version readers have, and the next one.
+4. **Live now,** top right: the version readers have, and the next one. Under it, **Before and after**: each new version's screens beside the old ones (`archive/`).
 5. **The next job** under a section at rest.
 6. **Each chat's effort,** and "No word, 52 min" for one not heard from in 45 minutes.
 7. **Finished today,** in the line at the top.

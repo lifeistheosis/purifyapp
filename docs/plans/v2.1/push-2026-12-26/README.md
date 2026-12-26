@@ -1,6 +1,6 @@
 # The small website push of December 26
 
-**Where it stands:** checked, and waiting for Ven's typed "put it live" in the Overseer's chat. Three parts, one commit, `7d9bcae92` on `main` `c7999b53c`. It is the checked `f966a58a3` with one Urdu line put right ("One word more", below). The reload in place of "We hit a wall" was the fourth and is **left out**: both checkers say no to it (below). By the Overseer, on `7d9bcae92`: the build, typecheck and lint pass, 18,195 unit tests pass (the one that fails is `androidOptimization.test.ts`, as on `main` today), the push guard's own checks pass in a rehearsal, and `apps-compat.mjs` says that it serves every store build. By the checker, on the built website: yes (below, "The last look"). The website alone: nothing of it reaches the phone apps of today, which carry their own list of the days.
+**Where it stands: LIVE since 05:06 UTC on December 26,** at Ven's typed "put it live" (04:55 UTC, in the Overseer's chat). Three parts, one commit, `7d9bcae92`, over `c7999b53c`, pushed at 04:57 UTC. What was seen on purifyapp.net itself: "Seen live", below. The way back is `c7999b53c`. Checked before the push, on that very commit: the build, typecheck, lint, 18,195 unit tests (the one that fails, `androidOptimization.test.ts`, fails on `main` too), the push guard and `apps-compat.mjs`. It is the checked `f966a58a3` with one Urdu line put right ("One word more", below). The reload in place of "We hit a wall" was the fourth and is **left out**: both checkers say no to it (below). The website alone: nothing of it reaches the phone apps of today, which carry their own list of the days.
 
 **Why now:** this Sunday, December 27, has its saints. In Sydney Sunday begins at 13:00 UTC on December 26, in New York at 05:00 UTC on December 27.
 
@@ -114,6 +114,14 @@ On the built website: the line reads right on December 27 (New) and January 7 (O
 
 **If the machine that holds the commit is gone:** put the three patches on `c7999b53c` in the order of the table. Done again from nothing, they make the same tree, `5b4e2ba8a46d622c14d1dd1463e66e5ddd37e36c` (`git write-tree`), and then every check here stands. Taken back into the 2.1 branch, it merges cleanly and adds only the seven names of Traffic and their test.
 
-## After his yes
+## Seen live, on purifyapp.net, 05:07 UTC
 
-One commit on `main` with the three in it, pushed once with `PURIFY_ALLOW_MAIN=1` before that command alone. Then, on purifyapp.net itself: the calendar on December 27, a chapter in Arabic, and the site's version. The way back is the commit before it, `c7999b53c`.
+- The site names `7d9bcae92` as its version, nine minutes after the push.
+- **December 27, New calendar:** David the King, Joseph the Betrothed and James the Brother of the Lord stand first, then St. Stephen. **January 10, Old:** the three first, and "January 10, 2027 / December 28, 2026". December 26 is as it was.
+- **John 1 in Arabic and in Urdu:** the English stands left to right. The Twelve Days' line in Urdu, Arabic and English names Theophany.
+- The five pictures are the checked build's own, pixel for pixel, but for the ring round today, which moved on a day, and a mark one pixel wide at the very top of John 1.
+- 17 addresses answer, the front page, the shop and three that the apps call among them. No page error.
+
+**Not looked at live:** Traffic's seven names (his sign-in), Safari, a real phone.
+
+The way back is the commit before it, `c7999b53c`. On the 2.1 branch the update is merged (`df7f84fb5`); it added only Traffic's names there.

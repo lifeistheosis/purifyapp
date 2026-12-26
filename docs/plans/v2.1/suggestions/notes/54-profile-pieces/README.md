@@ -1,6 +1,6 @@
 # 54. The seasonal frames, the profile effects and their tiles
 
-**Waits on his yes** (ask `profile-pieces`). Drawn 2026-12-26 on the app's own code at `c7f86ff2`; the change is `held.patch`, and none of it is on the branch as app code.
+**His answer, 04:42 UTC on December 26, a Maybe:** "we would have to go through each design one by one then a whole pack like this". So each piece gets a card of its own on his page, moving, and the whole pack comes once more at the end. Drawn 2026-12-26 on the app's own code at `c7f86ff2`; the change is `held.patch`, and none of it is on the branch as app code.
 
 His word: "revamped seasonal and profile effects designs", with a picture of the tiles (`docs/plans/his-notes/54-seasonal-and-effects.jpg`). So the tile was drawn first, then the ten pieces. The reader is made up: Philip, in his own saint's icon (the Peribleptos church, Ohrid, 14th century, public domain).
 

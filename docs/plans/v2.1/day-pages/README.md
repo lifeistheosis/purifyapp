@@ -1,6 +1,6 @@
 # 44. A page for each day of the year
 
-**Drawn 2026-12-26, for his yes.** The change is `held.patch`, cut on `fc5dd29e6`; none of it is on the branch as app code. Built after 2.1's final build is cut on December 29.
+**His yes: 04:43 UTC on December 26, on his page.** Drawn the same night. The change is `held.patch`, cut on `fc5dd29e6`; none of it is on the branch as app code. Built after 2.1's final build is cut on December 29.
 
 The idea is of 2026-12-24 (`docs/plans/his-notes.md`, 44): "January 7", with its saints, feast, fast and readings, from what we have already. His word on all his notes: "draw the rest now, and build after December 29."
 

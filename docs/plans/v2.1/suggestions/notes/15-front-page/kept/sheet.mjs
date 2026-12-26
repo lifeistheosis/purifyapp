@@ -1,10 +1,10 @@
 // Pictures side by side, a short name over each, for one ask on his page.
 //
-//   node docs/plans/v2.1/suggestions/notes/15-front-page/sheet.mjs <out.jpg> <columns> <width of each> <scale> "<png>|<letter>|<name>" ...
+//   node docs/plans/v2.1/suggestions/notes/15-front-page/kept/sheet.mjs <out.jpg> <columns> <width of each> <scale> "<png>|<letter>|<name>" ...
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
-const root = new URL("../../../../../../", import.meta.url);
+const root = new URL("../../../../../../../", import.meta.url);
 const require = createRequire(new URL("package.json", root));
 const { chromium } = require("playwright");
 const sharp = require("sharp");

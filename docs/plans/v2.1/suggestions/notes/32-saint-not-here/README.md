@@ -1,6 +1,6 @@
 # 32. "My saint is not here"
 
-**Waits on his yes** (ask `saint-not-here`). Drawn 2026-12-26 on the app's own code at `c73c9454`, over note 31's approved profile; the change is `held.patch`, and none of it is on the branch as app code.
+**His yes: 04:43 UTC on December 26, on his page.** Its one new column still waits for his typed yes in the Overseer's chat. Drawn 2026-12-26 on the app's own code at `c73c9454`, over note 31's approved profile; the change is `held.patch`, and none of it is on the branch as app code.
 
 **The idea is the overseer's, not his words.** A reader whose patron saint we do not have searches for him and meets only "No saint by that name." The page ends there. The reader and the saint drawn are made up: St. Kyranna is a true new martyr whom Purify does not have yet.
 

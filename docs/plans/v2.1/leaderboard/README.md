@@ -1,6 +1,6 @@
 # The leaderboard, drawn
 
-Drawn on 2026-12-26 for Edgar's yes. His word, 2026-12-24: "create an actual live leaderboard of every listing, both Android and on iOS, and a more global, that ranks the apps in my niche ... incorporated with our admin panel ... This ranking system will be able to help us grasp if we're moving efficiently and if we're moving at all, actually, and also track our competitors." Note 36 of `../../his-notes.md`.
+**His yes to the drawing: 04:43 UTC on December 26, 2026, on his page.** The SQL of its two tables still waits for his typed yes in the Overseer's chat. His word, 2026-12-24: "create an actual live leaderboard of every listing, both Android and on iOS, and a more global, that ranks the apps in my niche ... incorporated with our admin panel ... This ranking system will be able to help us grasp if we're moving efficiently and if we're moving at all, actually, and also track our competitors." Note 36 of `../../his-notes.md`.
 
 **Nothing is built.** The drawing is a patch in this folder, and the SQL of its two tables stands beside it. Both land at his yes, after 2.1's final build is cut on December 29.
 

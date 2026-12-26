@@ -10,7 +10,6 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 
 | By | What | Whose |
 |---|---|---|
-| Dec 26 | One small website push, checked and ready: this Sunday's saints, the Bible's English in Arabic and Urdu, the names at the top of Traffic (`docs/plans/v2.1/push-2026-12-26/`) | His "put it live" |
 | Dec 27 | His priest's answers on the fasts. One line of the privacy page | His |
 | Dec 28 | Two chant recordings | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
@@ -32,22 +31,22 @@ What waits on him stands on his page; the last column is the rest.
 
 | Section | Now | Also waits on him |
 |---|---|---|
-| Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves now and then: read this row before each report | The page's words on privacy |
-| Updates | "We hit a wall", then notes 5, 39, 2 (session_01VuYTwdNKUwRgtxB7fHsaVR). Next: a fresh chat for the final build | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
+| Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves now and then: read this row before each report | The page's words on privacy; the SQL of notes 8, 32 and 36 |
+| Updates | "We hit a wall" is mended for 2.1. Now notes 5, 39, 2 (session_01VuYTwdNKUwRgtxB7fHsaVR). Next: a fresh chat for the final build | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
 | Saint Additions | Rests (`docs/handoffs/saints.md`): the app's words are in every language. Next: the ten saints' languages, for after 2.1 | His list of saints |
 | Theology | Waiting for his two prayers and two recordings: session_01VuYTwcQLFEwmvtHx5A9iKU. For the fasts of January: session_01VuYTwaTALkDZfRoD8cYXi7. Note 22: session_01VuYTwatiExQ86TmdKqMrDu | The letter to Souroti |
 | Commentaries | Rests (`docs/handoffs/commentaries.md`). Next, December 30: a chapter's end, then the Reading Room | |
 | Shop | Rests (`docs/handoffs/shop.md`). Next, December 30: the front page, his yes is in | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
-| Admin | Rests (`docs/handoffs/admin.md`). Next, December 30: Traffic on a phone, then what has his yes, and the gift's box drawn | The leaderboard's SQL |
-| Suggestions | The front page on one great picture (session_01VuYTwZpRk5QvhGYyMMTiWz). Next: note 21 | |
+| Admin | The gift's box, drawn again (session_01VuYTwaQNAeBpmBD5ZWoF2J). Next, December 30: Traffic on a phone, then what has his yes | |
+| Suggestions | The front page on one great picture, then the profile's ten pieces one by one (session_01VuYTwZpRk5QvhGYyMMTiWz). Next: note 21 | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, to be asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`, "Waiting on him".
 
 ## Live today
 
-- **Website:** main `c7999b53c`, version 2.0, with the free week of Plus and its letter. The way back for the week: `select public.end_plus_weeks('christmas-2026');`
+- **Website:** main `7d9bcae92` since December 26 (`docs/plans/v2.1/push-2026-12-26/`; the way back is `c7999b53c`), version 2.0, with the free week of Plus and its letter. The way back for the week: `select public.end_plus_weeks('christmas-2026');`
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
 
 ## After January 1

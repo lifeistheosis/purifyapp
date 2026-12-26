@@ -67,7 +67,7 @@ Every text here was printed before 1931, so it is free in the United States, whi
 ## What waits on Edgar
 
 1. ~~The ten, now that he can see their pictures, and with them Isabel Hapgood's two short notes on Sts. Demetrius and Panteleimon (Service Book, 1906), a writer his table does not have.~~ **His yes, on his page, 2026-12-26:** "yes but also the share button doesn't really fit maybe we can add that somewhere else (somewhere in the top or the hamburger?)". The button is on every saint's page (`components/saints/SaintHero.tsx`), so it is a job of its own: `share-button/`.
-2. **Butler's words for St. John Climacus**, yes or no. Thirty-two saints in the app already have Butler, at his word each time. If yes: Butler, March 30 (1812 edition, vol. 3, pages 308 to 315, archive.org `livesoffathersma03butl_0`), typed and compared with the scan as the others were; the two hymns become its last sections, and the room's "desert" and Lent rows take it.
+2. **Butler's words for St. John Climacus: left out for now.** Asked on his page, he answered "im unsure." (2026-12-26), and they go in only on his word. His page opens with the Church's two hymns. If his priest likes Butler for it, or a better Life is found, it is asked again. Thirty-two saints in the app already have Butler, at his word each time. If yes: Butler, March 30 (1812 edition, vol. 3, pages 308 to 315, archive.org `livesoffathersma03butl_0`), typed and compared with the scan as the others were; the two hymns become its last sections, and the room's "desert" and Lent rows take it.
 3. **Landing the patch**, after 2.1's final build and the languages.
 
 ## How it was made

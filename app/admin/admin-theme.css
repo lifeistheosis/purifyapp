@@ -1869,6 +1869,14 @@ html[data-input="pointer"] .adm :is(input, select, textarea):is([class*="focus:b
 .adm-seg-scroll::-webkit-scrollbar {
   display: none;
 }
+/* In the row that slides, the switch is as wide as its names. Held to the screen, its buttons shrank to the 44px
+   `tall` gives them and each long name ran into the next one: Traffic's seven, seen 2026-12-25. */
+.adm-seg-scroll .adm-seg {
+  max-width: none;
+}
+.adm-seg-scroll .adm-seg-btn {
+  flex: none;
+}
 /* A switch that only overflows on a phone: from 768px it fits, so its last
    segment is not faded as if there were more (Traffic's days, 7d to 120d). */
 @media (min-width: 768px) {
