@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 09:08 · Suggestions · The profile's ten pieces are on his page, a card for each, the six effects moving. The patch fits the branch's newest again (`0abd3037f`). Not checked: a real phone.
 - 09:00 · Ven · On his page: yes to the front page with its changing words, as it is drawn, and yes to the Save bar on the profile.
 - 09:03 · Overseer · The early website's tree made on this machine from the branch alone: the same hash, `3b3aeead`. With the front page on it: `d5674277`. A fresh checker has that one (session_01VuYTwd3KirFkCQ9bNwJtw5). Both go up in one push of two commits, at his "put it live". Updates' finished chat is archived.
 - 08:39 · Updates · Its last word: 2.1's list is in and handed over (`docs/handoffs/updates.md`). 18,784 tests pass, the app is 80.0 MB of 85.0. 2.1's news has the line it owed: "The privacy page names two more things we keep."; "Search finds a saint by any name they are known by." made room and stands in the long note. New for December 29: before he submits, the two stores' privacy forms are read against our privacy page.
