@@ -17,7 +17,7 @@ Each round is one push to `main`, at his typed "put it live" in the Overseer's c
 | Round | What | Whose | Before it goes up |
 |---|---|---|---|
 | **1** | The profile on a computer and a phone (note 31), with the star, the lilies and the tiles (54) | Updates | He sees where the page's name "Your account" stands, and the whole pack once more, as he asked. The clergy check reads the lilies' source; without it the lilies wait |
-| | The shop's front page (note 4) | Shop | Nineteen words in 20 languages first |
+| | The shop's front page (note 4) | Shop | Its nineteen words are in every language already (counted December 26, 23:28 UTC) |
 | | The small mends the branch holds since the last push | Overseer | |
 | | The notifications on a computer (note 67) | Updates | His yes to the picture |
 | | Discover's boxes (note 66) | Updates | His pick of A, B or C |
