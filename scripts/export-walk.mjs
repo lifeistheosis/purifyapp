@@ -9834,18 +9834,23 @@ await section(58, async () => {
 // lang="en" dir="ltr". An English reader sees what was always there.
 await section(59, async () => {
   console.log("\n59. About, Privacy, the FAQ, Support, What's New and the saints in the reader's language (the reader's language in the apps)");
+  // What's New (2.1's page, docs/plans/v2.1/herald.md): its name comes from the catalog, "Purify 2.1 est là.", the line at
+  // its foot is the one word it has in German alone, and Better and Fixed are English for everyone. Both are read from
+  // the page's own files: the word asked for until 2.1, "Versionshinweise", had gone with the old page.
+  const isHere = (locale) => JSON.parse(fs.readFileSync(path.resolve(`lib/i18n/messages/${locale}.json`), "utf8"))["whatsnew.isHere"].split("{name}").map((w) => w.trim()).sort((a, b) => b.length - a.length)[0];
+  const SIGNED = JSON.parse(fs.readFileSync(path.resolve("data/pages/whats-new.de.json"), "utf8")).signature;
   // `fr` and `ar`: a heading the reader is shown in their own language; `note`: whether the page says its body is English; `english`: whether some of it is.
   const PAGES = [
     { to: "/about/", de: "Eine Wohnung für das orthodoxe Leben.", fr: "Un sanctuaire pour la vie orthodoxe", ar: "ملاذ للحياة الأرثوذكسية", note: false, english: false },
     { to: "/faq/", de: "Ehrliche Antworten auf häufige Fragen.", fr: "Questions fréquentes.", ar: "الأسئلة المتكررة.", note: false, english: true },
     { to: "/privacy/", de: "Was wir aufzeichnen und was", fr: "Ce que Purify garde", ar: "ما يحفظه Purify", note: true, english: true },
     { to: "/support/", de: "Wohin das geht, was Purify verdient.", fr: "Où va ce que gagne Purify.", ar: "إلى أين يذهب ما تكسبه Purify.", note: false, english: false },
-    { to: "/whats-new/", de: "Versionshinweise", fr: null, ar: null, note: true, english: true },
+    { to: "/whats-new/", de: SIGNED, fr: isHere("fr"), ar: isHere("ar"), note: true, english: true },
     // A saint's life: its English lines say so with note 4's marks, which its own walk holds.
     { to: "/saints/alexander-of-alexandria/", de: "Patriarch von Alexandrien, der den Presbyter Arius", fr: null, ar: null, note: true, english: null },
   ];
   const NOTE = /Traduction en cours|Translation in progress|Übersetzung in Arbeit|Übersetzung im Werden|الترجمة قيد العمل|الترجمة قيد الإعداد/;
-  const GERMAN = /Eine Wohnung für das orthodoxe Leben|Ehrliche Antworten auf häufige Fragen|Was wir aufzeichnen und was|Wohin das geht, was Purify verdient|Versionshinweise|Patriarch von Alexandrien, der den Presbyter Arius/;
+  const GERMAN = /Eine Wohnung für das orthodoxe Leben|Ehrliche Antworten auf häufige Fragen|Was wir aufzeichnen und was|Wohin das geht, was Purify verdient|Von Edgar, dem Purify-Team|Patriarch von Alexandrien, der den Presbyter Arius/;
   for (const locale of ["de", "fr", "ar", "en"]) {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: { "CapacitorStorage.purify_locale": locale } });
     await go(page, "/");
@@ -12029,6 +12034,8 @@ await section(80, async () => {
 // the page still, their going and coming moves no word of it; with the reader's Motion off (the apps read no OS
 // setting: lib/ui/motionPreference.ts) they never move. A tab that fits in about one screen keeps its bars
 // (lib/ui/scrollAway.ts, LONG_PAGE_SCREENS): You, for a new reader.
+// From build 118's notes (his 51 and 52, 2026-12-25): both bars move, never a cut, and what stands on the tab bar goes
+// down with it and comes back with it (Theology's search, here).
 await section(81, async () => {
   console.log("\n81. The bars step aside on every tab's long page in the apps");
   const TABS = [["Today", "/"], ["Bible", "/bible/"], ["Discover", "/discover/"], ["Prayers", "/prayers/"], ["You", "/account/"]];
@@ -12050,6 +12057,29 @@ await section(81, async () => {
     await page.waitForTimeout(60);
     await page.dispatchEvent("body", "touchend", {});
   };
+  // Both ways, frame by frame: how many places each bar is drawn at, and what stands on the tab bar.
+  const film = (page) =>
+    page.evaluate(async () => {
+      const was = document.body.getAttribute("data-bars-away");
+      const tab = document.querySelector("[data-tab-bar]");
+      const top = document.querySelector(":is([data-tab-topbar].tab-topbar, [data-mobile-topbar]:not([data-plates]), [data-back-bar])");
+      const on = [...document.querySelectorAll(":is(.now-playing-lift, .chant-dock, .shop-composer, .theology-search-pill, .on-tab-bar)")].filter((e) => e.getClientRects().length);
+      const run = async (go) => {
+        const seen = { tab: new Set(), top: new Set(), on: on.map(() => new Set()) };
+        go();
+        const end = performance.now() + 600;
+        while (performance.now() < end) {
+          await new Promise((r) => requestAnimationFrame(r));
+          seen.tab.add(Number(getComputedStyle(tab).opacity).toFixed(2));
+          if (top) seen.top.add(getComputedStyle(top).clipPath);
+          on.forEach((e, i) => seen.on[i].add(getComputedStyle(e).translate));
+        }
+        return { tab: seen.tab.size, top: seen.top.size, on: seen.on.map((s) => s.size), at: on.map((e) => getComputedStyle(e).translate) };
+      };
+      const back = await run(() => document.body.removeAttribute("data-bars-away"));
+      const away = await run(() => document.body.setAttribute("data-bars-away", was ?? "all"));
+      return { was, back, away };
+    });
   for (const still of [false, true]) {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: still ? { "purify.motion": "off" } : {} });
     const label = still ? "Motion off" : "Motion on";
@@ -12074,14 +12104,18 @@ await section(81, async () => {
         const el = document.elementFromPoint(195, 520);
         const at = () => Math.round(el.getBoundingClientRect().top * 10) / 10;
         const away = at();
+        // "all", or "foot" on a page whose own row is pinned under the top bar (lib/ui/scrollAway.ts).
+        const was = document.body.getAttribute("data-bars-away");
         document.body.removeAttribute("data-bars-away");
         await new Promise((r) => setTimeout(r, 400));
         const back = at();
-        document.body.setAttribute("data-bars-away", "");
+        document.body.setAttribute("data-bars-away", was ?? "all");
         await new Promise((r) => setTimeout(r, 400));
         return { away, back, again: at() };
       });
       must(moved.away === moved.back && moved.back === moved.again, `${label}, ${name}: nothing under the finger moves as they go and come (${moved.away}, ${moved.back}, ${moved.again})`);
+      const f = await film(page);
+      must(f.back.tab > 3 && f.away.tab > 3 && (f.was !== "all" || (f.back.top > 3 && f.away.top > 3)), `${label}, ${name}: they move, never a cut (${f.was}: the tab bar in ${f.away.tab} places going and ${f.back.tab} coming, the top bar in ${f.away.top} and ${f.back.top})`);
       await swipe(page, -40);
       await page.waitForTimeout(80);
       must(!(await state(page)).away, `${label}, ${name}: the first swipe up brings them back at once`);
@@ -12095,6 +12129,16 @@ await section(81, async () => {
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(600);
       must(!(await state(page)).away, `${label}, ${name}: at the page's end they are back`);
+    }
+    if (!still) {
+      await go(page, "/theology/");
+      await page.waitForSelector(".theology-search-pill", { timeout: 20000 }).catch(() => {});
+      await page.waitForTimeout(1200);
+      for (let i = 0; i < 5; i++) await swipe(page, 140);
+      await page.waitForTimeout(700);
+      const f = await film(page);
+      const down = parseFloat((f.away.at[0] ?? "").split(" ")[1] ?? "0");
+      must(f.away.at.length > 0 && down > 30 && ["none", "0px"].includes(f.back.at[0]) && f.away.on.every((n) => n > 3) && f.back.on.every((n) => n > 3), `${label}, Theology: its search goes down to the foot with the tab bar and comes back with it (${f.away.at[0] ?? "nothing stands there"}, then ${f.back.at[0] ?? "nothing"}; ${f.away.on[0] ?? 0} places going, ${f.back.on[0] ?? 0} coming)`);
     }
     must(errors.length === 0, `${label}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();

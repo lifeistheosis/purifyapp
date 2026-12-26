@@ -339,6 +339,8 @@ describe("Up close, for Plus (his pick of 2026-12-19, \"use this design\")", () 
     // (measured: "Your rope" read 2.9 to 4.4:1 on a 9:16 phone without them).
     const words = screen.slice(screen.indexOf('<div className="rope-words doctrine-shadow">'), screen.indexOf("<Sheet open={open}"));
     for (const part of ["data-rope-name", "data-rope-prayer", "data-rope-count", "data-rope-hint", "data-rope-controls", "<PrayWith", 'k="prayers.rope.yourRope"']) expect(words).toContain(part);
+    // The room beside the controls is the rope's: on a small phone a thumb there passed no knot.
+    expect(words).toMatch(/data-rope-controls="" className="flex flex-col items-start pe-24 \[&>\*\]:pointer-events-auto"/);
     expect(css).toContain(".rope-island .text-paper\\/80 {\n color: var(--color-paper);");
     expect(css).toContain(".rope-island {\n --color-paper: #ffffff;");
     expect(css).toContain('html[data-reading-mode="parchment"] .rope-island .doctrine-shadow {\n text-shadow: 0 2px 18px rgb(0 0 0 / 0.7);');

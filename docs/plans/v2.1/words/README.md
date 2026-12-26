@@ -44,7 +44,7 @@ Older than this job, and outside it. None of it stops 2.1. Three lines with a wr
 - A campaign's Comments tab in Georgian breaks inside the word.
 - A few titles on Chants (Georgian, Filipino, Bulgarian), "For those who have fallen asleep" on a campaign in Indonesian, and the shop's "Create a free account" in Ukrainian.
 - The website's top bar on Community, for a signed-in reader at 360: its menu button stands 12 pixels past the edge, in every language.
-- In Arabic and Urdu, the "..." menu of a post opens past the left edge, and its words are cut off: `components/community/ActionMenu.tsx` measures from the right alone, and there the button stands on the left.
+- In Arabic and Urdu, the "..." menu of a post opens past the left edge, and its words are cut off: `components/community/ActionMenu.tsx` measures from the right alone, and there the button stands on the left. **Mended on December 26:** it opens from the edge its button stands at.
 - An order's number breaks at its hyphen in a narrow row (German, Georgian).
 - The bar at the foot of the app, in Georgian: Discover loses its end while it is the open one.
 
@@ -52,9 +52,9 @@ Older than this job, and outside it. None of it stops 2.1. Three lines with a wr
 
 - A piece's name, its second line and its policy say no direction: "33-Knot" reads "Knot-33", and a full stop stands at the wrong end.
 - The favorite verse on a profile's card, the same.
-- The @ of a handle in `components/community/profile/ProfileViewer.tsx`, the fault mended here in `ProfileCard.tsx`.
-- On the calendar, the day's feast or saint stands in English at the far side of its row, away from its picture: the name in `components/calendar/PhoneCalendar.tsx` lacks `rtl:text-right`. `node scripts/rtl-walk.mjs out` stops on it. That walk's list in `docs/plans/v2.1/arabic-bible/README.md` is shorter now: the gift page and the shelf on Chants were English only for want of these words.
-- `scripts/rtl-walk.mjs` says the first questions were answered with version 3, and the app asks again since 4. It measures every page underneath that screen. The other walks say 99.
+- The @ of a handle in `components/community/profile/ProfileViewer.tsx`, the fault mended here in `ProfileCard.tsx`. **Mended on December 26**, in the footer and on About too.
+- On the calendar, the day's feast or saint stands in English at the far side of its row, away from its picture: the name in `components/calendar/PhoneCalendar.tsx` lacks `rtl:text-right`. `node scripts/rtl-walk.mjs out` stops on it. **Mended on December 26:** its line is the page's, and the English on it reads from the left. That walk's list in `docs/plans/v2.1/arabic-bible/README.md` is shorter now: the gift page and the shelf on Chants were English only for want of these words.
+- `scripts/rtl-walk.mjs` says the first questions were answered with version 3, and the app asks again since 4. It measures every page underneath that screen. The other walks say 99. **It says 99 since December 26.**
 
 **Dates in English**
 

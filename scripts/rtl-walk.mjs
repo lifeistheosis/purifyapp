@@ -282,7 +282,7 @@ async function main() {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: "dark", isMobile: true, hasTouch: true, userAgent: NATIVE_UA });
     await ctx.addInitScript((l) => {
       try {
-        localStorage.setItem("purify:onboarded", "3");
+        localStorage.setItem("purify:onboarded", "99");
         localStorage.setItem("purify:whatsNewSeen", "99");
         localStorage.setItem("CapacitorStorage.purify_locale", l);
       } catch {}

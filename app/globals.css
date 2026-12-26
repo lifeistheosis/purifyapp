@@ -4196,6 +4196,20 @@ html[data-input="pointer"] *:focus-visible:not(input, textarea, select, [content
 :where(html[data-input="pointer"]) :where(input, textarea, select, [contenteditable="true"]):where([class*="focus:bg-"], [class*="focus:border-"], [class*="focus-visible:bg-"], [class*="focus-visible:border-"]):focus-visible {
  outline: none;
 }
+/* In Arabic and Urdu an empty field with dir="auto" has no word to read its
+   side from, and the browser takes the left: its placeholder and its caret
+   stood across the field from everything else. Empty, it takes the page's
+   side; the first letter typed chooses its own. A placeholder still in
+   English stands on that side too and reads in its own order, its question
+   mark at its end. */
+html[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown {
+ direction: rtl;
+}
+html[dir="rtl"] :is(input, textarea)[dir="auto"]::placeholder {
+ text-align: right;
+ unicode-bidi: plaintext;
+}
+
 /* At rest a field's edge colour is clear, so a field whose colours move
    (transition-colors moves outline-color too) fades its fine edge in, rather
    than flashing the text's colour first. In the base layer, so a field's own

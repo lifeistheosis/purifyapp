@@ -92,14 +92,14 @@ The plan it belongs to is docs/plans/reader-map.md.
   sets of answers the screens can give (a skip is an answer too): 30024
   of them, with no road (Purify as it always was): 3336
   practicing: 3336 sets of answers, 675 different weeks, 16 different pages, ending at Start with the Fathers
-  returning: 1112 sets of answers, 530 different weeks, 15 different pages, ending at Find a parish
-  catechumen: 8896 sets of answers, 472 different weeks, 14 different pages, ending at Find a parish
-  catholic: 2224 sets of answers, 260 different weeks, 12 different pages, ending at Find a parish
-  protestant: 2224 sets of answers, 292 different weeks, 15 different pages, ending at Your first Liturgy or Find a parish
+  returning: 1112 sets of answers, 670 different weeks, 15 different pages, ending at Find a parish
+  catechumen: 8896 sets of answers, 598 different weeks, 14 different pages, ending at Find a parish
+  catholic: 2224 sets of answers, 350 different weeks, 12 different pages, ending at Find a parish
+  protestant: 2224 sets of answers, 342 different weeks, 15 different pages, ending at Your first Liturgy or Find a parish
   christian: 2224 sets of answers, 315 different weeks, 13 different pages, ending at Your first Liturgy
   seeker: 1212 sets of answers, 93 different weeks, 12 different pages, ending at Your first Liturgy
-  newcomer: 5460 sets of answers, 260 different weeks, 13 different pages, ending at Your first Liturgy
-  different first weeks in all: 2897
+  newcomer: 5460 sets of answers, 350 different weeks, 13 different pages, ending at Your first Liturgy
+  different first weeks in all: 3393
   weeks that are not seven pages, hold a page twice or miss their door: 0
 
 8. THE PAGES A WEEK CAN HOLD

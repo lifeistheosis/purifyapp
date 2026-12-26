@@ -43,7 +43,7 @@ Six screens ask before anything is given, and the last one is a wait ("Setting u
 
 A reader's second or third pick can vanish from their week (`lib/onboarding/week.ts`, `weekFor`). It is counted as already there when it stands further down than the week reaches, and is cut with the days past the sixth. A reader who has started going and picks The Gospels, then A rule of prayer, gets no rule of prayer. Of all the ways to pick two, 3 in 100 lose the second; of all the ways to pick three, about 9 in 100 lose one.
 
-The mend stands alone in `second-pick.patch`: two lines, a test that fails without them, and the reader map written again. The welcome's 391 tests, the types and lint pass with it. It need not wait for this design.
+The mend stood alone in `second-pick.patch`: two lines, a test that fails without them, and the reader map written again. **It is in the code since December 26**, put in by Updates, so the patch no longer applies and this design does not carry it.
 
 ## By eye (checkMock's list, answered)
 
