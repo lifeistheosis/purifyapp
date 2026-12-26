@@ -6,11 +6,12 @@ Written by the Overseer on 2026-12-26 for whoever carries that day: a fresh Upda
 
 | By | His | Yes | No, or no answer |
 |---|---|---|---|
-| Dec 27 | The privacy page's new sentence, typed | It stays (`components/legal/PrivacyText.tsx`) | Updates takes out the sentence, and with it the account's memory of what was seen: `git apply -R --index docs/plans/v2.1/website-early/privacy-and-seen.patch`. Never `startSeenSync` alone: signed-in readers would get no marks, no light on the bell and no tour (found December 26). Each device then remembers for itself, as in 2.0 |
 | Dec 28 | The two prayers, typed in Theology's first chat | Their line goes into the words of the day | A no to the modern English changes "In every prayer" in the note, the email, the cards and both stores before the build |
 | Dec 28 | One recording for each chant | Theology lands the chants | 2.1 goes without them: `herald.mjs` says 0 of 2, his own minimum. He is told, and decides |
 | Dec 28 | His priest's word on the fasts, and his own, typed in the fasts' chat | Theology lands the patches of `theophany-fast/` that are right. The website needs them before January 2 and 3 | The patches stay out. The calendar says on January 5 and 6 what it says today |
 | Dec 29, before the build | Keep Plus: the button, the pop-up, the letter, typed | The letter's switch (`KEEP_PLUS_EMAIL`, `lib/email/keepPlus.server.ts`) goes on with the website: it is sent on December 30 and 31 at 11:00 UTC | The switch stays off. Updates takes out the pop-up (`<KeepPlusHost />` in `components/layout/RootFrame.tsx`) and the plan screen's button (`components/premium/PlanScreen.tsx`): their design has no yes. All of it at once is `website-early/keep-plus.patch`, taken out the same way. The Plus page still shows its plans to a reader whose week ends, or they could not buy |
+
+**Answered.** The privacy page's new sentence: yes, typed in the Overseer's chat at 08:02 UTC on December 26. It stays, with the account's memory of what was seen (`lib/library/seenSync.ts`). The page promises that such a change is told in What's New, so 2.1's news gains one line for it and for the taps in our emails (`docs/release/OWED.md`).
 
 **Settled:** both stores on January 1. The one line when something does not load stays (his yes, December 26). The invitation is a small line of the news, at his yes of December 26, so Posts makes it small in the email and the stores' words too. The words, the email and the cards come before him last, on this day, with this build's own pictures.
 

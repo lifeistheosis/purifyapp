@@ -12,7 +12,27 @@ is listed in the next /whats-new letter."
 
 ## Owed
 
-### By the 1.9 note, which says them all
+### By the 2.1 note
+
+Found on 2026-12-26 by comparing the privacy page with the one 2.0 went out
+with: these two are all that changed on it. The terms did not change.
+
+- **2026-12-20, taps on the links in our emails are counted.** On the privacy
+  page since that day, in English and German (`3f871063a`,
+  `lib/analytics/taps.ts`; his yes): one count a day for each email and the
+  page its link opened. Taps and not people.
+- **2026-12-26, the account remembers which new things of an update its reader
+  has seen.** On the page with 2.1's website (`lib/library/seenSync.ts`; his
+  yes to the words, that day). No time, and no device.
+
+## Said
+
+### 1.9: 2026-11-10, everything 1.9 changed, and what the 1.8 note left out
+
+Said in the 1.9 note in six lines, which begin "What we count", "New in 1.9",
+"The privacy page now names eight more", "What we keep", "With Purify Plus"
+and "A saint's books in print" (checked in `data/changelog/entries.json` on
+2026-12-26). As they were written here before it:
 
 The owner's "all recs" (2026-11-10): the 1.9 letter names every privacy change
 of 1.9. The draft (`docs/plans/v1.9/patch-note-1.9.json`) carries them in six
@@ -53,7 +73,7 @@ the privacy page on the branch, in English and German, and goes live with the
   from Amazon (`8e5b8b10`, item 143), and the emails no longer load fonts from
   Google (item 145).
 
-### By the 1.8 note, which never said them
+**What the 1.8 note never said:**
 
 The 1.8 note was published without these three, so the 1.9 note's "What we
 count" and "What we keep" lines say them. Written down on 2026-10-30, after the
@@ -82,7 +102,7 @@ The draft of the 1.8 note that says all three is in
 `Homebase/boards/purify-master/r18/release-1.8/PATCH-NOTE.md`, under Bugs and
 Maintenance. When the note is published, move these to "Said" with its words.
 
-## Said
+### 1.7
 
 - **1.7: 2026-10-06, what is recorded about a visit changed in two ways.**
   Both are on the privacy page since that day.

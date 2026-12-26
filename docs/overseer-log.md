@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 08:02 · Ven · Typed here: "yes to the privacy line". The privacy page's one new sentence, word for word, in English and German. It goes back into the early website if its second check has not begun, else up on the 29th.
+- 08:05 · Overseer · The privacy page promises to tell such a change in What's New. Compared with 2.0's page: two changes, and 2.1's news named neither (taps in our emails since December 20, and this one). Written in `docs/release/OWED.md`; Updates gives the news one line.
 - 07:55 · Ven · Typed here: "yes to the gift email". To the gift's box and the email's words, asked together. Built on December 30, with Admin; no email goes until he sends a gift himself.
 - 07:51 · Admin · The gift's box is drawn again and before him, moving, with its email (`30d58968b`, `docs/plans/v2.1/gift-box/`): a plain dark box tied with a red cord, where a reliquary with the Cross stood. Tried in the built Android app and on the built website; not on a real phone or an iPhone. A patch for after December 29. The email's words still want his typed yes here. That chat ends.
 - 07:02 · Overseer · Theology's next chat is begun for the papacy study (session_01VuYTwbcVCg4kb3geLN6a4z): plain and without heat, each claim with its source, as a patch, with one sheet for his priest before Sunday noon UTC. With the priest's word and his typed yes by December 28 it goes into 2.1.

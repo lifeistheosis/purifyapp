@@ -11,7 +11,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 | By | What | Whose |
 |---|---|---|
 | When checked | "Put it live": 2.1's website goes up early, held things left out (`docs/plans/v2.1/website-early/`) | Updates, then him |
-| Dec 27 | His priest's answers on the fasts. One line of the privacy page | His |
+| Dec 27 | His priest's answers on the fasts | His |
 | Dec 28 | Two chant recordings | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
 | Dec 29 | Yes or no: Keep Plus (a button, a pop-up, the letter that the free week ends) | His |
@@ -32,7 +32,7 @@ What waits on him stands on his page; the last column is the rest.
 
 | Section | Now | Also waits on him |
 |---|---|---|
-| Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves: read this row before each report | The page's words on privacy; the SQL of notes 8, 32 and 36 |
+| Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
 | Updates | Its last small mends (session_01VuYTwdNKUwRgtxB7fHsaVR). 2.1's website, early (session_01VuYTwZujEwfDW2ajhjEM74). Next: a fresh chat for the final build | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
 | Saint Additions | Rests (`docs/handoffs/saints.md`). Next: the ten saints' languages, for after 2.1 | His list of saints |
 | Theology | Waiting for his two prayers and two recordings: session_01VuYTwcQLFEwmvtHx5A9iKU. For the fasts of January: session_01VuYTwaTALkDZfRoD8cYXi7. The papacy study: session_01VuYTwbcVCg4kb3geLN6a4z | The letter to Souroti; his priest on the Pope's page |
