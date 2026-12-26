@@ -108,7 +108,7 @@ By the same checker, 2026-12-26, 03:03 to 03:20 UTC, on the built website beside
 
 2026-12-26, 04:12 UTC. Theology found that the Twelve Days' line in Urdu said "تجلی", the word this app uses for the Transfiguration. It says so on today's site, and `f966a58a3` rewrote the line and kept the word. It now says "ظہورِ خداوندی", Theophany, as the app's other six lines about the feast do, in `30-for-main.patch` and on the 2.1 branch. Nothing else differs between the two commits.
 
-**By a checker, 04:26 UTC, on the one line: fit to replace the checked commit, yes.** One word in one file; the line's marks and spelling are sound; every other Urdu and Arabic line of the update is right. In Urdu at large "تجلی" can mean either feast, so the old word was unclear more than false. **For a native reader:** "شام تک" is "until the evening", which some may take for the evening of January 6 and not its eve. No Orthodox source in Urdu was found.
+**By a checker, 04:31 UTC, on the one line: fit to replace the checked commit, yes.** One word in one file; the line's marks and spelling are sound; every other Urdu and Arabic line of the update is right. In Urdu at large "تجلی" can mean either feast, so the old word was unclear more than false. **For a native reader:** "شام تک" is "until the evening", which some may take for the evening of January 6 and not its eve. No Orthodox source in Urdu was found.
 
 On the built website: the line reads right on December 27 (New) and January 7 (Old), and the four pictures of the calendar and of John 1 are the same, byte for byte, as those of the checked build.
 
