@@ -10,7 +10,7 @@ export const shot = (p, name) => (SHOTS ? p.screenshot({ path: SHOTS + name }) :
 const stub = (seed) => {
   const late = Date.now() - new Date(seed.read || Date.now()), move = (o) => { for (const k in o) { if (k === "at" && typeof o[k] === "string") o[k] = new Date(+new Date(o[k]) + late).toISOString(); else if (o[k] && typeof o[k] === "object") move(o[k]); } }; for (const k of ["over", "chats", "log", "plan"]) move(seed[k]); if (window.__seedFix) window.__seedFix(seed);
   const subs = {}, tell = (p) => (subs[p] || []).forEach((f) => f()), snap = (rows) => ({ docs: rows.map((r) => ({ id: r.id, exists: true, data: () => structuredClone(r) })) });
-  const q = (what) => ({ orderBy: () => q(what), limit: () => q(what), onSnapshot: (f) => { const go = () => f(snap(seed[what])); (subs[what] ||= []).push(go); setTimeout(go, 10); return () => {}; } });
+  const q = (what) => ({ orderBy: () => q(what), limit: () => q(what), onSnapshot: (f) => { const go = () => f(snap(seed[what] || [])); (subs[what] ||= []).push(go); setTimeout(go, 10); return () => {}; } });
   const merge = (a, b) => { for (const k in b) a[k] = b[k] && typeof b[k] === "object" && !Array.isArray(b[k]) && a[k] && typeof a[k] === "object" && !Array.isArray(a[k]) ? merge({ ...a[k] }, b[k]) : b[k]; return a; }, one = new Map();
   window.__board = seed; window.__tell = tell; window.__rang = []; window.__writes = []; window.__clash = 0; window.__reply = window.__reply || []; window.__wait = window.__wait ?? 40; window.__write = window.__write ?? 30;
   const doc = (p) => { const [c, id] = p.split("/"), key = { overseer: "over" }[id] || id; return {
