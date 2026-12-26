@@ -238,7 +238,7 @@ describe("menologion cross-links", () => {
       // against the wrong day's commemorations.
       const [mm, dd] = day.split("-").map((n) => parseInt(n, 10));
       const date = new Date(Date.UTC(2028, mm - 1, dd));
-      const names = commemorationsOn(date).map((c) => normalise(c.name));
+      const names = commemorationsOn(date, "new").map((c) => normalise(c.name));
       const seen = new Set<string>();
       for (const n of names) {
         if (!n) continue;

@@ -2,27 +2,28 @@
 //
 // Purify supports two reckonings, and they differ in only one of the two
 // cycles. The menaion (the fixed cycle: each date's saints and feasts, the
-// fixed fasts) falls 13 days later for an Old Calendar reader, so a
-// commemoration is looked up on the day `shiftForStyle` moves back. The
-// Paschal cycle (Lent, Holy Week, Pascha, Pentecost, the readings counted from
-// Pascha) and the weekday do NOT move: both reckonings keep Pascha on the same
-// civil day, and a Wednesday is a Wednesday in both.
+// fixed fasts) falls 13 days later for an Old Calendar reader. The Paschal
+// cycle (Lent, Holy Week, Pascha, Pentecost, the readings counted from Pascha)
+// and the weekday do NOT move: both reckonings keep Pascha on the same civil
+// day, and a Wednesday is a Wednesday in both.
 //
 // So there are two mistakes to guard against, and both have happened:
 //
-// 1. A commemoration looked up on the civil day. /fasting did this until
-//    2026-08-02, and the month grid after it, so an Old Calendar reader was
-//    shown New Calendar saints on one screen and their own on the next.
-//    Every file that calls commemorationsOn must shift (or go through
-//    useChurchDay, which owns the shift).
+// 1. A commemoration looked up without the reader's calendar. /fasting did
+//    this until 2026-08-02, and the month grid after it, so an Old Calendar
+//    reader was shown New Calendar saints on one screen and their own on the
+//    next. commemorationsOn now takes the style and will not compile without
+//    it (2026-12-25).
 //
-// 2. A Paschal-cycle function handed the shifted day. Until 2026-10-29 every
-//    surface handed fastingStatus the shifted day, and it read the weekday and
-//    Lent from it: an Old Calendar reader's Wednesday and Friday fast showed
-//    on Tuesday and Thursday, and Lent and Bright Week came 13 days late. A
-//    reader reported it. fastingStatus and currentSeason now take the civil
-//    day and the style and move only their fixed dates themselves, and none
-//    of the functions below may be given a shifted day.
+// 2. A function that reads the weekday or the Paschal cycle handed the shifted
+//    day. Until 2026-10-29 every surface handed fastingStatus the shifted day,
+//    and it read the weekday and Lent from it: an Old Calendar reader's
+//    Wednesday and Friday fast showed on Tuesday and Thursday, and Lent and
+//    Bright Week came 13 days late. A reader reported it. commemorationsOn was
+//    the last, and so it could not know the Sunday after the Nativity (his
+//    note 30). fastingStatus, currentSeason and commemorationsOn take the
+//    civil day and the style and move only their fixed dates themselves, and
+//    none of the functions below may be given a shifted day.
 //
 // This reads source because there is no type that can express "you passed
 // the wrong one of two dates". If it fails, pass the civil day (and the
@@ -37,17 +38,9 @@ const ROOT = process.cwd();
 // neither was lib/prayers/season.ts.
 const SURFACES = ["app", "components", "lib"];
 
-/** Calling the fixed-cycle lookup directly, rather than via useChurchDay. */
-const RAW_COMMEMORATIONS = /\bcommemorationsOn\s*\(/;
-// A CALL, not a mention. This was /\bshiftForStyle\b/, which an unused import
-// satisfies: deleting the shift from a lookup while leaving the symbol in the
-// import block kept this guard green. Found by planting exactly that
-// regression in lib/prayers/season.ts and watching the suite stay green.
-const HAS_SHIFT = /\bshiftForStyle\s*\(/;
-const VIA_HOOK = /\buseChurchDay\b/;
-
 /** Functions that read the Paschal cycle or the weekday: civil day only. */
 const CIVIL_ONLY = [
+  "commemorationsOn",
   "fastingStatus",
   "currentSeason",
   "dayReadings",
@@ -112,23 +105,13 @@ function shiftedCivilCalls(src: string): string[] {
 }
 
 describe("one reckoning per reader", () => {
-  it("every surface that looks up a commemoration applies the shift", () => {
-    const offenders: string[] = [];
-    for (const { rel, src } of sources()) {
-      if (!RAW_COMMEMORATIONS.test(src)) continue;
-      if (VIA_HOOK.test(src) || HAS_SHIFT.test(src)) continue;
-      offenders.push(rel);
-    }
-    expect(
-      offenders,
-      `These call commemorationsOn without shiftForStyle and without ` +
-        `useChurchDay, so an Old (Julian) Calendar reader sees the New ` +
-        `Calendar saints here and their own everywhere else:\n  ` +
-        offenders.join("\n  "),
-    ).toEqual([]);
+  it("the day's commemorations ask for the reader's calendar, with none taken for granted", () => {
+    // A style left optional would show the New Calendar's saints to an Old Calendar reader wherever one was forgotten.
+    const engine = fs.readFileSync(path.join(ROOT, "lib/calendar/orthodox.ts"), "utf8");
+    expect(engine).toContain("export function commemorationsOn(date: Date, style: CalStyle): Commemoration[] {");
   });
 
-  it("no surface hands a Paschal-cycle function the shifted day", () => {
+  it("no surface hands a function that reads the weekday or the Paschal cycle the shifted day", () => {
     const offenders: string[] = [];
     for (const { rel, src } of sources()) {
       for (const call of shiftedCivilCalls(src)) offenders.push(`${rel}: ${call}`);
@@ -153,9 +136,12 @@ describe("one reckoning per reader", () => {
     expect(shiftedCivilCalls("const todayLookup = shiftForStyle(day, style); dayReadings(todayLookup, o);")).toEqual([
       "dayReadings(todayLookup)",
     ]);
+    // And on the shapes the calendar's own calls had until 2026-12-25.
+    expect(shiftedCivilCalls("const lookup = shiftForStyle(d, s); commemorationsOn(lookup, s); fastingStatus(d, s);")).toEqual([
+      "commemorationsOn(lookup)",
+    ]);
+    expect(shiftedCivilCalls("commemorationsOn(shiftForStyle(day, style), style)")).toEqual(["commemorationsOn(shiftForStyle(...))"]);
     // The right shape passes.
-    expect(
-      shiftedCivilCalls("const lookup = shiftForStyle(d, s); commemorationsOn(lookup); fastingStatus(d, s);"),
-    ).toEqual([]);
+    expect(shiftedCivilCalls("const md = monthDay(shiftForStyle(d, s)); commemorationsOn(d, s); fastingStatus(d, s);")).toEqual([]);
   });
 });

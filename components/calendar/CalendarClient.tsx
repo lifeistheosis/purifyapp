@@ -39,7 +39,6 @@ import {
   paschaReckoningFor,
   dayReadings,
   readingsOptionsFor,
-  shiftForStyle,
 } from "@/lib/calendar/orthodox";
 import { useToday } from "@/lib/calendar/useToday";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
@@ -111,10 +110,10 @@ export function CalendarClient() {
       (day.getUTCFullYear() === year && day.getUTCMonth() === month
         ? day
         : new Date(Date.UTC(year, month, 1, 12)));
-    // The commemorations use the style-shifted date; the readings and the
-    // fast take the civil day, as useChurchDay does (the readings follow the
-    // Paschal cycle, which both calendars keep on the same day, and the fast
-    // moves only its fixed dates itself). The official calendar's list
+    // All three take the civil day, as useChurchDay hands it to them: the
+    // readings follow the Paschal cycle, which both calendars keep on the
+    // same day, and the commemorations and the fast each move only their
+    // fixed dates themselves. The official calendar's list
     // answers a New Calendar reader (1.6); an Old Calendar reader is not
     // handed it (readingsOptionsFor), and which readings they should be shown
     // is still an editorial question.
@@ -126,7 +125,7 @@ export function CalendarClient() {
       year,
       month,
       selectedDay,
-      selectedCommemorations: commemorationsOn(shiftForStyle(selectedDay, style)),
+      selectedCommemorations: commemorationsOn(selectedDay, style),
       selectedFast: fastingStatus(selectedDay, style, reckoning),
       pascha: paschaInfo(day, reckoning),
       grid: monthGrid(year, month, day, style, reckoning),

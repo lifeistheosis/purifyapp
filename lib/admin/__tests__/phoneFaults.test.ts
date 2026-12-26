@@ -31,6 +31,12 @@ describe("the admin's four phone faults", () => {
     expect(rule.slice(0, rule.indexOf("}"))).toMatch(/min-height: 44px;\s*min-width: 44px;/);
   });
 
+  it("a page's views keep their own width in the row that slides, so no name runs into the next (Traffic's seven)", () => {
+    const css = read("app/admin/admin-theme.css");
+    expect(css).toMatch(/\.adm-seg-scroll \.adm-seg \{\s*max-width: none;/);
+    expect(css).toMatch(/\.adm-seg-scroll \.adm-seg-btn \{\s*flex: none;/);
+  });
+
   it("More's You card: Refresh and Settings 44px under a thumb, the sync line from the start", () => {
     expect(read("components/admin/Freshness.tsx")).toMatch(/pointer-coarse:min-h-11/);
     const shell = read("components/admin/AdminShell.tsx");

@@ -13,7 +13,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { commemorationsOn, dayReadings, readingsOptionsFor, shiftForStyle, type CalStyle, type Commemoration, type ReadingRef } from "@/lib/calendar/orthodox";
+import { commemorationsOn, dayReadings, readingsOptionsFor, type CalStyle, type Commemoration, type ReadingRef } from "@/lib/calendar/orthodox";
 
 import { DAY_EYEBROW, DAY_ROW_PX, DAY_SLOTS, READING_KIND_LABEL, calendarDayHref, dayRows, feastsFirst, saintHref, type DayHour, type TheDay } from "../day";
 import { DOORS, type DoorId } from "../places";
@@ -131,12 +131,12 @@ describe("what each place shows of the day", () => {
 });
 
 describe("every day of two years, in both reckonings", () => {
-  // The calls lib/calendar/useChurchDay.ts makes: the readings on the civil
-  // day, the commemorations on the day the reader's calendar keeps.
+  // The calls lib/calendar/useChurchDay.ts makes: the readings and the
+  // commemorations each take the civil day and the reader's calendar.
   const churchDay = (today: Date, style: CalStyle): TheDay => ({
     today,
     readings: dayReadings(today, readingsOptionsFor(style)).readings,
-    commemorations: commemorationsOn(shiftForStyle(today, style)),
+    commemorations: commemorationsOn(today, style),
     hour: THIRD,
     events: [],
   });

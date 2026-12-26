@@ -498,7 +498,7 @@
   "calendar.fast.fastFree": "Sans jeûne",
   "calendar.fast.none": "Sans jeûne",
   "calendar.fast.twelveDays.label": "Sans jeûne",
-  "calendar.fast.twelveDays.rule": "Les douze jours de Noël. Pas de jeûne jusqu'à la veille de la Théophanie (4 janvier).",
+  "calendar.fast.twelveDays.rule": "Les douze jours de Noël, jusqu'à la veille de la Théophanie.",
   "calendar.fast.brightWeek.label": "Semaine Radieuse, sans jeûne",
   "calendar.fast.brightWeek.rule": "La semaine de la Résurrection. Pas de jeûne, même le mercredi et le vendredi.",
   "calendar.fast.trinityWeek.label": "Semaine de la Trinité, sans jeûne",

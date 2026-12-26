@@ -24,14 +24,14 @@ describe("the mark before a repose", () => {
   });
 
   it("gives Pelagia of Tarsus her dagger on May 4", () => {
-    const pelagia = commemorationsOn(new Date(Date.UTC(2027, 4, 4, 12))).find((c) => /Pelagia of Tarsus/.test(c.name));
+    const pelagia = commemorationsOn(new Date(Date.UTC(2027, 4, 4, 12)), "new").find((c) => /Pelagia of Tarsus/.test(c.name));
     expect(pelagia?.note).toBe("† ca. 290");
   });
 
   it("leaves no repose plus on any day of the year", () => {
     // 2028 is a leap year, so February 29 is read too.
     for (let t = Date.UTC(2028, 0, 1, 12); t < Date.UTC(2029, 0, 1, 12); t += 86_400_000) {
-      for (const c of commemorationsOn(new Date(t))) {
+      for (const c of commemorationsOn(new Date(t), "new")) {
         expect(c.note ?? "", c.name).not.toMatch(/(^|\s|\()\+/);
       }
     }

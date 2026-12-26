@@ -506,7 +506,7 @@
   "calendar.fast.fastFree": "Без поста",
   "calendar.fast.none": "Без поста",
   "calendar.fast.twelveDays.label": "Сплошная седмица",
-  "calendar.fast.twelveDays.rule": "Святки. Поста нет до навечерия Богоявления (4 января).",
+  "calendar.fast.twelveDays.rule": "Святки, до навечерия Богоявления.",
   "calendar.fast.brightWeek.label": "Светлая седмица, поста нет",
   "calendar.fast.brightWeek.rule": "Седмица Воскресения Христова. Поста нет даже в среду и пятницу.",
   "calendar.fast.trinityWeek.label": "Троицкая седмица, поста нет",

@@ -498,7 +498,7 @@
   "calendar.fast.fastFree": "უმარხვო",
   "calendar.fast.none": "მარხვა არ არის",
   "calendar.fast.twelveDays.label": "უმარხვო",
-  "calendar.fast.twelveDays.rule": "შობის თორმეტი დღე. მარხვა არ არის ნათლისღების წინა დღემდე (4 იანვარი).",
+  "calendar.fast.twelveDays.rule": "შობის თორმეტი დღე, ნათლისღების წინა დღემდე.",
   "calendar.fast.brightWeek.label": "ბრწყინვალე შვიდეული, უმარხვო",
   "calendar.fast.brightWeek.rule": "აღდგომის შვიდეული. მარხვა არ არის ოთხშაბათსა და პარასკევსაც კი.",
   "calendar.fast.trinityWeek.label": "სამების შვიდეული, უმარხვო",

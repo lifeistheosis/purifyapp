@@ -67,6 +67,20 @@ function drawWell(ctx: CanvasRenderingContext2D): void {
   ctx.imageSmoothingQuality = "high";
 }
 
+/** Letters of the scripts written right to left: Hebrew, Arabic, Syriac and their kin, and their joined forms. */
+const RIGHT_TO_LEFT = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
+
+/**
+ * The way words run on the canvas: as their own first letter does, whatever
+ * the page's language (what `dir="auto"` does for a page). A canvas takes the
+ * page's direction unless it is told, so under Arabic and Urdu a verse in
+ * English was drawn, saved and sent with its full stop at the front of its
+ * last line, and an Arabic Bible's verse the other way under English.
+ */
+export function wordsRun(text: string): "ltr" | "rtl" {
+  return RIGHT_TO_LEFT.test(/\p{L}/u.exec(text)?.[0] ?? "") ? "rtl" : "ltr";
+}
+
 /** The two families the picture is set in, as this page's own stacks. */
 export type Faces = { serif: string; sans: string };
 
@@ -262,6 +276,7 @@ function strokeCross(ctx: CanvasRenderingContext2D, left: number, top: number, h
  * join (Arabic) would come apart that way, so it is set whole.
  */
 function spacedLine(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, tracking: number, align: Align): void {
+  ctx.direction = wordsRun(text);
   if (!tracking || /[؀-ۿݐ-ݿ]/.test(text)) {
     ctx.textAlign = align === "left" ? "left" : "center";
     ctx.fillText(text, x, y);
@@ -311,6 +326,7 @@ export function paintPicture(ctx: CanvasRenderingContext2D, plan: PicturePlan, f
   ctx.font = `${face.weight} ${plan.words.size}px ${face.face === "serif" ? faces.serif : faces.sans}`;
   ctx.textAlign = plan.align === "left" ? "left" : "center";
   const { lines, lineHeight, size, top } = plan.words;
+  ctx.direction = wordsRun(lines.join(" "));
   lines.forEach((line, i) => ctx.fillText(line, plan.x, top + i * lineHeight + lineHeight / 2 + size * 0.35));
 
   // A short rule, then the reference in spaced capitals, then its note.
@@ -331,6 +347,7 @@ export function paintPicture(ctx: CanvasRenderingContext2D, plan: PicturePlan, f
     ctx.globalAlpha = 0.55;
     ctx.font = `500 ${note.size}px ${faces.sans}`;
     ctx.textAlign = plan.align === "left" ? "left" : "center";
+    ctx.direction = wordsRun(note.lines.join(" "));
     note.lines.forEach((line, i) => ctx.fillText(line, plan.x, note.baseline + i * note.lineHeight));
   }
 
@@ -1035,6 +1052,7 @@ function cssFont(font: QuoteFont, faces: Faces): string {
 /** A run of type from its left edge: letter by letter when it is spaced. */
 function setRun(ctx: CanvasRenderingContext2D, run: QuoteRun): void {
   ctx.textAlign = "left";
+  ctx.direction = wordsRun(run.text);
   if (!run.track) {
     ctx.fillText(run.text, run.x, run.y);
     return;
@@ -1232,6 +1250,7 @@ function paintSeal(ctx: CanvasRenderingContext2D, env: PaintEnv, plan: QuotePlan
   ctx.font = fontAt(size);
   ctx.fillStyle = ink(0.84);
   ctx.textAlign = "left";
+  ctx.direction = wordsRun(chars.join(""));
   let a = -Math.PI / 2 + spread.span / 2 + spread.track / 2 / spread.rad;
   for (const ch of chars) {
     const w = ctx.measureText(ch).width;

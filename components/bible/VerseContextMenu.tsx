@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Check } from "@/components/ui/icons/Check";
 import { cn } from "@/lib/cn";
+import { textDir } from "@/lib/i18n/textDir";
 
 /**
  * Right-click context menu for a verse. Used by VerseRow.
@@ -43,7 +44,7 @@ export function VerseContextMenu({
  y: number;
  onClose: () => void;
 }) {
-  const { t } = useTranslate();
+  const { t, locale } = useTranslate();
  const ref = useRef<HTMLDivElement>(null);
 
  useEffect(() => {
@@ -103,6 +104,9 @@ export function VerseContextMenu({
  <div
  ref={ref}
  role="menu"
+ // Drawn beside the words it is about, whose language and direction are their own: the menu is the reader's.
+ lang={locale}
+ dir={textDir(locale)}
  tabIndex={-1}
  aria-label={t("bible.verseActions")}
  className="fixed z-50 rounded-md border border-paper/15 bg-night-soft shadow-pop py-1 backdrop-blur-sm"

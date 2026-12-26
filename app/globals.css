@@ -8699,6 +8699,17 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
 .hit-44.hit-44-trail::after {
  inset-inline-start: -0.375rem;
 }
+/* A verse's number says its name in the reader's language, and so the
+   reader's direction, which may not be the way the words beside it run: the
+   English under Arabic, an Arabic Bible under English. The mark names the
+   words' own (-ltr, -rtl) and the square goes by that. Until 2026-12-25 it
+   went by the reader's, and in Arabic lay over a verse's first words. */
+.hit-44.hit-44-ltr::after {
+ direction: ltr;
+}
+.hit-44.hit-44-rtl::after {
+ direction: rtl;
+}
 
 /* A generic content entrance: a gentle fade + rise, matching the hero/
    onboarding cascades. Opt a list into a stagger by setting

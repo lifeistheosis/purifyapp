@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FIRST_SAINT_SIZES, ROW_PICTURE_SIZES, dayPictures, isoShift } from "@/components/calendar/dayPictures";
-import { commemorationsOn, shiftForStyle } from "@/lib/calendar/orthodox";
+import { commemorationsOn } from "@/lib/calendar/orthodox";
 
 /**
  * Switching days on the computer's calendar (his word, 2026-12-17: "on the site can we optimize the switching
@@ -77,7 +77,7 @@ describe("the website asks for a day's pictures ahead", () => {
   it("a day's pictures are its saints' icons in their order, the first at its larger size, then its readings' writers", () => {
     const iso = "2026-12-15";
     const pics = dayPictures(iso, "new");
-    const saints = commemorationsOn(shiftForStyle(new Date(Date.UTC(2026, 11, 15, 12)), "new"));
+    const saints = commemorationsOn(new Date(Date.UTC(2026, 11, 15, 12)), "new");
     const withIcons = saints.filter((c) => c.saint?.iconUrl);
     expect(withIcons.length).toBeGreaterThan(0);
     expect(pics.slice(0, withIcons.length).map((p) => p.src)).toEqual(withIcons.map((c) => c.saint!.iconUrl));

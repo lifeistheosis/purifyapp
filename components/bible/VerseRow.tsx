@@ -841,6 +841,8 @@ export function VerseRow({
  className={cn(
  "lg:hidden native-md-inline-flex group/cmt inline-flex items-baseline text-comment active:text-comment-hover transition-colors",
  TAP_TARGET,
+ // Its name is the reader's, its line is the English's: the square goes by the line.
+ "hit-44-ltr",
  )}
  lang={locale}
  dir={textDir(locale)}
@@ -1263,11 +1265,15 @@ export function VerseRow({
    is a finger's. One action for them, out of sight, a small pill under
    the verse when a keyboard lands on it (app/globals.css, .verse-door).
    On every screen from 2.0: a computer's hover tools, which took the
-   keyboard until then, are gone, and its click opens the same window. */}
+   keyboard until then, are gone, and its click opens the same window.
+   In the reader's own words, so it runs as they do: the block round the
+   verses is the English's (ChapterReader.tsx). */}
  <button
  type="button"
  data-verse-door=""
  className="verse-door"
+ lang={locale}
+ dir={textDir(locale)}
  onClick={() => setShowTools(true)}
  data-mock-allow="target"
  data-mock-why="out of sight until a keyboard lands on it, then a pill 44px tall"

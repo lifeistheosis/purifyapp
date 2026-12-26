@@ -498,7 +498,7 @@
   "calendar.fast.fastFree": "Без пост",
   "calendar.fast.none": "Без пост",
   "calendar.fast.twelveDays.label": "Без пост",
-  "calendar.fast.twelveDays.rule": "Дванадесетте дни на Рождество. Няма пост до навечерието на Богоявление (4 януари).",
+  "calendar.fast.twelveDays.rule": "Дванадесетте дни на Рождество, до навечерието на Богоявление.",
   "calendar.fast.brightWeek.label": "Светла седмица, без пост",
   "calendar.fast.brightWeek.rule": "Седмицата на Възкресението. Няма пост дори в сряда и петък.",
   "calendar.fast.trinityWeek.label": "Седмица след Петдесетница, без пост",

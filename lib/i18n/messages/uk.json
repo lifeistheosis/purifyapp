@@ -506,7 +506,7 @@
   "calendar.fast.fastFree": "Без посту",
   "calendar.fast.none": "Без посту",
   "calendar.fast.twelveDays.label": "Суцільний тиждень",
-  "calendar.fast.twelveDays.rule": "Святки. Посту немає до навечір'я Богоявлення (4 січня).",
+  "calendar.fast.twelveDays.rule": "Святки, до навечір'я Богоявлення.",
   "calendar.fast.brightWeek.label": "Світлий тиждень, посту немає",
   "calendar.fast.brightWeek.rule": "Тиждень Воскресіння Христового. Посту немає навіть у середу та п'ятницю.",
   "calendar.fast.trinityWeek.label": "Троїцький тиждень, посту немає",

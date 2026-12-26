@@ -498,7 +498,7 @@
   "calendar.fast.fastFree": "Oruçsuz",
   "calendar.fast.none": "Oruç yok",
   "calendar.fast.twelveDays.label": "Oruçsuz",
-  "calendar.fast.twelveDays.rule": "Noel'in On İki Günü. Epifani arifesine kadar (4 Ocak) oruç yok.",
+  "calendar.fast.twelveDays.rule": "Noel'in On İki Günü, Epifani arifesine kadar.",
   "calendar.fast.brightWeek.label": "Aydınlık Hafta, oruçsuz",
   "calendar.fast.brightWeek.rule": "Diriliş haftası. Çarşamba ve cuma bile oruç yok.",
   "calendar.fast.trinityWeek.label": "Üçleme Haftası, oruçsuz",

@@ -4,7 +4,6 @@ import { buildDayTable } from "../dayTable";
 import {
   commemorationsOn,
   fastingStatus,
-  shiftForStyle,
 } from "@/lib/calendar/orthodox";
 
 /**
@@ -25,8 +24,7 @@ const at = (k: string) => new Date(`${k}T12:00:00Z`);
 
 /** The app's own answer for a civil day, in one reckoning. */
 function appAnswer(civilKey: string, style: "new" | "old") {
-  const lookup = shiftForStyle(at(civilKey), style);
-  const c = commemorationsOn(lookup);
+  const c = commemorationsOn(at(civilKey), style);
   return {
     headline: c.find((x) => x.kind === "feast") ?? c[0],
     fast: fastingStatus(at(civilKey), style),
@@ -59,8 +57,7 @@ describe("buildDayTable", () => {
   it("AGREES WITH THE APP in both reckonings, across a year", () => {
     /**
      * useChurchDay picks the feast if the day has one, else the first
-     * commemoration, having first shifted the lookup date for the reader's
-     * calendar style. The widget must not disagree with the screen beside it.
+     * commemoration, on the day the reader's calendar keeps. The widget must not disagree with the screen beside it.
      */
     const t = buildDayTable(START, 366);
     const off: string[] = [];
@@ -82,8 +79,7 @@ describe("buildDayTable", () => {
     const t = buildDayTable(START, 366);
     let feastDays = 0;
     for (const [k, e] of Object.entries(t.days)) {
-      const lookup = shiftForStyle(at(k), "new");
-      const feast = commemorationsOn(lookup).find((x) => x.kind === "feast");
+      const feast = commemorationsOn(at(k), "new").find((x) => x.kind === "feast");
       if (!feast) continue;
       feastDays++;
       expect(e.new.saint, `${k} should lead with its feast`).toBe(feast.name);
