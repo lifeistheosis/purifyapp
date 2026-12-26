@@ -1,0 +1,98 @@
+{
+ "february": {
+  "say": "What is left in the company's bank after every cost, by the last day of February.",
+  "from": "2026-11-28",
+  "ways": [
+   {
+    "t": "Founding membership",
+    "say": "Plus for life, for the first twenty. Built, and closed until you open it.",
+    "state": "Your word",
+    "his": true,
+    "who": "overseer"
+   },
+   {
+    "t": "Readers who keep Plus",
+    "say": "The free week ends January 1. Its button and letter are drawn.",
+    "ask": "keep-plus",
+    "state": "Being built",
+    "who": "updates"
+   },
+   {
+    "t": "A year of Plus, as a gift",
+    "say": "On the website now. It can arrive on January 7.",
+    "state": "On sale",
+    "who": "admin"
+   },
+   {
+    "t": "The shop",
+    "say": "Its front page again, with the first pieces and their prices in sight.",
+    "state": "Being drawn",
+    "who": "shop"
+   },
+   {
+    "t": "Why members leave",
+    "say": "First find out, then mend it.",
+    "state": "Later",
+    "who": "admin"
+   }
+  ],
+  "daysSay": "A sale counts once its money is in the bank, so each store has its own last day.",
+  "days": [
+   {
+    "day": "2026-11-28",
+    "t": "You set the goal"
+   },
+   {
+    "day": "2026-12-26",
+    "t": "The App Store's last sales in time"
+   },
+   {
+    "day": "2027-01-07",
+    "t": "Old Calendar Christmas, the next day for gifts"
+   },
+   {
+    "day": "2027-01-31",
+    "t": "Google Play's last sales in time"
+   },
+   {
+    "day": "2027-02-24",
+    "t": "The website's last sales in time"
+   },
+   {
+    "day": "2027-02-28",
+    "t": "The last day"
+   }
+  ],
+  "far": "Told to you in the chat alone, because it is money."
+ },
+ "v25": {
+  "parts": [
+   {
+    "t": "Listen",
+    "say": "The Bible, the saints and the councils read aloud, and ten minutes a day."
+   },
+   {
+    "t": "The Reading Room",
+    "say": "One reading screen, and words that open a card."
+   },
+   {
+    "t": "Pray Together",
+    "say": "Prayer campaigns made new, and the nine o'clock prayer."
+   },
+   {
+    "t": "The New Look",
+    "say": "Every section redrawn, and a front page that opens on the day."
+   }
+  ],
+  "say": "Told in four parts. The website takes each as it is done, and the apps get them together.",
+  "also": {
+   "t": "With 2.1, in all",
+   "rows": [
+    "50 saints",
+    "10 chants",
+    "10 history stories",
+    "10 prayers"
+   ]
+  }
+ }
+}
