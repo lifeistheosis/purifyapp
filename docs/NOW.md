@@ -26,7 +26,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit (11% on December 26) must last until January 1: each section finishes the job in hand and rests, and the Overseer starts the next ones. **Until 2.1's final build is cut on December 29, only Updates, Theology, the words of 2.1's day and the app's words in every language put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
+Cards: `docs/roles/`. The week's limit (14% on December 26, 01:18 UTC) must last until January 1: each section finishes the job in hand and rests, and the Overseer starts the next ones. **Until 2.1's final build is cut on December 29, only Updates, Theology, the words of 2.1's day and the app's words in every language put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
 
 What waits on him stands on his page; the last column is the rest.
 
@@ -40,7 +40,7 @@ What waits on him stands on his page; the last column is the rest.
 | Shop | The front page drawn again: no glow, one scale of spaces (session_01VuYTwZwHWCN8nUVkhzb5bB) | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
 | Admin | Rests. Next: the gift's email and why members leave | The leaderboard's SQL |
-| Suggestions | Three other designs of the website's front page (session_01VuYTwbUaxF5MyAQwHDcF7e). Next: notes 54, 21 and 32 | |
+| Suggestions | Four designs of the website's front page wait for his letter (session_01VuYTwbUaxF5MyAQwHDcF7e). Next: notes 54, 21 and 32 | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, to be asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`, "Waiting on him".

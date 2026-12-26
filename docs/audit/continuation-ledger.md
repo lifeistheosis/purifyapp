@@ -3281,7 +3281,7 @@ and Discord.
 ## Addendum, 2026-10-06: an unsubscribe button on every email, and release news for every account
 
 The owner, across one exchange. On hearing that the release email would
-reach two readers: "only 2 people turned on emails? how? we sent out 2,000?"
+reach two readers: "only 2 people turned on emails? how? we sent out [the count]?"
 (those were the terms notice, an account notice, which had gone to every
 account). On hearing that the privacy page made release news an
 optional list: "but that's just updates to the application?". And then:
