@@ -1,6 +1,6 @@
 # 15. The website's front page: four designs of the same day
 
-**Waits on his letter**, one for a computer and one for a phone. Drawn 2026-12-26 on the website's own code at `3f2fc625`. The change is `held.patch`, and none of it is on the branch as app code. Built after December 29.
+**Of the four on a phone he said "not any of these"** (2026-12-26, 02:39 UTC, on his page), and nothing yet of the computer's. No fifth is drawn before he has said what it should feel like: he is asked for a site or an app whose look he loves. Drawn 2026-12-26 on the website's own code at `3f2fc625`. The change is `held.patch`, and none of it is on the branch as app code. Built after December 29.
 
 What he said, and what each design answers:
 

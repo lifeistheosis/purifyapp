@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 02:40 · Ven, on his page · A chapter's end and the prayer rope's, drawn again: yes. The rope's and a rule's end go into 2.1 (to Updates), the chapter's after the 29th. The share button of a saint's page in the top bar: yes, with the ten saints, after 2.1. The website's front page on a phone, four designs: "not any of these". He is asked for a site or an app whose look he loves before a fifth is drawn.
 - 02:33 · Commentaries · The Reading Room drawn for his yes, three asks on his page: one reader for every book, the room, and a book's end with his questions (`docs/plans/reading-room/README.md`). Looked at by the Overseer: yes recommended to all three. For 2.3.
 - 02:38 · Overseer · The small website push, put together again (`c61cebdff`): it builds, types and lint are clean, 18,204 unit tests pass and one fails for want of a file the Android build makes, the push guard's own checks pass in a rehearsal, and the website still serves both apps. The reload is being walked again.
 - 02:24 · Updates · On the branch: with no signal the page is not lost, and "once" is once where the tab keeps nothing (4b64a1b58), each with a test that fails on the old code, and the website's patch written again with the same.

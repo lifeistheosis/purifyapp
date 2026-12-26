@@ -1,6 +1,6 @@
 # The share button of a saint's page
 
-**Drawn for his yes, 2026-12-26. Built as `held.patch`, and not in the app.** It lands after 2.1's final build. It does not need the ten saints, nor they it.
+**His yes on 2026-12-26, 02:40 UTC, on his page. Built as `held.patch`, and not in the app.** It lands after 2.1's final build. It does not need the ten saints, nor they it.
 
 His words, on his page, 2026-12-26: "yes but also the share button doesn't really fit maybe we can add that somewhere else (somewhere in the top or the hamburger?)"
 

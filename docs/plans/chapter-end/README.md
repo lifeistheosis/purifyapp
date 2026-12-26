@@ -1,6 +1,6 @@
 # The end of a chapter, and the finish every end wears
 
-**Where it stands:** drawn again on 2026-12-26 at his word, waiting for his yes. One yes covers three ends: a chapter's, the prayer rope's, and a rule's (morning and evening prayers). The last two can still go into 2.1, if he says it by December 28: `finish-2.1.patch` is ready for Updates. The chapter's is built after December 29.
+**Where it stands:** drawn again on 2026-12-26 at his word, and he said yes that night (02:37 UTC, on his page). It covers three ends: a chapter's, the prayer rope's, and a rule's (morning and evening prayers). The last two go into 2.1 now: `finish-2.1.patch`, with Updates. The chapter's is built after December 29.
 
 **His words,** on his page, of the first drawing: "i dont like that glow/highlight design as previously mentioned. lets use a better design direction for that. but the john 2 should look more minimal." His first wording added: "but yes it looks nice in regards to everything else". So the order, the name and "Chapter read" stay; the light behind the cross and the box round John 2 go. The first drawing is kept: `kept/2026-12-25-lit-cross.jpg`.
 
