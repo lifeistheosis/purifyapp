@@ -39,6 +39,16 @@ In 2.1 since 2026-12-25. The website gets it on the next push to `main`, the app
 
 The new tests in `lib/errors/__tests__/`, `rootMargin.test.ts` and `observerMargins.test.ts` fail on the old code. The one for finding 1 also fails on the saved patch.
 
+## The wall alone, for the small website push of December 26
+
+`wall-for-main.patch` is finding 1's mend and nothing else, made on main `c7999b53c`: `app/error.tsx` as it stands on this branch, the forty lines of `lib/errors/staleReload.ts` it needs, and their tests. The push of 2.1 changes every part of the site, so with this live first, a page open that day loads itself again instead of showing the wall.
+
+- **On main as it is:** the walk below shows the wall and no reload, and the drawing test fails at "the second".
+- **On main plus the patch,** built the same way: a tap on a part that is gone loads the page again, once, and it comes back whole; gone again within the minute, the wall, reported once, and no loop. Eight pages read well down stand. Every test in `lib/errors` and `lib/ui` passes, the website builds, lint is clean.
+- **Left for 2.1:** a part that a finger's touch fetches ahead of the tap is still told to the errors list, though the page mends itself.
+- **To check it:** `git apply` it on main, build the website, start it on port 3100, then `node scripts/reader-errors-walk.mjs http://localhost:3100 --only stale,healthy` from this branch.
+- **When main comes back into this branch,** take this branch's own `staleReload.ts` and its two test files: they hold the same and more. `app/error.tsx` is the same file on both.
+
 ## To know
 
 - React's error #130 on Numbers 1 was never reproduced. `exported()` is its likely mend: it was seen on the website alone, never in the apps, which carry one build each.

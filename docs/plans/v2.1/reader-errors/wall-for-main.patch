@@ -1,0 +1,296 @@
+diff --git a/app/error.tsx b/app/error.tsx
+index 69d296bc..c92c880f 100644
+--- a/app/error.tsx
++++ b/app/error.tsx
+@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
+ import Link from "next/link";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { reportError } from "@/lib/errors/report";
+-import { isStaleBuildError, mayReload, reloadKey } from "@/lib/errors/staleBuild";
++import { LEAVING_MS, reloadForStalePart, reloadMends } from "@/lib/errors/staleReload";
+ 
+ export default function GlobalError({
+   error,
+@@ -19,31 +19,23 @@ export default function GlobalError({
+   const { t } = useTranslate();
+   // A part of the website's code that is no longer there, after a silent drop
+   // (lib/errors/staleBuild.ts): the page is loaded again at once, once, and
+-  // the wall is not shown. Decided on the first draw, so the wall never flashes.
+-  const [reloading] = useState(() => {
+-    if (typeof window === "undefined" || !isStaleBuildError(error)) return false;
+-    const key = reloadKey(window.location.pathname);
+-    let last: number | null = null;
+-    try {
+-      const kept = window.sessionStorage.getItem(key);
+-      last = kept === null ? null : Number(kept);
+-    } catch {
+-      /* storage refused: reload, and hold back by nothing */
+-    }
+-    if (!mayReload(Date.now(), last)) return false;
+-    try {
+-      window.sessionStorage.setItem(key, String(Date.now()));
+-    } catch {
+-      /* storage refused */
+-    }
+-    return true;
+-  });
++  // the wall is not shown. Asked on the first draw, so the wall never flashes,
++  // and only asked: React may draw this more than once before it stands, so
++  // the page is loaded again below, by the screen that does
++  // (lib/errors/staleReload.ts).
++  const [reloading, setReloading] = useState(() => reloadMends(error));
+   useEffect(() => {
+-    if (reloading) window.location.reload();
++    if (!reloading) return;
++    reloadForStalePart();
++    // Still here after that, the new page has not come: say so, with the ways on.
++    const late = window.setTimeout(() => setReloading(false), LEAVING_MS);
++    return () => window.clearTimeout(late);
+   }, [reloading]);
+ 
+   useEffect(() => {
+-    // The errors list (admin A10): the screen that failed, once.
++    // The errors list (admin A10): the screen that failed, once. Not a stale
++    // part being mended by the reload: only one that the reload did not mend.
++    if (reloading) return;
+     reportError({ source: "screen", message: error });
+     if (process.env.NODE_ENV === "development") {
+       // Surface in dev so the developer can see what blew up without
+@@ -51,7 +43,7 @@ export default function GlobalError({
+ 
+       console.error("[error.tsx]", error);
+     }
+-  }, [error]);
++  }, [error, reloading]);
+ 
+   if (reloading) return <main className="min-h-screen bg-night" aria-busy="true" />;
+   return (
+diff --git a/lib/errors/__tests__/staleBuild.test.ts b/lib/errors/__tests__/staleBuild.test.ts
+index c1d8d9ad..f7046920 100644
+--- a/lib/errors/__tests__/staleBuild.test.ts
++++ b/lib/errors/__tests__/staleBuild.test.ts
+@@ -36,8 +36,8 @@ describe("a part of the website's code that did not come", () => {
+ 
+   it("loads the page again from the error screen, and shows the wall only otherwise", () => {
+     const screen = read("app/error.tsx");
+-    expect(screen).toContain("isStaleBuildError(error)");
+-    expect(screen).toContain("window.location.reload()");
++    expect(screen).toContain("reloadMends(error)");
++    expect(screen).toContain("reloadForStalePart();");
+     expect(screen).toMatch(/if \(reloading\) return <main className="min-h-screen bg-night" aria-busy="true" \/>;/);
+   });
+ 
+diff --git a/lib/errors/__tests__/staleReload.test.ts b/lib/errors/__tests__/staleReload.test.ts
+new file mode 100644
+index 00000000..6383d35e
+--- /dev/null
++++ b/lib/errors/__tests__/staleReload.test.ts
+@@ -0,0 +1,125 @@
++// When a page is loaded again for a part of the website's code that did not
++// come (lib/errors/staleReload.ts). What a reader would notice if this broke:
++// "We hit a wall." where the page would have come back whole, or a page that
++// loads itself without end.
++
++import fs from "node:fs";
++import path from "node:path";
++
++import { createElement } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { afterEach, describe, expect, it, vi } from "vitest";
++
++vi.mock("@/components/i18n/MessagesProvider", () => ({ useTranslate: () => ({ t: (k: string) => k }) }));
++vi.mock("next/link", () => ({ default: ({ children }: { children: unknown }) => children }));
++
++import ErrorScreen from "@/app/error";
++import { RELOAD_WINDOW_MS } from "@/lib/errors/staleBuild";
++import { __resetStaleReload, LEAVING_MS, reloadForStalePart, reloadMends } from "@/lib/errors/staleReload";
++
++const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
++
++type Page = {
++  /** Where the tab keeps things: as it should, full, or refused. */
++  store?: "whole" | "full" | "refused";
++  /** What brought the page. */
++  broughtBy?: "navigate" | "reload";
++};
++
++const kept = new Map<string, string>();
++const reload = vi.fn();
++
++/** A page: what the tab keeps, and what brought it. */
++function page({ store = "whole", broughtBy = "navigate" }: Page = {}) {
++  __resetStaleReload();
++  kept.clear();
++  reload.mockClear();
++  const sessionStorage = {
++    getItem: (k: string) => kept.get(k) ?? null,
++    removeItem: (k: string) => void kept.delete(k),
++    setItem: (k: string, v: string) => {
++      if (store === "full") throw new DOMException("full", "QuotaExceededError");
++      kept.set(k, v);
++    },
++  };
++  vi.stubGlobal("window", {
++    location: { pathname: "/saints", reload },
++    performance: { getEntriesByType: () => [{ type: broughtBy }] },
++    get sessionStorage() {
++      if (store === "refused") throw new DOMException("refused", "SecurityError");
++      return sessionStorage;
++    },
++  });
++}
++
++afterEach(() => {
++  vi.useRealTimers();
++  vi.unstubAllGlobals();
++});
++
++const gone = () => Object.assign(new Error("Failed to load chunk /_next/static/chunks/0ab1.js from module 4821"), { name: "ChunkLoadError" });
++
++describe("the error screen, which React may draw and throw away before one stands", () => {
++  const drawn = (error: Error) => renderToStaticMarkup(createElement(ErrorScreen, { error, reset: () => {} }));
++
++  it("is the night while the page is loaded again, however often it is drawn, and never the wall", () => {
++    // Walked on a built website, 2026-12-25: the first drawing wrote down that the page was being loaded again, so the
++    // second, the one that stood, was told it just had been, and showed the wall with no reload at all.
++    page();
++    for (const drawing of ["the first", "the second", "the third"]) {
++      const html = drawn(gone());
++      expect(html, drawing).toContain('aria-busy="true"');
++      expect(html, drawing).not.toContain("error.h1");
++    }
++    expect(kept.size, "a drawing keeps nothing").toBe(0);
++    expect(reload).not.toHaveBeenCalled();
++  });
++
++  it("is the wall for a fault of our own, and for a part that did not come after the page was loaded again for it", () => {
++    page();
++    expect(drawn(new TypeError("Cannot read properties of undefined (reading 'map')"))).toContain("error.h1");
++    kept.set("purify:stale-reload:/saints", String(Date.now() - 2_000));
++    expect(drawn(gone())).toContain("error.h1");
++  });
++
++  it("loads the page again once it stands, and says so if no page has come", () => {
++    const screen = read("app/error.tsx");
++    expect(screen).toContain("useState(() => reloadMends(error))");
++    expect(screen).toMatch(/useEffect\(\(\) => \{\s*if \(!reloading\) return;\s*reloadForStalePart\(\);[\s\S]{0,140}setTimeout\(\(\) => setReloading\(false\), LEAVING_MS\);/);
++  });
++});
++
++describe("loading the page again", () => {
++  it("is done once, and whatever else fails on the way out goes with the page", () => {
++    vi.useFakeTimers({ now: 1_000_000, toFake: ["Date"] });
++    page();
++    reloadForStalePart();
++    reloadForStalePart();
++    expect(reload).toHaveBeenCalledTimes(1);
++    expect(reloadMends(gone())).toBe(true);
++  });
++
++  it("is held back for a minute after, so nothing loads without end", () => {
++    vi.useFakeTimers({ now: 1_000_000, toFake: ["Date"] });
++    page();
++    reloadForStalePart();
++    vi.setSystemTime(1_000_000 + LEAVING_MS + 1);
++    expect(reloadMends(gone())).toBe(false);
++    // The page that came: another module, the same tab.
++    __resetStaleReload();
++    expect(reloadMends(gone())).toBe(false);
++    vi.setSystemTime(1_000_000 + RELOAD_WINDOW_MS + 1);
++    expect(reloadMends(gone())).toBe(true);
++  });
++
++  it("happens once where the tab can keep nothing, by asking what brought the page", () => {
++    for (const store of ["full", "refused"] as const) {
++      page({ store });
++      expect(reloadMends(gone()), store).toBe(true);
++      expect(() => reloadForStalePart(), store).not.toThrow();
++      expect(reload, store).toHaveBeenCalledTimes(1);
++      page({ store, broughtBy: "reload" });
++      expect(reloadMends(gone()), store).toBe(false);
++    }
++  });
++});
+diff --git a/lib/errors/staleReload.ts b/lib/errors/staleReload.ts
+new file mode 100644
+index 00000000..cb6ef299
+--- /dev/null
++++ b/lib/errors/staleReload.ts
+@@ -0,0 +1,77 @@
++// The window side of lib/errors/staleBuild.ts: load the page again for a part
++// of the website's code that did not come, once a minute at most for the same
++// page. Used by the error screen (app/error.tsx).
++//
++// ASKING AND DOING ARE TWO THINGS. React may draw an error screen, throw that
++// drawing away and draw it again before one stands. Until now the drawing that
++// asked also wrote down that the page was being loaded again, so the one that
++// stood was told "it just was": the wall, and no reload, each time a tap asked
++// for a part that was gone (walked on a built website, 2026-12-25; a page in
++// development draws the screen once and never showed it). So a drawing only
++// asks, as often as it likes, and what stands loads the page again, once.
++
++import { isStaleBuildError, mayReload, reloadKey } from "./staleBuild";
++
++/**
++ * How long a page that has asked to be loaded again is taken to be on its way
++ * out. Past it the new page has not come, and the error screen says so.
++ */
++export const LEAVING_MS = 10_000;
++
++let leftAt = Number.NEGATIVE_INFINITY;
++
++const leaving = (): boolean => Date.now() - leftAt < LEAVING_MS;
++
++/** Whether a reload is what brought the page that is open. */
++function broughtByReload(): boolean {
++  try {
++    const [came] = window.performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
++    return came?.type === "reload";
++  } catch {
++    return false;
++  }
++}
++
++/** When this page was last loaded again for a stale part, as the tab keeps it, or null. */
++function lastReload(): number | null {
++  const key = reloadKey(window.location.pathname);
++  try {
++    const kept = window.sessionStorage.getItem(key);
++    if (kept !== null) return Number(kept);
++    // A store that is full reads well and keeps nothing: try it.
++    window.sessionStorage.setItem(`${key}:try`, "1");
++    window.sessionStorage.removeItem(`${key}:try`);
++    return null;
++  } catch {
++    // Nowhere to keep it. A page that a reload brought is then not loaded
++    // again, or a part that is gone for good would load it without end.
++    return broughtByReload() ? Date.now() : null;
++  }
++}
++
++/**
++ * Whether this error is a part of the code that loading the page again mends,
++ * and the page may be loaded again for it now. It only asks, and gives the
++ * same answer however often it is asked: reloadForStalePart() does it.
++ */
++export function reloadMends(error: unknown): boolean {
++  if (typeof window === "undefined" || !isStaleBuildError(error)) return false;
++  return leaving() || mayReload(Date.now(), lastReload());
++}
++
++/** Loads the page again for a part that did not come, once, and keeps when. Never from a drawing. */
++export function reloadForStalePart(): void {
++  if (leaving()) return;
++  leftAt = Date.now();
++  try {
++    window.sessionStorage.setItem(reloadKey(window.location.pathname), String(leftAt));
++  } catch {
++    /* nowhere to keep it: lastReload() asks what brought the page instead */
++  }
++  window.location.reload();
++}
++
++/** Test seam. */
++export function __resetStaleReload(): void {
++  leftAt = Number.NEGATIVE_INFINITY;
++}
