@@ -11,7 +11,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 | By | What | Whose |
 |---|---|---|
 | Dec 26 | One small website push: this Sunday's saints, the Bible's English in Arabic and Urdu, "We hit a wall", the names at the top of Traffic (`docs/plans/v2.1/push-2026-12-26/`) | A checker, then his "put it live" |
-| Dec 27 | The word New, drawn again. His priest's answers on the fasts. One line of the privacy page | His |
+| Dec 27 | His priest's answers on the fasts. One line of the privacy page | His |
 | Dec 28 | Two chant recordings | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
 | Dec 29 | Yes or no: Keep Plus (a button, a pop-up, the letter that the free week ends) | His |
@@ -36,7 +36,7 @@ What waits on him stands on his page; the last column is the rest.
 | Updates | The word New, the prayer rope's end, notes 5, 39 and 2 (session_01VuYTwdNKUwRgtxB7fHsaVR). Next: a fresh chat for the final build | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
 | Saint Additions | The app's own words in every language, by Dec 28 (session_01VuYTwcU3jjCtP1gfKVUV4Y). Next: the ten saints' languages, for after 2.1 | His list of saints |
 | Theology | Waiting for his two prayers and two recordings: session_01VuYTwcQLFEwmvtHx5A9iKU. The fasts of January, then note 44: session_01VuYTwaTALkDZfRoD8cYXi7. Next: note 22 | The letter to Souroti |
-| Commentaries | Ends (session_01VuYTweHaF7vCKPNj37giaK). Next, after the 29th: a chapter's end, then the Reading Room | |
+| Commentaries | Rests (`docs/handoffs/commentaries.md`). Next, December 30: a chapter's end, then the Reading Room | |
 | Shop | The front page, drawn again (session_01VuYTwZwHWCN8nUVkhzb5bB) | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
 | Admin | The gift's email, then why members leave, drawn (session_01VuYTwdcTXhxBimiov2Z5rg) | The leaderboard's SQL |
