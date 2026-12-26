@@ -12217,6 +12217,27 @@ await section(83, async () => {
   await ctx.close();
 });
 
+/*
+ * 84. The top bar names its page in one face, on every page (2.1, "one top bar on every page", his yes of 2026-12-26).
+ * Where the name is the page's own h1 it was in Lora at 700, by the sitewide heading rule, and in DM Sans at 600 where
+ * it is the bar's copy of a heading further down. Read as the browser drew it; the name need not be in sight yet.
+ */
+await section(84, async () => {
+  console.log("\n84. The top bar names its page in one face");
+  const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+  const faces = {};
+  for (const to of ["/", "/discover/", "/prayers/", "/prayers/prayer-rope/", "/settings/", "/settings/calendar/", "/calendar/", "/reading/", "/whats-new/", "/saints/"]) {
+    await go(page, to);
+    const name = page.locator("[data-mobile-topbar] :is(h1, [data-topbar-title]), [data-tab-topbar] h1").first();
+    await name.waitFor({ state: "attached", timeout: 20000 }).catch(() => {});
+    const drawn = await name.evaluate((e) => { const c = getComputedStyle(e); return `${c.fontFamily === getComputedStyle(document.body).fontFamily ? "the app's sans" : c.fontFamily.split(",")[0]} at ${c.fontWeight}`; }).catch(() => "no name");
+    (faces[drawn] ??= []).push(to);
+  }
+  must(Object.keys(faces).length === 1 && Boolean(faces["the app's sans at 600"]), `every page's name is in the app's sans at 600 (${JSON.stringify(faces)})`);
+  must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+  await ctx.close();
+});
+
 await browser.close();
 if (!everySection) console.log(`\nOnly the sections chosen were walked: ${walked.join(", ") || "none"}.`);
 console.log(failed ? `\n${failed} check(s) failed.` : "\nEvery check passed.");

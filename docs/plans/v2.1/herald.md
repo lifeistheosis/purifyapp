@@ -57,6 +57,7 @@ His answer to the first round, a maybe: "I don't like the ui design its too brig
 | The picture is a quarter darker | Its sky was the next brightest thing | The picture stays, and does not glare |
 | Each new prayer has its row, with its own icon | The update brings two, and the note had left them out | What came is all there |
 | The top bar is the app's own, and now the only one | Held against Settings' bar button by button, the page's was already the same. But 27 pages elsewhere wore an older bar: its arrow 6.5 points and its "i" 4.5 out of line, and 25 of them with no Search | Nothing moves in the bar from one page to the next |
+| The bar's name is in the app's sans on every page | On the prayer rope, Settings, the Calendar and the reading room it was in the serif, on every other page in the sans | One bar, one face |
 
 The first screen gives off 3.2% of a white screen's light; it was 10.2%. Measured on two exports at 390 wide, with no scrollbar. The number and the bell are as they were.
 

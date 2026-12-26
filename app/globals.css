@@ -4105,10 +4105,13 @@ h6 {
  font-weight: 700;
 }
 
-/* The phone's tab bar names its screen in the app's sans (2.1, redrawn with the
-   computer's bar: docs/plans/v2.1/topbar-revamp/). Unlayered and more specific
-   than the rule above, which a `font-sans` utility cannot beat. */
-[data-tab-topbar] h1 {
+/* The phone's top bar names its page in the app's sans, a tab's (2.1, redrawn
+   with the computer's bar: docs/plans/v2.1/topbar-revamp/) and a page's under
+   it, where that name is the page's own heading (the prayer rope, Settings,
+   the Calendar, the reading room). Unlayered and more specific than the rule
+   above, which a `font-sans` utility cannot beat. */
+[data-tab-topbar] h1,
+[data-mobile-topbar] h1 {
  font-family: var(--font-sans);
  font-weight: 600;
 }
