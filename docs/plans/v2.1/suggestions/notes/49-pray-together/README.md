@@ -1,6 +1,6 @@
 # 49. Pray Together, redrawn
 
-**Yes**, on his page, 2026-12-26, to the phone's list and to one prayer's page. The computer waits on his yes. Built after 2.1's final build is cut on December 29, without the pool of light behind the icons: his word the same night (`.claude/rules/design.md`, "No spotlight, no glow"). Drawn 2026-12-26 on the app's own code at `b726e0bd`; the change is `held.patch`, and none of it is on the branch as app code.
+**Yes**, on his page, 2026-12-26, to all three: the phone's list, one prayer's page, and the computer. Built after 2.1's final build is cut on December 29, without the pool of light behind the icons: his word the same night (`.claude/rules/design.md`, "No spotlight, no glow"). Drawn 2026-12-26 on the app's own code at `b726e0bd`; the change is `held.patch`, and none of it is on the branch as app code.
 
 His word: "prayer campaigns fully revamped". "It has to be clean and minimal, and yes mobile and desktop". "The overview should be brief". "Especially for mobile, I want it to feel smooth, look smooth, and I want it to be shareable".
 
