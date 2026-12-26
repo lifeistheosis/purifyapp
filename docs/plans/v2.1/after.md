@@ -15,6 +15,7 @@ Small things seen while 2.1 was made, and in no section's hand-over. Each sectio
 | Suggestions | **The lights his rule refuses, still in the app,** to put to him once, after the release: the verse of the day (`.verse-light`, `.verse-cross-lit`), the Plus button in the bar, where Plus is tried (`.plus-try-glow`, `.plus-try-tile-lit`), the lit choice in Settings (`.set-track`), a lit badge (`.profile-medal[data-lit]`), the verified badge's halo, the banners "Dome light" and "Candle glow", the cross of a saint with no picture, the sheet "Purify is better in the app". The horizon at the app's opening is his own pick | `.claude/rules/design.md`, "No spotlight, no glow" |
 | Commentaries | Some words of the Bible run together, in 1 Kings 3, 10, 12 and 16 | `website-early/checker.md` |
 | Theology | "By this evening" in Urdu ("شام تک") wants a native reader | `push-2026-12-26/README.md` |
+| Theology | Where the picture of St. John with St. Prochorus comes from: the online collection of the Hellenic Institute in Venice, by its own page. Read that collection's terms, then keep the picture, ask for it, or take another | The covers, his saint's page and, in grey, the Plus page: `docs/licensing/COVER_ICONS.md` |
 | Posts | The stores' pages stand in English alone. An idea, not asked for | `docs/launch/STORE-LISTINGS.md` |
 
 **To say to him, his to decide:** `/api/community/clergy` is a new public address, made for 2.1's "Ask a Priest". It gives two counts and nothing else: how many verified clergy there are, and how many answered this month.
