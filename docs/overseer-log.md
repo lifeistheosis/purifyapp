@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 05:44 · Overseer · Updates' next chat is begun for it (session_01VuYTwZujEwfDW2ajhjEM74): 2.1's website as one commit on `main`'s code, without what still waits for his typed yes (the two prayers, the privacy line, Keep Plus), checked by a fresh checker. It goes up only at his "put it live".
+- 05:39 · Ven · Typed here: "can we make all the desktop changes live?" Looked at on purifyapp.net, on a computer, beside the ten computer screens of his archive: eight are live already; Discover's pictures and "Come with me on Sunday" are not.
 - 05:27 · Overseer · Ven answered the website's front page (15), on his page at 05:24. Maybe: "this is perfect", with the line and the button lower, the church in the middle on a phone, and a moving mist that matches the picture. With Suggestions, before the profile's ten pieces.
 - 05:21 · Suggestions · The front page on one great picture, his church in the mist, is drawn on the website's own code and on his page (`89f1e54f6`, `docs/plans/v2.1/suggestions/notes/15-front-page/`). Held as a patch, for after December 29.
 - 05:19 · Overseer editor · The archive, 2.0 beside 2.1, is on his page since 05:15 at his typed yes in that chat (`55f6584f1`). On December 29 it is told the final build's commit.
