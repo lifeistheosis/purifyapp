@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 07:02 · Overseer · Theology's next chat is begun for the papacy study (session_01VuYTwbcVCg4kb3geLN6a4z): plain and without heat, each claim with its source, as a patch, with one sheet for his priest before Sunday noon UTC. With the priest's word and his typed yes by December 28 it goes into 2.1.
+- 07:00 · Ven · Typed here: "fix the papacy study too".
 - 06:48 · Theology · Note 22, the first side by side page, the Pope: drawn as a patch, each quotation read in its own book by a reader who wrote none of it, and one sheet of five questions for his priest (`docs/plans/v2.1/side-by-side/`). It needs the priest's answers, then his typed yes here. On Sunday the nine fasts come first. Not checked: a real phone, a real printer, a Catholic reader. The older study `/theology/papacy` is to be mended before the page goes live. That chat ends.
 - 06:45 · Ven · Typed here, of the front page: "make the "[pray with the]" change to different terms like "[learn about the] Orthodox Church every day" "[read about the]" etc and other terms that would fit. with clean animations". Sent to Suggestions, before the ten pieces.
 - 06:39 · Overseer · Seen on purifyapp.net: on a computer our welcome covers the front page 2.2 seconds after a new visitor comes. With the new front page it waits for a tap on "Open Purify", and that page goes up by itself after the early website, at his yes. Suggestions makes the patch ready.

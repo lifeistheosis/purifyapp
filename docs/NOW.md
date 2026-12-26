@@ -35,7 +35,7 @@ What waits on him stands on his page; the last column is the rest.
 | Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves: read this row before each report | The page's words on privacy; the SQL of notes 8, 32 and 36 |
 | Updates | Its last small mends (session_01VuYTwdNKUwRgtxB7fHsaVR). 2.1's website, early (session_01VuYTwZujEwfDW2ajhjEM74). Next: a fresh chat for the final build | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
 | Saint Additions | Rests (`docs/handoffs/saints.md`): the app's words are in every language. Next: the ten saints' languages, for after 2.1 | His list of saints |
-| Theology | Waiting for his two prayers and two recordings: session_01VuYTwcQLFEwmvtHx5A9iKU. For the fasts of January: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
+| Theology | Waiting for his two prayers and two recordings: session_01VuYTwcQLFEwmvtHx5A9iKU. For the fasts of January: session_01VuYTwaTALkDZfRoD8cYXi7. The papacy study: session_01VuYTwbcVCg4kb3geLN6a4z | The letter to Souroti; his priest on the Pope's page |
 | Commentaries | Rests (`docs/handoffs/commentaries.md`). Next, December 30: a chapter's end, then the Reading Room | |
 | Shop | Rests (`docs/handoffs/shop.md`). Next, December 30: the front page, his yes is in | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
