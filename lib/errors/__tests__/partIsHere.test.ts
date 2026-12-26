@@ -59,10 +59,10 @@ describe("a window's code, before it opens by itself", () => {
   it("is fetched before anything is kept as shown", () => {
     // The tour: offered, it is marked on the device and with the account (lib/whatsNew/tourStore.ts).
     expect(read("components/whats-new/tour/TourHost.tsx")).toMatch(
-      /if \(!here\) \{\s*void partIsHere\(loadLayer\)\.then\(\(came\) => \{\s*here = came;\s*if \(came\) attempt\(\);\s*\}\);\s*return;\s*\}\s*pending = false;\s*if \(!claimUpdateScreen\("tour"\)\) return;\s*offerTour\(/,
+      /if \(!here\) \{\s*void partIsHere\(loadLayer\)\.then\(\(came\) => \{\s*here = came;\s*if \(came\) attempt\(\);\s*else stopWaiting\(\);\s*\}\);\s*return;\s*\}\s*stopWaiting\(\);\s*pending = false;\s*if \(!takeUpdateScreen\(\)\) return;\s*offerTour\(/,
     );
     // Keep Plus: asked once for each end.
-    expect(read("components/billing/KeepPlusHost.tsx")).toMatch(/if \(!\(await partIsHere\(loadWindow\)\) \|\| !alive \|\| busy\(\)\) return;\s*try \{\s*window\.localStorage\.setItem\(keepPlusAskedKey\(day\), "1"\);/);
+    expect(read("components/billing/KeepPlusHost.tsx")).toMatch(/if \(!\(await partIsHere\(loadWindow\)\) \|\| !alive \|\| busy\(\)\) return;\s*window\.localStorage\.setItem\(keepPlusAskedKey\(day\), "1"\);/);
     // The priest's welcome, when it opens by itself; the bell's line, a tap, loads the page again for it.
     const clergy = read("components/community/ClergyWelcomeHost.tsx");
     expect(clergy).toMatch(/Promise\.all\(\[readCard\(now\.clergy\), !byItself \|\| partIsHere\(loadWindow\)\]\);\s*if \(!here \|\| !still\(\)/);

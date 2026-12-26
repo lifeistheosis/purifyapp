@@ -6,6 +6,8 @@
 
 import { useSyncExternalStore } from "react";
 
+import { endTurn } from "@/lib/ui/windowTurns";
+
 import { IDLE, reduceTour, tourFor, type TourAction, type TourOrigin, type TourState } from "./tour";
 import { markWhatsNewSeen } from "./seenStore";
 import { writeTourMark, type TourMark } from "./tourState";
@@ -122,6 +124,8 @@ export function dispatchTour(action: TourAction): void {
   // same release once it has been shown (lib/whatsNew/tourState.ts). The
   // build's own version, as the bell reads it: a patch's, not its release's.
   if (after.phase === "offer" && before.phase !== "offer") markWhatsNewSeen(toldVersion());
+  // Put away, in any way: no other window comes up behind it for a minute.
+  if (after.phase === "idle") endTurn("tour");
   listeners.forEach((cb) => cb());
 }
 

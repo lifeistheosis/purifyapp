@@ -193,8 +193,9 @@ describe("when it opens", () => {
     resetUpdateScreenForTests();
     // Claimed before anything is waited for, so nothing comes up while their profile is read.
     const host = read("components/community/ClergyWelcomeHost.tsx");
-    expect(host).toMatch(/claimUpdateScreen\("clergy"\);\s+void show\(/);
-    // And after the tour, however long it took: the wait is counted from its end.
+    expect(host).toMatch(/claimUpdateScreen\("clergy"\);\s+stopWaiting\(\);\s+void show\(/);
+    // And after the tour, however long it took: the wait is counted from its end, and a minute lies between them
+    // (lib/ui/__tests__/windowTurns.test.ts).
     expect(host).toMatch(/if \(questionsFirst\(pathname\) \|\| tourUp\(\)\) \{\s+arrivedAt\.current = Date\.now\(\);/);
   });
 

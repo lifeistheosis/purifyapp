@@ -163,17 +163,20 @@ export function Reliquary({
         ) : null}
 
         {/* Engraved three-bar Orthodox cross. Always present: it is the one
-            thing that makes this Purify's box and not a generic chest. */}
+            thing that makes this Purify's box and not a generic chest. Its
+            footrest leans as the app's own mark does (components/ui/
+            PurifyMark.tsx): the left arm raised, the right lowered. The whole
+            of it is one colour, so its bars are not lighter where they meet. */}
         <g
           stroke="#eaeaec"
-          strokeOpacity={Math.min(0.95, gilt + 0.2)}
+          opacity={Math.min(0.95, gilt + 0.2)}
           strokeWidth="2"
           strokeLinecap="round"
         >
           <line x1="100" y1="124" x2="100" y2="156" />
           <line x1="91" y1="130" x2="109" y2="130" />
           <line x1="85" y1="138" x2="115" y2="138" />
-          <line x1="90" y1="150" x2="110" y2="146" />
+          <line x1="90" y1="146" x2="110" y2="150" />
         </g>
       </g>
 

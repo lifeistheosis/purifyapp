@@ -25,6 +25,9 @@ describe("given Plus, and the way to keep it", () => {
     expect(keepPlusAsk(plan(), new Date("2026-12-31T04:58:00Z"))).toBeNull();
     expect(keepPlusAsk(plan(), new Date("2026-12-31T05:00:00Z"))).toBe(END);
     for (const p of ["/", "/prayers/today", "/discover", "/account"]) expect(keepPlusMayOpenOn(p), p).toBe(true);
+    // The apps' addresses end in a slash. Until 2026-12-26 it could open there on Today alone.
+    for (const p of ["/prayers/today/", "/discover/", "/account/"]) expect(keepPlusMayOpenOn(p), p).toBe(true);
+    expect(keepPlusMayOpenOn("/journal/")).toBe(false);
     for (const p of ["/prayers/morning", "/bible/john/1", "/saints/basil-the-great", "/pricing", "/signin", "/shop/checkout", "/journal"]) expect(keepPlusMayOpenOn(p), p).toBe(false);
     expect(keepPlusAskedKey(END)).toBe("purify:keep-plus.2027-01-02");
   });
@@ -39,7 +42,9 @@ describe("given Plus, and the way to keep it", () => {
     const host = read("components/billing/KeepPlusHost.tsx");
     expect(host).toMatch(/cachedPremiumTier\(\) !== "plus"\) return;/);
     expect(host).toMatch(/const loadWindow = \(\) => import\("\.\/KeepPlus"\)/);
-    expect(host).toMatch(/if \(!alive \|\| !day \|\| asked\(day\) \|\| busy\(\)\) return;[^;]*partIsHere\(loadWindow\)/);
+    expect(host).toMatch(/if \(day && !asked\(day\)\) void attempt\(day\);/);
+    // Looked for again while the app's own opening is still up: it looked once, and gave up, on the first page of the day.
+    expect(host).toMatch(/if \(busy\(\)\) \{\s*if \(Date\.now\(\) - since < PATIENCE_MS\) timer = window\.setTimeout\(\(\) => void attempt\(day\), RETRY_MS\);/);
     expect(read("components/layout/RootFrame.tsx").match(/<KeepPlusHost \/>/g)).toHaveLength(1);
   });
 

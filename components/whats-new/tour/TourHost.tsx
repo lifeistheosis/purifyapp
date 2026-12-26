@@ -10,7 +10,8 @@
 // the home screen (Today in the apps; the front page on a computer; the
 // Windows app's home) once nothing else is on it: not over the onboarding, a
 // sheet, or the store's "a new version is available" (they share one update
-// screen per open), and not while a screen is still changing. Never on the
+// screen per open), and not while a screen is still changing. Of the windows
+// that open by themselves it comes first (lib/ui/windowTurns.ts). Never on the
 // mobile website, whose front page is there to send people to the app
 // (components/onboarding/FirstRunGate.tsx says the same of the onboarding).
 // Take the tour on What's New starts it anywhere.
@@ -47,6 +48,7 @@ import { mobileStore } from "@/lib/platform/mobileWeb";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { isOverlayOpen } from "@/lib/ui/overlay";
 import { isRouteExiting } from "@/lib/ui/routeTransition";
+import { mayTakeTurn, passTurn, takeTurn, waitForTurn } from "@/lib/ui/windowTurns";
 import { getSeenSnapshot } from "@/lib/whatsNew/seenStore";
 import { tourNow } from "@/lib/whatsNew/tour";
 import { holdIntro, introHeld, launchCoverUp, releaseIntro } from "@/lib/whatsNew/tourDom";
@@ -100,9 +102,10 @@ function isHome(pathname: string): boolean {
   return pathname === "/" || (pathname === DESKTOP_HOME && isDesktopApp());
 }
 
-/** Something other than the intro is on the screen, or the screen is still arriving. */
+/** Something other than the intro is on the screen, or was a moment ago, or the screen is still arriving. */
 function busyBesidesIntro(): boolean {
   return (
+    !mayTakeTurn("tour") ||
     isOverlayOpen() ||
     isRouteExiting() ||
     document.visibilityState === "hidden" ||
@@ -116,6 +119,14 @@ function busyBesidesIntro(): boolean {
 /** Something else is on the screen, or the screen is still arriving. */
 function busy(): boolean {
   return busyBesidesIntro() || launchCoverUp();
+}
+
+/** The screen, for the title page: its turn among the windows that open by themselves, and this open's one update screen. */
+function takeUpdateScreen(): boolean {
+  if (!takeTurn("tour")) return false;
+  if (claimUpdateScreen("tour")) return true;
+  passTurn("tour");
+  return false;
 }
 
 /** The intro lifts as it always does; the title page waits for its usual moment. */
@@ -168,7 +179,7 @@ export function TourHost() {
         return;
       }
       const tour = tourNow();
-      if (!tour || decide() !== "offer" || !claimUpdateScreen("tour")) {
+      if (!tour || decide() !== "offer" || !takeUpdateScreen()) {
         pending = false;
         letIntroGo();
         return;
@@ -190,15 +201,18 @@ export function TourHost() {
 
   useEffect(() => {
     if (!pending || !isHome(pathname) || mobileStore() !== null) return;
+    // The others wait for it, here at home, for as long as it looks for its moment.
+    const stopWaiting = waitForTurn("tour");
     const began = Date.now();
     let timer = 0;
     let left = false;
     let here = false;
     const attempt = () => {
-      if (left || !pending) return;
+      if (left || !pending) return stopWaiting();
       const tour = tourNow();
       // Still to be offered: nothing has marked it since the open decided.
       if (!tour || decide() !== "offer") {
+        stopWaiting();
         pending = false;
         letIntroGo();
         return;
@@ -207,6 +221,7 @@ export function TourHost() {
       // What's New): that was the update's screen, and the title page would
       // be a second. Take the tour stays on What's New.
       if (whatsNewUnseen(seenAtOpen, toldVersion()) && !whatsNewUnseen(getSeenSnapshot(), toldVersion())) {
+        stopWaiting();
         pending = false;
         letIntroGo();
         writeTourMark(tour.version, "seen");
@@ -214,6 +229,7 @@ export function TourHost() {
       }
       if (holding || busy()) {
         if (Date.now() - began < PATIENCE_MS) timer = window.setTimeout(attempt, RETRY_MS);
+        else stopWaiting();
         return;
       }
       // Its script first: offered, the tour is kept as shown. Without it, it is offered another time.
@@ -221,17 +237,20 @@ export function TourHost() {
         void partIsHere(loadLayer).then((came) => {
           here = came;
           if (came) attempt();
+          else stopWaiting();
         });
         return;
       }
+      stopWaiting();
       pending = false;
-      if (!claimUpdateScreen("tour")) return;
+      if (!takeUpdateScreen()) return;
       offerTour(toldVersion());
     };
     timer = window.setTimeout(attempt, SETTLE_MS);
     return () => {
       left = true;
       window.clearTimeout(timer);
+      stopWaiting();
     };
   }, [pathname]);
 

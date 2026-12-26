@@ -29,6 +29,7 @@ import { ClergyWelcomeHost } from "@/components/community/ClergyWelcomeHost";
 import { DesktopPresenceBridge } from "@/components/desktop/DesktopPresenceBridge";
 import { DiscordFirstRun } from "@/components/desktop/DiscordFirstRun";
 import { ErrorReportBridge } from "@/components/errors/ErrorReportBridge";
+import { GiftBridge } from "@/components/gifts/GiftBridge";
 import { LocaleBootstrap } from "@/components/i18n/LocaleBootstrap";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { KeepPlusHost } from "@/components/billing/KeepPlusHost";
@@ -191,6 +192,9 @@ export function RootFrame({
         {/* Plus that was given, in its last two days: when it ends, and the way to keep it, once (2.1).
             Renders nothing, and loads nothing, for everyone else. */}
         <KeepPlusHost />
+        {/* A gift that waits for this reader, once per app open. Here for the reason above: in the
+            (app) layout it never opened on Today. Renders nothing for everyone else. */}
+        <GiftBridge />
         {/* And once more. This was in (app)/layout.tsx, so the palette did
             not exist on Today, which is the app's front door and the screen a
             phone reader returns to. Renders nothing until it is opened, and

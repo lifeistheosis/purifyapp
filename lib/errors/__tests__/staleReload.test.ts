@@ -269,7 +269,7 @@ describe("a part of a screen loaded when it is wanted", () => {
     // was kept as shown, so that reader was never offered it again.
     const frame = read("components/layout/RootFrame.tsx");
     const inFrame = lazy.filter((f) => frame.includes(`from "@/${f.replace(/\.tsx$/, "")}"`));
-    expect(inFrame.sort()).toEqual(["components/billing/KeepPlusHost.tsx", "components/community/ClergyWelcomeHost.tsx", "components/whats-new/tour/TourHost.tsx"]);
+    expect(inFrame.sort()).toEqual(["components/billing/KeepPlusHost.tsx", "components/community/ClergyWelcomeHost.tsx", "components/gifts/GiftBridge.tsx", "components/whats-new/tour/TourHost.tsx"]);
     for (const file of inFrame) {
       const src = read(file);
       const part = /const (\w+) = dynamic\((\w+), \{ ssr: false \}\);/.exec(src);

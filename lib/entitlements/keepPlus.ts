@@ -41,7 +41,7 @@ export function keepPlusAsk(plan: Held, now: Date = new Date()): string | null {
  * in the apps and /prayers/today on the website). Never over a prayer, a chapter, a saint, a player, a sign-in or a payment.
  */
 const RESTING: readonly string[] = ["/", "/prayers/today", "/discover", "/account"];
-export const keepPlusMayOpenOn = (pathname: string): boolean => RESTING.includes(pathname);
+export const keepPlusMayOpenOn = (pathname: string): boolean => RESTING.includes(pathname.replace(/(.)\/$/, "$1")); // The apps' addresses end in a slash.
 
 /** Asked once for each end, on this device. */
 export const keepPlusAskedKey = (ends: string): string => `purify:keep-plus.${ends.slice(0, 10)}`;

@@ -24,6 +24,7 @@ import { headedSomewhere } from "@/lib/auth/nextPath";
 import { isTesting } from "@/lib/onboarding/testing";
 import { isDesktopApp } from "@/lib/desktop/bridge";
 import { DESKTOP_HOME } from "@/lib/desktop/homeRedirect";
+import { endTurn } from "@/lib/ui/windowTurns";
 import { useIsNative } from "@/lib/platform/native";
 import { mobileStore } from "@/lib/platform/mobileWeb";
 import { createClient } from "@/lib/supabase/client";
@@ -186,6 +187,8 @@ export function FirstRunGate({
       catechismAvailable={catechismAvailable}
       onDone={(dayOne) => {
         setStart(null);
+        // Nothing opens by itself behind them for a minute (lib/ui/windowTurns.ts).
+        endTurn("questions");
         // The apps land on Today, where the first-step card waits. The
         // website's home is the front page, so it goes straight to that
         // step. A skip stays where it is.

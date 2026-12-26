@@ -171,7 +171,6 @@ describe("components/layout/AppFrame.tsx", () => {
     for (const name of [
       "AppNav",
       "SyncBridge",
-      "GiftBridge",
       "EikonBoxBridge",
       "NativeBackBar",
       "Footer",
@@ -187,6 +186,8 @@ describe("components/layout/AppFrame.tsx", () => {
     // The bridges that must outlive this group stay out of it.
     expect(frame).not.toContain("<PrayerSyncBridge />");
     expect(frame).not.toContain("<UpdateBridge />");
+    // A gift's box, too: the apps open on Today, outside this group, and it never opened there.
+    expect(frame).not.toContain("<GiftBridge />");
   });
 
   it("keeps the shell marked for focus mode, and the tab bar beside the screen, not around it", () => {
@@ -231,6 +232,7 @@ describe("components/layout/RootFrame.tsx", () => {
       // The ambience sheet (1.7): the sound plays on every screen, Today too.
       "AmbienceSheet",
       "StreakSavedHost",
+      "GiftBridge",
       "CommandPaletteMount",
       "AppNudge",
       "PressToCopy",

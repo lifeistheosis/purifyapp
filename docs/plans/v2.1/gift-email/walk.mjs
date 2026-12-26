@@ -1,10 +1,10 @@
-// The built app with today.patch: a made-up reader, a made-up gift. Where does the box open, and what does it wait for?
-// Nothing leaves this machine: the app is served from out/, every other address is refused, and the three answers it
-// needs are given here.
+// The built app: a made-up reader, a made-up gift. Where does the box open, and what does it wait for? And on January 1,
+// with every window due that opens by itself: one at a time, in order, a minute apart (lib/ui/windowTurns.ts)?
+// Nothing leaves this machine: the app is served from out/, every other address is refused, and the answers it needs
+// are given here.
 //
-//   git worktree add --detach <folder> HEAD && cp -al node_modules <folder>/ && cd <folder>
-//   git apply docs/plans/v2.1/gift-email/today.patch && node scripts/gate/export.mjs --allow-dirty
-//   node --no-warnings docs/plans/v2.1/gift-email/walk.mjs [part ...]     about a minute; OUT=<folder> keeps its pictures
+//   node scripts/gate/export.mjs --platform android
+//   node --no-warnings docs/plans/v2.1/gift-email/walk.mjs [part ...]     about two minutes; OUT=<folder> keeps its pictures
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -23,6 +23,8 @@ const signedIn = { "purify.supabase.auth": JSON.stringify([{ name: KEY, value: S
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
 const GIFT = { id: "00000000-0000-4000-8000-000000000001", tier: "plus", days: 90, message: null, from_name: null };
 const json = (r, body) => r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
+/** The day everything is due, some hours after 2.1's news opens. */
+const JANUARY_1 = "2027-01-01T15:00:00Z";
 
 const first = await openPhone({ scale: 1, set: {} });
 const browser = first.browser;
@@ -31,7 +33,7 @@ const results = [];
 const say = (ok, what) => { results.push(ok); console.log(`${ok ? "pass" : "FAIL"}  ${what}`); };
 const until = async (f, ms) => { const end = Date.now() + ms; while (Date.now() < end) { if (await f()) return true; await new Promise((r) => setTimeout(r, 150)); } return false; };
 
-async function phone(set, { gift = GIFT, fresh = false, day = null, account = 0 } = {}) {
+async function phone(set, { gift = GIFT, fresh = false, day = null, account = 0, all = false } = {}) {
   const o = await openPhone({ scale: 1, set, browser });
   // Outside a phone's own shell the account's client reads the sign-in from the cookie (lib/supabase/client.ts).
   if (set["purify.supabase.auth"]) await o.ctx.addCookies([{ name: KEY, value: encodeURIComponent(SESSION), url: "https://localhost" }]);
@@ -43,8 +45,29 @@ async function phone(set, { gift = GIFT, fresh = false, day = null, account = 0 
   await o.ctx.route(/\/api\/gifts\/claim/, (r) => { if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors }); seen.claims.push(r.request().postData()); return json(r, { ok: true, plusUntil: "2027-03-26T15:00:00.000Z", proUntil: null }); });
   // The account's own answer, which a release's tour waits for.
   await o.ctx.route(/\/auth\/v1\/user/, async (r) => { if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors }); seen.account++; if (account) await new Promise((d) => setTimeout(d, account)); return json(r, user); });
+  // What else may be due on January 1: a day a save covered, a priest just accepted, and Plus that was given and ends that night.
+  if (all) {
+    let saved = true;
+    await o.ctx.route(/\/api\/streak/, (r) => { if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors }); if (r.request().method() === "POST") saved = false; return json(r, { state: "ok", current: 5, best: 9, keptToday: false, lastKept: "2026-12-30", saved, strip: [], today: "2027-01-01" }); });
+    await o.ctx.route(/\/api\/community\/notifications/, (r) => (r.request().method() === "OPTIONS" ? r.fulfill({ status: 204, headers: cors }) : json(r, { notifications: [], unread: 0, clergy: { rank: "priest", parish: "St. Nicholas Church", jurisdiction: "Antiochian Archdiocese", at: "2026-12-31T20:00:00Z", welcomed: false } })));
+    await o.ctx.route(/\/rest\/v1\/entitlements/, (r) => (r.request().method() === "OPTIONS" ? r.fulfill({ status: 204, headers: cors }) : json(r, [{ is_supporter: false, plus_until: "2027-01-02T04:59:00Z", plus_source: "comp", pro_until: null }])));
+  }
   const dialogs = () => o.page.locator('[role="dialog"]').count();
+  /** The windows on the screen now, by name. */
+  const up = () => o.page.evaluate(() => {
+    const seen = (e) => { const s = getComputedStyle(e), b = e.getBoundingClientRect(); return s.visibility !== "hidden" && s.display !== "none" && b.width > 0 && b.height > 0; };
+    const names = new Set();
+    for (const e of document.querySelectorAll('[data-tour-offer], [data-tour-root], [role="dialog"]')) {
+      if (!seen(e)) continue;
+      const words = `${e.getAttribute("aria-label") ?? ""} ${e.innerText}`;
+      names.add(e.closest("[data-tour-offer], [data-tour-root]") ? "the tour" : /We got you this time/.test(words) ? "a saved day" : /Welcome, Father/.test(words) ? "a priest's welcome" : /free Plus ends/.test(words) ? "Keep Plus" : /gift/i.test(words) ? "the gift" : words.trim().slice(0, 30));
+    }
+    return [...names];
+  });
   return {
+    up,
+    /** A minute goes by, every timer in it run as it would be. Only on a phone that was given its day. */
+    minute: () => o.page.clock.runFor(61_000),
     ...o, seen, dialogs,
     box: () => o.page.getByRole("dialog", { name: "A gift for you" }).count(),
     words: async () => ((await dialogs()) ? (await o.page.locator('[role="dialog"]').first().innerText()).replace(/\s+/g, " ").slice(0, 90) : ""),
@@ -84,7 +107,7 @@ const parts = {
     await p.ctx.close();
   },
   async afterFirstSteps() {
-    const p = await phone(signedIn, { fresh: true });
+    const p = await phone(signedIn, { fresh: true, day: "2026-12-27T15:00:00Z" });
     await go(p.page); await until(async () => (await p.dialogs()) > 0, 12000); await p.page.waitForTimeout(1500);
     for (let i = 0; i < 12 && (await p.dialogs()) && !(await p.box()); i++) {
       const out = p.page.locator('[role="dialog"]').first().getByRole("button", { name: /skip|not now|later|close|done|start|continue|next/i });
@@ -92,7 +115,9 @@ const parts = {
       const pick = (await p.page.locator('[role="dialog"]').first().getByRole("button", { name: /skip|not now|later|close/i }).count()) ? p.page.locator('[role="dialog"]').first().getByRole("button", { name: /skip|not now|later|close/i }).first() : out.first();
       await pick.click().catch(() => {}); await p.page.waitForTimeout(1100);
     }
-    say(await until(p.box, 25000), "once the first steps are put away, the box opens");
+    say(!(await until(p.box, 9000)), "once the first steps are put away, nothing follows them");
+    await p.minute(); await p.move("/discover");
+    say(await until(p.box, 12000), "a minute later, on the next page, the box opens");
     await p.ctx.close();
   },
   async tour() {
@@ -104,19 +129,39 @@ const parts = {
     await shot(p, "walk-tour");
     const out = p.page.getByRole("button", { name: /not now|later|skip|close/i }).first();
     if (await out.count()) await out.click();
-    say(await until(p.box, 25000), "once the tour is put away, the box opens");
+    say(!(await until(p.box, 9000)), "once the tour is put away, nothing follows it");
+    await p.minute(); await p.move("/discover");
+    say(await until(p.box, 12000), "a minute later, on the next page, the box opens");
     await p.ctx.close();
   },
   async tourSlow() {
-    // The account takes four seconds: the box may come first. The two still never stand over one another.
+    // The account takes four seconds, and the tour waits to hear from it: the box waits for the tour.
     const p = await phone({ ...signedIn, "purify:whatsNewSeen": "2.0" }, { day: "2027-01-02T15:00:00Z", account: 4000 });
     await go(p.page);
-    await until(async () => (await p.dialogs()) > 0, 20000); await p.page.waitForTimeout(4500);
-    const boxFirst = (await p.box()) > 0; const n = await p.dialogs();
-    say(n === 1, `a slow account: one window at a time (${boxFirst ? "the box" : "the tour"} first)`);
-    await p.page.getByRole("button", { name: /not now|later|skip|close/i }).first().click();
-    const next = await until(async () => (await p.dialogs()) > 0 && ((await p.box()) > 0) !== boxFirst, 20000);
-    say(next, `then the other one: "${(await p.words()).slice(0, 50)}"`);
+    await until(async () => (await p.up()).length > 0, 20000);
+    say((await p.up()).join() === "the tour", `a slow account: the tour still comes first ("${(await p.up()).join(" + ")}")`);
+    await p.ctx.close();
+  },
+  async january() {
+    // Everything due at once. Filmed before the windows took turns: a priest's welcome and the box came up together, and
+    // each came up as the last was put away.
+    const p = await phone({ ...signedIn, "purify:whatsNewSeen": "2.0", "purify:premiumTier": "plus" }, { day: JANUARY_1, all: true });
+    const came = []; let together = "";
+    const look = async (ms) => until(async () => { const now = await p.up(); if (now.length > 1) together = now.join(" + "); return now.length > 0; }, ms);
+    const away = { "the tour": /skip|not now/i, "a priest's welcome": /^close$/i, "a saved day": /keep going/i, "Keep Plus": /not now/i, "the gift": /not now/i };
+    await go(p.page);
+    for (const next of ["/discover", "/account", "/discover", "/account", "/discover", "/account"]) {
+      if (await look(came.length ? 9000 : 20000)) {
+        await p.page.waitForTimeout(1200);
+        const [now] = await p.up(); came.push(now);
+        await shot(p, `walk-january-${came.length}`);
+        await p.page.getByRole("button", { name: away[now] }).last().click(); await p.page.waitForTimeout(900);
+        if (await look(6000)) { came.push(`${(await p.up()).join(" + ")} straight after ${now}`); break; }
+      }
+      await p.minute(); await p.move(next);
+    }
+    say(together === "", `January 1, everything due: never two at once${together ? ` (${together})` : ""}`);
+    say(came.join(", ") === "the tour, a priest's welcome, a saved day, Keep Plus, the gift", `and in order, a minute apart: ${came.join(", ")}`);
     await p.ctx.close();
   },
   async elsewhere() {

@@ -13,6 +13,7 @@ import { partIsHere } from "@/lib/errors/partIsHere";
 import { OVER_THE_PAGE } from "@/lib/ui/inPageMove";
 import { isOverlayOpen } from "@/lib/ui/overlay";
 import { isRouteExiting } from "@/lib/ui/routeTransition";
+import { endTurn, mayTakeTurn, passTurn, takeTurn, waitForTurn } from "@/lib/ui/windowTurns";
 import { launchCoverUp } from "@/lib/whatsNew/tourDom";
 import { getTourState } from "@/lib/whatsNew/tourStore";
 
@@ -21,17 +22,22 @@ import { getTourState } from "@/lib/whatsNew/tourStore";
  * a reader rests on (lib/entitlements/keepPlus.ts). For everyone else it renders nothing, asks for nothing and loads
  * nothing: a reader the device does not already know to hold Plus is never looked up.
  *
- * It waits for the page to settle and never stands over something: a sheet, the tour, the app's opening. Closing it in
- * any way is an answer, and it is not asked again.
+ * It waits for the page to settle and never stands over something: a sheet, the tour, the app's opening. Nor does it
+ * follow another window that opened by itself within the minute: then it waits for the next such page
+ * (lib/ui/windowTurns.ts). Closing it in any way is an answer, and it is not asked again.
  */
 const loadWindow = () => import("./KeepPlus").then((m) => exported(m, "KeepPlus"));
 const KeepPlus = dynamic(loadWindow, { ssr: false });
 
 /** After the page comes up: its own entrance first. */
 const SETTLE_MS = 1600;
+/** How often to look again while something else is on the screen: the app's own opening, on the first page of the day. */
+const RETRY_MS = 600;
+/** How long after they arrive it may still open on that page. */
+const PATIENCE_MS = 15_000;
 
 const busy = () =>
-  document.visibilityState === "hidden" || isOverlayOpen() || isRouteExiting() || launchCoverUp() || getTourState().phase !== "idle" || document.querySelector(OVER_THE_PAGE) !== null;
+  !mayTakeTurn("keep") || document.visibilityState === "hidden" || isOverlayOpen() || isRouteExiting() || launchCoverUp() || getTourState().phase !== "idle" || document.querySelector(OVER_THE_PAGE) !== null;
 
 const asked = (ends: string): boolean => {
   try {
@@ -50,30 +56,52 @@ export function KeepPlusHost() {
   useEffect(() => {
     if (!keepPlusMayOpenOn(pathname) || cachedPremiumTier() !== "plus") return;
     let alive = true;
-    const timer = window.setTimeout(async () => {
-      const plan = await getClientPlan();
-      const day = plan === "unknown" ? null : keepPlusAsk(plan);
-      if (!alive || !day || asked(day) || busy()) return;
-      // Its script before it is kept as asked (lib/errors/partIsHere.ts).
-      if (!(await partIsHere(loadWindow)) || !alive || busy()) return;
-      try {
-        window.localStorage.setItem(keepPlusAskedKey(day), "1");
-      } catch {
+    let timer = 0;
+    const since = Date.now();
+    // A gift's box waits until it is known whether this one is due.
+    const stopWaiting = waitForTurn("keep");
+    const attempt = async (day: string) => {
+      if (busy()) {
+        if (Date.now() - since < PATIENCE_MS) timer = window.setTimeout(() => void attempt(day), RETRY_MS);
+        else stopWaiting();
         return;
       }
-      setEnds(day);
-      setOpen(true);
+      if (!takeTurn("keep")) return;
+      let shown = false;
+      try {
+        // Its script before it is kept as asked (lib/errors/partIsHere.ts).
+        if (!(await partIsHere(loadWindow)) || !alive || busy()) return;
+        window.localStorage.setItem(keepPlusAskedKey(day), "1");
+        setEnds(day);
+        setOpen(true);
+        shown = true;
+      } catch {
+        // Nowhere to keep an answer: never asked, as above.
+      } finally {
+        if (!shown) passTurn("keep");
+      }
+    };
+    timer = window.setTimeout(async () => {
+      const plan = await getClientPlan();
+      const day = plan === "unknown" ? null : keepPlusAsk(plan);
+      if (!alive) return;
+      if (day && !asked(day)) void attempt(day);
+      else stopWaiting();
     }, SETTLE_MS);
     return () => {
       alive = false;
       window.clearTimeout(timer);
+      stopWaiting();
     };
   }, [pathname]);
 
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => {
+    setOpen(false);
+    endTurn("keep");
+  }, []);
   if (!ends) return null;
   return (
-    <ClientErrorBoundary fallback={null} onError={() => setEnds(null)}>
+    <ClientErrorBoundary fallback={null} onError={() => (passTurn("keep"), setEnds(null))}>
       <KeepPlus
         open={open}
         ends={ends}
@@ -81,7 +109,7 @@ export function KeepPlusHost() {
         onKeep={(e) => {
           // The sheet goes with the page it stands on.
           e.preventDefault();
-          setOpen(false);
+          close();
           router.push("/pricing");
         }}
       />
