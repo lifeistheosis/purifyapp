@@ -131,6 +131,7 @@ export function PrayersMobile({ chantCovers }: { /** The covers on the chants do
           />
           <PictureTile
             href="/prayers/prayer-rope"
+            tour="/prayers/prayer-rope"
             heading="h3"
             label={<T k="prayers.jesusPrayer" />}
             sub={<T k="prayers.rope.title" />}

@@ -178,7 +178,7 @@ describe("What's new draws it whole", () => {
   const board = read("components/whats-new/ReleaseBoard.tsx");
 
   it("in the open: nothing to unfold, no paragraph over it saying the same", () => {
-    expect(page).toContain("<ReleaseBoard board={board} pictures={rowPictures(newest.version, newest.items)} />");
+    expect(page).toContain("<ReleaseBoard board={board} pictures={rowPictures(newest.version, newest.items)} tour={<TakeTheTour />} />");
     expect(page).not.toMatch(/highlights\.sub|newest\.blurb|<details/);
     expect(board).not.toMatch(/<details|<summary/);
     const order = ['<Part id="fresh"', '<Part id="library"', '<Part id="better"', '<Part id="fixed"'].map((s) => board.indexOf(s));

@@ -71,13 +71,12 @@ async function WhatsNewContent() {
                 {newest?.date ?? ""}
               </span>
             </p>
-            <TakeTheTour look="button" />
           </div>
         </header>
 
         {/* A note from before this form, when it is still the newest, stands in its old card. */}
         <div data-release-notes="" className="mt-10 md:mt-14">
-          {newest && board ? <ReleaseBoard board={board} pictures={rowPictures(newest.version, newest.items)} /> : null}
+          {newest && board ? <ReleaseBoard board={board} pictures={rowPictures(newest.version, newest.items)} tour={<TakeTheTour />} /> : null}
           {newest && !board ? <ReleaseDetails entry={newest} editable /> : null}
           {newest && board ? <OwnerEditDoor version={newest.version} /> : null}
         </div>

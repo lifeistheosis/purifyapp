@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NewGlow, NewPill } from "@/components/library/NewMarks";
+import { NewGlow, NewSaid } from "@/components/library/NewMarks";
 
 import { T } from "@/components/i18n/T";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
@@ -84,7 +84,7 @@ export default async function TopicsIndexPage() {
                     </span>
                   ) : null}
                   <div className="min-w-0 flex-1 py-0.5">
-                    <NewPill href={`/topics/${card.slug}`} className="mb-1.5" />
+                    <NewSaid href={`/topics/${card.slug}`} />
                     <h2 lang="en" dir="ltr" className="font-serif text-[17px] font-bold leading-tight text-paper rtl:text-right">
                       {card.title}
                     </h2>

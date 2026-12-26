@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { NewGlow, NewPill } from "@/components/library/NewMarks";
+import { NewGlow, NewSaid } from "@/components/library/NewMarks";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
@@ -79,7 +79,7 @@ export function ChantCard({ row, language = null }: { row: ChantIndexRow; langua
         <ChantCover cover={row.cover} languages={languagesOf(row.variants)} size="card" className="w-full rounded-[12px]" />
         <NewGlow href={`/chants/${row.slug}`} />
       </span>
-      <NewPill href={`/chants/${row.slug}`} className="mt-2" />
+      <NewSaid href={`/chants/${row.slug}`} />
       <span className="mt-2 block line-clamp-2 font-sans text-detail font-semibold leading-snug text-paper">{title}</span>
       <span className="mt-0.5 block truncate font-sans text-caption text-paper/50">{metaOf(row, t).join(" · ")}</span>
     </Link>
@@ -114,7 +114,7 @@ export function ChantListItem({
       <NewGlow href={`/chants/${row.slug}`} />
       <ChantCover cover={row.cover} size="thumb" className="w-12 shrink-0 rounded-[8px]" />
       <span className="min-w-0 flex-1">
-        <NewPill href={`/chants/${row.slug}`} className="mb-0.5" />
+        <NewSaid href={`/chants/${row.slug}`} />
         <span className="block truncate font-sans text-ui font-semibold text-paper">{title}</span>
         <span className="mt-0.5 block truncate font-sans text-caption text-paper/50">{metaOf(row, t, tradition).join(" · ")}</span>
       </span>

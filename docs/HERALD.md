@@ -52,7 +52,7 @@ A mark goes for good once it is seen, on every device of the account ("one time,
 | As soon as there is a day | Set it, once | `node scripts/herald.mjs day 2027-01-01` |
 | As the work goes in | See what is new | `node scripts/herald.mjs find` writes each new thing into `data/changelog/checklists/<version>.json`, with a blank |
 | | Write its line in the note, or its reason | `docs/plans/v<version>/patch-note-<version>.json`, then `node scripts/release.mjs note <version>` |
-| | Mark what the tour lights on each new page | `data-tour="<the row's address>"`; a test names one that is missing |
+| | Mark what the tour outlines on each new page, or its door (`DOORS` in `lib/whatsNew/tour.ts`) | `data-tour="<the row's address>"`; a test names one that is missing |
 | Any time | Ask what is left | `node scripts/herald.mjs` |
 | **Four days before** | The note has his yes, and his minimum is met | 10 saints, 2 chants, 2 history stories, 2 prayers |
 | | The posts, the stores' texts and the letter's points | `node scripts/drop.mjs draft`, then read and tuned |
@@ -69,7 +69,7 @@ longer around a holiday, so three days is the least and not the aim.
 ## Walked on the app itself
 
 `node scripts/herald-walk.mjs`, on the native export of every build that goes to him or to a store: one phone that had the
-version before, the evening before the day (nothing), the day (the tour, each stop lit, every number, the notes), and the
+version before, the evening before the day (nothing), the day (the tour, each stop outlined, every number, the notes), and the
 next open (told once). What to expect is read from the version's own list, so the walk is the same for every update.
 
 ## What refuses an update

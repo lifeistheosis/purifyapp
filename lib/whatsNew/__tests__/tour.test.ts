@@ -143,12 +143,6 @@ describe("the 1.9 tour as data", () => {
     expect(ids(tour([step("p", undefined, null), step("q", true), step("r"), step("s")], ["q"]))).toEqual(["r", "s", "p"]);
   });
 
-  it("asks for a try only where the element stays on its page when used", () => {
-    // None in 1.9: a verse, the translations, a plan, the Creed and an event
-    // each open a sheet or a page of their own when tapped.
-    expect(TOUR.steps.filter((s) => s.tryIt).map((s) => s.id)).toEqual([]);
-  });
-
   it("names Purify Plus on the stop that is Plus's, in every language, and on no other", () => {
     // The new plans are Purify Plus's; the journal's day, the verse, the
     // Bibles, the Creed and History's pictures are every reader's. A stop
@@ -186,7 +180,7 @@ describe("the 1.9 tour as data", () => {
     // The layer asks the app's own switch, per reader's surface.
     const layer = fs.readFileSync(path.join(ROOT, "components/whats-new/tour/TourLayer.tsx"), "utf8");
     expect(layer).toContain("const plusSold = plusEnforcedFor(clientSurface());");
-    expect(layer).toContain("story={t(storyKey(shownStep, plusSold))}");
+    expect(layer).toContain('story={found ? t(storyKey(step, plusSold)) : ""}');
   });
 });
 
@@ -194,7 +188,7 @@ describe("the tour's words", () => {
   const keys = [TOUR.name, TOUR.line, ...TOUR.steps.flatMap((s) => [s.title, s.body, ...(s.bodyFree ? [s.bodyFree] : [])])];
   /** Each stop's lines: its own, and the one without Plus where it has one. */
   const lines = TOUR.steps.flatMap((s) => [s.body, ...(s.bodyFree ? [s.bodyFree] : [])]);
-  const own = ["tour.offer.see", "tour.close.title", "tour.close.body", "tour.replay"];
+  const own = ["tour.offer.see", "tour.replay"];
   const all = [...new Set([...keys, ...own])];
   const newKeys = all.filter((k) => k.startsWith("tour."));
 
@@ -214,11 +208,8 @@ describe("the tour's words", () => {
     }
   });
 
-  it("keep the close's release number and its bell in every language", () => {
-    for (const lang of LANGS) {
-      expect(CATALOGS[lang]["tour.close.title"], lang).toContain("{version}");
-      expect(CATALOGS[lang]["tour.close.body"].split("{bell}").length, lang).toBe(2);
-    }
+  it("say nothing after the last stop: Done goes back to where the tour began (2.1)", () => {
+    for (const lang of LANGS) expect(Object.keys(CATALOGS[lang]).filter((k) => k.startsWith("tour.close")), lang).toEqual([]);
   });
 
   it("tell each stop's line of the story, every one its own", () => {
@@ -318,23 +309,23 @@ describe("moving through the steps", () => {
   it("starts at the first step there is, from the pop-up or from Take the tour", () => {
     expect(READY.length).toBeGreaterThanOrEqual(4);
     const fromOffer = run({ type: "offer", version: "1.9" }, start);
-    expect(fromOffer).toMatchObject({ phase: "step", index: READY[0], dir: 1, found: false, shown: null, missing: AWAIT });
+    expect(fromOffer).toMatchObject({ phase: "step", index: READY[0], dir: 1, found: false, missing: AWAIT });
     const replay = run({ type: "start", version: "1.9", origin: { route: "/whats-new", via: "replay" } });
     expect(replay).toMatchObject({ phase: "step", index: READY[0], origin: { route: "/whats-new", via: "replay" } });
     expect(run({ type: "start", version: "1.6", origin: ORIGIN })).toBe(IDLE);
   });
 
   it("passes over the steps still awaiting their screens without looking, and does not count them", () => {
-    const lit = run(start, { type: "found", index: READY[0] });
-    expect(stepCount(READY[0], N, missingOf(lit))).toEqual({ at: 1, of: READY.length });
+    const shown = run(start, { type: "found", index: READY[0] });
+    expect(stepCount(READY[0], N, missingOf(shown))).toEqual({ at: 1, of: READY.length });
     for (const i of AWAIT) expect(TOUR.steps[i].awaiting).toBe(true);
   });
 
-  it("lights a step once found, and keeps its words on the card while moving on", () => {
-    const lit = run(start, { type: "found", index: READY[0] });
-    expect(lit).toMatchObject({ phase: "step", index: READY[0], found: true, shown: READY[0] });
-    const moving = reduceTour(lit, { type: "next" });
-    expect(moving).toMatchObject({ phase: "step", index: READY[1], found: false, shown: READY[0] });
+  it("shows a step once found, and not the next one until it is found too", () => {
+    const shown = run(start, { type: "found", index: READY[0] });
+    expect(shown).toMatchObject({ phase: "step", index: READY[0], found: true });
+    const moving = reduceTour(shown, { type: "next" });
+    expect(moving).toMatchObject({ phase: "step", index: READY[1], found: false });
     // A "found" for a step that is not the one being looked for changes nothing.
     expect(reduceTour(moving, { type: "found", index: READY[3] })).toBe(moving);
   });
@@ -348,13 +339,13 @@ describe("moving through the steps", () => {
   it("passes over a missing step, forward, and never waits on it", () => {
     const [a, b, c] = READY;
     const s = run(start, { type: "missing", index: a }, { type: "missing", index: b });
-    expect(s).toMatchObject({ phase: "step", index: c, dir: 1, missing: [...AWAIT, a, b], shown: null });
-    const lit = reduceTour(s, { type: "found", index: c });
-    expect(stepCount(c, N, missingOf(lit))).toEqual({ at: 1, of: READY.length - 2 });
-    expect(canGoBack(lit)).toBe(false);
+    expect(s).toMatchObject({ phase: "step", index: c, dir: 1, found: false, missing: [...AWAIT, a, b] });
+    const shown = reduceTour(s, { type: "found", index: c });
+    expect(stepCount(c, N, missingOf(shown))).toEqual({ at: 1, of: READY.length - 2 });
+    expect(canGoBack(shown)).toBe(false);
   });
 
-  it("walks every step in order, and the end card follows the last", () => {
+  it("walks every step in order, and is past its end after the last", () => {
     let s = run(start);
     const seen: number[] = [];
     for (const i of READY) {
@@ -366,7 +357,7 @@ describe("moving through the steps", () => {
     expect(s).toMatchObject({ phase: "end", version: "1.9", missing: AWAIT });
   });
 
-  it("goes to the end card when every step is missing", () => {
+  it("is past its end when every step is missing", () => {
     let s = run(start);
     for (const i of READY) s = reduceTour(s, { type: "missing", index: i });
     expect(s.phase).toBe("end");
@@ -382,7 +373,7 @@ describe("moving through the steps", () => {
     s = reduceTour(s, { type: "found", index: d });
     expect(canGoBack(s)).toBe(true);
     s = reduceTour(s, { type: "back" });
-    expect(s).toMatchObject({ phase: "step", index: a, dir: -1, found: false, shown: d });
+    expect(s).toMatchObject({ phase: "step", index: a, dir: -1, found: false });
     s = reduceTour(s, { type: "found", index: a });
     expect(canGoBack(s)).toBe(false);
     expect(reduceTour(s, { type: "back" })).toBe(s);
@@ -397,22 +388,22 @@ describe("moving through the steps", () => {
     expect(s).toMatchObject({ phase: "step", index: b, dir: 1, missing: [...AWAIT, a] });
   });
 
-  it("a lit step whose element goes is passed over, its words with it", () => {
+  it("a step shown whose element goes is passed over", () => {
     const [a, b] = READY;
     let s = run(start, { type: "found", index: a });
     s = reduceTour(s, { type: "missing", index: a });
-    expect(s).toMatchObject({ phase: "step", index: b, shown: null, missing: [...AWAIT, a] });
+    expect(s).toMatchObject({ phase: "step", index: b, found: false, missing: [...AWAIT, a] });
   });
 
-  it("ends on Skip from anywhere, and the end card closes on Done", () => {
+  it("ends on Skip from anywhere, and is closed past its end", () => {
     expect(reduceTour(run({ type: "offer", version: "1.9" }), { type: "skip" })).toBe(IDLE);
     expect(reduceTour(run(start, { type: "found", index: READY[0] }), { type: "skip" })).toBe(IDLE);
     let end = run(start);
     for (const i of READY) end = reduceTour(end, { type: "missing", index: i });
     expect(reduceTour(end, { type: "finish" })).toBe(IDLE);
-    // Done means nothing before the end card.
-    const lit = run(start, { type: "found", index: READY[0] });
-    expect(reduceTour(lit, { type: "finish" })).toBe(lit);
+    // Closing it means nothing before its end.
+    const shown = run(start, { type: "found", index: READY[0] });
+    expect(reduceTour(shown, { type: "finish" })).toBe(shown);
     expect(reduceTour(IDLE, { type: "skip" })).toBe(IDLE);
   });
 });

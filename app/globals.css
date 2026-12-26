@@ -5030,37 +5030,28 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
  animation: none;
 }
 
-/* ── What's New: the tour (1.8) ──────────────────────────────────────────
-   The owner's note 49 of build 80: a reader who has updated is shown what
-   the release brings, See what's new and Skip, and a guided tour that lights
-   each new thing on its own screen in turn, with Next, Back, where it stands
-   and Skip at every step (components/whats-new/tour/).
+/* ── What's New: the tour (1.8; drawn again for 2.1) ─────────────────────
+   A reader who has updated is shown what the release brings (the owner's
+   note 49 of build 80): See what's new and Skip, then each new thing on its
+   own page in turn, with Skip, where the tour stands, Back and Next.
 
-   Its look is his pick B of sheet r3-14, "The story of 1.8" (2026-10-31: "the
-   story of 1.8 B."): the title page on the intro's own night, the cross with
-   the horizon under it and the release written in beneath them; a page of
-   the story for each new thing, the screen quiet, dark and low (grey until
-   build 108 note 5, below), the new thing alone in its full light with a
-   bloom of white behind it, and at the foot
-   a line of the story in Lora with the pages as a strip, Skip, Back and Next;
-   the close on the night again. TourLook.tsx draws these classes from what
-   it is handed and decides nothing. Where the lit thing stands, the engine
-   writes on .tour-root (--tour-x, --tour-y, --tour-w, --tour-h, and
-   --tour-open, 0 for the light gone out and 1 for it up) on every frame of a
-   move, and these rules draw the quiet, the bloom and the taps around it from
-   them.
-
-   On the page's tokens, so every palette carries it; the title page and the
-   close are the night on every palette, as the intro is (dark-island). On
-   Parchment the bloom is ink, and nothing glows. Each animation has its
-   escape under data-motion="reduce" at the end of the block: the title page
-   stands finished, as the intro does with motion off, and the pages change in
-   place with the quiet and the light already there. */
+   Drawn again at his word of 2026-12-26 ("i dont like the shadow system on
+   the right. how about a different approach and usually that highlighting
+   system like that with the shadows is low quality"): the page stands as it
+   is, nothing darkened and nothing lit, and the new thing wears the Herald's
+   red outline. One bar at the foot, in the tab bar's place and form. All in
+   the app's sans, on the page's tokens; nothing glows. TourLook.tsx draws
+   these classes from what it is handed and decides nothing; where the outline
+   stands, the engine writes on .tour-root (--tour-x, --tour-y, --tour-w,
+   --tour-h, --tour-r), once, when the page has gone still. The look before it
+   stands in docs/plans/v2.1/herald.md. Each movement has its escape under
+   data-motion="reduce" at the end of the block. */
 .tour-root {
  position: fixed;
  inset: 0;
  z-index: 90;
  pointer-events: none;
+ font-family: var(--font-sans);
 }
 /* The title page continues the apps' intro, so it stands over the intro's
    cover (z 200, components/native/LaunchFrame.tsx) until the cover is gone
@@ -5068,21 +5059,20 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
 .tour-root[data-tour-root="offer"] {
  z-index: 210;
 }
-/* While a stop is shown the page has room after its end, the height of the
-   story's foot, so the last thing on a page can rise above the words
-   (lib/whatsNew/tourDom.ts, planStop). */
-html[data-tour-room] {
- padding-bottom: var(--tour-room, 0px);
-}
 
-/* ── The night: the title page and the close ── */
+/* ── The title page ── */
 .tour-night {
+ --tour-cross-top: calc(var(--inset-top, env(safe-area-inset-top, 0px)) + clamp(36px, 11.25vh, 120px));
+ --tour-words-at: 420ms;
  position: absolute;
  inset: 0;
  overflow: hidden;
  pointer-events: auto;
  color: var(--color-paper);
  background: var(--color-night);
+}
+.tour-night[data-entrance="intro"] {
+ --tour-words-at: 300ms;
 }
 .tour-night-sky {
  position: absolute;
@@ -5101,10 +5091,7 @@ html[data-tour-room] {
  top: 71%;
 }
 /* The intro's cross, standing higher so the release can write itself in
-   under it, with the light it took in the intro. */
-.tour-night {
- --tour-cross-top: calc(var(--inset-top, env(safe-area-inset-top, 0px)) + clamp(36px, 11.25vh, 120px));
-}
+   under it. */
 .tour-cross {
  position: absolute;
  left: 50%;
@@ -5113,7 +5100,6 @@ html[data-tour-room] {
  width: auto;
  max-width: none;
  translate: -50% 0;
- filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.7)) drop-shadow(0 0 26px rgb(255 255 255 / 0.25));
 }
 .tour-night-words {
  position: absolute;
@@ -5125,52 +5111,35 @@ html[data-tour-room] {
  padding: calc(var(--tour-cross-top) + 78px) 30px calc(var(--inset-bottom, env(safe-area-inset-bottom, 0px)) + 18px);
  text-align: center;
 }
-.tour-night[data-night="close"] .tour-night-words {
- padding-top: calc(var(--tour-cross-top) + 90px);
-}
 /* The small line (rule 3 of the fifteen screens, 1.9): sentence case, never
    capitals spaced out. */
 .tour-brand {
- font-family: var(--font-sans);
  font-size: var(--text-caption);
  font-weight: 600;
- color: color-mix(in srgb, var(--color-paper) 62%, transparent);
+ color: color-mix(in srgb, var(--color-paper) 70%, transparent);
 }
-.tour-version {
- margin-top: 2px;
- font-family: var(--font-heading);
- font-size: 66px;
- font-weight: 700;
- line-height: 78px;
- letter-spacing: -0.02em;
- font-variant-numeric: lining-nums;
- color: var(--color-paper);
- text-shadow: 0 0 22px rgb(255 255 255 / 0.35), 0 0 2px rgb(255 255 255 / 0.6);
-}
-.tour-release {
- margin-top: 8px;
- max-width: 340px;
- font-family: var(--font-heading);
- font-size: 20px;
- font-weight: 600;
- line-height: 27px;
- text-wrap: balance;
- color: color-mix(in srgb, var(--color-paper) 94%, transparent);
-}
-/* 2.0's "welcome" look (his word and his yes of 2026-12-05): the reader greeted large where the
-   number stood, under Purify and the number small. A long name breaks rather than leaves the page. */
+/* The reader greeted large, under Purify and the number small (his word and
+   his yes of 2026-12-05). A long name breaks rather than leaves the page. */
 .tour-greeting {
  margin-top: 6px;
  max-width: 330px;
- font-family: var(--font-heading);
- font-size: 34px;
+ font-family: var(--font-sans);
+ font-size: 32px;
  font-weight: 700;
- line-height: 40px;
+ line-height: 39px;
  letter-spacing: -0.02em;
  text-wrap: balance;
  overflow-wrap: anywhere;
  color: var(--color-paper);
- text-shadow: 0 0 22px rgb(255 255 255 / 0.25);
+}
+.tour-release {
+ margin-top: 10px;
+ max-width: 320px;
+ font-size: 17px;
+ font-weight: 500;
+ line-height: 25px;
+ text-wrap: balance;
+ color: color-mix(in srgb, var(--color-paper) 88%, transparent);
 }
 /* Three of what is new: quiet rows, a short rule between them. Never pills. */
 .tour-highlights {
@@ -5178,8 +5147,8 @@ html[data-tour-room] {
  max-width: 300px;
 }
 .tour-highlight {
- font-size: 13.5px;
- line-height: 19px;
+ font-size: 14px;
+ line-height: 20px;
  color: color-mix(in srgb, var(--color-paper) 70%, transparent);
 }
 .tour-highlight + .tour-highlight::before {
@@ -5187,7 +5156,7 @@ html[data-tour-room] {
  display: block;
  width: 18px;
  height: 1px;
- margin: 8px auto;
+ margin: 9px auto;
  background: color-mix(in srgb, var(--color-paper) 25%, transparent);
 }
 .tour-night-actions {
@@ -5198,83 +5167,24 @@ html[data-tour-room] {
  max-width: 340px;
  gap: 6px;
 }
-.tour-close-title {
- font-family: var(--font-heading);
- font-size: 30px;
- font-weight: 700;
- line-height: 38px;
- color: var(--color-paper);
- text-shadow: 0 0 18px rgb(255 255 255 / 0.25);
-}
-.tour-close-line {
- margin-top: 18px;
- max-width: 300px;
- font-family: var(--font-serif);
- font-size: 18px;
- line-height: 26px;
- text-wrap: balance;
- color: color-mix(in srgb, var(--color-paper) 88%, transparent);
-}
-.tour-bell {
- display: inline-grid;
- vertical-align: -3px;
- margin: 0 2px;
- color: var(--color-paper);
- filter: drop-shadow(0 0 5px rgb(255 255 255 / 0.6));
-}
-.tour-signature {
- margin-top: 70px;
- font-family: var(--font-serif);
- font-size: 15px;
- font-style: italic;
- line-height: 22px;
- color: color-mix(in srgb, var(--color-paper) 60%, transparent);
-}
-
-/* The night's own entrance, on the website and wherever no intro came before
-   it: the night comes, the stars come out, the horizon rises under the cross
-   as the cross takes the light (the intro's own lines), and the release
-   writes itself in. */
+/* Its own entrance, on the website and wherever no intro came before it. */
 .tour-night[data-entrance="own"] {
  animation: tour-fade-in 320ms linear backwards;
 }
-.tour-night[data-night="title"][data-entrance="own"] .tour-stars > i {
- animation: tour-fade-in 840ms ease-out backwards;
- animation-delay: var(--star-at);
-}
-.tour-night[data-night="title"][data-entrance="own"] .tour-horizon {
- animation: tour-horizon-rise 1560ms var(--ease-house) backwards;
-}
-.tour-night[data-night="title"][data-entrance="own"] .tour-horizon-level {
- animation: tour-horizon-level 1520ms ease-out 280ms backwards;
-}
 .tour-night[data-entrance="own"] .tour-cross {
- animation:
-  tour-fade-in 420ms var(--ease-house) 120ms backwards,
-  tour-cross-lit 1200ms ease-out 600ms backwards;
+ animation: tour-fade-in 420ms var(--ease-house) 120ms backwards;
 }
-/* Over the intro: the night, the stars and the horizon are already there, and
-   the cross moves up from where the intro left it, at the middle of the
-   screen and as tall as the phone's logo draws it (LAUNCH_CROSS_PX). */
+/* Over the intro: the cross moves up from where the intro left it, at the
+   middle of the screen and as tall as the phone's logo draws it
+   (LAUNCH_CROSS_PX), and gives back the light it took there; the intro's
+   stars and horizon fade as it rises, so nothing is cut. */
 .tour-night[data-entrance="intro"] .tour-cross {
  animation: tour-cross-up 760ms var(--ease-house) backwards;
 }
-/* Plain dark (2.0's "welcome" look; his yes of 2026-12-05: the night goes). Over the intro, its
-   stars and horizon, already on the screen, fade as the cross rises, so nothing is cut; on its own
-   entrance they are not drawn (TourLook.tsx, Night). */
-.tour-night[data-ground="plain"][data-entrance="intro"] :is(.tour-stars, .tour-horizon) {
+.tour-night[data-entrance="intro"] :is(.tour-stars, .tour-horizon) {
  animation: tour-fade-out 700ms var(--ease-house) forwards;
 }
 /* The words: each rises in after the one before it (--at, its place). */
-.tour-night {
- --tour-words-at: 1300ms;
-}
-.tour-night[data-entrance="intro"] {
- --tour-words-at: 300ms;
-}
-.tour-night[data-night="close"] {
- --tour-words-at: 420ms;
-}
 .tour-night-words > *,
 .tour-highlight {
  animation: tour-rise 480ms var(--ease-house) backwards;
@@ -5283,15 +5193,14 @@ html[data-tour-room] {
 .tour-highlights {
  animation: none;
 }
-/* The night lifts away as the intro does, its words first: they rise away in
-   the first half of the lift, and the night fades after them over the page
-   that has come under it, so no word of the title page ever stands over the
-   page (build 108 note 5: filmed on the export, Welcome back and See what's
-   new stood over Today for a third of a second as the night went first).
-   Opacity and transform alone, on every screen: no blur, which is drawn again
-   over the whole screen on every frame it moves. */
+/* The title page goes as the intro does, its words first: they rise away at
+   the tap, and the ground fades after them over the page that has come under
+   it, so no word of it ever stands over the page (build 108 note 5). Opacity
+   and transform alone. */
 .tour-night[data-leaving] {
  pointer-events: none;
+}
+.tour-night[data-leaving="all"] {
  animation: tour-fade-out 600ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
 }
 .tour-night[data-leaving] > * {
@@ -5313,219 +5222,12 @@ html[data-tour-room] {
   transform: translateY(12px);
  }
 }
-@keyframes tour-horizon-rise {
- from {
-  transform: translateY(40vh);
- }
-}
-@keyframes tour-horizon-level {
- from {
-  opacity: 0.2;
- }
-}
-@keyframes tour-cross-lit {
- from {
-  filter: drop-shadow(0 0 0 rgb(255 255 255 / 0)) drop-shadow(0 0 0 rgb(255 255 255 / 0));
- }
-}
 @keyframes tour-cross-up {
  from {
   top: calc(50% - 40px);
   height: 80px;
+  filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.7)) drop-shadow(0 0 26px rgb(255 255 255 / 0.25));
  }
-}
-
-/* ── A page of the story ── */
-/* The quiet: the page dark and low, the lit thing clear in its own light.
-   One layer that darkens what is behind it, with a soft hole where the lit
-   thing is. It greyed the page, with a filter on what was behind it, until
-   that was found to be the tour's lag: such a layer is drawn again over the
-   whole screen on every frame the page or the light moves. On a computer at
-   his word of 2026-11-29 ("the take the tour system is laggy on pc"; through
-   the seven stops of 1.9 at 1402 by 886, 135 frames over 25ms with the grey,
-   47 with the dark), and on a phone at build 108's note 5 (his word of
-   2026-12-06: "the tour is buggy overrall and laggy"), where the Android web
-   view drops frames under such a filter as it does under the gift box's and
-   the verse card's (their own notes in this file). It comes and goes by its
-   own colour, never by the opacity of a box around it.
-   lib/whatsNew/__tests__/tourCalm.test.ts holds it. */
-.tour-hush {
- position: absolute;
- inset: 0;
- pointer-events: none;
-}
-.tour-hush-veil {
- --tour-cx: calc(var(--tour-x, 0px) + var(--tour-w, 0px) / 2);
- --tour-cy: calc(var(--tour-y, 0px) + var(--tour-h, 0px) / 2);
- --tour-rx: calc((var(--tour-w, 0px) / 2 + 16px) * var(--tour-open, 0) + 0.5px);
- --tour-ry: calc((var(--tour-h, 0px) / 2 + 16px) * var(--tour-open, 0) + 0.5px);
- position: absolute;
- inset: 0;
- background: rgb(0 0 0 / 0);
- -webkit-mask-image: radial-gradient(var(--tour-rx) var(--tour-ry) at var(--tour-cx) var(--tour-cy), transparent 58%, #000 100%);
- mask-image: radial-gradient(var(--tour-rx) var(--tour-ry) at var(--tour-cx) var(--tour-cy), transparent 58%, #000 100%);
-}
-/* It comes in as a page of the story is first shown, from See what's new or
-   from Take the tour alike, and goes at Skip (below). */
-.tour-hush[data-shown] .tour-hush-veil {
- background: rgb(0 0 0 / 0.6);
- animation: tour-hush-dark 560ms var(--ease-house) 200ms backwards;
-}
-@keyframes tour-hush-dark {
- from {
-  background-color: rgb(0 0 0 / 0);
- }
-}
-/* The bloom of white behind the lit thing. Plain white on the quiet, with no
-   blend mode: a blend mode here makes the tour's layer a group of its own,
-   and the quiet, inside that group, then has nothing behind it to grey
-   (seen on the export: the page stayed in full colour). */
-.tour-bloom {
- position: absolute;
- left: 0;
- top: 0;
- width: calc(var(--tour-w, 0px) + 90px);
- height: calc(var(--tour-h, 0px) + 90px);
- transform: translate(calc(var(--tour-x, 0px) - 45px), calc(var(--tour-y, 0px) - 45px));
- border-radius: 50%;
- opacity: var(--tour-open, 0);
- background: radial-gradient(closest-side, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.07) 55%, rgb(255 255 255 / 0));
-}
-/* The night between two pages of the story (build 108 note 5, his word of
-   2026-12-06: "the tour is buggy overrall and laggy"). Where a stop stands on
-   a page of its own, the light goes out and the screen goes to the night, the
-   page changes unseen under it, and the night lifts as the light comes up on
-   the new thing once the page has gone still (lib/whatsNew/tourDom.ts, DIP_MS
-   and DIP_LIFT_MS; the engine writes data-dip on the root). The browser's
-   picture of the page switch held the tour inside the page's: the quiet blinked
-   to the page's ground at every stop, and the tab bar stood over Skip, Back and
-   Next. Opacity alone, under the story's foot, which stays. */
-.tour-dip {
- position: absolute;
- inset: 0;
- pointer-events: none;
- background: var(--color-night);
- opacity: 0;
- transition: opacity 320ms var(--ease-house);
-}
-.tour-root[data-dip] .tour-dip {
- opacity: 1;
- transition-duration: 200ms;
-}
-/* What takes a tap round the lit thing and does nothing with it (TourLayer). */
-.tour-block {
- position: absolute;
- pointer-events: auto;
- touch-action: none;
-}
-
-/* The story's foot: the night rising from the screen's edge, the pages as a
-   strip, the line of the story, Skip, Back and Next. At the top instead over
-   a thing held low on the screen. */
-.tour-foot {
- position: absolute;
- inset-inline: 0;
- bottom: 0;
- pointer-events: none;
- padding: 64px 0 calc(var(--inset-bottom, env(safe-area-inset-bottom, 0px)) + 22px);
- background: linear-gradient(180deg, transparent 0, color-mix(in srgb, var(--color-night) 88%, transparent) 40px, color-mix(in srgb, var(--color-night) 98%, transparent) 64px, var(--color-night) 96px);
- animation: tour-fade-in 420ms var(--ease-house) 260ms backwards;
-}
-.tour-foot[data-place="top"] {
- top: 0;
- bottom: auto;
- padding: calc(var(--inset-top, env(safe-area-inset-top, 0px)) + 18px) 0 64px;
- background: linear-gradient(0deg, transparent 0, color-mix(in srgb, var(--color-night) 88%, transparent) 40px, color-mix(in srgb, var(--color-night) 98%, transparent) 64px, var(--color-night) 96px);
-}
-.tour-foot-body {
- max-width: 560px;
- margin: 0 auto;
- padding: 0 24px;
- pointer-events: auto;
-}
-.tour-strip {
- display: flex;
- gap: 5px;
- height: 3px;
-}
-.tour-strip > i {
- position: relative;
- flex: 1;
- overflow: hidden;
- border-radius: 2px;
- background: color-mix(in srgb, var(--color-paper) 16%, transparent);
-}
-.tour-strip > i::after {
- content: "";
- position: absolute;
- inset: 0;
- background: var(--color-paper);
- box-shadow: 0 0 8px rgb(255 255 255 / 0.7);
- transform: scaleX(0);
- transform-origin: 0 50%;
- transition: transform 380ms var(--ease-house) 200ms;
-}
-[dir="rtl"] .tour-strip > i::after {
- transform-origin: 100% 50%;
-}
-.tour-strip > i[data-on]::after {
- transform: scaleX(1);
-}
-.tour-page {
- margin-top: 15px;
- animation: tour-page-in 420ms var(--ease-house) 120ms backwards;
-}
-@keyframes tour-page-in {
- from {
-  opacity: 0;
-  transform: translateY(10px);
- }
-}
-.tour-foot-body[data-moving] .tour-page {
- opacity: 0.4;
- transition: opacity var(--duration-fast) var(--ease-house);
-}
-/* Where the page stands and its title, and Skip below: 70% of the ink, so they read at 4.5:1 or
-   more on every palette (52% and 64% fell to 3.1:1 on Light and 4.2:1 on Candlelight, found on
-   the 2.0 stills; lib/whatsNew/__tests__/tour20.test.ts measures them). */
-.tour-page-k {
- font-size: 12px;
- font-weight: 600;
- line-height: 16px;
- letter-spacing: 0.01em;
- font-variant-numeric: tabular-nums;
- color: color-mix(in srgb, var(--color-paper) 70%, transparent);
-}
-.tour-page-s {
- margin-top: 9px;
- font-family: var(--font-serif);
- font-size: 19px;
- line-height: 27px;
- text-wrap: pretty;
- color: color-mix(in srgb, var(--color-paper) 94%, transparent);
-}
-.tour-ctl {
- display: flex;
- align-items: center;
- justify-content: space-between;
- gap: 10px;
- margin-top: 18px;
- margin-inline-start: -8px;
-}
-.tour-ctl-way {
- display: flex;
- gap: 8px;
-}
-/* The tour leaving at Skip: the quiet, the bloom, the night between pages and the foot go together. */
-.tour-root[data-exiting] .tour-hush-veil {
- background: transparent;
- transition: background-color 240ms var(--ease-house);
-}
-.tour-root[data-exiting] .tour-bloom,
-.tour-root[data-exiting] .tour-dip,
-.tour-root[data-exiting] .tour-foot {
- opacity: 0;
- transition: opacity 240ms var(--ease-house);
 }
 @keyframes tour-lift-clear {
  to {
@@ -5534,9 +5236,76 @@ html[data-tour-room] {
  }
 }
 
-/* The buttons. The way on is the lit one: white with a soft white glow. */
-.tour-primary,
-.tour-secondary,
+/* ── A stop: the page as it is ── */
+/* The outline on the new thing: the line a new thing wears in its list
+   (.lib-new-edge), drawn over the page at the place measured on it. It fades
+   in once the page has gone still, and out as the tour moves on. */
+.tour-ring {
+ position: absolute;
+ left: 0;
+ top: 0;
+ width: var(--tour-w, 0px);
+ height: var(--tour-h, 0px);
+ transform: translate(var(--tour-x, 0px), var(--tour-y, 0px));
+ border-radius: var(--tour-r, 20px);
+ box-shadow: inset 0 0 0 1.5px var(--color-crimson);
+ opacity: 0;
+ transition: opacity 160ms var(--ease-house);
+}
+.tour-root[data-ring] .tour-ring {
+ opacity: 1;
+ transition-duration: var(--duration-base);
+}
+/* What takes a tap on the page and does nothing with it (TourLayer). */
+.tour-block {
+ position: absolute;
+ inset: 0;
+ pointer-events: auto;
+ touch-action: none;
+}
+/* The bar, where the tabs stand (components/nav/MobileTabBar.tsx), and as
+   tall. Pictured apart from the page in a page switch, as the tab bar is, so
+   it stands still while the page behind it changes (lib/ui/routeMotion.ts). */
+.tour-bar {
+ position: absolute;
+ inset-inline: 0;
+ bottom: 0;
+ padding-inline: 12px;
+ pointer-events: none;
+ view-transition-name: tour-bar;
+ animation: tour-fade-in var(--duration-fast) var(--ease-house) backwards;
+}
+.tour-bar-card {
+ display: grid;
+ min-height: 76px;
+ grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+ align-items: center;
+ pointer-events: auto;
+}
+.tour-count {
+ font-size: 13px;
+ font-weight: 500;
+ line-height: 18px;
+ white-space: nowrap;
+ font-variant-numeric: tabular-nums;
+ color: color-mix(in srgb, var(--color-paper) 70%, transparent);
+}
+.tour-way {
+ display: flex;
+ justify-content: flex-end;
+ gap: 2px;
+}
+/* The tour leaving: the bar and the outline go together, and the tabs come
+   back. */
+.tour-root[data-exiting] .tour-bar {
+ opacity: 0;
+ transition: opacity var(--duration-fast) var(--ease-house);
+}
+
+/* The buttons. */
+.tour-see,
+.tour-next,
+.tour-take,
 .tour-quiet {
  display: inline-flex;
  min-height: 44px;
@@ -5547,115 +5316,97 @@ html[data-tour-room] {
  font-weight: 600;
  line-height: 1.2;
  text-align: center;
+ white-space: nowrap;
  transition:
   opacity var(--duration-fast) var(--ease-house),
   background-color var(--duration-fast) var(--ease-house),
-  color var(--duration-fast) var(--ease-house),
   scale var(--duration-instant) var(--ease-house);
 }
-.tour-primary {
- min-height: 48px;
+.tour-see {
+ min-height: 52px;
  padding: 0 24px;
+ white-space: normal;
  background: var(--color-paper);
  color: var(--color-night);
- box-shadow: 0 0 18px rgb(255 255 255 / 0.22), 0 6px 14px rgb(0 0 0 / 0.35);
 }
-.tour-night .tour-primary {
- min-height: 52px;
+/* What moves the tour on, and what starts it from What's new (TakeTheTour.tsx):
+   one button. */
+.tour-next,
+.tour-take {
+ color: var(--color-paper);
+ background: color-mix(in srgb, var(--color-paper) 12%, transparent);
 }
-.tour-ctl .tour-primary {
- min-width: 92px;
- min-height: 44px;
+@media (hover: hover) {
+ .tour-next:hover,
+ .tour-take:hover {
+  background: color-mix(in srgb, var(--color-paper) 17%, transparent);
+ }
 }
-.tour-secondary {
- min-width: 80px;
+.tour-next {
+ display: inline-grid;
  padding: 0 18px;
- font-weight: 500;
- color: color-mix(in srgb, var(--color-paper) 86%, transparent);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 18%, transparent);
+}
+/* At the end of a heading, which keeps its own height: 36 to the eye, 44 to a
+   finger (.hit-44). */
+.tour-take {
+ flex: none;
+ min-height: 36px;
+ margin-block: -8px;
+ padding: 0 16px;
+ font-family: var(--font-sans);
+ font-size: 14px;
+}
+/* Next and Done in one place, so the button keeps one width. */
+.tour-next > span {
+ grid-area: 1 / 1;
+}
+.tour-next > span[aria-hidden="true"] {
+ visibility: hidden;
 }
 .tour-quiet {
  padding: 0 14px;
- font-size: 14px;
  font-weight: 500;
- color: color-mix(in srgb, var(--color-paper) 70%, transparent);
+ color: color-mix(in srgb, var(--color-paper) 72%, transparent);
 }
-.tour-primary:active:not(:disabled),
-.tour-secondary:active:not(:disabled),
+.tour-quiet:disabled {
+ visibility: hidden;
+}
+.tour-see:active,
+.tour-next:active,
+.tour-take:active,
 .tour-quiet:active {
  scale: var(--press-scale-sm);
 }
-.tour-primary:disabled,
-.tour-secondary:disabled {
- opacity: 0.35;
-}
-/* The lit candle (components/ui/icons/Lampada.tsx) on a lit plate, on What's
-   New's Take the tour (components/whats-new/TakeTheTour). */
-.tour-mark {
- display: grid;
- flex: none;
- width: 40px;
- height: 40px;
- place-items: center;
- border-radius: 50%;
- color: var(--color-paper);
- background: var(--color-night-soft);
- background: linear-gradient(180deg, color-mix(in srgb, var(--color-night-soft) 88%, var(--color-paper)), var(--color-night-soft));
- box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-paper) 14%, transparent), 0 0 18px rgb(255 255 255 / 0.16), 0 4px 10px rgb(0 0 0 / 0.45);
-}
-
-/* Parchment: the quiet is ink, the bloom is ink, and nothing glows. */
-html[data-reading-mode="parchment"] .tour-bloom {
- background: radial-gradient(closest-side, color-mix(in srgb, var(--color-paper) 12%, transparent), color-mix(in srgb, var(--color-paper) 4%, transparent) 55%, transparent);
-}
-html[data-reading-mode="parchment"] .tour-strip > i::after,
-html[data-reading-mode="parchment"] .tour-ctl .tour-primary {
- box-shadow: none;
-}
-html[data-reading-mode="parchment"] .tour-mark {
- background: linear-gradient(180deg, #fdf9f0, #ece2cb);
- box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(43 35 23 / 0.1), 0 2px 5px rgb(70 52 20 / 0.22);
-}
-
 /* Motion off: the title page stands finished, as the intro does with motion
-   off; the pages change in place with the quiet and the light already there;
-   the night goes at once. */
-:where([data-motion="reduce"]) .tour-hush-veil,
-:where([data-motion="reduce"]) .tour-strip > i::after,
-:where([data-motion="reduce"]) .tour-foot-body[data-moving] .tour-page,
-:where([data-motion="reduce"]) .tour-root[data-exiting] .tour-hush-veil,
-:where([data-motion="reduce"]) .tour-root[data-exiting] .tour-bloom,
-:where([data-motion="reduce"]) .tour-dip,
-:where([data-motion="reduce"]) .tour-root[data-exiting] .tour-dip,
-:where([data-motion="reduce"]) .tour-root[data-exiting] .tour-foot,
-:where([data-motion="reduce"]) .tour-primary,
-:where([data-motion="reduce"]) .tour-secondary,
+   off; the outline and the bar are there at once, and go at once. */
+:where([data-motion="reduce"]) .tour-ring,
+:where([data-motion="reduce"]) .tour-root[data-ring] .tour-ring,
+:where([data-motion="reduce"]) .tour-root[data-exiting] .tour-bar,
+:where([data-motion="reduce"]) .tour-see,
+:where([data-motion="reduce"]) .tour-next,
+:where([data-motion="reduce"]) .tour-take,
 :where([data-motion="reduce"]) .tour-quiet {
  transition: none;
 }
 :where([data-motion="reduce"]) .tour-night,
 :where([data-motion="reduce"]) .tour-night *,
-:where([data-motion="reduce"]) .tour-night[data-night="title"][data-entrance="own"] .tour-stars > i,
-:where([data-motion="reduce"]) .tour-night[data-night="title"][data-entrance="own"] .tour-horizon,
-:where([data-motion="reduce"]) .tour-night[data-night="title"][data-entrance="own"] .tour-horizon-level,
 :where([data-motion="reduce"]) .tour-night[data-entrance="own"] .tour-cross,
 :where([data-motion="reduce"]) .tour-night[data-entrance="intro"] .tour-cross,
-:where([data-motion="reduce"]) .tour-hush[data-shown] .tour-hush-veil,
 :where([data-motion="reduce"]) .tour-night-words > *,
 :where([data-motion="reduce"]) .tour-highlight,
-:where([data-motion="reduce"]) .tour-foot,
-:where([data-motion="reduce"]) .tour-page {
+:where([data-motion="reduce"]) .tour-bar {
  animation: none;
 }
-:where([data-motion="reduce"]) .tour-night[data-leaving] {
+:where([data-motion="reduce"]) .tour-night[data-leaving="all"] {
  animation: none;
  opacity: 0;
 }
-:where([data-motion="reduce"]) .tour-night[data-ground="plain"] :is(.tour-stars, .tour-horizon) {
+:where([data-motion="reduce"]) .tour-night[data-entrance="intro"] :is(.tour-stars, .tour-horizon) {
  display: none;
 }
-:where([data-motion="reduce"]) .tour-primary:active:not(:disabled),
-:where([data-motion="reduce"]) .tour-secondary:active:not(:disabled),
+:where([data-motion="reduce"]) .tour-see:active,
+:where([data-motion="reduce"]) .tour-next:active,
+:where([data-motion="reduce"]) .tour-take:active,
 :where([data-motion="reduce"]) .tour-quiet:active {
  scale: none;
 }
@@ -14953,7 +14704,7 @@ html[data-look][data-reading-mode="parchment"] .set-panel {
   inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 8%, transparent),
   0 12px 28px -18px color-mix(in srgb, var(--color-paper) 45%, transparent);
 }
-html[data-look][data-reading-mode="parchment"] :is(.rule-med-disc:not([data-add]), .tour-mark, .set-btn, .set-switch-knob, .shop-knob) {
+html[data-look][data-reading-mode="parchment"] :is(.rule-med-disc:not([data-add]), .set-btn, .set-switch-knob, .shop-knob) {
  background: linear-gradient(180deg, var(--look-paper-high), var(--look-paper-low));
 }
 html[data-look][data-reading-mode="parchment"] :is(.community-half-thumb, .community-tray::after) {

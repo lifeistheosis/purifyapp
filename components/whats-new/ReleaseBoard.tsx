@@ -58,17 +58,20 @@ const iconOf = (href = "") => ICONS[href] ?? ICONS[href.split("/")[1]] ?? Cross;
 export function ReleaseBoard({
   board,
   pictures = {},
+  tour,
   inCard = false,
 }: {
   board: NoteBoard;
   pictures?: Record<string, RowPicture>;
+  /** At the end of New's heading: Take the tour, which walks through those rows (TakeTheTour.tsx). */
+  tour?: ReactNode;
   /** Inside a release's own card (Earlier updates, the admin's preview): one column, its names a level down. */
   inCard?: boolean;
 }) {
   return (
     <div data-release-board="" className={cn("grid gap-x-8", inCard ? "gap-y-7" : "gap-y-9 md:grid-cols-2")}>
       {board.fresh.length ? (
-        <Part id="fresh" inCard={inCard} name={<T k="library.new" />}>
+        <Part id="fresh" inCard={inCard} name={<T k="library.new" />} end={tour}>
           <Rows lines={board.fresh} pictures={{}} />
         </Part>
       ) : null}
@@ -91,11 +94,14 @@ export function ReleaseBoard({
   );
 }
 
-function Part({ id, name, inCard, children }: { id: string; name: ReactNode; inCard: boolean; children: ReactNode }) {
+function Part({ id, name, end, inCard, children }: { id: string; name: ReactNode; end?: ReactNode; inCard: boolean; children: ReactNode }) {
   const Name = inCard ? "h4" : "h2";
   return (
     <section data-release-part={id} className="min-w-0">
-      <Name className={cn("font-sans font-semibold leading-tight text-paper", inCard ? "text-ui" : "text-body")}>{name}</Name>
+      <div className="flex items-center justify-between gap-4">
+        <Name className={cn("min-w-0 font-sans font-semibold leading-tight text-paper", inCard ? "text-ui" : "text-body")}>{name}</Name>
+        {end}
+      </div>
       {children}
     </section>
   );
@@ -115,7 +121,7 @@ function Words({ k, children }: { k?: string; children: string }) {
 
 function Rows({ lines, pictures }: { lines: readonly NoteLine[]; pictures: Record<string, RowPicture> }) {
   return (
-    <ul className="-mx-2 mt-1.5">
+    <ul className="-mx-2 mt-2">
       {lines.map((line) => {
         const picture = line.href ? pictures[line.href] : undefined;
         const Icon = iconOf(line.href);

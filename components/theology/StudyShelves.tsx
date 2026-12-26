@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { NewGlow, NewPill } from "@/components/library/NewMarks";
+import { NewGlow, NewSaid } from "@/components/library/NewMarks";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Check } from "@/components/ui/icons/Check";
@@ -84,7 +84,7 @@ export function StudyShelves({ shelves }: { shelves: StudyShelf[] }) {
                       </span>
                     ) : null}
                     <span className="min-w-0 flex-1">
-                      <NewPill href={study.href} className="mb-1" />
+                      <NewSaid href={study.href} />
                       <span lang="en" dir="ltr" className={`block font-serif text-[17px] font-semibold leading-[1.3] rtl:text-right ${read ? "text-paper/60" : "text-paper"}`}>
                         {study.title}
                       </span>

@@ -188,8 +188,7 @@ export function PrayerRope() {
           <p data-rope-prayer="" className="max-w-[calc(30ch+6rem)] pe-24 font-serif text-title-sm leading-[1.45] text-paper">
             <T k={line.words} />
           </p>
-          {/* What the update's tour lights here: the count, and the knot in hand beside it (its box runs the page's width). */}
-          <p ref={countLine} data-rope-count="" data-tour="/prayers/prayer-rope" className="pe-24 font-sans text-paper" aria-live="polite">
+          <p ref={countLine} data-rope-count="" className="pe-24 font-sans text-paper" aria-live="polite">
             <span className="rope-number text-[64px] font-semibold leading-none tabular-nums">{done ? choice.knotCount : count}</span>
             <span className="ms-2 text-ui text-paper/60">{t("prayers.rope.ofTotal", { total: String(choice.knotCount) })}</span>
           </p>

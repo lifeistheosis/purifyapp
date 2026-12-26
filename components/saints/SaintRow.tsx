@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import { NewGlow, NewPill } from "@/components/library/NewMarks";
+import { NewGlow, NewSaid } from "@/components/library/NewMarks";
 import { T } from "@/components/i18n/T";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import type { Saint } from "@/lib/saints/saints";
@@ -29,7 +29,7 @@ export function SaintRow({ saint }: { saint: Saint }) {
       <NewGlow href={href} />
       <SaintIcon saint={saint} size="xs" />
       <span className="min-w-0 flex-1">
-        <NewPill href={href} className="mb-1" />
+        <NewSaid href={href} />
         <span lang="en" dir="ltr" className="block font-sans text-ui font-semibold leading-snug text-paper rtl:text-right">
           {saint.name}
         </span>

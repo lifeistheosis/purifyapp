@@ -176,11 +176,14 @@ describe("the posts and the stores say what the note says", () => {
 
   it("writes Google Play's text in every language, whole, and inside its box", () => {
     const said = languagesOf(playText(own) ?? "") ?? [];
+    // One line for each new thing and one for each count of the library: nothing left out, in any language.
+    const rows = own.items.filter((it) => typeof it !== "string" && it.title && (!it.category || /^\d+ new$/.test(it.text)));
+    expect(rows.length).toBeGreaterThan(3);
     expect(said.map((l) => l.tag).sort()).toEqual(Object.values(PLAY_LANGUAGES).sort());
     for (const { tag, text } of said) {
       expect([...text].length, tag).toBeLessThanOrEqual(500);
       expect(text, tag).not.toMatch(/\{\w+\}|\b[a-z]+\.[a-z]+\.[a-z]+|—/i);
-      expect(text.match(/^• /gm), tag).toHaveLength(6);
+      expect(text.match(/^• /gm), tag).toHaveLength(rows.length);
     }
   });
 });

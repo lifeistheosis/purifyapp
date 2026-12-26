@@ -34,7 +34,7 @@ const GONE_LINES = [
 ];
 
 describe("What's new opens on the update itself", () => {
-  it("reads top to bottom as one announcement: picture, 'Purify 2.1 is here.', its line, its day, the tour, the update itself, the ones before it, who it is from", () => {
+  it("reads top to bottom as one announcement: picture, 'Purify 2.1 is here.', its line, its day, the update itself with its tour, the ones before it, who it is from", () => {
     const at = (s: string) => {
       const i = PAGE.indexOf(s);
       expect(i, s).toBeGreaterThan(-1);
@@ -46,9 +46,9 @@ describe("What's new opens on the update itself", () => {
       '<T k="whatsnew.isHere" replacements={{ name: "Purify " + release }} />',
       "<T k={RELEASE_HIGHLIGHTS.title} />",
       "{newest?.date",
-      '<TakeTheTour look="button" />',
       'data-release-notes=""',
       "<ReleaseBoard board={board}",
+      "tour={<TakeTheTour />}",
       'href="/whats-new/earlier"',
       '<WhatsNewWord k="signature">',
     ].map(at);
@@ -67,13 +67,20 @@ describe("What's new opens on the update itself", () => {
     }
   });
 
-  it("has the tour as its one button, when the release has one", () => {
+  // His word, 2026-12-26: "take the tour button could look better and fit better with a new design". It stood alone
+  // under the day, an outlined pill with a lamp in it, and it and its air put the fourth new thing under the tabs.
+  it("has the tour as its one button, when the release has one: at the end of the heading New, over what it walks through", () => {
     const tour = read("components/whats-new/TakeTheTour.tsx");
-    expect(tour).toContain('export function TakeTheTour({ look = "row" }: { look?: "row" | "button" })');
-    // Quiet: an outline, as wide as its words. It was a white pill from edge to edge, by far the brightest thing on
-    // the page (his word, 2026-12-25: "I don't like the ui design its too bright").
-    expect(tour).toMatch(/className="tap-press mt-5 inline-flex h-11 [^"]*border border-paper\/20 [^"]*text-paper\/85[^"]*"/);
-    expect(tour).not.toMatch(/bg-paper(?!\/)|text-on-paper/);
+    // The tour's own Next, a little smaller (./tourLook.test.ts holds the two to one look). Quiet: it was once a white
+    // pill from edge to edge, by far the brightest thing on the page ("I don't like the ui design its too bright").
+    expect(tour).toContain('className="tour-take hit-44"');
+    expect(tour).not.toMatch(/components\/ui\/icons|bg-paper(?!\/)|text-on-paper/);
+    const board = read("components/whats-new/ReleaseBoard.tsx");
+    expect(board).toContain('<Part id="fresh" inCard={inCard} name={<T k="library.new" />} end={tour}>');
+    expect(board.match(/end=\{/g)).toHaveLength(1);
+    // Beside the heading and not under it, and the heading keeps its own height.
+    expect(board).toMatch(/<div className="flex items-center justify-between gap-4">\s*<Name [\s\S]*?<\/Name>\s*\{end\}\s*<\/div>/);
+    expect(read("app/globals.css")).toMatch(/\.tour-take \{[^}]*min-height: 36px;\s*margin-block: -8px;/);
     // The pills that opened a picture of each thing went in 2.1: a row opens the thing itself.
     expect(existsSync(join(process.cwd(), "components/whats-new/ReleaseHighlights.tsx"))).toBe(false);
   });

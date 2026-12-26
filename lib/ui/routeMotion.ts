@@ -216,12 +216,12 @@ export function takeNav(from: string, to: string): NavNote {
 }
 
 /**
- * Set on <html> while the update tour is on the screen (components/whats-new/tour/TourLayer.tsx).
- * The tour carries its own page switches: the screen goes to the night between two of its pages and
- * the page changes unseen. A picture of the page taken by the browser would hold the tour's quiet and
- * words inside it: the quiet blinked to the page's own ground at every stop, and the tab bar, pictured
- * apart, stood over Skip, Back and Next for the length of the switch (build 108 note 5, his word of
- * 2026-12-06: "the tour is buggy overrall and laggy").
+ * Set on <html> while the update tour's title page covers the screen (components/whats-new/tour/TourLayer.tsx): its
+ * first stop's page comes under it, unseen. A picture of the page taken by the browser would hold the title page inside
+ * it. The tour before 2.1 had this fault at every stop: its words blinked to the page's own ground, and the tab bar,
+ * pictured apart, stood over Skip, Back and Next for the length of the switch (build 108 note 5, his word of
+ * 2026-12-06: "the tour is buggy overrall and laggy"). From one stop to the next the switch is pictured as any other,
+ * and the tour's bar stands still over it by a name of its own (app/globals.css, .tour-bar).
  */
 export const TOUR_ON_ATTR = "data-tour-on";
 
@@ -242,14 +242,14 @@ export function bySwitch(): boolean {
   return opened;
 }
 
-/** Whether the update tour is carrying page switches itself (TOUR_ON_ATTR). */
+/** Whether the update tour's title page covers a page switch (TOUR_ON_ATTR). */
 export function tourCarries(): boolean {
   return typeof document !== "undefined" && document.documentElement.dataset.tourOn !== undefined;
 }
 
 /**
  * Whether this screen can picture a page switch, and may: the browser has View Transitions, motion
- * is on, the tour is not carrying the switch itself (TOUR_ON_ATTR), and the browser has not just
+ * is on, the tour's title page does not cover the switch (TOUR_ON_ATTR), and the browser has not just
  * taken a step through history of its own (noteBrowserStep).
  */
 export function canMove(): boolean {

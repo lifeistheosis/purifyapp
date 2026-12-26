@@ -51,7 +51,6 @@ export function placeFrom(raw: string | null, now: number): TourState | null {
       index,
       dir: p.dir === -1 ? -1 : 1,
       found: false,
-      shown: null,
       missing,
       origin: { route: origin.route, via: origin.via === "offer" ? "offer" : "replay" },
     };

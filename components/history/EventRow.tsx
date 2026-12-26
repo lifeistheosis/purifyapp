@@ -25,7 +25,7 @@ import Link from "next/link";
 import type { MouseEvent } from "react";
 
 import { EventThumb } from "@/components/history/EventThumb";
-import { NewGlow, NewPill } from "@/components/library/NewMarks";
+import { NewGlow, NewSaid } from "@/components/library/NewMarks";
 import { TimelineNode } from "@/components/ui/icons/TimelineNode";
 import { cn } from "@/lib/cn";
 import type { HistoryEventMeta } from "@/lib/history/events";
@@ -79,7 +79,7 @@ export function EventRow({
         ) : null}
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <NewPill href={`/history/${event.slug}`} className="mb-1.5" />
+            <NewSaid href={`/history/${event.slug}`} />
             <p lang="en" dir="ltr" className="font-sans text-caption font-semibold text-paper/60 tabular-nums rtl:text-right">
               {event.displayDate}
               {event.region ? <span className="font-normal text-paper/50"> · {event.region}</span> : null}

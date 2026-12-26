@@ -15,24 +15,47 @@ my PC, whenever I download the app again, it re-pops up with the new areas. I wa
 And the same day: "also ensure the harold system is objective and systemized so it's not just random try and figure it out
 process". The process, for every update, is one page: `docs/HERALD.md`. This file is the record of 2.1.
 
-Built on the branch for 2.1. **Waiting on his yes:** the look, drawn again (below), and one new sentence of the privacy page.
+Built on the branch for 2.1. **Waiting on his yes:** the outline, the tour and its button (the next part), and one new sentence of the privacy page. One top bar on every page has his yes (2026-12-26).
 
-The pictures: [the news again, before and after](herald/again.webp), [the red outline and a step of the tour](herald/outline-tour.webp), [one top bar, before and after](herald/one-bar.webp). The first round's: [the notes before and after](herald/before-after.webp), [the notes](herald/notes.webp), [the tour](herald/tour.webp), [the marks](herald/marks.webp), [one look, two devices](herald/one-time.webp).
+The pictures: [the outline and the tour, before and after](herald/tour-again.webp), [the news page and its button, before and after](herald/news-button.webp). The round before: [the news](herald/again.webp), [the red outline and a step of the tour](herald/outline-tour.webp), [one top bar](herald/one-bar.webp). The first round: [the notes before and after](herald/before-after.webp), [the notes](herald/notes.webp), [the tour](herald/tour.webp), [the marks](herald/marks.webp), [one look, two devices](herald/one-time.webp).
 
-## Drawn again, 2026-12-26
+## Each choice, and why: the outline, the tour and its button
+
+His answers of 2026-12-26, a maybe to each. On the outline and the tour: "outline got better but the new looks like it doesnt belong there and i dont like the shadow system on the right. how about a different approach and usually that highlighting system like that with the shadows is low quality." On the news: "take the tour button could look better and fit better with a new design". One design, with no other versions of it.
+
+| The choice | Why | What it does for the reader |
+|---|---|---|
+| The red outline stands alone; the word New on it is gone | It was a second red mark on one thing, and it made each new row taller than the rows beside it | The list keeps its shape, and one sign is enough. A screen reader still says New |
+| The tour leaves each page as it is. What is new wears that same red outline | The dark screen hid the page it was showing | They see the real page, and learn the one sign that means new everywhere in Purify |
+| The outline comes once the page is still, and fades where it stands | A frame that sweeps over a page pulls the eye to itself | Calm, and nothing to follow |
+| A page moves only when the new thing is not wholly on the screen | A page that slides for no reason feels loose | Each page opens as it will on any other day |
+| One bar in the tabs' place and in their form: Skip, "1 of 3", Back, Next. Done, on the last | The tour needs a way on, and the app already has a place for one | The thumb is there already, and nothing is covered |
+| The bar does not describe the thing | The thing says its own name and line inside the outline, and a thing is said once on a screen | Less to read. A screen reader hears both |
+| A tap on the page changes nothing, and the bar answers with a small rise | "when on the guided update showcase make it lock click anywhere else other than the buttons" (his word, 2026-11-29) | A reader who taps the page sees where the way on is |
+| One page fades into the next as everywhere in the app, and the bar stands still | A black screen came between two pages | The tour feels like the app, because it is |
+| No closing page: Done goes back to where the tour began | It said that was all, and that the news stays under the bell, where the bell's own light leads anyway | One tap less |
+| The first page, "Welcome back", stays, in the app's sans and with no glow | He said yes to it on 2026-12-05 | The one moment the update is named |
+| The prayer rope is shown at its door on Prayers | On its own page the outline would stand round "0 of 33", which does not say what is new | They see where to find it tomorrow |
+| Take the tour stands at the end of the heading New, and looks like the tour's own Next, a little smaller | It starts a walk through the very rows under that heading. Under the date it belonged to nothing, and it pushed the last new thing under the tabs | One look says what it will show, and all of New is on the first screen |
+
+Tried and not taken: the button as a plain text link (it read as "See all", which opens a list), and as a card in the bar's form (it weighed more than the news).
+
+By eye: every screen is the app's own, and none of it is drawn. No sample words: the names and lines are the update's own, and two keys of the closing page left all 21 languages. Plus is not named. No icon was added; the lamp left the button. The two new history stories wear a soft picture in these screens because the website has their photographs only once it takes 2.1.
+
+## Drawn again, 2026-12-26: the news page and the top bar
 
 His answer to the first round, a maybe: "I don't like the ui design its too bright. and it changes the top bar. the top bar should always stay consistent throughout the app."
 
 | The choice | Why | What it does for the reader |
 |---|---|---|
-| "Take the tour" is a quiet outlined button as wide as its words, not a white slab across the page | It was the brightest thing on the screen | The news is read first |
+| "Take the tour" is a quiet button as wide as its words, not a white slab across the page (where it stands now: the part above) | It was the brightest thing on the screen | The news is read first |
 | The title is the app's sans at a title's size, not a big white serif; every heading too | It shouted, and a serif is not the app's design | One voice down the page |
 | The rows stand on the page itself, as the Saints list's do; the grey glass boxes went | A lit box round every part made the whole page glow | One kind of list in the app |
 | The picture is a quarter darker | Its sky was the next brightest thing | The picture stays, and does not glare |
 | Each new prayer has its row, with its own icon | The update brings two, and the note had left them out | What came is all there |
 | The top bar is the app's own, and now the only one | Held against Settings' bar button by button, the page's was already the same. But 27 pages elsewhere wore an older bar: its arrow 6.5 points and its "i" 4.5 out of line, and 25 of them with no Search | Nothing moves in the bar from one page to the next |
 
-The first screen gives off 3.2% of a white screen's light; it was 10.2%. Measured on two exports at 390 wide, with no scrollbar. The outline, the number, the bell and the tour are as they were.
+The first screen gives off 3.2% of a white screen's light; it was 10.2%. Measured on two exports at 390 wide, with no scrollbar. The number and the bell are as they were.
 
 **Checked on the export:** checkMock by its pixels on all 22 palettes and looks, at 390, 800 and 1032 and in Arabic: the news page, the prayer book with its outlines, and the bar. It found the prayer book's quiet line a hair under the reading contrast while another chapter is open (4.38 to 1), which is older than this and mended. The Herald walk is clean. Every kind of page was measured: Back stands at one place on all 103 that have it.
 
@@ -77,8 +100,8 @@ Its first run compared 2.1 with the 2.0 in the stores and found 22 new things. T
   beside the Old Testament. Both are told now, under Better.
 - **called one new that was not:** the Calendar was there in 2.0 and is redrawn, so it is under Better, and its red outline is
   gone. New has four rows, each of which did not exist.
-- **no tour,** though he asked for one on every update of the app (2026-12-05). It is now the note's own four new rows, in 2.0's
-  look, so nothing in it had to be written or translated.
+- **no tour,** though he asked for one on every update of the app (2026-12-05). It is now the note's own new rows, so nothing in
+  it had to be written or translated.
 - **no posts and no store text.** All 21 pieces of the drop, Google Play's in 21 languages, are drafted from the note.
 
 Six things are not told, each with its reason: a verified priest's welcome, a moderator's Pin and Tag, the end of the free
@@ -103,16 +126,16 @@ export the same questions.
 - **Better and Fixed: one short line each,** no bullets, nothing to unfold. Everything that is there is on the page.
 - On a computer the four stand two by two.
 
-**The outline** is one fine red line and the word New. Its red glow went: a line is enough, and the picture inside it is
-the thing to look at. **The number** is as it was. The extra "30 new" lines on Reading, Chants and Theology went, since
+**The outline** is one fine red line, and nothing else. Its red glow went, and then the word New: a line is enough, and the
+picture inside it is the thing to look at. **The number** is as it was. The extra "30 new" lines on Reading, Chants and Theology went, since
 the door and the outlines had said it. **The bell's card** is unchanged: it already carries the same picture and line.
 
 Also outlined now, from the note's own rows: the prayer rope on Prayers, and Prayers and The calendar in Settings; and
 Find a parish has its number on Discover.
 
-**The tour** (`tourOfRows` in `lib/whatsNew/tour.ts`): the look he approved for 2.0, plain dark with the cross and "Welcome back",
-then one stop for each new row, in its own name and line, lighting the thing itself. Four stops where 2.0 had nine, and Skip on
-every page. On the prayer rope the light is on the count and the knot in hand, so the words stay at the foot and cover nothing.
+**The tour** (`tourOfRows` in `lib/whatsNew/tour.ts`): the welcome he approved for 2.0, plain dark with the cross and "Welcome back",
+then one stop for each new row, the thing itself outlined on its own page. 2.0 had nine stops. How it looks and why: the table above.
+Where the row's page would not say what is new, the stop is the thing's door (`DOORS` in the same file: the prayer rope, on Prayers).
 
 ## Checked
 

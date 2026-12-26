@@ -11,9 +11,10 @@ import { createClient } from "@/lib/supabase/client";
 
 /**
  * The Herald's marks (build 102 note 5; redrawn for 2.1, his word of 2026-12-25: "more simplified, more clean ... one
- * time, one done"). Three, and no more: a red number on a door, a fine red outline with the word New on the thing
- * itself, and, on its own page, that it is new. All in the Church's red, the one red the app uses for what needs the
- * eye; still, never a pulse. What clears them, and why they never come back: lib/library/newMarks.ts.
+ * time, one done"). Three, and no more: a red number on a door, a fine red outline on the thing itself, and, on its own
+ * page, that it is new. All in the Church's red, the one red the app uses for what needs the eye; still, never a pulse.
+ * The outline carries no word (his word of 2026-12-26: "outline got better but the new looks like it doesnt belong
+ * there"). What clears them, and why they never come back: lib/library/newMarks.ts.
  */
 
 /**
@@ -76,7 +77,8 @@ function useLookedAt(ref: RefObject<HTMLElement | null>, href: string, live: boo
 
 /**
  * The outline round a new thing where it stands in its list. The card is the parent, which stands `relative`; nothing
- * in it moves. The word is NewPill, in the card's own words, never laid over its picture.
+ * in it moves. It stands alone: what it says is said to a screen reader by NewSaid. The update's tour wears the same
+ * line (app/globals.css, .tour-ring).
  */
 export function NewGlow({ href, className }: { href: string; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -86,12 +88,12 @@ export function NewGlow({ href, className }: { href: string; className?: string 
   return <span ref={ref} aria-hidden data-new-edge="" className={cn("lib-new-edge pointer-events-none absolute inset-0 rounded-[inherit]", className)} />;
 }
 
-/** "New", at the head of a new thing's words in its list. */
-export function NewPill({ href, className }: { href: string; className?: string }) {
+/** "New", at the head of a new thing's words in its list, for a reader who hears the screen. Never drawn. */
+export function NewSaid({ href }: { href: string }) {
   const { t } = useTranslate();
   if (!useNewMarks().isNew(href)) return null;
   return (
-    <span data-new-mark="" className={cn("inline-flex self-start rounded-pill bg-crimson px-2 py-0.5 font-sans text-[11px] font-bold leading-[1.35] text-white", className)}>
+    <span data-new-mark="" className="sr-only">
       {t("library.new")}
     </span>
   );

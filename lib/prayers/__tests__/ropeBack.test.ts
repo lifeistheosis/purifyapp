@@ -214,7 +214,7 @@ describe("the rope is drawn from frames rendered once", () => {
     expect(screen).toContain('s.style.setProperty("--rope-hand", `${line}px`);');
     expect(screen).toMatch(/function useHandLine\([\s\S]{0,140}useLayoutEffect\(\(\) => \{/);
     expect(screen).toMatch(/function useRoomToSpare\([\s\S]{0,60}useLayoutEffect\(\(\) => \{/);
-    expect(screen).toContain('<p ref={countLine} data-rope-count="" data-tour="/prayers/prayer-rope" className="pe-24 font-sans text-paper" aria-live="polite">');
+    expect(screen).toContain('<p ref={countLine} data-rope-count="" className="pe-24 font-sans text-paper" aria-live="polite">');
     expect(screen).toContain("const line = Math.round(a.top - b.top + a.height / 2);");
     expect(screen).toContain("const hy = hand.current ?? (parseFloat(getComputedStyle(b).getPropertyValue(\"--rope-hand\")) || height / 2);");
     expect(screen).toContain("const { x, y, f } = ropeArcAt(k, place.apexX, place.hy, place.zoom);");
@@ -374,11 +374,11 @@ describe("the rope's foot, clear", () => {
 describe("the rope's door", () => {
   // On a phone the rope is the Jesus Prayer's own tile in Ways to pray from 2.1 (round 12, 5, his yes of 2026-12-20).
   it("opens from the Jesus Prayer's tile on a phone's Prayers, and beside Learn how to pray it on a computer's", () => {
-    expect(read("components/mobile/PrayersMobile.tsx")).toMatch(/href="\/prayers\/prayer-rope"\s+heading="h3"\s+label=\{<T k="prayers\.jesusPrayer" \/>\}\s+sub=\{<T k="prayers\.rope\.title" \/>\}/);
+    expect(read("components/mobile/PrayersMobile.tsx")).toMatch(/href="\/prayers\/prayer-rope"\s+tour="\/prayers\/prayer-rope"\s+heading="h3"\s+label=\{<T k="prayers\.jesusPrayer" \/>\}\s+sub=\{<T k="prayers\.rope\.title" \/>\}/);
     for (const rel of ["components/prayers/PrayersDesktop.tsx"]) {
       const code = read(rel);
       const learn = code.indexOf('<T k="ui.learnHowToPrayIt" />');
-      const door = code.indexOf('<Link href="/prayers/prayer-rope" data-rope-door="" className={cn(PILL, "px-4 text-detail")}>');
+      const door = code.indexOf('<Link href="/prayers/prayer-rope" data-rope-door="" data-tour="/prayers/prayer-rope" className={cn(PILL, "px-4 text-detail")}>');
       expect(door, rel).toBeGreaterThan(learn);
       expect(code.slice(learn, door), rel).not.toContain("<div");
       expect(code.slice(door, door + 200), rel).toContain('<T k="prayers.rope.title" />');

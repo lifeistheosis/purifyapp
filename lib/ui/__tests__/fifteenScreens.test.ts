@@ -248,9 +248,9 @@ describe("Found by checkMock on the round 1 export (Updates 29)", () => {
     expect(block).toContain('html[data-reading-mode="cappadocian"] .reader-part-heading {\n  color: color-mix(in oklab, var(--color-paper) 74%, transparent);');
   });
 
-  it("tells the checker why the tour's bloom stays where it is measured, in every language", () => {
+  it("tells the checker why the tour's outline stays where it is measured, in every language", () => {
     const tour = read("components/whats-new/tour/TourLook.tsx");
-    expect(tour).toMatch(/className="tour-bloom"\s+data-mock-allow="mirror"\s+data-mock-why="[^"]*measured on the screen[^"]*"/);
+    expect(tour).toMatch(/className="tour-ring"\s+data-mock-allow="mirror"\s+data-mock-why="[^"]*measured on the screen[^"]*"/);
   });
 
   it("centres the tour's drawing from the reading side's start, so Arabic mirrors it", () => {

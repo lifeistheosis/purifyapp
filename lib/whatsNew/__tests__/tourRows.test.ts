@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import manifest from "@/data/library/new.json";
 
 import { ENTRIES } from "../entries";
-import { TOUR_MAX, awaitingSteps, highlightSteps, tourFor, tourOfRows } from "../tour";
+import { DOORS, TOUR_MAX, awaitingSteps, highlightSteps, tourFor, tourOfRows } from "../tour";
 import { boardOf } from "../updateHierarchy";
 import { compareVersions } from "../version";
 
@@ -27,17 +27,33 @@ describe("an update's tour is its New rows", () => {
 
   it("stops where each row opens, in its name and its line, in the note's order", () => {
     expect(manifest.rows, "run node scripts/new-in-release.mjs").toEqual(rows.map((r) => ({ href: r.href, say: r.say })));
-    expect(tour.steps.map((s) => [s.route, s.title, s.body])).toEqual(rows.slice(0, TOUR_MAX).map((r) => [r.href, r.say?.[0], r.say?.[1]]));
+    expect(tour.steps.map((s) => [s.target, s.title, s.body])).toEqual(rows.slice(0, TOUR_MAX).map((r) => [r.href, r.say?.[0], r.say?.[1]]));
+    for (const s of tour.steps) expect(s.route, s.id).toBe(DOORS[s.target] ?? s.target);
     expect(tour.steps.length).toBeLessThanOrEqual(5);
-    expect(tour.look).toBe("welcome");
-    expect(highlightSteps(tour).map((s) => s.route)).toEqual(rows.slice(0, 3).map((r) => r.href));
+    expect(highlightSteps(tour).map((s) => s.target)).toEqual(rows.slice(0, 3).map((r) => r.href));
     // No season and nothing still to come: every stop is there for every reader.
     expect(awaitingSteps(tour)).toEqual([]);
   });
 
-  it("finds something to light on each page: data-tour, by the row's own address", () => {
+  it("finds something to outline on each page: data-tour, by the row's own address", () => {
     const source = [...screens("app"), ...screens("components")].map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
-    for (const s of tour.steps) expect(source.split(`tour="${s.target}"`).length - 1, `mark what is new on ${s.route}: data-tour="${s.target}"`).toBe(1);
+    for (const s of tour.steps) {
+      // Once on its page; at a door, once on the phone's page and once on the computer's.
+      const want = DOORS[s.target] ? 2 : 1;
+      expect(source.split(`tour="${s.target}"`).length - 1, `mark what is new on ${s.route}: data-tour="${s.target}"`).toBe(want);
+    }
+  });
+
+  it("shows the prayer rope at its door, where it says its name, and not on its own page, where the count stands", () => {
+    // Its page says "0 of 33": outlined there, it did not say what is new (drawn 2026-12-26).
+    const rope = tourOfRows("9.9", [{ href: "/prayers/prayer-rope", say: ["a", "b"] }, { href: "/calendar", say: ["c", "d"] }])!.steps[0];
+    expect(rope).toMatchObject({ id: "/prayers/prayer-rope", route: "/prayers", target: "/prayers/prayer-rope" });
+    const read = (f: string) => fs.readFileSync(path.join(ROOT, f), "utf8");
+    expect(read("components/mobile/PrayersMobile.tsx")).toContain('tour="/prayers/prayer-rope"');
+    expect(read("components/prayers/PrayersDesktop.tsx")).toContain('data-tour="/prayers/prayer-rope"');
+    expect(read("components/prayers/PrayerRope.tsx")).not.toContain("data-tour");
+    // And the door wears the outline a new thing wears, so what the tour shows is what is marked after it.
+    expect(read("components/mobile/SoftTiles.tsx")).toMatch(/<NewGlow href=/);
   });
 
   it("has none for an update with fewer than two new things, and keeps the older tours as they were", () => {

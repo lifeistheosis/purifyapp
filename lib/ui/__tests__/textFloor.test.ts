@@ -20,7 +20,7 @@ const KEPT: Record<string, { lines: string[]; why: string }> = {
   "components/search/SearchRows.tsx": { lines: ["line-clamp-2 font-sans text-[11px]", "search-count"], why: "a door's name in its tile, and its count in a badge" },
   "components/you/KeptShelf.tsx": { lines: ["line-clamp-2"], why: "a cover's line under it, in the shelf" },
   "components/you/KeptVerse.tsx": { lines: ["inline-grid h-4"], why: "a verse number in its small box" },
-  "components/library/NewMarks.tsx": { lines: ["rounded-full bg-crimson", "data-new-mark"], why: "the New count and mark, in their badges" },
+  "components/library/NewMarks.tsx": { lines: ["rounded-full bg-crimson"], why: "the New count, in its badge" },
   "components/nav/NotificationsButton.tsx": { lines: ["rounded-full bg-crimson"], why: "the bell's count, in its badge" },
   "components/shop/CartFab.tsx": { lines: ["badge-bump"], why: "the cart's count, in its badge" },
   "components/shop/ShopBrowseControls.tsx": { lines: ["rounded-full bg-paper px-1"], why: "the filters' count, in its badge" },

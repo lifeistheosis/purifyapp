@@ -120,7 +120,7 @@ export function PrayersDesktop({ chantCovers }: { chantCovers: readonly ShelfCov
                 <Link href="/prayers/learning/jesus-prayer" className={cn(PILL, "px-4 text-detail")}>
                   <T k="ui.learnHowToPrayIt" />
                 </Link>
-                <Link href="/prayers/prayer-rope" data-rope-door="" className={cn(PILL, "px-4 text-detail")}>
+                <Link href="/prayers/prayer-rope" data-rope-door="" data-tour="/prayers/prayer-rope" className={cn(PILL, "px-4 text-detail")}>
                   <T k="prayers.rope.title" />
                 </Link>
               </div>

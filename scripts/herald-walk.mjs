@@ -94,40 +94,68 @@ console.log("\n2. The day: the tour opens by itself");
     await settle(page, 3500);
     must((await offer.innerText()).includes(release), `and names ${release}`);
     await page.screenshot({ path: path.join(SHOTS, "0.png") });
-    await offer.locator(".tour-primary").tap({ timeout: 5000 }).catch(() => {});
+    await offer.locator(".tour-see").tap({ timeout: 5000 }).catch(() => {});
   }
+  // The pages the tour goes to: a new thing's own, or the one its door stands on (lib/whatsNew/tour.ts, DOORS).
+  const been = new Set();
   let last = "";
   for (const [i, row] of came ? stops.entries() : []) {
     await page
       .waitForFunction((was) => { const r = document.querySelector("[data-tour-root]"); return r && !r.hasAttribute("data-tour-moving") && r.dataset.tourStop && r.dataset.tourStop !== was; }, last, { timeout: 25_000 })
       .catch(() => {});
     await settle(page, 700);
-    const at = await page.evaluate(() => {
+    const at = await page.evaluate((href) => {
       const root = document.querySelector("[data-tour-root]");
-      const box = (k) => parseFloat(getComputedStyle(root).getPropertyValue(`--tour-${k}`));
-      const words = document.querySelector(".tour-foot-body")?.getBoundingClientRect();
-      return root ? { stop: root.dataset.tourStop ?? "", path: location.pathname, top: box("y"), bottom: box("y") + box("h"), width: box("w"), wordsTop: words?.top ?? 0, wordsBottom: words?.bottom ?? 0 } : null;
-    });
+      if (!root) return null;
+      const css = getComputedStyle(root);
+      const line = Object.fromEntries(["x", "y", "w", "h"].map((k) => [k, parseFloat(css.getPropertyValue(`--tour-${k}`)) || 0]));
+      const visible = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
+      const thing = [...document.querySelectorAll(`[data-tour="${href}"]`)].find(visible);
+      const box = thing?.getBoundingClientRect();
+      const link = thing?.closest("a") ?? thing?.querySelector("a");
+      return {
+        stop: root.dataset.tourStop ?? "",
+        path: location.pathname.replace(/(.)\/$/, "$1"),
+        leads: link ? new URL(link.href).pathname.replace(/(.)\/$/, "$1") : "",
+        count: document.querySelector(".tour-count")?.textContent.trim() ?? "",
+        // Eight pixels: words with no edge of their own are outlined that far outside them.
+        round: Boolean(box) && root.hasAttribute("data-ring") && line.w > 8 && line.h > 8 && line.x >= box.left - 9 && line.y >= box.top - 9 && line.x + line.w <= box.right + 9 && line.y + line.h <= box.bottom + 9,
+        foot: line.y + line.h,
+        middle: { x: line.x + line.w / 2, y: line.y + line.h / 2 },
+        bar: document.querySelector("[data-tour-bar]")?.getBoundingClientRect().top ?? 0,
+      };
+    }, row.href);
     last = at?.stop ?? last;
-    must(at?.stop === row.href && at.path.replace(/\/$/, "") === row.href, `stop ${i + 1} of ${stops.length} stands on ${row.href}`);
-    must(Boolean(at) && at.width > 8 && (at.bottom <= at.wordsTop + 1 || at.top >= at.wordsBottom - 1), "it lights what is new, and its words do not cover it");
+    if (at) been.add(at.path);
+    must(at?.stop === row.href && (at.path === row.href || at.leads === row.href), `stop ${i + 1} of ${stops.length} shows ${row.href}, on ${at?.path}`);
+    must(Boolean(at) && at.round && at.foot <= at.bar, "it outlines what is new, clear of the bar");
+    must(Boolean(at) && at.count.includes(String(i + 1)) && at.count.includes(String(stops.length)), `and the bar says where it stands (${at?.count})`);
     await page.screenshot({ path: path.join(SHOTS, `${i + 1}.png`) });
-    await page.locator(".tour-ctl .tour-primary").tap({ timeout: 5000 }).catch(() => {});
+    if (at && i === 0) {
+      await page.touchscreen.tap(at.middle.x, at.middle.y);
+      await settle(page, 700);
+      const after = await page.evaluate(() => [document.querySelector("[data-tour-root]")?.dataset.tourStop, location.pathname.replace(/(.)\/$/, "$1")]);
+      must(after[0] === at.stop && after[1] === at.path, "a tap on the page changes nothing");
+    }
+    await page.locator("[data-tour-bar] .tour-next").tap({ timeout: 5000 }).catch(() => {});
   }
   if (came) {
-    await page.waitForFunction(() => document.querySelector("[data-tour-root]")?.dataset.tourRoot === "end", null, { timeout: 15_000 }).catch(() => {});
-    await settle(page, 1500);
-    await page.locator('[data-tour-root="end"] button').last().tap({ timeout: 5000 }).catch(() => {});
+    await page.waitForFunction(() => !document.querySelector("[data-tour-root]"), null, { timeout: 15_000 }).catch(() => {});
     await settle(page, 1800);
-    must((await page.locator("[data-tour-root]").count()) === 0 && new URL(page.url()).pathname === "/", "Done closes it where it began");
+    must((await page.locator("[data-tour-root]").count()) === 0 && new URL(page.url()).pathname === "/", "Done, on the last, goes back to where it began");
+    // Back under the finger, not only on the page: what a tap on a tab would land on is that tab.
+    const tabs = await page.evaluate(() => {
+      const links = [...document.querySelectorAll("[data-tab-bar] a")].filter((e) => e.getClientRects().length > 0);
+      return links.length > 3 && links.every((a) => { const r = a.getBoundingClientRect(); return a.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); });
+    });
+    must(tabs, "and the tabs are back in the bar's place");
   }
 
   console.log("\n3. The marks, the bell and the notes");
   await go(page, "/discover");
   await settle(page);
   const { doors } = await shown(page);
-  // The tour has been through the doors it stopped behind (Find a parish), so their numbers are gone; every other stands.
-  const been = new Set(stops.map((r) => r.href));
+  // A door the tour has been through has no number left; every other stands.
   const want = Object.fromEntries(Object.entries(sections).filter(([k, v]) => v.length && !["prayers", "settings"].includes(k) && !been.has(`/${k}`)).map(([k, v]) => [k, String(v.length)]));
   must(JSON.stringify(Object.entries(doors).sort()) === JSON.stringify(Object.entries(want).sort()), `each door counts what is new behind it (${JSON.stringify(doors)}, wanted ${JSON.stringify(want)})`);
   await go(page, `/${full}`);

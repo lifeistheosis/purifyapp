@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 
 import { WorkCover } from "@/components/covers/WorkCover";
-import { NewGlow, NewPill } from "@/components/library/NewMarks";
+import { NewGlow, NewSaid } from "@/components/library/NewMarks";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { ScrollRail } from "@/components/ui/ScrollRail";
@@ -251,7 +251,7 @@ export function CoverTile({
         />
           <NewGlow href={href ?? cardHref(card)} />
         </span>
-        {underNew ? null : <NewPill href={href ?? cardHref(card)} className="mt-2" />}
+        {underNew ? null : <NewSaid href={href ?? cardHref(card)} />}
         {progress !== undefined ? (
           <span aria-hidden className="mt-2 block h-[2px] overflow-hidden rounded-full bg-paper/15">
             <span className="block h-full rounded-full bg-paper/80" style={{ width: `${Math.max(4, Math.round(progress * 100))}%` }} />

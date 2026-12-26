@@ -1,33 +1,35 @@
-// The tour on the page (lib/whatsNew/tourDom.ts): what is lit is held to the
-// stage between the bars and clear of the story's words, how a stop is
-// planned before anything moves, what takes a tap, the house curve the light
-// and the page move on, and when a stop is waited for or passed over (the
-// owner's note 51 of build 85). Pure arithmetic; the measuring itself is
-// walked on the native export.
+// The tour on the page (lib/whatsNew/tourDom.ts): what is outlined is held to
+// the stage between the page's bar and the tour's, when a page is moved to its
+// new thing and when it is left as it came, where the outline stands on a
+// card, a row and bare words, the house curve the page moves on, and when a
+// stop is waited for or passed over (the owner's note 51 of build 85). Pure
+// arithmetic; the measuring itself is walked on the native export.
 
 import { describe, expect, it } from "vitest";
 
 import {
-  MIN_LIT_PX,
+  BARE_OUTSET,
+  BARE_RADIUS,
+  MIN_SHOWN_PX,
   PAGE_WAIT_MS,
   QUIET_FRAMES,
   QUIET_MS,
   ROUTE_WAIT_MS,
+  ROW_INSET,
+  ROW_RADIUS,
   STAGE_EDGE,
   STAGE_GAP,
-  closedAt,
+  STILL_AIR,
   cubicBezier,
-  footBox,
   houseEase,
-  litBox,
   lookVerdict,
-  mixBox,
   normalizePath,
   planStop,
+  ringOf,
   sameBox,
   samePage,
+  shownBox,
   stageOf,
-  tapBlockers,
   type Box,
   type Looking,
   type PlanInput,
@@ -36,10 +38,10 @@ import {
 /** A phone as the walk opens it: 390 by 844, no edges of its own. */
 const PHONE = { width: 390, height: 844 };
 const NO_INSETS = { top: 0, bottom: 0 };
-/** The band between a page's bar (to 96) and the tab bar (from 761). */
-const BAND = { top: 96, bottom: 761 };
-/** The story's foot as it stands on that phone: its night rising 300px from the screen's edge. */
-const FOOT = { height: 300 };
+/** The band under a page's bar (to 60); the tabs have stepped aside. */
+const BAND = { top: 60, bottom: 844 };
+/** The tour's bar on that phone: 82px from the screen's edge. */
+const BAR = 82;
 
 const box = (top: number, height: number, left = 13, width = 364): Box => ({ top, left, width, height });
 
@@ -49,7 +51,7 @@ function plan(over: Partial<PlanInput> & { box: Box }) {
     view: PHONE,
     band: BAND,
     insets: NO_INSETS,
-    foot: FOOT,
+    bar: BAR,
     scrollY: 0,
     maxScrollY: 5000,
     ...over,
@@ -70,33 +72,25 @@ describe("pages", () => {
   });
 });
 
-describe("the stage: what is lit stays between the bars and clear of the words", () => {
-  it("stands the story's foot at the screen's edge it is given", () => {
-    expect(footBox("bottom", 300, PHONE)).toEqual({ top: 544, bottom: 844 });
-    expect(footBox("top", 300, PHONE)).toEqual({ top: 0, bottom: 300 });
-    // Never taller than the screen.
-    expect(footBox("bottom", 2000, PHONE)).toEqual({ top: 0, bottom: 844 });
-  });
-
-  it("ends a gap short of the words, and never reaches past the bars", () => {
-    const under = stageOf(BAND, footBox("bottom", 300, PHONE), "bottom", PHONE);
-    expect(under).toEqual({ top: 96, bottom: 544 - STAGE_GAP, left: STAGE_EDGE, right: 390 - STAGE_EDGE });
-    const over = stageOf(BAND, footBox("top", 300, PHONE), "top", PHONE);
-    expect(over).toEqual({ top: 300 + STAGE_GAP, bottom: 761, left: STAGE_EDGE, right: 390 - STAGE_EDGE });
-    // A band shorter than the words leave: no room, never a negative one.
-    const none = stageOf({ top: 600, bottom: 700 }, footBox("bottom", 300, PHONE), "bottom", PHONE);
+describe("the stage: what is outlined stays between the page's bar and the tour's", () => {
+  it("ends a gap short of the tour's bar, and never reaches past the page's", () => {
+    expect(stageOf(BAND, BAR, PHONE)).toEqual({ top: 60, bottom: 844 - BAR - STAGE_GAP, left: STAGE_EDGE, right: 390 - STAGE_EDGE });
+    // A band that ends higher (a bar of the page's own at the foot) ends the stage there.
+    expect(stageOf({ top: 60, bottom: 500 }, BAR, PHONE).bottom).toBe(500);
+    // A band with no room over the tour's bar: none, never a negative one.
+    const none = stageOf({ top: 800, bottom: 844 }, BAR, PHONE);
     expect(none.bottom).toBe(none.top);
   });
 
-  it("lights only the part of an element on the stage", () => {
+  it("outlines only the part of an element on the stage", () => {
     const stage = { top: 96, bottom: 532, left: 4, right: 386 };
     // His photo of build 85: the atlas door ran on under the tab bar.
-    expect(litBox(box(420, 400), stage)).toEqual({ top: 420, left: 13, width: 364, height: 112 });
-    expect(litBox(box(40, 100), stage)).toEqual({ top: 96, left: 13, width: 364, height: 44 });
-    expect(litBox(box(200, 60, 0, 390), stage)).toEqual({ top: 200, left: 4, width: 382, height: 60 });
-    // Nothing of it there, or a sliver: nothing is lit.
-    expect(litBox(box(600, 100), stage)).toBeNull();
-    expect(litBox(box(532 - MIN_LIT_PX + 1, 100), stage)).toBeNull();
+    expect(shownBox(box(420, 400), stage)).toEqual({ top: 420, left: 13, width: 364, height: 112 });
+    expect(shownBox(box(40, 100), stage)).toEqual({ top: 96, left: 13, width: 364, height: 44 });
+    expect(shownBox(box(200, 60, 0, 390), stage)).toEqual({ top: 200, left: 4, width: 382, height: 60 });
+    // Nothing of it there, or a sliver: nothing is outlined.
+    expect(shownBox(box(600, 100), stage)).toBeNull();
+    expect(shownBox(box(532 - MIN_SHOWN_PX + 1, 100), stage)).toBeNull();
   });
 
   it("is the same to the eye within half a pixel", () => {
@@ -109,95 +103,81 @@ describe("the stage: what is lit stays between the bars and clear of the words",
 });
 
 describe("a stop, planned before anything moves", () => {
-  it("brings a tall element's top to the stage and lights only what shows, never under the bars", () => {
-    // The atlas door: 361px tall, low on the page.
-    const p = plan({ box: box(900, 361), scrollY: 0 });
-    expect(p.place).toBe("bottom");
-    expect(p.lit).not.toBeNull();
-    const lit = p.lit!;
-    expect(lit.top).toBeGreaterThanOrEqual(BAND.top);
-    expect(lit.top + lit.height).toBeLessThanOrEqual(PHONE.height - FOOT.height - STAGE_GAP);
-    expect(lit.top + lit.height).toBeLessThanOrEqual(BAND.bottom);
-    // The page went down to it: its top now stands near the stage's top.
-    expect(p.scrollTo).toBeGreaterThan(0);
-    expect(900 - p.scrollTo).toBe(lit.top);
-    expect(lit.top).toBeLessThan(BAND.top + 0.2 * (p.stage.bottom - p.stage.top));
+  it("leaves a page as it came when the new thing stands whole on it, wherever that is", () => {
+    // "Come with me on Sunday" on Find a parish, 456px down: brought to the middle, the page's own name was cut
+    // under its bar (drawn 2026-12-26). It stands whole over the tour's bar, so nothing moves.
+    expect(plan({ box: box(456, 104, 21, 348) })).toMatchObject({ scrollTo: 0, shown: box(456, 104, 21, 348) });
+    // Your Church, first on its page, close under the bar.
+    expect(plan({ box: box(77, 123, 17, 356) })).toMatchObject({ scrollTo: 0, shown: box(77, 123, 17, 356) });
+    expect(plan({ box: box(220, 76), scrollY: 400 }).scrollTo).toBe(400);
   });
 
-  it("lights the top of an element taller than the whole stage, and only that", () => {
+  it("brings the page to a thing out of sight, or cut by either bar", () => {
+    // The rope's tile on Prayers, 689px down: under the tour's bar.
+    const rope = plan({ box: box(689, 146, 201, 167) });
+    expect(rope.scrollTo).toBeGreaterThan(0);
+    expect(rope.shown).toEqual({ ...box(689, 146, 201, 167), top: 689 - rope.scrollTo });
+    const { top, bottom } = rope.stage;
+    expect(rope.shown!.top - top).toBeGreaterThan(100);
+    expect(bottom - (rope.shown!.top + rope.shown!.height)).toBeGreaterThan(100);
+    // Whole, but with no air under it or over it.
+    const foot = 844 - BAR - STAGE_GAP;
+    expect(plan({ box: box(foot - STILL_AIR - 100 + 1, 100) }).scrollTo).toBeGreaterThan(0);
+    expect(plan({ box: box(foot - STILL_AIR - 100, 100) }).scrollTo).toBe(0);
+    expect(plan({ box: box(60 + STILL_AIR - 1, 100), scrollY: 300 }).scrollTo).toBeLessThan(300);
+  });
+
+  it("brings a tall element's top to the stage and outlines only what shows, never under the bars", () => {
     const p = plan({ box: box(900, 1200) });
-    const lit = p.lit!;
-    expect(lit.top + lit.height).toBe(p.stage.bottom);
-    expect(lit.height).toBeLessThan(1200);
-    expect(900 - p.scrollTo).toBe(lit.top);
+    const shown = p.shown!;
+    expect(shown.top + shown.height).toBe(p.stage.bottom);
+    expect(shown.height).toBeLessThan(1200);
+    expect(900 - p.scrollTo).toBe(shown.top);
+    expect(shown.top).toBeLessThan(BAND.top + 0.2 * (p.stage.bottom - p.stage.top));
   });
 
-  it("leaves the page where it is when the element already stands in the stage's middle", () => {
-    const p = plan({ box: box(220, 76), scrollY: 400 });
-    expect(p.scrollTo).toBe(400);
-    expect(p.lit).toEqual(box(220, 76));
-  });
-
-  it("cannot scroll past the page's ends, and lights what that leaves", () => {
-    // At the page's end with no more room: it stays low, so only its top is lit.
-    const end = plan({ box: box(600, 124), scrollY: 1463, maxScrollY: 1463 });
+  it("cannot scroll past the page's ends, and outlines what that leaves", () => {
+    const end = plan({ box: box(700, 124), scrollY: 1463, maxScrollY: 1463 });
     expect(end.scrollTo).toBe(1463);
-    // The words do better at the top there: all of it shows over the tab bar.
-    expect(end.place).toBe("top");
-    expect(end.lit).toEqual(box(600, 124));
-    // With the room the tour gives after a page's end, the words stay at the foot.
-    const room = plan({ box: box(600, 124), scrollY: 1463, maxScrollY: 1463 + FOOT.height });
-    expect(room.place).toBe("bottom");
-    expect(room.lit!.top + room.lit!.height).toBeLessThanOrEqual(PHONE.height - FOOT.height - STAGE_GAP);
-    // Near the top of a page at its top: it cannot come lower, and needs not.
-    const top = plan({ box: box(129, 76), scrollY: 0 });
-    expect(top.scrollTo).toBe(0);
+    expect(end.shown).toEqual({ ...box(700, 124), height: end.stage.bottom - 700 });
+    // Near the top of a page at its top: it cannot come lower.
+    expect(plan({ box: box(62, 76), scrollY: 0 }).scrollTo).toBe(0);
   });
 
-  it("puts the words at the top over a thing held low on the screen, which no scroll can raise", () => {
-    // The Bible's chapter pill, with Listen, at the foot over the tab bar.
-    const p = plan({ box: box(690, 48, 60, 270), pinned: true, scrollY: 300, band: { top: 96, bottom: 761 } });
-    expect(p.place).toBe("top");
-    expect(p.scrollTo).toBe(300);
-    expect(p.lit).toEqual(box(690, 48, 60, 270));
-  });
-
-  it("lights a thing held in its own bar: the bar that holds it is left out of the band by the caller", () => {
-    // Today's magnifier in Today's bar, the band read without that bar.
-    const p = plan({ box: box(4, 44, 300, 44), pinned: true, band: { top: 0, bottom: 761 } });
-    expect(p.place).toBe("bottom");
-    expect(p.lit).toEqual(box(4, 44, 300, 44));
-  });
-
-  it("never lights under the phone's own edges", () => {
-    const p = plan({ box: box(20, 44, 300, 44), pinned: true, band: { top: 0, bottom: 761 }, insets: { top: 47, bottom: 34 } });
-    expect(p.lit).toEqual(box(47, 17, 300, 44));
-  });
-
-  it("lights nothing when nothing of the element can show", () => {
-    const p = plan({ box: box(900, 50), pinned: true, band: { top: 96, bottom: 761 } });
-    expect(p.lit).toBeNull();
+  it("never moves a page for a thing held in place, and never outlines it under the phone's own edges", () => {
+    const held = plan({ box: box(4, 44, 300, 44), pinned: true, band: { top: 0, bottom: 844 }, scrollY: 300 });
+    expect(held.scrollTo).toBe(300);
+    expect(held.shown).toEqual(box(4, 44, 300, 44));
+    const p = plan({ box: box(20, 44, 300, 44), pinned: true, band: { top: 0, bottom: 844 }, insets: { top: 47, bottom: 34 } });
+    expect(p.shown).toEqual(box(47, 17, 300, 44));
+    expect(plan({ box: box(900, 50), pinned: true }).shown).toBeNull();
   });
 });
 
-describe("what takes a tap", () => {
-  it("is everything round the lit box, and the box too unless the stop asks for a try", () => {
-    const shut = tapBlockers(false);
-    expect(shut.map((b) => b.name)).toEqual(["above", "below", "before", "after", "over"]);
-    expect(tapBlockers(true).map((b) => b.name)).toEqual(["above", "below", "before", "after"]);
+describe("the outline: the line a new thing wears in its list", () => {
+  const view = { width: 390 };
+
+  it("stands on a card's, a tile's or a button's own edge, with its own corners", () => {
+    expect(ringOf({ shown: box(456, 104, 21, 348), corners: [20, 20, 20, 20], pad: 18, view })).toEqual({ box: box(456, 104, 21, 348), radius: 20 });
   });
 
-  it("follows the light by its own variables, so nothing is drawn while it moves", () => {
-    for (const b of tapBlockers(false)) {
-      const values = Object.values(b.style).filter((v) => typeof v === "string").join(" ");
-      expect(values, b.name).toMatch(/var\(--tour-[xywh], 0px\)/);
-    }
-    const below = tapBlockers(false).find((b) => b.name === "below")!;
-    expect(below.style).toEqual({ top: "calc(var(--tour-y, 0px) + var(--tour-h, 0px))", left: 0, right: 0, bottom: 0 });
+  it("stands a breath inside a row of a card, as Settings' rows wear it", () => {
+    // Your Church: the first row of its card, with the card's two upper corners.
+    const row = ringOf({ shown: box(77, 123, 17, 356), corners: [22, 22, 0, 0], pad: 16, view });
+    expect(row).toEqual({ box: { top: 77 + ROW_INSET, left: 17 + ROW_INSET, width: 356 - 2 * ROW_INSET, height: 123 - 2 * ROW_INSET }, radius: ROW_RADIUS });
+    expect(ringOf({ shown: box(77, 123, 17, 356), corners: [0, 0, 0, 0], pad: 16, view }).radius).toBe(ROW_RADIUS);
+  });
+
+  it("stands a little outside bare words, and never past the screen's edge", () => {
+    const words = ringOf({ shown: box(300, 40, 21, 200), corners: [0, 0, 0, 0], pad: 0, view });
+    expect(words).toEqual({ box: { top: 300 - BARE_OUTSET, left: 21 - BARE_OUTSET, width: 200 + 2 * BARE_OUTSET, height: 40 + 2 * BARE_OUTSET }, radius: BARE_RADIUS });
+    const wide = ringOf({ shown: box(300, 40, STAGE_EDGE, 390 - 2 * STAGE_EDGE), corners: [0, 0, 0, 0], pad: 0, view });
+    expect(wide.box.left).toBe(STAGE_EDGE);
+    expect(wide.box.left + wide.box.width).toBe(390 - STAGE_EDGE);
   });
 });
 
-describe("the move: the light and the page on the house curve", () => {
+describe("the move: the page on the house curve", () => {
   it("is the house curve, cubic-bezier(0.22, 1, 0.36, 1): quick at first, settling slowly", () => {
     expect(houseEase(0)).toBe(0);
     expect(houseEase(1)).toBe(1);
@@ -213,11 +193,6 @@ describe("the move: the light and the page on the house curve", () => {
     expect(houseEase(1 / 3)).toBeGreaterThan(0.75);
     // A straight line is a straight line.
     expect(cubicBezier(0.25, 0.25, 0.75, 0.75)(0.4)).toBeCloseTo(0.4, 4);
-  });
-
-  it("carries the light from one box to the next, and puts it out at its own middle", () => {
-    expect(mixBox(box(0, 10, 0, 10), box(100, 30, 50, 30), 0.5)).toEqual({ top: 50, left: 25, width: 20, height: 20 });
-    expect(closedAt(box(100, 40, 20, 60))).toEqual({ top: 120, left: 50, width: 0, height: 0 });
   });
 });
 

@@ -206,9 +206,9 @@ describe("whether a page switch can be pictured", () => {
     }
   });
 
-  it("not while the update tour carries the switch itself (build 108 note 5)", () => {
-    // The browser's picture held the tour's quiet and words inside the page's: the quiet blinked to the
-    // page's ground at every stop, and the tab bar, pictured apart, stood over Skip, Back and Next.
+  it("not while the update tour's title page covers the switch (build 108 note 5)", () => {
+    // The browser's picture would hold it inside the page's, as it held the tour's words before 2.1: they
+    // blinked to the page's ground, and the tab bar, pictured apart, stood over Skip, Back and Next.
     expect(TOUR_ON_ATTR).toBe("data-tour-on");
     const { dataset } = stubDocument({ motion: "full" });
     dataset.tourOn = "";
@@ -1124,7 +1124,7 @@ describe("the wiring", () => {
   });
 
   it("a page the update tour switches to arrives whole, before anything else is decided (build 108 note 5)", () => {
-    // Its entrance played unseen under the tour's night, and the tour measured the page through every
+    // Its entrance played unseen under the tour's title page, and the tour measured the page through every
     // step of it while it waited for its stop: John 1's rows, 1.7 s of the move, profiled.
     const effect = bridge.slice(bridge.indexOf("useIsoLayoutEffect(() => {"), bridge.indexOf("}, [pathname]);"));
     const at = effect.indexOf('if (note !== "traverse" && tourCarries()) quietEntrance("back");');

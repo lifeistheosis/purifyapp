@@ -16,7 +16,7 @@ describe("the weekly board message", () => {
     const page = read("app/(app)/whats-new/page.tsx");
     expect(page).not.toMatch(/BoardMessage/);
     expect(page).toContain("<ReleaseBoard");
-    expect(page).toContain('<TakeTheTour look="button" />');
+    expect(page).toContain("<TakeTheTour />");
   });
 
   it("stands in the bell no more: the release's update is the one announcement", () => {

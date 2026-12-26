@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { NewGlow, NewNumber, NewPill } from "@/components/library/NewMarks";
+import { NewGlow, NewNumber, NewSaid } from "@/components/library/NewMarks";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
@@ -319,7 +319,7 @@ function PrayerLine({ href, title, length }: { href: string; title: string; leng
         {/* The length sits on the name's last line. */}
         <span className="flex min-w-0 flex-1 items-baseline-last gap-2">
           <span className="min-w-0 flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">
-            <NewPill href={href} className="mb-1" />
+            <NewSaid href={href} />
             <span className="block">{title}</span>
           </span>
           {length ? <span data-book-length="" className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">{length}</span> : null}

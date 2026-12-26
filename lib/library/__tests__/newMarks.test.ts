@@ -186,10 +186,10 @@ describe("one look and it is done", () => {
     for (const way of ["/topics/", "/heresies/", "/apologetics/"]) expect(now().door("theology", way), way).toBe(0);
     marks.markSeen("/theology/doctrine");
     expect(now().door("theology", "/theology/")).toBe(0);
-    // A door that is itself the new thing: Find a parish, with its invitation.
-    expect(now().door("parishes")).toBe(1);
-    marks.markSeen("/parishes");
-    expect(now().door("parishes")).toBe(0);
+    // A section with no door of its own (Settings) counts what has not been opened, one page after another.
+    expect(now().door("settings")).toBe(sections.settings.length);
+    marks.markSeen(sections.settings[0]);
+    expect(now().door("settings")).toBe(sections.settings.length - 1);
   });
 
   it("a shut chapter's number is what inside it has not been looked at, and does not come back when it is shut again", async () => {
@@ -256,7 +256,7 @@ describe("where the marks stand", () => {
     expect(room.indexOf("<CoverRow", room.indexOf("<FeaturedWork"))).toBe(row);
   });
 
-  it("edges and names each new thing in its list, until it is opened", () => {
+  it("outlines each new thing in its list until it is opened, and says New to a screen reader alone", () => {
     for (const f of [
       "components/saints/SaintRow.tsx",
       "components/theology/StudyShelves.tsx",
@@ -272,8 +272,14 @@ describe("where the marks stand", () => {
     ]) {
       const src = read(f);
       expect(src, f).toMatch(/<NewGlow href=/);
-      expect(src, f).toMatch(/<NewPill href=/);
+      expect(src, f).toMatch(/<NewSaid href=/);
+      expect(src, f).not.toMatch(/NewPill/);
     }
+    // His word, 2026-12-26: "outline got better but the new looks like it doesnt belong there". The word is still in
+    // the row for a reader who hears it, and is drawn nowhere.
+    const marksOf = read("components/library/NewMarks.tsx");
+    expect(marksOf).toMatch(/<span data-new-mark="" className="sr-only">\s*\{t\("library\.new"\)\}\s*<\/span>/);
+    expect(marksOf).not.toMatch(/export function NewPill/);
     // The row headed "New in 2.1" has said the word for all of its covers.
     expect(read("components/reading/ReadingRoom.tsx")).toMatch(/<CoverRow id="new"[\s\S]{0,260}underNew/);
   });
