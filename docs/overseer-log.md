@@ -5,7 +5,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 ## 2026-12-26
 
 - 09:16 · Ven · Typed in the Overseer's chat: "put it live once both checks pass". Both: the early website's own checker, and the fresh one on the new front page. One push, two commits, by the Overseer.
-- 09:19 · Overseer · The push rehearsed on both trees, nothing pushed. The apps' check passes, and nothing under `supabase/` differs from `main`. One thing would have been refused: four pages have new words and no day (`scripts/page-dates.mjs`). The early website's chat takes the file into its tree.
+- 09:17 · Overseer · The push rehearsed on both trees, nothing pushed. The apps' check passes, and nothing under `supabase/` differs from `main`. One thing would have been refused: four pages have new words and no day (`scripts/page-dates.mjs`). The early website's chat takes the file into its tree.
 - 09:11 · Theology · The study on the Papacy is ready (`docs/plans/theology/papacy/`): a patch, its sources and five questions for his priest. A fresh helper read every quotation: none was wrong. Not run: the builds and the whole suite, which belong to the day it lands. Its chat is archived.
 - 09:13 · Overseer · One print for his priest on Sunday, sent to Ven in the chat: the nine fasts, the study, the Pope's page. Four sheets on Letter, each on paper of its own. Made with the three sheets' own scripts, so it is not kept here twice.
 - 09:08 · Suggestions · The profile's ten pieces are on his page, a card for each, the six effects moving. The patch fits the branch's newest again (`0abd3037f`). Not checked: a real phone.
