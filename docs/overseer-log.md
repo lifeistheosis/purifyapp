@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 02:46 · Overseer · The website's front page: its three asks came down from his page and one stands there instead: should it open on one great picture, in the style he chose for Purify's art? None of the four wore it. Nothing is drawn before he answers.
 - 02:42 · Ven, on his page · The Reading Room, its one reader and a book's end: yes to all three. Built after the 29th, for 2.3. The month of Plus is asked of him again, typed, when it is built. Commentaries writes it down and ends.
 - 02:42 · Theology · The page of nine fasting questions for his priest is ready, with a sheet to print (on his page, "Nine fasts for your priest"). Read whole by the Overseer. Sent back one thing: the third question matters before the final build too, since January 2 and 3, 2027 by the Old Calendar say "Fish allowed".
 - 02:40 · Ven, on his page · A chapter's end and the prayer rope's, drawn again: yes. The rope's and a rule's end go into 2.1 (to Updates), the chapter's after the 29th. The share button of a saint's page in the top bar: yes, with the ten saints, after 2.1. The website's front page on a phone, four designs: "not any of these". He is asked for a site or an app whose look he loves before a fifth is drawn.
