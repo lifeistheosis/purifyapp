@@ -2,8 +2,8 @@
 //
 //   node docs/plans/v2.1/side-by-side/priest-sheet.mjs <out.html> [<out.pdf>]
 //
-// One sheet of paper (Letter or A4), or a phone's page where an answer is tapped and copied. The words are read out of
-// held.patch beside this file, so the sheet says what the page says, and nothing else. Made from the kit
+// One sheet of paper with two sides (Letter or A4), or a phone's page where an answer is tapped and copied. The words are
+// read out of held.patch beside this file, so the sheet says what the page says, and nothing else. Made from the kit
 // (docs/brand/design-kit.md): its style block whole, and the few lines this page adds. It holds no name.
 
 import fs from "node:fs";
@@ -30,7 +30,7 @@ const VERSE = { colossians: "Colossians", matthew: "Matthew", john: "John" };
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\b(St\.|p\.|tr\.|ed\.) (?=\S)/g, "$1\u00a0").replace(/ (?=\(\d{4}\))/g, "\u00a0");
 
-/** The least sure first. `word`: what the line beside the answer is for. */
+/** The least sure first. */
 export const FIVE = [
   {
     name: "The rock",
@@ -38,30 +38,29 @@ export const FIVE = [
   },
   {
     name: "The letter of 1895",
-    ask: "The Church of Constantinople’s answer to Pope Leo XIII speaks for us twice. Elsewhere it is sharp, and says “Papists”. May it speak for us? If not, who should?",
+    ask: "The Church of Constantinople’s letter speaks for us three times. Elsewhere it is sharp: it says “Papists”, and that St. Peter’s work at Rome is “totally unknown to history”. May it speak for us? If not, the Confession the four Patriarchs signed in 1643 can take its place.",
   },
   {
-    name: "The Synod of Jerusalem, 1672",
-    ask: "It says for us how the Church is kept in the truth. Is it the right voice?",
+    name: "The last word",
+    ask: "We answer: an Ecumenical Council. Many Orthodox teachers add that the whole Church must also receive it. Is our answer enough?",
+  },
+  {
+    name: "St. Gregory",
+    ask: "His words stand as what both keep. He wrote them while refusing the title “Universal Pope”, and the page does not say so. Should it?",
   },
   {
     name: "Our own words",
-    ask: "The short answer under the page’s title comes from no book. Is it right?",
-  },
-  {
-    name: "The rest",
-    ask: "What would you change, add or leave out?",
-    open: true,
+    ask: "The short answer under the page’s title comes from no book. Is it right? And what else would you change, add or leave out?",
   },
 ];
 
 const question = (q, i) => `
     <li class="q" id="q${i + 1}" data-name="${esc(q.name)}">
       <p class="ask"><strong>${i + 1}. ${esc(q.name)}.</strong> ${esc(q.ask)}</p>
-      <div class="answer${q.open ? " open" : ""}" role="group" aria-label="The answer to ${i + 1}">
-        ${q.open ? "" : `<button type="button" aria-pressed="false">Yes</button>
+      <div class="answer" role="group" aria-label="The answer to ${i + 1}">
+        <button type="button" aria-pressed="false">Yes</button>
         <button type="button" aria-pressed="false">No</button>
-        `}<input id="word${i + 1}" type="text" maxlength="400" autocomplete="off" aria-label="A word on ${i + 1}" placeholder="${q.open ? "A word" : "Or a word"}">
+        <input id="word${i + 1}" type="text" maxlength="400" autocomplete="off" aria-label="A word on ${i + 1}" placeholder="Or a word">
       </div>
     </li>`;
 
@@ -79,7 +78,7 @@ const said = ({ quote, bright = [] }) => {
 
 const source = (c) =>
   c.kind === "scripture"
-    ? `${VERSE[c.book]} ${c.chapter}:${c.from}`
+    ? `${VERSE[c.book]}\u00a0${c.chapter}:${c.from}`
     : `<a href="${esc(c.scan)}">${esc([c.author, c.work, c.place, c.edition].filter(Boolean).join(", "))}</a>`;
 
 const side = (label, s) => `<div><p class="who">${label}</p> <p>${said(s)}</p> <p class="src">${s.who ? esc(s.who) : source(s.cite)}</p></div>`;
@@ -91,6 +90,9 @@ const part = (p) => `
       <div class="pair">${side("Orthodox", p.orthodox)}${side("Catholic", p.beside)}</div>
     </article>`;
 
+/** The logo's own four bars, black for paper, out of the component the app draws it with. */
+const CROSS = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 176">${fs.readFileSync(path.join(ROOT, "components/ui/PurifyMark.tsx"), "utf8").match(/<rect[^>]*\/>/g).join("").replace(/\s+/g, " ")}</svg>`)}`;
+
 const CSS = `
 /* This page's own lines, from the kit's tokens. */
 .five { margin: 0; padding: 0; list-style: none; }
@@ -98,7 +100,6 @@ const CSS = `
 .k-page .ask { margin: 0 0 var(--k-space-4); max-width: none; line-height: 1.5; text-wrap: pretty; }
 .k-page strong { font-weight: 600; color: var(--k-ink); }
 .answer { display: grid; grid-template-columns: 64px 64px minmax(0, 1fr); gap: var(--k-space-2); }
-.answer.open { grid-template-columns: minmax(0, 1fr); }
 .answer button, .answer input {
   min-height: var(--k-target); width: 100%; border-radius: var(--k-radius-pill); border: 1px solid var(--k-line-strong);
   background-color: transparent; color: var(--k-ink); font-family: var(--k-font-sans);
@@ -114,6 +115,7 @@ const CSS = `
 .words article { padding-block: var(--k-space-6) 0; }
 .words h3 { margin: 0 0 var(--k-space-3); font-size: var(--k-text-lede); line-height: 25px; font-weight: 600; color: var(--k-ink); text-wrap: balance; }
 .words article p { margin: 0; max-width: none; line-height: 1.5; text-wrap: pretty; }
+.words article > p + p { margin-block-start: var(--k-space-3); }
 .words .pair, .words .both { display: grid; gap: var(--k-space-5); margin-block-start: var(--k-space-5); }
 .words .both { gap: 0; }
 .words article .who { margin-block-end: 2px; font-size: var(--k-text-ui); line-height: 20px; font-weight: 600; color: var(--k-ink); }
@@ -122,49 +124,51 @@ const CSS = `
 .k-page .told { margin: var(--k-space-3) 0 0; font-size: var(--k-text-ui); line-height: 20px; color: var(--k-ink-2); }
 .k-page .told:empty { display: none; }
 .by-hand { display: block; width: 100%; min-height: 220px; margin-block-start: var(--k-space-3); padding: var(--k-space-3) var(--k-space-4); border: 1px solid var(--k-line-strong); border-radius: var(--k-radius-md); background-color: var(--k-card); color: var(--k-ink); font: 16px/22px var(--k-font-sans); }
-.by-hand[hidden] { display: none; }
+.by-hand[hidden], .turn { display: none; }
 @media (min-width: 760px) { .words .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--k-space-6); } }
 
-/* One sheet of paper: black on white, the questions first with a box to tick and a line to write on, the two sides in
-   two columns under them. */
-@page { margin: 8mm 10mm; }
+/* One sheet of paper, both sides, black on white. The front: the questions, each with two boxes to tick and two lines to
+   write on, and the words the page opens with. The back: the page's four questions, the two sides in two columns. */
+@page { margin: 9mm 12mm; }
 @media print {
   :root, :root[data-theme], :root[data-reading-mode] { --k-ground: #ffffff; --k-card: #ffffff; --k-ink-base: #000000; --k-ink-2-share: 100%; --k-ink-3-share: 78%; color-scheme: light; }
   body { background: none; }
   .k-page { max-width: none; padding: 0; }
-  .k-title { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 3mm; align-items: center; margin: 0 0 2mm; text-align: start; }
+  .k-title { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 4mm; align-items: center; margin: 0 0 3mm; text-align: start; }
   .k-title::after { display: none; }
-  .k-mark { grid-row: 1 / span 2; width: 4.5mm; height: 8mm; margin: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .k-title h1 { font-size: 15pt; line-height: 1.1; }
-  .k-page .k-lede { grid-column: 2; margin: 0.6mm 0 0; max-width: none; font-size: 9.6pt; line-height: 1.3; }
-  .five { columns: 2; column-gap: 7mm; }
-  .q { break-inside: avoid; padding-block: 1.6mm 2.4mm; border-color: #999999; }
-  .k-page .ask { margin: 0 0 0.8mm; font-size: 9.6pt; line-height: 1.32; }
-  .answer, .answer.open { grid-template-columns: auto auto minmax(0, 1fr); gap: 3mm; align-items: end; }
-  .answer.open { grid-template-columns: minmax(0, 1fr); }
-  .answer button, .answer button[aria-pressed="true"] { min-height: 0; width: auto; padding: 0; border: 0; border-radius: 0; background: none; color: #000000; font-size: 9.6pt; line-height: 3.8mm; display: inline-flex; align-items: center; gap: 1.2mm; }
-  .answer button::before { content: ""; width: 3.4mm; height: 3.4mm; border: 0.3mm solid #000000; }
+  /* The cross as lines, not as a mask: a mask leaves a hair of grey round it in some PDF readers. */
+  .k-mark { grid-row: 1 / span 2; width: 6mm; height: 10.7mm; margin: 0; background: url("${CROSS}") center / contain no-repeat; -webkit-mask: none; mask: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .k-title h1 { font-size: 19pt; line-height: 1.1; }
+  .k-page .k-lede { grid-column: 2; margin: 1mm 0 0; max-width: none; font-size: 11pt; line-height: 1.35; }
+  .q { break-inside: avoid; padding-block: 2.8mm; border: 0; }
+  .five { padding-block-end: 1.2mm; border-block-start: 0.5mm solid #000000; }
+  .k-page .ask { margin: 0 0 1.5mm; font-size: 11.5pt; line-height: 1.4; }
+  .answer { grid-template-columns: auto auto minmax(0, 1fr); gap: 0 5mm; align-items: end; }
+  .answer button, .answer button[aria-pressed="true"] { min-height: 0; width: auto; padding: 0; border: 0; border-radius: 0; background: none; color: #000000; font-size: 11.5pt; line-height: 4.6mm; display: inline-flex; align-items: center; gap: 1.6mm; }
+  .answer button::before { content: ""; width: 4.2mm; height: 4.2mm; border: 0.3mm solid #000000; }
   .answer button[aria-pressed="true"]::before { background-color: #000000; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .answer input { min-height: 0; height: 6mm; padding: 0; border: 0; border-radius: 0; border-block-end: 0.25mm solid #666666; font-size: 9pt; line-height: 1.2; }
+  .answer input { min-height: 0; height: 7.6mm; padding: 0; border: 0; border-radius: 0; border-block-end: 0.25mm solid #666666; font-size: 10.5pt; line-height: 1.2; }
   .answer input::placeholder { color: transparent; }
-  .words { margin: 0; padding-block-start: 2mm; border-block-start: 0.5mm solid #000000; }
+  .answer::after { content: ""; grid-column: 1 / -1; height: 7.6mm; border-block-end: 0.25mm solid #666666; }
+  .words { margin: 0; padding-block-start: 3mm; border-block-start: 0.5mm solid #000000; }
   .head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 6mm; align-items: baseline; }
-  .words h2 { font-size: 11pt; line-height: 1.2; }
-  .k-page .head p { margin: 0; font-size: 8.4pt; line-height: 1.3; text-align: end; }
-  .words article:first-of-type p { text-wrap: balance; }
-  .words article { break-inside: avoid; padding-block: 2.6mm 0; }
-  .words h3 { margin: 0 0 0.6mm; font-size: 10pt; line-height: 1.25; }
-  .words article p { font-size: 9.3pt; line-height: 1.32; }
+  .words h2 { font-size: 13pt; line-height: 1.2; }
+  .k-page .head p { margin: 0; font-size: 9pt; line-height: 1.3; text-align: end; }
+  .words article { break-inside: avoid; padding-block: 3mm 0; }
+  .words article:nth-of-type(2) { break-before: page; padding-block-start: 0; }
+  .words h3 { margin: 0 0 0.8mm; font-size: 11.5pt; line-height: 1.25; }
+  .words article p, .words .pair, .words .both { font-size: 9.8pt; line-height: 1.34; }
+  .words article p + p { margin-block-start: 1mm; }
   .words .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7mm; margin-block-start: 1.2mm; }
-  .words .both { display: block; margin: 0; font-size: 9.3pt; line-height: 1.32; }
-  .words article .who { margin: 0; font-size: 9.3pt; line-height: 1.32; }
-  .words .pair { font-size: 9.3pt; line-height: 1.32; }
-  .words .both p, .words .pair p + p { display: inline; }
-  /* The two columns are named once, at their head. */
-  .words .pair:not(.few) .who { display: none; }
-  .words article .src { margin: 0; font-size: 8.4pt; line-height: 1.3; }
+  .words .both { display: block; margin: 0; }
+  .words article .who { font-size: 9.8pt; line-height: 1.34; }
+  /* A name, its words and their source run on in one line. */
+  .words .both p, .words .pair p { display: inline; margin: 0; }
+  .words article .src { margin: 0; font-size: 8.8pt; line-height: 1.3; }
   .words .src a { display: inline; padding: 0; margin: 0; }
   .k-page a { text-decoration: none; }
+  .words .few .src { white-space: nowrap; }
+  .k-page .words .turn { display: block; margin-block-start: 1mm; font-size: 9pt; line-height: 1.3; text-align: end; }
   .k-actions, .told, .by-hand { display: none; }
 }
 `;
@@ -223,13 +227,15 @@ export function page() {
   <section class="words">
     <div class="head">
       <h2>The page, word for word</h2>
-      <p>Each quotation was read on its book’s own page on December 26, 2026. “…” is where words are left out.</p>
+      <p>Each quotation was read in its book on December 26, 2026. “…” marks words left out.</p>
     </div>
     <article>
       <h3>${esc(PAGE.question)}</h3>
       <p>${esc(PAGE.answer)}</p>
-      <p>${esc(PAGE.shared.say)}: ${esc(names.slice(0, -1).join(", "))} and ${esc(names.at(-1))}. ${esc(PAGE.parting.say)}:</p>
+      <p>${esc(PAGE.shared.say)}: ${esc(names.slice(0, -1).join(", "))} and ${esc(names.at(-1))}.</p>
+      <p>${esc(PAGE.parting.say)}:</p>
       <div class="pair few">${side("Orthodox", PAGE.parting.orthodox)}${side("Catholic", PAGE.parting.beside)}</div>
+      <p class="turn">Its four questions are on the back.</p>
     </article>${PAGE.parts.map(part).join("")}
   </section>
 </main>
@@ -251,10 +257,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     await tab.goto(`file://${out}`, { waitUntil: "networkidle" });
     await tab.evaluate(() => document.fonts.ready);
     for (const [format, file] of [["Letter", path.resolve(process.argv[3])], ["A4", path.resolve(process.argv[3]).replace(/\.pdf$/, "-a4.pdf")]]) {
-      const pdf = await tab.pdf({ path: file, format, preferCSSPageSize: false, margin: { top: "8mm", bottom: "8mm", left: "10mm", right: "10mm" } });
+      const pdf = await tab.pdf({ path: file, format, preferCSSPageSize: false, margin: { top: "9mm", bottom: "9mm", left: "12mm", right: "12mm" } });
       const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
+      // One sheet: a front and a back, never a third page.
       console.log(`${file} ${format}: ${pages} page${pages === 1 ? "" : "s"}`);
-      if (pages !== 1) process.exitCode = 1;
+      if (pages !== 2) process.exitCode = 1;
     }
     await browser.close();
   }
