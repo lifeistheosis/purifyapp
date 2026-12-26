@@ -1,0 +1,759 @@
+diff --git a/components/profile/PatronChooser.tsx b/components/profile/PatronChooser.tsx
+index 736176d4..e6286389 100644
+--- a/components/profile/PatronChooser.tsx
++++ b/components/profile/PatronChooser.tsx
+@@ -35,13 +35,18 @@
+ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { NAME_FIELD } from "@/components/prayers/NameForm";
+ import { FeastDays } from "@/components/saints/FeastDays";
+ import { SaintIcon } from "@/components/saints/SaintIcon";
+ import { SearchField } from "@/components/search/SearchField";
++import { Button } from "@/components/ui/Button";
+ import { FacePlate } from "@/components/ui/CrossPlate";
+ import { Sheet } from "@/components/ui/Sheet";
+ import { Check } from "@/components/ui/icons/Check";
++import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
++import { Close } from "@/components/ui/icons/Close";
++import { Pen } from "@/components/ui/icons/Pen";
+ import { cn } from "@/lib/cn";
+ import { textDir } from "@/lib/i18n/textDir";
+ import { byLetter, findPatrons, patronFor, type Patron } from "@/lib/profile/patrons";
+@@ -55,6 +60,8 @@ import { byLetter, findPatrons, patronFor, type Patron } from "@/lib/profile/pat
+ const ROW = "flex w-full items-center gap-3 rounded-md border p-2 text-start motion-safe:transition-colors";
+ const LIT = "border-gold/45 bg-gold/15";
+ const QUIET = "border-transparent hover:bg-paper/[0.04] active:bg-paper/[0.04]";
++/** The words over the rows start on the line the rows' pictures stand on: a row's padding and its edge. */
++const INSET = "px-[calc(0.5rem+1px)]";
+ 
+ /** A list's scroller (the sheet's body, the list's parent) back at its top. */
+ function toTop(list: HTMLElement | null) {
+@@ -86,15 +93,38 @@ function Words({ name, feast, quiet = false }: { name: string; feast: string | n
+   );
+ }
+ 
++/** A saint's frame, as SaintIcon draws it at each size: in pixels, since a rem follows the reader's text size. */
++const FRAME = "dark-island relative shrink-0 overflow-hidden rounded-md border border-paper/20";
++const XS = { width: 48, height: 64 };
++const SM = { width: 72, height: 96 };
++const MD = { width: 96, height: 128 };
++
+ /**
+- * The house's plate where no saint is chosen, in a saint's frame (SaintIcon's
+- * "xs", in pixels as SaintIcon sets it, since a rem follows the reader's text
+- * size), so the row keeps one height chosen or not.
++ * What stands where an icon would: the plain cross on the house's plate, with
++ * no light on it. For no saint chosen, and for a saint the reader wrote
++ * themselves: never another saint's face, never a letter.
+  */
+-function NonePlate() {
++function CrossInFrame({ at = XS, className }: { at?: { width: number; height: number }; className?: string }) {
++  return (
++    <span aria-hidden data-patron-plate="" className={cn(FRAME, "block", className)} style={at}>
++      <FacePlate size={at === MD ? "card" : "thumb"} lit={false} />
++    </span>
++  );
++}
++
++/** A name a reader writes is kept to this many letters. */
++const OWN_MAX = 80;
++
++/** The words beside a saint the reader wrote: the name as they wrote it, and whose it is where a feast would stand. */
++function OwnWords({ name }: { name: string }) {
++  const { t } = useTranslate();
+   return (
+-    <span aria-hidden className="dark-island relative block shrink-0 overflow-hidden rounded-md border border-paper/20" style={{ width: 48, height: 64 }}>
+-      <FacePlate size="thumb" />
++    <span className="min-w-0 flex-1">
++      {/* bdi: the name in its own letters' direction, on the side the other words stand. */}
++      <span className="block font-sans text-ui font-semibold leading-snug text-paper [overflow-wrap:anywhere]">
++        <bdi>{name}</bdi>
++      </span>
++      <span className="mt-1 block font-sans text-caption text-paper/60">{t("remember.addedByYou")}</span>
+     </span>
+   );
+ }
+@@ -103,6 +133,8 @@ export function PatronChooser({
+   patrons,
+   value,
+   onChoose,
++  own = null,
++  onOwn,
+   label,
+   named,
+   card = false,
+@@ -121,6 +153,10 @@ export function PatronChooser({
+   value: string;
+   /** The reader chose: a saint's slug, or "" for none. */
+   onChoose: (slug: string) => void;
++  /** A patron saint the library does not have, by the name the reader wrote. Nobody else is shown it. */
++  own?: string | null;
++  /** The reader wrote it. Not given where what is chosen is shown to others (the Community profile's editor): no row there. */
++  onOwn?: (name: string) => void;
+   /** The sheet's name, the place's own words for the choice ("Patron saint"). */
+   label: string;
+   /** The chosen saint's name as the website gave it, for one this build does not carry. */
+@@ -130,6 +166,8 @@ export function PatronChooser({
+   const id = useId();
+   const [open, setOpen] = useState(false);
+   const [query, setQuery] = useState("");
++  // The sheet's second page: the name as the reader writes it, or null while the list stands.
++  const [writing, setWriting] = useState<string | null>(null);
+   const trigger = useRef<HTMLButtonElement>(null);
+   const field = useRef<HTMLInputElement>(null);
+ 
+@@ -145,6 +183,7 @@ export function PatronChooser({
+   // while the sheet slides away.
+   function openSheet() {
+     setQuery("");
++    setWriting(null);
+     setOpen(true);
+   }
+ 
+@@ -155,7 +194,14 @@ export function PatronChooser({
+   }, []);
+ 
+   function pick(slug: string) {
+-    if (slug !== value) onChoose(slug);
++    if (slug !== value || own) onChoose(slug);
++    close();
++  }
++
++  function keepOwn() {
++    const name = (writing ?? "").trim();
++    if (!name) return;
++    if (name !== own) onOwn?.(name);
+     close();
+   }
+ 
+@@ -210,6 +256,46 @@ export function PatronChooser({
+     );
+   };
+ 
++  // Where the looking ends: under "No saint by that name", after the last
++  // saint found, and at the foot of the whole list. What was typed goes along.
++  const notHere = onOwn ? (
++    <button type="button" data-patron-not-here="" onClick={() => setWriting(own ?? query.trim())} className={cn(ROW, QUIET)}>
++      <span aria-hidden className={cn(FRAME, "grid place-items-center bg-night-soft text-paper/75")} style={XS}>
++        <Pen size={19} />
++      </span>
++      <span className="min-w-0 flex-1">
++        <span className="block font-sans text-ui font-semibold leading-snug text-paper">{t("patron.notHere")}</span>
++        <span className="mt-1 block font-sans text-caption text-paper/60">{t("patron.notHereNote")}</span>
++      </span>
++      <ChevronRight size={15} aria-hidden className="me-1 shrink-0 text-paper/45 rtl:-scale-x-100" />
++    </button>
++  ) : null;
++
++  // The second page's head, as the journal's sheet draws a row's own page: the way back, its name, the close.
++  const header =
++    writing === null ? undefined : (
++      // The close stands where the list's own stands, so it does not move under the finger.
++      <div className="flex items-center gap-1 pb-2 pe-4 ps-2">
++        <button
++          type="button"
++          aria-label={t("common.back")}
++          onClick={() => setWriting(null)}
++          className="tap-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-paper/80 hover:text-paper"
++        >
++          <ChevronLeft size={20} strokeWidth={1.8} aria-hidden className="rtl:-scale-x-100" />
++        </button>
++        <p className="min-w-0 flex-1 truncate font-sans text-ui font-semibold text-paper">{t("patron.notHere")}</p>
++        <button
++          type="button"
++          aria-label={t("common.close")}
++          onClick={close}
++          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-paper/65 hover:text-paper"
++        >
++          <Close size={16} />
++        </button>
++      </div>
++    );
++
+   return (
+     <>
+       <button
+@@ -226,7 +312,11 @@ export function PatronChooser({
+           tray ? "gap-4 p-4" : card ? "gap-4 rounded-[20px] p-3 pe-3.5" : "gap-3 rounded-[14px] p-2 pe-3",
+         )}
+       >
+-        {chosen ? <SaintIcon saint={{ name: chosen.name, iconUrl: chosen.icon ?? undefined }} size={card ? "sm" : "xs"} /> : <NonePlate />}
++        {chosen ? (
++          <SaintIcon saint={{ name: chosen.name, iconUrl: chosen.icon ?? undefined }} size={card ? "sm" : "xs"} />
++        ) : (
++          <CrossInFrame at={own && card ? SM : XS} />
++        )}
+         {card ? (
+           <span className="min-w-0 flex-1">
+             <span className="block font-sans text-caption font-semibold text-paper/55">{label}</span>
+@@ -251,12 +341,21 @@ export function PatronChooser({
+                   </span>
+                 )}
+               </>
++            ) : own ? (
++              <>
++                <span className="mt-1 block font-sans text-[17px] font-semibold leading-snug text-paper [overflow-wrap:anywhere]">
++                  <bdi>{own}</bdi>
++                </span>
++                <span className="mt-1 block font-sans text-detail text-paper/60">{t("remember.addedByYou")}</span>
++              </>
+             ) : (
+               <span className="mt-1 block font-sans text-ui font-semibold leading-snug text-paper/80">{t("patron.none")}</span>
+             )}
+           </span>
+         ) : chosen ? (
+           <Words name={chosen.name} feast={chosen.feast} />
++        ) : own ? (
++          <OwnWords name={own} />
+         ) : (
+           <Words name={t("patron.none")} feast={null} quiet />
+         )}
+@@ -266,51 +365,102 @@ export function PatronChooser({
+       <Sheet
+         open={open}
+         onClose={close}
+-        title={label}
++        title={writing === null ? label : t("patron.notHere")}
++        header={header}
+         fill
+         desktop
++        // Nothing of the second page scrolls on a computer, so it stands in the middle, with no room kept for a bar. On a
++        // phone it is measured, for what the keyboard leaves of it.
++        bodyClassName={writing === null ? undefined : "[scrollbar-gutter:auto]! max-md:[container-type:size]"}
+         lead={
+-          <div className="pb-3 pt-1">
+-            {tray ? <p className="mb-3 px-1 font-sans text-caption leading-[1.5] text-paper/60">{t("patron.hint")}</p> : null}
++          <div hidden={writing !== null} className="pb-3 pt-1">
+             <SearchField value={query} onChange={type} placeholder={t("patron.search")} inputRef={field} />
+           </div>
+         }
+       >
+-        {searching ? (
++        {writing !== null ? (
++          // The saint as he will stand on the reader's page: the plain cross where his icon would be, and under it the
++          // name, written in its own place.
++          <form
++            data-patron-writing=""
++            className="mx-auto flex max-w-[420px] flex-col items-center pt-4"
++            onSubmit={(e) => {
++              e.preventDefault();
++              keepOwn();
++            }}
++          >
++            {/* Not where a small phone's keyboard leaves too little: the name, whose it is and Save stay whole over the keys. */}
++            <CrossInFrame at={MD} className="mb-6 [@container(max-height:20rem)]:hidden" />
++            <input
++              dir="auto"
++              /* eslint-disable-next-line jsx-a11y/no-autofocus -- the reader asked to write the name: the keyboard stays up. */
++              autoFocus
++              value={writing}
++              onChange={(e) => setWriting(e.target.value)}
++              maxLength={OWN_MAX}
++              autoComplete="off"
++              autoCapitalize="words"
++              enterKeyHint="done"
++              aria-label={t("prayers.diptychs.name")}
++              placeholder={t("prayers.diptychs.name")}
++              className={cn(NAME_FIELD, "text-center font-semibold")}
++            />
++            <p className="mt-3 font-sans text-caption text-paper/60">{t("patron.onlyYou")}</p>
++            <Button variant="inverse" type="submit" disabled={!writing.trim()} className="mt-6 h-12 w-full py-0 font-semibold">
++              {t("common.save")}
++            </Button>
++          </form>
++        ) : searching ? (
+           found.length ? (
+             <ul ref={resultsRef} data-patron-found="" aria-label={label} className="space-y-0.5">
+               {found.map(row)}
++              {notHere ? <li>{notHere}</li> : null}
+             </ul>
+           ) : (
+-            <p aria-live="polite" className="px-2 py-6 font-sans text-detail text-paper/60">
+-              {t("patron.noMatch")}
+-            </p>
++            <>
++              <p aria-live="polite" className={cn(INSET, "pb-4 pt-4 font-sans text-detail text-paper/60")}>
++                {t("patron.noMatch")}
++              </p>
++              {notHere}
++            </>
+           )
+         ) : (
+           <div ref={placeList} data-patron-list="">
++            {tray ? <p className={cn(INSET, "mb-4 pt-1 font-sans text-caption leading-[1.5] text-paper/60")}>{t("patron.hint")}</p> : null}
+             <ul aria-label={label}>
+               <li>
+                 <button
+                   type="button"
+                   data-patron-row=""
+-                  aria-current={!value ? "true" : undefined}
++                  aria-current={!value && !own ? "true" : undefined}
+                   onClick={() => pick("")}
+-                  className={cn(ROW, !value ? LIT : QUIET)}
++                  className={cn(ROW, !value && !own ? LIT : QUIET)}
+                 >
+-                  <NonePlate />
++                  <CrossInFrame />
+                   <Words name={t("patron.none")} feast={null} quiet />
+-                  {!value ? <Check size={18} aria-hidden className="shrink-0 text-paper" /> : null}
++                  {!value && !own ? <Check size={18} aria-hidden className="shrink-0 text-paper" /> : null}
+                 </button>
+               </li>
++              {/* The one the reader wrote stands over the library's own, never among them. A tap changes the name. */}
++              {own && onOwn ? (
++                <li>
++                  <button type="button" data-patron-own="" aria-current="true" onClick={() => setWriting(own)} className={cn(ROW, LIT)}>
++                    <CrossInFrame />
++                    <OwnWords name={own} />
++                    <Check size={18} aria-hidden className="shrink-0 text-paper" />
++                  </button>
++                </li>
++              ) : null}
+             </ul>
+             {letters.map(([letter, group]) => (
+               <section key={letter} aria-labelledby={`${id}-${letter}`}>
+-                <h3 id={`${id}-${letter}`} className="px-2 pb-1 pt-4 font-sans text-caption font-semibold text-paper/60">
++                <h3 id={`${id}-${letter}`} className={cn(INSET, "pb-1 pt-4 font-sans text-caption font-semibold text-paper/60")}>
+                   {letter}
+                 </h3>
+                 <ul className="space-y-0.5">{group.map(row)}</ul>
+               </section>
+             ))}
++            {notHere && !own ? <div className="pt-4">{notHere}</div> : null}
+           </div>
+         )}
+       </Sheet>
+diff --git a/components/profile/PatronSaintPicker.tsx b/components/profile/PatronSaintPicker.tsx
+index 46b7dfa3..68abacb4 100644
+--- a/components/profile/PatronSaintPicker.tsx
++++ b/components/profile/PatronSaintPicker.tsx
+@@ -22,6 +22,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { PatronChooser } from "@/components/profile/PatronChooser";
+ import { apiFetch } from "@/lib/api/client";
++import { cn } from "@/lib/cn";
+ import { useMyCard } from "@/lib/profile/myCard";
+ import { PATRON_ANCHOR, announcePatron } from "@/lib/profile/patronEvent";
+ import { patronList, type Patron, type ServerPatron } from "@/lib/profile/patrons";
+@@ -36,6 +37,9 @@ export type PatronChoice = {
+   /** The chosen saint's name as the website gave it, for one this build does not carry. */
+   named: string | null;
+   choose: (next: string) => void;
++  /** A patron the library does not have, by the name the reader wrote: theirs alone to see. */
++  own: string | null;
++  chooseOwn: (name: string) => void;
+   saved: boolean;
+   error: boolean;
+ };
+@@ -49,6 +53,7 @@ export type PatronChoice = {
+ export function usePatronChoice(): PatronChoice {
+   const [server, setServer] = useState<ServerPatron[] | null>(null);
+   const [slug, setSlug] = useState<string>("");
++  const [own, setOwn] = useState<string | null>(null);
+   const [state, setState] = useState<PatronChoice["state"]>("loading");
+   const [saved, setSaved] = useState(false);
+   const [error, setError] = useState(false);
+@@ -61,9 +66,10 @@ export function usePatronChoice(): PatronChoice {
+         if (mine.status === 401) return setState("signed-out");
+         if (!list.ok || !mine.ok) return setState("unavailable");
+         const { patrons: all } = (await list.json()) as { patrons: ServerPatron[] };
+-        const { slug: current } = (await mine.json()) as { slug: string | null };
++        const { slug: current, own: written } = (await mine.json()) as { slug: string | null; own?: string | null };
+         setServer(all);
+         setSlug(current ?? "");
++        setOwn(written || null);
+         setState("ready");
+       })
+       .catch(() => alive && setState("unavailable"));
+@@ -74,15 +80,18 @@ export function usePatronChoice(): PatronChoice {
+ 
+   const patrons = useMemo(() => patronList(server ?? []), [server]);
+ 
+-  async function save(next: string) {
++  // One patron at a time: a saint of the library takes the place of a written one, and the other way round.
++  async function save(next: string, written: string | null = null) {
+     const previous = slug;
++    const before = own;
+     setSlug(next);
++    setOwn(written);
+     setSaved(false);
+     setError(false);
+     const res = await apiFetch("/api/profile/patron-saint", {
+       method: "PUT",
+       headers: { "Content-Type": "application/json" },
+-      body: JSON.stringify({ slug: next || null }),
++      body: JSON.stringify(written ? { slug: null, own: written } : { slug: next || null }),
+     }).catch(() => null);
+     if (res?.ok) {
+       setSaved(true);
+@@ -91,13 +100,14 @@ export function usePatronChoice(): PatronChoice {
+       announcePatron(next || null);
+     } else {
+       setSlug(previous);
++      setOwn(before);
+       setError(true);
+     }
+   }
+ 
+   const named = server?.find((p) => p.slug === slug)?.name ?? null;
+ 
+-  return { state, patrons, value: slug, named, choose: (v) => void save(v), saved, error };
++  return { state, patrons, value: slug, named, choose: (v) => void save(v), own, chooseOwn: (name) => void save("", name), saved, error };
+ }
+ 
+ /** The chooser and the line that says it saved. `card`: the saint as a picture card; `waiting`: the list has not come. */
+@@ -105,10 +115,11 @@ export function PatronSelect({ choice, card = false, tray = false, waiting = fal
+   const { t } = useTranslate();
+   return (
+     <>
+-      <PatronChooser patrons={choice.patrons} value={choice.value} named={choice.named} onChoose={choice.choose} label={t("patron.title")} card={card} tray={tray} waiting={waiting} />
++      <PatronChooser patrons={choice.patrons} value={choice.value} named={choice.named} onChoose={choice.choose} own={choice.own} onOwn={choice.chooseOwn} label={t("patron.title")} card={card} tray={tray} waiting={waiting} />
+       <p aria-live="polite" className={tray ? "px-4 font-sans text-caption" : "font-sans text-caption"}>
+-        {choice.saved ? <span className="mt-2 block text-paper/55">{t("patron.saved")}</span> : null}
+-        {choice.error ? <span className="mt-2 block text-red-300">{t("email.prefs.error")}</span> : null}
++        {/* In the tray the row itself shows the saint kept, as its Church does: said aloud there, not drawn. */}
++        {choice.saved ? <span className={tray ? "sr-only" : "mt-2 block text-paper/55"}>{t("patron.saved")}</span> : null}
++        {choice.error ? <span className={cn("block text-red-300", tray ? "pb-4" : "mt-2")}>{t("email.prefs.error")}</span> : null}
+       </p>
+     </>
+   );
+diff --git a/components/ui/CrossPlate.tsx b/components/ui/CrossPlate.tsx
+index 9862560f..b4f5fe19 100644
+--- a/components/ui/CrossPlate.tsx
++++ b/components/ui/CrossPlate.tsx
+@@ -32,12 +32,15 @@ export const CROSS_SHARE: Record<CrossPlateSize, string> = {
+ export function CrossPlate({
+   size,
+   caption,
++  lit = true,
+   className,
+   style,
+ }: {
+   size: CrossPlateSize;
+   /** One quiet line under the cross, on a plate large enough to read it. */
+   caption?: string;
++  /** false: the cross in the plain ink, with no light on it or behind it. */
++  lit?: boolean;
+   className?: string;
+   style?: CSSProperties;
+ }) {
+@@ -53,8 +56,8 @@ export function CrossPlate({
+       style={style}
+     >
+       {/* A breath of light behind the cross, the ground's own grey. */}
+-      <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_44%,rgb(255_255_255/0.07),transparent_62%)]" />
+-      <Cross size={24} strokeWidth={1.4} className={cn("cross-plate-mark relative h-auto text-paper", CROSS_SHARE[size])} />
++      {lit ? <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_44%,rgb(255_255_255/0.07),transparent_62%)]" /> : null}
++      <Cross size={24} strokeWidth={1.4} className={cn("relative h-auto text-paper", lit ? "cross-plate-mark" : "opacity-85", CROSS_SHARE[size])} />
+       {line ? (
+         <span
+           dir="auto"
+@@ -81,10 +84,10 @@ export function CrossPlate({
+  *
+  * The frame is the caller's: positioned, with its own size and rounding.
+  */
+-export function FacePlate({ size }: { size: CrossPlateSize }) {
++export function FacePlate({ size, lit }: { size: CrossPlateSize; lit?: boolean }) {
+   return (
+     <span data-face-plate="" className="absolute inset-0 overflow-hidden rounded-[inherit]">
+-      <CrossPlate size={size} className="size-full rounded-[inherit]" />
++      <CrossPlate size={size} lit={lit} className={cn("size-full rounded-[inherit]", lit === false && "ring-0")} />
+     </span>
+   );
+ }
+diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
+index e58593e3..80bb4467 100644
+--- a/lib/i18n/messages/ar.json
++++ b/lib/i18n/messages/ar.json
+@@ -2817,6 +2817,9 @@
+   "patron.saved": "تم الحفظ.",
+   "patron.search": "ابحث بالاسم",
+   "patron.noMatch": "لا يوجد قديس بهذا الاسم.",
++  "patron.notHere": "قديسي ليس هنا",
++  "patron.notHereNote": "اكتب الاسم بنفسك",
++  "patron.onlyYou": "لا يرى هذا أحد سواك.",
+   "settings.export": "تصدير مكتبتك",
+   "settings.exportHint": "نزّل كل ما جمعته.",
+   "settings.accountSecurity": "الحساب والأمان",
+diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
+index 04251be3..8c631241 100644
+--- a/lib/i18n/messages/bg.json
++++ b/lib/i18n/messages/bg.json
+@@ -2744,6 +2744,9 @@
+   "patron.saved": "Запазено.",
+   "patron.search": "Търсене по име",
+   "patron.noMatch": "Няма светец с такова име.",
++  "patron.notHere": "Моят светец го няма тук",
++  "patron.notHereNote": "Напишете името сами",
++  "patron.onlyYou": "Вижда се само от вас.",
+   "settings.export": "Изнесете библиотеката си",
+   "settings.exportHint": "Изтеглете всичко, което сте събрали.",
+   "settings.accountSecurity": "Профил и сигурност",
+diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
+index a3c48e3f..1d88d782 100644
+--- a/lib/i18n/messages/de.json
++++ b/lib/i18n/messages/de.json
+@@ -2744,6 +2744,9 @@
+   "patron.saved": "Gespeichert.",
+   "patron.search": "Nach Namen suchen",
+   "patron.noMatch": "Kein Heiliger mit diesem Namen.",
++  "patron.notHere": "Mein Heiliger ist nicht dabei",
++  "patron.notHereNote": "Schreib den Namen selbst",
++  "patron.onlyYou": "Nur du siehst das.",
+   "settings.export": "Deine Bibliothek exportieren",
+   "settings.exportHint": "Lade alles herunter, was du gesammelt hast.",
+   "settings.accountSecurity": "Konto und Sicherheit",
+diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
+index 4313cba4..28f9d80a 100644
+--- a/lib/i18n/messages/el.json
++++ b/lib/i18n/messages/el.json
+@@ -2744,6 +2744,9 @@
+   "patron.saved": "Αποθηκεύτηκε.",
+   "patron.search": "Αναζήτηση με όνομα",
+   "patron.noMatch": "Δεν υπάρχει άγιος με αυτό το όνομα.",
++  "patron.notHere": "Ο άγιός μου δεν είναι εδώ",
++  "patron.notHereNote": "Γράψτε εσείς το όνομα",
++  "patron.onlyYou": "Μόνο εσείς το βλέπετε.",
+   "settings.export": "Εξαγωγή της βιβλιοθήκης σας",
+   "settings.exportHint": "Κατεβάστε όλα όσα έχετε συγκεντρώσει.",
+   "settings.accountSecurity": "Λογαριασμός και ασφάλεια",
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index 29607473..76143783 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -2755,6 +2755,9 @@
+   "patron.saved": "Saved.",
+   "patron.search": "Search by name",
+   "patron.noMatch": "No saint by that name.",
++  "patron.notHere": "My saint is not here",
++  "patron.notHereNote": "Write the name yourself",
++  "patron.onlyYou": "Only you can see this.",
+   "settings.export": "Export your library",
+   "settings.exportHint": "Download everything you have gathered.",
+   "settings.accountSecurity": "Account and security",
+diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
+index 9aa16b69..3a31c42c 100644
+--- a/lib/i18n/messages/es.json
++++ b/lib/i18n/messages/es.json
+@@ -2746,6 +2746,9 @@
+   "patron.saved": "Guardado.",
+   "patron.search": "Buscar por nombre",
+   "patron.noMatch": "Ningún santo con ese nombre.",
++  "patron.notHere": "Mi santo no está aquí",
++  "patron.notHereNote": "Escribe tú el nombre",
++  "patron.onlyYou": "Solo tú ves esto.",
+   "settings.export": "Exporta tu biblioteca",
+   "settings.exportHint": "Descarga todo lo que has reunido.",
+   "settings.accountSecurity": "Cuenta y seguridad",
+diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
+index 83a8f74c..e55ce50c 100644
+--- a/lib/i18n/messages/fil.json
++++ b/lib/i18n/messages/fil.json
+@@ -2744,6 +2744,9 @@
+   "patron.saved": "Nai-save.",
+   "patron.search": "Maghanap ayon sa pangalan",
+   "patron.noMatch": "Walang banal na may ganoong pangalan.",
++  "patron.notHere": "Wala rito ang aking banal",
++  "patron.notHereNote": "Isulat mo mismo ang pangalan",
++  "patron.onlyYou": "Ikaw lamang ang nakakakita nito.",
+   "settings.export": "I-export ang iyong aklatan",
+   "settings.exportHint": "I-download ang lahat ng iyong natipon.",
+   "settings.accountSecurity": "Account at seguridad",
+diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
+index 1d7b7bd0..63ab0f99 100644
+--- a/lib/i18n/messages/fr.json
++++ b/lib/i18n/messages/fr.json
+@@ -2747,6 +2747,9 @@
+   "patron.saved": "Enregistré.",
+   "patron.search": "Rechercher par nom",
+   "patron.noMatch": "Aucun saint de ce nom.",
++  "patron.notHere": "Mon saint n’est pas ici",
++  "patron.notHereNote": "Écrivez vous-même le nom",
++  "patron.onlyYou": "Vous seul le voyez.",
+   "settings.export": "Exporter votre bibliothèque",
+   "settings.exportHint": "Téléchargez tout ce que vous avez rassemblé.",
+   "settings.accountSecurity": "Compte et sécurité",
+diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
+index 7abf4cf6..0d35d3b6 100644
+--- a/lib/i18n/messages/hu.json
++++ b/lib/i18n/messages/hu.json
+@@ -2744,6 +2744,9 @@
+   "patron.saved": "Mentve.",
+   "patron.search": "Keresés név szerint",
+   "patron.noMatch": "Nincs ilyen nevű szent.",
++  "patron.notHere": "Az én szentem nincs itt",
++  "patron.notHereNote": "Írd be magad a nevet",
++  "patron.onlyYou": "Csak te látod ezt.",
+   "settings.export": "Könyvtárad exportálása",
+   "settings.exportHint": "Töltsd le mindazt, amit összegyűjtöttél.",
+   "settings.accountSecurity": "Fiók és biztonság",
+diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
+index b4613a84..372d58c0 100644
+--- a/lib/i18n/messages/id.json
++++ b/lib/i18n/messages/id.json
+@@ -2742,6 +2742,9 @@
+   "patron.saved": "Tersimpan.",
+   "patron.search": "Cari berdasarkan nama",
+   "patron.noMatch": "Tidak ada orang kudus dengan nama itu.",
++  "patron.notHere": "Orang kudus saya tidak ada di sini",
++  "patron.notHereNote": "Tulis sendiri namanya",
++  "patron.onlyYou": "Hanya Anda yang dapat melihat ini.",
+   "settings.export": "Ekspor pustaka Anda",
+   "settings.exportHint": "Unduh semua yang telah Anda kumpulkan.",
+   "settings.accountSecurity": "Akun dan keamanan",
+diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
+index 039fe61f..b9f40102 100644
+--- a/lib/i18n/messages/it.json
++++ b/lib/i18n/messages/it.json
+@@ -2746,6 +2746,9 @@
+   "patron.saved": "Salvato.",
+   "patron.search": "Cerca per nome",
+   "patron.noMatch": "Nessun santo con questo nome.",
++  "patron.notHere": "Il mio santo non è qui",
++  "patron.notHereNote": "Scrivi tu il nome",
++  "patron.onlyYou": "Solo tu lo vedi.",
+   "settings.export": "Esporta la tua biblioteca",
+   "settings.exportHint": "Scarica tutto quello che hai raccolto.",
+   "settings.accountSecurity": "Account e sicurezza",
+diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
+index 6455f6d5..3cd24df0 100644
+--- a/lib/i18n/messages/ka.json
++++ b/lib/i18n/messages/ka.json
+@@ -2744,6 +2744,9 @@
+   "patron.saved": "შენახულია.",
+   "patron.search": "ძებნა სახელით",
+   "patron.noMatch": "ასეთი სახელის წმინდანი არ არის.",
++  "patron.notHere": "ჩემი წმინდანი აქ არ არის",
++  "patron.notHereNote": "სახელი თავად ჩაწერეთ",
++  "patron.onlyYou": "ამას მხოლოდ თქვენ ხედავთ.",
+   "settings.export": "ბიბლიოთეკის ექსპორტი",
+   "settings.exportHint": "ჩამოტვირთეთ ყველაფერი, რაც შეაგროვეთ.",
+   "settings.accountSecurity": "ანგარიში და უსაფრთხოება",
+diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
+index afedfb19..38b6edcc 100644
+--- a/lib/i18n/messages/ne.json
++++ b/lib/i18n/messages/ne.json
+@@ -2744,6 +2744,9 @@
+   "patron.saved": "सुरक्षित भयो।",
+   "patron.search": "नामबाट खोज्नुहोस्",
+   "patron.noMatch": "त्यस नामका कुनै सन्त छैनन्।",
++  "patron.notHere": "मेरो सन्त यहाँ छैनन्",
++  "patron.notHereNote": "नाम आफैं लेख्नुहोस्",
++  "patron.onlyYou": "यो तपाईंले मात्र देख्न सक्नुहुन्छ।",
+   "settings.export": "आफ्नो पुस्तकालय निर्यात गर्नुहोस्",
+   "settings.exportHint": "तपाईंले जम्मा गर्नुभएका सबै डाउनलोड गर्नुहोस्।",
+   "settings.accountSecurity": "खाता र सुरक्षा",
+diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
+index 74c89fb3..30c25b29 100644
+--- a/lib/i18n/messages/pl.json
++++ b/lib/i18n/messages/pl.json
+@@ -2790,6 +2790,9 @@
+   "patron.saved": "Zapisano.",
+   "patron.search": "Szukaj po imieniu",
+   "patron.noMatch": "Brak świętego o tym imieniu.",
++  "patron.notHere": "Nie ma tu mojego świętego",
++  "patron.notHereNote": "Wpisz imię samodzielnie",
++  "patron.onlyYou": "Widzisz to tylko ty.",
+   "settings.export": "Eksportuj swoją bibliotekę",
+   "settings.exportHint": "Pobierz wszystko, co zebrałeś.",
+   "settings.accountSecurity": "Konto i bezpieczeństwo",
+diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
+index 0757c740..1afebac2 100644
+--- a/lib/i18n/messages/pt.json
++++ b/lib/i18n/messages/pt.json
+@@ -2746,6 +2746,9 @@
+   "patron.saved": "Salvo.",
+   "patron.search": "Pesquisar pelo nome",
+   "patron.noMatch": "Nenhum santo com esse nome.",
++  "patron.notHere": "Meu santo não está aqui",
++  "patron.notHereNote": "Escreva você o nome",
++  "patron.onlyYou": "Só você vê isto.",
+   "settings.export": "Exportar a sua biblioteca",
+   "settings.exportHint": "Baixe tudo o que você reuniu.",
+   "settings.accountSecurity": "Conta e segurança",
+diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
+index 21a152cf..0a4ad874 100644
+--- a/lib/i18n/messages/ro.json
++++ b/lib/i18n/messages/ro.json
+@@ -2775,6 +2775,9 @@
+   "patron.saved": "Salvat.",
+   "patron.search": "Caută după nume",
+   "patron.noMatch": "Niciun sfânt cu acest nume.",
++  "patron.notHere": "Sfântul meu nu este aici",
++  "patron.notHereNote": "Scrie tu numele",
++  "patron.onlyYou": "Numai tu vezi asta.",
+   "settings.export": "Exportă-ți biblioteca",
+   "settings.exportHint": "Descarcă tot ce ai adunat.",
+   "settings.accountSecurity": "Cont și securitate",
+diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
+index 735d616a..8c3f4300 100644
+--- a/lib/i18n/messages/ru.json
++++ b/lib/i18n/messages/ru.json
+@@ -2788,6 +2788,9 @@
+   "patron.saved": "Сохранено.",
+   "patron.search": "Поиск по имени",
+   "patron.noMatch": "Святого с таким именем нет.",
++  "patron.notHere": "Моего святого здесь нет",
++  "patron.notHereNote": "Впишите имя сами",
++  "patron.onlyYou": "Видно только вам.",
+   "settings.export": "Экспорт вашей библиотеки",
+   "settings.exportHint": "Скачайте всё, что вы собрали.",
+   "settings.accountSecurity": "Учётная запись и безопасность",
+diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
+index bb48a9cc..580c8db7 100644
+--- a/lib/i18n/messages/sr.json
++++ b/lib/i18n/messages/sr.json
+@@ -2769,6 +2769,9 @@
+   "patron.saved": "Сачувано.",
+   "patron.search": "Претрага по имену",
+   "patron.noMatch": "Нема светитеља са тим именом.",
++  "patron.notHere": "Мог светитеља нема овде",
++  "patron.notHereNote": "Упишите име сами",
++  "patron.onlyYou": "Ово видите само ви.",
+   "settings.export": "Извезите своју библиотеку",
+   "settings.exportHint": "Преузмите све што сте сабрали.",
+   "settings.accountSecurity": "Налог и безбедност",
+diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
+index dac16146..2b4ed777 100644
+--- a/lib/i18n/messages/tr.json
++++ b/lib/i18n/messages/tr.json
+@@ -2744,6 +2744,9 @@
+   "patron.saved": "Kaydedildi.",
+   "patron.search": "Ada göre ara",
+   "patron.noMatch": "Bu adda bir aziz yok.",
++  "patron.notHere": "Azizim burada yok",
++  "patron.notHereNote": "Adını kendiniz yazın",
++  "patron.onlyYou": "Bunu yalnızca siz görebilirsiniz.",
+   "settings.export": "Kitaplığınızı dışa aktarın",
+   "settings.exportHint": "Topladığınız her şeyi indirin.",
+   "settings.accountSecurity": "Hesap ve güvenlik",
+diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
+index 3bd31a14..f846fc64 100644
+--- a/lib/i18n/messages/uk.json
++++ b/lib/i18n/messages/uk.json
+@@ -2787,6 +2787,9 @@
+   "patron.saved": "Збережено.",
+   "patron.search": "Пошук за ім'ям",
+   "patron.noMatch": "Святого з таким ім'ям немає.",
++  "patron.notHere": "Мого святого тут немає",
++  "patron.notHereNote": "Впишіть ім'я самі",
++  "patron.onlyYou": "Бачите лише ви.",
+   "settings.export": "Експортувати вашу бібліотеку",
+   "settings.exportHint": "Завантажте все, що ви зібрали.",
+   "settings.accountSecurity": "Обліковий запис і безпека",
+diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
+index ed3d5fb5..8186caa1 100644
+--- a/lib/i18n/messages/ur.json
++++ b/lib/i18n/messages/ur.json
+@@ -2744,6 +2744,9 @@
+   "patron.saved": "محفوظ ہو گیا۔",
+   "patron.search": "نام سے تلاش کریں",
+   "patron.noMatch": "اس نام کا کوئی مقدس نہیں۔",
++  "patron.notHere": "میرے مقدس یہاں نہیں ہیں",
++  "patron.notHereNote": "نام خود لکھیں",
++  "patron.onlyYou": "اسے صرف آپ دیکھ سکتے ہیں۔",
+   "settings.export": "اپنی لائبریری برآمد کریں",
+   "settings.exportHint": "جو کچھ آپ نے جمع کیا ہے، سب ڈاؤن لوڈ کریں۔",
+   "settings.accountSecurity": "اکاؤنٹ اور سیکیورٹی",

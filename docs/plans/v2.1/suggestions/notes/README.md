@@ -10,7 +10,7 @@ His notes of December 2026 that belong to the whole app, in the order the overse
 | 49, Pray Together | `49-pray-together/` | yes to all three, 2026-12-26, its light taken out since: to build after December 29 |
 | 54, the profile's ten pieces | `54-profile-pieces/` | begun: read and decided, nothing drawn yet |
 | 21, looks of the player and of Today | `21-looks/` | to draw |
-| 32, "My saint is not here" | `32-saint-not-here/` | to draw |
+| 32, "My saint is not here" | `32-saint-not-here/` | drawn 2026-12-26, over note 31: on his page, waits on his yes |
 
 ## How a drawing is made
 
