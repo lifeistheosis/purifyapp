@@ -10,7 +10,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 
 | By | What | Whose |
 |---|---|---|
-| When checked | "Put it live": 2.1's website goes up early (`docs/plans/v2.1/website-early/`), and the new front page with it | Two checkers, then him |
+| Today | "put it live once both checks pass", 09:16 UTC: 2.1's website, early (`docs/plans/v2.1/website-early/`), with the new front page | Two checkers, then the Overseer |
 | Dec 27 | His priest's answers: the fasts, then the papacy study | His |
 | Dec 28 | Two chant recordings | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
