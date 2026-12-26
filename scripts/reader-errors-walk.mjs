@@ -121,6 +121,19 @@ const said = (seen) => seen.reports.filter((r) => r.source === "screen").map((r)
 const touch = (page) => page.locator("main h1, main h2").first().tap();
 const picture = (page) => page.locator('[role="dialog"] canvas, [role="dialog"] [role="tablist"]').first();
 
+/** A verse held as a finger holds it, and its Image tapped. */
+async function verseAsPicture(page) {
+  const verse = page.locator("#v3");
+  await verse.scrollIntoViewIfNeeded();
+  const b = await verse.boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: b.x + b.width / 2, y: b.y + 16 }] });
+  await page.waitForTimeout(750);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await page.waitForTimeout(600);
+  await page.getByRole("menuitem", { name: en["bible.strip.image"] }).tap();
+}
+
 /** Each walk: a name and a function that gets `must`. */
 const WALKS = {
   /** A page that never went wrong says nothing, and Numbers 1, where React error #130 was met twice, opens whole. */
@@ -158,6 +171,57 @@ const WALKS = {
     must((await wall()) === "the wall", "gone again within the minute, the wall is shown and nothing reloads without end");
     must(seen.documents.length === 2 && said(seen).length === 1, `and it is reported once (${JSON.stringify(said(seen))})`);
     await ctx.close();
+  },
+
+  /** With no signal: the wall, and never the browser's own "no internet" in the page's place. Try again gives the page
+   *  back with no signal still, and with the signal back it opens (the small push's check, 2026-12-26). */
+  async nosignal(must) {
+    for (const [name, path, tap, opened] of [
+      ["a council's share", "/councils/first-nicaea", (page) => page.locator("[data-council-share]").tap(), picture],
+      ["the picture of a verse", "/bible/john/1", verseAsPicture, picture],
+    ]) {
+      const { ctx, page, seen, go, wall } = await open();
+      await go(path);
+      await ctx.setOffline(true);
+      await tap(page);
+      await page.waitForTimeout(2500);
+      must((await wall()) === "the wall" && seen.documents.length === 1, `${name}, with no signal: the wall, and the page is not lost (${await wall()}, ${seen.documents.length} loads)`);
+      await page.getByRole("button", { name: en["error.tryAgain"] }).tap();
+      await page.waitForTimeout(1200);
+      must((await wall()) === null && new URL(page.url()).pathname.replace(/\/$/, "") === path, `and Try again gives the page back, with no signal still (${await wall()})`);
+      // The browser remembers that the part did not come, so the first tap loads the page again, once, and the next opens it.
+      await ctx.setOffline(false);
+      await page.waitForTimeout(600);
+      const again = page.waitForEvent("load", { timeout: 6000 }).then(() => true, () => false);
+      await tap(page);
+      if (await again) await page.waitForTimeout(1200);
+      if ((await opened(page).count()) === 0) await tap(page);
+      const came = await opened(page).waitFor({ state: "visible", timeout: 15_000 }).then(() => true, () => false);
+      must(came && (await wall()) === null && seen.documents.length <= 2, `and with the signal back it opens (${await wall()}, ${seen.documents.length} loads)`);
+      await ctx.close();
+    }
+  },
+
+  /** Where the tab keeps nothing, on a slow phone: a part gone for good loads the page again once, and then it is the
+   *  wall. The clock was read twice, a moment apart, and more than half of the taps loaded it more than once. */
+  async keepsnothing(must) {
+    const loads = [];
+    for (let i = 0; i < 8; i++) {
+      const { ctx, page, seen, drop, go, wall } = await open();
+      await ctx.addInitScript(() => Object.defineProperty(window, "sessionStorage", { get() { throw new DOMException("refused", "SecurityError"); } }));
+      await (await ctx.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: 6 });
+      await go("/councils/first-nicaea");
+      drop();
+      for (let tap = 0; tap < 6 && (await wall()) === null; tap++) {
+        const again = page.waitForEvent("load", { timeout: 4000 }).then(() => true, () => false);
+        await page.locator("[data-council-share]").tap();
+        if (await again) await page.waitForFunction(() => typeof window.next?.router?.push === "function", null, { timeout: 30_000 });
+        await page.waitForTimeout(1200);
+      }
+      loads.push(`${seen.documents.length - 1}${(await wall()) === "the wall" ? "" : ` and ${await wall()}`}`);
+      await ctx.close();
+    }
+    must(loads.every((n) => n === "1"), `where nothing is kept, on a slow phone, the page loads again once and then it is the wall (${loads.join(", ")})`);
   },
 
   /** The same for a door whose part is fetched as the finger comes to it, before the render asks: once, unreported. */
@@ -398,18 +462,7 @@ const WALKS = {
       }],
       ["the invite on Parishes", PHONE, "/parishes", (page) => page.locator("[data-invite-friend]").first().tap()],
       ["a shared line in Community", PHONE, "/community", (page) => page.getByRole("button", { name: asPicture }).first().tap()],
-      ["a verse of the Bible", PHONE, "/bible/john/1", async (page) => {
-        const verse = page.locator("#v3");
-        await verse.scrollIntoViewIfNeeded();
-        const b = await verse.boundingBox();
-        const cdp = await page.context().newCDPSession(page);
-        const point = [{ x: b.x + b.width / 2, y: b.y + 16 }];
-        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: point });
-        await page.waitForTimeout(750);
-        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-        await page.waitForTimeout(600);
-        await page.getByRole("menuitem", { name: en["bible.strip.image"] }).tap();
-      }],
+      ["a verse of the Bible", PHONE, "/bible/john/1", verseAsPicture],
     ];
     const one = async ([name, device, path, tap, time]) => {
       const { ctx, page, seen, go, wall } = await open({ device, time, answers: { "/api/community/posts": { posts: [line] } } });
