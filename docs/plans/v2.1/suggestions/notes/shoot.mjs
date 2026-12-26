@@ -7,6 +7,7 @@
 //        desk   1440 by 900, twice the size
 // MODE=parchment (Light), black, candlelight, monastery   the palette the page wears
 // FRESH=1   a visitor who has never been here: the welcome shows
+// READER=1  a made-up reader, signed in, with a few weeks of life in Purify (reader.mjs); new, their first day; plus, a member
 import { createRequire } from "node:module";
 
 const require = createRequire(new URL("../../../../../package.json", import.meta.url));
@@ -41,6 +42,7 @@ export async function open(browser, port, { kind, path, day, time }, over = {}) 
     },
     { native: kind === "app", fresh: process.env.FRESH === "1" },
   );
+  if (process.env.READER) await (await import("./reader.mjs")).signIn(ctx, port, day, process.env.READER);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => console.log("  page error:", String(e).slice(0, 160)));
   await page.clock.setFixedTime(new Date(`${day}T${time}:00-05:00`));

@@ -1,0 +1,1036 @@
+diff --git a/app/(app)/account/(signed)/layout.tsx b/app/(app)/account/(signed)/layout.tsx
+index 5253a7f0..6dc42c9d 100644
+--- a/app/(app)/account/(signed)/layout.tsx
++++ b/app/(app)/account/(signed)/layout.tsx
+@@ -1,11 +1,7 @@
+-import Link from "next/link";
+ import { ReaderPrefsProvider } from "@/components/reader/ReaderPrefs";
+-import { AccountTabs } from "@/components/account/AccountTabs";
+ import { AccountAuthGate } from "@/components/account/AccountAuthGate";
++import { AccountFrame } from "@/components/account/AccountFrame";
+ import { AccountTopBar } from "@/components/account/AccountTopBar";
+-import { T } from "@/components/i18n/T";
+-import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+-import { NotInApps } from "@/components/platform/NotInApps";
+ 
+ /**
+  * Layout for the signed-in account sub-routes:
+@@ -15,8 +11,8 @@ import { NotInApps } from "@/components/platform/NotInApps";
+  * Lives in a `(signed)` route group so it only wraps these sub-routes, not
+  * the unsigned `/account` chooser at the leaf.
+  *
+- * Two shapes. On the desktop it is the dashboard it always was: a strip that
+- * says whose it is, and the row of tabs. On a phone, and in the apps at any
++ * Two shapes. On the desktop, who the reader is stands at the left, held in
++ * place, with the sections under it (AccountFrame). On a phone, and in the apps at any
+  * width, each screen is a row of the one Settings, so it wears a bar with its
+  * own name and a way back there (AccountTopBar) and the strip and the tabs
+  * are not drawn: they were a second way round the same screens.
+@@ -37,27 +33,10 @@ export default function SignedAccountLayout({
+   return (
+     <ReaderPrefsProvider>
+       <AccountTopBar />
+-      <section className="px-5 md:px-8 py-6 md:py-14 bg-night min-h-[calc(100dvh-72px)]">
+-        <article className="mx-auto max-w-[820px] w-full">
++      <section className="px-5 md:px-8 py-6 md:pb-14 md:pt-10 bg-night min-h-[calc(100dvh-72px)]">
++        <article className="mx-auto max-w-[820px] lg:max-w-[1176px] w-full">
+           <AccountAuthGate>
+-            <NotInApps>
+-              <div className="hidden md:block native-md-hidden" data-account-dashboard="">
+-                <div className="mb-6 flex items-center justify-between gap-4">
+-                  <p className="font-sans text-caption font-semibold text-paper/55">
+-                    <T k="nav.yourAccount" />
+-                  </p>
+-                  <Link
+-                    href="/account"
+-                    className="inline-flex items-center gap-1 font-sans text-caption text-paper/45 hover:text-paper transition-colors"
+-                  >
+-                    <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
+-                    <T k="ui.backToChooser" />
+-                  </Link>
+-                </div>
+-                <AccountTabs />
+-              </div>
+-            </NotInApps>
+-            {children}
++            <AccountFrame>{children}</AccountFrame>
+           </AccountAuthGate>
+         </article>
+       </section>
+diff --git a/components/account/AccountFrame.tsx b/components/account/AccountFrame.tsx
+new file mode 100644
+index 00000000..569136ca
+--- /dev/null
++++ b/components/account/AccountFrame.tsx
+@@ -0,0 +1,62 @@
++"use client";
++
++import { usePathname } from "next/navigation";
++import { useEffect, useRef, type ReactNode } from "react";
++
++import { AccountTabs } from "@/components/account/AccountTabs";
++import { KeepTray } from "@/components/profile/KeepTray";
++import { ReaderCard } from "@/components/profile/ReaderCard";
++import { NotInApps } from "@/components/platform/NotInApps";
++import { cn } from "@/lib/cn";
++
++/** The editor draws the reader's own card beside its fields: a second one would stand next to it. */
++const EDITOR = "/account/profile/edit";
++
++/**
++ * The account on a computer (his note 31, 2026-12-24): who the reader is at the left, held in place on every section,
++ * and the section itself at the right, set to the same edges as the bar above it.
++ *
++ * It was one column 820px wide in the middle of the screen, under a strip and a row of tabs. The strip's "Back to
++ * chooser" sent a signed-in reader to /account, which sends them straight back here (DesktopAccountGate), so it goes.
++ *
++ * From 768 to 1024 the left column lies across the top, in two halves. A phone, and the apps at any width, never draw
++ * it: there each section wears its own bar (AccountTopBar) and Profile carries the same pieces itself.
++ */
++export function AccountFrame({ children }: { children: ReactNode }) {
++  const pathname = usePathname() ?? "";
++  const column = useRef<HTMLElement>(null);
++  // How tall the column is, for the place it is held at: a reader's own name, status and badges decide it.
++  useEffect(() => {
++    const el = column.current;
++    if (!el) return;
++    const read = () => el.style.setProperty("--column", `${el.offsetHeight}px`);
++    const seen = new ResizeObserver(read);
++    seen.observe(el);
++    return () => seen.disconnect();
++  }, [pathname]);
++  if (pathname.startsWith(EDITOR)) return <>{children}</>;
++  return (
++    <div className="native-md-block lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-14">
++      <NotInApps>
++        <aside
++          ref={column}
++          className={cn(
++            "native-md-hidden hidden",
++            "md:mb-12 md:grid md:grid-cols-2 md:items-start md:gap-3.5",
++            // Held in place. On a screen shorter than the column it goes up until its foot shows, and holds there.
++            "lg:sticky lg:top-[min(88px,calc(100dvh-var(--column,0px)-20px))] lg:mb-0 lg:grid-cols-1",
++          )}
++          data-account-dashboard=""
++        >
++          <ReaderCard />
++          <div className="space-y-3.5">
++            <KeepTray />
++            <AccountTabs />
++          </div>
++        </aside>
++      </NotInApps>
++      {/* Its headings in the app's own sans, as every title in a design. */}
++      <div className="min-w-0 [--font-heading:var(--font-sans)]">{children}</div>
++    </div>
++  );
++}
+diff --git a/components/account/AccountTabs.tsx b/components/account/AccountTabs.tsx
+index a7d5dcff..6dcb8edf 100644
+--- a/components/account/AccountTabs.tsx
++++ b/components/account/AccountTabs.tsx
+@@ -13,7 +13,7 @@ import { Lampada } from "@/components/ui/icons/Lampada";
+ import { Cart } from "@/components/ui/icons/Cart";
+ 
+ /**
+- * Horizontal tab bar for the signed-in /account dashboard.
++ * The account's sections, as rows down the left column (components/account/AccountFrame.tsx).
+  *
+  * URL-driven (each tab is its own route), so deep-linking and back/
+  * forward all behave naturally.
+@@ -67,9 +67,8 @@ export function AccountTabs() {
+   return (
+     <nav
+       aria-label={t("ui.accountSections")}
+-      className="border-b border-paper/10 mb-8"
+     >
+-      <ul className="flex gap-1 overflow-x-auto no-scrollbar pb-2 -mb-px">
++      <ul className="flex flex-col">
+         {tabs.map((tab) => {
+           const active =
+             pathname === tab.href || pathname.startsWith(tab.href + "/");
+@@ -80,8 +79,8 @@ export function AccountTabs() {
+                 href={tab.href}
+                 aria-current={active ? "page" : undefined}
+                 className={cn(
+-                  "inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2",
+-                  "font-sans text-detail font-medium",
++                  "flex min-h-11 items-center gap-3 rounded-[14px] px-4 py-2",
++                  "font-sans text-ui font-medium",
+                   "transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none",
+                   active
+                     ? "bg-paper/[0.09] text-paper"
+diff --git a/components/community/CommunityAvatar.tsx b/components/community/CommunityAvatar.tsx
+index cd6eaaff..0ff8e93c 100644
+--- a/components/community/CommunityAvatar.tsx
++++ b/components/community/CommunityAvatar.tsx
+@@ -68,7 +68,8 @@ export function CommunityAvatar({
+         style={{
+           fontSize: size * 0.4,
+           boxShadow: ring
+-            ? `0 0 0 ${ring}px var(--profile-surface, var(--color-night-soft))`
++            ? // The letter's disc wears its hairline here too: on its own surface's colour the disc had no edge and read as half a circle.
++              `inset 0 0 0 1px color-mix(in oklab, var(--color-paper) 15%, transparent), 0 0 0 ${ring}px var(--profile-surface, var(--color-night-soft))`
+             : "inset 0 0 0 1px color-mix(in oklab, var(--color-paper) 15%, transparent)",
+         }}
+       >
+diff --git a/components/community/profile/ProfileCard.tsx b/components/community/profile/ProfileCard.tsx
+index 723563e6..023f3391 100644
+--- a/components/community/profile/ProfileCard.tsx
++++ b/components/community/profile/ProfileCard.tsx
+@@ -185,6 +185,7 @@ export function ProfileFace({
+   celebrating = false,
+   nameAs = "h2",
+   compact = false,
++  picture,
+   statusArrives = false,
+   statusHeld = false,
+ }: {
+@@ -198,6 +199,8 @@ export function ProfileFace({
+   nameAs?: "h2" | "p";
+   /** The small cards: a smaller picture and name. */
+   compact?: boolean;
++  /** The picture's size, where the card's room asks for another than the two above. */
++  picture?: number;
+   /**
+    * The status comes after the card was drawn without it (the feed did not
+    * know it): it opens on the house curve, so Follow and the doors below it
+@@ -228,7 +231,7 @@ export function ProfileFace({
+       <CommunityAvatar
+         name={profile.name}
+         url={profile.avatar}
+-        size={compact ? 64 : 100}
++        size={picture ?? (compact ? 64 : 100)}
+         ring={5}
+         decoration={profile.cosmetics.decoration}
+         className={celebrating ? "rounded-full shadow-[0_0_0_2px_rgb(255_255_255/0.85),0_0_28px_6px_rgb(255_255_255/0.3)]" : undefined}
+diff --git a/components/profile/AccountSettingsLinks.tsx b/components/profile/AccountSettingsLinks.tsx
+index 9938a117..c0481f4a 100644
+--- a/components/profile/AccountSettingsLinks.tsx
++++ b/components/profile/AccountSettingsLinks.tsx
+@@ -8,7 +8,11 @@
+ // "Account & security" is omitted here because the dashboard this renders
+ // on *is* that destination; Security / Data / Sessions live in the tab bar.
+ 
+-import { SettingsList, type SettingsItem } from "@/components/mobile/SettingsList";
++import Link from "next/link";
++
++import type { SettingsItem } from "@/components/mobile/SettingsList";
++import { Head } from "@/components/profile/YourLife";
++import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+ import { SettingsGlyph as Glyph } from "@/components/mobile/SettingsGlyph";
+ import { eikonBoxEnabled } from "@/lib/eikonBox/flags";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+@@ -82,11 +86,19 @@ export function AccountSettingsLinks() {
+   ];
+ 
+   return (
+-    <section className="mt-8">
+-      <p className="font-sans text-caption font-semibold text-paper/55 mb-4">
+-        {t("nav.account")}
+-      </p>
+-      <SettingsList items={items} />
++    <section className="mt-11" aria-labelledby="life-account">
++      <Head id="life-account">{t("nav.account")}</Head>
++      <ul className="mt-3 grid grid-cols-2 gap-x-6">
++        {items.map((it) => (
++          <li key={it.label} className="relative">
++            <span aria-hidden className="absolute inset-x-1 top-0 h-px bg-paper/[0.08]" />
++            <Link href={it.href ?? "#"} className="flex min-h-12 items-center justify-between gap-3 px-1 font-sans text-ui font-medium text-paper/85 motion-safe:transition-colors hover:text-paper">
++              {it.label}
++              <ChevronLeft size={14} aria-hidden className="shrink-0 -scale-x-100 text-paper/35 rtl:scale-x-100" />
++            </Link>
++          </li>
++        ))}
++      </ul>
+     </section>
+   );
+ }
+diff --git a/components/profile/KeepTray.tsx b/components/profile/KeepTray.tsx
+new file mode 100644
+index 00000000..8269ae9a
+--- /dev/null
++++ b/components/profile/KeepTray.tsx
+@@ -0,0 +1,19 @@
++"use client";
++
++import { ChurchChoice } from "@/components/settings/ChurchRow";
++import { PatronSaintPicker } from "@/components/profile/PatronSaintPicker";
++import { CHURCH_SETTING_OPEN } from "@/lib/calendar/churches";
++import { cn } from "@/lib/cn";
++
++/**
++ * The saint who prays for the reader, and the Church they keep the days with: two rows of one tray, each opening the
++ * sheet that chooses it. The saint's icon stands at its own size, whole; the note his feast sends is said in the sheet.
++ */
++export function KeepTray({ className }: { className?: string }) {
++  return (
++    <div data-profile-keeps="" className={cn("overflow-hidden rounded-[20px] border border-paper/10 bg-paper/[0.03] empty:hidden", className)}>
++      <PatronSaintPicker tray />
++      {CHURCH_SETTING_OPEN ? <ChurchChoice /> : null}
++    </div>
++  );
++}
+diff --git a/components/profile/PatronChooser.tsx b/components/profile/PatronChooser.tsx
+index b3c31f50..736176d4 100644
+--- a/components/profile/PatronChooser.tsx
++++ b/components/profile/PatronChooser.tsx
+@@ -106,8 +106,11 @@ export function PatronChooser({
+   label,
+   named,
+   card = false,
++  tray = false,
+   waiting = false,
+ }: {
++  /** The card as a row of a tray: the tray's own ground and edge, and the sheet says what choosing him does. */
++  tray?: boolean;
+   /** The saint as a picture card: the reader's own page. */
+   card?: boolean;
+   /** The list has not come yet (or cannot, with no signal): the saint is shown, and the sheet waits. */
+@@ -218,8 +221,9 @@ export function PatronChooser({
+         aria-disabled={waiting || undefined}
+         onClick={waiting ? undefined : openSheet}
+         className={cn(
+-          "tap-press flex w-full items-center border border-paper/10 bg-paper/[0.04] text-start hover:border-paper/20",
+-          card ? "gap-4 rounded-[20px] p-3 pe-3.5" : "gap-3 rounded-[14px] p-2 pe-3",
++          "tap-press flex w-full items-center text-start",
++          tray ? "hover:bg-paper/[0.03]" : "border border-paper/10 bg-paper/[0.04] hover:border-paper/20",
++          tray ? "gap-4 p-4" : card ? "gap-4 rounded-[20px] p-3 pe-3.5" : "gap-3 rounded-[14px] p-2 pe-3",
+         )}
+       >
+         {chosen ? <SaintIcon saint={{ name: chosen.name, iconUrl: chosen.icon ?? undefined }} size={card ? "sm" : "xs"} /> : <NonePlate />}
+@@ -228,7 +232,11 @@ export function PatronChooser({
+             <span className="block font-sans text-caption font-semibold text-paper/55">{label}</span>
+             {chosen ? (
+               <>
+-                <span lang="en" dir="ltr" className="mt-1 block font-serif text-[19px] font-semibold leading-snug text-paper rtl:text-right">
++                <span
++                  lang="en"
++                  dir="ltr"
++                  className={cn("mt-1 block font-semibold leading-snug text-paper rtl:text-right", tray ? "font-sans text-[17px]" : "font-serif text-[19px]")}
++                >
+                   {chosen.name}
+                 </span>
+                 {chosen.feast ? (
+@@ -236,10 +244,12 @@ export function PatronChooser({
+                     {t("saints.feastLabel")} <FeastDays days={[chosen.feast]} />
+                   </span>
+                 ) : null}
+-                <span className="mt-2 inline-flex items-center gap-1 font-sans text-caption font-semibold text-paper/70">
+-                  {t("learn.change")}
+-                  <ChevronRight size={13} aria-hidden className="shrink-0 opacity-70 rtl:-scale-x-100" />
+-                </span>
++                {tray ? null : (
++                  <span className="mt-2 inline-flex items-center gap-1 font-sans text-caption font-semibold text-paper/70">
++                    {t("learn.change")}
++                    <ChevronRight size={13} aria-hidden className="shrink-0 opacity-70 rtl:-scale-x-100" />
++                  </span>
++                )}
+               </>
+             ) : (
+               <span className="mt-1 block font-sans text-ui font-semibold leading-snug text-paper/80">{t("patron.none")}</span>
+@@ -250,7 +260,7 @@ export function PatronChooser({
+         ) : (
+           <Words name={t("patron.none")} feast={null} quiet />
+         )}
+-        {card && chosen ? null : <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />}
++        {card && chosen && !tray ? null : <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />}
+       </button>
+ 
+       <Sheet
+@@ -261,6 +271,7 @@ export function PatronChooser({
+         desktop
+         lead={
+           <div className="pb-3 pt-1">
++            {tray ? <p className="mb-3 px-1 font-sans text-caption leading-[1.5] text-paper/60">{t("patron.hint")}</p> : null}
+             <SearchField value={query} onChange={type} placeholder={t("patron.search")} inputRef={field} />
+           </div>
+         }
+diff --git a/components/profile/PatronSaintPicker.tsx b/components/profile/PatronSaintPicker.tsx
+index a9efa1df..46b7dfa3 100644
+--- a/components/profile/PatronSaintPicker.tsx
++++ b/components/profile/PatronSaintPicker.tsx
+@@ -101,12 +101,12 @@ export function usePatronChoice(): PatronChoice {
+ }
+ 
+ /** The chooser and the line that says it saved. `card`: the saint as a picture card; `waiting`: the list has not come. */
+-export function PatronSelect({ choice, card = false, waiting = false }: { choice: PatronChoice; card?: boolean; waiting?: boolean }) {
++export function PatronSelect({ choice, card = false, tray = false, waiting = false }: { choice: PatronChoice; card?: boolean; tray?: boolean; waiting?: boolean }) {
+   const { t } = useTranslate();
+   return (
+     <>
+-      <PatronChooser patrons={choice.patrons} value={choice.value} named={choice.named} onChoose={choice.choose} label={t("patron.title")} card={card} waiting={waiting} />
+-      <p aria-live="polite" className="font-sans text-caption">
++      <PatronChooser patrons={choice.patrons} value={choice.value} named={choice.named} onChoose={choice.choose} label={t("patron.title")} card={card} tray={tray} waiting={waiting} />
++      <p aria-live="polite" className={tray ? "px-4 font-sans text-caption" : "font-sans text-caption"}>
+         {choice.saved ? <span className="mt-2 block text-paper/55">{t("patron.saved")}</span> : null}
+         {choice.error ? <span className="mt-2 block text-red-300">{t("email.prefs.error")}</span> : null}
+       </p>
+@@ -114,7 +114,7 @@ export function PatronSelect({ choice, card = false, waiting = false }: { choice
+   );
+ }
+ 
+-export function PatronSaintPicker() {
++export function PatronSaintPicker({ tray = false }: { tray?: boolean } = {}) {
+   const { t } = useTranslate();
+   const choice = usePatronChoice();
+   const card = useMyCard();
+@@ -140,8 +140,8 @@ export function PatronSaintPicker() {
+   // name, that line, then a field, all in one box.
+   return (
+     <section id={PATRON_ANCHOR} ref={box} className="scroll-mt-24">
+-      <PatronSelect choice={shown} card waiting={!ready} />
+-      <p className="mt-2.5 px-1 font-sans text-caption leading-[1.5] text-paper/55">{t("patron.hint")}</p>
++      <PatronSelect choice={shown} card tray={tray} waiting={!ready} />
++      {tray ? null : <p className="mt-2.5 px-1 font-sans text-caption leading-[1.5] text-paper/55">{t("patron.hint")}</p>}
+     </section>
+   );
+ }
+diff --git a/components/profile/ProfileTabClient.tsx b/components/profile/ProfileTabClient.tsx
+index 6e829b96..6d991913 100644
+--- a/components/profile/ProfileTabClient.tsx
++++ b/components/profile/ProfileTabClient.tsx
+@@ -2,18 +2,15 @@
+ 
+ import Link from "next/link";
+ import { useEffect, useState } from "react";
+-import { communityEnabled } from "@/lib/community/flags";
+ import { createClient } from "@/lib/supabase/client";
+ import { readLocalSessionUser } from "@/lib/supabase/localSession";
+ import { INDEX_LIST_LOOK } from "@/components/mobile/IndexRows";
+-import { CommunityCardPreview } from "@/components/profile/CommunityCardPreview";
+-import { ProfileHero } from "@/components/profile/ProfileHero";
+-import { ProfileStats } from "@/components/profile/ProfileStats";
+-import { ProfileActivity } from "@/components/profile/ProfileActivity";
++import { KeepTray } from "@/components/profile/KeepTray";
++import { ReaderCard } from "@/components/profile/ReaderCard";
++import { YourLife } from "@/components/profile/YourLife";
+ import { SyncOnMount } from "@/components/profile/SyncOnMount";
+ import { AccountSettingsLinks } from "@/components/profile/AccountSettingsLinks";
+ import { PostSignInBridge } from "@/components/profile/PostSignInBridge";
+-import { PatronSaintPicker } from "@/components/profile/PatronSaintPicker";
+ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+ import { Skeleton } from "@/components/ui/Skeleton";
+ import { LifeKeptHere } from "@/components/you/LifeKept";
+@@ -143,23 +140,12 @@ export function ProfileTabClient() {
+     <>
+       <SyncOnMount />
+       <PostSignInBridge />
+-      <ProfileHero uid={data.uid} initialDisplayName={data.displayName} />
+-      {/* Phones and the apps only: the patron saint, with the rest of who the
+-          reader is. On the desktop dashboard it is on the Data tab, where it
+-          was; a phone's Data screen no longer draws it (1.6, one home each). */}
+-      <div className="mt-6 md:hidden native-md-block">
+-        <PatronSaintPicker />
+-      </div>
+-      {/* The life kept, the same piece as on You. A computer's dashboard says
+-          the streak in its own card below (ProfileStats). */}
+-      <LifeKeptHere className="mt-5 md:hidden native-md-block" />
+-      {/* The Community card as others see it, and the way into its editor.
+-          Only where Community is switched on. */}
+-      {communityEnabled() ? <CommunityCardPreview className="mt-7" /> : null}
+-      {/* The account, behind one quiet row at the foot: the address the
+-          reader signs in with, since when, and the plan are listed there,
+-          not on this page's face. A computer has the dashboard's own tabs. */}
+-      <div className="mt-7 md:hidden native-md-block">
++      {/* A phone, and the apps at any width: who the reader is, the saint and Church they keep, their days, and one
++          quiet row to the account. On a computer the first two stand in the left column (AccountFrame). */}
++      <div className="space-y-4 md:hidden native-md-block">
++        <ReaderCard />
++        <KeepTray />
++        <LifeKeptHere className="pt-1" />
+         <Link
+           href="/account/security"
+           data-profile-account=""
+@@ -169,14 +155,10 @@ export function ProfileTabClient() {
+           <ChevronLeft size={16} aria-hidden className="shrink-0 -scale-x-100 text-paper/35 rtl:scale-x-100" />
+         </Link>
+       </div>
+-      {/* The computer's dashboard only. DesktopAccountGate sends signed-in
+-          readers on a computer straight here, so at md and above this IS the
+-          dashboard and these stay. In the apps, at any width, this screen is
+-          a row of Settings and of the You tab's name, and the You tab holds
+-          what these hold. */}
++      {/* A computer: their life here, and the account's own rows. */}
+       <div className="hidden md:block native-md-hidden" data-desktop-only="">
+-        <ProfileStats />
+-        <ProfileActivity />
++        <h1 className="sr-only">{t("account.tabs.profile")}</h1>
++        <YourLife />
+         <AccountSettingsLinks />
+       </div>
+     </>
+diff --git a/components/profile/ReaderCard.tsx b/components/profile/ReaderCard.tsx
+new file mode 100644
+index 00000000..f58ae351
+--- /dev/null
++++ b/components/profile/ReaderCard.tsx
+@@ -0,0 +1,74 @@
++"use client";
++
++import Link from "next/link";
++import { useState, type CSSProperties } from "react";
++
++import { Medal } from "@/components/community/profile/ProfileBadges";
++import { ProfileFace, ProfileTop, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { ProfileHero } from "@/components/profile/ProfileHero";
++import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
++import { cn } from "@/lib/cn";
++import { isBadgeId } from "@/lib/profile/badges";
++import { useMyCard } from "@/lib/profile/myCard";
++import { readerName } from "@/lib/profile/myPicture";
++import { readLocalSessionUser } from "@/lib/supabase/localSession";
++
++const EDIT = "/account/profile/edit";
++
++/** The Pro cross draws its ring in the crimson token: on the small plates it is the ink. */
++const INK = { "--color-crimson": "var(--color-paper)" } as CSSProperties;
++
++/**
++ * Who the reader is, once: their card as others see it when they tap the name, and the one way to change it.
++ *
++ * Profile said it twice. At its top stood the picture, the name, the patron and the badges, with an Edit that changes
++ * the name and nothing else; under them "Your Community profile" drew the picture, the name and the badges again, with
++ * an "Edit profile" that changes everything but the name. The card is the fuller of the two, so it stays, and the name
++ * is the editor's first field.
++ *
++ * Until the website has ever said what the card holds, the name and picture the device knows stand in its place.
++ */
++export function ReaderCard({ className }: { className?: string }) {
++  const { t } = useTranslate();
++  const card = useMyCard({ fresh: true });
++  const [me] = useState(() => readLocalSessionUser());
++  if (!card) return me ? <ProfileHero uid={me.id} initialDisplayName={readerName(me)} /> : null;
++
++  const surface = profileSurface(card.cosmetics);
++  const badges = card.badges.filter((b) => isBadgeId(b.id));
++  return (
++    <Link
++      href={EDIT}
++      data-profile-community="card"
++      className={cn(
++        // A name and a status in the app's own sans (his rule for a design); the card's pieces set them in the serif.
++        "tap-press block overflow-hidden rounded-[20px] border [--font-serif:var(--font-sans)] [&_.italic]:not-italic",
++        surfaceClass(surface),
++        surface.themed ? "border-white/10" : "border-paper/10",
++        className,
++      )}
++      style={surface.style}
++    >
++      <div className="relative px-4 pt-6">
++        <ProfileTop cosmetics={card.cosmetics} height={190} />
++        <ProfileFace profile={card} nameAs="p" picture={88} />
++        {badges.length ? (
++          <div role="list" aria-label={t("profile.badgesLabel")} className="relative -mb-3 mt-0.5 flex h-[53px] flex-wrap items-center justify-center gap-2.5 overflow-hidden py-3">
++            {badges.map((b) => (
++              <span key={b.id} role="listitem" className="shrink-0">
++                <span role="img" aria-label={t(`profile.badge.${b.id}`)} className="you-mark grid size-[29px] place-items-center rounded-full text-paper" style={INK}>
++                  <Medal id={b.id} size={29} />
++                </span>
++              </span>
++            ))}
++          </div>
++        ) : null}
++        <p className="relative -mx-4 mt-4 flex min-h-11 items-center justify-center gap-1.5 border-t border-paper/10 font-sans text-detail font-semibold text-paper/85">
++          {t("profile.edit")}
++          <ChevronLeft size={15} aria-hidden className="shrink-0 -scale-x-100 opacity-60 rtl:scale-x-100" />
++        </p>
++      </div>
++    </Link>
++  );
++}
+diff --git a/components/profile/YourLife.tsx b/components/profile/YourLife.tsx
+new file mode 100644
+index 00000000..aa84bc0b
+--- /dev/null
++++ b/components/profile/YourLife.tsx
+@@ -0,0 +1,127 @@
++"use client";
++
++import Link from "next/link";
++import type { ReactNode } from "react";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { PlusLock } from "@/components/billing/PlusMark";
++import { useLearnSheets } from "@/components/learn/LearnSheets";
++import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
++import { KeptShelf } from "@/components/you/KeptShelf";
++import { KeptVerse } from "@/components/you/KeptVerse";
++import { LifeKept } from "@/components/you/LifeKept";
++import { PickUpWide, usePickUp } from "@/components/you/PickUpCard";
++import { useYourKeeping } from "@/components/you/useYourKeeping";
++import { YouRows, type YouRow } from "@/components/you/YouRows";
++import { usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
++import { useLearning } from "@/lib/remember/useLearning";
++
++/**
++ * The reader's life here, on a computer: the right column of their own page (his note 31).
++ *
++ * A computer has no You: /account sends a signed-in reader to their profile, which said the days in the old red flame
++ * and four counts (verses, paragraphs, notes, bookmarks) that he had already sent away on a phone ("it just doesn't
++ * feel that useful", 2026-10-17). What You holds on a phone had no page at all here. So its pieces stand here, each
++ * once and only when there is something in it: the week, where they left off, a verse kept, the shelf, their own books,
++ * journal and Florilegium.
++ */
++export function YourLife() {
++  const { t } = useTranslate();
++  const { feed, journal, verseLabel, verseToday } = useYourKeeping();
++  const pickUp = usePickUp();
++  const { chosen } = useLearning();
++  const learn = useLearnSheets();
++  const plusLocked = usePlusFeatures() === false;
++  const verse = Boolean(chosen || verseToday);
++
++  const rows: YouRow[] = [
++    ...(verse ? [] : [{ label: t("you.verse.learn"), hint: t("you.verse.learnRow"), onSelect: learn.change }]),
++    { label: t("reading.books.title"), href: "/reading/books", hint: t("reading.books.hint") },
++    { label: t("journal.title"), href: "/journal", hint: t("you.journalHint") },
++    {
++      label: t("community.yourFlorilegium"),
++      href: "/florilegium",
++      hint: t("study.florilegium.lead"),
++      mark: plusLocked ? (
++        <span data-you-row-plus="" className="inline-flex shrink-0 items-center text-paper/55">
++          <PlusLock size={13} />
++          <span className="sr-only">{t("plus.badge")}</span>
++        </span>
++      ) : undefined,
++    },
++  ];
++  const kept = feed.length > 0;
++
++  return (
++    <div className="space-y-11 [--font-heading:var(--font-sans)]" data-your-life="">
++      <LifeKept feed={feed} journal={journal} />
++
++      {pickUp.length ? (
++        <section aria-labelledby="life-left-off">
++          <Head id="life-left-off">{t("prayers.today.whereYouLeftOff")}</Head>
++          <PickUpWide rows={pickUp} className="mt-4" />
++        </section>
++      ) : null}
++
++      <div className={verse ? "grid gap-x-6 gap-y-11 xl:grid-cols-2" : undefined}>
++        {verse ? (
++          <section aria-labelledby="life-verse" className="flex flex-col">
++            <Head
++              id="life-verse"
++              end={
++                <button type="button" onClick={learn.change} className={END}>
++                  {t("learn.change")}
++                  <Chevron />
++                </button>
++              }
++            >
++              {t(chosen ? "learn.learning" : "you.verse.title")}
++            </Head>
++            <KeptVerse className="mt-4 flex-1" verse={verseToday} wide />
++          </section>
++        ) : null}
++        <section aria-labelledby={kept ? "life-kept" : undefined}>
++          {kept ? (
++            <>
++              <Head
++                id="life-kept"
++                end={
++                  <Link href="/saved" data-kept="all" className={END}>
++                    {t("common.seeAll")}
++                    <span className="tabular-nums text-paper/55">{feed.length}</span>
++                    <Chevron />
++                  </Link>
++                }
++              >
++                {t("you.kept.title")}
++              </Head>
++              <KeptShelf className="mt-4" feed={feed} journal={journal} verseLabel={verseLabel} grid />
++            </>
++          ) : null}
++          <div className={kept ? "mt-4" : undefined}>
++            <YouRows items={rows} />
++          </div>
++        </section>
++      </div>
++      {learn.sheets}
++    </div>
++  );
++}
++
++const END = "tap-press hit-44 inline-flex shrink-0 items-center gap-1.5 font-sans text-detail font-semibold text-paper/75 hover:text-paper";
++
++/** A section's one short heading, and at its end the one way on. */
++export function Head({ id, children, end }: { id?: string; children: ReactNode; end?: ReactNode }) {
++  return (
++    <div className="flex items-baseline justify-between gap-4 px-1" data-sans-headings="">
++      <h2 id={id} className="text-[19px] font-semibold leading-tight tracking-[-0.01em] text-paper">
++        {children}
++      </h2>
++      {end}
++    </div>
++  );
++}
++
++function Chevron() {
++  return <ChevronLeft size={12} aria-hidden className="-scale-x-100 opacity-60 rtl:scale-x-100" />;
++}
+diff --git a/components/settings/ChurchRow.tsx b/components/settings/ChurchRow.tsx
+index 5aac4ee3..7fec3cd8 100644
+--- a/components/settings/ChurchRow.tsx
++++ b/components/settings/ChurchRow.tsx
+@@ -62,7 +62,12 @@ export function ChurchRow() {
+   return CHURCH_SETTING_OPEN ? <ChurchChooser /> : null;
+ }
+ 
+-function ChurchChooser() {
++/** The same choice as a row of a tray: the reader's own page (components/profile/KeepTray.tsx). */
++export function ChurchChoice() {
++  return <ChurchChooser tray />;
++}
++
++function ChurchChooser({ tray = false }: { tray?: boolean }) {
+   const { t, locale } = useTranslate();
+   const [church, choose] = useChurch();
+   const [open, setOpen] = useState(false);
+@@ -116,6 +121,40 @@ function ChurchChooser() {
+     );
+   };
+ 
++  const sheet = (
++    <Sheet open={open} onClose={close} title={t("settings.church")} desktop openFull>
++      <ul ref={placeList} role="listbox" aria-label={t("settings.church")} data-church-sheet="" className="space-y-1">
++        {row(null)}
++        {sorted.map(row)}
++      </ul>
++    </Sheet>
++  );
++
++  if (tray)
++    return (
++      <>
++        <button
++          ref={trigger}
++          type="button"
++          aria-haspopup="dialog"
++          aria-expanded={open}
++          data-church-choose={church ?? "none"}
++          onClick={() => setOpen(true)}
++          className="tap-press relative flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-start hover:bg-paper/[0.03]"
++        >
++          <span aria-hidden className="absolute inset-x-4 top-0 h-px bg-paper/[0.08]" />
++          <span className="min-w-0 flex-1">
++            <span className="block font-sans text-caption font-semibold text-paper/55">{t("settings.church")}</span>
++            <span className={cn("mt-0.5 block font-sans text-ui font-semibold leading-snug", chosen ? "text-paper" : "text-paper/80")}>
++              {chosen ? t(`church.${chosen.id}`) : t("settings.churchNone")}
++            </span>
++          </span>
++          <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
++        </button>
++        {sheet}
++      </>
++    );
++
+   return (
+     <Row icon={<ChurchIcon size={18} />} label={t("settings.church")} description={t("settings.churchHint")} tour="/settings/calendar">
+       <div data-settings-church="" className="mt-3">
+@@ -132,12 +171,7 @@ function ChurchChooser() {
+           <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+         </button>
+       </div>
+-      <Sheet open={open} onClose={close} title={t("settings.church")} desktop openFull>
+-        <ul ref={placeList} role="listbox" aria-label={t("settings.church")} data-church-sheet="" className="space-y-1">
+-          {row(null)}
+-          {sorted.map(row)}
+-        </ul>
+-      </Sheet>
++      {sheet}
+     </Row>
+   );
+ }
+diff --git a/components/you/KeptShelf.tsx b/components/you/KeptShelf.tsx
+index 1a8b1033..07246f8e 100644
+--- a/components/you/KeptShelf.tsx
++++ b/components/you/KeptShelf.tsx
+@@ -31,6 +31,7 @@ import { verseOf } from "@/components/saved/SavedRow";
+ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+ import { Star } from "@/components/ui/icons/Star";
+ import { ScrollRail } from "@/components/ui/ScrollRail";
++import { cn } from "@/lib/cn";
+ import type { JournalItem } from "@/lib/journal/feed";
+ import type { SavedItem } from "@/lib/saved/feed";
+ import { saintNameOf } from "@/lib/saved/passages";
+@@ -53,8 +54,11 @@ export function KeptShelf({
+   journal,
+   verseLabel,
+   quiet = false,
++  grid = false,
+   className,
+ }: {
++  /** A computer: three across and every group shown, none past an edge; the page's own heading and rows say the rest. */
++  grid?: boolean;
+   /** With nothing kept, draw nothing, not the line on how to keep a verse (round 3 of the fifteen screens). */
+   quiet?: boolean;
+   feed: readonly SavedItem[];
+@@ -76,7 +80,9 @@ export function KeptShelf({
+     if (item.passage) return saintNameOf(item.passage.saintSlug);
+     if (item.bookmark) {
+       const b = item.bookmark;
+-      return b.kind === "writing-section" ? [savedTitle(b), b.saintName].filter(Boolean).join(" · ") : savedTitle(b) || savedSource(b) || "";
++      // Three across, the name of a work is all there is room for, and its cover is already its author's face.
++      if (b.kind === "writing-section" && !grid) return [savedTitle(b), b.saintName].filter(Boolean).join(" · ");
++      return savedTitle(b) || savedSource(b) || "";
+     }
+     return "";
+   };
+@@ -100,6 +106,21 @@ export function KeptShelf({
+     );
+   }
+ 
++  const tiles = rows.map((r) => (
++    <Tile
++      key={r.group}
++      href={`/saved?kind=${r.group}`}
++      name={t(GROUP_KEY[r.group])}
++      detail={nameOf(r.newest)}
++      count={r.count}
++      cover={coverOf(subjectOf(r.newest))}
++      data={r.group}
++      className={grid ? "w-auto" : undefined}
++    />
++  ));
++
++  if (grid) return tiles.length ? <ul data-you-kept="" className={cn("grid grid-cols-3 gap-2.5", className)}>{tiles}</ul> : null;
++
+   return (
+     <section data-you-kept="" aria-labelledby="you-kept-title" className={className}>
+       <div className="flex items-baseline justify-between gap-3 px-1">
+@@ -126,17 +147,7 @@ export function KeptShelf({
+         className="-mx-5 -mb-5 mt-2.5"
+         trackClassName="gap-[9px] px-5 scroll-px-5 pb-6"
+       >
+-        {rows.map((r) => (
+-          <Tile
+-            key={r.group}
+-            href={`/saved?kind=${r.group}`}
+-            name={t(GROUP_KEY[r.group])}
+-            detail={nameOf(r.newest)}
+-            count={r.count}
+-            cover={coverOf(subjectOf(r.newest))}
+-            data={r.group}
+-          />
+-        ))}
++        {tiles}
+         {newestNote ? (
+           <Tile
+             href="/journal"
+@@ -161,7 +172,9 @@ function Tile({
+   count,
+   cover,
+   data,
++  className,
+ }: {
++  className?: string;
+   href: string;
+   name: string;
+   detail: ReactNode;
+@@ -170,7 +183,7 @@ function Tile({
+   data: string;
+ }) {
+   return (
+-    <li className="w-[calc((100%_-_18px)/3)] md:w-[168px]">
++    <li className={className ?? "w-[calc((100%_-_18px)/3)] md:w-[168px]"}>
+       <Link
+         href={href}
+         data-kept={data}
+diff --git a/components/you/KeptVerse.tsx b/components/you/KeptVerse.tsx
+index 4d235068..f9a76d11 100644
+--- a/components/you/KeptVerse.tsx
++++ b/components/you/KeptVerse.tsx
+@@ -65,9 +65,12 @@ export type KeptVerseRef = { book: string; chapter: number; verse: number; refer
+ export function KeptVerse({
+   verse,
+   className,
++  wide = false,
+ }: {
+   verse: KeptVerseRef | null;
+   className?: string;
++  /** A computer: the page's own heading names it and holds Change, and the card is as tall as what stands beside it. */
++  wide?: boolean;
+ }) {
+   const { t } = useTranslate();
+   const locked = usePlusFeatures() === false;
+@@ -134,11 +137,16 @@ export function KeptVerse({
+       <span aria-hidden className="verse-cross-lit inline-flex text-paper">
+         <Cross size={24} />
+       </span>
+-      <span id="you-verse-title" className="mt-2 block font-sans text-[13px] font-semibold leading-snug text-paper/60">
+-        {t(chosen ? "learn.learning" : "you.verse.title")}
+-      </span>
++      {wide ? null : (
++        <span id="you-verse-title" className="mt-2 block font-sans text-[13px] font-semibold leading-snug text-paper/60">
++          {t(chosen ? "learn.learning" : "you.verse.title")}
++        </span>
++      )}
+       {words ? (
+-        <span className="mt-[11px] line-clamp-6 font-serif text-[18px] leading-[1.47] text-paper" {...(english ?? { dir: "auto" })}>
++        <span
++          className={cn("line-clamp-6 font-serif text-paper", wide ? "mt-5 text-[21px] leading-[1.5]" : "mt-[11px] text-[18px] leading-[1.47]")}
++          {...(english ?? { dir: "auto" })}
++        >
+           {words.text}
+         </span>
+       ) : (
+@@ -157,24 +165,26 @@ export function KeptVerse({
+   );
+ 
+   return (
+-    <section data-you-verse={item.kind} aria-labelledby="you-verse-title" className={className}>
+-      <div className="lm-card relative overflow-hidden rounded-[24px] border border-paper/10 bg-night-deep text-center">
++    <section data-you-verse={item.kind} aria-labelledby={wide ? "life-verse" : "you-verse-title"} className={className}>
++      <div className={cn("lm-card relative overflow-hidden border border-paper/10 bg-night-deep text-center", wide ? "h-full rounded-[20px]" : "rounded-[24px]")}>
+         {/* The icon's light, behind the words. */}
+         <span aria-hidden className="verse-light pointer-events-none absolute left-1/2 top-[-120px] h-[300px] w-[min(380px,100vw)] -translate-x-1/2" />
+-        <div className="relative">
++        <div className={cn("relative", wide && "flex h-full flex-col")}>
+           {href ? (
+-            <Link href={href} className="tap-press block px-[22px] pb-1 pt-5">
++            <Link href={href} className={cn("tap-press px-[22px] pb-1 pt-5", wide ? "flex flex-1 flex-col items-center justify-center px-8" : "block")}>
+               {inside}
+             </Link>
+           ) : (
+             <div className="px-[22px] pb-1 pt-5">{inside}</div>
+           )}
+           {/* What is learned can be changed at any time. */}
+-          <p className="mt-1.5">
+-            <button type="button" data-learn-change="" onClick={learn.change} className={CHANGE}>
+-              {t("learn.change")}
+-            </button>
+-          </p>
++          {wide ? null : (
++            <p className="mt-1.5">
++              <button type="button" data-learn-change="" onClick={learn.change} className={CHANGE}>
++                {t("learn.change")}
++              </button>
++            </p>
++          )}
+           {/* Learn by heart and Share, one bar at the foot. */}
+           <div className="you-verse-foot mt-2.5 flex border-t border-paper/[0.08]">
+             <button type="button" data-you-learn="" disabled={!words} onClick={() => learn.practise(item)} className={HALF}>
+diff --git a/components/you/PickUpCard.tsx b/components/you/PickUpCard.tsx
+index e9b1bf15..36e947e8 100644
+--- a/components/you/PickUpCard.tsx
++++ b/components/you/PickUpCard.tsx
+@@ -240,6 +240,59 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
+   );
+ }
+ 
++/**
++ * The same places on a computer (the reader's own page, his note 31): the newest as the lit card with its cover at a
++ * size worth looking at, and the two after it as a pair beside it. The section's heading says what they are.
++ */
++export function PickUpWide({ rows, className }: { rows: readonly PickUpRow[]; className?: string }) {
++  if (rows.length === 0) return null;
++  const [first, ...rest] = rows;
++  return (
++    <div data-you-pickup="" className={cn("grid gap-4", rest.length > 0 && "xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]", className)}>
++      <Link
++        href={first.href}
++        data-pickup={first.key.split(":")[0]}
++        data-pickup-first=""
++        className="you-lit lm-card tap-press relative flex items-center gap-5 overflow-hidden rounded-[20px] p-4 pe-5"
++      >
++        <Cover subject={first.cover} width={108} height={144} className="rounded-[12px]" />
++        <span className="min-w-0 flex-1">
++          <span className="block font-heading text-[26px] font-semibold leading-[1.15] tracking-[-0.01em] text-paper [overflow-wrap:anywhere]">{first.title}</span>
++          {first.detail ? <span className="mt-1 block font-sans text-detail text-paper/60">{first.detail}</span> : null}
++          <span className="mt-1.5 block font-sans text-ui text-paper/65">{first.note}</span>
++          {first.far !== null ? (
++            <span aria-hidden className="mt-4 block h-[3px] rounded-[2px] bg-paper/10">
++              <span className="you-progress-lit block h-full rounded-[2px] bg-paper" style={{ width: `${Math.max(first.far * 100, 2)}%` }} />
++            </span>
++          ) : null}
++        </span>
++        <span aria-hidden className="you-go grid size-11 shrink-0 place-items-center rounded-full bg-paper text-night">
++          <Arrow />
++        </span>
++      </Link>
++      {rest.length ? (
++        <div className={cn("grid gap-4", rest.length > 1 && "grid-rows-2")}>
++          {rest.map((r) => (
++            <Link
++              key={r.key}
++              href={r.href}
++              data-pickup={r.key.split(":")[0]}
++              className="lm-card tap-press flex items-center gap-3.5 overflow-hidden rounded-[18px] bg-paper/[0.04] p-3 pe-4 ring-1 ring-inset ring-paper/[0.08] motion-safe:transition-colors hover:bg-paper/[0.06]"
++            >
++              <Cover subject={r.cover} width={42} height={56} className="rounded-[8px]" />
++              <span className="min-w-0 flex-1">
++                <span className="block font-sans text-ui font-semibold leading-snug text-paper [overflow-wrap:anywhere]">{r.title}</span>
++                {r.detail ? <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/60">{r.detail}</span> : null}
++                <span className="mt-0.5 block font-sans text-caption leading-snug tabular-nums text-paper/60">{r.note}</span>
++              </span>
++            </Link>
++          ))}
++        </div>
++      ) : null}
++    </div>
++  );
++}
++
+ /** A place's cover: its book's or its saint's icon, the Pantocrator for a prayer, or the plate. */
+ function Cover({ subject, width, height, className }: { subject: CoverSubject | null; width: number; height: number; className?: string }) {
+   useCoversVersion();
+diff --git a/components/you/useYourKeeping.ts b/components/you/useYourKeeping.ts
+new file mode 100644
+index 00000000..29d1ef7c
+--- /dev/null
++++ b/components/you/useYourKeeping.ts
+@@ -0,0 +1,49 @@
++"use client";
++
++// What a reader has kept and written, read once off the device for a whole screen: You on a phone, and the reader's
++// own page on a computer (his note 31). Both say the same things of the same lists, so a count on one cover is the
++// count on the page it opens.
++
++import { useCallback, useMemo, useState } from "react";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { verseOf } from "@/components/saved/SavedRow";
++import { localBookNames } from "@/lib/bible/books";
++import { useJournal } from "@/lib/bible/journal";
++import { useBookmarks } from "@/lib/bookmarks";
++import { useJournalRecords } from "@/lib/journal/entries";
++import { journalFeed } from "@/lib/journal/feed";
++import { todayKey } from "@/lib/rhythm/dayKey";
++import { inFilter, savedFeed } from "@/lib/saved/feed";
++import { useSavedHighlights } from "@/lib/saved/highlights";
++import { useSavedPassages, useSavedWords } from "@/lib/saved/passages";
++import { verseForDay } from "@/lib/you/you";
++
++export function useYourKeeping() {
++  const { t } = useTranslate();
++  const { bookmarks } = useBookmarks();
++  const highlights = useSavedHighlights();
++  const passages = useSavedPassages();
++  const marked = useSavedWords();
++  const notes = useJournal();
++  const records = useJournalRecords();
++  const feed = useMemo(() => savedFeed(bookmarks, highlights, passages, marked), [bookmarks, highlights, passages, marked]);
++  const journal = useMemo(() => journalFeed(notes, records), [notes, records]);
++
++  const books = useMemo(() => localBookNames(t), [t]);
++  const verseLabel = useCallback(
++    (book: string, chapter: number, verse: number) => `${books[book] ?? t(`bible.books.${book}`)} ${chapter}:${verse}`,
++    [books, t],
++  );
++  const [today] = useState(() => todayKey());
++  const verseToday = useMemo(() => {
++    const item = verseForDay(
++      feed.filter((i) => inFilter(i, "verses")),
++      today,
++    );
++    const v = item ? verseOf(item) : null;
++    return v ? { ...v, reference: verseLabel(v.book, v.chapter, v.verse) } : null;
++  }, [feed, today, verseLabel]);
++
++  return { feed, journal, verseLabel, verseToday };
++}

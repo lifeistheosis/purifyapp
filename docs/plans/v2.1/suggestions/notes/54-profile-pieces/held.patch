@@ -1,0 +1,175 @@
+diff --git a/app/draft/pieces/page.tsx b/app/draft/pieces/page.tsx
+new file mode 100644
+index 00000000..05fe0290
+--- /dev/null
++++ b/app/draft/pieces/page.tsx
+@@ -0,0 +1,169 @@
++"use client";
++
++// The drawing of note 54 (docs/plans/v2.1/suggestions/notes/54-profile-pieces/):
++// the real editor, card and feed picture, handed a made-up reader. It asks nothing of any server: every call the
++// parts make is answered here. Not part of the build.
++//
++//   ?s=editor                                  the editor, in the app's own frame
++//   ?s=card&frame=nativity-star&fx=incense     a profile as others see it (&w=358, &theme=paschal, &still=1)
++//   ?s=face&frame=pascha-eggs                  the picture alone in its frame (&size=200, &initial=1)
++
++import { Suspense, useEffect, useState, type ReactNode } from "react";
++import { useSearchParams } from "next/navigation";
++import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
++
++import { CommunityAvatar } from "@/components/community/CommunityAvatar";
++import { ProfileEditor } from "@/components/community/profile/ProfileEditor";
++import { SharedProfile } from "@/components/community/profile/SharedProfile";
++import { AppFrame } from "@/components/layout/AppFrame";
++import { AccountTopBar } from "@/components/account/AccountTopBar";
++import { ReaderPrefsProvider } from "@/components/reader/ReaderPrefs";
++import { THEMES, type Cosmetics } from "@/lib/profile/cosmetics";
++import type { MyProfile } from "@/lib/profile/publicProfile";
++
++const PLAIN: Cosmetics = {
++  bannerColor: null,
++  bannerUrl: null,
++  themePrimary: null,
++  themeAccent: null,
++  decoration: null,
++  effect: null,
++  nameColor: null,
++  bannerMotion: null,
++};
++
++/** A reader who is nobody: Philip, who wears his own saint's icon (Ohrid, 14th century, public domain). */
++function reader(over: Partial<Cosmetics>, avatar: string | null): MyProfile {
++  const cosmetics = { ...PLAIN, ...over };
++  return {
++    handle: "philip",
++    name: "Philip",
++    avatar,
++    verified: false,
++    tier: "plus",
++    joinedAt: "2026-05-02T00:00:00Z",
++    bio: "Learning to pray the Hours.",
++    status: "Reading the Psalms",
++    patronSaint: { slug: "apostle-philip", name: "Apostle Philip" },
++    favoriteVerse: { ref: "john/1/5", label: "John 1:5", href: "/bible/john/1#v5" },
++    cosmetics,
++    badges: [],
++    posts: [],
++    parish: null,
++    private: false,
++    postsHidden: false,
++    nameDay: null,
++    nowReading: null,
++    clergy: null,
++    links: [],
++    saved: cosmetics,
++    subscribed: true,
++    handleChangedAt: null,
++    settings: { parish: null, private: false, hidePosts: false, hideJoined: false, showNowReading: false, calendar: "new", pushCommunity: false, showStreak: false },
++    nextNameDay: null,
++    allBadges: [],
++    hiddenBadges: [],
++    socialLinks: [],
++    clergyRequest: { status: "none", rank: null, jurisdiction: null, parish: null, note: null },
++  };
++}
++
++let mine: MyProfile | null = null;
++
++/** Every call is answered here, and none leaves the page; the verse's words come from this server's own Bible. */
++function answerHere() {
++  const real = window.fetch.bind(window);
++  const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
++  window.fetch = async (input, init) => {
++    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, location.href);
++    if (url.pathname === "/api/profile/me") return json({ profile: mine });
++    if (url.pathname === "/api/saints/patrons") return json({ patrons: [{ slug: "apostle-philip", name: "Apostle Philip" }] });
++    if (url.pathname === "/api/bible/verse") return real(`${url.pathname}${url.search}`, init);
++    if (url.pathname.startsWith("/api/") || url.origin !== location.origin) return json({});
++    return real(input, init);
++  };
++}
++
++/** The head of the icon, cut square as a reader cuts a picture before it is saved. */
++function usePicture(src: string, cut: [number, number, number]): string | null {
++  const [data, setData] = useState<string | null>(null);
++  const [x, y, side] = cut;
++  useEffect(() => {
++    const img = new Image();
++    img.onload = () => {
++      const c = document.createElement("canvas");
++      c.width = c.height = side;
++      c.getContext("2d")?.drawImage(img, x, y, side, side, 0, 0, side, side);
++      setData(c.toDataURL("image/jpeg", 0.92));
++    };
++    img.src = src;
++  }, [src, x, y, side]);
++  return data;
++}
++
++function At({ children, path }: { children: ReactNode; path: string }) {
++  return <PathnameContext.Provider value={path}>{children}</PathnameContext.Provider>;
++}
++
++function Scene() {
++  const q = useSearchParams();
++  const picture = usePicture("/covers/authors/apostle-philip.v1.jpg", [66, 0, 440]);
++  const avatar = q.get("initial") ? null : picture;
++  const [ready, setReady] = useState(false);
++  useEffect(() => {
++    if (!picture) return;
++    answerHere();
++    // eslint-disable-next-line react-hooks/set-state-in-effect
++    setReady(true);
++  }, [picture]);
++  if (!ready) return null;
++
++  const theme = THEMES.find((th) => th.id === q.get("theme"));
++  const wears: Partial<Cosmetics> = {
++    decoration: q.get("frame"),
++    effect: q.get("fx"),
++    bannerColor: q.get("banner"),
++    themePrimary: theme?.primary ?? null,
++    themeAccent: theme?.accent ?? null,
++  };
++  mine = reader(wears, avatar);
++
++  const s = q.get("s") ?? "editor";
++  if (s === "editor") {
++    return (
++      <At path="/account/profile/edit">
++        <AppFrame>
++          <ReaderPrefsProvider>
++            <AccountTopBar />
++            <section className="px-5 md:px-8 py-6 md:py-14 bg-night min-h-[calc(100dvh-72px)]">
++              <article className="mx-auto max-w-[820px] w-full">
++                <ProfileEditor />
++              </article>
++            </section>
++          </ReaderPrefsProvider>
++        </AppFrame>
++      </At>
++    );
++  }
++  if (s === "face") {
++    const size = Number(q.get("size") ?? 200);
++    return (
++      <div data-face className="grid min-h-dvh place-items-center bg-night">
++        <CommunityAvatar name="Philip" url={avatar} size={size} decoration={q.get("frame")} />
++      </div>
++    );
++  }
++  return (
++    <div data-card className="mx-auto min-h-dvh bg-night" style={{ width: Number(q.get("w") ?? 358) }}>
++      <SharedProfile profile={mine} />
++    </div>
++  );
++}
++
++export default function Page() {
++  return (
++    <Suspense fallback={null}>
++      <Scene />
++    </Suspense>
++  );
++}
