@@ -2,6 +2,11 @@
 
 Each chat sends the overseer one short line when something finishes, goes live, needs him or breaks (his word, 2026-12-17; CLAUDE.md, "Every chat reports to the overseer"). The overseer notes it here, newest first, in UTC. No keys, no private figures, no reader's name or words: this repository is public.
 
+## 2026-12-26
+
+- 00:07 · Updates · Done: the mend for "We hit a wall" alone, for the small push (`docs/plans/v2.1/reader-errors/wall-for-main.patch`, 10042461). Walked on a website built from `main`: as it is, a tap on a missing part shows the wall and nothing reloads; with the patch the page loads itself again once, and there is no loop. Next for Updates: 2.1's news page, calmer; the early "2.1 is here"; the three from Posts; his notes. Needs Ven: nothing yet.
+- 00:01 · His page · Its first ring reached this chat by itself ("Answers from the Overseer's page"), with no new answer on it, so nothing was done.
+
 ## 2026-12-25
 
 - 23:58 · Theology · Done: David the King, Joseph the Betrothed and James the Brother of the Lord, on the Sunday after the Nativity (d9d713e0b), settled at four Churches' own calendars; on the branch, and as a patch for the website (`docs/plans/his-notes/30-for-main.patch`). Not checked by Theology: the app's own Today, until 2.1's export. Every letter of the two prayers matches the printed pages; five phrases of the modern English are being mended, then his ask. For Updates, small, on the live site too: in Russian the calendar's page is drawn twice as it opens (`components/calendar/PhoneCalendar.tsx`, the space before "г.").
