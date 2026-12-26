@@ -25,7 +25,7 @@ The first and the last are inside the apps too, so they are settled before the b
    - `scripts/rtl-walk.mjs out` stops on the calendar's saint, whose name stands away from its picture in Arabic and Urdu, unless Updates mended it.
    - "2.1 is here" must not reach the 1.9 and 2.0 apps before January 1 (held in `ca9fb41af`): prove it, since the website takes 2.1 first.
    - On January 1 with everything due at once, one window at a time (`lib/ui/windowTurns.ts`): walked on the export, not only in the tests.
-   - `node scripts/apps-compat.mjs`: the website still serves every store build.
+   - `node scripts/apps-compat.mjs`: the website still serves every store build (it passes on December 26). The routes it lists are read against the older apps' own code in `apps-routes.md`, begun on December 26 so that a fault can still be mended. On the day only what changed after that reading is read again.
 4. **He walks it on his phone.** Posts takes the pictures again from this build and shows him the words, the email and the six cards.
 5. **The website goes up** at his typed "put it live", in the Overseer's chat. The way back is written first (`node scripts/release.mjs back`). No SQL goes with it.
 6. **He submits to both stores himself**, set to open on January 1.

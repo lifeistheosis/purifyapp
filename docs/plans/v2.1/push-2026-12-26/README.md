@@ -1,6 +1,6 @@
 # The small website push of December 26
 
-**Where it stands:** checked, and waiting for Ven's typed "put it live" in the Overseer's chat. Three parts, one commit, `f966a58a3` on `main` `c7999b53c`. The reload in place of "We hit a wall" was the fourth and is **left out**: both checkers say no to it (below). By the Overseer: the build, typecheck and lint pass, 18,195 unit tests pass (the one that fails is `androidOptimization.test.ts`, as on `main` today), the push guard's own checks pass in a rehearsal, and `apps-compat.mjs` says that it serves every store build. By the checker, on the built website: yes (below, "The last look"). The website alone: nothing of it reaches the phone apps of today, which carry their own list of the days.
+**Where it stands:** checked, and waiting for Ven's typed "put it live" in the Overseer's chat. Three parts, one commit, `7d9bcae92` on `main` `c7999b53c`. It is the checked `f966a58a3` with one Urdu line put right ("One word more", below). The reload in place of "We hit a wall" was the fourth and is **left out**: both checkers say no to it (below). By the Overseer, on `7d9bcae92`: the build, typecheck and lint pass, 18,195 unit tests pass (the one that fails is `androidOptimization.test.ts`, as on `main` today), the push guard's own checks pass in a rehearsal, and `apps-compat.mjs` says that it serves every store build. By the checker, on the built website: yes (below, "The last look"). The website alone: nothing of it reaches the phone apps of today, which carry their own list of the days.
 
 **Why now:** this Sunday, December 27, has its saints. In Sydney Sunday begins at 13:00 UTC on December 26, in New York at 05:00 UTC on December 27.
 
@@ -103,6 +103,14 @@ By the same checker, 2026-12-26, 03:03 to 03:20 UTC, on the built website beside
 | What was not touched | Yes | The same to the pixel as today's site, but for John 1 in Arabic, which is the mend |
 
 **Not checked:** Safari, Firefox, a real phone, the shop's front, a real account, and purifyapp.net itself.
+
+## One word more, on `7d9bcae92`
+
+2026-12-26, 04:12 UTC. Theology found that the Twelve Days' line in Urdu said "تجلی", the word for the Transfiguration. It says so on today's site, and `f966a58a3` rewrote the line and kept the word. It now says "ظہورِ خداوندی", Theophany, in `30-for-main.patch` and on the 2.1 branch. Nothing else differs between the two commits.
+
+On the built website: the line reads right on December 27 (New) and January 7 (Old), and the four pictures of the calendar and of John 1 are the same, byte for byte, as those of the checked build.
+
+**If the machine that holds the commit is gone:** put the three patches on `c7999b53c` in the order of the table. Done again from nothing, they make the same tree, `5b4e2ba8a46d622c14d1dd1463e66e5ddd37e36c` (`git write-tree`), and then every check here stands. Taken back into the 2.1 branch, it merges cleanly and adds only the seven names of Traffic and their test.
 
 ## After his yes
 

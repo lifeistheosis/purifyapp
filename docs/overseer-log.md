@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 04:25 · Overseer · A checker reads the routes 2.1 changes against the code of the apps readers hold, 1.9 and 2.0 (`docs/plans/v2.1/apps-routes.md`). The rule asks for it before the website takes 2.1, and nobody had done it: begun now, a fault can still be mended before December 29. What waits on him for that day, and what comes out without it, is in `docs/plans/v2.1/december-29.md`.
+- 04:24 · Overseer · The website's waiting push, cut again as `7d9bcae92`: the build, typecheck, lint, the unit tests (the one that fails on `main` too), the apps' check and the push guard in a rehearsal all pass, and the Urdu line reads right on the built website. The three patches make the same commit's tree again from nothing, so it no longer hangs on one machine. A checker reads the one changed line. It waits for Ven's typed "put it live".
 - 04:14 · Overseer · The waiting website push rewrote that same Urdu line and kept its wrong word, so it is cut again with the one word right (`docs/plans/his-notes/30-for-main.patch`). It differs from the checked cut, `f966a58a3`, by that line alone. It is built and tested again now; until it passes, the checked one stands ready.
 - 04:12 · Theology · The Urdu word is right on the branch (5a45bf420). Its chat waits for the priest's answers and Ven's typed yes.
 - 04:10 · Overseer · Theology's next chat is begun, for note 22 (session_01VuYTwatiExQ86TmdKqMrDu): one side by side page drawn, the Pope first, each side in its own words, with a sheet for his priest. The last of his notes to be drawn but one: note 21 follows the front page, with Suggestions.
