@@ -6,7 +6,7 @@ Older versions and the reasons: `docs/history/guardrails/`.
 
 - **The overseer** is his main chat (`docs/roles/overseer.md`): the goals, and what needs him.
 - **An underseer for each section:** one card in `docs/roles/`, one chat. A single job it does itself. Several that stand alone it splits among helpers in its own chat.
-- **Short chats.** A fresh one after each finished job, its notes saved first: a long one mostly re-reads itself. Compact only between tasks.
+- **Short chats.** A fresh one after each finished job, its notes saved first. The overseer starts it, so it stands under its chat. Compact only between tasks.
 - **A builder and a checker.** The chat that builds never approves its own work. A fresh one checks it against the checklist before it goes live or into a build.
 - **Model:** the one the overseer runs, locked for every chat and helper. Another only when he names one.
 - **Effort.** The overseer and each underseer: max, always. Under them: by the job, and named at each start, since it is not passed on. **Medium:** one right answer, which a check proves. **High:** building to an approved plan. **Xhigh:** many parts, or an unknown cause. **Max:** doctrine, Scripture, quotations, money, data, a new design, any final check. In doubt, or after a failed check, one level up.
