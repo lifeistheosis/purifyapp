@@ -1620,7 +1620,7 @@ index 86e322527..074b6dcdd 100644
    "app/(app)/account/(you)/page.tsx": "the computer's twin of the account page, hidden in the apps (native-md-hidden)",
    "components/i18n/ContentNotYetTranslated.tsx": "the note that a text is not translated yet, kept off phones on purpose",
 diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
-index 79406caf2..f25902ad5 100644
+index c3759e0b9..664852f8b 100644
 --- a/lib/i18n/messages/ar.json
 +++ b/lib/i18n/messages/ar.json
 @@ -54,7 +54,11 @@
@@ -1637,7 +1637,7 @@ index 79406caf2..f25902ad5 100644
    "home.apps.eyebrow": "على iPhone وAndroid",
    "home.apps.title": "خذ Purify معك.",
 diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
-index 7b7e5df13..8eaa3702c 100644
+index b428b9475..792fa7902 100644
 --- a/lib/i18n/messages/bg.json
 +++ b/lib/i18n/messages/bg.json
 @@ -54,7 +54,11 @@
@@ -1654,7 +1654,7 @@ index 7b7e5df13..8eaa3702c 100644
    "home.apps.eyebrow": "На iPhone и Android",
    "home.apps.title": "Вземете Purify със себе си.",
 diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
-index 55f1234a0..beddf4943 100644
+index cf6c0aebd..35e0972ad 100644
 --- a/lib/i18n/messages/de.json
 +++ b/lib/i18n/messages/de.json
 @@ -54,7 +54,11 @@
@@ -1671,7 +1671,7 @@ index 55f1234a0..beddf4943 100644
    "home.apps.eyebrow": "Auf iPhone und Android",
    "home.apps.title": "Nimm Purify mit.",
 diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
-index a06f0b9c1..7f42d141f 100644
+index 1f6cf5acf..b41838ec9 100644
 --- a/lib/i18n/messages/el.json
 +++ b/lib/i18n/messages/el.json
 @@ -54,7 +54,11 @@
@@ -1688,7 +1688,7 @@ index a06f0b9c1..7f42d141f 100644
    "home.apps.eyebrow": "Σε iPhone και Android",
    "home.apps.title": "Πάρτε το Purify μαζί σας.",
 diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
-index f4bd63e97..568dd4ded 100644
+index bad84c1e7..b464565de 100644
 --- a/lib/i18n/messages/en.json
 +++ b/lib/i18n/messages/en.json
 @@ -54,7 +54,11 @@
@@ -1705,7 +1705,7 @@ index f4bd63e97..568dd4ded 100644
    "home.apps.eyebrow": "On iPhone and Android",
    "home.apps.title": "Take Purify with you.",
 diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
-index b4ab54972..4b0633ddc 100644
+index a74a1561b..f4a093ff8 100644
 --- a/lib/i18n/messages/es.json
 +++ b/lib/i18n/messages/es.json
 @@ -54,7 +54,11 @@
@@ -1722,7 +1722,7 @@ index b4ab54972..4b0633ddc 100644
    "home.apps.eyebrow": "En iPhone y Android",
    "home.apps.title": "Lleva Purify contigo.",
 diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
-index fade00cc9..b01ac921f 100644
+index 30890a2aa..3eb8bd83f 100644
 --- a/lib/i18n/messages/fil.json
 +++ b/lib/i18n/messages/fil.json
 @@ -54,7 +54,11 @@
@@ -1739,7 +1739,7 @@ index fade00cc9..b01ac921f 100644
    "home.apps.eyebrow": "Sa iPhone at Android",
    "home.apps.title": "Dalhin ang Purify saan ka man pumunta.",
 diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
-index 1d4732d85..f7cfadc77 100644
+index ea767b88f..7f13e3b60 100644
 --- a/lib/i18n/messages/fr.json
 +++ b/lib/i18n/messages/fr.json
 @@ -54,7 +54,11 @@
@@ -1756,7 +1756,7 @@ index 1d4732d85..f7cfadc77 100644
    "home.apps.eyebrow": "Sur iPhone et Android",
    "home.apps.title": "Emportez Purify avec vous.",
 diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
-index 75e9b027a..fb2423413 100644
+index b857409ea..b7b6833b8 100644
 --- a/lib/i18n/messages/hu.json
 +++ b/lib/i18n/messages/hu.json
 @@ -54,7 +54,11 @@
@@ -1773,7 +1773,7 @@ index 75e9b027a..fb2423413 100644
    "home.apps.eyebrow": "iPhone-on és Androidon",
    "home.apps.title": "Vidd magaddal a Purifyt.",
 diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
-index ff622946f..9beb83bfe 100644
+index ca886a1ea..45c778f7d 100644
 --- a/lib/i18n/messages/id.json
 +++ b/lib/i18n/messages/id.json
 @@ -54,7 +54,11 @@
@@ -1790,7 +1790,7 @@ index ff622946f..9beb83bfe 100644
    "home.apps.eyebrow": "Di iPhone dan Android",
    "home.apps.title": "Bawa Purify bersama Anda.",
 diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
-index 0978a5c7a..523d562eb 100644
+index 0ffdc6502..ffa791f1e 100644
 --- a/lib/i18n/messages/it.json
 +++ b/lib/i18n/messages/it.json
 @@ -54,7 +54,11 @@
@@ -1807,7 +1807,7 @@ index 0978a5c7a..523d562eb 100644
    "home.apps.eyebrow": "Su iPhone e Android",
    "home.apps.title": "Porta Purify con te.",
 diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
-index 4b0b5d535..312e3d94b 100644
+index fc5e6dd79..8161c6a06 100644
 --- a/lib/i18n/messages/ka.json
 +++ b/lib/i18n/messages/ka.json
 @@ -54,7 +54,11 @@
@@ -1824,7 +1824,7 @@ index 4b0b5d535..312e3d94b 100644
    "home.apps.eyebrow": "iPhone-სა და Android-ზე",
    "home.apps.title": "წაიყოლეთ Purify თან.",
 diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
-index eceb7f5b2..55a747cac 100644
+index bee666695..1e3fd94a9 100644
 --- a/lib/i18n/messages/ne.json
 +++ b/lib/i18n/messages/ne.json
 @@ -54,7 +54,11 @@
@@ -1841,7 +1841,7 @@ index eceb7f5b2..55a747cac 100644
    "home.apps.eyebrow": "iPhone र Android मा",
    "home.apps.title": "Purify आफूसँगै लैजानुहोस्।",
 diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
-index 7f1812e0b..647273c37 100644
+index 1a2286907..d7a5cb4cf 100644
 --- a/lib/i18n/messages/pl.json
 +++ b/lib/i18n/messages/pl.json
 @@ -54,7 +54,11 @@
@@ -1858,7 +1858,7 @@ index 7f1812e0b..647273c37 100644
    "home.apps.eyebrow": "Na iPhone’a i Androida",
    "home.apps.title": "Zabierz Purify ze sobą.",
 diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
-index bacbf4424..a66d5e370 100644
+index f6bfc24a3..a8b6ab128 100644
 --- a/lib/i18n/messages/pt.json
 +++ b/lib/i18n/messages/pt.json
 @@ -54,7 +54,11 @@
@@ -1875,7 +1875,7 @@ index bacbf4424..a66d5e370 100644
    "home.apps.eyebrow": "No iPhone e no Android",
    "home.apps.title": "Leve o Purify com você.",
 diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
-index fbdc70941..54f95bcdb 100644
+index 38f6cb188..f494c4384 100644
 --- a/lib/i18n/messages/ro.json
 +++ b/lib/i18n/messages/ro.json
 @@ -54,7 +54,11 @@
@@ -1892,7 +1892,7 @@ index fbdc70941..54f95bcdb 100644
    "home.apps.eyebrow": "Pe iPhone și Android",
    "home.apps.title": "Ia Purify cu tine.",
 diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
-index e1fc78d33..8f8d28ac7 100644
+index 110ac10ba..3717262eb 100644
 --- a/lib/i18n/messages/ru.json
 +++ b/lib/i18n/messages/ru.json
 @@ -54,7 +54,11 @@
@@ -1909,7 +1909,7 @@ index e1fc78d33..8f8d28ac7 100644
    "home.apps.eyebrow": "На iPhone и Android",
    "home.apps.title": "Возьмите Purify с собой.",
 diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
-index f613ab191..f731d1dc6 100644
+index d81cb8585..7c35c285b 100644
 --- a/lib/i18n/messages/sr.json
 +++ b/lib/i18n/messages/sr.json
 @@ -54,7 +54,11 @@
@@ -1926,7 +1926,7 @@ index f613ab191..f731d1dc6 100644
    "home.apps.eyebrow": "На iPhone-у и Android-у",
    "home.apps.title": "Понесите Purify са собом.",
 diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
-index 1d38229fe..020446403 100644
+index 9a71cb3e8..da81773f8 100644
 --- a/lib/i18n/messages/tr.json
 +++ b/lib/i18n/messages/tr.json
 @@ -54,7 +54,11 @@
@@ -1943,7 +1943,7 @@ index 1d38229fe..020446403 100644
    "home.apps.eyebrow": "iPhone ve Android’de",
    "home.apps.title": "Purify’ı yanınızda taşıyın.",
 diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
-index 511aa8e29..5d50633ff 100644
+index 5ecd27491..6c6bdd81f 100644
 --- a/lib/i18n/messages/uk.json
 +++ b/lib/i18n/messages/uk.json
 @@ -54,7 +54,11 @@
@@ -1960,7 +1960,7 @@ index 511aa8e29..5d50633ff 100644
    "home.apps.eyebrow": "На iPhone та Android",
    "home.apps.title": "Візьміть Purify з собою.",
 diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
-index c14efeefd..ce7fa4d6f 100644
+index 320f6e17d..7563c6bf8 100644
 --- a/lib/i18n/messages/ur.json
 +++ b/lib/i18n/messages/ur.json
 @@ -54,7 +54,11 @@
@@ -2750,10 +2750,10 @@ index 79d57e8f5..b50694da6 100644
   * Where the face is across a carried icon placed by eye (ICON_FACES above),
   * 0 to 1, for a frame cut about it (faceShift); undefined for any other, a
 diff --git a/lib/ui/__tests__/windowTurns.test.ts b/lib/ui/__tests__/windowTurns.test.ts
-index cccb9e30c..1f1181b15 100644
+index 9650992b6..02f55b186 100644
 --- a/lib/ui/__tests__/windowTurns.test.ts
 +++ b/lib/ui/__tests__/windowTurns.test.ts
-@@ -99,7 +99,7 @@ describe("who takes turns", () => {
+@@ -120,7 +120,7 @@ describe("who takes turns", () => {
      }
      // The tour ends in one place, however it ends; the questions are asked before anything else can be.
      expect(read("lib/whatsNew/tourStore.ts")).toContain('if (after.phase === "idle") endTurn("tour");');
@@ -2761,7 +2761,7 @@ index cccb9e30c..1f1181b15 100644
 +    expect(read("components/onboarding/FirstRunGate.tsx")).toMatch(/onDone=\{\(dayOne, elsewhere\) => \{\s*setStart\(null\);[\s\S]{0,120}endTurn\("questions"\);/);
    });
  
-   it("nothing else in the frame round every page opens a window by a timer of its own", () => {
+   it("the website's word about the app keeps the minute too: a tap within it goes where it goes", () => {
 diff --git a/public/front/church-2x-still.v1.avif b/public/front/church-2x-still.v1.avif
 new file mode 100644
 index 0000000000000000000000000000000000000000..eee175f456a74547df5e15f99b71e713c0d5b826

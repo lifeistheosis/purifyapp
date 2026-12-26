@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 09:32 · Updates · The early website's tree is cut anew, `15f9ffc9`: the four pages have their day, and four small faults of its second check are mended (Keep Plus over an open menu, the minute between two windows, the day in Urdu, "Yearly" on a phone). Its checker walks it now.
+- 09:34 · Overseer · The same tree made here from the branch alone. The front page's patch is fitted on it again, the same change: both together are `676cb593`. The front page's checker has that hash.
 - 09:16 · Ven · Typed in the Overseer's chat: "put it live once both checks pass". Both: the early website's own checker, and the fresh one on the new front page. One push, two commits, by the Overseer.
 - 09:17 · Overseer · The push rehearsed on both trees, nothing pushed. The apps' check passes, and nothing under `supabase/` differs from `main`. One thing would have been refused: four pages have new words and no day (`scripts/page-dates.mjs`). The early website's chat takes the file into its tree.
 - 09:11 · Theology · The study on the Papacy is ready (`docs/plans/theology/papacy/`): a patch, its sources and five questions for his priest. A fresh helper read every quotation: none was wrong. Not run: the builds and the whole suite, which belong to the day it lands. Its chat is archived.
