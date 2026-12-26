@@ -59,7 +59,7 @@ Seen, and not changed: on a phone the request's number stands twice, and Message
 ## To build it
 
 1. His yes to the drawing, on his page, and to the SQL, typed in the Overseer's chat.
-2. `git apply docs/plans/v2.1/leave-reasons/draft.patch`. It goes on by itself, and with the gift's and Traffic's patches in any order.
+2. `git apply docs/plans/v2.1/leave-reasons/draft.patch`. It goes on by itself, and before or after the gift's, Traffic's and the leaderboard's.
 3. `reasons.sql` into `supabase/migrations/`, under that day's own stamp (`.claude/rules/data.md`). Until it stands there one test fails, as it should: `tablesInFolder.test.ts`, that no table is read which the folder does not make. With it there, it passed.
 4. Every check of `docs/OPERATIONS.md`, "Done means proved", and a look by a chat that did not build it.
 
