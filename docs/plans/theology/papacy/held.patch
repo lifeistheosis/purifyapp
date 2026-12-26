@@ -1,0 +1,644 @@
+diff --git a/data/theology/papacy.json b/data/theology/papacy.json
+index ba5bd9f8..51ee8e95 100644
+--- a/data/theology/papacy.json
++++ b/data/theology/papacy.json
+@@ -1,262 +1,452 @@
+ {
+   "slug": "papacy",
+-  "title": "Why the Orthodox Church rejects the Papacy",
+-  "subtitle": "There is no first throne above the Church; the Council is the seat of authority.",
++  "title": "The Papacy: what does it mean to be first?",
++  "subtitle": "What the Church honours in St Peter and in the first of the bishops, and what she cannot accept.",
+   "group": "ecclesiology",
+-  "summary": "Universal jurisdiction, papal infallibility, and the development of supremacy at Rome are rejected on conciliar and patristic grounds. The fiercest witnesses are Pope Gregory the Great himself, Cyprian of Carthage, Firmilian of Caesarea, John Chrysostom, Theodoret of Cyrus, the Synod of Douzy, and the wider conciliar settlement at Chalcedon and Constantinople IV.",
+-  "indexSummary": "Universal jurisdiction, papal infallibility, and the development of supremacy at Rome are rejected on conciliar and patristic grounds. The Third Ecumenical Council, the Council in Trullo, Canon 28 of Chalcedon, the witness of Cyprian, Firmilian, and the Eastern Patriarchs' 1848 encyclical to Pius IX.",
+-  "estimatedMinutes": 32,
++  "summary": "The Orthodox Church honours St Peter as the first of the Apostles, and for about a thousand years she honoured the bishop of Rome as the first of the bishops. She cannot accept that he rules every Church, or can settle the faith without the others. Here is why, from the Fathers, a Pope among them, and the councils.",
++  "estimatedMinutes": 10,
+   "order": 50,
++  "subject": "church",
+   "curatedBy": "Purify Team",
+-  "curatedOn": "2026-06-10",
++  "curatedOn": "2026-12-26",
+   "origin": "Began as a thread on Purify's Discord server, in dogma-exegesis: Why does the Orthodox Church reject Papacy?",
++  "review": {
++    "status": "awaiting-clergy-review",
++    "drafted": "2026-12-26"
++  },
++  "epigraph": "For my honour is the honour of the universal Church",
+   "essay": [
+     {
+       "kind": "para",
+-      "text": "The Orthodox Church does not reject the Petrine office. She honours Peter as the prince of the apostles. What she rejects is the later doctrine that one bishop, the Bishop of Rome, holds universal jurisdiction over the Church and, since 1870, possesses an infallible teaching authority that does not derive from a council. The two are different claims. The first is patristic; the second is a medieval and modern development that the Fathers, including the Popes of Rome themselves up to the seventh century, explicitly refuse."
++      "text": "The Church has one Head, who is Christ. Her bishops are brothers, and one of them is first. An old canon, handed down under the name of the Apostles, says how: the others do nothing of weight without him, nor he “without the consent of all.” It was written for each nation's bishops, but it shows what the Church means by a first bishop. In the old order of the Churches the first was Rome, the Church that St Ignatius says “presides over love.”"
++    },
++    {
++      "kind": "heading",
++      "text": "First among his brethren",
++      "level": 2
+     },
+-    { "kind": "heading", "text": "Gregory the Great refuses to be called Universal Bishop", "level": 2 },
+     {
+       "kind": "para",
+-      "text": "When the Patriarch of Constantinople allowed himself to be addressed as Ecumenical (Universal) Patriarch, Pope Gregory the Great wrote to the Emperor Maurice and to his brother bishops in fury. The title \"Universal Bishop,\" he says, was first offered by the Council of Chalcedon to the See of Rome, and \"no one of my predecessors has ever consented to use this so profane a title.\" Anyone who covets it \"is in his elation the precursor of Antichrist.\" Gregory does not soften this: the bishop who exalts himself over all others, in his very title, prefigures the man of lawlessness. The Roman See itself, in the seventh century, refuses the substance of what later Rome will claim."
++      "text": "In the 590s St Eulogius of Alexandria wrote to Pope St Gregory the Great “As you have commanded,” and called him Universal Pope. Gregory would have neither: “in position you are my brethren.” He had already written against the title “Ecumenical,” an old name of honour which St John the Faster used at Constantinople: he heard in it one bishop set over all. The Church keeps both men as saints. Constantinople kept the title, and since the break with Rome is first among the Orthodox, a first among equals. Gregory's warning is for every bishop who comes first, East or West."
++    },
++    {
++      "kind": "heading",
++      "text": "One See, in three places",
++      "level": 2
+     },
+-    { "kind": "heading", "text": "The chair of Peter is in three Sees, not one", "level": 2 },
+     {
+       "kind": "para",
+-      "text": "Gregory writes to Eulogius of Alexandria that the See of Peter is not Rome alone, but Rome, Alexandria, and Antioch, where Peter founded, taught, and sat. \"Since then it is the See of one, and one See, over which by divine authority three bishops now preside, whatever good I hear of you, this I impute to myself.\" Chrysostom says of his own bishop Flavian of Antioch: \"though we do not retain the body of Peter, we do retain the faith of Peter, and retaining the faith of Peter we have Peter.\" The Petrine principle is the apostolic faith, held by the body of bishops, not the geographical possession of a single chair."
++      "text": "Rome is St Peter's See, where he ended his life. Gregory says that Peter's See alone has grown strong in authority, and that it is one See in three places: Rome; Alexandria, to which Peter sent his disciple Mark; and Antioch, where he sat for seven years. The Synod of Jerusalem, in 1672, likewise named successors of Peter in all three. The bishop of Rome was truly St Peter's successor, and not the only one."
++    },
++    {
++      "kind": "heading",
++      "text": "St Peter and the Apostles",
++      "level": 2
+     },
+-    { "kind": "heading", "text": "Cyprian: the Church is established in the bishops, plural", "level": 2 },
+     {
+       "kind": "para",
+-      "text": "Cyprian of Carthage states the conciliar principle plainly: \"the Church is founded upon the bishops, and every act of the Church is controlled by these same rulers.\" The keys are given to Peter to manifest the unity of the apostolic college, but \"the rest of the apostles were also the same as was Peter, endowed with a like partnership both of honour and power.\" When Pope Stephen of Rome attempted to enforce his ruling on the rebaptism of heretics on the African Church, his peer Firmilian of Caesarea answered him directly: \"I am justly indignant at this so open and manifest folly of Pope Stephen, that he who so boasts of the place of his episcopate, and contends that he holds the succession from Peter, should introduce many other rocks and establish new buildings of many churches.\" A third-century bishop, addressing a third-century Pope as a peer, by name."
++      "text": "St John Chrysostom calls Peter “the leader of the band.” St Cyprian and St Jerome say why there was a leader: the other Apostles had no less honour or power, and one was first so that all might be one. Cyprian hears in Christ's promise to Peter the office of every bishop. In 256 St Stephen of Rome wanted every Church to accept baptism given by heretics; St Firmilian of Caesarea, writing to Cyprian, answered in hard words. Later councils followed neither side in everything, and all three are saints. But the Pope's word alone did not end the matter."
++    },
++    {
++      "kind": "heading",
++      "text": "Rome in the canons",
++      "level": 2
+     },
+-    { "kind": "heading", "text": "The conciliar canons against universal jurisdiction", "level": 2 },
+     {
+       "kind": "para",
+-      "text": "Canon 6 of the First Ecumenical Council (Nicaea, 325) regulates the jurisdiction of Rome, Alexandria, and Antioch within their own territorial provinces and explicitly recognises ancient customs of equal patriarchal jurisdiction. Canon 28 of Chalcedon (451) grants to the See of Constantinople equal privileges with the See of Old Rome, on the ground that both Sees received their primacy because of the imperial standing of their cities. Pope Leo refused this canon; the Council passed it without him. The Synod of Douzy (871) writes to Pope Hadrian II refusing to surrender to Rome the right of a local synod to try its own bishops, citing Nicaea: \"individual metropolitans ought to have jurisdiction over a single province, and no two provinces should be under the rule of one.\" The conciliar mind, repeatedly, is jurisdiction by province and patriarchate, never universal."
++      "text": "Nicaea, in 325, upheld Alexandria's rights by the example of Rome's. Sardica, in 343, honouring St Peter, let a condemned bishop ask the Pope for a new trial. But the bishops of Africa asked the Pope not to judge their cases from beyond the sea. The Second and Fourth Councils set Constantinople next after Rome, and the Fourth said why Rome had its privileges: “because it was the royal city.” Its bishops wrote to Pope St Leo as to their head, and entreated his assent. He refused; the East kept the canon. In all these canons Rome is first, and in none does its bishop rule the others."
++    },
++    {
++      "kind": "heading",
++      "text": "Who has the last word",
++      "level": 2
+     },
+-    { "kind": "heading", "text": "Popes who fell, popes who failed", "level": 2 },
+     {
+       "kind": "para",
+-      "text": "If the See of Rome were infallible by office, no occupant could fall. The historical record refuses the claim. Liberius signed an Arian-leaning creed under pressure; Jerome records it. Honorius I was condemned by name as a heretic by the Sixth Ecumenical Council (Constantinople III, 681), and the condemnation was repeated by his successors. Vigilius wavered on the condemnation of the Three Chapters until the Council of Constantinople II forced his hand. Each is a stone removed from the foundation of papal infallibility."
++      "text": "On questions of faith the councils heard Rome, and then judged. In 553 Pope Vigilius stayed away from the Fifth Council and forbade it to judge the men and writings called the Three Chapters. It judged them, and six months later he agreed. In 681 the Sixth Council said that Peter had spoken through Pope St Agatho, and condemned an earlier Pope, Honorius, for a letter that upheld a heresy. Pope St Leo II confirmed it. Catholics answer that Honorius gave an opinion, and defined nothing. The Church sees one rule in both: a Pope is honoured for confessing Peter's faith, and answers to the Church when he does not."
++    },
++    {
++      "kind": "para",
++      "text": "In 1870 the First Vatican Council taught that the Pope has full and immediate power over every Church and every believer, and is infallible when he solemnly defines the faith:"
++    },
++    {
++      "kind": "blockquote",
++      "text": "such definitions of the Roman Pontiff are irreformable of themselves, and not from the consent of the Church.",
++      "source": "First Vatican Council, July 18, 1870, in Cardinal Manning's English (1871), page 240"
++    },
++    {
++      "kind": "para",
++      "text": "Here the Orthodox Church cannot follow. She does not deny that one bishop is first, nor has she forgotten what Rome was. But when the faith is in question, said the Fifth Council, “each one needs the help of his neighbour,” the first bishop too: “for so,” the old canon ends, “there will be unanimity, and God will be glorified through the Lord in the Holy Spirit.”"
+     }
+   ],
+   "florilegium": [
++    {
++      "author": "St Ignatius of Antioch",
++      "saintSlug": "ignatius-of-antioch",
++      "work": "Epistle to the Romans",
++      "reference": "The greeting",
++      "text": "worthy of God, worthy of honour, worthy of the highest happiness, worthy of praise, worthy of obtaining her every desire, worthy of being deemed holy, and which presides over love",
++      "gloss": "Of the Church of Rome, on his way there to die for Christ.",
++      "cite": {
++        "kind": "work",
++        "saint": "ignatius-of-antioch",
++        "work": "epistle-to-the-romans",
++        "section": 1,
++        "paragraph": 0
++      },
++      "source": "https://ccel.org/ccel/schaff/anf01/anf01.v.v.html",
++      "placement": 1
++    },
+     {
+       "author": "Pope St Gregory the Great",
+-      "work": "Epistle 33, to Mauricius Augustus",
+-      "reference": "Book VII, Epistle 33 (NPNF Second Series, vol. 12)",
+-      "text": "I confidently say that whosoever calls himself, or desires to be called, Universal Priest, is in his elation the precursor of Antichrist, because he proudly puts himself above all others. Nor is it by dissimilar pride that he is led into error; for, as that perverse one wishes to appear as above all men, so whosoever this one is who covets being called sole priest, he extols himself above all other priests.",
+-      "gloss": "A reigning Bishop of Rome, in the seventh century, calls the title that later Rome will claim the title of the precursor of Antichrist.",
+-      "source": "https://ccel.org/ccel/schaff/npnf212/npnf212.iii.v.vii.xxi.html"
++      "saintSlug": "gregory-the-dialogist",
++      "work": "Letter to St Eulogius of Alexandria",
++      "reference": "Book VIII, Letter 30 (NPNF II 12)",
++      "text": "For my honour is the honour of the universal Church: my honour is the solid vigour of my brethren. Then am I truly honoured when the honour due to all and each is not denied them.",
++      "gloss": "From the same letter. The Vatican Council of 1870 quotes these words too.",
++      "cite": {
++        "kind": "text",
++        "author": "Pope St Gregory the Great",
++        "work": "Letter to St Eulogius of Alexandria",
++        "place": "Book VIII, Letter 30",
++        "edition": "NPNF II 12 (1895)"
++      },
++      "source": "https://ccel.org/ccel/schaff/npnf212/npnf212.iii.v.viii.xviii.html",
++      "placement": 1
+     },
+     {
+       "author": "Pope St Gregory the Great",
+-      "work": "Epistle 43, to Eulogius and Anastasius",
+-      "reference": "NPNF Second Series, vol. 12",
+-      "text": "This name of Universality was offered by the holy synod of Chalcedon to the pontiff of the Apostolic See which by the providence of God I serve. But no one of my predecessors has ever consented to use this so profane a title; since, if one patriarch is called Universal, the name of patriarch in the case of the rest is derogated. But far be this from the mind of a Christian, that any one should wish to seize for himself that whereby he might seem in the least degree to lessen the honour of his brethren.",
+-      "gloss": "Gregory expressly denies that any of his predecessors ever accepted the title of universal bishop, even when it was offered by an Ecumenical Council.",
+-      "source": "https://www.newadvent.org/fathers/360207043.htm",
++      "saintSlug": "gregory-the-dialogist",
++      "work": "Letter to the Patriarchs of Alexandria and Antioch",
++      "reference": "Book V, Letter 43 (NPNF II 12)",
++      "text": "But no one of my predecessors has ever consented to use this so profane a title; since, forsooth, if one Patriarch is called Universal, the name of Patriarch in the case of the rest is derogated.",
++      "gloss": "In another letter he says that a bishop in fault is subject to his See, and that otherwise, in humility, all are equal.",
+       "cite": {
+-        "kind": "untraced",
+-        "searched": "Its cited page (newadvent.org/fathers/360207043.htm) has only 18% of these words in order, with no run of eight together; they are not in the library."
+-      }
++        "kind": "text",
++        "author": "Pope St Gregory the Great",
++        "work": "Letter to the Patriarchs of Alexandria and Antioch",
++        "place": "Book V, Letter 43",
++        "edition": "NPNF II 12 (1895)"
++      },
++      "source": "https://ccel.org/ccel/schaff/npnf212/npnf212.iii.v.v.xxii.html",
++      "placement": 1
+     },
+     {
+       "author": "Pope St Gregory the Great",
+-      "work": "Epistle 50, to Eulogius of Alexandria",
+-      "reference": "NPNF Second Series, vol. 12",
+-      "text": "Your most sweet Holiness has spoken much in your letter to me about the chair of St Peter, Prince of the apostles, saying that he himself now sits on it in the persons of his successors. He himself exalted the See in which he deigned even to rest and end the present life (Rome). He himself adorned the See to which he sent his disciple as evangelist (Alexandria). He himself established the See in which, though he was to leave it, he sat for seven years (Antioch). Since then it is the See of one, and one See, over which by divine authority three bishops now preside.",
+-      "gloss": "Gregory locates the chair of Peter in three Sees, not in Rome alone; the Patriarch of Alexandria is, in this sense, also a successor of Peter.",
++      "saintSlug": "gregory-the-dialogist",
++      "work": "Letter to the Emperor Maurice",
++      "reference": "Book VII, Letter 33 (NPNF II 12)",
++      "text": "Now I confidently say that whosoever calls himself, or desires to be called, Universal Priest, is in his elation the precursor of Antichrist, because he proudly puts himself above all others.",
++      "gloss": "The Emperor had called the name “frivolous.” Gregory wrote this of Constantinople, not of Rome.",
+       "cite": {
+-        "kind": "untraced",
+-        "searched": "No public-domain English text is named for these words, and they are not in the library."
+-      }
++        "kind": "text",
++        "author": "Pope St Gregory the Great",
++        "work": "Letter to the Emperor Maurice",
++        "place": "Book VII, Letter 33",
++        "edition": "NPNF II 12 (1895)"
++      },
++      "source": "https://ccel.org/ccel/schaff/npnf212/npnf212.iii.v.vii.xxi.html",
++      "placement": 1
++    },
++    {
++      "author": "Pope St Gregory the Great",
++      "saintSlug": "gregory-the-dialogist",
++      "work": "Letter to St Eulogius of Alexandria",
++      "reference": "Book VII, Letter 40 (NPNF II 12)",
++      "text": "Wherefore though there are many apostles, yet with regard to the principality itself the See of the Prince of the apostles alone has grown strong in authority, which in three places is the See of one",
++      "gloss": "Eulogius himself, he says in this letter, “occupies Peter's chair.”",
++      "cite": {
++        "kind": "text",
++        "author": "Pope St Gregory the Great",
++        "work": "Letter to St Eulogius of Alexandria",
++        "place": "Book VII, Letter 40",
++        "edition": "NPNF II 12 (1895)"
++      },
++      "source": "https://ccel.org/ccel/schaff/npnf212/npnf212.iii.v.vii.xxvi.html",
++      "placement": 2
++    },
++    {
++      "author": "Blessed Theodoret of Cyrus",
++      "work": "Letter to St Flavian of Constantinople",
++      "reference": "Letter 86 (NPNF II 3)",
++      "text": "the Antiochene metropolis possesses the throne of the great Peter, who was teacher of the blessed Mark, and first and coryphæus of the chorus of the apostles.",
++      "gloss": "In Letter 113 he tells St Leo of Rome that the first place is fitting for him.",
++      "cite": {
++        "kind": "text",
++        "author": "Blessed Theodoret of Cyrus",
++        "work": "Letter to St Flavian of Constantinople",
++        "place": "Letter 86",
++        "edition": "NPNF II 3 (1892)"
++      },
++      "source": "https://ccel.org/ccel/schaff/npnf203/npnf203.iv.x.lxxxvi.html",
++      "placement": 2
++    },
++    {
++      "author": "St John Chrysostom",
++      "saintSlug": "john-chrysostom",
++      "work": "Homilies on the Gospel of St John",
++      "reference": "Homily 88",
++      "text": "He was the chosen one of the Apostles, the mouth of the disciples, the leader of the band",
++      "gloss": "Christ, he goes on, “putteth into his hands the chief authority among the brethren.”",
++      "cite": {
++        "kind": "work",
++        "saint": "john-chrysostom",
++        "work": "homilies-on-john",
++        "section": 88,
++        "paragraph": 3
++      },
++      "source": "https://ccel.org/ccel/schaff/npnf114/npnf114.iv.xc.html",
++      "placement": 3
+     },
+     {
+       "author": "St Cyprian of Carthage",
+       "saintSlug": "cyprian-of-carthage",
+-      "work": "Treatise 1, On the Unity of the Church",
++      "work": "On the Unity of the Church",
+       "reference": "§4",
+-      "text": "And although to all the apostles, after His resurrection, He gives an equal power, and says, “As the Father hath sent me, even so send I you: Receive ye the Holy Ghost: Whose soever sins ye remit, they shall be remitted unto him; and whose soever sins ye retain, they shall be retained;” yet, that He might set forth unity, He arranged by His authority the origin of that unity, as beginning from one. Assuredly the rest of the apostles were also the same as was Peter, endowed with a like partnership both of honour and power; but the beginning proceeds from unity.",
+-      "gloss": "Peter is the type of unity, not the holder of a jurisdiction above the apostolic college. \"The rest of the apostles were also the same as was Peter.\"",
++      "text": "Assuredly the rest of the apostles were also the same as was Peter, endowed with a like partnership both of honour and power; but the beginning proceeds from unity.",
++      "gloss": "Another old form of this chapter adds: “And the primacy is given to Peter.”",
+       "cite": {
+         "kind": "work",
+         "saint": "cyprian-of-carthage",
+         "work": "on-the-unity-of-the-church",
+         "section": 4,
+         "paragraph": 0
+-      }
++      },
++      "source": "https://ccel.org/ccel/schaff/anf05/anf05.iv.v.i.html",
++      "placement": 3
++    },
++    {
++      "author": "St Jerome of Stridon",
++      "saintSlug": "jerome-of-stridon",
++      "work": "Against Jovinianus",
++      "reference": "Book I, 26 (NPNF II 6)",
++      "text": "they all receive the keys of the kingdom of heaven, and the strength of the Church depends upon them all alike, yet one among the twelve is chosen so that when a head has been appointed, there may be no occasion for schism.",
++      "gloss": "Jovinian had said that the Church was founded upon Peter. To Pope Damasus, Jerome calls Peter's chair the rock.",
++      "cite": {
++        "kind": "text",
++        "author": "St Jerome of Stridon",
++        "work": "Against Jovinianus",
++        "place": "Book I, 26",
++        "edition": "NPNF II 6 (1893)"
++      },
++      "source": "https://ccel.org/ccel/schaff/npnf206/npnf206.vi.vi.I.html",
++      "placement": 3
+     },
+     {
+       "author": "St Cyprian of Carthage",
+       "saintSlug": "cyprian-of-carthage",
+-      "work": "Epistle 26, to the Lapsed",
+-      "reference": "§1",
++      "work": "Letter to the Lapsed",
++      "reference": "Letter 26, §1 (ANF 5)",
+       "text": "Thence, through the changes of times and successions, the ordering of bishops and the plan of the Church flow onwards; so that the Church is founded upon the bishops, and every act of the Church is controlled by these same rulers.",
+-      "gloss": "The Church is founded upon the bishops (plural), each in his own See. The act of the Church is the act of the bishops, not of a single bishop ruling over them.",
+-      "source": "https://ccel.org/ccel/schaff/anf05/anf05.iv.iv.xxvi.html"
+-    },
+-    {
+-      "author": "St Firmilian of Caesarea",
+-      "work": "Epistle 75 (preserved in Cyprian, Epistle 74), to Cyprian",
+-      "reference": "§17 (ANF vol. 5)",
+-      "text": "And in this respect I am justly indignant at this so open and manifest folly of Stephen, that he who so boasts of the place of his episcopate, and contends that he holds the succession from Peter, on whom the foundations of the Church were laid, should introduce many other rocks and establish new buildings of many churches; maintaining that there is baptism in them by his authority. For they who are baptized, doubtless, fill up the number of the Church. But he who approves their baptism maintains, of those baptized, that the Church is also with them. Nor does he understand that the truth of the Christian Rock is overshadowed, and in some measure abolished, by him when he thus betrays and deserts unity.",
+-      "gloss": "A third-century bishop of Cappadocia rebukes a third-century Pope of Rome by name and openly. Universal jurisdiction is not the operative premise.",
+-      "source": "https://ccel.org/ccel/schaff/anf05/anf05.iv.iv.lxxiv.html"
+-    },
+-    {
+-      "author": "St John Chrysostom",
+-      "saintSlug": "john-chrysostom",
+-      "work": "On the Inscription of Acts",
+-      "reference": "Discourse 2",
+-      "text": "In speaking of St Peter, the recollection of another Peter has come to me, the common father and teacher (Flavian of Antioch), who has inherited his prowess, and also obtained his chair. For this is the one great privilege of our city, Antioch, that it received the leader of the apostles as its teacher in the beginning. But though we received him as teacher, we did not retain him to the end, but gave him up to royal Rome. Or rather we did retain him to the end, for though we do not retain the body of Peter, we do retain the faith of Peter, and retaining the faith of Peter we have Peter.",
+-      "gloss": "Chrysostom: the See of Peter is wherever the faith of Peter is held. Antioch, not Rome alone.",
++      "gloss": "On Christ's promise to Peter in Matthew 16.",
+       "cite": {
+-        "kind": "untraced",
+-        "searched": "No public-domain English text is named for these words, and they are not in the library."
+-      }
++        "kind": "text",
++        "author": "St Cyprian of Carthage",
++        "work": "Letter to the Lapsed",
++        "place": "Letter 26, §1",
++        "edition": "ANF 5 (1886)"
++      },
++      "source": "https://ccel.org/ccel/schaff/anf05/anf05.iv.iv.xxvi.html",
++      "placement": 3
+     },
+     {
+       "author": "St John Chrysostom",
+       "saintSlug": "john-chrysostom",
+       "work": "Homilies on the Gospel of St Matthew",
+       "reference": "Homily 77",
+-      "text": "Wilt thou that I tell thee a fourth proof also of these things? \"Peter, lovest thou me,\" saith He; \"Feed my sheep:\" and having asked him a third time, declared this to be an infallible proof of love. But not to priests only is this said, but to every one of us also, who are also entrusted with a little flock.",
+-      "gloss": "Chrysostom reads John 21 as binding on every shepherd in the Church, not as a transfer of universal jurisdiction to Peter alone.",
++      "text": "But not to priests only is this said, but to every one of us also, who are also entrusted with a little flock.",
++      "gloss": "On “Feed my sheep,” said to Peter in John 21.",
+       "cite": {
+         "kind": "work",
+         "saint": "john-chrysostom",
+         "work": "homilies-on-matthew",
+         "section": 77,
+         "paragraph": 46
+-      }
++      },
++      "source": "https://ccel.org/ccel/schaff/npnf110/npnf110.iii.LXXIV.html",
++      "placement": 3
+     },
+     {
+-      "author": "St Jerome of Stridon",
+-      "saintSlug": "jerome-of-stridon",
+-      "work": "Against Jovinian",
+-      "reference": "Book I.26",
+-      "text": "The Church is founded upon Peter, although in another place, the same thing is done upon all the apostles, and they all receive the keys of the kingdom of heaven, and the strength of the Church is established equally upon them all.",
+-      "gloss": "Jerome, the Vulgate translator and the Latin doctor par excellence: the strength of the Church is established equally on all the apostles.",
+-      "cite": {
+-        "kind": "untraced",
+-        "searched": "No public-domain English text is named for these words, and they are not in the library."
+-      }
+-    },
+-    {
+-      "author": "St Jerome of Stridon",
+-      "saintSlug": "jerome-of-stridon",
+-      "work": "The Chronicle",
+-      "reference": "On Liberius (PL 27:501-502)",
+-      "text": "Pope Liberius, conquered by the tedium of exile and subscribing to heretical wickedness, entered Rome in triumph.",
+-      "gloss": "Jerome flatly records that a Pope of Rome signed a heretical formula under pressure. The premise of papal infallibility cannot stand on this historical record.",
+-      "cite": {
+-        "kind": "untraced",
+-        "searched": "No public-domain English text is named for these words, and they are not in the library."
+-      }
+-    },
+-    {
+-      "author": "Blessed Theodoret of Cyrus",
+-      "work": "Letter 86, to Flavianus of Constantinople",
+-      "reference": "NPNF Second Series, vol. 3",
+-      "text": "Dioscorus refuses to abide by these decisions; he is turning the see of the blessed Mark (Alexandria) upside down; and these things he does though he perfectly well knows that the Antiochene metropolis possesses the throne of the great Peter, who was teacher of the blessed Mark, and first and coryphæus of the chorus of the apostles.",
+-      "gloss": "Theodoret takes for granted that the Antiochene See possesses the throne of Peter. Peter's chair is not a Roman monopoly.",
+-      "source": "https://www.newadvent.org/fathers/27021086.htm",
++      "author": "St Firmilian of Caesarea",
++      "work": "Letter to St Cyprian",
++      "reference": "§17 (ANF 5)",
++      "text": "I am justly indignant at this so open and manifest folly of Stephen, that he who so boasts of the place of his episcopate, and contends that he holds the succession from Peter, on whom the foundations of the Church were laid, should introduce many other rocks",
++      "gloss": "On St Stephen of Rome, in 256.",
+       "cite": {
+-        "kind": "untraced",
+-        "searched": "Its cited page (newadvent.org/fathers/27021086.htm) has only 3% of these words in order, with no run of eight together; they are not in the library."
+-      }
++        "kind": "work",
++        "saint": "cyprian-of-carthage",
++        "work": "letters-on-the-baptism-of-heretics",
++        "section": 6,
++        "paragraph": 16
++      },
++      "source": "https://ccel.org/ccel/schaff/anf05/anf05.iv.iv.lxxiv.html",
++      "placement": 3
+     },
+     {
+       "author": "St Basil the Great",
+       "saintSlug": "basil-the-great",
+-      "work": "Letter 214, to Count Terentius",
+-      "reference": "§2 (NPNF Second Series, vol. 8)",
+-      "text": "I shall never be able to persuade myself on these grounds to ignore Meletius, or to forget the Church which is under him, or to treat as small, and of little importance to the true religion, the questions which originated the division. I shall never consent to give in, merely because somebody is very much elated at receiving a letter from men. Even if it had come down from heaven itself, but he does not agree with the sound doctrine of the faith, I cannot look upon him as in communion with the saints.",
+-      "gloss": "Basil will not change his judgement on the schism at Antioch on the strength of a Roman letter alone, however much it elevates its recipient. Communion with the saints depends on the sound doctrine of the faith, not on a Roman ratification.",
+-      "source": "https://ccel.org/ccel/schaff/npnf208/npnf208.ix.ccxv.html"
+-    },
+-    {
+-      "author": "The Synod of Douzy",
+-      "work": "Synodal Letter to Pope Hadrian II",
+-      "reference": "871 (Concilia Antiqua Galliae Supplementa, pp. 259-261)",
+-      "text": "We fervently beseech your authority to free us from the government of Bishop Hincmar of Laon, as from a great and incorrigible pest. And if, for the time being, it does not please you to put your seal on what we have already lawfully decided in this Synod, may he at least not be restored to his see until he first be re-tried in this province, as the rules and laws require. For until today, no decree of the Fathers has ever denied this privilege to the Churches of France and Belgium; considering especially that the decrees of Nicaea have committed the lesser clergy and even bishops to the authority of their Metropolitans. And as St Boniface explains: \"It is proper for us to be diligent guardians of the paternal rules. For no one is ignorant of the constitution of the Nicene Council which decreed that individual metropolitans ought to have jurisdiction over a single province, and that no two provinces should be under the rule of one.\"",
+-      "gloss": "A Frankish synod in 871 tells the Pope of Rome that even with his goodwill it cannot surrender the right of local trial of bishops to a Roman court, and cites Nicaea against him.",
++      "work": "Letter to Count Terentius",
++      "reference": "Letter 214, §2 (NPNF II 8)",
++      "text": "Even if it had come down from heaven itself, but he does not agree with the sound doctrine of the faith, I cannot look upon him as in communion with the saints.",
++      "gloss": "“It” is a letter from Rome, “a grand testimony” for Paulinus of Antioch. Basil stayed with St Meletius.",
+       "cite": {
+-        "kind": "untraced",
+-        "searched": "No public-domain English text is named for these words, and they are not in the library."
+-      }
+-    },
+-    {
+-      "author": "The Synod of Douzy",
+-      "work": "Synodal Letter to Pope Hadrian II",
+-      "reference": "871",
+-      "text": "If, far be it, by some suggestion or request, Hincmar wrest a decision from the Apostolic See to be restored to his rank as one scorning and treading upon the holy canons, we will hereafter not recognise any of his decisions, just as until now we have not communed with his deeds by resisting them. For our own holy fathers, who still live with us through their canons, being distinguished in the way of the holy Scriptures and the tradition of the apostles and inspired by the grace of the Holy Spirit, give certain judgement about these things.",
+-      "gloss": "A Western synod, openly, in the ninth century: if Rome rules against the canons we will not recognise the decision.",
+-      "cite": {
+-        "kind": "untraced",
+-        "searched": "No public-domain English text is named for these words, and they are not in the library."
+-      }
++        "kind": "text",
++        "author": "St Basil the Great",
++        "work": "Letter to Count Terentius",
++        "place": "Letter 214, §2",
++        "edition": "NPNF II 8 (1895)"
++      },
++      "source": "https://ccel.org/ccel/schaff/npnf208/npnf208.ix.ccxv.html",
++      "placement": 5
+     }
+   ],
+   "councils": [
++    {
++      "name": "The Apostolic Canons",
++      "year": "4th century",
++      "reference": "Canon XXXIV",
++      "text": "The bishops of every nation must acknowledge him who is first among them and account him as their head, and do nothing of consequence without his consent; but each may do those things only which concern his own parish, and the country places which belong to it. But neither let him (who is the first) do anything without the consent of all; for so there will be unanimity, and God will be glorified through the Lord in the Holy Spirit.",
++      "gloss": "Among the fifty of these canons that the West received too.",
++      "cite": {
++        "kind": "text",
++        "author": "The Apostolic Canons",
++        "work": "The Canons of the Holy Apostles",
++        "place": "Canon XXXIV",
++        "edition": "NPNF II 14 (1900)"
++      }
++    },
+     {
+       "name": "First Ecumenical Council, Nicaea",
+       "year": "325",
+       "councilSlug": "first-nicaea",
+       "reference": "Canon 6",
+-      "text": "Let the ancient customs in Egypt, Libya and Pentapolis prevail, that the Bishop of Alexandria have jurisdiction in all these, since the like is customary for the Bishop of Rome also. Likewise in Antioch and the other provinces, let the Churches retain their privileges. And this is to be universally understood, that if any one be made bishop without the consent of the Metropolitan, the great Synod has declared that such a man ought not to be a bishop.",
+-      "gloss": "Nicaea recognises three patriarchates by analogous jurisdiction, each over its own province. Rome is named alongside Alexandria and Antioch, not above them.",
++      "text": "Let the ancient customs in Egypt, Libya and Pentapolis prevail, that the Bishop of Alexandria have jurisdiction in all these, since the like is customary for the Bishop of Rome also.",
++      "gloss": "Each see keeps its own region; Rome's custom is the example.",
+       "cite": {
+         "kind": "council",
+         "council": "first-nicaea",
+         "document": "the-twenty-canons",
+         "section": 7
+       }
+     },
+-    {"name": "Second Ecumenical Council, Constantinople I", "year": "381", "councilSlug": "first-constantinople", "reference": "Canon 3", "text": "The Bishop of Constantinople, however, shall have the prerogative of honour after the Bishop of Rome; because Constantinople is New Rome.", "gloss": "A prerogative of honour, given by a council and grounded in the city's rank as New Rome, not a jurisdiction over the other Churches.", "cite": {"kind": "council", "council": "first-constantinople", "document": "the-seven-canons", "section": 4}},
++    {
++      "name": "Second Ecumenical Council, Constantinople I",
++      "year": "381",
++      "councilSlug": "first-constantinople",
++      "reference": "Canon 3",
++      "text": "The Bishop of Constantinople, however, shall have the prerogative of honour after the Bishop of Rome; because Constantinople is New Rome.",
++      "cite": {
++        "kind": "council",
++        "council": "first-constantinople",
++        "document": "the-seven-canons",
++        "section": 4
++      }
++    },
++    {
++      "name": "The bishops of Africa, to Pope Celestine",
++      "year": "about 424",
++      "councilSlug": "carthage-419",
++      "reference": "The African Code, Canon 138",
++      "text": "they have ordained with great wisdom and justice, that all matters should be terminated in the places where they arise; and did not think that the grace of the Holy Spirit would be wanting to any Province",
++      "gloss": "On Apiarius, a priest condemned in Africa, who had appealed to Rome.",
++      "cite": {
++        "kind": "council",
++        "council": "carthage-419",
++        "document": "the-african-code",
++        "section": 140
++      }
++    },
+     {
+       "name": "Fourth Ecumenical Council, Chalcedon",
+       "year": "451",
+       "councilSlug": "chalcedon",
+       "reference": "Canon 28",
+-      "text": "Following in all things the decisions of the holy Fathers, and acknowledging the canon, which has been just read, of the One Hundred and Fifty Bishops beloved-of-God (who assembled in the imperial city of Constantinople, which is New Rome, in the time of the Emperor Theodosius of happy memory), we also do enact and decree the same things concerning the privileges of the most holy Church of Constantinople, which is New Rome. For the Fathers rightly granted privileges to the throne of old Rome, because it was the royal city.",
+-      "gloss": "Chalcedon grounds the privileges of Old Rome in the civil dignity of the imperial city, not in a unique Petrine inheritance, and grants equal privileges to Constantinople. Pope Leo refused this canon; the Council passed it without him.",
++      "text": "For the Fathers rightly granted privileges to the throne of old Rome, because it was the royal city. And the One Hundred and Fifty most religious Bishops, actuated by the same consideration, gave equal privileges (ἴσα πρεσβεῖα) to the most holy throne of New Rome",
++      "gloss": "Constantinople, it goes on, ranks “next after her.” Pope St Leo answered that a royal city is not made an Apostolic See.",
+       "cite": {
+         "kind": "council",
+         "council": "chalcedon",
+         "document": "the-thirty-canons",
+         "section": 29
+       }
+     },
++    {
++      "name": "Fifth Ecumenical Council, Constantinople II",
++      "year": "553",
++      "councilSlug": "second-constantinople",
++      "reference": "The Sentence of the Synod",
++      "text": "Nor is there any other way in which the truth can be made manifest when there are discussions concerning the faith, since each one needs the help of his neighbour",
++      "gloss": "On why Pope Vigilius had been asked to judge with it.",
++      "cite": {
++        "kind": "council",
++        "council": "second-constantinople",
++        "document": "the-sentence-of-the-synod",
++        "section": 1
++      }
++    },
+     {
+       "name": "Sixth Ecumenical Council, Constantinople III",
+       "year": "681",
+       "councilSlug": "third-constantinople",
+       "reference": "Session XIII, on Honorius",
+       "text": "And with these we define that there shall be expelled from the holy Church of God and anathematized Honorius who was some time Pope of Old Rome, because of what we found written by him to Sergius, that in all respects he followed his view and confirmed his impious doctrines.",
+-      "gloss": "An Ecumenical Council anathematises a Pope of Rome by name as a heretic. His successors confirmed the anathema. Papal infallibility cannot survive this single fact.",
+-      "cite": {"kind": "council", "council": "third-constantinople", "document": "the-sentence-against-the-monothelites", "section": 1}
++      "gloss": "It says too that “Peter spoke through Agatho.”",
++      "cite": {
++        "kind": "council",
++        "council": "third-constantinople",
++        "document": "the-sentence-against-the-monothelites",
++        "section": 1
++      }
+     },
+     {
+-      "name": "Eighth Council, Constantinople IV (879-880, under Photios)",
+-      "year": "879",
+-      "reference": "Horos of the Synod",
+-      "text": "We embrace and confess all the holy and ecumenical councils. We anathematise also those who would dare to make an addition or omit anything in the holy Symbol of Faith. Whoever, then, shall arrive at such madness as to write a different Symbol, or to alter that of the holy Fathers, let him be anathema.",
+-      "gloss": "The Photian council, accepted by Roman legates, anathematises the very unilateral edit of the Symbol that Rome would later impose. The decision was a conciliar one, made in the absence of any unilateral Roman ratification.",
++      "name": "The Synod of Jerusalem",
++      "year": "1672",
++      "councilSlug": "jerusalem-1672",
++      "reference": "Decree X",
++      "text": "since a mortal man cannot universally and perpetually be head, our Lord Jesus Christ Himself is head",
+       "cite": {
+-        "kind": "untraced",
+-        "searched": "Not in the app's documents of the councils, and no edition is named for these words."
++        "kind": "council",
++        "council": "jerusalem-1672",
++        "document": "the-confession-of-dositheus",
++        "section": 11
+       }
+     }
+   ],
+   "scripture": [
+-    { "ref": "Matthew 16:18-19", "bibleRef": "Matthew 16:18", "note": "Upon this rock, read by the Fathers of the faith confessed, not the chair occupied." },
+-    { "ref": "John 21:15-17", "bibleRef": "John 21:15", "note": "Feed my sheep, Chrysostom and Cyprian both apply this charge to all bishops, not to Peter's single successor." },
+-    { "ref": "Matthew 18:18", "bibleRef": "Matthew 18:18", "note": "Whatsoever ye shall bind on earth, the binding-and-loosing given to the apostolic body." },
+-    { "ref": "Acts 15:6-29", "bibleRef": "Acts 15:6", "note": "The Council of Jerusalem, the conciliar pattern of apostolic decision, presided by James, not by Peter alone." },
+-    { "ref": "Galatians 2:11", "bibleRef": "Galatians 2:11", "note": "Paul withstanding Peter to his face, the Petrine office is not exempt from correction by a brother apostle." }
++    {
++      "ref": "Matthew 16:18-19",
++      "bibleRef": "Matthew 16:18",
++      "note": "The rock is the faith Peter confessed, says Chrysostom; Peter himself, says Cyprian, and in him every bishop's office."
++    },
++    {
++      "ref": "Luke 22:26-32",
++      "bibleRef": "Luke 22:26",
++      "note": "The first is to serve, and Peter is to strengthen his brethren."
++    },
++    {
++      "ref": "John 21:15-17",
++      "bibleRef": "John 21:15",
++      "note": "Peter is given the sheep to feed."
++    },
++    {
++      "ref": "Matthew 18:18",
++      "bibleRef": "Matthew 18:18",
++      "note": "To bind and to loose, said to all the disciples."
++    },
++    {
++      "ref": "Acts 15:6-29",
++      "bibleRef": "Acts 15:6",
++      "note": "Peter speaks, James gives his sentence, and the letter goes out from all."
++    },
++    {
++      "ref": "Galatians 2:11",
++      "bibleRef": "Galatians 2:11",
++      "note": "Paul corrects Peter, who, says Cyprian, did not answer that he was first."
++    }
+   ],
+-  "related": ["filioque", "comma-johanneum", "the-theotokos"]
++  "related": [
++    "holy-church",
++    "theodore-the-studite-and-rome",
++    "council-of-florence"
++  ]
+ }
+diff --git a/lib/citations/__tests__/quotes.test.ts b/lib/citations/__tests__/quotes.test.ts
+index e4dc6613..57aae8be 100644
+--- a/lib/citations/__tests__/quotes.test.ts
++++ b/lib/citations/__tests__/quotes.test.ts
+@@ -572,7 +572,9 @@ describe("a Father, or a council, in a study of Theology or Apologetics", () =>
+     // 63 to 116 in the library on 2026-12-05: the ten studies of 2.0 (docs/plans/v2.0/study-content.md).
+     // 2.1, 2026-12-18: the canon of Scripture, 3 in the library and 12 from works the app does not
+     // carry, each named by its edition and place and read word for word on its page at ccel.org.
+-    expect(kinds("theology")).toEqual({ work: 119, council: 9, untraced: 42, page: 64, text: 12 });
++    // 2.1, 2026-12-26: the study on the Papacy, written anew: 5 in the library, 8 named by their edition and
++    // place. Its lines still untraced left the file (docs/plans/theology/papacy/sources.md names them).
++    expect(kinds("theology")).toEqual({ work: 122, council: 9, untraced: 34, page: 60, text: 20 });
+     // 9 to 15 in the library on 2026-11-10: the three passages each on deism and on sola scriptura (call 19).
+     // 5 to 7 from an edition's page on 2026-11-11: St Irenaeus and St Vincent of Lerins, works the library does not carry (call 25).
+     // 2.0, 2026-12-05: the ten new answers, 34 in the library and St Irenaeus from his edition's page.
+@@ -610,7 +612,8 @@ describe("a Father, or a council, in a study of Theology or Apologetics", () =>
+     // 16 to 23 on 2026-12-05: the councils the ten studies of 2.0 quote, each from its own document.
+     // 23 to 29 on 2026-12-18: the canon of Scripture's six, five from the councils' own documents and
+     // the Apostolic Canons from their edition (NPNF II 14), which the app does not carry.
+-    expect(councils.length).toBe(29);
++    // 29 to 32 on 2026-12-26: the study on the Papacy, written anew, quotes eight where it quoted five.
++    expect(councils.length).toBe(32);
+     for (const { where, c } of councils) {
+       expect(c.cite, where).toBeTruthy();
+       expect(check(c.text, c.cite!), where).toBeNull();
+@@ -623,10 +626,12 @@ describe("a Father, or a council, in a study of Theology or Apologetics", () =>
+     // once the app carried them, the sentence against Nestorius and the Sixth Council's on Honorius;
+     // and the Theotokos study adds Cyril's first Anathematism, the Formula of Reunion and Chalcedon.
+     // 2.0, 2026-12-05: the ten new studies add seven, each from the council's own document.
+-    expect(councils.filter(({ c }) => c.cite?.kind === "council").length).toBe(22);
+-    expect(councils.filter(({ c }) => c.cite?.kind === "text").length).toBe(1);
++    // 2.1, 2026-12-26: the study on the Papacy adds the bishops of Africa, the Fifth Council and Jerusalem, and
++    // Apostolic Canon XXXIV from its edition; the council of 879, untraced, left its file.
++    expect(councils.filter(({ c }) => c.cite?.kind === "council").length).toBe(25);
++    expect(councils.filter(({ c }) => c.cite?.kind === "text").length).toBe(2);
+     expect(councils.filter(({ c }) => c.cite?.kind === "inexact").length).toBe(0);
+-    expect(councils.filter(({ c }) => c.cite?.kind === "untraced").length).toBe(6);
++    expect(councils.filter(({ c }) => c.cite?.kind === "untraced").length).toBe(5);
+   });
+ 
+   it("shows the line under each quotation", () => {
