@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 14:18 · Ven · On his page, the profile's eight pieces, drawn again: no to the incense, the dove, the snowfall, the egg, the gold dust, the Jordan waters and Candlelight; Maybe, without words, to the Paschal light. A new reader's first step: the church.
+- 14:20 · Overseer · Each is heard on his page. No third round of the seven: the app keeps the ones it has today until he shows a look he likes. The Paschal light waits for his words.
 - 14:09 · Ven · Typed in the Overseer's chat: "put the top bar live once the checker says yes". One push to `main`, the top bar alone (his note 63).
 - 13:49 · Overseer · Suggestions' next chat has begun (session_01VuYTwdPq1Hx5Rh66DXTVzg): the rest of the front page, his note 64, as one design. The chat of the profile's pieces is archived, its hand-over read and nothing unsaved; the answers on its nine cards go to the new one.
 - 13:57 · Overseer · The top bar's second version, laid on the live site's own code: the website builds and all 18,802 unit tests pass. The same checker looks at it again.
