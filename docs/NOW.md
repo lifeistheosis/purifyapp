@@ -38,7 +38,7 @@ What waits on him stands on his page; the last column is the rest.
 | Theology | The listening list for 2.1's two chants, then the last old words in the prayers (session_01VuYTwcQLFEwmvtHx5A9iKU). Next: notes 44 and 22 | The letter to Souroti |
 | Commentaries | A chapter's end drawn again, then the Reading Room (session_01VuYTweHaF7vCKPNj37giaK) | |
 | Shop | The front page drawn again: no glow, one scale of spaces (session_01VuYTwZwHWCN8nUVkhzb5bB) | |
-| Posts | Two story cards changed at his word (session_01VuYTwZiHevxCS1kGRETTVg). Next: every picture again from the final build | |
+| Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
 | Admin | The leaderboard, drawn (session_01VuYTwcN5ZBQF9L4cu5EJE1). Next: the gift's email and why members leave | |
 | Suggestions | Three other designs of the website's front page (session_01VuYTwbUaxF5MyAQwHDcF7e). Next: notes 54, 21 and 32 | |
 | Company | Quiet; its chat holds private notes | |
