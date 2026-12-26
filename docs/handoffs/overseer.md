@@ -13,7 +13,7 @@ For the next Overseer chat. What is in flight is in `docs/NOW.md` and is not sai
 
 | By | What | Next step |
 |---|---|---|
-| Now | The rest of the website's front page (his note 64, December 26: "a 10/10 UI experience") | Drawn by Suggestions' chat, session_01VuYTwdPq1Hx5Rh66DXTVzg, as one design, with a private page he can scroll and tap. The Overseer has used every piece of it; its last mends come, then it goes on his page as `asks/front-page-rest`. At his yes `held.patch` goes in after the final build of December 29, since it touches the app's prayer rope, and needs a fresh checker |
+| Now | The rest of the website's front page (his note 64, December 26: "a 10/10 UI experience") | Drawn by Suggestions' chat, session_01VuYTwdPq1Hx5Rh66DXTVzg, as one design, with a private page he can scroll and tap. The Overseer has used every piece of it, and it stands on his page as `asks/front-page-rest` since 18:18 UTC. At his yes `held.patch` goes in after the final build of December 29 (`docs/plans/v2.1/december-29.md`, step 6), since it touches the app's prayer rope, and needs a fresh checker |
 | His words | One card on his page: the Paschal light, his Maybe of December 26 without words. Of the profile's other pieces the star and the lilies have his yes, and seven his no | No third round: the app keeps the ones it has until he shows a look he likes (`docs/plans/his-notes/all-in-2026-12-25.md`) |
 | Dec 27 | His priest: the nine fasts, then the study on the Papacy, then the Pope's page | He tells Theology's fasts chat, session_01VuYTwaTALkDZfRoD8cYXi7. It lands the fasts; the study waits for his yes typed to the Overseer too |
 | Dec 28 | The two prayers, and a recording for each chant | Typed in Theology's first chat, session_01VuYTwcQLFEwmvtHx5A9iKU |
