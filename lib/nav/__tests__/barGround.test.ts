@@ -62,8 +62,8 @@ const code = (f: string) =>
 
 /** The nearest a page's first word stands to the bar, in px: 129 pages of the live site on five windows, 2026-12-26. */
 const NEAREST_WORD = 9.5;
-/** The nearest the front page's title does, its first letter: 21 languages on two low windows, the same day. */
-const NEAREST_TITLE = 44.6;
+/** The nearest the front page's title does, its first letter: 21 languages on 15 low windows, the same day. */
+const NEAREST_TITLE = 44;
 /** And in Arabic a mark over its letters. */
 const NEAREST_MARK = 19.9;
 
@@ -332,11 +332,15 @@ describe("the hook, on a bar that stands in a page", () => {
 
   it("writes each number where the stylesheet reads it, and the blur itself, never by a variable", () => {
     const it = aBar();
+    // On its way the ground does not cover yet, and no page's blur is told to come.
+    it.scroll(4);
+    it.frames(90);
+    expect(it.wears()).toEqual(["0.100", "0.100", "0.500", undefined, false]);
     it.scroll(24);
     it.frames(1);
     const [fade, , cover, blur, covers] = it.wears();
-    expect(Number(fade)).toBeGreaterThan(0);
-    expect(Number(fade)).toBeLessThan(0.2);
+    expect(Number(fade)).toBeGreaterThan(0.1);
+    expect(Number(fade)).toBeLessThan(0.3);
     expect([cover, blur, covers]).toEqual(["1.000", "blur(4.00px)", true]);
     it.frames(90);
     expect(it.wears()).toEqual(["0.600", "0.600", "1.000", "blur(4.00px)", true]);
@@ -390,6 +394,8 @@ describe("the bar that wears it", () => {
   it("has its ground and its line as two layers behind the row, and turns on no class for a scroll", () => {
     expect(bar).toContain('data-bar-ground="" className="absolute inset-x-0 -bottom-px top-0 -z-10 bg-night/85"');
     expect(bar).toContain('data-bar-line="" className="absolute inset-x-0 -bottom-px -z-10 border-b border-white/8"');
+    // The line after the ground, or it lies under it.
+    expect(bar.indexOf("data-bar-line")).toBeGreaterThan(bar.indexOf("data-bar-ground"));
     expect(bar).toContain('className="sticky top-0 z-40 border-b border-transparent"');
     expect(bar).toContain("const barRef = useRef<HTMLElement>(null);");
     expect(bar).toContain("useBarGround(barRef, open);");

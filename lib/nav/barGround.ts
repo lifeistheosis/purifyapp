@@ -20,7 +20,7 @@
 
 /**
  * The page has gone this far when the front page's blur is whole, and the ground too, but for its breath, in px. The
- * title's first letter stands 44.6 under the bar where it is nearest (Russian, 1024 by 600), of 21 languages on two low
+ * title's first letter stands 44 under the bar where it is nearest (Georgian, 1024 by 600), of 21 languages on 15 low
  * windows. In Arabic a mark over the letters stands 20 under it, and comes while the blur is still growing.
  */
 export const FADE_OVER = 40;
