@@ -1,0 +1,36 @@
+# December 29: 2.1's final build
+
+Written by the Overseer on 2026-12-26 for whoever carries that day: a fresh Updates chat, its checker, Posts, and the Overseer of the day. How each step works: `docs/RELEASE.md` and `RELEASE.md` beside this. What is ready: `node scripts/herald.mjs`.
+
+## What waits on him, and what happens without it
+
+| By | His | Yes | No, or no answer |
+|---|---|---|---|
+| Dec 27 | The privacy page's new sentence, typed | It stays (`components/legal/PrivacyText.tsx`) | Updates takes the sentence out, and with it the account's memory of what was seen (`lib/library/seenSync.ts`). Each device then remembers for itself, as in 2.0 |
+| Dec 28 | The two prayers, typed in Theology's first chat | Their line goes into the words of the day | A no to the modern English changes "In every prayer" in the note, the email, the cards and both stores before the build |
+| Dec 28 | One recording for each chant | Theology lands the chants | 2.1 goes without them: `herald.mjs` says 0 of 2, his own minimum. He is told, and decides |
+| Dec 28 | His priest's word on the fasts, and his own, typed in the fasts' chat | Theology lands the patches of `theophany-fast/` that are right. The website needs them before January 2 and 3 | The patches stay out. The calendar says on January 5 and 6 what it says today |
+| Dec 29 | Keep Plus: the button, the pop-up, the letter, typed | The letter's switch (`KEEP_PLUS_EMAIL`) goes on with the website: it is sent on December 30 and 31 at 11:00 UTC | The switch stays off. Updates takes the button and the pop-up out before the website goes up: their design has no yes |
+
+**Settled:** both stores on January 1. The invitation is a small line of the news, at his yes of December 26, so Posts makes it small in the email and the stores' words too. The words, the email and the cards come before him last, on this day, with this build's own pictures.
+
+## The day, in order
+
+1. **Nothing more goes on the branch.** Updates says that its list is in, or names what waits. The other sections hold their patches.
+2. **The build is cut** from the branch by a fresh Updates chat: Android and iOS, one after the other. The export's ceiling is 85.0 MB.
+3. **A fresh checker runs the gate** on that commit, at max effort, and reads it line by line. Known before it starts:
+   - `scripts/export-walk.mjs`, section 59, looks for a German heading that 2.1 no longer has.
+   - `scripts/rtl-walk.mjs out` stops on the calendar's saint, whose name stands away from its picture in Arabic and Urdu, unless Updates mended it.
+   - "2.1 is here" must not reach the 1.9 and 2.0 apps before January 1 (held in `ca9fb41af`): prove it, since the website takes 2.1 first.
+   - On January 1 with everything due at once, one window at a time (`lib/ui/windowTurns.ts`): walked on the export, not only in the tests.
+   - `node scripts/apps-compat.mjs`: the website still serves every store build.
+4. **He walks it on his phone.** Posts takes the pictures again from this build and shows him the words, the email and the six cards.
+5. **The website goes up** at his typed "put it live", in the Overseer's chat. The way back is written first (`node scripts/release.mjs back`). No SQL goes with it.
+6. **He submits to both stores himself**, set to open on January 1.
+7. **The repository can go private** at his word: his yes is of December 24, in this order: the two downloads move to the website, then private, then Render, Supabase and an Android build are looked at.
+
+## After it
+
+- From December 30 the held patches are built, a section at a time: `docs/plans/his-notes/all-in-2026-12-25.md`.
+- **January 1:** it opens by itself. The email goes only at his typed yes that day. The free week ends that night.
+- **January 2, after 05:10 UTC:** the owner's report, to see that every account is back as it was before the week.

@@ -15,7 +15,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 | Dec 28 | Two chant recordings | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
 | Dec 29 | Yes or no: Keep Plus (a button, a pop-up, the letter that the free week ends) | His |
-| Dec 29 | The final build: the gate, his walk on a phone, his yes to the words, the email and the cards. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
+| Dec 29 | The final build, step by step: `docs/plans/v2.1/december-29.md`. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
 | Jan 1 | It opens by itself. The free week of Plus ends that night | |
 
 **Both stores** on January 1 (his word, December 26).
