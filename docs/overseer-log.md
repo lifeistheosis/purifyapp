@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 02:56 · Shop · The front page drawn again: no glow, and every space one of six. On his page with before and after. Looked at by the Overseer on a phone, on a computer and on four other pages of the shop: good. Hands over and ends (`docs/handoffs/shop.md`). Nineteen of the shop's words are still English in the 20 other languages, live today: Saint Additions has the list.
 - 02:51 · Admin · In the apps a gift of Plus never showed on Today, where they open, and the Cross on its box leaned the wrong way. One small patch mends both (`docs/plans/v2.1/gift-email/today.patch`), walked in the built Android app. The Overseer read it: it is a fix, so Updates puts it into 2.1. The gift's email is being drawn.
 - 02:48 · Ven, on his page · The word New in its better place: yes. First on the small line under the name, in plain white. Updates builds it into 2.1.
 - 02:49 · Commentaries · Hands over and ends: his four yeses are recorded, and the build from December 30 stands in seven steps (`docs/handoffs/commentaries.md`). The prayer rope's end was tried in a real export and matches the drawing. A line of the final gate's walk that failed by its own timing (section 72) is mended.
