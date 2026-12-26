@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 02:10 · A checker · The small website push: the code, the days and the apps pass. Two faults, both in the page that loads again in place of "We hit a wall": with no signal the reader loses the page, and where cookies are refused it can load up to five times. Back to Updates; then built and checked again. The verdict: `docs/plans/v2.1/push-2026-12-26/README.md`.
 - 02:06 · Updates · On the branch (1fa6553af): the tour with nothing darkened, its button beside "New", the invitation as one small line, and the top bar's name in the sans on every page. The word New is drawn again as the first of a row's small facts ("New · Feast April 25"), where it moves no name, and is on his page tonight.
 - 01:59 · Overseer · Admin's chat archived: its hand-over is read, and all its work is on the branch.
 - 01:58 · Ven · His page, of the red outline and the tour: "i like the new i just dont like how its placed and looks". The Overseer had read his first answer as no word at all, wrongly. Updates draws the word again, in a better place and look, and the rule in `.claude/rules/design.md` says so.
