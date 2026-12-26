@@ -698,13 +698,13 @@ index aed41a7d2..9ce69912d 100644
    "calendar.fast.brightWeek.rule": "Тиждень Воскресіння Христового, навіть у середу та п'ятницю.",
    "calendar.fast.trinityWeek.label": "Троїцький тиждень, посту немає",
 diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
-index 96c6df3eb..7c09f26de 100644
+index 05024b9c3..50f6293e6 100644
 --- a/lib/i18n/messages/ur.json
 +++ b/lib/i18n/messages/ur.json
 @@ -500,6 +500,12 @@
    "calendar.fast.none": "کوئی روزہ نہیں",
    "calendar.fast.twelveDays.label": "بلا روزہ",
-   "calendar.fast.twelveDays.rule": "کرسمس کے بارہ دن، تجلی کی شام تک۔",
+   "calendar.fast.twelveDays.rule": "کرسمس کے بارہ دن، ظہورِ خداوندی کی شام تک۔",
 +  "calendar.fast.theophanyEve.label": "سخت روزہ",
 +  "calendar.fast.theophanyEve.rule": "ظہورِ خداوندی سے ایک دن پہلے۔ گوشت، دودھ کی مصنوعات، مچھلی، مے اور تیل کے بغیر۔",
 +  "calendar.fast.theophanyEveWeekend.label": "روزہ، مے اور تیل",
