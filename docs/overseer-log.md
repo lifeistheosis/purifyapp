@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 05:27 · Overseer · Ven answered the website's front page (15), on his page at 05:24. Maybe: "this is perfect", with the line and the button lower, the church in the middle on a phone, and a moving mist that matches the picture. With Suggestions, before the profile's ten pieces.
+- 05:21 · Suggestions · The front page on one great picture, his church in the mist, is drawn on the website's own code and on his page (`89f1e54f6`, `docs/plans/v2.1/suggestions/notes/15-front-page/`). Held as a patch, for after December 29.
 - 05:19 · Overseer editor · The archive, 2.0 beside 2.1, is on his page since 05:15 at his typed yes in that chat (`55f6584f1`). On December 29 it is told the final build's commit.
 - 05:13 · Overseer · The ICXC bracelet, looked at on the live website: it opens on the Black one there too, with Silver as the kind chosen. On his page: the Black card, "Main type", "Save product". It is his by hand. The three faults with code went to Updates.
 - 05:12 · Overseer editor · The archive he asked for on his page (2.0 beside 2.1, under "Live now") is built, checked and shown to him; it waits for his yes in that chat (`docs/plans/underseers/archive/README.md`). On December 29 it is told the final build's commit, for its 2.1 pictures.
