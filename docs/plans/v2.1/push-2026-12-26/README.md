@@ -1,8 +1,8 @@
 # The small website push of December 26
 
-**Where it stands:** the first check found two faults of the reload. Updates mended both, and what goes live is `c61cebdff`, built again. The second check (the built website) passes. The reload's own last walk is under way. It goes live only at Ven's typed "put it live" in the Overseer's chat. The website alone: nothing of it reaches the phone apps of today, which carry their own list of the days.
+**Where it stands:** three parts, one commit, `f966a58a3` on `main` `c7999b53c`. The reload in place of "We hit a wall" was the fourth and is **left out**: both checkers say no to it (below). It is being built and tested again, and a checker looks at it once more on the built website. It goes live only at Ven's typed "put it live" in the Overseer's chat. The website alone: nothing of it reaches the phone apps of today, which carry their own list of the days.
 
-**Why before 2.1:** this Sunday, December 27, has its saints; and the 2.1 push changes every part of the site, so the mend for "We hit a wall" has to be there before it. In Sydney Sunday begins at 13:00 UTC on December 26, in New York at 05:00 UTC on December 27.
+**Why now:** this Sunday, December 27, has its saints. In Sydney Sunday begins at 13:00 UTC on December 26, in New York at 05:00 UTC on December 27.
 
 ## What is in it, on `main` at `c7999b53c`, in this order
 
@@ -10,10 +10,13 @@
 |---|---|---|---|
 | 1 | The seven names at the top of the admin's Traffic no longer run into each other on a phone | `../traffic-phone/tab-names.patch` | Admin |
 | 2 | David the King, Joseph the Betrothed and James the Brother of the Lord, on the Sunday after the Nativity. With it: the January heading's year for an Old calendar reader, the fast-free days' wrong date, and the Saints page's week, a day late east of Greenwich | `../../his-notes/30-for-main.patch` | Theology |
-| 3 | A reader whose page asks for a part of the site that is gone gets the page again, not "We hit a wall" | `../reader-errors/wall-for-main.patch`. How to walk it: that folder's README | Updates |
-| 4 | The Bible's English stands in the right order when Purify is in Arabic or Urdu | `../arabic-bible/for-main.patch`. How to look at it: that folder's README | Commentaries |
+| 3 | The Bible's English stands in the right order when Purify is in Arabic or Urdu | `../arabic-bible/for-main.patch`. How to look at it: that folder's README | Commentaries |
 
-## What the checker proves, on the four together
+**Left out, December 26, 03:00 UTC:** a reader whose page asks for a part of the site that is gone gets the page again, not "We hit a wall" (`../reader-errors/wall-for-main.patch`, Updates). Its four files are its own, so the other three stand without it. It is mended for 2.1.
+
+## What the checker proves
+
+Written for the four together; what is said of the reload no longer counts here.
 
 Each line gets a yes, a no, or "not checked" with the reason. It mends nothing.
 
@@ -52,36 +55,41 @@ By a fresh checker, 2026-12-26, on the four together (`7acf542e4`, on the Overse
 
 **Not checked by it:** Safari, Firefox, a real phone, the two apps running, pages behind a sign-in, the shop, and purifyapp.net itself.
 
-## The mend
+## The mend, and why the reload is left out
 
-`c61cebdff` stands on `c7999b53c` alone and holds the four. It differs from the first checked commit, `7acf542e4`, in two files: `lib/errors/staleReload.ts` and its test. With no signal nothing is loaded again and the wall stands as it does today; the clock is read once. By the Overseer, on it: the build, typecheck and lint pass, 18,204 unit tests pass (the one that fails is `androidOptimization.test.ts`, as before), the push guard's own checks pass in a rehearsal, and `apps-compat.mjs` says that it serves every store build.
+`c61cebdff` held the four, with the reload mended for both points above. The first checker walked it again: both hold (no signal, in Chromium, Firefox and Safari's engine; storage refused or full, 56 of 56 runs). Then the second checker found what the mend still misses, and it is worse:
+
+1. **The page is lost when the phone shows a signal and the website does not answer:** Wi-Fi with no internet behind it, a weak signal, or the site down for a moment. The reload swaps the chapter for the browser's own error page. Today's site shows the wall, and "Try again" gives the chapter back. The mend asks only `navigator.onLine`, which is true on any network.
+2. **In Community, half-written words can go without a word said:** a reply, a post begun and closed, the profile's own fields, when "Share as a picture" is tapped and its part does not come. After an update of the website, and on a weak signal from the first day. Today they go too, but the wall tells them so.
+
+**What 2.1 needs, with Updates:** ask the website first, and load the page again only if it answers; and words a reader wrote are kept, or the page stays. The 2.1 branch has both faults on the website. To see them, stop the server under an open page: the browser's own offline switch does not show it.
+
+**The cost of leaving it out:** a window that is open when 2.1's website goes up meets the wall once more, as at every push today, and "Try again" brings the page back.
 
 ## The second check: the built website, by touch
 
-By another fresh checker, 2026-12-26, on `7acf542e4` beside `c7999b53c`, both built. The mended commit differs in the reload alone, which the first checker walks again on `c61cebdff`.
+By another fresh checker, 2026-12-26, on `7acf542e4` beside `c7999b53c`, both built. The three parts are the same in `f966a58a3`.
 
 | Part | Verdict | What it rests on |
 |---|---|---|
 | The calendar | Yes | The three stand on December 27 alone; the Epistle, the Gospel, the fast and the other saints as on today's site in 480 views; the long heading whole in all 21 languages; Sydney, Athens, New York and Honolulu right in 180 openings |
 | The Saints page's coming week | Yes | Right in nine time zones. Today's site is a day late everywhere east of Greenwich |
 | The Bible in Arabic and Urdu | Yes | Measured from the words' own boxes in 540 views: none at fault, 132 on today's site. In English eight chapters are the same to the pixel |
-| "We hit a wall", with a signal | Yes, but for fault 1 | 23 taps after a new build took the old one's place: the wall never seen, one load each, and the next tap works |
-| The admin's Traffic | Yes, but for fault 2 | Every name whole and answering a tap at 360, 390, 412 and 768. On a computer all 43 views of the admin are the same |
+| "We hit a wall", with a signal | **No, on two points** | Above. Left out |
+| The admin's Traffic | Yes, but for one point | Every name whole and answering a tap at 360, 390, 412 and 768. On a computer all 43 views of the admin are the same |
 | What was not touched | Yes | The same to the pixel on an ordinary day, in English and Arabic, on a phone and a computer. No page error |
 
-**Its faults. None holds the push:**
+**What goes live with it, small, and mended in 2.1 (Updates):**
 
-1. **In Community, half-written words can go without a word said.** A reader has a window open from before an update, writes half a reply or changes their profile, and taps "Share as a picture" for the first time: the page loads again and the words are gone. Today they go too, but the wall tells them so. It is rare, and it can happen from the next update on. For 2.1, with Updates.
-2. **On a phone, Traffic opens with its lit name out of sight** when he comes to Screens or In use by the search, a link or a reload. Only he meets it. For 2.1, with Updates.
-3. After the reload the reader stands at the top of the page, as after the wall today.
-4. In Arabic and Urdu a chapter is 3 px wider than a phone's screen. The page clips it, so nobody sees it.
+1. **On a phone, Traffic opens with its lit name out of sight** when he comes to Screens or In use by the search, a link or a reload. Only he meets it.
+2. In Arabic and Urdu a chapter is 3 px wider than a phone's screen. The page clips it, so nobody sees it.
 
 **For him to know:** in the day's own list St. Stephen stands second on the 27th, under the three; on Today and in the month he leads.
 
 **Not checked by it:** Safari, Firefox, a real phone, the apps, purifyapp.net itself, the shop's front (its switch is not in a build made here), and anything that needs a real account.
 
-**There before, found on the way:** the line on the last days of the Nativity Fast says "Dec 20 to 24" to an Old calendar reader too (Theology); on a computer a dotted word opened from a verse's window opens its card behind the window, and a hold on a verse's last word, beside a red number, opens the next verse (Commentaries, with the reader).
+**There before, found on the way:** the line on the last days of the Nativity Fast says "Dec 20 to 24" to an Old calendar reader too (Theology); on a computer a dotted word opened from a verse's window opens its card behind the window, and a hold on a verse's last word, beside a red number, opens the next verse (Commentaries, with the reader). After one failed tap the same tap meets the wall each time, even with the signal back, until the reader loads the page by hand; and with cookies refused and a part gone for good, every tap loads the page again (both end with 2.1's reload, once it is right).
 
 ## After his yes
 
-One commit on `main` with the four in it, pushed once with `PURIFY_ALLOW_MAIN=1` before that command alone. Then, on purifyapp.net itself: the calendar on December 27, a chapter in Arabic, and the site's version. The way back is the commit before it, `c7999b53c`.
+One commit on `main` with the three in it, pushed once with `PURIFY_ALLOW_MAIN=1` before that command alone. Then, on purifyapp.net itself: the calendar on December 27, a chapter in Arabic, and the site's version. The way back is the commit before it, `c7999b53c`.

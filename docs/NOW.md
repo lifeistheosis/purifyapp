@@ -10,7 +10,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 
 | By | What | Whose |
 |---|---|---|
-| Dec 26 | One small website push: this Sunday's saints, the Bible's English in Arabic and Urdu, "We hit a wall", the names at the top of Traffic (`docs/plans/v2.1/push-2026-12-26/`) | A checker, then his "put it live" |
+| Dec 26 | One small website push: this Sunday's saints, the Bible's English in Arabic and Urdu, the names at the top of Traffic (`docs/plans/v2.1/push-2026-12-26/`) | A checker, then his "put it live" |
 | Dec 27 | His priest's answers on the fasts. One line of the privacy page | His |
 | Dec 28 | Two chant recordings | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
@@ -33,7 +33,7 @@ What waits on him stands on his page; the last column is the rest.
 | Section | Now | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves now and then: read this row before each report | The page's words on privacy |
-| Updates | The word New, the prayer rope's end, notes 5, 39 and 2 (session_01VuYTwdNKUwRgtxB7fHsaVR). Next: a fresh chat for the final build | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
+| Updates | The word New, the prayer rope's end, "We hit a wall", notes 5, 39, 2 (session_01VuYTwdNKUwRgtxB7fHsaVR). Next: a fresh chat for the final build | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
 | Saint Additions | The app's own words in every language, by Dec 28 (session_01VuYTwcU3jjCtP1gfKVUV4Y). Next: the ten saints' languages, for after 2.1 | His list of saints |
 | Theology | Waiting for his two prayers and two recordings: session_01VuYTwcQLFEwmvtHx5A9iKU. The fasts of January, then note 44: session_01VuYTwaTALkDZfRoD8cYXi7. Next: note 22 | The letter to Souroti |
 | Commentaries | Rests (`docs/handoffs/commentaries.md`). Next, December 30: a chapter's end, then the Reading Room | |
