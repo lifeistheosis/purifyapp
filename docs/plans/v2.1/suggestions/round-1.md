@@ -55,7 +55,7 @@ Purify has 321 saints in the last store build (`data/release/content-baseline.js
 | Vladimir of Kiev | Jul 15 | Baptizer of Rus; "Conversion of Kievan Rus" is a history story already | Mouravieff, A History of the Church of Russia, tr. Blackmore (1842) |
 | Olga of Kiev | Jul 11 | his grandmother, the same story | Mouravieff (1842) |
 
-Also open, his call: St John Kochurov (asked for by a reader, passed to the Updates chat today); Timothy of Polotsk (tag `7f4f1372`, waits on a Church source); the Kiev Caves Paterikon (tag `339ca22f`: no public-domain English known; the Church Slavonic and 19th-century Russian printings are public domain, if a reading in Russian is wanted).
+Also open, his call: St John Kochurov (asked for by a reader, passed to the Updates chat today); the rare saint of tag `7f4f1372` (waits on a Church source); the Kiev Caves Paterikon (tag `339ca22f`: no public-domain English known; the Church Slavonic and 19th-century Russian printings are public domain, if a reading in Russian is wanted).
 
 **Size:** medium. **Hard:** the icons' rights. **Risk:** some (an icon may wait on a letter; doctrine on Joachim and Anna to the clergy).
 
