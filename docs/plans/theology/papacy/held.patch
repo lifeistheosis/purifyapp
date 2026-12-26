@@ -1,5 +1,5 @@
 diff --git a/data/theology/papacy.json b/data/theology/papacy.json
-index ba5bd9f8..51ee8e95 100644
+index ba5bd9f8..29a0bd34 100644
 --- a/data/theology/papacy.json
 +++ b/data/theology/papacy.json
 @@ -1,262 +1,452 @@
@@ -74,7 +74,7 @@ index ba5bd9f8..51ee8e95 100644
      {
        "kind": "para",
 -      "text": "Canon 6 of the First Ecumenical Council (Nicaea, 325) regulates the jurisdiction of Rome, Alexandria, and Antioch within their own territorial provinces and explicitly recognises ancient customs of equal patriarchal jurisdiction. Canon 28 of Chalcedon (451) grants to the See of Constantinople equal privileges with the See of Old Rome, on the ground that both Sees received their primacy because of the imperial standing of their cities. Pope Leo refused this canon; the Council passed it without him. The Synod of Douzy (871) writes to Pope Hadrian II refusing to surrender to Rome the right of a local synod to try its own bishops, citing Nicaea: \"individual metropolitans ought to have jurisdiction over a single province, and no two provinces should be under the rule of one.\" The conciliar mind, repeatedly, is jurisdiction by province and patriarchate, never universal."
-+      "text": "Nicaea, in 325, upheld Alexandria's rights by the example of Rome's. Sardica, in 343, honouring St Peter, let a condemned bishop ask the Pope for a new trial. But the bishops of Africa asked the Pope not to judge their cases from beyond the sea. The Second and Fourth Councils set Constantinople next after Rome, and the Fourth said why Rome had its privileges: “because it was the royal city.” Its bishops wrote to Pope St Leo as to their head, and entreated his assent. He refused; the East kept the canon. In all these canons Rome is first, and in none does its bishop rule the others."
++      "text": "Nicaea, in 325, upheld Alexandria's rights by the example of Rome's. Sardica, in 343, honouring St Peter, let a condemned bishop ask the Pope for a new trial. But the bishops of Africa asked the Pope not to judge their cases from beyond the sea. The Second and Fourth Councils set Constantinople next after Rome, and the Fourth said why Rome had its privileges: “because it was the royal city.” Its bishops wrote to Pope St Leo as to their head, and entreated his assent. He refused; the East kept the canon. The canons put Rome first, and in none of them does its bishop rule the others."
 +    },
 +    {
 +      "kind": "heading",
@@ -85,7 +85,7 @@ index ba5bd9f8..51ee8e95 100644
      {
        "kind": "para",
 -      "text": "If the See of Rome were infallible by office, no occupant could fall. The historical record refuses the claim. Liberius signed an Arian-leaning creed under pressure; Jerome records it. Honorius I was condemned by name as a heretic by the Sixth Ecumenical Council (Constantinople III, 681), and the condemnation was repeated by his successors. Vigilius wavered on the condemnation of the Three Chapters until the Council of Constantinople II forced his hand. Each is a stone removed from the foundation of papal infallibility."
-+      "text": "On questions of faith the councils heard Rome, and then judged. In 553 Pope Vigilius stayed away from the Fifth Council and forbade it to judge the men and writings called the Three Chapters. It judged them, and six months later he agreed. In 681 the Sixth Council said that Peter had spoken through Pope St Agatho, and condemned an earlier Pope, Honorius, for a letter that upheld a heresy. Pope St Leo II confirmed it. Catholics answer that Honorius gave an opinion, and defined nothing. The Church sees one rule in both: a Pope is honoured for confessing Peter's faith, and answers to the Church when he does not."
++      "text": "On questions of faith the councils heard Rome, and then judged. In 553 Pope Vigilius stayed away from the Fifth Council and forbade it to judge the men and writings called the Three Chapters. It judged them, and six months later he agreed. In 681 the Sixth Council said that Peter had spoken through Pope St Agatho, and condemned an earlier Pope, Honorius, for a letter that upheld a heresy. Pope St Leo II confirmed it. Catholics answer that Honorius gave an opinion, and defined nothing. The Church sees one rule here: a Pope is honoured for confessing Peter's faith, and answers to the Church when he does not."
 +    },
 +    {
 +      "kind": "para",
