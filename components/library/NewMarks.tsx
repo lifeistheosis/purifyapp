@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { usePathname } from "next/navigation";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -13,8 +13,8 @@ import { createClient } from "@/lib/supabase/client";
  * The Herald's marks (build 102 note 5; redrawn for 2.1, his word of 2026-12-25: "more simplified, more clean ... one
  * time, one done"). Three, and no more: a red number on a door, a fine red outline on the thing itself, and, on its own
  * page, that it is new. All in the Church's red, the one red the app uses for what needs the eye; still, never a pulse.
- * The outline carries no word (his word of 2026-12-26: "outline got better but the new looks like it doesnt belong
- * there"). What clears them, and why they never come back: lib/library/newMarks.ts.
+ * The word New stands with the outline, quietly, among the thing's small facts. What clears them, and why they never come
+ * back: lib/library/newMarks.ts.
  */
 
 /**
@@ -77,7 +77,7 @@ function useLookedAt(ref: RefObject<HTMLElement | null>, href: string, live: boo
 
 /**
  * The outline round a new thing where it stands in its list. The card is the parent, which stands `relative`; nothing
- * in it moves. It stands alone: what it says is said to a screen reader by NewSaid. The update's tour wears the same
+ * in it moves. The word stands among the thing's small facts (NewFirst, NewUntilOpened). The update's tour wears the same
  * line (app/globals.css, .tour-ring).
  */
 export function NewGlow({ href, className }: { href: string; className?: string }) {
@@ -88,15 +88,55 @@ export function NewGlow({ href, className }: { href: string; className?: string 
   return <span ref={ref} aria-hidden data-new-edge="" className={cn("lib-new-edge pointer-events-none absolute inset-0 rounded-[inherit]", className)} />;
 }
 
-/** "New", at the head of a new thing's words in its list, for a reader who hears the screen. Never drawn. */
-export function NewSaid({ href }: { href: string }) {
+/**
+ * "New", in words, among the small facts a new thing already says of itself: in their own type and only whiter, so it
+ * moves no name and makes no row taller than its neighbours. His word of 2026-12-26: "i like the new i just dont like
+ * how its placed and looks" (it was a red pill over the name). A screen reader hears it here, once.
+ *
+ * On a small line it comes first: "New · Feast April 25". The line stays one line (.new-first, app/globals.css): a fact
+ * with no room after the word is not shown until the thing is opened, in the few languages and widths where that is so.
+ * `facts` are the line's parts, where it has more than one; `runsOn` is for a line that may take two, on a tile.
+ */
+export function NewFirst({ href, facts, runsOn = false, children }: { href: string; facts?: readonly ReactNode[]; runsOn?: boolean; children: ReactNode }) {
   const { t } = useTranslate();
-  if (!useNewMarks().isNew(href)) return null;
-  return (
-    <span data-new-mark="" className="sr-only">
+  if (!useNewMarks().isNew(href)) return <>{children}</>;
+  const word = (
+    <span data-new-mark="" className="font-semibold text-paper">
       {t("library.new")}
     </span>
   );
+  if (runsOn) {
+    return (
+      <>
+        {word} · {children}
+      </>
+    );
+  }
+  return (
+    <span className="new-first">
+      {word}
+      {(facts ?? [children]).filter(Boolean).map((fact, i) => (
+        <span key={i}> · {fact}</span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Where the small fact has a narrow place, "New" stands in it until the thing is opened: at the end of a one-line row
+ * (a prayer's length), under a cover, at the foot of a topic's card. Beside the fact there it took the name's room, and
+ * "Prayers after Communion" broke in two on a phone.
+ */
+export function NewUntilOpened({ href, className, children }: { href: string; className?: string; children?: ReactNode }) {
+  const { t } = useTranslate();
+  if (useNewMarks().isNew(href)) {
+    return (
+      <span data-new-mark="" className={cn(className, "font-semibold text-paper")}>
+        {t("library.new")}
+      </span>
+    );
+  }
+  return children ? <span className={className}>{children}</span> : null;
 }
 
 /**

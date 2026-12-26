@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NewGlow, NewSaid } from "@/components/library/NewMarks";
+import { NewGlow, NewUntilOpened } from "@/components/library/NewMarks";
 
 import { T } from "@/components/i18n/T";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
@@ -60,16 +60,13 @@ export default async function ApologeticsIndexPage() {
                   <Link href={`/apologetics/${answer.slug}`} data-answer-card={answer.slug} className="theology-tray press-card relative block min-h-11 rounded-[20px] p-3.5">
                     {/* New in the library, until it is opened (build 102 note 5). */}
                     <NewGlow href={`/apologetics/${answer.slug}`} />
-                    <NewSaid href={`/apologetics/${answer.slug}`} />
                     <div className="flex items-center gap-3">
                       <h3 lang="en" dir="ltr" className="min-w-0 flex-1 font-serif text-[17px] font-semibold leading-[1.3] text-paper rtl:text-right">
                         {answer.title}
                       </h3>
-                      {answer.estimatedMinutes ? (
-                        <span className={WAY_FACT}>
-                          <T k="bible.minRead" replacements={{ minutes: answer.estimatedMinutes }} />
-                        </span>
-                      ) : null}
+                      <NewUntilOpened href={`/apologetics/${answer.slug}`} className={WAY_FACT}>
+                        {answer.estimatedMinutes ? <T k="bible.minRead" replacements={{ minutes: answer.estimatedMinutes }} /> : null}
+                      </NewUntilOpened>
                       <ChevronRight size={16} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
                     </div>
                     {answer.subtitle ? (

@@ -256,7 +256,7 @@ describe("where the marks stand", () => {
     expect(room.indexOf("<CoverRow", room.indexOf("<FeaturedWork"))).toBe(row);
   });
 
-  it("outlines each new thing in its list until it is opened, and says New to a screen reader alone", () => {
+  it("outlines each new thing in its list until it is opened, and says New among its small facts", () => {
     for (const f of [
       "components/saints/SaintRow.tsx",
       "components/theology/StudyShelves.tsx",
@@ -272,14 +272,11 @@ describe("where the marks stand", () => {
     ]) {
       const src = read(f);
       expect(src, f).toMatch(/<NewGlow href=/);
-      expect(src, f).toMatch(/<NewSaid href=/);
-      expect(src, f).not.toMatch(/NewPill/);
+      // His word, 2026-12-26: "i like the new i just dont like how its placed and looks" (a red pill over the name).
+      // Where it stands and how it looks: wordNew.test.ts.
+      expect(src, f).toMatch(/<(?:NewFirst|NewUntilOpened)\s+href=/);
+      expect(src, f).not.toMatch(/NewPill|NewSaid/);
     }
-    // His word, 2026-12-26: "outline got better but the new looks like it doesnt belong there". The word is still in
-    // the row for a reader who hears it, and is drawn nowhere.
-    const marksOf = read("components/library/NewMarks.tsx");
-    expect(marksOf).toMatch(/<span data-new-mark="" className="sr-only">\s*\{t\("library\.new"\)\}\s*<\/span>/);
-    expect(marksOf).not.toMatch(/export function NewPill/);
     // The row headed "New in 2.1" has said the word for all of its covers.
     expect(read("components/reading/ReadingRoom.tsx")).toMatch(/<CoverRow id="new"[\s\S]{0,260}underNew/);
   });

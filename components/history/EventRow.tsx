@@ -25,7 +25,7 @@ import Link from "next/link";
 import type { MouseEvent } from "react";
 
 import { EventThumb } from "@/components/history/EventThumb";
-import { NewGlow, NewSaid } from "@/components/library/NewMarks";
+import { NewFirst, NewGlow } from "@/components/library/NewMarks";
 import { TimelineNode } from "@/components/ui/icons/TimelineNode";
 import { cn } from "@/lib/cn";
 import type { HistoryEventMeta } from "@/lib/history/events";
@@ -79,10 +79,19 @@ export function EventRow({
         ) : null}
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <NewSaid href={`/history/${event.slug}`} />
-            <p lang="en" dir="ltr" className="font-sans text-caption font-semibold text-paper/60 tabular-nums rtl:text-right">
-              {event.displayDate}
-              {event.region ? <span className="font-normal text-paper/50"> · {event.region}</span> : null}
+            <p className="font-sans text-caption font-semibold text-paper/60 tabular-nums">
+              <NewFirst
+                href={`/history/${event.slug}`}
+                facts={[
+                  <span key="when" lang="en" dir="ltr">{event.displayDate}</span>,
+                  event.region ? <span key="where" lang="en" dir="ltr" className="font-normal text-paper/50">{event.region}</span> : null,
+                ]}
+              >
+                <span lang="en" dir="ltr">
+                  {event.displayDate}
+                  {event.region ? <span className="font-normal text-paper/50"> · {event.region}</span> : null}
+                </span>
+              </NewFirst>
             </p>
             <h3 lang="en" dir="ltr" className="mt-1 text-lede leading-snug text-paper md:text-title-sm rtl:text-right">{event.title}</h3>
             <p lang="en" dir="ltr" className="mt-1 line-clamp-2 font-sans text-detail leading-[1.55] text-paper/65 rtl:text-right">{event.preview}</p>

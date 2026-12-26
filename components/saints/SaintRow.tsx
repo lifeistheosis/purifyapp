@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import { NewGlow, NewSaid } from "@/components/library/NewMarks";
+import { NewFirst, NewGlow, NewUntilOpened } from "@/components/library/NewMarks";
 import { T } from "@/components/i18n/T";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import type { Saint } from "@/lib/saints/saints";
@@ -29,16 +29,19 @@ export function SaintRow({ saint }: { saint: Saint }) {
       <NewGlow href={href} />
       <SaintIcon saint={saint} size="xs" />
       <span className="min-w-0 flex-1">
-        <NewSaid href={href} />
         <span lang="en" dir="ltr" className="block font-sans text-ui font-semibold leading-snug text-paper rtl:text-right">
           {saint.name}
         </span>
         {/* A saint with no feast day named (Theophilus of Antioch: none in a calendar we can read) has no line for one. */}
         {saint.feastDays.length ? (
           <span data-saint-feast="" className="mt-0.5 block font-sans text-caption text-paper/60">
-            <T k="saints.feastLabel" /> <FeastDays days={saint.feastDays.slice(0, 1)} brief />
+            <NewFirst href={href}>
+              <T k="saints.feastLabel" /> <FeastDays days={saint.feastDays.slice(0, 1)} brief />
+            </NewFirst>
           </span>
-        ) : null}
+        ) : (
+          <NewUntilOpened href={href} className="mt-0.5 block font-sans text-caption" />
+        )}
       </span>
       <ChevronRight size={16} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
     </Link>

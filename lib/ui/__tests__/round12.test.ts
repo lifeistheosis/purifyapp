@@ -83,9 +83,10 @@ describe("6. The prayer book as a plain list", () => {
 
   it("each prayer its name, and its minutes a quiet figure at the row's end, with no dotted leader", () => {
     const book = read("components/prayers/PrayerBookContents.tsx");
-    // Its name; that it is new is said to a screen reader alone (2.1).
-    expect(book.replace(/\s+/g, " ")).toContain('<span className="min-w-0 flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92"> <NewSaid href={href} /> <span className="block">{title}</span> </span>');
-    expect(book).toContain('<span data-book-length="" className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55">');
+    // Its name, and nothing over it.
+    expect(book).toContain('<span className="min-w-0 flex-1 font-serif text-[15.5px] font-semibold leading-[1.25] text-paper/92">{title}</span>');
+    // A new prayer says New there until it is opened (2.1).
+    expect(book.replace(/\s+/g, " ")).toContain('<NewUntilOpened href={href} className="shrink-0 font-sans text-[13px] tabular-nums text-paper/55"> {length ? <span data-book-length="">{length}</span> : null} </NewUntilOpened>');
     expect(book).not.toMatch(/book-leader|\bLeader\b/);
     expect(read("app/globals.css")).not.toContain(".book-leader");
   });

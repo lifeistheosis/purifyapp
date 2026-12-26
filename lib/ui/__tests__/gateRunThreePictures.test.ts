@@ -156,7 +156,7 @@ describe("a picture tile's line on Candlelight", () => {
   it("the rule reaches the line of a tile that is not lit, and no other", () => {
     // The tile says when it is lit, and the line is the tile's own child.
     expect(tiles).toContain("data-lit={lit || undefined}");
-    expect(tiles).toMatch(/<p data-carry-over="" className=\{cn\("tile-line relative mt-1 font-sans text-caption leading-\[1\.35\]", lit \? "text-paper" : "text-paper\/80"\)\}>\{sub\}<\/p>\s*\) : null\}\s*<\/Tag>/);
+    expect(tiles).toMatch(/<p data-carry-over="" className=\{cn\("tile-line relative mt-1 font-sans text-caption leading-\[1\.35\]", lit \? "text-paper" : "text-paper\/80"\)\}>\s*<NewFirst href=\{href\} runsOn>\s*\{sub\}\s*<\/NewFirst>\s*<\/p>\s*\) : \(\s*<NewUntilOpened href=\{href\} className="tile-line [^"]*" \/>\s*\)\}\s*<\/Tag>/);
     // A lit tile's line is the whole ink already.
     expect(CSS).not.toMatch(/html\[data-reading-mode="candlelight"\] \.tile-line\s*\{/);
   });

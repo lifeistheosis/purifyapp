@@ -144,7 +144,7 @@ import { FirstFocus, useOnboardedAgain } from "./FirstFocus";
 import { ButtonRow, LinkRow, PageNamed, Plate, Row, Section, Switch, Track } from "./LitPanel";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { PART_TITLE, SETTINGS_PARTS, partOfHash, settingsPartHref, type SettingsPart } from "@/lib/settings/parts";
-import { NewGlow, NewSaid } from "@/components/library/NewMarks";
+import { NewGlow, NewUntilOpened } from "@/components/library/NewMarks";
 import { ChurchRow } from "./ChurchRow";
 import { PatronRow } from "./PatronRow";
 import { StorageSection } from "./StorageSection";
@@ -707,8 +707,8 @@ function PartRows() {
               <NewGlow href={settingsPartHref(p)} className="inset-[3px] rounded-[15px]" />
               <span className="flex min-w-0 items-center gap-2.5 font-heading text-ui font-semibold leading-tight text-paper">
                 {t(PART_TITLE[p])}
-                <NewSaid href={settingsPartHref(p)} />
               </span>
+              <NewUntilOpened href={settingsPartHref(p)} className="ms-auto shrink-0 font-sans text-[13px]" />
               <ChevronRight size={15} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
             </Link>
           </li>

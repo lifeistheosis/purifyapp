@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { NewGlow, NewSaid } from "@/components/library/NewMarks";
+import { NewFirst, NewGlow, NewUntilOpened } from "@/components/library/NewMarks";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { Play } from "@/components/ui/icons/Play";
 import { cn } from "@/lib/cn";
@@ -243,7 +243,6 @@ export function PictureTile({
           not cut by the tile around it. */}
       <span aria-hidden data-carry-over="" className={cn("tile-shade absolute inset-0 rounded-[inherit]", crop?.deepShade && "tile-shade-deep")} />
       <NewGlow href={href} />
-      <NewSaid href={href} />
       {/* A long one-word name breaks at a hyphen rather than running out of
           the tile ("Walkthroughs" did on a 375 px phone, 1.8), as the
           calendar's cells do. */}
@@ -251,8 +250,14 @@ export function PictureTile({
         {label}
       </Heading>
       {sub ? (
-        <p data-carry-over="" className={cn("tile-line relative mt-1 font-sans text-caption leading-[1.35]", lit ? "text-paper" : "text-paper/80")}>{sub}</p>
-      ) : null}
+        <p data-carry-over="" className={cn("tile-line relative mt-1 font-sans text-caption leading-[1.35]", lit ? "text-paper" : "text-paper/80")}>
+          <NewFirst href={href} runsOn>
+            {sub}
+          </NewFirst>
+        </p>
+      ) : (
+        <NewUntilOpened href={href} className="tile-line relative mt-1 font-sans text-caption leading-[1.35]" />
+      )}
     </Tag>
   );
 }

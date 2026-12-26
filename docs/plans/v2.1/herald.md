@@ -15,21 +15,25 @@ my PC, whenever I download the app again, it re-pops up with the new areas. I wa
 And the same day: "also ensure the harold system is objective and systemized so it's not just random try and figure it out
 process". The process, for every update, is one page: `docs/HERALD.md`. This file is the record of 2.1.
 
-Built on the branch for 2.1. **Waiting on his yes:** the outline, the tour and its button (the next part), and one new sentence of the privacy page. One top bar on every page has his yes (2026-12-26).
+Built on the branch for 2.1. **Waiting on his yes:** one new sentence of the privacy page. His yes of 2026-12-26: one top bar on every page, the tour's button, the invitation made small, and the word New in its better place. Of the tour as it is drawn now he said nothing against it.
 
-The pictures: [the outline and the tour, before and after](herald/tour-again.webp), [the news page and its button, before and after](herald/news-button.webp). The round before: [the news](herald/again.webp), [the red outline and a step of the tour](herald/outline-tour.webp), [one top bar](herald/one-bar.webp). The first round: [the notes before and after](herald/before-after.webp), [the notes](herald/notes.webp), [the tour](herald/tour.webp), [the marks](herald/marks.webp), [one look, two devices](herald/one-time.webp).
+The pictures: [the word New, before and after](herald/word-new.webp), [the outline and the tour, before and after](herald/tour-again.webp), [the news page and its button, before and after](herald/news-button.webp). The round before: [the news](herald/again.webp), [the red outline and a step of the tour](herald/outline-tour.webp), [one top bar](herald/one-bar.webp). The first round: [the notes before and after](herald/before-after.webp), [the notes](herald/notes.webp), [the tour](herald/tour.webp), [the marks](herald/marks.webp), [one look, two devices](herald/one-time.webp).
 
 ## Each choice, and why: the outline, the tour and its button
 
-His answers of 2026-12-26, a maybe to each. On the outline and the tour: "outline got better but the new looks like it doesnt belong there and i dont like the shadow system on the right. how about a different approach and usually that highlighting system like that with the shadows is low quality." On the news: "take the tour button could look better and fit better with a new design". On the story cards: "come with me on sunday. is honestly not that important as a major highlight." One design, with no other versions of it.
+His answers of 2026-12-26, a maybe to each. On the outline and the tour: "outline got better but the new looks like it doesnt belong there and i dont like the shadow system on the right. how about a different approach and usually that highlighting system like that with the shadows is low quality." On the news: "take the tour button could look better and fit better with a new design". On the story cards: "come with me on sunday. is honestly not that important as a major highlight." One design, with no other versions of it. Then, of the outline with the word taken away: "i like the new i just dont like how its placed and looks."
 
 | The choice | Why | What it does for the reader |
 |---|---|---|
-| The red outline stands alone; the word New on it is gone | It was a second red mark on one thing, and it made each new row taller than the rows beside it | The list keeps its shape, and one sign is enough. A screen reader still says New |
+| The word New stands first on the small line under the name: "New · Feast April 25" | It was a red pill over the name: a second red mark, which pushed the name down and made each new row taller than the rows beside it. Among the small facts it is one of them | Every name stays where it was and the list keeps its shape. The red line catches the eye, and the word says why |
+| It is plain, white and semi-bold, in the small line's own type | A filled badge shouts, and another size of letter on a row is one too many | It reads as a word, not as a sticker |
+| On a one-line row, under a cover and at the foot of a card, New stands in the small fact's place until the thing is opened | Beside "~8 min" it took the name's room, and "Prayers after Communion" broke in two on a phone | It is found where the eye already goes, and the minutes come back once the prayer is opened |
+| The small line stays one line: a fact with no room after New is not shown until the thing is opened | In Georgian, and on the narrowest phones, the line broke and the row grew | No row is taller for being new |
 | The tour leaves each page as it is. What is new wears that same red outline | The dark screen hid the page it was showing | They see the real page, and learn the one sign that means new everywhere in Purify |
 | The outline comes once the page is still, and fades where it stands | A frame that sweeps over a page pulls the eye to itself | Calm, and nothing to follow |
 | A page moves only when the new thing is not wholly on the screen | A page that slides for no reason feels loose | Each page opens as it will on any other day |
 | One bar in the tabs' place and in their form: Skip, "1 of 3", Back, Next. Done, on the last | The tour needs a way on, and the app already has a place for one | The thumb is there already, and nothing is covered |
+| The bar's buttons give way at their sides, only as far as their words need | In German, Greek, Georgian and Indonesian its words are wider than the bar on a phone 360 wide, and in twelve languages at 320: "Weiter" ran over the edge | It fits in all 21 languages, and stays as he saw it wherever it already did |
 | The bar does not describe the thing | The thing says its own name and line inside the outline, and a thing is said once on a screen | Less to read. A screen reader hears both |
 | A tap on the page changes nothing, and the bar answers with a small rise | "when on the guided update showcase make it lock click anywhere else other than the buttons" (his word, 2026-11-29) | A reader who taps the page sees where the way on is |
 | One page fades into the next as everywhere in the app, and the bar stands still | A black screen came between two pages | The tour feels like the app, because it is |
@@ -41,7 +45,7 @@ His answers of 2026-12-26, a maybe to each. On the outline and the tour: "outlin
 
 Better holds ten lines, so "The Fall of Constantinople, step by step, is in the app." made room: a reader comes upon it in History, and the full notes tell of both. A no on the invitation puts it back by undoing one commit, "The invitation is a small line of 2.1's news".
 
-Tried and not taken: the button as a plain text link (it read as "See all", which opens a list), and as a card in the bar's form (it weighed more than the news).
+Tried and not taken: New at the far end of a saint's row, before the arrow (it took the name's room, and Mark's and Luke's names broke in two); the outline with no word at all (his answer above). The button as a plain text link (it read as "See all", which opens a list), and as a card in the bar's form (it weighed more than the news).
 
 By eye: every screen is the app's own, and none of it is drawn. No sample words: the names and lines are the update's own, and two keys of the closing page left all 21 languages. Plus is not named. No icon was added; the lamp left the button. The two new history stories wear a soft picture in these screens because the website has their photographs only once it takes 2.1.
 
@@ -130,8 +134,8 @@ export the same questions.
 - **Better and Fixed: one short line each,** no bullets, nothing to unfold. Everything that is there is on the page.
 - On a computer the four stand two by two.
 
-**The outline** is one fine red line, and nothing else. Its red glow went, and then the word New: a line is enough, and the
-picture inside it is the thing to look at. **The number** is as it was. The extra "30 new" lines on Reading, Chants and Theology went, since
+**The outline** is one fine red line. Its red glow went, and so did the red pill that said New: the word stands among the
+thing's small facts now (the table above). **The number** is as it was. The extra "30 new" lines on Reading, Chants and Theology went, since
 the door and the outlines had said it. **The bell's card** is unchanged: it already carries the same picture and line.
 
 Also outlined now, from the note's own rows: the prayer rope on Prayers, and Prayers and The calendar in Settings.

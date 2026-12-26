@@ -35,12 +35,16 @@ out process" (2026-12-25).
 
 ## Where each thing is told
 
-| | Notes | Red outline | Number on its door | Tour | Bell | Posts, stores, letter |
+| | Notes | Red outline, and the word New | Number on its door | Tour | Bell | Posts, stores, letter |
 |---|---|---|---|---|---|---|
 | **New** | a row that opens it | yes | when a door leads to it | a stop, five at most | the version's card, once | a point each |
 | **In the library** | a row | yes | yes, a prayer's on its shut chapter | no | the same card | one point, counted |
 | **Better** | a line | no | no | no | no | where there is room |
 | **Fixed** | a line | no | no | no | no | no |
+
+The outline is one thin red line round the whole row or card, and New stands quietly with it: first on the thing's small line,
+or in the small fact's place where there is one line alone. Never a badge over the name. A new kind of list wears them by
+`NewGlow`, and `NewFirst` or `NewUntilOpened` (`components/library/NewMarks.tsx`).
 
 A mark goes for good once it is seen, on every device of the account ("one time, one done",
 `docs/plans/v2.1/herald.md`). The next update starts afresh.

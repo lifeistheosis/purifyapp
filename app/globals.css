@@ -16392,6 +16392,21 @@ body[data-sheet-up] .journal-add {
 .lib-new-edge {
   box-shadow: inset 0 0 0 1.5px var(--color-crimson);
 }
+/* A new thing's small line, "New" first (NewFirst). It is one line, always: a fact with no room after the word falls to
+   a line below it, which is not shown, so no row is taller for being new. The two points above and below are for the
+   marks that Nepali and Georgian set over and under their letters. */
+.new-first {
+  display: flex;
+  flex-wrap: wrap;
+  max-height: calc(1.5em + 4px);
+  max-height: calc(1lh + 4px);
+  margin-block: -2px;
+  padding-block: 2px;
+  overflow: hidden;
+}
+.new-first > * {
+  white-space: pre;
+}
 
 /* New things in a list whose rows stand edge to edge: the study trays of Doctrine,
    Foundations, Heresies and Apologetics (build 106 note 2, his word of 2026-12-05 on
