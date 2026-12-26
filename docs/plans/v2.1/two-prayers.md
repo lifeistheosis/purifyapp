@@ -21,12 +21,14 @@ Every page was read as a picture beside the scan's own text, since the scan misr
 |---|---|
 | The place kept for it, `/prayers/thanksgiving`, named "Prayers after Communion" | It answers "Prayers before Communion" beside it, and a reader looks for it by that name |
 | All of the printed prayers, in the book's order | Nothing is picked by us, so nothing is missing |
-| The book's own headings; a prayer's first words where it has none, or only "Another Prayer" | A name of ours would be a claim. "The Trisagion", "The Lord's Prayer" and "Troparion and Kontakion" are the app's own names for what they are |
+| The book's own headings; a prayer's first words where it has none, or only "Another Prayer" (for "Memory eternal", its last) | A name of ours would be a claim. "The Trisagion", "The Lord's Prayer" and "Troparion and Kontakion" are the app's own names for what they are |
 | St. Basil's hymns stand after St. John's, under the book's own line, "But if the Liturgy of St. Basil the Great hath been used" | The book prints both. The reader says the one that was served |
 | No tone is named | The book gives St. John's hymn Tone V, the Orthodox Church in America Tone 8. A page says only what is sure |
-| "For thine is the kingdom" is kept, and a line above it says the priest says it | The book gives those words to the priest (on pages 559 and 568, and wherever it says who speaks, the bishop twice). Prayer books for the laity differ: some print the words, some leave them out |
-| `/prayers/departed`: the Trisagion for the departed, in the book's order | It is what he said yes to, and those two pages print it whole |
-| The litany, the exclamations and the blessing are left out | They are the deacon's and the priest's |
+| "For thine is the kingdom" is kept, and a line above it says the priest says it | The book gives those words to the priest: on pages 559 and 568, and wherever it names who says them after the Lord's Prayer, but once, a bishop's (page 325). Prayer books for the laity differ: some print the words, some leave them out |
+| `/prayers/departed`: the Trisagion for the departed, in the book's order | It is what he said yes to. Those two pages give its order, and send the reader to 559 and 565 for the words they shorten |
+| "O God of spirits" goes on to its closing words and the Amen ("For thou art the Resurrection, and the Life ...") | The book prints them after it wherever the prayer stands whole. The Orthodox Church in America gives its faithful the same prayer with them (oca.org/orthodoxy/prayers/for-the-departed). An older guide to reading without a priest leaves out every prayer that is the priest's, so it is one for a priest to settle (item 42) |
+| The litany, the short calls of the deacon and the priest, and the blessing are left out, with the "Bless." that asks for it | They need a deacon and a priest. Of what those two say, three things stay: "For thine is the kingdom", "O God of spirits" and "Give rest eternal" |
+| The day's own hymn, which page 126 calls for before the last "Lord, have mercy", is not there | The app has no hymn for each day |
 | The names a reader keeps for their departed stand where the book prints "NN." | The app does it already with this same prayer, in the morning and evening prayers. A reader who keeps no names sees "NN.", and a line that says what it means |
 | The icon over it is the Anastasis | Christ raising Adam and Eve from their tombs. Over the prayers after Communion stands Christ, as over those before it |
 
@@ -35,6 +37,12 @@ Every page was read as a picture beside the scan's own text, since the scan misr
 **Languages:** each prayer's name and its line in the catalogs, in all 21. The words of the prayers are the book's English, as with every prayer here.
 
 **Modern English:** drafted for both by the method he approved on 2026-12-12 (`docs/editorial/modern-english/README.md`), since 2.1's note says "In every prayer". A draft until he says yes in Theology's chat: his yes of that day covered the prayers there were then. The printed words stay everyone's until a reader picks Modern.
+
+## Checked by a second reader (2026-12-25)
+
+**The words,** read from the pictures of the pages by one who had not copied them, before opening the app's files: no word, letter, capital or mark is different, in either prayer. After it the closing words of "O God of spirits" came in and "Bless." went out, and the same reader read those too: right, to the mark. What stands otherwise than on the page is by choice: "O all-holy Trinity" opens a paragraph of its own in the prayers for the departed, as page 125 has it in the others; an "Amen." the choir answers runs on from the priest's words; and of the line over St. Basil's hymns the app shows the first half, ended with a colon, since no tone is named.
+
+**The modern English and the 21 languages,** by another. Five phrases changed: "O you, the same Lord, give rest", so that it asks and does not state; "accept their prayers"; "dread" for "terrible", twice; "that does not put to shame"; "From heaven you have received ... you teach". The same reader read them again when they were in: right. The Bulgarian, Nepali and Portuguese lines were put right. And one slip of the first prayer before Communion, in the modern English alone: "you who love mankind has said" is "have said".
 
 ## To a priest
 

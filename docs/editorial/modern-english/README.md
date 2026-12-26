@@ -51,7 +51,10 @@ general." The plan: `docs/plans/v2.1/modern-english-prayers.md`.
   printing and stays), and the Hours' Psalms and the Bible's Psalms they came from read as Brenton printed them
   (16:3, 54:9, 83:2, 84:1 to 3, 85:4, 6 and 8, 100:3 and 5, with their word tags). The modern text did not change.
 - Since 2026-12-25, drafted for his yes: the prayers after Communion and the prayers for the departed
-  (`docs/plans/v2.1/two-prayers.md`), 18 prayers more in 2 files. If he says no, the two files come out of
+  (`docs/plans/v2.1/two-prayers.md`), 18 prayers more in 2 files, read the same day by a second reader. In them "terrible" (the Mysteries, the second
+  Coming) is "dread", Hapgood's own word for both elsewhere; "your terrible and holy angels", in the third prayer before
+  Communion, stands as he approved it. The first of those prayers lost a slip: "you who love mankind has said" is "have
+  said". If he says no, the two files come out of
   `changes.json`, `lib/prayers/modern.ts` and `data/prayers/modern/rules/`, and 2.1's note no longer says "In every
   prayer".
 - No priest reviews Purify at present (the standing note, `docs/editorial-standards.md`, Clergy / theological review,

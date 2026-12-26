@@ -152,13 +152,13 @@ export function departedPrayer(names: readonly string[]): string[] {
 
 /**
  * A prayer of the prayer book that prints "NN." for the departed (`names`,
- * lib/prayers/types.ts), with the reader's own names there and without the
+ * lib/prayers/types.ts), with the reader's own names at each and without the
  * line that says what NN. stands for. As printed when they keep none.
  */
 export function withDepartedNames(prayer: Prayer, names: readonly string[]): Prayer {
   const named = said(names);
   if (prayer.names !== "departed" || !prayer.text || !named) return prayer;
-  return { ...prayer, instruction: undefined, text: prayer.text.replace("NN.", () => named) };
+  return { ...prayer, instruction: undefined, text: prayer.text.replaceAll("NN.", () => named) };
 }
 
 /**

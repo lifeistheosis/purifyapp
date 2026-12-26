@@ -139,24 +139,29 @@ describe("the prayers for the departed", () => {
     expect(page(568)).toMatch(/^O Holy God, Holy Mighty, Holy Immortal One, have mercy upon us\. \{Thrice\.\) Glory\.\.\. O all-holy Trinity,.* Our Father,\.\.\. \{See page 559\.\)/);
   });
 
-  it("are pages 568 and 569 in their order, without the litany, the priest's exclamations and his blessing", () => {
+  it("are pages 568 and 569 in their order, without the litany, the deacon's and the priest's short calls, and his blessing", () => {
     const left = follow(page(568), [forThine, ...of("souls-of-the-righteous", "more-honourable")]);
     expect(left).toEqual([
       expect.stringMatching(/\{See page 559\.\)$/),
       expect.stringMatching(/^The Litany\. Have mercy upon us, O God, .* O most holy Birth-giver of God, save us\.$/),
       "Glory to thee, O Christ-God, our hope; glory to thee.",
-      // A smudge at the foot of the page.
-      '2 "^',
+      // The call for the blessing, left out with it, and a smudge at the foot of the page.
+      'Bless. 2 "^',
     ]);
     expect(follow(page(569), of("memory-eternal"))).toEqual([
       expect.stringMatching(/^The Priest bestoiveth the Benediction\. May he who hath power over both the living and the dead, .* he is good and loveth mankind\.$/),
     ]);
   });
 
-  it("carry the prayer the litany calls for, as page 565 prints it", () => {
-    const [before] = follow(page(565), of("god-of-spirits"));
+  it("carry the prayer the litany calls for whole, with its closing words and the Amen, as page 565 prints it", () => {
+    const [before, between, after] = follow(page(565), of("god-of-spirits"));
     expect(before).toBe("And when the Litany is finished the Priest, bowing his head, readeth, secretly, the Prayer:");
+    expect(between).toBe("Exclamation.");
+    expect(after).toMatch(/^Alleluia, in the Eighth Tone\./);
+    expect(of("god-of-spirits").at(-1)).toMatch(/^For thou art the Resurrection, .* and unto ages of ages\. Amen\.$/);
+    // Page 568 sends the reader there for both.
     expect(page(568)).toContain("(Seepage 565.)");
+    expect(page(568)).toMatch(/For thou art the Resurrection, and the .* Life,\.\.\. \{See p\. 565\.\)/);
   });
 
   it("stand under Christ raising Adam and Eve from their tombs", () => {
@@ -195,25 +200,27 @@ describe("the names a reader keeps for their departed", () => {
   const takes = departed.prayers.filter((p) => p.names === "departed");
 
   it("stand where the book prints NN., and nowhere else", () => {
-    expect(takes.map((p) => p.id)).toEqual(["god-of-spirits", "memory-eternal"]);
+    // "O God of spirits" says them twice, in the prayer and in its closing words.
+    expect(takes.map((p) => [p.id, p.text!.split("NN.").length - 1])).toEqual([["god-of-spirits", 2], ["memory-eternal", 1]]);
     for (const rule of Object.values(RULE_FILES)) {
-      for (const p of rule.prayers) expect((p.text ?? "").split("NN.").length - 1, `${rule.id}/${p.id}`).toBe(p.names === "departed" ? 1 : 0);
+      for (const p of rule.prayers) expect((p.text ?? "").includes("NN."), `${rule.id}/${p.id}`).toBe(p.names === "departed");
     }
   });
 
   it("are set in as written, and the line that says what NN. means goes with it", () => {
     const [god, memory] = takes.map((p) => withDepartedNames(p, ["Eleni", " Georgios ", ""]));
     expect(god.text).toContain("give rest to the souls of thy departed servants, Eleni, Georgios, in a place of brightness,");
+    expect(god.text).toContain("the Repose of thy departed servants, Eleni, Georgios, O Christ our God,");
     expect(memory.text).toContain("to the souls of thy servants, Eleni, Georgios, departed this life;");
     for (const p of [god, memory]) expect(p.instruction, p.id).toBeUndefined();
     // Nothing else of the prayer moves.
-    takes.forEach((p, i) => expect([god, memory][i].text!.replace("Eleni, Georgios", "NN.")).toBe(p.text));
+    takes.forEach((p, i) => expect([god, memory][i].text!.replaceAll("Eleni, Georgios", "NN.")).toBe(p.text));
     expect(withDepartedNames(takes[0], ["$& {name}"]).text).toContain("servants, $& {name}, in a place");
   });
 
   it("leave the prayer as printed, with that line, when none are kept, and never touch another prayer", () => {
     for (const p of takes) {
-      expect(p.instruction, p.id).toBe("NN. stands for the names of those you pray for.");
+      expect(p.instruction, p.id).toBe("NN. stands for the names of the departed you pray for.");
       for (const none of [[], ["  "]]) expect(withDepartedNames(p, none), p.id).toBe(p);
     }
     const other: Prayer = { id: "x", title: "x", text: "NN.", instruction: "x" };
