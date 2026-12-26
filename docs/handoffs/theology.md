@@ -16,7 +16,7 @@ Two chats of Theology wait on him: the two prayers and the two chants (session_0
 ## Open, and whose
 
 - **The fasts: his priest's answers on Sunday, December 27, and his own yes, typed in the fasts' chat, by December 28** (`asks/priest-fasts`). How they land: the folder's `README.md`, "How it lands". The apps need them in the build of December 29, the website before January 2 (question 3) and before Sunday, January 3 (the other two), when the Sunday letter prints both days. The other six questions change nothing until his priest speaks.
-- **Note 44: a yes or a no on his page** (`asks/day-pages`). It is a design, so a tap is enough. Built after December 29, once the priest has answered.
+- **Note 44: his yes, on his page, 04:43 UTC on December 26.** Built after December 29, once the priest has answered.
 - **The two prayers: his yes, typed in Theology's first chat, by December 28** (`asks/two-prayers`). A no to the modern English goes to the Overseer at once: 2.1's line "In every prayer" must change before the final build. What comes out then: `docs/editorial/modern-english/README.md`, the bullets of December 25 and 26.
 - **The two chants: one recording of each, by December 28** (`asks/chants`; his taps are kept by the listening page, in its collection `answers`). Then a short letter to each owner, for him to send; his recordings; and the chants, by `docs/plans/v2.1/chants-pre-lent/README.md` and `docs/chants/ADDING-A-CHANT.md`.
 - **Note 30 on the website:** the Overseer's push, at his "put it live" (`docs/plans/his-notes/30-for-main.patch`).

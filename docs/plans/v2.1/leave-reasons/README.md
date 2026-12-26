@@ -1,6 +1,6 @@
 # Why members leave, counted: the drawing
 
-Drawn on 2026-12-26 for Edgar's yes. Note 8 of `../../his-notes.md`: the email that asks a leaving member why is live, and its answers are not counted. Asked whether they should be, he said yes (2026-12-25).
+**His yes to the drawing: 04:43 UTC on December 26, 2026, on his page.** The SQL of its one table still waits for his typed yes in the Overseer's chat. Note 8 of `../../his-notes.md`: the email that asks a leaving member why is live, and its answers are not counted. Asked whether they should be, he said yes (2026-12-25).
 
 **Nothing is built.** The drawing is a patch in this folder, and the SQL of its one table stands beside it. Both land at his yes, after 2.1's final build is cut on December 29.
 
