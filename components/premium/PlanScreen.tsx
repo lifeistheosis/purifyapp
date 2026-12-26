@@ -50,15 +50,17 @@ function fmtDate(iso: string): string {
   });
 }
 
+/** Plus that was given, by us with thanks or as a gift: the day here is the day it ends, never one it renews on. */
+const wasGiven = (plan: ClientPlan): boolean => plan.source === "comp" || plan.source === "gift";
+
 function billing(plan: ClientPlan, t: (key: string, replacements?: Record<string, string | number>) => string): { label: string; value: string } {
   const until = plan.tier === "pro" ? plan.proUntil : plan.plusUntil;
-  const comp = plan.source === "comp";
   if (plan.supporter && !until) return { label: t("yourPlan.access"), value: t("yourPlan.lifetime") };
   if (!until) return { label: t("yourPlan.renews"), value: t("yourPlan.notRecorded") };
   const farFuture = new Date(until).getFullYear() >= 2090;
-  if (comp) {
+  if (wasGiven(plan)) {
     return {
-      label: t("yourPlan.source.comp"),
+      label: sourceLabel(plan.source, t),
       value: farFuture ? t("yourPlan.noExpiry") : t("yourPlan.until", { date: fmtDate(until) }),
     };
   }
@@ -209,9 +211,9 @@ export function PlanView({ plan }: { plan: ClientPlan }) {
       <div className="relative mx-auto w-full max-w-[680px] px-5 md:px-8">
         {/* Status */}
         {/* Given Plus says so once, over its end: "Complimentary" stood in two tiles, and out of one of them on a phone. */}
-        <div className={cn("reveal-rise mt-5 grid gap-2", plan.source === "comp" ? "grid-cols-2" : "grid-cols-3")} style={delay(1)}>
+        <div className={cn("reveal-rise mt-5 grid gap-2", wasGiven(plan) ? "grid-cols-2" : "grid-cols-3")} style={delay(1)}>
           <StatTile label={t("ui.plan")} value={isPro ? "Pro" : "Plus"} />
-          {plan.source === "comp" ? null : <StatTile label={t("ui.accessVia")} value={source} />}
+          {wasGiven(plan) ? null : <StatTile label={t("ui.accessVia")} value={source} />}
           <StatTile label={bill.label} value={bill.value} />
         </div>
 
@@ -226,7 +228,8 @@ export function PlanView({ plan }: { plan: ClientPlan }) {
           <Link href="/prayers/today" className={PREMIUM_CTA}>
             {t("ui.backToReading")}
           </Link>
-          {/* Given Plus with an end can be kept (his word, 2026-12-25); anything billed is managed. */}
+          {/* Given Plus with an end can be kept (his word, 2026-12-25); anything billed is managed. A gift keeps the way to
+              manage: a member who pays reads "gift" here too, from the day they open one to their next renewal. */}
           {givenPlusEnds(plan) ? (
             <Link href="/pricing" className={PREMIUM_GHOST}>
               {t("plus.screen.keepIt")}
