@@ -44,6 +44,19 @@ Every page was read as a picture beside the scan's own text, since the scan misr
 
 **The modern English and the 21 languages,** by another. Five phrases changed: "O you, the same Lord, give rest", so that it asks and does not state; "accept their prayers"; "dread" for "terrible", twice; "that does not put to shame"; "From heaven you have received ... you teach". The same reader read them again when they were in: right. The Bulgarian, Nepali and Portuguese lines were put right. And one slip of the first prayer before Communion, in the modern English alone: "you who love mankind has said" is "have said".
 
+## Checked in the builds (2026-12-26)
+
+- **The code:** typecheck, lint and the whole unit suite (18,592 tests). `node scripts/herald.mjs` counts both.
+- **The app export,** made the way the gate makes it and opened as the app, by touch: every word on the screen is the file's, at 360, 390, 800, 1032 and 1280 wide, printed and modern, with a reader's names and without; nothing runs off the screen. Both prayed to the end; Save, Sources and About work. Both are found by the search in English, Greek, Russian, Arabic and Spanish.
+- **The layout check** (`scripts/mock-check.mjs`) on both pages at 390, 800 and 1032, in English and Arabic, on every palette and look. The house's own walk of the prayer book (`scripts/export-walk.mjs`, section 48): all 85 lines.
+- **The website's build** passes on the branch's commit.
+
+Not checked: a real phone.
+
+## Shown to him (2026-12-26)
+
+`two-prayers.jpg`, on his page: both pages as they open, then "O God of spirits" as printed and in modern English, each changed word lit. The light is the picture's alone; the app has none. George, Anna and Michael are made-up names.
+
 ## To a priest
 
 `docs/editorial-standards.md`, "Clergy / theological review", item 42.
