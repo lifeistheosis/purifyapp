@@ -6,7 +6,10 @@
 # to scroll down on the prayer rope section"), its movement, and the whole of the unit tests in four parts.
 # Gate 2.1-3's chain (docs/handoffs/gate-2.1-3-walks/chain.sh), run whole on GitHub Actions, one step a job
 # (.github/workflows/gate-walks.yml, his "A" of 2026-12-19: the chat's machine stops when it idles), every walk with
-# no network as there. New here: the export walk in four jobs by its sections (83 sections; one job held to 75 minutes
+# no network as there. For the final build (2026-12-26): the last of the app's walk runs to its end, whatever its number
+# (section 84 stood past the 83 written here and would not have been walked), and three walks more, each on the export:
+# what is new and how it is told (herald), the gift of Plus (gift), and the sides of Arabic and Urdu (rtl).
+# New here: the export walk in four jobs by its sections (83 sections; one job held to 75 minutes
 # could not be sure of them all), and its browser named only where the chat's machine has one.
 # The variables keep Gate 2.1-3's names (GATE213_*), which the workflow sets.
 set -u
@@ -40,7 +43,7 @@ if [ ! -f "$D/screens-1.txt" ]; then
     });' >> "$S/chain.txt"
 fi
 N=$(ls $D/screens-*.txt | wc -l)
-STEPS="selftest exportwalk-1 exportwalk-2 exportwalk-3 exportwalk-4 tests rope unit-1 unit-2 unit-3 unit-4"
+STEPS="selftest exportwalk-1 exportwalk-2 exportwalk-3 exportwalk-4 herald gift rtl tests rope unit-1 unit-2 unit-3 unit-4"
 for n in $(seq 1 $N); do STEPS="$STEPS tap-en-$n"; done
 for n in $(seq 1 $N); do STEPS="$STEPS guard-en-$n"; done
 for n in $(seq 1 $N); do STEPS="$STEPS guard-ar-$n"; done
@@ -58,10 +61,14 @@ for step in $STEPS; do
         NODE_USE_ENV_PROXY=1 node scripts/$t.mjs --self-test > "$W/selftest-$t.log" 2>&1
         say "selftest $t EXIT $? $(stamp) $(last "$W/selftest-$t.log")"; keep "selftest-$t.log"
       done; say "OK $step" ;;
-    exportwalk-*) n=${step##*-}; case $n in 1) secs=1-20 ;; 2) secs=21-40 ;; 3) secs=41-60 ;; *) secs=61-83 ;; esac
+    exportwalk-*) n=${step##*-}; case $n in 1) secs=1-20 ;; 2) secs=21-40 ;; 3) secs=41-60 ;; *) secs=61-120 ;; esac
       pw=(); [ -x /opt/pw-browsers/chromium ] && pw=(PW_CHROMIUM=/opt/pw-browsers/chromium)
       env "${pw[@]}" timeout -k 30 4500 node scripts/export-walk.mjs out --sections "$secs" > "$W/export-walk-$n.log" 2>&1
       say "$step EXIT $? $(stamp) $(last "$W/export-walk-$n.log")"; keep "export-walk-$n.log"; say "OK $step" ;;
+    herald|gift|rtl) case $step in herald) w=(scripts/herald-walk.mjs) ;; gift) w=(docs/plans/v2.1/gift-email/walk.mjs) ;; *) w=(scripts/rtl-walk.mjs out) ;; esac
+      pw=(); [ -x /opt/pw-browsers/chromium ] && pw=(PW_CHROMIUM=/opt/pw-browsers/chromium)
+      env "${pw[@]}" timeout -k 30 4500 node --no-warnings "${w[@]}" > "$W/$step-walk.log" 2>&1
+      say "$step EXIT $? $(stamp) $(last "$W/$step-walk.log")"; keep "$step-walk.log"; say "OK $step" ;;
     tests) npx vitest run $(cat scripts/gate/gate-tests.txt) > "$W/gate-tests.txt" 2>&1
       say "part3 EXIT $? $(stamp) $(grep -E 'Test Files|Tests ' "$W/gate-tests.txt" | tr -s ' ' | tr '\n' ' ')"; keep gate-tests.txt; say "OK $step" ;;
     rope) export PW_CHROMIUM=${PW_CHROMIUM:-}; : > "$W/rope.log"

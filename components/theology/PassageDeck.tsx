@@ -238,7 +238,7 @@ export function PassageDeck({ passages }: { passages: DeckPassage[] }) {
         </button>
       </div>
 
-      {current.gloss ? <p className="mt-3 font-sans text-detail leading-[1.6] text-paper/60">{current.gloss}</p> : null}
+      {current.gloss ? <p lang="en" dir="ltr" className="mt-3 font-sans text-detail leading-[1.6] text-paper/60">{current.gloss}</p> : null}
 
       <PassagePicture passage={current} open={sharing} onClose={() => setSharing(false)} onDevice={onDevice} native={native} />
     </section>

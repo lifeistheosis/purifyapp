@@ -61,7 +61,7 @@ function Row({ b }: { b: Bishop }) {
         >
           <SaintIcon saint={{ name: saint.name, iconUrl: saint.iconUrl }} size="xs" />
           <span className="min-w-0 flex-1">
-            <span lang="en" dir="ltr" className="block text-ui font-semibold leading-snug text-paper">
+            <span lang="en" dir="ltr" className="block text-ui font-semibold leading-snug text-paper rtl:text-right">
               {shownName(b)}
             </span>
             {b.feast ? <Feast feast={b.feast} /> : null}
@@ -75,7 +75,7 @@ function Row({ b }: { b: Bishop }) {
   return (
     <li id={b.id} className="flex scroll-mt-32 items-baseline gap-4 py-2">
       <span className="min-w-0 flex-1">
-        <span lang="en" dir="ltr" className={`block text-ui leading-snug ${b.saint ? "text-paper" : "text-paper/90"}`}>
+        <span lang="en" dir="ltr" className={`block text-ui leading-snug rtl:text-right ${b.saint ? "text-paper" : "text-paper/90"}`}>
           {shownName(b)}
         </span>
         {b.feast ? <Feast feast={b.feast} /> : null}
@@ -92,11 +92,11 @@ function Today({ b }: { b: Bishop }) {
       <p className="font-sans text-caption font-semibold text-paper/65">
         <T k="study.history.succession.today" />
       </p>
-      <p lang="en" dir="ltr" className="mt-1 text-title font-bold leading-tight text-paper">
+      <p lang="en" dir="ltr" className="mt-1 text-title font-bold leading-tight text-paper rtl:text-right">
         {b.name}
       </p>
       {b.title ? (
-        <p lang="en" dir="ltr" className="mt-1 font-sans text-ui leading-snug text-paper/75">
+        <p lang="en" dir="ltr" className="mt-1 font-sans text-ui leading-snug text-paper/75 rtl:text-right">
           {b.title}
         </p>
       ) : null}
@@ -112,15 +112,15 @@ function Founder({ b }: { b: Bishop }) {
   const saint = b.page ? getSaint(b.page) : null;
   const words = (
     <>
-      <span lang="en" dir="ltr" className="block text-lede font-bold leading-tight text-paper">
+      <span lang="en" dir="ltr" className="block text-lede font-bold leading-tight text-paper rtl:text-right">
         {shownName(b)}
       </span>
       {b.title ? (
-        <span lang="en" dir="ltr" className="mt-1 block font-sans text-ui leading-snug text-paper/75">
+        <span lang="en" dir="ltr" className="mt-1 block font-sans text-ui leading-snug text-paper/75 rtl:text-right">
           {b.title}
         </span>
       ) : null}
-      <Served b={b} className="mt-1 block" />
+      <Served b={b} className="mt-1 block rtl:text-right" />
       {b.feast ? <Feast feast={b.feast} /> : null}
     </>
   );

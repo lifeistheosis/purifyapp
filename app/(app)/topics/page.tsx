@@ -87,7 +87,7 @@ export default async function TopicsIndexPage() {
                     <h2 lang="en" dir="ltr" className="font-serif text-[17px] font-bold leading-tight text-paper rtl:text-right">
                       {card.title}
                     </h2>
-                    <p lang="en" dir="ltr" className="mt-[5px] font-serif text-[14px] italic leading-[1.48] text-paper/80">
+                    <p lang="en" dir="ltr" className="mt-[5px] font-serif text-[14px] italic leading-[1.48] text-paper/80 rtl:text-right">
                       {card.short}
                     </p>
                     <p className="mt-2 flex items-center justify-between gap-3 font-sans text-caption text-paper/55">

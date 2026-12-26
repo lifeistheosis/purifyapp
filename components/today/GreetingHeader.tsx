@@ -139,10 +139,12 @@ export function GreetingHeader({ verses, star }: { verses: HourVerses | null; st
             ) : null}
             <PictureCreditNote src={lead.iconUrl} />
             {/* h2, not h1: the bar above names the screen ("Today") and owns
-                its one h1 (1.7). The calendar's names are English. */}
+                its one h1 (1.7). The calendar's names are English, and
+                read from the left; the line is the page's, so in Arabic and
+                Urdu the name begins beside its picture. */}
             <div className="min-w-0">
-              <h2 lang="en" dir="ltr" className="title-in font-serif text-title-sm font-bold leading-[1.22] text-paper">
-                {lead.name}
+              <h2 className="title-in font-serif text-title-sm font-bold leading-[1.22] text-paper">
+                <span lang="en" dir="ltr">{lead.name}</span>
               </h2>
               {under ? <p className="mt-1 text-balance font-sans text-detail leading-[19px] text-paper/75">{under}</p> : null}
             </div>

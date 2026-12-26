@@ -12282,12 +12282,13 @@ await section(83, async () => {
  * 84. The top bar names its page in one face, on every page (2.1, "one top bar on every page", his yes of 2026-12-26).
  * Where the name is the page's own h1 it was in Lora at 700, by the sitewide heading rule, and in DM Sans at 600 where
  * it is the bar's copy of a heading further down. Read as the browser drew it; the name need not be in sight yet.
+ * Saints and Chants wear the older back bar, which names nothing (data-back-bar): their name stands on the page.
  */
 await section(84, async () => {
   console.log("\n84. The top bar names its page in one face");
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
   const faces = {};
-  for (const to of ["/", "/discover/", "/prayers/", "/prayers/prayer-rope/", "/settings/", "/settings/calendar/", "/calendar/", "/reading/", "/whats-new/", "/saints/"]) {
+  for (const to of ["/", "/discover/", "/prayers/", "/prayers/prayer-rope/", "/settings/", "/settings/calendar/", "/calendar/", "/reading/", "/whats-new/", "/history/", "/theology/"]) {
     await go(page, to);
     const name = page.locator("[data-mobile-topbar] :is(h1, [data-topbar-title]), [data-tab-topbar] h1").first();
     await name.waitFor({ state: "attached", timeout: 20000 }).catch(() => {});
@@ -12297,6 +12298,124 @@ await section(84, async () => {
   must(Object.keys(faces).length === 1 && Boolean(faces["the app's sans at 600"]), `every page's name is in the app's sans at 600 (${JSON.stringify(faces)})`);
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
+});
+
+/*
+ * 85. The windows a tap opens, by touch in the app (2.1, reader-errors: since the mend of December 26 their code is
+ * fetched by the tap, components/ui/openedByTap.tsx, and it had been walked on the website alone). Each opens; and where
+ * its code never comes the page is loaded again once, then stands, and one line says so, clear of the tab bar and of the
+ * player at the foot. The words chosen in a homily, which a touch of the walk's cannot hold, are walked on the website.
+ */
+await section(85, async () => {
+  console.log("\n85. The windows a tap opens, and the line when one does not come");
+  const en = JSON.parse(fs.readFileSync("lib/i18n/messages/en.json", "utf8"));
+  const picture = (page) => page.locator('[role="dialog"] canvas, [role="dialog"] [role="tablist"]').first();
+  const sheet = (page) => page.locator('[role="dialog"]').last();
+  const heldVerse = async (page) => {
+    const verse = page.locator("#v3");
+    await verse.scrollIntoViewIfNeeded();
+    const b = await verse.boundingBox();
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: b.x + b.width / 2, y: b.y + 16 }] });
+    await page.waitForTimeout(750);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.waitForTimeout(600);
+    await page.getByRole("menuitem", { name: en["bible.strip.image"] }).tap();
+  };
+  const post = {
+    id: "46464646-4646-4646-8646-464646464646", kind: "scripture", title: null, body: null, quote_text: "In the beginning was the Word.", quote_source: "John 1:1", quote_href: "/bible/john/1#v1",
+    author_name: "Ben", author_handle: "ben", author_avatar: null, author_verified: false, author_mark: null, author_decoration: null, author_name_color: null, author_clergy: null, like_count: 0, dislike_count: 0, reply_count: 0,
+    pinned_at: null, category: null, chapter_ref: null, feast_slug: null, amen_count: 0, praying_count: 0, glory_count: 0, clergy_reply_count: 0, edited_at: null, created_at: new Date(Date.now() - 3 * 3600_000).toISOString(),
+  };
+  const WINDOWS = [
+    { name: "Today's verse", at: "/", tap: (page) => page.locator("[data-route-content]").getByRole("button", { name: en["common.share"], exact: true }).first().tap() },
+    { name: "a verse of the Bible", at: "/bible/john/1/", tap: heldVerse },
+    { name: "a council's words", at: "/councils/first-nicaea/", tap: (page) => page.locator("[data-council-share]").tap() },
+    {
+      name: "a passage in Theology",
+      at: "/theology/essence-energies/read/",
+      tap: async (page) => {
+        const part = await page.evaluate(() => Number(document.querySelector("[data-quote-share]").closest("[data-part]").getAttribute("data-part")));
+        if (part > 1 && (await page.locator("[data-quote-share]:visible").count()) === 0) await page.locator("[data-part-segments] :is(a, button)").nth(part - 1).tap();
+        await page.locator("[data-quote-share]:visible").first().tap();
+      },
+    },
+    { name: "the invitation on Parishes", at: "/parishes/", tap: (page) => page.locator("[data-invite-friend]").first().tap() },
+    { name: "a line shared in Community", at: "/community/", tap: (page) => page.getByRole("button", { name: en["today.verse.shareAsPicture"] }).first().tap() },
+    { name: "the atlas of the councils", at: "/councils/", tap: (page) => page.locator(".atlas-door").first().tap(), opened: (page) => sheet(page).locator("svg, img, canvas").first() },
+  ];
+  const wall = (page) => page.evaluate(() => /We hit a wall|client-side exception|This page couldn.t load/i.test(document.body.innerText));
+  const answers = (page) => page.route("**/api/community/posts**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify({ posts: [post] }) }));
+  const parts = [];
+  for (const { name, at, tap, opened = picture } of WINDOWS) {
+    const { ctx, page, asked, errors } = await open({ width: 390, height: 844, phone: true });
+    page.setDefaultTimeout(12000);
+    try {
+      await answers(page);
+      await go(page, at);
+      await page.waitForTimeout(1200);
+      const before = asked.length;
+      await tap(page);
+      await opened(page).waitFor({ state: "visible", timeout: 10000 });
+      must(!(await wall(page)) && errors.length === 0, `${name} opens at a tap${errors.length ? `: ${errors[0]}` : ""}`);
+      if (at === "/parishes/") parts.push(...asked.slice(before).filter((p) => p.startsWith("/_next/static/chunks/") && p.endsWith(".js")));
+    } catch (e) {
+      must(false, `${name}: ${firstLine(e)}`);
+    }
+    await ctx.close();
+  }
+
+  // The same window with its own code gone for good: the app loads the page again once, since that may bring it and takes
+  // nothing, and at the next tap the page stands and one line says so.
+  must(parts.length > 0, `the invitation's code is fetched by its tap (${parts.length} files)`);
+  const { ctx, page } = await open({ width: 390, height: 844, phone: true });
+  await page.route((url) => parts.includes(url.pathname), (r) => r.abort());
+  await go(page, "/parishes/");
+  await page.waitForTimeout(1200);
+  // A sheet opened or closed changes the address without a load, so what is counted is the page asked for.
+  let loads = 0;
+  page.on("domcontentloaded", () => loads++);
+  const invite = page.locator("[data-invite-friend]").first();
+  await invite.tap();
+  for (let i = 0; i < 40 && loads === 0; i++) await page.waitForTimeout(250);
+  await page.waitForLoadState("load");
+  await page.waitForTimeout(1500);
+  const again = loads;
+  await invite.tap();
+  await page.locator("[data-undo-bar]").waitFor({ state: "visible", timeout: 12000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  must(again === 1 && loads === 1 && !(await wall(page)) && (await invite.isVisible()), `its code gone for good: the page is loaded again once, and stands (${again}, then ${loads} loads)`);
+  const bare = await page.evaluate(() => {
+    const bar = document.querySelector("[data-undo-bar]");
+    const tabs = document.querySelector("[data-tab-bar] > div")?.getBoundingClientRect();
+    const b = bar?.getBoundingClientRect();
+    const front = b ? document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) : null;
+    return { says: bar?.textContent ?? null, foot: b ? Math.round(b.bottom) : null, tabs: tabs ? Math.round(tabs.top) : null, front: Boolean(front && bar.contains(front)) };
+  });
+  must(bare.says === en["bible.wordStudyFailed"] && bare.front && Boolean(bare.tabs) && bare.foot <= bare.tabs, `then a line says so, above the tab bar (${JSON.stringify(bare)})`);
+  await page.screenshot({ path: path.join(SHOTS, "did-not-load-390.png") });
+  await ctx.close();
+
+  const heard = await open({ width: 390, height: 844, phone: true });
+  const bell = fs.readFileSync(path.join(OUT, "audio/ambience/bell.mp3"));
+  await heard.ctx.route("https://audio.purifyapp.net/**/*.mp3", (r) => r.fulfill({ status: 200, contentType: "audio/mpeg", headers: { "accept-ranges": "bytes", "access-control-allow-origin": "*" }, body: bell }));
+  await go(heard.page, "/bible/john/10/");
+  await heard.page.waitForTimeout(1500);
+  await heard.page.locator("[data-reader-pill] button", { hasText: "Listen" }).first().tap();
+  await heard.page.waitForTimeout(1500);
+  await heard.page.locator('[data-tab-bar] a[href^="/discover"]').tap();
+  await heard.page.locator("[data-mini-player]").waitFor({ state: "visible", timeout: 12000 }).catch(() => {});
+  await heard.page.evaluate(() => window.dispatchEvent(new Event("purify:did-not-load")));
+  await heard.page.locator("[data-undo-bar]").waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
+  await heard.page.waitForTimeout(500);
+  const over = await heard.page.evaluate(() => {
+    const bar = document.querySelector("[data-undo-bar]")?.getBoundingClientRect();
+    const mini = document.querySelector("[data-mini-player]")?.getBoundingClientRect();
+    return bar && mini ? { line: [Math.round(bar.top), Math.round(bar.bottom)], player: [Math.round(mini.top), Math.round(mini.bottom)] } : null;
+  });
+  must(Boolean(over) && over.line[1] <= over.player[0], `with a chapter playing the line stands above its player (${JSON.stringify(over)})`);
+  await heard.page.screenshot({ path: path.join(SHOTS, "did-not-load-player-390.png") });
+  await heard.ctx.close();
 });
 
 await browser.close();
