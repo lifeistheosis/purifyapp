@@ -1,40 +1,32 @@
 # Hand-over: Saint Additions, 2026-12-26
 
-Ten great saints the app lacked, made and checked in English, for after 2.1. He named them on 2026-12-18. The saints readers asked for by name are in the app already, but for two who are on no Church's calendar we could find (the plan, first table).
-
-Nothing of the ten is in the app or on the website: they are a patch beside their plan, `docs/plans/saints/README.md`.
+**The app's own words are in all 21 languages, in 2.1.** The ten saints he named are whole in English and wait beside their plan, `docs/plans/saints/README.md`, for after 2.1. Their languages are the next job.
 
 ## Done
 
 | What | Where | Commits |
 |---|---|---|
-| What readers asked for, and where each stands | the plan, first table | 2d722fe7 |
-| The ten: feast, entry, Life, icon, groups, webs, calendar, names a reader may type | `ten-saints.patch` | cc313ed6 |
-| Every quoted word, fact, feast and link read again by two who wrote none of it, and mended | `notes/`, one file a saint | the same |
-| Nine icons, each one's rights read at its source | `icons/README.md` | the same |
-| What a priest is asked, in one item | `clergy-item.md` | the same |
-
-Sts. Demetrius, Panteleimon, John Climacus, Macrina, Joachim and Anna, Olga, Vladimir, Andrew of Crete, Charalampus, Blaise.
-
-Tried on the branch as it stood that night: types, lint, the unit suite, the app's build and the website's, and the patch on a clean copy (the plan, last lines).
+| The app's 178 missing lines, in the 20 other languages, and one plural form of Arabic | `lib/i18n/messages/`, `docs/plans/v2.1/words-in-every-language.md` | ea1c67a1e |
+| The test that refuses a line without all 21 | `lib/i18n/__tests__/catalogs.test.ts` | ea1c67a1e |
+| A handle and a status in Arabic and Urdu; "Try again" on Security, 44 tall | `docs/plans/v2.1/words-in-every-language.md` | d6c5682c |
+| The ten saints in English: feast, Life, icon, webs, calendar, each quoted word read again | `docs/plans/saints/`, `ten-saints.patch` | 2d722fe7, cc313ed6 |
+| The share button of a saint's page, in the top bar: his yes, built as a patch | `docs/plans/saints/share-button/` | 8a6282a4, f2c55c25 |
 
 ## Next, in this order
 
-1. **The app's own words in every language**, for 2.1, by December 28: `docs/plans/v2.1/words-in-every-language.md`. The next chat starts the translators for it.
-2. **The ten saints' words in the other twenty languages**, with the same translators: `docs/plans/saints/languages/README.md`. The kit there writes the lists, checks the words and puts them in.
-3. **Landing the ten**, which have his yes, after 2.1's final build and before February 10, 2027: the plan, "How to land it". The share button's patch with them, once he has said yes to it.
-4. **St. Macrina's icon**, and a better photograph of Sts. Joachim and Anna's: `icons/README.md`.
-5. **His own list of saints**, when he sends it. `docs/plans/saints/tools/` holds the brief for who writes, the brief for who checks, and the scripts.
+1. **The ten saints' words in the other twenty languages**: `docs/plans/saints/languages/README.md`. It stays a patch until 2.1's final build is cut (December 29). Four translators at high effort, then a fresh checker at max: that is how the app's words were done, and the checker mended lines in every language. **Give each translator its language's part of `docs/plans/v2.1/words/checked.md`**: the Church's names and words chosen there are the ones to keep.
+2. **Landing the ten**, and the share button's patch with them, after December 29 and before February 10, 2027: the plan, "How to land it". Both have his yes.
+3. **A saint's name in Arabic and Urdu**: on a page that opens on a picture (St. John Chrysostom) the name stands left and the title under it right. `components/saints/SaintHero.tsx` sets `dir="ltr"` on the heading itself; a `<bdi>` inside it would hold the letters and let the line follow the page.
+4. **St. Macrina's icon**, and a better photograph of Sts. Joachim and Anna's: `docs/plans/saints/icons/README.md`.
+5. **His own list of saints**, when he sends it: `docs/plans/saints/tools/`.
 
 ## Waits on him, on his page
 
-- **Butler's words for St. John of the Ladder**, yes or no (`asks/new-saints-climacus`). If yes, the plan's "What waits on Edgar" says which pages to type and compare.
-- **The share button of a saint's page**, drawn at his word and built as a patch: `docs/plans/saints/share-button/` (`asks/saint-share`). It leaves the middle of the page for the top bar. After 2.1.
-- The ten, with their icons and Hapgood's two short notes: **his yes, 2026-12-26**.
+**Butler's words for St. John of the Ladder**, yes or no (`asks/new-saints-climacus`). If yes, the plan's "What waits on Edgar" says which pages to type and compare.
 
 ## Seen, and not mended
 
-- In Arabic and Urdu, on a saint's page that opens on a picture (St. John Chrysostom), the name stands left and the title under it right: `components/saints/SaintHero.tsx` sets `dir="ltr"` on the heading itself. A `<bdi>` inside the heading would hold the letters and let the line follow the page. It was so before our work. It fits the next job, the words in every language.
+Older lines and screens, outside the job. The list, with where each stands, is in `docs/plans/v2.1/words/README.md`, "Seen on the way", and the Overseer was told of it. First among them: an Arabic fasting rule in two weeks can be read "until Wednesday and Friday"; about sixty English sentences stand in the code itself, where no catalog and no test reaches them; and in Arabic and Urdu the "..." menu of a Community post opens off the screen.
 
 ## For others
 
@@ -47,12 +39,16 @@ Two translators died in 1968: of St. Macrina's Life, and of one of St. Andrew's 
 
 ## What misleads
 
+- **A right word can say the wrong thing where it stands.** In Arabic "allowed until Wednesday" for "on Wednesday too"; in Turkish a fact turned round by one ending; "this year" for "a year" in four languages. Only a fresh reader found them. Every language needs one.
 - **"Free" on Commons is not proof.** An icon of St. Olga stands there as public domain, and its own page says it was painted in 1969. Open the page, and read the name on the icon.
-- **A collection's own site beats Commons.** Commons' pages answer, its picture host refuses us. The Petit Palais prints CC0 on each object's page.
-- **A compiler named in a table is not yet a source.** Baring-Gould was named for four martyrs, and he himself calls the Acts of three of them untrustworthy. Open the page first.
-- **Whoever is named in a letter may be a namesake.** St. Gregory's letter to an abbot of Sinai was built for St. John of the Ladder's page before the dates showed that the abbot may be another John. It waits in `docs/plans/saints/kept/`.
-- `git worktree` is how the trial was built: the repository stayed clean, and the push guard never saw unfinished files. Keep code under `docs/` with `.txt` at its end.
+- **A collection's own site beats Commons.** The Petit Palais prints CC0 on each object's page.
+- **A compiler named in a table is not yet a source.** Baring-Gould was named for four martyrs, and he himself calls the Acts of three of them untrustworthy.
+- **Whoever is named in a letter may be a namesake**: St. Gregory's letter to an abbot of Sinai waits in `docs/plans/saints/kept/`.
+- **Build a trial in a `git worktree`**: the repository stays clean, and the push guard never sees unfinished files. A local server that reloads its page for ever has an old cache: remove `.next/dev` and start it again.
+- **An app export with a stand-in address for the database stops at the shop's pages.** Cut it with `node scripts/gate/export.mjs --cwd <the worktree>`, as the gate does.
 
 ## Not checked
 
-The translations (none yet), Theophanes' Chronicle itself, a page on a real phone, the store builds. The daily question's bank is in the database: whether one is tied to these saints was not looked at.
+- No native Orthodox reader has seen the app's new words (Urdu, Nepali, Georgian, Filipino and Indonesian need one most).
+- A real phone and the store builds. The words were seen in a browser at a phone's width (six pages in the app's own export, the rest on a development server).
+- Of the ten saints: their translations (none yet), Theophanes' Chronicle itself, and whether the daily question's bank, which is in the database, has one tied to them.
