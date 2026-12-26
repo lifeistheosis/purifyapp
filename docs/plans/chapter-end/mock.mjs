@@ -138,7 +138,7 @@ async function both(side) {
 const wanted = (o) => Object.entries(o).filter(([k]) => !only || (args.includes("--check") ? only.some((x) => k.includes(x)) : only.includes(k)));
 const t0 = Date.now();
 if (args.includes("--check")) {
-  const said = await Promise.all(wanted(CHECKS).map(async ([name, make]) => hold(await make(), WHERE(name), name)));
+  const said = await Promise.all(wanted(CHECKS).map(async ([name, make]) => hold(make, WHERE(name), name)));
   if (!said.map((say) => say()).every(Boolean)) process.exitCode = 1;
 } else {
   await Promise.all([

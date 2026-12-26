@@ -26,6 +26,7 @@ import { RopeEndLamp } from "@/components/prayers/RopeEndLamp";
 import { SaintFace } from "@/components/today/SaintFace";
 import { Bookmark } from "@/components/ui/icons/Bookmark";
 import { Book } from "@/components/ui/icons/Book";
+import { Check } from "@/components/ui/icons/Check";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
@@ -49,12 +50,12 @@ import { nextChapter } from "@/lib/bible/books";
 import { buildRoom } from "@/lib/reading/cards";
 import { readingSeason } from "@/lib/reading/seasons";
 import * as rows from "@/lib/reading/select";
-const ICONS = { Bookmark, Book, ChevronDown, ChevronLeft, ChevronRight, Close, Expand, Headphones, Play, Search, Share, Volume };
+const ICONS = { Bookmark, Book, Check, ChevronDown, ChevronLeft, ChevronRight, Close, Expand, Headphones, Play, Search, Share, Volume };
 export const icon = (name, size = 18, className = "") => { const I = ICONS[name]; return html(<I size={size} className={className} />); };
 export const cover = (p) => html(<WorkCover {...p} />);
 export const lamp = html(<RopeEndLamp className="" />);
 /** A Father's round face, as components/theology/FathersShelf.tsx draws it. */
-export const face = (slug) => html(<SaintFace picture={saintPicture({ slug }, false)} zoom={1.4} across={COVER_FACES[slug]?.[0]} className="relative" />);
+export const face = (slug) => html(<SaintFace picture={saintPicture(getSaint(slug), false)} zoom={1.4} across={COVER_FACES[slug]?.[0]} className="relative" />);
 export { rows, readingSeason, buildRoom, medallionName };
 export { outline, eventBySlug, eventPicture, EVENT_PLACES, getSaint, DICTIONARY, SAINT_FACES, nextChapter };
 export const project = projectorFor(outline);`;
@@ -146,7 +147,8 @@ export async function open(address, { w = 390, h = 844, l = "en", scale = 2, set
     return r.fulfill({ status: 200, headers: { "content-type": TYPE[path.extname(f)], "access-control-allow-origin": "*" }, body: fs.readFileSync(f) });
   });
   const page = await ctx.newPage();
-  await go(page, address);
+  // The app's addresses end in a slash, and go() waits for the one it was given.
+  await go(page, address.replace(/^([^?#]*[^/?#])(?=$|[?#])/, "$1/"));
   if (ready) await page.waitForSelector(ready, { state: "attached", timeout: 40000 });
   await page.waitForTimeout(1800);
   return { ctx, page, w, h, l, desk };
@@ -227,17 +229,29 @@ export async function readTo({ ctx, page, w, h, desk }, selector, y) {
 }
 
 // ── The check ──────────────────────────────────────────────────────────────
-/** checkMock on every palette and look, with pixels, and nothing past the screen's side. Says what fails; true when all is well. */
-export async function hold(reader, selector, name) {
-  // At rest: a palette put on starts a finish's own moment again.
-  await reader.page.addStyleTag({ content: "[data-moment] *, [data-moment] { animation: none !important; }" });
-  await reader.page.waitForTimeout(300);
-  const said = [];
-  for (const at of [selector].flat()) said.push([at, await checkMock(reader.page, at, { palettes: EVERY, pixels: true })]);
-  const wide = await reader.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  await reader.ctx.close();
+/** checkMock on every palette and look, with pixels, and nothing past the screen's side. `make` opens the drawing: words on
+ *  a picture are read letter by letter on each palette, so the palettes are shared between a few pages at once. Says what
+ *  fails; true when all is well. */
+export async function hold(make, selector, name, pages = 3) {
+  const share = Math.ceil(EVERY.length / pages);
+  const parts = await Promise.all(Array.from({ length: pages }, (_, i) => EVERY.slice(i * share, (i + 1) * share)).map(async (palettes) => {
+    const reader = await make();
+    // At rest: a palette put on starts a finish's own moment again.
+    await reader.page.addStyleTag({ content: "[data-moment] *, [data-moment] { animation: none !important; }" });
+    await reader.page.waitForTimeout(300);
+    const said = [];
+    for (const at of [selector].flat()) said.push(await checkMock(reader.page, at, { palettes, pixels: true }));
+    const wide = await reader.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    await reader.ctx.close();
+    return { said, wide };
+  }));
   return () => {
-    const good = said.map(([at, one]) => printMockCheck(one, `${name}, ${EVERY.length} palettes and looks (${at})`)).every(Boolean);
+    // One report for each place: what each share of the palettes found there, put together.
+    const good = [selector].flat().map((at, i) => {
+      const all = parts.map((p) => p.said[i]);
+      return printMockCheck({ ...all[0], failures: all.flatMap((r) => r.failures), unmeasured: [...new Set(all.flatMap((r) => r.unmeasured))], allowed: [...new Set(all.flatMap((r) => r.allowed))] }, `${name}, ${EVERY.length} palettes and looks`);
+    }).every(Boolean);
+    const wide = Math.max(...parts.map((p) => p.wide));
     if (wide > 0) console.log(`  NO   the page runs ${wide}px past the screen's side`);
     return good && wide <= 0;
   };

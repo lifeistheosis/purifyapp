@@ -9,16 +9,24 @@
 import path from "node:path";
 import { HERE, browser, hold, shoot } from "./kit.mjs";
 import * as reader from "./reader.mjs";
+import * as room from "./room.mjs";
+import * as end from "./end.mjs";
 
-const PARTS = [reader];
+const PARTS = [reader, room, end];
 const all = (what) => PARTS.flatMap((p) => Object.entries(p[what] ?? {}));
 const args = process.argv.slice(2);
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1].split(",") : null;
 const wanted = (what) => all(what).filter(([name]) => !only || only.some((o) => name.startsWith(o)));
 const t0 = Date.now();
 if (args.includes("--check")) {
-  const said = await Promise.all(wanted("CHECKS").map(async ([name, { make, at }]) => hold(await make(), at, name)));
-  if (!said.map((say) => say()).every(Boolean)) process.exitCode = 1;
+  // A few at a time: `pages` is how many share the palettes of one drawing, nine open at once at most.
+  const rest = wanted("CHECKS");
+  while (rest.length) {
+    const now = [];
+    for (let open = 0; rest.length && open + (rest[0][1].pages ?? 3) <= 9; ) { open += rest[0][1].pages ?? 3; now.push(rest.shift()); }
+    const said = await Promise.all(now.map(([name, { make, at, pages = 3 }]) => hold(make, at, name, pages)));
+    if (!said.map((say) => say()).every(Boolean)) process.exitCode = 1;
+  }
 } else {
   await Promise.all([
     ...wanted("SHOTS").map(async ([name, make]) => { const r = await make(); await shoot(r, name); await r.ctx.close(); console.log(name); }),

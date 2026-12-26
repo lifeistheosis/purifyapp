@@ -232,16 +232,16 @@ export const SHOTS = {
 };
 const PHONE = ["[data-work-reader] section[data-chapter]", "[data-card]"];
 export const CHECKS = {
-  "reader, a phone at 390, English": { make: () => phone({ drawn: true, scale: 1 }), at: PHONE },
-  "reader, a small phone at 360, Arabic": { make: () => phone({ drawn: true, scale: 1, l: "ar", w: 360, h: 740 }), at: PHONE },
-  "reader, a large phone at 412, a place": { make: () => phone({ drawn: true, scale: 1, n: 15, lit: "place", w: 412, h: 915 }), at: PHONE },
-  "reader, a small phone at 360, a place, Arabic": { make: () => phone({ drawn: true, scale: 1, n: 15, lit: "place", l: "ar", w: 360, h: 740 }), at: ["[data-card]"] },
-  "reader, a phone at 390, a word": { make: () => phone({ drawn: true, scale: 1, n: 13, lit: "word" }), at: ["[data-card]"] },
-  "reader, a phone at 390, a verse": { make: () => phone({ drawn: true, scale: 1, n: 12, lit: "verse" }), at: ["[data-card]"] },
-  "reader, a phone at 390, a council": { make: () => phone({ drawn: true, scale: 1, n: 14, lit: "event" }), at: ["[data-card]"] },
-  "reader, a computer at 1440, English": { make: () => computer({ drawn: true, scale: 1 }), at: ["[data-drawn]"] },
-  "reader, a computer at 1440, a place, Arabic": { make: () => computer({ drawn: true, scale: 1, n: 15, lit: "place", l: "ar" }), at: ["[data-drawn]"] },
-  "bible, a computer at 1440, English": { make: () => bible({ drawn: true, scale: 1 }), at: ["[data-drawn]"] },
-  "bible, a computer at 1440, Arabic": { make: () => bible({ drawn: true, scale: 1, l: "ar" }), at: ["[data-drawn]"] },
+  "reader at 390 in English": { make: () => phone({ drawn: true, scale: 1 }), at: PHONE },
+  "reader at 360 in Arabic": { make: () => phone({ drawn: true, scale: 1, l: "ar", w: 360, h: 740 }), at: PHONE },
+  "reader at 412 with a place": { make: () => phone({ drawn: true, scale: 1, n: 15, lit: "place", w: 412, h: 915 }), at: PHONE },
+  "reader at 360 with a place in Arabic": { make: () => phone({ drawn: true, scale: 1, n: 15, lit: "place", l: "ar", w: 360, h: 740 }), at: ["[data-card]"] },
+  "reader at 390 with a word": { make: () => phone({ drawn: true, scale: 1, n: 13, lit: "word" }), at: ["[data-card]"] },
+  "reader at 390 with a verse": { make: () => phone({ drawn: true, scale: 1, n: 12, lit: "verse" }), at: ["[data-card]"] },
+  "reader at 390 with a council": { make: () => phone({ drawn: true, scale: 1, n: 14, lit: "event" }), at: ["[data-card]"] },
+  "reader at 1440 in English": { make: () => computer({ drawn: true, scale: 1 }), at: ["[data-drawn]"] },
+  "reader at 1440 with a place in Arabic": { make: () => computer({ drawn: true, scale: 1, n: 15, lit: "place", l: "ar" }), at: ["[data-drawn]"] },
+  "bible at 1440 in English": { make: () => bible({ drawn: true, scale: 1 }), at: ["[data-drawn]"] },
+  "bible at 1440 in Arabic": { make: () => bible({ drawn: true, scale: 1, l: "ar" }), at: ["[data-drawn]"] },
 };
 export const JOINED = { cards };
