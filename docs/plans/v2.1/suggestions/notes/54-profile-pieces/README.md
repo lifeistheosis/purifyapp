@@ -4,16 +4,20 @@
 
 | His page | Piece | His answer |
 |---|---|---|
-| `asks/piece-eggs` | Paschal eggs, a still | |
-| `asks/piece-star` | Nativity star, a still | |
-| `asks/piece-dove` | Theophany dove, a still | |
-| `asks/piece-lilies` | Dormition lilies, a still | |
-| `asks/piece-paschal-light` | Paschal light, 8 seconds | |
-| `asks/piece-jordan-waters` | Jordan waters, 12 seconds | |
-| `asks/piece-incense` | Incense, 12 seconds | |
-| `asks/piece-gold-dust` | Gold dust, 24 seconds | |
-| `asks/piece-candlelight` | Candlelight, 7 seconds | |
-| `asks/piece-snowfall` | Snowfall, 24 seconds | |
+| `asks/piece-eggs` | Paschal eggs, a still | **Maybe:** "unsure" |
+| `asks/piece-star` | Nativity star, a still | **Yes** |
+| `asks/piece-dove` | Theophany dove, a still | **Maybe:** "could be a better design" |
+| `asks/piece-lilies` | Dormition lilies, a still | **Yes.** The clergy check reads its source first |
+| `asks/piece-paschal-light` | Paschal light, 8 seconds | **No**, without words |
+| `asks/piece-jordan-waters` | Jordan waters, 12 seconds | **No**, without words |
+| `asks/piece-incense` | Incense, 12 seconds | **Maybe:** "i see the vision its just not there right now" |
+| `asks/piece-gold-dust` | Gold dust, 24 seconds | **Maybe:** "unsure also could be a better design" |
+| `asks/piece-candlelight` | Candlelight, 7 seconds | **No**, without words |
+| `asks/piece-snowfall` | Snowfall, 24 seconds | **Maybe:** "snow at the bottom could look way better and the snowflakes are alright" |
+
+All ten on his page, 10:49 to 10:51 UTC on December 26. **Two are taken; eight are drawn again**, each alone, a still before anything moves, one version of each. Until he takes a new one, the app keeps the piece it has today. For the eggs and the gold dust, of which he is unsure, the first drawing stands beside the new one, so that he can compare. In the snowfall the flakes stay as they are.
+
+From the Overseer, not from him: the three he turned down whole stand at the foot of the profile (candles, river) or hang at one side (the lamp), and the snow he wants better lies at the foot too. So a new one starts from another place and another idea, not from the same one drawn finer. What is not used goes to the Vault.
 
 His word: "revamped seasonal and profile effects designs", with a picture of the tiles (`docs/plans/his-notes/54-seasonal-and-effects.jpg`). So the tile was drawn first, then the ten pieces. The reader is made up: Philip, in his own saint's icon (the Peribleptos church, Ohrid, 14th century, public domain).
 
