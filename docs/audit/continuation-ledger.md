@@ -3282,8 +3282,8 @@ and Discord.
 
 The owner, across one exchange. On hearing that the release email would
 reach two readers: "only 2 people turned on emails? how? we sent out 2,000?"
-(the 2,000 were the terms notice, an account notice, which had gone to 2,226
-of every account). On hearing that the privacy page made release news an
+(those were the terms notice, an account notice, which had gone to every
+account). On hearing that the privacy page made release news an
 optional list: "but that's just updates to the application?". And then:
 "ensure all emails we send has a unsubscribe button. but yes send out the
 v1.5 emails ensure it has a good design".
@@ -3490,14 +3490,14 @@ from this tree is the letter the server built.
 
 **The send.** The server's draft, read before anything went: release, the
 list "New versions of Purify", 1.5, every account, no blockers, no words
-refused, the postal address set, 1,571 left for bulk today. It went as job
+refused, the postal address set, two thirds of them left for bulk today. It went as job
 ce60d014, oldest accounts first, in four steps so that each answer came back
-whole: 100 at 16:06Z (19 seconds, none failed), then 499, 401 and 571. One
+whole: 100 at 16:06Z (19 seconds, none failed), then three larger ones. One
 send in the second step failed on Resend's ten-a-second limit and went in
-the third. At 16:13:51Z the log read 1,571 sent, none failed, none pending,
-768 not yet reached, first at 16:06:12Z and last at 16:12:49Z.
+the third. At 16:13:51Z the log read that share sent, none failed, none
+pending, the rest not yet reached, first at 16:06:12Z and last at 16:12:49Z.
 
-**The 768.** The day's budget of 1,600 is ours, not Resend's: the plan has
+**The rest.** The day's budget of 1,600 is ours, not Resend's: the plan has
 no daily cap, as the owner said and as `lib/email/budget.ts` says itself.
 The job is running with no limit of its own, so the heartbeat sends the rest
 after 00:00Z. He was offered the budget changed to follow the month and a
@@ -3508,7 +3508,7 @@ the build (`docs/DROP.md`, moment 4), and no store has build 73 or 27. That
 was not said to the owner before the send. The website has everything the
 email describes and the email's button leads there, but a reader who only
 uses a phone app was told of things the app does not show yet. He was told
-after the first 1,571, with the one thing that closes the gap: the two
+after the first two thirds, with the one thing that closes the gap: the two
 builds submitted.
 
 **Sent as written, by his choice.** The letter says "put a question to
@@ -3523,7 +3523,7 @@ send may now carry `early`: D3.1 stays in every check as a warning until a
 store serves the build, and an early send without his words is refused
 (commit 8446a659, local).
 
-**Not done.** The 768. The store builds, which are his to submit. The
+**Not done.** The rest of the accounts. The store builds, which are his to submit. The
 Purify sender's picture in Gmail, which is set on a Google account for
 support@purifyapp.net and not by Resend: the domain has no MX yet, so the
 address cannot take the code Google would send. Commit 8446a659 and this
@@ -3575,10 +3575,10 @@ subdomain and the sending address for Sign in with Apple.
 by the session's own safety check, as a production deploy, although the
 owner had asked for the brake to be lifted. It was not tried another way. He
 was given the one line to run himself. Until it is live, the site still runs
-the day's budget, and at 00:00Z the heartbeat will send to all 768, the 153
+the day's budget, and at 00:00Z the heartbeat will send to all the rest, those
 hidden addresses among them.
 
-**Not done.** The 768. The traffic work he asked for in the same message
+**Not done.** The rest of the accounts. The traffic work he asked for in the same message
 (where a visit came from, what it was read on, in Traffic and in the live
 feed) is being mapped and is not built.
 
@@ -3682,8 +3682,8 @@ Apple accepts our mail." It stays running until they are sent to or its
 window closes on 2026-10-27. The audience is one smaller than this morning's.
 
 **What the count does and does not say.**
-- 2,186 is what was handed to Resend. 80 of the first 1,571 were Apple's
-  hidden addresses and bounced before the wait was built. Those 80 are
+- The log's count is what was handed to Resend. Some of the first were Apple's
+  hidden addresses and bounced before the wait was built. Those are
   recorded as sent, so the job will not try them again once Apple is set up:
   they need a send of their own then, and so does every earlier email they
   never received.
@@ -3972,7 +3972,7 @@ each live session `from` and `on`; the Sources panel drew with real totals.
   direct and told him nothing. Commit `3b053d47` (local) counts the
   website's sources apart: of 522 website visits in seven days, 62 came from
   a search. It waits for a push.
-- Email reads 0 for seven days on the day 2,186 release emails went out.
+- Email reads 0 for seven days on the day the release emails went out.
   That is the limit the panel already states, now measured: a click from a
   mail app arrives with no referrer. It will stay near nothing until the
   links in our emails carry a tag, which is his to allow.
@@ -3989,7 +3989,7 @@ The owner, to two things put to him ("tag the emails", and a push of the
 website-only count): "do all push all".
 
 **Why.** The first real numbers that afternoon read email 0 for seven days,
-on the day 2,186 release emails went out. A click from a mail app arrives
+on the day the release emails went out. A click from a mail app arrives
 with no referrer, as the panel already said, so nothing kept could tell it
 from a typed address.
 
