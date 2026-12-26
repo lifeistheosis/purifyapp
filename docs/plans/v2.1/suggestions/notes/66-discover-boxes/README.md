@@ -1,6 +1,6 @@
 # 66. Discover's boxes, with the words inside
 
-**State, December 26, 23:01 UTC. Three ways are with him, for his pick. The Overseer recommends B.** Nothing is built.
+**State, December 26, 23:36 UTC. Three ways are with him, for his pick, on a phone since 23:01 and B on a computer since 23:35. The Overseer recommends B.** Nothing is built.
 
 His words, on a picture of Discover in the app: "For this section, can you remove the text for Orthodox Christians, but for everyone else, either inquiring or part of a different faith, put the text in the box and then make the box bigger rather than under. and make the text that explains it super simplified. So it's not too big." Then: "For the discover, let's do variant designs because just looks too cramped in."
 
@@ -41,7 +41,7 @@ His words, on a picture of Discover in the app: "For this section, can you remov
 
 - `ways.patch` holds the three with a switch for looking at them (`?doors=a`, `b` or `c`). The build keeps the one he picks and takes the switch out.
 - The twelve lines are in English alone. The other 20 languages come in the same commit (`discover.tile.*`, `community.subtitle`).
-- **The website's own Discover on a computer** (`components/discover/DiscoverLibrary.tsx`) writes the line under the picture. It was not drawn with these. Show him before it changes.
+- **On a computer** B is three across, the words inside too, where today it is four across with the words under (`computer.jpg`, sent to him at 23:35 UTC with the rest). A tile is 385 by 217 at 1440 and 285 by 160 at 1024. `checkMock` with pixels passes at both on the app's own palette; every tile keeps its dark ground on the others. `computer.mjs` takes the pictures again.
 - Not looked at: B on the Light palette by eye, and the website's Discover in a phone's browser.
 - No unit test fails with the three ways laid on (18,847 tests, December 26, 23:20 UTC). ESLint has one error in `components/discover/DoorTiles.tsx`, `react-hooks/set-state-in-effect`: see whether it stands there today or came with the switch.
 - What reads the tiles: `lib/discover/__tests__/` (`doorGrid`, `gallery`, `doorOrder`), `lib/art/__tests__/art.test.ts`, `scripts/export-walk.mjs`, sections 20, 25 and 45. The record of the pictures: `docs/plans/v2.1/discover-pictures.md`.
