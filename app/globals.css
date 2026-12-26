@@ -4148,6 +4148,15 @@ html[data-holds-plus] [data-plus-pill] {
  outline-offset: 2px;
 }
 
+/* A heading given the focus by a script is the place the reader has come to,
+   not a thing to press: Tab never stops on it (tabindex -1), and it draws no
+   ring. With Space going from prayer to prayer (2.1, note 2) a white box
+   stood round each prayer's name; the focus:outline-none written on it lost
+   to the rule above, which stands in no layer. */
+:is(h1, h2, h3, h4)[tabindex="-1"]:focus-visible {
+ outline: none;
+}
+
 /* Never after a mouse click or a tap. :focus-visible alone was not enough:
    after a click navigates, Next's router moves focus to the new page from
    script, and the browser may draw the keyboard ring for that. html[data-input]

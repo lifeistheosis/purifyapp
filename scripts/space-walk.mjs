@@ -18,7 +18,7 @@
 import { chromium } from "playwright";
 
 const BASE = (process.argv[2] ?? "http://localhost:3100").replace(/\/$/, "");
-const PRAYERS = ["/prayers/morning", "/prayers/evening", "/prayers/hours/first", "/prayers/akathists/theotokos"];
+const PRAYERS = ["/prayers/morning", "/prayers/evening", "/prayers/hours/first-hour", "/prayers/akathists/theotokos"];
 const WINDOWS = [
   { width: 1440, height: 900 },
   { width: 1280, height: 720 },
@@ -174,7 +174,8 @@ console.log("Whose press it is, at 1280 by 720");
   const quick = await rest(page);
   say(from === begun && Math.abs(quick - slow) <= 2, `two quick presses go two parts on (${from} to ${quick}, and ${slow} when pressed slowly)`);
 
-  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  // Home, the reader's own key, straight after a glide: the next press begins again from there.
+  await page.keyboard.press("Home");
   await rest(page);
   await page.keyboard.down("Space");
   for (let i = 0; i < 12; i++) {

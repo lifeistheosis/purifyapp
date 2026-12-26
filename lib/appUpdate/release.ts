@@ -132,6 +132,15 @@ export function storeVersions(builds: readonly StoreBuild[] = LIVE_APPS.builds):
   return { android: newest((b) => (b.android ?? 0) > 0), ios: newest((b) => (b.ios ?? 0) > 0) };
 }
 
+/**
+ * Whether a store's number is above every build of its on the record: the number is raised on the host the hour a store
+ * serves the new build, and the record is written with a push that comes after. Until then the newest build on the
+ * record is the old one.
+ */
+function aheadOfRecord(builds: readonly StoreBuild[], store: "android" | "ios", served: number): boolean {
+  return served > Math.max(0, ...builds.map((b) => b[store] ?? 0));
+}
+
 export function servedRelease(): ReleaseInfo {
   const android = positiveIntFromEnv("ANDROID_VERSION_CODE");
   const ios = positiveIntFromEnv("IOS_BUILD_NUMBER");
@@ -141,12 +150,13 @@ export function servedRelease(): ReleaseInfo {
       "[release] IOS_BUILD_NUMBER set while iosStoreUrl is a placeholder, ignoring",
     );
   }
+  const androidVersionCode = android ?? CURRENT_RELEASE.androidVersionCode;
+  const iosBuildNumber = ios !== null && !iosPlaceholder ? ios : CURRENT_RELEASE.iosBuildNumber;
   return {
     ...CURRENT_RELEASE,
-    androidVersionCode: android ?? CURRENT_RELEASE.androidVersionCode,
-    iosBuildNumber:
-      ios !== null && !iosPlaceholder ? ios : CURRENT_RELEASE.iosBuildNumber,
-    ...servedNames(),
+    androidVersionCode,
+    iosBuildNumber,
+    ...servedNames(LIVE_APPS.builds, { android: androidVersionCode, ios: iosBuildNumber }),
   };
 }
 
@@ -169,13 +179,19 @@ export function forAgent(release: ReleaseInfo, userAgent: string | null): Releas
 /**
  * The names the website answers: each store's own, and for an app before 2.0, which reads one name
  * on either store, the older of the two, so it never names a version a store does not serve. A store
- * with no build on the record is named as this release. The route answers a phone with its own store's
- * (forAgent).
+ * with no build on the record is named as this release, and so is one whose number is above them all
+ * (aheadOfRecord): the pop-up said "You have 2.0. The current version is 2.0." from the hour the number
+ * was raised to the push that wrote the record (docs/plans/v2.1/apps-routes.md, fault 3). The route
+ * answers a phone with its own store's (forAgent).
  */
-export function servedNames(builds: readonly StoreBuild[] = LIVE_APPS.builds): Pick<ReleaseInfo, "versionName" | "androidVersionName" | "iosVersionName"> {
+export function servedNames(
+  builds: readonly StoreBuild[] = LIVE_APPS.builds,
+  served: { android: number; ios: number } = { android: 0, ios: 0 },
+): Pick<ReleaseInfo, "versionName" | "androidVersionName" | "iosVersionName"> {
   const stores = storeVersions(builds);
-  const androidVersionName = stores.android ?? CURRENT_RELEASE.versionName;
-  const iosVersionName = stores.ios ?? CURRENT_RELEASE.versionName;
+  const nameOf = (store: "android" | "ios") => (aheadOfRecord(builds, store, served[store]) ? CURRENT_RELEASE.versionName : (stores[store] ?? CURRENT_RELEASE.versionName));
+  const androidVersionName = nameOf("android");
+  const iosVersionName = nameOf("ios");
   return {
     versionName: compareVersions(androidVersionName, iosVersionName) <= 0 ? androidVersionName : iosVersionName,
     androidVersionName,

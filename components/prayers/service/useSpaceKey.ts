@@ -5,6 +5,7 @@ import { useEffect, type RefObject } from "react";
 import { goToPrayer } from "@/components/prayers/service/useLitLine";
 import { spaceIsThePages, spaceMove } from "@/lib/prayers/spaceKey";
 import { scrollBehavior } from "@/lib/ui/motion";
+import { scrollsPage } from "@/lib/ui/ownScroll";
 import { gliding, goToReadingPlace, visibleBand } from "@/lib/ui/readingPlace";
 import { notePageMoved } from "@/lib/ui/scrollAway";
 
@@ -28,6 +29,8 @@ export function useSpaceKey(ref: RefObject<HTMLElement | null>) {
 
     const press = (e: KeyboardEvent) => {
       const root = ref.current;
+      // Home, an arrow, Page Down: the reader's own hand too.
+      if (e.key !== " " && scrollsPage(e.key, e.target as HTMLElement | null)) letGo();
       if (e.key !== " " || !root || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       if (!spaceIsThePages(e.target instanceof Element ? e.target : null) || document.querySelector('[aria-modal="true"]')) return;
 

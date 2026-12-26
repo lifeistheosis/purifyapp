@@ -132,9 +132,15 @@ Drafted now, sent later. The owner sends every one. How a drop works is in
 - [ ] GitHub Actions, "Android build", on `main`, local-first checked.
 - [ ] GitHub Actions, "iOS build (signed)".
 - [ ] Submitted to Google Play and to the App Store.
-- [ ] After a store is serving the build: its number raised in
-      `lib/appUpdate/release.ts`, committed and pushed. Each store on its own
-      day.
+- [ ] After a store is serving the build, and never before: its number
+      raised on the website's host (`ANDROID_VERSION_CODE`,
+      `IOS_BUILD_NUMBER`, Render's environment). The host's number wins over
+      the one in `lib/appUpdate/release.ts`, which does nothing while the
+      host holds one. Each store on its own day.
+- [ ] The same build added to `data/release/live-apps.json` (its commit and
+      its two numbers), committed and pushed, so that the next push is held
+      to it. Before or after the number: until it is there, the update
+      pop-up names this release (`lib/appUpdate/release.ts`, aheadOfRecord).
 
 ## 8. Afterwards
 

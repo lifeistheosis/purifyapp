@@ -42,6 +42,11 @@ write("public/audio/chants/anthem/en.json", '{"lines":[]}\n');
 write("app/api/chants/cleared/route.ts", "export async function GET() {}\n");
 write("app/api/saints/[slug]/route.ts", "export async function GET() {}\n");
 write("components/Chants.tsx", 'fetch("/api/chants/cleared"); fetch(`/api/saints/${slug}`);\n');
+// Two more ways both apps in readers' hands ask: the site's own address before it, in a variable and in full.
+write("app/api/packs/route.ts", "export async function GET() {}\n");
+write("app/api/download/[name]/route.ts", "export async function GET() {}\n");
+write("lib/packs/sync.ts", 'const res = await fetchImpl(`${site}/api/packs`, { signal });\n');
+write("lib/credits/gpl.ts", '// See https://purifyapp.net/api/download/bible.\nexport const FILES = "https://purifyapp.net/api/download/bible";\n');
 write("lib/api/cors.ts", 'const ALLOWED = ["capacitor://localhost", "https://localhost"];\n');
 write("lib/appUpdate/release.ts", "export const CURRENT_RELEASE = {\n  androidVersionCode: 0,\n  iosBuildNumber: 0,\n};\n");
 const store = commit("the store build");
@@ -72,6 +77,23 @@ describe("the live apps' guard", () => {
   it("refuses one with no route for an address the app asks", () => {
     const web = after(() => fs.rmSync(path.join(dir, "app/api/chants"), { recursive: true }));
     expect(check({ web, builds: [build], cwd: dir }).problems.join("\n")).toContain("no route answers /api/chants/cleared");
+  });
+
+  // docs/plans/v2.1/apps-routes.md: the check looked for a quote right before /api/, so the packs, which both apps ask
+  // for at every start, and the way back from a sign-in were in neither of its lists.
+  it("sees an address with the site's own before it, in a variable or in full", () => {
+    const web = after(() => {
+      fs.rmSync(path.join(dir, "app/api/packs"), { recursive: true });
+      fs.rmSync(path.join(dir, "app/api/download"), { recursive: true });
+    });
+    const problems = check({ web, builds: [build], cwd: dir }).problems.join("\n");
+    expect(problems).toContain("no route answers /api/packs");
+    expect(problems).toContain("no route answers /api/download/bible");
+
+    const changed = after(() => write("app/api/packs/route.ts", "export async function GET() { return 1; }\n"));
+    const said = check({ web: changed, builds: [build], cwd: dir });
+    expect(said.problems).toEqual([]);
+    expect(said.lines.join("\n")).toContain("/api/packs");
   });
 
   it("refuses a narrower CORS list, and an update prompt above what the store serves", () => {

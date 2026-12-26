@@ -63,7 +63,8 @@ vi.mock("@/lib/supabase/server", () => ({
       if (table === "notification_removals") return one(db.removal);
       expect(table).toBe("community_notifications");
       const count = { neq: () => count, or: () => count, not: () => count, then: (done: (v: unknown) => unknown) => Promise.resolve({ count: 0, error: null }).then(done) };
-      return { select: (_cols: string, opts?: { head?: boolean }) => (opts?.head ? { is: () => count } : { order: () => ({ limit: async () => ({ data: [], error: null }) }) }) };
+      const list = { neq: () => list, or: () => list, not: () => list, order: () => ({ limit: async () => ({ data: [], error: null }) }) };
+      return { select: (_cols: string, opts?: { head?: boolean }) => (opts?.head ? { is: () => count } : list) };
     },
   }),
 }));

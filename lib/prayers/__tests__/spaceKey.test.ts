@@ -142,7 +142,20 @@ describe("the prayer pages", () => {
     expect(hook).toMatch(/scrollTo\(\{ top: 0, behavior: scrollBehavior\(\) \}\)/);
     expect(hook).not.toMatch(/behavior: "smooth"/);
     expect(hook).toMatch(/if \(e\.repeat\) return;/);
+    // The reader's own hand (a wheel, a press, Home) lets go of where the last glide was going.
+    expect(hook).toMatch(/if \(e\.key !== " " && scrollsPage\(e\.key, .*\)\) letGo\(\);/);
     expect(hook).toMatch(/\[aria-modal="true"\]/);
     expect(hook).toMatch(/e\.ctrlKey \|\| e\.metaKey \|\| e\.altKey/);
+  });
+
+  // The name the page comes to is given the focus, for a screen reader. It is a heading, never a button: the keyboard's
+  // ring round it read as a white box round every prayer's name.
+  it("draw no ring round the name they come to", () => {
+    const css = read("app/globals.css");
+    const ring = css.search(/^\*:focus-visible \{/m);
+    const none = css.search(/^:is\(h1, h2, h3, h4\)\[tabindex="-1"\]:focus-visible \{\n outline: none;/m);
+    expect(ring).toBeGreaterThan(-1);
+    expect(none).toBeGreaterThan(ring);
+    expect(read("components/prayers/service/PrayerStep.tsx")).toMatch(/<h2\n\s+id=\{`\$\{prayer\.id\}-title`\}\n\s+tabIndex=\{-1\}/);
   });
 });

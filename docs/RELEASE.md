@@ -73,6 +73,8 @@ version the website takes before its day stays silent until that day.
 - **The update prompt moves last.** `androidVersionCode` and `iosBuildNumber`
   rise only after that store serves the build. Early is the dangerous
   direction: it prompts every reader to fetch a build that does not exist.
+  They are raised on the website's host (`ANDROID_VERSION_CODE`,
+  `IOS_BUILD_NUMBER`), which wins over the numbers in the file.
 - **Pictures are real.** The highlights and the email's screenshots are
   taken from the live site (`node scripts/release-pictures.mjs <version>`
   reads `pictures.json` and takes them again whenever they are needed), and
