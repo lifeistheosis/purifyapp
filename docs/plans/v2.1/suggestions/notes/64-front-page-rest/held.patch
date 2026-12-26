@@ -1030,13 +1030,13 @@ index 000000000..8d0ee360d
 +}
 diff --git a/components/marketing/front/path/PathApp.tsx b/components/marketing/front/path/PathApp.tsx
 new file mode 100644
-index 000000000..286cba15f
+index 000000000..7540971b5
 --- /dev/null
 +++ b/components/marketing/front/path/PathApp.tsx
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,99 @@
 +"use client";
 +
-+import { useRef, type CSSProperties } from "react";
++import { useEffect, useRef, type RefObject } from "react";
 +
 +import { useTranslate } from "@/components/i18n/MessagesProvider";
 +import type { StoreRatings } from "@/lib/marketing/storeRatings";
@@ -1044,14 +1044,54 @@ index 000000000..286cba15f
 +import { PathHead } from "./bits";
 +import { QUIET } from "./look";
 +import { PathThing, PathWords } from "./PathStage";
-+import { useScrollProgress } from "./useScrollProgress";
 +
-+/** 0 as the phones' top comes in at the window's foot, 1 once they stand in their place. */
-+const rises = (top: number, viewport: number) => (viewport - top) / (viewport * 0.85);
-+
-+const REST = "calc(1 - var(--p, 1))";
-+const FRONT: CSSProperties = { transform: `translate3d(0, calc(${REST} * 70px), 0) rotate(calc(-3deg - ${REST} * 5deg))` };
-+const BACK: CSSProperties = { transform: `translate3d(calc(${REST} * -24px), calc(${REST} * 130px), 0) rotate(calc(4deg + ${REST} * 7deg))` };
++/**
++ * The phones rise with the scroll by the stylesheet alone (path.css, path-rises). For a browser that cannot do that, this
++ * writes how far they have risen on each of them, once a frame while the page moves: 0 as their stage comes in at the
++ * window's foot, 1 once they stand in their place. The stage does not move, so it is measured once, and again when the
++ * page or the window changes size.
++ */
++function useRise(stage: RefObject<HTMLElement | null>): void {
++  useEffect(() => {
++    const stands = stage.current;
++    if (!stands || CSS.supports("animation-timeline: view()")) return;
++    const phones = Array.from(stands.children) as HTMLElement[];
++    let from = 0;
++    let far = 1;
++    let frame = 0;
++    let last = "";
++    const measure = () => {
++      from = stands.getBoundingClientRect().top + window.scrollY - window.innerHeight;
++      far = window.innerHeight * 0.85 || 1;
++    };
++    const draw = () => {
++      frame = 0;
++      const went = Math.min(1, Math.max(0, (window.scrollY - from) / far)).toFixed(4);
++      if (went === last) return;
++      last = went;
++      for (const phone of phones) phone.style.setProperty("--went", went);
++    };
++    const onScroll = () => {
++      if (!frame) frame = requestAnimationFrame(draw);
++    };
++    const onResize = () => {
++      measure();
++      onScroll();
++    };
++    measure();
++    draw();
++    const grows = typeof ResizeObserver === "function" ? new ResizeObserver(onResize) : null;
++    grows?.observe(document.body);
++    window.addEventListener("scroll", onScroll, { passive: true });
++    window.addEventListener("resize", onResize, { passive: true });
++    return () => {
++      if (frame) cancelAnimationFrame(frame);
++      grows?.disconnect();
++      window.removeEventListener("scroll", onScroll);
++      window.removeEventListener("resize", onResize);
++    };
++  }, [stage]);
++}
 +
 +/**
 + * The app as it is today, in its two stores: two phones, rising with the scroll. They follow no motion setting (the owner,
@@ -1060,7 +1100,7 @@ index 000000000..286cba15f
 +export function PathApp({ index, long, ratings, asOf }: { index: number; long: boolean; ratings: StoreRatings; asOf: string }) {
 +  const { t } = useTranslate();
 +  const stage = useRef<HTMLDivElement>(null);
-+  useScrollProgress(stage, stage, rises, 1, true);
++  useRise(stage);
 +
 +  return (
 +    <section aria-labelledby="path-app" className="path-piece">
@@ -1081,11 +1121,11 @@ index 000000000..286cba15f
 +        <RatingsDay day={asOf} className="mt-4 max-md:hidden" />
 +      </PathWords>
 +      <PathThing>
-+        <div ref={stage} data-mock-allow="mirror" data-mock-why="the two phones' rise and lean, the same picture in either direction" className="path-phones" style={{ "--p": 1 } as CSSProperties}>
-+          <div className="path-phone-back" style={BACK}>
++        <div ref={stage} data-mock-allow="mirror" data-mock-why="the two phones' rise and lean, the same picture in either direction" className="path-phones">
++          <div className="path-phone-back">
 +            <PhoneFrame android src="/marketing/app-matthew.v1.webp" alt={`${t("bible.books.matthew")} 5 · Purify`} />
 +          </div>
-+          <div className="path-phone-front" style={FRONT}>
++          <div className="path-phone-front">
 +            <PhoneFrame src="/marketing/app-today.v3.webp" alt={t("home.apps.phoneAltToday")} />
 +          </div>
 +        </div>
@@ -1163,14 +1203,14 @@ index 000000000..51149401c
 +}
 diff --git a/components/marketing/front/path/PathDiscover.tsx b/components/marketing/front/path/PathDiscover.tsx
 new file mode 100644
-index 000000000..4d8a1b73b
+index 000000000..d00e3ad87
 --- /dev/null
 +++ b/components/marketing/front/path/PathDiscover.tsx
-@@ -0,0 +1,170 @@
+@@ -0,0 +1,181 @@
 +"use client";
 +
 +import Link from "next/link";
-+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent } from "react";
++import { useEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from "react";
 +
 +import { useTranslate } from "@/components/i18n/MessagesProvider";
 +import { cn } from "@/lib/cn";
@@ -1181,18 +1221,17 @@ index 000000000..4d8a1b73b
 +import { Held, PathHead, PathLink, Said } from "./bits";
 +import { QUIET, headSize } from "./look";
 +import { PathThing, PathWords } from "./PathStage";
-+import { useScrollProgress } from "./useScrollProgress";
 +import { useTurn } from "./useTurn";
 +
 +/** A pointer that only passes over a picture on its way does not turn the words. */
 +const MEANT_MS = 90;
 +
-+/** 0 as the wall's top comes in at the window's foot, 1 as its foot leaves at the top. */
-+const across = (top: number, viewport: number) => (viewport - top) / (viewport * 2);
++/** In a phone's row: to its middle, whole. */
++const toMiddle = (face: Element) => face.scrollIntoView({ inline: "center", block: "nearest", behavior: scrollBehavior() });
 +
 +/**
 + * Discover: the saints, by their faces. On a computer a wall of their icons, whose columns pass each other a little with
-+ * the scroll; on a phone one row to swipe. The words say who the one under the hand, or in the middle, is. The one shown
++ * the scroll (path.css); on a phone one row to swipe. The words say who the one under the hand, or in the middle, is. The one shown
 + * is open: a click, or a second tap, is their page.
 + */
 +export function PathDiscover({ index, long, saints }: { index: number; long: boolean; saints: readonly PathSaint[] }) {
@@ -1204,7 +1243,6 @@ index 000000000..4d8a1b73b
 +  const wall = useRef<HTMLDivElement>(null);
 +  /** The one a tap asked for, while the row brings them to its middle. */
 +  const asked = useRef(-1);
-+  useScrollProgress(wall, wall, across, 0.5);
 +
 +  // The two with the most to say hold the place's height.
 +  const longest = useMemo(() => [...saints].sort((a, b) => b.name.length + b.line.length - a.name.length - a.line.length).slice(0, 2), [saints]);
@@ -1246,18 +1284,30 @@ index 000000000..4d8a1b73b
 +    };
 +  }, []);
 +
++  // On a touch screen the first tap on a face only says who it is. The site takes every tap on a link for a visitor
++  // leaving: it dims the link until its page comes (lib/nav/going.ts), and on a phone it may ask about the app first
++  // (AppNudge). So this tap is taken on the window, before the site hears of it.
++  useEffect(() => {
++    const named = (e: MouseEvent) => {
++      const face = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-saint]") : null;
++      if (!face || face.hasAttribute("data-on") || !wall.current?.contains(face)) return;
++      // A key's press, or a screen reader's, has already been told whose it is: it opens at once (detail 0).
++      if (e.detail === 0 || !window.matchMedia("(hover: none)").matches) return;
++      e.preventDefault();
++      e.stopPropagation();
++      const who = Number(face.dataset.saint);
++      setAt(who);
++      asked.current = who;
++      toMiddle(face);
++    };
++    window.addEventListener("click", named, true);
++    return () => window.removeEventListener("click", named, true);
++  }, []);
++
 +  const over = (who: number) => (e: PointerEvent) => {
 +    if (e.pointerType !== "mouse") return;
 +    window.clearTimeout(meant.current);
 +    meant.current = window.setTimeout(() => setAt(who), MEANT_MS);
-+  };
-+  const tapped = (who: number) => (e: MouseEvent<HTMLAnchorElement>) => {
-+    // A key's press, or a screen reader's, has already been told whose it is: it opens at once (detail 0).
-+    if (who === at || e.detail === 0 || !window.matchMedia("(hover: none)").matches) return;
-+    e.preventDefault();
-+    setAt(who);
-+    asked.current = who;
-+    e.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: scrollBehavior() });
 +  };
 +
 +  // Reached by the keyboard. A finger's own focus comes before its tap, and must not count as one.
@@ -1265,6 +1315,8 @@ index 000000000..4d8a1b73b
 +    if (!e.currentTarget.matches(":focus-visible")) return;
 +    setAt(who);
 +    asked.current = who;
++    // The browser brings a face only as far as the row's edge, and half of its ring would be cut there.
++    if (wall.current && getComputedStyle(wall.current).overflowX === "auto") toMiddle(e.currentTarget);
 +  };
 +
 +  return (
@@ -1310,7 +1362,6 @@ index 000000000..4d8a1b73b
 +                      data-on={who === at || undefined}
 +                      onPointerEnter={over(who)}
 +                      onFocus={focused(who)}
-+                      onClick={tapped(who)}
 +                      aria-label={saints[who]?.name}
 +                      className="path-saint"
 +                    >
@@ -1649,7 +1700,7 @@ index 000000000..74766f3be
 +}
 diff --git a/components/marketing/front/path/PathReviews.tsx b/components/marketing/front/path/PathReviews.tsx
 new file mode 100644
-index 000000000..60f94d629
+index 000000000..0f493fe0e
 --- /dev/null
 +++ b/components/marketing/front/path/PathReviews.tsx
 @@ -0,0 +1,108 @@
@@ -1715,7 +1766,7 @@ index 000000000..60f94d629
 +  return (
 +    <section aria-labelledby="path-reviews" className="path-reviews">
 +      <div className="path-inner flex items-center justify-between gap-6">
-+        <PathHead id="path-reviews" long={long}>
++        <PathHead id="path-reviews" long={long} className="min-w-0 flex-1">
 +          {t("home.reviews.title")}
 +        </PathHead>
 +        <div className="flex shrink-0 gap-2 max-md:hidden">
@@ -1815,7 +1866,7 @@ index 000000000..8bfd36fdb
 +}
 diff --git a/components/marketing/front/path/PathSing.tsx b/components/marketing/front/path/PathSing.tsx
 new file mode 100644
-index 000000000..f5b49eb91
+index 000000000..1d039eb3b
 --- /dev/null
 +++ b/components/marketing/front/path/PathSing.tsx
 @@ -0,0 +1,182 @@
@@ -1887,7 +1938,7 @@ index 000000000..f5b49eb91
 +              </Link>
 +            )}
 +            <p className="font-sans">
-+              <Link href={href} prefetch={false} className="-my-2 inline-flex min-h-11 items-center text-[15px] font-medium text-paper transition-colors hover:text-paper/70 motion-reduce:transition-none">
++              <Link href={href} prefetch={false} className="relative -my-2 inline-flex min-h-11 items-center text-[15px] font-medium text-paper transition-colors hover:text-paper/70 motion-reduce:transition-none">
 +                {title}
 +              </Link>
 +              {chant.variant.performer ? <span className={cn(LABEL, "-mt-2 block")}>{t("chants.sungBy", { name: chant.variant.performer })}</span> : null}
@@ -2072,7 +2123,7 @@ index 000000000..20a6d1304
 +}
 diff --git a/components/marketing/front/path/bits.tsx b/components/marketing/front/path/bits.tsx
 new file mode 100644
-index 000000000..67d20f0a5
+index 000000000..a1029cfff
 --- /dev/null
 +++ b/components/marketing/front/path/bits.tsx
 @@ -0,0 +1,70 @@
@@ -2129,13 +2180,13 @@ index 000000000..67d20f0a5
 +  );
 +}
 +
-+/** Where a piece leads: a line of text, a thumb tall, taking the room of its words alone. */
++/** Where a piece leads: a line of text, a thumb tall, taking the room of its words alone. All of it is its own to tap, over a line that stands close. */
 +export function PathLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
 +  return (
 +    <Link
 +      href={href}
 +      prefetch={false}
-+      className={cn("-my-2.5 inline-flex min-h-11 items-center font-sans text-[15px] font-medium leading-[1.35] text-paper transition-colors hover:text-paper/70 motion-reduce:transition-none", className)}
++      className={cn("relative -my-2.5 inline-flex min-h-11 items-center font-sans text-[15px] font-medium leading-[1.35] text-paper transition-colors hover:text-paper/70 motion-reduce:transition-none", className)}
 +    >
 +      {/* The arrow keeps to the last word, on one line or two. */}
 +      <span>
@@ -2169,10 +2220,10 @@ index 000000000..24c3f1934
 +  );
 diff --git a/components/marketing/front/path/path.css b/components/marketing/front/path/path.css
 new file mode 100644
-index 000000000..04d47eb01
+index 000000000..84d7df5c9
 --- /dev/null
 +++ b/components/marketing/front/path/path.css
-@@ -0,0 +1,569 @@
+@@ -0,0 +1,684 @@
 +/*
 + * The front page under its first screen (2.1; components/marketing/front/path/, and
 + * docs/plans/v2.1/suggestions/notes/64-front-page-rest/): one night with the picture over it, on every palette.
@@ -2189,8 +2240,23 @@ index 000000000..04d47eb01
 + --path-lead: max(1.5rem, calc((var(--path-view) - 26rem) / 2));
 + overflow-x: clip;
 +}
++/* How far a phone of the app has risen, 0 to 1, where a script has to say it (PathApp.tsx): its own, and not handed down to
++   what stands in it, so that a scroll styles two things anew and not all they hold. */
++@property --went {
++ syntax: "<number>";
++ inherits: false;
++ initial-value: 1;
++}
 +.path-thing {
 + position: relative;
++}
++/* What a keyboard reaches stands clear of the top bar and of the window's foot. A ring is drawn 2px outside a thing: where
++   the page's edge, or the box a row moves in, would cut it, it is drawn inside. */
++.path :is(a, button, [role="button"]) {
++ scroll-margin-block: 1rem;
++}
++:is(.path-saint, .path-row, .path-verse-row):focus-visible {
++ outline-offset: -2px;
 +}
 +.path-foot {
 + display: flex;
@@ -2251,8 +2317,10 @@ index 000000000..04d47eb01
 +  align-items: flex-start;
 +  justify-self: start;
 + }
-+ .path-pray :is(.path-how, .path-foot) {
++ .path-pray :is(.path-first, .path-how, .path-foot) {
 +  z-index: 1;
++ }
++ .path-pray :is(.path-how, .path-foot) {
 +  max-width: max(8.5rem, calc(100vw - 14.5rem));
 + }
 +}
@@ -2384,15 +2452,48 @@ index 000000000..04d47eb01
 +}
 +.path-rope {
 + --lost: 7rem;
++ --knot: 116px;
 + position: relative;
 + height: 27rem;
 + margin-inline-end: calc(-1 * var(--path-side));
-+ -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--lost), #000 calc(100% - var(--lost)), transparent);
-+ mask-image: linear-gradient(to bottom, transparent, #000 var(--lost), #000 calc(100% - var(--lost)), transparent);
++ overflow: hidden;
++}
++/* What moves here goes into the night at its ends: the ground's own colour, laid over it. A mask would look the same, and
++   have it all drawn twice on every frame. */
++.path-rope::after,
++.path-wall::after,
++.path-phones::after {
++ content: "";
++ position: absolute;
++ inset: 0;
++ background: linear-gradient(to bottom, var(--color-night), transparent var(--lost), transparent calc(100% - var(--lost)), var(--color-night));
++ pointer-events: none;
++}
++/* The whole box answers a tap, and its edge is lost in the night: a keyboard's ring goes round the knot in hand, --knot in
++   from the box's far side (RopeView). */
++.path-rope > button {
++ outline-offset: 1rem;
++}
++.path-rope > button::before {
++ --wide: 10.5rem;
++ --tall: 8.75rem;
++ content: "";
++ position: absolute;
++ top: calc(50% - var(--tall) / 2);
++ inset-inline-end: calc(var(--knot) - var(--wide) / 2);
++ width: var(--wide);
++ height: var(--tall);
++ border-radius: 999px;
++ outline: inherit;
 +}
 +@media (min-width: 1024px) {
++ .path-rope > button::before {
++  --wide: 14.75rem;
++  --tall: 12.5rem;
++ }
 + .path-rope {
 +  --lost: 170px;
++  --knot: 340px;
 +  flex: none;
 +  width: 470px;
 +  height: var(--path-row);
@@ -2467,12 +2568,14 @@ index 000000000..04d47eb01
 +  margin-inline: 0;
 + }
 +}
-+/* Read: the verses, each its own to tap. On a phone they run on, as a Gospel is printed, so that the verse and the Father on it share one screen. */
++/* Read: the verses, each its own to tap. On a phone they run on, as a Gospel is printed, so that the verse and the Father
++   on it share one screen. There the letters grow with a wide phone, and the lines break on all of them alike: 19.4 letter
++   sizes to a line. From 20.3 to 21.3 the second verse would stand alone on one, too low for a thumb. */
 +.path-verses {
 + margin-top: 0.75rem;
 + color: color-mix(in srgb, var(--color-paper) 55%, transparent);
 + font-family: var(--font-sans);
-+ font-size: 1.0625rem;
++ font-size: max(1.0625rem, (100vw - 2.5rem) / 19.4);
 + line-height: 1.6;
 + text-wrap: pretty;
 +}
@@ -2503,16 +2606,16 @@ index 000000000..04d47eb01
 +  order: 2;
 + }
 +}
-+@media (min-width: 1024px) {
-+ .path-answer {
-+  margin-top: 2.5rem;
-+ }
++/* On anything wider each verse stands by itself, a thumb tall. */
++@media (min-width: 480px) {
 + .path-verses {
++  --size: 1.375rem;
++  --line: calc(var(--size) * 1.4);
 +  display: grid;
 +  gap: 0.5rem;
 +  margin-top: 1.5rem;
-+  font-size: 1.625rem;
-+  line-height: 1.35;
++  font-size: var(--size);
++  line-height: var(--line);
 +  letter-spacing: -0.015em;
 + }
 + .path-verse {
@@ -2523,8 +2626,17 @@ index 000000000..04d47eb01
 + .path-verse-n {
 +  position: absolute;
 +  inset-inline-start: 0;
-+  line-height: 2.7;
++  line-height: var(--line);
 +  letter-spacing: 0;
++ }
++}
++@media (min-width: 1024px) {
++ .path-answer {
++  margin-top: 2.5rem;
++ }
++ .path-verses {
++  --size: 1.625rem;
++  --line: calc(var(--size) * 1.35);
 + }
 +}
 +/* Discover: one row of faces on a phone, a wall of them on a computer. The one named has a fine edge. */
@@ -2554,6 +2666,9 @@ index 000000000..04d47eb01
 + object-fit: cover;
 +}
 +@media (max-width: 1023.98px) {
++ .path-wall::after {
++  content: none;
++ }
 + .path-wall {
 +  display: flex;
 +  gap: 0.75rem;
@@ -2581,14 +2696,14 @@ index 000000000..04d47eb01
 +@media (min-width: 1024px) {
 + .path-wall {
 +  --tall: calc((var(--path-row) + 3rem) / 4);
++  --lost: 7rem;
++  position: relative;
 +  display: flex;
 +  align-items: center;
 +  gap: 0.75rem;
 +  width: 100%;
 +  height: var(--path-row);
 +  overflow: hidden;
-+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7rem, #000 calc(100% - 7rem), transparent);
-+  mask-image: linear-gradient(to bottom, transparent, #000 7rem, #000 calc(100% - 7rem), transparent);
 + }
 + .path-column {
 +  --high: calc(var(--tall) - 0.75rem);
@@ -2596,7 +2711,6 @@ index 000000000..04d47eb01
 +  flex: none;
 +  gap: 0.75rem;
 +  width: calc(var(--high) * 0.8);
-+  transform: translateY(calc((var(--p, 0.5) - 0.5) * var(--way, 1) * 5rem));
 + }
 + .path-column:nth-child(even) {
 +  --way: -1;
@@ -2621,25 +2735,77 @@ index 000000000..04d47eb01
 +  }
 + }
 +}
++/* The columns pass each other a little as the wall goes by. The scroll itself moves them, with no script: where a browser
++   cannot do that, and for a visitor who asks for less motion, the wall stands still. */
++@supports (animation-timeline: view()) {
++ @media (min-width: 1024px) {
++  .path-wall {
++   view-timeline: --path-wall block;
++  }
++  :where([data-motion="full"]) .path-column {
++   animation: path-pass linear both;
++   animation-timeline: --path-wall;
++  }
++ }
++}
++@keyframes path-pass {
++ from {
++  transform: translateY(calc(var(--way, 1) * -2.5rem));
++ }
++ to {
++  transform: translateY(calc(var(--way, 1) * 2.5rem));
++ }
++}
 +/* The app: two phones, the front one whole. */
 +.path-phones {
 + position: relative;
 + height: min(118vw, 31rem);
 + margin: -1rem calc(-1 * var(--path-side)) 0;
-+ -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
-+ mask-image: linear-gradient(to bottom, #000 60%, transparent);
++ overflow: hidden;
 +}
++.path-phones::after {
++ background: linear-gradient(to bottom, transparent 60%, var(--color-night));
++}
++/* They rise, and lean less, until they stand in their place: from --from-x, --from-y and --lean-more to where they rest. */
 +.path-phone-back,
 +.path-phone-front {
++ --left: calc(1 - var(--went));
 + position: absolute;
++ transform: translate3d(calc(var(--left) * var(--from-x)), calc(var(--left) * var(--from-y)), 0)
++  rotate(calc(var(--lean) + var(--left) * var(--lean-more)));
 + will-change: transform;
 +}
++/* The scroll itself moves them. Where a browser cannot do that, a script does (PathApp.tsx). They follow no motion setting. */
++@supports (animation-timeline: view()) {
++ .path-phones {
++  view-timeline: --path-phones block;
++ }
++ .path-phone-back,
++ .path-phone-front {
++  animation: path-rises linear both;
++  animation-timeline: --path-phones;
++  animation-range: cover 0% cover 85svh;
++ }
++}
++@keyframes path-rises {
++ from {
++  transform: translate3d(var(--from-x), var(--from-y), 0) rotate(calc(var(--lean) + var(--lean-more)));
++ }
++}
 +.path-phone-back {
++ --from-x: -24px;
++ --from-y: 130px;
++ --lean: 4deg;
++ --lean-more: 7deg;
 + inset-inline-end: max(7%, calc(50% - 12rem));
 + top: 1rem;
 + width: min(48%, 14rem);
 +}
 +.path-phone-front {
++ --from-x: 0px;
++ --from-y: 70px;
++ --lean: -3deg;
++ --lean-more: -5deg;
 + inset-inline-start: max(8%, calc(50% - 12rem));
 + top: 4rem;
 + width: min(51%, 15rem);
@@ -2769,52 +2935,6 @@ index 000000000..ce15739bc
 +  }, [near, ref]);
 +  return near;
 +}
-diff --git a/components/marketing/phoneHome/useScrollProgress.ts b/components/marketing/front/path/useScrollProgress.ts
-similarity index 89%
-rename from components/marketing/phoneHome/useScrollProgress.ts
-rename to components/marketing/front/path/useScrollProgress.ts
-index d41997854..0a157cb8a 100644
---- a/components/marketing/phoneHome/useScrollProgress.ts
-+++ b/components/marketing/front/path/useScrollProgress.ts
-@@ -5,7 +5,7 @@ import { useEffect, type RefObject } from "react";
- import { useReducedMotion } from "@/lib/ui/motion";
- 
- /**
-- * Where a piece of the phone front page stands in its scroll, written as
-+ * Where a piece of the front page stands in its scroll, written as
-  * `--p` (0 to 1) on an element, once a frame while the page moves. The
-  * transforms that read it are plain CSS, so the pictures move on the
-  * compositor and React never renders on scroll.
-@@ -18,15 +18,17 @@ import { useReducedMotion } from "@/lib/ui/motion";
-  *
-  * Behind Purify's motion switch: with motion off (lib/ui/motion, the
-  * data-motion answer), nothing listens and `--p` stays at `rest`, the pose
-- * the page is drawn in.
-+ * the page is drawn in. `always` moves it all the same: the two phones alone,
-+ * at the owner's word (PathApp.tsx).
-  */
- export function useScrollProgress(
-   watch: RefObject<HTMLElement | null>,
-   write: RefObject<HTMLElement | null>,
-   progress: (top: number, viewport: number, scrollY: number) => number,
-   rest: number,
-+  always = false,
- ): void {
--  const reduced = useReducedMotion();
-+  const reduced = useReducedMotion() && !always;
- 
-   useEffect(() => {
-     const watched = watch.current;
-@@ -39,8 +41,7 @@ export function useScrollProgress(
-     let docTop = 0;
-     let viewport = 1;
-     let frame = 0;
--    // The phone page is in the front page's HTML at every width and hidden
--    // from 768px: there a frame does nothing, until the window is narrowed.
-+    // Hidden, a frame does nothing.
-     let hidden = false;
-     const measure = () => {
-       viewport = window.innerHeight || 1;
 diff --git a/components/marketing/front/path/useTurn.ts b/components/marketing/front/path/useTurn.ts
 new file mode 100644
 index 000000000..d5cf9706f
@@ -3346,6 +3466,90 @@ index e47b1ff56..000000000
 -      </svg>
 -    </button>
 -  );
+-}
+diff --git a/components/marketing/phoneHome/useScrollProgress.ts b/components/marketing/phoneHome/useScrollProgress.ts
+deleted file mode 100644
+index d41997854..000000000
+--- a/components/marketing/phoneHome/useScrollProgress.ts
++++ /dev/null
+@@ -1,78 +0,0 @@
+-"use client";
+-
+-import { useEffect, type RefObject } from "react";
+-
+-import { useReducedMotion } from "@/lib/ui/motion";
+-
+-/**
+- * Where a piece of the phone front page stands in its scroll, written as
+- * `--p` (0 to 1) on an element, once a frame while the page moves. The
+- * transforms that read it are plain CSS, so the pictures move on the
+- * compositor and React never renders on scroll.
+- *
+- * `progress` is handed the top of `watch` on the screen, the screen's height
+- * and the page's scroll, each frame. `watch` is measured once (and again when
+- * the page or the window changes size), so a frame costs no layout read: it
+- * should be an element that does not move itself, the section around a stage
+- * rather than the stage.
+- *
+- * Behind Purify's motion switch: with motion off (lib/ui/motion, the
+- * data-motion answer), nothing listens and `--p` stays at `rest`, the pose
+- * the page is drawn in.
+- */
+-export function useScrollProgress(
+-  watch: RefObject<HTMLElement | null>,
+-  write: RefObject<HTMLElement | null>,
+-  progress: (top: number, viewport: number, scrollY: number) => number,
+-  rest: number,
+-): void {
+-  const reduced = useReducedMotion();
+-
+-  useEffect(() => {
+-    const watched = watch.current;
+-    const target = write.current;
+-    if (!watched || !target) return;
+-    if (reduced) {
+-      target.style.setProperty("--p", String(rest));
+-      return;
+-    }
+-    let docTop = 0;
+-    let viewport = 1;
+-    let frame = 0;
+-    // The phone page is in the front page's HTML at every width and hidden
+-    // from 768px: there a frame does nothing, until the window is narrowed.
+-    let hidden = false;
+-    const measure = () => {
+-      viewport = window.innerHeight || 1;
+-      hidden = watched.offsetParent === null;
+-      docTop = watched.getBoundingClientRect().top + window.scrollY;
+-    };
+-    const draw = () => {
+-      frame = 0;
+-      if (hidden) return;
+-      const y = window.scrollY;
+-      const p = Math.min(1, Math.max(0, progress(docTop - y, viewport, y)));
+-      target.style.setProperty("--p", p.toFixed(4));
+-    };
+-    const onScroll = () => {
+-      if (!frame) frame = requestAnimationFrame(draw);
+-    };
+-    const onResize = () => {
+-      measure();
+-      onScroll();
+-    };
+-    measure();
+-    draw();
+-    const grows = typeof ResizeObserver === "function" ? new ResizeObserver(onResize) : null;
+-    grows?.observe(document.body);
+-    window.addEventListener("scroll", onScroll, { passive: true });
+-    window.addEventListener("resize", onResize, { passive: true });
+-    return () => {
+-      if (frame) cancelAnimationFrame(frame);
+-      grows?.disconnect();
+-      window.removeEventListener("scroll", onScroll);
+-      window.removeEventListener("resize", onResize);
+-      target.style.setProperty("--p", String(rest));
+-    };
+-  }, [watch, write, progress, rest, reduced]);
 -}
 diff --git a/components/marketing/storeBits.tsx b/components/marketing/storeBits.tsx
 index 7b099e2ec..8be81ba98 100644
@@ -3937,11 +4141,11 @@ index 074b6dcdd..3b0d3cdd1 100644
    "components/i18n/ContentNotYetTranslated.tsx": "the note that a text is not translated yet, kept off phones on purpose",
 diff --git a/lib/marketing/__tests__/frontPath.test.ts b/lib/marketing/__tests__/frontPath.test.ts
 new file mode 100644
-index 000000000..c675c673f
+index 000000000..5ae58b2bf
 --- /dev/null
 +++ b/lib/marketing/__tests__/frontPath.test.ts
-@@ -0,0 +1,86 @@
-+import { existsSync } from "node:fs";
+@@ -0,0 +1,93 @@
++import { existsSync, readFileSync } from "node:fs";
 +import { join } from "node:path";
 +
 +import { describe, expect, it, vi } from "vitest";
@@ -4021,6 +4225,13 @@ index 000000000..c675c673f
 +      expect(saint.line.length, saint.slug).toBeGreaterThan(80);
 +    }
 +    expect(opening("The brother of St. Basil and St. Macrina. He wrote.")).toBe("The brother of St. Basil and St. Macrina.");
++  });
++
++  it("keeps a phone's first tap on a face to itself, before the site takes it for a visitor leaving", () => {
++    // The site listens on the document, capturing: it dims the link (RouteTransition) and may ask about the app (AppNudge).
++    const row = readFileSync(join(process.cwd(), "components/marketing/front/path/PathDiscover.tsx"), "utf8");
++    expect(row).toContain('window.addEventListener("click", named, true)');
++    expect(row).toMatch(/e\.preventDefault\(\);\s*e\.stopPropagation\(\);/);
 +  });
 +
 +  it("shows no picture that may not stand on the page that sells Purify", () => {
@@ -4340,7 +4551,7 @@ index e54b3e977..828361e98 100644
  
  describe("the shop's feast card and its doors stand on the shop's own surfaces", () => {
 diff --git a/lib/ui/__tests__/motionDoctrine.test.ts b/lib/ui/__tests__/motionDoctrine.test.ts
-index c40778033..d6315b1bf 100644
+index c40778033..5a3cdcc19 100644
 --- a/lib/ui/__tests__/motionDoctrine.test.ts
 +++ b/lib/ui/__tests__/motionDoctrine.test.ts
 @@ -171,8 +171,9 @@ describe("motion doctrine", () => {
@@ -4351,7 +4562,7 @@ index c40778033..d6315b1bf 100644
 -    const phones = fs.readFileSync(path.join(ROOT, "components/marketing/AppsSection.tsx"), "utf8");
 +    // The phones still follow no motion setting (components/marketing/front/path/PathApp.tsx).
 +    const phones = fs.readFileSync(path.join(ROOT, "components/marketing/front/path/PathApp.tsx"), "utf8");
-+    expect(phones).toContain("useScrollProgress(stage, stage, rises, 1, true)");
++    expect(phones).toContain("useRise(stage)");
      expect(phones).not.toMatch(/from "@\/lib\/ui\/motion/);
      expect(phones).not.toMatch(/motion-reduce:|data-motion/);
    });

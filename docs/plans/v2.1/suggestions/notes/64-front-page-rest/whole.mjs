@@ -82,7 +82,7 @@ async function one(spec) {
     await to(0);
     await still();
     // The phones as they stand once they have risen, where a hand that scrolls to them sees them.
-    await p.addStyleTag({ content: ".path-phones, [style*='--p'] { --p: 1 !important }" });
+    await p.addStyleTag({ content: ".path-phones > * { --went: 1 !important; animation: none !important } [style*='--p'] { --p: 1 !important }" });
     // In one picture of a whole page the browser leaves out what is far away and not yet drawn: each is drawn first.
     await p.evaluate(async () => { for (const i of document.images) i.decoding = "sync"; await Promise.all([...document.images].filter((i) => i.currentSrc).map((i) => i.decode().catch(() => {}))); });
     await p.waitForTimeout(400);

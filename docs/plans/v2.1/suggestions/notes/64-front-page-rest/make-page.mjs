@@ -193,6 +193,8 @@ function boot(FILES, PICS, SOUND) {
     const a = e.composedPath().find((n) => n.nodeName === "A");
     const to = a?.getAttribute("href");
     if (!to) return;
+    // A finger's first tap on a face only says who it is, as on the site.
+    if (e.detail && a.matches("[data-saint]:not([data-on])") && media("(hover: none)").matches) return;
     if (to[0] === "#") { e.preventDefault(); document.getElementById(to.slice(1))?.scrollIntoView(); return; }
     if (to[0] === "/" ) { set.call(a, "href", "https://purifyapp.net" + to); }
     if (/^(\/|https?:)/.test(to)) { a.target = "_blank"; a.rel = "noopener"; }

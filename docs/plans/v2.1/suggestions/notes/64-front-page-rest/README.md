@@ -41,7 +41,7 @@ Then **the app as it is today**, its two phones rising with the scroll, both sto
 - **Pray: one prayer and one touch.** The Jesus Prayer is the shortest prayer the Church has, and a visitor who has never prayed can say it. The rope is the app's own, drawn by the same code. 33 is the shortest rope, so it has an end, and the end is a moment. Nothing is counted for anyone or kept. It reads as a rope in one look: the wool itself is lit, the knot in hand at 89 of 255 and those at rest near 40, on a ground of 16. No light stands behind it.
 - **Learn: the first thing a visitor sees people do.** Someone who has never been inside sees people kiss a picture, and wonders. The answer is the site's own guide to the first Liturgy, word for word, and beside it is the icon it speaks of: Christ of Sinai, of the sixth century, whole.
 - **Sing: Psalm 135 in English.** The words are the psalm's, so they need no telling, and they are sung in the visitor's language. Nothing sounds by itself. The singers are named beside the button. On a computer the button stands under the words it lights, so that the hand and the eye are in one place; on a phone it stands on the picture's foot, in the thumb's reach. The picture is his own, the two chanters at their stand.
-- **Read: John 1:1-5, and one Father.** See the next part. What St. John Chrysostom says on each verse is one or two whole sentences of his homilies on this Gospel, word for word, chosen because it speaks of its own verse, needs nothing before it, and is short.
+- **Read: John 1:1-5, and one Father.** See the next part. What St. John Chrysostom says on each verse is one or two whole sentences of his homilies on this Gospel, word for word, chosen because it speaks of its own verse, needs nothing before it, and is short. On a phone the verses run on, as a Gospel is printed, so that the verse and his words share one screen; from a large phone up each verse stands by itself, a thumb tall.
 - **Discover: faces, not a list.** True icons all, each with its rights recorded. Gold stands beside blue. The first a phone names is St. Nicholas, whom everyone knows.
 - **The app shown as it is:** Today, and the Gospel of Matthew with the Fathers under it, both photographed from the app's own code. No gold button.
 - **The reviews without boxes,** on their own type. Each says what its store says.
@@ -77,8 +77,28 @@ The four pillars, both lists of where to begin, the white band with the verse (t
 
 A private page of ours, made from the built one by `make-page.mjs`: the site's own scripts, styles, pictures and sound, byte for byte, on the real day, with what the stores say today. Every piece can be used there, and a link opens today's site beside it. It moves whatever his device asks for, so that he can judge how it moves. Its address is in his ask and is not written here.
 
+## `checkMock`, and what it leaves to the eye
+
+It passes with pixels on the whole page at 390, 430, 800 and 1032 wide (18:05 UTC, on the build of 18:04). At 360 and 1440, and on the other six palettes at 390 and 1440, it passed on the build before (17:57 UTC), which differs in two lines. At 1920 it says one thing, of his opening's picture and not of this part: the church stands to one side, and in Arabic in the middle, as he settled it. `mock.mjs` runs it. Its list, answered:
+
+- **The app's own component, and only the change is new.** The page is the website's own, built and served as the live one is: the apps never show it, so their export does not hold it. The rope, the player, the stores' buttons, ratings and stars, the phones' frames and the top bar are the site's own components. New are what stands in `components/marketing/front/path/`, the row of readers among it, and the arrow held inside the opening.
+- **Icons, and Plus.** Play, Pause and the arrow at a link's end come from `components/ui/icons`. Plus stands once, with its mark, in the photograph of the app, where the app has it. Nothing on the page is Plus's, and nothing promises it.
+- **Sample words.** Made up are the readers in the pictures and both stores' counts, and they say "Sample" and "100". No Scripture, no word of a Father and no saint's life was written for it: a test holds each one to the library, word for word (`lib/marketing/__tests__/frontPath.test.ts`).
+- **Words that exist first.** Nine lines are new, short and in the house voice: his five words, "One prayer for each knot. Tap the rope.", "The Gospel, with the Fathers.", "Tap a verse" and "Come and see." All the rest is in the catalogs in 21 languages, or is the library's own.
+
+It allows by name what is dark on every palette (the page is one night under his picture) and the two drawn phones, which hold pictures of the app in English.
+
 ## Where it stands
 
-2026-12-26, 16:42 UTC. The Overseer has seen the first pictures (15:57 UTC) and left five small remarks, all taken: the rope's light, the round button under its words on a computer with "All chants" beside the singers, a shorter word on verse 5, the parish at the close, and "honour" beside "honored" written down for the build. Four more of ours: his words on verses 1 and 3 are shorter by the same rule; "The Gospel of John" stands right under his words, with no hole over it; the arrow keeps inside the opening; and the wall of icons never ends on a sliver at the window's edge.
+2026-12-26, 18:11 UTC. The Overseer looked at the pictures (15:57 UTC, five small remarks, all taken), then built the patch and used every piece on a phone and a computer (17:01 UTC): it goes to Ven once `checkMock` passes, and it does. What that last look brought, theirs and ours:
 
-`held.patch` is cut from `9eaa8b3c`, with the EIKON store's top bar in it. The last checks run now, and this file will say each one: speed, smoothness, every palette, every language, the apps' export, the whole unit suite.
+- **Every verse is a thumb tall** at every width from 300 to 1200, on a phone and in a window. Three were not at 800, and one was not on a large iPhone. On a large phone the letters grow with it, so that the lines break as on a small one.
+- **"What readers say." fills its row,** so it mirrors to the pixel in Arabic.
+- **A finger's first tap on a saint only names them.** The site took it for a visitor leaving: it dimmed the face, and could ask about the app over the page.
+- **The wall and the two phones are moved by the stylesheet, tied to the scroll,** and their ends go into the night under a veil of the page's own colour. With a computer's processor four times slower the wall went from 45 pictures a second to 58, and the phones from 45 to 60. A browser that cannot do it gets the same rise from a script, and a wall that stands still.
+- **Two links have their whole height again:** the lines under "Psalm 135" and "St. John Chrysostom" stood over a part of them.
+- **A keyboard's ring is seen whole on everything,** on a phone, a tablet and in Arabic. The rope's goes round the knot in hand, a saint reached comes to the middle of the row, and nothing reached lies under the top bar.
+
+`held.patch` is cut from `aa3076557`, with the website's top bar as it went live. The last checks run now, and this file will say each one: speed, every language, the apps' export, the whole unit suite.
+
+The scripts beside this file, against a build that is served: `mock.mjs` (checkMock), `verses.mjs` (is a verse too low for a thumb), `covered.mjs` (does anything stand over a link), `rings.mjs` and `back.mjs` (the keyboard, forth and back), `finger.mjs` (a real finger's scroll), `whole.mjs` with `cut.py` and `page.py` (the pictures), `make-page.mjs` (the page he scrolls), `phones.mjs` (the app's two pictures), `clock.cjs` (a server on another day).
