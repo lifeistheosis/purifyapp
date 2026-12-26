@@ -1,6 +1,6 @@
 # 26. A new reader's first steps
 
-**Waits on his yes.** Drawn 2026-12-26 on the app's own code at `52e55463`; the change is `held.patch`, and none of it is on the branch as app code. Drawn together with the front page (`../15-front-page/`): the two are one first impression, and open on the same icon.
+**Yes**, on his page, 2026-12-26. Built after 2.1's final build is cut on December 29, without the light behind the cross: his word the same night (`.claude/rules/design.md`, "No spotlight, no glow"). Drawn 2026-12-26 on the app's own code at `52e55463`; the change is `held.patch`, and none of it is on the branch as app code. Drawn together with the front page (`../15-front-page/`): the two are one first impression, and open on the same icon.
 
 His word: "we need a better onboarding system". "What are you looking for" stays, "very very important", and his picture cards stay. No Plus in it.
 

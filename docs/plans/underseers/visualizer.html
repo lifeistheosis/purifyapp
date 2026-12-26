@@ -1059,10 +1059,16 @@ body {
 .picks { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 14px; }
 .pick { min-width: 92px; min-height: 44px; padding: 0 20px; border: 0; border-radius: var(--k-radius-pill); background: none; box-shadow: inset 0 0 0 1px var(--k-line-strong); color: var(--k-ink); font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color var(--k-duration-fast) ease, color var(--k-duration-fast) ease; }
 .pick[aria-pressed="true"] { background: var(--k-ink); color: var(--k-ground); box-shadow: none; }
-.send { position: sticky; bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 2; margin-block-start: 20px; padding: 14px; border-radius: 20px; background: var(--k-card); box-shadow: inset 0 0 0 1px var(--k-line-strong), 0 12px 34px rgb(0 0 0 / 0.42); }
-.send::after { content: ""; position: absolute; inset-inline: 0; top: 100%; height: max(14px, env(safe-area-inset-bottom, 0px)); background: var(--k-ground); }
-.send p { margin: 0; text-align: center; font-size: 14px; line-height: 20px; color: var(--k-ink-2); }
-.send .k-button { margin-block-start: 12px; }
+.pick:disabled { opacity: 0.45; cursor: default; }
+/* Where his answer is: its line is always there, so nothing moves when it speaks. */
+.told { display: flex; justify-content: space-between; align-items: center; column-gap: 16px; min-height: 20px; margin: 10px 0 0; font-size: 14px; line-height: 20px; color: var(--k-ink-2); }
+.rows .told span { margin: 0; font-size: 14px; line-height: 20px; }
+.told button { flex: none; min-height: 44px; margin-block: -12px; padding: 0 2px; border: 0; background: none; color: var(--k-ink); font-family: var(--k-font-sans); font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--k-ink-3); text-underline-offset: 4px; cursor: pointer; }
+.note + .told { min-height: 44px; }
+.note + .told button { margin: 0; padding: 0 22px; border-radius: var(--k-radius-pill); box-shadow: inset 0 0 0 1px var(--k-line-strong); font-size: 15px; text-decoration: none; }
+.rows > li:has(.told) { padding-block-end: 9px; }
+#answered .look { display: none; }
+.part { margin: 38px 0 10px; font-size: 20px; line-height: 27px; font-weight: 700; letter-spacing: -0.01em; }
 
 /* Before and after, in one picture. */
 @property --at { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
@@ -1086,7 +1092,6 @@ body {
 .note label { display: block; font-size: 14px; line-height: 20px; font-weight: 600; }
 .note textarea { box-sizing: border-box; display: block; width: 100%; margin-block-start: 8px; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--k-card); box-shadow: inset 0 0 0 1px var(--k-line-strong); color: var(--k-ink); font: 400 16px/23px var(--k-font-sans); resize: none; }
 .note textarea::placeholder { color: var(--k-ink-3); opacity: 1; }
-.note small { display: block; min-height: 18px; margin-block-start: 5px; font-size: 13px; line-height: 18px; color: var(--k-ink-3); }
 
 /* One picture, the whole screen. Nothing lies over it but the cross. */
 .full { box-sizing: border-box; width: 100%; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--k-ground); color: var(--k-ink); overflow: hidden; }
@@ -1179,7 +1184,7 @@ body {
 .wants .ask span { display: block; margin-block-start: 2px; font-size: 15px; line-height: 21px; color: var(--k-ink-2); }
 .wants .ask small { display: block; margin-block-start: 5px; font-size: 13px; line-height: 18px; color: var(--k-ink-3); }
 .wants .pictured { display: grid; grid-template-columns: minmax(0, 1fr) 66px; column-gap: 16px; align-items: start; }
-.wants .pictured > :not(.peek) { grid-column: 1; } .wants .pictured .peek { grid-column: 2; grid-row: 1 / span 2; } .wants .pictured .picks, .wants .pictured .note { grid-column: 1 / -1; }
+.wants .pictured > :not(.peek) { grid-column: 1; } .wants .pictured .peek { grid-column: 2; grid-row: 1 / span 2; } .wants .pictured .picks, .wants .pictured .note, .wants .pictured .told { grid-column: 1 / -1; }
 .wants .picks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .wants .picks[hidden] { display: none; } .wants .pick { min-width: 0; padding: 0 6px; }
 .peek { position: relative; width: 66px; height: 96px; margin: 2px 0 0; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--k-ground); box-shadow: 0 0 0 1px var(--k-line-strong); cursor: pointer; }
 .peek img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
@@ -1256,10 +1261,12 @@ body {
   .chat .end { white-space: pre; line-height: 18px; }
   .tight .chat .end { white-space: pre-line; }
   .foot { margin-block-start: 60px; }
-  .rows .has-look.tall { display: grid; grid-template-columns: minmax(0, 1fr) 240px; grid-template-rows: auto auto 1fr; column-gap: 32px; align-items: start; }
-  .has-look.tall .side { grid-column: 2; grid-row: 1 / span 3; }
+  .rows .has-look.tall { display: grid; grid-template-columns: minmax(0, 1fr) 240px; grid-template-rows: auto auto auto 1fr; column-gap: 32px; align-items: start; }
+  .has-look.tall .side { grid-column: 2; grid-row: 1 / span 4; }
   .has-look.tall .picks { grid-column: 1; grid-row: 2; }
   .has-look.tall .note { grid-column: 1; grid-row: 3; }
+  .has-look.tall .told { grid-column: 1; grid-row: 4; align-self: start; }
+  .rows#answered .has-look.tall { display: block; }
   .rows .has-look.tall .look { margin-block-start: 4px; }
   .sheet { width: 460px; max-height: none; height: 100%; margin-block: 0; margin-inline: auto 0; border-radius: 0; border-start-start-radius: 22px; border-end-start-radius: 22px; padding: 26px 28px 32px; }
 }
@@ -1324,10 +1331,10 @@ body {
   </section>
 
   <section class="view list" id="needs-you" aria-label="Needs you" hidden>
-    <p class="quiet">Your answer moves these.</p>
+    <p class="quiet" id="hint">Tap an answer. It goes to the Overseer by itself.</p>
     <ul class="rows" id="asks"></ul>
     <a class="k-button" id="answer" href="https://claude.ai/code" hidden>Answer in the Overseer's chat</a>
-    <div class="send" id="send" hidden><p id="send-say" role="status"></p><button type="button" class="k-button" id="send-go">Send</button></div>
+    <div id="past" hidden><h2 class="part">Answered</h2><ul class="rows" id="answered"></ul></div>
   </section>
 
   <section class="view list" id="latest" aria-label="Latest" hidden>
@@ -1411,7 +1418,7 @@ body {
   const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
   const wide = matchMedia("(min-width: 900px)");
 
-  const real = { over: null, plan: null, live: null, goals: [], sections: [], chats: [], asks: [], log: [] };
+  const real = { over: null, plan: null, live: null, bell: null, goals: [], sections: [], chats: [], asks: [], log: [] };
   let example = false, view = "now", got = false;
   const board = () => (example ? { ...EXAMPLE, sections: real.sections.length ? real.sections : SECTIONS } : real);
   /* The names alone, for the example before the board has been read. */
@@ -1437,10 +1444,12 @@ body {
     const b = board();
     /* Those at work, or waiting on him, stand first, so a line that glows never runs past a quiet one. */
     const chats = b.chats.filter((c) => c.section === section.id && open(c)).sort((x, y) => (x.state === "open") - (y.state === "open"));
-    const asks = b.asks.filter((a) => a.section === section.id);
-    return { chats, asks, works: chats.some(working), many: chats.filter(working).length, stuck: chats.some(stuck), needs: asks.length > 0 || chats.some((c) => c.state === "needs") };
+    const asks = b.asks.filter((a) => a.section === section.id), left = asks.filter(waits).length;
+    return { chats, asks, left, works: chats.some(working), many: chats.filter(working).length, stuck: chats.some(stuck), needs: left > 0 || chats.some(wantsHim) };
   }
-  const chatEnd = (c) => (c.state === "needs" ? "Your yes" : c.state === "open" ? "Open, quiet" : quietFor(c) ? `No word, ${since(c.at).replace(" ago", "")}` : [DOING[Math.min(c.step, 4)], c.effort && c.effort[0].toUpperCase() + c.effort.slice(1)].filter(Boolean).join(tight ? "\n" : " · "));
+  /* A chat waits on him until he has answered all that its section asks. */
+  const wantsHim = (c) => { const q = board().asks.filter((a) => a.section === c.section); return c.state === "needs" && (!q.length || q.some(waits)); };
+  const chatEnd = (c) => (c.state === "needs" ? (wantsHim(c) ? "Your yes" : "Answered") : c.state === "open" ? "Open, quiet" : quietFor(c) ? `No word, ${since(c.at).replace(" ago", "")}` : [DOING[Math.min(c.step, 4)], c.effort && c.effort[0].toUpperCase() + c.effort.slice(1)].filter(Boolean).join(tight ? "\n" : " · "));
   /* On a narrow computer window the step and its effort stand on two lines. */
   let tight = false;
   const fit = () => { const t = wide.matches && $("sections").clientWidth < 1170; if (t === tight) return false; tight = t; tree.classList.toggle("tight", t); return true; };
@@ -1483,55 +1492,133 @@ body {
     document.querySelector(".corner.live").hidden = !rows.length; put($("live"), !rows.length ? "" : one ? `${web.say} everywhere` : `Website ${web.say}, apps ${apps[0].say}`); put($("coming"), b.live?.next ? `Next: ${b.live.next}` : "");
   }
 
-  /* ── His answers: a tap marks one, and one Send hands them all to the Overseer's chat. What is too big for a tap has no buttons. ── */
-  let store = null, room = null, can = "off", told = "";
+  /* ── His answers: each goes by itself. A tap is kept on the board, and then the one timed task that wakes the Overseer's own chat is set
+     a minute ahead, so taps close together make one message. What is too big for a tap has no buttons. ── */
+  const ROAD = "Claude Code Remote", BELL = "update_trigger", MIN = 60000;
+  let store = null, mcp = null, road = "looking", trouble = "", ringing = false, again = false, slow = false, skew = 0, moved = -1e4;
+  /* mine: an answer the board has not confirmed yet. onWay: being sent. inHand: a maybe he is still writing. missed: did not save. back: taken back. */
+  const mine = new Map(), queue = new Map(), onWay = new Set(), inHand = new Set(), missed = new Set(), back = new Set(), drafts = new Map(), typing = new Map(), taps = new Map();
+  const stamp = () => new Date(Date.now() + skew).toISOString(), find = (id) => board().asks.find((x) => x.id === id);
   const fromWho = (a) => [nameOf(a.section), a.by && `by ${longDay(a.by)}`].filter(Boolean).join(" · ");
   /* A yes or a no has a maybe between them, with a box for his words. */
   const wordsOf = (a) => { const w = a.choices || []; return w.join("|") === "Yes|No" ? ["Yes", "Maybe", "No"] : w; };
-  const answered = () => board().asks.filter((a) => a.answer?.say && wordsOf(a).includes(a.answer.say));
-  const drafts = new Map(), typing = new Map();
+  const said = (a) => !!a.answer?.say && wordsOf(a).includes(a.answer.say), waits = (a) => !a.off && !said(a);
+
+  /* One line under the buttons says where his answer is, and offers one more try where that helps. */
+  const WHY = {
+    approval_required: ["Saved, not sent: Claude needs you to allow it.", "Send"], consent_required: ["Saved, not sent: Claude needs you to allow it.", "Send"],
+    not_in_manifest: ["Saved, not sent. Open this page again, and allow it when Claude asks."], not_granted: ["Saved, not sent. Open this page again, and allow it when Claude asks."],
+    needs_reauth: ["Saved, not sent: connect Claude Code Remote again in Claude's settings.", "Send"], rate_limited: ["Saved, not sent yet: too many at once. Try in a minute.", "Send"],
+  };
+  const LATER = ["Saved. The Overseer reads it when it next wakes."], CLOSED = ["blocked_by_policy", "server_not_connected", "server_not_found", "capability_disabled", "capability_removed", "held_export", "no_bell"];
+  function tell(a) {
+    if (a.off) return [a.off === "done" ? "Done. It stands in Latest." : "Settled: nothing to answer here."];
+    if (missed.has(a.id)) return ["That did not save. Try it once more."];
+    if (example) return [said(a) ? "An example: nothing is sent." : ""];
+    const old = Date.now() + skew - new Date(a.answer?.sent || 0);
+    if (!said(a)) return !back.has(a.id) ? [""] : !a.heard ? ["Taken back."] : ringing || !trouble ? ["Taken back. The Overseer hears of it in a minute or two."] : ["Taken back, but the Overseer has not heard of it.", "Send"];
+    if (a.heard?.at === a.answer.at) return [`The Overseer has it. ${a.heard.say || ""}`.trim()];
+    if (inHand.has(a.id)) return [drafts.get(a.id) ? "Kept as you type." : "", "Send"];
+    if (onWay.has(a.id) || mine.has(a.id)) return [slow ? "Sending. If Claude asks, allow it." : "Sending"];
+    if (a.answer.sent) return old < 4 * MIN ? ["Sent. The Overseer gets it in a minute or two."] : old < 45 * MIN ? ["Sent. The Overseer reads it when it is free."] : ["Sent, and not read yet.", "Send again"];
+    return road === "none" || CLOSED.includes(trouble) ? LATER : WHY[trouble] || ["Saved, not sent yet.", "Send"];
+  }
+  function told(e, a) {
+    const [words, act] = tell(a); let b = e.querySelector("button"); const was = e.offsetHeight; put(e.firstChild, words);
+    if (!act) b?.remove(); else { if (!b) { b = make("button"); b.type = "button"; b.dataset.send = a.id; e.append(b); } put(b, act); }
+    if (was && e.offsetHeight !== was) moved = performance.now();
+  }
+  const toldLine = (a) => { const e = make("p", "told"); e.setAttribute("role", "status"); e.dataset.told = a.id; e.append(make("span")); return e; };
+  /* Every place that shows this answer says the same. */
+  function marks() { const all = new Map([...[seat?.up, seat?.down, opened?.seat].flatMap((s) => (s ? seated(s) : [])), ...board().asks].map((a) => [a.id, a])); for (const e of document.querySelectorAll("[data-told]")) { const a = all.get(e.dataset.told); if (a) told(e, a); } }
+
   function choices(box, a) {
     const words = wordsOf(a); box.hidden = !words.length;
     if (box.dataset.words !== words.join("|")) { box.dataset.words = words.join("|"); box.replaceChildren(...words.map((w) => { const p = make("button", "pick", w); p.type = "button"; p.dataset.pick = w; p.dataset.key = a.id; return p; })); }
-    for (const p of box.children) p.setAttribute("aria-pressed", String(a.answer?.say === p.dataset.pick));
+    for (const p of box.children) { p.setAttribute("aria-pressed", String(a.answer?.say === p.dataset.pick)); p.disabled = !!a.off; }
   }
+  const byHand = matchMedia("(hover: hover) and (pointer: fine)");
   function noteBox(a, where) {
-    const n = make("div", "note"), l = make("label", "", "What would make it a yes?"), t = make("textarea"), s = make("small"); t.id = `note-${where}-${a.id}`; l.htmlFor = t.id; t.rows = 3; t.maxLength = 600; t.placeholder = "Say it in your own words"; t.dataset.note = a.id; s.setAttribute("role", "status");
-    t.addEventListener("input", () => { drafts.set(a.id, t.value); put(s, ""); clearTimeout(typing.get(a.id)); typing.set(a.id, setTimeout(() => keepNote(a.id, s), 700)); });
-    t.addEventListener("change", () => keepNote(a.id, s)); n.append(l, t, s); return n;
+    const n = make("div", "note"), l = make("label", "", "What would make it a yes?"), t = make("textarea"); t.id = `note-${where}-${a.id}`; l.htmlFor = t.id; t.rows = 3; t.maxLength = 600; t.placeholder = "Say it in your own words"; t.dataset.note = a.id;
+    t.addEventListener("input", () => { inHand.add(a.id); drafts.set(a.id, t.value); marks(); clearTimeout(typing.get(a.id)); typing.set(a.id, setTimeout(() => keepNote(a.id), 700)); });
+    t.addEventListener("keydown", (e) => { if (e.key !== "Enter" || e.shiftKey || e.isComposing || !byHand.matches) return; e.preventDefault(); if (full.open) leave(); else { inHand.add(a.id); t.blur(); } });
+    n.append(l, t); return n;
   }
   /* The box is there while it is a maybe, and what he is typing is never written over. */
   function note(at, a, where) {
-    let n = at.querySelector(".note"); const on = a.answer?.say === "Maybe"; if (!on) { n?.remove(); return null; }
+    let n = at.querySelector(".note"); const on = a.answer?.say === "Maybe" && !a.off; if (!on) { n?.remove(); return null; }
     if (!n) { n = noteBox(a, where); at.querySelector(".picks").after(n); if (moves()) n.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: EASE }); }
     const t = n.querySelector("textarea"); if (document.activeElement !== t) { const v = drafts.get(a.id) ?? a.answer.note ?? ""; if (t.value !== v) t.value = v; } return n;
   }
-  const write = async (id, to) => { if (example) return; if (!store) throw 0; await store.doc(`asks/${id}`).update({ answer: to }); };
-  async function keepNote(id, s) {
-    clearTimeout(typing.get(id)); const a = board().asks.find((x) => x.id === id); if (a?.answer?.say !== "Maybe") return; const words = (drafts.get(id) ?? "").trim(); if ((a.answer.note || "") === words) return;
-    a.answer = { ...a.answer, note: words, at: new Date().toISOString() }; try { await write(id, a.answer); put(s, example ? "An example: nothing is saved." : "Saved"); } catch { put(s, "That did not save. Type a little more to try again."); }
+  const boxOf = (id) => (full.open ? full : (sheet.open ? sheet : $("needs-you")).querySelector(`[data-k="${CSS.escape(id)}"]`))?.querySelector("textarea");
+
+  /* One write at a time for each ask, in the order he made them. */
+  function write(id, to) {
+    if (example) return Promise.resolve(); const run = (queue.get(id) || Promise.resolve()).catch(() => {}).then(() => { if (!store) throw 0; return store.doc(`asks/${id}`).update(to); }); queue.set(id, run); return run;
   }
+  /* What he sees changes at once, and goes back if the board did not take it. */
+  async function give(id, to) {
+    const a = find(id); if (!a) return false; const was = a.answer ?? null; a.answer = to; mine.set(id, to); missed.delete(id); render();
+    let kept = true; try { await write(id, { answer: to }); } catch { kept = false; }
+    if (mine.get(id) === to) { mine.delete(id); if (!kept) { missed.add(id); const x = find(id); if (x) x.answer = was; } } render(); return kept;
+  }
+  async function keepNote(id) {
+    clearTimeout(typing.get(id)); const a = find(id); if (a?.answer?.say !== "Maybe") return true; const words = (drafts.get(id) ?? a.answer.note ?? "").trim();
+    if ((a.answer.note || "") === words) return (queue.get(id) || Promise.resolve()).then(() => true, () => false); return give(id, { say: "Maybe", note: words, at: stamp(), sent: null });
+  }
+  /* His words are finished when he leaves their box: then they go. */
+  async function release(id) { if (!inHand.delete(id)) return; marks(); if (!(await keepNote(id))) return; const a = find(id); if (a && said(a) && !a.answer.sent && !onWay.has(id)) ring(); }
+  const letGo = () => { for (const id of [...inHand]) release(id); };
+
   async function answer(id, word) {
-    const a = board().asks.find((x) => x.id === id); if (!a) return; const was = a.answer || null, same = was?.say === word;
-    if (same && word === "Maybe" && (drafts.get(id) ?? was.note)) return void document.activeElement?.closest("dialog, li")?.querySelector("textarea")?.focus();
-    a.answer = same ? null : { say: word, at: new Date().toISOString(), ...(word === "Maybe" && drafts.get(id) ? { note: drafts.get(id).trim() } : {}) }; told = ""; render(); if (full.open) bottom(a);
-    if (full.open && a.answer && word !== "Maybe") setTimeout(leave, moves() ? 260 : 120);
-    if (a.answer?.say === "Maybe") (full.open ? full : (sheet.open ? sheet : $("asks")).querySelector(`[data-k="${CSS.escape(id)}"]`))?.querySelector("textarea")?.focus({ preventScroll: false });
-    try { await write(id, a.answer); } catch { a.answer = was; told = "That did not save. Try it once more."; render(); if (full.open) bottom(a); }
+    const a = find(id), t = performance.now(); if (!a || t - (taps.get(id) ?? -1e4) < 450 || t - moved < 600) return; taps.set(id, t);
+    const was = a.answer || null, same = was?.say === word; if (same && word === "Maybe" && (drafts.get(id) ?? was.note)) return void boxOf(id)?.focus();
+    const to = same ? null : { say: word, note: word === "Maybe" ? (drafts.get(id) ?? "").trim() : "", at: stamp(), sent: null }; clearTimeout(typing.get(id));
+    if (to?.say === "Maybe") inHand.add(id); else inHand.delete(id); if (to) back.delete(id); else back.add(id);
+    const kept = give(id, to); if (full.open) { bottom(find(id)); if (to && word !== "Maybe") setTimeout(leave, moves() ? 260 : 120); }
+    if (to?.say === "Maybe") boxOf(id)?.focus({ preventScroll: false });
+    /* Taken back before it was sent, there is nothing to tell the Overseer. */
+    if (!(await kept)) { if (full.open) bottom(find(id) || a); } else if (!example && !inHand.has(id) && (to || was?.sent || a.heard)) ring();
   }
-  const sends = () => ["available", "available_if_summoned", "available_if_opened"].includes(can);
-  function sendBar() {
-    const n = answered().length, live = !example && sends(); $("send").hidden = !n; if (!n) return;
-    put($("send-say"), told || (example ? "An example: nothing is sent." : live ? "Tap an answer again to take it back." : "Saved. The Overseer reads them when it next wakes."));
-    $("send-go").hidden = !live; put($("send-go"), `Send ${plural(n, "answer", "answers")} to the Overseer`);
+  function send(id) { const a = find(id); if (!a || example) return; if (inHand.has(id)) return void release(id); if (a.answer?.sent) a.answer = { ...a.answer, sent: null }; if (!ringing) ring(); }
+
+  /* The bell. One call at a time, and one more after it for what he tapped meanwhile. Only his tap ever starts it. */
+  async function ring() {
+    if (example) return; again = true; if (ringing) return; ringing = true; const late = setTimeout(() => { slow = true; marks(); }, 2500);
+    while (again) {
+      again = false; const batch = real.asks.filter((a) => said(a) && !a.answer.sent && !inHand.has(a.id)).map((a) => [a.id, a.answer.at]); for (const [id] of batch) onWay.add(id); marks();
+      let bad = ""; try { await arm(real.asks.some((a) => !inHand.has(a.id) && (said(a) ? a.heard?.at !== a.answer.at : !!a.heard))); } catch (e) { bad = e?.code || "failed"; if (bad === "upstream_error" && (await standing()) === "prompt") bad = "approval_required"; }
+      for (const [id] of batch) onWay.delete(id); trouble = bad; if (bad) break;
+      const at = stamp(); for (const [id, then] of batch) { const a = real.asks.find((x) => x.id === id); if (a?.answer?.at === then) { a.answer = { ...a.answer, sent: at }; write(id, { answer: { sent: at } }).catch(() => {}); } }
+    }
+    clearTimeout(late); slow = ringing = again = false; marks();
   }
-  const clean = (w) => w.replace(/[\p{Cf}\p{Co}\p{Cs}]|[^\P{Cc}\n\t]/gu, "");
-  /* The hand-over starts inside the tap itself, as the platform asks. */
-  function send() {
-    const list = answered(); if (!room || !list.length) return;
-    const data = { label: `${plural(list.length, "answer", "answers")} from the Overseer's page`, answers: list.map((a) => ({ ask: a.id, title: clean(a.title), answer: a.answer.say, ...(a.answer.note ? { note: clean(a.answer.note) } : {}) })) };
-    for (let cut = 500; new TextEncoder().encode(JSON.stringify(data)).length > 3800 && cut > 40; cut -= 60) for (const x of data.answers) if (x.note?.length > cut) x.note = `${x.note.slice(0, cut)} (the rest is on the board)`;
-    room.sendToClaudeSession(data, { deliver: can === "available_if_opened" ? "stage" : "send", attachPresence: false }).then(() => { told = "Press Send in the box that opened, and the Overseer acts on them."; sendBar(); }, () => { told = "Saved, and not sent. The Overseer reads them when it next wakes."; sendBar(); });
+  /* He closed Claude's question without answering it: that reads as a fault, and only this tells the two apart. */
+  const standing = async () => { try { return await (await window.claude.use("permissions"))?.state("mcp"); } catch { return ""; } };
+  /* Sets the task a minute ahead, or switches it off when nothing is left to tell. If this device's clock is off, the first reply says so, and the second call is right. */
+  async function arm(on) {
+    await found; if (!mcp || road === "none") throw { code: "server_not_connected" }; const id = real.bell?.id; if (!id) throw { code: "no_bell" };
+    for (let go = 0; ; go++) {
+      const at = new Date(Date.now() + skew + 75000).toISOString().replace(/\.\d+/, ""); let clock = "";
+      try { const r = await mcp.callTool(ROAD, BELL, on ? { trigger_id: id, run_once_at: at, enabled: true } : { trigger_id: id, enabled: false }); clock = r?.payload?.trigger?.updated_at; }
+      catch (e) { clock = e?.code === "tool_error" && /It is now (\S+Z)/.exec([e.message, ...(e.result?.content || []).map((c) => c.text)].join(" "))?.[1]; if (!clock || go) throw e; skew = Date.parse(clock) - Date.now(); continue; }
+      const off = Date.parse(clock || "") - Date.now(); if (go || !on || !Number.isFinite(off) || Math.abs(off - skew) < 40000) return; skew = off;
+    }
+  }
+  /* Whether that road is there: looked for as the page opens, and again when he comes back to it. It never asks him anything. */
+  async function seek() {
+    let m = null; try { m = await window.claude?.use?.("mcp"); } catch { /* told in the line */ } mcp = m; if (!m) { road = "none"; return; }
+    try { const s = (await m.listTools()).servers.find((x) => x.server === ROAD); road = s?.tools?.some((t) => t.name === BELL) ? "open" : "none"; } catch (e) { road = CLOSED.includes(e?.code) ? "none" : "open"; }
+  }
+  let found = Promise.resolve();
+
+  /* ── Rows keep their places while he looks: what is new joins at the end, and what has left the board stays, marked, for this visit.
+     When he comes back, what he has answered stands below. ── */
+  let seat = null, hid = 0; const byDay = (x, y) => said(x) - said(y) || (x.by || "9").localeCompare(y.by || "9") || (x.order || 0) - (y.order || 0), seats = () => ({ ids: [], last: new Map(), on: new Set() });
+  const seated = (s, asks) => { if (asks) { for (const a of [...asks].sort(byDay)) { if (!s.last.has(a.id)) s.ids.push(a.id); s.last.set(a.id, a); } s.on = new Set(asks.map((a) => a.id)); } return s.ids.map((id) => s.last.get(id)).map((a) => (s.on.has(a.id) ? a : { ...a, off: said(a) ? "done" : "gone" })); };
+  function places(asks) {
+    if (!seat || view !== "needs-you") seat = { up: seats(), down: seats() }; const has = (s, a) => s.last.has(a.id), under = (a) => has(seat.down, a) || (!has(seat.up, a) && said(a));
+    return [seated(seat.up, asks.filter((a) => !under(a))), seated(seat.down, asks.filter(under))];
   }
 
   /* ── Before and after, in one picture: the line between them follows the finger ── */
@@ -1565,7 +1652,7 @@ body {
   const full = $("full"); let from = null;
   function bottom(a) {
     const foot = full.querySelector(".foot-bar"), box = foot.querySelector(".picks"); choices(box, a); const n = note(foot, a, "full"); let d = foot.querySelector(".done");
-    if (n && !d) { d = make("button", "k-button done", "Done"); d.type = "button"; d.addEventListener("click", leave); foot.append(d); } else if (!n) d?.remove(); full.classList.toggle("noting", !!n);
+    if (n && !d) { d = make("button", "k-button done", "Send"); d.type = "button"; d.addEventListener("click", leave); foot.append(d); } else if (!n) d?.remove(); full.classList.toggle("noting", !!n);
   }
   function whole(id, thumb) {
     const a = board().asks.find((x) => x.id === id), l = a && lookOf(a); if (!l) return; from = thumb;
@@ -1582,7 +1669,7 @@ body {
   }
   let leaving = false;
   async function leave() {
-    if (!full.open || leaving) return; leaving = true; const t = full.querySelector("textarea"); if (t) keepNote(t.dataset.note, full.querySelector(".note small"));
+    if (!full.open || leaving) return; leaving = true; letGo();
     if (moves()) { full.classList.add("going"); const f = full.querySelector(".look"), g = fly(f, false) || f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }); await g.finished.catch(() => {}); }
     full.close(); full.classList.remove("going"); document.documentElement.style.overflow = ""; leaving = false; render();
   }
@@ -1592,7 +1679,7 @@ body {
   function render() {
     const b = board(); if (!example && !got) return; fit();
     const overWorks = example || (b.over?.state === "working" && !quietFor(b.over));
-    const work = b.chats.filter(working).length + (!example && overWorks ? 1 : 0), need = b.asks.length, won = b.log.filter((r) => today(r.at)).length;
+    const work = b.chats.filter(working).length + (!example && overWorks ? 1 : 0), need = b.asks.filter(waits).length, won = b.log.filter((r) => today(r.at)).length;
     say($("lede"), [work ? `${work} at work` : "No chat at work", need ? `${plural(need, "needs", "need")} you` : "nothing needs you", won && `${won} finished today`].filter(Boolean).join(" · "));
     say(document.querySelector('[data-view="needs-you"]'), need ? `Needs you ${need}` : "Needs you");
     corners(b);
@@ -1611,20 +1698,22 @@ body {
       const next = !h.needs && !h.works && !h.stuck && s.soon ? `Next: ${s.soon}` : "";
       dress(li.firstChild, "sect", [h.works && "works", h.needs && "needs", h.stuck && !h.needs && "stuck"], s.name, next, h.needs ? "Needs you" : h.stuck ? "Gone quiet" : h.works ? `${h.many} at work` : next ? "" : "Quiet");
       keep(ul, h.chats, (c) => { const l = make("li"); l.append(node("chat", c.id, stepRing())); return l; }, (l, c) => {
-        dress(l.firstChild, "chat", [working(c) && "works-chat", c.state === "needs" && "needs", stuck(c) && "stuck"], c.name, c.doing, chatEnd(c));
+        dress(l.firstChild, "chat", [working(c) && "works-chat", wantsHim(c) && "needs", stuck(c) && "stuck"], c.name, c.doing, chatEnd(c));
         l.querySelectorAll("circle").forEach((a, i) => a.classList.toggle("on", i < (c.step | 0)));
       });
       ul.classList.toggle("has", h.chats.length > 0);
     });
 
-    keep($("asks"), [...b.asks].sort((x, y) => (x.by || "9").localeCompare(y.by || "9") || (x.order || 0) - (y.order || 0)), () => { const li = make("li"), t = make("div", "ask"); t.append(make("b"), make("span"), make("small")); li.append(t, make("div", "picks")); return li; }, (li, a) => {
+    const row = () => { const li = make("li"), t = make("div", "ask"); t.append(make("b"), make("span"), make("small")); li.append(t, make("div", "picks")); return li; }, fill = (li, a) => {
       const t = li.firstChild; put(t.children[0], a.title); put(t.children[1], a.say); put(t.children[2], fromWho(a)); choices(li.querySelector(".picks"), a); note(li, a, "row");
+      let m = li.querySelector(".told"); if (!wordsOf(a).length) m?.remove(); else { if (!m) { m = toldLine(a); li.append(m); } told(m, a); }
       let x = t.querySelector("a.plain"); const to = /^https:\/\//.test(a.link || "") ? a.link : ""; if (!to) x?.remove(); else { if (!x) { x = make("a", "plain"); t.append(x); } put(x, a.linkSay || "Open it"); if (x.href !== to) x.href = to; }
       const l = lookOf(a), key = l ? [l.before, l.after].join("|") : ""; if ((li.dataset.look || "") === key) return;
       li.dataset.look = key; li.querySelector(".side")?.remove(); li.className = l ? (l.h > l.w ? "has-look tall" : "has-look") : "";
       if (l) { const side = make("div", "side"), more = make("button", "whole"); more.type = "button"; more.append(icon("expand"), make("em", "", "Full screen")); more.dataset.whole = a.id; side.append(compare(l), more); t.after(side); }
-    });
-    sendBar();
+    };
+    const [up, down] = places(b.asks), stood = [...$("asks").children].map((x) => x.dataset.k); keep($("asks"), up, row, fill); keep($("answered"), down, row, fill); $("past").hidden = !down.length; put($("hint"), up.length ? "Tap an answer. It goes to the Overseer by itself." : "Nothing needs you now.");
+    if (stood.some((k, i) => $("asks").children[i]?.dataset.k !== k)) moved = performance.now();
     const link = !example && b.over?.link; $("answer").hidden = !link; if (link && /^https:\/\//.test(link)) $("answer").href = link;
     keep($("log"), [...b.log].sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 12).map((r) => ({ ...r, id: `${r.at} ${r.say}` })), () => { const li = make("li"); li.append(make("span"), make("small")); return li; }, (li, r) => { put(li.children[0], r.say); put(li.children[1], [nameOf(r.section), clock(r.at)].filter(Boolean).join(" · ")); });
     const last = Math.max(...[...b.log, ...b.chats, b.over || {}].map((x) => +new Date(x.at) || 0));
@@ -1755,7 +1844,7 @@ body {
     [...sheet.children].forEach((c, i) => c.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 400, delay: (was ? 0 : 80) + Math.min(i, 6) * 45, easing: EASE, fill: "backwards" }));
   }
   function sink() {
-    if (!sheet.open || going) return; if (!moves()) { sheet.close(); return; }
+    if (!sheet.open || going) return; letGo(); if (!moves()) { sheet.close(); return; }
     sheet.classList.add("going"); going = sheet.animate([{ transform: "none" }, { transform: away() }], { duration: 240, easing: "cubic-bezier(0.4, 0, 0.9, 0.6)", fill: "forwards" });
     going.finished.then(() => { sheet.close(); sheet.classList.remove("going"); going.cancel(); going = null; }, () => {});
   }
@@ -1788,7 +1877,7 @@ body {
     PATH.forEach((t, i) => { const li = make("li", i < at ? "been" : i === at ? "now" : ""), dot = make("i"); if (i < at) dot.append(icon("check")); li.append(dot, make("span", "", t)); ol.append(li); }); return ol;
   }
   function job(c) {
-    const d = make("section", "job"); d.append(make("small", "", c.state === "needs" ? "Waits for your yes" : c.state === "open" ? "Open, quiet" : stuck(c) ? "Gone quiet" : "Working on"), make("h3", "", c.name), make("p", "", c.doing || ""));
+    const d = make("section", "job"); d.append(make("small", "", c.state === "needs" ? (wantsHim(c) ? "Waits for your yes" : "You have answered") : c.state === "open" ? "Open, quiet" : stuck(c) ? "Gone quiet" : "Working on"), make("h3", "", c.name), make("p", "", c.doing || ""));
     if (c.state !== "open") d.append(path(c)); d.append(make("p", "meta", [effortOf(c), c.at && `last word ${since(c.at)}`].filter(Boolean).join(" · ")), ...go(c.link, "Open the chat")); return d;
   }
   const line = (link, words) => { const a = make("a", "plain", words); a.href = link; return a; };
@@ -1797,9 +1886,9 @@ body {
     for (const a of asks) {
       const li = make("li"), t = make("div", "ask"), l = lookOf(a), box = make("div", "picks"); t.append(make("b", "", a.title), make("span", "", a.say)); if (a.by) t.append(make("small", "", `By ${longDay(a.by)}`)); li.append(t); li.dataset.k = a.id;
       if (l) { const p = make("button", "peek"), im = make("img"), m = make("i"); p.type = "button"; p.dataset.whole = a.id; p.setAttribute("aria-label", `${a.title}: full screen`); im.src = src(l.after); im.alt = ""; m.append(icon("expand")); p.append(im, m); li.append(p); li.className = "pictured"; }
-      choices(box, a); li.append(box); note(li, a, "panel"); if (/^https:\/\//.test(a.link || "")) li.append(line(a.link, a.linkSay || "Open it")); else if (!wordsOf(a).length && talk) li.append(line(talk, "Say it in the Overseer's chat")); ul.append(li);
+      if (/^https:\/\//.test(a.link || "")) li.append(line(a.link, a.linkSay || "Open it")); choices(box, a); li.append(box); note(li, a, "panel"); if (wordsOf(a).length) { const m = toldLine(a); li.append(m); } else if (!a.link && talk) li.append(line(talk, "Say it in the Overseer's chat")); ul.append(li);
     }
-    return block("wants", "Needs you", asks.length, ul);
+    const n = asks.filter(waits).length; return block("wants", n ? "Needs you" : "Answered", n, ul);
   }
   function finished(rows) {
     if (!rows.length) return []; const ul = make("ul"); for (const r of [...rows].sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 4)) { const li = make("li"); li.append(make("i"), make("span", "", r.say), make("small", "", clock(r.at))); ul.append(li); }
@@ -1808,26 +1897,26 @@ body {
   const fold = (title, words) => { const d = make("details", "fold"), m = make("summary", "", title); m.append(icon("fold")); d.append(m, list(words)); return d; };
   const crew = (rows) => { const ul = make("ul", "crew"); for (const r of rows) { const li = make("li"), n = make("button"); n.type = "button"; n.dataset.open = r.kind; n.dataset.key = r.key; const f = make("span", `mini ${r.cls}`); f.append(r.at); n.append(f, make("b", "", r.name), make("span", "", r.end)); li.append(n); ul.append(li); } return ul; };
   const small = (c) => { const at = stepRing(); at.querySelectorAll("circle").forEach((a, i) => a.classList.toggle("on", i < (c.step | 0))); return at; };
-  const chatFace = (c) => [working(c) && "works-chat", c.state === "needs" && "needs"].filter(Boolean).join(" ");
+  const chatFace = (c) => [working(c) && "works-chat", wantsHim(c) && "needs"].filter(Boolean).join(" ");
   function agent(kind, key) {
     const b = board(), out = [];
     if (kind === "over") {
       const on = example || (b.over?.state === "working" && !quietFor(b.over)), work = b.chats.filter(working).length + (!example && on ? 1 : 0), won = b.log.filter((r) => today(r.at)).length;
       out.push(top("The whole project", "Overseer", on ? "At work" : "Quiet", `over${on ? " works" : ""}`, ringOf("eye")));
-      const d = make("section", "job"), figures = make("div", "figures"); for (const [n, words, to] of [[work, "at work", "now"], [b.asks.length, b.asks.length === 1 ? "needs you" : "need you", "needs-you"], [won, "finished today", "latest"]]) { const f = make("button"); f.type = "button"; f.dataset.view = to; f.append(make("b", "", String(n)), make("small", "", words)); figures.append(f); }
+      const d = make("section", "job"), figures = make("div", "figures"); for (const [n, words, to] of [[work, "at work", "now"], [b.asks.filter(waits).length, b.asks.filter(waits).length === 1 ? "needs you" : "need you", "needs-you"], [won, "finished today", "latest"]]) { const f = make("button"); f.type = "button"; f.dataset.view = to; f.append(make("b", "", String(n)), make("small", "", words)); figures.append(f); }
       d.append(make("small", "", "Right now"), make("h3", "", b.over?.doing || ""), figures, ...(b.over?.at ? [make("p", "meta", `Max effort · last word ${since(b.over.at)}`)] : []), ...go(!example && b.over?.link, "Open the chat")); out.push(d);
       out.push(block("team", "Its sections", 0, crew(b.sections.map((s) => { const h = how(s); return { kind: "sect", key: s.id, name: s.name, end: h.needs ? "Needs you" : h.stuck ? "Gone quiet" : h.works ? "At work" : "Quiet", cls: [h.works && "works", h.needs && "needs"].filter(Boolean).join(" "), at: ringOf(s.icon) }; }))), ...finished(b.log));
       out.push(fold("How work comes up", ["A chat does one job, and tells its Underseer in one line.", "An Underseer runs its section by its own rules, and tells the Overseer in one line.", "The Overseer keeps the goals, and tells you."]));
     } else if (kind === "sect") {
-      const s = b.sections.find((x) => x.id === key); if (!s) return null; const h = how(s), lead = h.chats.find((c) => c.state !== "open"), rest = h.chats.filter((c) => c !== lead);
-      out.push(top("Underseer", s.name, [h.many && (h.many === 1 ? "At work" : `${h.many} at work`), h.stuck && "gone quiet", h.asks.length && plural(h.asks.length, "thing needs you", "things need you")].filter(Boolean).join(" · ") || "Quiet", ["sect", h.works && "works", h.needs && "needs"].filter(Boolean).join(" "), ringOf(s.icon)));
-      if (s.holds) out.push(make("p", "holds", s.holds)); if (lead) out.push(job(lead)); if (h.asks.length) out.push(wants(h.asks));
+      const s = b.sections.find((x) => x.id === key); if (!s) return null; const h = how(s), asks = seated((opened.seat ||= seats()), h.asks), lead = h.chats.find((c) => c.state !== "open"), rest = h.chats.filter((c) => c !== lead);
+      out.push(top("Underseer", s.name, [h.many && (h.many === 1 ? "At work" : `${h.many} at work`), h.stuck && "gone quiet", h.left && plural(h.left, "thing needs you", "things need you")].filter(Boolean).join(" · ") || "Quiet", ["sect", h.works && "works", h.needs && "needs"].filter(Boolean).join(" "), ringOf(s.icon)));
+      if (s.holds) out.push(make("p", "holds", s.holds)); if (lead) out.push(job(lead)); if (asks.length) out.push(wants(asks));
       if (rest.length) out.push(block("team", lead ? "Its other chats" : "Its chats", 0, crew(rest.map((c) => ({ kind: "chat", key: c.id, name: c.name, end: chatEnd(c).replace("\n", " · "), cls: chatFace(c), at: small(c) })))));
       out.push(...finished(b.log.filter((r) => r.section === s.id))); const then = lead ? s.after : s.next; if (then) out.push(block("then", lead ? "After this" : "Next", 0, make("p", "", then)));
       if (!h.chats.length && !example && /^https:\/\//.test(b.over?.link || "")) out.push(line(b.over.link, "Ask the Overseer to start it")); if (s.rules?.length) out.push(fold("Its own rules", s.rules));
     } else {
       const c = b.chats.find((x) => x.id === key); if (!c) return null; const s = b.sections.find((x) => x.id === c.section), at = small(c); at.append(icon(s?.icon || "chat"));
-      out.push(top(`Chat in ${nameOf(c.section)}`, c.name, c.state === "needs" ? "Waits for your yes" : working(c) ? "At work" : stuck(c) ? "Gone quiet" : "Quiet", chatFace(c), at), job(c), ...finished(b.log.filter((r) => r.section === c.section)));
+      out.push(top(`Chat in ${nameOf(c.section)}`, c.name, c.state === "needs" ? (wantsHim(c) ? "Waits for your yes" : "You have answered") : working(c) ? "At work" : stuck(c) ? "Gone quiet" : "Quiet", chatFace(c), at), job(c), ...finished(b.log.filter((r) => r.section === c.section)));
       if (s) { const h = how(s); out.push(block("team", "Part of", 0, crew([{ kind: "sect", key: s.id, name: s.name, end: h.needs ? "Needs you" : h.works ? "At work" : "Quiet", cls: [h.works && "works", h.needs && "needs"].filter(Boolean).join(" "), at: ringOf(s.icon) }]))); }
     }
     return out;
@@ -1835,9 +1924,9 @@ body {
   /* What is open stays true while it is open, and what he is typing is never touched. */
   let opened = null, shows = "";
   function refill() {
-    if (!sheet.open || going || !opened || !["over", "sect", "chat"].includes(opened.kind)) return; const e = document.activeElement; if (e && sheet.contains(e) && /^(TEXTAREA|INPUT)$/.test(e.tagName)) return;
-    const out = agent(opened.kind, opened.key); if (!out) return sink(); const now = out.map((x) => x.outerHTML).join(""); if (now === shows) return; shows = now;
-    const y = sheet.scrollTop, unfolded = !!sheet.querySelector("details[open]"); sheet.replaceChildren(...out); if (unfolded) { const d = sheet.querySelector("details"); if (d) d.open = true; } sheet.scrollTop = y;
+    if (!sheet.open || going || !opened || !["over", "sect", "chat"].includes(opened.kind)) return; const e = document.activeElement; if (e && sheet.contains(e) && /^(TEXTAREA|INPUT)$/.test(e.tagName)) return marks();
+    const out = agent(opened.kind, opened.key); if (!out) return sink(); const now = out.map((x) => x.outerHTML).join(""); if (now === shows) return marks(); shows = now; const on = e && sheet.contains(e) && e.dataset.pick ? `[data-key="${CSS.escape(e.dataset.key)}"][data-pick="${CSS.escape(e.dataset.pick)}"]` : "";
+    const y = sheet.scrollTop, unfolded = !!sheet.querySelector("details[open]"); sheet.replaceChildren(...out); marks(); if (on) sheet.querySelector(on)?.focus({ preventScroll: true }); if (unfolded) { const d = sheet.querySelector("details"); if (d) d.open = true; } sheet.scrollTop = y;
   }
   /* On a computer the one he picked stays lit, and the rest steps back. */
   function light(kind, key) {
@@ -1845,7 +1934,7 @@ body {
     const set = (k, v) => sheet.style.setProperty(k, `${Math.round(v)}px`); if (!on) { set("--rx", 0); set("--ry", 0); return; } set("--sx", r.left + r.width / 2); set("--sy", r.top + r.height / 2); set("--rx", r.width / 2 + 62); set("--ry", r.height / 2 + 62);
   }
   function show(kind, key) {
-    opened = { kind, key }; light(kind, key); if (kind === "over" || kind === "sect" || kind === "chat") { const out = agent(kind, key); if (!out) return; shows = out.map((x) => x.outerHTML).join(""); sheet.replaceChildren(...out); return rise(); }
+    opened = { kind, key }; light(kind, key); if (kind === "over" || kind === "sect" || kind === "chat") { const out = agent(kind, key); if (!out) return; shows = out.map((x) => x.outerHTML).join(""); sheet.replaceChildren(...out); marks(); return rise(); }
     const b = board(), out = [];
     if (kind === "week") {
       const next = nextStart(b.plan), past = gone(b.plan);
@@ -1882,8 +1971,8 @@ body {
   }
   function look(next, quietly) {
     const to = TABS.includes(next) ? next : "now", from = view, lively = !quietly && to !== from && moves();
-    if (lively) slide(tab(from), tab(to));
-    view = to; for (const v of TABS) { $(v).hidden = v !== to && !(lively && v === from); $(v).inert = v !== to; tab(v).setAttribute("aria-pressed", String(v === to)); }
+    if (lively) slide(tab(from), tab(to)); letGo(); if (to !== from) seat = null;
+    view = to; if (to !== from && to === "needs-you") render(); for (const v of TABS) { $(v).hidden = v !== to && !(lively && v === from); $(v).inert = v !== to; tab(v).setAttribute("aria-pressed", String(v === to)); }
     if (lively) {
       const side = TABS.indexOf(to) > TABS.indexOf(from) ? 1 : -1, old = $(from);
       old.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${side * -18}px)` }], { duration: 110, easing: "ease-out", fill: "forwards" }).finished.then((a) => { if (view !== from) old.hidden = true; a.cancel(); }, () => {});
@@ -1895,11 +1984,11 @@ body {
   async function turn(on) {
     if (example === on) return;
     if (scrollY > 60) { if (!moves()) scrollTo(0, 0); else { scrollTo({ top: 0, behavior: "smooth" }); await new Promise((ok) => { const t = setTimeout(ok, 800); addEventListener("scrollend", () => { clearTimeout(t); ok(); }, { once: true }); }); } }
-    example = on; if (view !== "now") look("now"); render();
+    example = on; seat = null; if (view !== "now") look("now"); render();
   }
   document.addEventListener("click", (e) => {
     const p = e.target.closest("[data-pick]"); if (p) return void answer(p.dataset.key, p.dataset.pick);
-    if (e.target.closest("#send-go")) return send();
+    const s = e.target.closest("[data-send]"); if (s) return send(s.dataset.send);
     const w = e.target.closest("[data-whole]"); if (w) return whole(w.dataset.whole, w.closest(".side")?.querySelector(".look") || w);
     const t = e.target.closest("[data-open],[data-view],[data-example],[data-motion]"); if (!t) return;
     if (t.dataset.open) show(t.dataset.open, t.dataset.key);
@@ -1908,6 +1997,8 @@ body {
     else { chosen = true; try { localStorage.setItem("overseer:motion", "on"); } catch { /* kept for this visit only */ } calm(); shown = false; render(); }
   });
   addEventListener("hashchange", () => look(location.hash.slice(1)));
+  /* Leaving the box, by a tap anywhere else on the page, sends his words. Going to another window sends nothing. */
+  document.addEventListener("focusout", (e) => { const id = e.target.dataset?.note; if (id && document.hasFocus() && e.relatedTarget?.dataset?.key !== id) release(id); });
 
   /* On a computer, the way from the thing under the pointer up to the Overseer is lit, and the rest steps back. */
   function heat(n) {
@@ -1923,7 +2014,7 @@ body {
   let settled = 0; const settle = () => { if (ticking || !shown || view !== "now") return; if (fit()) return render(); lines(); clearTimeout(settled); settled = setTimeout(shine, 180); };
   const resized = new ResizeObserver(settle); resized.observe(tree);
   wide.addEventListener("change", settle); less.addEventListener("change", () => { calm(); settle(); });
-  document.fonts?.ready?.then(settle); document.addEventListener("visibilitychange", () => { if (!document.hidden) { render(); settle(); } });
+  document.fonts?.ready?.then(settle); document.addEventListener("visibilitychange", () => { if (document.hidden) { hid = Date.now(); return; } if (Date.now() - hid > 2 * MIN && !inHand.size) seat = null; if (road === "none") found = seek().then(marks); render(); settle(); });
   setInterval(() => { if (!document.hidden) render(); }, 60000);
 
   /* ── The board itself: kept beside the page, and written by the chats ── */
@@ -1937,22 +2028,20 @@ body {
     store = db;
     const failed = () => { clearTimeout(slow); unread("The board could not be read. Open the page again in a moment."); };
     const rows = (s) => s.docs.map((d) => ({ ...d.data(), id: d.id }));
-    const need = new Set(["goals", "sections", "chats", "asks", "log", "over"]);
+    const need = new Set(["goals", "sections", "chats", "asks", "log", "over", "bell"]);
     const read = (what) => { need.delete(what); if (!need.size) { got = true; clearTimeout(slow); } if (got) soon(); };
-    for (const what of ["goals", "sections", "chats", "asks"]) db.collection(what).orderBy("order").limit(200).onSnapshot((s) => { real[what] = rows(s); read(what); }, failed);
+    for (const what of ["goals", "sections", "chats", "asks"]) db.collection(what).orderBy("order").limit(200).onSnapshot((s) => { real[what] = rows(s).map((d) => (what === "asks" && mine.has(d.id) ? { ...d, answer: mine.get(d.id) } : d)); read(what); }, failed);
     let seen = 0;
     db.doc("board/log").onSnapshot((s) => {
       real.log = (s.exists && s.data().rows) || []; const newest = Math.max(0, ...real.log.map((r) => +new Date(r.at) || 0)); read("log");
       if (seen && newest > seen && !example) { news = real.log.find((r) => +new Date(r.at) === newest)?.section || null; settle(); } seen = newest;
     }, failed);
     for (const what of ["plan", "live"]) db.doc(`board/${what}`).onSnapshot((s) => { real[what] = s.exists ? s.data() : null; if (got) soon(); }, () => { /* the corner stays as it was */ });
+    db.doc("board/bell").onSnapshot((s) => { real.bell = s.exists ? s.data() : null; read("bell"); }, () => read("bell"));
     db.doc("board/overseer").onSnapshot((s) => { real.over = s.exists ? s.data() : null; read("over"); }, failed);
   }
-  /* Whether an answer can go straight to the chat: asked again each time the page is looked at. */
-  const ask = async () => { try { can = room ? await room.canSendToClaudeSession() : "off"; } catch { can = "off"; } if (shown || view !== "now") sendBar(); };
-  async function openRoad() { try { room = await window.claude?.use?.("room"); } catch { room = null; } ask(); addEventListener("focus", ask); document.addEventListener("visibilitychange", () => { if (!document.hidden) ask(); }); }
   calm(); look(location.hash.slice(1) || "now", true);
-  start(); openRoad();
+  start(); found = seek().then(() => { if (got) marks(); });
 }
 </script>
 </body>

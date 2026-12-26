@@ -1,0 +1,124 @@
+// The languages' kit for the ten great saints (README.md beside this file). Run it from the root of a copy of the app
+// in which ten-saints.patch stands, as a .mjs file outside the repository:
+//
+//   cp docs/plans/saints/languages/kit.mjs.txt /tmp/kit.mjs
+//   node --experimental-strip-types /tmp/kit.mjs english <folder>          english.json: what is put into each language
+//   node --experimental-strip-types /tmp/kit.mjs glossary <folder>         <lang>.txt: the church words the app has already
+//   node --experimental-strip-types /tmp/kit.mjs check [<lang> ...]        the shape of data/pages/saints.<lang>.json
+//   node --experimental-strip-types /tmp/kit.mjs put-in                    all twenty there: the loader and its test go in
+import fs from "node:fs";
+import path from "node:path";
+
+const ROOT = process.cwd();
+const TEN = [
+  "demetrius-of-thessalonica", "panteleimon-the-healer", "john-climacus", "macrina-the-younger", "joachim-and-anna",
+  "olga-of-kiev", "vladimir-of-kiev", "andrew-of-crete", "charalampus-of-magnesia", "blaise-of-sebaste",
+];
+const LANGS = "ar bg de el es fil fr hu id it ka ne pl pt ro ru sr tr uk ur".split(" ");
+const SCRIPT = { ar: "Arabic", ur: "Arabic", bg: "Cyrillic", ru: "Cyrillic", sr: "Cyrillic", uk: "Cyrillic", el: "Greek", ka: "Georgian", ne: "Devanagari" };
+const at = (...p) => path.join(ROOT, ...p);
+const { SAINTS } = await import(at("lib/saints/saints.ts"));
+const english = Object.fromEntries(TEN.map((slug) => {
+  const s = SAINTS.find((x) => x.slug === slug);
+  if (!s) throw new Error(`${slug} is not in lib/saints/saints.ts: apply ten-saints.patch first`);
+  return [slug, { ...(s.byname ? { byname: s.byname } : {}), epithet: s.epithet, shortBio: s.shortBio }];
+}));
+const [what, ...rest] = process.argv.slice(2);
+
+if (what === "english") {
+  fs.mkdirSync(rest[0], { recursive: true });
+  fs.writeFileSync(path.join(rest[0], "english.json"), JSON.stringify(english, null, 2) + "\n");
+  console.log("english.json written");
+} else if (what === "glossary") {
+  const CHURCH = /\b(saints?|sts?\.|martyrs?|hieromartyrs?|confessors?|monks?|nuns?|monaster\w+|monastic\w*|abb(ot|ess|a)|bishops?|archbishops?|patriarchs?|priests?|deacons?|prophets?|apostles?|equal|theotokos|mother of god|lent|pascha|feasts?|fast(s|ing)?|icons?|relics?|repos\w+|bapti\w+|church|councils?|hymns?|canons?|prayers?|bless\w*|anoint\w*|unction|troparion|kontakion|ascetic\w*|hermits?|elders?|orthodox\w*|christ)\b/i;
+  const en = JSON.parse(fs.readFileSync(at("lib/i18n/messages/en.json"), "utf8"));
+  fs.mkdirSync(rest[0], { recursive: true });
+  for (const lang of LANGS) {
+    const m = JSON.parse(fs.readFileSync(at("lib/i18n/messages", `${lang}.json`), "utf8"));
+    const rows = Object.entries(en).filter(([k, v]) => typeof v === "string" && v.length <= 90 && CHURCH.test(v) && m[k] && m[k] !== v).map(([k, v]) => `${v}  =  ${m[k]}`);
+    fs.writeFileSync(path.join(rest[0], `${lang}.txt`), [...new Set(rows)].join("\n") + "\n");
+  }
+  console.log(`${LANGS.length} glossaries written`);
+} else if (what === "check") {
+  const digits = (s) => s.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[०-९]/g, (d) => "०१२३४५६७८९".indexOf(d));
+  const numbers = (s) => (digits(s).match(/\d+/g) ?? []).map(Number);
+  let bad = 0;
+  let seen = 0;
+  const say = (m) => { bad++; console.log(m); };
+  for (const lang of rest.length ? rest : LANGS) {
+    const f = at("data/pages", `saints.${lang}.json`);
+    if (!LANGS.includes(lang) || !fs.existsSync(f)) { say(`${lang}: no file`); continue; }
+    const raw = fs.readFileSync(f, "utf8");
+    let all;
+    try { all = JSON.parse(raw); } catch (e) { say(`${lang}: not JSON: ${e.message}`); continue; }
+    if (raw !== JSON.stringify(all, null, 2) + "\n") say(`${lang}: not written as JSON.stringify(x, null, 2) and a newline`);
+    if (Object.keys(all).join() !== TEN.join()) say(`${lang}: the saints are ${Object.keys(all)}`);
+    for (const [slug, en] of Object.entries(english)) {
+      const where = `${lang} ${slug}`;
+      const d = all[slug];
+      if (!d) { say(`${where}: missing`); continue; }
+      seen++;
+      if (Object.keys(d).join() !== Object.keys(en).join()) say(`${where}: keys ${Object.keys(d)}, the English has ${Object.keys(en)}`);
+      for (const k of Object.keys(en)) {
+        const v = d[k];
+        if (typeof v !== "string" || !v.trim()) { say(`${where}: ${k} is empty`); continue; }
+        if (v !== v.trim() || /  /.test(v)) say(`${where}: ${k} has stray spaces`);
+        if (/[\u2014\u2013]/.test(v)) say(`${where}: ${k} has an em or en dash`);
+        if (v.normalize("NFC") !== v || /\uFFFD|\\u/.test(v)) say(`${where}: ${k} has a broken letter`);
+        if (v === en[k]) say(`${where}: ${k} is still the English`);
+        if (SCRIPT[lang]) {
+          const own = (v.match(new RegExp(`\\p{Script=${SCRIPT[lang]}}`, "gu")) ?? []).length;
+          const latin = (v.match(/\p{Script=Latin}/gu) ?? []).length;
+          if (own < 5 || latin > 0) say(`${where}: ${k} has ${latin} Latin letters, ${own} of its own`);
+        }
+      }
+      if (d.epithet && d.epithet.split(" · ").length !== en.epithet.split(" · ").length) say(`${where}: the epithet has another number of parts`);
+      if (d.shortBio) {
+        const have = numbers(d.shortBio);
+        for (const n of numbers(en.shortBio)) if (!have.includes(n)) say(`${where}: the number ${n} is not in the entry`);
+        const r = [...d.shortBio].length / [...en.shortBio].length;
+        if (r < 0.55 || r > 1.75) say(`${where}: the entry is ${Math.round(r * 100)}% of the English's length`);
+      }
+    }
+  }
+  console.log(bad ? `${bad} to mend, in ${seen} entries` : `the shape is right in ${seen} entries`);
+  process.exit(bad ? 1 : 0);
+} else if (what === "put-in") {
+  const missing = LANGS.filter((l) => !fs.existsSync(at("data/pages", `saints.${l}.json`)));
+  if (missing.length) throw new Error(`not there yet: ${missing.join(" ")}`);
+  const f = at("components/saints/lifeLoaders.ts");
+  let t = fs.readFileSync(f, "utf8");
+  if (t.includes("IN_EVERY_LANGUAGE")) throw new Error("the loader is in already");
+  const lives = t.indexOf("/**\n * Each saint's life written in another language, by the saint");
+  if (lives < 0) throw new Error("components/saints/lifeLoaders.ts: the lives' comment has moved");
+  t = `${t.slice(0, lives)}type EntryWords = Record<string, SaintWords>;
+
+/**
+ * The entries written in all twenty other languages, ten great saints' first (docs/plans/saints/README.md): one file
+ * for each language, data/pages/saints.<lang>.json, with each such saint in it by his slug. A file for each saint and
+ * language, as the lives below have, would put two hundred import()s in the script of every saint's page for ten
+ * saints; this puts twenty, and a saint added to these files adds one line, his slug, to IN_EVERY_LANGUAGE.
+ */
+const ENTRY_WORDS: Loaders<EntryWords> = {
+${LANGS.map((l) => `  ${l}: () => import("@/data/pages/saints.${l}.json").then((m) => m.default as EntryWords),`).join("\n")}
+};
+
+/** The saints whose entry stands in those files (lib/saints/__tests__/greatSaintsLanguages.test.ts holds the two together). */
+export const IN_EVERY_LANGUAGE: readonly string[] = [
+${[...TEN].sort().map((s) => `  ${JSON.stringify(s)},`).join("\n")}
+];
+
+const entryIn = (slug: string): Loaders<SaintWords> =>
+  Object.fromEntries(Object.entries(ENTRY_WORDS).map(([lang, load]) => [lang, () => load().then((all) => all[slug])]));
+
+${t.slice(lives)}`;
+  const open = t.indexOf("export const LIFE_LOADERS");
+  const end = t.indexOf("\n};", open);
+  if (open < 0 || end < 0) throw new Error("components/saints/lifeLoaders.ts: LIFE_LOADERS has moved");
+  t = `${t.slice(0, end)}\n  ...Object.fromEntries(IN_EVERY_LANGUAGE.map((slug) => [slug, entryIn(slug)])),${t.slice(end)}`;
+  fs.writeFileSync(f, t);
+  fs.copyFileSync(at("docs/plans/saints/languages/greatSaintsLanguages.test.ts.txt"), at("lib/saints/__tests__/greatSaintsLanguages.test.ts"));
+  console.log("the loader and its test are in: npx vitest run lib/saints lib/i18n, then typecheck");
+} else {
+  console.log("english <folder> | glossary <folder> | check [<lang> ...] | put-in");
+}

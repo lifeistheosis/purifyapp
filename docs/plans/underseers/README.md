@@ -1,6 +1,6 @@
 # One Overseer, an Underseer for each section, and their chats
 
-**Where it stands:** the visualizer is his to use since 2026-12-25, with the six additions and before and after. The system is switched on the same evening: "yes to all".
+**Where it stands:** the visualizer is his to use since 2026-12-25, with the six additions and before and after. Since 2026-12-26 his answers go to the Overseer by themselves. The system was switched on in the evening of the 25th: "yes to all".
 
 ## His words, 2026-12-25
 
@@ -44,16 +44,19 @@ Filmed frame by frame and measured on a phone's size with the processor slowed f
 
 ### How it stays true
 
-The page holds no data. It reads its own small store, and changes by itself as a chat writes to it (`db_write`, slug `c77c21d8-f9fd-49be-b30b-65a11f41ab01`). Only his account can read or write it. A chat that says it is at work and has not written for an hour and a half is shown as "No word", so the page never calls a silent chat busy. So `at` is read from the clock (`date -u`), never guessed: a time still to come hides a chat that has gone quiet.
+The page holds no data. It reads its own small store, and changes by itself as a chat writes to it (`db_write`, slug `c77c21d8-f9fd-49be-b30b-65a11f41ab01`). Only his account can read or write it. A chat that says it is at work and has not written for 45 minutes is shown as "No word", so the page never calls a silent chat busy. So `at` is read from the clock (`date -u`), never guessed: a time still to come hides a chat that has gone quiet.
 
 | Document | Holds | Written by |
 |---|---|---|
 | `chats/<short name>` | `section`, `name` (2 to 4 words), `doing` (one short line), `step` (0 to 5 done), `state` (`working`, `needs`, `open`, `done`), `at`, `link`, `order` | The chat: when it starts, at each step, when it ends |
 | `sections/<id>` | `name`, `icon`, `holds`, `next`, `rules` (three short lines), `order` | Its Underseer |
-| `asks/<short name>` | `section`, `title`, `say`, `by` (a day, if it has one), `order` | Its Underseer; deleted once he has answered |
+| `asks/<short name>` | `section`, `title`, `say`, `by` (a day, if it has one), `order`, and what stands below | Its Underseer. `answer` is his, `heard` is the Overseer's, which deletes the ask once it has acted |
 | `goals/<id>` | `name`, `when`, `day`, `parts` (`t`, `done`, `who`, `by`), `order` | The Overseer |
 | `board/overseer` | `doing`, `state`, `at`, `link` | The Overseer |
 | `board/log` | `rows` (`at`, `section`, `say`), the newest 30 | Whoever finishes something |
+| `board/plan` | `used`, `at`, `starts` | He types `used` on the page |
+| `board/live` | `rows` (`name`, `say`, `link`), `next` | The Overseer, at each release |
+| `board/bell` | `id`, `to`, `at`: the one timed task that wakes the Overseer's chat (below) | The Overseer, when it moves to a fresh chat |
 
 No reader's name, no figure of money or accounts, no key.
 
@@ -61,7 +64,7 @@ No reader's name, no figure of money or accounts, no key.
 
 "yes to all. and also ensure it include a before and after with a image slider to show me the different in what im accepting if its needed", then "just add a button to open the image up full screen. and the image has a x button top right and a yes, no, and a maybe in the middle allowing a box ... to show the text that is a maybe with more context" (2026-12-25). Pictures: `additions/`.
 
-1. **Yes, Maybe, No in "Needs you".** A tap marks an answer, a second tap takes it back, and a maybe opens a box for his words. Nothing goes until he presses Send, which hands them all to the Overseer's chat at once. Too big for a tap, so typed in the chat: the website, the stores, money, legal words, doctrine, and anything sent to readers.
+1. **Yes, Maybe, No in "Needs you".** A tap answers, a second tap takes it back, and a maybe opens a box for his words. Each goes to the Overseer's chat by itself (below). Too big for a tap, so typed in the chat: the website, the stores, money, legal words, doctrine, and anything sent to readers.
 2. **Before and after,** where the thing asked can be seen: one picture with a line that follows the finger. "Full screen" opens it whole, with a cross at the top and the same three answers along the foot.
 3. **This week's limit,** top left: the share used, which he types once a day, beside how much of the week has gone.
 4. **Live now,** top right: the version readers have, and the next one.
@@ -69,11 +72,34 @@ No reader's name, no figure of money or accounts, no key.
 6. **Each chat's effort,** and "No word, 52 min" for one not heard from in 45 minutes.
 7. **Finished today,** in the line at the top.
 
-**How an ask carries them** (`asks/<short name>`, beside the fields above): `choices` (`["Yes", "No"]`, which shows as three, or two short names of his options), `look` (`before` and `after`, the ids `upload_asset` gives, with `w` and `h`; `after` alone when the thing is new), `link` with `linkSay`. Both pictures are the same screen at the same size, 780 by 1688 for a phone. His answer lands in `answer` (`say`, `note`, `at`): **the Overseer reads `asks` each time it wakes**, acts on what is answered, then deletes it. Answers also reach the chat when he presses Send. That road, from the page to the chat, is tried with him the first time.
+**How an ask carries them** (`asks/<short name>`, beside the fields above): `choices` (`["Yes", "No"]`, which shows as three, or two short names of his options), `look` (`before` and `after`, the ids `upload_asset` gives, with `w` and `h`; `after` alone when the thing is new), `link` with `linkSay`. Both pictures are the same screen at the same size, 780 by 1688 for a phone. His answer lands in `answer` (`say`, `note`, `at`, `sent`): **the Overseer reads `asks` each time it wakes**, writes `heard` on what is new, acts on it, then deletes it.
 
 Checked: every tap, drag, note and sheet on two phones and a computer; saved and taken back in the real viewer; the kit's check on six states at 360, 390, 412 and 1032 on every palette. Not seen on his own phone.
 
 **A fault he found the same evening:** a line ran from the top of the page down to a chat. A chat's line started under its section's status, and a section at rest no longer has one. It starts under the whole of what the section says now, and the check that every line stays inside the tree fails on the page before it.
+
+## How his answers reach the Overseer
+
+His words, 2026-12-26: "when you click send blank answer to the overseer, it literally opens a whole new Claude chat, which is not practical. find some type of way to automate this process." On his page since 00:34 UTC that night: "yes, do all of it".
+
+**The road.** A tap is kept on the board at once. Then the page sets one timed task, bound to the Overseer's own chat, to ring about 75 seconds ahead, so taps close together make one ring. The chat wakes, writes `heard` on each answer (`at`, copied from the answer, and `say`, one plain line), and acts. One line under the buttons says where the answer is: "Sending", "Sent. The Overseer gets it in a minute or two.", then "The Overseer has it." with that line. A maybe goes when he leaves its box, or presses Enter on a computer. Taking back an answer that was sent is told too.
+
+**The first tap asks him once.** Claude shows "Give this artifact access?", and he presses Allow. If he declines, closes it or is signed out, the answer is still kept on the board, and the line says so, with "Send" where another try helps.
+
+**What it can reach.** The page may call one tool, `update_trigger` of the connector "Claude Code Remote". That tool could change any of his timed tasks, so the page passes one id alone, read from `board/bell`, and only his account can open the page or write to its board. Nothing rings by itself: only his tap sets it.
+
+**Tried,** 2026-12-26: from end to end with a test row, tapped at 00:35:10 UTC and heard at 00:37:22, with no new chat; 101 checks on two phones and a computer; Claude's own viewer in seven states (allowed before, asked and allowed, declined, closed, signed out, not answering, not there). **Not tried:** the call with his own permission, which only his first tap can show, and his own phone.
+
+**A fresh Overseer** makes its own task, in its own chat, since a task cannot be moved to another: "Answers from the Overseer's page", to run once, with the words below, then switched off. It writes `id`, `to` and `at` in `board/bell`. The old task stays off. A task's words can be changed only from the chat it is bound to.
+
+> Ven has answered on his page, "Purify Overseer" (artifact c77c21d8-f9fd-49be-b30b-65a11f41ab01). Only he can write there, and only his tap sets this task, about a minute ahead: it never runs by itself. His answers are on the page's board.
+>
+> 1. List the collection `asks`. New are the asks that have an `answer` whose `at` is not the same text as `heard.at`. An ask that has `heard` and no `answer` was taken back. If there is nothing new, say that in one line and stop.
+> 2. At once, before any work, write on each new one: `heard` = {"at": "<answer.at, copied exactly>", "say": "<one short plain line: what happens now>"}. His page then shows "The Overseer has it", with that line. For one taken back: stop what it began if that can still be done, and remove `heard`.
+> 3. Act on it by `docs/roles/overseer.md`. A tap is enough for what is small. The website, a store, money, legal words, doctrine and anything sent to readers still wait for his own words, typed in the chat: then `say` tells him that.
+> 4. When it is done, delete the ask and put one line in `board/log`, so he finds it under Latest.
+>
+> In the chat, one short line is enough: his page shows him the rest. If a fresh Overseer takes over, it makes this same task for its own chat and writes the new id in `board/bell`.
 
 ## The panel when he clicks an agent
 

@@ -1,0 +1,973 @@
+diff --git a/app/(app)/campaigns/detail/page.tsx b/app/(app)/campaigns/detail/page.tsx
+index b04b4858..d90065ac 100644
+--- a/app/(app)/campaigns/detail/page.tsx
++++ b/app/(app)/campaigns/detail/page.tsx
+@@ -32,7 +32,7 @@ export default function CampaignDetailPage() {
+         <CampaignPage
+           bar={
+             <MobileTopBar
+-              titleKey="community.prayerCampaigns"
++              titleKey="community.prayTogether"
+               back
+               backFallback={HOME}
+               revealTitleOn="campaign-title"
+@@ -40,7 +40,7 @@ export default function CampaignDetailPage() {
+               trailing={<CampaignMenuButton />}
+             />
+           }
+-          plainBar={<MobileTopBar titleKey="community.prayerCampaigns" back backFallback={HOME} />}
++          plainBar={<MobileTopBar titleKey="community.prayTogether" back backFallback={HOME} />}
+         />
+       </CampaignsGate>
+     </ArrivalBoundary>
+diff --git a/app/(app)/campaigns/page.tsx b/app/(app)/campaigns/page.tsx
+index 9b5e763d..a1352126 100644
+--- a/app/(app)/campaigns/page.tsx
++++ b/app/(app)/campaigns/page.tsx
+@@ -27,7 +27,7 @@ export default function CampaignsPage() {
+   if (!campaignsInBuild()) notFound();
+   return (
+     <CampaignsGate>
+-      <MobileTopBar titleKey="community.prayerCampaigns" back backFallback="/community#pray" revealTitleOn={BOARD_TITLE} />
++      <MobileTopBar titleKey="community.prayTogether" back backFallback="/community#pray" revealTitleOn={BOARD_TITLE} />
+       <CampaignBoard />
+     </CampaignsGate>
+   );
+diff --git a/components/campaigns/CampaignBoard.tsx b/components/campaigns/CampaignBoard.tsx
+index 482dd891..a558a463 100644
+--- a/components/campaigns/CampaignBoard.tsx
++++ b/components/campaigns/CampaignBoard.tsx
+@@ -1,52 +1,45 @@
+ "use client";
+ 
+ import Link from "next/link";
+-import { useEffect, useState } from "react";
++import { useEffect, useState, type CSSProperties } from "react";
+ 
+-import { BoardRow } from "@/components/campaigns/CampaignRow";
+-import { ActionMenu } from "@/components/community/ActionMenu";
+-import { PrayedByMany } from "@/components/campaigns/PrayedByMany";
++import { campaignHref } from "@/components/campaigns/CampaignRow";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+-import { WayPlate } from "@/components/prayers/mine/WayRow";
+-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+-import { Lampada } from "@/components/ui/icons/Lampada";
+ import { Plus } from "@/components/ui/icons/Plus";
+-import { Scroll } from "@/components/ui/icons/Scroll";
+-import { Sliders } from "@/components/ui/icons/Sliders";
+ import { SkeletonList } from "@/components/ui/Skeleton";
+-import { fetchBoard, type BoardResult } from "@/lib/campaigns/client";
+-import { KIND_LABEL, boardKinds, ofKind, type CampaignKind } from "@/lib/campaigns/model";
++import { fetchBoard, fetchNine, type BoardResult, type Nine } from "@/lib/campaigns/client";
++import type { PublicCampaign } from "@/lib/campaigns/model";
+ import { useCampaignUpkeep } from "@/lib/campaigns/useCampaignUpkeep";
++import { NEED_ICON, dayText, kindLabel } from "@/lib/campaigns/words";
+ 
+ /** The id of the page's own heading: its bar takes the name once this has gone up under it. */
+ export const BOARD_TITLE = "campaigns-title";
+ 
+-const DOOR_ROW = "set-link rule-way flex w-full items-center gap-3 text-start";
++const NIGHT = "var(--color-night)";
++const ground = (part: number) => `color-mix(in srgb, ${NIGHT} ${part}%, transparent)`;
++const ink = (part: number) => `color-mix(in srgb, var(--color-paper) ${part}%, transparent)`;
++/** The soft light one prayer's page has behind its icon. */
++const POOL = `radial-gradient(closest-side, ${ink(11)} 0%, ${ink(9)} 30%, ${ink(5)} 58%, ${ink(1.5)} 82%, transparent 100%)`;
++const MELT = "linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / .5) 5%, black 12%, black 58%, rgb(0 0 0 / .5) 78%, transparent 97%)";
++
++/** How many of those asking stand on the board before the rest are asked for. */
++const FIRST = 4;
++/** The one door to asking. The new words of this page and of one prayer's go into the 21 catalogs with the build. */
++const ASK = "Ask for prayers";
+ 
+ /**
+- * Every campaign running now (1.9), where "See all" under Pray together
+- * leads: the page's name and its one line, the way to start one, the
+- * campaigns as rows of one lit panel, newest first, and under them the
+- * reader's own and the rules.
+- *
+- * A choice of kind sits behind the sliders at the end of the list's heading,
+- * as Talk together's filters do (components/community/FeedTabs.tsx; the
+- * notes, 2.10): one kind at a time, the sliders lit and saying its name
+- * while one is on, and the lit choice again goes back to every campaign. It
+- * is offered only when the board holds two kinds or more, and only among the
+- * kinds that are there. It filters what is on the screen: the board is asked
+- * for once, whole, and a choice asks the server nothing.
++ * Pray Together, redrawn (note 49), brief: tonight's nine o'clock prayer, the people being prayed for, and the
++ * way to ask. The rules stand where one asks. Still to build: a reader's own first among the rows.
+  *
+- * Nobody is counted, here or anywhere: a row says what a campaign is for and
+- * until when. "Prayed by many" (components/campaigns/PrayedByMany.tsx) shows
+- * an order and no figure, and is switched off on the server.
++ * The number is everyone's and stands on the prayer all share. Beside a person's name there is none: numbers
++ * side by side would rank the needs. One nobody has prayed for yet asks for the first.
+  */
+ export function CampaignBoard() {
+   const { t } = useTranslate();
+   const [board, setBoard] = useState<BoardResult | null>(null);
++  const [nine, setNine] = useState<Nine | null>(null);
+   const [version, setVersion] = useState(0);
+-  // The kind chosen behind the sliders, or none: every campaign.
+-  const [kind, setKind] = useState<CampaignKind | null>(null);
++  const [whole, setWhole] = useState(false);
+   useCampaignUpkeep(true);
+ 
+   useEffect(() => {
+@@ -54,117 +47,124 @@ export function CampaignBoard() {
+     void fetchBoard().then((res) => {
+       if (live) setBoard(res);
+     });
++    void fetchNine().then((res) => {
++      if (live) setNine(res);
++    });
+     return () => {
+       live = false;
+     };
+   }, [version]);
+ 
+   const all = board?.state === "ok" ? board.campaigns : [];
+-  const kinds = boardKinds(all);
+-  // A kind that has left the board since it was chosen is no choice: every campaign is shown.
+-  const chosen = kind !== null && kinds.includes(kind) ? kind : null;
+-  const shown = ofKind(all, chosen);
++  const shown = whole ? all : all.slice(0, FIRST);
+ 
+   return (
+-    <section data-campaign-board="" className="bg-night px-5 pb-12 pt-6 md:px-8 md:py-14">
+-      <div className="mx-auto w-full max-w-[640px]">
+-        <header>
+-          <h1 id={BOARD_TITLE} className="font-serif text-title font-bold leading-[1.1] tracking-[-0.01em] text-paper">
+-            {t("community.prayerCampaigns")}
+-          </h1>
+-          <p className="mt-3 max-w-[58ch] font-serif text-[15px] italic leading-[1.5] text-paper/70">{t("shop.prayWithTheFaithfulFor")}</p>
+-          <Link
+-            href="/campaigns/new"
+-            className="tap-press reader-lit mt-5 inline-flex min-h-11 items-center gap-2 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
+-          >
++    <section data-campaign-board="" data-sans-headings="" className="overflow-x-clip bg-night pb-12 text-paper md:pb-20">
++      <Tonight nine={nine} />
++      <div className="mx-auto w-full max-w-[1240px] px-5 md:px-8">
++        {/* The way to ask stands on the list's own line, so someone in trouble finds it without scrolling. */}
++        <div className="mt-6 flex min-h-11 items-center justify-between gap-3 md:mt-12">
++          <h2 className="text-[20px] leading-tight tracking-[-0.015em] text-paper">{t("campaigns.newlyAsked")}</h2>
++          <Link href="/campaigns/new" className="tap-press inline-flex min-h-11 shrink-0 items-center gap-1.5 font-sans text-[15px] font-semibold text-paper">
+             <Plus size={17} />
+-            {t("shop.startACampaign")}
++            {ASK}
+           </Link>
+-        </header>
+-
+-        <div className="mt-9 flex min-h-11 items-center gap-3">
+-          <h2 id="board-asked" className="min-w-0 flex-1 font-sans text-detail font-semibold text-paper/80">
+-            {t("campaigns.newlyAsked")}
+-          </h2>
+-          {kinds.length > 1 ? (
+-            <ActionMenu
+-              className="shrink-0"
+-              label={t("campaigns.new.whatFor")}
+-              lit={chosen !== null}
+-              glyph={
+-                <>
+-                  <Sliders size={19} />
+-                  {chosen ? <span className="max-w-[11rem] truncate">{t(KIND_LABEL[chosen])}</span> : null}
+-                </>
+-              }
+-              items={kinds.map((k) => ({
+-                label: t(KIND_LABEL[k]),
+-                checked: k === chosen,
+-                // The lit choice again goes back to every campaign.
+-                onSelect: () => setKind(k === chosen ? null : k),
+-              }))}
+-            />
+-          ) : null}
+-        </div>
+-        <div className="mt-2">
+-          {board === null ? (
+-            <div aria-busy aria-label={t("shop.gatheringTheCampaigns")}>
+-              <SkeletonList rows={4} />
+-            </div>
+-          ) : board.state !== "ok" ? (
+-            <p role="alert" className="font-sans text-detail leading-relaxed text-paper/70">
+-              {t("campaigns.loadFailed")}{" "}
+-              <button
+-                type="button"
+-                onClick={() => {
+-                  // Asked again behind the line (Updates 93).
+-                  setVersion((v) => v + 1);
+-                }}
+-                className="hit-44 font-semibold text-paper underline underline-offset-4"
+-              >
+-                {t("community.tryAgain")}
+-              </button>
+-            </p>
+-          ) : board.campaigns.length === 0 ? (
+-            <p className="font-sans text-detail leading-relaxed text-paper/70">{t("campaigns.newlyAskedNone")}</p>
+-          ) : (
+-            <div className="set-panel" role="group" aria-labelledby="board-asked" data-board-kind={chosen ?? "all"}>
+-              {shown.map((c) => (
+-                <BoardRow key={c.id} campaign={c} />
+-              ))}
+-            </div>
+-          )}
+         </div>
++        {board === null ? (
++          <div aria-busy aria-label={t("shop.gatheringTheCampaigns")}>
++            <SkeletonList rows={4} />
++          </div>
++        ) : board.state !== "ok" ? (
++          <p role="alert" className="font-sans text-[15px] text-paper/75">
++            {t("campaigns.loadFailed")}{" "}
++            <button type="button" onClick={() => setVersion((v) => v + 1)} className="hit-44 font-semibold text-paper underline underline-offset-4">
++              {t("community.tryAgain")}
++            </button>
++          </p>
++        ) : (
++          <ul className="md:mt-3 md:grid md:grid-cols-2 md:gap-x-8 lg:grid-cols-4">
++            {shown.map((c) => (
++              <li key={c.id}>
++                <Person campaign={c} />
++              </li>
++            ))}
++          </ul>
++        )}
++        {all.length > shown.length ? (
++          <button type="button" onClick={() => setWhole(true)} className="mt-2 inline-flex min-h-11 items-center font-sans text-[15px] font-medium text-paper/75 hover:text-paper">
++            {t("common.seeAll")}
++          </button>
++        ) : null}
++      </div>
++    </section>
++  );
++}
+ 
+-        {/* "Prayed by many", the second list and never the first: built, and
+-            switched off on the server (lib/campaigns/parts.ts). It draws
+-            nothing and asks nothing until the server says it is on. */}
+-        <PrayedByMany kind={chosen} />
+-
+-        {/* The reader's own, and the rules, as rows of a panel of their own. */}
+-        <div className="set-panel mt-9">
+-          <Link href="/campaigns/mine" className={DOOR_ROW}>
+-            <WayPlate>
+-              <Lampada size={18} />
+-            </WayPlate>
+-            <span className="min-w-0 flex-1">
+-              <span className="set-label">{t("campaigns.mine.title")}</span>
+-            </span>
+-            <ChevronRight size={15} className="set-chev rtl:-scale-x-100" />
+-          </Link>
+-          <Link href="/campaigns/rules" className={DOOR_ROW}>
+-            <WayPlate>
+-              <Scroll size={18} />
+-            </WayPlate>
+-            <span className="min-w-0 flex-1">
+-              <span className="set-label">{t("campaigns.rules.title")}</span>
+-            </span>
+-            <ChevronRight size={15} className="set-chev rtl:-scale-x-100" />
+-          </Link>
++/**
++ * The nine o'clock prayer: one short prayer each evening, the same for everyone. Each time zone joins as its own
++ * nine comes, so the number is everyone whose nine came before, on the reader's own date. Where none has come
++ * yet it is last night's, so nobody is shown a zero, and it never says "praying now".
++ */
++function Tonight({ nine }: { nine: Nine | null }) {
++  const { t, locale } = useTranslate();
++  const atNine = new Date().getHours() >= 21;
++  const tonight = atNine ? (nine?.tonight ?? 0) : 0;
++  const count = tonight || (nine?.last_night ?? 0);
++  const who = count === 1 ? "One person" : `${new Intl.NumberFormat(locale).format(count)} people`;
++  const title = count === 0 ? "Tonight at nine" : `${who} prayed at nine ${tonight ? "tonight" : "last night"}.`;
++  return (
++    // From a tablet up the icon stands whole beside the words, at a size its own pixels fill, and nothing lies on it.
++    <div className="relative isolate md:mx-auto md:grid md:max-w-[1240px] md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-10 md:px-8 md:pt-9">
++      <div className="absolute inset-x-0 -top-3 -z-10 md:hidden" style={{ maskImage: MELT, WebkitMaskImage: MELT }}>
++        {/* eslint-disable-next-line @next/next/no-img-element */}
++        <img src="/shop/media/holy-trinity-rublev-mounted.jpg" alt="The Holy Trinity, by St Andrei Rublev" width={964} height={1200} fetchPriority="high" className="block w-full" />
++      </div>
++      <div className="w-full px-5 pt-[min(86.5vw,46svh)] md:px-0 md:pt-0">
++        <div className="relative">
++          <div aria-hidden className="absolute -inset-x-5 bottom-0 -top-[92px] -z-10 md:hidden" style={{ background: `linear-gradient(to bottom, transparent 0, ${ground(72)} 78px, ${ground(90)} 150px, ${NIGHT} 240px)` }} />
++          <h1 id={BOARD_TITLE} className="font-sans text-[15px] leading-snug text-paper/85" style={{ "--heading-weight": 500 } as CSSProperties}>
++            {t("community.prayTogether")}
++          </h1>
++          <p className="mt-2 text-balance font-sans text-[34px] font-bold leading-[1.06] tracking-[-0.03em] text-paper md:text-[40px] lg:text-[60px]">{title}</p>
++          <p className="mt-3 font-sans text-[19px] font-medium leading-[1.35] text-paper/90 lg:mt-5 lg:text-[21px]">{atNine ? "Now it’s your turn." : "One short prayer, the same for everyone."}</p>
++          <button type="button" className="tap-press mt-6 flex min-h-[52px] w-full items-center justify-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night md:mt-8 md:w-[240px]">
++            {atNine ? t("streak.pray") : t("campaigns.remindMe")}
++          </button>
+         </div>
+-
+-        <p className="mt-9 border-t border-paper/10 pt-5 font-sans text-caption leading-[1.6] text-paper/70">{t("shop.campaignsAreThePrayersOf")}</p>
+       </div>
+-    </section>
++      <div className="relative isolate hidden md:block">
++        <div aria-hidden className="absolute -inset-[34%] -z-10 rounded-full" style={{ background: POOL }} />
++        {/* eslint-disable-next-line @next/next/no-img-element */}
++        <img src="/shop/media/holy-trinity-rublev-mounted.jpg" alt="The Holy Trinity, by St Andrei Rublev" width={964} height={1200} className="block h-[340px] w-auto rounded-[10px] shadow-[0_18px_50px_-12px_rgb(0_0_0/.55)] lg:h-[min(500px,56svh)]" />
++      </div>
++    </div>
++  );
++}
++
++/** One person: the icon of the need, "For" and a first name, what for, and until when. */
++function Person({ campaign: c }: { campaign: PublicCampaign }) {
++  const { t, locale } = useTranslate();
++  const icon = NEED_ICON[c.intention] ?? NEED_ICON.other;
++  const forName = c.subject_name ? `For ${c.subject_name}` : c.title;
++  const what = c.for_whom === "departed" ? t("shop.memoryEternal") : t(kindLabel(c));
++  const then = c.prayed === 0 ? "Be the first to pray" : c.ends_on ? t("prayers.diptychs.wallUntil", { date: dayText(c.ends_on, locale) }) : null;
++  return (
++    <Link href={campaignHref(c.id)} data-campaign-row="" className="tap-press flex min-h-[84px] items-center gap-4 py-2 text-start">
++      {/* eslint-disable-next-line @next/next/no-img-element */}
++      <img src={icon.src} alt="" width={icon.width} height={icon.height} className="h-[68px] w-[54px] shrink-0 rounded-[7px] object-cover object-top" />
++      <span className="min-w-0 flex-1">
++        <span className="block truncate font-sans text-[18px] font-semibold leading-snug tracking-[-0.01em] text-paper">{forName}</span>
++        {/* A date is never cut in two: four across on a computer, the need and the day take a line each. */}
++        <span className="mt-0.5 block font-sans text-[15px] leading-snug text-paper/75">
++          <span className="inline-block lg:block">{what}</span>
++          {then ? (
++            <>
++              <span className="lg:hidden"> · </span>
++              <span className="inline-block lg:block">{then}</span>
++            </>
++          ) : null}
++        </span>
++      </span>
++    </Link>
+   );
+ }
+diff --git a/components/campaigns/CampaignPage.tsx b/components/campaigns/CampaignPage.tsx
+index b4f6c489..bad16214 100644
+--- a/components/campaigns/CampaignPage.tsx
++++ b/components/campaigns/CampaignPage.tsx
+@@ -4,79 +4,56 @@ import Link from "next/link";
+ import { useRouter, useSearchParams } from "next/navigation";
+ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+ 
+-import { CAMPAIGN_DOORS, CampaignDoors, type CampaignDoor } from "@/components/campaigns/CampaignDoors";
+ import { CampaignChangeSheet } from "@/components/campaigns/CampaignChangeSheet";
+ import { CampaignMenuButton } from "@/components/campaigns/CampaignMenuButton";
+-import { CampaignJoinSheet } from "@/components/campaigns/CampaignJoinSheet";
+-import { CampaignComments, CampaignUpdates, useCampaignThread } from "@/components/campaigns/CampaignNotes";
+-import { CampaignPictures, useCampaignPictures } from "@/components/campaigns/CampaignPictures";
+ import { CampaignReportSheet } from "@/components/campaigns/CampaignReportSheet";
+ import { SafetyLine } from "@/components/campaigns/SafetyLine";
+ import { TickLines } from "@/components/campaigns/TickLines";
+-import { CommunityAvatar } from "@/components/community/CommunityAvatar";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { ButtonRow, Row, Switch } from "@/components/settings/LitPanel";
+ import { ArrivingImage } from "@/components/ui/ArrivingImage";
+ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+ import { Bookmark } from "@/components/ui/icons/Bookmark";
+-import { ChatBubble } from "@/components/ui/icons/ChatBubble";
+-import { Check } from "@/components/ui/icons/Check";
+ import { Close } from "@/components/ui/icons/Close";
+ import { Erase } from "@/components/ui/icons/Erase";
+ import { Pen } from "@/components/ui/icons/Pen";
+ import { Hourglass } from "@/components/ui/icons/Hourglass";
+-import { Lampada } from "@/components/ui/icons/Lampada";
+ import { Orans } from "@/components/ui/icons/Orans";
+-import { Plus } from "@/components/ui/icons/Plus";
+ import { Shield } from "@/components/ui/icons/Shield";
+ import { ShareButton } from "@/components/ui/ShareButton";
+ import { Lock } from "@/components/ui/icons/Lock";
+ import { Sheet } from "@/components/ui/Sheet";
+-import { carriedOne, withBanner, type CarryPick } from "@/lib/campaigns/carried";
+-import { closeCampaign, fetchCampaign, keepCampaign, setCommentsOpen, setListed, takeDownCampaign, type OneResult } from "@/lib/campaigns/client";
+-import { CLOSINGS, isDay, isRunning, mayRunAgain, type Closing, type PublicCampaign } from "@/lib/campaigns/model";
++import { closeCampaign, fetchCampaign, keepCampaign, setListed, takeDownCampaign, type OneResult } from "@/lib/campaigns/client";
++import { CLOSINGS, isRunning, mayRunAgain, type Closing, type PublicCampaign } from "@/lib/campaigns/model";
+ import { CAMPAIGN_MENU_EVENT } from "@/lib/campaigns/pageMenu";
+ import { campaignUpkeep } from "@/lib/campaigns/useCampaignUpkeep";
+-import { useCampaignPrayer } from "@/lib/campaigns/useCampaignPrayer";
+ import { useCampaignPart } from "@/lib/campaigns/useCampaignsOpen";
+-import { updateCarried, useCarried } from "@/lib/campaigns/useCarried";
+-import { campaignPicture, dayText, forWhomLabel, lengthTo, placeText, prayerName, setIn, standingLabel } from "@/lib/campaigns/words";
+-import { cn } from "@/lib/cn";
++import { NEED_ICON, campaignPicture, kindLabel, setIn, standingLabel } from "@/lib/campaigns/words";
+ import { blockCommunityAuthor } from "@/lib/community/client";
+-import { DEPARTED_PRAYER, departedPrayer } from "@/lib/prayers/commemoration";
++import { departedPrayer } from "@/lib/prayers/commemoration";
+ import { getPrayerIcon } from "@/lib/prayers/icons";
+-import { SUPPORT_EMAIL } from "@/lib/legal/entity";
+ import { goBack } from "@/lib/nav/goBack";
+-import { hashFor, tabFromHash } from "@/lib/ui/sectionTabs";
+-import { todayKey } from "@/lib/rhythm/dayKey";
+ 
+ /** Where the campaigns live in the app: Community's first half. */
+ const HOME = "/community#pray";
+ 
+-/** The saint's row's pill (components/saints/BumpButton.tsx). */
+-const PILL =
+-  "tap-press inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-pill px-4 font-sans text-ui font-semibold motion-safe:transition-colors";
++/** The light behind the icon: a soft pool of the page's own ink, falling off with no edge. */
++const ink = (part: number) => `color-mix(in srgb, var(--color-paper) ${part}%, transparent)`;
++const POOL = `radial-gradient(closest-side, ${ink(11)} 0%, ${ink(9)} 30%, ${ink(5)} 58%, ${ink(1.5)} 82%, transparent 100%)`;
+ 
+ /**
+- * A campaign's own page (1.9), built as a saint's page is: its picture at
+- * the head under a clear bar, its name over the picture's foot, then what a
+- * reader does with it. Pray goes to the prayer, which stands whole on the
+- * page with the name in it, word for word from the prayer book and with its
+- * printing. Add to my prayers puts the name into the reader's own prayers
+- * (CampaignJoinSheet). Share sends its link, which names nobody.
++ * One prayer's page, redrawn (note 49), one column on a phone and on a computer: the icon whole, who it is for
++ * and what its asker says, how many have prayed, the prayer with the name in it, and Amen.
+  *
+- * Nobody is counted: the page says who asked, what for, and until when.
++ * Updates and comments are gone from it: its asker changes the one line instead, from the menu at the top. The
++ * longer prayer a need carries (a psalm, the Trisagion) is said where the name is, in the prayers of those who
++ * add it to theirs, and "Add to my prayers" waits on the finish, after Amen.
+  *
+- * Its creator sees it while it waits for a moderator, and can close it early
+- * or take it down from the menu at the top; everyone else finds Report and
+- * Block there.
++ * The number is everyone's, never the reader's own and never a zero.
+  *
+- * The two bars are the page file's own (app/(app)/campaigns/detail/page.tsx),
+- * handed in, because only a page or a layout mounts a bar (lib/nav/__tests__/
+- * backBar.test.ts). `bar` starts clear over the picture and is set only once
+- * the campaign is on the screen, so it finds the title it waits for;
+- * `plainBar` stands over the page while it opens, or when there is nothing to
+- * open.
++ * Its asker sees it while it waits for a moderator, and can close it early or take it down from the menu;
++ * everyone else finds Report and Block there. The two bars are the page file's own, handed in, because only a
++ * page or a layout mounts a bar (lib/nav/__tests__/backBar.test.ts).
+  */
+ export function CampaignPage({ bar, plainBar }: { bar: ReactNode; plainBar: ReactNode }) {
+   const { t } = useTranslate();
+@@ -126,12 +103,10 @@ export function CampaignPage({ bar, plainBar }: { bar: ReactNode; plainBar: Reac
+ }
+ 
+ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+-  const { t, tn, locale } = useTranslate();
++  const { t, locale } = useTranslate();
+   const router = useRouter();
+   const [campaign, setCampaign] = useState(first);
+-  const carried = useCarried();
+-  const today = todayKey();
+-  const [sheet, setSheet] = useState<"join" | "menu" | "report" | "end" | "change" | null>(null);
++  const [sheet, setSheet] = useState<"menu" | "report" | "end" | "change" | null>(null);
+   // Set when the change sheet hears that a moderator has read the campaign; asked once, as that sheet is put away.
+   const readAgain = useRef(false);
+   const [confirm, setConfirm] = useState<"takeDown" | "block" | null>(null);
+@@ -139,62 +114,21 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+   const [busy, setBusy] = useState(false);
+   const [notice, setNotice] = useState<string | null>(null);
+   const [failed, setFailed] = useState<string | null>(null);
+-  // Which door is open, kept in the address as a saint's page keeps its own
+-  // (lib/ui/sectionTabs.ts): #updates and #comments, and nothing for About.
+-  // This part of the page is only ever drawn on the device, once the
+-  // campaign has come, so the address can be read in the first render.
+-  const [door, setDoor] = useState<CampaignDoor>(() => (typeof window === "undefined" ? "about" : tabFromHash(window.location.hash, CAMPAIGN_DOORS)));
+-  // Its updates and comments (phase 2). None while it waits for a moderator,
+-  // and none under one of July's, which takes no words.
+-  const hasThread = campaign.status !== "held" && campaign.days !== null;
+   // "Prayed by many" is switched off on the server; its row in the creator's
+   // menu is drawn only once the server says the part is on.
+   const manyOn = useCampaignPart("many");
+-  const { result: thread, reload: reloadThread } = useCampaignThread(campaign.id, hasThread);
+-  // Pictures are switched off on the server too: asked for, and drawn, only
+-  // once the server says the part is on, and never under one of July's.
+-  const picturesOn = useCampaignPart("pictures") && campaign.days !== null;
+-  const { result: pictures, reload: reloadPictures } = useCampaignPictures(campaign.id, picturesOn);
+-  // The first picture a moderator has cleared is the page's head. One that
+-  // still waits never is, so its creator sees the head every reader sees.
+-  const headPicture = pictures?.state === "ok" ? (pictures.pictures.pictures.find((p) => !p.held) ?? null) : null;
+-  // Whether this campaign has a picture at all, its creator's own that wait
+-  // among them. In 1.9 none has: pictures come in 1.9.1 (lib/campaigns/parts.ts).
+-  const hasPictures = pictures?.state === "ok" && pictures.pictures.pictures.length > 0;
+ 
+   const name = campaign.subject_name ?? campaign.title;
++  const forName = campaign.subject_name ? `For ${name}` : name;
+   const running = isRunning(campaign);
+   const standing = campaign.status === "active" && !running ? "campaigns.ended" : standingLabel(campaign.status);
+   const mine = campaign.mine === true;
+-  const added = carriedOne(carried, campaign.id, today) !== null;
+-  const pick: CarryPick | null =
+-    running && isDay(campaign.ends_on)
+-      ? {
+-          id: campaign.id,
+-          name,
+-          title: campaign.title,
+-          forWhom: campaign.for_whom,
+-          prayer: campaign.prayer_rule && campaign.prayer_id ? { rule: campaign.prayer_rule, id: campaign.prayer_id } : null,
+-          lastDay: campaign.ends_on,
+-          banner: campaign.banner ?? null,
+-        }
+-      : null;
+-  const psalm = useCampaignPrayer(pick?.prayer ?? (campaign.prayer_rule && campaign.prayer_id ? { rule: campaign.prayer_rule, id: campaign.prayer_id } : null));
+-  // The icon its creator chose (2.0, lib/campaigns/banner.ts), or its kind's.
+-  const icon = getPrayerIcon(campaignPicture(campaign.for_whom, campaign.banner));
+-  const length = lengthTo(campaign, locale, t, tn);
+-  const started = dayText(campaign.starts_on ?? campaign.created_at.slice(0, 10), locale);
++  // The icon its creator chose (2.0, lib/campaigns/banner.ts), or its need's own.
++  const icon = (campaign.banner ? getPrayerIcon(campaignPicture(campaign.for_whom, campaign.banner)) : null) ?? NEED_ICON[campaign.intention] ?? NEED_ICON.other;
+   const creator = campaign.creator_name;
+-  const place = placeText(campaign, locale);
+   // Run it again: for its creator, once it is over. The start page opens with its parts.
+   const againHref = mayRunAgain(campaign) ? `/campaigns/new?from=${encodeURIComponent(campaign.id)}` : null;
+ 
+-  // A picture its creator changed reaches the reader's own card of it, once they open its page.
+-  const carriedBanner = carried.find((c) => c.id === campaign.id.toLowerCase())?.banner ?? null;
+-  useEffect(() => {
+-    if (added && carriedBanner !== (campaign.banner ?? null)) updateCarried((list) => withBanner(list, campaign.id, campaign.banner ?? null));
+-  }, [added, carriedBanner, campaign.id, campaign.banner]);
+-
+   // The ••• at the top is the bar's, and asks (lib/campaigns/pageMenu.ts).
+   useEffect(() => {
+     const open = () => setSheet("menu");
+@@ -202,33 +136,6 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+     return () => window.removeEventListener(CAMPAIGN_MENU_EVENT, open);
+   }, []);
+ 
+-  // Pray on its card under Pray together leads here, to the prayer: the page
+-  // was still opening when the address named it, so it is found now.
+-  useEffect(() => {
+-    if (window.location.hash !== "#campaign-prayer") return;
+-    document.getElementById("campaign-prayer")?.scrollIntoView({ block: "start" });
+-  }, []);
+-
+-  function openDoor(next: CampaignDoor) {
+-    setDoor(next);
+-    window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}${hashFor(next, CAMPAIGN_DOORS)}`);
+-  }
+-
+-  // Pray leads to the prayer, which is behind About: from another door the
+-  // door is opened first, and the prayer is reached once it is drawn.
+-  const [toPrayer, setToPrayer] = useState(0);
+-  useEffect(() => {
+-    if (toPrayer === 0) return;
+-    const el = document.getElementById("campaign-prayer");
+-    el?.scrollIntoView({ block: "start" });
+-    el?.focus({ preventScroll: true });
+-  }, [toPrayer]);
+-  function pray(e: { preventDefault: () => void }) {
+-    e.preventDefault();
+-    openDoor("about");
+-    setToPrayer((n) => n + 1);
+-  }
+-
+   /** Its creator keeps it out of "Prayed by many", or lets it stand there (his yes to item 118). */
+   async function list(next: boolean) {
+     if (busy) return;
+@@ -243,20 +150,6 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+     setCampaign({ ...campaign, listed: next });
+   }
+ 
+-  /** Its creator opens comments, or closes them (his yes to item 126). */
+-  async function comments(open: boolean) {
+-    if (busy) return;
+-    setBusy(true);
+-    const res = await setCommentsOpen(campaign.id, open);
+-    setBusy(false);
+-    if (!res.ok) {
+-      setSheet(null);
+-      setFailed(t("campaigns.err.failed"));
+-      return;
+-    }
+-    reloadThread();
+-  }
+-
+   function said(message: string) {
+     setSheet(null);
+     setFailed(null);
+@@ -348,200 +241,95 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+     goBack(router, HOME);
+   }
+ 
+-  // What the page says of the campaign: behind the About door once it has
+-  // doors, and the whole of the page under its head before then.
+-  const about = (
+-    <>
+-      {campaign.status === "held" ? (
+-        <p className="mb-6 font-sans text-detail leading-relaxed text-paper/75">
+-          {campaign.circle ? t("campaigns.waitingBodyCircle", { circle: campaign.circle.name }) : t("campaigns.waitingBody")}
+-        </p>
+-      ) : null}
+-      {/* Its words may mean someone is in danger: said to its creator alone,
+-          at once, while a moderator reads it first (lib/campaigns/safety.ts). */}
+-      {campaign.status === "held" && campaign.safety ? <SafetyLine first className="mb-6" /> : null}
+-      {standing && campaign.status !== "held" ? <p className="mb-6 font-sans text-detail leading-relaxed text-paper/75">{t("campaigns.endedBody")}</p> : null}
+-
+-      {campaign.details ? <p dir="auto" className="whitespace-pre-line break-words font-serif text-body leading-[1.7] text-paper/90">{campaign.details}</p> : null}
+-
+-      {picturesOn ? <CampaignPictures campaignId={campaign.id} mine={mine} result={pictures} reload={reloadPictures} onNotice={said} /> : null}
+-
+-      {/* The prayer, whole, with the name in it: word for word from the
+-          prayer book, and where it is printed. */}
+-      <h2 id="campaign-prayer" tabIndex={-1} className="mt-8 scroll-mt-24 font-heading text-lede leading-tight text-paper focus:outline-none">
+-        {t("campaigns.thePrayer")}
+-      </h2>
+-      {campaign.for_whom === "departed" ? (
+-        <>
+-          <div lang="en" dir="ltr" className="mt-3">
+-            {departedPrayer([name]).map((line, i) => (
+-              <p key={i} className={cn("break-words font-serif text-[16px] italic leading-[1.6] text-paper/90", i > 0 && "mt-2")}>
+-                {line}
+-              </p>
+-            ))}
+-          </div>
+-          <p className="mt-3 font-sans text-caption leading-relaxed text-paper/70">
+-            {t("prayers.reader.sourceLabel")} {DEPARTED_PRAYER.source}
+-          </p>
+-        </>
+-      ) : (
+-        <div className="mt-3">
+-          <p className="break-words font-serif text-[16px] italic leading-[1.6] text-paper/90">{t("prayers.commemorate.living")}</p>
+-          <p className="mt-2 break-words font-serif text-[16px] leading-[1.6] text-paper">{name}</p>
+-        </div>
+-      )}
+-      {psalm ? (
+-        <div className="mt-6">
+-          <h3 className="font-sans text-detail font-semibold text-paper/80">{prayerName(psalm.entry, t)}</h3>
+-          <div lang="en" dir="ltr" className="mt-2">
+-            {(psalm.prayer.text ?? "").split(/\n\n+/).map((stanza, i) => (
+-              <p key={i} className={cn("whitespace-pre-line break-words font-serif text-[16px] leading-[1.6] text-paper/90", i > 0 && "mt-3")}>
+-                {stanza}
+-              </p>
+-            ))}
+-          </div>
+-          <p className="mt-3 font-sans text-caption leading-relaxed text-paper/70">
+-            {t("prayers.reader.sourceLabel")} {psalm.source}
+-          </p>
+-        </div>
+-      ) : null}
+-      {pick ? <p className="mt-5 font-sans text-caption leading-relaxed text-paper/70">{setIn(t("campaigns.thePrayerHow"), { name })}</p> : null}
+-    </>
+-  );
++  const prayed = campaign.prayed;
++  const many = prayed === undefined ? null : prayed === 0 ? "Be the first to pray." : prayed === 1 ? "One person has prayed." : `${new Intl.NumberFormat(locale).format(prayed)} people have prayed.`;
++  const just = campaign.just_prayed ? "Someone just prayed." : null;
+ 
+   return (
+-    <div data-campaign-page="">
++    <div data-campaign-page="" data-sans-headings="">
+       {bar}
+-      <section className="bg-night px-5 pb-16">
+-        <div className="mx-auto w-full max-w-[640px]">
+-          <header className="pb-2">
+-            {/* The picture a campaign wears: its own first picture once a
+-                moderator has cleared one, and otherwise the app's own icon of
+-                its kind, so nobody feels they must post a photograph. */}
+-            <div className="saint-icon-in under-topbar picture-melt relative -mx-5 aspect-[9/10] max-h-[70svh] overflow-hidden">
+-              {headPicture ? (
+-                <ArrivingImage key={headPicture.id} src={headPicture.url} alt={headPicture.alt ?? t("campaigns.pictureAlt")} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+-              ) : icon ? (
+-                <ArrivingImage src={icon.src} alt={icon.alt} decoding="async" className="absolute inset-0 h-full w-full object-cover object-top" />
+-              ) : null}
+-              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/80 to-transparent" />
+-              {/* The ••• on a computer, where the phone's top bar is not drawn (2.0): the same menu, with Edit for
+-                  its creator and Report and Block for everyone else (his word, 2026-11-28: "on pc and mobile"). */}
+-              <div data-campaign-menu-desktop="" className="absolute end-4 top-4 hidden md:block native-md-hidden">
+-                <CampaignMenuButton />
+-              </div>
+-            </div>
+-            <div className="relative -mt-28 text-start">
+-              <div className="saint-head-in" style={{ "--i": 1 } as CSSProperties}>
+-                <h1 id="campaign-title" dir="auto" className="break-words text-title leading-[1.1] text-balance text-paper">
+-                  {campaign.title}
+-                </h1>
+-                <p className="mt-2 font-sans text-ui leading-snug text-paper/70">
+-                  {t(forWhomLabel(campaign.for_whom))}
+-                  {length ? (
+-                    <>
+-                      <span aria-hidden className="mx-1.5">
+-                        {"·"}
+-                      </span>
+-                      {length}
+-                    </>
+-                  ) : null}
+-                </p>
+-                {standing ? (
+-                  <p data-campaign-standing="" className="mt-2 font-sans text-ui font-semibold leading-snug text-paper">
+-                    {t(standing)}
+-                  </p>
+-                ) : null}
+-              </div>
+-              {creator ? (
+-                <div className="saint-head-in mt-4 flex items-center gap-3" style={{ "--i": 2 } as CSSProperties}>
+-                  <CommunityAvatar name={creator} url={null} size={38} />
+-                  <p className="min-w-0 font-sans text-detail leading-snug text-paper/70">
+-                    <span className="block truncate text-[15px] font-semibold text-paper">{creator}</span>
+-                    {started ? <span className="block truncate">{t("campaigns.startedOn", { date: started })}</span> : null}
+-                    {/* Where it is, if its creator said: a town and a country as typed and chosen, never read from a device. */}
+-                    {place ? (
+-                      <span data-campaign-place="" className="block truncate">
+-                        {place}
+-                      </span>
+-                    ) : null}
+-                  </p>
+-                </div>
+-              ) : place ? (
+-                <p data-campaign-place="" className="saint-head-in mt-4 truncate font-sans text-detail leading-snug text-paper/70" style={{ "--i": 2 } as CSSProperties}>
+-                  {place}
+-                </p>
+-              ) : null}
+-              {/* Kept to one circle: said under its creator, to everyone who can open it. */}
+-              {campaign.circle ? (
+-                <p data-campaign-circle="" className="saint-head-in mt-3 flex items-center gap-2 font-sans text-detail leading-snug text-paper/75" style={{ "--i": 2 } as CSSProperties}>
+-                  <Lock size={15} className="shrink-0" />
+-                  <span className="min-w-0 break-words">{t("campaigns.onlyCircle", { circle: campaign.circle.name })}</span>
+-                </p>
+-              ) : null}
+-              {/* The three things a reader does with it, as its card under
+-                  Pray together has them (components/community/CampaignCard.tsx). */}
+-              <div className="saint-head-in mt-5 flex items-center gap-2" style={{ "--i": 3 } as CSSProperties}>
+-                <a href="#campaign-prayer" onClick={pray} className={cn(PILL, "reader-lit shrink-0 bg-paper text-night")}>
+-                  <Lampada size={18} />
+-                  {t("streak.pray")}
+-                </a>
+-                {pick ? (
+-                  <button
+-                    type="button"
+-                    aria-haspopup="dialog"
+-                    onClick={() => setSheet("join")}
+-                    className={cn(PILL, "flex-1 border text-paper", added ? "border-paper/45" : "border-paper/25 hover:border-paper/50")}
+-                  >
+-                    {added ? <Check size={16} className="shrink-0" /> : <Plus size={16} className="shrink-0" />}
+-                    <span className="truncate">{added ? t("community.wallInMyPrayers") : t("community.wallAdd")}</span>
+-                  </button>
+-                ) : againHref ? (
+-                  // Over, and its creator's own: a new one from the same parts (the notes, 2.2).
+-                  <Link href={againHref} data-campaign-again="" className={cn(PILL, "flex-1 border border-paper/25 text-paper hover:border-paper/50")}>
+-                    <Plus size={16} className="shrink-0" />
+-                    <span className="truncate">{t("campaigns.again")}</span>
+-                  </Link>
+-                ) : (
+-                  <span className="flex-1" />
+-                )}
+-                {/* Not while it waits for a moderator: its link opens for nobody else yet.
+-                    And not from one kept to a circle, whose link opens only for its members. */}
+-                {campaign.status === "held" || campaign.circle ? null : <ShareButton title={t("community.prayerCampaigns")} round />}
+-              </div>
+-              {notice || failed ? (
+-                <p role={failed ? "alert" : "status"} className={cn("mt-3 font-sans text-detail", failed ? "text-crimson-soft" : "text-paper/75")}>
+-                  {failed ?? notice}
+-                </p>
+-              ) : null}
+-            </div>
+-          </header>
++      <section className="under-topbar relative isolate overflow-x-clip bg-night px-5 text-paper">
++        <div className="relative mx-auto flex min-h-[100svh] w-full max-w-[560px] flex-col items-center pb-5 pt-[calc(3.75rem+env(safe-area-inset-top,0px))] text-center md:min-h-0 md:pb-16 md:pt-6">
++          {/* The icon whole, as it hangs on a wall, in a soft pool of the page's own ink. 255 at three pixels to the
++              point is 765, and the smallest of the needs' files is 766 high: none is drawn past its own pixels. */}
++          <div className="relative -z-10">
++            <div aria-hidden className="absolute left-1/2 top-1/2 -z-10 size-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: POOL }} />
++            <ArrivingImage src={icon.src} alt={icon.alt} decoding="async" className="block h-[min(255px,33svh)] w-auto rounded-[8px] shadow-[0_18px_50px_-12px_rgb(0_0_0/.55)] md:h-[320px]" />
++          </div>
+ 
+-          <div className="pt-5">
+-            {hasThread ? (
+-              <CampaignDoors
+-                open={door}
+-                onOpen={openDoor}
+-                label={campaign.title}
+-                panels={{
+-                  about,
+-                  updates: <CampaignUpdates campaignId={campaign.id} result={thread} reload={reloadThread} campaignMine={mine} running={running} />,
+-                  comments: <CampaignComments campaignId={campaign.id} result={thread} reload={reloadThread} campaignMine={mine} running={running} />,
+-                }}
+-              />
++          <h1 id="campaign-title" dir="auto" className="mt-6 text-balance break-words text-[36px] leading-[1.06] tracking-[-0.03em] text-paper md:mt-7 md:text-[44px]" style={{ "--heading-weight": 700 } as CSSProperties}>
++            {forName}
++          </h1>
++          <p dir="auto" className="mt-2.5 max-w-[24em] whitespace-pre-line text-balance break-words font-sans text-[17px] font-medium leading-[1.42] text-paper/90">
++            {campaign.details ?? t(kindLabel(campaign))}
++          </p>
++          {campaign.status === "held" ? (
++            <p className="mt-4 font-sans text-[15px] leading-relaxed text-paper/75">
++              {campaign.circle ? t("campaigns.waitingBodyCircle", { circle: campaign.circle.name }) : t("campaigns.waitingBody")}
++            </p>
++          ) : standing ? (
++            <p data-campaign-standing="" className="mt-4 font-sans text-[15px] leading-relaxed text-paper/75">
++              {t(standing)}
++            </p>
++          ) : many ? (
++            <p className="mt-4 font-sans text-[15px] font-medium leading-[1.45] text-paper/75">
++              {/* On a narrow phone it breaks between the two sentences, never inside one. */}
++              <span className="inline-block">{many}</span>{" "}
++              {just ? <span className="inline-block">{just}</span> : null}
++            </p>
++          ) : null}
++          {/* Its words may mean someone is in danger: said to its creator alone, at once, while a moderator reads it first. */}
++          {campaign.status === "held" && campaign.safety ? <SafetyLine first className="mt-4" /> : null}
++          {campaign.circle ? (
++            <p data-campaign-circle="" className="mt-3 flex items-center gap-2 font-sans text-[15px] text-paper/75">
++              <Lock size={15} className="shrink-0" />
++              <span className="min-w-0 break-words">{t("campaigns.onlyCircle", { circle: campaign.circle.name })}</span>
++            </p>
++          ) : null}
++
++          {/* The prayer, with the name in it: the app's own line for the living, Hapgood's prayer for the reposed. */}
++          <div id="campaign-prayer" className="my-auto w-full max-w-[25em] py-7 font-sans text-[21px] font-medium leading-[1.42] tracking-[-0.01em] text-paper md:max-w-[23em] md:text-[23px]">
++            {campaign.for_whom === "departed" ? (
++              <div lang="en" dir="ltr" className="space-y-3 text-start text-[18px]">
++                {departedPrayer([name]).map((line, i) => (
++                  <p key={i}>{line}</p>
++                ))}
++              </div>
+             ) : (
+-              about
++              <>
++                <p className="text-balance">{t("prayers.commemorate.living")}</p>
++                <p dir="auto" className="mt-2 font-bold">
++                  {name}
++                </p>
++              </>
+             )}
++          </div>
+ 
+-            <div className="mt-10 border-t border-paper/10 pt-5 font-sans text-caption leading-[1.6] text-paper/70">
+-              <p>{t("shop.campaignsAreThePrayersOf")}</p>
+-              <p className="mt-2 select-text">{t("campaigns.contact", { email: SUPPORT_EMAIL })}</p>
+-            </div>
++          {running ? (
++            <button type="button" className="tap-press flex min-h-[52px] w-full items-center justify-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night md:w-[320px]">
++              {t("community.respond.amen")}
++            </button>
++          ) : againHref ? (
++            <Link href={againHref} data-campaign-again="" className="tap-press flex min-h-[52px] w-full items-center justify-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper md:w-[320px]">
++              {t("campaigns.again")}
++            </Link>
++          ) : null}
++          <div className="mt-1.5 flex items-center justify-center">
++            {/* Not while it waits for a moderator, and not from one kept to a circle: its link opens for nobody else. */}
++            {campaign.status === "held" || campaign.circle ? null : <ShareButton action title={t("community.prayTogether")} />}
++            {/* The ••• on a computer, where the phone's top bar is not drawn. */}
++            <span data-campaign-menu-desktop="" className="hidden md:block native-md-hidden">
++              <CampaignMenuButton />
++            </span>
+           </div>
++          {notice || failed ? (
++            <p role={failed ? "alert" : "status"} className="mt-2 font-sans text-[15px] text-paper/80">
++              {failed ?? notice}
++            </p>
++          ) : null}
+         </div>
+       </section>
+ 
+-      <CampaignJoinSheet open={sheet === "join"} pick={pick} onClose={() => setSheet(null)} onDone={said} />
+       <CampaignReportSheet open={sheet === "report"} campaignId={campaign.id} onClose={() => setSheet(null)} onDone={said} />
+       {/* Its picture and its words, its creator's to change at any time (2.0); its title stays as it was
+           started. The sheet is its creator's whatever the campaign's state, so reading the campaign again
+@@ -549,7 +337,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+       {mine ? <CampaignChangeSheet open={sheet === "change"} campaign={campaign} onClose={closeChange} onDone={changed} onLate={heardLate} /> : null}
+ 
+       {/* The menu at the top: what its creator can do, or Report and Block. */}
+-      <Sheet open={sheet === "menu"} onClose={() => setSheet(null)} title={campaign.title} desktop openFull>
++      <Sheet open={sheet === "menu"} onClose={() => setSheet(null)} title={forName} desktop openFull>
+         {/* Settings' own rows (components/settings/LitPanel.tsx): a glyph on
+             its plate, the words, and what the row does. */}
+         <div className="set-panel mb-1 mt-1">
+@@ -569,14 +357,6 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+                   control={<Switch on={campaign.keep_after_end === true} onChange={(on) => void keep(on)} label={t("campaigns.keepAfter")} />}
+                 />
+               ) : null}
+-              {running && thread?.state === "ok" ? (
+-                <Row
+-                  icon={<ChatBubble size={17} />}
+-                  label={t("campaigns.comments")}
+-                  description={t("campaigns.commentsSwitchBody")}
+-                  control={<Switch on={thread.thread.commentsOpen} onChange={(on) => void comments(on)} label={t("campaigns.comments")} />}
+-                />
+-              ) : null}
+               {running && manyOn ? (
+                 <Row
+                   icon={<Orans size={17} />}
+@@ -645,10 +425,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
+       <ConfirmDialog
+         open={confirm === "takeDown"}
+         title={t("campaigns.takeDown")}
+-        // A campaign with no picture is not told that one is deleted with it.
+-        // Until 2026-11-11 July's line said "The picture is deleted with it"
+-        // to every creator, and in 1.9 no campaign has a picture.
+-        description={hasPictures ? t("campaigns.takeDownConfirm") : t("campaigns.takeDownConfirmPlain")}
++        description={t("campaigns.takeDownConfirmPlain")}
+         confirmLabel={t("campaigns.takeDownYes")}
+         cancelLabel={t("campaigns.takeDownKeep")}
+         destructive
+diff --git a/lib/campaigns/client.ts b/lib/campaigns/client.ts
+index 1427fcdb..f1a8b9d3 100644
+--- a/lib/campaigns/client.ts
++++ b/lib/campaigns/client.ts
+@@ -61,6 +61,22 @@ export async function fetchBoard(): Promise<BoardResult> {
+   }
+ }
+ 
++/** The nine o'clock prayer: how many have prayed it at nine on the reader's own evening so far, and the evening before. */
++export type Nine = { tonight: number; last_night: number };
++
++/** Null when it cannot be read: the board then asks to pray, and says no number. */
++export async function fetchNine(): Promise<Nine | null> {
++  if (!campaignsInBuild()) return null;
++  try {
++    const res = await apiFetch("/api/campaigns/nine");
++    if (!res.ok) return null;
++    const json = await body(res);
++    return typeof json.tonight === "number" && typeof json.last_night === "number" ? { tonight: json.tonight, last_night: json.last_night } : null;
++  } catch {
++    return null;
++  }
++}
++
+ /** One of the reader's circles, as the choice "Who can see it" shows it. */
+ export type CircleChoice = { id: string; name: string; kind: string };
+ 
+diff --git a/lib/campaigns/model.ts b/lib/campaigns/model.ts
+index ea96ff23..1013b920 100644
+--- a/lib/campaigns/model.ts
++++ b/lib/campaigns/model.ts
+@@ -457,6 +457,10 @@ export type PublicCampaign = {
+   creator_name: string | null;
+   creator_handle: string | null;
+   created_at: string;
++  /** How many people have prayed for it: everyone together, never a name and never a reader's own score (note 49). */
++  prayed?: number;
++  /** Someone prayed for it within the last few minutes. Only ever said while it is true. */
++  just_prayed?: boolean;
+   /** This reader started it. Only on the routes that know who asks. */
+   mine?: boolean;
+   /** Its creator keeps it after its last day (for the reposed; his yes to item 125). Told to its creator alone. */
+diff --git a/lib/campaigns/words.ts b/lib/campaigns/words.ts
+index 9fe4e7b3..fe56d070 100644
+--- a/lib/campaigns/words.ts
++++ b/lib/campaigns/words.ts
+@@ -10,7 +10,7 @@ import { dateLocale } from "@/lib/i18n/deviceDates";
+ import { COUNTRIES, countryNamer } from "@/lib/onboarding/clergy";
+ 
+ import { BANNER_ICONS } from "./banner";
+-import { KIND_LABEL, LENGTHS, LENGTH_LABEL, campaignPrayer, dayNoon, isDay, type CampaignPrayer, type ForWhom, type PublicCampaign } from "./model";
++import { KIND_LABEL, LENGTHS, LENGTH_LABEL, campaignPrayer, dayNoon, isDay, type CampaignKind, type CampaignPrayer, type ForWhom, type PublicCampaign } from "./model";
+ 
+ type T = (key: string, replacements?: Record<string, string | number>) => string;
+ type Tn = (key: string, count: number, replacements?: Record<string, string | number>) => string;
+@@ -100,6 +100,29 @@ export function campaignIcon(forWhom: ForWhom): string {
+   return forWhom === "departed" ? "anastasis" : "christ-pantocrator";
+ }
+ 
++/** An icon with its own size, so no screen draws it past its pixels. */
++export type NeedIcon = { src: string; width: number; height: number; alt: string };
++
++const CHRIST: NeedIcon = { src: "/icons/prayer/christ-pantocrator.v2.jpg", width: 392, height: 766, alt: "Christ Pantocrator" };
++const CROSS: NeedIcon = { src: "/icons/prayer/crucifixion.v2.jpg", width: 599, height: 790, alt: "The Crucifixion of Christ" };
++const SPIRIT: NeedIcon = { src: "/icons/prayer/pentecost.jpg", width: 595, height: 800, alt: "The Descent of the Holy Spirit" };
++
++/**
++ * Each need's own icon (note 49), so a list is not one picture four times. Only Christ, the Mother of God and
++ * the feasts: a saint's face beside a first name would be read as that person's saint.
++ */
++export const NEED_ICON: Readonly<Record<CampaignKind, NeedIcon>> = {
++  healing: { src: "/covers/saints/theotokos.v1.jpg", width: 1088, height: 1360, alt: "The Theotokos of Vladimir" },
++  study: CHRIST,
++  travel: CHRIST,
++  thanksgiving: { src: "/theology/subjects/mystical-supper.jpg", width: 575, height: 780, alt: "The Mystical Supper" },
++  comfort: CROSS,
++  guidance: SPIRIT,
++  persecuted: CROSS,
++  other: CHRIST,
++  departed: { src: "/icons/prayer/anastasis.jpg", width: 542, height: 800, alt: "The Resurrection" },
++};
++
+ /** The icon a campaign wears: the one its creator chose (2.0, ./banner.ts), or its kind's. */
+ export function campaignPicture(forWhom: ForWhom, banner?: string | null): string {
+   return banner && BANNER_ICONS.includes(banner) ? banner : campaignIcon(forWhom);

@@ -1,0 +1,20 @@
+// Every place in the library's own texts that opens one of the saints of ../notes/, to be read one by one: a common name
+// can catch another person. Copy it as .mjs, then, after scripts/saint-names.mjs:
+// CODE=<the code folder> NOTES=<docs/plans/saints/notes> node --experimental-strip-types name-links.mjs
+import fs from "node:fs";
+import path from "node:path";
+const W = process.env.CODE ?? process.cwd();
+const TEN = new Set(fs.readdirSync(process.env.NOTES ?? "docs/plans/saints/notes").map((f) => path.basename(f, ".json")));
+const { SAINT_NAME_FORMS } = await import(path.join(W, "lib/saints/nameIndex.generated.ts"));
+const { segmentNames } = await import(path.join(W, "lib/saints/nameLinks.ts")).catch(() => ({}));
+const forms = SAINT_NAME_FORMS.filter(([, s]) => TEN.has(s));
+console.log(forms.map(([f, s]) => `${f} > ${s}`).join("\n"));
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const re = new RegExp(`(?<![\\p{L}\\p{N}])(${SAINT_NAME_FORMS.map(([f]) => esc(f)).join("|")})(?![\\p{L}\\p{N}])`, "gu");
+const slugOf = new Map(SAINT_NAME_FORMS);
+let n = 0;
+const at = (text, where) => { for (const m of text.matchAll(re)) { const s = slugOf.get(m[1]); if (!TEN.has(s)) continue; n++; console.log(`${where}: ...${text.slice(Math.max(0, m.index - 60), m.index + m[1].length + 40).replace(/\s+/g, " ")}... > ${s}`); } };
+const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { if (!["bibles", "bible", "calendar", "release", "seo"].includes(e.name)) walk(p); } else if (e.name.endsWith(".json")) { const t = fs.readFileSync(p, "utf8"); if (forms.some(([f]) => t.includes(f))) at(t, path.relative(W, p)); } } };
+walk(path.join(W, "data"));
+for (const f of ["lib/saints/saints.ts", "lib/history/events.ts", "lib/councils/councils.ts"]) at(fs.readFileSync(path.join(W, f), "utf8"), f);
+console.log(`${n} places`);

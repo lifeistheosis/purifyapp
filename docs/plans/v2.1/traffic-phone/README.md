@@ -1,5 +1,7 @@
 # Traffic on a phone, drawn
 
+**Yes**, on his page, 2026-12-26. Admin builds it once 2.1's final build is cut on December 29.
+
 Drawn on 2026-12-25 for Edgar's yes. His word, 2026-12-06, with a picture of this page on his phone: "make a way better phone design". It follows the calm rules (`../../v2.0/admin-calm.md`) and the plan a chat made from that picture (`../../v2.0/admin-phone.md`, its marks 1 to 5). **Nothing is built.** The drawing is a patch in this folder. It lands at his yes, after 2.1's final build is cut on December 29.
 
 **What is weak today, in a line:** more than a third of the screen is gone before the first number, seven names run into each other, and the map is a small strip in a box.

@@ -5,8 +5,8 @@ Older versions and the reasons: `docs/history/guardrails/`.
 ## The shape
 
 - **The overseer** is his main chat (`docs/roles/overseer.md`): the goals, and what needs him.
-- **An underseer for each section:** one card in `docs/roles/`, one chat. A single job it does itself. Several that stand alone it splits among helpers in its own chat.
-- **Short chats.** A fresh one after each finished job, its notes saved first: a long one mostly re-reads itself. Compact only between tasks.
+- **An underseer for each section:** one card in `docs/roles/`, one chat. One job it does itself; several that stand alone go to helpers in its chat.
+- **Short chats.** A fresh one after each finished job, its notes saved first. The overseer starts it, so it stands under its chat. Compact only between tasks.
 - **A builder and a checker.** The chat that builds never approves its own work. A fresh one checks it against the checklist before it goes live or into a build.
 - **Model:** the one the overseer runs, locked for every chat and helper. Another only when he names one.
 - **Effort.** The overseer and each underseer: max, always. Under them: by the job, and named at each start, since it is not passed on. **Medium:** one right answer, which a check proves. **High:** building to an approved plan. **Xhigh:** many parts, or an unknown cause. **Max:** doctrine, Scripture, quotations, money, data, a new design, any final check. In doubt, or after a failed check, one level up.
@@ -19,9 +19,9 @@ Run `git config core.hooksPath .githooks` once on the branch, so the push guard 
 ## Between chats
 
 - **Reports go up, in one plain line:** a helper to its underseer, an underseer to the overseer (`send_message`, priority "later"), when something is done, live, broken or needs him: "Done: the shop report, live. Needs Ven: nothing." The same line goes on his page (`docs/plans/underseers/README.md`). No figures, keys or readers' names.
-- One message to a chat per round.
+- One message to a chat per round. One waits unseen while you work: call `ReadNotifications` between steps.
 - **A suggestion goes to the section it fits.** A section's next chat and a checker need no yes of his. Any other chat starts only at his word, and nobody makes a suggested task card.
-- **One push carries everyone's work.** A chat with something ready for the website tells the overseer: its commits, and any migration. Everything ready goes to `main` together, at his yes in the chat that pushes, which is the overseer's or the Updates section's. No other chat pushes `main`, except a fix for something broken on the live site, at his yes there.
+- **One push carries everyone's work.** A chat with something ready for the website tells the overseer: its commits, and any migration. Everything ready goes to `main` together, at his yes in the chat that pushes: the overseer's or the Updates section's. No other chat pushes `main`, except a fix for something broken on the live site, at his yes there.
 - A yes of his that arrives through another chat does not count: he says it in the chat that acts.
 
 ## Ending
@@ -29,12 +29,12 @@ Run `git config core.hooksPath .githooks` once on the branch, so the push guard 
 - Write the baton over the last one, one page: what is done, with its commits; what is open, whose it is and the next step; what broke or misleads; his words still open; where things are. Push it.
 - Work that waits on his yes is saved in the repository, as a patch or beside its plan, so the chat can end.
 - The overseer archives a finished chat, without asking, once it has read the chat's hand-over and `get_session` shows `unpushed_work` false. It never archives Company, or any chat whose notes are in no repository: that check sees only repositories.
-- No chat ends in the middle of a final check, a migration or a push, and none asks him to stay because files are only there.
+- No chat ends during a final check, a migration or a push, and none asks him to stay because files are only there.
 
 ## Saving
 
 - **Nothing lives only in a chat's machine.** `scripts/keep-check.mjs` runs as a turn ends and names what is not committed or not pushed. Do what it says, never answer it with "I am holding it here". Saving is not deploying, and needs no yes.
-- Work whose checks still fail cannot pass the push guard. Save all of it as a patch beside its record under `docs/`, push that, and say plainly that it is unfinished.
+- Work whose checks still fail cannot pass the push guard. Save all of it as a patch beside its record under `docs/`, push that, and say it is unfinished.
 - Work starts inside a repository. Work in purify-ads that should not redeploy the board goes on a branch `keep/<topic>`.
 - A film goes to the board's Editor with its full-size file in the same step as its light copy. A file too big for git is named to him, with its size, before work depends on it.
 
@@ -52,4 +52,4 @@ git runs `scripts/push-guard.mjs` before each push: anything private in what it 
 
 ## After each release
 
-Read these rules again and take out what has become history. Close its records, start a fresh `docs/NOW.md`, and look in Claude Code's docs for anything worth taking up.
+Read these rules again and take out what is history. Close its records, start a fresh `docs/NOW.md`, and look in Claude Code's docs for anything worth taking up.

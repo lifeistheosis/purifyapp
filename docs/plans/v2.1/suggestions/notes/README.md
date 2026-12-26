@@ -4,10 +4,10 @@ His notes of December 2026 that belong to the whole app, in the order the overse
 
 | Note | Folder | Stands at |
 |---|---|---|
-| 15, the front page | `15-front-page/` | drawn, waits on his yes |
-| 26, a new reader's first steps | `26-first-steps/` | drawn, waits on his yes |
-| 31, the profile on a computer, and on a phone | `31-profile-computer/` | drawn, waits on his yes |
-| 49, Pray Together | `49-pray-together/` | to draw |
+| 15, the front page | `15-front-page/` | maybe: he asked for other designs beside it, 2026-12-26 |
+| 26, a new reader's first steps | `26-first-steps/` | yes, 2026-12-26: to build after December 29 |
+| 31, the profile on a computer, and on a phone | `31-profile-computer/` | yes to both, 2026-12-26: to build after December 29 |
+| 49, Pray Together | `49-pray-together/` | yes to all three, 2026-12-26: to build after December 29 |
 | 54, the profile's ten pieces | `54-profile-pieces/` | begun: read and decided, nothing drawn yet |
 | 21, looks of the player and of Today | `21-looks/` | to draw |
 | 32, "My saint is not here" | `32-saint-not-here/` | to draw |
