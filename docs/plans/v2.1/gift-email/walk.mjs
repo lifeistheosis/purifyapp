@@ -148,7 +148,7 @@ const parts = {
     const p = await phone({ ...signedIn, "purify:whatsNewSeen": "2.0", "purify:premiumTier": "plus" }, { day: JANUARY_1, all: true });
     const came = []; let together = "";
     const look = async (ms) => until(async () => { const now = await p.up(); if (now.length > 1) together = now.join(" + "); return now.length > 0; }, ms);
-    const away = { "the tour": /skip|not now/i, "a priest's welcome": /^close$/i, "a saved day": /keep going/i, "Keep Plus": /not now/i, "the gift": /not now/i };
+    const away = { "the tour": /skip|not now/i, "a priest's welcome": /^close$/i, "a saved day": /keep going/i, "Keep Plus": /not now/i, "the gift": /^(not now|close)$/i };
     await go(p.page);
     for (const next of ["/discover", "/account", "/discover", "/account", "/discover", "/account"]) {
       if (await look(came.length ? 9000 : 20000)) {

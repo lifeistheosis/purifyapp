@@ -4,7 +4,7 @@
 //
 //   node docs/plans/v2.1/gift-box/walk.mjs [part, by commas]        OUT=<folder> keeps a picture of each
 //   node docs/plans/v2.1/gift-box/walk.mjs real                     its speed, alone and on a quiet machine
-import { app, browser, button, GIFTS, go, phase, waiting } from "./app.mjs";
+import { browser, button, go, phase, printed, waiting } from "./app.mjs";
 
 const OUT = process.env.OUT;
 const results = [];
@@ -138,13 +138,37 @@ const parts = {
     }
     say(new Set(stops).size === 2 && stops[0] === stops[2], `Tab stays in it: ${stops.join(", ")}`);
     await button(o.page).focus();
+    // Whoever stands on the button stays inside the box all the way: a frame outside it, and Tab would go to the page behind.
+    await o.page.evaluate(() => {
+      window.__out = 0;
+      const see = () => {
+        if (!document.activeElement?.closest(".giftbox")) window.__out++;
+        if (document.querySelector(".giftbox")?.dataset.phase !== "open") requestAnimationFrame(see);
+      };
+      see();
+    });
     await o.page.keyboard.press("Enter");
     await phase(o.page, "open");
+    say((await o.page.evaluate(() => window.__out)) === 0, "the keyboard is inside the box all the while");
     await o.page.keyboard.press("Tab");
     say((await focus(o.page)) === "Continue", "Enter opens it, and Tab then goes to Continue");
+    // Not at once: a tap or a key in the first moments never puts it away unread.
+    await o.page.waitForTimeout(400);
     await o.page.keyboard.press("Enter");
     say((await gone(o.page)) && (await free(o.page)), "Enter puts it away");
     await o.ctx.close();
+    const claim = { after: 60, ok: false };
+    const f = await waiting({ scale: 1, width: 1280, height: 800, touch: false, claim });
+    await f.page.waitForTimeout(600);
+    await button(f.page).focus();
+    await f.page.keyboard.press("Enter");
+    await f.page.locator('.giftbox [role="alert"]').waitFor();
+    say((await focus(f.page)) === "Open your gift", "it did not open: the keyboard is still on the button");
+    claim.ok = true;
+    await f.page.keyboard.press("Enter");
+    await phase(f.page, "open");
+    say(f.seen.claims.length === 2, "and Enter tries again");
+    await f.ctx.close();
   },
   async still() {
     const o = await waiting({ scale: 1, motion: "reduce", claim: { after: 700, ok: true } });
@@ -158,17 +182,14 @@ const parts = {
   },
   /** The printed card's page: the tap there opens the box, which opens by itself. */
   async printed() {
-    const o = await app({ scale: 1, gift: GIFTS.friend, waits: false });
-    await go(o.page, "/gift/card?code=ABCDEFGHJKLMNPQRSTUVWXYZ");
+    const o = await printed({ scale: 1 });
+    await o.page.waitForTimeout(700);
     const first = o.page.getByRole("button", { name: "Open your gift" });
-    await first.waitFor({ timeout: 15_000 }).catch(async () => {
-      console.log(await words(o.page, "body"));
-    });
     await shot(o.page, "printed");
     await first.tap();
     await phase(o.page, "sealed");
     const t0 = Date.now();
-    say(await o.page.locator(".giftbox-open").evaluate((b) => b.disabled), "the printed card: no second button to press");
+    say(await o.page.locator(".giftbox-open").evaluate((b) => b.getAttribute("aria-disabled") === "true" && getComputedStyle(b).opacity === "0"), "the printed card: no second button to press");
     await phase(o.page, "open");
     say(o.seen.redeemed === 1 && o.seen.claims.length === 1, `it opens by itself (${((Date.now() - t0) / 1000).toFixed(1)} s from its arrival)`);
     say(/A gift from Maria/.test(await words(o.page)) && /1.year of Purify.Plus/.test(await words(o.page)), "and says who gave it");

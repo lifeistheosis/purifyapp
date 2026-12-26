@@ -11,12 +11,12 @@ Written by the chat that drew the gift's email and why members leave (session_01
 
 ## Open
 
-**To build once the final build of December 29 is cut, each at its own yes.** All six patches go on together, Traffic's two before the leaderboard's and the gift's email before its box (tried on `871ac6cac`). Each README says how. Then every check of `docs/OPERATIONS.md`, "Done means proved", and a look by a chat that did not build it.
+**To build once the final build of December 29 is cut, each at its own yes.** All six patches go on together, Traffic's two before the leaderboard's and the gift's email before its box (tried on `37cbc673a`). Each README says how. Then every check of `docs/OPERATIONS.md`, "Done means proved", and a look by a chat that did not build it.
 
 | What | His yes | The next step |
 |---|---|---|
 | Traffic on a phone | Given, December 26 | `docs/plans/v2.1/traffic-phone/`: `chart-days.patch`, then `draft.patch`. It changes the bar on all 15 admin pages on a phone at once |
-| The gift's email, and its box | To the drawing of both, on his page; to the email's words, typed in the Overseer's chat | `gift-email/draft.patch`, then `gift-box/draft.patch`. No SQL. The old box goes to the Vault that day (`gift-box/README.md`) |
+| The gift's email, and its box | Given to both, December 26, typed in the Overseer's chat: "yes to the gift email" | `gift-email/draft.patch`, then `gift-box/draft.patch`. No SQL. The old box goes to the Vault that day (`gift-box/README.md`) |
 | Why members leave | To the drawing: given, December 26. Its SQL still waits for his typed yes, in the Overseer's chat | `leave-reasons/draft.patch`, and `reasons.sql` into the migrations' folder |
 | The leaderboard | The same | The recording first, since a day not recorded cannot be had later. Then `leaderboard/draft.patch`, on top of Traffic's two |
 

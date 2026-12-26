@@ -13,7 +13,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { appCode, openLetter } from "../gift-email/letters.mjs";
-import { GIFTS, HERE, ROOT, browser, button, lastDay, opened, phase, sharp, waiting } from "./app.mjs";
+import { GIFTS, HERE, ROOT, browser, button, failed, lastDay, opened, phase, printed, sharp, waiting } from "./app.mjs";
 import { moving } from "./moving.mjs";
 
 process.env.NEXT_PUBLIC_SITE_URL = "https://purifyapp.net";
@@ -179,15 +179,15 @@ const PICTURES = {
   },
   /** Whoever gives it, whatever they write. */
   async gifts() {
-    const [plain, friend, pro, long, slow, failed] = await Promise.all([
+    const [plain, friend, pro, long, slow, no] = await Promise.all([
       still(opened, { gift: GIFTS.plain }),
       still(waiting, { gift: GIFTS.friend }),
       still(opened, { gift: GIFTS.pro }),
       still(opened, { gift: GIFTS.long }),
       still(waiting, { claim: { after: 60_000, ok: true } }, async (p) => { await button(p).tap(); await p.waitForTimeout(1500); }),
-      still(waiting, { claim: { after: 60, ok: false } }, async (p) => { await button(p).tap(); await p.getByRole("alert").filter({ hasText: "again" }).waitFor(); await p.waitForTimeout(500); }),
+      still(failed),
     ]);
-    await keep("gifts", await sideBySide([["Ours, with no line", plain], ["One a friend gave", friend], ["Pro", pro], ["The longest line", long], ["A slow network", slow], ["It did not open", failed]]));
+    await keep("gifts", await sideBySide([["Ours, with no line", plain], ["One a friend gave", friend], ["Pro", pro], ["The longest line", long], ["A slow network", slow], ["It did not open", no]]));
   },
   /** On a computer and a tablet. */
   async computer() {
@@ -231,24 +231,44 @@ const CHECKS = {
   "georgian-320": [opened, { width: 320, height: 640, lang: "ka", gift: GIFTS.ka }],
   "arabic-320": [opened, { width: 320, height: 640, lang: "ar", gift: GIFTS.ar }],
   "arabic-412": [opened, { width: 412, height: 915, lang: "ar", gift: GIFTS.ar }],
+  "failed-320": [failed, { width: 320, height: 568, lang: "de", gift: GIFTS.de }],
+  // The phone's own larger letters, and a name with nowhere to part.
+  "large-tied": [failed, { width: 320, height: 568, lang: "de", gift: GIFTS.de, letters: 150 }],
+  "large-320": [opened, { width: 320, height: 640, lang: "ka", gift: GIFTS.ka, letters: 150 }],
+  "large-412": [opened, { width: 412, height: 915, lang: "pt", letters: 200 }],
+  "name-320": [opened, { width: 320, height: 640, gift: GIFTS.name }],
+  "name-tied": [waiting, { width: 320, height: 640, gift: GIFTS.name, letters: 150 }],
+  // The printed card's own page, which has the box's button and letters.
+  "printed-320": [printed, { width: 320, height: 640, lang: "de" }],
+  "printed-390": [printed, {}],
+  "printed-1032": [printed, { width: 1032, height: 800, touch: false }],
+  "printed-arabic": [printed, { lang: "ar", gift: { ...GIFTS.ar, from_name: "Maria" } }],
 };
 let ok = true;
 const no = (name, words) => {
   ok = false;
   console.log(`  NO   ${name}: ${words}`);
 };
-/** Anything drawn past the edge of the box it stands in, or cut by the window's sides. */
+/** Anything drawn past the edge of the box it stands in, cut by the window's sides, or under the button. */
 const past = (page) =>
   page.evaluate(() => {
     const out = [];
     const card = document.querySelector(".giftbox-card");
     const c = card.getBoundingClientRect();
+    const ink = (e) => {
+      const r = document.createRange();
+      r.selectNodeContents(e);
+      return [...r.getClientRects()].filter((b) => b.width);
+    };
     if (document.querySelector(".giftbox").dataset.phase === "open")
       for (const p of card.querySelectorAll("p")) {
-        const r = document.createRange();
-        r.selectNodeContents(p);
-        for (const b of r.getClientRects()) if (b.width && (b.left < c.left + 8 || b.right > c.right - 8 || b.top < c.top + 8 || b.bottom > c.bottom - 8)) out.push(`"${p.innerText.slice(0, 24)}" past the card`);
+        if (ink(p).some((b) => b.left < c.left + 8 || b.right > c.right - 8 || b.top < c.top + 8 || b.bottom > c.bottom - 8)) out.push(`"${p.innerText.slice(0, 24)}" past the card`);
       }
+    else {
+      const button = document.querySelector(".giftbox-foot button").getBoundingClientRect();
+      for (const e of document.querySelectorAll('.giftbox h2, .giftbox [role="alert"]'))
+        if (ink(e).some((b) => b.left < 8 || b.right > innerWidth - 8 || b.bottom > button.top - 4)) out.push(`"${e.innerText.slice(0, 24)}" past the window or on the button`);
+    }
     for (const e of document.querySelectorAll(".giftbox h2, .giftbox button, .giftbox-side")) {
       const b = e.getBoundingClientRect();
       if (b.width && (b.left < -0.5 || b.right > innerWidth + 0.5)) out.push(`${e.className || e.tagName} past the window`);
@@ -260,10 +280,11 @@ async function check(name) {
   const [made, how] = CHECKS[name];
   const { ctx, page } = await made({ scale: 1, ...how });
   await page.waitForTimeout(700);
-  for (const p of await past(page)) no(name, p);
-  const held = await checkMock(page, ".giftbox", { pixels: true, palettes: [...PALETTES, ...LOOKS] });
+  const box = made !== printed;
+  for (const p of box ? await past(page) : []) no(name, p);
+  const held = await checkMock(page, box ? ".giftbox" : ".gift-page", { pixels: true, palettes: [...PALETTES, ...LOOKS] });
   // Closed, the card's words are under the lid, where no one reads them.
-  if (made === waiting) held.unmeasured = held.unmeasured.filter((u) => !/a picture is drawn across it/.test(u));
+  if (box && made !== opened) held.unmeasured = held.unmeasured.filter((u) => !/a picture is drawn across it/.test(u));
   if (!printMockCheck(held, name)) ok = false;
   for (const f of page.faults) no(name, f);
   await ctx.close();

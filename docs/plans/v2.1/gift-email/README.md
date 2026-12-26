@@ -2,7 +2,7 @@
 
 His note 6, 2026-12-25: "sending a gift to them in terms of the premium, I wanted to actually show something visually ... I don't really know what it shows them ... I also want to test that out and make sure that system's fully set up and whatever they see actually looks good. And also, I wanted to also send them an email." The same day: "I'm fine with just making the emails for now ... and then whenever we click it, it actually works now."
 
-**His answer, 04:42 UTC on December 26, a Maybe:** "that is actually our old animation of the box and font. lets redesign that animation". The box is drawn again (`../gift-box/`), and the email's picture with it: both wait for his yes together (`gift-email` on his page). The email's words want his typed yes besides, in the Overseer's chat, because they go to readers. No email was sent and no gift was made on a real account.
+**His answer, 04:42 UTC on December 26, a Maybe:** "that is actually our old animation of the box and font. lets redesign that animation". The box is drawn again (`../gift-box/`), and the email's picture with it: **both have his yes, typed in the Overseer's chat on December 26, at 07:55 UTC: "yes to the gift email".** Built after December 29. No email was sent and no gift was made on a real account.
 
 - `strip.jpg`: the email on a phone and on a computer, the box as it opens in the app, and his step before it goes. **The box in these pictures is the old one.** The new one: `../gift-box/opening.webp` and `../gift-box/email.png`.
 - `languages.jpg`: on a phone set to light (it stays dark, as every email does), a year without his words, German and Arabic.
