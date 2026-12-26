@@ -29,7 +29,7 @@ Tried on the branch as it stood that night: types, lint, the unit suite, the app
 ## Waits on him, on his page
 
 - **Butler's words for St. John of the Ladder**, yes or no (`asks/new-saints-climacus`). If yes, the plan's "What waits on Edgar" says which pages to type and compare.
-- **The ten, with their icons**, and Hapgood's two short notes (1906), a writer his table does not name (`asks/new-saints-ten`).
+- The ten, with their icons and Hapgood's two short notes: **his yes, 2026-12-26**. With it he asks that the share button leave the middle of a saint's page: "somewhere in the top or the hamburger?" To be drawn for him; the chants' page has it in the top bar already (`components/chants/ChantPage.tsx`).
 
 ## For others
 
