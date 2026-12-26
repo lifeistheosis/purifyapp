@@ -1,6 +1,6 @@
 # 15. The website's front page: one great picture
 
-**Waits on his yes** (ask `front-page`). Drawn 2026-12-26 on the website's own code at `186c89e0b`. The change is `held.patch`, and none of it is on the branch as app code. Built after December 29. The four designs before it: `kept/`.
+**His answer, 05:24 UTC on December 26, Maybe:** "this is perfect just move the "pray with..." and the open purify button lower and optimally but other than that its perfect. and mobile should have the church in the middle and maybe add moving mist effect looping that matches the image?" So three things change and the rest stays; then it is shown to him once more (ask `front-page`). Drawn 2026-12-26 on the website's own code at `186c89e0b`. The change is `held.patch`, and none of it is on the branch as app code. Built after December 29. The four designs before it: `kept/`.
 
 His words, all of December 26 on his page: "not any of these", of the four. Then "Yes" to "Should it open on one great picture, like your church in the mist?", under which he had read: "This is the style you chose for Purify's art: one great picture, one line and one button, with the day quiet under it. The picture can change with the Church's year." So it was begun again from the picture, not from the four.
 
