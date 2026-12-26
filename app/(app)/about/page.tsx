@@ -150,7 +150,7 @@ function AboutEn() {
  rel="noopener noreferrer"
  className="text-gold hover:text-paper underline underline-offset-2 decoration-gold/35"
  >
- @purifymylife
+ <bdi>@purifymylife</bdi>
  </a>{" "}
  <T k="ui.existForTheCommunityNot" />
  </p>

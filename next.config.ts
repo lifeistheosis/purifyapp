@@ -244,6 +244,9 @@ const nextConfig: NextConfig = isNative
           // website. Not permanent: one Today (the fifty, 46) may give /today a page of its own.
           { source: "/today", destination: "/prayers/today", permanent: false },
           { source: "/you", destination: "/account", permanent: false },
+          // 2.1 (his note 5 of 2026-12-23): About tells a reader, in every language, to write through /contact, and the
+          // address answered 404. The form's own is /support/contact.
+          { source: "/contact", destination: "/support/contact", permanent: true },
         ];
       },
       async headers() {

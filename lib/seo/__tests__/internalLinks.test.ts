@@ -60,6 +60,21 @@ describe("the app's links to its own pages", () => {
     expect(missing.map((l) => `${l.path} (${l.at})`)).toEqual([]);
   });
 
+  // An address said in words is a promise too: About sent readers to /contact, in every language, and it answered 404
+  // (his note 5 of 2026-12-23, found on 2026-12-26).
+  it("and so does an address written in the words, in every language", () => {
+    const dir = join(ROOT, "lib", "i18n", "messages");
+    const said = new Map<string, string>();
+    for (const name of readdirSync(dir).filter((n) => n.endsWith(".json"))) {
+      const words = JSON.parse(readFileSync(join(dir, name), "utf8")) as Record<string, string>;
+      for (const [key, line] of Object.entries(words)) {
+        for (const m of line.matchAll(/(?<![\p{L}\p{N}<./:}_-])(?:\/[a-z]+(?:-[a-z]+)*)+/gu)) said.set(m[0], `${name.replace(".json", "")} ${key}`);
+      }
+    }
+    expect(said.size).toBeGreaterThanOrEqual(4);
+    expect([...said].filter(([path]) => !isAddress(path, patterns, served) && !redirects.has(path)).map(([path, at]) => `${path} (${at})`)).toEqual([]);
+  });
+
   it("never go through a redirect: they link where it leads", () => {
     const through = links.filter((l) => redirects.has(l.path));
     expect(through.map((l) => `${l.path} -> ${redirects.get(l.path)} (${l.at})`)).toEqual([]);

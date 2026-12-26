@@ -16,12 +16,12 @@ describe("a handle drawn on the page", () => {
     const loose: string[] = [];
     let seen = 0;
     for (const file of FILES) {
-      for (const m of fs.readFileSync(file, "utf8").matchAll(/<(\w+)([^<>]*)>@(?:\{[^}]+\}|[a-z][\w.]*)<\/\1>/g)) {
+      for (const m of fs.readFileSync(file, "utf8").matchAll(/<(\w+)([^<>]*)>\s*@(?:\{[^}]+\}|[a-z][\w.]*)\s*<\/\1>/g)) {
         seen++;
         if (m[1] !== "bdi" && !m[2].includes('dir="ltr"')) loose.push(`${file}: ${m[0]}`);
       }
     }
-    expect(seen).toBeGreaterThanOrEqual(5);
+    expect(seen).toBeGreaterThanOrEqual(7);
     expect(loose).toEqual([]);
   });
 });
