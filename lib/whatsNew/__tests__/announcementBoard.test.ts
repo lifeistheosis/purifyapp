@@ -44,7 +44,7 @@ describe("What's new opens on the update itself", () => {
       'data-release-banner=""',
       '<h1 id="whats-new-title"',
       '<T k="whatsnew.isHere" replacements={{ name: "Purify " + release }} />',
-      "<T k={RELEASE_HIGHLIGHTS.title} />",
+      "<T k={headline} />",
       "{newest?.date",
       'data-release-notes=""',
       "<ReleaseBoard board={board}",

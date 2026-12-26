@@ -17,6 +17,10 @@
 // highlightsSub.test.ts) and draws no pill. The 1.6 pills and their pictures
 // left with the 1.6 set; the 1.6 release email keeps its own picture.
 
+import manifest from "@/data/library/new.json";
+
+import { featureRelease } from "./version";
+
 export type Highlight = {
   /** The pill's own name, unique in its set. */
   id: string;
@@ -37,3 +41,16 @@ export const RELEASE_HIGHLIGHTS = {
   // read the pictures from this point on (scripts/lib/release-live.mjs).
   items: [] as Highlight[],
 };
+
+/**
+ * A release's headline by its key in the word lists, or null for an older one, which has its note's own English line.
+ *
+ * The release before this one keeps its headline too: the page and the bell tell of it until this one's day
+ * (lib/whatsNew/opens.ts), and with this one's line in its place twenty languages read it in English from the day the
+ * website or a store takes the new version (found 2026-12-26). A new release's line goes into `whatsnew.highlights.title`
+ * and the one that stood there into `whatsnew.highlights.before`.
+ */
+export function headlineKey(version: string): string | null {
+  if (version === RELEASE_HIGHLIGHTS.version) return RELEASE_HIGHLIGHTS.title;
+  return version === featureRelease(manifest.since.version) ? "whatsnew.highlights.before" : null;
+}

@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { Suspense } from "react";
 
 import { ArtHead } from "@/components/art/ArtHead";
@@ -6,6 +7,7 @@ import { CalendarSkeleton } from "@/components/calendar/CalendarSkeleton";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { SectionInfo } from "@/components/faq/SectionInfo";
 import { drawnDay, otherDayPrepaint } from "@/lib/calendar/serverDay.server";
+import { NONCE_HEADER } from "@/lib/security/headers";
 
 export const metadata = {
   title: "Orthodox Calendar",
@@ -49,9 +51,12 @@ export const metadata = {
  */
 export default async function CalendarPage() {
   const drawn = await drawnDay();
+  // The page's nonce for its small script, as Discover passes its own: without it every visit's was reported to
+  // /api/csp-report. The export draws no day, so it is never asked for a request it does not have.
+  const nonce = drawn ? ((await headers()).get(NONCE_HEADER) ?? undefined) : undefined;
   return (
     <>
-      {drawn && <script dangerouslySetInnerHTML={{ __html: otherDayPrepaint(drawn.day) }} />}
+      {drawn && <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: otherDayPrepaint(drawn.day) }} />}
       <MobileTopBar titleKey="nav.calendar" back backFallback="/discover" trailing={<SectionInfo section="calendar" />} />
       {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
       <div className="bg-night px-5 pt-4 md:px-8">
