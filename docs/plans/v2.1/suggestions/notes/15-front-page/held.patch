@@ -1,5 +1,5 @@
 diff --git a/app/globals.css b/app/globals.css
-index 908ba0f55..61247954a 100644
+index 908ba0f55..da65687a8 100644
 --- a/app/globals.css
 +++ b/app/globals.css
 @@ -3394,7 +3394,7 @@ html.is-native body {
@@ -11,7 +11,7 @@ index 908ba0f55..61247954a 100644
   font-size: 40px !important;
   line-height: 1.05 !important;
   }
-@@ -3402,9 +3402,21 @@ html.is-native body {
+@@ -3402,9 +3402,17 @@ html.is-native body {
   font-size: 36px !important;
   line-height: 1.05 !important;
   }
@@ -19,13 +19,9 @@ index 908ba0f55..61247954a 100644
 + [dir="rtl"] .mist-hero h1 {
 + line-height: 1.3 !important;
 + }
-+ /* Georgian takes four lines: smaller, so what is under them stays on the picture's dark. */
-+ .mist-hero h1:lang(ka) {
++ /* The languages of long words (lib/marketing/frontTitle.ts) stand a size smaller here too. */
++ .mist-hero h1[data-long] {
 + font-size: 32px !important;
-+ }
-+ /* So do these four at the measure the rest keep: a little wider, three. */
-+ .mist-hero h1:is(:lang(el), :lang(fil), :lang(ru), :lang(sr)) {
-+ max-width: 12em !important;
 + }
   }
   @media (min-width: 768px) and (max-height: 600px) {
@@ -34,7 +30,7 @@ index 908ba0f55..61247954a 100644
   font-size: 32px !important;
   }
   main > section h2 {
-@@ -3433,6 +3445,252 @@ html.is-native body {
+@@ -3433,6 +3441,293 @@ html.is-native body {
   }
  }
  
@@ -67,6 +63,9 @@ index 908ba0f55..61247954a 100644
 + position: relative;
 + overflow: hidden;
 + container-type: size;
++ /* The picture is mixed with this box's own ground, not with the page's: else every small movement anywhere on the page
++    has the browser draw the whole window anew. */
++ isolation: isolate;
 +}
 +.mist-hero-art {
 + /* The church's middle stands at --at in the hundred of the window; so much of the cut lies on each side of it. */
@@ -141,14 +140,6 @@ index 908ba0f55..61247954a 100644
 +  display: grid;
 +  grid-template-rows: minmax(0, 1226fr) minmax(0, 359fr);
 +  align-items: center;
-+ }
-+}
-+/* Four of the languages take a line more than the rest, and in a window that is not tall their last would reach the light
-+   of the sky: a little smaller and wider, they take three. */
-+@media (min-width: 1280px) and (max-height: 860px) {
-+ .mist-hero h1:is(:lang(el), :lang(fil), :lang(ru), :lang(sr)) {
-+  max-width: 12em;
-+  font-size: 44px;
 + }
 +}
 +@supports (width: 1cqh) {
@@ -232,9 +223,6 @@ index 908ba0f55..61247954a 100644
 + --band: 860;
 + --pace: 166s;
 +}
-+.mist-hero-mist[data-away] > span {
-+ animation-play-state: paused;
-+}
 +@keyframes mist-come {
 + from {
 +  opacity: 0;
@@ -244,6 +232,55 @@ index 908ba0f55..61247954a 100644
 + to {
 +  transform: translateX(calc(var(--mist) * -4800));
 + }
++}
++/*
++ * The title's first words, changing by turns (components/marketing/front/FrontTitle.tsx). All of them lie in one place, on
++ * a line of their own, so nothing else moves. What was said goes up and is gone, and only then the next comes up into its
++ * place: six tenths of a second, then three seconds at rest. Five turns of 3.6 s are 18, and it begins again. A page that
++ * has just come opens at the start of its first rest, so nothing on it fades in. Less motion, no scripts, or a browser that
++ * puts the page into another language: it stands on the first.
++ */
++.front-turns {
++ display: grid;
++}
++.front-turns > span {
++ grid-area: 1 / 1;
++ white-space: nowrap;
++}
++.front-turns > [data-words] {
++ opacity: 0;
++}
++.front-turns > [data-words]::before {
++ content: attr(data-words);
++}
++:where([data-motion="full"]:not(.translated-ltr, .translated-rtl) h1:not([data-translated])) > .front-turns > span {
++ animation: front-turn 18s calc(var(--turn, 0) * 3.6s - 0.4s) infinite backwards;
++}
++@keyframes front-turn {
++ 0% {
++  opacity: 0;
++  transform: translateY(0.24em);
++  animation-timing-function: var(--ease-house);
++ }
++ 2.22% {
++  opacity: 1;
++  transform: none;
++ }
++ 18.89% {
++  opacity: 1;
++  transform: none;
++  animation-timing-function: ease-in;
++ }
++ 20%,
++ 100% {
++  opacity: 0;
++  transform: translateY(-0.2em);
++ }
++}
++/* Out of sight, or with the welcome or a sheet over the page (lib/ui/overlay.ts, lockBodyScroll), both stand still. */
++:is(.mist-hero-mist, .mist-hero h1)[data-away] span,
++html[style*="overflow: hidden"] :is(.mist-hero-mist, .front-turns) > span {
++ animation-play-state: paused;
 +}
 +/* Light: the bar is light there and its words dark, so the picture begins under it and keeps its own night. */
 +html[data-reading-mode="parchment"] .mist-hero {
@@ -398,7 +435,7 @@ index 36ead4fcd..67039ce29 100644
   <div className="mx-auto max-w-[1240px] w-full">
 diff --git a/components/marketing/front/FrontDays.tsx b/components/marketing/front/FrontDays.tsx
 new file mode 100644
-index 000000000..29125ba0d
+index 000000000..2cdb7803c
 --- /dev/null
 +++ b/components/marketing/front/FrontDays.tsx
 @@ -0,0 +1,110 @@
@@ -466,7 +503,7 @@ index 000000000..29125ba0d
 +            <SaintFace picture={day.face.picture} centred={{ cover: day.face.cover }} lazy width={256} className="relative" />
 +          </span>
 +        ) : null}
-+        <Pair label={`${date} · ${say(`calendar.fast.${day.fast}.label`)}`} className={cn("min-w-0", drop)}>
++        <Pair label={day.fast ? `${date} · ${say(`calendar.fast.${day.fast}.label`)}` : date} className={cn("min-w-0", drop)}>
 +          {day.name ? (
 +            <span lang="en" dir="ltr" className={cn(LINE, "font-semibold rtl:text-right")}>
 +              {day.name}
@@ -514,10 +551,10 @@ index 000000000..29125ba0d
 +}
 diff --git a/components/marketing/front/FrontMist.tsx b/components/marketing/front/FrontMist.tsx
 new file mode 100644
-index 000000000..2c452c5ae
+index 000000000..aab0df4d5
 --- /dev/null
 +++ b/components/marketing/front/FrontMist.tsx
-@@ -0,0 +1,121 @@
+@@ -0,0 +1,127 @@
 +"use client";
 +
 +import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -597,14 +634,20 @@ index 000000000..2c452c5ae
 +
 +  const on = !off && files !== null;
 +
-+  // Out of sight it stands still.
++  // Out of sight it stands still, and so do the title's words (FrontTitle). A browser that puts the page into another
++  // language changes the words it finds, and not those the stylesheet draws: the title then stands on its first for good.
 +  useEffect(() => {
-+    const el = box.current;
-+    if (!on || !el) return;
-+    const seen = new IntersectionObserver(([e]) => el.toggleAttribute("data-away", !e.isIntersecting));
-+    seen.observe(el);
-+    return () => seen.disconnect();
-+  }, [on]);
++    const title = document.getElementById("front-title");
++    if (less || !title) return;
++    const seen = new IntersectionObserver((all) => all.forEach((e) => e.target.toggleAttribute("data-away", !e.isIntersecting)));
++    for (const part of [box.current, title]) if (part) seen.observe(part);
++    const changed = new MutationObserver(() => title.setAttribute("data-translated", ""));
++    changed.observe(title, { characterData: true, childList: true, subtree: true });
++    return () => {
++      seen.disconnect();
++      changed.disconnect();
++    };
++  }, [less]);
 +
 +  // Once it goes, a second and a half of frames: a device that stutters gets the still picture back.
 +  useEffect(() => {
@@ -641,22 +684,21 @@ index 000000000..2c452c5ae
 +}
 diff --git a/components/marketing/front/FrontOpening.tsx b/components/marketing/front/FrontOpening.tsx
 new file mode 100644
-index 000000000..658bd4ce6
+index 000000000..ea30c4793
 --- /dev/null
 +++ b/components/marketing/front/FrontOpening.tsx
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,54 @@
 +import { DesktopInstallCTA } from "@/components/pwa/DesktopInstallCTA";
 +import { ART } from "@/lib/art/art";
-+import { cn } from "@/lib/cn";
 +import { t, type Messages } from "@/lib/i18n";
 +import { PhoneStoreAsk } from "../storeBits";
 +import { FrontDays } from "./FrontDays";
 +import { FrontMist } from "./FrontMist";
-+import { TRIM } from "./trim";
++import { FrontTitle } from "./FrontTitle";
 +
 +/**
-+ * The front page's first screen, on a phone and on a computer: one great picture, one line, one button, and the day
-+ * quiet under them (2.1, his yes of 2026-12-26; docs/plans/v2.1/suggestions/notes/15-front-page/).
++ * The front page's first screen, on a phone and on a computer: one great picture, one line whose first words change by
++ * turns, one button, and the day quiet under them (2.1; docs/plans/v2.1/suggestions/notes/15-front-page/).
 + *
 + * The picture is his church in the mist, cut by hand for each width (scripts/art/front.mjs), and it is what the page
 + * opens on: asked for first, never faded in, and as light as a small icon. Its mist moves once the page has come
@@ -685,18 +727,7 @@ index 000000000..658bd4ce6
 +        </div>
 +        <div className="mist-hero-words">
 +          <div className="mx-auto w-full max-w-[1240px] px-5 pb-10 pt-6 md:px-8 lg:py-0">
-+            <h1
-+              id="front-title"
-+              className={cn(
-+                TRIM,
-+                "max-w-[11em] text-balance text-[36px] leading-[1.08] tracking-[-0.03em] md:text-[40px] lg:max-w-[9em] lg:text-[48px] xl:text-[56px]",
-+                "rtl:leading-[1.3] rtl:tracking-normal",
-+                // Georgian's word for Orthodox is long, and is not to be broken.
-+                "[&:lang(ka)]:text-[30px] lg:[&:lang(ka)]:max-w-[11em] lg:[&:lang(ka)]:text-[40px] xl:[&:lang(ka)]:text-[46px]",
-+              )}
-+            >
-+              {t(messages, "home.heroH1")}
-+            </h1>
++            <FrontTitle messages={messages} locale={locale} />
 +            <PhoneStoreAsk className="mt-6 md:hidden" rating={false} other={false} />
 +            {/* In a low window the two stand closer, so the button stays above the picture's mist. */}
 +            <div className="mt-10 max-md:hidden lg:[@media(max-height:720px)]:mt-6">
@@ -709,6 +740,62 @@ index 000000000..658bd4ce6
 +      </div>
 +      <FrontDays messages={messages} locale={locale} />
 +    </section>
++  );
++}
+diff --git a/components/marketing/front/FrontTitle.tsx b/components/marketing/front/FrontTitle.tsx
+new file mode 100644
+index 000000000..c68fed8d7
+--- /dev/null
++++ b/components/marketing/front/FrontTitle.tsx
+@@ -0,0 +1,50 @@
++import { Fragment, type CSSProperties } from "react";
++
++import { cn } from "@/lib/cn";
++import { t, type Messages } from "@/lib/i18n";
++import { LONG_TITLE, TITLE_TURNS, titleLines } from "@/lib/marketing/frontTitle";
++import { TRIM } from "./trim";
++
++/**
++ * The front page's one line, whose first words change by turns: "Pray with the", "Learn about the" and so on, "Orthodox
++ * Church, every day." (lib/marketing/frontTitle.ts). They stand on a line of their own, all in one place, so nothing else
++ * moves (app/globals.css, .front-turns).
++ *
++ * The heading is its first sentence and no more: to Google, to a screen reader, to a visitor who asks for less motion and
++ * to a browser that translates the page. The other words are in no text. The stylesheet draws them from an attribute.
++ */
++export function FrontTitle({ messages, locale }: { messages: Messages; locale: string }) {
++  const lines = titleLines(TITLE_TURNS.map((key) => t(messages, key)));
++  const long = LONG_TITLE.includes(locale);
++  return (
++    <h1
++      id="front-title"
++      data-long={long || undefined}
++      className={cn(
++        TRIM,
++        // On a phone narrower than 375 it shrinks with the phone, so its lines still stand.
++        long
++          ? "text-[min(30px,8vw)] md:max-w-[13em] md:text-[40px] lg:max-w-[11em] xl:text-[46px]"
++          : "text-[min(36px,9.6vw)] md:max-w-[11em] md:text-[40px] lg:max-w-[9em] lg:text-[48px] xl:text-[56px]",
++        // No word is ever broken in it (German and Georgian break them in other titles).
++        "text-balance leading-[1.08] tracking-[-0.03em] [hyphens:manual] [overflow-wrap:normal] rtl:leading-[1.3] rtl:tracking-normal",
++      )}
++    >
++      {lines.map(([line, ...others], i) => (
++        <Fragment key={line}>
++          {i > 0 ? " " : null}
++          {others.length ? (
++            <span className="front-turns">
++              <span>{line}</span>
++              {others.map((words, turn) => (
++                <span key={words} aria-hidden="true" data-words={words} style={{ "--turn": turn + 1 } as CSSProperties} />
++              ))}
++            </span>
++          ) : (
++            <span className="block">{line}</span>
++          )}
++        </Fragment>
++      ))}
++    </h1>
 +  );
 +}
 diff --git a/components/marketing/front/OwnDay.tsx b/components/marketing/front/OwnDay.tsx
@@ -955,11 +1042,237 @@ index 4837ee249..7b099e2ec 100644
          </div>
        ))}
        <div data-store-pick="none" className="grid-cols-[repeat(auto-fit,minmax(10.25rem,1fr))] gap-2.5">
+diff --git a/components/onboarding/FirstRunGate.tsx b/components/onboarding/FirstRunGate.tsx
+index 22fe9c81d..9e0c0c5ce 100644
+--- a/components/onboarding/FirstRunGate.tsx
++++ b/components/onboarding/FirstRunGate.tsx
+@@ -18,6 +18,7 @@ import { countAccountIfNew } from "@/lib/analytics/moreCount";
+ import { readLocalSessionUser } from "@/lib/supabase/localSession";
+ import { roadsBuilt, roadsEnabled } from "@/lib/onboarding/flags";
+ import { readRoad } from "@/lib/onboarding/useWeek";
++import { clearOpening, isOpening, markOpening, onAskToOpen } from "@/lib/onboarding/openPurify";
+ import { localDay, stepTaken } from "@/lib/onboarding/week";
+ import { countReturns } from "@/lib/onboarding/count";
+ import { headedSomewhere } from "@/lib/auth/nextPath";
+@@ -25,7 +26,7 @@ import { isTesting } from "@/lib/onboarding/testing";
+ import { isDesktopApp } from "@/lib/desktop/bridge";
+ import { DESKTOP_HOME } from "@/lib/desktop/homeRedirect";
+ import { endTurn } from "@/lib/ui/windowTurns";
+-import { useIsNative } from "@/lib/platform/native";
++import { isNativeClient, useIsNative } from "@/lib/platform/native";
+ import { mobileStore } from "@/lib/platform/mobileWeb";
+ import { createClient } from "@/lib/supabase/client";
+ import { OnboardingFlow, type OnboardingStart } from "./OnboardingFlow";
+@@ -33,6 +34,16 @@ import { OnboardingFlow, type OnboardingStart } from "./OnboardingFlow";
+ /** A signed-in account this young that has not answered is a new sign-up. */
+ const NEW_ACCOUNT_WINDOW_MS = 30 * 60 * 1000;
+ 
++/** The website in a computer's browser, whose front page waits to be opened. */
++const isComputersWebsite = () => mobileStore() === null && !isNativeClient() && !isDesktopApp();
++
++/** Back from a sign-in, or left halfway: at the first question, or at the reminders when it was the reminders that asked
++ *  for the sign-in. */
++const resumedAt = (): OnboardingStart | null => {
++  const stage = readResumeStage();
++  return stage && (stage === "reminders" ? "reminders" : "level");
++};
++
+ /**
+  * Decides, on the client after hydration, whether the onboarding overlay
+  * shows, and which way in the reader gets. Mounted globally in the root
+@@ -62,6 +73,14 @@ const NEW_ACCOUNT_WINDOW_MS = 30 * 60 * 1000;
+  *      and now also a reader who has used Purify on this device without an
+  *      account, who used to be passed over.
+  *
++ * On a computer the website's front page is seen first (2.1): way 4 waits
++ * there for a tap on "Open Purify" (lib/onboarding/openPurify.ts), and what
++ * it opens is what opened by itself until then. A visitor who left halfway
++ * goes on from there at the tap; one whose sign-in left the page in this tab
++ * goes on by themselves. Its end is where they were going: the first step, or
++ * Today when they skip. The apps and the Windows app open on their own home,
++ * where nothing changes.
++ *
+  * The mobile website is different (the owner, 2026-09-29): on a phone or
+  * tablet in a browser the front page is there to send people to the app, "and
+  * then when they try to make an account THEN you start the onboarding". So
+@@ -89,6 +108,7 @@ export function FirstRunGate({
+   const router = useRouter();
+   const native = useIsNative();
+   const [start, setStart] = useState<OnboardingStart | null>(null);
++  const [tapped, setTapped] = useState(false);
+ 
+   // On every page load, wherever it lands: a reader who finished the
+   // questions says once, on their day 2, 7 and 30, that they came back
+@@ -129,11 +149,11 @@ export function FirstRunGate({
+         if (alive) setStart("account");
+         return;
+       }
+-      const resume = readResumeStage();
+-      if (resume) {
+-        // Back from a sign-in: at the first question, or at the reminders
+-        // when it was the reminders that asked for the sign-in.
+-        if (alive) setStart(resume === "reminders" ? "reminders" : "level");
++      // The front page waits to be opened, unless they are in the middle of it: in this tab, or signed in by now.
++      const waits = pathname === "/" && isComputersWebsite() && !isOpening();
++      const resume = resumedAt();
++      if (resume && (!waits || readLocalSessionUser())) {
++        if (alive) setStart(resume);
+         return;
+       }
+       if (isOnboarded()) return;
+@@ -173,19 +193,33 @@ export function FirstRunGate({
+       // Signed out. A device that finished an earlier version is a reader who
+       // is back, greeted as one, with what they answered then marked; anyone
+       // else is a new visitor (1.9, his 110).
+-      if (!mobileWeb && shouldShowOnboarding() && alive) setStart(roadsBuilt() && finishedEarlierVersion() ? "returning" : "welcome");
++      if (!mobileWeb && !waits && shouldShowOnboarding() && alive) setStart(roadsBuilt() && finishedEarlierVersion() ? "returning" : "welcome");
+     })();
+     return () => {
+       alive = false;
+     };
+   }, [pathname]);
+ 
++  // "Open Purify", tapped on the front page: what waited comes up. Anyone with nothing to answer goes to Today, as the
++  // link says, and so does a tablet, whose website asks nothing before there is an account.
++  useEffect(() => {
++    if (pathname !== "/") return;
++    return onAskToOpen(() => {
++      if (!isComputersWebsite() || readLocalSessionUser() || !shouldShowOnboarding()) return false;
++      markOpening();
++      setTapped(true);
++      setStart(resumedAt() ?? (roadsBuilt() && finishedEarlierVersion() ? "returning" : "welcome"));
++      return true;
++    });
++  }, [pathname]);
++
+   if (!start) return null;
+   return (
+     <OnboardingFlow
+       startAt={start}
+       catechismAvailable={catechismAvailable}
+-      onDone={(dayOne) => {
++      tapped={tapped}
++      onDone={(dayOne, elsewhere) => {
+         setStart(null);
+         // Nothing opens by itself behind them for a minute (lib/ui/windowTurns.ts).
+         endTurn("questions");
+@@ -198,6 +232,10 @@ export function FirstRunGate({
+           if (roadsEnabled() && readRoad()) writeWeek(stepTaken(readWeek(), localDay(new Date())));
+           router.push(dayOne.href);
+         }
++        // They were opening Purify: a skip does not leave them on the front page. One on their way elsewhere is let go,
++        // and a sign-in brings them back to where they were.
++        if (!dayOne && !elsewhere && isOpening()) router.push(DESKTOP_HOME);
++        if (isOnboarded()) clearOpening();
+       }}
+     />
+   );
+diff --git a/components/onboarding/OnboardingFlow.tsx b/components/onboarding/OnboardingFlow.tsx
+index d6da1e74f..96ffee692 100644
+--- a/components/onboarding/OnboardingFlow.tsx
++++ b/components/onboarding/OnboardingFlow.tsx
+@@ -153,15 +153,20 @@ export function OnboardingFlow({
+   onDone,
+   startAt = "welcome",
+   catechismAvailable = false,
++  tapped = false,
+ }: {
+   /** Fires once the overlay has faded: the Day 1 step when the reader
+    *  reached the handoff (with the roads on, the first step of their week),
+-   *  null when they skipped or left for another page. */
+-  onDone: (dayOne: { key: DayOneKey | string; href: string } | null) => void;
++   *  null when they skipped or left for another page, `elsewhere` when it was
++   *  the second and they are on their way there. */
++  onDone: (dayOne: { key: DayOneKey | string; href: string } | null, elsewhere?: boolean) => void;
+   /** "level" when the reader is already signed in (a resumed sign-in or a brand-new account). */
+   startAt?: OnboardingStart;
+   /** One optional line on the account step, shown only while the bank has questions. */
+   catechismAvailable?: boolean;
++  /** It came up at a tap (lib/onboarding/openPurify.ts), so the keyboard and a screen reader go on in here: what was
++   *  tapped is under it now. */
++  tapped?: boolean;
+ }) {
+   const { t } = useTranslate();
+   const router = useRouter();
+@@ -273,6 +278,9 @@ export function OnboardingFlow({
+     lockBodyScroll();
+     return unlockBodyScroll;
+   }, []);
++  useEffect(() => {
++    if (tapped) scroller.current?.focus({ preventScroll: true });
++  }, [tapped]);
+ 
+   // The counts (lib/onboarding/count.ts): a new run as the overlay opens, then
+   // each screen once as it is reached. Declared before the screen's count, so
+@@ -551,7 +559,7 @@ export function OnboardingFlow({
+   }
+ 
+   const finish = useCallback(
+-    (reached: boolean) => {
++    (reached: boolean, elsewhere = false) => {
+       markOnboarded({ again: returning });
+       clearResumeStage();
+       clearReminderWish();
+@@ -582,7 +590,7 @@ export function OnboardingFlow({
+       setExiting(true);
+       // A skip ends the onboarding without the slate: ready ahead here too.
+       startReadyAhead();
+-      window.setTimeout(() => onDone(reached ? dayOne : null), 420);
++      window.setTimeout(() => onDone(reached ? dayOne : null, elsewhere), 420);
+     },
+     [onDone, dayOne, returning, level, intent, route, step],
+   );
+@@ -653,7 +661,7 @@ export function OnboardingFlow({
+     setResumeStage("reminders");
+     setExiting(true);
+     window.setTimeout(() => {
+-      onDone(null);
++      onDone(null, true);
+       router.push("/signin?next=/");
+     }, 420);
+   }
+@@ -708,7 +716,8 @@ export function OnboardingFlow({
+       role="dialog"
+       aria-modal="true"
+       aria-label={returning ? t("onboard.returning.title") : t("onboard.welcome.eyebrow")}
+-      className={`lm-hero fixed inset-0 z-[100] flex flex-col overflow-y-auto [overflow-anchor:none] text-paper safe-pb-edge ${exiting ? "ob-exit" : ""}`}
++      tabIndex={tapped ? -1 : undefined}
++      className={`lm-hero fixed inset-0 z-[100] flex flex-col overflow-y-auto [overflow-anchor:none] text-paper outline-none safe-pb-edge ${exiting ? "ob-exit" : ""}`}
+       style={{
+         background:
+           "radial-gradient(120% 55% at 50% 0%, rgba(255,255,255,0.05) 0%, transparent 55%), #101013",
+@@ -806,7 +815,7 @@ export function OnboardingFlow({
+                 {t("catechism.onboardLine")}{" "}
+                 <Link
+                   href="/catechism"
+-                  onClick={() => finish(false)}
++                  onClick={() => finish(false, true)}
+                   className="text-paper/80 underline decoration-paper/30 underline-offset-2 hover:decoration-paper"
+                 >
+                   {t("catechism.onboardLink")}
 diff --git a/components/pwa/DesktopInstallCTA.tsx b/components/pwa/DesktopInstallCTA.tsx
-index 4fd424f8b..aac9d5bdf 100644
+index 4fd424f8b..ace779d87 100644
 --- a/components/pwa/DesktopInstallCTA.tsx
 +++ b/components/pwa/DesktopInstallCTA.tsx
-@@ -36,6 +36,7 @@ export function DesktopInstallCTA({
+@@ -3,6 +3,7 @@
+ import Link from "next/link";
+ import { useEffect, useState } from "react";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { askToOpen } from "@/lib/onboarding/openPurify";
+ import { isDesktopApp } from "@/lib/desktop/bridge";
+ import { WINDOWS_DOWNLOAD, isWindowsComputer } from "@/lib/desktop/download";
+ import { isNativeClient } from "@/lib/platform/native";
+@@ -21,7 +22,8 @@ type Variant = "primary" | "secondary" | "tertiary" | "ghost" | "inverse";
+  * then fired a browser install prompt or opened an explainer modal. The plain
+  * link into the product existed only in a branch a new visitor never reached,
+  * so the button that said "Open Purify" did not open Purify. Now the link is
+- * unconditional.
++ * unconditional. For a new visitor on a computer the welcome comes up at the
++ * tap (2.1, lib/onboarding/openPurify.ts), and it ends inside Purify too.
+  *
+  * The second line was "Download Purify", which installed the website as an
+  * app and read as a download of something else. On 2026-09-27 the owner asked
+@@ -36,6 +38,7 @@ export function DesktopInstallCTA({
    variant = "inverse",
    className,
    offerInstall = true,
@@ -967,7 +1280,7 @@ index 4fd424f8b..aac9d5bdf 100644
    trailing,
  }: {
    /** The localized "Open Purify" label, threaded in from the page. */
-@@ -49,6 +50,12 @@ export function DesktopInstallCTA({
+@@ -49,6 +52,12 @@ export function DesktopInstallCTA({
     * false.
     */
    offerInstall?: boolean;
@@ -980,7 +1293,18 @@ index 4fd424f8b..aac9d5bdf 100644
    /**
     * A quieter action that belongs beside the button, such as the hero's "See
     * today". It is passed in rather than placed next to this component so it
-@@ -95,7 +102,12 @@ export function DesktopInstallCTA({
+@@ -79,6 +88,10 @@ export function DesktopInstallCTA({
+     <span className="inline-grid grid-cols-1 justify-items-start gap-y-3 sm:grid-cols-[auto_auto] sm:items-center sm:gap-x-4 sm:gap-y-2">
+       <Link
+         href="/prayers/today"
++        onClick={(e) => {
++          // A tap that opens a new tab or a new window is the link's own.
++          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && askToOpen()) e.preventDefault();
++        }}
+         className={cn(
+           "font-sans text-ui leading-none font-medium whitespace-nowrap inline-flex items-center justify-center rounded-pill transition-[background-color,color,box-shadow,transform,translate,scale] motion-reduce:transition-none duration-200 ease-out cursor-pointer",
+           variant === "inverse"
+@@ -95,7 +108,12 @@ export function DesktopInstallCTA({
        {onWindows && (
          <a
            href={WINDOWS_DOWNLOAD.url}
@@ -1282,302 +1606,387 @@ index 0159f000f..9567b3328 100644
  /**
   * Null for the one frame before hydration, because `useToday()` is null
 diff --git a/lib/i18n/__tests__/serverWords.test.ts b/lib/i18n/__tests__/serverWords.test.ts
-index 86e322527..fcc43e4f6 100644
+index 86e322527..074b6dcdd 100644
 --- a/lib/i18n/__tests__/serverWords.test.ts
 +++ b/lib/i18n/__tests__/serverWords.test.ts
-@@ -35,6 +35,8 @@ const ROOT = process.cwd();
+@@ -35,6 +35,9 @@ const ROOT = process.cwd();
   */
  const NEVER_DRAWN_IN_THE_APPS: Record<string, string> = {
    "app/page.tsx": "the website's front page, left out of the apps' export (IS_STATIC_EXPORT)",
 +  "components/marketing/front/FrontOpening.tsx": "the first screen of the website's front page (app/page.tsx)",
++  "components/marketing/front/FrontTitle.tsx": "the title on that same first screen (app/page.tsx)",
 +  "components/marketing/front/FrontDays.tsx": "the day on that same first screen (app/page.tsx)",
    "app/(app)/discover/page.tsx": "the computer's twin of Discover, hidden in the apps (native-md-hidden)",
    "app/(app)/account/(you)/page.tsx": "the computer's twin of the account page, hidden in the apps (native-md-hidden)",
    "components/i18n/ContentNotYetTranslated.tsx": "the note that a text is not translated yet, kept off phones on purpose",
 diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
-index 3a7fe3426..36b8499f9 100644
+index 79406caf2..f25902ad5 100644
 --- a/lib/i18n/messages/ar.json
 +++ b/lib/i18n/messages/ar.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "اعرف المزيد",
    "common.readMore": "قراءة المزيد",
    "common.seeAll": "عرض الكل",
 -  "home.heroH1": "الحياة الأرثوذكسية كلها، في مكان هادئ واحد.",
-+  "home.heroH1": "صلِّ مع الكنيسة الأرثوذكسية، كل يوم.",
++  "home.heroH1": "صلِّ مع\nالكنيسة الأرثوذكسية،\nكل يوم.",
++  "home.heroH1.learn": "تعلّم عن\nالكنيسة الأرثوذكسية،\nكل يوم.",
++  "home.heroH1.sing": "رتّل مع\nالكنيسة الأرثوذكسية،\nكل يوم.",
++  "home.heroH1.read": "اقرأ عن\nالكنيسة الأرثوذكسية،\nكل يوم.",
++  "home.heroH1.discover": "اكتشف\nالكنيسة الأرثوذكسية،\nكل يوم.",
    "home.heroSubtitle": "صلِّ مع الكنيسة. اقرأ مع الآباء. اعبر السنة. مجاناً، بلا إعلانات، لك إلى الأبد.",
    "home.apps.eyebrow": "على iPhone وAndroid",
    "home.apps.title": "خذ Purify معك.",
 diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
-index ecb54769d..db816863f 100644
+index 7b7e5df13..8eaa3702c 100644
 --- a/lib/i18n/messages/bg.json
 +++ b/lib/i18n/messages/bg.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Научете повече",
    "common.readMore": "Продължи четенето",
    "common.seeAll": "Всички",
 -  "home.heroH1": "Целият православен живот на едно тихо място.",
-+  "home.heroH1": "Молете се с Православната Църква всеки ден.",
++  "home.heroH1": "Молете се с\nПравославната Църква всеки ден.",
++  "home.heroH1.learn": "Учете за\nПравославната Църква всеки ден.",
++  "home.heroH1.sing": "Пейте с\nПравославната Църква всеки ден.",
++  "home.heroH1.read": "Четете за\nПравославната Църква всеки ден.",
++  "home.heroH1.discover": "Откривайте\nПравославната Църква всеки ден.",
    "home.heroSubtitle": "Молете се с Църквата. Четете със Светите Отци. Преминете през годината. Безплатно, без реклами, ваше завинаги.",
    "home.apps.eyebrow": "На iPhone и Android",
    "home.apps.title": "Вземете Purify със себе си.",
 diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
-index a7ce33044..a3ae0be1a 100644
+index 55f1234a0..beddf4943 100644
 --- a/lib/i18n/messages/de.json
 +++ b/lib/i18n/messages/de.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Mehr erfahren",
    "common.readMore": "Weiterlesen",
    "common.seeAll": "Alle ansehen",
 -  "home.heroH1": "Das ganze orthodoxe Leben, an einem stillen Ort.",
-+  "home.heroH1": "Beten Sie mit der orthodoxen Kirche, jeden Tag.",
++  "home.heroH1": "Bete mit der\northodoxen Kirche,\njeden Tag.",
++  "home.heroH1.learn": "Lerne von der\northodoxen Kirche,\njeden Tag.",
++  "home.heroH1.sing": "Singe mit der\northodoxen Kirche,\njeden Tag.",
++  "home.heroH1.read": "Lies mit der\northodoxen Kirche,\njeden Tag.",
++  "home.heroH1.discover": "Begegne der\northodoxen Kirche,\njeden Tag.",
    "home.heroSubtitle": "Beten Sie mit der Kirche. Lesen Sie mit den Vätern. Gehen Sie durch das Jahr. Kostenlos, werbefrei, für immer Ihr.",
    "home.apps.eyebrow": "Auf iPhone und Android",
    "home.apps.title": "Nimm Purify mit.",
 diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
-index d96465b2d..99caf8f8d 100644
+index a06f0b9c1..7f42d141f 100644
 --- a/lib/i18n/messages/el.json
 +++ b/lib/i18n/messages/el.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Μάθετε περισσότερα",
    "common.readMore": "Διαβάστε περισσότερα",
    "common.seeAll": "Δείτε όλα",
 -  "home.heroH1": "Όλη η Ορθόδοξη ζωή, σε έναν ήσυχο τόπο.",
-+  "home.heroH1": "Προσευχηθείτε με την Ορθόδοξη Εκκλησία, κάθε μέρα.",
++  "home.heroH1": "Προσευχηθείτε με την\nΟρθόδοξη Εκκλησία,\nκάθε μέρα.",
++  "home.heroH1.learn": "Μάθετε για την\nΟρθόδοξη Εκκλησία,\nκάθε μέρα.",
++  "home.heroH1.sing": "Ψάλετε με την\nΟρθόδοξη Εκκλησία,\nκάθε μέρα.",
++  "home.heroH1.read": "Διαβάστε για την\nΟρθόδοξη Εκκλησία,\nκάθε μέρα.",
++  "home.heroH1.discover": "Ανακαλύψτε την\nΟρθόδοξη Εκκλησία,\nκάθε μέρα.",
    "home.heroSubtitle": "Προσευχηθείτε με την Εκκλησία. Διαβάστε με τους Πατέρες. Περπατήστε το έτος. Δωρεάν, χωρίς διαφημίσεις, δικό σας.",
    "home.apps.eyebrow": "Σε iPhone και Android",
    "home.apps.title": "Πάρτε το Purify μαζί σας.",
 diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
-index 408e0e48d..b06b2a520 100644
+index f4bd63e97..568dd4ded 100644
 --- a/lib/i18n/messages/en.json
 +++ b/lib/i18n/messages/en.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Learn more",
    "common.readMore": "Read more",
    "common.seeAll": "See all",
 -  "home.heroH1": "The whole Orthodox life, in one quiet place.",
-+  "home.heroH1": "Pray with the Orthodox Church, every day.",
++  "home.heroH1": "Pray with the\nOrthodox Church,\nevery day.",
++  "home.heroH1.learn": "Learn about the\nOrthodox Church,\nevery day.",
++  "home.heroH1.sing": "Sing with the\nOrthodox Church,\nevery day.",
++  "home.heroH1.read": "Read about the\nOrthodox Church,\nevery day.",
++  "home.heroH1.discover": "Discover the\nOrthodox Church,\nevery day.",
    "home.heroSubtitle": "Pray with the Church. Read with the Fathers. Walk the year. Free, ad-free, yours to keep.",
    "home.apps.eyebrow": "On iPhone and Android",
    "home.apps.title": "Take Purify with you.",
 diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
-index a0806c2fb..189011583 100644
+index b4ab54972..4b0633ddc 100644
 --- a/lib/i18n/messages/es.json
 +++ b/lib/i18n/messages/es.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Saber más",
    "common.readMore": "Leer más",
    "common.seeAll": "Ver todo",
 -  "home.heroH1": "Toda la vida ortodoxa, en un lugar tranquilo.",
-+  "home.heroH1": "Ore con la Iglesia ortodoxa, cada día.",
++  "home.heroH1": "Ora con la\nIglesia ortodoxa,\ncada día.",
++  "home.heroH1.learn": "Aprende sobre la\nIglesia ortodoxa,\ncada día.",
++  "home.heroH1.sing": "Canta con la\nIglesia ortodoxa,\ncada día.",
++  "home.heroH1.read": "Lee sobre la\nIglesia ortodoxa,\ncada día.",
++  "home.heroH1.discover": "Descubre la\nIglesia ortodoxa,\ncada día.",
    "home.heroSubtitle": "Ore con la Iglesia. Lea con los Padres. Camine el año. Gratis, sin anuncios, suyo para conservar.",
    "home.apps.eyebrow": "En iPhone y Android",
    "home.apps.title": "Lleva Purify contigo.",
 diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
-index 0bac49356..d081e3ffe 100644
+index fade00cc9..b01ac921f 100644
 --- a/lib/i18n/messages/fil.json
 +++ b/lib/i18n/messages/fil.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Alamin pa",
    "common.readMore": "Magbasa pa",
    "common.seeAll": "Tingnan lahat",
 -  "home.heroH1": "Ang buong buhay Ortodokso, sa isang tahimik na dako.",
-+  "home.heroH1": "Manalangin kasama ang Simbahang Ortodokso, araw-araw.",
++  "home.heroH1": "Manalangin kasama\nang Simbahang Ortodokso, araw-araw.",
++  "home.heroH1.learn": "Matuto kasama\nang Simbahang Ortodokso, araw-araw.",
++  "home.heroH1.sing": "Umawit kasama\nang Simbahang Ortodokso, araw-araw.",
++  "home.heroH1.read": "Bumasa kasama\nang Simbahang Ortodokso, araw-araw.",
++  "home.heroH1.discover": "Tuklasin\nang Simbahang Ortodokso, araw-araw.",
    "home.heroSubtitle": "Manalangin kasama ang Simbahan. Magbasa kasama ang mga Ama. Lakarin ang taon. Libre, walang patalastas, sa iyo nang tuluyan.",
    "home.apps.eyebrow": "Sa iPhone at Android",
    "home.apps.title": "Dalhin ang Purify saan ka man pumunta.",
 diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
-index d83ae0a07..bda3ba058 100644
+index 1d4732d85..f7cfadc77 100644
 --- a/lib/i18n/messages/fr.json
 +++ b/lib/i18n/messages/fr.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "En savoir plus",
    "common.readMore": "Lire la suite",
    "common.seeAll": "Tout voir",
 -  "home.heroH1": "Toute la vie orthodoxe, en un seul lieu paisible.",
-+  "home.heroH1": "Priez avec l'Église orthodoxe, chaque jour.",
++  "home.heroH1": "Priez avec\nl'Église orthodoxe,\nchaque jour.",
++  "home.heroH1.learn": "Connaissez mieux\nl'Église orthodoxe,\nchaque jour.",
++  "home.heroH1.sing": "Chantez avec\nl'Église orthodoxe,\nchaque jour.",
++  "home.heroH1.read": "Lisez avec\nl'Église orthodoxe,\nchaque jour.",
++  "home.heroH1.discover": "Découvrez\nl'Église orthodoxe,\nchaque jour.",
    "home.heroSubtitle": "Priez avec l'Église. Lisez avec les Pères. Parcourez l'année. Gratuit, sans publicité, à vous pour toujours.",
    "home.apps.eyebrow": "Sur iPhone et Android",
    "home.apps.title": "Emportez Purify avec vous.",
 diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
-index a38ef85bd..6fc758beb 100644
+index 75e9b027a..fb2423413 100644
 --- a/lib/i18n/messages/hu.json
 +++ b/lib/i18n/messages/hu.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Bővebben",
    "common.readMore": "Tovább olvasom",
    "common.seeAll": "Összes megtekintése",
 -  "home.heroH1": "A teljes ortodox élet, egyetlen csendes helyen.",
-+  "home.heroH1": "Imádkozz az ortodox Egyházzal, minden nap.",
++  "home.heroH1": "Imádkozz az\nortodox Egyházzal,\nminden nap.",
++  "home.heroH1.learn": "Tanulj az\nortodox Egyházzal,\nminden nap.",
++  "home.heroH1.sing": "Énekelj az\nortodox Egyházzal,\nminden nap.",
++  "home.heroH1.read": "Olvass az\nortodox Egyházzal,\nminden nap.",
++  "home.heroH1.discover": "Ismerkedj az\nortodox Egyházzal,\nminden nap.",
    "home.heroSubtitle": "Imádkozz az Egyházzal. Olvass az egyházatyákkal. Járd végig az évet. Ingyenes, reklámmentes, és a tiéd marad.",
    "home.apps.eyebrow": "iPhone-on és Androidon",
    "home.apps.title": "Vidd magaddal a Purifyt.",
 diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
-index 510e2100a..c08b5aa2c 100644
+index ff622946f..9beb83bfe 100644
 --- a/lib/i18n/messages/id.json
 +++ b/lib/i18n/messages/id.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Pelajari lebih lanjut",
    "common.readMore": "Baca selengkapnya",
    "common.seeAll": "Lihat semua",
 -  "home.heroH1": "Seluruh hidup Ortodoks, dalam satu tempat yang tenang.",
-+  "home.heroH1": "Berdoalah bersama Gereja Ortodoks, setiap hari.",
++  "home.heroH1": "Berdoa bersama\nGereja Ortodoks,\nsetiap hari.",
++  "home.heroH1.learn": "Belajar tentang\nGereja Ortodoks,\nsetiap hari.",
++  "home.heroH1.sing": "Bernyanyi bersama\nGereja Ortodoks,\nsetiap hari.",
++  "home.heroH1.read": "Membaca tentang\nGereja Ortodoks,\nsetiap hari.",
++  "home.heroH1.discover": "Mengenal\nGereja Ortodoks,\nsetiap hari.",
    "home.heroSubtitle": "Berdoalah bersama Gereja. Membacalah bersama para Bapa. Jalani tahun liturgi. Gratis, tanpa iklan, milik Anda selamanya.",
    "home.apps.eyebrow": "Di iPhone dan Android",
    "home.apps.title": "Bawa Purify bersama Anda.",
 diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
-index b665322c1..de0adbac5 100644
+index 0978a5c7a..523d562eb 100644
 --- a/lib/i18n/messages/it.json
 +++ b/lib/i18n/messages/it.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Scopri di più",
    "common.readMore": "Continua a leggere",
    "common.seeAll": "Vedi tutto",
 -  "home.heroH1": "Tutta la vita ortodossa, in un solo luogo silenzioso.",
-+  "home.heroH1": "Prega con la Chiesa ortodossa, ogni giorno.",
++  "home.heroH1": "Prega con la\nChiesa ortodossa,\nogni giorno.",
++  "home.heroH1.learn": "Conosci meglio la\nChiesa ortodossa,\nogni giorno.",
++  "home.heroH1.sing": "Canta con la\nChiesa ortodossa,\nogni giorno.",
++  "home.heroH1.read": "Leggi con la\nChiesa ortodossa,\nogni giorno.",
++  "home.heroH1.discover": "Scopri la\nChiesa ortodossa,\nogni giorno.",
    "home.heroSubtitle": "Pregare con la Chiesa. Leggere con i Padri. Camminare l'anno. Gratis, senza pubblicità, tuo per sempre.",
    "home.apps.eyebrow": "Su iPhone e Android",
    "home.apps.title": "Porta Purify con te.",
 diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
-index b8c704646..169761be8 100644
+index 4b0b5d535..312e3d94b 100644
 --- a/lib/i18n/messages/ka.json
 +++ b/lib/i18n/messages/ka.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "გაიგეთ მეტი",
    "common.readMore": "წაიკითხეთ მეტი",
    "common.seeAll": "ყველას ნახვა",
 -  "home.heroH1": "მთელი მართლმადიდებლური ცხოვრება, ერთ მშვიდ ადგილას.",
-+  "home.heroH1": "ილოცეთ მართლმადიდებელ ეკლესიასთან ერთად ყოველდღე.",
++  "home.heroH1": "ილოცეთ\nმართლმადიდებელ ეკლესიასთან ერთად ყოველდღე.",
++  "home.heroH1.learn": "ისწავლეთ\nმართლმადიდებელ ეკლესიასთან ერთად ყოველდღე.",
++  "home.heroH1.sing": "იგალობეთ\nმართლმადიდებელ ეკლესიასთან ერთად ყოველდღე.",
++  "home.heroH1.read": "იკითხეთ\nმართლმადიდებელ ეკლესიასთან ერთად ყოველდღე.",
++  "home.heroH1.discover": "იცხოვრეთ\nმართლმადიდებელ ეკლესიასთან ერთად ყოველდღე.",
    "home.heroSubtitle": "ილოცეთ ეკლესიასთან ერთად. იკითხეთ მამებთან ერთად. გაიარეთ საეკლესიო წელი. უფასო, რეკლამის გარეშე, სამუდამოდ თქვენი.",
    "home.apps.eyebrow": "iPhone-სა და Android-ზე",
    "home.apps.title": "წაიყოლეთ Purify თან.",
 diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
-index d3ec6d216..d554ae627 100644
+index eceb7f5b2..55a747cac 100644
 --- a/lib/i18n/messages/ne.json
 +++ b/lib/i18n/messages/ne.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "थप जान्नुहोस्",
    "common.readMore": "थप पढ्नुहोस्",
    "common.seeAll": "सबै हेर्नुहोस्",
 -  "home.heroH1": "सम्पूर्ण अर्थोडक्स जीवन, एउटै शान्त ठाउँमा।",
-+  "home.heroH1": "अर्थोडक्स चर्चसँगै हरेक दिन प्रार्थना गर्नुहोस्।",
++  "home.heroH1": "हरेक दिन\nअर्थोडक्स चर्चसँग\nप्रार्थना गर्नुहोस्।",
++  "home.heroH1.learn": "हरेक दिन\nअर्थोडक्स चर्चसँग\nसिक्नुहोस्।",
++  "home.heroH1.sing": "हरेक दिन\nअर्थोडक्स चर्चसँग\nभजन गाउनुहोस्।",
++  "home.heroH1.read": "हरेक दिन\nअर्थोडक्स चर्चसँग\nपढ्नुहोस्।",
++  "home.heroH1.discover": "हरेक दिन\nअर्थोडक्स चर्चसँग\nपरिचित हुनुहोस्।",
    "home.heroSubtitle": "मण्डलीसँगै प्रार्थना गर्नुहोस्। पिताहरूसँगै पढ्नुहोस्। चर्च वर्षभरि हिँड्नुहोस्। निःशुल्क, विज्ञापनरहित, सधैँ तपाईंकै।",
    "home.apps.eyebrow": "iPhone र Android मा",
    "home.apps.title": "Purify आफूसँगै लैजानुहोस्।",
 diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
-index a6322b348..8d7752677 100644
+index 7f1812e0b..647273c37 100644
 --- a/lib/i18n/messages/pl.json
 +++ b/lib/i18n/messages/pl.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Dowiedz się więcej",
    "common.readMore": "Czytaj dalej",
    "common.seeAll": "Zobacz wszystkie",
 -  "home.heroH1": "Całe życie prawosławne w jednym cichym miejscu.",
-+  "home.heroH1": "Módl się z Cerkwią prawosławną każdego dnia.",
++  "home.heroH1": "Módl się\nz Cerkwią prawosławną\nkażdego dnia.",
++  "home.heroH1.learn": "Ucz się\nz Cerkwią prawosławną\nkażdego dnia.",
++  "home.heroH1.sing": "Śpiewaj\nz Cerkwią prawosławną\nkażdego dnia.",
++  "home.heroH1.read": "Czytaj\nz Cerkwią prawosławną\nkażdego dnia.",
++  "home.heroH1.discover": "Zapoznawaj się\nz Cerkwią prawosławną\nkażdego dnia.",
    "home.heroSubtitle": "Módl się z Cerkwią. Czytaj z Ojcami. Przemierzaj rok liturgiczny. Za darmo, bez reklam, na zawsze twoje.",
    "home.apps.eyebrow": "Na iPhone’a i Androida",
    "home.apps.title": "Zabierz Purify ze sobą.",
 diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
-index 5c7b83604..3a503832c 100644
+index bacbf4424..a66d5e370 100644
 --- a/lib/i18n/messages/pt.json
 +++ b/lib/i18n/messages/pt.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Saber mais",
    "common.readMore": "Continuar lendo",
    "common.seeAll": "Ver tudo",
 -  "home.heroH1": "Toda a vida ortodoxa, em um lugar tranquilo.",
-+  "home.heroH1": "Reze com a Igreja Ortodoxa, todos os dias.",
++  "home.heroH1": "Reze com a\nIgreja Ortodoxa,\ntodos os dias.",
++  "home.heroH1.learn": "Aprenda sobre a\nIgreja Ortodoxa,\ntodos os dias.",
++  "home.heroH1.sing": "Cante com a\nIgreja Ortodoxa,\ntodos os dias.",
++  "home.heroH1.read": "Leia sobre a\nIgreja Ortodoxa,\ntodos os dias.",
++  "home.heroH1.discover": "Descubra a\nIgreja Ortodoxa,\ntodos os dias.",
    "home.heroSubtitle": "Reze com a Igreja. Leia com os Padres. Caminhe o ano. Grátis, sem anúncios, seu para sempre.",
    "home.apps.eyebrow": "No iPhone e no Android",
    "home.apps.title": "Leve o Purify com você.",
 diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
-index 00b6aa8cf..7bc8a6ddc 100644
+index fbdc70941..54f95bcdb 100644
 --- a/lib/i18n/messages/ro.json
 +++ b/lib/i18n/messages/ro.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Aflați mai multe",
    "common.readMore": "Citește mai mult",
    "common.seeAll": "Vezi toate",
 -  "home.heroH1": "Toată viața ortodoxă, într-un loc liniștit.",
-+  "home.heroH1": "Rugați-vă cu Biserica Ortodoxă, în fiecare zi.",
++  "home.heroH1": "Roagă-te cu\nBiserica Ortodoxă,\nîn fiecare zi.",
++  "home.heroH1.learn": "Învață despre\nBiserica Ortodoxă,\nîn fiecare zi.",
++  "home.heroH1.sing": "Cântă cu\nBiserica Ortodoxă,\nîn fiecare zi.",
++  "home.heroH1.read": "Citește despre\nBiserica Ortodoxă,\nîn fiecare zi.",
++  "home.heroH1.discover": "Descoperă\nBiserica Ortodoxă,\nîn fiecare zi.",
    "home.heroSubtitle": "Rugați-vă cu Biserica. Citiți cu Părinții. Mergeți prin an. Gratis, fără reclame, al dvs.",
    "home.apps.eyebrow": "Pe iPhone și Android",
    "home.apps.title": "Ia Purify cu tine.",
 diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
-index 695b82bc5..ca2ce3286 100644
+index e1fc78d33..8f8d28ac7 100644
 --- a/lib/i18n/messages/ru.json
 +++ b/lib/i18n/messages/ru.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Узнать больше",
    "common.readMore": "Читать далее",
    "common.seeAll": "Все",
 -  "home.heroH1": "Вся православная жизнь в одном тихом месте.",
-+  "home.heroH1": "Молитесь с Православной Церковью каждый день.",
++  "home.heroH1": "Молитесь\nс Православной Церковью\nкаждый день.",
++  "home.heroH1.learn": "Учитесь\nс Православной Церковью\nкаждый день.",
++  "home.heroH1.sing": "Пойте\nс Православной Церковью\nкаждый день.",
++  "home.heroH1.read": "Читайте\nс Православной Церковью\nкаждый день.",
++  "home.heroH1.discover": "Знакомьтесь\nс Православной Церковью\nкаждый день.",
    "home.heroSubtitle": "Молитесь с Церковью. Читайте со святыми отцами. Идите через год. Бесплатно, без рекламы, ваше навсегда.",
    "home.apps.eyebrow": "На iPhone и Android",
    "home.apps.title": "Возьмите Purify с собой.",
 diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
-index 32adb72b8..f894f01c9 100644
+index f613ab191..f731d1dc6 100644
 --- a/lib/i18n/messages/sr.json
 +++ b/lib/i18n/messages/sr.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Сазнајте више",
    "common.readMore": "Читај даље",
    "common.seeAll": "Прикажи све",
 -  "home.heroH1": "Цео православни живот, на једном тихом месту.",
-+  "home.heroH1": "Молите се са Православном Црквом сваког дана.",
++  "home.heroH1": "Молите се\nса Православном Црквом сваког дана.",
++  "home.heroH1.learn": "Учите\nса Православном Црквом сваког дана.",
++  "home.heroH1.sing": "Појте\nса Православном Црквом сваког дана.",
++  "home.heroH1.read": "Читајте\nса Православном Црквом сваког дана.",
++  "home.heroH1.discover": "Упознавајте се\nса Православном Црквом сваког дана.",
    "home.heroSubtitle": "Молите се са Црквом. Читајте са Оцима. Прођите кроз годину. Бесплатно, без реклама, ваше заувек.",
    "home.apps.eyebrow": "На iPhone-у и Android-у",
    "home.apps.title": "Понесите Purify са собом.",
 diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
-index 59ddeea78..f184002e9 100644
+index 1d38229fe..020446403 100644
 --- a/lib/i18n/messages/tr.json
 +++ b/lib/i18n/messages/tr.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Daha fazla bilgi",
    "common.readMore": "Devamını oku",
    "common.seeAll": "Tümünü gör",
 -  "home.heroH1": "Bütün Ortodoks yaşamı, tek bir sakin yerde.",
-+  "home.heroH1": "Ortodoks Kilisesi ile her gün dua edin.",
++  "home.heroH1": "Her gün\nOrtodoks Kilisesi ile\ndua edin.",
++  "home.heroH1.learn": "Her gün\nOrtodoks Kilisesi ile\nöğrenin.",
++  "home.heroH1.sing": "Her gün\nOrtodoks Kilisesi ile\nilahi söyleyin.",
++  "home.heroH1.read": "Her gün\nOrtodoks Kilisesi ile\nokuyun.",
++  "home.heroH1.discover": "Her gün\nOrtodoks Kilisesi ile\ntanışın.",
    "home.heroSubtitle": "Kilise ile dua edin. Babalarla birlikte okuyun. Kilise yılını yürüyün. Ücretsiz, reklamsız, hep sizin.",
    "home.apps.eyebrow": "iPhone ve Android’de",
    "home.apps.title": "Purify’ı yanınızda taşıyın.",
 diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
-index b1c63bcd5..ac3bd8edb 100644
+index 511aa8e29..5d50633ff 100644
 --- a/lib/i18n/messages/uk.json
 +++ b/lib/i18n/messages/uk.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "Дізнатися більше",
    "common.readMore": "Читати далі",
    "common.seeAll": "Всі",
 -  "home.heroH1": "Усе православне життя в одному тихому місці.",
-+  "home.heroH1": "Моліться з Православною Церквою щодня.",
++  "home.heroH1": "Моліться\nз Православною Церквою щодня.",
++  "home.heroH1.learn": "Навчайтеся\nз Православною Церквою щодня.",
++  "home.heroH1.sing": "Співайте\nз Православною Церквою щодня.",
++  "home.heroH1.read": "Читайте\nз Православною Церквою щодня.",
++  "home.heroH1.discover": "Знайомтеся\nз Православною Церквою щодня.",
    "home.heroSubtitle": "Моліться з Церквою. Читайте з Отцями. Йдіть через рік. Безкоштовно, без реклами, ваше назавжди.",
    "home.apps.eyebrow": "На iPhone та Android",
    "home.apps.title": "Візьміть Purify з собою.",
 diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
-index cc51569e7..738dfc321 100644
+index c14efeefd..ce7fa4d6f 100644
 --- a/lib/i18n/messages/ur.json
 +++ b/lib/i18n/messages/ur.json
-@@ -53,7 +53,7 @@
+@@ -54,7 +54,11 @@
    "common.learnMore": "مزید جانیں",
    "common.readMore": "مزید پڑھیں",
    "common.seeAll": "سب دیکھیں",
 -  "home.heroH1": "پوری آرتھوڈوکس زندگی، ایک پُرسکون جگہ میں۔",
-+  "home.heroH1": "آرتھوڈوکس کلیسیا کے ساتھ ہر روز دعا کریں۔",
++  "home.heroH1": "ہر روز\nآرتھوڈوکس کلیسیا\nکے ساتھ دعا کریں۔",
++  "home.heroH1.learn": "ہر روز\nآرتھوڈوکس کلیسیا\nکے بارے میں جانیں۔",
++  "home.heroH1.sing": "ہر روز\nآرتھوڈوکس کلیسیا\nکے ساتھ حمد گائیں۔",
++  "home.heroH1.read": "ہر روز\nآرتھوڈوکس کلیسیا\nکے بارے میں پڑھیں۔",
++  "home.heroH1.discover": "ہر روز\nآرتھوڈوکس کلیسیا\nکو دریافت کریں۔",
    "home.heroSubtitle": "کلیسیا کے ساتھ دعا کریں۔ آباء کے ساتھ پڑھیں۔ سال بھر ساتھ چلیں۔ مفت، اشتہار کے بغیر، ہمیشہ آپ کا۔",
    "home.apps.eyebrow": "iPhone اور Android پر",
    "home.apps.title": "Purify کو اپنے ساتھ رکھیں۔",
 diff --git a/lib/marketing/__tests__/frontDays.test.ts b/lib/marketing/__tests__/frontDays.test.ts
 new file mode 100644
-index 000000000..e49b99ade
+index 000000000..9eefdbbde
 --- /dev/null
 +++ b/lib/marketing/__tests__/frontDays.test.ts
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,71 @@
 +// The day under the front page's picture (2.1; docs/plans/v2.1/suggestions/notes/15-front-page/).
 +import { describe, expect, it } from "vitest";
 +
 +import en from "@/lib/i18n/messages/en.json";
-+import { daysUnderWay, frontDay, frontFace } from "@/lib/marketing/frontDays";
++import { daysUnderWay, fastIsKnownWrong, frontDay, frontFace, movingDay } from "@/lib/marketing/frontDays";
 +import { HERITAGE_STEMS } from "@/lib/marketing/heritagePictures";
 +
 +const year = Array.from({ length: 365 }, (_, i) => new Date(Date.UTC(2027, 0, 1 + i, 12)).toISOString().slice(0, 10));
@@ -1594,12 +2003,43 @@ index 000000000..e49b99ade
 +
 +describe("a day on the front page", () => {
 +  it("says a rule of fasting the app has words for, every day of a year, on both calendars", () => {
-+    for (const style of ["new", "old"] as const) for (const day of year) expect(en, day).toHaveProperty([`calendar.fast.${frontDay(day, style).fast}.label`]);
++    for (const style of ["new", "old"] as const) {
++      for (const day of year) {
++        const { fast } = frontDay(day, style);
++        if (fast) expect(en, day).toHaveProperty([`calendar.fast.${fast}.label`]);
++      }
++    }
++  });
++
++  it("says nothing of a fast the calendar is known to have wrong, and says every other", () => {
++    const silent = (style: "new" | "old", days: string[]) => days.filter((day) => frontDay(day, style).fast === null);
++    // The Eve of Theophany and Theophany on a Wednesday, Great Saturday, the Beheading, the Exaltation.
++    expect(silent("new", year)).toEqual(["2027-01-05", "2027-01-06", "2027-05-01", "2027-08-29", "2027-09-14"]);
++    // The last Saturday and Sunday before the Nativity are the Old Calendar's in January, and its Theophany is a Tuesday.
++    expect(silent("old", year)).toEqual(["2027-01-02", "2027-01-03", "2027-01-18", "2027-05-01", "2027-09-11", "2027-09-27"]);
++    expect(silent("new", ["2028-01-06", "2028-12-22", "2028-12-23", "2028-12-24", "2028-12-25"])).toEqual(["2028-12-23", "2028-12-24"]);
++  });
++
++  it("says it again as soon as the calendar has a rule of its own for the day", () => {
++    const eve = new Date("2027-01-05T12:00:00Z");
++    expect(fastIsKnownWrong(eve, "new", "noFast", 117)).toBe(true);
++    expect(fastIsKnownWrong(eve, "new", "theophanyEve", 117)).toBe(false);
 +  });
 +
 +  it("calls a saint by name and a feast by its own", () => {
 +    expect(frontDay("2027-01-18", "new")).toMatchObject({ name: "St. Athanasius the Great", href: "/saints/athanasius-the-great" });
 +    expect(frontDay("2027-03-25", "new").name).toBe("The Annunciation of the Most Holy Theotokos");
++  });
++
++  it("calls Pascha, Holy Week, the Ascension and Pentecost by name, on both calendars, and no saint's face stands by them", () => {
++    for (const style of ["new", "old"] as const) {
++      const named = year.filter((day) => frontDay(day, style).name === movingDay(new Date(`${day}T12:00:00Z`)));
++      expect(named.map((day) => day.slice(5))).toEqual(["04-24", "04-25", "04-26", "04-27", "04-28", "04-29", "04-30", "05-01", "05-02", "06-10", "06-20"]);
++      expect(frontDay("2027-05-02", style)).toMatchObject({ name: "Pascha, the Feast of Feasts", href: "/calendar", face: null });
++    }
++    // An ordinary Sunday after Pascha keeps the saint of its date.
++    expect(frontDay("2027-05-23", "new").name).not.toBeNull();
++    expect(movingDay(new Date("2027-05-23T12:00:00Z"))).toBeNull();
 +  });
 +
 +  it("shows no picture of the heritage list, and then no face at all", () => {
@@ -1681,12 +2121,86 @@ index 000000000..ab74e37bb
 +    expect(css).toContain(`transform: translateX(calc(var(--mist) * -${STRIP.long}));`);
 +  });
 +});
+diff --git a/lib/marketing/__tests__/frontTitle.test.ts b/lib/marketing/__tests__/frontTitle.test.ts
+new file mode 100644
+index 000000000..529e275a7
+--- /dev/null
++++ b/lib/marketing/__tests__/frontTitle.test.ts
+@@ -0,0 +1,68 @@
++// The front page's title, whose first words change by turns (2.1; docs/plans/v2.1/suggestions/notes/15-front-page/).
++import { readFileSync, readdirSync } from "node:fs";
++
++import { createElement } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { describe, expect, it } from "vitest";
++
++import { FrontTitle } from "@/components/marketing/front/FrontTitle";
++import type { Messages } from "@/lib/i18n";
++import en from "@/lib/i18n/messages/en.json";
++import { LONG_TITLE, TITLE_TURNS, titleLines } from "@/lib/marketing/frontTitle";
++
++const FOLDER = "lib/i18n/messages";
++const languages = readdirSync(FOLDER).map((file) => file.replace(".json", ""));
++const catalog = (language: string) => JSON.parse(readFileSync(`${FOLDER}/${language}.json`, "utf8")) as Messages;
++const title = (language: string) => titleLines(TITLE_TURNS.map((key) => (catalog(language) as Record<string, string>)[key]));
++
++describe("the words that take turns", () => {
++  it("are his, with praying first, and two of ours", () => {
++    expect(title("en")[0]).toEqual(["Pray with the", "Learn about the", "Sing with the", "Read about the", "Discover the"]);
++    expect(title("en").slice(1)).toEqual([["Orthodox Church,"], ["every day."]]);
++  });
++
++  it("stand on one line of their own in every language, and the rest never changes", () => {
++    expect(languages).toHaveLength(21);
++    for (const language of languages) {
++      const lines = title(language);
++      const turning = lines.filter((line) => line.length > 1);
++      expect(turning, language).toHaveLength(1);
++      expect(new Set(turning[0]).size, language).toBe(TITLE_TURNS.length);
++      // A line the other sentences do not have would leave a hole.
++      expect(lines.flat().every(Boolean), language).toBe(true);
++    }
++    for (const language of LONG_TITLE) expect(languages).toContain(language);
++  });
++});
++
++describe("the heading", () => {
++  const html = renderToStaticMarkup(createElement(FrontTitle, { messages: en as Messages, locale: "en" }));
++
++  it("says its first sentence and nothing else, to Google and to a screen reader", () => {
++    expect(html.replace(/<[^>]+>/g, "")).toBe("Pray with the Orthodox Church, every day.");
++    expect(html.match(/<h1/g)).toHaveLength(1);
++    // The other four are drawn from an attribute, on parts a screen reader passes by.
++    expect(html.match(/aria-hidden="true" data-words="/g)).toHaveLength(TITLE_TURNS.length - 1);
++  });
++});
++
++describe("the movement", () => {
++  const css = readFileSync("app/globals.css", "utf8");
++  const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`), css.indexOf("}", css.indexOf(`${selector} {`)));
++
++  it("has a turn for each sentence, and moves nothing but what is seen and where", () => {
++    const [, whole, each, first] = /animation: front-turn ([\d.]+)s calc\(var\(--turn, 0\) \* ([\d.]+)s - ([\d.]+)s\) infinite backwards/.exec(css)!.map(Number);
++    expect(whole).toBeCloseTo(each * TITLE_TURNS.length);
++    const frames = css.slice(css.indexOf("@keyframes front-turn"), css.indexOf("\n}", css.indexOf("@keyframes front-turn")));
++    // It has come in by the time the page shows it, and is gone when the next one comes.
++    expect((first / whole) * 100).toBeCloseTo(Number(/(\d+\.\d+)% \{\s*opacity: 1/.exec(frames)![1]), 1);
++    expect(frames).toContain(`${100 / TITLE_TURNS.length}%,\n 100% {\n  opacity: 0;`);
++    const moved = [...frames.matchAll(/^ {2}([a-z-]+):/gm)].map((m) => m[1]);
++    expect(new Set(moved)).toEqual(new Set(["opacity", "transform", "animation-timing-function"]));
++  });
++
++  it("is only for one who has not asked for less, on a page in its own language, and the other words are not seen without it", () => {
++    expect(css).toMatch(/:where\(\[data-motion="full"\][^{]*\) > \.front-turns > span \{\s*animation: front-turn/);
++    expect(rule(".front-turns > [data-words]")).toContain("opacity: 0;");
++  });
++});
 diff --git a/lib/marketing/frontDays.ts b/lib/marketing/frontDays.ts
 new file mode 100644
-index 000000000..e8a648431
+index 000000000..a4491712b
 --- /dev/null
 +++ b/lib/marketing/frontDays.ts
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,107 @@
 +// The day under the front page's picture: its date, its fast, its saint and its readings.
 +//
 +// Asked on the server, so the page carries four lines of words and none of the calendar. The server cannot know which
@@ -1694,7 +2208,7 @@ index 000000000..e8a648431
 +// carries each, New York's first, and shows the visitor's own before it is painted (components/marketing/front).
 +
 +import { churchDayOf } from "@/lib/calendar/churchDay";
-+import type { ReadingRef } from "@/lib/calendar/orthodox";
++import { movableLabelOn, paschaOf, shiftForStyle, type PaschaReckoning, type ReadingRef } from "@/lib/calendar/orthodox";
 +import type { CalendarStyleDefault } from "@/lib/calendar/styleDefault";
 +import { HERITAGE_STEMS } from "@/lib/marketing/heritagePictures";
 +import { COVER_FACES, saintPicture, type SaintPicture } from "@/lib/today/saintFaces";
@@ -1707,8 +2221,8 @@ index 000000000..e8a648431
 +  name: string | null;
 +  /** The page of the saint, or of the feast's saint; else the calendar. */
 +  href: string;
-+  /** The fast's rule, for calendar.fast.<rule>.label. */
-+  fast: string;
++  /** The fast's rule, for calendar.fast.<rule>.label; null on a day whose rule is known to be wrong (fastIsKnownWrong). */
++  fast: string | null;
 +  face: { picture: SaintPicture; cover: readonly [number, number] | null } | null;
 +  readings: readonly ReadingRef[];
 +};
@@ -1741,20 +2255,84 @@ index 000000000..e8a648431
 +  return { picture: { ...picture, fallback }, cover: point ? [point[0], point[1]] : null };
 +}
 +
++/** What the calendar says of a day it knows no rule of its own for. */
++const PLAIN = ["noFast", "wednesdayFast", "fridayFast"];
++
++/**
++ * Whether the calendar is known to say the wrong fast on this day: `rule` is its answer (docs/editorial/
++ * fasting-rule-matrix.md, A1, A2 and A4 to A7). Each waits for a priest's word, and this page speaks to everyone, so on
++ * those days its row leaves the fast out. A day speaks again by itself, once its rule has been put right.
++ */
++export function fastIsKnownWrong(at: Date, style: CalendarStyleDefault, rule: string, daysToPascha: number): boolean {
++  const kept = shiftForStyle(at, style);
++  const month = kept.getUTCMonth() + 1;
++  const day = kept.getUTCDate();
++  const is = (m: number, d: number) => month === m && day === d;
++  // The Eve of Theophany, the Beheading of the Forerunner and the Exaltation of the Cross are fasts of their own.
++  if (is(1, 5) || is(8, 29) || is(9, 14)) return PLAIN.includes(rule);
++  // Theophany lets the fast of a Wednesday or a Friday go.
++  if (is(1, 6)) return rule !== "noFast" && PLAIN.includes(rule);
++  // The last days before the Nativity are stricter than fish, on a Saturday and a Sunday too.
++  if (month === 12 && day >= 20 && day <= 24) return rule === "nativityWeekend";
++  // Great Saturday is the one Saturday of the year that is a strict fast.
++  return daysToPascha === 1 && rule === "lentWineOil";
++}
++
++/** The page knows no visitor's Church, so it keeps the Pascha churchDayOf keeps when it is told of none. */
++const PASCHA: PaschaReckoning = "orthodox";
++/** Lazarus Saturday to Pascha itself, the Ascension and Pentecost, by days from Pascha. */
++const GREATER = new Set([-8, -7, -6, -5, -4, -3, -2, -1, 0, 39, 49]);
++
++/**
++ * The name of a day that moves with Pascha and is greater than any saint of its date. churchDayOf names the date's own
++ * first, so Pascha itself would read as a saint's relics.
++ */
++export function movingDay(at: Date): string | null {
++  const days = Math.round((at.getTime() - paschaOf(at.getUTCFullYear(), PASCHA).getTime()) / (24 * HOUR));
++  return GREATER.has(days) ? movableLabelOn(at, PASCHA) : null;
++}
++
 +export function frontDay(day: string, style: CalendarStyleDefault): FrontDay {
 +  const at = new Date(`${day}T12:00:00Z`);
-+  const { headline, headlineSaint, fast, readings } = churchDayOf(at, style);
++  const { headline, headlineSaint, fast, readings, pascha } = churchDayOf(at, style);
++  const moving = movingDay(at);
++  const saint = moving ? null : headlineSaint;
 +  return {
 +    day,
 +    at,
 +    // A feast by its own name, as the Sunday letter has it (lib/email/weekly.ts): "The Annunciation", with her icon.
-+    name: (headline?.kind === "feast" ? null : headlineSaint?.name) ?? headline?.name ?? null,
-+    href: headlineSaint ? `/saints/${headlineSaint.slug}` : "/calendar",
-+    fast: fast.ruleId,
-+    face: frontFace(headlineSaint),
++    name: moving ?? (headline?.kind === "feast" ? null : saint?.name) ?? headline?.name ?? null,
++    href: saint ? `/saints/${saint.slug}` : "/calendar",
++    fast: fastIsKnownWrong(at, style, fast.ruleId, pascha.daysAway) ? null : fast.ruleId,
++    face: frontFace(saint),
 +    readings,
 +  };
 +}
+diff --git a/lib/marketing/frontTitle.ts b/lib/marketing/frontTitle.ts
+new file mode 100644
+index 000000000..01338d8ca
+--- /dev/null
++++ b/lib/marketing/frontTitle.ts
+@@ -0,0 +1,19 @@
++/**
++ * The front page's title: five sentences whose first words change by turns (2.1, his words of 2026-12-26: "make the
++ * "[pray with the]" change to different terms like "[learn about the] Orthodox Church every day""; components/marketing/
++ * front/FrontTitle.tsx). In this order, and the first is the page's heading.
++ *
++ * Each language has whole sentences of its own, since in many the Church's name changes its form after another verb: there
++ * the verbs are ones that keep it. A sentence's lines are parted by a line break, and only one line is ever different
++ * (__tests__/frontTitle.test.ts), so the rest of the title has no reason to move.
++ */
++export const TITLE_TURNS = ["home.heroH1", "home.heroH1.learn", "home.heroH1.sing", "home.heroH1.read", "home.heroH1.discover"] as const;
++
++/** The title line by line: one text where every sentence says the same, each sentence's own where they differ. */
++export function titleLines(sentences: string[]): string[][] {
++  const said = sentences.map((sentence) => sentence.split("\n"));
++  return said[0].map((line, i) => (said.every((other) => other[i] === line) ? [line] : said.map((other) => other[i])));
++}
++
++/** Languages whose words for the Church are long: their title is a size smaller, so it is as tall as the others'. */
++export const LONG_TITLE = ["bg", "el", "fil", "ka", "pl", "ru", "sr"];
 diff --git a/lib/onboarding/__tests__/dayStep.test.ts b/lib/onboarding/__tests__/dayStep.test.ts
 index b81f7a735..447c161ce 100644
 --- a/lib/onboarding/__tests__/dayStep.test.ts
@@ -1768,6 +2346,272 @@ index b81f7a735..447c161ce 100644
    });
  
    it("the card opens the first of the day's readings and starts their walk at the tap, before the page opens", () => {
+diff --git a/lib/onboarding/__tests__/openPurify.test.ts b/lib/onboarding/__tests__/openPurify.test.ts
+new file mode 100644
+index 000000000..2a42e7761
+--- /dev/null
++++ b/lib/onboarding/__tests__/openPurify.test.ts
+@@ -0,0 +1,204 @@
++// Who meets the welcome on the website's front page, and when (2.1; lib/onboarding/openPurify.ts). On a computer the page
++// is seen first and the welcome waits for a tap on "Open Purify"; everywhere else it opens as it did.
++//
++// The real gate, on a document just wide enough for a part that draws no element, as
++// lib/errors/__tests__/openedByTap.test.ts does. What the welcome shows is not asked here: it says how it began, and ends
++// when told.
++
++import { createElement } from "react";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++const CHROME = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
++const ANDROID = "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36";
++
++const at = vi.hoisted(() => ({
++  pathname: "/",
++  push: vi.fn(),
++  user: null as null | { created_at: string; user_metadata: Record<string, unknown> },
++  /** How the welcome came up, each time it did, and the end of the last. */
++  began: [] as string[],
++  tapped: false,
++  end: (() => {}) as (dayOne: { key: string; href: string } | null, elsewhere?: boolean) => void,
++}));
++
++vi.mock("next/navigation", () => ({ usePathname: () => at.pathname, useRouter: () => ({ push: at.push }) }));
++vi.mock("@/components/onboarding/OnboardingFlow", () => ({
++  OnboardingFlow: ({ startAt, tapped, onDone }: { startAt: string; tapped: boolean; onDone: typeof at.end }) => {
++    if (at.began.at(-1) !== startAt) at.began.push(startAt);
++    at.tapped = tapped;
++    at.end = onDone;
++    return null;
++  },
++}));
++vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({ auth: { getSession: async () => ({ data: { session: at.user && { user: at.user } } }) } }) }));
++vi.mock("@/lib/supabase/localSession", () => ({ readLocalSessionUser: () => at.user }));
++vi.mock("@/lib/ab/device", () => ({ abTick: () => {} }));
++vi.mock("@/lib/analytics/moreCount", () => ({ countAccountIfNew: () => {} }));
++vi.mock("@/lib/onboarding/count", () => ({ countReturns: () => {} }));
++
++import { FirstRunGate } from "@/components/onboarding/FirstRunGate";
++import { askToOpen, isOpening, markOpening } from "@/lib/onboarding/openPurify";
++import { markOnboarded, setResumeStage } from "@/lib/onboarding/state";
++import { resetTurnsForTests } from "@/lib/ui/windowTurns";
++
++function storage() {
++  const kept = new Map<string, string>();
++  return {
++    getItem: (k: string) => kept.get(k) ?? null,
++    setItem: (k: string, v: string) => void kept.set(k, v),
++    removeItem: (k: string) => void kept.delete(k),
++    key: (i: number) => [...kept.keys()][i] ?? null,
++    get length() {
++      return kept.size;
++    },
++  };
++}
++
++/** Turns of the loop and not a time: on a busy machine one wait is over before React has drawn. */
++const settle = async () => {
++  for (let turn = 0; turn < 8; turn++) await new Promise((resolve) => setTimeout(resolve, 3));
++};
++let leave: () => void = () => {};
++
++/** A visitor's browser. What it keeps stays from one visit to the next; `sameTab` keeps the tab's own too. */
++let device = storage();
++let tab = storage();
++
++async function visit({ path = "/", agent = CHROME, more = {}, sameTab = false }: { path?: string; agent?: string; more?: object; sameTab?: boolean } = {}) {
++  leave();
++  at.pathname = path;
++  at.began = [];
++  at.push.mockClear();
++  if (!sameTab) tab = storage();
++  const noop = () => {};
++  const doc = { nodeType: 9, addEventListener: noop, removeEventListener: noop, activeElement: null, documentElement: { style: {} }, body: { dataset: {} }, defaultView: null, querySelector: () => null, querySelectorAll: () => [] };
++  const win = Object.assign(new EventTarget(), { document: doc, navigator: { userAgent: agent, maxTouchPoints: 0 }, location: { pathname: path, search: "" }, localStorage: device, sessionStorage: tab, HTMLIFrameElement: class {}, event: undefined }, more);
++  vi.stubGlobal("window", win);
++  vi.stubGlobal("document", doc);
++  vi.stubGlobal("navigator", win.navigator);
++  vi.stubGlobal("localStorage", device);
++  const { createRoot } = await import("react-dom/client");
++  const place = { nodeType: 1, nodeName: "DIV", tagName: "DIV", namespaceURI: "http://www.w3.org/1999/xhtml", ownerDocument: doc, addEventListener: noop, removeEventListener: noop, textContent: "", firstChild: null };
++  const root = createRoot(place as unknown as Element);
++  root.render(createElement(FirstRunGate));
++  leave = () => {
++    root.unmount();
++    leave = noop;
++  };
++  await settle();
++}
++
++const account = (made: number) => ({ created_at: new Date(Date.now() - made).toISOString(), user_metadata: {} });
++/** The tap on "Open Purify": whether the welcome came up for it, and the link is not followed. */
++const tap = async () => {
++  const taken = askToOpen();
++  await settle();
++  return taken;
++};
++
++beforeEach(() => {
++  device = storage();
++  at.user = null;
++  at.tapped = false;
++});
++afterEach(async () => {
++  leave();
++  await settle();
++  resetTurnsForTests();
++  vi.unstubAllGlobals();
++});
++
++describe("a new visitor on a computer", () => {
++  it("sees the front page until they open Purify, and a skip takes them in", async () => {
++    await visit();
++    expect(at.began).toEqual([]);
++    expect(await tap()).toBe(true);
++    expect(at.began).toEqual(["welcome"]);
++    expect(at.tapped).toBe(true);
++
++    markOnboarded();
++    at.end(null);
++    await settle();
++    expect(at.push.mock.calls).toEqual([["/prayers/today"]]);
++    // Asked once: the next tap is a plain way in.
++    expect(isOpening()).toBe(false);
++    expect(await tap()).toBe(false);
++  });
++
++  it("goes to their first step when they answer, and nowhere else", async () => {
++    await visit();
++    await tap();
++    markOnboarded();
++    at.end({ key: "pray", href: "/prayers/morning" });
++    expect(at.push.mock.calls).toEqual([["/prayers/morning"]]);
++  });
++
++  it("is let go to a page they chose from the welcome", async () => {
++    await visit();
++    await tap();
++    markOnboarded();
++    at.end(null, true);
++    expect(at.push).not.toHaveBeenCalled();
++    expect(isOpening()).toBe(false);
++  });
++
++  it("who left halfway sees the front page again, and goes on from there at the tap", async () => {
++    await visit();
++    await tap();
++    setResumeStage("assessment");
++    await visit();
++    expect(at.began).toEqual([]);
++    expect(await tap()).toBe(true);
++    expect(at.began).toEqual(["level"]);
++  });
++
++  it("whose sign-in left the page is not asked to tap again when it comes back", async () => {
++    await visit();
++    await tap();
++    setResumeStage("reminders");
++    at.end(null, true);
++    expect(isOpening()).toBe(true);
++    // Back with an account, and back without one.
++    for (const user of [account(1000), null]) {
++      at.user = user;
++      await visit({ sameTab: true });
++      expect(at.began).toEqual(["reminders"]);
++    }
++  });
++});
++
++describe("as before", () => {
++  it("someone signed in who was never asked is asked as they come home", async () => {
++    at.user = account(1000);
++    await visit();
++    expect(at.began).toEqual(["level"]);
++    at.user = account(90 * 86_400_000);
++    device = storage();
++    await visit();
++    expect(at.began).toEqual(["returning"]);
++  });
++
++  it("a phone's browser is never asked on the front page, and its links go where they say", async () => {
++    await visit({ agent: ANDROID });
++    expect(at.began).toEqual([]);
++    expect(await tap()).toBe(false);
++    expect(at.began).toEqual([]);
++  });
++
++  it("the apps and the Windows app ask on their own home, with no tap", async () => {
++    await visit({ more: { Capacitor: { isNativePlatform: () => true, getPlatform: () => "android" } } });
++    expect(at.began).toEqual(["welcome"]);
++    await visit({ path: "/prayers/today", more: { __TAURI__: { core: { invoke: async () => {} } } } });
++    expect(at.began).toEqual(["welcome"]);
++    // A computer's browser is not asked there: it came for that page.
++    await visit({ path: "/prayers/today" });
++    expect(at.began).toEqual([]);
++  });
++
++  it("a tab that has been opened does not open the page for the next visit", async () => {
++    await visit();
++    markOpening();
++    await visit();
++    expect(at.began).toEqual([]);
++  });
++});
+diff --git a/lib/onboarding/openPurify.ts b/lib/onboarding/openPurify.ts
+new file mode 100644
+index 000000000..4c1ac5a5f
+--- /dev/null
++++ b/lib/onboarding/openPurify.ts
+@@ -0,0 +1,50 @@
++// "Open Purify" on the website's front page, and the welcome behind it (2.1).
++//
++// On a computer the welcome used to open by itself over the front page, two seconds after a new visitor came, so nobody
++// new ever saw the page. It is seen first now, and the welcome waits for this tap, as on a phone it waits for an account
++// (components/onboarding/FirstRunGate.tsx says who is asked, and is who listens here).
++//
++// The button is a plain link to Today and stays one: whatever nobody takes here goes where it says.
++
++/** The tap, as the gate hears it. */
++const EVENT = "purify:open";
++/** This tab's visitor has tapped it. Kept through a sign-in that leaves the page and comes back, and by no other visit. */
++const OPENING_KEY = "purify:opening";
++
++/** The button was tapped: whether the welcome has come up for it, and the link is not to be followed. */
++export function askToOpen(): boolean {
++  return !window.dispatchEvent(new CustomEvent(EVENT, { cancelable: true }));
++}
++
++/** Hears the tap; `open` says whether there was a welcome to show. Returns its end. */
++export function onAskToOpen(open: () => boolean): () => void {
++  const heard = (e: Event) => {
++    if (open()) e.preventDefault();
++  };
++  window.addEventListener(EVENT, heard);
++  return () => window.removeEventListener(EVENT, heard);
++}
++
++export function markOpening(): void {
++  try {
++    window.sessionStorage.setItem(OPENING_KEY, "1");
++  } catch {
++    /* storage blocked: after a sign-in the welcome waits for another tap */
++  }
++}
++
++export function isOpening(): boolean {
++  try {
++    return window.sessionStorage.getItem(OPENING_KEY) === "1";
++  } catch {
++    return false;
++  }
++}
++
++export function clearOpening(): void {
++  try {
++    window.sessionStorage.removeItem(OPENING_KEY);
++  } catch {
++    /* nothing was kept */
++  }
++}
 diff --git a/lib/search/__tests__/day.test.ts b/lib/search/__tests__/day.test.ts
 index ede0764f8..8a8392128 100644
 --- a/lib/search/__tests__/day.test.ts
@@ -1784,7 +2628,7 @@ index ede0764f8..8a8392128 100644
  
    it("holds the day's room from the first frame, under the recent words, until the day is here", () => {
 diff --git a/lib/seo/__tests__/frontPage.test.ts b/lib/seo/__tests__/frontPage.test.ts
-index 1d0e5d862..2647d2919 100644
+index 1d0e5d862..1267bc767 100644
 --- a/lib/seo/__tests__/frontPage.test.ts
 +++ b/lib/seo/__tests__/frontPage.test.ts
 @@ -14,21 +14,13 @@ const read = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8");
@@ -1808,7 +2652,7 @@ index 1d0e5d862..2647d2919 100644
 -    expect(hero).toMatch(/fontFamily: "var\(--font-heading\)"/);
 -    expect(hero).toMatch(/\bfont-bold\b/);
 -    expect(read("app/globals.css").match(/main > section :is\(h1, \[data-hero-heading\]\)/g)).toHaveLength(2);
-+    expect(opens).toEqual(["components/marketing/front/FrontOpening.tsx"]);
++    expect(opens).toEqual(["components/marketing/front/FrontTitle.tsx"]);
 +    expect(PAGE).not.toMatch(/role="heading"/);
    });
  });
@@ -1905,6 +2749,19 @@ index 79d57e8f5..b50694da6 100644
  /**
   * Where the face is across a carried icon placed by eye (ICON_FACES above),
   * 0 to 1, for a frame cut about it (faceShift); undefined for any other, a
+diff --git a/lib/ui/__tests__/windowTurns.test.ts b/lib/ui/__tests__/windowTurns.test.ts
+index cccb9e30c..1f1181b15 100644
+--- a/lib/ui/__tests__/windowTurns.test.ts
++++ b/lib/ui/__tests__/windowTurns.test.ts
+@@ -99,7 +99,7 @@ describe("who takes turns", () => {
+     }
+     // The tour ends in one place, however it ends; the questions are asked before anything else can be.
+     expect(read("lib/whatsNew/tourStore.ts")).toContain('if (after.phase === "idle") endTurn("tour");');
+-    expect(read("components/onboarding/FirstRunGate.tsx")).toMatch(/onDone=\{\(dayOne\) => \{\s*setStart\(null\);[\s\S]{0,120}endTurn\("questions"\);/);
++    expect(read("components/onboarding/FirstRunGate.tsx")).toMatch(/onDone=\{\(dayOne, elsewhere\) => \{\s*setStart\(null\);[\s\S]{0,120}endTurn\("questions"\);/);
+   });
+ 
+   it("nothing else in the frame round every page opens a window by a timer of its own", () => {
 diff --git a/public/front/church-2x-still.v1.avif b/public/front/church-2x-still.v1.avif
 new file mode 100644
 index 0000000000000000000000000000000000000000..eee175f456a74547df5e15f99b71e713c0d5b826
@@ -13666,3 +14523,84 @@ index 0d617c7c8..359d60f04 100644
  ];
  
  // Setting them aside, putting them back, and what a stopped build left
+diff --git a/tests/smoke/onboarding.spec.ts b/tests/smoke/onboarding.spec.ts
+index 4e979b985..0d8364ff0 100644
+--- a/tests/smoke/onboarding.spec.ts
++++ b/tests/smoke/onboarding.spec.ts
+@@ -1,48 +1,45 @@
+-import { test, expect } from "@playwright/test";
++import { test, expect, type Page } from "@playwright/test";
+ 
+ /**
+- * First-run onboarding gate. A clean install (no engagement keys, no Supabase
+- * session) should see the welcome overlay; once dismissed it must not return
+- * on reload; and a device with prior app data must never see it at all.
++ * The welcome questions on the website's front page, on a computer. A new
++ * visitor sees the page first, and the welcome comes up when they tap "Open
++ * Purify" (2.1, lib/onboarding/openPurify.ts); passed by or finished, it does
++ * not come back, and the button is a plain way in.
+  *
+- * Each test runs in a fresh Playwright context, so localStorage starts empty —
+- * that IS the clean-install case, no clearing needed. Note: an `addInitScript`
+- * runs on every navigation including reload, so we use it only to seed a
+- * returning-user key, never to clear (clearing on reload would wipe the very
+- * persistence we're asserting). The overlay is mobile-first but renders on any
+- * viewport, so these run on the default desktop project.
++ * Each test runs in a fresh Playwright context, so localStorage starts empty:
++ * that IS the new visitor, no clearing needed. Note: an `addInitScript` runs
++ * on every navigation including reload, so it only ever seeds a key, never
++ * clears one (clearing on reload would wipe the very persistence asserted).
++ * The mobile website never shows it on the front page, and the apps show it on
++ * their own home (lib/onboarding/__tests__/openPurify.test.ts holds both).
+  */
+ 
+ const WELCOME = /A quiet place to pray/i;
++const openPurify = (page: Page) => page.getByRole("link", { name: /^Open Purify$/ }).first();
+ 
+-test("clean install shows the welcome overlay", async ({ page }) => {
++test("a new visitor sees the front page until they open Purify", async ({ page }) => {
+   await page.goto("/");
++  await expect(openPurify(page)).toBeVisible();
++  // Twice as long as it used to take to come up by itself.
++  await page.waitForTimeout(5000);
++  await expect(page.getByText(WELCOME)).toHaveCount(0);
++  await openPurify(page).click();
+   await expect(page.getByText(WELCOME)).toBeVisible();
++  await expect(page).toHaveURL("/");
+ });
+ 
+-test("skipping the overlay persists across reload", async ({ page }) => {
++test("skipping the questions opens Purify, and they do not come back", async ({ page }) => {
+   await page.goto("/");
++  // Tapped before the page is awake it is a plain link, and the questions come by themselves on Today. Either way a skip
++  // ends there.
++  await openPurify(page).click();
+   await page.getByRole("button", { name: /^Skip$/ }).click();
+-  await expect(page.getByText(WELCOME)).toHaveCount(0);
+-
+-  // The onboarded flag is in localStorage, which survives reload within the
+-  // same context. The overlay must not return.
+-  await page.reload();
+-  await expect(page.getByText(WELCOME)).toHaveCount(0);
+-});
++  await expect(page).toHaveURL("/prayers/today");
+ 
+-test("returning users with prior data never see onboarding", async ({
+-  page,
+-}) => {
+-  // Seed a genuine prior-engagement key before any app code runs. A saved
+-  // calendar preference is enough for the prior-use heuristic.
+-  await page.addInitScript(() => {
+-    try {
+-      window.localStorage.setItem("purify:calendar.style", "new");
+-    } catch {
+-      /* ignore */
+-    }
+-  });
++  // The onboarded flag is in localStorage, which survives a new page load
++  // within the same context.
+   await page.goto("/");
++  await openPurify(page).click();
++  await expect(page).toHaveURL("/prayers/today");
+   await expect(page.getByText(WELCOME)).toHaveCount(0);
+ });

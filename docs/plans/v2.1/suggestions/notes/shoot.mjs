@@ -58,6 +58,14 @@ export async function open(browser, port, { kind, path, day, time }, over = {}) 
     return Promise.race([Promise.all(seen.map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 3000))]);
   });
   await page.waitForTimeout(700);
+  // The front page's title changes its first words by turns: a still shows the first (15-front-page/).
+  await page.evaluate(() => {
+    for (const a of document.getAnimations()) {
+      if (a.animationName !== "front-turn") continue;
+      a.pause();
+      a.currentTime = 1000;
+    }
+  });
   return { ctx, page };
 }
 

@@ -146,3 +146,7 @@ In a copy (`../../README.md`): `git apply held.patch`, `node pictures.mjs <the c
 ## The church in the mist, as it was first drawn
 
 **His words: "this is perfect", but for three things** (2026-12-26, 05:24 UTC): the line and the button lower, the church in the middle on a phone, the mist moving. Here the church stands to the left on a phone, the words stand high on a computer, and the mist is still. Kept because all the rest of the page after it is this one. `church-first-phone.jpg`, `church-first-computer.jpg`, and `church-first-strip.jpg` as his page showed it, new beside today's. Its change: `git show 89f1e54f6:docs/plans/v2.1/suggestions/notes/15-front-page/held.patch`.
+
+## The church in the mist, with one title
+
+**The second drawing of the picture, with the three things he asked for** (2026-12-26, 06:35 UTC): the church in the middle on a phone, the words low, the mist moving, and "Pray with the Orthodox Church, every day." alone. He answered it with the words that change by turns, so it is kept as the page without them. `moving-one-title.webp` as his page showed it, `church-second-phone.jpg`, `church-second-computer.jpg`. Its change: `git show f11e3f9d0:docs/plans/v2.1/suggestions/notes/15-front-page/held.patch`.

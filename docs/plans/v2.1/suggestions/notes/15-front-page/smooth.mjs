@@ -1,4 +1,4 @@
-// How smoothly the mist goes, on a production build, with the processor slowed four times: the same page still and moving.
+// How smoothly the mist and the title go, on a production build, with the processor slowed four times: the same page still and moving.
 //
 //   node docs/plans/v2.1/suggestions/notes/15-front-page/smooth.mjs <port>
 //
@@ -62,8 +62,8 @@ for (const [kind, over] of Object.entries(KINDS)) {
     if (!still) {
       await page.evaluate(() => window.scrollTo(0, innerHeight * 2));
       await page.waitForTimeout(1500);
-      const away = await page.evaluate(() => ({ away: document.querySelector(".mist-hero-mist").hasAttribute("data-away"), going: document.querySelector(".mist-hero-mist").getAnimations({ subtree: true }).filter((x) => x.playState === "running").length }));
-      console.log(`  out of sight: ${away.going} of its layers going, ${await watch(page, cdp)}`);
+      const away = await page.evaluate(() => ({ away: document.querySelector(".mist-hero-mist").hasAttribute("data-away"), going: document.querySelector(".mist-hero").getAnimations({ subtree: true }).filter((x) => x.playState === "running").length }));
+      console.log(`  out of sight: ${away.going} of its layers and words going, ${await watch(page, cdp)}`);
     }
     await ctx.close();
   }

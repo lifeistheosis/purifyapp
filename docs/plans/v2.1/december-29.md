@@ -18,7 +18,7 @@ All of it is inside the apps too, but for the letter, so it is settled before th
 
 ## The day, in order
 
-1. **Nothing more goes on the branch.** Updates says that its list is in, or names what waits. The other sections hold their patches.
+1. **Nothing more goes on the branch.** Updates says that its list is in, or names what waits. The other sections hold their patches. **One thing is taken in from `main` first:** the new front page goes live by itself, so it is on `main` before it is here, and a website pushed from a branch without it would take the page away again (`suggestions/notes/15-front-page/README.md`). The build is cut with it in, since it touches the stylesheet, the saint's face and the calendar's day, which the apps share.
 2. **The build is cut** from the branch by a fresh Updates chat: Android and iOS, one after the other. The export's ceiling is 85.0 MB.
 3. **A fresh checker runs the gate** on that commit, at max effort, and reads it line by line. Known before it starts:
    - `scripts/export-walk.mjs`, section 59, looks on What's New in German for "Versionshinweise", which 2.1's page no longer has, and may be as old for French and Arabic. Mended before the gate, on an export.

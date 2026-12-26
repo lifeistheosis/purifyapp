@@ -3,7 +3,8 @@
 //   node docs/plans/v2.1/suggestions/notes/15-front-page/words.mjs <port> <w>x<h>[:<language>] ...
 //
 // The words are hidden, the mist is set to each of MOMENTS moments (its slowest strip goes round in 282 s), and behind
-// every line of the title the lightest pixel of all of them is told, with the contrast of the title's own white on it.
+// every line of the title, whichever of its words is there, the lightest pixel of all of them is told, with the contrast
+// of the title's own white on it.
 import { createRequire } from "node:module";
 
 import { open } from "../shoot.mjs";
@@ -25,6 +26,11 @@ async function one(arg) {
   const { page, ctx } = await open(browser, Number(port), { kind: "desk", path: "/", day: "2027-01-18", time: "09:20" }, over);
   const mist = await page.waitForSelector(".mist-hero-mist[data-on]", { timeout: 20_000 }).then(() => true, () => false);
   const lines = await page.evaluate(() => {
+    // All the words that take turns, each where it stands.
+    for (const e of document.querySelectorAll(".front-turns > [data-words]")) {
+      e.textContent = e.dataset.words;
+      e.removeAttribute("data-words");
+    }
     const g = document.createRange();
     g.selectNodeContents(document.querySelector("#front-title"));
     return [...g.getClientRects()].filter((r) => r.width > 1).map((r) => [r.left, r.top, r.right, r.bottom].map(Math.round));
