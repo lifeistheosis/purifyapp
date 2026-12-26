@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 13:49 · Overseer · Suggestions' next chat has begun (session_01VuYTwdPq1Hx5Rh66DXTVzg): the rest of the front page, his note 64, as one design. The chat of the profile's pieces is archived, its hand-over read and nothing unsaved; the answers on its nine cards go to the new one.
+- 13:57 · Overseer · The top bar's second version, laid on the live site's own code: the website builds and all 18,802 unit tests pass. The same checker looks at it again.
 - 13:25 · Top bar's checker · Not ready, and right: with the ground there from the start, words were read through the bar on the looks, the studies and the store had an edge under it at the top, and in Light a pale band came on the way to the front page.
 - 13:44 · Ven · Typed in the Overseer's chat: "I also want the rest of the front page redesigned. i want a 10/10 UI experience". His note 64. Suggestions draws it in a fresh chat, one design, for his yes first.
 - 13:47 · Overseer · The top bar's second version: nothing worn at the top of any page, whole after 8 points on every page, and a fade over the front page's picture alone. 72 films on a stepped clock, all 22 palettes and looks: no word is read through it.

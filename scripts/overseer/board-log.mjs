@@ -15,5 +15,7 @@ const rows = fs.readFileSync(0, "utf8").trim().split("\n").map((l) => {
 });
 const all = [...rows, ...doc.data.rows].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 30);
 fs.mkdirSync(new URL(".", OUT), { recursive: true });
+// A new file each time: a copy of node_modules made with links shares the old one, and the page refuses a shared file.
+fs.rmSync(OUT, { force: true });
 fs.writeFileSync(OUT, JSON.stringify({ rows: all }));
 console.log(`version ${doc.version}, ${all.length} rows: ${OUT.pathname}`);
