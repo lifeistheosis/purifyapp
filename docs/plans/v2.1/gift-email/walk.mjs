@@ -69,7 +69,7 @@ async function phone(set, { gift = GIFT, fresh = false, day = null, account = 0,
     /** A minute goes by, every timer in it run as it would be. Only on a phone that was given its day. */
     minute: () => o.page.clock.runFor(61_000),
     ...o, seen, dialogs,
-    box: () => o.page.getByRole("dialog", { name: "A gift for you" }).count(),
+    box: () => o.page.getByRole("dialog", { name: /^A gift (from |for you)/ }).count(),
     words: async () => ((await dialogs()) ? (await o.page.locator('[role="dialog"]').first().innerText()).replace(/\s+/g, " ").slice(0, 90) : ""),
     holdBack: () => { let open; hold = new Promise((r) => (open = r)); return open; },
     move: async (to) => { await o.page.evaluate((h) => window.next?.router?.push(h), to); await o.page.waitForTimeout(3000); return new URL(o.page.url()).pathname.replace(/(.)\/$/, "$1"); },
@@ -86,15 +86,15 @@ const parts = {
     say(await until(p.box, 15000), `Today: the box opens by itself, ${((Date.now() - t0) / 1000).toFixed(1)} s after the app opened, asked ${p.seen.asked} time`);
     say((await p.page.evaluate(() => document.body.dataset.overlayOpen ?? null)) !== null, "Today: the other windows are told that something is up");
     await shot(p, "walk-today");
-    await p.page.getByRole("button", { name: "Not now" }).click(); await p.page.waitForTimeout(900);
-    say(!(await p.box()), "Today: Not now puts it away");
+    await p.page.getByRole("button", { name: /^(Close|Not now)$/ }).click(); await p.page.waitForTimeout(900);
+    say(!(await p.box()), "Today: it can be put away");
     const at = await p.move("/bible"); await p.page.waitForTimeout(3500);
     say(!(await p.box()) && p.seen.asked === 1, `then ${at}: not asked again, no box`);
     await go(p.page);
     say(await until(p.box, 15000), "the next time the app opens, it is there again");
-    await p.page.getByRole("button", { name: "Claim gift" }).click();
+    await p.page.getByRole("button", { name: /^(Open your gift|Claim gift)$/ }).click();
     await p.page.getByRole("button", { name: "Continue" }).waitFor({ timeout: 15000 });
-    say(p.seen.claims.length === 1 && p.seen.claims[0].includes(GIFT.id), `Claim gift claims it, once: ${p.seen.claims.join(" ")}`);
+    say(p.seen.claims.length === 1 && p.seen.claims[0].includes(GIFT.id), `its button claims it, once: ${p.seen.claims.join(" ")}`);
     await p.page.waitForTimeout(1500); await p.page.getByRole("button", { name: "Continue" }).click(); await p.page.waitForTimeout(900);
     say(!(await p.box()) && (await p.page.evaluate(() => document.body.dataset.overlayOpen ?? null)) === null, "Continue closes it, and the page is free again");
     await p.ctx.close();

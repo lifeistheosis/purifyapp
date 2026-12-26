@@ -1,30 +1,30 @@
 # Hand-over: Admin, 2026-12-26
 
-Written by the chat that drew the gift's email and why members leave (session_01VuYTwdcTXhxBimiov2Z5rg). **It put no app code on the branch.** No email was sent, no gift was given, and nothing went to the website.
+Written by the chat that drew the gift's email and why members leave (session_01VuYTwdcTXhxBimiov2Z5rg), and brought up to date by the one that drew the gift's box again (session_01VuYTwaQNAeBpmBD5ZWoF2J). **Neither put app code on the branch.** No email was sent, no gift was given, and nothing went to the website.
 
 ## Done
 
 - **The gift's email, drawn** (note 6): `docs/plans/v2.1/gift-email/`, `75f222364`. It holds the email, and his step that shows it before it goes. On his page: `gift-email`.
+- **The gift's box, drawn again,** and its picture in that email: `docs/plans/v2.1/gift-box/`. He asked for it on December 26 ("lets redesign that animation"). On his page with the email: `gift-email`.
 - **Two faults of today's gift, found on the way, are in 2.1** (by Updates, `62bf6f05f` and `b2ed1b1ab`): in the apps the box never opened on Today, and "Your plan" said that a gift renews.
 - **Why members leave, drawn** (note 8): `docs/plans/v2.1/leave-reasons/`, `9e5b2d8e1`. One tap in Messages gives a reply its reason, and Money counts them. On his page: `leave-reasons`.
 
 ## Open
 
-**To build once the final build of December 29 is cut, each at its own yes.** All five patches go on together, Traffic's two before the leaderboard's (tried on `a97cde734`). Each README says how. Then every check of `docs/OPERATIONS.md`, "Done means proved", and a look by a chat that did not build it.
+**To build once the final build of December 29 is cut, each at its own yes.** All six patches go on together, Traffic's two before the leaderboard's and the gift's email before its box (tried on `871ac6cac`). Each README says how. Then every check of `docs/OPERATIONS.md`, "Done means proved", and a look by a chat that did not build it.
 
 | What | His yes | The next step |
 |---|---|---|
 | Traffic on a phone | Given, December 26 | `docs/plans/v2.1/traffic-phone/`: `chart-days.patch`, then `draft.patch`. It changes the bar on all 15 admin pages on a phone at once |
-| The gift's email | To the drawing, on his page; to its words, typed in the Overseer's chat | `gift-email/draft.patch`. No SQL |
-| Why members leave | To the drawing, on his page; to its SQL, typed in the Overseer's chat | `leave-reasons/draft.patch`, and `reasons.sql` into the migrations' folder |
-| The leaderboard | The same two | The recording first, since a day not recorded cannot be had later. Then `leaderboard/draft.patch`, on top of Traffic's two |
+| The gift's email, and its box | To the drawing of both, on his page; to the email's words, typed in the Overseer's chat | `gift-email/draft.patch`, then `gift-box/draft.patch`. No SQL. The old box goes to the Vault that day (`gift-box/README.md`) |
+| Why members leave | To the drawing: given, December 26. Its SQL still waits for his typed yes, in the Overseer's chat | `leave-reasons/draft.patch`, and `reasons.sql` into the migrations' folder |
+| The leaderboard | The same | The recording first, since a day not recorded cannot be had later. Then `leaderboard/draft.patch`, on top of Traffic's two |
 
 **The rest:**
 
 | What | Whose | The next step |
 |---|---|---|
 | **A gift's days are lost when the store next writes,** live today: at the renewal of a member who pays, and on the last day of one who is leaving | His word to begin. It touches billing | Each event from the store writes its own last day over the row (`lib/billing/webhookGrant.ts`). Tried for both. `docs/audit/findings.yaml` first. Until then, a gift to a member is given after their paid time |
-| The gift box's own look | This section: one small drawing | A soft light and a burst, serif letters, English in every language, and neither the day it ends nor that nothing is charged (`gift-email/README.md`, "Next, by itself") |
 | Traffic's names run into each other, live today | The Overseer: December 26's small push | `traffic-phone/tab-names.patch`, with its test |
 | The chart's line runs one day ahead, live today | This section, after December 29 | `chart-days.patch`, with its test. It can land without the drawing |
 | New readers and In use | This section, after Traffic is built | A drawing for each. Until then they keep today's insides |
