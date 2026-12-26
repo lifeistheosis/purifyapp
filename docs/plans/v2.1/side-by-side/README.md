@@ -31,7 +31,7 @@ The Pope is the Overseer's pick for the first page, and I found no better: both 
 - **One kind of panel for both,** always the same height, the same type and the same place. Orthodox always comes first.
 - **Whole thoughts first, then the same length.** A passage runs until its thought is finished. In each question neither side is more than a third longer than the other, and over the whole page not more than a tenth. A test holds this for every page of the kind.
 - **No colour, flag or mark for a side,** and no heading that sums a side up for it.
-- **Each side speaks only through its own official teaching:** a council, a catechism, a Church's own letter. The Fathers and the ancient popes are saints to both, so they stand in the shared part alone, and neither side gets to claim them here.
+- **Each side speaks only through its own official teaching:** a council, a catechism, a letter of a Church or of a Pope. The Fathers and the ancient popes are saints to both, so they stand in the shared part alone, and neither side gets to claim them here.
 - **Our own words are few:** the question, the short answer, the four smaller questions and four short lines. One of them, "Both also accept the first seven Ecumenical Councils", stands under the last question's verse, so that nobody reads there that Catholics have no councils.
 - **Some words are brighter,** so a reader who only looks still finds both answers. The page says that we marked them.
 - **Every source opens the page of the book itself.** A stranger does not have to trust us.
@@ -67,7 +67,15 @@ The scans are the links in `data/side-by-side/the-pope.json`, inside the patch.
 
 **Is it still what each Church teaches?** Yes, on both sides. The Second Vatican Council repeats the council of 1870 on the Pope and calls him the visible head of the whole Church (*Lumen Gentium* 18 and 25), and today's *Catechism of the Catholic Church* says it at 882 and 891. Read at vatican.va on December 26. The letter of 1895 stands on Metropolitan Kallistos Ware's list of the chief Orthodox statements since 787 (*The Orthodox Church*, the chapter on Holy Tradition).
 
-**Our short answer says no more than both Churches have said together.** Their joint commission wrote at Chieti in 2016 (*Synodality and Primacy during the First Millennium*, 15 and 18, on the Vatican's own site) that in the first thousand years the see of Rome held "the first place, exercising a primacy of honour", and that the great questions of faith were settled by the ecumenical councils, which it counts from Nicaea to the Seventh.
+**Our short answer says no more than the two Churches' own joint commission has said.** Its text of Chieti, 2016, *Synodality and Primacy during the First Millennium*, read at christianunity.va on December 26:
+
+| Our words | Chieti |
+|---|---|
+| "East and West were one Church" | "Throughout the first millennium, the Church in the East and the West was united" (20) |
+| "first among its bishops" | "the see of Rome occupying the first place, exercising a primacy of honour", an order the ecumenical councils sanctioned between the fourth century and the seventh (15) |
+| "Both also accept the first seven Ecumenical Councils" | The great questions of faith "were discussed and resolved by the ecumenical councils", which it counts from Nicaea to the Seventh (18) |
+
+It also says that on Peter's place East and West read "the Scriptures and the Fathers" differently (16), that Rome "did not exercise canonical authority over the churches of the East" (19), and that reception "by the Church as a whole" is the last test of a council (18). The first of these is our second question, and the other two our last. It is the work of a commission and under copyright, so it is a witness here, and the page does not quote it.
 
 **Rights.** All six books were printed before 1931, so all are free in the United States. One may still be protected in countries that count seventy years from a translator's death: the English of Trent's catechism of 1923. Donovan's English of 1829 is free everywhere and says the same, but without the words "the Pope". The four icons have their rights in `lib/saints/iconRights.ts`. Today's Catechism, the Second Vatican Council, the text of Chieti and Metropolitan Kallistos's book are under copyright: they are named here, and never quoted on the page.
 
@@ -77,16 +85,16 @@ The scans are the links in `data/side-by-side/the-pope.json`, inside the patch.
 
 The five questions stand on the front of the sheet, the least sure first. What follows from each answer:
 
-1. **The rock.** St. Cyprian, in our own library, says that the Church was built upon Peter (*Epistle* LXX, 3 and LXXII, 7, ANF 5). If the answer should say so, a line for it is found and read first.
+1. **The rock.** St. Cyprian, in our own library, says that the Church was built upon Peter (*Epistle* LXX, 3 and LXXII, 7, ANF 5). If the answer should say so, a line for it stands ready below, under "The risk".
 2. **The letter of 1895.** Each answer gets a voice of its own, and the priest's choice comes first. These are the best I found, each read in its book:
    - *The rock:* St. John Chrysostom, on Matthew, NPNF I 10: "that is, on the faith of his confession." It is in our library.
-   - *To be first:* the first sentence of the twenty-eighth canon of Chalcedon: "the Fathers rightly granted privileges to the throne of old Rome, because it was the royal city" (NPNF II 14). Pope St. Leo refused that canon.
+   - *To be first:* one sentence of the twenty-eighth canon of Chalcedon: "For the Fathers rightly granted privileges to the throne of old Rome, because it was the royal city." (NPNF II 14) Pope St. Leo refused that canon.
    - *The last word:* St. Philaret, p. 45: "But the mean, by which the Œcumenical Church utters her decisions, is an Œcumenical Council."
 
    What it costs: a Father, and a canon that Rome refused, would then speak for one side alone, which this page does nowhere else. The tile's words, "first among equals", are the letter's, so the tile would change too. The *Orthodox Confession* of 1643, which the four Patriarchs signed (ed. Overbeck, London: Thomas Baker, 1898; scan `cu31924029363094`), was read and weighed as well. It serves the last question only (p. 68: the Church "in her general Councils" may judge "Patriarchs, Popes, Bishops, and all others"). On the rock it speaks of Christ and all the apostles, and on Rome it has half a sentence.
 3. **The last word.** Many Orthodox teachers add that the whole Church must receive a council (Metropolitan Kallistos calls this "fairly widely accepted", in a careful form). His book is under copyright, so it would be told in one line of ours, credited to the editorials, in the priest's own wording.
 4. **St. Gregory.** One line of ours would say why he wrote it. The risk: in the part that belongs to both, it leans to one side.
-5. **Our short answer.** The priest's words take its place. Anything else is changed in the one file of words, and every new quotation is read in its book again.
+5. **Our own words.** The priest's words take their place. Anything else is changed in the one file of words, and every new quotation is read in its book again.
 
 ## The risk
 
@@ -95,7 +103,7 @@ The five questions stand on the front of the sheet, the least sure first. What f
 - **On the rock, neither side is as simple as its passage.** St. Cyprian says the Church was built upon Peter, and he is ours. Today's Catechism says that Christ built it on the faith Peter confessed (424), and that Simon himself is its rock (881). If the priest or a Catholic reader asks for it, one line of ours under the verse says so: "Both have teachers who say the rock is Peter, and teachers who say it is his faith."
 - **On the last word, a Catholic has the bishops too.** Gathered in a council with the Pope, they hold the same power (*Lumen Gentium* 22; the Catechism, 883 and 884). The page says that both accept the first seven councils, and goes no further. And the two passages do not speak of quite the same act: the letter's council judges, the Pope's word defines.
 - **The voices are old,** because old books are the free ones, and so is their English.
-- **The quotations are English in every language.** Around them the page is in the reader's own.
+- **The page speaks English to every reader:** its quotations and our own words, as our studies do. Only the app's labels around them follow the reader's language. Our words can be put into other languages once a priest has spoken.
 
 ## The study behind it is not ready to lead into
 
