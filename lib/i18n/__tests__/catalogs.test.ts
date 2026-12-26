@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 // Plain ESM, no types, deliberately the SAME module the CLI runs. Two copies of
 // these rules would drift, and the copy that drifts is always the one in CI.
-import { audit } from "../../../scripts/i18n-audit.mjs";
+import { audit, isPluralVariant } from "../../../scripts/i18n-audit.mjs";
+import en from "../messages/en.json";
 
 /**
  * The catalogs are filled in by translation passes, and a translation pass is
@@ -30,6 +31,20 @@ type Result = {
 };
 
 const { results, fatal } = audit() as { results: Result[]; fatal: string | null };
+
+/** Only testers see these, in English. */
+const ENGLISH_ONLY = "testers.";
+
+/**
+ * Whether a language can do without this line. A plural form is owed only where the language has it: "1 piece" and
+ * "2 pieces" are one form in Indonesian, so its `.one` would never be read.
+ */
+function mayBeMissing(code: string, key: string): boolean {
+  if (key.startsWith(ENGLISH_ONLY)) return true;
+  if (!isPluralVariant(key, en)) return false;
+  const form = key.slice(key.lastIndexOf(".") + 1) as Intl.LDMLPluralRule;
+  return !new Intl.PluralRules(code).resolvedOptions().pluralCategories.includes(form);
+}
 
 describe("message catalogs", () => {
   it("all parse", () => {
@@ -70,6 +85,15 @@ describe("message catalogs", () => {
       r.errors.filter((e) => e.kind === "em-dash").map((e) => `${r.code} ${e.key}`),
     );
     expect(dashes).toEqual([]);
+  });
+
+  it("carry every line English has, in every language", () => {
+    // A new line goes into all 21 catalogs in the same commit (.claude/rules/design.md). The app falls back to English
+    // without a word, so 178 lines of December stood in English in twenty languages before anyone saw it.
+    const missing = results
+      .filter((r) => r.code !== "en")
+      .flatMap((r) => r.missingKeys.filter((key) => !mayBeMissing(r.code, key)).map((key) => `${r.code} ${key}`));
+    expect(missing).toEqual([]);
   });
 
   it("keeps English complete, since every other catalog is measured against it", () => {

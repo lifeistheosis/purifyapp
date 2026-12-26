@@ -67,6 +67,7 @@ const PHRASES: Array<[string, string]> = [
   ["Creative Commons", "the licences' own name"],
   ["CC BY-SA", "a licence"],
   ["CC BY", "a licence"],
+  ["EIK-72D8D24B", "the gift page's example of an order number, in the letters the parcel's label prints (2.1)"],
 ];
 
 /** Single names and terms, each kept in Latin letters wherever it stands. */
