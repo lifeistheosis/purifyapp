@@ -12,7 +12,7 @@ const path = "/orthodox-and-catholic/the-pope";
 const STILLS = [
   { name: "phone", kind: "phone" },
   { name: "phone-rock", kind: "phone", from: "On what rock" },
-  { name: "phone-truth", kind: "phone", from: "How is the Church" },
+  { name: "phone-last-word", kind: "phone", from: "Who has the last" },
   { name: "phone-foot", kind: "phone", foot: true },
   { name: "computer", kind: "desk" },
   { name: "computer-below", kind: "desk", from: "Does the Church" },
