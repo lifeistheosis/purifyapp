@@ -2,7 +2,7 @@ import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { SupportBody } from "@/components/support/SupportBody";
 
 export const metadata = {
-  title: "Support",
+  title: "Support Purify",
   description:
     "Where what Purify earns goes, and the two ways to help: Purify Plus and the EIKON shop. The saints, the Scriptures, the prayers and the calendar are free and stay free.",
 };

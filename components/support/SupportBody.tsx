@@ -46,7 +46,7 @@ export function SupportBody() {
     <section className={`${SECTION} bg-night`}>
       <article className="mx-auto w-full max-w-[760px]">
         <p className="mb-4 font-sans text-detail font-semibold text-paper/55">
-          <T k="support.eyebrow" />
+          <T k="nav.supportPurify" />
         </p>
         <h1 id="support-title" className="font-sans text-display-sm font-bold leading-[1.05] tracking-[-0.025em] text-paper md:text-display">
           <T k="support.title" />

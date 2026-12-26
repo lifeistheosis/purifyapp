@@ -51,7 +51,7 @@ export default function SignedAccountLayout({
                     className="inline-flex items-center gap-1 font-sans text-caption text-paper/45 hover:text-paper transition-colors"
                   >
                     <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
-                    <T k="ui.backToChooser" />
+                    <T k="common.back" />
                   </Link>
                 </div>
                 <AccountTabs />

@@ -157,8 +157,8 @@ export default async function TheologyHubPage() {
                       picture={HISTORY_PICTURE}
                       focus="50% 40%"
                       preview={TILE_PREVIEWS[HISTORY_PICTURE]?.src}
-                      title={<T k="study.theology.exploreHistory" />}
-                      line={<T k="study.everyDoctrineHereWasConfessed" />}
+                      title={<T k="nav.discoverMenu.history" />}
+                      line={<T k="discover.tile.historyBlurb" />}
                     />
                   </div>
                 </>

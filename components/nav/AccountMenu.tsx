@@ -111,7 +111,7 @@ export function AccountMenu({
   const rows: { key: string; href: string; label: string; check?: boolean }[] = [
     { key: "account", href: "/account", label: t("nav.yourAccount") },
     ...(holds ? [{ key: "plan", href: "/plan", label: t(tier === "pro" ? "nav.proActivated" : "nav.plusActivated"), check: true }] : []),
-    { key: "support", href: "/support", label: t("nav.support") },
+    { key: "support", href: "/support", label: t("nav.supportPurify") },
     { key: "settings", href: "/settings", label: t("nav.settings") },
   ];
 

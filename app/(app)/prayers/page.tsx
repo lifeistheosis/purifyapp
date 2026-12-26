@@ -5,7 +5,7 @@ import { chantShelf } from "@/lib/chants/shelf";
 import { NotInApps } from "@/components/platform/NotInApps";
 
 export const metadata = {
-  title: "Prayer",
+  title: "Prayers",
   description:
     "Daily prayer in the Orthodox tradition: today's rule, morning and evening rules, the prayer of the heart, akathists, the liturgical hours, and a beginner's path.",
 };

@@ -142,18 +142,15 @@ export function AboutDe({ credits }: { credits: boolean }) {
  </a>{" "}
  <T k="ui.sindFRDieGemeinschaft" />
  </p>
+ {/* As the English page (app/(app)/about/page.tsx): the Support page's own words. */}
  <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
- <T k="ui.purifyWirdHeuteDurchFreiwillige" />{" "}
+ <T k="support.lead" />{" "}
  <Link
  href="/support"
  className="text-gold underline decoration-gold/50 hover:decoration-gold underline-offset-2"
  >
- <T k="ui.unterstTzungsseite" />
- </Link>{" "}
- <T k="ui.durchsichtigAufgeschlSseltSindDer" />
- </p>
- <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
- <T k="ui.eineSchwerereInfrastrukturschichtIstIm" />
+ <T k="nav.supportPurify" />
+ </Link>
  </p>
 
  {/* §5 Mitarbeiter */}

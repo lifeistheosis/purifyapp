@@ -92,7 +92,7 @@ const SWEPT = [
   "home.seeToday", "signin.newHere", "signup.alreadyHaveAccount", "prayers.openTodaysPrayer",
   "prayers.today.readPassage", "prayers.today.openRule", "prayers.today.learnHow", "prayers.today.psalter",
   "prayers.today.browseSaints", "prayers.today.learnLink", "prayers.hours.allHours", "prayers.akathists.openAll",
-  "study.gatherTheLinesThatStrike", "study.enter", "ui.backToChooser", "ui.accountX", "ui.setAPasswordFirst",
+  "study.gatherTheLinesThatStrike", "study.enter", "ui.accountX", "ui.setAPasswordFirst",
   "ui.manage", "ui.citationsFromTheFathers", "ui.openTheCouncil", "ui.useLocallyX", "ui.createAnAccountX",
   "ui.takingTooLongOpenYour", "ui.seeAll", "shop.allCampaigns", "shop.freeShippingOnEveryOrder", "shop.messagesX",
   "shop.viewTheOrder", "shop.viewYourApplicationStatus", "shop.yourOrdersX", "shop.readTheLife",

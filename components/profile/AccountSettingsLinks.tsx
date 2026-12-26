@@ -68,7 +68,7 @@ export function AccountSettingsLinks() {
       icon: <Glyph kind="cross" />,
     },
     {
-      label: t("nav.support"),
+      label: t("nav.supportPurify"),
       href: "/support",
       hint: t("ui.helpKeepTheWorkGoing"),
       icon: <Glyph kind="heart" />,

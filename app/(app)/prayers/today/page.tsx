@@ -51,7 +51,9 @@ export default function PrayersTodayPage() {
           mark in its corner as on the website's other pages (2.1, the fifty,
           19, his yes of 2026-12-14 and his word "do recommended"). */}
       <MobileTopBar
-        titleKey="prayers.tabs.today"
+        // In the apps this page is opened as "Today's prayer", and Today is the first tab: it wears the name on its door
+        // (his note 5). On the website it is the top bar's Today.
+        titleKey={IS_STATIC_EXPORT ? "notFound.todaysPrayer" : "prayers.tabs.today"}
         back={IS_STATIC_EXPORT || undefined}
         brand={!IS_STATIC_EXPORT}
         backFallback="/prayers"

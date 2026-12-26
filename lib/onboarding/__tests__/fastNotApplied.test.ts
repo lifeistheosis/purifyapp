@@ -64,6 +64,6 @@ describe("the fast is not set on a Catholic's or a Protestant's day", () => {
 
   it("leaves what the fast is for them to read: the Fast's own page and search", () => {
     expect(read("components/fasting/FastingTrackerClient.tsx")).not.toContain("fastApplies");
-    expect(read("lib/search/buildCorpus.ts")).toContain('{ id: "page-fasting", label: "The Fast", href: "/fasting"');
+    expect(read("lib/search/buildCorpus.ts")).toContain('{ id: "page-fasting", ...said("today.fastEyebrow", "The Fast"), href: "/fasting"');
   });
 });

@@ -6,7 +6,7 @@ import eveningRule from "@/data/prayers/rules/evening.json";
 import { RuleInReadersLanguage } from "@/components/prayers/RuleInReadersLanguage";
 
 export const metadata = {
-  title: "Evening Rule",
+  title: "Evening prayers",
   description:
     "A short Orthodox evening prayer rule with examination of the day, prayer by prayer.",
 };

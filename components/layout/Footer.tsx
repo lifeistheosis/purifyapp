@@ -53,17 +53,17 @@ export function Footer() {
     // Today is the Today screen, as the bar's Today is (his word, 2026-11-29: "the today button sends
     // you to the calendar rather then the today screen").
     { label: t("nav.today"), href: "/prayers/today" },
-    { label: t("footer.thisMonth"), href: "/calendar" },
-    { label: t("footer.theFasts"), href: "/fasting" },
+    { label: t("nav.calendar"), href: "/calendar" },
+    { label: t("today.fastEyebrow"), href: "/fasting" },
    ],
   },
   {
-   heading: t("footer.prayer"),
+   heading: t("nav.prayers"),
    links: [
-    { label: t("prayers.morningRule"), href: "/prayers/morning" },
-    { label: t("prayers.eveningRule"), href: "/prayers/evening" },
+    { label: t("prayers.rule.morning.title"), href: "/prayers/morning" },
+    { label: t("prayers.rule.evening.title"), href: "/prayers/evening" },
     { label: t("prayers.jesusPrayer"), href: "/prayers/learning/jesus-prayer" },
-    { label: t("prayers.learnToPray"), href: "/prayers/learning" },
+    { label: t("ui.learnToPray"), href: "/prayers/learning" },
    ],
   },
   {
@@ -72,10 +72,10 @@ export function Footer() {
     { label: t("nav.about"), href: "/about" },
     { label: "Purify Plus", href: "/pricing" },
     { label: t("footer.privacy"), href: "/privacy" },
-    { label: t("shop.terms"), href: "/terms" },
+    { label: t("terms.eyebrow"), href: "/terms" },
     { label: t("footer.faq"), href: "/faq" },
-    { label: t("footer.support"), href: "/support" },
-    { label: t("footer.whatsNew"), href: "/whats-new" },
+    { label: t("nav.supportPurify"), href: "/support" },
+    { label: t("nav.whatsNew"), href: "/whats-new" },
     { label: t("nav.account"), href: "/account" },
    ],
   },

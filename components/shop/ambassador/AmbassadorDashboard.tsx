@@ -9,6 +9,7 @@ import { NoSignalLine } from "@/components/ui/NoSignalLine";
 import { apiFetch } from "@/lib/api/client";
 import type { Balance, ClickRow } from "@/lib/ambassadors/ledger";
 import { cn } from "@/lib/cn";
+import { websiteHref } from "@/lib/nav/websiteHref";
 import { isNativeClient } from "@/lib/platform/native";
 import { shareOut } from "@/lib/share/shareOut";
 import { formatPrice } from "@/lib/shop/format";
@@ -142,7 +143,7 @@ export function AmbassadorDashboard() {
   if (!amb) {
     return (
       <Empty title={t("ambassador.notInvited")} body={t("ambassador.notInvitedBody")}>
-        <Link href="/support" className={PRIMARY}>
+        <Link href={websiteHref("/support/contact")} className={PRIMARY}>
           {t("ambassador.contact")}
         </Link>
       </Empty>

@@ -42,14 +42,14 @@ const NBSP = "\u00A0";
 const MORNING = {
   id: "morning",
   href: "/prayers/morning",
-  titleKey: "prayers.morningRule",
+  titleKey: "prayers.rule.morning.title",
   labelKey: "prayers.today.morningRuleLabel",
 } as const;
 
 const EVENING = {
   id: "evening",
   href: "/prayers/evening",
-  titleKey: "prayers.eveningRule",
+  titleKey: "prayers.rule.evening.title",
   labelKey: "prayers.today.eveningRuleLabel",
 } as const;
 
