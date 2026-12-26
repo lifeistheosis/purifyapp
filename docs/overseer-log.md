@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 09:11 · Theology · The study on the Papacy is ready (`docs/plans/theology/papacy/`): a patch, its sources and five questions for his priest. A fresh helper read every quotation: none was wrong. Not run: the builds and the whole suite, which belong to the day it lands. Its chat is archived.
+- 09:13 · Overseer · One print for his priest on Sunday, sent to Ven in the chat: the nine fasts, the study, the Pope's page. Four sheets on Letter, each on paper of its own. Made with the three sheets' own scripts, so it is not kept here twice.
 - 09:08 · Suggestions · The profile's ten pieces are on his page, a card for each, the six effects moving. The patch fits the branch's newest again (`0abd3037f`). Not checked: a real phone.
 - 09:00 · Ven · On his page: yes to the front page with its changing words, as it is drawn, and yes to the Save bar on the profile.
 - 09:03 · Overseer · The early website's tree made on this machine from the branch alone: the same hash, `3b3aeead`. With the front page on it: `d5674277`. A fresh checker has that one (session_01VuYTwd3KirFkCQ9bNwJtw5). Both go up in one push of two commits, at his "put it live". Updates' finished chat is archived.
