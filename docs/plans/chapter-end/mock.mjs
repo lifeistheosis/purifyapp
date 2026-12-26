@@ -66,6 +66,8 @@ async function rope({ drawn, ...o }) {
 async function rule({ drawn, ...o }) {
   const reader = await open("/prayers/evening", { ready: "[data-prayer-reader] [data-step]", ...o });
   if (drawn) await reader.page.addStyleTag({ content: FINISH });
+  // The app asks "Pray with chant?" as the prayers open. A reader has answered it long before the end.
+  await reader.page.getByRole("button", { name: T(reader.l)("chant.ask.notNow"), exact: true }).click({ timeout: 4000 }).catch(() => {});
   for (let i = 0; i < 80 && !(await reader.page.$("[data-rule-complete-words]")); i++) {
     await reader.page.evaluate(() => scrollBy({ top: 420, behavior: "instant" }));
     await reader.page.waitForTimeout(90);

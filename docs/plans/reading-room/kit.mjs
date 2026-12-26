@@ -158,14 +158,19 @@ export async function open(address, { w = 390, h = 844, l = "en", scale = 2, set
 export async function put(reader, html, draw, arg) {
   await reader.page.addStyleTag({ content: await stylesFor(typeof html === "string" ? html : Object.values(html).join("")) });
   await reader.page.evaluate(draw, arg === undefined ? html : { html, ...arg });
-  await reader.page.evaluate(() => Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; }))));
+  // The drawing's own pictures, and those in sight. One far below that was moved as it loaded never says that it came.
+  await reader.page.evaluate(() => {
+    const drawn = "[data-drawn] img, [data-card] img", near = (i) => { const b = i.getBoundingClientRect(); return b.top < innerHeight * 1.5 && b.bottom > 0; };
+    for (const i of document.querySelectorAll(drawn)) i.loading = "eager";
+    return Promise.all([...document.images].filter((i) => !i.complete && (i.matches(drawn) || near(i))).map((i) => new Promise((r) => { i.onload = i.onerror = r; })));
+  });
   const lost = await reader.page.evaluate(() => [...document.querySelectorAll("[data-drawn] img, [data-card] img")].filter((i) => !i.naturalWidth).map((i) => i.src));
   if (lost.length) throw new Error(`a picture in the drawing did not come: ${lost.join(", ")}`);
   await reader.page.waitForTimeout(300);
 }
 export const shoot = (reader, name, o = {}) => reader.page.screenshot({ path: path.isAbsolute(name) ? name : path.join(HERE, "img", `${name}.jpg`), type: "jpeg", quality: 88, ...o });
 
-const sharp = require("sharp");
+export const sharp = require("sharp");
 /** Several pictures as one: side by side, or one under another, with a gap between; `per` starts a new line after so many. */
 export async function join(parts, to, { across = false, gap = 0, per = across ? parts.length : 1, ground = "#000000", quality = 92 } = {}) {
   const sizes = await Promise.all(parts.map((p) => sharp(p).metadata()));
@@ -239,6 +244,9 @@ export async function hold(make, selector, name, pages = 3) {
     // At rest: a palette put on starts a finish's own moment again.
     await reader.page.addStyleTag({ content: "[data-moment] *, [data-moment] { animation: none !important; }" });
     await reader.page.waitForTimeout(300);
+    // What moves with the scroll (the room's stage) never ends, and the check would wait three seconds for it on each
+    // palette. It is measured as it stands all the same: only the wait leaves it out.
+    await reader.page.evaluate(() => { const all = document.getAnimations.bind(document); document.getAnimations = () => all().filter((a) => a.timeline === document.timeline); });
     const said = [];
     for (const at of [selector].flat()) said.push(await checkMock(reader.page, at, { palettes, pixels: true }));
     const wide = await reader.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

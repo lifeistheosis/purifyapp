@@ -1,7 +1,7 @@
 // The room (his note 18): the app's own page, with the book a reader stopped in on its stage, five shelves, and the rest
 // as quiet lines at the foot. Its covers, its rows and its pictures are the page's own; only their order, the stage's
 // words, the Fathers' faces and the lines at the foot are drawn. Drawn by mock.mjs beside this file.
-import { SITE, T, app, cover, face, icon, join, open, put } from "./kit.mjs";
+import { SITE, T, app, cover, face, icon, join, open, put, sharp } from "./kit.mjs";
 import { ADDRESS, COVER, KEY, begun, doneAt, leftAt } from "./book.mjs";
 
 /** The third day of Christmas: a season's own shelf is there, and 2026's calendar is still open. */
@@ -107,7 +107,7 @@ export async function reading({ drawn, whole, ...o }) {
   return r;
 }
 /** The whole page, cut into columns of the same height, so a long page can be seen at once. */
-const columns = (drawn, tall = 1500) => async (to) => {
+async function columns(drawn, tall = 1500) {
   const r = await reading({ drawn, whole: true, scale: 1 });
   const h = await r.page.evaluate(() => document.documentElement.scrollHeight), all = [];
   // The tab bar floats over the page; put away here, so the whole page can be read.
@@ -115,8 +115,15 @@ const columns = (drawn, tall = 1500) => async (to) => {
   for (let y = 0; y < h; y += tall) all.push(await r.page.screenshot({ fullPage: true, clip: { x: 0, y, width: 390, height: Math.min(tall, h - y) } }));
   await r.ctx.close();
   console.log(`${drawn ? "drawn" : "today"}: ${h}px long`);
-  await join(all, to, { across: true, gap: 24, ground: "#3a3a3e" });
-};
+  return all;
+}
+const GROUND = "#3a3a3e";
+/** Today at the left, drawn at the right, at one size. */
+async function whole(to) {
+  const [today, drawn] = await Promise.all([columns(false), columns(true)]);
+  const between = await sharp({ create: { width: 72, height: 8, channels: 3, background: GROUND } }).png().toBuffer();
+  await join([...today, between, ...drawn], to, { across: true, gap: 24, ground: GROUND, quality: 88 });
+}
 
 export const SHOTS = {
   "room-before": () => reading({}),
@@ -125,7 +132,7 @@ export const SHOTS = {
   "room-1440-before": () => reading({ w: 1440, h: 900 }),
   "room-1440-after": () => reading({ drawn: true, w: 1440, h: 900 }),
 };
-export const JOINED = { "room-whole-before": columns(false), "room-whole-after": columns(true) };
+export const JOINED = { "room-whole": whole };
 const PARTS = ['[data-room="stage"]', '[data-reading-row="short"] li a > span:last-child', '[data-room="fathers"]', '[data-room="foot"]'];
 export const CHECKS = {
   "room at 390 in English": { make: () => reading({ drawn: true, whole: true, scale: 1 }), at: PARTS },
