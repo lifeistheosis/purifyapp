@@ -13,7 +13,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 | Dec 26 | One small website push: this Sunday's saints, the Bible's English in Arabic and Urdu, "We hit a wall", the names at the top of Traffic (`docs/plans/v2.1/push-2026-12-26/`) | A checker, then his "put it live" |
 | Dec 27 | His yes to 2.1's outline and tour. And one line of the privacy page | His |
 | Dec 28 | Two chant recordings | His |
-| Dec 28 | His yes to the two prayers, in Theology's chat | His |
+| Dec 28 | His yes to the two prayers, in Theology's chat; his priest's word on the fast of January 5 and 6 | His |
 | Dec 29 | Yes or no: Keep Plus (a button, a pop-up, the letter that the free week ends) | His |
 | Dec 29 | The final build: the gate, his walk on a phone, his yes to the words, the email and the cards. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
 | Jan 1 | It opens by itself. The free week of Plus ends that night | |
@@ -35,12 +35,12 @@ What waits on him stands on his page; the last column is the rest.
 | Overseer | session_01VuYTwcbbAavMnHAbopxiuV. It moves now and then: read this row before each report | The page's words on privacy |
 | Updates | The tour and the outline drawn again; his notes 51, 52, 54, 5, 39 and 2; then 2.1's final build (session_01VuYTwdNKUwRgtxB7fHsaVR) | "Arrange" with names only; "Save / Saved"; the app's fingerprint from Play Console |
 | Saint Additions | The app's own words in every language, by Dec 28 (session_01VuYTwcU3jjCtP1gfKVUV4Y). Next: the ten saints' languages, for after 2.1 | His list of saints |
-| Theology | Waits for his yes to the two prayers and his two recordings (session_01VuYTwcQLFEwmvtHx5A9iKU). Next: notes 44 and 22 | The letter to Souroti |
-| Commentaries | The Reading Room, drawn (session_01VuYTweHaF7vCKPNj37giaK). A chapter's end waits for his yes | |
-| Shop | The front page drawn again: no glow, one scale of spaces (session_01VuYTwZwHWCN8nUVkhzb5bB) | |
+| Theology | Waiting for his two prayers and two recordings: session_01VuYTwcQLFEwmvtHx5A9iKU. The fast of January 5 and 6, then note 44: session_01VuYTwaTALkDZfRoD8cYXi7. Next: note 22 | The letter to Souroti |
+| Commentaries | The Reading Room, drawn (session_01VuYTweHaF7vCKPNj37giaK) | |
+| Shop | The front page, drawn again (session_01VuYTwZwHWCN8nUVkhzb5bB) | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
-| Admin | Rests. Next: the gift's email and why members leave | The leaderboard's SQL |
-| Suggestions | Four designs of the website's front page wait for his letter (session_01VuYTwbUaxF5MyAQwHDcF7e). Next: notes 54, 21 and 32 | |
+| Admin | The gift's email, then why members leave, drawn (session_01VuYTwdcTXhxBimiov2Z5rg) | The leaderboard's SQL |
+| Suggestions | Notes 32 and 54, drawn (session_01VuYTwZpRk5QvhGYyMMTiWz). Four front pages wait for his letter. Next: note 21 | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, to be asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`, "Waiting on him".
