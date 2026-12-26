@@ -4,6 +4,11 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 11:13 · Front page's checker · READY: yes to `fe6b7b2e`, eleven of twelve points proved on its own build (`docs/plans/v2.1/suggestions/notes/15-front-page/check.md`). Not checked: Safari, Firefox and a real phone.
+- 11:18 · Overseer · Pushed to `main`, at his "put it live when it passes": `42519554e`, 2.1's website, early, and `327ec1ce8`, the new front page. The guard passed every check.
+- 11:22 · Overseer · `main` is in the branch again (`63e5e3399`): the front page's 78 files and nothing else. All 18,814 unit tests pass on it.
+- 11:32 · Overseer · **Live.** Pages, signing in, the shop, the chants and what the apps ask were looked at on purifyapp.net and are right (`docs/plans/v2.1/website-early/README.md`, "Live"). Not seen from here: the monthly and yearly prices on /pricing, a real phone, Safari.
+- 11:37 · Overseer · Suggestions' next chat has begun (session_01VuYTwb4sgKpqvsWSQLdTrX): eight pieces drawn again. The early website's chat and the front page's checker are archived, with nothing unsaved.
 - 10:52 · Ven · On his page, the profile's ten pieces, one by one: yes to the Nativity star and the Dormition lilies; no to the Paschal light, the Jordan waters and Candlelight; Maybe, with his words, to the eggs, the dove, the incense, the gold dust and the snowfall (`docs/plans/v2.1/suggestions/notes/54-profile-pieces/README.md`).
 - 10:54 · Overseer · The eight he did not take are drawn again, each alone, by Suggestions' next chat, begun once the website is live. The lilies' source goes to the clergy check first.
 - 10:31 · Overseer · On `fe6b7b2e`: typecheck 0 errors, 1,619 files of unit tests, 18,785 pass, none fails.

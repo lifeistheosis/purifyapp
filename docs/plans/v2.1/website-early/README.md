@@ -1,6 +1,6 @@
 # 2.1's website, early
 
-**Where it stands: ready (December 26, 10:15 UTC).** Every check passes on this very tree, and the fresh checker says yes to it. Ven asked for it in the Overseer's chat at about 05:39 UTC: "can we make all the desktop changes live?", and typed there at 09:16 UTC: "put it live once both checks pass". The two are this one's fresh checker and the one on the website's new front page, which goes up on top as a second commit (`../suggestions/notes/15-front-page/README.md`). The Overseer pushes both. No migration. **The way back is `7d9bcae92`.**
+**Where it stands: live since 11:32 UTC on December 26** (`42519554e`, with the new front page on top of it, `327ec1ce8`). Every check passed on this very tree, and the fresh checker said yes to it. What was seen on the live site: "Live", at the end. Ven asked for it in the Overseer's chat at about 05:39 UTC: "can we make all the desktop changes live?", and typed there at 09:16 UTC: "put it live once both checks pass". The two are this one's fresh checker and the one on the website's new front page, which goes up on top as a second commit (`../suggestions/notes/15-front-page/README.md`). The Overseer pushes both. No migration. **The way back is `7d9bcae92`.**
 
 It takes the place of the website planned for December 29, and tells nothing of 2.1 before January 1.
 
@@ -118,3 +118,26 @@ The website takes a version once he has tried it there (`.claude/rules/release.m
 - Who opens the browser's tools can read it already: 2.1's words lie in the scripts, its pictures at their own addresses, and the number 2.1 in `/api/packs` and in the service worker's name. None of it stands on a screen.
 - Community's tabs stay grey while the website is asked whether a verified priest answers, four seconds at most.
 - The free week's reader sees the line with the day it ends inside the price panel, which then covers a little more than half of a small phone. He said yes to that picture.
+
+## Live
+
+**11:32 UTC, December 26, 2026:** `327ec1ce8`, pushed at 11:18 at his "put it live once both checks pass" and "put it live when it passes". The build took thirteen and a half minutes. Seen from here on purifyapp.net, with Chrome's engine:
+
+| | What was seen |
+|---|---|
+| The pages | 29 addresses answer, 27 made-up ones say "not found", the old ones lead on. Eleven pages, most of them on a phone and on a computer, and the front page at five sizes: no error of the site's own |
+| The front page | By eye at 375 by 553, 390 by 844, 768 by 1024, 956 by 440 and 1440 by 900. Its first words go through all five. Nothing stands over it for half a minute, and the welcome opens at the tap |
+| The apps | 57 fixed addresses, asked as each app asks, before the push and after: every answer is the same, and one address is new. Every installed build finds its chants |
+| Signing in | A made-up address is refused in plain words. Google's button leads to Google, Apple's to Apple |
+| The shop | The bracelet has its price and "Add to cart" |
+| 2.1 | What's New says nothing of it |
+| Search engines | One heading, the sitemap whole, made-up addresses refused |
+
+**Not seen from here:**
+
+- **The monthly and yearly prices on /pricing.** The site sends the right public key, and this machine's own connection puts a secret one in its place, which the service refuses (its code 7723). So the page here shows the gift's price alone. He was asked to look.
+- A real account, a purchase, a letter truly sent, Safari, Firefox and a real phone.
+
+A thin upright line at the right of a computer's picture is the test browser's alone: it hides the scroll bar and keeps its place empty. With a real one it is gone.
+
+**The way back**, tried and not needed: `git commit-tree 7d9bcae92^{tree} -p 327ec1ce8` makes a commit that is the website of that morning, with no migration to undo.

@@ -1,6 +1,6 @@
 # 15. The website's front page: one great picture, and first words that change
 
-**His yes: 09:00 UTC on December 26, on his page,** as it is drawn. At 09:16 he typed "put it live once both checks pass": it goes up with the early website (`../../../website-early/`), as a commit of its own, once a checker has proved each. The change is `held.patch`, and none of it is on the branch. What came before it: `kept/`.
+**His yes: 09:00 UTC on December 26, on his page,** as it is drawn. At 09:16 he typed "put it live once both checks pass": **live since 11:32 UTC the same day** (`327ec1ce8`), with the early website (`../../../website-early/`) and as a commit of its own. The change is `held.patch`; the branch has it since `63e5e3399`, taken in from `main`. What came before it: `kept/`.
 
 His words, all of December 26:
 

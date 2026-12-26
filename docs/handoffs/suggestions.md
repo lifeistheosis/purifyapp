@@ -6,7 +6,7 @@ His notes that belong to the whole app, drawn for his yes. Six of the seven are 
 
 | Note | Folder | Stands at |
 |---|---|---|
-| 15, the front page | `15-front-page/` | **Yes, 09:00 UTC, as drawn.** It goes live with the early website, "once both checks pass" (his word, 09:16). The Overseer pushes it. Its checker found one fault, a big phone on its side, mended at 10:28 UTC (`258f44a0b`), and looks once more |
+| 15, the front page | `15-front-page/` | **Live since 11:32 UTC on December 26** (`327ec1ce8`), and in the branch (`63e5e3399`) |
 | 26, a new reader's first steps | `26-first-steps/` | Yes. One question before it is built (below) |
 | 31, the profile | `31-profile-computer/` | Yes to both. Fitted to the branch again. The page's name, "Your account", still needs its place, and he sees that first |
 | 32, "My saint is not here" | `32-saint-not-here/` | Yes. Its one new column wants his typed yes in the Overseer's chat |
@@ -20,7 +20,7 @@ His notes that belong to the whole app, drawn for his yes. Six of the seven are 
 
 - **His ten answers are in** the table of `54-profile-pieces/README.md`. The eight he did not take are drawn again, each alone, a still first. When all ten have his yes, the whole pack goes up once more as one card (his word, 04:42 UTC: "one by one then a whole pack like this"), with `strip.jpg` taken again.
 - **One question for note 26, asked in this chat and not answered yet:** its first step shows the day's icon, and the page before it is now the church in the mist. Keep the icon, or the same church on both? My pick: the church on both, so the tap feels like one place. The risk: the day's saint comes a step later.
-- **The front page and the branch.** Once it is live, the branch takes it in from `main` before anything is pushed from the branch, or that push takes the page away again. The Overseer has it in December 29's list.
+- **The front page and the branch.** Done: the branch took it in from `main` the same hour.
 - **The front page's fasts.** Its day says nothing of the fast on the days whose rule waits for his priest. A day speaks again by itself once its rule is right.
 - **For the front page's next round:** a phone on its side opens on the church and one line of the title. The words beside the church, as on a computer, would mend it. He sees that first.
 - **One of two gives way at the build:** note 26 sets its prayer in the serif, note 49 in DM Sans.
