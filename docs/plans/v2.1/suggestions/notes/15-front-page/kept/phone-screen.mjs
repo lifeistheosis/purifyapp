@@ -1,6 +1,6 @@
 // The app's own Today, on the drawing's day, for the drawn phones. Never drawn by hand.
 //
-//   node docs/plans/v2.1/suggestions/notes/15-front-page/phone-screen.mjs <port> <the copy>
+//   node docs/plans/v2.1/suggestions/notes/15-front-page/kept/phone-screen.mjs <port> <the copy>
 //
 // A reader past the welcome, signed out. app-today.webp is 797 tall, so that with the status bar the large
 // phone of design C is as tall as a real one (390 by 844); app-today-tall.webp fits the site's own PhoneFrame.
@@ -9,9 +9,9 @@
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 
-import { open } from "../shoot.mjs";
+import { open } from "../../shoot.mjs";
 
-const require = createRequire(new URL("../../../../../../package.json", import.meta.url));
+const require = createRequire(new URL("../../../../../../../package.json", import.meta.url));
 const { chromium } = require("playwright");
 const sharp = require("sharp");
 const [port, copy] = process.argv.slice(2);

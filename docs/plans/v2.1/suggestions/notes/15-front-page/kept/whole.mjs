@@ -1,11 +1,11 @@
 // A design's whole page, from its first screen to the foot, with the phones as they stand once they have risen.
 //
-//   node docs/plans/v2.1/suggestions/notes/15-front-page/whole.mjs <port> <out.jpg> <a|b|c|d> <desk|phone> <width of the picture>
+//   node docs/plans/v2.1/suggestions/notes/15-front-page/kept/whole.mjs <port> <out.jpg> <a|b|c|d> <desk|phone> <width of the picture>
 import { createRequire } from "node:module";
 
-import { KINDS, open } from "../shoot.mjs";
+import { KINDS, open } from "../../shoot.mjs";
 
-const require = createRequire(new URL("../../../../../../package.json", import.meta.url));
+const require = createRequire(new URL("../../../../../../../package.json", import.meta.url));
 const { chromium } = require("playwright");
 const sharp = require("sharp");
 const [port, out, design, kind, width] = process.argv.slice(2);

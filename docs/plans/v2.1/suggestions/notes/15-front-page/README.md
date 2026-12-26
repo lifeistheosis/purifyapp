@@ -1,144 +1,86 @@
-# 15. The website's front page: four designs of the same day
+# 15. The website's front page: one great picture
 
-**Of the four on a phone he said "not any of these"** (2026-12-26, 02:39 UTC, on his page). The computer's four and the year came down from his page with them. He was asked one thing: should it open on one great picture, in the style he chose for Purify's art ("the last prompt looks insane on Gemini let's stick to that style", 2026-11-27: `docs/brand/art/README.md`)? **Yes, at 03:31 UTC.** What none of the four had was that style. So now: one drawing, on a phone and on a computer, with one great picture, one line, one button, and the day quiet under it. The picture can follow the Church's year. Drawn 2026-12-26 on the website's own code at `3f2fc625`. The change is `held.patch`, and none of it is on the branch as app code. Built after December 29.
+**Waits on his yes** (ask `front-page`). Drawn 2026-12-26 on the website's own code at `186c89e0b`. The change is `held.patch`, and none of it is on the branch as app code. Built after December 29. The four designs before it: `kept/`.
 
-What he said, and what each design answers:
+His words, all of December 26 on his page: "not any of these", of the four. Then "Yes" to "Should it open on one great picture, like your church in the mist?", under which he had read: "This is the style you chose for Purify's art: one great picture, one line and one button, with the day quiet under it. The picture can change with the Church's year." So it was begun again from the picture, not from the four.
 
-- December 24: it opens on the real day and changes with the seasons.
-- December 26, of the phone: "lets try other variant designs". Of the computer: "looks better but lets try other variant designs."
-- December 26, of the year: "maybe? this is with the assumption that its only targeted towards orthodox christians. Purify is primarily targeted towards orthodox christians but still must be palatable to non orthodox viewers".
-- The same night: no glow behind anything, and sizes and spaces that are right.
+![On a phone](after-phone.jpg)
 
-The day in every picture is Monday, January 25, 2027: St. Gregory the Theologian, no fast. All four carry the same words, so what he compares is the design.
+![On a computer](after-computer.jpg)
 
-![The four on a computer](four-computer.jpg)
+`strip.jpg` is what his page shows: new and today, on a phone and on a computer. The day in it is Monday, January 18, 2027.
 
-![The four on a phone](four-phone.jpg)
+## Each choice, and why
 
-## My pick
+- **The picture is his church in the mist**, the first he called insane (`docs/brand/art/ref/mist-reference.jpg`). Nothing new was generated. Someone Orthodox knows the dome and the cross at once. Anyone else sees a church at night with its lights on and its door open.
+- **It is cut by hand for each width** (`scripts/art/front.mjs`), and the church stands whole on every screen tried, from 360 to 3440 wide. Church and moon are his, pixel for pixel. Only the empty sky and the hills at the sides are drawn on from its own edges.
+- **One line: "Pray with the Orthodox Church, every day."** What one does here, with whom, and how often. "With" lets a stranger in, and nothing in it is less Orthodox. It takes the place of a title and the two sentences under it. It is in all 21 languages.
+- **One button.** On a phone the visitor's own store, from a tablet up "Open Purify". On a Windows computer the quiet "Download for Windows" stands beside it, easier to read than today's.
+- **The day, quiet under it:** the date and the fast, the saint or the feast with a face, the Epistle and the Gospel. Each opens its own page. It has no box and no light, and it is on the first look of every phone, the smallest too.
+- **The words stand on the picture's own dark:** under the hill on a phone, in the night sky beside the church on a computer. No shade, light or box is laid behind them.
+- **The picture has no edge.** Where it is darkest it is the page's own ground, on every dark palette. In Light it keeps its own night, and the day stands on the light page.
+- **Nothing fades in.** The page arrives whole, and it is the same page without scripts.
+- **One scale of spaces and sizes,** the one he said yes to for the shop: 8, 12, 16, 24, 40, 64. All in DM Sans, and the top bar as it is.
 
-- **On a computer, B.** The icon hangs whole and sharp, and its label tells anyone who he is and why today. What Purify is stands beside it, on the same first look. **Its risk:** Purify has an icon this large for about one day in five. On the others a smaller one hangs there, or Christ of Sinai, until more are cut (`b-other-days.jpg`).
-- **On a phone, C.** What Purify is and the store button come first, then the app itself. It is right on every day of the year with no icon to cut. **Its risk:** of the four it looks most like other apps' pages.
+## The risk
 
-B also works on a phone, and C on a computer, so any two letters go together.
+**The page no longer opens on the day's saint.** The church is always the same until there are more pictures like it, so the page alone gives less reason to come back tomorrow. The day's row stands close under it for that.
 
-## A. The icon fills the screen
+Smaller: "Free" is no longer on the first look. It still stands further down, over the store buttons.
 
-The first design, with its blurred light taken out and the new words in. As he first saw it: `a-first-computer.jpg`, `a-first-phone.jpg`.
+## What leaves the first screen
 
-![A on a computer](a-computer.jpg)
+The "New" chip (What's new keeps its place in the page's foot), the old title and its two sentences, "See today", the big white cross on a computer, and the light behind the phone. On a phone the drawn phone with Today moves down one screen, unchanged. **The rest of both pages is as today,** so its titles are still in Lora while the first screen is in DM Sans: the page has two kinds of letters until the rest follows.
 
-![A on a phone](a-phone.jpg)
+## What it does to the page's speed
 
-- **The icon fills the screen and the saint's name is the largest thing.** No other app opens on the Church's day, and it is a reason to come back tomorrow.
-- **The icon melts into the page where the words begin**, so no word stands on a face.
-- **To someone who knows the Church:** the day, at once. **To someone who does not:** a strong picture and a name they do not know, with what Purify is in the third line.
-- **Its risk:** the icon is cropped and fades, and the newcomer is spoken to last.
+Both websites were built as the live one is, and opened five times each by a visitor who had never been there (`speed.mjs`). The middle of the five:
 
-## B. The icon hung whole
+| | A slow phone, today | new | A computer, today | new |
+|---|---|---|---|---|
+| The first thing seen | 3.24 s | 3.21 s | 0.66 s | 0.72 s |
+| The largest thing seen | 3.31 s | 3.27 s | 1.38 s | 0.72 s |
+| What travels in all | 1,403 KB | 1,456 KB | 1,493 KB | 1,502 KB |
+| How much the page moves by itself | 0 | 0 | 0 | 0 |
 
-![B on a computer](b-computer.jpg)
-
-![B on a phone](b-phone.jpg)
-
-- **The icon is whole and sharp**, with square corners, nothing over it and nothing fading. It is a holy thing, shown as one.
-- **Its label stands at its foot, as in a museum:** the day, the name, who he was and when he died, how old the icon is. A museum is where everyone already looks at icons, and a label is what they already read.
-- **The words stand beside the icon's top**, so the title and the button are read before the label.
-- **To someone who knows the Church:** the icon, uncut. **To someone who does not:** "Archbishop of Constantinople, died on this day in 390" explains the saint and the day in one line, with nothing made less Orthodox.
-- **Its risk:** the icons, as above.
-
-![B on four other days: the Nativity, a day with Christ of Sinai, and two with a small picture](b-other-days.jpg)
-
-## C. The app itself
-
-![C on a computer](c-computer.jpg)
-
-![C on a phone](c-phone.jpg)
-
-- **The picture is the app**, large, open on today's Today. That it is an app is understood before a word is read.
-- **It changes every day by itself**, since it shows the app's own first screen for that day.
-- **What Purify is and the one button come first**, in the middle, over the phone.
-- **To someone who knows the Church:** the saint, the fast and the prayers of today, where they will find them tomorrow. **To someone who does not:** a phone, a clear sentence, a store button.
-- **Its risk:** many apps open this way. And it shows Today as it is now, with its box of stars, until note 21 redraws it.
-
-## D. The day in words
-
-![D on a computer](d-computer.jpg)
-
-![D on a phone](d-phone.jpg)
-
-- **The day is told in four plain sentences**, set large. The facts are white and the words that join them are quiet, so the white alone tells the day. Each fact opens its own page.
-- **The icon is as small as a letter**, beside the name.
-- **To someone who knows the Church:** the saint, the fast and the readings in one breath. **To someone who does not:** a sentence explains what a list cannot. "The Church remembers" says what a feast day is.
-- **Its risk:** each kind of fast and of feast needs its own sentence, in every language. Today's words do not fit all of them ("There is wednesday fast").
-
-## What is the same in all four, and why
-
-- **"Pray, read the Bible and meet a saint, every day."** Three things anyone understands. It is the page's one main heading, for people and for search.
-- **"A free app for Orthodox Christians, and for anyone who is curious."** What it is, whose it is, and that a stranger is welcome.
-- **One thing to do.** On a phone, the visitor's own store. On a computer, Open Purify, with "On iPhone and Android" quiet beside it.
-- **It opens on the visitor's own day.** The day comes with the page, before any code has run, so nothing is ever empty and a search engine reads it.
-- **No light behind anything.** The circle of light behind the live page's phone goes too.
-- **One scale of spaces:** half a unit, 1, 1½, 2, 3, 4 and 6, measured from letter to letter, and every section begins on the top bar's own edge.
-- **The top bar is the site's own, untouched. All in DM Sans**; the verse keeps the reading letter.
-- **Under it on a phone:** the page of December 6, his yes, with its title and store button moved up into the first screen. The ratings are plain lines now: pills are for filters.
-- **Under it on a computer:** four doors with pictures, the apps, the verse, one last button. About half as long as today's page (3,800 px, not 7,200). The line icons, the row of category pills, the three paths and the six boxes said the same things again: they go to the Vault.
-- **The welcome no longer covers the page.** It begins when a visitor opens Purify (note 26).
-
-`whole-computer.jpg` is B's whole page and `whole-phone.jpg` is C's. The ratings and the review in them are stand-ins. `before-computer.jpg` and `before-phone.jpg` are today's page.
-
-**In Google**, the title would say "Purify, the Orthodox prayer app: calendar, Bible and saints" (today: "Purify, Orthodox prayer, calendar, and Scripture").
-
-## The year in each
-
-`year.jpg` shows the first design on five other days. He said maybe to it, and it waits until he has chosen.
-
-| 2027 | A and B | C | D |
-|---|---|---|---|
-| 67 days: a feast or a season with its icon, or a saint whose large icon Purify has | that icon, large | the app's Today | the sentences |
-| 152 days: the saint has a smaller picture | A at its own size; B small, on a mount as large as the others | the same | the same |
-| 146 days: no picture of anyone the day keeps | Christ of Sinai, and the day's saint or feast named in the label | the same | the same, without a face |
-
-Never another face under a saint's name. What mends A and B, at the build:
-
-1. **The icon set of 1497** that eleven of our twelve large saints came from (the iconostasis of the Dormition Cathedral, Kirillo-Belozersky Monastery; public domain). It has seven of the twelve great feasts, Pascha and the days around it, five saints more, and the prophets smaller. St. Gregory's own board shows him standing, whole; ours is cut at the knees.
-2. **The small pictures, cut again.** About three in four come from public-domain files on Wikimedia Commons whose originals may be larger. How many is not known yet.
-3. **The Church's own week** for the days left: Monday the angels, Tuesday the Forerunner, Thursday the Apostles, each with its icon. New words, so the clergy check reads them first.
+- **The church is now the first picture a phone loads, and it is light:** 27 KB on a phone, 36 KB on a computer (87 on a very sharp or very wide one). Today the first picture on a phone is 49 KB.
+- **On a computer the page is whole in half the time,** since nothing waits to fade in.
+- **The saint's face comes last,** at the size it is shown: 21 KB in place of 75.
+- **Most of the wait is the site's own code** (900 KB), the same before and after. That is its own job.
+- A returning visitor's browser keeps the picture for a year.
 
 ## By eye (checkMock's list, answered)
 
-- **From the app's own parts:** the website's own page, top bar, store buttons, phone page and apps section. New: the first screens and the four doors.
-- **The app in C is the app:** its own Today, photographed on that day in the drawing's copy (`phone-screen.mjs`). Two things differ from today's app: the light behind the verse is off, and what comes after the verse is left out, so no word is cut by the tab bar.
-- **Icons:** only the site's own. Plus stands where the top bar has it, and is promised to nobody.
-- **Sample words:** the review and the ratings are stand-ins, and say so.
-- **New words:** the two lines above, B's label and D's sentences. They go into the 21 catalogs with the build. "Free" is true of the app and its library; Plus is paid.
-- **An older rule**, "no big lone figure", is older than his yes to the icon filling the screen. The icon is always the day's own, with its name.
+- **From the app's own parts:** the store button, "Open Purify", the saint's face, the fast's words, the readings' names and the top bar are the site's own. New: the picture's place, the title's words and the day's row.
+- **Icons:** none is new. Plus stands where the top bar has it and is promised to nobody.
+- **Sample words:** none. The day is the calendar's own for that date.
+- **New words:** the one line (`home.heroH1`). "Every day" is what the calendar, the prayers and the readings do.
 
 ## Checked
 
-- `checkMock`, words on pictures by their pixels, on the seven palettes: all four on a computer and on a phone, and B on a day with a small picture.
-- `ruler.mjs`: every space of the eight is on the scale, and every section begins on one edge.
-- By eye at 360, 390 and 412 on a phone, 768, 1024, 1280 by 640, 1440 and 1920, in Light and in Arabic (the new words are still English there). No page moves sideways.
-- With JavaScript off, all four stand whole.
-- The typecheck of the drawing's copy, and lint on what it changes.
+- `checkMock` with pixels on the seven palettes, on a phone and on a computer: pass.
+- `ruler.mjs`, eight window sizes on five days (a saint, a feast, Holy Thursday, a weekday of Lent, a day with no face): every space on the scale, every line level.
+- The words over the picture, measured against its lightest point behind them in seven window sizes and six languages: 11 to 1 or more for the title, 4.6 or more for the small Windows line.
+- By eye from 360 by 640 to 3440 by 1300, on seven hard days of 2027, in Light, Black, Candlelight and Monastery, in Arabic, Urdu and Georgian. The title and the row fit in all 21 languages.
+- The visitor's own day in seven time zones, one of them with scripts off.
+- The typecheck: 0 errors. Lint: clean. Every unit test of the app (18,714): one failed, on the picture's folder, and that is mended and its tests pass.
+- The website's build, with the change in.
 
-- The unit tests of the folders that read these files (`lib/ui`, `lib/nav`, `lib/marketing`, `lib/calendar`, `lib/i18n` and seven more): 3,036 pass and eight ask for their share of the build (below). None is a fault a visitor would see.
+**Not checked:** a real phone, the apps' export (they never show this page; the picture is set aside from them), and the 21 titles read by someone who speaks each language.
 
-**Not checked:** the website's build with the change in, German or another long language, a real phone, and how fast the icon arrives on a slow connection.
+## For the build, after his yes
 
-## For the build, after his letter
-
-- **Only the chosen design is built.** The others stay in this patch.
-- **Speed first:** in A and B the icon is the largest thing on the page. It is sent at the screen's own size, asked for ahead, and measured on a slow phone before it goes out. In C the phone's screen is drawn from the app's own Today for the day, never a stored picture.
-- **The label's facts** (B, D): the saint's office and the year he died are read from his record, and only shown where the day is the day he died.
-- **The day's sentence** (D): one for each kind of fast and feast, in every language, and a feast is celebrated, not remembered.
-- **The icons** go through `scripts/fetch-saint-heroes.mjs`, each recorded in `docs/licensing/SAINT_HEROES.md`, each read against `.claude/rules/content.md`. No picture on the page is on the list of works in Greece and Italy (`lib/marketing/heritagePictures.ts`), and a test keeps it so.
-- **The day is the visitor's:** the server draws its own, and the visitor's clock then corrects it. Dates are written by the browser's language, so the two must agree on the words.
-- **The eight tests that ask for their share:** the greeting takes the reader's own Pascha (`paschaReckoning`), the date a language the device can write (`deviceDates`), the drawn phone's fixed colours are named with their reason and the old page's leave the list (`lookSurfaces`, `lightSurfaces`), the verse's band and its line keep the classes the looks reach (`lookSurfaces`), and the list of faint shades loses the one that is gone (`faintText`).
+- **The fasts first.** The row tells the world the day's fast, and four days are known to be wrong: January 5, January 6 when it is a Wednesday or a Friday, August 29 and September 14 (`docs/editorial/fasting-rule-matrix.md`, A4 to A7). They wait on the priest's sheet. If they are not settled, the row leaves the fast out on those days.
+- **The welcome must not cover the page.** It begins when a visitor taps "Open Purify" (note 26, his yes).
+- **A reader's own Church** is kept on the device alone, so this page shows everyone the readings of the Slavic order. Correct it once the page is open, or leave the readings out for a reader who chose another.
+- **More pictures for the year,** when he makes them: the same style, his own pick (`docs/brand/art/mist/picked/`). Each is cut by the same script under a new name.
+- **A picture on the heritage list is never used** (`lib/marketing/heritagePictures.ts`); on those days the row has no face. A test holds it.
+- **Left unused by it,** for the Vault: `HeroChristIcon.tsx`, `WhatsNewChip.tsx`, and the words `home.heroSubtitle` and `home.seeToday`.
+- **It mends one thing on the way:** the thin dark sliver over a saint's face on the "How you feel" pages (`centredStyle`). Nothing else in the apps changes its look.
 - **After it is live:** two weeks of watching what Google sends, since the page's words change.
 
-Size: medium. Hard: medium for C, more for B (the icons) and D (the sentences). Risk: it is the front door, so it goes out alone, with the old page one step away.
+Size: medium. Hard: medium. Risk: it is the front door, so it goes out alone, with the old page one step away.
 
 ## To draw it again
 
-In a copy (`../README.md`): `git apply held.patch`, `node pictures.mjs <the copy>` (it cuts the feasts' pictures, the Nativity from `nativity.jpg`), start the website, then `node phone-screen.mjs <port> <the copy>` for the app in C. `/?front=a`, `b`, `c` or `d` opens a design. `../shoot.mjs` photographs it, `whole.mjs` its whole page, `ruler.mjs` measures its spaces, `sheet.mjs` puts several side by side.
+In a copy (`../README.md`): `git apply held.patch`, start the website, then `../shoot.mjs` with `phone:/@2027-01-18` and `desk:/@2027-01-18`. `ruler.mjs` measures the spaces, `joined.mjs` makes the strip, `speed.mjs` times two built websites. `node scripts/art/front.mjs` cuts the picture again.

@@ -1,0 +1,100 @@
+diff --git a/lib/marketing/frontDay.ts b/lib/marketing/frontDay.ts
+new file mode 100644
+index 00000000..42ef596f
+--- /dev/null
++++ b/lib/marketing/frontDay.ts
+@@ -0,0 +1,74 @@
++import { liturgicalGreeting } from "@/lib/calendar/orthodox";
++import type { ChurchDay } from "@/lib/calendar/useChurchDay";
++import type { SaintBrief } from "@/lib/saints/brief";
++import { SAINT_HEROES } from "@/lib/saints/heroes";
++import { faceFor } from "@/lib/marketing/frontFaces";
++
++/** A picture of the day. `whole` fills the screen; `card` stands at its own size, never enlarged. */
++export type FrontPicture = { src: string; width: number; height: number; focus: string; dress: "whole" | "card" };
++export type FrontDay = {
++  picture: FrontPicture;
++  /** The largest words: the season's greeting, the feast, or the saint whose icon it is. */
++  title: string;
++  href: string;
++  /** A greeting of two sentences, each on its own line. */
++  lines?: string[];
++  /** The day's saint, in the line above, when the icon is not his. */
++  also?: string;
++  /** Whom or what the Church keeps today, by name, whatever the largest words are. */
++  keeps: string;
++};
++
++const icon = (name: string, width: number, height: number, focus = "50% 50%"): FrontPicture => ({ src: `/front-draft/${name}.jpg`, width, height, focus, dress: "whole" });
++
++/** The feasts and seasons that have an icon of their own, by what the calendar already says of the day. */
++const SEASONS: { on: (day: ChurchDay) => boolean; picture: FrontPicture; says: "greeting" | "feast" }[] = [
++  { on: (d) => says(d, "Christ is risen!"), picture: icon("pascha", 938, 1200, "50% 34%"), says: "greeting" },
++  { on: (d) => says(d, "Behold, the Bridegroom"), picture: icon("christ", 1200, 1264, "50% 0%"), says: "greeting" },
++  { on: (d) => says(d, "Open to me") && !lead(d), picture: icon("christ", 1200, 1264, "50% 0%"), says: "greeting" },
++  { on: (d) => is(d, 11, 25), picture: icon("nativity", 1200, 1593, "50% 40%"), says: "greeting" },
++  { on: (d) => is(d, 7, 15), picture: icon("dormition", 1014, 1200, "50% 42%"), says: "feast" },
++];
++
++function linesOf(greeting: string): string[] | undefined {
++  const lines = greeting.split(/(?<=[.!]) (?=[A-Z])/);
++  return lines.length > 1 ? lines : undefined;
++}
++function says(d: ChurchDay, words: string): boolean {
++  return liturgicalGreeting(d.today).startsWith(words);
++}
++function is(d: ChurchDay, month: number, date: number): boolean {
++  return d.today.getUTCMonth() === month && d.today.getUTCDate() === date;
++}
++/** The first saint of the day whose large icon Purify has. */
++function lead(d: ChurchDay): SaintBrief | null {
++  return d.commemorations.map((c) => c.saint).find((s): s is SaintBrief => Boolean(s && SAINT_HEROES[s.slug])) ?? null;
++}
++
++/**
++ * The front page's day. In a feast or a season with an icon of its own, that
++ * icon and the season's own words. On any other day the day's saint: with his
++ * large icon where Purify has one, else with the picture it has, at its own
++ * size. The name on the page is always the one whose icon it is.
++ */
++export function frontDay(day: ChurchDay): FrontDay {
++  const season = SEASONS.find((s) => s.on(day));
++  if (season) {
++    const long = season.says === "greeting" && !is(day, 11, 25) && !says(day, "Christ is risen!");
++    const title = season.says === "greeting" ? liturgicalGreeting(day.today) : (day.headline?.name ?? "");
++    return { picture: season.picture, title, lines: linesOf(title), href: "/calendar", also: long ? day.headline?.name : undefined, keeps: day.headline?.name ?? title };
++  }
++  const saint = lead(day);
++  const hero = saint ? SAINT_HEROES[saint.slug] : undefined;
++  if (saint && hero) {
++    return { picture: { src: hero.file, width: hero.width, height: hero.height, focus: "50% 20%", dress: "whole" }, title: saint.name, href: `/saints/${saint.slug}`, keeps: saint.name };
++  }
++  for (const { saint: other } of day.commemorations) {
++    const picture = other ? faceFor(other) : null;
++    if (other && picture) return { picture, title: other.name, href: `/saints/${other.slug}`, keeps: other.name };
++  }
++  // No picture of anyone the day keeps: Christ's own icon and the greeting of every day, and the
++  // day's saint named in the line above. Never another face under a saint's name.
++  const greeting = liturgicalGreeting(day.today);
++  return { picture: icon("christ", 1200, 1264, "50% 0%"), title: greeting, lines: linesOf(greeting), href: "/calendar", also: day.headline?.name, keeps: day.headline?.name ?? greeting };
++}
+diff --git a/lib/marketing/frontFaces.ts b/lib/marketing/frontFaces.ts
+new file mode 100644
+index 00000000..b24fff74
+--- /dev/null
++++ b/lib/marketing/frontFaces.ts
+@@ -0,0 +1,14 @@
++import type { SaintBrief } from "@/lib/saints/brief";
++import { SAINT_FACES } from "@/lib/today/saintFaces";
++import { HERITAGE_STEMS } from "@/lib/marketing/heritagePictures";
++import type { FrontPicture } from "@/lib/marketing/frontDay";
++
++/** The smaller picture Purify has of a saint, shown as a card at its own size. Never one marketing may not use. */
++export function faceFor(saint: SaintBrief): FrontPicture | null {
++  if (SAINT_FACES[saint.slug] !== undefined && !HERITAGE_STEMS.includes(`${saint.slug}.v1`)) {
++    return { src: `/covers/authors/${saint.slug}.v1.jpg`, width: 600, height: 750, focus: `50% ${SAINT_FACES[saint.slug]}%`, dress: "card" };
++  }
++  const url = saint.iconUrl;
++  if (!url || HERITAGE_STEMS.includes(url.slice(url.lastIndexOf("/") + 1).replace(/\.\w+$/, ""))) return null;
++  return { src: url, width: 315, height: 420, focus: "50% 12%", dress: "card" };
++}
