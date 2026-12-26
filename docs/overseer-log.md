@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 08:19 · Updates, early website · Cut again with both yeses in it (the privacy line with the account's memory, Keep Plus with its letter's switch); held back is one thing, the two prayers. Tree `3b3aeead` on `7d9bcae92`, no migration. Left: the build, the whole suite, the walks and the checker's second round. About 10:00 UTC.
 - 08:08 · Ven · Typed here: "yes to keep plus", asked as the window, the button, and the letter to readers on December 30 and 31, with the picture of all three.
 - 08:11 · Overseer · The letter's switch is on in the code, with his words. The daily job can send it on December 30 and 31 alone (its own test, on the week's dates). Keep Plus goes back into the early website, so it is live before the letter.
 - 08:02 · Ven · Typed here: "yes to the privacy line". The privacy page's one new sentence, word for word, in English and German. It goes back into the early website if its second check has not begun, else up on the 29th.
