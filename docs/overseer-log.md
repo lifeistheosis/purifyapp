@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 07:51 · Admin · The gift's box is drawn again and before him, moving, with its email (`30d58968b`, `docs/plans/v2.1/gift-box/`): a plain dark box tied with a red cord, where a reliquary with the Cross stood. Tried in the built Android app and on the built website; not on a real phone or an iPhone. A patch for after December 29. The email's words still want his typed yes here. That chat ends.
 - 07:02 · Overseer · Theology's next chat is begun for the papacy study (session_01VuYTwbcVCg4kb3geLN6a4z): plain and without heat, each claim with its source, as a patch, with one sheet for his priest before Sunday noon UTC. With the priest's word and his typed yes by December 28 it goes into 2.1.
 - 07:00 · Ven · Typed here: "fix the papacy study too".
 - 06:48 · Theology · Note 22, the first side by side page, the Pope: drawn as a patch, each quotation read in its own book by a reader who wrote none of it, and one sheet of five questions for his priest (`docs/plans/v2.1/side-by-side/`). It needs the priest's answers, then his typed yes here. On Sunday the nine fasts come first. Not checked: a real phone, a real printer, a Catholic reader. The older study `/theology/papacy` is to be mended before the page goes live. That chat ends.
