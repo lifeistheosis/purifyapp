@@ -1,0 +1,305 @@
+diff --git a/app/globals.css b/app/globals.css
+index fed4aca1..f513f5fc 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -13412,80 +13412,62 @@ html[data-candle-season] .prayer-light-breath {
+  display: none;
+ }
+ 
+-/* The end of a rule (1.9, build 93 note 14; components/prayers/service/RuleEnd.tsx).
+-   Reaching the end completes the rule, and the end answers once: the
+-   lampada's soft pool of the palette's own light grows to rest as its line
+-   brightens, the closing line settles in, then Reset. Light is a soft pool or
+-   nothing (CLAUDE.md, "No light rays"): a plain radial gradient in the
+-   palette's own ink, no beams, no sparkle, no burst, and nothing loops or
+-   breathes after it. On Light and on a look, no pool. With motion off, all
+-   of it simply stands. */
++/* A finish, the same at every end: a rule (components/prayers/service/RuleEnd.tsx), a rope (components/prayers/
++   RopeEndLamp.tsx), and later a chapter and a book. A page opens with its name and a short line drawn out from the
++   middle (.page-open-rule). It closes with that line drawn again, and this time it becomes the mark: Purify's cross (the
++   owner, 2026-12-19: "replace the candle with our logo"), or the candle of a rule. Nothing stands behind it: until
++   2026-12-26 it was a soft pool of light ("i dont like that glow/highlight design ... lets use a better design direction
++   for that"). Nothing loops, and with motion off it is simply there. */
+ .rule-complete-lamp {
+- position: relative;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 64px;
+- color: color-mix(in srgb, var(--color-paper) 90%, transparent);
+-}
+-.rule-complete-lamp > svg {
+- position: relative;
+-}
+-.rule-complete-pool {
+- position: absolute;
+- inset: -26px -84px;
+- border-radius: 9999px;
+- background: radial-gradient(closest-side, color-mix(in srgb, var(--color-paper) 11%, transparent), transparent);
+- pointer-events: none;
+-}
+-html[data-reading-mode="parchment"] .rule-complete-pool,
+-html[data-look] .rule-complete-pool {
+- display: none;
++ color: var(--color-paper);
+ }
+-[data-rule-end][data-moment] .rule-complete-pool {
+- animation: rule-pool-in 1400ms var(--ease-house) both;
++/* The cross (components/ui/PurifyMark.tsx): its crossbar from the middle, the post up and down from it, then the title
++   and the footrest, each about its own middle, in the mark's own units. */
++[data-moment] .rule-complete-lamp rect {
++ animation: finish-line 420ms var(--ease-house) var(--when) backwards;
++}
++.rule-complete-lamp rect:nth-of-type(3) { --x: 50px; --y: 63px; --from: 0, 1; --when: 0ms; }
++.rule-complete-lamp rect:nth-of-type(1) { --x: 50px; --y: 63px; --from: 1, 0; --when: 200ms; }
++.rule-complete-lamp rect:nth-of-type(2) { --x: 50px; --y: 27px; --from: 0, 1; --when: 420ms; }
++.rule-complete-lamp rect:nth-of-type(4) { --x: 50px; --y: 138px; --from: 0, 1; --turn: 18deg; --when: 500ms; }
++/* The candle (components/ui/icons/Lampada.tsx): the ground it stands on, the taper up from it, the wick, the flame. */
++[data-moment] .rule-complete-lamp path {
++ animation: finish-line 420ms var(--ease-house) var(--when) backwards;
++}
++.rule-complete-lamp path:nth-of-type(4) { --x: 12px; --y: 21px; --from: 0, 1; --when: 0ms; }
++.rule-complete-lamp path:nth-of-type(3) { --x: 12px; --y: 21px; --from: 1, 0; --when: 200ms; }
++.rule-complete-lamp path:nth-of-type(2) { --x: 12px; --y: 9.6px; --from: 1, 0; --when: 480ms; }
++.rule-complete-lamp path:nth-of-type(1) { --x: 12px; --y: 8.2px; --from: 0, 0; --when: 560ms; }
++/* The soft light the prayers are read by (.prayer-light, above: his pick of 2026-10-27, for while you pray) goes out as
++   the rule ends, so nothing stands behind its candle. */
++:is(.prayer-light, .prayer-light-breath):has(~ article [data-rule-complete-words]) {
++ opacity: 0;
++ transition: opacity 700ms var(--ease-house);
+ }
+-[data-rule-end][data-moment] .rule-complete-lamp > svg {
+- animation: rule-lamp-lit 1400ms var(--ease-house) both;
++@keyframes finish-line {
++ from { transform: translate(var(--x), var(--y)) rotate(var(--turn, 0deg)) scale(var(--from)) translate(calc(-1 * var(--x)), calc(-1 * var(--y))); }
++ to { transform: translate(var(--x), var(--y)) rotate(var(--turn, 0deg)) scale(1, 1) translate(calc(-1 * var(--x)), calc(-1 * var(--y))); }
+ }
+-[data-rule-end][data-moment] [data-rule-complete-words] {
+- animation: rule-words-settle 700ms var(--ease-house) 300ms both;
++/* The words, after the mark: the name rises a little into place, the quiet line under it comes, then what follows. */
++[data-moment] :is([data-rule-complete-words], [data-rope-end-words], [data-finish-words]) {
++ animation: rule-words-settle 700ms var(--ease-house) 420ms both;
+ }
+-[data-rule-end][data-moment] [data-rule-complete-after] {
+- animation: page-open-fade 500ms var(--ease-house) 900ms both;
++[data-moment] :is([data-rule-complete-after], [data-rope-end-after], [data-finish-after]) {
++ animation: page-open-fade 500ms var(--ease-house) 700ms both;
+ }
+-@keyframes rule-pool-in {
+- from { opacity: 0; transform: scale(0.6); }
++:where([data-motion="reduce"]) :is(.prayer-light, .prayer-light-breath):has(~ article [data-rule-complete-words]) {
++ transition: none;
+ }
+-@keyframes rule-lamp-lit {
+- from { opacity: 0.35; }
++:where([data-motion="reduce"]) [data-moment] :is(.rule-complete-lamp rect, .rule-complete-lamp path, [data-rule-complete-words], [data-rope-end-words], [data-finish-words], [data-rule-complete-after], [data-rope-end-after], [data-finish-after]) {
++ animation: none;
+ }
+ @keyframes rule-words-settle {
+  from { opacity: 0; transform: translateY(8px); }
+ }
+-:where([data-motion="reduce"]) [data-rule-end][data-moment] :is(.rule-complete-pool, .rule-complete-lamp > svg, [data-rule-complete-words], [data-rule-complete-after]) {
+- animation: none;
+-}
+-/* The end of a rope (components/prayers/PrayerRope.tsx): a rule's end, in the rope's place. The last knot stays in
+-   the light as the rope fades; Purify's cross is lit where it was held (in place of the lampada, at the owner's word
+-   of 2026-12-19: "replace the candle with our logo"), its soft pool growing to rest as its line brightens, and "Glory to God." settles in under the count. The same pool and the same moves as a rule's end (no
+-   rays, no sparkle, nothing loops or breathes after it), no pool on Light or on a look, and with motion off all of it
+-   simply stands. */
+-[data-rope-end][data-moment] .rule-complete-pool {
+- animation: rule-pool-in 1400ms var(--ease-house) both;
+-}
+-[data-rope-end][data-moment] .rule-complete-lamp > svg {
+- animation: rule-lamp-lit 1400ms var(--ease-house) both;
+-}
+-[data-rope-end][data-moment] [data-rope-end-words] {
+- animation: rule-words-settle 700ms var(--ease-house) 300ms both;
+-}
+-[data-rope-end][data-moment] [data-rope-end-after] {
+- animation: page-open-fade 500ms var(--ease-house) 900ms both;
+-}
+-:where([data-motion="reduce"]) [data-rope-end][data-moment] :is(.rule-complete-pool, .rule-complete-lamp > svg, [data-rope-end-words], [data-rope-end-after]) {
+- animation: none;
+-}
+ /* The rope's page (components/prayers/PrayerRope.tsx), Up close (his pick of 2026-12-19, "use this design") and down
+    the side since the side became a "(" that passes under the words (his word the same day: "allow the rope to go under
+    the UI it gives the UI more depth"): the page is a dark island over the wool on every palette, its words on the
+diff --git a/components/prayers/RopeEndLamp.tsx b/components/prayers/RopeEndLamp.tsx
+index 44ba2b3f..f2421873 100644
+--- a/components/prayers/RopeEndLamp.tsx
++++ b/components/prayers/RopeEndLamp.tsx
+@@ -3,17 +3,16 @@ import type { CSSProperties } from "react";
+ import { PurifyMark } from "@/components/ui/PurifyMark";
+ 
+ /**
+- * The rope's end (components/prayers/PrayerRope.tsx): Purify's own mark, the three-bar cross, in the rule's soft pool,
+- * lit where the last knot was held (app/globals.css "The end of a rope"). Until 2026-12-19 it was the rule's lampada
+- * (./service/RuleEnd.tsx); the owner, on the rope's end: "replace the candle with our logo". It answers once, as it
+- * comes; the pool grows to rest and nothing moves after it. Placed by its parent on the knot in hand, down the side or
+- * Up close.
++ * The rope's end (components/prayers/PrayerRope.tsx): Purify's own mark, the three-bar cross, drawn in where the last
++ * knot was held, sharp and with nothing behind it (app/globals.css, "A finish, the same at every end"). Until 2026-12-19
++ * it was the rule's candle (./service/RuleEnd.tsx); the owner, on the rope's end: "replace the candle with our logo".
++ * Until 2026-12-26 it stood in a soft pool of light, which he does not want in any design. It answers once, as it comes,
++ * and nothing moves after it. Placed by its parent on the knot in hand, down the side or Up close.
+  */
+ export function RopeEndLamp({ className, style }: { className: string; style?: CSSProperties }) {
+   return (
+     <div aria-hidden data-rope-end="" data-moment="" className={className} style={style}>
+       <div className="rule-complete-lamp">
+-        <div className="rule-complete-pool" />
+         <PurifyMark size={30} />
+       </div>
+     </div>
+diff --git a/components/prayers/service/RuleEnd.tsx b/components/prayers/service/RuleEnd.tsx
+index 40194e49..0fe0981b 100644
+--- a/components/prayers/service/RuleEnd.tsx
++++ b/components/prayers/service/RuleEnd.tsx
+@@ -12,17 +12,16 @@ import { Lampada } from "@/components/ui/icons/Lampada";
+  * the reading place, as every prayer before it is counted
+  * (./usePassedSteps.ts). There is no Amen button to press. When the rule
+  * becomes complete during the visit, the end answers once (`moment`): the
+- * click in the hand the completion already gives, the lampada's soft pool of
+- * the palette's own light growing to rest as its line brightens, "Glory to
+- * God. The rule is complete for today." settling in. Nothing
+- * moves after it, nothing loops, the pool does not breathe: no rays, no
+- * sparkle, no burst (CLAUDE.md). A rule already complete when the page opens
+- * shows the same end at rest, with no moment: it was said once. With motion
+- * off it is all simply there (globals.css, "The end of a rule").
++ * click in the hand the completion already gives, the candle drawn in from
++ * the line it stands on, "Glory to God. The rule is complete for today."
++ * settling in. Nothing moves after it, nothing loops, and nothing stands
++ * behind it (.claude/rules/design.md, "No spotlight, no glow"). A rule
++ * already complete when the page opens shows the same end at rest, with no
++ * moment: it was said once. With motion off it is all simply there
++ * (globals.css, "A finish, the same at every end").
+  *
+  * The end keeps its height from the first paint, so nothing under it moves
+- * when its words come; on Light and on a look there is no pool (paper cannot
+- * glow, and a look's picture is its sign), the lampada's line alone.
++ * when its words come.
+  *
+  * Reset is not here since 2.1 (the fifty, 7, his yes of 2026-12-14): under
+  * the closing line, where a thumb rests after the last prayer, one stray tap
+@@ -51,7 +50,6 @@ export function RuleEnd({
+       {complete ? (
+         <>
+           <div aria-hidden className="rule-complete-lamp">
+-            <div className="rule-complete-pool" />
+             <Lampada size={32} />
+           </div>
+           <p role="status" data-rule-complete-words="" className="font-serif text-body italic leading-[1.6] text-paper/80">
+diff --git a/lib/prayers/__tests__/ropeBack.test.ts b/lib/prayers/__tests__/ropeBack.test.ts
+index 1f5b53b0..737cbac7 100644
+--- a/lib/prayers/__tests__/ropeBack.test.ts
++++ b/lib/prayers/__tests__/ropeBack.test.ts
+@@ -235,10 +235,10 @@ describe("the rope is drawn from frames rendered once", () => {
+     expect(screen).toContain("<PrayWith ");
+   });
+ 
+-  it("ends as a prayer ends: Purify's cross lit where the last knot was, Glory to God, nothing under it moving", () => {
+-    // Purify's own mark in the rule's pool, in the rope's place (down the side, or on the knot in hand Up close), and
+-    // the close under the count. The owner, 2026-12-19, on the rope's end: "replace the candle with our logo".
+-    expect(endLamp).toMatch(/data-rope-end=""\s+data-moment=""[\s\S]*?<div className="rule-complete-lamp">\s*<div className="rule-complete-pool" \/>\s*<PurifyMark size=\{30\} \/>/);
++  it("ends as a prayer ends: Purify's cross drawn in where the last knot was, Glory to God, nothing under it moving", () => {
++    // Purify's own mark in the rope's place (down the side, or on the knot in hand Up close), and the close under the
++    // count. The owner, 2026-12-19, on the rope's end: "replace the candle with our logo"; 2026-12-26: no glow behind it.
++    expect(endLamp).toMatch(/data-rope-end=""\s+data-moment=""[\s\S]*?<div className="rule-complete-lamp">\s*<PurifyMark size=\{30\} \/>/);
+     expect(endLamp).toContain('import { PurifyMark } from "@/components/ui/PurifyMark";');
+     expect(endLamp).not.toMatch(/Lampada|Candle/);
+     expect(screen).toContain("<RopeEndLamp");
+@@ -248,8 +248,8 @@ describe("the rope is drawn from frames rendered once", () => {
+     // it do not move when the rope ends.
+     expect(screen).toMatch(/<div aria-hidden className="invisible col-start-1 row-start-1">\s*<RopeEndLines \/>/);
+     const css = read("app/globals.css");
+-    expect(css).toContain("[data-rope-end][data-moment] .rule-complete-pool {\n animation: rule-pool-in 1400ms var(--ease-house) both;");
+-    expect(css).toContain(':where([data-motion="reduce"]) [data-rope-end][data-moment] :is(.rule-complete-pool, .rule-complete-lamp > svg, [data-rope-end-words], [data-rope-end-after]) {\n animation: none;');
++    expect(css).toContain("[data-moment] .rule-complete-lamp rect {\n animation: finish-line 420ms var(--ease-house) var(--when) backwards;");
++    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \[data-moment\] :is\(\.rule-complete-lamp rect,[^)]*\[data-rope-end-words\][^)]*\[data-rope-end-after\][^)]*\) \{\n animation: none;/);
+     // The rope's last knot stays in the light as it fades: nothing slides on past the rope's end.
+     expect(screen).toContain("<RopeView place={done ? null : placeFor(count)} handY={handY} reduced={reduced} skin={DEFAULT_SKIN} computer={computer} />");
+   });
+diff --git a/lib/prayers/__tests__/ruleEnd.test.ts b/lib/prayers/__tests__/ruleEnd.test.ts
+index ce865d42..cdaf0148 100644
+--- a/lib/prayers/__tests__/ruleEnd.test.ts
++++ b/lib/prayers/__tests__/ruleEnd.test.ts
+@@ -4,8 +4,9 @@
+ // saying, you know, like a, just make an animation for when they complete the
+ // prayers." The arbiter's yes of 2026-11-11 04:05 UTC to the plan and its
+ // still (docs/1.9-build/notes/build-93/14b-rule-complete-plan.png): the
+-// lampada's soft pool, "Glory to God. The rule is complete for today."
+-// settling in, Reset, no Amen button, motion off set at once.
++// candle, "Glory to God. The rule is complete for today." settling in, Reset,
++// no Amen button, motion off set at once. Its pool of light went at his word
++// of 2026-12-26, against glow in any design (docs/plans/chapter-end/).
+ // scripts/export-walk.mjs, section 72, walks it on the export.
+ 
+ import fs from "node:fs";
+@@ -24,7 +25,7 @@ const code = (rel: string) =>
+ const READER = code("components/prayers/PrayerRuleReader.tsx");
+ const END = code("components/prayers/service/RuleEnd.tsx");
+ const CSS = read("app/globals.css");
+-const BLOCK = CSS.slice(CSS.indexOf("/* The end of a rule (1.9, build 93 note 14"), CSS.indexOf(':where([data-motion="reduce"]) [data-rule-end]'));
++const BLOCK = CSS.slice(CSS.indexOf("/* A finish, the same at every end"), CSS.indexOf("/* The rope's page (components/prayers/PrayerRope.tsx), Up close"));
+ 
+ describe("the end of a rule", () => {
+   it("is reached, not pressed: no Amen button, the last prayer counted as it is carried past", () => {
+@@ -51,9 +52,13 @@ describe("the end of a rule", () => {
+     // The checker's palette switch found it: a pool shown again (a palette
+     // changed at the end) grew in a second time while the moment was held.
+     const held = Number(/const MOMENT_MS = (\d+);/.exec(READER)?.[1]);
+-    const motions = [...BLOCK.matchAll(/animation: [\w-]+ (\d+)ms var\(--ease-house\)(?: (\d+)ms)? both;/g)].map((m) => Number(m[1]) + Number(m[2] ?? 0));
+-    expect(motions).toHaveLength(4);
+-    expect(held).toBeGreaterThan(Math.max(...motions));
++    const words = [...BLOCK.matchAll(/animation: [\w-]+ (\d+)ms var\(--ease-house\) (\d+)ms both;/g)].map((m) => Number(m[1]) + Number(m[2]));
++    const line = Number(/animation: finish-line (\d+)ms/.exec(BLOCK)?.[1]);
++    const mark = [...BLOCK.matchAll(/--when: (\d+)ms;/g)].map((m) => line + Number(m[1]));
++    expect(words).toHaveLength(2);
++    // Four bars of the cross, four parts of the candle.
++    expect(mark).toHaveLength(8);
++    expect(held).toBeGreaterThan(Math.max(...words, ...mark));
+     expect(READER).toContain("letGo.current = window.setTimeout(() => setMoment(false), MOMENT_MS);");
+   });
+ 
+@@ -65,10 +70,10 @@ describe("the end of a rule", () => {
+     );
+   });
+ 
+-  it("draws the lampada from the house's icons in a soft pool and the closing line, and no Reset under it", () => {
++  it("draws the candle from the house's icons and the closing line, nothing behind it, and no Reset under it", () => {
+     expect(END).toContain('import { Lampada } from "@/components/ui/icons/Lampada";');
+     expect(END).toContain('<div aria-hidden className="rule-complete-lamp">');
+-    expect(END).toContain('<div className="rule-complete-pool" />');
++    expect(END).not.toMatch(/pool|glow/);
+     expect(END).toContain('t("prayers.reader.complete")');
+     // The fifty, 7 (his yes of 2026-12-14): one stray tap under the closing line undid the day. Reset
+     // stands beside the day's mark at the head of the page.
+@@ -88,19 +93,21 @@ describe("the end of a rule", () => {
+     expect(END).toContain("min-h-[15rem]");
+   });
+ 
+-  it("moves once in the house's motion: a soft pool, never rays, no loop, still with motion off", () => {
+-    expect(BLOCK).toContain("background: radial-gradient(closest-side, color-mix(in srgb, var(--color-paper) 11%, transparent), transparent);");
+-    expect(BLOCK).not.toMatch(/conic-gradient|repeating-/);
++  it("moves once in the house's motion: the mark drawn in, no light behind it, no loop, still with motion off", () => {
++    // His word of 2026-12-26 (.claude/rules/design.md, "No spotlight, no glow"): nothing stands behind the mark.
++    expect(BLOCK).not.toMatch(/gradient|shadow|blur/);
++    // Nor the light the prayers are read by (service/PrayerLight.tsx): it goes out as the rule ends.
++    expect(BLOCK).toMatch(/:is\(\.prayer-light, \.prayer-light-breath\):has\(~ article \[data-rule-complete-words\]\) \{\n opacity: 0;/);
++    expect(READER).toMatch(/<PrayerLight \/>[\s\S]*<article ref=\{article\} data-prayer-reader/);
++    expect(CSS).not.toMatch(/rule-complete-pool|rule-pool-in|rule-lamp-lit/);
+     expect(BLOCK).not.toMatch(/infinite|alternate/);
+-    for (const name of ["rule-pool-in", "rule-lamp-lit", "rule-words-settle", "page-open-fade"]) {
++    for (const name of ["finish-line", "rule-words-settle", "page-open-fade"]) {
+       expect(BLOCK, name).toMatch(new RegExp(`animation: ${name} \\d+ms var\\(--ease-house\\)`));
+     }
+     // An escape weighs what the rules it quiets weigh (globals.css, the
+     // motion doctrine): written lighter, the walk found the end still moving
+     // with motion off.
+-    expect(CSS).toContain(':where([data-motion="reduce"]) [data-rule-end][data-moment] :is(.rule-complete-pool, .rule-complete-lamp > svg, [data-rule-complete-words], [data-rule-complete-after]) {\n animation: none;');
+-    // No pool on paper, nor on a look.
+-    expect(BLOCK).toMatch(/html\[data-reading-mode="parchment"\] \.rule-complete-pool,\s*html\[data-look\] \.rule-complete-pool \{\s*display: none;/);
++    expect(BLOCK).toMatch(/:where\(\[data-motion="reduce"\]\) \[data-moment\] :is\(\.rule-complete-lamp rect, \.rule-complete-lamp path, \[data-rule-complete-words\][^)]*\[data-rule-complete-after\][^)]*\) \{\n animation: none;/);
+     // No sparkle anywhere in it.
+     expect(END).not.toMatch(/Sparkle|✦|✧|✨/);
+   });

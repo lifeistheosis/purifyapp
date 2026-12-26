@@ -1,5 +1,6 @@
-// What every drawing of the Reading Room starts from: the app's own export on a phone or a computer, the app's own
-// pieces rendered from their source, and the app's own style compiler for the few classes the export does not carry.
+// What every drawing of the Reading Room, and of a chapter's end, starts from: the app's own export on a phone or a
+// computer, the app's own pieces rendered from their source, and the app's own style compiler for the few classes the
+// export does not carry.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -22,6 +23,7 @@ export const json = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), "utf8"
 const ENTRY = `import { renderToStaticMarkup as html } from "react-dom/server";
 import { WorkCover } from "@/components/covers/WorkCover";
 import { RopeEndLamp } from "@/components/prayers/RopeEndLamp";
+import { SaintFace } from "@/components/today/SaintFace";
 import { Bookmark } from "@/components/ui/icons/Bookmark";
 import { Book } from "@/components/ui/icons/Book";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
@@ -37,10 +39,12 @@ import { Volume } from "@/components/ui/icons/Volume";
 import outline from "@/data/maps/church-history.json";
 import { projectorFor } from "@/lib/councils/map";
 import { eventBySlug } from "@/lib/history/events";
+import { EVENT_PLACES } from "@/lib/history/places";
 import { eventPicture } from "@/lib/history/media";
 import { getSaint } from "@/lib/saints/saints";
 import { DICTIONARY } from "@/lib/dictionary/terms";
-import { SAINT_FACES } from "@/lib/today/saintFaces";
+import { COVER_FACES, SAINT_FACES, saintPicture } from "@/lib/today/saintFaces";
+import { medallionName } from "@/lib/theology/page";
 import { nextChapter } from "@/lib/bible/books";
 import { buildRoom } from "@/lib/reading/cards";
 import { readingSeason } from "@/lib/reading/seasons";
@@ -49,8 +53,10 @@ const ICONS = { Bookmark, Book, ChevronDown, ChevronLeft, ChevronRight, Close, E
 export const icon = (name, size = 18, className = "") => { const I = ICONS[name]; return html(<I size={size} className={className} />); };
 export const cover = (p) => html(<WorkCover {...p} />);
 export const lamp = html(<RopeEndLamp className="" />);
-export { rows, readingSeason, buildRoom };
-export { outline, eventBySlug, eventPicture, getSaint, DICTIONARY, SAINT_FACES, nextChapter };
+/** A Father's round face, as components/theology/FathersShelf.tsx draws it. */
+export const face = (slug) => html(<SaintFace picture={saintPicture({ slug }, false)} zoom={1.4} across={COVER_FACES[slug]?.[0]} className="relative" />);
+export { rows, readingSeason, buildRoom, medallionName };
+export { outline, eventBySlug, eventPicture, EVENT_PLACES, getSaint, DICTIONARY, SAINT_FACES, nextChapter };
 export const project = projectorFor(outline);`;
 
 async function pieces() {
@@ -70,10 +76,29 @@ process.env.NEXT_PUBLIC_SITE_URL ??= "https://purifyapp.net";
 export const app = await pieces();
 /** The website's own pictures, which the apps ask it for: answered from public/ (open, below). */
 export const SITE = "https://purifyapp.net";
-/** A cover as it stands once its picture has come. */
-export const cover = (p) => app.cover(p).replaceAll('src="/', `src="${SITE}/`).replaceAll('srcSet="/', `srcSet="${SITE}/`).replace(/data-cover-picture="waiting"([^>]*?)opacity-0/, 'data-cover-picture="shown"$1opacity-100');
+const fromSite = (h) => h.replaceAll('src="/', `src="${SITE}/`).replaceAll('srcSet="/', `srcSet="${SITE}/`);
+/** A Father's round face, and a cover, each as it stands once its picture has come. */
+export const face = (slug) => fromSite(app.face(slug)).replace("<img ", '<img data-arrived="" ');
+export const cover = (p) => fromSite(app.cover(p)).replace(/data-cover-picture="waiting"([^>]*?)opacity-0/, 'data-cover-picture="shown"$1opacity-100');
 export const icon = app.icon;
-export const words = (l) => json(`lib/i18n/messages/${l}.json`);
+/** The finish every end wears: the rope's own cross without its pool of light (docs/plans/chapter-end/finish.css). */
+const mark = app.lamp.replace('<div class="rule-complete-pool"></div>', "");
+if (mark === app.lamp) throw new Error("the rope's end holds no pool any more: read docs/plans/chapter-end/finish.css again");
+export const FINISH = `${fs.readFileSync(path.join(ROOT, "docs/plans/chapter-end/finish.css"), "utf8")}
+.rule-complete-pool{display:none!important}.rule-complete-lamp>svg{animation:none!important}`;
+export const finish = (name, line, lang = "") => `<div data-finish data-moment class="flex flex-col items-center text-center">${mark}
+  <p role="heading" aria-level="2" data-finish-words ${lang} class="mt-1 text-balance font-sans text-title font-semibold leading-tight tracking-[-0.02em] text-paper">${name}</p>
+  <p data-finish-after class="mt-1.5 font-sans text-ui text-paper/60">${line}</p></div>`;
+/** The one way on, with no box: its name, its chevron, and one quiet line of its first words in the reader's own face,
+ *  which ends at a whole word (each stands in a box of its own, so the line's "…" never cuts one). */
+export const wayOn = ({ href, name, line, lang = "en" }) => `<a href="${href}" data-way-on class="tap-press block py-2 text-start">
+  <span class="flex items-center justify-between gap-3"><span class="font-sans text-lede font-semibold text-paper">${name}</span>${icon("ChevronRight", 16, "shrink-0 text-paper/55 rtl:-scale-x-100")}</span>
+  ${line ? `<span lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}" class="mt-0.5 block truncate font-serif text-body leading-normal text-paper/60">${line.split(" ").map((w, i) => `<span class="inline-block">${i ? "&nbsp;" : ""}${w}</span>`).join("")}</span>` : ""}</a>`;
+const words = (l) => json(`lib/i18n/messages/${l}.json`);
+/** The app's own words in a language, English where it has none yet. */
+export const T = (l) => { const w = words(l), en = words("en"); return (k, r = {}) => { const s = w[k] ?? en[k]; if (s === undefined) throw new Error(`no such words: ${k}`); return Object.entries(r).reduce((x, [a, b]) => x.replaceAll(`{${a}}`, b), s); }; };
+/** A title in the app's sans: the app sets h1 to h3 in its serif. */
+export const HEAD = "font-sans! font-semibold leading-tight tracking-[-0.02em] text-paper";
 
 // ── The classes a drawing adds ─────────────────────────────────────────────
 // Tailwind writes only what the app uses. What a drawing uses and the export does not carry is written by the app's own
@@ -107,10 +132,10 @@ export const browser = await chromium.launch(fs.existsSync(kept) ? { executableP
 /** The day every picture is taken on, so a second run draws the same one. */
 export const DAY = new Date("2026-12-26T09:41:00");
 
-export async function open(address, { w = 390, h = 844, l = "en", scale = 2, set = {}, ready } = {}) {
+export async function open(address, { w = 390, h = 844, l = "en", scale = 2, set = {}, ready, day = DAY } = {}) {
   const desk = w >= 1024;
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, colorScheme: "dark", locale: l, isMobile: !desk, hasTouch: !desk, userAgent: desk ? DESK : NATIVE_UA });
-  await ctx.clock.setFixedTime(DAY);
+  await ctx.clock.setFixedTime(day);
   await ctx.addInitScript((v) => { for (const [k, x] of Object.entries(v)) localStorage.setItem(k, x); }, { "purify:onboarded": "99", "purify:whatsNewSeen": "99", "purify:language": l, "purify.motion.device": "ok", "purify.motion.device.at": String(Date.now()), ...set });
   await serveLikeTheShell(ctx, OUT, {});
   // No reader's words are in a drawing: Community answers that no one has written.
@@ -136,4 +161,64 @@ export async function put(reader, html, draw, arg) {
   if (lost.length) throw new Error(`a picture in the drawing did not come: ${lost.join(", ")}`);
   await reader.page.waitForTimeout(300);
 }
-export const shoot = (reader, name, o = {}) => reader.page.screenshot({ path: path.join(HERE, "img", `${name}.jpg`), type: "jpeg", quality: 88, ...o });
+export const shoot = (reader, name, o = {}) => reader.page.screenshot({ path: path.isAbsolute(name) ? name : path.join(HERE, "img", `${name}.jpg`), type: "jpeg", quality: 88, ...o });
+
+// ── A finger ───────────────────────────────────────────────────────────────
+const settled = async (page) => {
+  for (let i = 0, still = 0, last = -1; i < 60 && still < 4; i++) {
+    await page.waitForTimeout(80);
+    const y = await page.evaluate(() => scrollY);
+    still = Math.abs(y - last) < 0.5 ? still + 1 : 0;
+    last = y;
+  }
+};
+/**
+ * Reads down until the foot of `selector` stands at `y` on the screen: near it by script, then by a finger (a wheel on a
+ * computer), so the bars have left as they do for a reader. Never past the page's end, where a pull opens the next page.
+ */
+export async function readTo({ ctx, page, w, h, desk }, selector, y) {
+  const off = () => page.evaluate(([s, to]) => Math.min(document.querySelector(s).getBoundingClientRect().bottom - to, document.documentElement.scrollHeight - innerHeight - scrollY - 16), [selector, y]);
+  for (let i = 0; i < 2; i++) {
+    const d = await off();
+    await page.evaluate((by) => scrollBy({ top: by, behavior: "instant" }), d - 420);
+    await page.waitForTimeout(500);
+  }
+  if (desk) {
+    await page.mouse.move(w / 2, h / 2);
+    await page.mouse.wheel(0, Math.round(await off()));
+    await settled(page);
+    // The pointer rests on the ground, so nothing in the picture is lit by it.
+    return page.mouse.move(250, h - 60);
+  }
+  const cdp = await ctx.newCDPSession(page);
+  const touch = (type, ty) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: ty === null ? [] : [{ x: Math.round(w / 2), y: ty }] });
+  for (const share of [0.8, 1]) {
+    const d = (await off()) * share;
+    if (Math.abs(d) < 4) continue;
+    const from = Math.round(h * 0.75), by = d + Math.sign(d) * 12;
+    await touch("touchStart", from);
+    for (let i = 1; i <= 30; i++) {
+      await touch("touchMove", from - (by * i) / 30);
+      await new Promise((r) => setTimeout(r, 16));
+    }
+    await new Promise((r) => setTimeout(r, 160));
+    await touch("touchEnd", null);
+    await settled(page);
+  }
+}
+
+// ── The check ──────────────────────────────────────────────────────────────
+/** checkMock on every palette and look, with pixels, and nothing past the screen's side. Says what fails; true when all is well. */
+export async function hold(reader, selector, name) {
+  // At rest: a palette put on starts a finish's own moment again.
+  await reader.page.addStyleTag({ content: "[data-moment] *, [data-moment] { animation: none !important; }" });
+  await reader.page.waitForTimeout(300);
+  const said = await checkMock(reader.page, selector, { palettes: EVERY, pixels: true });
+  const wide = await reader.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  await reader.ctx.close();
+  return () => {
+    const good = printMockCheck(said, `${name}, ${EVERY.length} palettes and looks`);
+    if (wide > 0) console.log(`  NO   the page runs ${wide}px past the screen's side`);
+    return good && wide <= 0;
+  };
+}
