@@ -8,15 +8,15 @@ It takes the place of the website planned for December 29, and tells nothing of 
 
 ## The tree, and how to make it again
 
-`15f9ffc9bf0d7e93899f00a7b819ac8df582b362`, one commit on `main` at `7d9bcae92`. It is the branch at `0a87325e9` (Updates' word that its list is in) with nine later commits, less one patch of this folder.
+`f77c718bd6ab322f31cab08388bc411080761d12`, one commit on `main` at `7d9bcae92`. It is the branch at `0a87325e9` (Updates' word that its list is in) with ten later commits, less one patch of this folder.
 
 ```
 git fetch origin ccr-07896cf2-bo0afd main
 W=$PWD/docs/plans/v2.1/website-early
 git worktree add --detach ../early 0a87325e9 && cd ../early
-git cherry-pick -n 0c92ecea3 c10175856 2bd4a64aa 01b4c2414 6a52929df 4f0778e36 858a52a9e 90bb5ba07 c2a18fae6
+git cherry-pick -n 0c92ecea3 c10175856 2bd4a64aa 01b4c2414 6a52929df 4f0778e36 858a52a9e 90bb5ba07 c2a18fae6 2dc8d991f
 git apply -R --index $W/two-prayers.patch
-git write-tree                                    # 15f9ffc9bf0d7e93899f00a7b819ac8df582b362
+git write-tree                                    # f77c718bd6ab322f31cab08388bc411080761d12
 git commit-tree $(git write-tree) -p 7d9bcae92 -F $W/message.txt
 ```
 
@@ -31,6 +31,7 @@ git commit-tree $(git write-tree) -p 7d9bcae92 -F $W/message.txt
 | `858a52a9e` | What the first check found worse than today: small print that was cut or broke sooner, and the price panel that covered half a small phone |
 | `90bb5ba07` | What the second check found: Keep Plus never comes over an open menu, a minute between two windows holds through a reload, and its day stands in one piece. "Yearly" is whole on a phone; it is cut there today in 14 languages |
 | `c2a18fae6` | The day of four pages in the sitemap, which the push guard asks for |
+| `2dc8d991f` | One line of `90bb5ba07` stands in another file, where a test of the whole suite can read it. No screen changes |
 
 ## Held back: one thing
 
