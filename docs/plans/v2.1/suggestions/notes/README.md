@@ -12,6 +12,8 @@ His notes of December 2026 that belong to the whole app, in the order the overse
 | 21, looks of the player and of Today | `21-looks/` | to draw |
 | 32, "My saint is not here" | `32-saint-not-here/` | yes, 2026-12-26: to build after December 29, over note 31. Its one new column waits for his typed yes |
 
+**All of them together**, in the order they are built (26, 31, 32, 54, 49), over the new front page: tried on December 26 on `4f7332b37`. No clash, no type error. 34 unit tests fail of 18,822: eleven follow note 31, seventeen note 49, four note 26, and two are the pages that are only for looking. Each is named in its note's README, "For the build".
+
 ## How a drawing is made
 
 1. **Read first:** the note's row in `all-in-2026-12-25.md`, his own words where it points, `.claude/rules/design.md`, and what stands today.

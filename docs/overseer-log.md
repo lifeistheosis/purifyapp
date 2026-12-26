@@ -4,6 +4,11 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-26
 
+- 09:51 · Ven · Typed in the Overseer's chat: "yes, put it back if it breaks". The question was: "If the live site breaks after this push, may I put today's version back right away?" So `7d9bcae92` goes back up at once if pages do not open, the apps cannot get what they need, or signing in or paying fails. A small fault in the look is not that: it is mended, with his yes.
+- 09:37 · The front page's checker · Not ready yet, one fault: on a big phone laid on its side (844 to 1023 wide and low) the picture stops 30 to 100 points short of the right edge. Suggestions mends it in the patch, and the checker looks again. Nothing else holds the page.
+- 09:34 · Suggestions · Done for now, and it rests until the front page needs a mend or his ten answers come. Every drawing tried together over the new front page: no clash, no type error. One question is kept for note 26's build (`docs/handoffs/suggestions.md`). Community's tags read again: none new.
+- 09:32 · Updates · The early website's tree is cut anew, `15f9ffc9`: the four pages have their day, and four small faults of its second check are mended (Keep Plus over an open menu, the minute between two windows, the day in Urdu, "Yearly" on a phone). Its checker walks it now.
+- 09:34 · Overseer · The same tree made here from the branch alone. The front page's patch is fitted on it again, the same change: both together are `676cb593`. The front page's checker has that hash.
 - 09:16 · Ven · Typed in the Overseer's chat: "put it live once both checks pass". Both: the early website's own checker, and the fresh one on the new front page. One push, two commits, by the Overseer.
 - 09:17 · Overseer · The push rehearsed on both trees, nothing pushed. The apps' check passes, and nothing under `supabase/` differs from `main`. One thing would have been refused: four pages have new words and no day (`scripts/page-dates.mjs`). The early website's chat takes the file into its tree.
 - 09:11 · Theology · The study on the Papacy is ready (`docs/plans/theology/papacy/`): a patch, its sources and five questions for his priest. A fresh helper read every quotation: none was wrong. Not run: the builds and the whole suite, which belong to the day it lands. Its chat is archived.
