@@ -1,0 +1,9 @@
+{
+  "what": "Round 1 of the website: the new profile and the shop's new front page. The two prayers wait for his yes, and the lilies for a priest.",
+  "base": "fbcc5695",
+  "of": [
+    "-docs/plans/v2.1/website-early/two-prayers.patch",
+    "docs/plans/v2.1/desktop/profile/profile.patch",
+    "docs/plans/v2.1/desktop/shop-front/shop-front.patch"
+  ]
+}

@@ -61,9 +61,10 @@ The pages nobody has redone yet, ranked, with the faults found on the way: `old-
 
 | Thing | Builder | State |
 |---|---|---|
-| Profile (31, with 54) | session_01VuYTwbPjzfiNZ9Dumn4is4, Updates | started December 26, 23:29 UTC. The place of the page's name is drawn and with him since 23:38 (`profile/name-before-after.jpg`) |
+| Profile (31, with 54) | session_01VuYTwbPjzfiNZ9Dumn4is4, Updates | **built** (December 27, 01:06 UTC): `profile/`, one patch. The whole of it is with him once more since 01:07. It goes up with the lilies' old drawing until a priest has read their source |
 | Shop's front page (4) | session_01VuYTwcBezUJUUesbf9SGnD, Shop | **built, waits for a fresh checker** (December 27): `shop-front/`. One patch that goes on without a clash. The card of the other lists has his yes too (00:54 UTC) |
 | Notifications (67), Discover (66) | the profile's builder, after it | with him since December 26, 23:14 and 23:01 UTC |
+| **Round 1, whole** | session_01VuYTwZfG5iFTRMysFcymcd, a fresh checker | started December 27, 01:08 UTC, on the tree of `round-1.json`. Its word comes in `round-1.md`. Two small patches follow it into the file: the app sheet on a small phone, and the lilies' line |
 | First steps (26) | session_01VuYTwbShMM1jFWxXjianh3, Updates | started December 27, 00:39 UTC: `first-steps/` |
 | A chapter's own end | session_01VuYTwbyprkPrptCjPwMsuB, Commentaries | started December 27, 00:39 UTC: `chapter-end/` |
 | Ten saints and the share button (16) | session_01VuYTwdzPto6VKh34BoiptX, Saint Additions | started December 27, 00:39 UTC: the languages first, then `ten-saints/` |

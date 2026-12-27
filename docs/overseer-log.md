@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 01:08 · Overseer · The website's new profile is built (`docs/plans/v2.1/desktop/profile/`), looked at and sent to him. Round 1 has its file and a fresh checker: the profile, the shop's front page and the small mends, one tree. The edit's study is done: the voice says what is written, and it can be lifted off the music.
 - 00:55 · Overseer · His "yes to both" (00:54 UTC): the edit opens on how an Orthodox Christian is laid to rest, with the Resurrection as the drop, in a style very close to his reference, dark, with clean transitions; and the shop's new card stands in every list of the shop. Both written down and told to their chats' records.
 - 00:51 · Overseer · The shop's front page is built and pushed as a patch (`docs/plans/v2.1/desktop/shop-front/`); looked at, before and after, and sent to him. One thing for his word: the same new card in the shop's other lists. New tool, `scripts/overseer/round.mjs`: it makes a round's tree from a file, and made yesterday's live tree again exactly.
 - 00:44 · Overseer · Note 77, his: an Orthodox edit in the style and sound of a TikTok he sent. Looked at on a sheet of its frames and measured; Posts' next chat is started for it: the study, a board of stills for him, then one render at his yes. His word on the front page the same hour: images with "Where did the Church of the Apostles go?"; its chat draws that part once more with pictures.

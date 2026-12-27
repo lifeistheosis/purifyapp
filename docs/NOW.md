@@ -33,11 +33,11 @@ What waits on him stands on his page; the last column is the rest.
 | Section | Now | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | Discover's boxes, the wide notifications, the front page's versions; the SQL of notes 8, 32 and 36 |
-| Updates | The website's new profile: session_01VuYTwbPjzfiNZ9Dumn4is4. A new reader's first steps: session_01VuYTwbShMM1jFWxXjianh3. December 29: a fresh chat for the final build (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
+| Updates | The new profile, built: session_01VuYTwbPjzfiNZ9Dumn4is4. Round 1's checker: session_01VuYTwZfG5iFTRMysFcymcd. First steps: session_01VuYTwbShMM1jFWxXjianh3. December 29: a fresh chat for the final build (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Saint Additions | The ten saints' languages: session_01VuYTwdzPto6VKh34BoiptX | His list of saints |
 | Theology | The bishops of twelve Churches: session_01VuYTwazuZ9vCxwhT68ULc4. Waiting for his two prayers and chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For January's fasts and the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Commentaries | A chapter's own end: session_01VuYTwbyprkPrptCjPwMsuB | |
-| Shop | Its front page, built, waits for its checker: session_01VuYTwcBezUJUUesbf9SGnD | |
+| Shop | Its front page, built: session_01VuYTwcBezUJUUesbf9SGnD | |
 | Posts | An Orthodox edit (note 77): session_01VuYTwdj9cZW5SxevdV8Ubz. December 29: 2.1's pictures from the final build, for his yes | |
 | Admin | The gift's box and email, then Traffic on a phone: session_01VuYTwdjzxUSLd4AhtedL78 | |
 | Suggestions | Orthodox History and the line to Christ: session_01VuYTwbeaDovVwDNf4QbggE. The front page (note 64), its first part drawn again with pictures: session_01VuYTwdPq1Hx5Rh66DXTVzg. Next: Theology on a computer, Job, note 21 | |
