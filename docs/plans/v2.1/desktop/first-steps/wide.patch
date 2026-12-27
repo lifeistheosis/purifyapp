@@ -1,8 +1,8 @@
 diff --git a/app/globals.css b/app/globals.css
-index b6975a96dc8f275ff85abf2dc629e19498ceca03..1033ae76c8487430ea326d8fdc18634d79a36cae 100644
+index afb9b172d3727d850093cf953b97c5fea1e058b4..d415fba3ba0414ed0b68fe0140da8ecca17c73d4 100644
 --- a/app/globals.css
 +++ b/app/globals.css
-@@ -7114,7 +7114,113 @@ html[data-reading-mode="parchment"] .lic-notes .lic-note:target {
+@@ -7122,7 +7122,113 @@ html[data-reading-mode="parchment"] .lic-notes .lic-note:target {
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 2rem), transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 2rem), transparent);
  }
@@ -118,7 +118,7 @@ index b6975a96dc8f275ff85abf2dc629e19498ceca03..1033ae76c8487430ea326d8fdc18634d
  
  /* The moment reminders turn on (1.8, the owner's pick C of round 3, sheet
 diff --git a/components/onboarding/first/FirstSteps.tsx b/components/onboarding/first/FirstSteps.tsx
-index 8fca7e1552aac691a7a8bee6aa6e9569fcffcca2..9129f8932f2f7eaac7371fd4adfa97b0fa24363e 100644
+index 2895d0a3876fe46903e7fdc15309356c0c363754..7e9ae349e133cc7c061fcc51bb93e0822a70c498 100644
 --- a/components/onboarding/first/FirstSteps.tsx
 +++ b/components/onboarding/first/FirstSteps.tsx
 @@ -22,6 +22,7 @@ import { fileClergyRequest } from "@/lib/onboarding/clergyRequest";
@@ -290,47 +290,3 @@ index 0000000000000000000000000000000000000000..8583fd15f6c4b177b176a6424ead6c27
 +    </div>
 +  );
 +}
-diff --git a/lib/onboarding/__tests__/firstWeek.test.ts b/lib/onboarding/__tests__/firstWeek.test.ts
-index 955453543ef6e04fbd40463b9707b20f85466d17..0fe10969d3760aa18d2fee0d64e29603adb0a9ab 100644
---- a/lib/onboarding/__tests__/firstWeek.test.ts
-+++ b/lib/onboarding/__tests__/firstWeek.test.ts
-@@ -114,6 +114,16 @@ describe("its picture", () => {
-     for (const src of seen) expect(fs.existsSync(`public${src}`), src).toBe(true);
-   });
- 
-+  it("never sets one saint's name beside another's face", () => {
-+    for (const step of Object.values(WEEK_STEPS)) {
-+      if (!step.href.startsWith("/saints/")) continue;
-+      for (const first of INTENTS) {
-+        const { src } = firstDayPicture(step.key, first);
-+        expect(src, step.key).toMatch(new RegExp(`${step.href.slice("/saints/".length)}|/history/media/(pentecost|council-of-chalcedon)`));
-+      }
-+    }
-+  });
-+
-   it("is asked of the website in the apps, which carry no cover of their own for it", () => {
-     // Walked in the apps' own export, 2026-12-27: asked of the app itself, the picture of day one never came.
-     expect(fs.readFileSync("components/onboarding/first/Screens.tsx", "utf8")).toContain("src={plainPictureUrl(src)}");
-diff --git a/lib/onboarding/firstPictures.ts b/lib/onboarding/firstPictures.ts
-index d01c0baf385025b80df3ac2966ec89d8b242d7b3..25adb420f37bd61440705bf21b38875f255fb2eb 100644
---- a/lib/onboarding/firstPictures.ts
-+++ b/lib/onboarding/firstPictures.ts
-@@ -5,7 +5,8 @@
- // A cover, or a picture of Church history: the apps ask the website for those, so on a first open with no signal the
- // week stands on the page's own ground, and its words are the same.
- //
--// St Ignatius has none here: his icon is on the heritage list (lib/marketing/heritagePictures.ts), which keeps it from any
-+// A saint's day never stands beside another saint's face: St Leo has the council his letter was read at (his own portrait
-+// here is a Western one), and St Ignatius the apostles he learned from. His own is not here: that icon is on the heritage list (lib/marketing/heritagePictures.ts), which keeps it from any
- // place where Purify is shown to win people over, and a first open is close to one.
- 
- import type { Intent } from "./space";
-@@ -19,6 +20,8 @@ const STEP_PICTURES: Readonly<Partial<Record<WeekStepKey, Omit<AnswerPicture, "s
-   prayFathers: { src: "/covers/saints/basil-the-great.v1.jpg", focus: "50% 8%" },
-   nicaea: { src: "/history/media/first-council-of-nicaea.v1.jpg", focus: "50% 20%" },
-   pentecost: { src: "/history/media/pentecost.v1.jpg", focus: "50% 20%" },
-+  leo: { src: "/history/media/council-of-chalcedon.v1.jpg", focus: "50% 12%" },
-+  ignatius: { src: "/history/media/pentecost.v1.jpg", focus: "50% 20%" },
-   maryOfEgypt: { src: "/covers/authors/mary-of-egypt.v1.jpg", focus: "50% 8%" },
-   jesusPrayer: { src: "/covers/authors/gregory-palamas.v1.jpg", focus: "50% 8%" },
- };

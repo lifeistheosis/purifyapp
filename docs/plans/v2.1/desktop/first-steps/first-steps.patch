@@ -31,7 +31,7 @@ index e0913929c10f1bb3084bb1405b6cc3b6c34e57b8..41c4b452af364f87902d65755ef7771e
    return NextResponse.json(payload, { headers: { "Cache-Control": "no-store" } });
  }
 diff --git a/app/globals.css b/app/globals.css
-index dc7640803ceb53b530fb800f2fdf824878209e3a..b6975a96dc8f275ff85abf2dc629e19498ceca03 100644
+index dc7640803ceb53b530fb800f2fdf824878209e3a..afb9b172d3727d850093cf953b97c5fea1e058b4 100644
 --- a/app/globals.css
 +++ b/app/globals.css
 @@ -6958,10 +6958,9 @@ html[data-reading-mode="parchment"] .lic-notes .lic-note:target {
@@ -127,7 +127,7 @@ index dc7640803ceb53b530fb800f2fdf824878209e3a..b6975a96dc8f275ff85abf2dc629e194
  .ob-pick[aria-pressed="true"]::after {
   box-shadow: inset 0 0 0 2px var(--color-paper);
  }
-@@ -7065,13 +7046,76 @@ html[data-reading-mode="parchment"] .ob-says-ln {
+@@ -7065,13 +7046,84 @@ html[data-reading-mode="parchment"] .ob-says-ln {
  .ob-pick[aria-pressed="false"] img.art-gray {
   filter: grayscale(1) brightness(0.75);
  }
@@ -192,6 +192,14 @@ index dc7640803ceb53b530fb800f2fdf824878209e3a..b6975a96dc8f275ff85abf2dc629e194
 +@media (max-width: 639px) {
 + .fs-room-short { --over: -1rem; }
 + .fs-room-short .fs-picture { width: 100cqw; -webkit-mask-image: var(--down); mask-image: var(--down); }
++}
++/* "Where are you coming from?" on a computer: its button ends well above the horizon, whose crest is lower on a low window. */
++@media (min-width: 768px) {
++ .fs-from { padding-bottom: calc(100svh - var(--crest, 84svh) + 40px); }
++}
++@media (min-width: 768px) and (max-height: 760px) {
++ [data-first-steps] { --crest: 91svh; }
++ [data-first-steps] .ob-wf-horizon { top: 91%; }
 +}
 +/* The three questions as three parts: each fills from its start as its question comes. */
 +.fs-part {
@@ -630,7 +638,7 @@ index 755aef3311aa2d022bfffdc0c34b86ca8fd518a6..d3bfa38d4128c96e398423cb7fe0a4dc
      // The account, to a reader with none, once a step of the week is behind
      // them. A reader who is signed in and never came by this card met the
 diff --git a/components/onboarding/WhereFrom.tsx b/components/onboarding/WhereFrom.tsx
-index dce072c29fd5516f0bfd7ddbcb662fcb2fbcd6c6..df4f9058bfd2c21218636c4ab47c7da5e367c163 100644
+index dce072c29fd5516f0bfd7ddbcb662fcb2fbcd6c6..2507936d5948fcc5d4822a2f649042933d363844 100644
 --- a/components/onboarding/WhereFrom.tsx
 +++ b/components/onboarding/WhereFrom.tsx
 @@ -29,9 +29,8 @@ import { PrimaryButton } from "./PrimaryButton";
@@ -645,6 +653,15 @@ index dce072c29fd5516f0bfd7ddbcb662fcb2fbcd6c6..df4f9058bfd2c21218636c4ab47c7da5
   */
  export function WhereFrom({
    answer,
+@@ -120,7 +119,7 @@ export function WhereFrom({
+       {/* The way on, at the foot over the horizon, once there is a line to have read. */}
+       <div className="mt-auto w-full pt-8 md:mt-8">
+         {says ? (
+-          <div className="ob-rise">
++          <div className="ob-rise mx-auto max-w-[400px]">
+             <PrimaryButton onClick={onContinue}>{t("onboard.continue")}</PrimaryButton>
+           </div>
+         ) : null}
 diff --git a/components/onboarding/first/ClergyRole.tsx b/components/onboarding/first/ClergyRole.tsx
 new file mode 100644
 index 0000000000000000000000000000000000000000..3cc1cee4313790d1faf0bb86c42ec0a5a1373b3c
@@ -680,7 +697,7 @@ index 0000000000000000000000000000000000000000..3cc1cee4313790d1faf0bb86c42ec0a5
 +}
 diff --git a/components/onboarding/first/FirstSteps.tsx b/components/onboarding/first/FirstSteps.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..8fca7e1552aac691a7a8bee6aa6e9569fcffcca2
+index 0000000000000000000000000000000000000000..2895d0a3876fe46903e7fdc15309356c0c363754
 --- /dev/null
 +++ b/components/onboarding/first/FirstSteps.tsx
 @@ -0,0 +1,464 @@
@@ -1076,7 +1093,7 @@ index 0000000000000000000000000000000000000000..8fca7e1552aac691a7a8bee6aa6e9569
 +          />
 +        )}
 +        {step === "background" && (
-+          <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pb-6 pt-12 md:justify-center md:py-10 [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:pt-0">
++          <div className="fs-from mx-auto flex w-full max-w-md flex-1 flex-col px-6 pb-6 pt-12 md:max-w-2xl md:justify-center md:pt-0 [@media(max-height:700px)]:pb-3 [@media(max-height:700px)]:pt-0">
 +            <WhereFrom
 +              answer={background}
 +              pills={ROAD_PILLS}
@@ -1554,6 +1571,40 @@ index 5aac4ee3977898834bb1827a389ec836ba4b6f77..642081199f8de5ef8cbfcaafd26e7da7
    const { t } = useTranslate();
    const parts = [church.calendar === "new" ? t("settings.churchNewCalendar") : t("settings.churchOldCalendar")];
    if (church.pascha === "western") parts.push(t("settings.churchWesternPascha"));
+diff --git a/components/start/liturgy/GuideSteps.tsx b/components/start/liturgy/GuideSteps.tsx
+index 094f88a045e4a05efc70d5f1f7c436117d588b26..41925f789da4b8b24aa430a01af150fffa601f0b 100644
+--- a/components/start/liturgy/GuideSteps.tsx
++++ b/components/start/liturgy/GuideSteps.tsx
+@@ -13,6 +13,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { Check } from "@/components/ui/icons/Check";
+ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+ import { Info } from "@/components/ui/icons/Info";
++import { useChurch } from "@/lib/calendar/useChurch";
+ import { useToday } from "@/lib/calendar/useToday";
+ import { cn } from "@/lib/cn";
+ import {
+@@ -114,6 +115,7 @@ function onRadioKeys(e: KeyboardEvent<HTMLElement>, count: number, at: number, p
+ 
+ export function StepIntro({ headingRef, onAnswer }: { headingRef: HeadingRef; onAnswer: (going: boolean) => void }) {
+   const { t } = useTranslate();
++  const [church] = useChurch();
+   const outline = [...PART_IDS.map((id) => `start.liturgy.part.${id}.title`), WORDS.step.customs.key];
+   return (
+     <div>
+@@ -153,6 +155,13 @@ export function StepIntro({ headingRef, onAnswer }: { headingRef: HeadingRef; on
+           {t(WORDS.intro.notYet.key)}
+         </button>
+       </div>
++      {/* A reader with no Church yet needs one before any of this, above all on a Saturday, when their Liturgy is tomorrow. */}
++      {church ? null : (
++        <Link href="/parishes" className={cn(SMALL_ACTION, "mt-4")}>
++          {t("start.step.parish.title")}
++          <ChevronRight size={14} className="rtl:-scale-x-100" />
++        </Link>
++      )}
+     </div>
+   );
+ }
 diff --git a/docs/plans/reader-map.json b/docs/plans/reader-map.json
 index 7300b75ad780d6cf5abb9b8bb59ef1ef90e26bba..f9e9f9f4b961decbd9935b97a4863a4c4437cd7a 100644
 --- a/docs/plans/reader-map.json
@@ -2469,10 +2520,10 @@ index 0000000000000000000000000000000000000000..b75a28602b561fe550b72c5eac0117f1
 +});
 diff --git a/lib/onboarding/__tests__/firstWeek.test.ts b/lib/onboarding/__tests__/firstWeek.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..955453543ef6e04fbd40463b9707b20f85466d17
+index 0000000000000000000000000000000000000000..0fe10969d3760aa18d2fee0d64e29603adb0a9ab
 --- /dev/null
 +++ b/lib/onboarding/__tests__/firstWeek.test.ts
-@@ -0,0 +1,125 @@
+@@ -0,0 +1,135 @@
 +// The seven days shown at the end of the first steps (2.1): the ones the reader is given, with the Liturgy on its Sunday.
 +
 +import fs from "node:fs";
@@ -2587,6 +2638,16 @@ index 0000000000000000000000000000000000000000..955453543ef6e04fbd40463b9707b20f
 +    for (const step of Object.values(WEEK_STEPS)) seen.add(firstDayPicture(step.key, null).src);
 +    expect(seen.size).toBeGreaterThan(5);
 +    for (const src of seen) expect(fs.existsSync(`public${src}`), src).toBe(true);
++  });
++
++  it("never sets one saint's name beside another's face", () => {
++    for (const step of Object.values(WEEK_STEPS)) {
++      if (!step.href.startsWith("/saints/")) continue;
++      for (const first of INTENTS) {
++        const { src } = firstDayPicture(step.key, first);
++        expect(src, step.key).toMatch(new RegExp(`${step.href.slice("/saints/".length)}|/history/media/(pentecost|council-of-chalcedon)`));
++      }
++    }
 +  });
 +
 +  it("is asked of the website in the apps, which carry no cover of their own for it", () => {
@@ -3046,10 +3107,10 @@ index 3f2fea2e3f1a2b3ff304f852a81561d5ca8d7864..012ab6b3b26b639b80e21225e2581f2c
  
 diff --git a/lib/onboarding/firstPictures.ts b/lib/onboarding/firstPictures.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..d01c0baf385025b80df3ac2966ec89d8b242d7b3
+index 0000000000000000000000000000000000000000..90b2110e0b0c3dd737eed639f347394e8fed6822
 --- /dev/null
 +++ b/lib/onboarding/firstPictures.ts
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,32 @@
 +// The picture behind a new reader's first week (2.1's first steps; his note 26): the one their first day is about, so the
 +// week opens on what they asked for. Each is a picture the app has and shows by that name already; where a step has no
 +// entry the answer they picked first gives the picture of its own card (./pictures.ts).
@@ -3057,8 +3118,10 @@ index 0000000000000000000000000000000000000000..d01c0baf385025b80df3ac2966ec89d8
 +// A cover, or a picture of Church history: the apps ask the website for those, so on a first open with no signal the
 +// week stands on the page's own ground, and its words are the same.
 +//
-+// St Ignatius has none here: his icon is on the heritage list (lib/marketing/heritagePictures.ts), which keeps it from any
-+// place where Purify is shown to win people over, and a first open is close to one.
++// A saint's day never stands beside another saint's face: St Leo has the council his letter was read at (his own portrait
++// here is a Western one), and St Ignatius the apostles he learned from. His own icon is on the heritage list
++// (lib/marketing/heritagePictures.ts), which keeps it from any place where Purify is shown to win people over, and a first
++// open is close to one.
 +
 +import type { Intent } from "./space";
 +import { ANSWER_PICTURES, type AnswerPicture } from "./pictures";
@@ -3071,6 +3134,8 @@ index 0000000000000000000000000000000000000000..d01c0baf385025b80df3ac2966ec89d8
 +  prayFathers: { src: "/covers/saints/basil-the-great.v1.jpg", focus: "50% 8%" },
 +  nicaea: { src: "/history/media/first-council-of-nicaea.v1.jpg", focus: "50% 20%" },
 +  pentecost: { src: "/history/media/pentecost.v1.jpg", focus: "50% 20%" },
++  leo: { src: "/history/media/council-of-chalcedon.v1.jpg", focus: "50% 12%" },
++  ignatius: { src: "/history/media/pentecost.v1.jpg", focus: "50% 20%" },
 +  maryOfEgypt: { src: "/covers/authors/mary-of-egypt.v1.jpg", focus: "50% 8%" },
 +  jesusPrayer: { src: "/covers/authors/gregory-palamas.v1.jpg", focus: "50% 8%" },
 +};

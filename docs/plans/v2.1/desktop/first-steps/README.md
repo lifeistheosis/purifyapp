@@ -64,7 +64,10 @@ Every count from these steps says version 7, the old welcome's say 6, and they a
 - **The old account screen's line about the catechism is left out**, so that the screen asks one thing.
 - Making an account by email no longer loads the page again on the front page: it showed itself for a moment between two questions.
 - Changing "First focus" in Settings in the middle of the first week does not rearrange a week already planned.
-- The glow is gone from the welcome's own pills, cards and cross too, since both share them. The horizon's light behind "Where are you coming from?" is the intro's own, and stays.
+- The glow is gone from the welcome's own pills, cards and cross too, since both share them. The horizon's light behind "Where are you coming from?" is the intro's own, and stays until he says: `horizon-light.jpg` has it with the light, as built, and without.
+- **On a computer "Continue" stands clear of the horizon**, by 42 px on the lowest window tried (1440 by 600) and more on every other, from 768 to 1920 wide; on a low window the line is lower.
+- **A saint's day never stands beside another saint's face.** St. Leo's has the council where his letter was read, and St. Ignatius's has Pentecost.
+- **Someone with no parish who begins on a Saturday** has the Liturgy the next day and "Find a parish" the day after. So the first card of the guide to the Liturgy, which that Sunday opens, offers "Find a parish" to anyone who has named no Church.
 
 ## Checked, on December 27, on the built website
 
@@ -121,6 +124,7 @@ Every count from these steps says version 7, the old welcome's say 6, and they a
 - `components/onboarding/RoadCards.tsx`
 - `components/onboarding/WhereFrom.tsx`
 - `components/settings/ChurchRow.tsx`
+- `components/start/liturgy/GuideSteps.tsx`
 - `docs/plans/reader-map.json`
 - `lib/admin/__tests__/onboardingSummary.test.ts`
 - `lib/admin/onboardingSummary.ts`
