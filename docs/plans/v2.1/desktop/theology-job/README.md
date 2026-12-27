@@ -12,7 +12,7 @@ Edgar said yes to both drawings on December 27, 2026, 12:34 UTC (note 75's folde
 | `theology-built.jpg`, `job-built.jpg` | Both pages on the website's own build, at 1440 and 390 |
 | `differs.jpg` | What differs from the drawing, seen |
 
-Laid again on December 27, 15:02 UTC, with the two mends below: all three clean, tree `dd125f22`; round 3 over them clean too, tree `eae32313`, no `--recut` needed. Before the mends the tree was `c3ba0520`, and the two pages were checked on `43fd1784`, the same without St. George.
+Laid again on December 27, 15:06 UTC, with the two mends below and round 2's last patch: all three clean, tree `7ff319c8`; round 3 over them clean too, tree `d8bce91d`, no `--recut` needed. The mends were tried on `dd125f22`, the same without that last patch. Before the mends the tree was `c3ba0520`, and the two pages were checked on `43fd1784`, the same without St. George.
 
 ## What differs from the drawing, and why
 
