@@ -1,11 +1,13 @@
 # Today's first screen, look A, "The hour"
 
-**State, December 27, 2026: read and planned, not built. It waits for January 1, 08:00 UTC,** when the week begins again. Edgar's pick stands: "A, the hour" (07:24 UTC). There is no patch yet, since no code was written. The drawing: `../../suggestions/notes/21-looks/`.
+**State, December 27, 2026: being built, on Edgar's go-ahead typed in the builder's chat ("Go on building Today").** His pick stands: "A, the hour" (07:24 UTC). `today.unfinished.patch` is the work so far, over round 2: `git apply` it on the round's tree. It is not finished and not walked: nothing puts it anywhere yet. The drawing: `../../suggestions/notes/21-looks/`.
 
 ## Done
 
 - Round 2's tree was made from `round-2.json` (`14260a58b`) and read; every patch in it went on clean. In a fresh copy, first run `git fetch --deepen=600 origin ccr-07896cf2-bo0afd`: the clone is shallow and does not hold the round's base.
-- Everything the screen touches was read. Nothing was built, run or measured.
+- Everything the screen touches was read.
+- Written: the one clock (`lib/prayers/ruleForHour.ts`, `useHour.ts`), what the screen says (`lib/today/firstScreen.ts`), the script before the first paint (`lib/today/firstPaint.ts`), the screen (`components/today/FirstScreen.tsx`, `first-screen.css`), the website's page and the apps' Today, the bars, "The Church today" without what the screen has said (`said`), and the pictures at their own size (`pictures.mjs` here).
+- Taken out, last standing at round 2 (`b39cb159` in its own tree; the same files in the store builds' commits): the dark box with the stars (`GreetingHeader.tsx`, `TodayGreeting.tsx`), the Nativity star's card (`NativityFastCard.tsx`, `NativityStarCard.tsx`, `lib/reading/nativityStar.ts`), the new reader's psalm (`lib/today/hourVerse.server.ts`), the computer's band (`TodayHourRule.tsx`, `wide`).
 
 ## Found
 
@@ -29,4 +31,4 @@
 
 ## Next step
 
-Make the tree again with `node scripts/overseer/round.mjs docs/plans/v2.1/desktop/round-2.json --at ../today-round` (`round.json` here is empty until the patch is in it), lay `held.patch` on it for its look A alone, and begin with the clock and its test. How it lies beside the front page's patch and Orthodox History's is not looked at yet.
+The script held against the screen's own words over many days and hours, then the walks, the weights before and after, the build and the export. How it lies beside the front page's patch and Orthodox History's is not looked at yet.
