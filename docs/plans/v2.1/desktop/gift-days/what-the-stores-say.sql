@@ -1,6 +1,7 @@
 -- Do the stores' words look as the rule needs them? One select: it reads, changes nothing, and names nobody.
 -- For Edgar alone, before the mend is built. What it answers is never written into a file, a commit or a log.
 -- The rule stands on this: every word carries the period it speaks of, its start and its end.
+-- The last row is a question of its own (F-60): members who pay for Pro and do not have it. It should say 0.
 with word as (
   select e.user_id, e.store, e.type, e.reason, e.product_id, e.event_at, e.created_at, e.purchased_at as paid_from, e.expires_at as paid_to,
          lower(coalesce(e.product_id, '')) ~ '(^|[^a-z])pro([^a-z]|$)' as pro, lower(coalesce(e.product_id, '')) ~ '(^|[^a-z])plus([^a-z]|$)' as plus
@@ -33,5 +34,12 @@ with word as (
                               and b.paid_from between w.paid_from - interval '1 hour' and w.paid_from + interval '1 hour') then 'a period told before' else 'a period not told before' end
     from word w where w.type in ('CANCELLATION', 'EXPIRATION', 'BILLING_ISSUE') and w.user_id is not null
   union all select 9, 'a word comes', store, case when created_at < event_at + interval '5 minutes' then 'within 5 minutes' when created_at < event_at + interval '2 hours' then 'within 2 hours' else 'later' end from word
+), pro as (
+  select distinct on (user_id) user_id, paid_to from word where pro and not plus and user_id is not null order by user_id, event_at desc, created_at desc
+), missing as (
+  select count(*) as times from pro p left join public.entitlements t using (user_id) where p.paid_to > now() and (t.pro_until is null or t.pro_until < now())
 )
-select asked, store, answer, count(*) as times from said group by n, asked, store, answer order by n, store, times desc;
+select asked, store, answer, times from (
+  select n, asked, store, answer, count(*) as times from said group by n, asked, store, answer
+  union all select 10, 'a paid Pro that the row does not hold', 'all', 'members', times from missing
+) a order by n, store, times desc;

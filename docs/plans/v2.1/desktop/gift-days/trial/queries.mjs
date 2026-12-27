@@ -41,6 +41,8 @@ for (const [what, want, lives] of cases) { const p = await person(); await lives
 
 console.log("\nwhat-the-stores-say.sql\n");
 await sql("delete from public.plus_events");
+const LAST = "a paid Pro that the row does not hold", noPro = (list) => (list.at(-1)?.asked === LAST && list.filter((r) => r.asked === LAST).length === 1 ? Number(list.at(-1).times) : NaN);
+{ const none = await rows(read("what-the-stores-say.sql")); check(none.length === 1 && noPro(none) === 0, "with no word kept, one row alone, and it says 0"); }
 const kept = (p, type, shop, at, from, to, { reason = null, product = "purify_plus:monthly", late = "2 seconds" } = {}) => { const day = (d) => (d === null ? "null" : `now() + interval '${d} days'`); return sql(`insert into public.plus_events (event_id, user_id, type, store, reason, environment, product_id, event_at, created_at, purchased_at, expires_at) values ('${randomUUID()}', '${p.id}', '${type}', '${shop}', ${reason ? `'${reason}'` : "null"}, 'PRODUCTION', '${product}', ${day(at)}, ${day(at)} + interval '${late}', ${day(from)}, ${day(to)})`); };
 { const p = await person(), q = await person(), r = await person(), refund = { reason: "CUSTOMER_SUPPORT" }, pro = { product: "net.purifyapp.purify.pro.yearly" }, unnamed = { product: "prod_example" };
   await kept(p, "INITIAL_PURCHASE", "PLAY_STORE", -100, -100, -70); await kept(p, "RENEWAL", "PLAY_STORE", -70, -70, -40, { late: "3 hours" }); await kept(p, "BILLING_ISSUE", "PLAY_STORE", -40, -70, -40);
@@ -53,6 +55,15 @@ for (const [asked, shop, said, times] of [
   ["a refund names", "PLAY_STORE", "the moment of the refund", 1], ["a refund names", "APP_STORE", "the end of the period", 1], ["a failed card names", "PLAY_STORE", "the end of the period", 1], ["an expiry names", "PLAY_STORE", "its own moment", 1],
   ["a word that lacks its start or its end", "RC_BILLING", "SUBSCRIPTION_PAUSED, no start", 1], ["the plan by the product's name", "RC_BILLING", "prod_example: does not say", 4], ["the plan by the product's name", "APP_STORE", "net.purifyapp.purify.pro.yearly: Pro", 2], ["a word of the end names", "PLAY_STORE", "a period told before", 3], ["a word of the end names", "RC_BILLING", "a period not told before", 1], ["a word comes", "PLAY_STORE", "later", 1],
 ]) check(answer.some((r) => r.asked === asked && r.store === shop && r.answer === said && Number(r.times) === times), `${asked}, ${shop}: ${said}`);
+
+// Who pays for Pro: the member above whose row holds nothing, one whose row says Plus alone, one whose row says a Pro that is over. Not the five after them.
+{ const pro = { product: "purify_pro:yearly" }, row = (p, plus, to) => sql(`insert into public.entitlements (user_id, plus_until, plus_source, pro_until) values ('${p.id}', now() + interval '${plus} days', 'apple', ${to === null ? "null" : `now() + interval '${to} days'`}) on conflict (user_id) do update set plus_until = excluded.plus_until, pro_until = excluded.pro_until`);
+  for (const [plus, to, ...words] of [
+    [12, null, ["PRODUCT_CHANGE", -1, -18, 12, {}], ["RENEWAL", -1, -1, 364, pro]], [12, -30, ["RENEWAL", -30, -30, 335, pro]],
+    [364, 364, ["RENEWAL", -1, -1, 364, pro]], [12, null, ["RENEWAL", -60, -60, 305, pro], ["EXPIRATION", -3, -60, -3, pro]], [12, null, ["RENEWAL", -18, -18, 12, { product: "prod_example" }]], [12, null, ["RENEWAL", -18, -18, 12, {}]],
+  ]) { const p = await person(); await row(p, plus, to); for (const [type, at, from, end, more] of words) await kept(p, type, "APP_STORE", at, from, end, more); }
+  const test = await person(); await sql(`insert into public.plus_events (event_id, user_id, type, store, environment, product_id, event_at, purchased_at, expires_at) values ('${randomUUID()}', '${test.id}', 'INITIAL_PURCHASE', 'APP_STORE', 'SANDBOX', 'purify_pro', now(), now(), now() + interval '30 days')`); }
+{ const said = noPro(await rows(read("what-the-stores-say.sql"))); check(noPro(answer) === 1 && said === 3, `${LAST}: the three who pay for it, and nobody else (it says ${said})`); }
 
 const all = () => sql("select md5(string_agg(x::text, '')) from (select * from public.entitlements order by user_id) x"); const was = await all(); await rows(read("who-lost-one.sql")); await rows(read("what-the-stores-say.sql")); check(was === (await all()), "neither query changes a row");
 end();

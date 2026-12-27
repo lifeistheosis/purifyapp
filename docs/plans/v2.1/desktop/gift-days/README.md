@@ -1,6 +1,6 @@
 # A gift's days are never lost to the store
 
-**State: a plan, December 27, 2026, 04:21 UTC. Nothing is built, and nothing in production was touched or read. It waits for Edgar's typed yes.** Finding F-53.
+**State: a plan, December 27, 2026, 04:21 UTC. Nothing is built, and nothing in production was touched or read.** The Overseer reports Edgar's yes to building it, tapped on his page at 04:22 UTC; its builder asks him for it in their own chat as well. Finding F-53.
 
 - **Today, live:** somebody who pays opens a gift and has all its days, until their store writes to us again: a renewal, the renewal turned off, one failed card. Then the whole gift is gone, and nobody is told. It takes gifts that were paid for too, the year sold at purifyapp.net/give among them. Whoever opens a gift first and then buys, or starts a trial, loses the rest of it the same way.
 - **Recommended:** the rule below, without SQL. In 60,000 made-up lives it kept every gift to the day; today's code did in 18 of 100 (`trial/README.md`).
@@ -37,7 +37,7 @@ No date is added to or cut. The day is worked out anew each time from what is al
 
 - **Their plan's page:** "Renews on" names the day the store really charges; today, after a gift, the apps name a later one. Once they turn it off, the website says "Until" and the gift's last day. The apps 1.9 and 2.0 say "Renews on" over any gift, as they do now. Nothing they read changes.
 - **The emails** need no new word. "Nothing has been lost", after a failed card, becomes true of the gift too; "ends in three days" and "has ended" come at the gift's end. One who pays still gets no gift's email, since it says that nothing is charged.
-- **They may wonder:** a payer opens a gift and their day does not move. The website's box says why; the box in those two apps can not. The same words could stand on the plan's page. That is not in this mend unless he wants it.
+- **They may wonder:** a payer opens a gift and their day does not move. The website's box says why; the box in those two apps can not. The same words could stand on the plan's page, one quiet line where a gift waits. The Overseer would have it: drawn with part 2, for him to see.
 
 ## The files, in two parts, over the mend of F-58
 
@@ -52,8 +52,23 @@ The mend of F-60 (a word about Plus never writes the day of Pro) touches the sam
 
 - **A product whose name says neither Plus nor Pro.** A kept word has no other field for it. There today's code writes, and the log says so. **`what-the-stores-say.sql` answers this before anything is built,** and whether renewals, refunds and failed cards name the days that RevenueCat's papers say.
 - **A word that never comes,** though RevenueCat tries again. With one lost for ever in every life, 96 of 100 were still right to the day (today's code: 16); the rest were off by some weeks, as many too long as too short.
-- **Taking a gift back by hand** then means deleting it from `gifts`; if only the row is cut, the look puts the days back.
+- **Taking a gift back by hand** then means deleting it from `gifts`; if only the row is cut, the look puts the days back. The admin says so where he does it (part 2).
 - **The credit toward Plus for life** is none once they turn their plan off with a gift waiting, since the row then says "gift". That belongs to F-59, his to decide.
+
+## What the first query may answer
+
+`what-the-stores-say.sql` goes to him before part 1 goes up. These answers would change the rule; any other changes nothing.
+
+| It says | Then |
+|---|---|
+| "every kind of word": one that `word()` in `trial/rule.mjs` does not name | It gets its line there. Without one, its days count and its meaning does not |
+| A word other than `TRANSFER` "lacks its start or its end" | Its period is found by the end alone |
+| "a renewal begins", in Google Play or on the website, "before the last period ended" | Two plans run side by side there: the older one keeps its days (F-61) |
+| "a refund names" "the end of the period", or "an expiry names" "a later day" | The time is over at the word's own moment, not at the day it names |
+| "the plan by the product's name": "does not say" | **The likeliest, for the website.** The mend needs those names in a list, or gifts are still lost for whoever has such a product |
+| "a word of the end names" "a period not told before", more than now and then | Its period is found by the end, not by the start |
+
+The last row is a question of its own: members who pay for Pro and do not have it (F-60). Above 0, each is somebody to put right by hand, at his word, once that mend is live. It counts only a product whose name says Pro, so read it beside the row of names.
 
 ## Who has lost one already
 
