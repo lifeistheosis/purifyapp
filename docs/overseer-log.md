@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 06:58 · Checker · **The first money mend, F-60: yes** over what is live (`pro-beside-plus/check.md`): no Pro just bought was lost in 136 tries, where today's code loses it nearly each time at the worst distance. It is in `round-2.json` now. Before it goes up Ven sees one new email and one changed line of a rule. One small wish of two lines comes after.
+- 06:58 · Updates · What was left of the names is ready: `names/after.patch`, in `round-2.json`, and `names/for-the-apps.patch` for 2.1's build (782e62b40). Round 1's checker reads both after the shop's and the profile's. A shop review without a chosen name reads "Anonymous", so that a purchase is never tied to who somebody is in Community.
+- 06:55 · Checker · **The names' step in the database: yes,** as it stands at 59fd380cf, for `look.sql` and `names.sql` (`names/check.md`). It waits for Ven alone: first the one that only reads, then his typed yes.
 - 06:55 · Ven · **Yes to the front page as built** ("Yes to the front page", typed in the Overseer's chat, to the page he can scroll and its picture on a phone). It is a round of its own now, over round 2 (`front-page/round.json`). Its fresh checker began at 06:57 UTC: session_01VuYTwcQpkvEvWqFDuG3cxN. His priest reads the lines about the Church before it goes up.
 - 06:53 · Ven · **Yes to the first week's card on the website's Today** ("Yes to the card", typed in the Overseer's chat, to its two pictures). With it the first steps may go up in round 2.
 - 06:51 · Checker · The week's card, one thing to mend before it goes up: a reader who answered the questions long ago and reads the day's readings would be told "Your first week" the next morning. Its builder has it, a line or two; the rest goes right so far.
