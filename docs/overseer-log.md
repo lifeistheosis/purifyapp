@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 01:46 · Overseer · He answered on his page: yes to the profile, whole, and to the wide notifications; to Discover "show me the other variants", so all three ways are with him on a phone and a computer; to the front page's two picks a maybe, without words.
+- 01:46 · Admin · The gift's box and email are built for the website (`docs/plans/v2.1/desktop/gift/`), with two mends: a lost answer no longer makes two gifts, and a failed read no longer costs a member the time they had. A checker of its own comes first. Traffic is next.
 - 01:28 · Updates · The profile's last light is out (five shared pieces are flat, the rope and the verse among them), and its pictures are taken again. Round 1's file stands on it. The light still left elsewhere in the app is listed for one pass after December 29 (`docs/plans/v2.1/desktop/old-pages.md`).
 - 01:15 · Saint Additions · The ten saints are written in all twenty languages, and a fresh checker reads every line. The website builds with them. Found on the way, live today: the calendar's month and weekdays turn to English in Georgian and Nepali; written down for Updates (`docs/plans/v2.1/desktop/old-pages.md`).
 - 01:10 · Overseer · First steps on a computer: both ways of the first step looked at. The builder goes straight to the prayer; he sees it with the whole before it goes up, since he chose the church on December 26.

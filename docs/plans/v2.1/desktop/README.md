@@ -69,7 +69,7 @@ The pages nobody has redone yet, ranked, with the faults found on the way: `old-
 | First steps (26) | session_01VuYTwbShMM1jFWxXjianh3, Updates | started December 27, 00:39 UTC: `first-steps/`. On the website the tap on "Open Purify" goes straight to the prayer, since the church would only repeat the page just left; he chose the church on December 26, so he is shown this with the whole of it, and one line (`FIRST_STEPS_CHURCH`) turns it back. The apps keep the church |
 | A chapter's own end | session_01VuYTwbyprkPrptCjPwMsuB, Commentaries | started December 27, 00:39 UTC: `chapter-end/` |
 | Ten saints and the share button (16) | session_01VuYTwdzPto6VKh34BoiptX, Saint Additions | started December 27, 00:39 UTC: the languages first, then `ten-saints/` |
-| The gift's box and email (6), then Traffic | session_01VuYTwdjzxUSLd4AhtedL78, Admin | started December 27, 00:39 UTC: `gift/`, then `traffic/` |
+| The gift's box and email (6), then Traffic | session_01VuYTwdjzxUSLd4AhtedL78, Admin | the gift is **built** (December 27, 01:45 UTC): `gift/`, one patch, with two mends of its builder's. It goes on over round 1 without a clash (`round-2.json`). A checker of its own reads it first, since it touches Plus. Traffic: `traffic/`, at work |
 | The front page (64) | session_01VuYTwdPq1Hx5Rh66DXTVzg, Suggestions | its new first look, four Apostles, with him since December 27, 00:35 UTC. Built after his pick |
 
 **Drawn beside them, for his yes:** Orthodox History with the lines of twelve Churches (session_01VuYTwbeaDovVwDNf4QbggE; `../suggestions/notes/72-orthodox-history/`), whose names Theology gathers beside it (session_01VuYTwazuZ9vCxwhT68ULc4), then Theology on a computer and the Walkthroughs with Job (`../suggestions/notes/75-theology-computer/`).
