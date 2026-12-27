@@ -1,4 +1,6 @@
-# The cut title on Bible and Prayers: held for his yes
+# The cut title on Bible and Prayers: his yes
+
+**Edgar:** "Yes to both changes", typed in the Overseer's chat on December 27, 2026, 12:26 UTC, with a before and after in front of him. It goes into 2.1 on the named commit, and onto the website with round 2.
 
 `before.jpg` and `after.jpg`: Prayers in English and Greek, 360 wide, normal letters, a reader with a streak and without Plus. From the app's own export; `../still.mjs` draws them. `checkMock` passes on the bar in both languages.
 
