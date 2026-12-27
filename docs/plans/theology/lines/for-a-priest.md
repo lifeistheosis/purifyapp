@@ -80,8 +80,8 @@ We recommend: **yes, without it.**
 We recommend: **leave the day empty.**
 ☐ Leave it empty ☐ His day is: ____
 
-**18. Kyrillos III Loukaris (1601 to 1620).** The Synod of Alexandria glorified him in 2009 as a hieromartyr, with the day June 27. A "Confession" under his name was condemned by Councils of the 17th century; the one at Jerusalem in 1672 held that he was apparently not its author, and also said that he cannot be honored as a martyr. He was later Patriarch of Constantinople, whose own list does not call him a saint. Do we show him as "St." in both lines?
-We recommend: **yes.** A Church's own Synod has glorified him.
+**18. Kyrillos III Loukaris (1601 to 1620).** The Synod of Alexandria glorified him in 2009 as a hieromartyr, with the day June 27. A "Confession" under his name was condemned by Councils of the 17th century; the one at Jerusalem in 1672 held that he was apparently not its author, and also said that he cannot be honored as a martyr. He was later Patriarch of Constantinople as Cyril I, and its Synod, too, glorified him, on January 11, 2022. Do we show him as "St." in both lines?
+We recommend: **yes.** The Synods of both his Churches have glorified him.
 ☐ Yes ☐ In Alexandria's alone ☐ No: ____
 
 ## Rome
@@ -110,29 +110,49 @@ We recommend: **yes, without it.** His page in the app should then say the same.
 We recommend: **yes.** The line is the Church's own list.
 ☐ Yes ☐ No: ____
 
+## Constantinople
+
+The app has this line already. It is the Patriarchate's own list, which marks 62 of its bishops as saints. The list stands on its site for the Council of 2016, and some whom it does not mark are honored as saints.
+
+**25. Jeremias I (1522 to 1545) and Cyril VI (1813 to 1818).** The Patriarchate's own Synod glorified Cyril, who was hanged in 1821, on January 11, 2022, and Jeremias on January 10, 2023. Do we show them as saints, Jeremias on January 13, and Cyril on April 18, the day he died?
+We recommend: **yes.** The list is older than both acts.
+☐ Yes ☐ No: ____
+
+**26. Gregory V (1797 to 1798, 1806 to 1808, 1818 to 1821).** He was hanged on Pascha, April 10, 1821. The Church of Greece's calendar and the Russian one keep that day as his. The Patriarchate's list does not mark him. Do we show him as a saint, on April 10?
+We recommend: **yes.** Two Churches' calendars have him.
+☐ Yes ☐ No: ____
+
+**27. Parthenios III, Gabriel II and Athanasius III.** The Patriarchate's list marks none of the three. The Church of Greece's calendar has Parthenios (1656 to 1657) on March 24, and Gabriel (1657) on December 3 as a hieromartyr. The Russian calendar has Athanasius (1634 and 1652) on May 2, as the wonderworker of Lubny. Do we show the three as saints?
+We recommend: **yes.** The other Churches' lines follow the same rule.
+☐ Yes, all three ☐ Only these: ____ ☐ No
+
+**28. Five less sure.** Calendars have as Patriarchs of Constantinople Paul the New (August 30), John IX (July 18), Kallistos II (November 22), Maximos (November 17) and Gennadios II (August 25). It is not certain whether Paul IV (780 to 784) or Paul III is meant, nor which Maximos. An encyclopedia holds that November 22 belongs to an older Kallistos. John IX and Gennadios II stand in one Church's calendar alone. The Patriarchate's list prints the day beside Kallistos II and Maximos III, and no cross. Do we leave these five without "St."?
+We recommend: **yes, without it.**
+☐ Yes ☐ No: ____
+
 ## Cyprus
 
-**25. The years 1260 to 1572.** The Church's list has no Archbishop in these years. It says that the Pope abolished the seat in 1260, and that it was set up again in 1571. The same book names fourteen bishops of Solea who followed the last Archbishop, Germanos; St. Theophanes (May 17) is one of them. Do we leave these years empty, as the list does, and say why in one line?
+**29. The years 1260 to 1572.** The Church's list has no Archbishop in these years. It says that the Pope abolished the seat in 1260, and that it was set up again in 1571. The same book names fourteen bishops of Solea who followed the last Archbishop, Germanos; St. Theophanes (May 17) is one of them. Do we leave these years empty, as the list does, and say why in one line?
 We recommend: **yes.** The Church prints the fourteen apart, as bishops of Solea.
 ☐ Yes ☐ No: ____
 
-**26. Seven men out of an old chronicle.** Sergios, Theodore I, Theodore II, Alexios, Basil, Barnabas II and Isaiah. Archbishop Makarios III has them in his book of the saints of Cyprus (1968), from a chronicle of the 15th century, and says that the calendars of saints do not know them. Do we leave them without "St."?
+**30. Seven men out of an old chronicle.** Sergios, Theodore I, Theodore II, Alexios, Basil, Barnabas II and Isaiah. Archbishop Makarios III has them in his book of the saints of Cyprus (1968), from a chronicle of the 15th century, and says that the calendars of saints do not know them. Do we leave them without "St."?
 We recommend: **yes, without it,** until a calendar in use has them.
 ☐ Yes ☐ No: ____
 
-**27. Gelasios, Rheginos, John I, Constantine II and Eustathios.** The same book has these five as saints. An encyclopedia has them as saints too, and for four of them it names this book. No calendar we read gives them a day. Do we show them as saints with no day?
+**31. Gelasios, Rheginos, John I, Constantine II and Eustathios.** The same book has these five as saints. An encyclopedia has them as saints too, and for four of them it names this book. No calendar we read gives them a day. Do we show them as saints with no day?
 We recommend: **yes.** An Archbishop of their own Church counts them among its saints.
 ☐ Yes ☐ No: ____ ☐ Their days are: ____
 
-**28. Gregory, March 5.** The Church's calendar has on this day a Gregory, Archbishop of Constantia in Cyprus, and does not say when he lived. The list has two: one of the 6th century, and one of the 7th. Do we take him for the first?
+**32. Gregory, March 5.** The Church's calendar has on this day a Gregory, Archbishop of Constantia in Cyprus, and does not say when he lived. The list has two: one of the 6th century, and one of the 7th. Do we take him for the first?
 We recommend: **yes.** A Greek calendar puts him where the first one stands.
 ☐ Yes ☐ No: ____
 
-**29. Arkadios.** The list has two. Archbishop Makarios III's book and the encyclopedia have the second (627 to 641) as a saint, on August 29. The Church of Greece's own calendar has on that day an Arkadios, Bishop of Salamis in Cyprus. Another Greek calendar has on it an Arkadios, Bishop of Arsinoe in Cyprus, and keeps an Archbishop Arkadios on March 6, whom it takes for the first of the two. Do we show the second as the saint, on August 29?
+**33. Arkadios.** The list has two. Archbishop Makarios III's book and the encyclopedia have the second (627 to 641) as a saint, on August 29. The Church of Greece's own calendar has on that day an Arkadios, Bishop of Salamis in Cyprus. Another Greek calendar has on it an Arkadios, Bishop of Arsinoe in Cyprus, and keeps an Archbishop Arkadios on March 6, whom it takes for the first of the two. Do we show the second as the saint, on August 29?
 We recommend: **yes.** The encyclopedia says that Cyprus keeps him on that day.
 ☐ Yes ☐ No: ____
 
-**30. Kyprianos (1810 to 1821).** He was hanged on July 9, 1821. The Church calls him an ethnomartyr, a martyr of the nation, and in July 2026 it still had a memorial service for him. In 2020 one of its bishops wrote that the Synod would name him a saint, and we found no decision. Do we leave him without "St." until there is one?
+**34. Kyprianos (1810 to 1821).** He was hanged on July 9, 1821. The Church calls him an ethnomartyr, a martyr of the nation, and in July 2026 it still had a memorial service for him. In 2020 one of its bishops wrote that the Synod would name him a saint, and we found no decision. Do we leave him without "St." until there is one?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
@@ -142,100 +162,100 @@ One book could settle the seven men, the five and Arkadios at once: the eleventh
 
 The Church of Greece's own list begins in 1833. Before that the line follows an encyclopedia's list of the bishops of Athens, and for 1781 to 1820 the records of Constantinople.
 
-**31. Who stands first.** The Church's calendar calls St. Hierotheus (October 4) the first bishop of Athens, and says that St. Dionysius the Areopagite (October 3) came after him. The old historian Eusebius calls St. Dionysius the first, and does not name St. Hierotheus. Do we put St. Hierotheus first, and St. Dionysius after him?
+**35. Who stands first.** The Church's calendar calls St. Hierotheus (October 4) the first bishop of Athens, and says that St. Dionysius the Areopagite (October 3) came after him. The old historian Eusebius calls St. Dionysius the first, and does not name St. Hierotheus. Do we put St. Hierotheus first, and St. Dionysius after him?
 We recommend: **yes.** The Church's own calendar has it so.
 ☐ Yes ☐ No: ____
 
-**32. St. Quadratus, September 21.** The Church's calendar has him on this day as the Apostle and Apologist, and does not say that he was bishop of Athens. The Archdiocese of Athens, in its own history, counts the Apologist among its first bishops. An encyclopedia holds that the Apologist and the bishop were two men. Do we show the bishop Quadratus as this saint, on this day?
+**36. St. Quadratus, September 21.** The Church's calendar has him on this day as the Apostle and Apologist, and does not say that he was bishop of Athens. The Archdiocese of Athens, in its own history, counts the Apologist among its first bishops. An encyclopedia holds that the Apologist and the bishop were two men. Do we show the bishop Quadratus as this saint, on this day?
 We recommend: **yes.** The Archdiocese itself has him so.
 ☐ Yes ☐ No: ____
 
-**33. St. Anthimos the Confessor, Metropolitan until 1366.** The Metropolis of Chalkida, of the Church of Greece, has him among its saints, and keeps him with all the saints of Euboea on the Sunday of the Paralytic. The Church's calendar does not have him. A news agency writes that November 22 was set for him, and does not say who set it. Do we show him as a saint, with no day of his own?
+**37. St. Anthimos the Confessor, Metropolitan until 1366.** The Metropolis of Chalkida, of the Church of Greece, has him among its saints, and keeps him with all the saints of Euboea on the Sunday of the Paralytic. The Church's calendar does not have him. A news agency writes that November 22 was set for him, and does not say who set it. Do we show him as a saint, with no day of his own?
 We recommend: **yes.** A Metropolis of the Church keeps him, and a day needs a calendar behind it.
 ☐ Yes ☐ No: ____ ☐ His day is: ____
 
-**34. Klematios, 4th century.** The Archdiocese of Athens, in its own history, says that he left behind him the name of a holy man. No calendar we read has him. Do we leave him without "St."?
+**38. Klematios, 4th century.** The Archdiocese of Athens, in its own history, says that he left behind him the name of a holy man. No calendar we read has him. Do we leave him without "St."?
 We recommend: **yes, without it,** until a calendar in use has him.
 ☐ Yes ☐ No: ____
 
-**35. Antonios, Archbishop of Corfu, 1873.** The Synod elected him Metropolitan of Athens on July 28, 1873. The government did not accept it, and he resigned. The Church's own list does not have him. Do we leave him out?
+**39. Antonios, Archbishop of Corfu, 1873.** The Synod elected him Metropolitan of Athens on July 28, 1873. The government did not accept it, and he resigned. The Church's own list does not have him. Do we leave him out?
 We recommend: **yes, leave him out.** The line follows the Church's own list.
 ☐ Yes ☐ No: ____
 
-**36. Chrysanthos and Damaskinos, 1938 to 1949.** The bishops elected Damaskinos in 1938. The election was held void, and Chrysanthos was chosen. In 1941 a synod held the first election good, and Damaskinos took the throne. The Church's own list has Chrysanthos from 1938 to 1941 and Damaskinos from 1941 to 1949, and says nothing more. Do we do the same?
+**40. Chrysanthos and Damaskinos, 1938 to 1949.** The bishops elected Damaskinos in 1938. The election was held void, and Chrysanthos was chosen. In 1941 a synod held the first election good, and Damaskinos took the throne. The Church's own list has Chrysanthos from 1938 to 1941 and Damaskinos from 1941 to 1949, and says nothing more. Do we do the same?
 We recommend: **yes.** So the Church prints it.
 ☐ Yes ☐ No: ____
 
 ## Georgia
 
-**37. The years 1811 to 1917.** In 1811 the office of Catholicos-Patriarch was abolished, and exarchs under the Holy Synod of Russia governed the Church of Georgia until 1917. The Church's own list names none of them. Do we do the same, and say in one line that exarchs governed then?
+**41. The years 1811 to 1917.** In 1811 the office of Catholicos-Patriarch was abolished, and exarchs under the Holy Synod of Russia governed the Church of Georgia until 1917. The Church's own list names none of them. Do we do the same, and say in one line that exarchs governed then?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
-**38. The catholicoi of western Georgia.** The same page lists 23 more under a heading of their own, from about 1100 to 1814. The last of them, Dositheus, is a saint (March 6). Do we leave them out of this line, and say so in one line?
+**42. The catholicoi of western Georgia.** The same page lists 23 more under a heading of their own, from about 1100 to 1814. The last of them, Dositheus, is a saint (March 6). Do we leave them out of this line, and say so in one line?
 We recommend: **yes.** The Church prints them apart.
 ☐ Yes ☐ No: ____
 
-**39. The St. John of March 3.** The Church's calendar has a St. John the Catholicos on March 3, with the year 1049. That is the last year of John V. The life printed under it is that of John IV (about 980 to 1001), and it says that the two are often taken for one another. Do we show John IV as the saint, and leave John V without "St."?
+**43. The St. John of March 3.** The Church's calendar has a St. John the Catholicos on March 3, with the year 1049. That is the last year of John V. The life printed under it is that of John IV (about 980 to 1001), and it says that the two are often taken for one another. Do we show John IV as the saint, and leave John V without "St."?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
-**40. Mobidan, in the late 430s.** The Church's list has him among its first bishops. Its old chronicle, the Life of Kartli, calls him a faithless man who kept the faith only outwardly, and says that Bishop Michael burned his books. May his name stay in the line, without "St."?
+**44. Mobidan, in the late 430s.** The Church's list has him among its first bishops. Its old chronicle, the Life of Kartli, calls him a faithless man who kept the faith only outwardly, and says that Bishop Michael burned his books. May his name stay in the line, without "St."?
 We recommend: **yes.** The Church's own list keeps him.
 ☐ Yes ☐ No: ____
 
-**41. Where the line begins.** The Church's list begins with St. John I, the bishop of St. Nino's time. On another page the Church says that its throne takes its beginning from the Apostles Andrew the First-called and Simon the Canaanite. Do we begin with St. John, and say the other in one line?
+**45. Where the line begins.** The Church's list begins with St. John I, the bishop of St. Nino's time. On another page the Church says that its throne takes its beginning from the Apostles Andrew the First-called and Simon the Canaanite. Do we begin with St. John, and say the other in one line?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
 ## Russia
 
-**42. The first Metropolitan.** The Russian Church's list begins with St. Michael (988 to 992), and honors him as its first Metropolitan. The encyclopedia says that his life as it is told has the nature of a legend, and one scholar begins the list with a Theophylact. Do we begin with St. Michael?
+**46. The first Metropolitan.** The Russian Church's list begins with St. Michael (988 to 992), and honors him as its first Metropolitan. The encyclopedia says that his life as it is told has the nature of a legend, and one scholar begins the list with a Theophylact. Do we begin with St. Michael?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
-**43. Three Metropolitans at once, 1380 to 1390.** The list has Cyprian, Pimen and Dionysius together, as Constantinople consecrated each in his turn. Do we keep the three?
+**47. Three Metropolitans at once, 1380 to 1390.** The list has Cyprian, Pimen and Dionysius together, as Constantinople consecrated each in his turn. Do we keep the three?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
-**44. Dionysius (1384 to 1385).** The list calls him holy, and the Russian calendar has him on June 26, as Archbishop of Suzdal. The Synod's list of October 22, 2026, of the heads of the Church who are glorified, does not name him. Do we show him as "St."?
+**48. Dionysius (1384 to 1385).** The list calls him holy, and the Russian calendar has him on June 26, as Archbishop of Suzdal. The Synod's list of October 22, 2026, of the heads of the Church who are glorified, does not name him. Do we show him as "St."?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
-**45. Nicholas (1093 to 1104).** The list calls him holy, and the service to All Saints of Russia names him. The Synod's list does not. Do we leave him without "St."?
+**49. Nicholas (1093 to 1104).** The list calls him holy, and the service to All Saints of Russia names him. The Synod's list does not. Do we leave him without "St."?
 We recommend: **yes, without it.**
 ☐ Yes ☐ No: ____
 
-**46. Isidore (1436 to 1441).** He signed the union of Florence, and was deposed in Moscow. The Church's list keeps him, and calls him the Metropolitan and cardinal. Do we keep him, without "St."?
+**50. Isidore (1436 to 1441).** He signed the union of Florence, and was deposed in Moscow. The Church's list keeps him, and calls him the Metropolitan and cardinal. Do we keep him, without "St."?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
-**47. Ignatius (1605 to 1606).** The False Dmitry made him Patriarch, and he lost the rank. The Church counts its Patriarchs without him: Kirill is the sixteenth. Do we leave him out?
+**51. Ignatius (1605 to 1606).** The False Dmitry made him Patriarch, and he lost the rank. The Church counts its Patriarchs without him: Kirill is the sixteenth. Do we leave him out?
 We recommend: **yes, leave him out.**
 ☐ Yes ☐ No: ____
 
-**48. The years 1700 to 1917.** There was no Patriarch. A locum tenens kept the see until 1721, and then the Holy Synod governed the Church. Do we name nobody for these years, and say why in one line?
+**52. The years 1700 to 1917.** There was no Patriarch. A locum tenens kept the see until 1721, and then the Holy Synod governed the Church. Do we name nobody for these years, and say why in one line?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
-**49. The years 1925 to 1943.** St. Peter (Polyansky), hieromartyr, was the locum tenens of the see, and was never Patriarch. Do we name him in the one line that explains these years, with his day, September 27, and not as a row of his own?
+**53. The years 1925 to 1943.** St. Peter (Polyansky), hieromartyr, was the locum tenens of the see, and was never Patriarch. Do we name him in the one line that explains these years, with his day, September 27, and not as a row of his own?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
 ## Serbia
 
-**50. Jovan, Marko and Pavle of Smederevo, between 1463 and 1557.** The Church's printed list counts these three among its Patriarchs, and gives them their own titles: an archbishop and two metropolitans. The third was condemned by Councils at Ohrid in 1532 and 1541. A Bishop's book of all the Serbian hierarchs, and an encyclopedia, have three others as Patriarchs instead: Danilo IV (1406), Theophanes (1446) and Nikanor (1550 to 1557), and say that little is known of them. Do we keep the Church's printed list?
+**54. Jovan, Marko and Pavle of Smederevo, between 1463 and 1557.** The Church's printed list counts these three among its Patriarchs, and gives them their own titles: an archbishop and two metropolitans. The third was condemned by Councils at Ohrid in 1532 and 1541. A Bishop's book of all the Serbian hierarchs, and an encyclopedia, have three others as Patriarchs instead: Danilo IV (1406), Theophanes (1446) and Nikanor (1550 to 1557), and say that little is known of them. Do we keep the Church's printed list?
 We recommend: **yes.** By either count the Patriarch of today is the forty-sixth.
 ☐ Yes ☐ No: ____
 
-**51. The years 1766 to 1920.** The Patriarchate was abolished, and the Serbian Church lived in several parts, each with its own head: the Metropolitans in Serbia and in Montenegro, and at Karlovci six who were called Serbian Patriarch (1848 to 1913). The Church's printed list names none of them in this line. Do we do the same, and say why in one line?
+**55. The years 1766 to 1920.** The Patriarchate was abolished, and the Serbian Church lived in several parts, each with its own head: the Metropolitans in Serbia and in Montenegro, and at Karlovci six who were called Serbian Patriarch (1848 to 1913). The Church's printed list names none of them in this line. Do we do the same, and say why in one line?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
-**52. Joanikije I (1272 to 1276).** The encyclopedia's list marks him as a saint. Its own article says that no source calls him one, and the Serbian lists of saints do not have him. Do we leave him without "St."?
+**56. Joanikije I (1272 to 1276).** The encyclopedia's list marks him as a saint. Its own article says that no source calls him one, and the Serbian lists of saints do not have him. Do we leave him without "St."?
 We recommend: **yes, without it.**
 ☐ Yes ☐ No: ____
 
-**53. The day of St. Nikodim (1317 to 1324).** The printed list of the Serbian saints and the Russian calendar have May 11. The calendar of the Archdiocese of Belgrade's radio has May 12. Do we show May 11?
+**57. The day of St. Nikodim (1317 to 1324).** The printed list of the Serbian saints and the Russian calendar have May 11. The calendar of the Archdiocese of Belgrade's radio has May 12. Do we show May 11?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____

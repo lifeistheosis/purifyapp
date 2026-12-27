@@ -767,6 +767,30 @@ As Constantinople's file, newest first, with these differences: one row for each
 
 Done, and not gathered again: `data/history/succession/constantinople.json`, `lib/history/succession.ts` and `../../v2.0/apostolic-succession.md`.
 
+**Honored as saints, and not marked in its file.** The file is the Patriarchate's own list, and nothing in it was changed. The list stands on its site for the Council of 2016, with the marks of its copy of 2014, so it is older than the last acts of its Synod. Calendars in use have others whom it does not mark. All of them are asked in `for-a-priest.md`. Read on December 27, 2026.
+
+| Name | His years in the file | His day | Who honors him |
+|---|---|---|---|
+| Jeremias I | 1522-1545 | January 13 | Constantinople's own Synod, by its act of [January 10, 2023](https://orthochristian.com/150439.html) |
+| Cyril I Loukaris | six terms, 1612-1638 | June 27 | Constantinople's own Synod, by its act of [January 11, 2022](https://www.orthodoxianewsagency.gr/pdf.php?id=552190), and Alexandria's (2009), which set the day |
+| Cyril VI | 1813-1818 | April 18 | The same act of January 11, 2022. It was the day he was hanged, in 1821; Adrianople [kept him first](https://www.orthodoxianewsagency.gr/pdf.php?id=614162) on April 30, 2022. The [Orthodox Encyclopedia](https://www.pravenc.ru/text/1840373.html) says that the Synod of the Church of Greece had glorified him in 1993 |
+| Gregory V | 1797-1798, 1806-1808, 1818-1821 | April 10 | The [Church of Greece's calendar](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/aprilios) and the [Russian](https://days.pravoslavie.ru/Days/20260410.html) |
+| Parthenius III | 1656-1657 | March 24 | The [Church of Greece's calendar](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/martios); the [Orthodox Encyclopedia](https://www.pravenc.ru/text/2579101.html) calls him a hieromartyr |
+| Gabriel II | 1657 | December 3 | The [Church of Greece's calendar](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/dekembrios), as a hieromartyr of 1659 |
+| Athanasius III | 1634, 1652 | May 2 | The [Russian calendar](https://days.pravoslavie.ru/Days/20260502.html), as the wonderworker of Lubny |
+
+**Less sure, and best left as they are:**
+
+| Name | The day | What stands for it, and what against |
+|---|---|---|
+| Paul IV, 780-784 | August 30 | The [Church of Greece's calendar](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/augoustos) and the [Russian](https://days.pravoslavie.ru/Days/20260830.html) have Paul the New, of the year 784. [saint.gr](https://www.saint.gr/848/saint.aspx) says that some take him for Paul III, whom the Patriarchate's list marks, on September 2. The [Orthodox Encyclopedia](https://www.pravenc.ru/text/2578515.html) finds almost no sign that Paul IV was glorified |
+| John IX, 1111-1134 | July 18 | The [Church of Greece's calendar](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/ioulios) alone. [saint.gr](https://www.saint.gr/2155/saint.aspx) has him with its asterisk: it could not confirm him |
+| Kallistos II, 1397 | November 22 | The Patriarchate's list prints the day, and no cross. The [Orthodox Encyclopedia](https://www.pravenc.ru/text/1320097.html) finds no honor before the 18th century, and holds that the day belongs to an older Kallistos |
+| Maximos III, 1476-1481 | November 17 | The Patriarchate's list prints the day, and no cross. The [Church of Greece's calendar](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/noembrios) has a Maximos, Patriarch. [saint.gr](https://www.saint.gr/3028/saint.aspx) says that it is not certain which Maximos he is, most likely the third |
+| Gennadios II, 1454-1464 | August 25 | The [Church of Greece's calendar](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/augoustos) alone |
+
+Meletios Pigas of Alexandria, who kept the see in 1597 and 1598, is a saint of Alexandria and stands in its line.
+
 ## Cyprus
 
 <!-- cyprus: written by check.mjs -->
