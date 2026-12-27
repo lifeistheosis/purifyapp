@@ -57,11 +57,16 @@ Each is a commit of its own. The new commit for the builds is named once, with e
 
 - **The tour's bar at the phone's larger letters** (`074feb3e`). Next ran off the screen, by 51 in German. Now whole in all 21
   languages at 320, 360 and 390 and letters up to half again. Walked by the gate's `herald` step, its fifth part.
-- **Begin on a new reader's first screen** (`a55e337e`). It stood under the home line on every phone and was gone in the
-  languages of long words (`first-screen-begin.jpg`: English before, then English, Russian and Greek after). Now 21 above
-  the bar on 11 screens in all 21 languages; the picture gives way first. Walked by the gate's `exportwalk-4`, section 86.
-  At the largest letters on the smallest phone (360 by 720) the screen still scrolls a little to reach it.
-- Both were seen on a development site in the app's own shape, and not yet on an export.
+- **Begin on a new reader's first screen** (`a55e337e`, then `34ef244e`). It stood under the home line on every phone and was gone
+  in the languages of long words (`first-screen-begin.jpg`: English before, then English, Russian and Greek after the first
+  of the two). Now 21 above the bar on 11 screens in all 21 languages; the church keeps its size while there is room. At the
+  largest letters on the smallest phone (360 by 720) the screen still scrolls a little to reach it.
+- **Continue under "Where are you coming from?"** (`34ef244e`), found by walking every step with a phone's bars: once an answer
+  was picked it came in under the home line, on 360 by 720 in English and Greek and on an iPhone 15 and less in Georgian.
+  Now whole in all 21 languages, for every answer, on eight phones; the one tight place left is Bulgarian on 360 by 720 with
+  a bar of three buttons, 15 above it. Before and after: `first-steps-continue.jpg`. The other steps were right.
+- The guard for both is section 86 of `scripts/export-walk.mjs`, in the gate's `exportwalk-4`. It says No on the old app.
+- All three were seen on a development site in the app's own shape, and not yet on an export.
 - **Found beside it and not mended: the same screen on a tablet** (`first-screen-ipad.jpg`). The apps carry the phone's
   picture alone, and a tablet draws it at the wide picture's measures: the church and the moon are more than twice too wide,
   held upright or on its side. On its side the title also lies over the church and "Purify" stands in the middle. It was
