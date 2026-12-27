@@ -51,7 +51,7 @@ On the 29th nothing of this goes up: that day is the apps' build, its gate and h
 
 - **New designs go up in the days before a launch.** Each round is checked whole, one goes up a day at most, and the way back is one command (`node scripts/release.mjs back`). A fault found after the push is mended or taken back the same hour.
 - **For some weeks the website looks newer than the apps:** the profile, the shop and Discover on a phone's browser will not match the app until its next version. That is how he wants it: the website gets each version first.
-- **The week's limit** must last until January 1. So the builders start two or three at a time, not all at once.
+- **The week's limit** must last until January 1. He was told that and wants everything at work: "just keep going" (December 27, 00:27 UTC). So all of round 2 but the front page is being built at once, and the last fifth of the week is kept for December 29.
 
 ## After the rounds
 
@@ -64,5 +64,10 @@ The pages nobody has redone yet, ranked, with the faults found on the way: `old-
 | Profile (31, with 54) | session_01VuYTwbPjzfiNZ9Dumn4is4, Updates | started December 26, 23:29 UTC. The place of the page's name is drawn and with him since 23:38 (`profile/name-before-after.jpg`) |
 | Shop's front page (4) | session_01VuYTwcBezUJUUesbf9SGnD, Shop | started December 26, 23:29 UTC |
 | Notifications (67), Discover (66) | the profile's builder, after it | with him since December 26, 23:14 and 23:01 UTC |
+| First steps (26) | session_01VuYTwbShMM1jFWxXjianh3, Updates | started December 27, 00:39 UTC: `first-steps/` |
+| A chapter's own end | session_01VuYTwbyprkPrptCjPwMsuB, Commentaries | started December 27, 00:39 UTC: `chapter-end/` |
+| Ten saints and the share button (16) | session_01VuYTwdzPto6VKh34BoiptX, Saint Additions | started December 27, 00:39 UTC: the languages first, then `ten-saints/` |
+| The gift's box and email (6), then Traffic | session_01VuYTwdjzxUSLd4AhtedL78, Admin | started December 27, 00:39 UTC: `gift/`, then `traffic/` |
+| The front page (64) | session_01VuYTwdPq1Hx5Rh66DXTVzg, Suggestions | its new first look, four Apostles, with him since December 27, 00:35 UTC. Built after his pick |
 
-**Drawn beside them, for his yes:** Orthodox History with the line to Christ (session_01VuYTwbeaDovVwDNf4QbggE; `../suggestions/notes/72-orthodox-history/`), then Theology on a computer and the Walkthroughs with Job (`../suggestions/notes/75-theology-computer/`).
+**Drawn beside them, for his yes:** Orthodox History with the lines of twelve Churches (session_01VuYTwbeaDovVwDNf4QbggE; `../suggestions/notes/72-orthodox-history/`), whose names Theology gathers beside it (session_01VuYTwazuZ9vCxwhT68ULc4), then Theology on a computer and the Walkthroughs with Job (`../suggestions/notes/75-theology-computer/`).

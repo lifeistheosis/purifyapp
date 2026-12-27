@@ -24,7 +24,7 @@ His word, 2026-12-05 about 22:10 UTC: "yes this next build include everything an
 - **Cyprus and Greece are new** in this list: Greece by his word, Cyprus on the Overseer's advice, and both in his yes. The smaller Churches were offered with it, and he took the twelve.
 - **By age, never by rank.** The Churches do not all keep one order among themselves, and the app takes no side: no page of the lines says who is in communion with whom. That is told in one place, History's own page on 2018.
 - **The design** is drawn anew (`../v2.1/suggestions/notes/72-orthodox-history/`): one page over the lines, "From Christ to today", and each Church's line under it. It takes the place of "The design" below.
-- **Who gathers the lists:** Theology, a Church at a time, in this folder until 2.1's build is named, each from the Church's own list where there is one, and from two named sources where there is none. It begins once he likes the design.
+- **Who gathers the lists:** Theology, since December 27, 00:39 UTC, at his "yes open all five and keep going" (00:36 UTC): session_01VuYTwazuZ9vCxwhT68ULc4, a Church at a time, in `docs/plans/theology/lines/` until 2.1's build is named. Each comes from the Church's own list where there is one, and from two named sources where there is none. The names are the same whatever the design, so they do not wait for it.
 
 ## What was decided on December 5
 

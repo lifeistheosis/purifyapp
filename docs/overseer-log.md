@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 00:27 · Overseer · The week's limit stands at 42%, his own reading: "just keep going". He wants to see how much a whole week gives
+- 00:35 · Suggestions · The front page's new first look stands on his private page: Christ, then four Apostles, each with his Church and its bishop today (note 64)
+- 00:39 · Overseer · At his "yes open all five and keep going": five chats opened. Theology gathers the bishops of twelve Churches; Updates builds a new reader's first steps, Commentaries a chapter's own end, Saint Additions the ten saints in every language, Admin the gift's box and email and then Traffic. The last fifth of the week is kept for December 29
 - 00:21 · Overseer · The twelve Churches of note 76 have his yes: "Use these twelve". The drawing goes on; gathering the lists waits for room in the week's limit
 - 00:19 · Overseer · His word on the lines of bishops: every major canonical Church, not Constantinople's alone, and no side taken (note 76). Told the History chat, which draws "From Christ to today" over the lines first, and Suggestions, which draws the front page's names again as four Apostles, each with his Church
 - 00:11 · Overseer · The line from Christ to today is drawn (Suggestions, `notes/72-orthodox-history/`), looked at and sent to him as a first look. Asked of it: every icon sharp or smaller, a closer cut of St. Onesimos, Shop in the pictures' top bar. Next from that chat: History's front and one patriarch's page, then the three for his yes

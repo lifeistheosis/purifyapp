@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. The page before it, whole: `docs/history/NOW-to-2026-12-25.md`. Updated 2026-12-26.
+One screen, rewritten when the state changes. The page before it, whole: `docs/history/NOW-to-2026-12-25.md`. Updated 2026-12-27.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027. How far it is, for him alone: `node scripts/owner-report.mjs`.
 
@@ -26,20 +26,20 @@ Each, with what stands: `docs/plans/his-notes.md`; his answers on the drawings: 
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit (31% on December 26, 07:57 UTC, his own reading) must last until January 1: each section finishes its job and rests, and the Overseer starts the next. **Until 2.1's final build is cut on December 29, only Updates, Theology, the words of 2.1's day and the app's words in every language put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
+Cards: `docs/roles/`. The week's limit: 42% on December 27, 00:27 UTC, his own reading. "Just keep going": every section with a job runs, and the last fifth is kept for the final build. **Until 2.1's final build is cut on December 29, only Updates, Theology, the words of 2.1's day and the app's words in every language put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
 
 What waits on him stands on his page; the last column is the rest.
 
 | Section | Now | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | Discover's boxes, the wide notifications, the front page's versions; the SQL of notes 8, 32 and 36 |
-| Updates | The website's new profile: session_01VuYTwbPjzfiNZ9Dumn4is4. December 29: a fresh chat for the final build (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
-| Saint Additions | Rests (`docs/handoffs/saints.md`). Next: the ten saints' languages | His list of saints |
-| Theology | Waiting for his two prayers and chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For the fasts of January, and to land the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
-| Commentaries | Rests (`docs/handoffs/commentaries.md`). Next: a chapter's end, for the website's second round | |
+| Updates | The website's new profile: session_01VuYTwbPjzfiNZ9Dumn4is4. A new reader's first steps: session_01VuYTwbShMM1jFWxXjianh3. December 29: a fresh chat for the final build (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
+| Saint Additions | The ten saints' languages: session_01VuYTwdzPto6VKh34BoiptX | His list of saints |
+| Theology | The bishops of twelve Churches: session_01VuYTwazuZ9vCxwhT68ULc4. Waiting for his two prayers and chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For January's fasts and the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
+| Commentaries | A chapter's own end: session_01VuYTwbyprkPrptCjPwMsuB | |
 | Shop | Its new front page: session_01VuYTwcBezUJUUesbf9SGnD | |
 | Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
-| Admin | Rests (`docs/handoffs/admin.md`). Next: the gift's box and email, then Traffic on a phone | |
+| Admin | The gift's box and email, then Traffic on a phone: session_01VuYTwdjzxUSLd4AhtedL78 | |
 | Suggestions | Orthodox History and the line to Christ: session_01VuYTwbeaDovVwDNf4QbggE. The front page (note 64) waits for his pick: session_01VuYTwdPq1Hx5Rh66DXTVzg. Next: Theology on a computer, Job, note 21 | |
 | Company | Quiet; its chat holds private notes | |
 
