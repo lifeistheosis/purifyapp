@@ -21,7 +21,7 @@ One screen, rewritten when the state changes. The page before it: `docs/history/
 
 ## His 77 notes
 
-What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. **"Can we make everything live?" (December 27, 14:32 UTC).** In rounds, for the website alone, each at his "put it live"; the days: `docs/plans/v2.1/desktop/README.md`.
+What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. **"Can we make everything live?" (December 27, 14:32 UTC).** **"yes I want everything live on the website" (14:46): his yes to one push, rounds 2 and 3, at their checkers' yes.** The days: `docs/plans/v2.1/desktop/README.md`.
 
 ## The sections
 

@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 14:47 · Overseer · Round 3's whole tree (`321999f0`, round 2 in it) is proved but for the pages' dates: 19,633 tests, the website's build, the apps' export at 82.7 MB of 85.0
+- 14:46 · Ven, in the chat · "yes I want everything live on the website": his typed yes to one push, round 2 with the four money mends and their new email, and all of round 3 that has its checker's yes, even tonight. The front page and Orthodox History still wait for his priest
 - 14:39 · Overseer · Round 2's one walk began. Theology, Job, St. George, the Bible's front page and Today lie together plainly as round 3 (tree `321999f0`), with two fresh checkers. What still waits for his priest: the front page and Orthodox History
 - 14:32 · Ven, in the chat · "can we make everything live?" Taken as his wish to have it all up soon, not as a yes to a push: each push keeps its own "put it live"
 - 14:27 · Today's builder · Today's first screen, look A, is built whole and walked (`desktop/today/`, tree `8e9a1abe` over round 2): 19,562 tests, the website's build and the apps' export pass, and nothing moves on a phone as it opens. Looked at by the Overseer beside the drawing: the same. A fresh checker once 2.1's build is cut
