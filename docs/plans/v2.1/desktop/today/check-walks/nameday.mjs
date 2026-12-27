@@ -1,0 +1,16 @@
+process.env.TREE = "/home/user/check/r3d";
+const { launch, open, cookiesFor } = await import("/home/user/house/walk/lib.mjs");
+const { sql, ID } = await import("/home/user/house/walk/house.mjs");
+const WHO = process.env.WHO ?? "plus", N = process.env.N;
+sql(`update public.profiles set patron_saint='basil-the-great' where id='${ID(N)}'`);
+console.log("patron now", sql(`select patron_saint from public.profiles where id='${ID(N)}'`));
+const browser = await launch(); const line = (p) => p.evaluate(() => { const e = document.querySelector('#today-first [data-f="nameday"]'); return { nameday: !!e && !e.closest("[hidden]"), words: document.querySelector("#today-first .tf-in")?.innerText.replace(/\s+/g, " ").slice(0, 160), card: !!document.querySelector("[data-name-day]"), kept: localStorage.getItem("purify:nameday.patron"), cookies: document.cookie.split("; ").map((c) => c.split("=")[0]).join(",") }; });
+const o = await open(browser, { site: "round", kind: "p390", path: "/prayers/today", reader: WHO, day: "2027-01-01T13:30:00Z", store: { "purify:secondchance.done": "1" }, wait: 2500 });
+console.log("signed in, first load ", JSON.stringify(await line(o.page)));
+await o.page.reload(); await o.page.waitForTimeout(1500); console.log("signed in, second load", JSON.stringify(await line(o.page)));
+await o.page.screenshot({ path: "out/nameday-in.png" });
+await o.page.goto("http://localhost:3100/signout"); await o.page.waitForTimeout(2500); console.log("after /signout at", o.page.url());
+await o.page.goto("http://localhost:3100/prayers/today"); await o.page.waitForTimeout(1800); console.log("a guest now           ", JSON.stringify(await line(o.page)));
+await o.page.screenshot({ path: "out/nameday-guest.png" });
+await o.ctx.addCookies(await cookiesFor("catherine", "http://localhost:3100")); await o.page.goto("http://localhost:3100/prayers/today"); await o.page.waitForTimeout(500); console.log("Catherine, at once    ", JSON.stringify(await line(o.page))); await o.page.waitForTimeout(2500); console.log("Catherine, 3 s on     ", JSON.stringify(await line(o.page)));
+await browser.close();
