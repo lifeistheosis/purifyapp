@@ -2,8 +2,10 @@
 -- For Edgar alone, in Supabase's SQL editor. What it answers is never written into a file, a commit or a log.
 --
 --   taken      "yes"    a word of their store came after they opened the gift, and wrote its own day over it
---              "next"   not taken yet, but they pay: the store's next word will take it
 --              "maybe"  opened before the stores' words were kept (November 2026), so the first word is not known
+--              "back"   taken since December 27, 2026, 15:00 UTC: the mend brings it back by itself, within the hour
+--              "next"   not taken, but they pay. Until the mend is live the store's next word takes it
+--              Once the mend is live, "yes" and "maybe" alone are lost.
 --   days_left  what they had not used when that word came; empty when it can not be known. Of two gifts running one
 --              after the other it can say too little.
 with kept as (
@@ -42,6 +44,8 @@ with kept as (
               when opened < since then null
               else round(greatest(0, days - extract(epoch from came - opened) / 86400)::numeric, 1) end as days_left,
          case when opened < since and (came is not null or plus_source in ('apple', 'google', 'stripe')) then 'maybe'
+              -- The same moment as COUNTS_FROM in lib/gifts/days.server.ts.
+              when came >= timestamptz '2026-12-27 15:00+00' then 'back'
               when came is not null then 'yes'
               when paid_when_opened or (plus_source = 'gift' and auto_renew) then 'next' end as taken
     from told
@@ -51,4 +55,4 @@ select taken, user_id as member, kind, tier, days, opened::date as opened, paid_
        plus_source as plan_now, plus_until::date as plus_until, pro_until::date as pro_until
   from answer
  where taken is not null and coalesce(days_left, days) > 0
- order by array_position(array['yes', 'next', 'maybe'], taken), kind, opened;
+ order by array_position(array['yes', 'maybe', 'back', 'next'], taken), kind, opened;

@@ -2,8 +2,9 @@
 // tried on a throwaway database with every migration, filled by the website's own routes as they are today and by made-up
 // people alone. On a tree with the mends fewer members lose anything, and the queries have to find just as many.
 //   node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> ../../gift-days/trial/queries
+//   GIFT_DAYS=off before it on a tree with the mend of F-53: the list is of gifts that were lost without it.
 import { randomBytes, randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { call, calls, check, claim as tap, end, fault, faults, gift, happens, person, plan, rows, say, session, sql, store, tell as send, wait } from "../../gift/check/lib.mjs";
@@ -27,6 +28,10 @@ const tell = (found) => found.map((r) => `${r.taken}, ${r.kind}, ${r.tier} ${r.d
 
 console.log("\nwho-lost-one.sql\n");
 await faults([]);
+/** A gift that a word took before this is lost, and one since then comes back by itself. The query names the moment, and so does the code. */
+const MOMENT = Date.parse(/timestamptz '(\d{4}-\d\d-\d\d) (\d\d:\d\d)\+00'/.exec(file("who-lost-one.sql")).slice(1, 3).join("T") + "Z"), BEFORE = Math.ceil((Date.now() - MOMENT) / 864e5) + 1;
+const CODE = path.join(process.env.TREE, "lib/gifts/days.server.ts");
+if (existsSync(CODE)) check(Date.UTC(.../COUNTS_FROM = Date\.UTC\(([\d, ]+)\)/.exec(readFileSync(CODE, "utf8"))[1].split(",").map(Number)) === MOMENT, `the code counts from the same moment, ${new Date(MOMENT).toISOString()}`);
 { const p = await person(); await says(p, "INITIAL_PURCHASE", 12); await ago(p, 200); } // so the words are kept since 200 days ago
 const cases = [
   ["Google, one of ours, a renewal", { taken: "yes", kind: "from us", days_left: 90, first_word: "RENEWAL" }, async (p) => { await says(p, "INITIAL_PURCHASE", 12); await claim(p, await gift(p)); await says(p, "RENEWAL", 42); }],
@@ -34,6 +39,7 @@ const cases = [
   ["the website, a year by email, a failed card", { taken: "yes", kind: "a year by email, paid for", days_left: 365, first_word: "BILLING_ISSUE" }, async (p) => { await says(p, "INITIAL_PURCHASE", 12, { shop: "RC_BILLING" }); await year(p); await says(p, "BILLING_ISSUE", 12, { shop: "RC_BILLING" }); }],
   ["has nothing, opens 90 days, begins a trial ten days later", { taken: "yes", days_left: 80, paid_when_opened: false }, async (p) => { await claim(p, await gift(p)); await ago(p, 10); await says(p, "INITIAL_PURCHASE", 7, { period: "TRIAL" }); }],
   ["Pro, given to one who pays for Pro, a renewal", { taken: "yes", tier: "pro", days_left: 90 }, async (p) => { await says(p, "INITIAL_PURCHASE", 12, { pro: true }); await claim(p, await gift(p, { tier: "pro" })); await says(p, "RENEWAL", 42, { pro: true }); }],
+  ["a renewal since the mend counts", { taken: "back", kind: "from us", days_left: 90, first_word: "RENEWAL" }, async (p) => { await says(p, "INITIAL_PURCHASE", 12); await claim(p, await gift(p)); await says(p, "RENEWAL", 42); }, true],
   ["pays, opened one, no word since", { taken: "next", days: 90 }, async (p) => { await says(p, "INITIAL_PURCHASE", 12); await claim(p, await gift(p)); }],
   ["opened before the words were kept", { taken: "maybe" }, async (p) => { await claim(p, await gift(p)); await ago(p, 230); await says(p, "RENEWAL", 40); }],
   ["Pro, given to one who pays for Plus, a renewal: Pro stands", null, async (p) => { await says(p, "INITIAL_PURCHASE", 12); await claim(p, await gift(p, { tier: "pro" })); await says(p, "RENEWAL", 42); }],
@@ -41,8 +47,8 @@ const cases = [
   ["a gift, and no store at all", null, async (p) => { await claim(p, await gift(p)); }],
   ["test money is no word of a store", null, async (p) => { await claim(p, await gift(p)); await sql(`insert into public.plus_events (event_id, user_id, type, store, environment, product_id, event_at, purchased_at, expires_at) values ('${randomUUID()}', '${p.id}', 'INITIAL_PURCHASE', 'PLAY_STORE', 'SANDBOX', 'purify_plus', now(), now(), now() + interval '5 minutes')`); }],
 ];
-for (const [what, want, lives] of cases) { const p = await person(); await lives(p); const found = await lost(p); check(want ? is(found, want) : !found.length, `${what}: ${tell(found)}; ${say(await plan(p))}`); }
-{ const p = await person(); await says(p, "INITIAL_PURCHASE", 12); await claim(p, await gift(p)); await claim(p, await gift(p, { days: 30 })); await says(p, "CANCELLATION", 12); const found = await lost(p); check(found.length === 2 && found.every((r) => r.taken === "yes" && Number(r.days_left) === r.days), `two gifts, the renewal turned off: ${tell(found)}`); }
+for (const [what, want, lives, since] of cases) { const p = await person(); await lives(p); if (!since) await ago(p, BEFORE); const found = await lost(p); check(want ? is(found, want) : !found.length, `${what}: ${tell(found)}; ${say(await plan(p))}`); }
+{ const p = await person(); await says(p, "INITIAL_PURCHASE", 12); await claim(p, await gift(p)); await claim(p, await gift(p, { days: 30 })); await says(p, "CANCELLATION", 12); await ago(p, BEFORE); const found = await lost(p); check(found.length === 2 && found.every((r) => r.taken === "yes" && Number(r.days_left) === r.days), `two gifts, the renewal turned off: ${tell(found)}`); }
 
 console.log("\nwhat-the-stores-say.sql\n");
 await sql("delete from public.plus_events");

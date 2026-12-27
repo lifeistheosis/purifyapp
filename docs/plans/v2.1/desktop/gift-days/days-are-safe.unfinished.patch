@@ -155,6 +155,101 @@ index 0adf7ea41..77991cfff 100644
      const start = Number(event.purchased_at_ms ?? event.event_timestamp_ms);
      const end = Number(event.expiration_at_ms);
      if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
+diff --git a/lib/billing/__tests__/givenPro.test.ts b/lib/billing/__tests__/givenPro.test.ts
+index 8a83acaa5..749beee03 100644
+--- a/lib/billing/__tests__/givenPro.test.ts
++++ b/lib/billing/__tests__/givenPro.test.ts
+@@ -59,11 +59,15 @@ class Query implements PromiseLike<{ data: unknown; error: { code?: string; mess
+   select() { return this; }
+   order(col: string, how?: { ascending?: boolean }) { this.first ??= (a, b) => String(a[col]).localeCompare(String(b[col])) * (how?.ascending === false ? -1 : 1); return this; }
+   limit() { return this; }
++  range() { return this; }
++  returns() { return this; }
+   eq(col: string, v: unknown) { this.where.push((r) => r[col] === v); return this; }
++  neq(col: string, v: unknown) { this.where.push((r) => r[col] !== v); return this; }
++  not(col: string, _is: "is", v: null) { this.where.push((r) => (r[col] ?? null) !== v); return this; }
+   is(col: string, v: unknown) { this.where.push((r) => (r[col] ?? null) === v); return this; }
+   in(col: string, vs: unknown[]) { this.where.push((r) => vs.includes(r[col])); return this; }
+   contains(col: string, part: Row) { this.where.push((r) => Object.entries(part).every(([k, v]) => (r[col] as Row | undefined)?.[k] === v)); return this; }
+-  private made = (row: Row): Row => ({ ...(this.name === "entitlements" ? NO_PLAN : {}), ...row });
++  private made = (row: Row): Row => ({ ...(this.name === "entitlements" ? NO_PLAN : { created_at: new Date().toISOString() }), ...row });
+   private hits = (rows: Row[]) => rows.filter((r) => this.where.every((ok) => ok(r)));
+   insert(row: Row) {
+     this.write = (rows) => {
+@@ -845,11 +849,13 @@ describe("Pro that is over, on top of a Plus they paid for", () => {
+       told(0);
+     });
+ 
+-    it("nor with a Pro that was given to them before", async () => {
++    it("nor with a Pro that was given to them before: of that they have what is left, and not the year (F-53)", async () => {
+       await GIVEN["a gift"]();
+       const { bought } = await stepUp(false);
+       await runsOut(bought);
+-      over();
++      // It ran beside the Plus for ten days, and waited while they paid for Pro.
++      expect(row()).toMatchObject({ plus_source: "gift", plus_until: row()!.pro_until });
++      expect(Math.abs(Date.parse(row()!.pro_until!) - bought.expiration_at_ms - 355 * DAY)).toBeLessThan(5_000);
+       told(0);
+     });
+ 
+diff --git a/lib/billing/__tests__/plusEvents.test.ts b/lib/billing/__tests__/plusEvents.test.ts
+index b7e72028b..bc4339baa 100644
+--- a/lib/billing/__tests__/plusEvents.test.ts
++++ b/lib/billing/__tests__/plusEvents.test.ts
+@@ -4,7 +4,7 @@
+ import type { SupabaseClient } from "@supabase/supabase-js";
+ import { beforeEach, describe, expect, it } from "vitest";
+ 
+-import { __resetPlusEvents, keepPlusEvent, plusEventRow } from "../plusEvents";
++import { __resetPlusEvents, keepPlusEvent, plusEventRow, plusEventRows } from "../plusEvents";
+ 
+ const USER = "44444444-4444-4444-8444-444444444444";
+ 
+@@ -81,6 +81,29 @@ describe("plusEventRow", () => {
+   });
+ });
+ 
++describe("a plan that moves to another account", () => {
++  const OTHER = "55555555-5555-4555-8555-555555555555";
++  const move = (from: unknown, to: unknown) => plusEventRows({ id: "m1", type: "TRANSFER", store: "PLAY_STORE", environment: "PRODUCTION", transferred_from: from, transferred_to: to, event_timestamp_ms: Date.UTC(2027, 0, 5) });
++
++  it("is a row for each account, which names the store, and no plan and no day", () => {
++    const rows = move(["$RCAnonymousID:1", USER], [OTHER.toUpperCase()]);
++    expect(rows.map((r) => [r.event_id, r.user_id, r.reason])).toEqual([["m1:from", USER, "TRANSFERRED_FROM"], ["m1:to", OTHER, "TRANSFERRED_TO"]]);
++    for (const r of rows) expect(r).toMatchObject({ type: "TRANSFER", store: "PLAY_STORE", environment: "PRODUCTION", event_at: "2027-01-05T00:00:00.000Z", product_id: null, expires_at: null, price_usd: null });
++  });
++
++  it("each account has a row of its own, one on both sides has none, and what cannot be read is no row", () => {
++    expect(move([USER], [OTHER, "66666666-6666-4666-8666-666666666666", OTHER]).map((r) => r.event_id)).toEqual(["m1:from", "m1:to", "m1:to:2"]);
++    expect(move([USER, OTHER], [USER]).map((r) => [r.event_id, r.user_id])).toEqual([["m1:from", OTHER]]);
++    expect(move(["$RCAnonymousID:1"], undefined)).toEqual([]);
++    expect(plusEventRows({ type: "TRANSFER", transferred_from: [USER] })).toEqual([]);
++  });
++
++  it("any other event is one row, or none", () => {
++    expect(plusEventRows({ id: "a", type: "RENEWAL", app_user_id: USER })).toHaveLength(1);
++    expect(plusEventRows({ id: "a", type: "TEST" })).toEqual([]);
++  });
++});
++
+ describe("keepPlusEvent", () => {
+   type Write = Record<string, unknown>;
+   function db(answers: ({ code?: string; message: string } | null)[], writes: Write[] = []) {
+@@ -105,6 +128,14 @@ describe("keepPlusEvent", () => {
+     expect(d.writes.map((w) => w.user_id)).toEqual([USER, null]);
+   });
+ 
++  it("a move is kept only when each of its rows is", async () => {
++    const move = { id: "m1", type: "TRANSFER", transferred_from: [USER], transferred_to: ["55555555-5555-4555-8555-555555555555"], event_timestamp_ms: Date.UTC(2027, 0, 5) };
++    const d = db([null, null]);
++    expect(await keepPlusEvent(d.client, move)).toBe("kept");
++    expect(d.writes.map((w) => w.event_id)).toEqual(["m1:from", "m1:to"]);
++    expect(await keepPlusEvent(db([null, { message: "timeout" }]).client, move)).toBe("failed");
++  });
++
+   it("remembers a missing table for ten minutes", async () => {
+     const d = db([{ code: "42P01", message: "relation does not exist" }]);
+     const t = Date.UTC(2026, 10, 9);
 diff --git a/lib/billing/plusEvents.ts b/lib/billing/plusEvents.ts
 index 31e592f53..2105152a2 100644
 --- a/lib/billing/plusEvents.ts
@@ -351,7 +446,7 @@ index 52507e42f..1a84fbf94 100644
        readRows(admin, errors),
 diff --git a/lib/gifts/__tests__/days.test.ts b/lib/gifts/__tests__/days.test.ts
 new file mode 100644
-index 000000000..0d7b908eb
+index 000000000..6011ddafe
 --- /dev/null
 +++ b/lib/gifts/__tests__/days.test.ts
 @@ -0,0 +1,337 @@
@@ -365,7 +460,7 @@ index 000000000..0d7b908eb
 +
 +import { columnsFor, olderPlan, passedBy, reckon, takenBefore, type Gift, type HeldRow, type Known, type Tier, type Word } from "../days";
 +import { computeGiftGrant, giftColumns } from "../grant";
-+import { at, DAY, HOUR, hourOf, life, MEMBER, post, truth, type Event, type Life } from "./madeUpLives";
++import { at, DAY, hourOf, life, MEMBER, post, truth, type Event, type Life } from "./madeUpLives";
 +
 +const NOBODY: HeldRow = { plus_until: null, plus_source: null, pro_until: null, updated_at: null, auto_renew: null, billing_issue_at: null };
 +
@@ -694,10 +789,10 @@ index 000000000..0d7b908eb
 +});
 diff --git a/lib/gifts/__tests__/daysWebhook.test.ts b/lib/gifts/__tests__/daysWebhook.test.ts
 new file mode 100644
-index 000000000..2b4cfde20
+index 000000000..ec7587bfb
 --- /dev/null
 +++ b/lib/gifts/__tests__/daysWebhook.test.ts
-@@ -0,0 +1,720 @@
+@@ -0,0 +1,752 @@
 +// A gift's days, through the real doors (audit F-53): the store's webhook, the gift box, and the hourly look, on a
 +// database kept in memory (madeUpDatabase.ts). Around them stands a RevenueCat that answers in the shape of its own API
 +// reference. Every member is made up, and nothing leaves this machine.
@@ -732,9 +827,11 @@ index 000000000..2b4cfde20
 +let stores: Life["told"] = [];
 +/** What it was asked to do. */
 +const did: string[] = [];
++let silent = false;
 +async function revenuecat(input: unknown, init?: RequestInit): Promise<Response> {
 +  const url = new URL(String(input));
 +  if (url.hostname !== "api.revenuecat.com") throw new Error(`nothing leaves this machine: ${url.hostname}`);
++  if (silent) throw new TypeError("fetch failed");
 +  if (init?.method === "POST") return did.push(url.pathname), Response.json({});
 +  const plans = new Map<string, Event>();
 +  for (const { event: e } of stores) {
@@ -798,6 +895,7 @@ index 000000000..2b4cfde20
 +  world.db = new MadeUpDatabase([MEMBER]);
 +  world.after.length = world.mail.length = world.owner.length = did.length = 0;
 +  stores = [];
++  silent = false;
 +  __resetPlusEvents();
 +}
 +
@@ -1161,6 +1259,19 @@ index 000000000..2b4cfde20
 +    expect(says()).toEqual({ plus: 150, pro: null, name: "gift", renews: false });
 +  });
 +
++  it("says nothing of a free trial: what they have paid for Plus still comes off Plus for life, and a trial does not", async () => {
++    const { memberCredit } = await import("@/lib/premium/lifetimeServer");
++    for (const period_type of ["NORMAL", "TRIAL"]) {
++      afresh();
++      await tell("INITIAL_PURCHASE", 0, { period_type, product_id: "purify_plus_year", to: 366 });
++      const before = await memberCredit(database() as never, MEMBER, new Date());
++      vi.setSystemTime(day(1));
++      await deliver(move(1, [SOMEBODY_ELSE], [MEMBER]));
++      expect(await memberCredit(database() as never, MEMBER, new Date(day(0)))).toEqual(before);
++      expect(before === null, period_type).toBe(period_type === "TRIAL");
++    }
++  });
++
 +  it("is asked for again when it cannot be kept: nothing else says that it moved", async () => {
 +    fails("plus_events", "upsert");
 +    expect(await deliver(move(5, [MEMBER], [SOMEBODY_ELSE]))).toBe(500);
@@ -1262,6 +1373,22 @@ index 000000000..2b4cfde20
 +    expect(says()).toMatchObject({ plus: 44, pro: 30, name: "gift" });
 +    await tell("EXPIRATION", 30, { tier: "pro" });
 +    expect(says()).toMatchObject({ plus: 265, pro: 30, name: "stripe", renews: true });
++  });
++
++  it("RevenueCat cannot say what is left after a Pro: he hears of it only when no word of a Plus of theirs was kept", async () => {
++    for (const plusToo of [false, true]) {
++      afresh();
++      given(1, { days: 14 });
++      if (plusToo) await tell("INITIAL_PURCHASE", 0, { store: "RC_BILLING", to: 366, product_id: "purify_plus_year" });
++      await tell("INITIAL_PURCHASE", 1, { tier: "pro", from: 1, to: 31 });
++      await opens(10);
++      await tell("CANCELLATION", 20, { tier: "pro", from: 1, to: 31, cancel_reason: "UNSUBSCRIBE" });
++      silent = true;
++      world.owner.length = 0;
++      await tell("EXPIRATION", 31, { tier: "pro", from: 1, to: 31 });
++      expect(says()).toMatchObject(plusToo ? { plus: 366, pro: 31, name: "stripe", renews: true } : { plus: 45, pro: 31, name: "gift", renews: false });
++      expect(world.owner).toHaveLength(plusToo ? 0 : 1);
++    }
 +  });
 +
 +  it("a gift that a store's word took before this counts stays lost until he has seen who lost one, and comes back from the day that the switch names", async () => {
@@ -2739,6 +2866,42 @@ index 000000000..2983d3f62
 +    period: newer.some((w) => w.start !== null && word.start !== null && w.start > word.start + MINUTE),
 +  };
 +}
+diff --git a/lib/ops/__tests__/maintenance.test.ts b/lib/ops/__tests__/maintenance.test.ts
+index a1b1177c1..be571d07f 100644
+--- a/lib/ops/__tests__/maintenance.test.ts
++++ b/lib/ops/__tests__/maintenance.test.ts
+@@ -7,6 +7,7 @@
+ import { describe, expect, it, vi } from "vitest";
+ 
+ const pruned = vi.hoisted(() => ({ calls: 0 }));
++const looked = vi.hoisted(() => ({ at: [] as Date[] }));
+ 
+ vi.mock("@/lib/ops/prune", () => ({
+   pruneReports: async () => {
+@@ -14,6 +15,7 @@ vi.mock("@/lib/ops/prune", () => ({
+     return { app_errors: 3, search_misses: "absent" };
+   },
+ }));
++vi.mock("@/lib/gifts/days.server", () => ({ lookAtGifts: async (_: unknown, now: Date) => (looked.at.push(now), { ran: true, looked: 0, added: 0, woken: 0, failed: 0 }) }));
+ vi.mock("@/lib/shop/abandonedSweep", () => ({ sweepAbandonedCheckouts: async () => ({ swept: 0 }) }));
+ vi.mock("@/lib/ambassadors/payouts", () => ({ clearMatured: async () => ({}), runAmbassadorPayouts: async () => ({}) }));
+ vi.mock("@/lib/email/jobs", () => ({ runEmailJobs: async () => ({ running: 0, allowance: 0, reports: [] }) }));
+@@ -44,3 +46,15 @@ describe("the deletes on the heartbeat", () => {
+     expect(pruned.calls).toBe(2);
+   });
+ });
++
++describe("the days of opened gifts on the heartbeat", () => {
++  it("are looked at once an hour, though the heartbeat comes more often", async () => {
++    const first = Date.UTC(2027, 0, 12, 3, 0);
++    looked.at.length = 0;
++    const reports = [];
++    for (const minutes of [0, 10, 30, 60, 70]) reports.push((await runMaintenance({} as never, first + minutes * 60_000)).giftDays);
++    expect(reports.map((r) => r.ran)).toEqual([true, false, false, true, false]);
++    expect(reports[0]).toMatchObject({ ok: true, detail: { looked: 0, added: 0 } });
++    expect(looked.at.map((at) => at.toISOString())).toEqual(["2027-01-12T03:00:00.000Z", "2027-01-12T04:00:00.000Z"]);
++  });
++});
 diff --git a/lib/ops/maintenance.ts b/lib/ops/maintenance.ts
 index 5e60b6257..049bc144d 100644
 --- a/lib/ops/maintenance.ts
