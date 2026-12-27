@@ -5,9 +5,9 @@ A fresh checker's, who built none of it and mends nothing. Each piece has its ow
 | Piece | Tree | May it go live |
 |---|---|---|
 | A chapter's own end | `757db5f7`; with `after.patch` in `b3271e02` and `cbcef62d` | **Yes.** All five of my points are mended, the open sheet with them, and the pull feels as it does today. It is right in the app's own build too |
-| A new reader's first steps, on a phone, a tablet and a computer | `66228db6`, the same files in `90330e7f` | **Yes, together with the week's card on Today and not before it.** All my points are mended but that one, and its card is built |
+| A new reader's first steps, on a phone, a tablet and a computer | `66228db6`; with `after-check.patch` in `4280d42d` | **Yes.** The week's card they waited for has its own yes now, and the small patch after them holds on a phone and a computer |
 | The wide notifications | `b3271e02`, the same files in `cbcef62d` | **Yes.** All eight of my points are mended, and the picture now travels into What's new |
-| The week's card and the reminders on the website's Today (`today-week.patch`) | `cbcef62d` | **Not yet.** A reader of months meets "Your first week". In the app, "Back to Today" opens the wrong page. Both are with its builder; all the rest is well |
+| The week's card and the reminders on the website's Today (`today-week.patch`) | `4280d42d` | **Yes.** A reader of months meets nothing of a first week. In the app, "Back to Today" opens the app's own Today, tapped in its built export |
 | The gift of Plus, the mend for a given Pro, the ten saints and the share button, Discover, Traffic | | Other checkers' |
 
 **How it was looked at.** Two production builds side by side on one machine, the new tree and the same tree without the piece, and https://purifyapp.net read beside them. Input went through the browser's own door for touches, wheel and keys, not through a page's script. The database was a stand-in; no reader was real, nothing was sent anywhere, and every count was caught at the door. All of it was Chromium.
@@ -84,15 +84,15 @@ Nothing that holds it. Two nits:
 
 # A new reader's first steps: a phone, a tablet and a computer
 
-**May it go live: yes, for the tree `66228db674464d44ee97057e3c0560a928584313`, together with the week's card on Today and not before it.** Its files stand unchanged in `90330e7fc380511dd2fc6ad3248890dfd0e9200c`. Written on December 27, 2026. My first word, on `699f074a`, was no; what it asked for is mended. The card (`first-steps/today-week.patch`) came this morning, is not in the tree yet and is not walked by me yet.
+**May it go live: yes, for the tree `4280d42de8e3e42069a680a7ebf4d2717f98a6cb`.** Written on December 27, 2026. My first word, on `699f074a`, was no. My second, on `66228db6`, was yes, but only together with the week's card on Today. That card is in the tree now and has its own yes (below), and so has the small patch that came after these steps (`first-steps/after-check.patch`).
 
-**Why:** it is shorter, clearer and more beautiful than what is there today, it works for every reader I could make up, and a computer has a way of its own that matches the drawing Edgar said yes to. One promise still waits for its other half: the last step names seven days, and only the card on Today names them again.
+**Why:** it is shorter, clearer and more beautiful than what is there today, it works for every reader I could make up, and a computer has a way of its own that matches the drawing Edgar said yes to. The last step names seven days, and the card on Today names them again.
 
 ## My points, looked at again
 
 1. **The church step trapped a phone held on its side.** Mended. At 667x375, 844x390, 844x340, 740x360, 740x300, 568x320, and at 390x844 with the text at 200%, the whole step scrolls, and the day, Continue and "I am a priest or deacon" stay at the foot in reach; in 21 languages at seven low sizes. With a phone's keyboard up under the search the list, the choice and Continue all stay in sight.
 2. **On the website the first week never came back**, and
-3. **the reminders were asked nowhere.** Not in this tree. After Begin the website names no day again, on a phone or a computer. The card for both is built. It goes up with the steps.
+3. **the reminders were asked nowhere.** Not in that tree; it is in `4280d42d`, with its own yes below. After Begin the website names no day again, on a phone or a computer. The card for both is built. It goes up with the steps.
 4. **A week begun on a Saturday.** Mended, by the code for every first day and four kinds of reader, and by a walk: "Thursday, Find a parish. Friday, Your first Liturgy."
 5. **One reader counted as two.** Mended. All the way back, loaded again, in again and through to Begin: no screen counted twice.
 6. **An account made by email.** Counted at once, as today.
@@ -100,15 +100,10 @@ Nothing that holds it. Two nits:
 
 ## List 1: what is worse than today, and what is small
 
-1. **The week without its card**, as above. The only thing that holds it back.
-2. **No test holds these mends.** I broke 35 things one at a time. The steps' own tests caught ten. The other 25, all at once, against the whole suite: only the count's version was noticed. So the low window, Tab, the names, the email account, the reader counted twice and the priest's request can each come back without a red light. The builder's walks (`low.mjs`, `keys.mjs`, `roads.mjs`) would see most of it, but nothing makes anyone run them. What is private is safe either way: the server takes neither "priest" nor a Church's name as an answer (`isCountAnswer`, `lib/onboarding/counting.ts`). Not for this push; soon after it.
-3. **Small, for its builder, none of it stops it:**
-   - A picture beside the steps that never arrives leaves the browser's broken mark in the corner (`first/Side.tsx`; the small icon hides itself).
-   - On a low window whoever comes back to the Churches does not see which one they chose: only the list is scrolled to it, and there the list does not scroll (`first/YourChurch.tsx`).
-   - On a computer 1024 wide "Fast-free" breaks at its hyphen.
-   - The rules for a low window end at 719 high, so at 1280x720 the week scrolls by 12 px, and by 39 to 53 in French, Greek, Filipino and Georgian. Nothing is hidden by it, only the room under the button.
-   - The prayer breaks "Son of God, have / mercy on me, a sinner." A break after "Son of God," reads as it is prayed. It stands so in the drawing he approved.
-   - A day's large icon is 600 px wide, and at 2560 it is drawn at twice that: a little soft.
+1. **Some of it no test holds.** Before the small patch the tests caught ten of the 35 things I broke. With its new tests most of them are held (the builder broke 36, 35 gave a red light). I broke seven more of my own, and four were caught. Not held: the list of Churches jumping at every tap, the chosen Church ending just above the list's edge, where the test asks only that the list has moved, and the room under the week's button, which is css. In a browser all three are right.
+2. **Small, none of it stops it:**
+   - A day's large icon is 600 px wide, and at 2560 it is drawn at twice that: a little soft. Its builder leaves it: it needs larger pictures.
+   - Beside "First Council of Nicaea" now stands the picture of the councils' own card, which is the icon of the Triumph of Orthodoxy. The icon of Nicaea may not be used there, and the reader has just tapped this very card, so it is no fault. An icon of Nicaea that is free to use would say it better.
 
 ## List 2: what a visitor sees change
 
@@ -141,12 +136,20 @@ Nothing that holds it. Two nits:
 - **From the first look, untouched since**: the number that opens it (0, 0.5, 1), its code late or lost, and 21 languages on every step at 320, 360, 390 and 820.
 - **The tree**: types, lint, the whole unit suite (19,144 tests), the website's build, and `apps-compat.mjs`, which refuses nothing.
 
+## The small patch after them (`first-steps/after-check.patch`), on `4280d42d`
+
+1. **The prayer breaks where a voice breathes**, in 21 languages on a computer and on two phones (390 and 360 wide, in the app's own build): "Lord Jesus Christ, / Son of God, / have mercy on me, / a sinner." Only a phrase wider than the line breaks inside. "Amen" and "Not now" stay in sight, also at 360x640.
+2. **A picture that never arrives** leaves plain ground and no broken mark: at the prayer, at the Churches and at the week on a computer, at the prayer and the week in the app. The words stay where they were.
+3. **The Church they chose is in sight** when the step opens, by a load and by the arrow back: at 1440x900, 1280x500, 1024x500, 390x844, 844x390 and 740x360, and in the app upright and on its side. A Church on the Old Calendar chosen by a tap still brings its own day at the foot.
+4. **"Fast-free" is whole** beside the day at 1024 and 1440, and a Wednesday's fast at 1100 and 1440, in 21 languages.
+5. **The week no longer scrolls for empty room**: not at 1440x900, 1366x660, 1280x720 or 1180x700, in 21 languages. The lower windows, which have the phone's form, are as they were.
+6. **Nicaea's icon is out of the first week**, on a computer, on a phone and in the app.
+
 ## What I did not check, and why
 
-- The week's card on Today: I walk it when it is in the tree.
 - Signing in with Google or Apple: it cannot be tried here.
 - A real phone, Safari and Firefox.
-- The steps inside the apps: they come with 2.1's own build.
+- The whole way inside the apps: 2.1's own build is checked by itself. Of the small patch I saw the points named above in the app's export.
 - Whether the new words are right in each language. I looked at them for what is cut, not for what they say.
 
 ---
@@ -204,25 +207,27 @@ Nothing that holds it. Two nits:
 
 # The week's card and the reminders on the website's Today
 
-**May it go live: not yet, for the tree `cbcef62defb9074c686cb39a60ae432d665d8903`** (`first-steps/today-week.patch`). Written on December 27, 2026. One fault of its rule stops it on the website, and one of the app's goes into the same mend. The first steps' own yes waits for it.
+**May it go live: yes, for the tree `4280d42de8e3e42069a680a7ebf4d2717f98a6cb`** (`first-steps/today-week.patch`). Written on December 27, 2026. My first word, on `cbcef62d`, was not yet: two faults. Both are mended, and I looked at those points again, on the website and in the app's own build. The rest below was walked on `cbcef62d`.
 
-**Why:** the card keeps what the last step promises, it stands in its place before the page is drawn, and everyone outside their first week has the page they have today. But the week can open again for someone who was new long ago.
+**Why:** the card keeps what the last step promises, it stands in its place before the page is drawn, and everyone outside their first week has the page they have today.
 
-## To mend before it goes up
+## My two faults, looked at again
 
-1. **A reader of months meets "Your first week".** `inTheirWeek` (`lib/onboarding/todayAsk.ts`) counts from the later of two days: the one the questions were answered, and the one a step of the week was last kept. A step is kept in silence whenever its prayer or chapter is read to the end, however long ago the week was let go. Tried with someone who answered on October 15, on January 13: they read John 1 to its last verse, and are offered an account at once, and the next morning "Your first week · 2 of 7". Another, Orthodox, who prays the morning prayers as on every day: the next morning "Your first week · 4 of 7, The Jesus Prayer". Of the 231 ways to answer, 217 lead to a week that holds something people do daily. A week that was let go should stay let go. The same rule stands a second time in the lines before the first paint (`lib/onboarding/weekHold.ts`).
-2. **In the app, "Back to Today" opens the website's Today.** The patch asks the build whether it is the app's (`IS_STATIC_EXPORT`), and in a file of the reader's side that is always answered "the website's" (`lib/platform/buildTarget.ts` says so). In the built app the button leads to `/prayers/today/`, under the Prayers tab, with the account's card on it a second time, and signing in from the app's own Today comes back there too. Places: `lib/onboarding/today.ts`, `components/onboarding/WeekOnToday.tsx` (twice), `lib/onboarding/useWeekHold.ts`. No reader can meet it before the next app, but the patch is what that app will be built from.
+1. **A reader of months met "Your first week".** Mended. The card is now only for someone who was promised seven days by name, within four weeks of that promise. Tried again with the same two people, who answered on October 15: one reads John 1 to its end, the other the day's three readings. Their step is still kept in silence, and Today shows nothing of it, that day or the next. No place is held for it either, though the words of October's card are still on the device. Seven kinds of reader of the old welcome have no card either, by design. A new reader's whole week, from the sign-up on a phone to the day after the seventh, comes as before.
+2. **In the app, "Back to Today" opened the website's Today.** Mended. In the app built from this very tree it leads to the app's own Today, with the Today tab lit, and Sign in comes back there. The website's Today inside the app has no card and holds no place.
+
+**Two of the small ones are mended too.** The day's card closed with its x leaves nothing in its place, and the next day comes the next day. The reminders' card, opened by a tap a second time, stands there from the page's first frame.
+
+**The new rule is held by tests.** I broke eight things of it, one at a time: seven gave a red light, and the eighth has a second lock behind it and changes nothing.
 
 ## List 1: what is small, none of it stops it
 
-1. The day's card closed with its x brings the account's offer into its place at once.
-2. For someone signed in who has not answered the reminders, and opens Today by a tap from another page, the card comes a moment after the page (32 ms on a phone, up to 210 ms on a slow one) and pushes it down.
-3. In the evening, for someone who was here before and has a streak going, the place is held for a card that does not come, and closes about 1.4 s after the load.
-4. On a computer the keyboard meets the x before Begin.
-5. When a priest's or a saved streak's window is due, the held place closes about a second later behind it.
-6. After a change of language the place is held once by the old words: 88 px short in Filipino, 28 in Greek.
-7. If the browser takes more than a second to say whether it holds reminders, the place closes and opens again.
-8. Of 36 things I broke, the tests catch 16. Not held: the wiring of the card (its turn among the windows, giving the place back), the streak's card beside the day's, where "Back to Today" leads, and all of its layout.
+1. In the evening, for someone who was here before and has a streak going, the place is held for a card that does not come, and closes about 1.4 s after the load.
+2. On a computer the keyboard meets the x before Begin.
+3. When a priest's or a saved streak's window is due, the held place closes about a second later behind it.
+4. After a change of language the place is held once by the old words: 88 px short in Filipino, 28 in Greek.
+5. If the browser takes more than a second to say whether it holds reminders, the place closes and opens again.
+6. Not held by any test: the wiring of the card (its turn among the windows, giving the place back), the streak's card beside the day's, and all of its layout. For soon after the push.
 
 ## List 2: what a visitor sees change
 
@@ -230,8 +235,7 @@ Nothing that holds it. Two nits:
 2. After a kept day, someone without an account is offered one there. Someone signed in is offered the reminders, if the browser can hold them. Each is asked once.
 3. "Back to Today" at the end of a day's prayer leads to Today. On the live site it leads to the front page.
 4. The word about the app, and the evening's card of the streak, wait while the day's card stands.
-5. Whoever answered the old welcome in the last seven days meets the card too, at their first day.
-6. Everyone else has the page they have today, to the pixel.
+5. Everyone else has the page they have today, to the pixel. That includes whoever answered the old welcome: they were promised no week.
 
 ## Checked and well
 
