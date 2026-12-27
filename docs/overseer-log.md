@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 12:42 · Ven · "All five pressed": the heritage list, the edit's film, the Bible's front page, Today's first screen and Orthodox History go on again, each at his own press in its chat
 - 12:38 · Overseer · The builder of both pages is started: session_01VuYTwcTw3PoCfD78DxrmJj (Updates, high effort), from the drawings' own patches, as a round of the website after round 2 (`desktop/theology-job/`). Both were tried on round 2's tree first: they go on without a clash
 - 12:34 · Ven · On his page: **Yes** to Theology on a computer, and **Yes** to Walking with Job, both as drawn
 - 12:31 · Ven · "Under 80 percent" (his button, to "What does your week's limit show now?"). So the chats that wait for his own press may go on now, the heritage list first; the last fifth stays 2.1's
