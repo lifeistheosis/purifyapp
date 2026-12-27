@@ -1,6 +1,6 @@
 # Discover, in wide boxes
 
-**State: whole, December 27, 2026. Its last run of checks is under way; the numbers below are filled in when it ends.** For round 2 of `../README.md`: note 66 (`../../suggestions/notes/66-discover-boxes/`), way B. Built in a copy outside the repository; no app code of it is on the branch.
+**State: finished by its builder, December 27, 2026. Waiting for round 2's checker.** For round 2 of `../README.md`: note 66 (`../../suggestions/notes/66-discover-boxes/`), way B. Built in a copy outside the repository; no app code of it is on the branch.
 
 **To lay it on:** `git apply --3way docs/plans/v2.1/desktop/discover/discover.patch`, over round 1. It goes on whole over `../round-1.json`, where it was built, and over `../round-2.json`.
 
@@ -31,9 +31,9 @@ The new words, language by language, for a native reader: `words.md`.
 
 ## Checked
 
-- **Types** @TYPES. **Lint** @LINT. **Unit tests** @UNIT. **The website builds. The apps' export** @EXPORT, by `scripts/gate/export.mjs`.
-- **The export walked as the app** (`scripts/export-walk.mjs`, sections 20, 25, 45): @WALK. **The hold and the drag with real touch** (`scripts/door-order-walk.mjs`), at 390, 800 and 1032, in Arabic, with less motion: @DRAG.
-- **`checkMock` with pixels:** @MOCK
+- **Types** 0 errors. **Lint** 0 errors. **Unit tests** 18,840 pass, none fails. **The website builds. The apps' export** builds with the stores' own switches, by `scripts/gate/export.mjs`.
+- **The export walked as the app** (`scripts/export-walk.mjs`, sections 20, 25, 45): every check passes. **The hold and the drag with real touch** (`scripts/door-order-walk.mjs`), at 390, 800 and 1032, in Arabic, with less motion: all 63 pass.
+- **`checkMock` with pixels:** the seven palettes on a phone and on a computer in English; Georgian at 360 and 1024, Arabic on both, Greek on a tablet and an Orthodox reader on the app's own palette. All 20 pass.
 - **Every line in every language is whole** at 320, 360, 390, 768, 820, 1024 and 1440 wide, with this machine's letters and with Android's.
 - **What nobody had looked at,** by eye: B on Light; the website in a phone's browser; Arabic on a computer; Georgian in the narrowest box (320); a last row with one door and with two (they stand at the row's start).
 - **The red number and Community's red dot** beside a name, in English, by a stand-in put into the page.
