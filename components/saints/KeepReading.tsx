@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useReadingFlow } from "@/lib/reader/readingFlow";
 import { newPullState, noteEnd, noteKey, noteTouchMove, noteTouchStart, noteWheel, pullingOnward } from "@/lib/reader/pullOnward";
+import { panelsOpen, scrollsOn, takenByPanel } from "@/lib/reader/pullFrom";
 import type { SectionHead } from "@/lib/saints/parts";
 
 import { usePartWords } from "./partWords";
@@ -55,8 +56,14 @@ export function KeepReading({ next, onGo }: { next: SectionHead | null; onGo: (n
       noteEnd(pull, atEnd(), now);
       if (pullingOnward(pull, now)) {
         if (!hold) {
+          const panels = panelsOpen();
           hold = window.setTimeout(() => {
             hold = 0;
+            if (panelsOpen() > panels) {
+              // A sheet opened meanwhile: the page stays, and waits for a new pull.
+              pull.gestureStart = -Infinity;
+              return;
+            }
             if (done || !atEnd()) return;
             done = true;
             setGoing(to);
@@ -73,16 +80,28 @@ export function KeepReading({ next, onGo }: { next: SectionHead | null; onGo: (n
     }
     // A pull at the very end moves nothing, so it fires no scroll event: the
     // gesture itself asks for a look as well.
-    const touchStart = () => noteTouchStart(pull, performance.now());
+    // One that begins in a sheet or a menu is not the page's (lib/reader/pullFrom.ts).
+    let taken = false;
+    const touchStart = (e: TouchEvent) => {
+      taken = takenByPanel(e.target);
+      if (!taken) noteTouchStart(pull, performance.now());
+    };
     const touchMove = () => {
+      if (taken) return;
       noteTouchMove(pull, performance.now());
       onScroll();
     };
-    const wheel = () => {
+    const wheel = (e: WheelEvent) => {
+      if (takenByPanel(e.target)) {
+        // Its glide may outlive the sheet: still the same gesture.
+        pull.lastWheel = performance.now();
+        return;
+      }
       noteWheel(pull, performance.now());
       onScroll();
     };
-    const key = () => {
+    const key = (e: KeyboardEvent) => {
+      if (!scrollsOn(e)) return;
       noteKey(pull, performance.now());
       onScroll();
     };

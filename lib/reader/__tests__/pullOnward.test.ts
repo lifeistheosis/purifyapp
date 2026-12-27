@@ -65,4 +65,16 @@ describe("the pull onward", () => {
       expect(src, p).not.toContain("lastGesture < GESTURE_MS");
     }
   });
+
+  it("is never a gesture in a sheet or a menu, and a sheet that opens while the end is held keeps the page", () => {
+    for (const p of ["components/bible/KeepScrolling.tsx", "components/saints/KeepReading.tsx"]) {
+      const src = readFileSync(join(process.cwd(), p), "utf8");
+      expect(src, p).toContain("taken = takenByPanel(e.target);");
+      expect(src, p).toContain("if (!taken) noteTouchStart(pull, performance.now());");
+      expect(src, p).toContain("if (taken) return;");
+      expect(src, p).toContain("if (takenByPanel(e.target)) {");
+      expect(src, p).toContain("if (!scrollsOn(e)) return;");
+      expect(src, p).toContain("if (panelsOpen() > panels) {");
+    }
+  });
 });

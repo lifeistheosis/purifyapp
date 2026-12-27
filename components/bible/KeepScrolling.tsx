@@ -18,6 +18,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { getBook, nextChapter } from "@/lib/bible/books";
 import { useReadingFlow } from "@/lib/reader/readingFlow";
 import { newPullState, noteEnd, noteKey, noteTouchMove, noteTouchStart, noteWheel, pullingOnward } from "@/lib/reader/pullOnward";
+import { panelsOpen, scrollsOn, takenByPanel } from "@/lib/reader/pullFrom";
 import { usePlanSession } from "@/lib/plans/session";
 import { placeHere, useReadingsFlow } from "@/lib/readings/flow";
 
@@ -54,16 +55,28 @@ export function KeepScrolling({ slug, chapter, v }: { slug: string; chapter: num
     let prefetched = false;
     // A pull at the very end moves nothing, so it fires no scroll event:
     // the gesture itself asks for a look as well.
-    const touchStart = () => noteTouchStart(pull, performance.now());
+    // One that begins in a sheet or a menu is not the page's (lib/reader/pullFrom.ts).
+    let taken = false;
+    const touchStart = (e: TouchEvent) => {
+      taken = takenByPanel(e.target);
+      if (!taken) noteTouchStart(pull, performance.now());
+    };
     const touchMove = () => {
+      if (taken) return;
       noteTouchMove(pull, performance.now());
       onScroll();
     };
-    const wheel = () => {
+    const wheel = (e: WheelEvent) => {
+      if (takenByPanel(e.target)) {
+        // Its glide may outlive the sheet: still the same gesture.
+        pull.lastWheel = performance.now();
+        return;
+      }
       noteWheel(pull, performance.now());
       onScroll();
     };
-    const key = () => {
+    const key = (e: KeyboardEvent) => {
+      if (!scrollsOn(e)) return;
       noteKey(pull, performance.now());
       onScroll();
     };
@@ -83,8 +96,14 @@ export function KeepScrolling({ slug, chapter, v }: { slug: string; chapter: num
       noteEnd(pull, atEnd(), now);
       if (pullingOnward(pull, now)) {
         if (!hold) {
+          const panels = panelsOpen();
           hold = window.setTimeout(() => {
             hold = 0;
+            if (panelsOpen() > panels) {
+              // A sheet opened meanwhile: the page stays, and waits for a new pull.
+              pull.gestureStart = -Infinity;
+              return;
+            }
             if (done || !atEnd()) return;
             done = true;
             setGoing(true);
