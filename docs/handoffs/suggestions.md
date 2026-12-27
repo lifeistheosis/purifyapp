@@ -1,4 +1,4 @@
-# Hand-over: Suggestions, 2026-12-27, 00:45 UTC
+# Hand-over: Suggestions, 2026-12-27, 02:10 UTC
 
 His notes that belong to the whole app, drawn for his yes. No app code is on the branch: each drawing is a patch beside its pictures, in `docs/plans/v2.1/suggestions/notes/`, and goes in after 2.1's final build is named on December 29. **For the website alone they are built before that,** in rounds, at his word of December 26, 22:54 UTC: `docs/plans/v2.1/desktop/README.md` says which round, and whose. The front page (note 64) is this section's, in round 2; the rest of this list is Updates'.
 
@@ -7,7 +7,7 @@ His notes that belong to the whole app, drawn for his yes. No app code is on the
 | Note | Folder | Stands at |
 |---|---|---|
 | 15, the front page's opening | `15-front-page/` | Live since December 26 |
-| 64, the rest of the front page | `64-front-page-rest/` | Yes to `held.patch`, 18:32 UTC. Then he tried it with the reveals and the three lines on the Church (`reveals.patch`), and gave his word on each part at 21:43. **The next round is drawn (`versions/README.md`)**: each part more than one way, as still pictures on a private page where he mixes them. **He has it since 23:01 UTC. Since 00:34 UTC, December 27, "Four Apostles" stands first in it, drawn from his word on the lines of bishops, and our pick is four Apostles, one phone, the church.** It waits for one name for each part. The words about the Church wait for his priest, and the chant for its singers |
+| 64, the rest of the front page | `64-front-page-rest/` | Yes to `held.patch`, 18:32 UTC. Then he tried it with the reveals and the three lines on the Church (`reveals.patch`), and gave his word on each part at 21:43. **The next round is drawn (`versions/README.md`)**: each part more than one way, as still pictures on a private page where he mixes them. **He has it since 23:01 UTC. Since 02:07 UTC, December 27, that page shows the whole front page, its three parts changed with one tap. "Four Apostles" stands first, drawn from his word on the lines of bishops and, since he asked for images, with their icons. Our pick is four Apostles, one phone, the church.** To the last two he said "Maybe" at 01:36, with no words. It waits for one name for each part, for his yes to the sentence under "Discover." and to the chalice in "Learn.". The words about the Church wait for his priest, and the chant for its singers |
 | 26, a new reader's first steps | `26-first-steps/` | Yes, with the front page's church on its first step. Updates builds it for the website since December 27, 00:39 UTC (`docs/plans/v2.1/desktop/README.md`) |
 | 31, the profile | `31-profile-computer/` | Yes to both. The page's name, "Your account", still needs its place, and he sees that first |
 | 32, "My saint is not here" | `32-saint-not-here/` | Yes. Its one new column wants his typed yes in the Overseer's chat |
