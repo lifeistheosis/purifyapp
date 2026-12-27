@@ -1,8 +1,50 @@
 # The ten saints and the share button: the checker's word
 
-**No, until three things are mended: a heading that is untrue on St. Olga's page, three icons of Mount Athos that our own letter and front page would show, and names in the computer's month that are now broken in two though they fit.** Everything else is right: the facts, the feast days, the old writers' words, the pictures, Share, and how the ten sit beside 2.1.
+**Yes, as it stands.** The three faults are mended and nothing new is wrong with either patch. The third patch, the saint in our history, is right too, now seen in a browser.
 
-December 27, 2026, by a fresh checker who built none of it and mends nothing. Checked on tree `ce43584416e1ae2ef7cf24cf165ab4650289b3ba`, all of round 2 as it stood at 03:44 UTC. Made again at 04:31 UTC the round is `757db5f7c060e9cc5ce73ecbf428b84a5044012a`: both patches go in clean, and the 13 files that differ are a chapter's end alone, none of them in these patches. "The live site" below is `main` at `5002467f2`, before the first round went up.
+December 27, 2026, 06:10 UTC, by a fresh checker who built none of it and mends nothing. Checked on tree `613f5feded8168cd962248f44d72bd622af2601b`, round 2 as it stood at 05:52 UTC, with `ten-saints.patch` of `dbd234496`, `share-button/held.patch` and `saint-in-history.patch`. The machines ran on `0a3276ff19aa182d9e4a9d0d0e2b25a0a2df349d`, the round of 05:33 UTC: between the two stand Traffic, the shop's mends and one line of the month's names, whose tests and whose month I ran again on the newer one.
+
+**That newer tree does not build as it is, for a reason outside these patches:** Traffic's new test (`lib/admin/__tests__/trafficPhoneTells.test.ts`, line 169) stops the type check. I left that one test out of my copy, and then it builds. The Overseer has it.
+
+## What was mended, and how I saw it
+
+| | The fault | Now |
+|---|---|---|
+| F1 | Three icons of Mount Athos could go into our letter and onto the front page | On the heritage list, each with its reason. `SHAREABLE_ICONS` and that list share nothing any more: the six pictures stand in `APP_ONLY_ICONS`, and a test holds it |
+| F2 | St. Olga's page put 988 "during this saint's life" | "In Orthodox History", seen on St. Olga, St. Photius and St. Theodora, on a phone and a computer, St. Olga and St. Theodora in Arabic too. Hagia Sophia's story opens no wrong Theodora: she stands there named, without a door. The Triumph of Orthodoxy opens the right one |
+| F3 | Names in the computer's month broken in two though they fit | Every day of 2027 measured: English at 1024, 1280, 1440 and 1920, Arabic at 1024 and 1440, German and Russian at 1440, the Old Calendar at 1024 and 1440. No name that fits is parted, none is parted without a hyphen, none is cut by the square, and each of the names too long for it (182 at 1024, 119 wider) ends in its dots, inside, and is said whole to a screen reader |
+
+![The computer's month, live above and mended below](month-mended.jpg)
+
+- **The one word left:** January 1, "Circumcision", is exactly as wide as its square and is parted there, as on the live site.
+- **As the page opens** the names stand for a tenth to a third of a second as the live site shows them all the time, then right. The squares do not move.
+- **St. Demetrius's cover** is mended with them: his face is whole over the title, on a phone, on a computer and in Arabic.
+- **Share:** the builder's walk once more, 84 of 84.
+
+**Machines, on the mended patches:** types 0 errors; lint 0 errors; the whole unit suite 19,205 passed, 10 skipped, 0 failed; the website builds, 6,932 pages; `apps-compat.mjs` passes for 1.9 and 2.0; `page-dates.mjs` still writes the day of 23 pages.
+
+## One thing Edgar should know
+
+The mend goes one step further than I asked: **no picture on the heritage list stands on any card a reader sends** (`lib/share/cardFace.ts`). It is his own rule to the letter (`.claude/rules/posts.md`), and it takes something away that readers have today.
+
+- **What changes:** of the 114 saints whose face can stand over their words on a card, 14 lose it, three of them from these ten, who never had it. Seen live beside new: St. Justin (June 1), St. Ignatius (January 29), the sayings of Abba Moses (50 days of 2027), the Creed of the First Council. The icon goes, and the card is whole and quiet, with the cross over the words. The app's own screens keep every icon.
+- **Some of those icons are his own picks.** I would keep it as built, since the rule is his and it is the safe side. Should he want them on readers' own cards, it is a small change, and his word on the rule.
+- The apps already in readers' hands go on sending them as before.
+
+## What is left, all small
+
+None holds the patches back.
+
+- The builder's record is a step behind ("108 files", ten page dates where it is 23).
+- `saints.eventsDuringLife` stays in 21 files and nobody reads it.
+- On the cards above the layout is still named "Portrait" while no portrait is there.
+- An empty Timeline on two of the ten pages, St. Macrina's year said in two ways, ten older saints without a door in our stories: below, as they were.
+
+---
+
+## The first word, 04:33 UTC
+
+It was **no, until three things are mended.** What follows is that check as it was written, on tree `ce43584416e1ae2ef7cf24cf165ab4650289b3ba`, all of round 2 as it stood at 03:44 UTC. "The live site" is `main` at `5002467f2`, before the first round went up.
 
 ## The faults
 
@@ -35,16 +77,16 @@ December 27, 2026, by a fresh checker who built none of it and mends nothing. Ch
 
 ## Point by point
 
-| | Asked | Word |
-|---|---|---|
-| 1 | The facts in English | **Yes**, but for F2 |
-| 2 | The old writers' words | **Yes** |
-| 3 | The nine icons | **Yes** as pictures and rights. **No** for F1 |
-| 4 | The pages by eye, their days, their books | **Yes**, but for F2 |
-| 5 | What changes for everyone | **No** for F3. The rest **yes**: the same or better |
-| 6 | Share | **Yes** |
-| 7 | Beside 2.1 | **Yes** |
-| 8 | Machines | **Yes** |
+| | Asked | At first | Now |
+|---|---|---|---|
+| 1 | The facts in English | Yes, but for F2 | **Yes** |
+| 2 | The old writers' words | Yes | **Yes** |
+| 3 | The nine icons | Yes as pictures and rights, no for F1 | **Yes** |
+| 4 | The pages by eye, their days, their books | Yes, but for F2 | **Yes** |
+| 5 | What changes for everyone | No for F3, the rest the same or better | **Yes** |
+| 6 | Share | Yes | **Yes** |
+| 7 | Beside 2.1 | Yes | **Yes** |
+| 8 | Machines | Yes | **Yes** |
 
 ### 1. The facts in English
 
@@ -121,7 +163,7 @@ The live website beside this tree, the same page at the same width, picture over
 
 ## Small points
 
-None of these holds the ten back. The first is worth mending with the three.
+None of these holds the ten back. The first is mended.
 
 - **St. Demetrius's cover:** the title stands over his chin, and his mouth is in its shade. On the other seven it stands below the face. His icon goes on below our cut, so a cut that sits lower on it, for the book alone, gives the title its room. On St. Andrew's cover "Canon" stands alone on its line.
 
@@ -146,7 +188,7 @@ On the live site today, and not this work's.
 
 `saint-in-history.patch`, whose code is commit `78fd62eb5` on the branch. It mends F2 for every saint, and one more fault, the builder's find with the Overseer: the story of Hagia Sophia opened the wrong Theodora.
 
-**Right by reading, not yet seen in a browser** (it is looked at in one tree with the mended ten saints).
+**Right by reading at 04:41 UTC, and seen in a browser since** (at the top, F2).
 
 - **The fault, seen on the live site at 04:41 UTC:** St. Theodora, "born about 812", has "Events during this saint's life: 532 to 537, Justinian Builds Hagia Sophia". That was Justinian's wife, who reposed in 548 and has no page.
 - **The heading** is now "In Orthodox History", true of every saint, and there in all 21 languages: read in each file.
