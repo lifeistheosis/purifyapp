@@ -191,6 +191,7 @@ async function revenuecat(c, u) {
   const v1 = u.pathname.match(/^\/v1\/subscribers\/([^/]+)(?:\/subscriptions\/([^/]+)\/(cancel|revoke))?$/); const v2 = u.pathname.match(/^\/v2\/projects\/[^/]+\/(?:customers\/([^/]+)\/subscriptions|subscriptions\/([^/]+)\/actions\/(cancel|refund))$/);
   const who = v1?.[1] ?? v2?.[1] ?? [...BOUGHT].find(([, subs]) => subs.some((s) => s.id === v2?.[2]))?.[0]; const mood = MOOD.get(who)?.[v1 ? "v1" : "v2"];
   if (rcDown) return MOODS["503"]();
+  if (mood === "a second late" && !c.told) { const said = await revenuecat({ ...c, told: true }, u); await wait(1_000); return said; }
   if (mood === "slow") await wait(9_000); if (mood === "hangs up") return null; if (MOODS[mood]) return MOODS[mood](v1 ? "v1" : "v2"); if (mood === "ends nothing" && c.method === "POST") return MOODS["500"]();
   const end = (s, how) => { if (!s) return [404, { code: 7259 }]; if (how !== "cancel" && !live(s)) return [422, { code: 7000, message: "nothing to give back" }]; s.renewing = false; if (how !== "cancel") s.refunded = true; return [200, {}]; };
   if (v1 && c.method === "POST") return end((BOUGHT.get(v1[1]) ?? []).find((s) => s.store === "play_store" && [s.product, s.id].includes(decodeURIComponent(v1[2]))), v1[3]);
