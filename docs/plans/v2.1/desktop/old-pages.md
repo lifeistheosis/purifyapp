@@ -39,6 +39,7 @@ Each section mends its own, with its next work.
 | Saint Additions | The chart of centuries shows one saint in the first, under "Apostles 24": only saints with a full year are counted |
 | Saint Additions | St. Ignatius is the "second bishop of Antioch" in his Life and the "third" over his letter to the Romans. Both can be said, with St. Peter counted or not; the two pages should say one |
 | Updates | `/calendar` on a computer: "Wonderwork-er" breaks, eleven names are cut in the squares, and on the 27th St. Stephen's own is gone |
+| Updates | `/calendar` in Georgian and Nepali (found by Saint Additions on December 27, live today): the server writes the month and the weekdays in the reader's language, then Chrome, which has no date words for the two, turns them into English (`lib/i18n/deviceDates.ts`). The app can carry its own twelve months and seven weekdays for them, taken from Node's own data and never from memory. In Russian, Ukrainian and Bulgarian the two differ by an unseen space, so the page is drawn twice. Goes with the calendar's month |
 | Updates | `/about`: a space before a comma, "practice , most often". `/privacy`: "lat/long ," and "tag(the" (spacing alone, and still his yes). `/support/contact`: Send touches the foot's line |
 | Updates | A soft light still stands behind the marks of Topics, the heresies, Apologetics and the Florilegium |
 | Theology | `/councils`: the line on the seven councils is cut on a phone, and two of our own working words show, "EO position" and "See /about" |
