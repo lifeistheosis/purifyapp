@@ -181,6 +181,27 @@ push anyway. That check also asks `/api/packs` the way a phone does, since
 from 1.6 the apps take their chosen verses and the board message from it
 between store builds (`docs/PACKS.md`).
 
+**The gate's walks run at GitHub,** started by hand on the branch, for one named commit (since 2026-12-27; no helper branch):
+`gh api -X POST repos/lifeistheosis/purifyapp/actions/workflows/gate-walks.yml/dispatches -f ref=<the branch> -f 'inputs[tree]=<commit>'`.
+
+## The iPhone keeps its texts packed
+
+An iPhone keeps every file of an app open, where Android keeps them packed. So from 2.1 the iPhone build packs its own
+texts (`.json`, `.txt`, `.js`, `.css`, `.svg`) with Brotli after `npx cap sync ios` (`scripts/ios-pack.mjs`), and
+`ios/App/App/PackedRouter.swift` opens each as a page asks for it. A file that is there plain is given as it is, so an app
+that was not packed works as before, and one that cannot be opened fails as a missing file does. Android's build and the
+website know nothing of it.
+
+- **The switch** is `pack` in "iOS build (signed)" (`ios-release.yml`).
+- **The proof** is the same workflow with `proof` on. It builds nothing for a store, signs and sends nothing, and leaves the
+  ios-release download as it is. Our own Swift is asked for every file of the bundle and each answer is compared with the
+  plain one (`scripts/ios-pack-proof/files.sh`); then the app opens in Apple's simulator, its web view asks for every file,
+  48 at a time, and four screens are photographed (`simulator.sh`, the run's `simulator` download).
+  Run it again whenever the packing, the router or Capacitor changes:
+  `gh api -X POST repos/lifeistheosis/purifyapp/actions/workflows/ios-release.yml/dispatches -f ref=<the branch> -F 'inputs[proof]=true' -F 'inputs[upload]=false'`
+- **A build's number** is the run's own unless it is given, and a proof takes a run too: give `inputs[build_number]`.
+- **A file read by native code** (a widget's table, a plugin's) must stay plain: name it in `ios-pack.mjs`.
+
 ## The Android app is shrunk
 
 Since 2026-10-04 the Android release build runs R8 (`minifyEnabled true` in

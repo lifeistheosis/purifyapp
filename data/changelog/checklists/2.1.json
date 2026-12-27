@@ -40,8 +40,8 @@
       "why": "A priest's welcome, once he is verified."
     },
     "words:giftBox": {
-      "not": "site",
-      "why": "Two lines on a gift from Purify itself, on the website since December 27. Build 119 opens a gift as before."
+      "not": "few",
+      "why": "Two lines on a gift from Purify itself. A reader who was given one sees them, and nobody else."
     },
     "words:home.heroH1": {
       "not": "site",
@@ -51,8 +51,8 @@
     "words:notifications.day": "The bell is one list by day; pick what reaches your phone.",
     "words:notifications.likedOthers": "The bell is one list by day; pick what reaches your phone.",
     "words:onboard.first": {
-      "not": "site",
-      "why": "The first steps, on the website since December 27, for half of its new readers."
+      "not": "few",
+      "why": "The first steps, for half of the new readers. Whoever updates has them behind them."
     },
     "words:plus.keep": {
       "not": "days",
@@ -61,8 +61,8 @@
     "words:shop.kind": "The store is easier to read.",
     "words:shop.shelf": "The store is easier to read.",
     "words:theology": {
-      "not": "site",
-      "why": "The wide Theology page on a computer, on the website since December 27."
+      "not": "few",
+      "why": "The wide Theology page. In the apps, only an iPad held wide shows it."
     },
     "words:whatsnew.v21": {
       "not": "part",
@@ -78,8 +78,8 @@
     ],
     "words:notifications": "The bell is one list by day; pick what reaches your phone.",
     "words:onboard.church": {
-      "not": "site",
-      "why": "The first steps' list of Churches, on the website since December 27, for half of its new readers."
+      "not": "few",
+      "why": "The first steps' list of Churches, for half of the new readers."
     },
     "words:prayers.rope": "Prayer rope",
     "words:settings": [

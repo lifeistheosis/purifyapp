@@ -6,8 +6,9 @@ Kept by Updates' builder. Times are UTC.
 | Step | State |
 |---|---|
 | 1. The gate's first run, without the bar (52159678100, on `27856a31f`) | Running since 19:27, December 27 |
-| 1. The bottom bar | Not begun |
-| 2. Google's points | Not begun |
+| 1. The bottom bar | Built, and seen by eye on every kind of page. What was seen: `../suggestions/notes/65-bottom-bar/README.md`, "As built". Left for the export: the shop, a piece's buying bar, the cart, and the tour's bar |
+| 2. Google's points | Point 2 is in (the keep rule for `EdgeToEdge`, held by `androidOptimization.test.ts`). Read `mapping` and `r8.json` in build 120: the class keeps its name, the three numbers are over 25. Point 3 is not in this build |
+| What readers are told | The four reasons in `2.1.json` say `few`. The note's one new line waits for his typed yes. In `../after.md` the gift's crossed-out line is struck, and of Today's two hours the night's half: by day it still offers the morning prayers until 17:00 |
 | 3. The iPhone's packing | Built, its proof is started at GitHub (below) |
 | 4. The named commit | None yet |
 
