@@ -20,7 +20,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 
 **Both stores** on January 1 (his word, December 26).
 
-## His 75 notes
+## His 76 notes
 
 Each, with what stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. **On December 26 he asked for everything he said yes to, live.** So it is built now, for the website alone, in rounds, each at his "put it live": `docs/plans/v2.1/desktop/README.md`.
 
