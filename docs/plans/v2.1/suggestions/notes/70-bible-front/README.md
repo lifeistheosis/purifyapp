@@ -50,7 +50,7 @@ The whole page: a phone today and drawn, a computer today and drawn. (The bar at
 | **Gone:** the boxes and their dots, the numbers of chapters, the six doors "Begin where you stand", the line of examples under the search, the small ornament and the word "Scripture", the manuscript with its credit | Each thing once. All six doors are books of the list, and the search's own line says what can be typed | On October 13 he said of this page: "this design has way too much stuff going on here" |
 | **Kept:** the search on a computer, Susanna and the other passages under Daniel, the check on a book saved to hear offline, the sources word for word, every old link | Nothing a reader leans on is lost | |
 
-**Other days and readers:** `states.jpg`: whoever has read nothing yet, a Lenten weekday with its three readings, Holy Thursday with the long Gospel, the Light palette, and Arabic. **Other sizes:** `sizes.jpg`: the narrowest phone, a phone's browser, a tablet upright and on its side, a small computer.
+**Other days and readers:** `states.jpg`: whoever has read nothing yet, a day with six readings (Lent, on the eve of the Annunciation), Holy Thursday with its long Gospel, the Light palette, and Arabic. **Other sizes:** `sizes.jpg`: the narrowest phone, a phone's browser, a tablet upright and on its side, a small computer.
 
 **Weighed and not taken:** on a phone, each Testament in two columns, the New first. The page is shorter so, but Genesis begins a screen and a half down, and the New stands before the Old.
 
@@ -74,8 +74,8 @@ The Bible tab still opens the reader's own chapter, as he chose in October. This
 - **It is 1024 dots wide,** so on a large sharp screen it is a little soft. A Bible picture of its own has a prompt waiting (`docs/brand/art/PLAN.md`, "Section mastheads"): if he makes it at 2048, it goes in by one line.
 - **On a phone the Old Testament is one long column** of 51 names, and the place beside its second half is empty.
 - **The numbers of chapters go.** A reader who wants to know how long a book is sees it inside the book, where the chapters are listed.
-- **The two Plus tools stand lower,** so fewer will meet them here. They are in the You tab, in the foot of the site and in search as before.
-- **On a computer, in Lent,** when a day has three readings or more, the first load of the website sets them a moment after the page, and what is under them moves down once. The books at the right do not move. In the apps, and from page to page, it is there at once.
+- **The two Plus tools stand lower,** so fewer will meet them here. Both stay in a chapter's own sheet and in search, the plans in the foot of the site, and the journal in You.
+- **A day with more than two readings,** most of Lent among them: on the website's first load the second row of readings comes a moment after the page, and on a phone the books move down by it, once (60 points for three readings). The server cannot know the reader's day. In the apps, and from page to page, all of it is there at once.
 - **In the app on a tablet on its side** the bar's title stands a little to the right of the page's edge. The bar is one for every page, and not this note's to change.
 
 ## Checked

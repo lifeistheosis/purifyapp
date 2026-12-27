@@ -12,7 +12,7 @@ const port = process.argv[2], DAY = process.env.DAY ?? "2026-12-27", base = `htt
 const PLACE = JSON.stringify({ book: "john", bookName: "John", chapter: 6, verse: 27, totalVerses: 71, ts: Date.parse(`${DAY}T01:00:00Z`) });
 const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--hide-scrollbars"] });
 const say = (what, good, more = "") => console.log(`${what}: ${more}${more ? " " : ""}${good ? "ok" : "<<<"}`);
-const open = async (w, h, { place = PLACE, app = false, at = "/bible" } = {}) => {
+const open = async (w, h, { place = PLACE, app = false, at = "/bible", day = DAY } = {}) => {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 1024, hasTouch: w < 1024, colorScheme: "dark", timezoneId: "America/New_York" });
   await ctx.route(/onrender\.com|purifyapp\.net/, (r) => r.abort());
   await ctx.addInitScript(({ place, app }) => {
@@ -24,7 +24,7 @@ const open = async (w, h, { place = PLACE, app = false, at = "/bible" } = {}) =>
   const p = await ctx.newPage(); const errors = [];
   p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|supabase|ERR_|CORS/.test(m.text())) errors.push(m.text().slice(0, 200)); });
-  await p.clock.setFixedTime(new Date(`${DAY}T13:00:00Z`));
+  await p.clock.setFixedTime(new Date(`${day}T13:00:00Z`));
   await p.goto(base + at, { waitUntil: "load", timeout: 60_000 });
   if (at === "/bible") await p.waitForSelector(".bf-place[data-known]", { timeout: 20_000 });
   await p.waitForTimeout(500);
@@ -72,12 +72,22 @@ await Promise.all([
     say("The search opens with the keyboard in it", /^INPUT/.test(field), field);
     await ctx.close();
     const k = await open(1440, 900);
-    await k.p.locator(".bf-reading").first().focus();
+    // In by the Tab key, as a reader comes: a ring shows only for the keyboard.
+    for (let i = 0; i < 60 && !(await k.p.evaluate(() => document.activeElement?.matches(".bf-reading"))); i++) await k.p.keyboard.press("Tab");
     const seen = [];
     for (let i = 0; i < 9; i++) { seen.push(await k.p.evaluate(() => { const e = document.activeElement, s = getComputedStyle(e); return [e.textContent.trim().slice(0, 22), s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0 || s.boxShadow !== "none"]; })); await k.p.keyboard.press("Tab"); }
-    say("The keyboard goes in order, its ring in sight", seen.every((x) => x[1]), seen.map((x) => `${x[0]}${x[1] ? "" : " (no ring)"}`).join(" > "));
+    say("The keyboard goes in order, its ring in sight", /^Epistle/.test(seen[0][0]) && seen.every((x) => x[1]), seen.map((x) => `${x[0]}${x[1] ? "" : " (no ring)"}`).join(" > "));
     say("No error on the way", !errors.length && !k.errors.length, [...errors, ...k.errors].join(" | "));
     await k.ctx.close();
+  })(),
+  (async () => {
+    // A day with more than two readings, on the website's first load: said, not judged (README, "The risk").
+    for (const [what, w, h, day] of [["a phone, a Lenten weekday", 390, 844, "2027-03-17"], ["a computer, a Lenten weekday", 1440, 900, "2027-03-17"], ["a phone, Holy Thursday", 390, 844, "2027-04-29"]]) {
+      const { ctx, p } = await open(w, h, { day });
+      const moved = await p.evaluate(() => window.__moved);
+      say(`First load, ${what}`, true, `${await p.locator(".bf-readings li").count()} readings, moved by ${moved.reduce((s, m) => s + m[0], 0).toFixed(3)}`);
+      await ctx.close();
+    }
   })(),
   (async () => {
     const { ctx, p, errors } = await open(390, 844, { place: null });

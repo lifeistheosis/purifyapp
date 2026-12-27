@@ -1,5 +1,5 @@
 diff --git a/app/(app)/bible/loading.tsx b/app/(app)/bible/loading.tsx
-index cf40b527..0c48236b 100644
+index cf40b527..43a8e8c1 100644
 --- a/app/(app)/bible/loading.tsx
 +++ b/app/(app)/bible/loading.tsx
 @@ -1,43 +1,66 @@
@@ -56,11 +56,11 @@ index cf40b527..0c48236b 100644
 +/**
 + * The page's own shape, on the page's own grid (components/bible/front/front.css): the picture's place, the name and the day's
 + * readings; then the books, two columns on a phone and three from a tablet up. The bar is the page's own, so in the apps it does
-+ * not change when the page arrives.
++ * not change when the page arrives. It is a screen tall at least, so that the site's foot never shows under it and then drops away.
 + */
 +function BibleOutline() {
 +  return (
-+    <div className="pf bf bg-night">
++    <div className="pf bf min-h-[100svh] bg-night">
 +      <MobileHeader titleKey="nav.bible" info="bible" quietPlus />
 +      <div className="pf-in">
 +        <div className="pf-row">
@@ -765,7 +765,7 @@ index 00000000..77d2e3e3
 +}
 diff --git a/components/bible/front/front.css b/components/bible/front/front.css
 new file mode 100644
-index 00000000..c09d7ab1
+index 00000000..1ab6b7ba
 --- /dev/null
 +++ b/components/bible/front/front.css
 @@ -0,0 +1,396 @@
@@ -801,11 +801,15 @@ index 00000000..c09d7ab1
 + object-position: 84% 50%;
 + mix-blend-mode: lighten;
 +}
-+/* It goes out at its head under the bar and at its foot, and on a computer at its sides, so that the blackest palettes show no edge. */
-+html:not([data-reading-mode="parchment"]) .bf-pic {
-+ --down: linear-gradient(to bottom, transparent, #000 34px, #000 calc(100% - 22px), transparent);
-+ -webkit-mask-image: var(--down);
-+ mask-image: var(--down);
++/*
++ * It goes out at its head under the bar and at its foot, and on a computer at its sides, so that the blackest palettes show no edge.
++ * The page's own night lies over it: a mask would leave steps of one grey in the dark, seen on a good screen at night.
++ */
++html:not([data-reading-mode="parchment"]) .bf-pic::after {
++ content: "";
++ position: absolute;
++ inset: 0;
++ background: var(--across, none), linear-gradient(to bottom, var(--color-night) 1px, transparent 34px, transparent calc(100% - 22px), var(--color-night) calc(100% - 1px));
 +}
 +
 +.bf h1,
@@ -1078,12 +1082,8 @@ index 00000000..c09d7ab1
 +  height: clamp(170px, min(18.6vw, 100svh - 540px), 290px);
 +  margin: -2rem 0 0;
 + }
-+ html:not([data-reading-mode="parchment"]) .bf-pic {
-+  --across: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
-+  -webkit-mask-image: var(--down), var(--across);
-+  -webkit-mask-composite: source-in;
-+  mask-image: var(--down), var(--across);
-+  mask-composite: intersect;
++ .bf-pic {
++  --across: linear-gradient(to right, var(--color-night) 1px, transparent 2.5rem, transparent calc(100% - 2.5rem), var(--color-night) calc(100% - 1px));
 + }
 + .bf-name {
 +  margin-block: 0.5rem 0;
