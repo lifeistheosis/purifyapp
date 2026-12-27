@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 02:18 · Updates, first steps · A computer's own wide way, drawn (`first-steps/wide.jpg`). It showed a fault in the patch too: a week that opens on St. Leo had another saint's picture, mended.
+- 02:20 · Overseer · Sent to Ven: the first steps, wide on a computer and at a phone's width, with a yes advised to both and three things said plainly (the prayer first in place of the church he had picked, no light behind "Where are you coming from?", the church on days without a large icon). His page asks (`first-steps-wide`).
+- 02:20 · Overseer · Sent to Ven: still 54 of the edit, two ways (advised: the youth in the fire, Dečani), and the card for his own voice. A yes to the stills takes that change with it.
 - 02:13 · Gift's checker · A fault on the live site, found while it checks: Pro given to a member who pays for Plus is read, at their second renewal, as a Pro they pay for, and the rule "nobody pays twice" refunds and ends their own Plus. Read again in the code by the Overseer, and it holds. Ven is told in the chat: no Pro to anyone who pays for Plus until it is mended.
 - 02:18 · Overseer · A fresh Admin chat for that mend, max, since it is money: session_01VuYTwaCYHDZArUP9hDjLUR, `docs/plans/v2.1/desktop/pro-beside-plus/`. A patch without SQL; the gift's checker reads it; it goes up at his yes with the next push.
 - 02:16 · Saint Additions · The ten saints: all twenty languages written, sixteen read by a fresh checker, one real fault in Hungarian mended with some forty small ones. The patch goes on over round 2, with the first steps and the notifications. Left: four languages, one last build and its walk.
