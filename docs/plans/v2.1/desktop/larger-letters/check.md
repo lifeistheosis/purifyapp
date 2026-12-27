@@ -65,17 +65,20 @@ New on the iPhone in 2.1. The same made-up reader, the same export, opened as an
 
 **Whole:** Today, a chapter, a saint, Settings, both players.
 
-**Broken, worst first.** Android has had these three at its own larger letters. What I tried, I tried in my browser alone.
+**Broken, worst first.** Android has had these four at its own larger letters. What I tried, I tried in my browser alone.
 
 | | The place | What breaks, and from which size | What I tried |
 |---|---|---|---|
 | 1 | You, "Where you left off", the smaller rows: `components/you/PickUpCard.tsx`, `rest.map` | The grey note keeps all its width, so the name beside it breaks inside a word. 1.24 in fil, ka, uk; 1.35 in bg, el, fr, id, ru, tr, and in English at 375; 1.5 in English at 390 | The name's box without `min-w-0`; its name `break-words` for `[overflow-wrap:anywhere]`; the small line under it with `w-0 min-w-full`; the note `text-end` for `shrink-0`. Whole |
 | 2 | Bible, the Continue row: `components/mobile/IndexRows.tsx`, `IndexRow` | Name and note lie over each other. ka from 1.24, tr from 1.35, el at 1.5 on 375 | The left with `shrink-[999]` for `min-w-0`, the note `text-end` for `shrink-0`. Whole |
 | 3 | A prayer, "Pray with chant?": `components/player/PrayWithChant.tsx` | Its words run into "Not now". fil from 1.35, el, hu, ka, ru at 1.5; in English one word a line | The card with `flex-wrap`, its words without `min-w-0`, the two buttons in one span, `ms-auto flex items-center gap-2.5`: they go down together. Whole |
+| 4 | The Plus sheet, the year or the month: `components/billing/KeptPaywall.tsx`, `PlanSwitch` | The year keeps its whole name and its saving, so the month is cut; in Greek at 1.5 one letter is left. pl at 360 from 1.12; bg, fil, ka, pl from 1.24; el, fr, it, sr from 1.35; de, id, pt, ro, ru, uk at 1.5 | Without Plus for life: the row with `flex-wrap` and `rounded-[26px]` for `rounded-pill`, both choices with `min-w-fit`. The month goes under the year. Whole |
 
-At the normal size, 360, all 21 languages: with 1 and 2 no row of the two pages moves, 84 rows in each language, but the Continue row in Georgian, which was broken there too. With 3 nothing changes in fil, en, de and el; in ka and ru at 360 the buttons go down, where a word is past its column today.
+At the normal size, 360, all 21 languages: with 1 and 2 no row of the two pages moves, 84 rows in each language, but the Continue row in Georgian, which was broken there too. With 3 nothing changes in fil, en, de and el; in ka and ru at 360 the buttons go down, where a word is past its column today. With 4 no part of the switch moves, at 360 and 375 in all 21 languages.
 
-**Only tight, for later:** Prayers' tiles divide a long name from 1.35; in German on Discover one word under a tile is cut at the screen's edge from 1.35, and the page does not slide; the names of the text sizes in Settings meet in Russian at 1.5; a saint's first tab divides its word in Georgian at 1.5.
+The fourth was found later, when I looked once at a new reader's first steps and at the Plus sheet, its prices made up and stood in for the store. Price, trial, button and terms are whole there at every size.
+
+**Only tight, for later:** Prayers' tiles divide a long name from 1.35; in German on Discover one word under a tile is cut at the screen's edge from 1.35, and the page does not slide; the names of the text sizes in Settings meet in Russian at 1.5; a saint's first tab divides its word in Georgian at 1.5; on the small iPhone, 375 by 667, at 1.5, the first step's "Begin" is below the screen until one scrolls, and the Plus sheet's foot leaves a narrow strip above it; on that sheet's card of sounds German breaks a word from 1.12.
 
 ## Not checked
 
