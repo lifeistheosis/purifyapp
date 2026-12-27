@@ -1,3 +1,4 @@
+/* eslint-disable -- a walk kept as it ran */
 // The free week on both trees, side by side: what Today says of Plus, Keep Plus, the gift's box, the first week's card.
 //   DAY=2026-12-31T15:00:00Z node freeweek.mjs
 import fs from "node:fs";

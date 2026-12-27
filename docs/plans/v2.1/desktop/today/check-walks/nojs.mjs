@@ -1,3 +1,4 @@
+/* eslint-disable -- a walk kept as it ran */
 import fs from "node:fs";
 process.env.TREE = "/home/user/check/r3d";
 const { launch, open } = await import("/home/user/house/walk/lib.mjs");

@@ -1,3 +1,4 @@
+/* eslint-disable -- a walk kept as it ran */
 // The Bible's front page in use: Begin from the Epistle to the Gospel, one reading, the reader's place, old links, Back.
 process.env.TREE = "/home/user/check/r3d";
 const { launch, open } = await import("/home/user/house/walk/lib.mjs");

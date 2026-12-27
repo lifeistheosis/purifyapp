@@ -1,3 +1,4 @@
+/* eslint-disable -- a walk kept as it ran */
 // Arriving on the Bible's front page from inside a chapter, and going on and Back.
 process.env.TREE = "/home/user/check/r3d"; const { launch, open } = await import("/home/user/house/walk/lib.mjs"); const b = await launch();
 await Promise.all(["p390", "d1440"].flatMap((kind) => ["today", "round"].map(async (site) => { const said = []; const o = await open(b, { site, kind, path: "/bible/romans/8", day: "2026-12-28T14:00:00Z", wait: 1800, store: { "purify:secondchance.done": "1" } }); const p = o.page; p.on("console", (m) => { if (["error", "warning"].includes(m.type())) said.push(m.text().slice(0, 130)); }); p.on("pageerror", (e) => said.push(`THROWN ${e.message.slice(0, 100)}`));

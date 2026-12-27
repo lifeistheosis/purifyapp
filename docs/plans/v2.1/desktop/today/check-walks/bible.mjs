@@ -1,3 +1,4 @@
+/* eslint-disable -- a walk kept as it ran */
 // The Bible's front page as it is sent (no script run): every link, book, passage, id and heading, before and after.
 import fs from "node:fs";
 const get = async (b) => (await fetch(b + "/bible")).text();

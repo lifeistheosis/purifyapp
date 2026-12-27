@@ -1,3 +1,4 @@
+/* eslint-disable -- a walk kept as it ran */
 // No reader's own words in the page as it is sent; the small script's size; the page's weight as sent (gzip, brotli) and the scripts it asks for.
 import zlib from "node:zlib"; import fs from "node:fs";
 process.env.TREE = "/home/user/check/r3d";

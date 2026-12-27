@@ -1,3 +1,4 @@
+/* eslint-disable -- a walk kept as it ran */
 // The greeting by name: what the script writes and what React writes, for many names, and how its lines break. node names.mjs [r3g|r3d]
 import fs from "node:fs"; process.env.TREE = `/home/user/check/${process.argv[2] ?? "r3g"}`;
 const { launch, open, cookiesFor } = await import("/home/user/house/walk/lib.mjs"); const b = await launch(); const OUT = "/home/user/check/mine/out";

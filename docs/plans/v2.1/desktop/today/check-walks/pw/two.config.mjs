@@ -1,2 +1,3 @@
+/* eslint-disable -- a walk kept as it ran */
 import { createRequire } from "node:module"; const { devices } = createRequire("/home/user/check/r2/package.json")("@playwright/test");
 export default { testDir: "/home/user/check/r2/tests/smoke", outputDir: "/home/user/check/mine/out/pw2", timeout: 30000, reporter: "list", use: { baseURL: "http://localhost:3101", trace: "off", launchOptions: { executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox"] } }, projects: [{ name: "tablet-shell", testMatch: /tablet-shell\.spec\.ts/, use: { ...devices["iPad (gen 7) landscape"], browserName: "chromium" } }, { name: "mobile-shell", testMatch: /mobile-shell\.spec\.ts/, use: { ...devices["iPhone 14 Pro"], browserName: "chromium" } }] };

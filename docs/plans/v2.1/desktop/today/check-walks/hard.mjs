@@ -1,3 +1,4 @@
+/* eslint-disable -- a walk kept as it ran */
 // The hard cases of the first paint. node hard.mjs
 import { frames } from "./frames.mjs";
 const { launch, open, cookiesFor } = await import("/home/user/house/walk/lib.mjs");
