@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 11:38 · Overseer · The last two mends for 2.1 are on the branch at the checker's yes: the iPhone's text size no longer grows at each return, and an iPad stays as it is (`99fd1f9da`); a council's facts and a prayer's minutes keep to their own room (`d335fdc5b`). All 18,942 tests pass. The commit is named once the checker's last look is through.
 - 11:28 · Checker · The new front page, a second look: yes. Both faults and two small ones are mended, 54 things broken on purpose, 52 noticed. It waits for the priest's answers and for Edgar's own word.
 - 11:27 · Admin · The one paste for the database is corrected: who stepped down from Pro to Plus in the App Store is counted too. Tried by the Overseer in a made-up, read-only database: it only reads and answers in one box.
 - 11:22 · Updates · The last two rows for 2.1 are made (`larger-letters/rows-3.patch`), read by the Overseer and in round 2. With the iPhone's mend all 18,942 tests pass on a copy; both go on at the checker's word.
