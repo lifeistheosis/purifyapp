@@ -7,6 +7,8 @@ Built 2026-12-27 by the Updates section, on the Overseer's word. A kept tile cut
 |---|---|
 | `kept-tiles.patch` | the branch as it stands, for the apps |
 | `kept-tiles.round.patch` | the end of `round-2.json`, for the website (the profile's patch changed the same lines) |
+| `larger-letters.patch` | the branch with the first patch in it, for the apps |
+| `larger-letters.round.patch` | the end of `round-2.json` with the second in it, for the website |
 
 ## What changed, in `components/you/KeptShelf.tsx`
 
@@ -30,4 +32,23 @@ Built 2026-12-27 by the Updates section, on the Overseer's word. A kept tile cut
   clear of the count and the cross, and the test names it as the one exception.
 - The profile's wide shelf was measured and not changed. One name is cut there: Filipino's "Mga pagbasa" (Readings),
   by 4px from 1280 wide.
-- Not run: the apps' export, larger letters set on the phone, a real phone, and a language's names in Android's own letters.
+- Not run: the apps' export, a real phone, and a language's names in Android's own letters.
+
+## Larger letters on an Android phone
+
+An Android phone whose letters are set larger multiplies every size of letters once more, and leaves the boxes. So the
+sizes worked out above were drawn too big. Measured on the old code: "Readings" and "Writings" broke inside the word at
+360 with letters at 1.3, in English too; the longest names broke at every width; and a name of two lines ran into the
+cross and the count. `larger-letters.jpg` shows it at 360, in English and in Greek.
+
+- The shelf reads the phone's factor before it is painted, and a name's size is divided by it where its tile has no room
+  for more. Where there is room the letters stay as large as the reader set them.
+- The tiles grow with the letters (130px high, 169 at 1.3), all alike, so the count, the cross and the words keep apart.
+- At normal letters nothing changes: the shelf at 390 in English and in Greek is the same to the pixel.
+- `tests/smoke/kept-tiles.spec.ts` now runs at 1, 1.15 and 1.3, and at 412 too. The round's old code fails all 42 of the larger
+  ones; the new passes 63 of 63 on both trees. No browser on a computer enlarges letters as Android does, so the test
+  imitates it. Types 0, lint 0, both websites build, 2,654 and 2,684 unit tests near it pass.
+- The one exception is the same: Greek's journal at 320 takes three lines.
+- With larger letters the names of the longest languages stay near their normal size, since the tile's width does not
+  grow: in Greek at 360 the name is then smaller than the small line under it.
+- Not run: a real Android phone, and the apps' export.
