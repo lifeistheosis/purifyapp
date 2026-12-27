@@ -38,7 +38,9 @@ bash walk/serve.sh $TREE 3100                                       the tree; to
 | `walk/app.mjs`, `openApp()` | The app's own export (`TREE`'s `out/`), opened as the Android shell opens it, as one reader. `letters: 1.3` draws it as a phone with larger letters does |
 | `walk/fits.mjs 1,1.3 p360 en,de /discover/,/prayers/` | Words that are fitted to their room (the two bars, covers, Discover's tiles, the councils' faces): cut, broken or out of it |
 | `walk/apptiles.mjs <reader> p360 en,de 1,1.3` | You's kept tiles the same way |
+| `IPHONE=25.5` before any of those three | The app as an iPhone's whose Settings say 25.5 px, where 17 is Apple's own: 1.5 times |
+| `walk/iphoneback.mjs 17 25.5 en,el p390 /account/` | The size changed in Settings while the app waits, and back: who hears it |
 
 **Good to know.** The shop's pages keep an answer for 60 seconds (`walk/warm.sh` waits for it). Two runs at a time on four cores, no more, and never two as one reader: what the door is told to refuse, it refuses to everyone.
 
-**A phone's larger letters.** Android's view makes every size of letters larger once more, also one a script or a width has just worked out, and leaves the boxes. `letters` imitates that in Chromium; it is no real phone. Give the app's build the house's `env.sh` too, or it has no accounts.
+**A phone's larger letters.** Android's view makes every size of letters larger once more, also one a script or a width has just worked out, and leaves the boxes. `letters` imitates that in Chromium; it is no real phone. On an iPhone the app enlarges its letters itself since 2.1 (`lib/ui/phoneTextSize.ts`), by a property this browser honours too, so `IPHONE` runs the real thing but for Apple's system font. Give the app's build the house's `env.sh` too, or it has no accounts.

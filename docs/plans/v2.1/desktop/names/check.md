@@ -126,7 +126,7 @@ What holds:
 ## Not checked
 
 - A real phone, Safari, and an installed app: I read the code of 1.9 and 2.0 and compared what they are answered. The export of 2.1 was opened in Chromium; the one for iOS I did not build.
-- An Android phone with larger letters: I imitated them in Chromium, every size multiplied once more as the phone's own view does it. An iPhone's view does not do this.
+- An Android phone with larger letters: I imitated them in Chromium, every size multiplied once more as the phone's own view does it. On an iPhone the app enlarges its letters itself since 2.1 (`lib/ui/phoneTextSize.ts`), by the same sum: `../larger-letters/check.md`.
 - The real accounts service. Mine imitates it, so its own limits and its pace are not known from here.
 - A push arriving on a device; only its words.
 - The live database: how many rows, and how busy it is.

@@ -2,7 +2,7 @@
 
 Written December 27, 2026, by a checker who built none of it and mended nothing.
 
-An Android phone whose letters are set larger makes every size once more as large, also one a script or a width has just worked out, and leaves the boxes. So words that are fitted to their room stop fitting. An iPhone does not do this to an app.
+An Android phone whose letters are set larger makes every size once more as large, also one a script or a width has just worked out, and leaves the boxes. So words that are fitted to their room stop fitting. An iPhone does not do it by itself, but since 2.1 the app does it there (`lib/ui/phoneTextSize.ts`), from its own size up to half again.
 
 | | The word | For what |
 |---|---|---|
