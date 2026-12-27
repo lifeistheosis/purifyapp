@@ -3,6 +3,7 @@
   "over": "docs/plans/v2.1/desktop/bible-front/round.json",
   "of": [
     "docs/plans/v2.1/desktop/today/today.patch",
+    "docs/plans/v2.1/desktop/today/greeting.patch",
     "docs/plans/v2.1/desktop/round-3-dates.patch"
   ]
 }

@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 16:06 · Ven · "one this last push is done we calm down and archive chats": after the push every chat is closed but what 2.1 needs for January 1
+- 16:06 · Checker, 2.1's gate · `b52827f4b` by hand is good. Live since November 28: on the page of a Christmas gift the giver's own line is struck through by the ticket's dashed line; one line, being mended for tonight if it is in time
 - 16:01 · Checker, round 1 · **Yes to 2.1's last mends on the website** (`last-mends/check.md`): six days stay six at every sign-in, and nobody's days go to another's account. The app's side is being looked at
 - 15:59 · Overseer · The last tree `518fd7441286` is proved whole: 19,678 tests, the website's build, and the apps' export at 82.7 MB of 85.0
 - 15:54 · Checker, round 3 · **Yes to Today's first screen:** the free week's words and doors all kept, the same readings as the calendar on 26 days, and twice as quick on a slow phone. Round 3 is through. Two small things of the greeting go along
