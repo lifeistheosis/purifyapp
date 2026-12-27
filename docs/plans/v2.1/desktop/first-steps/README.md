@@ -22,7 +22,7 @@ From 1024 px wide and 600 px tall the steps have a design of their own (his yes,
 
 ## The week on the website's Today (`today-week.patch`, after `first-steps.patch`)
 
-**State: built and walked. Not seen by Edgar yet: `today-week.jpg` is shown to him first.**
+**State: built, walked, and mended after the checker's walk. Edgar's yes to the card came on December 27 (06:53 UTC, typed in the Overseer's chat to its two pictures).** It goes up with the first steps.
 
 The last step names seven days, and the website never named one again: the apps' Today has a card for the day and one that offers to keep one's place, the website's had neither. Now both stand at the head of the website's Today, one at a time.
 
@@ -34,12 +34,21 @@ The last step names seven days, and the website never named one again: the apps'
 | Its day is kept, nothing left to offer | "2 of 7", and tomorrow's step by name |
 
 - **On a phone** it is the apps' own card, over the date. **On a computer** it is one band across the page's grid over the hour's prayer, as wide as it. The page keeps one white button, the prayer's.
-- **For the week it is about, and no longer**: it goes on for someone who comes every few days, is let go after more than a week away, and is gone the day after the seventh. Whoever answered the questions long ago never meets it (`lib/onboarding/todayAsk.ts`).
-- **One asks at a time.** It is the last in the turns of the windows (`lib/ui/windowTurns.ts`): a window that is up or due comes first, and while the card stands none comes over it, the website's word about the app included. Within a minute of a window that was put away nothing asks; a day that is kept is said meanwhile. The evening's streak card asks before the offers, and waits for a new reader's day, as in the apps.
+- **For the week it is about, and no longer**: only a reader who was promised seven days by name has one, so whoever answered before the first steps, or in the old welcome, meets nothing here. It goes on for someone who comes every few days, is let go after more than a week away, ends four weeks after the answer whatever is read since, and is gone the day after the seventh (`lib/onboarding/todayAsk.ts`, and the same rule in the script before the first paint; a test holds the two to one answer).
+- **One asks at a time.** It is the last in the turns of the windows (`lib/ui/windowTurns.ts`): a window that is up or due comes first, and while the card stands none comes over it, the website's word about the app included. Within a minute of a window that was put away nothing asks; a day that is kept is said meanwhile. The evening's streak card asks before the offers, and waits for a new reader's day, as in the app. A day closed with its x is an answer too: no other card comes in its place that day.
 - "Back to Today" at the end of a day, and the way back from signing in, lead to Today. They led to the front page.
 - Nothing changes in the apps, and no words were added.
 
-**Checked, December 27:** the week walked day by day on a computer and a phone, 30 cases each, with the house's design check in English and Arabic (`week.mjs`); the evening, where the streak's card asks alone; the whole unit suite; it lies clean after `first-steps.patch` on the branch and inside round 2.
+**Mended after the checker's walk, December 27:**
+
+1. **A reader of months met "Your first week".** Any day of a week is kept in silence by whoever reads its page to the end, and the day it was kept was all the rule looked at. The rule above came of it, with a test that failed before.
+2. **In the app "Back to Today" opened the website's Today**, under Prayers, with the card there a second time. The browser is not told which build it is; now the device is asked. Walked in the apps' own build (`in-app.mjs`).
+3. The day's card closed with its x brought the account's offer at once.
+4. The reminders' card came after the page when Today was opened by a tap: the browser's answer is remembered while the page lives.
+
+**Left, all small:** on a computer the keyboard meets the x before Begin, as in the card it is taken from; the place closes a second late when another window is due, or when the browser is slow to say whether it holds reminders; after a change of language it is held once by the old words.
+
+**Checked, December 27:** the week walked day by day on a computer and a phone, 73 cases in all, with the house's design check in English and Arabic (`week.mjs`); the evening, where the streak's card asks alone; the whole unit suite; it lies clean after `first-steps.patch` on the branch and inside round 2.
 
 **The page stands still.** A page opened from outside is drawn before it is known whose first week it is, so the card pushed the page down as it came (0.07 on a computer, 0.16 on a phone). Now the words of the reader's own next cards are kept on their device while their week runs, and a few lines of script put the due card's words on the page before anything is painted: an unseen card takes them, so the place is as tall as the card to a tenth of a pixel, in any language and at any width (`lib/onboarding/weekHold.ts`). Whoever has no card has no place and no gap. `still.mjs` measures it: eight cases at five widths, in English and Arabic, all still.
 

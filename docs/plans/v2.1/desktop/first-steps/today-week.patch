@@ -1,5 +1,5 @@
 diff --git a/app/globals.css b/app/globals.css
-index da79cfd07..0a4f66c09 100644
+index da79cfd07f..0a4f66c097 100644
 --- a/app/globals.css
 +++ b/app/globals.css
 @@ -7435,6 +7435,35 @@ html[data-reading-mode="parchment"] .ob-on-mark {
@@ -39,7 +39,7 @@ index da79cfd07..0a4f66c09 100644
   0% { opacity: 0; transform: translateY(-22%); }
   45% { opacity: 1; transform: none; }
 diff --git a/app/layout.tsx b/app/layout.tsx
-index 90f21fb66..d14bb09cb 100644
+index 90f21fb667..d14bb09cbf 100644
 --- a/app/layout.tsx
 +++ b/app/layout.tsx
 @@ -13,6 +13,7 @@ import { THEME_PREPAINT } from "@/lib/reader/prepaint";
@@ -68,7 +68,7 @@ index 90f21fb66..d14bb09cb 100644
       data-pray-door on <html> where the device already knows campaigns are
       not open for this reader, so the switch's place is not held and then
 diff --git a/components/marketing/AppNudge.tsx b/components/marketing/AppNudge.tsx
-index ff6f84b09..abc33ad8a 100644
+index ff6f84b09a..abc33ad8ac 100644
 --- a/components/marketing/AppNudge.tsx
 +++ b/components/marketing/AppNudge.tsx
 @@ -10,7 +10,7 @@ import { goingDone } from "@/lib/nav/going";
@@ -100,14 +100,14 @@ index ff6f84b09..abc33ad8a 100644
        if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
        let url: URL;
 diff --git a/components/onboarding/DayFrame.tsx b/components/onboarding/DayFrame.tsx
-index 78faec604..5814c1d9e 100644
+index 78faec6048..8938d009ad 100644
 --- a/components/onboarding/DayFrame.tsx
 +++ b/components/onboarding/DayFrame.tsx
 @@ -47,7 +47,9 @@ import { CARD_BG } from "@/components/ui/Graphite";
  import { ChevronRight } from "@/components/ui/icons/ChevronRight";
  import { frameFits, ownEnd } from "@/lib/onboarding/dayFrame";
  import { keepDay } from "@/lib/onboarding/keepDay";
-+import { TODAY } from "@/lib/onboarding/today";
++import { todayHref } from "@/lib/onboarding/today";
  import { useWeekDay, type WeekDay } from "@/lib/onboarding/useWeek";
 +import { useWeekHold } from "@/lib/onboarding/useWeekHold";
  import type { WeekStep, WeekStepKey } from "@/lib/onboarding/week";
@@ -129,7 +129,7 @@ index 78faec604..5814c1d9e 100644
              ) : null}
              <Link
 -              href="/"
-+              href={TODAY}
++              href={todayHref()}
                className="tap-press mt-4 inline-flex min-h-11 items-center gap-2 rounded-pill border border-paper/22 bg-paper/[0.03] px-5 font-sans text-ui font-semibold text-paper"
              >
                {/* The way back in the words the app already has for it, in every language (the Catechism's card on Today). */}
@@ -164,7 +164,7 @@ index 78faec604..5814c1d9e 100644
    const mark = useRef<HTMLSpanElement>(null);
    useEffect(() => {
 diff --git a/components/onboarding/RoadCards.tsx b/components/onboarding/RoadCards.tsx
-index d3bfa38d4..ec6b6f038 100644
+index d3bfa38d41..9e8787de85 100644
 --- a/components/onboarding/RoadCards.tsx
 +++ b/components/onboarding/RoadCards.tsx
 @@ -55,11 +55,14 @@ import { readRoad } from "@/lib/onboarding/useWeek";
@@ -177,7 +177,7 @@ index d3bfa38d4..ec6b6f038 100644
  import { movePage } from "@/lib/ui/inPageMove";
  import { lockBodyScroll, unlockBodyScroll } from "@/lib/ui/overlay";
  
-+import { TODAY } from "@/lib/onboarding/today";
++import { todayHref } from "@/lib/onboarding/today";
 +
  import { WhereFrom, WhereFromSky } from "./WhereFrom";
  
@@ -199,16 +199,16 @@ index d3bfa38d4..ec6b6f038 100644
        >
          <Link
 -          href="/signin?next=/"
-+          href={`/signin?next=${TODAY}`}
++          href={`/signin?next=${todayHref()}`}
            onClick={() => {
              markAccountFrom("card");
              countTodayCard("keep", "answered");
 diff --git a/components/onboarding/WeekOnToday.tsx b/components/onboarding/WeekOnToday.tsx
 new file mode 100644
-index 000000000..7d7c0282a
+index 0000000000..c6e49aaf7c
 --- /dev/null
 +++ b/components/onboarding/WeekOnToday.tsx
-@@ -0,0 +1,133 @@
+@@ -0,0 +1,131 @@
 +"use client";
 +
 +// The week's day, and the offer to keep one's place, at the head of the website's Today (December 27, by the first steps'
@@ -219,7 +219,7 @@ index 000000000..7d7c0282a
 +import { useEffect, useState, useSyncExternalStore } from "react";
 +
 +import { dayFrameEnabled } from "@/lib/onboarding/flags";
-+import { ONBOARDING_EVENT, readKeep, readOnboardedDay, readWeek, wasOnboardedAgain, type KeepState } from "@/lib/onboarding/state";
++import { ONBOARDING_EVENT, readKeep, readOnboardedDay, readWeek, type KeepState } from "@/lib/onboarding/state";
 +import { inTheirWeek, isQuestion, todayAsk, type TodayAsk } from "@/lib/onboarding/todayAsk";
 +import { useRoads } from "@/lib/onboarding/useRoads";
 +import { useWeekDay, useWeekToday } from "@/lib/onboarding/useWeek";
@@ -227,8 +227,8 @@ index 000000000..7d7c0282a
 +import { letHoldGo } from "@/lib/onboarding/weekHold";
 +import { useWeekHold } from "@/lib/onboarding/useWeekHold";
 +import { keptOnPage } from "@/lib/onboarding/dayFrame";
-+import { remindersStatus } from "@/lib/push/reminders";
-+import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
++import { mayRemindHere, mayRemindSaid } from "@/lib/onboarding/mayRemind";
++import { isNativeClient, useIsNative } from "@/lib/platform/native";
 +import { atRiskShown } from "@/lib/streak/rope";
 +import { useStreak } from "@/lib/streak/useStreak";
 +import { readLocalSessionUser } from "@/lib/supabase/localSession";
@@ -253,18 +253,15 @@ index 000000000..7d7c0282a
 +  const day = useWeekDay();
 +  const streak = useStreak();
 +  // Who is signed in is read with the rest, before the page is painted, so the card comes with it.
-+  const kept = useSyncExternalStore(subscribe, () => `${readKeep()}|${readWeek().at}|${readWeek().day}|${readOnboardedDay()}|${readLocalSessionUser() ? "in" : ""}`, () => "");
++  const kept = useSyncExternalStore(subscribe, () => `${readKeep()}|${readWeek().at}|${readWeek().day},${readWeek().passed}|${readOnboardedDay()}|${readLocalSessionUser() ? "in" : ""}`, () => "");
 +  const [keep, behind, , , signedIn] = kept.split("|") as [KeepState | "", string, string, string, string];
 +  // Whether this browser can hold reminders takes a moment longer. Null until then: nothing stands there meanwhile, since a
 +  // card that gives way to another at once is a flash.
-+  const [mayRemind, setMayRemind] = useState<boolean | null>(null);
++  const [mayRemind, setMayRemind] = useState<boolean | null>(mayRemindSaid);
 +  useEffect(() => {
 +    if (keep !== "in" || !signedIn) return;
 +    let alive = true;
-+    void remindersStatus().then(
-+      (status) => alive && setMayRemind(status === "not-subscribed"),
-+      () => alive && setMayRemind(false),
-+    );
++    void mayRemindHere().then((may) => alive && setMayRemind(may));
 +    return () => {
 +      alive = false;
 +    };
@@ -272,8 +269,9 @@ index 000000000..7d7c0282a
 +
 +  useWeekHold(day, `${kept}|${mayRemind}`);
 +
-+  // The apps' own Today has its cards already: here nothing is wanted there, and no turn is taken.
-+  const inWeek = !IS_STATIC_EXPORT && roads && kept !== "" && inTheirWeek(readWeek(), readOnboardedDay(), localDay(new Date()));
++  // The apps' own Today has its cards already: on this page nothing is wanted there, and no turn is taken.
++  const now = localDay(new Date());
++  const inWeek = roads && kept !== "" && !isNativeClient() && inTheirWeek(readWeek(), readOnboardedDay(), now);
 +  const keptToday = inWeek && dayFrameEnabled() && day !== null && day.kept !== null && keptOnPage(day.steps[day.kept]);
 +  const wants = todayAsk({
 +    inWeek,
@@ -284,7 +282,7 @@ index 000000000..7d7c0282a
 +    signedIn: signedIn === "in",
 +    mayRemind: mayRemind === true,
 +    streakAsks: atRiskShown(streak, false),
-+    again: inWeek && wasOnboardedAgain(),
++    passed: inWeek && readWeek().passed > 0 && readWeek().day === now,
 +  });
 +
 +  // A question waits for a window that is up, is due, or was put away within the minute, and while it stands none comes
@@ -313,37 +311,37 @@ index 000000000..7d7c0282a
 + * real card in the same frame, or given back when none came.
 + */
 +export function WeekOnToday({ ask }: { ask: TodayAsk }) {
++  const native = useIsNative();
 +  useEffect(() => {
 +    const id = window.setTimeout(letHoldGo, ask === null ? 1000 : 100);
 +    return () => window.clearTimeout(id);
 +  }, [ask]);
 +  useEffect(() => letHoldGo, []);
++  if (native) return null;
 +  return (
 +    <div data-week-slot={ask === null ? "" : "asks"} className="mb-8 lg:mb-6">
 +      {ask === null ? null : <div data-week-on-today={ask}>{ask === "day" || ask === "kept" ? <FirstStepsNudge /> : <KeepCard />}</div>}
-+      {IS_STATIC_EXPORT ? null : (
-+        <div data-week-place aria-hidden>
-+          <div data-week-unseen className="p-5">
-+            <div className="flex items-start gap-3">
-+              <div className="min-w-0 flex-1">
-+                <p data-w="eyebrow" className="font-sans text-caption font-semibold" />
-+                <p data-w="title" className="font-heading text-title-sm font-bold leading-tight" />
-+                <p data-w="line" className="mt-1.5 font-sans text-detail leading-[1.55]" />
-+                <p data-w="second" className="mt-1.5 font-sans text-detail leading-[1.55]" />
-+              </div>
-+              <span data-w="close" className="-me-2 -mt-2 size-11 shrink-0" />
++      <div data-week-place aria-hidden>
++        <div data-week-unseen className="p-5">
++          <div className="flex items-start gap-3">
++            <div className="min-w-0 flex-1">
++              <p data-w="eyebrow" className="font-sans text-caption font-semibold" />
++              <p data-w="title" className="font-heading text-title-sm font-bold leading-tight" />
++              <p data-w="line" className="mt-1.5 font-sans text-detail leading-[1.55]" />
++              <p data-w="second" className="mt-1.5 font-sans text-detail leading-[1.55]" />
 +            </div>
-+            <div data-w="foot" className="mt-4 flex">
-+              <span data-w="button" className="inline-flex min-h-11 items-center gap-2 border px-5 font-sans text-ui font-semibold" />
-+            </div>
++            <span data-w="close" className="-me-2 -mt-2 size-11 shrink-0" />
++          </div>
++          <div data-w="foot" className="mt-4 flex">
++            <span data-w="button" className="inline-flex min-h-11 items-center gap-2 border px-5 font-sans text-ui font-semibold" />
 +          </div>
 +        </div>
-+      )}
++      </div>
 +    </div>
 +  );
 +}
 diff --git a/components/prayers/PrayersTodayClient.tsx b/components/prayers/PrayersTodayClient.tsx
-index a43b208a6..3297143ce 100644
+index a43b208a62..3297143cee 100644
 --- a/components/prayers/PrayersTodayClient.tsx
 +++ b/components/prayers/PrayersTodayClient.tsx
 @@ -8,6 +8,7 @@ import { useChurchDay } from "@/lib/calendar/useChurchDay";
@@ -383,7 +381,7 @@ index a43b208a6..3297143ce 100644
                <TodayHourRule wide={WIDE} />
              </div>
 diff --git a/components/streak/StreakAtRisk.tsx b/components/streak/StreakAtRisk.tsx
-index bec68143e..9504b1c03 100644
+index bec68143ee..9504b1c038 100644
 --- a/components/streak/StreakAtRisk.tsx
 +++ b/components/streak/StreakAtRisk.tsx
 @@ -19,14 +19,14 @@ import { keepDayLinks } from "./StreakSheet";
@@ -406,7 +404,7 @@ index bec68143e..9504b1c03 100644
    const week = ropeWeek(view.strip, todayKey(), view.keptToday);
    return (
 diff --git a/lib/onboarding/__tests__/reminderPromise.test.ts b/lib/onboarding/__tests__/reminderPromise.test.ts
-index 5e0469047..0ffc8ca78 100644
+index 5e0469047b..0ffc8ca78b 100644
 --- a/lib/onboarding/__tests__/reminderPromise.test.ts
 +++ b/lib/onboarding/__tests__/reminderPromise.test.ts
 @@ -17,7 +17,7 @@ describe("the account card's word on reminders", () => {
@@ -420,22 +418,25 @@ index 5e0469047..0ffc8ca78 100644
  
 diff --git a/lib/onboarding/__tests__/todayAsk.test.ts b/lib/onboarding/__tests__/todayAsk.test.ts
 new file mode 100644
-index 000000000..ee74c8474
+index 0000000000..0b06f58a51
 --- /dev/null
 +++ b/lib/onboarding/__tests__/todayAsk.test.ts
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,125 @@
 +// The first week on the website's Today. What a reader would notice if this broke: the days the welcome named never
 +// heard of again; two cards asking at once; "Your first week" over someone who has read here for a year; or an offer of
 +// reminders on a phone's browser that cannot hold them.
 +import { readFileSync } from "node:fs";
 +import { join } from "node:path";
-+import { describe, expect, it } from "vitest";
++import { afterEach, describe, expect, it, vi } from "vitest";
 +
++import { todayHref } from "../today";
 +import { inTheirWeek, isQuestion, todayAsk } from "../todayAsk";
 +import { WEEK_LENGTH, type WeekState } from "../week";
 +
 +const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
-+const at = (n: number, day: string | null): WeekState => ({ at: n, day, passed: 0 });
++/** The seven days by name, which only the first steps promise (../week.ts, planFirstWeek). */
++const plan = ["gospelJohn", "nicaea", "leo", "jesusPrayer", "carthage", "firstLiturgy", "parish"] as const;
++const at = (n: number, day: string | null): WeekState => ({ at: n, day, passed: 0, plan });
 +
 +describe("whose week it is", () => {
 +  it("is theirs from the day they answered", () => {
@@ -458,10 +459,23 @@ index 000000000..ee74c8474
 +    expect(inTheirWeek(at(0, null), null, "2026-12-27")).toBe(false);
 +    expect(inTheirWeek(at(0, null), "2027-02-01", "2026-12-27")).toBe(false);
 +  });
++
++  // A step is kept in silence by whoever reads John 1 to its end, or says the day's readings, however long ago they
++  // answered (the checker's two readers of December 27).
++  it("is nobody's who answered long ago and keeps a day of it today, by reading as they always do", () => {
++    for (const n of [1, 3]) for (const day of ["2027-01-12", "2027-01-13"]) expect(inTheirWeek(at(n, day), "2026-10-15", "2027-01-13")).toBe(false);
++    expect(inTheirWeek(at(5, "2027-01-24"), "2026-12-27", "2027-01-24")).toBe(true);
++    expect(inTheirWeek(at(5, "2027-01-25"), "2026-12-27", "2027-01-25")).toBe(false);
++  });
++
++  it("is nobody's who was never promised seven days by name: whoever answered before the first steps, or in the old welcome", () => {
++    expect(inTheirWeek({ at: 0, day: null, passed: 0 }, "2026-12-27", "2026-12-27")).toBe(false);
++    expect(inTheirWeek({ at: 2, day: "2026-12-27", passed: 0 }, "2026-12-26", "2026-12-27")).toBe(false);
++  });
 +});
 +
 +describe("one thing at a time", () => {
-+  const o = { inWeek: true, waiting: false, kept: true, behind: 1, keep: "open" as const, signedIn: false, mayRemind: true, streakAsks: false, again: false };
++  const o = { inWeek: true, waiting: false, kept: true, behind: 1, keep: "open" as const, signedIn: false, mayRemind: true, streakAsks: false, passed: false };
 +
 +  it("the day first, and once it is kept the offer", () => {
 +    expect(todayAsk({ ...o, waiting: true, kept: false })).toBe("day");
@@ -486,10 +500,14 @@ index 000000000..ee74c8474
 +    expect(todayAsk({ ...o, keep: "in", signedIn: false })).toBe("kept");
 +  });
 +
-+  it("the evening's streak asks alone: before the offer, and before the day of one who was here before", () => {
++  it("the evening's streak comes before the offer, and waits for a new reader's day", () => {
 +    expect(todayAsk({ ...o, streakAsks: true })).toBe("kept");
 +    expect(todayAsk({ ...o, waiting: true, kept: false, streakAsks: true })).toBe("day");
-+    expect(todayAsk({ ...o, waiting: true, kept: false, streakAsks: true, again: true })).toBeNull();
++  });
++
++  it("a day closed unopened is an answer: nothing comes in its place", () => {
++    expect(todayAsk({ ...o, kept: false, passed: true })).toBeNull();
++    expect(todayAsk({ ...o, kept: false, passed: true, keep: "in", signedIn: true })).toBeNull();
 +  });
 +
 +  it("nothing outside their week", () => expect(todayAsk({ ...o, inWeek: false, waiting: true })).toBeNull());
@@ -500,31 +518,46 @@ index 000000000..ee74c8474
 +});
 +
 +describe("where it stands", () => {
-+  it("on the website's Today, first; the apps' build has it on its own Today and never twice", () => {
++  afterEach(() => vi.unstubAllGlobals());
++
++  it("on the website's Today, first, and before the evening's streak", () => {
 +    const page = read("components/prayers/PrayersTodayClient.tsx");
 +    expect(page).toContain("const ask = useTodayAsk();");
-+    expect(read("components/onboarding/WeekOnToday.tsx")).toContain("const inWeek = !IS_STATIC_EXPORT && roads");
 +    const drawn = page.slice(page.indexOf("return ("));
 +    expect(drawn.indexOf("<WeekOnToday ask={ask} />")).toBeGreaterThan(-1);
 +    expect(drawn.indexOf("<WeekOnToday ask={ask} />")).toBeLessThan(drawn.indexOf("<TodayMasthead"));
 +    expect(drawn).toContain('<StreakAtRisk waits={ask === "day"}');
 +  });
 +
-+  it("Back to Today and the way back from signing in lead to Today, not to the front page", () => {
++  it("Back to Today and the way back from signing in lead to Today: the app's own first screen, and the website's page", () => {
++    vi.stubGlobal("window", { navigator: {}, location: { hostname: "purifyapp.net", protocol: "https:" } });
++    expect(todayHref()).toBe("/prayers/today");
++    vi.stubGlobal("window", { androidBridge: { postMessage() {} }, Capacitor: { getPlatform: () => "android", isNativePlatform: () => true }, navigator: {}, location: { hostname: "localhost", protocol: "https:" } });
++    expect(todayHref()).toBe("/");
++    expect(read("components/onboarding/DayFrame.tsx")).toContain("href={todayHref()}");
 +    expect(read("components/onboarding/DayFrame.tsx")).not.toContain('href="/"');
-+    expect(read("components/onboarding/RoadCards.tsx")).toContain("href={`/signin?next=${TODAY}`}");
++    expect(read("components/onboarding/RoadCards.tsx")).toContain("href={`/signin?next=${todayHref()}`}");
++  });
++
++  // The build's name is told to the server alone (lib/platform/buildTarget.ts): in the browser every app says it is the website.
++  it("asks the device whether it is the app, and never the build", () => {
++    for (const f of ["components/onboarding/WeekOnToday.tsx", "lib/onboarding/useWeekHold.ts", "lib/onboarding/today.ts"]) {
++      expect(read(f), f).not.toContain('from "@/lib/platform/buildTarget"');
++      expect(read(f), f).toMatch(/isNativeClient\(\)|useIsNative\(\)/);
++    }
 +  });
 +});
 diff --git a/lib/onboarding/__tests__/weekHold.test.ts b/lib/onboarding/__tests__/weekHold.test.ts
 new file mode 100644
-index 000000000..5ab2e4bc5
+index 0000000000..c9fc0eeb97
 --- /dev/null
 +++ b/lib/onboarding/__tests__/weekHold.test.ts
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,100 @@
 +import { readFileSync } from "node:fs";
 +import vm from "node:vm";
 +import { describe, expect, it } from "vitest";
 +
++import { inTheirWeek } from "../todayAsk";
 +import { HOLD_KEY, HOLD_VARS, WEEK_HOLD_PREPAINT, type HoldWords, type WeekHold } from "../weekHold";
 +
 +const TODAY = "2026-12-27";
@@ -534,7 +567,8 @@ index 000000000..5ab2e4bc5
 +  kept: [2, 3, 4, 5, 6, 7].map((n): HoldWords => ["k", `${n - 1} kept`, `Tomorrow: Day ${n}`, "", "", ""]).concat([["k", "7 kept", "The week is kept", "", "", ""]]),
 +  offer: ["a", "", "An account", "What it keeps", "", "Sign in"],
 +};
-+const week = (at: number, day: string | null, passed = 0) => JSON.stringify({ at, day, passed });
++const plan = ["gospelJohn", "nicaea", "leo", "jesusPrayer", "carthage", "firstLiturgy", "parish"] as const;
++const week = (at: number, day: string | null, passed = 0) => JSON.stringify({ at, day, passed, plan });
 +
 +/** Runs the string as the browser does, at noon of TODAY, and says what it put on <html>. */
 +function held(o: { week?: string; hold?: WeekHold | null; path?: string; answered?: string; eligible?: string; away?: number; throws?: boolean }) {
@@ -586,6 +620,13 @@ index 000000000..5ab2e4bc5
 +    expect(held({ week: week(2, "2026-12-18"), answered: "2026-12-15" })).toBeNull();
 +  });
 +
++  it("says of every reader what the card says: whose week it is, by the same rule (../todayAsk.ts)", () => {
++    for (const promised of [true, false]) for (const answered of ["2026-12-27", "2026-12-26", "2026-12-19", "2026-12-01", "2026-11-29", "2026-11-28", "2026-10-15", "2026-12-28", ""]) for (const day of [null, TODAY, "2026-12-26", "2026-12-20", "2026-12-19", "2026-12-28"]) for (const at of [0, 1, 3, 7]) {
++      const w = { at, day, passed: 0, ...(promised ? { plan } : {}) };
++      expect(held({ week: JSON.stringify(w), answered }) !== null, `${JSON.stringify(w)}, answered ${answered}`).toBe(inTheirWeek(w, answered || null, TODAY));
++    }
++  });
++
 +  it("asks nothing within a minute of a window that was put away", () => {
 +    expect(held({ week: week(1, "2026-12-26"), away: 20_000 })).toBeNull();
 +    expect(held({ week: week(1, TODAY), away: 20_000 })).toBe("k Tomorrow: Day 2");
@@ -612,8 +653,32 @@ index 000000000..5ab2e4bc5
 +    expect(read("app/layout.tsx")).toMatch(/IS_STATIC_EXPORT \? null : \(\s*<script\s+nonce=\{nonce\}\s+suppressHydrationWarning\s+dangerouslySetInnerHTML=\{\{ __html: WEEK_HOLD_PREPAINT \}\}/);
 +  });
 +});
+diff --git a/lib/onboarding/mayRemind.ts b/lib/onboarding/mayRemind.ts
+new file mode 100644
+index 0000000000..a443a88d5e
+--- /dev/null
++++ b/lib/onboarding/mayRemind.ts
+@@ -0,0 +1,18 @@
++// Whether this browser may be offered reminders: it can hold them, has not refused them, and has none yet. The browser takes
++// a moment to say, so its last word is remembered while the page lives, and Today opened again has its card at once.
++
++import { remindersStatus } from "@/lib/push/reminders";
++
++let last: boolean | null = null;
++
++/** The browser's last word, or null before the first. */
++export const mayRemindSaid = (): boolean | null => last;
++
++export async function mayRemindHere(): Promise<boolean> {
++  try {
++    last = (await remindersStatus()) === "not-subscribed";
++  } catch {
++    last = false;
++  }
++  return last;
++}
 diff --git a/lib/onboarding/state.ts b/lib/onboarding/state.ts
-index 632e50a8b..453ec440f 100644
+index 632e50a8b6..453ec440fa 100644
 --- a/lib/onboarding/state.ts
 +++ b/lib/onboarding/state.ts
 @@ -22,6 +22,7 @@ import { roadsBuilt } from "./flags";
@@ -642,28 +707,33 @@ index 632e50a8b..453ec440f 100644
      else window.localStorage.removeItem(AGAIN_KEY);
 diff --git a/lib/onboarding/today.ts b/lib/onboarding/today.ts
 new file mode 100644
-index 000000000..d89d965d1
+index 0000000000..e92f6c4274
 --- /dev/null
 +++ b/lib/onboarding/today.ts
-@@ -0,0 +1,4 @@
-+import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
+@@ -0,0 +1,7 @@
++import { isNativeClient } from "@/lib/platform/native";
 +
-+/** Where Today is: the apps' first screen, and on the website a page of its own, since "/" is the front page there. */
-+export const TODAY = IS_STATIC_EXPORT ? "/" : "/prayers/today";
++/**
++ * Where Today is: the apps' first screen, and on the website a page of its own, since "/" is the front page there. Asked of
++ * the device, once the page is awake: in the browser the build's name is not known (lib/platform/buildTarget.ts).
++ */
++export const todayHref = (): string => (isNativeClient() ? "/" : "/prayers/today");
 diff --git a/lib/onboarding/todayAsk.ts b/lib/onboarding/todayAsk.ts
 new file mode 100644
-index 000000000..51c848599
+index 0000000000..4432af2088
 --- /dev/null
 +++ b/lib/onboarding/todayAsk.ts
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,63 @@
 +// What the website's Today may ask of a reader in their first week, one thing at a time (components/onboarding/WeekOnToday.tsx).
 +//
 +// The apps' Today has carried two small cards since 1.9: the week's own day, and the offer to keep one's place (an account,
 +// then the reminders). The website had neither, so a week named by its days in the welcome was never heard of again, and
 +// nobody was asked about reminders there. Here the two take turns: the day first, and once it is kept the offer.
 +//
-+// Only for the week they are about. A reader who comes back every few days still walks it; one who answered long ago, or
-+// has been away for more than a week, is not met by "Your first week".
++// Only for the week they are about: that of a reader who was promised seven days by name (the first steps of 2.1), within
++// four weeks of the promise. A reader who comes back every few days still walks it; one who has been away for more than a
++// week, or answered long ago, is not met by "Your first week". The day a step was last kept cannot say that alone: a step
++// is kept in silence by whoever reads its page to the end, months after they answered.
 +
 +import type { KeepState } from "./state";
 +import { WEEK_LENGTH, type WeekState } from "./week";
@@ -672,16 +742,19 @@ index 000000000..51c848599
 +
 +/** Days since they last had to do with their week, after which it is let go. */
 +export const LET_GO_DAYS = 7;
++/** Days since they answered, after which no week is a first one: seven steps, one every four days. */
++export const FIRST_WEEKS_DAYS = 28;
 +
 +const daysBetween = (from: string, to: string): number => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 +
 +/** `began`: the day the questions were answered. `today`: the device's own day. */
 +export function inTheirWeek(week: WeekState, began: string | null, today: string): boolean {
++  if (!week.plan || !began) return false;
++  const age = daysBetween(began, today);
++  if (!(age >= 0 && age <= FIRST_WEEKS_DAYS)) return false;
 +  // Its seventh day is behind them: that day still says so, and the next is Today as anyone has it.
 +  if (week.at >= WEEK_LENGTH && week.day !== today) return false;
-+  const last = [began, week.day].filter((d): d is string => d !== null).sort().at(-1);
-+  if (!last) return false;
-+  const since = daysBetween(last, today);
++  const since = daysBetween(week.day !== null && week.day > began ? week.day : began, today);
 +  return since >= 0 && since <= LET_GO_DAYS;
 +}
 +
@@ -699,11 +772,11 @@ index 000000000..51c848599
 +  mayRemind: boolean;
 +  /** From six in the evening, a streak going and today not kept: that card asks for the day already. */
 +  streakAsks: boolean;
-+  /** Asked the new questions after having used Purify before: they may have a streak, and it comes first. */
-+  again: boolean;
++  /** Today's step was closed unopened: they have said no today. */
++  passed: boolean;
 +}): TodayAsk {
-+  if (!o.inWeek) return null;
-+  if (o.waiting) return o.streakAsks && o.again ? null : "day";
++  if (!o.inWeek || o.passed) return null;
++  if (o.waiting) return "day";
 +  if (o.behind >= 1 && o.keep !== "done" && !o.streakAsks) {
 +    // Back from the card's own sign-in: it stands once more, takes note of it, and offers the reminders (RoadCards.tsx).
 +    if (o.keep === "asked" && o.signedIn) return "account";
@@ -716,10 +789,10 @@ index 000000000..51c848599
 +export const isQuestion = (ask: TodayAsk): boolean => ask !== null && ask !== "kept";
 diff --git a/lib/onboarding/useWeekHold.ts b/lib/onboarding/useWeekHold.ts
 new file mode 100644
-index 000000000..4d3c5e8f6
+index 0000000000..bc2760926c
 --- /dev/null
 +++ b/lib/onboarding/useWeekHold.ts
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,63 @@
 +"use client";
 +
 +// Keeps the words of the reader's next cards on their own device while their first week runs, for the place of the card on
@@ -728,15 +801,14 @@ index 000000000..4d3c5e8f6
 +import { useEffect } from "react";
 +
 +import { useTranslate } from "@/components/i18n/MessagesProvider";
-+import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
-+import { nativePlatform } from "@/lib/platform/native";
++import { isNativeClient, nativePlatform } from "@/lib/platform/native";
 +import { pushSupported } from "@/lib/push/client";
-+import { remindersStatus } from "@/lib/push/reminders";
 +import { readLocalSessionUser } from "@/lib/supabase/localSession";
 +
 +import { keptOnPage } from "./dayFrame";
++import { mayRemindHere } from "./mayRemind";
 +import { mayPromiseReminders } from "./reminderPromise";
-+import { readKeep, readOnboardedDay, readWeek, wasOnboardedAgain } from "./state";
++import { readKeep, readOnboardedDay, readWeek } from "./state";
 +import { inTheirWeek, todayAsk } from "./todayAsk";
 +import type { WeekDay } from "./useWeek";
 +import { localDay } from "./week";
@@ -746,14 +818,13 @@ index 000000000..4d3c5e8f6
 +export function useWeekHold(day: WeekDay | null, answered = ""): void {
 +  const { t } = useTranslate();
 +  useEffect(() => {
-+    if (IS_STATIC_EXPORT || !day || !inTheirWeek(readWeek(), readOnboardedDay(), localDay(new Date()))) return;
++    if (isNativeClient() || !day || !inTheirWeek(readWeek(), readOnboardedDay(), localDay(new Date()))) return;
 +    let alive = true;
 +    const keep = readKeep();
-+    const again = wasOnboardedAgain();
 +    const signedIn = !!readLocalSessionUser();
 +    const write = (mayRemind: boolean) => {
 +      if (!alive) return;
-+      const next = todayAsk({ inWeek: true, waiting: false, kept: true, behind: 1, keep, signedIn, mayRemind, streakAsks: false, again: false });
++      const next = todayAsk({ inWeek: true, waiting: false, kept: true, behind: 1, keep, signedIn, mayRemind, streakAsks: false, passed: false });
 +      const second = mayPromiseReminders(nativePlatform()) && pushSupported() ? t("onboard.reminders.needsAccount") : "";
 +      const offer: HoldWords | null =
 +        next === "account"
@@ -763,7 +834,7 @@ index 000000000..4d3c5e8f6
 +            : null;
 +      const tomorrow = (key: string) => t("onboard.week.tomorrow", { title: t(key) });
 +      const hold = {
-+        days: day.steps.map((s, i): HoldWords => ["d", again ? t("onboard.returning.nextEyebrow") : t("onboard.week.eyebrow", { n: i + 1 }), t(s.titleKey), s.bodyKey ? t(s.bodyKey) : "", "", t("onboard.day1.open")]),
++        days: day.steps.map((s, i): HoldWords => ["d", t("onboard.week.eyebrow", { n: i + 1 }), t(s.titleKey), s.bodyKey ? t(s.bodyKey) : "", "", t("onboard.day1.open")]),
 +        kept: day.steps.map((s, i): HoldWords | null => {
 +          if (!keptOnPage(s)) return null;
 +          const after = day.steps[i + 1];
@@ -778,7 +849,7 @@ index 000000000..4d3c5e8f6
 +        // A device that keeps nothing: the card comes as it did, and pushes the page once.
 +      }
 +    };
-+    if (keep === "in" && signedIn) void remindersStatus().then((status) => write(status === "not-subscribed"), () => write(false));
++    if (keep === "in" && signedIn) void mayRemindHere().then(write);
 +    else write(false);
 +    return () => {
 +      alive = false;
@@ -787,7 +858,7 @@ index 000000000..4d3c5e8f6
 +}
 diff --git a/lib/onboarding/weekHold.ts b/lib/onboarding/weekHold.ts
 new file mode 100644
-index 000000000..384f4824b
+index 0000000000..0f5a754b09
 --- /dev/null
 +++ b/lib/onboarding/weekHold.ts
 @@ -0,0 +1,55 @@
@@ -826,12 +897,12 @@ index 000000000..384f4824b
 +  "(function(){try{",
 +  "if(!/^\\/prayers\\/today\\/?$/.test(location.pathname))return;",
 +  "var s=window.localStorage,h=JSON.parse(s.getItem('purify:week.hold')||'null'),w=JSON.parse(s.getItem('purify:week')||'null');",
-+  "if(!h||!w||w.passed>1||s.getItem('purify:firststeps.eligible')!=='1')return;",
++  "if(!h||!w||!w.plan||w.passed>1||s.getItem('purify:firststeps.eligible')!=='1')return;",
 +  // A window was put away within the minute: nothing asks yet (lib/ui/windowTurns.ts).
 +  "var a=0;try{a=Number(window.sessionStorage.getItem('purify:window.away'))||0;}catch(e){}",
 +  "var n=new Date(),q=function(x){return (x<10?'0':'')+x;},t=n.getFullYear()+'-'+q(n.getMonth()+1)+'-'+q(n.getDate());",
-+  "var b=n.getTime()-a,c=b>=0&&b<60000,o=s.getItem('purify:onboarded.day')||'',l=w.day&&w.day>o?w.day:o,u=(Date.parse(t)-Date.parse(l))/864e5;",
-+  "if(!(u>=0&&u<=7))return;",
++  "var b=n.getTime()-a,c=b>=0&&b<60000,o=s.getItem('purify:onboarded.day')||'',l=w.day&&w.day>o?w.day:o,u=(Date.parse(t)-Date.parse(l))/864e5,g=(Date.parse(t)-Date.parse(o))/864e5;",
++  "if(!(u>=0&&u<=7&&g>=0&&g<=28))return;",
 +  "var k=w.day===t?(w.passed||w.at>7?null:(!c&&h.offer)||h.kept[w.at-1]):w.at<7&&!c?h.days[w.at]:null;",
 +  "if(!k)return;",
 +  "var d=document.documentElement,v=['--week-eyebrow','--week-title','--week-line','--week-second','--week-button'],i;",
@@ -847,7 +918,7 @@ index 000000000..384f4824b
 +  for (const name of HOLD_VARS) html.style.removeProperty(name);
 +}
 diff --git a/lib/ui/__tests__/windowTurns.test.ts b/lib/ui/__tests__/windowTurns.test.ts
-index 5fea6e8db..56d5c3a79 100644
+index 5fea6e8db7..56d5c3a797 100644
 --- a/lib/ui/__tests__/windowTurns.test.ts
 +++ b/lib/ui/__tests__/windowTurns.test.ts
 @@ -7,7 +7,7 @@ import { join } from "node:path";
@@ -889,7 +960,7 @@ index 5fea6e8db..56d5c3a79 100644
    });
  
 diff --git a/lib/ui/windowTurns.ts b/lib/ui/windowTurns.ts
-index 3b89446eb..54a596d89 100644
+index 3b89446eb5..54a596d89c 100644
 --- a/lib/ui/windowTurns.ts
 +++ b/lib/ui/windowTurns.ts
 @@ -20,8 +20,13 @@

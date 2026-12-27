@@ -70,7 +70,8 @@ for (const [kind, size] of Object.entries(DEVICES)) {
   };
   const user = { id: "00000000-0000-4000-8000-000000000031", email: "reader@example.com", aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() };
   const session = JSON.stringify({ access_token: "drawing", refresh_token: "drawing", token_type: "bearer", expires_in: 3600, expires_at: 1_900_000_000, user });
-  const week = (n, d) => JSON.stringify({ at: n, day: d, passed: 0 });
+  const plan = ["gospelJohn", "nicaea", "leo", "jesusPrayer", "carthage", "firstLiturgy", "parish"];
+  const week = (n, d) => JSON.stringify({ at: n, day: d, passed: 0, plan });
   const AUTH = "sb-127-auth-token";
   v = await signed(1, { [AUTH]: session, "purify:keep": "in", "purify:week": week(1, day(1)) }); a = await today(v, "reminders");
   is(a.which === "reminders" && a.cards === 1, say(`with an account: ${a.which} ${a.says}`)); await v.ctx.close();
@@ -93,6 +94,21 @@ for (const [kind, size] of Object.entries(DEVICES)) {
   v = await signed(7, { "purify:keep": "done", "purify:week": week(7, day(7)), "purify:onboarded.day": day(0) }); a = await today(v); is(a.which === "kept", say(`the seventh kept: ${a.says}`)); await v.ctx.close();
   v = await signed(8, { "purify:keep": "done", "purify:week": week(7, day(7)), "purify:onboarded.day": day(0) }); a = await today(v); is(a.which === null, say("the day after: nothing")); await v.ctx.close();
   v = await signed(1, { "purify:week": null, "purify:keep": null, "purify:onboarded.day": "2026-09-01" }); a = await today(v); is(a.which === null, say("answered in September: nothing")); await v.ctx.close();
+  // Answered ten weeks ago, and today or yesterday read what happens to be a day of it. Then one who was never promised a week.
+  for (const n of [0, 1]) { v = await signed(1, { "purify:week": week(2, day(n)), "purify:keep": null, "purify:onboarded.day": day(-70) }); a = await today(v); is(a.which === null, say(`answered ten weeks ago, a day of it read ${n ? "today" : "yesterday"}: nothing ${a.says}`)); await v.ctx.close(); }
+  v = await signed(1, { "purify:week": JSON.stringify({ at: 1, day: day(0), passed: 0 }), "purify:keep": null, "purify:onboarded.day": day(0) }); a = await today(v); is(a.which === null, say(`answered in the old welcome yesterday: nothing ${a.says}`)); await v.ctx.close();
+  // The day closed unopened, with no account and nothing offered yet.
+  v = await signed(1, { "purify:week": null, "purify:keep": null }); await v.ctx.addInitScript((w) => { if (!sessionStorage.getItem("walked")) { sessionStorage.setItem("walked", "1"); localStorage.setItem("purify:week", w); } }, week(1, day(0)));
+  a = await today(v); is(a.which === "day", say(`before it is closed: ${a.which}`)); await v.page.locator("[data-week-on-today] button").click(); await v.page.waitForTimeout(1300); a = await ask(v); is(a.which === null, say(`closed unopened: no other card in its place ${a.says}`));
+  a = await today(v); is(a.which === null, say(`and none when the page is opened again ${a.says}`)); await v.ctx.close();
+  // The reminders on a second opening of Today by a tap: there with the page, not after it.
+  if (kind === "computer") {
+    v = await signed(1, { [AUTH]: session, "purify:keep": "in", "purify:week": week(1, day(1)) }); await today(v);
+    await v.page.evaluate(() => { new MutationObserver(() => { const m = document.querySelector("main h1, [data-today-masthead], h1"), c = document.querySelector("[data-week-on-today]"); if (location.pathname === "/prayers/today" && m && !window.__first) window.__first = c ? "with the page" : "after it"; }).observe(document.body, { childList: true, subtree: true }); });
+    await v.page.locator('a[href="/prayers"]').filter({ visible: true }).first().click(); await v.page.waitForURL(/\/prayers$/); await v.page.waitForTimeout(1500); await v.page.evaluate(() => { window.__first = null; });
+    await v.page.locator('a[href="/prayers/today"]').filter({ visible: true }).first().click(); await v.page.waitForURL(/prayers\/today/); await v.page.waitForTimeout(1500);
+    is((await v.page.evaluate(() => window.__first)) === "with the page", say(`the reminders come ${await v.page.evaluate(() => window.__first)}`)); await v.ctx.close();
+  }
   v = await on(0); a = await today(v); is(a.which === null, say(`a visitor: nothing, and the page's own shift is ${(await shift(v)).toFixed(3)}`)); await v.ctx.close();
 
   if (args.includes("--check")) for (const l of ["en", "ar"]) for (const [name, extra] of [["day", { "purify:keep": "done", "purify:week": week(1, day(0)) }], ["account", { "purify:keep": null, "purify:week": week(1, day(1)) }], ["reminders", { [AUTH]: session, "purify:keep": "in", "purify:week": week(1, day(1)) }], ["kept", { "purify:keep": "done", "purify:week": week(1, day(1)) }]]) {
