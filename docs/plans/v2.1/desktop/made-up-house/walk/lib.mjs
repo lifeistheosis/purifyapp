@@ -62,8 +62,10 @@ export async function open(browser, o) {
   page.on("console", (m) => { if (["error", "warning"].includes(m.type())) said.push(`${m.type()}: ${m.text().slice(0, 300)}`); });
   page.on("pageerror", (e) => said.push(`THROWN: ${String(e.stack ?? e).slice(0, 500)}`));
   page.on("response", (r) => { if (r.status() >= 400) bad.push(`${r.status()} ${r.request().method()} ${r.url().slice(0, 160)}`); });
-  page.on("requestfailed", (r) => { const why = r.failure()?.errorText; if (why !== "net::ERR_ABORTED") bad.push(`failed ${why} ${r.url().slice(0, 160)}`); });
+  page.on("requestfailed", (r) => { const why = r.failure()?.errorText; if (why !== "net::ERR_ABORTED" && !why?.startsWith("net::ERR_BLOCKED_BY_CLIENT")) bad.push(`failed ${why} ${r.url().slice(0, 160)}`); });
   await ctx.route("**/api/track**", (r) => r.fulfill({ status: 204, body: "" }));
+  // The house stands alone: its pages reach no outside host, RevenueCat and Stripe among them.
+  if (site !== "live") await ctx.route((u) => !["localhost", "127.0.0.1"].includes(u.hostname), (r) => r.abort("blockedbyclient"));
   if (site === "live") await ctx.route("**/*", (r) => (["GET", "HEAD", "OPTIONS"].includes(r.request().method()) ? r.fallback() : r.abort()));
   if (route) await route(ctx, page);
   if (day) await page.clock.install({ time: new Date(day) });
