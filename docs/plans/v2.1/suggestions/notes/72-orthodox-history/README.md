@@ -1,6 +1,6 @@
 # 71, 72, 73. Orthodox History, the line to Christ, and a patriarch's own page
 
-**State, December 27, 2026: all of it is drawn, the Overseer has looked at it, and it is with him since 03:41 UTC,** as one ask for the four pages (`asks/history`). Nothing is built before his yes, and no app code is on the branch. The code is `held.patch`, its pictures are `held-pictures.patch`.
+**State, December 27, 2026: all of it is drawn, and he has seen it.** His answer, tapped at 04:23 UTC (`asks/history`): **Maybe, "just keep the line clear early on".** The four pages stand as they are but for this, and the line is being drawn again. Nothing is built before his yes, and no app code is on the branch. The code is `held.patch`, its pictures are `held-pictures.patch`: this save has the Overseer's four small mends in it, checked.
 
 ![](before-after.jpg)
 
@@ -28,7 +28,7 @@ Four asks, or one with all four: the Overseer's call. The pictures are in `ask/`
 |---|---|---|---|
 | From Christ to today | A new page: Christ, the twelve Churches, who began each, and who leads it today. | A tap on a Church opens its whole line. They stand by age, never by rank, and nothing says who is in communion with whom. I recommend yes. The risk: Rome stands there until 1054, and some readers will ask about that. | `over-after` |
 | History's front | History opens on ten pictures, from Pentecost to the Liturgy today, not on a long list. | All 42 events stay, one tap further, in the timeline. The line under the title says what the page is. The count he chose on December 20 moved to the timeline's door. I recommend yes. The risk: whoever knew the old page taps once more. | `history-before`, `history-after` |
-| The line | Every bishop from St. Andrew to Bartholomew, with the saints large and their icons. | Christ stands over it. 31 of the 62 saints have an icon of their own now, 24 before. A saint without one keeps the same large name. The other eleven Churches take this design, and the lists of seven of them are in. I recommend yes. The risk: if it goes live before them, one Church's line stands alone. | `line-before`, `line-after` |
+| The line | Every bishop from St. Andrew to Bartholomew, with the saints large and their icons. | Christ stands over it. 30 of the 62 saints have an icon of their own now, 24 before. A saint without one keeps the same large name. The other eleven Churches take this design, and the lists of seven of them are in. I recommend yes. The risk: if it goes live before them, one Church's line stands alone. | `line-before`, `line-after` |
 | A patriarch's page | Each patriarch gets a page: what he did, and who came before and after him. | Two are written, from named old books: Jeremias II, and Nestorius, whose page says first that a council condemned him. The other 203 show their years and their neighbors until their lives are written. I recommend yes. The risk: it is long work, ten lives at a time. | `man-after`, `saint-after` |
 
 A priest reads the lines under "For the clergy check" before anything goes live.
@@ -71,6 +71,7 @@ Further down on a computer: `front-computer-2.jpg`.
 | **Ten pictures: Pentecost, eight events, today** | The eight are ones the app itself marks as era-defining, and no age gives two: 303, 325, 843, 988, 1054, 1453, 1794, 1917 | Two thousand years, with a beginning and a today |
 | **Events, not ages** | "The Great Persecution under Diocletian" is a story. "Age of persecution, 100 to 313" is a drawer | Each picture asks to be opened |
 | **It ends with today: the Divine Liturgy.** The picture opens "Your first Liturgy" | History that stops at a schism or a persecution leaves out that the Church is alive | A newcomer learns that they can walk in this Sunday |
+| **And it is an ordinary parish:** All Saints in Bloomington, Indiana | Drawn first was St. George's, the Patriarchate's own church. Under twelve equal Churches that reads as a side taken | They see the priest, the candles and people like themselves, as in the church near them |
 | **The pictures tell the time by themselves:** icons, then a painting, then black and white, then color | They are the app's own event pictures, in the order things happened | Time passes before a year is read |
 | **The timeline and the map stand below** | All 42 events stay. The map is his pick of October 24, and only its years changed, to DM Sans | Nothing he has is lost. Old links to an age still work, and the red number of a new event stands at the timeline's door, so it still leads to it |
 
@@ -90,7 +91,7 @@ Further down on a computer: `line-computer-middle.jpg`, `line-computer-end.jpg`.
 |---|---|---|
 | **Christ stands apart from the line.** On a computer He stays at the left while all 268 go by. No number and no year stand by Him, and nothing calls a bishop His successor | He is not the first of a row of bishops. He is with them | Wherever you are in the line, you see whose it is |
 | **The Church's own name is the title** | Twelve lines need twelve titles, and "From Christ to today" is the page over them | You know where you are |
-| **The saints lead.** 31 icons, each large enough to see a face | His word: "show all the saints, but also show all their icons" | Color comes from the icons alone. The page has no other |
+| **The saints lead.** 30 icons, each large enough to see a face | His word: "show all the saints, but also show all their icons" | Color comes from the icons alone. The page has no other |
 | **A saint without an icon keeps the same large name,** his years under it. No frame, no empty box, no drawn face | No face is ever made up | Nothing looks broken or unfinished |
 | **An icon known only from a small file stands smaller** | Six saints. Enlarged, their faces blur, and no tool may sharpen an icon | Every face is clear |
 | **The men between, all of them, small,** in the list's own words | "nobody scrolls past a hundred names" | The last 99, who are the first 99 rows today, take less than a screen and a half on a phone |
@@ -170,7 +171,6 @@ Theology asks a priest who stands in a line and who is a saint (`docs/plans/theo
 ## The risk
 
 - **One city's line alone would offend.** The Russian Church has not been in communion with this Patriarch since 2018. The page over twelve Churches is the answer, so it should not go live with Constantinople alone for long. Eight of the twelve lists are in; Rome's, Greece's, Bulgaria's and Romania's are still to come.
-- **"Today" on History's front shows the Liturgy in St. George's, the church of the Patriarchate in Constantinople.** It is the best photograph of a Liturgy the app has, and the timeline uses it for 2018. The page does not name the church except in the credit. If he would rather show no one's side, any photograph of a Liturgy with known rights takes its place.
 - **Greek art may stand in the app, never in an advert or a post** (`lib/marketing/heritagePictures.ts`). That is St. Barnabas here, a fresco of Hosios Loukas. A picture of this page made for a post leaves him out.
 - **On a phone Christ stands first on both pages,** so whoever goes from the twelve to one line meets Him twice, at the same size. It is the price of each line being whole by itself.
 
@@ -196,6 +196,10 @@ Each is a part of its own file. None is changed and none is enlarged. `cut-churc
 
 **Where each beginning is written:** Jerusalem, Eusebius II.1. Antioch, III.36. Alexandria, II.16 and II.24. Rome, III.4. Athens, III.4 and Acts 17:34. Cyprus, Acts 4:36, 13:4 and 15:39. Georgia, Socrates I.20. Constantinople, the Patriarchate's own list. The years 870, 988, 1219 and 1359 are those of the table he said yes to (`docs/plans/v2.0/patriarchs-lineages.md`), and Theology names their sources.
 
+## The Liturgy today
+
+"All Saints Orthodox Church, Bloomington, Indiana. Divine Liturgy in progress", December 24, 2010, by Vmenkov, CC BY-SA 3.0, named at the foot of History's front ([Commons](https://commons.wikimedia.org/wiki/File:Monroe_County_-_All_Saints_Orthodox_Church_-_divine_liturgy_-_P1040498.JPG)). It is shown in part, from under the hall's ceiling down, and nothing in it is changed. `cut-front.mjs` makes it again. Of the seventeen looked at, it alone shows the altar, the clergy, the icons and the people in one look, and is no Patriarchate's church. Next best is a small new parish in Żyrardów, Poland, in June 2026, where no face is seen ([Commons](https://commons.wikimedia.org/wiki/File:Cerkiew_%C5%9Bw._Miko%C5%82aja_w_%C5%BByrardowie_(czerwiec_2026)_-_Boska_Liturgia.jpg)).
+
 ## The saints' icons: which stand sharp
 
 An icon stands 174 points wide on the line, so a good screen wants 348 pixels. The Overseer asked for the 24 that were there first.
@@ -213,12 +217,12 @@ An icon stands 174 points wide on the line, so a good screen wants 348 pixels. T
 | Eutychius, Euthymios, Ignatius I | 16th or 17th century, and twice the Skylitzes | 315, 322, 330 | Very nearly. They stay |
 | Gregory the Theologian, Proclus, Anatolios, Germanos I, Tarasios, Nikiforos I | Their pictures were too small | 760 to 1440 now | **Sharp, from another source:** old frescoes, below |
 | Methodius I | His picture was too small | 291 now | Nearly, from a fresco that names him |
-| Onesimos | Menologion of Basil II | 320 | **Stands smaller.** He is small in the page he is painted on. Cut close on his face, as asked. No fresco in the archive names him |
+| Onesimos | Menologion of Basil II | 172 at his face | **By his name alone.** That page shows him beaten to death, small. Cut to his halo and face, what is seen is flaked paint over his hair and mouth. No fresco in the archive names him, and Commons has no other picture of him |
 | Alexandros | The picture he shares with John IV and Paul IV, used with permission | 206 | **Stands smaller** |
 | John IV the Faster | A fresco of Dečani | 260 | **Stands smaller** |
 | Nicholas I Mysticos, Stephanos I, Polyeuktos | The Skylitzes | 216, 250, 250 | **Stand smaller.** The whole manuscript is said to be free online (Madrid, Biblioteca Nacional, Vitr. 26-2). How large its pictures are I could not confirm |
 
-**Seven more saints now have an icon,** whom the app had none of: Metrophanes, Nectarius, Arsacius, Atticus, Maximian, Flavian and Gennadios. That makes 31 of 62.
+**Seven more saints now have an icon,** whom the app had none of: Metrophanes, Nectarius, Arsacius, Atticus, Maximian, Flavian and Gennadios. With St. Onesimos by his name alone, that makes 30 of 62.
 
 ### The frescoes
 
@@ -290,7 +294,7 @@ So 24 of the 62 had an icon of their own, not 26.
 ## For the build
 
 1. **The apps must not carry these pictures.** As drawn, the export is 85.7 MB packed, and the guard stops at 85.0. With the pictures left to the website, as History's own are: 80.8. With that, and in the apps one page that fetches a man's facts in place of 205 pages: 80.1. So:
-   - `/history/line/`, `/history/churches/` and `/history/front/` join the streamed folders, in all three lists (`lib/media/streamed.ts`, `STASH_PATHS`, `next.config.ts`), under the names they have. Their pages then ask through `streamedUrl`, the photograph of the Liturgy too (`FRONT_TODAY`, which names it by its website address).
+   - `/history/line/`, `/history/churches/` and `/history/front/` join the streamed folders, in all three lists (`lib/media/streamed.ts`, `STASH_PATHS`, `next.config.ts`), under the names they have. Their pages then ask through `streamedUrl`.
    - With no signal a saint then stands as a saint without an icon does, by his name alone. The twelve and Christ could be carried as AVIF, about 0.8 MB, so the first page is whole anywhere.
    - All twelve lists together have well over a thousand men. A page each is for the website, where a search engine reads it.
 2. **Tests that follow the change** (each fails until it does): four in `lib/history/__tests__/succession.test.ts`, one in `lib/i18n/__tests__/catalogs.test.ts`, two in `lib/theology/__tests__/round12.test.ts` (the title and the count line of December 20). Three that follow it already are in the patch: `lib/history/__tests__/timelineLink.test.ts`, `lib/release/__tests__/live.test.ts` and `tests/smoke/history.spec.ts`.

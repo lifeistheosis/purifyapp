@@ -21,7 +21,7 @@ CUTS = {
     "cyprus": (FROM, "st-barnabas.jpg", 410, 85, 470),
     "greece": (FROM, "st-dionysius.jpg", 1055, 210, 960),
     "georgia": (FROM, "st-nino.jpg", 241, 31, 430),
-    "bulgaria": (FROM, "st-boris.jpg", 632, 385, 610),
+    "bulgaria": (FROM, "st-boris-icon.jpg", 252, 20, 452),
     "russia": (FROM, "st-vladimir.jpg", 1170, 150, 800),
     "serbia": (FROM, "st-sava.jpg", 460, 0, 720),
     "romania": (FROM, "curtea-de-arges.jpg", 480, 40, 900),

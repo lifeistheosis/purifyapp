@@ -327,7 +327,7 @@ index 000000000..bd8e32d7d
 +}
 diff --git a/components/history/HistoryFront.tsx b/components/history/HistoryFront.tsx
 new file mode 100644
-index 000000000..3608406b1
+index 000000000..5026fdcc6
 --- /dev/null
 +++ b/components/history/HistoryFront.tsx
 @@ -0,0 +1,98 @@
@@ -401,7 +401,7 @@ index 000000000..3608406b1
 +            const e = frontEvent(slug);
 +            return <Cell key={slug} href={`/history/${slug}`} avif={`/history/front/${slug}.v1.avif`} src={`/history/front/${slug}.v1.webp`} year={<En>{frontYear(e)}</En>} name={<En>{frontName(e)}</En>} />;
 +          })}
-+          <Cell end="today" href={FRONT_TODAY.href} avif={FRONT_TODAY.avif} src={FRONT_TODAY.jpg} year={<T k="study.history.succession.today" />} name={<T k="invite.what" />} />
++          <Cell end="today" href={FRONT_TODAY.href} avif={FRONT_TODAY.avif} src={FRONT_TODAY.webp} year={<T k="study.history.succession.today" />} name={<T k="invite.what" />} />
 +        </ol>
 +
 +        <Link href="/history/timeline" className="hf-all tap-press">
@@ -615,10 +615,10 @@ index 000000000..3606b03a7
 +  );
 +}
 diff --git a/components/history/SuccessionLine.tsx b/components/history/SuccessionLine.tsx
-index 71e3fd5d2..ff8cd950e 100644
+index 71e3fd5d2..8c63ba424 100644
 --- a/components/history/SuccessionLine.tsx
 +++ b/components/history/SuccessionLine.tsx
-@@ -1,273 +1,395 @@
+@@ -1,273 +1,403 @@
 -// The line of Constantinople's bishops, from Bartholomew today back to the
 -// Apostle Andrew and Christ who called him (2.0; the website first, the apps
 -// from 2.0 at his word of 2026-12-05). His word, 2026-12-02: "i want you to make a full entire lineage
@@ -685,7 +685,7 @@ index 71e3fd5d2..ff8cd950e 100644
 +  const own = OF_THE_LINE[b.see];
 +  if (own?.cut[b.name]) return own.cut[b.name];
 +  if (b.first) return `/history/churches/${b.see}.v1.webp`;
-+  if (!b.page || own?.notHis.has(b.name)) return null;
++  if (!b.page || own?.byName.has(b.name)) return null;
 +  return getSaint(b.page)?.iconUrl ?? null;
 +}
 +
@@ -728,8 +728,11 @@ index 71e3fd5d2..ff8cd950e 100644
 +  small: Set<string>;
 +  /** The part of a wide picture he stands in. */
 +  focus: Record<string, string>;
-+  /** The picture on the page he shares with others is not of him: St. Alexander stands on Paul IV's. */
-+  notHis: Set<string>;
++  /**
++   * Whose page has a picture that does not stand here, so his name stands alone. St. Onesimos' shows him beaten to death,
++   * small, and cut close there is flaked paint where his face was. Paul IV's is of St. Alexander, on the page they share.
++   */
++  byName: Set<string>;
 +}
 +
 +const OF_THE_LINE: Partial<Record<Church["id"], OfTheLine>> = {
@@ -738,7 +741,6 @@ index 71e3fd5d2..ff8cd950e 100644
 +      (
 +        [
 +          ["Andrew the Apostle", "andrew.v1"],
-+          ["Onesimos", "onesimos.v2"],
 +          ["Alexandros", "alexandros.v1"],
 +          ["Paul I", "paul-i.v1"],
 +          ["Nicholas I Mysticos", "nicholas-i-mysticos.v1"],
@@ -765,9 +767,9 @@ index 71e3fd5d2..ff8cd950e 100644
 +        ] as const
 +      ).map(([name, file]) => [name, `/history/line/${file}.webp`]),
 +    ),
-+    small: new Set(["Onesimos", "Alexandros", "John IV the Fasting", "Stephanos I", "Nicholas I Mysticos", "Polyeuktos"]),
++    small: new Set(["Alexandros", "John IV the Fasting", "Stephanos I", "Nicholas I Mysticos", "Polyeuktos"]),
 +    focus: { "Kallistos I": "44% 20%" },
-+    notHis: new Set(["Paul IV"]),
++    byName: new Set(["Onesimos", "Paul IV"]),
 +  },
 +};
 +
@@ -1119,10 +1121,13 @@ index 71e3fd5d2..ff8cd950e 100644
 +export function SuccessionLine({ lead, church }: { lead: ReactNode; church: Church }) {
 +  const line = lineOf(church.id);
 +  const today = line[0];
-+  const first = line.at(-1)!;
-+  const wall = successionWall((b) => !!iconOf(b), line);
++  const hasIcon = (b: Bishop) => !!iconOf(b);
++  // The saint on the Church's door, and whoever its list has before him.
++  const founder = line.findIndex((b) => b.first);
++  const before = founder < 0 ? [] : successionWall(hasIcon, line.slice(founder + 1));
++  const wall = successionWall(hasIcon, founder < 0 ? line : line.slice(0, founder + 1));
 +  // The note stands where the men begin of whom no writing of their own time speaks.
-+  const firstColumn = first.traditional ? wall.findIndex((p) => p.column) : -1;
++  const firstColumn = line.at(-1)!.traditional ? wall.findIndex((p) => p.column) : -1;
    return (
 -    <section className="history-line bg-night px-5 pb-16 pt-5 md:px-8 md:pt-12" data-succession="">
 -      <div className={`mx-auto w-full max-w-[760px] ${DESKTOP_READING.wide}`}>
@@ -1134,11 +1139,14 @@ index 71e3fd5d2..ff8cd950e 100644
 +        <div className="line-way">
 +          <ol className="line-wall">
 +            {church.from ? <Mother of={church} /> : null}
-+            {first.first ? <First b={first} /> : <Beginning c={church} />}
++            {before.map((p) => (
++              <PlaceOf key={p.key} place={p} tradition={false} />
++            ))}
++            {founder < 0 ? <Beginning c={church} /> : <First b={line[founder]} />}
 +            {wall.map((p, i) => (
 +              <PlaceOf key={p.key} place={p} tradition={i === firstColumn} />
 +            ))}
-+            <Today b={today} rest={restOf(wall.length + (church.from ? 1 : 0))} />
++            <Today b={today} rest={restOf(before.length + wall.length + (church.from ? 1 : 0))} />
 +          </ol>
 +          <Said className="line-promise" words={HE_SAID.promise} />
  
@@ -1387,10 +1395,10 @@ index 809d97462..e2d76cd15 100644
          <T k="study.history.exploreTimeline" />
 diff --git a/components/history/history-front.css b/components/history/history-front.css
 new file mode 100644
-index 000000000..1223668a6
+index 000000000..ed985f4a0
 --- /dev/null
 +++ b/components/history/history-front.css
-@@ -0,0 +1,374 @@
+@@ -0,0 +1,378 @@
 +/*
 + * History's front (note 71; components/history/HistoryFront.tsx), in the line's own type and greys (succession-line.css).
 + *
@@ -1523,6 +1531,10 @@ index 000000000..1223668a6
 +}
 +.hf-cell[data-end="today"] .hf-pic {
 + aspect-ratio: 3 / 2;
++}
++/* Where the frame is wide and low, the heads stay in it. */
++.hf-cell[data-end="today"] img {
++ object-position: 50% 23%;
 +}
 +
 +/* The door to every event. */
@@ -1869,10 +1881,10 @@ index 000000000..62e46a149
 +}
 diff --git a/components/history/succession-line.css b/components/history/succession-line.css
 new file mode 100644
-index 000000000..527d63876
+index 000000000..38a920e3c
 --- /dev/null
 +++ b/components/history/succession-line.css
-@@ -0,0 +1,491 @@
+@@ -0,0 +1,495 @@
 +/*
 + * The line from Christ to today (note 72; components/history/SuccessionLine.tsx). It is the front page's line of names in
 + * full, in the same type and the same greys: the two read as one work.
@@ -2238,7 +2250,7 @@ index 000000000..527d63876
 +  margin-top: 0.75rem;
 + }
 + .line-first {
-+  --icon: 204px;
++  --icon: 192px;
 +  --name: 25px;
 +  grid-column: span 2;
 + }
@@ -2262,9 +2274,13 @@ index 000000000..527d63876
 +  gap: 0.375rem;
 +  padding-block: 0.125rem;
 + }
++ /* Here too a long name breaks first, and years that still have no room take a second line. */
++ .line-man > :first-child {
++  flex-shrink: 1000;
++ }
 + .line-man-when {
-+  flex: none;
 +  font-variant-numeric: tabular-nums;
++  text-align: end;
 + }
 + .line-span {
 +  display: none;
@@ -2778,10 +2794,10 @@ index 64e8a4a71..c8febdf28 100644
    });
 diff --git a/lib/history/churches.ts b/lib/history/churches.ts
 new file mode 100644
-index 000000000..e3da8323c
+index 000000000..694f2a18a
 --- /dev/null
 +++ b/lib/history/churches.ts
-@@ -0,0 +1,78 @@
+@@ -0,0 +1,80 @@
 +// The Churches of "From Christ to today" (note 76). His word, 2026-12-27: "we're going to do all the canonical ones ... Just
 +// do the major canonical ones, put their lineage", and of these twelve: "Use these twelve".
 +//
@@ -2839,16 +2855,18 @@ index 000000000..e3da8323c
 +  { id: "constantinople", name: "Constantinople", saint: "St. Andrew", today: "Bartholomew" },
 +  // Acts 13:4 and 15:39: Barnabas "sailed unto Cyprus", his own country (Acts 4:36).
 +  { id: "cyprus", name: "Cyprus", saint: "St. Barnabas", today: "Georgios" },
-+  // Acts 17:34; Eusebius III.4: "the first bishop of the church at Athens".
++  // Acts 17:34; Eusebius III.4: "the first bishop of the church at Athens". The Church's own calendar has St. Hierotheus before
++  // him, and so has its line (docs/plans/theology/lines/for-a-priest.md, 35).
 +  { id: "greece", name: "Greece", saint: "St. Dionysius", today: "Ieronymos II" },
 +  // Socrates, Church History I.20: "In what Manner the Iberians were converted to Christianity".
 +  { id: "georgia", name: "Georgia", saint: "St. Nino", year: "4th century", begins: { event: "conversion-of-georgia", says: "The Conversion of Georgia" }, today: "Shio III" },
-+  { id: "bulgaria", name: "Bulgaria", saint: "St. Boris", year: "870", begins: {}, from: "constantinople", today: "Daniel" },
++  { id: "bulgaria", name: "Bulgaria", saint: "St. Boris", year: "870", begins: {}, from: "constantinople", today: "Daniil" },
 +  { id: "russia", name: "Russia", saint: "St. Vladimir", year: "988", begins: { event: "conversion-of-kievan-rus" }, from: "constantinople", today: "Kirill" },
 +  { id: "serbia", name: "Serbia", saint: "St. Sava", year: "1219", from: "constantinople", today: "Porfirije" },
-+  // No icon of St. Hyacinth with known rights was found, so a church of Curtea de Argeș, his see, stands for its line.
++  // Iachint is Hyacinth in Romanian, and his name in his own Church's English. No icon of him with known rights was found, so a
++  // church of Curtea de Argeș, where he lived, stands for its line.
 +  {
-+    id: "romania", name: "Romania", saint: "St. Hyacinth", year: "1359", from: "constantinople", today: "Daniel",
++    id: "romania", name: "Romania", saint: "St. Iachint", year: "1359", from: "constantinople", today: "Daniel",
 +    credit: {
 +      says: "The church of St. Nicholas, Curtea de Argeș. Photograph by fusion-of-horizons, shown in part.",
 +      licence: "CC BY 2.0",
@@ -2862,10 +2880,10 @@ index 000000000..e3da8323c
 +export const churchHref = (id: ChurchId) => `/history/apostolic-succession/${id}`;
 diff --git a/lib/history/front.ts b/lib/history/front.ts
 new file mode 100644
-index 000000000..cd6ead1a1
+index 000000000..15626d10c
 --- /dev/null
 +++ b/lib/history/front.ts
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,49 @@
 +// What History opens with (note 71): ten pictures, from Pentecost to the Liturgy today, in the order they happened.
 +//
 +// Eight events stand between the two. Each is one the registry ranks era-defining (importance 1, lib/history/events.ts),
@@ -2887,18 +2905,19 @@ index 000000000..cd6ead1a1
 +] as const;
 +
 +/**
-+ * Today: the Liturgy in the church of St George at the Patriarchate, where the line of bishops ends too. The photograph is the
-+ * one the timeline shows for 2018, and is credited here because it stands here as itself.
++ * Today: the Liturgy in an ordinary parish. No Patriarchate's church stands here, since the page takes no side between the
++ * Churches (.claude/rules/content.md), and a newcomer sees what waits behind the door of the church near them. The photograph
++ * is credited here because it stands here as itself.
 + */
 +export const FRONT_TODAY = {
 +  href: "/start/first-liturgy",
-+  avif: "/history/media/moscow-constantinople-schism-2018.avif",
-+  jpg: "/history/media/moscow-constantinople-schism-2018.jpg",
++  avif: "/history/front/liturgy-today.v1.avif",
++  webp: "/history/front/liturgy-today.v1.webp",
 +  credit: {
-+    says: "The Divine Liturgy in the church of St. George, Constantinople. Photograph by Andrew Gould, shown in part.",
-+    licence: "CC BY-SA 2.0",
-+    deed: "https://creativecommons.org/licenses/by-sa/2.0/",
-+    source: "https://commons.wikimedia.org/wiki/File:Church_of_St_George_during_liturgy.jpg",
++    says: "The Divine Liturgy at All Saints Orthodox Church, Bloomington, Indiana. Photograph by Vmenkov, shown in part.",
++    licence: "CC BY-SA 3.0",
++    deed: "https://creativecommons.org/licenses/by-sa/3.0/",
++    source: "https://commons.wikimedia.org/wiki/File:Monroe_County_-_All_Saints_Orthodox_Church_-_divine_liturgy_-_P1040498.JPG",
 +  },
 +};
 +
@@ -2916,10 +2935,10 @@ index 000000000..cd6ead1a1
 +export const frontName = (e: HistoryEventMeta) => e.title.replace(` of ${e.yearStart}`, "");
 diff --git a/lib/history/lines.ts b/lib/history/lines.ts
 new file mode 100644
-index 000000000..285c6a085
+index 000000000..a0700d30c
 --- /dev/null
 +++ b/lib/history/lines.ts
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,93 @@
 +// Every Church's line, in one shape (note 76). Constantinople's list is read in succession.ts, which sets its rows in order and
 +// makes one man of his several terms. Every other Church's list is gathered with that done: one row for each man, newest
 +// first, and in order (docs/plans/theology/lines/README.md, "The shape"). A Church's line opens on the day its file is here.
@@ -2939,11 +2958,15 @@ index 000000000..285c6a085
 +
 +/** A line whose rows stand in order, one for each man. */
 +export function lineFrom(see: ChurchId, rows: readonly LineRow[]): Bishop[] {
-+  const began = CHURCHES.find((c) => c.id === see)?.begins;
++  const church = CHURCHES.find((c) => c.id === see);
 +  let year = 0;
 +  // Two men of one name, to whom the list gives no number, each keep a page of their own: his first year stands in its address.
 +  const twice = new Set(rows.map((r) => idOf(r.name)).filter((id, i, all) => all.indexOf(id) !== i));
-+  const line = [...rows].reverse().map((r, i): Bishop => {
++  const oldest = [...rows].reverse();
++  // The saint on his Church's door, whose picture and place are the first; nobody where the Church began with one who was no
++  // bishop. He is the first of his line in every Church but Greece, whose calendar has St. Hierotheus before St. Dionysius.
++  const founder = church && !church.begins ? oldest.findIndex((r) => r.saint && `St. ${r.name}`.startsWith(church.saint)) : -1;
++  const line = oldest.map((r, i): Bishop => {
 +    const today = /^\d+-$/.test(r.served.trim());
 +    // A man without years keeps the year of the one before him, for his age of the Church alone: no year is shown for him.
 +    year = yearsOf(r.served || (r.within ?? ""))?.[0] ?? year;
@@ -2960,8 +2983,7 @@ index 000000000..285c6a085
 +      ...(r.page ? { page: r.page } : {}),
 +      traditional: false,
 +      today,
-+      // The saint his Church began with, whose picture and place are the first; not where it began with one who was no bishop.
-+      first: i === 0 && !began,
++      first: i === founder,
 +    };
 +  });
 +  return line.reverse();
@@ -3012,7 +3034,7 @@ index 000000000..285c6a085
 +}
 diff --git a/lib/history/men.ts b/lib/history/men.ts
 new file mode 100644
-index 000000000..51ad06686
+index 000000000..141853beb
 --- /dev/null
 +++ b/lib/history/men.ts
 @@ -0,0 +1,92 @@
@@ -3061,7 +3083,7 @@ index 000000000..51ad06686
 +        {
 +          when: "1579, 1584",
 +          what: "Twice deposed, and twice restored",
-+          text: "He was put out of his see twice without cause, and came back each time. In those years the old patriarchal church was turned into a mosque.",
++          text: "He was removed twice without cause, and came back each time. In those years the old patriarchal church was turned into a mosque.",
 +        },
 +        {
 +          when: "1589",
