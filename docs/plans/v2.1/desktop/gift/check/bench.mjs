@@ -84,7 +84,7 @@ async function rest(req, u, body) {
   const wear = `set local role ${role}; do $w$ begin perform set_config('request.jwt.claims', ${lit(me === "server" || !me ? { role } : me)}, true); end $w$;`;
   const inside = (sql) => run(`begin; ${wear} ${sql}; commit;`);
   const name = u.pathname.split("/").pop();
-  let r, list = true;
+  let r, list = true, all;
   if (u.pathname.startsWith("/rest/v1/rpc/")) {
     list = (await run(`select bool_or(proretset) from pg_proc where proname = ${lit(name)}`)).out === "t";
     const args = req.method === "GET" ? Object.fromEntries(u.searchParams) : (body ?? {});
@@ -98,7 +98,9 @@ async function rest(req, u, body) {
     const fields = body && Object.keys(Array.isArray(body) ? (body[0] ?? {}) : body).map(id).join(",");
     if (req.method === "GET" || req.method === "HEAD") {
       const order = (u.searchParams.get("order") ?? "").split(",").filter(Boolean).map((o) => { const [c, d] = o.split("."); return `${id(c)} ${d === "desc" ? "desc" : "asc"}`; }).join(",");
-      r = await inside(`select coalesce(json_agg(x), '[]') from (select ${cols} from ${t}${cond}${order ? ` order by ${order}` : ""} limit ${Number(u.searchParams.get("limit") ?? 1000)} offset ${Number(u.searchParams.get("offset") ?? 0)}) x`);
+      // Never more than 1,000 rows in one answer, whatever is asked, as the real one; a count that is asked for is of all of them.
+      if (/count=/.test(req.headers.prefer ?? "")) { const c = await inside(`select count(*) from ${t}${cond}`); if (!c.error) all = Number(c.out); }
+      r = req.method === "HEAD" && all !== undefined ? { out: "[]" } : await inside(`select coalesce(json_agg(x), '[]') from (select ${cols} from ${t}${cond}${order ? ` order by ${order}` : ""} limit ${Math.min(1000, Number(u.searchParams.get("limit") ?? 1000))} offset ${Number(u.searchParams.get("offset") ?? 0)}) x`);
     } else if (req.method === "POST") {
       const on = u.searchParams.get("on_conflict"); const twice = req.headers.prefer ?? "";
       const conflict = /ignore-duplicates/.test(twice) ? " on conflict do nothing" : /merge-duplicates/.test(twice) ? ` on conflict (${(on ?? "id").split(",").map(id).join(",")}) do update set ${fields.split(",").map((f) => `${f} = excluded.${f}`).join(",")}` : "";
@@ -112,7 +114,7 @@ async function rest(req, u, body) {
   }
   if (r.error) return [r.error[1] === "42P01" || r.error[1] === "42883" ? 404 : r.error[1] === "42501" ? 403 : r.error[1] === "23505" ? 409 : 400, { code: r.error[1], message: r.error[2] }];
   const rows = JSON.parse(r.out || "[]");
-  const count = /count=/.test(req.headers.prefer ?? "") ? { "content-range": `${rows.length ? `0-${rows.length - 1}` : "*"}/${rows.length}`, "access-control-expose-headers": "content-range" } : {};
+  const count = /count=/.test(req.headers.prefer ?? "") ? { "content-range": `${rows.length ? `0-${rows.length - 1}` : "*"}/${all ?? rows.length}`, "access-control-expose-headers": "content-range" } : {};
   if (/pgrst\.object/.test(req.headers.accept ?? "")) return rows.length === 1 ? [200, rows[0], count] : [406, { code: "PGRST116", details: `Results contain ${rows.length} rows`, message: "Cannot coerce the result to a single JSON object" }];
   if (req.method === "POST" && !u.pathname.includes("/rpc/") && !/return=representation/.test(req.headers.prefer ?? "")) return [201, undefined, count];
   if (req.method === "PATCH" && !/return=representation/.test(req.headers.prefer ?? "")) return [204, undefined, count];

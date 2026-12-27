@@ -1,0 +1,53 @@
+// The lengths of time, changed faster than their answers come, and every read of Traffic failing in turn: a figure under a
+// name must be that name's own, and what could not be read must say so. node ../../gift/check/run.mjs <tree> ../../traffic/check/ranges --built
+import { check, end, note, wait } from "../../gift/check/lib.mjs";
+import { shut } from "../../gift/check/browser.mjs";
+import { at, chart, num, squash } from "./lib.mjs";
+import * as seed from "./seed.mjs";
+await seed.seed(); await seed.tellLive(); const n = (v) => Number(v).toLocaleString("en-US");
+const SPAN = { Today: 1, "7 days": 7, "30 days": 30, "All time": "all" }; const KEY = { Today: "1d", "7 days": "7d", "30 days": "30d", "All time": "all" };
+const told = {}; for (const [k, d] of Object.entries(SPAN)) { const t = await seed.kindsTold(d); told[k] = { web: t.total - t.apps, total: t.total, countries: (await seed.countriesTold(d === "all" ? 30 : d)).reduce((s, c) => s + Number(c.n), 0) }; }
+const slow = (ms) => async (page) => { for (const [k, r] of Object.entries(KEY)) for (const path of ["sources", "traffic/map"]) await page.route((u) => u.pathname === `/api/admin/${path}` && u.searchParams.get("range") === r, async (route) => { await wait(ms[k] ?? 0); await route.continue().catch(() => {}); }); };
+
+// ── Where from: seven taps, one after another, each answer in its own time; what stands on the screen is read every 60 ms ──────────────
+{
+  const o = await at("sources", { routes: slow({ Today: 900, "7 days": 1900, "30 days": 250, "All time": 1200 }) }); const seen = new Map(); let wrong = [];
+  const read = async () => { const s = await o.page.evaluate(() => { const t = document.querySelector(".adm-canvas").innerText; const on = document.querySelector('[aria-label="Over what time"] [aria-pressed="true"]').innerText.trim(); const c = [...document.querySelectorAll(".adm-canvas h2")].find((x) => x.innerText.trim() === "Countries").closest("section"); return { on, web: t.match(/([\d,]+) website visits/)?.[1], total: t.match(/([\d,]+) visits · in the apps/)?.[1], us: c.querySelector("ul > li > button")?.innerText.split("\n").map((x) => x.trim()).filter(Boolean).at(-2) }; });
+    const t = told[s.on]; if (s.web && num(s.web) !== t.web) wrong.push(`${s.web} website visits under ${s.on}`); if (s.total && num(s.total) !== t.total) wrong.push(`${s.total} visits under ${s.on}`); if (s.us) { const was = seen.get(s.on === "All time" ? "30 days" : s.on); if (was && was !== s.us) wrong.push(`the first country ${s.us} and ${was} under ${s.on}`); seen.set(s.on === "All time" ? "30 days" : s.on, s.us); } };
+  let going = true; const eye = (async () => { let k = 0; while (going) { await read(); k++; await wait(60); } return k; })();
+  for (const [name, pause] of [["Today", 120], ["30 days", 90], ["7 days", 60], ["All time", 400], ["Today", 1000], ["7 days", 40], ["30 days", 700], ["7 days", 2300], ["All time", 1500], ["Today", 1200]]) { await o.pick("Over what time", name); await wait(pause); }
+  await wait(1500); going = false; const looks = await eye;
+  check(!wrong.length, `ten quick changes with slow answers, read ${looks} times: every figure on the screen was the chosen time's own${wrong.length ? `; not so: ${[...new Set(wrong)].slice(0, 5).join("; ")}` : ""}`);
+  check(new Set(seen.values()).size === 3, `   the first country's figure differs with the time (${[...seen].map(([k, v]) => `${k} ${v}`).join(", ")}), so a wrong one would have been seen`); await o.done();
+}
+// ── The map's shades the same way ──────────────────────────────────────────────────────
+{
+  const o = await at("traffic", { routes: slow({ Today: 700, "7 days": 1500, "30 days": 200 }) }); const sig = () => o.page.evaluate(() => [document.querySelector('[aria-label="Shade the map by"] [aria-pressed="true"]').innerText.trim(), [...document.querySelectorAll(".adm-canvas svg.adm-map path")].map((x) => x.dataset.step ?? "").join("")]);
+  await wait(900); const own = {}; for (const k of ["Today", "7 days", "30 days"]) { await o.pick("Shade the map by", k); await wait(1900); own[k] = (await sig())[1]; }
+  const none = own.Today.replace(/[1-5]/g, "0"); let wrong = 0, looks = 0; for (const [k, pause] of [["Today", 60], ["7 days", 200], ["30 days", 100], ["Today", 300], ["30 days", 900], ["7 days", 100], ["Today", 1600], ["30 days", 400]]) { await o.pick("Shade the map by", k); const until = Date.now() + pause; do { const [on, s] = await sig(); looks++; if (s !== own[on] && s !== none) wrong++; await wait(50); } while (Date.now() < until); }
+  await wait(1700); const [on, s] = await sig(); check(new Set(Object.values(own)).size === 3 && !wrong && s === own[on], `the map, eight quick changes, read ${looks} times: its shades were the chosen time's own or none (${wrong} times not); at rest under "${on}" they are its own`); await o.done();
+}
+// ── Each day: All time is a read of its own; what stands there while it is read, and when it fails ───────────────────────────────
+{
+  let how = "slow"; const o = await at("traffic", { routes: async (page) => page.route((u) => u.pathname === "/api/admin/traffic" && u.searchParams.get("range") === "all", async (r) => { if (how === "slow") { await wait(2500); return r.continue().catch(() => {}); } return r.fulfill({ status: 500, body: "{}" }); }) });
+  const look = () => o.page.evaluate(() => { const h = [...document.querySelectorAll(".adm-canvas h2")].find((x) => x.innerText.trim() === "Each day"); const s = h.closest("section"); return { words: s.innerText.replace(/\s+/g, " ").trim().slice(0, 130), ways: [...s.querySelectorAll('[aria-label="How far back"] button')].map((b) => b.innerText.trim()) }; });
+  const b = o.page.getByRole("group", { name: "How far back" }); await b.scrollIntoViewIfNeeded(); const y0 = await o.page.evaluate(() => [scrollY, document.documentElement.scrollHeight]); await o.pick("How far back", "All time"); await wait(500); const mid = await look(); const y1 = await o.page.evaluate(() => [scrollY, document.documentElement.scrollHeight]);
+  check(mid.ways.length > 0, `while All time is read the lengths of time stay on the phone: "${mid.words}"; buttons ${mid.ways.join(", ") || "none"}; the page went from ${y0[1]} px tall to ${y1[1]}, its place from ${y0[0]} to ${y1[0]}`);
+  await wait(2600); const after = await look(); check(/in 221 days/.test(after.words), `   then it says "${after.words}"`); await o.done();
+  how = "fails"; const f = await at("traffic", { store: { "purify:admin:traffic-chart-days": "30" }, routes: async (page) => page.route((u) => u.pathname === "/api/admin/traffic" && u.searchParams.get("range") === "all", (r) => r.fulfill({ status: 500, body: "{}" })) });
+  const lookf = () => f.page.evaluate(() => { const h = [...document.querySelectorAll(".adm-canvas h2")].find((x) => x.innerText.trim() === "Each day"); const s = h.closest("section"); return { words: s.innerText.replace(/\s+/g, " ").trim().slice(0, 130), ways: [...s.querySelectorAll('[aria-label="How far back"] button')].map((b) => b.innerText.trim()) }; });
+  await f.pick("How far back", "All time"); await wait(1500); const no = await lookf(); await f.page.reload({ waitUntil: "load" }); await f.settled(); await wait(800); const again = await lookf();
+  check(no.ways.length > 0 && again.ways.length > 0, `All time cannot be read: "${no.words}"; the ways to another length of time: ${no.ways.join(", ") || "none"}; after opening the page again: "${again.words}", ${again.ways.join(", ") || "none"}`);
+  const c = await at("traffic", { width: 1280, store: { "purify:admin:traffic-chart-days": "all" }, routes: async (page) => page.route((u) => u.pathname === "/api/admin/traffic" && u.searchParams.get("range") === "all", (r) => r.fulfill({ status: 500, body: "{}" })) });
+  await wait(800); note(`the computer in the same place: "${squash(await c.part("Each day, all time") ?? await c.part("Visitors each day")).slice(0, 200)}"`); await f.done(); await c.done();
+}
+// ── Every read failing in turn: a word, never a 0 ─────────────────────────────────────────────────
+{
+  const fail = (path, how = 500, body = "{}") => async (page) => page.route((u) => u.pathname === `/api/admin/${path}`, (r) => (how === "drop" ? r.abort() : r.fulfill({ status: how, contentType: "application/json", body })));
+  const said = async (tab, path, how, body, find) => { const o = await at(tab, { routes: fail(path, how, body) }); await wait(700); const t = (await o.main.innerText()).split("\n").map((x) => x.trim()).filter(Boolean); await o.done(); return find(t); };
+  const top = (t) => { const i = t.indexOf("On the site now"); const j = t.indexOf("Visitors today"); return [...t.slice(i, i + 3), ...t.slice(j, j + 3)].join(" · "); };
+  for (const [what, path, how, body] of [["who is here fails", "stats", 500], ["who is here hangs up", "stats", "drop"], ["its counts are null", "stats", 200, JSON.stringify({ liveCount: null, sessions: [], today: { visitors: null, views: null, signups: null, visitorsYesterdayByNow: null }, totalUsers: null })]]) { const s = await said("traffic", path, how, body, (t) => `${top(t)} | ${t.slice(t.indexOf("Who is here") + 1, t.indexOf("Who is here") + 3).join(" · ")}`); check(/On the site now · Not read/.test(s) && /Visitors today · Not read/.test(s) && !/ 0 /.test(s), `${what}: "${s}"`); }
+  for (const [what, path, how, body, title, want] of [["the days fail", "traffic", 500, undefined, "Each day", /could not be read/], ["the map fails", "traffic/map", 200, JSON.stringify({ unavailable: "x" }), "more", /could not be read just now, so no country is shaded/], ["the map's route is down", "traffic/map", 500, undefined, "more", /could not be read just now, so no country is shaded/], ["the counts in all fail", "totals", 500, undefined, "Purify", /own count/]]) { const s = await said("traffic", path, how, body, (t) => t.slice(t.indexOf(t.find((x) => x.startsWith(title))), t.indexOf(t.find((x) => x.startsWith(title))) + 3).join(" · ")); check(want.test(s) && !/\b0 (visits|visitors)/.test(s), `${what}: "${s}"`); }
+  for (const [what, path, how, body] of [["the sources fail", "sources", 500], ["the sources say they are not to be read", "sources", 200, JSON.stringify({ unavailable: "x" })], ["the countries fail", "traffic/map", 500], ["the audience fails", "audience", 500], ["the audience says so", "audience", 200, JSON.stringify({ unavailable: "x" })]]) { const s = await said("sources", path, how, body, (t) => t.filter((x) => /could not|Reading|\b0\b/.test(x)).join(" · ")); check(/could not be read/.test(s) && !/\b0\b|Reading/.test(s), `${what}: "${s}"`); }
+}
+await shut(); end();
