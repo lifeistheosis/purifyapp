@@ -405,6 +405,21 @@ index ccfc16739..939b93f61 100644
  /*
   * The calendar the website draws for the day of the visit (lib/calendar/serverDay.server.ts) is never shown to a reader
   * whose own day is another: it keeps its room, unseen, until the page has the reader's day, a moment later. The
+diff --git a/components/nav/AppNav.tsx b/components/nav/AppNav.tsx
+index ac3423bd4..e958aa619 100644
+--- a/components/nav/AppNav.tsx
++++ b/components/nav/AppNav.tsx
+@@ -123,7 +123,9 @@ export function AppNav() {
+       // non-notched devices, so this is a no-op there; the native shell uses
+       // safe-pt instead and never renders this web nav.
+       style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
+-      className="sticky top-0 z-40 border-b border-transparent"
++      // Today brings a bar of its own on a phone. It is written after this one, so a page that came in two pieces was
++      // painted with this bar first, and moved up 73px when the other came: here this one never stands.
++      className={cn("sticky top-0 z-40 border-b border-transparent", pathname === "/prayers/today" && "max-md:hidden")}
+     >
+       {/* Its ground and its line, apart, since they come in apart (lib/nav/barGround.ts; app/globals.css, "The
+           website's bar comes in"): the line fades, and the ground covers before a word can reach it. On the front page
 diff --git a/components/prayers/DayTimeline.tsx b/components/prayers/DayTimeline.tsx
 index ed273a450..882458c76 100644
 --- a/components/prayers/DayTimeline.tsx
@@ -913,7 +928,7 @@ index b53e4a2a9..30d190998 100644
                  <p className="mt-2.5 font-sans text-caption text-paper/55">{t("bible.readForDay")}</p>
 diff --git a/components/today/FirstScreen.tsx b/components/today/FirstScreen.tsx
 new file mode 100644
-index 000000000..b1d0fc87d
+index 000000000..212d90325
 --- /dev/null
 +++ b/components/today/FirstScreen.tsx
 @@ -0,0 +1,288 @@
@@ -1035,7 +1050,7 @@ index 000000000..b1d0fc87d
 +                </span>
 +              </p>
 +              <Title id="today-dateline" data-f="title" className="tf-title" data-long={feast ? "" : undefined} suppressHydrationWarning>
-+                <Link href={feast?.href ?? "/"} data-f="feast-door" hidden={!feast} suppressHydrationWarning>
++                <Link href={feast?.href ?? "/"} data-f="feast-door" className="hit-44" hidden={!feast} suppressHydrationWarning>
 +                  {/* The calendar's names are English, and read from the left. */}
 +                  <span lang="en" dir="ltr" data-f="feast" suppressHydrationWarning>
 +                    {feast?.name ?? ""}
@@ -1164,7 +1179,7 @@ index 000000000..b1d0fc87d
 +        <PictureCreditNote src={picture?.src ?? null} />
 +      </span>
 +      <span className="tf-part">
-+        <span className="tf-label">{t(saint.feast ? "calendar.feastAria" : "today.saintEyebrow")}</span>
++        <span className="tf-label">{t(saint.feast && !saint.saint ? "calendar.feastAria" : "today.saintEyebrow")}</span>
 +        <span className="tf-white">
 +          <span lang="en" dir="ltr">
 +            {saint.name}
@@ -1864,10 +1879,10 @@ index b9e21a755..bfa7ea6a1 100644
            <RememberCard className="mt-6" />
 diff --git a/components/today/first-screen.css b/components/today/first-screen.css
 new file mode 100644
-index 000000000..c12db920a
+index 000000000..821fe89a1
 --- /dev/null
 +++ b/components/today/first-screen.css
-@@ -0,0 +1,390 @@
+@@ -0,0 +1,391 @@
 +/*
 + * Today's first screen, "The hour" (2.1): components/today/FirstScreen.tsx. One great picture from edge to edge, running
 + * under the top bar, the words on the page's own dark beside it (under it, on a phone), and one quiet row below.
@@ -1995,7 +2010,8 @@ index 000000000..c12db920a
 + line-height: 1.12;
 + letter-spacing: -0.025em;
 +}
-+[dir="rtl"] .tf .tf-title[data-long] > a {
++/* A door as tall as a finger (.hit-44), on one line too. */
++.tf .tf-title[data-long] > a {
 + display: block;
 +}
 +.tf-act {
@@ -2325,9 +2341,18 @@ index 074b6dcdd..9db9354c3 100644
  };
  
 diff --git a/lib/nav/__tests__/barGround.test.ts b/lib/nav/__tests__/barGround.test.ts
-index c4d9b9706..c06032f3c 100644
+index c4d9b9706..5e55a75c6 100644
 --- a/lib/nav/__tests__/barGround.test.ts
 +++ b/lib/nav/__tests__/barGround.test.ts
+@@ -396,7 +396,7 @@ describe("the bar that wears it", () => {
+     expect(bar).toContain('data-bar-line="" className="absolute inset-x-0 -bottom-px -z-10 border-b border-white/8"');
+     // The line after the ground, or it lies under it.
+     expect(bar.indexOf("data-bar-line")).toBeGreaterThan(bar.indexOf("data-bar-ground"));
+-    expect(bar).toContain('className="sticky top-0 z-40 border-b border-transparent"');
++    expect(bar).toContain('className={cn("sticky top-0 z-40 border-b border-transparent", pathname === "/prayers/today" && "max-md:hidden")}');
+     expect(bar).toContain("const barRef = useRef<HTMLElement>(null);");
+     expect(bar).toContain("useBarGround(barRef, open);");
+     expect(bar).toMatch(/<header\s+ref=\{barRef\}/);
 @@ -408,10 +408,12 @@ describe("the bar that wears it", () => {
      expect(hook).not.toMatch(/useState|setState/);
    });
@@ -4076,10 +4101,10 @@ index 000000000..73700867f
 +].join("");
 diff --git a/lib/today/firstScreen.ts b/lib/today/firstScreen.ts
 new file mode 100644
-index 000000000..5d952537f
+index 000000000..24cbb59d3
 --- /dev/null
 +++ b/lib/today/firstScreen.ts
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,145 @@
 +// Today's first screen, "The hour" (2.1, his pick of 2026-12-27): what it says, worked out once.
 +//
 +// Two readers of this: the screen itself, on the reader's device (components/today/FirstScreen.tsx), and the table the
@@ -4153,6 +4178,7 @@ index 000000000..5d952537f
 +}
 +
 +/** Whom the day is of, in the row under Begin: not on a great feast, which is the title already. */
++/** `feast`: a feast of the day; with no saint of its own the row calls it that, as the Community does (FeastPlate.tsx). */
 +export type FirstSaint = { name: string; href: string; feast: boolean; saint: SaintBrief | null };
 +
 +export function firstSaint(day: ChurchDay, style: CalStyle, reckoning: PaschaReckoning): FirstSaint | null {
