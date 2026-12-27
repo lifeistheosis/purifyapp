@@ -1,8 +1,7 @@
 {
  "what": "The pictures promo edit 8 is cut from. They live in .promo/edit-8/art/, outside git, and `python3 docs/plans/promo-edits/edit-8/fetch.py` brings back every one that is missing.",
  "reference": {
-  "url": "https://www.tiktok.com/@doser.vfx/video/7722633265714089246",
-  "what": "@doser.vfx, \"ghost\". Its music is the edit's music, with the voice taken off."
+  "what": "An edit of a war game (RECORD.md). Its music is the edit's music, with the voice taken off."
  },
  "rule": "An edit is an unpaid post, so its pictures need not be public domain. None is on the heritage list (Greece and Italy). Nothing in an icon, a fresco or a mosaic is redrawn: they are framed, lit and toned. The frescoes of Serbia are photographs of the BLAGO Fund (blagofund.org/collection-license, CC BY 4.0), which asks to be named: one short line under the post does it.",
  "pictures": [
@@ -446,6 +445,15 @@
    "size": "1920 x 1440",
    "rights": "Old painting; photograph on Wikimedia Commons",
    "at_seconds": "24.9"
+  },
+  {
+   "file": "furnace",
+   "what": "Dečani, about 1335 to 1350: one of the three youths in the furnace (Daniel 3)",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Illustrations_of_the_Old_Testament/CX4K2084.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K2084.jpg",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "24.9, if he chooses it over the picture above (board/54.jpg)"
   },
   {
    "file": "irondoor",

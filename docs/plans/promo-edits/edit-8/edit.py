@@ -2,8 +2,8 @@
 
 His words, 2026-12-27: "make a purify Eastern Orthodox edit with this style and audio", then "keep it like very similar
 style. Call of Duty Ghost inspiration on the style. That dark with nice clean transitions." The reference is
-@doser.vfx's (tiktok.com/@doser.vfx/video/7722633265714089246): 28.65 s, 1080 square, 20 frames a second. Every cut
-below stands on the reference's own frame numbers, measured from it (reference.json, RECORD.md).
+an edit of a war game: 28.65 s, 1080 square, 20 frames a second. Every cut below stands on the reference's own frame
+numbers, measured from it (reference.json, RECORD.md).
 
 What is the reference's: one picture out of the dark for eight seconds under a few small words; the drop; a cut on
 nearly every hit; a cold near black and white; frames turned to lines, dots or a pale negative for an instant; panels;
@@ -48,6 +48,7 @@ PALETTES = {  # luminance to colour, read off the reference's own frames
 PLAIN = np.float32([.2126, .7152, .0722])
 REDFILM = np.float32([.60, .36, .04])        # a film that sees red turns a fresco's blue ground to night
 BLUEFILM = np.float32([.04, .30, .66])       # and one that sees blue turns its gold ground to night
+GREENFILM = np.float32([.12, .84, .04])      # and one that sees green parts a face from its gold, and lets red fire burn dark
 
 
 # ------------------------------------------------------------------ small tools
@@ -583,7 +584,7 @@ def dust(f=0):
 FLAT = {  # icons, frescoes and mosaics: framed, lit and toned, never given depth
     "asleep", "sealing", "lyaeus", "soldier", "tryphon", "linen", "hewn", "sea", "shrouds", "stone", "whiteangel", "trumpet",
     "beasts", "marys", "theodore", "sinai", "lance", "baptism", "seraph", "keys", "bound", "dome", "archangel", "chora", "adam",
-    "dead", "righteous", "trumpet2", "risen", "gregory",
+    "dead", "righteous", "trumpet2", "risen", "gregory", "furnace",
 }
 
 
@@ -679,8 +680,12 @@ SHOTS = [
     (523, 572, "end", None, {}, {}),
 ]
 MUST_STAY_WHOLE = {"tryphon", "linen", "stone", "whiteangel", "trumpet", "marys", "theodore", "sinai", "lance", "baptism",
-                   "seraph", "dome", "archangel", "chora", "adam", "dead", "righteous", "trumpet2", "risen", "grunface", "shepherd"}
-for _s in SHOTS:
+                   "seraph", "dome", "archangel", "chora", "adam", "dead", "righteous", "trumpet2", "risen", "grunface", "shepherd",
+                   "furnace"}
+# Still 54, 24.90 to 25.05 s: he chooses between the painting that stands in SHOTS and this one (board/54.jpg).
+FURNACE = (498, 500, "furnace", still("furnace", (.512, .455, .60), zoom=.006, mid=.61, con=6.8, pal="warm", keep=.82, clear=.40, sharp=.35,
+                                      dark=.5, film=GREENFILM), {}, {})
+for _s in SHOTS + [FURNACE]:
     assert _s[2] not in MUST_STAY_WHOLE or not _s[4], _s[2] + " is holy: no treatment falls on it"
 
 
@@ -712,6 +717,13 @@ def shown(shot, f):
 
 
 BY_NAME = {s[2]: s for s in SHOTS}
+
+
+def choose(shot):
+    """Put a shot in the place of the one that begins at the same frame."""
+    i = next(i for i, s in enumerate(SHOTS) if s[0] == shot[0])
+    assert SHOTS[i][1] == shot[1], "the two must be of one length"
+    SHOTS[i] = BY_NAME[shot[2]] = shot
 
 
 def drop(f):

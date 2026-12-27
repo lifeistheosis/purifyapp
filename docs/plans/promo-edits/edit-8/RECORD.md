@@ -1,12 +1,12 @@
 # Promo edit 8, "Facing East": the record
 
-Begun 2026-12-27 in the Posts section's chat for this one job (session_01VuYTwdj9cZW5SxevdV8Ubz), at the Overseer's word. **Nothing is rendered.** The study and the board of stills are done. The board waits for his answer.
+Begun 2026-12-27 in the Posts section's chat for this one job (session_01VuYTwdj9cZW5SxevdV8Ubz), at the Overseer's word. **Nothing is rendered.** The study and the board of stills are done, and the board is with him (the Overseer put it there by 02:06 UTC). It waits for his answer.
 
 ## His words
 
 Typed in the Overseer's chat, and passed on from there. None was typed in this chat.
 
-- 2026-12-27, 00:41 UTC: "make a purify Eastern Orthodox edit with this style and audio", with the link tiktok.com/t/ZPFguNfYU/.
+- 2026-12-27, 00:41 UTC: "make a purify Eastern Orthodox edit with this style and audio", with a link to the reference.
 - About 00:55 UTC, asked whether it should open on how an Orthodox Christian is laid to rest, with the Resurrection as the drop: "yes to both and keep going For the edit, just keep it like very similar style. Call of Duty Ghost inspiration on the style. That dark with nice clean transitions. Similar to that." ("Both" is that opening and a question of the shop's.)
 
 - About 01:15 UTC: "send me the edit stills when they're ready".
@@ -15,7 +15,7 @@ So the opening is settled, the look is the reference's (dark, cold, near black a
 
 ## The reference, measured
 
-@doser.vfx, "ghost" (tiktok.com/@doser.vfx/video/7722633265714089246), put up on 2026-12-23: an edit of a war game, 28.65 s, 1080 by 1080, 20 frames a second, 573 frames. Its sound is the maker's own upload. Every frame was looked at, on sheets and at full size where it mattered. The times of the shots and the hits of the sound are in `reference.json`. The film and its frames stay out of git, but for the small ones that stand beside ours on the board, as the Overseer asked.
+An edit of a war game, by another maker: 28.65 s, 1080 by 1080, 20 frames a second, 573 frames. Its sound is the maker's own upload. The repository is public, so the maker's name and the link are kept in this job's chat and written in no file here. Every frame was looked at, on sheets and at full size where it mattered. The times of the shots and the hits of the sound are in `reference.json`. The film and its frames stay out of git, but for the small ones that stand beside ours on the board, as the Overseer asked.
 
 `analyze.py` counts 16 cuts. **Read by eye there are about 45 shots after the drop**, and two seconds in which every single frame is treated another way.
 
@@ -71,7 +71,12 @@ The maker's name, small, at the centre, blown apart by white lines and smoke; on
 - **What that leaves:** without the voice the first eight seconds are very quiet (the bed lies at about -25 dB, the voice at about -16). From the drop on nothing is missing.
 - The file's three sound tracks are one and the same. Its peaks stand above full scale, so ours is held under it.
 
-What can be done with the sound, for him to choose: **the music alone, with our words on the screen**, which the board is drawn for; or his own voice reading our lines, recorded on his phone and set on the same times, which is nearer to the reference. Not advised: the sound as it is. A machine's voice is not offered.
+**Two ways, and one render serves both**, so he can choose after he has seen it. One film is made, and its picture is joined to each sound:
+
+- **His own voice** reading our four lines, recorded on his phone. The Overseer offers him this first: the first eight seconds are very quiet without a voice, and the reference lives by its own. `board/voice.jpg` is the card he reads from. The reference's voice speaks from 0.1 to 1.6, 2.4 to 4.3, 4.9 to 6.9 and 7.5 to 8.7 s, by its loudness. Ours has a little more room, because each line may last as long as its words stand on the screen. His recording is cut line by line and set on those times. The third line is the quickest: ten words in 2.4 s. If he reads it slower, the words of the opening are moved to his voice (`LINES` and `HEAVIES` in `edit.py`), and only the first ten seconds are drawn again.
+- **The music alone**, with our words on the screen.
+
+Not advised: the sound as it is. A machine's voice is not offered.
 
 ## The opening, and where each line stands
 
@@ -101,6 +106,10 @@ Also found, and kept for the edit: the dead man's band on his brow, "as a warrio
 | 5.00 to 7.40 | so when the dead are raised / he rises facing / **CHRIST** |
 | 7.65 to 10.30 | the cross in his hands (over the drop, as theirs is) |
 
+**Still 54, two ways** (`board/54.jpg`, 24.90 to 25.05 s). The Overseer asked for another warm picture there, from our own tradition: the Grünewald is a Western Resurrection, its face is pale and its colour loud. The second one is a youth in the furnace, Dečani, in gold and embers. The reference has a fireball at that moment. "The fire touched them not at all" (Daniel 3:50, in the app), and the canon of Pascha, in the app too, ties them to this film's own subject: "He who saved the three children in the furnace becomes man and suffers as a mortal, that through suffering He may clothe mortality with incorruption." **Advised: the youth.** `edit.choose(edit.FURNACE)` puts him in. The one he does not take goes to the Vault. Elijah in the chariot of fire was looked for too: the one found is small and pale, and by its file's name it belongs to the Intesa collection in Vicenza, Italy, so the heritage rule leaves it out.
+
+**CHRIST across the skull** (6.6 s) stays, but it never travels alone: no cover, no first frame and no single still may show it. The film's own first frame is the dark, before any word. For the cover, advised: 19.00 s, His face in the dark, which has no word on it.
+
 **How it is built, and why**
 
 - **The skull is Adam's.** The reference opens and ends on a mask like a skull. In our icons the skull under the Cross is Adam's. St. John Chrysostom, *On John*, homily 85, in the app: "Some say that Adam died there, and there lieth; and that Jesus in this place where death had reigned, there also set up the trophy." St. Jerome doubts it (on Matthew 27:33, in the app), so nothing in the film says it: it is told to Edgar and to the priest. The verse that holds the whole film: "For as in Adam all die, even so in Christ shall all be made alive" (1 Corinthians 15:22).
@@ -112,7 +121,7 @@ Also found, and kept for the edit: the dead man's band on his brow, "as a warrio
 - **What breaks a picture up falls only on what belongs to death**: the skull, the guards, the stone, the deep. Christ, His Mother, the angels and the saints are only framed, lit and toned, and `edit.py` refuses anything else (`MUST_STAY_WHOLE`). An icon, a fresco or a mosaic is never given depth (`FLAT`); the paintings, sculptures and photographs are.
 - **Joins:** clean cuts, white frames, three dissolves through light (11.75, 19.65, 21.55 s), one burn (27.6 s). No ghost of a frame, no sideways smear, nothing that lands and settles. The one burst at the drop is held to the bone, so that it is never beams of light.
 
-**The pictures:** `art.json`, each with its page, its rights and its second. 26 of the 56 are frescoes from the BLAGO Fund's photographs, CC BY 4.0. **Advised:** one short line as the first comment under the post, "Frescoes: BLAGO Fund", which is all that licence asks and costs the caption nothing. The eight not used are listed there too, for the Vault.
+**The pictures:** `art.json`, each with its page, its rights and its second. 27 of the 57 are frescoes from the BLAGO Fund's photographs, CC BY 4.0; the 57th is the youth, who waits for his choice. **Advised:** one short line as the first comment under the post, "Frescoes: BLAGO Fund", which is all that licence asks and costs the caption nothing. The eight not used are listed there too, for the Vault.
 
 ## What a priest reads before he posts
 
@@ -122,8 +131,8 @@ Also found, and kept for the edit: the dead man's band on his brow, "as a warrio
 
 ## Next, after his yes to the board
 
-1. His answer on the sound: **the music alone, with our words on the screen** (advised, and what the board is drawn for), or his own voice reading the four lines.
-2. One render with its sound: 1080 square, 60 frames a second (`frame()` takes the reference's frame numbers, whole or in between, so its 20 a second becomes 60 by thirds), each treated frame held for three. The music is the reference's with the voice taken off (Demucs, its model `htdemucs_ft`: the sound, less the vocals it finds; held under full scale). Under the opening, where the bed is very quiet, a real recording of a slow funeral toll may be tried.
+1. His answer on still 54. His recording, if he makes one: it is best had before the render, and can come after.
+2. One render, with its sound, once with his voice and once without: 1080 square, 60 frames a second (`frame()` takes the reference's frame numbers, whole or in between, so its 20 a second becomes 60 by thirds), each treated frame held for three. The music is the reference's with the voice taken off (Demucs, its model `htdemucs_ft`: the sound, less the vocals it finds; held under full scale). If there is no voice, a real recording of a slow funeral toll may be tried under the opening, where the bed is very quiet.
 3. Every frame looked at before he sees it.
 
 **Not checked yet:** how any of it moves, and the sound. The stills are single frames.

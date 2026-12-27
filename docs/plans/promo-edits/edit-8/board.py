@@ -2,6 +2,8 @@
 
   python3 docs/plans/promo-edits/edit-8/board.py stills 0 3     # draw the stills it needs, one third of them
   python3 docs/plans/promo-edits/edit-8/board.py lay            # lay them out: edit-8/board/0.jpg to 8.jpg
+  python3 docs/plans/promo-edits/edit-8/board.py choice         # board/54.jpg: the two pictures he chooses between
+  python3 docs/plans/promo-edits/edit-8/board.py voice          # board/voice.jpg: our four lines, for him to read aloud
 
 Every cut in its order: a real frame of edit.py, its number and its second, what it is, the frames that break it up in a
 row under it, and beside it, small, the reference's own frame at the same moment. Dark ground, DM Sans, 1080 wide, as
@@ -10,7 +12,7 @@ edit 7's board was (the design kit's rules: docs/brand/design-kit.md).
 import os
 import sys
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -135,6 +137,18 @@ def still(f, side):
     return picture(os.path.join(STILLS, "%03d.jpg" % f), side)
 
 
+def reference(f, side):
+    """The reference's own frame, small. From frame 523 its maker's name stands in the middle: it is covered, since the
+    repository is public."""
+    im = Image.open(os.path.join(REF, "%03d.jpg" % f)).convert("RGB")
+    if f >= 523:
+        w, h = im.size
+        over = Image.new("L", im.size, 0)
+        ImageDraw.Draw(over).ellipse((int(.36 * w), int(.44 * h), int(.66 * w), int(.58 * h)), fill=255)
+        im.paste(im.filter(ImageFilter.GaussianBlur(w / 20)), (0, 0), over.filter(ImageFilter.GaussianBlur(w / 60)))
+    return im.resize((side, side), Image.LANCZOS)
+
+
 def card(n, item, wide):
     """One cut. Drawn on its own strip of ground, cut to its height."""
     f, more, name, note, _ = item
@@ -152,7 +166,7 @@ def card(n, item, wide):
         y += side + 8
     y += 18
     small = 150 if wide else 112
-    im.paste(picture(os.path.join(REF, "%03d.jpg" % f), small), (w - small, y))
+    im.paste(reference(f, small), (w - small, y))
     d.text((0, y - 4), "%d  ·  %.2f s" % (n, f / 20), font=f_no, fill=INK3)
     ty = y + 30
     for line in wrap(name, f_name, w - small - 20):
@@ -227,6 +241,83 @@ def whole():
     print(path, im.size, os.path.getsize(path) // 1024, "KB")
 
 
+def choice():
+    """Still 54: the painting that stands on the board and the one that could take its place, each large, then each
+    between the cuts before and after it."""
+    f, near = 499, (485, 489, 494, None, 501, 503)
+    ways = [("A", "On the board", "He rises", "Grünewald, about 1515. A Western painting. The face is pale and the colour loud beside the rest.",
+             os.path.join(STILLS, "499.jpg")),
+            ("B", "Advised", "The youth in the fire", "Dečani, 14th century. “The fire touched them not at all” (Daniel 3:50). Sung in the canon of Pascha.",
+             os.path.join(STILLS, "499-furnace.jpg"))]
+    f_title, f_sub, f_no, f_name, f_note = font(600, 54), font(400, 29), font(500, 26), font(600, 36), font(400, 29)
+    im = Image.new("RGB", (WIDE, 1900), GROUND)
+    d = ImageDraw.Draw(im)
+    d.text((PAD, 52), "Still 54, two ways", font=f_title, fill=INK)
+    d.text((PAD, 124), "24.90 to 25.05 s", font=f_sub, fill=INK3)
+    d.text((PAD, 164), "The small picture is the reference at the same moment.", font=f_sub, fill=INK3)
+    im.paste(reference(f, 150), (WIDE - PAD - 150, 52))
+    y = 246
+    ends = []
+    for j, (letter, word, name, note, path) in enumerate(ways):
+        x = PAD + j * (COL + GAP)
+        im.paste(picture(path, COL), (x, y))
+        d.text((x, y + COL + 16), "%s  ·  %s" % (letter, word), font=f_no, fill=INK3)
+        d.text((x, y + COL + 50), name, font=f_name, fill=INK)
+        ty = y + COL + 102
+        for line in wrap(note, f_note, COL):
+            d.text((x, ty), line, font=f_note, fill=INK2)
+            ty += 38
+        ends.append(ty)
+    y = max(ends) + 40
+    side = (FULL - 8 * (len(near) - 1)) // len(near)
+    for letter, word, name, note, path in ways:
+        d.text((PAD, y), "%s, in its place" % letter, font=f_no, fill=INK3)
+        y += 40
+        for i, g in enumerate(near):
+            im.paste(picture(path, side) if g is None else still(g, side), (PAD + i * (side + 8), y))
+        y += side + 30
+    im = im.crop((0, 0, WIDE, y + 12))
+    path = os.path.join(OUT, "54.jpg")
+    im.save(path, quality=86, optimize=True, progressive=True)
+    print(path, im.size, os.path.getsize(path) // 1024, "KB")
+
+
+# Our four lines as he would say them, broken where he breathes, with the second each begins and the second by which it
+# has ended (edit.py, LINES). The heavy word of a line is given with it.
+SAID = [("0.2 to 2.1 s", ["When an Orthodox", "Christian dies,"], "Orthodox"),
+        ("2.5 to 4.8 s", ["his body is laid", "facing east."], None),
+        ("5.0 to 7.4 s", ["So when the dead", "are raised, he rises", "facing Christ,"], "Christ,"),
+        ("7.6 to 9.0 s", ["the cross in his hands."], None)]
+
+
+def voice():
+    """One card to read from, on a phone."""
+    pad = 72
+    light, heavy = font(500, 80), font(900, 80)
+    im = Image.new("RGB", (WIDE, 2400), GROUND)
+    d = ImageDraw.Draw(im)
+    d.text((pad, 78), "In your voice", font=font(600, 60), fill=INK)
+    d.text((pad, 164), "Four lines, low and calm. Lean on the heavy words.", font=font(400, 35), fill=INK3)
+    y = 276
+    for when, lines, strong in SAID:
+        d.text((pad, y), when, font=font(500, 35), fill=INK3)
+        y += 52
+        for line in lines:
+            x = pad
+            for word in line.split():
+                f = heavy if word == strong else light
+                d.text((x, y), word, font=f, fill=INK)
+                x += f.getlength(word) + light.getlength(" ")
+            assert x < WIDE - pad + 40, line + " is too wide for the card"
+            y += 94
+        y += 50
+    d.text((pad, y + 6), "A quiet room, the phone a hand away, no music.", font=font(400, 38), fill=INK2)
+    im = im.crop((0, 0, WIDE, y + 126))
+    path = os.path.join(OUT, "voice.jpg")
+    im.save(path, quality=90, optimize=True, progressive=True)
+    print(path, im.size, os.path.getsize(path) // 1024, "KB")
+
+
 def needed():
     out = []
     for _, _, items, _ in PARTS:
@@ -245,6 +336,15 @@ if __name__ == "__main__":
         for f in todo[me * size:(me + 1) * size]:            # neighbours together, so a picture is read once
             edit.save(edit.frame(f), os.path.join(STILLS, "%03d.jpg" % f), 94)
         print("left:", len([f for f in needed() if not os.path.exists(os.path.join(STILLS, "%03d.jpg" % f))]))
+    elif sys.argv[1] == "choice":
+        path = os.path.join(STILLS, "499-furnace.jpg")
+        if not os.path.exists(path):
+            import edit
+            edit.choose(edit.FURNACE)
+            edit.save(edit.frame(499), path, 94)
+        choice()
+    elif sys.argv[1] == "voice":
+        voice()
     else:
         want = [int(v) - 1 for v in sys.argv[2:]] or range(len(PARTS))
         n = 1
