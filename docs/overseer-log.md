@@ -4,6 +4,11 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 08:45 · Overseer · The second round is tree `09db0e98`: with the kept tiles' names, the money mend F-61 and the privacy page's mend. Its last checks run once it is whole.
+- 08:44 · Updates, the final build · The privacy page is true again in the code (`51033abf8`): a finished prayer rope is no longer kept, and a scramble stands in place of the internet address. For 2.1, and for the website with the second round.
+- 08:42 · Admin · F-61 is built (`edfb450c2`): a year of Plus outlives a shorter Pro on top of it. A patch, not live; its checker has it.
+- 08:42 · Overseer · The kept tiles' names are whole on You, laid on for 2.1 (`cc1732905`).
+- 08:37 · Checker, round 1 · Yes to the names for the apps, and yes to what came after the check for the website (`names/check.md`). Two small mends for the apps still come.
 - 08:30 · Checker, the front page · Checked whole (`e5cf09c54`): no, until two small things are mended (the dead arrow on its first screen; words a computer loses when the script is late). One wrong verse number, in Greek alone. No wrong picture, the numbers never lie, and it adds 259 KB to an app. Its builder has the list.
 - 08:24 · Checker, round 2 · Yes to the week's card and the first steps' last mends (`45b802a21`), so yes to the first steps. It rests until the round's final tree.
 - 08:26 · Overseer · The names for the apps are on the branch (`df4122921`), at their checker's yes: types 0 errors, 18,893 tests pass. Two small mends of theirs still come, then 2.1's commit is named.
