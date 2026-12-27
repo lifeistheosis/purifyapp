@@ -1,6 +1,6 @@
 # The share sheet: its first word whole
 
-**Finished by its builder, December 27, 2026. For 2.1's final build and the website's round 2, once it has been read.** `share-sheet.patch`, laid on last: `git apply --3way`.
+**Finished by its builder, read by the Overseer, and on the branch since December 27, 2026, 07:50 UTC, for 2.1's final build.** For the website it stands last in `round-2.json`. `share-sheet.patch`, laid on last: `git apply --3way`.
 
 **What was wrong:** on most phones the first layout's name was cut inside the word, "Portrai / t" at 390 wide. Beside its little picture a word had 34 to 45 px. "Portrait" wants 48, and Georgian's word 76.
 

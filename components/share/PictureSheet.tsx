@@ -632,15 +632,16 @@ function LayoutTile({
       aria-pressed={on}
       onClick={onClick}
       className={cn(
-        "tap-press flex h-[58px] min-w-0 flex-1 items-center gap-2 rounded-[14px] border px-2 font-sans text-[13px] font-semibold",
+        "tap-press flex min-h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] border py-px font-sans text-[13px] font-semibold",
         on ? "reader-lit border-[1.5px] border-paper text-paper" : "border-paper/10 bg-linear-to-b from-paper/[0.07] to-paper/[0.025] text-paper/70",
       )}
     >
-      <span className="block h-[44px] w-[38px] shrink-0 overflow-hidden rounded-[7px] bg-night-deep">
+      <span className="block h-[33px] w-[28.5px] shrink-0 overflow-hidden rounded-[6px] bg-night-deep">
         <canvas ref={ref} width={LAYOUT_TILE.width * TILE_SCALE} height={LAYOUT_TILE.height * TILE_SCALE} aria-hidden className="block h-full w-full" />
       </span>
-      {/* A longer word in another language takes two lines rather than an ellipsis. */}
-      <span className="line-clamp-2 min-w-0 break-words text-start leading-tight hyphens-auto">{label}</span>
+      {/* The name stands under the picture. Beside it a word had 34 to 45px on a phone and "Portrait" wants 48, so it was
+          cut in two; Georgian's wants 76. With a phone's letters set large the row grows by a line's worth, all three alike. */}
+      <span className="max-w-full break-words text-center leading-tight">{label}</span>
     </button>
   );
 }

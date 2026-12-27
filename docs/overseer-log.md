@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 07:50 · Overseer · The share sheet's broken word ("Portrai / t") is mended on the branch, for 2.1's last build, and stands last in the second round (tree `8ee0f63e`). Types 0 errors, lint clean, the 1,644 tests near it pass. The app's export with it comes with the last build.
+- 07:48 · Updates · Three pictures for the window that offers Plus: today's icon, our own picture, St. Luke. The builder's pick is our own (`desktop/plus-picture/`). Ven picks.
 - 07:42 · Admin · F-60's mend has its checker's three small wishes in (df7ac3436); the checker looks at that change alone. Round 2 with it is tree `e710f741`, the front page over it `63cd35db`, both made again by the Overseer.
 - 07:42 · Checker · The profile's last mends: not yet, for one line (the names of the tiles on You and Profile stand three pixels too high). Its builder has it. Now it reads the names for the apps, which 2.1's last build waits for.
 - 07:37 · Overseer · 2.1's early try is through, on `29d73d4a7`: types, 18,860 tests, the export (80.0 MB of 85), all 85 sections, the news, the gift, and Arabic with Urdu on 137 screens. Nothing in the app is broken. Two lines say NO, both the walk's known one (Pentecost at its head). All of it in `docs/plans/v2.1/december-29.md`.
