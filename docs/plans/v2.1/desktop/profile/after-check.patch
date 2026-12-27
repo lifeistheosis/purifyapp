@@ -1,8 +1,8 @@
 diff --git a/app/globals.css b/app/globals.css
-index ddd91c3af498ff0415d56f0995961ef4a1ee18e3..9642597bb88dad824d5a99e6773a37dcff65d1aa 100644
+index c78fdcc8bb5196668124776b94bb4bfcbdc8d644..add6171d12f73480e0e78a44364f269a7a4c2b46 100644
 --- a/app/globals.css
 +++ b/app/globals.css
-@@ -13187,7 +13187,7 @@ html[data-reading-mode="parchment"]:where([data-motion="full"]):has(.giftbox) {
+@@ -13216,7 +13216,7 @@ html[data-reading-mode="parchment"]:where([data-motion="full"]):has(.giftbox) {
   -webkit-text-fill-color: transparent;
  }
  .name-color-pearl { background-image: linear-gradient(100deg, #ffffff, #c9cbd6 50%, #ffffff); }
@@ -75,7 +75,7 @@ index 70636d7b46f523e4be5e74904d814b3fe08a9716..4f9fc161bb652ede0900a41c0fc42b26
            <Link
              href="/account/security"
 diff --git a/components/you/KeptShelf.tsx b/components/you/KeptShelf.tsx
-index 07246f8e7671e2afb5cf05a2d86794100c03c51f..61913d4e15c88716b255156452f361c2a5d798ee 100644
+index 07246f8e7671e2afb5cf05a2d86794100c03c51f..051f357ff069c014fc470fb6640d5d103b3e20bd 100644
 --- a/components/you/KeptShelf.tsx
 +++ b/components/you/KeptShelf.tsx
 @@ -116,6 +116,7 @@ export function KeptShelf({
@@ -113,7 +113,7 @@ index 07246f8e7671e2afb5cf05a2d86794100c03c51f..61913d4e15c88716b255156452f361c2
          </span>
          <span className="absolute inset-x-2.5 bottom-2.5 text-start">
 -          <span className="block truncate font-heading text-[16px] font-bold leading-[1.15] text-paper">{name}</span>
-+          <span className={cn("block truncate font-heading font-bold leading-[1.15] text-paper", whole && LONG_WORD.test(name) ? "text-[14px]" : "text-[16px]")}>
++          <span className={cn("block truncate font-heading font-bold", whole && LONG_WORD.test(name) ? "text-[14px]" : "text-[16px]", "leading-[1.15] text-paper")}>
 +            {name}
 +          </span>
            <span className="mt-[3px] line-clamp-2 font-sans text-[11px] leading-[1.25] text-paper/75">{detail}</span>
@@ -230,14 +230,16 @@ index 92b3c1af9d9f45e4f4e58e4f513bc10aca20a74a..3df0def4cc97524e3a8ebb57d5045537
      const { m, shows } = await page();
 diff --git a/lib/profile/__tests__/twoCrumbs.test.ts b/lib/profile/__tests__/twoCrumbs.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..3615e1d0efcc9e9f02d3c2ff723658c4ceeb7eb4
+index 0000000000000000000000000000000000000000..70469602b1ae7387babdf1cb159085f18f3262a5
 --- /dev/null
 +++ b/lib/profile/__tests__/twoCrumbs.test.ts
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,35 @@
 +// Two crumbs round 1's checker found (2026-12-27): a sample of a name's colour under 4.5 to 1, and a tile's word cut at its end.
 +import { readFileSync } from "node:fs";
 +
 +import { describe, expect, it } from "vitest";
++
++import { cn } from "@/lib/cn";
 +
 +const css = readFileSync("app/globals.css", "utf8");
 +const shelf = readFileSync("components/you/KeptShelf.tsx", "utf8");
@@ -259,6 +261,12 @@ index 0000000000000000000000000000000000000000..3615e1d0efcc9e9f02d3c2ff723658c4
 +    const rule = new RegExp(shelf.match(/const LONG_WORD = \/(.+)\/u;/)![1]!, "u");
 +    expect(["წმინდანები", "საკითხავები"].every((w) => rule.test(w))).toBe(true);
 +    expect(["Saints", "Mga sulatin", "მუხლები"].some((w) => rule.test(w))).toBe(false);
++  });
++
++  it("keeps the name's line height beside its size", () => {
++    // The class merge drops a leading that stands before a size, and every tile's name then stood 3px higher.
++    const [, first, last] = shelf.match(/cn\("([^"]+)", whole && LONG_WORD\.test\(name\) \? "text-\[14px\]" : "text-\[16px\]", "([^"]+)"\)/)!;
++    for (const size of ["text-[14px]", "text-[16px]"]) expect(cn(first, size, last).split(" ")).toEqual(expect.arrayContaining([size, "leading-[1.15]"]));
 +  });
 +});
 diff --git a/lib/profile/__tests__/youAndProfileOnePiece.test.ts b/lib/profile/__tests__/youAndProfileOnePiece.test.ts

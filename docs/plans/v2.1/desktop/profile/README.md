@@ -113,6 +113,8 @@ Your own eyes first. Two tools in `kept/`, if they help: `tap.mjs` taps every co
 
 `lib/profile/server.ts` and `myPicture.ts` are not touched.
 
+**Mended once more, December 27:** the kept tiles' names had lost their line height, by my own order of the classes, and stood 3 px too high. The size now comes before the leading. Measured on You and on Profile, English and Georgian, at 390 and 1440: 18.4 px again, and 16.1 for Georgian's small word. A test holds it.
+
 ## Checked
 
 - **Types** 0 errors. **Lint** 0 errors. **Unit tests:** 18,855 pass, none fails. **The website builds.**
@@ -129,3 +131,4 @@ Your own eyes first. Two tools in `kept/`, if they help: `tap.mjs` taps every co
 - **On a first visit the row under the card still moves once,** when the answer comes: the outline has room for a status and badges. For a reader without them it goes up 73 px after a quick answer. After an answer later than 4 seconds it goes down 157 px.
 - `myCard.ts` holds one question for the whole page. Its limit is `CARD_WAIT_MS`. A late answer is dropped only if another reader has signed in since.
 - The name's span has a foot of 0.15em, taken back by its margin: without it a gilded name loses the foot of its g.
+- **On a phone, You's own tiles still cut a long name** with three dots: "Your journal" at 390, and Georgian's Saints and journal. That is today's own, and was not asked for here.
