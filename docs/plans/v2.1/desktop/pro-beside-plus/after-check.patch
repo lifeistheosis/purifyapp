@@ -1,5 +1,5 @@
 diff --git a/app/api/billing/revenuecat/route.ts b/app/api/billing/revenuecat/route.ts
-index 6e911da94..45d93d911 100644
+index 6e911da945091121f8b9965e93d1f49301473f7d..45d93d9110ef4bbf6166c811b68f9d16f785b6d0 100644
 --- a/app/api/billing/revenuecat/route.ts
 +++ b/app/api/billing/revenuecat/route.ts
 @@ -1,9 +1,9 @@
@@ -128,7 +128,7 @@ index 6e911da94..45d93d911 100644
        if ((await plusBesidePro(admin, appUserId, charge)) !== "yes") await sendIt();
      });
 diff --git a/docs/plans/v2.0/founding-lifetime.md b/docs/plans/v2.0/founding-lifetime.md
-index b2f2f5a3b..f4ba35c83 100644
+index b2f2f5a3b67263bccf8c90f10d7f5cef3a73ce6c..f4ba35c830f0a74482ecf199ba8dc66b4a1186b4 100644
 --- a/docs/plans/v2.0/founding-lifetime.md
 +++ b/docs/plans/v2.0/founding-lifetime.md
 @@ -13,7 +13,7 @@ His switches, after the SQL: `PLUS_LIFETIME_OPEN=1` on Render (until then nothin
@@ -141,7 +141,7 @@ index b2f2f5a3b..f4ba35c83 100644
  4. **His phone hears only of what could not be done by itself:** RevenueCat unreadable or unable to say who pays for a Pro (once for each charge), a cancel or refund refused, or the App Store. The audit log names the account.
  
 diff --git a/lib/billing/__tests__/givenPro.test.ts b/lib/billing/__tests__/givenPro.test.ts
-index fa73d8702..05fb24415 100644
+index fa73d8702f0f349239310484f934f5db45f5e3bb..b4de7383fc70fedf5a46ee9f1d17ccfbc5a59f40 100644
 --- a/lib/billing/__tests__/givenPro.test.ts
 +++ b/lib/billing/__tests__/givenPro.test.ts
 @@ -12,7 +12,13 @@
@@ -347,7 +347,7 @@ index fa73d8702..05fb24415 100644
 +    // The same event again: it is turned off once, and they are written to once.
 +    await deliver(event);
 +    expect(revenuecat).toMatchObject({ did: shop.refund ? [`cancel ${shop.api}_plus`] : [], refused: 0 });
-+    expect(subjects()).toEqual(["Your free trial of Plus, which you already have"]);
++    expect(subjects()).toEqual(["About your free trial of Plus"]);
 +    expect(world.mail[0].text).toContain("Nothing was charged.");
 +    expect(world.mail[0].text).toContain(shop.refund ? "We have turned it off, so it will not charge you." : "Please cancel it in the App Store before the trial ends");
 +    expect(world.mail[0].text).not.toMatch(/refund|money/i);
@@ -443,7 +443,7 @@ index fa73d8702..05fb24415 100644
      expect(row()).toEqual(before);
    });
 diff --git a/lib/billing/__tests__/revenuecatRoute.test.ts b/lib/billing/__tests__/revenuecatRoute.test.ts
-index a437cf54a..2d64dafbb 100644
+index a437cf54a7b17c4354000161537865838edba650..f1530cec0ecd9a81a64d83e5444019a2e11d818e 100644
 --- a/lib/billing/__tests__/revenuecatRoute.test.ts
 +++ b/lib/billing/__tests__/revenuecatRoute.test.ts
 @@ -1,7 +1,7 @@
@@ -471,7 +471,7 @@ index a437cf54a..2d64dafbb 100644
    lifecycle: [] as unknown[],
    emails: [] as unknown[],
    kept: [] as [Record<string, unknown>, Record<string, unknown> | undefined][],
-@@ -28,11 +30,20 @@ vi.mock("@/lib/supabase/admin", () => ({
+@@ -28,11 +30,21 @@ vi.mock("@/lib/supabase/admin", () => ({
                return { error: state.keepError };
              },
            }
@@ -484,11 +484,12 @@ index a437cf54a..2d64dafbb 100644
 +            // Plus for life, which nobody here holds unless a test says so.
 +            select: () => ({ eq: () => ({ maybeSingle: async () => state.lifetime }) }),
 +            // Their row, which is there and is changed (webhookGrant.test.ts has the member who has none).
-+            update: ({ updated_at: _, ...values }: Record<string, unknown>) => ({
++            update: (values: Record<string, unknown>) => ({
 +              eq: (_col: string, user_id: string) => ({
 +                select: async () => {
 +                  if (state.writeError) return { data: null, error: state.writeError };
-+                  state.wrote.push({ user_id, ...values });
++                  // Without the clock of the write.
++                  state.wrote.push(Object.fromEntries(Object.entries({ user_id, ...values }).filter(([column]) => column !== "updated_at")));
 +                  return { data: [{ pro_until: null }], error: null };
 +                },
 +              }),
@@ -497,7 +498,7 @@ index a437cf54a..2d64dafbb 100644
    }),
  }));
  vi.mock("@/lib/billing/applyLifecycle", () => ({
-@@ -57,9 +68,9 @@ function deliver(event: Record<string, unknown>, auth: string | null = SECRET) {
+@@ -57,9 +69,9 @@ function deliver(event: Record<string, unknown>, auth: string | null = SECRET) {
  
  beforeEach(() => {
    process.env.REVENUECAT_WEBHOOK_SECRET = SECRET;
@@ -510,7 +511,7 @@ index a437cf54a..2d64dafbb 100644
    state.lifecycle.length = 0;
    state.emails.length = 0;
    state.kept.length = 0;
-@@ -74,7 +85,7 @@ describe("the RevenueCat webhook", () => {
+@@ -74,7 +86,7 @@ describe("the RevenueCat webhook", () => {
      expect((await deliver(purchase, "Bearer something-else")).status).toBe(403);
      delete process.env.REVENUECAT_WEBHOOK_SECRET;
      expect((await deliver(purchase)).status).toBe(503);
@@ -519,7 +520,7 @@ index a437cf54a..2d64dafbb 100644
    });
  
    it("forgives the whitespace a pasted secret carries", async () => {
-@@ -85,16 +96,11 @@ describe("the RevenueCat webhook", () => {
+@@ -85,16 +97,11 @@ describe("the RevenueCat webhook", () => {
    it("grants Plus to the account until the period's end, by the store it was bought in", async () => {
      const res = await deliver({ type: "INITIAL_PURCHASE", app_user_id: USER, store: "PLAY_STORE", expiration_at_ms: EXPIRES });
      expect(res.status).toBe(200);
@@ -539,7 +540,7 @@ index a437cf54a..2d64dafbb 100644
    });
  
    it("records the website's Web Billing as the website, never as Google Play", async () => {
-@@ -102,33 +108,33 @@ describe("the RevenueCat webhook", () => {
+@@ -102,33 +109,33 @@ describe("the RevenueCat webhook", () => {
      // recorded as "google" until 2026-11-09, so a website member was told to
      // fix a failed renewal in Google Play and the console sent refunds there.
      await deliver({ type: "INITIAL_PURCHASE", app_user_id: USER, store: "RC_BILLING", expiration_at_ms: EXPIRES });
@@ -584,7 +585,7 @@ index a437cf54a..2d64dafbb 100644
    });
  
    it("writes nothing for a test, a pre-login id, or an event with no period, and says why", async () => {
-@@ -138,22 +144,37 @@ describe("the RevenueCat webhook", () => {
+@@ -138,22 +145,37 @@ describe("the RevenueCat webhook", () => {
        skipped: "non-account user",
      });
      expect((await (await deliver({ type: "TRANSFER", app_user_id: USER })).json()).skipped).toMatch(/no expiry/);
@@ -625,7 +626,7 @@ index a437cf54a..2d64dafbb 100644
    it("answers 400 to a body that is not JSON", async () => {
      const res = await POST(new Request("https://purifyapp.net/api/billing/revenuecat", { method: "POST", headers: { authorization: SECRET }, body: "{nope" }) as never);
      expect(res.status).toBe(400);
-@@ -206,14 +227,14 @@ describe("the RevenueCat webhook keeps each event", () => {
+@@ -206,14 +228,14 @@ describe("the RevenueCat webhook keeps each event", () => {
      // buyer once the account is gone.
      expect(JSON.stringify(row)).not.toContain("DE");
      expect(JSON.stringify(row)).not.toContain("GPA.");
@@ -642,7 +643,7 @@ index a437cf54a..2d64dafbb 100644
    });
  
    it("but not the dashboard's test button, nor an event with no id", async () => {
-@@ -227,7 +248,7 @@ describe("the RevenueCat webhook keeps each event", () => {
+@@ -227,7 +249,7 @@ describe("the RevenueCat webhook keeps each event", () => {
      const res = await deliver(PURCHASE);
      expect(res.status).toBe(200);
      expect(await res.json()).toEqual({ ok: true, user: USER, plus_until: new Date(EXPIRES).toISOString() });
@@ -651,7 +652,7 @@ index a437cf54a..2d64dafbb 100644
      state.keepError = null;
      await deliver({ ...PURCHASE, id: "evt-2" });
      expect(state.kept).toHaveLength(0);
-@@ -236,11 +257,11 @@ describe("the RevenueCat webhook keeps each event", () => {
+@@ -236,11 +258,11 @@ describe("the RevenueCat webhook keeps each event", () => {
    it("and the same when keeping it fails outright", async () => {
      state.keepError = { message: "connection reset" };
      expect((await deliver(PURCHASE)).status).toBe(200);
@@ -666,7 +667,7 @@ index a437cf54a..2d64dafbb 100644
      expect(state.kept).toHaveLength(1);
    });
 diff --git a/lib/billing/__tests__/revenuecatSubscriptions.test.ts b/lib/billing/__tests__/revenuecatSubscriptions.test.ts
-index 4c538f2a6..8160dac7e 100644
+index 4c538f2a63dbb739cc9382a717c2ef82365d9590..8160dac7e7281365dd7ccc1fcd57b55a76d6d188 100644
 --- a/lib/billing/__tests__/revenuecatSubscriptions.test.ts
 +++ b/lib/billing/__tests__/revenuecatSubscriptions.test.ts
 @@ -23,10 +23,25 @@ describe("API v2, every store", () => {
@@ -697,7 +698,7 @@ index 4c538f2a6..8160dac7e 100644
    });
  
 diff --git a/lib/billing/__tests__/webhookGrant.test.ts b/lib/billing/__tests__/webhookGrant.test.ts
-index 1f19e8a82..782f24b16 100644
+index 1f19e8a82b368e7c8a19dfccc0b43db59921bc09..8af47df726b1a06eda30bd3fc4aee3aac8d4375a 100644
 --- a/lib/billing/__tests__/webhookGrant.test.ts
 +++ b/lib/billing/__tests__/webhookGrant.test.ts
 @@ -1,116 +1,187 @@
@@ -887,7 +888,7 @@ index 1f19e8a82..782f24b16 100644
 +  (await POST(new Request("https://purifyapp.net/api/billing/revenuecat", { method: "POST", headers: { authorization: "a-secret-for-this-test-alone" }, body: JSON.stringify({ event: e }) }) as never)).status;
 +
 +/** What stands on their row, without the clock of the write. */
-+const stands = () => { const { updated_at: _, user_id: __, ...rest } = db.row ?? {}; return rest; };
++const stands = () => Object.fromEntries(Object.entries(db.row ?? {}).filter(([column]) => column !== "updated_at" && column !== "user_id"));
 +
 +/** Two events at once. At each step both stand at the table's door, or are through, and `order` says which one goes in. */
 +async function cross(order: string[], events: Record<string, Row>) {
@@ -998,7 +999,7 @@ index 1f19e8a82..782f24b16 100644
 +  });
 +});
 diff --git a/lib/billing/revenuecatV2.ts b/lib/billing/revenuecatV2.ts
-index a060dca3f..04dd07590 100644
+index a060dca3f3421f3c01231c508481fc35c9af7b09..04dd07590d6a3d6fa7cd0f199318450f18a984b3 100644
 --- a/lib/billing/revenuecatV2.ts
 +++ b/lib/billing/revenuecatV2.ts
 @@ -33,6 +33,10 @@ export type RcSubscription = {
@@ -1031,7 +1032,7 @@ index a060dca3f..04dd07590 100644
                entitlements: entitlementKeys(it.entitlements),
                environment: String(it.environment ?? "unknown"),
 diff --git a/lib/billing/webhookGrant.ts b/lib/billing/webhookGrant.ts
-index 45dfe9d0c..7b14ea719 100644
+index 45dfe9d0c292c7c370ea0b1476e4951ebbb9a810..7b14ea719b768283af8027bd9673005bcd065ca7 100644
 --- a/lib/billing/webhookGrant.ts
 +++ b/lib/billing/webhookGrant.ts
 @@ -1,15 +1,14 @@
@@ -1147,8 +1148,37 @@ index 45dfe9d0c..7b14ea719 100644
 +  });
 +  return error ? { proUntil: null, error: error.message } : made;
  }
+diff --git a/lib/email/__tests__/accountTemplates.test.ts b/lib/email/__tests__/accountTemplates.test.ts
+index 8c22a6844d3da4b3a816ea308a6d3113d5924b92..35a0eaa88ea00231e7cdf645f5b2e45becd590bd 100644
+--- a/lib/email/__tests__/accountTemplates.test.ts
++++ b/lib/email/__tests__/accountTemplates.test.ts
+@@ -6,12 +6,14 @@ import {
+   claimClosingEmail,
+   clergyDeclinedEmail,
+   clergyVerifiedEmail,
++  lifetimeChargedEmail,
+   longDate,
+   manageSubscription,
+   paymentFailedEmail,
+   plusActiveEmail,
+   plusEndedEmail,
+   plusEndingEmail,
++  plusTrialOffEmail,
+   termsChangedEmail,
+   welcomeEmail,
+   type EmailContent,
+@@ -26,6 +28,9 @@ const EVERY: [string, EmailContent][] = [
+   ["pro ending", plusEndingEmail({ endsOn: new Date("2026-09-17T00:00:00Z"), store: "apple", pro: true })],
+   ["plus ended", plusEndedEmail()],
+   ["pro ended", plusEndedEmail({ pro: true })],
++  ["a free trial of Plus beside a higher plan, turned off", plusTrialOffEmail({ store: "web", off: true })],
++  ["a free trial of Plus beside a higher plan, theirs to cancel", plusTrialOffEmail({ store: "apple", off: false })],
++  ["a charge for Plus they already have, no refund confirmed", lifetimeChargedEmail({ store: "google", refunded: false })],
+   ["claim closing", claimClosingEmail({ dropTitle: "St Nicholas", closesAt: new Date("2026-12-04T00:00:00Z") })],
+   ["welcome", welcomeEmail()],
+   ["a priest, verified", clergyVerifiedEmail({ rank: "priest" })],
 diff --git a/lib/email/templates/account.ts b/lib/email/templates/account.ts
-index 4f9d70665..7a69c950d 100644
+index 4f9d706655953771f39283232d5c43ec1998a3da..bb635cdd5bd1d408f382d8a7dc13e22f4db267aa 100644
 --- a/lib/email/templates/account.ts
 +++ b/lib/email/templates/account.ts
 @@ -357,12 +357,22 @@ export function lifetimeChargedEmail(opts: { store: LifetimeStore | "web"; refun
@@ -1169,14 +1199,14 @@ index 4f9d70665..7a69c950d 100644
 +  if (manage && !opts.off) paragraphs.push(`Please cancel it in ${manage.label} before the trial ends, so that it does not charge you. Your Plus carries on either way.`);
 +  else paragraphs.push(`${opts.off ? "We have turned it off" : "We will turn it off"}, so it will not charge you. Your Plus carries on, and there is nothing you need to do.`);
 +  const action = manage && !opts.off ? { label: `Open ${manage.label}`, href: manage.href } : { label: "Your account", href: url("/account") };
-+  return build({ eyebrow: "Membership", subject: "Your free trial of Plus, which you already have", heading: "You already have Plus", paragraphs, action });
++  return build({ eyebrow: "Membership", subject: "About your free trial of Plus", heading: "You already have Plus", paragraphs, action });
 +}
 +
  /** Pro began: the Plus subscription it replaces, turned off for them, or in the App Store theirs to cancel. */
  export function plusOffForProEmail(opts: { turnedOff: readonly ("web" | "google")[]; apple: boolean }): EmailContent {
    const paragraphs = ["Purify Pro includes everything in Plus, so you do not need to pay for both."];
 diff --git a/lib/premium/__tests__/lifetimeBilling.test.ts b/lib/premium/__tests__/lifetimeBilling.test.ts
-index 22c683668..4ba6280c4 100644
+index 22c683668f4ea3aff2f8ddf56eb8831d797ffdb0..337d6f177ce6b821d79fb1fa89fe3fe87ced504c 100644
 --- a/lib/premium/__tests__/lifetimeBilling.test.ts
 +++ b/lib/premium/__tests__/lifetimeBilling.test.ts
 @@ -15,7 +15,7 @@ import type { RcSubscription } from "@/lib/billing/revenuecatV2";
@@ -1228,7 +1258,7 @@ index 22c683668..4ba6280c4 100644
      const apple = lifetimeChargedEmail({ store: "apple", refunded: false }).text;
      expect(apple).toContain("reportaproblem.apple.com");
      expect(apple).not.toContain("refunded it");
-@@ -339,9 +356,26 @@ describe("a Plus charge that lands anyway", () => {
+@@ -339,9 +356,39 @@ describe("a Plus charge that lands anyway", () => {
    });
  });
  
@@ -1244,7 +1274,20 @@ index 22c683668..4ba6280c4 100644
 +      expect(seen.refunded).toEqual([]);
 +      expect(seen.sent.map((m) => m.kind)).toEqual(["plus_trial_off"]);
 +      expect(seen.sent[0].text).toContain(words);
-+      expect(seen.alerts.map((a) => a.title)).toEqual(["Purify: a member's billing needs a look"]);
++      expect(seen.alerts.map((a) => a.body)).toEqual([expect.stringContaining("a subscription would not turn off by itself")]);
++    }
++  });
++
++  it("that RevenueCat does not list yet is for the owner to look at, once: its list can come a moment after its event", async () => {
++    for (const store of ["RC_BILLING", "PLAY_STORE"]) {
++      const { seen, deps } = fakes([], []);
++      const trial = { store, productId: "purify_plus", key: "6", trial: true };
++      await undoPlus(fakeAdmin(), USER, trial, NOW, deps);
++      await undoPlus(fakeAdmin(), USER, trial, NOW, deps);
++      expect(seen.sent, store).toHaveLength(1);
++      expect(seen.sent[0].text, store).not.toContain("We have turned it off");
++      expect(seen.alerts, store).toHaveLength(1);
++      expect(seen.alerts[0].body, store).toContain("a subscription may still be on. Look there");
 +    }
 +  });
 +});
@@ -1256,7 +1299,7 @@ index 22c683668..4ba6280c4 100644
    const plus = sub({ id: "plus", store: "play_store", entitlements: ["plus"] });
    const pro = sub({ id: "pro", store: "app_store", entitlements: ["pro"] });
  
-@@ -397,11 +431,11 @@ describe("the wiring", () => {
+@@ -397,11 +444,11 @@ describe("the wiring", () => {
      const refund = rc.indexOf("if (forLife && charge) {");
      expect(refund).toBeGreaterThan(0);
      expect(refund).toBeLessThan(rc.indexOf("if (effects.email) {"));
@@ -1273,7 +1316,7 @@ index 22c683668..4ba6280c4 100644
      expect(src("lib/ops/maintenance.ts")).toContain('every("lifetimeReminders", 20 * 3_600_000, now, () => remindBeforeCharge(admin, new Date(now)))');
    });
 diff --git a/lib/premium/lifetimeBilling.server.ts b/lib/premium/lifetimeBilling.server.ts
-index 0102b5215..bcd91f82e 100644
+index 0102b521518f6355de2af5887179cb20ac18528b..aca0e36f55f5bceecf93c00e5524d19d6d8c0138 100644
 --- a/lib/premium/lifetimeBilling.server.ts
 +++ b/lib/premium/lifetimeBilling.server.ts
 @@ -32,7 +32,7 @@ import { isTableAbsent } from "@/lib/admin/tableAbsent";
@@ -1305,7 +1348,7 @@ index 0102b5215..bcd91f82e 100644
          url: "/admin#tab=audit",
          kind: "owner-sale",
        })
-@@ -259,8 +263,30 @@ export async function refundDoubleCharge(
+@@ -259,8 +263,34 @@ export async function refundDoubleCharge(
    return refunded ? "refunded" : "told";
  }
  
@@ -1326,19 +1369,23 @@ index 0102b5215..bcd91f82e 100644
 +  const store = storeOf(charge.store.toLowerCase());
 +  if (!store) return "not a store we sell through";
 +  const r = await turnOffPlus(userId, await proOnRow(admin, userId, now), d);
++  const off = store !== "apple" && r.turnedOff.includes(store);
 +  const to = await d.emailOf(userId);
 +  if (to) {
-+    const content = plusTrialOffEmail({ store, off: store !== "apple" && r.turnedOff.includes(store) });
-+    await d.send(admin, { dedupeKey: `plus_trial_off:${userId}:${charge.key}`, kind: "plus_trial_off", userId, to, subject: content.subject, html: content.html, text: content.text });
++    const content = plusTrialOffEmail({ store, off });
++    const sent = await d.send(admin, { dedupeKey: `plus_trial_off:${userId}:${charge.key}`, kind: "plus_trial_off", userId, to, subject: content.subject, html: content.html, text: content.text });
++    // The same event again: it is off by now, and whoever had to hear of it has.
++    if (sent.status === "duplicate") return r;
 +  }
-+  await alertIfStuck(d, r, "A free trial of Plus beside a higher plan");
++  // RevenueCat's list can come a moment after its event. A trial that was not in it is still on, so the owner looks before it charges.
++  await alertIfStuck(d, { ...r, checked: r.checked && (off || r.failed > 0 || store === "apple") }, "A free trial of Plus beside a higher plan");
 +  void d.log({ actorEmail: "billing", action: "plus.trial_off", entityType: "entitlements", entityId: userId, detail: { ...r } });
 +  return r;
 +}
  
  const NOT_CHECKED = "plus.charge_not_checked";
  
-@@ -283,10 +309,13 @@ async function tellNotChecked(admin: SupabaseClient, userId: string, charge: Plu
+@@ -283,10 +313,13 @@ async function tellNotChecked(admin: SupabaseClient, userId: string, charge: Plu
    if (data?.length) return;
    await d.log({ actorEmail: "billing", action: NOT_CHECKED, entityType: "entitlements", entityId: userId, detail: { store: charge.store, chargeKey: charge.key } });
    const apple = storeOf(charge.store.toLowerCase()) === "apple";
@@ -1353,7 +1400,7 @@ index 0102b5215..bcd91f82e 100644
        url: "/admin#tab=audit",
        kind: "owner-sale",
      })
-@@ -298,7 +327,8 @@ async function tellNotChecked(admin: SupabaseClient, userId: string, charge: Plu
+@@ -298,7 +331,8 @@ async function tellNotChecked(admin: SupabaseClient, userId: string, charge: Plu
   * charge, or only word of it (`charge` null). Whether that Pro is paid for or
   * was given, RevenueCat alone can say (paysForPro), so it is asked.
   *
@@ -1363,7 +1410,7 @@ index 0102b5215..bcd91f82e 100644
   *   no         their Pro was given to them, and Plus is what they pay for:
   *              both stand, and nothing of theirs is touched.
   *   not known  nothing is refunded and nothing ended, and of a charge the owner
-@@ -315,7 +345,7 @@ export async function plusBesidePro(
+@@ -315,7 +349,7 @@ export async function plusBesidePro(
    const subs = await d.list(userId);
    let pays = paysForPro(subs, null, now);
    if (pays === "not known") pays = paysForPro(subs, await d.google(userId), now);
@@ -1373,7 +1420,7 @@ index 0102b5215..bcd91f82e 100644
    return pays;
  }
 diff --git a/lib/premium/lifetimeBilling.ts b/lib/premium/lifetimeBilling.ts
-index f7d0e0883..9b8c098d6 100644
+index f7d0e08830c54d9121546fed3072cfd0ac05a4a7..9b8c098d6f28a84f4be8f8fa8479e1ba4d159ff1 100644
 --- a/lib/premium/lifetimeBilling.ts
 +++ b/lib/premium/lifetimeBilling.ts
 @@ -68,8 +68,11 @@ export function planOf(s: Pick<RcSubscription, "entitlements">): "pro" | "plus"
@@ -1427,7 +1474,7 @@ index f7d0e0883..9b8c098d6 100644
    return known ? "no" : "not known";
  }
 diff --git a/lib/premium/lifetimeServer.ts b/lib/premium/lifetimeServer.ts
-index 1d873845a..06437f6b5 100644
+index 1d873845a1eb966830282233bf62413147db1c9f..06437f6b5b4b927e62cca5c1941d98df4fce112e 100644
 --- a/lib/premium/lifetimeServer.ts
 +++ b/lib/premium/lifetimeServer.ts
 @@ -26,17 +26,23 @@ export async function foundingLeft(admin: SupabaseClient): Promise<number> {

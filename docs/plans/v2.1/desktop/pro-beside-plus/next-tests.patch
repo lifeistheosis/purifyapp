@@ -1,0 +1,32 @@
+diff --git a/lib/billing/__tests__/givenPro.test.ts b/lib/billing/__tests__/givenPro.test.ts
+index b4de7383f..1319b0c85 100644
+--- a/lib/billing/__tests__/givenPro.test.ts
++++ b/lib/billing/__tests__/givenPro.test.ts
+@@ -526,3 +526,27 @@ describe("what the webhook writes beside it", () => {
+     expect(revenuecat.did).toHaveLength(1);
+   });
+ });
++
++// Two faults that are older than this file, each with its own number in docs/audit/findings.yaml. They fail until they are mended.
++describe("still to be mended", () => {
++  it.each(SHOPS.flatMap((plus) => [WEB, GOOGLE].map((pro) => ({ plus, pro, a: plus.name, b: pro.name }))))("F-61: a year of Plus on $a that is paid for outlives a month of Pro on $b", async ({ plus, pro }) => {
++    const year = Date.now() + 365 * DAY;
++    await store("INITIAL_PURCHASE", "plus", plus, { expiration_at_ms: year });
++    revenuecat.subs[0].ends = year;
++    vi.setSystemTime(Date.now() + 10 * DAY);
++    const bought = await store("INITIAL_PURCHASE", "pro", pro);
++    const end = bought.expiration_at_ms;
++    vi.setSystemTime(end + 60_000);
++    await deliver({ ...bought, type: "EXPIRATION", id: "the-end-of-pro", event_timestamp_ms: Date.now(), expiration_at_ms: end });
++    expect(row()).toMatchObject({ plus_until: new Date(year).toISOString(), plus_source: plus.word, pro_until: new Date(end).toISOString() });
++  });
++
++  it.each([WEB, GOOGLE])("F-64: word that the Plus on $name they no longer need will not renew says nothing of the Pro they pay for", async (plus) => {
++    const first = await store("INITIAL_PURCHASE", "plus", plus);
++    vi.setSystemTime(Date.now() + 10 * DAY);
++    await store("INITIAL_PURCHASE", "pro", plus === WEB ? GOOGLE : WEB);
++    expect(revenuecat.did).toEqual([`cancel ${plus.api}_plus`]);
++    await deliver({ ...first, type: "CANCELLATION", id: "their-plus-turned-off", event_timestamp_ms: Date.now(), cancel_reason: "UNSUBSCRIBE" });
++    expect(row()).toMatchObject({ auto_renew: true });
++  });
++});
