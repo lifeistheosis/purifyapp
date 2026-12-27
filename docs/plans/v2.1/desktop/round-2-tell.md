@@ -1,4 +1,4 @@
-# Round 2: what Edgar is asked and told
+# Rounds 2 and 3, one push: what Edgar is asked and told
 
 For the Overseer, on the day the tree is whole. He gets a few lines and one sheet of pictures, never this page. One question at a time.
 
@@ -33,6 +33,13 @@ The checker's twelve pictures (`round-2-look/`), on one sheet. Beside them, wher
 - At 360 wide "Pray with chant?" lets its two buttons go down a line in seven languages. On the Plus sheet the month goes under the year where larger letters leave no room.
 - With 2.1 the website gets the two new prayers, our own picture over "Join Plus", two other saints on the journal's covers on the Plus page, the flame that steps aside where "Prayers" or "Bible" would be cut, the patron's name whole, "Feast day" over a feast, and the way back to an opened chapter of the prayer book.
 - The privacy page is made true by the code: a finished prayer rope is no longer kept.
+
+**Round 3, whatever of it goes up**
+- **Today** opens on the hour: morning from four, evening and night with a picture of their own, and Begin. Gone from its top: the Nativity star's card, now a row in "The Church today", and on a phone the fourteen days of prayer; the week stands on the streak's card. The two pictures are a little soft on a sharp screen: two larger drawings from his own Gemini would mend that (`today/README.md`, "The two pictures, larger").
+- **The Bible's front page:** the numbers of chapters and the six doors "Begin where you stand" are gone. On a phone the Old Testament is one long column.
+- **Theology on a computer** is wide, with a design of its own; a phone's is as it was. **Walking with Job** is new on both.
+- **St. George:** the Sunday letter shows the board of 1497. By the calendar the first such letter goes on October 28, 2029. His own page keeps his own icon.
+- Theophany says "Fast day" when it falls on a Wednesday or a Friday, as on January 6. So does the live site today: one of the nine questions for his priest.
 
 **Not checked, whatever the walk says:** a real phone, Safari, an account of a real reader.
 
