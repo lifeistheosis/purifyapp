@@ -6,6 +6,7 @@
 //   node docs/plans/v2.1/desktop/ten-saints/walk.mjs http://localhost:3100 --see      the ten pages, their days on the calendar and their books, in four languages
 //                                                                         --words    the ten pages in all 21 languages: each its own words, nothing cut or run over
 //                                                                         --look     checkMock with pixels on the seven palettes, at four widths, English and Arabic
+//                                                                         --doors    Life, Writings, Web and Hymns in all 21 languages: each word whole, at ten widths
 //                                                                         --share    Share tapped, and the link it gives opened
 //                                                                         --marks    what is told as new on the server's day, and what the pages count
 //   --only <text> keeps the cases whose name holds it; --shots <folder> keeps a picture of each case of --see and --share.
@@ -111,6 +112,8 @@ async function settled(page, first = null) {
   let left = await missing();
   for (let i = 0; i < 60 && left.length; i++) { await page.waitForTimeout(150); left = await missing(); }
   await page.evaluate(() => document.fonts.ready);
+  // Back at the top the pinned row of doors goes, in a quarter of a second. With eight pages at once a frame can be late.
+  await page.waitForFunction(() => { const row = document.querySelector(".saint-doors-pin"); return !row || (!row.hasAttribute("data-pinned") && Number(getComputedStyle(row).opacity) === 0); }, null, { timeout: 8_000 }).catch(() => {});
   await page.waitForTimeout(400);
   return left;
 }
@@ -192,6 +195,7 @@ async function saintPage(o) {
   const own = OWN[o.l]?.[o.s];
   const pictures = await settled(page, own ? flat(own.shortBio).slice(0, 80) : null);
   if (pictures.length) wrong.push(`no picture: ${pictures[0]}`);
+  if (await page.locator(".saint-doors-pin[data-pinned]").count()) wrong.push("the pinned row of doors stays at the top of the page");
   const seen = await headOf(page);
   if (seen.lang !== o.l) wrong.push(`the page is in "${seen.lang}"`);
   if ((seen.dir === "rtl") !== ["ar", "ur"].includes(o.l)) wrong.push(`it runs ${seen.dir}`);
@@ -263,6 +267,44 @@ async function see() {
   return (await each(SEEN.flatMap((w) => WORKS.map((to) => ({ to, w, l: "en" }))), (o) => `${o.to}, ${at(o)}`, bookPage)) && ok;
 }
 const words = () => each([360, 1440].flatMap((w) => TONGUES.flatMap((l) => SAINTS.map((s) => ({ s, w, l })))), (o) => `${o.s}, ${at(o)}`, saintPage);
+
+/** The doors of a saint's page, Life, Writings, Web and Hymns: from 360 wide up each word is whole, and each door stands inside its row. */
+const FROM_360 = [360, 374, 375, 379, 380, 390, 412, 800, 1032, 1440];
+async function doorsOn(o) {
+  const { ctx, page } = await reader({ l: o.l });
+  const wrong = [];
+  await page.goto(`${SITE}/saints/${o.s}`, { waitUntil: "load", timeout: 60_000 });
+  await page.locator("main [role=group].set-track [id^=saint-door-]").first().waitFor({ state: "visible", timeout: 15_000 });
+  await page.evaluate(() => document.fonts.ready);
+  for (const w of FROM_360) {
+    await page.setViewportSize({ width: w, height: 844 });
+    await page.waitForTimeout(120);
+    const { n, said } = await page.evaluate(() => {
+      const row = [...document.querySelectorAll("main [role=group].set-track")].find((e) => e.getClientRects().length && e.querySelector("[id^=saint-door-]"));
+      if (!row) return { n: 0, said: [] };
+      const said = [], edge = row.getBoundingClientRect();
+      for (const door of row.children) {
+        const b = door.getBoundingClientRect(), over = Math.max(b.right - edge.right, edge.left - b.left);
+        if (over > 0.3) said.push(`${door.innerText.trim()} stands ${over.toFixed(1)}px past its row`);
+        const walk = document.createTreeWalker(door, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) for (const m of walk.currentNode.textContent.matchAll(/\S+/g)) {
+          const word = document.createRange();
+          word.setStart(walk.currentNode, m.index);
+          word.setEnd(walk.currentNode, m.index + m[0].length);
+          const parts = [...word.getClientRects()].filter((r) => r.width > 0);
+          if (new Set(parts.map((r) => Math.round(r.top / 4))).size > 1) said.push(`"${m[0]}" is broken in two`);
+          if (parts.some((r) => r.right > b.right + 0.3 || r.left < b.left - 0.3)) said.push(`"${m[0]}" runs over its door`);
+        }
+      }
+      return { n: row.children.length, said };
+    });
+    if (n < 2) wrong.push(`${w}: ${n} doors`);
+    for (const s of said) wrong.push(`${w}: ${s}`);
+  }
+  await ctx.close();
+  return wrong;
+}
+const doors = () => each(TONGUES.flatMap((l) => ["demetrius-of-thessalonica", "john-climacus"].map((s) => ({ s, l }))), (o) => `${o.s}, ${o.l}`, doorsOn);
 
 /** checkMock on the page and on its bar, on the seven palettes. */
 async function look(o) {
@@ -387,7 +429,7 @@ async function marks() {
   return ok;
 }
 
-const jobs = { "--see": see, "--words": words, "--look": looks, "--share": shares, "--marks": marks };
+const jobs = { "--see": see, "--words": words, "--doors": doors, "--look": looks, "--share": shares, "--marks": marks };
 const asked = Object.keys(jobs).filter(has);
 if (!asked.length) throw new Error(`say what: ${Object.keys(jobs).join(" ")}`);
 let ok = true;

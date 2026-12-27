@@ -35,7 +35,7 @@ index b2be1ea0263edf72e15c82fa57cbc7da572e5565..22067bee9d552728bbbd7e1325a900d9
  
   // Square on a phone; on a computer as wide as its column and at least 84px
 diff --git a/components/saints/SaintDoors.tsx b/components/saints/SaintDoors.tsx
-index 52ca7b40ab966395610887b081cffdcf5dc28d79..d7ad9b0bd908346f02b54e28732bd43a6537deba 100644
+index 52ca7b40ab966395610887b081cffdcf5dc28d79..e3dc91adda60b76868f4fef6c8a90ec004727b09 100644
 --- a/components/saints/SaintDoors.tsx
 +++ b/components/saints/SaintDoors.tsx
 @@ -62,6 +62,15 @@ const LABEL: Record<SaintDoor, string> = {
@@ -48,7 +48,7 @@ index 52ca7b40ab966395610887b081cffdcf5dc28d79..d7ad9b0bd908346f02b54e28732bd43a
 + * computer too. On a narrower phone a long word still breaks, and nothing runs past the track.
 + */
 +const WHOLE_TRACK = "min-[360px]:![grid-template-columns:repeat(var(--set-cols),minmax(min-content,1fr))]";
-+const WHOLE_DOOR = "min-[360px]:!px-0.5 min-[375px]:!px-1";
++const WHOLE_DOOR = "min-[360px]:!px-0.5 min-[380px]:!px-1";
 +const DOOR_NAME = "max-w-full text-center leading-[1.15] max-[360px]:line-clamp-2 max-[360px]:[overflow-wrap:anywhere]";
 +
  const DOOR_EVENT = "purify:saint-door";
@@ -101,10 +101,30 @@ index 3d02b030fb07397ddb7d962d6841b697308818a6..c27095ae608110fb01b632e66f2f5506
            </dd>
          </div>
 diff --git a/components/saints/SaintHero.tsx b/components/saints/SaintHero.tsx
-index 089e1d09fe7715853aaeccf71620c8ab5958e476..face34e23a96f807e9537927a7cd130ea68c7817 100644
+index 88a5e408bb140bf336194233475599c427b70f30..face34e23a96f807e9537927a7cd130ea68c7817 100644
 --- a/components/saints/SaintHero.tsx
 +++ b/components/saints/SaintHero.tsx
-@@ -55,7 +55,9 @@ export function SaintHero({ saint, hero }: Props) {
+@@ -21,14 +21,12 @@ type Props = {
+  *
+  * On a phone: the icon fills the top of the screen and fades in as the page
+  * opens (SaintHeroPicture), the name in Lora set over its foot, at the
+- * start of the line as the design draws it, and under it his title; then
+- * Share; then the doors (SaintDoors), each arriving after the one above. Save
+- * is in the top bar beside the way back on a phone, as the design puts it (the
+- * page passes it to MobileTopBar), and beside Share on a computer, which has
+- * no such bar.
++ * start of the line as the design draws it, and under it his title; then the
++ * doors (SaintDoors), each arriving after the one above. Share and Save are a
++ * pair in the top bar on a phone (the page passes them to MobileTopBar), and
++ * stand under his title on a computer, which has no such bar.
+  *
+- * The request for more of his writings stood in this row, between what asking
+- * means and Share, until 2.1: it is in the Writings now, at their foot, or at
++ * The request for more of his writings stood under his title too, until 2.1: it is in the Writings now, at their foot, or at
+  * the foot of his Life where he has no Writings yet (his yes of 2026-12-14 to
+  * the minimalist batch, 6; the page's `ask`).
+  *
+@@ -57,7 +55,9 @@ export function SaintHero({ saint, hero }: Props) {
            <div className={cn("pointer-events-none absolute inset-x-0 bottom-full mb-1.5 flex", hero ? "justify-start" : "justify-center md:justify-start")}>
              <NewOnPage />
            </div>
@@ -115,6 +135,19 @@ index 089e1d09fe7715853aaeccf71620c8ab5958e476..face34e23a96f807e9537927a7cd130e
              {saint.name}
            </h1>
            {/* His title alone under his name: the feast days are said once, in the facts of his Life and the
+@@ -70,10 +70,10 @@ export function SaintHero({ saint, hero }: Props) {
+         </div>
+         <div
+           data-saint-actions=""
+-          className={cn("saint-head-in mt-5 flex items-center gap-2", hero ? "justify-start" : "justify-center md:justify-start")}
++          className="saint-head-in mt-5 hidden items-center gap-2 md:flex native-md-hidden"
+           style={{ "--i": 2 } as CSSProperties}
+         >
+-          <BookmarkSaintButton slug={saint.slug} name={saint.name} className="hidden md:inline-flex native-md-hidden" />
++          <BookmarkSaintButton slug={saint.slug} name={saint.name} />
+           <ShareButton title={saint.name} round />
+         </div>
+       </div>
 diff --git a/components/saints/SaintStudyRail.tsx b/components/saints/SaintStudyRail.tsx
 index 3ca9567823096e62cd6014fa56229ec131529f9e..c7307f161ec0d4a5be05664f21d3887fb78ef6c8 100644
 --- a/components/saints/SaintStudyRail.tsx
