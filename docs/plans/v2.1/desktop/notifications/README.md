@@ -50,7 +50,7 @@ No new word: every line is in the 21 catalogs already. No light, no blur, and no
 
 # After round 2's check: `after-check.patch`
 
-**Finished by its builder, December 27, 2026.** It goes on after `notifications.patch`, by `git apply --3way`. The numbers are the checker's own points in `../round-2.md`.
+**Checked, December 27, 2026: yes** (`../round-2.md`). The checker also tried the clergy's welcome and the gift's box in a browser: they wait. It goes on after `notifications.patch`, by `git apply --3way`. The numbers are the checker's own points in `../round-2.md`.
 
 | | What is done |
 |---|---|
@@ -84,3 +84,9 @@ No new word: every line is in the 21 catalogs already. No light, no blur, and no
 - There are two bells in the bar, one for each side of 1024, and the one out of sight is still mounted. `NotificationsButton.tsx` keeps the set of them, or both would answer.
 - The picture lies over its link, so the link's own outline is covered: its ring is an `::after`.
 - `routeMotion.ts`: a picture still on the page gives up the shared name before the next one takes it. One already gone keeps it, or the way back has nothing to carry.
+
+## For after the push, from the checker
+
+- **The tests catch 17 of 35 breaks made on purpose.** Not held yet: the wiring of the keys and the wheel, the hand-over between the two bells, the rings, the list's room at its foot (`scroll-pb-14`), the Tab to Undo, the focus in and back, and Remove really being called. `kept/panel.mjs` tries most of these in a browser, by hand.
+- At 768 with a pointer, "Remove" stands 1 to 3 px from the words in Romanian and Italian.
+- A finger that starts on the panel's heading moves the page behind.
