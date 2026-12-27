@@ -1,0 +1,271 @@
+// Checks the lines of bishops in this folder, and writes README.md's tables from them.
+//
+//   node docs/plans/theology/lines/check.mjs            every line; one that fails ends it with 1
+//   node docs/plans/theology/lines/check.mjs antioch    one line
+//   node docs/plans/theology/lines/check.mjs --write    the same, then README.md's tables anew
+//   ... --at <folder>                                   the lines of another folder, before they are saved here
+//
+// What a file holds, and what is asked of it, is in README.md, "The shape".
+
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const REPO = resolve(HERE, "../../../..");
+const NOW = 2026;
+/** How far an "about" may be from the year beside it before the years between count as empty. */
+const ABOUT = 3;
+const MONTHS = { January: 31, February: 29, March: 31, April: 30, May: 31, June: 30, July: 31, August: 31, September: 30, October: 31, November: 30, December: 31 };
+/** By age, never by rank. Only files of these names are read. */
+const ORDER = ["jerusalem", "antioch", "alexandria", "rome", "constantinople", "cyprus", "greece", "georgia", "bulgaria", "russia", "serbia", "romania"];
+
+/**
+ * Every term in a string of years: { from, to, fromAbout, toAbout }. An end the source does not know ("748-?") is
+ * null, and so is the end of a man who serves today ("2004-"), who is `today`. Null for what is not years.
+ */
+export function terms(text) {
+  const out = [];
+  for (const part of String(text).split(/[,;]\s*/)) {
+    const t = part.replace(/[–—]/g, "-").replace(/\([^)]*\)/g, "").trim();
+    if (!t || t === "?") continue;
+    const end = "(\\?|(?:c\\. ?)?\\d{1,4}\\??)";
+    const year = (s) => (!s || s === "?" ? null : Number(s.replace(/\D/g, "")));
+    const about = (s) => !!s && /c\.|\?/.test(s);
+    let m;
+    if ((m = new RegExp(`^${end}\\s*-\\s*${end}$`).exec(t))) out.push({ from: year(m[1]), to: year(m[2]), fromAbout: about(m[1]), toAbout: about(m[2]) });
+    else if ((m = new RegExp(`^${end}\\s*-$`).exec(t))) out.push({ from: year(m[1]), to: null, fromAbout: about(m[1]), toAbout: false, today: true });
+    else if ((m = new RegExp(`^${end}$`).exec(t))) out.push({ from: year(m[1]), to: year(m[1]), fromAbout: about(m[1]), toAbout: about(m[1]) });
+    else if ((m = /^(?:after|from) (\d{1,4})$/.exec(t))) out.push({ from: +m[1], to: null, fromAbout: true, toAbout: true });
+    else if ((m = /^(?:before|until|to) (\d{1,4})$/.exec(t))) out.push({ from: null, to: +m[1], fromAbout: true, toAbout: true });
+    else if ((m = /^(\d{1,2})(?:st|nd|rd|th) century$/.exec(t))) out.push({ from: (+m[1] - 1) * 100 + 1, to: +m[1] * 100, fromAbout: true, toAbout: true });
+    else return null;
+  }
+  return out;
+}
+
+const digits = (s) =>
+  String(s)
+    .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+
+/** Every year in a list's words, each as the set of years it may be ("324/25"), with days, months and lengths of time left out. */
+function yearsIn(s) {
+  const t = digits(s)
+    .replace(/\b\d{1,2}\.\d{1,2}\.(?=\s*\d)/g, " ")
+    .replace(/\b\d{1,2}(?:st|nd|rd|th)?\.? (?=(?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sept?|Oct|Nov|Dec)[a-z]*\b)/g, " ")
+    .replace(/\b((?:Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sept?|Oct|Nov|Dec)[a-z]*\.?) \d{1,2}(?:,|(?= *[-–]))/g, "$1 ")
+    .replace(/\b\d+ (?:months?|days?|years?)\b/g, " ")
+    .replace(/\b\d{1,2}(?:st|nd|rd|th)\b/g, " ");
+  return (t.match(/\d{1,4}(?:\/\d{1,4})?/g) ?? []).map((y) => {
+    const [a, b] = y.split("/");
+    return b ? [Number(a), Number(a.slice(0, Math.max(0, a.length - b.length)) + b)] : [Number(a)];
+  });
+}
+
+export function check(line) {
+  const bad = [];
+  const say = (m) => bad.push(m);
+  const { rows = [], marks = {}, gaps = [], overlaps = [], left = [], notMarked = [], outOfOrder = [], sure = [] } = line;
+  const source = (s, where) => {
+    for (const k of ["publisher", "title", "url", "read"]) if (!s?.[k]) say(`${where} has no ${k}`);
+    if (/wiki/i.test(`${s?.publisher} ${s?.url}`)) say(`${where} is a wiki, which never stands as a source`);
+    if (s?.read && !/^2026-12-\d\d$/.test(s.read)) say(`${where}: the day it was read is not a day of this job`);
+  };
+  for (const k of ["_note", "see", "church", "backTo"]) if (!line[k]) say(`no ${k}`);
+  source(line.source, "source");
+  if (!line.second?.length) say("no second list");
+  for (const k of ["then", "second", "also"]) for (const [i, s] of (line[k] ?? []).entries()) source(s, `${k} ${i + 1}`);
+  for (const s of line.then ?? []) if (!s.rows) say(`"${s.title}" is followed for some rows, and it is not said which`);
+  for (const [k, s] of Object.entries(marks)) source(s, `mark "${k}"`);
+
+  const seen = new Set();
+  let last = Infinity;
+  const spans = [];
+  for (const [i, r] of rows.entries()) {
+    const who = `${r.name || "row " + (i + 1)}`;
+    if (typeof r.saint !== "boolean" || typeof r.name !== "string" || !r.name.trim() || typeof r.served !== "string" || typeof r.feast !== "string") say(`${who}: saint, name, served and feast are not all there`);
+    if (/^(St\.?|Saint)\s/.test(r.name)) say(`${who}: "St." belongs to the mark, not to the name`);
+    if (seen.has(r.name)) say(`${who} stands twice`);
+    seen.add(r.name);
+    if (typeof r.own !== "string") say(`${who}: his words in the first list are missing`);
+    else if (!r.own.trim() && !r.why) say(`${who}: the first list does not have him, and no reason is given`);
+    if (typeof r.second !== "string") say(`${who}: what the second list says is missing ("" where it does not have him)`);
+    if (r.saint && !r.mark?.length) say(`${who}: a saint, and nobody's mark`);
+    if (!r.saint && (r.mark?.length || r.feast || r.elsewhere || r.page)) say(`${who}: a mark, a feast or a page, and not a saint`);
+    for (const k of r.mark ?? []) if (!marks[k]) say(`${who}: mark "${k}" names no source`);
+    if (r.feast) {
+      const m = /^([A-Z][a-z]+) (\d{1,2})$/.exec(r.feast);
+      if (!m || !(+m[2] >= 1 && +m[2] <= (MONTHS[m[1]] ?? 0))) say(`${who}: "${r.feast}" is not a day`);
+    }
+    if (r.page && !pages().has(r.page)) say(`${who}: the app has no saint's page "${r.page}"`);
+    const t = terms(r.served);
+    if (!t) say(`${who}: "${r.served}" is not years`);
+    else if (t.length) {
+      for (const { from: a, to: b, today, fromAbout, toAbout } of t) {
+        if (a !== null && b !== null && b < a) say(`${who}: ${a}-${b} runs backwards`);
+        spans.push({ name: r.name, from: a ?? b, to: b ?? (today ? NOW : a), fromAbout: fromAbout || a === null, toAbout: toAbout || (b === null && !today), i });
+      }
+      const from = Math.min(...t.map(({ from: a, to: b }) => a ?? b));
+      if (from > last && !outOfOrder.some((o) => o.name === r.name)) say(`${who} (${r.served}) stands below a man who began in ${last}`);
+      last = Math.min(last, from);
+      const had = new Set(yearsIn(r.own ?? "").flat());
+      const missing = yearsIn(r.served.replace(/\b(\d{1,2})(st|nd|rd|th) century/g, "")).flat().filter((y) => !had.has(y));
+      if (missing.length && !r.why) say(`${who}: ${missing.join(", ")} is not in the first list's words ("${r.own}"), and no reason is given`);
+      if (t.some((x) => x.today) && i > 0) say(`${who} is given as serving today, and is not the first row`);
+    }
+  }
+  if (rows.length && !line.ends && !/-$/.test(rows[0].served)) say("the first row does not serve today, and the line does not say where it ends");
+  for (const o of outOfOrder) if (!o.why || !seen.has(o.name)) say(`${o.name} is said to stand out of order: his reason or his row is missing`);
+  for (const s of sure) if (!terms(s.years)?.length || !s.say) say(`how sure ${s.years || "a stretch"} is: its years or its words are missing`);
+
+  // No empty stretch that is not explained: the years nobody covers.
+  const covered = [...spans].sort((a, b) => a.from - b.from);
+  let [reach, reachAbout] = [covered[0]?.to ?? 0, covered[0]?.toAbout];
+  const lineEnd = line.ends?.year ?? NOW;
+  const explained = gaps.map((g) => ({ ...g, t: terms(g.years)?.[0] }));
+  const empty = [];
+  for (const s of [...covered.slice(1), { from: lineEnd, to: lineEnd, name: "the end" }]) {
+    if (s.from - reach > (reachAbout || s.fromAbout ? ABOUT : 1)) empty.push([reach, s.from]);
+    if (s.to >= reach) [reach, reachAbout] = [s.to, s.toAbout];
+  }
+  for (const [a, b] of empty) if (!explained.some((g) => g.why && g.t && g.t.from <= a && g.t.to >= b)) say(`nobody from ${a} to ${b}, and no reason is given`);
+  for (const g of explained) {
+    if (!g.why) say(`the gap ${g.years} has no reason`);
+    if (!g.t || !empty.some(([a, b]) => g.t.from <= a && g.t.to >= b)) say(`a gap is explained at ${g.years}, and there is none`);
+  }
+
+  // No two men at once, unless it is said why.
+  const both = new Map();
+  for (let x = 0; x < covered.length; x++)
+    for (let y = x + 1; y < covered.length; y++) {
+      const [a, b] = [covered[x], covered[y]];
+      const slack = a.fromAbout || a.toAbout || b.fromAbout || b.toAbout ? ABOUT : 1;
+      if (a.name !== b.name && Math.min(a.to, b.to) - Math.max(a.from, b.from) > slack) both.set([a.name, b.name].sort().join("|"), [a, b]);
+    }
+  const said = (a, b) => overlaps.some((o) => o.why && o.of.includes(a) && o.of.includes(b));
+  for (const [a, b] of both.values()) if (!said(a.name, b.name)) say(`${a.name} (${a.from}-${a.to}) and ${b.name} (${b.from}-${b.to}) serve at once, and no reason is given`);
+  for (const o of overlaps) for (const n of o.of) if (!seen.has(n)) say(`an overlap names ${n}, who is not in the line`);
+  for (const l of left) {
+    if (!l.name || !l.from || !l.why) say(`${l.name || "a man left out"}: his list or the reason is missing`);
+    if (seen.has(l.name)) say(`${l.name} is said to be left out, and he stands in the line`);
+  }
+  for (const n of notMarked) {
+    if (!n.by || !n.why) say(`${n.name}: whose mark was not taken, or the reason, is missing`);
+    if (!rows.some((r) => r.name === n.name && !r.saint)) say(`${n.name}: a mark is said not to be taken, and he is a saint in the line, or not in it`);
+  }
+
+  const ours = JSON.stringify(line, (k, v) => (k === "own" || k === "second" || k === "title" ? undefined : v));
+  if (/—/.test(ours)) say("an em dash");
+  return bad;
+}
+
+/** Whether two strings of years say the same: "same", "years", or "none" where only one of them has any. */
+export function compare(served, second) {
+  const [a, b] = [yearsIn(served), yearsIn(second.replace(/^[^,]*,/, (name) => name.replace(/\d+/g, "")))];
+  if (!b.length || !a.length) return b.length === a.length ? "same" : "none";
+  return a.length === b.length && a.every((y, i) => y.some((n) => b[i].includes(n))) ? "same" : "years";
+}
+
+/** The app's pages of saints: address, whether it has an icon, and its days. Read from the text, since the file is the app's own TypeScript. */
+let known;
+function pages() {
+  if (known) return known;
+  known = new Map();
+  const text = readFileSync(join(REPO, "lib/saints/saints.ts"), "utf8");
+  for (const part of text.split(/\n {1,4}slug: "/).slice(1)) {
+    const slug = part.slice(0, part.indexOf('"'));
+    const head = part.slice(0, 2500);
+    if (!/\n\s+feastDays: \[/.test(head)) continue;
+    known.set(slug, { icon: /\n\s+iconUrl: "/.test(head.slice(0, head.search(/\n\s+feastDays: \[/))), days: [...(/feastDays: \[([^\]]*)\]/.exec(head)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]) });
+  }
+  return known;
+}
+
+const cell = (s) => String(s ?? "").replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
+const link = (s) => {
+  const more = [s.alsoAt ?? []].flat();
+  return `[${s.publisher}, "${s.title}"](${s.url})${more.length ? ` (${more.map((u, i) => `[${i + 2}](${u})`).join(", ")})` : ""}, read ${s.read}${s.rows ? `. For: ${s.rows}` : ""}${s.of ? `. ${s.of}` : ""}`;
+};
+const named = (r) => `${r.name}${r.served ? `, ${r.served}` : ""}`;
+
+function section(line) {
+  const saints = line.rows.filter((r) => r.saint);
+  const out = [];
+  out.push(`**${line.rows.length} bishops, ${saints.length} saints.** From ${named(line.rows.at(-1))}, to ${named(line.rows[0])}.`, "");
+  out.push(`- **The line follows:** ${link(line.source)}`);
+  for (const s of line.then ?? []) out.push(`- **And then:** ${link(s)}`);
+  for (const s of line.second) out.push(`- **Checked against:** ${link(s)}`);
+  for (const s of line.also ?? []) out.push(`- **Also read:** ${link(s)}`);
+  for (const [k, s] of Object.entries(line.marks)) out.push(`- **Whose mark, "${k}"** (${saints.filter((r) => r.mark.includes(k)).length}): ${link(s)}`);
+  for (const s of line.sure ?? []) out.push(`- **How sure, ${s.years}:** ${s.say}`);
+  if (saints.length) out.push("", `**The saints:** ${[...saints].reverse().map((r) => `${r.name}${r.feast || r.elsewhere ? ` (${[r.feast, r.elsewhere].filter(Boolean).join("; ")})` : ""} [${r.mark.join(", ")}]`).join("; ")}.`);
+  const noDay = saints.filter((r) => !r.feast);
+  if (noDay.length) out.push("", `**Saints with no day in a source we read:** ${noDay.map((r) => r.name).join(", ")}.`);
+  const table = (title, head, rows) => rows.length && out.push("", `**${title}**`, "", `| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.map(cell).join(" | ")} |`));
+  table("Marks not taken", ["Who", "Whose mark", "Why he is not a saint in the line"], (line.notMarked ?? []).map((n) => [n.name, n.by, n.why]));
+  table("Years with nobody", ["Years", "Why"], (line.gaps ?? []).map((g) => [g.years, g.why]));
+  table("Two at once", ["Who", "Why"], (line.overlaps ?? []).map((o) => [o.of.join(", "), o.why]));
+  table("Out of the order of their years", ["Who", "Why"], (line.outOfOrder ?? []).map((o) => [o.name, o.why]));
+  table("Named in a list, and not in the line", ["Who", "Years", "In", "Why he is not in the line"], (line.left ?? []).map((l) => [l.name, l.served, l.from, l.why]));
+  table("Where the line does not keep the first list's own words", ["In the line", "The list prints", "Why"], line.rows.filter((r) => r.why).map((r) => [named(r), r.own || "nothing", r.why]));
+  table("Where the second list differs", ["The line", "The second list"], line.rows.filter((r) => r.second && (compare(r.served, r.second) !== "same" || r.differs)).map((r) => [`${r.name}, ${r.served || "no years"}`, r.second]));
+  const only = line.rows.filter((r) => !r.second);
+  if (only.length) out.push("", `**Not in the second list:** ${only.map(named).join("; ")}.`);
+  return out.join("\n");
+}
+
+/** The twelve in one table: their bishops, their saints, and how many of those have a page and an icon in the app. */
+function twelve(lines) {
+  const out = ["| The Church | Its line goes back to | Bishops | Saints | With a page | With an icon |", "|---|---|---|---|---|---|"];
+  for (const see of ORDER) {
+    if (see === "constantinople") {
+      // Counted by the design's own chat (note 72): 24 of the 62 have an icon of their own.
+      const c = JSON.parse(readFileSync(join(REPO, "docs/plans/v2.1/suggestions/notes/72-orthodox-history/line-counted.json"), "utf8"));
+      out.push(`| Constantinople | St. Andrew | ${c.length} | ${c.filter((b) => b.saint).length} | ${c.filter((b) => b.saint && b.page).length} | 24 |`);
+      continue;
+    }
+    const line = lines[see];
+    if (!line) continue;
+    const saints = line.rows.filter((r) => r.saint);
+    const paged = saints.filter((r) => r.page);
+    out.push(`| ${line.church} | ${line.backTo} | ${line.rows.length} | ${saints.length} | ${paged.length} | ${paged.filter((r) => pages().get(r.page)?.icon).length} |`);
+  }
+  return out.join("\n");
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  const at = args.indexOf("--at");
+  const from = at < 0 ? HERE : resolve(args.splice(at, 2)[1]);
+  const wanted = args.filter((a) => !a.startsWith("--"));
+  const files = readdirSync(from).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).filter((f) => ORDER.includes(f) && (!wanted.length || wanted.includes(f))).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+  let failed = 0;
+  const lines = {};
+  for (const f of files) {
+    const line = (lines[f] = JSON.parse(readFileSync(join(from, `${f}.json`), "utf8")));
+    const bad = check(line);
+    if (line.see !== f) bad.push(`its see is "${line.see}"`);
+    const saints = line.rows.filter((r) => r.saint);
+    const diff = line.rows.filter((r) => r.second && compare(r.served, r.second) !== "same").length;
+    console.log(`${bad.length ? "FAILS " : "passes"} ${f.padEnd(15)} ${String(line.rows.length).padStart(3)} bishops ${String(saints.length).padStart(3)} saints ${String(saints.filter((r) => r.feast).length).padStart(3)} with a feast; ${line.rows.filter((r) => r.second).length} in the second list too, ${diff} with other years; ${line.gaps?.length ?? 0} gaps explained`);
+    for (const b of bad) console.log(`       ${b}`);
+    for (const r of saints.filter((r) => r.page && r.feast)) if (!pages().get(r.page)?.days.includes(r.feast)) console.log(`       to know: ${r.name} is kept on ${r.feast} here, and the app's page has ${pages().get(r.page)?.days.join(", ") || "no day"}`);
+    failed += bad.length ? 1 : 0;
+  }
+  if (args.includes("--write")) {
+    const path = join(HERE, "README.md");
+    let text = readFileSync(path, "utf8");
+    const fill = (name, words) => {
+      const [a, b] = [`<!-- ${name}: written by check.mjs -->`, `<!-- ${name}: end -->`];
+      if (!text.includes(a) || !text.includes(b)) { console.log(`README.md has no place for ${name}`); failed++; return; }
+      text = text.slice(0, text.indexOf(a) + a.length) + "\n" + words + "\n" + text.slice(text.indexOf(b));
+    };
+    for (const [f, line] of Object.entries(lines)) fill(f, section(line));
+    if (!wanted.length) fill("the twelve", twelve(lines));
+    writeFileSync(path, text);
+    console.log("README.md's tables are written");
+  }
+  process.exitCode = failed ? 1 : 0;
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();
