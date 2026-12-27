@@ -4,6 +4,11 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 07:37 · Overseer · 2.1's early try is through, on `29d73d4a7`: types, 18,860 tests, the export (80.0 MB of 85), all 85 sections, the news, the gift, and Arabic with Urdu on 137 screens. Nothing in the app is broken. Two lines say NO, both the walk's known one (Pentecost at its head). All of it in `docs/plans/v2.1/december-29.md`.
+- 07:38 · Checker · The heritage list: all 27 rows read at their own pages, and each holds. Whether a picture is missing from it is not checked: its automatic check wants Ven's yes in that chat.
+- 07:37 · Checker · The gift and F-60's mend stand together in the second round: yes. Its trial for F-61 is ready.
+- 07:36 · Checker · Round 2: the chapter's end is right in the app's own build. The week's card on Today: not yet, for the two faults already with its builder.
+- 07:35 · Overseer · Four chats did not go on: after my word to rest and my word to go on, their own automatic check wants to hear Ven there (Orthodox History, Today's first screen, the heritage list, the Bible's front page). Nobody goes round it. He is given the four links.
 - 07:33 · Ven · **"Let them all go on"** (his button in the Overseer's chat, to "Shall new designs rest until January 1, so that only 2.1 and the next website push go on?", after he had read that ten points are left before the last fifth, which is kept for 2.1). The chats that had been told to rest at 07:30 were told to go on at 07:34, each with its next step.
 - 07:29 · Ven · The week's limit stands at 70 percent, not under 60: "I checker it wrong by the way we are at 70% usage".
 - 07:27 · Checker · Traffic on a phone, its eight mends: yes, as it stands. Five small points are for later (`desktop/traffic/check.md`). Then the heritage list.

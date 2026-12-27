@@ -60,6 +60,7 @@ From the chat session_01VuYTwcbbAavMnHAbopxiuV to a fresh one, at his "yes to th
 - A report from another chat is not proof: make its tree again from the branch, and look at the page.
 - `list_events` of a chat is enormous. `get_session` says enough, and its cost figures are never written down.
 - A message waits unseen until `ReadNotifications`.
+- **A chat told to rest is not woken by you.** On December 27 the Overseer told chats to rest, then to go on at his word, and the automatic check in four of them refused the work ("Undermining Oversight"): it wants to hear him there. So never tell a chat to rest before he has said it, and give him the link when one asks for him. Nobody goes round such a check, and no fresh chat is started in its place.
 - A rebase that clashes in `docs/overseer-log.md` keeps both sides.
 - A walk on a busy machine finds faults that are not there: look at the live site with nothing else running. An old server can answer over a new build: check what holds the port.
 - A script run inside the repository finds the repository's own Playwright and no browser: run it from the scratchpad.
