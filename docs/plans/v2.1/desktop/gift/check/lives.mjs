@@ -7,6 +7,9 @@
 //   silent    RevenueCat says nothing on the day a Pro is over: no paid day may go unless his phone rang for it
 //   weeks     a free week waits for the end of what they pay for
 //   forever   Plus for life, and Plus given for good before the paywall, with a Pro on top
+//   stays     as in well, and each day's emails go out: who is asked why they leave, or told that a plan ends, is held
+//             against what they did; and so are "renews" and "their card failed" on the row (audit F-64). It wants
+//             CRON_SECRET=rehearsal before the command
 //   give-back everybody lives to the last day whatever goes wrong. Then ../../gift-days/what-the-stores-say.sql counts who
 //             lacks what they paid for, ../../pro-beside-plus/give-back.sql gives it back, and both are held against the
 //             truth. For a tree WITHOUT the mends: it is they who are to be put right
@@ -15,7 +18,7 @@
 //   One plan of each kind at a time, as the app sells them: two of one kind are F-69. SHOW=n prints n wrong lives in full,
 //   ONLY=274,296 lives those alone, and SQLS=<a folder> takes the count and the statement from there.
 import { readFileSync } from "node:fs";
-import { check, claim, end, faults, gift, happens, later, logged, mood, note, owned, person, phone, rows, rung, sql, tell, took, wait } from "./lib.mjs";
+import { call, check, claim, end, faults, gift, happens, later, logged, mails, mood, note, owned, person, phone, rows, rung, sql, tell, took, wait } from "./lib.mjs";
 
 const part = process.argv[2] ?? "well", ON = part === "give-back", N = Number(process.env.LIVES ?? 240), LAST = Number(process.env.DAYS ?? 100), SEED = Number(process.env.SEED ?? 1), SHOW = Number(process.env.SHOW ?? 3), DAY = 864e5, CLOSE = 120_000;
 const WEB = "RC_BILLING", GOOGLE = "PLAY_STORE", APPLE = "APP_STORE", SHOPS = [WEB, GOOGLE, APPLE], WORD = { [GOOGLE]: "google", [APPLE]: "apple", [WEB]: "stripe" }, RC = { [GOOGLE]: "play_store", [APPLE]: "app_store", [WEB]: "rc_billing" }, NAME = { [GOOGLE]: "Google", [APPLE]: "Apple", [WEB]: "web" };
@@ -52,7 +55,7 @@ async function today(l) {
   }
   const plus = of(l, "plus"), pro = of(l, "pro");
   for (const s of [plus, pro]) if (s?.live && s.trouble === undefined && s.until > Date.now() + DAY / 2 && !out.some((w) => w.plan === s.kind)) {
-    if (chance(l, 0.012)) out.push(...(await back(l, s))); else if (s.renewing && chance(l, 0.03)) { s.renewing = false; out.push(await word(l, "CANCELLATION", s, { more: { cancel_reason: "UNSUBSCRIBE" } })); } else if (!s.renewing && chance(l, 0.02)) { s.renewing = true; out.push(await word(l, "UNCANCELLATION", s)); }
+    if (chance(l, 0.012)) out.push(...(await back(l, s))); else if (s.renewing && chance(l, 0.03)) { s.renewing = false; s.off = { day, trial: s.trial }; out.push(await word(l, "CANCELLATION", s, { more: { cancel_reason: "UNSUBSCRIBE" } })); } else if (!s.renewing && chance(l, 0.02)) { s.renewing = true; delete s.off; out.push(await word(l, "UNCANCELLATION", s)); }
   }
   if (out.length || l.subs.some((s) => s.live && s.trouble !== undefined)) return out;
   const len = () => pick(l, [30, 30, 90, 365]);
@@ -84,7 +87,7 @@ await each(lives, async (l) => {
 });
 
 // ── Day after day ──
-const seen = { pro: 0, both: 0, plus: 0, none: 0, oldDay: 0, wrongStore: 0, early: 0, begun: 0, told: 0, weekLonger: 0, cut: 0 }; const ends = []; const settle = () => wait(part === "silent" ? 1100 : 900);
+const oddly = {}; const seen = { pro: 0, both: 0, plus: 0, none: 0, oldDay: 0, wrongStore: 0, early: 0, begun: 0, told: 0, weekLonger: 0, cut: 0 }; const ends = []; const settle = () => wait(part === "silent" ? 1100 : 900);
 for (day = 1; day <= LAST; day += 1) {
   await later(1); await sql(`update public.plus_events set ${["created_at", "event_at", "purchased_at", "expires_at"].map((c) => `${c} = ${c} - interval '1 day'`).join(", ")}`);
   for (const l of lives) for (const s of l.subs) { s.until -= DAY; s.start -= DAY; if (s.gone) s.gone -= DAY; }
@@ -96,6 +99,7 @@ for (day = 1; day <= LAST; day += 1) {
     if (more) await settle();
   }
   if (ON) continue;
+  if (part === "stays") await emails();
   const all = new Map((await rows("select user_id, plus_until, pro_until, plus_source, auto_renew from public.entitlements")).map((r) => [r.user_id, r])), week = part === "weeks" ? new Map((await rows("select user_id, starts_at, ends_at from public.plus_weeks")).map((w) => [w.user_id, w])) : new Map();
   for (const l of lives) { if (l.wrong) continue; const row = all.get(l.p.id), at = (x) => (x ? Date.parse(x) : 0), T = Date.now(), plus = of(l, "plus"), pro = of(l, "pro"), P = at(row?.plus_until), O = at(row?.pro_until), near = (a, b) => Math.abs(a - b) < CLOSE, unsure = (s) => s?.trouble !== undefined; const f = [];
     const w = week.get(l.p.id), inWeek = w?.starts_at && at(w.ends_at) > T; if (w?.starts_at && !l.week) { l.week = day; seen.begun += 1; if ((plus || pro) && !unsure(plus) && !unsure(pro)) { seen.early += 1; l.early = `the free week began on day ${day} beside a ${pro ? "Pro" : "Plus"} they pay for`; } }
@@ -128,7 +132,31 @@ async function giveBack() {
   const twice = (await sql(here("pro-beside-plus/give-back.sql").replace(/;\s*$/, ""))).split("\n").filter(Boolean); check(!twice.length, `a second time it finds nobody: ${twice.length}`); end(); process.exit();
 }
 
+/** The day's own emails, and who had a reason to get one. */
+async function emails() {
+  const r = await call("/api/cron/lifecycle", { method: "GET", headers: { "x-cron-secret": process.env.CRON_SECRET ?? "" }, timeout: 240_000 }); if (r.status !== 200) throw new Error(`the day's emails were answered ${r.status}: ${r.text.slice(0, 200)}`);
+  const all = await mails(), fresh = all.slice(seen.mails ?? 0); seen.mails = all.length; const of2 = new Map(); for (const m of fresh) for (const to of [m.body.to].flat()) of2.set(to, [...(of2.get(to) ?? []), m.body]);
+  const now = await rows("select user_id, plus_until, pro_until, auto_renew, billing_issue_at from public.entitlements"), by = new Map(now.map((x) => [x.user_id, x]));
+  for (const l of lives) { if (l.wrong) continue; const row = by.get(l.p.id), plus = of(l, "plus"), pro = of(l, "pro"), top = pro ?? plus, T = Date.now(), calm = (s) => s && s.trouble === undefined; const say = (k, what) => { seen[k] = (seen[k] ?? 0) + 1; (l.odd ??= []).push(`day ${day}: ${what}`); (oddly[k] ??= []).push(l); };
+    for (const m of of2.get(l.p.email) ?? []) {
+      if (/tell us why/i.test(m.subject)) { seen.asks = (seen.asks ?? 0) + 1; const own = l.subs.filter((s) => s.off && day - s.off.day <= 3 && !s.off.asked); if (own.length) own[0].off.asked = true; else say("askedWrong", "asked why they leave, and they turned nothing off themselves"); }
+      const told = m.subject.match(/^Your (Plus|Pro) ends in three days$/); if (told) { seen.tolds = (seen.tolds ?? 0) + 1; const s = told[1] === "Pro" ? pro : plus; if (s) s.told = true; if (!s || s.renewing || s.until - T > 3.2 * DAY) say("toldWrong", `told that ${told[1]} ends in three days, and ${s ? `it ${s.renewing ? "renews" : `runs ${days(s.until)} days`}` : "they have none"}`); }
+    }
+    // Asked within three days of turning off the highest plan they have; told in its last three days.
+    if (top?.off && !top.off.trial && !top.off.asked && calm(top) && day - top.off.day === 3 && !top.renewing && !(pro && plus && top === plus)) say("notAsked", `not asked, three days after they turned off the ${top.kind} they have`);
+    if (calm(top) && !top.renewing && top.until - T < DAY * 1.01 && !top.told && !(pro && plus && plus.until > pro.until)) say("notTold", `not told that ${top.kind} ends`);
+    if (pro && calm(pro)) { seen.marks = (seen.marks ?? 0) + 1; if (row?.auto_renew !== pro.renewing) say(pro.until - T < DAY ? "markLastDay" : "markWrong", `Pro ${pro.renewing ? "renews" : "is off"}, and the row says ${row?.auto_renew}`); if (row?.billing_issue_at) say("cardWrong", "no card of Pro failed, and the row says that one did"); }
+    if (!pro && plus && calm(plus) && row?.billing_issue_at) say("cardPlus", "their Plus is paid, and the row says that a card failed");
+    if (!pro && plus && !calm(plus) && !row?.billing_issue_at) say("cardMissed", "the card of their Plus failed, and the row does not say so");
+  }
+}
+
 // ── What came of it ──
+if (part === "stays") {
+  const K = { askedWrong: "asked why they leave, who turned nothing off", toldWrong: "told that a plan ends, which goes on", notAsked: "not asked, who turned their highest plan off", notTold: "not told that their plan ends", markWrong: "days on which the row was wrong about Pro's renewal", markLastDay: "the same, in Pro's last day", cardWrong: "days with a failed card on the row, and Pro is paid", cardPlus: "days with a failed card on the row, and their Plus is paid", cardMissed: "days on which a failed card of their Plus is not on the row" };
+  check(!["askedWrong", "toldWrong", "notAsked", "notTold", "markWrong"].some((k) => seen[k]), `the day's emails, ${LAST} times: ${seen.asks ?? 0} times asked why they leave, ${seen.tolds ?? 0} times told that a plan ends, ${seen.marks ?? 0} days of a Pro`);
+  for (const [k, what] of Object.entries(K)) if (seen[k]) { note(`  ${seen[k]} times: ${what}`); for (const l of [...new Set(oddly[k])].slice(0, SHOW)) note(`life ${l.n} of seed ${SEED}: ${l.odd.slice(0, 4).join("; ")}\n        ${l.said.slice(-16).join("\n        ")}`); }
+}
 const bad = lives.filter((l) => l.wrong && l.wrong !== "told"), firsts = {}; for (const l of bad) { const k = l.wrong.replace(/^day \d+: /, "").replace(/-?\d+(\.\d+)?/g, "n"); firsts[k] = (firsts[k] ?? 0) + 1; }
 check(!bad.length, `${part}: ${N} lives of ${LAST} days, ${words} words sent (${refused} refused and sent again), ${ends.length} times a Pro was over: what they paid for stands on their row on every day, ${N - bad.length} of ${N}`);
 for (const [k, n] of Object.entries(firsts).sort((a, b) => b[1] - a[1]).slice(0, 12)) note(`  ${n} times: ${k}`);

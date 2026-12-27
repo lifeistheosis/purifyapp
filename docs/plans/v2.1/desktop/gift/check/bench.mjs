@@ -61,8 +61,11 @@ async function person(p) {
 let faults = []; // { method?, path, when: "before"|"after", how: "500"|"drop"|"hang", ms?, late?, times? }; ms: it waits before it is done; late: done at once, and its answer waits. Without `when` it is only slow
 let calls = [];
 let mails = []; let mail = { mode: "ok" };
-const pick = (method, where, about = "") => { const f = faults.find((x) => (!x.method || x.method === method) && new RegExp(x.path).test(where) && (!x.about || about.includes(x.about)) && (x.times === undefined || x.times > 0)); if (f && f.times !== undefined) f.times--; return f; };
+const pick = (method, where, about = "") => { const f = faults.find((x) => (!x.method || x.method.split("|").includes(method)) && new RegExp(x.path).test(where) && (!x.about || about.includes(x.about)) && (!x.asks || about.includes(x.asks)) && (x.times === undefined || x.times > 0)); if (f && f.times !== undefined) f.times--; return f; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// A person whose plan and gifts are held: each step on them waits until the trial lets it go, and says how it ends, so that a trial can choose the order (orders.mjs).
+const HELD = new Map(); // person -> { n, last, waiting: Map(n -> { what, go }) }
+const held = (path, about) => { if (HELD.size && /^\/rest\/v1\/(entitlements|gifts|rpc\/(claim_gift|upsert_entitlement))$/.test(path)) for (const [who, h] of HELD) if (about.includes(who)) return h; return null; };
 
 // ── The tables, as PostgREST answers for them ────────────────────────────
 const claims = (req) => { const t = (req.headers.authorization ?? "").replace(/^Bearer /i, ""); if (t === "rehearsal") return "server"; try { const c = JSON.parse(Buffer.from(t.split(".")[1], "base64url").toString()); return c; } catch { return null; } };
@@ -131,7 +134,8 @@ const supabase = http.createServer(async (req, res) => {
   const me = claims(req); const who = me === "server" ? "server" : me?.email ?? "nobody";
   const note = { method: req.method, path: u.pathname + (u.search ? decodeURIComponent(u.search) : ""), who, body: body && JSON.stringify(body).slice(0, 400) };
   calls.push(note);
-  const f = pick(req.method, u.pathname, `${JSON.stringify(body ?? "")} ${decodeURIComponent(u.search)} ${me?.sub ?? ""}`);
+  const about = `${JSON.stringify(body ?? "")} ${decodeURIComponent(u.search)} ${me?.sub ?? ""}`; const h = held(u.pathname, about);
+  const f = h ? await new Promise((go) => { h.waiting.set(++h.n, { what: note, go }); h.last = Date.now(); }) : pick(req.method, u.pathname, about);
   if (f) note.fault = `${f.when} ${f.how}`;
   const fail = async () => { if (f.how === "drop") return req.socket.destroy(); if (f.how === "hang") { await wait(f.ms ?? 60_000); return req.socket.destroy(); } return answer(Number(f.how) || 500, { code: "XX000", message: "a made-up failure" }); };
   try {
@@ -231,6 +235,12 @@ const control = http.createServer(async (req, res) => {
       else { const all = BOUGHT.get(body.user) ?? []; const was = all.find((s) => s.product === body.product && s.store === body.store); if (was) Object.assign(was, body); else all.push({ id: body.store === "play_store" ? `GPA.${all.length}-${body.user.slice(0, 8)}` : `sub_${all.length}_${body.user.slice(0, 8)}`, ...body }); BOUGHT.set(body.user, all); }
       return answer(BOUGHT.get(body.user) ?? null);
     }
+    if (u.pathname === "/hold") { if (body.on) HELD.set(body.user, { n: 0, last: Date.now(), waiting: new Map() }); else { const h = HELD.get(body.user); HELD.delete(body.user); for (const w of h?.waiting.values() ?? []) w.go(undefined); } return answer(true); }
+    if (u.pathname === "/next") { // who stands before a step of theirs: asked until `want` of them do, or until nobody new has come for `quiet` ms
+      const h = HELD.get(body.user), t = Date.now(); while (h.waiting.size < body.want && Date.now() - Math.max(h.last, t) < body.quiet) await wait(2);
+      return answer([...h.waiting].map(([n, w]) => ({ n, method: w.what.method, path: w.what.path, body: w.what.body })));
+    }
+    if (u.pathname === "/go") { const h = HELD.get(body.user), w = h.waiting.get(body.n); h.waiting.delete(body.n); h.last = Date.now(); w.go(body.when ? { when: body.when, how: body.how } : undefined); return answer(true); }
     if (u.pathname === "/person") return answer(await person(body));
     if (u.pathname === "/session") { const p = PEOPLE.get(body.id); return answer(session(p, body)); }
     if (u.pathname === "/revoke") { if (body.on === false) REVOKED.delete(body.sid); else REVOKED.add(body.sid); return answer([...REVOKED]); }

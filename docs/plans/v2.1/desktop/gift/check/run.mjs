@@ -42,5 +42,5 @@ const said = (name) => fs.readFileSync(path.join(logs, `${name}.txt`), "utf8");
 for (let i = 0; ; i++) { if (/^up$/m.test(said("bench")) && !(await free(PORT))) break; if (i > 90) { console.log(`not up after 90 s:\n${said("bench")}\n${said("site").slice(-2000)}`); process.exit(2); } await new Promise((r) => setTimeout(r, 1000)); }
 console.log(said("bench").split("\n").filter((l) => /^(migrations|  missed)/.test(l)).join("\n"));
 let bad = 0;
-for (const t of trials) { console.log(`\n== ${t}`); const [name, part] = t.split(":"); const r = spawnSync(process.execPath, [path.join(HERE, `${name.replace(/\.mjs$/, "")}.mjs`), ...(part ? [part] : [])], { stdio: "inherit", env: { ...env, TREE, SITE: `http://localhost:${PORT}` } }); if (r.status) bad = 1; }
+for (const t of trials) { console.log(`\n== ${t}`); const [name, part] = t.split(":"); const r = spawnSync(process.execPath, [path.join(HERE, `${name.replace(/\.mjs$/, "")}.mjs`), ...(part ? [part] : [])], { stdio: "inherit", env: { ...env, TREE, SITE: `http://localhost:${PORT}`, LOGS: logs } }); if (r.status) bad = 1; }
 process.exit(bad);

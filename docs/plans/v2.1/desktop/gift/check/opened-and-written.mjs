@@ -2,7 +2,7 @@
 // five kinds of reader, and then they tap again, as the box asks them to. Afterwards they must hold what they had AND the
 // gift's days, and the box must never open on a day that is not theirs.
 //   node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> opened-and-written
-import { check, claim, claimedAt, daysFrom, end, fault, faults, gift, person, plan, say, sql, store } from "./lib.mjs";
+import { DAYS, MARK, check, claim, claimedAt, daysFrom, end, fault, faults, gift, person, plan, say, sql, store } from "./lib.mjs";
 
 const HOLDS = {
   "a reader in the free week": async (p) => { await sql(`select public.upsert_entitlement('${p.id}', false, now() + interval '6 days', 'comp', null)`); return 6; },
@@ -15,11 +15,11 @@ const HOLDS = {
 const STEPS = {
   "the plan cannot be read": { path: "^/rest/v1/entitlements$", when: "before", how: "500" },
   "the plan's answer is lost": { path: "^/rest/v1/entitlements$", when: "after", how: "drop" },
-  "marking it opened fails": { path: "claim_gift", when: "before", how: "500" },
-  "it is marked, and that answer is lost": { path: "claim_gift", when: "after", how: "drop" },
-  "writing the days fails once": { path: "upsert_entitlement", when: "before", how: "500" },
-  "writing the days fails, however often it is tried": { path: "upsert_entitlement", when: "before", how: "500", times: 9 },
-  "the days are written, and that answer is lost": { path: "upsert_entitlement", when: "after", how: "drop" },
+  "marking it opened fails": { ...MARK, when: "before", how: "500" },
+  "it is marked, and that answer is lost": { ...MARK, when: "after", how: "drop" },
+  "writing the days fails once": { ...DAYS, when: "before", how: "500" },
+  "writing the days fails, however often it is tried": { ...DAYS, when: "before", how: "500", times: 9 },
+  "the days are written, and that answer is lost": { ...DAYS, when: "after", how: "drop" },
 };
 await faults([]); const todo = Object.entries(HOLDS).flatMap(([who, make]) => Object.entries(STEPS).map(([step, f]) => ({ who, make, step, f })));
 const one = async ({ who, make, step, f }) => {

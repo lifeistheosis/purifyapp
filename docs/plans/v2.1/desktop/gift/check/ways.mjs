@@ -1,5 +1,5 @@
 // Point 5, the ways a person meets the box: node ways.mjs [names, by commas]      (OUT holds the pictures)
-import { check, claimedAt, end, fault, faults, gift, note, person, plan, rows, sql, wait } from "./lib.mjs";
+import { DAYS, MARK, check, claimedAt, end, fault, faults, gift, note, person, plan, rows, sql, wait } from "./lib.mjs";
 import { measure, open, shut } from "./browser.mjs";
 await faults([]);
 const only = process.argv[2]?.split(","); const until = async (f, ms = 8000) => { const t = Date.now() + ms; while (Date.now() < t) { if (await f()) return true; await wait(60); } return false; };
@@ -25,16 +25,16 @@ const WAYS = {
       check(said === "reduce" && !moved.length && /3 months of Purify Plus/.test(await o.words()), `less motion, asked for by ${who} (${said}): nothing moves${moved.length ? `, but: ${moved.join(", ")}` : ""}; open in ${ms} ms`); await o.tap(o.one); check(await until(async () => !(await o.box.count()), 1500), "   and it goes at once"); await o.done(); }
   },
   async slow() {
-    const o = await open({ width: 390 }); await o.sealed(); await fault({ path: "claim_gift", when: "slow", ms: 3500, times: 1, about: o.p.id }); await o.tap(o.one); await o.page.waitForTimeout(1600);
+    const o = await open({ width: 390 }); await o.sealed(); await fault({ ...MARK, when: "slow", ms: 3500, times: 1, about: o.p.id }); await o.tap(o.one); await o.page.waitForTimeout(1600);
     const mid = await o.page.locator(".giftbox-wait").innerText(); await o.shot("slow"); await o.page.touchscreen.tap(195, 300); await o.page.touchscreen.tap(195, 600); await o.phase("open"); await o.page.waitForTimeout(300); check(mid === "Opening your gift" && o.claims.length === 1 && /Until /.test(await o.words()), `a slow answer (3.5 s): it says "${mid}"; taps meanwhile ask nothing more (${o.claims.length}); then the card, with its day`); await o.done();
   },
   async never() { // no answer at all; but the gift was opened behind the silence
-    const o = await open({ width: 390 }); await o.sealed(); await fault({ path: "upsert_entitlement", when: "slow", ms: 22_500, times: 1, about: o.p.id }); const t = Date.now(); await o.tap(o.one); await o.page.locator('.giftbox [role="alert"]').waitFor({ timeout: 25_000 }); const s = ((Date.now() - t) / 1000).toFixed(1); await o.page.waitForTimeout(400); const m = await measure(o.page); await o.shot("never");
+    const o = await open({ width: 390 }); await o.sealed(); await fault({ ...DAYS, when: "slow", ms: 22_500, times: 1, about: o.p.id }); const t = Date.now(); await o.tap(o.one); await o.page.locator('.giftbox [role="alert"]').waitFor({ timeout: 25_000 }); const s = ((Date.now() - t) / 1000).toFixed(1); await o.page.waitForTimeout(400); const m = await measure(o.page); await o.shot("never");
     check(s >= 19.5 && s < 21.5 && !m.length, `no answer: given up after ${s} s, tied again, with "${(await o.page.locator('.giftbox [role="alert"]').innerText()).trim()}"${m.length ? `: ${m.join("; ")}` : ""}`);
     await wait(3500); const held = (await plan(o.p))?.plus_until; await o.tap(o.one); await o.phase("open"); check(!!held && /3 months of Purify Plus Until/.test(await o.words()), `the answer that never came had opened it; the second tap shows the card with its true day: "${(await o.words()).match(/Until [A-Z][a-z]+.\d+, 2027/)?.[0]}"`); await o.done();
   },
   async refused() {
-    const o = await open({ width: 360 }); await o.sealed(); await fault({ path: "claim_gift", when: "before", how: "500", times: 2, about: o.p.id }); const was = await o.one.boundingBox(); await o.tap(o.one); await o.page.locator('.giftbox [role="alert"]').waitFor(); await o.page.waitForTimeout(500); await o.shot("refused"); const m = await measure(o.page); const is = await o.one.boundingBox();
+    const o = await open({ width: 360 }); await o.sealed(); await fault({ ...MARK, when: "before", how: "500", times: 2, about: o.p.id }); const was = await o.one.boundingBox(); await o.tap(o.one); await o.page.locator('.giftbox [role="alert"]').waitFor(); await o.page.waitForTimeout(500); await o.shot("refused"); const m = await measure(o.page); const is = await o.one.boundingBox();
     check(!m.length && Math.abs(was.y - is.y) < 1, `refused: it is tied again, and says so; the button is where it was${m.length ? `: ${m.join("; ")}` : ""}`); await o.tap(o.one); await o.phase("open"); check(true, "refused: a second tap opens it"); await o.done();
     const n = await open({ width: 390 }); await n.sealed(); await n.ctx.setOffline(true); await n.tap(n.one); await n.page.locator('.giftbox [role="alert"]').waitFor(); await n.ctx.setOffline(false); await n.page.locator(".giftbox-x").tap(); check(await until(async () => !(await n.box.count())) && !(await claimedAt(n.ids[0])), "no network: the same, and Close puts it away, still theirs"); await n.done();
   },

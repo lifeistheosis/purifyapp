@@ -6,7 +6,7 @@
 //   twice   the one order that could pay twice: the second tap fails for good between the first one's two steps.
 //   store   a store's word that lands while a gift of Plus is opened: what they have just paid for must still stand.
 //   node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> crossing[:part] [--built]
-import { check, claim, claimedAt, daysFrom, end, fault, faults, gift, happens, note, person, plan, say, sql, store, tell, wait } from "./lib.mjs";
+import { DAYS, GIFT, MARK, check, claim, claimedAt, daysFrom, end, fault, faults, gift, happens, note, person, plan, say, sql, store, tell, wait } from "./lib.mjs";
 
 const PART = process.argv[2]; const on = (p) => !PART || PART === p;
 const life = (p) => sql(`select * from public.grant_plus_lifetime('${p.id}', 'cs_${p.id}', 'pi_${p.id}', 100, null, null)`);
@@ -15,7 +15,7 @@ const HOLDS = {
   "who pays by Google": { tier: "plus", make: async (p) => { await store(p, "INITIAL_PURCHASE", 12); return 12; } },
   "with Plus for life, given Pro": { tier: "pro", make: async (p) => { await life(p); return 0; } },
 };
-const STEP = { "reading the plan": { method: "GET", path: "^/rest/v1/entitlements$" }, "reading the gift": { method: "GET", path: "^/rest/v1/gifts$" }, "marking it": { path: "claim_gift" }, "writing the days": { path: "upsert_entitlement" } };
+const STEP = { "reading the plan": { method: "GET", path: "^/rest/v1/entitlements$" }, "reading the gift": { ...GIFT }, "marking it": { ...MARK }, "writing the days": { ...DAYS } };
 const T = 900;
 const WAY = {
   "is slow": { ms: T }, "is done, its answer slow": { late: T }, "is slow, then fails once": { ms: T, when: "before", how: "500" }, "is slow, and its answer is lost": { ms: T, when: "after", how: "drop" },
@@ -51,7 +51,7 @@ if (on("taps")) {
 if (on("before")) {
   await faults([]);
   const PAST = { "its days still running": async () => {}, "its days long over": (p) => sql(`update public.entitlements set plus_until = now() - interval '3 days', pro_until = case when pro_until is null then null else now() - interval '3 days' end where user_id = '${p.id}'`) };
-  const FAIL = { "marking it fails once": { path: "claim_gift", when: "before", how: "500" }, "marking it gives no answer once": { path: "claim_gift", when: "after", how: "drop" }, "marking it fails twice": { path: "claim_gift", when: "before", how: "500", times: 2 }, "marking it gives no answer twice": { path: "claim_gift", when: "after", how: "drop", times: 2 }, "the gift cannot be read": { method: "GET", path: "^/rest/v1/gifts$", when: "before", how: "500" }, "the plan cannot be read": { method: "GET", path: "^/rest/v1/entitlements$", when: "before", how: "500" }, "nothing fails": null };
+  const FAIL = { "marking it fails once": { ...MARK, when: "before", how: "500" }, "marking it gives no answer once": { ...MARK, when: "after", how: "drop" }, "marking it fails twice": { ...MARK, when: "before", how: "500", times: 2 }, "marking it gives no answer twice": { ...MARK, when: "after", how: "drop", times: 2 }, "the gift cannot be read": { ...GIFT, when: "before", how: "500" }, "the plan cannot be read": { method: "GET", path: "^/rest/v1/entitlements$", when: "before", how: "500" }, "nothing fails": null };
   const todo = Object.keys(PAST).flatMap((past) => Object.keys(FAIL).flatMap((f) => ["plus", "pro"].map((tier) => ({ past, f, tier }))));
   const got = await all(todo, async ({ past, f, tier }) => {
     const p = await person("Reader Example"); const g = await gift(p, { tier, days: 90 }); await claim(p, g); await PAST[past](p); const was = JSON.stringify(await plan(p)); const at = await claimedAt(g);
@@ -63,9 +63,9 @@ if (on("before")) {
 
 if (on("twice")) {
   await faults([]);
-  const p = await person("Reader Example"); const g = await gift(p, { days: 90 }); const MARK = { path: "claim_gift", when: "before", how: "500", about: p.id };
-  await fault({ ...MARK, ms: 1200, times: 1 }); await fault({ path: "upsert_entitlement", ms: 3000, times: 1, about: p.id });
-  const second = claim(p, g); await wait(250); const first = claim(p, g); await wait(500); await fault({ ...MARK, times: 1 });
+  const p = await person("Reader Example"); const g = await gift(p, { days: 90 }); const FAILS = { ...MARK, when: "before", how: "500", about: p.id };
+  await fault({ ...FAILS, ms: 1200, times: 1 }); await fault({ ...DAYS, ms: 3000, times: 1, about: p.id });
+  const second = claim(p, g); await wait(250); const first = claim(p, g); await wait(500); await fault({ ...FAILS, times: 1 });
   const [b, a] = await Promise.all([second, first]); const mid = say(await plan(p)); const waits = !(await claimedAt(g)); const c = await claim(p, g);
   check(near(daysFrom((await plan(p))?.plus_until) ?? 0, 90), `two taps cross, one fails for good between the other's two steps: ${a.status} and ${b.status}, they hold ${mid}, the gift ${waits ? "waits still" : "is marked"}; the next tap ${c.status}, and they hold ${say(await plan(p))}`);
 }

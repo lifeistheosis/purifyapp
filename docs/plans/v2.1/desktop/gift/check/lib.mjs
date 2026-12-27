@@ -1,6 +1,7 @@
 // What every trial of the gift shares: the bench's switches, made-up people, their sessions, and the routes as they are
 // really called (by the website with its cookie, by the store apps with a bearer and their own origin).
 import { createECDH, randomBytes, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 export const SITE = process.env.SITE ?? "http://localhost:3123";
@@ -10,7 +11,7 @@ export const sql = async (q) => (await door("/sql", { sql: q })).out;
 export const rows = async (q) => JSON.parse((await sql(`select coalesce(json_agg(x), '[]') from (${q}) x`)) || "[]");
 export const faults = (list = []) => door("/faults", list);
 /** One made-up failure, for one person or one gift alone (`about`: their id), beside any others. */
-export const fault = (f) => door("/fault", f);
+export const fault = async (f) => { if (f.with && f.times !== 0) await door("/fault", { times: 1, ...f.with, about: f.about }); return door("/fault", f); };
 export const mails = () => door("/mails");
 export const clearMails = () => door("/mails", undefined, "DELETE");
 export const mailMode = (mode, more = {}) => door("/mail", { mode, ...more });
@@ -22,6 +23,10 @@ export const owned = () => door("/owned");
 export const calls = () => door("/calls");
 export const clearCalls = () => door("/calls", undefined, "DELETE");
 export const revoke = (sid, on = true) => door("/revoke", { sid, on });
+/** From now on each step on this person's plan and gifts waits: next() says who stands there, go() lets one take its step, done as it should, or failing before it is done, or done with its answer lost. */
+export const hold = (p, on = true) => door("/hold", { user: p.id, on });
+export const next = (p, want, quiet) => door("/next", { user: p.id, want, quiet });
+export const go = (p, n, when, how) => door("/go", { user: p.id, n, when, how });
 
 let n = 0;
 /** A made-up person with an account. */
@@ -45,6 +50,13 @@ export async function call(path, { method = "POST", body, as, bearer, origin, he
   const text = await r.text(); let json = null; try { json = JSON.parse(text); } catch { /* not json */ }
   return { status: r.status, json, text, headers: r.headers };
 }
+const ROUTE = readFileSync(`${process.env.TREE}/app/api/gifts/claim/route.ts`, "utf8");
+/** Where a gift's days are written: by the table's own function, which writes the whole row, or since audit F-66 by a change of the row, or the making of one. */
+export const DAYS = /writeGrant/.test(ROUTE) ? { method: "PATCH|POST", path: "^/rest/v1/entitlements$" } : { path: "upsert_entitlement" };
+/** How it is marked as opened: by a function of the table, or since F-66 by a change of the gift while it waits. (Putting it back is a change too, and asks for its mark.) */
+export const MARK = /rpc\("claim_gift"/.test(ROUTE) ? { path: "claim_gift" } : { method: "PATCH", path: "^/rest/v1/gifts$", asks: "claimed_at=is.null" };
+/** Where the gift is read. Since F-66 that is only when the answer to its marking was lost, to see whose mark it carries: so that answer is lost too. */
+export const GIFT = { method: "GET", path: "^/rest/v1/gifts$", ...(MARK.asks ? { with: { ...MARK, when: "after", how: "drop" } } : {}) };
 export const claim = async (p, giftId, more = {}) => call("/api/gifts/claim", { body: { giftId }, as: await session(p), ...more });
 export const gift = async (p, { tier = "plus", days = 90, message = null, id = randomUUID() } = {}) => { await sql(`insert into public.gifts (id, user_id, tier, days, message, created_by_email) values ('${id}', '${p.id}', '${tier}', ${days}, ${message === null ? "null" : `'${message.replace(/'/g, "''")}'`}, 'owner@example.com')`); return id; };
 export const plan = async (p) => (await rows(`select plus_until, pro_until, plus_source, auto_renew, is_supporter, billing_issue_at from public.entitlements where user_id = '${p.id}'`))[0] ?? null;

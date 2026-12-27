@@ -1,0 +1,254 @@
+{
+ "what": "The mend of F-66, pro-beside-plus/gift-door.patch at eb0b6895a, over the gift's patches, after-check.patch and longer-plus.patch.",
+ "files": {
+  "route": "app/api/gifts/claim/route.ts",
+  "grant": "lib/gifts/grant.ts",
+  "write": "lib/billing/webhookGrant.ts"
+ },
+ "tests": [
+  "lib/gifts",
+  "lib/billing"
+ ],
+ "breaks": [
+  [
+   "a gift that is opened already is marked again",
+   "route",
+   ".is(\"claimed_at\", null).select(\"tier, days\");",
+   ".select(\"tier, days\");"
+  ],
+  [
+   "anybody's gift can be opened",
+   "route",
+   "gifts().update({ claimed_at: mine }).eq(\"id\", parsed.giftId).eq(\"user_id\", user.id)",
+   "gifts().update({ claimed_at: mine }).eq(\"id\", parsed.giftId)"
+  ],
+  [
+   "two taps have one mark",
+   "route",
+   "String(Math.floor(Math.random() * 1_000_000)).padStart(6, \"0\")",
+   "\"000000\""
+  ],
+  [
+   "a small number makes a mark that is no date",
+   "route",
+   ".padStart(6, \"0\")}Z`",
+   "}Z`"
+  ],
+  [
+   "the gift is read without asking whose mark it carries",
+   "route",
+   "gifts().select(\"tier, days\").eq(\"id\", parsed.giftId).eq(\"user_id\", user.id).eq(\"claimed_at\", mine)",
+   "gifts().select(\"tier, days\").eq(\"id\", parsed.giftId).eq(\"user_id\", user.id)"
+  ],
+  [
+   "it is put back whoever marked it",
+   "route",
+   "gifts().update({ claimed_at: null }).eq(\"id\", parsed.giftId).eq(\"user_id\", user.id).eq(\"claimed_at\", mine)",
+   "gifts().update({ claimed_at: null }).eq(\"id\", parsed.giftId).eq(\"user_id\", user.id)"
+  ],
+  [
+   "marking it is tried once",
+   "route",
+   "    ({ data: opened, error: claimError } = await mark());\n    if (",
+   "    if ("
+  ],
+  [
+   "after a lost answer nobody asks whose mark it is",
+   "route",
+   "    if (!claimError && !opened?.length) ({ data: opened, error: claimError } = await marked());\n",
+   ""
+  ],
+  [
+   "a gift that could not be marked is not put back",
+   "route",
+   "    console.error(\"[gifts] the gift could not be marked\", claimError.message);\n    await waitAgain();\n",
+   "    console.error(\"[gifts] the gift could not be marked\", claimError.message);\n"
+  ],
+  [
+   "while the plan cannot be read, the gift is opened",
+   "route",
+   "  if (planError) {",
+   "  if (planError && false) {"
+  ],
+  [
+   "the first try is not remembered",
+   "route",
+   "    lost = grant;\n",
+   ""
+  ],
+  [
+   "the days are written once, whatever happens",
+   "route",
+   "    lost = grant;\n    written = await write();\n",
+   "    lost = grant;\n"
+  ],
+  [
+   "days that may be there are added again",
+   "route",
+   "grant = there(lost, row) ? lost : computeGiftGrant(row, gift.tier, gift.days);",
+   "grant = computeGiftGrant(row, gift.tier, gift.days);"
+  ],
+  [
+   "the days are worked out on no plan at all",
+   "route",
+   ": computeGiftGrant(row, gift.tier, gift.days);",
+   ": computeGiftGrant(null, gift.tier, gift.days);"
+  ],
+  [
+   "after two failures the gift stays opened",
+   "route",
+   "      console.error(failed);\n      await waitAgain();\n",
+   "      console.error(failed);\n"
+  ],
+  [
+   "after two failures nobody looks whether the days are there",
+   "route",
+   "    if (!now || !there(grant, now)) {",
+   "    if (true) {"
+  ],
+  [
+   "after two failures it is taken for written",
+   "route",
+   "    if (!now || !there(grant, now)) {",
+   "    if (false) {"
+  ],
+  [
+   "when nobody can look, the gift is put back",
+   "route",
+   "    if (unread && grant) {",
+   "    if (false) {"
+  ],
+  [
+   "nothing was worked out and nobody can look: the gift stays opened",
+   "route",
+   "    if (unread && grant) {",
+   "    if (unread) {"
+  ],
+  [
+   "the log does not name a gift whose days may be there",
+   "route",
+   "    console.warn(`[gifts] an answer was lost: the days of gift ${parsed.giftId} for ${user.id} may be there, so they are not added again`);\n",
+   ""
+  ],
+  [
+   "the box is told no day",
+   "route",
+   "    plusUntil: iso(plan?.plus_until),\n    proUntil: iso(plan?.pro_until),\n  });\n}\n\nexport",
+   "    plusUntil: null,\n    proUntil: null,\n  });\n}\n\nexport"
+  ],
+  [
+   "a gift of Plus is taken as there under a store's name",
+   "grant",
+   "  if (!grant.proUntil && storeOfSource(row.plus_source ?? \"\") && !forGood(row)) return false;\n",
+   ""
+  ],
+  [
+   "a gift of Pro is never taken as there under a store's name",
+   "grant",
+   "if (!grant.proUntil && storeOfSource",
+   "if (storeOfSource"
+  ],
+  [
+   "over Plus given for good a gift is never there",
+   "grant",
+   " && !forGood(row)) return false;",
+   ") return false;"
+  ],
+  [
+   "a gift of Pro is looked for in the day of Plus",
+   "grant",
+   "grant.proUntil ? [grant.proUntil, row.pro_until] : [grant.plusUntil, row.plus_until]",
+   "[grant.plusUntil, row.plus_until]"
+  ],
+  [
+   "an earlier day counts as there",
+   "grant",
+   "Date.parse(stands) >= Date.parse(day)",
+   "Date.parse(stands) > 0"
+  ],
+  [
+   "only a later day counts as there",
+   "grant",
+   "Date.parse(stands) >= Date.parse(day)",
+   "Date.parse(stands) > Date.parse(day)"
+  ],
+  [
+   "a gift of Plus takes Pro away",
+   "grant",
+   "const pro = later(grant.proUntil, row.pro_until) && { pro_until: grant.proUntil as string };",
+   "const pro = { pro_until: grant.proUntil as string };"
+  ],
+  [
+   "a gift of Pro cuts a longer Plus",
+   "grant",
+   "const plus = later(grant.plusUntil, row.plus_until) && { plus_until: grant.plusUntil };",
+   "const plus = { plus_until: grant.plusUntil };"
+  ],
+  [
+   "a gift does not say its name",
+   "grant",
+   "{ ...plus, ...pro, plus_source: \"gift\" }",
+   "{ ...plus, ...pro }"
+  ],
+  [
+   "a second write of the same days writes the name again",
+   "grant",
+   "  return plus || pro ? { ...plus, ...pro, plus_source: \"gift\" } : {};",
+   "  return { ...plus, ...pro, plus_source: \"gift\" };"
+  ],
+  [
+   "a gift of Pro starts today",
+   "grant",
+   "new Date(latest(nowMs, row?.pro_until) + span)",
+   "new Date(nowMs + span)"
+  ],
+  [
+   "a gift of Plus starts today",
+   "grant",
+   "const plusBase = latest(nowMs, row?.plus_until);",
+   "const plusBase = nowMs;"
+  ],
+  [
+   "the write watches the day of Plus alone",
+   "write",
+   "([\"plus_until\", \"pro_until\"] as const)",
+   "([\"plus_until\"] as const)"
+  ],
+  [
+   "the write watches the day of Pro alone",
+   "write",
+   "([\"plus_until\", \"pro_until\"] as const)",
+   "([\"pro_until\"] as const)"
+  ],
+  [
+   "the write watches nothing",
+   "write",
+   "for (const day of before ? ([\"plus_until\", \"pro_until\"] as const) : [])",
+   "for (const day of [] as (\"plus_until\" | \"pro_until\")[])"
+  ],
+  [
+   "an empty day is not watched",
+   "write",
+   "before?.[day] ? change.eq(day, before[day]) : change.is(day, null)",
+   "before?.[day] ? change.eq(day, before[day]) : change"
+  ],
+  [
+   "what moved is not looked at again",
+   "write",
+   "      if (before) continue;\n",
+   "      if (before) break;\n"
+  ],
+  [
+   "a row made in between is an error",
+   "write",
+   "if (refused.code !== \"23505\") return failed(refused);",
+   "return failed(refused);"
+  ],
+  [
+   "nothing to write is written all the same",
+   "write",
+   "    if (!Object.keys(columns).length) return { row: before ?? NO_PLAN, before, error: null };\n",
+   ""
+  ]
+ ]
+}

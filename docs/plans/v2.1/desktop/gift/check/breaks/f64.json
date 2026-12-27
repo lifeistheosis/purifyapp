@@ -1,0 +1,119 @@
+{
+ "what": "The mend of F-64 and half of F-65, pro-beside-plus/not-leaving.patch at eb0b6895a, over after-check.patch and longer-plus.patch.",
+ "files": {
+  "hook": "app/api/billing/revenuecat/route.ts",
+  "server": "lib/premium/lifetimeBilling.server.ts",
+  "rules": "lib/premium/lifetimeBilling.ts",
+  "mails": "lib/email/lifecyclePlan.ts",
+  "write": "lib/billing/webhookGrant.ts"
+ },
+ "tests": [
+  "lib/billing",
+  "lib/premium",
+  "lib/email"
+ ],
+ "breaks": [
+  [
+   "a word about Plus writes the marks under a bought Pro",
+   "hook",
+   "if (isPro || !(await boughtPro(admin, appUserId, written.row, now))) await writeLifecycleState",
+   "await writeLifecycleState"
+  ],
+  [
+   "no word writes the marks once Pro was bought",
+   "hook",
+   "if (isPro || !(await boughtPro",
+   "if (!(await boughtPro"
+  ],
+  [
+   "a word about Plus never writes the marks",
+   "hook",
+   "if (isPro || !(await boughtPro(admin, appUserId, written.row, now)))",
+   "if (isPro)"
+  ],
+  [
+   "a given Pro counts as bought",
+   "server",
+   "  return !!word && storeOfSource(word.plus_source) !== null;",
+   "  return true;"
+  ],
+  [
+   "any word of that day counts, test money and gifts of RevenueCat's own too",
+   "server",
+   "  return !!word && storeOfSource(word.plus_source) !== null;",
+   "  return !!word;"
+  ],
+  [
+   "a Pro that is over counts as bought",
+   "server",
+   "  if (!proAhead(row, now)) return false;\n",
+   ""
+  ],
+  [
+   "the word is looked for by the day of Plus",
+   "server",
+   "  const word = await lastWordOf(admin, userId, row.pro_until);",
+   "  const word = await lastWordOf(admin, userId, row.plus_until);"
+  ],
+  [
+   "who has Plus for life is asked why they leave",
+   "mails",
+   "if (row && (row.auto_renew === true || forGood(row))) continue;",
+   "if (row && row.auto_renew === true) continue;"
+  ],
+  [
+   "who renews is asked why they leave",
+   "mails",
+   "if (row && (row.auto_renew === true || forGood(row))) continue;",
+   "if (row && forGood(row)) continue;"
+  ],
+  [
+   "a Plus charged a day early is left on",
+   "rules",
+   "(s.auto_renewal_status === \"will_renew\" || s.auto_renewal_status === \"has_already_renewed\")",
+   "(s.auto_renewal_status === \"will_renew\")"
+  ],
+  [
+   "one that becomes another plan is turned off",
+   "rules",
+   "(s.auto_renewal_status === \"will_renew\" || s.auto_renewal_status === \"has_already_renewed\")",
+   "(s.auto_renewal_status !== \"will_not_renew\")"
+  ],
+  [
+   "one that is over is turned off",
+   "rules",
+   " && s.status !== \"expired\";\n}\n\n/** When it charges next",
+   ";\n}\n\n/** When it charges next"
+  ],
+  [
+   "the day of the charge is the end of the month that is paid",
+   "rules",
+   "(chargedAhead(s) ? s.ends_at : s.current_period_ends_at);",
+   "s.current_period_ends_at;"
+  ],
+  [
+   "the reminder names the end of the month that is paid",
+   "rules",
+   "chargeOn: day(chargesNext(s)) });",
+   "chargeOn: day(s.current_period_ends_at) });"
+  ],
+  [
+   "the reminder of the day goes by the end of the month that is paid",
+   "server",
+   "const at = (known && chargesNext(known)) ??",
+   "const at = (known && known.current_period_ends_at) ??"
+  ],
+  [
+   "last word: the oldest is taken",
+   "server",
+   ".order(\"event_at\", { ascending: false })",
+   ".order(\"event_at\", { ascending: true })"
+  ],
+  [
+   "for good means the year 2990",
+   "write",
+   "const FOR_GOOD = Date.UTC(2090, 0);",
+   "const FOR_GOOD = Date.UTC(2990, 0);"
+  ]
+ ]
+}

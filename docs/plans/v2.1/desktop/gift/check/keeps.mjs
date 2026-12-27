@@ -4,7 +4,7 @@
 //
 //   run.mjs <the tree> keeps:table, keeps:after, or keeps:fails (opened-and-written.mjs is the plainer telling of that part)
 import fs from "node:fs";
-import { check, claim, claimedAt, daysFrom, end, faults, gift, left, later, note, person, plan, rows, say, sql, store } from "./lib.mjs";
+import { DAYS, MARK, check, claim, claimedAt, daysFrom, end, faults, gift, left, later, note, person, plan, rows, say, sql, store } from "./lib.mjs";
 
 const part = process.argv[2] ?? "table";
 const TREE = process.env.TREE;
@@ -65,10 +65,10 @@ if (part === "fails") {
     "the limit cannot be read": { path: "rate_limit_hit", when: "before", how: "500", times: 9 },
     "the plan cannot be read": { method: "GET", path: "^/rest/v1/entitlements$", when: "before", how: "500", times: 9 },
     "the plan's answer is lost": { method: "GET", path: "^/rest/v1/entitlements$", when: "after", how: "drop", times: 9 },
-    "marking it opened fails": { path: "claim_gift", when: "before", how: "500", times: 9 },
-    "marked opened, the answer lost": { path: "claim_gift", when: "after", how: "drop", times: 9 },
-    "writing the days fails": { path: "upsert_entitlement", when: "before", how: "500", times: 9 },
-    "the days written, the answer lost": { path: "upsert_entitlement", when: "after", how: "drop", times: 9 },
+    "marking it opened fails": { ...MARK, when: "before", how: "500", times: 9 },
+    "marked opened, the answer lost": { ...MARK, when: "after", how: "drop", times: 9 },
+    "writing the days fails": { ...DAYS, when: "before", how: "500", times: 9 },
+    "the days written, the answer lost": { ...DAYS, when: "after", how: "drop", times: 9 },
   };
   const kinds = ["nothing, in the free week", "pays by Google", "Plus for life", "an earlier gift, 20 days left", "a new account, nothing"];
   const names = Object.keys(STEPS);
