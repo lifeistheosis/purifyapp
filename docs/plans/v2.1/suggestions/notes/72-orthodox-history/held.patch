@@ -66,7 +66,7 @@ index 000000000..bc0d4d707
 +}
 diff --git a/app/(app)/history/apostolic-succession/[church]/page.tsx b/app/(app)/history/apostolic-succession/[church]/page.tsx
 new file mode 100644
-index 000000000..94b6553a2
+index 000000000..5a1fe4cd8
 --- /dev/null
 +++ b/app/(app)/history/apostolic-succession/[church]/page.tsx
 @@ -0,0 +1,61 @@
@@ -74,11 +74,11 @@ index 000000000..94b6553a2
 +import { notFound } from "next/navigation";
 +
 +import { SectionInfo } from "@/components/faq/SectionInfo";
-+import { SuccessionLine } from "@/components/history/SuccessionLine";
++import { SuccessionLine, whole } from "@/components/history/SuccessionLine";
 +import { T } from "@/components/i18n/T";
 +import { MobileTopBar } from "@/components/nav/MobileTopBar";
 +import { CHURCHES, churchHref } from "@/lib/history/churches";
-+import { GATHERED } from "@/lib/history/lines";
++import { firstOf, GATHERED } from "@/lib/history/lines";
 +
 +export const dynamicParams = false;
 +export const generateStaticParams = () => GATHERED.map((church) => ({ church }));
@@ -91,8 +91,8 @@ index 000000000..94b6553a2
 +
 +export async function generateMetadata(p: Params): Promise<Metadata> {
 +  const c = await churchOf(p);
-+  const title = `${c.name}: its bishops, from ${c.saint} to ${c.today} today`;
-+  const description = `The line of the bishops of ${c.name}, from ${c.saint} to ${c.today} today: every name with the years they served, and the saints with their icons.`;
++  const title = `${c.name}: its bishops, from ${firstOf(c)} to ${c.today} today`;
++  const description = `The line of the bishops of ${c.name}, from ${firstOf(c)} to ${c.today} today: every name with the years they served, and the saints with their icons.`;
 +  return {
 +    title,
 +    description,
@@ -114,7 +114,7 @@ index 000000000..94b6553a2
 +        {c.name}
 +      </h1>
 +      <p>
-+        <T k="study.history.succession.lineLede" replacements={{ first: c.saint, last: c.today! }} />
++        <T k="study.history.succession.lineLede" replacements={{ first: whole(firstOf(c)), last: whole(c.today!) }} />
 +      </p>
 +    </header>
 +  );
@@ -327,10 +327,10 @@ index 000000000..bd8e32d7d
 +}
 diff --git a/components/history/HistoryFront.tsx b/components/history/HistoryFront.tsx
 new file mode 100644
-index 000000000..9ba7191e3
+index 000000000..3608406b1
 --- /dev/null
 +++ b/components/history/HistoryFront.tsx
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,98 @@
 +// History's own front page (note 71; his word of 2026-12-26: "I want to revamp the design in the Orthodox history. So the
 +// Orthodox history section, I want to revamp, like the UI").
 +//
@@ -349,6 +349,7 @@ index 000000000..9ba7191e3
 +import { ChurchCredits, SuccessionDoor } from "@/components/history/SuccessionChurches";
 +import { Credit } from "@/components/history/SuccessionLine";
 +import { T } from "@/components/i18n/T";
++import { NewCount } from "@/components/library/NewMarks";
 +import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 +import { HISTORY_ERAS, publishedEvents } from "@/lib/history/events";
 +import { FRONT_BEGINNING, FRONT_BETWEEN, FRONT_TODAY, frontEvent, frontName, frontYear } from "@/lib/history/front";
@@ -410,6 +411,8 @@ index 000000000..9ba7191e3
 +            </span>
 +            <span className="hf-says">
 +              <T k="study.history.countLine" count={publishedEvents().length} replacements={{ eras: HISTORY_ERAS.length }} />
++              {/* A new event stands in the timeline: its number leads on from this page's own. */}
++              <NewCount section="history" under="/history/" />
 +            </span>
 +          </span>
 +          <ChevronRight size={20} className="hf-go rtl:-scale-x-100" />
@@ -498,10 +501,10 @@ index 000000000..d7b0c3744
 +}
 diff --git a/components/history/SuccessionChurches.tsx b/components/history/SuccessionChurches.tsx
 new file mode 100644
-index 000000000..877ca273d
+index 000000000..3606b03a7
 --- /dev/null
 +++ b/components/history/SuccessionChurches.tsx
-@@ -0,0 +1,106 @@
+@@ -0,0 +1,109 @@
 +// "From Christ to today": Christ, the Churches of His Apostles and those that came from them, each with the saint it began
 +// with and its first bishop today (note 76; his word of 2026-12-27: "we're going to do all the canonical ones ... put their
 +// lineage"). A Church is the door to its own line (components/history/SuccessionLine.tsx), and the two pages are one room:
@@ -529,7 +532,10 @@ index 000000000..877ca273d
 +        <ChurchIcon id={id} eager={eager} />
 +        <span className="line-church-words">
 +          <En className="line-church-name">{name}</En>
-+          <En className="line-church-saint">{year ? `${saint}, ${year}` : saint}</En>
++          <En className="line-church-saint">
++            {year ? `${saint}, ` : saint}
++            {year ? <span>{year}</span> : null}
++          </En>
 +          <span className="line-church-today">
 +            {today ? (
 +              <T k="study.history.succession.nameToday" replacements={{ name: today }} />
@@ -609,10 +615,10 @@ index 000000000..877ca273d
 +  );
 +}
 diff --git a/components/history/SuccessionLine.tsx b/components/history/SuccessionLine.tsx
-index 71e3fd5d2..75a2f7de3 100644
+index 71e3fd5d2..ff8cd950e 100644
 --- a/components/history/SuccessionLine.tsx
 +++ b/components/history/SuccessionLine.tsx
-@@ -1,273 +1,362 @@
+@@ -1,273 +1,395 @@
 -// The line of Constantinople's bishops, from Bartholomew today back to the
 -// Apostle Andrew and Christ who called him (2.0; the website first, the apps
 -// from 2.0 at his word of 2026-12-05). His word, 2026-12-02: "i want you to make a full entire lineage
@@ -654,6 +660,7 @@ index 71e3fd5d2..75a2f7de3 100644
 -import { eraKey } from "@/lib/history/labels";
 -import { SUCCESSION_SOURCE, SUCCESSION_SOURCE_LABEL, successionByEra, THE_CALL, type Bishop } from "@/lib/history/succession";
 +import { churchHref, CHURCHES, type Church, type PhotoCredit } from "@/lib/history/churches";
++import { eventBySlug } from "@/lib/history/events";
 +import { lineOf, picturesOf, sourcesOf } from "@/lib/history/lines";
 +import { CHRIST_ICON, HE_SAID, stretchOf, type Bishop } from "@/lib/history/succession";
 +import { cameIn, stretchBegins, successionWall, type Place } from "@/lib/history/successionWall";
@@ -666,8 +673,8 @@ index 71e3fd5d2..75a2f7de3 100644
 -const shownName = (b: Bishop) => (b.saint ? `St. ${b.name}` : b.name);
 +export const shownName = (b: Bishop) => whole(b.saint ? `St. ${b.name}` : b.name);
 +
-+/** A number stays with its name at the end of a line: "John I", "Gregory VI". */
-+export const whole = (name: string) => name.replace(/ (?=[IVX]+(?: |$))/g, "\u00a0");
++/** "St." and a number stay with their name at the end of a line: "St. Mark", "Gregory VI". */
++export const whole = (name: string) => name.replace(/^St\. /, "St.\u00a0").replace(/ (?=[IVX]+(?: |$))/g, "\u00a0");
 +
 +/**
 + * His icon: the line's own cut of it, or the one his page shows. The saint a Church began with stands here in the picture that
@@ -681,17 +688,18 @@ index 71e3fd5d2..75a2f7de3 100644
 +  if (!b.page || own?.notHis.has(b.name)) return null;
 +  return getSaint(b.page)?.iconUrl ?? null;
 +}
- 
--function Feast({ feast }: { feast: string }) {
++
 +export const En = ({ children, className }: { children: ReactNode; className?: string }) => (
 +  <span lang="en" dir="ltr" className={className}>
 +    {children}
 +  </span>
 +);
-+
+ 
+-function Feast({ feast }: { feast: string }) {
 +/** The years he served, as the list gives them; each term whole on its line. Nothing where the list gives none. */
 +export function Served({ b }: { b: Bishop }) {
-+  const words = b.served.length > 1 ? b.served.map((term, i) => <Fragment key={term}>{i ? ", " : ""}<span>{term}</span></Fragment>) : (b.served[0] ?? stretchOf(b));
++  const terms = b.served.flatMap((term) => term.split(", "));
++  const words = terms.length > 1 ? terms.map((term, i) => <Fragment key={term}>{i ? ", " : ""}<span>{term}</span></Fragment>) : (terms[0] ?? stretchOf(b));
 +  return words ? <En className="line-when">{words}</En> : null;
 +}
 +
@@ -711,12 +719,12 @@ index 71e3fd5d2..75a2f7de3 100644
 +interface OfTheLine {
 +  /**
 +   * The line's own cuts, three wide and four tall, so his face is seen here. The first are parts of the very picture his page
-+   * shows, from the original its rights are recorded for (lib/saints/iconRights.ts). The others are frescoes of the 1300s that
++   * shows, from the original its rights are recorded for (lib/saints/iconRights.ts). The others are old frescoes that
 +   * write his name beside him, from the archive of the BLAGO Fund (CC BY 4.0): seven saints of the line whom the app had no
-+   * icon of, and seven whose picture was too small to stand here sharp. Nothing in a picture is changed.
++   * icon of, and eight whose picture was too small to stand here sharp. Nothing in a picture is changed.
 +   */
 +  cut: Record<string, string>;
-+  /** The saints whose only known picture is a small file (206 to 260 pixels across): it stands smaller here, and is never stretched. */
++  /** The saints whose only known picture is a small file, or shows them small in it: they stand smaller here, and nothing is stretched. */
 +  small: Set<string>;
 +  /** The part of a wide picture he stands in. */
 +  focus: Record<string, string>;
@@ -735,28 +743,29 @@ index 71e3fd5d2..75a2f7de3 100644
 +          ["Paul I", "paul-i.v1"],
 +          ["Nicholas I Mysticos", "nicholas-i-mysticos.v1"],
 +          ["Euthymios", "euthymios.v1"],
-+          // Dečani, about 1340
++          // Dečani (c. 1350, as lib/saints/iconRights.ts dates its pictures from there)
 +          ["Metrophanes I", "metrophanes-i.v1"],
 +          ["Gregory the Theologian", "gregory-the-theologian.v1"],
 +          ["John IV the Fasting", "john-iv.v1"],
 +          ["Tarasios", "tarasios.v2"],
-+          // Gračanica, about 1320
++          // Gračanica (c. 1321, by the same file)
 +          ["Nectarius", "nectarius.v1"],
 +          ["Arsacius", "arsacius.v1"],
 +          ["Atticus", "atticus.v1"],
 +          ["Germanos I", "germanos-i.v2"],
-+          // Staro Nagoričane, 1317 to 1318
++          // Staro Nagoričane (c. 1316 to 1318, by the same file)
 +          ["Maximian", "maximian.v1"],
 +          ["Proclus", "proclus.v2"],
 +          ["Flavian", "flavian.v1"],
 +          ["Anatolios", "anatolios.v1"],
 +          ["Gennadios I", "gennadios-i.v1"],
-+          // St. Nikita, near Banjane, about 1324
++          ["Methodius I", "methodius-i.v1"],
++          // St. Nikita, near Banjane
 +          ["Nikiforos I", "nikiforos-i.v2"],
 +        ] as const
 +      ).map(([name, file]) => [name, `/history/line/${file}.webp`]),
 +    ),
-+    small: new Set(["Alexandros", "John IV the Fasting", "Methodius I", "Stephanos I", "Nicholas I Mysticos", "Polyeuktos"]),
++    small: new Set(["Onesimos", "Alexandros", "John IV the Fasting", "Stephanos I", "Nicholas I Mysticos", "Polyeuktos"]),
 +    focus: { "Kallistos I": "44% 20%" },
 +    notHis: new Set(["Paul IV"]),
 +  },
@@ -774,9 +783,13 @@ index 71e3fd5d2..75a2f7de3 100644
 +      </span>
 +      {src ? <Icon b={b} src={src} sizes="(min-width: 1024px) 200px, 160px" /> : null}
 +    </Link>
-+  );
-+}
-+
+   );
+ }
+ 
+-/** A man of the line: words, or a door to his page when the app has one. */
+-function Row({ b }: { b: Bishop }) {
+-  const saint = b.page ? getSaint(b.page) : null;
+-  if (saint) {
 +/** A man's own page: among the saints where the app has it there (Paul IV, whom the list does not mark), or in History. */
 +export const doorOf = (b: Bishop) => (b.page ? `/saints/${b.page}` : `${churchHref(b.see)}/${b.id}`);
 +
@@ -803,13 +816,9 @@ index 71e3fd5d2..75a2f7de3 100644
 +      </ul>
 +      <En className="line-span">{span}</En>
 +    </div>
-   );
- }
- 
--/** A man of the line: words, or a door to his page when the app has one. */
--function Row({ b }: { b: Bishop }) {
--  const saint = b.page ? getSaint(b.page) : null;
--  if (saint) {
++  );
++}
++
 +function PlaceOf({ place, tradition }: { place: Place; tradition: boolean }) {
 +  if (place.face) {
      return (
@@ -839,10 +848,6 @@ index 71e3fd5d2..75a2f7de3 100644
 -      <span className="min-w-0 flex-1">
 -        <span lang="en" dir="ltr" className={`block text-ui leading-snug rtl:text-right ${b.saint ? "text-paper" : "text-paper/90"}`}>
 -          {shownName(b)}
--        </span>
--        {b.feast ? <Feast feast={b.feast} /> : null}
--      </span>
--      <Served b={b} className="max-w-[58%] shrink-0 text-end" />
 +    <li className="line-place line-column">
 +      {tradition ? (
 +        <p className="line-tradition" data-succession-tradition="">
@@ -852,30 +857,13 @@ index 71e3fd5d2..75a2f7de3 100644
 +      {place.column!.map((p, i) =>
 +        p.kind === "saint" ? <Saint key={i} b={p.b} id={p.b.id} /> : <Others key={i} men={p.men} span={p.span} />,
 +      )}
-     </li>
-   );
- }
- 
--/** Today's Patriarch, who opens the line. */
--function Today({ b }: { b: Bishop }) {
++    </li>
++  );
++}
++
 +/** His own words, as the app's Bible prints them, and where they stand. */
 +export function Said({ words, className = "" }: { words: { text: string; at: string; href: string }; className?: string }) {
-   return (
--    <li id={b.id} className="scroll-mt-32 pb-5 pt-4" data-succession-today="">
--      <p className="font-sans text-caption font-semibold text-paper/65">
--        <T k="study.history.succession.today" />
--      </p>
--      <p lang="en" dir="ltr" className="mt-1 text-title font-bold leading-tight text-paper rtl:text-right">
--        {b.name}
--      </p>
--      {b.title ? (
--        <p lang="en" dir="ltr" className="mt-1 font-sans text-ui leading-snug text-paper/75 rtl:text-right">
--          {b.title}
--        </p>
--      ) : null}
--      <p className="mt-1.5 font-sans text-detail tabular-nums text-paper/65">
--        <T k="study.history.succession.since" replacements={{ year: b.start }} />
--      </p>
++  return (
 +    <figure className={`line-said ${className}`} lang="en" dir="ltr">
 +      <blockquote>{words.text}</blockquote>
 +      <figcaption>
@@ -909,10 +897,46 @@ index 71e3fd5d2..75a2f7de3 100644
 +          <span className="line-when">
 +            <T k="study.history.succession.through" replacements={{ church: of.name }} />
 +          </span>
-+        </span>
+         </span>
+-        {b.feast ? <Feast feast={b.feast} /> : null}
+-      </span>
+-      <Served b={b} className="max-w-[58%] shrink-0 text-end" />
 +        <span className="line-icon dark-island">
 +          <Image src={`/history/churches/${c.id}.v1.webp`} alt="" fill sizes="(min-width: 1024px) 200px, 160px" className="object-cover" style={{ objectPosition: "50% 0%" }} />
 +        </span>
++      </Link>
+     </li>
+   );
+ }
+ 
+-/** Today's Patriarch, who opens the line. */
+-function Today({ b }: { b: Bishop }) {
++/** The saint a Church began with, the first of its line. */
++function First({ b }: { b: Bishop }) {
+   return (
+-    <li id={b.id} className="scroll-mt-32 pb-5 pt-4" data-succession-today="">
+-      <p className="font-sans text-caption font-semibold text-paper/65">
+-        <T k="study.history.succession.today" />
+-      </p>
+-      <p lang="en" dir="ltr" className="mt-1 text-title font-bold leading-tight text-paper rtl:text-right">
+-        {b.name}
+-      </p>
+-      {b.title ? (
+-        <p lang="en" dir="ltr" className="mt-1 font-sans text-ui leading-snug text-paper/75 rtl:text-right">
+-          {b.title}
+-        </p>
+-      ) : null}
+-      <p className="mt-1.5 font-sans text-detail tabular-nums text-paper/65">
+-        <T k="study.history.succession.since" replacements={{ year: b.start }} />
+-      </p>
++    <li id={b.id} className="line-place line-first" data-succession-founder="">
++      <Link href={doorOf(b)} className="line-saint tap-press" data-icon="">
++        <span className="line-words">
++          <En className="line-name">{shownName(b)}</En>
++          {b.title ? <En className="line-title">{b.title}</En> : null}
++          <Served b={b} />
++        </span>
++        <Icon b={b} src={iconOf(b)!} sizes="(min-width: 1024px) 230px, 170px" />
 +      </Link>
      </li>
    );
@@ -922,35 +946,30 @@ index 71e3fd5d2..75a2f7de3 100644
 -function Founder({ b }: { b: Bishop }) {
 -  const saint = b.page ? getSaint(b.page) : null;
 -  const words = (
--    <>
++/** A Church that began with one who was not its bishop: that saint, the year and what History tells of it, before its first bishop. */
++function Beginning({ c }: { c: Church }) {
++  const e = c.begins?.event ? eventBySlug(c.begins.event) : undefined;
++  const inside = (
+     <>
 -      <span lang="en" dir="ltr" className="block text-lede font-bold leading-tight text-paper rtl:text-right">
 -        {shownName(b)}
--      </span>
++      <span className="line-words">
++        <En className="line-name">{c.saint}</En>
++        {e ? <En className="line-title">{c.begins?.says ?? e.title}</En> : null}
++        <En className="line-when">{c.year}</En>
++      </span>
++      <span className="line-icon dark-island">
++        <Image src={`/history/churches/${c.id}.v1.webp`} alt="" fill sizes="(min-width: 1024px) 230px, 170px" className="object-cover" style={{ objectPosition: "50% 0%" }} />
+       </span>
 -      {b.title ? (
 -        <span lang="en" dir="ltr" className="mt-1 block font-sans text-ui leading-snug text-paper/75 rtl:text-right">
 -          {b.title}
-+/** The saint a Church began with, the first of its line. */
-+function First({ b }: { b: Bishop }) {
-+  return (
-+    <li id={b.id} className="line-place line-first" data-succession-founder="">
-+      <Link href={doorOf(b)} className="line-saint tap-press" data-icon="">
-+        <span className="line-words">
-+          <En className="line-name">{shownName(b)}</En>
-+          {b.title ? <En className="line-title">{b.title}</En> : null}
-+          <Served b={b} />
-         </span>
+-        </span>
 -      ) : null}
 -      <Served b={b} className="mt-1 block rtl:text-right" />
 -      {b.feast ? <Feast feast={b.feast} /> : null}
--    </>
-+        <Icon b={b} src={iconOf(b)!} sizes="(min-width: 1024px) 230px, 170px" />
-+      </Link>
-+    </li>
+     </>
    );
-+}
-+
-+/** Today's Patriarch, who ends it. */
-+function Today({ b, rest }: { b: Bishop; rest: CSSProperties }) {
    return (
 -    <li id={b.id} className="scroll-mt-32 pt-4" data-succession-founder="">
 -      {saint ? (
@@ -961,10 +980,29 @@ index 71e3fd5d2..75a2f7de3 100644
 -          <SaintIcon saint={{ name: saint.name, iconUrl: saint.iconUrl }} size="sm" />
 -          <span className="min-w-0 flex-1">{words}</span>
 -          <ChevronRight size={18} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
--        </Link>
--      ) : (
++    <li className="line-place line-first" data-succession-founder="">
++      {e ? (
++        <Link href={`/history/${e.slug}`} className="line-saint tap-press" data-icon="">
++          {inside}
+         </Link>
+       ) : (
 -        <div>{words}</div>
--      )}
++        <div className="line-saint" data-icon="">
++          {inside}
++        </div>
+       )}
+     </li>
+   );
+ }
+ 
+-/** One place in the line: today's Patriarch, the Apostle who began it, or a man between. */
+-function Entry({ b }: { b: Bishop }) {
+-  if (b.today) return <Today b={b} />;
+-  if (b.first) return <Founder b={b} />;
+-  return <Row b={b} />;
++/** Today's Patriarch, who ends it. */
++function Today({ b, rest }: { b: Bishop; rest: CSSProperties }) {
++  return (
 +    <li id={b.id} className="line-place line-today" data-succession-today="" style={rest}>
 +      <Link href={doorOf(b)} className="line-today-door tap-press">
 +        <span className="line-today-row">
@@ -978,15 +1016,11 @@ index 71e3fd5d2..75a2f7de3 100644
 +          <T k="study.history.succession.since" replacements={{ year: b.start }} />
 +        </span>
 +      </Link>
-     </li>
-   );
++    </li>
++  );
  }
  
--/** One place in the line: today's Patriarch, the Apostle who began it, or a man between. */
--function Entry({ b }: { b: Bishop }) {
--  if (b.today) return <Today b={b} />;
--  if (b.first) return <Founder b={b} />;
--  return <Row b={b} />;
+-function TheCall() {
 +/**
 + * Today's Patriarch takes what is left of the wall's last row, beside the last men before him, or a row of his own where
 + * less than two places are left. The Apostle Andrew has two places, every other one.
@@ -997,9 +1031,8 @@ index 71e3fd5d2..75a2f7de3 100644
 +    return used && cells - used > 1 ? cells - used : cells;
 +  };
 +  return { "--rest-3": left(3), "--rest-4": left(4), "--rest-5": left(5) } as CSSProperties;
- }
- 
--function TheCall() {
++}
++
 +/**
 + * Christ, of the row of icons sent from Constantinople to the Vysotsky monastery at Serpukhov between 1387 and 1395, now in the
 + * Tretyakov Gallery (Wikimedia Commons, public domain). It has the gold ground the Apostles beside Him have, and the front page
@@ -1086,7 +1119,7 @@ index 71e3fd5d2..75a2f7de3 100644
 +export function SuccessionLine({ lead, church }: { lead: ReactNode; church: Church }) {
 +  const line = lineOf(church.id);
 +  const today = line[0];
-+  const first = line[line.length - 1];
++  const first = line.at(-1)!;
 +  const wall = successionWall((b) => !!iconOf(b), line);
 +  // The note stands where the men begin of whom no writing of their own time speaks.
 +  const firstColumn = first.traditional ? wall.findIndex((p) => p.column) : -1;
@@ -1101,7 +1134,7 @@ index 71e3fd5d2..75a2f7de3 100644
 +        <div className="line-way">
 +          <ol className="line-wall">
 +            {church.from ? <Mother of={church} /> : null}
-+            <First b={first} />
++            {first.first ? <First b={first} /> : <Beginning c={church} />}
 +            {wall.map((p, i) => (
 +              <PlaceOf key={p.key} place={p} tradition={i === firstColumn} />
 +            ))}
@@ -1194,10 +1227,10 @@ index 71e3fd5d2..75a2f7de3 100644
    );
 diff --git a/components/history/SuccessionMan.tsx b/components/history/SuccessionMan.tsx
 new file mode 100644
-index 000000000..44dd0036b
+index 000000000..7627c6ec0
 --- /dev/null
 +++ b/components/history/SuccessionMan.tsx
-@@ -0,0 +1,135 @@
+@@ -0,0 +1,141 @@
 +// One bishop's own page, for the men of the line who are not saints (note 73; his word of 2026-12-26: "listing all of the
 +// patriarchs, but actually having their profiles, because I noticed that we don't actually have all of their profiles").
 +//
@@ -1215,13 +1248,13 @@ index 000000000..44dd0036b
 +import { T } from "@/components/i18n/T";
 +import { churchHref, CHURCHES, type ChurchId } from "@/lib/history/churches";
 +import { eventBySlug } from "@/lib/history/events";
-+import { nearHim, sourcesOf } from "@/lib/history/lines";
++import { firstOf, nearHim, sourcesOf } from "@/lib/history/lines";
 +import { eventPicture } from "@/lib/history/media";
 +import { MEN, type Fact } from "@/lib/history/men";
 +import type { Bishop } from "@/lib/history/succession";
 +import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 +
-+import { ChristIcon, doorOf, En, Icon, iconOf, Served, shownName } from "./SuccessionLine";
++import { ChristIcon, doorOf, En, Icon, iconOf, Served, shownName, whole } from "./SuccessionLine";
 +
 +import "./succession-man.css";
 +
@@ -1248,7 +1281,7 @@ index 000000000..44dd0036b
 +      <span className="man-line-words">
 +        <En className="man-line-name">{c.name}</En>
 +        <span className="man-line-says">
-+          <T k="study.history.succession.lineLede" replacements={{ first: c.saint, last: c.today! }} />
++          <T k="study.history.succession.lineLede" replacements={{ first: whole(firstOf(c)), last: whole(c.today!) }} />
 +        </span>
 +      </span>
 +    </Link>
@@ -1259,11 +1292,17 @@ index 000000000..44dd0036b
 +  const e = f.event ? eventBySlug(f.event) : undefined;
 +  const picture = e ? eventPicture(e, IS_STATIC_EXPORT) : undefined;
 +  return (
-+    <li className="man-fact" lang="en" dir="ltr">
-+      <span className="man-when">{f.when}</span>
++    <li className="man-fact">
++      <span className="man-when">
++        <En>{f.when}</En>
++      </span>
 +      <div className="man-told">
-+        <h2>{f.what}</h2>
-+        <p>{f.text}</p>
++        <h2 lang="en" dir="ltr">
++          {f.what}
++        </h2>
++        <p lang="en" dir="ltr">
++          {f.text}
++        </p>
 +        {e ? (
 +          <Link href={`/history/${e.slug}`} className="man-event tap-press">
 +            {picture ? (
@@ -1274,7 +1313,7 @@ index 000000000..44dd0036b
 +                </picture>
 +              </span>
 +            ) : null}
-+            <span className="man-event-name">{e.title}</span>
++            <En className="man-event-name">{e.title}</En>
 +          </Link>
 +        ) : null}
 +      </div>
@@ -1333,6 +1372,19 @@ index 000000000..44dd0036b
 +    </section>
 +  );
 +}
+diff --git a/components/history/ViewInHistory.tsx b/components/history/ViewInHistory.tsx
+index 809d97462..e2d76cd15 100644
+--- a/components/history/ViewInHistory.tsx
++++ b/components/history/ViewInHistory.tsx
+@@ -48,7 +48,7 @@ export function ViewInHistory({
+       {/* 44px to the touch, the floor checkMock holds every target to (it was
+           its line of words alone, 20px); the words stand where they stood. */}
+       <Link
+-        href="/history"
++        href="/history/timeline"
+         className="inline-flex min-h-11 items-center font-sans text-detail text-link hover:underline underline-offset-4"
+       >
+         <T k="study.history.exploreTimeline" />
 diff --git a/components/history/history-front.css b/components/history/history-front.css
 new file mode 100644
 index 000000000..1223668a6
@@ -1715,10 +1767,10 @@ index 000000000..1223668a6
 +}
 diff --git a/components/history/succession-churches.css b/components/history/succession-churches.css
 new file mode 100644
-index 000000000..e56c4441d
+index 000000000..62e46a149
 --- /dev/null
 +++ b/components/history/succession-churches.css
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,96 @@
 +/*
 + * The Churches of "From Christ to today" (note 76; components/history/SuccessionChurches.tsx), beside Christ in the line's own
 + * frame (succession-line.css). Twelve places of one size: two across on a phone, three, four, and six on a wide computer,
@@ -1778,6 +1830,10 @@ index 000000000..e56c4441d
 + color: var(--soft);
 + font-variant-numeric: tabular-nums;
 +}
++/* "4th century" is never broken in two. */
++.line-church-saint span {
++ white-space: nowrap;
++}
 +
 +@media (hover: hover) {
 + .line-church:hover .line-church-name {
@@ -1798,21 +1854,25 @@ index 000000000..e56c4441d
 +  grid-template-columns: repeat(4, minmax(0, 1fr));
 + }
 +}
-+@media (min-width: 1360px) {
-+ .line-churches {
-+  grid-template-columns: repeat(6, minmax(0, 1fr));
-+  margin-top: 2rem;
-+ }
++/* A computer: the longest name keeps clear of the next. */
++@media (min-width: 1024px) {
 + .line-church-name {
 +  font-size: 18px;
 + }
 +}
++@media (min-width: 1360px) {
++ .line-churches {
++  grid-template-columns: repeat(6, minmax(0, 1fr));
++  column-gap: 16px;
++  margin-top: 2rem;
++ }
++}
 diff --git a/components/history/succession-line.css b/components/history/succession-line.css
 new file mode 100644
-index 000000000..7af9f5662
+index 000000000..527d63876
 --- /dev/null
 +++ b/components/history/succession-line.css
-@@ -0,0 +1,487 @@
+@@ -0,0 +1,491 @@
 +/*
 + * The line from Christ to today (note 72; components/history/SuccessionLine.tsx). It is the front page's line of names in
 + * full, in the same type and the same greys: the two read as one work.
@@ -1823,7 +1883,7 @@ index 000000000..7af9f5662
 +.line {
 + --side: 1.25rem;
 + --icon: min(132px, 34vw);
-+ --name: min(25px, 6.4vw);
++ --name: min(25px, 6.7vw - 1.7px);
 + --soft: color-mix(in srgb, var(--color-paper) 70%, transparent);
 + --quiet: color-mix(in srgb, var(--color-paper) 58%, transparent);
 + font-family: var(--font-sans);
@@ -1923,22 +1983,21 @@ index 000000000..7af9f5662
 +.line-saint[data-icon] {
 + padding-block: 0.75rem;
 +}
++/* A long name breaks first; years that still have no room take a second line, and never leave the page's edge. */
 +.line-words {
-+ display: flex;
++ display: grid;
 + flex: 1;
++ grid-template-columns: minmax(min-content, 1fr) fit-content(46%);
 + align-items: baseline;
-+ justify-content: space-between;
 + gap: 1rem;
 + min-width: 0;
 +}
 +.line-saint[data-icon] .line-words {
-+ display: grid;
++ grid-template-columns: none;
 + justify-content: start;
 + gap: 0.5rem;
 +}
 +.line-saint:not([data-icon]) .line-when {
-+ max-width: 46%;
-+ flex: none;
 + text-align: end;
 +}
 +.line-name {
@@ -1955,6 +2014,7 @@ index 000000000..7af9f5662
 + line-height: 1.45;
 + color: var(--soft);
 + font-variant-numeric: tabular-nums;
++ text-wrap: balance;
 +}
 +.line-when span {
 + white-space: nowrap;
@@ -2161,11 +2221,10 @@ index 000000000..7af9f5662
 + }
 + .line-saint .line-words,
 + .line-saint[data-icon] .line-words {
-+  display: grid;
++  grid-template-columns: none;
 +  gap: 0.25rem;
 + }
 + .line-saint:not([data-icon]) .line-when {
-+  max-width: none;
 +  text-align: start;
 + }
 + /* A small picture stands on the line the large ones end on, so in every row each name begins on one line. */
@@ -2200,7 +2259,7 @@ index 000000000..7af9f5662
 + .line-man {
 +  display: flex;
 +  justify-content: space-between;
-+  gap: 0.75rem;
++  gap: 0.375rem;
 +  padding-block: 0.125rem;
 + }
 + .line-man-when {
@@ -2290,6 +2349,11 @@ index 000000000..7af9f5662
 +}
 +/* A wide computer: the page takes the width History's own pages have. */
 +@media (min-width: 1360px) {
++ .line {
++  /* On a laptop He gives way a little, so what stands beside Him keeps its room. */
++  --christ: clamp(280px, 344px - (1440px - 100vw) * 0.7, 344px);
++  --apart: clamp(3rem, 4rem - (1440px - 100vw) * 0.2, 4rem);
++ }
 + .line-inner {
 +  max-width: 1440px;
 + }
@@ -2302,10 +2366,10 @@ index 000000000..7af9f5662
 +}
 diff --git a/components/history/succession-man.css b/components/history/succession-man.css
 new file mode 100644
-index 000000000..6cc9d29aa
+index 000000000..1ee555b3e
 --- /dev/null
 +++ b/components/history/succession-man.css
-@@ -0,0 +1,286 @@
+@@ -0,0 +1,289 @@
 +/*
 + * One bishop's page (note 73; components/history/SuccessionMan.tsx), in the line's own frame, type and greys
 + * (succession-line.css). Everything told of him stands on one ladder: the year at the left and what happened beside it, then
@@ -2473,7 +2537,10 @@ index 000000000..6cc9d29aa
 + text-wrap: pretty;
 +}
 +
-+/* On a saint's own page (components/history/SaintInLine.tsx). */
++/* On a saint's own page (components/history/SaintInLine.tsx), as wide as his life is. */
++.saint-in-line {
++ max-width: 40rem;
++}
 +.saint-in-line .man-line {
 + margin-top: 0;
 +}
@@ -2592,6 +2659,19 @@ index 000000000..6cc9d29aa
 +  font-size: 25px;
 + }
 +}
+diff --git a/components/prayers/TodayPersonalRail.tsx b/components/prayers/TodayPersonalRail.tsx
+index 3eb6a9505..2ed82654c 100644
+--- a/components/prayers/TodayPersonalRail.tsx
++++ b/components/prayers/TodayPersonalRail.tsx
+@@ -143,7 +143,7 @@ export function TodayPersonalRail({ className }: { className?: string } = {}) {
+                 eyebrow={t("prayers.today.continueInHistory")}
+                 title={historyEvent.title}
+                 sub={historyEvent.date}
+-                href="/history"
++                href="/history/timeline"
+               />
+             </div>
+           ) : null}
 diff --git a/components/saints/SaintFacts.tsx b/components/saints/SaintFacts.tsx
 index 3d02b030f..a94293f01 100644
 --- a/components/saints/SaintFacts.tsx
@@ -2683,12 +2763,25 @@ index 5b28a1108..29d3909ad 100644
    ["/heresies", "heresies"],
    ["/heresies/*", "heresy"],
  
+diff --git a/lib/history/__tests__/timelineLink.test.ts b/lib/history/__tests__/timelineLink.test.ts
+index 64e8a4a71..c8febdf28 100644
+--- a/lib/history/__tests__/timelineLink.test.ts
++++ b/lib/history/__tests__/timelineLink.test.ts
+@@ -14,7 +14,7 @@ const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "ut
+ describe("the link to the timeline under a page's events", () => {
+   it("is 44px tall, its words in the middle", () => {
+     const src = read("components/history/ViewInHistory.tsx");
+-    const cls = /<Link\s+href="\/history"\s+className="([^"]*)"/.exec(src)?.[1] ?? "";
++    const cls = /<Link\s+href="\/history\/timeline"\s+className="([^"]*)"/.exec(src)?.[1] ?? "";
+     expect(cls.split(/\s+/)).toEqual(expect.arrayContaining(["inline-flex", "min-h-11", "items-center"]));
+     expect(cls).not.toMatch(/\binline-block\b/);
+   });
 diff --git a/lib/history/churches.ts b/lib/history/churches.ts
 new file mode 100644
-index 000000000..9437b19e6
+index 000000000..e3da8323c
 --- /dev/null
 +++ b/lib/history/churches.ts
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,78 @@
 +// The Churches of "From Christ to today" (note 76). His word, 2026-12-27: "we're going to do all the canonical ones ... Just
 +// do the major canonical ones, put their lineage", and of these twelve: "Use these twelve".
 +//
@@ -2717,6 +2810,11 @@ index 000000000..9437b19e6
 +  saint: string;
 +  /** When, for the Churches that came after the Apostles' own. */
 +  year?: string;
++  /**
++   * That saint was not its bishop: a teacher, a king, a prince. So the saint stands before its first bishop, with the year and
++   * with what History tells of it, where it has the event; `says` it in words that do not name the saint a second time.
++   */
++  begins?: { event?: string; says?: string };
 +  /** The Church its line goes back through (docs/plans/v2.0/patriarchs-lineages.md, "Back to"): a door to that line stands before its own. */
 +  from?: ChurchId;
 +  /** Its first bishop today. */
@@ -2744,9 +2842,9 @@ index 000000000..9437b19e6
 +  // Acts 17:34; Eusebius III.4: "the first bishop of the church at Athens".
 +  { id: "greece", name: "Greece", saint: "St. Dionysius", today: "Ieronymos II" },
 +  // Socrates, Church History I.20: "In what Manner the Iberians were converted to Christianity".
-+  { id: "georgia", name: "Georgia", saint: "St. Nino", year: "4th century", today: "Shio III" },
-+  { id: "bulgaria", name: "Bulgaria", saint: "St. Boris", year: "870", from: "constantinople", today: "Daniel" },
-+  { id: "russia", name: "Russia", saint: "St. Vladimir", year: "988", from: "constantinople", today: "Kirill" },
++  { id: "georgia", name: "Georgia", saint: "St. Nino", year: "4th century", begins: { event: "conversion-of-georgia", says: "The Conversion of Georgia" }, today: "Shio III" },
++  { id: "bulgaria", name: "Bulgaria", saint: "St. Boris", year: "870", begins: {}, from: "constantinople", today: "Daniel" },
++  { id: "russia", name: "Russia", saint: "St. Vladimir", year: "988", begins: { event: "conversion-of-kievan-rus" }, from: "constantinople", today: "Kirill" },
 +  { id: "serbia", name: "Serbia", saint: "St. Sava", year: "1219", from: "constantinople", today: "Porfirije" },
 +  // No icon of St. Hyacinth with known rights was found, so a church of Curtea de Argeș, his see, stands for its line.
 +  {
@@ -2818,15 +2916,15 @@ index 000000000..cd6ead1a1
 +export const frontName = (e: HistoryEventMeta) => e.title.replace(` of ${e.yearStart}`, "");
 diff --git a/lib/history/lines.ts b/lib/history/lines.ts
 new file mode 100644
-index 000000000..a68210035
+index 000000000..285c6a085
 --- /dev/null
 +++ b/lib/history/lines.ts
-@@ -0,0 +1,78 @@
+@@ -0,0 +1,90 @@
 +// Every Church's line, in one shape (note 76). Constantinople's list is read in succession.ts, which sets its rows in order and
 +// makes one man of his several terms. Every other Church's list is gathered with that done: one row for each man, newest
 +// first, and in order (docs/plans/theology/lines/README.md, "The shape"). A Church's line opens on the day its file is here.
 +
-+import { CHURCHES, type ChurchId, type PhotoCredit } from "./churches";
++import { CHURCHES, type Church, type ChurchId, type PhotoCredit } from "./churches";
 +import { eraForYear, HISTORY_ERAS } from "./events";
 +import { feastOf, idOf, servedInEnglish, succession, SUCCESSION_SOURCE, SUCCESSION_SOURCE_LABEL, yearsOf, type Bishop, type SuccessionRow } from "./succession";
 +
@@ -2834,19 +2932,24 @@ index 000000000..a68210035
 +/** The page a saint has in the app stands on his row, and so does a stretch of years the list gives for several men together. */
 +export type LineRow = SuccessionRow & { page?: string; within?: string };
 +
-+/** A term one end of which the list does not know ("?-c. 107", "c. 142-?"), in plain words. */
-+const termOf = (served: string) => servedInEnglish(served.replace(/^\?-/, "until ").replace(/^(.+)-\?$/, "from $1"));
++const the = (year: string) => (year.endsWith("s") ? `the ${year}` : year);
++/** A term as the gathered lists write it, in plain words: "?-c. 107", "c. 142-?" and "460s-?" too, where one end is not known. */
++const termOf = (served: string) =>
++  servedInEnglish(served.replace(/^\?-(.+)$/, (_, end) => `until ${the(end)}`).replace(/^(.+)-\?$/, (_, from) => `from ${the(from)}`).replace(/(\ds?)-(?=\w)/g, "$1–"));
 +
 +/** A line whose rows stand in order, one for each man. */
 +export function lineFrom(see: ChurchId, rows: readonly LineRow[]): Bishop[] {
++  const began = CHURCHES.find((c) => c.id === see)?.begins;
 +  let year = 0;
++  // Two men of one name, to whom the list gives no number, each keep a page of their own: his first year stands in its address.
++  const twice = new Set(rows.map((r) => idOf(r.name)).filter((id, i, all) => all.indexOf(id) !== i));
 +  const line = [...rows].reverse().map((r, i): Bishop => {
 +    const today = /^\d+-$/.test(r.served.trim());
 +    // A man without years keeps the year of the one before him, for his age of the Church alone: no year is shown for him.
 +    year = yearsOf(r.served || (r.within ?? ""))?.[0] ?? year;
 +    return {
 +      see,
-+      id: idOf(r.name),
++      id: twice.has(idOf(r.name)) ? `${idOf(r.name)}-${year}` : idOf(r.name),
 +      name: r.name,
 +      saint: r.saint,
 +      ...(today ? {} : feastOf(r.feast) ? { feast: feastOf(r.feast) } : {}),
@@ -2857,7 +2960,8 @@ index 000000000..a68210035
 +      ...(r.page ? { page: r.page } : {}),
 +      traditional: false,
 +      today,
-+      first: i === 0,
++      // The saint his Church began with, whose picture and place are the first; not where it began with one who was no bishop.
++      first: i === 0 && !began,
 +    };
 +  });
 +  return line.reverse();
@@ -2868,7 +2972,7 @@ index 000000000..a68210035
 +  constantinople: {
 +    line: () => succession(),
 +    sources: [{ label: SUCCESSION_SOURCE_LABEL, url: SUCCESSION_SOURCE.url }],
-+    // Gračanica, Staro Nagoričane and St. Nikita by Branko Jovanović; Dečani's photographer is not named there.
++    // Gračanica, Staro Nagoričane and St. Nikita by Branko Jovanović; who took Dečani's and St. Methodius's is not named there.
 +    pictures: {
 +      says: "Frescoes: photographs by Branko Jovanović and the BLAGO Fund, shown in part.",
 +      licence: "CC BY 4.0",
@@ -2884,6 +2988,12 @@ index 000000000..a68210035
 +export const sourcesOf = (see: ChurchId): readonly Source[] => LINES[see]?.sources ?? [];
 +/** Whose photographs stand on a Church's line: its saints', and its founder's place where that is one. */
 +export const picturesOf = (see: ChurchId): PhotoCredit[] => [LINES[see]?.pictures, CHURCHES.find((c) => c.id === see)?.credit].filter((c) => c !== undefined);
++
++/** The bishop a Church's line begins with, as its lead names him. */
++export function firstOf(c: Church): string {
++  const first = lineOf(c.id).at(-1);
++  return !first || first.first ? c.saint : `${first.saint ? "St. " : ""}${first.name}`;
++}
 +
 +/** The one before a man in his line and the one after him. */
 +export function nearHim(b: Bishop): { before?: Bishop; after?: Bishop } {
@@ -3079,10 +3189,10 @@ index b3a7767fb..08ef0afcb 100644
        ...(title ? { title } : {}),
 diff --git a/lib/history/successionWall.ts b/lib/history/successionWall.ts
 new file mode 100644
-index 000000000..0c0f56fa7
+index 000000000..3c5da3493
 --- /dev/null
 +++ b/lib/history/successionWall.ts
-@@ -0,0 +1,130 @@
+@@ -0,0 +1,127 @@
 +// One Church's line of bishops, oldest first, set for the page (note 72): each saint with his icon stands in a
 +// place of his own, and what stands between two icons is set in columns of names, a place each. On a computer the places
 +// are the cells of one wall, read across; on a phone they follow one another down the page. Nothing divides the line: no
@@ -3108,26 +3218,23 @@ index 000000000..0c0f56fa7
 +/** Does a stretch of years the list gives for several men together begin at this one, or go on at the head of a column? */
 +export const stretchBegins = (men: readonly Bishop[], i: number) => Boolean(men[i].within) && men[i].within !== men[i - 1]?.within;
 +
-+/** The first year of his first term: "1671"; or what the list knows of it: "until c. 190". */
-+export const cameIn = (b: Bishop): string => {
-+  const term = b.served[0] ?? "";
-+  return term.startsWith("until") ? term : (/\d{2,4}/.exec(term)?.[0] ?? "");
-+};
++/** Where a term begins, as the list knows it: "1671", "c. 1175", "after 1506", "1380s"; empty where it knows the end alone. */
++const beginOf = (term: string) => (term.startsWith("until ") ? "" : term.replace(/^(?:from (?:the )?|spring )| \(.*\)$/g, "").split("–")[0]);
++/** The year he came in, for the wall; or all the list has of him: "until c. 190". */
++export const cameIn = (b: Bishop): string => (b.served[0] ? beginOf(b.served[0]) || b.served[0] : "");
 +/** His first term, or the stretch the list gives him with others. */
 +const termFor = (b: Bishop) => b.served[0] ?? b.within ?? "";
-+const endOf = (term: string): string => {
-+  const m = /(\d{2,4})(?:–(\d{2,4}))?/.exec(term);
-+  return m ? (m[2] ?? m[1]) : "";
-+};
++/** Where a term ends, or where it begins if the list knows no more. */
++const endOf = (term: string) => term.replace(/^(?:from|until) (?:the )?| \(.*\)$/g, "").split("–").at(-1) ?? "";
 +
-+/** When these men came, each at his first term: "69–230", or one man's own years as the list gives them. */
++/** When these men came, each at his first term: "69–230", or one man's own years as the list gives them. Decades stay whole here. */
 +export function spanOf(men: readonly Bishop[]): string {
 +  if (men.length === 1) return men[0].served.join(", ");
-+  const terms = men.map(termFor).filter(Boolean);
++  const terms = men.map((b) => termFor(b).replace(/\b(?:early|late) /g, "")).filter(Boolean);
 +  if (!terms.length) return "";
-+  const from = /\d{2,4}/.exec(terms[0])?.[0] ?? "";
++  const from = beginOf(terms[0]);
 +  const to = endOf(terms[terms.length - 1]);
-+  return from === to ? from : `${from}–${to}`;
++  return from === to ? from : from ? `${from}–${to}` : `until ${to}`;
 +}
 +
 +/** The whole line in its places, from the second bishop to the one before today's. */
@@ -3242,6 +3349,24 @@ index 36aff00c7..440cef500 100644
    "study.florilegium.addTo": "Add to a florilegium",
    "study.florilegium.backToYours": "Back to your gatherings",
    "study.florilegium.beginNew": "Begin a new gathering",
+diff --git a/lib/library/newMarks.ts b/lib/library/newMarks.ts
+index acd33ba66..2596f02ee 100644
+--- a/lib/library/newMarks.ts
++++ b/lib/library/newMarks.ts
+@@ -44,11 +44,12 @@ const THINGS: ReadonlySet<string> = new Set(Object.values(SECTIONS).flat());
+ /** What this build knows, for the record's tidying. */
+ const KNOWN: Readonly<Record<string, readonly string[]>> = { [NEW_RELEASE]: [...THINGS].map(nameOf) };
+ 
+-/** The pages a number leads to: the section's own, and each of Theology's four ways. */
++/** The pages a number leads to: the section's own, each of Theology's four ways, and History's timeline. */
+ const DOORS: Readonly<Record<string, { section: LibrarySection; under?: string }>> = {
+   "/saints": { section: "saints" },
+   "/reading": { section: "reading" },
+   "/history": { section: "history" },
++  "/history/timeline": { section: "history", under: "/history/" },
+   "/councils": { section: "councils" },
+   "/theology": { section: "theology" },
+   "/theology/doctrine": { section: "theology", under: "/theology/" },
 diff --git a/lib/nav/backBar.ts b/lib/nav/backBar.ts
 index 51989b1c3..afcc6a256 100644
 --- a/lib/nav/backBar.ts
@@ -3257,3 +3382,111 @@ index 51989b1c3..afcc6a256 100644
    // The calendar (1.7.1): a phone page with its own bar, whose way back
    // leads to Discover, where its tile is.
    /^\/calendar$/,
+diff --git a/lib/release/__tests__/live.test.ts b/lib/release/__tests__/live.test.ts
+index edf68fae8..2522ca21f 100644
+--- a/lib/release/__tests__/live.test.ts
++++ b/lib/release/__tests__/live.test.ts
+@@ -102,7 +102,8 @@ describe("what live asks, read from the branch", () => {
+   it("asks for the redirects next.config.ts sets, the prayer rope's among them", async () => {
+     const rules = (await nextConfig.redirects?.()) ?? [];
+     const plain = rules
+-      .filter((r) => /^\/[\w\-./]*$/.test(r.source))
++      // Not one that holds for some links to a page alone (`has`): the page itself answers, and that is what live asks.
++      .filter((r) => /^\/[\w\-./]*$/.test(r.source) && !("has" in r))
+       .map((r) => ({ from: r.source, to: r.destination, permanent: "permanent" in r ? r.permanent : false }));
+     expect(plan.redirects).toEqual(plain);
+     // 2.1: the rope is back at a new address, and its old one goes there (his yes of 2026-12-19).
+diff --git a/lib/whatsNew/tour.ts b/lib/whatsNew/tour.ts
+index 5b8f0cfe9..2e8329c0f 100644
+--- a/lib/whatsNew/tour.ts
++++ b/lib/whatsNew/tour.ts
+@@ -217,7 +217,7 @@ const TOUR_1_9: Tour = {
+     { id: "creed", route: "/theology", target: "creed", title: "creed.title", body: "tour.story.creed" },
+     {
+       id: "history",
+-      route: "/history",
++      route: "/history/timeline",
+       target: "history-pictures",
+       title: "tour.step.history.title",
+       body: "tour.story.history",
+diff --git a/next.config.ts b/next.config.ts
+index 4c9128f28..a849e5dff 100644
+--- a/next.config.ts
++++ b/next.config.ts
+@@ -247,6 +247,15 @@ const nextConfig: NextConfig = isNative
+           // 2.1 (his note 5 of 2026-12-23): About tells a reader, in every language, to write through /contact, and the
+           // address answered 404. The form's own is /support/contact.
+           { source: "/contact", destination: "/support/contact", permanent: true },
++          // Note 71: History has a front of its own, and the timeline stands at /history/timeline. A link to a part of it
++          // (an age, a kind, a century, a search, an event: lib/history/state.ts) opens there, with what it asked for. Not permanent:
++          // /history stays a page.
++          ...["era", "cat", "cert", "c", "q", "e"].map((key) => ({
++            source: "/history",
++            has: [{ type: "query" as const, key }],
++            destination: "/history/timeline",
++            permanent: false,
++          })),
+         ];
+       },
+       async headers() {
+diff --git a/tests/smoke/history.spec.ts b/tests/smoke/history.spec.ts
+index 5dd85a66f..1675bd958 100644
+--- a/tests/smoke/history.spec.ts
++++ b/tests/smoke/history.spec.ts
+@@ -14,7 +14,7 @@ import { expectNoA11yViolations } from "./_axe";
+ async function openRow(page: Page, slug: string, opened: () => Promise<void>) {
+   const row = page.locator(`#event-${slug} a[href='/history/${slug}']`);
+   await expect(async () => {
+-    if (!new URL(page.url()).pathname.startsWith("/history/")) {
++    if (/^\/history\/timeline\/?$/.test(new URL(page.url()).pathname)) {
+       await row.click();
+     } else {
+       await page.goBack();
+@@ -24,8 +24,8 @@ async function openRow(page: Page, slug: string, opened: () => Promise<void>) {
+ }
+ 
+ test("the timeline: its eras pinned, its events on one line", async ({ page }) => {
+-  await page.goto("/history");
+-  await expect(page.locator("h1")).toContainText(/story of the Church/i);
++  await page.goto("/history/timeline");
++  await expect(page.locator("h1")).toContainText(/events across/i);
+   await expect(page.locator("#era-apostolic")).toBeVisible();
+   await expect(page.locator("#event-pentecost")).toBeVisible();
+   // Each event wears the drawn mark, never a coloured dot.
+@@ -39,7 +39,7 @@ test("the timeline: its eras pinned, its events on one line", async ({ page }) =
+ 
+ test("a row chooses the event for the rail on a computer, and the rail opens it", async ({ page }) => {
+   await page.setViewportSize({ width: 1366, height: 900 });
+-  await page.goto("/history");
++  await page.goto("/history/timeline");
+   const rail = page.locator("aside a[href='/history/first-council-of-nicaea']");
+   await openRow(page, "first-council-of-nicaea", async () => {
+     await expect(rail).toBeVisible({ timeout: 1_000 });
+@@ -51,7 +51,7 @@ test("a row chooses the event for the rail on a computer, and the rail opens it"
+ 
+ test("a row opens its peek sheet on a phone, and the sheet opens the account", async ({ page }) => {
+   await page.setViewportSize({ width: 390, height: 844 });
+-  await page.goto("/history");
++  await page.goto("/history/timeline");
+   const sheet = page.locator("[data-event-peek='fall-of-constantinople']");
+   await openRow(page, "fall-of-constantinople", async () => {
+     await expect(sheet).toBeVisible({ timeout: 1_000 });
+@@ -60,7 +60,7 @@ test("a row opens its peek sheet on a phone, and the sheet opens the account", a
+   await expect(page).toHaveURL(/fall-of-constantinople/);
+   // Back is the timeline again, with the row there.
+   await page.goBack();
+-  await expect(page).toHaveURL(/\/history(\?|$|\/$)/);
++  await expect(page).toHaveURL(/\/history\/timeline(\?|$|\/$)/);
+   await expect(page.locator("#event-fall-of-constantinople")).toBeVisible();
+ });
+ 
+@@ -78,7 +78,9 @@ test("an event's page: four parts, how sure we are, its sources, and JSON-LD", a
+ });
+ 
+ test("filters narrow the timeline and are URL-backed", async ({ page }) => {
++  // An old link, from when the timeline stood at /history itself, is sent on with what it chose (next.config.ts).
+   await page.goto("/history?cat=councils");
++  await expect(page).toHaveURL(/\/history\/timeline\?cat=councils/);
+   // Only council-category events remain; a non-council event is absent.
+   await expect(page.locator("#event-first-council-of-nicaea")).toBeVisible();
+   await expect(page.locator("#event-alaska-mission")).toHaveCount(0);
