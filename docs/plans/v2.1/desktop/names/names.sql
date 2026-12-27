@@ -3,13 +3,25 @@
 -- The website says the handle as it is on the day (lib/profile/readerName.ts), so no row keeps one: beside their words
 -- stands "Reader", which the website turns into the handle as it reads it, and "Reader" is seen only where there is none.
 --
--- Four things, in this order: a new account starts with the name given at sign-up or with none; a name no reader
--- chose is emptied; the same name kept beside their words becomes "Reader"; and a name holds sixty letters, which the
--- page alone asked for until now. A name a reader chose is never touched, whatever it is.
+-- Four things: a new account starts with the name given at sign-up or with none; a name no reader chose is emptied;
+-- the same name kept beside their words becomes "Reader"; and a name holds sixty letters, which the page alone asked
+-- for until now. A name a reader chose is never touched, whatever it is.
 --
 -- It goes with the code of names.patch and after it: the code reads both the old rows and the new ones.
 -- It can run twice: a second time it finds nothing to do. Run it whole, as one piece.
 -- look.sql, beside it, only reads, and says how many rows each step will touch.
+
+-- Sixty letters, for what is written from now on. It comes first: it wants the table for itself for a moment, and asked
+-- for later it could meet a reader saving their profile. If the table is busy it gives up after two seconds, and
+-- nothing has changed: run the file again.
+set local lock_timeout = '2s';
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'profiles_display_name_length' and conrelid = 'public.profiles'::regclass) then
+    alter table public.profiles add constraint profiles_display_name_length check (display_name is null or char_length(display_name) <= 60) not valid;
+  end if;
+end;
+$$;
 
 -- 1. A new account: the name typed at sign-up, cut to sixty, or none. Nothing is made up for it.
 create or replace function public.handle_new_user()
@@ -83,15 +95,8 @@ update public.community_notifications n set actor_name = 'Reader'
 update public.shop_reviews set display_name = null where order_id is not null and public.names_never_chosen(display_name, user_id);
 update public.shop_store_reviews set display_name = null where order_id is not null and public.names_never_chosen(display_name, user_id);
 
--- 4. Sixty letters. First for what is written from now on, so that no old row stops it; then the few letters over in
--- an old row are cut (its reader's account keeps the name whole), or that row could never be changed again; then for all.
-do $$
-begin
-  if not exists (select 1 from pg_constraint where conname = 'profiles_display_name_length' and conrelid = 'public.profiles'::regclass) then
-    alter table public.profiles add constraint profiles_display_name_length check (display_name is null or char_length(display_name) <= 60) not valid;
-  end if;
-end;
-$$;
+-- 4. The few letters over sixty in an old row are cut (its reader's account keeps the name whole), or that row could
+-- never be changed again; then the sixty hold for all.
 update public.profiles set display_name = btrim(left(display_name, 60)) where char_length(display_name) > 60;
 alter table public.profiles validate constraint profiles_display_name_length;
 
