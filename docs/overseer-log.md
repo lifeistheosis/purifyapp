@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 20:31 · Overseer · **Build 120 is with him**, the first Android app with everything in it, before the checks, as he asked. Opened here first: whole, 2.1, number 120, the same signature, and thirteen of its screens stand right (`docs/plans/v2.1/build-120.md`). 94.8 MB, 2.8 more than 119, most of it the new look's pictures
+- 20:31 · Updates · The gate's first run is being read: one faint line on Today in Light, a few old lines of the walk itself, and one true find, a reading tapped on the new Today opens about half as fast as on the old one. The cause is looked for; it goes into 121
+- 20:19 · Overseer · The apps promise a free account what only Plus carries, in four places, the welcome's own words the worst of them ("A free account keeps your bookmarks, highlights"). Each gets a true sentence that stands in all 21 languages, in the store build (121) and on the website with its next push
+- 20:18 · Updates · The new bottom bar is laid and stands right (`14c55a0d4`), with the whole suite, types and lint. The iPhone's packing is proved: every file the same in our own Swift and in Apple's simulator, 95 MB on the phone where it was about 250. Android's build 120 is being made (run 52165708039), not published, so 119 stays on the download page
 - 19:48 · Overseer · **The 2.1 trailer begins.** Posts' chat is open (session_01VuYTwa8hbGBS4Ppc9LqYqY) with a brief of one page, `docs/plans/promo-edits/edit-9/PLAN.md`: one version, stills first
 - 19:46 · Overseer · The order is turned round at his word: the APK reaches him first (number 120, kept as the run's own file, so 119 stays on the download page), the gate and the fresh checker come after. The store's Android build is 121 then
 - 19:45 · Ven · "and new apk? and the trailer edit?", and at once: "send the new apk once it's done and then do thd checks after"

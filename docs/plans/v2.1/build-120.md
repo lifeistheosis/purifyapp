@@ -1,28 +1,42 @@
-# Build 120: 2.1 for Android, for his phone before the checks
+# Build 120: 2.1 for Android with everything, for Edgar's phone
 
-Cut on December 27, 2026, by Edgar's "send the new apk once it's done and then do thd checks after" (typed in the
-Overseer's chat, 19:45 UTC). It is for his phone alone. The store's file is 121, after the gate's yes.
+Made on December 27, 2026, at his word of 19:45 UTC: "send the new apk once it's done and then do thd checks after". So
+this one build reached him before the gate. **It is not the store's:** that is 121, after the gate and a fresh checker
+(`with-everything.md`). Until then build 119 stays on the download page as the safety net.
 
 ## What it is
 
 **2.1, build 120**, Android. GitHub Actions "Android build" run 52165708039 (run 120), local-first, the main web, publish
-**off**, from this branch at `14c55a0d41e50278435ce09c6efab94efcee3a95`. Started 20:17 UTC, done 20:28 UTC. Build 119
-stays on the android-release download. The file is the run's artifact `app-release-apk`, kept three days.
+off, from this branch at `14c55a0d41e50278435ce09c6efab94efcee3a95`. Started 20:17:55 UTC, done 20:29. The file is the
+run's own artifact for three days. Sent to him in the Overseer's chat at 20:31 UTC.
 
-What it has that 119 has not: the new look of Today, Discover and the Bible, the bottom bar from edge to edge (note 65),
-the rest of `with-everything.md`'s list, the shop's foot buttons clear of the bar's line, the iPad's one cart, the Saved
-page's true sentence, and the keep rule for Google's point 2.
+Beside what 119 has: the look the website has since December 27 (Today, Discover, the Bible's front page, Theology, Job,
+the profile), the new bottom bar (note 65), the shop's buttons above it, the true sentence on Saved, and the keep rule for
+Google's edge-to-edge card.
 
 ## Read before he was told
 
-The APK is whole and signed with Purify's own key: net.purifyapp.purify, **version 2.1, build 120**, 94.8 MB. It talks to
-the main web and its database alone, with the public key. In its files: the bar's new height, the shop's rule, the Saved
-page's new line and not the old one, the evening and morning pictures, 2.1's banner. `androidx.activity.EdgeToEdge` keeps
-its name in the code, which is what Google asked to see.
+- The file is whole: net.purifyapp.purify, versionCode 120, versionName 2.1, signed as 119 is, so it goes over 119 and 118.
+- `androidx.activity.EdgeToEdge` keeps its name in the code, which is what Google's card asked to see.
+- **94.8 MB, where 119 is 92.0.** The new look's pictures are 1.8 MB of it (three feasts' icons for Today, an icon for
+  Prayers, sixteen saints' icons in a finer cut), the pages' own texts 0.8 MB.
+- Its own pages, opened as a phone opens them at 390 by 844 with no network: Today, Discover, the Bible, John 1, Prayers,
+  Saints, Calendar, Saved, Community, Theology, Shop, Settings, and the very first opening. Each stands right, with the new
+  bar at the foot.
 
-**Not done on this file:** nobody has started it, on a phone or here, and the gate has not walked its tree. The walks of
-the look before the bar are read in the state page (`with-everything/README.md`).
+**Not done on this file:** nobody has started it on a phone, nobody has signed in on it, and the gate has not walked it.
 
-## For him
+## Known in it, and mended in 121
 
-Install `app-release.apk` over 119: the same signature, nothing is lost. What he finds goes into 121.
+- The welcome, You and the page to sign up say that a free account keeps bookmarks and highlights on every device. Plus
+  alone does. 121 says so.
+- A reading tapped on the new Today opens its chapter about half as fast as on the old one, and every page is a little
+  slower: two classes of the bell's panel had the whole page worked out again at each small change. Mended
+  (`with-everything/README.md`, "What the gate's first run found").
+- One faint line on Today in the Light palette.
+- The note's line about Discover's pictures waits for his typed yes.
+
+## His steps
+
+It installs over 119 or 118. If Purify on the phone came from Google Play, that copy is uninstalled first, and what was
+kept on the phone alone, without an account, goes with it. What he says of it goes into 121.
