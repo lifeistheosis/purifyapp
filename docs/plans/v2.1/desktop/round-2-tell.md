@@ -38,4 +38,4 @@ The checker's twelve pictures (`round-2-look/`), on one sheet. Beside them, wher
 
 ## After it is live
 
-The steps are in the Overseer's card. With this round also: the clergy item (`docs/plans/saints/clergy-item.md`) goes into `docs/editorial-standards.md` under the next free number; whoever paid and went without is counted and put right by `pro-beside-plus/give-back.sql`, at a typed yes of its own; the few ropes by `page-true/ropes.sql`, a day or more later.
+The steps are in the Overseer's card. With this round also: the clergy item (`docs/plans/saints/clergy-item.md`) goes into `docs/editorial-standards.md` under the next free number; whoever paid and went without is counted and put right by `pro-beside-plus/give-back.sql`, at a typed yes of its own (its checker's yes: December 27, 14:06 UTC, `check.md`); the few ropes by `page-true/ropes.sql`, a day or more later.
