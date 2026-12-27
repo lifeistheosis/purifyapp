@@ -20,6 +20,29 @@ From 1024 px wide and 600 px tall the steps have a design of their own (his yes,
 - **The browser's own Back** leaves the page, as it does from the welcome today; Forward, or coming back later, opens the very step they left, with what they had answered. So does a reload.
 - **In the apps** an iPad held sideways has this way too, since it is as wide.
 
+## The week on the website's Today (`today-week.patch`, after `first-steps.patch`)
+
+**State: built and walked. Not seen by Edgar yet: `today-week.jpg` is shown to him first.**
+
+The last step names seven days, and the website never named one again: the apps' Today has a card for the day and one that offers to keep one's place, the website's had neither. Now both stand at the head of the website's Today, one at a time.
+
+| When | What stands there |
+|---|---|
+| Today's step waits | The day by name, with "Begin" |
+| Its day is kept, no account | What an account keeps, with "Sign in". An answer or the x ends it for good |
+| Its day is kept, with an account | The reminders, one tap; only where the browser can hold them |
+| Its day is kept, nothing left to offer | "2 of 7", and tomorrow's step by name |
+
+- **On a phone** it is the apps' own card, over the date. **On a computer** it is one band across the page's grid over the hour's prayer, as wide as it. The page keeps one white button, the prayer's.
+- **For the week it is about, and no longer**: it goes on for someone who comes every few days, is let go after more than a week away, and is gone the day after the seventh. Whoever answered the questions long ago never meets it (`lib/onboarding/todayAsk.ts`).
+- **One asks at a time.** It is the last in the turns of the windows (`lib/ui/windowTurns.ts`): a window that is up or due comes first, and while the card stands none comes over it, the website's word about the app included. Within a minute of a window that was put away nothing asks; a day that is kept is said meanwhile. The evening's streak card asks before the offers, and waits for a new reader's day, as in the apps.
+- "Back to Today" at the end of a day, and the way back from signing in, lead to Today. They led to the front page.
+- Nothing changes in the apps, and no words were added.
+
+**Checked, December 27:** the week walked day by day on a computer and a phone, 30 cases each, with the house's design check in English and Arabic (`week.mjs`); the evening, where the streak's card asks alone; the whole unit suite; it lies clean after `first-steps.patch` on the branch and inside round 2.
+
+**Known:** a page opened from outside is drawn before the card is known, so on that first load the card pushes the page down once (shift 0.07 on a computer, 0.13 to 0.16 on a phone). Moving to Today from inside the site, the day's card comes with the page. Whoever has no card sees no shift. Not tried on a real phone.
+
 ## What a new reader meets
 
 | Step | What it is | Why |
@@ -107,6 +130,8 @@ Every count from these steps says version 7, the old welcome's say 6, and they a
 
 ## Every file touched
 
+Those of `today-week.patch` are apart: new `components/onboarding/WeekOnToday.tsx`, `lib/onboarding/todayAsk.ts` with its test, and `lib/onboarding/today.ts`; changed `components/prayers/PrayersTodayClient.tsx`, `components/streak/StreakAtRisk.tsx`, `components/onboarding/RoadCards.tsx`, `components/onboarding/DayFrame.tsx`, `components/marketing/AppNudge.tsx`, `lib/ui/windowTurns.ts` and its test, `lib/onboarding/__tests__/reminderPromise.test.ts` and `app/globals.css`.
+
 **New**
 
 - `components/onboarding/first/ClergyRole.tsx`
@@ -174,6 +199,7 @@ node docs/plans/v2.1/desktop/first-steps/roads.mjs 3412 --only computer      # e
 node docs/plans/v2.1/desktop/first-steps/check.mjs 3412 390x844 1440x900     # checkMock with the pixels, on seven palettes
 node docs/plans/v2.1/desktop/first-steps/keys.mjs 3412 1440x900              # the keyboard, and the browser's Back
 OUT=/tmp/low node docs/plans/v2.1/desktop/first-steps/low.mjs 3412                # low windows and 200%, by a finger
+node docs/plans/v2.1/desktop/first-steps/week.mjs 3412 --check                # the week on Today, with today-week.patch laid on too
 node docs/plans/v2.1/desktop/first-steps/fade.mjs 3412
 node docs/plans/v2.1/desktop/first-steps/whole-way.mjs 3412 whole-way.jpg
 ```
