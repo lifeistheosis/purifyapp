@@ -962,10 +962,10 @@ index b53e4a2a9..feea689c9 100644
                  <p className="mt-2.5 font-sans text-caption text-paper/55">{t("bible.readForDay")}</p>
 diff --git a/components/today/FirstScreen.tsx b/components/today/FirstScreen.tsx
 new file mode 100644
-index 000000000..4d1fd4833
+index 000000000..352b560ef
 --- /dev/null
 +++ b/components/today/FirstScreen.tsx
-@@ -0,0 +1,288 @@
+@@ -0,0 +1,291 @@
 +"use client";
 +
 +// Today's first screen, "The hour" (2.1, his pick of 2026-12-27; the drawing: docs/plans/v2.1/suggestions/notes/21-looks/):
@@ -981,6 +981,7 @@ index 000000000..4d1fd4833
 +import Link from "next/link";
 +import { useMemo, useRef, type ReactNode, type RefObject } from "react";
 +
++import { Reference } from "@/components/bible/Reference";
 +import { useTranslate } from "@/components/i18n/MessagesProvider";
 +import { useBarOverPicture } from "@/components/mobile/barOverPicture";
 +import { SaintFace } from "@/components/today/SaintFace";
@@ -1248,7 +1249,9 @@ index 000000000..4d1fd4833
 +          className="tf-part"
 +        >
 +          <span className="tf-label">{t(KIND[r.kind])}</span>
-+          <span className="tf-white">{referenceIn(r.label, r.book, books)}</span>
++          <span className="tf-white">
++            <Reference>{referenceIn(r.label, r.book, books)}</Reference>
++          </span>
 +        </Link>
 +      ))}
 +    </div>
@@ -1891,10 +1894,10 @@ index b9e21a755..a165b34b2 100644
            <RememberCard className="mt-6" />
 diff --git a/components/today/first-screen.css b/components/today/first-screen.css
 new file mode 100644
-index 000000000..6b2fa09db
+index 000000000..120c5cdd1
 --- /dev/null
 +++ b/components/today/first-screen.css
-@@ -0,0 +1,402 @@
+@@ -0,0 +1,403 @@
 +/*
 + * Today's first screen, "The hour" (2.1): components/today/FirstScreen.tsx. One great picture from edge to edge, running
 + * under the top bar, the words on the page's own dark beside it (under it, on a phone), and one quiet row below.
@@ -2109,6 +2112,7 @@ index 000000000..6b2fa09db
 +.tf-readings {
 + display: flex;
 + flex-wrap: wrap;
++ align-items: flex-start;
 + gap: 1rem;
 +}
 +.tf-readings > * {
