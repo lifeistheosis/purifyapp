@@ -615,7 +615,7 @@ index 000000000..3606b03a7
 +  );
 +}
 diff --git a/components/history/SuccessionLine.tsx b/components/history/SuccessionLine.tsx
-index 71e3fd5d2..46666b540 100644
+index 71e3fd5d2..8cc69acdb 100644
 --- a/components/history/SuccessionLine.tsx
 +++ b/components/history/SuccessionLine.tsx
 @@ -1,273 +1,403 @@
@@ -728,8 +728,8 @@ index 71e3fd5d2..46666b540 100644
 +  /**
 +   * The line's own cuts, three wide and four tall, so his face is seen here. The first are parts of the very picture his page
 +   * shows, from the original its rights are recorded for (lib/saints/iconRights.ts). The others are old frescoes that
-+   * write his name beside him, from the archive of the BLAGO Fund (CC BY 4.0): seven saints of the line whom the app had no
-+   * icon of, and eight whose picture was too small to stand here sharp. Nothing in a picture is changed.
++   * write his name beside him, from the archive of the BLAGO Fund (CC BY 4.0): seven saints of the line who had no icon of
++   * their own in the app, and eight whose picture was too small to stand here sharp. Nothing in a picture is changed.
 +   */
 +  cut?: Record<string, string>;
 +  /** The saints whose only known picture is a small file, or shows them small in it: they stand smaller here, and nothing is stretched. */
@@ -3554,6 +3554,23 @@ index acd33ba66..2596f02ee 100644
    "/councils": { section: "councils" },
    "/theology": { section: "theology" },
    "/theology/doctrine": { section: "theology", under: "/theology/" },
+diff --git a/lib/marketing/heritagePictures.ts b/lib/marketing/heritagePictures.ts
+index 4950b8039..1570b740e 100644
+--- a/lib/marketing/heritagePictures.ts
++++ b/lib/marketing/heritagePictures.ts
+@@ -61,6 +61,12 @@ export const HERITAGE_PICTURES: readonly HeritagePicture[] = [
+   { named: "St Stephen the New", place: HOSIOS_LOUKAS, files: ["saints/icons/stephen-the-new.jpg"] },
+   { named: "St Nikon the Metanoeite", place: HOSIOS_LOUKAS, files: ["saints/icons/nikon-metanoeite.v2.jpg"] },
+   { named: "the reading room's cover for Joshua (a fresco there)", place: HOSIOS_LOUKAS, files: ["covers/joshua.v1.jpg"] },
++  {
++    named: "St Barnabas, for the Church of Cyprus",
++    place: HOSIOS_LOUKAS,
++    files: ["history/churches/cyprus.v1.avif", "history/churches/cyprus.v1.webp", "history/churches/cyprus-s.v1.avif", "history/churches/cyprus-s.v1.webp"],
++    why: "Not in the note, which is older. It came in with the page over the twelve Churches' lines (lib/history/churches.ts), a part of an 11th-century wall painting there, under a file name of its own.",
++  },
+   { named: "St Theodore the Studite", place: NEA_MONI, files: ["saints/icons/theodore-the-studite.v2.jpg"] },
+   { named: "St Maximus the Confessor", place: NEA_MONI, files: ["saints/icons/maximus-the-confessor.v2.jpg", "covers/authors/maximus-the-confessor.v1.jpg"] },
+   { named: "St Ephraim the Syrian", place: NEA_MONI, files: ["saints/icons/ephraim-the-syrian.v2.jpg", "covers/authors/ephraim-the-syrian.v1.jpg"] },
 diff --git a/lib/nav/backBar.ts b/lib/nav/backBar.ts
 index 51989b1c3..afcc6a256 100644
 --- a/lib/nav/backBar.ts

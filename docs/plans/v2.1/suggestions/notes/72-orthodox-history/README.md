@@ -200,7 +200,10 @@ Theology asks a priest who stands in a line and who is a saint (`docs/plans/theo
 
 - **On a phone one Church's page is longer:** 23.9 screens, where the first drawing had 14.4 and today's page has 18.2. It is the price of a place for every man, and the last hundred, among whom no saint has an icon, are six screens of it. It opens faster than the first drawing: three pictures at once, where that had six.
 - **One city's line alone would offend.** The Russian Church has not been in communion with this Patriarch since 2018. The page over twelve Churches is the answer, so it should not go live with Constantinople alone for long. All eleven other lists are gathered. A priest's answers come first.
-- **Greek art may stand in the app, never in an advert or a post** (`lib/marketing/heritagePictures.ts`). That is St. Barnabas here, a fresco of Hosios Loukas. A picture of this page made for a post leaves him out.
+- **Greek and Italian art may stand in the app, never in an advert or a post** (`lib/marketing/heritagePictures.ts`). A picture of these pages made for a post leaves these out:
+   - among the twelve, St. Barnabas (Hosios Loukas). His file has a name of its own, which the list could not know, so his row is in the patch;
+   - on History's front, the First Council (Heraklion);
+   - on Constantinople's line, St. John Chrysostom (Hosios Loukas), St. Eutychius (Hilandar, Mount Athos) and Nifon II (Greece, the place not recorded).
 - **On a phone Christ stands first on both pages,** so whoever goes from the twelve to one line meets Him twice, at the same size. It is the price of each line being whole by itself.
 
 ## The twelve pictures
@@ -244,14 +247,14 @@ An icon stands 124 points wide on a phone's line and 168 on a computer's, so a g
 | Kallistos I | 14th century | 480 | Sharp |
 | Nifon II | 19th century | 600 | Sharp |
 | Eutychius, Euthymios, Ignatius I | 16th or 17th century, and twice the Skylitzes | 315, 322, 330 | Very nearly. They stay |
-| Gregory the Theologian, Proclus, Anatolios, Germanos I, Tarasios, Nikiforos I | Their pictures were too small | 760 to 1440 now | **Sharp, from another source:** old frescoes, below |
+| Metrophanes I, Gregory the Theologian, Proclus, Anatolios, Germanos I, Tarasios, Nikiforos I | Their pictures were too small | 430 to 1440 now | **Sharp, from another source:** old frescoes, below |
 | Methodius I | His picture was too small | 291 now | Nearly, from a fresco that names him |
 | Onesimos | Menologion of Basil II | 172 at his face | **By his name alone.** That page shows him beaten to death, small. Cut to his halo and face, what is seen is flaked paint over his hair and mouth. No fresco in the archive names him, and of the seventeen files Commons keeps under his name none will do |
 | Alexandros | The picture he shares with John IV and Paul IV, used with permission | 206 | **Stands smaller** |
 | John IV the Faster | A fresco of Dečani | 260 | **Stands smaller** |
 | Nicholas I Mysticos, Stephanos I, Polyeuktos | The Skylitzes | 216, 250, 250 | **Stand smaller.** The whole manuscript is said to be free online (Madrid, Biblioteca Nacional, Vitr. 26-2). How large its pictures are I could not confirm |
 
-**Seven more saints have an icon here,** whom the app had none of: Metrophanes, Nectarius, Arsacius, Atticus, Maximian, Flavian and Gennadios. With St. Onesimos by his name alone, that makes 30 of 62.
+**Seven more saints have an icon of their own here:** Arsacius, Atticus, Maximian, Flavian and Gennadios, of whom the app has none; Nectarius, whose page shows the Council of 381; and John IV, who stood beside St. Alexander's. With St. Onesimos by his name alone, that makes 30 of 62.
 
 ### The frescoes
 
@@ -293,7 +296,7 @@ All of it on the new look, on December 27, on the finished website build, unless
 - **The app's browser tests of History** (`tests/smoke/history.spec.ts`): 5 of 5, at the timeline's own address. They are in the patch.
 - **Old links:** the six kinds of old link to the timeline open it with what they chose. The red number of a new event was tried in the first drawing, and nothing of it has changed.
 - **Typecheck and lint:** no errors. **The website builds.**
-- **Unit tests:** the whole suite, 18,830 pass, 10 are skipped, and 7 fail: the ones that must follow the change, named in "For the build", 2.
+- **Unit tests:** the whole suite, 18,830 pass, 10 are skipped, and 7 fail: the ones that must follow the change, named in "For the build", 2. After that run St. Barnabas's row came in: the tests of that list and of the letters pass, with the types and the lint.
 - **The apps' export builds every page, and then stops at its own size guard:** 85.7 MB packed, over the 85.0 ceiling, as the first drawing did. See "For the build", 1.
 - **Not checked:** on a real phone, in a built app, or with a screen reader.
 
@@ -323,7 +326,7 @@ So 24 of the 62 had an icon of their own, not 26.
 - **Saint Additions:** the fresco archive can give these saints' own pages an icon too, and other Churches' saints. Who has no page or no icon yet is counted by Theology: `docs/plans/theology/lines/README.md`, "Who has no page or icon yet".
 - **Every page of the website** asks a phone for six pictures of the sound player that nobody sees until it is opened (`/audio/ambience/*.jpg`, 98 KB).
 - **History's event titles write "St"** without its period ("St Nino and the Conversion of Georgia"). The rest of the app writes "St."
-- **St. James's icon in the app's covers** is from the Benaki Museum in Athens, and is not on the heritage list.
+- **St. James's icon in the app's covers** is from the Benaki Museum in Athens, and was not on the heritage list. Saint Additions has it, with 26 works more, in a patch for after 2.1's final build (`docs/plans/saints/heritage-list/`).
 
 ## For the build
 
@@ -342,10 +345,10 @@ So 24 of the 62 had an icon of their own, not 26.
    - **Rome** needs nothing more: its page, its title and its men's pages take the last bishop and his year where no one serves today (`LineLede` in `SuccessionLine.tsx`).
    - **Greece** stands on the tree with St. Dionysius, whom Eusebius calls the first bishop of Athens, and its line begins with St. Hierotheus, as its own Church's calendar does. The priest's answer to question 8 settles both.
    - **Bulgaria** has no event in History yet. **Georgia** begins with its own first bishop, with no door to another line: Theology's word.
-6. **Rights:** the rows above go into `docs/licensing/HISTORY_MEDIA.md`. If a saint's own page takes his fresco, it gets its row in `lib/saints/iconRights.ts`.
+6. **Rights:** the rows above go into `docs/licensing/HISTORY_MEDIA.md`. St. Barnabas's row on the heritage list is in the patch. Saint Additions' patch changes the same list: the two go on in either order and make the same tree, and that patch's stricter test passes on both together. If a saint's own page takes his fresco, it gets its row in `lib/saints/iconRights.ts`.
 7. **The front page (note 64)** is built (`docs/plans/v2.1/desktop/front-page/`). Its patch carries two things from here: `lib/history/churches.ts`, and Christ's icon (`public/history/line/christ.v1.*`). Both patches make these files, so whichever goes second leaves them out (`git apply --exclude`), and **the right `churches.ts` is this one:** since that copy was taken, Bulgaria's `today` is "Daniil" and Romania's `saint` is "St. Iachint", as those Churches write them. The four Churches that page shows are as they were, and Christ's icon is the same file. With this `churches.ts` in its tree that page's own test passes, 22 of 22. The two patches meet at one more place, `study.history.succession.door` in `lib/i18n/messages/en.json`: keep that page's eleven lines, and this patch's `door` with the four under it.
 
-**The patches.** Cut against `966f8769`, and laid on `bac8c7ab0` without a clash, all 123 files as drawn. `git apply --3way held.patch held-pictures.patch`. They go on the website's round 2 without a clash too (tried on it as it stood that morning, but for its last line).
+**The patches.** Cut against `966f8769`, and laid on `d3388485e` without a clash, all 124 files as drawn. `git apply --3way held.patch held-pictures.patch`. They go on the website's round 2 without a clash too, as it stood at 07:10 UTC on December 27.
 
 ## His words
 
