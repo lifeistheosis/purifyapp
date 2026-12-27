@@ -2777,6 +2777,50 @@ findings:
     safe_to_automate: false
     review: none
 
+  - id: F-71
+    title: Under a Pro they bought, a word about their old Plus puts the wrong store's name on the plan page
+    area: billing/email
+    severity: P3
+    confidence: confirmed
+    status: confirmed
+    status_notes: >-
+      Found 2026-12-27 by the checker of F-61, live today. The same moment as
+      F-64: a member with Plus from one store buys Pro in another, their Plus is
+      turned off for them, and that store sends word of it. The webhook then
+      writes that store's name on the one row they have. So the plan page says
+      "Access via Google Play" of a Pro billed on the website, until Pro's next
+      word, and the email three days before an end leads them to the store where
+      that Pro is not. No day and no money goes by the name: what is refunded or
+      ended is asked of RevenueCat. The patch of F-64 (not-leaving.patch) keeps
+      the renewal and the failed card out of such a word, and leaves the name.
+      Cure without SQL: the same question decides all three. While a Pro that
+      was bought runs, a word about Plus writes the day of Plus alone.
+    evidence: app/api/billing/revenuecat/route.ts (plus_source is written by every event); components/premium/PlanScreen.tsx (ui.accessVia); lib/email/lifecyclePlan.ts (plus_ending takes row.plus_source); docs/plans/v2.1/desktop/pro-beside-plus/check.md, "Left, and small", number 1
+    action: after round 2, over not-leaving.patch, whose boughtPro answers the question. It then has to be asked before the row is written, not after
+    safe_to_automate: false
+    review: owner
+
+  - id: F-72
+    title: The email "Would you tell us why?" speaks of Plus and of the later day, whichever plan was turned off
+    area: billing/email
+    severity: P3
+    confidence: confirmed
+    status: confirmed
+    status_notes: >-
+      Found 2026-12-27 by the checker of F-61. Its first sentence always says
+      "your Purify Plus membership is set to end", and names the later of the
+      member's two days. For somebody with Pro alone the day is right and the
+      name is not, live today. With a longer Plus of theirs beneath that Pro,
+      which the row holds once F-61 is mended, the day is that Plus's as well,
+      and nothing is said of the Pro they have just turned off. It is true then
+      as far as it goes, since we turned that Plus off when they bought the Pro.
+      Cure: the event that turned the renewal off says which plan it speaks of,
+      and that plan's name and day are the ones to give.
+    evidence: lib/email/templates/account.ts (cancelQuestionEmail); lib/email/lifecyclePlan.ts (cancel_question takes the later of plus_until and pro_until); docs/plans/v2.1/desktop/pro-beside-plus/check.md, "Left, and small", number 2
+    action: with F-71, after round 2. A sentence that names Pro is a new word for a reader, so it is shown to the owner first
+    safe_to_automate: false
+    review: owner
+
 corrections:
   - id: C-01
     fixes: F-02

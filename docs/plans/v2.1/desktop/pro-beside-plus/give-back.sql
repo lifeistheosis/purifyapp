@@ -4,6 +4,7 @@
 --
 -- It moves a last day only later, and only to the day that the store's own last word names. Whoever was given their money
 -- back, whose card failed or whose plan is over is passed by. A second time it finds nobody.
+-- A plan that a store moved to another account is in no word we keep, so its old account can stand in the answer too.
 --
 -- It answers with a line for each member it has put right:
 --   plan           what they had paid for and did not have
@@ -19,13 +20,15 @@ with word as (
    where e.environment is distinct from 'SANDBOX' and e.store in ('APP_STORE', 'MAC_APP_STORE', 'PLAY_STORE', 'RC_BILLING', 'STRIPE')
 ), runs as (
   -- The last word on each plan of theirs, in each store, where it is paid for beyond today: not over, not given back, its
-  -- card not failed, and no Pro took the place of that Plus. (The App Store holds one plan at a time.) Of two, the longer.
+  -- card not failed, and no Pro took the place of that Plus. (The App Store holds one plan at a time. A Pro that began
+  -- before it is the one they stepped down from.) Of two, the longer.
   select distinct on (n.user_id, n.pro) n.* from (
     select distinct on (user_id, store, pro) * from word where pro <> plus and user_id is not null order by user_id, store, pro, event_at desc, created_at desc
   ) n
    where n.paid_to > now() + interval '1 hour' and not n.gone
      and not exists (select 1 from word w where n.plus and (n.store = 'APP_STORE' or n.type = 'PRODUCT_CHANGE')
-                        and w.user_id = n.user_id and w.store = n.store and w.pro and not w.plus and w.event_at >= n.event_at - interval '1 hour')
+                        and w.user_id = n.user_id and w.store = n.store and w.pro and not w.plus
+                        and coalesce(w.paid_from, w.event_at) >= coalesce(n.paid_from, n.event_at) - interval '1 hour')
    order by n.user_id, n.pro, n.paid_to desc
 ), owed as (
   -- One line for each member whose row says less. A Pro comes first: its store is where they manage what they have.

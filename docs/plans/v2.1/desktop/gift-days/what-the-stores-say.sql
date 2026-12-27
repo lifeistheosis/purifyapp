@@ -38,13 +38,15 @@ with word as (
   union all select 9, 'a word comes', store, case when created_at < event_at + interval '5 minutes' then 'within 5 minutes' when created_at < event_at + interval '2 hours' then 'within 2 hours' else 'later' end from word
 ), runs as (
   -- The last word on each plan of theirs, in each store, where it is paid for beyond today: not over, not given back, its
-  -- card not failed, and no Pro took the place of that Plus. (The App Store holds one plan at a time.) Of two, the longer.
+  -- card not failed, and no Pro took the place of that Plus. (The App Store holds one plan at a time. A Pro that began
+  -- before it is the one they stepped down from.) Of two, the longer.
   select distinct on (n.user_id, n.pro) n.* from (
     select distinct on (user_id, store, pro) * from word where pro <> plus and user_id is not null order by user_id, store, pro, event_at desc, created_at desc
   ) n
    where n.paid_to > now() + interval '1 hour' and not n.gone
      and not exists (select 1 from word w where n.plus and (n.store = 'APP_STORE' or n.type = 'PRODUCT_CHANGE')
-                        and w.user_id = n.user_id and w.store = n.store and w.pro and not w.plus and w.event_at >= n.event_at - interval '1 hour')
+                        and w.user_id = n.user_id and w.store = n.store and w.pro and not w.plus
+                        and coalesce(w.paid_from, w.event_at) >= coalesce(n.paid_from, n.event_at) - interval '1 hour')
    order by n.user_id, n.pro, n.paid_to desc
 ), less as (
   select r.pro, case when exists (select 1 from public.gifts g where g.user_id = r.user_id and g.claimed_at between r.created_at - interval '1 minute' and r.created_at + interval '1 minute') then 'a gift was opened within a minute of it'
