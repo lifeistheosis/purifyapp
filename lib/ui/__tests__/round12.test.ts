@@ -20,7 +20,7 @@ describe("17. Learn to pray promises no lesson that is not made", () => {
 describe("18. You says one line about signing in", () => {
   it("Sign in, and under it one quiet line: optional, and what it adds; nothing over it", () => {
     const who = read("components/you/YouIdentity.tsx");
-    expect(who).toContain('`${t("common.optional")} · ${t("ui.yourReadingOnEveryDevice")}`');
+    expect(who).toContain('`${t("common.optional")} · ${t("streak.onEveryDevice")}`');
     expect(who).not.toMatch(/privateOnThisDeviceNo|you-hero-line/);
   });
 });

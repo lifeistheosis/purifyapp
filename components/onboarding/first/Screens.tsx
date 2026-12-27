@@ -202,7 +202,7 @@ export function Account({ onWithout, onSend, onSignedIn }: { onWithout: () => vo
         {t("onboard.account.title")}
       </h1>
       <p className="onboard-step-in mt-3 font-sans text-ui leading-[1.6] text-paper/75" style={{ animationDelay: "120ms" }}>
-        {t("onboard.account.body")}
+        {t("account.publicBody")}
       </p>
       <div className="fs-way onboard-step-in mt-auto pt-10" style={{ animationDelay: "200ms" }}>
         <AccountStep onSkip={onWithout} skipLabel={t("onboard.account.skip")} onSend={onSend} onSignedIn={onSignedIn} />

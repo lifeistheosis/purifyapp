@@ -79,8 +79,9 @@ export function YouIdentity({ who }: { who: YouWho }) {
           <span className={NAME}>{local ? local.name : t("common.signIn")}</span>
           <span className={UNDER}>
             {/* One quiet line under Sign in, that it is optional and what it adds (2.1, round 12 item 18, his
-                yes of 2026-12-20): the line that stood over it said the first half again. */}
-            {local ? t("common.signIn") : `${t("common.optional")} · ${t("ui.yourReadingOnEveryDevice")}`}
+                yes of 2026-12-20): the line that stood over it said the first half again. An account keeps the streak;
+                the reading on every device is Plus's, so it is not said here (2.1's last build). */}
+            {local ? t("common.signIn") : `${t("common.optional")} · ${t("streak.onEveryDevice")}`}
             <Chevron />
           </span>
         </span>

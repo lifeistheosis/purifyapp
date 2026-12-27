@@ -4,7 +4,7 @@ import { LegalLink } from "@/components/legal/LegalLink";
 
 export const metadata = {
   title: "Create an account",
-  description: "Create a Purify account to sync your highlights, notes, and prayer streak across devices.",
+  description: "Create a Purify account to keep the days you have prayed and the names you carry on every device.",
 };
 
 export default function SignUpPage() {

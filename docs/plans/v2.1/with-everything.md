@@ -25,7 +25,31 @@ Builds 119 and 41 (`build-119.md`, `build-41.md`) stay whole, as the safety net.
 
 **The whole gate runs over the new look since 19:27 UTC, without the bar:** run 52159678100, on `27856a31f`. Read it first: what is red there is mended together with the bar.
 
-**It cannot go in now,** and he is told so with the reason: Orthodox History (his priest's answers, then a fresh checker); the front page (the website's alone; his priest); Pray Together (the largest; the privacy page, a priest, moderators); a page for each day (his priest on the fasts); the leaderboard, why members leave and "My saint is not here" (new tables, each at a typed yes of its own); the Reading Room (not built, 2.3). **With the submission, not in the build:** note 38, the App Store's subtitle, for his yes beside the store's pictures.
+**What cannot go in now** is the list below. The Overseer named only three of its rows to him on the day he said "everything" (Orthodox History, January's fasts, lost gifts), and left out the rest: he had to ask. **When he says everything, the first answer is what is not in it.** **With the submission, not in the build:** note 38, the App Store's subtitle, for his yes beside the store's pictures.
+
+## What he picked that 2.1 does not have
+
+His question, December 27, about 20:48 UTC: "Is there any other new screens or features that wasn't implemented into version 2.1? I do remember us picking new selections actually for like the reader, maybe some other stuff." Read from his notes, his answers and the drawings, then looked for in the branch's code and, for the share pictures, on the live website.
+
+| What | His yes | Where it stands | What it waits for |
+|---|---|---|---|
+| **The Reading Room (18): one reader for every book, the new room, a book's end** | December 26, 02:41 UTC, all three | Drawn, nothing built (`docs/plans/reading-room/`) | Large. The questions' answers, the privacy line and the month each want a typed yes |
+| With it: where the Fathers quote a verse; commentary on Kings and the Prophets | December 18 | Not begun | A drawing first for the first |
+| **Pray Together (49)** | December 26 | Drawn, a patch held | The largest: his priest, the privacy page, moderators |
+| "My saint is not here" (32) | December 26 | Drawn, a small patch held | One new column, at a typed yes; three lines in 21 languages |
+| Orthodox History (71 to 73, 76) | December 27 | Built whole | His priest, then a fresh checker |
+| The rest of the front page (64), the website alone | December 27 | Built, its checker's yes | His priest |
+| A page for each day (44), the website alone | December 26 | Drawn, a patch held | His priest on the fasts; eight feasts' icons |
+| Why members leave (8), the leaderboard (36), his admin | December 26 | Drawn, patches held | New tables, each at a typed yes |
+| Orthodox and Catholic side by side, the Pope (22), the website alone | December 26 | Drawn | His priest, then a typed yes |
+| Listen: two voices (13), the player's looks (21) and movement (20), the words in the version picked (53) | December 23 and 24 | Not built | His five keys; a screen recording of the player |
+| The life of Christ | His own wish, December 8 | A plan (`life-of-christ.md`) | His four calls |
+| Of the fifty of December 14: a share picture for each page (5), a feast's eve (17), Saved, Florilegium and journal as one page (29), a January recap (50); and two that want a plan first, one Today (46) and packs (49) | December 14 | Not built | Nobody has begun them |
+| Lost gifts (F-53); January's fasts | December 27; his priest | Saved for January; mended and tested | A fresh checker; his priest |
+
+**Not looked through one by one:** the content the older rounds promised (studies, councils, stories, prayers, full lives).
+
+**The Overseer's advice to him:** 2.1 keeps January 1, and the reader is the first thing built once his week opens again that morning, on the website first. Whatever he answers is written here.
 
 ## Google's list
 
@@ -75,7 +99,7 @@ A run on GitHub's Mac takes about half an hour, so the size's proof is started e
 1. Read the gate's first run. Lay the bar, mend what is red, each its own commit. Types, the whole suite, lint, both exports (one after the other), the walk's sections above.
 2. Google's point 2, the one keep rule.
 3. The size: the two files, the workflow's step, the proof at GitHub (the workflow started by hand on this branch, `upload` off).
-4. **The commit is named here,** and its gate is started: `gh api -X POST repos/{owner}/{repo}/actions/workflows/gate-walks.yml/dispatches -f ref=<this branch> -f 'inputs[tree]=<commit>'`. No helper branch is needed any more, for the walks or for the builds.
+4. **The commit is `9495a1bd98515dfd6198a55930bd10fb13be931f`,** named December 27, 20:53 UTC, and its gate runs (52169966404). It was started so: `gh api -X POST repos/{owner}/{repo}/actions/workflows/gate-walks.yml/dispatches -f ref=<this branch> -f 'inputs[tree]=<commit>'`. No helper branch is needed any more, for the walks or for the builds.
 5. **A fresh checker, at max,** who built none of it: the gate's five parts and a release candidate's list (`.claude/rules/release.md`), on both exports, with the last gate's own page as the map (`gate-final.md`). What changed since `b52827f4b` is looked at first.
 6. At its yes, both builds from that commit by hand on this branch: "Android build" (120), then "iOS build (signed)" (42). His order of 19:01 is his word for the iPhone's build. Each file is opened and read before he is told.
 
