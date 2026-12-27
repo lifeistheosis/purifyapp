@@ -12,7 +12,8 @@
 //             truth. For a tree WITHOUT the mends: it is they who are to be put right
 //
 //   LIVES=240 DAYS=100 SEED=1 node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> lives[:part] --built
-//   One plan of each kind at a time, as the app sells them: two of one kind are F-69. SHOW=n prints n wrong lives in full.
+//   One plan of each kind at a time, as the app sells them: two of one kind are F-69. SHOW=n prints n wrong lives in full,
+//   ONLY=274,296 lives those alone, and SQLS=<a folder> takes the count and the statement from there.
 import { readFileSync } from "node:fs";
 import { check, claim, end, faults, gift, happens, later, logged, mood, note, owned, person, phone, rows, rung, sql, tell, took, wait } from "./lib.mjs";
 
@@ -23,7 +24,7 @@ const each = async (todo, f, wide = 10) => { const q = [...todo]; await Promise.
 const iso = (ms) => new Date(ms).toISOString(), days = (ms) => Math.round((ms - Date.now()) / DAY * 10) / 10;
 await faults([]); const owner = await person("Owner Example", { email: "owner@example.com" }); await phone(owner);
 
-const lives = Array.from({ length: N }, (_, i) => ({ n: i, r: dice(SEED * 100_003 + i), subs: [], said: [], wrong: null })); let day = 0, words = 0, refused = 0;
+const ONLY = process.env.ONLY?.split(",").map(Number); const lives = Array.from({ length: N }, (_, i) => ({ n: i, r: dice(SEED * 100_003 + i), subs: [], said: [], wrong: null })).filter((l) => !ONLY || ONLY.includes(l.n)); let day = 0, words = 0, refused = 0;
 await each(lives, async (l) => { l.p = await person("Reader Example"); });
 const of = (l, kind) => l.subs.find((s) => s.kind === kind && s.live), chance = (l, x) => l.r() < x, pick = (l, a) => a[Math.floor(l.r() * a.length)];
 
@@ -112,16 +113,16 @@ if (ON) await giveBack();
 
 /** Who lacks what they paid for, by the truth kept here; then the count and the statement, held against it. */
 async function giveBack() {
-  const here = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), "utf8"), read = async () => new Map((await rows("select user_id, plus_until, pro_until, plus_source, auto_renew from public.entitlements")).map((r) => [r.user_id, r]));
+  const here = (f) => readFileSync(process.env.SQLS ? `${process.env.SQLS}/${f.split("/").at(-1)}` : new URL(`../../${f}`, import.meta.url), "utf8"), read = async () => new Map((await rows("select user_id, plus_until, pro_until, plus_source, auto_renew from public.entitlements")).map((r) => [r.user_id, r]));
   const at = (x) => (x ? Date.parse(x) : 0), sure = (s) => (s && s.trouble === undefined ? s : null), HOUR = 3_600_000;
   const lacks = (l, row) => { const plus = sure(of(l, "plus")), pro = sure(of(l, "pro")), out = []; if (pro && at(row?.pro_until) < pro.until - HOUR) out.push("Pro"); if (plus && at(row?.plus_until) < plus.until - HOUR) out.push("Plus"); return out; };
   const more = (l, row) => { const top = Math.max(0, ...["plus", "pro"].map((k) => of(l, k)).filter(Boolean).map((s) => (s.trouble !== undefined ? Date.now() + 5 * DAY : s.until))), pro = of(l, "pro"), out = [], old = l.subs.some((s) => s.gone && Math.abs(s.gone - at(row?.plus_until)) < CLOSE); if (at(row?.plus_until) > Math.max(top, Date.now()) + CLOSE && !(old && pro)) out.push(`Plus for ${days(at(row.plus_until))} days, where ${days(top)} is all they have`); if (at(row?.pro_until) > Math.max(pro?.until ?? 0, Date.now()) + CLOSE) out.push(`Pro for ${days(at(row.pro_until))} days`); return out; };
-  const was = await read(), short = lives.filter((l) => lacks(l, was.get(l.p.id)).length), over = lives.filter((l) => more(l, was.get(l.p.id)).length); note(`after ${LAST} days on this tree ${short.length} of ${N} lack something they have paid for, and ${over.length} hold more than that`);
+  const was = await read(), short = lives.filter((l) => lacks(l, was.get(l.p.id)).length), over = lives.filter((l) => more(l, was.get(l.p.id)).length); note(`after ${LAST} days on this tree ${short.length} of ${lives.length} lack something they have paid for, and ${over.length} hold more than that`);
   const tell12 = (await sql(here("gift-days/what-the-stores-say.sql").replace(/;\s*$/, ""))).split("\n").filter((x) => /does not hold|last days they did not have/.test(x)); const counted = (what) => tell12.filter((x) => x.includes(what)).reduce((n, x) => n + Number(x.split("|").at(-1)), 0); const lack = (k) => short.filter((l) => lacks(l, was.get(l.p.id)).includes(k)).length; for (const x of tell12) note(`  the count says: ${x}`);
   check(counted("a paid Plus that the row does not hold") <= lack("Plus") && counted("a paid Pro that the row does not hold") <= lack("Pro"), `the count finds ${counted("a paid Plus that the row does not hold")} without their Plus and ${counted("a paid Pro that the row does not hold")} without their Pro; by the truth it is ${lack("Plus")} and ${lack("Pro")}`);
   const lines = (await sql(here("pro-beside-plus/give-back.sql").replace(/;\s*$/, ""))).split("\n").filter(Boolean), now = await read(); const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), touched = lives.filter((l) => !same(was.get(l.p.id), now.get(l.p.id)));
   const still = short.filter((l) => lacks(l, now.get(l.p.id)).length), too = lives.filter((l) => more(l, now.get(l.p.id)).length && !over.includes(l)), fine = touched.filter((l) => !short.includes(l));
-  check(!too.length, `the statement gives nobody a day more than they paid for: ${too.length} of ${touched.length} touched`); check(!fine.length, `it leaves alone everybody who lacked nothing: ${fine.length} of ${N - short.length} were touched`); check(lines.length === touched.length, `it names each one it touched: ${lines.length} lines, ${touched.length} rows`);
+  check(!too.length, `the statement gives nobody a day more than they paid for: ${too.length} of ${touched.length} touched`); check(!fine.length, `it leaves alone everybody who lacked nothing: ${fine.length} of ${lives.length - short.length} were touched`); check(lines.length === touched.length, `it names each one it touched: ${lines.length} lines, ${touched.length} rows`);
   check(!still.length, `it puts right ${short.length - still.length} of the ${short.length} who lacked something`); for (const l of [...too, ...fine, ...still].slice(0, SHOW)) note(`life ${l.n} of seed ${SEED}: lacks ${lacks(l, now.get(l.p.id)).join() || "nothing"}; ${more(l, now.get(l.p.id)).join("; ") || "nothing too much"}; the row ${JSON.stringify(now.get(l.p.id))}\n        ${l.said.slice(-12).join("\n        ")}`);
   const named = touched.filter((l) => { const r = now.get(l.p.id), pro = sure(of(l, "pro")), plus = sure(of(l, "plus")), s = pro ?? plus; return s && r.plus_source !== WORD[s.shop]; }); note(`the store on the row is not the one they pay in: ${named.length} of ${touched.length} touched (the same rows before: ${named.filter((l) => { const s = sure(of(l, "pro")) ?? sure(of(l, "plus")); return was.get(l.p.id)?.plus_source !== WORD[s.shop]; }).length})`);
   const twice = (await sql(here("pro-beside-plus/give-back.sql").replace(/;\s*$/, ""))).split("\n").filter(Boolean); check(!twice.length, `a second time it finds nobody: ${twice.length}`); end(); process.exit();
