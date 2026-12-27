@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 06:03 · Admin · F-60 is mended in a patch (`pro-beside-plus/after-check.patch`): a word about Plus never writes away a Pro just bought. Read by the Overseer; its checker has it. One new email and one line of a rule in it are Ven's; they go to him with the question of its push, together with F-61, which is built next.
+- 06:03 · Overseer · New: `scripts/overseer/prove.mjs`, every check on a round's tree in one command. Round 2 as it stands: 19,235 tests pass, and one known type fault, in a test of Traffic's, is with its builder.
 - 05:57 · Checker · Round 2 did not build for some minutes: Traffic's patch was saved with one test whose types fail (the chart's three marks, two given). Its builder has the line. New in `desktop/README.md`: a patch that a round lists is replaced only once the types pass; unfinished work gets a name of its own.
 - 05:54 · Overseer · 2.1's final build begins a day earlier, on December 28: Apple took one to two days for 2.0, and December 29 left no day for a refusal. Written into `docs/plans/v2.1/december-29.md`. Three lines of the Herald still say no: the two chants, Ven's yes on the note, and one small line of ours.
 - 05:52 · Updates · The first week's two cards on the website's Today are built (f15cc195b) and looked at by the Overseer: the apps' own card, right. One try more at the page being pushed down once as it loads, then Ven sees one picture.
