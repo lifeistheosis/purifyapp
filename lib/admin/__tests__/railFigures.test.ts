@@ -89,8 +89,8 @@ describe("the shell", () => {
     expect(SHELL).toContain("figure={figureOf(p.figure)}");
   });
 
-  it("keeps the views as a switch under the page's name on the phone only", () => {
-    expect(SHELL).toMatch(/<div className="mt-3\.5 lg:hidden">\s*<Segmented<string>/);
+  it("keeps the views as one quiet row under the bar, on the phone only", () => {
+    expect(SHELL).toMatch(/\{lg \|\| !booted \|\| phoneViews\(page\)\.length < 2 \? null : \(\s*<PhoneViews /);
     // No tabs inside the page's own head on the desktop any more.
     expect(SHELL).not.toContain("<SubTabs");
   });

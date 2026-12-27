@@ -40,9 +40,9 @@ export const KIT_ASSETS: Assets = { cross: site("/email/cross.png") };
 /**
  * The days of the Nativity Fast whose night is drawn (public/email/nativity-night-NN.png):
  * all forty, so every Sunday of every year's fast has its own. Each is the
- * Nativity card's night (components/today/NativityStarCard.tsx) held still,
+ * Nativity card's night (the app's card of 1.8 to 2.0) held still,
  * by the kit's own drawing (docs/brand/kit/email/build.mjs, nightPicture),
- * the star at starTop(day) (lib/reading/nativityStar.ts); days 1 and 8 are
+ * the star at starTop(day) (as that card stood it); days 1 and 8 are
  * the kit's own files, and the rest were drawn by the same code, which
  * redraws those two byte for byte.
  */

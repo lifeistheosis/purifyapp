@@ -10,6 +10,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { fetchCommunityPosts } from "@/lib/community/client";
 import { communityEnabled } from "@/lib/community/flags";
 import { timeAgo, type CommunityPost } from "@/lib/community/types";
+import { useOnceBelow } from "@/lib/ui/useOnceBelow";
 
 /**
  * A chapter's Community, at its foot: one quiet row, with the conversations
@@ -23,24 +24,25 @@ import { timeAgo, type CommunityPost } from "@/lib/community/types";
  * local-first chapters get it too; nothing at all while Community is switched
  * off.
  *
- * Nothing on a page moves after it arrives (Updates 97, 2026-11-15). The
- * section stands above the chapter's foot (KeepScrolling) and its answer
- * comes after the page, so it is drawn only from the feed's own answer and
- * only while its place is below the screen. A feed that failed, is switched
- * off or was never reached draws nothing: offline nobody knows that no one
- * has discussed the chapter, and the quiet card drawn for that moved the foot
- * 83 to 91px in the frame after a chapter opened at its end. A reader at the
- * foot sees the row once its place has gone below the screen.
+ * Nothing on a page moves after it arrives (Updates 97, 2026-11-15), and the
+ * feed's answer comes after the page. So the row's room is kept from the first
+ * frame, and the row is drawn in it only from the feed's own answer. A feed
+ * that failed, is switched off or was never reached draws nothing: offline
+ * nobody knows that no one has discussed the chapter, and the quiet card drawn
+ * for that once moved the foot 83 to 91px under a reader. The room is then
+ * given up once it is below the screen, where nobody sees it go. (Until
+ * 2026-12-27 no room was kept and the row waited to be below the screen: under
+ * a short psalm, whole on one screen, it never came.)
  */
 const SHOWN = 3;
 
 export function ChapterDiscussions({ book, bookName, chapter }: { book: string; bookName: string; chapter: number }) {
   const { t, tn } = useTranslate();
   const ref = `${book}/${chapter}`;
-  const [loaded, setLoaded] = useState<{ ref: string; posts: CommunityPost[] } | null>(null);
-  // The chapter whose section may be drawn: its answer is in and its place has been below the screen.
-  const [placed, setPlaced] = useState<string | null>(null);
-  const slot = useRef<HTMLDivElement>(null);
+  // The feed's answer: the chapter's posts, or null where it gave none.
+  const [answer, setAnswer] = useState<{ posts: CommunityPost[] | null } | null>(null);
+  const room = useRef<HTMLDivElement>(null);
+  const away = useOnceBelow(room, answer !== null && answer.posts === null);
   const [open, setOpen] = useState(false);
   const enabled = communityEnabled();
 
@@ -49,40 +51,14 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string; 
     let alive = true;
     void (async () => {
       const res = await fetchCommunityPosts(null, { chapter: ref });
-      if (alive && res.state === "ok") setLoaded({ ref, posts: res.posts });
+      if (alive) setAnswer({ posts: res.state === "ok" ? res.posts : null });
     })();
     return () => {
       alive = false;
     };
   }, [ref, enabled]);
 
-  const waiting = loaded !== null && loaded.ref === ref && placed !== ref;
-  useEffect(() => {
-    const el = slot.current;
-    if (!waiting || !el) return;
-    // Read in a frame, at once and after every scroll (an IntersectionObserver misses a jump that carries the
-    // place from above the screen to below it).
-    let frame = 0;
-    const check = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        if (el.getBoundingClientRect().top >= window.innerHeight) setPlaced(ref);
-      });
-    };
-    check();
-    window.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", check);
-      window.removeEventListener("resize", check);
-    };
-  }, [waiting, ref]);
-
   if (!enabled) return null;
-  // Until then an empty holder keeps the place from the first frame. It takes no room: the margins run through it.
-  if (!loaded || loaded.ref !== ref || placed !== ref) return <div ref={slot} />;
-  const posts = loaded.posts.slice(0, SHOWN);
   const about = `${bookName} ${chapter}`;
   // One row, a thumb's height, on the page without a box: its name in the ink, one quiet line under it.
   const row = "tap-press mt-10 flex min-h-11 w-full items-center gap-3 rounded-xl py-2 text-start";
@@ -96,6 +72,18 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string; 
     </>
   );
 
+  // The row's own room, empty, until it is known.
+  if (!answer?.posts) {
+    if (away) return null;
+    return (
+      <div ref={room} aria-hidden className="mt-10 min-h-11 py-2">
+        <span className="block font-sans text-ui leading-snug">&nbsp;</span>
+        <span className="mt-0.5 block font-sans text-detail leading-snug">&nbsp;</span>
+      </div>
+    );
+  }
+  const posts = answer.posts.slice(0, SHOWN);
+
   // No one has talked about it yet: the row is the way to start.
   if (posts.length === 0) {
     return (
@@ -108,7 +96,7 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string; 
   return (
     <>
       <button type="button" data-reader-chrome data-chapter-discussed="open" aria-haspopup="dialog" onClick={() => setOpen(true)} className={row}>
-        {words(t("bible.discussedTitle"), tn("bible.discussedCount", loaded.posts.length, { chapter: about }))}
+        {words(t("bible.discussedTitle"), tn("bible.discussedCount", answer.posts.length, { chapter: about }))}
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={t("bible.discussedTitle")}>
         <ul className="space-y-2">
@@ -142,7 +130,7 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string; 
           >
             {t("bible.discussedStart")}
           </Link>
-          {loaded.posts.length > SHOWN ? (
+          {answer.posts.length > SHOWN ? (
             <Link
               href="/community#conversations"
               className="inline-flex min-h-11 items-center rounded-pill border border-paper/20 px-4 font-sans text-detail font-semibold text-paper/80 hover:border-paper/40"

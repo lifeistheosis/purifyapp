@@ -37,7 +37,7 @@ const WHITE = /(?<![\w/[-])bg-paper(?![\w/-])[^"'`]*text-night|text-night[^"'`]*
 describe("Today: the day leads once, with the screen's one white button", () => {
   // What Today's first screen draws (components/today/TodayMobileV3.tsx).
   const FIRST_SCREEN = [
-    "components/today/GreetingHeader.tsx",
+    "components/today/FirstScreen.tsx",
     "components/today/PrayNowCard.tsx",
     "components/today/ChurchTodayRail.tsx",
     "components/today/StreakRow.tsx",
@@ -46,14 +46,13 @@ describe("Today: the day leads once, with the screen's one white button", () => 
   ];
 
   it("holds one white button, the lead's Begin, and none in the parts under it", () => {
+    expect(read("components/today/FirstScreen.tsx")).toMatch(/data-pray-hour=""\s+className="tf-begin/);
+    const css = read("components/today/first-screen.css");
+    expect(css.match(/background: var\(--color-paper\);\s*color: var\(--color-night\);/g)).toHaveLength(1);
+    expect(css).toMatch(/\.tf-begin \{[^}]*background: var\(--color-paper\);/);
     for (const file of FIRST_SCREEN) {
       const whites = read(file).split("\n").filter((line) => WHITE.test(line));
-      if (file.endsWith("GreetingHeader.tsx")) {
-        expect(whites, file).toHaveLength(1);
-        expect(read(file)).toMatch(/data-pray-hour=""\s+className="[^"]*bg-paper[^"]*text-night/);
-      } else {
-        expect(whites, file).toEqual([]);
-      }
+      expect(whites, file).toEqual([]);
     }
   });
 

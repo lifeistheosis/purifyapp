@@ -113,6 +113,7 @@ vi.mock("@/lib/supabase/admin", () => ({
       const query: Record<string, unknown> = {};
       for (const m of ["select", "order", "limit"]) query[m] = () => query;
       query.eq = (c: string, v: unknown) => (filters.push([c, v]), query);
+      query.is = query.eq;
       query.range = (from: number, to: number) => ((window = [from, to]), query);
       const answer = () => {
         const a = state.tables[table] ?? { data: [], error: null };
@@ -149,6 +150,7 @@ describe("/api/admin/readers", () => {
       user_verification: { data: [{ user_id: ID_C, status: "requested", claim: "I run my parish choir's page", requested_at: "2026-10-27T10:00:00Z" }], error: null },
       clergy_verifications: { data: null, error: { code: "42P01", message: "relation does not exist" } },
       shop_orders: { data: [], error: null },
+      gifts: { data: [{ user_id: ID_C, tier: "plus", days: 90, created_at: "2026-10-28T00:00:00Z", claimed_at: null }, { user_id: ID_C, tier: "pro", days: 30, created_at: "2026-10-01T00:00:00Z", claimed_at: "2026-10-02T00:00:00Z" }], error: null },
     };
   });
 
@@ -183,7 +185,7 @@ describe("/api/admin/readers", () => {
 
   it("opens one reader's card, and refuses an id that is not one", async () => {
     const res = await GET(new NextRequest(`http://x/api/admin/readers?id=${ID_C}`));
-    const body = (await res.json()) as { reader: Reader; plan: { plus_source: string }; badges: unknown[]; check: { claim: string }; seal: null; unread: string[] };
+    const body = (await res.json()) as { reader: Reader; plan: { plus_source: string }; badges: unknown[]; check: { claim: string }; seal: null; unread: string[]; giftsWaiting: { days: number }[] };
     expect(res.status).toBe(200);
     expect(body.reader.id).toBe(ID_C);
     expect(body.plan.plus_source).toBe("apple");
@@ -191,6 +193,8 @@ describe("/api/admin/readers", () => {
     expect(body.check.claim).toBe("I run my parish choir's page");
     expect(body.seal).toBeNull();
     expect(body.unread).toEqual([]);
+    // Only a gift that still waits: one they have opened is time they have.
+    expect(body.giftsWaiting.map((g) => g.days)).toEqual([90]);
     expect((await GET(new NextRequest("http://x/api/admin/readers?id=nope"))).status).toBe(400);
     expect((await GET(new NextRequest("http://x/api/admin/readers?id=33333333-3333-4333-8333-333333333333"))).status).toBe(404);
   });
@@ -212,9 +216,13 @@ describe("the shell's Users", () => {
 
   it("does every write from the card through the routes that already guard it", () => {
     const card = readFileSync(join(process.cwd(), "components/admin/tabs/ReaderCard.tsx"), "utf8");
-    for (const route of ["/api/admin/verification", "/api/admin/clergy", "/api/admin/badges", "/api/admin/subscriptions/comp", "/api/admin/gifts"]) {
+    // A gift goes from the step that shows its email first (GiftLetterStep.tsx), and from nowhere else on the card.
+    const step = readFileSync(join(process.cwd(), "components/admin/tabs/GiftLetterStep.tsx"), "utf8");
+    for (const route of ["/api/admin/verification", "/api/admin/clergy", "/api/admin/badges", "/api/admin/subscriptions/comp"]) {
       expect(card, route).toContain(`"${route}"`);
     }
+    expect(step).toContain('"/api/admin/gifts"');
+    expect(card).not.toContain("/api/admin/gifts\"");
     // Comping and gifting ask once more before they go.
     expect(card).toContain("setConfirming(true)");
   });

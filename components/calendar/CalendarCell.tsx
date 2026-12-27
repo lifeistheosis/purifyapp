@@ -4,20 +4,11 @@ import Link from "next/link";
 import { memo, type CSSProperties } from "react";
 import type { MonthCell } from "@/lib/calendar/orthodox";
 import { Cross } from "@/components/ui/icons/Cross";
+import { cellName, nameInSquare, type NameRoom } from "@/lib/calendar/cellName";
 import { toneFor, TONE_RGB } from "@/lib/calendar/tone";
 import { FAST_META } from "./fastMeta";
 import { cn } from "@/lib/cn";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-
-// Strip leading prefix labels so cell names read at a glance.
-function shortName(name: string): string {
- return name
- .replace(
- /^(Holy|St\.|Hieromartyr|Venerable-martyr|Great-martyr|Virgin-martyr|Martyr|Prophet|Apostle|Apostles|Translation of (the )?Relics of|Synaxis of( the)?|Commemoration of( the)?|Feast of( the)?)\s+/i,
- "",
- )
- .trim();
-}
 
 /**
  * `--tone` per liturgical register, built once at module scope.
@@ -42,19 +33,22 @@ const TONE_STYLE: Record<string, CSSProperties> = Object.fromEntries(
  *
  * Memoized. A date tap changes the outline on exactly two tiles, and without
  * this all 42 re-render. Every prop is now a primitive except `cell`, whose
- * identity is stable for a given month because monthGrid is cached, so the
- * default shallow compare is enough.
+ * identity is stable for a given month because monthGrid is cached, and
+ * `room`, one for the whole month, so the default shallow compare is enough.
  */
 function CalendarCellImpl({
  cell,
  href,
  isSelected,
+ room,
  replace,
  onClick,
 }: {
  cell: MonthCell;
  href: string;
  isSelected: boolean;
+ /** The room its name has (useNameRoom.ts). */
+ room: NameRoom | null;
  /** Chosen in place, as the phone's days are (PhoneCalendar.tsx, stayInPlace): the address replaced, the page kept. */
  replace?: boolean;
  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
@@ -72,7 +66,7 @@ function CalendarCellImpl({
  const tone = toneFor({ hasFeast: cell.hasFeast, fast: cell.fast });
  const meta = FAST_META[cell.fast];
  const FastIcon = meta.Icon;
- const label = cell.headlineName ? shortName(cell.headlineName) : "";
+ const label = cell.headlineName ? nameInSquare(cell.headlineName, room) : null;
  const toneStyle = TONE_STYLE[tone];
 
  // Square on a phone; on a computer as wide as its column and at least 84px
@@ -163,14 +157,26 @@ function CalendarCellImpl({
  </div>
 
  {label && (
+ // English in every language: read from the left, and in an Arabic page set to the right, under its number. A
+ // reader who hears the page hears a cut name whole.
  <span
+ data-day-name
+ lang="en"
+ dir="ltr"
  className={cn(
- "mt-auto font-sans text-eyebrow leading-[1.25] hidden md:line-clamp-3",
- "[overflow-wrap:anywhere] hyphens-auto",
+ "mt-auto font-sans text-eyebrow leading-[1.25] hidden md:line-clamp-3 rtl:text-end",
+ "[overflow-wrap:anywhere] hyphens-manual",
  cell.hasFeast ? "rubric opacity-90 [html[data-reading-mode=parchment][data-look]_&]:opacity-100 [html[data-reading-mode=cappadocian]_&]:opacity-100" : "text-paper/60",
  )}
  >
- {label}
+ {label.whole ? (
+ label.text
+ ) : (
+ <>
+ <span aria-hidden>{label.text}</span>
+ <span className="sr-only">{cellName(cell.headlineName!)}</span>
+ </>
+ )}
  </span>
  )}
  </Link>

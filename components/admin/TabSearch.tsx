@@ -15,12 +15,15 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-export type SearchableTab = { id: string; label: string; eyebrow: string; group: string };
+/** `also` finds a page and is not shown: the names a phone's view goes by on a computer. */
+export type SearchableTab = { id: string; label: string; eyebrow: string; group: string; also?: string };
 
 export function TabSearch({
   tabs,
   onSelect,
   rail = false,
+  bar = false,
+  onClose,
 }: {
   tabs: SearchableTab[];
   onSelect: (id: string) => void;
@@ -29,6 +32,10 @@ export function TabSearch({
    * a quiet filled field the rail's width, the shortcut as plain small type, the results under it.
    */
   rail?: boolean;
+  /** Opened from the phone's bar: the field takes the bar, and what it finds takes the screen under it. */
+  bar?: boolean;
+  /** Escape, where the field itself was opened and closes with it. */
+  onClose?: () => void;
 }) {
   const [q, setQ] = useState("");
   // The shortcut as this keyboard says it: Ctrl K, or the Mac's own. Read after the first paint, so
@@ -43,16 +50,20 @@ export function TabSearch({
   const inputRef = useRef<HTMLInputElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const listId = useId();
+  useEffect(() => {
+    if (bar) inputRef.current?.focus();
+  }, [bar]);
 
   const hits = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    if (!needle) return tabs.slice(0, 6);
+    const most = bar ? 12 : 6;
+    if (!needle) return tabs.slice(0, most);
     return tabs
       .filter((t) =>
-        `${t.label} ${t.eyebrow} ${t.group}`.toLowerCase().includes(needle),
+        `${t.label} ${t.eyebrow} ${t.group} ${t.also ?? ""}`.toLowerCase().includes(needle),
       )
-      .slice(0, 6);
-  }, [q, tabs]);
+      .slice(0, most);
+  }, [q, tabs, bar]);
 
   // Cmd+K from anywhere in the panel. metaKey covers macOS, ctrlKey the rest.
   useEffect(() => {
@@ -94,7 +105,7 @@ export function TabSearch({
       <div className="relative">
         <span
           aria-hidden
-          className={"pointer-events-none absolute top-1/2 -translate-y-1/2 " + (rail ? "left-[11px]" : "left-3")}
+          className={"pointer-events-none absolute top-1/2 -translate-y-1/2 " + (rail ? "left-[11px]" : "start-3")}
           style={{ color: "var(--adm-ink-3)" }}
         >
           <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
@@ -127,6 +138,7 @@ export function TabSearch({
             if (e.key === "Escape") {
               setOpen(false);
               inputRef.current?.blur();
+              onClose?.();
             } else if (e.key === "ArrowDown") {
               e.preventDefault();
               setOpen(true);
@@ -142,7 +154,7 @@ export function TabSearch({
           className={
             rail
               ? "adm-jump h-11 w-full rounded-[10px] border pl-[33px] pr-14 font-sans text-[13px] font-medium pointer-fine:h-[30px]"
-              : "h-11 w-full rounded-[var(--adm-radius-sm)] border pl-9 pr-3 font-sans text-[12.5px] lg:w-[190px] lg:pr-14"
+              : "h-11 w-full rounded-[var(--adm-radius-sm)] border ps-9 pe-3 font-sans text-[12.5px] lg:w-[190px] lg:pe-14"
           }
           style={{
             background: rail ? "var(--adm-search)" : "var(--adm-control)",
@@ -179,14 +191,16 @@ export function TabSearch({
           // its own results panel, and right-0 would push the left edge off a
           // 320px screen.
           className={
-            "adm-panel-enter absolute z-30 mt-1.5 w-[min(280px,calc(100vw-2rem))] overflow-hidden rounded-[var(--adm-radius)] border p-1 " +
-            (rail ? "left-0" : "right-0")
+            bar
+              ? "adm-panel-enter fixed inset-x-0 bottom-0 top-[var(--adm-topbar-h)] z-30 overflow-y-auto px-1.5 pb-28 pt-2"
+              : "adm-panel-enter absolute z-30 mt-1.5 w-[min(280px,calc(100vw-2rem))] overflow-hidden rounded-[var(--adm-radius)] border p-1 " +
+                (rail ? "left-0" : "right-0")
           }
-          style={{
-            background: "var(--adm-sheet)",
-            borderColor: "var(--adm-line-strong)",
-            boxShadow: "var(--adm-shadow-pop)",
-          }}
+          style={
+            bar
+              ? { background: "var(--adm-bg)" }
+              : { background: "var(--adm-sheet)", borderColor: "var(--adm-line-strong)", boxShadow: "var(--adm-shadow-pop)" }
+          }
         >
           {/* The option IS the row. This used to be a <button> inside the
               <li role="option">, which puts an interactive element inside an
@@ -209,7 +223,7 @@ export function TabSearch({
               aria-selected={i === cursor}
               onClick={() => choose(t.id)}
               onPointerEnter={() => setCursor(i)}
-              className="adm-rail-item flex h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--adm-radius-sm)] px-2.5 text-left"
+              className="adm-rail-item flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--adm-radius-sm)] px-2.5 text-start"
               style={
                 i === cursor
                   ? { background: "var(--adm-nav-active-bg)", color: "var(--adm-ink)" }
@@ -237,6 +251,11 @@ export function TabSearch({
           ))}
         </ul>
       )}
+      {bar && !hits.length ? (
+        <p className="fixed inset-x-0 bottom-0 top-[var(--adm-topbar-h)] z-30 px-4 pt-6 font-sans text-[13.5px]" style={{ background: "var(--adm-bg)", color: "var(--adm-ink-3)" }}>
+          No page by that name.
+        </p>
+      ) : null}
     </div>
   );
 }

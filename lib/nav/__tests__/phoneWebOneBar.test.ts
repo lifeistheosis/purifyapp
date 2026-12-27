@@ -27,6 +27,19 @@ describe("the website's header is the one bar on a phone", () => {
     expect(phone).toContain('<SearchTrigger iconSize={22} className="text-paper/80" tour="search" />');
   });
 
+  it("lets its open menu scroll, no taller than the room under the bar", () => {
+    // Until 2.1 the menu had no height of its own: on an iPhone with Safari's bars showing, Plus and the account
+    // stood under the screen's edge, and the bar being held at the top, no swipe reached them.
+    const panel = nav.slice(nav.indexOf("{open && ("), nav.indexOf("{MENU.map("));
+    expect(panel).toMatch(/"absolute left-0 right-0 top-full [^"]*\boverflow-y-auto overscroll-contain\b/);
+    const room = (unit: string) => `max-h-[calc(100${unit}-72px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]`;
+    expect(panel).toContain(`"${room("vh")}"`);
+    expect(panel).toContain(`"supports-[height:100dvh]:${room("dvh")}"`);
+    // The 72px are the row's own, and the notch is the bar's.
+    expect(nav).toContain("h-[72px] grid");
+    expect(nav).toContain('paddingTop: "env(safe-area-inset-top, 0px)"');
+  });
+
   it("draws nothing of the tab's own bar on a phone's browser but its name, for a screen reader", () => {
     const css = read("app/globals.css");
     const rule = css.slice(css.indexOf("/* ── One bar on a phone's browser, the tabs too (2.1) ──"), css.indexOf("/* ── A page bar over a picture (1.7) ──"));

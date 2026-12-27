@@ -17,13 +17,13 @@ export const JOB: Walkthrough = {
   book: "job",
   bookName: "Job",
   title: "Walking with Job",
-  intro:
-    "Job is the Church's book for suffering, read at Vespers in Holy Week. Walk it a chapter at a time: context where the text needs it, a line from St. Gregory the Great's commentary, and at each chapter's end a moment to put it in your own words.",
+  intro: "Job is the Church's book for suffering, read at Vespers in Holy Week.",
+  how: "Walk it a chapter at a time: context where the text needs it, a line from St. Gregory the Great's commentary, and at each chapter's end a moment to put it in your own words.",
   // The Righteous Job, the book's read-aloud cover (docs/licensing/READ_COVERS.md).
   cover: "/covers/job.v1.jpg",
   fatherSource: "St. Gregory the Great, Morals on the Book of Job",
   movements: [
-    { id: "prologue", title: "The trial", from: 1, to: 2 },
+    { id: "prologue", title: "The trial", from: 1, to: 2, told: 2 },
     { id: "lament", title: "Job's lament", from: 3, to: 3 },
     { id: "first", title: "The first round", from: 4, to: 14 },
     { id: "second", title: "The second round", from: 15, to: 21 },

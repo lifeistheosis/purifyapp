@@ -48,6 +48,9 @@ const MOST_ROWS = 250_000;
 
 const NO_STORE = { headers: { "Cache-Control": "no-store" } };
 
+/** Every place by name, short of a flood of made-up ones. The list stopped at twelve and said nothing of it. */
+const MOST_PLACES = 200;
+
 export async function GET(req: Request) {
   const admin = await getAdminUser();
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -93,7 +96,7 @@ export async function GET(req: Request) {
       range,
       windowDays,
       since,
-      ...rollupArrivals(rows),
+      ...rollupArrivals(rows, MOST_PLACES),
       partial: counted > MOST_ROWS ? { rows: rows.length } : null,
       generatedAt: new Date().toISOString(),
     },

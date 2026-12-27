@@ -11,11 +11,17 @@
 // held to the note by lib/marketing/__tests__/heritagePictures.test.ts), with
 // every file under public/ the app shows that work in: the saint's icon, and
 // where the same work is also a book's cover, a read-aloud cover or History's
-// picture, those files too. The note's count is 31; it also names the
+// picture, those files too. The note's first count is 31; it also names the
 // reading room's Joshua cover and History's picture for St Justin's Apologies
 // beside them, and both are here. Two more the note does not name were added
 // at the arbiter's word of 2026-11-11 ("the careful way costs nothing"), and
 // each of those rows says why it is there.
+//
+// The note was read again on 2026-12-27 ("Read again"): what came in since,
+// what the first pass had missed, and five whose home nobody names, which
+// stand here as not known. A new picture's record names where the work is
+// held, and the test asks every record: one that names a place in Greece or
+// Italy has its row here, or its reason there.
 
 export type HeritagePicture = {
   /** The picture as the note names it, word for word; for one the note does not name, what it is. */
@@ -33,6 +39,10 @@ const STAVRONIKITA = "Stavronikita Monastery, Mount Athos";
 const PROTATON = "The Protaton, Karyes, Mount Athos";
 const HOSIOS_LOUKAS = "Hosios Loukas, Boeotia";
 const NEA_MONI = "Nea Moni, Chios";
+const VATOPEDI = "Vatopedi Monastery, Mount Athos";
+const HILANDAR = "Hilandar Monastery, Mount Athos";
+const BENAKI = "The Benaki Museum, Athens";
+const VENICE_ICONS = "The Museum of Icons, the Hellenic Institute, Venice";
 
 export const HERITAGE_PICTURES: readonly HeritagePicture[] = [
   // Greece: wall paintings and mosaics still in their buildings.
@@ -76,12 +86,59 @@ export const HERITAGE_PICTURES: readonly HeritagePicture[] = [
   {
     named: "St Gregory the Dialogist",
     place: "The collection of St Catherine, Heraklion",
-    files: ["saints/icons/gregory-the-dialogist.v2.jpg", "covers/authors/gregory-the-dialogist.v1.jpg"],
+    files: ["saints/icons/gregory-the-dialogist.v2.jpg", "covers/authors/gregory-the-dialogist.v1.jpg", "covers/share/authors/gregory-the-dialogist.v1.jpg"],
   },
   // Italy.
   { named: "the Emperor Justinian", place: "San Vitale, Ravenna", files: ["saints/icons/justinian-the-great.v2.jpg"] },
   { named: "History's picture for the martyrdom of St Polycarp", place: "Sant'Apollinare Nuovo, Ravenna", files: ["history/media/martyrdom-of-polycarp.v1.jpg"] },
   { named: "St Augustine", place: "The Sancta Sanctorum, the Lateran, Rome", files: ["saints/icons/augustine-of-hippo.v2.jpg"] },
+  // Read again, 2026-12-27. Greece: Mount Athos.
+  {
+    named: "St Demetrius the Myrrh-Streaming",
+    place: VATOPEDI,
+    files: ["saints/icons/demetrius-of-thessalonica.jpg", "saints/icons/demetrius-of-thessalonica-book.jpg"],
+  },
+  { named: "St Symeon of Thessalonica", place: VATOPEDI, files: ["saints/icons/symeon-of-thessalonica.jpg"] },
+  {
+    named: "the Apostle Matthew (also the cover of his Gospel)",
+    place: HILANDAR,
+    files: ["saints/icons/apostle-matthew.v2.jpg", "covers/authors/apostle-matthew.v1.jpg", "covers/share/authors/apostle-matthew.v1.jpg", "covers/matthew.v1.jpg"],
+  },
+  { named: "St Eutychius of Constantinople", place: HILANDAR, files: ["saints/icons/eutychius-of-constantinople.v2.jpg"] },
+  { named: "St John Climacus", place: DIONYSIOU, files: ["saints/icons/john-climacus.jpg"] },
+  { named: "St Metrophanes of Constantinople", place: DIONYSIOU, files: ["saints/icons/metrophanes-of-constantinople.jpg"] },
+  { named: "St Andrew of Crete", place: STAVRONIKITA, files: ["saints/icons/andrew-of-crete.jpg"] },
+  { named: "St Sophronius of Jerusalem", place: "A fresco of Mount Athos", files: ["saints/icons/sophronius-of-jerusalem.v2.jpg"] },
+  { named: "St Anthony the Great (his page's icon)", place: "A fresco of Mount Athos, filed under Dionysiou", files: ["saints/icons/anthony-the-great.jpg"] },
+  { named: "the sea's picture among the ambience sounds", place: "Simonos Petra Monastery, Mount Athos: the monastery itself", files: ["audio/ambience/sea.jpg", "audio/ambience/stage/sea.jpg"] },
+  // Read again. Greece: museums, and one place not recorded.
+  {
+    named: "St James the Brother of the Lord (also the cover of his Epistle)",
+    place: BENAKI,
+    files: ["saints/icons/apostle-james-brother-of-the-lord.jpg", "covers/authors/apostle-james-brother-of-the-lord.v1.jpg", "covers/james.v1.jpg"],
+  },
+  { named: "the reading room's cover for Love (St John the Theologian)", place: BENAKI, files: ["covers/feelings/love.v1.jpg"] },
+  { named: "the cover of St Mark's Gospel", place: BENAKI, files: ["covers/mark.v1.jpg"] },
+  { named: "the shop's print of the Archangel Michael", place: "The Byzantine and Christian Museum, Athens", files: ["shop/media/archangel-michael-print.jpg"] },
+  { named: "the shop's mounted icon of Christ the Bridegroom", place: "The Ephorate of Antiquities of the City of Thessaloniki", files: ["shop/media/christ-the-bridegroom-mounted.jpg"] },
+  { named: "St Niphon II of Constantinople", place: "Greece, the place not recorded", files: ["saints/icons/niphon-ii-of-constantinople.jpg"] },
+  // Read again. Italy.
+  {
+    named: "St Prochorus (also the cover of the Revelation, and Purify Plus's picture)",
+    place: VENICE_ICONS,
+    files: ["saints/icons/prochorus-the-deacon.v2.jpg", "covers/authors/prochorus-the-deacon.v1.jpg", "covers/johnPatmos.v1.jpg", "premium/scribe.v1.webp"],
+  },
+  { named: "St Menas of Egypt", place: VENICE_ICONS, files: ["saints/icons/menas-of-egypt.jpg"] },
+  { named: "History's portrait of Constantine XI", place: "Biblioteca Estense, Modena", files: ["history/media/fall-of-constantinople-constantine-xi.v1.jpg"] },
+  { named: "History's old map of Constantinople", place: "Biblioteca Nazionale Marciana, Venice", files: ["history/media/fall-of-constantinople-buondelmonti.v1.jpg"] },
+  { named: "History's picture for the Council of Florence", place: "Palazzo Medici Riccardi, Florence", files: ["history/media/council-of-florence.jpg"] },
+  { named: "the shop's mounted icon of the Theophany", place: "The Arian Baptistery, Ravenna", files: ["shop/media/theophany-mounted.jpg"] },
+  // Read again. A Greek or an Italian work whose home nobody names. Never guessed, and it goes out nowhere until it is known.
+  { named: "the Apostle Thomas", place: "Not known: an icon signed by Konstantinos Tzanes, 1670", files: ["saints/icons/apostle-thomas.v2.jpg", "covers/authors/apostle-thomas.v1.jpg"] },
+  { named: "St Cyril of Alexandria", place: "Not known: a Cretan icon", files: ["saints/icons/cyril-of-alexandria.v2.jpg", "covers/authors/cyril-of-alexandria.v1.jpg"] },
+  { named: "St Lupus of Thessaloniki", place: "Not known: a fresco with his name in Greek", files: ["saints/icons/lupus-of-thessaloniki.jpg"] },
+  { named: "History's painting of the fall of Constantinople", place: "Not known: Athens or Windsor", files: ["history/media/fall-of-constantinople-zografos.v1.jpg"] },
+  { named: "History's picture of the union decree of 1439", place: "Not known: one of the originals signed at Florence", files: ["history/media/council-of-florence-decree.jpg"] },
   // Beyond the note.
   {
     named: "St Antony the Great, a Cretan icon of the 16th century",
@@ -92,7 +149,7 @@ export const HERITAGE_PICTURES: readonly HeritagePicture[] = [
   {
     named: "The First Ecumenical Council, by Michael Damaskinos, 1591",
     place: "The collection of St Catherine, Heraklion (from the Vrontisi monastery)",
-    files: ["covers/councils/first-nicaea.v1.jpg", "history/media/first-council-of-nicaea.v1.jpg"],
+    files: ["covers/councils/first-nicaea.v1.jpg", "history/media/first-council-of-nicaea.v1.jpg", "covers/share/councils/first-council-of-nicaea.v1.jpg"],
     why: "Not in the note's first pass; added at the arbiter's word of 2026-11-11 because the First Council's cover and History's picture of the council are this icon, held in the Heraklion collection where the note puts St Gregory the Dialogist's (lib/reading/authorCovers.ts, lib/history/events.ts).",
   },
 ];

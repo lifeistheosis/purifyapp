@@ -47,7 +47,9 @@ import { CARD_BG } from "@/components/ui/Graphite";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { frameFits, ownEnd } from "@/lib/onboarding/dayFrame";
 import { keepDay } from "@/lib/onboarding/keepDay";
+import { todayHref } from "@/lib/onboarding/today";
 import { useWeekDay, type WeekDay } from "@/lib/onboarding/useWeek";
+import { useWeekHold } from "@/lib/onboarding/useWeekHold";
 import type { WeekStep, WeekStepKey } from "@/lib/onboarding/week";
 import { movePage, partsAfter, piecesBefore, stuckOver } from "@/lib/ui/inPageMove";
 import { goToReadingPlace, shiftToReadingPlace, visibleBand } from "@/lib/ui/readingPlace";
@@ -94,7 +96,9 @@ export function useDayHere(): boolean {
  */
 export function DayEnd({ className, plain = false }: { className?: string; plain?: boolean }) {
   const { t } = useTranslate();
-  const here = dayOfPage(useWeekDay(), usePathname());
+  const day = useWeekDay();
+  useWeekHold(day);
+  const here = dayOfPage(day, usePathname());
   const block = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   // Set by the reader's own Done, so the page goes with the card it opens that once, and never on a later visit.
@@ -146,7 +150,7 @@ export function DayEnd({ className, plain = false }: { className?: string; plain
               <p className="mt-2 font-heading text-title-sm font-bold leading-tight text-paper">{t("onboard.week.tomorrow", { title: t(here.tomorrow.titleKey) })}</p>
             ) : null}
             <Link
-              href="/"
+              href={todayHref()}
               className="tap-press mt-4 inline-flex min-h-11 items-center gap-2 rounded-pill border border-paper/22 bg-paper/[0.03] px-5 font-sans text-ui font-semibold text-paper"
             >
               {/* The way back in the words the app already has for it, in every language (the Catechism's card on Today). */}
@@ -190,6 +194,7 @@ export function DayEnd({ className, plain = false }: { className?: string; plain
  */
 export function DayKeptBy({ done, step }: { done: boolean; step?: WeekStepKey }) {
   const day = useWeekDay();
+  useWeekHold(day);
   const here = dayOfPage(day, usePathname(), ownEnd);
   const named = step && day && day.waiting != null && day.steps[day.waiting]?.key === step ? day.waiting : null;
   const waiting = step ? named : here && !here.kept ? here.index : null;
@@ -206,7 +211,9 @@ export function DayKeptBy({ done, step }: { done: boolean; step?: WeekStepKey })
  * day is kept even as the reader leaves for a parish's own site. It draws nothing.
  */
 export function DayKeptOnTap({ on }: { on: string }) {
-  const here = dayOfPage(useWeekDay(), usePathname(), ownEnd);
+  const day = useWeekDay();
+  useWeekHold(day);
+  const here = dayOfPage(day, usePathname(), ownEnd);
   const waiting = here && !here.kept ? here.index : null;
   useEffect(() => {
     if (waiting == null) return;
@@ -231,7 +238,9 @@ export const KEPT_AFTER_MS = 2000;
  * It draws nothing a reader sees, and is not in the page at all on any day but the reader's own.
  */
 export function DayKeptAt() {
-  const here = dayOfPage(useWeekDay(), usePathname(), ownEnd);
+  const day = useWeekDay();
+  useWeekHold(day);
+  const here = dayOfPage(day, usePathname(), ownEnd);
   const waiting = here && !here.kept ? here.index : null;
   const mark = useRef<HTMLSpanElement>(null);
   useEffect(() => {

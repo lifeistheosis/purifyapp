@@ -48,6 +48,7 @@ import {
   type QuoteSubject,
   type Tone,
 } from "./verseCard";
+import { cardFace } from "./cardFace";
 import { largeOf } from "./largePictures";
 
 /** The name the callers have always used: any words with a line under them. */
@@ -1443,7 +1444,8 @@ export async function prepareQuote(input: PictureWords, subject: QuoteSubject, s
   }
   const scratch = document.createElement("canvas").getContext("2d");
   if (!scratch) return null;
-  const face = await loadFace(subject.face);
+  // Never a picture of the heritage list, which stays in the app (./cardFace.ts).
+  const face = await loadFace(cardFace(subject.face));
   const picture = face?.picture ?? null;
   const plan = planQuote(input, subject, style, quoteMeasureOn(scratch, faces), picture);
   if (!plan) return null;

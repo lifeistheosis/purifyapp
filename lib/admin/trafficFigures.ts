@@ -33,6 +33,9 @@ export function mapTitle(period: Period): string {
 
 export type Tally = { key: string; label: string; count: number };
 
+/** A place's kind in a table and in its file: one place, so one word (lib/analytics/source.ts names the kinds as many). */
+export const PLACE_KIND: Record<string, string> = { search: "Search", social: "Social", email: "Email", assistant: "AI assistant", site: "Another site" };
+
 /** A share in words, never a bare zero for something that happened: "31%", "under 1%". */
 export function share(part: number, whole: number): string {
   if (whole <= 0 || part <= 0) return "0%";

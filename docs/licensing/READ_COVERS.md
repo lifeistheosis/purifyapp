@@ -99,13 +99,13 @@ to build anything. Squares are in `scripts/fetch-read-covers.mjs`.
 | `isaiah.v1.jpg` | The Prophet Isaiah | Isaiah | the same, board 05 (middle) | Anonymous Russian icon painters | 1497 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_05._Ezekiel,_Isaiah,_Jacob.jpg) |
 | `ezekiel.v1.jpg` | The Prophet Ezekiel | Ezekiel | the same, board 05 (left) | Anonymous Russian icon painters | 1497 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_05._Ezekiel,_Isaiah,_Jacob.jpg) |
 | `daniel.v1.jpg` | The Prophet Daniel | Daniel | the same, board 04 (left) | Anonymous Russian icon painters | 1497 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_04._Daniel,_David,_Solomon.jpg) |
-| `matthew.v1.jpg` | St Matthew the Evangelist | Matthew | The Apostle Matthew, icon | Unknown | Not given on the page | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:The_Apostle_Matthew.jpg) |
-| `mark.v1.jpg` | St Mark the Evangelist | Mark | St Mark the Evangelist | Emmanuel Tzanes | 1657 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Tzanes_Emmanuel_-_St_Mark_the_Evangelist_-_Google_Art_Project.jpg) |
+| `matthew.v1.jpg` | St Matthew the Evangelist | Matthew | Icon of the Apostle Matthew, from a Deesis, Hilandar Monastery, Mount Athos (the place and the date from other photographs of it, read 2026-12-27) | Unknown | 14th century | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:The_Apostle_Matthew.jpg) |
+| `mark.v1.jpg` | St Mark the Evangelist | Mark | St Mark the Evangelist, the Benaki Museum, Athens | Emmanuel Tzanes | 1657 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Tzanes_Emmanuel_-_St_Mark_the_Evangelist_-_Google_Art_Project.jpg) |
 | `luke.v1.jpg` | St Luke the Evangelist | Luke, Acts | St Luke, miniature in the Ostromir Gospels | Unknown | 1050s | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Ostromir_luke.jpg) |
 | `john.v1.jpg` | St John the Theologian | John, 1 to 3 John | Kirillo-Belozersky iconostasis, deesis row, no. 07 | Anonymous Russian icon painters | 1497 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_07_-_John_Evangelist.jpg) |
-| `johnPatmos.v1.jpg` | St John the Theologian, on Patmos | Revelation | St John the Evangelist and Prochorus on Patmos | Emmanuel Lambardos | 1602 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:John_the_Evangelist_and_Prochorus_by_E.Lambardos_(1602).jpg) |
+| `johnPatmos.v1.jpg` | St John the Theologian, on Patmos | Revelation | St John the Evangelist and Prochorus on Patmos, the Museum of Icons of the Hellenic Institute, Venice | Emmanuel Lambardos | 1602 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:John_the_Evangelist_and_Prochorus_by_E.Lambardos_(1602).jpg) |
 | `paul.v1.jpg` | St Paul the Apostle | Romans to Philemon, Hebrews | Kirillo-Belozersky iconostasis, deesis row, no. 14 | Anonymous Russian icon painters | 1497 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_14_-_Paul.jpg) |
-| `james.v1.jpg` | St James, brother of the Lord | James | St James the Brother of the Lord | Stephanos Tzangarolas | 1688 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Tzangarolas_Stephanos_-_St_James_the_Brother_of_the_Lord_-_Google_Art_Project.jpg) |
+| `james.v1.jpg` | St James, brother of the Lord | James | St James the Brother of the Lord, the Benaki Museum, Athens | Stephanos Tzangarolas | 1688 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Tzangarolas_Stephanos_-_St_James_the_Brother_of_the_Lord_-_Google_Art_Project.jpg) |
 | `peter.v1.jpg` | St Peter the Apostle | 1 and 2 Peter | Kirillo-Belozersky iconostasis, deesis row, no. 08 | Anonymous Russian icon painters | 1497 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Kirillo-Belozersky_iconostasis_08_-_Peter.jpg) |
 
 Notes, by file:
@@ -134,6 +134,9 @@ Notes, by file:
 - **Job**: inscribed "ІОВ ПРАВЕДНЫЙ". The page contradicts itself on the date
   (late 17th century in the description, circa 1800 in the date field); both
   are given above. Its square is 654px, as small as the Kirillo prophets'.
+  Read again on 2026-12-27 for Walking with Job's page, which shows it large:
+  the page holds one version, 883 by 1115, the one this was cut from, and it
+  is still public domain (PD-Art). Commons has no larger one, so it stays.
 - **Matthew**: the page states CC0 and names no painter and no date; its
   source is the PSTGU icon archive (icons.pstgu.ru, item 1429). The pale board
   joint down the left of the panel is left out of the square.

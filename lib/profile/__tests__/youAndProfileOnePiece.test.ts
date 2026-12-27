@@ -105,7 +105,7 @@ describe("Profile: who the reader is, and nothing of the account on its face", (
     expect(order.every((at) => at > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     // Never both at once: one id for the saint's picker, one ask of the website, one picture for You's to land on.
-    expect(code(PAGE)).toMatch(/\{wide \? null : \(\s*<div [^>]*>\s*<ReaderCard \/>/);
+    expect(code(PAGE)).toMatch(/\{wide \? null : \(\s*<div [^>]*>\s*\{awaited \? \(\s*outlines\s*\) : \(\s*<>\s*<ReaderCard \/>/);
     expect(frame).toContain("{wide ? (");
     // The editor draws the card itself.
     expect(frame).toContain("if (pathname.startsWith(EDITOR)) return <div className={SANS}>{children}</div>;");

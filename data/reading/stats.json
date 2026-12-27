@@ -260,5 +260,13 @@
   "anastasius-the-persian/martyrdom-of-anastasius": {"words":2248,"minutes":12,"sections":[[1,2248]]},
   "clement-of-ancyra/martyrdom-of-clement-of-ancyra": {"words":130,"minutes":1,"sections":[[1,130]]},
   "cyrus-and-john/martyrdom-of-cyrus-and-john": {"words":145,"minutes":1,"sections":[[1,145]]},
-  "dionysius-the-areopagite/life-of-dionysius-the-areopagite": {"words":571,"minutes":3,"sections":[[1,482],[2,53],[3,36]]}
+  "dionysius-the-areopagite/life-of-dionysius-the-areopagite": {"words":571,"minutes":3,"sections":[[1,482],[2,53],[3,36]]},
+  "demetrius-of-thessalonica/martyrdom-of-demetrius": {"words":527,"minutes":3,"sections":[[1,391],[2,78],[3,58]]},
+  "panteleimon-the-healer/panteleimon-in-the-witnesses": {"words":164,"minutes":1,"sections":[[1,46],[2,95],[3,23]]},
+  "john-climacus/hymns-to-john-climacus": {"words":80,"minutes":1,"sections":[[1,52],[2,28]]},
+  "macrina-the-younger/life-of-macrina": {"words":10966,"minutes":61,"sections":[[1,360],[2,205],[3,165],[4,244],[5,230],[6,210],[7,337],[8,290],[9,414],[10,174],[11,221],[12,488],[13,322],[14,223],[15,276],[16,333],[17,671],[18,413],[19,584],[20,348],[21,684],[22,117],[23,433],[24,546],[25,207],[26,541],[27,131],[28,345],[29,148],[30,216],[31,164],[32,675],[33,251]]},
+  "joachim-and-anna/life-of-joachim-and-anna": {"words":702,"minutes":4,"sections":[[1,432],[2,32],[3,89],[4,21],[5,40],[6,50],[7,38]]},
+  "olga-of-kiev/life-of-olga-of-kiev": {"words":1525,"minutes":8,"sections":[[1,642],[2,386],[3,167],[4,330]]},
+  "vladimir-of-kiev/life-of-vladimir-of-kiev": {"words":2812,"minutes":16,"sections":[[1,147],[2,821],[3,389],[4,79],[5,564],[6,189],[7,623]]},
+  "andrew-of-crete/great-canon-and-other-hymns": {"words":718,"minutes":4,"sections":[[1,317],[2,184],[3,217]]}
 }

@@ -84,6 +84,8 @@ describe("the Discover gallery", () => {
       expect(TILE_PREVIEWS[art.webp], `${art.webp} has no preview: run node scripts/tile-previews.mjs`).toBeTruthy();
       if (art.focus) expect(art.focus, d.href).toMatch(/^\d{1,3}% \d{1,3}%$/);
     }
+    // The wide door cuts a taller picture at its top and foot: the church's cross stood half out of it.
+    expect(doorArt("/parishes")!.art.focus).toBe("50% 20%");
     // One picture for one place: no two doors alike.
     expect(pictures.size).toBe(doors.length);
     // The tiles and the bands of Arrange sections draw the same one.
@@ -98,7 +100,7 @@ describe("the Discover gallery", () => {
       expect(d.blurb, d.href).not.toBe("");
       expect(EN[d.label], d.label).toBeTruthy();
       expect(EN[d.blurb], d.blurb).toBeTruthy();
-      // It is read under the picture, so it has to say what is inside.
+      // It is read under the name, so it has to say what is inside.
       expect(EN[d.blurb], `${d.href} repeats its name`).not.toBe(EN[d.label]);
     }
   });
@@ -124,6 +126,21 @@ describe("the Discover gallery", () => {
       // the English line in its place.
       for (const d of doors) expect(words[d.blurb], `${file} ${d.blurb}`).toBeTruthy();
     }
+  });
+
+  it("says it in a few words, in every language (note 66, his word: \"super simplified. So it's not too big\")", () => {
+    const messages = path.join(ROOT, "lib", "i18n", "messages");
+    for (const file of fs.readdirSync(messages).filter((f) => f.endsWith(".json"))) {
+      const words = JSON.parse(fs.readFileSync(path.join(messages, file), "utf8")) as Record<string, string>;
+      for (const d of doors) {
+        const line = words[d.blurb];
+        expect(line.split(/\s+/).length, `${file}: ${line}`).toBeLessThanOrEqual(file === "en.json" ? 4 : 6);
+        expect(line.length, `${file}: ${line}`).toBeLessThanOrEqual(34);
+        expect(line, file).not.toMatch(/[.。।۔]$/);
+      }
+    }
+    // Theology's own band has room for the fuller line, and keeps it.
+    expect(fs.readFileSync(path.join(ROOT, "app", "(app)", "theology", "page.tsx"), "utf8")).toContain('k="theology.historyLine"');
   });
 
   it("says no more than is true, in every language: the seven Councils, and no old count of the saints", () => {

@@ -20,6 +20,9 @@ import "server-only";
 //   that was given (a gift, a comp) stands beside a Plus they pay for, and
 //   nothing of theirs is touched (plusBesidePro).
 //
+//   Pro is over: a Plus they paid for that runs longer is theirs again
+//   (plusAfterPro).
+//
 // No push carries a reader's detail: it shows on a lock screen. The audit log
 // names the account.
 
@@ -29,12 +32,15 @@ import { emailByUserId } from "@/lib/admin/accountEmails";
 import { logActivity } from "@/lib/admin/activityLog";
 import { notifyOwner } from "@/lib/admin/ownerAlert";
 import { isTableAbsent } from "@/lib/admin/tableAbsent";
+import { effectsFor } from "@/lib/billing/lifecycleEvents";
+import { sourceForStore } from "@/lib/billing/plusSource";
 import { cancelGoogle, googleSubscriptions, refundGoogle, revenuecatGoogleConfigured } from "@/lib/billing/revenuecatGoogle";
 import { cancelWebSubscription, listSubscriptions, refundWebSubscription, revenuecatV2Configured } from "@/lib/billing/revenuecatV2";
+import { forGood, ownPlus, type HeldPlans } from "@/lib/billing/webhookGrant";
 import { sendEmailOnce } from "@/lib/email/ledger";
-import { lifetimeChargedEmail, lifetimeReminderEmail, lifetimeThanksEmail, plusOffForProEmail } from "@/lib/email/templates/account";
+import { lifetimeChargedEmail, lifetimeReminderEmail, lifetimeThanksEmail, plusOffForProEmail, plusTrialOffEmail } from "@/lib/email/templates/account";
 
-import { paysForPro, planOf, planOtherBilling, proRuns, remindNow, storeOf, willCharge, type PaysForPro, type ProAt, type Store } from "./lifetimeBilling";
+import { chargesNext, paysForPro, planOf, planOtherBilling, plusLeft, proAhead, proRuns, remindNow, storeOf, storeOfSource, willCharge, type PaysForPro, type ProAt, type Store } from "./lifetimeBilling";
 
 export type BillingDeps = {
   list: typeof listSubscriptions;
@@ -191,8 +197,9 @@ export async function remindBeforeCharge(
     const r = await turnOffPlus(userId, await proOnRow(admin, userId, now), d);
     turnedOff += r.turnedOff.length;
     for (const x of r.remind) {
-      // The day it charges: the store's own period end, from API v2.
-      const at = subs.find((s) => s.id === x.id && willCharge(s))?.current_period_ends_at ?? (x.chargeOn ? Date.parse(`${x.chargeOn}T00:00:00Z`) : null);
+      // The day it charges, to the minute, from API v2.
+      const known = subs.find((s) => s.id === x.id && willCharge(s));
+      const at = (known && chargesNext(known)) ?? (x.chargeOn ? Date.parse(`${x.chargeOn}T00:00:00Z`) : null);
       if (at === null || !remindNow(at, now)) continue;
       const to = await d.emailOf(userId);
       if (!to) continue;
@@ -210,6 +217,10 @@ export async function remindBeforeCharge(
  * pay for (plusBesidePro, below). It is refunded and that subscription ended,
  * on the website and in Google Play; in the App Store the member is told how to
  * ask Apple. Once for each charge: `chargeKey` is the period it paid for.
+ *
+ * RevenueCat may send one event twice in one instant. The money goes back once
+ * and the second try is refused, and whichever is done first writes. So what is
+ * said when no refund is confirmed is true of both.
  */
 export async function refundDoubleCharge(
   admin: SupabaseClient,
@@ -249,7 +260,7 @@ export async function refundDoubleCharge(
         body:
           where === "apple"
             ? "A member who already has Plus was charged by an App Store renewal. Only Apple refunds it; they have been told how to ask."
-            : `A member who already has Plus was charged on ${where === "google" ? "Google Play" : "the website"}, and the refund did not go through by itself. Refund it in RevenueCat; the audit log names the account.`,
+            : `A member who already has Plus was charged on ${where === "google" ? "Google Play" : "the website"}, and RevenueCat has not confirmed a refund. It may have gone back already: look there, and refund it if it has not. The audit log names the account.`,
         url: "/admin#tab=audit",
         kind: "owner-sale",
       })
@@ -259,38 +270,65 @@ export async function refundDoubleCharge(
   return refunded ? "refunded" : "told";
 }
 
-/** A payment for Plus, as the RevenueCat webhook heard of it; `key` is the period it paid for. */
-export type PlusCharge = { store: string; productId: string; key: string };
-
-const NOT_CHECKED = "plus.charge_not_checked";
+/** A payment for Plus, as the RevenueCat webhook heard of it; `key` is the period it paid for. A free trial (`trial`) begins one that has charged nothing yet. */
+export type PlusCharge = { store: string; productId: string; key: string; trial: boolean };
 
 /**
- * RevenueCat could not say whether a member pays for the Pro beside the Plus
- * they were charged for: the owner is told, once for each charge. RevenueCat
- * may send an event again, so the audit log is asked first whether this one was
- * told, and written before his phone rings, since it is what names the account.
- * A log that cannot be read stops nothing: told twice is better than never.
+ * A Plus that a higher plan already covers, undone: a charge is given back
+ * (refundDoubleCharge). A free trial has charged nothing, so there is nothing to
+ * give back: it is turned off before it does, or, where only they can, they are
+ * told to.
  */
-async function tellNotChecked(admin: SupabaseClient, userId: string, charge: PlusCharge, d: BillingDeps) {
+export async function undoPlus(admin: SupabaseClient, userId: string, charge: PlusCharge, now: Date = new Date(), deps: Partial<BillingDeps> = {}): Promise<unknown> {
+  if (!charge.trial) return refundDoubleCharge(admin, userId, charge.store, charge.productId, charge.key, now, deps);
+  const d = { ...DEFAULTS, ...deps };
+  const store = storeOf(charge.store.toLowerCase());
+  if (!store) return "not a store we sell through";
+  const r = await turnOffPlus(userId, await proOnRow(admin, userId, now), d);
+  const off = store !== "apple" && r.turnedOff.includes(store);
+  const to = await d.emailOf(userId);
+  if (to) {
+    const content = plusTrialOffEmail({ store, off });
+    const sent = await d.send(admin, { dedupeKey: `plus_trial_off:${userId}:${charge.key}`, kind: "plus_trial_off", userId, to, subject: content.subject, html: content.html, text: content.text });
+    // The same event again: it is off by now, and whoever had to hear of it has.
+    if (sent.status === "duplicate") return r;
+  }
+  // RevenueCat's list can come a moment after its event. A trial that was not in it is still on, so the owner looks before it charges.
+  await alertIfStuck(d, { ...r, checked: r.checked && (off || r.failed > 0 || store === "apple") }, "A free trial of Plus beside a higher plan");
+  void d.log({ actorEmail: "billing", action: "plus.trial_off", entityType: "entitlements", entityId: userId, detail: { ...r } });
+  return r;
+}
+
+/**
+ * RevenueCat could not say what a member pays for: the owner is told, once for
+ * each `chargeKey`. RevenueCat may send an event again, so the audit log is
+ * asked first whether this one was told, and written before his phone rings,
+ * since it is what names the account. A log that cannot be read stops nothing:
+ * told twice is better than never.
+ */
+async function tellOnce(admin: SupabaseClient, userId: string, action: string, detail: { chargeKey: string } & Record<string, unknown>, body: string, d: BillingDeps) {
   const { data } = await admin
     .from("admin_activity_log")
     .select("id")
     .eq("entity_type", "entitlements")
     .eq("entity_id", userId)
-    .eq("action", NOT_CHECKED)
-    .contains("detail", { chargeKey: charge.key })
+    .eq("action", action)
+    .contains("detail", { chargeKey: detail.chargeKey })
     .limit(1);
   if (data?.length) return;
-  await d.log({ actorEmail: "billing", action: NOT_CHECKED, entityType: "entitlements", entityId: userId, detail: { store: charge.store, chargeKey: charge.key } });
-  const apple = storeOf(charge.store.toLowerCase()) === "apple";
+  await d.log({ actorEmail: "billing", action, entityType: "entitlements", entityId: userId, detail });
   await d
-    .alert({
-      title: "Purify: a member's billing needs a look",
-      body: `A member who has Pro was charged for Plus, and RevenueCat could not say whether they pay for both. Nothing was refunded or ended. If they do, ${apple ? "only Apple can refund the Plus" : "refund the Plus there"}; the audit log names the account.`,
-      url: "/admin#tab=audit",
-      kind: "owner-sale",
-    })
+    .alert({ title: "Purify: a member's billing needs a look", body: `${body}; the audit log names the account.`, url: "/admin#tab=audit", kind: "owner-sale" })
     .catch(() => undefined);
+}
+
+/** Whether a member pays for the Pro beside the Plus they were charged for is not known. */
+function tellNotChecked(admin: SupabaseClient, userId: string, charge: PlusCharge, d: BillingDeps) {
+  const apple = storeOf(charge.store.toLowerCase()) === "apple";
+  const said = charge.trial
+    ? `began a free trial of Plus, and RevenueCat could not say whether they pay for that Pro. Nothing was charged yet, and nothing ended. If they do, ${apple ? "only they can cancel the trial" : "turn the trial off there"}`
+    : `was charged for Plus, and RevenueCat could not say whether they pay for both. Nothing was refunded or ended. If they do, ${apple ? "only Apple can refund the Plus" : "refund the Plus there"}`;
+  return tellOnce(admin, userId, "plus.charge_not_checked", { store: charge.store, chargeKey: charge.key }, `A member who has Pro ${said}`, d);
 }
 
 /**
@@ -298,7 +336,8 @@ async function tellNotChecked(admin: SupabaseClient, userId: string, charge: Plu
  * charge, or only word of it (`charge` null). Whether that Pro is paid for or
  * was given, RevenueCat alone can say (paysForPro), so it is asked.
  *
- *   yes        they pay for both: a charge is refunded and that Plus ended.
+ *   yes        they pay for both: a charge is refunded and that Plus ended, and
+ *              a free trial is turned off before it charges (undoPlus).
  *   no         their Pro was given to them, and Plus is what they pay for:
  *              both stand, and nothing of theirs is touched.
  *   not known  nothing is refunded and nothing ended, and of a charge the owner
@@ -315,9 +354,101 @@ export async function plusBesidePro(
   const subs = await d.list(userId);
   let pays = paysForPro(subs, null, now);
   if (pays === "not known") pays = paysForPro(subs, await d.google(userId), now);
-  if (charge && pays === "yes") await refundDoubleCharge(admin, userId, charge.store, charge.productId, charge.key, now, deps);
+  if (charge && pays === "yes") await undoPlus(admin, userId, charge, now, deps);
   if (charge && pays === "not known") await tellNotChecked(admin, userId, charge, d);
   return pays;
+}
+
+/** How long RevenueCat's own list may be behind the events it sends. */
+const LIST_LAG_MS = 3_600_000;
+
+/** The store of the plan that runs to this day and whether it renews, by the last word that was kept of it (plus_events), or null. */
+async function lastWordOf(admin: SupabaseClient, userId: string, day: string | null) {
+  const { data } = await admin
+    .from("plus_events")
+    .select("type, store, environment")
+    .eq("user_id", userId)
+    .eq("expires_at", day)
+    .order("event_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const word = data as { type: string; store: string | null; environment: string | null } | null;
+  return word && { plus_source: sourceForStore(word.store ?? undefined, word.environment ?? undefined), auto_renew: effectsFor(word).autoRenew };
+}
+
+/**
+ * Pro runs a day ahead or more, to a day named by a store we sell through: it
+ * was bought. No store knows the day of one that was given. In Pro's last day a
+ * word about Plus may be the step down to it, so that one counts as Plus's own.
+ */
+export async function boughtPro(admin: SupabaseClient, userId: string, row: HeldPlans, now: Date): Promise<boolean> {
+  if (!proAhead(row, now)) return false;
+  const word = await lastWordOf(admin, userId, row.pro_until);
+  return !!word && storeOfSource(word.plus_source) !== null;
+}
+
+/**
+ * Pro is over: it ended, was taken back, or was a free trial they did not go on
+ * with. They may have paid for a Plus that runs longer (audit F-61), so
+ * RevenueCat is asked what they have left of one (plusLeft). `row` is their row
+ * as the end of Pro left it: a longer Plus of theirs stands there already
+ * (lib/billing/webhookGrant.ts, proColumns), or Pro's day was written over it.
+ *
+ *   its day    stands from now on, with its own store and renewal. A later day
+ *              that is there already is not cut short.
+ *   none       a Plus of theirs that still stands is nothing they pay for: Pro
+ *              took its place in the App Store. It ends with Pro. A free week
+ *              that began by itself is not theirs to pay, and goes on.
+ *   not known  no day is changed, and the owner is told, once for each Pro. While
+ *              Pro ran, the row named Pro's store. A Plus that stands has its
+ *              own again, by the last word that was kept of it.
+ *
+ * `before` is the row as it stood. When it had word of that Plus itself within
+ * the hour, or of Pro's end already, RevenueCat's list may be behind it. Where
+ * the two disagree neither is followed, so a Plus just refunded is not given
+ * back, and one just bought is not taken.
+ *
+ * It writes only while the row stands as it was left: what came since is newer.
+ */
+export async function plusAfterPro(
+  admin: SupabaseClient,
+  userId: string,
+  { row, before }: { row: HeldPlans; before: HeldPlans | null },
+  chargeKey: string,
+  now: Date = new Date(),
+  deps: Partial<BillingDeps> = {},
+): Promise<void> {
+  // Plus that was given for good has no end, and RevenueCat knows nothing of it.
+  if (forGood(row)) return;
+  const d = { ...DEFAULTS, ...deps };
+  const notKnown = () => {
+    const body = "A member's Pro is over, and RevenueCat could not say whether a Plus they paid for still runs. No day was changed. If one runs, their account should have its last day, and if not, none";
+    return tellOnce(admin, userId, "plus.after_pro_not_checked", { chargeKey, plusUntil: row.plus_until }, body, d);
+  };
+  const write = (change: object) =>
+    admin
+      .from("entitlements")
+      .update({ ...change, updated_at: now.toISOString() })
+      .eq("user_id", userId)
+      .eq("plus_until", row.plus_until)
+      .eq("pro_until", row.pro_until)
+      .select("user_id");
+
+  const left = plusLeft(await d.list(userId), now);
+  const stands = (ownPlus(row) ?? 0) > now.getTime();
+  const justHeard = !!before?.updated_at && now.getTime() - Date.parse(before.updated_at) < LIST_LAG_MS && (ownPlus(before) !== null || !proRuns(before, now));
+  if (left === "not known" || (justHeard && stands !== (left !== "none"))) {
+    const name = await lastWordOf(admin, userId, row.plus_until);
+    if (name) await write(name);
+    return notKnown();
+  }
+  if (left === "none" && !stands) return;
+
+  const later = (is: string | null, day: string) => (is && Date.parse(is) > Date.parse(day) ? is : day);
+  const change = left === "none" ? { plus_until: row.pro_until } : { plus_until: later(row.plus_until, left.until), plus_source: left.source, auto_renew: left.renews };
+  const { data, error } = await write(change);
+  if (error) return notKnown();
+  if (data.length) void d.log({ actorEmail: "billing", action: "plus.after_pro", entityType: "entitlements", entityId: userId, detail: { chargeKey, was: row.plus_until, ...change } });
 }
 
 /** Whether Google Play can be cancelled and refunded by the server (RevenueCat's v1 key is set). */

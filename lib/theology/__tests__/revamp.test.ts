@@ -92,7 +92,7 @@ describe("the hub, transitionary (C)", () => {
   it("shows the nine as plates wherever all nine show at once, then the path's end and Go deeper", () => {
     const hub = code(HUB);
     const rest = hub.slice(hub.indexOf('return (\n    <div data-theology-head={head}>'));
-    const order = ["<PathPlates", 'id="go-deeper"', 't("discover.eyebrow")', 't("study.apologetics.goDeeper")', "{slots.waysRows}", "{slots.councils}", "{slots.more}"].map((s) =>
+    const order = ["<PathPlates", 'id={deeper}', 't("discover.eyebrow")', 't("study.apologetics.goDeeper")', "{slots.waysRows}", "{slots.councils}", "{slots.more}"].map((s) =>
       rest.indexOf(s),
     );
     for (const at of order) expect(at).toBeGreaterThan(-1);

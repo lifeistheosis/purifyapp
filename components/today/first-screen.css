@@ -1,0 +1,413 @@
+/*
+ * Today's first screen, "The hour" (2.1): components/today/FirstScreen.tsx. One great picture from edge to edge, running
+ * under the top bar, the words on the page's own dark beside it (under it, on a phone), and one quiet row below.
+ *
+ * Two things change its shape. In Light the bar is light and its words dark, so the picture begins under the bar and
+ * keeps its own night, as the front page's does. And a new reader's card for the week stands first on the page: the
+ * picture then begins under the card, a little lower. Both are asked of <html> and of the page, never of a script, so the
+ * first paint has the right one (the card's place is held by lib/onboarding/weekHold.ts).
+ */
+.tf {
+ --edge: 1.25rem;
+ --soft: color-mix(in srgb, var(--color-paper) 72%, transparent);
+ /* What of the picture lies under the bar. */
+ --under: 73px;
+ /* The picture is drawn up under the bar out of this box, and takes no box around it along: the page's own frame moved
+    73px as it came. */
+ display: flow-root;
+ font-family: var(--font-sans);
+ color: var(--color-paper);
+}
+.tf [hidden] {
+ display: none !important;
+}
+@media (max-width: 767.98px) {
+ .tf {
+  --under: calc(3rem + env(safe-area-inset-top, 0px));
+ }
+}
+.tf[data-app] {
+ --under: calc(4rem + var(--inset-top, 0px));
+}
+.tf-stage {
+ /* A night of its own on every palette, so its greys are counted on it. */
+ --soft: color-mix(in srgb, var(--color-paper) 74%, transparent);
+ position: relative;
+ margin-top: calc(-1 * var(--under));
+ background: var(--color-night);
+ color: var(--color-paper);
+}
+.tf-pic {
+ position: relative;
+ height: max(52svh, 20rem);
+ overflow: hidden;
+ background: var(--color-night);
+}
+.tf-pic img {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ object-position: 50% 30%;
+}
+/* Before its address is written there is no picture, and no mark of a missing one. */
+.tf-pic img:not([src]) {
+ visibility: hidden;
+}
+:where([data-motion="full"]) .tf-pic img {
+ transition: opacity 320ms var(--ease-house);
+}
+.tf-pic img[data-coming] {
+ opacity: 0;
+}
+/* The drawings carry their own fade, and nothing in them is darker than the page: laid on it as light alone, their edge is not seen. */
+.tf:not([data-part="feast"]) .tf-pic img {
+ mix-blend-mode: lighten;
+}
+/* An icon is given its fade here. */
+.tf[data-part="feast"] .tf-pic {
+ -webkit-mask-image: linear-gradient(to bottom, #000 62%, rgb(0 0 0 / 0.72) 78%, rgb(0 0 0 / 0.28) 91%, transparent);
+ mask-image: linear-gradient(to bottom, #000 62%, rgb(0 0 0 / 0.72) 78%, rgb(0 0 0 / 0.28) 91%, transparent);
+}
+/* A short phone cuts the drawing at its foot, and its own fade with it: it is given one here. */
+@media (max-width: 1023.98px) and (min-aspect-ratio: 1/2) {
+ .tf:not([data-part="feast"]) .tf-pic {
+  -webkit-mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
+  mask-image: linear-gradient(to bottom, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
+ }
+}
+.tf-words {
+ position: relative;
+ margin-top: -2.25rem;
+}
+.tf-in {
+ padding-inline: var(--edge);
+}
+.tf-line {
+ min-height: 1.4em;
+ font-size: 16px;
+ line-height: 1.4;
+ color: var(--soft);
+ text-wrap: balance;
+}
+.tf-line a {
+ transition: color 200ms var(--ease-house);
+}
+.tf-line a:hover {
+ color: var(--color-paper);
+}
+/* Unlayered and named with its section, over the headings' own rule (app/globals.css, h1 to h6). */
+.tf .tf-title {
+ min-height: 1.1em;
+ margin-top: 0.5rem;
+ font-family: var(--font-sans);
+ font-size: 34px;
+ font-weight: 600;
+ line-height: 1.1;
+ letter-spacing: -0.03em;
+ color: var(--color-paper);
+ overflow-wrap: break-word;
+}
+/* "Fr. John" goes to the next line whole, and is parted only where it has no room there either. */
+.tf-who {
+ display: inline-block;
+ max-width: 100%;
+}
+/* On a great feast's day there is no name, and an empty box would keep a line under the feast's. */
+.tf-who:empty {
+ display: none;
+}
+/* Only a feast's long name has its lines evened: in a greeting it left "Good" alone before a short name. */
+.tf .tf-title[data-long] {
+ font-size: 26px;
+ text-wrap: balance;
+ line-height: 1.16;
+ letter-spacing: -0.02em;
+}
+[dir="rtl"] .tf .tf-title {
+ min-height: 1.35em;
+ line-height: 1.35;
+ letter-spacing: 0;
+}
+/* A name the calendar has in English alone, on a page read from the right: its own lines stay close. */
+[dir="rtl"] .tf .tf-title[data-long] {
+ line-height: 1.12;
+ letter-spacing: -0.025em;
+}
+/* A door as tall as a finger (.hit-44), on one line too. */
+.tf .tf-title[data-long] > a {
+ display: block;
+}
+/* At a phone's larger letters the prayer's name goes under Begin when its longest word has no room beside it. */
+.tf-act {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 0.875rem 1.125rem;
+ margin-top: 1.375rem;
+}
+.tf-begin {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ flex: none;
+ min-height: 52px;
+ min-width: 8.25rem;
+ padding-inline: 1.75rem;
+ border-radius: 14px;
+ background: var(--color-paper);
+ color: var(--color-night);
+ font-size: 17px;
+ font-weight: 600;
+}
+.tf-prayer {
+ display: grid;
+ flex: 1 1 0;
+ gap: 2px;
+ min-width: min-content;
+}
+.tf-prayer-name {
+ min-height: 1.25em;
+ font-size: 17px;
+ font-weight: 600;
+ line-height: 1.25;
+ color: var(--color-paper);
+}
+.tf-soft,
+.tf-label {
+ min-height: 1.35em;
+ font-size: 15px;
+ line-height: 1.35;
+ color: var(--soft);
+}
+.tf-white {
+ font-size: 16px;
+ line-height: 1.35;
+ color: var(--color-paper);
+}
+.tf-day {
+ display: grid;
+ gap: 1.25rem;
+ padding: 1.75rem var(--edge) 0;
+}
+/* The row's place, until the reader's day is known: the saint's face and one line of readings. */
+.tf-day[data-held] {
+ min-height: calc(56px + 1.25rem + 44px + 1.75rem);
+}
+.tf-saint {
+ display: flex;
+ align-items: center;
+ gap: 0.875rem;
+ min-width: 0;
+}
+.tf-face {
+ position: relative;
+ flex: none;
+ width: 56px;
+ height: 56px;
+ overflow: hidden;
+ border-radius: 999px;
+}
+.tf-face img {
+ width: 100%;
+ height: 100%;
+}
+.tf-part {
+ display: grid;
+ gap: 2px;
+ min-width: 0;
+}
+/* Two in a line; one whose own words are wider takes a line to itself. */
+.tf-readings {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: flex-start;
+ gap: 1rem;
+}
+.tf-readings > * {
+ flex: 0 0 calc(50% - 0.5rem);
+ min-width: min-content;
+}
+
+/* ── A computer ── */
+@media (min-width: 1024px) {
+ .tf-line {
+  font-size: 18px;
+ }
+ .tf .tf-title {
+  margin-top: 0.875rem;
+  font-size: 56px;
+  line-height: 1.05;
+ }
+ .tf .tf-title[data-long] {
+  font-size: 40px;
+  line-height: 1.12;
+ }
+ .tf-prayer-name {
+  font-size: 19px;
+ }
+ .tf-soft,
+ .tf-label {
+  font-size: 16px;
+ }
+ .tf-white {
+  font-size: 17px;
+ }
+ .tf-begin {
+  min-height: 56px;
+  min-width: 10rem;
+ }
+ /* On a narrow computer less tall, as much as the picture is less wide: cut at its sides it would lose its own fade. */
+ .tf-stage {
+  height: min(700px, 49.8vw);
+  overflow: hidden;
+ }
+ .tf-pic {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: min(960px, 66.6%);
+  height: 100%;
+ }
+ .tf-pic img {
+  object-position: 50% 50%;
+ }
+ /* A feast's icon stands further from its long name, and melts toward it. */
+ .tf[data-part="feast"] .tf-pic {
+  width: min(840px, 58.4%);
+  -webkit-mask-image: linear-gradient(to left, #000 58%, rgb(0 0 0 / 0.7) 74%, rgb(0 0 0 / 0.24) 89%, transparent), linear-gradient(to top, transparent, rgb(0 0 0 / 0.3) 7%, rgb(0 0 0 / 0.74) 16%, #000 27%);
+  mask-image: linear-gradient(to left, #000 58%, rgb(0 0 0 / 0.7) 74%, rgb(0 0 0 / 0.24) 89%, transparent), linear-gradient(to top, transparent, rgb(0 0 0 / 0.3) 7%, rgb(0 0 0 / 0.74) 16%, #000 27%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+ }
+ [dir="rtl"] .tf[data-part="feast"] .tf-pic {
+  -webkit-mask-image: linear-gradient(to right, #000 58%, rgb(0 0 0 / 0.7) 74%, rgb(0 0 0 / 0.24) 89%, transparent), linear-gradient(to top, transparent, rgb(0 0 0 / 0.3) 7%, rgb(0 0 0 / 0.74) 16%, #000 27%);
+  mask-image: linear-gradient(to right, #000 58%, rgb(0 0 0 / 0.7) 74%, rgb(0 0 0 / 0.24) 89%, transparent), linear-gradient(to top, transparent, rgb(0 0 0 / 0.3) 7%, rgb(0 0 0 / 0.74) 16%, #000 27%);
+ }
+ /* An icon is bright to its top edge: it goes dark under the bar, whose words stand on it. */
+ .tf[data-part="feast"] .tf-pic img {
+  -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.3) 60px, #000 150px);
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.3) 60px, #000 150px);
+ }
+ .tf-words {
+  position: absolute;
+  inset: var(--under) 0 0;
+  margin-top: 0;
+  display: flex;
+  align-items: center;
+ }
+ .tf-in {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 2rem;
+ }
+ .tf-in > * {
+  max-width: 34rem;
+ }
+ /* A greeting stands on two lines, clear of the picture, in every language. */
+ .tf-in > .tf-title:not([data-long]) {
+  max-width: 27rem;
+ }
+ .tf-act {
+  margin-top: 2.25rem;
+ }
+ .tf-day {
+  display: flex;
+  align-items: center;
+  gap: 4.5rem;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 1.75rem 2rem 0;
+ }
+ .tf-day[data-held] {
+  min-height: calc(56px + 1.75rem);
+ }
+ .tf-readings {
+  flex-wrap: nowrap;
+  gap: 4.5rem;
+ }
+ .tf-readings > * {
+  flex: none;
+ }
+}
+
+@media (min-width: 1024px) and (max-width: 1199.98px) {
+ .tf .tf-title:not([data-long]) {
+  font-size: 48px;
+ }
+ .tf .tf-title[data-long] {
+  font-size: 34px;
+ }
+}
+
+/* ── With the week's card over it ──
+   The website keeps a slot for it, empty for most readers; the apps draw the card itself or nothing. */
+.tf-week {
+ padding-inline: 1.25rem;
+}
+/* As much as the card has under itself, so its place, held before it comes, ends where the card does. */
+.tf-week > * {
+ margin-bottom: 1rem;
+}
+:is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) {
+ padding-top: 1.25rem;
+}
+:is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf {
+ --under: 0px;
+}
+:is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf .tf-pic {
+ height: max(34svh, 15rem);
+}
+/* Lower, the picture is cut before its own fade: it is given one here, at its head and at its foot. */
+:is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf .tf-pic img {
+ -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.5) 9%, #000 24%, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
+ mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.5) 9%, #000 24%, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
+}
+@media (min-width: 1024px) {
+ .tf-week {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 2rem;
+ }
+ .tf-week > * {
+  margin-bottom: 0;
+ }
+ :is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) {
+  padding-top: 1.5rem;
+ }
+ :is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf .tf-stage {
+  height: min(560px, 49.8vw);
+ }
+ :is(html[data-week-hold] .tf-week, .tf-week:has(> :not([data-week-slot=""]))) + .tf .tf-pic {
+  height: 100%;
+ }
+}
+
+/* ── Light ── */
+html[data-reading-mode="parchment"] .tf {
+ --under: 0px;
+}
+@media (max-width: 1023.98px) {
+ html[data-reading-mode="parchment"] .tf-stage {
+  padding-bottom: 1.75rem;
+ }
+}
+
+/* ── The bars over it ──
+   A phone's own bar on the website (`overlay`, app/globals.css) is clear over the picture. Where no picture lies under
+   it, in Light and with the week's card first, it is the plain bar of every other page. */
+@media (max-width: 767.98px) {
+ html:is([data-reading-mode="parchment"], [data-week-hold], :has(.tf-week > [data-week-slot="asks"])):has(.tf) [data-mobile-topbar][data-overlay]:not([data-solid]) {
+  background-color: revert-layer;
+  border-bottom-color: revert-layer;
+  -webkit-backdrop-filter: revert-layer;
+  backdrop-filter: revert-layer;
+ }
+ html:is([data-reading-mode="parchment"], [data-week-hold], :has(.tf-week > [data-week-slot="asks"])):has(.tf) [data-mobile-topbar][data-overlay]:not([data-solid]) :is(a, button) {
+  background-color: revert-layer;
+  border-color: transparent;
+  color: revert-layer;
+ }
+}

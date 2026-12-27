@@ -56,6 +56,10 @@ describe("a key", () => {
     expect(key("ArrowDown", on(), { defaultPrevented: true })).toBe(false);
   });
 
+  it("is none on the button of a list that stands open (the languages at the website's foot)", () => {
+    expect(key("ArrowDown", on('[aria-haspopup][aria-expanded="true"]'))).toBe(false);
+  });
+
   it("is none where Space presses a button, though the arrow there still scrolls", () => {
     expect(key(" ", on("button"))).toBe(false);
     expect(key("ArrowDown", on("button"))).toBe(true);

@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+
 import type { MonthCell } from "@/lib/calendar/orthodox";
 import { Cross } from "@/components/ui/icons/Cross";
 import { Drop } from "@/components/ui/icons/Drop";
@@ -9,6 +11,7 @@ import { Restaurant } from "@/components/ui/icons/Restaurant";
 import { CalendarCell } from "./CalendarCell";
 import { preloadDayPictures } from "./dayPictures";
 import { FAST_META } from "./fastMeta";
+import { useNameRoom } from "./useNameRoom";
 import type { FastKind } from "@/lib/calendar/orthodox";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { dateLocale } from "@/lib/i18n/deviceDates";
@@ -70,6 +73,8 @@ export function CalendarGrid({
   inPlace?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const { locale, t } = useTranslate();
+  const days = useRef<HTMLDivElement>(null);
+  const room = useNameRoom(days);
   const mm = String(month + 1).padStart(2, "0");
   const styleQS = style === "old" ? "&style=old" : "";
 
@@ -110,7 +115,7 @@ export function CalendarGrid({
         ))}
       </div>
 
-      <div data-mock-allow="stripe" data-mock-why="the month grid's lines" className="grid grid-cols-7 border-l border-paper/12" onPointerOver={askAhead} onFocus={askAhead}>
+      <div ref={days} data-mock-allow="stripe" data-mock-why="the month grid's lines" className="grid grid-cols-7 border-l border-paper/12" onPointerOver={askAhead} onFocus={askAhead}>
         {cells.map((cell) => {
           const isSelected = cell.inMonth && cell.iso === selectedIso;
           return (
@@ -118,6 +123,7 @@ export function CalendarGrid({
               key={cell.iso}
               cell={cell}
               isSelected={isSelected}
+              room={room}
               href={`/calendar?m=${year}-${mm}&d=${cell.iso}${styleQS}`}
               replace={Boolean(inPlace)}
               onClick={inPlace}

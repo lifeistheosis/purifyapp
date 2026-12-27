@@ -77,15 +77,14 @@ export function ProfileTabClient() {
   // The card and the tray in their places while the session is read, and on
   // a first visit while the website says what the card holds: a line of words
   // here read as a broken screen. On a computer that place is the column's
-  // (AccountFrame), and their life here is read off the device.
-  if (!known || (awaited && !wide)) {
-    return (
-      <div aria-busy="true" aria-label={t("ui.loadingYourProfile")} className="space-y-4">
-        <CardOutline />
-        <TrayOutline />
-      </div>
-    );
-  }
+  // (AccountFrame).
+  const outlines = (
+    <div aria-busy="true" aria-label={t("ui.loadingYourProfile")} className="space-y-4">
+      <CardOutline />
+      <TrayOutline />
+    </div>
+  );
+  if (!known) return outlines;
 
   return (
     <>
@@ -95,8 +94,15 @@ export function ProfileTabClient() {
           quiet row to the account. On a computer the first two stand in the left column (AccountFrame). */}
       {wide ? null : (
         <div className="space-y-4 md:hidden native-md-block">
-          <ReaderCard />
-          <KeepTray />
+          {awaited ? (
+            outlines
+          ) : (
+            <>
+              <ReaderCard />
+              <KeepTray />
+            </>
+          )}
+          {/* Their days and the way on are read off this device: they wait for no answer. */}
           <LifeKeptHere className="pt-1" />
           <Link
             href="/account/security"

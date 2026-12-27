@@ -1,9 +1,11 @@
 import { notFound } from "next/navigation";
 
 import { NextAdmin } from "@/components/admin/next/NextAdmin";
+import ahead from "@/data/release/ahead.json";
 import baseline from "@/data/release/content-baseline.json";
 import board from "@/data/work/board.json";
 import { getAdminUser } from "@/lib/admin/access";
+import { ownIds } from "@/lib/release/ahead.mjs";
 import { currentContentIds } from "@/lib/release/contentIds.server";
 import { minimumProgress, nextVersion, type ContentIds } from "@/lib/release/updateMinimum";
 import type { Board } from "@/lib/work/board";
@@ -30,6 +32,7 @@ export default async function NextAdminPreviewPage({
   if (!isDev && !admin) notFound();
   const q = await searchParams;
   const page = PAGES.find((p) => p === q.page) ?? "home";
-  const next = { version: nextVersion(baseline.version), progress: minimumProgress(baseline.ids as ContentIds, currentContentIds()) };
+  const version = nextVersion(baseline.version);
+  const next = { version, progress: minimumProgress(baseline.ids as ContentIds, ownIds(currentContentIds(), ahead, version)) };
   return <NextAdmin board={board as Board} next={next} theme={q.theme === "light" ? "light" : "dark"} start={page} />;
 }

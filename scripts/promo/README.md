@@ -47,11 +47,12 @@ stills, the clips and the reels.
   the app no longer draws it. The promo test reads every script for the
   glyphs, the icon and the shape (`scripts/lib/four-point-star.mjs`
   measures a drawn one).
-- **Not the pictures on the heritage list.** None of the 31 pictures in
-  `docs/1.9-build/notes/pictures-heritage-law.md`, nor the two covers the
-  arbiter added beside them (frescoes, mosaics and icons held in Greece and
-  Italy: Mount Athos, Hosios Loukas, Nea Moni, Heraklion, Ravenna and the
-  rest), goes into a frame, a card, a video, a post, a store
+- **Not the pictures on the heritage list.** None of the pictures in
+  `lib/marketing/heritagePictures.ts` (frescoes, mosaics and icons held in
+  Greece and Italy: Mount Athos, Hosios Loukas, Nea Moni, Heraklion, Athens,
+  Ravenna, Venice and the rest, and a few whose home nobody names; the reasons
+  are in `docs/1.9-build/notes/pictures-heritage-law.md`)
+  goes into a frame, a card, a video, a post, a store
   picture or merchandise, and neither does a screen of the app that shows
   one, until he lifts it (his word of 2026-11-11 on that note: "let's use all
   the photos", kept in the app and never in ads). Greek and Italian law can
@@ -60,7 +61,6 @@ stills, the clips and the reels.
   with one: look 3 (St John Chrysostom's mosaic at Hosios Loukas), and edit
   frames 1 (the saint web, on that mosaic) and 9 (the wall of saints, with
   St Moses the Ethiopian of Dionysiou, Justinian of Ravenna and Chrysostom).
-  The list of their files is `lib/marketing/heritagePictures.ts`, and
   `lib/marketing/__tests__/heritagePictures.test.ts` fails any promo, card
   or store-picture script outside the Vault that names one. A screen that
   shows one is not a file name: look at every screen in a frame before it is

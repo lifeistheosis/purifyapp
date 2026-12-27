@@ -26,7 +26,6 @@ describe("what the apps never show", () => {
     for (const [page, half] of [
       ["app/(app)/prayers/page.tsx", "<PrayersDesktop"],
       ["app/(app)/discover/page.tsx", "<DoorTiles wide"],
-      ["app/(app)/bible/page.tsx", "<StartHereStrip />"],
       ["app/(app)/account/(you)/page.tsx", "<UnsignedAccount />"],
       ["app/(app)/account/(signed)/data/page.tsx", "<ProfileSettings />"],
     ]) {

@@ -261,7 +261,12 @@ export function weekFor(o: { road: Road; lean: Lean; level: Level | null; picks:
  * comes the next day (stepAfter, below). One past the week (`at` 8) that step
  * is behind the reader too.
  */
-export type WeekState = { at: number; day: string | null; passed: number; closed?: true };
+/**
+ * `plan`, only for a reader of the first steps of 2.1 (./firstSteps.ts): the seven days as they were shown, by name
+ * (planFirstWeek, below), so the week they were promised is the week they get. A reader without one has the week
+ * weekFor makes of their answers, as it always was.
+ */
+export type WeekState = { at: number; day: string | null; passed: number; closed?: true; plan?: readonly WeekStepKey[] };
 export const NEW_WEEK: WeekState = { at: 0, day: null, passed: 0 };
 
 /** Two steps passed over in a row end the week quietly: the reader has said no twice. */
@@ -274,10 +279,16 @@ export function parseWeek(raw: string | null): WeekState {
     const at = typeof w.at === "number" && Number.isInteger(w.at) && w.at >= 0 ? Math.min(w.at, PAST_THE_WEEK) : 0;
     const day = typeof w.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(w.day) ? w.day : null;
     const passed = typeof w.passed === "number" && Number.isInteger(w.passed) && w.passed >= 0 ? w.passed : 0;
-    return w.closed === true && at === WEEK_LENGTH ? { at, day, passed, closed: true } : { at, day, passed };
+    const plan = isPlan(w.plan) ? { plan: w.plan } : {};
+    return w.closed === true && at === WEEK_LENGTH ? { at, day, passed, closed: true, ...plan } : { at, day, passed, ...plan };
   } catch {
     return NEW_WEEK;
   }
+}
+
+/** Seven days by name, none twice, each one the app has. */
+function isPlan(v: unknown): v is readonly WeekStepKey[] {
+  return Array.isArray(v) && v.length === WEEK_LENGTH && new Set(v).size === WEEK_LENGTH && v.every((k) => typeof k === "string" && k in WEEK_STEPS);
 }
 
 export function weekOver(w: WeekState): boolean {
@@ -296,7 +307,7 @@ export function stepToday(w: WeekState, today: string): number | null {
 
 /** The reader opened today's step. */
 export function stepTaken(w: WeekState, today: string): WeekState {
-  return { at: Math.min(w.at + 1, WEEK_LENGTH), day: today, passed: 0 };
+  return { at: Math.min(w.at + 1, WEEK_LENGTH), day: today, passed: 0, ...planKept(w, today) };
 }
 
 /**
@@ -312,7 +323,7 @@ export function keptToday(w: WeekState, today: string): number | null {
 
 /** The reader closed today's step unopened. */
 export function stepPassed(w: WeekState, today: string): WeekState {
-  return { at: Math.min(w.at + 1, WEEK_LENGTH), day: today, passed: w.passed + 1 };
+  return { at: Math.min(w.at + 1, WEEK_LENGTH), day: today, passed: w.passed + 1, ...planKept(w, today) };
 }
 
 // --- After the week (2.0, the week's close) ------------------------------
@@ -354,7 +365,90 @@ export function afterToday(w: WeekState, today: string): boolean {
 
 /** The reader opened the step after the week, or closed it unopened: behind them either way. */
 export function afterMet(w: WeekState, today: string, passed: boolean): WeekState {
-  return { at: PAST_THE_WEEK, day: today, passed: passed ? w.passed + 1 : 0 };
+  return { at: PAST_THE_WEEK, day: today, passed: passed ? w.passed + 1 : 0, ...planKept(w, today) };
+}
+
+// --- The week with its Sunday (2.1, the first steps) -----------------------
+//
+// His note 26: "their first week, with the Liturgy on the real Sunday". Until now the first Liturgy stood on whichever
+// day the road gave it, a Friday as well as a Sunday. A reader of the first steps is shown seven days by name, and that
+// is the week they get: the road's own (weekFor), with its first Liturgy on the coming Sunday.
+
+const DAY_MS = 86_400_000;
+/** 0 for Sunday, of a day written YYYY-MM-DD. */
+const weekday = (day: string) => new Date(`${day}T12:00:00Z`).getUTCDay();
+export const dayAfter = (day: string, n = 1) => new Date(Date.parse(`${day}T12:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+
+/** What fills the week of a reader who has a parish, where their road would have them find one. Never a page they have. */
+const IN_A_PARISH: readonly WeekStepKey[] = ["readings", "churchYear", "beforeSleep", "creed", "morningRule"];
+
+/**
+ * The seven days of a reader of the first steps, by name, on the day they are shown them.
+ *
+ * The road's own week, the first pick leading it, with these changes on every road outside the Church's own:
+ *   - the Liturgy stands on the Sunday (planOn). Someone who begins on a Sunday meets its guide on the Saturday, its eve;
+ *   - someone who named a Church is not asked to find a parish: their road's next step stands there;
+ *   - someone who has not been yet finds a parish the day before the Liturgy, not after it, so a week begun on a Saturday
+ *     has both at its end;
+ *   - "The Liturgy", picked first by someone new, begins with the Trisagion Prayers, as it does for a reader who is
+ *     learning, since the Liturgy itself has its own day.
+ * The practicing, and those coming back, have been to the Liturgy: their week is the road's as it is.
+ */
+export function planFirstWeek(o: { road: Road; lean: Lean; level: Level | null; picks: readonly Intent[]; inParish: boolean }, today: string): WeekStepKey[] {
+  const level = o.level === "inquirer" ? "learning" : o.level;
+  const own = weekFor({ ...o, level }).map((s) => s.key);
+  if (o.road === "practicing" || o.road === "returning") return own;
+  const picked = new Set<WeekStepKey>(o.picks.slice(0, 3).map((p) => pickStep(p, level, o.road, o.lean)));
+  const rest: WeekStepKey[] = own.filter((k) => k !== "firstLiturgy" && k !== "parish");
+  const room = WEEK_LENGTH - (o.inParish ? 1 : 2);
+  // One too many: the last the road gave and the reader did not ask for.
+  while (rest.length > room) rest.splice(rest.findLastIndex((k, i) => i > 0 && !picked.has(k)), 1);
+  for (const key of IN_A_PARISH) {
+    if (rest.length < room && !rest.some((k) => WEEK_STEPS[k].href === WEEK_STEPS[key].href)) rest.push(key);
+  }
+  return [...planOn({ ...NEW_WEEK, plan: [...rest, ...(o.inParish ? [] : (["parish"] as const)), "firstLiturgy"] }, today)!];
+}
+
+/**
+ * The plan as it stands today, or null for a reader without one. A week waits for its reader, one step for each day they
+ * open Purify, so a day away would carry the Liturgy past its Sunday: until it is behind them it is put on the next
+ * Sunday again, among the days still to come, and the search for a parish just before it. What is behind them stays.
+ */
+export function planOn(w: WeekState, today: string): readonly WeekStepKey[] | null {
+  if (!w.plan) return null;
+  const behind = w.plan.slice(0, w.at);
+  const ahead = w.plan.slice(w.at);
+  if (!ahead.includes("firstLiturgy")) return w.plan;
+  const rest = ahead.filter((k) => k !== "firstLiturgy" && k !== "parish");
+  const parish = ahead.includes("parish");
+  // The next step is today's, or tomorrow's once today's is behind them.
+  const next = w.day === today ? dayAfter(today) : today;
+  let sunday = (7 - weekday(next)) % 7;
+  // The very first day is the reader's own first pick, on a Sunday too. And nobody is sent to the Liturgy before they have
+  // a parish to go to: with no day left before this Sunday to look for one, both stand at the week's end, before the next.
+  const first = w.at === 0 ? 1 : 0;
+  if (sunday < first + (parish ? 1 : 0)) sunday += 7;
+  const at = Math.min(sunday, ahead.length - 1);
+  const eve = parish ? at - 1 : -1;
+  const days: WeekStepKey[] = [];
+  for (let i = 0; i < ahead.length; i++) days.push(i === at ? "firstLiturgy" : i === eve ? "parish" : rest.shift()!);
+  return [...behind, ...days];
+}
+
+/** The plan carried on as it stands, when a step goes behind the reader. */
+function planKept(w: WeekState, today: string): Pick<WeekState, "plan"> {
+  const plan = planOn(w, today);
+  return plan ? { plan } : {};
+}
+
+/** The reader's seven steps today: the days they were shown where they have a plan, else the week of their answers. */
+export function weekNow(w: WeekState, today: string, o: Parameters<typeof weekFor>[0]): WeekStep[] {
+  return planOn(w, today)?.map((k) => WEEK_STEPS[k]) ?? weekFor(o);
+}
+
+/** The step after this reader's week: none for one whose week held the Liturgy and had a parish before it. */
+export function afterWeek(w: WeekState, week: readonly WeekStep[]): WeekStep | null {
+  return w.plan?.includes("firstLiturgy") ? null : stepAfter(week);
 }
 
 /** The device's own day, YYYY-MM-DD: a week turns over at the reader's midnight, not Greenwich's. */

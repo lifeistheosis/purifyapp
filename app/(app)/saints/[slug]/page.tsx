@@ -13,6 +13,7 @@ import { MiraclesSection } from "@/components/saints/MiraclesSection";
 import { LicensedWorksSection } from "@/components/saints/LicensedWorksSection";
 import { HymnsSection } from "@/components/saints/HymnsSection";
 import { BookmarkSaintButton } from "@/components/saints/BookmarkSaintButton";
+import { ShareButton } from "@/components/ui/ShareButton";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { DayEnd } from "@/components/onboarding/DayFrame";
 import { getLicensedWorks } from "@/lib/saints/licensedWorks";
@@ -202,8 +203,14 @@ export default async function SaintPage({ params }: { params: Params }) {
   };
   const panels: SaintDoorPanels = {};
   for (const id of saintTabs(doors)) panels[id] = panel[id]();
-  // Save rides in the top bar on a phone, beside the way back (round 3b D).
-  const save = <BookmarkSaintButton slug={saint.slug} name={saint.name} variant="bar" />;
+  // Share and Save, a pair after the bar's search on a phone, as an event's are (EventBarActions). Share stood alone
+  // under his title until his word of 2026-12-26: it "doesn't really fit".
+  const actions = (
+    <>
+      <ShareButton title={saint.name} round className="border-0 bg-transparent text-paper/70 hover:text-paper" />
+      <BookmarkSaintButton slug={saint.slug} name={saint.name} variant="bar" />
+    </>
+  );
 
   return (
     <>
@@ -228,7 +235,7 @@ export default async function SaintPage({ params }: { params: Params }) {
         backFallback="/saints"
         revealTitleOn="saint-name"
         overlay={Boolean(hero)}
-        trailing={save}
+        trailing={actions}
       />
       <section className="bg-night px-5 md:px-8">
         <SaintInReadersLanguage slug={saint.slug}>

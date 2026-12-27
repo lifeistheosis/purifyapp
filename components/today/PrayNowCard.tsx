@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { todayRuleCard } from "@/lib/prayers/myRule";
 import { ruleIdForHour, type HourRuleId } from "@/lib/prayers/ruleForHour";
 import { PRAYER_EVENT } from "@/lib/prayers/storage";
+import { useHour } from "@/lib/prayers/useHour";
 import { useMyRule } from "@/lib/prayers/useMyRule";
 import { isKept } from "@/lib/rhythm/marks";
 import { todayKey } from "@/lib/rhythm/dayKey";
@@ -15,7 +16,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 /**
  * "Pray" on the mobile Today shell. The prayer the hour calls for leads the
  * screen from the day's lead now, with its one white Begin
- * (components/today/GreetingHeader.tsx; 1.9, the fifteen screens). Here, the
+ * (components/today/FirstScreen.tsx; 1.9, the fifteen screens). Here, the
  * rest of the day's prayers as rows in one tray, a name, one line and the
  * chevron, the Prayer Rope Anthem last. It was the hour's card with the
  * Pantocrator's light and tiles two to a row (1.8, the owner's pick B of
@@ -55,13 +56,8 @@ export function PrayRail({ className }: { className?: string }) {
   // The clock is client-only: a server render bakes the build's hour into
   // the Android export. The card keeps its place and shows its words once
   // the hour is known, so an evening reader never sees "Morning" flash by.
-  const [ruleId, setRuleId] = useState<HourRuleId | null>(null);
-  /* eslint-disable react-hooks/set-state-in-effect -- one-time hydration
-     gate, the same as TodayHourRule's. */
-  useEffect(() => {
-    setRuleId(ruleIdForHour(new Date().getHours()));
-  }, []);
-  /* eslint-enable react-hooks/set-state-in-effect */
+  const hour = useHour();
+  const ruleId = hour === null ? null : ruleIdForHour(hour);
   const kept = useKeptToday();
   const mine = useMyRule();
   const now: HourRuleId = ruleId ?? "morning";

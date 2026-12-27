@@ -214,7 +214,7 @@ export const SOFT = "\u00AD";
  * draws each as a block of its own, so the word stays whole on any phone it
  * fits and breaks only where it does not; nameLines counts the block's lines.
  */
-const WIDE_WORDS = ["Constan|tinople", "Wonder|worker", "Amphi|lochius", "Barthol|omew", "Chryso|gonus", "Velich|kovsky"] as const;
+const WIDE_WORDS = ["Constan|tinople", "Wonder|worker", "Amphi|lochius", "Barthol|omew", "Chryso|gonus", "Velich|kovsky", "Thessa|lonica"] as const;
 const BREAKS = new Map<string, string>(WIDE_WORDS.map((w) => [w.replace("|", ""), w.replace("|", SOFT)]));
 
 /**

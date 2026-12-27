@@ -35,7 +35,7 @@ describe("1. You says the streak once", () => {
       expect(bars.length, file).toBeGreaterThan(0);
       for (const bar of bars) expect(bar, file).toContain("streak={false}");
     }
-    for (const file of ["components/today/TodayMobileV3.tsx", "components/mobile/PrayersMobile.tsx", "components/mobile/BibleMobile.tsx", "components/mobile/DiscoverMobile.tsx"]) {
+    for (const file of ["components/today/TodayMobileV3.tsx", "components/mobile/PrayersMobile.tsx", "app/(app)/bible/page.tsx", "components/mobile/DiscoverMobile.tsx"]) {
       expect(read(file), file).not.toContain("streak={false}");
     }
   });
@@ -321,8 +321,8 @@ describe("5. Prayers in four parts", () => {
 });
 
 describe("2. Discover's doors as tiles, and Arrange sections", () => {
-  // The tiles took their own pictures and the lines under them on 2026-12-24 (his word: "can you make this design
-  // the standard?"); lib/discover/__tests__/doorGrid.test.ts holds that. This holds what round 12 brought and stays.
+  // The tiles took their own pictures on 2026-12-24 (his word: "can you make this design the standard?") and the
+  // wide box with its line inside on 2026-12-27 (note 66); lib/discover/__tests__/doorGrid.test.ts holds that. This holds what round 12 brought and stays.
   const discover = read("components/mobile/DiscoverMobile.tsx");
   const library = read("components/discover/DiscoverLibrary.tsx");
   const tiles = read("components/discover/DoorTiles.tsx");
@@ -334,14 +334,14 @@ describe("2. Discover's doors as tiles, and Arrange sections", () => {
     expect(discover).toMatch(/label: <T k="nav\.community" \/>,\s*href: "\/community"/);
   });
 
-  it("each tile is its picture and its name on the picture's dark foot, two across", () => {
-    expect(tiles).toContain('className="dark-island relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-night-deep"');
+  it("each tile is its picture, wide, and its words on the picture's dark foot", () => {
+    expect(tiles).toContain('className="dark-island relative block aspect-[11/5] overflow-hidden rounded-[22px] bg-night-deep md:aspect-[16/9]"');
     // The picture as one masked layer, as a band's is: a shade laid over it showed a hair of the picture round the corners.
     expect(tiles).toContain('<span aria-hidden data-tile-picture="" className="tile-picture absolute inset-0 bg-night-soft">');
     expect(read("app/globals.css")).toMatch(/\.tile-picture \{\s*-webkit-mask-image: linear-gradient\(to top, rgb\(0 0 0 \/ 0\) 0%/);
     expect(tiles).not.toContain("bg-gradient-to-t");
     // A word longer than the tile is wide wraps inside it.
-    expect(tiles).toMatch(/data-tile-name="" className="relative min-w-0 break-words hyphens-auto /);
+    expect(tiles).toMatch(/data-tile-name="" className="relative min-w-0 text-balance break-words hyphens-auto /);
     // Never an empty box while its picture comes: the tiny preview, blurred, under it.
     expect(tiles).toMatch(/door\.preview \? \(\s*<span aria-hidden className="absolute inset-0 scale-110 bg-cover bg-center blur-md"/);
     // In the reader's own order, laid before the first paint by the list's own script.

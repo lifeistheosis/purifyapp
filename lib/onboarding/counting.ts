@@ -38,6 +38,16 @@ import { BACKGROUNDS, FASTING_RULES, INTENTS, LEVELS, type Background, type Inte
  */
 export const COUNT_VERSION = roadsBuilt() ? 6 : 5;
 
+/**
+ *   7  2.1's website: a new reader's first steps (./firstSteps.ts), for the part of new readers who meet them
+ *      (./flags.ts, FIRST_STEPS_SHARE). The prayer, its finish, the question of the Church and the week are screens of
+ *      their own; the two questions they share with the welcome keep their names. Both shapes are counted at the same
+ *      time, so everything a reader of the first steps sends says 7, to their thirtieth day, and the two are read side by
+ *      side and never added together (lib/admin/onboardingSummary.ts). The Church a reader names is not counted: only
+ *      what it says of how far along they are, which the question before it already said.
+ */
+export const FIRST_STEPS_COUNT_VERSION = 7;
+
 export const ONBOARDING_STEPS = [
   "welcome",
   "returning",
@@ -49,6 +59,12 @@ export const ONBOARDING_STEPS = [
   "intent",
   "reminders",
   "handoff",
+  // The first steps' own (version 7).
+  "today",
+  "prayer",
+  "finish",
+  "church",
+  "week",
 ] as const;
 export type CountStep = (typeof ONBOARDING_STEPS)[number];
 

@@ -461,7 +461,7 @@ export function ReadersTab() {
         {data && data.missing.length > 0 ? <Quiet>{`Not on this database yet: ${data.missing.join(", ")}.`}</Quiet> : null}
       </div>
 
-      <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,1fr)_352px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3.5 lg:grid-cols-[minmax(0,1fr)_352px]">
         <div className={selected ? "hidden lg:block" : undefined}>{list}</div>
         <div className={selected ? undefined : "hidden lg:block"}>
           {selected ? <ReaderCard key={selected} id={selected} onChanged={changed} onBack={() => setSelected(null)} /> : side}

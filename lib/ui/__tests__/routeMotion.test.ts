@@ -609,6 +609,18 @@ describe("a picture that leads to its own page", () => {
     expect(wears(picture)).toBe(true);
   });
 
+  it("is worn by one picture alone when the card stays on the page: the bell's panel, fading", () => {
+    const picture = fake("span", { "data-carry": "/release/banner.jpg" });
+    stage([fake("a", { href: "/whats-new" }, [picture])]);
+    liftFrom(picture as unknown as EventTarget);
+    expect(wears(picture)).toBe(true);
+    Object.assign(picture, { isConnected: true });
+    const head = fake("div", { "data-carry-into": "/release/banner.jpg" });
+    stage([picture, head]);
+    carryIn("/whats-new");
+    expect([wears(picture), wears(head)]).toEqual([false, true]);
+  });
+
   it("goes into a head that takes whatever comes when nothing has its key", () => {
     const picture = fake("span", { "data-carry": "/icons/rule.jpg" });
     stage([fake("a", { href: "/prayers/personal/" }, [picture])]);

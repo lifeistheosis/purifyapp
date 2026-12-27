@@ -141,14 +141,20 @@ describe("a saint's page", () => {
     expect(keyframes).not.toContain("transform");
   });
 
-  it("puts Save in the bar on a phone and Share at the end of the row, as the design does", () => {
+  it("puts Share and Save in the bar on a phone, a pair as an event's are, and nothing under his title", () => {
+    // His word of 2026-12-26: Share "doesn't really fit" in the middle of the page.
     const page = code(PAGE);
-    expect(page).toMatch(/<BookmarkSaintButton[^>]*variant="bar"/);
-    expect(page).toMatch(/trailing=\{save\}/);
+    expect(page).toMatch(/const actions = \(\s*<>\s*<ShareButton title=\{saint\.name\} round [^>]*\/>\s*<BookmarkSaintButton[^>]*variant="bar"[^>]*\/>\s*<\/>\s*\);/);
+    expect(page).toMatch(/trailing=\{actions\}/);
+    // One ink with the bar's own search and menu, as on an event's page.
+    expect(page).toMatch(/<ShareButton[^>]*className="border-0 bg-transparent text-paper\/70 hover:text-paper"/);
+    expect(code("components/saints/BookmarkSaintButton.tsx")).toContain('"text-paper/70 hover:text-paper"');
+    // A computer has no such bar: the row under his title is the computer's alone, and never the iPad app's, which has.
     const hero = code("components/saints/SaintHero.tsx");
-    expect(hero).toContain("<ShareButton title={saint.name} round />");
-    // A computer has no such bar: Save stays in its row there.
-    expect(hero).toContain('className="hidden md:inline-flex native-md-hidden"');
+    const row = hero.match(/<div\s+data-saint-actions=""\s+className="([^"]*)"[\s\S]*?<\/div>/);
+    expect(row?.[1].split(" ")).toEqual(expect.arrayContaining(["hidden", "md:flex", "native-md-hidden"]));
+    expect(row?.[0]).toContain("<ShareButton title={saint.name} round />");
+    expect(hero.match(/<ShareButton/g)).toHaveLength(1);
   });
 
   it("asks for more of his writings in the Writings, at their foot, not under his name (2.1)", () => {

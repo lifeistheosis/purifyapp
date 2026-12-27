@@ -30,6 +30,10 @@ export const ICON_FACES: Readonly<Record<string, number>> = {
   "apostle-mark.jpg": 2,
   // 308 by 800, standing in a bishop's vestments: his face about a sixth down (2.1).
   "apostle-james-brother-of-the-lord.jpg": 4,
+  // 315 by 420, cut close to his head and shoulders: his face just above the middle.
+  "demetrius-of-thessalonica.jpg": 40,
+  // 315 by 420, cut close: his face at the middle.
+  "charalampus-of-magnesia.jpg": 55,
 };
 
 /** Where to cut an icon for a round frame: its own point, or 20%. */

@@ -1,5 +1,6 @@
 // Written by scripts/tile-previews.mjs from public/art and public/discover/tiles. Do not edit by hand.
 export const TILE_PREVIEWS: Readonly<Record<string, { src: string; of: string }>> = {
+  "/art/bible.webp": { src: "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADQAQCdASoQAAgAAsBMJaQAAq8rRdKAAAD++mUSq95fhOupd60BNOhkv52K3kMZq4CKDzTn7gDg3aRosAAAAA==", of: "c68141122dfd" },
   "/art/calendar.webp": { src: "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwAQCdASoQAAkAAsBMJaQAEP3LFY4IpBAA/u0oeMkCPa8O5MrVv7YKXStNedbs0cFo0gedzIDoNqL4dPip/QBcIL7/M3QwyHu8ijCaROL8fTUdx3TAAAAA", of: "01f2f193f254" },
   "/art/chants.webp": { src: "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAQCdASoQAAwAAsBMJaQAAxZriHYo0AD++VDlj3Q10tKKPIpB7UKKwXLlbhs4/TppQbNQHiAtHIfD6kfHzhnSZixS3rOwvZSo4gCxPOJL/c1+NcAAAA==", of: "7f37bbb2d74d" },
   "/art/chat.webp": { src: "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoQAAkAAsBMJaQAAv9vrYbjegAA/t31L3gTytG2vfVsrz4f7dsc1EZfUUnxfUN11DyCu7GDzIA1bLVrr3OAAA==", of: "778cbe4e4472" },

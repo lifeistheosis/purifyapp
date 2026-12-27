@@ -5,7 +5,9 @@
 // carries each, New York's first, and shows the visitor's own before it is painted (components/marketing/front).
 
 import { churchDayOf } from "@/lib/calendar/churchDay";
+import type { CourseOrder } from "@/lib/calendar/course";
 import { movableLabelOn, paschaOf, shiftForStyle, type PaschaReckoning, type ReadingRef } from "@/lib/calendar/orthodox";
+import { paschaReckoningFor } from "@/lib/calendar/pascha";
 import type { CalendarStyleDefault } from "@/lib/calendar/styleDefault";
 import { HERITAGE_STEMS } from "@/lib/marketing/heritagePictures";
 import { COVER_FACES, saintPicture, type SaintPicture } from "@/lib/today/saintFaces";
@@ -75,8 +77,10 @@ export function fastIsKnownWrong(at: Date, style: CalendarStyleDefault, rule: st
   return daysToPascha === 1 && rule === "lentWineOil";
 }
 
-/** The page knows no visitor's Church, so it keeps the Pascha churchDayOf keeps when it is told of none. */
+/** The front page knows no visitor's Church, so it keeps the Pascha churchDayOf keeps when it is told of none. */
 const PASCHA: PaschaReckoning = "orthodox";
+/** The order that churchDayOf reads for a reader who has named no Church. */
+const NO_CHURCH: CourseOrder = "slavic";
 /** Lazarus Saturday to Pascha itself, the Ascension and Pentecost, by days from Pascha. */
 const GREATER = new Set([-8, -7, -6, -5, -4, -3, -2, -1, 0, 39, 49]);
 
@@ -84,15 +88,19 @@ const GREATER = new Set([-8, -7, -6, -5, -4, -3, -2, -1, 0, 39, 49]);
  * The name of a day that moves with Pascha and is greater than any saint of its date. churchDayOf names the date's own
  * first, so Pascha itself would read as a saint's relics.
  */
-export function movingDay(at: Date): string | null {
-  const days = Math.round((at.getTime() - paschaOf(at.getUTCFullYear(), PASCHA).getTime()) / (24 * HOUR));
-  return GREATER.has(days) ? movableLabelOn(at, PASCHA) : null;
+export function movingDay(at: Date, reckoning: PaschaReckoning = PASCHA): string | null {
+  const days = Math.round((at.getTime() - paschaOf(at.getUTCFullYear(), reckoning).getTime()) / (24 * HOUR));
+  return GREATER.has(days) ? movableLabelOn(at, reckoning) : null;
 }
 
-export function frontDay(day: string, style: CalendarStyleDefault): FrontDay {
+/**
+ * One day for one calendar. The front page asks for it with no Church; a new reader's first steps ask with the order of
+ * the Church they have just named, and the day is then that Church's own, its Pascha too (Finland's is the Western).
+ */
+export function frontDay(day: string, style: CalendarStyleDefault, order: CourseOrder = NO_CHURCH): FrontDay {
   const at = new Date(`${day}T12:00:00Z`);
-  const { headline, headlineSaint, fast, readings, pascha } = churchDayOf(at, style);
-  const moving = movingDay(at);
+  const { headline, headlineSaint, fast, readings, pascha } = churchDayOf(at, style, order);
+  const moving = movingDay(at, paschaReckoningFor(order, style));
   const saint = moving ? null : headlineSaint;
   return {
     day,

@@ -1,0 +1,396 @@
+/*
+ * The Bible's front page (note 70; components/bible/front/BibleFront.tsx), in the page frame (components/page/frame.css). One page
+ * for every width. A phone: the picture, today's readings, then the Old Testament and the New side by side. A computer: the picture
+ * and the readings stay at the left, and the books pass beside them in three columns.
+ */
+
+/* The app's own bar says the page's name, and the website's page says it itself. */
+html:not(.is-native) .bf > [data-tab-topbar],
+html.is-native .bf-name {
+ display: none;
+}
+
+/* The drawing melts into the page: where it is dark, the page's own dark is seen. Nothing is written on it. */
+.bf-pic {
+ --foot: 82%;
+ position: relative;
+ height: clamp(180px, 34svh, 288px);
+ margin: -1.5rem calc(-1 * var(--side)) 0;
+ overflow: hidden;
+ isolation: isolate;
+ background: var(--color-night);
+}
+.bf-pic img {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: calc(100% / 0.82);
+ max-width: none;
+ object-fit: cover;
+ object-position: 84% 50%;
+ mix-blend-mode: lighten;
+}
+/*
+ * It goes out at its head under the bar and at its foot, and on a computer at its sides, so that the blackest palettes show no edge.
+ * The page's own night lies over it: a mask would leave steps of one grey in the dark, seen on a good screen at night.
+ */
+html:not([data-reading-mode="parchment"]) .bf-pic::after {
+ content: "";
+ position: absolute;
+ inset: 0;
+ background: var(--across, none), linear-gradient(to bottom, var(--color-night) 1px, transparent 34px, transparent calc(100% - 22px), var(--color-night) calc(100% - 1px));
+}
+
+.bf h1,
+.bf h2,
+.bf h3 {
+ font-family: var(--font-sans);
+ font-weight: 600;
+ color: var(--color-paper);
+}
+.bf-name {
+ margin-bottom: 1.25rem;
+ font-size: min(34px, 9vw);
+ line-height: 1.1;
+ letter-spacing: -0.03em;
+ text-wrap: balance;
+}
+.bf-lead {
+ display: none;
+}
+
+/* Today's readings. */
+.bf-today h2 {
+ font-size: 24px;
+ line-height: 1.2;
+ letter-spacing: -0.02em;
+}
+/* Under the page's own name it is the second thing said. */
+html:not(.is-native) .bf-today h2 {
+ font-size: 20px;
+}
+.bf-readings {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 0.875rem var(--gap);
+ min-height: 46px;
+ margin-top: 0.75rem;
+}
+.bf-reading {
+ display: grid;
+ gap: 2px;
+ align-content: start;
+}
+.bf-quiet {
+ font-size: 15px;
+ line-height: 1.4;
+ color: var(--soft);
+ text-wrap: balance;
+}
+.bf-ref {
+ font-size: 17px;
+ font-weight: 600;
+ line-height: 1.3;
+ letter-spacing: -0.01em;
+ color: var(--color-paper);
+ text-wrap: balance;
+}
+.bf-verses {
+ display: inline-block;
+}
+.bf-act {
+ display: flex;
+ align-items: center;
+ gap: 1.125rem;
+ min-height: 50px;
+ margin-top: 1.125rem;
+}
+.bf-begin {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ flex: none;
+ min-height: 50px;
+ min-width: 8rem;
+ padding: 0.25rem 1.75rem;
+ border-radius: 999px;
+ background: var(--color-paper);
+ color: var(--color-night);
+ font-size: 17px;
+ font-weight: 600;
+}
+.bf-place {
+ display: grid;
+ gap: 1px;
+ min-width: 0;
+ visibility: hidden;
+}
+.bf-place[data-known] {
+ visibility: visible;
+}
+.bf-place-name {
+ font-size: 17px;
+ font-weight: 600;
+ line-height: 1.3;
+ color: var(--color-paper);
+}
+.bf-arrow {
+ display: inline;
+ margin-inline-start: 0.25rem;
+ vertical-align: -0.125em;
+ color: var(--quiet);
+}
+[dir="rtl"] .bf-arrow {
+ scale: -1 1;
+}
+
+/* The books. */
+.bf-search {
+ display: none;
+}
+.bf-books {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ grid-template-rows: auto auto auto 1fr auto;
+ grid-template-areas:
+  "old new"
+  "old new"
+  "old study"
+  "old ."
+  "sources sources";
+ column-gap: var(--gap);
+ margin-top: 2.25rem;
+}
+/* The two headings share a row, so where one takes two lines the books still begin on one line. */
+.bf-old,
+.bf-new {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+ grid-template-rows: subgrid;
+}
+.bf-old {
+ grid-area: old;
+}
+.bf-new {
+ grid-area: new;
+}
+.bf-old > h2,
+.bf-new > h2 {
+ align-self: end;
+}
+.bf-halves {
+ grid-row: 2 / -1;
+}
+.bf-study {
+ grid-area: study;
+}
+.bf-sources {
+ grid-area: sources;
+}
+.bf-old,
+.bf-new,
+.bf-study,
+.bf-sources {
+ min-width: 0;
+ scroll-margin-top: calc(var(--bar) + 1rem);
+}
+.bf-books h2:not(.bf-of) {
+ font-size: clamp(18px, 5.1vw, 20px);
+ line-height: 1.25;
+ letter-spacing: -0.02em;
+}
+.bf .bf-of {
+ font-size: 15px;
+ font-weight: 400;
+ line-height: 1.4;
+ color: var(--soft);
+}
+.bf-group {
+ margin-top: 1rem;
+}
+.bf-group > .bf-of,
+.bf-study > .bf-of {
+ margin-bottom: 0.25rem;
+}
+.bf-book {
+ display: flex;
+ flex-direction: column;
+ justify-content: center;
+ padding-block: 0.375rem;
+ font-size: clamp(16px, 4.4vw, 17px);
+ font-weight: 500;
+ line-height: 1.3;
+ color: var(--color-paper);
+ overflow-wrap: break-word;
+}
+/* The check of a book saved to hear offline (components/bible/SavedBookMark.tsx). */
+.bf-saved {
+ margin-inline-start: 0.125rem;
+ vertical-align: -0.0625em;
+}
+/* A passage with a name of its own, under its book. */
+.bf-named {
+ padding-inline-start: 0.875rem;
+}
+.bf-named .bf-book {
+ font-size: 15px;
+ font-weight: 400;
+ color: var(--soft);
+}
+.bf-study {
+ margin-top: 2.5rem;
+}
+.bf-sources {
+ margin-top: 2.5rem;
+}
+.bf-sources p {
+ margin-top: 0.5rem;
+ font-size: 15px;
+ line-height: 1.55;
+ color: var(--soft);
+ text-wrap: pretty;
+}
+
+@media (hover: hover) {
+ .bf-book:hover,
+ .bf-reading:hover .bf-ref,
+ .bf-place:hover .bf-place-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+ }
+}
+
+/* The narrowest phones: a long name is divided at a syllable, never anywhere. */
+@media (max-width: 359.98px) {
+ .bf-book {
+  hyphens: auto;
+ }
+}
+
+/* A tablet, and wider: the Old Testament in two columns beside the New. */
+@media (min-width: 640px) {
+ .bf-pic {
+  height: 340px;
+  margin-top: -2.5rem;
+ }
+ .bf-pic img {
+  object-position: 60% 50%;
+ }
+ .bf-books {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto auto;
+  grid-template-areas:
+   "old old new"
+   "old old new"
+   "study sources sources";
+  column-gap: 1.75rem;
+ }
+ .bf-halves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.75rem;
+ }
+ /* The New Testament stands a little apart, so the two columns of the Old are one. */
+ .bf-new {
+  padding-inline-start: 1.25rem;
+ }
+}
+
+/* In the apps on a tablet held upright, the page keeps to the edges of the bar over it (components/mobile/MobileHeader.tsx). */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+ html.is-native .bf {
+  --side: calc((100vw - 760px) / 2 + 1.25rem);
+ }
+}
+
+/* A computer. */
+@media (min-width: 1024px) {
+ /* As tall as its column is wide allows, so that the book is never cut, and lower in a low window. */
+ .bf-pic {
+  height: clamp(170px, min(18.6vw, 100svh - 540px), 290px);
+  margin: -2rem 0 0;
+ }
+ .bf-pic {
+  --across: linear-gradient(to right, var(--color-night) 1px, transparent 2.5rem, transparent calc(100% - 2.5rem), var(--color-night) calc(100% - 1px));
+ }
+ .bf-name {
+  margin-block: 0.5rem 0;
+  font-size: 46px;
+ }
+ .bf-lead {
+  display: block;
+  max-width: 32rem;
+  margin-top: 0.75rem;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--soft);
+  text-wrap: pretty;
+ }
+ .bf-today {
+  margin-top: 1.75rem;
+ }
+ .bf-ref {
+  font-size: 18px;
+ }
+ .bf-search {
+  display: flex;
+ }
+ .bf-books {
+  margin-top: 1.75rem;
+ }
+ .bf-books h2:not(.bf-of) {
+  font-size: 24px;
+ }
+ .bf-book {
+  font-size: 18px;
+ }
+}
+/* A small computer, and a tablet on its side: the names keep to one line. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+ .bf-name {
+  font-size: 38px;
+ }
+ .bf-books,
+ .bf-halves {
+  column-gap: 1rem;
+ }
+ .bf-new {
+  padding-inline-start: 0.25rem;
+ }
+ .bf-books h2:not(.bf-of) {
+  font-size: 20px;
+ }
+ .bf-book {
+  font-size: 17px;
+ }
+}
+@media (min-width: 1024px) and (max-height: 699.98px) {
+ .bf-head {
+  position: static;
+ }
+}
+html.is-native .bf-lead {
+ display: none;
+}
+
+/* On Light the drawing keeps its own night, so it stands in a frame, as Job's icon does. */
+html[data-reading-mode="parchment"] .bf-pic {
+ margin: 0 0 1.25rem;
+ border-radius: 16px;
+ background: none;
+}
+html[data-reading-mode="parchment"] .bf-pic img {
+ mix-blend-mode: normal;
+}
+@media (max-width: 639.98px) {
+ html[data-reading-mode="parchment"] .bf-pic img {
+  object-position: 76% 50%;
+ }
+}
+
+/* Arabic and Urdu stand taller, and their letters join: no tightening. */
+[dir="rtl"] .bf :is(h1, h2, .bf-ref) {
+ line-height: 1.35;
+ letter-spacing: 0;
+}

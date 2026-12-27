@@ -23,10 +23,9 @@ import { PrimaryButton } from "./PrimaryButton";
  *   - Pick as many as fit. Each pick shows its number in the order it was
  *     tapped; a second tap takes it out and the numbers after it close up
  *     (lib/onboarding/space.ts, togglePick).
- *   - A picked card is lit: a ring of the page's ink and a soft white glow,
- *     its number on a disc that glows the same (the owner, 2026-10-28: the
- *     accent is a glowing white, never yellow). One not picked rests a shade
- *     dimmer. The motion and the light are app/globals.css, "What are you
+ *   - A picked card wears a ring of the page's ink, and its number on a disc
+ *     of the same; nothing glows (his word, 2026-12-26). One not picked rests
+ *     a shade dimmer. The motion and the ring are app/globals.css, "What are you
  *     looking for?".
  *   - "Continue with 3" holds the foot of the screen, and the cards pass
  *     under it. With nothing picked it reads Continue and waits, as the one
@@ -45,11 +44,14 @@ export function LookingFor({
   picks,
   onToggle,
   onContinue,
+  roomy = false,
 }: {
   /** The answers picked, in the order they were tapped. */
   picks: readonly Intent[];
   onToggle: (intent: Intent) => void;
   onContinue: () => void;
+  /** Three across on a computer, so the eleven and Continue are one look (the first steps; ./first/FirstSteps.tsx). */
+  roomy?: boolean;
 }) {
   const { t } = useTranslate();
   const id = useId();
@@ -73,7 +75,7 @@ export function LookingFor({
         {t("onboard.intent.lookingForSub")}
       </p>
 
-      <ul aria-labelledby={`${id}q`} className="mt-6 grid grid-cols-2 gap-2.5">
+      <ul aria-labelledby={`${id}q`} className={cn("mt-6 grid grid-cols-2 gap-2.5", roomy && "md:grid-cols-3")}>
         {INTENTS.map((intent, i) => {
           // Its place in the order tapped, from 1; 0 when it is not picked.
           const n = picks.indexOf(intent) + 1;

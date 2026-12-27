@@ -714,7 +714,7 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
     depth: "full",
     reviewedBy: "Purify editorial, pending review",
     rel: {
-      saints: ["saint-george", "florian-of-lorch", "peter-of-alexandria", "zacchaeus-and-alphaeus", "plato-and-romanus", "martyrs-of-nicomedia", "eustratius-and-companions", "lucia-of-syracuse", "philemon-apollonius-and-arrianus", "juliana-of-nicomedia", "anastasia-the-pharmakolytria", "chrysogonus", "anysia-of-thessaloniki", "menas-hermogenes-and-eugraphus"],
+      saints: ["saint-george", "florian-of-lorch", "peter-of-alexandria", "zacchaeus-and-alphaeus", "plato-and-romanus", "martyrs-of-nicomedia", "eustratius-and-companions", "lucia-of-syracuse", "philemon-apollonius-and-arrianus", "juliana-of-nicomedia", "anastasia-the-pharmakolytria", "chrysogonus", "anysia-of-thessaloniki", "menas-hermogenes-and-eugraphus", "demetrius-of-thessalonica", "panteleimon-the-healer"],
       resultedIn: ["edict-of-milan"],
     },
     media: {
@@ -1515,7 +1515,7 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
     depth: "full",
     reviewedBy: "Purify editorial, pending review",
     rel: {
-      saints: ["cyril-and-methodius"],
+      saints: ["cyril-and-methodius", "olga-of-kiev", "vladimir-of-kiev"],
       precededBy: ["mission-of-cyril-and-methodius"],
     },
     media: {

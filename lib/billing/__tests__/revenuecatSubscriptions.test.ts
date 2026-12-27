@@ -23,10 +23,25 @@ describe("API v2, every store", () => {
     expect(await list({ items: [{ ...item, environment: "sandbox", ownership: "family_shared", pending_payment: true }] })).toMatchObject([{ environment: "sandbox", ownership: "family_shared", pending_payment: true }]);
   });
 
+  it("asks for everything a member has, with no filter: a list that leaves some out would call a Pro they pay for given", async () => {
+    const asked: string[] = [];
+    await listSubscriptions("a/member", (async (url: string) => (asked.push(url), Response.json({ items: [] }))) as unknown as typeof fetch, ENV);
+    expect(asked).toEqual(["https://api.revenuecat.com/v2/projects/made-up/customers/a%2Fmember/subscriptions?limit=100"]);
+  });
+
+  it("keeps the end of a period that is charged for already, and whether that period is another product's", async () => {
+    expect(await list({ items: [item] })).toMatchObject([{ current_period_ends_at: 1_800_000_000_000, ends_at: null, changes_product: false }]);
+    // As the App Store has it up to a day before the end: the next month is paid. What changes with it is named, and only that.
+    const ahead = { ...item, auto_renewal_status: "has_already_renewed", ends_at: 1_802_592_000_000 };
+    expect(await list({ items: [{ ...ahead, pending_changes: null }] })).toMatchObject([{ ends_at: 1_802_592_000_000, changes_product: false }]);
+    expect(await list({ items: [{ ...ahead, pending_changes: { auto_renewal_status: "will_renew" } }] })).toMatchObject([{ changes_product: false }]);
+    expect(await list({ items: [{ ...ahead, pending_changes: { product: { object: "product", id: "prod_1", store_identifier: "purify_plus" } } }] })).toMatchObject([{ changes_product: true }]);
+  });
+
   it("says what is missing, rather than guess it", async () => {
     const bare = { id: "sub_1", store: "rc_billing", gives_access: true };
     expect(await list({ items: [bare] })).toEqual([
-      { id: "sub_1", store: "rc_billing", status: "unknown", auto_renewal_status: "unknown", current_period_ends_at: null, gives_access: true, entitlements: null, environment: "unknown", ownership: "unknown", pending_payment: false },
+      { id: "sub_1", store: "rc_billing", status: "unknown", auto_renewal_status: "unknown", current_period_ends_at: null, ends_at: null, changes_product: false, gives_access: true, entitlements: null, environment: "unknown", ownership: "unknown", pending_payment: false },
     ]);
   });
 

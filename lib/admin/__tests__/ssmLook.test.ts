@@ -45,9 +45,9 @@ describe("the admin in the SSM board's look", () => {
     expect(THEME).not.toContain('.adm-rail-view[aria-current="page"]::before');
   });
 
-  it("heads a page with its name, its sentence and a hairline, the bell and the eye at its right on a computer, and no bar above", () => {
-    expect(SHELL).toContain('className={booted ? "adm-head mb-6 border-b pb-4" : "hidden"}');
-    expect(SHELL).toContain('className="adm-topbar sticky top-0 z-40 border-b lg:hidden"');
+  it("heads a page with its name, its sentence and a hairline on a computer, and with one slim bar on a phone", () => {
+    expect(SHELL).toContain('className={booted && lg ? "adm-head mb-6 border-b pb-4" : "hidden"}');
+    expect(SHELL).toContain('{lg ? null : <PhoneBar title={booted ? page.label : ""} tabs={searchable} onSelect={select} />}');
   });
 
   // His word, 2026-12-02: "that same glassmorphism and clear design like how the ssm board has it".

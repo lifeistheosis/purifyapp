@@ -725,8 +725,33 @@ html.is-native .below-topbar {
    drawn and then taken away. The element names lift these over the apps'
    own `native-md-block`. */
 html[data-bible-intro-seen] details[data-before-you-read],
-html[data-bible-hint-seen] p[data-bible-hint] {
+html[data-bible-hint-seen] p[data-bible-hint],
+html[data-bible-onward-seen] p[data-onward-hint] {
  display: none;
+}
+
+/* ── A chapter's room ──
+   At the page's end the last verse has left the screen. Else a reader still on it, in a tall window or on a tablet,
+   turns the page with one more notch or key, for a pull begins at the end (lib/reader/pullOnward.ts). It is also the
+   room the kept place needs (KEPT_AT, lib/ui/readingPlace.ts), and it lets a chapter as short as Psalm 116 scroll
+   before it turns. So what stands under the verses is at least the screen's height, less what always follows it: the
+   website's footer (500px and more on a phone, 870 and more from a tablet up), or the bars' room in the apps (240).
+   Until 2026-12-27 the half screen that named the next chapter a second time gave it
+   (docs/plans/v2.1/desktop/chapter-end/). On the usual phone and computer the end is taller than this, and nothing changes. */
+@media (min-height: 900px) {
+ html:not(.is-native) [data-chapter-foot] {
+  min-height: calc(100dvh - 500px);
+ }
+}
+@media (min-width: 768px) {
+ html:not(.is-native) [data-chapter-foot] {
+  min-height: calc(100dvh - 800px);
+ }
+}
+@media (min-height: 1000px) {
+ html.is-native [data-chapter-foot] {
+  min-height: calc(100dvh - 240px);
+ }
 }
 
 /* ── One bar on a phone's browser, the tabs too (2.1) ──
@@ -2577,15 +2602,21 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
    page's bar does ("A bar over a picture fades", above).
    On the web the bar is not pinned, so it is lifted to stand over the
    picture it covers. Phones only. Prayers' Pantocrator and, from note 71,
-   You's Ladder. */
+   You's Ladder; Today's first screen (2.1), but not in Light, whose bar is
+   light over a picture that is night on every palette, nor under a new
+   reader's card, where no picture lies under the bar. */
 @media (max-width: 767.98px) {
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-topbar],
  html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar],
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] {
   background-color: transparent;
   border-bottom-color: transparent;
  }
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-actions] > button,
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button,
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-actions] .premium-pill,
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill,
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill,
@@ -2595,6 +2626,7 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
   background-color: rgb(16 16 19 / 0.55);
   background-color: color-mix(in srgb, var(--color-night) 55%, transparent);
  }
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not(:has(.tf-week > *)):not([data-bar-solid]) [data-tab-topbar] h1,
  html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1,
  html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
   text-shadow: 0 0 1px rgb(16 16 19 / 0.95), 0 0 1px rgb(16 16 19 / 0.95), 0 0 3px rgb(16 16 19 / 0.9), 0 0 6px rgb(16 16 19 / 0.8);
@@ -3792,10 +3824,6 @@ html[data-reading-mode="parchment"] .mist-hero-day {
   from { opacity: 0; transform: translateY(32px); }
   to { opacity: 1; transform: none; }
  }
- @keyframes eikon-drift {
-  from { transform: translateY(-8%); }
-  to { transform: translateY(8%); }
- }
  @keyframes eikon-macro {
   from { opacity: 0.35; transform: scale(1.18); }
   to { opacity: 1; transform: none; }
@@ -3818,10 +3846,6 @@ html[data-reading-mode="parchment"] .mist-hero-day {
     size, four times slower: 145 ms of style and layout over six swipes with
     it, 37 without). The grid now stands still everywhere, as it always did
     on the iPad. EIKON's own pages keep theirs. */
- .eikon-drift {
-  animation: eikon-drift linear both;
-  animation-timeline: view();
- }
  .eikon-macro {
   animation: eikon-macro linear both;
   animation-timeline: view();
@@ -3837,7 +3861,7 @@ html[data-reading-mode="parchment"] .mist-hero-day {
    every piece whole and in its place (the arbiter's call, 2026-11-14; the gate's
    reduced pass read "transform with the scroll" on three pieces). After the
    @supports block, so at the same weight it wins. */
-:where([data-motion="reduce"]) :is(.eikon-veil-in, .eikon-rule-in, .eikon-rise, .eikon-drift, .eikon-macro, .eikon-hero) {
+:where([data-motion="reduce"]) :is(.eikon-veil-in, .eikon-rule-in, .eikon-rise, .eikon-macro, .eikon-hero) {
  animation: none;
 }
 
@@ -4438,7 +4462,7 @@ h6 {
    (docs/plans/v2.1/store-revamp/). Unlayered and more specific than the rule
    above, which a `font-sans` utility cannot beat. A heading's weight is
    --heading-weight, 600 unless it sets its own (a piece's name is 500). */
-[data-sans-headings] :is(h1, h2, h3, h4) {
+[data-sans-headings] :is(h1, h2, h3, h4, .set-h) {
  font-family: var(--font-sans);
  font-weight: var(--heading-weight, 600);
 }
@@ -6961,10 +6985,9 @@ html[data-reading-mode="parchment"] .lic-notes .lic-note:target {
  transition: border-color 200ms ease, background-color 200ms ease, box-shadow 320ms var(--ease-house), transform 160ms ease;
 }
 .ob-choice:active { transform: scale(0.985); }
-/* A chosen card is lit white, softly (1.8: "just use a glowly white"; it
-   was the Premium gold). */
+/* A chosen card wears a white ring, and nothing glows under it (his word, 2026-12-26). */
 .ob-choice[aria-pressed="true"] {
- box-shadow: 0 0 0 1px rgb(255 255 255 / 0.45), 0 14px 34px -18px rgb(255 255 255 / 0.4);
+ box-shadow: 0 0 0 1px rgb(255 255 255 / 0.45);
 }
 @keyframes ob-tick {
  from { stroke-dashoffset: 1; }
@@ -6982,13 +7005,12 @@ html[data-reading-mode="parchment"] .lic-notes .lic-note:target {
 
 /* "Where are you coming from?" (1.8, the owner's pick "E + I · Pills that
    answer", components/onboarding/WhereFrom.tsx): the intro's night carried
-   on. The stars come out as they do in the intro, the horizon rises a short
-   way into place under the question, and the cross is lit as the intro's is.
-   A chosen pill is lit white with a soft white glow, and the line it answers
-   with comes in under the pills with its short rule glowing (the owner,
-   2026-10-28: the accent is a glowing white, never yellow). On Parchment,
-   where white cannot glow, the pill and the rule are the ink and nothing
-   glows. Transform and opacity only, and all of it still with motion off. */
+   on. The stars come out as they do in the intro, and the horizon rises a
+   short way into place under the question. A chosen pill is white, and the
+   line it answers with comes in under the pills after its short rule. Nothing
+   is lit from behind: until 2.1 the cross, the pill and the rule glowed, and
+   he took the glow out of every design (his word, 2026-12-26). Transform and
+   opacity only, and all of it still with motion off. */
 @keyframes ob-wf-star {
  from { opacity: 0; }
 }
@@ -6997,26 +7019,14 @@ html[data-reading-mode="parchment"] .lic-notes .lic-note:target {
  from { opacity: 0; transform: translateY(14vh); }
 }
 .ob-wf-horizon { animation: ob-wf-rise 1100ms var(--ease-house) backwards; }
-.ob-wf-cross {
- filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.7)) drop-shadow(0 0 26px rgb(255 255 255 / 0.25));
-}
 .ob-pill {
- transition: background-color 240ms ease, color 240ms ease, border-color 240ms ease, box-shadow 320ms var(--ease-house), transform 160ms ease;
+ transition: background-color 240ms ease, color 240ms ease, border-color 240ms ease, transform 160ms ease;
 }
 .ob-pill:active { transform: scale(0.97); }
-.ob-pill[aria-pressed="true"] {
- box-shadow: 0 0 22px rgb(255 255 255 / 0.55), 0 0 2px rgb(255 255 255 / 0.9);
-}
 @keyframes ob-says-in {
  from { opacity: 0; transform: translateY(6px); }
 }
 .ob-says { animation: ob-says-in 360ms var(--ease-house) backwards; }
-.ob-says-ln { box-shadow: 0 0 10px rgb(255 255 255 / 0.8); }
-html[data-reading-mode="parchment"] .ob-wf-cross { filter: none; }
-html[data-reading-mode="parchment"] .ob-pill[aria-pressed="true"],
-html[data-reading-mode="parchment"] .ob-says-ln {
- box-shadow: none;
-}
 :where([data-motion="reduce"]) .ob-wf-stars > i,
 :where([data-motion="reduce"]) .ob-wf-horizon,
 :where([data-motion="reduce"]) .ob-says {
@@ -7026,15 +7036,13 @@ html[data-reading-mode="parchment"] .ob-says-ln {
 
 /* "What are you looking for?" (1.8, the owner's pick B of round 14,
    components/onboarding/LookingFor.tsx): picture cards, each pick numbered
-   in the order it was tapped. A picked card is lit, a ring of the page's ink
-   inside its edge and a soft white glow round it, and its number sits on a
-   disc that glows the same (the owner, 2026-10-28: the accent is a glowing
-   white, never yellow). A picture not picked rests a shade dimmer and greyer,
-   so the picks stand forward. The ring is drawn over the picture, since an
-   inset shadow on the card itself would lie under it. On Parchment, where
-   white cannot glow, the ring and the disc are the ink and nothing glows. */
+   in the order it was tapped. A picked card wears a ring of the page's ink
+   inside its edge, and its number on a disc of the same. A picture not picked
+   rests a shade dimmer and greyer, so the picks stand forward. The ring is
+   drawn over the picture, since an inset shadow on the card itself would lie
+   under it. Nothing glows round either (his word, 2026-12-26). */
 .ob-pick {
- transition: box-shadow 320ms var(--ease-house), transform 160ms ease;
+ transition: transform 160ms ease;
 }
 .ob-pick:active { transform: scale(0.97); }
 .ob-pick::after {
@@ -7045,9 +7053,6 @@ html[data-reading-mode="parchment"] .ob-says-ln {
  box-shadow: inset 0 0 0 2px transparent;
  transition: box-shadow 320ms var(--ease-house);
  pointer-events: none;
-}
-.ob-pick[aria-pressed="true"] {
- box-shadow: 0 0 26px -6px rgb(255 255 255 / 0.5);
 }
 .ob-pick[aria-pressed="true"]::after {
  box-shadow: inset 0 0 0 2px var(--color-paper);
@@ -7068,13 +7073,256 @@ html[data-reading-mode="parchment"] .ob-says-ln {
 .ob-pick[aria-pressed="false"] img.art-gray {
  filter: grayscale(1) brightness(0.75);
 }
-.ob-pick-n {
- box-shadow: 0 0 12px -1px rgb(255 255 255 / 0.55);
+
+/* A new reader's first steps (2.1; components/onboarding/first/). They come up over the page they were tapped on by a
+   fade, never a cut. A step with a picture has it from edge to edge on a phone and in the middle of a computer, melting into
+   the page's own ground on every side it ends on. The picture fades in over its words, and nothing here
+   lights anything from behind. */
+@keyframes fs-in {
+ from { opacity: 0; }
 }
-html[data-reading-mode="parchment"] .ob-pick[aria-pressed="true"],
-html[data-reading-mode="parchment"] .ob-pick-n {
- box-shadow: none;
+.fs-in { animation: fs-in 360ms ease-out backwards; }
+.fs-ground { animation: fs-in 900ms ease-out backwards; }
+.fs-top {
+ min-height: 68px;
+ padding-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
 }
+[data-first-screen="today"] .fs-top { padding-top: env(safe-area-inset-top, 0px); }
+/* The picture takes the room the words leave it, whatever their language and however short the screen, so nothing is
+   ever written across a face. It is never wider than it is tall: past that it stands in the middle and melts at its
+   sides too. The words' first line begins where it is already fading. */
+.fs-room {
+ container-type: size;
+ position: relative;
+ flex: 1 0 0px;
+ min-height: 190px;
+ margin-top: -20px;
+ margin-bottom: var(--over, -3rem);
+}
+.fs-room-short { min-height: 170px; }
+.fs-picture {
+ --down: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.55) 7%, #000 16%, #000 68%, rgb(0 0 0 / 0.5) 84%, transparent 100%);
+ --side: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.5) 9%, #000 20%, #000 80%, rgb(0 0 0 / 0.5) 91%, transparent 100%);
+ height: 100cqh;
+ width: min(100cqw, 98cqh);
+ margin-inline: auto;
+ -webkit-mask-image: var(--down);
+ mask-image: var(--down);
+}
+@container (min-aspect-ratio: 99/100) {
+ .fs-picture {
+  -webkit-mask-image: var(--down), var(--side);
+  mask-image: var(--down), var(--side);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+ }
+}
+/* The least phone: less of the picture under the words, and Continue in sight under "Where are you coming from?". */
+@media (max-height: 700px) {
+ .fs-room { --over: -1.25rem; }
+ [data-first-screen="background"] .ob-wf-cross { display: none; }
+}
+@media (min-width: 640px) {
+ .fs-room { --over: 0.375rem; }
+}
+/* The week's picture has little room on a short phone, so there it keeps the whole width and shows the face alone. */
+@media (max-width: 639px) {
+ .fs-room-short { --over: -1rem; }
+ .fs-room-short .fs-picture { width: 100cqw; -webkit-mask-image: var(--down); mask-image: var(--down); }
+}
+/* "Where are you coming from?" on a computer: its button ends well above the horizon, whose crest is lower on a low window. */
+@media (min-width: 768px) {
+ .fs-from { padding-bottom: calc(100svh - var(--crest, 84svh) + 40px); }
+}
+@media (min-width: 768px) and (max-height: 760px) {
+ [data-first-steps] { --crest: 91svh; }
+ [data-first-steps] .ob-wf-horizon { top: 91%; }
+}
+/* The three questions as three parts: each fills from its start as its question comes. */
+.fs-part {
+ transform-origin: left;
+ transition: transform 520ms var(--ease-house);
+}
+[dir="rtl"] .fs-part { transform-origin: right; }
+.fs-part-ahead { transform: scaleX(0); }
+/* The Churches: the list takes the room the step leaves it and scrolls inside itself, never lower than three of its rows.
+   On a low window (a phone on its side, text made large) a list of its own would take every finger, so there the step
+   scrolls whole, as every other does, and the answer and its button stand at the foot, beside each other where they fit. */
+.fs-church { flex: 1 0 auto; }
+.fs-list { flex: 1 1 0px; min-height: 176px; }
+@media (min-width: 768px) {
+ .fs-church { justify-content: center; }
+ .fs-list { max-height: 440px; }
+}
+.fs-list {
+ -webkit-mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 2rem), transparent);
+ mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 2rem), transparent);
+}
+@media (max-height: 599px) {
+ .fs-list { flex: none; min-height: 0; max-height: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+ .fs-list button { scroll-margin-block: 1rem 11rem; }
+ .fs-church > :first-child { padding-top: 0.25rem; }
+}
+/* Text at twice its size on a phone: the head of a step in the longest language. */
+@media (max-width: 240px) {
+ .fs-top { gap: 0; padding-inline: 0.25rem; }
+}
+@media (min-height: 320px) and (max-height: 599px) {
+ .fs-list-foot { position: sticky; bottom: 0; background: var(--color-night); }
+ .fs-list-foot::before { content: ""; position: absolute; inset: -1.5rem 0 100%; background: linear-gradient(to top, var(--color-night), transparent); pointer-events: none; }
+}
+@media (min-width: 560px) and (max-height: 599px) {
+ .fs-list-foot { position: sticky; bottom: 0; background: var(--color-night); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: 1rem; padding-block: 0.75rem; }
+ .fs-list-foot > p { margin: 0; text-align: start; }
+ .fs-list-foot > p + button { grid-column: 2; grid-row: 1 / span 2; }
+ .fs-list-foot > p + button + button { margin: 0; padding-inline: 0; justify-content: flex-start; text-align: start; }
+}
+/* No pale light behind the first steps' horizon: its line alone (his yes, 2026-12-27). The intro and the welcome keep it. */
+[data-first-steps] .ob-wf-horizon svg > :is(circle:nth-of-type(1), ellipse, circle:nth-of-type(2), circle:nth-of-type(4)) { display: none; }
+/* The eleven and their button in one look on a small tablet too. */
+@media (min-width: 768px) and (max-height: 820px) {
+ .fs-all li > button { height: 6rem; }
+}
+/* A computer's own way through the first steps: the picture stands on the left the whole height of the screen, and the
+   words, the choice and the one white button keep their places on the right. */
+.fs-side { display: none; }
+@media (min-width: 1024px) and (min-height: 600px) {
+ [data-fs-wide] {
+  --side: 47vw;
+  --col: min(clamp(440px, 35vw, 620px), 53vw - 112px);
+  --col-at: calc(var(--side) + (53vw - var(--col)) / 2);
+  --way: clamp(92px, 13svh, 136px);
+  overflow-x: hidden;
+ }
+ [data-fs-wide] :is(.text-caption, .text-detail, .text-\[14\.5px\], .text-\[15px\]) { font-size: 16px; }
+ [data-fs-wide] .text-ui { font-size: 17px; }
+ [data-fs-wide] .fs-room { display: none; }
+ .fs-side {
+  display: block;
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--side);
+  z-index: 0;
+  transition: opacity 700ms ease-out;
+ }
+ .fs-side[data-off] { opacity: 0; pointer-events: none; }
+ .fs-side-picture {
+  --to: to right;
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(var(--to), #000 72%, rgb(0 0 0 / 0.55) 88%, transparent);
+  mask-image: linear-gradient(var(--to), #000 72%, rgb(0 0 0 / 0.55) 88%, transparent);
+ }
+ [dir="rtl"] .fs-side-picture { --to: to left; }
+ .fs-side-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: fs-in 900ms ease-out backwards; }
+ .fs-side-day { position: absolute; z-index: 1; inset-inline: 56px 72px; bottom: calc(var(--way) - 40px); display: flex; align-items: flex-end; gap: 24px; }
+ /* The page's own ground under the day's words, as tall as they are in any language. */
+ .fs-side-day::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: -112px -96px;
+  inset-inline: -56px -72px;
+  background: linear-gradient(to top, var(--color-night) 96px, color-mix(in srgb, var(--color-night) 84%, transparent) calc(100% - 112px), transparent);
+ }
+
+ /* The bar over the right side; over the whole screen where a step has it all. */
+ [data-fs-wide] .fs-top { margin-inline-start: calc(var(--col-at) - 14px); width: calc(var(--col) + 28px); min-height: 84px; padding: calc(env(safe-area-inset-top, 0px) + 20px) 0 0; }
+ [data-fs-wide]:is([data-first-steps="background"], [data-first-steps="intent"]) .fs-top { margin-inline: 50px; width: auto; }
+
+ [data-fs-wide] :is([data-first-screen="prayer"], [data-first-screen="account"], [data-first-screen="church"], [data-first-screen="role"], [data-first-screen^="clergy"], [data-first-screen="week"]) {
+  margin-inline-start: var(--col-at);
+  width: var(--col);
+  flex: 1 0 auto;
+  padding-bottom: var(--way);
+ }
+ [data-fs-wide] :is([data-first-screen="prayer"], [data-first-screen="account"], [data-first-screen="week"], [data-first-screen="church"], [data-first-screen="role"], [data-first-screen^="clergy"]) > div:not(.fs-room) {
+  display: flex; flex-direction: column; flex: 1 1 auto; max-width: none; max-height: none; margin: 0; padding: clamp(12px, 6svh, 72px) 0 0; text-align: start;
+ }
+ [data-fs-wide] .fs-way { position: relative; margin-top: auto; padding-top: 32px; }
+ [data-fs-wide] [data-first-screen="prayer"] .fs-way > button + button,
+ [data-fs-wide] [data-first-screen="account"] .fs-way > div > button:last-child { position: absolute; top: 100%; inset-inline: 0; margin: 6px auto 0; justify-content: center; }
+ [data-fs-wide] [data-first-screen="prayer"] h1 { margin-top: auto; font-size: 18px; }
+ [data-fs-wide] [data-first-screen="prayer"] p { font-size: clamp(38px, 3.1vw, 58px); line-height: 1.24; margin-top: 18px; margin-bottom: auto; text-wrap: balance; }
+ [data-fs-wide] :is([data-first-screen="account"], [data-first-screen="church"], [data-first-screen="week"], [data-first-screen="role"], [data-first-screen^="clergy"]) :is(h1, h2) { font-size: clamp(36px, 3vw, 46px); line-height: 1.08; }
+ [data-fs-wide] [data-first-screen="account"] h1 { margin-top: auto; }
+ [data-fs-wide] [data-first-screen="account"] h1 + p { margin-top: 18px; margin-bottom: auto; font-size: 18px; }
+
+ [data-fs-wide] [data-first-screen="church"] > div { padding-top: 8px; }
+ [data-fs-wide] [data-first-screen="church"] > div > div { padding: 0; position: relative; }
+ [data-fs-wide] [data-first-screen="church"] > div > div:last-child { padding-top: 16px; }
+ [data-fs-wide] [data-first-screen="church"] > div > div:last-child > p { display: none; }
+ [data-fs-wide] [data-first-screen="church"] > div > div:last-child > button + button { position: absolute; top: 100%; inset-inline: 0; margin: 6px auto 0; justify-content: center; }
+ [data-fs-wide] .fs-list { flex: 1 1 0px; min-height: 132px; max-height: none; margin-inline: -16px; padding-inline: 0; }
+
+ /* Seven days are the tallest step. The room under its button is what is left of the window, up to what every step has
+    there, so nobody scrolls for empty room. */
+ [data-fs-wide] [data-first-screen="week"] { padding-bottom: 32px; }
+ [data-fs-wide] [data-first-screen="week"]::after { content: ""; flex: 1000 0 0px; max-height: calc(var(--way) - 32px); }
+ [data-fs-wide] [data-first-screen="week"] ol { order: 1; margin-top: clamp(14px, 3svh, 32px); }
+ [data-fs-wide] [data-first-screen="week"] .fs-way { order: 2; padding-top: 16px; }
+ [data-fs-wide] [data-first-screen="week"] li { font-size: 18px; min-height: clamp(38px, 6.4svh, 62px); }
+ [data-fs-wide] [data-first-screen="week"] li > span:first-child { width: 72px; }
+ [data-fs-wide] [data-first-screen="week"] h1 + p { font-size: 18px; margin-top: 14px; }
+
+ /* A priest's or a deacon's parish: its button where every step has it. */
+ [data-fs-wide] [data-ob-clergy="parish"] { flex: 1 1 auto; }
+ [data-fs-wide] [data-ob-clergy="parish"] .ob-foot { margin-top: auto; padding-top: 32px; }
+
+ [data-fs-wide] .fs-all li .words-halo { font-size: 18px; inset-inline: 18px; bottom: 16px; }
+ /* Where from: one or two rows over the horizon, and the button well clear of its line. */
+ [data-fs-wide] [data-first-screen="background"] > div { max-width: 1112px; padding: 0 24px calc(16svh + 92px); justify-content: stretch; }
+ [data-fs-wide] [data-first-screen="background"] > div > div { flex: 1 1 auto; }
+ [data-fs-wide] [data-first-screen="background"] .ob-wf-cross { margin-top: auto; }
+ [data-fs-wide] [data-first-screen="background"] h2 { font-size: clamp(36px, 3vw, 46px); }
+ [data-fs-wide] [data-first-screen="background"] h2 + p { max-width: none; font-size: 18px; margin-top: 12px; }
+ [data-fs-wide] [data-first-screen="background"] [role="group"] { margin-top: clamp(20px, 4svh, 38px); gap: 12px; }
+ @media (max-width: 1199px) { .fs-side-day bdi { font-size: 28px; } .fs-side-day { inset-inline: 40px 48px; } }
+ @media (max-width: 1199px) {
+  [data-fs-wide] [data-first-screen="background"] > div { padding-bottom: calc(16svh + 78px); }
+  [data-fs-wide] [data-first-screen="background"] [role="group"] { max-width: 640px; }
+  [data-fs-wide] .fs-all li .words-halo { font-size: 16px; inset-inline: 14px; }
+ }
+ [data-fs-wide] .ob-pill { font-size: 17px; min-height: 50px; padding-inline: 24px; background: var(--color-night); }
+ [data-fs-wide] .ob-pill[aria-pressed="true"] { background: var(--color-paper); }
+ [data-fs-wide] [data-first-screen="background"] [aria-live] { min-height: 74px; margin-bottom: auto; }
+ [data-fs-wide] [data-first-screen="background"] .ob-says { max-width: none; font-size: 18px; margin-top: clamp(14px, 3svh, 26px); }
+ [data-fs-wide] [data-first-screen="background"] [aria-live] ~ div { order: 1; width: 340px; min-height: 52px; margin-top: 12px; padding-top: 0; }
+ [data-fs-wide] [data-first-screen="background"] [aria-live] ~ button { position: absolute; bottom: calc(16svh + 34px); margin: 0; color: color-mix(in srgb, var(--color-paper) 75%, transparent); }
+
+ /* What they are looking for: four across, all eleven in one look. */
+ [data-fs-wide] .fs-all { max-width: none; padding: 4px 64px var(--way); justify-content: stretch; }
+ [data-fs-wide] .fs-all > div { flex: 1 1 auto; }
+ [data-fs-wide] .fs-all h2 { font-size: clamp(36px, 3vw, 46px); }
+ [data-fs-wide] .fs-all h2 + p { font-size: 18px; }
+ [data-fs-wide] .fs-all ul { flex: 1 1 0; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 14px; margin-top: clamp(14px, 3svh, 28px); }
+ [data-fs-wide] .fs-all li > button { height: 100%; min-height: 104px; }
+ [data-fs-wide] .fs-all .ob-foot { width: var(--col); margin: clamp(14px, 2.6svh, 24px) 0 0 auto; margin-inline: auto 0; padding: 0; background: none; }
+
+ @media (max-height: 760px) {
+  [data-fs-wide] [data-first-screen="background"] > div { padding-bottom: calc(9svh + 92px); }
+  [data-fs-wide] [data-first-screen="background"] [aria-live] ~ button { bottom: calc(9svh + 34px); }
+ }
+ /* A low window, as a small laptop's browser leaves: every step still in one look. */
+ @media (max-height: 719px) {
+  [data-fs-wide] { --way: 60px; }
+  [data-fs-wide] .fs-top { min-height: 68px; padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
+  [data-fs-wide] [data-first-screen]:not([data-first-screen="prayer"]) :is(h1, h2) { font-size: 32px; }
+  [data-fs-wide] :is([data-first-screen="role"], [data-first-screen^="clergy"], [data-first-screen="week"]) > div:not(.fs-room) { padding-top: 8px; }
+  [data-fs-wide] [data-first-screen="week"] li { min-height: 34px; padding-block: 2px; }
+  [data-fs-wide] [data-first-screen="church"] > div { padding-top: 0; }
+  [data-fs-wide] [data-first-screen="church"] label { margin-top: 12px; }
+  [data-fs-wide] [data-first-screen="church"] .fs-list { padding-block: 8px; }
+  [data-fs-wide] .fs-all { padding-bottom: 28px; }
+  [data-fs-wide] .fs-all ul { gap: 10px; }
+  [data-fs-wide] .fs-all li > button { min-height: 88px; }
+  [data-fs-wide] .fs-all .ob-foot { margin-top: 14px; }
+ }
+}
+:where([data-motion="reduce"]) :is(.fs-in, .fs-ground, .fs-side-img) { animation: none; }
+:where([data-motion="reduce"]) .fs-side { transition: none; }
+:where([data-motion="reduce"]) .fs-part { transition: none; }
 
 /* The moment reminders turn on (1.8, the owner's pick C of round 3, sheet
    r3-08: the reminders themselves as Purify's cards,
@@ -7217,6 +7465,35 @@ html[data-reading-mode="parchment"] .ob-on-mark {
    the house curve, each part in one steady move, never a pop that settles; a
    pool of light, never rays. Shown again, and with the app's motion reduced,
    the card simply stands as it ends. */
+/* The first week on the website's Today (components/onboarding/WeekOnToday.tsx): on a computer the apps' card is one band
+   over the hour's prayer, as wide as it and with its corners, its words at the start and its one way on at the end. */
+@media (min-width: 1024px) {
+ [data-week-slot] > * > * { margin: 0; padding: 1.75rem 3rem; border-radius: 28px; }
+ [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) { display: flex; align-items: center; gap: 1.5rem; padding-inline-end: 1.75rem; }
+ [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) > :first-child { display: contents; }
+ [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) > :first-child > :first-child { order: 1; flex: 1; max-width: 46rem; margin-inline-end: auto; }
+ [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) > :first-child > :last-child { order: 3; margin: 0; }
+ [data-week-slot] > * > :is([data-first-step], [data-road-card], [data-week-unseen]) > :last-child { order: 2; flex-shrink: 0; margin: 0; }
+}
+/* The week's hold (lib/onboarding/weekHold.ts): the card's place before the page wakes, by an unseen card with the due one's
+   own words. Without the mark on <html>, or with the real card there, nothing of it is drawn. */
+html:not([data-week-hold]) [data-week-slot=""],
+html:not([data-week-hold]) [data-week-place],
+[data-week-on-today]:not(:empty) + [data-week-place] { display: none; }
+[data-week-place] { visibility: hidden; pointer-events: none; }
+[data-w="eyebrow"]::before { content: var(--week-eyebrow, ""); }
+[data-w="title"]::before { content: var(--week-title, ""); }
+[data-w="line"]::before { content: var(--week-line, ""); }
+[data-w="second"]::before { content: var(--week-second, ""); }
+[data-w="button"]::before { content: var(--week-button, ""); }
+html[data-week-hold="d"] [data-w="button"]::after { content: ""; width: 14px; }
+[data-w="eyebrow"] + [data-w="title"] { margin-top: 0.5rem; }
+html[data-week-hold="a"] [data-w="eyebrow"],
+html:not([style*="--week-line"]) [data-w="line"],
+html:not([style*="--week-second"]) [data-w="second"],
+html[data-week-hold="k"] [data-w="foot"],
+html[data-week-hold="k"] [data-w="close"] { display: none; }
+html[data-week-hold="a"] [data-w="title"] { margin-top: 0; }
 @keyframes week-close-pool {
  0% { opacity: 0; transform: translateY(-22%); }
  45% { opacity: 1; transform: none; }
@@ -8043,8 +8320,7 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
 
 /* The moment it is earned (components/reader/EarnedMoment.tsx): at the foot
    of the last page read, the look's own page rises into a soft pool of light
-   and rests in a mandorla, a few embers go up and are gone. The gift's own
-   language (.gift-flood, .gift-ember, .gift-mandorla above), and no rays by
+   and rests in a mandorla, a few embers go up and are gone, with no rays by
    his rule of 2026-11-08. Transform and opacity only. From the moment, in
    ms: 0 the pool, 120 the page, 420 the embers, 700 the phone's soft tick
    (LANDS_MS), 760 the words, all still by 1900. Under data-motion="reduce"
@@ -9000,22 +9276,22 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
 }
 
 /* Discover's tiles (components/discover/DoorTiles.tsx): the picture as one
-   layer, faded toward the name at the bottom, as a band's is above. A shade
+   layer, faded toward the words at the bottom, as a band's is above. A shade
    laid over the picture let a hair of it show round the bottom corners, the
-   bands' fault of build 80 note 1. The figures are the shade's own on the
-   design he chose (2026-12-24): the ground at the foot, three tenths of the
-   picture halfway up the shade, the whole picture from three fifths up. */
+   bands' fault of build 80 note 1. The figures are those of the wide box he
+   chose (note 66, 2026-12-27): the ground at the foot, two fifths of the
+   picture behind a name with its line under it, the whole picture from three
+   quarters up. */
 .tile-picture {
-  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.3) 30%, rgb(0 0 0 / 1) 60%);
-  mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.3) 30%, rgb(0 0 0 / 1) 60%);
+  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.2) 28%, rgb(0 0 0 / 0.42) 48%, rgb(0 0 0 / 1) 76%);
+  mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.2) 28%, rgb(0 0 0 / 0.42) 48%, rgb(0 0 0 / 1) 76%);
 }
-/* A name of two or three lines climbs past that shade: "New here? Start here"
-   in German and in Georgian stands across the lit doorway, at 2.6:1 under its
-   letters. So the words' own foot carries a second shade, as tall as they are
-   and 24px to fade in, and only under a name of more than one line: one line
-   and its padding come to 32px at most and two to 46px at least, so past 40px
-   the height jumps from nothing to the whole. A one-line name stands on the
-   picture's own shade alone. The ground is the tile's, dark on every palette. */
+/* A name of two lines with its line under it climbs past that shade. So the
+   words' own foot carries a second one, as tall as they are and 24px to fade
+   in, and only where they are taller than a name and one line: those two and
+   their padding come to 70px, and a third line of either to 90px at least, so
+   past 78px the height jumps from nothing to the whole. The ground is the
+   tile's, dark on every palette. */
 .tile-foot {
   isolation: isolate;
 }
@@ -9025,7 +9301,7 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
   inset-inline: 0;
   bottom: 0;
   z-index: -1;
-  height: clamp(0px, calc((100% - 40px) * 100), calc(100% + 24px));
+  height: clamp(0px, calc((100% - 78px) * 100), calc(100% + 24px));
   background: linear-gradient(to top, rgb(11 11 14 / 0.6) calc(100% - 24px), rgb(11 11 14 / 0));
   background: linear-gradient(to top, color-mix(in srgb, var(--color-night-deep) 60%, transparent) calc(100% - 24px), transparent);
 }
@@ -9112,39 +9388,6 @@ html[data-reading-mode="parchment"] [data-door-face]::after {
 
    A raised surface: a subject's tray of rows, the search's kinds, a
    doctrine's Scripture and Related rows. */
-/* The day's lead on Today (1.9, the fifteen screens): the Night sky look's
-   own layers (html[data-look="nightsky"], --room), on a card that is a night
-   on every palette (dark-island), as the Nativity card is. */
-.day-lead {
- --color-night: #05070d;
- --color-night-deep: #020308;
- --color-paper: #edf0f6;
- color: var(--color-paper);
- background:
-  var(--sky-stars) center top / cover no-repeat,
-  radial-gradient(140% 52% at 50% 112%, rgb(72 100 168 / 0.2), rgb(72 100 168 / 0) 66%),
-  linear-gradient(180deg, #03050a 0%, #05070d 40%, #070b14 100%);
-}
-/* With the Nativity star in it, the lead's own sky gives way to the star's:
-   the star's card loses its frame and the day stands on the earth under it. */
-.day-lead:has(.day-lead-star) {
- background: var(--color-night-deep);
-}
-.day-lead .day-lead-star {
- border-width: 0 0 1px;
- border-radius: 0;
-}
-/* The lead's small lines stand on its sky, and the sky is drawn to the
-   card's width, so a wide screen sets its stars larger under them: at 1032
-   one lay under "Feast" and the date line read 2.67:1 on its pixels (Gate 2,
-   fault 6), where no share of the paper reaches 4.5:1 on a star's core. The
-   house's close halo for words on a picture (.words-halo), in the lead's own
-   night and written plain, since the lead is that night on every palette and
-   look: on the sky it is the sky's own colour, and only a star behind a
-   letter dims. */
-.day-lead :is(.text-paper\/65, .text-paper\/75) {
- text-shadow: 0 0 1px rgb(5 7 13 / 0.95), 0 0 3px rgb(5 7 13 / 0.9), 0 0 6px rgb(5 7 13 / 0.8);
-}
 /* A track's unlit choices on Light, where a choice is a link or a pressed
    button (the doors, 1.9): the ink at the share that holds 4.5:1 on the track. */
 html[data-reading-mode="parchment"] .set-track > :is(button, a):not(:is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"])) {
@@ -10188,7 +10431,7 @@ html[data-reading-mode="parchment"] .part-segment[data-state="current"] {
    by inspection.
 
    Few call sites by design: components/mobile/MobileHeader.tsx owns the h1
-   on all five tabs (1.7), plus Today's greeting under it (GreetingHeader)
+   on all five tabs (1.7), plus Today's first screen under it (FirstScreen)
    and ShopHomeClient for Shop.
 
    TO RETUNE: --rise-title (0px disables the movement) and --duration-title. */
@@ -11057,8 +11300,9 @@ a[data-going] {
    written on the bar's layers, each 0 to 1: --bar-in, the fade, and --bar-cover, which is whole before a word can reach
    the bar. At the top of a page both are 0, and the bar wears nothing.
 
-   The line fades on every page. The ground covers on every page but two, and there it fades with the line: the website's
-   front page, whose picture runs up under the bar, and the EIKON store, black on every palette
+   The line fades on every page. The ground covers on every page but three, and there it fades with the line: the website's
+   front page and Today, whose pictures run up under the bar (Today's not in Light, nor under a new reader's card:
+   components/today/first-screen.css), and the EIKON store, black on every palette
    (components/shop/eikon/EikonBoutique.tsx). In a light one the store's bar goes from black to light and back, and with
    the ground that covers that was one frame. */
 [data-bar-ground] {
@@ -11067,15 +11311,17 @@ a[data-going] {
 [data-bar-line] {
  opacity: var(--bar-in, 0);
 }
-html:has(.mist-hero, .eikon-veil-in) [data-bar-ground] {
+html:has(.mist-hero, .eikon-veil-in) [data-bar-ground],
+html:not([data-reading-mode="parchment"], [data-week-hold]):has(.tf):not(:has(.tf-week > [data-week-slot="asks"])) [data-bar-ground] {
  opacity: var(--bar-in, 0);
 }
-/* The blur. On those two it grows with the page, and is whole before the first word comes under the bar: the ground is
+/* The blur. On those three it grows with the page, and is whole before the first word comes under the bar: the ground is
    still a breath behind there, and through it alone the title is read among the names. The bar's hook writes that one on
    the bar, as a number (components/nav/useBarGround.ts says why). On every other page it is whole with the
    ground that covers, over what the hook wrote. It is on the bar itself: the bar is pictured apart (above), and a layer
    inside such an element has no page behind it to blur. */
-html:not(:has(.mist-hero, .eikon-veil-in)) [data-appnav][data-bar-covers] {
+html:not(:has(.mist-hero, .eikon-veil-in, .tf)) [data-appnav][data-bar-covers],
+html:is([data-reading-mode="parchment"], [data-week-hold], :has(.tf-week > [data-week-slot="asks"])):has(.tf) [data-appnav][data-bar-covers] {
  -webkit-backdrop-filter: blur(8px) !important;
  backdrop-filter: blur(8px) !important;
 }
@@ -11525,7 +11771,7 @@ html.is-native .event-thread {
    out of the flow: the page can bring any part up under the row, nothing in
    the page moves, and the row still lets go where the account ends. A short
    page now scrolls on into the night past its foot. 4rem stands for the row
-   (74px) less a few pixels to spare. */
+   (78px) less a few pixels to spare. */
 .history-part:last-of-type {
  position: relative;
 }
@@ -12093,128 +12339,453 @@ html[data-reading-mode="parchment"] .history-saved-lit {
 }
 
 /* ── Gift box ───────────────────────────────────────────────────────────────
-   The claim animation (components/gifts/GiftBox.tsx): a sealed reliquary that
-   strains, cracks its beeswax seal, holds one beat, then floods with light.
+   A gift is opened (components/gifts/GiftBox.tsx; the box itself, TiedBox.tsx; docs/plans/v2.1/gift-box/): a plain
+   lidded box tied once with a red cord, and a card lying in it. No light stands behind it and nothing glows. Where
+   each side stands, and how it all moves as the lid lifts, is lib/gifts/opening.ts. Here is what it is made of, and
+   how the cord is untied. Transform and opacity only, and no backdrop-filter.
 
-   Every rule below animates ONLY transform and opacity, so the whole sequence
-   stays on the compositor and never triggers layout or paint. No
-   backdrop-filter anywhere — the Android WebView bleeds imagery through it and
-   drops frames (see the shop sub-tab bar's flat background for the same
-   reason). Timings are expressed as delays off a single state flip, so no JS
-   runs per frame.
-
-   Timeline, from the tap:
-     0ms     strain begins, the casket shivers against its seal
-     380ms   the seal gives and its halves fall away
-     520ms   one beat of stillness, then the lid bursts upward
-     560ms   light floods, embers rise
-    1350ms   reveal: radiance blooms behind the gift's name          */
-
-/* 1. Anticipation: a tight shiver, amplitude rising as the seal strains. */
-@keyframes gift-strain {
-  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
-  15%  { transform: translate3d(-1px, 0, 0) rotate(-0.4deg); }
-  30%  { transform: translate3d(1.5px, 0, 0) rotate(0.5deg); }
-  45%  { transform: translate3d(-2px, 1px, 0) rotate(-0.7deg); }
-  60%  { transform: translate3d(2px, -1px, 0) rotate(0.8deg); }
-  75%  { transform: translate3d(-2.5px, 1px, 0) rotate(-1deg); }
-  88%  { transform: translate3d(2px, 0, 0) rotate(0.6deg); }
-  100% { transform: translate3d(0, 2px, 0) rotate(0deg); }
+   From the tap, in ms:
+     0     the bow is pulled: its loops go into the knot, and its two ends come out of it
+     320   the ends run back
+     340   the knot gives (the phone's one soft tick), and the cord leaves over the front and over the back
+     592   it is off, a frame before the end, so no piece of it is ever cut short
+     610   the lid waits here for the claim's answer
+   From the lift:
+     0     the lid rises, and goes back out of sight; you lean over the box, and the card comes up
+     600   Continue comes as the card settles
+     920   still */
+.giftbox {
+ overflow: hidden;
+ outline: none;
+ animation: giftbox-in 240ms ease-out both;
+}
+.giftbox[data-phase="open"] {
+ overflow-y: auto;
+}
+/* A computer that keeps room for a scrollbar paints that strip in the page's own colour: on Light it stood bright beside
+   the night, from the top of the window to its foot. It goes into the night with the box, and comes back with the page. */
+html[data-reading-mode="parchment"]:has(.giftbox:not([data-leaving])) {
+ background-color: #101013;
+}
+html[data-reading-mode="parchment"]:where([data-motion="full"]):has(.giftbox) {
+ transition: background-color 180ms ease-out;
+}
+/* What is over the button, and the button. One movement brings it all in. */
+.giftbox-in {
+ position: relative;
+ display: flex;
+ min-height: 100%;
+ flex-direction: column;
+ animation: giftbox-rise 480ms var(--ease-house) both;
+}
+.giftbox-room {
+ position: relative;
+ display: grid;
+ flex: 1 0 auto;
+ place-items: center;
+ padding-block: calc(env(safe-area-inset-top, 0px) + 28px) 20px;
+}
+/* As large as the card, which lies in the middle of it. */
+.giftbox-scene {
+ position: relative;
+ width: min(326px, 100vw - 64px);
+}
+.giftbox-card {
+ position: relative;
+ display: flex;
+ aspect-ratio: 5 / 6;
+ flex-direction: column;
+ justify-content: center;
+ border-radius: 6px;
+ padding: 36px 24px;
+ background: #242428;
+ text-align: center;
+ text-wrap: balance;
+ outline: none;
+}
+.giftbox-card::before,
+.giftbox-lifted,
+.giftbox-dark {
+ position: absolute;
+ inset: 0;
+ border-radius: 6px;
+ pointer-events: none;
+}
+/* The card's own thickness: the light along its top edge, and the line where it meets what is under it. */
+.giftbox-card::before {
+ content: "";
+ box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.5), 0 1px 4px rgb(0 0 0 / 0.55), inset 0 0.75px 0 rgb(255 255 255 / 0.14);
+}
+/* What it throws on the lining once it has come up. It lies in the box still, so it is cut where the rim covers the cut. */
+.giftbox-lifted {
+ opacity: 0;
+ box-shadow: 0 14px 26px 2px rgb(0 0 0 / 0.62), 0 3px 8px rgb(0 0 0 / 0.5);
+ clip-path: inset(-20px -12px -9px);
+}
+/* It lies in the shade of the lid until the lid has gone. The shade's two blacks are all but one: Chromium paints a
+   flat colour in another way where there is no corner in it, and faint squares showed on the card as it went. */
+.giftbox-dark {
+ background: linear-gradient(#050507, #060608);
+ opacity: 0.72;
+}
+.giftbox:is([data-phase="lifting"], [data-phase="open"]) .giftbox-lifted {
+ opacity: 1;
+}
+.giftbox:is([data-phase="lifting"], [data-phase="open"]) .giftbox-dark {
+ opacity: 0;
 }
 
-/* 2. The seal gives: halves rotate off their break line and fall. */
-@keyframes gift-seal-left {
-  0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate3d(-26px, 34px, 0) rotate(-52deg); opacity: 0; }
+/* The sides: graphite outside, the Church's red within. The light falls from the upper left, before the box, so the
+   front is lighter than the side. The shorthand's one box keeps the clear pixel round each (TiedBox.tsx). */
+.giftbox-side {
+ position: absolute;
+ left: 50%;
+ top: 50%;
+ display: block;
+ padding: 1px;
+ backface-visibility: hidden;
 }
-@keyframes gift-seal-right {
-  0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate3d(26px, 36px, 0) rotate(58deg); opacity: 0; }
+.giftbox-floor {
+ background: #5a1013 content-box;
+}
+.giftbox-back {
+ background: linear-gradient(#430d0f, #2c0809) content-box;
+}
+.giftbox-right {
+ background: linear-gradient(to left, #671619, #420c0e) content-box;
+}
+.giftbox-left {
+ background: linear-gradient(to right, #571214, #3a0b0d) content-box;
+}
+.giftbox-front {
+ background: linear-gradient(#4d0e10, #7a1a1d) content-box;
+}
+.giftbox-outer-left {
+ background: linear-gradient(to left, #151518 26%, #27272c 42%, #222226) content-box;
+}
+.giftbox-outer-front {
+ background: linear-gradient(#17171a 26%, #2a2a30 42%, #252529) content-box;
+}
+.giftbox-rim::before {
+ content: "";
+ position: absolute;
+ inset: 1px;
+ border: 3px solid #3f3f46;
+ border-radius: 4px;
+ box-shadow: inset 0 0 0 0.75px rgb(0 0 0 / 0.5);
+}
+.giftbox-lid-left {
+ background: linear-gradient(to left, #2f2f34, #29292d) content-box;
+}
+.giftbox-lid-front {
+ background: linear-gradient(#2f2f34, #28282c) content-box;
+}
+.giftbox-lid-top {
+ background: linear-gradient(158deg, #404047, #34343a 48%, #2b2b30) content-box;
+}
+/* The two edges that face you catch the light. */
+.giftbox-lid-top::after {
+ content: "";
+ position: absolute;
+ inset: 1px;
+ border: 0 solid;
+ border-width: 0 0 1px 1px;
+ border-color: transparent transparent rgb(255 255 255 / 0.3) rgb(255 255 255 / 0.2);
+}
+/* On an ordinary computer screen a line this fine is a row of dots, seen aslant: twice as wide there, and half as bright. */
+@media (max-resolution: 1.4dppx) {
+ .giftbox-lid-top::after {
+  border-width: 0 0 2px 2px;
+  border-color: transparent transparent rgb(255 255 255 / 0.17) rgb(255 255 255 / 0.11);
+ }
 }
 
-/* 3. The lid, after a held beat. Lifts, tips, and clears the frame. */
-@keyframes gift-lid-burst {
-  0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
-  18%  { transform: translate3d(0, 3px, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate3d(6px, -150px, 0) rotate(-16deg); opacity: 0; }
+/* The cord: strands laid across it, each with the light on it (lib/gifts/cord.ts). */
+.giftbox-rope path,
+.giftbox-cast path {
+ fill: none;
+ stroke-linecap: round;
+}
+.giftbox-rope path:nth-child(1) {
+ stroke: #6d1115;
+}
+.giftbox-rope path:nth-child(2) {
+ stroke: #bd272c;
+}
+.giftbox-rope path:nth-child(3) {
+ stroke: #e8736c;
+ stroke-opacity: 0.8;
+}
+.giftbox-cast path {
+ stroke: #000;
+ stroke-opacity: 0.12;
+}
+/* The loops stand off the lid, so theirs is softer. */
+.giftbox-cast-soft path {
+ stroke-opacity: 0.07;
+}
+.giftbox-cord,
+.giftbox-half,
+.giftbox-bow {
+ position: absolute;
+ left: 50%;
+ top: 50%;
+ display: block;
+ pointer-events: none;
+}
+.giftbox-cord,
+.giftbox-half {
+ overflow: hidden;
+}
+.giftbox-run {
+ position: absolute;
+ left: 0;
+ top: 0;
+ height: 100%;
+}
+/* Half of what lies on the lid: its straight run, and the end of the bow that belongs to it. They are one cord, so as
+   it is pulled the bow's end runs back to where the knot was, and on along the lid after the rest. The run is longer
+   than the lid by that much (TiedBox.tsx, SPARE), and the spare waits unseen past the knot. */
+.giftbox-half i {
+ position: absolute;
+ left: calc(50% - 10px);
+ top: 0;
+ bottom: 50%;
+ width: 20px;
+ overflow: hidden;
+}
+.giftbox-half .giftbox-run {
+ height: var(--run);
+}
+.giftbox-half-front .giftbox-run {
+ top: auto;
+ bottom: 0;
+}
+.giftbox-half-front i {
+ top: 50%;
+ bottom: 0;
+}
+.giftbox-half b {
+ position: absolute;
+ top: 50%;
+ right: 50%;
+ width: 130px;
+ height: 110px;
+ overflow: hidden;
+}
+.giftbox-half-front b {
+ right: auto;
+ left: 50%;
+}
+.giftbox-half b svg,
+.giftbox-bow svg {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ overflow: visible;
 }
 
-/* Casket recoil as the lid leaves. */
-@keyframes gift-casket-settle {
-  0%   { transform: translate3d(0, 0, 0) scale(1); }
-  20%  { transform: translate3d(0, 5px, 0) scale(0.97); }
-  62%  { transform: translate3d(0, -2px, 0) scale(1.015); }
-  100% { transform: translate3d(0, 0, 0) scale(1); }
+.giftbox-name {
+ position: absolute;
+ inset-inline: 0;
+ padding-inline: 24px;
+ text-align: center;
+ text-wrap: balance;
+}
+/* A name of forty letters with no space in it, or the phone's largest letters: a word may part there, and only there. */
+.giftbox[data-tight] :is(.giftbox-card, .giftbox-name) {
+ overflow-wrap: anywhere;
+}
+/* What it says if it did not open. Its room is counted from the first (lib/gifts/opening.ts, WORDS_GAP). */
+.giftbox-sorry {
+ position: absolute;
+ inset-inline: 24px;
+ top: 100%;
+ margin-top: 8px;
+}
+.giftbox:not([data-again]) .giftbox-sorry {
+ visibility: hidden;
+}
+/* One place for the one button, over a long card when it scrolls. */
+.giftbox-foot {
+ position: sticky;
+ bottom: 0;
+ display: grid;
+ justify-items: center;
+ padding: 12px 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+/* Its ground is for a long card that goes under it. While the box arrives it would show a hairline along its top. */
+.giftbox:is([data-phase="lifting"], [data-phase="open"]) .giftbox-foot {
+ background: var(--color-night);
+}
+.giftbox-foot > * {
+ grid-area: 1 / 1;
+ max-width: 400px;
+}
+.giftbox-wait {
+ align-self: center;
+ text-align: center;
+}
+.giftbox-x {
+ position: absolute;
+ inset-inline-end: 10px;
+ top: calc(env(safe-area-inset-top, 0px) + 10px);
+}
+.giftbox[data-phase="sealed"]:not([data-asked]) .giftbox-scene {
+ cursor: pointer;
+}
+/* Asked for: the button has done its work and goes, and so does the way out. */
+.giftbox[data-asked] :is(.giftbox-open, .giftbox-x) {
+ opacity: 0;
+ pointer-events: none;
+}
+/* Its name is on the card by then. */
+.giftbox[data-phase="open"] .giftbox-name {
+ visibility: hidden;
+}
+/* On a computer and a tablet the button stands under the card, and not at the foot of the window. */
+@media (min-width: 768px) {
+ .giftbox-in {
+  justify-content: center;
+ }
+ .giftbox-room {
+  flex: none;
+  padding-bottom: 30px;
+ }
+ .giftbox-scene {
+  width: 380px;
+ }
+ .giftbox-card {
+  padding-inline: 36px;
+ }
+ .giftbox-foot {
+  padding-top: 20px;
+ }
+}
+/* A phone on its side: the card is only as tall as its words. */
+@media (max-height: 560px) {
+ .giftbox-card {
+  aspect-ratio: auto;
+  padding-block: 28px;
+ }
 }
 
-/* 4. Light out of the opened casket. */
-@keyframes gift-flood {
-  0%   { transform: scale(0.3); opacity: 0; }
-  38%  { transform: scale(1.1); opacity: 1; }
-  /* Final swell is per-level: the grander the gift, the further the light
-     carries. Falls back to the mid value if the var is ever missing. */
-  100% { transform: scale(var(--gift-flood-scale, 1.85)); opacity: 0; }
+:where([data-motion="full"]) .giftbox[data-asked] :is(.giftbox-open, .giftbox-x) {
+ /* With .tap-press's own spring back, which this list replaces. */
+ transition: opacity 180ms ease-out, transform 220ms var(--ease-house);
 }
-@keyframes gift-ember {
-  0%   { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
-  22%  { opacity: 1; }
-  100% { transform: translate3d(var(--ember-x), -140px, 0) scale(0.15); opacity: 0; }
+:where([data-motion="full"]) .giftbox[data-leaving] {
+ animation: giftbox-out 180ms ease-out both;
 }
-
-/* 5. Payoff: a mandorla blooms, the name settles rather than fades. */
-@keyframes gift-mandorla {
-  0%   { transform: scale(0.4); opacity: 0; }
-  55%  { transform: scale(1.05); opacity: 0.55; }
-  100% { transform: scale(1); opacity: 0.32; }
+/* The cord is untied. */
+.giftbox[data-phase="untied"] :is(.giftbox-loop-left, .giftbox-loop-right, .giftbox-bow-shade) svg {
+ animation: giftbox-drawn-in 310ms cubic-bezier(0.5, 0, 0.75, 0.6) both;
 }
-@keyframes gift-name {
-  0%   { transform: translate3d(0, 14px, 0) scale(0.94); opacity: 0; }
-  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+.giftbox[data-phase="untied"] .giftbox-loop-left svg {
+ animation-delay: 40ms;
 }
-@keyframes gift-fade-up {
-  0%   { transform: translate3d(0, 10px, 0); opacity: 0; }
-  100% { transform: translate3d(0, 0, 0); opacity: 1; }
+.giftbox[data-phase="untied"] .giftbox-half b svg {
+ animation:
+  giftbox-pulled 300ms ease-in-out both,
+  giftbox-runs-back 240ms 320ms cubic-bezier(0.5, 0, 1, 1) forwards;
 }
-
-/* Idle: the sealed casket breathes so it reads as waiting, not frozen. */
-@keyframes gift-idle {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50%      { transform: translate3d(0, -5px, 0); }
+.giftbox[data-phase="untied"] .giftbox-knot svg {
+ animation: giftbox-gives 120ms 340ms ease-in both;
 }
-
-.gift-idle          { animation: gift-idle 3.6s ease-in-out infinite; }
-.gift-strain        { animation: gift-strain 520ms cubic-bezier(0.36, 0, 0.66, -0.4) forwards; }
-.gift-seal-left     { animation: gift-seal-left 520ms cubic-bezier(0.3, 0.7, 0.4, 1) 380ms forwards; }
-.gift-seal-right    { animation: gift-seal-right 560ms cubic-bezier(0.3, 0.7, 0.4, 1) 380ms forwards; }
-.gift-lid-burst     { animation: gift-lid-burst 820ms cubic-bezier(0.3, 1.15, 0.5, 1) 520ms forwards; }
-.gift-casket-settle { animation: gift-casket-settle 780ms cubic-bezier(0.33, 1, 0.68, 1) 560ms forwards; }
-.gift-flood         { animation: gift-flood 1000ms var(--ease-house) 540ms forwards; }
-.gift-ember         { animation: gift-ember 1250ms cubic-bezier(0.3, 0.8, 0.4, 1) forwards; }
-.gift-mandorla      { animation: gift-mandorla 900ms var(--ease-house) both; }
-.gift-name          { animation: gift-name 620ms var(--ease-house) both; }
-.gift-fade-up       { animation: gift-fade-up 520ms var(--ease-house) both; }
-
-/* Reduced motion: nothing travels, nothing shivers, nothing rotates. The
-   state change still reads, as a plain cross-fade. */
-:where([data-motion="reduce"]) .gift-idle,
-:where([data-motion="reduce"]) .gift-strain,
-:where([data-motion="reduce"]) .gift-seal-left,
-:where([data-motion="reduce"]) .gift-seal-right,
-:where([data-motion="reduce"]) .gift-lid-burst,
-:where([data-motion="reduce"]) .gift-casket-settle,
-:where([data-motion="reduce"]) .gift-flood,
-:where([data-motion="reduce"]) .gift-ember {
-    animation: none;
+.giftbox[data-phase="untied"] .giftbox-half .giftbox-run {
+ --off: -101%;
+ animation: giftbox-off 240ms 320ms cubic-bezier(0.5, 0, 1, 1) both;
 }
-:where([data-motion="reduce"]) .gift-seal-left,
-:where([data-motion="reduce"]) .gift-seal-right,
-:where([data-motion="reduce"]) .gift-lid-burst,
-:where([data-motion="reduce"]) .gift-ember { opacity: 0; }
-:where([data-motion="reduce"]) .gift-mandorla { animation: none; opacity: 0.3; }
-:where([data-motion="reduce"]) .gift-name,
-:where([data-motion="reduce"]) .gift-fade-up {
-    animation: gift-fade-up 220ms ease both;
-    transform: none;
+.giftbox[data-phase="untied"] .giftbox-half-front .giftbox-run {
+ --off: 101%;
+}
+/* Then its end comes over the edge of the lid and down the front, at the speed it has by then. */
+.giftbox[data-phase="untied"] .giftbox-cord-skirt svg {
+ --off: 106%;
+ animation: giftbox-off 10ms 560ms linear both;
+}
+.giftbox[data-phase="untied"] .giftbox-cord-wall svg {
+ --off: 103%;
+ animation: giftbox-off 22ms 570ms linear both;
+}
+/* It did not open: the cord is on it again, and with it come the button, the way out and the words that say so. */
+:where([data-motion="full"]) .giftbox[data-again][data-phase="sealed"] :is(.giftbox-cord, .giftbox-half, .giftbox-bow, .giftbox-open, .giftbox-x, .giftbox-sorry) {
+ animation: giftbox-in 240ms ease-out both;
+}
+/* A slow network: it says so, and stops saying so as the lid lifts. */
+:where([data-motion="full"]) .giftbox-wait span {
+ animation: giftbox-in 240ms ease-out both;
+}
+.giftbox[data-phase="lifting"] .giftbox-wait span {
+ animation: giftbox-out 180ms ease-out both;
+}
+/* The lid lifts. */
+.giftbox[data-phase="lifting"] .giftbox-name {
+ animation: giftbox-out 180ms ease-out both;
+}
+.giftbox[data-phase="lifting"] .giftbox-dark {
+ animation: giftbox-shade-goes 460ms 140ms ease-out both;
+}
+.giftbox[data-phase="lifting"] .giftbox-lifted {
+ animation: giftbox-in 420ms 340ms ease-out both;
+}
+.giftbox[data-phase="lifting"] .giftbox-next {
+ animation: giftbox-rise 320ms 600ms var(--ease-house) both, giftbox-in 240ms 600ms ease-out both;
+}
+@keyframes giftbox-in {
+ from {
+  opacity: 0;
+ }
+}
+@keyframes giftbox-out {
+ to {
+  opacity: 0;
+ }
+}
+@keyframes giftbox-rise {
+ from {
+  transform: translate3d(0, 16px, 0);
+ }
+}
+@keyframes giftbox-drawn-in {
+ to {
+  transform: scale(0);
+ }
+}
+@keyframes giftbox-pulled {
+ to {
+  transform: translate3d(var(--by), 36px, 0);
+ }
+}
+@keyframes giftbox-runs-back {
+ from {
+  transform: translate3d(var(--by), 36px, 0);
+ }
+ to {
+  transform: translate3d(calc(var(--by) + var(--run) * var(--in)), calc(36px - var(--run) * var(--up)), 0);
+ }
+}
+@keyframes giftbox-gives {
+ to {
+  transform: scale(0.3);
+  opacity: 0;
+ }
+}
+@keyframes giftbox-off {
+ to {
+  transform: translate3d(0, var(--off), 0);
+ }
+}
+@keyframes giftbox-shade-goes {
+ from {
+  opacity: 0.72;
+ }
+}
+/* Less motion asked for: nothing arrives, nothing is untied and nothing lifts. */
+:where([data-motion="reduce"]) .giftbox,
+:where([data-motion="reduce"]) .giftbox * {
+ animation: none;
 }
 
 /* ── Verified badge ───────────────────────────────────────────────────────
@@ -12625,7 +13196,7 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  -webkit-text-fill-color: transparent;
 }
 .name-color-pearl { background-image: linear-gradient(100deg, #ffffff, #c9cbd6 50%, #ffffff); }
-.name-color-gilded { background-image: linear-gradient(100deg, #b8873a, #f3d68a 45%, #c9a25a 70%, #9a7230); }
+.name-color-gilded { background-image: linear-gradient(100deg, #b8873a, #f3d68a 45%, #c9a25a 70%, #ab7f36); }
 .name-color-dawn { background-image: linear-gradient(100deg, #f2a7b4, #f3d68a); }
 .name-color-royal { background-image: linear-gradient(100deg, #b49cff, #f3d68a); }
 .name-color-jordan { background-image: linear-gradient(100deg, #8fd3ff, #e6f4ff 55%, #9cc8f5); }
@@ -12936,76 +13507,6 @@ html[data-reading-mode="parchment"] .picture-range::-webkit-slider-thumb {
 }
 html[data-reading-mode="parchment"] .picture-range::-moz-range-thumb {
  box-shadow: none;
-}
-
-/* ── The Nativity Fast's star on Today (1.8) ─────────────────────────────
-   The owner's pick C of round 9, "The star rising", animated at his word
-   (components/today/NativityStarCard.tsx; the motion as drawn in
-   Homebase/boards/purify-master/r18/choose/9c-nativity-star-animated.mp4).
-   On the first view of the reader's local day the card carries .nat-rise
-   (lib/reading/nativityStar.ts): the star rises from the horizon to the
-   day's height in two seconds on the house ease, its halo growing as it
-   clears the edge, the glow and the edge of the horizon brightening under
-   it. After that, or without it, the halo breathes and the small stars
-   twinkle, each on its own time (its duration and delay are set on it).
-   Transform and opacity only, so every part runs on the compositor; the
-   horizon's glow is a gradient and nothing animates a blur. Each animation
-   that moves fills backwards, so the star is handed back to transform: none.
-   Under the motion switch it is the still picture: the star up, at rest. */
-.nat-tw {
- animation-name: nat-tw;
- animation-iteration-count: infinite;
- animation-timing-function: ease-in-out;
-}
-@keyframes nat-tw {
- 0%, 100% { opacity: var(--o); }
- 50% { opacity: calc(var(--o) * 0.25); }
-}
-.nat-halo {
- opacity: 0.75;
- animation: nat-breathe 4200ms ease-in-out infinite;
-}
-@keyframes nat-breathe {
- 0%, 100% { opacity: 0.75; transform: scale(1); }
- 50% { opacity: 1; transform: scale(1.18); }
-}
-.nat-rise .nat-star {
- animation: nat-rise 2000ms var(--ease-house) 400ms backwards;
-}
-@keyframes nat-rise {
- from { opacity: 0; transform: translateY(var(--nat-from)); }
- 25% { opacity: 1; }
- to { opacity: 1; transform: translateY(0); }
-}
-.nat-rise .nat-halo {
- animation: nat-halo 2000ms ease-out 400ms backwards, nat-breathe 4200ms ease-in-out 2400ms infinite;
-}
-@keyframes nat-halo {
- from { opacity: 0; transform: scale(0.4); }
- 70% { opacity: 1; transform: scale(1.1); }
- to { opacity: 0.75; transform: scale(1); }
-}
-.nat-rise .nat-dawn {
- animation: nat-dawn 2400ms ease-out 300ms backwards;
-}
-@keyframes nat-dawn {
- from { opacity: 0.25; }
- to { opacity: 1; }
-}
-.nat-rise .nat-edge {
- animation: nat-edge 2400ms ease-out 300ms backwards;
-}
-@keyframes nat-edge {
- from { opacity: 0.35; }
- to { opacity: 1; }
-}
-:where([data-motion="reduce"]) .nat-tw,
-:where([data-motion="reduce"]) .nat-halo,
-:where([data-motion="reduce"]) .nat-rise .nat-star,
-:where([data-motion="reduce"]) .nat-rise .nat-halo,
-:where([data-motion="reduce"]) .nat-rise .nat-dawn,
-:where([data-motion="reduce"]) .nat-rise .nat-edge {
- animation: none;
 }
 
 /* ── The rest of Today (1.8) ─────────────────────────────────────────────
@@ -13606,7 +14107,7 @@ html[data-candle-season] .prayer-light-breath {
 }
 
 /* A finish, the same at every end: a rule (components/prayers/service/RuleEnd.tsx), a rope (components/prayers/
-   RopeEndLamp.tsx), and later a chapter and a book. A page opens with its name and a short line drawn out from the
+   RopeEndLamp.tsx), a chapter (components/reader/ReadingFinish.tsx), and later a book. A page opens with its name and a short line drawn out from the
    middle (.page-open-rule). It closes with that line drawn again, and this time it becomes the mark: Purify's cross (the
    owner, 2026-12-19: "replace the candle with our logo"), or the candle of a rule. Nothing stands behind it: until
    2026-12-26 it was a soft pool of light ("i dont like that glow/highlight design ... lets use a better design direction
@@ -13660,6 +14161,27 @@ html[data-candle-season] .prayer-light-breath {
 }
 @keyframes rule-words-settle {
  from { opacity: 0; transform: translateY(8px); }
+}
+/* A finish below the screen waits undrawn for the reader to come to it (components/reader/ReadingFinish.tsx). */
+[data-finish][data-waiting] {
+ opacity: 0;
+}
+/* The way on under it (components/reader/WayOn.tsx): while the page is held past its end, its quiet line and its chevron
+   come up to full ink in the time the hold takes (lib/reader/usePullOnward.ts, HOLD_MS), then it opens. Let go of, they
+   go quiet again. By opacity, never by colour: a colour is painted again on every frame, under the reader's finger, and
+   made the pull slower than it was (docs/plans/v2.1/desktop/chapter-end/). Light's quiet ink is 70, as the shares above say. */
+[data-way-on] :is([data-way-line], svg) {
+ opacity: 0.6;
+ transition: opacity 450ms linear;
+}
+:where(html[data-reading-mode="parchment"]) [data-way-on] :is([data-way-line], svg) {
+ opacity: 0.7;
+}
+html [data-way-on][data-held] :is([data-way-line], svg) {
+ opacity: 1;
+}
+:where([data-motion="reduce"]) [data-way-on] :is([data-way-line], svg) {
+ transition: none;
 }
 /* The rope's page (components/prayers/PrayerRope.tsx), Up close (his pick of 2026-12-19, "use this design") and down
    the side since the side became a "(" that passes under the words (his word the same day: "allow the rope to go under
@@ -15356,28 +15878,6 @@ html[data-look="christmas2026"] .lit-surface {
  --lit-line: rgb(20 58 38 / 0.55);
 }
 
-/* Today's lead is a night on every look (the day's lead, above); in this
-   look its night is evergreen, the Nativity star's too (that card is a dark
-   island, which Light would draw near black), so the first thing on Today
-   reads as a Christmas card: white words and the star on deep green. */
-html[data-look="christmas2026"] .day-lead,
-html[data-look="christmas2026"] .day-lead .dark-island {
- --color-night: #0f2c1d;
- --color-night-soft: #163a27;
- --color-night-deep: #0b2316;
-}
-html[data-look="christmas2026"] .day-lead {
- background:
-  var(--sky-stars) center top / cover no-repeat,
-  linear-gradient(180deg, #0a2115 0%, #0f2c1d 45%, #133524 100%);
-}
-html[data-look="christmas2026"] .day-lead:has(.day-lead-star) {
- background: var(--color-night-deep);
-}
-html[data-look="christmas2026"] .day-lead :is(.text-paper\/65, .text-paper\/75) {
- text-shadow: 0 0 1px rgb(11 35 22 / 0.95), 0 0 3px rgb(11 35 22 / 0.9), 0 0 6px rgb(11 35 22 / 0.8);
-}
-
 /* The tab bar's lit tab in Christmas red; its other two signs (the heavier
    label and stroke) stand as on every look. */
 html[data-look="christmas2026"] [data-tab-link="lit"] {
@@ -16370,10 +16870,9 @@ a.set-lab.set-link {
    the claim is answered (the front card held up to the light, the glow
    rising), "reveal" for the one pass of the moment, then "lit", the look it
    rests in and the look a reader who comes back finds. In the reveal the card
-   rises into a soft pool of light from behind it and settles, the gift box's
-   own flood (.gift-flood above); no rays, by his rule of 2026-11-08 (CLAUDE.md,
-   "No light rays"), which took the turning rays this reveal was first drawn
-   with. Then the check draws itself (check-draw, no overshoot:
+   rises into a soft pool of light from behind it and settles; no rays, by his
+   rule of 2026-11-08 ("No light rays"), which took the turning rays this
+   reveal was first drawn with. Then the check draws itself (check-draw, no overshoot:
    the app confirms), the title takes the light, the date rises onto the
    stub, the way on follows, and each row of what Plus opens gains its arrow.
    From the reveal, in ms: 0 the light, 600 the check, 760 the date, 820 its
@@ -16874,23 +17373,6 @@ body[data-sheet-up] .journal-add {
 .prayer-action:active { background: color-mix(in srgb, var(--color-paper) 8%, transparent); }
 .prayer-action:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 2px; }
 
-/* Today on a computer, its head (2.1, designs-2): the hour's prayer on the left and that prayer's own icon on
-   the right, melting leftwards into the band's dark ground by a mask, not a shade laid over it
-   (components/prayers/TodayHourRule.tsx, the wide form). */
-.today-hero-picture {
-  -webkit-mask-image: linear-gradient(to left, #000 38%, rgb(0 0 0 / 0.35) 72%, transparent 100%);
-  mask-image: linear-gradient(to left, #000 38%, rgb(0 0 0 / 0.35) 72%, transparent 100%);
-  animation: today-hero-picture-in 700ms var(--ease-house) backwards;
-}
-/* The band draws its picture once the clock is read (the overseer's note of 2026-12-18: no guessed prayer
-   on the first frame), so it arrives as a picture does: a fade, no movement. With motion off it is there. */
-@keyframes today-hero-picture-in {
-  from { opacity: 0; }
-}
-:where([data-motion="reduce"]) .today-hero-picture {
-  animation: none;
-}
-
 /*
  * The calendar the website draws for the day of the visit (lib/calendar/serverDay.server.ts) is never shown to a reader
  * whose own day is another: it keeps its room, unseen, until the page has the reader's day, a moment later. The
@@ -16901,4 +17383,14 @@ html[data-other-day] [data-calendar-drawn] {
 }
 html:not([data-other-day]) .calendar-waits {
   display: none;
+}
+
+/* The bell's panel on a computer (note 67): its list goes out softly at the foot, so more is seen to follow, and the
+   ground under the pinned picture's words. */
+[data-bell-list] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
+}
+[data-pin-shade] {
+  background: linear-gradient(to top, rgb(8 8 10 / 0.94) 0%, rgb(8 8 10 / 0.82) 20%, rgb(8 8 10 / 0.4) 38%, rgb(8 8 10 / 0) 58%);
 }

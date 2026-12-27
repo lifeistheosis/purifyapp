@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
+import { CHAPTER_END } from "@/components/bible/ChapterEnd";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { VERSE_ROWS, verseAtReadingPlace } from "@/lib/bible/verseInView";
 import { cn } from "@/lib/cn";
@@ -13,8 +14,8 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : use
 /**
  * "v 11 of 42 · 3 min left", a running line over the chapter's pill at the
  * foot of the screen (1.8, MobileChapterPill), as a printed page carries its
- * place at its foot. It opens once the chapter title has scrolled away, and
- * follows the verse being read. It was the second line of the reader's top
+ * place at its foot. It opens once the chapter title has scrolled away,
+ * follows the verse being read, and goes as the chapter's own end comes. It was the second line of the reader's top
  * bar from 1.7 until the bar went (the owner's pick B of round 2, "The page":
  * no bar at all); the pill, which comes back on a scroll up, names the
  * chapter now.
@@ -99,7 +100,11 @@ export function ChapterVerseStatus({
       raf = 0;
       if (!open && gliding()) return;
       if (!open && landingDue()) return;
-      const nowOpen = title ? title.getBoundingClientRect().bottom < 0 : false;
+      // Quiet again once the chapter's own end is on the screen, which says that it is read ("v 51 of 51" stood over
+      // it; docs/plans/chapter-end/). Asked each time: the end leaves while today's readings are walked.
+      const end = document.getElementById(CHAPTER_END);
+      const ended = !!end && end.getBoundingClientRect().top < window.innerHeight;
+      const nowOpen = title ? title.getBoundingClientRect().bottom < 0 && !ended : false;
       const n = verseAtReadingPlace();
       const moved = verses.length > 0 && !!n && n !== current;
       if (nowOpen === open && !moved) return;

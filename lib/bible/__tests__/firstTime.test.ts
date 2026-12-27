@@ -55,6 +55,21 @@ describe("the Bible's first-time words, before the first paint", () => {
   });
 });
 
+describe("the line at a chapter's end that says the next one opens by reading on", () => {
+  it("is kept away once a pull has carried the reader on, on any chapter", () => {
+    expect(prepaint("/bible/john/3/", { "purify.bible.onwardSeen": "1" })).toEqual(["data-bible-onward-seen"]);
+    expect(prepaint("/bible/john/3/", { "purify.bible.onwardSeen": "0" })).toEqual([]);
+  });
+
+  it("is marked as the pull opens the next chapter, never as it is shown, and read before a chapter paints", () => {
+    const end = read("components/bible/ChapterEnd.tsx");
+    expect(end).toContain("onCarried={markCarriedOn}");
+    expect(read("components/reader/WayOn.tsx")).toMatch(/onCarried\?\.\(\);\s*router\.push\(href\);/);
+    expect(read("lib/bible/firstTime.ts")).toContain("root.toggleAttribute(ONWARD_SEEN, readCarriedOn());");
+    expect(read("components/reader/WayOn.tsx")).toContain('<p data-onward-hint="" data-reader-chrome');
+  });
+});
+
 describe("the chapter and the page that keep them", () => {
   const screen = read("components/bible/ChapterScreen.tsx");
 
@@ -73,7 +88,7 @@ describe("the chapter and the page that keep them", () => {
 
   it("hides what was seen, over the apps' own display, and runs the pre-paint in the page's head", () => {
     const css = read("app/globals.css");
-    expect(css).toMatch(/html\[data-bible-intro-seen\] details\[data-before-you-read\],\s*html\[data-bible-hint-seen\] p\[data-bible-hint\] \{\s*display: none;/);
+    expect(css).toMatch(/html\[data-bible-intro-seen\] details\[data-before-you-read\],\s*html\[data-bible-hint-seen\] p\[data-bible-hint\],\s*html\[data-bible-onward-seen\] p\[data-onward-hint\] \{\s*display: none;/);
     const layout = read("app/layout.tsx");
     expect(layout).toContain("dangerouslySetInnerHTML={{ __html: BIBLE_PREPAINT }}");
   });

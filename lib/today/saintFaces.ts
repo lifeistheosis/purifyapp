@@ -194,8 +194,9 @@ export const COVER_FACES: Readonly<Record<string, readonly [number, number, Gaze
  * cannot be had (no signal) or there is none: only those whose rights are
  * recorded (lib/saints/iconRights.ts, ICON_RIGHTS), never one still in the
  * debt, and not the one whose iconographer is still unnamed
- * (MISSING_ATTRIBUTION). Its file names alone, so Today does not read the
- * rights registry; the test holds every one to a settled row there.
+ * (MISSING_ATTRIBUTION), nor one held in Greece or Italy (APP_ONLY_ICONS
+ * below). Its file names alone, so Today does not read the rights registry;
+ * the test holds every one to a settled row there.
  */
 export const SHAREABLE_ICONS: ReadonlySet<string> = new Set([
   "abraham-of-smolensk.jpg",
@@ -223,13 +224,9 @@ export const SHAREABLE_ICONS: ReadonlySet<string> = new Set([
   "herman-of-alaska.jpg",
   "hilarion-the-great.jpg",
   "job-of-pochaev.jpg",
-  "john-chrysostom.v2.jpg",
-  "justinian-the-great.v2.jpg",
   "lawrence-the-archdeacon.jpg",
-  "lupus-of-thessaloniki.jpg",
   "maccabean-martyrs.jpg",
   "macarius-the-great.jpg",
-  "moses-the-black.v2.jpg",
   "myron-of-crete.jpg",
   "myron-of-cyzicus.jpg",
   "nikolaj-velimirovic.jpg",
@@ -253,6 +250,31 @@ export const SHAREABLE_ICONS: ReadonlySet<string> = new Set([
   "theodore-and-vasily-of-the-caves.jpg",
   "tikhon-of-zadonsk.jpg",
   "titus-of-crete.jpg",
+  "panteleimon-the-healer.jpg",
+  "joachim-and-anna.jpg",
+  "olga-of-kiev.jpg",
+  "vladimir-of-kiev.jpg",
+  "charalampus-of-magnesia.jpg",
+  "blaise-of-sebaste.jpg",
+]);
+
+/**
+ * Carried icons whose rights are recorded too, of works held in Greece or
+ * Italy (lib/marketing/heritagePictures.ts). They stand beside the words on
+ * the app's own screen, as the owner picked St Moses, St John Chrysostom and
+ * St Justinian (sheets r3-22 and r3-23), and no picture that is sent out
+ * shows one: a card leaves out every picture of that list, a cover of it too
+ * (lib/share/cardFace.ts).
+ */
+export const APP_ONLY_ICONS: ReadonlySet<string> = new Set([
+  "john-chrysostom.v2.jpg",
+  "justinian-the-great.v2.jpg",
+  "moses-the-black.v2.jpg",
+  "demetrius-of-thessalonica.jpg",
+  "john-climacus.jpg",
+  "andrew-of-crete.jpg",
+  // A fresco with his name in Greek, its home not known: never guessed, and it goes out nowhere until it is.
+  "lupus-of-thessaloniki.jpg",
 ]);
 
 /**
@@ -297,6 +319,16 @@ const ICON_FACES: Readonly<Record<string, readonly [number, number, number?]>> =
   "prophet-isaiah.jpg": [0.5, 0.28],
   "prophet-moses.jpg": [0.5, 0.5],
   "king-solomon.jpg": [0.46, 0.3],
+  // Ten great saints (docs/plans/saints/README.md), each face by eye.
+  "demetrius-of-thessalonica.jpg": [0.51, 0.46],
+  "panteleimon-the-healer.jpg": [0.53, 0.33],
+  "john-climacus.jpg": [0.53, 0.24],
+  "joachim-and-anna.jpg": [0.46, 0.25],
+  "olga-of-kiev.jpg": [0.53, 0.39],
+  "vladimir-of-kiev.jpg": [0.55, 0.31],
+  "andrew-of-crete.jpg": [0.48, 0.39],
+  "charalampus-of-magnesia.jpg": [0.51, 0.52],
+  "blaise-of-sebaste.jpg": [0.5, 0.32],
 };
 
 /** Where the face is in a carried icon placed by eye (ICON_FACES above), 0 to 1 across and down; null for any other. */
@@ -368,7 +400,7 @@ export function iconAcross(src: string): number | undefined {
 
 /** A carried icon whose rights are recorded, as a face: its point, its circle where it has one, facing us. */
 function carriedFace(file: string, src: string): QuoteFace | null {
-  if (!SHAREABLE_ICONS.has(file)) return null;
+  if (!SHAREABLE_ICONS.has(file) && !APP_ONLY_ICONS.has(file)) return null;
   const at = ICON_FACES[file];
   const point = at ? ([at[0], at[1]] as const) : ([0.5, ICON_FOCUS / 100 + 0.04] as const);
   const circle = at?.[2];
@@ -400,7 +432,8 @@ export function faceShift(across: number, zoom: number): number {
  * his cover portrait, asked of the website in the apps, with the icon the app
  * carries for when it cannot be had, where its rights are recorded. A saint
  * with no cover has that icon alone; one with neither has no face, and the
- * picture takes its form for no portrait.
+ * picture takes its form for no portrait. The band beside his words asks this
+ * too; what the picture then leaves out is lib/share/cardFace.ts's to say.
  */
 export function quoteFace(saint: { slug: string; iconUrl?: string } | null | undefined, native: boolean): QuoteFace | null {
   if (!saint) return null;
@@ -422,8 +455,9 @@ export function quoteFace(saint: { slug: string; iconUrl?: string } | null | und
  * names one (data/today/sayings.json, `speaker`), else by his name as the
  * saying gives it ("Abba Moses"). `cover` is a cover portrait of the reading
  * room (COVER_FACES); `icon` is an icon the app carries whose rights are
- * recorded (SHAREABLE_ICONS), placed by its face in ICON_FACES. The entry
- * under DESERT_FATHERS stands beside every Father with none of his own.
+ * recorded (SHAREABLE_ICONS, or APP_ONLY_ICONS for the screen alone), placed
+ * by its face in ICON_FACES. The entry under DESERT_FATHERS stands beside
+ * every Father with none of his own.
  *
  * The owner's picks of 2026-10-31 (round 3 sheet r3-22, Homebase/boards/
  * purify-master/variants/r3-22-desert-icons.png): Abba Moses, card 2, the

@@ -10,6 +10,7 @@ import { ChapterWalkClient } from "@/components/walkthrough/ChapterWalkClient";
 import { WalkthroughsHub } from "@/components/walkthrough/WalkthroughsHub";
 import { getMessages } from "@/lib/i18n";
 import { BOOK_CHAPTERS, getChapterWalk, movementOf } from "@/lib/walkthroughs";
+import { bookMeta } from "@/lib/walkthroughs/bookPage";
 import { JOB } from "@/lib/walkthroughs/job";
 
 // What the server writes for the walkthroughs (1.7): the HTML the website sends
@@ -52,32 +53,39 @@ describe("the server's first drawing of a walk", () => {
     }
   });
 
-  it("of a book is its cover, its name, Begin, and every chapter in its movements", () => {
-    const words = getMessages("en");
-    const out = render(
-      createElement(BookWalkClient, {
-        meta: {
-          book: "job",
-          title: JOB.title,
-          intro: JOB.intro,
-          total: BOOK_CHAPTERS.job,
-          cover: JOB.cover,
-          chapters: JOB.chapters.map((c) => ({ n: c.n, title: c.title })),
-          movements: JOB.movements,
-        },
-      }),
-      "en",
-    );
-    expect(out).toContain('id="walk-book-title"');
-    expect(out).toContain(`src="${JOB.cover}"`);
-    expect(out).toContain(html(words["walk.begin"]));
-    expect(out).toContain('href="/walkthroughs/job/1"');
-    for (const c of JOB.chapters) expect(out, `chapter ${c.n}`).toContain(`href="/walkthroughs/job/${c.n}"`);
-    for (const m of JOB.movements) expect(out, m.id).toContain(html(m.title));
-    // The first chapter is the one to walk next.
-    expect(out).toContain(html(words["walk.upNext"]));
-    expect(out).not.toMatch(/walk\.[a-zA-Z]/);
-    expect(out).not.toMatch(/<svg[^>]*viewBox="0 0 (360|320)/);
+  it("of a book is its icon, its name, Begin, and the story in its parts with every chapter", () => {
+    for (const code of ["en", "ka", "ar"]) {
+      const words = getMessages(code);
+      const out = render(createElement(BookWalkClient, { meta: bookMeta(JOB) }), code);
+      // What a reader reads: a part's arrow stands inside its name's last line, so the tags are taken out first.
+      const said = out.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "");
+      expect(out, code).toContain('id="walk-book-title"');
+      expect(out, code).toContain(`src="${JOB.cover}"`);
+      expect(said, code).toContain(html(words["walk.begin"]));
+      for (const c of JOB.chapters) {
+        expect(out, `chapter ${c.n}`).toContain(`href="/walkthroughs/job/${c.n}"`);
+        expect(said, `chapter ${c.n}`).toContain(html(c.title));
+      }
+      for (const p of bookMeta(JOB).parts) {
+        expect(said, p.id).toContain(html(p.title));
+        expect(said, p.id).toContain(html(p.line));
+      }
+      expect(said, code).toContain(html(JOB.intro));
+      expect(said, code).toContain(html(JOB.how));
+      // The part in hand is open and the others are closed, one of ten, once a script runs.
+      const parts = out.split('<li class="wk-part"').slice(1);
+      expect(parts, code).toHaveLength(JOB.movements.length);
+      expect(parts.filter((p) => /^[^>]*data-open="true"/.test(p)), code).toHaveLength(1);
+      // Without one, and for a search engine, every chapter is there to be seen and opened: nothing round it is hidden, and no
+      // button says it is closed. Forty of the forty-two were behind `hidden`.
+      for (const p of parts) expect(p, code).toMatch(/<div (?![^>]*hidden)[^>]*class="wk-part-chapters"/);
+      expect(out, code).not.toContain("aria-expanded");
+      // The first chapter is the one to walk next, and a screen reader hears it.
+      expect(said, code).toContain(html(words["walk.upNext"]));
+      // The reader's own sentences are not there before there are any.
+      expect(out, code).not.toContain("walk-ledger");
+      expect(out, code).not.toMatch(/walk\.[a-zA-Z]/);
+    }
   });
 
   it("of a chapter is its verses, each note's name under its verse, then the steps", () => {

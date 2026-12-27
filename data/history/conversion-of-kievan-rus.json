@@ -116,10 +116,12 @@
   "people": [
     {
       "name": "St Volodymyr (Vladimir) the Great",
+      "saint": "vladimir-of-kiev",
       "role": "Prince of Kyiv from 980; baptized about 988, he married the emperor's sister Anna and had his people baptized in the Dnieper; he died on 15 July 1015."
     },
     {
       "name": "St Olga of Kyiv",
+      "saint": "olga-of-kiev",
       "role": "Igor's widow and Vladimir's grandmother, the first Christian princess of Rus, baptized with the name Helena; she died in 969."
     },
     {

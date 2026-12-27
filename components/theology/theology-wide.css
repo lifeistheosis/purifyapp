@@ -1,0 +1,246 @@
+/*
+ * Theology on a computer (note 74; components/theology/TheologyWide.tsx), in the page frame (components/page/frame.css). It
+ * shows from 1024 wide; under that the phone's page stands as it is.
+ *
+ * Three shapes, each its pictures' own: an icon is tall, a council's gathering is square, a Father is his face.
+ */
+
+/* The nine. All of them and the words are seen at once on a computer's screen: a row is as tall as an icon is, or as half the
+   window leaves it, and never too short to know the icon by. Words that need more room make their whole row taller. */
+.tw {
+ --col: calc((min(100vw, 1440px) - 2 * var(--side) - 4 * var(--gap)) / 5);
+ --row: min(var(--col) * 4 / 3, max(290px, (100svh - var(--bar) - 2rem - var(--gap) - 1.5rem) / 2));
+}
+.tw-icon,
+.tw-first {
+ height: 100%;
+ min-height: var(--row);
+}
+.tw-first {
+ display: flex;
+ flex-direction: column;
+ justify-content: space-between;
+ gap: 0.75rem;
+}
+/* In the apps the page's own bar names it, so on a tablet its one line is the heading, its longest word whole. */
+html.is-native .tw-first .pf-line {
+ margin-top: 0;
+ font-size: min(28 * var(--px), 100cqi / (var(--word, 8) * var(--wide) * var(--letters, 1)));
+ font-weight: 600;
+ line-height: 1.15;
+ letter-spacing: -0.03em;
+ color: var(--color-paper);
+ text-wrap: balance;
+}
+/* The Creed's own room under it, so that its words end where the icons end. */
+.tw-way {
+ margin-bottom: -0.7rem;
+}
+.tw-of {
+ font-size: calc(17 * var(--px));
+ color: var(--soft);
+ font-variant-numeric: tabular-nums;
+ white-space: nowrap;
+}
+.tw-read {
+ margin-bottom: 0.875rem;
+ font-size: calc(20 * var(--px));
+ font-weight: 600;
+ line-height: 1.25;
+ letter-spacing: -0.02em;
+ color: var(--color-paper);
+ text-wrap: balance;
+}
+.tw-on-line {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 0.5rem 0.875rem;
+}
+.tw-go {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ min-height: 48px;
+ padding: 0.25rem 2rem;
+ border-radius: 999px;
+ background: var(--color-paper);
+ color: var(--color-night);
+ font-size: calc(17 * var(--px));
+ font-weight: 600;
+ letter-spacing: -0.01em;
+}
+/* The arrow follows the last word, on the line that word stands on. */
+.tw-creed {
+ display: block;
+ margin-top: 0.5rem;
+ padding-block: 0.7rem;
+ line-height: 1.25;
+ text-wrap: balance;
+}
+.tw-creed .pf-name {
+ display: inline;
+ font-size: calc(17 * var(--px));
+ letter-spacing: -0.015em;
+}
+.tw-creed .tw-on {
+ display: inline-block;
+ margin-inline-start: 0.25rem;
+ vertical-align: -0.12em;
+}
+.tw-on {
+ flex: none;
+ color: var(--quiet);
+}
+
+/* The step in hand, and the walked ones. A line round the first, no light; a check on the others, in the picture's own colours. */
+.tw-icon[data-here] {
+ box-shadow: 0 0 0 3px var(--color-night), 0 0 0 5px var(--color-paper);
+}
+.tw-walked {
+ position: absolute;
+ inset-block-start: 0.75rem;
+ inset-inline-end: 0.75rem;
+ display: grid;
+ place-items: center;
+ width: 26px;
+ height: 26px;
+ border-radius: 50%;
+ background: var(--color-paper);
+ color: var(--color-night);
+}
+
+/* What is deeper: four doors in words, each with how many it holds and what it is. */
+.tw-deeper {
+ align-items: start;
+ scroll-margin-top: 6rem;
+}
+.tw-ways {
+ display: grid;
+ grid-template-columns: repeat(4, minmax(0, 1fr));
+ gap: var(--gap);
+}
+.tw-ways .pf-door {
+ display: block;
+}
+.tw-way-name {
+ display: flex;
+ align-items: baseline;
+ flex-wrap: wrap;
+ gap: 0 0.5rem;
+}
+.tw-way-name .pf-name {
+ font-size: calc(24 * var(--px));
+ line-height: 1.25;
+}
+.tw-count {
+ font-size: calc(17 * var(--px));
+ color: var(--quiet);
+ font-variant-numeric: tabular-nums;
+}
+.tw-ways .pf-says {
+ margin-top: 0.375rem;
+}
+.tw-search {
+ display: flex;
+ align-items: center;
+ gap: 0.5rem;
+ line-height: 1.25;
+ min-height: 44px;
+ margin-top: 0.5rem;
+ color: var(--color-paper);
+ text-align: start;
+ cursor: pointer;
+}
+.tw-search .pf-name {
+ font-size: calc(17 * var(--px));
+ letter-spacing: -0.015em;
+}
+@media (hover: hover) {
+ .tw-search:hover .pf-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+ }
+}
+
+/* The seven, and the door to the rest of the story, two places wide. */
+.tw-council {
+ height: 100%;
+ min-height: var(--col);
+}
+.tw-history {
+ grid-column: span 2;
+}
+.tw-history .pf-name {
+ font-size: calc(28 * var(--px));
+ letter-spacing: -0.03em;
+ line-height: 1.15;
+}
+.tw-history .pf-says {
+ margin-top: 0.25rem;
+ font-size: calc(17 * var(--px));
+}
+.tw-all {
+ display: block;
+}
+.tw-all h2 {
+ display: inline;
+}
+.tw-all .tw-on {
+ display: inline-block;
+ margin-inline-start: 0.375rem;
+ vertical-align: 0.05em;
+}
+
+/* The Fathers. */
+.tw-faces {
+ display: grid;
+ grid-template-columns: repeat(6, minmax(0, 1fr));
+ gap: var(--gap);
+}
+.tw-face {
+ aspect-ratio: 4 / 5;
+}
+.tw-face .pf-tile-words {
+ --fade: 3rem;
+ padding-bottom: 0.75rem;
+ padding-inline: 0.875rem 0.75rem;
+}
+.tw-face .pf-name {
+ font-size: calc(17 * var(--px));
+ letter-spacing: -0.015em;
+}
+
+/* A small computer, and a tablet on its side. */
+@media (max-width: 1279.98px) {
+ .tw .pf-tile-words {
+  --fade: 3.5rem;
+  padding-bottom: 0.75rem;
+  padding-inline: 0.875rem 0.75rem;
+ }
+ .tw-icon .pf-name,
+ .tw-council .pf-name,
+ .tw-read {
+  font-size: calc(17 * var(--px));
+  letter-spacing: -0.015em;
+ }
+ .tw-go {
+  padding-inline: 1.5rem;
+ }
+ .tw-history .pf-name {
+  font-size: calc(24 * var(--px));
+ }
+ .tw-history .pf-says {
+  font-size: calc(15 * var(--px));
+ }
+ .tw-way-name .pf-name {
+  font-size: calc(20 * var(--px));
+ }
+ .tw-faces {
+  gap: 12px;
+ }
+ .tw-face .pf-name {
+  font-size: calc(15 * var(--px));
+ }
+}

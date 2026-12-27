@@ -52,6 +52,7 @@ vi.mock("@/lib/api/client", () => ({
 const daysAgo = (n: number) => new Date(Date.UTC(2026, 11, 27 - n)).toISOString().slice(0, 10);
 const sent = () => world.asked.filter((a) => a === "POST /api/prayer/sync").length;
 let streak: () => number;
+const SENT_TO = "purify.accounts.daysSentTo";
 
 /** The app opened on a phone with six days kept, with or without somebody signed in. */
 async function opened(user: { id: string } | null) {
@@ -148,10 +149,50 @@ describe("days kept without an account, then a sign-in", () => {
     expect(streak()).toBe(1);
   });
 
-  it("the app opened by a reader already signed in sends nothing of its own", async () => {
+  it("a page that opens signed in (Google, Apple, a link in an email) sends them first too, whoever asks first", async () => {
+    for (const streakFirst of [false, true]) {
+      vi.resetModules();
+      Object.assign(world, { tell: [], asked: [], kept: new Set([daysAgo(0)]), user: { id: "u1" } });
+      localStorage.removeItem(SENT_TO);
+      const { useStreak: read } = await import("@/lib/streak/useStreak");
+      const { installPrayerSyncBridge } = await import("../sync");
+      streak = () => read().current;
+      if (!streakFirst) installPrayerSyncBridge();
+      const seen = new Set([streak()]);
+      if (streakFirst) installPrayerSyncBridge();
+      for (const tell of world.tell) tell("SIGNED_IN", { user: { id: "u1" } });
+      for (let ms = 0; ms < 6_000; ms += 100) {
+        await vi.advanceTimersByTimeAsync(100);
+        seen.add(streak());
+      }
+      expect([...seen]).toEqual([6]);
+      expect(world.asked[0]).toBe("POST /api/prayer/sync");
+      expect(world.asked).toContain("GET /api/streak");
+      expect(localStorage.getItem(SENT_TO)).toBe("u1");
+    }
+  });
+
+  it("the next page of a reader whose days are up sends nothing of its own and does not wait", async () => {
+    localStorage.setItem(SENT_TO, "u1");
     await opened({ id: "u1" });
     signIn();
     await vi.advanceTimersByTimeAsync(5_000);
     expect(world.asked).toEqual(["GET /api/streak"]);
+  });
+
+  it("a sign-out forgets it, told or found on the next page; another account's phone is not noted", async () => {
+    localStorage.setItem(SENT_TO, "u1");
+    await opened({ id: "u1" });
+    for (const tell of world.tell) tell("SIGNED_OUT", null);
+    expect(localStorage.getItem(SENT_TO)).toBeNull();
+    vi.resetModules();
+    localStorage.setItem(SENT_TO, "u1");
+    await opened(null);
+    expect(localStorage.getItem(SENT_TO)).toBeNull();
+    vi.resetModules();
+    Object.assign(world, { ours: false, asked: [] });
+    await opened({ id: "u2" });
+    expect(sent()).toBe(0);
+    expect(localStorage.getItem(SENT_TO)).toBeNull();
   });
 });

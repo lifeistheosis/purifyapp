@@ -20,8 +20,13 @@
 // (components/marketing/AppNudge.tsx) comes up on a tap, so it waits in no
 // order, but it keeps the minute as the others do.
 
-/** In the order they come: what introduces Purify and its release first, then what is a reader's own, then what is offered. */
-const ORDER = ["questions", "tour", "store", "clergy", "saved", "keep", "gift"] as const;
+/**
+ * "today" is no window but a card: the first week's on the website's Today (components/onboarding/WeekOnToday.tsx). It is
+ * last, so anything due comes before it, and while it stands nothing comes up over it.
+ *
+ * In the order they come: what introduces Purify and its release first, then what is a reader's own, then what is offered.
+ */
+const ORDER = ["questions", "tour", "store", "clergy", "saved", "keep", "gift", "today"] as const;
 export type OwnWindow = (typeof ORDER)[number];
 /** The website's word about the app: it keeps the minute, and waits for no one. */
 type OnTap = "app";
@@ -52,6 +57,11 @@ export function minuteGone(): boolean {
   }
   const since = Date.now() - last;
   return since < 0 || since >= APART_MS;
+}
+
+/** Whether one has the screen now. */
+export function someoneIsUp(): boolean {
+  return up !== null;
 }
 
 /** Whether it would be given the screen now. */

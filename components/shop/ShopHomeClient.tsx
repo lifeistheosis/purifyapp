@@ -85,17 +85,21 @@ export function ShopHomeClient({ signed = false }: { signed?: boolean }) {
     () => seed.catalogue ?? peekShopProducts(CATALOGUE),
   );
 
-  // Each piece once. The home payload carries three overlapping lists; the
-  // first appearance wins and the whole set is ordered by availability
-  // (a stable sort, so the catalogue's own order holds within each group).
+  // Each piece once. The home payload carries three overlapping lists, all
+  // short (homeAnswer, lib/shop/answers.server.ts), so the catalogue comes
+  // after them: a kind is counted whole, and says "See all" when it has more
+  // than the front shows. The first appearance wins and the whole set is
+  // ordered by availability (a stable sort, so the catalogue's own order holds
+  // within each group). Nothing made of it is drawn before the catalogue has
+  // answered (`settled`), so its coming moves nothing.
   const collection = useMemo(() => {
     if (!data) return [];
     const seen = new Map<string, ShopProductFull>();
-    for (const p of [...data.featured, ...data.readyToShip, ...data.recent]) {
+    for (const p of [...data.featured, ...data.readyToShip, ...data.recent, ...(pool ?? [])]) {
       if (!seen.has(p.slug)) seen.set(p.slug, p);
     }
     return [...seen.values()].sort(byAvailability);
-  }, [data]);
+  }, [data, pool]);
 
   // Nothing is picked until the catalogue has answered, so the featured icon
   // is never swapped for another under the reader's eye, and New in and the

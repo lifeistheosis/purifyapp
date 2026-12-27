@@ -21,6 +21,7 @@ import type { SaintBrief } from "@/lib/saints/brief";
 import { feastDaysIn } from "@/lib/saints/feastDay";
 import { quoteFace, saintPicture, type SaintPicture } from "@/lib/today/saintFaces";
 import { bandCite, quoted, saintByline, saintPictureInput, saintQuote, saintWordsFor, type SaintWords } from "@/lib/today/saintWords";
+import { FIRST_READINGS } from "@/lib/today/firstScreen";
 import { sayingForDay } from "@/lib/today/saying";
 import { cn } from "@/lib/cn";
 import { Reference } from "@/components/bible/Reference";
@@ -81,7 +82,7 @@ const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet")
  *                 them in one go did, and Listen, which reads them aloud.
  *
  * Pascha's count went up to the date line at the top of Today
- * (GreetingHeader.tsx). The Desert Fathers' saying, on a day whose saint has
+ * (FirstScreen.tsx). The Desert Fathers' saying, on a day whose saint has
  * no page, stands under the bands as a band of the same kind, each Father
  * beside his words: St Antony's cover, St Moses's fresco for Abba Moses, the
  * Fathers of Sinai for Abba Isaac and any Father with no picture of his own
@@ -103,7 +104,12 @@ const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet")
  * side, one row at equal weight, as many columns as the day has bands (three most days; four on a day with its
  * history). Below a computer's width, and on the apps' Today tab, they stand one under another as before.
  */
-export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
+/*
+ * `said`: under Today's first screen (components/today/FirstScreen.tsx), which has named the saint, the fast and the
+ * readings already. Each band then stands only for what it adds: the saint's own words, the fast's reason and what it
+ * keeps from, and for the readings the way to have them all, to hear them, and the ones the first screen did not name.
+ */
+export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; said?: boolean } = {}) {
   const day = useChurchDay();
   const { fasting, fastApplies } = useSpace();
   const { t, tn } = useTranslate();
@@ -186,11 +192,14 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
       <span className="block font-sans text-caption font-semibold text-paper/55">{t("today.fastEyebrow")}</span>
       {/* The day's name with the calendar's own mark in its tone, as the Fast's
           screen draws it (1.9): never the tone alone, always beside the name.
-          The simpler rule reads every fast day the same way, so it has none. */}
-      <span className="mt-0.5 flex items-center gap-2 font-serif text-lede font-semibold leading-[25px] text-paper">
-        {!plain && FAST_META[fast.kind].Icon ? <FastGlyph kind={fast.kind} /> : null}
-        <span className="min-w-0">{plain ? t("today.fastPlain.label") : t(`calendar.fast.${fast.ruleId}.label`)}</span>
-      </span>
+          The simpler rule reads every fast day the same way, so it has none.
+          Under the first screen, whose line has named it, only what it adds. */}
+      {said ? null : (
+        <span className="mt-0.5 flex items-center gap-2 font-serif text-lede font-semibold leading-[25px] text-paper">
+          {!plain && FAST_META[fast.kind].Icon ? <FastGlyph kind={fast.kind} /> : null}
+          <span className="min-w-0">{plain ? t("today.fastPlain.label") : t(`calendar.fast.${fast.ruleId}.label`)}</span>
+        </span>
+      )}
       {/* The fast in words, never in pills (1.9, the fifteen screens): the day's rule, and what it keeps from. */}
       {plain || ruleKey ? (
         <span className="mt-1 block font-sans text-ui leading-5 text-paper/70">{plain ? t("today.fastPlain.rule") : ruleKey ? t(ruleKey) : null}</span>
@@ -207,6 +216,9 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
       ? { href: `/reading/paths/${NATIVITY_PATH}#day-${nativity.n}`, value: t("today.nativity.day", { n: nativity.n, total: nativity.of }) }
       : { href: `/reading/paths/${NATIVITY_PATH}`, value: t("today.nativity.invite") }
     : null;
+
+  // The first screen's line has named this very fast.
+  const fastNamed = said && view !== null && !plain && fast.ruleId.startsWith("nativity");
 
   // ---- The readings: one card.
   // All of them, one after another (1.7): the first opens, a bar at its foot
@@ -239,17 +251,21 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
   // The day's event in Church history, on the reader's own calendar.
   const history = todaysHistoryEvent(today, calendarStyle);
   const bible = sectionMedia("bible");
+  const ownWords = headlineSaint && words ? <SaintWordsBand saint={headlineSaint} words={words} /> : null;
+  const saintBand = ownWords ?? (said ? null : <SaintBand saint={saint} row={row} />);
+  const showFast = view !== null && (!said || plain || ruleKey !== null || notKey !== null);
+  const named = said && readings.length > 0 && readings.length <= FIRST_READINGS;
 
   return (
     <div data-church-today="">
       <div data-church-bands="" className={cn("flex flex-col gap-2", row && "lg:grid lg:auto-cols-fr lg:grid-flow-col lg:items-stretch lg:gap-4 lg:[&>*]:h-full")}>
-        {headlineSaint && words ? <SaintWordsBand saint={headlineSaint} words={words} /> : <SaintBand saint={saint} row={row} />}
+        {saintBand}
 
         {/* This day in Church history (1.9, U9): under the day's saints, on
             the days an event with its picture falls on exactly. */}
         {history ? <HistoryDayBand event={history} /> : null}
 
-        {view && !path ? (
+        {showFast && !path ? (
           <Link href="/fasting" data-today-band="fast" className="theology-tray tap-press flex items-center gap-3 rounded-[20px] px-4 py-3.5">
             <span className="min-w-0 flex-1">{fastBody}</span>
             <ChevronRight size={18} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
@@ -258,17 +274,17 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
           // Two ways on from one band, each its own link: the fast, and the
           // path at its foot under a hairline.
           <div data-today-band="fast" className="theology-tray overflow-hidden rounded-[20px]">
-            {view ? (
+            {showFast ? (
               <Link href="/fasting" className="flex items-center gap-3 px-4 pb-3 pt-3.5 transition-colors active:bg-paper/[0.04] motion-reduce:transition-none">
                 <span className="min-w-0 flex-1">{fastBody}</span>
                 <ChevronRight size={18} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
               </Link>
             ) : null}
             <Link href={path.href} data-nativity-path="" className="block px-4 transition-colors active:bg-paper/[0.04] motion-reduce:transition-none">
-              <span className={cn("flex items-center gap-2.5 pb-3.5", view ? "border-t border-paper/8 pt-[11px]" : "pt-3.5")}>
+              <span className={cn("flex items-center gap-2.5 pb-3.5", showFast ? "border-t border-paper/8 pt-[11px]" : "pt-3.5")}>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-sans text-caption leading-[1.3] text-paper/50">{t("today.nativity.label")}</span>
-                  <span className="mt-0.5 block font-heading text-ui font-semibold leading-[1.3] text-paper">{path.value}</span>
+                  {fastNamed ? null : <span className="mb-0.5 block font-sans text-caption leading-[1.3] text-paper/50">{t("today.nativity.label")}</span>}
+                  <span className="block font-heading text-ui font-semibold leading-[1.3] text-paper">{path.value}</span>
                 </span>
                 <ChevronRight size={16} className="shrink-0 text-paper/35 rtl:-scale-x-100" />
               </span>
@@ -296,7 +312,7 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
             <p id="today-readings" className="font-sans text-caption font-semibold text-paper/60">
               {t("today.readingsEyebrow")}
             </p>
-            {readings.length ? refs(readings) : <p className="mt-1 font-sans text-ui italic text-paper/55">{t("today.readingsEmpty")}</p>}
+            {named ? null : readings.length ? refs(readings) : <p className="mt-1 font-sans text-ui italic text-paper/55">{t("today.readingsEmpty")}</p>}
             {ordinaryReadings.length ? (
               <>
                 <p className="mt-2.5 font-sans text-caption text-paper/55">{t("bible.readForDay")}</p>
@@ -449,7 +465,8 @@ type BandSaint = {
 
 /**
  * The saint's words whole beside his face (r3-21 A). His face is the one his
- * words' picture shares (lib/today/saintFaces.ts, quoteFace): his cover
+ * words' picture shares (lib/today/saintFaces.ts, quoteFace; one held in
+ * Greece or Italy stays here, lib/share/cardFace.ts): his cover
  * portrait, else an icon the app carries whose rights are recorded, else the
  * lit cross, never a stand-in (BUILD-80-NOTES 64). The share mark opens the
  * picture sheet with his own looks, the Portrait, the Page and the Seal, as

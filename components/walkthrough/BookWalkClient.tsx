@@ -1,148 +1,161 @@
 "use client";
 
-// A walked book's own page (1.7, the owner's note 24 of 2026-10-16): a calm
-// phone page in place of the Living Tapestry and its four number tiles. The
-// book's cover (its icon, the read-aloud covers' own, or the plate with its
-// title: components/covers/WorkCover.tsx), its name, and one way on (Begin,
-// or Continue with the next chapter) with how far the reader has walked in
-// plain words, all on the first screen; then what the walk is. Then the
-// chapters in the book's movements and, once the reader has written any,
-// their own sentences, each part on the phone page frame's switch
-// (components/layout/SectionTabs.tsx). Everything the reader has done is kept
-// on this device (lib/walkthroughs/progress.ts).
-
+import { Fragment } from "react";
 import Link from "next/link";
 
-import { WorkCover } from "@/components/covers/WorkCover";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { SectionTabs, type SectionTab } from "@/components/layout/SectionTabs";
+import { FrameHeading } from "@/components/page/FrameHeading";
+import { ArrivingImage } from "@/components/ui/ArrivingImage";
+import { CrossPlate } from "@/components/ui/CrossPlate";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
-import { Lampada } from "@/components/ui/icons/Lampada";
 import { dateLocale } from "@/lib/i18n/deviceDates";
+import { avifFor } from "@/lib/media/streamed";
 import { todayKey } from "@/lib/rhythm/dayKey";
+import type { BookMeta } from "@/lib/walkthroughs/bookPage";
 import { nextChapter, totals, walkStreak } from "@/lib/walkthroughs/progress";
 import { useWalkProgress } from "@/lib/walkthroughs/useWalkProgress";
 
-import { ChapterList, type WalkChapter, type WalkMovement } from "./ChapterList";
+import { WalkStory } from "./WalkStory";
 
-export type BookMeta = {
-  book: string;
-  title: string;
-  intro: string;
-  total: number;
-  /** The cover's address (the website's, in the apps), or null for the plate. */
-  cover: string | null;
-  /** Chapters written so far, with their titles. */
-  chapters: WalkChapter[];
-  movements: WalkMovement[];
-};
+import "@/components/page/frame.css";
+import "./walk.css";
 
 const SEP = " · ";
 
+/**
+ * A walked book's own page (note 74: "the walking with Job could be revamped"): a walk one can see. Its icon whole, for the
+ * painter wrote his name on it, then the walk's name, how far the reader has come, and one way on, all on the first screen.
+ * Beside them on a computer, under them on a phone, the story in its parts (./WalkStory.tsx). At the foot, once there are any,
+ * the reader's own sentences.
+ *
+ * On a computer the icon and the way on stay while the story passes, as Christ does on History's line. Everything the reader
+ * has done is kept on this device (lib/walkthroughs/progress.ts).
+ */
 export function BookWalkClient({ meta }: { meta: BookMeta }) {
   const { t, tn, locale } = useTranslate();
   const p = useWalkProgress(meta.book);
-  const sum = totals(p);
+  const done = totals(p).chapters;
   const streak = walkStreak(p, todayKey());
-  const written = new Set(meta.chapters.map((c) => c.n));
-  const next = nextChapter(p, meta.total);
-  const resume = next != null && written.has(next) ? next : null;
   const walked = new Set(Object.keys(p.done).map(Number));
-  const titleOf = new Map(meta.chapters.map((c) => [c.n, c.title]));
-  const facts = [tn("bible.chapterCount", meta.total), t("walk.free")].join(SEP);
-  const ledger = Object.entries(p.ledger)
-    .map(([n, l]) => ({ n: Number(n), ...l }))
-    .filter((l) => l.text.length > 0)
-    .sort((a, b) => a.n - b.n);
-
-  const tabs: SectionTab[] = [
-    {
-      id: "chapters",
-      labelKey: "walk.chapterNav",
-      panel: <ChapterList book={meta.book} movements={meta.movements} chapters={meta.chapters} walked={walked} next={resume} />,
-    },
-  ];
-  if (ledger.length > 0) {
-    tabs.push({
-      id: "ledger",
-      labelKey: "walk.yourLedger",
-      panel: (
-        <div>
-          <p className="font-sans text-caption text-paper/55">{t("walk.ledgerPrivate")}</p>
-          <ol className="mt-3 divide-y divide-paper/[0.07] border-y border-paper/[0.08]">
-            {ledger.map((l) => (
-              <li key={l.n}>
-                <Link href={`/walkthroughs/${meta.book}/${l.n}`} prefetch={false} className="tap-press block py-4">
-                  <span className="block font-sans text-caption text-paper/55">
-                    {[
-                      t("walk.chapterN", { n: l.n }),
-                      titleOf.get(l.n),
-                      new Date(l.at).toLocaleDateString(dateLocale(locale), { month: "short", day: "numeric" }),
-                    ]
-                      .filter(Boolean)
-                      .join(SEP)}
-                  </span>
-                  <span className="mt-1.5 block font-serif text-body leading-[1.55] text-paper/90">{l.text}</span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ),
-    });
-  }
+  const chapters = meta.parts.flatMap((part) => part.chapters);
+  const next = nextChapter(p, meta.total);
+  const resume = chapters.some((c) => c.n === next) ? next : null;
+  const far =
+    next === null
+      ? []
+      : done > 0
+        ? [t("walk.progressOf", { done, total: meta.total }), ...(streak > 0 ? [tn("walk.streakDays", streak)] : [])]
+        : [tn("bible.chapterCount", meta.total), t("walk.free")];
+  const ledger = chapters.flatMap((c) => {
+    const said = p.ledger[String(c.n)];
+    return said?.text ? [{ ...c, ...said }] : [];
+  });
 
   return (
-    <section className="bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="walk-book-title">
-      <div className="mx-auto w-full max-w-[680px]">
-        {/* The book as a book's page shows it: the cover, its name, and the
-            way on, centred, on the first screen; then what the walk is, as
-            reading text set to the left. */}
-        <header className="flex flex-col items-center text-center">
-          <WorkCover title={meta.title} imageUrl={meta.cover} size="lg" className="shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]" />
-          <h1
-            id="walk-book-title"
-            lang="en" dir="ltr"
-            className="mt-6 text-title font-bold leading-[1.12] tracking-[-0.01em] text-paper text-balance"
-          >
-            {meta.title}
-          </h1>
-          <p className="mt-2 font-sans text-detail text-paper/55">{facts}</p>
+    <section className="pf wk bg-night" aria-labelledby="walk-book-title">
+      <div className="pf-in">
+        <div className="pf-row wk-walk">
+          <header className="pf-stay wk-head">
+            <Icon src={meta.cover} />
+            <div className="wk-words">
+              <h1 id="walk-book-title" lang="en" dir="ltr">
+                {meta.title}
+              </h1>
+              <p data-walk-done={done > 0 || undefined} className="wk-far">
+                {next === null ? t("walk.walkedInFull") : null}
+                {/* Each fact stays whole: a narrow phone breaks the line at the dot. */}
+                {far.map((fact, i) => (
+                  <Fragment key={fact}>
+                    {i > 0 ? SEP : null}
+                    <span className="whitespace-nowrap">{fact}</span>
+                  </Fragment>
+                ))}
+              </p>
+              <Along parts={meta.parts} walked={walked} />
+              {resume ? (
+                <Link href={`/walkthroughs/${meta.book}/${resume}`} data-walk-resume className="wk-go tap-press">
+                  {done === 0 ? t("walk.begin") : t("walk.continueN", { n: resume })}
+                  <ChevronRight size={16} className="shrink-0 rtl:-scale-x-100" />
+                </Link>
+              ) : null}
+            </div>
+          </header>
 
-          <div className="mt-6 flex flex-col items-center gap-2.5">
-            {resume ? (
-              <Link
-                href={`/walkthroughs/${meta.book}/${resume}`}
-                data-walk-resume
-                className="tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night"
-              >
-                {sum.chapters === 0 ? t("walk.begin") : t("walk.continueN", { n: resume })}
-                <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
-              </Link>
-            ) : next == null ? (
-              <p className="font-serif text-body leading-[1.5] text-paper">{t("walk.walkedInFull")}</p>
-            ) : null}
-            {sum.chapters > 0 ? (
-              <p data-walk-done className="font-sans text-detail text-paper/65">
-                {t("walk.progressOf", { done: sum.chapters, total: meta.total })}
-              </p>
-            ) : null}
-            {streak > 0 ? (
-              <p className="inline-flex items-center gap-1.5 font-sans text-detail text-paper/65">
-                <Lampada size={15} className="shrink-0" />
-                {tn("walk.streakDays", streak)}
-              </p>
-            ) : null}
+          <div className="pf-rest">
+            <p lang="en" dir="ltr" className="wk-about">
+              {meta.intro}
+            </p>
+            {locale !== "en" ? <p className="wk-english">{t("walk.englishForNow")}</p> : null}
+            <WalkStory book={meta.book} parts={meta.parts} walked={walked} next={resume} />
+            <p lang="en" dir="ltr" className="wk-about wk-how">
+              {meta.how}
+            </p>
           </div>
-        </header>
+        </div>
 
-        <p lang="en" dir="ltr" className="mt-9 max-w-[60ch] font-sans text-body leading-[1.6] text-paper/75">
-          {meta.intro}
-        </p>
-        {locale !== "en" ? <p className="mt-2 font-sans text-caption text-paper/55">{t("walk.englishForNow")}</p> : null}
-
-        <SectionTabs idBase="walk" labelKey="saints.sectionSwitcher" tabs={tabs} className="mt-8" />
+        {ledger.length > 0 ? (
+          <section className="pf-row wk-ledger" aria-labelledby="walk-ledger">
+            <div className="pf-words">
+              <FrameHeading id="walk-ledger" k="walk.yourLedger" />
+              <p className="pf-line">{t("walk.ledgerPrivate")}</p>
+            </div>
+            <ol className="pf-beside wk-said">
+              {ledger.map((l) => (
+                <li key={l.n}>
+                  <Link href={`/walkthroughs/${meta.book}/${l.n}`} prefetch={false} className="wk-sentence min-h-[44px] tap-press">
+                    <span className="wk-sentence-words">
+                      <bdi>{l.text}</bdi>
+                    </span>
+                    <span className="wk-sentence-of">
+                      <span lang="en" dir="ltr">
+                        {l.title}
+                      </span>
+                      {SEP}
+                      {new Date(l.at).toLocaleDateString(dateLocale(locale), { month: "short", day: "numeric" })}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
       </div>
     </section>
+  );
+}
+
+/** The book's icon, whole, on the app's plate: with no signal the plate stands in its place. */
+function Icon({ src }: { src: string | null }) {
+  const avif = avifFor(src);
+  return (
+    <div aria-hidden className="wk-icon">
+      <CrossPlate size="hero" className="size-full" />
+      {src ? (
+        <picture>
+          {avif ? <source type="image/avif" srcSet={avif} /> : null}
+          <ArrivingImage src={src} width={1024} height={1024} fetchPriority="high" />
+        </picture>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * How far along, at one look: the whole book in its parts, each as long as its chapters are many, filled as they are walked. The
+ * words over it say the same, so it is hidden from a screen reader.
+ */
+function Along({ parts, walked }: { parts: BookMeta["parts"]; walked: ReadonlySet<number> }) {
+  return (
+    <div aria-hidden className="wk-along">
+      {parts.map((part) => {
+        const of = part.chapters.length;
+        const done = part.chapters.filter((c) => walked.has(c.n)).length;
+        return (
+          <span key={part.id} style={{ flexGrow: of }}>
+            <span style={{ width: `${(done / of) * 100}%` }} />
+          </span>
+        );
+      })}
+    </div>
   );
 }

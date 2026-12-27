@@ -34,6 +34,7 @@ export const SOURCES = {
   walkthroughs: ["mist/picked/discover-walkthroughs.jpg", 1024],
   chat: ["mist/picked/discover-chat.jpg", 1024],
   plus: ["mist/picked/plus-library.jpg", 1024],
+  bible: ["mist/picked/email-left-off.jpg", 1024],
 };
 
 fs.mkdirSync(OUT, { recursive: true });

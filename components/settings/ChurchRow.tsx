@@ -26,7 +26,7 @@ import { Row } from "./LitPanel";
  * winter weeks follow no rule the course knows, that its winter readings may differ (his word, 2026-12-17: "do
  * recommended"; lib/calendar/churches.ts, `winter`).
  */
-function Keeps({ church }: { church: Church }) {
+export function Keeps({ church }: { church: Church }) {
   const { t } = useTranslate();
   const parts = [church.calendar === "new" ? t("settings.churchNewCalendar") : t("settings.churchOldCalendar")];
   if (church.pascha === "western") parts.push(t("settings.churchWesternPascha"));

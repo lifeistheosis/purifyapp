@@ -39,7 +39,7 @@ function sealOf(item: FeedItem): ClergyMark {
   return isClergyMark(item.title) ? item.title : "clergy";
 }
 
-function Mark({ item }: { item: FeedItem }) {
+export function Mark({ item }: { item: FeedItem }) {
   const glyph =
     item.kind === "community" && item.notice ? (
       <KindGlyph kind={item.notice.kind} />
@@ -66,7 +66,7 @@ function Mark({ item }: { item: FeedItem }) {
 }
 
 /** What the row says first, in the reader's language. */
-function Line({ item }: { item: FeedItem }) {
+export function Line({ item }: { item: FeedItem }) {
   const { t, tn } = useTranslate();
   if (item.kind === "community" && item.notice) {
     if (item.notice.kind === "like" && item.gathered) {
@@ -87,24 +87,29 @@ function Line({ item }: { item: FeedItem }) {
   return <>{item.title}</>;
 }
 
+/** What was said, or what it is: the words after the time. */
+export function useAfter(item: FeedItem): string | null {
+  const { t, locale } = useTranslate();
+  return item.kind === "community"
+    ? item.notice?.excerpt ?? null
+    : item.kind === "update"
+      ? item.title ?? null
+      : item.kind === "video"
+        ? t("notifications.videoOn")
+        : item.kind === "order"
+          ? item.detail ?? null
+          : item.kind === "gift"
+            ? t("giveGift.give", { price: giftPrice(dateLocale(locale)) })
+            : item.kind === "clergy"
+              ? t(clergyLabelKey(sealOf(item)))
+              : null;
+}
+
 /** The quiet line: when, then what was said or what it is. */
 function Quiet({ item }: { item: FeedItem }) {
-  const { t, locale } = useTranslate();
+  const { locale } = useTranslate();
   const when = relativeTime(item.at, locale);
-  const after =
-    item.kind === "community"
-      ? item.notice?.excerpt ?? null
-      : item.kind === "update"
-        ? item.title ?? null
-        : item.kind === "video"
-          ? t("notifications.videoOn")
-          : item.kind === "order"
-            ? item.detail ?? null
-            : item.kind === "gift"
-              ? t("giveGift.give", { price: giftPrice(dateLocale(locale)) })
-              : item.kind === "clergy"
-                ? t(clergyLabelKey(sealOf(item)))
-                : null;
+  const after = useAfter(item);
   return (
     <span className="mt-0.5 block truncate font-sans text-caption text-paper/50">
       {when}

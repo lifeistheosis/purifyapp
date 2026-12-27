@@ -39,6 +39,8 @@ const EMAIL_FILES = [
   // The design kit's look (2026-11-13, his "yes look"): its colours are the theme's KIT_* only.
   "lib/email/kit.ts",
   "lib/email/kitLetters.ts",
+  // The gift's letter (his note 6, 2026-12-25): the kit's look, on the theme's tokens only.
+  "lib/email/giftGiven.ts",
   // The retention emails' look (his yes, 2026-11-13 about 20:47 UTC): the kit's, on the theme's KIT_* only.
   "lib/email/retention/look.ts",
 ];

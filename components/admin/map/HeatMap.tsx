@@ -29,11 +29,13 @@
  * keyboard and a screen reader (they open the same card through `chosen`).
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { heatStep, heatThresholds } from "@/lib/admin/map/heat";
 import { projectUs, projectWorld, US_VIEW, WORLD_VIEW } from "@/lib/admin/map/projection";
 import { countsLine, sameRegion, type Place } from "@/lib/admin/map/tally";
+
+import { SENSITIVE } from "@/lib/admin/streamer";
 
 import { Chevron, Figure, LiveDot } from "../daily/parts";
 
@@ -59,6 +61,13 @@ export type LivePoint = {
   /** What a screen reader hears for the point ("A reader in Miami, Florida"); every point said the same before. */
   label?: string;
 };
+
+/** A part of the map: where it starts, and how wide and tall it is, in the map's own units. */
+export type ViewBox = [number, number, number, number];
+
+/** On a phone: from Alaska to New Zealand, which leaves off only the Pacific. A wider screen has room for all of it. */
+export const PHONE_WORLD: ViewBox = [152, 0, 810, 442];
+export const WHOLE_WORLD: ViewBox = [0, 0, WORLD_VIEW[0], WORLD_VIEW[1]];
 
 let worldCache: Shape[] | null = null;
 const regionCache = new Map<string, Shape[]>();
@@ -214,14 +223,27 @@ export type HeatMapProps = {
   /** The country or region whose card is open, from a tap or from a row of the list. */
   chosen: string | null;
   onChoose: (key: string | null) => void;
-  /** A tap on a reader's point opens that reader (Traffic's Live view); without it the points are only drawn. */
+  /** A tap on a reader's point: Live opens that reader, a phone the country the point stands in. Without it the points are only drawn. */
   onLive?: (id: string) => void;
+  /**
+   * More of the open country or region, at the foot of its sheet on a phone and of its card on a tablet: the readers who
+   * are there now. With it a country that has no land on the map (Malta, Singapore) opens as the sheet on a tablet too,
+   * for a card has no place to stand by.
+   */
+  hereIn?: (key: string) => ReactNode;
   /**
    * Live's map (his word, 2026-12-13: "keep the ui in the same areas. but you can change the specific design of the
    * things within those areas"): its steps count the readers here now, so the legend says Readers, not Visits, and a
    * country's card says its count once, where it stood as two equal figures.
    */
   liveNow?: boolean;
+  /**
+   * The part of the world the map opens on, which is its frame's shape too. A phone leaves off the empty ocean at both
+   * sides, so the lands stand half as large again, and a finger sideways brings the rest. Without it, the whole world.
+   */
+  open?: ViewBox;
+  /** The steps' legend under the map; off where the page says it in words of its own. */
+  legend?: boolean;
 };
 
 /**
@@ -240,11 +262,20 @@ export function busiestSpot(points: readonly { x: number; y: number }[], reach: 
   return best ? [best.x, best.y] : null;
 }
 
+/** Points a finger's width apart lie over one another, and the last drawn would take every tap: the nearest does. */
+export function nearestTo(points: readonly { id: string; x: number; y: number }[], [x, y]: readonly [number, number], fallback: string): string {
+  let best = { id: fallback, d: Infinity };
+  for (const p of points) {
+    const d = Math.hypot(p.x - x, p.y - y);
+    if (d < best.d) best = { id: p.id, d };
+  }
+  return best.id;
+}
+
 /** The deepest the map zooms: a twelfth of the world across. */
 const MAX_ZOOM = 12;
-type ViewBox = [number, number, number, number];
 
-export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regions, zoomTotal, chosen, onChoose, onLive, liveNow = false }: HeatMapProps) {
+export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regions, zoomTotal, chosen, onChoose, onLive, hereIn, liveNow = false, open, legend = true }: HeatMapProps) {
   const world = useWorld();
   const regionShapes = useRegions(zoom);
   const [hover, setHover] = useState<(Box & { key: string }) | null>(null);
@@ -273,11 +304,14 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
   // going back to the world starts that view whole.
   const viewKey = drawn ? `r:${zoom}` : "world";
   const [zb, setZb] = useState<{ key: string; box: ViewBox } | null>(null);
-  const vb: ViewBox = zb && zb.key === viewKey ? zb.box : [0, 0, view[0], view[1]];
-  const scale = view[0] / vb[2];
+  const start: ViewBox = !drawn && open ? open : [0, 0, view[0], view[1]];
+  // Some of the world lies outside the frame, so a finger sideways moves the map before any zoom.
+  const cut = start[2] < view[0];
+  const vb: ViewBox = zb && zb.key === viewKey ? zb.box : start;
+  const scale = start[2] / vb[2];
   const clampBox = (b: ViewBox): ViewBox => {
-    const w = Math.min(view[0], Math.max(view[0] / MAX_ZOOM, b[2]));
-    const h = (w * view[1]) / view[0];
+    const w = Math.min(start[2], Math.max(view[0] / MAX_ZOOM, b[2]));
+    const h = (w * start[3]) / start[2];
     return [Math.min(view[0] - w, Math.max(0, b[0])), Math.min(view[1] - h, Math.max(0, b[1])), w, h];
   };
   const zoomAt = (factor: number, cx: number, cy: number) => {
@@ -351,7 +385,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
     const dy = e.clientY - prev.y;
     fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     moved.current += Math.abs(dx) + Math.abs(dy);
-    if (scale > 1.001 && moved.current > 4) {
+    if ((scale > 1.001 || cut) && moved.current > 4) {
       dragged.current = true;
       setZb({ key: viewKey, box: clampBox([vb[0] - (dx / r.width) * vb[2], vb[1] - (dy / r.height) * vb[3], vb[2], vb[3]]) });
     }
@@ -433,6 +467,8 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
     onChoose(key);
   }
 
+  const nearest = (clientX: number, clientY: number, fallback: string): string => nearestTo(points, toView(clientX, clientY), fallback);
+
   const outlined = hover?.key ?? chosen;
   const pinnedAt = (() => {
     if (!chosen || !shapes) return null;
@@ -497,7 +533,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
               onChoose(null);
               onZoom(null);
             }}
-            className="flex min-h-11 items-center gap-1.5 rounded-[6px] pr-1"
+            className="flex min-h-11 items-center gap-1.5 rounded-[6px] pe-1"
             style={{ color: "var(--adm-ink-2)" }}
           >
             <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -508,7 +544,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
           <span aria-hidden style={{ color: "var(--adm-ink-3)" }}>
             /
           </span>
-          <span style={{ color: "var(--adm-ink)" }}>
+          <span className={SENSITIVE} style={{ color: "var(--adm-ink)" }}>
             {byCode.get(zoom!)?.name ?? zoom}, {zoomTotal.toLocaleString("en-US")} {zoomTotal === 1 ? "visit" : "visits"}
           </span>
         </div>
@@ -519,7 +555,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
           Its regions are not drawn on the map yet, so they are listed below.
         </p>
       ) : !shapes ? (
-        <div className="adm-skeleton w-full rounded-[6px]" style={{ aspectRatio: `${view[0]} / ${view[1]}` }} aria-hidden />
+        <div className="adm-skeleton w-full rounded-[6px]" style={{ aspectRatio: `${start[2]} / ${start[3]}` }} aria-hidden />
       ) : (
         <div
           ref={frame}
@@ -527,7 +563,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
           // A map keeps the world's own way round in any language: its places, points and zoom stand where they are.
           data-mock-allow="mirror"
           data-mock-why="a map: its places and points stand where the world puts them"
-          style={{ aspectRatio: `${view[0]} / ${view[1]}`, touchAction: scale > 1.001 ? "none" : "pan-y" }}
+          style={{ aspectRatio: `${start[2]} / ${start[3]}`, touchAction: scale > 1.001 ? "none" : "pan-y" }}
           onPointerDown={onFramePointerDown}
           onPointerMove={onFramePointerMove}
           onPointerUp={onFramePointerEnd}
@@ -541,7 +577,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
             role="img"
             aria-label={label}
             viewBox={vb.map((v) => v.toFixed(2)).join(" ")}
-            className={`adm-map block h-full w-full ${scale > 1.001 ? "overflow-hidden" : "overflow-visible"}`}
+            className={`adm-map block h-full w-full ${scale > 1.001 || cut ? "overflow-hidden" : "overflow-visible"}`}
             onPointerDown={(e) => {
               lastPointer.current = e.pointerType;
             }}
@@ -579,7 +615,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
                 key={p.id}
                 type="button"
                 aria-label={p.label ?? "A reader on the site now"}
-                onClick={() => onLive(p.id)}
+                onClick={(e) => onLive(e.detail ? nearest(e.clientX, e.clientY, p.id) : p.id)}
                 className="hit-44 absolute grid h-4 w-4 -translate-x-1/2 -translate-y-1/2 place-items-center"
                 style={style}
               >
@@ -591,7 +627,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
           })}
 
           {/* Zoom: in, out, and the whole view again. */}
-          <div className="absolute right-1.5 top-1.5 z-[5] flex flex-col gap-1.5">
+          <div className={`absolute z-[5] flex flex-col gap-1.5 ${open && !zoomed ? "right-4 top-0 md:right-7" : "right-1.5 top-1.5"}`}>
             {zoomButton(
               "Zoom in",
               () => {
@@ -648,6 +684,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
                 {closeButton}
               </div>
               {body(chosen)}
+              {hereIn?.(chosen)}
               {zoomableKey(chosen) ? openRegions(chosen) : null}
             </div>
           ) : null}
@@ -659,7 +696,7 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
         <div
           role="dialog"
           aria-label={nameOfKey(chosen)}
-          className="fixed inset-x-2 z-[55] rounded-[22px] border px-4 pb-3 pt-2 md:hidden"
+          className={`fixed inset-x-2 z-[55] max-h-[calc(100dvh-9.75rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-y-auto rounded-[22px] border px-4 pb-3 pt-2 ${hereIn && !pinnedAt ? "md:mx-auto md:max-w-[440px] lg:hidden" : "md:hidden"}`}
           style={{
             bottom: "calc(74px + env(safe-area-inset-bottom, 0px) + 8px)",
             background: "var(--adm-sheet)",
@@ -674,14 +711,15 @@ export function HeatMap({ countries, total, live, periodWord, zoom, onZoom, regi
             <span className="font-sans text-[11.5px]" style={{ color: "var(--adm-ink-3)" }}>
               {periodWord}
             </span>
-            <span className="ml-auto">{closeButton}</span>
+            <span className="ms-auto">{closeButton}</span>
           </div>
           {body(chosen)}
+          {hereIn?.(chosen)}
           {zoomableKey(chosen) ? openRegions(chosen) : null}
         </div>
       ) : null}
 
-      {!zoomed || drawn ? (
+      {legend && (!zoomed || drawn) ? (
         <div className="mt-2.5">
           <HeatLegend thresholds={thresholds} head={liveNow ? "Readers" : "Visits"} />
         </div>

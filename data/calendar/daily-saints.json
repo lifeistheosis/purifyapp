@@ -339,12 +339,14 @@
   "02-10": [
     {
       "name": "Hieromartyr Charalampus",
+      "slug": "charalampus-of-magnesia",
       "note": "Bishop of Magnesia in Thessaly, +202"
     }
   ],
   "02-11": [
     {
       "name": "Hieromartyr Blaise of Sebaste",
+      "slug": "blaise-of-sebaste",
       "note": "physician-bishop, +316"
     },
     {
@@ -661,6 +663,7 @@
   "03-30": [
     {
       "name": "St. John of the Ladder (Climacus)",
+      "slug": "john-climacus",
       "note": "abbot of Sinai, +ca. 649"
     }
   ],
@@ -1597,6 +1600,7 @@
   "07-04": [
     {
       "name": "St. Andrew, Archbishop of Crete",
+      "slug": "andrew-of-crete",
       "note": "composer of the Great Canon, +740"
     },
     {
@@ -1676,6 +1680,7 @@
     },
     {
       "name": "Equal-to-Apostles Olga, Princess of Kiev",
+      "slug": "olga-of-kiev",
       "note": "+969"
     }
   ],
@@ -1713,6 +1718,7 @@
   "07-15": [
     {
       "name": "Equal-to-Apostles Vladimir, Great Prince of Kiev",
+      "slug": "vladimir-of-kiev",
       "note": "the baptizer of Rus', +1015"
     },
     {
@@ -1758,6 +1764,7 @@
   "07-19": [
     {
       "name": "St. Macrina the Younger",
+      "slug": "macrina-the-younger",
       "note": "sister of Basil the Great and Gregory of Nyssa, +379"
     },
     {
@@ -1828,7 +1835,8 @@
   "07-25": [
     {
       "name": "Dormition of Righteous Anna, Mother of the Theotokos",
-      "kind": "feast"
+      "kind": "feast",
+      "slug": "joachim-and-anna"
     },
     {
       "name": "St. Olympias the Deaconess",
@@ -1850,6 +1858,7 @@
     {
       "name": "Great-martyr and Healer Panteleimon",
       "kind": "feast",
+      "slug": "panteleimon-the-healer",
       "note": "physician of Nicomedia, +305"
     },
     {
@@ -2350,7 +2359,8 @@
   "09-09": [
     {
       "name": "Synaxis of the Righteous Ancestors of God, Joachim and Anna",
-      "kind": "feast"
+      "kind": "feast",
+      "slug": "joachim-and-anna"
     },
     {
       "name": "St. Joseph of Volotsk",
@@ -2861,6 +2871,7 @@
     {
       "name": "Great-martyr Demetrius the Myrrh-Streaming",
       "kind": "feast",
+      "slug": "demetrius-of-thessalonica",
       "note": "patron of Thessaloniki, +306"
     },
     {

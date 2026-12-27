@@ -18,8 +18,8 @@
 //
 // What a reader would notice if this broke: a thin bright line round the foot
 // corners of the Bible and You pictures, or round the start corners of
-// Today's readings. The export walk measures those corners (sections 23, 27
-// and 28, cornerLift in scripts/export-walk.mjs); this holds the source.
+// Today's readings. The export walk measures Today's (section 23,
+// cornerLift in scripts/export-walk.mjs); this holds the source.
 
 import fs from "node:fs";
 import path from "node:path";

@@ -724,6 +724,17 @@ export function carryIn(to: string): void {
   }
   const taker = takerOf(was.key);
   if (!taker) return;
+  // A card goes with its page, and the picture of it has been taken. One that stands on (the bell's panel, for the length
+  // of its fade) gives the name up here: two wore one name, and the browser dropped the whole movement.
+  const stayed = wearing.filter((el) => el.isConnected);
+  if (stayed.length) {
+    for (const el of stayed) {
+      el.style.removeProperty("view-transition-name");
+      el.style.removeProperty("view-transition-class");
+      delete el.dataset.carrying;
+    }
+    wearing = wearing.filter((el) => !el.isConnected);
+  }
   settle(taker);
   wear(taker, was.key, true);
   ways.delete(was.to);

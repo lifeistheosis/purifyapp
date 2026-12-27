@@ -222,6 +222,7 @@ describe("a size changed in an iPhone's Settings while the app waits", () => {
   it("reaches the kept shelf by itself, which has no number of its own beside the page's", () => {
     const shelf = readFileSync(join(process.cwd(), "components/you/KeptShelf.tsx"), "utf8");
     expect(shelf).toContain("h-[calc(130px*var(--letters,1))]");
-    expect(shelf).not.toContain('setProperty("--letters"');
+    // Only the website's shelf reads one for itself: the page there has none.
+    expect(shelf).toContain("ref={IS_STATIC_EXPORT ? undefined : readLetters}");
   });
 });

@@ -8,6 +8,7 @@ import { trackingLink } from "@/lib/shop/trackingLink";
 import { ENTRIES } from "@/lib/whatsNew/entries";
 import { RELEASE_EMAIL } from "@/lib/whatsNew/releaseEmail";
 
+import { giftGivenEmail } from "./giftGiven";
 import { goalHitEmail } from "./goalHit";
 import { postalAddress } from "./identity";
 import { freeWeekOnEmail } from "./freeWeekOn";
@@ -103,6 +104,7 @@ export function emailSamples(site: string): EmailSample[] {
   add("Why you left", account.cancelQuestionEmail({ endsOn: ends }));
   add("Plus ended", account.plusEndedEmail());
   add("Plus for life", account.lifetimeThanksEmail({ foundingNumber: 7, turnedOff: ["web"], remind: null, keepsPro: false, unchecked: false }));
+  add("A gift of Plus", giftGivenEmail({ tier: "plus", days: 90, endsAt: new Date("2027-03-26T15:00:00Z") }));
   add("Terms changed", account.termsChangedEmail({ effective: ends }));
   add("Account deleted", account.accountDeletedEmail());
 

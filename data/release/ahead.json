@@ -1,0 +1,16 @@
+{
+  "note": "What stands on the website and is not in the version named in \"notIn\": it was put up after that version's final build was cut, so its apps do not have it, and its note, its marks and its counts leave it out (lib/release/ahead.mjs). Whatever stands under an address goes with it, a saint's works with the saint. The next version finds all of it new by itself, and this list is then no longer read.",
+  "notIn": "2.1",
+  "things": [
+    "/saints/andrew-of-crete",
+    "/saints/blaise-of-sebaste",
+    "/saints/charalampus-of-magnesia",
+    "/saints/demetrius-of-thessalonica",
+    "/saints/joachim-and-anna",
+    "/saints/john-climacus",
+    "/saints/macrina-the-younger",
+    "/saints/olga-of-kiev",
+    "/saints/panteleimon-the-healer",
+    "/saints/vladimir-of-kiev"
+  ]
+}

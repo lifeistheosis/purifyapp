@@ -6,6 +6,7 @@ import { useMemo } from "react";
 
 import { InboxHeading as Heading } from "@/components/community/NotificationsInbox";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { BellPanel, DAY_KEYS, useComputerWide } from "@/components/nav/bell/BellPanel";
 import { FeedRow, PinnedCards } from "@/components/nav/bell/BellRows";
 import { DownloadsSection } from "@/components/nav/DownloadsSection";
 import { Sheet } from "@/components/ui/Sheet";
@@ -14,7 +15,7 @@ import { UndoBar } from "@/components/ui/UndoBar";
 import { clergyItems } from "@/lib/community/clergyNews";
 import { inboxReadFor, useInbox, type CommunityNotification } from "@/lib/community/inbox";
 import { campaignNoticeHref, notificationTarget } from "@/lib/community/notificationTarget";
-import { buildFeed, gatherLikes, type DayKey, type FeedItem } from "@/lib/notifications/feed";
+import { buildFeed, gatherLikes, type FeedItem } from "@/lib/notifications/feed";
 import { useKeptNotifications } from "@/lib/notifications/kept";
 import type { OrderNotice } from "@/lib/notifications/orders";
 import { removeFromBell, restoreToBell, useRemovedKeys } from "@/lib/notifications/removed";
@@ -23,13 +24,6 @@ import { useIsNative } from "@/lib/platform/native";
 import { useUndo } from "@/lib/ui/useUndo";
 
 const NO_KEYS: ReadonlySet<string> = new Set();
-
-const DAY_KEYS: Record<DayKey, string> = {
-  today: "notifications.day.today",
-  yesterday: "notifications.day.yesterday",
-  week: "notifications.day.week",
-  earlier: "notifications.day.earlier",
-};
 
 /** Where a community row opens: the person, or what was said. Chat opens either on load. */
 function hrefOf(n: CommunityNotification): string | null {
@@ -43,7 +37,8 @@ function hrefOf(n: CommunityNotification): string | null {
 }
 
 /**
- * The bell's sheet, from the phone tab bar (NotificationsButton) and the computer's top bar: one list of
+ * The bell's sheet, from the phone tab bar (NotificationsButton) and the website's top bar, where from 768 wide the
+ * same list stands in a panel that hangs from the bell (./bell/BellPanel.tsx, note 67): one list of
  * everything that came, with its history (2.1, his word of 2026-12-18: "I wanted to show the actual history and I
  * want it to be easily swipeable"; docs/plans/v2.1/notifications-revamp/).
  *
@@ -108,6 +103,8 @@ export function NotificationsSheet({
   const pieces = useNewPieces();
   const native = useIsNative();
   const { entry, offer, undo } = useUndo();
+  // The website on a wide screen: a panel that hangs from the bell. The apps keep the sheet, on a tablet too.
+  const wide = useComputerWide() && desktop && !native;
 
   const feed = useMemo(() => {
     const now = new Date();
@@ -159,51 +156,74 @@ export function NotificationsSheet({
     offer({ label: t("notifications.removed"), restore: () => restoreToBell(item.key) });
   }
 
-  return (
-    <>
-      <Sheet open={open} onClose={onClose} title={t("settings.notifications")} bodyClassName="pt-1" desktop={desktop}>
-        {update || video ? (
-          <section className="mb-6" data-bell="pinned">
-            <Heading>{t("notifications.pinned")}</Heading>
-            <PinnedCards update={update} video={video} onOpen={onClose} />
-          </section>
-        ) : null}
-        <DownloadsSection fresh={freshDownloads} />
-        {feed.days.map(({ day, items }) => (
-          <section key={day} className="mb-5" data-bell-day={day}>
-            <Heading>{t(DAY_KEYS[day])}</Heading>
-            <ul>
-              {items.map((item) => (
-                <FeedRow key={item.key} item={item} onOpen={onClose} onRemove={() => remove(item)} />
+  const signIn = signedIn ? null : (
+    <div className="px-1 pt-1" data-bell="sign-in">
+      <p className="font-sans text-detail leading-snug text-paper/70">{t("notifications.signInForReaders")}</p>
+      <Link
+        href={`/signin?next=${pathname}`}
+        onClick={onClose}
+        className="inline-flex min-h-11 min-w-11 items-center font-sans text-detail font-semibold text-paper"
+      >
+        {t("common.signIn")}
+      </Link>
+    </div>
+  );
+
+  // On a phone, in the apps, and wherever the room is narrow, the bell is a sheet; else a panel (note 67).
+  if (!wide) {
+    return (
+      <>
+        <Sheet open={open} onClose={onClose} title={t("settings.notifications")} bodyClassName="pt-1" desktop={desktop}>
+          {update || video ? (
+            <section className="mb-6" data-bell="pinned">
+              <Heading>{t("notifications.pinned")}</Heading>
+              <PinnedCards update={update} video={video} onOpen={onClose} />
+            </section>
+          ) : null}
+          <DownloadsSection fresh={freshDownloads} />
+          {feed.days.map(({ day, items }) => (
+            <section key={day} className="mb-5" data-bell-day={day}>
+              <Heading>{t(DAY_KEYS[day])}</Heading>
+              <ul>
+                {items.map((item) => (
+                  <FeedRow key={item.key} item={item} onOpen={onClose} onRemove={() => remove(item)} />
+                ))}
+              </ul>
+            </section>
+          ))}
+          {signIn ? (
+            signIn
+          ) : !ready ? (
+            <ul aria-hidden>
+              {[0, 1].map((i) => (
+                <li key={i} className={i > 0 ? "border-t border-paper/[0.06] py-3" : "py-3"}>
+                  <Skeleton className="h-3.5 w-2/3" />
+                  <Skeleton className="mt-2 h-3 w-1/3" weight="faint" />
+                </li>
               ))}
             </ul>
-          </section>
-        ))}
-        {!signedIn ? (
-          <div className="px-1 pt-1" data-bell="sign-in">
-            <p className="font-sans text-detail leading-snug text-paper/70">{t("notifications.signInForReaders")}</p>
-            <Link
-              href={`/signin?next=${pathname}`}
-              onClick={onClose}
-              className="inline-flex min-h-11 min-w-11 items-center font-sans text-detail font-semibold text-paper"
-            >
-              {t("common.signIn")}
-            </Link>
-          </div>
-        ) : !ready ? (
-          <ul aria-hidden>
-            {[0, 1].map((i) => (
-              <li key={i} className={i > 0 ? "border-t border-paper/[0.06] py-3" : "py-3"}>
-                <Skeleton className="h-3.5 w-2/3" />
-                <Skeleton className="mt-2 h-3 w-1/3" weight="faint" />
-              </li>
-            ))}
-          </ul>
-        ) : feed.days.length === 0 ? (
-          <p className="px-1 py-3 font-sans text-detail text-paper/55">{t("notifications.caughtUp")}</p>
-        ) : null}
-      </Sheet>
-      <UndoBar entry={entry} onUndo={undo} overSheet />
-    </>
+          ) : feed.days.length === 0 ? (
+            <p className="px-1 py-3 font-sans text-detail text-paper/55">{t("notifications.caughtUp")}</p>
+          ) : null}
+        </Sheet>
+        <UndoBar entry={entry} onUndo={undo} overSheet />
+      </>
+    );
+  }
+
+  return (
+    <BellPanel
+      open={open}
+      onClose={onClose}
+      update={update}
+      video={video}
+      days={feed.days}
+      ready={ready}
+      signIn={signIn}
+      onRemove={remove}
+      entry={entry}
+      onUndo={undo}
+      downloads={<DownloadsSection fresh={freshDownloads} />}
+    />
   );
 }

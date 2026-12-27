@@ -47,13 +47,17 @@ test.describe("native app shell on a tablet (Capacitor UA, 1024x768)", () => {
     expect(scrollW).toBeLessThanOrEqual(innerW + 1);
   });
 
-  test("Bible index shows the mobile screen, not the website's", async ({ page }) => {
+  test("Bible index is one page, and both Testaments stand side by side on it", async ({ page }) => {
     await page.goto("/bible");
     await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
-    // The desktop twin is `hidden md:block native-md-hidden`. Its masthead
-    // headpiece must not be painted inside the shell.
-    const desktopTwin = page.locator("div.hidden.md\\:block.md\\:native\\:hidden");
-    await expect(desktopTwin).toBeHidden();
+    // One page for the website and the apps (note 70, 2026-12-27): there is
+    // no second one for a computer that could be painted here as well.
+    await expect(page.locator("h1").filter({ visible: true })).toHaveCount(1);
+    const old = await page.locator('main a[href^="/bible/genesis"]').filter({ visible: true }).first().boundingBox();
+    const fresh = await page.locator('main a[href^="/bible/matthew"]').filter({ visible: true }).last().boundingBox();
+    expect(old, "Genesis is on the page").not.toBeNull();
+    expect(fresh, "Matthew is on the page").not.toBeNull();
+    expect(Math.abs(old!.y - fresh!.y), "the two Testaments begin on one line").toBeLessThan(4);
   });
 
   test("Bible chapter keeps the phone's round buttons and the chapter pill", async ({ page }) => {

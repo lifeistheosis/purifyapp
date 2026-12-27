@@ -21,14 +21,12 @@ type Props = {
  *
  * On a phone: the icon fills the top of the screen and fades in as the page
  * opens (SaintHeroPicture), the name in Lora set over its foot, at the
- * start of the line as the design draws it, and under it his title; then
- * Share; then the doors (SaintDoors), each arriving after the one above. Save
- * is in the top bar beside the way back on a phone, as the design puts it (the
- * page passes it to MobileTopBar), and beside Share on a computer, which has
- * no such bar.
+ * start of the line as the design draws it, and under it his title; then the
+ * doors (SaintDoors), each arriving after the one above. Share and Save are a
+ * pair in the top bar on a phone (the page passes them to MobileTopBar), and
+ * stand under his title on a computer, which has no such bar.
  *
- * The request for more of his writings stood in this row, between what asking
- * means and Share, until 2.1: it is in the Writings now, at their foot, or at
+ * The request for more of his writings stood under his title too, until 2.1: it is in the Writings now, at their foot, or at
  * the foot of his Life where he has no Writings yet (his yes of 2026-12-14 to
  * the minimalist batch, 6; the page's `ask`).
  *
@@ -57,7 +55,9 @@ export function SaintHero({ saint, hero }: Props) {
           <div className={cn("pointer-events-none absolute inset-x-0 bottom-full mb-1.5 flex", hero ? "justify-start" : "justify-center md:justify-start")}>
             <NewOnPage />
           </div>
-          <h1 id="saint-name" lang="en" dir="ltr" className="text-title leading-[1.1] text-balance text-paper md:text-display">
+          {/* His name stays English, and stands on the page's own side in Arabic and Urdu: beside his picture and over
+              his title. Set left to right alone, it stood across the page from both on a computer. */}
+          <h1 id="saint-name" lang="en" dir="ltr" className={cn("text-title leading-[1.1] text-balance text-paper md:text-display", hero ? "rtl:text-right" : "md:rtl:text-right")}>
             {saint.name}
           </h1>
           {/* His title alone under his name: the feast days are said once, in the facts of his Life and the
@@ -70,10 +70,10 @@ export function SaintHero({ saint, hero }: Props) {
         </div>
         <div
           data-saint-actions=""
-          className={cn("saint-head-in mt-5 flex items-center gap-2", hero ? "justify-start" : "justify-center md:justify-start")}
+          className="saint-head-in mt-5 hidden items-center gap-2 md:flex native-md-hidden"
           style={{ "--i": 2 } as CSSProperties}
         >
-          <BookmarkSaintButton slug={saint.slug} name={saint.name} className="hidden md:inline-flex native-md-hidden" />
+          <BookmarkSaintButton slug={saint.slug} name={saint.name} />
           <ShareButton title={saint.name} round />
         </div>
       </div>

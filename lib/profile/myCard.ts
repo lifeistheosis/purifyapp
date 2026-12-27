@@ -37,6 +37,11 @@ const CACHE_KEY = "purify.myCard";
 const REREAD_MS = 10 * 60_000;
 /** An answer this new is the answer: two pieces of one page, or a page come back to from a save, ask once. */
 const JUST_NOW_MS = 3_000;
+/**
+ * How long a first visit waits for its card. An answer that never comes left two grey boxes on the page for good (round
+ * 1's checker, 2026-12-27): past this the page draws what it knows without one, and an answer that still comes is drawn.
+ */
+export const CARD_WAIT_MS = 4_000;
 
 type Kept = { uid: string; card: MyCard; at: number };
 
@@ -109,20 +114,31 @@ export function rememberMyCard(profile: MyProfile): void {
   if (uid) keep(uid, profile);
 }
 
+/** Offline, before profiles are open, or no word in time: what is kept stands. */
+function withoutAnAnswer() {
+  unanswered = true;
+  emit(kept ?? null);
+}
+
 function ask(uid: string) {
-  asking ??= fetchMyProfile()
+  if (asking) return;
+  const asked: Promise<void> = fetchMyProfile()
     .then((res) => {
-      // Offline, or before profiles are open: what is kept stands.
-      if (!res.ok) {
-        unanswered = true;
-        emit(kept ?? null);
-        return;
-      }
-      keep(uid, res.profile);
+      // A late answer is still the reader's, unless another has signed in on the device since.
+      if (res.ok && (readLocalSessionUser()?.id ?? null) === uid) keep(uid, res.profile);
+      else withoutAnAnswer();
     })
-    .finally(() => {
-      asking = null;
-    });
+    .finally(over);
+  const limit = setTimeout(() => {
+    over();
+    withoutAnAnswer();
+  }, CARD_WAIT_MS);
+  function over() {
+    clearTimeout(limit);
+    // The next visit may ask again: one that never answers holds nobody up.
+    if (asking === asked) asking = null;
+  }
+  asking = asked;
 }
 
 /** A patron saved on this device is on the card at once (./patronEvent.ts). */

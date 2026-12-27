@@ -279,4 +279,8 @@ describe("one question after a member turns renewal off (keep-members step 3)", 
     expect(plan([{ userId: "c1", eventId: "e", at: new Date(NOW.getTime() - 4 * DAY).toISOString() }])).toHaveLength(0);
     expect(plan([{ userId: "c1", eventId: "e", at: new Date(NOW.getTime() - DAY).toISOString() }], [row({ auto_renew: true })])).toHaveLength(0);
   });
+  it("does not ask whoever has Plus for life why they turned off the plan it replaced (audit F-64)", () => {
+    const cancel = [{ userId: "c1", eventId: "e", at: new Date(NOW.getTime() - DAY).toISOString() }];
+    for (const auto_renew of [false, null]) expect(plan(cancel, [row({ plus_until: "2999-12-31T00:00:00+00:00", plus_source: "lifetime", auto_renew })])).toEqual([]);
+  });
 });

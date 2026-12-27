@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { HERITAGE_STEMS } from "@/lib/marketing/heritagePictures";
+import { iconRightsFor } from "@/lib/saints/iconRights";
 import { SAINTS } from "@/lib/saints/saints";
 import { SITE_URL } from "@/lib/site";
 
@@ -134,6 +135,24 @@ describe("a saint's picture", () => {
   it("is the library's own otherwise, from the main web", () => {
     expect(free).toBeDefined();
     expect(saintCardOf(free!.slug).picture).toBe(`${SITE_URL.replace(/\/$/, "")}${free!.iconUrl}`);
+  });
+
+  // His own icon names no painter, date or home, so the letter shows his board of 1497 (lib/saints/sentPictures.ts).
+  it("is St. George's board of 1497 for him, and never his own icon", () => {
+    const cover = "/covers/saints/saint-george.v1.jpg";
+    const { picture } = saintCardOf("saint-george");
+    expect(picture).toBe(`${SITE_URL.replace(/\/$/, "")}${cover}`);
+    expect(fs.existsSync(path.join(process.cwd(), "public", cover))).toBe(true);
+    const week = weekAhead(new Date("2027-04-18T12:00:00Z"));
+    const letter = renderMarketing(weeklyBody({ ...week, saint: { name: "St. George", slug: "saint-george" }, saintCard: saintCardOf("saint-george"), start: new Date("2027-04-18T12:00:00Z") })!, "product_updates", TOKEN, ADDRESS);
+    expect(letter.html).toContain(cover);
+    expect(letter.html).not.toContain("/saints/icons/saint-george");
+    const row = iconRightsFor("/saints/icons/saint-george.jpg");
+    expect(row?.status === "permission" && row.sentAs).toBe(cover);
+  });
+
+  it("is every other saint's own, as it was", () => {
+    for (const s of SAINTS) if (s.slug !== "saint-george") expect(saintCardOf(s.slug).picture, s.slug).toBe(s.iconUrl && !HERITAGE_STEMS.includes(stem(s.iconUrl)) ? `${SITE_URL.replace(/\/$/, "")}${s.iconUrl}` : null);
   });
 });
 

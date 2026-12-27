@@ -58,7 +58,7 @@ describe("the pull onward", () => {
   });
 
   it("is what both turns ask: the Bible's and a work's", () => {
-    for (const p of ["components/bible/KeepScrolling.tsx", "components/saints/KeepReading.tsx"]) {
+    for (const p of ["lib/reader/usePullOnward.ts", "components/saints/KeepReading.tsx"]) {
       const src = readFileSync(join(process.cwd(), p), "utf8");
       expect(src, p).toContain("if (pullingOnward(pull, now)) {");
       expect(src, p).toContain('window.addEventListener("touchstart", touchStart, { passive: true });');
@@ -67,7 +67,7 @@ describe("the pull onward", () => {
   });
 
   it("is never a gesture in a sheet or a menu, and a sheet that opens while the end is held keeps the page", () => {
-    for (const p of ["components/bible/KeepScrolling.tsx", "components/saints/KeepReading.tsx"]) {
+    for (const p of ["lib/reader/usePullOnward.ts"]) {
       const src = readFileSync(join(process.cwd(), p), "utf8");
       expect(src, p).toContain("taken = takenByPanel(e.target);");
       expect(src, p).toContain("if (!taken) noteTouchStart(pull, performance.now());");

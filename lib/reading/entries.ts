@@ -292,6 +292,16 @@ export const AUTHOR_META: Readonly<Record<string, MetaRow>> = {
   "clement-of-ancyra": { traditions: ["greek"], era: "early" },
   "cyrus-and-john": { traditions: ["egypt"], era: "early" },
   "polyeuctus-of-melitene": { traditions: ["greek"], era: "early" },
+  // Ten great saints (docs/plans/saints/README.md).
+  "demetrius-of-thessalonica": { traditions: ["greek"], era: "early" },
+  "panteleimon-the-healer": { traditions: ["greek"], era: "early" },
+  // Two hymns to him, so far: "desert" is added with his Life, so that they take no whole Life's place on that row.
+  "john-climacus": { traditions: ["greek"], era: "councils" },
+  "macrina-the-younger": { traditions: ["greek"], era: "councils" },
+  "joachim-and-anna": { traditions: [] },
+  "olga-of-kiev": { traditions: ["russian"], era: "byzantine" },
+  "vladimir-of-kiev": { traditions: ["russian"], era: "byzantine" },
+  "andrew-of-crete": { traditions: ["greek"], era: "councils" },
 };
 
 /**
@@ -1416,6 +1426,36 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
   "clement-of-ancyra/martyrdom-of-clement-of-ancyra": { by: null, about: "clement-of-ancyra", form: "life", scope: "complete", themes: [], review: R },
   "cyrus-and-john/martyrdom-of-cyrus-and-john": { by: null, about: "cyrus-and-john", form: "life", scope: "complete", themes: [], review: R },
   "polyeuctus-of-melitene/martyrdom-of-polyeuctus": { by: null, about: "polyeuctus-of-melitene", form: "life", scope: "complete", themes: [], review: R },
+  // Ten great saints (docs/plans/saints/README.md).
+  "demetrius-of-thessalonica/martyrdom-of-demetrius": { by: null, about: "demetrius-of-thessalonica", form: "life", scope: "selections", themes: [], review: R },
+  "panteleimon-the-healer/panteleimon-in-the-witnesses": { by: null, about: "panteleimon-the-healer", form: "life", scope: "selections", themes: [], review: R },
+  "john-climacus/hymns-to-john-climacus": { by: null, about: "john-climacus", form: "hymns", scope: "selections", themes: [], review: R },
+  "macrina-the-younger/life-of-macrina": {
+    by: "gregory-of-nyssa",
+    about: "macrina-the-younger",
+    form: "life",
+    scope: "complete",
+    themes: [
+      t("chastity", "Her betrothed dies: she holds herself his, and will marry no other", { sections: [[5, 7]] }),
+      t("grief", "Her mother and the household at the death of Naucratius, and how she steadied them; the sisters' lament", { sections: [[10, 11], [23, 23]] }),
+      t("death", "Her last day, her dying prayer and her burial, as her brother saw them", { sections: [[17, 22], [28, 30]] }),
+    ],
+    review: R,
+  },
+  "joachim-and-anna/life-of-joachim-and-anna": { by: null, about: "joachim-and-anna", form: "life", scope: "selections", themes: [], review: R },
+  "olga-of-kiev/life-of-olga-of-kiev": { by: null, about: "olga-of-kiev", form: "life", scope: "selections", themes: [], review: R },
+  "vladimir-of-kiev/life-of-vladimir-of-kiev": { by: null, about: "vladimir-of-kiev", form: "life", scope: "selections", themes: [], review: R },
+  "andrew-of-crete/great-canon-and-other-hymns": {
+    by: "andrew-of-crete",
+    form: "hymns",
+    scope: "selections",
+    themes: [
+      t("lent", "The Great Canon is sung in the first week of Great Lent, and whole on Thursday of the fifth", { sections: [[1, 2]] }),
+      t("repentance", "The Great Canon, a whole canon of repentance: its irmoi, and Ode 8 of its first part", { sections: [[1, 2]] }),
+      t("nativity", "His four hymns at the Praises of Christmas Day", { sections: [[3, 3]] }),
+    ],
+    review: R,
+  },
 };
 
 /**

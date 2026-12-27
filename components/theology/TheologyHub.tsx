@@ -10,11 +10,13 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Search } from "@/components/ui/icons/Search";
 import { useSpace } from "@/lib/onboarding/useSpace";
 import { openSearch } from "@/lib/search/open";
+import { useWide } from "@/lib/shop/useWide";
+import { GO_DEEPER } from "@/lib/theology/goDeeper";
 import {
-  currentStepIndex,
   headFor,
   nextReadIndex,
   started,
+  stepInHand,
   stepStates,
   type PathProgress,
   type PathStep,
@@ -70,6 +72,8 @@ export function TheologyHub({
   };
 }) {
   const { t } = useTranslate();
+  // On a computer the name is the other half's (./WideDeeper.tsx).
+  const deeper = useWide() ? undefined : GO_DEEPER;
   const { level } = useSpace();
   const progress = usePathProgress();
   const head = headFor(level);
@@ -80,7 +84,7 @@ export function TheologyHub({
   if (head === "library") {
     return (
       <div data-theology-head="library">
-        <section id="go-deeper" aria-label={t("study.theology.studyLibrary")} className="scroll-mt-20">
+        <section id={deeper} aria-label={t("study.theology.studyLibrary")} className="scroll-mt-20">
           <button
             type="button"
             data-theology-search=""
@@ -127,7 +131,7 @@ export function TheologyHub({
       </section>
 
       {/* The path's end, then Go deeper: the whole library after the ninth. */}
-      <section id="go-deeper" aria-labelledby="go-deeper-title" className="mt-10 scroll-mt-20">
+      <section id={deeper} aria-labelledby="go-deeper-title" className="mt-10 scroll-mt-20">
         <p className="font-sans text-caption font-semibold text-paper/55">{t("discover.eyebrow")}</p>
         <h2 id="go-deeper-title" className="mt-1.5 font-serif text-[23px] font-bold leading-tight text-paper">
           {t("study.apologetics.goDeeper")}
@@ -138,12 +142,6 @@ export function TheologyHub({
       </section>
     </div>
   );
-}
-
-/** The step a head shows: the one in hand, or the ninth once all are walked. */
-function stepInHand(steps: PathStep[], progress: PathProgress): { step: PathStep; done: boolean } {
-  const at = currentStepIndex(steps, progress);
-  return at < 0 ? { step: steps[steps.length - 1], done: true } : { step: steps[at], done: false };
 }
 
 const BUTTON =

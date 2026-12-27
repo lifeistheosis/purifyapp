@@ -130,12 +130,14 @@ function door(): string | undefined {
 }
 
 /**
- * `kept` is what the device kept when it finished (the door it came by, the
- * version of the questions it answered), for counts made on a later visit.
+ * `v` is the version of the questions the count answers. `kept` is what the
+ * device kept when it finished (that version, and the door it came by), for
+ * counts made on a later visit.
  */
-function send(event: OnboardingEvent, kept?: { door?: string; v?: number }): void {
+function send(event: OnboardingEvent, from: { v: number } | { kept: Pick<FinishedRecord, "v" | "door"> | null }): void {
   if (!countingAllowed()) return;
-  const body = eventBody(event, { v: kept?.v ?? COUNT_VERSION, platform: countPlatform(), door: kept ? kept.door : door() });
+  const kept = "kept" in from ? from.kept : null;
+  const body = eventBody(event, { v: kept?.v ?? ("v" in from ? from.v : COUNT_VERSION), platform: countPlatform(), door: kept ? kept.door : door() });
   void apiFetch("/api/track/event", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -149,7 +151,10 @@ function send(event: OnboardingEvent, kept?: { door?: string; v?: number }): voi
  * question counts its one answer once; "What are you looking for?" counts
  * each answer picked once.
  */
-export function countOnboarding(event: Extract<OnboardingEvent, { name: "onboarding_step" | "onboarding_answer" | "onboarding_skipped" }>): void {
+export function countOnboarding(
+  event: Extract<OnboardingEvent, { name: "onboarding_step" | "onboarding_answer" | "onboarding_skipped" }>,
+  v: number = COUNT_VERSION,
+): void {
   const key =
     event.name === "onboarding_step"
       ? `step:${event.props.step}`
@@ -162,13 +167,13 @@ export function countOnboarding(event: Extract<OnboardingEvent, { name: "onboard
   seen.add(key);
   // An answer the counts do not take is not sent (see `counted`).
   if (event.name === "onboarding_answer" && event.props.question === "background" && !isCountedBackground(event.props.answer)) return;
-  send(event);
+  send(event, { v });
 }
 
 /** Every pick of "What are you looking for?", each with its place in the order tapped. */
-export function countPicks(route: CountRoute, picks: readonly Intent[]): void {
+export function countPicks(route: CountRoute, picks: readonly Intent[], v: number = COUNT_VERSION): void {
   for (const { answer, place } of picksToCount(picks)) {
-    countOnboarding({ name: "onboarding_answer", props: { route, question: "intent", answer, place } });
+    countOnboarding({ name: "onboarding_answer", props: { route, question: "intent", answer, place } }, v);
   }
 }
 
@@ -176,14 +181,14 @@ export function countPicks(route: CountRoute, picks: readonly Intent[]): void {
  * The questions were finished: counted, and kept on the device so that its
  * coming back can be counted with these answers later.
  */
-export function countFinished(route: CountRoute, given: Answers, account: boolean): void {
+export function countFinished(route: CountRoute, given: Answers, account: boolean, v: number = COUNT_VERSION): void {
   if (seen.has("finished")) return;
   seen.add("finished");
   if (!countingAllowed()) return;
   const answers = counted(given);
   const d = door();
-  send({ name: "onboarding_finished", props: { route, account, ...answers } });
-  const record: FinishedRecord = { at: utcDay(new Date()), v: COUNT_VERSION, route, ...(d ? { door: d } : {}), ...answers, sent: [] };
+  send({ name: "onboarding_finished", props: { route, account, ...answers } }, { v });
+  const record: FinishedRecord = { at: utcDay(new Date()), v, route, ...(d ? { door: d } : {}), ...answers, sent: [] };
   try {
     window.localStorage.setItem(FINISHED_KEY, JSON.stringify(record));
   } catch {
@@ -198,7 +203,7 @@ export function countDayOne(key: DayOneKey, given: Answers): void {
   const record = readRecord();
   send(
     { name: "onboarding_dayone", props: { key, ...(record ? { route: record.route } : {}), ...answers } },
-    record ? { door: record.door, v: record.v } : undefined,
+    { kept: record },
   );
 }
 
@@ -214,7 +219,7 @@ export function countAccountFromCard(): void {
   const record = readRecord();
   send(
     { name: "onboarding_answer", props: { route: record?.route ?? "new", question: "account", answer: "signed-in" } },
-    record ? { door: record.door, v: record.v } : undefined,
+    { kept: record },
   );
 }
 
@@ -248,6 +253,6 @@ export function countReturns(): void {
     return;
   }
   for (const day of due) {
-    send({ name: "onboarding_returned", props: { route: record.route, day, ...answers } }, { door: record.door, v: record.v });
+    send({ name: "onboarding_returned", props: { route: record.route, day, ...answers } }, { kept: record });
   }
 }

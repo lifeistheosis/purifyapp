@@ -21,7 +21,7 @@
 // into view, the scroll driving them (.path-rise, globals.css), and the day
 // just read fills its mark when the finish lands (.path-fill). The long
 // list does not move: a scroll-driven animation per row is what made the
-// shop's grid stutter on Android (globals.css, the note above .eikon-drift).
+// shop's grid stutter on Android (globals.css, the note above .eikon-macro).
 
 import Link from "next/link";
 import { useId, useState } from "react";

@@ -32,7 +32,7 @@ const PILL = "components/nav/MobilePremiumButton.tsx";
 const BELL = "components/nav/NotificationsButton.tsx";
 const TABS: [file: string, titleKey: string][] = [
   ["components/today/TodayMobileV3.tsx", "nav.today"],
-  ["components/mobile/BibleMobile.tsx", "nav.bible"],
+  ["app/(app)/bible/page.tsx", "nav.bible"],
   ["components/mobile/DiscoverMobile.tsx", "nav.discover"],
   ["components/mobile/PrayersMobile.tsx", "nav.prayers"],
   ["components/mobile/YouMobile.tsx", "nav.you"],
@@ -40,7 +40,7 @@ const TABS: [file: string, titleKey: string][] = [
 
 /** The tabs whose title carries its section's questions (lib/faq/sectionFaq.ts). */
 const INFO: Record<string, string> = {
-  "components/mobile/BibleMobile.tsx": "bible",
+  "app/(app)/bible/page.tsx": "bible",
   "components/mobile/PrayersMobile.tsx": "prayers",
 };
 
@@ -123,9 +123,8 @@ describe("the phone's tab bar", () => {
   });
 
   it("names Today once: the greeting under the bar is not a second h1", () => {
-    const greeting = code("components/today/GreetingHeader.tsx");
-    expect(greeting).not.toMatch(/<h1\b/);
-    expect(greeting).toMatch(/<h2\b/);
+    expect(code("components/today/FirstScreen.tsx")).toContain('const Title = app ? "h2" : "h1";');
+    expect(code("components/today/TodayMobileV3.tsx")).toContain("<FirstScreen app");
   });
 
   it("opens the upgrade sheet from Today's pill, as on the other four tabs", () => {
