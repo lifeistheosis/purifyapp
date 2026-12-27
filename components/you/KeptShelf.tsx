@@ -103,7 +103,7 @@ export function KeptShelf({
   }
 
   return (
-    <section ref={readLetters} data-you-kept="" aria-labelledby="you-kept-title" className={className}>
+    <section data-you-kept="" aria-labelledby="you-kept-title" className={className}>
       <div className="flex items-baseline justify-between gap-3 px-1">
         {heading}
         {total > 0 ? (
@@ -160,24 +160,14 @@ export function KeptShelf({
  * a tile at 390 has 91. Greek is measured by its journal's first two words, so that the name keeps to two lines.
  * Measured on 2026-12-27; tests/smoke/kept-tiles.spec.ts catches a changed name. One size for every tile of a language,
  * so that they stay alike.
+ *
+ * Where a phone's letters are larger, <html> says by how much (--letters, lib/ui/lettersPrepaint.ts): the name's size is
+ * divided by it and the tile grows with it, so the count, the picture and the words keep apart.
  */
 const WIDEST: Record<LocaleCode, number> = {
   en: 4.33, ar: 3.53, bg: 5.67, de: 4.62, el: 7.45, es: 4.96, fil: 5.34, fr: 4.19, hu: 6.37, id: 3.56, it: 4.7,
   ka: 6.77, ne: 4.52, pl: 4.52, pt: 4.96, ro: 4.81, ru: 4.85, sr: 5.59, tr: 5.89, uk: 5.29, ur: 3.08,
 };
-
-/**
- * An Android phone whose letters are set larger multiplies every size of letters once more, the ones we work out too, and
- * leaves the boxes. The shelf reads by how much, as it comes and before it is painted: a name's size is then divided by
- * it where its tile has no room for more, and the tile grows with it, so the count, the picture and the words keep apart.
- */
-function readLetters(shelf: HTMLElement | null) {
-  if (!shelf) return;
-  shelf.style.fontSize = "100px";
-  const larger = parseFloat(getComputedStyle(shelf).fontSize) / 100;
-  shelf.style.fontSize = "";
-  if (larger > 1) shelf.style.setProperty("--letters", String(larger));
-}
 
 /** One cover on the shelf: the picture, its count in the corner, its name and its newest thing at the foot. */
 function Tile({

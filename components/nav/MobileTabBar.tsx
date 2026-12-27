@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { phoneLetters } from "@/lib/ui/phoneLetters";
+import { onPhoneLetters, phoneLetters } from "@/lib/ui/phoneLetters";
 import { fitTabRow, TAB_LABEL_GAP_PX, TAB_LABEL_MAX_PX } from "@/lib/ui/tabLabelFit";
 import { frameGlyph, type GlyphBox } from "@/lib/ui/tabGlyphFrame";
 // Two library glyphs (Today's sun, You's head and shoulders) and three
@@ -385,10 +385,12 @@ export function MobileTabBar() {
     measure();
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     observer?.observe(list);
+    const deaf = onPhoneLetters(measure);
     let live = true;
     document.fonts?.ready.then(() => live && measure()).catch(() => {});
     return () => {
       live = false;
+      deaf();
       observer?.disconnect();
     };
   }, [labelsKey]);

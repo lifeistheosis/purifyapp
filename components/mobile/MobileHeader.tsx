@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
-import { phoneLetters } from "@/lib/ui/phoneLetters";
+import { onPhoneLetters, phoneLetters } from "@/lib/ui/phoneLetters";
 import { fitTitle, TITLE_MAX_PX } from "@/lib/ui/titleFit";
 import { MobilePremiumButton } from "@/components/nav/MobilePremiumButton";
 import { NotificationsButton } from "@/components/nav/NotificationsButton";
@@ -123,7 +123,9 @@ export function MobileHeader({
     watch.observe(h1);
     const fonts = typeof document !== "undefined" ? document.fonts : undefined;
     fonts?.addEventListener?.("loadingdone", fit);
+    const deaf = onPhoneLetters(fit);
     return () => {
+      deaf();
       watch.disconnect();
       fonts?.removeEventListener?.("loadingdone", fit);
     };
