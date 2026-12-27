@@ -1,14 +1,15 @@
 # Hand-over: Updates, 2026-12-26
 
-From the chat that brought 2.1 to its final build. **The final build began on December 27, 08:10 UTC,** in session_01VuYTwZYnuFcnSo29xwUN3E, by `docs/plans/v2.1/december-29.md`. It is not cut.
+From the chat that brought 2.1 to its final build. **The final build began on December 27, 08:10 UTC,** in session_01VuYTwZYnuFcnSo29xwUN3E, by `docs/plans/v2.1/december-29.md`. No build is cut yet.
 
 ## The final build, step by step
 
 - **Done:** the Herald says Ready (its two NOs: the front page's title, and the chants, which 2.1 goes without).
-- **Next:** two small mends of the names for the apps, which are on the branch (the Overseer lays them on). Then the Overseer holds everybody's app code, and the commit is named.
+- **Named:** `8c84d4a1c91c406a1dbc6ff65b957828ee8cf3a7` (December 27, 11:54 UTC), with what was checked on it in `december-29.md`. 80.1 MB packed against 85.0.
+- **Next:** the Overseer pushes `gate/2.1-8` at Edgar's word, and the 83 walks run on GitHub (`actions/TREE` and `actions/steps.json` are ready). A fresh checker reads them and does by hand what no walk does. Then `build/119`, the same way.
+- **From here the work is on that commit, in a folder of its own,** not on the branch's head: `main` is taken into the branch after it.
 - **Written while it waits:** what the two stores' privacy forms should say (`docs/plans/v2.1/store-forms.md`), and the six things only his phone can show (top of `docs/PHONE-WALK.md`).
 - **Mended:** two sentences of the privacy page are true again, in the code and not in its words (the rope keeps no record; the limiter keeps a scramble, not the address). For the website: `docs/plans/v2.1/desktop/page-true/page-true.patch`, for round 2.
-- **No commit is named yet.** `actions/TREE` still holds build 118's.
 
 ## Where 2.1 stands
 
