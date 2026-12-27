@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 14:39 · Overseer · Round 2's one walk began. Theology, Job, St. George, the Bible's front page and Today lie together plainly as round 3 (tree `321999f0`), with two fresh checkers. What still waits for his priest: the front page and Orthodox History
+- 14:32 · Ven, in the chat · "can we make everything live?" Taken as his wish to have it all up soon, not as a yes to a push: each push keeps its own "put it live"
 - 14:27 · Today's builder · Today's first screen, look A, is built whole and walked (`desktop/today/`, tree `8e9a1abe` over round 2): 19,562 tests, the website's build and the apps' export pass, and nothing moves on a phone as it opens. Looked at by the Overseer beside the drawing: the same. A fresh checker once 2.1's build is cut
 - 14:25 · Ven, in the money chat · "yes build the mend", typed: the lost gifts (F-53) are being mended as a saved patch, nothing goes live. Part 1, the days are safe; part 2, the box says so; the gift's checker reads each
 - 14:24 · Theology and Job's builder · St. George's board of 1497 stands in the Sunday letter in place of his own icon (`theology-job/saint-george.patch`, tree `c3ba0520`, 19,635 tests). No reader can make a card with him yet: the app has no words of his. The Bible's front page lies plainly over it, tree `b6666f6b`

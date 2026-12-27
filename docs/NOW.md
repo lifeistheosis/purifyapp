@@ -21,7 +21,7 @@ One screen, rewritten when the state changes. The page before it: `docs/history/
 
 ## His 77 notes
 
-What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. **On December 26 he asked for everything he said yes to, live.** So it is built now, for the website alone, in rounds, each at his "put it live": `docs/plans/v2.1/desktop/README.md`.
+What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. **"Can we make everything live?" (December 27, 14:32 UTC).** In rounds, for the website alone, each at his "put it live"; the days: `docs/plans/v2.1/desktop/README.md`.
 
 ## The sections
 
@@ -32,7 +32,7 @@ What waits on him stands on his page; the last column is the rest.
 | Section | Now | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
-| Updates | Discover, notifications, checked: session_01VuYTwbPjzfiNZ9Dumn4is4. Names, live: session_01VuYTwbr8kLr4eT5G61mBaV. Round 2's checker: session_01VuYTwbrKAGNiygog9pZDox. The front page (note 64): session_01VuYTwZeq3ZuWFyZkUJLtEt; its checker: session_01VuYTwcQpkvEvWqFDuG3cxN. Orthodox History, built: session_01VuYTwcXLRQ8VBzH7VknQKf. Today's first screen, built: session_01VuYTwbyZj4V2giXPwkd5dU. Theology on a computer and Job, built: session_01VuYTwcTw3PoCfD78DxrmJj. The Bible's front page: his yes (`desktop/bible-front/`). **2.1's final build: session_01VuYTwZYnuFcnSo29xwUN3E; its gate: session_01VuYTwcRedLF8SJitXJ4pvq** (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
+| Updates | **Round 2, being walked: session_01VuYTwbrKAGNiygog9pZDox. Round 3 (`desktop/round-3.json`), its checkers: Theology and Job session_01VuYTwccVUsr83RtM54Rfaf, Today and the Bible's front page session_01VuYTwaXEAjvChUdR44Zuzu.** Resting builders: session_01VuYTwbPjzfiNZ9Dumn4is4, session_01VuYTwbr8kLr4eT5G61mBaV, Today session_01VuYTwbyZj4V2giXPwkd5dU, Theology and Job session_01VuYTwcTw3PoCfD78DxrmJj. The front page (note 64): session_01VuYTwZeq3ZuWFyZkUJLtEt; its checker: session_01VuYTwcQpkvEvWqFDuG3cxN. Orthodox History, built: session_01VuYTwcXLRQ8VBzH7VknQKf. **2.1's final build: session_01VuYTwZYnuFcnSo29xwUN3E; its gate: session_01VuYTwcRedLF8SJitXJ4pvq** (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Saint Additions | The ten saints and the heritage list: checked, in round 2. No chat open | His list of saints |
 | Theology | The bishops' lines are done. Waiting for his chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For January's fasts and the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Commentaries | A chapter's own end, checked, in round 2. No chat open | |

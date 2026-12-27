@@ -42,7 +42,7 @@ Each round is one push to `main`, at his typed "put it live" in the Overseer's c
 
 1. **December 28: round 2,** or tonight if he says so. What he is told and asked with it: `round-2-tell.md`. Whatever of round 3 has its checker's yes by then goes up in the same push.
 2. **December 29: what 2.1 itself needs of the website** (`../december-29.md`, step 6), once the gate has said yes and before he sends 2.1 to the stores.
-3. **December 30 at the latest: round 3** (`round-3.json`): Theology on a computer, Walking with Job, St. George's letter, the Bible's front page and Today's first screen, everything that is built and does not wait for his priest. They lie together plainly, tree `321999f0` over round 2 as `5a87742f`. Two fresh checkers read them since 14:45 UTC, each its half, on that one tree.
+3. **December 30 at the latest: round 3** (`round-3.json`): Theology on a computer, Walking with Job, St. George's letter, the Bible's front page and Today's first screen, everything that is built and does not wait for his priest. They lie together plainly, tree `321999f0` over round 2 as `5a87742f`. Two fresh checkers read them since 14:39 UTC, each its half, on that one tree: Theology, Job and St. George by session_01VuYTwccVUsr83RtM54Rfaf, Today and the Bible's front page by session_01VuYTwaXEAjvChUdR44Zuzu.
 4. **December 31: nothing.** The free week ends and 2.1 opens that night.
 5. **As soon as his priest has answered,** each on a day of its own: the front page (then 20 languages), then Orthodox History over it (its fresh checker starts when the answers are in, since they may change its lists).
 
