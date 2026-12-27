@@ -2,6 +2,10 @@
 
 Each chat sends the overseer one short line when something finishes, goes live, needs him or breaks (his word, 2026-12-17; CLAUDE.md, "Every chat reports to the overseer"). The overseer notes it here, newest first, in UTC. No keys, no private figures, no reader's name or words: this repository is public.
 
+## 2026-12-27
+
+- 00:12 · Overseer · The line from Christ to today is drawn (Suggestions, `notes/72-orthodox-history/`), looked at and sent to him as a first look. Asked of it: every icon sharp or smaller, a closer cut of St. Onesimos, Shop in the pictures' top bar. Next from that chat: History's front and one patriarch's page, then the three for his yes
+
 ## 2026-12-26
 
 - 23:42 · Overseer · Note 70, the pages nobody has redone: looked through on the live site, twelve in order with the faults found (`docs/plans/v2.1/desktop/old-pages.md`). Most share one old look, so one new page frame is drawn first, with Theology on a computer. One fault of content, for Saint Additions: chapter 5 of On the Incarnation, the only one in 180 headings
