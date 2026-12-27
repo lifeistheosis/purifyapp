@@ -7,7 +7,7 @@ A fresh checker's, who built none of it and mends nothing. Each piece has its ow
 | A chapter's own end | `757db5f7`; with `after.patch` in `b3271e02` and `cbcef62d` | **Yes.** All five of my points are mended, the open sheet with them, and the pull feels as it does today. The apps' own build of it I walk last |
 | A new reader's first steps, on a phone, a tablet and a computer | `66228db6`, the same files in `90330e7f` | **Yes, together with the week's card on Today and not before it.** All my points are mended but that one, and its card is built |
 | The wide notifications | `b3271e02`, the same files in `cbcef62d` | **Yes.** All eight of my points are mended, and the picture now travels into What's new |
-| The week's card and the reminders on the website's Today (`today-week.patch`) | `cbcef62d` | Being walked |
+| The week's card and the reminders on the website's Today (`today-week.patch`) | `cbcef62d` | **Not yet.** A reader of months meets "Your first week". In the app, "Back to Today" opens the wrong page. Both are with its builder; all the rest is well |
 | The gift of Plus, the mend for a given Pro, the ten saints and the share button, Discover, Traffic | | Other checkers' |
 
 **How it was looked at.** Two production builds side by side on one machine, the new tree and the same tree without the piece, and https://purifyapp.net read beside them. Input went through the browser's own door for touches, wheel and keys, not through a page's script. The database was a stand-in; no reader was real, nothing was sent anywhere, and every count was caught at the door. All of it was Chromium.
@@ -188,3 +188,51 @@ Nothing that holds it. One nit: a plan's day left with its x at the very foot of
 - Safari and Firefox, a real tablet, a real reader's account.
 - A screen reader itself: I read what the page would tell it.
 - Whether a download shows in the panel: the website has none to show.
+
+---
+
+# The week's card and the reminders on the website's Today
+
+**May it go live: not yet, for the tree `cbcef62defb9074c686cb39a60ae432d665d8903`** (`first-steps/today-week.patch`). Written on December 27, 2026. One fault of its rule stops it on the website, and one of the app's goes into the same mend. The first steps' own yes waits for it.
+
+**Why:** the card keeps what the last step promises, it stands in its place before the page is drawn, and everyone outside their first week has the page they have today. But the week can open again for someone who was new long ago.
+
+## To mend before it goes up
+
+1. **A reader of months meets "Your first week".** `inTheirWeek` (`lib/onboarding/todayAsk.ts`) counts from the later of two days: the one the questions were answered, and the one a step of the week was last kept. A step is kept in silence whenever its prayer or chapter is read to the end, however long ago the week was let go. Tried with someone who answered on October 15, on January 13: they read John 1 to its last verse, and are offered an account at once, and the next morning "Your first week · 2 of 7". Another, Orthodox, who prays the morning prayers as on every day: the next morning "Your first week · 4 of 7, The Jesus Prayer". Of the 231 ways to answer, 217 lead to a week that holds something people do daily. A week that was let go should stay let go. The same rule stands a second time in the lines before the first paint (`lib/onboarding/weekHold.ts`).
+2. **In the app, "Back to Today" opens the website's Today.** The patch asks the build whether it is the app's (`IS_STATIC_EXPORT`), and in a file of the reader's side that is always answered "the website's" (`lib/platform/buildTarget.ts` says so). In the built app the button leads to `/prayers/today/`, under the Prayers tab, with the account's card on it a second time, and signing in from the app's own Today comes back there too. Places: `lib/onboarding/today.ts`, `components/onboarding/WeekOnToday.tsx` (twice), `lib/onboarding/useWeekHold.ts`. No reader can meet it before the next app, but the patch is what that app will be built from.
+
+## List 1: what is small, none of it stops it
+
+1. The day's card closed with its x brings the account's offer into its place at once.
+2. For someone signed in who has not answered the reminders, and opens Today by a tap from another page, the card comes a moment after the page (32 ms on a phone, up to 210 ms on a slow one) and pushes it down.
+3. In the evening, for someone who was here before and has a streak going, the place is held for a card that does not come, and closes about 1.4 s after the load.
+4. On a computer the keyboard meets the x before Begin.
+5. When a priest's or a saved streak's window is due, the held place closes about a second later behind it.
+6. After a change of language the place is held once by the old words: 88 px short in Filipino, 28 in Greek.
+7. If the browser takes more than a second to say whether it holds reminders, the place closes and opens again.
+8. Of 36 things I broke, the tests catch 16. Not held: the wiring of the card (its turn among the windows, giving the place back), the streak's card beside the day's, where "Back to Today" leads, and all of its layout.
+
+## List 2: what a visitor sees change
+
+1. A new reader finds the day's step at the head of Today: "Your first week · 3 of 7", its name, Begin. Once it is kept: "Day 3 of 7, kept", and what tomorrow holds.
+2. After a kept day, someone without an account is offered one there. Someone signed in is offered the reminders, if the browser can hold them. Each is asked once.
+3. "Back to Today" at the end of a day's prayer leads to Today. On the live site it leads to the front page.
+4. The word about the app, and the evening's card of the streak, wait while the day's card stands.
+5. Whoever answered the old welcome in the last seven days meets the card too, at their first day.
+6. Everyone else has the page they have today, to the pixel.
+
+## Checked and well
+
+- **A whole week, day by day,** with the clock moved: a Protestant on a computer and an Orthodox reader coming back on a phone. What tomorrow was said to be is what came. Two days passed over end the week, a week not come for lets it go, and the day after the seventh there is no card.
+- **Its place:** 504 cards, in 21 languages, six kinds, at 360, 820, 1024 and 1440. The place held before the paint is the card's own height to the pixel, nothing is cut, nothing of the page moves at a load, also with the processor six times slower. In seven languages at 360 the words' own letters arrive a moment later and take one line more, in the place as in the card.
+- **The lines in the layout:** they mark `/prayers/today` alone, never one of nine other pages. With storage refused, full, broken or filled with someone's own script there is no error, no empty gap, and nothing runs. They are not in the app's export. Each page weighs about 0.7 KB more for them, and Today itself about 5 KB.
+- **Everyone else:** a visitor, a settled reader, one who let the week go and one whose week is over have the same page to the pixel at 390, 820 and 1440, in English and Arabic.
+- **The account and the reminders:** signing in, or making a new account, comes back to Today, and the reminders are asked next; going back without signing in asks again and loses nothing. Turned on, refused, already on, refused long ago, and a browser that cannot hold them: each says what is true.
+- **The windows:** Keep Plus, a priest's welcome, a gift and a saved streak never stand beside a question of the card, and none asks within its minute. While the day's card is up, a gift's window waits for the next page.
+- **The counts:** each step, answer and reminder once, nothing for standing there, and the privacy page has a sentence for each.
+- **By eye** at 390, 820, 1024, 1440 and 2560, at 200% zoom, dark and light, in English, Urdu, Arabic, Georgian and Filipino; the house's own check on 22 palettes and looks, six times, no failure; less motion stands still; the unseen place is kept from a screen reader.
+
+## What I did not check, and why
+
+- A real phone, Safari and Firefox: none here. A real reminder and a real account: nothing real is used, so both were stand-ins of mine in the browser.
