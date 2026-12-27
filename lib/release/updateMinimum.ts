@@ -22,6 +22,20 @@ export const UPDATE_MINIMUM: Record<ContentKind, { min: number; aim: number | nu
   prayers: { min: 2, aim: null },
 };
 
+/**
+ * What one update alone goes without, by his typed word and its day. Edgar's yes of 2026-12-27, 06:50 UTC, to "Is this
+ * the right note for January 1, even if no new chant comes in time?": 2.1 goes with one new chant or none. It bends
+ * nothing else: 2.1's other three stand, and from 2.2 all four do again.
+ */
+const GOES_WITHOUT: Readonly<Record<string, Partial<Record<ContentKind, string>>>> = {
+  "2.1": { chants: "2026-12-27" },
+};
+
+/** The day he let this version go short of this kind, or null: it keeps the minimum. */
+export function goesWithout(version: string, kind: ContentKind): string | null {
+  return GOES_WITHOUT[version]?.[kind] ?? null;
+}
+
 /** The counter's labels: short nouns (the text design standard). */
 export const KIND_LABEL: Record<ContentKind, string> = {
   saints: "New saints",
@@ -65,7 +79,7 @@ export function nextVersion(shipped: string): string {
  */
 export function bumpRefusal(version: string, shipped: string, progress: KindProgress[]): string | null {
   if (version === shipped) return null;
-  const short = progress.filter((p) => !p.met);
+  const short = progress.filter((p) => !p.met && !goesWithout(version, p.kind));
   if (short.length === 0) return null;
   return `${version} is short of the minimum every update keeps: ${short
     .map((p) => `${p.kind} ${p.added} of ${p.min}`)

@@ -1,11 +1,17 @@
 # Hand-over: Updates, 2026-12-26
 
-From the chat that brought 2.1 to its final build. **Next: a fresh Updates chat, on December 29.** Its day, step by step: `docs/plans/v2.1/december-29.md`. The final build is not cut.
+From the chat that brought 2.1 to its final build. **The final build began on December 27, 08:10 UTC,** in session_01VuYTwZYnuFcnSo29xwUN3E, by `docs/plans/v2.1/december-29.md`. It is not cut.
+
+## The final build, step by step
+
+- **Done:** the Herald says Ready (its two NOs: the front page's title, and the chants, which 2.1 goes without).
+- **Next:** the names for the apps, once their checker says yes (the Overseer lays them on). Then the Overseer holds everybody's app code, and the commit is named.
+- **No commit is named yet.** `actions/TREE` still holds build 118's.
 
 ## Where 2.1 stands
 
 - **The list is in**, on `ccr-07896cf2-bo0afd`. The app: 80.0 MB packed against 85.0 (`fcd5dfcc2`, December 26).
-- **Two NOs are left** (`node scripts/herald.mjs`): two chants, and his yes on the note. The rest that waits on him is the table at the top of `december-29.md`.
+- What waits on him is the table at the top of `december-29.md`.
 - **The early website** is another chat's (`docs/plans/v2.1/website-early/`): this list to `0a87325e9`, with `0c92ecea3`, `c10175856` and `6a52929df`. What came after it (`604274494`, `a49301801`, `e8d5fb461`, `58e34f690`, `fcd5dfcc2`, `7f8a547b9`) goes up on December 29.
 
 ## What was done
