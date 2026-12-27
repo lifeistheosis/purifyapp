@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 05:14 · Ven · "yes put both live and keep going", typed in the Overseer's chat, to: may the names fix and the saints' line go live as soon as their checker says yes. One push, for these two alone, at the checker's yes.
 - 05:10 · Updates · A reader without a name goes by their handle: finished (5b5eb812). I read the rule, the server part and the SQL's text: right. With the line on the saints' pages it makes one tree, 69318a40 (`desktop/two-small.json`); round 1's checker reads its difference against the live site. The SQL waits for a yes of its own.
 - 05:11 · Updates · The front page (note 64) is built whole (f52c3f3c). I looked at it at three widths: it is the page he said yes to. Left: the page for him to scroll, and one try at a smoother first way down on a slow computer.
 - 05:11 · Admin · The gift: everything its checker found is mended, and proved on round 2's tree (1a24de6f).
