@@ -702,7 +702,7 @@ index f7d9de320..674e08f38 100644
  });
  
 diff --git a/lib/gifts/__tests__/days.test.ts b/lib/gifts/__tests__/days.test.ts
-index 6011ddafe..8c7c91347 100644
+index 401dd6384..acc18317b 100644
 --- a/lib/gifts/__tests__/days.test.ts
 +++ b/lib/gifts/__tests__/days.test.ts
 @@ -54,7 +54,7 @@ describe("the table of the plan", () => {
@@ -714,7 +714,7 @@ index 6011ddafe..8c7c91347 100644
    };
  
    it("while the plan goes on, the store's own day and name, and the gift waits whole", () => {
-@@ -159,7 +159,7 @@ describe("the table of the plan", () => {
+@@ -195,7 +195,7 @@ describe("the table of the plan", () => {
  describe("what is written on the row", () => {
    const iso = (days: number) => new Date(at(days * DAY)).toISOString();
    const held = (is: Partial<HeldRow>): HeldRow => ({ ...NOBODY, ...is });
@@ -724,10 +724,10 @@ index 6011ddafe..8c7c91347 100644
    it("a store's word says the day of its own plan, an earlier one too, and of Pro nothing that would cut it", () => {
      const row = held({ plus_until: iso(90), pro_until: iso(80), plus_source: "google", auto_renew: true });
 diff --git a/lib/gifts/__tests__/daysWebhook.test.ts b/lib/gifts/__tests__/daysWebhook.test.ts
-index ec7587bfb..1018199d3 100644
+index 51fa6d578..97fc65b50 100644
 --- a/lib/gifts/__tests__/daysWebhook.test.ts
 +++ b/lib/gifts/__tests__/daysWebhook.test.ts
-@@ -336,7 +336,7 @@ describe("a member who pays and opens a gift", () => {
+@@ -349,7 +349,7 @@ describe("a member who pays and opens a gift", () => {
      given(1);
      await tell("INITIAL_PURCHASE", 0);
      await opens(10);
@@ -736,7 +736,7 @@ index ec7587bfb..1018199d3 100644
      await tell("RENEWAL", 30, { from: 30, to: 60 });
      expect(says()).toEqual({ plus: 60, pro: null, name: "google", renews: true });
      await tell("CANCELLATION", 40, { from: 30, to: 60, cancel_reason: "UNSUBSCRIBE" });
-@@ -557,7 +557,7 @@ describe("what was there before the words were kept", () => {
+@@ -645,7 +645,7 @@ describe("what was there before the words were kept", () => {
        holds({ plus_until: iso(200), plus_source: "google", auto_renew: true });
        given(1);
        await opens(10);
@@ -745,18 +745,6 @@ index ec7587bfb..1018199d3 100644
        expect(await looks(50)).toMatchObject({ added: 0 });
        await tell(type, on, { ...is, product_id: "purify_plus_year" });
        expect(says(), type).toMatchObject(then);
-@@ -642,9 +642,10 @@ describe("the hourly look", () => {
-     expect(says()).toEqual({ plus: 90, pro: null, name: "google", renews: true });
-   });
- 
--  it("a gift that was opened and never written is written (F-54)", async () => {
-+  it("a gift that was opened and never written is written (F-54), and not while its own claim may be writing it", async () => {
-     given(1, { opened: 10 });
-     given(2, { opened: 12, tier: "pro", days: 7 });
-+    expect(await looks(12 + 1 / 1440)).toMatchObject({ added: 0 });
-     expect(await looks(12.01)).toMatchObject({ added: 1 });
-     expect(says()).toEqual({ plus: 107, pro: 19, name: "gift", renews: false });
-   });
 diff --git a/lib/gifts/__tests__/giftLetter.test.ts b/lib/gifts/__tests__/giftLetter.test.ts
 index 7e05b9473..7d35733e5 100644
 --- a/lib/gifts/__tests__/giftLetter.test.ts
@@ -1033,7 +1021,7 @@ index 000000000..4b1598a19
 +  });
 +});
 diff --git a/lib/gifts/days.server.ts b/lib/gifts/days.server.ts
-index 71192bfa8..a3ee1201b 100644
+index a53368948..a3ee1201b 100644
 --- a/lib/gifts/days.server.ts
 +++ b/lib/gifts/days.server.ts
 @@ -3,7 +3,8 @@ import "server-only";
@@ -1055,7 +1043,7 @@ index 71192bfa8..a3ee1201b 100644
        });
      }
    }
-@@ -258,12 +259,55 @@ export async function afterWord(admin: SupabaseClient, userId: string, event: Rc
+@@ -258,6 +259,46 @@ export async function afterWord(admin: SupabaseClient, userId: string, event: Rc
    return { ...asEver, passed };
  }
  
@@ -1102,24 +1090,6 @@ index 71192bfa8..a3ee1201b 100644
  /** A Plus that he gave by hand still runs. No store knows of it, so the look leaves it alone. A free week has the same name, and its own last day. */
  const givenByHand = (m: Member, now: Date) =>
    m.row?.plus_source === "comp" && !!m.row.plus_until && ms(m.row.plus_until) > now.getTime() && !m.weeks.some((w) => w.ends_at && ms(w.ends_at) === ms(m.row?.plus_until as string));
- 
- const PLAN_IS_OVER = 3 * 86_400_000;
- 
-+/** A gift that is being opened at this moment: its own claim writes the days (app/api/gifts/claim), and both would be twice. */
-+const isBeingOpened = (m: Member, now: Date) => m.gifts.some((g) => g.claimed_at && ms(g.claimed_at) > now.getTime() - 120_000);
-+
- export type GiftsLook = { ran: boolean; looked?: number; added?: number; woken?: number; failed?: number };
- 
- /**
-@@ -279,7 +323,7 @@ export async function lookAtGifts(admin: SupabaseClient, now: Date = new Date())
-   const members = await read(admin, opened);
-   const report = { ran: true, looked: members.size, added: 0, woken: 0, failed: 0 };
-   for (const [userId, member] of members) {
--    if (givenByHand(member, now)) continue;
-+    if (givenByHand(member, now) || isBeingOpened(member, now)) continue;
-     const { words, unnamed } = wordsOf(member.events, null);
-     const facts = knownOf(member, words, member.row, since);
-     if (unnamed || !facts.gifts.length) continue;
 diff --git a/lib/gifts/days.ts b/lib/gifts/days.ts
 index 2983d3f62..a135b8d52 100644
 --- a/lib/gifts/days.ts

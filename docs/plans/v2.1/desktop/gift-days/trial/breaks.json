@@ -1,5 +1,5 @@
 {
- "what": "The mend of F-53 and what goes with it, both parts: a gift's day is used only on a day that nobody paid for.",
+ "what": "The mend of F-53 and what goes with it, both parts: a gift's day is used only on a day that nobody paid for. LIVES=60 before the command makes it quick; on the tree with part 1 alone the lines of part 2 are found no more, and are passed over.",
  "files": {
   "rule": "lib/gifts/days.ts",
   "server": "lib/gifts/days.server.ts",
@@ -12,11 +12,15 @@
   "opened": "lib/gifts/opened.ts"
  },
  "tests": [
-  "lib/gifts",
-  "lib/billing",
-  "lib/ops",
-  "lib/premium",
-  "lib/admin/__tests__/comp.test.ts"
+  "lib/gifts/__tests__/days.test.ts",
+  "lib/gifts/__tests__/daysWebhook.test.ts",
+  "lib/gifts/__tests__/giftWaits.test.ts",
+  "lib/gifts/__tests__/claim.test.ts",
+  "lib/billing/__tests__/givenPro.test.ts",
+  "lib/billing/__tests__/plusEvents.test.ts",
+  "lib/ops/__tests__/maintenance.test.ts",
+  "lib/admin/__tests__/comp.test.ts",
+  "--bail=1"
  ],
  "breaks": [
   [
@@ -786,6 +790,30 @@
    "opened",
    "return Promise.race([asked, late]).catch(() => NO_GIFTS);",
    "return Promise.race([asked, late]);"
+  ],
+  [
+   "part 1 alone: a given Plus waits for a paid Plus alone",
+   "rule",
+   "const waits = goesOn.length > 0;",
+   "const waits = goesOn.some((p) => p.tier === \"plus\");"
+  ],
+  [
+   "part 1 alone: a plan that goes on names the gift's day",
+   "rule",
+   "const plusUntil = waits ? lastPaid : Math.max",
+   "const plusUntil = Math.max"
+  ],
+  [
+   "part 1 alone: a Pro that goes on names the gift's day",
+   "rule",
+   "const proUntil = goesOn.some((p) => p.tier === \"pro\") ? end(pro) : Math.max(end(pro), proEnds);",
+   "const proUntil = Math.max(end(pro), proEnds);"
+  ],
+  [
+   "part 1 alone: a given Pro waits for a paid Plus, in the row",
+   "rule",
+   "const proUntil = goesOn.some((p) => p.tier === \"pro\") ?",
+   "const proUntil = goesOn.length > 0 ?"
   ]
  ]
 }

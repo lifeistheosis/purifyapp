@@ -2359,13 +2359,18 @@ findings:
       and then buys, or begins a trial, is cut back to the store's day as well.
       A given Pro is taken by the words of a Pro plan alone. Found and rehearsed
       2026-12-27 on made-up databases, by the gift's builder and by its checker
-      (28 of 28). The mend is planned, not built: a gift's day is used only on a
-      day that nobody paid for, and the day is worked out anew from what is
-      already kept, so without SQL. The gift's own patch, which waits
-      (docs/plans/v2.1/desktop/gift/gift.patch), warns the admin before such a
-      gift and sends no email; nothing stops the gift itself.
-    evidence: lib/billing/webhookGrant.ts and app/api/billing/revenuecat/route.ts (p_plus_until is the event's own day); docs/plans/v2.1/desktop/gift/check/a-paying-member.mjs, docs/plans/v2.1/desktop/gift/rehearse.mjs
-    action: the owner's typed yes to docs/plans/v2.1/desktop/gift-days/README.md, then its builder, then a checker of its own. Until then do not give to a member who pays. Who has lost one already is for the owner alone to read (who-lost-one.sql beside the plan)
+      (28 of 28). The gift's own patch, in round 2, warns the admin before such
+      a gift and sends no email; nothing stops the gift itself.
+      Built the same day, at the owner's typed yes to the building and to
+      nothing more (14:25 UTC), in docs/plans/v2.1/desktop/gift-days/, without
+      SQL: a gift's day is used only on a day that nobody paid for, and the day
+      is worked out anew at each word from what is already kept.
+      days-are-safe.patch is the mend. the-box-says-so.patch, over it, says so
+      to the reader and to the admin. The fault is live until the first is up. A
+      gift that a word takes after December 27, 2026, 15:00 UTC comes back by
+      itself within the hour once it is.
+    evidence: lib/billing/webhookGrant.ts and app/api/billing/revenuecat/route.ts (p_plus_until is the event's own day); docs/plans/v2.1/desktop/gift/check/a-paying-member.mjs, docs/plans/v2.1/desktop/gift/rehearse.mjs; docs/plans/v2.1/desktop/gift-days/built.md
+    action: a checker of its own, then the owner's paste of what-the-stores-say.sql beside the plan, then his typed yes to the push. Until it is live do not give to a member who pays. Who has lost one already is for the owner alone to read (who-lost-one.sql beside the plan)
     safe_to_automate: false
     review: owner
 
@@ -2384,9 +2389,11 @@ findings:
       (docs/plans/v2.1/desktop/gift/check.md, fault 2). Mended for the most part
       in docs/plans/v2.1/desktop/gift/gift.patch: each step is tried once more,
       and if the days are still not there the gift is put back to waiting. What
-      is left is a server that stops between the two steps.
-    evidence: app/api/gifts/claim/route.ts (claim_gift, then upsert_entitlement)
-    action: the mend lands with the gift's patch in round 2; one database function that does both would close the rest, and that is SQL and the owner's yes
+      is left is a server that stops between the two steps. The hourly look of
+      F-53's patch closes it without SQL: it finds the gift that was opened and
+      never written, and writes its days within the hour.
+    evidence: app/api/gifts/claim/route.ts (claim_gift, then upsert_entitlement); docs/plans/v2.1/desktop/gift-days/built.md
+    action: the mend lands with the gift's patch in round 2, and the rest of it with F-53's days-are-safe.patch
     safe_to_automate: false
     review: owner
 
@@ -2593,7 +2600,7 @@ findings:
       as today. About fifteen lines and their tests, over gift-door.patch, whose
       write can be told to write nothing.
     evidence: app/api/billing/revenuecat/route.ts (no event's own time is looked at before the write); docs/plans/v2.1/desktop/gift/check/breaking.mjs, part "moves"
-    action: in F-53's patch, which reads the same words in the order of their time, together with F-63; and its checker. It takes a word that we refused, so it is rare
+    action: built in F-53's patch (docs/plans/v2.1/desktop/gift-days/days-are-safe.patch), together with F-63. A late word says only what no newer word of the same plan has said, and what is owed is worked out from all of them, so a refund that came first keeps its day too. Its checker, then the owner's typed yes to the push
     safe_to_automate: false
     review: owner
 
@@ -2610,7 +2617,7 @@ findings:
       plan's page says that it renews, which it does not, and the email that
       names its last day never goes. No money and no day is lost.
     evidence: lib/billing/lifecycleEvents.ts (RENEWAL sets autoRenew whenever it comes); docs/plans/v2.1/desktop/gift/check/breaking.mjs, part "refused"
-    action: with F-62, by the same comparison (the two words name the same day, so the late one is passed over whole)
+    action: built with F-62, in F-53's patch, by the same comparison; the renewal's email about a last day goes as it should
     safe_to_automate: false
     review: owner
 
@@ -2730,7 +2737,7 @@ findings:
       it and keeps the row as it was in the activity log, so each one can be
       found and put back. Only an admin can press it.
     evidence: app/api/admin/subscriptions/comp/route.ts (the upsert, and the comment over it); components/admin/tabs/SubscriptionsTab.tsx:491
-    action: with F-53, by the way of writing that F-66 brought (each day only where it is the later one), and true words beside the button. It is the last door that writes the whole row. Until then, a gift in place of a comp for anyone who pays
+    action: built in F-53's second patch (docs/plans/v2.1/desktop/gift-days/the-box-says-so.patch). Each day is written only where it is the later one, and where that changes nothing the admin is told so. A comp of Plus no longer takes a Pro off, which was once meant, so the owner sees that first. Until it is live, a gift in place of a comp for anyone who pays
     safe_to_automate: false
     review: owner
 
@@ -2752,7 +2759,7 @@ findings:
       Cure without SQL, in the rule planned for F-53: each store's own newest
       word counts, and the longest plan stands.
     evidence: lib/billing/webhookGrant.ts (grantColumns); docs/plans/v2.1/desktop/gift/check/plan-ends.mjs, parts "same" and "cross"
-    action: with F-53 (docs/plans/v2.1/desktop/gift-days/README.md, "Four things found since")
+    action: built in F-53's patch (docs/plans/v2.1/desktop/gift-days/days-are-safe.patch), by that cure. Its checker, then the owner's typed yes to the push
     safe_to_automate: false
     review: owner
 
@@ -2845,6 +2852,27 @@ findings:
       we turned off ourselves is not asked about.
     evidence: docs/plans/v2.1/desktop/pro-beside-plus/check.md, F-64, "Left, and small"; lib/billing/webhookGrant.ts (grantColumns); lib/premium/lifetimeBilling.server.ts (plusAfterPro, settleOnPro); lib/email/lifecyclePlan.ts (cancel_question, plus_ending)
     action: one small patch with F-71 and F-72, after round 2
+    safe_to_automate: false
+    review: owner
+
+  - id: F-74
+    title: The plan's page tells whoever has Plus for good that it renews on December 30, 2999
+    area: account
+    severity: P3
+    confidence: confirmed
+    status: confirmed
+    status_notes: >-
+      Seen 2026-12-27 in a real browser by the builder of F-53, live today. Plus
+      for life, and the Plus given for good to readers from before the paywall,
+      are kept as a day in the far future with a name of their own (lifetime,
+      legacy). The page knows neither name. So it writes "Access via lifetime",
+      with the word as the database has it, and "Renews on December 30, 2999".
+      Nothing is charged and nothing is lost, but it is the page of a member who
+      has paid for life. Cure: the page takes both names for a Plus without an
+      end, and says "Plus for life" where the day stands, in words that the
+      catalogs have already.
+    evidence: components/premium/PlanScreen.tsx (billing, SOURCE_KEY); docs/plans/v2.1/desktop/gift-days/trial/waits.mjs, part "kinds"
+    action: with F-67, for the website and the next build of the apps
     safe_to_automate: false
     review: owner
 
