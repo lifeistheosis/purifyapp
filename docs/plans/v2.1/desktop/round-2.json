@@ -23,6 +23,7 @@
     "docs/plans/v2.1/desktop/discover/discover.patch",
     "docs/plans/v2.1/desktop/shop-front/after-check.patch",
     "docs/plans/v2.1/desktop/profile/after-check.patch",
-    "docs/plans/v2.1/desktop/notifications/after-check.patch"
+    "docs/plans/v2.1/desktop/notifications/after-check.patch",
+    "docs/plans/v2.1/desktop/gift/after-check.patch"
   ]
 }
