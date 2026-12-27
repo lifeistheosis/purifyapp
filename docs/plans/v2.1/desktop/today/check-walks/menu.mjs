@@ -1,4 +1,3 @@
-/* eslint-disable -- a walk kept as it ran */
 process.env.TREE = "/home/user/check/r3d"; const { launch, open } = await import("/home/user/house/walk/lib.mjs"); const b = await launch();
 await Promise.all([["p320", null, 320, 568], ["p390", "freeweek", 390, 664], ["p320", "arabic", 320, 568]].map(async ([kind, reader, w, h]) => { try { const o = await open(b, { site: "round", kind, reader, lang: reader === "arabic" ? "ar" : "en", path: "/prayers/today", day: "2026-12-31T15:00:00Z", wait: 1500, store: { "purify:secondchance.done": "1" }, over: { viewport: { width: w, height: h } } }); const p = o.page;
   const no = p.getByRole("button", { name: "Not now" }); if (await no.count()) { await no.first().click(); await p.waitForTimeout(700); }

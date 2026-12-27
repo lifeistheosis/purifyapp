@@ -1,4 +1,3 @@
-/* eslint-disable -- a walk kept as it ran */
 // The mend tried on the built page: .tf-who:empty { display: none }. A feast's title, a greeting with a name and without, asleep and awake.
 process.env.TREE = "/home/user/check/r3d"; const { launch, open } = await import("/home/user/house/walk/lib.mjs"); const b = await launch(); const css = ".tf-who:empty{display:none}";
 const cases = [["feast", "2027-01-06T15:00:00Z", null], ["feast, a reader", "2027-01-06T15:00:00Z", "catherine"], ["no name", "2027-01-07T15:00:00Z", null], ["a name", "2027-01-07T15:00:00Z", "catherine"]]; const jobs = cases.flatMap((c) => [["p390", 390], ["p390", 320], ["d1440", 1440], ["d1440", 1024]].map((k) => [c, k])); const out = [];

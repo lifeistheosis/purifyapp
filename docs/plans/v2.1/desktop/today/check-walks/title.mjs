@@ -1,4 +1,3 @@
-/* eslint-disable -- a walk kept as it ran */
 // The Bible's title in every language: does its longest word divide, at which widths and letters; and what Theology's own rule would do.
 process.env.TREE = "/home/user/check/r3d"; const { launch, open } = await import("/home/user/house/walk/lib.mjs"); const b = await launch(); const out = {};
 const langs = "en el ru ro uk sr bg ka ar am de es fr it pt pl ko ja zh hi id tr vi fa ur ne hu cs nl".split(" ");

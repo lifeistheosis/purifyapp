@@ -1,4 +1,3 @@
-/* eslint-disable -- a walk kept as it ran */
 // Today kept by the site's own cache (public/sw.js, every visitor): opened on January 4, then without a signal on January 5, 6 and 7. Both trees.
 process.env.TREE = "/home/user/check/r3d";
 const { launch, open } = await import("/home/user/house/walk/lib.mjs");
