@@ -77,6 +77,7 @@ The lines gathered since then by Theology's chat begin and end with the same nam
 | St. Andrew | Of the row of Kirillo-Belozersk, 1497 | Public domain. `SAINT_HEROES.md`, `apostle-andrew.v1.jpg` | 70, 15, 604, 725 |
 
 - **St. James was the hard one.** The app's own icon of him (Tzangarolas, 1688) is in the Benaki Museum, Athens. So it stays on his own page, stands in nothing that brings people in, and belongs on the heritage list. The Overseer is told.
+- **His priest is asked about it as it stands now,** with this picture beside the questions (`../priest-sheet.mjs`, made again December 27, 02:16 UTC: `four-for-the-priest.jpg`). The print of December 26 still had the one line of Constantinople, and he was sent the new one the same hour. On the same sheet: the sentence under "Discover.", the four lines of the edit (note 77) and the lilies of the Dormition (note 54).
 - **Nobody living has a picture here.** The photographs of the four are press agencies', and four portraits would turn four Churches into four men.
 - **No city on the line.** It was tried in the middle of it: it broke the one thing the line says, and it ran off a phone.
 - **One touch for each Apostle.** His icon, his name and his Church open his page together. The bishop's name opens nothing: it has no page yet.

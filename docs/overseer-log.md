@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 02:16 · Overseer · The print for his priest, made again and sent to Ven: the one of December 26 still had the old line of names, and the front page now shows Christ and four Apostles. Ten pages on five sheets: the nine fasts, then one new sheet (the front page's words with their picture, the sentence on St. Ignatius and St. Polycarp, the edit's four lines, the lilies), the study on the Papacy, the Pope's page. The witnesses for the four Churches and for the two saints were read at newadvent.org.
 - 02:10 · Overseer · The front page's first part, with its icons (note 64), looked at and sent to Ven: the phone, the computer, and the chalice that takes the first place under "Learn.". His page asks one thing now, "The front page: like this?", whole. Up only after his priest's word.
 - 02:11 · Overseer · To Saint Additions, after the ten saints: every icon that came in since November 11 read against the heritage list, St. James the Brother of the Lord first (Benaki Museum, Athens). A patch, after December 29.
 - 02:13 · Updates, first steps · Its patch saved again at `9f2b2ad09`: in the apps' own build two pictures would never have shown, mended. Round 2's tree with it: `18f3f494bf21`. The checker reads the roads now, and the look on a computer once the wide way is drawn.
