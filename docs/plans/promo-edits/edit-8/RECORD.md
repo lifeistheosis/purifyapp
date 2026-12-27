@@ -1,6 +1,6 @@
 # Promo edit 8, "Facing East": the record
 
-Begun 2026-12-27 in the Posts section's chat for this one job (session_01VuYTwdj9cZW5SxevdV8Ubz), at the Overseer's word. **Nothing is rendered.** The study is done; the board of stills comes next, and he sees it before any film.
+Begun 2026-12-27 in the Posts section's chat for this one job (session_01VuYTwdj9cZW5SxevdV8Ubz), at the Overseer's word. **Nothing is rendered.** The study and the board of stills are done. The board waits for his answer.
 
 ## His words
 
@@ -9,11 +9,13 @@ Typed in the Overseer's chat, and passed on from there. None was typed in this c
 - 2026-12-27, 00:41 UTC: "make a purify Eastern Orthodox edit with this style and audio", with the link tiktok.com/t/ZPFguNfYU/.
 - About 00:55 UTC, asked whether it should open on how an Orthodox Christian is laid to rest, with the Resurrection as the drop: "yes to both and keep going For the edit, just keep it like very similar style. Call of Duty Ghost inspiration on the style. That dark with nice clean transitions. Similar to that." ("Both" is that opening and a question of the shop's.)
 
+- About 01:15 UTC: "send me the edit stills when they're ready".
+
 So the opening is settled, the look is the reference's (dark, cold, near black and white), and the joins are clean.
 
 ## The reference, measured
 
-@doser.vfx, "ghost" (tiktok.com/@doser.vfx/video/7722633265714089246), put up on 2026-12-23: an edit of a war game, 28.65 s, 1080 by 1080, 20 frames a second, 573 frames. Its sound is the maker's own upload. Every frame was looked at, on sheets and at full size where it mattered. The times of the shots and the hits of the sound are in `reference.json`. The film and its frames stay out of git.
+@doser.vfx, "ghost" (tiktok.com/@doser.vfx/video/7722633265714089246), put up on 2026-12-23: an edit of a war game, 28.65 s, 1080 by 1080, 20 frames a second, 573 frames. Its sound is the maker's own upload. Every frame was looked at, on sheets and at full size where it mattered. The times of the shots and the hits of the sound are in `reference.json`. The film and its frames stay out of git, but for the small ones that stand beside ours on the board, as the Overseer asked.
 
 `analyze.py` counts 16 cuts. **Read by eye there are about 45 shots after the drop**, and two seconds in which every single frame is treated another way.
 
@@ -85,3 +87,43 @@ Our own words, in the reference's rhythm. **A priest reads them before he posts.
 **What the priest should know of that last line:** the two older manuals name an icon for a layman, and a cross for a bishop or a priest: "In the hands is placed an ikon of the Savior or of some Saint" (Sokolof); "a cross is generally placed in the hands of a dead Bishop or Priest" (Hapgood, *Service Book*, 1922, Appendix B). *The Law of God* names either, for any Christian.
 
 Also found, and kept for the edit: the dead man's band on his brow, "as a warrior of Christ" (Sokolof), "like a warrior who has won a victory" (Hapgood); St. Basil, *On the Holy Spirit* 27.66, in the app, that in facing east "we are seeking our own old country, Paradise"; St. Gregory the Theologian, *Second Oration on Easter*, in the app: "The gates of hell are opened, and death is destroyed".
+
+## The board
+
+`board/0.jpg` is the whole edit in one look, 72 stills. `board/1.jpg` to `8.jpg` show 67 stills large, in order, each with its second, what it is, and the reference's frame at the same moment. They are drawn by `edit.py` itself, so what he sees is the real look, and laid out by `board.py`.
+
+**Our words, each at the frame where the reference's word arrives:**
+
+| Second | On the screen |
+|---|---|
+| 0.20 to 2.10 | when an / **ORTHODOX** / Christian dies |
+| 2.55 to 4.85 | his body is laid facing east |
+| 5.00 to 7.40 | so when the dead are raised / he rises facing / **CHRIST** |
+| 7.65 to 10.30 | the cross in his hands (over the drop, as theirs is) |
+
+**How it is built, and why**
+
+- **The skull is Adam's.** The reference opens and ends on a mask like a skull. In our icons the skull under the Cross is Adam's. St. John Chrysostom, *On John*, homily 85, in the app: "Some say that Adam died there, and there lieth; and that Jesus in this place where death had reigned, there also set up the trophy." St. Jerome doubts it (on Matthew 27:33, in the app), so nothing in the film says it: it is told to Edgar and to the priest.
+- **The drop** (8.15 to 10.35 s) is the guards at the tomb, treated frame by frame as theirs is: asleep, fallen, blinded, the stone sealed. The word "cross" has its cross on the screen at 9.45 s.
+- **The third day to the empty tomb** (10.4 to 18.4 s): the martyr's cross, the linen, the dry bones, the deep and its dead, the White Angel, the trumpet, the disciples running and believing.
+- **The face held in the dark** (18.45 to 19.2 s) is Christ of Sinai, where theirs is their masked man.
+- **Hell emptied, the graves, and the raising of Adam and Eve** (19.25 to 26.1 s).
+- **The end** (26.15 to 28.65 s): the name in smoke, the skull as smoke, white and blue; the red, which is the Blood that falls on Adam's skull in the icons of the Crucifixion; then it burns through from His face, and the last picture is the Resurrection in its full colour, the name under it. The name never stands on the skull.
+- **What breaks a picture up falls only on what belongs to death**: the skull, the guards, the stone, the deep. Christ, His Mother, the angels and the saints are only framed, lit and toned, and `edit.py` refuses anything else (`MUST_STAY_WHOLE`). An icon, a fresco or a mosaic is never given depth (`FLAT`); the paintings, sculptures and photographs are.
+- **Joins:** clean cuts, white frames, three dissolves through light (11.75, 19.65, 21.55 s), one burn (27.6 s). No ghost of a frame, no sideways smear, nothing that lands and settles. The one burst at the drop is held to the bone, so that it is never beams of light.
+
+**The pictures:** `art.json`, each with its page, its rights and its second. 26 of the 56 are frescoes from the BLAGO Fund's photographs, CC BY 4.0. **Advised:** one short line as the first comment under the post, "Frescoes: BLAGO Fund", which is all that licence asks and costs the caption nothing. The eight not used are listed there too, for the Vault.
+
+## What a priest reads before he posts
+
+1. The four lines above, with the table of their sources and the note on the cross in a layman's hands.
+2. The name CHRIST standing across the skull at 6.6 s, and His face coming through it at 27.6 s.
+3. The red as the Blood on Adam's skull.
+
+## Next, after his yes to the board
+
+1. His answer on the sound: **the music alone, with our words on the screen** (advised, and what the board is drawn for), or his own voice reading the four lines.
+2. One render with its sound: 1080 square, 60 frames a second (`frame()` takes the reference's frame numbers, whole or in between, so its 20 a second becomes 60 by thirds), each treated frame held for three. The music is the reference's with the voice taken off (Demucs, its model `htdemucs_ft`: the sound, less the vocals it finds; held under full scale). Under the opening, where the bed is very quiet, a real recording of a slow funeral toll may be tried.
+3. Every frame looked at before he sees it.
+
+**Not checked yet:** how any of it moves, and the sound. The stills are single frames.

@@ -347,8 +347,9 @@ def taped(x, f=0):
     return y
 
 
-def burst(x, reach=.24, part=.012):
-    """Out from the centre, the colours parting at the edges. Once in the film, on the skull, at the drop."""
+def burst(x, reach=.13, part=.012):
+    """Out from the centre, the colours parting at the edges. Once in the film, on the skull, at the drop. It is short, and
+    `drop` holds it to the bone, so that it is a blow and never beams of light."""
     acc, n = np.zeros_like(x), 26
     for i in range(n):
         z = 1 + reach * i / n
@@ -721,8 +722,9 @@ def drop(f):
     if fi == 163:
         return torn(x, 3, 26, 26)
     if fi == 164:
-        e = edge_of_plate(61, 12, 4)
-        return burst(paint(blur(skull_grey(f)[0], 1.6), "cold")) * e[..., None] + (blur(e, 1.0) * (1 - blur(e, 1.0)) * 3)[..., None] * INK * .6
+        e, (g, cut) = edge_of_plate(61, 12, 4), skull_grey(f)
+        bone = blur(cv2.dilate(cut.astype(np.float32), np.ones((25, 25), np.uint8)), 9)[..., None]
+        return (NIGHT * (1 - bone) + burst(paint(blur(g, 1.2), "cold")) * bone) * e[..., None] + (blur(e, 1.0) * (1 - blur(e, 1.0)) * 3)[..., None] * INK * .6
     if fi == 165:
         return torn(x, 7, 6, 190)
     if fi == 166:
@@ -844,12 +846,31 @@ def smoke_skull(f):
     return np.clip(thread * 1.35, 0, 1) * thin
 
 
-def red_tide(f):
-    """The red comes from the right and below, and takes the bone: the Blood on Adam's skull, as every icon of the
-    Crucifixion has it."""
+def one_body(mask, start, end):
+    """A mask as one body: the part of it that hangs together with where it starts, with no spots ahead of it and no holes
+    left in it. start and end are what is surely in it and what is surely not."""
+    def joined(m, seed):
+        lab = cv2.connectedComponents(m.astype(np.uint8))[1]
+        return np.isin(lab, np.setdiff1d(np.unique(lab[seed]), [0]))
+    return ~joined(~joined(mask, start), end)
+
+
+def carried(k):
+    """Where the smoke of `smoke_skull` has carried each point by its k-th frame: what flows with it takes its curls."""
+    fx, fy = once("flow", lambda: flow(0))
+    t = .25 + .035 * k
+    return XX + fx * t * 3, YY + fy * t * 3 + 26 * t
+
+
+def red_tide(f, s):
+    """The red comes from the right and below, and takes the bone: the Blood that falls on Adam's skull in the icons of the
+    Crucifixion. It flows as one body, with no spots ahead of it, and its edge runs along the smoke's own threads (s)."""
     k = (f - 536) / 22
-    field = .62 * (1 - XX / W) + .22 * (1 - YY / H) + .30 * (cloud(321, (4, 9, 22, 60)) - .5)
-    return step(k + .022, k - .022, field)
+    field = .62 * (1 - XX / W) + .22 * (1 - YY / H) + .22 * (cloud(321, (4, 9, 22, 60)) - .5)
+    field = cv2.remap(field, *carried(f - 531), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    right, left = np.s_[H // 2:, -1], np.s_[:H // 2, 0]
+    near = blur(one_body(field < k, right, left).astype(np.float32), 4)
+    return step(.44, .56, near + .9 * (np.clip(blur(s, .8), 0, 1) - .42) * near * (1 - near))
 
 
 RISEN_AT = 552       # from here He is seen
@@ -858,12 +879,12 @@ FOOT = 984           # below this line the last frames are black, and the name s
 
 def risen(f):
     """Christ risen (Decani, the middle of the fourteenth century), across the whole frame in His own gold and white:
-    the first full colour of the film. Nothing in it is changed."""
+    the one picture of the film in its full colour. Nothing in it is changed."""
     h, w = pic("risen").shape[:2]
     s = W / w * 1.0015 ** (f - RISEN_AT)
     m = np.float32([[s, 0, CX - s * .5 * w], [0, s, 490 - s * .44 * h]])
     x, _ = tone(np.clip(cv2.warpAffine(pic("risen"), m, (W, H), flags=cv2.INTER_CUBIC), 0, 1), pal="own", keep=1)
-    x[FOOT:] = NIGHT * .5
+    x[FOOT:] = NIGHT
     return x
 
 
@@ -884,14 +905,17 @@ def end(f):
     if fi < 531:                                    # one white breath, the name in black
         return name_plate(white(np.ones((H, W), np.float32)), f, colour=NIGHT)
     s = smoke_skull(f)
-    r = red_tide(f)[..., None]
+    r = red_tide(f, s)[..., None]
     cold = paint(s, "smoke")
-    blood = np.clip(NIGHT * (1 - s[..., None]) + s[..., None] * np.float32([.74, .085, .07]) * 1.25 + (s ** 3)[..., None] * np.float32([.25, .10, .08]), 0, 1)
+    blood = np.clip(NIGHT * (1 - s[..., None]) + s[..., None] * np.float32([.66, .045, .05]) + (s ** 3)[..., None] * np.float32([.13, .055, .05]), 0, 1)
     x = np.clip(cold * (1 - r) + blood * r, 0, 1)
     if f < RISEN_AT:
         return x
     t = float(np.clip((f - RISEN_AT + 1) / 9, 0, 1))
-    veil = step(t * 1.12 - .10, t * 1.12, .55 * cloud(341, (4, 10, 26, 60, 140)) + .45 * np.clip(RAD / 1.35, 0, 1))[..., None]      # burnt through from the middle
+    away = np.sqrt(((XX - CX) / CX) ** 2 + ((YY - 200) / (CY * 1.2)) ** 2) / 1.68        # how far from His face: it is seen first
+    burnt = .30 * cloud(341, (4, 10, 26, 60, 140)) + .70 * away < .20 + .80 * t
+    burnt = one_body(burnt, np.s_[180:220, 520:560], np.s_[-1, :]) if t < .85 else burnt
+    veil = 1 - step(.30, .70, blur(burnt.astype(np.float32), 5))[..., None]
     y = np.clip(risen(f) * (1 - veil) + x * veil, 0, 1)
     return name_plate(y, f, y=1047, size=36) if t >= .5 else y
 

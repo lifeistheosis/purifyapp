@@ -1,7 +1,7 @@
 """Promo edit 8, "Facing East": the board of stills, to read on a phone.
 
   python3 docs/plans/promo-edits/edit-8/board.py stills 0 3     # draw the stills it needs, one third of them
-  python3 docs/plans/promo-edits/edit-8/board.py lay            # lay them out: edit-8/board/1.jpg to 7.jpg
+  python3 docs/plans/promo-edits/edit-8/board.py lay            # lay them out: edit-8/board/0.jpg to 8.jpg
 
 Every cut in its order: a real frame of edit.py, its number and its second, what it is, the frames that break it up in a
 row under it, and beside it, small, the reference's own frame at the same moment. Dark ground, DM Sans, 1080 wide, as
@@ -23,76 +23,77 @@ WIDE, PAD, GAP = 1080, 40, 24
 COL = (WIDE - 2 * PAD - GAP) // 2
 FULL = WIDE - 2 * PAD
 
-# (frame, the frames that follow it in the same cut, name, note, across the whole width or not)
+# (frame, the other frames of the same cut, name, note, across the whole width or not)
 PARTS = [
     ("The opening", "0 to 8.1 s", [
-        (33, [8, 20, 40, 48], "“When an ORTHODOX Christian dies”", "Adam's skull, which the icons set under the Cross, comes out of the dark as their mask does. The heavy word turns to an outline and spreads. Philippe de Champaigne, about 1671.", True),
+        (33, [8, 20, 40, 48], "“When an ORTHODOX Christian dies”", "The skull stands where their mask does. In our icons Adam's skull lies under the Cross. It comes out of the dark, and the heavy word turns to an outline and spreads. Philippe de Champaigne, about 1671.", True),
         (90, [], "“His body is laid facing east”", "One small word at a time, spread wide, as theirs arrive.", True),
         (133, [], "“So when the dead are raised he rises facing CHRIST”", "He comes from the east, as the lightning does (Matthew 24:27).", True),
-        (162, [], "“The cross in his hands”", "Its last words land on the first cuts of the drop, as theirs do.", True),
-    ], "A named source stands behind each line. Your priest reads the four before you post."),
+    ], "The last line, “the cross in his hands”, begins at 7.65 s and lands on the drop, as theirs does. A named source stands behind each line, and your priest reads them before you post."),
     ("The drop", "8.15 to 10.35 s", [
-        (164, [163, 165, 166, 167, 168], "The skull breaks", "Six frames, each its own. The last is stamped 27 52: the graves were opened.", False),
+        (165, [163, 164, 166, 167, 168], "“The cross in his hands”: the skull breaks", "Six frames, each its own. The last is stamped 27 52: “and the graves were opened.”", True),
         (170, [169, 171, 173, 174], "The guard, asleep", "The soldiers at the tomb. Dečani, 14th century.", False),
-        (176, [175, 177, 178, 179, 180], "Death's head", "A real helmet of about 1600, made as a skull. It stands where their mask does.", False),
+        (176, [175, 177, 178, 179, 180], "Death's head", "A real helmet of about 1600, made as a skull.", False),
         (181, [182], "The guard falls", "Cecco del Caravaggio, about 1620.", False),
         (183, [184, 185, 187], "The guard, blinded", "Grünewald, about 1515.", False),
         (188, [], "Thrown down", "Lyaeus, beaten by St. Nestor. Dečani.", False),
         (189, [], "The cross", "It lands on the word. From St. Gregory's vestment, Chora, Constantinople.", False),
         (191, [190, 192, 194], "The soldier", "One of those at the Crucifixion. Dečani.", False),
-        (195, [196, 198, 200], "They wait", "The guards on that morning. Ge, 1867.", False),
+        (195, [196, 198, 200], "The watch", "The guards on that morning. Ge, 1867.", False),
         (202, [203, 204, 205, 206], "The stone is sealed", "The chief priests and the watch. Dečani.", False),
         (207, [], "The seal", "One frame, in the words of Matthew 27:66.", False),
     ], None),
-    ("The third day", "10.4 to 15.5 s", [
+    ("The third day", "10.4 to 15.45 s", [
         (220, [210, 213], "The cross in his hands", "The martyr Tryphon. The focus comes in on his cross. Manasija, 15th century.", False),
         (228, [230], "Only the linen", "Peter looks into the tomb, and it is empty. Dečani.", False),
-        (234, [], "First light", "The one warm sky. F. E. Church, 1860.", False),
-        (243, [237, 239], "The hill of crosses", "They come through the light. Grabarka, Poland.", False),
+        (234, [], "First light", "The first warm sky. F. E. Church, 1860.", False),
+        (243, [237, 239], "The hill of crosses", "They come up through the light. Grabarka, Poland.", False),
         (250, [], "The dry bones", "Ezekiel 37. Gustave Doré, 1866.", False),
         (255, [], "The tomb is cut", "Out of the rock. Dečani.", False),
         (259, [], "Alone in the garden", "Christ in Gethsemane. Kuindzhi, 1901.", False),
         (262, [], "Jonah, swallowed", "Three days in the deep, the sign of His own three. Marble, about 280.", False),
         (266, [267, 269, 270, 271, 272], "The sea gives up its dead", "The fish give back a hand and a head. Dečani. Revelation 20:13.", False),
-        (277, [], "The dead wake", "Still in their shrouds, as He comes down to them. Mileševa, 13th century.", False),
-        (295, [284, 307], "The two Marys, and the angel on the stone", "Two panels slide in, lie still for a second, and slide off, as theirs do. Dečani.", True),
-        (310, [], "Jerusalem", "What the panels leave behind. F. E. Church, 1870.", False),
+        (277, [], "The dead wake", "In their shrouds, as He comes down to them. Mileševa, 13th century.", False),
+        (295, [284, 307], "The two Marys, and the angel on the stone", "Two panels slide in, lie still for a second and slide off, as theirs do. Dečani.", True),
     ], None),
-    ("He is not here", "15.55 to 20.2 s", [
-        (313, [315], "The White Angel", "He told them at the tomb. Mileševa, 13th century.", False),
+    ("He is not here", "15.5 to 18.4 s", [
+        (310, [], "Jerusalem", "One frame, behind the panels as they go. F. E. Church, 1870.", False),
+        (313, [315], "The White Angel", "“He is not here: for he is risen.” Mileševa, 13th century.", False),
         (320, [317], "The lightning", "“Out of the east.” Matthew 24:27.", False),
         (327, [], "The trumpet", "The angel wakes the dead. Dečani.", False),
         (333, [], "The beasts give them up", "A lion gives back a hand. Dečani.", False),
         (337, [], "The Good Shepherd", "He comes for them. H. O. Tanner, 1903.", False),
         (342, [], "They run to the tomb", "John and Peter. Burnand, 1898.", False),
         (347, [], "The soldier of Christ", "St. Theodore, with his bow. Dečani.", False),
-        (356, [351], "They saw, and believed", "The two at the tomb. H. O. Tanner, about 1906.", False),
+        (356, [351], "“And he saw, and believed”", "The two disciples at the tomb. H. O. Tanner, about 1906.", False),
         (361, [362, 363, 364, 365, 366, 368], "The watch at the tomb", "Eight frames, each its own. Then black.", False),
-        (387, [], "The warrior", "A soldier saint, sword and lance. Manasija, 15th century.", False),
-        (380, [371], "The face held in the dark", "Between those two. Where they hold their masked man, He looks at you, and nothing breaks it. The oldest known icon of Christ Pantocrator, Sinai, 6th century.", True),
-        (391, [], "The water", "It falls, and the next picture comes out of it.", False),
-        (400, [396, 398], "Baptism", "Buried with Him, and raised with Him (Romans 6:4). Dečani.", False),
     ], None),
-    ("Hell is emptied", "20.25 to 23.35 s", [
+    ("He looks at you", "18.45 to 21.4 s", [
+        (380, [371], "The face held in the dark", "Where they hold their masked man, He looks at you, and nothing breaks it. The icon of Christ at Sinai, 6th century.", True),
+        (387, [], "The warrior", "A soldier saint, sword and lance. Manasija, 15th century.", False),
+        (391, [], "The water", "It falls, and the next picture comes up through it.", False),
+        (400, [396, 398], "Baptism", "Buried with Him, and risen with Him (Colossians 2:12). Dečani.", False),
         (409, [], "The seraph", "Hagia Sophia, Constantinople.", False),
-        (412, [413], "Its locks and its keys", "Hell's own, scattered. Dečani.", False),
+        (412, [413], "Hell's locks and keys", "Broken and scattered. Dečani.", False),
         (418, [], "He carries him home", "The Good Shepherd. Marble, about 280.", False),
         (421, [], "Hades in chains", "Gračanica, 14th century.", False),
         (426, [], "Its doors, under His feet", "They lie crosswise. Dečani.", False),
-        (430, [], "The graves", "Two frames, and the next cut fills with them.", False),
-        (438, [435, 440, 441, 442], "The cross over them", "The graves show through it, then it stands alone.", False),
-        (455, [], "The candles", "Where they fly past a city's windows at night.", False),
-        (465, [], "Light from light", "One candle lights another.", False),
     ], None),
-    ("He raises them", "23.4 to 26.1 s", [
+    ("Over the graves", "21.45 to 25 s", [
+        (430, [], "The graves", "The cemetery of Cernica Monastery, Romania.", False),
+        (438, [435, 440, 441, 442], "The cross over them", "The graves show through it, then it stands alone. All-Saints Monastery, Canada.", False),
+        (455, [], "The candles", "Where they fly past a city's windows at night.", False),
+        (465, [], "The light is passed on", "One candle lights another. David Gareja, Georgia.", False),
         (470, [472], "The church", "St. Mary Magdalene's, Darmstadt.", False),
         (477, [], "Over all", "Christ in the dome. Dečani.", False),
-        (485, [], "The archangel", "By the river of fire. Dečani.", False),
+        (485, [], "The river of fire", "The angel who stands over it. Dečani.", False),
         (489, [], "Candles in the sand", "Grabarka, Poland.", False),
         (494, [], "Above eternal peace", "A chapel and its graves over the water. Levitan, 1894.", False),
         (499, [], "He rises", "Grünewald, about 1515.", False),
+    ], None),
+    ("He raises them", "25.05 to 26.1 s", [
         (501, [], "The door", "A nun goes in. Grabarka.", False),
-        (503, [], "By the wrist", "He takes Adam by the wrist: the strength is His. Chora, 14th century.", False),
+        (503, [], "By the wrist", "He takes Adam by the wrist, not by the hand. Chora, 14th century.", False),
         (504, [], "Adam", "Gračanica, 14th century.", False),
         (507, [], "Eve", "Chora, Constantinople.", False),
         (511, [], "They stand in their tombs", "Dečani.", False),
@@ -101,17 +102,17 @@ PARTS = [
         (521, [], "He is risen", "The Resurrection at Chora, Constantinople.", False),
     ], None),
     ("The end", "26.15 to 28.65 s", [
-        (524, [529], "The name", "In smoke, then one white breath.", False),
+        (524, [529], "The name", "In smoke, then one white frame.", False),
         (534, [], "The skull, as smoke", "White and blue, as theirs.", False),
-        (546, [541, 550], "The red", "Theirs turns red. Ours is the Blood, which runs down onto Adam's skull in the icons of the Crucifixion.", False),
-        (555, [554, 556], "He comes through it", "Burnt through from the middle.", False),
-        (572, [], "Christ is risen", "The one picture in its full colour, untouched, with the name under it. Dečani, 14th century.", True),
+        (546, [541, 550], "The red", "Theirs turns red. Ours is the Blood, which falls on Adam's skull in the icons of the Crucifixion.", False),
+        (553, [552, 555], "He comes through it", "His face is seen first.", False),
+        (572, [], "Christ is risen", "The one picture in its full colour, with nothing on it, and the name under it. Dečani, 14th century.", True),
     ], None),
 ]
 
 
 def font(weight, size):
-    return ImageFont.truetype(os.path.join(WORK, "fonts", "DMSans-%d.ttf" % weight), size)
+    return ImageFont.truetype(os.path.join(WORK, "fonts", "DMSansX-%d.ttf" % weight), size)
 
 
 def wrap(text, f, width):
@@ -200,9 +201,30 @@ def part(k, n):
         y += 42
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, "%d.jpg" % (k + 1))
-    im.save(path, quality=84, optimize=True, progressive=True)
+    im.save(path, quality=80, optimize=True, progressive=True)
     print(path, im.size, os.path.getsize(path) // 1024, "KB")
     return n
+
+
+def whole():
+    """The edit at a glance: every cut small, in its order, on one screen of a phone."""
+    cuts = sorted([item[0] for part_ in PARTS for item in part_[2]] + [8, 20, 167, 270, 555])     # and five more, which fill the last row
+    cols, gap = 6, 10
+    side = (FULL - gap * (cols - 1)) // cols
+    rows = -(-len(cuts) // cols)
+    f_title, f_sub, f_t = font(600, 54), font(400, 29), font(400, 22)
+    im = Image.new("RGB", (WIDE, 246 + rows * (side + 40) + 20), GROUND)
+    d = ImageDraw.Draw(im)
+    d.text((PAD, 52), "Facing East", font=f_title, fill=INK)
+    d.text((PAD, 124), "28.65 s  ·  square  ·  %d stills, in order" % len(cuts), font=f_sub, fill=INK3)
+    d.text((PAD, 164), "Nothing is rendered yet. The next pictures show each one large.", font=f_sub, fill=INK3)
+    for i, f in enumerate(cuts):
+        x, y = PAD + i % cols * (side + gap), 246 + i // cols * (side + 40)
+        im.paste(still(f, side), (x, y))
+        d.text((x, y + side + 3), "%.2f" % (f / 20), font=f_t, fill=INK3)
+    path = os.path.join(OUT, "0.jpg")
+    im.save(path, quality=84, optimize=True, progressive=True)
+    print(path, im.size, os.path.getsize(path) // 1024, "KB")
 
 
 def needed():
@@ -228,3 +250,5 @@ if __name__ == "__main__":
         n = 1
         for k in range(len(PARTS)):
             n = part(k, n) if k in want else n + len(PARTS[k][2])
+        if len(want) == len(PARTS):
+            whole()
