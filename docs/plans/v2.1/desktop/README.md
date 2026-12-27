@@ -40,7 +40,7 @@ Each round is one push to `main`, at his typed "put it live" in the Overseer's c
 
 **Rounds 2 and 3 are live since December 27, 2026, 16:54 UTC** (`419bd40d1`; `rounds-2-and-3-live.md`), at his "yes I want everything live on the website" (14:46 UTC). That yes is used up. **What is left, each at a "put it live" of its own, one push a day at most:**
 
-1. **December 29: what 2.1 itself needs of the website** (`../december-29.md`, step 6), once the gate has said yes and before he sends 2.1 to the stores. Before it `git fetch --unshallow origin`, the pages' dates, `release.mjs back` and `release.mjs check`. The SQL for saved bookmarks can go with it, at a typed yes of its own (`../saved-places/`).
+1. **What 2.1 itself needs of the website is live since December 27, 18:52 UTC** (`64789f652`; `last-part-live.md`), with the mend for saved bookmarks, at his "Yes, I want everything fully live, version 2.1 on the website and the build fully made." (17:50 UTC). That yes is used up.
 2. **December 30, 11:00 UTC:** Keep Plus's letter goes by itself. No push near that hour. **December 31:** nothing.
 3. **As soon as his priest has answered,** each on a day of its own: the front page (then 20 languages), then Orthodox History over it (its fresh checker starts when the answers are in, since they may change its lists).
 4. **From January:** the lost gifts (`gift-days/`), F-71 to F-73, `last-mends/sent-only-if-taken.round.patch`, then the small things of `../after.md`.
@@ -60,7 +60,7 @@ Each round is one push to `main`, at his typed "put it live" in the Overseer's c
 
 ## December 29 comes first
 
-On the 29th nothing of this goes up: that day is the apps' build, its gate and his walk. If the week's limit gets short, these rounds wait and the release does not.
+On the 29th nothing of this goes up: that day is 2.1's pictures and words, his walk on both phones, and the stores. If the week's limit gets short, these rounds wait and the release does not.
 
 ## The risks
 

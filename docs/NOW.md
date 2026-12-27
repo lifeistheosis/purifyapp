@@ -4,7 +4,7 @@ One screen, rewritten when the state changes. The page before it: `docs/history/
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027. How far it is, for him alone: `node scripts/owner-report.mjs`.
 
-**Calm until January 1.** Edgar, December 27: "one this last push is done we calm down and archive chats". The push is live. No new work, design or chat begins but what 2.1 needs. Finished chats are closed; what each left stands in its folder under `docs/plans/` and in `docs/handoffs/`.
+**Calm until January 1.** Edgar, December 27: "one this last push is done we calm down and archive chats". Everything that is ready is live. No new work, design or chat begins but what 2.1 needs. Finished chats are closed; what each left stands in its folder under `docs/plans/` and in `docs/handoffs/`.
 
 ## The next day that matters: 2.1, on January 1, 2027
 
@@ -15,8 +15,8 @@ One screen, rewritten when the state changes. The page before it: `docs/history/
 | Dec 27 | His priest's answers, on two prints: fasts, papacy study, front page, the bishops' lines | His |
 | Dec 28 | His typed yes to the fasts of January, in Theology's chat | His |
 | Dec 28 | Chant letters, sent. 2.1 goes with or without a chant | His |
-| Dec 28 | **The gate said yes** to `b52827f4b` (`docs/plans/v2.1/gate-final.md`), and **Android's build 119 is made** (`docs/plans/v2.1/build-119.md`). He walks it on his phone (`docs/PHONE-WALK.md`). Then the iPhone's build, at his typed yes | His |
-| Dec 29 | 2.1's part of the website, at his "put it live" (`docs/plans/v2.1/december-29.md`, step 6), and 2.1's pictures and words. Then he submits to both stores | Overseer, Posts and him |
+| Dec 28 | **Both builds are made** from `b52827f4b`, after the gate's yes: Android's 119 and the iPhone's 41 (`docs/plans/v2.1/build-119.md`, `build-41.md`). He walks each on a phone (`docs/PHONE-WALK.md`) | His |
+| Dec 29 | 2.1's pictures and words. The two stores' privacy forms, read against `docs/plans/v2.1/store-forms.md`. Then he submits to both stores | Posts and him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes). No push near that hour | Overseer |
 | Jan 1 | It opens by itself, in both stores (his word, December 26). The free week of Plus ends that night | |
 
@@ -35,7 +35,7 @@ What waits on him stands on his page; the last column is the rest.
 | Section | Open chats | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
-| Updates | 2.1's final build: session_01VuYTwZYnuFcnSo29xwUN3E, for what his phone finds. Names and saved verses (`docs/plans/v2.1/saved-places/`), session_01VuYTwbr8kLr4eT5G61mBaV, until he has chosen | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
+| Updates | 2.1's final build: session_01VuYTwZYnuFcnSo29xwUN3E, for what his phone finds. | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Theology | January's fasts and the papacy study, session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Admin | None. Lost gifts (F-53): built, saved for January (`docs/plans/v2.1/desktop/gift-days/built.md`) | |
 | Posts | The Orthodox edit (note 77), with him, session_01VuYTwdj9cZW5SxevdV8Ubz | |
@@ -46,7 +46,7 @@ Older things that waited on him: `docs/history/NOW-to-2026-12-25.md`.
 
 ## Live today
 
-- **Website:** main `419bd40d1` since 16:54 UTC on December 27 (`docs/plans/v2.1/desktop/rounds-2-and-3-live.md`; the way back is `711110531`), version 2.0. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
+- **Website:** main `64789f652` since 18:52 UTC on December 27 (`docs/plans/v2.1/desktop/last-part-live.md`; the way back is `419bd40d1`). All of 2.1 is in it; it says 2.0 until January 1. The way back for the free week: `select public.end_plus_weeks('christmas-2026');`
 - **Stores:** 2.0 on both (`data/release/live-apps.json`).
 
 ## After January 1

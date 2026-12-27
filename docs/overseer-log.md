@@ -4,6 +4,13 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 18:52 · Overseer · **All of 2.1 is live on the website** (`64789f652`), with the mend for saved bookmarks on the database (its check: success, 18:45). What was seen: `docs/plans/v2.1/desktop/last-part-live.md`. The site says 2.0 until January 1, as agreed. The way back: `419bd40d1`.
+- 18:51 · Ven · With a sound and two of our own videos: "make a v2.1 trailer/edit video based off our 2 reference style from our previous trailer edits". Posts' job.
+- 18:44 · Overseer · Pushed to `main` at Ven's typed yes of 17:50, over a fresh checker's yes and a whole proof (19,698 tests). That yes is used up.
+- 18:43 · Checker · Yes to the website's last part of 2.1 and its one migration. Named: a bookmark removed on one device can come back from another (told, January's first job); no test holds the end of a saint's work (`after.md`).
+- 18:27 · Ven · "let me know when the website is fully live and send me the android apk when that's done".
+- 18:19 · Overseer · Done: 2.1's iPhone build 41 is in App Store Connect, not submitted (`docs/plans/v2.1/build-41.md`). Needs Ven: his walk on both phones.
+- 17:50 · Ven · "Yes, I want everything fully live, version 2.1 on the website and the build fully made." Taken as three things: the mend for saved bookmarks on the live database (bookmarks alone), the rest of 2.1 on the website, the iPhone's build. Today and not Tuesday, since it mends what is wrong on the live site.
 - 17:44 · Admin · Lost gifts (F-53): both halves of the mend are built and saved for January, clean on the live code. One line is left to put in first (`gift-days/built.md`). That chat is closed too, the fourteenth
 - 17:29 · Overseer · **Android's build 119 of 2.1 is made** and on his download page (`build-119.md`): the file is whole, signed, and says 2.1. He walks it on his phone
 - 17:28 · Ven, on his page at 16:03 UTC · The week's limit stands at 82%, his own reading. Seen by the Overseer only now; what is left is 2.1's
