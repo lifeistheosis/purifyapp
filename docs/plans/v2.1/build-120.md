@@ -28,7 +28,7 @@ Google's edge-to-edge card.
 
 ## Known in it, and mended in 121
 
-- The welcome, You and the page to sign up say that a free account keeps bookmarks and highlights on every device. Plus
+- The welcome, You and the foot of Prayers say that a free account keeps bookmarks and highlights on every device. Plus
   alone does. 121 says so.
 - A reading tapped on the new Today opens its chapter about half as fast as on the old one, and every page is a little
   slower: two classes of the bell's panel had the whole page worked out again at each small change. Mended

@@ -197,7 +197,7 @@ export function PrayersDesktop({ chantCovers }: { chantCovers: readonly ShelfCov
           <div className="min-w-0 lg:sticky lg:top-24">
             <SearchDoor place="prayers" placeholderKey="search.open" />
             <PrayerNote>
-              <T k="prayers.deviceNote" />{" "}
+              <T k="ui.syncLockedBody" />{" "}
               <Link href="/account" className="text-paper/55 underline decoration-paper/25 underline-offset-2 hover:text-paper">
                 <T k="prayers.yourAccountLink" />
               </Link>

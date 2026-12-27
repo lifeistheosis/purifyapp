@@ -802,7 +802,7 @@ export function OnboardingFlow({
         )}
 
         {step === "account" && (
-          <Step eyebrow={t("onboard.account.eyebrow")} title={t("onboard.account.title")} body={t("onboard.account.body")}>
+          <Step eyebrow={t("onboard.account.eyebrow")} title={t("onboard.account.title")} body={t("account.publicBody")}>
             <AccountStep
               onSkip={() => {
                 countAnswer("account", "without");

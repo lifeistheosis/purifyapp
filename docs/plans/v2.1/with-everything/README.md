@@ -9,7 +9,8 @@ Kept by Updates' builder. Times are UTC.
 | 1. The bottom bar | Built, and seen by eye on every kind of page. What was seen: `../suggestions/notes/65-bottom-bar/README.md`, "As built". The shop's bars and the tour's are seen on the export; `scripts/herald-walk.mjs` walks clean |
 | 2. Google's points | Point 2 is in (the keep rule for `EdgeToEdge`, held by `androidOptimization.test.ts`). In build 120's own code the class keeps its name. `r8.json` comes with a bundle, so read it in build 121: the three numbers are over 25. Point 3 is not in this build |
 | What readers are told | The four reasons in `2.1.json` say `few`. The note's one new line waits for his typed yes. In `../after.md` the gift's crossed-out line is struck, and of Today's two hours the night's half: by day it still offers the morning prayers until 17:00 |
-| 3. The iPhone's packing | **Proved, and the switch is on** (below). A second run, over the new bar, gives the pictures again |
+| 3. The iPhone's packing | **Proved twice, and the switch is on** (below) |
+| What a free account keeps | Said truly in the apps from 121, and on the website with its next push: You ("Your streak, on every device", one new line in all 21 languages), the welcome's account step and the first week (`account.publicBody`), the foot of Prayers on a computer (`ui.syncLockedBody`), and the page to sign up, for a search engine. The Saved page has it since 120 |
 | Android's 120, for him first (his word, 19:45) | Made and read: `../build-120.md`. What he finds, and the mends below, go into 121 |
 | 4. The named commit | None yet: after the gate's first run is read |
 
@@ -53,3 +54,6 @@ green job there says only that the walk ended: each log was read.
   open as they should. The app is 95 MB of files where it was about 250. The run ends red for one line of the proof's own:
   it asked for an empty address from a temporary folder whose name ends in a dot and letters, which Capacitor takes for a
   file. On a phone an app stands at the root, and so does the proof now.
+- **The second proof** (run 52165710323, on `14c55a0d`, with the new bar) is green from end to end: 7,971 files asked of
+  our Swift, 0 differ; 7,370 packed texts at 0.43 ms each, the slowest 37; 7,953 asked by the web view, 48 at a time, 0
+  differ; 95 MB of files. Today, John 1, St. Nicholas and Discover stand right with the new bar on an iPhone.
