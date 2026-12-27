@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 11:13 · Overseer · Two last places for 2.1 where words lay over other words: a council's two facts in Russian, at everybody's letters, and a prayer's row in German at larger ones. Being mended now, one patch for the app and for the website's next round.
+- 11:12 · Checker · The iPhone's and iPad's text size, second version: read whole and right; the one last look at everything together is running.
+- 11:04 · Checker · Yes to F-61: whoever pays for Plus and takes a shorter Pro on top keeps their Plus to its own last day. 1,480 made-up members, no paid day lost.
 - 10:56 · Overseer · On the branch for 2.1, at the checker's yes: You's and the Bible's rows, the question about the chant, Discover's names, and the year and the month on the Plus sheet stay whole at every text size. All 18,931 tests pass. Only the iPhone's mend is still out.
 - 10:54 · Admin · The gift's door (F-66) and the step up to Pro (F-64) are built and proved, and with the gift's checker.
 - 10:45 · Updates · The Plus sheet keeps both names whole at every text size: the month goes under the year where the two do not fit side by side (`larger-letters/rows-2.patch`). No price, word or order changed. Read by the Overseer, in round 2, and with the checker for 2.1.
