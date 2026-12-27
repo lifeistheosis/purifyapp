@@ -10,7 +10,8 @@ An Android phone whose letters are set larger makes every size once more as larg
 | `../kept-tiles/larger-letters.round.patch` | **Yes** | The same lines for the website, compared, not walked |
 | `bars.patch`, second version | **Yes** | As pushed in `bca3e6a5a` |
 | `bars.round.patch` | **Yes** | The same lines for the website, compared, not walked |
-| `../kept-tiles/larger-letters-2.patch` | Being looked at | Without `components/discover/DoorTiles.tsx`, which comes again in `rows.patch` |
+| `../kept-tiles/larger-letters-2.patch` | **Yes** | As pushed in `c391b61db`, without `components/discover/DoorTiles.tsx`, which comes again in `rows.patch` |
+| `../kept-tiles/larger-letters-2.round.patch` | **Yes** | The same lines for the website, compared, not walked |
 | `iphone.patch`, `rows.patch` | Not pushed yet | |
 
 ## How I looked
@@ -33,6 +34,17 @@ The branch with the patch laid on it, its Android export built, opened in Chromi
 | The same places at the normal size, 238 pictures against the ones from before | 225 the same to the pixel. 11 differ by the faint pixels that two runs of one export differ by. 2 differ on purpose: Prayers' title in Arabic at 390, whole now, and in Georgian at 390, a quarter pixel smaller |
 | Greek at 390, opened on You and then walked to Discover | Whole; before it, cut |
 | The titles still cut at larger letters | Prayers' alone, each at its smallest size: a choice of design, drawn for Edgar |
+
+## Covers, a council's faces, the saints' web card
+
+| Looked at | What I saw |
+|---|---|
+| Every cover in Reading, English and Arabic, 360 and 390, at 1.15, 1.3 and an iPhone's 1.5 | None past its poster's edge. Before, at 1.3, 84 of 1,328 were |
+| The faces of the First Council, the same sizes | No two names meet. Before, at 1.3, 16 of 24 did |
+| The web card with a name of three lines, at 1.3 and 1.5 | Whole |
+| The same places at the normal size, 20 pictures | 16 the same to the pixel. In 4, the web card, the middle line of a name of three lines stands 1 px lower, by rounding |
+
+One look, no fault: in the faces' row the short names grow and the long ones cannot, so at 1.3 "Hosius" stands 45 percent larger than "Athanasius". At the normal size it is 12.
 
 ## Where else letters are sized from their room
 
