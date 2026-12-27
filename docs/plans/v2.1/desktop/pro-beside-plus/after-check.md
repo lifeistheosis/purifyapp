@@ -90,6 +90,6 @@ Each has its own number in `docs/audit/findings.yaml`. All are older than both m
 - **F-65.** A Plus that is charged a day ahead, or is set to become a year, is not seen as one that will charge. It is caught when it does.
 - Without a number: at a step up, word of the change that comes first, with a day already past, can begin a free week that was waiting, so that it runs beside Pro.
 
-`next-tests.patch` lays one test over `longer-plus.patch`, for F-64, two cases. They fail until it is mended.
+F-64 is mended in `not-leaving.patch`, with its tests (`not-leaving.md`).
 
 **The mend of F-53 lies over this one.** It changes the same write, for members with an opened gift (`../gift-days/README.md`).

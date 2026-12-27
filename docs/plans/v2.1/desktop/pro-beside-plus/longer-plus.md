@@ -85,7 +85,7 @@ Each on the final code, December 27.
 
 1. `longer-plus.mjs`, beside this file, is the trial on your bench: copy it into `../gift/check/`, then `node run.mjs <the tree> longer-plus`, or one part of it. It takes about five minutes, since everybody in it lives the same seventy days.
 2. `same.mjs` is brought up to this patch. It still runs on a tree without it.
-3. `next-tests.patch` holds one test now, for F-64, and lies over this patch.
+3. F-64 has a patch of its own over this one, with its tests: `not-leaving.patch`.
 4. Where I would push hardest: the hour in `LIST_LAG_MS`; the App Store's year when RevenueCat is silent; and a given Pro or a gift between the two plans.
 
 **Your own trial, `plan-ends`, on this tree: 26 pass, 10 fail.** Every line of `ends` passes, in all eight moods, the silent ones too. The ten, and why I left them:
@@ -99,7 +99,7 @@ Each on the final code, December 27.
 
 ## F-62 to F-65
 
-**None of them is the same few lines.** F-62 and F-63 want each event's own time compared before any write. F-64 wants `auto_renew` and the failed card held back until RevenueCat has said who pays for that Pro. F-65 is in `willCharge`, which this patch does not use, on purpose: whether a Plus renews is read here from RevenueCat's word that it will not. They stay for after F-53.
+**None of them is the same few lines.** F-62 and F-63 want each event's own time compared before any write. F-64 wants `auto_renew` and the failed card left alone while a Pro they bought runs. F-65 is in `willCharge`, which this patch does not use, on purpose: whether a Plus renews is read here from RevenueCat's word that it will not. They were looked at the same day: `not-leaving.md`.
 
 ## Seen, and left
 
