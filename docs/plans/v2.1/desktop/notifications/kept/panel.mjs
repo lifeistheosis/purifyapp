@@ -1,0 +1,102 @@
+// The bell's panel, walked: its pictures, its measure on the seven palettes, and all that opens and closes it. Run in a
+// copy that holds the patch, beside reader.mjs (../../../suggestions/notes/) and a built website.
+//   node panel.mjs <port> <outDir> shots <name=WxH[:key,key]> ...    keys: hover, few, none, many, long, video, light, black, next (January 2), reduce, check, dpr2, a locale (ar, de, el)
+//   node panel.mjs <port> <outDir> walk [WxH]
+import fs from "node:fs";
+import { createRequire } from "node:module";
+const root = new URL("../../../../../../", import.meta.url);
+const { chromium } = createRequire(new URL("package.json", root))("playwright");
+const { signIn } = await import("../../../suggestions/notes/reader.mjs");
+const { checkMock, printMockCheck } = await import(new URL("scripts/mock-check.mjs", root).href);
+const [PORT, out, what, ...specs] = process.argv.slice(2);
+fs.mkdirSync(out, { recursive: true });
+const LOCALES = ["ar", "bg", "de", "el", "es", "fil", "fr", "hu", "id", "it", "ka", "ne", "pl", "pt", "ro", "ru", "sr", "tr", "uk", "ur"];
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--hide-scrollbars"] });
+
+/** A page on /discover for a made-up reader with made-up notices, the bell not yet pressed. */
+async function page(w, h, k, extra = {}) {
+  const now = Date.parse(k.has("next") ? "2027-01-02T18:20:00-05:00" : "2026-12-27T18:20:00-05:00");
+  const ago = (m) => new Date(now - m * 60_000).toISOString();
+  const n = (id, kind, actor_name, minutes, more = {}) => ({ id, kind, actor_name, actor_handle: "sample", post_id: "p1", reply_id: null, excerpt: null, read_at: minutes > 400 ? ago(minutes - 5) : null, created_at: ago(minutes), ...more });
+  let rows = [n("n1", "like", "Maria", 20), n("n3", "like", "John", 70), n("n4", "like", "Anna", 95), n("n2", "reply", "Elias", 45, { excerpt: "Thank you, this helped me pray this morning." }), n("n6", "prayed", "Anna", 60 * 21, { post_id: null }), n("n8", "reply", "Sophia", 60 * 23, { post_id: "p2", excerpt: "We begin with the Psalms too." }), n("n7", "follow", "Paul", 60 * 70, { post_id: null }), n("n9", "mention", "Nicholas", 60 * 92, { post_id: "p3", excerpt: "You asked about the Creed last week." })];
+  if (k.has("few")) rows = rows.slice(0, 1);
+  if (k.has("none")) rows = [];
+  if (k.has("many")) rows = Array.from({ length: 40 }, (_, i) => n(`m${i}`, i % 3 ? "reply" : "follow", ["Maria", "Elias", "Anna", "Paul"][i % 4], 30 + i * 200, { post_id: `p${i}`, excerpt: i % 3 ? "Thank you, this helped me pray this morning." : null }));
+  if (k.has("long")) rows = [n("l1", "reply", "Konstantinos Papadopoulos of the Monastery of the Holy Transfiguration", 20, { excerpt: "Thank you for this. ".repeat(30) }), n("l2", "reply", "W".repeat(60), 40, { excerpt: "x".repeat(300) }), n("l3", "reply", "محمد", 60, { excerpt: "شكرا جزيلا على هذا" }), ...rows];
+  const locale = [...k].find((x) => LOCALES.includes(x));
+  const ctx = await b.newContext({ colorScheme: "dark", timezoneId: "America/New_York", locale: "en-US", viewport: { width: w, height: h }, deviceScaleFactor: k.has("dpr2") ? 2 : 1, reducedMotion: k.has("reduce") ? "reduce" : "no-preference", ...extra });
+  await ctx.addInitScript(({ quiet }) => {
+    localStorage.setItem("purify:onboarded", "99"); localStorage.setItem("purify.motion.notice", "1");
+    if (!localStorage.getItem("purify:whatsNewSeen")) localStorage.setItem("purify:whatsNewSeen", "2.0");
+    localStorage.setItem("purify:tour", JSON.stringify({ "2.0": "finished", "2.1": "finished" }));
+    if (!quiet) localStorage.setItem("purify:notificationsKept", JSON.stringify({ user: "00000000-0000-4000-8000-000000000031", reminders: { kind: "subscribed", times: { morning: "07:00", evening: "21:00" } }, community: true }));
+  }, { quiet: k.has("none") || k.has("few") });
+  if (locale) await ctx.addCookies([{ name: "purify_locale", value: locale, url: `http://localhost:${PORT}` }]);
+  await signIn(ctx, PORT, k.has("next") ? "2027-01-02" : "2026-12-27", "1");
+  const json = (r, body) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+  await ctx.route("**/api/community/notifications*", (r) => json(r, { notifications: rows, unread: rows.filter((x) => !x.read_at).length }));
+  await ctx.route("**/api/notifications/videos*", (r) => json(r, { videos: k.has("video") ? [{ id: "sample-1", title: "What the Creed says, line by line", published: ago(180), picture: "/art/councils.webp" }] : [] }));
+  await ctx.route("**/api/shop/new*", (r) => json(r, { pieces: k.has("few") || k.has("none") ? [] : [{ slug: "sample-rope", name: "Wool prayer rope, 100 knots", published: ago(60 * 25) }] }));
+  await ctx.route("**/api/notifications/removed*", (r) => json(r, { keys: [] }));
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  await p.clock.install({ time: new Date(now) });
+  await p.goto(`http://localhost:${PORT}/discover`, { waitUntil: "load", timeout: 90_000 });
+  await p.clock.runFor(1500); await p.waitForTimeout(700); await p.clock.runFor(1500);
+  const go = async (ms = 700) => { await p.clock.runFor(ms); await p.waitForTimeout(250); await p.clock.runFor(200); };
+  return { ctx, p, go, errors, bell: p.locator("[data-tour=bell]").filter({ visible: true }).first() };
+}
+const mode = (p, m) => p.evaluate((x) => (x ? document.documentElement.setAttribute("data-reading-mode", x) : document.documentElement.removeAttribute("data-reading-mode")), m);
+const box = (p) => p.evaluate(() => { const e = document.querySelector("[data-bell-panel]"); if (!e) return null; const r = e.getBoundingClientRect(); const l = e.querySelector("[data-bell-list]"); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), foot: Math.round(innerHeight - r.bottom), side: document.documentElement.scrollWidth - innerWidth, rows: l.querySelectorAll("li").length, listScrolls: l.scrollHeight - l.clientHeight, listSide: l.scrollWidth - l.clientWidth, pinned: e.querySelector("a")?.textContent.slice(0, 40) }; });
+let bad = 0;
+
+if (what === "shots") for (const spec of specs) {
+  const [name, rest] = spec.split("="); const [size, keys = ""] = rest.split(":"); const [w, h] = size.split("x").map(Number); const k = new Set(keys.split(",").filter(Boolean));
+  const { ctx, p, go, bell, errors } = await page(w, h, k);
+  const count = await bell.locator("[data-bell-count]").textContent().catch(() => null);
+  await bell.click(); await go(); await go();
+  await mode(p, k.has("light") ? "parchment" : k.has("black") ? "black" : ""); await go();
+  await p.evaluate(() => Promise.all([...document.querySelectorAll("[data-bell-panel] img")].map((i) => i.decode().catch(() => {}))));
+  if (k.has("hover")) await p.locator("[data-bell-panel] li").nth(1).hover(); else await p.mouse.move(4, h - 4);
+  await go();
+  await p.screenshot({ path: `${out}/${name}.png` });
+  console.log(name, "count", count, JSON.stringify(await box(p)), errors.join(" ") || "");
+  if (k.has("check")) for (const m of ["", "parchment", "black", "candlelight", "monastery", "councils", "cappadocian"]) { await mode(p, m); await go(500); if (!printMockCheck(await checkMock(p, "[data-bell-panel]", { pixels: true }), `${name} ${m || "app"}`)) { bad++; console.log("== FAIL", name, m); } else console.log("== PASS", name, m || "app"); }
+  await ctx.close();
+}
+
+if (what === "walk") {
+  const [w, h] = (specs[0] ?? "1440x900").split("x").map(Number);
+  const say = (ok, line) => { console.log(ok ? "  ok  " : "  FAIL", line); if (!ok) bad++; };
+  const up = (p) => p.locator("[data-bell-panel]").count();
+  const at = (p) => p.evaluate(() => { const a = document.activeElement; return a?.matches("[data-tour=bell]") ? "bell" : a?.matches("[data-bell-panel]") ? "panel" : a?.closest("[data-bell-panel]") ? `in: ${(a.textContent || "").trim().slice(0, 34)}` : `out: ${a?.tagName} ${(a?.getAttribute("aria-label") || "").slice(0, 20)}`; });
+  const fresh = async (keys = "", extra) => { const x = await page(w, h, new Set(keys.split(",").filter(Boolean)), extra); return x; };
+  { const { ctx, p, go, bell, errors } = await fresh();
+    await bell.focus(); await p.keyboard.press("Enter"); await go();
+    say((await up(p)) === 1 && (await at(p)) === "panel", `Enter on the bell opens it and the focus goes in (${await at(p)})`);
+    const path = []; for (let i = 0; i < 4; i++) { await p.keyboard.press("Tab"); path.push(await at(p)); }
+    say(path.every((x) => x.startsWith("in")), `Tab walks it: ${path.join(" | ")}`);
+    const seen = await p.evaluate(() => { const li = document.activeElement.closest("li"); return li ? { remove: getComputedStyle(li.querySelector("div > button")).opacity, time: getComputedStyle(li.querySelector("span.shrink-0.text-caption")).opacity } : null; });
+    await go(300); say(!!seen, "a row in the keyboard's hands");
+    const vis = await p.evaluate(() => { const li = document.activeElement.closest("li"); const o = (s) => Number(getComputedStyle(li.querySelector(s)).opacity); return [o(":scope > div > button"), o("span.shrink-0.text-caption")]; });
+    say(vis[0] === 1 && vis[1] === 0, `Remove shows and the time gives way (${vis})`);
+    await p.keyboard.press("Escape"); await go();
+    say((await up(p)) === 0 && (await at(p)) === "bell", `Escape closes it and the bell has the focus (${await at(p)})`);
+    await p.keyboard.press("Space"); await go(); say((await up(p)) === 1, "Space opens it"); await p.keyboard.press("Shift+Tab"); say((await at(p)) === "bell" && (await up(p)) === 1, "Shift and Tab goes back to the bell, the panel still there");
+    await p.keyboard.press("Enter"); await go(); say((await up(p)) === 0, "Enter on the bell closes it"); say(!errors.length, `no page error ${errors}`); await ctx.close(); }
+  { const { ctx, p, go, bell } = await fresh("few"); await bell.focus(); await p.keyboard.press("Enter"); await go(); let i = 0; while (i++ < 14 && !(await at(p)).startsWith("out")) await p.keyboard.press("Tab"); await go(); say((await up(p)) === 0, `the keyboard walked out of its end closes it, and keeps its own place (${await at(p)})`); await ctx.close(); }
+  { const { ctx, p, go, bell } = await fresh(); await bell.click(); await go(); say((await up(p)) === 1, "a click opens it"); await bell.click(); await go(); say((await up(p)) === 0, "a second click on the bell closes it"); await bell.click(); await go(); await p.mouse.click(60, h - 60); await go(); say((await up(p)) === 0, `a click beside it closes it (${new URL(p.url()).pathname})`);
+    await bell.click(); await go(); await p.mouse.move(w / 2, h - 30); await p.mouse.wheel(0, 500); await go(); const b1 = await box(p); say(b1 && b1.y < 120, `the page scrolled behind it, it stays under the bar (${JSON.stringify(b1)}, page at ${await p.evaluate(() => scrollY)})`); await ctx.close(); }
+  { const { ctx, p, go, bell } = await fresh(); await bell.click(); await go(); const r = p.locator("[data-bell-panel] li"); const before = await r.count(); await r.nth(1).hover(); await go(300); await r.nth(1).locator("> div > button").click(); await go(900); say((await r.count()) === before - 1, `Remove takes a row away (${before} to ${await r.count()})`); const undo = p.locator("[data-bell-panel] [role=status] button"); say((await undo.count()) === 1, "Undo stands at its foot"); await undo.click(); await go(); say((await r.count()) === before, "Undo brings it back");
+    await p.keyboard.press("Escape"); await go(); await bell.focus(); await p.keyboard.press("Enter"); await go(); await p.keyboard.press("Tab"); await p.keyboard.press("Tab"); await p.keyboard.press("Tab"); const was = await at(p); await p.keyboard.press("Enter"); await go(900); say((await at(p)).startsWith("in"), `Remove by keyboard (${was}) leaves the focus on the next row (${await at(p)})`); await p.clock.runFor(6000); await go(); say((await undo.count()) === 0, "Undo goes after its time"); await ctx.close(); }
+  { const { ctx, p, go, bell } = await fresh(); await bell.click(); await go(); await p.locator("[data-bell-panel] a").first().click(); await p.waitForTimeout(2500); await go(1500); say((await up(p)) === 0 && new URL(p.url()).pathname === "/whats-new", `the picture leads to What's new (${new URL(p.url()).pathname})`); await bell.click(); await go(); await p.goBack(); await p.waitForTimeout(1500); await go(1200); say((await up(p)) === 0 && new URL(p.url()).pathname === "/discover", "Back closes it with its page"); await bell.click(); await go(); await p.locator("[data-bell-panel] li a").first().click(); await p.waitForTimeout(2000); await go(1000); say((await up(p)) === 0, `a row leads on and closes it (${p.url().replace(/^.*?\/\/[^/]*/, "")})`); await ctx.close(); }
+  { const { ctx, p, go, bell } = await fresh(); await p.evaluate(() => { for (const x of Object.keys(localStorage)) if (/^sb-/.test(x)) localStorage.removeItem(x); document.cookie.split(";").forEach((c) => { const nm = c.split("=")[0].trim(); if (/^sb-/.test(nm)) document.cookie = `${nm}=;max-age=0;path=/`; }); }); await bell.click(); await go(); const words = await p.locator("[data-bell=sign-in]").innerText().catch(() => "none"); say(words !== "none", `signed out while the page was up: "${words.replace(/\s+/g, " ")}"`); await p.screenshot({ path: `${out}/out.png` }); await ctx.close(); }
+  { const { ctx, p, go } = await fresh(); await p.context().clearCookies(); await ctx.close(); }
+  { const { ctx, p, go, bell } = await fresh("", { hasTouch: true }); await bell.tap(); await go(); const r = p.locator("[data-bell-panel] li"); const n0 = await r.count(); const q = await r.nth(1).boundingBox(); const c = await ctx.newCDPSession(p); const T = (type, x) => c.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: q.y + q.height / 2 }] }); await T("touchStart", q.x + q.width - 60); for (let i = 1; i <= 10; i++) await T("touchMove", q.x + q.width - 60 - i * q.width * 0.06); await T("touchEnd"); await go(900); say((await r.count()) === n0 - 1, `a finger still swipes a row away (${n0} to ${await r.count()})`); await ctx.close(); }
+  { const { ctx, p, go, bell } = await fresh(); await bell.click(); await go(); await p.setViewportSize({ width: 700, height: h }); await go(1200); say((await up(p)) === 0 && (await p.locator("[role=dialog]").filter({ visible: true }).count()) === 1, "made narrow while open, it is the phone's sheet"); await p.keyboard.press("Escape"); await go(900); say((await p.locator("[role=dialog]").filter({ visible: true }).count()) === 0, "and Escape closes that"); await ctx.close(); }
+  { const { ctx, p, go, bell } = await fresh("reduce"); await p.evaluate(() => (document.documentElement.dataset.motion = "reduce")); await bell.click(); await p.clock.runFor(40); const t = await p.evaluate(() => { const e = document.querySelector("[data-bell-panel]"); return e ? getComputedStyle(e).transitionProperty : "none yet"; }); say(t === "none", `less motion: nothing slides (${t})`); await ctx.close(); }
+}
+await b.close();
+console.log(bad ? `${bad} FAILED` : "all well");
+process.exit(bad ? 1 : 0);
