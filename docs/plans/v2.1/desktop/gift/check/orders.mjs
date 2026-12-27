@@ -10,6 +10,7 @@
 //   named     a gift is gone, and the site's log names it, to be put right by hand
 //   wiped     its days were written, a store wrote over them (audit F-53), and the second try put them on what was left
 //   PLAYS=600 SEED=1 FAULTS=2 node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> orders[:word of a member's kind] --built
+//   PLAY=997 besides plays that one of the seed alone; FAULTS must be what it was
 import { readFileSync } from "node:fs";
 import { check, claim, claimedAt, daysFrom, end, faults, gift, go, happens, hold, next, note, person, plan, rung, person as made, phone, sql, store, tell, wait } from "./lib.mjs";
 
@@ -69,7 +70,8 @@ const says = (s) => `plus ${s.plus === LIFE ? "for life" : s.plus === null ? "no
 
 // ── One play ──
 const tally = { good: 0, named: 0, wiped: 0, doubt: 0, bad: 0, steps: 0, faults: 0, refused: 0, waited: 0, told: 0, twice: 0 }; const wrong = []; const kinds = {};
-const plays = Array.from({ length: PLAYS }, (_, i) => { const r = dice(SEED * 100_003 + i); return { n: i, r, who: NAMES[Math.floor(r() * NAMES.length)] }; });
+const alone = (process.env.PLAY ?? "").split(",").filter(Boolean).map(Number); // PLAY=997,1013 plays those of the seed and no other
+const plays = Array.from({ length: PLAYS }, (_, i) => { const r = dice(SEED * 100_003 + i); return { n: i, r, who: NAMES[Math.floor(r() * NAMES.length)] }; }).filter((x) => !alone.length || alone.includes(x.n));
 await each(plays, async (x) => { x.p = await person("Reader Example"); x.pays = WHO[x.who].week === "running" ? [] : await WHO[x.who].make(x.p); }); await wait(1500);
 await sql(`insert into public.plus_weeks (offer, user_id, kind, days, had_row) select 'a-week-that-waits', x::uuid, 'kept', 7, true from unnest(string_to_array('${plays.filter((x) => WHO[x.who].week === "kept").map((x) => x.p.id).join(",")}', ',')) x where x <> ''`);
 await each(plays.filter((x) => WHO[x.who].week === "running"), async (x) => { await sql(`insert into public.plus_weeks (offer, user_id, kind, days, starts_at, ends_at, had_row) values ('a-week-that-runs', '${x.p.id}', 'running', 7, now(), now() + interval '${WEEK} days', false); insert into public.entitlements (user_id, is_supporter, plus_until, plus_source) select user_id, false, ends_at, 'comp' from public.plus_weeks where user_id = '${x.p.id}'`); });
@@ -126,7 +128,7 @@ for (const x of plays) {
   if (!x.lie && lost && doubted(lost)) { tally.doubt += 1; x.why = `the gift of ${lost.days} of ${lost.tier} is gone: it was taken as written already, and the log says "may be there"`; wrong.push(x); continue; }
   tally.bad += 1; K.bad += 1; x.why = lost ? `the gift of ${lost.days} of ${lost.tier} is gone, and nobody is told` : "none of the orders"; wrong.push(x);
 }
-check(!tally.bad, `${PLAYS} plays, ${tally.steps} steps in an order drawn by lot, ${tally.faults} of them failing: ${PLAYS - tally.bad} end as the same things would one after the other, each once (${tally.good}), or as the notes below say; ${tally.refused} words were refused and sent again, ${tally.waited} gifts still waited and were tapped again`);
+check(!tally.bad, `${plays.length} plays, ${tally.steps} steps in an order drawn by lot, ${tally.faults} of them failing: ${plays.length - tally.bad} end as the same things would one after the other, each once (${tally.good}), or as the notes below say; ${tally.refused} words were refused and sent again, ${tally.waited} gifts still waited and were tapped again`);
 note(`wiped by a store and written again (F-53): ${tally.wiped}; gone, and the log names it: ${tally.named}; gone in the doubt that "its days may be there", which the log names: ${tally.doubt}`);
 for (const [k, v] of Object.entries(kinds)) note(`  ${v.of - v.bad} of ${v.of}: ${k}`);
 for (const x of [...wrong.filter((y) => !y.why?.includes("may be there")), ...wrong.filter((y) => y.why?.includes("may be there"))].slice(0, SHOW)) note(`play ${x.n} of seed ${SEED}, ${x.who} (${x.from ? says(x.from) : "?"}): ${x.lie ?? x.why}\n        came together: ${(x.ops ?? []).map((o, i) => (o.is === "gift" ? `a gift of ${o.days} of ${o.tier}${i ? "" : `, tapped ${x.taps} times`}` : o.what ?? "Plus for life")).join(" + ")}\n        the row: ${x.is ? says(x.is) : "?"}; right would be ${[...new Set((x.right ?? []).map(says))].join(" or ")}\n        ${x.log.join("\n        ")}`);

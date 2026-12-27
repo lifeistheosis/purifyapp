@@ -2,6 +2,103 @@
 
 Newest first. The word on F-58, a given Pro beside a paid Plus, stands below as it was.
 
+## F-66, a gift that is opened in the moment a store writes: `gift-door.patch`
+
+**In round 2, tree `c571578f7369a9b62be26ecf96321a0f7d8dcecb`: yes.** December 27, 2026, 13:17 UTC, by a checker who built none of it. It is the patch at `eb0b6895a`.
+
+**In the round as it stands since `b4c767a90`, with this patch and the next: yes, too**, tree `5a87742faa218ac7463b7c01bde46154b76326b0`. Their fourteen files are the same there, letter for letter. What came to the round since is the two prayers and the list of pictures. It lies over the gift, so there is no tree of `main` alone to say yes to.
+
+**One thing before the push:** the line "the server may mark a gift" in Edgar's one paste must say true. Were it false, no gift could be opened. None would be lost: each would still wait.
+
+**In short.** Whoever opens a gift in the very moment that a store writes, that another gift of theirs is opened, or that something fails, ends with all of it. I held every step that a tap or a store takes on a member's row and gifts, on a real database, and let them go one at a time in an order drawn by lot, some of them failing. **4,660 such plays, 52,202 steps, 3,580 of them failing: every row ended as the same things leave it one after the other, each of them once, but for 12.** Those 12 are the one doubt that its builder names. I looked for a second and found none. On the round without this patch 149 of 300 such plays end right.
+
+### What was asked, and what I found
+
+| | Word | How I know |
+|---|---|---|
+| A plan bought, renewed or refunded as a gift is opened stays as the store says, with the gift's days on top or written over by the store, never a third thing | **Yes** | `orders.mjs`, new: 13 kinds of member, one to three taps, a second gift, one or two words of a store, Plus for life bought. What is right I work out there myself, apart from the website's code and from its builder's model. Its builder's own trial on this build: 68 of 68, 1,088 crossings |
+| A gift counts once, and a tap that says "it is yours" is true | **Yes** | The same plays. `crossing` 16 of 16: 168 double taps with every step failing in turn, the order that paid twice, and a Pro bought in the same moment, lost 0 of 80 (before 69) |
+| What waits after a failure can still be opened | **Yes** | The same, and `opened-and-written` 35 of 35 |
+| The gift does everywhere else what it did | **Yes** | My older walks on this build: `who` 39 of 39 (38 before: two gifts at once both count now), `once` 9, `none` 12, `keeps` 28. `truth` fails its one line that may wait, `a-paying-member` its 28 lines of F-53, as before |
+| The box in a browser | **Yes** | `card` 12 of 12, `more` 7 of 7, `ways` 41 of 41, on this build. It looks and speaks as before |
+| F-58, F-60 and F-61 still hold, now that a word of a store watches both days | **Yes** | 450 made-up lives of 60 to 70 days on this build: two plans' words in the same instant, each word when it happens, RevenueCat silent on the day a Pro ends. No paid day went unheard. `two-words` and `plan-ends` stand where they stood |
+| The apps in readers' hands | **Yes** | `apps-compat.mjs` passes for 1.9 and 2.0. Both send the gift's id and read only whether it went well (`components/gifts/GiftBox.tsx:155` at their commits) |
+| Types, lint, unit suite, the website's build | **Yes** | 0 errors, 0 errors, 19,589 pass and none fails, it builds |
+| The tests hold it | **Yes** | 40 guards broken once each, 40 turn a test red (`breaks.mjs f66`) |
+
+### What its builder asked me to look at
+
+**`mayBeThere`.** Right in every case but the named doubt: a gift's own write fails, and another gift of theirs, as long or longer, was opened in that same instant. Then the first is taken as written, and its days are lost. It takes two different gifts within a tenth of a second and a database that fails between them, so I would hold nothing for it.
+
+**Whether the model is too kind.** In one place, and it costs nothing today. It takes "the store spoke last and wrote over the gift" for a right end even where the gift's days had never been written at all. With the six words it plays that never happens: 0 of its orders with one or two failures. With a year of Pro bought beside a gift of Pro it does, 23 orders of 157, and that is the second half of the doubt, which its record names. I gave the model six more words and found no other.
+
+### Left, and small. None holds it
+
+1. That second half needs no new column: where a store is named, a gift of Pro is there only if the day of Pro on the row is the gift's very own. A longer one is the store's, which wrote over it. I tried it in a copy, two lines in `mayBeThere`: the model's 96 kinds of moment end right with up to two failures, that half is gone, and one test that holds today's rule changes with it. With F-53's patch, or never.
+2. "The row changed each time it was looked at" surely wrote nothing, and is treated like a lost answer. Harmless, and hard to meet: three changes within one tap.
+3. Nobody is told of the doubt but the server's log. If it ever happened to a gift that somebody paid for, it would be found only by looking.
+
+### Not checked
+
+Production, the right to change a gift there above all (the one paste answers it). A server that stops between marking a gift and writing its days: that still loses it, as today, and the record says so. The apps' export: nothing of theirs is touched.
+
+### To see it again
+
+```
+PLAYS=700 SEED=4 FAULTS=2 node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> orders --built      (PLAY=32 besides: that one alone, step by step)
+node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> crossing opened-and-written who once none keeps --built
+node docs/plans/v2.1/desktop/gift/check/breaks.mjs f66 <the tree>
+```
+
+## F-64 and half of F-65, who steps up to Pro is not leaving: `not-leaving.patch`
+
+**In round 2, tree `c571578f7369a9b62be26ecf96321a0f7d8dcecb`: yes.** December 27, 2026, 13:17 UTC, by the same checker. It is the patch at `eb0b6895a`.
+
+**In the round as it stands since `b4c767a90`, with both: yes, too**, tree `5a87742faa218ac7463b7c01bde46154b76326b0`, as above.
+
+**In short.** Nobody who steps up from Plus to Pro is asked why they leave any more, or told that Pro ends when it renews. Whoever does turn Pro off still gets both. I let made-up members live day after day through the real webhook, let the day's real emails go out each evening, and held every letter against what they had done.
+
+| 60 days each | Without the patch, 60 lives | With it, 120 lives | With it, 120 more, two plans' words in one instant |
+|---|---|---|---|
+| Asked why they leave, and had turned nothing off | 31 times | **0** | **0** |
+| Told that a plan ends, and it goes on | 5 times | **0** | **0** |
+| Turned their plan off, and not asked, or not told | 0 | 1, and older ("Left", 1) | 1, the same |
+| Days on which the row was wrong about Pro's renewal | 657 of 2,322 | **0 of 4,534**, and 2 in a Pro's last day | **0 of 4,564**, and 1 in a Pro's last day |
+
+### What was asked, and what I found
+
+| | Word | How I know |
+|---|---|---|
+| Who steps up is not asked, nor told; who then turns Pro off is, once each | **Yes** | The lives above (`lives.mjs`, `stays`), and its builder's trial on this build, 6 of 6 |
+| Beside a Pro that was given, their own Plus keeps its own words | **Yes** | The same trial. A given Pro is never taken for a bought one: a gift and Edgar's panel each count a day of their own from the moment they are used, and a Pro from RevenueCat's own dashboard comes with a word of no store we sell through. Read in the code |
+| Who has Plus for life is not asked why they leave | **Yes** | The same trial, and a test |
+| A Plus that was charged a day early is turned off too, and the letter names the day of the next charge | **Yes**, by its tests | `willCharge`, `chargesNext`. The App Store alone does it, and I can not play the App Store itself |
+| Nothing anybody has is changed | **Yes** | It writes no last day. In the 240 lives each day that was paid for stood on the row, every day |
+| The tests hold it | **Yes** | 17 guards broken once each, 16 turn a test red. The other is older: that a plan which is over is not turned off again (`lib/premium/lifetimeBilling.ts:155`) |
+
+### What its builder asked me to look at
+
+**Pro's last day.** Right as it is. A word about Plus in those hours can leave the wrong mark until the next morning's renewal. It did three times in 9,098 days, and once with a failed card of the Plus beneath. No letter went wrong by it.
+
+**A Pro they bought, then made longer by a gift, counts as given.** I would take the same side: it is what happens today, and the other side could hide an end.
+
+### Left, and small. None holds it, all of them older
+
+1. **Who stepped up inside the App Store may not be told that Pro ends.** Word of the change can come after the payment, and puts the old Plus's far day back on the row. Then the row says that they have months left, and "ends in three days" stays away. It comes right when Pro is over (F-61). Once in each 120 lives.
+2. **A card that failed for Pro stays on the row beside the Plus that goes on** once that Pro is over, until its next renewal: 17 days in the first 120 lives, 24 in the others. Edgar's panel then says "a renewal charge failed" of a Plus that is paid, and "ends in three days" stays away for a month after it.
+3. **Whoever gets their money back for Pro within three days** of stepping up is asked why they leave, by the word of the Plus that we turned off. True enough, since that Plus does end. But they never turned it off, and nobody tells them that it will not renew.
+
+### Not checked
+
+The real RevenueCat and the stores. Its own page says that a change of plan comes "alongside" the first payment, and names no word that a replaced plan is cancelled in that same instant. If one did come within some hundredths of a second, before the word of Pro is kept, the mark would be as today. Rows that carry the wrong mark already keep it until Pro's next word: the record says so, and it is meant.
+
+### To see it again
+
+```
+CRON_SECRET=rehearsal LIVES=120 DAYS=60 SEED=51 node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> lives:stays --built      (CROSS=1 before it for two words in one instant)
+node docs/plans/v2.1/desktop/gift/check/breaks.mjs f64 <the tree>
+```
+
 ## F-61, a longer Plus under a shorter Pro: `longer-plus.patch`
 
 **Over `main` as it stands, on top of `after-check.patch`, tree `0dfb8acfe0c35a5caf80dd06c0b8e4f64da42c82`: yes.** December 27, 2026, 11:03 UTC, by a checker who built none of it. It is the patch at `edfb450c2`.
