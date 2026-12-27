@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 20:44 · Overseer · The list for 2.1's last checker is written (`docs/plans/v2.1/with-everything/checker.md`): builds 121 and 42, and the website, from one named commit. The website takes it once, at his typed yes
+- 20:44 · Updates · The slowness is found and mended for 121: two style lines of the bell's panel made the whole page be worked out again at each small change. A reading tapped on Today is ready in 0.6 seconds on a slowed phone, where build 120 needs about 1.3. The live website has the same two lines and gets the mend with its next push. The gate's first run found nothing else true but the faint word
 - 20:31 · Overseer · **Build 120 is with him**, the first Android app with everything in it, before the checks, as he asked. Opened here first: whole, 2.1, number 120, the same signature, and thirteen of its screens stand right (`docs/plans/v2.1/build-120.md`). 94.8 MB, 2.8 more than 119, most of it the new look's pictures
 - 20:31 · Updates · The gate's first run is being read: one faint line on Today in Light, a few old lines of the walk itself, and one true find, a reading tapped on the new Today opens about half as fast as on the old one. The cause is looked for; it goes into 121
 - 20:19 · Overseer · The apps promise a free account what only Plus carries, in four places, the welcome's own words the worst of them ("A free account keeps your bookmarks, highlights"). Each gets a true sentence that stands in all 21 languages, in the store build (121) and on the website with its next push
