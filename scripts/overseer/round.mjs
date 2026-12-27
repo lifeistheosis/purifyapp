@@ -21,10 +21,14 @@ const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "
 const round = JSON.parse(fs.readFileSync(path.resolve(from, file), "utf8"));
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "round-"));
 process.on("exit", () => fs.rmSync(temp, { recursive: true, force: true }));
-const env = { ...process.env, GIT_INDEX_FILE: path.join(temp, "index") };
+// A work tree of its own too: a three-way apply writes a missing file out, even when told to keep to the index.
+const own = path.join(temp, "tree");
+fs.mkdirSync(own);
+const gitDir = execFileSync("git", ["rev-parse", "--absolute-git-dir"], { encoding: "utf8" }).trim();
+const env = { ...process.env, GIT_INDEX_FILE: path.join(temp, "index"), GIT_DIR: gitDir, GIT_WORK_TREE: own };
 
 function run(args, input) {
-  const r = spawnSync("git", args, { cwd: root, env, input, maxBuffer: 1 << 30 });
+  const r = spawnSync("git", args, { cwd: own, env, input, maxBuffer: 1 << 30 });
   return { ok: r.status === 0, out: r.stdout.toString().trim(), raw: r.stdout, err: r.stderr.toString().trim() };
 }
 function git(...args) {
@@ -88,7 +92,6 @@ if (flag === "--is") {
 if (flag === "--at") {
   const at = path.resolve(from, value);
   const commit = git("commit-tree", tree, "-p", main, "-m", `A round's tree, to check: ${path.basename(file, ".json")}`);
-  delete env.GIT_INDEX_FILE;
-  git("worktree", "add", "--detach", at, commit);
+  execFileSync("git", ["worktree", "add", "--detach", at, commit], { cwd: root, stdio: "ignore" });
   console.log(`It stands in ${at}. When it is done with: git worktree remove --force ${at}`);
 }
