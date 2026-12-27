@@ -38,15 +38,15 @@ Each round is one push to `main`, at his typed "put it live" in the Overseer's c
 | **At a typed yes each** | "My saint is not here" (32, one column), why members leave (8, one table), the leaderboard (36, two tables) | Updates, Admin | New SQL: each wants its own yes |
 | **Later, 2.3** | The Reading Room (18) | Commentaries | Large. It is a version of its own |
 
-**The days, as the Overseer puts them to him (December 27, 13:30 UTC).** One push a day at most, each at his typed "put it live":
+**The days, as the Overseer puts them to him (December 27, 14:40 UTC, after his "can we make everything live?", 14:32 UTC).** One push a day at most, each at his typed "put it live":
 
-1. **December 28: round 2.** What he is told and asked with it: `round-2-tell.md`.
+1. **December 28: round 2,** or tonight if he says so. What he is told and asked with it: `round-2-tell.md`. Whatever of round 3 has its checker's yes by then goes up in the same push.
 2. **December 29: what 2.1 itself needs of the website** (`../december-29.md`, step 6), once the gate has said yes and before he sends 2.1 to the stores.
-3. **December 30: Theology on a computer and Walking with Job,** at their checker's yes.
+3. **December 30 at the latest: round 3** (`round-3.json`): Theology on a computer, Walking with Job, St. George's letter, the Bible's front page and Today's first screen, everything that is built and does not wait for his priest. They lie together plainly, tree `321999f0` over round 2 as `5a87742f`. Two fresh checkers read them since 14:45 UTC, each its half, on that one tree.
 4. **December 31: nothing.** The free week ends and 2.1 opens that night.
-5. **After January 1,** each on a day of its own: the front page (his priest's words, then 20 languages), Today's first screen, the Bible's front page (his yes, December 27, 14:05 UTC: `bible-front/`), Orthodox History (over the front page).
+5. **As soon as his priest has answered,** each on a day of its own: the front page (then 20 languages), then Orthodox History over it (its fresh checker starts when the answers are in, since they may change its lists).
 
-So the checkers of Today and of Orthodox History start once 2.1's build is cut: neither can go up before January 1, and until then the last fifth of his week is 2.1's.
+2.1's build comes before all of it: if he says that his week's limit stands at 90 percent or more, round 3 and its checkers rest, and only 2.1 and round 2 go on.
 
 **The bottom bar (note 65) is not here:** the website on a phone has none. It goes into the apps' next version.
 

@@ -1,5 +1,5 @@
 {
-  "what": "Today's first screen, look A, the hour (note 21; Edgar's pick, December 27, 2026, 07:24 UTC), a round of its own over round 2 as it stands. Built and walked by its builder; it waits for a fresh checker. It goes live only at Edgar's typed \"put it live\".",
+  "what": "Today's first screen, look A, the hour (note 21; Edgar's pick, December 27, 2026, 07:24 UTC), over round 2 as it stands, and part of round 3 (../round-3.json). Built and walked by its builder; it waits for a fresh checker. It goes live only at Edgar's typed \"put it live\".",
   "over": "docs/plans/v2.1/desktop/round-2.json",
   "of": [
     "docs/plans/v2.1/desktop/today/today.patch"
