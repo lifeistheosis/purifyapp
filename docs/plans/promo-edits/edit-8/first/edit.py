@@ -3,7 +3,7 @@
 His words, 2026-12-27: "make a purify Eastern Orthodox edit with this style and audio", then "keep it like very similar
 style. Call of Duty Ghost inspiration on the style. That dark with nice clean transitions." The reference is
 an edit of a war game: 28.65 s, 1080 square, 20 frames a second. Every cut below stands on the reference's own frame
-numbers, measured from it (reference.json, RECORD.md).
+numbers, measured from it (../reference.json, ../RECORD.md).
 
 What is the reference's: one picture out of the dark for eight seconds under a few small words; the drop; a cut on
 nearly every hit; a cold near black and white; frames turned to lines, dots or a pale negative for an instant; panels;
@@ -14,8 +14,8 @@ clean cut, a white frame, a dissolve through light, or a burn. Frames that break
 to death: the skull, the guards, the stone, the locks, the deep. Christ, His Mother, the angels and the saints are
 only lit and toned, and an icon is never given depth, since a depth move would redraw it.
 
-  python3 docs/plans/promo-edits/edit-8/edit.py still 60 out.png     # one frame, by the reference's number
-  python3 docs/plans/promo-edits/edit-8/edit.py sheet 6 320          # every shot, small, on one sheet
+  python3 docs/plans/promo-edits/edit-8/first/edit.py still 60 out.png     # one frame, by the reference's number
+  python3 docs/plans/promo-edits/edit-8/first/edit.py sheet 6 320          # every shot, small, on one sheet
 """
 import math
 import os
@@ -26,7 +26,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
 WORK = os.path.join(ROOT, ".promo", "edit-8")
 ART, OUT = os.path.join(WORK, "art"), os.path.join(WORK, "out")
 W = H = 1080

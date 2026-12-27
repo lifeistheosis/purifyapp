@@ -1,21 +1,24 @@
 # Promo edit 8, "Facing East": the record
 
-Begun 2026-12-27 in the Posts section's chat for this one job (session_01VuYTwdj9cZW5SxevdV8Ubz), at the Overseer's word. **Nothing is rendered.** The study and the board of stills are done, and the board is with him (the Overseer put it there by 02:06 UTC). It waits for his answer.
+Begun 2026-12-27 in the Posts section's chat for this one job (session_01VuYTwdj9cZW5SxevdV8Ubz), at the Overseer's word. **Nothing is rendered.** Every cut has been made a second time, one to one with the reference, and theirs and ours went to him side by side in this chat at 04:33 UTC. The film waits for his yes, typed there.
 
 ## His words
 
-Typed in the Overseer's chat, and passed on from there. None was typed in this chat.
+Typed in the Overseer's chat, and passed on from there:
 
 - 2026-12-27, 00:41 UTC: "make a purify Eastern Orthodox edit with this style and audio", with a link to the reference.
 - About 00:55 UTC, asked whether it should open on how an Orthodox Christian is laid to rest, with the Resurrection as the drop: "yes to both and keep going For the edit, just keep it like very similar style. Call of Duty Ghost inspiration on the style. That dark with nice clean transitions. Similar to that." ("Both" is that opening and a question of the shop's.)
-
 - About 01:15 UTC: "send me the edit stills when they're ready".
 
-So the opening is settled, the look is the reference's (dark, cold, near black and white), and the joins are clean.
+Typed in this chat, on the first board of stills:
+
+- About 02:20 UTC, and again word for word at 04:28: "yes the script is good but the design must be 1:1 but orthodox".
+
+So the four lines stand. The design is the reference's own, one to one: the same shots at the same seconds, as near, as dark and as cold, with the same breaks and the same lettering, and Orthodox pictures in the place of theirs. He said nothing against the youth in the fire at 24.90 s, so that is the picture there.
 
 ## The reference, measured
 
-An edit of a war game, by another maker: 28.65 s, 1080 by 1080, 20 frames a second, 573 frames. Its sound is the maker's own upload. The repository is public, so the maker's name and the link are kept in this job's chat and written in no file here. Every frame was looked at, on sheets and at full size where it mattered. The times of the shots and the hits of the sound are in `reference.json`. The film and its frames stay out of git, but for the small ones that stand beside ours on the board, as the Overseer asked.
+An edit of a war game, by another maker: 28.65 s, 1080 by 1080, 20 frames a second, 573 frames. Its sound is the maker's own upload. The repository is public, so the maker's name and the link are kept in this job's chat and written in no file here. Every frame was looked at, on sheets and at full size where it mattered. The times of the shots and the hits of the sound are in `reference.json`. The film and its frames stay out of git: the sheets that show theirs beside ours went to his chat alone.
 
 `analyze.py` counts 16 cuts. **Read by eye there are about 45 shots after the drop**, and two seconds in which every single frame is treated another way.
 
@@ -73,7 +76,7 @@ The maker's name, small, at the centre, blown apart by white lines and smoke; on
 
 **Two ways, and one render serves both**, so he can choose after he has seen it. One film is made, and its picture is joined to each sound:
 
-- **His own voice** reading our four lines, recorded on his phone. The Overseer offers him this first: the first eight seconds are very quiet without a voice, and the reference lives by its own. `board/voice.jpg` is the card he reads from. The reference's voice speaks from 0.1 to 1.6, 2.4 to 4.3, 4.9 to 6.9 and 7.5 to 8.7 s, by its loudness. Ours has a little more room, because each line may last as long as its words stand on the screen. His recording is cut line by line and set on those times. The third line is the quickest: ten words in 2.4 s. If he reads it slower, the words of the opening are moved to his voice (`LINES` and `HEAVIES` in `edit.py`), and only the first ten seconds are drawn again.
+- **His own voice** reading our four lines, recorded on his phone. The Overseer offers him this first: the first eight seconds are very quiet without a voice, and the reference lives by its own. `first/board/voice.jpg` is the card he reads from. The reference's voice speaks from 0.1 to 1.6, 2.4 to 4.3, 4.9 to 6.9 and 7.5 to 8.7 s, by its loudness. Ours has a little more room, because each line may last as long as its words stand on the screen. His recording is cut line by line and set on those times. The third line is the quickest: ten words in 2.4 s. If he reads it slower, the words of the opening are moved to his voice (`LINES` and `HEAVIES` in `words.py`), and only the first ten seconds are drawn again.
 - **The music alone**, with our words on the screen.
 
 Not advised: the sound as it is. A machine's voice is not offered.
@@ -93,9 +96,16 @@ Our own words, in the reference's rhythm. **A priest reads them before he posts.
 
 Also found, and kept for the edit: the dead man's band on his brow, "as a warrior of Christ" (Sokolof), "like a warrior who has won a victory" (Hapgood); St. Basil, *On the Holy Spirit* 27.66, in the app, that in facing east "we are seeking our own old country, Paradise"; St. Gregory the Theologian, *Second Oration on Easter*, in the app: "The gates of hell are opened, and death is destroyed".
 
-## The board
+## The stills, one to one
 
-`board/0.jpg` is the whole edit in one look, 72 stills. `board/1.jpg` to `8.jpg` show 67 stills large, in order, each with its second, what it is, and the reference's frame at the same moment. They are drawn by `edit.py` itself, so what he sees is the real look, and laid out by `board.py`.
+`board/1.jpg` to `6.jpg` are our 63 cuts, in order. `python3 -I board.py pairs <folder>` lays each beside the reference's frame at the same second, four to a sheet, for his chat alone. Which picture stands where, and why, is in `board.py` (`PARTS`); where each comes from, with its second, is in `art.json`. `edit.py` puts the film together and says which file holds what.
+
+**The way it was made**
+
+- **From films, not paintings.** The reference is cut from moving, photographed scenes. Our first board was cut from icons and paintings, and that alone kept it from being one to one. So nearly every shot now comes from four films of the Orthodox world: *The Island* (Lungin, 2006), *Andrei Rublev* (Tarkovsky, 1966), *Alexander Nevsky* and *Ivan the Terrible* (Eisenstein, 1938 and 1944). They move, and their depth is real.
+- **Each shot has its own counterpart**, chosen by what theirs shows: how near, from where, where the figure stands, where the dark is. A man behind a door for a man behind a door, a bell where the helicopter hangs, the Cross on a monk's hood where they wear a patch.
+- **The light is measured.** `grades.json` holds 25 steps of the light and 11 of the colour of every reference frame, and ours is laid on them. Measured at seven levels in each part of the film, from the darkest to the lightest, the two differ by 10 steps of 255 at most, and in the drop by 2.
+- **The words are theirs in place, size and motion**, in DM Sans: small ones far apart on one line, one heavy word that goes from solid to outline and back, then all of it flung to pieces.
 
 **Our words, each at the frame where the reference's word arrives:**
 
@@ -106,33 +116,48 @@ Also found, and kept for the edit: the dead man's band on his brow, "as a warrio
 | 5.00 to 7.40 | so when the dead are raised / he rises facing / **CHRIST** |
 | 7.65 to 10.30 | the cross in his hands (over the drop, as theirs is) |
 
-**Still 54, two ways** (`board/54.jpg`, 24.90 to 25.05 s). The Overseer asked for another warm picture there, from our own tradition: the Grünewald is a Western Resurrection, its face is pale and its colour loud. The second one is a youth in the furnace, Dečani, in gold and embers. The reference has a fireball at that moment. "The fire touched them not at all" (Daniel 3:50, in the app), and the canon of Pascha, in the app too, ties them to this film's own subject: "He who saved the three children in the furnace becomes man and suffers as a mortal, that through suffering He may clothe mortality with incorruption." **Advised: the youth.** `edit.choose(edit.FURNACE)` puts him in. The one he does not take goes to the Vault. Elijah in the chariot of fire was looked for too: the one found is small and pale, and by its file's name it belongs to the Intesa collection in Vicenza, Italy, so the heritage rule leaves it out.
+**What carries the meaning**
+
+- **The skull is Adam's**, a photograph of a real one in white paint, with the Cross on its brow. The Cross there is our own thought: it says under whose sign he waits. On Mount Athos the name and the year are written on a monk's skull (orthochristian.com/104973.html), but no source was found for a cross painted beside them, so nobody should say so. The reference opens and ends on a mask like a skull. In our icons the skull under the Cross is Adam's. St. John Chrysostom, *On John*, homily 85, in the app: "Some say that Adam died there, and there lieth; and that Jesus in this place where death had reigned, there also set up the trophy." St. Jerome doubts it (on Matthew 27:33, in the app), so nothing in the film says it: it is told to Edgar and to the priest. The verse that holds the whole film: "For as in Adam all die, even so in Christ shall all be made alive" (1 Corinthians 15:22).
+- **8.40 s, the number on the film's leader:** 01 15 52, "the trumpet shall sound, and the dead shall be raised" (1 Corinthians 15:52). **9.05 s:** the angel with the trumpet, Dečani.
+- **11.60 s, two falling stars:** "the stars shall fall from heaven" (Matthew 24:29). **15.80 s, lightning in the east:** "For as the lightning cometh out of the east" (Matthew 24:27).
+- **13.50 s:** PRAY where their tape says PLAY. **13.65 s:** the body laid in its coffin.
+- **18.25 s, the figures 05 02 20 27:** Pascha, May 2, 2027.
+- **18.55 s:** the face held in the dark is Christ of Sinai, where theirs is their masked man.
+- **24.90 s:** the youth in the fire (Daniel 3), Dečani. The canon of Pascha ties him to this film's subject: "He who saved the three children in the furnace becomes man and suffers as a mortal, that through suffering He may clothe mortality with incorruption." **25.05 s, the door breaks:** "For he hath broken the gates of brass" (Psalm 107:16).
+- **The end:** PURIFY where their name stands, a prayer rope for their chain, one white breath, the skull as smoke, and the red that takes it from the right. Ours is the Blood that falls on Adam's skull in the icons of the Crucifixion.
+
+**Where ours is not theirs, because a rule of his stands over it**
+
+| Second | Theirs | Ours |
+|---|---|---|
+| 20.20 and 22.15 to 22.20 | the picture smears sideways, three frames in all | it burns through smoke |
+| 8.20, 8.50, 9.15, 9.90, 18.20 | bursts outward from the centre | the same bursts, held short, so that they are never beams of light |
+
+Everything else is theirs, shot for shot. What breaks a picture up falls on bone, print, smoke and dark figures: the angel, Christ and the youth are only lit, toned and softened, since nothing in an icon is redrawn.
+
+**Faces.** No living person's face is to be seen. In *The Island* only Pyotr Mamonov (Father Anatoly, died 2021) is shown clearly. The monk who carries the Cross is one flat dark tone, and every other figure of that film is from behind, far off or black. In *Rublev* the boy who casts the bell, whose actor lives, is nowhere to be seen: the last pictures of the fire hold a little of his hair, and only the fire's own light is taken from them.
 
 **CHRIST across the skull** (6.6 s) stays, but it never travels alone: no cover, no first frame and no single still may show it. The film's own first frame is the dark, before any word. For the cover, advised: 19.00 s, His face in the dark, which has no word on it.
 
-**How it is built, and why**
+## What it rests on, and the risk
 
-- **The skull is Adam's.** The reference opens and ends on a mask like a skull. In our icons the skull under the Cross is Adam's. St. John Chrysostom, *On John*, homily 85, in the app: "Some say that Adam died there, and there lieth; and that Jesus in this place where death had reigned, there also set up the trophy." St. Jerome doubts it (on Matthew 27:33, in the app), so nothing in the film says it: it is told to Edgar and to the priest. The verse that holds the whole film: "For as in Adam all die, even so in Christ shall all be made alive" (1 Corinthians 15:22).
-- **The drop** (8.15 to 10.35 s) is the guards at the tomb, treated frame by frame as theirs is: asleep, fallen, blinded, the stone sealed. The word "cross" has its cross on the screen at 9.45 s.
-- **The third day to the empty tomb** (10.4 to 18.4 s): the martyr's cross, the linen, the dry bones, the deep and its dead, the White Angel, the trumpet, the disciples running and believing.
-- **The face held in the dark** (18.45 to 19.2 s) is Christ of Sinai, where theirs is their masked man.
-- **Hell emptied, the graves, and the raising of Adam and Eve** (19.25 to 26.1 s).
-- **The end** (26.15 to 28.65 s): the name in smoke, the skull as smoke, white and blue; the red, which is the Blood that falls on Adam's skull in the icons of the Crucifixion; then it burns through from His face, and the last picture is the Resurrection in its full colour, the name under it. The name never stands on the skull.
-- **What breaks a picture up falls only on what belongs to death**: the skull, the guards, the stone, the deep. Christ, His Mother, the angels and the saints are only framed, lit and toned, and `edit.py` refuses anything else (`MUST_STAY_WHOLE`). An icon, a fresco or a mosaic is never given depth (`FLAT`); the paintings, sculptures and photographs are.
-- **Joins:** clean cuts, white frames, three dissolves through light (11.75, 19.65, 21.55 s), one burn (27.6 s). No ghost of a frame, no sideways smear, nothing that lands and settles. The one burst at the drop is held to the bone, so that it is never beams of light.
-
-**The pictures:** `art.json`, each with its page, its rights and its second. 27 of the 57 are frescoes from the BLAGO Fund's photographs, CC BY 4.0; the 57th is the youth, who waits for his choice. **Advised:** one short line as the first comment under the post, "Frescoes: BLAGO Fund", which is all that licence asks and costs the caption nothing. The eight not used are listed there too, for the Vault.
+The films belong to their makers (Mosfilm; *The Island* to its own studio), two photographs are all rights reserved, and the music is the reference's. An edit is an unpaid post, so his rule allows all of it, and the price is that the post can be muted or taken down. **It must never be a paid advert as it stands.** Two pictures are the BLAGO Fund's, CC BY 4.0. **Advised:** "Frescoes: BLAGO Fund" as the first comment under the post, which is all that licence asks.
 
 ## What a priest reads before he posts
 
-1. The four lines above, with the table of their sources and the note on the cross in a layman's hands.
-2. The name CHRIST standing across the skull at 6.6 s, and His face coming through it at 27.6 s.
-3. The red as the Blood on Adam's skull. Its witness, looked at: the Crucifixion in mosaic at Hosios Loukas, eleventh century, where two streams run from His feet onto the skull (wikiart.org/en/byzantine-mosaics/crucifixion-1025). That mosaic is held in Greece, so it was looked at for this alone and is not in the edit. The great Crucifixion at Dečani does not show it.
+1. The four lines, with the table of their sources and the note on the cross in a layman's hands.
+2. The name CHRIST standing across the skull at 6.6 s.
+3. **The last picture:** Adam's skull in red, with the Cross and the small name PURIFY. The red is the Blood on Adam's skull. Its witness, looked at: the Crucifixion in mosaic at Hosios Loukas, eleventh century, where two streams run from His feet onto the skull (wikiart.org/en/byzantine-mosaics/crucifixion-1025). That mosaic is held in Greece, so it was looked at for this alone and is not in the edit. The great Crucifixion at Dečani does not show it. **The risk:** whoever does not know the icon sees only a red skull, and on Mount Athos a dark skull is held a bad sign (the same page as above). Ours is white until the red takes it. The other ending is ready: Christ risen, from Dečani, in `first/edit.py`.
 
-## Next, after his yes to the board
+## The first design, kept
 
-1. His answer on still 54. His recording, if he makes one: it is best had before the render, and can come after.
-2. One render, with its sound, once with his voice and once without: 1080 square, 60 frames a second (`frame()` takes the reference's frame numbers, whole or in between, so its 20 a second becomes 60 by thirds), each treated frame held for three. The music is the reference's with the voice taken off (Demucs, its model `htdemucs_ft`: the sound, less the vocals it finds; held under full scale). If there is no voice, a real recording of a slow funeral toll may be tried under the opening, where the bed is very quiet.
+`first/` holds the first board whole, of December 27, 2026: 72 stills cut from icons, frescoes and paintings, in the reference's spirit only. **Why it was left:** he asked for one to one. **Why it is kept:** its pictures of the third day, from the martyr's cross to the raising of Adam, are an edit of their own, for Pascha. `fetch.py first` brings its pictures back. It is named for the Vault on the board.
+
+## Next, after his yes
+
+1. His own voice for the four lines, if he wants it: best before the render, and it can come after.
+2. One render, with its sound, once with his voice and once without: 1080 square, 60 frames a second (the reference's 20 by thirds, a treated frame held for three). The music is the reference's with the voice taken off (Demucs, its model `htdemucs_ft`), held under full scale. If there is no voice, a real recording of a slow funeral toll may be tried under the opening, where the bed is very quiet.
 3. Every frame looked at before he sees it.
 
-**Not checked yet:** how any of it moves, and the sound. The stills are single frames.
+**Checked:** each of the 572 stills on small sheets, the 63 cuts beside theirs, the changed ones at full size; the light against theirs; the tests on bounce, on the heritage pictures and on the promo looks. **Not checked yet:** how any of it moves, and the sound. The stills are single frames.

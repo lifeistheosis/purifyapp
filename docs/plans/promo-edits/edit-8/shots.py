@@ -1,7 +1,7 @@
 """Promo edit 8, "Facing East": which picture stands in the place of each of the reference's shots.
 
 One shot, one entry: the same kind of picture as theirs at the same second (how near, from where, how large the figure
-stands, where the dark is), an Orthodox one. The films are named in fetch.py, the still pictures in art.json.
+stands, where the dark is), an Orthodox one. The films and the still pictures are named in art.json.
 Where a figure of a film stands further from the next thing than theirs does, it is brought nearer, whole and as it is.
 """
 import math

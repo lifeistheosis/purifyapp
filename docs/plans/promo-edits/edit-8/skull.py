@@ -1,9 +1,9 @@
 """Promo edit 8, "Facing East": Adam's skull, in white paint on black cloth, with the Cross left dark on its brow.
 
 It stands where the reference has its own painted mask, as large, as bright and in the same places, and nothing of that
-mask is in it: the bone is a photograph of a real skull (art.json, "skullphoto"), and the Cross on the brow is how the
-monks of Mount Athos mark the skulls of their dead. At the end it is smoke, and the red that takes it is the Blood of
-Christ on Adam's skull, as the icons of the Crucifixion have it.
+mask is in it: the bone is a photograph of a real skull (art.json, "skullphoto"), and the Cross on the brow is our own
+thought, the sign he waits under. At the end it is smoke, and the red that takes it is the Blood of Christ on Adam's
+skull, as the icons of the Crucifixion have it.
 """
 import cv2
 import numpy as np

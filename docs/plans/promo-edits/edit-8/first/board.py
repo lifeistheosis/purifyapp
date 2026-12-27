@@ -1,9 +1,9 @@
 """Promo edit 8, "Facing East": the board of stills, to read on a phone.
 
-  python3 docs/plans/promo-edits/edit-8/board.py stills 0 3     # draw the stills it needs, one third of them
-  python3 docs/plans/promo-edits/edit-8/board.py lay            # lay them out: edit-8/board/0.jpg to 8.jpg
-  python3 docs/plans/promo-edits/edit-8/board.py choice         # board/54.jpg: the two pictures he chooses between
-  python3 docs/plans/promo-edits/edit-8/board.py voice          # board/voice.jpg: our four lines, for him to read aloud
+  python3 docs/plans/promo-edits/edit-8/first/board.py stills 0 3     # draw the stills it needs, one third of them
+  python3 docs/plans/promo-edits/edit-8/first/board.py lay            # lay them out: edit-8/first/board/0.jpg to 8.jpg
+  python3 docs/plans/promo-edits/edit-8/first/board.py choice         # board/54.jpg: the two pictures he chooses between
+  python3 docs/plans/promo-edits/edit-8/first/board.py voice          # board/voice.jpg: our four lines, for him to read aloud
 
 Every cut in its order: a real frame of edit.py, its number and its second, what it is, the frames that break it up in a
 row under it, and beside it, small, the reference's own frame at the same moment. Dark ground, DM Sans, 1080 wide, as
@@ -16,9 +16,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", ".."))
 WORK = os.path.join(ROOT, ".promo", "edit-8")
-STILLS, REF, OUT = os.path.join(WORK, "out", "stills"), os.path.join(WORK, "ref", "f"), os.path.join(HERE, "board")
+STILLS, REF, OUT = os.path.join(WORK, "out", "first"), os.path.join(WORK, "ref", "f"), os.path.join(HERE, "board")
 GROUND, CARD, INK = (16, 16, 19), (29, 29, 32), (255, 255, 255)   # the kit's --k-ground, --k-card, --k-ink-base
 INK2, INK3 = (196, 196, 197), (148, 148, 150)                      # the ink at 75% and 55% on the ground
 WIDE, PAD, GAP = 1080, 40, 24
