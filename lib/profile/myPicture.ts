@@ -6,6 +6,7 @@ import { avatarSrc } from "@/lib/community/avatarSrc";
 import { readerName, shownName } from "@/lib/profile/readerName";
 import { signInPicture } from "@/lib/profile/signInPicture";
 import { createClient } from "@/lib/supabase/client";
+import { readLocalSessionUser } from "@/lib/supabase/localSession";
 
 /**
  * The signed-in reader as the app's chrome draws them: the top-right avatar
@@ -126,7 +127,9 @@ function start() {
   const cached = readCache();
   if (cached) {
     uid = cached.uid;
-    current = { state: "in", name: cached.name, picture: cached.picture };
+    // An older version may have kept a name its reader never chose: their own session says.
+    const user = readLocalSessionUser();
+    current = { state: "in", name: user?.id === cached.uid ? ownName(user) : cached.name, picture: cached.picture };
   }
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
     current = OUT;
