@@ -1,0 +1,2116 @@
+diff --git a/app/globals.css b/app/globals.css
+index ccfc16739..37892a0a4 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -8991,7 +8991,7 @@ body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
+ :where([data-motion="reduce"]) .paywall-choice {
+  transition: none;
+ }
+-/* The paywall's headline over the scribe (1.8, R2): a soft white light on the
++/* The paywall's headline over its picture (1.8, R2): a soft white light on the
+    words and a shade under them, so they hold over the picture. On Light the
+    upgrade sheet follows the page, paper with ink words, where a shade is a
+    smudge: none there. The apps' screen is a dark island and keeps both. */
+diff --git a/components/billing/KeptPaywall.tsx b/components/billing/KeptPaywall.tsx
+index f75683ebf..326ad507f 100644
+--- a/components/billing/KeptPaywall.tsx
++++ b/components/billing/KeptPaywall.tsx
+@@ -12,7 +12,9 @@
+ // screen at /pricing (components/billing/PlusPaywall.tsx) and the website's
+ // /pricing (components/billing/WebPaywall.tsx).
+ //
+-//   KeptHero         the scribe of St Prochorus's icon, and why Plus exists:
++//   KeptHero         our own picture of the library (public/art/plus.webp;
++//                    the scribe of St Prochorus's icon stood here until
++//                    2.1), and why Plus exists:
+ //                    "Purify is kept by those it helps", with the app's own
+ //                    line under it (plus.footer).
+ //   PlusFeatureRows  every Plus feature, each with a small working picture,
+@@ -37,7 +39,6 @@
+ // reader came for, it is white with a soft white glow.
+ 
+ import { ART } from "@/lib/art/art";
+-import { useArt } from "@/lib/art/useArt";
+ import Link from "next/link";
+ import { useId, type CSSProperties, type ReactNode } from "react";
+ 
+@@ -55,27 +56,26 @@ import { plusRowsLedBy, rowLeads, rowsHere } from "@/lib/premium/plusRows";
+ import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
+ import { LegalLink } from "@/components/legal/LegalLink";
+ 
+-/* ── The scribe, and why ─────────────────────────────────────────────────── */
++/* ── The library, and why ────────────────────────────────────────────────── */
+ 
+ /**
+- * The scribe in black and white, falling into the page. Carried in the apps
+- * (public/premium), so it is there the moment the screen is.
++ * The library at night and one reader walking in it, falling into the page
++ * (2.1, at his yes of 2026-12-27). Carried in the apps (public/art), so it is
++ * there the moment the screen is. `crop` says where the picture stands in its
++ * box, so that the walker is clear of the words.
+  */
+-export function ScribePicture({ className, focus = "50% 27%" }: { className?: string; focus?: string }) {
+-  // Silver Night's picture of the whole library where it is on (2.0, lib/art/art.ts).
+-  const artOn = useArt();
++export function LibraryPicture({ className, crop = "inset-0 h-full object-bottom", children }: { className?: string; crop?: string; children?: ReactNode }) {
+   return (
+     <div aria-hidden className={cn("relative overflow-hidden", className)}>
+       {/* eslint-disable-next-line @next/next/no-img-element -- carried in the apps, served as it is. */}
+       <img
+-        src={artOn ? ART.plus.webp : "/premium/scribe.v1.webp"}
++        src={ART.plus.webp}
+         alt=""
+-        width={600}
+-        height={750}
++        width={ART.plus.width}
++        height={ART.plus.height}
+         decoding="async"
+         fetchPriority="high"
+-        className="paywall-glow-in absolute inset-0 h-full w-full object-cover"
+-        style={{ objectPosition: focus }}
++        className={cn("paywall-glow-in absolute w-full object-cover", crop)}
+       />
+       <div
+         className="absolute inset-0"
+@@ -88,12 +88,29 @@ export function ScribePicture({ className, focus = "50% 27%" }: { className?: st
+         className="absolute inset-0 hidden sm:block"
+         style={{ background: "linear-gradient(to right, var(--color-night), transparent 16%, transparent 84%, var(--color-night))" }}
+       />
++      {children}
+     </div>
+   );
+ }
+ 
+ /**
+- * "Purify is kept by those it helps", over the scribe. In the sheet it runs
++ * The sheet's strip is low and its words stand on the lower half, so on a phone
++ * the picture is drawn larger than the strip, from its foot: the walker above
++ * the words in every language, and beside the aisle's middle, away from where a
++ * line begins (from the other side in Arabic and Urdu). On a computer the
++ * strip is tall enough for the whole aisle.
++ */
++const SHEET_CROP = "inset-x-0 -top-[40%] h-[140%] object-[8%_50%] rtl:object-[92%_50%] lg:inset-0 lg:h-full lg:object-[50%_60%] lg:rtl:object-[50%_60%]";
++
++/**
++ * On the light palettes the sheet is paper and its words are ink, which the dark
++ * library under them would hide: there the page rises over the picture's foot
++ * before the words begin.
++ */
++const PAPER_RISES = "linear-gradient(to top, var(--color-night) 24px, color-mix(in srgb, var(--color-night) 68%, transparent) 92px, transparent 160px)";
++
++/**
++ * "Purify is kept by those it helps", over the library. In the sheet it runs
+  * from edge to edge of the sheet; on the apps' screen it is held to a phone's
+  * width. `eyebrow` names the plan above it where nothing else on the screen
+  * does (the apps' screen; the sheet's own title bar says Purify Plus).
+@@ -114,12 +131,14 @@ export function KeptHero({
+   const sheet = place === "sheet";
+   return (
+     <div className={cn("relative", sheet ? "-mx-5" : "mx-auto w-full max-w-[600px]", className)}>
+-      {/* On a computer, where the sheet's paywall is wide (2.0), the scribe fills what the plans
++      {/* On a computer, where the sheet's paywall is wide (2.0), the picture fills what the plans
+           leave of the column, so the plans stand whole at any height of screen. */}
+-      <ScribePicture className={sheet ? "h-[196px] lg:h-auto lg:min-h-[120px] lg:flex-1" : "h-[min(36svh,288px)]"} />
++      <LibraryPicture className={sheet ? "h-[196px] lg:h-auto lg:min-h-[120px] lg:flex-1" : "h-[min(36svh,288px)]"} crop={sheet ? SHEET_CROP : undefined}>
++        {sheet ? <div className="absolute inset-0 hidden [html[data-reading-mode=parchment]_&]:block" style={{ background: PAPER_RISES }} /> : null}
++      </LibraryPicture>
+       <div className={cn("relative -mt-[88px] px-5", !sheet && "mx-auto max-w-[520px] sm:px-6")}>
+         {eyebrow ? (
+-          // Over the scribe's foot: at 70 percent of the ink "Purify Plus" read 4.47:1 on
++          // Over the picture's foot: at 70 percent of the ink "Purify Plus" read 4.47:1 on
+           // Candlelight there (the gate's final run, 2026-11-12); at 75 it is 4.85:1 at its least
+           // on the five palettes and the seventeen looks.
+           <p className="paywall-in font-sans text-caption font-semibold text-paper/75 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]" style={{ animationDelay: "80ms" }}>
+@@ -133,7 +152,7 @@ export function KeptHero({
+           {t("plus.kept.title")}
+         </Heading>
+         {/* Where the title takes one line (Arabic), this line rises onto the
+-            scribe's grey foot: on paper it read 3.77 to 4.04:1 there, on
++            picture's foot (the scribe's, then): on paper it read 3.77 to 4.04:1 there, on
+             Light and the light looks, at 390, 800 and 1032. On paper it is
+             inked at 80 (75 still read 4.20); the dark palettes passed and
+             keep 70. */}
+diff --git a/components/billing/PlusParts.tsx b/components/billing/PlusParts.tsx
+index e882d95e2..0ccff8266 100644
+--- a/components/billing/PlusParts.tsx
++++ b/components/billing/PlusParts.tsx
+@@ -6,7 +6,7 @@
+ // The direction: "show each part of Plus as it looks: a reading mode worn, a
+ // journal cover, the Greek beside a verse".
+ //
+-// So under the scribe each part stands as a specimen of itself, made from the
++// So under the library each part stands as a specimen of itself, made from the
+ // app's own component or picture for it, with its name and its one line under
+ // it in the rows' own keys (lib/premium/plusRows.ts), one under another with
+ // a hairline between and no box around any:
+diff --git a/components/billing/PlusPaywall.tsx b/components/billing/PlusPaywall.tsx
+index a76eb6e54..e477c8277 100644
+--- a/components/billing/PlusPaywall.tsx
++++ b/components/billing/PlusPaywall.tsx
+@@ -21,7 +21,7 @@
+ //
+ // DRAWN (1.8) as the owner locked the Plus paywall on 2026-10-27, round 10
+ // refined as R2 (boards/purify-master/variants/10b-paywall.png): "Purify is
+-// kept by those it helps" over the young scribe of St Prochorus's icon, then
++// kept by those it helps" over our own picture of the library, then
+ // the features in depth as you scroll, each with a small working picture,
+ // then the plans and the button held at the bottom the whole time, the billed
+ // price the big number and what it comes to a month the small one
+@@ -310,7 +310,7 @@ export function PlusPaywall() {
+ }
+ 
+ /**
+- * The screen with Plus and Pro side by side: the scribe and why, the switch,
++ * The screen with Plus and Pro side by side: the library and why, the switch,
+  * the tier's features in depth (with the supporters' promise under Plus on
+  * the website, where /pricing has always carried it), and what readers say.
+  * `children` stands at the bottom: the plans, or a word where nothing is
+@@ -383,7 +383,7 @@ export function TierScreen({
+  * of 2026-11-30 on /pricing at 1680px: "the bottom takes up a lot of space and
+  * you cant really see what's going on in the middle of the screen. ensure pc
+  * has a optimized design for this one specifically"). From lg up the screen is
+- * two columns: the scribe, the switch, the features and what readers say on
++ * two columns: the library, the switch, the features and what readers say on
+  * one side, and the screen's last part (the plans, or a word where nothing is
+  * sold) on the other, a card held under the bar while the features scroll, so
+  * nothing stands over them. Below lg, and in the apps, both wrappers are
+diff --git a/components/billing/UpgradeModal.tsx b/components/billing/UpgradeModal.tsx
+index 423802339..30131dc82 100644
+--- a/components/billing/UpgradeModal.tsx
++++ b/components/billing/UpgradeModal.tsx
+@@ -12,7 +12,7 @@ import {
+   useState,
+ } from "react";
+ 
+-import { DockNote, KeptHero, PlansDock, PlusFeatureRows, PlusReviews, ScribePicture } from "@/components/billing/KeptPaywall";
++import { DockNote, KeptHero, PlansDock, PlusFeatureRows, PlusReviews, LibraryPicture } from "@/components/billing/KeptPaywall";
+ import { PlusParts } from "@/components/billing/PlusParts";
+ import { PlusTryHead, PlusTryPage, TRY_PREVIEW_IDS, bringRowBack, useTryRows } from "@/components/billing/PlusTry";
+ import { PREMIUM_CTA } from "@/components/premium/PremiumUI";
+@@ -87,7 +87,7 @@ import {
+  *
+  * DRAWN (1.8) as the owner locked the paywall on 2026-10-27, round 10 R2
+  * (components/billing/KeptPaywall.tsx): "Purify is kept by those it helps"
+- * over the scribe, then every Plus feature in depth, the one the lock was
++ * over the library, then every Plus feature in depth, the one the lock was
+  * for first and lit in the words this sheet always had for it (its
+  * headline, its body, what stays free), then the plans held at the bottom:
+  * Yearly and Monthly, the billed price large and the month it comes to
+@@ -446,7 +446,7 @@ const UNLOCKED: { key: string; href: string }[] = [
+ 
+ /**
+  * The sheet itself, as the owner locked the paywall (1.8, round 10 R2):
+- * "Purify is kept by those it helps" over the scribe of St Prochorus's icon,
++ * "Purify is kept by those it helps" over our own picture of the library,
+  * then every Plus feature in depth with the one this lock was for first and
+  * lit, then what readers say in the stores, then the plans and the action
+  * held at the bottom of the sheet while the rest scrolls under them
+@@ -535,8 +535,8 @@ function UpgradeSheet({
+     >
+       {done ? (
+         <>
+-          {/* The scribe at his first words, as the sheet has always opened. */}
+-          <ScribePicture className="-mx-5 h-[148px]" focus="50% 97%" />
++          {/* The library as a short strip, the walker in the middle of it. */}
++          <LibraryPicture className="-mx-5 h-[148px]" crop="inset-0 h-full object-[50%_72%]" />
+           <h2 className="mt-1 text-title-sm font-semibold leading-tight text-paper md:text-title">
+             {t("plus.active.title")}
+           </h2>
+@@ -568,7 +568,7 @@ function UpgradeSheet({
+         </>
+       ) : (
+         <>
+-          {/* Kept by those it helps: the scribe, the headline and the app's
++          {/* Kept by those it helps: the library, the headline and the app's
+               own line, plus.footer, which used to close the sheet. On a
+               computer it holds the left above the plans, a feature tried
+               too; on a phone it gives way to the feature tried. */}
+diff --git a/components/billing/WebPaywall.tsx b/components/billing/WebPaywall.tsx
+index bab6ff4ae..8a88099f2 100644
+--- a/components/billing/WebPaywall.tsx
++++ b/components/billing/WebPaywall.tsx
+@@ -7,7 +7,7 @@
+ // he locked on 2026-10-27 (boards/purify-master/variants/10b-paywall.png).
+ //
+ // Now it is the same screen as the apps' (components/billing/PlusPaywall.tsx,
+-// whose pieces it draws): "Purify is kept by those it helps" over the scribe,
++// whose pieces it draws): "Purify is kept by those it helps" over the library,
+ // Plus and Pro, the features in depth, what readers say in the stores, and
+ // the plans held at the bottom. What differs is who bills: RevenueCat Web
+ // Billing, backed by Stripe (lib/billing/revenuecatWeb.ts), so every figure
+diff --git a/components/florilegium/FlorilegiumGate.tsx b/components/florilegium/FlorilegiumGate.tsx
+index 0e38ffb83..aa4e5c2e3 100644
+--- a/components/florilegium/FlorilegiumGate.tsx
++++ b/components/florilegium/FlorilegiumGate.tsx
+@@ -5,9 +5,8 @@ import { useEffect, useState, type ReactNode } from "react";
+ import { FlorilegiaHub } from "@/components/florilegium/FlorilegiaHub";
+ import { FlorilegiumDetail } from "@/components/florilegium/FlorilegiumDetail";
+ import { PlusGate } from "@/components/florilegium/PlusGate";
+-import { getClientEntitlements } from "@/lib/entitlements/client";
+ import { onEntitlementsChanged } from "@/lib/entitlements/refresh";
+-import { useExpectedPlusFeatures } from "@/lib/entitlements/usePlusFeatures";
++import { plusFeaturesNow, useExpectedPlusFeatures } from "@/lib/entitlements/usePlusFeatures";
+ import { useFlorilegia } from "@/lib/florilegium/florilegium";
+ import { useMounted } from "@/lib/useMounted";
+ 
+@@ -54,8 +53,9 @@ export function FlorilegiumGate({ detailId }: { detailId?: string }) {
+   useEffect(() => {
+     let alive = true;
+     const resolve = () =>
+-      getClientEntitlements().then((e) => {
+-        if (alive) setAnswer(e.plusFeatures);
++      // With no signal this is what the device last heard (usePlusFeatures.ts).
++      plusFeaturesNow().then((plus) => {
++        if (alive) setAnswer(plus);
+       });
+     void resolve();
+     // Re-ask after a purchase, so the hub the reader just paid for is not still
+diff --git a/components/florilegium/StarterPage.tsx b/components/florilegium/StarterPage.tsx
+index d8697ede2..17043917e 100644
+--- a/components/florilegium/StarterPage.tsx
++++ b/components/florilegium/StarterPage.tsx
+@@ -146,10 +146,10 @@ export function StarterPage({ id }: { id: string }) {
+               type="button"
+               onClick={() => keep(starter)}
+               data-starter-keep=""
+-              className="tap-press inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-pill border border-paper/20 bg-paper/[0.05] px-6 font-sans text-ui font-semibold text-paper transition-colors hover:bg-paper/10"
++              className="tap-press inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-pill border border-paper/20 bg-paper/[0.05] px-3 font-sans text-ui font-semibold text-paper transition-colors hover:bg-paper/10"
+             >
+               {t("study.florilegium.keepStarter")}
+-              <span className={PREMIUM_CHIP}>{t("study.purifyPlus")}</span>
++              <span className={cn(PREMIUM_CHIP, "shrink-0 whitespace-nowrap")}>{t("study.purifyPlus")}</span>
+             </button>
+           ) : (
+             <button type="button" onClick={() => keep(starter)} data-starter-keep="" className={FLOR_BUTTON}>
+diff --git a/components/gifts/CardGiftClient.tsx b/components/gifts/CardGiftClient.tsx
+index 515873584..8015025dc 100644
+--- a/components/gifts/CardGiftClient.tsx
++++ b/components/gifts/CardGiftClient.tsx
+@@ -143,7 +143,8 @@ export function CardGiftClient() {
+             <div id="gift-first" className="px-[18px] pb-4 pt-[18px]">
+               {card ? (
+                 <p className="gift-eyebrow text-paper/62">{t("cardGift.eyebrow", { name: card.fromName })}</p>
+-              ) : (
++              ) : missing || read ? null : (
++                // Only while the answer is awaited: a gift not found has no giver to wait for.
+                 <Skeleton className="h-3.5 w-32" />
+               )}
+               <h1 id="gift-title" className="gift-title mt-[7px] text-title leading-[1.15] tracking-[-0.015em] text-paper">
+diff --git a/components/gifts/OrderGiftClient.tsx b/components/gifts/OrderGiftClient.tsx
+index 745375612..86526afb4 100644
+--- a/components/gifts/OrderGiftClient.tsx
++++ b/components/gifts/OrderGiftClient.tsx
+@@ -55,7 +55,7 @@ import { Codex } from "@/components/ui/icons/Codex";
+ import { CrossRefs } from "@/components/ui/icons/CrossRefs";
+ import { Headphones } from "@/components/ui/icons/Headphones";
+ import { Hourglass } from "@/components/ui/icons/Hourglass";
+-import { Note } from "@/components/ui/icons/Note";
++import { Pen } from "@/components/ui/icons/Pen";
+ import { Rain } from "@/components/ui/icons/Rain";
+ import { Skeleton } from "@/components/ui/Skeleton";
+ import { Truck } from "@/components/ui/icons/Truck";
+@@ -86,7 +86,7 @@ export const FEATURES = [
+   { Icon: Codex, title: "orderGift.feat.wordstudy", desc: "orderGift.feat.wordstudyDesc", href: "/bible/genesis/1" },
+   { Icon: Rain, title: "orderGift.feat.ambience", desc: "orderGift.feat.ambienceDesc", href: "/bible/john/1" },
+   { Icon: Headphones, title: "orderGift.feat.offline", desc: "orderGift.feat.offlineDesc", href: "/bible/john/1" },
+-  { Icon: Note, title: "orderGift.feat.sync", desc: "orderGift.feat.syncDesc", href: "/saved" },
++  { Icon: Pen, title: "orderGift.feat.sync", desc: "orderGift.feat.syncDesc", href: "/saved" },
+ ] as const;
+ 
+ /** The card held up to the light while the claim is answered: never shorter,
+diff --git a/components/mobile/MobileHeader.tsx b/components/mobile/MobileHeader.tsx
+index eb9e74421..b60c467c9 100644
+--- a/components/mobile/MobileHeader.tsx
++++ b/components/mobile/MobileHeader.tsx
+@@ -36,7 +36,9 @@ import type { SectionId } from "@/lib/faq/sectionFaq";
+  * first in the row (components/streak/TopBarStreak.tsx), and the rope keeps
+  * the You tab. A name too long for the
+  * room still steps down in size until it fits (lib/ui/titleFit.ts) rather
+- * than being cut.
++ * than being cut. Where even its smallest would be cut beside the round "i"
++ * (Bible and Prayers), the flame steps aside: the streak stands on Today and
++ * on You, and the "i" nowhere else.
+  *
+  * The title is the screen's one h1, in the app's sans since 2.1 (the computer's
+  * bar and the phone's were redrawn together, docs/plans/v2.1/topbar-revamp/):
+@@ -90,6 +92,8 @@ export function MobileHeader({
+   // Typed by `as`: the one-bar test reads every <Capitalised token here as a
+   // drawn component, a type argument included.
+   const nameRef = useRef(null as HTMLHeadingElement | null);
++  const rowRef = useRef(null as HTMLDivElement | null);
++  const hasInfo = Boolean(info);
+ 
+   // The name is measured at the bar's own size, then drawn as large as the
+   // room left for it allows (lib/ui/titleFit.ts): again whenever that room
+@@ -99,13 +103,13 @@ export function MobileHeader({
+     const h1 = nameRef.current;
+     if (!h1) return;
+     let room = -1;
+-    const fit = () => {
++    const word = document.createRange();
++    word.selectNodeContents(h1);
++    const draw = () => {
+       h1.style.fontSize = "";
+       const full = parseFloat(getComputedStyle(h1).fontSize) || TITLE_MAX_PX;
+       // Worked out as it is drawn; the phone's larger letters multiply what is set (lib/ui/phoneLetters.ts).
+       const phone = phoneLetters(h1);
+-      const word = document.createRange();
+-      word.selectNodeContents(h1);
+       const wide = word.getBoundingClientRect().width;
+       const left = h1.getBoundingClientRect().width;
+       let size = fitTitle(h1.scrollWidth, h1.clientWidth, full);
+@@ -113,6 +117,14 @@ export function MobileHeader({
+       if ((wide * size) / full > left) size = fitTitle(wide, left, full);
+       if (size < full) h1.style.fontSize = `${size / phone}px`;
+     };
++    const fit = () => {
++      const row = hasInfo ? rowRef.current : null;
++      row?.removeAttribute("data-streak-aside");
++      draw();
++      if (!row || word.getBoundingClientRect().width <= h1.getBoundingClientRect().width + 0.05) return;
++      row.setAttribute("data-streak-aside", "");
++      draw();
++    };
+     fit();
+     const watch = new ResizeObserver(([entry]) => {
+       const width = entry.contentRect.width;
+@@ -127,7 +139,8 @@ export function MobileHeader({
+       watch.disconnect();
+       fonts?.removeEventListener?.("loadingdone", fit);
+     };
+-  }, [resolvedTitle]);
++    // The pill leaving (`holds`) gives its room back, and the flame its place.
++  }, [resolvedTitle, hasInfo, holds]);
+ 
+   return (
+     <header
+@@ -141,7 +154,10 @@ export function MobileHeader({
+           tablet. The end padding is short by the bell's own margin, so the
+           bell's line ends where the body's text does, its 44px touch box
+           reaching into the gutter. */}
+-      <div className="flex h-11 items-center gap-2 ps-5 pe-[9px] md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px]">
++      <div
++        ref={rowRef}
++        className="flex h-11 items-center gap-2 ps-5 pe-[9px] md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px] [&[data-streak-aside]_:is([data-bar-streak],[data-bar-streak-hold])]:hidden"
++      >
+         {/* `title-in` lifts the title a few px as the screen arrives. Transform
+             only: the opacity is already owned by `.route-fade` above it. */}
+         <h1 ref={nameRef} className={cn("title-in min-w-0 truncate text-lede leading-tight tracking-[-0.01em] text-paper", !info && "flex-1")}>
+diff --git a/components/mobile/SettingsGlyph.tsx b/components/mobile/SettingsGlyph.tsx
+index 8c20faf8d..75baa84ec 100644
+--- a/components/mobile/SettingsGlyph.tsx
++++ b/components/mobile/SettingsGlyph.tsx
+@@ -97,7 +97,7 @@ export function SettingsGlyph({ kind }: { kind: SettingsGlyphKind }) {
+         </svg>
+       );
+     // Purify Plus: the quill of components/ui/icons/Quill.tsx. Plus keeps what
+-    // a reader writes (the scribe St Prochorus leads its page); the row wore
++    // a reader writes; the row wore
+     // the four-point sparkle, which the owner named AI slop (CLAUDE.md, "No
+     // sparkle star").
+     case "quill":
+diff --git a/components/plans/PlanPath.tsx b/components/plans/PlanPath.tsx
+index 3d65f9063..9639c9ef5 100644
+--- a/components/plans/PlanPath.tsx
++++ b/components/plans/PlanPath.tsx
+@@ -33,6 +33,7 @@ import { cn } from "@/lib/cn";
+ import { dayLabel, type ReadingPlan } from "@/lib/plans/plans";
+ import type { PlanProgress } from "@/lib/plans/progress";
+ import { hrefOfReading } from "@/lib/plans/session";
++import { useOpenKept } from "@/lib/ui/openKept";
+ 
+ /** Days read shown before today, and days after it. */
+ const BEHIND = 2;
+@@ -57,7 +58,9 @@ export function PlanPath({
+   onToggle: (index: number, read: boolean, pressed: Element) => void;
+ }) {
+   const { t } = useTranslate();
+-  const [all, setAll] = useState(false);
++  // Open still for a reader who opened a day's chapter from it and came back.
++  const { begin, keep } = useOpenKept(`days of ${plan.id}`, false);
++  const [all, setAll] = useState(begin);
+   const listId = useId();
+   const done = (i: number) => Boolean(progress?.done[String(i)]);
+ 
+@@ -143,7 +146,10 @@ export function PlanPath({
+ 
+       <button
+         type="button"
+-        onClick={() => setAll((v) => !v)}
++        onClick={() => {
++          keep(!all);
++          setAll(!all);
++        }}
+         aria-expanded={all}
+         aria-controls={listId}
+         className="tap-press mt-3 inline-flex min-h-11 items-center gap-1.5 font-sans text-detail font-semibold text-paper/70 hover:text-paper"
+diff --git a/components/prayers/PrayerBookContents.tsx b/components/prayers/PrayerBookContents.tsx
+index 5352630cb..a26281bd8 100644
+--- a/components/prayers/PrayerBookContents.tsx
++++ b/components/prayers/PrayerBookContents.tsx
+@@ -17,6 +17,7 @@ import type { RuleMeta } from "@/lib/prayers/rules";
+ import { serviceArt } from "@/lib/prayers/serviceArt";
+ import { prefersReducedMotion } from "@/lib/ui/motion";
+ import { canMoveInPage, movePage } from "@/lib/ui/inPageMove";
++import { useOpenKept } from "@/lib/ui/openKept";
+ 
+ /**
+  * The prayer book on a phone (1.8, note 72): the owner's pick of r3-26, "C,
+@@ -111,7 +112,9 @@ export function PrayerBookContents({
+   const keep = (line: ReturnType<typeof prayerBook>[number]["lines"][number]) =>
+     !leaveOut.includes(line.kind === "prayer" ? line.rule.id : line.kind);
+   const chapters = prayerBook().map((chapter) => ({ ...chapter, lines: chapter.lines.filter(keep) }));
+-  const [open, setOpen] = useState<Open>({ at: FIRST_OPEN, snap: null });
++  // The daily rule at first; the chapter they had open, for a reader who opened a prayer and came back.
++  const { begin, keep: keepOpen } = useOpenKept<number | null>("prayer-book", FIRST_OPEN);
++  const [open, setOpen] = useState<Open>({ at: begin, snap: null });
+   const book = useRef<HTMLDivElement | null>(null);
+   /** The chapter just tapped and where it stood, so it stays under the finger. */
+   const tapped = useRef<{ at: number; top: number } | null>(null);
+@@ -140,6 +143,7 @@ export function PrayerBookContents({
+     if (!canMoveInPage()) {
+       if (next.snap !== null && card) card.style.minHeight = `${card.offsetHeight}px`;
+     }
++    keepOpen(next.at);
+     movePage(() => setOpen(next), { grows: folds });
+   }
+ 
+diff --git a/components/premium/PlanScreen.tsx b/components/premium/PlanScreen.tsx
+index 56eae649a..7e279c77d 100644
+--- a/components/premium/PlanScreen.tsx
++++ b/components/premium/PlanScreen.tsx
+@@ -7,13 +7,12 @@
+ // are sent on to the Plus page (noPlan below: /pricing in the apps).
+ //
+ // Redrawn 2026-10-19 (1.7.2, the owner's pick B of three paywall directions;
+-// the gold "Your plan" he sent was where it began): the paywall's scribe, in
+-// black and white, with the plan's name on him; the plan in three quiet
++// the gold "Your plan" he sent was where it began): the paywall's picture, in
++// black and white, with the plan's name on it; the plan in three quiet
+ // tiles; what it opens as the paywall's posters. No gold, and none of it in
+ // DM Serif Display, which the owner asked to keep out. Dark on every palette.
+ 
+ import { ART } from "@/lib/art/art";
+-import { useArt } from "@/lib/art/useArt";
+ import { useEffect, useMemo, useState } from "react";
+ import { useRouter } from "next/navigation";
+ import Link from "next/link";
+@@ -21,6 +20,7 @@ import { forgetHold, useSignedHold } from "@/lib/auth/signedHold";
+ import { cn } from "@/lib/cn";
+ import { getClientPlan, type ClientPlan } from "@/lib/entitlements/client";
+ import { givenPlusEnds } from "@/lib/entitlements/keepPlus";
++import { cachedPremiumTier } from "@/lib/entitlements/usePremiumTier";
+ import { PLUS_ROWS, PRO_ROWS, SOON_LABEL, rowsHere } from "@/lib/premium/plusRows";
+ import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+@@ -112,15 +112,17 @@ export function PlanScreen() {
+     let alive = true;
+     (async () => {
+       // Retry a couple of times if the read times out ("unknown") before
+-      // giving up and treating it as free.
+-      for (let i = 0; i < 3; i++) {
++      // giving up and treating it as free. A phone that last knew a plan is
++      // never sent to the offer on a guess (no signal): it waits and goes on asking.
++      const holds = (cachedPremiumTier() ?? "free") !== "free";
++      for (let i = 0; i < 3 || holds; i++) {
+         const p = await getClientPlan();
+         if (!alive) return;
+         if (p !== "unknown") {
+           setPlan(p);
+           return;
+         }
+-        await new Promise((r) => setTimeout(r, 600));
++        await new Promise((r) => setTimeout(r, i < 3 ? 600 : 5_000));
+       }
+       if (alive) setPlan(FREE);
+     })();
+@@ -168,23 +170,20 @@ export function PlanView({ plan }: { plan: ClientPlan }) {
+   const bill = billing(plan, t);
+   const source = sourceLabel(plan.source, t);
+   const delay = (i: number) => ({ animationDelay: `${i * 90}ms` });
+-  // Silver Night's picture of the whole library where it is on (2.0, lib/art/art.ts).
+-  const artOn = useArt();
+ 
+   return (
+     <div className="dark-island relative min-h-[calc(100dvh-72px)] overflow-hidden bg-night pb-14 md:pb-20">
+-      {/* The paywall's scribe, black and white, falling into the page, with the plan's name on him. */}
++      {/* The paywall's library, black and white, falling into the page, with the plan's name on it and the walker beside it. */}
+       <div className="relative mx-auto h-[300px] w-full max-w-[680px] overflow-hidden md:h-[340px]">
+         {/* eslint-disable-next-line @next/next/no-img-element -- carried in the apps, served as it is. */}
+         <img
+-          src={artOn ? ART.plus.webp : "/premium/scribe.v1.webp"}
++          src={ART.plus.webp}
+           alt=""
+-          width={600}
+-          height={750}
++          width={ART.plus.width}
++          height={ART.plus.height}
+           decoding="async"
+           fetchPriority="high"
+-          className="absolute inset-0 h-full w-full object-cover"
+-          style={{ objectPosition: "50% 20%" }}
++          className="absolute inset-0 h-full w-full object-cover object-[20%_100%] rtl:object-[100%_100%] md:object-bottom md:rtl:object-bottom"
+         />
+         <div
+           aria-hidden
+diff --git a/components/profile/ProfileSyncStatus.tsx b/components/profile/ProfileSyncStatus.tsx
+index 6a1dbc667..ab149eeef 100644
+--- a/components/profile/ProfileSyncStatus.tsx
++++ b/components/profile/ProfileSyncStatus.tsx
+@@ -7,7 +7,7 @@ import { syncJournal } from "@/lib/sync/journal";
+ import { syncKept } from "@/lib/sync/kept";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { useUpgradeModal } from "@/components/billing/UpgradeModal";
+-import { getClientEntitlements } from "@/lib/entitlements/client";
++import { askClientEntitlements } from "@/lib/entitlements/client";
+ import { onEntitlementsChanged } from "@/lib/entitlements/refresh";
+ import { deviceDateLocale } from "@/lib/i18n/deviceDates";
+ 
+@@ -112,9 +112,10 @@ export function ProfileSyncStatus() {
+   useEffect(() => {
+     let alive = true;
+     const read = () => {
+-      void getClientEntitlements()
+-        .then((e) => {
+-          if (alive) setAllowed(e.sync);
++      void askClientEntitlements()
++        .then(({ entitlements, heard }) => {
++          // No signal is a failed lookup too.
++          if (alive) setAllowed(heard ? entitlements.sync : true);
+         })
+         .catch(() => {
+           // A failed lookup must not invent a lock.
+@@ -140,6 +141,8 @@ export function ProfileSyncStatus() {
+     }
+     setBusy(true);
+     try {
++      // Unheard, each call below returns early as well: no time is stamped, and the line says why.
++      if (!(await askClientEntitlements()).heard) throw new Error(t("auth.noSignal"));
+       // Each pushes its removals and changes, pulls, and pushes what is newer
+       // here (lib/sync/*), the journal's entries among them.
+       await Promise.all([syncBookmarks(), syncAnnotations(), syncJournal(), syncKept()]);
+diff --git a/components/profile/ReaderIdentity.tsx b/components/profile/ReaderIdentity.tsx
+index 350d6ca1c..139419b76 100644
+--- a/components/profile/ReaderIdentity.tsx
++++ b/components/profile/ReaderIdentity.tsx
+@@ -24,7 +24,7 @@
+ //
+ // Drawn in spans, so the whole of it can stand inside a link.
+ 
+-import type { CSSProperties, ReactNode } from "react";
++import type { CSSProperties, ReactNode, Ref } from "react";
+ 
+ import { Medal } from "@/components/community/profile/ProfileBadges";
+ import { SupporterMark } from "@/components/community/SupporterMark";
+@@ -84,10 +84,10 @@ export function ReaderIdentity({
+   /** Beside a button: the name's longest word is kept whole, smaller or on a line of its own under the picture (nameFits.ts). */
+   wholeWord?: boolean;
+ }) {
+-  const { row, beside, word } = useNameFits(name, Boolean(tier), wholeWord);
++  const { row, beside, word, under: saint } = useNameFits(name, Boolean(tier), wholeWord, patron?.name ?? null);
+   return (
+     <span data-reader-identity="" className="reader-who block">
+-      <span ref={row} className="group/who flex items-center gap-x-[15px] gap-y-2 data-[own-line]:grid data-[own-line]:grid-cols-[auto_minmax(0,1fr)_auto]">
++      <span ref={row} className="group/who flex items-center gap-x-[15px] gap-y-2 data-[own-line]:grid data-[own-line]:grid-cols-[auto_minmax(0,1fr)_auto] data-[patron-below]:grid data-[patron-below]:grid-cols-[auto_minmax(0,1fr)_auto]">
+         <span
+           data-reader-picture=""
+           data-carry={carry === "from" ? READER_PICTURE : undefined}
+@@ -97,7 +97,7 @@ export function ReaderIdentity({
+           <ReaderAvatar name={name} picture={picture} size={66} />
+           {pictureMark ?? null}
+         </span>
+-        <span ref={beside} className="min-w-0 flex-1 group-data-[own-line]/who:contents">
++        <span ref={beside} className="min-w-0 flex-1 group-data-[own-line]/who:contents group-data-[patron-below]/who:contents">
+           <span ref={word} data-reader-name="" className={cn("reader-name group-data-[own-line]/who:order-last group-data-[own-line]/who:col-span-full", nameClass)}>
+             {name}
+             {tier ? (
+@@ -106,9 +106,9 @@ export function ReaderIdentity({
+               </span>
+             ) : null}
+           </span>
+-          {patron ? <PatronLine patron={patron} className={lineClass} /> : (under ?? null)}
++          {patron ? <PatronLine patron={patron} line={saint} className={lineClass} /> : (under ?? null)}
+         </span>
+-        {end ? <span className="contents group-data-[own-line]/who:col-start-3 group-data-[own-line]/who:block">{end}</span> : null}
++        {end ? <span className="contents group-data-[own-line]/who:col-start-3 group-data-[own-line]/who:block group-data-[patron-below]/who:col-start-3 group-data-[patron-below]/who:block">{end}</span> : null}
+       </span>
+       <ReaderBadges ids={badges} />
+     </span>
+@@ -119,13 +119,15 @@ export function ReaderIdentity({
+  * The patron saint, as one quiet line under the name: his own small round
+  * picture (the icon his page shows; a saint whose picture waits on a
+  * permission stands by his name alone) and his name as the registry writes
+- * it, in English, as the Saints list and the chooser write it.
++ * it, in English, as the Saints list and the chooser write it. It breaks
++ * between words only, and stands under the picture where its longest word has
++ * no room beside the button (nameFits.ts).
+  */
+-function PatronLine({ patron, className }: { patron: { slug: string; name: string }; className: string }) {
++function PatronLine({ patron, line, className }: { patron: { slug: string; name: string }; line: Ref<HTMLSpanElement>; className: string }) {
+   const saint = patronFor(patron.slug, patron.name);
+   if (!saint) return null;
+   return (
+-    <span data-reader-patron={saint.slug} className={className}>
++    <span ref={line} data-reader-patron={saint.slug} className={cn(className, "group-data-[patron-below]/who:order-last group-data-[patron-below]/who:col-span-full")}>
+       {saint.icon ? (
+         // The saint's icon the apps carry, at 22px, arriving whole as every face does (lib/ui/useArrivingImage.ts).
+         <ArrivingImage
+@@ -136,7 +138,7 @@ function PatronLine({ patron, className }: { patron: { slug: string; name: strin
+           className="dark-island size-[22px] shrink-0 rounded-full border border-paper/20 bg-night-soft object-cover object-top"
+         />
+       ) : null}
+-      <span lang="en" dir="ltr" className="min-w-0 leading-snug [overflow-wrap:anywhere] rtl:text-right">
++      <span lang="en" dir="ltr" className="min-w-0 leading-snug [overflow-wrap:break-word] rtl:text-right">
+         {saint.name}
+       </span>
+     </span>
+diff --git a/components/profile/nameFits.ts b/components/profile/nameFits.ts
+index 94e08ffc2..264fc3925 100644
+--- a/components/profile/nameFits.ts
++++ b/components/profile/nameFits.ts
+@@ -19,28 +19,45 @@ const MARK = 25;
+  * button stands under the picture, on a line of its own: the row carries
+  * `data-own-line`, and its classes do the rest.
+  *
++ * The patron saint's line is never drawn smaller: where the longest word of
++ * the saint's name has no room beside the button, the line stands under the
++ * picture (`data-patron-below` on the row). Its name used to break inside a
++ * word there ("St. Cathe / rine of"), in long languages and at larger letters.
++ *
+  * Measured before the paint, so the full size is never seen first, and again
+  * when the row's width or the letters change.
+  */
+-export function useNameFits(name: string, mark: boolean, on: boolean) {
++export function useNameFits(name: string, mark: boolean, on: boolean, patron: string | null = null) {
+   const row = useRef<HTMLSpanElement>(null);
+   const beside = useRef<HTMLSpanElement>(null);
+   const word = useRef<HTMLSpanElement>(null);
++  const under = useRef<HTMLSpanElement>(null);
+ 
+   useLayoutEffect(() => {
+     const line = row.current;
+     const column = beside.current;
+     const el = word.current;
+-    if (!on || !line || !column || !el) return;
++    if (!line || !column || !el || !(on || patron)) return;
+     let width = -1;
+     const fit = () => {
+       width = line.clientWidth;
+       delete line.dataset.ownLine;
++      delete line.dataset.patronBelow;
++      const room = column.getBoundingClientRect().width;
++      if (on) fitName(Math.floor(room));
++      const saint = under.current;
++      if (!patron || !saint || !room) return;
++      saint.style.width = "min-content";
++      const need = saint.getBoundingClientRect().width;
++      saint.style.width = "";
++      if (need > room) line.dataset.patronBelow = "";
++    };
++    const fitName = (beside: number) => {
+       el.style.fontSize = "";
+       el.style.width = "min-content";
+       const need = el.offsetWidth + 1;
+       el.style.width = "";
+-      let room = Math.floor(column.getBoundingClientRect().width);
++      let room = beside;
+       if (!room || need <= room) return;
+       const full = parseFloat(getComputedStyle(el).fontSize);
+       // A phone's larger letters (Android) multiply every size once more, the one set below too.
+@@ -64,7 +81,7 @@ export function useNameFits(name: string, mark: boolean, on: boolean) {
+       gone = true;
+       watch?.disconnect();
+     };
+-  }, [name, mark, on]);
++  }, [name, mark, on, patron]);
+ 
+-  return { row, beside, word };
++  return { row, beside, word, under };
+ }
+diff --git a/components/shop/CheckoutCancelledClient.tsx b/components/shop/CheckoutCancelledClient.tsx
+index c99c1547f..9e4b40245 100644
+--- a/components/shop/CheckoutCancelledClient.tsx
++++ b/components/shop/CheckoutCancelledClient.tsx
+@@ -55,16 +55,16 @@ export function CheckoutCancelledClient() {
+       {!done ? (
+         <p className="mt-3 font-sans text-caption text-paper/45">{t("shop.tidyingUp")}</p>
+       ) : null}
+-      <div className="mt-8 flex justify-center gap-3">
++      <div className="mt-8 flex flex-col justify-center gap-3 min-[430px]:flex-row min-[430px]:flex-wrap">
+         <Link
+           href={product ? productHref(product, native) : "/shop"}
+-          className="tap-press inline-flex min-h-[48px] items-center rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90"
++          className="tap-press inline-flex min-h-[48px] items-center justify-center rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90"
+         >
+           {t("shop.backToTheIcon")}
+         </Link>
+         <Link
+           href="/shop"
+-          className="tap-press inline-flex min-h-[48px] items-center rounded-pill border border-paper/20 px-7 font-sans text-ui font-semibold text-paper hover:border-paper/40"
++          className="tap-press inline-flex min-h-[48px] items-center justify-center rounded-pill border border-paper/20 px-7 font-sans text-ui font-semibold text-paper hover:border-paper/40"
+         >
+           {t("shop.browseTheShop")}
+         </Link>
+diff --git a/components/shop/CheckoutSuccessClient.tsx b/components/shop/CheckoutSuccessClient.tsx
+index 369b552b5..47a548c7b 100644
+--- a/components/shop/CheckoutSuccessClient.tsx
++++ b/components/shop/CheckoutSuccessClient.tsx
+@@ -102,16 +102,16 @@ export function CheckoutSuccessClient() {
+         ) : null}
+       </div>
+ 
+-      <div className="purify-rise purify-rise-3 mt-8 flex justify-center gap-3">
++      <div className="purify-rise purify-rise-3 mt-8 flex flex-col justify-center gap-3 min-[430px]:flex-row min-[430px]:flex-wrap">
+         <Link
+           href="/shop/orders"
+-          className="tap-press inline-flex min-h-[48px] items-center rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90"
++          className="tap-press inline-flex min-h-[48px] items-center justify-center rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90"
+         >
+           {t("shop.trackYourOrder")}
+         </Link>
+         <Link
+           href="/shop"
+-          className="tap-press inline-flex min-h-[48px] items-center rounded-pill border border-paper/20 px-7 font-sans text-ui font-semibold text-paper hover:border-paper/40"
++          className="tap-press inline-flex min-h-[48px] items-center justify-center rounded-pill border border-paper/20 px-7 font-sans text-ui font-semibold text-paper hover:border-paper/40"
+         >
+           {t("shop.backToTheShop")}
+         </Link>
+diff --git a/components/shop/ShopSupportClient.tsx b/components/shop/ShopSupportClient.tsx
+index df8032e8b..3ff922cd7 100644
+--- a/components/shop/ShopSupportClient.tsx
++++ b/components/shop/ShopSupportClient.tsx
+@@ -126,11 +126,11 @@ export function ShopSupportClient() {
+           </p>
+         ) : null}
+ 
+-        <div className="mt-4 flex items-center gap-4">
++        <div className="mt-4 flex flex-col gap-3 text-center min-[430px]:flex-row min-[430px]:flex-wrap min-[430px]:items-center min-[430px]:gap-4">
+           <button
+             type="submit"
+             disabled={busy || !body.trim()}
+-            className="tap-press inline-flex min-h-[44px] items-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:opacity-60"
++            className="tap-press inline-flex min-h-[44px] items-center justify-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:opacity-60"
+           >
+             {busy ? "Starting…" : "Start a conversation"}
+           </button>
+diff --git a/components/today/ChurchTodayRail.tsx b/components/today/ChurchTodayRail.tsx
+index b53e4a2a9..a46d0f1ea 100644
+--- a/components/today/ChurchTodayRail.tsx
++++ b/components/today/ChurchTodayRail.tsx
+@@ -172,7 +172,7 @@ export function ChurchTodayRail({ row = false }: { row?: boolean } = {}) {
+         carry: headlineSaint.iconUrl,
+       }
+     : headline
+-      ? { name: headline.name, line: headline.note ? { plain: headline.note } : null, picture: null, href: "/calendar" }
++      ? { name: headline.name, line: headline.note ? { plain: headline.note } : null, picture: null, href: "/calendar", feast: headline.kind === "feast" }
+       : { name: t("today.noSaint"), line: null, picture: null, quiet: true };
+ 
+   // ---- The fast, unless the reader chose to hide fasting.
+@@ -441,6 +441,8 @@ type BandSaint = {
+    * Saints tab's cards give it. The band's picture travels into his page.
+    */
+   carry?: string;
++  /** A feast and no saint: the small line says so (January 1 and Theophany read "Today's Saint"). */
++  feast?: boolean;
+   /** No saint on the calendar today. */
+   quiet?: boolean;
+ };
+@@ -531,14 +533,14 @@ function SaintBand({ saint, row = false }: { saint: BandSaint; row?: boolean })
+             aria-hidden
+             data-carry-over=""
+             className={cn(
+-              "pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[46%] to-transparent to-[76%] rtl:bg-gradient-to-l",
++              "pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[54%] to-transparent to-[78%] rtl:bg-gradient-to-l",
+               row && "lg:from-[52%] lg:to-[80%]",
+             )}
+           />
+         </>
+       ) : null}
+-      <span data-carry-over="" className={cn("relative block px-4 py-3.5", saint.picture && "max-w-[64%]", saint.picture && row && "lg:max-w-[52%]")}>
+-        <span className="block font-sans text-caption font-semibold text-paper/55">{t("today.saintEyebrow")}</span>
++      <span data-carry-over="" className={cn("relative block px-4 py-3.5", saint.picture && "max-w-[58%]", saint.picture && row && "lg:max-w-[52%]")}>
++        <span className="block font-sans text-caption font-semibold text-paper/55">{t(saint.feast ? "community.feastDay" : "today.saintEyebrow")}</span>
+         {/* The saint's name is English; the quiet line in its place ("No commemoration") is the reader's.
+             Its run is left to right, so in Arabic its end is the reader's start (rtl:text-end),
+             off his picture; Today sets no words left or right (todayMirror.test.ts). */}
+diff --git a/components/today/HistoryDayBand.tsx b/components/today/HistoryDayBand.tsx
+index 11c494f14..7661cc658 100644
+--- a/components/today/HistoryDayBand.tsx
++++ b/components/today/HistoryDayBand.tsx
+@@ -46,10 +46,10 @@ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
+               style={{ objectPosition: picture.focus ?? "50% 35%" }}
+             />
+           </span>
+-          <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[46%] to-transparent to-[76%] rtl:bg-gradient-to-l" />
++          <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[54%] to-transparent to-[78%] rtl:bg-gradient-to-l" />
+         </>
+       ) : null}
+-      <span className={picture ? "relative block max-w-[64%] px-4 py-3.5" : "relative block px-4 py-3.5"}>
++      <span className={picture ? "relative block max-w-[58%] px-4 py-3.5" : "relative block px-4 py-3.5"}>
+         <span className="block font-sans text-caption font-semibold text-paper/55">{t("study.history.onThisDay")}</span>
+         <span className="mt-0.5 block font-heading text-lede font-bold leading-tight text-paper">{event.title}</span>
+         <span className="mt-1 block font-sans text-caption leading-snug text-paper/55">
+diff --git a/lib/art/__tests__/art.test.ts b/lib/art/__tests__/art.test.ts
+index d092a1480..7dfa7d1f8 100644
+--- a/lib/art/__tests__/art.test.ts
++++ b/lib/art/__tests__/art.test.ts
+@@ -1,7 +1,7 @@
+ // Silver Night in the app (2.0): one picture per place, never a holy icon
+ // recreated, and the method of docs/brand/art/IMPLEMENT.md held where it can be
+-// read. Discover's doors wear theirs for every reader since 2.1; the rest of the
+-// set waits for his yes (lib/art/art.ts, ART_LIVE).
++// read. Discover's doors and the Plus pages wear theirs for every reader since
++// 2.1; the rest of the set waits for his yes (lib/art/art.ts, ART_LIVE).
+ import fs from "node:fs";
+ import path from "node:path";
+ import { describe, expect, it } from "vitest";
+@@ -38,9 +38,13 @@ describe("Silver Night's pictures", () => {
+     expect(doorArt("/nowhere")).toBeNull();
+   });
+ 
+-  it("the Plus pages show the whole library where Silver Night is on, the scribe everywhere else", () => {
++  it("the Plus pages show our own library to every reader, whether the rest of the set is lit or not (his yes, 2026-12-27)", () => {
+     for (const file of ["components/premium/PlanScreen.tsx", "components/billing/KeptPaywall.tsx"]) {
+-      expect(read(file), file).toContain('src={artOn ? ART.plus.webp : "/premium/scribe.v1.webp"}');
++      const src = read(file);
++      expect(src, file).toContain("src={ART.plus.webp}");
++      expect(src, file).toContain("width={ART.plus.width}");
++      expect(src, file).toContain("height={ART.plus.height}");
++      expect(src, file).not.toMatch(/useArt|ART_LIVE|premium\/scribe/);
+     }
+   });
+ 
+diff --git a/lib/art/art.ts b/lib/art/art.ts
+index 56c14e687..7fe2a13dc 100644
+--- a/lib/art/art.ts
++++ b/lib/art/art.ts
+@@ -11,9 +11,11 @@
+ //
+ // Discover's doors wear theirs for every reader since 2.1 (his word, 2026-12-24:
+ // "can you make this design the standard?"; components/discover/DoorTiles.tsx).
+-// ART_LIVE is the rest of the set, dark: onboarding's answer cards and the Plus
+-// pages' library, until his yes, and the tops of the places' own pages, which
+-// are never lit ("no to the top pictures", his word, 2026-12-24). Testers mode does not light it any more: it had shown him the app as no
++// The Plus pages show theirs, the library, for every reader since 2.1 too (his yes
++// of 2026-12-27; components/billing/KeptPaywall.tsx, components/premium/PlanScreen.tsx).
++// ART_LIVE is the rest of the set, dark: onboarding's answer cards, until his
++// yes, and the tops of the places' own pages, which are never lit ("no to the
++// top pictures", his word, 2026-12-24). Testers mode does not light it any more: it had shown him the app as no
+ // reader sees it, every icon in grey with it ("it's all grey? what's up with
+ // that", the same day), and the grey itself is gone.
+ 
+diff --git a/lib/auth/__tests__/signInScreens.test.ts b/lib/auth/__tests__/signInScreens.test.ts
+index 5434af257..a5f4a3e0c 100644
+--- a/lib/auth/__tests__/signInScreens.test.ts
++++ b/lib/auth/__tests__/signInScreens.test.ts
+@@ -84,6 +84,8 @@ describe("the sign-in screens", () => {
+     for (const words of ["Failed to fetch", "TypeError: Load failed", "NetworkError when attempting to fetch resource.", "fetch failed"]) {
+       expect(connectionAware(words, t), words).toBe("auth.noSignal");
+     }
++    // The accounts' server down or overloaded (502, 503, 504): auth-js hands on "{}", and it stood in red under Sign in.
++    for (const nothing of ["{}", "", " "]) expect(connectionAware(nothing, t), `"${nothing}"`).toBe("whoSaidIt.error");
+     expect(connectionAware("Invalid login credentials", t)).toBe("Invalid login credentials");
+     for (const file of ["SignInForm", "SignUpForm", "ForgotForm", "ResetForm", "SetPasswordForm", "OAuthButtons"]) {
+       expect(code(`components/auth/${file}.tsx`), file).toContain("connectionAware(");
+diff --git a/lib/auth/friendlyError.ts b/lib/auth/friendlyError.ts
+index a11bfb220..c4b49872d 100644
+--- a/lib/auth/friendlyError.ts
++++ b/lib/auth/friendlyError.ts
+@@ -2,13 +2,15 @@
+  * An auth error in the reader's words where the browser's would show (1.9,
+  * found on the walk of the sign-in screens with no signal: "Failed to
+  * fetch", the browser's own words, under Sign in). A request that never
+- * reached the server says so plainly; anything else keeps the words the form
+- * gave it.
++ * reached the server says so plainly; a server that is down answers with no
++ * words at all, which auth-js hands on as "{}" (its lib/fetch.js), and that
++ * says to try again; anything else keeps the words the form gave it.
+  */
+ 
+ /** A browser's own words for a request that never reached the server: Chrome's, Safari's, Firefox's and Node's. */
+ const NO_CONNECTION = /failed to fetch|load failed|networkerror when attempting to fetch|network request failed|fetch failed/i;
+ 
+ export function connectionAware(message: string, t: (key: string) => string): string {
++  if (/^\s*(\{\s*\})?\s*$/.test(message)) return t("whoSaidIt.error");
+   return NO_CONNECTION.test(message) ? t("auth.noSignal") : message;
+ }
+diff --git a/lib/entitlements/__tests__/expectedPlusFeatures.test.ts b/lib/entitlements/__tests__/expectedPlusFeatures.test.ts
+index f60c22d26..06405b716 100644
+--- a/lib/entitlements/__tests__/expectedPlusFeatures.test.ts
++++ b/lib/entitlements/__tests__/expectedPlusFeatures.test.ts
+@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
+ // (lib/entitlements/usePlusFeatures.ts, expectedPlusFeatures). It keeps the
+ // place of a lock that may come, so a control does not move when the answer
+ // arrives after the first frame (the owner's note 6 of build 80, Pray my
+-// rule). Yes where the build cannot sell Plus, as getClientEntitlements
++// rule). Yes where the build cannot sell Plus, as askClientEntitlements
+ // answers there; otherwise each answer the page gets, kept on the device and
+ // read back on the next visit. Never more than a place: the live answer alone
+ // draws a lock.
+@@ -13,7 +13,7 @@ const world = vi.hoisted(() => ({ plusFeatures: false, enforced: true }));
+ 
+ vi.mock("@/lib/entitlements/client", () => ({
+   clientSurface: () => "android",
+-  getClientEntitlements: vi.fn(async () => ({ plusFeatures: world.plusFeatures })),
++  askClientEntitlements: vi.fn(async () => ({ entitlements: { plusFeatures: world.plusFeatures }, heard: true })),
+ }));
+ vi.mock("@/lib/entitlements/entitlements", () => ({
+   plusEnforcedFor: () => world.enforced,
+diff --git a/lib/entitlements/__tests__/memberNoSignal.test.ts b/lib/entitlements/__tests__/memberNoSignal.test.ts
+new file mode 100644
+index 000000000..b6f31f68b
+--- /dev/null
++++ b/lib/entitlements/__tests__/memberNoSignal.test.ts
+@@ -0,0 +1,114 @@
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++/**
++ * A member who opens the app with no signal keeps Plus (found by 2.1's gate,
++ * December 27, 2026; 1.9 and 2.0 have the fault too). "Could not ask" was
++ * taken for "no" and written over what the phone knew: the Plus button came
++ * back, a plan they were in the middle of asked them to join, and their
++ * collections locked.
++ *
++ * What stays shut on a guess: whatever the server gives, and what is fetched
++ * unasked.
++ */
++const world = vi.hoisted(() => ({
++  user: null as { id: string } | null,
++  authError: null as unknown,
++  row: null as Record<string, unknown> | null,
++  rowError: null as unknown,
++}));
++
++vi.mock("@/lib/supabase/client", () => ({
++  createClient: () => ({
++    auth: {
++      getUser: async () => ({ data: { user: world.user }, error: world.authError }),
++      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
++    },
++    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: world.row, error: world.rowError }) }) }) }),
++  }),
++}));
++vi.mock("@/lib/platform/native", () => ({ isNativeClient: () => true, nativePlatform: () => "android" }));
++vi.mock("@/lib/dev/options", () => ({ devPlusCookiePresent: () => false }));
++vi.mock("@/lib/accounts/gate", () => ({ deviceMatchesAccount: () => true }));
++vi.mock("@/lib/entitlements/entitlements", async (original) => ({
++  ...(await original<typeof import("@/lib/entitlements/entitlements")>()),
++  plusEnforcedFor: () => true,
++}));
++
++const { AuthRetryableFetchError, AuthSessionMissingError } = await import("@supabase/supabase-js");
++const PLUS = { is_supporter: false, plus_until: "2099-01-01T00:00:00Z", plus_source: "play", pro_until: null };
++const ENDED = { ...PLUS, plus_until: "2020-01-01T00:00:00Z" };
++const KEY = "purify:plusFeatures";
++let store: Map<string, string>;
++
++const says = (user: typeof world.user, row: typeof world.row) => Object.assign(world, { user, row, authError: null, rowError: null });
++const cannotAsk = {
++  "no signal": () => Object.assign(world, { user: null, row: null, authError: new AuthRetryableFetchError("Failed to fetch", 0), rowError: null }),
++  "a row that cannot be read": () => Object.assign(world, { user: { id: "u1" }, row: null, authError: null, rowError: { message: "upstream" } }),
++};
++/** The app opened again: nothing remembered but what the phone keeps. */
++async function opened() {
++  vi.resetModules();
++  const features = await import("@/lib/entitlements/usePlusFeatures");
++  const client = await import("@/lib/entitlements/client");
++  return {
++    features: await features.plusFeaturesNow(),
++    heard: await features.plusFeaturesHeard(),
++    tier: await client.getClientPremiumTier(),
++    plan: await client.getClientPlan(),
++    sync: await client.canSync(),
++    kept: store.get(KEY) ?? null,
++  };
++}
++
++beforeEach(() => {
++  store = new Map();
++  const localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) };
++  vi.stubGlobal("window", Object.assign(new EventTarget(), { localStorage, setTimeout }));
++});
++
++describe.each(Object.keys(cannotAsk) as (keyof typeof cannotAsk)[])("%s", (how) => {
++  it("a member keeps what is on the phone; nothing is given or fetched on it", async () => {
++    says({ id: "u1" }, PLUS);
++    expect(await opened()).toMatchObject({ features: true, heard: true, tier: "plus", plan: { tier: "plus" }, sync: true, kept: "1" });
++    cannotAsk[how]();
++    expect(await opened()).toEqual({ features: true, heard: false, tier: "unknown", plan: "unknown", sync: false, kept: "1" });
++  });
++
++  it("a free reader stays free, and a phone never asked stays shut with nothing written", async () => {
++    cannotAsk[how]();
++    expect(await opened()).toMatchObject({ features: false, heard: false, kept: null });
++    says({ id: "u1" }, null);
++    expect(await opened()).toMatchObject({ features: false, tier: "free", plan: { tier: "free" }, kept: "0" });
++    cannotAsk[how]();
++    expect(await opened()).toMatchObject({ features: false, heard: false, kept: "0" });
++  });
++});
++
++describe("a no that was heard", () => {
++  it("closes everything: Plus that has ended, and a reader who signed out", async () => {
++    for (const no of [() => says({ id: "u1" }, ENDED), () => Object.assign(world, { user: null, row: null, authError: new AuthSessionMissingError(), rowError: null })]) {
++      says({ id: "u1" }, PLUS);
++      await opened();
++      no();
++      expect(await opened()).toMatchObject({ features: false, heard: false, tier: "free", plan: { tier: "free" }, sync: false, kept: "0" });
++    }
++  });
++});
++
++describe("who listens", () => {
++  it("the collections take the shared answer, the week only one that was heard, and Sync now stamps no time without one", async () => {
++    const { readFileSync } = await import("node:fs");
++    const gate = readFileSync("components/florilegium/FlorilegiumGate.tsx", "utf8");
++    expect(gate).toContain("plusFeaturesNow().then(");
++    expect(gate).not.toContain("getClientEntitlements");
++    expect(readFileSync("lib/readAloud/week.ts", "utf8")).toContain("if (!(await plusFeaturesHeard())) return;");
++    // The plan's own page never sends a phone that last knew a plan to the offer: only a heard "free" does.
++    const plan = readFileSync("components/premium/PlanScreen.tsx", "utf8");
++    expect(plan).toContain('const holds = (cachedPremiumTier() ?? "free") !== "free";');
++    expect(plan).toContain("for (let i = 0; i < 3 || holds; i++) {");
++    const sync = readFileSync("components/profile/ProfileSyncStatus.tsx", "utf8");
++    expect(sync).toContain("setAllowed(heard ? entitlements.sync : true)");
++    expect(sync.indexOf("if (!(await askClientEntitlements()).heard) throw")).toBeLessThan(sync.indexOf("localStorage.setItem(LAST_KEY"));
++    expect(sync.indexOf("if (!(await askClientEntitlements()).heard) throw")).toBeGreaterThan(-1);
++  });
++});
+diff --git a/lib/entitlements/__tests__/plusAfterSignIn.test.ts b/lib/entitlements/__tests__/plusAfterSignIn.test.ts
+index 0c37553ea..84a1224a6 100644
+--- a/lib/entitlements/__tests__/plusAfterSignIn.test.ts
++++ b/lib/entitlements/__tests__/plusAfterSignIn.test.ts
+@@ -22,7 +22,7 @@ const world = vi.hoisted(() => ({
+ 
+ vi.mock("@/lib/entitlements/client", () => ({
+   clientSurface: () => "android",
+-  getClientEntitlements: vi.fn(async () => ({ plusFeatures: world.plus })),
++  askClientEntitlements: vi.fn(async () => ({ entitlements: { plusFeatures: world.plus }, heard: true })),
+ }));
+ vi.mock("@/lib/entitlements/entitlements", () => ({ plusEnforcedFor: () => true }));
+ vi.mock("@/lib/supabase/client", () => ({
+@@ -68,13 +68,13 @@ describe("the Plus answer after a sign-in or a sign-out", () => {
+   // signing in, for this same stale answer (note 3).
+   it("a sign-in with Plus is asked again at once, not after the minute, so the themes change (build 93 note 21)", async () => {
+     const { plusFeaturesNow } = await import("@/lib/entitlements/usePlusFeatures");
+-    const { getClientEntitlements } = await import("@/lib/entitlements/client");
++    const { askClientEntitlements } = await import("@/lib/entitlements/client");
+     expect(await plusFeaturesNow()).toBe(false);
+     world.plus = true;
+     world.authCb?.("SIGNED_IN", { user: { id: "u" } });
+     await tick();
+     expect(await plusFeaturesNow()).toBe(true);
+-    expect(vi.mocked(getClientEntitlements)).toHaveBeenCalledTimes(2);
++    expect(vi.mocked(askClientEntitlements)).toHaveBeenCalledTimes(2);
+   });
+ 
+   it("a sign-out takes Plus away at once", async () => {
+@@ -89,7 +89,7 @@ describe("the Plus answer after a sign-in or a sign-out", () => {
+ 
+   it("a refreshed token asks nothing again, and the callback makes no auth call of its own", async () => {
+     const { plusFeaturesNow } = await import("@/lib/entitlements/usePlusFeatures");
+-    const { getClientEntitlements } = await import("@/lib/entitlements/client");
++    const { askClientEntitlements } = await import("@/lib/entitlements/client");
+     await plusFeaturesNow();
+     world.authCb?.("TOKEN_REFRESHED");
+     world.authCb?.("SIGNED_IN", { user: { id: "u" } });
+@@ -99,6 +99,6 @@ describe("the Plus answer after a sign-in or a sign-out", () => {
+     await tick();
+     await plusFeaturesNow();
+     // Once at first, once after the sign-in; the refreshed tokens added none.
+-    expect(vi.mocked(getClientEntitlements)).toHaveBeenCalledTimes(2);
++    expect(vi.mocked(askClientEntitlements)).toHaveBeenCalledTimes(2);
+   });
+ });
+diff --git a/lib/entitlements/client.ts b/lib/entitlements/client.ts
+index 2bcb54f9b..90ee7ecc2 100644
+--- a/lib/entitlements/client.ts
++++ b/lib/entitlements/client.ts
+@@ -56,11 +56,11 @@ export function clientSurface(): Surface {
+  * guess. A reader with no session on the device is a real answer: signed
+  * out, heard.
+  *
+- * One caller reads `heard`: the reading palettes' gate
+- * (lib/reader/plusModesGate.ts). A palette is cosmetic and on the phone, so
+- * a device that last knew its reader to have Plus keeps their palette with
+- * no signal until the server answers otherwise (the arbiter's word,
+- * 2026-11-11, under CLAUDE.md's "A release ships finished").
++ * Who reads `heard`: the gates of what is on the phone already, the reading
++ * palettes (lib/reader/plusModesGate.ts) and the Plus features
++ * (usePlusFeatures.ts). A device that last knew its reader to have Plus keeps
++ * them open with no signal until the server answers otherwise: a member in a
++ * tunnel is not told that they have none.
+  */
+ export async function askClientEntitlements(): Promise<{ entitlements: Entitlements; heard: boolean }> {
+   // Developer test-premium override. The cookie is only a hint (cheap
+@@ -123,22 +123,25 @@ export type PremiumTier = "free" | "plus" | "pro";
+  * entitlements row. Deliberately NOT gated on the enforcement flags: a
+  * comped or paid account holds Plus/Pro regardless of whether the Plus
+  * layer is enforced on this surface, and the nav "Activated" badge should
+- * reflect what they actually have. Fails open to "free" and races a short
++ * reflect what they actually have. "unknown" when it could not be asked, and races a short
+  * timeout so it can never hang the header (same guard as
+  * hasActiveProClient — a held cross-tab auth lock must not stall the nav).
+  */
+ export async function getClientPremiumTier(): Promise<PremiumTier | "unknown"> {
+-  const check = (async (): Promise<PremiumTier> => {
++  const check = (async (): Promise<PremiumTier | "unknown"> => {
+     const supabase = createClient();
+     const {
+       data: { user },
++      error: authError,
+     } = await supabase.auth.getUser();
+-    if (!user) return "free";
+-    const { data } = await supabase
++    // Could not ask is not a no (askClientEntitlements above): no signal, or a row that could not be read.
++    if (!user) return isAuthRetryableFetchError(authError) ? "unknown" : "free";
++    const { data, error } = await supabase
+       .from("entitlements")
+       .select("plus_until, pro_until")
+       .eq("user_id", user.id)
+       .maybeSingle();
++    if (error) return "unknown";
+     const now = Date.now();
+     const active = (ts?: string | null) => !!ts && new Date(ts).getTime() > now;
+     if (active(data?.pro_until)) return "pro";
+@@ -177,17 +180,19 @@ export async function getClientPlan(): Promise<ClientPlan | "unknown"> {
+     source: null,
+     supporter: false,
+   };
+-  const check = (async (): Promise<ClientPlan> => {
++  const check = (async (): Promise<ClientPlan | "unknown"> => {
+     const supabase = createClient();
+     const {
+       data: { user },
++      error: authError,
+     } = await supabase.auth.getUser();
+-    if (!user) return FREE;
+-    const { data } = await supabase
++    if (!user) return isAuthRetryableFetchError(authError) ? "unknown" : FREE;
++    const { data, error } = await supabase
+       .from("entitlements")
+       .select("is_supporter, plus_until, plus_source, pro_until")
+       .eq("user_id", user.id)
+       .maybeSingle();
++    if (error) return "unknown";
+     if (!data) return FREE;
+     const now = Date.now();
+     const active = (ts?: string | null) => !!ts && new Date(ts).getTime() > now;
+diff --git a/lib/entitlements/usePlusFeatures.ts b/lib/entitlements/usePlusFeatures.ts
+index 0704d51d3..c3c605a48 100644
+--- a/lib/entitlements/usePlusFeatures.ts
++++ b/lib/entitlements/usePlusFeatures.ts
+@@ -17,7 +17,7 @@
+ // so on a surface where Plus cannot be bought yet it is true and nothing is
+ // locked.
+ //
+-// ONE request for the page, not one per caller. getClientEntitlements reads
++// ONE request for the page, not one per caller. askClientEntitlements reads
+ // the session and a table row each time it is called, and a Bible chapter
+ // mounts a VerseRow per verse (176 in Psalm 118/119), every one of which
+ // asks. The answer is shared for a minute and dropped the moment the
+@@ -25,13 +25,13 @@
+ 
+ import { useEffect, useState, useSyncExternalStore } from "react";
+ 
+-import { clientSurface, getClientEntitlements } from "@/lib/entitlements/client";
++import { askClientEntitlements, clientSurface } from "@/lib/entitlements/client";
+ import { plusEnforcedFor } from "@/lib/entitlements/entitlements";
+ import { emitEntitlementsChanged, onEntitlementsChanged } from "@/lib/entitlements/refresh";
+ import { createClient } from "@/lib/supabase/client";
+ 
+ const TTL_MS = 60_000;
+-let shared: { at: number; answer: Promise<boolean | null> } | null = null;
++let shared: { at: number; answer: Promise<{ plus: boolean | null; heard: boolean }> } | null = null;
+ let listening = false;
+ 
+ /**
+@@ -50,8 +50,23 @@ export function followSignInForPlus(client: Pick<ReturnType<typeof createClient>
+   });
+ }
+ 
+-/** The Plus answer, shared by every caller on the page. */
+-export function plusFeaturesNow(): Promise<boolean | null> {
++/**
++ * The Plus answer, shared by every caller on the page. When the server could
++ * not be asked (no signal), what this device last heard stands, and nothing is
++ * kept from it: a member is not locked out of what is on their own phone. A
++ * device that never had an answer stays shut.
++ */
++export async function plusFeaturesNow(): Promise<boolean | null> {
++  return (await sharedAnswer()).plus;
++}
++
++/** Only a yes the server gave just now: for what is fetched unasked (lib/readAloud/week.ts). */
++export async function plusFeaturesHeard(): Promise<boolean> {
++  const { plus, heard } = await sharedAnswer();
++  return heard && plus === true;
++}
++
++function sharedAnswer() {
+   if (typeof window !== "undefined" && !listening) {
+     listening = true;
+     onEntitlementsChanged(() => {
+@@ -66,22 +81,24 @@ export function plusFeaturesNow(): Promise<boolean | null> {
+   if (!shared || Date.now() - shared.at > TTL_MS) {
+     shared = {
+       at: Date.now(),
+-      answer: getClientEntitlements()
+-        .then((e) => {
+-          rememberPlusFeatures(e.plusFeatures);
+-          return e.plusFeatures;
++      answer: askClientEntitlements()
++        .then(({ entitlements, heard }) => {
++          if (!heard) return { plus: expectedPlusFeatures() ?? false, heard };
++          rememberPlusFeatures(entitlements.plusFeatures);
++          return { plus: entitlements.plusFeatures, heard };
+         })
+-        .catch(() => null),
++        .catch(() => ({ plus: null, heard: false })),
+     };
+   }
+   return shared.answer;
+ }
+ 
+-// The answer as far as it can be known before it comes, for one use only:
++// The answer as far as it can be known before it comes, for two uses. With no
++// signal it stands in for the live one (plusFeaturesNow above). And it is for
+ // keeping the place of a lock that may come, so a control does not move when
+ // the answer arrives after the first frame (the owner's note 6 of build 80:
+-// on opening Pray my rule, the Ambience button and its lock moved). It never
+-// draws a lock and never lets a reader in: that is the live answer's alone,
++// on opening Pray my rule, the Ambience button and its lock moved). There it
++// draws no lock and lets no reader in: that is the live answer's alone,
+ // so the posture above holds, and a reader who has just subscribed elsewhere
+ // meets no lock while the answer loads, only a place kept for one.
+ const LAST_KEY = "purify:plusFeatures";
+@@ -98,7 +115,7 @@ function rememberPlusFeatures(answer: boolean): void {
+ 
+ /**
+  * What the Plus answer will be, before it is asked: yes where this build
+- * cannot sell Plus (getClientEntitlements answers OPEN_ENTITLEMENTS there,
++ * cannot sell Plus (askClientEntitlements answers OPEN_ENTITLEMENTS there,
+  * every time), otherwise the last answer this device had, or null if it has
+  * never had one.
+  */
+diff --git a/lib/gifts/__tests__/giftPage.test.ts b/lib/gifts/__tests__/giftPage.test.ts
+index f0d510c5e..7355d742a 100644
+--- a/lib/gifts/__tests__/giftPage.test.ts
++++ b/lib/gifts/__tests__/giftPage.test.ts
+@@ -93,3 +93,16 @@ describe("the gift page's Try again", () => {
+     expect(page).toMatch(/className="set-btn shrink-0"[\s\S]{0,200}?style=\{\{ minHeight: 44 \}\}\s*>\s*\{t\("orderGift\.retry"\)\}/);
+   });
+ });
++
++describe("the gift pages' small signs", () => {
++  it("shows a pen beside a reader's notes, not the chants' two musical notes", () => {
++    const page = read("components/gifts/OrderGiftClient.tsx");
++    expect(page).toContain('{ Icon: Pen, title: "orderGift.feat.sync"');
++    expect(page).not.toContain("icons/Note");
++  });
++
++  it("holds the giver's place only while the answer is awaited, not for a gift that is not found", () => {
++    const page = read("components/gifts/CardGiftClient.tsx");
++    expect(page).toMatch(/\) : missing \|\| read \? null : \([^<]*<Skeleton className="h-3\.5 w-32" \/>/);
++  });
++});
+diff --git a/lib/prayers/__tests__/prayerPages.test.ts b/lib/prayers/__tests__/prayerPages.test.ts
+index 000331f73..db0d8ac80 100644
+--- a/lib/prayers/__tests__/prayerPages.test.ts
++++ b/lib/prayers/__tests__/prayerPages.test.ts
+@@ -224,10 +224,10 @@ describe("a prayer page", () => {
+     // Only the live answer names the lock and opens the upgrade sheet.
+     expect(prayWith).toContain('aria-label={locked ? t("prayers.prayWith.ambienceLocked") : undefined}');
+     expect(prayWith).toContain('if (locked) upgrade.open("ambience");');
+-    // Each answer is kept where the live one is asked; the expected one is
++    // Each answer the server gave is kept where it is asked; the expected one is
+     // read once on the client, and is null where the markup is drawn.
+     const hook = code("lib/entitlements/usePlusFeatures.ts");
+-    expect(hook).toMatch(/rememberPlusFeatures\(e\.plusFeatures\);\s*return e\.plusFeatures;/);
++    expect(hook).toMatch(/if \(!heard\) return [^;]+;\s*rememberPlusFeatures\(entitlements\.plusFeatures\);\s*return \{ plus: entitlements\.plusFeatures, heard \};/);
+     expect(hook).toContain("useSyncExternalStore(noSubscribe, expectedPlusFeatures, () => null)");
+   });
+ });
+diff --git a/lib/prayers/__tests__/prayersHome.test.ts b/lib/prayers/__tests__/prayersHome.test.ts
+index 976c378b4..6d48fdf22 100644
+--- a/lib/prayers/__tests__/prayersHome.test.ts
++++ b/lib/prayers/__tests__/prayersHome.test.ts
+@@ -405,7 +405,7 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
+     for (const c of book) expect(c, c.category).not.toHaveProperty("numeral");
+     expect(book.map((c) => c.nameKey)).toEqual(["prayers.category.daily", "prayers.category.dailyLife", "saints.theChurchYear", "prayers.category.devotional"]);
+     expect(FIRST_OPEN).toBe(0);
+-    expect(code(BOOK)).toContain("useState<Open>({ at: FIRST_OPEN, snap: null })");
++    expect(code(BOOK)).toContain('useOpenKept<number | null>("prayer-book", FIRST_OPEN)');
+   });
+ 
+   it("holds the daily rule's prayers to their length, then Today's prayer, then the Hours as one row", () => {
+diff --git a/lib/prayers/__tests__/signInSends.test.ts b/lib/prayers/__tests__/signInSends.test.ts
+new file mode 100644
+index 000000000..a9fdbcbcd
+--- /dev/null
++++ b/lib/prayers/__tests__/signInSends.test.ts
+@@ -0,0 +1,157 @@
++// Six days kept without an account, then a sign-in: "6 days" fell to "1 day" at once and stayed so until the app was
++// closed and opened again, since the account was asked for the streak before the phone's days were sent, and nothing
++// sent them (found by 2.1's gate, December 27, 2026). No browser here: React's hooks are run by hand, and the server
++// is a set of days.
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++const world = vi.hoisted(() => ({
++  user: null as { id: string } | null,
++  tell: [] as ((event: string, session: { user: { id: string } } | null) => void)[],
++  asked: [] as string[],
++  kept: new Set<string>(),
++  ours: true,
++  post: "ok" as "ok" | "fails" | "hangs",
++}));
++
++vi.mock("react", async (original) => ({
++  ...(await original<typeof import("react")>()),
++  useSyncExternalStore: (subscribe: (l: () => void) => void, get: () => unknown) => (subscribe(() => {}), get()),
++  useEffect: (run: () => void) => void run(),
++  useMemo: (make: () => unknown) => make(),
++}));
++vi.mock("@/lib/useMounted", () => ({ useMounted: () => true }));
++vi.mock("@/lib/ui/softTick", () => ({ softTick: () => {} }));
++vi.mock("@/lib/profile/myPicture", () => ({ useMyPicture: () => (world.user ? { state: "in", name: "Maria", picture: null } : { state: "out" }) }));
++vi.mock("@/lib/supabase/localSession", () => ({ readLocalSessionUser: () => world.user }));
++vi.mock("@/lib/accounts/gate", () => ({ deviceMatchesAccount: () => world.ours }));
++vi.mock("@/lib/supabase/client", () => ({
++  createClient: () => ({
++    auth: {
++      getUser: async () => ({ data: { user: world.user } }),
++      onAuthStateChange: (tell: (typeof world.tell)[number]) => (world.tell.push(tell), { data: { subscription: { unsubscribe: () => {} } } }),
++    },
++  }),
++}));
++vi.mock("@/lib/api/client", () => ({
++  apiFetch: async (url: string, init?: { method?: string; body?: string }) => {
++    const { computeStreak, weekStrip } = await import("@/lib/streak/compute");
++    const { todayKey } = await import("@/lib/rhythm/dayKey");
++    world.asked.push(`${init?.method ?? "GET"} ${url.split("?")[0]}`);
++    if (init?.method === "POST") {
++      if (world.post === "hangs") return new Promise(() => {});
++      if (world.post === "fails") throw new Error("offline");
++      for (const c of JSON.parse(init.body!).completions) world.kept.add(c.date);
++      return { ok: true };
++    }
++    if (url.startsWith("/api/prayer/sync")) return { ok: true, json: async () => ({ completions: [...world.kept].map((date) => ({ ruleId: "morning", date })), intentions: { living: [], departed: [] } }) };
++    const today = todayKey();
++    return { ok: true, json: async () => ({ state: "ok", today, ...computeStreak([...world.kept], today), saved: false, strip: weekStrip([...world.kept], today) }) };
++  },
++}));
++
++const daysAgo = (n: number) => new Date(Date.UTC(2026, 11, 27 - n)).toISOString().slice(0, 10);
++const sent = () => world.asked.filter((a) => a === "POST /api/prayer/sync").length;
++let streak: () => number;
++
++/** The app opened on a phone with six days kept, with or without somebody signed in. */
++async function opened(user: { id: string } | null) {
++  world.user = user;
++  const { installPrayerSyncBridge } = await import("../sync");
++  const { useStreak: read } = await import("@/lib/streak/useStreak");
++  streak = () => read().current;
++  installPrayerSyncBridge();
++  for (const tell of world.tell) tell("INITIAL_SESSION", user && { user });
++  streak();
++  await vi.advanceTimersByTimeAsync(5_000);
++}
++function signIn(id = "u1") {
++  world.user = { id };
++  for (const tell of world.tell) tell("SIGNED_IN", { user: { id } });
++  return streak();
++}
++
++beforeEach(() => {
++  vi.resetModules();
++  vi.useFakeTimers({ now: new Date("2026-12-27T15:00:00Z") });
++  Object.assign(world, { user: null, tell: [], asked: [], kept: new Set([daysAgo(0)]), ours: true, post: "ok" });
++  const store = new Map([["purify.prayers.morning.dates", JSON.stringify([5, 4, 3, 2, 1, 0].map(daysAgo))]]);
++  const localStorage = {
++    getItem: (k: string) => store.get(k) ?? null,
++    setItem: (k: string, v: string) => void store.set(k, v),
++    removeItem: (k: string) => void store.delete(k),
++    key: (i: number) => [...store.keys()][i] ?? null,
++    get length() {
++      return store.size;
++    },
++  };
++  vi.stubGlobal("window", Object.assign(new EventTarget(), { localStorage }));
++  vi.stubGlobal("localStorage", localStorage);
++  vi.stubGlobal("document", Object.assign(new EventTarget(), { visibilityState: "visible" }));
++});
++
++describe("days kept without an account, then a sign-in", () => {
++  it("are sent before the streak is asked for, and the count never falls", async () => {
++    await opened(null);
++    expect(world.asked).toEqual([]);
++    expect(signIn()).toBe(6);
++    const seen = new Set<number>();
++    for (let ms = 0; ms < 6_000; ms += 100) {
++      await vi.advanceTimersByTimeAsync(100);
++      seen.add(streak());
++    }
++    expect([...seen]).toEqual([6]);
++    expect(world.asked.indexOf("POST /api/prayer/sync")).toBe(0);
++    expect(world.asked).toContain("GET /api/streak");
++  });
++
++  it("and what is prayed after it goes up too, with no fresh start", async () => {
++    await opened(null);
++    signIn();
++    await vi.advanceTimersByTimeAsync(6_000);
++    const before = sent();
++    window.dispatchEvent(new CustomEvent("purify:prayer-completed"));
++    await vi.advanceTimersByTimeAsync(1_000);
++    expect(sent()).toBe(before + 1);
++  });
++
++  it("said again at each return to the app, sends nothing again; after a sign-out nothing goes", async () => {
++    await opened(null);
++    signIn();
++    await vi.advanceTimersByTimeAsync(6_000);
++    const before = sent();
++    signIn();
++    signIn();
++    await vi.advanceTimersByTimeAsync(6_000);
++    expect(sent()).toBe(before);
++    world.user = null;
++    for (const tell of world.tell) tell("SIGNED_OUT", null);
++    window.dispatchEvent(new CustomEvent("purify:prayer-completed"));
++    await vi.advanceTimersByTimeAsync(6_000);
++    expect(sent()).toBe(before);
++  });
++
++  it("another account's things on the phone are not sent", async () => {
++    await opened(null);
++    world.ours = false;
++    signIn();
++    await vi.advanceTimersByTimeAsync(6_000);
++    expect(sent()).toBe(0);
++    expect(world.asked).toContain("GET /api/streak");
++  });
++
++  it.each(["fails", "hangs"] as const)("when the sending %s the server's answer stands, within a few seconds", async (how) => {
++    await opened(null);
++    world.post = how;
++    expect(signIn()).toBe(6);
++    await vi.advanceTimersByTimeAsync(4_500);
++    expect(world.asked).toContain("GET /api/streak");
++    expect(streak()).toBe(1);
++  });
++
++  it("the app opened by a reader already signed in sends nothing of its own", async () => {
++    await opened({ id: "u1" });
++    signIn();
++    await vi.advanceTimersByTimeAsync(5_000);
++    expect(world.asked).toEqual(["GET /api/streak"]);
++  });
++});
+diff --git a/lib/prayers/sync.ts b/lib/prayers/sync.ts
+index 1dd8a8547..73f327a98 100644
+--- a/lib/prayers/sync.ts
++++ b/lib/prayers/sync.ts
+@@ -12,6 +12,7 @@
+ 
+ import { apiFetch } from "@/lib/api/client";
+ import { createClient } from "@/lib/supabase/client";
++import { readLocalSessionUser } from "@/lib/supabase/localSession";
+ import {
+   readIntentions,
+   readPrayedDates,
+@@ -183,14 +184,32 @@ export async function syncPrayersFromServer(): Promise<void> {
+ }
+ 
+ /**
+- * Called from PostSignInBridge after a fresh sign-in. Pushes whatever the
+- * user has locally up to the server, then pulls down to absorb other devices.
++ * After a fresh sign-in (the bridge below): sends whatever the reader has on
++ * the device, says so, then takes in what their other devices sent.
+  */
+-export async function pushOnFirstSignIn(): Promise<void> {
++export async function pushOnFirstSignIn(sent?: () => void): Promise<void> {
+   await pushAllLocalPrayerState();
++  sent?.();
+   await syncPrayersFromServer();
+ }
+ 
++/** The device's days on their way to the account that has just signed in. */
++let onTheirWay: Promise<void> | null = null;
++/** No longer than this is their sending waited for. */
++const SENT_WAIT_MS = 4_000;
++
++/**
++ * Settles once the device's days are with the account that has just signed in,
++ * or could not be sent; at any other time, at once. The streak waits for it
++ * (lib/streak/useStreak.ts): asked first, the server knew none of the days
++ * kept without an account, and "6 days" fell to "1 day" at the sign-in.
++ */
++export async function deviceDaysSent(): Promise<void> {
++  if (!onTheirWay) return;
++  await Promise.race([onTheirWay, new Promise((late) => setTimeout(late, SENT_WAIT_MS))]);
++  onTheirWay = null;
++}
++
+ // ── Background bridge (mounted once in the (app) layout) ────────────────────
+ 
+ let started = false;
+@@ -220,6 +239,18 @@ export function installPrayerSyncBridge(): () => void {
+   }
+   checkAuth();
+ 
++  // An account that signs in while the app is open: the days go up at once, and what is prayed after it follows.
++  // Said again at each return to the app, so only an account that was not in before sends.
++  let account = readLocalSessionUser()?.id ?? null;
++  const { data } = createClient().auth.onAuthStateChange((event, session) => {
++    const now = session?.user?.id ?? null;
++    const came = event === "SIGNED_IN" && now !== null && now !== account;
++    account = now;
++    signedIn = now !== null;
++    // On a timer: the callback runs inside the auth lock (lib/profile/myPicture.ts).
++    if (came) onTheirWay = new Promise((sent) => setTimeout(() => void pushOnFirstSignIn(sent), 0));
++  });
++
+   function maybePush() {
+     if (signedIn !== true) return;
+     if (timer) clearTimeout(timer);
+@@ -233,6 +264,7 @@ export function installPrayerSyncBridge(): () => void {
+   window.addEventListener(WALL_EVENT, maybePush);
+ 
+   return () => {
++    data.subscription.unsubscribe();
+     window.removeEventListener("purify:prayer-completed", maybePush);
+     window.removeEventListener("purify:intentions", maybePush);
+     window.removeEventListener(WALL_EVENT, maybePush);
+diff --git a/lib/premium/__tests__/paywallB.test.ts b/lib/premium/__tests__/paywallB.test.ts
+index 01934291e..1b0564947 100644
+--- a/lib/premium/__tests__/paywallB.test.ts
++++ b/lib/premium/__tests__/paywallB.test.ts
+@@ -51,18 +51,22 @@ describe("the premium surfaces", () => {
+     }
+   });
+ 
+-  it("draw the scribe the apps carry, not one they must fetch", () => {
++  it("draw our own library, which the apps carry, not a picture they must fetch", () => {
++    // The paywall's two places draw it through KeptPaywall (1.8, R2). It took the place of the scribe of St Prochorus's
++    // icon, held in Venice, in 2.1 (his yes, 2026-12-27). The icon stays where it is not selling anything: Community's
++    // compose sheet and the last card of the first steps, so its file stays too.
+     expect(fs.existsSync("public/premium/scribe.v1.webp")).toBe(true);
+-    // The paywall's two places draw him through KeptPaywall (1.8, R2).
+-    // In Silver Night (2.0) the whole library's picture in his place, carried the same way (public/art/).
++    for (const file of SURFACES) expect(code(file), file).not.toContain("/premium/scribe");
+     for (const file of ["components/billing/KeptPaywall.tsx", "components/premium/PlanScreen.tsx"]) {
+-      expect(code(file), file).toContain('src={artOn ? ART.plus.webp : "/premium/scribe.v1.webp"}');
++      expect(code(file), file).toContain("src={ART.plus.webp}");
+     }
+     expect(fs.existsSync("public/art/plus.webp")).toBe(true);
++    // The library is dark: on the light palettes the page rises over its foot, or the headline is ink on black.
++    expect(code("components/billing/KeptPaywall.tsx")).toContain('hidden [html[data-reading-mode=parchment]_&]:block" style={{ background: PAPER_RISES }}');
+     expect(code("components/billing/PlusPaywall.tsx")).toContain("<KeptHero");
+     expect(code("components/billing/UpgradeModal.tsx")).toContain("<KeptHero");
+     // A carried picture: the export keeps it (scripts/native-build.mjs sets aside only the streamed folders).
+-    expect(code("scripts/native-build.mjs")).not.toMatch(/\["public", "premium"\]/);
++    expect(code("scripts/native-build.mjs")).not.toMatch(/\["public", "(?:premium|art)"\]/);
+   });
+ });
+ 
+diff --git a/lib/premium/__tests__/paywallDesktop.test.ts b/lib/premium/__tests__/paywallDesktop.test.ts
+index 13a3627f8..65e26d8e2 100644
+--- a/lib/premium/__tests__/paywallDesktop.test.ts
++++ b/lib/premium/__tests__/paywallDesktop.test.ts
+@@ -21,11 +21,11 @@ describe("the paywall on a computer", () => {
+     expect(sheet).toContain("lg:static lg:col-start-1 lg:row-start-2");
+   });
+ 
+-  it("keeps the plans whole at any height: the scribe takes what they leave", () => {
++  it("keeps the plans whole at any height: the picture takes what they leave", () => {
+     expect(read("components/billing/KeptPaywall.tsx")).toContain('sheet ? "h-[196px] lg:h-auto lg:min-h-[120px] lg:flex-1"');
+   });
+ 
+-  it("keeps the phone's sheet as it was: the scribe gives way to a feature tried, the plans held at the foot", () => {
++  it("keeps the phone's sheet as it was: the picture gives way to a feature tried, the plans held at the foot", () => {
+     expect(sheet).toContain('tryer.row && "max-lg:hidden"');
+     expect(sheet).toContain('className="sticky bottom-0 z-10 -mx-5 mt-5 pb-1');
+   });
+diff --git a/lib/premium/__tests__/paywallR2.test.ts b/lib/premium/__tests__/paywallR2.test.ts
+index 8c09622e5..3a8160581 100644
+--- a/lib/premium/__tests__/paywallR2.test.ts
++++ b/lib/premium/__tests__/paywallR2.test.ts
+@@ -263,7 +263,7 @@ describe("every legal line the paywall had", () => {
+ });
+ 
+ describe("kept by those it helps", () => {
+-  it("is the headline and the app's own line over the scribe", () => {
++  it("is the headline and the app's own line over the library", () => {
+     const hero = bare("components/billing/KeptPaywall.tsx");
+     expect(hero).toContain('t("plus.kept.title")');
+     expect(hero).toContain('t("plus.footer")');
+diff --git a/lib/premium/__tests__/plusParts.test.ts b/lib/premium/__tests__/plusParts.test.ts
+index df4a5b94b..6ac69f495 100644
+--- a/lib/premium/__tests__/plusParts.test.ts
++++ b/lib/premium/__tests__/plusParts.test.ts
+@@ -16,6 +16,7 @@ import { DOWNLOADABLE_BIBLES } from "@/lib/bible/downloads/catalog";
+ import { chantBySlug } from "@/lib/chants/registry.server";
+ import { CHANT_SAVING } from "@/lib/chants/saving";
+ import { coverById } from "@/lib/journal/covers";
++import { heritageNamedIn } from "@/lib/marketing/heritagePictures";
+ import {
+   PART_COMPARE,
+   PART_COVERS,
+@@ -163,6 +164,9 @@ describe("what each specimen shows is the app's own", () => {
+     for (const file of PART_COVERS) {
+       expect(coverById(file)?.src, file).toBe(`/saints/icons/${file}`);
+       expect(fs.existsSync(path.join(process.cwd(), "public/saints/icons", file)), file).toBe(true);
++      // Where Plus is sold, no work that stands in Greece or Italy (his rule of November). The two by name stood here.
++      expect(heritageNamedIn(file), file).toEqual({});
++      expect(["catherine-of-alexandria.jpg", "anthony-the-great.jpg"]).not.toContain(file);
+     }
+   });
+ 
+diff --git a/lib/premium/plusParts.ts b/lib/premium/plusParts.ts
+index d0399c245..98801d2bb 100644
+--- a/lib/premium/plusParts.ts
++++ b/lib/premium/plusParts.ts
+@@ -55,9 +55,12 @@ export const PART_REFS = { ...TRY_CHAPTER, verse: 3, most: 4 } as const;
+ /**
+  * The journal's covers: three of the pictures its cover picker offers
+  * (lib/journal/covers.ts, COVERS), by the file's name, which is what a page
+- * keeps.
++ * keeps. None of a work that stands in Greece or Italy
++ * (lib/marketing/heritagePictures.ts): this is where Plus is sold. St Mary
++ * Magdalene's icon is in Clinton, Massachusetts, St Nicholas's in the
++ * Kirillo-Belozersky monastery in Russia.
+  */
+-export const PART_COVERS: readonly string[] = ["catherine-of-alexandria.jpg", "anthony-the-great.jpg", "alexander-nevsky.jpg"];
++export const PART_COVERS: readonly string[] = ["mary-magdalene.v2.jpg", "nicholas-the-wonderworker.v2.jpg", "alexander-nevsky.jpg"];
+ 
+ /**
+  * Listen offline: the Prayer Rope Anthem as a saved recording's row, its own
+diff --git a/lib/premium/sheetParts.ts b/lib/premium/sheetParts.ts
+index 67dea4308..670decd73 100644
+--- a/lib/premium/sheetParts.ts
++++ b/lib/premium/sheetParts.ts
+@@ -6,7 +6,7 @@
+ // reviews and the plans, about 700 pieces: at a phone's speed the tap held
+ // the phone 0.18 to 0.22s, 0.2 to 0.32s the first time, before it began to rise.
+ //
+-// It now rises with what its first screen shows, the scribe, the first two
++// It now rises with what its first screen shows, the picture, the first two
+ // parts and the plans, and the rest is drawn once it has risen, a few parts at
+ // a time, each once the last is drawn and the phone is free; the reviews come
+ // with the last parts. The commentary sheet's way (lib/bible/sheetCards.ts,
+@@ -20,7 +20,7 @@ import { SHEET_RISE_MS } from "@/lib/ui/useDraggableSheet";
+ 
+ /**
+  * The parts the sheet rises with. At 390x844 and 412x915 its first screen
+- * shows the first part and the top of the second between the scribe and the
++ * shows the first part and the top of the second between the picture and the
+  * plans; on a computer the right column shows the first two.
+  */
+ export const FIRST_PARTS = 2;
+diff --git a/lib/profile/__tests__/keptOnDevice.test.ts b/lib/profile/__tests__/keptOnDevice.test.ts
+index 4b7f2cc0b..064889361 100644
+--- a/lib/profile/__tests__/keptOnDevice.test.ts
++++ b/lib/profile/__tests__/keptOnDevice.test.ts
+@@ -82,6 +82,30 @@ describe("a name kept on the device, before the network answers", () => {
+   });
+ });
+ 
++describe("the patron saint's name on Profile and You", () => {
++  // It broke inside a word ("St. Cathe / rine of") where the column beside the button had no room for one.
++  it.each([
++    [100.4, 100.4, false],
++    [100.5, 100.4, true],
++  ])("a longest word of %s in %s: under the picture, %s", async (need, beside, below) => {
++    vi.stubGlobal("document", {});
++    const { useNameFits: fit } = await import("@/components/profile/nameFits");
++    const line = { clientWidth: 328, getBoundingClientRect: () => ({ width: 328 }), dataset: {} as Record<string, string> };
++    const saint = { style: { width: "" }, getBoundingClientRect: () => ({ width: saint.style.width === "min-content" ? need : 328 }) };
++    at.refs = [line, { getBoundingClientRect: () => ({ width: beside }) }, {}, saint];
++    fit("Maria", false, false, "St. Catherine of Alexandria");
++    expect("patronBelow" in line.dataset).toBe(below);
++    expect(saint.style.width).toBe("");
++  });
++
++  it("breaks between words only", async () => {
++    const { readFileSync } = await import("node:fs");
++    const piece = readFileSync(`${process.cwd()}/components/profile/ReaderIdentity.tsx`, "utf8");
++    expect(piece).toMatch(/<span lang="en" dir="ltr" className="[^"]*\[overflow-wrap:break-word\][^"]*">\s*\{saint\.name\}/);
++    expect(piece).not.toContain("overflow-wrap:anywhere");
++  });
++});
++
+ describe("a supporter's mark", () => {
+   // A phone's larger letters (Android) multiply every size of letters, and the computed size holds that already.
+   it.each([1, 1.15, 1.3])("stays beside a name set smaller, whatever part of a pixel the row has, letters times %s", async (phone) => {
+diff --git a/lib/readAloud/__tests__/week.test.ts b/lib/readAloud/__tests__/week.test.ts
+index e955a3af9..b3fdb5aa6 100644
+--- a/lib/readAloud/__tests__/week.test.ts
++++ b/lib/readAloud/__tests__/week.test.ts
+@@ -33,7 +33,7 @@ let userJob: { book: string; waiting: null | "wifi" } | null = null;
+ /** Called as a chapter is fetched, before it is on the phone: what a reader does meanwhile. */
+ let meanwhile: ((key: string) => void) | null = null;
+ 
+-vi.mock("@/lib/entitlements/usePlusFeatures", () => ({ plusFeaturesNow: async () => plus }));
++vi.mock("@/lib/entitlements/usePlusFeatures", () => ({ plusFeaturesHeard: async () => plus === true }));
+ vi.mock("@/lib/platform/native", () => ({ isNativeClient: () => true, isIOSClient: () => ios }));
+ vi.mock("@/lib/media/streamed", () => ({ streamedUrl: (p: string) => `https://purifyapp.net${p}` }));
+ vi.mock("../saving", () => ({
+diff --git a/lib/readAloud/week.ts b/lib/readAloud/week.ts
+index 560ac86b3..316d98034 100644
+--- a/lib/readAloud/week.ts
++++ b/lib/readAloud/week.ts
+@@ -27,7 +27,7 @@ import { useSyncExternalStore } from "react";
+ 
+ import { dayReadings, readingsOptionsFor, startOfDayLocal, type CalStyle } from "@/lib/calendar/orthodox";
+ import { readCalendarStyleDefault } from "@/lib/calendar/styleDefault";
+-import { plusFeaturesNow } from "@/lib/entitlements/usePlusFeatures";
++import { plusFeaturesHeard } from "@/lib/entitlements/usePlusFeatures";
+ import { streamedUrl } from "@/lib/media/streamed";
+ import { isNativeClient } from "@/lib/platform/native";
+ import { placesOf } from "@/lib/readings/places";
+@@ -122,8 +122,8 @@ export async function keepWeek(now: Date = new Date()): Promise<void> {
+     if (!weekReadingsOn()) return;
+     const job = getSaving().job;
+     if (job && !job.waiting) return;
+-    // Only with a sure yes: nothing is fetched on a guess.
+-    if ((await plusFeaturesNow()) !== true) return;
++    // Only with a sure yes: nothing is fetched on a guess, nor on what the phone last heard.
++    if (!(await plusFeaturesHeard())) return;
+     const net = connection();
+     const onWifi = async () => {
+       const s = await net.status();
+diff --git a/lib/shop/__tests__/cartScreensHeld.test.ts b/lib/shop/__tests__/cartScreensHeld.test.ts
+index 2a10adb60..e2a66279e 100644
+--- a/lib/shop/__tests__/cartScreensHeld.test.ts
++++ b/lib/shop/__tests__/cartScreensHeld.test.ts
+@@ -129,3 +129,19 @@ describe("the cart's colours on every palette", () => {
+     for (const src of [cart, bump]) expect(src).not.toMatch(/text-paper\/40 line-through/);
+   });
+ });
++
++describe("a pill's words in one line on a phone", () => {
++  // Side by side at 360 and 390 each broke into two lines, in a pill made for one.
++  it.each(["CheckoutSuccessClient.tsx", "CheckoutCancelledClient.tsx"])("%s: one under the other on a phone, side by side from 430 where both have room", (file) => {
++    const page = read(file);
++    expect(page).toMatch(/mt-8 flex flex-col justify-center gap-3 min-\[430px\]:flex-row min-\[430px\]:flex-wrap">/);
++    expect(page.match(/inline-flex min-h-\[48px\] items-center justify-center rounded-pill/g)).toHaveLength(2);
++  });
++  it("the same on the shop's support page", () => {
++    expect(read("ShopSupportClient.tsx")).toMatch(/mt-4 flex flex-col gap-3 text-center min-\[430px\]:flex-row min-\[430px\]:flex-wrap min-\[430px\]:items-center min-\[430px\]:gap-4">/);
++  });
++
++  it("and the Plus chip on the florilegium's Keep never breaks", () => {
++    expect(read("../florilegium/StarterPage.tsx")).toContain('cn(PREMIUM_CHIP, "shrink-0 whitespace-nowrap")');
++  });
++});
+diff --git a/lib/streak/useStreak.ts b/lib/streak/useStreak.ts
+index b346b5707..427b4403a 100644
+--- a/lib/streak/useStreak.ts
++++ b/lib/streak/useStreak.ts
+@@ -4,6 +4,7 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
+ 
+ import { apiFetch } from "@/lib/api/client";
+ import { PRAYER_EVENT, readPrayedDates } from "@/lib/prayers/storage";
++import { deviceDaysSent } from "@/lib/prayers/sync";
+ import { useMyPicture } from "@/lib/profile/myPicture";
+ import { todayKey, type DayKey } from "@/lib/rhythm/dayKey";
+ import { softTick } from "@/lib/ui/softTick";
+@@ -144,6 +145,9 @@ async function fetchServer(force = false): Promise<void> {
+   if (inflight) return inflight;
+   inflight = (async () => {
+     try {
++      // Just signed in, the days kept without an account go up first; until then the device's own count stands.
++      await deviceDaysSent();
++      if (!signedIn) return;
+       const res = await apiFetch(`/api/streak?tz=${encodeURIComponent(zone())}`, { cache: "no-store" });
+       if (!res.ok) return;
+       const body = (await res.json()) as StreakPayload;
+diff --git a/lib/today/__tests__/churchToday.test.ts b/lib/today/__tests__/churchToday.test.ts
+index c2cd32803..1439265b0 100644
+--- a/lib/today/__tests__/churchToday.test.ts
++++ b/lib/today/__tests__/churchToday.test.ts
+@@ -395,6 +395,35 @@ describe("The Church today, before the device knows the day", () => {
+ // seven palettes, Today in the Nativity Fast. The English stands at the
+ // reader's start, as Heresies' names do; on Today by its own run's end
+ // (rtl:text-end on a left-to-right run), since Today names no side.
++// A long small line ran into the picture at the full 64% ("The last of the Twelve Minor Prophets", January 3: 2.6 to
++// 3.2:1 at 360 on six of the seven looks), so the words end where the shade is still solid.
++describe("the words on the saint's band and on History's beside it", () => {
++  it("call a feast a feast: January 1 and Theophany read \"Today's Saint\"", async () => {
++    const { readFileSync } = await import("node:fs");
++    const src = readFileSync(`${process.cwd()}/components/today/ChurchTodayRail.tsx`, "utf8");
++    // Only where no saint of the day is the band's own: a saint's band keeps its word on a feast too.
++    expect(src).toMatch(/headline\.note \? \{ plain: headline\.note \} : null, picture: null, href: "\/calendar", feast: headline\.kind === "feast" \}/);
++    expect(src).toContain('{t(saint.feast ? "community.feastDay" : "today.saintEyebrow")}');
++  });
++
++  it("end where the shade over his picture is still solid, on a phone and in a computer's row", async () => {
++    const { readFileSync } = await import("node:fs");
++    const src = readFileSync(`${process.cwd()}/components/today/ChurchTodayRail.tsx`, "utf8");
++    const at = src.indexOf("function SaintBand(");
++    const band = src.slice(at, src.indexOf("const look =", at));
++    const n = (re: RegExp) => Number(re.exec(band)?.[1]);
++    // The band is 328 wide on the smallest phone, and the words keep 16 from their own end.
++    expect(n(/"max-w-\[(\d+)%\]"/) - (16 / 328) * 100).toBeLessThanOrEqual(n(/ from-\[(\d+)%\]/));
++    expect(n(/"lg:max-w-\[(\d+)%\]"/)).toBeLessThanOrEqual(n(/lg:from-\[(\d+)%\]/));
++    // The same three numbers: History's fell short too, on each of its five days (3.4 to 4.5:1).
++    const history = readFileSync(`${process.cwd()}/components/today/HistoryDayBand.tsx`, "utf8");
++    for (const part of ["max-w-[58%]", "from-[54%]", "to-[78%]"]) {
++      expect(band).toContain(part);
++      expect(history).toContain(part);
++    }
++  });
++});
++
+ describe("the saint's band in a right-to-left language", () => {
+   it("keeps the saint's English name and line at the reader's start, off his picture", async () => {
+     const { readFileSync } = await import("node:fs");
+diff --git a/lib/ui/__tests__/openKept.test.ts b/lib/ui/__tests__/openKept.test.ts
+new file mode 100644
+index 000000000..a179f2cf1
+--- /dev/null
++++ b/lib/ui/__tests__/openKept.test.ts
+@@ -0,0 +1,69 @@
++// What a reader opened on a page is open still when they come back to it (../openKept.ts): a chapter of the prayer
++// book, and "Every day of the plan". Before, Back found the chapter shut and the daily rule open in its place.
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++import { createElement, type ComponentProps } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++const at = vi.hoisted(() => ({ back: false }));
++vi.mock("@/lib/ui/scrollReset", async (original) => ({ ...(await original<object>()), cameBack: () => at.back }));
++vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), usePathname: () => "/here/" }));
++
++import { MessagesProvider } from "@/components/i18n/MessagesProvider";
++import { PlanPath } from "@/components/plans/PlanPath";
++import { PrayerBookContents } from "@/components/prayers/PrayerBookContents";
++import en from "@/lib/i18n/messages/en.json";
++import { READING_PLANS } from "@/lib/plans/plans";
++import { keepOpen, openKept, resetOpenKeptForTests } from "../openKept";
++
++const draw = (piece: ReturnType<typeof createElement>) =>
++  renderToStaticMarkup(createElement(MessagesProvider, { locale: "en", messages: en, children: piece } as ComponentProps<typeof MessagesProvider>));
++
++beforeEach(() => {
++  at.back = false;
++  resetOpenKeptForTests();
++});
++
++describe("what a reader had open", () => {
++  it("is given back to one who came back, and not to a fresh visit", () => {
++    keepOpen("/prayers/ prayer-book", 1);
++    expect(openKept("/prayers/ prayer-book", 0)).toBe(0);
++    at.back = true;
++    expect(openKept("/prayers/ prayer-book", 0)).toBe(1);
++    expect(openKept("/elsewhere/ prayer-book", 0)).toBe(0);
++  });
++
++  it("holds all shut as well as one open, and lets the oldest go first", () => {
++    at.back = true;
++    keepOpen("a", null);
++    expect(openKept<number | null>("a", 0)).toBeNull();
++    for (let i = 0; i < 24; i += 1) keepOpen(`p${i}`, i);
++    expect(openKept<number | null>("a", 0)).toBe(0);
++    expect(openKept("p0", -1)).toBe(0);
++  });
++});
++
++describe("the pages draw it so from the first", () => {
++  it("the prayer book's chapter", () => {
++    const open = () => [...draw(createElement(PrayerBookContents, { hourNow: null })).matchAll(/data-chapter-at="(\d)" aria-expanded="true"/g)].map((m) => m[1]).join();
++    keepOpen("/here/ prayer-book", 1);
++    expect(open()).toBe("0");
++    at.back = true;
++    expect(open()).toBe("1");
++  });
++
++  it("every day of the plan", () => {
++    const plan = READING_PLANS[0];
++    const days = () => (draw(createElement(PlanPath, { plan, progress: undefined, today: 0, justRead: null, bookName: (s) => s, onToggle: () => {} })).match(/data-plan-day=/g) ?? []).length;
++    keepOpen(`/here/ days of ${plan.id}`, true);
++    const shut = days();
++    at.back = true;
++    expect(days()).toBe(shut + plan.days.length);
++  });
++
++  it("and each tap is kept", () => {
++    expect(readFileSync(join(process.cwd(), "components/prayers/PrayerBookContents.tsx"), "utf8")).toContain("keepOpen(next.at);");
++    expect(readFileSync(join(process.cwd(), "components/plans/PlanPath.tsx"), "utf8")).toMatch(/keep\(!all\);\s*setAll\(!all\);/);
++  });
++});
+diff --git a/lib/ui/__tests__/phoneLetters.test.ts b/lib/ui/__tests__/phoneLetters.test.ts
+index 1288d9d98..7dd1e284d 100644
+--- a/lib/ui/__tests__/phoneLetters.test.ts
++++ b/lib/ui/__tests__/phoneLetters.test.ts
+@@ -64,6 +64,37 @@ function title(wide: number, room: number) {
+   return { set: h1.style.fontSize, size: drawn(h1), whole: (wide * drawn(h1)) / TITLE_MAX_PX <= room + 1e-9 };
+ }
+ 
++describe("a title that even its smallest leaves cut", () => {
++  /** A title `wide` px at 19px, in `room` px beside the flame, which takes 60. */
++  const bar = (wide: number, room: number, info?: "prayers") => {
++    const on = new Set<string>();
++    const row = { setAttribute: (n: string) => void on.add(n), removeAttribute: (n: string) => void on.delete(n) };
++    const left = () => room + (on.has("data-streak-aside") ? 60 : 0);
++    const h1 = {
++      style: { fontSize: "" } as Record<string, string>,
++      own: () => `${TITLE_MAX_PX}`,
++      get clientWidth() { return Math.round(left()); },
++      width: () => (wide * drawn(h1)) / TITLE_MAX_PX,
++      get scrollWidth() { return Math.max(Math.round(left()), Math.round(h1.width())); },
++      getBoundingClientRect: () => ({ width: left() }),
++    };
++    at.refs = [h1, row];
++    MobileHeader({ title: "A word", info });
++    return () => ({ aside: on.has("data-streak-aside"), whole: h1.width() <= left() + 1e-9, size: drawn(h1) });
++  };
++
++  it("has the flame step aside, on a tab with the round i, and is whole", () => {
++    expect(bar(67.4, 44.81, "prayers")()).toEqual({ aside: true, whole: true, size: TITLE_MAX_PX });
++    expect(bar(98.3, 44.81, "prayers")()).toEqual({ aside: true, whole: true, size: TITLE_MAX_PX });
++  });
++
++  it("leaves the flame where the title fits, smaller or not, and on the tabs without the i", () => {
++    expect(bar(67.4, 70, "prayers")()).toEqual({ aside: false, whole: true, size: TITLE_MAX_PX });
++    expect(bar(67.4, 50, "prayers")().aside).toBe(false);
++    expect(bar(67.4, 44.81)().aside).toBe(false);
++  });
++});
++
+ /** The five tabs' words, each as wide as given at 12px, on a phone `width` wide. */
+ function tabs(widths: number[], width: number) {
+   const cell = (width - 24 - 18 - 16) / 5;
+diff --git a/lib/ui/__tests__/pictureCorners.test.ts b/lib/ui/__tests__/pictureCorners.test.ts
+index 0a69841b4..4bd26dbe7 100644
+--- a/lib/ui/__tests__/pictureCorners.test.ts
++++ b/lib/ui/__tests__/pictureCorners.test.ts
+@@ -147,12 +147,12 @@ describe("Today's readings band", () => {
+   });
+ 
+   it("leaves the band of a saint with no words of his own as it is: its wash lies over no picture at a corner", () => {
+-    // His face fills the end 54% of the band and the wash is opaque only up
+-    // to 46%, where the face begins, and clear by 76%, so at the start
++    // His face fills the end 54% of the band and the wash is opaque up to 54%,
++    // a little past where the face begins, and clear by 78%, so at the start
+     // corners there is no picture under it and at the end corners nothing
+     // over the face.
+     expect(rail).toContain('className={cn("pointer-events-none absolute inset-y-0 end-0 w-[54%] overflow-hidden", row && "lg:w-[48%]")}');
+-    expect(rail).toContain('"pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[46%] to-transparent to-[76%] rtl:bg-gradient-to-l",');
++    expect(rail).toContain('"pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[54%] to-transparent to-[78%] rtl:bg-gradient-to-l",');
+     // In Today's row on a computer (2.1, designs-2) the face is narrower and the wash longer, the same way round:
+     // opaque up to where the face begins (100 - 48 = 52), clear by 80, so still no picture under it at a corner.
+     expect(rail).toContain('row && "lg:from-[52%] lg:to-[80%]"');
+diff --git a/lib/ui/__tests__/wordsOnPicturesMends.test.ts b/lib/ui/__tests__/wordsOnPicturesMends.test.ts
+index 34af8f9b5..6aa351492 100644
+--- a/lib/ui/__tests__/wordsOnPicturesMends.test.ts
++++ b/lib/ui/__tests__/wordsOnPicturesMends.test.ts
+@@ -119,7 +119,7 @@ describe("words over pictures, mended", () => {
+     expect(src).toContain('<p className="mt-2 text-center font-sans text-[13px] leading-[1.45] text-paper/65">');
+   });
+ 
+-  it("The Plus hero's line at 80% on paper, where a title of one line lifts it onto the scribe's foot (Arabic)", () => {
++  it("The Plus hero's line at 80% on paper, where a title of one line lifts it onto the picture's foot (Arabic)", () => {
+     // "Plus pays for the servers and the work..." in Arabic read 3.77 to 4.04:1 on Light and the light looks at 390, 800
+     // and 1032; English, under a title of two lines, stands on the page and passed. At 75 it still read 4.20.
+     const src = read("components/billing/KeptPaywall.tsx");
+diff --git a/lib/ui/openKept.ts b/lib/ui/openKept.ts
+new file mode 100644
+index 000000000..076d2865e
+--- /dev/null
++++ b/lib/ui/openKept.ts
+@@ -0,0 +1,57 @@
++"use client";
++
++import { usePathname } from "next/navigation";
++import { useCallback, useEffect, useState } from "react";
++
++import { cameBack } from "@/lib/ui/scrollReset";
++
++/**
++ * What a reader had open on a page, for when they come back to it: a chapter
++ * of the prayer book (components/prayers/PrayerBookContents.tsx), "Every day
++ * of the plan" (components/plans/PlanPath.tsx). A row in it leads to another
++ * page, and Back used to find it shut, so the row was gone from under the
++ * reader's thumb.
++ *
++ * As a council's Father is kept (lib/councils/fatherShown.ts): for the visit,
++ * in memory, by the page's address, and given back only to a reader who came
++ * back by a step through history. A visit that goes forward begins as the
++ * page does.
++ */
++const kept = new Map<string, unknown>();
++
++/** How many are kept. A reader's way back is rarely this deep. */
++const KEEP = 24;
++
++/** The reader opened or shut it: this is what stands open now. */
++export function keepOpen(key: string, now: unknown): void {
++  kept.delete(key);
++  kept.set(key, now);
++  if (kept.size > KEEP) kept.delete(kept.keys().next().value as string);
++}
++
++/** What stood open when the reader left, if they have come back; else what the page begins with. */
++export function openKept<T>(key: string, first: T): T {
++  return kept.has(key) && cameBack() ? (kept.get(key) as T) : first;
++}
++
++/**
++ * `begin`: what to open as the page is drawn, so on Back it has its right
++ * length before the reader's place is put back (lib/ui/returnPlace.ts). The
++ * server and a page loaded afresh have nothing kept, so both draw `first`.
++ * `keep`: called with what is open after each tap.
++ */
++export function useOpenKept<T>(part: string, first: T): { begin: T; keep: (now: T) => void } {
++  const key = `${usePathname() ?? ""} ${part}`;
++  const [begin] = useState(() => openKept(key, first));
++  // A visit that went forward lets go of what an earlier one had open.
++  useEffect(() => {
++    if (!cameBack()) kept.delete(key);
++  }, [key]);
++  const keep = useCallback((now: T) => keepOpen(key, now), [key]);
++  return { begin, keep };
++}
++
++/** Test seam. */
++export function resetOpenKeptForTests(): void {
++  kept.clear();
++}
+diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
+index 30a1d923b..fde289302 100644
+--- a/scripts/export-walk.mjs
++++ b/scripts/export-walk.mjs
+@@ -3103,7 +3103,7 @@ await section(46, async () => {
+     await page.evaluate(() => document.fonts.ready);
+     await page.waitForTimeout(1600);
+     const m = await measure(page);
+-    must(!!m.identity && bare(m.identity.href) === "/account/profile" && m.identity.name === "reader" && m.identity.text.includes(en["profile.yourProfile"]) && !!m.picture && m.identity.box.top < m.picture.bottom, `signed in, the reader's name stands on the picture and opens their profile ("${m.identity?.text ?? "none"}")`);
++    must(!!m.identity && bare(m.identity.href) === "/account/profile" && m.identity.name === "Reader" && m.identity.text.includes(en["profile.yourProfile"]) && !!m.picture && m.identity.box.top < m.picture.bottom, `signed in, the reader's name stands on the picture and opens their profile ("${m.identity?.text ?? "none"}")`);
+     const neutral = (c) => {
+       const [r, g, b] = (c.match(/\d+(\.\d+)?/g) ?? []).map(Number);
+       return Math.max(r, g, b) - Math.min(r, g, b) <= 12;
+@@ -8184,6 +8184,21 @@ await section(48, async () => {
+       `${w}: with motion on a chapter folds open as a change inside the page, wiped to its length over a third of a second at the most (${frames.inPage} frames moving, ${frames.grows.join(", ") || "no"} ms, ${frames.last}px)`,
+     );
+ 
++    // A prayer followed from an opened chapter, and Back: the chapter stands open still, its row where the thumb left it.
++    const waking = '[data-prayer-book]:visible [data-open] a[href*="/prayers/upon-waking"]';
++    await page.locator(waking).evaluate((a) => a.scrollIntoView({ block: "center" }));
++    await page.waitForTimeout(600);
++    const left = await page.locator(waking).evaluate((a) => a.getBoundingClientRect().top);
++    await tap(page.locator(waking));
++    await page.waitForFunction(() => location.pathname.startsWith("/prayers/upon-waking"), null, { timeout: 15000 }).catch(() => {});
++    await page.waitForTimeout(800);
++    await page.goBack();
++    await page.waitForFunction(() => !!document.querySelector("[data-prayer-book] button[data-chapter-at]") && location.pathname === "/prayers/", null, { timeout: 15000 }).catch(() => {});
++    await page.waitForTimeout(1200);
++    const c3 = await chapters(page);
++    const again = await page.locator(waking).evaluate((a) => a.getBoundingClientRect().top, null, { timeout: 5000 }).catch(() => -9999);
++    must(c3.map((x) => x.open).join(" ") === "false true false false" && Math.abs(again - left) <= 2, `${w}: back from "Upon waking" its chapter stands open and the row where it was left (${c3.map((x) => (x.open ? "open" : "shut")).join(", ")}; ${Math.round(left)}px, then ${Math.round(again)}px)`);
++
+     // One search: no field on the page, and the bar's magnifier opens turned to Prayers.
+     const fields = await page.evaluate(() => [...document.querySelectorAll("[data-search-door], input[type=search]")].filter((e) => e.getClientRects().length > 0 && e.getBoundingClientRect().width > 0).length);
+     await page.evaluate(() => window.scrollTo(0, 0));
