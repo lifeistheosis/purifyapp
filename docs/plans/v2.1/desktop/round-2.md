@@ -4,10 +4,10 @@ A fresh checker's, who built none of it and mends nothing. Each piece has its ow
 
 | Piece | Tree | May it go live |
 |---|---|---|
-| A chapter's own end | `757db5f7`, the same files in `66228db6` and `c5a8c83c` | **Yes.** All five of my points are mended, the open sheet with them, and the pull feels as it does today. The apps' own build of it I walk last |
+| A chapter's own end | `757db5f7`; with `after.patch` in `b3271e02` and `cbcef62d` | **Yes.** All five of my points are mended, the open sheet with them, and the pull feels as it does today. The apps' own build of it I walk last |
 | A new reader's first steps, on a phone, a tablet and a computer | `66228db6`, the same files in `90330e7f` | **Yes, together with the week's card on Today and not before it.** All my points are mended but that one, and its card is built |
-| The wide notifications | `2ba560da`, the same in `757db5f7` | **Not yet: small mends.** On a tablet the reason a post was taken down is cut off, other windows come up over the open panel, a keyboard cannot see where it stands in it, and the keys move the page behind |
-| The week's card and the reminders on the website's Today (`today-week.patch`) | not in the tree yet | Ven sees it in a picture first, then I walk it |
+| The wide notifications | `b3271e02`, the same files in `cbcef62d` | **Yes.** All eight of my points are mended, and the picture now travels into What's new |
+| The week's card and the reminders on the website's Today (`today-week.patch`) | `cbcef62d` | Being walked |
 | The gift of Plus, the mend for a given Pro, the ten saints and the share button, Discover, Traffic | | Other checkers' |
 
 **How it was looked at.** Two production builds side by side on one machine, the new tree and the same tree without the piece, and https://purifyapp.net read beside them. Input went through the browser's own door for touches, wheel and keys, not through a page's script. The database was a stand-in; no reader was real, nothing was sent anywhere, and every count was caught at the door. All of it was Chromium.
@@ -64,6 +64,10 @@ Nothing that holds it. One nit: a plan's day left with its x at the very foot of
 
 - A real phone, and Safari and Firefox: none here.
 - The Android export and its walk of the reader. It comes last, and I add it here.
+
+## The four lines after it (`chapter-end/after.patch`)
+
+**Yes,** on `90330e7f`, and the same in `b3271e02`. With the language list at the foot open, no key turns the page any more: down, up, PageDown, End, Tab. Closed, the arrow turns it as today, and so do PageDown, Space and End from the page itself. The pull has its first tests of its own: of 29 breaks they catch 23. Not held: the pause made shorter, a finger or a wheel inside a sheet (the walk has them), and the light that stays on when a reader scrolls back up.
 
 ---
 
@@ -138,27 +142,27 @@ Nothing that holds it. One nit: a plan's day left with its x at the very foot of
 
 # The wide notifications, on a computer
 
-**May it go live: not yet, for the tree `2ba560da8e0886c4ea9481917f8c35aab169619c`; the same files stand in `757db5f7`.** Written on December 27, 2026.
+**May it go live: yes, for the tree `b3271e02b76187f7fecd47baf2639c8f9cae7a89`; the same files stand in `cbcef62defb9074c686cb39a60ae432d665d8903`.** Written on December 27, 2026. My first word, on `2ba560da`, was "not yet"; all eight points are mended (`notifications/after-check.patch`).
 
-**Why:** the panel does what it was drawn to do, and it reads and counts exactly as today's bell. Four mends come first: on a tablet the reason a post was taken down is cut off, another window comes up over the open panel, a keyboard cannot see where it stands, and the keys move the page behind. All four are small, and in one file or beside it.
+**Why:** the panel does what it was drawn to do, it reads and counts exactly as today's bell, and what was worse than today's is gone.
 
-## List 1: what is worse than today
+## My points, looked at again
 
-Worst first.
+1. **The note that says why something was taken down.** Whole. 42 notes in 21 languages at six widths from 768 to 1440, each read to its last letter: none is cut. A name of 60 letters stands whole too.
+2. **Another window over the open panel.** A priest's welcome, a gift's box, a saved streak and Keep Plus all wait while it is open, and come half a second to two seconds after it is put away, by Escape or by a click beside it, at 1440 and at 820. This was tried in a browser, all four.
+3. **The keyboard's ring.** The great picture, the video, a line and Remove each show a whole one.
+4. **The line at the list's foot.** Every stop of the keyboard, down and back up, stands at least 59 px above the soft edge's 44, with eleven lines and with fifty-five, at four sizes and in Arabic.
+5. **The keys and the wheel over the picture** move the list. The page behind stands still.
+6. **A tablet turned across 1024, a window dragged across it, or a phone turned across 768:** what was open stays open, as the panel or as the sheet, and one Escape closes it. Eight turns, there and back.
+7. **The small ones.** Undo is one Tab away and gives the focus back to the line that returns, also when its time runs out. The panel ends exactly where the bar ends, at twelve widths. A press beside it, by mouse or finger, short, long, dragged or with a slow processor, closes it and opens nothing, and the next press is the reader's own.
+8. **Its tests.** Broken 35 ways, they now catch 17, among them points 1 and 2 and the click beside it. Still free to break: points 3 to 6, the focus going in and coming back, and a line that is never removed. For after the push.
 
-1. **On a tablet, the note that says why something was taken down is cut before it has said it.** Every line in the panel has three lines and no more (`line-clamp-3`, `components/nav/bell/BellPanel.tsx`, `WideRow`), and the reason stands at the note's end: "Nous avons retiré votre publication : quelqu'un y est nommé ou montré sans son…". The Terms promise the reason, and nothing opens the note whole. There are 42 such notes (six things, seven reasons). At 768 wide some are cut in 18 of the 21 languages (28 of 42 in Filipino, 27 in French and Greek, one in English), at 820 in 15, at 834 in 14, at 960 in two, from 1024 in none. Today's sheet shows them whole. The note of care is let off the three lines already; this one should be too.
-2. **Another window comes up over the open panel.** A priest's welcome, a gift's box and the window for a saved streak wait while today's sheet is open. They do not see the panel, so whoever presses the bell in the first second or two of a page has one of them come up over it. The gift closes the panel. The welcome leaves it standing behind, with the keyboard still in it. Keep Plus waits as it should, for it asks about an open menu of the top bar too (`OPEN_MENU`, `lib/ui/inPageMove.ts`). `ClergyWelcomeHost.tsx`, `GiftBridge.tsx` and `StreakSavedHost.tsx` ask only about a sheet.
-3. **The great picture has no ring for the keyboard**, only a white line down its right edge; today's has a whole ring. Its own `outline-offset: -3px` loses to the house's 2px (`app/globals.css`, `*:focus-visible`), and the panel cuts what stands outside it. The lines have none either, as today: the row cuts it (`components/ui/SwipeRow.tsx`). There only "Remove", in place of the time, says where the keyboard stands.
-4. **The line the keyboard stands on at the foot of the list is faded out**, up to 44 of its 65 px, under the list's soft edge (`[data-bell-list]`, `app/globals.css`). Room below it as it scrolls into view would mend it.
-5. **Just opened, the keys and a wheel over the picture move the page behind.** PageDown and Space moved Discover 724 px behind the open panel, End to its foot, and the list stood still: the panel has the focus, and it is the list inside it that scrolls. Behind today's sheet nothing moves.
-6. **A tablet turned across 1024 wide, or a window dragged across it, loses the open panel.** There are two bells in the bar, one for each width, each with its own panel. The one that was open is hidden with its bell, still open, and takes one Escape before it lets go. Today's sheet stays up as the tablet turns.
-7. **Small.**
-   - Undo by keyboard is up to 20 stops away in the 5 seconds it stands, and after it the focus is nowhere.
-   - "Removed" is likely not said by a screen reader: the line that says it comes in together with its words. Today's stands ready before.
-   - From 768 to about 1230 wide the panel ends 13 px outside the bar's own edge (at 844 the panel ends at 823, the menu button at 810).
-   - A tap or click on a card beside the panel closes it and opens the card.
-   - A name of 60 letters, the most a reader can choose, is cut at 768 and 820 wide, and with it what that reader did. From 1024 it fits. Today it is read whole.
-8. **Its tests read the code's words, not what the panel does.** I broke it 16 ways: 5 were caught. Free to break: a click beside it, a keyboard that walks out, the focus going in and coming back, a row that is never removed, Undo not drawn, the picture not drawn. `chapterEndDrawn.test.ts` shows how to draw a part in a test.
+**The great picture now travels into What's new,** every time, at 1440 and at 390. The change is in the code that every picture uses, so I followed fifteen others to their pages and back, on a computer and a phone: the same as before.
+
+## List 1: what is small, none of it stops it
+
+1. At 768 wide with a pointer on the line, "Remove" stands 1 to 3 px from the words in Romanian and Italian.
+2. A finger that starts on the word "Notifications" moves the page behind. On the picture and the list it does not.
 
 ## List 2: what a visitor sees change
 
@@ -167,24 +171,17 @@ Worst first.
 3. A pointer on a line shows "Remove" where the time stood. "Removed" and Undo stand in the panel's own foot.
 4. A second press on the bell closes it. So do Escape, a click beside it, another page, and another menu of the bar.
 5. The bell and the account's picture never stand open together.
-6. **Who gets it:** every browser 768 wide or more. So a tablet has the panel, upright too, and so has a larger phone held on its side (844x390, 932x430). It fits and reads well on all of them. A phone upright, and a small one on its side (667x375), keep today's sheet.
-
-## The same on both (already so today)
-
-1. **The great picture opens What's new with a cut, not a movement.** Every time, at 1440 and at 390, the browser says "Unexpected duplicate view-transition-name: carried" and drops the change of page: the picture in the bell still wears the name when What's new's own puts it on (`lib/ui/routeMotion.ts`, `carryIn`). The rule is that a card carries its picture into its page, and this is now the largest picture in the bar. Worth mending with it.
-2. **Open at a chapter's end, the bell turned the page behind it.** Mended with the chapter's end in `757db5f7`; I look at it there.
+6. **Who gets it:** every browser 768 wide or more. So a tablet has the panel, upright too, and so has a larger phone held on its side (844x390, 932x430). A phone upright, and a small one on its side (667x375), keep today's sheet.
 
 ## Checked and well
 
 - **Every road in and out**: the bell, Escape, a click beside it, the bar's links, Back, a load, a line, the picture; a pointer that passes the account's picture on its way; the focus goes in and comes back to the bell.
 - **Remove and Undo** by mouse, keyboard and finger, two in a row, after 5 seconds, after opening again and after a load, and until nothing is left ("You're all caught up"). What is sent is the same as today.
 - **The count** (4, 9+, a new version not yet seen, gone on opening), and exactly the same requests as today's bell with nothing, with much, with a slow server and with one that fails.
-- **Every kind of notice** with its words and its address, among them a moderator's note, a priest's seal, a gift, the shop, a video. Long names, Greek and Arabic names in an English list.
-- **Twelve window sizes** from 767 to 2560, 150% and 200% zoom, less motion (it is simply there), eight other pages (it stands over everything, the page keeps its place), a reader with Plus.
-- **21 languages** at 1440 and 768, but for the notes in point 1; Arabic and Urdu mirrored right, by eye. **22 palettes and looks** by the house's own check with the pixels, in English and Arabic, with a video, with a pointer on a line, and in January: 0 failures.
-- **Keep Plus** waits for the panel and comes 2.4 seconds after it is put away, as today.
-- **Nothing of 2.1 before its day**: on December 31 at 23:58 the picture and its words are 2.0's, on January 1 they are 2.1's.
-- **Weight**: 3 KB more script and half a KB of style on every page.
+- **Every kind of notice** with its words and its address, among them a moderator's note, a priest's seal, a gift, the shop, a video.
+- **Sixteen window sizes** from 768 to 2560, 150% and 200% zoom, less motion (it is simply there), seven other pages, a reader with Plus.
+- **21 languages** at 1440 and 768; Arabic and Urdu mirrored right. **22 palettes and looks** by the house's own check with the pixels, in English at 1440 with a pointer on a line and in Arabic at 768 with long names: 0 failures.
+- **Nothing of 2.1 before its day** (from the first look): on December 31 at 23:58 the picture and its words are 2.0's, on January 1 they are 2.1's.
 
 ## What I did not check, and why
 
