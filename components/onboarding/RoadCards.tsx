@@ -215,7 +215,7 @@ export function KeepCard({ className }: { className?: string }) {
       <TipCard
         id="keep-card"
         title={t("onboard.account.title")}
-        body={t("onboard.account.body")}
+        body={t("account.publicBody")}
         // Reminders are promised only where one has been seen to arrive (lib/onboarding/reminderPromise.ts), and on the
         // website only by a browser that can hold them: an iPhone's cannot until Purify is on its Home Screen.
         note={mayPromiseReminders(nativePlatform()) && (isNativeClient() || pushSupported()) ? t("onboard.reminders.needsAccount") : null}

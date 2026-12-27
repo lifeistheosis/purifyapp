@@ -137,24 +137,27 @@ Medium, for the website alone: 12 files, 5 of them new, then a route, a small jo
 
 Taken by hand (`look.mjs`) until the recording is built: day zero is 24 December 2026.
 
-| Search | 24 Dec | 25 Dec | 26 Dec |
-|---|---|---|---|
-| orthodox, Canada | 3 of 97 | 3 of 97 | 3 of 97 |
-| orthodox saints, United States | 6 of 94 | 6 of 97 | 6 of 97 |
-| orthodox, United Kingdom | 7 of 96 | 7 of 96 | 7 of 96 |
-| orthodox christian, United States | 11 of 96 | 10 of 97 | 11 of 97 |
-| orthodox, Georgia | 14 of 98 | 15 of 98 | 15 of 98 |
-| orthodox, United States | 16 of 99 | 12 of 98 | 12 of 98 |
-| orthodox bible, United States | 18 of 94 | 18 of 95 | 18 of 95 |
-| orthodox, Romania | 19 of 95 | 25 of 95 | 25 of 95 |
-| orthodox, Australia | 22 of 96 | 22 of 96 | 21 of 97 |
-| orthodox, Serbia | 22 of 99 | 22 of 99 | 22 of 99 |
-| orthodox, Greece | 27 of 95 | 28 of 95 | 28 of 95 |
-| orthodox, Cyprus | 28 of 93 | 30 of 94 | 30 of 94 |
-| orthodox, Bulgaria | 32 of 97 | 32 of 97 | 32 of 97 |
-| orthodox prayer, United States | 36 of 95 | 47 of 95 | 47 of 95 |
-| orthodox calendar, United Kingdom | 37 of 98 | 17 of 98 | 17 of 98 |
-| orthodox calendar, United States | not in the 97 | not in the 97 | not in the 97 |
+| Search | 24 Dec | 25 Dec | 26 Dec | 27 Dec |
+|---|---|---|---|---|
+| orthodox, Canada | 3 of 97 | 3 of 97 | 3 of 97 | 3 of 97 |
+| orthodox saints, United States | 6 of 94 | 6 of 97 | 6 of 97 | 5 of 97 |
+| orthodox, United Kingdom | 7 of 96 | 7 of 96 | 7 of 96 | 7 of 97 |
+| orthodox christian, United States | 11 of 96 | 10 of 97 | 11 of 97 | 11 of 96 |
+| orthodox, Georgia | 14 of 98 | 15 of 98 | 15 of 98 | 16 of 98 |
+| orthodox, United States | 16 of 99 | 12 of 98 | 12 of 98 | 11 of 99 |
+| orthodox bible, United States | 18 of 94 | 18 of 95 | 18 of 95 | 16 of 94 |
+| orthodox, Romania | 19 of 95 | 25 of 95 | 25 of 95 | 19 of 95 |
+| orthodox, Australia | 22 of 96 | 22 of 96 | 21 of 97 | 19 of 97 |
+| orthodox, Serbia | 22 of 99 | 22 of 99 | 22 of 99 | 25 of 99 |
+| orthodox, Greece | 27 of 95 | 28 of 95 | 28 of 95 | 41 of 94 |
+| orthodox, Cyprus | 28 of 93 | 30 of 94 | 30 of 94 | 42 of 95 |
+| orthodox, Bulgaria | 32 of 97 | 32 of 97 | 32 of 97 | 34 of 97 |
+| orthodox prayer, United States | 36 of 95 | 47 of 95 | 47 of 95 | 33 of 95 |
+| orthodox calendar, United Kingdom | 37 of 98 | 17 of 98 | 17 of 98 | not in the 98 |
+| orthodox calendar, United States | not in the 97 | not in the 97 | not in the 97 | 64 of 97 |
+
+On 27 December (03:46 to 03:50 UTC) two moved the other way from each other: "orthodox calendar" finds us in the United
+States for the first time, and no longer in the United Kingdom.
 
 On 24 December, "orthodox" in all ten countries together: 15th. Google Play's page the same day:
 5.0, 61 reviews, 1K+ downloads; its search waits for the first Monday.

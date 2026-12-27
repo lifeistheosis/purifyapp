@@ -1,17 +1,28 @@
 # The ten saints in the other twenty languages
 
-**Not begun; the section's next job.** The ten are whole in English. The app's own words came first and are done (`docs/plans/v2.1/words/README.md`). Give each translator its language's part of `docs/plans/v2.1/words/checked.md`: the church words chosen there are the ones to keep. Until it is done, a reader in another language sees the ten entries in English under the app's own notice, as with any page not yet put into their language. The ten do not land before it.
+**Done on December 27, 2026, and inside `../ten-saints.patch`** (`data/pages/saints.<language>.json`). Four translators wrote them, five languages each. A fresh checker, who translated none of it, read every entry beside the English and against that Church's own pages; 99 lines were mended, and read once more in their places.
+
+| Here | What it is |
+|---|---|
+| `checked.md` | What the checker found, language by language: each line that changed, why, and what a native reader should look at |
+| `notes/` | One page a language: where its translator saw each church word and name, and what stayed in doubt |
+| `kit.mjs.txt`, `mend.mjs.txt`, `greatSaintsLanguages.test.ts.txt` | The tools, for the next saints |
+
+**No native Orthodox reader has read any of the twenty.** The checker would sign fourteen now. Six want such a reader first, in this order: Urdu, Nepali, Filipino, Turkish, Georgian, Indonesian (why: the top of `checked.md`).
 
 What is put into each language is small: ten entries of 80 words at most, their epithets, and four bynames. Names stay English, and a witness's own words (the Lives, the hymns) stay in the English they were printed in, as everywhere in the app.
 
-## How
+## How, for the next saints
 
-1. A copy of the app (a git worktree) at the branch's head, with `git apply --3way docs/plans/saints/ten-saints.patch`.
-2. `kit.mjs.txt` beside this page, copied out as a `.mjs` file, does the handwork (its first lines say how): `english` writes the words to put into each language, and `glossary` the church words the app already has in each.
-3. **Four translators, five languages each,** at high effort, by the brief below: Russian, Ukrainian, Bulgarian, Serbian, Polish; Greek, Romanian, Arabic, Urdu, Turkish; German, French, Italian, Spanish, Portuguese; Georgian, Hungarian, Filipino, Indonesian, Nepali.
-4. **A fresh checker** who translated none of it, at max effort, reads every entry beside the English: each fact, each church word, each name. The one new label too, `saints.movableFeast.fourthSundayOfLent` in `lib/i18n/messages/`, written in all twenty by the one who built the patch, after the second and fifth Sundays beside it.
+1. A copy of the app (a git worktree) at the branch's head, with the saints in it in English.
+2. `kit.mjs.txt`, copied out as a `.mjs` file, does the handwork (its first lines say how; it names its ten saints at the top): `english` writes the words to put into each language, and `glossary` the church words the app already has in each.
+3. **Four translators, five languages each,** at high effort, by the brief below: Russian, Ukrainian, Bulgarian, Serbian, Polish; Greek, Romanian, Arabic, Urdu, Turkish; German, French, Italian, Spanish, Portuguese; Georgian, Hungarian, Filipino, Indonesian, Nepali. Each gets its language's part of `docs/plans/v2.1/words/checked.md` and of `checked.md` here: the church words chosen there are the ones to keep.
+4. **A fresh checker** who translated none of it, at max effort, reads every entry beside the English: each fact, each church word, each name, and any new label in `lib/i18n/messages/`. The mends are written as a list, `mend.mjs.txt` puts them in, and the checker reads the mended lines again.
 5. `check` until it is clean, then `put-in`: the loader (`components/saints/lifeLoaders.ts`) and its test go in. Then the checks of `AGENTS.md`, "Done", and the pages seen in Arabic, Russian and one more language on a phone.
-6. The patch is made again, and takes the place of the old one.
+
+**What a fresh reader finds, and the translator does not:** a right word in the wrong case; "in the arena Lyaeus", read as the arena's name, in three languages; a "his" or "her" that can be another's. One reader for all twenty is worth it, because the same slip comes back in each.
+
+**Read the English for this first, before anybody translates it.** One "He took no payment", right after another man's name, was carried over into seventeen languages, and in three languages with no word for "she" the son died in his mother's place. A name where a "he" or a "she" could be two people's costs one word.
 
 ## The brief for a translator
 

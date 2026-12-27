@@ -1,6 +1,6 @@
 # 66. Discover's boxes, with the words inside
 
-**State, December 27, 01:44 UTC. All three ways are with him, for his pick, on a phone (`ways.jpg`) and on a computer (`computer-ways.jpg`).** Asked about B alone, he said "Maybe": "show me the other variants" (01:36 UTC). The Overseer recommends **B on a phone and A on a computer**: a phone's cramped look ends only with B, and a computer has the room for A's tall pictures, four doors in a row and twelve without an empty place. Nothing is built.
+**State, December 27, 02:37 UTC: his pick is B.** His words in the Overseer's chat, with all three before him on a phone (`ways.jpg`) and on a computer (`computer-ways.jpg`): "b for discovers design". So B stands on both: one across on a phone, three across on a computer. (The Overseer had advised A on a computer; he chose B.) The profile's builder builds it after the notifications, into `../../../desktop/discover/`, for the website's round 2. A and C go to the Vault.
 
 His words, on a picture of Discover in the app: "For this section, can you remove the text for Orthodox Christians, but for everyone else, either inquiring or part of a different faith, put the text in the box and then make the box bigger rather than under. and make the text that explains it super simplified. So it's not too big." Then: "For the discover, let's do variant designs because just looks too cramped in."
 

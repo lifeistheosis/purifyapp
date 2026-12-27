@@ -68,7 +68,8 @@ if (what === "english") {
         if (v === en[k]) say(`${where}: ${k} is still the English`);
         if (SCRIPT[lang]) {
           const own = (v.match(new RegExp(`\\p{Script=${SCRIPT[lang]}}`, "gu")) ?? []).length;
-          const latin = (v.match(/\p{Script=Latin}/gu) ?? []).length;
+          // A century may stand in Roman figures, as in the app's own lives.
+          const latin = (v.replace(/(?<!\p{L})[IVX]+(?!\p{L})/gu, "").match(/\p{Script=Latin}/gu) ?? []).length;
           if (own < 5 || latin > 0) say(`${where}: ${k} has ${latin} Latin letters, ${own} of its own`);
         }
       }

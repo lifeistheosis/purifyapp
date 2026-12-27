@@ -7,7 +7,7 @@ Your Church, and the readings for every day. Covers 2.1, carried by the 2.1 buil
 
 ## The day
 
-The drop day is **Fri 1 Jan 2027**. Written out on 2026-12-26: 6 days to go.
+The drop day is **Fri 1 Jan 2027**. Written out on 2026-12-27: 5 days to go.
 
 - By Mon 28 Dec 2026: 1. Before anything goes out
 - By Tue 29 Dec 2026: 2. With the store submissions
@@ -52,7 +52,7 @@ Also:
 
 ## The notes
 
-- 2.1: written
+- 2.1: accepted, 2026-12-27
 
 ## Before anything goes out
 
@@ -60,7 +60,7 @@ Also:
 
 ### The 2.1 note
 
-`note-2.1` · The note in the app · Admin, Patch notes · Yours · Not filed yet
+`note-2.1` · The note in the app · Admin, Patch notes · Yours · Accepted
 
 ~~~text
 It opens by itself on the day. Until you accept it there is no release email.

@@ -1,0 +1,60 @@
+diff --git a/lib/sync/__tests__/savedPlaces.test.ts b/lib/sync/__tests__/savedPlaces.test.ts
+new file mode 100644
+index 000000000..ec20d4ae4
+--- /dev/null
++++ b/lib/sync/__tests__/savedPlaces.test.ts
+@@ -0,0 +1,54 @@
++// What a reader saves reaches the account, also when the account holds some of it already: a trigger in the database
++// hands each row to "on conflict do nothing" (docs/plans/v2.1/saved-places/). It takes no field of a place's index by
++// name, so none can fall out of step; what it counts on is held here.
++import { readFileSync, readdirSync, existsSync } from "node:fs";
++import { join } from "node:path";
++import { describe, expect, it } from "vitest";
++
++const root = process.cwd();
++const migrations = join(root, "supabase/migrations");
++const inFolder = readdirSync(migrations).filter((f) => f.endsWith("_saved_places.sql")).map((f) => join(migrations, f));
++const held = join(root, "docs/plans/v2.1/saved-places/saved-places.sql");
++const file = inFolder.at(-1) ?? (existsSync(held) ? held : "");
++const bare = (sql: string) => sql.replace(/^\s*--.*$/gm, "");
++
++/** Every .ts and .tsx file of the app, tests apart. */
++function sources(dir: string): string[] {
++  return readdirSync(join(root, dir), { withFileTypes: true, recursive: true })
++    .filter((e) => e.isFile() && /\.tsx?$/.test(e.name) && !e.parentPath.includes("__tests__"))
++    .map((e) => join(e.parentPath, e.name));
++}
++
++describe("saved places reach the account", () => {
++  it("each row is handed to the database's own rules, on both tables, with the reader's own rights", () => {
++    const sql = bare(readFileSync(file, "utf8"));
++    for (const table of ["bookmarks", "annotations"]) {
++      expect(sql).toContain(`insert into public.${table} select new.* on conflict do nothing;`);
++      expect(sql).toContain(`create trigger saved_place_once before insert on public.${table} for each row execute function public.saved_place_once();`);
++    }
++    expect(sql).toContain("security invoker set search_path = ''");
++    expect(sql).not.toMatch(/security definer|\bgrant\b/i);
++    // No place's field by name: an index that changes needs no change here.
++    expect(sql).not.toMatch(/locator|coalesce/);
++  });
++
++  it("nothing in the app reads back a row it puts there, or names what it collides with: it would hear of none", () => {
++    const calls = ["app", "lib", "components"].flatMap(sources).flatMap((f) => {
++      const code = readFileSync(f, "utf8");
++      return [...code.matchAll(/from\(\s*["'`](bookmarks|annotations)["'`]\s*\)\s*\.(insert|upsert)\([\s\S]*?;/g)].map((m) => m[0]);
++    });
++    expect(calls.length).toBe(3);
++    for (const call of calls) {
++      expect(call).not.toMatch(/\.select\(|\.single\(|onConflict/);
++      if (call.includes(".upsert(")) expect(call).toContain("ignoreDuplicates: true");
++    }
++  });
++
++  it("neither table has a column the database works out itself, which a row handed on whole cannot carry", () => {
++    for (const f of readdirSync(migrations).filter((n) => n.endsWith(".sql"))) {
++      for (const [statement] of bare(readFileSync(join(migrations, f), "utf8")).matchAll(/(create|alter) table [^;]*?public\.(bookmarks|annotations)\b[^;]*;/gi)) {
++        expect(statement, f).not.toMatch(/generated always/i);
++      }
++    }
++  });
++});

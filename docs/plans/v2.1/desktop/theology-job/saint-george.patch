@@ -1,0 +1,160 @@
+diff --git a/lib/email/__tests__/kitLetters.test.ts b/lib/email/__tests__/kitLetters.test.ts
+index ffada9d0f0fd0846e35dced93b68bf69ab53f96e..528663430126635a983ce325c98ebce856edc53f 100644
+--- a/lib/email/__tests__/kitLetters.test.ts
++++ b/lib/email/__tests__/kitLetters.test.ts
+@@ -4,6 +4,7 @@ import path from "node:path";
+ import { describe, expect, it } from "vitest";
+ 
+ import { HERITAGE_STEMS } from "@/lib/marketing/heritagePictures";
++import { iconRightsFor } from "@/lib/saints/iconRights";
+ import { SAINTS } from "@/lib/saints/saints";
+ import { SITE_URL } from "@/lib/site";
+ 
+@@ -135,6 +136,24 @@ describe("a saint's picture", () => {
+     expect(free).toBeDefined();
+     expect(saintCardOf(free!.slug).picture).toBe(`${SITE_URL.replace(/\/$/, "")}${free!.iconUrl}`);
+   });
++
++  // His own icon names no painter, date or home, so the letter shows his board of 1497 (lib/saints/sentPictures.ts).
++  it("is St. George's board of 1497 for him, and never his own icon", () => {
++    const cover = "/covers/saints/saint-george.v1.jpg";
++    const { picture } = saintCardOf("saint-george");
++    expect(picture).toBe(`${SITE_URL.replace(/\/$/, "")}${cover}`);
++    expect(fs.existsSync(path.join(process.cwd(), "public", cover))).toBe(true);
++    const week = weekAhead(new Date("2027-04-18T12:00:00Z"));
++    const letter = renderMarketing(weeklyBody({ ...week, saint: { name: "St. George", slug: "saint-george" }, saintCard: saintCardOf("saint-george"), start: new Date("2027-04-18T12:00:00Z") })!, "product_updates", TOKEN, ADDRESS);
++    expect(letter.html).toContain(cover);
++    expect(letter.html).not.toContain("/saints/icons/saint-george");
++    const row = iconRightsFor("/saints/icons/saint-george.jpg");
++    expect(row?.status === "permission" && row.sentAs).toBe(cover);
++  });
++
++  it("is every other saint's own, as it was", () => {
++    for (const s of SAINTS) if (s.slug !== "saint-george") expect(saintCardOf(s.slug).picture, s.slug).toBe(s.iconUrl && !HERITAGE_STEMS.includes(stem(s.iconUrl)) ? `${SITE_URL.replace(/\/$/, "")}${s.iconUrl}` : null);
++  });
+ });
+ 
+ describe("every letter in the kit's look", () => {
+diff --git a/lib/email/saintCard.ts b/lib/email/saintCard.ts
+index 6df4c27b65ad618f1f27df734f440752cf5e3505..c69a7a9d1427db11cf99b7b03c5d15dd0e3919dd 100644
+--- a/lib/email/saintCard.ts
++++ b/lib/email/saintCard.ts
+@@ -1,5 +1,6 @@
+ import { heritageNamedIn } from "@/lib/marketing/heritagePictures";
+ import { getSaint } from "@/lib/saints/saints";
++import { sentInPlaceOf } from "@/lib/saints/sentPictures";
+ 
+ import { siteUrl } from "./templates/build";
+ 
+@@ -7,12 +8,14 @@ import { siteUrl } from "./templates/build";
+  * The week's saint for the kit's card in the Sunday email: the epithet, and
+  * the library's own picture of the saint, left out when it is on the heritage
+  * list (lib/marketing/heritagePictures.ts), so the card stands on its words
+- * (docs/brand/kit/email/README.md, "For the build", 5).
++ * (docs/brand/kit/email/README.md, "For the build", 5). A picture that goes out
++ * as another gives way to it (lib/saints/sentPictures.ts, St. George).
+  */
+ export function saintCardOf(slug: string | null): { epithet: string | null; picture: string | null } {
+   const saint = slug ? getSaint(slug) : null;
+   if (!saint) return { epithet: null, picture: null };
+-  const icon = saint.iconUrl ?? null;
++  const own = saint.iconUrl ?? null;
++  const icon = own ? (sentInPlaceOf(own)?.src ?? own) : null;
+   const listed = icon ? Object.keys(heritageNamedIn(icon)).length > 0 : false;
+   return { epithet: saint.epithet || null, picture: icon && !listed ? siteUrl(icon) : null };
+ }
+diff --git a/lib/saints/iconRights.ts b/lib/saints/iconRights.ts
+index 8e5729bafa361979927c40692ac1b07366c8406a..2408cb8d51352a40971eb9e8c472527aaa98b0f6 100644
+--- a/lib/saints/iconRights.ts
++++ b/lib/saints/iconRights.ts
+@@ -95,6 +95,8 @@ export type IconRights =
+       filedAt?: string;
+       license: "Used with permission";
+       evidenceUrl?: string;
++      /** Shown on the saint's page and in the app alone: the picture that goes out in its place (./sentPictures.ts). */
++      sentAs?: string;
+     } & Omit<RightsFields, "license" | "evidenceUrl">);
+ 
+ /** Files whose rights are settled. Every row here was opened and looked at. */
+@@ -184,6 +186,8 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
+     artist: "Unrecorded",
+     workDate: "Unrecorded",
+     source: "Supplied by the owner",
++    // No painter, date or home is recorded, so it stays on his page and in the app (Edgar, December 27, 2026).
++    sentAs: "/covers/saints/saint-george.v1.jpg",
+   },
+   "alexander-of-svir.jpg": {
+     status: "permission",
+diff --git a/lib/saints/sentPictures.ts b/lib/saints/sentPictures.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..120a26bddec0c88984b5677e4eca37a39ed42e7b
+--- /dev/null
++++ b/lib/saints/sentPictures.ts
+@@ -0,0 +1,28 @@
++import type { Gaze } from "@/lib/share/verseCard";
++
++/**
++ * A saint's picture that goes out as another. His own stays on his page and in the app; what is sent out shows the one
++ * beside it here, and never his own.
++ *
++ * St. George's own icon names no painter, no date and no home (lib/saints/iconRights.ts). In its place goes his board
++ * of 1497 from the Kirillo-Belozersky monastery, which is his cover already (./heroes.ts, docs/licensing/SAINT_HEROES.md).
++ * Edgar's yes, December 27, 2026.
++ *
++ * The Sunday letter asks this (lib/email/saintCard.ts). No card a reader makes can show St. George today: the app has no
++ * words of his, and no saying or council wears his face. lib/share/__tests__/cardFace.test.ts fails on the day one can,
++ * and lib/share/cardFace.ts must then ask this too, with `point`, where his face is, found by eye.
++ */
++const SENT_AS: Readonly<Record<string, SentPicture>> = {
++  "saint-george": { src: "/covers/saints/saint-george.v1.jpg", point: [0.26, 0.25], looks: "left" },
++};
++
++export type SentPicture = { src: string; point: readonly [number, number]; looks: Gaze };
++
++/** The names, without folder or ending, of the pictures that never go out themselves. */
++export const NEVER_SENT: readonly string[] = Object.keys(SENT_AS);
++
++/** What goes out in place of a saint's icon (`/saints/icons/...`), or null where the icon itself may. */
++export function sentInPlaceOf(icon: string): SentPicture | null {
++  const file = /\/saints\/icons\/([^/?#]+)\.[a-z]+(?:[?#].*)?$/.exec(icon)?.[1];
++  return file && Object.hasOwn(SENT_AS, file) ? SENT_AS[file] : null;
++}
+diff --git a/lib/share/__tests__/cardFace.test.ts b/lib/share/__tests__/cardFace.test.ts
+index 4c93dc10ebc062641d739571d1c1deb1a93d9c8b..0befa5368089e842014a653fba2f05034592c75c 100644
+--- a/lib/share/__tests__/cardFace.test.ts
++++ b/lib/share/__tests__/cardFace.test.ts
+@@ -14,10 +14,12 @@ import { councilPicture } from "@/lib/councils/page";
+ import { HERITAGE_PICTURES, heritageNamedIn } from "@/lib/marketing/heritagePictures";
+ import { INVITE_LOOK } from "@/lib/parishes/invite";
+ import type { SaintBrief } from "@/lib/saints/brief";
++import { NEVER_SENT } from "@/lib/saints/sentPictures";
+ import { cardFace, cardLead, staysInTheApp } from "@/lib/share/cardFace";
+ import { largeOf } from "@/lib/share/largePictures";
+ import { LOOKS, portraitLook, type QuoteFace } from "@/lib/share/verseCard";
+ import { APP_ONLY_ICONS, SAINT_FACES, SHAREABLE_ICONS, coverFile, quoteFace, sayingFace } from "@/lib/today/saintFaces";
++import { saintWordsFor } from "@/lib/today/saintWords";
+ import { allSayings } from "@/lib/today/saying";
+ 
+ const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), "utf8").replace(/\r\n/g, "\n");
+@@ -56,6 +58,21 @@ describe("a card and the heritage list", () => {
+     for (const who of ["justinian-the-great", "Abba Moses", "john-chrysostom", "john-of-damascus", "ignatius-of-antioch", "justin-martyr", "first-nicaea"]) expect([...would], who).toContain(who);
+   });
+ 
++  // St. George's own icon never goes out (lib/saints/sentPictures.ts). He has no words, so no card can be made with him.
++  // If this fails he has some: have ../cardFace.ts ask sentInPlaceOf, and hold here that his card carries his cover.
++  it("no card is made with a picture that never goes out", () => {
++    expect(NEVER_SENT).toContain("saint-george");
++    const stem = (src?: string) => src?.split("/").pop()?.replace(/\..*$/, "") ?? "";
++    // A face without words is no card: a saint's stands on one only where Today has a line of his to set beside it.
++    const quiet = new Set(BRIEFS.map((saint) => saint.slug).filter((slug) => !saintWordsFor(slug)));
++    for (const saying of allSayings()) quiet.delete(saying.speaker ?? saying.attribution);
++    const made = FACES.filter(({ who }) => !quiet.has(who));
++    expect(made.length).toBeGreaterThan(40);
++    expect(made.filter(({ face }) => [face.src, face.fallback?.src].some((src) => NEVER_SENT.includes(stem(src)))).map(({ who }) => who)).toEqual([]);
++    // Nor is it a Father's portrait over his passage, the first look a doctrine's page gives (cardLead).
++    expect(NEVER_SENT.filter((slug) => slug in SAINT_FACES)).toEqual([]);
++  });
++
+   it("keeps a free portrait, and drops only the listed picture behind it", () => {
+     // St John Chrysostom's portrait is free; the mosaic the app carries for when there is no signal is at Hosios Loukas.
+     const john = quoteFace(BRIEFS.find((saint) => saint.slug === "john-chrysostom")!, true)!;

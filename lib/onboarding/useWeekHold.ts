@@ -33,7 +33,7 @@ export function useWeekHold(day: WeekDay | null, answered = ""): void {
       const second = mayPromiseReminders(nativePlatform()) && pushSupported() ? t("onboard.reminders.needsAccount") : "";
       const offer: HoldWords | null =
         next === "account"
-          ? ["a", "", t("onboard.account.title"), t("onboard.account.body"), second, t("common.signIn")]
+          ? ["a", "", t("onboard.account.title"), t("account.publicBody"), second, t("common.signIn")]
           : next === "reminders"
             ? ["r", t("onboard.reminders.eyebrow"), t("onboard.reminders.title"), t("onboard.reminders.body"), "", t("onboard.reminders.enable")]
             : null;

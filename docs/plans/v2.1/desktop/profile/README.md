@@ -98,3 +98,37 @@ The suite, types, lint and the build are of the final code, with the light out. 
 Your own eyes first. Two tools in `kept/`, if they help: `tap.mjs` taps every control of a page, `shift.mjs` says what moves as it loads. Both run in a copy that holds the patch, beside `reader.mjs` (`../../suggestions/notes/`). Start the website with `NEXT_PUBLIC_SHOP_ENABLED=true`, or the top bar loses the Shop.
 
 **The risk:** middling. All four sections of the account stand in the new frame, and changing the name goes through a new path. **The way back** is the patch in reverse; no data changes shape.
+
+# After round 1's check: `after-check.patch`
+
+**Finished by its builder, December 27, 2026. For round 2.** It goes on after `profile.patch`, by `git apply --3way`.
+
+| What the checker found | What is done |
+|---|---|
+| A long name without a space was cut at both sides on the reader's own card | It goes over lines, as today |
+| In the editor on a phone such a name pushed "Save" off the screen | The same mend: Save stays |
+| A first visit on a phone: two grey boxes until the server answered, for good if it never did | The days and the row under them stand at once. After 4 seconds the card is drawn with the name the device knows and every way on. An answer that comes later is still drawn |
+| Georgian tile cut from 1280 to 1440 wide | A word of ten letters or more is two points smaller on the wide shelf. It was the word for Saints |
+| Two samples "Aa" under the measure | It was the last shade of the gilded name (`#9a7230`, 3.84 to 1 at the least). Now `#ab7f36`, 4.63 or better. The same shade is on gilded names everywhere, a hair lighter |
+
+`lib/profile/server.ts` and `myPicture.ts` are not touched.
+
+**Mended once more, December 27:** the kept tiles' names had lost their line height, by my own order of the classes, and stood 3 px too high. The size now comes before the leading. Measured on You and on Profile, English and Georgian, at 390 and 1440: 18.4 px again, and 16.1 for Georgian's small word. A test holds it.
+
+## Checked
+
+- **Types** 0 errors. **Lint** 0 errors. **Unit tests:** 18,855 pass, none fails. **The website builds.**
+- **`kept/after-check.mjs`:** names of 24, 34 and 60 letters whole at 360, 390, 800, 1024 and 1440; Save on the screen at 38, 44 and 60 letters; a first visit with an answer after 0.4 seconds, after 6, and never.
+- **The kept tiles** in Georgian, Greek, Filipino and Hungarian at 1024, 1280 and 1440: no word cut. **The twelve samples** on the seven palettes: computed from their colours.
+
+## Not checked
+
+- The checker's two figures (4.35 and 4.47) were not met again by the project's own measure, which passed the samples before the mend too. The shade was found by computing it.
+- The apps' export, a real phone, Safari and Firefox.
+
+## Who mends this next should know
+
+- **On a first visit the row under the card still moves once,** when the answer comes: the outline has room for a status and badges. For a reader without them it goes up 73 px after a quick answer. After an answer later than 4 seconds it goes down 157 px.
+- `myCard.ts` holds one question for the whole page. Its limit is `CARD_WAIT_MS`. A late answer is dropped only if another reader has signed in since.
+- The name's span has a foot of 0.15em, taken back by its margin: without it a gilded name loses the foot of its g.
+- **On a phone, You's own tiles still cut a long name** with three dots: "Your journal" at 390, and Georgian's Saints and journal. That is today's own, and was not asked for here.

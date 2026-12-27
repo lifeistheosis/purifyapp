@@ -41,25 +41,88 @@
   }
  ],
  "marks": {
+  "greece": {
+   "publisher": "The Church of Greece",
+   "title": "Συναξαριστής",
+   "url": "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/ioulios",
+   "alsoAt": [
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/ianouarios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/phebrouarios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/aprilios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/maios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/iounios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/oktobrios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/noembrios",
+    "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/dekembrios"
+   ],
+   "read": "2026-12-27",
+   "of": "Its own calendar of saints, on its own site. The whole year was read. On July 11 it has among the hieromartyrs \"Arsenios, Patriarch of Alexandria, 'the slain'\". It does not have Anianos, Abilios, Theonas, Achillas, Joachim, Sylvester and Kyrillos Loukaris"
+  },
   "greek": {
    "publisher": "saint.gr, a Greek synaxarion",
    "title": "Ορθόδοξος Συναξαριστής",
    "url": "https://www.saint.gr/searchalphabet.aspx",
-   "read": "2026-12-27"
+   "alsoAt": [
+    "https://www.saint.gr/2128/saint.aspx",
+    "https://www.saint.gr/4188/saint.aspx"
+   ],
+   "read": "2026-12-27",
+   "of": "It puts an asterisk on a saint whom it could not confirm; the page of each man marked here was read, and only Arsenios has one. It has him from a manuscript in Paris (Coislin 402), which has his slaying on July 11. The Church of Greece's own calendar has him on that day too, as a hieromartyr. The encyclopedia tells that he was killed in secret by order of the caliph; its list calls him a saint, and its own article does not. For a priest. The last address is the page of Kyrillos Loukaris, whom its index has as Patriarch of Constantinople"
+  },
+  "synaxaristes": {
+   "publisher": "synaxarion.gr, after the publishing house of the Church of Greece",
+   "title": "ΜΕΓΑΣ ΣΥΝΑΞΑΡΙΣΤΗΣ",
+   "url": "https://www.synaxarion.gr/gr/index.aspx",
+   "read": "2026-12-27",
+   "alsoAt": [
+    "https://www.synaxarion.gr/gr/sid/2773/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/2774/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/797/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/1260/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/3540/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/3450/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/1783/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/3688/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/2274/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/2122/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/1342/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/1157/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/4295/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/640/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/1769/sxsaintinfo.aspx"
+   ],
+   "of": "\"Great Synaxaristes\". The site says that its lives are copied, with his blessing, from the book of this name by Bishop Agathangelos of Fanarion, which Apostoliki Diakonia, the publishing house of the Church of Greece, publishes. Its whole list of names was read. It does not have Abilios, Theonas, Joachim I Pany, Sylvester and Kyrillos III Loukaris. The other links are their own pages, in the order of the line, oldest first"
   },
   "alexandria": {
    "publisher": "The Greek Orthodox Patriarchate of Alexandria and All Africa",
-   "title": "The same list",
+   "title": "The same list, and the acts of its Synod",
    "url": "https://www.patriarchateofalexandria.com/patriarch_category/progoumenoi-patriarches/",
+   "alsoAt": [
+    "https://www.patriarchateofalexandria.com/patriarchiki-kai-synodiki-praxi-agiokatataxeos-toy-agioy-ieromartyros-kyrilloy-loykareos-patriarchoy-alexandreias/",
+    "https://www.patriarchateofalexandria.com/to-patriarcheio-alexandreias-tima-ton-ieromartyra-kyrillo-loykari/",
+    "https://www.orthodoxianewsagency.gr/pdf.php?id=1361267",
+    "https://www.orthodoxianewsagency.gr/pdf.php?id=1433918",
+    "https://www.orthodoxianewsagency.gr/pdf.php?id=714246",
+    "https://www.orthodoxianewsagency.gr/pdf.php?id=936514",
+    "https://www.patriarchateofalexandria.com/dipli-eorti-sto-patriarcheion-alexandreias/",
+    "https://www.patriarchateofalexandria.com/o-eortasmos-tis-mnimis-toy-agioy-patriarchoy-ioakeim-toy-pany-sto-palaifato-patriarcheio-alexandreias/"
+   ],
    "read": "2026-12-27",
-   "of": "It says of twelve that each \"is honored as a saint of the Church\", and calls the first St. Mark. It gives no days. It does not say it of John the Merciful, so where it is silent it denies nothing"
+   "of": "The list says of twelve that each \"is honored as a saint of the Church\", and calls the first St. Mark. It gives no days. It does not say it of John the Merciful, so where it is silent it denies nothing. Nor does it say it yet of two whom the Synod of Alexandria has glorified since: Kyrillos Loukaris, by its act of October 6, 2009, with his day, June 27 (the second address), kept in 2020 (the third); and Sylvester, on October 8, 2025 (the fourth), first kept on his day, February 19, in 2026 (the fifth). The act of September 17, 2002 moved the day of Meletios Pigas from September 13, when he died, to October 13 (the sixth); the Patriarch kept it then in 2023 (the seventh). The last two are the feasts of Gerasimos Palladas and of Joachim, whose acts are of 2002"
   },
   "encyclopedia": {
    "publisher": "Orthodox Encyclopedia (Moscow)",
    "title": "The same list",
    "url": "https://www.pravenc.ru/text/82070.html",
    "read": "2026-12-27",
-   "of": "It says that it marks the Patriarchs who are honored in the Orthodox Church of Alexandria. Its mark alone is followed only where its own article on the man agrees"
+   "of": "It says that it marks the Patriarchs who are honored in the Orthodox Church of Alexandria. Nobody here is a saint by its mark alone. Of Abilios its own article says that the Greeks keep him on February 22"
+  },
+  "english": {
+   "publisher": "Sretensky Monastery, Moscow",
+   "title": "Orthodox Calendar",
+   "url": "https://orthochristian.com/calendar/20260425.html",
+   "read": "2026-12-27",
+   "of": "The Russian calendar in its English edition, by the church's own date. The whole year was read; the page of a day is https://orthochristian.com/calendar/2026MMDD.html. After the calendar's own names it prints, nearly every day, a paragraph apart with more saints, some of them Western. Its Russian edition has no such paragraph. In that paragraph alone it has Anianos, Abilios, Achillas, Alexander I and Gerasimos II Palladas"
   }
  },
  "sure": [
@@ -264,10 +327,14 @@
    "served": "1688-1710",
    "feast": "January 15",
    "mark": [
+    "greece",
     "greek",
+    "synaxaristes",
     "alexandria",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
+   "elsewhere": "January 16 in the Great Synaxaristes and in the English edition of the Russian calendar",
    "own": "ΓΕΡΑΣΙΜΟΣ Β’ ΠΑΛΛΑΔΑΣ (1688-1710) / GERASIMOS II PALLADAS (1688-1710). Τιμάται ως Άγιος της Εκκλησίας",
    "second": "Gerasimus II Paliotes (Palladas), 25 July 1688 - 20 Jan. 1710"
   },
@@ -321,10 +388,14 @@
    "second": "Gerasimus I Spartaliotes, 30 Nov. 1620 - 30 July 1636"
   },
   {
-   "saint": false,
+   "saint": true,
    "name": "Kyrillos III Loukaris",
    "served": "1601-1620",
-   "feast": "",
+   "feast": "June 27",
+   "mark": [
+    "alexandria",
+    "greek"
+   ],
    "own": "ΚΥΡΙΛΛΟΣ Γ’ ο ΛΟΥΚΑΡΙΣ (1601-1620) / KYRILLOS III LOUKARIS (1601-1620)",
    "second": "Cyril I Lucaris, 1601/02 - 4 Nov. 1620"
   },
@@ -332,20 +403,25 @@
    "saint": true,
    "name": "Meletios Pigas",
    "served": "1590-1601",
-   "feast": "September 13",
+   "feast": "October 13",
    "mark": [
+    "alexandria",
+    "greece",
     "greek",
-    "alexandria"
+    "synaxaristes"
    ],
-   "elsewhere": "October 13 by the encyclopedia",
+   "elsewhere": "September 13, the day he died, on saint.gr and in the Great Synaxaristes",
    "own": "ΜΕΛΕΤΙΟΣ ΠΗΓΑΣ (1590-1601) / MELETIOS PIGAS (1590-1601). Τιμάται ως Άγιος της Εκκλησίας",
    "second": "Meletius I Pigas, 5 Aug. 1590 - 13 Sept. 1601"
   },
   {
-   "saint": false,
+   "saint": true,
    "name": "Sylvester",
    "served": "1569-1590",
-   "feast": "",
+   "feast": "February 19",
+   "mark": [
+    "alexandria"
+   ],
    "own": "ΣΙΛΒΕΣΤΡΟΣ (1569-1590) / SYLVESTER (1569-1590)",
    "second": "Sylvester of Crete, 12 Apr. 1569 - July 1590"
   },
@@ -357,7 +433,8 @@
    "mark": [
     "greek",
     "alexandria",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "own": "ΙΩΑΚΕΙΜ Α’ ο ΠΑΝΥ (1487-1567) / JOACHIM I PANY (1487-1567). Τιμάται ως Άγιος της Εκκλησίας",
    "second": "Joachim I of Athens, 6 Aug. 1487 - 1565 or 1567, with a break"
@@ -585,7 +662,9 @@
    "served": "1000-1010",
    "feast": "July 11",
    "mark": [
+    "greece",
     "greek",
+    "synaxaristes",
     "encyclopedia"
    ],
    "own": "ΑΡΣΕΝΙΟΣ (1000-1010) / ARSENIOS (1000-1010)",
@@ -742,8 +821,11 @@
    "served": "610-621",
    "feast": "November 12",
    "mark": [
+    "greece",
     "greek",
-    "encyclopedia"
+    "synaxaristes",
+    "encyclopedia",
+    "english"
    ],
    "page": "john-the-merciful",
    "own": "ΙΩΑΝΝΗΣ Ε’ ο ΕΛΕΗΜΩΝ (610-621) / JOHN V the MERCIFUL (610-621)",
@@ -755,8 +837,11 @@
    "served": "608-610",
    "feast": "December 3",
    "mark": [
+    "greece",
     "greek",
-    "alexandria"
+    "synaxaristes",
+    "alexandria",
+    "english"
    ],
    "own": "ΘΕΟΔΩΡΟΣ Α’ ο ΣΚΡΙΒΩΝ (608-610) / THEODOROS I (608-610). Τιμάται ως Άγιος της Εκκλησίας",
    "second": "Theodore (Theodosius) Scribo, 607/08 - 3 Dec. 609"
@@ -767,9 +852,12 @@
    "served": "581-608",
    "feast": "February 13",
    "mark": [
+    "greece",
     "greek",
+    "synaxaristes",
     "alexandria",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "own": "ΕΥΛΟΓΙΟΣ (581-608) / EULOGIUS (581-608). Τιμάται ως Άγιος της Εκκλησίας",
    "second": "Eulogius, c. 580 - 13 Feb. 607/08"
@@ -783,13 +871,10 @@
    "second": "John IV, c. 569 - c. 579"
   },
   {
-   "saint": true,
+   "saint": false,
    "name": "Apollinarius",
    "served": "551-569",
    "feast": "",
-   "mark": [
-    "encyclopedia"
-   ],
    "own": "ΑΠΟΛΛΙΝΑΡΙΟΣ (551-569) / APOLLINARIUS (551-569)",
    "second": "Apollinaris, 551 - c. 568"
   },
@@ -903,9 +988,12 @@
    "served": "451-457",
    "feast": "February 28",
    "mark": [
+    "greece",
     "greek",
+    "synaxaristes",
     "alexandria",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "own": "ΠΡΟΤΕΡΙΟΣ (451-457) / PROTERIUS (451-457). Τιμάται ως Άγιος της Εκκλησίας",
    "second": "Proterius, Nov. 451 - 28 Mar. 457"
@@ -925,9 +1013,12 @@
    "served": "412-444",
    "feast": "June 9",
    "mark": [
+    "greece",
     "greek",
+    "synaxaristes",
     "alexandria",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "elsewhere": "January 18 also",
    "page": "cyril-of-alexandria",
@@ -964,9 +1055,12 @@
    "served": "328-373",
    "feast": "January 18",
    "mark": [
+    "greece",
     "greek",
+    "synaxaristes",
     "alexandria",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "elsewhere": "May 2 also",
    "page": "athanasius-the-great",
@@ -979,9 +1073,12 @@
    "served": "313-328",
    "feast": "May 29",
    "mark": [
+    "greece",
     "greek",
+    "synaxaristes",
     "alexandria",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "page": "alexander-of-alexandria",
    "own": "ΑΛΕΞΑΝΔΡΟΣ Α’ (313-328) / ALEXANDER I (313-328). Τιμάται ως Άγιος της Εκκλησίας",
@@ -993,7 +1090,9 @@
    "served": "311-313",
    "feast": "June 3",
    "mark": [
-    "greek"
+    "greek",
+    "synaxaristes",
+    "english"
    ],
    "own": "ΑΧΙΛΛΑΣ (311-313) / ACHILLAS (311-313)",
    "second": "Achillas, c. 312 - June 313"
@@ -1004,9 +1103,12 @@
    "served": "300-311",
    "feast": "November 24",
    "mark": [
+    "greece",
     "greek",
+    "synaxaristes",
     "alexandria",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "elsewhere": "November 25 in the Russian calendar",
    "page": "peter-of-alexandria",
@@ -1039,9 +1141,12 @@
    "served": "248-264",
    "feast": "October 3",
    "mark": [
+    "greece",
     "greek",
+    "synaxaristes",
     "alexandria",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "elsewhere": "October 5 in the Russian calendar",
    "own": "ΔΙΟΝΥΣΙΟΣ (248-264) / DIONYSIOS (248-264). Τιμάται ως Άγιος της Εκκλησίας",
@@ -1132,11 +1237,11 @@
    "saint": true,
    "name": "Abilios",
    "served": "83-95",
-   "feast": "",
+   "feast": "February 22",
    "mark": [
+    "english",
     "encyclopedia"
    ],
-   "elsewhere": "February 22 among the Greeks, by the encyclopedia alone: two Greek calendars of today do not have him",
    "own": "ΑΒΙΛΙΟΣ (83-95) / ABELIOS (83-95)",
    "second": "Avilius, c. 84 - 22 Feb. 95 or 98",
    "why": "The English of the list prints \"Abelios\". Its Greek has Abilios."
@@ -1148,7 +1253,9 @@
    "feast": "April 25",
    "mark": [
     "greek",
-    "encyclopedia"
+    "synaxaristes",
+    "encyclopedia",
+    "english"
    ],
    "page": "anianus-of-alexandria",
    "own": "ΑΝΙΑΝΟΣ (62 -82) / ANIANOS (62-82)",
@@ -1160,9 +1267,12 @@
    "served": "40-63",
    "feast": "April 25",
    "mark": [
+    "greece",
     "greek",
+    "synaxaristes",
     "alexandria",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "page": "apostle-mark",
    "own": "ΜΑΡΚΟΣ ΑΠΟΣΤΟΛΟΣ & ΕΥΑΓΓΕΛΙΣΤΗΣ (40-63) / THE APOSTLE AND EVANGELIST MARK (40-63)",
@@ -1288,37 +1398,53 @@
   {
    "name": "Gregory the Confessor",
    "served": "9th century",
-   "from": "the Greek calendar",
-   "why": "The Greek calendar names him as Pope of Alexandria on November 5, and the encyclopedia has him under the same day. No list of Alexandria has him."
+   "from": "the Greek and the Russian calendars",
+   "why": "They have him on November 5: saint.gr as Pope of Alexandria, the Russian calendar as its Archbishop (about 813 to 820). The encyclopedia has him under the same day. No list of Alexandria has him."
   },
   {
    "name": "Theodore, hieromartyr",
    "served": "no years",
-   "from": "the Greek calendar",
-   "why": "The Greek calendar names a hieromartyr Theodore, Bishop of Alexandria, on September 12, beside the Theodore of December 3 who is in the line. It does not say when he lived."
+   "from": "the Greek and the Russian calendars",
+   "why": "They name a hieromartyr Theodore, Bishop of Alexandria, on September 12, beside the Theodore of December 3 who is in the line. They do not say when he lived. The English edition of the Russian one calls him a martyr, and no bishop. Neither list of Alexandria has him."
   },
   {
    "name": "Aristion, hieromartyr",
    "served": "no years",
-   "from": "the Greek calendar",
-   "why": "The Greek calendar names him as Bishop of Alexandria on September 3. No list of Alexandria has him."
+   "from": "the Greek and the Russian calendars",
+   "why": "The Church of Greece's own calendar, saint.gr and the Great Synaxaristes name him as Bishop of Alexandria on September 3. No list of Alexandria has him. The Russian calendar has him on that day as Bishop of Alexandria in Syria, and its English edition takes him for the Keladion of the line (see \"notMarked\")."
+  },
+  {
+   "name": "Hermogenes, martyr",
+   "served": "no years",
+   "from": "the Church of Greece's calendar",
+   "why": "It names on December 10, with the martyrs Menas and Eugraphos, a Hermogenes, Bishop of Alexandria. No list of Alexandria has him."
   }
  ],
  "notMarked": [
   {
    "name": "Elias I",
    "by": "The Orthodox Encyclopedia's list",
-   "why": "Its own article on him (https://www.pravenc.ru/text/389369.html) does not call him a saint. For a priest."
+   "why": "Its own article on him (https://www.pravenc.ru/text/389369.html) does not call him a saint. No calendar we read has him. For a priest."
+  },
+  {
+   "name": "Apollinarius",
+   "by": "The Orthodox Encyclopedia's list, and its own article on him (https://www.pravenc.ru/text/75614.html)",
+   "why": "No calendar we read has him, and the Patriarchate's own list does not say it of him. For a priest."
   },
   {
    "name": "Timotheos I the Destitute",
-   "by": "The Orthodox Encyclopedia's list",
-   "why": "Its own article on him (https://www.pravenc.ru/text/2904178.html) says that only the Coptic Church came to honor him. For a priest."
+   "by": "The Orthodox Encyclopedia's list, and the English edition of the Russian calendar, February 13",
+   "why": "Its own article on him (https://www.pravenc.ru/text/2904178.html) says that only the Coptic Church came to honor him. The calendar has him only in its paragraph apart. For a priest."
+  },
+  {
+   "name": "Petros II",
+   "by": "The English edition of the Russian calendar, February 14",
+   "why": "It has him only in its paragraph apart. No other Orthodox calendar we read has him as a saint, and the Patriarchate's own list does not say it of him. For a priest."
   },
   {
    "name": "Maximus",
-   "by": "The Orthodox Encyclopedia's list",
-   "why": "Its own article on him (https://www.pravenc.ru/text/2561594.html) gives him a Western day and a Coptic one, and says that the Byzantine books do not have him. For a priest."
+   "by": "The Orthodox Encyclopedia's list, and the English edition of the Russian calendar, December 27",
+   "why": "Its own article on him (https://www.pravenc.ru/text/2561594.html) gives him a Western day and a Coptic one, and says that the Byzantine books do not have him. The calendar has him only in its paragraph apart. For a priest."
   },
   {
    "name": "Timotheos IV",
@@ -1337,18 +1463,43 @@
   },
   {
    "name": "Heraklas",
-   "by": "The Orthodox Encyclopedia's heading for him",
-   "why": "A Western calendar, July 14, and the Coptic one only."
+   "by": "The Orthodox Encyclopedia's heading for him, and the English edition of the Russian calendar",
+   "why": "The first has him from a Western calendar, July 14, and the Coptic one only. The second has him on that day only in its paragraph apart."
   },
   {
    "name": "Dimitrios",
-   "by": "The Orthodox Encyclopedia's heading for him",
-   "why": "The Coptic calendar only."
+   "by": "The Orthodox Encyclopedia's heading for him, and the English edition of the Russian calendar, October 9",
+   "why": "The first has him from the Coptic calendar only. The second has him only in its paragraph apart."
+  },
+  {
+   "name": "Julian",
+   "by": "The English edition of the Russian calendar, March 4",
+   "why": "It has him only in its paragraph apart. No other Orthodox calendar we read has him as a saint, and the Patriarchate's own list does not say it of him. For a priest."
   },
   {
    "name": "Agrippinos",
    "by": "The Orthodox Encyclopedia's heading for him",
    "why": "The Coptic calendar only."
+  },
+  {
+   "name": "John I Talaias",
+   "by": "The English edition of the Russian calendar, April 29",
+   "why": "It has him only in its paragraph apart. No other Orthodox calendar we read has him as a saint, and the Patriarchate's own list does not say it of him. For a priest."
+  },
+  {
+   "name": "Keladion",
+   "by": "The English edition of the Russian calendar, September 3",
+   "why": "It has on this day \"Hieromartyr Aristion (Kelladion), bishop of Alexandria (ca. 167)\", and so takes the two for one man. Its Russian edition has the same Aristion, with the same year, as Bishop of Alexandria in Syria. No list of Alexandria gives Keladion that name. For a priest."
+  },
+  {
+   "name": "Justus",
+   "by": "The English edition of the Russian calendar, June 6",
+   "why": "It has him only in its paragraph apart. No other Orthodox calendar we read has him as a saint, and the Patriarchate's own list does not say it of him. For a priest."
+  },
+  {
+   "name": "Kedron",
+   "by": "The English edition of the Russian calendar, June 15",
+   "why": "It has him only in its paragraph apart. No other Orthodox calendar we read has him as a saint, and the Patriarchate's own list does not say it of him. For a priest."
   }
  ]
 }

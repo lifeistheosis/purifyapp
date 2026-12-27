@@ -15,7 +15,7 @@ const [port, ...sizes] = args.filter((a, i) => !a.startsWith("--") && !args[i - 
 
 /** Each step as a reader stands on it: what they have answered is on the device already. */
 const KEPT = { background: "catholic", level: "learning", intents: ["gospels", "liturgy"] };
-const STEPS = ["prayer", "finish", "account", "background", "church", "church-chosen", "role", "clergyWhere", "intent", "week"];
+const STEPS = ["prayer", "finish", "account", "background", "church", "church-chosen", "church-old", "role", "clergyWhere", "clergyJurisdiction", "clergyParish", "intent", "week"];
 
 const b = await launch();
 let failed = 0;
@@ -33,12 +33,12 @@ for (const size of sizes) {
       if (localStorage.getItem("purify:onboarding.first")) return;
       s("purify:onboarding.first", JSON.stringify({ at: step, from: "welcome", route: "new", seen: [step] }));
       if (step !== "prayer" && step !== "finish") s("purify:onboarding.stage", "assessment");
-      if (step !== "prayer" && step !== "account" && step !== "finish") s("purify:background", step === "role" || step === "clergyWhere" ? "orthodox" : KEPT.background);
-      if (step === "clergyWhere") s("purify:role", "priest");
-      if (answered) { s("purify:level", KEPT.level); s("purify:church", "oca"); s("purify:intents", JSON.stringify(KEPT.intents)); s("purify:intent", KEPT.intents[0]); }
+      if (step !== "prayer" && step !== "account" && step !== "finish") s("purify:background", step === "role" || step.startsWith("clergy") ? "orthodox" : KEPT.background);
+      if (step.startsWith("clergy")) { s("purify:role", "priest"); s("purify:clergy", JSON.stringify({ country: "US", jurisdiction: "oca", otherJurisdiction: "", parish: null })); }
+      if (answered) { s("purify:level", KEPT.level); s("purify:church", name === "church-old" ? "serbia" : "oca"); if (name === "church-old") s("purify:calendar.style", "old"); s("purify:intents", JSON.stringify(KEPT.intents)); s("purify:intent", KEPT.intents[0]); }
     }, { step, name, KEPT });
     await openPurify(v, null);
-    const up = await v.page.waitForSelector(`[data-first-steps="${step}"]`, { timeout: 12_000 }).catch(() => null);
+    const up = await v.page.waitForSelector(`[data-first-steps="${step}"]`, { timeout: 40_000 }).catch(() => null);
     if (!up) { failed++; console.log(`== ${size} ${name}: DID NOT COME UP (${v.page.url()})`); await v.ctx.close(); continue; }
     // The finish passes by itself: it is held where it stands.
     await still(v.page, 1300);

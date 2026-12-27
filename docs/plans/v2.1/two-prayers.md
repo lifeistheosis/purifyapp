@@ -36,7 +36,7 @@ Every page was read as a picture beside the scan's own text, since the scan misr
 
 **Languages:** each prayer's name and its line in the catalogs, in all 21. The words of the prayers are the book's English, as with every prayer here.
 
-**Modern English:** drafted for both by the method he approved on 2026-12-12 (`docs/editorial/modern-english/README.md`), since 2.1's note says "In every prayer". A draft until he says yes in Theology's chat: his yes of that day covered the prayers there were then. The printed words stay everyone's until a reader picks Modern.
+**Modern English:** drafted for both by the method he approved on 2026-12-12 (`docs/editorial/modern-english/README.md`), since 2.1's note says "In every prayer". **His yes is in:** "Yes to both prayers", typed in the Overseer's chat on December 27, 2026, 12:20 UTC, to "Are the two new prayers good for 2.1 as they stand, modern English included?", with the picture of both before him and the risk said: "O God of spirits" is a priest's prayer. It covers the same words over a reader's own departed and living, below. They stay on the priest's list. The printed words stay everyone's until a reader picks Modern.
 
 ## The same words over a reader's own (2026-12-26)
 

@@ -307,11 +307,11 @@
 /* The tab bar exists ONLY in the native shell (MobileTabBar is NativeOnly),
    so its height is 0 on the web. This MUST stay 0 here and be raised inside
    `html.is-native` below, never the other way round: it was declared as a
-   flat 86px at :root, and the four floating elements that position off it
+   flat 86px (57 since 2.1) at :root, and the four floating elements that position off it
    (MobileChapterPill, MobileVerseToolbar, MobileWorkPill, InstallPrompt, all
    `bottom: calc(var(--tab-bar-h) + inset + 12px)`) therefore floated 98px up
    the mobile-web viewport, anchored to a bar that is not rendered there.
-   `html.is-native .now-playing-lift` below still reads 86px: it is a
+   `html.is-native .now-playing-lift` below still reads the bar's height: it is a
    descendant of html.is-native, so it inherits the raised value. */
 :root {
  --tab-bar-h: 0px;
@@ -328,12 +328,15 @@
 
    56px is the card itself (a 40px transport button inside py-2). On the web it
    also carries its own 6px bottom pad; `.now-playing-lift` zeroes that on
-   native because the tab bar underneath already clears the home indicator. */
+   native because the tab bar underneath already clears the home indicator.
+   There it keeps 8px from the tab bar's line instead (2.1, note 65: the bar
+   used to end in a clear strip of its own, and now its line is its edge), so
+   it claims 64. */
 html.has-now-playing {
  --now-playing-h: 62px;
 }
 html.is-native.has-now-playing {
- --now-playing-h: 56px;
+ --now-playing-h: 64px;
 }
 
 /* The mini player draws in (1.8, the owner's pick B of r3-05, "the small
@@ -348,7 +351,7 @@ html.has-now-playing.now-playing-drawn {
  --now-playing-h: 46px;
 }
 html.is-native.has-now-playing.now-playing-drawn {
- --now-playing-h: 40px;
+ --now-playing-h: 48px;
 }
 
 /* The same for today's readings bar (components/bible/ReadingsFlowBar.tsx,
@@ -395,7 +398,7 @@ html.has-readings-flow {
    place; the real per-screen bug was fixed offsets (below-topbar / -line)
    that ignored the taller pinned bar, not the inset source. */
 html.is-native {
- --tab-bar-h: 86px;
+ --tab-bar-h: 57px;
  --inset-top: env(safe-area-inset-top, 0px);
  --inset-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -421,6 +424,17 @@ html.is-native .safe-pb {
 html.is-native .safe-pb-reader {
  padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + var(--reader-dock-room, 0px) + var(--reader-pill-extra, 0px) + 68px);
 }
+/* A bar of the page's own at the foot (the shop's buying bar and the cart's on a phone, the EIKON Box's card) ends in
+   buttons, and they stand 12px over the tab bar's line, as they stand under the line above them. The bar before 2.1's
+   ended in a clear strip, so nothing here had to say so. */
+@media (max-width: 767.98px) {
+ html.is-native .fixed.safe-pb[data-foot-bar] {
+  padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + 12px);
+ }
+}
+html.is-native .fixed.on-tab-bar[data-foot-bar]:not(.safe-pb) {
+ padding-bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + 12px);
+}
 /* A full-screen layer that covers the tab bar (the welcome questions) makes
    room for the screen's own edge only. It had .safe-pb, which kept the tab
    bar's height free at its foot, so a sticky way on stood about 100px clear
@@ -433,20 +447,20 @@ html.is-native .safe-pb-edge {
    Both were pinned to bottom-0 and the player carried the higher z-index
    (z-55 against the bar's z-50), so starting the anthem hid the whole tab
    bar and the app lost its navigation until playback was stopped. Raising a
-   z-index cannot fix two things claiming the same 86px; the player has to
+   z-index cannot fix two things claiming the same strip; the player has to
    move. Scoped to the native shell for the same reason .safe-pb is: the tab
    bar is NativeOnly, so on the web the player belongs at the bottom.
    padding-bottom is zeroed here because the tab bar below already clears the
    home indicator, and keeping the player's own inset would count it twice. */
 html.is-native .now-playing-lift {
- bottom: calc(var(--inset-bottom) + var(--tab-bar-h));
+ bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + 8px);
  padding-bottom: 0;
 }
 /* What stands on the player in its turn (the line that says what happened, the profile's save strip, the journal's
-   Write) keeps the gap the player itself keeps from the tab bar, 3px. The room above counts the player as 56px, and it is
-   3.5rem, which on a phone (a rem of 17px) is nearer 60: each lay over its top edge (scripts/export-walk.mjs, 85). */
+   Write) keeps the gap the player itself keeps from the tab bar, 8px. The room above counts the player as 56px and that
+   gap, and it is 3.5rem, which on a phone (a rem of 17px) is nearer 60: each lay over its top edge (scripts/export-walk.mjs, 85). */
 html.is-native.has-now-playing .over-player {
- margin-bottom: calc(3.5rem - 56px + 3px);
+ margin-bottom: calc(3.5rem - 56px);
 }
 
 /* The card and its pill are one surface to the eye. Drawing in, the card's
@@ -2135,7 +2149,7 @@ html[data-reading-mode="parchment"] .saint-web-light {
  }
 }
 html.is-native .saint-web-sheet {
- bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + 4px);
+ bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + 8px);
 }
 .saint-web-card {
  border-radius: 22px;
@@ -2321,7 +2335,7 @@ html.is-native .saint-web-handle {
  }
 }
 html.is-native .saint-web-putback {
- bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + 42px);
+ bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h) + 46px);
 }
 /* Stepped away on the website, the room no longer holding them under the bar
    (data-saint-web-ridden, only ever set there): after the rules that show
@@ -5617,14 +5631,13 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
  position: absolute;
  inset-inline: 0;
  bottom: 0;
- padding-inline: 12px;
  pointer-events: none;
  view-transition-name: tour-bar;
  animation: tour-fade-in var(--duration-fast) var(--ease-house) backwards;
 }
 .tour-bar-card {
  display: grid;
- min-height: 76px;
+ min-height: 56px;
  grid-template-columns: minmax(min-content, 1fr) auto minmax(min-content, 1fr);
  column-gap: 6px;
  align-items: center;
@@ -15450,7 +15463,7 @@ html[data-look]:not([data-look="nightsky"], [data-look="linen"]):where([data-mot
 /* The page ends above its foot (1.9, found by the prayer page's walk of
    2026-11-10). The foot is drawn over the last 240px of the screen
    (--foot-clear), and the app's frame leaves room under a page for the bars
-   alone, 86px. So on a look a page's last words came to rest inside the
+   alone, 86px then and 57 since 2.1. So on a look a page's last words came to rest inside the
    foot, half taken by the picture, with nowhere higher to go: walked on the
    export, 88 of 123 screens (Settings' last row, "About"; the sign-in page's
    "Continue with Google"). Now, on a look with a foot, the frame leaves the

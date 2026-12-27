@@ -1,0 +1,48 @@
+diff --git a/components/nav/AppNav.tsx b/components/nav/AppNav.tsx
+index ac3423bd4dbb4457393d4e08b885507fcfb1e606..0d295b4c3a8342efeb72490c5dc27a9ed519fb0c 100644
+--- a/components/nav/AppNav.tsx
++++ b/components/nav/AppNav.tsx
+@@ -297,8 +297,18 @@ export function AppNav() {
+         </div>
+       </div>
+ 
++      {/* No taller than the room under the row (72px and the notch), and it scrolls inside itself: the bar stays at the
++          top of the screen, so on a short phone no swipe could reach the rows below the edge. */}
+       {open && (
+-        <div className={cn("absolute left-0 right-0 top-full bg-night border-b border-white/8", !compact && "lg:hidden")}>
++        <div
++          data-appnav-menu=""
++          className={cn(
++            "absolute left-0 right-0 top-full overflow-y-auto overscroll-contain bg-night border-b border-white/8",
++            "max-h-[calc(100vh-72px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]",
++            "supports-[height:100dvh]:max-h-[calc(100dvh-72px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]",
++            !compact && "lg:hidden",
++          )}
++        >
+           <nav className="flex flex-col px-5 py-4 gap-1">
+             {MENU.map(
+               (it) => (
+diff --git a/lib/nav/__tests__/phoneWebOneBar.test.ts b/lib/nav/__tests__/phoneWebOneBar.test.ts
+index c5a4714cdcb61d9014b02649034f99a08244430b..9ed2003019c5c2b9b43125eea4aedd2e0b6dfee8 100644
+--- a/lib/nav/__tests__/phoneWebOneBar.test.ts
++++ b/lib/nav/__tests__/phoneWebOneBar.test.ts
+@@ -27,6 +27,19 @@ describe("the website's header is the one bar on a phone", () => {
+     expect(phone).toContain('<SearchTrigger iconSize={22} className="text-paper/80" tour="search" />');
+   });
+ 
++  it("lets its open menu scroll, no taller than the room under the bar", () => {
++    // Until 2.1 the menu had no height of its own: on an iPhone with Safari's bars showing, Plus and the account
++    // stood under the screen's edge, and the bar being held at the top, no swipe reached them.
++    const panel = nav.slice(nav.indexOf("{open && ("), nav.indexOf("{MENU.map("));
++    expect(panel).toMatch(/"absolute left-0 right-0 top-full [^"]*\boverflow-y-auto overscroll-contain\b/);
++    const room = (unit: string) => `max-h-[calc(100${unit}-72px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]`;
++    expect(panel).toContain(`"${room("vh")}"`);
++    expect(panel).toContain(`"supports-[height:100dvh]:${room("dvh")}"`);
++    // The 72px are the row's own, and the notch is the bar's.
++    expect(nav).toContain("h-[72px] grid");
++    expect(nav).toContain('paddingTop: "env(safe-area-inset-top, 0px)"');
++  });
++
+   it("draws nothing of the tab's own bar on a phone's browser but its name, for a screen reader", () => {
+     const css = read("app/globals.css");
+     const rule = css.slice(css.indexOf("/* ── One bar on a phone's browser, the tabs too (2.1) ──"), css.indexOf("/* ── A page bar over a picture (1.7) ──"));

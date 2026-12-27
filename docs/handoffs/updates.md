@@ -1,11 +1,23 @@
 # Hand-over: Updates, 2026-12-26
 
-From the chat that brought 2.1 to its final build. **Next: a fresh Updates chat, on December 29.** Its day, step by step: `docs/plans/v2.1/december-29.md`. The final build is not cut.
+From the chat that brought 2.1 to its final build. **The final build began on December 27, 08:10 UTC,** in session_01VuYTwZYnuFcnSo29xwUN3E, by `docs/plans/v2.1/december-29.md`. **The gate said yes, and Android's build 119 is made (December 27, 17:27 UTC): `docs/plans/v2.1/build-119.md`.**
+
+## The final build, step by step
+
+- **Done:** the Herald says Ready (its two NOs: the front page's title, and the chants, which 2.1 goes without).
+- **Named:** `b52827f4b51475594da4a7c45e13504e364b840a` (December 27, 15:42 UTC), with what was checked on it, and what was not, in `december-29.md`. 80.0 MB packed against 85.0. It took the place of `cb1075f42`, on which the second 83 walks run, and that one of `8c84d4a1c`.
+- **Gated:** 84 of 84 walks on the named commit, and by hand on both apps' exports (`gate-final.md`). **Next:** he walks build 119 on his phone; then the iPhone's build 41, at his typed yes.
+- **The website's copy of the last move** is two patches in `docs/plans/v2.1/desktop/last-mends/`: `last-mends.round.patch`, in round 2, and `after.round.patch`, what its checkers found, both in round 2 with the checker's yes. **One waits for the push after it:** `sent-only-if-taken.round.patch`, small, last in the list.
+- **This chat can be archived once build 119 is cut** (Edgar, December 27: after this last push, calm, and the chats are archived). Nothing lives on its machine alone: the named commit is on the branch, and a folder of it is made again with `git worktree add --detach <folder> b52827f4b`.
+- **A mend after this** is made on top of the named commit, in a folder of its own, never on the branch's line. What is found and is not broken goes into `after.md`.
+- **From here the work is on that commit, in a folder of its own,** not on the branch's head: `main` is taken into the branch after it.
+- **Written while it waits:** what the two stores' privacy forms should say (`docs/plans/v2.1/store-forms.md`), and the six things only his phone can show (top of `docs/PHONE-WALK.md`).
+- **Mended:** two sentences of the privacy page are true again, in the code and not in its words (the rope keeps no record; the limiter keeps a scramble, not the address). For the website: `docs/plans/v2.1/desktop/page-true/page-true.patch`, for round 2.
 
 ## Where 2.1 stands
 
 - **The list is in**, on `ccr-07896cf2-bo0afd`. The app: 80.0 MB packed against 85.0 (`fcd5dfcc2`, December 26).
-- **Two NOs are left** (`node scripts/herald.mjs`): two chants, and his yes on the note. The rest that waits on him is the table at the top of `december-29.md`.
+- What waits on him is the table at the top of `december-29.md`.
 - **The early website** is another chat's (`docs/plans/v2.1/website-early/`): this list to `0a87325e9`, with `0c92ecea3`, `c10175856` and `6a52929df`. What came after it (`604274494`, `a49301801`, `e8d5fb461`, `58e34f690`, `fcd5dfcc2`, `7f8a547b9`) goes up on December 29.
 
 ## What was done

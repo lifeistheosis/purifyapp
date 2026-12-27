@@ -4,7 +4,11 @@ name: Gate walks
 # chat's machine stops whenever the chat goes idle, and its walks stopped with it: build 114's gate had 10 of its 72
 # steps done after four restarts in one night. The repository is public, so these runners cost nothing.
 #
-# It runs on a push to a gate/** branch alone: never on the work branch, never on main. The branch carries the gate's
+# It runs on a push to a gate/** branch, or by hand on the work branch (2.1, 2026-12-27: no helper branch to push
+# first), never at a push to the work branch or to main:
+#   gh api -X POST repos/{owner}/{repo}/actions/workflows/gate-walks.yml/dispatches -f ref=<work branch> \
+#     -f 'inputs[tree]=<commit>' -f 'inputs[steps]=["selftest"]'
+# Both inputs may be left out: then actions/TREE and actions/steps.json say it. The branch carries the gate's
 # folder (docs/handoffs/gate-2.1-3-walks/): its chain (chain.sh, one step per job with GATE213_ONLY), its screen
 # lists, the commit whose export is walked (actions/TREE) and the steps still to run (actions/steps.json). Each walk
 # is one job and comes back as an artifact (its log, its gzipped JSON and its line in the chain's record), which the
@@ -17,12 +21,22 @@ name: Gate walks
 on:
   push:
     branches: ["gate/**"]
+  workflow_dispatch:
+    inputs:
+      tree:
+        description: "The commit to walk. Empty: actions/TREE."
+        type: string
+        required: false
+      steps:
+        description: "The walks to run, as a JSON list. Empty: all of actions/steps.json."
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: gate-walks-${{ github.ref }}
+  group: gate-walks-${{ github.ref }}-${{ inputs.tree }}
   cancel-in-progress: false
 
 env:
@@ -35,13 +49,22 @@ jobs:
     timeout-minutes: 60
     outputs:
       steps: ${{ steps.plan.outputs.steps }}
+      tree: ${{ steps.plan.outputs.tree }}
     steps:
       - uses: actions/checkout@v4
       - id: plan
         name: Read the tree and the steps to run
+        env:
+          TREE_ASKED: ${{ inputs.tree }}
+          STEPS_ASKED: ${{ inputs.steps }}
         run: |
-          echo "tree=$(tr -d '[:space:]' < "$GATE/actions/TREE")" >> "$GITHUB_OUTPUT"
-          echo "steps=$(tr -d '\n' < "$GATE/actions/steps.json")" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          TREE="$(printf '%s' "${TREE_ASKED:-$(cat "$GATE/actions/TREE")}" | tr -d '[:space:]')"
+          printf '%s' "$TREE" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::Not a whole commit id: $TREE"; exit 1; }
+          STEPS="$(printf '%s' "${STEPS_ASKED:-$(cat "$GATE/actions/steps.json")}" | jq -ce 'if type == "array" and length > 0 and all(type == "string") then . else error("not a list of steps") end')"
+          echo "tree=$TREE" >> "$GITHUB_OUTPUT"
+          echo "steps=$STEPS" >> "$GITHUB_OUTPUT"
+          echo "$TREE"; echo "$STEPS" | jq -r 'length | "\(.) walks"'
       - uses: actions/checkout@v4
         with:
           ref: ${{ steps.plan.outputs.tree }}
@@ -79,11 +102,9 @@ jobs:
         step: ${{ fromJSON(needs.export.outputs.steps) }}
     steps:
       - uses: actions/checkout@v4
-      - id: plan
-        run: echo "tree=$(tr -d '[:space:]' < "$GATE/actions/TREE")" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
-          ref: ${{ steps.plan.outputs.tree }}
+          ref: ${{ needs.export.outputs.tree }}
           path: tree
       - uses: actions/setup-node@v4
         with:

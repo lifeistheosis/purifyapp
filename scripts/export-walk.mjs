@@ -2229,7 +2229,7 @@ await section(25, async () => {
         const lines = Number(svg.getAttribute("stroke-width") ?? "1") * scale;
         return {
           tab: label.textContent.trim(),
-          lit: (li.querySelector("a")?.className ?? "").includes("font-semibold"),
+          lit: li.querySelector("a")?.dataset.tabLink === "lit",
           w: box.width * scale + lines,
           h: box.height * scale + lines,
           lines,
@@ -2272,7 +2272,7 @@ await section(25, async () => {
   // Five tabs (the owner's yes of 2026-10-13). Shop and Chat are tiles on
   // Discover, You is back, and the bar still lights a tab wherever a
   // reader is.
-  const litTabs = () => page.evaluate(() => [...document.querySelectorAll("[data-tab-label]")].filter((l) => (l.closest("a")?.className ?? "").includes("font-semibold")).map((l) => l.textContent.trim()));
+  const litTabs = () => page.evaluate(() => [...document.querySelectorAll("[data-tab-label]")].filter((l) => l.closest("a")?.dataset.tabLink === "lit").map((l) => l.textContent.trim()));
   const words = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const want = ["nav.today", "nav.bible", "nav.discover", "nav.prayers", "nav.you"].map((k) => words[k]);
   must(JSON.stringify(idle.map((g) => g.tab)) === JSON.stringify(want), `the bar reads ${idle.map((g) => g.tab).join(", ")}`);
@@ -3852,18 +3852,22 @@ await section(33, async () => {
         await page.keyboard.press("Escape");
         await page.waitForTimeout(600);
 
-        // The tab bar steps away on this page alone: on another screen it stays.
+        // The reader's own rule ends with the reader: on another screen the bar keeps the rule of every long page
+        // (2.1, round 12: away as it is read down, lib/ui/scrollAway.ts, useBarsAway), and the first scroll up brings it.
         await go(page, "/discover/");
         await page.waitForFunction(() => location.pathname === "/discover/", null, { timeout: 20000 }).catch(() => {});
         await page.waitForTimeout(1200);
         await page.mouse.move(size.width / 2, size.height / 2);
         await page.mouse.wheel(0, 900);
         await page.waitForTimeout(700);
+        const readOn = await page.evaluate(() => Math.round(scrollY));
+        await page.mouse.wheel(0, -160);
+        await page.waitForTimeout(700);
         const elsewhere = await page.evaluate(() => {
           const bar = document.querySelector("[data-tab-bar]");
           return { screen: document.body.hasAttribute("data-reader-screen"), away: document.body.hasAttribute("data-reader-away"), tabs: bar ? getComputedStyle(bar).visibility : "none", opacity: bar ? getComputedStyle(bar).opacity : "none", y: Math.round(scrollY) };
         });
-        must(!elsewhere.screen && !elsewhere.away && elsewhere.tabs === "visible" && elsewhere.opacity === "1", `${where}: on Discover, read on, the tab bar stays (scrolled to ${elsewhere.y}px; ${elsewhere.tabs}, opacity ${elsewhere.opacity})`);
+        must(!elsewhere.screen && !elsewhere.away && elsewhere.tabs === "visible" && elsewhere.opacity === "1", `${where}: on Discover the reader's rule is gone, and the tab bar stands at the first scroll up (from ${readOn} to ${elsewhere.y}px; ${elsewhere.tabs}, opacity ${elsewhere.opacity})`);
       }
       if (to === "/bible/genesis/1/" && size.width === 360) await page.screenshot({ path: path.join(SHOTS, "reader-genesis1-360.png") });
     }
@@ -8584,7 +8588,7 @@ await section(50, async () => {
       const r = (el) => (el ? el.getBoundingClientRect() : null);
       const name = card?.querySelector("#profile-name");
       const pic = card?.querySelector("[data-community-avatar]");
-      const status = name?.parentElement?.querySelector("p.italic");
+      const status = card?.querySelector("[data-profile-status]");
       const doors = [...(card?.querySelectorAll("[data-profile-doors] [role=tab]") ?? [])];
       const cs = (el) => (el ? getComputedStyle(el) : null);
       return {
@@ -8630,9 +8634,9 @@ await section(50, async () => {
     await show(page, FREE.handle);
     const f = await face(page);
     must(Boolean(f.card), "a free reader's profile opens over Community, from /community/#@handle");
-    must(f.top === "light", `a free reader with no banner has the soft light at the top (${f.top})`);
+    must(f.top === "plain", `a free reader with no banner has a plain top (${f.top})`);
     must(f.picX !== null && f.card && Math.abs(f.picX - (f.card.left + f.card.width / 2)) <= 2 && Math.abs(f.nameX - f.picX) <= 2, `the picture and the name stand in the middle (${Math.round(f.picX)} and ${Math.round(f.nameX)}, the card's middle ${Math.round(f.card.left + f.card.width / 2)})`);
-    must(/lora/i.test(f.nameFont) && f.nameWeight === "600", `the name is Lora at 600 (${f.nameFont.split(",")[0]} ${f.nameWeight})`);
+    must(/dm sans/i.test(f.nameFont) && f.nameWeight === "600", `the name is DM Sans at 600 (${f.nameFont.split(",")[0]} ${f.nameWeight})`);
     must(Boolean(f.status) && f.status.text.includes(FREE.status) && /^rgba\(0, 0, 0, 0\)$|transparent/.test(f.status.bg) && f.status.border === "0px", `the status is one quiet line, no bubble (${f.status ? `${f.status.bg}, border ${f.status.border}` : "missing"})`);
     must(!/streak/i.test(f.text) && !/\b\d+-day\b/.test(f.text), "no streak on the profile, and no count of days");
     const doorNames = [en["profile.tabAbout"], en["profile.tabBadges"], en["profile.tabPosts"]];
@@ -8660,7 +8664,8 @@ await section(50, async () => {
       };
     });
     must(about.patron === "john-chrysostom" && about.icon?.ok && /\/saints\/icons\/john-chrysostom[^/]*\.jpg$/.test(about.icon.src ?? ""), `the patron saint's card shows his icon from the bundle (${about.icon ? `${about.icon.src}, ${about.icon.ok ? "loaded" : "not loaded"}` : "no icon"})`);
-    must(about.patronText.includes(en["profile.patronNameDay"].replace("{date}", "November 13")), `and his name day (${about.patronText.replace(/\s+/g, " ").trim()})`);
+    // The date is held together, so its space is one that does not break.
+    must(about.patronText.replace(/\u00a0/g, " ").includes(en["profile.patronNameDay"].replace("{date}", "November 13")), `and his name day (${about.patronText.replace(/\s+/g, " ").trim()})`);
     must(about.verse.includes(VERSES["john/1/5"]) && about.verse.includes(en["reading.collection.kjv"]), `the verse is a card, word for word, with its Bible (${about.verse.replace(/\s+/g, " ").slice(0, 90)})`);
     must(about.buttons.includes(en["today.verse.openChapter"]) && about.buttons.includes(en["today.verse.shareAsPicture"]), `that opens and shares (${about.buttons.join(", ")})`);
     await page.screenshot({ path: path.join(SHOTS, "profile-free.png") });

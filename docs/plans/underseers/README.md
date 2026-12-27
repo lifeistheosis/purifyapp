@@ -1,6 +1,6 @@
 # One Overseer, an Underseer for each section, and their chats
 
-**Where it stands:** the visualizer is his to use since 2026-12-25, with the six additions and before and after. Since 2026-12-26 his answers go to the Overseer by themselves. The system was switched on in the evening of the 25th: "yes to all". The same night a computer got one wide panel, the February goal was filled, and each ask became one sentence (`wide/`). Since 04:02 UTC that night the week is set with the scroll wheel, his answers are a stack of cards, and a maybe can be spoken (`cards/`). Since 05:15 UTC it keeps 2.0 beside 2.1 (`archive/`). The page's checks, on a made-up board: `checks/`.
+**Where it stands:** the visualizer is his to use since 2026-12-25, with the six additions and before and after. Since 2026-12-26 his answers go to the Overseer by themselves. The system was switched on in the evening of the 25th: "yes to all". The same night a computer got one wide panel, the February goal was filled, and each ask became one sentence (`wide/`). Since 04:02 UTC that night the week is set with the scroll wheel, his answers are a stack of cards, and a maybe can be spoken (`cards/`). Since 05:15 UTC it keeps 2.0 beside 2.1 (`archive/`). Since 19:09 UTC on 2026-12-27 "Needs you" holds only what a tap answers, and each report in "Latest" is a card (`lists/`). The page's checks, on a made-up board: `checks/`.
 
 ## His words, 2026-12-25
 
@@ -50,11 +50,11 @@ The page holds no data. It reads its own small store, and changes by itself as a
 |---|---|---|
 | `chats/<short name>` | `section`, `name` (2 to 4 words), `doing` (one short line), `step` (0 to 5 done), `state` (`working`, `needs`, `open`, `done`), `at`, `link`, `order` | The chat: when it starts, at each step, when it ends |
 | `sections/<id>` | `name`, `icon`, `holds`, `next`, `rules` (three short lines), `order` | Its Underseer |
-| `asks/<short name>` | `section`, `title`, `say` (**one short sentence: what it is**), `more` (the rest), `by` (a day, if it has one), `order`, and what stands below | Its Underseer. `answer` is his, `heard` is the Overseer's, which deletes the ask once it has acted |
+| `asks/<short name>` | `section`, `title`, `say` (**one short sentence: what it is**), `more` (the rest), `by` (a day, if it has one), `order`, and what stands below. **With `choices` it stands in "Needs you", without them under "To do yourself"** | Its Underseer. `answer` is his, `heard` is the Overseer's, which deletes the ask once it has acted |
 | `goals/<id>` | `name`, `when`, `day`, `parts` (`t`, `say`, `done`, `who`, `by`), `order`; and `from`, `say`, `ways`, `days`, `daysSay`, `far`, `also` where they help (`wide/README.md`) | The Overseer |
 | `archive/<version>` | `name`, `was`, `order`, `sizes`, `items` (`id`, `name`, `say`, `half`, and `phone` and `pc` as the before's and the after's asset id, empty for a new thing) | The overseer editor, at each release (`archive/README.md`) |
 | `board/overseer` | `doing`, `state`, `at`, `link` | The Overseer |
-| `board/log` | `rows` (`at`, `section`, `say`), the newest 30 | Whoever finishes something |
+| `board/log` | `rows` (`at`, `section`, `say`), the newest 30. `say` begins with one short sentence, about 60 letters at most: that is the card, and the rest opens at a tap | Whoever finishes something |
 | `board/plan` | `used`, `at`, `starts` | He types `used` on the page |
 | `board/live` | `rows` (`name`, `say`, `link`), `next` | The Overseer, at each release |
 | `board/bell` | `id`, `to`, `at`: the one timed task that wakes the Overseer's chat (below) | The Overseer, when it moves to a fresh chat |
@@ -65,8 +65,8 @@ No reader's name, no figure of money or accounts, no key.
 
 "yes to all. and also ensure it include a before and after with a image slider to show me the different in what im accepting if its needed", then "just add a button to open the image up full screen. and the image has a x button top right and a yes, no, and a maybe in the middle allowing a box ... to show the text that is a maybe with more context" (2026-12-25). Pictures: `additions/`.
 
-1. **Yes, Maybe, No in "Needs you".** A tap answers, a second tap takes it back, and a maybe opens a box for his words, typed or, in Chrome or Edge on a computer, spoken. Each goes to the Overseer's chat by itself (below). Too big for a tap, so typed in the chat: the website, the stores, money, legal words, doctrine, and anything sent to readers.
-2. **Before and after,** where the thing asked can be seen: one picture with a line that follows the finger. "Full screen", or "One by one" over the list, opens the asks as a stack of cards, with a cross at the top and the same three answers along the foot: a Yes leaves to the left, a No to the right, a Maybe goes down, and the next one is behind it (`cards/`).
+1. **Yes, Maybe, No in "Needs you",** which holds only what a tap answers. What only he can do waits behind one line at its foot, "To do yourself" (`lists/`). A tap answers, a second tap takes it back, and a maybe opens a box for his words, typed or, in Chrome or Edge on a computer, spoken. Each goes to the Overseer's chat by itself (below). Too big for a tap, so typed in the chat: the website, the stores, money, legal words, doctrine, and anything sent to readers.
+2. **Before and after,** where the thing asked can be seen: one picture with a line that follows the finger. A tap on the picture in the list, or "One by one" over it, opens the asks as a stack of cards, with a cross at the top and the same three answers along the foot: a Yes leaves to the left, a No to the right, a Maybe goes down, and the next one is behind it (`cards/`).
 3. **This week's limit,** top left: the share used, beside how much of the week has gone. A click opens it, and he turns the scroll wheel, slides or types the number once a day (`cards/`).
 4. **Live now,** top right: the version readers have, and the next one. Under it, **Before and after**: each new version's screens beside the old ones (`archive/`).
 5. **The next job** under a section at rest.
@@ -75,7 +75,7 @@ No reader's name, no figure of money or accounts, no key.
 
 **How an ask is written** (his word, 2026-12-26: "extremely simplified. No long text ... just simply say what it is. Probably one sentence"):
 
-- **`say` is one short sentence, about 15 words at most: what the thing is.** "It moves into the top bar, beside Save." Where nothing can be tapped, it also says where he answers.
+- **`say` is one short sentence, about 15 words at most: what the thing is.** "It moves into the top bar, beside Save." **Give it `choices` wherever a tap is enough:** without them it stands under "To do yourself", and its sentence also says where he answers.
 - **`more` holds the rest,** and opens only when he taps "More": what changed, "I recommend yes", the risk. A new line parts it. Nothing he needs is lost, and nothing long stands in his way. A long `say` is cut after its first sentence, and what follows goes under "More".
 - The `link` beside buttons only explains, so it waits under "More". Without buttons it is the way to answer, so it stands in sight; with neither, the page offers "Say it in the Overseer's chat".
 
@@ -119,7 +119,7 @@ What was weak: five plain lists of one weight, half of it rules, the next job sa
 | The agent's own ring, glowing when it is on, with its name and what it stands at | He knows at once whom he opened, and it looks like the tree he came from |
 | **The job:** what it is on, what it is doing this minute, its five steps with a light on the one it is at, its effort and its last word | The first thing he asks of an agent |
 | "Open the chat" | One tap to talk to it |
-| **Needs you:** each thing with its picture, answered right there with yes, maybe or no | He answers where he is, and what is too big for a tap says where to say it |
+| **Needs you:** each thing with its picture, answered right there with yes, maybe or no. Under it **To do yourself:** what needs more than a tap, each with its way there | He answers where he is, and what is too big for a tap says where to say it |
 | **Finished:** its last four things | What it has done, without opening the chat |
 | Its other chats, and what comes after | Only when there are any |
 | Its own rules, folded | Rarely needed, one tap away |

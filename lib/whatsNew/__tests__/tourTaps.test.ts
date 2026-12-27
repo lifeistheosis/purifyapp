@@ -39,8 +39,10 @@ describe("a tap while the tour shows a stop", () => {
   it("is answered by the bar: a small rise, or its edge alone where motion is off", () => {
     const nudge = layer.slice(layer.indexOf("const nudge = useCallback("), layer.indexOf("/** Skip, Escape and Android's back"));
     expect(nudge).toContain('barRef.current?.querySelector<HTMLElement>("[data-tour-bar]")');
-    expect(nudge).toMatch(/prefersReducedMotion\(\) \? \[\{ borderColor: ink \}/);
-    expect(nudge).toContain('transform: "translateY(-7px)"');
+    // The bar's ground stays at the screen's foot, and what is in it rises: the page would show under it.
+    expect(nudge).toContain('(still ? card : (card.querySelector<HTMLElement>("[data-tour-row]") ?? card)).animate(');
+    expect(nudge).toMatch(/still \? \[\{ borderColor: ink \}/);
+    expect(nudge).toContain('transform: "translateY(-5px)"');
     // It ends where it began, so nothing is left moved.
     expect(nudge.match(/\{ transform: "translateY\(0\)" \}/g)).toHaveLength(2);
   });

@@ -1,6 +1,6 @@
 # 64. The rest of the front page: each of his five words opens onto the real thing
 
-**He has tried it himself, and the next round is drawn from his words: `versions/README.md`,** each part more than one way, as still pictures for him to mix. They are with him since 23:01 UTC, December 26, and since 00:34 UTC, December 27, a new look stands first where the rope stood: four Apostles, each with his Church and its bishop today. Whoever builds what he takes begins there, at "For the build of what he takes". What he said, and what each word changes, is below. Two patches hold what he tried. `held.patch` is the page he said yes to on December 26 at 18:32 UTC, in all 21 languages, with the small mends found since. `reveals.patch` goes on after it: the page he tried that evening, with a clean reveal for each part, three lines on the Church under "Learn.", and pictures that change smoothly. No app code is on the branch.
+**He took the whole page on December 27, 03:16 UTC: `versions/README.md`.** He had tried the page below himself, and from his words each part was drawn again, more than one way. He took four Apostles with their icons where the rope stood, the chalice under "Learn.", the sentence under "Discover.", one phone, and the church. A builder under Updates makes it now (`docs/plans/v2.1/desktop/front-page/`), and begins there, at "For the build of what he takes". What he said, and what each word changes, is below. Two patches hold what he tried. `held.patch` is the page he said yes to on December 26 at 18:32 UTC, in all 21 languages, with the small mends found since. `reveals.patch` goes on after it: the page he tried that evening, with a clean reveal for each part, three lines on the Church under "Learn.", and pictures that change smoothly. No app code is on the branch.
 
 His words, all typed in the Overseer's chat:
 
@@ -20,11 +20,11 @@ His words, all typed in the Overseer's chat:
 | "Pray.", the prayer rope | It goes. The page speaks to everyone who comes, not to Orthodox Christians alone. What stands in its place is drawn three ways |
 | "Learn." | His three lines lead. The picture changes more softly, the space over "Next" is the same under each line, and nothing jumps when it is pressed |
 | "Read." | Stays |
-| "Discover." | His words: "The Apostles, and those they taught." The sentence under them waits for his yes |
+| "Discover." | His words: "The Apostles, and those they taught." The sentence under them has his yes (December 27) |
 | "Take Purify with you." | Drawn anew, three ways: a far larger rating, solid phones with the app's pages in full light |
 | "What readers say." and "Come and see." | Stay. The door's picture is made clean, and the verse under it goes |
 
-What he asked variants of comes to him as still pictures first: `versions/`. The rest of this file tells the page he tried.
+What he asked variants of came to him as still pictures first: `versions/`. The rest of this file tells the page he tried.
 
 | Today | Drawn |
 |---|---|
@@ -156,7 +156,7 @@ It allows by name what is dark on every palette (the page is one night under his
 
 ## Where it stands
 
-2026-12-26, 21:46 UTC. **He tried it on the page he scrolls, where it stands since 21:17 UTC, and the next round is drawn (`versions/`).** Since then one small mend, which is in the patch: what a keyboard reaches stands there at once, and does not fade in under its ring.
+2026-12-26, 21:46 UTC. **He tried it on the page he scrolls, where it stands since 21:17 UTC, and the next round was drawn from his words and has his yes (`versions/`).** Since then one small mend, which is in the patch: what a keyboard reaches stands there at once, and does not fade in under its ring.
 
 Checked on that build, which is both patches with the chant playing:
 
@@ -170,7 +170,7 @@ Checked on that build, which is both patches with the chant playing:
 | A hand and a keyboard (`covered.mjs`, `rings.mjs`, `back.mjs`, `tab.mjs`) | Every link and button is reached at 360, 390, 820 and 1440 wide, and each has its ring, whole on a phone, on a tablet and in Arabic. On a computer the wall's own edge cuts eight faces, and their rings with them, as it is drawn |
 | All the held drawings together, this one last | No clash, no type error |
 
-**Not run on it,** because they wait for the version he takes: how fast it loads and what travels (a visitor who stays now gets one picture more, 61 to 82 KB), `axe.mjs`, `zoom.mjs`, `links.mjs`, `jump.mjs`, `redraws.mjs`, `wall.mjs`, `way-out.mjs`, the apps' export and the whole suite. The version of his yes loaded as fast as today's page: a slow phone saw it after 3.24 seconds against 3.28, and its picture after 3.27 against 3.40; a computer after 0.60, as today; and nothing moved by itself.
+**Not run on it,** because they wait for the built page: how fast it loads and what travels (a visitor who stays now gets one picture more, 61 to 82 KB), `axe.mjs`, `zoom.mjs`, `links.mjs`, `jump.mjs`, `redraws.mjs`, `wall.mjs`, `way-out.mjs`, the apps' export and the whole suite. The version of his yes loaded as fast as today's page: a slow phone saw it after 3.24 seconds against 3.28, and its picture after 3.27 against 3.40; a computer after 0.60, as today; and nothing moved by itself.
 
 **Never possible here:** Safari, a real phone, and a native reader of each language.
 

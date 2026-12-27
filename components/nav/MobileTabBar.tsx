@@ -18,7 +18,7 @@ import { frameGlyph, type GlyphBox } from "@/lib/ui/tabGlyphFrame";
 // The tab set lives under icons/tab/ rather than replacing the library icons,
 // because the two have different briefs. A library icon is read alone at
 // whatever size its host gives it; a tab icon is read in a row at exactly
-// 22px, where what matters is that it is optically the same weight as its
+// 24px, where what matters is that it is optically the same weight as its
 // neighbours and has a silhouette none of them share. Codex, Octogram,
 // PrayerRope, Lampada and HaloedHead are all still in use elsewhere (Bible
 // index, Discover, Reading, PrayersMobile and the calendar's fast-free glyph)
@@ -81,9 +81,10 @@ import { useBarsAway } from "@/lib/ui/scrollAway";
  * `lastActiveIndex` and the nested-rAF dance that existed only to keep that
  * compartment from jumping across the app/page.tsx <-> (app) remount boundary.
  *
- * The selected tab is still signalled three ways, only one of which is
- * colour: text colour, font weight, and icon stroke weight. That keeps the
- * state legible without relying on hue alone.
+ * The selected tab is signalled two ways, only one of which is colour: the
+ * colour of the word and its glyph, and the glyph's stroke weight. That keeps
+ * the state legible without relying on hue alone. The word is one weight, lit
+ * or not (note 65): without a box round it a bold word shouts.
  *
  * The Bible tab is the chapter (1.8, the owner's pick A of r3-20, "Straight
  * into the book"): a tap opens the chapter the reader left, at the verse,
@@ -378,7 +379,7 @@ export function MobileTabBar() {
       }, most);
       list.style.setProperty("--tab-label-size", `${fit.size / phone}px`);
       labels.forEach((label, i) => {
-        // The lit word is bolder than when the row was measured: it may take half the space kept between two words.
+        // A little of the space kept between two words is each word's own, so a part of a pixel never cuts one.
         label.style.maxWidth = fit.maxWidths[i] ? `${fit.maxWidths[i] + TAB_LABEL_GAP_PX / 2}px` : "";
       });
     };
@@ -412,13 +413,10 @@ export function MobileTabBar() {
       // Hidden from assistive tech too while a sheet is open, for the same
       // reason it is hidden visually: it is outside the open dialog.
       aria-hidden={overlayOpen || undefined}
-      // Full-width wrapper is transparent and ignores pointer events so taps
-      // in the side gutters fall through to content; only the floating bar
-      // itself is interactive.
       className={cn(
-        // native-md-block, so a tablet keeps the bar. The pill stays max-w-md and
-        // centred rather than stretching; see the native-md-* rules in globals.css.
-        "md:hidden native-md-block fixed inset-x-0 bottom-0 z-50 px-3 safe-bottom-pad pointer-events-none",
+        // native-md-block, so a tablet keeps the bar. Its ground goes from edge to edge, and
+        // the tabs stay max-w-md and centred; see the native-md-* rules in globals.css.
+        "md:hidden native-md-block fixed inset-x-0 bottom-0 z-50 pointer-events-none",
         // Faded rather than unmounted: the sheet slides up over 200ms, and a
         // bar that blinks out instantly is visible in the gap before the sheet
         // covers it. Matching durations makes the handoff read as one motion.
@@ -426,24 +424,17 @@ export function MobileTabBar() {
         overlayOpen && "opacity-0",
       )}
     >
+      {/* No box: the top bar's own ground and hairline, turned over, so the page stands between two edges of one frame
+          (note 65, his pick A of 2026-12-26: "lets do A but ensure its sized optimally"). */}
       <div
         className={cn(
-          "relative mx-auto mb-1.5 max-w-md overflow-visible",
+          "border-t border-paper/8 bg-night safe-bottom-pad",
           // The tap interception lives here, on the only part of the bar that
           // is interactive, so this is what has to be switched off.
           overlayOpen ? "pointer-events-none" : "pointer-events-auto",
-          // Grounded bar: a solid elevated surface (no glassy blur or sheen),
-          // a single hairline border, and a restrained shadow so it reads as a
-          // quiet raised bar rather than a floating glass pill.
-          "rounded-3xl border border-white/10 bg-night-soft",
-          "shadow-[0_4px_18px_rgba(0,0,0,0.4)] px-2 py-2",
-          // Below 360px (iPad Slide Over, the narrowest Split View) the bar's
-          // own gutters are what stand between "Community" and an ellipsis at
-          // the label floor. Cells stay well over the 44px touch minimum.
-          "max-[359px]:px-1",
         )}
       >
-        <ul ref={listRef} className="flex items-stretch gap-1 max-[359px]:gap-0">
+        <ul ref={listRef} className="mx-auto flex max-w-md items-stretch px-2">
           {TABS.map(({ key, label, href, open, Icon, box, lines = TAB_LINES }) => {
             const active = key === shown;
             // Where the reader is, for a screen reader and for a second tap: the page itself, never the one coming.
@@ -495,21 +486,15 @@ export function MobileTabBar() {
                       setGoing({ key, from: pathname });
                     }
                   }}
+                  // 56 points tall and 75 wide on a 390 phone: a thumb wants 44 by 44.
                   className={cn(
-                    "tap-press",
-                    // rounded-2xl, not the old rounded-[26px]: with no
-                    // compartment behind it the radius now only shapes the
-                    // focus ring, and 26px on a 58px-square cell drew a circle.
-                    "h-[58px] flex flex-col items-center justify-center gap-1.5 rounded-2xl",
-                    "font-sans text-caption tracking-[0.01em] transition-colors duration-200",
-                    active
-                      ? "text-paper font-semibold"
-                      : "text-paper/55 hover:text-paper/80 font-medium",
+                    "tap-press flex h-[56px] flex-col items-center justify-center gap-[3px] rounded-xl font-sans font-medium transition-colors duration-200",
+                    active ? "text-paper" : "text-paper/55 hover:text-paper/80",
                   )}
                 >
-                  {/* Active tabs also thicken the stroke. With the colour
-                      shift and the heavier label that is three selected-state
-                      signals, and two of the three are not colour. Every tab
+                  {/* Active tabs also thicken the stroke: with the colour
+                      shift, the second selected-state signal, and the one
+                      that is not colour. Every tab
                       glyph is drawn so its interior stays open at 2.0, but
                       for the praying hands, which are lit at less. */}
                   {/* `key` flips with the active state so React remounts the
@@ -519,9 +504,10 @@ export function MobileTabBar() {
                   <span className="relative inline-flex">
                     <Icon
                       key={active ? "on" : "off"}
-                      size={22}
+                      size={24}
                       viewBox={frame.viewBox}
-                      strokeWidth={frame.strokeFor(active ? lines[1] : lines[0])}
+                      // A little nearer to one another than 1 and 2: without a box round them, twice the line shouts.
+                      strokeWidth={frame.strokeFor(active ? (lines[0] + lines[1]) / 2 : lines[0] * 1.12)}
                       className={cn(active && key !== stood && "tab-pop")}
                     />
                     {/* Chat's unread dot. Chat is a tile on Discover now, so
@@ -540,7 +526,8 @@ export function MobileTabBar() {
                       its neighbours' shorter words leave. */}
                   <span
                     data-tab-label
-                    className="inline-block max-w-full truncate leading-none"
+                    // The line has room under it for the letters that hang, Arabic's first of all.
+                    className="inline-block max-w-full truncate leading-[1.4]"
                     style={{ fontSize: `var(--tab-label-size, ${TAB_LABEL_MAX_PX}px)` }}
                   >
                     {label}

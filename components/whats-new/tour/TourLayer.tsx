@@ -104,7 +104,7 @@ const GONE_MS = 1000;
 /** Second plans for one stop at most, for a page that moves under it. */
 const REPLANS = 3;
 /** Until the bar has been measured. */
-const BAR_GUESS_PX = 82;
+const BAR_GUESS_PX = 57;
 /** The intro's cross, from the document when the apps carry it, or the same picture from the bundle. */
 const CROSS_FILE = "/purify-cross-mark.png";
 
@@ -625,14 +625,15 @@ export function TourLayer() {
     dispatchTour({ type: "back" });
   }, []);
 
-  /** A tap on the page, which the tour holds still: the bar rises a little and settles, or, with motion off, its edge lights. */
+  /** A tap on the page, which the tour holds still: what is in the bar rises a little and settles (its ground stays at the screen's foot, or the page would show under it), or, with motion off, the bar's edge lights. */
   const nudge = useCallback(() => {
     const card = barRef.current?.querySelector<HTMLElement>("[data-tour-bar]");
     if (!card || typeof card.animate !== "function") return;
     haptic("light");
     const ink = getComputedStyle(card).color;
-    card.animate(
-      prefersReducedMotion() ? [{ borderColor: ink }, { borderColor: ink, offset: 0.6 }, {}] : [{ transform: "translateY(0)" }, { transform: "translateY(-7px)", offset: 0.3 }, { transform: "translateY(0)" }],
+    const still = prefersReducedMotion();
+    (still ? card : (card.querySelector<HTMLElement>("[data-tour-row]") ?? card)).animate(
+      still ? [{ borderColor: ink }, { borderColor: ink, offset: 0.6 }, {}] : [{ transform: "translateY(0)" }, { transform: "translateY(-5px)", offset: 0.3 }, { transform: "translateY(0)" }],
       { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
     );
   }, []);

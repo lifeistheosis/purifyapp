@@ -47,7 +47,8 @@ describe("the foot's own lengths", () => {
 
   it("each look with a foot says how tall it is, taller than the bars it stands behind", () => {
     const tabBar = px(body("html.is-native"), "--tab-bar-h");
-    expect(tabBar).toBe(86);
+    // Note 65's look A (2026-12-26): 56 points and the line over them.
+    expect(tabBar).toBe(57);
     for (const id of looks) {
       const block = body(`html[data-look="${id}"]`);
       const clear = px(block, "--foot-clear");

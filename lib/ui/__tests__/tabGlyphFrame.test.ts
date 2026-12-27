@@ -99,7 +99,8 @@ describe("the tab bar's five glyphs", () => {
   it("are handed their frame by the bar, lit and idle", () => {
     expect(bar).toContain("const frame = frameGlyph(box, lines[0]);");
     expect(bar).toContain("viewBox={frame.viewBox}");
-    expect(bar).toContain("strokeWidth={frame.strokeFor(active ? lines[1] : lines[0])}");
+    // Lit, half again as thick and no more: without a box round it, twice the line shouts (note 65).
+    expect(bar).toContain("strokeWidth={frame.strokeFor(active ? (lines[0] + lines[1]) / 2 : lines[0] * 1.12)}");
     // The line that used to take every idle glyph's own weight away.
     expect(bar).not.toContain("strokeWidth={active ? 2 : undefined}");
   });

@@ -187,14 +187,14 @@ export function TourBar({
   onSkip: () => void;
 }) {
   return (
-    <div ref={barRef} className="tour-bar safe-bottom-pad">
+    <div ref={barRef} className="tour-bar">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={storyId}
         data-tour-bar=""
-        className="tour-bar-card relative mx-auto mb-1.5 max-w-md rounded-3xl border border-white/10 bg-night-soft px-2 py-2 shadow-[0_4px_18px_rgba(0,0,0,0.4)]"
+        className="border-t border-paper/8 bg-night safe-bottom-pad pointer-events-auto"
       >
         <div aria-live="polite" className="sr-only">
           <p id={titleId}>
@@ -202,21 +202,23 @@ export function TourBar({
           </p>
           <p id={storyId}>{story}</p>
         </div>
-        <button type="button" className="tour-quiet justify-self-start" onClick={onSkip}>
-          <span>{words.skip}</span>
-        </button>
-        <p aria-hidden className="tour-count">
-          {count}
-        </p>
-        <span className="tour-way">
-          <button type="button" className="tour-quiet" onClick={onBack} disabled={!canBack} aria-disabled={moving || undefined}>
-            <span>{words.back}</span>
+        <div className="tour-bar-card mx-auto max-w-md px-2" data-tour-row="">
+          <button type="button" className="tour-quiet justify-self-start" onClick={onSkip}>
+            <span>{words.skip}</span>
           </button>
-          <button ref={nextRef} type="button" className="tour-next" onClick={onNext} aria-disabled={moving || undefined}>
-            <span aria-hidden={last || undefined}>{words.next}</span>
-            <span aria-hidden={!last || undefined}>{words.done}</span>
-          </button>
-        </span>
+          <p aria-hidden className="tour-count">
+            {count}
+          </p>
+          <span className="tour-way">
+            <button type="button" className="tour-quiet" onClick={onBack} disabled={!canBack} aria-disabled={moving || undefined}>
+              <span>{words.back}</span>
+            </button>
+            <button ref={nextRef} type="button" className="tour-next" onClick={onNext} aria-disabled={moving || undefined}>
+              <span aria-hidden={last || undefined}>{words.next}</span>
+              <span aria-hidden={!last || undefined}>{words.done}</span>
+            </button>
+          </span>
+        </div>
       </div>
     </div>
   );

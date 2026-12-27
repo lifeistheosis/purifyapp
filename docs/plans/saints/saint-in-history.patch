@@ -1,0 +1,131 @@
+diff --git a/components/saints/SaintLife.tsx b/components/saints/SaintLife.tsx
+index 67369b100080f1205597a0653e0d8a599b3c0035..9b9620069c1819b50955dd615b1934d44af67e08 100644
+--- a/components/saints/SaintLife.tsx
++++ b/components/saints/SaintLife.tsx
+@@ -159,7 +159,8 @@ export function SaintLife({
+           {section.node}
+         </div>
+       ))}
+-      <ViewInHistory events={events} title={<T k="saints.eventsDuringLife" />} />
++      {/* The events he is bound up with, some of them long after him (St. Photius under 1054): never said to be of his lifetime. */}
++      <ViewInHistory events={events} />
+     </div>
+   );
+ }
+diff --git a/data/history/building-of-hagia-sophia.json b/data/history/building-of-hagia-sophia.json
+index 2edf773b4d2d812bf760df22230f8e4de3a6478f..d968266637997a42014e99153fa297392d2015ef 100644
+--- a/data/history/building-of-hagia-sophia.json
++++ b/data/history/building-of-hagia-sophia.json
+@@ -97,7 +97,6 @@
+     },
+     {
+       "name": "St Theodora",
+-      "saint": "theodora-the-empress",
+       "role": "Empress and Justinian's wife, who by the historians' account held him to his throne in the Nika riot; she died in 548."
+     },
+     {
+diff --git a/data/history/second-iconoclasm.json b/data/history/second-iconoclasm.json
+index cafaf47b9af5e8783d17896d7492ce223d1536dc..ba79be8c532655cdb4f456bf6dce1174c18cfa35 100644
+--- a/data/history/second-iconoclasm.json
++++ b/data/history/second-iconoclasm.json
+@@ -116,6 +116,7 @@
+     },
+     {
+       "name": "Empress Theodora",
++      "saint": "theodora-the-empress",
+       "role": "Widow of Theophilus and regent for Michael III, who restored the icons."
+     }
+   ],
+diff --git a/data/history/triumph-of-orthodoxy.json b/data/history/triumph-of-orthodoxy.json
+index f09ae7918dc7b50f4df80c6bdd744a03273c8c79..4c91612bb83782b8ba06a5a14e2a31a58ecf36d8 100644
+--- a/data/history/triumph-of-orthodoxy.json
++++ b/data/history/triumph-of-orthodoxy.json
+@@ -105,6 +105,7 @@
+   "people": [
+     {
+       "name": "St Theodora the Empress",
++      "saint": "theodora-the-empress",
+       "role": "Widow of Theophilos and regent for her son Michael III; she agreed to restore the icons on condition that her husband's memory be spared, and headed the procession of 843."
+     },
+     {
+diff --git a/lib/history/__tests__/events.integrity.test.ts b/lib/history/__tests__/events.integrity.test.ts
+index d0c04f68583904de6cca0d76191ad3ce92665e9a..7b912a09d7b90931e39cbd224c8eed66b0885470 100644
+--- a/lib/history/__tests__/events.integrity.test.ts
++++ b/lib/history/__tests__/events.integrity.test.ts
+@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
+ import { COUNCILS } from "@/lib/councils/councils";
+ import { HERESIES } from "@/lib/heresies/heresies";
+ import { SAINTS } from "@/lib/saints/saints";
++import { dateYear } from "@/lib/saints/web";
+ import { THEOLOGY_TOPICS } from "@/lib/theology/topics";
+ 
+ import {
+@@ -180,6 +181,28 @@ describe("relationships", () => {
+     }
+   });
+ 
++  // December 27, 2026: "Justinian Builds Hagia Sophia" opened the page of the Theodora who restored the icons, born
++  // about 812. Justinian's wife, who died in 548, has no page.
++  it("links nobody to an event that was over before they were born", () => {
++    let dated = 0;
++    const early: string[] = [];
++    for (const e of publishedEvents()) {
++      const people = (readBody(e.slug).people ?? []) as { saint?: string }[];
++      for (const slug of new Set([...(e.rel?.saints ?? []), ...people.flatMap((p) => p.saint ?? [])])) {
++        const saint = SAINTS.find((s) => s.slug === slug)!;
++        const reposed = dateYear(saint.reposed)?.at;
++        // Where no year of birth is known, nobody is taken to have lived past 120.
++        const born = dateYear(saint.born)?.at ?? (reposed === undefined ? undefined : reposed - 120);
++        if (born === undefined) continue;
++        dated++;
++        if ((e.yearEnd ?? e.yearStart) < born) early.push(`${e.slug} → ${slug}`);
++      }
++    }
++    // The one who is there by right: St. Theophan put the Philokalia of 1782 into Russian.
++    expect(early).toEqual(["philokalia-published → theophan-the-recluse"]);
++    expect(dated, "links with a year to stand on").toBeGreaterThanOrEqual(90);
++  });
++
+   it("event links resolve, published→published, and are temporally sane", () => {
+     for (const e of HISTORY_EVENTS) {
+       for (const p of e.rel?.precededBy ?? []) {
+diff --git a/lib/history/events.ts b/lib/history/events.ts
+index f951fcd417bfbe865f9ea43ff06a0676f823085c..484b7ae5532055ca05627897f0bd8122fb1d5f70 100644
+--- a/lib/history/events.ts
++++ b/lib/history/events.ts
+@@ -1155,7 +1155,8 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
+     depth: "full",
+     reviewedBy: "Purify editorial, pending review",
+     rel: {
+-      saints: ["justinian-the-great", "theodora-the-empress", "menas-of-constantinople", "eutychius-of-constantinople"],
++      // Theodora, his wife (reposed 548), has no page of her own: theodora-the-empress is the one who restored the icons.
++      saints: ["justinian-the-great", "menas-of-constantinople", "eutychius-of-constantinople"],
+       precededBy: ["foundation-of-constantinople"],
+     },
+     media: {
+@@ -1396,7 +1397,7 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
+     reviewedBy: "Purify editorial, pending review",
+     rel: {
+       scripture: ["John 1:14"],
+-      saints: ["aemilian-of-cyzicus", "theodore-the-studite"],
++      saints: ["theodora-the-empress", "aemilian-of-cyzicus", "theodore-the-studite"],
+       heresies: ["iconoclasm"],
+       precededBy: ["second-iconoclasm"],
+     },
+diff --git a/lib/saints/__tests__/saintPage.test.ts b/lib/saints/__tests__/saintPage.test.ts
+index 985a1c16c972bd3199745b40a1886c32df43d11c..76a8279212d9a2c98c897cb6dff08f5f28e9f2e7 100644
+--- a/lib/saints/__tests__/saintPage.test.ts
++++ b/lib/saints/__tests__/saintPage.test.ts
+@@ -121,6 +121,12 @@ describe("a saint's page", () => {
+     expect(life).toContain('<T k="saints.miracles" />');
+   });
+ 
++  it("never says that his events in History were in his lifetime", () => {
++    // Until December 27, 2026 they stood under "Events during this saint's life", 1054 under St. Photius among them.
++    expect(code("components/saints/SaintLife.tsx")).toContain("<ViewInHistory events={events} />");
++    expect(code("components/history/ViewInHistory.tsx")).toContain('{title ?? <T k="saints.inOrthodoxHistory" />}');
++  });
++
+   it("fades the icon in and brings the rest in after it, on the motion switch", () => {
+     expect(code("components/saints/SaintHeroPicture.tsx")).toContain("saint-icon-in");
+     expect(code("components/saints/SaintHero.tsx")).toContain("saint-head-in");

@@ -53,8 +53,8 @@ for (const look of looks.split(",")) for (const kind of kinds.split(",")) {
     const at = (q) => { const e = document.querySelector(q); return e ? top(e) : null; };
     const first = document.querySelector(".path section");
     const cuts = phone
-      ? { a: top(first), learn: at('[aria-labelledby="path-learn"]'), app: at('[aria-labelledby="path-app"]'), said: at(".path-reviews"), discover: at('[aria-labelledby="path-discover"]'), close: at(".path-close"), all }
-      : { a: things[0].y, learn: things[1].y, app: at(".path-app-three") ?? things[5].y, said: at(".path-reviews"), discover: things[4].y, close: at(".path-close"), all };
+      ? { a: top(first), learn: at('[aria-labelledby="path-learn"]'), sing: at('[aria-labelledby="path-sing"]'), app: at('[aria-labelledby="path-app"]'), said: at(".path-reviews"), discover: at('[aria-labelledby="path-discover"]'), close: at(".path-close"), all }
+      : { a: things[0].y, learn: things[1].y, sing: things[2].y, app: at(".path-app-three") ?? things[5].y, said: at(".path-reviews"), discover: things[4].y, close: at(".path-close"), all };
     return { all, things, rest, cuts };
   }, phone);
   const tag = `${look}-${kind}${process.env.TAG ?? ""}`;

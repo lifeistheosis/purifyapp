@@ -1053,13 +1053,31 @@ body {
 .mark-example p { min-height: 0; margin: 0; overflow: hidden; }
 .mark-example.on { grid-template-rows: 1fr; visibility: visible; opacity: 1; margin-block-end: 18px; }
 
-/* ── The two lists: what needs him, and the last reports. ── */
+/* ── The lists: what waits for his answer, what only he can do, and what was finished. Each thing is a card of its own. ── */
 .list { max-width: 600px; margin-inline: auto; }
-.list .quiet { margin: 0 0 16px; text-align: center; font-size: 14px; line-height: 20px; color: var(--k-ink-3); }
-.rows > li { padding-block: 15px; border-block-start: 1px solid var(--k-line); }
+.list .quiet { margin: 14px 0 22px; text-align: center; font-size: 15px; line-height: 22px; color: var(--k-ink-3); }
+.rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.rows > li { box-sizing: border-box; min-width: 0; padding: 16px; border-radius: var(--k-radius-lg); background: var(--k-card); }
 .rows b { display: block; font-size: 17px; line-height: 24px; font-weight: 600; }
 .rows span { display: block; margin-block-start: 2px; font-size: 15px; line-height: 21px; color: var(--k-ink-2); }
 .rows small { display: block; margin-block-start: 5px; font-size: 13px; line-height: 18px; color: var(--k-ink-3); }
+/* What was finished: its section's own ring, one sentence, and when. One with more to say opens at a tap, anywhere on it. */
+#log > li { display: grid; padding: 0; }
+.late { box-sizing: border-box; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 14px; width: 100%; padding: 16px; border: 0; border-radius: inherit; background: none; color: var(--k-ink); text-align: start; }
+button.late { cursor: pointer; transition: background-color var(--k-duration-fast) ease; } button.late:active { background: color-mix(in srgb, var(--k-ink) 5%, transparent); }
+@media (hover: hover) { button.late:hover { background: color-mix(in srgb, var(--k-ink) 4%, transparent); } }
+.late > .ring { display: grid; width: 36px; height: 36px; margin: 2px 0 0; background: none; color: var(--k-ink); } .late > .ring svg { width: 18px; height: 18px; }
+.late .txt { display: flex; flex-direction: column; min-width: 0; margin: 0; }
+.late .one { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--k-ink); text-wrap: pretty; }
+.late .far { display: grid; grid-template-rows: 0fr; margin: 0; visibility: hidden; } .late .far > span { min-height: 0; margin: 0; overflow: hidden; } .late .far > span > span { margin: 0; padding-block-start: 5px; text-wrap: pretty; }
+.late[aria-expanded="true"] .far { grid-template-rows: 1fr; visibility: visible; }
+.late small { margin-block-start: auto; padding-block-start: 4px; }
+.late > svg { align-self: end; width: 16px; height: 16px; margin-block-end: 1px; color: var(--k-ink-3); } .late[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.moves .late .far { transition: grid-template-rows 300ms var(--k-ease-house), visibility 0s 300ms; } .moves .late[aria-expanded="true"] .far { transition: grid-template-rows 300ms var(--k-ease-house), visibility 0s; } .moves .late > svg { transition: transform 300ms var(--k-ease-house); }
+/* The way to what a tap cannot answer: one quiet line at the foot. */
+.own { display: flex; align-items: center; justify-content: center; column-gap: 8px; min-height: 44px; margin: 18px auto 0; padding: 0 12px; border: 0; background: none; color: var(--k-ink-2); font-size: 14px; line-height: 20px; cursor: pointer; }
+.own span { text-decoration: underline; text-decoration-color: var(--k-ink-3); text-underline-offset: 4px; } .own small { font-size: 13px; line-height: 20px; color: var(--k-ink-3); }
+@media (hover: hover) { .own:hover span { color: var(--k-ink); text-decoration-color: currentColor; } }
 /* A small answer is one tap. What is too big for a tap has no buttons. */
 .picks { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 14px; }
 .pick { min-width: 92px; min-height: 44px; padding: 0 20px; border: 0; border-radius: var(--k-radius-pill); background: none; box-shadow: inset 0 0 0 1px var(--k-line-strong); color: var(--k-ink); font-size: 15px; font-weight: 600; cursor: pointer; transition: background-color var(--k-duration-fast) ease, color var(--k-duration-fast) ease; }
@@ -1073,9 +1091,11 @@ body {
 .told button { flex: none; min-height: 44px; margin-block: -12px; padding: 0 2px; border: 0; background: none; color: var(--k-ink); font-family: var(--k-font-sans); font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--k-ink-3); text-underline-offset: 4px; cursor: pointer; }
 .note + .told { min-height: 44px; }
 .note + .told button { margin: 0; padding: 0 22px; border-radius: var(--k-radius-pill); box-shadow: inset 0 0 0 1px var(--k-line-strong); font-size: 15px; text-decoration: none; }
-.rows > li:has(.told) { padding-block-end: 9px; }
-#answered .look { display: none; }
-.part { margin: 38px 0 10px; font-size: 20px; line-height: 27px; font-weight: 700; letter-spacing: -0.01em; }
+#answered .peek { display: none; }
+/* An answer line with nothing to say takes no room; when it speaks, the card grows for it. */
+.rows .told:has(> span:empty:only-child), .wants .told:has(> span:empty:only-child) { min-height: 0; margin: 0; }
+.rows .picks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .rows .picks:has(:nth-child(4)) { grid-auto-columns: auto; } .rows .pick { min-width: 0; padding: 0 8px; }
+.part { margin: 34px 0 12px; font-size: 20px; line-height: 27px; font-weight: 700; letter-spacing: -0.01em; }
 
 /* Before and after, in one picture. */
 @property --at { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
@@ -1090,9 +1110,6 @@ body {
 .tag { position: absolute; top: 10px; padding: 3px 10px; border-radius: var(--k-radius-pill); background: var(--k-ground); color: var(--k-ink); font-size: 13px; line-height: 18px; font-weight: 600; pointer-events: none; transition: opacity 180ms ease; }
 .tag.was { left: 10px; } .tag.is { right: 10px; }
 .no-was .tag.was, .no-is .tag.is { opacity: 0; }
-.whole { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-block-start: 4px; padding: 0; border: 0; background: none; color: var(--k-ink); cursor: pointer; }
-.whole svg { width: 18px; height: 18px; }
-.whole em { font-style: normal; font-size: 14px; line-height: 20px; font-weight: 600; }
 
 /* His words with a maybe: typed, or said. */
 .note { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; margin-block-start: 12px; }
@@ -1100,6 +1117,7 @@ body {
 .rows .note .hears, .note .hears { margin: 0; font-size: 13px; line-height: 20px; color: var(--k-ink-2); text-align: end; }
 .field { position: relative; grid-column: 1 / -1; margin-block-start: 8px; }
 .note textarea { box-sizing: border-box; display: block; width: 100%; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--k-card); box-shadow: inset 0 0 0 1px var(--k-line-strong); color: var(--k-ink); font: 400 16px/23px var(--k-font-sans); resize: none; }
+.rows .note textarea { background: var(--k-ground); }
 .can-hear textarea { padding-inline-end: 62px; }
 /* A box he tapped shows its fine edge and the caret; the ring is for the keyboard. */
 .note textarea:focus { box-shadow: inset 0 0 0 1px var(--k-ink-3); } :root:not(.keys) .note textarea:focus-visible { outline: none; }
@@ -1158,7 +1176,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .foot-bar .go { width: 100%; margin: 0; }
 .foot-bar .calmly { margin: 10px 0 0; text-align: center; font-size: 13px; line-height: 18px; color: var(--k-ink-3); } .calmly .plain { padding: 0 6px; }
 /* The way into the cards, over the list. */
-.through { display: flex; align-items: center; column-gap: 10px; min-height: 48px; margin: 14px auto 22px; padding: 0 22px; border: 0; border-radius: var(--k-radius-pill); background: var(--k-card); box-shadow: inset 0 0 0 1px var(--k-line); color: var(--k-ink); font: 600 15px/20px var(--k-font-sans); cursor: pointer; transition: background-color var(--k-duration-fast) ease, transform var(--k-duration-fast) var(--k-ease-house); } .through[hidden] { display: none; } .through:active { transform: scale(0.98); } .through svg { width: 20px; height: 20px; }
+.through { display: flex; align-items: center; column-gap: 10px; min-height: 48px; margin: 0 auto 18px; padding: 0 22px; border: 0; border-radius: var(--k-radius-pill); background: var(--k-card); box-shadow: inset 0 0 0 1px var(--k-line); color: var(--k-ink); font: 600 15px/20px var(--k-font-sans); cursor: pointer; transition: background-color var(--k-duration-fast) ease, transform var(--k-duration-fast) var(--k-ease-house); } .through[hidden] { display: none; } .through:active { transform: scale(0.98); } .through svg { width: 20px; height: 20px; }
 @media (hover: hover) { .through:hover { background: color-mix(in srgb, var(--k-ink) 14%, var(--k-ground)); } }
 /* While he writes or speaks, the cards step back whole, so he still sees what he speaks of. */
 .foot-bar .note { position: absolute; inset-block-end: 100%; inset-inline: 16px; margin: 0; padding-block-end: 6px; }
@@ -1199,7 +1217,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .plainlist a { color: var(--k-ink); text-underline-offset: 4px; text-decoration-color: var(--k-ink-3); }
 .rows .plain, .sheet .plain { padding-inline: 0; }
-.list .k-button { width: 100%; margin-block-start: 20px; }
 
 /* ── The sheet: one thing open at a time, up from the foot of a phone. On a computer it is one wide panel: see below, from 900px. ── */
 .sheet { box-sizing: border-box; width: 100%; max-width: none; max-height: 86vh; max-height: 86dvh; margin: auto 0 0; padding: 20px max(20px, env(safe-area-inset-right, 0px)) calc(26px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 22px 22px 0 0; background: var(--k-card); color: var(--k-ink); box-shadow: 0 0 0 1px var(--k-line), 0 -24px 60px rgb(0 0 0 / 0.4); }
@@ -1213,6 +1230,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .sheet h3 { margin: 26px 0 2px; font-size: 15px; line-height: 21px; font-weight: 600; }
 .shut { display: grid; place-items: center; width: 44px; height: 44px; margin-block: -4px 0; margin-inline: 0 -8px; border: 0; border-radius: 50%; background: none; color: var(--k-ink); cursor: pointer; }
 .shut svg { width: 22px; height: 22px; }
+/* In a window the cards are wells in it, since the window has the cards' own tone. */
+.sheet .rows { margin-block-start: 20px; } .sheet .rows > li { display: flex; flex-direction: column; align-items: flex-start; background: var(--k-ground); } .sheet .rows .tells { width: 100%; } .sheet .rows .plain { margin-block: auto -8px; padding-block-start: 4px; }
 .sheet .k-button { width: 100%; margin-block-start: 26px; }
 /* ── An agent, opened ── */
 .sheet .agent-top { grid-template-columns: 64px minmax(0, 1fr) 44px; column-gap: 18px; align-items: center; }
@@ -1251,7 +1270,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .sheet section > h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 30px 0 4px; font-size: 17px; line-height: 24px; }
 .sheet h3 em { font-style: normal; font-size: 14px; font-weight: 500; color: var(--k-ink-3); }
 .wants ul, .finished ul, .crew { list-style: none; margin: 0; padding: 0; }
-.wants li { padding-block: 14px; } .wants li + li { border-block-start: 1px solid var(--k-line); }
+.wants li { box-sizing: border-box; padding-block: 14px; } .wants li + li { border-block-start: 1px solid var(--k-line); }
 .wants b { display: block; font-size: 16px; line-height: 22px; font-weight: 600; }
 .wants .ask span { display: block; margin-block-start: 2px; font-size: 15px; line-height: 21px; color: var(--k-ink-2); }
 .wants .ask small { display: block; margin-block-start: 5px; font-size: 13px; line-height: 18px; color: var(--k-ink-3); }
@@ -1263,10 +1282,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .more svg { width: 16px; height: 16px; } .more[aria-expanded="true"] svg { transform: rotate(180deg); } .moves .more svg { transition: transform 240ms var(--k-ease-house); }
 .rest { margin-block-start: 8px; } .rest p { margin: 0; font-size: 15px; line-height: 22px; color: var(--k-ink-2); text-wrap: pretty; } .rest p + p { margin-block-start: 8px; } .rest .plain { margin-block-start: 2px; }
 .wants .pictured { display: grid; grid-template-columns: minmax(0, 1fr) 66px; column-gap: 16px; align-items: start; }
+/* A card tells, then asks. A tall picture stands small beside its words, and a wide one lies under them. Both open full screen. */
+.rows .says { margin-block-start: 14px; } .rows .picks { margin: 0; }
+.rows .pictured .tells { display: grid; grid-template-columns: minmax(0, 1fr) 66px; column-gap: 16px; align-items: start; }
+.rows .peek { margin: 0; } .rows .peek.flat { display: block; width: 100%; height: auto; max-height: 230px; margin-block-start: 14px; aspect-ratio: var(--r, 1.6); }
 .wants .pictured > :not(.peek) { grid-column: 1; } .wants .pictured .peek { grid-column: 2; grid-row: 1 / span 2; } .wants .pictured .rest, .wants .pictured .picks, .wants .pictured .note, .wants .pictured .told { grid-column: 1 / -1; }
 .wants .picks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .wants .picks:has(:nth-child(4)) { grid-auto-columns: auto; } .wants .picks[hidden] { display: none; } .wants .pick { min-width: 0; padding: 0 6px; }
 .peek { position: relative; width: 66px; height: 96px; margin: 2px 0 0; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--k-ground); box-shadow: 0 0 0 1px var(--k-line-strong); cursor: pointer; }
-.peek img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.peek img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
 .peek i { position: absolute; bottom: 5px; inset-inline-end: 5px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--k-ground); color: var(--k-ink); } .peek svg { width: 13px; height: 13px; }
 .finished li { position: relative; display: grid; grid-template-columns: 9px minmax(0, 1fr) auto; column-gap: 14px; padding-block: 8px; font-size: 15px; line-height: 21px; color: var(--k-ink-2); }
 .finished i { width: 9px; height: 9px; margin-block-start: 6px; border-radius: 50%; background: var(--k-ink-3); }
@@ -1392,13 +1415,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .chat .end { white-space: pre; line-height: 18px; }
   .tight .chat .end { white-space: pre-line; }
   .foot { margin-block-start: 60px; }
-  .rows .has-look.tall { display: grid; grid-template-columns: minmax(0, 1fr) 240px; grid-template-rows: auto auto auto 1fr; column-gap: 32px; align-items: start; }
-  .has-look.tall .side { grid-column: 2; grid-row: 1 / span 4; }
-  .has-look.tall .picks { grid-column: 1; grid-row: 2; }
-  .has-look.tall .note { grid-column: 1; grid-row: 3; }
-  .has-look.tall .told { grid-column: 1; grid-row: 4; align-self: start; }
-  .rows#answered .has-look.tall { display: block; }
-  .rows .has-look.tall .look { margin-block-start: 4px; }
+  /* On a computer each is one wide row: what it is on the left, his answers in one column on the right, so the mouse only goes down. What was finished stands three beside each other, read without scrolling. */
+  #needs-you, #latest { max-width: none; } #log { grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 12px; } .rows > li { padding: 20px; } .late { padding: 18px 20px; }
+  #asks > li, #answered > li { display: grid; grid-template-columns: minmax(0, 1fr) 400px; column-gap: 40px; align-items: start; } .rows .says { margin: 0; }
+  .rows .pictured .tells { grid-template-columns: minmax(0, 1fr) 92px; column-gap: 22px; } .rows .pictured .peek { width: 92px; height: 136px; } .rows .peek.flat { width: min(100%, 560px); }
   /* One wide panel in the middle. The page behind it is held still, and does not shift as its scroll bar goes. */
   html:has(.sheet[open]) { overflow: hidden; padding-inline-end: var(--bar, 0px); }
   .sheet { --rest: max(100dvh - 780px, clamp(32px, 16vh, 144px)); width: min(1240px, 100vw - 96px); height: calc(100dvh - var(--rest)); max-height: none; margin-block: calc(var(--rest) * 0.4) auto; margin-inline: auto; padding: 32px 36px; border-radius: var(--k-radius-card); box-shadow: 0 0 0 1px var(--k-line); }
@@ -1406,6 +1426,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .sheet.broad[open] { display: grid; grid-template-columns: 252px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   .sheet.alone { width: min(860px, 100vw - 96px); height: fit-content; max-height: calc(100dvh - 64px); margin-block: auto; }
   .sheet.alone[open] { display: grid; }
+  .sheet.for-own { width: min(920px, 100vw - 96px); } .sheet.for-own .cols > div { max-width: none; } .sheet .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
   /* A card on a computer has room round it, so its stack is seen, and the two round buttons stand beside it. */
   .deck { width: min(1480px, 100% - 168px); margin: 24px auto 34px; } .card { --in: 28px; row-gap: 20px; border-radius: 30px; }
   .card[data-at="1"] { transform: translateY(14px) scale(0.965); } .card[data-at="2"] { transform: translateY(27px) scale(0.93); }
@@ -1465,7 +1486,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .cols .wants li:first-child, .cols .ways li:first-child button { padding-block-start: 8px; }
   /* The words run round the picture, so a long one leaves no hole under it. */
   .cols .wants .pictured { display: block; } .cols .wants .pictured > :not(.peek, .ask, .rest, .plain) { clear: both; }
-  .cols .peek { float: inline-end; width: 92px; height: 136px; margin-block: 4px; margin-inline: 22px 0; } .cols .peek.flat { width: 148px; height: 98px; } .cols .peek.flat img { object-position: 0 0; }
+  .cols .wants .peek { float: inline-end; width: 92px; height: 136px; margin-block: 4px; margin-inline: 22px 0; } .cols .wants .peek.flat { width: 148px; height: 98px; }
   .sheet .cols .job .long { font-size: 18px; line-height: 27px; font-weight: 500; text-wrap: pretty; }
   .cols .wants .picks { grid-auto-columns: minmax(0, max-content); justify-content: start; } .cols .wants .pick { min-width: 84px; padding: 0 20px; } .cols .wants .picks:has(:nth-child(4)) .pick { min-width: 0; padding: 0 24px; } .cols .wants .plain + .picks { margin-block-start: 6px; }
   /* The rail: the tree in one column, at the same place whatever is open. */
@@ -1545,15 +1566,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
   </section>
 
   <section class="view list" id="needs-you" aria-label="Needs you" hidden>
-    <p class="quiet" id="hint">Tap an answer. It goes to the Overseer by itself.</p>
     <button type="button" class="through" id="through" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="2.5"/><path d="M6.5 18h11M9 21h6"/></svg>One by one</button>
     <ul class="rows" id="asks"></ul>
-    <a class="k-button" id="answer" href="https://claude.ai/code" hidden>Answer in the Overseer's chat</a>
+    <p class="quiet" id="hint" hidden>Nothing to answer now.</p>
     <div id="past" hidden><h2 class="part">Answered</h2><ul class="rows" id="answered"></ul></div>
+    <button type="button" class="own" id="own" data-open="own" hidden><span></span><small></small></button>
   </section>
 
   <section class="view list" id="latest" aria-label="Latest" hidden>
-    <p class="quiet">One line for each thing finished.</p>
     <ul class="rows" id="log"></ul>
   </section>
   </div>
@@ -1666,9 +1686,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
     const b = board();
     /* Those at work, or waiting on him, stand first, so a line that glows never runs past a quiet one. */
     const chats = b.chats.filter((c) => c.section === section.id && open(c)).sort((x, y) => (x.state === "open") - (y.state === "open"));
-    const asks = b.asks.filter((a) => a.section === section.id), left = asks.filter(waits).length;
-    return { chats, asks, left, works: chats.some(working), many: chats.filter(working).length, stuck: chats.some(stuck), needs: left > 0 || chats.some(wantsHim) };
+    const asks = b.asks.filter((a) => a.section === section.id), left = asks.filter(canTap).length;
+    return { chats, asks, left, own: asks.filter((a) => waits(a) && !askable(a)).length, works: chats.some(working), many: chats.filter(working).length, stuck: chats.some(stuck), needs: left > 0 || chats.some(wantsHim) };
   }
+  /* One word for where a section stands: a tap from him first, then its work, then what only he can do. */
+  const standOf = (h, work) => (h.needs ? "Needs you" : h.stuck ? "Gone quiet" : h.works ? work : h.own ? `${h.own} to do` : "Quiet");
   /* A chat waits on him until he has answered all that its section asks. */
   const wantsHim = (c) => { const q = board().asks.filter((a) => a.section === c.section); return c.state === "needs" && (!q.length || q.some(waits)); };
   const chatEnd = (c) => (c.state === "needs" ? (wantsHim(c) ? "Your yes" : "Answered") : c.state === "open" ? "Open, quiet" : quietFor(c) ? `No word, ${since(c.at).replace(" ago", "")}` : [DOING[Math.min(c.step, 4)], c.effort && c.effort[0].toUpperCase() + c.effort.slice(1)].filter(Boolean).join(tight ? "\n" : " · "));
@@ -1706,6 +1728,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   const WEEK = 7 * 864e5;
   const gone = (p) => { if (p?.gone) return p.gone; const end = +new Date(p?.starts); if (!end) return null; const left = (((end - Date.now()) % WEEK) + WEEK) % WEEK; return Math.round((1 - left / WEEK) * 100); };
   const pace = (used, past) => (used >= 90 ? "Nearly out: 2.1 alone" : used > past + 5 ? "Ahead of the week: fewer" : used < past - 5 ? "Room for more" : "In step with the week");
+  /* On a phone the two corners belong to "Now", so the other views hold only their own cards. On a computer they stand beside the title, out of the way. */
+  const nest = () => { const c = document.querySelector(".corners"); if (wide.matches) $("mark").before(c); else $("now").prepend(c); }; nest(); wide.addEventListener("change", nest);
   function corners(b) {
     const p = b.plan, told = Number.isFinite(p?.used) && (p.gone || today(p.at)), past = gone(p), week = document.querySelector(".corner.week");
     put($("used"), told ? `${p.used}% used` : "How much is used?"); put($("pace"), told ? pace(p.used, past ?? 0) : "Tap to set it");
@@ -1738,11 +1762,22 @@ button, a { -webkit-tap-highlight-color: transparent; }
     if (far.childElementCount) { const b = make("button", "more", "More"); b.type = "button"; b.dataset.more = a.id; b.setAttribute("aria-expanded", "false"); b.append(icon("fold")); under.append(b); }
     const t = make("div", "ask"); t.append(make("b", "", a.title), make("span", "", one)); if (under.childElementCount) t.append(under); return [t, ...(far.childElementCount ? [far] : []), ...(acts ? [link] : [])];
   }
-  function unfold(b) { const far = b.closest("[data-k]").querySelector(".rest"); far.hidden = !far.hidden; b.setAttribute("aria-expanded", String(!far.hidden)); }
-  const held = (at) => [...at.querySelectorAll('[data-more][aria-expanded="true"]')].map((b) => b.dataset.more), reopen = (at, ids) => { for (const b of at.querySelectorAll("[data-more]")) if (ids.includes(b.dataset.more)) unfold(b); };
+  /* The rest opens in place and pushes down what stands under it. Drawn again, it stands open at once. */
+  function unfold(b, still) {
+    const far = b.closest("[data-k]").querySelector(".rest"), on = b.getAttribute("aria-expanded") !== "true"; roomOf(far).forEach((x) => x.cancel()); b.setAttribute("aria-expanded", String(on)); if (still === true || !moves()) return void (far.hidden = !on);
+    far.hidden = false; const all = { height: `${far.offsetHeight}px`, marginBlockStart: getComputedStyle(far).marginBlockStart, opacity: 1, overflow: "hidden" }, none = { height: "0px", marginBlockStart: "0px", opacity: 0, overflow: "hidden" }, run = far.animate(on ? [none, all] : [all, none], { id: "room", duration: 280, easing: EASE });
+    if (!on) run.finished.then(() => { far.hidden = b.getAttribute("aria-expanded") !== "true"; }, () => {});
+  }
+  const held = (at) => [...at.querySelectorAll('[data-more][aria-expanded="true"]')].map((b) => b.dataset.more), reopen = (at, ids) => { for (const b of at.querySelectorAll("[data-more]")) if (ids.includes(b.dataset.more)) unfold(b, true); };
   /* A yes or a no has a maybe between them, with a box for his words. */
   const wordsOf = (a) => { const w = a.choices || []; return w.join("|") === "Yes|No" ? ["Yes", "Maybe", "No"] : w; };
-  const said = (a) => !!a.answer?.say && wordsOf(a).includes(a.answer.say), waits = (a) => !a.off && !said(a);
+  const said = (a) => !!a.answer?.say && wordsOf(a).includes(a.answer.say);
+  /* A maybe that reached the Overseer without a word is still open: he is asked for one. */
+  const blank = (a) => a.answer?.say === "Maybe" && !a.answer.note && a.heard?.at === a.answer.at, waits = (a) => !a.off && (!said(a) || blank(a));
+  const asksBack = (a) => { const q = blank(a) ? split({ say: a.heard.say })[0] : ""; return q.endsWith("?") ? q : ""; };
+  /* "Needs you" holds only what a tap can answer. The rest is his to do himself, and waits behind one line at its foot. */
+  const askable = (a) => wordsOf(a).length > 0, canTap = (a) => waits(a) && askable(a), ownOf = (b) => b.asks.filter((a) => !askable(a)).sort(byDay);
+  const dayOf = (a) => (!a.by ? "" : daysTo(a.by) > 0 ? `By ${longDay(a.by)}` : daysTo(a.by) < 0 ? `Was due ${longDay(a.by)}` : "Due today");
 
   /* One line under the buttons says where his answer is, and offers one more try where that helps. */
   const WHY = {
@@ -1757,13 +1792,20 @@ button, a { -webkit-tap-highlight-color: transparent; }
     if (example) return [said(a) ? "An example: nothing is sent." : ""];
     const old = Date.now() + skew - new Date(a.answer?.sent || 0);
     if (!said(a)) return !back.has(a.id) ? [""] : !a.heard ? ["Taken back."] : ringing || !trouble ? ["Taken back. The Overseer hears of it in a minute or two."] : ["Taken back, but the Overseer has not heard of it.", "Send"];
-    if (a.heard?.at === a.answer.at) return [`The Overseer has it. ${a.heard.say || ""}`.trim()];
+    if (asksBack(a)) return inHand.has(a.id) ? ["", "Send"] : [""]; if (a.heard?.at === a.answer.at) return [`The Overseer has it. ${a.heard.say || ""}`.trim()];
     if (inHand.has(a.id)) return [drafts.get(a.id) ? "Kept as you type." : "", "Send"];
     if (onWay.has(a.id) || mine.has(a.id)) return [slow ? "Sending. If Claude asks, allow it." : "Sending"];
     if (a.answer.sent) return old < 4 * MIN ? ["Sent. The Overseer gets it in a minute or two."] : old < 45 * MIN ? ["Sent. The Overseer reads it when it is free."] : ["Sent, and not read yet.", "Send again"];
     return road === "none" || CLOSED.includes(trouble) ? LATER : WHY[trouble] || ["Saved, not sent yet.", "Send"];
   }
-  function told(e, a) {
+  /* A card grows and shrinks smoothly, whatever comes or goes at its foot. It arrives whole: its first line is no change. */
+  let easing = null; const roomOf = (e) => e.getAnimations().filter((x) => x.id === "room");
+  function ease(card, change) {
+    if (!card || easing) return change(); easing = card; const was = card.offsetHeight; change(); easing = null; roomOf(card).forEach((x) => x.cancel()); const now = card.offsetHeight;
+    if (was && was !== now && moves()) card.animate([{ height: `${was}px`, overflow: "hidden" }, { height: `${now}px`, overflow: "hidden" }], { id: "room", duration: 300, easing: EASE });
+  }
+  function told(e, a) { ease(e.stood ? e.closest(".rows > li, .wants li") : null, () => tells(e, a)); e.stood = true; }
+  function tells(e, a) {
     const [words, act] = tell(a); let b = e.querySelector("button"); const was = e.offsetHeight; put(e.firstChild, words);
     if (!act) b?.remove(); else { if (!b) { b = make("button"); b.type = "button"; b.dataset.send = a.id; e.append(b); } put(b, act); }
     if (was && e.offsetHeight !== was) moved = performance.now();
@@ -1781,7 +1823,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   const byHand = matchMedia("(hover: hover) and (pointer: fine)");
   const LONG = 1500;
   function noteBox(a, where) {
-    const n = make("div", "note"), l = make("label", "", "What would make it a yes?"), t = make("textarea"), box = make("div", "field"), ear_ = make("button", "mic"), says = make("small", "hears"); t.id = `note-${where}-${a.id}`; l.htmlFor = t.id; t.rows = 3; t.maxLength = LONG; t.placeholder = "Say it in your own words"; t.dataset.note = a.id;
+    const n = make("div", "note"), l = make("label"), t = make("textarea"), box = make("div", "field"), ear_ = make("button", "mic"), says = make("small", "hears"); t.id = `note-${where}-${a.id}`; l.htmlFor = t.id; t.rows = 3; t.maxLength = LONG; t.placeholder = "Say it in your own words"; t.dataset.note = a.id;
     t.addEventListener("input", () => { if (talking?.t === t) hush(true); inHand.add(a.id); drafts.set(a.id, t.value); marks(); clearTimeout(typing.get(a.id)); typing.set(a.id, setTimeout(() => keepNote(a.id), 700)); });
     t.addEventListener("keydown", (e) => { if (e.key !== "Enter" || e.shiftKey || e.isComposing || !byHand.matches) return; e.preventDefault(); if (full.open) finish(); else { inHand.add(a.id); t.blur(); } });
     ear_.type = "button"; ear_.append(icon("mic")); ear_.dataset.key = a.id; says.setAttribute("role", "status"); /* The caret stays in the box while he talks, so nothing is sent before he is done. */
@@ -1819,7 +1861,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   function note(at, a, where) {
     let n = at.querySelector(".note"); const on = a.answer?.say === "Maybe" && !a.off; if (n && (!on || n.querySelector("textarea").dataset.note !== a.id)) { n.remove(); n = null; } if (!on) return null;
     if (!n) { n = noteBox(a, where); at.querySelector(".picks").after(n); if (moves() && inHand.has(a.id)) n.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: EASE }); }
-    const t = n.querySelector("textarea"); if (document.activeElement !== t) { const v = drafts.get(a.id) ?? a.answer.note ?? ""; if (t.value !== v) t.value = v; } return n;
+    const t = n.querySelector("textarea"); if (document.activeElement !== t) { const v = drafts.get(a.id) ?? a.answer.note ?? ""; if (t.value !== v) t.value = v; } put(n.querySelector("label"), asksBack(a) || "What would make it a yes?"); return n;
   }
   const boxOf = (id) => (full.open ? foot : (sheet.open ? sheet : $("needs-you")).querySelector(`[data-k="${CSS.escape(id)}"]`))?.querySelector("textarea");
 
@@ -1887,10 +1929,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
   /* ── Rows keep their places while he looks: what is new joins at the end, and what has left the board stays, marked, for this visit.
      When he comes back, what he has answered stands below. ── */
-  let seat = null, hid = 0; const byDay = (x, y) => said(x) - said(y) || (x.by || "9").localeCompare(y.by || "9") || (x.order || 0) - (y.order || 0), seats = () => ({ ids: [], last: new Map(), on: new Set() });
+  let seat = null, hid = 0; const byDay = (x, y) => waits(y) - waits(x) || (x.by || "9").localeCompare(y.by || "9") || (x.order || 0) - (y.order || 0), seats = () => ({ ids: [], last: new Map(), on: new Set() });
   const seated = (s, asks) => { if (asks) { for (const a of [...asks].sort(byDay)) { if (!s.last.has(a.id)) s.ids.push(a.id); s.last.set(a.id, a); } s.on = new Set(asks.map((a) => a.id)); } return s.ids.map((id) => s.last.get(id)).map((a) => (s.on.has(a.id) ? a : { ...a, off: said(a) ? "done" : "gone" })); };
   function places(asks) {
-    if (!seat || view !== "needs-you") seat = { up: seats(), down: seats() }; const has = (s, a) => s.last.has(a.id), under = (a) => has(seat.down, a) || (!has(seat.up, a) && said(a));
+    if (!seat || view !== "needs-you") seat = { up: seats(), down: seats() }; const has = (s, a) => s.last.has(a.id), under = (a) => has(seat.down, a) || (!has(seat.up, a) && !waits(a));
+    for (const a of asks) if (blank(a) && has(seat.down, a)) { seat.down.last.delete(a.id); seat.down.ids = seat.down.ids.filter((id) => id !== a.id); }
     return [seated(seat.up, asks.filter((a) => !under(a))), seated(seat.down, asks.filter(under))];
   }
 
@@ -1931,7 +1974,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   let deck = null, leaving = false; const onTop = (id) => full.open && !!deck && deck.ids[deck.at] === id, END = "";
   for (const [b, name, words] of [[again_, "back", "Bring the last card back"], [cross_, "close", "Close"]]) { b.type = "button"; b.append(icon(name)); b.setAttribute("aria-label", words); } again_.addEventListener("click", undo); cross_.addEventListener("click", leave);
   /* The order of the list, from the one he opened, on and round: only what still waits for a tap. */
-  const canTap = (a) => waits(a) && wordsOf(a).length > 0, inOrder = () => { const ids = seat?.up.ids || [], all = [...board().asks].sort(byDay); return [...ids.map(find).filter(Boolean), ...all.filter((a) => !ids.includes(a.id))]; };
+  const inOrder = () => { const ids = seat?.up.ids || [], all = [...board().asks].sort(byDay); return [...ids.map(find).filter(Boolean), ...all.filter((a) => !ids.includes(a.id))]; };
   /* An ask that has left the board while its card is up is still known by what it was. */
   const asked = (id) => find(id) || [seat?.up, seat?.down, opened?.seat].flatMap((s) => (s ? seated(s) : [])).find((a) => a.id === id);
   function gather() {
@@ -1941,9 +1984,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   }
   /* The last card is made before he gets there, so what it says is counted again each time. */
   function sums(at) {
-    const last = asked(deck.last), many = [...deck.ways].filter(([id, [, w]]) => w && said(asked(id) || {})).length, rest_ = board().asks.filter((x) => waits(x) && !canTap(x)).length, how_ = last ? tell(last) : [], fine = many > 1 && !example && !how_[1] && how_ !== LATER, key = [many, deck.last, rest_, fine].join(); if (at.dataset.was === key) return; at.dataset.was = key;
-    const more = !rest_ ? "" : rest_ === 1 ? "One more is answered in its chat." : `${rest_} more are answered in their chats.`, p = (w) => (w ? [make("p", "", w)] : []);
-    at.replaceChildren(...(fine ? p(`${many} answers are on their way. ${more}`.trim()) : [...(last ? [toldLine(last)] : []), ...p(more)]));
+    const last = asked(deck.last), many = [...deck.ways].filter(([id, [, w]]) => w && said(asked(id) || {})).length, how_ = last ? tell(last) : [], fine = many > 1 && !example && !how_[1] && how_ !== LATER, key = [many, deck.last, fine].join(); if (at.dataset.was === key) return; at.dataset.was = key;
+    at.replaceChildren(...(fine ? [make("p", "", `${many} answers are on their way.`)] : last ? [toldLine(last)] : []));
   }
   const factsOf = (a, at) => [fromWho(a), deck.ids.length > 1 && `${at + 1} of ${deck.ids.length}`].filter(Boolean).join(" · ");
   function face(id, at) {
@@ -1995,7 +2037,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
     const small = { transformOrigin: "0 0", transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width})` }, large = { transformOrigin: "0 0", transform: "none" }, p = f.closest(".pic"); p.style.overflow = "visible";
     const run = f.animate(out ? [small, large] : [large, small], { duration: out ? 440 : 300, easing: EASE }); run.finished.then(() => { p.style.overflow = ""; }, () => {}); return run;
   }
-  const thumbOf = (id) => { const b = [...(sheet.open ? sheet : $("needs-you")).querySelectorAll("[data-whole]")].find((x) => x.dataset.whole === id); return b?.closest(".side")?.querySelector(".look") || b || null; };
+  /* Its picture, small: a tap opens it full screen, where before and after are one picture under the finger. */
+  function peek(a, l, small) { const p = make("button", small || l.h > l.w ? "peek" : "peek flat"), im = make("img"), m = make("i"); p.type = "button"; p.dataset.whole = a.id; p.setAttribute("aria-label", `${a.title}: full screen`); p.style.setProperty("--r", String(l.w / l.h)); im.src = src(l.after); im.alt = ""; m.append(icon("expand")); p.append(im, m); return p; }
+  const thumbOf = (id) => { const b = [...(sheet.open ? sheet : $("needs-you")).querySelectorAll("[data-whole]")].find((x) => x.dataset.whole === id); return b || null; };
   async function leave() {
     if (!full.open || leaving) return; leaving = true; letGo();
     if (moves()) { full.classList.add("going"); const id = deck.ids[deck.at], c = cardOf(id ?? END), f = c?.querySelector(".look"), g = f && fly(f, thumbOf(id), false); const h = pile.animate([{ opacity: 1, transform: getComputedStyle(pile).transform }, g ? { opacity: 1 } : { opacity: 0, transform: "translateY(14px)" }], { duration: g ? 300 : 200, easing: "ease-in", fill: "forwards" }); await h.finished.catch(() => {}); h.cancel(); }
@@ -2003,12 +2047,20 @@ button, a { -webkit-tap-highlight-color: transparent; }
   }
   full.addEventListener("cancel", (e) => { e.preventDefault(); leave(); });
 
+  /* What was finished, as a card: its first sentence, and the rest at a tap. */
+  function report(r) {
+    const [one, rest] = split(r), li = make("li"), c = make(rest ? "button" : "div", "late"), t = make("span", "txt"); t.append(make("span", "one", one.replace(/([^.])\.$/, "$1")));
+    c.append(ringOf(r.section === "overseer" ? "eye" : board().sections.find((s) => s.id === r.section)?.icon), t);
+    if (rest) { const far = make("span", "far"), in_ = make("span"); in_.append(make("span", "", rest)); far.append(in_); t.append(far); c.type = "button"; c.dataset.late = ""; c.setAttribute("aria-expanded", "false"); c.append(icon("fold")); }
+    t.append(make("small")); li.append(c); return li;
+  }
+
   let shown = false;
   function render() {
     const b = board(); if (!example && !got) return; fit();
     const overWorks = example || (b.over?.state === "working" && !quietFor(b.over));
-    const work = b.chats.filter(working).length + (!example && overWorks ? 1 : 0), need = b.asks.filter(waits).length, won = b.log.filter((r) => today(r.at)).length;
-    say($("lede"), [work ? `${work} at work` : "No chat at work", need ? `${plural(need, "needs", "need")} you` : "nothing needs you", won && `${won} finished today`].filter(Boolean).join(" · "));
+    const work = b.chats.filter(working).length + (!example && overWorks ? 1 : 0), need = b.asks.filter(canTap).length, won = b.log.filter((r) => today(r.at)).length;
+    say($("lede"), [work ? `${work} at work` : "No chat at work", need ? `${plural(need, "needs", "need")} you` : b.asks.some(waits) ? "" : "nothing needs you", won && `${won} finished today`].filter(Boolean).join(" · "));
     say(document.querySelector('[data-view="needs-you"]'), need ? `Needs you ${need}` : "Needs you");
     corners(b);
     $("mark").classList.toggle("on", example); $("mark").inert = !example; $("see").hidden = example; $("cap").hidden = !b.sections.length;
@@ -2024,7 +2076,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
     keep($("sections"), b.sections, (s) => { const li = make("li", "sec"); li.append(node("sect", s.id, ringOf(s.icon)), make("ul", "chats")); return li; }, (li, s) => {
       const h = how(s), ul = li.lastChild;
       const next = !h.needs && !h.works && !h.stuck && s.soon ? `Next: ${s.soon}` : "";
-      dress(li.firstChild, "sect", [h.works && "works", h.needs && "needs", h.stuck && !h.needs && "stuck"], s.name, next, h.needs ? "Needs you" : h.stuck ? "Gone quiet" : h.works ? `${h.many} at work` : next ? "" : "Quiet");
+      dress(li.firstChild, "sect", [h.works && "works", h.needs && "needs", h.stuck && !h.needs && "stuck"], s.name, next, next && !h.own ? "" : standOf(h, `${h.many} at work`));
       keep(ul, h.chats, (c) => { const l = make("li"); l.append(node("chat", c.id, stepRing())); return l; }, (l, c) => {
         dress(l.firstChild, "chat", [working(c) && "works-chat", wantsHim(c) && "needs", stuck(c) && "stuck"], c.name, c.doing, chatEnd(c));
         l.querySelectorAll("circle").forEach((a, i) => a.classList.toggle("on", i < (c.step | 0)));
@@ -2032,17 +2084,16 @@ button, a { -webkit-tap-highlight-color: transparent; }
       ul.classList.toggle("has", h.chats.length > 0);
     });
 
-    const row = () => { const li = make("li"); li.append(make("div", "what"), make("div", "picks")); return li; }, fill = (li, a) => {
-      const t = li.firstChild, w = words(a, fromWho(a)), html = w.map((x) => x.outerHTML).join(""); if (t.was !== html) { const open = held(t); t.was = html; t.replaceChildren(...w); reopen(t, open); } choices(li.querySelector(".picks"), a); note(li, a, "row");
-      let m = li.querySelector(".told"); if (!wordsOf(a).length) m?.remove(); else { if (!m) { m = toldLine(a); li.append(m); } told(m, a); }
-      const l = lookOf(a), key = l ? [l.before, l.after].join("|") : ""; if ((li.dataset.look || "") === key) return;
-      li.dataset.look = key; li.querySelector(".side")?.remove(); li.className = l ? (l.h > l.w ? "has-look tall" : "has-look") : "";
-      if (l) { const side = make("div", "side"), more = make("button", "whole"); more.type = "button"; more.append(icon("expand"), make("em", "", "Full screen")); more.dataset.whole = a.id; side.append(compare(l), more); t.after(side); }
-    };
-    const [up, down] = places(b.asks), stood = [...$("asks").children].map((x) => x.dataset.k); keep($("asks"), up, row, fill); keep($("answered"), down, row, fill); $("past").hidden = !down.length; put($("hint"), up.length ? "Tap an answer. It goes to the Overseer by itself." : "Nothing needs you now."); $("through").hidden = up.filter(canTap).length < 2;
+    const row = () => { const li = make("li"), tells_ = make("div", "tells"), says = make("div", "says"); tells_.append(make("div", "what")); says.append(make("div", "picks")); li.append(tells_, says); return li; }, fill = (li, a) => ease(li, () => {
+      const t = li.querySelector(".what"), w = words(a, dayOf(a)), html = w.map((x) => x.outerHTML).join(""); if (t.was !== html) { const open = held(t); t.was = html; t.replaceChildren(...w); reopen(t, open); } choices(li.querySelector(".picks"), a); note(li, a, "row");
+      let m = li.querySelector(".told"); if (!wordsOf(a).length) m?.remove(); else { if (!m) { m = toldLine(a); li.lastChild.append(m); } told(m, a); }
+      const l = lookOf(a), key = l?.after || ""; if ((li.dataset.look || "") === key) return;
+      li.dataset.look = key; li.querySelector(".peek")?.remove(); li.className = l && l.h > l.w ? "pictured" : ""; if (l) t.after(peek(a, l));
+    });
+    const [up, down] = places(b.asks.filter(askable)), stood = [...$("asks").children].map((x) => x.dataset.k); keep($("asks"), up, row, fill); keep($("answered"), down, row, fill); $("past").hidden = !down.length; $("hint").hidden = up.length > 0; $("through").hidden = up.filter(canTap).length < 2;
     if (stood.some((k, i) => $("asks").children[i]?.dataset.k !== k)) moved = performance.now();
-    const link = talk(); $("answer").hidden = !link || up.some(bare); if (link) $("answer").href = link;
-    keep($("log"), [...b.log].sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 12).map((r) => ({ ...r, id: `${r.at} ${r.say}` })), () => { const li = make("li"); li.append(make("span"), make("small")); return li; }, (li, r) => { put(li.children[0], r.say); put(li.children[1], [nameOf(r.section), clock(r.at)].filter(Boolean).join(" · ")); });
+    const own = ownOf(b), due = own.filter((a) => a.by && daysTo(a.by) <= 0); $("own").hidden = !own.length; put($("own").firstChild, `${own.length} to do yourself`); put($("own").lastChild, due.length ? `${due.length} due${due.some((a) => daysTo(a.by) < 0) ? "" : " today"}` : "");
+    keep($("log"), [...b.log].sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 12).map((r) => ({ ...r, id: `${r.at} ${r.say}` })), report, (li, r) => put(li.querySelector("small"), [nameOf(r.section), clock(r.at)].filter(Boolean).join(" · ")));
     const last = Math.max(...[...b.log, ...b.chats, b.over || {}].map((x) => +new Date(x.at) || 0));
     put($("fresh"), example ? "Tap anything to look closer." : last > 0 ? `Last report ${since(last)}.` : "Nothing on the board yet.");
     $("calm").hidden = !less.matches || chosen;
@@ -2241,6 +2292,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
     const p = board().plan, next = nextStart(p); week?.stop(); week = dial(p); week.start();
     return [head("This week's limit", next ? `Starts again ${clockDay(next)}` : "What the plan gives in a week"), week.d];
   }
+  /* What a tap cannot answer, each with its way there. */
+  function owns() {
+    const ul = make("ul", "rows"), rows = ownOf(board()); for (const a of rows) { const li = make("li"), tells_ = make("div", "tells"), l = lookOf(a), [t, ...more] = words(a, dayOf(a)); li.dataset.k = a.id; tells_.append(t); if (l) { tells_.append(peek(a, l, true)); li.className = "pictured"; } li.append(tells_, ...more); ul.append(li); }
+    return [head("To do yourself", rows.length ? "Each of these needs more than a tap." : "Nothing is left here."), ul];
+  }
   function served() {
     const l = board().live || {}, ul = make("ul", "plainlist");
     for (const r of l.rows || []) { const li = make("li", "", /^https:\/\//.test(r.link || "") ? null : `${r.name} · ${r.say}`); if (!li.textContent) { const x = make("a", "", `${r.name} · ${r.say}`); x.href = r.link; li.append(x); } ul.append(li); }
@@ -2331,14 +2387,16 @@ button, a { -webkit-tap-highlight-color: transparent; }
     const d = make("section", "job"); if (!own) d.append(make("small", "", c.state === "needs" ? (wantsHim(c) ? "Waits for your yes" : "You have answered") : c.state === "open" ? "Open, quiet" : stuck(c) ? "Gone quiet" : "Working on"), make("h3", "", c.name)); d.append(make("p", "", c.doing || ""));
     if (c.state !== "open") d.append(path(c)); d.append(make("p", "meta", [effortOf(c), c.at && `last word ${since(c.at)}`].filter(Boolean).join(" · ")), ...go(c.link, "Open the chat")); return d;
   }
-  function wants(asks) {
+  /* What a panel holds for him: first what a tap answers, then what only he can do. */
+  function yours(h) { const all = asksOf(h), taps = all.filter(askable), own = all.filter((a) => !askable(a) && !a.off); return [...(taps.length ? [wants(taps)] : []), ...(own.length ? [wants(own, "To do yourself")] : [])]; }
+  function wants(asks, name) {
     const ul = make("ul");
     for (const a of asks) {
       const li = make("li"), l = lookOf(a), box = make("div", "picks"), [t, ...more] = words(a, a.by && `By ${longDay(a.by)}`); li.append(t); li.dataset.k = a.id;
-      if (l) { const p = make("button", l.h > l.w ? "peek" : "peek flat"), im = make("img"), m = make("i"); p.type = "button"; p.dataset.whole = a.id; p.setAttribute("aria-label", `${a.title}: full screen`); im.src = src(l.after); im.alt = ""; m.append(icon("expand")); p.append(im, m); if (wide.matches) li.prepend(p); else li.append(p); li.className = "pictured"; }
+      if (l) { const p = peek(a, l); if (wide.matches) li.prepend(p); else li.append(p); li.className = "pictured"; }
       li.append(...more); choices(box, a); li.append(box); note(li, a, "panel"); if (wordsOf(a).length) li.append(toldLine(a)); ul.append(li);
     }
-    const n = asks.filter(waits).length; return right(block("wants", n ? "Needs you" : "Answered", n, ul));
+    const n = asks.filter(waits).length; return right(block("wants", name || (n ? "Needs you" : "Answered"), n, ul));
   }
   function finished(rows, many = 4) {
     if (!rows.length) return []; const ul = make("ul"); for (const r of [...rows].sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, many)) { const li = make("li"); li.append(make("i"), make("span", "", r.say), make("small", "", clock(r.at))); ul.append(li); }
@@ -2354,26 +2412,26 @@ button, a { -webkit-tap-highlight-color: transparent; }
   function agent(kind, key) {
     const b = board(), out = [], broad = wide.matches;
     if (kind === "over") {
-      const on = overOn(b), work = b.chats.filter(working).length + (!example && on ? 1 : 0), need = b.asks.filter(waits).length, won = b.log.filter((r) => today(r.at)).length;
+      const on = overOn(b), work = b.chats.filter(working).length + (!example && on ? 1 : 0), need = b.asks.filter(canTap).length, won = b.log.filter((r) => today(r.at)).length;
       out.push(top("The whole project", "Overseer", on ? "At work" : "Quiet", `over${on ? " works" : ""}`, ringOf("eye")));
       const d = make("section", "job"), figures = make("div", "figures"); for (const [n, words, to] of [[work, "at work", "now"], [need, need === 1 ? "needs you" : "need you", "needs-you"], [won, "finished today", "latest"]]) { const f = make("button"); f.type = "button"; f.dataset.view = to; f.append(make("b", "", String(n)), make("small", "", words)); figures.append(f); }
       if (!broad) d.append(make("small", "", "Right now")); d.append(make("h3", broad ? "long" : "", b.over?.doing || ""), figures, ...(b.over?.at ? [make("p", "meta", `Max effort · last word ${since(b.over.at)}`)] : []), ...go(!example && b.over?.link, "Open the chat")); out.push(d);
-      if (!broad) out.push(block("team", "Its sections", 0, crew(b.sections.map((s) => { const h = how(s); return { kind: "sect", key: s.id, name: s.name, end: h.needs ? "Needs you" : h.stuck ? "Gone quiet" : h.works ? "At work" : "Quiet", cls: secFace(h), at: ringOf(s.icon) }; }))));
+      if (!broad) out.push(block("team", "Its sections", 0, crew(b.sections.map((s) => { const h = how(s); return { kind: "sect", key: s.id, name: s.name, end: standOf(h, "At work"), cls: secFace(h), at: ringOf(s.icon) }; }))));
       out.push(...finished(b.log, broad ? 8 : 4), fold("How work comes up", ["A chat does one job, and tells its Underseer in one line.", "An Underseer runs its section by its own rules, and tells the Overseer in one line.", "The Overseer keeps the goals, and tells you."]));
     } else if (kind === "sect") {
-      const s = b.sections.find((x) => x.id === key); if (!s) return null; const h = how(s), asks = asksOf(h), lead = h.chats.find((c) => c.state !== "open"), rest = h.chats.filter((c) => c !== lead);
-      const state = [h.many && (h.many === 1 ? "At work" : `${h.many} at work`), h.stuck && "gone quiet", h.left && plural(h.left, "thing needs you", "things need you")].filter(Boolean).join(" · ") || "Quiet";
+      const s = b.sections.find((x) => x.id === key); if (!s) return null; const h = how(s), his = yours(h), lead = h.chats.find((c) => c.state !== "open"), rest = h.chats.filter((c) => c !== lead);
+      const state = [h.many && (h.many === 1 ? "At work" : `${h.many} at work`), h.stuck && "gone quiet", h.left && plural(h.left, "thing needs you", "things need you"), h.own && `${h.own} to do`].filter(Boolean).join(" · ") || "Quiet";
       /* On a computer the name carries what the agent holds: its state stands over its job, and the count beside "Needs you". */
-      out.push(top("Underseer", s.name, (broad && s.holds) || state, ["sect", secFace(h)].filter(Boolean).join(" "), ringOf(s.icon))); if (s.holds && !broad) out.push(make("p", "holds", s.holds)); if (lead) out.push(job(lead)); if (asks.length) out.push(wants(asks));
+      out.push(top("Underseer", s.name, (broad && s.holds) || state, ["sect", secFace(h)].filter(Boolean).join(" "), ringOf(s.icon))); if (s.holds && !broad) out.push(make("p", "holds", s.holds)); if (lead) out.push(job(lead)); out.push(...his);
       if (rest.length) out.push(block("team", lead ? "Its other chats" : "Its chats", 0, crew(rest.map((c) => ({ kind: "chat", key: c.id, name: c.name, end: chatEnd(c).replace("\n", " · "), cls: chatFace(c), at: small(c) })))));
       out.push(...finished(b.log.filter((r) => r.section === s.id))); const then = lead ? s.after : s.next; if (then) out.push(block("then", lead ? "After this" : "Next", 0, make("p", "", then)));
       if (!h.chats.length && talk()) out.push(line(talk(), "Ask the Overseer to start it")); /* With nothing to answer there is room beside its work, so a computer shows the rules open. */
-      if (s.rules?.length) out.push(broad && !asks.length ? right(block("also", "Its own rules", 0, list(s.rules))) : fold("Its own rules", s.rules));
+      if (s.rules?.length) out.push(broad && !his.length ? right(block("also", "Its own rules", 0, list(s.rules))) : fold("Its own rules", s.rules));
     } else {
       const c = b.chats.find((x) => x.id === key); if (!c) return null; const s = b.sections.find((x) => x.id === c.section), at = small(c), h = s && how(s); at.append(icon(s?.icon || "chat"));
       out.push(top(`Chat in ${nameOf(c.section)}`, c.name, c.state === "needs" ? (wantsHim(c) ? "Waits for your yes" : "You have answered") : working(c) ? "At work" : stuck(c) ? "Gone quiet" : "Quiet", chatFace(c), at), job(c, broad));
-      if (broad && h?.asks.length && c.state === "needs") out.push(wants(asksOf(h))); out.push(...finished(b.log.filter((r) => r.section === c.section)));
-      if (s && !broad) out.push(block("team", "Part of", 0, crew([{ kind: "sect", key: s.id, name: s.name, end: h.needs ? "Needs you" : h.works ? "At work" : "Quiet", cls: secFace(h), at: ringOf(s.icon) }])));
+      if (broad && h && c.state === "needs") out.push(...yours(h)); out.push(...finished(b.log.filter((r) => r.section === c.section)));
+      if (s && !broad) out.push(block("team", "Part of", 0, crew([{ kind: "sect", key: s.id, name: s.name, end: standOf(h, "At work"), cls: secFace(h), at: ringOf(s.icon) }])));
     }
     return out;
   }
@@ -2389,7 +2447,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
     const b = board(), ul = make("ul");
     for (const w of rows) {
       const a = w.ask && b.asks.find((x) => x.id === w.ask), his = a ? waits(a) : !!w.his, li = make("li"), n = make("button", his ? "his" : ""), f = make("span", `mini${his ? " needs" : ""}`), t = make("span", "txt"), over = w.who === "overseer";
-      n.type = "button"; n.dataset.open = over ? "over" : "sect"; n.dataset.key = w.who; f.append(ringOf(over ? "eye" : b.sections.find((s) => s.id === w.who)?.icon)); t.append(make("b", "", w.t), make("span", "", w.say)); n.append(f, t, make("small", "", a ? (his ? "Needs you" : "Answered") : w.state || "")); li.append(n); ul.append(li);
+      n.type = "button"; n.dataset.open = over ? "over" : "sect"; n.dataset.key = w.who; f.append(ringOf(over ? "eye" : b.sections.find((s) => s.id === w.who)?.icon)); t.append(make("b", "", w.t), make("span", "", w.say)); n.append(f, t, make("small", "", a ? (!his ? "Answered" : canTap(a) ? "Needs you" : "To do") : w.state || "")); li.append(n); ul.append(li);
     }
     return right(block("ways", "How it gets there", 0, ul));
   }
@@ -2422,19 +2480,19 @@ button, a { -webkit-tap-highlight-color: transparent; }
   /* On a phone what is open is one column, as it was made. On a computer it lies wide: its name along the top, and two columns under it. */
   const TREE = ["over", "sect", "chat", "goal"];
   function lay(out) {
-    const broad = wide.matches, railed = broad && TREE.includes(opened.kind); shows = out.map((x) => x.outerHTML).join(""); sheet.classList.toggle("broad", railed); sheet.classList.toggle("alone", broad && !railed); sheet.classList.toggle("for-week", opened.kind === "week"); sheet.classList.toggle("for-archive", opened.kind === "archive");
+    const broad = wide.matches, railed = broad && TREE.includes(opened.kind); shows = out.map((x) => x.outerHTML).join(""); sheet.classList.toggle("broad", railed); sheet.classList.toggle("alone", broad && !railed); sheet.classList.toggle("for-week", opened.kind === "week"); sheet.classList.toggle("for-own", opened.kind === "own"); sheet.classList.toggle("for-archive", opened.kind === "archive");
     if (opened.kind === "archive") { sheet.classList.remove("alone"); main.remove(); rail.remove(); return sheet.replaceChildren(...out); }
     if (!broad) { main.remove(); rail.remove(); sheet.replaceChildren(...out); return marks(); }
     const [name, ...rest] = out, cols = make("div", "cols"), a = make("div"), z = make("div"); for (const x of rest) (x.dataset.side ? z : a).append(x);
     cols.append(...[a, z].filter((d) => d.childElementCount)); cols.classList.toggle("one", cols.childElementCount < 2); main.replaceChildren(name, cols); if (railed) beside();
     const want = railed ? [rail, main] : [main]; if (want.length !== sheet.children.length || want.some((x, i) => sheet.children[i] !== x)) sheet.replaceChildren(...want); marks();
   }
-  const build = (kind, key) => (kind === "archive" ? archive(key) : kind === "week" ? weekly() : kind === "live" ? served() : kind === "goal" ? goal(key) : agent(kind, key));
+  const build = (kind, key) => (kind === "archive" ? archive(key) : kind === "week" ? weekly() : kind === "live" ? served() : kind === "own" ? owns() : kind === "goal" ? goal(key) : agent(kind, key));
   /* What is open stays true while it is open, and what he is typing is never touched. */
   let opened = null, shows = "";
   const writing = () => { const e = document.activeElement; return !!e && sheet.contains(e) && e.type !== "range" && /^(TEXTAREA|INPUT)$/.test(e.tagName); };
   function refill() {
-    if (!sheet.open || going || !opened || !TREE.includes(opened.kind)) return; if (rail.isConnected) beside(); if (writing()) return marks();
+    if (!sheet.open || going || !opened || ![...TREE, "own"].includes(opened.kind)) return; if (rail.isConnected) beside(); if (writing()) return marks();
     const out = build(opened.kind, opened.key); if (!out) return sink(); if (out.map((x) => x.outerHTML).join("") === shows) return marks(); const e = document.activeElement, on = !e || !sheet.contains(e) ? "" : e.dataset.pick ? `[data-key="${CSS.escape(e.dataset.key)}"][data-pick="${CSS.escape(e.dataset.pick)}"]` : e.dataset.more ? `[data-more="${CSS.escape(e.dataset.more)}"]` : "";
     const roll = () => sheet.querySelector(".cols") || sheet, y = roll().scrollTop, rules = !!sheet.querySelector("details[open]"), open = held(sheet); lay(out); reopen(sheet, open); if (on) sheet.querySelector(on)?.focus({ preventScroll: true }); if (rules) { const d = sheet.querySelector("details"); if (d) d.open = true; } roll().scrollTop = y;
   }
@@ -2490,6 +2548,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
     const p = e.target.closest("[data-pick]"); if (p) return void answer(p.dataset.key, p.dataset.pick);
     const s = e.target.closest("[data-send]"); if (s) return send(s.dataset.send);
     const m = e.target.closest("[data-more]"); if (m) return unfold(m);
+    const r = e.target.closest("[data-late]"); if (r) return r.setAttribute("aria-expanded", String(r.getAttribute("aria-expanded") !== "true"));
     const w = e.target.closest("[data-whole]"); if (w) return whole(w.dataset.whole, thumbOf(w.dataset.whole));
     const t = e.target.closest("[data-open],[data-view],[data-example],[data-motion]"); if (!t) return;
     if (t.dataset.open) show(t.dataset.open, t.dataset.key);

@@ -90,6 +90,8 @@ const parts = {
     say(!(await p.box()), "Today: it can be put away");
     const at = await p.move("/bible"); await p.page.waitForTimeout(3500);
     say(!(await p.box()) && p.seen.asked === 1, `then ${at}: not asked again, no box`);
+    // The app is closed and opened again: what the tab kept goes with it, the minute after the last window too (lib/ui/windowTurns.ts).
+    await p.page.evaluate(() => sessionStorage.clear());
     await go(p.page);
     say(await until(p.box, 15000), "the next time the app opens, it is there again");
     await p.page.getByRole("button", { name: /^(Open your gift|Claim gift)$/ }).click();

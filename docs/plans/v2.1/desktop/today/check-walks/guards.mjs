@@ -1,0 +1,12 @@
+// Break each guard once, see it red, put it back. node guards.mjs <set.mjs> [tree]
+import fs from "node:fs"; import { execFileSync, spawnSync } from "node:child_process"; import path from "node:path";
+const tree = process.argv[3] ?? "/home/user/check/r3d"; const { rounds } = await import(path.resolve(process.argv[2])); const git = (...a) => execFileSync("git", ["-C", tree, ...a]).toString();
+if (git("status", "--short").trim()) throw new Error("the tree is not clean"); let red = 0, all = 0;
+for (const breaks of rounds) { const made = [];
+  try { for (const b of breaks) for (const e of b.edits ?? [b]) { const f = path.join(tree, e.file); if (e.make) { fs.writeFileSync(f, e.make); made.push(f); continue; } const s = fs.readFileSync(f, "utf8"); if (!(e.from instanceof RegExp ? e.from.test(s) : s.includes(e.from))) throw new Error(`not found in ${e.file}: ${String(e.from).slice(0, 80)}`); fs.writeFileSync(f, s.replace(e.from, () => e.to)); }
+    const files = [...new Set(breaks.map((b) => b.test))]; const out = `/home/user/check/mine/out/guards.json`; fs.rmSync(out, { force: true }); spawnSync("npx", ["vitest", "run", ...files, "--reporter=json", `--outputFile=${out}`], { cwd: tree, encoding: "utf8", timeout: 100000 });
+    const got = JSON.parse(fs.readFileSync(out, "utf8")).testResults.flatMap((t) => (t.assertionResults.length ? t.assertionResults : [{ fullName: "(the file does not load)", status: "failed", failureMessages: [t.message] }]).map((a) => ({ file: path.relative(tree, t.name), name: a.fullName, status: a.status, why: (a.failureMessages?.[0] ?? "").replace(/\x1b\[[0-9;]*m/g, "").replace(/\s+/g, " ") })));
+    for (const b of breaks) { all++; const hit = got.filter((g) => g.file === b.test && g.name.includes(b.it)); const f = hit.filter((h) => h.status === "failed"); if (f.length) red++; console.log(`${f.length ? "RED  " : hit.length ? "GREEN" : "NO SUCH"} ${b.test.split("/").pop()} "${b.it.slice(0, 60)}" <- ${b.what}\n        ${(f[0]?.why ?? "").slice(0, 190)}`); }
+    console.log(`   (${got.filter((g) => g.status === "failed").length} of ${got.length} red with ${breaks.length} things broken)`);
+  } catch (e) { console.log("FAILED", e.message.slice(0, 300)); } finally { git("checkout", "--", "."); for (const f of made) fs.rmSync(f, { force: true }); } }
+console.log(`${red} of ${all} red; the tree is ${git("status", "--short").trim() ? "NOT CLEAN" : "clean again"}`);

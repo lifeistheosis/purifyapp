@@ -33,5 +33,4 @@ Yes, December 27, 17:14 UTC: run 52132440526, 84 of 84 at the first try, and bot
 
 ## Next
 
-The iPhone's build 41 from the same branch, at his typed yes, since it sends itself to App Store Connect. Then December 29:
-`december-29.md`, from step 5.
+The iPhone's build 41, from the same commit, is made too (`build-41.md`). Then December 29: `december-29.md`, from step 5.

@@ -1,0 +1,656 @@
+diff --git a/app/globals.css b/app/globals.css
+index ead95350..6bcbaec3 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -16902,3 +16902,13 @@ html[data-other-day] [data-calendar-drawn] {
+ html:not([data-other-day]) .calendar-waits {
+   display: none;
+ }
++
++/* The bell's panel on a computer (note 67): its list goes out softly at the foot, so more is seen to follow, and the
++   ground under the pinned picture's words. */
++[data-bell-list] {
++  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
++  mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
++}
++[data-pin-shade] {
++  background: linear-gradient(to top, rgb(8 8 10 / 0.94) 0%, rgb(8 8 10 / 0.82) 20%, rgb(8 8 10 / 0.4) 38%, rgb(8 8 10 / 0) 58%);
++}
+diff --git a/components/nav/NotificationsButton.tsx b/components/nav/NotificationsButton.tsx
+index dd12f655..f50e78df 100644
+--- a/components/nav/NotificationsButton.tsx
++++ b/components/nav/NotificationsButton.tsx
+@@ -149,11 +149,18 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
+     });
+   }
+ 
++  function close() {
++    // An end that came while the sheet was up was seen there.
++    markDownloadsSeen();
++    setOpen(false);
++  }
++
+   return (
+     <>
+       <button
+         type="button"
+-        onClick={openSheet}
++        // Nothing covers the bell while its panel hangs from it (note 67): it closes what it opened.
++        onClick={open ? close : openSheet}
+         aria-label={lit ? t("nav.notificationsNew") : t("settings.notifications")}
+         aria-haspopup="dialog"
+         aria-expanded={open}
+@@ -178,11 +185,7 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
+       </button>
+       <NotificationsSheet
+         open={open}
+-        onClose={() => {
+-          // An end that came while the sheet was up was seen there.
+-          markDownloadsSeen();
+-          setOpen(false);
+-        }}
++        onClose={close}
+         signedIn={signedIn}
+         account={account}
+         fresh={fresh}
+diff --git a/components/nav/NotificationsSheet.tsx b/components/nav/NotificationsSheet.tsx
+index 7cbf94b6..b7519c46 100644
+--- a/components/nav/NotificationsSheet.tsx
++++ b/components/nav/NotificationsSheet.tsx
+@@ -6,6 +6,7 @@ import { useMemo } from "react";
+ 
+ import { InboxHeading as Heading } from "@/components/community/NotificationsInbox";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { BellPanel, DAY_KEYS, useComputerWide } from "@/components/nav/bell/BellPanel";
+ import { FeedRow, PinnedCards } from "@/components/nav/bell/BellRows";
+ import { DownloadsSection } from "@/components/nav/DownloadsSection";
+ import { Sheet } from "@/components/ui/Sheet";
+@@ -14,7 +15,7 @@ import { UndoBar } from "@/components/ui/UndoBar";
+ import { clergyItems } from "@/lib/community/clergyNews";
+ import { inboxReadFor, useInbox, type CommunityNotification } from "@/lib/community/inbox";
+ import { campaignNoticeHref, notificationTarget } from "@/lib/community/notificationTarget";
+-import { buildFeed, gatherLikes, type DayKey, type FeedItem } from "@/lib/notifications/feed";
++import { buildFeed, gatherLikes, type FeedItem } from "@/lib/notifications/feed";
+ import { useKeptNotifications } from "@/lib/notifications/kept";
+ import type { OrderNotice } from "@/lib/notifications/orders";
+ import { removeFromBell, restoreToBell, useRemovedKeys } from "@/lib/notifications/removed";
+@@ -24,13 +25,6 @@ import { useUndo } from "@/lib/ui/useUndo";
+ 
+ const NO_KEYS: ReadonlySet<string> = new Set();
+ 
+-const DAY_KEYS: Record<DayKey, string> = {
+-  today: "notifications.day.today",
+-  yesterday: "notifications.day.yesterday",
+-  week: "notifications.day.week",
+-  earlier: "notifications.day.earlier",
+-};
+-
+ /** Where a community row opens: the person, or what was said. Chat opens either on load. */
+ function hrefOf(n: CommunityNotification): string | null {
+   // A notice about a prayer campaign: the campaign's own pages.
+@@ -43,7 +37,8 @@ function hrefOf(n: CommunityNotification): string | null {
+ }
+ 
+ /**
+- * The bell's sheet, from the phone tab bar (NotificationsButton) and the computer's top bar: one list of
++ * The bell's sheet, from the phone tab bar (NotificationsButton) and the website's top bar, where from 768 wide the
++ * same list stands in a panel that hangs from the bell (./bell/BellPanel.tsx, note 67): one list of
+  * everything that came, with its history (2.1, his word of 2026-12-18: "I wanted to show the actual history and I
+  * want it to be easily swipeable"; docs/plans/v2.1/notifications-revamp/).
+  *
+@@ -108,6 +103,8 @@ export function NotificationsSheet({
+   const pieces = useNewPieces();
+   const native = useIsNative();
+   const { entry, offer, undo } = useUndo();
++  // The website on a wide screen: a panel that hangs from the bell. The apps keep the sheet, on a tablet too.
++  const wide = useComputerWide() && desktop && !native;
+ 
+   const feed = useMemo(() => {
+     const now = new Date();
+@@ -159,51 +156,74 @@ export function NotificationsSheet({
+     offer({ label: t("notifications.removed"), restore: () => restoreToBell(item.key) });
+   }
+ 
+-  return (
+-    <>
+-      <Sheet open={open} onClose={onClose} title={t("settings.notifications")} bodyClassName="pt-1" desktop={desktop}>
+-        {update || video ? (
+-          <section className="mb-6" data-bell="pinned">
+-            <Heading>{t("notifications.pinned")}</Heading>
+-            <PinnedCards update={update} video={video} onOpen={onClose} />
+-          </section>
+-        ) : null}
+-        <DownloadsSection fresh={freshDownloads} />
+-        {feed.days.map(({ day, items }) => (
+-          <section key={day} className="mb-5" data-bell-day={day}>
+-            <Heading>{t(DAY_KEYS[day])}</Heading>
+-            <ul>
+-              {items.map((item) => (
+-                <FeedRow key={item.key} item={item} onOpen={onClose} onRemove={() => remove(item)} />
++  const signIn = signedIn ? null : (
++    <div className="px-1 pt-1" data-bell="sign-in">
++      <p className="font-sans text-detail leading-snug text-paper/70">{t("notifications.signInForReaders")}</p>
++      <Link
++        href={`/signin?next=${pathname}`}
++        onClick={onClose}
++        className="inline-flex min-h-11 min-w-11 items-center font-sans text-detail font-semibold text-paper"
++      >
++        {t("common.signIn")}
++      </Link>
++    </div>
++  );
++
++  // On a phone, in the apps, and wherever the room is narrow, the bell is a sheet; else a panel (note 67).
++  if (!wide) {
++    return (
++      <>
++        <Sheet open={open} onClose={onClose} title={t("settings.notifications")} bodyClassName="pt-1" desktop={desktop}>
++          {update || video ? (
++            <section className="mb-6" data-bell="pinned">
++              <Heading>{t("notifications.pinned")}</Heading>
++              <PinnedCards update={update} video={video} onOpen={onClose} />
++            </section>
++          ) : null}
++          <DownloadsSection fresh={freshDownloads} />
++          {feed.days.map(({ day, items }) => (
++            <section key={day} className="mb-5" data-bell-day={day}>
++              <Heading>{t(DAY_KEYS[day])}</Heading>
++              <ul>
++                {items.map((item) => (
++                  <FeedRow key={item.key} item={item} onOpen={onClose} onRemove={() => remove(item)} />
++                ))}
++              </ul>
++            </section>
++          ))}
++          {signIn ? (
++            signIn
++          ) : !ready ? (
++            <ul aria-hidden>
++              {[0, 1].map((i) => (
++                <li key={i} className={i > 0 ? "border-t border-paper/[0.06] py-3" : "py-3"}>
++                  <Skeleton className="h-3.5 w-2/3" />
++                  <Skeleton className="mt-2 h-3 w-1/3" weight="faint" />
++                </li>
+               ))}
+             </ul>
+-          </section>
+-        ))}
+-        {!signedIn ? (
+-          <div className="px-1 pt-1" data-bell="sign-in">
+-            <p className="font-sans text-detail leading-snug text-paper/70">{t("notifications.signInForReaders")}</p>
+-            <Link
+-              href={`/signin?next=${pathname}`}
+-              onClick={onClose}
+-              className="inline-flex min-h-11 min-w-11 items-center font-sans text-detail font-semibold text-paper"
+-            >
+-              {t("common.signIn")}
+-            </Link>
+-          </div>
+-        ) : !ready ? (
+-          <ul aria-hidden>
+-            {[0, 1].map((i) => (
+-              <li key={i} className={i > 0 ? "border-t border-paper/[0.06] py-3" : "py-3"}>
+-                <Skeleton className="h-3.5 w-2/3" />
+-                <Skeleton className="mt-2 h-3 w-1/3" weight="faint" />
+-              </li>
+-            ))}
+-          </ul>
+-        ) : feed.days.length === 0 ? (
+-          <p className="px-1 py-3 font-sans text-detail text-paper/55">{t("notifications.caughtUp")}</p>
+-        ) : null}
+-      </Sheet>
+-      <UndoBar entry={entry} onUndo={undo} overSheet />
+-    </>
++          ) : feed.days.length === 0 ? (
++            <p className="px-1 py-3 font-sans text-detail text-paper/55">{t("notifications.caughtUp")}</p>
++          ) : null}
++        </Sheet>
++        <UndoBar entry={entry} onUndo={undo} overSheet />
++      </>
++    );
++  }
++
++  return (
++    <BellPanel
++      open={open}
++      onClose={onClose}
++      update={update}
++      video={video}
++      days={feed.days}
++      ready={ready}
++      signIn={signIn}
++      onRemove={remove}
++      entry={entry}
++      onUndo={undo}
++      downloads={<DownloadsSection fresh={freshDownloads} />}
++    />
+   );
+ }
+diff --git a/components/nav/bell/BellPanel.tsx b/components/nav/bell/BellPanel.tsx
+new file mode 100644
+index 00000000..0c971545
+--- /dev/null
++++ b/components/nav/bell/BellPanel.tsx
+@@ -0,0 +1,298 @@
++"use client";
++// The bell on a computer: a wide panel that hangs from it, not the phone's sheet (note 67, his word of 2026-12-26:
++// "Make the notifications on desktop horizontal with its own optimized design rather than vertical").
++//
++//  - Side by side: what is pinned at the start, as one great picture, and what came at the end, one line each.
++//  - It hangs under the bar, its edge the bar's own. The page behind stays as it is, and nothing is darkened.
++//  - Where a phone writes the time under each line, a computer has the room beside it.
++//  - With a pointer on a row, or the keyboard in it, the time gives way to Remove, since a mouse cannot swipe.
++//  - Escape, the bell, a click beside it, another page, or the keyboard walking out of it closes it.
++//
++// The website's alone, from 768 wide. A phone and the apps keep the sheet (NotificationsSheet).
++
++import Link from "next/link";
++import { usePathname } from "next/navigation";
++import { useEffect, useRef, useState, useSyncExternalStore } from "react";
++
++import { NoticeAppeal } from "@/components/community/NotificationsInbox";
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { Line, Mark, useAfter } from "@/components/nav/bell/BellRows";
++import { Play } from "@/components/ui/icons/Play";
++import { Skeleton } from "@/components/ui/Skeleton";
++import { SwipeRow } from "@/components/ui/SwipeRow";
++import { cn } from "@/lib/cn";
++import { openClergyWelcome } from "@/lib/community/clergyWelcomeOpen";
++import { relativeTime } from "@/lib/community/relativeTime";
++import type { DayKey, Feed, FeedItem } from "@/lib/notifications/feed";
++import { useEscape } from "@/lib/ui/escape";
++import type { UndoEntry } from "@/lib/ui/useUndo";
++import { bannerOf, BANNER_CARRY } from "@/lib/whatsNew/banner";
++import { headlineKey } from "@/lib/whatsNew/highlights";
++
++export const DAY_KEYS: Record<DayKey, string> = {
++  today: "notifications.day.today",
++  yesterday: "notifications.day.yesterday",
++  week: "notifications.day.week",
++  earlier: "notifications.day.earlier",
++};
++
++const WIDE = "(min-width: 768px)";
++const subscribe = (cb: () => void) => {
++  const m = window.matchMedia(WIDE);
++  m.addEventListener("change", cb);
++  return () => m.removeEventListener("change", cb);
++};
++export const useComputerWide = () => useSyncExternalStore(subscribe, () => window.matchMedia(WIDE).matches, () => false);
++
++const ANIM = 200;
++const BELL = '[data-tour="bell"]';
++
++function Pinned({ update, video, onOpen }: { update: FeedItem | null; video: FeedItem | null; onOpen: () => void }) {
++  const { t } = useTranslate();
++  const banner = bannerOf();
++  const headline = headlineKey(update?.detail ?? "");
++  return (
++    <div className="dark-island flex min-h-0 flex-col bg-night-deep">
++      {update ? (
++        <Link href={update.href ?? "/whats-new"} onClick={onOpen} className="group/pin relative block min-h-0 flex-1 overflow-hidden focus-visible:outline-offset-[-3px]">
++          {banner ? (
++            <picture data-carry={BANNER_CARRY}>
++              <source type="image/avif" srcSet={banner.avif} />
++              <img src={banner.webp} alt="" width={banner.width} height={banner.height} decoding="async" className="absolute inset-0 h-full w-full object-cover object-[56%_50%] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/pin:scale-[1.02] motion-reduce:transition-none" />
++            </picture>
++          ) : null}
++          <span aria-hidden data-pin-shade className="absolute inset-0" />
++          <span className="absolute inset-x-0 bottom-0 block px-6 pb-6">
++            <span className="block font-sans text-caption font-medium text-paper/80">{t("notifications.updateLine", { version: update.detail ?? "" })}</span>
++            <span className="mt-1 block text-pretty font-sans text-body font-semibold leading-snug text-paper">{headline ? t(headline) : (update.title ?? "")}</span>
++          </span>
++        </Link>
++      ) : null}
++      {video ? (
++        <a href={video.href ?? undefined} target="_blank" rel="noopener noreferrer" onClick={onOpen} className="flex shrink-0 items-center gap-3.5 border-t border-paper/10 px-6 py-4">
++          <span className="relative block aspect-video w-[104px] shrink-0 overflow-hidden rounded-lg bg-night-soft">
++            {video.picture ? <img src={video.picture.src} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : null}
++            <span aria-hidden className="absolute bottom-1.5 start-1.5 rounded-full bg-night/85 p-1.5 text-paper">
++              <Play size={10} />
++            </span>
++          </span>
++          <span className="min-w-0 flex-1">
++            <span className="block font-sans text-caption text-paper/60">{t("notifications.newVideo")}</span>
++            <span className="mt-0.5 line-clamp-2 block font-sans text-detail font-semibold leading-snug text-paper">{video.title}</span>
++          </span>
++        </a>
++      ) : null}
++    </div>
++  );
++}
++
++const ROW = "flex w-full items-start gap-3.5 px-3 py-2.5 text-start";
++
++function WideRow({ item, onOpen, onRemove }: { item: FeedItem; onOpen: () => void; onRemove: () => void }) {
++  const { t, locale } = useTranslate();
++  const after = useAfter(item);
++  const body = (
++    <>
++      <Mark item={item} />
++      <span className="min-w-0 flex-1 self-center">
++        <span className="flex items-baseline gap-6">
++          <span className={cn("min-w-0 flex-1 [overflow-wrap:anywhere] font-sans text-[15px] leading-snug", item.kind === "community" && item.notice?.kind === "care" ? "" : "line-clamp-3", item.fresh ? "text-paper" : "text-paper/75")}>
++            <Line item={item} />
++          </span>
++          <span className="shrink-0 font-sans text-caption text-paper/55 transition-opacity group-hover:opacity-0 group-has-[:focus-visible]:opacity-0">{relativeTime(item.at, locale)}</span>
++        </span>
++        {after ? (
++          // Cut at its own end, whichever way it is written: an English reply in an Arabic list lost its first words.
++          <span className="mt-0.5 block pe-24 font-sans text-caption text-paper/55">
++            <span dir="auto" className="block truncate text-left [html[dir=rtl]_&]:text-right">
++              {after}
++            </span>
++          </span>
++        ) : null}
++        {item.notice?.kind === "removed" ? (
++          <span className="mt-0.5 block font-sans text-caption text-paper/60">
++            <NoticeAppeal n={item.notice} />
++          </span>
++        ) : null}
++      </span>
++    </>
++  );
++  const external = item.href?.startsWith("https://") ?? false;
++  return (
++    <SwipeRow onRemove={onRemove} removeLabel={t("common.remove")} className="rounded-xl" rowClassName="rounded-xl transition-colors group-hover:bg-night-soft [&>button]:end-3 [&>button]:min-w-11 [&>button]:bg-transparent [&>button]:px-0 [&>button]:text-end group-has-[:focus-visible]:[&>button]:opacity-100">
++      {item.kind === "clergy" ? (
++        <button
++          type="button"
++          onClick={() => {
++            onOpen();
++            openClergyWelcome();
++          }}
++          className={ROW}
++        >
++          {body}
++        </button>
++      ) : item.href ? (
++        external ? (
++          <a href={item.href} target="_blank" rel="noopener noreferrer" onClick={onOpen} className={ROW}>
++            {body}
++          </a>
++        ) : (
++          <Link href={item.href} onClick={onOpen} className={ROW}>
++            {body}
++          </Link>
++        )
++      ) : (
++        <div className={ROW}>{body}</div>
++      )}
++    </SwipeRow>
++  );
++}
++
++export function BellPanel({
++  open,
++  onClose,
++  update,
++  video,
++  days,
++  ready,
++  signIn,
++  onRemove,
++  entry,
++  onUndo,
++  downloads,
++}: {
++  open: boolean;
++  onClose: () => void;
++  update: FeedItem | null;
++  video: FeedItem | null;
++  days: Feed["days"];
++  ready: boolean;
++  /** For a reader who is not signed in: the line that says so, in place of what has not come. */
++  signIn: React.ReactNode;
++  onRemove: (item: FeedItem) => void;
++  entry: UndoEntry | null;
++  onUndo: () => void;
++  downloads: React.ReactNode;
++}) {
++  const { t } = useTranslate();
++  const ref = useRef<HTMLDivElement>(null);
++  const [mounted, setMounted] = useState(false);
++  const [visible, setVisible] = useState(false);
++  /* eslint-disable react-hooks/set-state-in-effect -- the animation's gate, a frame apart, as in AccountMenu. */
++  useEffect(() => {
++    if (open) {
++      setMounted(true);
++      const r = requestAnimationFrame(() => setVisible(true));
++      return () => cancelAnimationFrame(r);
++    }
++    // Closed from inside, the bell has the focus back, now and not after the fade: on a slow machine the panel was gone
++    // by then, and the focus with it. The bell itself, since a click on a button does not focus it in Safari.
++    const panel = ref.current;
++    if (panel?.contains(document.activeElement)) panel.parentElement?.querySelector<HTMLElement>(BELL)?.focus({ preventScroll: true });
++    setVisible(false);
++    const timer = window.setTimeout(() => setMounted(false), ANIM);
++    return () => window.clearTimeout(timer);
++  }, [open]);
++  /* eslint-enable react-hooks/set-state-in-effect */
++  useEscape(open, onClose);
++  // Another page, by the browser's Back as well as by a link: it goes with the page it was opened on.
++  const pathname = usePathname();
++  const openedOn = useRef(pathname);
++  useEffect(() => {
++    if (openedOn.current === pathname) return;
++    openedOn.current = pathname;
++    if (open) onClose();
++  }, [pathname, open, onClose]);
++  // Opened, it takes the focus, so a keyboard and a screen reader stand in it.
++  useEffect(() => {
++    if (visible) ref.current?.focus({ preventScroll: true });
++  }, [visible]);
++  useEffect(() => {
++    if (!open) return;
++    const away = (e: PointerEvent) => {
++      const el = e.target as Element | null;
++      if (!el || ref.current?.contains(el) || el.closest(BELL)) return;
++      onClose();
++    };
++    document.addEventListener("pointerdown", away, true);
++    return () => document.removeEventListener("pointerdown", away, true);
++  }, [open, onClose]);
++  // The top bar's other menus open under a passing pointer: one stands at a time, so the panel gives way.
++  useEffect(() => {
++    const header = open && mounted ? ref.current?.closest("header") : null;
++    if (!header) return;
++    const watch = new MutationObserver(() => {
++      const menus = [...header.querySelectorAll("[aria-expanded]")].filter((el) => !el.matches(BELL));
++      if (menus.some((el) => el.getAttribute("aria-expanded") === "true")) onClose();
++    });
++    watch.observe(header, { subtree: true, attributes: true, attributeFilter: ["aria-expanded"] });
++    return () => watch.disconnect();
++  }, [open, mounted, onClose]);
++  // A row removed takes the focus with it: the next row has it, or the one before, or the panel.
++  function removeRow(item: FeedItem) {
++    const row = document.activeElement?.closest("[data-bell-list] li");
++    const rows = row ? [...(ref.current?.querySelectorAll("[data-bell-list] li") ?? [])] : [];
++    const next = row ? (rows[rows.indexOf(row) + 1] ?? rows[rows.indexOf(row) - 1]) : null;
++    onRemove(item);
++    if (row) (next?.querySelector<HTMLElement>("a, button") ?? ref.current)?.focus();
++  }
++  if (!mounted) return null;
++  const pinned = update || video;
++  return (
++    <div
++      ref={ref}
++      role="dialog"
++      aria-label={t("settings.notifications")}
++      tabIndex={-1}
++      data-bell-panel=""
++      onBlur={(e) => {
++        const to = e.relatedTarget as Element | null;
++        if (open && to && !e.currentTarget.contains(to) && !to.closest(BELL)) onClose();
++      }}
++      className={cn(
++        "absolute top-full z-50 mt-2 w-[min(960px,calc(100%-2.5rem))] overflow-hidden outline-none rounded-[22px] border border-paper/12 bg-night shadow-overlay",
++        "end-[max(1.25rem,calc((100%-1240px)/2+2rem))] origin-top-right rtl:origin-top-left",
++        "transition-[opacity,translate,scale] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
++        visible ? "opacity-100 translate-y-0 scale-100" : "pointer-events-none opacity-0 -translate-y-1.5 scale-[0.985]",
++      )}
++    >
++      <div className={cn("grid max-h-[min(500px,calc(100dvh-7rem))] min-h-[min(400px,calc(100dvh-7rem))] grid-rows-[minmax(0,1fr)]", pinned ? "grid-cols-[minmax(0,37fr)_minmax(0,63fr)]" : "grid-cols-1")}>
++        {pinned ? <Pinned update={update} video={video} onOpen={onClose} /> : null}
++        <div className="flex min-h-0 flex-col">
++          <p role="heading" aria-level={2} className="shrink-0 px-7 pb-0.5 pt-6 font-sans text-[20px] font-semibold leading-tight tracking-[-0.01em] text-paper">{t("settings.notifications")}</p>
++          <div data-bell-list="" className="scrollbar-panel min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-9">
++            {downloads}
++            {days.map(({ day, items }) => (
++              <section key={day} data-bell-day={day} className="pt-3">
++                <p role="heading" aria-level={3} className="px-3 pb-1 pt-1 font-sans text-caption font-medium text-paper/55">{t(DAY_KEYS[day])}</p>
++                <ul>
++                  {items.map((item) => (
++                    <WideRow key={item.key} item={item} onOpen={onClose} onRemove={() => removeRow(item)} />
++                  ))}
++                </ul>
++              </section>
++            ))}
++            {signIn ? (
++              <div className="px-2">{signIn}</div>
++            ) : !ready ? (
++              <div aria-hidden className="px-3 pt-4">
++                <Skeleton className="h-3.5 w-2/3" />
++                <Skeleton className="mt-2 h-3 w-1/3" weight="faint" />
++              </div>
++            ) : days.length === 0 ? (
++              <p className="px-3 py-3 font-sans text-detail text-paper/60">{t("notifications.caughtUp")}</p>
++            ) : null}
++          </div>
++          {entry ? (
++            <div role="status" className="flex shrink-0 items-center justify-between border-t border-paper/10 px-7 py-1.5">
++              <span className="font-sans text-detail text-paper/80">{entry.label}</span>
++              <button type="button" onClick={onUndo} className="inline-flex min-h-11 items-center font-sans text-detail font-semibold text-paper">
++                {t("common.undo")}
++              </button>
++            </div>
++          ) : null}
++        </div>
++      </div>
++    </div>
++  );
++}
+diff --git a/components/nav/bell/BellRows.tsx b/components/nav/bell/BellRows.tsx
+index 69364bad..82e0a6f5 100644
+--- a/components/nav/bell/BellRows.tsx
++++ b/components/nav/bell/BellRows.tsx
+@@ -39,7 +39,7 @@ function sealOf(item: FeedItem): ClergyMark {
+   return isClergyMark(item.title) ? item.title : "clergy";
+ }
+ 
+-function Mark({ item }: { item: FeedItem }) {
++export function Mark({ item }: { item: FeedItem }) {
+   const glyph =
+     item.kind === "community" && item.notice ? (
+       <KindGlyph kind={item.notice.kind} />
+@@ -66,7 +66,7 @@ function Mark({ item }: { item: FeedItem }) {
+ }
+ 
+ /** What the row says first, in the reader's language. */
+-function Line({ item }: { item: FeedItem }) {
++export function Line({ item }: { item: FeedItem }) {
+   const { t, tn } = useTranslate();
+   if (item.kind === "community" && item.notice) {
+     if (item.notice.kind === "like" && item.gathered) {
+@@ -87,24 +87,29 @@ function Line({ item }: { item: FeedItem }) {
+   return <>{item.title}</>;
+ }
+ 
++/** What was said, or what it is: the words after the time. */
++export function useAfter(item: FeedItem): string | null {
++  const { t, locale } = useTranslate();
++  return item.kind === "community"
++    ? item.notice?.excerpt ?? null
++    : item.kind === "update"
++      ? item.title ?? null
++      : item.kind === "video"
++        ? t("notifications.videoOn")
++        : item.kind === "order"
++          ? item.detail ?? null
++          : item.kind === "gift"
++            ? t("giveGift.give", { price: giftPrice(dateLocale(locale)) })
++            : item.kind === "clergy"
++              ? t(clergyLabelKey(sealOf(item)))
++              : null;
++}
++
+ /** The quiet line: when, then what was said or what it is. */
+ function Quiet({ item }: { item: FeedItem }) {
+-  const { t, locale } = useTranslate();
++  const { locale } = useTranslate();
+   const when = relativeTime(item.at, locale);
+-  const after =
+-    item.kind === "community"
+-      ? item.notice?.excerpt ?? null
+-      : item.kind === "update"
+-        ? item.title ?? null
+-        : item.kind === "video"
+-          ? t("notifications.videoOn")
+-          : item.kind === "order"
+-            ? item.detail ?? null
+-            : item.kind === "gift"
+-              ? t("giveGift.give", { price: giftPrice(dateLocale(locale)) })
+-              : item.kind === "clergy"
+-                ? t(clergyLabelKey(sealOf(item)))
+-                : null;
++  const after = useAfter(item);
+   return (
+     <span className="mt-0.5 block truncate font-sans text-caption text-paper/50">
+       {when}
+diff --git a/lib/nav/__tests__/desktopBell.test.ts b/lib/nav/__tests__/desktopBell.test.ts
+index 348c0905..31097a1b 100644
+--- a/lib/nav/__tests__/desktopBell.test.ts
++++ b/lib/nav/__tests__/desktopBell.test.ts
+@@ -31,8 +31,51 @@ describe("the computer's top bar", () => {
+     expect(nav.indexOf('data-section-info-place=""')).toBeLessThan(bell);
+   });
+ 
+-  it("opens the phone's own sheet, shown on a wide screen", () => {
++  it("opens the phone's own sheet where the room is narrow", () => {
+     expect(read("components/nav/NotificationsButton.tsx")).toContain("desktop={desktop}");
+     expect(read("components/nav/NotificationsSheet.tsx")).toContain('bodyClassName="pt-1" desktop={desktop}>');
+   });
+ });
++
++/**
++ * From 768 wide the website's bell opens a panel that hangs from it (note 67; his word, 2026-12-26: "Make the
++ * notifications on desktop horizontal with its own optimized design rather than vertical", and his "Yes" to the
++ * drawing on 2026-12-27).
++ *
++ * What would go wrong if this broke: the panel shows in the apps, which keep their sheet; the bell opens it and cannot
++ * close it; the page is darkened behind it; or a keyboard is left nowhere when it closes or a row goes.
++ */
++describe("the bell's panel on a wide screen", () => {
++  const sheet = read("components/nav/NotificationsSheet.tsx");
++  const panel = read("components/nav/bell/BellPanel.tsx");
++
++  it("is the website's alone, from 768 wide; a phone and the apps keep the sheet", () => {
++    expect(sheet).toContain("const wide = useComputerWide() && desktop && !native;");
++    expect(sheet).toContain("if (!wide) {");
++    expect(panel).toContain('const WIDE = "(min-width: 768px)";');
++  });
++
++  it("is closed by the bell, Escape, a click beside it, another page and a keyboard that walks out", () => {
++    expect(read("components/nav/NotificationsButton.tsx")).toContain("onClick={open ? close : openSheet}");
++    expect(panel).toContain("useEscape(open, onClose);");
++    expect(panel).toContain('document.addEventListener("pointerdown", away, true);');
++    expect(panel).toMatch(/openedOn\.current = pathname;\s*if \(open\) onClose\(\);/);
++    expect(panel).toContain('if (menus.some((el) => el.getAttribute("aria-expanded") === "true")) onClose();');
++    expect(panel).toMatch(/onBlur=\{\(e\) => \{[\s\S]*?!to\.closest\(BELL\)\) onClose\(\);/);
++  });
++
++  it("gives the focus back to the bell, and to the next row when one is removed", () => {
++    expect(panel).toMatch(/querySelector<HTMLElement>\(BELL\)\?\.focus/);
++    expect(panel).toContain("onRemove={() => removeRow(item)}");
++  });
++
++  it("darkens nothing behind it and holds no light: no scrim, no blur, no glow", () => {
++    expect(panel).not.toMatch(/backdrop|blur|radial-gradient|bg-night\/60|shadow-\[0_0/);
++    expect(panel).toContain("motion-reduce:transition-none");
++  });
++
++  it("cuts a long reply at its own end, whichever way it is written", () => {
++    expect(panel).toContain('dir="auto"');
++    expect(panel).toContain("[overflow-wrap:anywhere]");
++  });
++});

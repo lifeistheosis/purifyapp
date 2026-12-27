@@ -1,0 +1,2 @@
+// net.mjs <path>…: which pictures did not come, and from where
+import { launch, openApp, go } from "./app.mjs"; const b = await launch(); const { page } = await openApp(b, {}); for (const p of process.argv.slice(2)) { await go(page, p); await page.waitForTimeout(3500); const r = await page.evaluate(() => [...document.images].filter((i) => i.complete && !i.naturalWidth && i.getClientRects().length).map((i) => i.currentSrc || i.src)); console.log(p, r.length, "broken\n  " + [...new Set(r)].slice(0, 14).join("\n  ")); } await b.close();

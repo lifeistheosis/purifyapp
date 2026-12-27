@@ -1,0 +1,6 @@
+// dbl.mjs: a phone with its letters doubled: what runs past the window's right edge, here and on the live site
+import { createRequire } from "node:module";
+const { chromium } = createRequire(`${process.env.ROOT}/package.json`)("playwright");
+for (const [n, u] of [["new", "http://localhost:3130/"], ["live", "https://purifyapp.net/"]]) { const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", ...(n === "live" && process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}) });
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: "dark" }); const p = await c.newPage(); try { await p.goto(u, { waitUntil: "load", timeout: 60000 }); await p.addStyleTag({ content: "html{font-size:200%!important}" }); await p.waitForTimeout(1500);
+  console.log(n, await p.evaluate(() => [...document.querySelectorAll("a,button,h1,h2,p")].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.right > innerWidth + 2 && !e.closest(".path-row,.path-wall,[class*=overflow-x]") && getComputedStyle(e).visibility !== "hidden"; }).slice(0, 12).map((e) => `${(e.getAttribute("aria-label") || e.textContent).trim().slice(0, 34)} ${Math.round(e.getBoundingClientRect().right)}`))); } catch (e) { console.log(n, String(e).slice(0, 140)); } await b.close(); }

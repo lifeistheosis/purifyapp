@@ -1,0 +1,254 @@
+diff --git a/components/bible/KeepScrolling.tsx b/components/bible/KeepScrolling.tsx
+index 2b8ffd08..311384c2 100644
+--- a/components/bible/KeepScrolling.tsx
++++ b/components/bible/KeepScrolling.tsx
+@@ -18,6 +18,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { getBook, nextChapter } from "@/lib/bible/books";
+ import { useReadingFlow } from "@/lib/reader/readingFlow";
+ import { newPullState, noteEnd, noteKey, noteTouchMove, noteTouchStart, noteWheel, pullingOnward } from "@/lib/reader/pullOnward";
++import { panelsOpen, scrollsOn, takenByPanel } from "@/lib/reader/pullFrom";
+ import { usePlanSession } from "@/lib/plans/session";
+ import { placeHere, useReadingsFlow } from "@/lib/readings/flow";
+ 
+@@ -54,16 +55,28 @@ export function KeepScrolling({ slug, chapter, v }: { slug: string; chapter: num
+     let prefetched = false;
+     // A pull at the very end moves nothing, so it fires no scroll event:
+     // the gesture itself asks for a look as well.
+-    const touchStart = () => noteTouchStart(pull, performance.now());
++    // One that begins in a sheet or a menu is not the page's (lib/reader/pullFrom.ts).
++    let taken = false;
++    const touchStart = (e: TouchEvent) => {
++      taken = takenByPanel(e.target);
++      if (!taken) noteTouchStart(pull, performance.now());
++    };
+     const touchMove = () => {
++      if (taken) return;
+       noteTouchMove(pull, performance.now());
+       onScroll();
+     };
+-    const wheel = () => {
++    const wheel = (e: WheelEvent) => {
++      if (takenByPanel(e.target)) {
++        // Its glide may outlive the sheet: still the same gesture.
++        pull.lastWheel = performance.now();
++        return;
++      }
+       noteWheel(pull, performance.now());
+       onScroll();
+     };
+-    const key = () => {
++    const key = (e: KeyboardEvent) => {
++      if (!scrollsOn(e)) return;
+       noteKey(pull, performance.now());
+       onScroll();
+     };
+@@ -83,8 +96,14 @@ export function KeepScrolling({ slug, chapter, v }: { slug: string; chapter: num
+       noteEnd(pull, atEnd(), now);
+       if (pullingOnward(pull, now)) {
+         if (!hold) {
++          const panels = panelsOpen();
+           hold = window.setTimeout(() => {
+             hold = 0;
++            if (panelsOpen() > panels) {
++              // A sheet opened meanwhile: the page stays, and waits for a new pull.
++              pull.gestureStart = -Infinity;
++              return;
++            }
+             if (done || !atEnd()) return;
+             done = true;
+             setGoing(true);
+diff --git a/components/saints/KeepReading.tsx b/components/saints/KeepReading.tsx
+index bf0bad8f..81ce6863 100644
+--- a/components/saints/KeepReading.tsx
++++ b/components/saints/KeepReading.tsx
+@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { useReadingFlow } from "@/lib/reader/readingFlow";
+ import { newPullState, noteEnd, noteKey, noteTouchMove, noteTouchStart, noteWheel, pullingOnward } from "@/lib/reader/pullOnward";
++import { panelsOpen, scrollsOn, takenByPanel } from "@/lib/reader/pullFrom";
+ import type { SectionHead } from "@/lib/saints/parts";
+ 
+ import { usePartWords } from "./partWords";
+@@ -55,8 +56,14 @@ export function KeepReading({ next, onGo }: { next: SectionHead | null; onGo: (n
+       noteEnd(pull, atEnd(), now);
+       if (pullingOnward(pull, now)) {
+         if (!hold) {
++          const panels = panelsOpen();
+           hold = window.setTimeout(() => {
+             hold = 0;
++            if (panelsOpen() > panels) {
++              // A sheet opened meanwhile: the page stays, and waits for a new pull.
++              pull.gestureStart = -Infinity;
++              return;
++            }
+             if (done || !atEnd()) return;
+             done = true;
+             setGoing(to);
+@@ -73,16 +80,28 @@ export function KeepReading({ next, onGo }: { next: SectionHead | null; onGo: (n
+     }
+     // A pull at the very end moves nothing, so it fires no scroll event: the
+     // gesture itself asks for a look as well.
+-    const touchStart = () => noteTouchStart(pull, performance.now());
++    // One that begins in a sheet or a menu is not the page's (lib/reader/pullFrom.ts).
++    let taken = false;
++    const touchStart = (e: TouchEvent) => {
++      taken = takenByPanel(e.target);
++      if (!taken) noteTouchStart(pull, performance.now());
++    };
+     const touchMove = () => {
++      if (taken) return;
+       noteTouchMove(pull, performance.now());
+       onScroll();
+     };
+-    const wheel = () => {
++    const wheel = (e: WheelEvent) => {
++      if (takenByPanel(e.target)) {
++        // Its glide may outlive the sheet: still the same gesture.
++        pull.lastWheel = performance.now();
++        return;
++      }
+       noteWheel(pull, performance.now());
+       onScroll();
+     };
+-    const key = () => {
++    const key = (e: KeyboardEvent) => {
++      if (!scrollsOn(e)) return;
+       noteKey(pull, performance.now());
+       onScroll();
+     };
+diff --git a/lib/reader/__tests__/pullFrom.test.ts b/lib/reader/__tests__/pullFrom.test.ts
+new file mode 100644
+index 00000000..f1a38028
+--- /dev/null
++++ b/lib/reader/__tests__/pullFrom.test.ts
+@@ -0,0 +1,68 @@
++// Whose gesture it is at the end of a page. What a reader would notice if this broke: the books sheet scrolled, or a
++// word typed in its search, and the next chapter open behind it with the sheet gone (found 2026-12-27, and true of the
++// website and of the apps until then); or a pull that no longer turns the page.
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++import { panelsOpen, scrollsOn, takenByPanel } from "../pullFrom";
++
++/** An element that stands in others: each is written as the selector's own words for it. */
++const on = (...around: string[]) =>
++  ({ closest: (selector: string) => (selector.split(/,\s*/).some((s) => around.includes(s)) ? {} : null) }) as unknown as EventTarget;
++const SHEET = '[role="dialog"]';
++const root = { style: { overflow: "" } };
++let standing = 0;
++
++beforeEach(() => {
++  root.style.overflow = "";
++  standing = 0;
++  vi.stubGlobal("document", { documentElement: root, querySelectorAll: () => ({ length: standing }) });
++});
++afterEach(() => vi.unstubAllGlobals());
++
++const key = (k: string, target: EventTarget | null = on(), more: { shiftKey?: boolean; defaultPrevented?: boolean } = {}) =>
++  scrollsOn({ key: k, target, shiftKey: false, defaultPrevented: false, ...more });
++
++describe("a finger or a wheel", () => {
++  it("is the page's on the page", () => {
++    expect(takenByPanel(on())).toBe(false);
++    expect(takenByPanel(null)).toBe(false);
++  });
++
++  it("is not the page's in a sheet, a menu or a list", () => {
++    for (const panel of [SHEET, '[role="menu"]', '[role="listbox"]', '[role="alertdialog"]']) expect(takenByPanel(on(panel)), panel).toBe(true);
++  });
++
++  it("is not the page's anywhere while a sheet holds the page still", () => {
++    root.style.overflow = "hidden";
++    expect(takenByPanel(on())).toBe(true);
++    expect(key("ArrowDown")).toBe(false);
++  });
++});
++
++describe("a key", () => {
++  it("is a pull when it scrolls the page down", () => {
++    for (const k of ["ArrowDown", "PageDown", "End", " "]) expect(key(k), k).toBe(true);
++  });
++
++  it("is none when it scrolls nothing, or up", () => {
++    for (const k of ["Tab", "Escape", "Enter", "a", "c", "Shift", "Control", "ArrowLeft", "ArrowRight", "ArrowUp", "PageUp", "Home", "Unidentified"]) expect(key(k), k).toBe(false);
++    expect(key(" ", on(), { shiftKey: true })).toBe(false);
++  });
++
++  it("is none in a field, in a sheet, or where the page has answered it", () => {
++    expect(key(" ", on("input"))).toBe(false);
++    expect(key("ArrowDown", on("textarea"))).toBe(false);
++    expect(key("PageDown", on(SHEET))).toBe(false);
++    expect(key("ArrowDown", on(), { defaultPrevented: true })).toBe(false);
++  });
++
++  it("is none where Space presses a button, though the arrow there still scrolls", () => {
++    expect(key(" ", on("button"))).toBe(false);
++    expect(key("ArrowDown", on("button"))).toBe(true);
++  });
++});
++
++it("counts what stands open, so a sheet that opens while the end is held keeps the page", () => {
++  standing = 2;
++  expect(panelsOpen()).toBe(2);
++});
+diff --git a/lib/reader/__tests__/pullOnward.test.ts b/lib/reader/__tests__/pullOnward.test.ts
+index c362bd2d..da6cb859 100644
+--- a/lib/reader/__tests__/pullOnward.test.ts
++++ b/lib/reader/__tests__/pullOnward.test.ts
+@@ -65,4 +65,16 @@ describe("the pull onward", () => {
+       expect(src, p).not.toContain("lastGesture < GESTURE_MS");
+     }
+   });
++
++  it("is never a gesture in a sheet or a menu, and a sheet that opens while the end is held keeps the page", () => {
++    for (const p of ["components/bible/KeepScrolling.tsx", "components/saints/KeepReading.tsx"]) {
++      const src = readFileSync(join(process.cwd(), p), "utf8");
++      expect(src, p).toContain("taken = takenByPanel(e.target);");
++      expect(src, p).toContain("if (!taken) noteTouchStart(pull, performance.now());");
++      expect(src, p).toContain("if (taken) return;");
++      expect(src, p).toContain("if (takenByPanel(e.target)) {");
++      expect(src, p).toContain("if (!scrollsOn(e)) return;");
++      expect(src, p).toContain("if (panelsOpen() > panels) {");
++    }
++  });
+ });
+diff --git a/lib/reader/pullFrom.ts b/lib/reader/pullFrom.ts
+new file mode 100644
+index 00000000..f8c327a3
+--- /dev/null
++++ b/lib/reader/pullFrom.ts
+@@ -0,0 +1,35 @@
++// Whose gesture it is, at the end of a page that a pull carries on (./pullOnward.ts says what a pull is). The listeners
++// stand on the whole window, so until 2026-12-27 a swipe in the books sheet, a word typed in its search, Tab along the
++// footer, or the Escape that shut a sheet was taken for a pull past the end: the next chapter opened behind the sheet.
++//
++// A gesture is the page's unless it begins in something that stands open over it. The verse's tools lie over the whole
++// screen, so they are put away first; a word's card leaves the page free, and a pull beside it is still a pull.
++
++/** What stands open: a sheet, a card, a menu, a list to pick from. */
++const PANELS = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]';
++
++/** Where a key writes, or works the control it is pressed on. */
++const WRITES = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
++const PRESSES = 'button, summary, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="menuitem"]';
++
++const within = (target: EventTarget | null, selector: string) => {
++  const el = target as Partial<Element> | null;
++  return typeof el?.closest === "function" && el.closest(selector) !== null;
++};
++
++/** A finger or a wheel that is not the page's: in a sheet or a menu, or anywhere while one holds the page still (lib/ui/overlay.ts, lockBodyScroll). */
++export function takenByPanel(target: EventTarget | null): boolean {
++  return document.documentElement.style.overflow === "hidden" || within(target, PANELS);
++}
++
++/** A key that scrolls the page down, and only that: never Tab, a letter, Escape, or a key at work in a field. */
++export function scrollsOn(e: Pick<KeyboardEvent, "key" | "shiftKey" | "defaultPrevented" | "target">): boolean {
++  if (e.defaultPrevented || takenByPanel(e.target) || within(e.target, WRITES)) return false;
++  if (e.key === " ") return !e.shiftKey && !within(e.target, PRESSES);
++  return e.key === "ArrowDown" || e.key === "PageDown" || e.key === "End";
++}
++
++/** How many sheets, cards and menus stand on the page. One more than when the end began to be held, and the page stays. */
++export function panelsOpen(): number {
++  return document.querySelectorAll(PANELS).length;
++}

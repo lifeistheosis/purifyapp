@@ -5,7 +5,7 @@ From the chat that cut it, for Updates' next chat (December 29) and for the Over
 ## Where it stands
 
 - **Live since December 26, 11:32 UTC** (`42519554e`, tree `f77c718b`), with the website's new front page on top as a second commit (`327ec1ce8`). The record, with the recipe, what is in it, every check and what was not checked: `docs/plans/v2.1/website-early/README.md`.
-- **Held back: the two prayers.** `website-early/two-prayers.patch` puts them back in one step, at his typed yes.
+- **Held back then: the two prayers.** They have his typed yes since December 27, 12:20 UTC, and go up with round 2 of `docs/plans/v2.1/desktop/`.
 - His words, all in the Overseer's chat on December 26: "can we make all the desktop changes live?" (05:39 UTC), "yes to the privacy line" (08:01), "yes to keep plus" (08:08), "put it live once both checks pass" (09:16).
 
 ## What was mended on the way (all on the branch, so the final build has it)

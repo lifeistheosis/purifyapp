@@ -1,0 +1,1548 @@
+diff --git a/app/api/admin/readers/route.ts b/app/api/admin/readers/route.ts
+index 323759004..be3e2d6f2 100644
+--- a/app/api/admin/readers/route.ts
++++ b/app/api/admin/readers/route.ts
+@@ -15,6 +15,7 @@ import {
+ } from "@/lib/admin/readers";
+ import { isTableAbsent } from "@/lib/admin/tableAbsent";
+ import { signInProvider } from "@/lib/admin/users";
++import { giftsLeft, giftsNow } from "@/lib/gifts/days.server";
+ import { createAdminClient } from "@/lib/supabase/admin";
+ import { pageAllSettled } from "@/lib/supabase/pageAll";
+ 
+@@ -227,7 +228,7 @@ async function card(admin: Admin, dir: Directory, id: string) {
+   const reader = dir.readers.find((r) => r.id === id);
+   if (!reader) return NextResponse.json({ error: "No reader with that id." }, { status: 404 });
+ 
+-  const [ent, badges, check, seal, orders, gifts] = await Promise.all([
++  const [ent, badges, check, seal, orders, gifts, opened] = await Promise.all([
+     admin.from("entitlements").select("plus_until, pro_until, plus_source, auto_renew, billing_issue_at").eq("user_id", id).maybeSingle(),
+     admin.from("user_badges").select("badge, granted_at, granted_by, note").eq("user_id", id).order("granted_at", { ascending: false }).limit(20),
+     admin.from("user_verification").select("status, claim, requested_at, decided_at, decided_by, note").eq("user_id", id).maybeSingle(),
+@@ -243,6 +244,7 @@ async function card(admin: Admin, dir: Directory, id: string) {
+       .order("created_at", { ascending: false })
+       .limit(5),
+     admin.from("gifts").select("tier, days, created_at").eq("user_id", id).is("claimed_at", null).order("created_at", { ascending: false }).limit(20),
++    giftsNow(admin, id),
+   ]);
+ 
+   const unread: string[] = [];
+@@ -261,6 +263,7 @@ async function card(admin: Admin, dir: Directory, id: string) {
+       seal: read(seal, "the clergy seal"),
+       orders: read(orders, "the orders") ?? [],
+       giftsWaiting: read(gifts, "the gifts that wait") ?? [],
++      giftsOpened: giftsLeft(opened),
+       unread,
+     },
+     NO_STORE,
+diff --git a/app/api/admin/subscriptions/comp/route.ts b/app/api/admin/subscriptions/comp/route.ts
+index 17933c40e..e03c6a8a4 100644
+--- a/app/api/admin/subscriptions/comp/route.ts
++++ b/app/api/admin/subscriptions/comp/route.ts
+@@ -3,6 +3,8 @@ import { z } from "zod";
+ 
+ import { getAdminUser } from "@/lib/admin/access";
+ import { logActivity } from "@/lib/admin/activityLog";
++import { forGood, writeGrant } from "@/lib/billing/webhookGrant";
++import { giftColumns } from "@/lib/gifts/grant";
+ import { createAdminClient } from "@/lib/supabase/admin";
+ 
+ export const dynamic = "force-dynamic";
+@@ -15,6 +17,11 @@ export const dynamic = "force-dynamic";
+  *
+  * Identified by email (the account the tester signed in with); the account
+  * must already exist (they sign in once, then get comped).
++ *
++ * It never takes anything away (audit F-68): each day is written only where it
++ * is later than the one that stands, and a comp of Plus says nothing of Pro.
++ * For one who pays it lasts to their store's next word; a gift waits for the
++ * end of their plan (lib/gifts/days.ts), and the words beside the button say so.
+  */
+ const schema = z.object({
+   email: z.string().email().max(320),
+@@ -79,31 +86,19 @@ export async function POST(req: Request) {
+ 
+   const until = new Date(Date.now() + days * 86_400_000).toISOString();
+ 
+-  // Read the row BEFORE overwriting it. This upsert is destructive in three
+-  // ways at once: plus_until is REPLACED rather than extended, plus_source
+-  // becomes "comp" so the record that this account ever PAID is gone, and
+-  // pro_until is nulled on a Plus comp. entitlements has no actor column and no
+-  // history, so unless the prior values are captured here they survive nowhere.
+-  const { data: previous } = await admin
+-    .from("entitlements")
+-    .select("plus_until, pro_until, plus_source, is_supporter")
+-    .eq("user_id", userId)
+-    .maybeSingle();
+-
+-  const { error } = await admin.from("entitlements").upsert(
+-    {
+-      user_id: userId,
+-      plus_until: until,
+-      plus_source: "comp",
+-      // Pro implies Plus; a Plus comp clears any Pro so the tier is exactly
+-      // what the admin picked.
+-      pro_until: tier === "pro" ? until : null,
+-      updated_at: new Date().toISOString(),
+-    },
+-    { onConflict: "user_id" },
+-  );
+-  if (error) {
+-    return NextResponse.json({ error: error.message }, { status: 500 });
++  const written = await writeGrant(admin, userId, (is) => {
++    const days = giftColumns({ plusUntil: until, proUntil: tier === "pro" ? until : null }, is);
++    return Object.keys(days).length ? { ...days, plus_source: "comp" } : {};
++  });
++  if (written.error !== null) {
++    return NextResponse.json({ error: written.error }, { status: 500 });
++  }
++  const { row, before } = written;
++  if (row === before) {
++    const name = tier === "pro" ? "Pro" : "Plus";
++    const last = new Date((tier === "pro" ? row.pro_until : row.plus_until) as string).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
++    const says = tier === "plus" && forGood(row) ? "They have Plus for good, so nothing was written." : `They have ${name} until ${last} already, so nothing was written. A gift would add to it.`;
++    return NextResponse.json({ error: says }, { status: 409 });
+   }
+ 
+   // Fire and forget: this cannot fail the grant. Until
+@@ -114,7 +109,8 @@ export async function POST(req: Request) {
+     action: "comp.grant",
+     entityType: "entitlement",
+     entityId: userId,
+-    detail: { tier, days, until, email, previous: previous ?? null },
++    // The row as it stood: entitlements keeps no history of its own.
++    detail: { tier, days, until, email, previous: before },
+   });
+ 
+   return NextResponse.json({
+diff --git a/app/api/gifts/card/redeem/route.ts b/app/api/gifts/card/redeem/route.ts
+index 48c062875..42f20cf55 100644
+--- a/app/api/gifts/card/redeem/route.ts
++++ b/app/api/gifts/card/redeem/route.ts
+@@ -3,6 +3,7 @@ import { z } from "zod";
+ 
+ import { corsPreflight, corsRoute } from "@/lib/api/cors";
+ import { GIFT_CODE } from "@/lib/gifts/card";
++import { giftsNow } from "@/lib/gifts/days.server";
+ import { ipKey, rateLimited } from "@/lib/security/ratelimit";
+ import { createAdminClient } from "@/lib/supabase/admin";
+ import { createClientFromRequest } from "@/lib/supabase/server";
+@@ -15,7 +16,8 @@ import { createClientFromRequest } from "@/lib/supabase/server";
+  * 20261128080347_gift_cards.sql) marks the card opened and writes an ordinary
+  * unclaimed gift for this reader in one call, once only, whoever races. The
+  * answer is that gift, in the shape the app's gift box opens
+- * (components/gifts/GiftBox.tsx), whose claim grants the year (claim_gift).
++ * (components/gifts/GiftBox.tsx), whose claim grants the year
++ * (app/api/gifts/claim), and whether it will wait for a plan of theirs to end.
+  */
+ const bodySchema = z.object({ code: z.string().trim().toUpperCase().regex(GIFT_CODE) });
+ 
+@@ -50,7 +52,8 @@ async function handlePOST(req: Request) {
+     return NextResponse.json({ result: card.redeemed_by === user.id ? "yours" : "opened" });
+   }
+   const gift = data as { id: string; tier: "plus"; days: number; message: string | null; from_name: string };
+-  return NextResponse.json({ result: "ok", gift: { id: gift.id, tier: gift.tier, days: gift.days, message: gift.message, from_name: gift.from_name } });
++  const waits = (await giftsNow(admin, user.id))?.waits[gift.tier] ?? false;
++  return NextResponse.json({ result: "ok", gift: { id: gift.id, tier: gift.tier, days: gift.days, message: gift.message, from_name: gift.from_name, waits } });
+ }
+ 
+ export const POST = corsRoute(handlePOST);
+diff --git a/app/api/gifts/claim/route.ts b/app/api/gifts/claim/route.ts
+index 293cd7841..e4f0e44de 100644
+--- a/app/api/gifts/claim/route.ts
++++ b/app/api/gifts/claim/route.ts
+@@ -5,6 +5,7 @@ import { corsPreflight, corsRoute } from "@/lib/api/cors";
+ import { writeGrant, type HeldPlans } from "@/lib/billing/webhookGrant";
+ import { createAdminClient } from "@/lib/supabase/admin";
+ import { createClientFromRequest } from "@/lib/supabase/server";
++import { giftsNow } from "@/lib/gifts/days.server";
+ import { computeGiftGrant, giftColumns, mayBeThere, type GiftGrant } from "@/lib/gifts/grant";
+ import { ipKey, rateLimited } from "@/lib/security/ratelimit";
+ 
+@@ -14,6 +15,10 @@ export const dynamic = "force-dynamic";
+ /**
+  * Claim a gift: flip it to claimed and extend the reader's entitlement.
+  *
++ * While a plan that they pay for goes on, the gift waits for its end, whole
++ * (audit F-53, lib/gifts/days.ts). Then the mark is all there is to write, and
++ * the box says that it waits.
++ *
+  * The claim is the only thing that grants the tier, so it is written by the
+  * SERVICE ROLE and the reader's identity comes from their own token, never
+  * from the body — the client sends a gift id and nothing else, and every query
+@@ -94,7 +99,24 @@ async function handlePOST(req: Request) {
+     await waitAgain();
+     return NextResponse.json({ error: "Claim failed." }, { status: 500 });
+   }
+-  const gift = opened?.[0] as { tier: "plus" | "pro"; days: number } | undefined;
++  type Gift = { tier: "plus" | "pro"; days: number };
++  const gift = opened?.[0] as Gift | undefined;
++
++  /**
++   * That it waits, for the box to say. The days are for a box from before this: the last it could come to if the plan
++   * ended where it is paid to, which is what they were told then.
++   */
++  const waiting = async (opened: Gift | undefined) => {
++    const is = await giftsNow(admin, user.id);
++    if (!is) return null;
++    const { data } = opened ? { data: [opened] } : await gifts().select("tier, days").eq("id", parsed.giftId).eq("user_id", user.id);
++    const gift = data?.[0] as Gift | undefined;
++    if (!gift || !is.waits[gift.tier] || is.left[gift.tier] <= 0) return null;
++    const { plusUntil, proUntil } = computeGiftGrant(is.row, gift.tier, gift.days);
++    return { waits: true, plusUntil, proUntil: proUntil ?? is.row?.pro_until ?? null };
++  };
++
++  const waits = await waiting(gift);
+ 
+   // Opened before, on another device or by a first try whose answer was lost:
+   // their own running days go with it, read again now that they are written, so
+@@ -107,9 +129,12 @@ async function handlePOST(req: Request) {
+       alreadyClaimed: true,
+       plusUntil: now?.plus_until ?? null,
+       proUntil: now?.pro_until ?? null,
++      ...waits,
+     });
+   }
+ 
++  if (waits) return NextResponse.json({ ok: true, tier: gift.tier, ...waits });
++
+   // Extend, never truncate: the gift's days go on top of what they have, and only its own are written, over the row as it
+   // stands at that moment. So a plan bought as the gift is opened stays whole, with the gift's days after it, and one
+   // refunded then does not come back (audit F-66).
+diff --git a/app/api/gifts/opened/route.ts b/app/api/gifts/opened/route.ts
+new file mode 100644
+index 000000000..f8f6928ec
+--- /dev/null
++++ b/app/api/gifts/opened/route.ts
+@@ -0,0 +1,35 @@
++import { NextResponse } from "next/server";
++
++import { corsPreflight, corsRoute } from "@/lib/api/cors";
++import { giftsLeft, giftsNow } from "@/lib/gifts/days.server";
++import type { OpenedGifts } from "@/lib/gifts/opened";
++import { createAdminClient } from "@/lib/supabase/admin";
++import { createClientFromRequest } from "@/lib/supabase/server";
++
++export const runtime = "nodejs";
++export const dynamic = "force-dynamic";
++
++/**
++ * What the plan's page says of the gifts that the signed-in reader has opened
++ * (components/premium/PlanScreen.tsx): which of them wait for a plan of theirs
++ * to end and how much is left of each, and whether the Pro they have is a
++ * gift's. Their own row names one plan, and says neither.
++ *
++ * Asked with the service role, since both are worked out from the stores' words
++ * (audit F-53, lib/gifts/days.ts), and for nobody but the caller. No gift, no
++ * reader and no answer are one and the same: the page then says what it always
++ * said.
++ */
++async function handleGET(req: Request) {
++  const supa = await createClientFromRequest(req);
++  const {
++    data: { user },
++  } = await supa.auth.getUser();
++  const is = user ? await giftsNow(createAdminClient(), user.id) : null;
++  const waiting = giftsLeft(is).flatMap(({ waits, ...gift }) => (waits ? [gift] : []));
++  const answer: OpenedGifts = { waiting, proIsGiven: is?.proIsGiven ?? false };
++  return NextResponse.json(answer, { headers: { "Cache-Control": "no-store" } });
++}
++
++export const GET = corsRoute(handleGET);
++export const OPTIONS = corsPreflight;
+diff --git a/app/api/gifts/pending/route.ts b/app/api/gifts/pending/route.ts
+index 29e2e42ad..9a0d68574 100644
+--- a/app/api/gifts/pending/route.ts
++++ b/app/api/gifts/pending/route.ts
+@@ -1,6 +1,8 @@
+ import { NextResponse } from "next/server";
+ 
+ import { corsPreflight, corsRoute } from "@/lib/api/cors";
++import { giftsNow } from "@/lib/gifts/days.server";
++import { createAdminClient } from "@/lib/supabase/admin";
+ import { createClientFromRequest } from "@/lib/supabase/server";
+ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
+ 
+@@ -17,7 +19,10 @@ export const dynamic = "force-dynamic";
+  * silently return nothing, which is exactly how push registration was broken.
+  *
+  * Reads under RLS as the reader (gifts_self_select), not the service role:
+- * this endpoint only ever needs to see the caller's own rows.
++ * this endpoint only ever needs to see the caller's own rows. Only whether the
++ * gift will wait for a plan of theirs to end is asked with the service role,
++ * since that is in the stores' words (audit F-53). The box says so, and keeps
++ * room for it from the first.
+  */
+ async function handleGET(req: Request) {
+   const supa = await createClientFromRequest(req);
+@@ -45,8 +50,10 @@ async function handleGET(req: Request) {
+   // not applied yet) or any read failure just means "no gift".
+   if (error || !data) return NextResponse.json({ gift: null });
+ 
++  const gift = data as unknown as { tier: "plus" | "pro" };
++  const waits = (await giftsNow(createAdminClient(), user.id))?.waits[gift.tier] ?? false;
+   return NextResponse.json(
+-    { gift: data },
++    { gift: { ...gift, waits } },
+     { headers: { "Cache-Control": "no-store" } },
+   );
+ }
+diff --git a/components/admin/tabs/ReaderCard.tsx b/components/admin/tabs/ReaderCard.tsx
+index af408d77a..26f8144b0 100644
+--- a/components/admin/tabs/ReaderCard.tsx
++++ b/components/admin/tabs/ReaderCard.tsx
+@@ -48,6 +48,8 @@ type CardPayload = {
+   orders: { total_cents: number; payment_status: string; created_at: string }[];
+   /** Sent, and not opened yet: so a second is never sent for want of knowing. */
+   giftsWaiting?: { tier: "plus" | "pro"; days: number; created_at: string }[];
++  /** Opened, with days left: running, or kept for the end of a plan that they pay for (lib/gifts/days.ts). */
++  giftsOpened?: { tier: "plus" | "pro"; days: number; waits: boolean }[];
+   unread: string[];
+ };
+ 
+@@ -170,14 +172,14 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
+     );
+   }
+ 
++  const pays = r.plan !== null && ["apple", "google", "stripe"].includes(data.plan?.plus_source ?? "");
+   const planText = (() => {
+     const p = data.plan;
+     if (!r.plan || !p) return "Free";
+     const until = r.plan === "pro" ? p.pro_until : p.plus_until;
+     const tierWord = r.plan === "pro" ? "Pro" : "Plus";
+-    const paying = p.plus_source === "apple" || p.plus_source === "google" || p.plus_source === "stripe";
+-    const renew = p.auto_renew === false ? `ends ${date(until, false)}` : paying ? `renews ${date(until, false)}` : `until ${date(until, false)}`;
+-    return `${tierWord}, ${paying ? "paying" : sourceWord(p.plus_source)}${paying ? `, ${sourceWord(p.plus_source)}` : ""}, ${renew}${
++    const renew = p.auto_renew === false ? `ends ${date(until, false)}` : pays ? `renews ${date(until, false)}` : `until ${date(until, false)}`;
++    return `${tierWord}, ${pays ? "paying" : sourceWord(p.plus_source)}${pays ? `, ${sourceWord(p.plus_source)}` : ""}, ${renew}${
+       p.billing_issue_at ? `; a renewal charge failed ${date(p.billing_issue_at, false)}` : ""
+     }`;
+   })();
+@@ -226,6 +228,14 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
+         {data.giftsWaiting?.length ? (
+           <Kv k="Gift waiting">{data.giftsWaiting.map((g) => `${g.days} days of ${g.tier === "pro" ? "Pro" : "Plus"}, sent ${date(g.created_at, false)}`).join("; ")}</Kv>
+         ) : null}
++        {data.giftsOpened?.length ? (
++          <Kv k="Gift opened">
++            {data.giftsOpened.map((g) => `${g.days} ${g.days === 1 ? "day" : "days"} of ${g.tier === "pro" ? "Pro" : "Plus"}${g.waits ? ", kept for when their plan ends" : " left"}`).join("; ")}
++            <span className="mt-0.5 block text-[12px]" style={{ color: "var(--adm-ink-3)" }}>
++              To take it back, delete it from the gifts table first: a day changed on their plan alone comes back within the hour.
++            </span>
++          </Kv>
++        ) : null}
+       </div>
+ 
+       {/* The requests, each with its decision in it. */}
+@@ -545,7 +555,9 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
+             <>
+               <Quiet>
+                 {panel === "comp"
+-                  ? "Comped Plus starts now and nobody is billed. It is written to their account at once."
++                  ? pays
++                    ? "They pay for a plan, and its next renewal can end a comp. A gift keeps all its days."
++                    : "Comped Plus starts now and nobody is billed. It is written to their account at once."
+                   : "A gift waits for them to open it, and costs nothing until they do."}
+               </Quiet>
+               <Segmented<"plus" | "pro">
+diff --git a/components/admin/tabs/SubscriptionsTab.tsx b/components/admin/tabs/SubscriptionsTab.tsx
+index 811a8dd57..036e6fd9c 100644
+--- a/components/admin/tabs/SubscriptionsTab.tsx
++++ b/components/admin/tabs/SubscriptionsTab.tsx
+@@ -522,7 +522,7 @@ function MembersPanel() {
+           </p>
+         )}
+         <p className="mt-3 font-sans text-eyebrow text-paper/40 leading-relaxed">
+-          The account must have signed in once; granting again extends the end date.
++          The account must have signed in once. This never shortens what they have. For one who pays, send a gift instead: it keeps all its days.
+         </p>
+       </Card>
+ 
+diff --git a/components/gifts/GiftBox.tsx b/components/gifts/GiftBox.tsx
+index 5d353125e..999e756a4 100644
+--- a/components/gifts/GiftBox.tsx
++++ b/components/gifts/GiftBox.tsx
+@@ -40,8 +40,12 @@ export type PendingGift = {
+   message: string | null;
+   /** Who gave it, when a reader bought it for you (20261002). */
+   from_name?: string | null;
++  /** It will wait for a plan that they pay for to end, as far as the server knows before it is opened (audit F-53). */
++  waits?: boolean;
+ };
+ 
++type Opened = { until: string; waits: boolean };
++
+ /** From a printed card's page it opens by itself, once it has arrived and stood a moment. */
+ const ITSELF_MS = 900;
+ /** After the cord is off and no answer has come: say so. */
+@@ -60,17 +64,17 @@ export const PILL = "tap-press flex min-h-[52px] w-full items-center justify-cen
+ 
+ type Fit = { card: Size; pose: Pose; name: number };
+ 
+-/** Ask for the gift. Answers the last day it now runs to, or throws. */
+-async function claim(gift: PendingGift): Promise<string> {
++/** Ask for the gift. Answers the last day it now runs to, or that it waits for the end of their plan, or throws. */
++async function claim(gift: PendingGift): Promise<Opened> {
+   const res = await apiFetch("/api/gifts/claim", {
+     method: "POST",
+     headers: { "Content-Type": "application/json" },
+     body: JSON.stringify({ giftId: gift.id }),
+   });
+-  const got = (await res.json().catch(() => null)) as { plusUntil?: string | null; proUntil?: string | null } | null;
++  const got = (await res.json().catch(() => null)) as { plusUntil?: string | null; proUntil?: string | null; waits?: boolean } | null;
+   const until = gift.tier === "pro" ? got?.proUntil : got?.plusUntil;
+   if (!res.ok || !until || !(Date.parse(until) > Date.now())) throw new Error(`gift ${res.status}`);
+-  return until;
++  return { until, waits: got?.waits === true };
+ }
+ 
+ export function GiftBox({
+@@ -90,7 +94,7 @@ export function GiftBox({
+   const [asked, setAsked] = useState(onPage);
+   const [slow, setSlow] = useState(false);
+   const [failed, setFailed] = useState(false);
+-  const [until, setUntil] = useState<string | null>(null);
++  const [opened, setOpened] = useState<Opened | null>(null);
+   const [leaving, setLeaving] = useState(false);
+   const [fit, setFit] = useState<Fit | null>(null);
+   /** Letters so large, or a name so long, that what is kept whole does not fit a line. */
+@@ -155,7 +159,7 @@ export function GiftBox({
+       setAsked(true);
+       setFailed(false);
+       setSlow(false);
+-      const answer = new Promise<string | null>((got) => {
++      const answer = new Promise<Opened | null>((got) => {
+         claim(gift).then(got, () => got(null));
+         later(after + PATIENCE_MS, () => got(null));
+       });
+@@ -170,19 +174,19 @@ export function GiftBox({
+           later(UNTIE_MS, go);
+         });
+       }
+-      const day = await answer;
++      const got = await answer;
+       if (!here()) return;
+       // Nothing more is waited for, so "Opening your gift" is not said late.
+       timers.current.forEach((n) => window.clearTimeout(n));
+       timers.current = [];
+-      if (!day) {
++      if (!got) {
+         setPhase("sealed");
+         setAsked(false);
+         setSlow(false);
+         setFailed(true);
+         return;
+       }
+-      setUntil(day);
++      setOpened(got);
+       setPhase(still || state.hurried ? "open" : "lifting");
+     },
+     [gift, later],
+@@ -262,8 +266,10 @@ export function GiftBox({
+   // A name with a hyphen in it, Anna-Maria, stays whole while it can. When it cannot, that is where it parts.
+   const who = gift.from_name ? t("cardGift.eyebrow", { name: tight ? gift.from_name : endings(gift.from_name) }) : endings(t("giftBox.fromUs"));
+   const plan = endings(t("orderGift.planLine", { duration: keep(giftLength(gift.days, locale)) }).replace("Purify Plus", keep(gift.tier === "pro" ? "Purify Pro" : "Purify Plus")));
+-  const day = until ? new Date(until) : guess;
+-  const lasts = day.getFullYear() >= 2090 ? t("yourPlan.noExpiry") : giftUntil(day, locale, (date) => t("yourPlan.until", { date }), keep);
++  const day = opened ? new Date(opened.until) : guess;
++  // While a plan that they pay for goes on, its own day stands and the gift waits for its end: there is no last day to name.
++  const waits = opened ? opened.waits : gift.waits;
++  const lasts = waits ? t("orderGift.hasPlusBodyNoDate") : day.getFullYear() >= 2090 ? t("yourPlan.noExpiry") : giftUntil(day, locale, (date) => t("yourPlan.until", { date }), keep);
+   const said = gift.message?.trim() ?? "";
+   const lines = sentences(said);
+   const shown = phase === "lifting" || phase === "open";
+@@ -304,7 +310,7 @@ export function GiftBox({
+                 {who}
+               </p>
+               <p className="relative mt-2 text-title font-semibold leading-[34px] tracking-[-0.015em]">{plan}</p>
+-              <p className="relative mt-2 text-body leading-6 text-paper/72" style={{ visibility: until ? undefined : "hidden" }}>
++              <p className="relative mt-2 text-body leading-6 text-paper/72" style={{ visibility: opened ? undefined : "hidden" }}>
+                 {lasts}
+               </p>
+               {said ? (
+diff --git a/components/premium/PlanScreen.tsx b/components/premium/PlanScreen.tsx
+index 7e279c77d..e3df6a247 100644
+--- a/components/premium/PlanScreen.tsx
++++ b/components/premium/PlanScreen.tsx
+@@ -21,6 +21,8 @@ import { cn } from "@/lib/cn";
+ import { getClientPlan, type ClientPlan } from "@/lib/entitlements/client";
+ import { givenPlusEnds } from "@/lib/entitlements/keepPlus";
+ import { cachedPremiumTier } from "@/lib/entitlements/usePremiumTier";
++import { askOpenedGifts, NO_GIFTS, type OpenedGifts } from "@/lib/gifts/opened";
++import { giftLength } from "@/lib/gifts/words";
+ import { PLUS_ROWS, PRO_ROWS, SOON_LABEL, rowsHere } from "@/lib/premium/plusRows";
+ import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+@@ -107,18 +109,23 @@ export function PlanScreen() {
+   useSignedHold("/plan", NO_PLAN, () => true);
+   useEffect(() => forgetHold("/plan"), []);
+   const [plan, setPlan] = useState<ClientPlan | null>(null);
++  const [gifts, setGifts] = useState<OpenedGifts>(NO_GIFTS);
+ 
+   useEffect(() => {
+     let alive = true;
+     (async () => {
++      // Asked beside the plan, so the page comes up whole.
++      const opened = askOpenedGifts();
+       // Retry a couple of times if the read times out ("unknown") before
+       // giving up and treating it as free. A phone that last knew a plan is
+       // never sent to the offer on a guess (no signal): it waits and goes on asking.
+       const holds = (cachedPremiumTier() ?? "free") !== "free";
+       for (let i = 0; i < 3 || holds; i++) {
+         const p = await getClientPlan();
++        const theirs = p !== "unknown" && p.tier !== "free" ? await opened : NO_GIFTS;
+         if (!alive) return;
+         if (p !== "unknown") {
++          setGifts(theirs);
+           setPlan(p);
+           return;
+         }
+@@ -145,13 +152,15 @@ export function PlanScreen() {
+     );
+   }
+ 
+-  return <PlanView plan={plan} />;
++  return <PlanView plan={plan} gifts={gifts} />;
+ }
+ 
+ /** The plan, drawn. Apart from the loading so it can be rendered from a
+  *  known plan (a subscriber's, once read; a sample, in a design check). */
+-export function PlanView({ plan }: { plan: ClientPlan }) {
+-  const { t } = useTranslate();
++export function PlanView({ plan: held, gifts = NO_GIFTS }: { plan: ClientPlan; gifts?: OpenedGifts }) {
++  const { t, locale } = useTranslate();
++  // A given Pro beside a Plus they pay for: the row names the store of the Plus, which renews nothing on Pro's last day.
++  const plan = held.tier === "pro" && gifts.proIsGiven ? { ...held, source: "gift" } : held;
+   const isPro = plan.tier === "pro";
+   const name = t(isPro ? "profile.badge.pro" : "plus.badge");
+   const lede = t(isPro ? "premium.proLede" : "premium.plusLede");
+@@ -215,6 +224,17 @@ export function PlanView({ plan }: { plan: ClientPlan }) {
+           {wasGiven(plan) ? null : <StatTile label={t("ui.accessVia")} value={source} />}
+           <StatTile label={bill.label} value={bill.value} />
+         </div>
++        {/* A gift opened while their plan goes on keeps all its days, and the day above does not move: so this says where the gift is (audit F-53). */}
++        {gifts.waiting.length > 0 ? (
++          <div className="reveal-rise mt-2 rounded-[14px] bg-paper/[0.05] p-3" style={delay(1)}>
++            {gifts.waiting.map(({ tier, days }) => (
++              <p key={tier} className="font-sans text-detail font-semibold leading-snug text-paper">
++                {t("orderGift.planLine", { duration: giftLength(days, locale) }).replace("Purify Plus", tier === "pro" ? "Purify Pro" : "Purify Plus")}
++              </p>
++            ))}
++            <p className="mt-1 font-sans text-caption text-paper/55">{t("yourPlan.giftWaits")}</p>
++          </div>
++        ) : null}
+ 
+         {/* What it opens */}
+         <div className="reveal-rise mt-7" style={delay(2)}>
+diff --git a/lib/admin/__tests__/comp.test.ts b/lib/admin/__tests__/comp.test.ts
+new file mode 100644
+index 000000000..ffa3375de
+--- /dev/null
++++ b/lib/admin/__tests__/comp.test.ts
+@@ -0,0 +1,75 @@
++// Plus or Pro that he gives by hand (/api/admin/subscriptions/comp). What would go wrong if this broke: a member with
++// Pro is given Plus with thanks and loses their Pro, or one with a paid year is given a month and loses eleven
++// (audit F-68). Every member is made up.
++
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++import { MadeUpDatabase, type Row } from "@/lib/gifts/__tests__/madeUpDatabase";
++
++const MEMBER = "11111111-1111-4111-8111-111111111111";
++const DAY = 86_400_000;
++const world = vi.hoisted(() => ({ db: null as unknown }));
++const database = () => world.db as MadeUpDatabase;
++vi.mock("@/lib/admin/access", () => ({ getAdminUser: async () => ({ id: "owner", email: "owner@example.com" }) }));
++vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => world.db }));
++
++const { POST } = await import("@/app/api/admin/subscriptions/comp/route");
++
++const ahead = (days: number) => new Date(Date.now() + days * DAY).toISOString();
++const days = (iso: unknown) => (iso ? Math.round((Date.parse(String(iso)) - Date.now()) / DAY) : null);
++const comps = async (tier: "plus" | "pro", length: number) => {
++  const res = await POST(new Request("https://purifyapp.net/api/admin/subscriptions/comp", { method: "POST", body: JSON.stringify({ email: "11111111@example.com", tier, days: length }) }));
++  return { status: res.status, ...((await res.json()) as { error?: string }) };
++};
++const row = () => database().rows("entitlements")[0];
++const holds = (plan: Row) => database().write("entitlements", row() ?? null, { user_id: MEMBER, is_supporter: true, ...plan });
++const has = () => [days(row().plus_until), days(row().pro_until), row().plus_source];
++const logged = () => database().rows("admin_activity_log").filter((r) => r.action === "comp.grant");
++
++beforeEach(() => {
++  world.db = new MadeUpDatabase([MEMBER]);
++});
++afterEach(() => void vi.restoreAllMocks());
++
++describe("a comp", () => {
++  it("is written from today, on a first plan and on one that ends sooner", async () => {
++    expect((await comps("plus", 90)).status).toBe(200);
++    expect(has()).toEqual([90, null, "comp"]);
++    expect((await comps("pro", 365)).status).toBe(200);
++    expect(has()).toEqual([365, 365, "comp"]);
++  });
++
++  it("of Plus takes no Pro off, and none shortens what is there", async () => {
++    holds({ plus_until: ahead(40), pro_until: ahead(40), plus_source: "google" });
++    expect((await comps("plus", 90)).status).toBe(200);
++    expect(has()).toEqual([90, 40, "comp"]);
++    // A month of Pro beside a longer Plus is Pro's day alone.
++    holds({ plus_until: ahead(300), pro_until: null });
++    expect((await comps("pro", 30)).status).toBe(200);
++    expect(has()).toEqual([300, 30, "comp"]);
++    expect(row().is_supporter).toBe(true);
++  });
++
++  it("says so where it would change nothing, and is not in the log", async () => {
++    vi.useFakeTimers({ toFake: ["Date"], now: Date.parse("2027-01-05T15:00:00Z") });
++    holds({ plus_until: ahead(300), pro_until: ahead(200), plus_source: "google" });
++    const before = structuredClone(row());
++    expect(await comps("plus", 30)).toEqual({ status: 409, error: "They have Plus until November 1, 2027 already, so nothing was written. A gift would add to it." });
++    expect(await comps("pro", 30)).toEqual({ status: 409, error: "They have Pro until July 24, 2027 already, so nothing was written. A gift would add to it." });
++    holds({ plus_until: "2999-12-31T00:00:00+00:00", plus_source: "lifetime" });
++    expect(await comps("plus", 365)).toEqual({ status: 409, error: "They have Plus for good, so nothing was written." });
++    expect(row()).toEqual({ ...before, plus_until: "2999-12-31T00:00:00+00:00", plus_source: "lifetime" });
++    expect(logged()).toEqual([]);
++    vi.useRealTimers();
++  });
++
++  it("keeps the row as it stood in the log, and says when it could not be written", async () => {
++    holds({ plus_until: ahead(20), plus_source: "google" });
++    const { plus_until, updated_at } = row();
++    await comps("plus", 90);
++    expect(logged()[0].detail).toMatchObject({ tier: "plus", days: 90, previous: { plus_until, plus_source: "google", pro_until: null, updated_at } });
++    database().before = ({ table, does }) => (table === "entitlements" && does === "update" ? { message: "made-up failure" } : null);
++    expect((await comps("plus", 200)).status).toBe(500);
++    expect([has(), logged()]).toEqual([[90, null, "comp"], [expect.anything()]]);
++  });
++});
+diff --git a/lib/admin/__tests__/readers.test.ts b/lib/admin/__tests__/readers.test.ts
+index a7ce87f61..59fbd1d6c 100644
+--- a/lib/admin/__tests__/readers.test.ts
++++ b/lib/admin/__tests__/readers.test.ts
+@@ -111,7 +111,7 @@ vi.mock("@/lib/supabase/admin", () => ({
+       const filters: [string, unknown][] = [];
+       let window: [number, number] = [0, Infinity];
+       const query: Record<string, unknown> = {};
+-      for (const m of ["select", "order", "limit"]) query[m] = () => query;
++      for (const m of ["select", "order", "limit", "in", "returns"]) query[m] = () => query;
+       query.eq = (c: string, v: unknown) => (filters.push([c, v]), query);
+       query.is = query.eq;
+       query.range = (from: number, to: number) => ((window = [from, to]), query);
+@@ -199,6 +199,19 @@ describe("/api/admin/readers", () => {
+     expect((await GET(new NextRequest("http://x/api/admin/readers?id=33333333-3333-4333-8333-333333333333"))).status).toBe(404);
+   });
+ 
++  it("says what is left of a gift that they opened, and that it waits while they pay (audit F-53)", async () => {
++    const opened = async () => ((await (await GET(new NextRequest(`http://x/api/admin/readers?id=${ID_C}`))).json()) as { giftsOpened: unknown[] }).giftsOpened;
++    vi.stubEnv("GIFT_DAYS", "2026-09-01");
++    const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
++    state.tables.gifts = { data: [{ id: "g1", user_id: ID_C, tier: "plus", days: 90, created_at: ago(3), claimed_at: ago(2) }], error: null };
++    expect(await opened()).toEqual([{ tier: "plus", days: 90, waits: true }]);
++    state.tables.entitlements = { data: [], error: null };
++    expect(await opened()).toEqual([{ tier: "plus", days: 88, waits: false }]);
++    vi.stubEnv("GIFT_DAYS", "off");
++    expect(await opened()).toEqual([]);
++    vi.unstubAllEnvs();
++  });
++
+   it("says the directory could not be read rather than showing nobody", async () => {
+     state.tables.profiles = { data: null, error: { message: "boom" } };
+     const res = await GET(new NextRequest("http://x/api/admin/readers?fresh=1"));
+diff --git a/lib/billing/__tests__/givenPro.test.ts b/lib/billing/__tests__/givenPro.test.ts
+index 749beee03..b124a480f 100644
+--- a/lib/billing/__tests__/givenPro.test.ts
++++ b/lib/billing/__tests__/givenPro.test.ts
+@@ -226,10 +226,15 @@ const nextMonth = () => vi.setSystemTime(Date.now() + 30 * DAY - 3_600_000);
+ const forget = () => { world.mail.length = 0; world.owner.length = 0; revenuecat.did.length = 0; revenuecat.refused = 0; };
+ 
+ const GIFT = "11111111-1111-4111-8111-111111111111";
++async function opensPro() {
++  (world.tables.gifts ??= []).push({ id: GIFT, user_id: USER, tier: "pro", days: 365, message: null, claimed_at: null });
++  const res = await claim(json("/api/gifts/claim", { giftId: GIFT }));
++  expect(res.status).toBe(200);
++  return (await res.json()) as { waits?: boolean };
++}
+ const GIVEN: Record<string, () => Promise<unknown>> = {
+   "a gift": async () => {
+-    (world.tables.gifts ??= []).push({ id: GIFT, user_id: USER, tier: "pro", days: 365, message: null, claimed_at: null });
+-    expect((await claim(json("/api/gifts/claim", { giftId: GIFT }))).status).toBe(200);
++    await opensPro();
+     expect(row()?.plus_source).toBe("gift");
+   },
+   "a comp": async () => {
+@@ -334,7 +339,8 @@ describe("a member who truly pays for both", () => {
+ 
+   it.each(SHOPS)("and is given Pro as well, with Plus on $name: the second payment is still given back", async (plus) => {
+     await paysForBoth(plus, plus === WEB ? GOOGLE : WEB);
+-    await GIVEN["a gift"]();
++    // It waits for the Pro they pay for to end, and their row stays the store's.
++    expect((await opensPro()).waits).toBe(true);
+     await store("RENEWAL", "plus", plus);
+     refunded(plus);
+   });
+diff --git a/lib/gifts/__tests__/claim.test.ts b/lib/gifts/__tests__/claim.test.ts
+index f7d9de320..674e08f38 100644
+--- a/lib/gifts/__tests__/claim.test.ts
++++ b/lib/gifts/__tests__/claim.test.ts
+@@ -2,6 +2,9 @@
+ // gift in the moment their plan cannot be read, and their own time is written over with the gift's days alone; a plan
+ // they buy in that same moment is written away (audit F-66); or the apps in the stores, which open gifts through this
+ // same address, are told no for a gift already opened.
++//
++// These are the lines that write a gift's days on the row, for whoever has no plan that goes on. A gift that waits for
++// one writes nothing there: giftWaits.test.ts.
+ 
+ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ 
+@@ -133,6 +136,7 @@ const row = (plan: Partial<Row>): Row => ({ is_supporter: true, plus_until: null
+ const held = () => [db.plan?.plus_until, db.plan?.pro_until].map((day) => (day ? Math.max(0, days(day)) : 0));
+ 
+ beforeEach(() => {
++  vi.stubEnv("GIFT_DAYS", "off");
+   Object.assign(db, { user: { id: "11111111-1111-4111-8111-111111111111" }, gift: { tier: "plus", days: 90 }, plan: null, planDown: false, waiting: true, written: [], marks: [], looks: [], writes: [], reads: [], calls: 0, meanwhile: null });
+ });
+ 
+diff --git a/lib/gifts/__tests__/days.test.ts b/lib/gifts/__tests__/days.test.ts
+index 401dd6384..acc18317b 100644
+--- a/lib/gifts/__tests__/days.test.ts
++++ b/lib/gifts/__tests__/days.test.ts
+@@ -54,7 +54,7 @@ describe("the table of the plan", () => {
+   const says = (now: number, words: Word[], gifts: Gift[] = [gift()], more: Partial<Known> = {}) => {
+     const r = reckon({ gifts, words, ...more }, day(now));
+     const on = (ms: number | null) => (ms === null ? null : (ms - day(0)) / 86_400_000);
+-    return { plus: on(r.plusUntil), pro: on(r.proUntil), name: r.source, renews: r.renews, left: { plus: r.left.plus / 86_400_000, pro: r.left.pro / 86_400_000 }, failed: on(r.failedAt) };
++    return { plus: on(r.plusUntil), pro: on(r.proUntil), name: r.source, renews: r.renews, left: { plus: r.left.plus / 86_400_000, pro: r.left.pro / 86_400_000 }, failed: on(r.failedAt), waits: r.waits };
+   };
+ 
+   it("while the plan goes on, the store's own day and name, and the gift waits whole", () => {
+@@ -195,7 +195,7 @@ describe("the table of the plan", () => {
+ describe("what is written on the row", () => {
+   const iso = (days: number) => new Date(at(days * DAY)).toISOString();
+   const held = (is: Partial<HeldRow>): HeldRow => ({ ...NOBODY, ...is });
+-  const r = (is: Partial<ReturnType<typeof reckon>>) => ({ left: { plus: 1, pro: 0 }, given: { plus: true, pro: false }, waits: false, plusUntil: at(50 * DAY), proUntil: null, source: "gift", renews: false, failedAt: null, plans: [], ...is });
++  const r = (is: Partial<ReturnType<typeof reckon>>) => ({ left: { plus: 1, pro: 0 }, given: { plus: true, pro: false }, waits: { plus: false, pro: false }, plusUntil: at(50 * DAY), proUntil: null, source: "gift", renews: false, failedAt: null, plans: [], ...is });
+ 
+   it("a store's word says the day of its own plan, an earlier one too, and of Pro nothing that would cut it", () => {
+     const row = held({ plus_until: iso(90), pro_until: iso(80), plus_source: "google", auto_renew: true });
+diff --git a/lib/gifts/__tests__/daysWebhook.test.ts b/lib/gifts/__tests__/daysWebhook.test.ts
+index 51fa6d578..97fc65b50 100644
+--- a/lib/gifts/__tests__/daysWebhook.test.ts
++++ b/lib/gifts/__tests__/daysWebhook.test.ts
+@@ -349,7 +349,7 @@ describe("a member who pays and opens a gift", () => {
+     given(1);
+     await tell("INITIAL_PURCHASE", 0);
+     await opens(10);
+-    expect(says()).toEqual({ plus: 120, pro: null, name: "gift", renews: true });
++    expect(says()).toEqual({ plus: 30, pro: null, name: "google", renews: true });
+     await tell("RENEWAL", 30, { from: 30, to: 60 });
+     expect(says()).toEqual({ plus: 60, pro: null, name: "google", renews: true });
+     await tell("CANCELLATION", 40, { from: 30, to: 60, cancel_reason: "UNSUBSCRIBE" });
+@@ -645,7 +645,7 @@ describe("what was there before the words were kept", () => {
+       holds({ plus_until: iso(200), plus_source: "google", auto_renew: true });
+       given(1);
+       await opens(10);
+-      expect(says()).toMatchObject({ plus: 290, name: "gift" });
++      expect(says()).toMatchObject({ plus: 200, name: "google", renews: true });
+       expect(await looks(50)).toMatchObject({ added: 0 });
+       await tell(type, on, { ...is, product_id: "purify_plus_year" });
+       expect(says(), type).toMatchObject(then);
+diff --git a/lib/gifts/__tests__/giftLetter.test.ts b/lib/gifts/__tests__/giftLetter.test.ts
+index 7e05b9473..7d35733e5 100644
+--- a/lib/gifts/__tests__/giftLetter.test.ts
++++ b/lib/gifts/__tests__/giftLetter.test.ts
+@@ -116,7 +116,7 @@ describe("who gets no letter", () => {
+   it("is a gift of Plus to one who has Plus for life, whose gift has no last day; Pro is a gift to them as to anyone", () => {
+     expect(giftLetter(plan(LIFE), { tier: "plus", days: 90 }, NOW)).toEqual({ email: null, why: "for-life" });
+     expect(giftLetter(plan(LIFE), { tier: "pro", days: 90 }, NOW).email?.text.replace(/\u00a0/g, " ")).toContain("yours until March 26, 2027.");
+-    // Beside it they pay for Pro in a store, which writes over the days as it does for anyone.
++    // Beside it they pay for Pro in a store, and the gift waits for that to end, as it does for anyone.
+     expect(giftLetter(plan({ ...LIFE, plus_source: "apple", auto_renew: true, pro_until: later(12) }), { tier: "pro", days: 90 }, NOW).why).toBe("pays");
+   });
+ 
+@@ -141,11 +141,11 @@ describe("Pro for one who pays", () => {
+     };
+     expect(await why([sub()])).toBe("pays-plus");
+     expect(await why([sub({ store: "play_store" }), sub({ store: "promotional", ...pro })])).toBe("pays-plus");
+-    // They pay for Pro, will at the trial's end, or do from tomorrow: the store writes over the days.
++    // They pay for Pro, will at the trial's end, or do from tomorrow: the gift waits for it.
+     for (const theirs of [pro, { ...pro, status: "trialing" }, { ...pro, current_period_ends_at: Date.now() + DAY / 2 }]) expect(await why([sub(theirs)])).toBe("pays");
+     // Nobody can say: no answer, nothing at all, a plan with no name, a payment not settled.
+     for (const unknown of [null, [], [sub({ entitlements: null })], [sub({ ...pro, status: "in_grace_period" })]]) expect(await why(unknown)).toBe("pays");
+-    // A gift of Plus is written over whichever of the two they pay for.
++    // A gift of Plus waits for whichever of the two they pay for.
+     expect(await why([sub()], "plus")).toBe("pays");
+     expect(plusAlone([], new Date())).toBe(false);
+   });
+@@ -164,7 +164,7 @@ describe("Pro for one who pays", () => {
+     expect(await why([sub(off), sub({ store: "play_store" })])).toBe("pays-plus");
+     expect(await why([sub(off), sub({ store: "play_store", status: "in_billing_retry", gives_access: false })])).toBe("pays-plus");
+     for (const auto_renewal_status of ["unknown", "will_change_product", "will_pause"]) expect(await why([sub({ auto_renewal_status })]), auto_renewal_status).toBe("pays-plus");
+-    // Pro turned off, or a gift of Plus: the store's last word still takes the days.
++    // Pro turned off, or a gift of Plus: it waits for the last day they paid for.
+     expect(await why([sub({ ...off, ...pro })])).toBe("pays");
+     expect(await why([sub(off)], "plus")).toBe("pays");
+     // And one who called an email of ours spam gets none, here too.
+@@ -180,8 +180,20 @@ describe("Pro for one who pays", () => {
+ 
+   it("says what is true of each, and no line says Plus of one who may pay for Pro", () => {
+     expect(NO_LETTER.pays).not.toMatch(/Plus|Pro/);
++    expect(NO_LETTER.pays).toContain("none of its days are lost");
+     expect(NO_LETTER["pays-plus"]).not.toMatch(/lost/);
+   });
++
++  it("while the switch is off a gift's days are lost to a store's word, and he is told that instead", async () => {
++    vi.stubEnv("GIFT_DAYS", "off");
++    db.plan = { plus_until: soon(), pro_until: null, plus_source: "google", auto_renew: true };
++    db.subs = [sub(pro)];
++    for (const tier of ["plus", "pro"]) expect((await ask(LOOK, { tier })).body.why, tier).toBe("pays-lost");
++    db.subs = [sub()];
++    expect((await ask(LOOK, { tier: "pro" })).body.why).toBe("pays-plus");
++    vi.unstubAllEnvs();
++    expect(NO_LETTER["pays-lost"]).toContain("days are lost at their next renewal");
++  });
+ });
+ 
+ describe("looking at it first", () => {
+diff --git a/lib/gifts/__tests__/giftOpens.test.ts b/lib/gifts/__tests__/giftOpens.test.ts
+index ad60376f2..4f63e2e88 100644
+--- a/lib/gifts/__tests__/giftOpens.test.ts
++++ b/lib/gifts/__tests__/giftOpens.test.ts
+@@ -149,9 +149,9 @@ describe("the box itself", () => {
+   it("lifts its lid only once the claim has answered with a last day, and says that day", () => {
+     const box = read("components/gifts/GiftBox.tsx");
+     const start = box.slice(box.indexOf("const start = useCallback("), box.indexOf("const itself ="));
+-    expect(start.indexOf("const day = await answer;")).toBeGreaterThan(0);
+-    expect(start.indexOf('"lifting"')).toBeGreaterThan(start.indexOf("if (!day) {"));
+-    expect(start.indexOf("setUntil(day);")).toBeGreaterThan(start.indexOf("if (!day) {"));
++    expect(start.indexOf("const got = await answer;")).toBeGreaterThan(0);
++    expect(start.indexOf('"lifting"')).toBeGreaterThan(start.indexOf("if (!got) {"));
++    expect(start.indexOf("setOpened(got);")).toBeGreaterThan(start.indexOf("if (!got) {"));
+     // An answer without a day still to come is a failure, and never an open box.
+     expect(box).toContain("if (!res.ok || !until || !(Date.parse(until) > Date.now())) throw");
+   });
+@@ -166,7 +166,7 @@ describe("the box itself", () => {
+   it("says every word in the reader's language, and that nothing is charged", () => {
+     const box = read("components/gifts/GiftBox.tsx");
+     const said = [...box.matchAll(/\bt\("([\w.]+)"/g)].map((m) => m[1]);
+-    expect(said).toEqual(expect.arrayContaining(["giftBox.fromUs", "cardGift.eyebrow", "orderGift.planLine", "yourPlan.until", "giftBox.free", "cardGift.open", "common.continue", "cardGift.errGeneric", "orderGift.opening"]));
++    expect(said).toEqual(expect.arrayContaining(["giftBox.fromUs", "cardGift.eyebrow", "orderGift.planLine", "yourPlan.until", "orderGift.hasPlusBodyNoDate", "giftBox.free", "cardGift.open", "common.continue", "cardGift.errGeneric", "orderGift.opening"]));
+     for (const { code } of LOCALES) {
+       const words = getMessages(code);
+       for (const key of said) expect(words[key], `${code} ${key}`).toBeTruthy();
+diff --git a/lib/gifts/__tests__/giftWaits.test.ts b/lib/gifts/__tests__/giftWaits.test.ts
+new file mode 100644
+index 000000000..f68c7315a
+--- /dev/null
++++ b/lib/gifts/__tests__/giftWaits.test.ts
+@@ -0,0 +1,201 @@
++// A gift opened while a plan that they pay for goes on waits, whole, for its end (audit F-53). What would go wrong if
++// this broke: the box names a last day that is not on their plan, the plan's page never says where the gift went, or a
++// gift that begins at once is told to wait. Through the real routes, on a database kept in memory. Every member is made
++// up. What the days come to afterwards: daysWebhook.test.ts.
++
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++import { askOpenedGifts, NO_GIFTS, type OpenedGifts } from "../opened";
++import { MadeUpDatabase, type Row } from "./madeUpDatabase";
++
++const MEMBER = "11111111-1111-4111-8111-111111111111";
++const GIFT = "99999999-9999-4999-8999-000000000001";
++const DAY = 86_400_000;
++
++const world = vi.hoisted(() => ({ db: null as unknown, user: null as string | null, ask: (async () => new Response()) as () => Promise<Response> }));
++const database = () => world.db as MadeUpDatabase;
++vi.mock("server-only", () => ({}));
++vi.mock("@/lib/security/ratelimit", () => ({ rateLimited: async () => false, ipKey: () => "x" }));
++vi.mock("@/lib/api/client", () => ({ apiFetch: () => world.ask() }));
++vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => world.db }));
++vi.mock("@/lib/supabase/server", () => ({
++  createClientFromRequest: async () => ({ from: (table: string) => database().from(table), auth: { getUser: async () => ({ data: { user: world.user && { id: world.user } } }) } }),
++}));
++
++const { POST: claim } = await import("@/app/api/gifts/claim/route");
++const { GET: pending } = await import("@/app/api/gifts/pending/route");
++const { POST: redeem } = await import("@/app/api/gifts/card/redeem/route");
++const { GET: opened } = await import("@/app/api/gifts/opened/route");
++
++const ahead = (days: number) => new Date(Date.now() + days * DAY).toISOString();
++const days = (iso: unknown) => (iso ? Math.round((Date.parse(String(iso)) - Date.now()) / DAY) : null);
++const row = () => database().rows("entitlements")[0];
++/** What the box is answered, its days counted from now. */
++const answer = async (res: Response) => {
++  const { plusUntil, proUntil, ...rest } = (await res.json()) as Record<string, unknown>;
++  return { ...rest, plus: days(plusUntil), pro: days(proUntil) };
++};
++const at = (path: string, body?: object) => new Request(`https://purifyapp.net${path}`, body ? { method: "POST", body: JSON.stringify(body) } : undefined);
++const opens = async () => answer(await claim(at("/api/gifts/claim", { giftId: GIFT })));
++const page = async () => (await (await opened(at("/api/gifts/opened"))).json()) as OpenedGifts;
++
++/** A gift that waits to be opened, and one that they opened so many days ago. */
++const given = (tier: string, length: number, id = GIFT) => database().write("gifts", null, { id, user_id: MEMBER, tier, days: length });
++const openedAgo = (n: number, tier: string, length: number) => database().write("gifts", null, { id: `99999999-9999-4999-8999-${String(100 + n).padStart(12, "0")}`, user_id: MEMBER, tier, days: length, claimed_at: ahead(-n) });
++const holds = (plan: Row) => database().write("entitlements", null, { user_id: MEMBER, auto_renew: null, ...plan });
++/** What a store has said of a plan: bought `began` days ago, paid to `ends` days from now, and its last word. */
++const says = (plan: "plus" | "pro", began: number, ends: number, then?: { type: string; reason?: string }) => {
++  for (const [i, word] of [{ type: "INITIAL_PURCHASE" }, ...(then ? [then] : [])].entries())
++    database().write("plus_events", null, { event_id: `${plan}-${i}`, user_id: MEMBER, store: "PLAY_STORE", environment: "PRODUCTION", product_id: `purify_${plan}_month`, trial_conversion: null, reason: null, ...word, event_at: ahead(i - began), purchased_at: ahead(-began), expires_at: ahead(ends), created_at: ahead(i - began) });
++};
++const PAYS = {
++  Plus: () => (says("plus", 10, 20), holds({ plus_until: ahead(20), plus_source: "google", auto_renew: true })),
++  Pro: () => (says("pro", 10, 20), holds({ plus_until: ahead(20), pro_until: ahead(20), plus_source: "google", auto_renew: true })),
++  "Plus since before the words were kept": () => holds({ plus_until: ahead(20), plus_source: "google", auto_renew: true }),
++};
++
++beforeEach(() => {
++  world.db = new MadeUpDatabase([MEMBER]);
++  world.user = MEMBER;
++  vi.stubEnv("GIFT_DAYS", "2026-01-01");
++  for (const say of ["log", "warn", "error"] as const) vi.spyOn(console, say).mockImplementation(() => undefined);
++});
++afterEach(() => {
++  vi.unstubAllEnvs();
++  vi.restoreAllMocks();
++});
++
++describe("a gift opened while a plan that they pay for goes on", () => {
++  it.each([
++    ["plus", "Plus", { plus: 110, pro: null }],
++    ["plus", "Pro", { plus: 110, pro: 20 }],
++    ["pro", "Pro", { plus: 110, pro: 110 }],
++    ["plus", "Plus since before the words were kept", { plus: 110, pro: null }],
++  ] as const)("%s, and they pay for %s: it is theirs, their plan stays as it stands, and the box says that it waits", async (tier, plan, older) => {
++    PAYS[plan]();
++    given(tier, 90);
++    const before = structuredClone(row());
++    // The apps from before this say the last day it can come to, as they did.
++    expect(await opens()).toEqual({ ok: true, tier, waits: true, ...older });
++    expect(row()).toEqual(before);
++    expect(database().rows("gifts")[0].claimed_at).toBeTruthy();
++    // A second tap, or another phone, is told the same.
++    expect(await opens()).toEqual({ ok: true, alreadyClaimed: true, waits: true, ...older });
++    expect(row()).toEqual(before);
++    // The day on their plan's page is the store's own, a waiting gift of Pro or not.
++    expect(await page()).toEqual({ waiting: [{ tier, days: 90 }], proIsGiven: false });
++  });
++
++  it("one that was used up before they bought that plan waits for nothing, tapped again on another phone", async () => {
++    database().write("gifts", null, { id: GIFT, user_id: MEMBER, tier: "plus", days: 30, claimed_at: ahead(-60) });
++    PAYS.Plus();
++    expect(await opens()).toEqual({ ok: true, alreadyClaimed: true, plus: 20, pro: null });
++    expect(await page()).toEqual({ waiting: [], proIsGiven: false });
++  });
++
++  it("Pro begins at once beside a Plus that they pay for, and the page is told whose day it is", async () => {
++    PAYS.Plus();
++    given("pro", 90);
++    expect(await opens()).toEqual({ ok: true, tier: "pro", plus: 90, pro: 90 });
++    expect(row()).toMatchObject({ plus_source: "gift", auto_renew: true });
++    expect(await page()).toEqual({ waiting: [], proIsGiven: true });
++  });
++
++  it("a given Pro that is over is named no more: their plan's day is the store's own again", async () => {
++    openedAgo(40, "pro", 30);
++    PAYS.Plus();
++    Object.assign(row(), { pro_until: ahead(-10) });
++    expect(await page()).toEqual({ waiting: [], proIsGiven: false });
++  });
++});
++
++describe("a gift of Plus behind a Pro that is not renewed", () => {
++  it("they turn Pro off with the gift in hand: the page names Pro's day, so it goes on saying that the gift is there", async () => {
++    PAYS.Pro();
++    given("plus", 90);
++    await opens();
++    expect((await page()).waiting).toEqual([{ tier: "plus", days: 90 }]);
++    database().write("plus_events", null, { event_id: "off", user_id: MEMBER, store: "PLAY_STORE", environment: "PRODUCTION", product_id: "purify_pro_month", trial_conversion: null, type: "CANCELLATION", reason: "UNSUBSCRIBE", event_at: ahead(0), purchased_at: ahead(-10), expires_at: ahead(20), created_at: ahead(0) });
++    expect(await page()).toEqual({ waiting: [{ tier: "plus", days: 90 }], proIsGiven: false });
++  });
++
++  it("a given Pro runs first, and the page says so of both", async () => {
++    openedAgo(1, "plus", 365);
++    given("pro", 30);
++    holds({ plus_until: ahead(364), plus_source: "gift" });
++    expect(await opens()).toMatchObject({ ok: true, tier: "pro", pro: 30 });
++    expect(await page()).toEqual({ waiting: [{ tier: "plus", days: 364 }], proIsGiven: true });
++  });
++});
++
++describe("a gift that nothing holds back is written at once, and says until when", () => {
++  it.each([
++    ["they have no plan", () => undefined, 90],
++    ["renewal is off", () => (says("plus", 10, 20, { type: "CANCELLATION", reason: "UNSUBSCRIBE" }), holds({ plus_until: ahead(20), plus_source: "google", auto_renew: false })), 110],
++    ["the card failed", () => (says("plus", 10, 20, { type: "BILLING_ISSUE" }), holds({ plus_until: ahead(20), plus_source: "google", billing_issue_at: ahead(-1) })), 110],
++    ["the plan is over", () => (says("plus", 40, -10, { type: "EXPIRATION" }), holds({ plus_until: ahead(-10), plus_source: "google", auto_renew: false })), 90],
++    ["he gave them Plus by hand", () => holds({ plus_until: ahead(20), plus_source: "comp" }), 110],
++    ["another gift still runs", () => (openedAgo(10, "plus", 30), holds({ plus_until: ahead(20), plus_source: "gift" })), 110],
++    ["the switch is off", () => (PAYS.Plus(), vi.stubEnv("GIFT_DAYS", "off")), 110],
++    ["nobody can say which plan a product of theirs is", () => (PAYS.Plus(), database().write("plus_events", null, { ...database().rows("plus_events")[0], event_id: "nameless", product_id: "supporter_2024" })), 110],
++    ["what the stores said cannot be read", () => (PAYS.Plus(), (database().before = ({ table }) => (table === "plus_events" ? { message: "made-up failure" } : null))), 110],
++  ])("%s", async (_, first, until) => {
++    first();
++    given("plus", 90);
++    expect(await opens()).toEqual({ ok: true, tier: "plus", plus: until, pro: null });
++    expect(days(row().plus_until)).toBe(until);
++    expect(await page()).toEqual({ waiting: [], proIsGiven: false });
++  });
++});
++
++describe("what is told of it", () => {
++  const asks = async () => ((await (await pending(at("/api/gifts/pending"))).json()) as { gift: Row | null }).gift;
++  const card = async () => {
++    database().rpc = () => ({ maybeSingle: async () => ({ data: { id: GIFT, tier: "plus", days: 365, message: null, from_name: "Maria" }, error: null }) }) as never;
++    return ((await (await redeem(at("/api/gifts/card/redeem", { code: "ABCDEFGH".repeat(3) }))).json()) as { gift: Row }).gift;
++  };
++
++  it("before it is opened, so that the box keeps room for what it will say", async () => {
++    given("plus", 90);
++    expect(await asks()).toMatchObject({ id: GIFT, tier: "plus", days: 90, waits: false });
++    PAYS.Plus();
++    expect(await asks()).toMatchObject({ id: GIFT, waits: true });
++    // Pro does not wait for it.
++    Object.assign(database().rows("gifts")[0], { tier: "pro" });
++    expect(await asks()).toMatchObject({ waits: false });
++  });
++
++  it("with a friend's card too", async () => {
++    expect(await card()).toMatchObject({ id: GIFT, from_name: "Maria", waits: false });
++    PAYS.Pro();
++    expect(await card()).toMatchObject({ waits: true });
++  });
++
++  it("the page is told what is left of it, and nothing to one who is signed out or has none", async () => {
++    // Opened thirty days ago, and used until they bought a plan ten days ago.
++    openedAgo(30, "plus", 90);
++    PAYS.Plus();
++    expect(await page()).toEqual({ waiting: [{ tier: "plus", days: 70 }], proIsGiven: false });
++    world.user = null;
++    expect(await page()).toEqual({ waiting: [], proIsGiven: false });
++    world.user = MEMBER;
++    database().rows("gifts").length = 0;
++    expect(await page()).toEqual({ waiting: [], proIsGiven: false });
++  });
++
++  it("and the page says what it always said when nobody answers, or not in time", async () => {
++    const theirs: OpenedGifts = { waiting: [{ tier: "plus", days: 70 }], proIsGiven: false };
++    world.ask = async () => Response.json(theirs);
++    expect(await askOpenedGifts()).toEqual(theirs);
++    for (const ask of [async () => new Response("no", { status: 404 }), async () => new Response("<html>"), () => Promise.reject(new TypeError("no signal"))]) {
++      world.ask = ask;
++      expect(await askOpenedGifts()).toEqual(NO_GIFTS);
++    }
++    vi.useFakeTimers();
++    world.ask = () => new Promise(() => undefined);
++    const late = askOpenedGifts();
++    await vi.advanceTimersByTimeAsync(2500);
++    expect(await late).toEqual(NO_GIFTS);
++    vi.useRealTimers();
++  });
++});
+diff --git a/lib/gifts/days.server.ts b/lib/gifts/days.server.ts
+index a53368948..a3ee1201b 100644
+--- a/lib/gifts/days.server.ts
++++ b/lib/gifts/days.server.ts
+@@ -3,7 +3,8 @@ import "server-only";
+ // A gift's days, read and written (the rule is lib/gifts/days.ts; audit F-53).
+ //
+ // The store's webhook asks it at each word about a member's plan (afterWord), and the heartbeat once an hour
+-// (lookAtGifts). Only three kinds of member meet the rule:
++// (lookAtGifts). The gift's box and the plan's page ask it what to say (giftsNow). A row is written by the rule for
++// three kinds of member alone:
+ //
+ //   a gift that they opened has days left, or was the last thing they had
+ //   two plans of one kind run at once, in two stores (audit F-69)
+@@ -220,7 +221,7 @@ async function settle(admin: SupabaseClient, userId: string, atHand: AtHand | nu
+         action: "gift.days",
+         entityType: "entitlements",
+         entityId: userId,
+-        detail: { word: atHand?.row.type ?? null, was: w.before, is: columns, waits: r.waits, left: { plus: days(r.left.plus), pro: days(r.left.pro) } },
++        detail: { word: atHand?.row.type ?? null, was: w.before, is: columns, waits: r.waits.plus, left: { plus: days(r.left.plus), pro: days(r.left.pro) } },
+       });
+     }
+   }
+@@ -258,6 +259,46 @@ export async function afterWord(admin: SupabaseClient, userId: string, event: Rc
+   return { ...asEver, passed };
+ }
+ 
++/** Where a member's gifts stand. */
++export type GiftsNow = {
++  row: HeldRow | null;
++  /** A gift of this kind waits, whole: a plan that they pay for goes on. */
++  waits: Record<Tier, boolean>;
++  /** What is left of the ones they have opened, in days. */
++  left: Record<Tier, number>;
++  /** They have Pro at this moment. */
++  hasPro: boolean;
++  /** And its last day is a gift's, whatever store the row names. */
++  proIsGiven: boolean;
++};
++
++/**
++ * What the gift's box and the plan's page say. Null when nobody can say: the switch is off, something could not be read,
++ * or a product of theirs has no name. Then a gift is opened, and told of, as it was before.
++ */
++export async function giftsNow(admin: SupabaseClient, userId: string, now: Date = new Date()): Promise<GiftsNow | null> {
++  const since = countsFrom();
++  if (since === null) return null;
++  try {
++    const member = (await read(admin, [userId])).get(userId) as Member;
++    const { words, unnamed } = wordsOf(member.events, null);
++    if (unnamed) return null;
++    const r = reckon(knownOf(member, words, member.row, since), now.getTime());
++    const hasPro = (r.proUntil ?? 0) > now.getTime();
++    return { row: member.row, waits: r.waits, left: { plus: r.left.plus / 86_400_000, pro: r.left.pro / 86_400_000 }, hasPro, proIsGiven: hasPro && r.given.pro && !r.waits.pro };
++  } catch (e) {
++    console.warn(`[gifts] whether a gift of ${userId} waits could not be read: ${(e as Error).message}`);
++    return null;
++  }
++}
++
++/**
++ * What is left of the gifts they have opened, each kind once. `waits`: it comes after the day that their plan's page
++ * names. That is Pro's day while they have Pro, so a given Plus waits behind it even once no store renews it.
++ */
++export const giftsLeft = (is: GiftsNow | null) =>
++  (["pro", "plus"] as const).flatMap((tier) => (is && is.left[tier] > 0 ? [{ tier, days: Math.max(1, Math.round(is.left[tier])), waits: is.waits[tier] || (tier === "plus" && is.hasPro) }] : []));
++
+ /** A Plus that he gave by hand still runs. No store knows of it, so the look leaves it alone. A free week has the same name, and its own last day. */
+ const givenByHand = (m: Member, now: Date) =>
+   m.row?.plus_source === "comp" && !!m.row.plus_until && ms(m.row.plus_until) > now.getTime() && !m.weeks.some((w) => w.ends_at && ms(w.ends_at) === ms(m.row?.plus_until as string));
+diff --git a/lib/gifts/days.ts b/lib/gifts/days.ts
+index 2983d3f62..a135b8d52 100644
+--- a/lib/gifts/days.ts
++++ b/lib/gifts/days.ts
+@@ -253,8 +253,8 @@ export type Reckoning = {
+   left: Record<Tier, number>;
+   /** Whose last day a gift gave them, rather than a plan. */
+   given: Record<Tier, boolean>;
+-  /** A plan goes on, and what is left waits. */
+-  waits: boolean;
++  /** A gift of this kind waits, whole: a plan that is paid for goes on. A given Pro waits for a plan of Pro alone. */
++  waits: Record<Tier, boolean>;
+   plusUntil: number | null;
+   proUntil: number | null;
+   /** Where the day comes from: a store, "gift", or "comp" for a free week. */
+@@ -306,12 +306,12 @@ export function reckon({ gifts, words, covered = [], older = null }: Known, cloc
+   const end = (spans: readonly Span[]) => Math.max(-Infinity, ...spans.map((p) => p.end));
+   const runs = (p: Plan) => (p.state === "goes on" ? p.end + LATE : p.end) > now;
+   const goesOn = plans.filter((p) => p.state === "goes on" && runs(p));
+-  const waits = goesOn.length > 0;
++  const waits = { plus: goesOn.length > 0, pro: goesOn.some((p) => p.tier === "pro") };
+   const lastPaid = end(paid);
+   const lastGiven = Math.max(plusEnds, proEnds);
+-  const proUntil = goesOn.some((p) => p.tier === "pro") ? end(pro) : Math.max(end(pro), proEnds);
++  const proUntil = waits.pro ? end(pro) : Math.max(end(pro), proEnds);
+   const free = covered.filter((p) => p.start <= now);
+-  const plusUntil = waits ? lastPaid : Math.max(lastPaid, lastGiven, end(free.filter((p) => p.end < Infinity)));
++  const plusUntil = waits.plus ? lastPaid : Math.max(lastPaid, lastGiven, end(free.filter((p) => p.end < Infinity)));
+ 
+   // One row for all of it: it speaks of the Pro they pay for (audit F-64), or of the plan that runs longest.
+   const longest = (some: readonly Plan[]) => some.toSorted((a, b) => b.end - a.end || Number(b.state === "goes on") - Number(a.state === "goes on")).at(0);
+diff --git a/lib/gifts/grant.ts b/lib/gifts/grant.ts
+index 5f32df8c0..c3077e105 100644
+--- a/lib/gifts/grant.ts
++++ b/lib/gifts/grant.ts
+@@ -5,15 +5,14 @@
+ //
+ //   * A gift EXTENDS, never truncates. If the reader already has paid time
+ //     left, the gift stacks on top of it rather than overwriting the expiry
+-//     with now + days. (The admin comp route deliberately sets an absolute
+-//     window; a gift must not, or gifting someone a week would shorten a
+-//     paid year.)
++//     with now + days. (A comp from the admin is a window from now, and is
++//     written only where it is the later day.) While a plan that they pay for
++//     goes on, nothing is stacked at all: the gift waits (./days.ts).
+ //   * Pro implies Plus, so a Pro gift carries plus_until forward to at least
+ //     the new Pro expiry. A longer Plus of theirs is not cut, nor is it one of
+ //     the gift's days: it may be refunded while the gift is opened.
+-//   * A Plus gift NEVER touches pro_until. Comp clears the other tier so the
+-//     grant is exactly what the admin picked; a gift is additive and must not
+-//     silently demote a Pro member who is handed a Plus gift.
++//   * A Plus gift NEVER touches pro_until, or it would silently demote a Pro
++//     member who is handed one.
+ //   * Only the gift's own days are written, and each only where it is later
+ //     than the one that stands on the row at that moment (giftColumns). A plan
+ //     bought as the gift is opened is never written away (audit F-66).
+diff --git a/lib/gifts/letter.ts b/lib/gifts/letter.ts
+index ffd34a91d..b7a0684b6 100644
+--- a/lib/gifts/letter.ts
++++ b/lib/gifts/letter.ts
+@@ -9,6 +9,7 @@ import type { EmailContent } from "@/lib/email/templates/build";
+ import { isLifetimeUntil } from "@/lib/premium/lifetime";
+ import { paysForPro, planOf, proRuns, storeOf, willCharge } from "@/lib/premium/lifetimeBilling";
+ 
++import { countsFrom } from "./days.server";
+ import { computeGiftGrant } from "./grant";
+ import type { WhyNoLetter } from "./noLetter";
+ 
+@@ -18,8 +19,7 @@ import type { WhyNoLetter } from "./noLetter";
+  *
+  * NONE FOR A READER WHO PAYS. The letter says that nothing is charged, then or after, and their store will charge them.
+  * A gift of Pro to one who has turned their Plus off is a gift like any other: it lasts, and nothing charges them.
+- * Whether the days last beside their plan is said to the admin before it sends (./noLetter.ts): Pro lasts beside a Plus
+- * they pay for, and every other gift is written over by the store's next word (audit F-53).
++ * Whether it waits for their plan or runs beside it is said to the admin before it sends (./noLetter.ts).
+  * NONE FOR PLUS TO ONE WHO HAS IT FOR LIFE: there is no day it could end, and a gift adds nothing to it. Pro is added.
+  * NONE FOR ONE WHO CALLED AN EMAIL OF OURS SPAM (lib/email/suppression.ts): they did not ask for this one.
+  */
+@@ -41,7 +41,7 @@ function pays(row: GiftPlanRow, now: Date): boolean {
+ 
+ /**
+  * They pay for Plus and have no Pro of a store's, on RevenueCat's word: their row can not say it (paysForPro). A Pro on
+- * trial, or in its last day, is no payment yet, and the store will still write its own last day over a gift's.
++ * trial, or in its last day, is no payment yet, and a gift's waits behind it all the same.
+  */
+ export function plusAlone(subs: readonly RcSubscription[] | null, now: Date): boolean {
+   const live = (subs ?? []).filter((s) => s.gives_access && storeOf(s.store) !== null);
+@@ -80,6 +80,7 @@ export async function readGiftLetter(admin: SupabaseClient, reader: { id: string
+     known = { plusAlone: plusAlone(subs, now), turnedOff: nothingCharges(subs) };
+     first = giftLetter(row, gift, now, known);
+   }
++  if (first.why === "pays" && countsFrom() === null) return { email: null, why: "pays-lost" };
+   if (!first.email) return first;
+   // Closed to a list's email and open to a receipt: they called one of ours spam.
+   const turnedAway = (await suppressedAmong([reader.email], true, admin)).length > 0 && (await suppressedAmong([reader.email], false, admin)).length === 0;
+diff --git a/lib/gifts/noLetter.ts b/lib/gifts/noLetter.ts
+index 7ab575d2e..726c85fb9 100644
+--- a/lib/gifts/noLetter.ts
++++ b/lib/gifts/noLetter.ts
+@@ -3,14 +3,16 @@
+  * (components/admin/tabs/GiftLetterStep.tsx) and on the older form (components/admin/tabs/SubscriptionsTab.tsx).
+  * Which of them is true of a reader is decided on the server (lib/gifts/letter.ts).
+  *
+- *   pays         They pay, and the days given are lost: each event of a store subscription writes its own last day over
+- *                them. AUDIT F-53. ONCE IT IS MENDED THIS LINE GOES, HERE AND IN letter.ts.
++ *   pays         They pay, and a gift's day is used only on a day that nobody paid for (audit F-53, lib/gifts/days.ts):
++ *                Plus waits behind either plan, Pro behind Pro alone.
++ *   pays-lost    The same while GIFT_DAYS is off on the server (lib/gifts/days.server.ts): a store's word takes the days.
+  *   pays-plus    Pro, for one whose Plus will charge again and who does not pay for Pro. The two stand side by side (audit F-58).
+  *   for-life     Plus, for one with Plus for life.
+  *   turned-away  They called an email of Purify's spam. Nothing but a receipt or an answer goes to them after that.
+  */
+ export const NO_LETTER = {
+-  pays: "They pay for their plan. A gift's days are lost at their next renewal, or when they turn it off, so no email goes with it.",
++  pays: "They pay for their plan. The gift waits for as long as that plan covers it, and none of its days are lost. No email goes with it.",
++  "pays-lost": "They pay for their plan. A gift's days are lost at their next renewal, or when they turn it off, so no email goes with it.",
+   "pays-plus": "They pay for Plus. Pro runs beside it for its whole time, and their store goes on charging them for Plus. No email goes with it.",
+   "for-life": "They have Plus for life, so a gift adds nothing. No email goes with it.",
+   "turned-away": "They marked an email from Purify as spam, so no email goes with it. The gift waits in Purify until they open it.",
+diff --git a/lib/gifts/opened.ts b/lib/gifts/opened.ts
+new file mode 100644
+index 000000000..2d8ed63cf
+--- /dev/null
++++ b/lib/gifts/opened.ts
+@@ -0,0 +1,23 @@
++/**
++ * What the plan's page says of the gifts a reader has opened (app/api/gifts/opened). Asked beside the plan itself, and
++ * not waited for long: without an answer the page says what it always said.
++ */
++
++import { apiFetch } from "@/lib/api/client";
++
++export type OpenedGifts = {
++  /** Those that come after the day the page names, and the days there are of each. */
++  waiting: { tier: "plus" | "pro"; days: number }[];
++  /** The last day of their Pro is a gift's, and no store renews it then. */
++  proIsGiven: boolean;
++};
++
++export const NO_GIFTS: OpenedGifts = { waiting: [], proIsGiven: false };
++
++const PATIENCE_MS = 2500;
++
++export function askOpenedGifts(): Promise<OpenedGifts> {
++  const asked = apiFetch("/api/gifts/opened").then((res) => (res.ok ? (res.json() as Promise<OpenedGifts>) : NO_GIFTS));
++  const late = new Promise<OpenedGifts>((give) => setTimeout(() => give(NO_GIFTS), PATIENCE_MS));
++  return Promise.race([asked, late]).catch(() => NO_GIFTS);
++}
+diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
+index 7ff5323ce..c7b28a3be 100644
+--- a/lib/i18n/messages/ar.json
++++ b/lib/i18n/messages/ar.json
+@@ -4540,6 +4540,7 @@
+   "yourPlan.noExpiry": "بلا انتهاء",
+   "yourPlan.until": "حتى {date}",
+   "yourPlan.renewsOn": "يتجدد في",
++  "yourPlan.giftWaits": "الهدية تنتظرك هنا إلى أن تنتهي خطتك.",
+   "plus.pro.everything.name": "كل ما في Purify Plus",
+   "plus.pro.everything.body": "كله، بلا حدود",
+   "plus.pro.studioAudio.name": "صوت الاستوديو",
+diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
+index 16e55011d..7bcfc8297 100644
+--- a/lib/i18n/messages/bg.json
++++ b/lib/i18n/messages/bg.json
+@@ -4311,6 +4311,7 @@
+   "yourPlan.noExpiry": "Безсрочно",
+   "yourPlan.until": "До {date}",
+   "yourPlan.renewsOn": "Подновява се на",
++  "yourPlan.giftWaits": "Подаръкът ще чака тук, докато планът ви приключи.",
+   "plus.pro.everything.name": "Всичко от Purify Plus",
+   "plus.pro.everything.body": "Всичко, без ограничения",
+   "plus.pro.studioAudio.name": "Студийно аудио",
+diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
+index 9d096ba75..2f13b5993 100644
+--- a/lib/i18n/messages/de.json
++++ b/lib/i18n/messages/de.json
+@@ -4257,6 +4257,7 @@
+   "yourPlan.noExpiry": "Unbefristet",
+   "yourPlan.until": "Bis zum {date}",
+   "yourPlan.renewsOn": "Verlängerung am",
++  "yourPlan.giftWaits": "Das Geschenk wartet hier, bis dein Plan endet.",
+   "premium.h1": "Die ganze Kirche, mit dir getragen.",
+   "premium.lede": "Alles im Herzen von Purify ist kostenlos und bleibt kostenlos. Plus und Pro fügen eine optionale Schicht hinzu: dein Lesen auf jedem Gerät, die Kirche in vollerem Gewand und ein Weg, die Lampen am Brennen zu halten.",
+   "premium.seePlus": "Purify Plus ansehen",
+diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
+index 0df4e03bc..2ca774ce7 100644
+--- a/lib/i18n/messages/el.json
++++ b/lib/i18n/messages/el.json
+@@ -4311,6 +4311,7 @@
+   "yourPlan.noExpiry": "Χωρίς λήξη",
+   "yourPlan.until": "Έως {date}",
+   "yourPlan.renewsOn": "Ανανεώνεται στις",
++  "yourPlan.giftWaits": "Το δώρο περιμένει εδώ για όταν λήξει το πλάνο σας.",
+   "plus.pro.everything.name": "Όλα όσα έχει το Purify Plus",
+   "plus.pro.everything.body": "Όλα, χωρίς όρια",
+   "plus.pro.studioAudio.name": "Ήχος στούντιο",
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index 327f7531c..bd0bc6ae4 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -4334,6 +4334,7 @@
+   "yourPlan.noExpiry": "No expiry",
+   "yourPlan.until": "Until {date}",
+   "yourPlan.renewsOn": "Renews on",
++  "yourPlan.giftWaits": "The gift waits here for when your plan ends.",
+   "premium.owned.current": "Your current plan",
+   "premium.owned.includedWithPro": "Included with Purify Pro",
+   "plus.pro.everything.name": "Everything in Purify Plus",
+diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
+index 0a715f6cd..9c844c00b 100644
+--- a/lib/i18n/messages/es.json
++++ b/lib/i18n/messages/es.json
+@@ -4321,6 +4321,7 @@
+   "yourPlan.noExpiry": "Sin vencimiento",
+   "yourPlan.until": "Hasta el {date}",
+   "yourPlan.renewsOn": "Se renueva el",
++  "yourPlan.giftWaits": "El regalo espera aquí para cuando termine tu plan.",
+   "plus.pro.everything.name": "Todo lo de Purify Plus",
+   "plus.pro.everything.body": "Todo, sin límites",
+   "plus.pro.studioAudio.name": "Audio de estudio",
+diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
+index 443c5ddc3..ac2ef4b89 100644
+--- a/lib/i18n/messages/fil.json
++++ b/lib/i18n/messages/fil.json
+@@ -4311,6 +4311,7 @@
+   "yourPlan.noExpiry": "Hindi mag-e-expire",
+   "yourPlan.until": "Hanggang {date}",
+   "yourPlan.renewsOn": "Magre-renew sa",
++  "yourPlan.giftWaits": "Maghihintay rito ang regalo hanggang matapos ang iyong plano.",
+   "plus.pro.everything.name": "Lahat ng nasa Purify Plus",
+   "plus.pro.everything.body": "Lahat ng ito, walang limitasyon",
+   "plus.pro.studioAudio.name": "Audio mula sa studio",
+diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
+index a01c27b7d..f1fb45218 100644
+--- a/lib/i18n/messages/fr.json
++++ b/lib/i18n/messages/fr.json
+@@ -4336,6 +4336,7 @@
+   "yourPlan.noExpiry": "Sans expiration",
+   "yourPlan.until": "Jusqu’au {date}",
+   "yourPlan.renewsOn": "Renouvellement le",
++  "yourPlan.giftWaits": "Le cadeau attend ici le moment où votre formule prendra fin.",
+   "plus.pro.everything.name": "Tout Purify Plus",
+   "plus.pro.everything.body": "Tout, sans limite",
+   "plus.pro.studioAudio.name": "Audio studio",
+diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
+index e25677035..e6fdc5bdc 100644
+--- a/lib/i18n/messages/hu.json
++++ b/lib/i18n/messages/hu.json
+@@ -4311,6 +4311,7 @@
+   "yourPlan.noExpiry": "Nem jár le",
+   "yourPlan.until": "{date} napjáig",
+   "yourPlan.renewsOn": "Megújulás napja",
++  "yourPlan.giftWaits": "Az ajándék itt vár rád, amíg az előfizetésed le nem jár.",
+   "plus.pro.everything.name": "Minden, ami a Purify Plusban van",
+   "plus.pro.everything.body": "Az egész, korlátok nélkül",
+   "plus.pro.studioAudio.name": "Stúdióhang",
+diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
+index 6280f53b7..f0b021039 100644
+--- a/lib/i18n/messages/id.json
++++ b/lib/i18n/messages/id.json
+@@ -4308,6 +4308,7 @@
+   "yourPlan.noExpiry": "Tidak kedaluwarsa",
+   "yourPlan.until": "Hingga {date}",
+   "yourPlan.renewsOn": "Diperpanjang pada",
++  "yourPlan.giftWaits": "Hadiah ini menunggu di sini sampai langganan Anda berakhir.",
+   "plus.pro.everything.name": "Semua yang ada di Purify Plus",
+   "plus.pro.everything.body": "Semuanya, tanpa batas",
+   "plus.pro.studioAudio.name": "Audio studio",
+diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
+index 5e61f423e..bc769d127 100644
+--- a/lib/i18n/messages/it.json
++++ b/lib/i18n/messages/it.json
+@@ -4316,6 +4316,7 @@
+   "yourPlan.noExpiry": "Senza scadenza",
+   "yourPlan.until": "Fino al {date}",
+   "yourPlan.renewsOn": "Data di rinnovo",
++  "yourPlan.giftWaits": "Il dono aspetta qui per quando finirà il tuo piano.",
+   "plus.pro.everything.name": "Tutto Purify Plus",
+   "plus.pro.everything.body": "Tutto, senza limiti",
+   "plus.pro.studioAudio.name": "Audio in studio",
+diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
+index 47bb5ab9a..f999008f6 100644
+--- a/lib/i18n/messages/ka.json
++++ b/lib/i18n/messages/ka.json
+@@ -4311,6 +4311,7 @@
+   "yourPlan.noExpiry": "უვადოდ",
+   "yourPlan.until": "{date}-მდე",
+   "yourPlan.renewsOn": "განახლების თარიღი",
++  "yourPlan.giftWaits": "საჩუქარი აქ დაგელოდებათ, სანამ თქვენი გეგმა დასრულდება.",
+   "plus.pro.everything.name": "ყველაფერი Purify Plus-იდან",
+   "plus.pro.everything.body": "ყველაფერი, შეზღუდვების გარეშე",
+   "plus.pro.studioAudio.name": "სტუდიური აუდიო",
+diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
+index 2f06aa9ed..2322acdf7 100644
+--- a/lib/i18n/messages/ne.json
++++ b/lib/i18n/messages/ne.json
+@@ -4311,6 +4311,7 @@
+   "yourPlan.noExpiry": "म्याद नसकिने",
+   "yourPlan.until": "{date} सम्म",
+   "yourPlan.renewsOn": "नवीकरण मिति",
++  "yourPlan.giftWaits": "तपाईंको योजना नसकिएसम्म उपहार यहीँ पर्खिरहन्छ।",
+   "plus.pro.everything.name": "Purify Plus मा भएका सबै",
+   "plus.pro.everything.body": "सबै, बिना सीमा",
+   "plus.pro.studioAudio.name": "स्टुडियो अडियो",
+diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
+index 651d3ac07..451ac4d11 100644
+--- a/lib/i18n/messages/pl.json
++++ b/lib/i18n/messages/pl.json
+@@ -4438,6 +4438,7 @@
+   "yourPlan.noExpiry": "Bezterminowo",
+   "yourPlan.until": "Do {date}",
+   "yourPlan.renewsOn": "Odnawia się",
++  "yourPlan.giftWaits": "Prezent poczeka tutaj, aż twój plan się skończy.",
+   "plus.pro.everything.name": "Wszystko z Purify Plus",
+   "plus.pro.everything.body": "Wszystko, bez ograniczeń",
+   "plus.pro.studioAudio.name": "Audio studyjne",
+diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
+index 7a7607e9c..c49f2b97c 100644
+--- a/lib/i18n/messages/pt.json
++++ b/lib/i18n/messages/pt.json
+@@ -4316,6 +4316,7 @@
+   "yourPlan.noExpiry": "Sem vencimento",
+   "yourPlan.until": "Até {date}",
+   "yourPlan.renewsOn": "Renova em",
++  "yourPlan.giftWaits": "O presente espera aqui para quando seu plano terminar.",
+   "plus.pro.everything.name": "Tudo do Purify Plus",
+   "plus.pro.everything.body": "Tudo, sem limites",
+   "plus.pro.studioAudio.name": "Áudio de estúdio",
+diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
+index d70feda83..96e6ddfd5 100644
+--- a/lib/i18n/messages/ro.json
++++ b/lib/i18n/messages/ro.json
+@@ -4385,6 +4385,7 @@
+   "yourPlan.noExpiry": "Fără expirare",
+   "yourPlan.until": "Până la {date}",
+   "yourPlan.renewsOn": "Se reînnoiește pe",
++  "yourPlan.giftWaits": "Darul te așteaptă aici pentru când se încheie planul tău.",
+   "plus.pro.everything.name": "Tot ce are Purify Plus",
+   "plus.pro.everything.body": "Totul, fără limite",
+   "plus.pro.studioAudio.name": "Audio de studio",
+diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
+index 785d331ac..c62c9bcad 100644
+--- a/lib/i18n/messages/ru.json
++++ b/lib/i18n/messages/ru.json
+@@ -4436,6 +4436,7 @@
+   "yourPlan.noExpiry": "Бессрочно",
+   "yourPlan.until": "До {date}",
+   "yourPlan.renewsOn": "Дата продления",
++  "yourPlan.giftWaits": "Подарок подождёт здесь, пока ваш план не закончится.",
+   "plus.pro.everything.name": "Всё, что есть в Purify Plus",
+   "plus.pro.everything.body": "Всё, без ограничений",
+   "plus.pro.studioAudio.name": "Студийное аудио",
+diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
+index 8cf347e57..7dbe1cce9 100644
+--- a/lib/i18n/messages/sr.json
++++ b/lib/i18n/messages/sr.json
+@@ -4377,6 +4377,7 @@
+   "yourPlan.noExpiry": "Без истека",
+   "yourPlan.until": "До {date}",
+   "yourPlan.renewsOn": "Датум обнове",
++  "yourPlan.giftWaits": "Поклон вас чека овде док се ваш план не заврши.",
+   "plus.pro.everything.name": "Све из Purify Plus-а",
+   "plus.pro.everything.body": "Све, без ограничења",
+   "plus.pro.studioAudio.name": "Студијски звук",
+diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
+index 4640fe0e4..612b7dbee 100644
+--- a/lib/i18n/messages/tr.json
++++ b/lib/i18n/messages/tr.json
+@@ -4311,6 +4311,7 @@
+   "yourPlan.noExpiry": "Süresiz",
+   "yourPlan.until": "{date} tarihine kadar",
+   "yourPlan.renewsOn": "Yenilenme tarihi",
++  "yourPlan.giftWaits": "Armağan, planınızın bitmesini burada bekliyor.",
+   "plus.pro.everything.name": "Purify Plus'taki her şey",
+   "plus.pro.everything.body": "Hepsi, sınırsız",
+   "plus.pro.studioAudio.name": "Stüdyo seslendirme",
+diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
+index 32094d115..5d5c9c042 100644
+--- a/lib/i18n/messages/uk.json
++++ b/lib/i18n/messages/uk.json
+@@ -4435,6 +4435,7 @@
+   "yourPlan.noExpiry": "Безстроково",
+   "yourPlan.until": "До {date}",
+   "yourPlan.renewsOn": "Дата подовження",
++  "yourPlan.giftWaits": "Подарунок почекає тут, доки ваш план не закінчиться.",
+   "plus.pro.everything.name": "Усе, що є в Purify Plus",
+   "plus.pro.everything.body": "Усе, без обмежень",
+   "plus.pro.studioAudio.name": "Студійне аудіо",
+diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
+index 8b3130088..f549430d6 100644
+--- a/lib/i18n/messages/ur.json
++++ b/lib/i18n/messages/ur.json
+@@ -4311,6 +4311,7 @@
+   "yourPlan.noExpiry": "کوئی میعاد نہیں",
+   "yourPlan.until": "{date} تک",
+   "yourPlan.renewsOn": "تجدید کی تاریخ",
++  "yourPlan.giftWaits": "تحفہ آپ کا پلان ختم ہونے تک یہاں منتظر ہے۔",
+   "plus.pro.everything.name": "Purify Plus کی ہر چیز",
+   "plus.pro.everything.body": "سب کچھ، بغیر کسی حد کے",
+   "plus.pro.studioAudio.name": "اسٹوڈیو آڈیو",
+diff --git a/lib/premium/__tests__/givenPlan.test.ts b/lib/premium/__tests__/givenPlan.test.ts
+index 9eadce8d7..90fa72f7d 100644
+--- a/lib/premium/__tests__/givenPlan.test.ts
++++ b/lib/premium/__tests__/givenPlan.test.ts
+@@ -8,10 +8,11 @@ import { describe, expect, it } from "vitest";
+ import { MessagesProvider } from "@/components/i18n/MessagesProvider";
+ import { PlanView } from "@/components/premium/PlanScreen";
+ import type { ClientPlan } from "@/lib/entitlements/client";
++import type { OpenedGifts } from "@/lib/gifts/opened";
+ 
+ const plan = (source: string, plusUntil = "2027-03-25T16:00:00.000Z"): ClientPlan => ({ tier: "plus", plusUntil, proUntil: null, source, supporter: false });
+-const words = (p: ClientPlan) =>
+-  renderToStaticMarkup(createElement(MessagesProvider, { locale: "en" } as Parameters<typeof MessagesProvider>[0], createElement(PlanView, { plan: p })))
++const words = (p: ClientPlan, gifts?: OpenedGifts, locale = "en") =>
++  renderToStaticMarkup(createElement(MessagesProvider, { locale } as Parameters<typeof MessagesProvider>[0], createElement(PlanView, { plan: p, gifts })))
+     .replace(/<[^>]+>/g, "|")
+     .replace(/\|+/g, "|");
+ 
+@@ -35,4 +36,22 @@ describe("Your plan", () => {
+     expect(comp).toContain("|Complimentary|No expiry|");
+     expect(comp).not.toMatch(/Renews|Manage subscription|Access via/);
+   });
++
++  it("says that an opened gift waits for the end of their plan, and how much of it there is (audit F-53)", () => {
++    const paid = words(plan("google"), { waiting: [{ tier: "pro", days: 30 }, { tier: "plus", days: 77 }], proIsGiven: false });
++    // Their own day stands, each gift is said once, and once that they wait.
++    expect(paid).toContain("|Renews on|March 25, 2027|");
++    expect(paid).toContain("|1 month of Purify Pro|77 days of Purify Plus|The gift waits here for when your plan ends.|");
++    expect(words(plan("google"))).not.toContain("The gift waits");
++  });
++
++  it("says of a given Pro beside a Plus they pay for until when it is theirs, and never that it renews then", () => {
++    const pro: ClientPlan = { ...plan("google"), tier: "pro", proUntil: "2027-05-01T16:00:00.000Z" };
++    const given = words(pro, { waiting: [], proIsGiven: true });
++    expect(given).toContain("|Gift|Until May 1, 2027|");
++    expect(given).not.toContain("Renews on");
++    // They pay for the Plus beneath it, so the way to manage it stays.
++    expect(given).toContain("|Manage subscription|");
++    expect(words(pro, { waiting: [], proIsGiven: false })).toContain("|Renews on|May 1, 2027|");
++  });
+ });

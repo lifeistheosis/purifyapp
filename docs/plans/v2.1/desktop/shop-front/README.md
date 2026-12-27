@@ -1,15 +1,16 @@
 # The shop's front page, built for the website
 
-**DONE, and waits for a fresh checker** (2026-12-27). It is one patch, on no branch and nowhere live. The chat that built it does not approve it.
+**Round 1's checker said yes to it as it is** (2026-12-27, `../round-1.md`). **Live since December 27, 04:36 UTC**, at his yes: https://purifyapp.net/shop. **`after-check.patch` is for round 2** and waits for a fresh checker: "After the check", below. The chat that built them approves neither.
 
 His yes and the plan, with the reason for each choice: `docs/plans/shop/front-page.md` (note 4). The round it goes up in: `../README.md`.
 
 | Here | What it is |
 |---|---|
 | `shop-front.patch` | All of it: `git apply --3way docs/plans/v2.1/desktop/shop-front/shop-front.patch`. No new address, no database, no new word |
+| `after-check.patch` | The mends of round 1's List 1, 4 and 5, and the blurred photograph out. It goes on after round 1's five patches |
 | `img/` | Before (the live website) and after (this build), a phone, a computer, a tablet, Arabic and the whole list |
 | `kept/` | The parts that leave, as they stood, for the Vault |
-| `stand-in.mjs`, `web.mjs`, `walk.mjs` | A made-up shop to build against, and the checks below |
+| `stand-in.mjs`, `web.mjs`, `walk.mjs`, `piece.mjs` | A made-up shop to build against, and the checks below |
 
 ## What a reader sees
 
@@ -44,6 +45,7 @@ All on 2026-12-27, with this patch. The Vault's own entry is made when it goes l
 | Stars and sold counts, on the front page alone | They crowd a phone. Every other list and the piece's page keep them | `kept/ProductCard` |
 | The old card: the heart in a circle, the cart beside the price | It cut off "Last one" on a phone, and the circle lay on the icon's frame | `kept/ProductCard` |
 | The line "Curated Orthodox icons, faithful to the tradition and inspected by hand." | A buyer asks about the shipping first; EIKON's page says much the same | the words stay in every language |
+| The blurred photograph behind a piece's facts (`after-check.patch`) | The same word: on the flat plate it was a pool of light or shade behind the words | `kept/EikonStory` |
 | The light and the shadow behind a piece, in the shop, the admin and on the ambassador's card | "i dont like that glow/highlight design" | this folder's patch, read backwards |
 
 ## Checked
@@ -78,6 +80,38 @@ On the final code, December 27: types 0 errors, lint 0 errors, the whole unit su
 
 **The risk** is low: no price, stock, order, payment, address or API route is touched. What to watch is the plan's: whether fewer pieces are opened without the stars on the front page.
 
+## After the check: `after-check.patch`
+
+Two mends for round 2 from the checker's List 1, and a third at the Overseer's word (2026-12-27). Eight files; no price, stock, order, address, API route or new word is touched.
+
+**1. The front counts the whole shop.** It counted its kinds in the home's short lists (8, 8 and 12 pieces), so past about twelve some stood nowhere on it. The catalogue now comes after those lists (`components/shop/ShopHomeClient.tsx`). Nothing new is asked for: the page read the catalogue already. The set, the feast's tray and Christmas's line choose from the whole shop now too.
+
+| Made-up shop | On the front before | Now |
+|---|---|---|
+| 13 pieces, a kind of five and a kind of one | 12, no "See all" | all 13 |
+| 17 pieces | 12, no "See all" | all 17 |
+| 40 pieces in seven kinds | 12, no "See all" | 27, and "See all" on the four kinds that have more |
+| 17 pieces, a kind of five all sold out | 9 of the 12 for sale | all 12, and the sold out kind does not stand there |
+
+`lib/shop/__tests__/frontWhole.test.ts` draws the real page for the four shops. Without the mend 8 of its 9 fail. By eye: `img/after-check-larger.jpg`.
+
+**2. A piece's own page stands on the lists' plate** (`components/shop/eikon/EikonStory.tsx`, `img/after-check-piece.jpg`). The near-black ground is gone from the whole story, not from its head alone, so there is no seam and the close pictures are on it too. It is the reader's own palette's plate, so **on Light the story is light now, where it was black**, and a piece looks the same in the list and on its page. On a computer it has the plate's round corners. The small labels ("Materials", "EIKON") are stronger, since on the plate they fell under the measure of contrast.
+
+**3. The blurred photograph behind the facts is out** (the Overseer's word, 2026-12-27; `img/after-check-facts.jpg`). It was the piece's own photograph, large and blurred, and on the plate it made a pool of light or shade behind the words. The facts stand on the plain plate. **Its frame was a whole screen tall for the photograph's sake, and closes to its words now**: without that, a screen stood empty round two of them. The style it alone used is gone from `app/globals.css`, and two comments that named it name its neighbour. No picture file goes: it was the listing's own. As it stood: `kept/EikonStory.tsx.txt`, for the Vault.
+
+**The silver ring on Light is weaker than I hold to be clearly seen.** Its shape is read, but half of it stands less than 1.2 to 1 from the sand plate, and only a tenth of it more than 1.5. On the six dark palettes it stands about 8 to 1. It is the same in the lists, live today, and the ring is sold out now. The other silver piece, the pendant, is seen well on both. The plate stays, by the Overseer's word; a photograph with more shade in it would mend the ring.
+
+**Checked**, on the built website against the made-up shop:
+
+- Types 0 errors, lint 0 errors, the whole unit suite: 18,871 passed, 10 skipped, none failed.
+- The darkest piece (the black rope with a tassel) and the lightest (the silver ring), on a phone and a computer, on the seven palettes: the ground is the lists' plate to the letter, 28 of 28, and both are seen on every one (`piece.mjs`). `checkMock` with pixels on **every** piece, a phone, a phone in Arabic and a computer: 33 of 33.
+- The larger shops, before the third mend, which touches no part of them: `checkMock` 32 of 32; every control tapped with 17 pieces and with the shop as it is; with 40, nothing moves as it opens (13 of 13) and no word is cut in 21 languages (63 of 63).
+- `--ruler` on the shop as it is: 18 of 18. **On the larger shops it says FAIL, and I hold that to be the ruler's own:** it measures straight up from a plate, so where a short line stands at the left, a plate at the right is measured from the longer line above it (the feast's tray and a wide first card). By eye the spaces are the page's own.
+- The apps' own files (an Android export, built): a piece's picture travels in from its card and back into it, 13 of 13, and the page stands where it stood.
+- It goes on clean after round 1's five, on `main` as it is live (`46d83cb2c`), and after all of round 2 as `../round-2.json` stood at the push (`scripts/overseer/round.mjs`).
+
+**Not checked:** a real phone, Safari and Firefox; the iOS export; the fifteen looks of Plus on a piece's page; round 2's whole tree built with it; a shop past sixty pieces, where one read of the catalogue ends.
+
 ## To run it again
 
 ```
@@ -92,5 +126,7 @@ npm run build && npx next start -p 3100
 node docs/plans/v2.1/desktop/shop-front/web.mjs 3100 --ruler       and --check --lists --words --still --cut --tap --shots
 curl -X POST http://127.0.0.1:3199/states/low                      then remove .next/cache/fetch-cache and start the server again
 ```
+
+`states/n13`, `n17`, `n40` and `gone` are the larger shops, and `node docs/plans/v2.1/desktop/shop-front/piece.mjs 3100 <folder>` the piece's page. The made-up shop must be up while the website builds.
 
 Run `--reader --tap` on its own: its two screens share one made-up list, and beside another run they change it under each other.

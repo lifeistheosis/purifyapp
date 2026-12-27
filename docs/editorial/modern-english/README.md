@@ -54,18 +54,18 @@ general." The plan: `docs/plans/v2.1/modern-english-prayers.md`.
   Communion now read as Hapgood printed them (the scan's pages 572 to 574 read by eye; "the woman of Cana" is her own
   printing and stays), and the Hours' Psalms and the Bible's Psalms they came from read as Brenton printed them
   (16:3, 54:9, 83:2, 84:1 to 3, 85:4, 6 and 8, 100:3 and 5, with their word tags). The modern text did not change.
-- Since 2026-12-25, drafted for his yes: the prayers after Communion and the prayers for the departed
+- Drafted 2026-12-25, his yes 2026-12-27 ("Yes to both prayers"): the prayers after Communion and the prayers for the departed
   (`docs/plans/v2.1/two-prayers.md`), 18 prayers more in 2 files, read the same day by a second reader. In them "terrible" (the Mysteries, the second
   Coming) is "dread", Hapgood's own word for both elsewhere; "your terrible and holy angels", in the third prayer before
   Communion, stands as he approved it. The first of those prayers lost a slip: "you who love mankind has said" is "have
-  said". If he says no, the two files come out of
+  said". Had he said no, the two files would have come out of
   `changes.json`, `lib/prayers/modern.ts` and `data/prayers/modern/rules/`, and 2.1's note no longer says "In every
   prayer".
 - Since 2026-12-26, so that "In every prayer" is true wherever a prayer stands: the words over a reader's own departed
   and living (`lib/prayers/commemoration.ts`), inside the morning and evening prayers and on a prayer campaign's page.
   "O God of spirits" there is page 91's printing under the very changes it has in the prayers for the departed; our own
-  English line over the living says "Your servants" for "Thy servants". Both are part of the same ask, so with a no they
-  come out too (`DEPARTED_PRAYER_MODERN`, `LIVING_MODERN`). With them, two places that showed approved words in the old
+  English line over the living says "Your servants" for "Thy servants". Both were part of the same ask, and have his yes
+  with it (`DEPARTED_PRAYER_MODERN`, `LIVING_MODERN`). With them, two places that showed approved words in the old
   form only: the psalm on a campaign's page, and the sheet that opens a prayer of Your rule. A psalm read from the Bible
   keeps the Bible's words, on that page as in the prayers. `lib/prayers/__tests__/modernPlaces.test.ts` makes the lines
   again from the page and the changes, and asks every screen that shows a prayer's words to read the reader's choice.

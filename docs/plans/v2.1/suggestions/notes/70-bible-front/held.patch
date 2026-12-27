@@ -1,0 +1,2702 @@
+diff --git a/app/(app)/bible/loading.tsx b/app/(app)/bible/loading.tsx
+index cf40b527..43a8e8c1 100644
+--- a/app/(app)/bible/loading.tsx
++++ b/app/(app)/bible/loading.tsx
+@@ -1,43 +1,66 @@
++import { MobileHeader } from "@/components/mobile/MobileHeader";
+ import { AfterAMoment } from "@/components/ui/AfterAMoment";
+ import { OwnOutline } from "@/components/ui/OwnOutline";
+ import { Skeleton } from "@/components/ui/Skeleton";
+ 
+-function BibleOutline() {
++import "@/components/page/frame.css";
++import "@/components/bible/front/front.css";
++
++/** A column of books: a group's name, and as many rows as the first screen shows, each where a book's name will stand. */
++function Column() {
+   return (
+-    <div className="bg-night">
+-      {/* Centered hero, mirroring the Bible index. */}
+-      <section className="px-5 md:px-8 pt-14 md:pt-20 pb-8 md:pb-12">
+-        <div className="mx-auto max-w-[860px] w-full cascade flex flex-col items-center">
+-          <Skeleton weight="strong" className="h-3 w-20" />
+-          <Skeleton weight="strong" className="mt-4 h-10 md:h-12 w-72" />
+-          <Skeleton weight="faint" className="mt-5 h-4 w-[80%] max-w-[520px]" />
+-          <Skeleton
+-            weight="mid"
+-            rounded="rounded-pill"
+-            className="mt-8 h-12 w-full max-w-[640px]"
+-          />
++    <div className="bf-group">
++      <Skeleton weight="faint" className="mb-2 h-3 w-20" />
++      {Array.from({ length: 9 }).map((_, i) => (
++        <div key={i} className="flex h-[44px] items-center">
++          <Skeleton weight="mid" className="h-4 w-3/4" />
+         </div>
+-      </section>
++      ))}
++    </div>
++  );
++}
+ 
+-      {/* Book lists (two testament columns). */}
+-      <section className="px-5 md:px-8 py-12 md:py-16">
+-        <div className="mx-auto max-w-[1100px] w-full grid md:grid-cols-2 gap-10">
+-          {Array.from({ length: 2 }).map((_, col) => (
+-            <div key={col} className="space-y-4">
+-              <Skeleton weight="strong" className="h-3 w-28" />
+-              {/* Not cascaded: 12 identical chips in a grid have no reading
+-                  order to reinforce, and the 12th would sit at opacity 0 for
+-                  770ms, which makes the loading state feel slower than the
+-                  load it is covering. */}
+-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+-                {Array.from({ length: 12 }).map((_, i) => (
+-                  <Skeleton key={i} weight="faint" className="h-10" />
+-                ))}
++/**
++ * The page's own shape, on the page's own grid (components/bible/front/front.css): the picture's place, the name and the day's
++ * readings; then the books, two columns on a phone and three from a tablet up. The bar is the page's own, so in the apps it does
++ * not change when the page arrives. It is a screen tall at least, so that the site's foot never shows under it and then drops away.
++ */
++function BibleOutline() {
++  return (
++    <div className="pf bf min-h-[100svh] bg-night">
++      <MobileHeader titleKey="nav.bible" info="bible" quietPlus />
++      <div className="pf-in">
++        <div className="pf-row">
++          <div className="pf-stay bf-head">
++            <div className="bf-pic" />
++            <Skeleton weight="strong" className="mt-2 h-8 w-60 max-w-full lg:h-10 lg:w-80" />
++            <Skeleton weight="faint" className="mt-4 hidden h-10 lg:block" />
++            <div className="mt-6 grid grid-cols-2 gap-[14px]">
++              <Skeleton weight="faint" className="h-11" />
++              <Skeleton weight="faint" className="h-11" />
++            </div>
++            <Skeleton weight="mid" rounded="rounded-pill" className="mt-5 h-[50px] w-32" />
++          </div>
++          <div className="pf-rest">
++            <Skeleton weight="faint" rounded="rounded-pill" className="hidden h-[48px] lg:block" />
++            <div className="bf-books">
++              <div className="bf-old">
++                <Skeleton weight="strong" className="h-5 w-32 max-w-full" />
++                <div className="bf-halves">
++                  <Column />
++                  <div className="hidden sm:block">
++                    <Column />
++                  </div>
++                </div>
++              </div>
++              <div className="bf-new">
++                <Skeleton weight="strong" className="h-5 w-32 max-w-full" />
++                <Column />
+               </div>
+             </div>
+-          ))}
++          </div>
+         </div>
+-      </section>
++      </div>
+     </div>
+   );
+ }
+diff --git a/app/(app)/bible/page.tsx b/app/(app)/bible/page.tsx
+index 94f7ca29..d548e017 100644
+--- a/app/(app)/bible/page.tsx
++++ b/app/(app)/bible/page.tsx
+@@ -1,17 +1,6 @@
+-import { CategorizedBookList } from "@/components/bible/CategorizedBookList";
+-import { BibleSearch } from "@/components/bible/BibleSearch";
+ import { BibleQueryJump } from "@/components/bible/BibleQueryJump";
+-import { StartHereStrip } from "@/components/bible/StartHereStrip";
+-import { BibleContinueDesktop } from "@/components/bible/BibleContinueDesktop";
+-import { OrnamentHeadpiece } from "@/components/calendar/OrnamentHeadpiece";
+-import {
+-  getOldTestamentCategories,
+-  getNewTestamentCategories,
+-} from "@/lib/bible/books";
+-import { BibleMobile } from "@/components/mobile/BibleMobile";
+-import { BibleStudyLinks } from "@/components/bible/BibleStudyLinks";
+-import { T } from "@/components/i18n/T";
+-import { NotInApps } from "@/components/platform/NotInApps";
++import { BibleFront } from "@/components/bible/front/BibleFront";
++import { MobileHeader } from "@/components/mobile/MobileHeader";
+ 
+ export const metadata = {
+   title: "The Orthodox Bible",
+@@ -19,99 +8,16 @@ export const metadata = {
+     "Read the Orthodox canon. Brenton's Septuagint and the King James Version with cross-references.",
+ };
+ 
++/** The Bible's front page (components/bible/front/BibleFront.tsx): one page for a phone, a computer and the apps. */
+ export default function BiblePage() {
+   return (
+     <>
+       {/* An old "/bible?q=John 15:26" link goes on to the verse. */}
+       <BibleQueryJump />
+-      {/* Mobile shell, md:hidden inside, so this collapses to nothing on desktop. */}
+-      <BibleMobile />
+-
+-      {/* Desktop, hidden on mobile and in the native shell at any width. */}
+-      <NotInApps>
+-        <div className="hidden md:block native-md-hidden">
+-          {/* Masthead: the same editorial register as Discover and Theology. */}
+-          <section className="bg-night px-5 pt-14 md:px-8 md:pt-20 pb-10 md:pb-12">
+-            <div className="mx-auto w-full max-w-[860px] text-center">
+-              <OrnamentHeadpiece className="mx-auto mb-5 max-w-[400px]" />
+-              <p className="mb-3 font-sans text-caption font-semibold text-gold/85">
+-                <T k="bible.eyebrow" />
+-              </p>
+-              <h1 className="font-heading text-heading md:text-display text-paper leading-[1.05] tracking-[-0.025em]">
+-                <T k="bible.h1" />
+-              </h1>
+-              <p className="mx-auto mt-4 max-w-[540px] font-serif italic text-ui md:text-body text-paper/70 leading-[1.65]">
+-                <T k="bible.lead" />
+-              </p>
+-              <div className="mx-auto mt-8 max-w-[640px]">
+-                <BibleSearch />
+-              </div>
+-              <p className="mt-3 font-sans italic text-caption text-paper/55">
+-                <T k="bible.tryExamples" />
+-              </p>
+-              <div className="mt-8">
+-                <BibleContinueDesktop />
+-              </div>
+-              <BibleStudyLinks className="mt-6" />
+-            </div>
+-          </section>
+-
+-          <StartHereStrip />
+-
+-          {/* The canon: both testaments side by side on wide screens, one
+-              quiet card language throughout. */}
+-          <section
+-            id="ot"
+-            className="scroll-mt-20 border-t border-white/5 bg-night px-5 py-16 md:px-8 md:py-20"
+-          >
+-            <div className="mx-auto grid w-full max-w-[1240px] gap-14 xl:grid-cols-2 xl:gap-16">
+-              <CategorizedBookList
+-                label={<T k="bible.theOldTestament" />}
+-                categories={getOldTestamentCategories()}
+-              />
+-              <div id="nt" className="scroll-mt-20">
+-                <CategorizedBookList
+-                  label={<T k="bible.theNewTestament" />}
+-                  categories={getNewTestamentCategories()}
+-                />
+-              </div>
+-            </div>
+-          </section>
+-
+-          {/* Sources: the provenance card, in the same register as the
+-              History feature's visible citations. */}
+-          <section
+-            id="sources"
+-            className="scroll-mt-20 border-t border-white/8 bg-night px-5 pb-20 md:px-8"
+-          >
+-            <div className="mx-auto w-full max-w-[860px]">
+-              <div className="rounded-lg border border-paper/10 bg-paper/[0.02] px-6 py-6">
+-                <p className="mb-4 font-sans text-caption font-semibold text-gold/80">
+-                  <T k="bible.sourcesNotes" />
+-                </p>
+-                <ul className="space-y-2 font-sans text-detail text-paper/60 leading-[1.65]">
+-                  <li>
+-                    <T k="bible.sourceOt" />
+-                  </li>
+-                  <li>
+-                    <T k="bible.sourceNt" />
+-                  </li>
+-                  <li>
+-                    <T k="bible.sourceCommentary" />
+-                  </li>
+-                  <li>
+-                    <T k="bible.sourcePsalmNumbering" />
+-                  </li>
+-                  <li>
+-                    <T k="bible.sourceTrademark" />{" "}
+-                    <em>Orthodox Study Bible</em> <T k="bible.sourceTrademarkTail" />
+-                  </li>
+-                </ul>
+-              </div>
+-            </div>
+-          </section>
+-        </div>
+-      </NotInApps>
++      <div className="pf bf bg-night" data-sans-headings="">
++        <MobileHeader titleKey="nav.bible" info="bible" quietPlus />
++        <BibleFront />
++      </div>
+     </>
+   );
+ }
+diff --git a/components/bible/BibleContinueDesktop.tsx b/components/bible/BibleContinueDesktop.tsx
+deleted file mode 100644
+index 9394fb59..00000000
+--- a/components/bible/BibleContinueDesktop.tsx
++++ /dev/null
+@@ -1,54 +0,0 @@
+-"use client";
+-
+-// Desktop "Continue reading" card for the Bible index: reads the same
+-// purify:bible:last pointer the mobile shell uses (written by
+-// ReadingProgressBar as the reader scrolls) and resumes at the exact verse.
+-// Renders nothing until mounted so SSR and client agree, and renders a
+-// quiet invitation when no pointer exists yet.
+-
+-import Link from "next/link";
+-import { useEffect, useState } from "react";
+-
+-import { readLastRead, type LastRead } from "@/lib/bible/lastRead";
+-import { useTranslate } from "@/components/i18n/MessagesProvider";
+-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+-
+-export function BibleContinueDesktop() {
+-  const { t } = useTranslate();
+-  const [last, setLast] = useState<LastRead | null>(null);
+-  const [mounted, setMounted] = useState(false);
+-
+-  /* eslint-disable react-hooks/set-state-in-effect -- one-time hydration
+-     gate (Sheet.tsx precedent): the pointer lives in localStorage. */
+-  useEffect(() => {
+-    setLast(readLastRead());
+-    setMounted(true);
+-  }, []);
+-  /* eslint-enable react-hooks/set-state-in-effect */
+-
+-  if (!mounted || !last) return null;
+-
+-  const cap = last.bookName.charAt(0).toUpperCase() + last.bookName.slice(1);
+-  const resumeVerse = last.verse > 1 ? last.verse : 0;
+-  const href = resumeVerse
+-    ? `/bible/${last.book}/${last.chapter}#v${resumeVerse}`
+-    : `/bible/${last.book}/${last.chapter}`;
+-
+-  return (
+-    <Link
+-      href={href}
+-      className="group mx-auto flex w-full max-w-[640px] items-center justify-between gap-4 rounded-lg border border-gold/30 bg-gold/[0.05] px-5 py-4 transition-colors hover:border-gold/55"
+-    >
+-      <span className="min-w-0">
+-        <span className="block font-sans text-caption font-semibold text-gold/85">
+-          {t("bible.continueReading")}
+-        </span>
+-        <span className="mt-1 block truncate font-heading text-title-sm font-bold text-paper transition-colors group-hover:text-gold">
+-          {cap} {last.chapter}
+-          {resumeVerse ? `, ${t("bible.verseWord")} ${resumeVerse}` : ""}
+-        </span>
+-      </span>
+-      <ChevronRight size={18} aria-hidden className="shrink-0 text-gold/70 transition-colors group-hover:text-gold rtl:-scale-x-100" />
+-    </Link>
+-  );
+-}
+diff --git a/components/bible/BibleStudyLinks.tsx b/components/bible/BibleStudyLinks.tsx
+deleted file mode 100644
+index 6bf1cc11..00000000
+--- a/components/bible/BibleStudyLinks.tsx
++++ /dev/null
+@@ -1,28 +0,0 @@
+-"use client";
+-
+-import Link from "next/link";
+-
+-import { useTranslate } from "@/components/i18n/MessagesProvider";
+-import { cn } from "@/lib/cn";
+-
+-/**
+- * The two Purify Plus study tools that live beside the Bible rather than in a
+- * chapter: the reading plans (/plans) and the journal of the reader's notes
+- * (/journal). Two quiet pills on the Bible index, on the desktop page and in
+- * the phone shell alike; each page says Plus itself when it is locked.
+- */
+-export function BibleStudyLinks({ className }: { className?: string }) {
+-  const { t } = useTranslate();
+-  const pill =
+-    "inline-flex min-h-11 items-center rounded-pill border border-premium/35 bg-premium/[0.06] px-5 font-sans text-detail font-semibold text-premium-ink transition-colors hover:border-premium/60 hover:text-premium-bright";
+-  return (
+-    <nav aria-label={t("plans.studyTools")} className={cn("flex flex-wrap justify-center gap-2.5", className)}>
+-      <Link href="/plans" className={pill}>
+-        {t("plans.title")}
+-      </Link>
+-      <Link href="/journal" className={pill}>
+-        {t("journal.title")}
+-      </Link>
+-    </nav>
+-  );
+-}
+diff --git a/components/bible/CategorizedBookList.tsx b/components/bible/CategorizedBookList.tsx
+deleted file mode 100644
+index b044b57a..00000000
+--- a/components/bible/CategorizedBookList.tsx
++++ /dev/null
+@@ -1,88 +0,0 @@
+-"use client";
+-
+-import Link from "next/link";
+-import { NAMED_PASSAGES, type BookCategory } from "@/lib/bible/books";
+-import { useTranslate } from "@/components/i18n/MessagesProvider";
+-import { hasCommentary } from "@/lib/bible/commentary-index";
+-
+-import { SavedBookMark } from "./SavedBookMark";
+-
+-/**
+- * One testament's books, grouped by category, in the house library
+- * language: book names in Lora Bold, the front page's heading face (the
+- * owner asked for the book selector to match it, 2026-09-26), on quiet
+- * night-soft cards, one neutral
+- * treatment with a gold hover, category headers on a thin gold hairline.
+- * The gold dot still marks books with patristic commentary; it never
+- * carries meaning alone (the "Fathers" word appears beside the count).
+- *
+- * A book that holds passages the Church knows by their own names says so
+- * on its card: Daniel lists Susanna, Bel and the Dragon and the Song of the
+- * Three. A reader looking for Susanna in a list of book names found only
+- * "Daniel" and concluded it was missing (Discord, 2026-09-23). The Prayer of
+- * Azariah is left off the card, not the search: it opens the same passage
+- * as the Song, and the card has room for three names.
+- */
+-const ON_CARD = NAMED_PASSAGES.filter((p) => p.id !== "azariah");
+-export function CategorizedBookList({
+-  label,
+-  categories,
+-}: {
+-  label: React.ReactNode;
+-  categories: BookCategory[];
+-}) {
+-  const { t, tn } = useTranslate();
+-  return (
+-    <section>
+-      <h2 className="border-b border-gold/20 pb-3 font-heading text-title text-paper">
+-        {label}
+-      </h2>
+-      <div className="mt-7 space-y-9">
+-        {categories.map((cat) => (
+-          <div key={cat.label}>
+-            <p className="mb-3 font-sans text-caption font-semibold text-gold/75">
+-              {t(`bible.category.${cat.label.toLowerCase().replace(/ /g, "-")}`)}
+-            </p>
+-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+-              {cat.books.map((b) => (
+-                <Link
+-                  key={b.slug}
+-                  href={`/bible/${b.slug}/1`}
+-                  className="group block rounded-md border border-paper/10 bg-night-soft/40 px-3.5 py-3 transition-colors duration-150 hover:border-gold/45 hover:bg-gold/[0.05]"
+-                >
+-                  <span className="flex items-center gap-1.5">
+-                    <span className="block truncate font-heading text-ui font-bold text-paper leading-tight transition-colors group-hover:text-gold">
+-                      {t(`bible.books.${b.slug}`)}
+-                    </span>
+-                    {hasCommentary(b.slug) && (
+-                      <span
+-                        aria-label={t("bible.commentaryAvailable")}
+-                        title={t("bible.commentaryAvailable")}
+-                        className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-gold"
+-                      />
+-                    )}
+-                    {/* Saved to listen offline (1.9). */}
+-                    <SavedBookMark book={b.slug} className="ms-auto" />
+-                  </span>
+-                  <span className="mt-1 block font-sans text-eyebrow text-paper/55 transition-colors group-hover:text-paper/70">
+-                    {tn("bible.chapterCount", b.chapters)}
+-                    {hasCommentary(b.slug) && (
+-                      <span className="text-gold/80"> · {t("bible.fathersTag")}</span>
+-                    )}
+-                  </span>
+-                  {ON_CARD.some((p) => p.book === b.slug) && (
+-                    <span className="mt-1.5 block font-serif text-caption italic leading-snug text-paper/60 transition-colors group-hover:text-paper/80">
+-                      {ON_CARD.filter((p) => p.book === b.slug)
+-                        .map((p) => t(`bible.passages.${p.id}`))
+-                        .join(" · ")}
+-                    </span>
+-                  )}
+-                </Link>
+-              ))}
+-            </div>
+-          </div>
+-        ))}
+-      </div>
+-    </section>
+-  );
+-}
+diff --git a/components/bible/StartHereStrip.tsx b/components/bible/StartHereStrip.tsx
+deleted file mode 100644
+index 9e13fcdb..00000000
+--- a/components/bible/StartHereStrip.tsx
++++ /dev/null
+@@ -1,54 +0,0 @@
+-"use client";
+-
+-import Link from "next/link";
+-import { useTranslate } from "@/components/i18n/MessagesProvider";
+-
+-type Pick = {
+-  nameKey: string;
+-  subtitleKey: string;
+-  href: string;
+-};
+-
+-const PICKS: Pick[] = [
+-  { nameKey: "bible.books.john", subtitleKey: "bible.startHere.johnSubtitle", href: "/bible/john/1" },
+-  { nameKey: "bible.books.psalms", subtitleKey: "bible.startHere.psalmsSubtitle", href: "/bible/psalms/1" },
+-  { nameKey: "bible.books.genesis", subtitleKey: "bible.startHere.genesisSubtitle", href: "/bible/genesis/1" },
+-  { nameKey: "bible.books.matthew", subtitleKey: "bible.startHere.matthewSubtitle", href: "/bible/matthew/1" },
+-  { nameKey: "bible.books.romans", subtitleKey: "bible.startHere.romansSubtitle", href: "/bible/romans/1" },
+-  { nameKey: "bible.startHere.firstCorinthians13", subtitleKey: "bible.startHere.firstCorinthians13Subtitle", href: "/bible/1-corinthians/13" },
+-];
+-
+-/**
+- * "Begin where you stand": curated first doors into Scripture, shown above
+- * the canon on the desktop Bible index (the page is md+ only; the mobile
+- * shell has its own entries). House card language: serif names, quiet
+- * night-soft surfaces, one gold hover.
+- */
+-export function StartHereStrip() {
+-  const { t } = useTranslate();
+-  return (
+-    <section className="bg-night px-5 pb-12 pt-2 md:px-8 md:pb-16">
+-      <div className="mx-auto w-full max-w-[1080px]">
+-        <h2 className="font-sans text-caption font-semibold text-gold/80">
+-          {t("bible.beginWhereYouStand")}
+-        </h2>
+-        <div className="mt-4 grid grid-cols-3 gap-3 lg:grid-cols-6">
+-          {PICKS.map((p) => (
+-            <Link
+-              key={p.href}
+-              href={p.href}
+-              className="group rounded-lg border border-paper/10 bg-night-soft/40 px-4 py-3.5 transition-colors hover:border-gold/45 hover:bg-gold/[0.05]"
+-            >
+-              <span className="block font-heading text-lede font-bold text-paper leading-tight transition-colors group-hover:text-gold">
+-                {t(p.nameKey)}
+-              </span>
+-              <span className="mt-1 block font-serif italic text-caption text-paper/60 leading-tight">
+-                {t(p.subtitleKey)}
+-              </span>
+-            </Link>
+-          ))}
+-        </div>
+-      </div>
+-    </section>
+-  );
+-}
+diff --git a/components/bible/front/BibleFront.tsx b/components/bible/front/BibleFront.tsx
+new file mode 100644
+index 00000000..77d2e3e3
+--- /dev/null
++++ b/components/bible/front/BibleFront.tsx
+@@ -0,0 +1,281 @@
++"use client";
++
++import Link from "next/link";
++import { Fragment, useSyncExternalStore } from "react";
++
++import { Reference } from "@/components/bible/Reference";
++import { SavedBookMark } from "@/components/bible/SavedBookMark";
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { SearchDoor } from "@/components/search/SearchField";
++import { ChevronRight } from "@/components/ui/icons/ChevronRight";
++import { ART } from "@/lib/art/art";
++import {
++  NAMED_PASSAGES,
++  getNewTestamentCategories,
++  getOldTestamentCategories,
++  localBookNames,
++  referenceIn,
++  type BookCategory,
++} from "@/lib/bible/books";
++import { FIRST_PLACE, bibleTabHref, placeHref, readLastRead, subscribeLastRead, type LastRead } from "@/lib/bible/lastRead";
++import { readingsOptionsFor, readingsSourceOn } from "@/lib/calendar/orthodox";
++import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
++import { useCourseOrder } from "@/lib/calendar/useChurch";
++import { useChurchDay } from "@/lib/calendar/useChurchDay";
++import { useSavedBooks } from "@/lib/readAloud/offline";
++import { flowItemOf, goToReading, hrefOf, startReadingsFlow, type FlowItem } from "@/lib/readings/flow";
++
++import "@/components/page/frame.css";
++import "./front.css";
++
++/**
++ * The Bible's front page (note 70), one page for every width, in the page frame (components/page/frame.css).
++ *
++ * What to read now stands first: the day's readings with one way to begin, and the reader's own place beside it. Then all
++ * seventy-eight books by their names, the Old Testament and the New side by side, so that both begin on the first screen. There
++ * is no switch between them: he had it taken off this page in 1.8 (note 65). On a computer the first part stays in sight while
++ * the books pass, as Job's icon does on his page.
++ *
++ * Every word is one the app had.
++ */
++export function BibleFront() {
++  const { t } = useTranslate();
++  return (
++    <div className="pf-in">
++      <div className="pf-row">
++        <header className="pf-stay bf-head">
++          <Picture />
++          <h1 className="bf-name">{t("bible.h1")}</h1>
++          <p className="bf-lead">{t("bible.lead")}</p>
++          <Readings />
++        </header>
++        <div className="pf-rest bf-rest">
++          {/* On a computer alone: a phone's bar has the glass. Its line says what can be typed. */}
++          <SearchDoor place="bible" placeholderKey="bible.searchPlaceholder" className="bf-search" />
++          <Books />
++        </div>
++      </div>
++    </div>
++  );
++}
++
++/** His own drawing, whole in width, melting into the page. It says nothing the words do not, so it is hidden from a screen reader. */
++function Picture() {
++  const art = ART.bible;
++  return (
++    <div aria-hidden className="bf-pic">
++      <picture>
++        <source type="image/avif" srcSet={art.avif} />
++        <img src={art.webp} alt="" width={art.width} height={art.height} fetchPriority="high" decoding="async" />
++      </picture>
++    </div>
++  );
++}
++
++const KIND: Record<FlowItem["kind"], string> = {
++  epistle: "bible.kindEpistleLong",
++  gospel: "bible.kindGospelLong",
++  ot: "bible.kindOtLong",
++};
++
++/**
++ * A reading's places, each with its book in the reader's language. Most have one. The Gospel of Holy Thursday has five, out of
++ * three Gospels, and each keeps its line.
++ */
++function placesIn(item: FlowItem, books: Readonly<Record<string, string>>): string[] {
++  return item.label.split("; ").map((part) => item.places.map((p) => referenceIn(part, p.book, books)).find((named) => named !== part) ?? part);
++}
++
++/**
++ * The day's readings, in the order the Church reads them. Begin opens the first and leads on through the others, and a tap on one
++ * begins there (lib/readings/flow.ts). On the website's first load the day is known a moment after the page, so their room is kept.
++ */
++function Readings() {
++  const { t } = useTranslate();
++  const books = localBookNames(t);
++  const day = useChurchDay();
++  const [style] = useCalendarStyleDefault();
++  const order = useCourseOrder();
++  // On most days these are the lectionary's. Where they are the day's saints' own, the page says so.
++  const saints = day ? readingsSourceOn(day.today, readingsOptionsFor(style, order)) === "fixed" : false;
++  const walk = day?.readings.map(flowItemOf) ?? [];
++  const begin = (at: number) => () => {
++    startReadingsFlow(walk);
++    if (at > 0) goToReading(at);
++  };
++  return (
++    <section aria-labelledby="bible-today" className="bf-today">
++      <h2 id="bible-today">{t("readingsFlow.startLabel")}</h2>
++      {saints ? <p className="bf-quiet">{t("bible.readForCommemoration")}</p> : null}
++      <ul data-bible-readings="" className="bf-readings">
++        {walk.map((item, i) => (
++          <li key={`${item.kind} ${item.label}`}>
++            <Link href={hrefOf(item)} onClick={begin(i)} className="bf-reading tap-press">
++              <span className="bf-quiet">{t(KIND[item.kind])}</span>
++              <span className="bf-ref">
++                {placesIn(item, books).map((place, n, all) => (
++                  <Fragment key={place}>
++                    <span className="bf-verses">
++                      <Reference>{n < all.length - 1 ? `${place};` : place}</Reference>
++                    </span>{" "}
++                  </Fragment>
++                ))}
++              </span>
++            </Link>
++          </li>
++        ))}
++      </ul>
++      <div className="bf-act">
++        {walk.length ? (
++          <Link href={hrefOf(walk[0])} onClick={begin(0)} data-bible-begin="" className="bf-begin tap-press">
++            {t("today.prayNow.begin")}
++          </Link>
++        ) : null}
++        <OwnPlace />
++      </div>
++    </section>
++  );
++}
++
++/** The reader's place as text, so that React can tell when it has changed. */
++const keptPlace = () => JSON.stringify(readLastRead());
++const noPlaceOnTheServer = () => undefined;
++
++/**
++ * Where the reader stopped, or John 1 for whoever has read nothing yet, where the Bible tab begins too. It is known in the first
++ * frame wherever the page is drawn on the device, as the day is, so nothing stands in for it and nothing moves when it comes.
++ */
++function OwnPlace() {
++  const { t } = useTranslate();
++  const kept = useSyncExternalStore<string | undefined>(subscribeLastRead, keptPlace, noPlaceOnTheServer);
++  const last: LastRead | null = kept ? JSON.parse(kept) : null;
++  const begun = placeHref(last) ? last : null;
++  const at = begun ?? FIRST_PLACE;
++  const verse = at.verse > 1 ? at.verse : 0;
++  return (
++    <Link href={bibleTabHref(last)} data-bible-continue="" data-known={kept !== undefined || undefined} className="bf-place tap-press">
++      <span className="bf-place-name">
++        {localBookNames(t)[at.book] ?? begun?.bookName}{" "}
++        <span className="whitespace-nowrap">
++          {at.chapter}
++          <ChevronRight size={16} className="bf-arrow" />
++        </span>
++      </span>
++      <span className="bf-quiet">
++        {!begun
++          ? t("onboard.day1.startHere.title")
++          : !verse
++            ? t("bible.continueReading")
++            : begun.totalVerses
++              ? t("bible.continueAtVerseOf", { verse, total: begun.totalVerses })
++              : t("bible.continueAtVerse", { verse })}
++      </span>
++    </Link>
++  );
++}
++
++/** A row of the lists: a name, a finger tall. */
++const ROW = "bf-book min-h-[44px]";
++
++/**
++ * Passages the Church knows by a name of their own, each a door under its book: a reader looking for Susanna found only "Daniel"
++ * and thought it missing (2026-09-23). The Prayer of Azariah opens the same passage as the Song, so it is left to the search.
++ */
++const NAMED = NAMED_PASSAGES.filter((p) => p.id !== "azariah");
++
++function Books() {
++  const { t } = useTranslate();
++  const old = getOldTestamentCategories();
++  return (
++    <div className="bf-books">
++      <section id="ot" aria-labelledby="bible-old" className="bf-old">
++        <h2 id="bible-old">{t("bible.oldTestamentShort")}</h2>
++        {/* The Law and the histories, then the Wisdom books and the Prophets: two columns where there is room, one after the other on a phone. */}
++        <div className="bf-halves">
++          <Groups of={old.slice(0, 2)} />
++          <Groups of={old.slice(2)} />
++        </div>
++      </section>
++      <section id="nt" aria-labelledby="bible-new" className="bf-new">
++        <h2 id="bible-new">{t("bible.newTestamentShort")}</h2>
++        <Groups of={getNewTestamentCategories()} />
++      </section>
++      <nav aria-labelledby="bible-study" data-bible-study="" className="bf-study">
++        <h2 id="bible-study" className="bf-of">
++          {t("plans.studyTools")}
++        </h2>
++        <ul>
++          <li>
++            <Link href="/plans" className={ROW}>
++              {t("plans.title")}
++            </Link>
++          </li>
++          <li>
++            <Link href="/journal" className={ROW}>
++              {t("journal.title")}
++            </Link>
++          </li>
++        </ul>
++      </nav>
++      <section id="sources" aria-labelledby="bible-sources" className="bf-sources">
++        <h2 id="bible-sources" className="bf-of">
++          {t("bible.sourcesNotes")}
++        </h2>
++        <p>{t("bible.sourceOt")}</p>
++        <p>{t("bible.sourceNt")}</p>
++        <p>{t("bible.sourceCommentary")}</p>
++        <p>{t("bible.sourcePsalmNumbering")}</p>
++        <p>
++          {t("bible.sourceTrademark")} <em>Orthodox Study Bible</em> {t("bible.sourceTrademarkTail")}
++        </p>
++      </section>
++    </div>
++  );
++}
++
++function Groups({ of }: { of: BookCategory[] }) {
++  const { t } = useTranslate();
++  const saved = useSavedBooks();
++  return (
++    <div>
++      {of.map((group) => (
++        <div key={group.label} className="bf-group">
++          {/* A group of one book, Acts and Revelation, has its book's own name: said once. */}
++          {group.books.length > 1 ? <h3 className="bf-of">{t(`bible.category.${group.label.toLowerCase().replace(/ /g, "-")}`)}</h3> : null}
++          <ul>
++            {group.books.map((b) => {
++              const named = NAMED.filter((p) => p.book === b.slug);
++              return (
++                <li key={b.slug}>
++                  <Link href={`/bible/${b.slug}/1`} className={ROW}>
++                    <span>
++                      {t(`bible.books.${b.slug}`)}
++                      {/* Saved to hear offline, in the apps (1.9): the mark keeps to the name's last word. */}
++                      {saved.has(b.slug) ? (
++                        <>
++                          {"\u00a0"}
++                          <SavedBookMark book={b.slug} className="bf-saved" />
++                        </>
++                      ) : null}
++                    </span>
++                  </Link>
++                  {named.length ? (
++                    <ul className="bf-named">
++                      {named.map((p) => (
++                        <li key={p.id}>
++                          <Link href={`/bible/${p.book}/${p.chapter}${p.verse ? `#v${p.verse}` : ""}`} className={ROW}>
++                            {t(`bible.passages.${p.id}`)}
++                          </Link>
++                        </li>
++                      ))}
++                    </ul>
++                  ) : null}
++                </li>
++              );
++            })}
++          </ul>
++        </div>
++      ))}
++    </div>
++  );
++}
+diff --git a/components/bible/front/front.css b/components/bible/front/front.css
+new file mode 100644
+index 00000000..1ab6b7ba
+--- /dev/null
++++ b/components/bible/front/front.css
+@@ -0,0 +1,396 @@
++/*
++ * The Bible's front page (note 70; components/bible/front/BibleFront.tsx), in the page frame (components/page/frame.css). One page
++ * for every width. A phone: the picture, today's readings, then the Old Testament and the New side by side. A computer: the picture
++ * and the readings stay at the left, and the books pass beside them in three columns.
++ */
++
++/* The app's own bar says the page's name, and the website's page says it itself. */
++html:not(.is-native) .bf > [data-tab-topbar],
++html.is-native .bf-name {
++ display: none;
++}
++
++/* The drawing melts into the page: where it is dark, the page's own dark is seen. Nothing is written on it. */
++.bf-pic {
++ --foot: 82%;
++ position: relative;
++ height: clamp(180px, 34svh, 288px);
++ margin: -1.5rem calc(-1 * var(--side)) 0;
++ overflow: hidden;
++ isolation: isolate;
++ background: var(--color-night);
++}
++.bf-pic img {
++ position: absolute;
++ inset: 0;
++ width: 100%;
++ height: calc(100% / 0.82);
++ max-width: none;
++ object-fit: cover;
++ object-position: 84% 50%;
++ mix-blend-mode: lighten;
++}
++/*
++ * It goes out at its head under the bar and at its foot, and on a computer at its sides, so that the blackest palettes show no edge.
++ * The page's own night lies over it: a mask would leave steps of one grey in the dark, seen on a good screen at night.
++ */
++html:not([data-reading-mode="parchment"]) .bf-pic::after {
++ content: "";
++ position: absolute;
++ inset: 0;
++ background: var(--across, none), linear-gradient(to bottom, var(--color-night) 1px, transparent 34px, transparent calc(100% - 22px), var(--color-night) calc(100% - 1px));
++}
++
++.bf h1,
++.bf h2,
++.bf h3 {
++ font-family: var(--font-sans);
++ font-weight: 600;
++ color: var(--color-paper);
++}
++.bf-name {
++ margin-bottom: 1.25rem;
++ font-size: min(34px, 9vw);
++ line-height: 1.1;
++ letter-spacing: -0.03em;
++ text-wrap: balance;
++}
++.bf-lead {
++ display: none;
++}
++
++/* Today's readings. */
++.bf-today h2 {
++ font-size: 24px;
++ line-height: 1.2;
++ letter-spacing: -0.02em;
++}
++/* Under the page's own name it is the second thing said. */
++html:not(.is-native) .bf-today h2 {
++ font-size: 20px;
++}
++.bf-readings {
++ display: grid;
++ grid-template-columns: repeat(2, minmax(0, 1fr));
++ gap: 0.875rem var(--gap);
++ min-height: 46px;
++ margin-top: 0.75rem;
++}
++.bf-reading {
++ display: grid;
++ gap: 2px;
++ align-content: start;
++}
++.bf-quiet {
++ font-size: 15px;
++ line-height: 1.4;
++ color: var(--soft);
++ text-wrap: balance;
++}
++.bf-ref {
++ font-size: 17px;
++ font-weight: 600;
++ line-height: 1.3;
++ letter-spacing: -0.01em;
++ color: var(--color-paper);
++ text-wrap: balance;
++}
++.bf-verses {
++ display: inline-block;
++}
++.bf-act {
++ display: flex;
++ align-items: center;
++ gap: 1.125rem;
++ min-height: 50px;
++ margin-top: 1.125rem;
++}
++.bf-begin {
++ display: inline-flex;
++ align-items: center;
++ justify-content: center;
++ flex: none;
++ min-height: 50px;
++ min-width: 8rem;
++ padding: 0.25rem 1.75rem;
++ border-radius: 999px;
++ background: var(--color-paper);
++ color: var(--color-night);
++ font-size: 17px;
++ font-weight: 600;
++}
++.bf-place {
++ display: grid;
++ gap: 1px;
++ min-width: 0;
++ visibility: hidden;
++}
++.bf-place[data-known] {
++ visibility: visible;
++}
++.bf-place-name {
++ font-size: 17px;
++ font-weight: 600;
++ line-height: 1.3;
++ color: var(--color-paper);
++}
++.bf-arrow {
++ display: inline;
++ margin-inline-start: 0.25rem;
++ vertical-align: -0.125em;
++ color: var(--quiet);
++}
++[dir="rtl"] .bf-arrow {
++ scale: -1 1;
++}
++
++/* The books. */
++.bf-search {
++ display: none;
++}
++.bf-books {
++ display: grid;
++ grid-template-columns: repeat(2, minmax(0, 1fr));
++ grid-template-rows: auto auto auto 1fr auto;
++ grid-template-areas:
++  "old new"
++  "old new"
++  "old study"
++  "old ."
++  "sources sources";
++ column-gap: var(--gap);
++ margin-top: 2.25rem;
++}
++/* The two headings share a row, so where one takes two lines the books still begin on one line. */
++.bf-old,
++.bf-new {
++ display: grid;
++ grid-template-columns: minmax(0, 1fr);
++ grid-template-rows: subgrid;
++}
++.bf-old {
++ grid-area: old;
++}
++.bf-new {
++ grid-area: new;
++}
++.bf-old > h2,
++.bf-new > h2 {
++ align-self: end;
++}
++.bf-halves {
++ grid-row: 2 / -1;
++}
++.bf-study {
++ grid-area: study;
++}
++.bf-sources {
++ grid-area: sources;
++}
++.bf-old,
++.bf-new,
++.bf-study,
++.bf-sources {
++ min-width: 0;
++ scroll-margin-top: calc(var(--bar) + 1rem);
++}
++.bf-books h2:not(.bf-of) {
++ font-size: clamp(18px, 5.1vw, 20px);
++ line-height: 1.25;
++ letter-spacing: -0.02em;
++}
++.bf .bf-of {
++ font-size: 15px;
++ font-weight: 400;
++ line-height: 1.4;
++ color: var(--soft);
++}
++.bf-group {
++ margin-top: 1rem;
++}
++.bf-group > .bf-of,
++.bf-study > .bf-of {
++ margin-bottom: 0.25rem;
++}
++.bf-book {
++ display: flex;
++ flex-direction: column;
++ justify-content: center;
++ padding-block: 0.375rem;
++ font-size: clamp(16px, 4.4vw, 17px);
++ font-weight: 500;
++ line-height: 1.3;
++ color: var(--color-paper);
++ overflow-wrap: break-word;
++}
++/* The check of a book saved to hear offline (components/bible/SavedBookMark.tsx). */
++.bf-saved {
++ margin-inline-start: 0.125rem;
++ vertical-align: -0.0625em;
++}
++/* A passage with a name of its own, under its book. */
++.bf-named {
++ padding-inline-start: 0.875rem;
++}
++.bf-named .bf-book {
++ font-size: 15px;
++ font-weight: 400;
++ color: var(--soft);
++}
++.bf-study {
++ margin-top: 2.5rem;
++}
++.bf-sources {
++ margin-top: 2.5rem;
++}
++.bf-sources p {
++ margin-top: 0.5rem;
++ font-size: 15px;
++ line-height: 1.55;
++ color: var(--soft);
++ text-wrap: pretty;
++}
++
++@media (hover: hover) {
++ .bf-book:hover,
++ .bf-reading:hover .bf-ref,
++ .bf-place:hover .bf-place-name {
++  text-decoration: underline;
++  text-decoration-thickness: 1px;
++  text-underline-offset: 0.2em;
++ }
++}
++
++/* The narrowest phones: a long name is divided at a syllable, never anywhere. */
++@media (max-width: 359.98px) {
++ .bf-book {
++  hyphens: auto;
++ }
++}
++
++/* A tablet, and wider: the Old Testament in two columns beside the New. */
++@media (min-width: 640px) {
++ .bf-pic {
++  height: 340px;
++  margin-top: -2.5rem;
++ }
++ .bf-pic img {
++  object-position: 60% 50%;
++ }
++ .bf-books {
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  grid-template-rows: auto auto auto;
++  grid-template-areas:
++   "old old new"
++   "old old new"
++   "study sources sources";
++  column-gap: 1.75rem;
++ }
++ .bf-halves {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  column-gap: 1.75rem;
++ }
++ /* The New Testament stands a little apart, so the two columns of the Old are one. */
++ .bf-new {
++  padding-inline-start: 1.25rem;
++ }
++}
++
++/* In the apps on a tablet held upright, the page keeps to the edges of the bar over it (components/mobile/MobileHeader.tsx). */
++@media (min-width: 768px) and (max-width: 1023.98px) {
++ html.is-native .bf {
++  --side: calc((100vw - 760px) / 2 + 1.25rem);
++ }
++}
++
++/* A computer. */
++@media (min-width: 1024px) {
++ /* As tall as its column is wide allows, so that the book is never cut, and lower in a low window. */
++ .bf-pic {
++  height: clamp(170px, min(18.6vw, 100svh - 540px), 290px);
++  margin: -2rem 0 0;
++ }
++ .bf-pic {
++  --across: linear-gradient(to right, var(--color-night) 1px, transparent 2.5rem, transparent calc(100% - 2.5rem), var(--color-night) calc(100% - 1px));
++ }
++ .bf-name {
++  margin-block: 0.5rem 0;
++  font-size: 46px;
++ }
++ .bf-lead {
++  display: block;
++  max-width: 32rem;
++  margin-top: 0.75rem;
++  font-size: 17px;
++  line-height: 1.5;
++  color: var(--soft);
++  text-wrap: pretty;
++ }
++ .bf-today {
++  margin-top: 1.75rem;
++ }
++ .bf-ref {
++  font-size: 18px;
++ }
++ .bf-search {
++  display: flex;
++ }
++ .bf-books {
++  margin-top: 1.75rem;
++ }
++ .bf-books h2:not(.bf-of) {
++  font-size: 24px;
++ }
++ .bf-book {
++  font-size: 18px;
++ }
++}
++/* A small computer, and a tablet on its side: the names keep to one line. */
++@media (min-width: 1024px) and (max-width: 1279.98px) {
++ .bf-name {
++  font-size: 38px;
++ }
++ .bf-books,
++ .bf-halves {
++  column-gap: 1rem;
++ }
++ .bf-new {
++  padding-inline-start: 0.25rem;
++ }
++ .bf-books h2:not(.bf-of) {
++  font-size: 20px;
++ }
++ .bf-book {
++  font-size: 17px;
++ }
++}
++@media (min-width: 1024px) and (max-height: 699.98px) {
++ .bf-head {
++  position: static;
++ }
++}
++html.is-native .bf-lead {
++ display: none;
++}
++
++/* On Light the drawing keeps its own night, so it stands in a frame, as Job's icon does. */
++html[data-reading-mode="parchment"] .bf-pic {
++ margin: 0 0 1.25rem;
++ border-radius: 16px;
++ background: none;
++}
++html[data-reading-mode="parchment"] .bf-pic img {
++ mix-blend-mode: normal;
++}
++@media (max-width: 639.98px) {
++ html[data-reading-mode="parchment"] .bf-pic img {
++  object-position: 76% 50%;
++ }
++}
++
++/* Arabic and Urdu stand taller, and their letters join: no tightening. */
++[dir="rtl"] .bf :is(h1, h2, .bf-ref) {
++ line-height: 1.35;
++ letter-spacing: 0;
++}
+diff --git a/components/mobile/BibleAppointedToday.tsx b/components/mobile/BibleAppointedToday.tsx
+deleted file mode 100644
+index 11809a75..00000000
+--- a/components/mobile/BibleAppointedToday.tsx
++++ /dev/null
+@@ -1,95 +0,0 @@
+-"use client";
+-
+-import { useMemo } from "react";
+-import { Reference } from "@/components/bible/Reference";
+-import { localBookNames, referenceIn } from "@/lib/bible/books";
+-import { readingsOn, readingsOptionsFor, readingsSourceOn, type ReadingRef } from "@/lib/calendar/orthodox";
+-import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+-import { useCourseOrder } from "@/lib/calendar/useChurch";
+-import { useTranslate } from "@/components/i18n/MessagesProvider";
+-import { useToday } from "@/lib/calendar/useToday";
+-import { IndexEyebrow, IndexList, IndexRow } from "./IndexRows";
+-
+-/**
+- * The Bible tab's "Appointed today" rows: the day's readings, one row each.
+- *
+- * Client-side because it is derived from the current day, and the Android
+- * target is a static export where a server component answers that question
+- * once, at build time.
+- *
+- * This one was MISSED by the Beta 2.7 day fix, which converted Today,
+- * Discover, Prayers and /prayers/today and left the Bible tab on
+- * `startOfDayUtc(new Date())` in a server component. That was worse than
+- * leaving it alone: the Bible tab showed the build day's Gospel while the
+- * Today tab, one tab away, showed the real day's. Two tabs, two different
+- * appointed readings, same phone, same second.
+- *
+- * Renders nothing until the day resolves, which is one frame, rather than
+- * showing a reading that might be wrong.
+- *
+- * Rows since 1.6 (IndexRows.tsx). Until then the Gospel was a band the size
+- * of a third of the screen, with a round icon, three lines and a button, and
+- * each other reading was a half width tile beside nothing. Today already
+- * gives the day's readings that weight, one tab away. Here they are a way
+- * into a chapter, on a tab whose job is the list of chapters, so they are
+- * drawn as that list is: the reference, and which reading it is.
+- */
+-
+-const KIND_LABEL: Record<string, string> = {
+-  gospel: "bible.kindGospelLong",
+-  epistle: "bible.kindEpistleLong",
+-  ot: "bible.kindOtLong",
+-};
+-
+-const href = (r: ReadingRef) => `/bible/${r.book}/${r.chapter}#v${r.from}`;
+-
+-export function BibleAppointedToday() {
+-  const { t } = useTranslate();
+-  // The book of each reference, in the reader's language (lib/bible/books.ts).
+-  const books = localBookNames(t);
+-  const today = useToday();
+-
+-  // "Appointed today" is lectionary language, and on most days the reading
+-  // here is not the lectionary's but the day's saints'. Said honestly since
+-  // 2026-09-25; see readingsSourceOn in lib/calendar/orthodox.ts.
+-  // From 1.6 the day's own Epistle and Gospel answer wherever the official
+-  // calendar holds the day, for a reader on the calendar that list is for
+-  // (readingsOptionsFor). The saint's reading that sits under them on Today
+-  // is left off here: these rows are the way into the day's reading.
+-  const [style] = useCalendarStyleDefault();
+-  const order = useCourseOrder();
+-  const fixed = useMemo(
+-    () => (today ? readingsSourceOn(today, readingsOptionsFor(style, order)) === "fixed" : false),
+-    [today, style, order],
+-  );
+-  const appointed = useMemo(() => {
+-    if (!today) return [];
+-    const readings = readingsOn(today, readingsOptionsFor(style, order));
+-    // Gospel, then Epistle, then Old Testament: the order this tab has
+-    // always given them.
+-    return [
+-      readings.find((r) => r.kind === "gospel"),
+-      readings.find((r) => r.kind === "epistle"),
+-      readings.find((r) => r.kind === "ot"),
+-    ].filter(Boolean) as ReadingRef[];
+-  }, [today, style, order]);
+-
+-  if (!appointed.length) return null;
+-
+-  return (
+-    <section data-bible-readings="">
+-      <IndexEyebrow>{t(fixed ? "bible.readForCommemoration" : "bible.appointedToday")}</IndexEyebrow>
+-      <IndexList>
+-        {appointed.map((r, i) => (
+-          <IndexRow
+-            key={r.kind}
+-            first={i === 0}
+-            href={href(r)}
+-            left={<Reference>{referenceIn(r.label, r.book, books)}</Reference>}
+-            right={t(KIND_LABEL[r.kind])}
+-          />
+-        ))}
+-      </IndexList>
+-    </section>
+-  );
+-}
+diff --git a/components/mobile/BibleBooks.tsx b/components/mobile/BibleBooks.tsx
+deleted file mode 100644
+index 3d89ac38..00000000
+--- a/components/mobile/BibleBooks.tsx
++++ /dev/null
+@@ -1,53 +0,0 @@
+-"use client";
+-
+-// The books on the phone's /bible: both Testaments as one list, in the
+-// Church's order (lib/bible/books.ts, bibleCanon), each under its name, as
+-// the chapter's books sheet draws them (components/bible/MobileChapterSheet).
+-// One tap target per book, in the tab's one row language (IndexRows.tsx).
+-//
+-// There was a switch over it until 1.8, Old Testament and New Testament,
+-// with the New on first and the choice kept on the device. The owner's note
+-// 65: "cut out the whole entire Old Testament and New Testament selectors
+-// and just go straight into the book when you click the Bible". His pick A
+-// of r3-20 did: the Bible tab opens the chapter itself, and this page stays
+-// as the whole list, for the website, for links and for the chapter's way
+-// back.
+-
+-import { useTranslate } from "@/components/i18n/MessagesProvider";
+-import { bibleCanon } from "@/lib/bible/books";
+-import { IndexEyebrow, IndexList, IndexRow } from "./IndexRows";
+-
+-export function BibleBooks() {
+-  const { t } = useTranslate();
+-  return (
+-    <div data-bible-books="">
+-      {bibleCanon().map(({ testament, categories }) => (
+-        <section key={testament} aria-labelledby={`bible-books-${testament}`}>
+-          <h2 id={`bible-books-${testament}`} className="px-1 pb-0.5 pt-5 font-heading text-[21px] font-bold leading-[1.2] text-paper">
+-            {t(testament === "OT" ? "bible.theOldTestament" : "bible.theNewTestament")}
+-          </h2>
+-          <div className="mt-3 space-y-6">
+-            {categories.map((cat) => (
+-              <section key={cat.label}>
+-                <IndexEyebrow>
+-                  {t(`bible.category.${cat.label.toLowerCase().replace(/ /g, "-")}`)}
+-                </IndexEyebrow>
+-                <IndexList>
+-                  {cat.books.map((b, i) => (
+-                    <IndexRow
+-                      key={b.slug}
+-                      first={i === 0}
+-                      href={`/bible/${b.slug}/1`}
+-                      left={t(`bible.books.${b.slug}`)}
+-                      right={`${b.chapters} ${t("bible.chAbbrev")}`}
+-                    />
+-                  ))}
+-                </IndexList>
+-              </section>
+-            ))}
+-          </div>
+-        </section>
+-      ))}
+-    </div>
+-  );
+-}
+diff --git a/components/mobile/BibleMobile.tsx b/components/mobile/BibleMobile.tsx
+deleted file mode 100644
+index 5325cf41..00000000
+--- a/components/mobile/BibleMobile.tsx
++++ /dev/null
+@@ -1,68 +0,0 @@
+-import { MobileShell } from "./MobileShell";
+-import { MobileHeader } from "./MobileHeader";
+-import { SectionMasthead } from "./SectionMasthead";
+-import { BibleMobileContinue } from "./BibleMobileContinue";
+-import { BibleStudyRow } from "./BibleStudyRow";
+-import { BibleBooks } from "./BibleBooks";
+-import { BibleAppointedToday } from "./BibleAppointedToday";
+-import { T } from "@/components/i18n/T";
+-
+-/**
+- * The phone's /bible: the picture, then an index, with both Testaments as
+- * one list.
+- *
+- * The Bible tab does not open here since 1.8: it opens the chapter the
+- * reader left, at the verse, and John 1 for a reader who has read nothing
+- * (the owner's pick A of r3-20, "Straight into the book";
+- * components/nav/MobileTabBar.tsx). This page stays as the whole list: the
+- * chapter's way back (its round button at the top left), the website's, and
+- * every old link's.
+- *
+- *   1. Header. Its magnifier is the app-wide search, which opens a typed
+- *      reference since 1.6. Until then this tab carried a second magnifier
+- *      beside it for a Bible-only search: two of the same icon, side by
+- *      side, each opening a different box.
+- *   2. The Codex Sinaiticus plate.
+- *   3. Continue reading: one row, only when localStorage has a last chapter.
+- *   4. The day's readings: one row each.
+- *   5. Reading plans and the journal: one row of two halves.
+- *   6. The books, both Testaments in the Church's order, each under its
+- *      name. The Old and New Testament switch over them went with r3-20 A
+- *      (the owner's note 65: "cut out the whole entire Old Testament and New
+- *      Testament selectors").
+- *
+- * Everything under the picture is one kind of thing: the rows of
+- * IndexRows.tsx. This header always said so ("no hero feed card ... no
+- * coloured chips. The page is a library index, nothing more") while the
+- * screen under it grew an empty card, two tinted pills, a band with a button
+- * and a lone tile, five looks before the first book and the first book a
+- * whole screen down (1007 px on a phone 844 tall). The owner, 2026-10-13:
+- * "this design has way too much stuff going on here". He was shown it with
+- * and without the picture and kept the picture. lib/ui/__tests__/
+- * bibleIndex.test.ts holds the screen to this list, so the next thing added
+- * here is added as a row or argued for.
+- *
+- * The appointed readings live in a CLIENT child on purpose. This component
+- * used to compute them here with `startOfDayUtc(new Date())`, which under
+- * `output: "export"` froze them at build time; see BibleAppointedToday.
+- * Do not move that back up here.
+- */
+-export function BibleMobile() {
+-  return (
+-    <MobileShell
+-      header={<MobileHeader titleKey="nav.bible" info="bible" quietPlus />}
+-      eyebrow={<T k="saints.read" />}
+-    >
+-      {/* Codex Sinaiticus: the Greek uncial behind the text being read. */}
+-      <SectionMasthead section="bible" />
+-
+-      <BibleMobileContinue />
+-      <BibleAppointedToday />
+-      <BibleStudyRow />
+-
+-      <div className="mt-3">
+-        <BibleBooks />
+-      </div>
+-    </MobileShell>
+-  );
+-}
+diff --git a/components/mobile/BibleMobileContinue.tsx b/components/mobile/BibleMobileContinue.tsx
+deleted file mode 100644
+index e4391024..00000000
+--- a/components/mobile/BibleMobileContinue.tsx
++++ /dev/null
+@@ -1,75 +0,0 @@
+-"use client";
+-
+-// Tiny client island: reads the "last read" pointer from localStorage so the
+-// mobile Bible shell can offer a one-tap way back into the chapter. The
+-// pointer (purify:bible:last) is written by ReadingProgressBar as the reader
+-// scrolls, and carries the verse at the reading place + chapter length, so
+-// this row can resume at the exact verse via a #v{n} deep link (picked up by
+-// VerseFocusFlash). The Bible tab opens on the same place since 1.8.
+-//
+-// One row since 1.6, in the row language of the book list under it
+-// (IndexRows.tsx): the chapter at the start, where it picks up at the end.
+-// It was a card of four lines. And with nothing read yet it draws nothing:
+-// it used to draw an empty card that said a card would appear here, which
+-// was one more thing on a screen the owner called too busy (2026-10-13), and
+-// was never what this file's own header in BibleMobile.tsx said it did.
+-
+-import { useEffect, useState } from "react";
+-import { localBookNames } from "@/lib/bible/books";
+-import { readLastRead, type LastRead } from "@/lib/bible/lastRead";
+-import { useTranslate } from "@/components/i18n/MessagesProvider";
+-import type { ReactNode } from "react";
+-import { IndexEyebrow, IndexList, IndexRow } from "./IndexRows";
+-
+-export function BibleMobileContinue({
+-  className = "mb-5",
+-  heading,
+-}: {
+-  className?: string;
+-  /** A small grey heading over the row, drawn only when there is a row:
+-   *  "Where you left off" on the You tab (1.7). */
+-  heading?: ReactNode;
+-} = {}) {
+-  const { t } = useTranslate();
+-  const [last, setLast] = useState<LastRead | null>(null);
+-
+-  useEffect(() => {
+-    /* eslint-disable-next-line react-hooks/set-state-in-effect -- the
+-       last-read pointer lives in localStorage, so it can only be adopted
+-       after mount (the server renders nothing here). */
+-    setLast(readLastRead());
+-  }, []);
+-
+-  if (!last) return null;
+-
+-  // The book in the reader's language, as the list below names it. The name
+-  // kept in the pointer is the one the chapter had when it was read, which
+-  // is the fallback for a book the catalog does not name.
+-  const name =
+-    localBookNames(t)[last.book] ??
+-    last.bookName.charAt(0).toUpperCase() + last.bookName.slice(1);
+-  // Resume at the verse when we have one past the chapter top; the #v{n} hash
+-  // is handled by VerseFocusFlash (scroll + flash). Otherwise open at the top.
+-  const resumeVerse = last.verse > 1 ? last.verse : 0;
+-  const href = resumeVerse
+-    ? `/bible/${last.book}/${last.chapter}#v${resumeVerse}`
+-    : `/bible/${last.book}/${last.chapter}`;
+-  const where = !resumeVerse
+-    ? t("bible.continueReading")
+-    : last.totalVerses
+-      ? t("bible.continueAtVerseOf", { verse: resumeVerse, total: last.totalVerses })
+-      : t("bible.continueAtVerse", { verse: resumeVerse });
+-
+-  const list = (
+-    <IndexList className={heading ? undefined : className} data-bible-continue="">
+-      <IndexRow first href={href} left={`${name} ${last.chapter}`} right={where} />
+-    </IndexList>
+-  );
+-  if (!heading) return list;
+-  return (
+-    <section className={className}>
+-      <IndexEyebrow>{heading}</IndexEyebrow>
+-      {list}
+-    </section>
+-  );
+-}
+diff --git a/components/mobile/BibleStudyRow.tsx b/components/mobile/BibleStudyRow.tsx
+deleted file mode 100644
+index 72137ce1..00000000
+--- a/components/mobile/BibleStudyRow.tsx
++++ /dev/null
+@@ -1,40 +0,0 @@
+-"use client";
+-
+-import Link from "next/link";
+-
+-import { useTranslate } from "@/components/i18n/MessagesProvider";
+-import { INDEX_LIST_LOOK } from "./IndexRows";
+-
+-/**
+- * The phone's way to the two study tools that live beside the Bible and not
+- * in a chapter: the reading plans (/plans) and the journal of the reader's
+- * notes (/journal). Each page says Plus itself when it is locked.
+- *
+- * One quiet row of two halves, in the look of the book list (IndexRows.tsx).
+- * Until 1.6 the phone drew the desktop's two tinted pills here
+- * (components/bible/BibleStudyLinks.tsx, which the desktop page still uses):
+- * a fourth look on a screen the owner called too busy, 2026-10-13. Both ways
+- * in are kept, where they were, under the day's readings and over the books.
+- *
+- * border-s, not border-l: the line between the halves is at the start of the
+- * second one, which is its right in Arabic and Urdu.
+- */
+-export function BibleStudyRow() {
+-  const { t } = useTranslate();
+-  const half =
+-    "flex min-h-11 items-center justify-center px-3 py-3 text-center font-sans text-detail font-semibold text-paper/75 transition-colors active:bg-paper/[0.04]";
+-  return (
+-    <nav
+-      aria-label={t("plans.studyTools")}
+-      data-bible-study=""
+-      className={`mt-3 grid grid-cols-2 ${INDEX_LIST_LOOK}`}
+-    >
+-      <Link href="/plans" className={half}>
+-        {t("plans.title")}
+-      </Link>
+-      <Link href="/journal" data-mock-allow="stripe" data-mock-why="the line between the row's two halves" className={`${half} border-s border-paper/[0.06]`}>
+-        {t("journal.title")}
+-      </Link>
+-    </nav>
+-  );
+-}
+diff --git a/docs/licensing/SECTION_MEDIA.md b/docs/licensing/SECTION_MEDIA.md
+index 7c853f84..5c3c5af7 100644
+--- a/docs/licensing/SECTION_MEDIA.md
++++ b/docs/licensing/SECTION_MEDIA.md
+@@ -243,6 +243,7 @@ From 2.1 the twelve places' pictures are the doors of Discover, on a phone and o
+ | `public/art/rule.{webp,avif}` | Onboarding, A daily rule | `mist/picked/onboarding-daily-rule.jpg` |
+ | `public/art/saints.{webp,avif}` | Saints | `mist/picked/discover-saints.jpg` |
+ | `public/art/theology.{webp,avif}` | Theology | `mist/picked/discover-theology.jpg` |
++| `public/art/bible.{webp,avif}` | The Bible's front page | `mist/picked/email-left-off.jpg` |
+ | `public/art/calendar.{webp,avif}` | Calendar | `mist/picked/discover-calendar.jpg` |
+ | `public/art/walkthroughs.{webp,avif}` | Walkthroughs | `mist/picked/discover-walkthroughs.jpg` |
+ | `public/art/chat.{webp,avif}` | Chat | `mist/picked/discover-chat.jpg` |
+diff --git a/lib/art/art.ts b/lib/art/art.ts
+index 8a7e5df0..e4046db8 100644
+--- a/lib/art/art.ts
++++ b/lib/art/art.ts
+@@ -21,7 +21,7 @@ export const ART_LIVE: boolean = false;
+ 
+ export type PlaceKey =
+   | "parish" | "history" | "councils" | "chants" | "shop" | "start" | "reading" | "quiet" | "rule"
+-  | "saints" | "theology" | "calendar" | "walkthroughs" | "chat" | "plus";
++  | "saints" | "theology" | "calendar" | "walkthroughs" | "chat" | "plus" | "bible";
+ 
+ export type Art = {
+   /** The picture, in public/art: the WebP, with an AVIF beside it. */
+@@ -53,6 +53,7 @@ export const ART: Readonly<Record<PlaceKey, Art>> = {
+   walkthroughs: art("walkthroughs", 1024, 572, "A traveler with a staff crossing an old stone bridge over a misty river toward the hills."),
+   chat: art("chat", 1024, 572, "Monks talking on benches under a great tree in a monastery courtyard at dusk, a lantern in its branches."),
+   plus: art("plus", 1024, 572, "A long library aisle between tall shelves, lamps hanging along it and one reader walking in the mist."),
++  bible: art("bible", 1024, 506, "An open book on the stone sill of an arched window at night, the full moon beyond it."),
+ };
+ 
+ /** The picture of the place a Discover door opens, by the door's address; null where none is made yet. */
+diff --git a/lib/bible/__tests__/bibleAddresses.test.ts b/lib/bible/__tests__/bibleAddresses.test.ts
+index f21fa50c..b9c89aa6 100644
+--- a/lib/bible/__tests__/bibleAddresses.test.ts
++++ b/lib/bible/__tests__/bibleAddresses.test.ts
+@@ -55,11 +55,12 @@ describe("the pages under /bible", () => {
+   });
+ 
+   it("keep /bible the whole list, on a phone and on the website", () => {
+-    const list = read("app/(app)/bible/page.tsx");
+-    expect(list).toContain("<BibleMobile />");
+-    expect(list).toContain("label={<T k=\"bible.theOldTestament\" />}");
+-    expect(list).toContain("label={<T k=\"bible.theNewTestament\" />}");
+-    expect(read("components/mobile/BibleMobile.tsx")).toContain("<BibleBooks />");
++    expect(read("app/(app)/bible/page.tsx")).toContain("<BibleFront />");
++    const list = read("components/bible/front/BibleFront.tsx");
++    expect(list).toContain("getOldTestamentCategories()");
++    expect(list).toContain("getNewTestamentCategories()");
++    // Where a link to one Testament, or to the sources, has always landed.
++    for (const id of ["ot", "nt", "sources"]) expect(list, id).toContain(`<section id="${id}"`);
+   });
+ 
+   it("land a link on its chapter and its verse, a range on its first verse", () => {
+@@ -123,8 +124,8 @@ describe("the addresses the app writes", () => {
+     expect(lands(widgetTarget(widgetUrl("verse/luke/8/25")) ?? "")).toEqual({ page: "chapter", verse: 25 });
+   });
+ 
+-  it("build the Continue reading row the same way as the tab", () => {
+-    const row = read("components/mobile/BibleMobileContinue.tsx");
+-    expect(row).toContain("? `/bible/${last.book}/${last.chapter}#v${resumeVerse}`");
++  it("send the front page's own place where the tab goes", () => {
++    const front = read("components/bible/front/BibleFront.tsx");
++    expect(front).toContain("<Link href={bibleTabHref(last)} data-bible-continue=\"\"");
+   });
+ });
+diff --git a/lib/bible/__tests__/referenceWraps.test.ts b/lib/bible/__tests__/referenceWraps.test.ts
+index 440c2abc..b985bd24 100644
+--- a/lib/bible/__tests__/referenceWraps.test.ts
++++ b/lib/bible/__tests__/referenceWraps.test.ts
+@@ -77,8 +77,6 @@ describe("the screens that draw a reading's reference", () => {
+       ["components/today/ChurchTodayRail.tsx", 1],
+       // One since 1.7: the day's verse names its book in the reader's language.
+       ["components/today/VerseOfDayView.tsx", 1],
+-      // One since 1.6: the Bible tab draws each reading as a row, in one loop.
+-      ["components/mobile/BibleAppointedToday.tsx", 1],
+       // One since 1.7.1: the calendar on a phone draws the chosen day's
+       // readings as rows, in one loop; and since 2.1 on every width (the
+       // computer's own page, with its two drawings, is gone).
+@@ -97,6 +95,14 @@ describe("the screens that draw a reading's reference", () => {
+     }
+   });
+ 
++  it("the Bible's front page draws each place of a reading through it, its book in the reader's language (note 70)", () => {
++    const source = readFileSync(join(root, "components/bible/front/BibleFront.tsx"), "utf8");
++    // A Gospel out of several places is divided first, and each place keeps its line.
++    expect(source).toContain("<Reference>{n < all.length - 1 ? `${place};` : place}</Reference>");
++    expect(source.match(/referenceIn\(/g)).toHaveLength(1);
++    expect(source).toContain("{placesIn(item, books).map((place, n, all) => (");
++  });
++
+   it("draw a track's title through Reference in Now Playing", () => {
+     const source = readFileSync(join(root, "components/player/NowPlayingSheet.tsx"), "utf8");
+     expect(source).toContain("<Reference>{audio.title}</Reference>");
+diff --git a/lib/bible/lastRead.ts b/lib/bible/lastRead.ts
+index 64efa6e3..71d32536 100644
+--- a/lib/bible/lastRead.ts
++++ b/lib/bible/lastRead.ts
+@@ -78,8 +78,8 @@ export function subscribeLastRead(listener: () => void): () => void {
+ // ---------------------------------------------------------------------------
+ // The Bible tab's way in (1.8, r3-20 A): the tab is the chapter. It opens the
+ // chapter the reader left, at the verse; with nothing read yet, John 1, where
+-// the Church begins its Gospel (John 1:1-17 is the Gospel of Pascha) and the
+-// first door of the website's Begin where you stand (StartHereStrip).
++// the Church begins its Gospel (John 1:1-17 is the Gospel of Pascha). The
++// Bible's front page offers the same place (components/bible/front/).
+ 
+ /** The first chapter, for a reader who has read nothing yet. */
+ export const FIRST_PLACE: Place = { book: "john", chapter: 1, verse: 1 };
+diff --git a/lib/calendar/__tests__/noFrozenDay.test.ts b/lib/calendar/__tests__/noFrozenDay.test.ts
+index d3c784ab..9dfcfbb7 100644
+--- a/lib/calendar/__tests__/noFrozenDay.test.ts
++++ b/lib/calendar/__tests__/noFrozenDay.test.ts
+@@ -12,7 +12,7 @@
+ //
+ // If this fails, do not delete the assertion. Move the computation into a
+ // client child using `useToday()` (lib/calendar/useToday.ts), the way
+-// components/mobile/BibleAppointedToday.tsx and
++// components/bible/front/BibleFront.tsx and
+ // components/today/ChurchTodayRail.tsx do.
+ 
+ import { describe, expect, it } from "vitest";
+diff --git a/lib/discover/tilePreviews.generated.ts b/lib/discover/tilePreviews.generated.ts
+index f22cb37a..7d99e15d 100644
+--- a/lib/discover/tilePreviews.generated.ts
++++ b/lib/discover/tilePreviews.generated.ts
+@@ -1,5 +1,6 @@
+ // Written by scripts/tile-previews.mjs from public/art and public/discover/tiles. Do not edit by hand.
+ export const TILE_PREVIEWS: Readonly<Record<string, { src: string; of: string }>> = {
++  "/art/bible.webp": { src: "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAADQAQCdASoQAAgAAsBMJaQAAq8rRdKAAAD++mUSq95fhOupd60BNOhkv52K3kMZq4CKDzTn7gDg3aRosAAAAA==", of: "c68141122dfd" },
+   "/art/calendar.webp": { src: "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwAQCdASoQAAkAAsBMJaQAEP3LFY4IpBAA/u0oeMkCPa8O5MrVv7YKXStNedbs0cFo0gedzIDoNqL4dPip/QBcIL7/M3QwyHu8ijCaROL8fTUdx3TAAAAA", of: "01f2f193f254" },
+   "/art/chants.webp": { src: "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAQCdASoQAAwAAsBMJaQAAxZriHYo0AD++VDlj3Q10tKKPIpB7UKKwXLlbhs4/TppQbNQHiAtHIfD6kfHzhnSZixS3rOwvZSo4gCxPOJL/c1+NcAAAA==", of: "7f37bbb2d74d" },
+   "/art/chat.webp": { src: "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAADwAQCdASoQAAkAAsBMJaQAAv9vrYbjegAA/t31L3gTytG2vfVsrz4f7dsc1EZfUUnxfUN11DyCu7GDzIA1bLVrr3OAAA==", of: "778cbe4e4472" },
+diff --git a/lib/faq/__tests__/sectionFaq.test.ts b/lib/faq/__tests__/sectionFaq.test.ts
+index 5bd3078c..286371e6 100644
+--- a/lib/faq/__tests__/sectionFaq.test.ts
++++ b/lib/faq/__tests__/sectionFaq.test.ts
+@@ -93,7 +93,7 @@ describe("where the \"i\" stands", () => {
+ 
+   it("stands beside the title on Prayers and the Bible, at the end of the back bar, and after search on the shared bar", () => {
+     expect(code("components/mobile/PrayersMobile.tsx")).toContain('<MobileHeader titleKey="nav.prayers" info="prayers" quietPlus />');
+-    expect(code("components/mobile/BibleMobile.tsx")).toContain('<MobileHeader titleKey="nav.bible" info="bible" quietPlus />');
++    expect(code("app/(app)/bible/page.tsx")).toContain('<MobileHeader titleKey="nav.bible" info="bible" quietPlus />');
+     expect(code("components/mobile/MobileHeader.tsx")).toContain('<SectionInfo section={info} className="-ms-1.5 text-paper/80" />');
+     expect(code("components/nav/NativeBackBar.tsx")).toContain("<SectionInfo section={info} />");
+     expect(BACK_BAR_SECTIONS).toEqual(["saints", "chants", "catechism", "community", "shop"]);
+diff --git a/lib/nav/__tests__/oneName.test.ts b/lib/nav/__tests__/oneName.test.ts
+index c68cb882..8a7d0efe 100644
+--- a/lib/nav/__tests__/oneName.test.ts
++++ b/lib/nav/__tests__/oneName.test.ts
+@@ -28,7 +28,7 @@ const PAGES: Record<string, { name: string; in: string }> = {
+   "/": { name: "nav.today", in: "components/today/TodayMobileV3.tsx" },
+   "/about": { name: "nav.about", in: "app/(app)/about/page.tsx" },
+   "/account": { name: "nav.yourAccount", in: "components/account/AccountFrame.tsx" },
+-  "/bible": { name: "nav.bible", in: "components/mobile/BibleMobile.tsx" },
++  "/bible": { name: "nav.bible", in: "app/(app)/bible/page.tsx" },
+   "/calendar": { name: "nav.calendar", in: "app/(app)/calendar/page.tsx" },
+   "/catechism": { name: "catechism.eyebrow", in: "components/catechism/CatechismClient.tsx" },
+   "/campaigns": { name: "community.prayerCampaigns", in: "app/(app)/campaigns/page.tsx" },
+diff --git a/lib/nav/__tests__/oneTopBar.test.ts b/lib/nav/__tests__/oneTopBar.test.ts
+index 1eb17f71..38574d5e 100644
+--- a/lib/nav/__tests__/oneTopBar.test.ts
++++ b/lib/nav/__tests__/oneTopBar.test.ts
+@@ -32,7 +32,7 @@ const PILL = "components/nav/MobilePremiumButton.tsx";
+ const BELL = "components/nav/NotificationsButton.tsx";
+ const TABS: [file: string, titleKey: string][] = [
+   ["components/today/TodayMobileV3.tsx", "nav.today"],
+-  ["components/mobile/BibleMobile.tsx", "nav.bible"],
++  ["app/(app)/bible/page.tsx", "nav.bible"],
+   ["components/mobile/DiscoverMobile.tsx", "nav.discover"],
+   ["components/mobile/PrayersMobile.tsx", "nav.prayers"],
+   ["components/mobile/YouMobile.tsx", "nav.you"],
+@@ -40,7 +40,7 @@ const TABS: [file: string, titleKey: string][] = [
+ 
+ /** The tabs whose title carries its section's questions (lib/faq/sectionFaq.ts). */
+ const INFO: Record<string, string> = {
+-  "components/mobile/BibleMobile.tsx": "bible",
++  "app/(app)/bible/page.tsx": "bible",
+   "components/mobile/PrayersMobile.tsx": "prayers",
+ };
+ 
+diff --git a/lib/nav/__tests__/tabHeader.test.ts b/lib/nav/__tests__/tabHeader.test.ts
+index 55ffa557..0f97cbcf 100644
+--- a/lib/nav/__tests__/tabHeader.test.ts
++++ b/lib/nav/__tests__/tabHeader.test.ts
+@@ -29,10 +29,11 @@ function walk(dir: string, out: string[] = []): string[] {
+   return out;
+ }
+ 
+-/** The five tabs' own screens, and You's while it loads. */
++/** The five tabs' own screens, and You's and the Bible's list while they load. */
+ const TAB_ROOTS = [
+   "app/(app)/account/(you)/loading.tsx",
+-  "components/mobile/BibleMobile.tsx",
++  "app/(app)/bible/loading.tsx",
++  "app/(app)/bible/page.tsx",
+   "components/mobile/DiscoverMobile.tsx",
+   "components/mobile/PrayersMobile.tsx",
+   "components/mobile/YouMobile.tsx",
+diff --git a/lib/platform/__tests__/notInApps.test.ts b/lib/platform/__tests__/notInApps.test.ts
+index 8ebc5946..65c1bc42 100644
+--- a/lib/platform/__tests__/notInApps.test.ts
++++ b/lib/platform/__tests__/notInApps.test.ts
+@@ -26,7 +26,6 @@ describe("what the apps never show", () => {
+     for (const [page, half] of [
+       ["app/(app)/prayers/page.tsx", "<PrayersDesktop"],
+       ["app/(app)/discover/page.tsx", "<DoorTiles wide"],
+-      ["app/(app)/bible/page.tsx", "<StartHereStrip />"],
+       ["app/(app)/account/(you)/page.tsx", "<UnsignedAccount />"],
+       ["app/(app)/account/(signed)/data/page.tsx", "<ProfileSettings />"],
+     ]) {
+diff --git a/lib/shortcuts/shortcuts.ts b/lib/shortcuts/shortcuts.ts
+index 25e22ad3..8d20b0ab 100644
+--- a/lib/shortcuts/shortcuts.ts
++++ b/lib/shortcuts/shortcuts.ts
+@@ -70,8 +70,8 @@ const BOOK = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+ 
+ /**
+  * Where Continue reading goes: the chapter the reader was in, at the verse,
+- * the same address the Bible tab's own "Continue reading" row builds
+- * (components/mobile/BibleMobileContinue.tsx). With nothing read yet, or a
++ * the same address the Bible's front page gives the reader's own place
++ * (components/bible/front/BibleFront.tsx). With nothing read yet, or a
+  * pointer that does not look like one, it is the list of books to begin
+  * from, /bible. (The Bible tab itself opens John 1 then, since 1.8:
+  * lib/bible/lastRead.ts, bibleTabHref.)
+diff --git a/lib/ui/__tests__/bibleIndex.test.ts b/lib/ui/__tests__/bibleIndex.test.ts
+index 6555f47a..6036b4af 100644
+--- a/lib/ui/__tests__/bibleIndex.test.ts
++++ b/lib/ui/__tests__/bibleIndex.test.ts
+@@ -1,24 +1,26 @@
+-// The phone's /bible is its picture and then an index: rows, one look.
++// The Bible's front page, /bible: what to read now, then every book by its
++// name, the Old Testament and the New side by side.
+ //
+ // What a reader would notice if this broke: the page opening on a stack of
+-// different cards again (a card saying a card will appear, tinted pills, a
+-// band with a button, a lone tile) with the first book a whole screen down.
+-// The owner said of that screen on 2026-10-13: "this design has way too much
+-// stuff going on here", and chose the picture and then plain rows. Or the Old
+-// and New Testament switch back over the books, which his pick A of r3-20 took
+-// away (his note 65: "cut out the whole entire Old Testament and New
+-// Testament selectors"). The Bible tab opens the chapter itself since then
+-// (lib/bible/__tests__/lastRead.test.ts); this page is the whole list.
++// different cards again, with the first book a whole screen down. The owner
++// said of that screen on 2026-10-13: "this design has way too much stuff going
++// on here". Or the Old and New Testament switch back over the books, which his
++// pick A of r3-20 took away (his note 65: "cut out the whole entire Old
++// Testament and New Testament selectors"). Or a phone and a computer showing
++// two different pages, as they did until note 70. The Bible tab opens the
++// chapter itself since r3-20 (lib/bible/__tests__/lastRead.test.ts); this page
++// is the whole list.
+ //
+-// This reads the source. How the screen is drawn in a built app is section 27
+-// of scripts/export-walk.mjs.
++// This reads the source. How the page is drawn in a built app is section 27 of
++// scripts/export-walk.mjs.
+ 
+-import { readFileSync } from "node:fs";
++import { existsSync, readFileSync } from "node:fs";
+ import { join } from "node:path";
+ import { describe, expect, it } from "vitest";
+ 
+-import { BOOKS, bibleCanon } from "@/lib/bible/books";
++import { BOOKS, getNewTestamentCategories, getOldTestamentCategories } from "@/lib/bible/books";
+ import { getMessages } from "@/lib/i18n";
++import { LOCALES } from "@/lib/i18n/locales";
+ 
+ const root = join(__dirname, "..", "..", "..");
+ const read = (path: string) => readFileSync(join(root, path), "utf8").replace(/\r\n/g, "\n");
+@@ -28,101 +30,143 @@ const code = (path: string) =>
+     .replace(/\/\*[\s\S]*?\*\//g, "")
+     .replace(/^\s*\/\/.*$/gm, "");
+ 
+-const SHELL = "components/mobile/BibleMobile.tsx";
+-const CONTINUE = "components/mobile/BibleMobileContinue.tsx";
+-const READINGS = "components/mobile/BibleAppointedToday.tsx";
+-const STUDY = "components/mobile/BibleStudyRow.tsx";
+-const BOOKS_LIST = "components/mobile/BibleBooks.tsx";
+-const UNDER_THE_PICTURE = [CONTINUE, READINGS, STUDY, BOOKS_LIST];
++const PAGE = "app/(app)/bible/page.tsx";
++const FRONT = "components/bible/front/BibleFront.tsx";
++const LOOK = "components/bible/front/front.css";
+ 
+-describe("the phone's /bible", () => {
+-  it("is the picture, then four pieces, in this order, and nothing else", () => {
+-    const shell = code(SHELL);
+-    const body = shell.slice(shell.indexOf("<MobileShell"), shell.indexOf("</MobileShell>"));
+-    const drawn = [...body.matchAll(/<([A-Z][A-Za-z]*)[\s/>]/g)].map((m) => m[1]);
+-    expect(drawn).toEqual([
+-      "MobileShell",
+-      "MobileHeader",
+-      "T",
+-      "SectionMasthead",
+-      "BibleMobileContinue",
+-      "BibleAppointedToday",
+-      "BibleStudyRow",
+-      "BibleBooks",
+-    ]);
++/** One function's code in the front page's file, by its name. */
++const part = (name: string) => {
++  const all = code(FRONT);
++  const from = all.indexOf(`function ${name}(`);
++  expect(from, name).toBeGreaterThan(-1);
++  const next = all.indexOf("\nfunction ", from + 1);
++  return all.slice(from, next === -1 ? undefined : next);
++};
++/** The parts of the app a piece of code draws, in order. */
++const drawn = (source: string) => [...source.matchAll(/<([A-Z][A-Za-z]*)[\s/>]/g)].map((m) => m[1]);
++
++describe("the Bible's front page", () => {
++  it("is one page for a phone, a computer and the apps", () => {
++    const page = code(PAGE);
++    expect(drawn(page)).toEqual(["BibleQueryJump", "MobileHeader", "BibleFront"]);
++    // No half of its own for a computer, and none hidden from the apps.
++    for (const source of [page, code(FRONT)]) expect(source).not.toMatch(/NotInApps|WebOnly|native-md-hidden|md:block|md:hidden/);
+   });
+ 
+-  it("draws every piece under the picture with the one row language", () => {
+-    for (const piece of UNDER_THE_PICTURE) {
+-      expect(code(piece), piece).toMatch(/from "\.\/IndexRows"/);
+-    }
+-    // The three lists are that file's list and rows; the study row, which is
+-    // two halves and not a list of links, wears the same list's look.
+-    for (const piece of [CONTINUE, READINGS, BOOKS_LIST]) {
+-      expect(code(piece), piece).toMatch(/<IndexList[\s>]/);
+-      expect(code(piece), piece).toMatch(/<IndexRow\s/);
+-    }
+-    expect(code(STUDY)).toContain("INDEX_LIST_LOOK");
++  it("is what to read now, then the books, in this order, and nothing else", () => {
++    expect(drawn(part("BibleFront"))).toEqual(["Picture", "Readings", "SearchDoor", "Books"]);
++    // One button on the page, and it begins the day's readings.
++    expect(code(FRONT).match(/bf-begin/g)).toHaveLength(1);
++    expect(part("Readings")).toContain('data-bible-begin=""');
++    // Under the books: the two tools, and where the text comes from.
++    const under = [...part("Books").matchAll(/<(?:section|nav)[^>]*className="([^"]+)"/g)].map((m) => m[1]);
++    expect(under).toEqual(["bf-old", "bf-new", "bf-study", "bf-sources"]);
+   });
+ 
+-  it("has no card, band, tile or pill of another look, and no gold", () => {
+-    for (const piece of [SHELL, ...UNDER_THE_PICTURE, "components/mobile/IndexRows.tsx"]) {
+-      const source = code(piece);
+-      for (const other of ["MobileCard", "SoftTile", "FeatureBand", "BibleStudyLinks", "rounded-pill", "premium", "gold"]) {
+-        expect(source.includes(other), `${piece} has ${other}`).toBe(false);
+-      }
++  it("draws every book, and every tool, as the one plain row", () => {
++    for (const name of ["Books", "Groups"]) {
++      const rows = [...part(name).matchAll(/<Link [^>]*>/g)].map((m) => m[0]);
++      expect(rows.length, name).toBeGreaterThan(0);
++      for (const row of rows) expect(row, name).toContain("className={ROW}");
+     }
++    // A finger's height on every screen, a computer's touch screen too.
++    expect(code(FRONT)).toContain('const ROW = "bf-book min-h-[44px]";');
++    // A book kept to hear offline says so, as in the chapter's books sheet (1.9).
++    expect(part("Groups")).toContain('<SavedBookMark book={b.slug} className="bf-saved" />');
+   });
+ 
+-  it("lists both Testaments as one list, with no switch between them", () => {
+-    const books = code(BOOKS_LIST);
+-    expect(books).toContain("bibleCanon().map(");
+-    expect(books).toContain('t(testament === "OT" ? "bible.theOldTestament" : "bible.theNewTestament")');
+-    for (const gone of ['role="tablist"', 'role="tab"', "lastTestament", "useState", "footer.oldTestament", "footer.newTestament"]) {
+-      expect(books.includes(gone), gone).toBe(false);
++  it("has no card, band, tile or pill of another look, no gold and no serif", () => {
++    const source = code(FRONT);
++    for (const other of ["MobileCard", "SoftTile", "FeatureBand", "rounded-pill", "rounded-2xl", "premium", "gold", "font-serif", "font-heading"]) {
++      expect(source.includes(other), other).toBe(false);
+     }
++    // No line, box or shadow is drawn round anything: the names stand on the page.
++    expect(code(LOOK)).not.toMatch(/\bborder(-[a-z]+)*: (?!999px|16px)|box-shadow|font-serif|--color-gold/);
++  });
++
++  it("lists both Testaments side by side, with no switch between them", () => {
++    const source = code(FRONT);
++    for (const gone of ['role="tablist"', 'role="tab"', "lastTestament", "useState"]) expect(source.includes(gone), gone).toBe(false);
++    // On the narrowest phone and on the widest screen the New Testament stands beside the Old.
++    const areas = [...code(LOOK).matchAll(/grid-template-areas:\s*"([^"]+)"/g)].map((m) => m[1]);
++    expect(areas).toEqual(["old new", "old old new"]);
+     // Every book once, the Old Testament's first, each opening at its first chapter.
+-    expect(books).toContain("href={`/bible/${b.slug}/1`}");
+-    const listed = bibleCanon().flatMap(({ categories }) => categories.flatMap((c) => c.books.map((b) => b.slug)));
++    expect(source).toContain("href={`/bible/${b.slug}/1`}");
++    expect(part("Books")).toMatch(/of=\{old\.slice\(0, 2\)\}[\s\S]*of=\{old\.slice\(2\)\}[\s\S]*of=\{getNewTestamentCategories\(\)\}/);
++    const listed = [...getOldTestamentCategories(), ...getNewTestamentCategories()].flatMap((c) => c.books.map((b) => b.slug));
+     expect(listed).toHaveLength(BOOKS.length);
+     expect(new Set(listed).size).toBe(BOOKS.length);
+-    expect(bibleCanon().map((t) => t.testament)).toEqual(["OT", "NT"]);
+   });
+ 
+-  it("draws nothing for Continue reading when there is nothing to continue", () => {
+-    const source = code(CONTINUE);
+-    expect(source).toMatch(/if \(!last\) return null;/);
++  it("opens the reader's own place, the same as the Bible tab, and John 1 with nothing read", () => {
++    const place = part("OwnPlace");
++    expect(place).toContain("href={bibleTabHref(last)}");
++    expect(place).toContain("const at = begun ?? FIRST_PLACE;");
+     // The empty card's line, "Open any chapter and this card will remember
+-    // where you left off.", is not drawn anywhere on the page.
+-    for (const piece of [SHELL, ...UNDER_THE_PICTURE]) {
+-      expect(code(piece).includes("ui.openAnyChapterAndThis"), piece).toBe(false);
+-    }
++    // where you left off.", is not drawn.
++    expect(code(FRONT)).not.toContain("ui.openAnyChapterAndThis");
+   });
+ 
+-  it("uses only words the catalog already had", () => {
++  it("begins the day's readings, and each is a way in at its own place", () => {
++    const readings = part("Readings");
++    expect(readings).toContain("onClick={begin(i)}");
++    expect(readings).toContain("onClick={begin(0)}");
++    expect(readings).toMatch(/startReadingsFlow\(walk\);\s+if \(at > 0\) goToReading\(at\);/);
++    // The day is the device's own, never the day the app was built.
++    expect(readings).toContain("const day = useChurchDay();");
++  });
++
++  it("uses only words the catalogs already had", () => {
+     // No new wording went in with the new look: every line is one a reader
+     // has already been shown, in every language the app has.
+     const keys = [
+-      "bible.continueReading",
+-      "bible.continueAtVerse",
+-      "bible.continueAtVerseOf",
+-      "bible.appointedToday",
+-      "bible.readForCommemoration",
+-      "bible.kindGospelLong",
++      "bible.h1",
++      "bible.lead",
+       "bible.kindEpistleLong",
++      "bible.kindGospelLong",
+       "bible.kindOtLong",
++      "readingsFlow.startLabel",
++      "bible.readForCommemoration",
++      "today.prayNow.begin",
++      "onboard.day1.startHere.title",
++      "bible.continueReading",
++      "bible.continueAtVerseOf",
++      "bible.continueAtVerse",
++      "bible.oldTestamentShort",
++      "bible.newTestamentShort",
++      "plans.studyTools",
+       "plans.title",
+       "journal.title",
+-      "plans.studyTools",
+-      "bible.theOldTestament",
+-      "bible.theNewTestament",
+-      "bible.chAbbrev",
++      "bible.sourcesNotes",
++      "bible.sourceOt",
++      "bible.sourceNt",
++      "bible.sourceCommentary",
++      "bible.sourcePsalmNumbering",
++      "bible.sourceTrademark",
++      "bible.sourceTrademarkTail",
+     ];
+-    const en = getMessages("en");
+-    for (const key of keys) expect(en[key], key).toBeTruthy();
+-    const used = UNDER_THE_PICTURE.map(code).join("\n");
+-    for (const key of keys) expect(used.includes(`"${key}"`), key).toBe(true);
+-    // And each reading's kind is one of the three the rows can name.
+-    expect(code(READINGS)).toMatch(/gospel: "bible\.kindGospelLong",\s+epistle: "bible\.kindEpistleLong",\s+ot: "bible\.kindOtLong",/);
++    const source = code(FRONT);
++    const named = [...source.matchAll(/"((?:bible|readingsFlow|today|onboard|plans|journal)\.[A-Za-z0-9.]+)"/g)].map((m) => m[1]);
++    expect([...new Set(named)].sort()).toEqual([...keys, "bible.searchPlaceholder"].sort());
++    for (const { code: locale } of LOCALES) {
++      const words = getMessages(locale);
++      for (const key of [...keys, "bible.searchPlaceholder"]) expect(words[key], `${locale} ${key}`).toBeTruthy();
++    }
++  });
++
++  it("left none of its old parts behind", () => {
++    for (const gone of [
++      "components/mobile/BibleMobile.tsx",
++      "components/mobile/BibleBooks.tsx",
++      "components/mobile/BibleAppointedToday.tsx",
++      "components/mobile/BibleMobileContinue.tsx",
++      "components/mobile/BibleStudyRow.tsx",
++      "components/bible/BibleContinueDesktop.tsx",
++      "components/bible/BibleStudyLinks.tsx",
++      "components/bible/CategorizedBookList.tsx",
++      "components/bible/StartHereStrip.tsx",
++    ]) {
++      expect(existsSync(join(root, gone)), gone).toBe(false);
++    }
+   });
+ });
+diff --git a/lib/ui/__tests__/noSideStripes.test.ts b/lib/ui/__tests__/noSideStripes.test.ts
+index 326c1636..50958f13 100644
+--- a/lib/ui/__tests__/noSideStripes.test.ts
++++ b/lib/ui/__tests__/noSideStripes.test.ts
+@@ -201,7 +201,6 @@ type Divider = { file: string; has: string; why: string; screen?: true };
+ const DIVIDERS: Divider[] = [
+   // What readers see.
+   { file: "components/calendar/CalendarGrid.tsx", has: "grid grid-cols-7 border-l", why: "the month grid's lines", screen: true },
+-  { file: "components/mobile/BibleStudyRow.tsx", has: "border-s border-paper/[0.06]", why: "the line between the row's two halves", screen: true },
+   { file: "components/native/PressToCopy.tsx", has: "border-s border-paper/15 active:bg-night-soft", why: "the line between Copy and Quote in journal", screen: true },
+   { file: "components/native/PressToCopy.tsx", has: "border-s border-paper/15 px-4", why: "the line before Save, a prayer's own action in the hold's pill", screen: true },
+   { file: "components/shop/ShopSubTabs.tsx", has: "border-s border-white/8", why: "the line between the shop's tabs and the cart", screen: true },
+diff --git a/lib/ui/__tests__/pictureCorners.test.ts b/lib/ui/__tests__/pictureCorners.test.ts
+index 0a69841b..79bc21cc 100644
+--- a/lib/ui/__tests__/pictureCorners.test.ts
++++ b/lib/ui/__tests__/pictureCorners.test.ts
+@@ -18,8 +18,8 @@
+ //
+ // What a reader would notice if this broke: a thin bright line round the foot
+ // corners of the Bible and You pictures, or round the start corners of
+-// Today's readings. The export walk measures those corners (sections 23, 27
+-// and 28, cornerLift in scripts/export-walk.mjs); this holds the source.
++// Today's readings. The export walk measures Today's (section 23,
++// cornerLift in scripts/export-walk.mjs); this holds the source.
+ 
+ import fs from "node:fs";
+ import path from "node:path";
+diff --git a/lib/ui/__tests__/round12.test.ts b/lib/ui/__tests__/round12.test.ts
+index f296dcc2..e89836ce 100644
+--- a/lib/ui/__tests__/round12.test.ts
++++ b/lib/ui/__tests__/round12.test.ts
+@@ -35,7 +35,7 @@ describe("1. You says the streak once", () => {
+       expect(bars.length, file).toBeGreaterThan(0);
+       for (const bar of bars) expect(bar, file).toContain("streak={false}");
+     }
+-    for (const file of ["components/today/TodayMobileV3.tsx", "components/mobile/PrayersMobile.tsx", "components/mobile/BibleMobile.tsx", "components/mobile/DiscoverMobile.tsx"]) {
++    for (const file of ["components/today/TodayMobileV3.tsx", "components/mobile/PrayersMobile.tsx", "app/(app)/bible/page.tsx", "components/mobile/DiscoverMobile.tsx"]) {
+       expect(read(file), file).not.toContain("streak={false}");
+     }
+   });
+diff --git a/lib/whatsNew/__tests__/tour20.test.ts b/lib/whatsNew/__tests__/tour20.test.ts
+index 9cd0da5f..27884d6b 100644
+--- a/lib/whatsNew/__tests__/tour20.test.ts
++++ b/lib/whatsNew/__tests__/tour20.test.ts
+@@ -105,7 +105,7 @@ describe("the 2.0 tour as data", () => {
+     // The Bible's own top bar carries its i; John 1 has Listen; Theology draws the four ways once;
+     // the chant is in this build's library; Reading mode is where the season's look is chosen.
+     expect(at("section-info").route).toBe("/bible");
+-    expect(read("components/mobile/BibleMobile.tsx")).toContain('<MobileHeader titleKey="nav.bible" info="bible" quietPlus />');
++    expect(read("app/(app)/bible/page.tsx")).toContain('<MobileHeader titleKey="nav.bible" info="bible" quietPlus />');
+     expect(at("listen").route).toBe("/bible/john/1");
+     expect(at("ways").route).toBe("/theology");
+     expect(read("app/(app)/theology/page.tsx")).toContain("<WaysRows counts={counts} />");
+diff --git a/public/art/bible.avif b/public/art/bible.avif
+new file mode 100644
+index 0000000000000000000000000000000000000000..df96007272d559cae564c8d17787ef1107624d13
+GIT binary patch
+literal 8110
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/art/bible.webp b/public/art/bible.webp
+new file mode 100644
+index 0000000000000000000000000000000000000000..4b8e74269c18e42f2d01a5e271900f28d43d01ec
+GIT binary patch
+literal 14106
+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
+Yf5j{0egOG5%u3L^5uQ|sSd?`r0C+`gzyJUM
+
+literal 0
+HcmV?d00001
+
+diff --git a/scripts/art/build.mjs b/scripts/art/build.mjs
+index 90692b5a..4ffead3c 100644
+--- a/scripts/art/build.mjs
++++ b/scripts/art/build.mjs
+@@ -34,6 +34,7 @@ export const SOURCES = {
+   walkthroughs: ["mist/picked/discover-walkthroughs.jpg", 1024],
+   chat: ["mist/picked/discover-chat.jpg", 1024],
+   plus: ["mist/picked/plus-library.jpg", 1024],
++  bible: ["mist/picked/email-left-off.jpg", 1024],
+ };
+ 
+ fs.mkdirSync(OUT, { recursive: true });
+diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
+index 7a6bb23f..8acae47e 100644
+--- a/scripts/export-walk.mjs
++++ b/scripts/export-walk.mjs
+@@ -2438,8 +2438,8 @@ await section(26, async () => {
+ // the chapter's title and the name on its pill open one books sheet (the
+ // search, both Testaments as one list, the book being read open at its
+ // chapters, today's readings, the plans and the journal at its foot); and
+-// /bible stays the whole list, its picture and then rows, with no Old and
+-// New Testament switch. And his note 68: the verse a reader stopped at is
++// /bible stays the whole list, its picture, the day's readings and every
++// book, the two Testaments side by side, with no switch between them. And his note 68: the verse a reader stopped at is
+ // kept, leaving by any tap writes nothing, and a landing keeps its verse.
+ // The source is held by lib/bible/__tests__/lastRead.test.ts,
+ // booksSheet.test.ts and bibleAddresses.test.ts, lib/ui/__tests__/
+@@ -2640,40 +2640,44 @@ await section(27, async () => {
+     await ctx.close();
+   }
+ 
+-  // /bible, the whole list: the picture, then rows, and the books as one list.
+-  // The owner said of this screen on 2026-10-13: "this design has way too
+-  // much stuff going on here". Under the picture it was an empty card saying
+-  // a card would appear, two tinted pills, a band with a button and a lone
+-  // half width tile, and the first book began 1007 px down a phone 844 tall.
++  // /bible, the whole list, one page for every width (note 70): the picture, the day's readings with one way to begin, the
++  // reader's own place, then every book by its name, the Old Testament and the New side by side. The owner said of this screen on
++  // 2026-10-13: "this design has way too much stuff going on here": the first book began 1007 px down a phone 844 tall.
+   const look = (page) =>
+     page.evaluate(() => {
+-      const books = document.querySelector("[data-bible-books]");
+-      const body = books?.closest(".cascade");
+-      if (!body) return null;
++      const front = document.querySelector("[data-route-content] .bf");
++      if (!front) return null;
++      const seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
+       const flat = (n) => (n?.textContent ?? "").replace(/\s+/g, " ").trim();
+       const bar = document.querySelector("[data-tab-label]")?.closest("nav");
+-      const firstBook = books.querySelector("ul li a");
+-      const cont = body.querySelector("[data-bible-continue] a");
++      const picture = front.querySelector(".bf-pic img");
++      const place = front.querySelector("[data-bible-continue]");
++      const begin = front.querySelector("[data-bible-begin]");
++      const lists = ["#ot", "#nt"].map((id) => front.querySelector(id));
++      const books = lists.flatMap((l) => [...l.querySelectorAll("a")]).filter((a) => !a.closest(".bf-named"));
+       return {
+-        kinds: [...body.children].map((n) => n.tagName).join(" "),
+-        picture: !!body.querySelector("figure img"),
+-        cont: cont ? { href: cont.getAttribute("href"), start: flat(cont.children[0]), end: flat(cont.children[1]) } : null,
+-        heading: flat(body.querySelector("[data-bible-readings] p")),
+-        readings: [...body.querySelectorAll("[data-bible-readings] li a")].map((a) => ({ href: a.getAttribute("href"), start: flat(a.children[0]), end: flat(a.children[1]) })),
+-        study: [...body.querySelectorAll("[data-bible-study] a")].map((a) => ({ href: a.getAttribute("href"), text: flat(a) })),
+-        testaments: [...books.querySelectorAll("h2")].map(flat),
+-        books: books.querySelectorAll("ul li a").length,
+-        first: firstBook ? { href: firstBook.getAttribute("href"), text: flat(firstBook.children[0]) } : null,
++        picture: !!picture && picture.complete && picture.naturalWidth > 0,
++        names: [...document.querySelectorAll("h1")].filter(seen).map(flat),
++        heading: flat(front.querySelector("#bible-today")),
++        readings: [...front.querySelectorAll("[data-bible-readings] li a")].map((a) => ({ href: a.getAttribute("href"), kind: flat(a.children[0]), ref: flat(a.children[1]) })),
++        begin: begin ? { href: begin.getAttribute("href"), text: flat(begin) } : null,
++        place: seen(place) ? { href: place.getAttribute("href"), name: flat(place.children[0]), line: flat(place.children[1]) } : null,
++        study: [...front.querySelectorAll("[data-bible-study] a")].map((a) => ({ href: a.getAttribute("href"), text: flat(a) })),
++        testaments: lists.map((l) => flat(l.querySelector("h2"))),
++        books: books.length,
++        first: lists.map((l) => { const a = l.querySelector("a"); return { href: a.getAttribute("href"), text: flat(a), top: Math.round(a.getBoundingClientRect().top) }; }),
++        named: [...front.querySelectorAll(".bf-named a")].map((a) => a.getAttribute("href")),
++        low: books.filter((a) => a.getBoundingClientRect().height < 43.5).map(flat),
++        cut: books.filter((a) => a.scrollWidth > a.clientWidth + 1).map(flat),
+         switch: document.querySelectorAll("[data-route-content] [role=tablist]").length,
+         // Anything drawn in another look: the old band, a tinted card or tile, a pill, gold.
+-        others: body.querySelectorAll(".lm-feature, .lm-card, [class*='premium'], [class*='gold'], [class*='rounded-pill']").length,
+-        firstBookAt: Math.round(firstBook ? firstBook.getBoundingClientRect().top : innerHeight * 3),
++        others: [...front.querySelectorAll(".lm-feature, .lm-card, [class*='premium'], [class*='gold'], [class*='rounded-pill']")].filter((e) => seen(e) && !e.closest("[data-tab-topbar]")).length,
+         barTop: Math.round(bar ? bar.getBoundingClientRect().top : innerHeight),
+       };
+     });
+   const openList = async (page) => {
+     await go(page, "/bible/");
+-    await page.waitForFunction(() => document.querySelector("[data-bible-readings] li a") && document.querySelector("[data-bible-books]"), null, { timeout: 20000 }).catch(() => {});
++    await page.waitForFunction(() => document.querySelector("[data-bible-readings] li a") && document.querySelector("[data-bible-continue][data-known]"), null, { timeout: 20000 }).catch(() => {});
+     await page.waitForTimeout(1200);
+   };
+   const READING = /^\/bible\/[a-z0-9-]+\/\d+\/?#v\d+$/;
+@@ -2682,30 +2686,21 @@ await section(27, async () => {
+     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+     await openList(page);
+     const got = await look(page);
+-    must(!!got && got.kinds === "P FIGURE SECTION NAV DIV", `/bible with nothing read is the picture, the day's readings, the study row and the books, and nothing else (${got?.kinds})`);
+-    must(!!got && got.picture && got.cont === null, "with no Continue row, and no card saying one will appear");
++    must(!!got && got.picture && got.names.join(" | ") === en["nav.bible"], `/bible opens on its picture, and its bar alone says its name (${got?.names.join(" | ")})`);
+     must(
+-      !!got && got.readings.length >= 1 && got.readings.length <= 3 && got.readings.every((r) => READING.test(r.href) && /\d/.test(r.start) && [en["bible.kindGospelLong"], en["bible.kindEpistleLong"], en["bible.kindOtLong"]].includes(r.end)),
+-      `the day's readings are rows, the reference and which reading it is (${got?.readings.map((r) => `${r.start} / ${r.end}`).join(", ")})`,
++      !!got && got.readings.length >= 1 && got.readings.length <= 6 && got.readings.every((r) => READING.test(r.href) && /\d/.test(r.ref) && [en["bible.kindGospelLong"], en["bible.kindEpistleLong"], en["bible.kindOtLong"]].includes(r.kind)),
++      `the day's readings follow, each with which reading it is and its reference (${got?.readings.map((r) => `${r.kind} / ${r.ref}`).join(", ")})`,
+     );
+-    must(!!got && [en["bible.appointedToday"], en["bible.readForCommemoration"]].includes(got.heading), `under the heading the tab always gave them (${got?.heading})`);
+-    must(!!got && got.study.length === 2 && got.study[0].href.replace(/\/$/, "") === "/plans" && got.study[1].href.replace(/\/$/, "") === "/journal" && got.study[0].text === en["plans.title"] && got.study[1].text === en["journal.title"], "Reading plans and Your journal are one row of two halves");
+-    must(!!got && got.switch === 0 && got.testaments.join(" | ") === `${en["bible.theOldTestament"]} | ${en["bible.theNewTestament"]}` && got.books === 78, `the books are both Testaments as one list, all 78, with no switch (${got?.testaments.join(" | ")}; ${got?.books} rows; ${got?.switch} switches)`);
+-    must(!!got && /^\/bible\/genesis\/1\/?$/.test(got.first?.href ?? "") && got.first?.text === en["bible.books.genesis"], `in the Church's order, Genesis first (${got?.first?.text} ${got?.first?.href})`);
++    must(got?.heading === en["readingsFlow.startLabel"], `under their heading (${got?.heading})`);
++    must(!!got?.begin && got.begin.href === got.readings[0]?.href && got.begin.text === en["today.prayNow.begin"], `and one button that begins the first of them (${got?.begin?.text}, to ${got?.begin?.href})`);
++    must(!!got?.place && /^\/bible\/john\/1\/?$/.test(got.place.href) && got.place.name === `${en["bible.books.john"]} 1` && got.place.line === en["onboard.day1.startHere.title"], `with nothing read the reader's place is John 1, as the tab's is (${got?.place?.name} / ${got?.place?.line})`);
++    must(!!got && got.study.length === 2 && got.study[0].href.replace(/\/$/, "") === "/plans" && got.study[1].href.replace(/\/$/, "") === "/journal" && got.study[0].text === en["plans.title"] && got.study[1].text === en["journal.title"], "Reading plans and Your journal are two rows under the books");
++    must(!!got && got.switch === 0 && got.testaments.join(" | ") === `${en["bible.oldTestamentShort"]} | ${en["bible.newTestamentShort"]}` && got.books === 78, `the books are both Testaments, all 78, with no switch (${got?.testaments.join(" | ")}; ${got?.books} rows; ${got?.switch} switches)`);
++    must(!!got && /^\/bible\/genesis\/1\/?$/.test(got.first[0].href) && got.first[0].text === en["bible.books.genesis"] && /^\/bible\/matthew\/1\/?$/.test(got.first[1].href), `in the Church's order, Genesis first in the one and Matthew in the other (${got?.first.map((f) => f.text).join(", ")})`);
++    must(!!got && got.first[0].top === got.first[1].top && got.first[0].top + 44 <= got.barTop, `side by side, and both on the first screen (their first rows at ${got?.first.map((f) => f.top).join(" and ")} px, the bar at ${got?.barTop}; Genesis stood at 1007 once)`);
++    must(!!got && got.named.some((h) => /^\/bible\/daniel\/13\/?$/.test(h)), `Susanna has her own door under Daniel (${got?.named.join(", ")})`);
++    must(!!got && got.low.length === 0 && got.cut.length === 0, `every book's row is a finger tall and none is cut short${got?.low.length || got?.cut.length ? `: ${[...got.low, ...got.cut].slice(0, 3).join(", ")}` : ""}`);
+     must(!!got && got.others === 0, `nothing under the header is drawn in another look: no band, tinted card, pill or gold (${got?.others})`);
+-    must(!!got && got.firstBookAt < got.barTop - 40, `the first book is on the first screen (its row begins at ${got?.firstBookAt} px, the bar at ${got?.barTop}; it began at 1007)`);
+-    // The picture's foot corners are as dark as its wash, with no line of
+-    // the manuscript round them: the wash lay over the picture and was
+-    // clipped to the curve on its own (found with the owner's build 80 note
+-    // 1). SectionMasthead.tsx and .masthead-picture in globals.css;
+-    // lib/ui/__tests__/pictureCorners.test.ts holds the source.
+-    try {
+-      await page.waitForFunction(() => { const img = document.querySelector(".cascade > figure img"); return !!img && img.complete && img.naturalWidth > 0; }, null, { timeout: 10000 }).catch(() => {});
+-      const lift = await cornerLift(page, ".cascade > figure", ["bottom-start", "bottom-end"]);
+-      must(lift.lift <= 4, `the picture's foot corners are as dark as its wash, with no line of the picture round them (${lift.lift} levels over the plate inside along the curve, ${lift.most} at its lightest; 1.8's markup measured 25)`);
+-    } catch (e) {
+-      must(false, `the picture's corners could not be measured: ${firstLine(e)}`);
+-    }
+     await page.screenshot({ path: path.join(SHOTS, "bible-tab-phone.png") });
+     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+     await ctx.close();
+@@ -2715,8 +2710,7 @@ await section(27, async () => {
+     const { ctx, page } = await open({ width: 390, height: 844, phone: true, set: { "purify:bible:last": JSON.stringify({ book: "john", bookName: "John", chapter: 3, verse: 16, totalVerses: 36, ts: 1 }) } });
+     await openList(page);
+     const got = await look(page);
+-    must(!!got && got.kinds === "P FIGURE UL SECTION NAV DIV", `a phone part way through a chapter has one more row, over the readings (${got?.kinds})`);
+-    must(!!got?.cont && /^\/bible\/john\/3\/?#v16$/.test(got.cont.href) && got.cont.start === `${en["bible.books.john"]} 3` && got.cont.end === squeeze(en["bible.continueAtVerseOf"].replace("{verse}", "16").replace("{total}", "36")), `which goes back to the verse (${got?.cont?.start} / ${got?.cont?.end}, to ${got?.cont?.href})`);
++    must(!!got?.place && /^\/bible\/john\/3\/?#v16$/.test(got.place.href) && got.place.name === `${en["bible.books.john"]} 3` && got.place.line === squeeze(en["bible.continueAtVerseOf"].replace("{verse}", "16").replace("{total}", "36")), `a phone part way through a chapter goes back to the verse (${got?.place?.name} / ${got?.place?.line}, to ${got?.place?.href})`);
+     const href = await page.locator("[data-tab-bar] a").nth(1).getAttribute("href");
+     must(/^\/bible\/john\/3\/?#v16$/.test(href ?? ""), `and the Bible tab goes there too (${href})`);
+     await page.screenshot({ path: path.join(SHOTS, "bible-tab-phone-continue.png") });
+@@ -2727,10 +2721,10 @@ await section(27, async () => {
+     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, locale: "el-GR", set: { "purify:bible:last": JSON.stringify({ book: "1-thessalonians", bookName: "1 Thessalonians", chapter: 5, verse: 1, totalVerses: 28, ts: 1 }) } });
+     await openList(page);
+     const got = await look(page);
+-    must(!!got?.cont && /^\/bible\/1-thessalonians\/5\/?$/.test(got.cont.href) && got.cont.start === `${el["bible.books.1-thessalonians"]} 5` && got.cont.end === el["bible.continueReading"], `a phone set to Greek names the book and the way back in Greek (${got?.cont?.start} / ${got?.cont?.end})`);
+-    must(!!got && [el["bible.appointedToday"], el["bible.readForCommemoration"]].includes(got.heading) && got.readings.every((r) => [el["bible.kindGospelLong"], el["bible.kindEpistleLong"], el["bible.kindOtLong"]].includes(r.end)), `and the readings' heading and kinds (${got?.heading}: ${got?.readings.map((r) => r.end).join(", ")})`);
+-    must(!!got && got.study.length === 2 && got.study[0].text === el["plans.title"] && got.study[1].text === el["journal.title"], `and the study row (${got?.study.map((s) => s.text).join(", ")})`);
+-    must(!!got && got.testaments.join(" | ") === `${el["bible.theOldTestament"]} | ${el["bible.theNewTestament"]}`, `and the two Testaments (${got?.testaments.join(" | ")})`);
++    must(!!got?.place && /^\/bible\/1-thessalonians\/5\/?$/.test(got.place.href) && got.place.name === `${el["bible.books.1-thessalonians"]} 5` && got.place.line === el["bible.continueReading"], `a phone set to Greek names the book and the way back in Greek (${got?.place?.name} / ${got?.place?.line})`);
++    must(!!got && got.heading === el["readingsFlow.startLabel"] && got.readings.every((r) => [el["bible.kindGospelLong"], el["bible.kindEpistleLong"], el["bible.kindOtLong"]].includes(r.kind)), `and the readings' heading and kinds (${got?.heading}: ${got?.readings.map((r) => r.kind).join(", ")})`);
++    must(!!got && got.study.length === 2 && got.study[0].text === el["plans.title"] && got.study[1].text === el["journal.title"], `and the two tools (${got?.study.map((s) => s.text).join(", ")})`);
++    must(!!got && got.testaments.join(" | ") === `${el["bible.oldTestamentShort"]} | ${el["bible.newTestamentShort"]}` && got.first[0].top === got.first[1].top && got.cut.length === 0, `and the two Testaments, their books still beginning on one line (${got?.testaments.join(" | ")})`);
+     await page.screenshot({ path: path.join(SHOTS, "bible-tab-phone-el.png") });
+     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+     await ctx.close();
+diff --git a/tests/smoke/tablet-shell.spec.ts b/tests/smoke/tablet-shell.spec.ts
+index 139a2a78..77bd9ce6 100644
+--- a/tests/smoke/tablet-shell.spec.ts
++++ b/tests/smoke/tablet-shell.spec.ts
+@@ -47,13 +47,17 @@ test.describe("native app shell on a tablet (Capacitor UA, 1024x768)", () => {
+     expect(scrollW).toBeLessThanOrEqual(innerW + 1);
+   });
+ 
+-  test("Bible index shows the mobile screen, not the website's", async ({ page }) => {
++  test("Bible index is one page, and both Testaments stand side by side on it", async ({ page }) => {
+     await page.goto("/bible");
+     await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+-    // The desktop twin is `hidden md:block native-md-hidden`. Its masthead
+-    // headpiece must not be painted inside the shell.
+-    const desktopTwin = page.locator("div.hidden.md\\:block.md\\:native\\:hidden");
+-    await expect(desktopTwin).toBeHidden();
++    // One page for the website and the apps (note 70, 2026-12-27): there is
++    // no second one for a computer that could be painted here as well.
++    await expect(page.locator("h1").filter({ visible: true })).toHaveCount(1);
++    const old = await page.locator('main a[href^="/bible/genesis"]').filter({ visible: true }).first().boundingBox();
++    const fresh = await page.locator('main a[href^="/bible/matthew"]').filter({ visible: true }).last().boundingBox();
++    expect(old, "Genesis is on the page").not.toBeNull();
++    expect(fresh, "Matthew is on the page").not.toBeNull();
++    expect(Math.abs(old!.y - fresh!.y), "the two Testaments begin on one line").toBeLessThan(4);
+   });
+ 
+   test("Bible chapter keeps the phone's round buttons and the chapter pill", async ({ page }) => {

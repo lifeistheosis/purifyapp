@@ -1,0 +1,15 @@
+{
+  "what": "Two small things on top of what is live (46d83cb2c, tree f1b47061): the heading over a saint's events in History with two Theodoras told apart, and a reader who chose no name goes by their handle. Round 1's checker reads the difference alone. It goes up at Edgar's typed yes, before round 2.",
+  "base": "8b3a9dcd",
+  "of": [
+    "-docs/plans/v2.1/website-early/two-prayers.patch",
+    "docs/plans/v2.1/desktop/profile/profile.patch",
+    "docs/plans/v2.1/desktop/profile/lilies-wait.patch",
+    "docs/plans/v2.1/desktop/small-sheet/small-sheet.patch",
+    "docs/plans/v2.1/desktop/shop-front/shop-front.patch",
+    "docs/plans/v2.1/desktop/pro-beside-plus/pro-beside-plus.patch",
+    "commit 78fd62eb5",
+    "docs/plans/v2.1/desktop/names/names.patch",
+    "docs/plans/v2.1/desktop/two-small-dates.patch"
+  ]
+}

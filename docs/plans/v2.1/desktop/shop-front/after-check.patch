@@ -1,0 +1,295 @@
+diff --git a/app/globals.css b/app/globals.css
+index ead953500..0c73eff65 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -3792,10 +3792,6 @@ html[data-reading-mode="parchment"] .mist-hero-day {
+   from { opacity: 0; transform: translateY(32px); }
+   to { opacity: 1; transform: none; }
+  }
+- @keyframes eikon-drift {
+-  from { transform: translateY(-8%); }
+-  to { transform: translateY(8%); }
+- }
+  @keyframes eikon-macro {
+   from { opacity: 0.35; transform: scale(1.18); }
+   to { opacity: 1; transform: none; }
+@@ -3818,10 +3814,6 @@ html[data-reading-mode="parchment"] .mist-hero-day {
+     size, four times slower: 145 ms of style and layout over six swipes with
+     it, 37 without). The grid now stands still everywhere, as it always did
+     on the iPad. EIKON's own pages keep theirs. */
+- .eikon-drift {
+-  animation: eikon-drift linear both;
+-  animation-timeline: view();
+- }
+  .eikon-macro {
+   animation: eikon-macro linear both;
+   animation-timeline: view();
+@@ -3837,7 +3829,7 @@ html[data-reading-mode="parchment"] .mist-hero-day {
+    every piece whole and in its place (the arbiter's call, 2026-11-14; the gate's
+    reduced pass read "transform with the scroll" on three pieces). After the
+    @supports block, so at the same weight it wins. */
+-:where([data-motion="reduce"]) :is(.eikon-veil-in, .eikon-rule-in, .eikon-rise, .eikon-drift, .eikon-macro, .eikon-hero) {
++:where([data-motion="reduce"]) :is(.eikon-veil-in, .eikon-rule-in, .eikon-rise, .eikon-macro, .eikon-hero) {
+  animation: none;
+ }
+ 
+diff --git a/components/plans/PlanPath.tsx b/components/plans/PlanPath.tsx
+index d3dba12eb..3d65f9063 100644
+--- a/components/plans/PlanPath.tsx
++++ b/components/plans/PlanPath.tsx
+@@ -21,7 +21,7 @@
+ // into view, the scroll driving them (.path-rise, globals.css), and the day
+ // just read fills its mark when the finish lands (.path-fill). The long
+ // list does not move: a scroll-driven animation per row is what made the
+-// shop's grid stutter on Android (globals.css, the note above .eikon-drift).
++// shop's grid stutter on Android (globals.css, the note above .eikon-macro).
+ 
+ import Link from "next/link";
+ import { useId, useState } from "react";
+diff --git a/components/shop/ShopHomeClient.tsx b/components/shop/ShopHomeClient.tsx
+index c0532ec5c..0b5c11237 100644
+--- a/components/shop/ShopHomeClient.tsx
++++ b/components/shop/ShopHomeClient.tsx
+@@ -85,17 +85,21 @@ export function ShopHomeClient({ signed = false }: { signed?: boolean }) {
+     () => seed.catalogue ?? peekShopProducts(CATALOGUE),
+   );
+ 
+-  // Each piece once. The home payload carries three overlapping lists; the
+-  // first appearance wins and the whole set is ordered by availability
+-  // (a stable sort, so the catalogue's own order holds within each group).
++  // Each piece once. The home payload carries three overlapping lists, all
++  // short (homeAnswer, lib/shop/answers.server.ts), so the catalogue comes
++  // after them: a kind is counted whole, and says "See all" when it has more
++  // than the front shows. The first appearance wins and the whole set is
++  // ordered by availability (a stable sort, so the catalogue's own order holds
++  // within each group). Nothing made of it is drawn before the catalogue has
++  // answered (`settled`), so its coming moves nothing.
+   const collection = useMemo(() => {
+     if (!data) return [];
+     const seen = new Map<string, ShopProductFull>();
+-    for (const p of [...data.featured, ...data.readyToShip, ...data.recent]) {
++    for (const p of [...data.featured, ...data.readyToShip, ...data.recent, ...(pool ?? [])]) {
+       if (!seen.has(p.slug)) seen.set(p.slug, p);
+     }
+     return [...seen.values()].sort(byAvailability);
+-  }, [data]);
++  }, [data, pool]);
+ 
+   // Nothing is picked until the catalogue has answered, so the featured icon
+   // is never swapped for another under the reader's eye, and New in and the
+diff --git a/components/shop/eikon/EikonStory.tsx b/components/shop/eikon/EikonStory.tsx
+index 7d339b5df..6de2311e1 100644
+--- a/components/shop/eikon/EikonStory.tsx
++++ b/components/shop/eikon/EikonStory.tsx
+@@ -14,10 +14,10 @@ import type { ShopProductFull } from "@/lib/shop/types";
+  * Four frames, then the ordinary product page underneath, where the buy bar,
+  * the details, the reviews and the policies all still live:
+  *
+- *   1. THE PIECE. The photograph alone on obsidian, the title, one line.
+- *   2. ITS MAKING. The same photograph, blurred and huge, drifting behind
+- *      the facts the listing already holds: who made it, how, from what,
+- *      where. Nothing is written that the listing does not say.
++ *   1. THE PIECE. The photograph alone on the shop's plate, the title, one line.
++ *   2. ITS MAKING. The facts the listing already holds, on the plain plate:
++ *      who made it, how, from what, where. Nothing is written that the
++ *      listing does not say, and nothing stands behind the words (no glow).
+  *   3. UP CLOSE. The listing's own photographs, enlarged, one after another.
+  *      Skipped when the photograph is marked representative: a close look at
+  *      a stand-in would be a close look at something the buyer is not getting.
+@@ -59,7 +59,12 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
+     // overflow-clip, never overflow-hidden: hidden makes this a scroll
+     // container, and every view() timeline inside would then follow a box
+     // that never scrolls, freezing each frame part way through its motion.
+-    <div className="dark-island relative -mx-5 overflow-clip bg-[#0a0a0a] text-paper md:-mx-8">
++    //
++    // The ground is the shop's one flat plate (.shop-vitrine, app/globals.css), the lists' and the gallery's, in the
++    // reader's own palette: a piece looks the same wherever it stands. On the near-black it had, a black piece melted
++    // into it once the light behind it was gone (round 1's checker, 2026-12-27).
++    // Where the page has room at its sides, it has the plate's own corners.
++    <div className="shop-vitrine relative -mx-5 overflow-clip text-paper md:-mx-8 min-[1101px]:rounded-2xl">
+       {/* 1. The piece. */}
+       {/* On a phone the buy bar is fixed along the foot of the screen, so
+           the first frame is sized to the space above it, not the whole
+@@ -79,20 +84,16 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
+           {product.title}
+         </h1>
+         {hook ? <p className="relative mt-4 max-w-[36ch] text-pretty font-serif text-lede italic text-paper/80">{hook}</p> : null}
+-        <div aria-hidden className="relative mt-12 hidden h-10 w-px md:block" style={{ background: "linear-gradient(rgba(255,255,255,0.45), transparent)" }} />
++        <div aria-hidden className="relative mt-12 hidden h-10 w-px md:block" style={{ background: "linear-gradient(color-mix(in srgb, var(--color-paper) 45%, transparent), transparent)" }} />
+       </section>
+ 
+       {/* 2. Its making. */}
+       {facts.length > 0 ? (
+-        <section aria-label={t("shop.details")} className="relative flex min-h-[80svh] items-center overflow-clip px-6 py-24">
+-          <div aria-hidden className="eikon-drift absolute inset-[-12%]">
+-            <Image src={hero.media_url} alt="" fill sizes="100vw" className="scale-125 object-cover opacity-35 blur-2xl" />
+-          </div>
+-          <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-[#0a0a0a] via-[#0a0a0a]/40 to-[#0a0a0a]" />
++        <section aria-label={t("shop.details")} className="relative px-6 py-24">
+           <dl className="relative mx-auto grid w-full max-w-[560px] gap-10">
+             {facts.map((f) => (
+               <div key={f.term} className="eikon-rise text-center">
+-                <dt className="font-sans text-caption text-paper/55">{f.term}</dt>
++                <dt className="font-sans text-caption text-paper/75">{f.term}</dt>
+                 <dd className="mt-2 text-balance font-serif text-title leading-snug text-paper">{f.value}</dd>
+               </div>
+             ))}
+@@ -118,11 +119,11 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
+ 
+       {/* 4. The close: the page carries on into the buy bar below. */}
+       <section className="relative px-6 pb-20 pt-16 text-center">
+-        <div aria-hidden className="mx-auto h-px w-24" style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)" }} />
++        <div aria-hidden className="mx-auto h-px w-24" style={{ background: "linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-paper) 40%, transparent), transparent)" }} />
+         <p className="eikon-rise mt-10 font-sans text-title tabular-nums tracking-[0.06em] text-paper">
+           {formatPrice(product.price_cents)}
+         </p>
+-        <p className="mt-2 font-serif text-detail italic text-paper/55">{product.store.public_name}</p>
++        <p className="mt-2 font-serif text-detail italic text-paper/75">{product.store.public_name}</p>
+       </section>
+     </div>
+   );
+diff --git a/lib/shop/__tests__/frontWhole.test.ts b/lib/shop/__tests__/frontWhole.test.ts
+new file mode 100644
+index 000000000..295142418
+--- /dev/null
++++ b/lib/shop/__tests__/frontWhole.test.ts
+@@ -0,0 +1,98 @@
++// The shop's front page keeps its promise however the shop grows (docs/plans/shop/front-page.md, "A larger shop"): every
++// piece for sale stands on it once, or its kind says "See all". It counted its kinds in the home's short lists (eight,
++// eight and twelve pieces) and not in the catalogue, so past about twelve pieces some were on no part of the page and
++// nothing said so (round 1's checker, docs/plans/v2.1/desktop/round-1.md, List 1, 4). The real page is drawn here.
++import { createElement } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { describe, expect, it } from "vitest";
++
++import { ShopHomeClient } from "@/components/shop/ShopHomeClient";
++import { ShopSeedProvider } from "@/lib/shop/seed";
++import type { ShopHomeData, ShopProductFull } from "@/lib/shop/types";
++
++const KIND_CATEGORY = { icons: "saints", crosses: "crosses", prayer: "prayer_ropes", accessories: "apparel", flags: "flags", home: "home_decor", books: "books" } as const;
++type Kind = keyof typeof KIND_CATEGORY;
++
++/** A shop of made-up pieces: how many of each kind, and the kinds with none left. The first is the newest. */
++function shopOf(counts: Partial<Record<Kind, number>>, gone: Kind[] = []): ShopProductFull[] {
++  const kinds = Object.keys(counts) as Kind[];
++  const most = Math.max(...Object.values(counts));
++  // Turn by turn, as a shop grows: no kind is all new or all old.
++  const order = Array.from({ length: most }, (_, i) => kinds.filter((k) => i < counts[k]!).map((k) => ({ k, i }))).flat();
++  return order.map(
++    ({ k, i }, at) =>
++      ({
++        id: `${k}-${i + 1}`,
++        slug: `${k}-${i + 1}`,
++        title: `${k} ${i + 1}`,
++        subtitle: null,
++        category: KIND_CATEGORY[k],
++        classification: k === "icons" ? "printed_icon" : "other",
++        inventory_status: gone.includes(k) ? "out_of_stock" : "ready_to_ship",
++        quantity_available: null,
++        price_cents: 1000,
++        currency: "usd",
++        created_at: new Date(Date.UTC(2026, 10, 1) - at * 86_400_000).toISOString(),
++        media: [{ id: `m-${k}-${i}`, media_url: `/shop/${k}-${i + 1}.webp`, alt_text: "", is_primary: true, sort_order: 0 }],
++        subjects: [],
++        variants: [],
++        store: { slug: "eikon", public_name: "EIKON" },
++      }) as unknown as ShopProductFull,
++  );
++}
++
++/** The home's answer, cut as the server cuts it (homeAnswer, lib/shop/answers.server.ts). */
++function homeOf(all: ShopProductFull[]): ShopHomeData {
++  return {
++    featured: all.slice(0, 8),
++    readyToShip: all.filter((p) => p.inventory_status === "ready_to_ship").slice(0, 8),
++    recent: all.slice(0, 12),
++    stores: [],
++    eikon: null,
++    categories: {},
++  } as unknown as ShopHomeData;
++}
++
++function front(all: ShopProductFull[]) {
++  const html = renderToStaticMarkup(
++    createElement(ShopSeedProvider, { seed: { home: homeOf(all), catalogue: all } } as Parameters<typeof ShopSeedProvider>[0], createElement(ShopHomeClient)),
++  );
++  const kind = (id: Kind) => new RegExp(`<section[^>]*(?:id|aria-labelledby)="shop-${id}[^"]*".*?</section>`, "s").exec(html)?.[0] ?? null;
++  return { html, kind, pieces: (part: string) => [...part.matchAll(/data-carry="([^"]+)"/g)].map((m) => m[1]) };
++}
++
++const SHOPS: [name: string, all: ShopProductFull[]][] = [
++  ["13 pieces, a kind of five and a kind of one", shopOf({ icons: 4, crosses: 5, prayer: 3, flags: 1 })],
++  ["17 pieces", shopOf({ icons: 6, crosses: 5, prayer: 3, accessories: 2, flags: 1 })],
++  ["40 pieces", shopOf({ icons: 14, crosses: 9, prayer: 6, accessories: 5, flags: 4, books: 1, home: 1 })],
++  ["17 pieces, a kind of five all sold out", shopOf({ icons: 6, crosses: 5, prayer: 3, accessories: 2, flags: 1 }, ["crosses"])],
++];
++
++describe("the shop's front, however many pieces are for sale", () => {
++  it.each(SHOPS)("%s: every piece for sale stands on it, or its kind says See all", (_, all) => {
++    const { html, kind, pieces } = front(all);
++    const missing = all.filter((p) => p.inventory_status !== "out_of_stock" && !pieces(html).some((c) => c.endsWith(p.slug)));
++    for (const p of missing) {
++      const id = (Object.keys(KIND_CATEGORY) as Kind[]).find((k) => KIND_CATEGORY[k] === p.category)!;
++      expect(kind(id), `${p.slug} is not on the front, and its kind is not either`).not.toBeNull();
++      expect(kind(id), `${p.slug} is not on the front, and ${id} has no way to it`).toContain(`href="/shop/category/${p.category}"`);
++    }
++  });
++
++  it.each(SHOPS)("%s: a kind shows four at most, and says See all only when it has more", (_, all) => {
++    const { html, kind, pieces } = front(all);
++    for (const id of Object.keys(KIND_CATEGORY) as Kind[]) {
++      const part = kind(id);
++      if (!part) continue;
++      const shown = pieces(part);
++      expect(shown.length).toBeLessThanOrEqual(4);
++      const absent = all.filter((p) => p.category === KIND_CATEGORY[id] && p.inventory_status !== "out_of_stock" && !pieces(html).some((c) => c.endsWith(p.slug)));
++      expect(part.includes('href="/shop/category/'), `${id}: ${absent.length} not on the page`).toBe(absent.length > 0);
++    }
++  });
++
++  it("a kind with nothing left for sale does not stand on it", () => {
++    expect(front(SHOPS[3][1]).kind("crosses")).toBeNull();
++    expect(front(SHOPS[1][1]).kind("crosses")).not.toBeNull();
++  });
++});
+diff --git a/lib/ui/__tests__/lookSurfaces.test.ts b/lib/ui/__tests__/lookSurfaces.test.ts
+index e54b3e977..9df378b51 100644
+--- a/lib/ui/__tests__/lookSurfaces.test.ts
++++ b/lib/ui/__tests__/lookSurfaces.test.ts
+@@ -165,10 +165,6 @@ const NAMED: Named = {
+   "components/ui/ConfirmDialog.tsx: rgba(183,176,163,0.45)": "a hairline in the confirm dialog that fades at both ends: a warm grey that reads on every palette",
+   "components/shop/eikon/EikonBoutique.tsx: bg-[#0a0a0a]": EIKON_ROOM,
+   "components/shop/eikon/EikonBoutique.tsx: bg-[#141414]": EIKON_ROOM,
+-  "components/shop/eikon/EikonStory.tsx: bg-[#0a0a0a]": EIKON_ROOM,
+-  "components/shop/eikon/EikonStory.tsx: from-[#0a0a0a]": EIKON_ROOM,
+-  "components/shop/eikon/EikonStory.tsx: via-[#0a0a0a]/40": EIKON_ROOM,
+-  "components/shop/eikon/EikonStory.tsx: to-[#0a0a0a]": EIKON_ROOM,
+ };
+ 
+ /**
+diff --git a/lib/ui/__tests__/motionDoctrine.test.ts b/lib/ui/__tests__/motionDoctrine.test.ts
+index c40778033..c6d7f1707 100644
+--- a/lib/ui/__tests__/motionDoctrine.test.ts
++++ b/lib/ui/__tests__/motionDoctrine.test.ts
+@@ -163,7 +163,7 @@ describe("motion doctrine", () => {
+     while ((m = re.exec(src))) {
+       if (m[1].includes(SWITCH)) escapes.push({ selector: m[1], body: m[2], at: m.index });
+     }
+-    for (const cls of ["eikon-veil-in", "eikon-rule-in", "eikon-rise", "eikon-drift", "eikon-macro", "eikon-hero"]) {
++    for (const cls of ["eikon-veil-in", "eikon-rule-in", "eikon-rise", "eikon-macro", "eikon-hero"]) {
+       const given = [...src.matchAll(new RegExp(`\\.${cls}\\s*\\{[^}]*animation`, "g"))];
+       expect(given.length, `.${cls} gives an animation`).toBeGreaterThan(0);
+       const last = given[given.length - 1].index ?? 0;
+diff --git a/scripts/gate/frames.mjs b/scripts/gate/frames.mjs
+index addb9453f..f687ac8f8 100644
+--- a/scripts/gate/frames.mjs
++++ b/scripts/gate/frames.mjs
+@@ -1280,7 +1280,7 @@ function plant(kind) {
+ 
+ /** What a planted change needs standing before the recording: the swap's bar and the route's box. */
+ function prepare(kind) {
+-  // A picture moved by the scroll alone, as EIKON's story moves its pieces with motion on (app/globals.css, .eikon-drift):
++  // A picture moved by the scroll alone, as EIKON's story moves its pieces with motion on (app/globals.css, .eikon-macro):
+   // a view timeline, which runs as long as the picture is on the screen and moves only as the page scrolls.
+   if (kind.startsWith("scrolldriven")) {
+     const st = document.createElement("style");

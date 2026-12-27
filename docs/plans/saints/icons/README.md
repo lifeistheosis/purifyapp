@@ -2,7 +2,9 @@
 
 Nine have one, each opened and read at its source page on 2026-12-26, first by the one who found it and then by the Underseer. **St. Macrina has none yet.** The full rights rows are `rights.ts.txt` (they stand in `lib/saints/iconRights.ts` once the patch is in), where each face stands is `faces.json`, and what a saint without a picture waits for is `waiting.json`.
 
-**How they were fetched.** Commons' picture host refuses a plain client under its robot policy, which asks for contact details we do not give. Its pages answer, so the rights were read there, and the pictures came from the museum, or from the site Commons names as its source. They were cut by hand to the house's 315 by 420, never enlarged and never recoloured.
+**How they were fetched.** Commons' picture host refuses a plain client under its robot policy, which asks for contact details we do not give. Its pages answer, so the rights were read there, and the pictures came from the museum, or from the site Commons names as its source. They were cut by hand to the house's 315 by 420, never enlarged and never recoloured. **St. Demetrius has a second cut, for his book's cover alone** (`demetrius-of-thessalonica-book.jpg`, 400 by 600, December 27): a little lower on the same icon, so that the title stands under his face. It is from the same photograph (https://pemptousia.com/files/2011/04/374-315.jpg), as it is.
+
+**Three are held on Mount Athos** and never leave the app, in a card, a post, a letter or an advert: St. Demetrius (Vatopedi), St. John Climacus (Dionysiou) and St. Andrew (Stavronikita). `lib/marketing/heritagePictures.ts` names them.
 
 ## Chosen, and the next best
 

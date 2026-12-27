@@ -1,0 +1,274 @@
+{
+ "what": "The gift of round 2, after its first check. The tree 307094877.",
+ "files": {
+  "claim": "app/api/gifts/claim/route.ts",
+  "send": "app/api/admin/gifts/route.ts",
+  "look": "app/api/admin/gifts/letter/route.ts",
+  "letter": "lib/gifts/letter.ts",
+  "why": "lib/gifts/noLetter.ts",
+  "step": "components/admin/tabs/GiftLetterStep.tsx",
+  "subs": "components/admin/tabs/SubscriptionsTab.tsx",
+  "card": "components/admin/tabs/ReaderCard.tsx",
+  "readers": "app/api/admin/readers/route.ts",
+  "tier": "lib/entitlements/usePremiumTier.ts",
+  "mail": "lib/email/giftGiven.ts",
+  "tab": "components/admin/tabs/ReadersTab.tsx",
+  "box": "components/gifts/GiftBox.tsx"
+ },
+ "tests": [
+  "lib/gifts",
+  "lib/email/__tests__/giftGiven.test.ts",
+  "lib/entitlements",
+  "lib/admin/__tests__/readers.test.ts",
+  "lib/admin/__tests__/readersPhoneFilters.test.ts",
+  "lib/admin/__tests__/dailyParts.test.ts"
+ ],
+ "breaks": [
+  [
+   "the mark is tried once only",
+   "claim",
+   "    ({ data: claimed, error: claimError } = await mark());\n",
+   ""
+  ],
+  [
+   "a mark whose answer was lost is not known as ours",
+   "claim",
+   "if (!claimError && !claimed && waits && !waits.claimed_at) claimed = waits;",
+   ""
+  ],
+  [
+   "a gift opened long ago is taken for ours when one mark fails: its days come twice",
+   "claim",
+   "if (!claimError && !claimed && waits && !waits.claimed_at) claimed = waits;",
+   "if (!claimError && !claimed && waits) claimed = waits;"
+  ],
+  [
+   "two failed marks: never put back",
+   "claim",
+   "if (!unread && !holds(now, computeGiftGrant(existing, waits.tier, waits.days))) await waitAgain();",
+   "void now; void unread;"
+  ],
+  [
+   "two failed marks: put back though the days are there",
+   "claim",
+   "if (!unread && !holds(now, computeGiftGrant(existing, waits.tier, waits.days))) await waitAgain();",
+   "void now; if (!unread) await waitAgain();"
+  ],
+  [
+   "two failed marks: put back though nobody can say",
+   "claim",
+   "if (!unread && !holds(now, computeGiftGrant(existing, waits.tier, waits.days))) await waitAgain();",
+   "void unread; if (!holds(now, computeGiftGrant(existing, waits.tier, waits.days))) await waitAgain();"
+  ],
+  [
+   "two failed marks: a gift opened long ago is put back to waiting",
+   "claim",
+   "    if (waits && !waits.claimed_at) {\n",
+   "    if (waits) {\n"
+  ],
+  [
+   "the days are tried once only",
+   "claim",
+   "  if (writeError) ({ error: writeError } = await write());\n",
+   ""
+  ],
+  [
+   "the days failed, yet it answers yes",
+   "claim",
+   "  if (writeError) {\n    const failed",
+   "  if (writeError && Date.now() < 0) {\n    const failed"
+  ],
+  [
+   "the days are there, only the answer was lost, and it says no",
+   "claim",
+   "    if (!holds(now, grant)) {\n",
+   "    if (now || !now) {\n"
+  ],
+  [
+   "the days failed and it is not put back",
+   "claim",
+   "      console.error(failed);\n      await waitAgain();\n",
+   "      console.error(failed);\n"
+  ],
+  [
+   "nobody can say whether they are there, and it is put back",
+   "claim",
+   "      return NextResponse.json({ error: \"Claim failed.\" }, { status: 500 });\n    }\n    if (!holds(now, grant)) {",
+   "      await waitAgain();\n      return NextResponse.json({ error: \"Claim failed.\" }, { status: 500 });\n    }\n    if (!holds(now, grant)) {"
+  ],
+  [
+   "Pro is not looked at when asking whether the days are there",
+   "claim",
+   "return has(plan?.plus_until, grant.plusUntil) && has(plan?.pro_until, grant.proUntil);",
+   "return has(plan?.plus_until, grant.plusUntil);"
+  ],
+  [
+   "put back whoever's gift it is",
+   "claim",
+   "update({ claimed_at: null }).eq(\"id\", parsed.giftId).eq(\"user_id\", user.id)",
+   "update({ claimed_at: null }).eq(\"id\", parsed.giftId)"
+  ],
+  [
+   "a gift that cannot be read is opened all the same",
+   "claim",
+   "  if (giftError) {\n",
+   "  if (giftError && Date.now() < 0) {\n"
+  ],
+  [
+   "the plan is read after the gift",
+   "claim",
+   "await admin.from(\"gifts\").select(\"tier, days, claimed_at\")",
+   "await Promise.resolve(admin.from(\"gifts\").select(\"tier, days, claimed_at\"))"
+  ],
+  [
+   "Pro beside Plus for life adds nothing again",
+   "letter",
+   "if (forLife && gift.tier === \"plus\")",
+   "if (forLife)"
+  ],
+  [
+   "beside Plus for life a paid Pro is told as beside Plus",
+   "letter",
+   "known.plusAlone && !forLife",
+   "known.plusAlone"
+  ],
+  [
+   "a paid Pro beside Plus for life is not seen",
+   "letter",
+   "if (isLifetimeUntil(row?.plus_until)) return proRuns(row, now);",
+   "if (isLifetimeUntil(row?.plus_until)) return false;"
+  ],
+  [
+   "RevenueCat is never asked which plan",
+   "letter",
+   "  if (first.why === \"pays\" && gift.tier === \"pro\") return",
+   "  if (first.why === \"pays\" && gift.tier === \"pro\" && Date.now() < 0) return"
+  ],
+  [
+   "a Pro on trial, or in its last day, is no Pro",
+   "letter",
+   " && !live.some((s) => planOf(s) === \"pro\")",
+   ""
+  ],
+  [
+   "nothing in a store is taken for Plus",
+   "letter",
+   "live.some((s) => planOf(s) === \"plus\") && ",
+   ""
+  ],
+  [
+   "a Plus of the dashboard's counts as paid",
+   "letter",
+   "s.gives_access && storeOf(s.store) !== null",
+   "s.gives_access"
+  ],
+  [
+   "not known is read as Plus alone",
+   "letter",
+   "paysForPro(subs, null, now) === \"no\"",
+   "paysForPro(subs, null, now) !== \"yes\""
+  ],
+  [
+   "one who called us spam is written to",
+   "letter",
+   "return turnedAway ? giftLetter(row, gift, now, { turnedAway }) : first;",
+   "void turnedAway; return first;"
+  ],
+  [
+   "a dead address is said to have called us spam",
+   "letter",
+   " && (await suppressedAmong([reader.email], false, admin)).length === 0",
+   ""
+  ],
+  [
+   "the days that are lost are told to one whose are not, and the other way",
+   "why",
+   "  pays: \"They pay for their plan. A gift's days are lost at their next renewal, or when they turn it off, so no email goes with it.\",",
+   "  pays: \"They pay for their plan. Pro runs beside it.\","
+  ],
+  [
+   "the database's words on his screen",
+   "send",
+   "{ error: \"The gift was not made. Nothing was sent. Try again.\" }",
+   "{ error: error?.message }"
+  ],
+  [
+   "anyone can make a gift",
+   "send",
+   "if (!adminUser) return NextResponse.json({ error: \"Forbidden\" }, { status: 403 });\n\n  let parsed;",
+   "\n  let parsed;"
+  ],
+  [
+   "anyone can read the email of anyone's gift",
+   "look",
+   "return NextResponse.json({ error: \"Forbidden\" }, { status: 403 });",
+   "void 0;"
+  ],
+  [
+   "the step gives the bright button to a gift that is lost",
+   "step",
+   "letter?.html || letter?.why === \"turned-away\" ?",
+   "letter ?"
+  ],
+  [
+   "the older form asks nothing first",
+   "subs",
+   "      if (!told) {\n",
+   "      if (!told && Date.now() < 0) {\n"
+  ],
+  [
+   "the older form stops at one who called us spam",
+   "subs",
+   "if (seen.why && seen.why !== \"turned-away\") {",
+   "if (seen.why) {"
+  ],
+  [
+   "a changed field keeps the old warning",
+   "subs",
+   "    setWhy(null);\n    set(value);",
+   "    set(value);"
+  ],
+  [
+   "the reader's card says nothing of a gift that waits",
+   "card",
+   "{data.giftsWaiting?.length ? (",
+   "{data.giftsWaiting?.length && Date.now() < 0 ? ("
+  ],
+  [
+   "a gift they have opened waits on his card",
+   "readers",
+   ".is(\"claimed_at\", null)",
+   ""
+  ],
+  [
+   "the bar does not hear of the gift",
+   "tier",
+   "const stop = onEntitlementsChanged(ask);",
+   "const stop = () => {};"
+  ],
+  [
+   "an older answer wins over a newer one",
+   "tier",
+   " || mine !== asked",
+   ""
+  ],
+  [
+   "his line runs one way only",
+   "mail",
+   "<p dir=\"auto\"${c({ fg: \"ink\" }",
+   "<p${c({ fg: \"ink\" }"
+  ],
+  [
+   "a long word pushes the email wide",
+   "mail",
+   "overflow-wrap:anywhere;word-break:break-word;",
+   ""
+  ],
+  [
+   "a long address makes the page wider than a phone",
+   "tab",
+   "grid grid-cols-[minmax(0,1fr)] items-start",
+   "grid items-start"
+  ]
+ ]
+}

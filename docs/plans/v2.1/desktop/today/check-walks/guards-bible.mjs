@@ -1,0 +1,21 @@
+const T = "lib/ui/__tests__/bibleIndex.test.ts", F = "components/bible/front/BibleFront.tsx", C = "components/bible/front/front.css", P = "app/(app)/bible/page.tsx";
+export const rounds = [[
+  { test: T, it: "is one page for a phone, a computer and the apps", what: "a half of its own for a phone", file: P, from: "<BibleFront />", to: '<div className="md:hidden" />\n        <BibleFront />' },
+  { test: T, it: "is what to read now, then the books", what: "a second white button", file: F, from: 'className="bf-place tap-press"', to: 'className="bf-place bf-begin tap-press"' },
+  { test: T, it: "draws every book, and every tool, as the one plain row", what: "rows 40 high", file: F, from: 'const ROW = "bf-book min-h-[44px]";', to: 'const ROW = "bf-book min-h-[40px]";' },
+  { test: T, it: "has no card, band, tile or pill", what: "a line round a box", file: C, from: ".bf-name {", to: ".bf-box { border: 1px solid; }\n.bf-name {" },
+  { test: T, it: "lists both Testaments side by side", what: "the New under the Old", file: C, from: '"old new"', to: '"old old"' },
+  { test: T, it: "opens the reader's own place", what: "always John 1", file: F, from: "href={bibleTabHref(last)}", to: 'href="/bible/john/1"' },
+  { test: T, it: "begins the day's readings", what: "Begin opens one chapter and no walk", file: F, from: "onClick={begin(0)} ", to: "" },
+  { test: T, it: "uses only words the catalogs already had", what: "a word no catalog has", file: F, from: '"bible.h1"', to: '"bible.h1Fresh"' },
+  { test: T, it: "left none of its old parts behind", what: "an old part back", file: "components/bible/StartHereStrip.tsx", make: "export const StartHereStrip = () => null;\n" },
+  { test: "lib/bible/__tests__/bibleAddresses.test.ts", it: "the pages under /bible", what: "#sources renamed", file: F, from: '<section id="sources"', to: '<section id="source"' },
+  { test: "lib/bible/__tests__/bibleAddresses.test.ts", it: "send the front page's own place where the tab goes", what: "always John 1 (as above)", edits: [] },
+  { test: "lib/bible/__tests__/referenceWraps.test.ts", it: "the Bible's front page draws each place of a reading through it", what: "a plain span", edits: [{ file: F, from: "<Reference>{n < all.length - 1 ? `${place};` : place}</Reference>", to: "<span>{n < all.length - 1 ? `${place};` : place}</span>" }] },
+  { test: "lib/faq/__tests__/sectionFaq.test.ts", it: "", what: "the bar's name and its i", file: P, from: '<MobileHeader titleKey="nav.bible" info="bible" quietPlus />', to: '<MobileHeader titleKey="bible.h1" streak={false} />' },
+  { test: "lib/nav/__tests__/oneName.test.ts", it: "", what: "the same", edits: [] },
+  { test: "lib/nav/__tests__/oneTopBar.test.ts", it: "", what: "the same", edits: [] },
+  { test: "lib/whatsNew/__tests__/tour20.test.ts", it: "", what: "the same", edits: [] },
+  { test: "lib/ui/__tests__/round12.test.ts", it: "You's bar leaves the flame out", what: "the flame left out of the Bible's bar", edits: [] },
+  { test: "lib/nav/__tests__/tabHeader.test.ts", it: "stands only on the five tab roots", what: "no bar while the page loads", edits: [{ file: "app/(app)/bible/loading.tsx", from: "<MobileHeader", to: "<header data-x" }] },
+]];

@@ -1,0 +1,100 @@
+diff --git a/components/mobile/IndexRows.tsx b/components/mobile/IndexRows.tsx
+index 5e791b5f0a3f1f03dbd455884c34804bad466155..3dc40dcda25f5784e75b0cea4cff3000b7222a38 100644
+--- a/components/mobile/IndexRows.tsx
++++ b/components/mobile/IndexRows.tsx
+@@ -65,13 +65,13 @@ export function IndexRow({
+         href={href}
+         className="flex items-center justify-between gap-3 px-4 py-3 transition-colors active:bg-paper/[0.04]"
+       >
+-        {/* min-w-0 so a long reference wraps inside the row and does not
+-            push the note off its end. */}
+-        <span className="min-w-0 font-heading text-ui font-semibold leading-tight text-paper">
++        {/* The words give way first, down to their longest word, then the note
++            wraps: with a phone's larger letters the two lay over each other. */}
++        <span className="shrink-[9999] font-heading text-ui font-semibold leading-tight text-paper">
+           {left}
+         </span>
+         {right != null && right !== "" ? (
+-          <span className="shrink-0 font-sans text-caption tabular-nums text-paper/45">
++          <span className="text-end font-sans text-caption tabular-nums text-paper/45">
+             {right}
+           </span>
+         ) : null}
+diff --git a/components/player/PrayWithChant.tsx b/components/player/PrayWithChant.tsx
+index afd069eb17d40bad00ae1f59119f15abfb69b56d..f504533db56a56b147eeae2de9ac93e397fd5d10 100644
+--- a/components/player/PrayWithChant.tsx
++++ b/components/player/PrayWithChant.tsx
+@@ -371,7 +371,7 @@ export function AskCard({ onChoose, onDismiss }: { onChoose: () => void; onDismi
+           move(0);
+         }}
+         className={cn(
+-          "mx-auto flex max-w-md touch-none items-center gap-2.5 rounded-[18px] bg-night-soft p-3 shadow-[0_14px_34px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-paper/10",
++          "mx-auto flex max-w-md touch-none flex-wrap items-center gap-2.5 rounded-[18px] bg-night-soft p-3 shadow-[0_14px_34px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-paper/10",
+           // Faded, not unmounted, as the tab bar is; and no taps while it is.
+           covered ? "pointer-events-none" : "pointer-events-auto",
+           "transition-[transform,translate,scale,opacity] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] [:where([data-motion=reduce])_&]:transition-none",
+@@ -381,24 +381,27 @@ export function AskCard({ onChoose, onDismiss }: { onChoose: () => void; onDismi
+         <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-paper/[0.08] text-paper">
+           <Note size={19} />
+         </span>
+-        <span className="min-w-0 flex-1">
++        <span className="flex-1">
+           <span className="block font-sans text-ui font-semibold leading-tight text-paper">{t("chant.ask.title")}</span>
+           <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/60">{t("chant.ask.body")}</span>
+         </span>
+-        <button
+-          type="button"
+-          onClick={onDismiss}
+-          className="tap-press min-h-11 shrink-0 px-1.5 font-sans text-caption font-semibold text-paper/60"
+-        >
+-          {t("chant.ask.notNow")}
+-        </button>
+-        <button
+-          type="button"
+-          onClick={onChoose}
+-          className="tap-press h-11 shrink-0 rounded-pill bg-paper px-4 font-sans text-caption font-semibold text-night"
+-        >
+-          {t("chant.ask.choose")}
+-        </button>
++        {/* The two together: where a phone's larger letters leave a word of the question no room, both go down a line. */}
++        <span className="ms-auto flex items-center gap-2.5">
++          <button
++            type="button"
++            onClick={onDismiss}
++            className="tap-press min-h-11 shrink-0 px-1.5 font-sans text-caption font-semibold text-paper/60"
++          >
++            {t("chant.ask.notNow")}
++          </button>
++          <button
++            type="button"
++            onClick={onChoose}
++            className="tap-press h-11 shrink-0 rounded-pill bg-paper px-4 font-sans text-caption font-semibold text-night"
++          >
++            {t("chant.ask.choose")}
++          </button>
++        </span>
+       </div>
+     </div>
+   );
+diff --git a/components/you/PickUpCard.tsx b/components/you/PickUpCard.tsx
+index 67e5a091dae90c811abd499174d6f72967185348..a2c8fddb05a4fbd9300a8c89e93e45077681cb29 100644
+--- a/components/you/PickUpCard.tsx
++++ b/components/you/PickUpCard.tsx
+@@ -228,11 +228,13 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
+             {/* The hairline between the rows, set in from both sides. */}
+             <span aria-hidden className="absolute inset-x-4 top-0 h-px bg-paper/[0.07]" />
+             <Cover subject={r.cover} width={32} height={40} className="rounded-[7px]" />
+-            <span className="min-w-0 flex-1">
+-              <span className="block font-sans text-ui font-semibold leading-snug text-paper [overflow-wrap:anywhere]">{r.title}</span>
+-              {r.detail ? <span className="mt-0.5 block truncate font-sans text-caption text-paper/55">{r.detail}</span> : null}
++            {/* As wide as its longest word at the least: with a phone's larger letters the note gives way and wraps, where it
++                kept all its width and broke the name inside a word. The small line asks for no room of its own. */}
++            <span className="flex-1">
++              <span className="block break-words font-sans text-ui font-semibold leading-snug text-paper">{r.title}</span>
++              {r.detail ? <span className="mt-0.5 block w-0 min-w-full truncate font-sans text-caption text-paper/55">{r.detail}</span> : null}
+             </span>
+-            <span className="shrink-0 font-sans text-caption tabular-nums text-paper/50">{r.note}</span>
++            <span className="text-end font-sans text-caption tabular-nums text-paper/50">{r.note}</span>
+           </Link>
+         ))}
+       </div>

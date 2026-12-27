@@ -1,0 +1,90 @@
+137 screens on a phone, 4 at a time, with no network, with the app's motion on, as a reader's phone has it, as a reader for whom nothing is locked
+  20 of 137
+  40 of 137
+  60 of 137
+  80 of 137
+  100 of 137
+  120 of 137
+
+137 screens measured, 137 with nothing failed
+
+not measured, to be looked at: 59 line(s) on 2 screen(s)
+  /settings/
+    1 word(s), Arabic: button "Dark" moved while it was measured (at -158 to -77px, then 22 to 103px, the same way round), so its place was not compared: ""
+    1 word(s), Arabic: button "Light" moved while it was measured (at -61 to 20px, then 119 to 200px, the same way round), so its place was not compared: ""
+    1 word(s), Arabic: button "True black" moved while it was measured (at 36 to 117px, then 216 to 297px, the same way round), so its place was not compared: ""
+    1 word(s), Arabic: button "Candlelight" moved while it was measured (at 133 to 213.9px, then 313 to 393.9px, the same way round), so its place was not compared: ""
+    1 word(s), Arabic: button "Monastery" moved while it was measured (at 229.9 to 310.9px, then 409.9 to 490.9px, the same way round), so its place was not compared: ""
+    1 word(s), Arabic: button "Councils" moved while it was measured (at 326.9 to 407.9px, then 506.9 to 587.9px, the same way round), so its place was not compared: ""
+    1 word(s), Arabic: button "Cappadocian" moved while it was measured (at 423.9 to 504.9px, then 603.9 to 684.9px, the same way round), so its place was not compared: ""
+  /settings/reading-mode/
+    52 word(s), span has a picture, and no pixels to read under it: "1", "2", "3", ...
+
+words over a picture ("look"): 683; answered by their pixels on every palette: 631, of which 42 under their need (in contrast above); left for the eye: 52
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+
+allowed by name and reason (11 reasons)
+  mirror: a play mark points right in every language, as media controls do; its pixel centres it by eye  (2x, e.g. svg on /)
+  stripe: the line between the row's two halves  (1x, e.g. a "Your journal" on /bible/)
+  target: out of sight until a keyboard lands on it, then a pill 44px tall  (43x, e.g. button "Verse actions, 1 Chronicles 1:1" on /bible/1-chronicles/1/)
+  palette: a dark island, dark on every palette (app/globals.css)  (535x, e.g. button "256–1672 Move through the years" on /councils/)
+  mirror: a slow light that drifts from side to side and back, the same in every language: it has no start and no end  (6x, e.g. div on /prayers/after-meals/)
+  mirror: the constellation's places are pairs round the middle saint, in no reading order  (4x, e.g. span on /saints/adrian-of-rome/web/)
+  palette: a swatch of one palette's own ground, whatever palette is on; the palette's name is the words under it  (1x, e.g. span on /settings/)
+  contrast: a small picture of a page in one palette's own colours, whatever palette is on; the palette's name is the words under it  (9x, e.g. "Chapter 1" on /settings/reading-mode/)
+  palette: a small picture of a page in one palette's own colours, whatever palette is on; the palette's name is the words under it  (9x, e.g. span "John Chapter 1 1In the beginning" on /settings/reading-mode/)
+  target: its reach is the 44 by 44 square round it, inside its label: a tap anywhere there ticks it  (1x, e.g. input on /signup/)
+  stripe: the lines between the study's three figures  (2x, e.g. span "2 parts" on /theology/baptism-and-chrismation/)
+
+written: /home/user/my/looks/member-390.json

@@ -1,0 +1,183 @@
+diff --git a/components/you/KeptShelf.tsx b/components/you/KeptShelf.tsx
+index 051f357ff069c014fc470fb6640d5d103b3e20bd..73baec6deb30735a98a8944a195ebef551e54199 100644
+--- a/components/you/KeptShelf.tsx
++++ b/components/you/KeptShelf.tsx
+@@ -168,6 +168,16 @@ export function KeptShelf({
+ /** Georgian's word for Saints has ten letters, and lost its end from 1280 to 1440 wide (round 1's checker, 2026-12-27). */
+ const LONG_WORD = /\S{10}/u;
+ 
++/**
++ * The widest word among the shelf's names, in ems of its face, for each language where it is wider than the narrowest
++ * phone's tile takes at 16px: Greek's Readings is 109px, and a tile at 390 has 91. Greek is measured by its journal's
++ * first two words, so that the name keeps to two lines. Measured on 2026-12-27; tests/smoke/kept-tiles.spec.ts catches
++ * a changed name. One size for every tile of a language, so that they stay alike.
++ */
++const WIDEST: Partial<Record<string, number>> = {
++  bg: 5.67, de: 4.62, el: 7.45, es: 4.96, fil: 5.34, hu: 6.37, it: 4.7, ka: 6.77, ne: 4.52, pl: 4.52, pt: 4.96, ro: 4.81, ru: 4.85, sr: 5.59, tr: 5.89, uk: 5.29,
++};
++
+ /** One cover on the shelf: the picture, its count in the corner, its name and its newest thing at the foot. */
+ function Tile({
+   href,
+@@ -189,18 +199,21 @@ function Tile({
+   cover: YouCover | null;
+   data: string;
+ }) {
++  const { locale } = useTranslate();
++  const widest = WIDEST[locale];
+   return (
+     <li className={className ?? "w-[calc((100%_-_18px)/3)] md:w-[168px]"}>
+       <Link
+         href={href}
+         data-kept={data}
+-        className="you-tile dark-island tap-press relative block h-[130px] overflow-hidden rounded-2xl bg-night-soft"
++        className="you-tile dark-island tap-press @container relative block h-[130px] overflow-hidden rounded-2xl bg-night-soft"
+       >
+         <CoverArt
+           src={cover?.src ?? null}
+           fallback={cover?.fallback}
+           size={130}
+-          className="absolute inset-0 h-full w-full object-cover"
++          // With no picture it is the cross: on a phone a small one, between the count and a name of two lines.
++          className={cn("absolute inset-0 h-full w-full object-cover", !cover && !whole && "max-md:pb-[48px] max-md:[&_.cross-plate-mark]:size-6")}
+           style={{ objectPosition: cover?.focus }}
+         />
+         <span aria-hidden className="you-tile-shade absolute inset-0" />
+@@ -208,9 +221,16 @@ function Tile({
+           {count}
+         </span>
+         <span className="absolute inset-x-2.5 bottom-2.5 text-start">
+-          <span className={cn("block truncate font-heading font-bold", whole && LONG_WORD.test(name) ? "text-[14px]" : "text-[16px]", "leading-[1.15] text-paper")}>
+-            {name}
+-          </span>
++          {whole ? (
++            <span className={cn("block truncate font-heading font-bold", LONG_WORD.test(name) ? "text-[14px]" : "text-[16px]", "leading-[1.15] text-paper")}>
++              {name}
++            </span>
++          ) : (
++            // Two lines where it needs them, and never cut: "Your journal" lost its end at 390.
++            <span className="-me-1 block break-words max-[340px]:-me-2 max-[340px]:tracking-[-0.02em] font-heading text-[16px] font-bold leading-[1.15] text-paper" style={widest ? { fontSize: `clamp(11px, calc((100cqw - 17px) / ${widest}), 16px)` } : undefined}>
++              {name}
++            </span>
++          )}
+           <span className="mt-[3px] line-clamp-2 font-sans text-[11px] leading-[1.25] text-paper/75">{detail}</span>
+         </span>
+       </Link>
+diff --git a/lib/profile/__tests__/twoCrumbs.test.ts b/lib/profile/__tests__/twoCrumbs.test.ts
+index 70469602b1ae7387babdf1cb159085f18f3262a5..6b34eacbbdd4b6034b4f5e36768c761a29d2bec2 100644
+--- a/lib/profile/__tests__/twoCrumbs.test.ts
++++ b/lib/profile/__tests__/twoCrumbs.test.ts
+@@ -29,7 +29,7 @@ describe("the two crumbs", () => {
+ 
+   it("keeps the name's line height beside its size", () => {
+     // The class merge drops a leading that stands before a size, and every tile's name then stood 3px higher.
+-    const [, first, last] = shelf.match(/cn\("([^"]+)", whole && LONG_WORD\.test\(name\) \? "text-\[14px\]" : "text-\[16px\]", "([^"]+)"\)/)!;
++    const [, first, last] = shelf.match(/cn\("([^"]+)", LONG_WORD\.test\(name\) \? "text-\[14px\]" : "text-\[16px\]", "([^"]+)"\)/)!;
+     for (const size of ["text-[14px]", "text-[16px]"]) expect(cn(first, size, last).split(" ")).toEqual(expect.arrayContaining([size, "leading-[1.15]"]));
+   });
+ });
+diff --git a/lib/you/__tests__/youTab.test.ts b/lib/you/__tests__/youTab.test.ts
+index 8e9ae12fb60c4a786410b6d14680d8b25b68e698..72fa3e00b4126def0441eb6dde72ebeaf964bccb 100644
+--- a/lib/you/__tests__/youTab.test.ts
++++ b/lib/you/__tests__/youTab.test.ts
+@@ -155,7 +155,7 @@ describe("the day, under the Ladder", () => {
+     // Its own width in the rail; on a computer's grid the place gives it one.
+     expect(shelf).toContain('className={className ?? "w-[calc((100%_-_18px)/3)] md:w-[168px]"}');
+     // A set piece, dark on every palette, so the words on a picture stay white.
+-    expect(shelf).toContain("you-tile dark-island tap-press relative block h-[130px]");
++    expect(shelf).toContain("you-tile dark-island tap-press @container relative block h-[130px]");
+     expect(shelf).toContain('t("saved.emptyLine")');
+   });
+ 
+diff --git a/tests/smoke/kept-tiles.spec.ts b/tests/smoke/kept-tiles.spec.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c20911080d0fa74cffe679c1b2904978880de5f
+--- /dev/null
++++ b/tests/smoke/kept-tiles.spec.ts
+@@ -0,0 +1,86 @@
++import fs from "node:fs";
++import path from "node:path";
++
++import { test, expect } from "@playwright/test";
++
++/**
++ * The shelf of what a reader has kept, on You (components/you/KeptShelf.tsx), measured as drawn: every name it can
++ * wear, in a phone's tile. Until 2026-12-27 a name was cut to one line: "Your jour..." at 390 wide.
++ */
++const LOCALES = ["en", "ar", "bg", "de", "el", "es", "fil", "fr", "hu", "id", "it", "ka", "ne", "pl", "pt", "ro", "ru", "sr", "tr", "uk", "ur"];
++const WIDTHS = [320, 360, 375, 390, 393, 402, 430];
++test.use({ isMobile: true, hasTouch: true });
++
++const NAMES = ["study.saved.verses", "saved.filter.writings", "study.saved.saints", "nav.prayers", "saved.filter.readings", "saved.filter.icons", "journal.title"];
++
++for (const locale of LOCALES) {
++  test(`no name on the kept shelf is cut, in ${locale}`, async ({ page, context, baseURL }) => {
++    const catalog = JSON.parse(fs.readFileSync(path.join(process.cwd(), `lib/i18n/messages/${locale}.json`), "utf8")) as Record<string, string>;
++    await context.addCookies([{ name: "purify_locale", value: locale, url: baseURL! }]);
++    await page.addInitScript(() => {
++      const at = "2026-12-01T09:00:00.000Z";
++      localStorage.setItem("purify:onboarded", "99");
++      localStorage.setItem("purify:whatsNewSeen", "99");
++      localStorage.setItem("purify:bookmarks", JSON.stringify([
++        { id: "d1", addedAt: Date.parse(at), label: "John 1:5", kind: "bible-verse", book: "john", bookName: "John", chapter: 1, verse: 5 },
++        { id: "d2", addedAt: Date.parse(at), label: "St. Mary of Egypt", kind: "saint", saintSlug: "mary-of-egypt", saintName: "St. Mary of Egypt" },
++      ]));
++      localStorage.setItem("purify:journal", JSON.stringify([{ id: "j1", kind: "reflection", body: "A quiet morning, and a long walk home after the Liturgy.", createdAt: at, updatedAt: at }]));
++    });
++    await page.setViewportSize({ width: 390, height: 844 });
++    await page.goto("/you");
++    const shelf = page.locator("[data-you-kept]").first();
++    await expect(shelf.locator("li")).toHaveCount(3);
++    await page.evaluate(() => document.fonts.ready);
++    for (const width of WIDTHS) {
++      await page.setViewportSize({ width, height: 844 });
++      const seen = await shelf.evaluate((el, names) => {
++        const tiles = [...el.querySelectorAll<HTMLElement>("li > a")];
++        const out = names.flatMap((name) =>
++          // The first tile wears each name in turn, over the journal's two lines of words too.
++          [tiles[0]!, tiles[2]!].map((tile) => {
++            const label = tile.querySelector<HTMLElement>(".font-heading")!;
++            const was = label.textContent!;
++            label.textContent = name;
++            const text = label.firstChild as Text;
++            const range = document.createRange();
++            const broken = [...name.matchAll(/\S+/gu)].some((m) => {
++              range.setStart(text, m.index);
++              range.setEnd(text, m.index + m[0].length);
++              return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1;
++            });
++            range.selectNodeContents(text);
++            const words = range.getBoundingClientRect();
++            const box = tile.getBoundingClientRect();
++            const style = getComputedStyle(label);
++            const res = {
++              name,
++              broken,
++              cut: style.textOverflow === "ellipsis" && label.scrollWidth > label.clientWidth,
++              inside: words.left >= box.left + 1.5 && words.right <= box.right - 1.5,
++              lines: Math.round(label.getBoundingClientRect().height / parseFloat(style.lineHeight)),
++              underTheCount: words.top >= label.parentElement!.previousElementSibling!.getBoundingClientRect().bottom,
++              // The journal's tile has a cross for its picture: its strokes keep off the words and off the count.
++              offTheCross: [...tile.querySelectorAll("svg *")].every((s) => {
++                const ink = s.getBoundingClientRect();
++                const pill = label.parentElement!.previousElementSibling!.getBoundingClientRect();
++                return ink.bottom <= words.top + 2 && (ink.top >= pill.bottom || ink.right <= pill.left || ink.left >= pill.right);
++              }),
++              overTheLine: words.bottom <= label.nextElementSibling!.getBoundingClientRect().top + 3,
++            };
++            label.textContent = was;
++            return res;
++          }),
++        );
++        return { names: out, sizes: new Set(tiles.map((a) => getComputedStyle(a.querySelector(".font-heading")!).fontSize)).size, heights: tiles.map((a) => a.getBoundingClientRect().height) };
++      }, NAMES.map((key) => catalog[key]!));
++      for (const { name, lines, ...rest } of seen.names) {
++        expect(rest, `${name} at ${width}`).toEqual({ broken: false, cut: false, inside: true, underTheCount: true, offTheCross: true, overTheLine: true });
++        // One name in one place needs a third small line: Greek's journal at 320, whose second line cannot hold two words at 11px.
++        expect(lines, `${name} at ${width}`).toBeLessThanOrEqual(locale === "el" && width === 320 && name === catalog["journal.title"] ? 3 : 2);
++      }
++      expect(seen.sizes).toBe(1);
++      expect(seen.heights).toEqual([130, 130, 130]);
++    }
++  });
++}

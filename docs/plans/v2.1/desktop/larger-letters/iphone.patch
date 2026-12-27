@@ -1,0 +1,429 @@
+diff --git a/components/mobile/MobileHeader.tsx b/components/mobile/MobileHeader.tsx
+index eb9e74421..2b84d56ba 100644
+--- a/components/mobile/MobileHeader.tsx
++++ b/components/mobile/MobileHeader.tsx
+@@ -2,7 +2,7 @@
+ 
+ import { useLayoutEffect, useRef } from "react";
+ import { cn } from "@/lib/cn";
+-import { phoneLetters } from "@/lib/ui/phoneLetters";
++import { onPhoneLetters, phoneLetters } from "@/lib/ui/phoneLetters";
+ import { fitTitle, TITLE_MAX_PX } from "@/lib/ui/titleFit";
+ import { MobilePremiumButton } from "@/components/nav/MobilePremiumButton";
+ import { NotificationsButton } from "@/components/nav/NotificationsButton";
+@@ -123,7 +123,9 @@ export function MobileHeader({
+     watch.observe(h1);
+     const fonts = typeof document !== "undefined" ? document.fonts : undefined;
+     fonts?.addEventListener?.("loadingdone", fit);
++    const deaf = onPhoneLetters(fit);
+     return () => {
++      deaf();
+       watch.disconnect();
+       fonts?.removeEventListener?.("loadingdone", fit);
+     };
+diff --git a/components/nav/MobileTabBar.tsx b/components/nav/MobileTabBar.tsx
+index e35c2cb73..1ff5c3ea8 100644
+--- a/components/nav/MobileTabBar.tsx
++++ b/components/nav/MobileTabBar.tsx
+@@ -4,7 +4,7 @@ import Link from "next/link";
+ import { usePathname } from "next/navigation";
+ import { useEffect, useLayoutEffect, useRef, useState } from "react";
+ import { cn } from "@/lib/cn";
+-import { phoneLetters } from "@/lib/ui/phoneLetters";
++import { onPhoneLetters, phoneLetters } from "@/lib/ui/phoneLetters";
+ import { fitTabRow, TAB_LABEL_GAP_PX, TAB_LABEL_MAX_PX } from "@/lib/ui/tabLabelFit";
+ import { frameGlyph, type GlyphBox } from "@/lib/ui/tabGlyphFrame";
+ // Two library glyphs (Today's sun, You's head and shoulders) and three
+@@ -385,10 +385,12 @@ export function MobileTabBar() {
+     measure();
+     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+     observer?.observe(list);
++    const deaf = onPhoneLetters(measure);
+     let live = true;
+     document.fonts?.ready.then(() => live && measure()).catch(() => {});
+     return () => {
+       live = false;
++      deaf();
+       observer?.disconnect();
+     };
+   }, [labelsKey]);
+diff --git a/components/profile/nameFits.ts b/components/profile/nameFits.ts
+index 94e08ffc2..c84a7a571 100644
+--- a/components/profile/nameFits.ts
++++ b/components/profile/nameFits.ts
+@@ -2,6 +2,8 @@
+ 
+ import { useLayoutEffect, useRef } from "react";
+ 
++import { onPhoneLetters } from "@/lib/ui/phoneLetters";
++
+ /** Beside the button a name keeps at least this size (px); one that can not takes a line of its own. */
+ const BESIDE_MIN = 18;
+ /** No name is drawn smaller than this. */
+@@ -20,7 +22,7 @@ const MARK = 25;
+  * `data-own-line`, and its classes do the rest.
+  *
+  * Measured before the paint, so the full size is never seen first, and again
+- * when the row's width or the letters change.
++ * when the row's width, the letters or the phone's letter size change.
+  */
+ export function useNameFits(name: string, mark: boolean, on: boolean) {
+   const row = useRef<HTMLSpanElement>(null);
+@@ -60,7 +62,9 @@ export function useNameFits(name: string, mark: boolean, on: boolean) {
+     });
+     const watch = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => line.clientWidth !== width && fit());
+     watch?.observe(line);
++    const deaf = onPhoneLetters(fit);
+     return () => {
++      deaf();
+       gone = true;
+       watch?.disconnect();
+     };
+diff --git a/components/you/KeptShelf.tsx b/components/you/KeptShelf.tsx
+index 2489dec1b..53073b4f0 100644
+--- a/components/you/KeptShelf.tsx
++++ b/components/you/KeptShelf.tsx
+@@ -103,7 +103,7 @@ export function KeptShelf({
+   }
+ 
+   return (
+-    <section ref={readLetters} data-you-kept="" aria-labelledby="you-kept-title" className={className}>
++    <section data-you-kept="" aria-labelledby="you-kept-title" className={className}>
+       <div className="flex items-baseline justify-between gap-3 px-1">
+         {heading}
+         {total > 0 ? (
+@@ -160,25 +160,15 @@ export function KeptShelf({
+  * a tile at 390 has 91. Greek is measured by its journal's first two words, so that the name keeps to two lines.
+  * Measured on 2026-12-27; tests/smoke/kept-tiles.spec.ts catches a changed name. One size for every tile of a language,
+  * so that they stay alike.
++ *
++ * Where a phone's letters are larger, <html> says by how much (--letters, lib/ui/lettersPrepaint.ts): the name's size is
++ * divided by it and the tile grows with it, so the count, the picture and the words keep apart.
+  */
+ const WIDEST: Record<LocaleCode, number> = {
+   en: 4.33, ar: 3.53, bg: 5.67, de: 4.62, el: 7.45, es: 4.96, fil: 5.34, fr: 4.19, hu: 6.37, id: 3.56, it: 4.7,
+   ka: 6.77, ne: 4.52, pl: 4.52, pt: 4.96, ro: 4.81, ru: 4.85, sr: 5.59, tr: 5.89, uk: 5.29, ur: 3.08,
+ };
+ 
+-/**
+- * An Android phone whose letters are set larger multiplies every size of letters once more, the ones we work out too, and
+- * leaves the boxes. The shelf reads by how much, as it comes and before it is painted: a name's size is then divided by
+- * it where its tile has no room for more, and the tile grows with it, so the count, the picture and the words keep apart.
+- */
+-function readLetters(shelf: HTMLElement | null) {
+-  if (!shelf) return;
+-  shelf.style.fontSize = "100px";
+-  const larger = parseFloat(getComputedStyle(shelf).fontSize) / 100;
+-  shelf.style.fontSize = "";
+-  if (larger > 1) shelf.style.setProperty("--letters", String(larger));
+-}
+-
+ /** One cover on the shelf: the picture, its count in the corner, its name and its newest thing at the foot. */
+ function Tile({
+   href,
+diff --git a/lib/ui/__tests__/lettersPrepaint.test.ts b/lib/ui/__tests__/lettersPrepaint.test.ts
+index a68e2efc8..07488f4fe 100644
+--- a/lib/ui/__tests__/lettersPrepaint.test.ts
++++ b/lib/ui/__tests__/lettersPrepaint.test.ts
+@@ -40,16 +40,18 @@ describe("a phone's larger letters, before the first paint", () => {
+     const set = new Map<string, string>();
+     let body = 23;
+     let back = () => {};
+-    const probe = { setAttribute() {}, style: {}, remove() {} };
++    const probe = { setAttribute() {}, style: { cssText: "", fontSize: "" }, remove() {} };
++    vi.stubGlobal("window", new EventTarget());
+     vi.stubGlobal("document", {
+-      documentElement: { style: { setProperty: (n: string, v: string) => set.set(n, v), removeProperty: (n: string) => set.delete(n) }, dataset: {} },
++      documentElement: { style: { setProperty: (n: string, v: string) => set.set(n, v), getPropertyValue: (n: string) => set.get(n) ?? "", removeProperty: (n: string) => set.delete(n) }, dataset: {} },
+       body: { appendChild() {} },
+       createElement: () => probe,
+       visibilityState: "visible",
+       addEventListener: (_: string, f: () => void) => void (back = f),
+       removeEventListener() {},
+     });
+-    vi.stubGlobal("getComputedStyle", () => ({ fontSize: `${body}px` }));
++    // The word at 100px is drawn by the page's own scale.
++    vi.stubGlobal("getComputedStyle", () => ({ fontSize: `${probe.style.fontSize ? parseFloat(set.get("-webkit-text-size-adjust") ?? "100") : body}px` }));
+     followPhoneTextSize();
+     expect(set.get("--letters")).toBe("1.35");
+     expect(set.get("-webkit-text-size-adjust")).toBe("135%");
+diff --git a/lib/ui/__tests__/phoneLetters.test.ts b/lib/ui/__tests__/phoneLetters.test.ts
+index 1288d9d98..24db79869 100644
+--- a/lib/ui/__tests__/phoneLetters.test.ts
++++ b/lib/ui/__tests__/phoneLetters.test.ts
+@@ -1,5 +1,8 @@
+ // The two bars at a phone's larger letters (lib/ui/phoneLetters.ts). Android multiplies every size of letters, one a
+ // script sets too. No browser here: React's hooks are run by hand, and a word is as wide as its size makes it.
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++
+ import { beforeEach, describe, expect, it, vi } from "vitest";
+ 
+ const at = vi.hoisted(() => ({ refs: [] as unknown[] }));
+@@ -28,6 +31,8 @@ vi.mock("@/lib/ui/scrollAway", () => ({ useBarsAway: () => false }));
+ 
+ import { MobileHeader } from "@/components/mobile/MobileHeader";
+ import { MobileTabBar } from "@/components/nav/MobileTabBar";
++import { useNameFits } from "@/components/profile/nameFits";
++import { sayPhoneLetters } from "../phoneLetters";
+ import { TAB_LABEL_GAP_PX, TAB_LABEL_MAX_PX, TAB_LABEL_MIN_PX, fitTabRow } from "../tabLabelFit";
+ import { TITLE_MAX_PX, TITLE_MIN_PX, fitTitle } from "../titleFit";
+ 
+@@ -40,6 +45,7 @@ beforeEach(() => {
+   phone = 1;
+   at.refs = [];
+   vi.stubGlobal("getComputedStyle", (e: Drawn) => ({ fontSize: `${drawn(e)}px` }));
++  vi.stubGlobal("window", new EventTarget());
+   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+   vi.stubGlobal("document", {
+     createRange: () => {
+@@ -61,7 +67,8 @@ function title(wide: number, room: number) {
+   };
+   at.refs = [h1];
+   MobileHeader({ title: "A word" });
+-  return { set: h1.style.fontSize, size: drawn(h1), whole: (wide * drawn(h1)) / TITLE_MAX_PX <= room + 1e-9 };
++  const now = () => ({ set: h1.style.fontSize, size: drawn(h1), whole: (wide * drawn(h1)) / TITLE_MAX_PX <= room + 1e-9 });
++  return { ...now(), now };
+ }
+ 
+ /** The five tabs' words, each as wide as given at 12px, on a phone `width` wide. */
+@@ -82,7 +89,8 @@ function tabs(widths: number[], width: number) {
+   });
+   at.refs = [list];
+   MobileTabBar();
+-  return { row, set: props["--tab-label-size"], caps: labels.map((l) => l.style.maxWidth), size: drawn(labels[0]), widths: labels.map((l) => l.width()), left: list.style.fontSize };
++  const now = () => ({ row, set: props["--tab-label-size"], caps: labels.map((l) => l.style.maxWidth), size: drawn(labels[0]), widths: labels.map((l) => l.width()), left: list.style.fontSize });
++  return { ...now(), now };
+ }
+ 
+ const ROWS = [[35, 28, 50, 43, 21], [42.8, 38.6, 68.9, 62.6, 31.3], [35.7, 31.7, 67.4, 56.2, 23.5], [66.4, 28.6, 56.2, 39.8, 28.6]];
+@@ -139,3 +147,40 @@ describe("the tab bar's words", () => {
+     }
+   });
+ });
++
++describe("a size changed in an iPhone's Settings while the app waits", () => {
++  const change = (times: number) => {
++    phone = times;
++    sayPhoneLetters();
++  };
++
++  it("reaches the title, and the tab bar, there and back", () => {
++    const top = title(78, 102.19);
++    const bar = tabs(ROWS[1], 390);
++    const before = [top.now().set, bar.now().set];
++    change(1.5);
++    expect(top.now().whole).toBe(true);
++    const { widths, caps } = bar.now();
++    widths.forEach((w, i) => expect(w + 2).toBeLessThanOrEqual(parseFloat(caps[i])));
++    change(1);
++    expect([top.now().set, bar.now().set]).toEqual(before);
++  });
++
++  it("reaches the long name on Profile, there and back", () => {
++    const box = (width: number) => ({ clientWidth: Math.round(width), getBoundingClientRect: () => ({ width }), dataset: {} });
++    const word = { style: { fontSize: "", width: "" } as Record<string, string>, own: () => "30", get offsetWidth() { return Math.round((140 * drawn(word)) / 30); } };
++    at.refs = [box(326.55), box(145.55), word];
++    useNameFits("Catherine", false, true);
++    expect(word.style.fontSize).toBe("");
++    change(1.5);
++    expect(word.offsetWidth).toBeLessThanOrEqual(145);
++    change(1);
++    expect(word.style.fontSize).toBe("");
++  });
++
++  it("reaches the kept shelf by itself, which has no number of its own beside the page's", () => {
++    const shelf = readFileSync(join(process.cwd(), "components/you/KeptShelf.tsx"), "utf8");
++    expect(shelf).toContain("h-[calc(130px*var(--letters,1))]");
++    expect(shelf).not.toContain('setProperty("--letters"');
++  });
++});
+diff --git a/lib/ui/__tests__/phoneTextSize.test.ts b/lib/ui/__tests__/phoneTextSize.test.ts
+index d7c49de8e..2aaf41b66 100644
+--- a/lib/ui/__tests__/phoneTextSize.test.ts
++++ b/lib/ui/__tests__/phoneTextSize.test.ts
+@@ -4,11 +4,91 @@
+ 
+ import { readFileSync } from "node:fs";
+ import { join } from "node:path";
+-import { describe, expect, it } from "vitest";
++import { afterEach, describe, expect, it, vi } from "vitest";
+ 
+-import { IOS_BODY_PX, MOST_TEXT_SCALE, textScaleFor } from "../phoneTextSize";
++import { onPhoneLetters, phoneLetters } from "../phoneLetters";
++import { IOS_BODY_PX, MOST_TEXT_SCALE, followPhoneTextSize, textScaleFor } from "../phoneTextSize";
++
++afterEach(() => vi.unstubAllGlobals());
++
++/** An iPhone's page: whatever stands on it is drawn by the root's scale, unless it says its own. An iPad's heeds neither. */
++function iphone(px: number, heeds = true) {
++  const phone = { px };
++  const css = new Map<string, string>();
++  const root = { dataset: {} as Record<string, string>, style: { setProperty: (k: string, v: string) => void css.set(k, v), getPropertyValue: (k: string) => css.get(k) ?? "", removeProperty: (k: string) => css.delete(k) } };
++  const page = new EventTarget();
++  vi.stubGlobal("window", new EventTarget());
++  vi.stubGlobal("document", Object.assign(page, { visibilityState: "visible", documentElement: root, body: { appendChild() {} }, createElement: () => ({ style: { cssText: "" }, setAttribute() {}, remove() {} }) }));
++  vi.stubGlobal("getComputedStyle", (el: { style: { cssText?: string; fontSize?: string } }) => {
++    const own = /text-size-adjust: *([\d.]+)%/.exec(el.style.cssText ?? "")?.[1] ?? parseFloat(css.get("-webkit-text-size-adjust") ?? "100");
++    return { fontSize: `${((parseFloat(el.style.fontSize ?? "") || phone.px) * (heeds ? Number(own) : 100)) / 100}px` };
++  });
++  return { root, says: () => css.has("--letters"), letters: () => Number(css.get("--letters") ?? 1), scale: () => css.get("-webkit-text-size-adjust"), back: (to = phone.px) => { phone.px = to; page.dispatchEvent(new Event("visibilitychange")); } };
++}
+ 
+ describe("the phone's own text size on iOS", () => {
++  it("is one number for the page's scale, for --letters and for whoever measures, before, between and after", () => {
++    const app = iphone(23);
++    const word = { style: { fontSize: "" } } as unknown as HTMLElement;
++    const heard: number[][] = [];
++    const all = () => [parseFloat(app.scale() ?? "100") / 100, app.letters(), phoneLetters(word)];
++    const alike = (n: number[]) => n.forEach((x) => expect(x).toBeCloseTo(n[0], 9));
++    alike(all()); // Measured before the scale is set: the app's own size, by all three.
++    const deaf = onPhoneLetters(() => heard.push(all()));
++    const stop = followPhoneTextSize();
++    for (const px of [19, 25.5, 60, 17, 14, 21]) {
++      app.back(px);
++      expect(all()[1]).toBeCloseTo(textScaleFor(px), 2);
++      alike(all());
++    }
++    expect(heard.length).toBe(5); // 135, 112, 150, 100, 124: the same number again is not said.
++    heard.forEach(alike);
++    stop();
++    deaf();
++  });
++
++  it.each([[17, "100%"], [19, "112%"], [23, "135%"]])("chosen at %s px it is %s, and stays so on every return", (px, scale) => {
++    const app = iphone(px);
++    const stop = followPhoneTextSize();
++    expect(app.scale()).toBe(scale);
++    for (let i = 0; i < 4; i++) {
++      app.back();
++      expect(app.scale()).toBe(scale);
++    }
++    stop();
++  });
++
++  it("says nothing on an iPad, whose page leaves the letters as they are: every size stays as at 1", () => {
++    const pad = iphone(23, false);
++    let said = 0;
++    const deaf = onPhoneLetters(() => said++);
++    const stop = followPhoneTextSize();
++    for (const px of [23, 25.5, 17, 19]) {
++      pad.back(px);
++      expect([pad.says(), said, phoneLetters({ style: { fontSize: "" } } as unknown as HTMLElement)]).toEqual([false, 0, 1]);
++    }
++    stop();
++    deaf();
++  });
++
++  it("follows a size changed in Settings, up, down and back to the app's own, and says so once each time", () => {
++    const app = iphone(17);
++    let said = 0;
++    const deaf = onPhoneLetters(() => said++);
++    const stop = followPhoneTextSize();
++    expect(said).toBe(0);
++    for (const [px, scale, times] of [[23, "135%", 1], [23, "135%", 1], [19, "112%", 2], [40, "150%", 3], [17, "100%", 4], [17, "100%", 4]] as const) {
++      app.back(px);
++      expect([app.scale(), said]).toEqual([scale, times]);
++    }
++    deaf();
++    app.back(23);
++    expect(said).toBe(4);
++    stop();
++    app.back(17);
++    expect(app.scale()).toBe("135%");
++  });
++
+   it("scales by the size chosen over iOS's default, from the app's own size to half again", () => {
+     expect(IOS_BODY_PX).toBe(17);
+     expect(textScaleFor(17)).toBe(1);
+@@ -28,7 +108,7 @@ describe("the phone's own text size on iOS", () => {
+     const bridge = readFileSync(join(process.cwd(), "components/native/NativeBridge.tsx"), "utf8");
+     expect(bridge).toMatch(/if \(nativePlatform\(\) !== "ios"\) return;\s*return followPhoneTextSize\(\);/);
+     const lib = readFileSync(join(process.cwd(), "lib/ui/phoneTextSize.ts"), "utf8");
+-    expect(lib).toContain('probe.style.cssText = "font: -apple-system-body;');
++    expect(lib).toContain('probe.style.cssText = "font: -apple-system-body; -webkit-text-size-adjust: 100%;');
+     expect(lib).toContain('document.addEventListener("visibilitychange", back);');
+   });
+ });
+diff --git a/lib/ui/phoneLetters.ts b/lib/ui/phoneLetters.ts
+index 61ba3fdd0..96a021c01 100644
+--- a/lib/ui/phoneLetters.ts
++++ b/lib/ui/phoneLetters.ts
+@@ -3,7 +3,7 @@
+  * in the phone's settings (1.15, 1.3).
+  *
+  * Android's WebView multiplies every size of letters by it, one a script sets
+- * too, and leaves the boxes as they are; a computed size holds it already. So
++ * too (an iPhone's app does so since 2.1, lib/ui/phoneTextSize.ts), and leaves the boxes as they are; a computed size holds it already. So
+  * a size worked out from what is drawn is divided by this before it is set,
+  * or the phone makes it larger a second time and the word no longer fits.
+  *
+@@ -15,3 +15,16 @@ export function phoneLetters(el: HTMLElement): number {
+   el.style.fontSize = "";
+   return times > 0 ? times : 1;
+ }
++
++const CHANGED = "purify:letters";
++
++/** Said once when the factor has changed under a page that stands (lib/ui/phoneTextSize.ts). */
++export function sayPhoneLetters(): void {
++  window.dispatchEvent(new Event(CHANGED));
++}
++
++/** Runs `again` whenever it has, for whoever works a size out; the answer stops it. */
++export function onPhoneLetters(again: () => void): () => void {
++  window.addEventListener(CHANGED, again);
++  return () => window.removeEventListener(CHANGED, again);
++}
+diff --git a/lib/ui/phoneTextSize.ts b/lib/ui/phoneTextSize.ts
+index 541ef50c3..c170ed80c 100644
+--- a/lib/ui/phoneTextSize.ts
++++ b/lib/ui/phoneTextSize.ts
+@@ -1,3 +1,5 @@
++import { phoneLetters, sayPhoneLetters } from "./phoneLetters";
++
+ /**
+  * The phone's own text size, in the iPhone and iPad apps (2.1, the fifty, 9,
+  * his yes of 2026-12-14: "check every screen grows with the phone's
+@@ -12,6 +14,9 @@
+  * again: iOS's accessibility sizes reach three times, where the bars and the
+  * cards stop holding their words. A smaller choice leaves the app as drawn, so
+  * the 13px floor stands (lib/ui/__tests__/textFloor.test.ts).
++ *
++ * Android starts the page anew at another size. Here the page stands, so
++ * whoever works a size out is told when it has changed (./phoneLetters.ts).
+  */
+ export const IOS_BODY_PX = 17;
+ export const MOST_TEXT_SCALE = 1.5;
+@@ -27,17 +32,24 @@ export function followPhoneTextSize(): () => void {
+   const apply = () => {
+     const probe = document.createElement("span");
+     probe.setAttribute("aria-hidden", "true");
+-    probe.style.cssText = "font: -apple-system-body; position: absolute; visibility: hidden; pointer-events: none;";
++    // At its own size: under the page's scale it was read already enlarged on each return, and enlarged again.
++    probe.style.cssText = "font: -apple-system-body; -webkit-text-size-adjust: 100%; position: absolute; visibility: hidden; pointer-events: none;";
+     probe.textContent = "A";
+     document.body.appendChild(probe);
+     const px = parseFloat(getComputedStyle(probe).fontSize);
++    const root = document.documentElement;
++    const scale = Math.round(textScaleFor(px) * 100);
++    root.style.setProperty("-webkit-text-size-adjust", `${scale}%`);
++    root.dataset.textScale = String(scale);
++    // What the page really draws, never what was asked for: an iPad's web view leaves the letters as they are. A size
++    // worked out from its box is divided by it (lib/ui/lettersPrepaint.ts, which reads an Android phone's own).
++    probe.style.cssText = "position: absolute; visibility: hidden; pointer-events: none;";
++    const letters = Math.round(phoneLetters(probe) * 100) / 100;
+     probe.remove();
+-    const scale = textScaleFor(px);
+-    document.documentElement.style.setProperty("-webkit-text-size-adjust", `${Math.round(scale * 100)}%`);
+-    document.documentElement.dataset.textScale = String(Math.round(scale * 100));
+-    // A size worked out from its box is divided by it (lib/ui/lettersPrepaint.ts, which reads an Android phone's own).
+-    if (scale > 1) document.documentElement.style.setProperty("--letters", String(Math.round(scale * 100) / 100));
+-    else document.documentElement.style.removeProperty("--letters");
++    const before = root.style.getPropertyValue("--letters");
++    if (letters > 1) root.style.setProperty("--letters", String(letters));
++    else root.style.removeProperty("--letters");
++    if (root.style.getPropertyValue("--letters") !== before) sayPhoneLetters();
+   };
+   apply();
+   // A size chosen in Settings while the app was away is read on its return.

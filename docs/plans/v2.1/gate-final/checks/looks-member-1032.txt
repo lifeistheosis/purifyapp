@@ -1,0 +1,94 @@
+Sun Dec 27 16:06:55 UTC 2026
+137 screens at 1032 by 1376, 4 at a time, with no network, with the app's motion on, as a reader's phone has it, as a reader for whom nothing is locked
+  20 of 137
+  40 of 137
+  60 of 137
+  80 of 137
+  100 of 137
+  120 of 137
+
+137 screens measured, 134 with nothing failed
+
+contrast: 2 finding(s)
+  "Plays with a connection": 2.81:1 at its least on the pixels under it, needs 4.5:1 [Dark, Light, Black, Candlelight, Monastery, Councils, Cappadocian]
+    on 1 screen(s): /chants/agni-parthene/
+  "Hymns of praise": 4.41:1 at its least on the pixels under it, needs 4.5:1 [Cappadocian]
+    on 1 screen(s): /prayers/
+
+mirror: 1 finding(s)
+  div "Icons for the life of prayer. Cu": at 52 to 529.9px, and in Arabic at 500.5 to 980px of 1032: placed with left or right, not start or end
+    on 1 screen(s): /shop/
+
+not measured, to be looked at: 52 line(s) on 1 screen(s)
+  /settings/reading-mode/
+    52 word(s), span has a picture, and no pixels to read under it: "1", "2", "3", ...
+
+words over a picture ("look"): 652; answered by their pixels on every palette: 600, of which 52 under their need (in contrast above); left for the eye: 52
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+  /settings/reading-mode/ "1": span has a picture
+  /settings/reading-mode/ "2": span has a picture
+  /settings/reading-mode/ "3": span has a picture
+  /settings/reading-mode/ "4": span has a picture
+
+allowed by name and reason (12 reasons)
+  mirror: a play mark points right in every language, as media controls do; its pixel centres it by eye  (2x, e.g. svg on /)
+  stripe: the line between the row's two halves  (1x, e.g. a "Your journal" on /bible/)
+  target: out of sight until a keyboard lands on it, then a pill 44px tall  (43x, e.g. button "Verse actions, 1 Chronicles 1:1" on /bible/1-chronicles/1/)
+  stripe: the month grid's lines  (1x, e.g. div "1 Nahum 2 Cleopas of Sihăstria 3" on /calendar/)
+  palette: a dark island, dark on every palette (app/globals.css)  (535x, e.g. button "256–1672 Move through the years" on /councils/)
+  mirror: a slow light that drifts from side to side and back, the same in every language: it has no start and no end  (6x, e.g. div on /prayers/after-meals/)
+  mirror: the constellation's places are pairs round the middle saint, in no reading order  (4x, e.g. span on /saints/adrian-of-rome/web/)
+  palette: a swatch of one palette's own ground, whatever palette is on; the palette's name is the words under it  (1x, e.g. span on /settings/)
+  contrast: a small picture of a page in one palette's own colours, whatever palette is on; the palette's name is the words under it  (9x, e.g. "Chapter 1" on /settings/reading-mode/)
+  palette: a small picture of a page in one palette's own colours, whatever palette is on; the palette's name is the words under it  (9x, e.g. span "John Chapter 1 1In the beginning" on /settings/reading-mode/)
+  target: its reach is the 44 by 44 square round it, inside its label: a tap anywhere there ticks it  (1x, e.g. input on /signup/)
+  stripe: the lines between the study's three figures  (2x, e.g. span "2 parts" on /theology/baptism-and-chrismation/)
+exit 1
+Sun Dec 27 16:24:51 UTC 2026

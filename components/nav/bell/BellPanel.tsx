@@ -107,7 +107,7 @@ function WideRow({ item, onOpen, onRemove }: { item: FeedItem; onOpen: () => voi
           <span className={cn("min-w-0 flex-1 [overflow-wrap:anywhere] font-sans text-[15px] leading-snug", item.fresh ? "text-paper" : "text-paper/75")}>
             <Line item={item} />
           </span>
-          <span className="shrink-0 font-sans text-caption text-paper/55 transition-opacity group-hover:opacity-0 group-has-[:focus-visible]:opacity-0">{relativeTime(item.at, locale)}</span>
+          <span className="shrink-0 font-sans text-caption text-paper/55 transition-opacity group-hover:opacity-0 [.group:has(:focus-visible)_&]:opacity-0">{relativeTime(item.at, locale)}</span>
         </span>
         {after ? (
           // Cut at its own end, whichever way it is written: an English reply in an Arabic list lost its first words.
@@ -127,7 +127,7 @@ function WideRow({ item, onOpen, onRemove }: { item: FeedItem; onOpen: () => voi
   );
   const external = item.href?.startsWith("https://") ?? false;
   return (
-    <SwipeRow onRemove={onRemove} removeLabel={t("common.remove")} className="rounded-xl" rowClassName="rounded-xl transition-colors group-hover:bg-night-soft [&>button]:end-1 [&>button]:min-w-11 [&>button]:rounded-lg [&>button]:bg-transparent [&>button]:px-2 [&>button]:text-end [&>button]:focus-visible:outline-offset-[-3px]! group-has-[:focus-visible]:[&>button]:opacity-100">
+    <SwipeRow onRemove={onRemove} removeLabel={t("common.remove")} className="rounded-xl" rowClassName="rounded-xl transition-colors group-hover:bg-night-soft [&>button]:end-1 [&>button]:min-w-11 [&>button]:rounded-lg [&>button]:bg-transparent [&>button]:px-2 [&>button]:text-end [&>button]:focus-visible:outline-offset-[-3px]! [.group:has(:focus-visible)_&>button]:opacity-100">
       {item.kind === "clergy" ? (
         <button
           type="button"

@@ -1,0 +1,599 @@
+{
+ "what": "The pictures promo edit 8 is cut from. They live in .promo/edit-8/art/, outside git, and `python3 docs/plans/promo-edits/edit-8/fetch.py` brings back every one that is missing.",
+ "reference": {
+  "what": "An edit of a war game (RECORD.md). Its music is the edit's music, with the voice taken off."
+ },
+ "rule": "An edit is an unpaid post, so its pictures need not be public domain. None is on the heritage list (Greece and Italy). Nothing in an icon, a fresco or a mosaic is redrawn: they are framed, lit and toned. The frescoes of Serbia are photographs of the BLAGO Fund (blagofund.org/collection-license, CC BY 4.0), which asks to be named: one short line under the post does it.",
+ "pictures": [
+  {
+   "file": "skull",
+   "what": "Philippe de Champaigne, Still Life with a Skull, about 1671 (Musée de Tessé, Le Mans): the skull alone",
+   "page": "https://commons.wikimedia.org/wiki/File:StillLifeWithASkull.jpg",
+   "fetched": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/StillLifeWithASkull.jpg/3840px-StillLifeWithASkull.jpg",
+   "size": "3840 x 2944",
+   "rights": "Old painting",
+   "at_seconds": "0 to 8.4, 26.55 to 27.95"
+  },
+  {
+   "file": "asleep",
+   "what": "Dečani, about 1335 to 1350, the Passion cycle: the soldiers asleep at the tomb",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Passion_of_Christ/CX4K2919.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K2919.jpg",
+   "size": "1600 x 2399",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "8.45, 18.1"
+  },
+  {
+   "file": "deathhead",
+   "what": "A Savoyard helmet made as a skull, about 1600 to 1620 (Cleveland Museum of Art, 2013.50)",
+   "page": "https://clevelandart.org/art/2013.50",
+   "fetched": "https://openaccess-cdn.clevelandart.org/2013.50/2013.50_print.jpg",
+   "size": "2604 x 3400",
+   "rights": "CC0",
+   "at_seconds": "8.75, 10.25, 18.4"
+  },
+  {
+   "file": "cecco",
+   "what": "Cecco del Caravaggio, The Resurrection, 1619 to 1620 (Art Institute of Chicago): a guard, fallen",
+   "page": "https://www.artic.edu/artworks/19336",
+   "fetched": "https://www.artic.edu/iiif/2/a49c5ada-f461-d7d1-0f1b-468ac577a872/full/1686,/0/default.jpg",
+   "size": "1686 x 2973",
+   "rights": "CC0",
+   "at_seconds": "9.05"
+  },
+  {
+   "file": "grunewald",
+   "what": "Matthias Grünewald, the Isenheim altarpiece, about 1515 (Musée Unterlinden, Colmar): the guards at the Resurrection",
+   "page": "https://www.wikiart.org/en/matthias-gr-newald/the-resurrection-of-christ-right-wing-of-the-isenheim-altarpiece",
+   "fetched": "https://uploads0.wikiart.org/images/matthias-grünewald/the-resurrection-of-christ-right-wing-of-the-isenheim-altarpiece.jpg",
+   "size": "2024 x 3336",
+   "rights": "Old painting",
+   "at_seconds": "9.15, 18.05"
+  },
+  {
+   "file": "lyaeus",
+   "what": "Dečani, the life of St. Demetrius: Lyaeus, beaten by St. Nestor",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/The_Cycle_of_St_Demetrius/CX4K2250.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K2250.jpg",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "9.4"
+  },
+  {
+   "file": "gregory",
+   "what": "The church of the Chora, Constantinople, about 1315 to 1320: a cross on the vestment of St. Gregory the Theologian",
+   "page": "https://commons.wikimedia.org/wiki/File:Anastasis_fresco%2C_Chora_Church%2C_Istanbul.jpg",
+   "fetched": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Anastasis_fresco%2C_Chora_Church%2C_Istanbul.jpg/3840px-Anastasis_fresco%2C_Chora_Church%2C_Istanbul.jpg",
+   "size": "3840 x 2560",
+   "rights": "Old fresco; photograph on Wikimedia Commons",
+   "at_seconds": "9.45"
+  },
+  {
+   "file": "soldier",
+   "what": "Dečani, the Passion cycle, Christ refuses the vinegar and gall: one soldier alone",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Passion_of_Christ/CX4K2677.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K2677.jpg",
+   "size": "1600 x 2399",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "9.5"
+  },
+  {
+   "file": "ge",
+   "what": "Nikolai Ge, Harbingers of the Resurrection, 1867 (Tretyakov Gallery, Moscow): the guards",
+   "page": "https://www.wikiart.org/en/nikolai-ge/harbingers-of-the-resurrection-1867",
+   "fetched": "https://uploads5.wikiart.org/images/nikolai-ge/harbingers-of-the-resurrection-1.jpg",
+   "size": "1060 x 688",
+   "rights": "Old painting",
+   "at_seconds": "9.75"
+  },
+  {
+   "file": "sealing",
+   "what": "Dečani, the Passion cycle: the chief priests and the watch seal the stone",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Passion_of_Christ/CX4K2818.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K2818.jpg",
+   "size": "1600 x 2399",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "10.1"
+  },
+  {
+   "file": "tryphon",
+   "what": "Manasija, 1407 to 1418: the holy martyr Tryphon, a cross in his hand",
+   "page": "https://www.blagofund.org/Archives/Manasija/Pictures/Interior/Nave/Medallions/MAN_3_IMG_9119-3.html",
+   "fetched": "https://www.blagofund.org/Archives/Manasija/images/archive/item/MAN_3_IMG_9119-3.JPG",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "10.4"
+  },
+  {
+   "file": "linen",
+   "what": "Dečani, after the Resurrection: St. Peter at the empty tomb",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Events_After_Resurrection/CX4K3252.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K3252.jpg",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "11.35"
+  },
+  {
+   "file": "twilight",
+   "what": "Frederic Edwin Church, Twilight in the Wilderness, 1860 (Cleveland Museum of Art, 1965.233)",
+   "page": "https://clevelandart.org/art/1965.233",
+   "fetched": "https://openaccess-cdn.clevelandart.org/1965.233/1965.233_print.jpg",
+   "size": "3400 x 2123",
+   "rights": "CC0",
+   "at_seconds": "11.6"
+  },
+  {
+   "file": "grabarka",
+   "what": "The holy hill of Grabarka, Poland: the crosses pilgrims bring",
+   "page": "https://www.flickr.com/photos/kekko64/5481883337/",
+   "fetched": "https://live.staticflickr.com/5013/5481883337_6b041f0f41_b.jpg",
+   "size": "1024 x 768",
+   "rights": "Photograph: Francesco Carrani, CC BY 2.0",
+   "at_seconds": "11.75"
+  },
+  {
+   "file": "bones",
+   "what": "Gustave Doré, The Vision of the Valley of Dry Bones, 1866 (Ezekiel 37)",
+   "page": "https://www.wikiart.org/en/gustave-dore/the-vision-of-the-valley-of-dry-bones-1866",
+   "fetched": "https://uploads8.wikiart.org/images/gustave-dore/the-vision-of-the-valley-of-dry-bones-1866.jpg",
+   "size": "1493 x 1892",
+   "rights": "Old engraving",
+   "at_seconds": "12.35"
+  },
+  {
+   "file": "hewn",
+   "what": "Dečani, the Passion cycle, the Entombment: a man cuts the tomb from the rock",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Passion_of_Christ/CX4K2687.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K2687.jpg",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "12.7"
+  },
+  {
+   "file": "kuindzhi",
+   "what": "Arkhip Kuindzhi, Christ in the Garden of Gethsemane, 1901",
+   "page": "https://www.wikiart.org/en/arkhip-kuindzhi/christ-in-the-garden-of-gethsemane-1901",
+   "fetched": "https://uploads8.wikiart.org/images/arkhip-kuindzhi/christ-in-the-garden-of-gethsemane-1901.jpg",
+   "size": "1000 x 709",
+   "rights": "Old painting",
+   "at_seconds": "12.85"
+  },
+  {
+   "file": "jonah",
+   "what": "Jonah Swallowed, marble, about 280 to 290 (Cleveland Museum of Art, 1965.237)",
+   "page": "https://clevelandart.org/art/1965.237",
+   "fetched": "https://openaccess-cdn.clevelandart.org/1965.237/1965.237_print.jpg",
+   "size": "2542 x 3400",
+   "rights": "CC0",
+   "at_seconds": "13.05"
+  },
+  {
+   "file": "sea",
+   "what": "Dečani, the Last Judgment: the sea gives up its dead (Revelation 20:13)",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Last_Judgment/CX4K2120.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K2120.jpg",
+   "size": "1600 x 2399",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "13.3"
+  },
+  {
+   "file": "shrouds",
+   "what": "Mileševa, 1230s, the Descent into Hades: the dead in their shrouds",
+   "page": "https://www.blagofund.org/Archives/Mileseva/Pictures/Interior/Naos/MIL_2_IMG_2846-1.html",
+   "fetched": "https://www.blagofund.org/Archives/Mileseva/images/archive/item/MIL_2_IMG_2846-1.JPG",
+   "size": "1600 x 936",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "13.65"
+  },
+  {
+   "file": "marys",
+   "what": "Dečani, the Passion cycle: Mary Magdalene and the other Mary by the tomb (Matthew 27:61)",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Passion_of_Christ/CX4K2700.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K2700.jpg",
+   "size": "1600 x 2399",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "14.1"
+  },
+  {
+   "file": "stone",
+   "what": "Dečani, the holy women at the sepulchre: the angel who sits on the stone",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Passion_of_Christ/CX4K2839.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K2839.jpg",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "14.1"
+  },
+  {
+   "file": "jerusalem",
+   "what": "Frederic Edwin Church, Jerusalem from the Mount of Olives, 1870",
+   "page": "https://www.wikiart.org/en/frederic-edwin-church/jerusalem-from-the-mount-of-olives-1870",
+   "fetched": "https://uploads5.wikiart.org/images/frederic-edwin-church/jerusalem-from-the-mount-of-olives-1870.jpg",
+   "size": "1024 x 658",
+   "rights": "Old painting",
+   "at_seconds": "15.3"
+  },
+  {
+   "file": "whiteangel",
+   "what": "Mileševa, 1230s, the myrrh-bearers at the sepulchre: the White Angel",
+   "page": "https://www.blagofund.org/Archives/Mileseva/Pictures/Interior/Naos/MIL_2_IMG_3053-3.html",
+   "fetched": "https://www.blagofund.org/Archives/Mileseva/images/archive/item/MIL_2_IMG_3053-3.JPG",
+   "size": "1092 x 1600",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "15.55"
+  },
+  {
+   "file": "storm",
+   "what": "A storm at night",
+   "page": "https://www.flickr.com/photos/emiliokuffer/33595438875/",
+   "fetched": "https://live.staticflickr.com/2817/33595438875_7b6c91d85f_b.jpg",
+   "size": "1024 x 684",
+   "rights": "Photograph: emiliokuffer, CC BY-SA 2.0",
+   "at_seconds": "15.8"
+  },
+  {
+   "file": "trumpet",
+   "what": "Dečani, the Last Judgment: an angel with his trumpet",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Last_Judgment/CX4K2062.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K2062.jpg",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "16.25"
+  },
+  {
+   "file": "beasts",
+   "what": "Dečani, the Last Judgment: the beasts give up those they swallowed",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Last_Judgment/CX4K2068.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K2068.jpg",
+   "size": "1600 x 2399",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "16.65"
+  },
+  {
+   "file": "tanner",
+   "what": "Henry Ossawa Tanner, The Good Shepherd, 1903",
+   "page": "https://www.wikiart.org/en/henry-ossawa-tanner/the-good-shepherd-1903",
+   "fetched": "https://uploads4.wikiart.org/images/henry-ossawa-tanner/the-good-shepherd-1903.jpg",
+   "size": "1267 x 1024",
+   "rights": "Old painting",
+   "at_seconds": "16.75"
+  },
+  {
+   "file": "burnand",
+   "what": "Eugène Burnand, The Disciples Peter and John Running to the Tomb, 1898 (Musée d'Orsay, Paris)",
+   "page": "https://commons.wikimedia.org/wiki/File:Burnand_Les_Disciples_Jean_et_Pierre_Courant_au_S%C3%A9pulcre.jpg",
+   "fetched": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Burnand_Les_Disciples_Jean_et_Pierre_Courant_au_S%C3%A9pulcre.jpg/1280px-Burnand_Les_Disciples_Jean_et_Pierre_Courant_au_S%C3%A9pulcre.jpg",
+   "size": "1280 x 833",
+   "rights": "Old painting",
+   "at_seconds": "17"
+  },
+  {
+   "file": "theodore",
+   "what": "Dečani: St. Theodore Stratelates with his bow",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Nave/North_Choir/CX4K2828.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K2828.jpg",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "17.25"
+  },
+  {
+   "file": "tannertomb",
+   "what": "Henry Ossawa Tanner, The Two Disciples at the Tomb, about 1906 (Art Institute of Chicago)",
+   "page": "https://www.artic.edu/artworks/87643",
+   "fetched": "https://www.artic.edu/iiif/2/46ff0699-8905-a7d7-92f3-5210c2cc5e51/full/1686,/0/default.jpg",
+   "size": "1686 x 2060",
+   "rights": "CC0",
+   "at_seconds": "17.5"
+  },
+  {
+   "file": "sinai",
+   "what": "Christ Pantocrator, the Monastery of St. Catherine, Sinai, sixth century: the face",
+   "page": "https://www.wikiart.org/en/orthodox-icons/christ-the-saviour-pantokrator-550",
+   "fetched": "https://uploads4.wikiart.org/00332/images/orthodox-icons/1.jpg",
+   "size": "1700 x 3287",
+   "rights": "Old icon",
+   "at_seconds": "18.55 to 19.2"
+  },
+  {
+   "file": "lance",
+   "what": "Manasija, 1407 to 1418: a soldier saint with sword and lance",
+   "page": "https://www.blagofund.org/Archives/Manasija/Pictures/Interior/Nave/Warrior_Saints/MAN_3_IMG_9112-2.html",
+   "fetched": "https://www.blagofund.org/Archives/Manasija/images/archive/item/MAN_3_IMG_9112-2.JPG",
+   "size": "1067 x 1600",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "19.25"
+  },
+  {
+   "file": "falls",
+   "what": "A waterfall (Skógafoss, Iceland)",
+   "page": "https://www.flickr.com/photos/unukorno/28983398463/",
+   "fetched": "https://live.staticflickr.com/8802/28983398463_a50e90d972_b.jpg",
+   "size": "1024 x 683",
+   "rights": "Photograph: unukorno, CC BY 2.0",
+   "at_seconds": "19.5"
+  },
+  {
+   "file": "baptism",
+   "what": "Dečani, the great feasts: the Baptism of Christ",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Great_Feasts/CX4K1729.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K1729.jpg",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "19.65"
+  },
+  {
+   "file": "seraph",
+   "what": "Hagia Sophia, Constantinople: a seraph, mosaic",
+   "page": "https://commons.wikimedia.org/wiki/File:9._Seraph_angel._13th_century_CE._Ceiling_mosaics%2C_Hagia_Sophia%2C_Istanbul%2C_Turkey.jpg",
+   "fetched": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/9._Seraph_angel._13th_century_CE._Ceiling_mosaics%2C_Hagia_Sophia%2C_Istanbul%2C_Turkey.jpg/1920px-9._Seraph_angel._13th_century_CE._Ceiling_mosaics%2C_Hagia_Sophia%2C_Istanbul%2C_Turkey.jpg",
+   "size": "1920 x 1282",
+   "rights": "Old mosaic; photograph on Wikimedia Commons",
+   "at_seconds": "20.25"
+  },
+  {
+   "file": "keys",
+   "what": "Dečani, the great feasts, the Descent into Hell: hell's locks, keys and doors under His feet",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Great_Feasts/CX4K1807.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K1807.jpg",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "20.6, 21.2"
+  },
+  {
+   "file": "shepherd",
+   "what": "The Good Shepherd, marble, about 280 to 290 (Cleveland Museum of Art, 1965.241)",
+   "page": "https://clevelandart.org/art/1965.241",
+   "fetched": "https://openaccess-cdn.clevelandart.org/1965.241/1965.241_print.jpg",
+   "size": "2553 x 3400",
+   "rights": "CC0",
+   "at_seconds": "20.75"
+  },
+  {
+   "file": "bound",
+   "what": "Gračanica, about 1321, the Descent into Hades: Hades in chains",
+   "page": "https://www.blagofund.org/Archives/Gracanica/Pictures/Church_Interior/Under_Dome_Space/East/Descent_to_Hades/GRACANICA_1_090A7653.html",
+   "fetched": "https://www.blagofund.org/Archives/Gracanica/images/archive/item/GRACANICA_1_090A7653.JPG",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "20.95"
+  },
+  {
+   "file": "graves",
+   "what": "The cemetery of Cernica Monastery, near Bucharest, Romania",
+   "page": "https://www.flickr.com/photos/fusion_of_horizons/6115555865/",
+   "fetched": "https://live.staticflickr.com/6089/6115555865_b583911e13_b.jpg",
+   "size": "1024 x 1024",
+   "rights": "Photograph: fusion-of-horizons, CC BY 2.0",
+   "at_seconds": "21.45"
+  },
+  {
+   "file": "grasscross",
+   "what": "The cross at All-Saints Monastery, Canada",
+   "page": "https://www.flickr.com/photos/keylime/11920903/",
+   "fetched": "https://live.staticflickr.com/9/11920903_0211fb7b69_b.jpg",
+   "size": "768 x 1024",
+   "rights": "Photograph: Josh Parrish, CC BY 2.0",
+   "at_seconds": "21.55"
+  },
+  {
+   "file": "candles",
+   "what": "Votive candles",
+   "page": "https://www.flickr.com/photos/freestocks/28938031812/",
+   "fetched": "https://live.staticflickr.com/8328/28938031812_80e0092492_b.jpg",
+   "size": "1024 x 683",
+   "rights": "Photograph: freestocks.org, CC0",
+   "at_seconds": "22.25"
+  },
+  {
+   "file": "hand",
+   "what": "A candle lit from another, at the monastery of St. John the Baptist, David Gareja, Georgia",
+   "page": "https://www.flickr.com/photos/vshioshvili/247816984/",
+   "fetched": "https://live.staticflickr.com/92/247816984_36aad5be32_b.jpg",
+   "size": "1024 x 681",
+   "rights": "Photograph: Vladimer Shioshvili, CC BY-SA 2.0",
+   "at_seconds": "23.15"
+  },
+  {
+   "file": "darmstadt",
+   "what": "The Russian church of St. Mary Magdalene, Darmstadt, at night",
+   "page": "https://www.flickr.com/photos/62143041@N07/27614783351/",
+   "fetched": "https://live.staticflickr.com/7059/27614783351_b333decf72_b.jpg",
+   "size": "1024 x 683",
+   "rights": "Photograph: meisterreinecke, CC BY 2.0",
+   "at_seconds": "23.4"
+  },
+  {
+   "file": "dome",
+   "what": "Dečani: Christ the Pantocrator in the dome",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Dome/Ceiling/CX4K1873.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K1873.jpg",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "23.65"
+  },
+  {
+   "file": "archangel",
+   "what": "Dečani, the Last Judgment: the angel at the river of fire",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Last_Judgment/CX4K1051.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K1051.jpg",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "24.15"
+  },
+  {
+   "file": "grabcandle",
+   "what": "Candles in the sand, Grabarka",
+   "page": "https://www.flickr.com/photos/dzwoneczek/9693143709/",
+   "fetched": "https://live.staticflickr.com/5542/9693143709_467ac22957_b.jpg",
+   "size": "1024 x 683",
+   "rights": "Photograph: Maja Ruszpel, CC0",
+   "at_seconds": "24.4"
+  },
+  {
+   "file": "levitan",
+   "what": "Isaac Levitan, Above Eternal Peace, 1894 (Tretyakov Gallery, Moscow)",
+   "page": "https://commons.wikimedia.org/wiki/File:1894_Levitan_Ewiger_Ort_anagoria.JPG",
+   "fetched": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/1894_Levitan_Ewiger_Ort_anagoria.JPG/1280px-1894_Levitan_Ewiger_Ort_anagoria.JPG",
+   "size": "1280 x 915",
+   "rights": "Old painting",
+   "at_seconds": "24.55"
+  },
+  {
+   "file": "grunface",
+   "what": "Matthias Grünewald, the Isenheim altarpiece, about 1515: Christ risen",
+   "page": "https://commons.wikimedia.org/wiki/File:Colmar_-_Unterlinden_Museum_-_The_Isenheim_Altarpiece_1512-16_by_Matthias_Gr%C3%BCnewald_%28ca_1470-1528%29_-_Resurrection_-_Painting_Details_%28captured_with_Leica_zoom_lens%29_05.jpg",
+   "fetched": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d8/Colmar_-_Unterlinden_Museum_-_The_Isenheim_Altarpiece_1512-16_by_Matthias_Gr%C3%BCnewald_%28ca_1470-1528%29_-_Resurrection_-_Painting_Details_%28captured_with_Leica_zoom_lens%29_05.jpg/1920px-Colmar_-_Unterlinden_Museum_-_The_Isenheim_Altarpiece_1512-16_by_Matthias_Gr%C3%BCnewald_%28ca_1470-1528%29_-_Resurrection_-_Painting_Details_%28captured_with_Leica_zoom_lens%29_05.jpg",
+   "size": "1920 x 1440",
+   "rights": "Old painting; photograph on Wikimedia Commons",
+   "at_seconds": "24.9"
+  },
+  {
+   "file": "furnace",
+   "what": "Dečani, about 1335 to 1350: one of the three youths in the furnace (Daniel 3)",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Illustrations_of_the_Old_Testament/CX4K2084.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K2084.jpg",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "24.9, if he chooses it over the picture above (board/54.jpg)"
+  },
+  {
+   "file": "irondoor",
+   "what": "A nun at the church door, Grabarka, seen from behind",
+   "page": "https://www.flickr.com/photos/dzwoneczek/9693187925/",
+   "fetched": "https://live.staticflickr.com/7312/9693187925_296dfb0bae_b.jpg",
+   "size": "683 x 1024",
+   "rights": "Photograph: Maja Ruszpel, CC0",
+   "at_seconds": "25.05"
+  },
+  {
+   "file": "chora",
+   "what": "The church of the Chora, Constantinople, about 1315 to 1320: the Resurrection",
+   "page": "https://commons.wikimedia.org/wiki/File:Chora-Kirche_2013-03-21zf.jpg",
+   "fetched": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Chora-Kirche_2013-03-21zf.jpg/3840px-Chora-Kirche_2013-03-21zf.jpg",
+   "size": "3840 x 2560",
+   "rights": "Old fresco; photograph on Wikimedia Commons",
+   "at_seconds": "25.15, 25.3, 26"
+  },
+  {
+   "file": "adam",
+   "what": "Gračanica, about 1321, the Descent into Hades: Adam",
+   "page": "https://www.blagofund.org/Archives/Gracanica/Pictures/Church_Interior/Under_Dome_Space/East/Descent_to_Hades/GRACANICA_1_090A7679.html",
+   "fetched": "https://www.blagofund.org/Archives/Gracanica/images/archive/item/GRACANICA_1_090A7679.JPG",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "25.2"
+  },
+  {
+   "file": "dead",
+   "what": "Dečani, the Last Judgment: the dead stand up in their tombs",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Last_Judgment/CX4K2069.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K2069.jpg",
+   "size": "1600 x 2399",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "25.5"
+  },
+  {
+   "file": "righteous",
+   "what": "Dečani, the great feasts, the Descent into Hell: the righteous who waited for Him",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Great_Feasts/CX4K1801.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K1801.jpg",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "25.7"
+  },
+  {
+   "file": "trumpet2",
+   "what": "Dečani, the Last Judgment: the second angel with his trumpet",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Last_Judgment/CX4K2063.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K2063.jpg",
+   "size": "1600 x 1067",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "25.85"
+  },
+  {
+   "file": "risen",
+   "what": "Dečani, about 1335 to 1350, the great feasts: Christ risen, raising Adam",
+   "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Great_Feasts/CX4K1804.html",
+   "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K1804.jpg",
+   "size": "1600 x 2399",
+   "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+   "at_seconds": "27.6 to 28.65"
+  }
+ ],
+ "not_used": {
+  "what": "Fetched, tried and left out. For the Vault.",
+  "pictures": [
+   {
+    "file": "gerome",
+    "what": "Jean-Léon Gérôme, Golgotha",
+    "page": "https://commons.wikimedia.org/wiki/File:Jean-l%C3%A9on_g%C3%A9rome%2C_gerusalemme_%28golgotha_consumathum_est%2C_o_la_crocifissione%29%2C_1867.JPG",
+    "fetched": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Jean-l%C3%A9on_g%C3%A9rome%2C_gerusalemme_%28golgotha_consumathum_est%2C_o_la_crocifissione%29%2C_1867.JPG/1280px-Jean-l%C3%A9on_g%C3%A9rome%2C_gerusalemme_%28golgotha_consumathum_est%2C_o_la_crocifissione%29%2C_1867.JPG",
+    "size": "1280 x 851",
+    "rights": "Old painting",
+    "why": "Three shadows of crosses on the ground. Too gentle for the drop."
+   },
+   {
+    "file": "lampface",
+    "what": "An oil lamp before an icon",
+    "page": "https://www.flickr.com/photos/dzwoneczek/11538722434/",
+    "fetched": "https://live.staticflickr.com/3765/11538722434_08be77f857_b.jpg",
+    "size": "1024 x 792",
+    "rights": "Photograph: Maja Ruszpel, CC0",
+    "why": "Good for an edit on prayer."
+   },
+   {
+    "file": "bolt",
+    "what": "A bolt of lightning",
+    "page": "https://www.flickr.com/photos/132033298@N04/26261784989/",
+    "fetched": "https://live.staticflickr.com/4458/26261784989_0c084cd428_b.jpg",
+    "size": "1024 x 741",
+    "rights": "Photograph: Charles Patrick Ewing, CC BY 2.0",
+    "why": "The storm we took holds better for nine frames."
+   },
+   {
+    "file": "vestment",
+    "what": "Dečani: crosses on a bishop's vestment",
+    "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Last_Judgment/CX4K1205.html",
+    "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K1205.jpg",
+    "size": "1600 x 1067",
+    "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+    "why": "St. Gregory's at the Chora is cleaner in one frame."
+   },
+   {
+    "file": "fish",
+    "what": "Mileševa: a fish and the deep",
+    "page": "https://www.blagofund.org/Archives/Mileseva/Pictures/Interior/Exonarthex/MIL_2_IMG_3019-1.html",
+    "fetched": "https://www.blagofund.org/Archives/Mileseva/images/archive/item/MIL_2_IMG_3019-1.JPG",
+    "size": "1600 x 998",
+    "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+    "why": "The sea that gives up its dead says it better."
+   },
+   {
+    "file": "women",
+    "what": "Mileševa, the myrrh-bearers at the sepulchre: the women",
+    "page": "https://www.blagofund.org/Archives/Mileseva/Pictures/Interior/Naos/MIL_2_IMG_3051.html",
+    "fetched": "https://www.blagofund.org/Archives/Mileseva/images/archive/item/MIL_2_IMG_3051.JPG",
+    "size": "1600 x 1207",
+    "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+    "why": "Beside the White Angel they were one shot too many."
+   },
+   {
+    "file": "warrior",
+    "what": "Manasija: a soldier saint, his eyes whole",
+    "page": "https://www.blagofund.org/Archives/Manasija/Pictures/Interior/Nave/Warrior_Saints/MAN_3_IMG_9285-3.html",
+    "fetched": "https://www.blagofund.org/Archives/Manasija/images/archive/item/MAN_3_IMG_9285-3.JPG",
+    "size": "1067 x 1600",
+    "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+    "why": "Kept for an edit on the warrior saints."
+   },
+   {
+    "file": "fallback",
+    "what": "Dečani: the soldiers fall to the ground before Christ (John 18:6)",
+    "page": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Fresco_Collections/Passion_of_Christ/CX4K1839.html",
+    "fetched": "https://www.blagofund.org/Archives/Decani/images/archive/item/CX4K1839.jpg",
+    "size": "1600 x 2399",
+    "rights": "Photograph: BLAGO Fund, CC BY 4.0",
+    "why": "Strong, and kept for an edit on His arrest."
+   }
+  ]
+ }
+}

@@ -8,7 +8,7 @@
       "October 26"
     ],
     "pronoun": "his",
-    "shortBio": "A Christian of Thessalonica who, as the Church tells it, taught the faith openly and was imprisoned when the emperor Maximian Galerius came to the city. The young Nestor, with his blessing, overcame the emperor's champion, Lyaeus, in the arena; for this Nestor was put to death, and soldiers ran Demetrius through with spears in his prison, about 306. A church was built over his grave, and from the fragrant myrrh found at it he is called the Myrrh-streaming.",
+    "shortBio": "A Christian of Thessalonica who, as the Church tells it, taught the faith openly and was imprisoned when the emperor Maximian Galerius came to the city. The young Nestor, with Demetrius's blessing, overcame the emperor's champion, Lyaeus, in the arena; for this, Nestor was put to death, and soldiers ran Demetrius through with spears in his prison, about 306. A church was built over his grave, and from the fragrant myrrh found there he is called the Myrrh-streaming.",
     "entrySource": "The Orthodox Church in America, Lives of the Saints, October 26 (Demetrios the Myrrh-gusher of Thessaloniki), whose facts are theirs and the words ours; Hapgood, Service Book (1906), pp. 342 and 608-609; Baring-Gould, The Lives of the Saints XI (1898), October 8",
     "life": [],
     "works": [
@@ -111,13 +111,13 @@
       "words": "When the Emperor came into the city, he summoned Demetrios, who boldly confessed himself a Christian ... Maximian ordered Demetrios to be thrown into prison."
     },
     {
-      "says": "The young Nestor, with his blessing, overcame the emperor's champion, Lyaeus, in the arena",
+      "says": "The young Nestor, with Demetrius's blessing, overcame the emperor's champion, Lyaeus, in the arena",
       "source": "The Orthodox Church in America, Lives of the Saints, October 26; Hapgood, Service Book (1906), note 4, pp. 608-609, and the hymn, p. 342",
       "where": "the same page; archive.org servicebookofhol00orth_1, images n383, n649, n650",
       "words": "OCA: \"With the blessing and prayers of Saint Demetrios, Nestor defeated the fierce German\". Hapgood: \"Nestor was a young Christian of Thessalonica who visited St. Demetrius in prison ... to receive his blessing\". Baring-Gould, p. 166: \"Lyæus stood forth in the arena\"."
     },
     {
-      "says": "for this Nestor was put to death, and soldiers ran Demetrius through with spears in his prison, about 306.",
+      "says": "for this, Nestor was put to death, and soldiers ran Demetrius through with spears in his prison, about 306.",
       "source": "The Orthodox Church in America, Lives of the Saints, October 26",
       "where": "the same page; the year also in the Russian calendar for October 26 (https://days.pravoslavie.ru/Days/20271026.html, \"Вмч. Димитрия Солунского (ок. 306)\") and in Baring-Gould XI, p. 165 (\"ABOUT A.D. 306\")",
       "words": "The enraged commander ordered the execution of the holy Martyr Nestor (October 27) and sent a guard to the prison to kill Saint Demetrios. At dawn on October 26, 306 soldiers appeared in the Saint's underground prison and ran him through with lances."
@@ -129,7 +129,7 @@
       "words": "During the reign of Saint Constantine (306-337), a church was built over the grave of Saint Demetrios."
     },
     {
-      "says": "and from the fragrant myrrh found at it he is called the Myrrh-streaming. Epithet: Great-martyr, The Myrrh-streaming.",
+      "says": "and from the fragrant myrrh found there he is called the Myrrh-streaming. Epithet: Great-martyr, The Myrrh-streaming.",
       "source": "The Orthodox Church in America, Lives of the Saints, October 26; the wording \"Myrrh-Streaming\" is the app's calendar's own; \"Great Martyr\" also in Hapgood, Service Book (1906), p. 73",
       "where": "the same page; data/calendar/daily-saints.json, 10-26; archive.org servicebookofhol00orth_1, image n114",
       "words": "Since the seventh century a miraculous flow of fragrant myrrh has been found beneath the crypt of the Great Martyr Demetrios, so he is called \"the Myrrh-gusher.\" Hapgood, p. 73: \"of the holy Great Martyrs Demetrius, George, Theodore of Tyre\"."

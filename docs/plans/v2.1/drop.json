@@ -24,7 +24,7 @@
   "notes": [
     {
       "version": "2.1",
-      "state": "written",
+      "state": "accepted",
       "entry": {
         "version": "2.1",
         "kind": "Your Church, and the readings for every day",
@@ -171,7 +171,8 @@
             "text": "The prayers before Communion read as their book prints them."
           }
         ]
-      }
+      },
+      "on": "2026-12-27"
     }
   ],
   "builds": {

@@ -1,0 +1,2 @@
+import { sql } from "/home/user/house/walk/house.mjs";
+console.log(sql(`select regexp_replace(document_uri, 'http://localhost:(3100|3101)(/[^?]*).*', '\\1 \\2') as page, effective_directive, regexp_replace(coalesce(blocked_uri,''), '\\?.*', '') as blocked, regexp_replace(coalesce(source_file,''), '^http://localhost:310.', '') as src, count(*) from public.csp_reports where effective_directive not like 'connect%' group by 1,2,3,4 order by 1,5 desc`));
