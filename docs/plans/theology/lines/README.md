@@ -63,6 +63,7 @@ As Constantinople's file, newest first, with these differences: one row for each
 | The Bulgarian Orthodox Church | Constantinople, 870 | 33 | 2 | 0 | 0 |
 | The Russian Orthodox Church | Constantinople, 988 | 65 | 23 | 2 | 2 |
 | The Serbian Orthodox Church | Constantinople, by St. Sava, 1219 | 57 | 17 | 1 | 1 |
+| The Romanian Orthodox Church | Constantinople, 1359 | 60 | 7 | 1 | 1 |
 <!-- the twelve: end -->
 
 ## Jerusalem
@@ -1653,4 +1654,127 @@ Meletios Pigas of Alexandria, who kept the see in 1597 and 1598, is a saint of A
 ## Romania
 
 <!-- romania: written by check.mjs -->
+**60 bishops, 7 saints.** From Iachint, 1359-1372, to Daniel, 2007-.
+
+- **The line follows:** [The Bible and Mission Institute of the Romanian Orthodox Church, Bucharest, 1981, "Preot prof. dr. Mircea Păcurariu, Istoria Bisericii Ortodoxe Române, vol. 3: Listele cronologice ale ierarhilor"](https://archive.org/details/mircea-pacurariu-istoria-bisericii-ortodoxe-romane-vol-3-scan) ([2](https://archive.org/details/ibor-2)), read 2026-12-27. For: Iachint to Iustin Moisescu. "Chronological lists of the hierarchs", in a history printed with the blessing of Patriarch Iustin. This line is on pages 516 to 518, under the heading "Metropolis of Ungro-Wallachia": 58 men, read on the pictures of the pages themselves. Between them it names those who only kept the see while it was empty. Tomis, Vicina, Severin and Moldavia have lists of their own in it, before and after this one
+- **And then:** [The Romanian Patriarchate, "Patriarhii României (1925-2007)"](https://patriarhia.ro/istoria-bisericii-ortodoxe-romane/patriarhii-romaniei/), read 2026-12-27. For: the last year of Iustin Moisescu, and Teoctist Arăpașu
+- **And then:** [The Archdiocese of Bucharest, "Preafericitul Părinte Daniel, Patriarhul României"](https://arhiepiscopiabucurestilor.ro/patriarhul-romaniei/biografie) ([2](https://patriarhia.ro/), [3](https://arhiva.patriarhia.ro/v-c-realizari-si-perspective-dupa-1989-1195.html)), read 2026-12-27. For: Daniel. Elected on September 12, 2007 and enthroned on September 30. He serves today: the Patriarchate's first page has his message for the Nativity of 2026, and calls him its sixth Patriarch
+- **Checked against:** [Nicolae Iorga, Bucharest, 1930, "Istoria bisericii românești și a vieții religioase a românilor, ediția a II-a, vol. II: Mitropolia Ungrovlahiei"](https://dspace.bcu-iasi.ro/handle/123456789/793) ([2](https://dspace.bcu-iasi.ro/bitstream/handle/123456789/793/BCUIASI_FG_%20II_4814_v.2.pdf?sequence=5&isAllowed=y)), read 2026-12-27. For: Iachint to Conon Arămescu-Donici. The historian's own list of the Metropolitans, on pages 319 to 321, in the public domain (he died in 1940). It has 51 of the 54 up to 1919, and not Ilarion I, Teodor of 1521 and Ilarion II. For the older men it gives mostly the years in which a paper names them. It was printed fifty years before the first list, and most of its years before 1700 are other ones, so the first does not copy it
+- **Checked against:** [Orthodox Encyclopedia (Moscow), "Румынская Православная Церковь: Предстоятели РумПЦ"](https://www.pravenc.ru/text/2661910.html), read 2026-12-27. For: Miron Cristea to Daniel. Its list has the twelve since 1865. Its articles on the older men are by the first list's author, or name him among their books, so before 1865 it is no witness of its own
+- **Also read:** [The Romanian Patriarchate, "Istoria Bisericii Ortodoxe Române"](https://arhiva.patriarhia.ro/iii-a-biserica-din-Tara-romaneasca-si-moldova-in-evul-mediu-mijlocul-secolului-al-xiv-lea-1821--149.html) ([2](https://arhiva.patriarhia.ro/iv-biserica-ortodoxa-romana-intre-anii-1821-1919-perioada-moderna--152.html), [3](https://arhiva.patriarhia.ro/v-a-perioada-dintre-1918-si-1944-975.html), [4](https://arhiva.patriarhia.ro/v-b-biserica-ortodoxa-romana-in-perioada-dintre-1944-si-1989-151.html), [5](https://arhiva.patriarhia.ro/i-beginning-of-the-christian-life-on-the-territory-of-our-country-dacian-roman-christianity--5698-en.html), [6](https://arhiva.patriarhia.ro/iii-the-church-of-wallachia-and-moldova-in-the-middle-ages-middle-of-the-14th-century-1821--5696-en.html), [7](https://arhiva.patriarhia.ro/v-the-romanian-orthodox-church-from-1821-1919-the-modern-period--5694-en.html), [8](https://arhiva.patriarhia.ro/vi-the-romanian-orthodox-church-after-1918-the-contemporary-period--5693-en.html)), read 2026-12-27. The Church's history on its own site, in Romanian and in English. It prints no list. It too begins this Metropolis in 1359 with Iachint. It gives the years of twenty-four of these men, and they are the list's own but for two: it ends Iosif Gheorghian in 1908, and Conon in 1918 (it counts Miron Cristea from 1925, as Patriarch). The names here are written as on its English pages
+- **Also read:** [The Bible and Mission Institute of the Romanian Orthodox Church, Bucharest, "Preot prof. dr. Mircea Păcurariu, Istoria Bisericii Ortodoxe Române, vol. 1 and 2"](https://archive.org/details/MirceaPacurariuIstoriaBisericiiOrtodoxeRomaneVol1) ([2](https://archive.org/details/MirceaPacurariuIstoriaBisericiiOrtodoxeRomaneVol2Doc)), read 2026-12-27. The first two volumes of the same history, printed anew (the first has a foreword of Easter 1991, the second is of 1994). They tell how each of the years is known: the reasons in "gaps" and "overlaps" are from them and from volume 3
+- **Also read:** [Orthodox Encyclopedia (Moscow), "Its articles on Grigorie II, Dositei, Gavriil, Dionisie Lupu, Grigorie IV, Ghenadie, Macarie II, Maxim, Eftimie I, Iachint and Nifon"](https://www.pravenc.ru/text/166786.html) ([2](https://www.pravenc.ru/text/180323.html), [3](https://www.pravenc.ru/text/161283.html), [4](https://www.pravenc.ru/text/178387.html), [5](https://www.pravenc.ru/text/166788.html), [6](https://www.pravenc.ru/text/162096.html), [7](https://www.pravenc.ru/text/2561376.html), [8](https://www.pravenc.ru/text/2561550.html), [9](https://www.pravenc.ru/text/187747.html), [10](https://www.pravenc.ru/text/200131.html), [11](https://www.pravenc.ru/text/2577735.html)), read 2026-12-27
+- **Also read:** [Nicolae Iorga, Vălenii de Munte, 1908, "Istoria bisericii românești și a vieții religioase a românilor, vol. I"](https://archive.org/details/IstoriaBisericiiRomanestiSiAVietiiReligioaseARomanilorVol.1-2), read 2026-12-27. The first edition of the second list, for one thing: it has the name of Teodor from the Metropolis's old book of names
+- **Also read:** [Pr. Ioan Marin Mălinaș, Cluj, 2014, "Pentarhia, vol. II/5"](https://remusmirceabirtz2.wordpress.com/wp-content/uploads/2021/08/ioan-marin-malinas-pentarhia-ii-5.pdf), read 2026-12-27. A later count of the same Metropolitans, for the 15th century: it has an Eftimie in 1412 (see "left")
+- **Also read:** [The Romanian Orthodox Metropolia of the Americas, "Metropolitan Nicolae's meditation on the Sunday of Romanian and American saints"](https://www.mitropolia.us/index.php/en/hierarchs/metropolitan/metropolitan-s-meditation/997-metropolitan-nicolae-s-meditation-on-the-sunday-of-romanian-and-american-saints), read 2026-12-27. For the saints' names in the Church's own English: Iachint, Antim the Iberian, Grigorie Dascalul
+- **Whose mark, "patriarchate"** (5): [The Romanian Patriarchate, "Sfinți români și străromâni"](https://patriarhia.ro/istoria-bisericii-ortodoxe-romane/sfinti-romani-si-straromani/), read 2026-12-27. The Church's own list of the saints of its land, with the day of each, by the new calendar. It has five of these seven, and not Maxim and Gavriil. By the Orthodox Encyclopedia (https://www.pravenc.ru/text/2661910.html) the Holy Synod glorified Antim in June 1992, and put Nifon into the calendar in the same session; it glorified Grigorie in 2005, and Iachint in July 2008. It glorified Neofit on October 28, 2022 (https://orthochristian.com/149012.html)
+- **Whose mark, "calendar"** (5): [Doxologia, the Archdiocese of Iași, "Calendar ortodox"](https://doxologia.ro/calendar-ortodox) ([2](https://doxologia.ro/calendar-ortodox/202610), [3](https://doxologia.ro/calendar-ortodox/202608), [4](https://doxologia.ro/calendar-ortodox/202609), [5](https://doxologia.ro/calendar-ortodox/202606), [6](https://doxologia.ro/calendar-ortodox/202601), [7](https://www.mitropolia.us/pdf/2025.05.15-almanah.pdf)), read 2026-12-27. The Church of Romania's calendar for 2026. It has the same five on the same days, and no Maxim on January 18. So has the calendar for 2025 in the almanac of the Romanian Orthodox Metropolia of the Americas, the last address
+- **Whose mark, "list"** (2): [The Bible and Mission Institute of the Romanian Orthodox Church, Bucharest, 1981, "The first list"](https://archive.org/details/mircea-pacurariu-istoria-bisericii-ortodoxe-romane-vol-3-scan), read 2026-12-27. Where it says of a man "Prăznuit ca sfînt", kept as a saint: of Nifon and of Maxim. It gives no day. It was printed before the Synod glorified the others. Volume 1 of the same history says that the Serbian Church numbered Maxim among the saints, and keeps him on the day he died, January 18
+- **Whose mark, "serbian"** (1): ["Slovo ljubve", the radio of the Archdiocese of Belgrade and Karlovci, "Православни календар"](https://www.slovoljubve.com/cir/PravoslavniKalendar.asp) ([2](https://hramsvetogsave.rs/crkveni-kalendar/), [3](https://crkvenikalendar.rs/srpski-sveci/)), read 2026-12-27. The Serbian Church's calendar, by the church's own date. It calls Maxim "Serbian Archbishop": he was the son of a Serbian despot, went back to his people after 1508, and lies at Krušedol. The history on the site of the Patriarchate of Romania says that the Serbian Church numbered him among the saints. The calendar of the Temple of St. Sava in Belgrade, the second address, has him too
+- **Whose mark, "greece"** (1): [The Church of Greece, "Συναξαριστής"](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/augoustos), read 2026-12-27. Its own calendar of saints, on its own site. The whole year was read, and it has one of the seven, Nifon, on August 11, as Patriarch of Constantinople
+- **Whose mark, "diakonia"** (3): [Apostoliki Diakonia of the Church of Greece, "Εορτολόγιο Αγίων"](https://apostoliki-diakonia.gr/eortologio-agion/) ([2](https://apostoliki-diakonia.gr/eortologio-agion?month=june), [3](https://apostoliki-diakonia.gr/en/eortologio/january-en/18-january-en/)), read 2026-12-27. The calendar of the Church's own publishing house. It has Maxim on January 18, Antim on June 13 and Grigorie on June 22. From August to October it names only one or two saints a day, and so says nothing of the others. Of Maxim it prints that he died in 1546, a slip for 1516, and so does saint.gr
+- **Whose mark, "greek"** (3): [saint.gr, a Greek synaxarion, "Ορθόδοξος Συναξαριστής"](https://www.saint.gr/searchalphabet.aspx) ([2](https://www.saint.gr/4322/saint.aspx), [3](https://www.saint.gr/1122/saint.aspx), [4](https://www.saint.gr/780/saint.aspx)), read 2026-12-27. Its index was read whole. It has three of the seven: Grigorie, as "the Teacher, of Vatopedi", Maxim and Nifon. It puts an asterisk on a saint whom it could not confirm, and none of the three has one
+- **Whose mark, "russian"** (6): [Sretensky Monastery, Moscow, "Orthodox Calendar"](https://orthochristian.com/calendar/20261028.html) ([2](https://orthochristian.com/calendar/20260811.html), [3](https://orthochristian.com/calendar/20260118.html), [4](https://orthochristian.com/calendar/20260927.html), [5](https://orthochristian.com/calendar/20260613.html), [6](https://orthochristian.com/calendar/20260330.html), [7](https://orthochristian.com/calendar/20260622.html)), read 2026-12-27. The English edition of the Russian calendar, by the church's own date. It has six of the seven, and no Neofit on June 16. It has Antim on June 13 too. Its Russian pages (https://days.pravoslavie.ru/) for January 18 and March 30 have neither Maxim nor Gavriil
+- **Whose mark, "georgian"** (1): [The Patriarchate of Georgia, "კალენდარი"](https://patriarchate.ge/calendar/day/2026-06-26), read 2026-12-27. The Church of Georgia's calendar has the hieromartyr Antim the Iberian, who was born in its land, on June 13 by the church's own date
+- **Whose mark, "moldova"** (1): [The Metropolis of Chișinău and All Moldova, "Holy Monastery of Capriana hosted the service of canonization of Metropolitan Gavriil Banulescu Bodoni"](https://orthochristian.com/97721.html) ([2](https://ortodox.md/acatistul-sfantului-ierarh-gavriil-mitropolitul-chisinaului-si-hotinului/), [3](https://ortodox.md/zece-ani-de-la-canonizarea-sfantului-ierarh-gavriil-banulescu-bodoni/)), read 2026-12-27. Its own notice of October 10, 2016: the Holy Synod of the Russian Orthodox Church decided on July 15, 2016 that he be kept as a saint in the Orthodox Church of Moldova, and he was glorified at Căpriana on September 3, with his day on March 30, the day he died. The other two are of a portal in Moldova: his akathist, with both his days, and his feast of September 3, 2026
+- **Of the years 1359-1668:** The Metropolitans lived first at Argeș. The list says that the see was moved to Târgoviște on August 17, 1517, and to Bucharest on June 8, 1668, where it is today.
+- **Of the years 1464-1502:** The papers of the land name only three Metropolitans in the second half of the 15th century: Iosif in 1464, Macarie in 1482, and Ilarion in 1493 and 1494. The other years are what the list's author holds to be likely, and he says so in volume 1.
+- **Of the years 1521-1602:** The list says "about" for many of these years, and the second list gives for most of these men only the years in which a paper names them.
+
+**The saints:** Iachint (October 28) [patriarchate, calendar, russian]; Nifon (August 11; the second Sunday after Pentecost also, with the saints of Mount Athos) [patriarchate, calendar, list, greece, greek, russian]; Maxim Brancovici (January 18) [serbian, diakonia, greek, russian, list]; Antim the Iberian (September 27; June 13 in the calendars of the Churches of Georgia and of Greece) [patriarchate, calendar, russian, georgian, diakonia]; Neofit the Cretan (June 16) [patriarchate, calendar]; Gavriil Bănulescu-Bodoni (March 30; August 21 also (the day he was glorified)) [moldova, russian]; Grigorie IV Dascălul (June 22) [patriarchate, calendar, diakonia, greek, russian].
+
+**Years with nobody**
+
+| Years | Why |
+|---|---|
+| 1401-1464 | The list ends Antim Critopol about 1401, and names Iosif first on October 28, 1464. Between them it has one name, Teodor, with a question mark and no years. Its author says that no century of this Church has fewer sources than the 15th: the papers of the land seldom name a bishop, the acts of Constantinople stop in 1402, and so not even the names of the Metropolitans of its first half are known. |
+| 1508-1512 | St. Maxim was sent to Buda in 1508, and did not come back. The list's author says that the see then stood empty for about four years: the times were troubled, his return was awaited, and none of the three church books printed in the land in those years names a Metropolitan. |
+| 1821-1823 | In the spring of 1821 Dionisie Lupu left Bucharest for Brașov, from the rising of Tudor Vladimirescu, and he did not take the see again. In January 1823 St. Grigorie was chosen in his place. Between them the list names those who kept the see: the protosyngellos Dionisie, Archbishop Benedict Troadas, and Bishop Gherasim of Buzău. |
+| 1829-1833 | The land was held by Russian troops. In January 1829 St. Grigorie was removed by the Tsar's order and exiled to Chișinău, and Bishop Neofit of Râmnic kept the see. On August 22, 1833 St. Grigorie took it again. |
+| 1834-1840 | St. Grigorie died on June 22, 1834, and for six years no Metropolitan was chosen. Three bishops governed together: Neofit of Râmnic, Chesarie of Buzău and Ilarion of Argeș. Neofit was elected on June 29, 1840. |
+
+**Two at once**
+
+| Who | Why |
+|---|---|
+| Dositei Filitti, Gavriil Bănulescu-Bodoni | In the war of 1806 to 1812 the land was held by Russian troops. On March 27, 1808 the Tsar made Gavriil exarch over the Churches of Wallachia and Moldavia. Dositei stayed Metropolitan of Ungro-Wallachia under him, until the Tsar removed him in January 1810. |
+| Gavriil Bănulescu-Bodoni, Ignatie Babalos | Gavriil was exarch over both Churches until after the peace of May 1812, and himself led the Metropolis of Moldavia. Under him Ignatie was Metropolitan of Ungro-Wallachia, from 1810 to August 1812. |
+
+**Two men of one name**
+
+| Name | Who they are |
+|---|---|
+| Nifon | Two men: the saint of about 1503 to 1505, who had been Patriarch of Constantinople, and the Metropolitan of 1850 to 1875, the first to be called Primate. The list gives them no number. |
+| Ștefan | Two men: the Metropolitan of 1648 to 1668, who served twice, and the one of 1732 to 1738. The list gives them no number. |
+| Daniil | Two men: the Metropolitan of about 1566 to 1568, and the one of 1719 to 1731. The list gives them no number. |
+| Mitrofan | Two men: the Metropolitan of about 1526 to about 1534, and the one of 1716 to 1719, once of Nissa. The list gives them no number. |
+| Varlaam | Two men: the Metropolitan of about 1534 to 1544, and the one of 1672 to 1679. The list gives them no number. |
+| Teodor | Two men: one of the first half of the 15th century, with a question mark and no years in the list, and the Metropolitan of about 1521 to 1523. The list gives them no number. |
+
+**Named in a list, and not in the line**
+
+| Who | Years | In | Why he is not in the line |
+|---|---|---|---|
+| The Metropolitans of Moldavia | before 1386 to today | the first list, under a heading of their own (pages 523 to 526) | Moldavia had a Metropolis of its own, which Constantinople recognized on July 26, 1401. The two lands had one prince from 1859, and on January 11, 1865 the Metropolitan of Ungro-Wallachia was given the title of Primate. The list prints the line of Moldavia apart, down to our own days. Five of its Metropolitans are saints in the Patriarchate's list: Varlaam (August 30), Dosoftei (December 13), Teodosie of Brazi (September 22), Iacob Putneanul (May 15) and Iosif the Merciful (January 26). For a priest. |
+| Athanasie, of Severin | 1389 to about 1403 | the first list, under the heading of Severin (page 518) | A second Metropolis stood at Severin from 1370 to about 1403, for the land beyond the river Olt. The list has two Metropolitans there: Antim Critopol, who then came to Ungro-Wallachia and stands in this line, and Athanasie. It prints them apart. For a priest. |
+| The bishops of Tomis, and the Metropolitans of Vicina | before 1359 | the first list, under headings of their own (pages 514 and 515) | They served in Dobrogea, between the Danube and the Black Sea, before this Metropolis began: the bishops of Tomis to the 6th century, and at Vicina, from the 13th, six whose last was Iachint, the first of this line. Three bishops of Tomis are saints in the Patriarchate's list: Efrem (March 7), Bretanion (January 25) and Teotim (April 20). For a priest. |
+| Eftimie, of 1412 | 1412 | Ioan Marin Mălinaș, Pentarhia, vol. II/5 (2014) | Of what we read, only this book has him, from May to October 1412. It takes him from an article of 1947, and says that a decisive proof is still missing. The Orthodox Encyclopedia's articles on the Metropolitans of 1568 and of 1594 are by the first list's author, and call them the second and the third of the name (https://www.pravenc.ru/text/187747.html), so he too may have come to count this one. We have not seen a later list of his. |
+| Macarie, of 1442 | 1442 | the second list | Only the second list has him, with a question mark. |
+| Simion, Mihail and Ieremia, of about 1540 | c. 1540 | the second list | Only the second list has them. The first has Varlaam in those years. |
+| Simion, of 1558 | 1558 | the second list | Only the second list has him, and it asks whether he is the one of about 1540. |
+| Nichifor Parhasios and Dionisie Rali, exarchs | 1592-1601 | the second list | The second list sets them beside the Metropolitans of those years: Nichifor as exarch for both lands, named in 1592 and there in 1595, and Dionisie, Metropolitan of Târnovo, 1593 to 1601, as exarch with a question mark. The first list does not have them. |
+| Those who kept the see while it was empty | 1812 to 1919 | the first list, between its rows | The list does not count them: Iosif of Argeș (1812); Dionisie, Benedict Troadas and Gherasim of Buzău (1821 to 1823); Neofit of Râmnic (1829 to 1833), and with him Chesarie of Buzău and Ilarion of Argeș (to 1840); Nifon Sevastias (1849 to 1850); Inochentie Moisiu (1886); Gherasim Timuș (1893); Iosif Naniescu of Moldavia, Gherasim Timuș and Partenie Clinceni (1896); Teodosie Atanasiu (1911 to 1912); Platon Ciosu (1919). Neofit and Nifon were Metropolitans themselves after it. Iosif Naniescu is St. Iosif the Merciful (January 26). |
+
+**Where the line does not keep the first list's own words**
+
+| In the line | The list prints | Why |
+|---|---|---|
+| Teoctist Arăpașu, 1986-2007 | Patriarhul Teoctist Arăpașu 1986-2007 | The Church's page gives his years without a break, and they are kept. By the Orthodox Encyclopedia (https://www.pravenc.ru/text/2661910.html) he gave up the see on January 10, 1990, and in April of that year the Holy Synod asked him to come back. |
+| Ignatie Babalos, 1810-1812 | IGNATIE (Babalos), din Lesbos, fost de Arta, numit de țarul Rusiei la 22 noiembrie 1809, venit la București în februarie 1810, părăsește scaunul în august 1812, † 31 august 1828, la Pisa, mormîntul la Livorno, azi în Mytilene (ins. Lesbos). | The list has him named by the Tsar on November 22, 1809, and come to Bucharest in February 1810. He is counted from 1810, since it has Dositei as Metropolitan until January 15 of that year. |
+| Gavriil Bănulescu-Bodoni, 1808-1812 | GAVRIIL BĂNULESCU, exarh al Bisericilor din Țara Românească și Moldova, numit de țarul Rusiei la 27 martie 1808, retras după pacea de la București din 16 mai 1812, apoi mitropolit al Basarabiei, † 30 martie 1821, mormîntul la mînăstirea Căpriana. | The list has him as the exarch of the Churches of Wallachia and Moldavia, named by the Tsar, and not as Metropolitan of Ungro-Wallachia. He stands here because the list has him in this line. His second surname is as the same book prints it in its list of Moldavia (page 525). For a priest. |
+| Dositei Filitti, 1793-1810 | DOSITEI FILITTI, fost la Buzău, 25 septembrie 1793, aprobarea patriarhală la 5 octombrie, înscăunat la 11 octombrie 1793—15 ianuarie 1810, înlăturat de țarul Rusiei, retras la 16 decembrie 1812, † 14 decembrie 1826, mormîntul în curtea bisericii grecești din Brașov. | The list gives two ends: January 15, 1810, when the Tsar of Russia removed him, and December 16, 1812, when he gave up the see himself. The first stands here, since Ignatie was Metropolitan after it. |
+| Grigorie III Socoteanu, 1770-1771 | Înlocuit cu GRIGORIE (III) SOCOTEANU, fost la Rîmnic, 26 iunie 1770—octombrie 1771, † 28 decembrie 1777, mormîntul la Episcopia din Rîmnic. | The list names him inside the entry of Grigorie II, as the one who replaced him from June 26, 1770 to October 1771, and has Grigorie II from 1760 to 1787 without a break. Volume 2 of the same history tells it: in the war between Russia and Turkey Grigorie II had gone to Petersburg with an embassy, and the prince whom the Turks set up put this Grigorie in the see, until the Russians took Bucharest again. It has July 26, as the second list has. |
+| Teodor | TEODOR (?) | The list prints his name with a question mark, and no years. Its author says in volume 1 that only the old books of names of the Metropolis and of other churches have him, right after Antim and Athanasie. |
+
+**Where the second list differs**
+
+| The line | The second list |
+|---|---|
+| Miron Cristea, 1919-1939 | Miron (Cristea), primate 1919-1925, Patriarch 1 Nov. 1925 - 6 March 1939 |
+| Conon Arămescu-Donici, 1912-1919 | Conon Arămescu-Donici, 14 Feb. 1912 - 31 Dec. 1918 |
+| Ghenadie Petrescu, 1893-1896 | Ghenadie Petrescu, 1896 (so printed) - 20 May 1896, removed; restored 4 Dec., withdrew 5 Dec. |
+| Dionisie Lupu, 1819-1821 | Dionisie Lupu, titular of Sivas, 1 May 1819, fled in 1821, replaced in Jan. 1823 |
+| Gavriil Bănulescu-Bodoni, 1808-1812 | Gavriil, exarch of the Russian Synod, July 1808 - May 1810 |
+| Dositei Filitti, 1793-1810 | Dosoftei Filitis, 11 Oct. 1793 - 15 Jan. 1810, removed; withdrew in 1812 |
+| Filaret I Mihalitzis, 1753-1760 | Filaret Michalitzi, 1754 - July 1760 |
+| Neofit the Cretan, 1738-1753 | Neofit the Cretan, once of Myra, 1738-54 |
+| Daniil, 1719-1731 | Daniil of Aninoasa, 1720-1732 |
+| Mitrofan, 1716-1719 | Mitrofan, once of Nisa, Aug. 1716 - 1720 |
+| Ignatie the Serb, 1653-1655 | Ignatie the Serb, 1653, withdrew in 1655, named in 1659 too |
+| Ștefan, 1648-1653, 1655-1668 | Ștefan, 1648 - c. Nov. 1653; again 1659 - 25 April 1668 |
+| Teofil, 1636-1648 | Teofil, once of Râmnic, 1637-48 |
+| Grigorie I, 1629-1636 | Grigorie, 1629-1937 (so printed) |
+| Luca of Cyprus, 1602-1629 | Luca, once of Buzău, 1605-1629 |
+| Eftimie II, 1594-1602 | Eftimie, 1593 - May-June 1595; again 159... - 1605 |
+| Mihail II, 1592-1594 | Mihail II, after 1590-3; again from May-June 1595 |
+| Nichifor, 1589-c. 1592 | Nichifor, named in 1590 |
+| Mihail I, 1585-1589 | Mihail I, 1586 |
+| Serafim, 1576-1585 | Serafim, appears in 1576-8, died c. 1590 |
+| Eftimie I, c. 1568-1576 | Eftimie, named in 1568-9 - 74 |
+| Daniil, c. 1566-1568 | Daniil, named in 1566 |
+| Efrem, c. 1558-c. 1566 | Efrem, named in 1560 |
+| Anania, 1544-1558 | Anania, named in 1545-7, 1556, died 3 Feb. 1558 |
+| Varlaam, c. 1534-1544 | Varlaam, named in 1538, c. 1541, 1544 |
+| Mitrofan, c. 1526-c. 1534 | Mitrofan, c. 1530, named in 1533 |
+| Macarie II, c. 1512-c. 1521 | Macarie the printer, between 1508 and 1514 - c. 1530 |
+| Maxim Brancovici, 1505-1508 | Maxim (Maximian) Brancovici, c. 1507-... |
+| Nifon, c. 1503-1505 | Nifon, the deposed Patriarch of Constantinople, 1500-1508 |
+| Macarie I, c. 1477-c. 1487 | Macarie, named 23 March 1482-3 |
+| Iosif, before 1464-c. 1477 | Iosif, c. 1460 |
+| Teodor, no years | Teodor, before c. 1510 |
+| Antim Critopol, c. 1380-c. 1401 | Antim, once Daniil Kritopulos, first at Severin, Oct. 1370-1381; alone in Ungro-Wallachia, 1381-8; back in the see from 1389 |
+| Hariton, 1372-c. 1380 | Hariton, protos of Athos, 1379-81 |
+| Iachint, 1359-1372 | Iachint (Hyakinthos), of Vicina, May 1359 - c. 1379 |
+
+**Not in the second list:** Ilarion II, 1523-c. 1526; Teodor, c. 1521-1523; Ilarion I, 1487-c. 1502.
 <!-- romania: end -->

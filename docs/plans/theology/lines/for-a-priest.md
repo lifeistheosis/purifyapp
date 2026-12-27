@@ -299,3 +299,31 @@ We recommend: **yes, without it.**
 **66. The day of St. Nikodim (1317 to 1324).** The printed list of the Serbian saints and the Russian calendar have May 11. The calendar of the Archdiocese of Belgrade's radio has May 12. Do we show May 11?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
+
+## Romania
+
+The line has 60 men, from Patriarch Daniel back to St. Iachint. To 1977 it is the list that the Romanian Church's own publishing house printed in 1981. After that it follows the pages of the Patriarchate and of the Archdiocese of Bucharest.
+
+**67. Two Metropolises before 1865.** Wallachia and Moldavia each had a Metropolis of its own. Constantinople recognized the first in 1359 and the second in 1401. A third stood at Severin, from 1370 to about 1403. The Church's list prints each under a heading of its own. In 1865 the Metropolitan of Wallachia was given the title of Primate, and since 1925 he is Patriarch. Do we follow Wallachia alone, and say in one line that Moldavia had its own?
+We recommend: **yes.** The Church itself prints them apart.
+☐ Yes ☐ No: ____
+
+**68. Where the line begins.** The Church's list begins this Metropolis with St. Iachint, in 1359. The Church also tells that St. Andrew preached between the Danube and the Black Sea, and its list has the bishops of Tomis there, to the 6th century, under a heading of their own. Do we begin with St. Iachint, and say the rest in one line?
+We recommend: **yes.** So the Church's list begins it.
+☐ Yes ☐ No: ____
+
+**69. St. Maxim Brancovici, Metropolitan from 1505 to 1508, January 18.** The Church's list of 1981 says that he is kept as a saint, and the same history says that the Serbian Church keeps him on January 18. The Serbian and the Greek calendars have him on that day. The Patriarchate's list of saints does not have him, nor does the Romanian calendar of today. Do we show him as "St."?
+We recommend: **yes.** His own Church's book says that he is kept as a saint, and calendars in use give the day.
+☐ Yes ☐ No: ____
+
+**70. Gavriil and Ignatie, 1808 to 1812.** Russian troops held the land. In 1808 the Tsar named Gavriil exarch over the Churches of Wallachia and Moldavia. In January 1810 the Tsar removed Metropolitan Dositei, and Ignatie, whom the Tsar had named, took the see. The Church's list has all three in this line. Do we keep them so, and say of Gavriil that he was exarch?
+We recommend: **yes.** The line follows the Church's own list.
+☐ Yes ☐ No: ____
+
+**71. St. Gavriil, March 30.** The same Gavriil was afterwards Metropolitan in Chișinău, and died in 1821. In 2016 he was glorified for the Orthodox Church of Moldova, by a decision of the Holy Synod of the Russian Orthodox Church. The Romanian Patriarchate's list of saints does not have him. An encyclopedia tells that he had been named Metropolitan of these lands once before, in 1792, by order of the Empress of Russia. A Synod at Constantinople then took the see from him and put him under anathema, and the encyclopedia does not say when that was lifted. Do we show him as "St."?
+We recommend: **yes,** as with any saint whom only another Orthodox calendar names (question 2).
+☐ Yes ☐ No: ____
+
+**72. The years with no Metropolitan.** From 1821 to 1823, 1829 to 1833 and 1834 to 1840 the see was empty, or its Metropolitan was away from it, and others kept it. The Church's list names them between its lines, and does not count them. Do we name nobody for these years, and say why in one line?
+We recommend: **yes.** The Church's own list does not count them.
+☐ Yes ☐ No: ____
