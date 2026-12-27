@@ -141,7 +141,7 @@ index b2f2f5a3b67263bccf8c90f10d7f5cef3a73ce6c..f4ba35c830f0a74482ecf199ba8dc66b
  4. **His phone hears only of what could not be done by itself:** RevenueCat unreadable or unable to say who pays for a Pro (once for each charge), a cancel or refund refused, or the App Store. The audit log names the account.
  
 diff --git a/lib/billing/__tests__/givenPro.test.ts b/lib/billing/__tests__/givenPro.test.ts
-index fa73d8702f0f349239310484f934f5db45f5e3bb..b4de7383fc70fedf5a46ee9f1d17ccfbc5a59f40 100644
+index fa73d8702f0f349239310484f934f5db45f5e3bb..e4e12660e16642b2755846c9b7f4f83df0b2fa71 100644
 --- a/lib/billing/__tests__/givenPro.test.ts
 +++ b/lib/billing/__tests__/givenPro.test.ts
 @@ -12,7 +12,13 @@
@@ -283,7 +283,7 @@ index fa73d8702f0f349239310484f934f5db45f5e3bb..b4de7383fc70fedf5a46ee9f1d17ccfb
    world.after.length = 0;
    Object.assign(revenuecat, { mode: "answers", subs: [], heard: 0 });
    forget();
-@@ -303,6 +313,100 @@ describe("a member who truly pays for both", () => {
+@@ -303,6 +313,104 @@ describe("a member who truly pays for both", () => {
      await store("BILLING_ISSUE", "plus", plus);
      expect(world.mail).toEqual([]);
    });
@@ -351,6 +351,10 @@ index fa73d8702f0f349239310484f934f5db45f5e3bb..b4de7383fc70fedf5a46ee9f1d17ccfb
 +    expect(world.mail[0].text).toContain("Nothing was charged.");
 +    expect(world.mail[0].text).toContain(shop.refund ? "We have turned it off, so it will not charge you." : "Please cancel it in the App Store before the trial ends");
 +    expect(world.mail[0].text).not.toMatch(/refund|money/i);
++    expect(world.mail[0].text, "where its button leads").toMatch(shop.refund ? /Your account: https:\/\/[^/]+\/account\?/ : /Open the App Store: https:\/\/apps\.apple\.com\/account\/subscriptions/);
++    // His phone is silent, so the audit log is where he can read of it.
++    const logged = world.tables.admin_activity_log.filter((r) => r.action === "plus.trial_off");
++    expect(logged.map((r) => [r.entity_id, (r.detail as Row).turnedOff])).toEqual([[USER, shop.refund ? [shop === WEB ? "web" : "google"] : []]]);
 +    expect(world.owner).toEqual([]);
 +  };
 +
@@ -384,7 +388,7 @@ index fa73d8702f0f349239310484f934f5db45f5e3bb..b4de7383fc70fedf5a46ee9f1d17ccfb
  });
  
  describe("Plus for life, as it was", () => {
-@@ -319,6 +423,31 @@ describe("Plus for life, as it was", () => {
+@@ -319,6 +427,31 @@ describe("Plus for life, as it was", () => {
      await store("BILLING_ISSUE", "plus", shop);
      expect(world.mail).toEqual([]);
    });
@@ -416,7 +420,7 @@ index fa73d8702f0f349239310484f934f5db45f5e3bb..b4de7383fc70fedf5a46ee9f1d17ccfb
  });
  
  describe("when RevenueCat cannot say who pays for Pro", () => {
-@@ -362,7 +491,7 @@ describe("when RevenueCat cannot say who pays for Pro", () => {
+@@ -362,7 +495,7 @@ describe("when RevenueCat cannot say who pays for Pro", () => {
      await store("INITIAL_PURCHASE", "plus", WEB);
      await GIVEN["a gift"]();
      nextMonth();
@@ -425,7 +429,7 @@ index fa73d8702f0f349239310484f934f5db45f5e3bb..b4de7383fc70fedf5a46ee9f1d17ccfb
      forget();
      revenuecat.mode = "cannot be reached";
      await store("RENEWAL", "plus", WEB);
-@@ -372,13 +501,13 @@ describe("when RevenueCat cannot say who pays for Pro", () => {
+@@ -372,13 +505,13 @@ describe("when RevenueCat cannot say who pays for Pro", () => {
  });
  
  describe("what the webhook writes beside it", () => {
@@ -698,10 +702,10 @@ index 4c538f2a63dbb739cc9382a717c2ef82365d9590..8160dac7e7281365dd7ccc1fcd57b55a
    });
  
 diff --git a/lib/billing/__tests__/webhookGrant.test.ts b/lib/billing/__tests__/webhookGrant.test.ts
-index 1f19e8a82b368e7c8a19dfccc0b43db59921bc09..8af47df726b1a06eda30bd3fc4aee3aac8d4375a 100644
+index 1f19e8a82b368e7c8a19dfccc0b43db59921bc09..5f9fdd30644f257e428b815d872850441318be16 100644
 --- a/lib/billing/__tests__/webhookGrant.test.ts
 +++ b/lib/billing/__tests__/webhookGrant.test.ts
-@@ -1,116 +1,187 @@
+@@ -1,116 +1,199 @@
 -// The RevenueCat webhook had no tests at all. These pin the one decision that
 -// can silently destroy paid or comped access: what happens to pro_until when
 -// an event does not carry the `pro` entitlement.
@@ -761,7 +765,82 @@ index 1f19e8a82b368e7c8a19dfccc0b43db59921bc09..8af47df726b1a06eda30bd3fc4aee3aa
 +  it("Pro says both days, because it is a superset of Plus, and an earlier day as well as a later one", () => {
 +    // A subscription MUST be able to shorten access: a refund and a downgrade arrive as an earlier day.
 +    for (const until of [at(365), at(-1)]) expect(grantColumns({ isPro: true, until, source: "apple" })).toEqual({ plus_until: until, plus_source: "apple", pro_until: until });
++  });
++
++  it("Plus says its own day and source, and has no word on Pro or on the supporter's mark", () => {
++    expect(grantColumns({ isPro: false, until: at(30), source: "google" })).toEqual({ plus_until: at(30), plus_source: "google" });
    });
++});
++
++/** The table, with the one rule that matters here: a member has one row. */
++const db = vi.hoisted(() => ({
++  row: null as Record<string, unknown> | null,
++  /** What goes wrong the next time a row is made, once. */
++  trouble: "nothing" as "nothing" | "it is refused" | "the answer is lost",
++  /** Every change fails. */
++  down: false,
++  asked: [] as string[],
++}));
++/** Whose turn it is at the table's door, when two events are sent at once. */
++const who = new AsyncLocalStorage<string>();
++const door: { name: string; open: () => void }[] = [];
++
++async function ask(what: string, run: () => Answer): Promise<Answer> {
++  const name = who.getStore();
++  if (name) await new Promise<void>((open) => door.push({ name, open }));
++  db.asked.push(what);
++  return run();
++}
++const put = (values: Row): Answer => {
++  db.row = { ...(db.row ?? { is_supporter: false, pro_until: null }), ...values };
++  return { data: [{ ...db.row }], error: null };
++};
++const down: Answer = { data: null, error: { message: "made-up failure" } };
++
++vi.mock("@/lib/supabase/admin", () => ({
++  createAdminClient: () => ({
++    from: (table: string) => {
++      if (table !== "entitlements") {
++        const none = { select: () => none, eq: () => none, maybeSingle: async () => ({ data: null, error: null }) };
++        return none;
++      }
++      const change = (values: Row) => ask("change", () => (db.down ? down : db.row ? put(values) : { data: [], error: null }));
++      const make = (values: Row) =>
++        ask("make", () => {
++          const trouble = db.trouble;
++          db.trouble = "nothing";
++          if (db.down || trouble === "it is refused") return down;
++          const answer = db.row ? { data: null, error: { code: "23505", message: "duplicate key" } } : put(values);
++          return trouble === "the answer is lost" ? down : answer;
++        });
++      return {
++        select: () => ({ eq: () => ({ maybeSingle: async () => { const { data, error } = await ask("read", () => (db.down ? down : { data: db.row && [{ ...db.row }], error: null })); return { data: data?.[0] ?? null, error }; } }) }),
++        update: (values: Row) => ({ eq: () => ({ select: () => change(values) }) }),
++        insert: make,
++      };
++    },
++    // The table's own function, which writes the whole row. Nothing an event does may go through it.
++    rpc: (_name: string, a: Row) =>
++      ask("function", () => (db.down ? down : put({ user_id: a.p_user_id, is_supporter: a.p_is_supporter, plus_until: a.p_plus_until, plus_source: a.p_plus_source, pro_until: a.p_pro_until }))),
++  }),
++}));
++vi.mock("@/lib/billing/applyLifecycle", () => ({ writeLifecycleState: async () => undefined, sendLifecycleEmail: async () => undefined }));
++// What the webhook does once RevenueCat has its answer is another test's (givenPro.test.ts).
++vi.mock("next/server", async (original) => ({ ...(await original<object>()), after: () => undefined }));
++
++const { POST } = await import("@/app/api/billing/revenuecat/route");
++
++const event = (plan: "plus" | "pro", type: string, days: number, store = "APP_STORE") => ({
++  type, id: `${type}-${plan}`, app_user_id: USER, store, environment: "PRODUCTION", product_id: `purify_${plan}`, entitlement_ids: [plan], purchased_at_ms: NOW, expiration_at_ms: NOW + days * DAY,
++});
++const deliver = async (e: Row) =>
++  (await POST(new Request("https://purifyapp.net/api/billing/revenuecat", { method: "POST", headers: { authorization: "a-secret-for-this-test-alone" }, body: JSON.stringify({ event: e }) }) as never)).status;
++
++/** Sent until it is taken, as RevenueCat does: how many times that was. */
++const taken = async (e: Row) => {
++  for (let times = 1; times <= 5; times += 1) if ((await deliver(e)) === 200) return times;
++  return "never taken";
++};
  
 -  describe("a Plus-only event", () => {
 -    // The regression. A comped Pro member whose ordinary Play subscription
@@ -825,78 +904,16 @@ index 1f19e8a82b368e7c8a19dfccc0b43db59921bc09..8af47df726b1a06eda30bd3fc4aee3aa
 -        resolveWebhookGrant({ isPro: false, plusUntil: PLUS_EXPIRY }),
 -      ).toEqual({ plusUntil: PLUS_EXPIRY, proUntil: null });
 -    });
-+  it("Plus says its own day and source, and has no word on Pro or on the supporter's mark", () => {
-+    expect(grantColumns({ isPro: false, until: at(30), source: "google" })).toEqual({ plus_until: at(30), plus_source: "google" });
-   });
-+});
-+
-+/** The table, with the one rule that matters here: a member has one row. */
-+const db = vi.hoisted(() => ({
-+  row: null as Record<string, unknown> | null,
-+  /** An insert that is refused, and why. */
-+  refuse: null as { code: string; message: string } | null,
-+  /** Every change fails. */
-+  down: false,
-+  /** The table's own function fails. */
-+  noFunction: false,
-+  asked: [] as string[],
-+}));
-+/** Whose turn it is at the table's door, when two events are sent at once. */
-+const who = new AsyncLocalStorage<string>();
-+const door: { name: string; open: () => void }[] = [];
-+
-+async function ask(what: string, run: () => Answer): Promise<Answer> {
-+  const name = who.getStore();
-+  if (name) await new Promise<void>((open) => door.push({ name, open }));
-+  db.asked.push(what);
-+  return run();
-+}
-+const put = (values: Row): Answer => {
-+  db.row = { ...(db.row ?? { is_supporter: false, pro_until: null }), ...values };
-+  return { data: [{ ...db.row }], error: null };
-+};
-+const down: Answer = { data: null, error: { message: "made-up failure" } };
-+
-+vi.mock("@/lib/supabase/admin", () => ({
-+  createAdminClient: () => ({
-+    from: (table: string) => {
-+      if (table !== "entitlements") {
-+        const none = { select: () => none, eq: () => none, maybeSingle: async () => ({ data: null, error: null }) };
-+        return none;
-+      }
-+      const change = (values: Row) => ask("change", () => (db.down ? down : db.row ? put(values) : { data: [], error: null }));
-+      return {
-+        select: () => ({ eq: () => ({ maybeSingle: async () => { const { data, error } = await ask("read", () => (db.down ? down : { data: db.row && [{ ...db.row }], error: null })); return { data: data?.[0] ?? null, error }; } }) }),
-+        update: (values: Row) => ({ eq: () => ({ select: () => change(values) }) }),
-+        insert: (values: Row) => ask("make", () => (db.refuse ? { data: null, error: db.refuse } : db.row ? { data: null, error: { code: "23505", message: "duplicate key" } } : put(values))),
-+      };
-+    },
-+    rpc: (_name: string, a: Row) =>
-+      ask("function", () => (db.down || db.noFunction ? down : put({ user_id: a.p_user_id, is_supporter: a.p_is_supporter, plus_until: a.p_plus_until, plus_source: a.p_plus_source, pro_until: a.p_pro_until }))),
-+  }),
-+}));
-+vi.mock("@/lib/billing/applyLifecycle", () => ({ writeLifecycleState: async () => undefined, sendLifecycleEmail: async () => undefined }));
-+// What the webhook does once RevenueCat has its answer is another test's (givenPro.test.ts).
-+vi.mock("next/server", async (original) => ({ ...(await original<object>()), after: () => undefined }));
-+
-+const { POST } = await import("@/app/api/billing/revenuecat/route");
-+
-+const event = (plan: "plus" | "pro", type: string, days: number, store = "APP_STORE") => ({
-+  type, id: `${type}-${plan}`, app_user_id: USER, store, environment: "PRODUCTION", product_id: `purify_${plan}`, entitlement_ids: [plan], purchased_at_ms: NOW, expiration_at_ms: NOW + days * DAY,
-+});
-+const deliver = async (e: Row) =>
-+  (await POST(new Request("https://purifyapp.net/api/billing/revenuecat", { method: "POST", headers: { authorization: "a-secret-for-this-test-alone" }, body: JSON.stringify({ event: e }) }) as never)).status;
-+
 +/** What stands on their row, without the clock of the write. */
 +const stands = () => Object.fromEntries(Object.entries(db.row ?? {}).filter(([column]) => column !== "updated_at" && column !== "user_id"));
 +
 +/** Two events at once. At each step both stand at the table's door, or are through, and `order` says which one goes in. */
 +async function cross(order: string[], events: Record<string, Row>) {
 +  let left = Object.keys(events).length;
-+  const answers = Promise.all(Object.entries(events).map(([name, e]) => who.run(name, () => deliver(e)).finally(() => (left -= 1))));
++  const answers = Promise.all(Object.entries(events).map(([name, e]) => who.run(name, () => taken(e)).finally(() => (left -= 1))));
 +  const turns = [...order];
 +  while (left) {
-+    if (door.length < left) { await new Promise((r) => setTimeout(r, 0)); continue; }
++    if (door.length < left) { await new Promise((r) => setImmediate(r)); continue; }
 +    const turn = turns.shift();
 +    const i = door.findIndex((d) => d.name === turn);
 +    if (i < 0 && turns.length) continue; // That event is through, so its turn is nobody's.
@@ -905,25 +922,12 @@ index 1f19e8a82b368e7c8a19dfccc0b43db59921bc09..8af47df726b1a06eda30bd3fc4aee3aa
 +  return answers;
 +}
 +
-+/** Every order of two events that go to the table up to three times each. */
-+const ORDERS = Array.from({ length: 64 }, (_, n) => Array.from({ length: 6 }, (_, i) => ((n >> i) & 1 ? "pro" : "plus")));
- 
--  it("always writes the event's expiry to plusUntil, unchanged", () => {
--    // plus_until is the single fact the webhook exists to persist. It is never
--    // merged with what was there, because that would keep serving Plus after a
--    // refund. Preserving GIFTED days across a renewal is a separate problem
--    // and needs its own column; see lib/billing/webhookGrant.ts.
--    for (const iso of [PLUS_EXPIRY, PRO_EXPIRY, "1999-01-01T00:00:00.000Z"]) {
--      expect(
--        resolveWebhookGrant({
--          isPro: false,
--          plusUntil: iso,
--          existing: { pro_until: PRO_EXPIRY },
--        }).plusUntil,
--      ).toBe(iso);
++/** Every order of two events that go to the table up to four times each. */
++const ORDERS = Array.from({ length: 256 }, (_, n) => Array.from({ length: 8 }, (_, i) => ((n >> i) & 1 ? "pro" : "plus")));
++
 +beforeEach(() => {
 +  process.env.REVENUECAT_WEBHOOK_SECRET = "a-secret-for-this-test-alone";
-+  Object.assign(db, { row: null, refuse: null, down: false, noFunction: false, asked: [] });
++  Object.assign(db, { row: null, trouble: "nothing", down: false, asked: [] });
 +  door.length = 0;
 +  vi.spyOn(console, "error").mockImplementation(() => undefined);
 +});
@@ -948,21 +952,35 @@ index 1f19e8a82b368e7c8a19dfccc0b43db59921bc09..8af47df726b1a06eda30bd3fc4aee3aa
 +    for (const end of right) expect(end).toMatchObject({ pro_until: at(365), is_supporter: true, auto_renew: true });
 +    for (const order of ORDERS) {
 +      db.row = { ...MEMBER };
-+      expect(await cross(order, STEP_UP)).toEqual([200, 200]);
++      expect(await cross(order, STEP_UP)).toEqual([1, 1]);
 +      expect(right, order.join(", ")).toContainEqual(stands());
 +    }
-+  });
-+
-+  it("the first two events of a member who has no row yet: one row, and nothing of either is lost", async () => {
+   });
+ 
+-  it("always writes the event's expiry to plusUntil, unchanged", () => {
+-    // plus_until is the single fact the webhook exists to persist. It is never
+-    // merged with what was there, because that would keep serving Plus after a
+-    // refund. Preserving GIFTED days across a renewal is a separate problem
+-    // and needs its own column; see lib/billing/webhookGrant.ts.
+-    for (const iso of [PLUS_EXPIRY, PRO_EXPIRY, "1999-01-01T00:00:00.000Z"]) {
+-      expect(
+-        resolveWebhookGrant({
+-          isPro: false,
+-          plusUntil: iso,
+-          existing: { pro_until: PRO_EXPIRY },
+-        }).plusUntil,
+-      ).toBe(iso);
++  it.each(["nothing", "it is refused", "the answer is lost"] as const)("the first two events of a member who has no row yet: one row, nothing of either is lost, and neither is refused without need. What goes wrong as it is made: %s", async (trouble) => {
 +    const first = { plus: event("plus", "INITIAL_PURCHASE", 30, "PLAY_STORE"), pro: event("pro", "INITIAL_PURCHASE", 365, "RC_BILLING") };
 +    const right = await oneByOne(null, first);
 +    for (const order of ORDERS) {
-+      db.row = null;
-+      expect(await cross(order, first)).toEqual([200, 200]);
++      Object.assign(db, { row: null, trouble });
++      expect((await cross(order, first)).sort()).toEqual(trouble === "nothing" ? [1, 1] : [1, 2]);
 +      expect(right, order.join(", ")).toContainEqual(stands());
      }
-   });
- });
++    expect(db.asked).not.toContain("function");
++  });
++});
 +
 +describe("one event", () => {
 +  it("changes the row where it stands, in one step, and makes one only for a member who has none", async () => {
@@ -976,14 +994,12 @@ index 1f19e8a82b368e7c8a19dfccc0b43db59921bc09..8af47df726b1a06eda30bd3fc4aee3aa
 +    expect(stands()).toMatchObject({ plus_until: at(90), pro_until: at(90) });
 +  });
 +
-+  it("whatever refuses the new row, a new member gets what they paid for, by the table's own function", async () => {
-+    db.refuse = { code: "42501", message: "permission denied for table entitlements" };
-+    expect(await deliver(event("pro", "INITIAL_PURCHASE", 90))).toBe(200);
-+    expect(db.asked).toEqual(["change", "make", "function"]);
-+    expect(stands()).toEqual({ is_supporter: false, plus_until: at(90), plus_source: "apple", pro_until: at(90) });
-+    // Neither way: it is sent again, never called done.
-+    Object.assign(db, { row: null, noFunction: true });
++  it("a new member's row that is refused is not written in another way: the event is sent again, and then it is there", async () => {
++    db.trouble = "it is refused";
 +    expect(await deliver(event("pro", "INITIAL_PURCHASE", 90))).toBe(500);
++    expect(db).toMatchObject({ row: null, asked: ["change", "make"] });
++    expect(await deliver(event("pro", "INITIAL_PURCHASE", 90))).toBe(200);
++    expect(stands()).toEqual({ is_supporter: false, plus_until: at(90), plus_source: "apple", pro_until: at(90) });
 +  });
 +
 +  it("that cannot be written is answered 500, so that RevenueCat sends it again, and nothing of theirs is lost", async () => {
@@ -996,8 +1012,8 @@ index 1f19e8a82b368e7c8a19dfccc0b43db59921bc09..8af47df726b1a06eda30bd3fc4aee3aa
 +    Object.assign(db, { down: false, row: { ...before } });
 +    expect(await deliver(event("plus", "RENEWAL", 30))).toBe(200);
 +    expect(stands()).toEqual({ ...before, plus_until: at(30), plus_source: "apple" });
-+  });
-+});
+   });
+ });
 diff --git a/lib/billing/revenuecatV2.ts b/lib/billing/revenuecatV2.ts
 index a060dca3f3421f3c01231c508481fc35c9af7b09..04dd07590d6a3d6fa7cd0f199318450f18a984b3 100644
 --- a/lib/billing/revenuecatV2.ts
@@ -1032,7 +1048,7 @@ index a060dca3f3421f3c01231c508481fc35c9af7b09..04dd07590d6a3d6fa7cd0f199318450f
                entitlements: entitlementKeys(it.entitlements),
                environment: String(it.environment ?? "unknown"),
 diff --git a/lib/billing/webhookGrant.ts b/lib/billing/webhookGrant.ts
-index 45dfe9d0c292c7c370ea0b1476e4951ebbb9a810..7b14ea719b768283af8027bd9673005bcd065ca7 100644
+index 45dfe9d0c292c7c370ea0b1476e4951ebbb9a810..7ac073b319617cfb1ee3bcf9655ea856a91fda2f 100644
 --- a/lib/billing/webhookGrant.ts
 +++ b/lib/billing/webhookGrant.ts
 @@ -1,15 +1,14 @@
@@ -1060,7 +1076,7 @@ index 45dfe9d0c292c7c370ea0b1476e4951ebbb9a810..7b14ea719b768283af8027bd9673005b
  // this same path carrying the `pro` entitlement.
  //
  // Deliberately NOT "extend, never truncate" the way a gift is
-@@ -18,38 +17,60 @@
+@@ -18,38 +17,55 @@
  // expiration_at_ms, and keeping the later date would keep serving Plus to
  // someone who was refunded. Preserving gifted days across a renewal is a
  // genuinely different problem, because a gift and a subscription both land in
@@ -1068,17 +1084,22 @@ index 45dfe9d0c292c7c370ea0b1476e4951ebbb9a810..7b14ea719b768283af8027bd9673005b
 -// Solving it needs a column to separate them, so it is not solved here.
 +// one plus_until column and nothing records which days came from where
 +// (audit F-53). It is not solved here.
-+
-+import type { SupabaseClient } from "@supabase/supabase-js";
  
 -/** The parts of an existing entitlements row this decision reads. */
 -export type ExistingGrant = {
 -  pro_until?: string | null;
 -};
++import type { SupabaseClient } from "@supabase/supabase-js";
+ 
+-export type WebhookGrant = {
+-  plusUntil: string;
+-  proUntil: string | null;
+-};
 +/** The columns an event speaks for. Pro is a superset of Plus, so a Pro event says both days, and the same one. */
 +export type GrantColumns = { plus_until: string; plus_source: string; pro_until?: string };
-+
-+/**
+ 
+ /**
+- * Resolve what to write for a RevenueCat event.
 + * @param isPro  does this event carry the `pro` entitlement?
 + * @param until  the event's expiration_at_ms, as an ISO string.
 + * @param source the store it came from, in Purify's word (lib/billing/plusSource.ts).
@@ -1086,28 +1107,28 @@ index 45dfe9d0c292c7c370ea0b1476e4951ebbb9a810..7b14ea719b768283af8027bd9673005b
 +export function grantColumns({ isPro, until, source }: { isPro: boolean; until: string; source: string }): GrantColumns {
 +  return { plus_until: until, plus_source: source, ...(isPro ? { pro_until: until } : {}) };
 +}
- 
--export type WebhookGrant = {
--  plusUntil: string;
--  proUntil: string | null;
--};
++
 +/** Pro's day on their row once the write is done, or why it was not. */
 +export type Written = { proUntil: string | null; error: null } | { proUntil: null; error: string };
- 
- /**
-- * Resolve what to write for a RevenueCat event.
++
++/**
 + * Write them, and nothing else: the row is changed where it stands, and made
 + * only when there is none.
++ *
++ * Not one upsert of these columns, short as it would be. The table's two guards
++ * (keep_plus_for_life, keep_plus_week) read Pro's day off the row they are
++ * handed, and an upsert hands them the new values alone before it finds the old
++ * row. A free week that waits for a plan to end would begin while Pro still runs.
   *
 - * @param isPro     does this event carry the `pro` entitlement?
 - * @param plusUntil the event's expiration_at_ms, as an ISO string. Pro is a
 - *                  superset of Plus, so a Pro event grants Plus to the same
 - *                  instant.
 - * @param existing  the row as it stands, or null when the account has none.
-+ * Not one upsert of these columns, short as it would be. The table's two guards
-+ * (keep_plus_for_life, keep_plus_week) read Pro's day off the row they are
-+ * handed, and an upsert hands them the new values alone before it finds the old
-+ * row. A free week that waits for a plan to end would begin while Pro still runs.
++ * What is refused is not written in another way. The table's own function,
++ * upsert_entitlement, writes the whole row: at a member's first plan it would put
++ * "no Pro" over a Pro that another event wrote in between. The webhook answers
++ * 500, and RevenueCat sends the event again.
   */
 -export function resolveWebhookGrant(args: {
 -  isPro: boolean;
@@ -1133,20 +1154,10 @@ index 45dfe9d0c292c7c370ea0b1476e4951ebbb9a810..7b14ea719b768283af8027bd9673005b
 +  if (changed) return changed;
 +
 +  // No row yet: the first plan they have had.
-+  const made: Written = { proUntil: columns.pro_until ?? null, error: null };
 +  const { error: refused } = await table().insert({ user_id: userId, ...values });
-+  if (!refused) return made;
++  if (!refused) return { proUntil: columns.pro_until ?? null, error: null };
 +  // Another event made the row a moment before, so this one changes it.
-+  if (refused.code === "23505") return (await change()) ?? { proUntil: null, error: refused.message };
-+  // Refused for any other reason, a new member still gets what they paid for, by the table's own function.
-+  const { error } = await admin.rpc("upsert_entitlement", {
-+    p_user_id: userId,
-+    p_is_supporter: false,
-+    p_plus_until: columns.plus_until,
-+    p_plus_source: columns.plus_source,
-+    p_pro_until: made.proUntil,
-+  });
-+  return error ? { proUntil: null, error: error.message } : made;
++  return (refused.code === "23505" && (await change())) || { proUntil: null, error: refused.message };
  }
 diff --git a/lib/email/__tests__/accountTemplates.test.ts b/lib/email/__tests__/accountTemplates.test.ts
 index 8c22a6844d3da4b3a816ea308a6d3113d5924b92..35a0eaa88ea00231e7cdf645f5b2e45becd590bd 100644
@@ -1206,7 +1217,7 @@ index 4f9d706655953771f39283232d5c43ec1998a3da..bb635cdd5bd1d408f382d8a7dc13e22f
  export function plusOffForProEmail(opts: { turnedOff: readonly ("web" | "google")[]; apple: boolean }): EmailContent {
    const paragraphs = ["Purify Pro includes everything in Plus, so you do not need to pay for both."];
 diff --git a/lib/premium/__tests__/lifetimeBilling.test.ts b/lib/premium/__tests__/lifetimeBilling.test.ts
-index 22c683668f4ea3aff2f8ddf56eb8831d797ffdb0..337d6f177ce6b821d79fb1fa89fe3fe87ced504c 100644
+index 22c683668f4ea3aff2f8ddf56eb8831d797ffdb0..399e9d15e0a63fbc589436bba8dd9c2a4babcd84 100644
 --- a/lib/premium/__tests__/lifetimeBilling.test.ts
 +++ b/lib/premium/__tests__/lifetimeBilling.test.ts
 @@ -15,7 +15,7 @@ import type { RcSubscription } from "@/lib/billing/revenuecatV2";
@@ -1227,7 +1238,16 @@ index 22c683668f4ea3aff2f8ddf56eb8831d797ffdb0..337d6f177ce6b821d79fb1fa89fe3fe8
    gives_access: true,
    entitlements: null,
    environment: "production",
-@@ -151,6 +153,21 @@ describe("who pays for Pro, on RevenueCat's word alone", () => {
+@@ -132,6 +134,8 @@ describe("who pays for Pro, on RevenueCat's word alone", () => {
+     ];
+     expect(paysForPro([plus], null, NOW)).toBe("no");
+     for (const over of given) expect(paysForPro([plus, pro(over)], null, NOW), JSON.stringify(over)).toBe("no");
++    // One that is not theirs to pay leaves nothing open when it has no name either.
++    for (const over of given.slice(0, 5)) expect(paysForPro([plus, pro({ ...over, entitlements: null })], null, NOW), JSON.stringify(over)).toBe("no");
+   });
+ 
+   it("not known: not read, nothing shown, or one that is unnamed or unsettled", () => {
+@@ -151,6 +155,25 @@ describe("who pays for Pro, on RevenueCat's word alone", () => {
      expect(paysForPro([sub({ entitlements: null }), pro()], null, NOW)).toBe("yes");
    });
  
@@ -1239,6 +1259,10 @@ index 22c683668f4ea3aff2f8ddf56eb8831d797ffdb0..337d6f177ce6b821d79fb1fa89fe3fe8
 +    expect(paysForPro([plus, pro({ ...ahead, status: "trialing" })], null, NOW)).toBe("yes");
 +    // The next period is another product's: it may be the step down to the very Plus that was charged, so nothing is called a second payment.
 +    expect(paysForPro([plus, pro({ ...ahead, changes_product: true })], null, NOW)).toBe("not known");
++    // A free trial, whatever is left of it, is paid for by its next period alone.
++    const trial = { ...ahead, status: "trialing", current_period_ends_at: NOW.getTime() + 3 * DAY };
++    expect(paysForPro([plus, pro(trial)], null, NOW)).toBe("yes");
++    expect(paysForPro([plus, pro({ ...trial, changes_product: true })], null, NOW)).toBe("not known");
 +    // Until then the change is only planned, and the Pro that runs is still theirs to the end.
 +    expect(paysForPro([plus, pro({ changes_product: true, ends_at: NOW.getTime() + 20 * DAY })], null, NOW)).toBe("yes");
 +    // Not charged for: both dates are one, and Pro's last day is Pro's last day.
@@ -1249,7 +1273,7 @@ index 22c683668f4ea3aff2f8ddf56eb8831d797ffdb0..337d6f177ce6b821d79fb1fa89fe3fe8
    it("API v1 can say yes for Google Play, and never no", () => {
      expect(paysForPro(null, [gsub({ isPro: true, paysForPro: true })], NOW)).toBe("yes");
      expect(paysForPro(null, [gsub({ isPro: true })], NOW)).toBe("not known");
-@@ -170,7 +187,7 @@ describe("the emails", () => {
+@@ -170,7 +193,7 @@ describe("the emails", () => {
  
    it("say a charge was refunded when it was, and send App Store members to Apple", () => {
      expect(lifetimeChargedEmail({ store: "google", refunded: true }).text).toContain("We have refunded it and ended that subscription");
@@ -1258,7 +1282,7 @@ index 22c683668f4ea3aff2f8ddf56eb8831d797ffdb0..337d6f177ce6b821d79fb1fa89fe3fe8
      const apple = lifetimeChargedEmail({ store: "apple", refunded: false }).text;
      expect(apple).toContain("reportaproblem.apple.com");
      expect(apple).not.toContain("refunded it");
-@@ -339,9 +356,39 @@ describe("a Plus charge that lands anyway", () => {
+@@ -339,9 +362,39 @@ describe("a Plus charge that lands anyway", () => {
    });
  });
  
@@ -1299,7 +1323,7 @@ index 22c683668f4ea3aff2f8ddf56eb8831d797ffdb0..337d6f177ce6b821d79fb1fa89fe3fe8
    const plus = sub({ id: "plus", store: "play_store", entitlements: ["plus"] });
    const pro = sub({ id: "pro", store: "app_store", entitlements: ["pro"] });
  
-@@ -397,11 +444,11 @@ describe("the wiring", () => {
+@@ -397,11 +450,11 @@ describe("the wiring", () => {
      const refund = rc.indexOf("if (forLife && charge) {");
      expect(refund).toBeGreaterThan(0);
      expect(refund).toBeLessThan(rc.indexOf("if (effects.email) {"));
@@ -1420,7 +1444,7 @@ index 0102b521518f6355de2af5887179cb20ac18528b..aca0e36f55f5bceecf93c00e5524d19d
    return pays;
  }
 diff --git a/lib/premium/lifetimeBilling.ts b/lib/premium/lifetimeBilling.ts
-index f7d0e08830c54d9121546fed3072cfd0ac05a4a7..9b8c098d6f28a84f4be8f8fa8479e1ba4d159ff1 100644
+index f7d0e08830c54d9121546fed3072cfd0ac05a4a7..624bf92521d5c8adb981731e6174694ef50dc226 100644
 --- a/lib/premium/lifetimeBilling.ts
 +++ b/lib/premium/lifetimeBilling.ts
 @@ -68,8 +68,11 @@ export function planOf(s: Pick<RcSubscription, "entitlements">): "pro" | "plus"
@@ -1463,9 +1487,9 @@ index f7d0e08830c54d9121546fed3072cfd0ac05a4a7..9b8c098d6f28a84f4be8f8fa8479e1ba
      const sold = storeOf(s.store) !== null || s.store === "stripe";
 -    if (planOf(s) !== "pro" || s.status !== "active" || s.pending_payment || !sold || ends === null) known = false;
 -    else if (ends - now.getTime() > DAY_MS) return "yes";
-+    const paid = s.status === "active" || s.status === "trialing"; // A trial comes this far only once it is charged for.
-+    if (planOf(s) !== "pro" || !paid || s.pending_payment || !sold || s.current_period_ends_at === null) known = false;
-+    else if (ahead(s.current_period_ends_at)) return "yes";
++    const trial = s.status === "trialing"; // It comes this far only once its next period is charged for: that one alone is paid.
++    if (planOf(s) !== "pro" || !(trial || s.status === "active") || s.pending_payment || !sold || s.current_period_ends_at === null) known = false;
++    else if (!trial && ahead(s.current_period_ends_at)) return "yes";
 +    else if (chargedAhead(s) && ahead(s.ends_at)) {
 +      if (!s.changes_product) return "yes";
 +      known = false;

@@ -1,6 +1,6 @@
 # A Pro that was given, beside a Plus they pay for
 
-**State: live since December 27, 2026, 04:36 UTC (`main`, `46d83cb2c`), after its checker's yes (`check.md`).** What the checker left, and finding F-60, is a second patch over this one: `after-check.md`. Finding F-58. One patch, for the website's server alone: no SQL, no new word for a reader, nothing the apps call. Nothing of production was read or called for it: every member, and every answer of RevenueCat, is made up.
+**State: live since December 27, 2026, 04:36 UTC (`main`, `46d83cb2c`), after its checker's yes (`check.md`).** What the checker left, and finding F-60, is a second patch over this one, with the checker's yes: `after-check.md`. It is not live yet. Finding F-58. One patch, for the website's server alone: no SQL, no new word for a reader, nothing the apps call. Nothing of production was read or called for it: every member, and every answer of RevenueCat, is made up.
 
 - **What a member would have seen:** they pay for Plus, are given Pro, and within two renewals an email says they were charged twice, their own payment goes back and their Plus is ended (on Apple, they are told to ask Apple for the money). If their card fails, nobody tells them.
 - **What they see now:** nothing. Their Plus renews, their Pro stays, and if their card fails they are told. A gift or a comp from before the mend is safe as it stands, renewed or not, and nothing is touched in production for it.

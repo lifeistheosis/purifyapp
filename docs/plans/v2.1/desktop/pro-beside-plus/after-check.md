@@ -1,12 +1,12 @@
 # A Pro just bought is never written away, and what else the checker of F-58 left
 
-**State: finished by its builder, December 27, 2026, 05:58 UTC. Waiting for the same checker.** Finding F-60, and the narrow hole of F-58. One patch for the website's server alone, over what is live. No SQL, and nothing the apps call. Nothing of production was read or called: every member, and every answer of RevenueCat, is made up.
+**State: the checker's yes, December 27, 2026, 06:58 UTC (`check.md`). Its three small wishes are in since, and it looks at those alone (below, "After the checker's word").** Finding F-60, and the narrow hole of F-58. One patch for the website's server alone, over what is live. No SQL, and nothing the apps call. Nothing of production was read or called: every member, and every answer of RevenueCat, is made up.
 
 - **What a member would have seen:** they step up from Plus to Pro in the App Store, two words of the store cross on the way, and the Pro they just paid for is gone from their account. They keep Plus to the end of the old plan, and then have nothing until Pro renews.
 - **What they see now:** nothing. The Pro stays.
 - **Two things are Edgar's before the push:** the words of one new email (below), and one line of a rule (`.claude/rules/data.md`, below).
 
-**To lay it on:** `git apply --3way docs/plans/v2.1/desktop/pro-beside-plus/after-check.patch`. It goes on over `main` as it stands (`46d83cb2c`), so it can go up alone. It shares no file with any patch that waits, so in a round's file it can stand anywhere after `pro-beside-plus.patch`. **The fault is live until it is up.**
+**To lay it on:** `git apply --3way docs/plans/v2.1/desktop/pro-beside-plus/after-check.patch`. It goes on over `main` as it stands (`711110531`), so it can go up alone. It shares no file with any patch that waits, so in a round's file it can stand anywhere after `pro-beside-plus.patch`. **The fault is live until it is up.**
 
 ## What changed
 
@@ -21,7 +21,7 @@
 
 Numbers 4 to 6 are those of the older list in `check.md`. **Number 5 goes one step past words:** there is no charge to give back, so the trial is turned off, which is what his rule does with any Plus that a higher plan replaces. If RevenueCat does not list the trial yet, his phone rings, once.
 
-**How the row is written.** It is changed where it stands. With no row, one is made; if another word made it a moment before, that one is changed; if making it is refused for any other reason, `upsert_entitlement` writes it, as today. One upsert would be shorter and wrong: the table's two guards (Plus for life, the free week) read the day of Pro off the row they are handed, an upsert hands them the new values alone, and a free week that waits for a plan to end would begin while Pro runs.
+**How the row is written.** It is changed where it stands. With no row, one is made; if another word made it a moment before, that one is changed. If making it is refused for any other reason, nothing is written in another way: RevenueCat is answered with an error and sends the word again, for more than an hour. One upsert would be shorter and wrong: the table's two guards (Plus for life, the free week) read the day of Pro off the row they are handed, an upsert hands them the new values alone, and a free week that waits for a plan to end would begin while Pro runs.
 
 **One thing differs from today, in a corner:** when a free week takes over a row that was marked a comp, `auto_renew` is cleared, as the week's own rule says. Today's write goes through that rule twice and misses it. No day differs.
 
@@ -47,33 +47,37 @@ In the App Store, and in Google Play if it could not be turned off, the second l
 
 **On his phone:** "A member who already has Plus was charged on Google Play, and RevenueCat has not confirmed a refund. It may have gone back already: look there, and refund it if it has not. The audit log names the account." Of a trial nobody could check: "A member who has Pro began a free trial of Plus, and RevenueCat could not say whether they pay for that Pro. Nothing was charged yet, and nothing ended. If they do, turn the trial off there; the audit log names the account."
 
+## After the checker's word
+
+Its yes was over tree `0f002134`. Five files differ from what it read, none by more than a few lines:
+
+| It said | Now |
+|---|---|
+| **1.** A member's very first plan can still lose its Pro: when making the row fails, or its answer is lost, the table's own function wrote the whole row, "no Pro" with it (46 of 120) | The function is out of `writeGrant` (`lib/billing/webhookGrant.ts`), as it tried in a copy. The word comes again and then the row is there. **On its own bench 270 of 270**, wherever a row can be made at all. In the 60 where none ever can, nothing is lost: the word waits at RevenueCat. (That is why six lines of its part `cross` now say 45 of 55, as it foretold.) |
+| **2.** A trial of Pro whose next period is charged already, and is Plus's, read as "they pay" | "Not known", so he is told (`paysForPro`, `lib/premium/lifetimeBilling.ts`). Of a trial, the next period alone is paid |
+| **3.** No test saw the new email's button, or the line in his log | Both are held (`givenPro.test.ts`) |
+
+The three test files are `webhookGrant.test.ts`, `lifetimeBilling.test.ts` and `givenPro.test.ts`. The tree over `main` is now `5be162f865b7755bd6396c0ec26658b81894a9dd`, and round 2 with it `e710f741070ac651b5562d426e7ea224b81dccb2`.
+
 ## Proof
 
 Each on the final code, laid over the live tree, December 27.
 
 | What | How it went |
 |---|---|
-| Types, lint, the whole unit suite | 0 errors, 0 errors, 18,947 pass. After that run only three test files changed; they, and every test of money, mail, gifts and the admin, ran again |
-| The new tests on today's live code | They fail where they should: 15 of 86, 6 of 7, 13 of 18, 2 of 8 and 5 of 37. The one that crosses the two words does it in every order their steps can fall |
-| Each guard broken once, by hand | 50 breaks, and each turns a test red |
-| The checker's bench: a real database with every migration, the real webhook, a made-up RevenueCat | 32, 56 and 32 pass, none fails. **The step up from Plus to Pro, the payment's word first: the Pro is lost 0 times of 12 at each of eight distances.** `check.md` had 142 of 144 |
-| `same.mjs`: the write as it is today against the new one, on made-up twins in every state that a row, a free week and Plus for life can be in | 1,500 of them and their twins, 3,767 events: the same days, the same source, the same free week and the same answer, every time, and each row put back alike when the weeks end. 11 times it met the corner named above |
+| Types, lint, the whole unit suite | 0 errors, 0 errors, 18,980 pass and none fails. After that run two test files gained a line each; they ran again, and pass |
+| The new tests on today's live code | They fail where they should: 15 of 86, 8 of 9, 13 of 18, 2 of 8 and 5 of 37. The one that crosses the two words does it in every order their steps can fall |
+| Each guard broken once, by hand | 54 breaks: 53 turn a test red. The other changes a value that nothing reads (Pro's day, handed back for a row that a word about Pro has just made) |
+| The checker's bench: a real database with every migration, the real webhook, a made-up RevenueCat | `pro-beside-plus` 32, `cannot-say` 56, `breaking` 32, and of `two-words` the parts `trial` 15, `unread` 24 and `ahead` 7: all pass. `cross`: 330 of 330 with a row, 270 of 270 for a first plan |
+| `same.mjs`: the write as it is today against the new one, on made-up twins in every state that a row, a free week and Plus for life can be in | 1,500 of them and their twins, 3,753 events: the same days, the same source, the same free week and the same answer, every time, and each row put back alike when the weeks end. 21 times it met the corner named above |
 | `for-life.mjs`: Plus for life, this tree against today's | Asked 747,450 times, and never a different answer |
 | The website's build | It builds |
-| `scripts/apps-compat.mjs` on `main` with this patch | It passes for 1.9 and 2.0: nothing they stream or call is lost |
-| Laid over `main`, over the branch, over `two-small.json` and over `round-2.json` (each as at 05:40 UTC) | It goes on clean. On both rounds the types are clean and every test of money, mail, gifts, the shop and the admin passes |
+| `scripts/apps-compat.mjs` on `main` with this patch, and on round 2 with it | It passes for 1.9 and 2.0: nothing they stream or call is lost |
+| Laid over `main` and over `round-2.json` (as at 07:30 UTC) | It goes on clean, and so does every patch of the round after it. On the round's own tree the types are clean |
 
-**Not checked:** the real RevenueCat. How near two words of one member land in life. Whether the live database lets the service role make a row directly; if not, the function does it, as today, and only two first plans bought in the same instant could still cross. Whether anybody has lost a Pro this way: the question that finds them is the last row of `../gift-days/what-the-stores-say.sql`, for him alone. The apps' export was not built, since no page, style or code of theirs is touched.
+**Not checked:** the real RevenueCat. How near two words of one member land in life. Whether anybody has lost a Pro this way: the last row of `../gift-days/what-the-stores-say.sql` counts them, for him alone. The apps' export was not built, since no page, style or code of theirs is touched.
 
-## For the checker
-
-Your own files were not touched. On this patch they need five small changes, tried here in a copy:
-
-1. `breaking.mjs`, part "refused": the write is now `{ method: "PATCH", path: "/rest/v1/entitlements$" }`, in place of `POST /rpc/upsert_entitlement$` (three times), and the line "cannot be read" goes, since nothing is read before the write.
-2. In it, the case of number 6 must send the word again after the 500, as RevenueCat does.
-3. In it, the count of wrong words looks at the subject, "You were charged for Plus you already have". That stays, and is true. The body and the ring are what changed.
-4. `for-life.mjs`: `plusTrialOffEmail` joins the stand-in names of `@/lib/email/templates/account`.
-5. `same.mjs`, beside this file, holds the live write against the new one on twins, on your bench: copy it into `../gift/check/`, and run it with `OLD=<a tree of today's code>`.
+**`same.mjs`** runs on the checker's bench: copy it into `../gift/check/`, and run it with `OLD=<a tree of today's code>`.
 
 ## Seen, and left
 

@@ -2515,9 +2515,14 @@ findings:
       time it is written. On the checker's bench the Pro was then lost 0 times
       at every distance it tries. It writes the row directly, as three places do
       already, where the rule in .claude/rules/data.md names upsert_entitlement
-      alone; the words of that rule are the owner's.
+      alone; the words of that rule are the owner's. Its checker said yes the
+      same day at 06:58 UTC (check.md). Its one fault that mattered is mended
+      since: a member's first plan could still lose its Pro when making the row
+      failed at that very moment, because upsert_entitlement was the way out.
+      Nothing is written in another way now, and RevenueCat sends the event
+      again. The fault is live until the patch is up.
     evidence: app/api/billing/revenuecat/route.ts (the row is read, then upsert_entitlement writes every column); docs/plans/v2.1/desktop/pro-beside-plus/check.md, "Older than the mend"; lib/billing/__tests__/webhookGrant.test.ts in the patch, every order of two crossing events
-    action: the same checker, then the owner's look at the new words of one email (after-check.md) and his "put it live"
+    action: the checker's look at the small change after its yes, then the owner's look at the new words of one email (after-check.md) and his "put it live"
     safe_to_automate: false
     review: owner
 
