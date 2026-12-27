@@ -1,6 +1,6 @@
 # A gift's days are never lost to the store
 
-**State: a plan, December 27, 2026, 04:21 UTC. Nothing is built, and nothing in production was touched or read.** The Overseer reports Edgar's yes to building it, tapped on his page at 04:22 UTC; its builder asks him for it in their own chat as well. Finding F-53.
+**State: being built, December 27, 2026, 15:31 UTC.** Edgar typed "yes build the mend" in its builder's chat (seen at 14:25 UTC), in answer to: "as a saved patch, with nothing going live". So nothing in production is touched or read, and his typed word comes again before any of it goes live. Finding F-53. The rule is written: in 18,000 made-up lives, counted hour by hour, every gift was there to the hour, though words were late, came twice and crossed. What there is so far is `days-are-safe.unfinished.patch`, over rounds 2 and 3 together; the webhook on a made-up database, the older tests, the build and the trials are still to come.
 
 - **Today, live:** somebody who pays opens a gift and has all its days, until their store writes to us again: a renewal, the renewal turned off, one failed card. Then the whole gift is gone, and nobody is told. It takes gifts that were paid for too, the year sold at purifyapp.net/give among them. Whoever opens a gift first and then buys, or starts a trial, loses the rest of it the same way.
 - **Recommended:** the rule below, without SQL. In 60,000 made-up lives it kept every gift to the day; today's code did in 18 of 100 (`trial/README.md`).
