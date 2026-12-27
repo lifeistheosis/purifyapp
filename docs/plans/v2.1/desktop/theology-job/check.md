@@ -12,6 +12,8 @@ The yes stays good while these three files stay the same.
 
 December 27, 2026, by a fresh chat that built none of it and mended nothing. Two faults were found, both were mended by the builder, and both mends were seen working. The pages were walked on two builds of the website, with a made-up house behind them: round 3 as it was first (`321999f0`), and with the mends (`6f429bfd`). On both builds the two pages are the same to the dot, new and begun, at 360, 390, 768, 1024, 1440 and 1920 wide (24 looks), so what was seen on the first stands for the second. What the mends touch was walked again on the second.
 
+At 15:46 UTC the round had become `c6346f2d`. Nothing of these pages, the letter, the public files or the routes differs from `6f429bfd`. Of what they share, one thing does: the website's menu on a phone, once it is opened (`components/nav/AppNav.tsx`), which has its own checker. The yes covers that tree as well.
+
 | What | How | Seen | |
 |---|---|---|---|
 | The code | Every line of the three patches, then of the two mends | What the README says, and nothing more | Yes |
