@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 02:20 · Ven, in Posts' chat · On the edit's stills: "yes the script is good but the design must be 1:1 but orthodox". The four lines stand; every cut is made again one to one with the reference, with Orthodox pictures, and he sees both side by side before the render.
+- 02:24 · Admin, Traffic · Five findings on gifts written into the audit (F-53 to F-57). F-57 is live: a failed read while a gift is opened can cost a member the time they had. It is mended in the gift's patch, round 2.
 - 02:18 · Updates, first steps · A computer's own wide way, drawn (`first-steps/wide.jpg`). It showed a fault in the patch too: a week that opens on St. Leo had another saint's picture, mended.
 - 02:20 · Overseer · Sent to Ven: the first steps, wide on a computer and at a phone's width, with a yes advised to both and three things said plainly (the prayer first in place of the church he had picked, no light behind "Where are you coming from?", the church on days without a large icon). His page asks (`first-steps-wide`).
 - 02:20 · Overseer · Sent to Ven: still 54 of the edit, two ways (advised: the youth in the fire, Dečani), and the card for his own voice. A yes to the stills takes that change with it.
