@@ -1,0 +1,32 @@
+# Who steps up to Pro is not leaving
+
+**State: built, December 27, 2026. Its tests and its trial pass; the whole suite and the website's build come next.** Finding F-64, and the safe half of F-65. One patch for the website's server alone: no SQL, no new word for a reader, nothing the apps call. Nothing of production was read or called: every member, and every answer of RevenueCat, is made up.
+
+- **What a member sees today:** they have Plus and buy Pro, the dearest thing we sell. We turn that Plus off for them. Within a day an email asks "Would you tell us why?", since their membership "is set to end". Three days before Pro renews, a second one says that it ends. In the admin they count as leaving.
+- **What they see with it:** neither. When they do turn Pro off, both come, as they should.
+- **Before the push it wants Edgar's typed yes.** There is nothing in it for him to look at: two emails that go to the wrong people stay away.
+
+**To lay it on:** `git apply --3way docs/plans/v2.1/desktop/pro-beside-plus/not-leaving.patch`. **It needs `after-check.patch` and `longer-plus.patch`.** It goes on with `gift-door.patch` under it or without.
+
+## The fault
+
+The row has one place for "it renews" and one for "their card failed". Once they have Pro, it speaks of Pro. The store's word that the old Plus will not renew was written there all the same.
+
+## The mend
+
+**1. While a Pro they bought runs, a word about Plus writes neither of the two** (`boughtPro`, `lib/premium/lifetimeBilling.server.ts`).
+
+- **Bought or given** is told by the words we keep of every store (`plus_events`): a Pro that was bought runs to a day that a store named, and no store knows the day of a gift. Beside a given Pro the Plus is their own, so its words are written as today. So are they beside a Pro granted in RevenueCat's own dashboard, or bought with test money.
+- **RevenueCat is not asked.** Its list can come an hour behind its own events, and this is written before it has our answer.
+- **In Pro's last day** a word about Plus counts as Plus's own: the App Store charges for a step down up to a day early.
+- Where the kept words can not be read, it is written as today.
+- **When Pro is over** and the Plus beneath it runs on, F-61's mend writes whether that one renews.
+
+**2. Whoever has Plus for life is not asked why they leave** (`lib/email/lifecyclePlan.ts`). They turn off the plan it took the place of, and the question names December 31, 2999 as its end. The word itself is still written for them: if they are ever given their money back, they are on the old plan until its last day, and the row then says rightly that it does not renew.
+
+**3. A Plus that was charged a day early is turned off too** (F-65, `willCharge`). The App Store may charge for the next month up to a day before it begins, and RevenueCat then has another word for "it renews". Whoever bought Pro or Plus for life in that day was not told to cancel their Plus. Now they are, with the day of the charge after that one. The other half of F-65, a plan set to become another plan, is left on purpose: it may be the very Pro they chose.
+
+## What stays as it was
+
+- **Who stepped up before this is live keeps the wrong mark until Pro's next word,** at the latest its next renewal. On a yearly Pro that is one wrong "ends in three days" within the year. I left it: a statement that writes needs a yes of its own, and this is one email.
+- **His counts of who is leaving** still take in whoever has Plus for life once the old plan is off (F-70, in the admin's own code).

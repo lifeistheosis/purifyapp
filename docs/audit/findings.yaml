@@ -2578,13 +2578,22 @@ findings:
       refused event again for more than an hour, so an old one can come behind a
       newer one. Word of a failed card then writes the old last day over the
       days just paid for, until the next event, and an email tells them that
-      their renewal did not go through.
-      Cure without SQL: an event older than the newest kept word of the same
-      plan (event_timestamp_ms, against event_at in plus_events) is answered as
-      done and writes nothing. It is more than one line and stands before every
-      write of this table, so it was left out of the mend of F-60.
+      their renewal did not go through. Looked at the same day by the builder of
+      F-60, and not built. The cure is without SQL: before the write, the kept
+      words (plus_events) are asked for a newer one, by event_at against
+      event_timestamp_ms, of the same product in the same store. Alone that is
+      not safe. When a month of Plus becomes a year in Google Play, the end of
+      the month is the newer word, and a purchase of the year that was refused
+      and comes again would be passed over: they would have paid and have
+      nothing. So a late word is passed over only where its day is not later
+      than the one that stands. It then writes no day, no renewal and no failed
+      card, and sends no email, but a second charge beside a higher plan is
+      still looked at. At worst somebody keeps a day too long until the next
+      word, never too few. A refunded plan that a late renewal brings back stays
+      as today. About fifteen lines and their tests, over gift-door.patch, whose
+      write can be told to write nothing.
     evidence: app/api/billing/revenuecat/route.ts (no event's own time is looked at before the write); docs/plans/v2.1/desktop/gift/check/breaking.mjs, part "moves"
-    action: a small patch of its own over the mend of F-60, with F-63, and a checker. The rule planned for F-53 reads the words in the order of their time, and closes it for members with a gift alone
+    action: with F-53, which reads the same words in the order of their time, or before it as a small patch of its own with F-63; and a checker. It takes a word that we refused, so it is rare
     safe_to_automate: false
     review: owner
 
@@ -2601,7 +2610,7 @@ findings:
       plan's page says that it renews, which it does not, and the email that
       names its last day never goes. No money and no day is lost.
     evidence: lib/billing/lifecycleEvents.ts (RENEWAL sets autoRenew whenever it comes); docs/plans/v2.1/desktop/gift/check/breaking.mjs, part "refused"
-    action: with F-62, by the same comparison
+    action: with F-62, by the same comparison (the two words name the same day, so the late one is passed over whole)
     safe_to_automate: false
     review: owner
 
@@ -2616,15 +2625,21 @@ findings:
       mends. When somebody with Plus pays for Pro, their Plus is turned off for
       them. RevenueCat then sends word that the Plus will not renew, and the
       webhook writes that on the one row they have, which by then speaks of Pro.
-      So the next run of the day's emails asks why they are leaving, some days
+      So the next run of the day's emails asks why they are leaving, three days
       before Pro renews they are told that it ends, and the admin counts them as
-      leaving. Pro's next renewal puts the row right. Seen on made-up members,
-      through the real webhook and the real plan of the day's emails.
-      Cure: while a Pro they pay for runs, a word about Plus leaves auto_renew
-      and billing_issue_at as they are. Only RevenueCat can say who pays for
-      that Pro, so the two are written after plusBesidePro has its answer.
+      leaving. Pro's next renewal puts the row right. Whoever buys Plus for life
+      while a Plus runs is asked the same, with December 31, 2999 as the end.
+      Built the same day in
+      docs/plans/v2.1/desktop/pro-beside-plus/not-leaving.patch, without SQL.
+      While a Pro that was bought runs, a word about Plus leaves auto_renew and
+      billing_issue_at as they are. The kept words tell a bought Pro from a
+      given one: its last day is one that a store has named. RevenueCat is not
+      asked, since its list can come behind its own events. And nobody who has
+      Plus for life is asked why they leave. The fault is live until the patch
+      is up, and a row that was marked before keeps the mark until Pro's next
+      word.
     evidence: app/api/billing/revenuecat/route.ts (writeLifecycleState, before anybody asks which plan the word is about); lib/email/lifecyclePlan.ts (cancel_question, plus_ending)
-    action: a small patch of its own over the mend of F-60, and a checker
+    action: the checker of F-60, then the owner's "put it live", with the mends of F-60 and F-61 or after them
     safe_to_automate: false
     review: owner
 
@@ -2635,15 +2650,20 @@ findings:
     confidence: high
     status: confirmed
     status_notes: >-
-      Read 2026-12-27 by the builder of F-60, not tried. A plan that will charge
-      again is known by one word of RevenueCat's, will_renew. It has two more:
+      Read 2026-12-27 by the builder of F-60. A plan that will charge again is
+      known by one word of RevenueCat's, will_renew. It has two more:
       has_already_renewed (the App Store charges up to a day early) and
       will_change_product (a month that becomes a year). When Pro or Plus for
       life begins in those hours, or while such a change waits, that Plus is
       neither turned off nor named to the member. Its next charge is caught when
-      it lands, so nobody pays twice unheard.
+      it lands, so nobody pays twice unheard. The first half is mended in
+      not-leaving.patch (F-64): it counts as one that will charge, on the day
+      after the month that is paid for. The second is left: RevenueCat's word
+      does not say what the plan becomes, and it may be the Pro they chose,
+      which must not be turned off. It would want the next product's name read
+      from pending_changes.
     evidence: lib/premium/lifetimeBilling.ts (willCharge)
-    action: with the next change to that file, after a look at what a cancel does to each of the two
+    action: the first half goes with F-64. The second waits until a member is seen to meet it
     safe_to_automate: false
     review: none
 
@@ -2734,6 +2754,27 @@ findings:
     action: with F-53 (docs/plans/v2.1/desktop/gift-days/README.md, "Two things found since")
     safe_to_automate: false
     review: owner
+
+  - id: F-70
+    title: The admin's counts of who is leaving take in Plus for life, and miss a Pro whose Plus has ended
+    area: admin
+    severity: P3
+    confidence: high
+    status: confirmed
+    status_notes: >-
+      Read 2026-12-27 by the builder of F-60, not tried. Two things in the same
+      few lines. Once the plan that Plus for life took the place of is turned
+      off, that member counts as leaving in the owner's report and in Home's
+      level, though nothing of theirs ends. And both count only rows whose day
+      of Plus is ahead. Since the mend of F-60 the two days are written apart,
+      so a member whose Pro runs while the day of Plus has gone by, which a
+      refund of that Plus leaves, is in neither count. Cure: count a row whose
+      later day of the two is ahead, and leave out a day of Plus from 2090 on
+      when no Pro runs.
+    evidence: app/api/owner/digest/route.ts (lines 81 and 82); lib/admin/level.server.ts (line 31); lib/admin/goals.server.ts (the members carried over); app/api/admin/api-limits/route.ts
+    action: the admin's section, when it next opens these files
+    safe_to_automate: false
+    review: none
 
 corrections:
   - id: C-01

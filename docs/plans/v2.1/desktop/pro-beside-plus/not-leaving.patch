@@ -1,0 +1,307 @@
+diff --git a/app/api/billing/revenuecat/route.ts b/app/api/billing/revenuecat/route.ts
+index 9bef69625416e87d3323c6e94bfb9ed3d328e0ab..0adf7ea416ee4fdca487cdcf327fea860d4352db 100644
+--- a/app/api/billing/revenuecat/route.ts
++++ b/app/api/billing/revenuecat/route.ts
+@@ -1,7 +1,7 @@
+ import { after, NextResponse, type NextRequest } from "next/server";
+ import { createAdminClient } from "@/lib/supabase/admin";
+ import { chargesForPlus, proAhead, storeOfSource } from "@/lib/premium/lifetimeBilling";
+-import { plusAfterPro, plusBesidePro, settleOnPro, undoPlus } from "@/lib/premium/lifetimeBilling.server";
++import { boughtPro, plusAfterPro, plusBesidePro, settleOnPro, undoPlus } from "@/lib/premium/lifetimeBilling.server";
+ import { holdsLifetime } from "@/lib/premium/lifetimeServer";
+ import { grantColumns, proColumns, writeGrant } from "@/lib/billing/webhookGrant";
+ import { effectsFor } from "@/lib/billing/lifecycleEvents";
+@@ -157,9 +157,11 @@ export async function POST(req: NextRequest) {
+     return NextResponse.json({ error: "Write failed" }, { status: 500 });
+   }
+ 
+-  // Access is written. Now what the event means beyond access.
++  // Access is written. Now what the event means beyond access. Whether a plan renews and whether a card failed stand
++  // on the one row for the highest plan they pay for. When they buy Pro we turn off the Plus it replaces, or ask them
++  // to, and the store's word of that is not written there: it would read as Pro that is leaving (audit F-64).
+   const effects = effectsFor(event);
+-  await writeLifecycleState(admin, appUserId, effects);
++  if (isPro || !(await boughtPro(admin, appUserId, written.row, now))) await writeLifecycleState(admin, appUserId, effects);
+ 
+   // Nobody pays twice (2.0, his words of 2026-11-30; lib/premium/lifetimeBilling.ts),
+   // and nobody's own payment is taken for a second one (audit F-58).
+diff --git a/lib/billing/__tests__/givenPro.test.ts b/lib/billing/__tests__/givenPro.test.ts
+index 8ca804b0933f1d9f31650603a1e477fd16eea4a6..8a83acaa595cff843a1bb3bcab9ee351b86c37b3 100644
+--- a/lib/billing/__tests__/givenPro.test.ts
++++ b/lib/billing/__tests__/givenPro.test.ts
+@@ -130,6 +130,7 @@ vi.mock("@/lib/admin/ownerAlert", () => ({ notifyOwner: async (a: { title: strin
+ vi.mock("@/lib/email/send", async (original) => ({ ...(await original<object>()), sendEmail: async (m: { subject: string; text?: string }) => (world.mail.push(m), { ok: true }) }));
+ vi.mock("next/server", async (original) => ({ ...(await original<object>()), after: (job: () => unknown) => void world.after.push(job) }));
+ 
++const { planLifecycle } = await import("@/lib/email/lifecyclePlan");
+ const { POST: webhook } = await import("@/app/api/billing/revenuecat/route");
+ const { POST: claim } = await import("@/app/api/gifts/claim/route");
+ const { POST: comp } = await import("@/app/api/admin/subscriptions/comp/route");
+@@ -557,6 +558,84 @@ describe("what the webhook writes beside it", () => {
+   });
+ });
+ 
++// The row has one place for "renews" and one for "the card failed". The day's emails and the admin read them (audit F-64).
++describe("word of a Plus that a higher plan has replaced", () => {
++  const PAIRS = SHOPS.flatMap((plus) => SHOPS.map((pro) => ({ plus, pro, plusAt: plus.name, proAt: pro.name })));
++  const word = (of: Row, type: string, more: Row = {}) => deliver({ ...of, type, id: `${type}-${Date.now()}`, event_timestamp_ms: Date.now(), ...more });
++  const asked = () =>
++    planLifecycle({
++      rows: world.tables.entitlements.map((r) => ({ ...r }) as never), openDrops: [], claimedBy: new Map(), now: new Date(),
++      cancels: world.tables.plus_events.filter((e) => e.type === "CANCELLATION").slice(-1).map((e) => ({ userId: USER, eventId: String(e.event_id), at: String(e.event_at) })),
++    }).map((e) => e.kind);
++
++  it.each(PAIRS)("Plus from $plusAt, and Pro they bought from $proAt: turned off or its card failed, the row still speaks of Pro, and nobody is asked why they leave", async ({ plus, pro }) => {
++    const first = await store("INITIAL_PURCHASE", "plus", plus);
++    vi.setSystemTime(Date.now() + 10 * DAY);
++    const bought = await store("INITIAL_PURCHASE", "pro", pro);
++    await word(first, "CANCELLATION", { cancel_reason: "UNSUBSCRIBE" });
++    await word(first, "BILLING_ISSUE");
++    expect(row()).toMatchObject({ auto_renew: true, billing_issue_at: null });
++    expect(asked()).toEqual([]);
++    vi.setSystemTime(bought.expiration_at_ms - 2 * DAY);
++    expect(asked()).toEqual([]);
++    // What is said of Pro itself still counts.
++    await word(bought, "CANCELLATION", { cancel_reason: "UNSUBSCRIBE" });
++    expect(row()).toMatchObject({ auto_renew: false });
++    expect(asked()).toEqual(["cancel_question", "plus_ending"]);
++    // And turning the Plus on again does not turn on the Pro.
++    await word(first, "UNCANCELLATION");
++    expect(row()).toMatchObject({ auto_renew: false });
++  });
++
++  it.each(EVERY)("$where, and $given: the Pro was given to them, so the row speaks of the Plus they pay for", async ({ shop, given }) => {
++    const first = await store("INITIAL_PURCHASE", "plus", shop);
++    await GIVEN[given]();
++    await word(first, "BILLING_ISSUE");
++    await word(first, "CANCELLATION", { cancel_reason: "UNSUBSCRIBE" });
++    expect(row()).toMatchObject({ auto_renew: false, billing_issue_at: new Date().toISOString() });
++    expect(asked()).toEqual(["cancel_question"]);
++  });
++
++  it.each(SHOPS)("$name: Plus for life takes the place of a plan, which is turned off: nobody is asked why they leave", async (plus) => {
++    const first = await store("INITIAL_PURCHASE", "plus", plus);
++    world.tables.plus_lifetime = [{ user_id: USER, founding_number: null, refunded_at: null }];
++    await word(first, "CANCELLATION", { cancel_reason: "UNSUBSCRIBE" });
++    // The table's own guard keeps the day for them.
++    Object.assign(world.tables.entitlements[0], { plus_until: "2999-12-31T00:00:00+00:00", plus_source: "lifetime" });
++    expect(asked()).toEqual([]);
++    // It is written, for it is true of that plan: given their money back, they are on it again until its last day.
++    expect(row()).toMatchObject({ auto_renew: false });
++  });
++
++  it.each([
++    { what: "granted in RevenueCat's own dashboard", store: "PROMOTIONAL", environment: "PRODUCTION" },
++    { what: "bought with test money", store: "PLAY_STORE", environment: "SANDBOX" },
++  ])("a Pro $what is not one they pay for: the row speaks of the Plus they do", async ({ store: from, environment }) => {
++    const first = await store("INITIAL_PURCHASE", "plus", WEB);
++    const now = Date.now();
++    await deliver({ type: "INITIAL_PURCHASE", id: "not-theirs", app_user_id: USER, store: from, environment, product_id: "purify_pro:monthly", entitlement_ids: ["pro"], period_type: "NORMAL", purchased_at_ms: now, event_timestamp_ms: now, expiration_at_ms: now + 60 * DAY });
++    await word(first, "BILLING_ISSUE");
++    await word(first, "CANCELLATION", { cancel_reason: "UNSUBSCRIBE" });
++    expect(row()).toMatchObject({ auto_renew: false, billing_issue_at: new Date().toISOString() });
++  });
++
++  it("who steps down from Pro to Plus is charged for it in Pro's last hours: then the row speaks of that Plus", async () => {
++    const pro = await store("INITIAL_PURCHASE", "pro", APPLE);
++    await word(pro, "CANCELLATION", { cancel_reason: "UNSUBSCRIBE" });
++    vi.setSystemTime(pro.expiration_at_ms - 5 * 3_600_000);
++    await store("RENEWAL", "plus", APPLE);
++    expect(row()).toMatchObject({ auto_renew: true });
++  });
++
++  it("the kept words cannot be read, or there are none: it is written as before", async () => {
++    const first = await store("INITIAL_PURCHASE", "plus", WEB);
++    await store("INITIAL_PURCHASE", "pro", GOOGLE);
++    world.down.add("plus_events");
++    await word(first, "CANCELLATION", { cancel_reason: "UNSUBSCRIBE" });
++    expect(row()).toMatchObject({ auto_renew: false });
++  });
++});
++
+ describe("Pro that is over, on top of a Plus they paid for", () => {
+   type Told = Awaited<ReturnType<typeof store>>;
+   type Way = { how: string; first?: () => Row; over: (bought: Told, pro: Shop) => Promise<number> };
+diff --git a/lib/billing/__tests__/webhookGrant.test.ts b/lib/billing/__tests__/webhookGrant.test.ts
+index 7f4ce7cf07abcaa541fd941b887ffdd6910cbc14..349d3cbb5f8fc3757c5aba97311d311f6d5fa23d 100644
+--- a/lib/billing/__tests__/webhookGrant.test.ts
++++ b/lib/billing/__tests__/webhookGrant.test.ts
+@@ -150,6 +150,7 @@ vi.mock("@/lib/supabase/admin", () => ({
+   }),
+ }));
+ vi.mock("@/lib/billing/applyLifecycle", () => ({ writeLifecycleState: async () => undefined, sendLifecycleEmail: async () => undefined }));
++vi.mock("@/lib/premium/lifetimeBilling.server", async (original) => ({ ...(await original<object>()), boughtPro: async () => false }));
+ // What the webhook does once RevenueCat has its answer is another test's (givenPro.test.ts).
+ vi.mock("next/server", async (original) => ({ ...(await original<object>()), after: () => undefined }));
+ 
+diff --git a/lib/billing/webhookGrant.ts b/lib/billing/webhookGrant.ts
+index 2d06e49a2b6bc8e6989291b8e373f91ccd239c9e..2666a987fdeeee42a1b8732416b9338c8abf0f4f 100644
+--- a/lib/billing/webhookGrant.ts
++++ b/lib/billing/webhookGrant.ts
+@@ -49,7 +49,7 @@ export type HeldPlans = { plus_until: string | null; plus_source: string | null;
+ 
+ /** A last day from here on has no end to speak of: Plus given for good to readers from before the paywall (scripts/grandfather-plus.mjs), and Plus for life. */
+ const FOR_GOOD = Date.UTC(2090, 0);
+-export const forGood = (row: HeldPlans) => !!row.plus_until && Date.parse(row.plus_until) >= FOR_GOOD;
++export const forGood = (row: Pick<HeldPlans, "plus_until">) => !!row.plus_until && Date.parse(row.plus_until) >= FOR_GOOD;
+ 
+ /**
+  * The last day of a Plus of their own, one they pay for or were given for good,
+diff --git a/lib/email/__tests__/lifecyclePlan.test.ts b/lib/email/__tests__/lifecyclePlan.test.ts
+index 8dceb594b43342e3df9336105d28892b0751f287..e58d05714f1231ddb1dda8b7e8e4f7a1bc8ddb3e 100644
+--- a/lib/email/__tests__/lifecyclePlan.test.ts
++++ b/lib/email/__tests__/lifecyclePlan.test.ts
+@@ -279,4 +279,8 @@ describe("one question after a member turns renewal off (keep-members step 3)",
+     expect(plan([{ userId: "c1", eventId: "e", at: new Date(NOW.getTime() - 4 * DAY).toISOString() }])).toHaveLength(0);
+     expect(plan([{ userId: "c1", eventId: "e", at: new Date(NOW.getTime() - DAY).toISOString() }], [row({ auto_renew: true })])).toHaveLength(0);
+   });
++  it("does not ask whoever has Plus for life why they turned off the plan it replaced (audit F-64)", () => {
++    const cancel = [{ userId: "c1", eventId: "e", at: new Date(NOW.getTime() - DAY).toISOString() }];
++    for (const auto_renew of [false, null]) expect(plan(cancel, [row({ plus_until: "2999-12-31T00:00:00+00:00", plus_source: "lifetime", auto_renew })])).toEqual([]);
++  });
+ });
+diff --git a/lib/email/lifecyclePlan.ts b/lib/email/lifecyclePlan.ts
+index 375dad30345610bfcc9613db131a7fb1bcb01da4..8abad2f8cc556b508e56897c61442b5e1d908cde 100644
+--- a/lib/email/lifecyclePlan.ts
++++ b/lib/email/lifecyclePlan.ts
+@@ -1,3 +1,5 @@
++import { forGood } from "@/lib/billing/webhookGrant";
++
+ import { isNewAccount } from "./newAccount";
+ import { lapsedAt, plusState, type EntitlementDates } from "./segments";
+ 
+@@ -179,14 +181,15 @@ export function planLifecycle(input: {
+   // One question after a member turns renewal off, within three days, once per
+   // cancellation, and only while their renewal is still off (a member who
+   // turned it back on is not asked). Not to a trial's cancel: that member
+-  // never paid, and the trial's own email says how it ends.
++  // never paid, and the trial's own email says how it ends. Nor to anyone who
++  // has Plus for life: the question says that their Plus is set to end.
+   {
+     const byUser = new Map(rows.map((r) => [r.user_id, r]));
+     for (const c of input.cancels ?? []) {
+       const at = Date.parse(c.at);
+       const row = byUser.get(c.userId);
+       if (!Number.isFinite(at) || t - at < 0 || t - at > CANCEL_QUESTION_MS) continue;
+-      if (row && row.auto_renew === true) continue;
++      if (row && (row.auto_renew === true || forGood(row))) continue;
+       const until = Math.max(Date.parse(row?.plus_until ?? "") || 0, Date.parse(row?.pro_until ?? "") || 0);
+       out.push({
+         kind: "cancel_question",
+diff --git a/lib/premium/__tests__/lifetimeBilling.test.ts b/lib/premium/__tests__/lifetimeBilling.test.ts
+index 3781d3634391d698837ed2ce39b8bd8321b29382..d8a338e1b2d080b888c1ae804593aef196c5780f 100644
+--- a/lib/premium/__tests__/lifetimeBilling.test.ts
++++ b/lib/premium/__tests__/lifetimeBilling.test.ts
+@@ -68,6 +68,16 @@ describe("the rules", () => {
+     ]);
+   });
+ 
++  it("know that a Plus charged for its next month a day early charges again after that one; one set to become another plan is left alone (audit F-65)", () => {
++    const early = { auto_renewal_status: "has_already_renewed", current_period_ends_at: Date.parse("2026-12-11T09:00:00Z"), ends_at: Date.parse("2027-01-11T09:00:00Z"), entitlements: ["plus"] };
++    expect(planOtherBilling([sub({ id: "web", ...early }), sub({ id: "apple", store: "app_store", ...early })], "google")).toMatchObject({
++      cancel: ["web"],
++      remind: [{ id: "apple", store: "apple", chargeOn: "2027-01-11" }],
++    });
++    const changing = { auto_renewal_status: "will_change_product", changes_product: true, entitlements: ["plus"] };
++    expect(planOtherBilling([sub({ id: "web", ...changing }), sub({ id: "apple", store: "app_store", ...changing })], "google")).toMatchObject({ cancel: [], remind: [] });
++  });
++
+   it("leave Pro alone, whether RevenueCat names it or it is in the store Pro was just paid for in", () => {
+     expect(planOtherBilling([sub({ entitlements: ["pro"] })], null)).toEqual({ cancel: [], cancelGoogle: [], remind: [], keepsPro: true, unsure: 0 });
+     expect(planOtherBilling([sub({})], "web")).toMatchObject({ cancel: [], keepsPro: true });
+@@ -347,7 +357,8 @@ describe("before an App Store charge", () => {
+   it("reminds once, three days out, and not for a charge further off", async () => {
+     const soon = sub({ id: "soon", store: "app_store", current_period_ends_at: NOW.getTime() + 2 * DAY });
+     const later = sub({ id: "later", store: "app_store", current_period_ends_at: NOW.getTime() + 10 * DAY });
+-    const { seen, deps } = fakes([soon, later]);
++    const paid = sub({ id: "paid", store: "app_store", auto_renewal_status: "has_already_renewed", current_period_ends_at: NOW.getTime() + DAY / 3, ends_at: NOW.getTime() + 30 * DAY });
++    const { seen, deps } = fakes([soon, later, paid]);
+     const admin = fakeAdmin({ holders: [USER] });
+     expect(await remindBeforeCharge(admin, NOW, deps)).toMatchObject({ ran: true, holders: 1, reminded: 1 });
+     expect(await remindBeforeCharge(admin, NOW, deps)).toMatchObject({ reminded: 0 });
+diff --git a/lib/premium/lifetimeBilling.server.ts b/lib/premium/lifetimeBilling.server.ts
+index 7ede46aa5046988922898c491785ec541f88c2d0..1cd45302377a7693a52b973ce927099eede93f91 100644
+--- a/lib/premium/lifetimeBilling.server.ts
++++ b/lib/premium/lifetimeBilling.server.ts
+@@ -40,7 +40,7 @@ import { forGood, ownPlus, type HeldPlans } from "@/lib/billing/webhookGrant";
+ import { sendEmailOnce } from "@/lib/email/ledger";
+ import { lifetimeChargedEmail, lifetimeReminderEmail, lifetimeThanksEmail, plusOffForProEmail, plusTrialOffEmail } from "@/lib/email/templates/account";
+ 
+-import { paysForPro, planOf, planOtherBilling, plusLeft, proRuns, remindNow, storeOf, willCharge, type PaysForPro, type ProAt, type Store } from "./lifetimeBilling";
++import { chargesNext, paysForPro, planOf, planOtherBilling, plusLeft, proAhead, proRuns, remindNow, storeOf, storeOfSource, willCharge, type PaysForPro, type ProAt, type Store } from "./lifetimeBilling";
+ 
+ export type BillingDeps = {
+   list: typeof listSubscriptions;
+@@ -197,8 +197,9 @@ export async function remindBeforeCharge(
+     const r = await turnOffPlus(userId, await proOnRow(admin, userId, now), d);
+     turnedOff += r.turnedOff.length;
+     for (const x of r.remind) {
+-      // The day it charges: the store's own period end, from API v2.
+-      const at = subs.find((s) => s.id === x.id && willCharge(s))?.current_period_ends_at ?? (x.chargeOn ? Date.parse(`${x.chargeOn}T00:00:00Z`) : null);
++      // The day it charges, to the minute, from API v2.
++      const known = subs.find((s) => s.id === x.id && willCharge(s));
++      const at = (known && chargesNext(known)) ?? (x.chargeOn ? Date.parse(`${x.chargeOn}T00:00:00Z`) : null);
+       if (at === null || !remindNow(at, now)) continue;
+       const to = await d.emailOf(userId);
+       if (!to) continue;
+@@ -361,7 +362,7 @@ export async function plusBesidePro(
+ /** How long RevenueCat's own list may be behind the events it sends. */
+ const LIST_LAG_MS = 3_600_000;
+ 
+-/** The store of the Plus that runs to this day and whether it renews, by the last word that was kept of it (plus_events), or null. */
++/** The store of the plan that runs to this day and whether it renews, by the last word that was kept of it (plus_events), or null. */
+ async function lastWordOf(admin: SupabaseClient, userId: string, day: string | null) {
+   const { data } = await admin
+     .from("plus_events")
+@@ -375,6 +376,17 @@ async function lastWordOf(admin: SupabaseClient, userId: string, day: string | n
+   return word && { plus_source: sourceForStore(word.store ?? undefined, word.environment ?? undefined), auto_renew: effectsFor(word).autoRenew };
+ }
+ 
++/**
++ * Pro runs a day ahead or more, to a day named by a store we sell through: it
++ * was bought. No store knows the day of one that was given. In Pro's last day a
++ * word about Plus may be the step down to it, so that one counts as Plus's own.
++ */
++export async function boughtPro(admin: SupabaseClient, userId: string, row: HeldPlans, now: Date): Promise<boolean> {
++  if (!proAhead(row, now)) return false;
++  const word = await lastWordOf(admin, userId, row.pro_until);
++  return !!word && storeOfSource(word.plus_source) !== null;
++}
++
+ /**
+  * Pro is over: it ended, was taken back, or was a free trial they did not go on
+  * with. They may have paid for a Plus that runs longer (audit F-61), so
+diff --git a/lib/premium/lifetimeBilling.ts b/lib/premium/lifetimeBilling.ts
+index 7167280577b5933a815395a996f70ce53f684c0b..75835fef9ec735dc98c7bd7c07c6d9ae7d464607 100644
+--- a/lib/premium/lifetimeBilling.ts
++++ b/lib/premium/lifetimeBilling.ts
+@@ -146,11 +146,18 @@ export function plusLeft(subs: readonly RcSubscription[] | null, now: Date): Plu
+   };
+ }
+ 
+-/** A subscription that will charge again: set to renew, and not over. */
++/**
++ * A subscription that will charge again: set to renew, or charged for its next
++ * period already, and not over. One set to become another product is left out:
++ * that may be the Pro they chose (audit F-65).
++ */
+ export function willCharge(s: Pick<RcSubscription, "auto_renewal_status" | "status">): boolean {
+-  return s.auto_renewal_status === "will_renew" && s.status !== "expired";
++  return (s.auto_renewal_status === "will_renew" || s.auto_renewal_status === "has_already_renewed") && s.status !== "expired";
+ }
+ 
++/** When it charges next: the end of what is paid for. */
++export const chargesNext = (s: RcSubscription) => (chargedAhead(s) ? s.ends_at : s.current_period_ends_at);
++
+ export type OtherBilling = {
+   /** Website Plus subscriptions to turn off now (RevenueCat API v2). */
+   cancel: string[];
+@@ -210,7 +217,7 @@ export function planOtherBilling(
+       continue;
+     }
+     if (where === "web") plan.cancel.push(s.id);
+-    else plan.remind.push({ id: s.id, store: where, chargeOn: day(s.current_period_ends_at) });
++    else plan.remind.push({ id: s.id, store: where, chargeOn: day(chargesNext(s)) });
+   }
+   return plan;
+ }

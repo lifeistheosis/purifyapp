@@ -1,12 +1,16 @@
 # A gift that is opened never writes over what a store has just written
 
-**State: built, December 27, 2026, and saved at 08:42 UTC while its trials still run. It goes to the gift's checker, who found it, once they are through.** Finding F-66. One patch for the website's server alone. No SQL, no new word for a reader, and the route answers as before. Nothing of production was read or called: every member is made up.
+**State: not to be laid on yet, December 27, 2026, 09:15 UTC. The checker's own trial found a hole in it, below, under "Open". It goes to the gift's checker, who found the fault, once that is mended and every trial is through.** Finding F-66. One patch for the website's server alone. No SQL, no new word for a reader, and the route answers as before. Nothing of production was read or called: every member is made up.
 
 - **What a member would have seen:** they have just paid for Pro, and open a gift of Plus in the same moment. The gift opens, and the Pro they paid for is gone until it renews, on a yearly plan most of a year.
 - **What they see now:** both. The gift's days begin where what they paid for ends.
 - **Before the push it wants Edgar's typed yes,** as F-60 and F-61 do. There is nothing in it for him to look at.
 
 **To lay it on:** `git apply --3way docs/plans/v2.1/desktop/pro-beside-plus/gift-door.patch`. **It needs three patches under it, in this order:** `../gift/gift.patch` (it changes the same route), `after-check.patch` (F-60, which brings the way to write) and `longer-plus.patch` (F-61, which lets that way look at the row first). So it goes up with the gift or after it, never before.
+
+## Open
+
+**Two taps on one gift, on two devices, where each one's first try to mark the gift fails: its days can count twice** (192 in place of 102, once in the 168 double taps of `../gift/check/crossing.mjs`). One tap's second try marks it. The other's second try then finds it marked, takes that for its own lost answer, and writes the days too. The code before wrote one fixed date from both, so twice added nothing; this patch works the days out on the row as it stands. The mend: a tap knows its own mark, so only the tap that marked the gift writes its days.
 
 ## The fault
 
