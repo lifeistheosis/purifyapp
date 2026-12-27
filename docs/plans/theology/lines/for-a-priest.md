@@ -109,3 +109,25 @@ We recommend: **yes.**
 **24. The years 1925 to 1943.** St. Peter (Polyansky), hieromartyr, was the locum tenens of the see, and was never Patriarch. Do we name him in the one line that explains these years, with his day, September 27, and not as a row of his own?
 We recommend: **yes.**
 ☐ Yes ☐ No: ____
+
+## Georgia
+
+**25. The years 1811 to 1917.** In 1811 the office of Catholicos-Patriarch was abolished, and exarchs under the Holy Synod of Russia governed the Church of Georgia until 1917. The Church's own list names none of them. Do we do the same, and say in one line that exarchs governed then?
+We recommend: **yes.**
+☐ Yes ☐ No: ____
+
+**26. The catholicoi of western Georgia.** The same page lists 23 more under a heading of their own, from about 1100 to 1814. The last of them, Dositheus, is a saint (March 6). Do we leave them out of this line, and say so in one line?
+We recommend: **yes.** The Church prints them apart.
+☐ Yes ☐ No: ____
+
+**27. The St. John of March 3.** The Church's calendar has a St. John the Catholicos on March 3, with the year 1049. That is the last year of John V. The life printed under it is that of John IV (about 980 to 1001), and it says that the two are often taken for one another. Do we show John IV as the saint, and leave John V without "St."?
+We recommend: **yes.**
+☐ Yes ☐ No: ____
+
+**28. Mobidan, in the late 430s.** The Church's list has him among its first bishops. Its old chronicle, the Life of Kartli, calls him a faithless man who kept the faith only outwardly, and says that Bishop Michael burned his books. May his name stay in the line, without "St."?
+We recommend: **yes.** The Church's own list keeps him.
+☐ Yes ☐ No: ____
+
+**29. Where the line begins.** The Church's list begins with St. John I, the bishop of St. Nino's time. On another page the Church says that its throne takes its beginning from the Apostles Andrew the First-called and Simon the Canaanite. Do we begin with St. John, and say the other in one line?
+We recommend: **yes.**
+☐ Yes ☐ No: ____

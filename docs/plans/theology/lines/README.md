@@ -28,7 +28,7 @@ As Constantinople's file, newest first, with these differences: one row for each
 | `source`, `second` | The list the line follows, and the list or lists it was checked against: publisher, title, address, the day it was read |
 | `then`, `also` | Only where they are needed: the list followed for the rows the first does not have, and which rows; a list read for the names alone |
 | `marks` | Whose marks the saints carry: a short key, and its source |
-| `rows[].saint`, `name`, `served`, `feast` | As in Constantinople's file. `name` is the Church's own English form where it has one, without "St." `served`: "559-570, 593-598"; "2004-" for today; "c. 62" where the source says about; "748-?" where it knows one end; "before 1313-1334" where it says only that; "" where it gives no years. `feast` ("June 29") only where a source gives it: his own day in the calendar of his first mark, the day he died where it keeps that one. The day of a synaxis only where he has no day of his own |
+| `rows[].saint`, `name`, `served`, `feast` | As in Constantinople's file. `name` is the Church's own English form where it has one, without "St." `served`: "559-570, 593-598"; "2004-" for today; "c. 62" where the source says about; "420s", "late 420s", "320s-360s" where it gives only decades; "748-?" where it knows one end; "before 1313-1334" where it says only that; "" where it gives no years. `feast` ("June 29") only where a source gives it: his own day in the calendar of his first mark, the day he died where it keeps that one. The day of a synaxis only where he has no day of his own |
 | `rows[].within` | Only where the list gives one stretch of years for several men together: that stretch. `served` is then empty |
 | `rows[].mark` | For a saint: the keys of those who mark him, the first being the one his day comes from |
 | `rows[].elsewhere` | A saint's other days: the translation of his relics, a synaxis, or his day in another calendar where it is not the same |
@@ -56,6 +56,7 @@ As Constantinople's file, newest first, with these differences: one row for each
 | The Greek Orthodox Patriarchate of Antioch and All the East | St. Peter | 165 | 16 | 5 | 5 |
 | The Greek Orthodox Patriarchate of Alexandria and All Africa | St. Mark | 124 | 19 | 7 | 7 |
 | Constantinople | St. Andrew | 268 | 62 | 62 | 24 |
+| The Georgian Orthodox Church | Its first bishop, in the time of St. Nino | 150 | 16 | 0 | 0 |
 | The Russian Orthodox Church | Constantinople, 988 | 65 | 23 | 2 | 2 |
 <!-- the twelve: end -->
 
@@ -636,6 +637,131 @@ Done, and not gathered again: `data/history/succession/constantinople.json`, `li
 ## Georgia
 
 <!-- georgia: written by check.mjs -->
+**150 bishops, 16 saints.** From John I, 320s-360s, to Shio III, 2026-.
+
+- **The line follows:** [The Patriarchate of Georgia, "კათალიკოსები და პატრიარქები"](https://patriarchate.ge/pages/page/6), read 2026-12-27. "Catholicoi and Patriarchs", the Church's own list, in Georgian only, under five headings: 62 bishops and catholicoi of Kartli, 42 catholicoi and catholicos-patriarchs of united Georgia, 36 after the united kingdom fell apart, 10 since the autocephaly was restored in 1917, and, apart from these 150, 23 of Abkhazia (western Georgia), who are not in this line. It prints Sarmean, Talale and Michael II twice
+- **Checked against:** [Orthodox Encyclopedia (Moscow), "Грузинская Православная Церковь. Часть II: Предстоятели ГПЦ"](https://www.pravenc.ru/text/639853.html), read 2026-12-27. This is the one in "second": 149 men, to Ilia II. It has the same men in the same order. It has none of the first list's misprints, but its articles cite a Georgian book of 2000 on the Catholicos-Patriarchs, so it may stand on the same work and is not wholly apart
+- **Checked against:** [Priest Polievktos Karbelashvili (Tiflis, 1900), "იერარქია საქართველოს ეკკლესიისა: კათალიკოსნი და მღვდელთ-მთავარნი"](https://openlibrary.ge/handle/123456789/6495?mode=full) ([2](https://openlibrary.ge/bitstream/123456789/6495/4/Katalikosni%20da%20mgvdelT-Mtavarni-1900.pdf), [3](https://openlibrary.ge/bitstream/123456789/6495/9/katalikosni%20da%20mgvdelmtavarni.pdf)), read 2026-12-27. "The Hierarchy of the Church of Georgia: catholicoi and hierarchs", an older history of the line. It has most of the same men, with years of its own. It says of itself (page 16) that "it is impossible to set out the whole chronology with certainty"
+- **Also read:** [The Patriarchate of Georgia, "სრულიად საქართველოს კათოლიკოს-პატრიარქის ბიოგრაფია"](https://patriarchate.ge/news/category/44) ([2](https://patriarchate.ge/news/category/43), [3](https://patriarchate.ge/news/1501), [4](https://patriarchate.ge/news/1504), [5](https://patriarchate.ge/news/1503), [6](https://patriarchate.ge/news/1505), [7](https://patriarchate.ge/news/1502), [8](https://patriarchate.ge/news/1506), [9](https://patriarchate.ge/news/1507), [10](https://patriarchate.ge/news/1508)), read 2026-12-27. Its pages on Shio III (elected on 11 May 2026, enthroned on 12 May), on Ilia II, and on the eight before him since 1917. Its page on Christopher III (link 6) tells of the years 1811-1917
+- **Also read:** [Iveron Icon Parish, Toronto (the Church of Georgia), "Our Patriarch"](https://georgianchurch.ca/about-us/our-patriarch/) ([2](https://georgianchurch.ca/lives-of-georgian-saints/)), read 2026-12-27. For the Church's name and the names in English. It calls Shio III the 142nd Catholicos-Patriarch, a number that no part of the printed list comes to, so no number is given here. Its lives of the saints have eleven of the sixteen, on the same days
+- **Also read:** [Orthodox Encyclopedia (Moscow), "Мцхетский (Восточногрузинский) Католикосат"](https://www.pravenc.ru/text/2564526.html), read 2026-12-27. Its later list, Peter I to Anton II, 127 men. It gives eleven of them other years than its first, and has one man more, a Shio of 1481-1482
+- **Also read:** [TITUS, University of Frankfurt, "The Shatberd Codex: მოქცევაჲ ქართლისაჲ (The Conversion of Kartli)"](https://titus.uni-frankfurt.de/texte/etcs/cauc/ageo/satberd/satbe306.htm), read 2026-12-27. The oldest list, in a book copied in 973-976. For the names and the order of the first sixty-two: it has fifty-four of them, and no years
+- **Also read:** [Georgian National Academy of Sciences (Tbilisi, 2014), "Kartlis Tskhovreba: A History of Georgia"](https://archive.org/stream/kartlis-tskhovreba-english-2014/Kartlis_Tskhovreba_English_2014_djvu.txt), read 2026-12-27. The Life of Kartli in English. For Mobidan
+- **Also read:** [Orthodox Church in America, "Lives of the Saints"](https://www.oca.org/saints/lives/2026/03/12/205331-hieromartyr-kirion-ii-catholicos-patriarch-of-all-georgia) ([2](https://www.oca.org/saints/lives/2026/03/03)), read 2026-12-27. It has twelve of the sixteen, on the same days. It has Kirion II on March 12 as well as on June 27, and gives March 3 to John IV
+- **Whose mark, "georgia"** (16): [The Patriarchate of Georgia, "Church calendar, 2026"](https://patriarchate.ge/calendar/2026/1) ([2](https://patriarchate.ge/calendar/day/2026-06-05), [3](https://patriarchate.ge/calendar/day/2026-12-13), [4](https://patriarchate.ge/calendar/day/2026-05-16), [5](https://patriarchate.ge/calendar/day/2026-09-03), [6](https://patriarchate.ge/calendar/day/2026-10-18), [7](https://patriarchate.ge/calendar/day/2026-10-08), [8](https://patriarchate.ge/calendar/day/2026-03-16), [9](https://patriarchate.ge/calendar/day/2026-02-06), [10](https://patriarchate.ge/calendar/day/2026-10-14), [11](https://patriarchate.ge/calendar/day/2026-03-03), [12](https://patriarchate.ge/calendar/day/2026-10-17), [13](https://patriarchate.ge/calendar/day/2026-10-30), [14](https://patriarchate.ge/calendar/day/2026-01-03), [15](https://patriarchate.ge/calendar/day/2026-07-10), [16](https://patriarchate.ge/calendar/day/2026-03-29), [17](https://patriarchate.ge/calendar/day/2026-10-20), [18](https://patriarchate.ge/calendar/day/2026-02-03)), read 2026-12-27. The Church's own calendar, read whole, all 365 days: sixteen men of this line, and no more. It is kept by the old calendar, and the days here are the church's own; its pages open by the civil day. The links from 2 to 18 are the days of the sixteen, in the order of the line
+- **Whose mark, "encyclopedia"** (13): [Orthodox Encyclopedia (Moscow), "Its articles on the men themselves"](https://www.pravenc.ru/text/2663588.html) ([2](https://www.pravenc.ru/text/2561770.html), [3](https://www.pravenc.ru/text/2663736.html), [4](https://www.pravenc.ru/text/389117.html), [5](https://www.pravenc.ru/text/76258.html), [6](https://www.pravenc.ru/text/469654.html), [7](https://www.pravenc.ru/text/2562936.html), [8](https://www.pravenc.ru/text/2566068.html), [9](https://www.pravenc.ru/text/187045.html), [10](https://www.pravenc.ru/text/578463.html), [11](https://www.pravenc.ru/text/1840501.html), [12](https://www.pravenc.ru/text/114372.html)), read 2026-12-27. Each gives the same day as the Church's calendar, and most say that it is the Georgian one. The first is on Samuel I, and gives the day to Peter I with him. It gives no day to John I, Anton II or Callistratus
+- **Of the years 320-980:** The oldest list, in "The Conversion of Kartli", stands in a book copied in 973-976. It has fifty-four of these sixty-two men, in nearly the same order, and no years. It does not name Moses, Jeremiah, Gregory I, Basil I, Mobidan, Gabriel I, Kirion I and Michael II.
+- **Of the years 320-1178:** Most of these years are approximate. Of the seventy-six men from John I to Nicholas I, the Church's list dates forty-two by a decade or a part of a century alone, thirty-two with "about", and one not at all. Polievktos Karbelashvili, a priest who wrote their history in 1900, gives most of them other years, and says that the whole chronology cannot be set out with certainty.
+
+**The saints:** John I (May 23) [georgia]; Peter I (November 30) [georgia, encyclopedia]; Samuel I (November 30) [georgia, encyclopedia]; Mamai (May 3) [georgia, encyclopedia]; Sarmean (August 21) [georgia, encyclopedia]; Hilarion (October 5) [georgia, encyclopedia]; Arsenius I the Great (September 25) [georgia, encyclopedia]; John IV (March 3) [georgia, encyclopedia]; Melchizedek I (January 24; October 1 also in the same calendar) [georgia, encyclopedia]; Nicholas VIII (February 18) [georgia, encyclopedia]; Evdemoz I (October 4) [georgia, encyclopedia]; Joseph (October 17) [georgia, encyclopedia]; Anton II (December 21) [georgia]; Kirion II (Sadzaglishvili) (June 27; March 12 also in the calendar of the Orthodox Church in America) [georgia, encyclopedia]; Ambrosi (March 16; October 7 also in the same calendar) [georgia, encyclopedia]; Callistratus (January 21) [georgia].
+
+**Marks not taken**
+
+| Who | Whose mark | Why he is not a saint in the line |
+|---|---|---|
+| John V | The year 1049 in the heading of March 3 in the Church's calendar, and the Orthodox Encyclopedia in passing (https://www.pravenc.ru/text/638558.html) | The life printed under March 3 (https://patriarchate.ge/calendar/day/2026-03-16?text=3818) is John IV's, "approximately 980-1001". It says that John V's life was holy too, and that the two are often taken for one another. The encyclopedia's own articles give the day to John IV (https://www.pravenc.ru/text/469654.html) and none to John V (https://www.pravenc.ru/text/469656.html). For a priest. |
+| Nicholas I | The Orthodox Encyclopedia in passing, in its article on the see (https://www.pravenc.ru/text/2564526.html) | Its own article on him (https://www.pravenc.ru/text/2566054.html) does not call him a saint, and the Church's calendar does not have him. |
+| Leonid | The Orthodox Encyclopedia in passing, in its article on Kirion (https://www.pravenc.ru/text/1840501.html), as a hieromartyr | Its own article on him (https://www.pravenc.ru/text/2463431.html) does not call him a saint, and says that he died of cholera in 1921. The Church's calendar does not have him. |
+
+**Years with nobody**
+
+| Years | Why |
+|---|---|
+| 469-505 | Peter I and Samuel I stand here, in this order. The list has Peter from about the 460s, with no last year, and Samuel at the beginning of the 6th century. The Church's life of Peter has him until then too. |
+| 614-629 | The list ends Kirion I in 614 or 616 and begins John II at the end of the 620s. The oldest list has Bartholomew here, a second time. |
+| 1159-1178 | Nicholas I stands here, from the second half of the 1150s. The list does not give his last year. The encyclopedia's article on him says that he gave up the throne to Michael IV in 1177 or 1178, and went to Mount Athos and Jerusalem. |
+| 1675-1678 | The list ends Domenti III in 1675 and begins Nicholas IX in 1678. Karbelashvili writes that Domenti died in September 1675, and that the archimandrite Nicholas Maghaladze governed for a short time, until Nicholas IX was elected. |
+| 1811-1917 | In 1811 Anton II was exiled to Russia. By order of Emperor Alexander I the Church of Georgia's autocephaly and the office of Catholicos-Patriarch were abolished, and exarchs under the Holy Synod of Russia governed until 1917. So the Church's own page tells it. Its list names none of them, and goes on with Kirion II, "since the autocephaly was restored". |
+
+**Two at once**
+
+| Who | Why |
+|---|---|
+| Simeon IV, Saba II | The list has Simeon in the second quarter of the 12th century, and after him Saba, about the 1140s and the 1150s. |
+| Evagrius, Ephraim I | The list prints both. Of Evagrius's second time the encyclopedia's article (https://www.pravenc.ru/text/180859.html) tells one thing: in 1500 or 1503 a bishop gave him a letter of loyalty. Its article on Ephraim (https://www.pravenc.ru/text/182139.html) names papers of 1500 to 1502. |
+| Melchizedek II, Germanus, Nicholas VI | The list prints these years, and they cross. The encyclopedia's article on Melchizedek (https://www.pravenc.ru/text/2562938.html) says that his years are worked out from the years of the others, and that a letter of 1545 names him as catholicos. Its article on Nicholas (https://www.pravenc.ru/text/2566064.html) begins him in 1546 or 1547. |
+| Domenti IV, Bessarion, Cyril II | The list prints these years, and they cross. The Turks took Tbilisi in 1723, and in 1724 King Vakhtang VI left for Russia. Domenti had to hide, and the new ruler, Iese, set Bessarion in his place. Domenti went to Constantinople, where he was arrested in December 1727 and sent into exile. Cyril is named as catholicos in one deed, of 2 February 1738. In that year Domenti was freed and came back. So the encyclopedia's articles on the three (https://www.pravenc.ru/text/178808.html, https://www.pravenc.ru/text/158766.html, https://www.pravenc.ru/text/1840401.html). |
+
+**Out of the order of their years**
+
+| Who | Why |
+|---|---|
+| Jeremiah | The list has him at the end of the 420s, and after him Gregory I in the 420s and 430s. |
+| Talale | The list has him at the end of the 770s, and after him Michael II from about 774. |
+| Dorotheus I | The list has him in the 1360s, and after him Shio I from 1356. The encyclopedia's article on him (https://www.pravenc.ru/text/180291.html) says that two historians of the 18th century put him after Basil V. |
+
+**Named in a list, and not in the line**
+
+| Who | Years | In | Why he is not in the line |
+|---|---|---|---|
+| The 23 catholicoi of Abkhazia (western Georgia) | from the end of the 11th or the beginning of the 12th century to 1814 | the Church's own list | The Church prints them under a heading of their own, beside this line: Simeon (the end of the 11th or the beginning of the 12th century), Nicholas (the end of the 13th), Daniel (the second half of the 14th), Arsenius (1390), Joachim (about the 1470s), Stephen (1490-1516), Malachi I (1519 to the 1540s), Evdemon I (1557-1578), Euthymius I (1578-1616), Malachi II (1616-1639), Gregory I (1639), Maximus I (1639-1657), Zachariah (1657-1660), Simeon (1660-1666), Evdemon II (1666-1669), Euthymius II (1669-1673), David (1673-1696), Gregory II (1696-1742), Bessarion (1742-1769), Germanus (the middle of the 18th century), Joseph (1769-1776), Maximus II (1776-1795), Dositheus (1795-1814). The last, Dositheus, is a hieromartyr of its calendar (March 6). For a priest. |
+| Shio, of 1481 to 1482 | 1481-1482 | the Orthodox Encyclopedia's later list | Only that list has him, as the third Shio, inside the years of Nicholas V. The encyclopedia's own article on Nicholas V (https://www.pravenc.ru/text/2566062.html) does not name him. The Church's Shio III is the Patriarch of today. |
+| John, of 416 to 418 | 416-418 | Karbelashvili, 1900, page 20 | Only this book has him, between Jonah and Gregory I. |
+| Michael, of 689 to 702 | 689-702 | Karbelashvili, 1900, page 42 | Only this book has him, after Peter II. |
+| Michael, David and Arsenius, of 856 to 865 | 856-858, 859-861, 862-865 | Karbelashvili, 1900, page 55 | This book has the three here, and three of the same names again in 918-972. The line has them once, as Michael III, David I and Arsenius II (about 930 to 980). |
+| John, of 865 to 867 | 865-867 | Karbelashvili, 1900, page 55 | Only this book has him. It tells of him what the Church's life of John IV tells of that John: a child given to his parents by the prayers of St. Shio of Mgvime. |
+| Simeon, of 867 to 878 | 867-878 | Karbelashvili, 1900, page 56 | Only this book has him. |
+| Basil, of 879 to 901 | 879-901 | Karbelashvili, 1900, page 56 | Only this book has him. |
+| Malachi, of 901 to 917 | 901-917 | Karbelashvili, 1900, page 57 | Only this book has him. |
+| Basil, of 973 to 983 | 973-983 | Karbelashvili, 1900, page 60 | Only this book has him, before John IV. |
+| Hilarion, of 996 to 1002 | 996-1002 | Karbelashvili, 1900, page 60 | Only this book has him, after John IV. |
+| Ilia, of 1145 to 1149 | 1145-1149 | Karbelashvili, 1900, page 67 | Only this book has him, before Nicholas I. |
+| Michael, of 1310 to 1318 | 1310-1318 | Karbelashvili, 1900, page 79 | Only this book has him, between the two times it gives Euthymius III. |
+| Basil, of 1495 to 1497 | 1495-1497 | Karbelashvili, 1900, page 99 | Only this book has him. It says that he was catholicos for two years alone, and would not give the throne up when others were set on it. |
+| Theodore or Theodosius, of 1614 to 1616 | 1614-1616 | Karbelashvili, 1900, page 119 | Only this book has him. It says that he was made catholicos when Shah Abbas had driven John IX out. |
+| Nicholas Maghaladze | 1677 | Karbelashvili, 1900, page 126 | An archimandrite who governed for a short time after the death of Domenti III, until Nicholas IX was elected. |
+
+**Where the line does not keep the first list's own words**
+
+| In the line | The list prints | Why |
+|---|---|---|
+| Kirion II (Sadzaglishvili), 1917-1918 | † კირიონ II (საძაგლიშვილი) – 1917 წლის 17 სექტემბრიდან – 27 მაისამდე. | The list prints him "from 17 September 1917 to 27 May", with no second year. The Church's own page on him is headed 1917-1918, and its page on Leonid says that he died on 27 June 1918. The list has two men as Kirion II. The second list's article on Kirion I says why: for a long time he was not in the Church's lists, so the Kirion of 678 was counted the first, and this one the second. The surname, which the list prints too, tells them apart here. |
+| David IV, 1443-1459 | † დავით IV (ჭავჭავაძე) – 1443/47-1459 წწ. | The list gives two years for his beginning, 1443/47. The first stands here. |
+| Shio II, c. 1439-1443 | † შიო II – დაახ. 1439-1443/47 წწ. | The list gives two years for his end, 1443/47. The first stands here. |
+| David III, c. 1435-1438 | † დავით III – დაახ. 1435/36-1438/39 წწ. | The list gives two years for his beginning, 1435/36, and for his end, 1438/39. The first of each stands here. |
+| David II, 1425-1428 | † დავით II (მეფე ალექსანდრე I-ის ძე) – 1425/26-1428 წწ. | The list gives two years for his beginning, 1425/26. The first stands here. |
+| Arsenius IV, 1241-1249 | † არსენ IV (ბულმაისიმისძე) – 1241/42-1249/50 წწ. | The list gives two years for his beginning, 1241/42, and for his end, 1249/50. The first of each stands here. |
+| John VII, c. 1205-1210 | † იოანე VII – დაახ. 1205/1206-1210 წწ. (თამარ მეფის თანამედროვე) | The list gives two years for his beginning, 1205/1206. The first stands here. |
+| Basil IV, c. 1204 | † ბასილ IV – დაახ. 1204/1205 წ. | The list gives two years for him, 1204/1205. The first stands here. |
+| Theodore II, c. 1188-1204 | † თეოდორე II – დაახ. 1188-1204/1205 წწ. (თამარ მეფის თანამედროვე) | The list gives two years for his end, 1204/1205. The first stands here. |
+| Nicholas I, late 1150s-? | † ნიკოლოზ I (გულაბერისძე) – დაახ. XII ს-ის 50-იანი წლების მეორე ნახევრიდან | The second list's own article on him has him until 1177 or 1178. |
+| Simeon IV, c. 1125-1150 | † სჳმონ IV (გულაბერისძე) – XII ს-ის მეორე მეოთხედი | The list says: the second quarter of the 12th century. |
+| John VI, c. 1100-1125 | † იოანე VI – XII ს-ის პირველი მეოთხედი (მეფე დავით აღმაშენებლის თანამედროვე) | The list says: the first quarter of the 12th century. |
+| Euthymius I, 1049-1055 | † ექვთიმე I – 1049-1955 წწ. | The list prints 1049-1955, a slip for 1055: George III follows him in the 1050s, and the second list has 1055. |
+| Michael II, c. 774-780 | † მიქელ II – დაახ. 774-780 წწ. | The list prints him twice. The second list's article on him says that no known source tells of him, and that he stands in the Church's calendars since 1947. |
+| Talale, late 770s | † თალალე – VIII ს-ის 70-იანი წლების ბოლო | The list prints him twice. |
+| Sarmean, 770s | † სარმეანე – VIII ს-ის 70-იანი წლები | The list prints him twice. |
+| Kirion I, c. 599-614 | † კირიონ (კირონ) I – დაახ. 599-614/16 წწ. | The list gives two years for his end, 614/16. The first stands here. |
+| Samuel I, c. 500 | † სამოელ I – VI ს-ის დასაწყისი | The list says: the beginning of the 6th century. The second list has him from the 470s to the 490s. The Church's life of him agrees with its list. |
+| Peter I, 460s-? | † პეტრე I – ქართლის პირველი კათოლიკოსი. დაახ. V ს-ის 60-იანი წლებიდან | The Church's life of him has him until the beginning of the 6th century. The second list's article on him says that historians put his coming in 466-468 or in 472-484. |
+| Glonokor, 440s | † გლონოქორ – დაახ. V ს-ის 40-იანი წლები (მეფე მირდატის დრო) | The list gives both the 440s, and has Joel first. Its own notes put Glonokor in King Mirdat's time and Joel at the beginning of King Vakhtang's, and the oldest list has Glonokor first, under Mirdat, and Joel after him, under Vakhtang. |
+| Mobidan, late 430s | † მობიდანი – დაახ. V ს-ის 30-იანი წლების ბოლო | The Life of Kartli says that he "outwardly observed Orthodoxy" and was "a faithless man", whose books Bishop Michael burned after his death. The list has him among the bishops. For a priest. |
+| Moses, 420s | † მოსე – დაახ. V ს-ის 20-იანი წლებიდაახ. V ს-ის 20-იანი წლები | The list prints his years twice over, run together. The second list's article on him says that no old source names him, and that he stands in the Church's calendars since 1947. |
+| Ilia I, 390s-c. 400 | † ელია – დაახ. IV ს-ის 90-იანი წლებიდან V ს-ის დასაწყისამდე | The list prints his name, "Elia", with no number. The Church's page on Ilia II calls him Ilia I, and gives 390 to 400. |
+| John I, 320s-360s | † იოანე I – ქართლის პირველი ეპისკოპოსი. დაახ. IV ს-ის 20-60-იანი წლები | The Church's calendar heads his day "about 340-360", and the life under it has him from 324 or 325 through the 340s. |
+
+**Where the second list differs**
+
+| The line | The second list |
+|---|---|
+| Ilia II, 1977-2026 | Elijah II (Gudushauri-Shiolashvili), from 1977 |
+| Kirion II (Sadzaglishvili), 1917-1918 | Kirion III (Sadzaglishvili), hieromartyr, 1917-1918 |
+| Domenti III, 1660-1675 | Domenti III (Mukhranbatoni), 1660-1676 |
+| Nicholas VI, c. 1542-1547 | Nicholas VI, 1540s |
+| Evagrius, c. 1488-1492, 1500-1503 | Evagrius, 1488-1492, 1500/03 |
+| Elioz, late 1390s-1419 | Elioz (Gobirakhisdze), 1390s |
+| Euthymius III, 1310s-late 1330s | Euthymius III, 1310s |
+| Basil IV, c. 1204 | Basil IV, the beginning of the 13th century |
+| Simeon IV, c. 1125-1150 | Simeon IV (Gulaberisdze), the beginning of the 12th century |
+| John VI, c. 1100-1125 | John VI, the beginning of the 12th century |
+| Eustathius, no years | Eustathius, 1050s |
+| Samuel V, late 630s-early 640s | Samuel V, 630s |
+| Chimaga I, late 510s-520s | Chirmag I, 510s |
+| Samuel I, c. 500 | Samuel I, 470s-490s |
+| Michael I, 450s-late 460s | Michael I, 450s |
+| Ilia I, 390s-c. 400 | Elijah I, 390s |
+
+**Not in the second list:** Shio III, 2026-.
 <!-- georgia: end -->
 
 ## Bulgaria

@@ -14,8 +14,9 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "../../../..");
 const NOW = 2026;
-/** How far an "about" may be from the year beside it before the years between count as empty. */
+/** How far an "about" may be from the year beside it before the years between count as empty, and how far two men of one decade may cross. */
 const ABOUT = 3;
+const DECADE = 9;
 const MONTHS = { January: 31, February: 29, March: 31, April: 30, May: 31, June: 30, July: 31, August: 31, September: 30, October: 31, November: 30, December: 31 };
 /** By age, never by rank. Only files of these names are read. */
 const ORDER = ["jerusalem", "antioch", "alexandria", "rome", "constantinople", "cyprus", "greece", "georgia", "bulgaria", "russia", "serbia", "romania"];
@@ -23,19 +24,21 @@ const ORDER = ["jerusalem", "antioch", "alexandria", "rome", "constantinople", "
 /**
  * Every term in a string of years: { from, to, fromAbout, toAbout }. An end the source does not know ("748-?") is
  * null, and so is the end of a man who serves today ("2004-"), who is `today`. Null for what is not years.
+ * A decade counts from its first year to its last: "420s", "late 420s", "320s-360s".
  */
 export function terms(text) {
   const out = [];
   for (const part of String(text).split(/[,;]\s*/)) {
     const t = part.replace(/[–—]/g, "-").replace(/\([^)]*\)/g, "").trim();
     if (!t || t === "?") continue;
-    const end = "(\\?|(?:(?:c\\.|before|after) ?)?\\d{1,4}\\??)";
-    const year = (s) => (!s || s === "?" ? null : Number(s.replace(/\D/g, "")));
-    const about = (s) => !!s && /c\.|\?|before|after/.test(s);
+    const end = "(\\?|(?:(?:c\\.|before|after) ?)?\\d{1,4}\\??|(?:(?:early|late) )?\\d{1,3}0s)";
+    const decade = (s, last) => (/^early/.test(s) ? [0, 4] : /^late/.test(s) ? [5, 9] : [0, 9])[last ? 1 : 0];
+    const year = (s, last) => (!s || s === "?" ? null : Number(s.replace(/\D/g, "")) + (/0s$/.test(s) ? decade(s, last) : 0));
+    const about = (s) => !!s && /c\.|\?|before|after|0s$/.test(s);
     let m;
-    if ((m = new RegExp(`^${end}\\s*-\\s*${end}$`).exec(t))) out.push({ from: year(m[1]), to: year(m[2]), fromAbout: about(m[1]), toAbout: about(m[2]) });
+    if ((m = new RegExp(`^${end}\\s*-\\s*${end}$`).exec(t))) out.push({ from: year(m[1]), to: year(m[2], true), fromAbout: about(m[1]), toAbout: about(m[2]) });
     else if ((m = new RegExp(`^${end}\\s*-$`).exec(t))) out.push({ from: year(m[1]), to: null, fromAbout: about(m[1]), toAbout: false, today: true });
-    else if ((m = new RegExp(`^${end}$`).exec(t))) out.push({ from: year(m[1]), to: year(m[1]), fromAbout: about(m[1]), toAbout: about(m[1]) });
+    else if ((m = new RegExp(`^${end}$`).exec(t))) out.push({ from: year(m[1]), to: year(m[1], true), fromAbout: about(m[1]), toAbout: about(m[1]) });
     else if ((m = /^(?:after|from) (\d{1,4})$/.exec(t))) out.push({ from: +m[1], to: null, fromAbout: true, toAbout: true });
     else if ((m = /^(?:before|until|to) (\d{1,4})$/.exec(t))) out.push({ from: null, to: +m[1], fromAbout: true, toAbout: true });
     else if ((m = /^(\d{1,2})(?:st|nd|rd|th) century$/.exec(t))) out.push({ from: (+m[1] - 1) * 100 + 1, to: +m[1] * 100, fromAbout: true, toAbout: true });
@@ -61,6 +64,16 @@ function yearsIn(s) {
     const [a, b] = y.split("/");
     return b ? [Number(a), Number(a.slice(0, Math.max(0, a.length - b.length)) + b)] : [Number(a)];
   });
+}
+
+/** The years a list gives by the century and its tens, as "V ს-ის 20-30-იანი" and "20-30-е гг. V в." for the 420s to the 430s. */
+function decadesIn(s) {
+  const one = { I: 1, V: 5, X: 10 };
+  const roman = (r) => [...r].reduce((n, c, i) => n + (one[c] < (one[r[i + 1]] ?? 0) ? -one[c] : one[c]), 0);
+  const centuries = [...s.matchAll(/\b([IVX]+)(?= ?(?:ს-ის|в\.|- ))/g)].map((m) => (roman(m[1]) - 1) * 100);
+  const hundreds = centuries.length ? centuries : yearsIn(s).flat().filter((y) => y > 99).map((y) => y - (y % 100));
+  const tens = [...s.matchAll(/(?<!\d)([1-9]0)(?=-\d0|-იან|-е|-х)/g)].map((m) => Number(m[1]));
+  return hundreds.flatMap((h) => [h, ...tens.map((d) => h + d)]);
 }
 
 export function check(line) {
@@ -115,12 +128,12 @@ export function check(line) {
     else if (t.length) {
       for (const { from: a, to: b, today, fromAbout, toAbout } of t) {
         if (a !== null && b !== null && b < a) say(`${who}: ${a}-${b} runs backwards`);
-        spans.push({ name: r.name, from: a ?? b, to: b ?? (today ? NOW : a), fromAbout: fromAbout || a === null, toAbout: toAbout || (b === null && !today), i });
+        spans.push({ name: r.name, from: a ?? b, to: b ?? (today ? NOW : a), fromAbout: fromAbout || a === null, toAbout: toAbout || (b === null && !today), decade: /0s\b/.test(r.served), i });
       }
       const from = Math.min(...t.map(({ from: a, to: b }) => a ?? b));
       if (from > last && !outOfOrder.some((o) => o.name === r.name)) say(`${who} (${r.served}) stands below a man who began in ${last}`);
       last = Math.min(last, from);
-      const had = new Set(yearsIn(r.own ?? "").flat());
+      const had = new Set([...yearsIn(r.own ?? "").flat(), ...decadesIn(r.own ?? "")]);
       const missing = yearsIn(r.served.replace(/\b(\d{1,2})(st|nd|rd|th) century/g, "")).flat().filter((y) => !had.has(y));
       if (missing.length && !r.why) say(`${who}: ${missing.join(", ")} is not in the first list's words ("${r.own}"), and no reason is given`);
       if (t.some((x) => x.today) && i > 0) say(`${who} is given as serving today, and is not the first row`);
@@ -155,12 +168,15 @@ export function check(line) {
   for (let x = 0; x < covered.length; x++)
     for (let y = x + 1; y < covered.length; y++) {
       const [a, b] = [covered[x], covered[y]];
-      const slack = a.fromAbout || a.toAbout || b.fromAbout || b.toAbout ? ABOUT : 1;
+      const slack = a.decade || b.decade ? DECADE : a.fromAbout || a.toAbout || b.fromAbout || b.toAbout ? ABOUT : 1;
       if (a.name !== b.name && Math.min(a.to, b.to) - Math.max(a.from, b.from) > slack) both.set([a.name, b.name].sort().join("|"), [a, b]);
     }
   const said = (a, b) => overlaps.some((o) => o.why && o.of.includes(a) && o.of.includes(b));
   for (const [a, b] of both.values()) if (!said(a.name, b.name)) say(`${a.name} (${a.from}-${a.to}) and ${b.name} (${b.from}-${b.to}) serve at once, and no reason is given`);
-  for (const o of overlaps) for (const n of o.of) if (!seen.has(n)) say(`an overlap names ${n}, who is not in the line`);
+  for (const o of overlaps) {
+    for (const n of o.of) if (!seen.has(n)) say(`an overlap names ${n}, who is not in the line`);
+    if (![...both.values()].some((p) => p.every((x) => o.of.includes(x.name)))) say(`${o.of.join(", ")} are said to serve at once, and their years do not cross`);
+  }
   for (const l of left) {
     if (!l.name || !l.from || !l.why) say(`${l.name || "a man left out"}: his list or the reason is missing`);
     if (seen.has(l.name)) say(`${l.name} is said to be left out, and he stands in the line`);
