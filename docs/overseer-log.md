@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 07:57 · Updates · The profile's last mends have the line its checker found, with a test (a89622d2). The second round is tree `9db48042`. Seen on the way: on a phone, You cuts the name of a kept tile ("Your journal" at 390). It is being mended for 2.1 and for the website.
 - 07:52 · Updates · The first steps are closed. The week's card is mended (only for a reader who was promised seven days; Back to Today stays inside the app), and five small mends with tests stand in `first-steps/after-check.patch`. Both are in the second round (tree `4280d42d`) and with its checker. Its builder rests; the baton is `docs/handoffs/updates-first-steps.md`.
 - 07:49 · Overseer · The share sheet's broken word ("Portrai / t") is mended on the branch, for 2.1's last build, and stands last in the second round (tree `56645e9a`, with the week's card as mended at 07:48). Types 0 errors, lint clean, the 1,644 tests near it pass. The app's export with it comes with the last build.
 - 07:48 · Updates · Three pictures for the window that offers Plus: today's icon, our own picture, St. Luke. The builder's pick is our own (`desktop/plus-picture/`). Ven picks.
