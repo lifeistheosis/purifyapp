@@ -30,13 +30,27 @@ LEVELS = np.linspace(0, 1, 11)
 
 
 # ------------------------------------------------------------------ small tools
-_cache = {}
+_cache, _held = {}, [0]
+HOLD = 900 * 2 ** 20          # how much one process keeps at hand: four of them run at once
+
+
+def _size(v):
+    return v.nbytes if isinstance(v, np.ndarray) else sum(map(_size, v)) if isinstance(v, (tuple, list)) else 0
 
 
 def once(key, make):
-    if key not in _cache:
-        _cache[key] = make()
-    return _cache[key]
+    """A thing made once and kept, the one longest unused let go first when too much is held."""
+    if key in _cache:
+        v = _cache.pop(key)
+        _cache[key] = v
+        return v
+    v = make()
+    _cache[key] = v
+    _held[0] += _size(v)
+    while _held[0] > HOLD and len(_cache) > 1:
+        old = next(iter(_cache))
+        _held[0] -= _size(_cache.pop(old))
+    return v
 
 
 def step(a, b, x):
@@ -96,9 +110,6 @@ def still(name, i):
         x = np.asarray(im.crop(a) if a else im)
         x = cv2.bilateralFilter(x, 5, 14, 3).astype(np.float32) / 255
         return calm(x) if im.width < 1300 else (blur(x, 1.1) if im.width == 1920 else x)
-    if len(_cache) > 900:
-        for k in [k for k in _cache if k[0] == "still"][:200]:
-            del _cache[k]
     return once(("still", name, i), load)
 
 

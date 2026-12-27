@@ -248,6 +248,27 @@ def white_dust(seed, n, low=.0, small=.8, large=3.2):
     return once(("dust", seed, n, low, small, large), make)
 
 
+def fine(seed, s=2.0):
+    """Even fine noise, without a grid, 0 to 1 about .5."""
+    def make():
+        n = blur(np.random.default_rng(seed).normal(0, 1, (H, W)).astype(np.float32), s)
+        return np.clip(.5 + .17 * n / n.std(), 0, 1)
+    return once(("fine", seed, s), make)
+
+
+def flecks(seed, n, low=.0, long_=11):
+    """Short bright splinters and grains on a plate; low: how much thicker they lie toward the foot."""
+    def make():
+        r = np.random.default_rng(seed)
+        im = np.zeros((H * 2, W * 2), np.uint8)
+        for _ in range(n):
+            x, y = r.uniform(0, 2 * W), 2 * H * (r.random() if r.random() > low else 1 - abs(r.normal(0, .22)))
+            a, d = r.uniform(0, math.pi), r.uniform(1, long_) * r.random()
+            cv2.line(im, (int(x), int(y)), (int(x + 2 * d * math.cos(a)), int(y + 2 * d * math.sin(a))), int(r.uniform(90, 255)), int(r.choice([1, 2, 2, 3, 4])), cv2.LINE_AA)
+        return cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+    return once(("flecks", seed, n, low, long_), make)
+
+
 def beads(seed, chains, frame=0, size=9):
     """Chains of white beads, each strung along a bent line: what is left of a bright edge. chains: lists of points."""
     r = rng(seed, frame)

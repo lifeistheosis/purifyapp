@@ -14,7 +14,7 @@ def written(jobs):
     """(text, weight, px, x, y, turn, anchor) in parts of the frame, as one mask."""
     out = np.zeros((H, W), np.float32)
     for t, weight, px, x, y, deg, *rest in jobs:
-        n = 2 * W
+        n = 4 * W
         im = Image.new("L", (n, n), 0)
         ImageDraw.Draw(im).text((n // 2, n // 2), t, font=font(weight, px), fill=255, anchor=rest[0] if rest else "mm")
         a = np.asarray(im.rotate(-deg, resample=Image.BICUBIC))
@@ -33,7 +33,7 @@ def box(x0, y0, x1, y1, seed=1, rag=8.0, tilt=0.0):
 def tape(f=168):
     """Black tape and white, stamped on its side: 01 15 52, for 1 Corinthians 15:52, "the trumpet shall sound"."""
     l = .015 + .22 * scratches(81, 26, dots=8) * step(.4, .8, cloud(80, (3, 60)))
-    worn = 1 - .30 * scratches(83, 40) - .10 * step(.45, .8, cloud(84, (5, 40, 200)))
+    worn = 1 - .30 * scratches(83, 40)
     grey = box(0, .66, .29, .83, 85, 10) * (.10 + .32 * cloud(86, (3, 40, 160, 380)))
     l = np.maximum(l, grey)
     fade = 1 - .75 * step(.88, .96, XX / W) * (.5 + cloud(87, (60, 200)))
@@ -42,19 +42,21 @@ def tape(f=168):
     l = np.maximum(l, box(.282, .60, .555, .90, 89, 9) * worn)
     l = np.maximum(l, box(-.1, .825, .815, 1.1, 90, 12) * worn)
     l = np.maximum(l, box(.635, .720, .740, .755, 91, 4) * .32)
-    digits = written([(c, 500, 92, .388 + .008 * i, .145 + .068 * i, 90) for i, c in enumerate("01155")])
-    digits *= 1 - .55 * step(.60, .75, cloud(92, (30, 90, 240)))
+    digits = written([(c, 700, 104, .388 + .008 * i, .145 + .068 * i, 90) for i, c in enumerate("01155")])
+    digits *= 1 - .45 * step(.62, .72, fine(92, 4))
     l = np.maximum(l, digits * .95 * (YY < .475 * H))
-    last = written([("2", 500, 92, .43, .535, 90)])
+    last = written([("2", 700, 104, .43, .535, 90)])
     l = l * (1 - .75 * np.clip(last - cv2.erode(last, np.ones((7, 7), np.uint8)), 0, 1))
-    side = written([("trumpet", 500, 30, .925, .585, -90)])
-    return np.clip(np.maximum(l, side * .9), 0, 1)
+    side = 1 - written([("trumpet", 500, 32, .932, .578, -90)])
+    l = np.where((XX > .905 * W) & (XX < .96 * W) & (YY > .49 * H) & (YY < .665 * H), np.minimum(np.maximum(l, .42), side), l)
+    ink = np.abs(blur(step(.5, .55, l), 9) - .5) < .30                             # dirt along the edges, clean white within
+    return np.clip(l - .75 * ink * step(.56, .64, fine(98, 5)) * step(.5, .55, l), 0, 1)
 
 
 def three_bars(k=400):
     """The Cross, three bars, as a brush would put it."""
     im = np.zeros((k, k), np.uint8)
-    for a, b, t in (((200, 18), (200, 384), 50), ((92, 118), (308, 118), 46), ((140, 52), (260, 52), 34), ((132, 262), (268, 314), 38)):
+    for a, b, t in (((200, 14), (200, 388), 64), ((74, 122), (326, 122), 58), ((130, 48), (270, 48), 42), ((122, 262), (278, 322), 50)):
         cv2.line(im, a, b, 255, t)
     m = blur(im.astype(np.float32) / 255, 3.5)
     return step(.40, .58, m + .8 * (cloud(75, (20, 50, 110), (k, k)) - .5) * 4 * m * (1 - m))
@@ -76,20 +78,25 @@ def crosses(f=189):
     d = d * (1 - np.exp(-((YY / H - .43) / .006) ** 2))
     d = np.maximum(d, .16 * step(.60, .72, cloud(77, (5, 40), (H, W))) * np.exp(-((YY / H - .52) / .10) ** 2) * (XX < .42 * W))
     d = blur(d, 1.0)
-    x = np.stack([np.clip(1 - .94 * np.roll(np.roll(d, dx, 1), dy, 0), 0, 1) for dx, dy in ((9, 9), (0, 0), (-9, -9))], -1)
-    return x * INK
+    x = np.stack([np.clip(1 - .94 * np.roll(np.roll(d, dx, 1), dy, 0), 0, 1) for dx, dy in ((7, 7), (0, 0), (-7, -7))], -1)
+    grey = x.mean(-1, keepdims=True)
+    return (grey + (x - grey) * .62) * INK
 
 
 def form(f=207):
     """A form with nothing filled in but the Lord's name: IC XC. Name, born, reposed; and 1552 again, upside down."""
     paper = .985 - .10 * scratches(92, 12)
-    wrap = cloud(93, (6, 16, 40, 100, 240))
-    ridge = np.abs(cv2.Laplacian(blur(wrap, 7), cv2.CV_32F))
-    ridge = ridge / np.percentile(ridge, 99)
-    grey = .76 + .20 * np.clip(ridge * 1.6, 0, 1) - .10 * (cloud(94, (3, 7)) - .4) + .08 * (cloud(95, (200, 400)) - .5)
+    # crumpled film over the lower part: long fine folds, lit from one side
+    big = np.zeros((H, W), np.float32)
+    for k, (deg, s_) in enumerate(((-24, 1.0), (31, .7), (8, .5))):
+        n = cv2.resize(rng(93 + k).normal(0, 1, (2 * H // 5, 2 * W // 46)).astype(np.float32), (2 * W, 2 * H), interpolation=cv2.INTER_CUBIC)
+        big += s_ * cv2.warpAffine(blur(n, 5), cv2.getRotationMatrix2D((W, H), deg, 1), (2 * W, 2 * H), borderMode=cv2.BORDER_REFLECT_101)[H // 2:H // 2 + H, W // 2:W // 2 + W] * cloud(98 + k, (3, 7, 15))
+    fold = big - np.roll(np.roll(big, 3, 0), 3, 1)
+    fold = np.clip(fold / fold.std() * .055, -.24, .24)
+    grey = .80 + fold - .10 * (cloud(94, (3, 7)) - .4) + .05 * (fine(95, 1.2) - .5)
     low = (YY > .465 * H) & (XX > .13 * W)
     p = np.where(low, grey, paper)
-    p = np.where((YY > .47 * H) & (XX <= .13 * W), .72 + .10 * (cloud(96, (150, 320, 500)) - .5), p)
+    p = np.where((YY > .47 * H) & (XX <= .13 * W), .72 + .16 * (fine(96, 1.5) - .5), p)
     ink = np.zeros((H, W), np.uint8)
     q = lambda *v: tuple(int(a * W) for a in v)
     for a, b, t in (((0, .183), (1, .178), 4), ((.253, .380), (1, .375), 2), ((.253, .462), (1, .458), 3), ((.20, .672), (1, .668), 3), ((.24, .977), (.56, .977), 3), ((.60, .977), (1, .975), 3), ((.44, .08), (.44, .178), 1), ((.44, .47), (.44, .70), 2)):
@@ -99,7 +106,7 @@ def form(f=207):
     m = ink.astype(np.float32) / 255
     m = np.maximum(m, written([("Name", 500, 27, .258, .397, 0, "lm"), ("Born", 500, 27, .640, .394, 0, "lm"), ("Reposed", 500, 27, .885, .391, 0, "lm"),
                                ("1552", 700, 80, .42, .585, 180), ("COR I", 500, 28, .66, .637, 180), ("IC", 900, 292, .355, .795, 0), ("XC", 900, 292, 1.075, .795, 0)]))
-    m = m * (1 - .55 * step(.62, .74, cloud(97, (60, 160, 380))))
+    m = m * (1 - .55 * step(.64, .74, fine(97, 3)))
     return np.clip(p - m * .95, 0, 1)
 
 
@@ -161,18 +168,21 @@ def case(l, f=363):
 
 def paper(l, f=365):
     """White paper torn over the picture, a date stamped on its side: 05 02 2027, Pascha."""
-    n = cloud(367, (9, 30, 90, 220, 420)) - .5
+    n, m = cloud(367, (9, 30, 90, 220, 420)) - .5, fine(367, 1.6)
     edge = .175 + .022 * step(.30, .32, YY / H) + .02 * step(.60, .62, YY / H) + .018 * n
-    p = .985 - .20 * step(.58, .75, .5 + n) * step(.55, .10, YY / H) - .10 * step(.52, .60, cloud(368, (4, 14, 50, 160))) - .35 * scratches(369, 16)
+    dry = cv2.resize(rng(368).normal(0, 1, (H // 3, W // 40)).astype(np.float32), (W, H), interpolation=cv2.INTER_CUBIC)       # the brush went across it
+    p = .985 - .16 * step(.8, 1.9, dry) * step(.42, .62, fine(369, 34) + .30 * (.5 - YY / H)) - .05 * step(.62, .75, m) - .30 * scratches(369, 16)
     branch = edges(still_grey_reeds(), 22, 60, 120, 2)
     p = p - .26 * branch * step(.45, .60, XX / W) * step(.75, .55, YY / H)
+    for x_ in (.74, .49):                                                        # where it was folded
+        p = p - .16 * np.exp(-((XX / W - x_ - .004 * n) / .0016) ** 2) * step(.3, .6, fine(370, 20))
     t = step(-.004, .004, XX / W - edge)
     x = np.clip(l * .55, 0, .5) * (1 - t) + p * t
     x = x * (1 - .8 * np.exp(-((XX / W - edge - .004) / .004) ** 2) * step(.40, .6, .5 + n))
-    num = written([(c, 500, 66, .545 - .0045 * i, .945 - .0335 * i, -90) for i, c in enumerate("05022027")])
-    x = x * (1 - .95 * num * (1 - .4 * step(.62, .72, cloud(370, (70, 180)))))
+    num = written([(c, 700, 72, .550 - .0045 * i, .955 - .0345 * i, -90) for i, c in enumerate("05022027")])
+    x = x * (1 - .95 * num * (1 - .5 * step(.60, .70, fine(371, 2.4))))
     rows = (np.abs(YY / H - .845) < .025) & (YY.astype(int) % 11 < 3)
-    x = np.where(rows & (XX > .46 * W), x - .30 * step(.5, .6, cloud(371, (60, 240))), x)
+    x = np.where(rows & (XX > .46 * W), x - .30 * step(.5, .6, fine(372, 3)), x)
     return np.clip(x, 0, 1)
 
 
