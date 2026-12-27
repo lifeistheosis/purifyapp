@@ -14,7 +14,7 @@ The first screen stays. Under it, in this order: where the Church of the Apostle
 
 ## Laying it on
 
-- `git apply --3way docs/plans/v2.1/desktop/front-page/front-page.patch`, or as the last line of `of` in `round-1.json` or `round-2.json`. Clean on both as they stood at 05:00 UTC on December 27.
+- `git apply --3way docs/plans/v2.1/desktop/front-page/front-page.patch`, or as the last line of `of` in `round-1.json` or `round-2.json`. Clean on both as they stood at 05:15 UTC on December 27.
 - **With note 72 (`held.patch`, `held-pictures.patch`):** `lib/history/churches.ts` and `public/history/line/christ.v1.*` are note 72's, taken whole and unchanged. Both patches make these files, so whichever goes second leaves them out (`git apply --exclude`). If note 72 changes them again, its version is the right one; `lib/marketing/__tests__/frontPath.test.ts` says whether this page still stands on it.
 - The link under the Apostles takes its words from `study.history.succession.title`: "From Bartholomew back to Christ" today, and note 72's words when that goes up.
 - "Open Purify" is left as the first steps (round 2) have it.
@@ -27,8 +27,8 @@ In `lib/marketing/frontPath.ts`: `PATH_ASK` (the question, its answer, the sente
 
 | What | Result |
 |---|---|
-| Typecheck, unit tests, lint | Round 2 with the page: 0 errors, 19,127 tests pass, lint 0 errors. After it, one mend in six files: typecheck, `lib/marketing` and `lib/ui` again, all pass |
-| The website's build | Stands on round 1 and on round 2 |
+| Typecheck, unit tests, lint | Round 2 as it stood at 05:15 UTC, with the final page: 0 type errors, 19,177 tests pass. Lint: 0 errors, on round 2 before it grew at 04:43 |
+| The website's build | Stands on round 1, and on round 2 before it grew at 04:43. What it gained then was not built with this page |
 | The apps' exports | Android and iOS both build, on round 1, before that last mend (the apps do not show this page). The shop stood on two made-up pieces. In them: 17 KB of styles that only the site's own front door loads, and Christ's icon, 224 KB in two files, which no screen of the apps shows yet |
 | Contrast, touch, mirror (`mock.mjs`) | 390, 800, 1032 and 1440, English and Arabic; six palettes at 390. All pass |
 | Room for the words (`fits.mjs`) | 21 languages, 320 to 1440 wide, low windows too: every word has its room |
