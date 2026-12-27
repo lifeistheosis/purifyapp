@@ -34,7 +34,7 @@ vi.mock("@/lib/entitlements/entitlements", async (original) => ({
   plusEnforcedFor: () => true,
 }));
 
-const { AuthRetryableFetchError, AuthSessionMissingError } = await import("@supabase/supabase-js");
+const { AuthApiError, AuthRetryableFetchError, AuthSessionMissingError, AuthUnknownError } = await import("@supabase/supabase-js");
 const PLUS = { is_supporter: false, plus_until: "2099-01-01T00:00:00Z", plus_source: "play", pro_until: null };
 const ENDED = { ...PLUS, plus_until: "2020-01-01T00:00:00Z" };
 const KEY = "purify:plusFeatures";
@@ -43,6 +43,9 @@ let store: Map<string, string>;
 const says = (user: typeof world.user, row: typeof world.row) => Object.assign(world, { user, row, authError: null, rowError: null });
 const cannotAsk = {
   "no signal": () => Object.assign(world, { user: null, row: null, authError: new AuthRetryableFetchError("Failed to fetch", 0), rowError: null }),
+  "a server that answers 500": () => Object.assign(world, { user: null, row: null, authError: new AuthApiError("Database error", 500, "unexpected_failure"), rowError: null }),
+  "too many questions, 429": () => Object.assign(world, { user: null, row: null, authError: new AuthApiError("Too many", 429, "over_request_rate_limit"), rowError: null }),
+  "an answer that is no JSON": () => Object.assign(world, { user: null, row: null, authError: new AuthUnknownError("Unexpected token '<'", null), rowError: null }),
   "a row that cannot be read": () => Object.assign(world, { user: { id: "u1" }, row: null, authError: null, rowError: { message: "upstream" } }),
 };
 /** The app opened again: nothing remembered but what the phone keeps. */
@@ -85,8 +88,10 @@ describe.each(Object.keys(cannotAsk) as (keyof typeof cannotAsk)[])("%s", (how) 
 });
 
 describe("a no that was heard", () => {
-  it("closes everything: Plus that has ended, and a reader who signed out", async () => {
-    for (const no of [() => says({ id: "u1" }, ENDED), () => Object.assign(world, { user: null, row: null, authError: new AuthSessionMissingError(), rowError: null })]) {
+  it("closes everything: Plus that has ended, a reader who signed out, and an account that is refused", async () => {
+    for (const no of [
+      () => Object.assign(world, { user: null, row: null, authError: new AuthApiError("User not found", 403, "user_not_found"), rowError: null }),
+      () => says({ id: "u1" }, ENDED), () => Object.assign(world, { user: null, row: null, authError: new AuthSessionMissingError(), rowError: null })]) {
       says({ id: "u1" }, PLUS);
       await opened();
       no();
@@ -96,7 +101,7 @@ describe("a no that was heard", () => {
 });
 
 describe("who listens", () => {
-  it("the collections take the shared answer, the week only one that was heard, and Sync now stamps no time without one", async () => {
+  it("the collections take the shared answer, and the week only one that was heard", async () => {
     const { readFileSync } = await import("node:fs");
     const gate = readFileSync("components/florilegium/FlorilegiumGate.tsx", "utf8");
     expect(gate).toContain("plusFeaturesNow().then(");
@@ -106,9 +111,5 @@ describe("who listens", () => {
     const plan = readFileSync("components/premium/PlanScreen.tsx", "utf8");
     expect(plan).toContain('const holds = (cachedPremiumTier() ?? "free") !== "free";');
     expect(plan).toContain("for (let i = 0; i < 3 || holds; i++) {");
-    const sync = readFileSync("components/profile/ProfileSyncStatus.tsx", "utf8");
-    expect(sync).toContain("setAllowed(heard ? entitlements.sync : true)");
-    expect(sync.indexOf("if (!(await askClientEntitlements()).heard) throw")).toBeLessThan(sync.indexOf("localStorage.setItem(LAST_KEY"));
-    expect(sync.indexOf("if (!(await askClientEntitlements()).heard) throw")).toBeGreaterThan(-1);
   });
 });

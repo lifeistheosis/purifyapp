@@ -336,7 +336,7 @@ describe("how the app is wired to it", () => {
     // The resolver says a failed reach apart from an answer, and answers FREE either way to everything else.
     const client = read("lib/entitlements/client.ts");
     expect(client).toContain("export async function askClientEntitlements(): Promise<{ entitlements: Entitlements; heard: boolean }> {");
-    expect(client).toContain("if (!user) return { entitlements: FREE_ENTITLEMENTS, heard: !isAuthRetryableFetchError(authError) };");
+    expect(client).toContain("if (!user) return { entitlements: FREE_ENTITLEMENTS, heard: !couldNotAsk(authError) };");
     expect(client).toMatch(/export async function getClientEntitlements\(\): Promise<Entitlements> \{\s*return \(await askClientEntitlements\(\)\)\.entitlements;\s*\}/);
   });
 

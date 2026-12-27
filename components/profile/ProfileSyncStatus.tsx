@@ -141,8 +141,15 @@ export function ProfileSyncStatus() {
     }
     setBusy(true);
     try {
-      // Unheard, each call below returns early as well: no time is stamped, and the line says why.
-      if (!(await askClientEntitlements()).heard) throw new Error(t("auth.noSignal"));
+      // Asked again here, since "allowed" may only be the benefit of the doubt: unheard, or without
+      // Plus, each call below returns early as well, so no time is stamped.
+      const { entitlements, heard } = await askClientEntitlements();
+      if (!heard) throw new Error(t("whoSaidIt.error"));
+      if (!entitlements.sync) {
+        setAllowed(false);
+        upgrade.open("sync");
+        return;
+      }
       // Each pushes its removals and changes, pulls, and pushes what is newer
       // here (lib/sync/*), the journal's entries among them.
       await Promise.all([syncBookmarks(), syncAnnotations(), syncJournal(), syncKept()]);
