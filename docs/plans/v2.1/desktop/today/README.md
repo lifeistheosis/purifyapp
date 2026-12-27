@@ -88,3 +88,5 @@ When they come: `node docs/plans/v2.1/desktop/today/pictures.mjs <the copy>/publ
 ## To run it again
 
 `node scripts/overseer/round.mjs docs/plans/v2.1/desktop/today/round.json --at <folder>`. In a fresh copy first `git fetch --deepen=600 origin ccr-07896cf2-bo0afd`: the clone does not hold the round's base. The website: build with `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3199` beside `node docs/plans/v2.1/suggestions/notes/reader.mjs 3199`. The export wants a shop: `node docs/plans/v2.1/desktop/shop-front/stand-in.mjs 3198`.
+
+`checks/` holds the scripts and pages of these walks, as they were run: they name the copy's own folder (`/home/user/today-round`) and the builder's scratch folder, so set both first. `walk.mjs` reads the website asleep and awake, `app.mjs` the apps' first frame, `large.mjs` larger letters, `shift.mjs` what moves, `press.mjs` every control, `mock.mjs` the house check. The server's clock follows a file (`clock.cjs`): give it the day the browser is told.
