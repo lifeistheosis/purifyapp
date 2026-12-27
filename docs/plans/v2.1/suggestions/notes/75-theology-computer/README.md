@@ -1,6 +1,6 @@
 # 74 and 75. Theology on a computer, and Walking with Job
 
-**State, December 27, 2026: Theology is drawn and checked. Job is being drawn, by session_01VuYTwawKktPZDxS1cuYpV7.** Nothing is built before his yes, and no app code is on the branch. Theology is `held.patch`. Job as far as it is drawn is `held-job.patch`, which lies on top of it: saved early, not yet checked.
+**State, December 27, 2026: all three are drawn and checked,** by session_01VuYTwawKktPZDxS1cuYpV7. Nothing is built before his yes, and no app code is on the branch. Theology is `held.patch`. Job and the door are `held-job.patch`, which lies on top of it, since Job wears the same frame.
 
 ![](before-after.jpg)
 
@@ -9,16 +9,17 @@ Today, and drawn. A computer, 1440 wide, each page from its top to its foot.
 | | The page | Its address | Stands at |
 |---|---|---|---|
 | 1 | **Theology on a computer,** and with it the page frame the other old pages wear after it | `/theology` | Drawn |
-| 2 | **Walking with Job,** on a phone and a computer | `/walkthroughs/job` | Being drawn |
-| 3 | **The door:** Walkthroughs opens Job while Job is alone | `/walkthroughs` | Being drawn |
+| 2 | **Walking with Job,** on a phone and a computer | `/walkthroughs/job` | Drawn |
+| 3 | **The door:** Walkthroughs opens Job while Job is alone | `/walkthroughs` | Drawn |
 
 ## What to ask him
 
 | Title | `say` | `more` | `look` |
 |---|---|---|---|
 | Theology on a computer | The nine subjects fill the first screen as large icons, and nothing is cut. | Begin stands at the left, or Continue for whoever has begun. Below: the library with its search, the seven councils whole, and six Fathers by their faces. On a phone nothing changes, not one dot. I recommend yes. The risk: the page is the same for everyone on a computer, so a reader who prays every day no longer finds "Recently added" at its head there. The red New numbers still show him what came in. | `theology-before`, `theology-after` |
+| Walking with Job | Job's icon, large. Then how far you are, and his story in ten parts. | One button says Begin, or Continue with the next chapter. Each part has its name and one line from the walk's own notes. What you have walked keeps its name and a check, the part you are in is open, and a tap opens any other. On a computer the icon and the button stay at the left while the story goes by. No road, no star, nothing drawn. And Walkthroughs opens this page itself, until there is a second book. I recommend yes. The risk: the 42 chapter names are no longer all on the page at once. You open a part to see its own. | `job-before`, `job-after`, `job-computer-before`, `job-computer-after` |
 
-Both pictures are the first screen of a computer, 2000 by 1250, from the same code with and without the change.
+The pictures are in `ask/`, each a first screen: 780 by 1688 for a phone, 2000 by 1250 for a computer. "Before" is the same code without the change. **Two asks, one page each.** The door goes with Job: it is his own rule at work, "No list page for a single item".
 
 ## 1. Theology on a computer
 
@@ -66,7 +67,7 @@ A reader who has begun: one subject walked, the second in hand. Further down: `t
 - **About:** four short rows, the name of each at the left, its words beside it at a reading width, and three real screens of the app in one row of tall pictures.
 - **The questions, and Terms and Privacy:** the list of parts stands in the first column and stays in sight, the words go by beside it. In Terms not one word changes.
 
-None of these is drawn, and each needs his yes. The first two also need new lines for the clergy check, Topics its pictures, About his own words.
+None of these is drawn, and each needs his yes. The first two also need new lines for the clergy check, Topics its pictures, About his own words. What stays in sight while the rest goes by is made already: Job's page brought it (`.pf-stay`).
 
 ### Its words, and the clergy check
 
@@ -101,6 +102,119 @@ No new picture. All are in the app with their rights recorded. The mosaic is `fo
 2. When Orthodox History is built too, its front can wear the same frame: `.hf`, `.hf-inner` and their two rules for Arabic and for Light say what `.pf` and `.pf-in` say, but for two spaces. Over the page, from 1024 to 1360 wide, History leaves 3rem and Theology 2rem; under it, 4rem and 5rem.
 3. The tour finds its two stops here as it does on a phone: it takes the first one that is drawn (`lib/whatsNew/tourDom.ts`).
 4. The same pictures and checks again: `look.mjs`, `check.mjs`, `axe.mjs` in this folder.
+
+## 2. Walking with Job
+
+![](job-before-after.jpg)
+
+Today, and drawn: a reader who has walked five chapters, on a phone and on a computer. The whole pages: `job-whole.jpg`.
+
+**In one look:** his icon, how far you are, one button, and the story in ten parts, open at the one you are in.
+
+| | Today | Drawn |
+|---|---|---|
+| The icon on a phone, in points | 160 by 240, a third of it cut away | 347 by 347, whole |
+| The icon on a computer | The same 160 by 240 | 530 by 530, whole |
+| What the page lists | 42 chapters in one column | 10 parts, and the chapters of the one in hand |
+| Parts of the story on a computer's first screen | 1 | 10 for a new reader |
+| The page with its foot, in screens, on a phone | 5.2 | 4.1 |
+| The same on a computer | 5.2 | 2.5 |
+
+| What | Why | What it does for the reader |
+|---|---|---|
+| **His icon first, large, with nothing over it.** His name and the way on stand under it | The painter wrote his name on it. So Christ stands over History's line (note 72) | You meet the man before the chapters |
+| **How far, in one bar of ten pieces,** each as long as its part has chapters | "5 of 42" is a number. The bar is the whole way, seen at once | Where you are, and how much is left, before you read a word |
+| **One button:** Begin, or Continue with the next chapter by its number | The way on is said once | One tap, and you are where you stopped |
+| **The story in ten parts, each a name and one line that says what happens** | The lines are the walk's own notes, which today are seen only inside the chapters | You can read the story of Job down the page in a minute, before you walk it |
+| **Behind you, a name and a check. Where you are, open, the next chapter bold with how it begins. Ahead, a name and its line** | In October he refused the road, the stations and the star. So the walk is seen in the words themselves | The way behind grows short, and the way ahead is what you read |
+| **A tap opens any part,** and what you tapped stays under your finger | Nothing is out of reach | You look ahead, or back, and return from a chapter to the same place |
+| **What the book is stands over the story, in one sentence. How one walks it stands under it** | Today both stand first, six lines on a phone | The story begins on the first screen |
+| **On a computer the icon and the button stay at the left,** and the story goes by in two columns | "Horizontal with its own optimized design" | The way on is always in sight, and a tap never moves a part to the other column |
+| **"Your ledger" is the last part of the page** | Today it hides behind a switch | What you wrote is found without looking for it |
+| **Gone:** the serif, the lines between the rows, the switch, the small icon in its shadow, the lamp beside the days | His rules, and each thing once | Quiet |
+
+**A phone, in four states:** `job-phone.jpg`, a new reader, five chapters walked, thirty-seven, and all of them. **A computer, larger:** `job-computer.jpg`, and a new reader and one near the end in `job-computer-2.jpg`. **A tablet, a small computer, and the app on a tablet:** `job-small.jpg`. **In Light and in Arabic:** `job-light-arabic.jpg`.
+
+### Its words, and the clergy check
+
+**No new word.** The page's one paragraph is parted at its full stop, and its two sentences stand over and under the story. The ten lines are the titles of notes the walk already has, letter for letter:
+
+| Part | Chapters | Its line, and the chapter it is taken from |
+|---|---|---|
+| The trial | 1 to 2 | God Himself says Job lost everything without cause, and still the trial goes on. (2) |
+| Job's lament | 3 | The devil said Job would curse God. He curses his birthday instead. (3) |
+| The first round | 4 to 14 | Eliphaz begins by praising Job, and turns the praise into a rebuke. (4) |
+| The second round | 15 to 21 | Eliphaz now treats Job's honest lament as proof of his guilt. (15) |
+| The third round | 22 to 27 | Out of arguments, Eliphaz invents crimes: stripping the naked, starving the hungry. (22) |
+| Where wisdom is found | 28 | Chapter 28 changes key: a quiet hymn about miners who find every treasure but one. (28) |
+| Job's last defense | 29 to 31 | Job remembers when God's lamp shone over his head and he walked by its light through darkness. (29) |
+| Elius speaks | 32 to 37 | A new voice: young Elius, angry at Job for justifying himself, and at the friends for condemning him. (32) |
+| The voice from the whirlwind | 38 to 41 | After thirty-five chapters of human words, the Lord Himself speaks, out of the whirlwind. (38) |
+| Restoration | 42 | Job's last words hold the whole book: I had heard of You by the ear, but now my eye has seen You. (42) |
+
+**For a priest: nothing new.** The notes are live today under the standing note of `docs/editorial-standards.md` (items 7 and 16). These ten come forward, so if he reads one thing of the walk, it is this table.
+
+### The picture and its rights
+
+No new picture. The Righteous Job, an icon from northern Russia, public domain (`docs/licensing/READ_COVERS.md`), and not on the list of works held in Greece, so this page may be shown anywhere. It is the picture the app has, whole. The photograph itself ends inside the last letters of his name, at its right edge.
+
+No picture stands beside the ten parts: none whose rights are known was found, and none is made up.
+
+### The risk
+
+- **The 42 names are no longer all on the page,** and the browser's own search finds one only once its part is open. The Chapters sheet inside the walk still lists them all.
+- **The bar is the one thing here that is not a word or an icon.** In October he refused "the line". That was a road joining stations. This joins nothing: it says how far.
+- **The icon's true detail is 654 pixels,** so on a very sharp screen it is a little soft at this size. For the build: look on Commons for a larger one, `Icon of Job (North Russia, 17 c.).jpg`.
+- **The parts are in English in every language,** as the whole walk is today, and the page says so.
+- **Whoever opens the page by its address, or loads it again, sees the new reader's page for a moment** before their own place is read from the device. So it is today, but now the story under the button changes its shape with it. From inside the site and in the apps it comes right at once.
+
+## 3. The door
+
+![](door.jpg)
+
+Today Walkthroughs opens a list of one. **Drawn: it opens Walking with Job itself, and the list comes back by itself with a second book.** No address changes and nothing is moved, so every link, every bookmark and the apps in readers' hands go on as they are. For a search engine the page's address is Job's own.
+
+**Every place that leads there:**
+
+| Where | Its line in the code |
+|---|---|
+| The top bar's Discover menu, on a computer | `components/nav/DiscoverDropdown.tsx:41` |
+| The foot of every page, under The Bible | `components/layout/Footer.tsx:45` |
+| Discover's tile, on a phone and on a computer | `components/mobile/DiscoverMobile.tsx:99` |
+| Search, the row "Walkthroughs" | `lib/search/buildCorpus.ts:386` |
+| Job's own way back, when nothing was behind: it led to the list, and now leads to Discover | `app/(app)/walkthroughs/[book]/page.tsx` |
+| The map for search engines: it now names Job's page alone | `app/sitemap.ts:67` |
+
+Straight to Job already, and unchanged: his row in Search, the first steps (`lib/onboarding/space.ts:236`), a saved note (`lib/bookmarks.ts:233`), and a chapter's own way back.
+
+I walked each road that is a tap on a phone and on a computer: every one opens Walking with Job.
+
+## Job and the door: checked, and for the build
+
+### Checked
+
+- **`checkMock` with pixels,** seven palettes, fourteen screens: a new reader at 360 and 1024; one who has begun at 390 and 1440; thirty-seven chapters walked at 412 and 768; all of them, at `/walkthroughs`, at 390 and 1440; in Arabic at 390 and 1440; in Georgian at 360 and 1024; in the app at 390 and on a tablet at 1180. All pass.
+- **Its by-eye list.** Built from the app's own pieces: its bar, its icon file, its plate with the cross, its white button, its check and its two arrows (`components/ui/icons`). No road, no star, no drawing, no serif, no glow. Plus is named nowhere on the page. No sample word but a reader's own sentences in the ledger, which are made up.
+- **By eye** at 360, 375 by 553, 390, 412, 768, 1024 by 768, 1133 by 744, 1180 by 820, 1280 by 720, 1366 by 768 and 1440 by 900; new, begun, near the end and walked in full; in Light, Arabic, Georgian and Russian. In all 21 languages the button keeps one line and nothing runs off its side, at 360 and at 1024. The name, how far and the button are whole on the first screen from 360 by 560 up.
+- **A reader's hand:** a tap opens a part and the name tapped does not move; Enter opens and Space closes, with the ring in sight; into chapter 39 and back lands at the same place, the part still open; with less motion asked for, nothing moves. On a phone the bar says the page's name once the heading has gone.
+- **The door:** every road in the table above, tapped on a phone and on a computer.
+- **For readers who cannot see well** (WCAG 2.1 AA, the app's own check): passes at 390, 1024 and 1440.
+- **Theology did not move** when the frame took up what Job needs: not one dot differs at 1440 and at 1024.
+- **On the branch's newest, `7c372dd8`, with both patches:** types and lint are clean. The whole test suite and the website's build are running as this is saved.
+- **Not checked:** the apps' export and its own walk through the pages, a real phone, Safari, a screen reader, a native reader of each language.
+
+### For the build
+
+1. `git apply --3way --index held.patch`, then `held-job.patch`. Both lie on `7c372dd8` without a clash, and so does History's newest over them. **Theology alone** is the first patch by itself. **Job alone** needs the frame from it: `components/page/`.
+2. **The export's own walk reads the old page** (`scripts/export-walk.mjs`, section 38). What follows: `/walkthroughs/` answers with `h1#walk-book-title`, and there is no row to tap; the icon with no signal is the plate with the cross and no name; that cross is not a drawing (`[data-cover="plate"]`); `[data-walk-done]` begins with "1 of 42 chapters walked" and may go on with the days; there is no switch, the ledger is `#walk-ledger` at the foot. The forty-two rows are all still there, hidden until their part is open.
+3. The list that comes back with a second book is today's page. It wants a drawing of its own then, when there are two to show.
+4. Pictures and checks again: `look.mjs`, `check.mjs` and `axe.mjs`, with `WALK` for how far a reader is.
+
+### Found on the way
+
+- **Discover, for whoever builds it** (note 66): while Job is alone, its tile could wear his icon and carry it into the page.
+- **Search** shows two rows for one page to whoever types "walk": Walkthroughs, and Walking with Job. Left as it is.
+- **A chapter's own page on a computer** is a reading column 680 wide in the middle, its title still in the serif. It is not drawn here.
 
 ## His words
 

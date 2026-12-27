@@ -87,10 +87,10 @@ index 00000000..d1dc1071
 +}
 diff --git a/components/page/frame.css b/components/page/frame.css
 new file mode 100644
-index 00000000..1a05cc95
+index 00000000..64fbe7f2
 --- /dev/null
 +++ b/components/page/frame.css
-@@ -0,0 +1,207 @@
+@@ -0,0 +1,212 @@
 +/*
 + * The page frame: one width, one edge, one type and one set of greys, so that a page on a computer is made once and reads as
 + * one work with the others (notes 71 and 74). The numbers are Orthodox History's own (components/history/history-front.css).
@@ -106,12 +106,17 @@ index 00000000..1a05cc95
 + *   .pf-door   the same without a picture: a name and one quiet line
 + */
 +.pf {
++ /* The bar over the page: the website's on a computer, and the app's own, which is lower. */
++ --bar: 72px;
 + --side: 1.25rem;
 + --gap: 14px;
 + --soft: color-mix(in srgb, var(--color-paper) 70%, transparent);
 + --quiet: color-mix(in srgb, var(--color-paper) 58%, transparent);
 + font-family: var(--font-sans);
 + overflow-x: clip;
++}
++html.is-native .pf {
++ --bar: calc(3rem + var(--inset-top, 0px));
 +}
 +/* On the Light palette the same greys want more ink. */
 +html[data-reading-mode="parchment"] .pf {
@@ -682,10 +687,10 @@ index 00000000..df96f7ed
 +}
 diff --git a/components/theology/theology-wide.css b/components/theology/theology-wide.css
 new file mode 100644
-index 00000000..933f2864
+index 00000000..88200220
 --- /dev/null
 +++ b/components/theology/theology-wide.css
-@@ -0,0 +1,247 @@
+@@ -0,0 +1,246 @@
 +/*
 + * Theology on a computer (note 74; components/theology/TheologyWide.tsx), in the page frame (components/page/frame.css). It
 + * shows from 1024 wide; under that the phone's page stands as it is.
@@ -696,7 +701,6 @@ index 00000000..933f2864
 +/* The nine. All of them and the words are seen at once on a computer's screen: a row is as tall as an icon is, or as half the
 +   window leaves it, and never too short to know the icon by. Words that need more room make their whole row taller. */
 +.tw {
-+ --bar: 72px;
 + --col: calc((min(100vw, 1440px) - 2 * var(--side) - 4 * var(--gap)) / 5);
 + --row: min(var(--col) * 4 / 3, max(290px, (100svh - var(--bar) - 2rem - var(--gap) - 1.5rem) / 2));
 +}

@@ -132,7 +132,7 @@ index b08cd333..5e26580f 100644
    ];
  
 diff --git a/components/page/frame.css b/components/page/frame.css
-index 1a05cc95..44fda73a 100644
+index 64fbe7f2..8145209c 100644
 --- a/components/page/frame.css
 +++ b/components/page/frame.css
 @@ -11,6 +11,7 @@
@@ -142,15 +142,15 @@ index 1a05cc95..44fda73a 100644
 + *   .pf-stay   the first two columns, which stay in sight while .pf-rest, the other three, passes
   */
  .pf {
-  --side: 1.25rem;
-@@ -188,6 +189,19 @@ html[data-reading-mode="parchment"] .pf {
+  /* The bar over the page: the website's on a computer, and the app's own, which is lower. */
+@@ -193,6 +194,19 @@ html[data-reading-mode="parchment"] .pf {
   .pf-beside {
    grid-column: 2 / -1;
   }
 + /* What stays in sight while the rest passes: the first two columns, and the other three beside them. */
 + .pf-stay {
 +  position: sticky;
-+  top: calc(72px + 2rem);
++  top: calc(var(--bar) + 2rem);
 +  align-self: start;
 +  grid-column: 1 / span 2;
 +  min-width: 0;
@@ -164,10 +164,10 @@ index 1a05cc95..44fda73a 100644
      taller, never lie over the second. */
   .pf-wall {
 diff --git a/components/walkthrough/BookWalkClient.tsx b/components/walkthrough/BookWalkClient.tsx
-index fabb9346..1ea05d22 100644
+index fabb9346..34fd8cbb 100644
 --- a/components/walkthrough/BookWalkClient.tsx
 +++ b/components/walkthrough/BookWalkClient.tsx
-@@ -1,148 +1,151 @@
+@@ -1,148 +1,161 @@
  "use client";
  
 -// A walked book's own page (1.7, the owner's note 24 of 2026-10-16): a calm
@@ -181,6 +181,7 @@ index fabb9346..1ea05d22 100644
 -// (components/layout/SectionTabs.tsx). Everything the reader has done is kept
 -// on this device (lib/walkthroughs/progress.ts).
 -
++import { Fragment } from "react";
  import Link from "next/link";
  
 -import { WorkCover } from "@/components/covers/WorkCover";
@@ -284,10 +285,10 @@ index fabb9346..1ea05d22 100644
 +  const resume = chapters.some((c) => c.n === next) ? next : null;
 +  const far =
 +    next === null
-+      ? t("walk.walkedInFull")
++      ? []
 +      : done > 0
-+        ? [t("walk.progressOf", { done, total: meta.total }), streak > 0 ? tn("walk.streakDays", streak) : null].filter(Boolean).join(SEP)
-+        : [tn("bible.chapterCount", meta.total), t("walk.free")].join(SEP);
++        ? [t("walk.progressOf", { done, total: meta.total }), ...(streak > 0 ? [tn("walk.streakDays", streak)] : [])]
++        : [tn("bible.chapterCount", meta.total), t("walk.free")];
 +  const ledger = chapters.flatMap((c) => {
 +    const said = p.ledger[String(c.n)];
 +    return said?.text ? [{ ...c, ...said }] : [];
@@ -342,7 +343,14 @@ index fabb9346..1ea05d22 100644
 +                {meta.title}
 +              </h1>
 +              <p data-walk-done={done > 0 || undefined} className="wk-far">
-+                {far}
++                {next === null ? t("walk.walkedInFull") : null}
++                {/* Each fact stays whole: a narrow phone breaks the line at the dot. */}
++                {far.map((fact, i) => (
++                  <Fragment key={fact}>
++                    {i > 0 ? SEP : null}
++                    <span className="whitespace-nowrap">{fact}</span>
++                  </Fragment>
++                ))}
                </p>
 -            ) : null}
 -          </div>
@@ -384,7 +392,9 @@ index fabb9346..1ea05d22 100644
 +              {ledger.map((l) => (
 +                <li key={l.n}>
 +                  <Link href={`/walkthroughs/${meta.book}/${l.n}`} prefetch={false} className="wk-sentence tap-press">
-+                    <span className="wk-sentence-words">{l.text}</span>
++                    <span className="wk-sentence-words">
++                      <bdi>{l.text}</bdi>
++                    </span>
 +                    <span className="wk-sentence-of">
 +                      <span lang="en" dir="ltr">
 +                        {l.title}
@@ -553,7 +563,7 @@ index 37bf2107..d325c8df 100644
      </Sheet>
 diff --git a/components/walkthrough/WalkStory.tsx b/components/walkthrough/WalkStory.tsx
 new file mode 100644
-index 00000000..badcb9a0
+index 00000000..c38575c2
 --- /dev/null
 +++ b/components/walkthrough/WalkStory.tsx
 @@ -0,0 +1,172 @@
@@ -673,7 +683,7 @@ index 00000000..badcb9a0
 +        >
 +          <span lang="en" dir="ltr" className="wk-part-name">
 +            <ChevronDown size={18} className="wk-turn wk-turn-rtl" />
-+            {words}{" "}
++            {words ? `${words} ` : null}
 +            <span className="whitespace-nowrap">
 +              {word}
 +              <ChevronDown size={18} className="wk-turn wk-turn-ltr" />
@@ -731,20 +741,15 @@ index 00000000..badcb9a0
 +}
 diff --git a/components/walkthrough/walk.css b/components/walkthrough/walk.css
 new file mode 100644
-index 00000000..2caa8ed4
+index 00000000..bdfd66f0
 --- /dev/null
 +++ b/components/walkthrough/walk.css
-@@ -0,0 +1,339 @@
+@@ -0,0 +1,340 @@
 +/*
 + * A walked book's page (note 74; components/walkthrough/BookWalkClient.tsx), in the page frame (components/page/frame.css). One
 + * page for every width: on a phone the icon, the way on, then the story; on a computer the icon and the way on stay at the left
 + * while the story stands beside them in two columns.
 + */
-+.wk {
-+ /* What stands over and under the icon on a computer's screen: the bar, the page's edge, the words and the way on. */
-+ --bar: 72px;
-+}
-+
 +/* The icon and the way on. */
 +/* The icon is whole. Only where a phone's screen is too short for it and the way on together does it give up some of the robe
 +   at its foot. */
@@ -778,7 +783,7 @@ index 00000000..2caa8ed4
 +}
 +.wk-far {
 + margin-top: 0.5rem;
-+ font-size: 17px;
++ font-size: min(17px, 4.4vw);
 + line-height: 1.45;
 + color: var(--soft);
 + font-variant-numeric: tabular-nums;
@@ -956,13 +961,15 @@ index 00000000..2caa8ed4
 + font-size: 15px;
 + font-variant-numeric: tabular-nums;
 +}
++.wk-chapter-name {
++ text-wrap: balance;
++}
 +.wk-chapters [data-next] .wk-chapter-name {
 + color: var(--color-paper);
 + font-size: 20px;
 + font-weight: 600;
 + line-height: 1.25;
 + letter-spacing: -0.02em;
-+ text-wrap: balance;
 +}
 +.wk-chapter-line {
 + grid-column: 2 / -1;
@@ -983,6 +990,9 @@ index 00000000..2caa8ed4
 +/* The reader's own sentences. */
 +.wk-ledger {
 + margin-top: 3.5rem;
++}
++.wk-ledger .pf-line {
++ text-wrap: balance;
 +}
 +.wk-said {
 + margin-top: 1.5rem;
@@ -1029,8 +1039,9 @@ index 00000000..2caa8ed4
 + }
 +}
 +
-+/* A computer: the icon and the way on stay in sight, whole at any height of the window. The icon has the frame's first two
-+   columns; in a low window it is smaller, and the story takes the room it leaves. */
++/* A computer: the icon and the way on stay in sight, whole at any height of the window: under the bar and the page's edge stand
++   the icon and 220 pixels of words. The icon has the frame's first two columns; in a low window it is smaller, and the story
++   takes the room it leaves. */
 +@media (min-width: 1024px) {
 + .wk-walk {
 +  grid-template-columns: min(40% - 0.6 * var(--gap), max(240px, 100svh - var(--bar) - 4rem - 220px)) minmax(0, 1fr);

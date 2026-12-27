@@ -26,7 +26,8 @@ export async function openAt(browser, port, path, w, h, scale = 1) {
     ...(phone || app ? { isMobile: true, hasTouch: true, userAgent: `${AGENT}${phone ? " Mobile" : ""} Safari/537.36${app ? " PurifyNative" : ""}` } : {}),
   });
   await ctx.addInitScript(
-    ({ steps, walk, app }) => {
+    ({ steps, walk, app, mode }) => {
+      if (mode) localStorage.setItem("purify.reader.theme", mode);
       if (app) {
         window.androidBridge = { postMessage() {} };
         window.Capacitor = { getPlatform: () => "android", isNativePlatform: () => true };
@@ -38,7 +39,7 @@ export async function openAt(browser, port, path, w, h, scale = 1) {
       if (steps) localStorage.setItem("purify:theology:path", steps);
       if (walk) localStorage.setItem("purify:walk:job", walk);
     },
-    { steps: process.env.STEPS, walk: process.env.WALK, app },
+    { steps: process.env.STEPS, walk: process.env.WALK, app, mode: process.env.MODE },
   );
   if (process.env.LOCALE) await ctx.addCookies([{ name: "purify_locale", value: process.env.LOCALE, url: `http://localhost:${port}` }]);
   const page = await ctx.newPage();
@@ -46,7 +47,6 @@ export async function openAt(browser, port, path, w, h, scale = 1) {
   await page.goto(`http://localhost:${port}${path}`, { waitUntil: "load", timeout: 90_000 });
   await page.addStyleTag({ content: "nextjs-portal{display:none!important} html{scrollbar-gutter:auto!important}" });
   await page.waitForTimeout(1200);
-  if (process.env.MODE) await page.evaluate((mode) => document.documentElement.setAttribute("data-reading-mode", mode), process.env.MODE);
   const tall = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < tall; y += 600) {
     await page.evaluate((y) => scrollTo(0, y), y);
