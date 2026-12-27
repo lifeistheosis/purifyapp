@@ -10,7 +10,7 @@ Newest first. The word on F-58, a given Pro beside a paid Plus, stands below as 
 
 **One thing before the push:** the line "the server may mark a gift" in Edgar's one paste must say true. Were it false, no gift could be opened. None would be lost: each would still wait.
 
-**In short.** Whoever opens a gift in the very moment that a store writes, that another gift of theirs is opened, or that something fails, ends with all of it. I held every step that a tap or a store takes on a member's row and gifts, on a real database, and let them go one at a time in an order drawn by lot, some of them failing. **4,660 such plays, 52,202 steps, 3,580 of them failing: every row ended as the same things leave it one after the other, each of them once, but for 12.** Those 12 are the one doubt that its builder names. I looked for a second and found none. On the round without this patch 149 of 300 such plays end right.
+**In short.** Whoever opens a gift in the very moment that a store writes, that another gift of theirs is opened, or that something fails, ends with all of it. I held every step that a tap or a store takes on a member's row and gifts, on a real database, and let them go one at a time in an order drawn by lot, some of them failing. **4,660 such plays, 52,202 steps, 3,580 of them failing: every row ended as the same things leave it one after the other, each of them once, but for 12.** Those 12 are the one doubt that its builder names. I looked for a second and found none. 1,800 of the plays once more: 1,792 right, 7 in that doubt, and one where three steps failed within one opening. That gift is gone, and the server's log names it, to be put right by hand. On the round without this patch 149 of 300 such plays end right.
 
 ### What was asked, and what I found
 
@@ -21,7 +21,7 @@ Newest first. The word on F-58, a given Pro beside a paid Plus, stands below as 
 | What waits after a failure can still be opened | **Yes** | The same, and `opened-and-written` 35 of 35 |
 | The gift does everywhere else what it did | **Yes** | My older walks on this build: `who` 39 of 39 (38 before: two gifts at once both count now), `once` 9, `none` 12, `keeps` 28. `truth` fails its one line that may wait, `a-paying-member` its 28 lines of F-53, as before |
 | The box in a browser | **Yes** | `card` 12 of 12, `more` 7 of 7, `ways` 41 of 41, on this build. It looks and speaks as before |
-| F-58, F-60 and F-61 still hold, now that a word of a store watches both days | **Yes** | 450 made-up lives of 60 to 70 days on this build: two plans' words in the same instant, each word when it happens, RevenueCat silent on the day a Pro ends. No paid day went unheard. `two-words` and `plan-ends` stand where they stood |
+| F-58, F-60 and F-61 still hold, now that a word of a store watches both days | **Yes** | 450 made-up lives of 60 to 70 days on this build: two plans' words in the same instant, each word when it happens, RevenueCat silent on the day a Pro ends. No paid day went unheard. `pro-beside-plus` 32 of 32, `cannot-say` 56 of 56, `breaking` 32 of 32. `two-words` and `plan-ends` stand where they stood |
 | The apps in readers' hands | **Yes** | `apps-compat.mjs` passes for 1.9 and 2.0. Both send the gift's id and read only whether it went well (`components/gifts/GiftBox.tsx:155` at their commits) |
 | Types, lint, unit suite, the website's build | **Yes** | 0 errors, 0 errors, 19,589 pass and none fails, it builds |
 | The tests hold it | **Yes** | 40 guards broken once each, 40 turn a test red (`breaks.mjs f66`) |
@@ -36,7 +36,7 @@ Newest first. The word on F-58, a given Pro beside a paid Plus, stands below as 
 
 1. That second half needs no new column: where a store is named, a gift of Pro is there only if the day of Pro on the row is the gift's very own. A longer one is the store's, which wrote over it. I tried it in a copy, two lines in `mayBeThere`: the model's 96 kinds of moment end right with up to two failures, that half is gone, and one test that holds today's rule changes with it. With F-53's patch, or never.
 2. "The row changed each time it was looked at" surely wrote nothing, and is treated like a lost answer. Harmless, and hard to meet: three changes within one tap.
-3. Nobody is told of the doubt but the server's log. If it ever happened to a gift that somebody paid for, it would be found only by looking.
+3. Nobody is told of the doubt, or of three failures in one opening, but the server's log. If it ever happened to a gift that somebody paid for, it would be found only by looking.
 
 ### Not checked
 
@@ -144,7 +144,11 @@ The rest of my ten lines: test money gives Plus by the website's own rule, so th
 
 ### The count and the statement for those hit before (`what-the-stores-say.sql`, `give-back.sql`)
 
-**It gives nobody a day too many, and may be pasted once the mends are live, at Edgar's own typed yes, since it writes on production.** I would change one line first, or it can pass somebody by.
+**As both files stand since `fa01027db`: yes.** December 27, 2026, 14:00 UTC. The statement gives nobody a day too many, and may be pasted once the mends are live, at Edgar's own typed yes, since it writes on production. The line that I asked for below is in both, with one guard more: where a word of Plus names no start, the day of the word itself counts.
+
+- **Tried anew over today's live code, on 900 lives of new seeds:** 300 of 100 days, 55 of 55 put right. 300 of 70 days, 60 of 60. 300 more where three in ten of the kept words name no start: 68 of 69, and the one it passes by is not touched. Nobody of the 900 got a day too many or was touched for nothing, and a second time it finds nobody. The count said the same numbers.
+
+What I said of them before, at `edfb450c2`:
 
 - **Tried over today's live code,** on random lives and not on cases picked for it. 300 lives of 70 days: 60 had lost paid days, it found the 60, put all right and touched none of the other 240. 300 lives of 100 days: 35 of 37. A second time it finds nobody.
 - **The two it missed** had stepped down from Pro to Plus inside the App Store, and word of that Pro's end came with the payment for Plus. Both queries take any word of Pro in that hour for "Pro took the place of this Plus". Which of the two began later tells them apart: in both files `coalesce(w.paid_from, w.event_at) >= n.paid_from - interval '1 hour'` in place of `w.event_at >= n.event_at - interval '1 hour'`. With that line the missed ones are found, and in a third set of 300 lives 50 of 50, with nobody else touched.
@@ -159,7 +163,7 @@ The real RevenueCat, above all how far its list comes behind its own words in li
 
 ```
 LIVES=300 DAYS=100 SEED=11 node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> lives:well --built      (or crossed, silent, weeks, forever)
-LIVES=300 DAYS=70 SEED=21 node docs/plans/v2.1/desktop/gift/check/run.mjs <a tree without the mends> lives:give-back --built
+LIVES=300 DAYS=70 SEED=21 node docs/plans/v2.1/desktop/gift/check/run.mjs <a tree without the mends> lives:give-back --built      (NOSTART=0.3 before it for words that name no start)
 node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> plan-ends plan-page --built
 node docs/plans/v2.1/desktop/gift/check/breaks.mjs f61 <the tree>
 ```
