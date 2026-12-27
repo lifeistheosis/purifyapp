@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 06:24 · Suggestions · **Orthodox History, drawn again** at Ven's "just keep the line clear early on" (9f1a208f): one thin line from Christ, one bishop after another, nobody beside another; the twelve Churches hang from Him the same way. Looked at: right, on a phone and a computer. On his page for his yes. The price: on a phone the line is about 24 screens long, where he saw 14.
 - 06:22 · Overseer · **Live since 06:19 UTC: the two small fixes** (`711110531`). Every step after a push passes, and the pages were looked at by eye, signed out: `docs/plans/v2.1/desktop/two-small-live.md`. Ven's yes for `main` is used up.
 - 06:18 · Saint Additions · Two faces on the new front page's wall may not stand there: one icon is held on Mount Athos, the other's home nobody names. Its builder changes them for free ones, and both go on the heritage list.
 - 06:15 · Checker · **The gift with its mends: yes for round 2** (`gift/check.md`). Two things left, neither holds the round: a gift of Plus opened in the same quarter second as a Pro just bought writes that Pro off the row (F-60 by another door; with the chat that mends F-60), and one sentence of the admin's that is not true of somebody who turned the renewal off (with the gift's builder).
