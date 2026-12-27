@@ -2430,6 +2430,50 @@ findings:
     safe_to_automate: false
     review: owner
 
+  - id: F-58
+    title: A Pro that was given is read as one paid for, and a member's own Plus is refunded and ended
+    area: billing
+    severity: P1
+    confidence: confirmed
+    status: confirmed
+    status_notes: >-
+      Found 2026-12-27 by the gift's checker, and live today. A member pays for
+      Plus and is given Pro, as a gift or a comp. Their next Plus renewal writes
+      the store's name beside the Pro they were given, and the renewal after it
+      reads the two together as a Pro they pay for in that store. Their own
+      payment is refunded, their subscription ended, and they are written to as
+      charged twice; in the App Store they are told to ask Apple. The same
+      reading keeps back the email that says their card failed. The row says
+      that Pro runs and can not say who pays for it. RevenueCat can, so the mend
+      asks it before anything is refunded or ended; when it can not say, nothing
+      is, and the owner is told once for each charge. Mended in
+      docs/plans/v2.1/desktop/pro-beside-plus/pro-beside-plus.patch, which waits
+      for a fresh checker and is not laid on yet. No SQL. Until it is live, do
+      not give Pro to a member who pays for Plus.
+    evidence: lib/premium/lifetimeBilling.ts (proPaidThrough, paysForProAhead) and app/api/billing/revenuecat/route.ts; docs/plans/v2.1/desktop/gift/check/pro-beside-plus.mjs; lib/billing/__tests__/givenPro.test.ts in the patch
+    action: check the patch, then the owner's "put it live"; it goes on over round 1, round 2 or main alone
+    safe_to_automate: false
+    review: owner
+
+  - id: F-59
+    title: A given Pro changes the credit a member has toward Plus for life
+    area: billing
+    severity: P3
+    confidence: confirmed
+    status: requires-owner
+    status_notes: >-
+      Found 2026-12-27 beside F-58, by asking today's rule about a made-up row.
+      The credit is the price of the plan a member pays for. One who pays for
+      Plus and is given Pro has no credit at all until their next renewal, since
+      the source then says "gift", and after it has Pro's credit, since Pro runs
+      beside a store's name. So the gift first costs them their credit, and then
+      gives them a larger one than their plan's price. It is a price, so it was
+      left.
+    evidence: lib/premium/lifetime.ts (creditFor reads plus_source and pro_until together); lib/premium/lifetimeServer.ts (memberCredit)
+    action: the owner's word first; then the credit follows the plan RevenueCat says they pay for (paysForPro, in the patch of F-58)
+    safe_to_automate: false
+    review: owner
+
 corrections:
   - id: C-01
     fixes: F-02
