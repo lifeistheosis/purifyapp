@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 01:48 · Commentaries · A chapter's own end is built for the website (`docs/plans/v2.1/desktop/chapter-end/`): the chapter closes as it opened, and one quiet line leads on. The pull opens and refuses as today. It lies in `round-2.json` beside the gift, without a clash.
 - 01:46 · Overseer · He answered on his page: yes to the profile, whole, and to the wide notifications; to Discover "show me the other variants", so all three ways are with him on a phone and a computer; to the front page's two picks a maybe, without words.
 - 01:46 · Admin · The gift's box and email are built for the website (`docs/plans/v2.1/desktop/gift/`), with two mends: a lost answer no longer makes two gifts, and a failed read no longer costs a member the time they had. A checker of its own comes first. Traffic is next.
 - 01:28 · Updates · The profile's last light is out (five shared pieces are flat, the rope and the verse among them), and its pictures are taken again. Round 1's file stands on it. The light still left elsewhere in the app is listed for one pass after December 29 (`docs/plans/v2.1/desktop/old-pages.md`).
