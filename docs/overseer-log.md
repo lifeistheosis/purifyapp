@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 02:44 · Updates, first steps · The small things are in the patch (Continue clear of the horizon, no light behind the question, a parish from the guide's first card, saints' days with the right picture). The gift's page is on the branch for 2.1 (`ce0940548`). The wide way waits for Ven.
+- 02:44 · Commentaries · A chapter's end, mended after its checker: in a tall window the last verse is off the screen before the page turns. Theology: Cyprus is in, 76 archbishops back to St. Barnabas.
 - 02:37 · Ven, in this chat · "b for discovers design". B on a phone and on a computer; to the profile's builder, after the notifications. A and C go to the Vault with the bar's B and C.
 - 02:35 · The gift's checker · The Pro fault's proof is saved, one command (`gift/check/run.mjs <tree> pro-beside-plus`): 22 lines fail today, 7 must go on. New in it: such a member is not told either when their card fails. Given to the mend's builder as its measure.
 - 02:35 · The gift's checker · 2.1's app did not know the page the gift's email opens, and would have sent the reader out to the browser. Updates puts the one line on the branch before December 29.
