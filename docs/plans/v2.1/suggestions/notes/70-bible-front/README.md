@@ -1,6 +1,6 @@
 # 70. The Bible's front page
 
-**State, December 27, 2026: drawn, its last checks still running,** by session_01VuYTwZr5xsFoc15thvSfBy. Nothing is built before his yes, and no app code is on the branch. `held.patch` lies on note 75's two (`../75-theology-computer/`), since the page wears their frame.
+**State, December 27, 2026: drawn and checked, all but the walk through the apps' own build,** by session_01VuYTwZr5xsFoc15thvSfBy. It comes to Edgar after January 1, when a builder can begin: the work was stopped here to save the week's limit. Nothing is built before his yes, and no app code is on the branch. `held.patch` lies on note 75's two (`../75-theology-computer/`), since the page wears their frame.
 
 ![](before-after.jpg)
 
@@ -58,7 +58,7 @@ The whole page: a phone today and drawn, a computer today and drawn. (The bar at
 
 The same page: it is one page for all. The app's own bar says "Bible", so the page does not say its name again, and it opens on the picture. Then today's readings, Begin, the reader's own place, the Old Testament and the New side by side, the study tools, and the sources. On a tablet it has three columns, and on its side the computer's two parts.
 
-The Bible tab still opens the reader's own chapter, as he chose in October. This page is behind "All books", a chapter's way back, and the foot of the site. It asks nothing new of the server, so it works with no signal, and the apps in readers' hands today do not change: they carry their own page.
+The Bible tab still opens the reader's own chapter, as he chose in October. This page is behind "All books", a chapter's way back, and the foot of the site. It asks nothing new of the server, so it should open with no signal (not yet tried in the apps' own build), and the apps in readers' hands today do not change: they carry their own page.
 
 ## Its words, and the clergy check
 
@@ -74,24 +74,36 @@ The Bible tab still opens the reader's own chapter, as he chose in October. This
 - **It is 1024 dots wide,** so on a large sharp screen it is a little soft. A Bible picture of its own has a prompt waiting (`docs/brand/art/PLAN.md`, "Section mastheads"): if he makes it at 2048, it goes in by one line.
 - **On a phone the Old Testament is one long column** of 51 names, and the place beside its second half is empty.
 - **The numbers of chapters go.** A reader who wants to know how long a book is sees it inside the book, where the chapters are listed.
-- **The two Plus tools stand lower,** so fewer will meet them here. Both stay in a chapter's own sheet and in search, the plans in the foot of the site, and the journal in You.
-- **A day with more than two readings,** most of Lent among them: on the website's first load the second row of readings comes a moment after the page, and on a phone the books move down by it, once (60 points for three readings). The server cannot know the reader's day. In the apps, and from page to page, all of it is there at once.
+- **Reading plans and Your journal stand lower,** so fewer will meet them here, and the plans are Plus's. Both stay in a chapter's own sheet and in search, the plans in the foot of the site, and the journal in You.
+- **A day with more than two readings,** most of Lent among them: on the website's first load the second row of readings comes a moment after the page, and on a phone the books move down by it, once (60 points for three readings). The server cannot know the reader's day. In the apps, and from page to page, all of it should be there at once, since the page is drawn on the device, which knows the day.
 - **In the app on a tablet on its side** the bar's title stands a little to the right of the page's edge. The bar is one for every page, and not this note's to change.
 
 ## Checked
 
-*To be written when the last of them has run.*
+- **`checkMock` with pixels,** seven palettes, nineteen screens: the website at 360, 412, 768, 1024, 1280 by 720, 1366 by 650 and 1440; the app at 360, 390 and 412, and on a tablet upright and on its side; in Arabic at 390 and 1440; in Georgian at 360 and 1024; a day with six readings, Holy Thursday, and a reader with books saved to hear offline. All pass.
+- **Its by-eye list.** Built from the app's own pieces: its bar, its search, its walk through the day's readings, its mark on a saved book. The arrow and the glass are from the app's icon file (`components/ui/icons`). Plus is promised to nobody: the journal is every reader's, and the plans' page says Plus on each plan. No sample word: every line is the app's, and the day's readings are the real ones of the day in the picture. No new line.
+- **By eye** at 320, 360, 390, 412, 768, 820, 1024, 1180, 1280 by 720, 1366 by 650 and 1440; on all seven palettes; in Arabic and nine other languages; on days with one, two, three and six readings, and on Holy Thursday. The picture goes into the night without a ring: the dark lifted fourteen times shows none.
+- **In all 21 languages** at 360, 390, 768, 1024 and 1440: no word is cut in two, nothing runs off its side, both Testaments begin on one line, and Begin keeps one line.
+- **A reader's hand,** on the built website: Begin opens the first reading, with the second next in the app's own walk; a tap on the last reading begins there; the reader's own place opens at its verse, and a broken one on the device goes to John 1; the search opens with the keyboard in it; a book opens and the way back lands at the same height; Susanna opens under Daniel; an old link with a verse goes on to it; on a computer the readings stay in sight while the books pass; the keyboard goes in order and its ring is seen. No error on the way.
+- **Nothing moves as the page opens,** on a phone and on a computer, but for the days in "The risk". This check caught one fault: the outline that waits for the page was shorter than a computer's screen, so the site's foot showed under it and dropped away. It is mended.
+- **For readers who cannot see well** (WCAG 2.1 AA, the app's own check): eight screens pass, on the built website.
+- **With all three patches together:** types and lint are clean, and the website builds. The whole unit suite passed (one test failed at first, only because the deleted files were not yet staged, and passes since). It ran before the last two mends, the picture's edges and the outline; after them the tests nearest to each passed, 111 files and 198. One browser test, mended last, has run and passed, but its types were not checked again.
+- **The app's browser tests** of the phone, the tablet, the Bible and three other parts: 42 of 46. The four that fail do not touch this page, and are old: "Found on the way".
+- **The apps' own build** is cut with the page in it, the gate's way (`scripts/gate/export.mjs`), and passes its own guards: 220.5 MB, under its ceiling of 240.
+- **Not run: the walk through that build,** `node scripts/export-walk.mjs out --sections 8,22,25,27,28,32,81`. Section 27 is written new in the patch and has never run. Nor has `app.mjs` in this folder, which opens the page in that build as a phone does, on four days, with no signal. So what this page says of the apps is read from the code and seen on the website under the app's name, and not yet in the apps' build.
+- **Nor checked:** a real phone, Safari, a screen reader, a native reader of each language.
 
 ## For the build
 
-1. `git apply --3way --index` note 75's `held.patch` and `held-job.patch`, then this `held.patch`. On `fe401349` all three lie without a clash. **The Bible alone,** if he says no to Theology or to Job, takes only the frame out of the two: `git apply --3way --index --include='components/page/*'` for each, then this one. That lies without a clash too.
+1. `git apply --3way --index` note 75's `held.patch` and `held-job.patch`, then this `held.patch`. On `7534f5dc` all three lie without a clash. **The Bible alone,** if he says no to Theology or to Job, takes only the frame out of the two: `git apply --3way --index --include='components/page/*'` for each, then this one. That lies without a clash too.
 2. **Nine old parts leave with it,** the ones only this page used: `components/mobile/{BibleMobile,BibleBooks,BibleAppointedToday,BibleMobileContinue,BibleStudyRow}.tsx` and `components/bible/{BibleContinueDesktop,BibleStudyLinks,CategorizedBookList,StartHereStrip}.tsx`. They are in git before the build's commit.
 3. **Left standing, for a tidy later:** `components/mobile/SectionMasthead.tsx` has no page left, and the words `bible.startHere.*` and `bible.appointedToday` none either.
-4. **The export's own walk** reads the new page (`scripts/export-walk.mjs`, section 27, in the patch).
-5. Pictures and checks again: `look.mjs`, `check.mjs` (with `AXE=1` for readers who cannot see well), `langs.mjs` and `hand.mjs`. Each says in its head how it is run.
+4. **First of all, the two checks that have not run,** on the apps' build: the walk's sections and `app.mjs`, both named in "Checked". Then the whole unit suite and the types once more.
+5. Pictures and checks again: `look.mjs`, `check.mjs` (with `AXE=1` for readers who cannot see well), `langs.mjs`, `hand.mjs` and `app.mjs`. Each says in its head how it is run.
 
 ## Found on the way
 
-- **On the website at 360 wide, signed in, the menu button of the top bar runs 12 points past the edge.** Four buttons and the name do not fit. Seen in this copy on `/bible` and on `/saints`. The bar is not this note's.
+- **On the website at 360 wide, signed in, the menu button of the top bar runs 12 points past the edge.** Three buttons, the menu and the name do not fit. Seen in this copy on `/bible` and on `/saints`; the live site has the same bar. From 390 up it fits, and so it does for whoever is signed out. The bar is not this note's.
+- **Four of the app's browser tests ask for what is no longer there,** with or without this page: `mobile-shell.spec.ts` for the line "Private on this device" on `/account`, which left on December 20, and for a Discover that does not move, which the website's own bar does move under the app's name (the live site by the same 0.11); `history.spec.ts` for the old title of `/history`; `meta-pages.spec.ts` for three giving links on `/support`. They are for Updates.
 - **On the weekdays of Lent today's page names only the first of the day's three readings** on a phone.
 - **In a phone's browser today's page has no name in sight.** The drawn one has.

@@ -2673,3 +2673,30 @@ index 91dd83bd..af2a6199 100644
      await page.screenshot({ path: path.join(SHOTS, "bible-tab-phone-el.png") });
      must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
      await ctx.close();
+diff --git a/tests/smoke/tablet-shell.spec.ts b/tests/smoke/tablet-shell.spec.ts
+index 139a2a78..77bd9ce6 100644
+--- a/tests/smoke/tablet-shell.spec.ts
++++ b/tests/smoke/tablet-shell.spec.ts
+@@ -47,13 +47,17 @@ test.describe("native app shell on a tablet (Capacitor UA, 1024x768)", () => {
+     expect(scrollW).toBeLessThanOrEqual(innerW + 1);
+   });
+ 
+-  test("Bible index shows the mobile screen, not the website's", async ({ page }) => {
++  test("Bible index is one page, and both Testaments stand side by side on it", async ({ page }) => {
+     await page.goto("/bible");
+     await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+-    // The desktop twin is `hidden md:block native-md-hidden`. Its masthead
+-    // headpiece must not be painted inside the shell.
+-    const desktopTwin = page.locator("div.hidden.md\\:block.md\\:native\\:hidden");
+-    await expect(desktopTwin).toBeHidden();
++    // One page for the website and the apps (note 70, 2026-12-27): there is
++    // no second one for a computer that could be painted here as well.
++    await expect(page.locator("h1").filter({ visible: true })).toHaveCount(1);
++    const old = await page.locator('main a[href^="/bible/genesis"]').filter({ visible: true }).first().boundingBox();
++    const fresh = await page.locator('main a[href^="/bible/matthew"]').filter({ visible: true }).last().boundingBox();
++    expect(old, "Genesis is on the page").not.toBeNull();
++    expect(fresh, "Matthew is on the page").not.toBeNull();
++    expect(Math.abs(old!.y - fresh!.y), "the two Testaments begin on one line").toBeLessThan(4);
+   });
+ 
+   test("Bible chapter keeps the phone's round buttons and the chapter pill", async ({ page }) => {
