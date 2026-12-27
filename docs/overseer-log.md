@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 16:01 · Checker, round 1 · **Yes to 2.1's last mends on the website** (`last-mends/check.md`): six days stay six at every sign-in, and nobody's days go to another's account. The app's side is being looked at
+- 15:59 · Overseer · The last tree `518fd7441286` is proved whole: 19,678 tests, the website's build, and the apps' export at 82.7 MB of 85.0
 - 15:54 · Checker, round 3 · **Yes to Today's first screen:** the free week's words and doors all kept, the same readings as the calendar on 26 days, and twice as quick on a slow phone. Round 3 is through. Two small things of the greeting go along
 - 15:46 · Overseer · The tree that would go up is named: `518fd7441286`, both rounds with every mend so far and the pages' dates. It is proved whole now; three checkers give their last word
 - 15:46 · Overseer · 2.1's commit is `b52827f4b` (two small files after `cb1075f42`). The walk before was stopped at 73 of 84, all green, and a whole one begins on the new commit
