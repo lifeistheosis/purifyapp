@@ -1,0 +1,251 @@
+diff --git a/components/mobile/MobileHeader.tsx b/components/mobile/MobileHeader.tsx
+index cccb69ee8..5d8825e33 100644
+--- a/components/mobile/MobileHeader.tsx
++++ b/components/mobile/MobileHeader.tsx
+@@ -2,6 +2,7 @@
+ 
+ import { useLayoutEffect, useRef } from "react";
+ import { cn } from "@/lib/cn";
++import { phoneLetters } from "@/lib/ui/phoneLetters";
+ import { fitTitle, TITLE_MAX_PX } from "@/lib/ui/titleFit";
+ import { MobilePremiumButton } from "@/components/nav/MobilePremiumButton";
+ import { NotificationsButton } from "@/components/nav/NotificationsButton";
+@@ -101,8 +102,19 @@ export function MobileHeader({
+     const fit = () => {
+       h1.style.fontSize = "";
+       const full = parseFloat(getComputedStyle(h1).fontSize) || TITLE_MAX_PX;
+-      const size = fitTitle(h1.scrollWidth, h1.clientWidth, full);
+-      if (size < full) h1.style.fontSize = `${size}px`;
++      // Worked out as it is drawn; the phone's larger letters multiply what is set (lib/ui/phoneLetters.ts).
++      const phone = phoneLetters(h1);
++      let wide = h1.scrollWidth;
++      let left = h1.clientWidth;
++      if (phone > 1) {
++        // To a fraction of a pixel: whole ones took a word half a pixel too wide for one that fits.
++        const word = document.createRange();
++        word.selectNodeContents(h1);
++        wide = word.getBoundingClientRect().width;
++        left = h1.getBoundingClientRect().width;
++      }
++      const size = fitTitle(wide, left, full);
++      if (size < full) h1.style.fontSize = `${size / phone}px`;
+     };
+     fit();
+     const watch = new ResizeObserver(([entry]) => {
+diff --git a/components/nav/MobileTabBar.tsx b/components/nav/MobileTabBar.tsx
+index a6365adff..7ba2e5c0a 100644
+--- a/components/nav/MobileTabBar.tsx
++++ b/components/nav/MobileTabBar.tsx
+@@ -4,7 +4,8 @@ import Link from "next/link";
+ import { usePathname } from "next/navigation";
+ import { useEffect, useLayoutEffect, useRef, useState } from "react";
+ import { cn } from "@/lib/cn";
+-import { fitTabRow, TAB_LABEL_MAX_PX } from "@/lib/ui/tabLabelFit";
++import { phoneLetters } from "@/lib/ui/phoneLetters";
++import { fitTabRow, TAB_LABEL_GAP_PX, TAB_LABEL_MAX_PX } from "@/lib/ui/tabLabelFit";
+ import { frameGlyph, type GlyphBox } from "@/lib/ui/tabGlyphFrame";
+ // Two library glyphs (Today's sun, You's head and shoulders) and three
+ // bespoke tab glyphs.
+@@ -352,6 +353,11 @@ export function MobileTabBar() {
+       if (labels.length < 2 || !bar || cells.some((c) => !c)) return;
+       const lefts = cells.map((c) => c!.left);
+       const words = document.createRange();
++      // Everything here is as it is drawn: the reader's own caption size is
++      // the largest, and the phone's larger letters multiply what is set
++      // (lib/ui/phoneLetters.ts).
++      const phone = phoneLetters(list);
++      const most = TAB_LABEL_MAX_PX * phone;
+       const fit = fitTabRow({
+         // Each word's own width, to a fraction of a pixel and whether or not
+         // it is cut. This read scrollWidth and clientWidth, which are whole
+@@ -359,20 +365,23 @@ export function MobileTabBar() {
+         // 66.03 px wide at 11.5 px, "fitted" it and was drawn "Ανακαλύψ…".
+         // Half a pixel is added for the same reason it is no longer rounded.
+         naturals: labels.map((label) => {
+-          const current = parseFloat(getComputedStyle(label).fontSize) || TAB_LABEL_MAX_PX;
++          const current = parseFloat(getComputedStyle(label).fontSize) || most;
+           words.selectNodeContents(label);
+           const drawn = words.getBoundingClientRect().width || label.scrollWidth;
+-          return (drawn * TAB_LABEL_MAX_PX) / current + 0.5;
++          return (drawn * most) / current + 0.5;
+         }),
+         cell: cells[0]!.width,
+         // Absolute, so a right-to-left bar measures the same.
+         pitch: Math.abs(lefts[1] - lefts[0]),
+         // The bar's own padding beside its end cells, less a pixel for its border.
+         edge: Math.min(Math.min(...lefts) - bar.left, bar.right - Math.max(...cells.map((c) => c!.right))) - 1,
+-      });
+-      list.style.setProperty("--tab-label-size", `${fit.size}px`);
++      }, most);
++      list.style.setProperty("--tab-label-size", `${fit.size / phone}px`);
+       labels.forEach((label, i) => {
+-        label.style.maxWidth = fit.maxWidths[i] ? `${fit.maxWidths[i]}px` : "";
++        // The lit word is bolder than when the row was measured, and larger letters fill the row: it may take
++        // half the space kept between two words.
++        const lit = phone > 1 ? TAB_LABEL_GAP_PX / 2 : 0;
++        label.style.maxWidth = fit.maxWidths[i] ? `${fit.maxWidths[i] + lit}px` : "";
+       });
+     };
+     measure();
+diff --git a/lib/ui/__tests__/phoneLetters.test.ts b/lib/ui/__tests__/phoneLetters.test.ts
+new file mode 100644
+index 000000000..eefe4a176
+--- /dev/null
++++ b/lib/ui/__tests__/phoneLetters.test.ts
+@@ -0,0 +1,133 @@
++// The two bars at a phone's larger letters (lib/ui/phoneLetters.ts). Android multiplies every size of letters, one a
++// script sets too. No browser here: React's hooks are run by hand, and a word is as wide as its size makes it.
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++const at = vi.hoisted(() => ({ refs: [] as unknown[] }));
++
++vi.mock("react", async (original) => ({
++  ...(await original<typeof import("react")>()),
++  useState: (first: unknown) => [typeof first === "function" ? (first as () => unknown)() : first, () => {}],
++  useSyncExternalStore: (_: unknown, get: () => unknown) => get(),
++  useEffect: () => {},
++  useLayoutEffect: (run: () => void) => void run(),
++  useRef: (first: unknown) => ({ current: at.refs.length ? at.refs.shift() : first }),
++}));
++vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
++vi.mock("next/link", () => ({ default: () => null }));
++vi.mock("@/components/i18n/MessagesProvider", () => ({ useTranslate: () => ({ t: (k: string) => k }) }));
++vi.mock("@/components/nav/MobilePremiumButton", () => ({ MobilePremiumButton: () => null }));
++vi.mock("@/components/nav/NotificationsButton", () => ({ NotificationsButton: () => null }));
++vi.mock("@/components/community/NotificationsInbox", () => ({ NotificationsBadge: () => null }));
++vi.mock("@/components/streak/TopBarStreak", () => ({ TopBarStreak: () => null }));
++vi.mock("@/components/search/SearchTrigger", () => ({ SearchTrigger: () => null }));
++vi.mock("@/components/faq/SectionInfo", () => ({ SectionInfo: () => null }));
++vi.mock("@/lib/entitlements/usePremiumTier", () => ({ usePremiumTier: () => null }));
++vi.mock("@/lib/bible/lastRead", () => ({ useBibleTabHref: () => "/bible", alreadyAtPlace: () => false }));
++vi.mock("@/lib/ui/overlay", () => ({ useOverlayOpen: () => false }));
++vi.mock("@/lib/ui/scrollAway", () => ({ useBarsAway: () => false }));
++
++import { MobileHeader } from "@/components/mobile/MobileHeader";
++import { MobileTabBar } from "@/components/nav/MobileTabBar";
++import { TAB_LABEL_GAP_PX, TAB_LABEL_MAX_PX, TAB_LABEL_MIN_PX, fitTabRow } from "../tabLabelFit";
++import { TITLE_MAX_PX, TITLE_MIN_PX, fitTitle } from "../titleFit";
++
++let phone = 1;
++type Drawn = { style: Record<string, string>; own: () => string };
++/** A size as the phone draws it. */
++const drawn = (e: Drawn) => (parseFloat(e.style.fontSize || e.own()) || 0) * phone;
++
++beforeEach(() => {
++  phone = 1;
++  at.refs = [];
++  vi.stubGlobal("getComputedStyle", (e: Drawn) => ({ fontSize: `${drawn(e)}px` }));
++  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
++  vi.stubGlobal("document", {
++    createRange: () => {
++      let of: { width: () => number };
++      return { selectNodeContents: (e: { width: () => number }) => void (of = e), getBoundingClientRect: () => ({ width: of.width() }) };
++    },
++  });
++});
++
++/** The bar's title, `wide` px at 19px, in `room` px: the size written on it, and as drawn. Whole pixels are the browser's. */
++function title(wide: number, room: number) {
++  const h1 = {
++    style: { fontSize: "" } as Record<string, string>,
++    own: () => `${TITLE_MAX_PX}`,
++    clientWidth: Math.round(room),
++    width: () => (wide * drawn(h1)) / TITLE_MAX_PX,
++    get scrollWidth() { return Math.max(Math.round(room), Math.round(h1.width())); },
++    getBoundingClientRect: () => ({ width: room }),
++  };
++  at.refs = [h1];
++  MobileHeader({ title: "A word" });
++  return { set: h1.style.fontSize, size: drawn(h1), whole: (wide * drawn(h1)) / TITLE_MAX_PX <= room + 1e-9 };
++}
++
++/** The five tabs' words, each as wide as given at 12px, on a phone `width` wide. */
++function tabs(widths: number[], width: number) {
++  const cell = (width - 24 - 18 - 16) / 5;
++  const row = { cell, pitch: cell + 4, edge: 8 };
++  const props: Record<string, string> = {};
++  const list = {
++    style: { fontSize: "", setProperty: (k: string, v: string) => void (props[k] = v) } as unknown as Record<string, string>,
++    own: () => "17",
++    parentElement: { getBoundingClientRect: () => ({ left: 12, right: width - 12 }) },
++    querySelectorAll: () => labels,
++  };
++  const labels = widths.map((w, i) => {
++    const left = 21 + i * row.pitch;
++    const label = { style: {} as Record<string, string>, own: () => props["--tab-label-size"] ?? `${TAB_LABEL_MAX_PX}`, width: () => (w * drawn(label)) / TAB_LABEL_MAX_PX, scrollWidth: 0, parentElement: { getBoundingClientRect: () => ({ left, right: left + cell, width: cell }) } };
++    return label;
++  });
++  at.refs = [list];
++  MobileTabBar();
++  return { row, set: props["--tab-label-size"], caps: labels.map((l) => l.style.maxWidth), size: drawn(labels[0]), widths: labels.map((l) => l.width()), left: list.style.fontSize };
++}
++
++const ROWS = [[35, 28, 50, 43, 21], [42.8, 38.6, 68.9, 62.6, 31.3], [35.7, 31.7, 67.4, 56.2, 23.5], [66.4, 28.6, 56.2, 39.8, 28.6]];
++
++describe("the top bar's title", () => {
++  it("is set at normal letters as it always was, to the last digit", () => {
++    for (let wide = 30; wide < 160; wide += 3) for (const room of [45, 69, 91, 102, 125]) {
++      const natural = Math.max(room, wide);
++      const size = fitTitle(natural, room);
++      expect(title(wide, room).set).toBe(size < TITLE_MAX_PX ? `${size}px` : "");
++    }
++  });
++
++  it.each([1.15, 1.3])("at letters times %s is whole wherever the smallest size lets it be", (times) => {
++    phone = times;
++    for (let wide = 30; wide < 160; wide += 0.7) for (const room of [37.09, 60.27, 82.52, 94.47, 121.8]) {
++      const { size, whole } = title(wide, room);
++      expect(size).toBeLessThanOrEqual(TITLE_MAX_PX * times + 1e-9);
++      expect(size).toBeGreaterThanOrEqual(TITLE_MIN_PX - 1e-9);
++      if ((wide * TITLE_MIN_PX) / TITLE_MAX_PX < room - 0.5) expect(whole, `${wide} in ${room}: ${size}`).toBe(true);
++    }
++  });
++});
++
++describe("the tab bar's words", () => {
++  it("are set at normal letters as they always were, to the last digit", () => {
++    for (const widths of ROWS) for (const width of [360, 390, 412]) {
++      const got = tabs(widths, width);
++      const was = fitTabRow({ naturals: widths.map((w) => (w * TAB_LABEL_MAX_PX) / TAB_LABEL_MAX_PX + 0.5), ...got.row });
++      expect(got.set).toBe(`${was.size}px`);
++      expect(got.caps).toEqual(was.maxWidths.map((w) => `${w}px`));
++      expect(got.left).toBe("");
++    }
++  });
++
++  it.each([1.15, 1.3])("at letters times %s stand whole and apart", (times) => {
++    phone = times;
++    for (const widths of ROWS) for (const width of [360, 390, 412]) {
++      const { row, size, widths: w, caps } = tabs(widths, width);
++      expect(size).toBeLessThanOrEqual(TAB_LABEL_MAX_PX * times + 1e-9);
++      expect(size).toBeGreaterThanOrEqual(TAB_LABEL_MIN_PX - 1e-9);
++      if (size < TAB_LABEL_MIN_PX + 0.01) continue; // As small as it goes: the caps hold it, as before.
++      // Lit, a word is up to 2 px wider than it was measured.
++      w.forEach((x, i) => expect(x + 2, `${widths[i]} at ${width}`).toBeLessThanOrEqual(parseFloat(caps[i])));
++      for (let i = 1; i < w.length; i++) expect(row.pitch - w[i] / 2 - w[i - 1] / 2).toBeGreaterThanOrEqual(TAB_LABEL_GAP_PX - 1e-9);
++    }
++  });
++});
+diff --git a/lib/ui/phoneLetters.ts b/lib/ui/phoneLetters.ts
+new file mode 100644
+index 000000000..61ba3fdd0
+--- /dev/null
++++ b/lib/ui/phoneLetters.ts
+@@ -0,0 +1,17 @@
++/**
++ * How much larger the phone draws every letter: 1, or what the reader chose
++ * in the phone's settings (1.15, 1.3).
++ *
++ * Android's WebView multiplies every size of letters by it, one a script sets
++ * too, and leaves the boxes as they are; a computed size holds it already. So
++ * a size worked out from what is drawn is divided by this before it is set,
++ * or the phone makes it larger a second time and the word no longer fits.
++ *
++ * Asked of an element with no size of its own written on it, and left so.
++ */
++export function phoneLetters(el: HTMLElement): number {
++  el.style.fontSize = "100px";
++  const times = parseFloat(getComputedStyle(el).fontSize) / 100;
++  el.style.fontSize = "";
++  return times > 0 ? times : 1;
++}
