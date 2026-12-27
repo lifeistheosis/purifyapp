@@ -1,6 +1,6 @@
 # The heritage list, read again: the checker's word
 
-**No word yet.** All 27 rows are read; whether a picture is missing is not looked at. That search was stopped on December 27, 2026, at 07:39 UTC by auto mode's own check, and it waits for Edgar's yes. The list is to be live before Sunday, January 17. Until this page says yes, the patch is not checked.
+**No word yet.** All 27 rows are read; whether a picture is missing is not looked at. That search was stopped on December 27, 2026, at 07:37 UTC by auto mode's own check, and it waits for Edgar's yes. The list is to be live before Sunday, January 17. Until this page says yes, the patch is not checked.
 
 **So far nothing in it is wrong.** It lays on clean, last, over round 2's tree `14260a58b3931ce44b518eb9947f009c963cef4a`, and makes `a059259687912e67fbe74cf2f6cf39007376fbc5`. The website builds from it.
 
