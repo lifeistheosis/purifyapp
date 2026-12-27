@@ -66,6 +66,7 @@ Every count from these steps says version 7, the old welcome's say 6, and they a
 - Changing "First focus" in Settings in the middle of the first week does not rearrange a week already planned.
 - The glow is gone from the welcome's own pills, cards and cross too, since both share them. The horizon's light behind "Where are you coming from?" is the intro's own, and stays until he says: `horizon-light.jpg` has it with the light, as built, and without.
 - **On a computer "Continue" stands clear of the horizon**, by 42 px on the lowest window tried (1440 by 600) and more on every other, from 768 to 1920 wide; on a low window the line is lower.
+- **The prayer stands in the reading face, with serifs.** That is the app's own for every prayer (`components/prayers/PrayersTodayClient.tsx` sets these same words in it), not a choice of this design. Every title and word around it is DM Sans.
 - **A saint's day never stands beside another saint's face.** St. Leo's has the council where his letter was read, and St. Ignatius's has Pentecost.
 - **Someone with no parish who begins on a Saturday** has the Liturgy the next day and "Find a parish" the day after. So the first card of the guide to the Liturgy, which that Sunday opens, offers "Find a parish" to anyone who has named no Church.
 
