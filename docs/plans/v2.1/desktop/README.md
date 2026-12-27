@@ -41,7 +41,7 @@ Each round is one push to `main`, at his typed "put it live" in the Overseer's c
 3. **The round's checker** works on that tree, built: every changed page on a phone and a computer, in Arabic, on the seven palettes; Keep Plus and `/pricing`; `apps-compat.mjs`, and every changed route read against the store builds and against 2.1's own code; nothing of 2.1 told before January 1.
 4. **`main` is not taken into the branch before 2.1's commit is named,** or the apps' build would hold designs that no phone has tried. Right after, it is taken in, and the branch and the website are one again.
 
-**The patches fit.** Tried on December 26, 23:19 UTC, laid one after another on the branch's head: 31, 32, 54, 67, 66, 26 (three), 49, the share button, the ten saints, the gift's two, Traffic, 8, 36, 65 and 64 all go on without a clash. Two want a hand: the shop's front page in two files (`ProductCard.tsx`, `useArrival.ts`), and a page for each day in one (`scripts/native-build.mjs`).
+**The patches fit.** Tried on December 26, 23:19 UTC, laid one after another on the branch's head: 31, 32, 54, 67, 66, 26 (three), 49, the share button, the ten saints, the gift's two, Traffic, 8, 36, 65 and 64 all go on without a clash. One wants a hand: a page for each day in one file (`scripts/native-build.mjs`).
 
 ## December 29 comes first
 
@@ -62,7 +62,7 @@ The pages nobody has redone yet, ranked, with the faults found on the way: `old-
 | Thing | Builder | State |
 |---|---|---|
 | Profile (31, with 54) | session_01VuYTwbPjzfiNZ9Dumn4is4, Updates | started December 26, 23:29 UTC. The place of the page's name is drawn and with him since 23:38 (`profile/name-before-after.jpg`) |
-| Shop's front page (4) | session_01VuYTwcBezUJUUesbf9SGnD, Shop | started December 26, 23:29 UTC |
+| Shop's front page (4) | session_01VuYTwcBezUJUUesbf9SGnD, Shop | **built, waits for a fresh checker** (December 27): `shop-front/`. One patch that goes on without a clash. He has not yet seen the card of the other lists (`shop-front/img/list.jpg`) |
 | Notifications (67), Discover (66) | the profile's builder, after it | with him since December 26, 23:14 and 23:01 UTC |
 | First steps (26) | session_01VuYTwbShMM1jFWxXjianh3, Updates | started December 27, 00:39 UTC: `first-steps/` |
 | A chapter's own end | session_01VuYTwbyprkPrptCjPwMsuB, Commentaries | started December 27, 00:39 UTC: `chapter-end/` |

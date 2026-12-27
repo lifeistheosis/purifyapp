@@ -33,7 +33,8 @@ const PORT = args[0];
 const has = (f) => args.includes(f);
 const after = (f, n = 1) => args[args.indexOf(f) + n];
 const ONLY = has("--only") ? after("--only") : null;
-const SITE = `http://localhost:${PORT}`;
+// SITE=https://purifyapp.net takes the pictures of the shop as it stands ("before"). Read only: nothing is tapped there.
+const SITE = process.env.SITE ?? `http://localhost:${PORT}`;
 const STAND_IN = process.env.STAND_IN ?? "http://127.0.0.1:3199";
 // The server's own day: the arrival dates are written on both sides, and a clock set to another day would tell them apart.
 const DAY = new Date().toISOString().slice(0, 10);
@@ -356,6 +357,7 @@ async function taps(o) {
 
 let ok = true;
 try {
+  if (process.env.SITE && args.some((a) => a.startsWith("--") && !["--shots", "--only"].includes(a))) throw new Error("only pictures are taken of the live website");
   if (has("--ruler")) ok &&= await each(WIDTHS, ruler);
   if (has("--check")) ok &&= await each(SIZES, check);
   const PIECE = process.env.PIECE ?? "/shop/icons/virgin-of-vladimir-icon-with-engraved-frame";
@@ -373,14 +375,15 @@ try {
     ok &&= await each(LOOK, async (o) => {
       const { ctx, page } = await open({ ...o, scale: 2 });
       await page.addStyleTag({ content: "aside[inert]{visibility:hidden!important}" });
+      // How many of a piece were sold stands on the shop, but goes into no file of ours: that line is left out of the pictures.
+      await page.evaluate(() => { for (const e of document.querySelectorAll("main p, main span")) if (!e.children.length && /^(\d+ sold|بيعت?\b.*|بيعت? .*)$/.test(e.textContent.trim())) e.style.visibility = "hidden"; });
       const first = await page.screenshot({ type: "png" });
       await sharp(first).resize({ width: Math.min(o.w * 2, 1600) }).jpeg({ quality: 84, mozjpeg: true }).toFile(path.join(dir, `${o.file}.jpg`));
       // The page whole, on a screen as long as it is: a full-page picture let go of photographs already read.
+      await page.evaluate(() => { for (const e of document.querySelectorAll("body, body *")) if (parseFloat(getComputedStyle(e).minHeight) >= innerHeight * 0.6) e.style.setProperty("min-height", "0", "important"); });
       await page.setViewportSize({ width: o.w, height: await page.evaluate(() => document.documentElement.scrollHeight) });
       await page.evaluate(() => Promise.all([...document.querySelectorAll("main img")].map((i) => i.decode().catch(() => {}))));
       await page.waitForTimeout(900);
-      await page.setViewportSize({ width: o.w, height: o.h });
-      await page.waitForTimeout(300);
       const full = await page.screenshot({ type: "png", fullPage: true });
       const m = await sharp(full).metadata();
       await sharp(full).resize({ width: o.w >= 800 ? 1100 : 600 }).jpeg({ quality: 82, mozjpeg: true }).toFile(path.join(dir, `${o.file}-whole.jpg`));

@@ -2396,10 +2396,18 @@ index d2eb352ea..e0d26fa05 100644
        <header className="mx-auto max-w-[760px] px-6 pb-16 pt-20 text-center md:pb-24 md:pt-28">
          <h1 className="font-sans text-display-sm font-semibold text-paper md:text-display">
 diff --git a/components/shop/eikon/EikonStory.tsx b/components/shop/eikon/EikonStory.tsx
-index dfad47adf..ddc28bdd2 100644
+index dfad47adf..7d339b5df 100644
 --- a/components/shop/eikon/EikonStory.tsx
 +++ b/components/shop/eikon/EikonStory.tsx
-@@ -67,13 +67,8 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
+@@ -4,6 +4,7 @@ import Image from "next/image";
+ 
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { formatPrice } from "@/lib/shop/format";
++import { pieceCarry } from "@/lib/shop/productHref";
+ import type { ShopProductFull } from "@/lib/shop/types";
+ 
+ /**
+@@ -67,13 +68,12 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
          aria-label={product.title}
          className="relative flex min-h-[58svh] flex-col items-center justify-center px-6 pb-12 pt-10 text-center md:min-h-[92svh] md:py-16"
        >
@@ -2408,9 +2416,14 @@ index dfad47adf..ddc28bdd2 100644
 -          className="absolute inset-0"
 -          style={{ background: "radial-gradient(50% 45% at 50% 42%, rgba(255,255,255,0.08), transparent 72%)" }}
 -        />
-         <div className="eikon-hero relative aspect-[4/5] w-[min(52vw,380px)]">
+-        <div className="eikon-hero relative aspect-[4/5] w-[min(52vw,380px)]">
 -          <Image src={hero.media_url} alt={hero.alt_text} fill priority sizes="380px" className="object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.6)]" />
-+          <Image src={hero.media_url} alt={hero.alt_text} fill priority sizes="380px" className="object-contain" />
++        {/* The picture that travels in from the piece's card, and back into it: the gallery's stands far below the story,
++            out of sight. The name is outside what moves with the scroll, which the travel would take to its end. */}
++        <div data-carry-into={pieceCarry(product.slug)} className="relative aspect-[4/5] w-[min(52vw,380px)]">
++          <div className="eikon-hero absolute inset-0">
++            <Image src={hero.media_url} alt={hero.alt_text} fill priority sizes="380px" className="object-contain" />
++          </div>
          </div>
          <h1 className="relative mt-7 max-w-[22ch] text-balance font-serif text-title leading-tight text-paper md:mt-10 md:text-display-sm">
            {product.title}
@@ -2484,10 +2497,10 @@ index 9f2d05dbc..fc9fd86bf 100644
      expect(held.split(/\s+/), "Shop by saint's held row").toContain("bones-beat");
      // The pulse of the bars inside may stop under reduced motion; the wrapper's beat may not.
 diff --git a/lib/shop/__tests__/pieceCarried.test.ts b/lib/shop/__tests__/pieceCarried.test.ts
-index 2dca6cafd..b39a99846 100644
+index 2dca6cafd..a09ac1ba8 100644
 --- a/lib/shop/__tests__/pieceCarried.test.ts
 +++ b/lib/shop/__tests__/pieceCarried.test.ts
-@@ -52,7 +52,7 @@ describe("the shop's piece carries its picture into its page", () => {
+@@ -52,18 +52,22 @@ describe("the shop's piece carries its picture into its page", () => {
    });
  
    it("the card's picture, the outline's and the gallery's first wear the one name", () => {
@@ -2496,7 +2509,13 @@ index 2dca6cafd..b39a99846 100644
      const states = code("components/shop/ShopStates.tsx");
      expect(states).toContain('<div data-carry-into={carry} className="absolute inset-0">');
      expect(code("components/shop/ProductDetailClient.tsx")).toContain("<ShopDetailSkeleton picture={peekPiecePicture(slug)} carry={pieceCarry(slug)} />");
-@@ -63,7 +63,8 @@ describe("the shop's piece carries its picture into its page", () => {
+     expect(code("components/shop/ProductDetailClient.tsx")).toContain("carry={pieceCarry(product.slug)}");
+     expect(code("components/shop/ProductGallery.tsx")).toContain("data-carry-into={i === 0 ? carry : undefined}");
++    // An EIKON piece opens on its story, and the gallery stands far below it: the story's picture is the one in sight, so
++    // without this nothing travelled back (2026-12-27). It is never named on what moves with the scroll.
++    expect(code("components/shop/eikon/EikonStory.tsx")).toMatch(/<div data-carry-into=\{pieceCarry\(product\.slug\)\} className="relative [^"]*">\s*<div className="eikon-hero /);
+   });
+ 
    it("the outline's picture stands where the gallery draws its first, drawn as the gallery draws it", () => {
      const gallery = code("components/shop/ProductGallery.tsx");
      const states = code("components/shop/ShopStates.tsx");
