@@ -1,6 +1,6 @@
 # 71, 72, 73. Orthodox History, the line to Christ, and a patriarch's own page
 
-**State, December 27, 2026: all of it is drawn, and it is with the Overseer, who puts it before him.** Nothing is built before his yes, and no app code is on the branch. The code is `held.patch`, its pictures are `held-pictures.patch`.
+**State, December 27, 2026: all of it is drawn, the Overseer has looked at it, and it is with him since 03:41 UTC,** as one ask for the four pages (`asks/history`). Nothing is built before his yes, and no app code is on the branch. The code is `held.patch`, its pictures are `held-pictures.patch`.
 
 ![](before-after.jpg)
 
