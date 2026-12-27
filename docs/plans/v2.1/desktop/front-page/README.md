@@ -17,7 +17,7 @@ The first screen stays. Under it, in this order: where the Church of the Apostle
 ## Laying it on
 
 - `git apply --3way docs/plans/v2.1/desktop/front-page/front-page.patch`, or as the last line of `of` in `round-1.json` or `round-2.json`. Clean on both as they stood at 06:30 UTC on December 27. Round 1 with it is the tree `484a7494350f`.
-- **With note 72 (`held.patch`, `held-pictures.patch`):** `lib/history/churches.ts` and `public/history/line/christ.v1.*` are note 72's, taken whole and unchanged. Both patches make these files, so whichever goes second leaves them out (`git apply --exclude`). If note 72 changes them again, its version is the right one; `lib/marketing/__tests__/frontPath.test.ts` says whether this page still stands on it.
+- **With note 72 (`held.patch`, `held-pictures.patch`):** `lib/history/churches.ts` and `public/history/line/christ.v1.*` are note 72's, taken whole and unchanged. Both patches make these files, so whichever goes second leaves them out (`git apply --exclude`). **Note 72 has changed `churches.ts` since (its `held.patch` of 9f1a208f1): take its version, whichever goes first**; its chat ran this page's test with it, and it passes. The two also meet in `en.json`, right under this page's eleven lines: keep the eleven, and note 72's `study.history.succession.door` with the four under it (its README, "For the build", 7). If note 72 changes them again, its version is the right one; `lib/marketing/__tests__/frontPath.test.ts` says whether this page still stands on it.
 - The link under the Apostles takes its words from `study.history.succession.title`: "From Bartholomew back to Christ" today, and note 72's words when that goes up.
 - "Open Purify" is left as the first steps (round 2) have it.
 
