@@ -1,0 +1,64 @@
+// The checker's mends, put in one by one from its own list, mends.json: [{ "lang", "slug" (or "label"), "field", "from", "to", "kind", "why" }].
+// Copy it out as a .mjs file, as kit.mjs.txt beside it.
+//
+//   node mend.mjs list [<file>] [--lang ru]          what it asks, numbered, and whether each "from" stands exactly once
+//   node mend.mjs put <file> [--only 1,2,5] [--not 3]   puts them in, each only where its "from" stands exactly once; writes <file>.put.json
+//
+// Run from the copy's root. It changes data/pages/saints.<lang>.json and the one label, and nothing else.
+import fs from "node:fs";
+import path from "node:path";
+
+const CHECK = "."; // where the checker keeps its list, mends.json
+const args = process.argv.slice(2);
+const mode = args[0];
+const file = args[1] && !args[1].startsWith("--") ? args[1] : path.join(CHECK, "mends.json");
+const flag = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : null);
+const only = flag("--only")?.split(",").map(Number) ?? null;
+const not = flag("--not")?.split(",").map(Number) ?? [];
+const lang = flag("--lang");
+const mends = JSON.parse(fs.readFileSync(file, "utf8"));
+
+const times = (whole, part) => whole.split(part).length - 1;
+const place = (m) => (m.slug === "label" ? `lib/i18n/messages/${m.lang}.json` : `data/pages/saints.${m.lang}.json`);
+const read = (m) => {
+  const text = fs.readFileSync(place(m), "utf8");
+  const all = JSON.parse(text);
+  return { text, all, now: m.slug === "label" ? all["saints.movableFeast.fourthSundayOfLent"] : all[m.slug]?.[m.field] };
+};
+const letters = (s) => JSON.stringify(s).slice(1, -1);
+
+let bad = 0;
+const done = [];
+mends.forEach((m, i) => {
+  const n = i + 1;
+  if (lang && m.lang !== lang) return;
+  const { text, now } = read(m);
+  const stands = now == null ? -1 : times(now, m.from);
+  if (mode === "list") {
+    console.log(`${String(n).padStart(3)}. ${m.lang} ${m.slug} ${m.field} [${m.kind}]${stands === 1 ? "" : `  !! "from" stands ${stands} times`}\n     - ${m.from}\n     + ${m.to}\n     ${m.why}`);
+    if (stands !== 1) bad++;
+    return;
+  }
+  if (mode !== "put") throw new Error("list | put");
+  if ((only && !only.includes(n)) || not.includes(n)) return;
+  if (stands !== 1) { bad++; console.log(`NOT PUT ${n}. ${m.lang} ${m.slug} ${m.field}: "from" stands ${stands} times`); return; }
+  // The one line of the file that holds this field of this saint is changed, and the file is otherwise left to the letter.
+  const next = now.replace(m.from, () => m.to);
+  const was = letters(now), will = letters(next);
+  let from = 0;
+  if (m.slug !== "label") from = text.indexOf(`"${m.slug}": {`);
+  const at = text.indexOf(was, from);
+  if (at < 0) { bad++; console.log(`NOT PUT ${n}: the line was not found in the file as written`); return; }
+  fs.writeFileSync(place(m), text.slice(0, at) + will + text.slice(at + was.length));
+  const check = read(m).now;
+  if (check !== next) throw new Error(`${n}: it did not go in as meant`);
+  done.push({ n, ...m, was: now, now: next });
+  console.log(`put ${n}. ${m.lang} ${m.slug} ${m.field}`);
+});
+if (mode === "put") {
+  const log = `${file}.put.json`;
+  const before = fs.existsSync(log) ? JSON.parse(fs.readFileSync(log, "utf8")) : [];
+  fs.writeFileSync(log, `${JSON.stringify([...before, ...done], null, 2)}\n`);
+  console.log(`${done.length} put in, ${bad} not`);
+} else console.log(`${mends.length} in the list, ${bad} whose "from" does not stand once`);
+process.exit(bad ? 1 : 0);

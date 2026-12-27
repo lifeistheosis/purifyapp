@@ -24,4 +24,4 @@ The ten reach the website before January 1 and are not in 2.1: its apps are cut 
 
 Every total on the website is counted from the saints themselves (the front page, `llms.txt`), so no page can say two.
 
-**Tried:** the list with one of the ten missing (two tests refuse it), the day the stores serve 2.1 (the list of 2.1 stands as it was made; without this change the script would have emptied it, or called the ten 2.1's), and the version after it (it finds exactly the ten and their eight books). The code, until it is in the one patch: `marks.patch` beside this page.
+**Tried:** the list with one of the ten missing (two tests refuse it), the day the stores serve 2.1 (the list of 2.1 stands as it was made; without this change the script would have emptied it, or called the ten 2.1's), and the version after it (it finds exactly the ten and their eight books). The code, until it is in the one patch: `marks.patch` beside this page, and `mends.patch` for the small older faults mended on the way. `walk.mjs` is the check on a built website.
