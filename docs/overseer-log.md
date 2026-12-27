@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 06:33 · Updates · **The first week's card on the website's Today is finished** (303874256): its place is held before the first paint, so the page no longer moves as it comes. Looked at: right, on a phone and a computer. In round 2 (tree cbcef62d), on Ven's page as one picture, and with round 2's checker.
+- 06:32 · Checker · **Discover in wide boxes: yes, as it stands** (`discover/check.md`), on the website and in Android's export. One line promises more than its door holds, "The Bible, explained", where one book stands; it is Ven's own pick, and he is told when the round is shown. This checker takes Traffic's mends next.
 - 06:35 · Updates · **The first week's card on the website's Today is finished** (303874256): its place is held before the first paint, so the page no longer moves as it comes. Looked at: right, on a phone and a computer. In round 2 (tree cbcef62d), on Ven's page as one picture, and with round 2's checker.
 - 06:32 · Checker · **Discover in wide boxes: yes, as it stands** (`discover/check.md`), on the website and in Android's export. One line promises more than its door holds, "The Bible, explained", where one book stands; it is Ven's own pick, and he is told when the round is shown. This checker takes Traffic's mends next.
 - 06:30 · Checker · **The names' SQL, its whole word: no as it stands, yes once four places are mended.** Three are mended already (0d9ea46c9); the fourth is the order in which it asks for a table. It is all or nothing, it can run twice, and `look.sql` counts exactly. Now the checker reads the shop's and the profile's mends, then the same fix for the apps.
