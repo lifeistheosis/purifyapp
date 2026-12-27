@@ -1,5 +1,26 @@
+diff --git a/app/(app)/shop/page.tsx b/app/(app)/shop/page.tsx
+index c4771a1b6..771666e64 100644
+--- a/app/(app)/shop/page.tsx
++++ b/app/(app)/shop/page.tsx
+@@ -4,6 +4,7 @@ import { ShopHomeClient } from "@/components/shop/ShopHomeClient";
+ import { shopSeed } from "@/lib/shop/answers.server";
+ import { ShopSeedProvider } from "@/lib/shop/seed";
+ import { shopPublicRobots } from "@/lib/shop/seo";
++import { carriesSession } from "@/lib/supabase/sessionCookie.server";
+ 
+ // Its title and description come from the shop layout; it is one of the shop's public pages, so search engines may
+ // list it (lib/shop/seo.ts).
+@@ -15,7 +16,7 @@ export const metadata: Metadata = { robots: shopPublicRobots() };
+ export default async function ShopHomePage() {
+   return (
+     <ShopSeedProvider seed={await shopSeed({ page: "home" })}>
+-      <ShopHomeClient />
++      <ShopHomeClient signed={await carriesSession()} />
+     </ShopSeedProvider>
+   );
+ }
 diff --git a/app/globals.css b/app/globals.css
-index dc764080..9c5e0e6f 100644
+index dc7640803..6122c00c1 100644
 --- a/app/globals.css
 +++ b/app/globals.css
 @@ -61,6 +61,10 @@
@@ -90,13 +111,13 @@ index dc764080..9c5e0e6f 100644
 + .shop-way:nth-child(2)::before {
 +  content: none;
 + }
-+ .shop-way:last-child:nth-child(odd) {
++ ul:not([data-may-grow]) > .shop-way:last-child:nth-child(odd) {
 +  grid-column: span 2;
   }
  }
  
 diff --git a/components/admin/needed/needed.module.css b/components/admin/needed/needed.module.css
-index 98ce9ba3..42c48f54 100644
+index 98ce9ba36..42c48f54c 100644
 --- a/components/admin/needed/needed.module.css
 +++ b/components/admin/needed/needed.module.css
 @@ -284,15 +284,12 @@
@@ -121,7 +142,7 @@ index 98ce9ba3..42c48f54 100644
  .thumbCut img {
    padding: 8%;
 diff --git a/components/admin/needed/parts.tsx b/components/admin/needed/parts.tsx
-index c9c3ce8b..a393963b 100644
+index c9c3ce8be..a393963b4 100644
 --- a/components/admin/needed/parts.tsx
 +++ b/components/admin/needed/parts.tsx
 @@ -181,7 +181,7 @@ export function Thumb({
@@ -134,7 +155,7 @@ index c9c3ce8b..a393963b 100644
    return (
      <span className={`${s.thumb} ${cut ? s.thumbCut : ""} ${className ?? ""} block`} style={style}>
 diff --git a/components/admin/shop/ImportMedia.tsx b/components/admin/shop/ImportMedia.tsx
-index 52ffd187..e3808406 100644
+index 52ffd1877..e38084064 100644
 --- a/components/admin/shop/ImportMedia.tsx
 +++ b/components/admin/shop/ImportMedia.tsx
 @@ -9,8 +9,8 @@ import { ToolbarButton } from "../primitives";
@@ -158,7 +179,7 @@ index 52ffd187..e3808406 100644
              }`}
            />
 diff --git a/components/shop/CartDrawer.tsx b/components/shop/CartDrawer.tsx
-index 15490fd4..45fff4a0 100644
+index 15490fd47..45fff4a02 100644
 --- a/components/shop/CartDrawer.tsx
 +++ b/components/shop/CartDrawer.tsx
 @@ -137,8 +137,9 @@ export function CartDrawer() {
@@ -174,7 +195,7 @@ index 15490fd4..45fff4a0 100644
        >
          <header
 diff --git a/components/shop/ChristmasDelivery.tsx b/components/shop/ChristmasDelivery.tsx
-index 0cf0f749..e1c51b0a 100644
+index 0cf0f7494..e1c51b0a9 100644
 --- a/components/shop/ChristmasDelivery.tsx
 +++ b/components/shop/ChristmasDelivery.tsx
 @@ -20,20 +20,24 @@ export function ChristmasDelivery({ products, className }: { products: readonly
@@ -209,7 +230,7 @@ index 0cf0f749..e1c51b0a 100644
              );
            })}
 diff --git a/components/shop/FeastBand.tsx b/components/shop/FeastBand.tsx
-index 57dbcdc4..34d56cd9 100644
+index 57dbcdc4a..34d56cd9f 100644
 --- a/components/shop/FeastBand.tsx
 +++ b/components/shop/FeastBand.tsx
 @@ -2,15 +2,13 @@
@@ -339,7 +360,7 @@ index 57dbcdc4..34d56cd9 100644
                      </div>
 diff --git a/components/shop/FeaturedIcon.tsx b/components/shop/FeaturedIcon.tsx
 deleted file mode 100644
-index 83181309..00000000
+index 831813094..000000000
 --- a/components/shop/FeaturedIcon.tsx
 +++ /dev/null
 @@ -1,180 +0,0 @@
@@ -524,10 +545,10 @@ index 83181309..00000000
 -  );
 -}
 diff --git a/components/shop/NewPiecesSignup.tsx b/components/shop/NewPiecesSignup.tsx
-index 216b1e03..87f86fef 100644
+index 216b1e038..99beb79ea 100644
 --- a/components/shop/NewPiecesSignup.tsx
 +++ b/components/shop/NewPiecesSignup.tsx
-@@ -1,61 +1,54 @@
+@@ -1,61 +1,55 @@
  "use client";
  
 -import Link from "next/link";
@@ -556,10 +577,11 @@ index 216b1e03..87f86fef 100644
 - * there is no email box to type into here. Nothing is shown to a reader
 - * already on the list, and nothing at all until we know which case this is.
 + * Whether the reader is on the list is asked of the website, so there is no row until it answers, and none for a reader
-+ * who is on it. It stands last, where its coming pushes nothing.
++ * who is on it. It stands last, where its coming pushes nothing but the note under the tray. `beside`: on a computer it
++ * comes into the empty half beside another row, so that half is kept at its height from the start and nothing moves.
   */
 -export function NewPiecesSignup({ className }: { className?: string }) {
-+export function NewPiecesRow() {
++export function NewPiecesRow({ beside }: { beside: boolean }) {
    const { t } = useTranslate();
 -  const [who, setWho] = useState<Who | null>(null);
 +  /** The reader's other choice, sent back as it stands. Null: not known yet, or already on the list. */
@@ -593,7 +615,7 @@ index 216b1e03..87f86fef 100644
      };
    }, []);
  
-+  if (!kept) return null;
++  if (!kept && !beside) return null;
 +
    async function join() {
 -    if (!who?.signedIn) return;
@@ -608,7 +630,7 @@ index 216b1e03..87f86fef 100644
        });
        setState(res.ok ? "joined" : "error");
      } catch {
-@@ -63,41 +56,29 @@ export function NewPiecesSignup({ className }: { className?: string }) {
+@@ -63,41 +57,29 @@ export function NewPiecesSignup({ className }: { className?: string }) {
      }
    }
  
@@ -629,9 +651,9 @@ index 216b1e03..87f86fef 100644
 -              {t("shop.exitError")}
 -            </p>
 -          ) : null}
-+    <li className="shop-way" data-new-pieces="">
-+      <div className="flex h-full flex-col gap-6 py-4 md:py-6 lg:flex-row lg:items-center lg:justify-between">
-+        <div className="flex min-w-0 flex-col gap-3 lg:self-start">
++    <li className={cn("shop-way", !kept && "invisible max-lg:hidden")} data-new-pieces={kept ? "" : undefined} aria-hidden={kept ? undefined : true}>
++      <div className="flex h-full flex-col gap-6 py-4 md:py-6 lg:flex-row lg:justify-between">
++        <div className="flex min-w-0 flex-col gap-3">
 +          <p className="shop-ink font-sans text-ui font-semibold leading-[1.3] text-paper lg:text-[16px]">{t("shop.exitTitle")}</p>
 +          {/* What it says after the tap stands in the place of what it said before, so nothing under it moves. */}
 +          <div className="grid max-w-[56ch] font-sans text-detail leading-[1.4] text-paper/70" aria-live="polite">
@@ -661,7 +683,7 @@ index 216b1e03..87f86fef 100644
 +          type="button"
 +          onClick={() => void join()}
 +          aria-disabled={joined || state === "saving" || undefined}
-+          className="tap-press inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-pill border border-paper/25 px-5 font-sans text-ui font-semibold text-paper transition-colors hover:border-paper/50 aria-disabled:border-paper/15 aria-disabled:text-paper/70 lg:min-h-12 lg:self-center lg:px-6"
++          className="tap-press inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-pill border border-paper/25 px-5 font-sans text-ui font-semibold text-paper transition-colors hover:border-paper/50 aria-disabled:border-paper/15 aria-disabled:text-paper/70 lg:min-h-12 lg:px-6"
 +        >
 +          {joined ? <Check size={17} aria-hidden /> : null}
 +          {t("shop.exitJoin")}
@@ -672,7 +694,7 @@ index 216b1e03..87f86fef 100644
    );
  }
 diff --git a/components/shop/PiecePhoto.tsx b/components/shop/PiecePhoto.tsx
-index c1f0b991..c4e6a8fd 100644
+index c1f0b991b..c4e6a8fd3 100644
 --- a/components/shop/PiecePhoto.tsx
 +++ b/components/shop/PiecePhoto.tsx
 @@ -11,7 +11,7 @@ import { useArrivingImage } from "@/lib/ui/useArrivingImage";
@@ -694,7 +716,7 @@ index c1f0b991..c4e6a8fd 100644
    );
  }
 diff --git a/components/shop/PrayerCornerSet.tsx b/components/shop/PrayerCornerSet.tsx
-index 975fe5e5..51bca8e6 100644
+index 975fe5e5b..51bca8e6a 100644
 --- a/components/shop/PrayerCornerSet.tsx
 +++ b/components/shop/PrayerCornerSet.tsx
 @@ -24,7 +24,8 @@ import type { ShopProductFull } from "@/lib/shop/types";
@@ -954,10 +976,10 @@ index 975fe5e5..51bca8e6 100644
                ? "border border-emerald-400/50 bg-emerald-400/10 text-emerald-300 [html[data-reading-mode=parchment]_&]:border-emerald-300/50 [html[data-reading-mode=parchment]_&]:text-emerald-200"
                : "bg-paper text-night hover:bg-paper/90",
 diff --git a/components/shop/ProductCard.tsx b/components/shop/ProductCard.tsx
-index 50266c58..f9e36ea9 100644
+index 50266c581..1b31fad2a 100644
 --- a/components/shop/ProductCard.tsx
 +++ b/components/shop/ProductCard.tsx
-@@ -31,6 +31,16 @@ const INVENTORY_LABEL_KEYS: Record<ShopInventoryStatus, string> = {
+@@ -31,9 +31,19 @@ const INVENTORY_LABEL_KEYS: Record<ShopInventoryStatus, string> = {
    out_of_stock: "shop.outOfStock",
  };
  
@@ -973,7 +995,11 @@ index 50266c58..f9e36ea9 100644
 +
  /** The dot beside the availability line: green for in hand, gold for made
   *  to order, blue for coming, grey for gone. */
- const DOT: Record<ShopInventoryStatus, string> = {
+-const DOT: Record<ShopInventoryStatus, string> = {
++export const DOT: Record<ShopInventoryStatus, string> = {
+   ready_to_ship: "bg-emerald-400 [html[data-reading-mode=parchment]_&]:bg-emerald-300",
+   special_order: "bg-paper",
+   coming_soon: "bg-sky-400 [html[data-reading-mode=parchment]_&]:bg-sky-300",
 @@ -43,16 +53,21 @@ const DOT: Record<ShopInventoryStatus, string> = {
  /**
   * A piece in the shop (redrawn 2026-09-30, "elevate the dark look").
@@ -1225,7 +1251,7 @@ index 50266c58..f9e36ea9 100644
      </div>
    );
 diff --git a/components/shop/ProductGallery.tsx b/components/shop/ProductGallery.tsx
-index baab07ac..5798db2e 100644
+index baab07aca..5798db2e2 100644
 --- a/components/shop/ProductGallery.tsx
 +++ b/components/shop/ProductGallery.tsx
 @@ -105,7 +105,8 @@ export function ProductGallery({
@@ -1248,7 +1274,7 @@ index baab07ac..5798db2e 100644
              </div>
            ),
 diff --git a/components/shop/SectionHead.tsx b/components/shop/SectionHead.tsx
-index df72b496..9d94e90e 100644
+index df72b4967..9d94e90e9 100644
 --- a/components/shop/SectionHead.tsx
 +++ b/components/shop/SectionHead.tsx
 @@ -11,11 +11,13 @@ import type { ReactNode } from "react";
@@ -1269,7 +1295,7 @@ index df72b496..9d94e90e 100644
    );
  }
 diff --git a/components/shop/ShopBySaint.tsx b/components/shop/ShopBySaint.tsx
-index 56ce6f99..10a076fe 100644
+index 56ce6f997..10a076fe5 100644
 --- a/components/shop/ShopBySaint.tsx
 +++ b/components/shop/ShopBySaint.tsx
 @@ -41,7 +41,7 @@ export function ShopBySaint({
@@ -1309,7 +1335,7 @@ index 56ce6f99..10a076fe 100644
              </Link>
            </li>
 diff --git a/components/shop/ShopHomeClient.tsx b/components/shop/ShopHomeClient.tsx
-index 73dfe4e1..9df7e31a 100644
+index 73dfe4e14..c0532ec5c 100644
 --- a/components/shop/ShopHomeClient.tsx
 +++ b/components/shop/ShopHomeClient.tsx
 @@ -1,26 +1,19 @@
@@ -1404,7 +1430,7 @@ index 73dfe4e1..9df7e31a 100644
   */
  
  /** In hand first, then made to order, then coming, then gone. */
-@@ -89,19 +64,17 @@ function byAvailability(a: ShopProductFull, b: ShopProductFull): number {
+@@ -89,19 +64,18 @@ function byAvailability(a: ShopProductFull, b: ShopProductFull): number {
   */
  const CATALOGUE = { limit: 60 };
  
@@ -1413,7 +1439,9 @@ index 73dfe4e1..9df7e31a 100644
 +/** How many pieces New in shows: one row on a phone, and half of a computer's first row, beside the lead. */
 +const NEW_IN = 2;
  
- export function ShopHomeClient() {
+-export function ShopHomeClient() {
++/** `signed`: the browser carries a session, as the server saw it (ShopWays asks). */
++export function ShopHomeClient({ signed = false }: { signed?: boolean }) {
    const { t } = useTranslate();
 -  // In the apps the sellers' invitation is one small line at the very end; the website keeps it whole (below).
 -  const native = useIsNative();
@@ -1427,7 +1455,7 @@ index 73dfe4e1..9df7e31a 100644
    // Shop by saint and the featured icon are read from the whole catalogue,
    // not from the home's few lists: the home carries the newest pieces, and a
    // saint whose icons are older would be missing from the row.
-@@ -144,258 +117,178 @@ export function ShopHomeClient() {
+@@ -144,258 +118,178 @@ export function ShopHomeClient() {
      () => newIn(collection, NEW_IN, featured ? [featured.slug] : []),
      [collection, featured],
    );
@@ -1741,7 +1769,7 @@ index 73dfe4e1..9df7e31a 100644
 -        </footer>
 -      )}
 +        {/* ── The ways on ─────────────────────────────────────────────────── */}
-+        {data && !waiting ? <ShopWays stores={data.stores ?? []} className="mx-5 tab:col-span-2 tab:mx-0" /> : null}
++        {data && !waiting ? <ShopWays stores={data.stores ?? []} signed={signed} className="mx-5 tab:col-span-2 tab:mx-0" /> : null}
 +      </div>
      </div>
    );
@@ -1826,10 +1854,10 @@ index 73dfe4e1..9df7e31a 100644
  }
 diff --git a/components/shop/ShopLead.tsx b/components/shop/ShopLead.tsx
 new file mode 100644
-index 00000000..8518825f
+index 000000000..ab045874b
 --- /dev/null
 +++ b/components/shop/ShopLead.tsx
-@@ -0,0 +1,202 @@
+@@ -0,0 +1,208 @@
 +"use client";
 +
 +import Link from "next/link";
@@ -1837,6 +1865,7 @@ index 00000000..8518825f
 +import Image from "next/image";
 +
 +import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { DOT } from "@/components/shop/ProductCard";
 +import { useArrival } from "@/components/shop/useArrival";
 +import { cn } from "@/lib/cn";
 +import { streamedUrl } from "@/lib/media/streamed";
@@ -1844,6 +1873,7 @@ index 00000000..8518825f
 +import { formatPrice } from "@/lib/shop/format";
 +import { inkOf, type Ink } from "@/lib/shop/ink";
 +import { pieceCarry, productHref } from "@/lib/shop/productHref";
++import { stockUrgency } from "@/lib/shop/stock";
 +import type { ShopProductFull } from "@/lib/shop/types";
 +
 +/**
@@ -1873,11 +1903,12 @@ index 00000000..8518825f
 +  thresholdCents: number | null | undefined;
 +  className?: string;
 +}) {
-+  const { t } = useTranslate();
++  const { t, tn } = useTranslate();
 +  const native = useIsNative();
 +  const image = icon?.media[0];
 +  // Read on the day, as a card's is; the two numbers stand in until the icon is known, and are never shown.
 +  const arrival = useArrival(icon?.dispatch_min_days ?? 0, icon?.dispatch_max_days ?? 0);
++  const urgency = icon ? stockUrgency(icon) : null;
 +  // The title fills the same share of its column on every screen, and never more than its longest word allows: at the
 +  // English size Russian's ran over the icon. A letter is at most about 0.62 of the type's size in the scripts the app
 +  // speaks; an accent takes no width of its own.
@@ -1944,11 +1975,14 @@ index 00000000..8518825f
 +                <span className="shop-ink block text-pretty font-sans text-[length:clamp(13px,3.6vw,14px)] font-medium leading-[1.3] text-paper transition-colors group-hover:text-paper/80 lg:text-[16px]">
 +                  <bdi>{icon.title}</bdi>
 +                </span>
-+                <span className="shop-ink block font-sans text-[15px] font-semibold leading-[1.3] tabular-nums text-paper lg:text-[16px]">
++                <span className="shop-ink flex flex-wrap items-baseline gap-x-2 font-sans text-[15px] font-semibold leading-[1.3] tabular-nums text-paper lg:text-[16px]">
 +                  {formatPrice(icon.price_cents, icon.currency)}
++                  {urgency?.label ? (
++                    <span className="text-caption font-medium text-paper/70">{urgency.level === "last" ? t("shop.lastOne") : tn("shop.onlyLeft", urgency.remaining ?? 0)}</span>
++                  ) : null}
 +                </span>
 +                <span className="shop-ink hidden min-w-0 items-baseline gap-1.5 font-sans text-caption leading-[1.35] text-paper/60 tab:flex">
-+                  <span aria-hidden className="relative -top-px h-1.5 w-1.5 shrink-0 rounded-full bg-paper" />
++                  <span aria-hidden className={cn("relative -top-px h-1.5 w-1.5 shrink-0 rounded-full", DOT[icon.inventory_status])} />
 +                  <span className="min-w-0 text-balance">{arrival.short}</span>
 +                </span>
 +              </span>
@@ -2033,7 +2067,7 @@ index 00000000..8518825f
 +  );
 +}
 diff --git a/components/shop/ShopStates.tsx b/components/shop/ShopStates.tsx
-index 9b731fa8..091ace52 100644
+index 9b731fa85..091ace52f 100644
 --- a/components/shop/ShopStates.tsx
 +++ b/components/shop/ShopStates.tsx
 @@ -49,16 +49,17 @@ function Bone({ className }: { className?: string }) {
@@ -2101,10 +2135,10 @@ index 9b731fa8..091ace52 100644
          </button>
 diff --git a/components/shop/ShopWays.tsx b/components/shop/ShopWays.tsx
 new file mode 100644
-index 00000000..57a57da8
+index 000000000..63c90f220
 --- /dev/null
 +++ b/components/shop/ShopWays.tsx
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,86 @@
 +"use client";
 +
 +import Link from "next/link";
@@ -2130,11 +2164,12 @@ index 00000000..57a57da8
 + * "middle way" (2026-12-20, round 12's item 13): the website has the whole of it, words and note, and the apps end
 + * with one small line.
 + */
-+export function ShopWays({ stores, className }: { stores: readonly ShopStore[]; className?: string }) {
++export function ShopWays({ stores, signed = false, className }: { stores: readonly ShopStore[]; signed?: boolean; className?: string }) {
 +  const { t } = useTranslate();
 +  const native = useIsNative();
-+  // Read from the device in the first frame, never asked for: a row that came later pushed the others.
-+  const guest = useSyncExternalStore(still, () => !readLocalSessionUser(), () => true);
++  // Read from the device in the first frame, never asked for: a row that came later pushed the others. The website's own
++  // HTML is drawn before that, by what its server saw (`signed`), so the guest's row is not in it for a signed-in reader.
++  const guest = useSyncExternalStore(still, () => !readLocalSessionUser(), () => !signed);
 +
 +  // A store's room is read as its door is shown, so it opens whole (StoreDoor.tsx does the same).
 +  const doors = stores.slice(0, DOORS).map((s) => s.slug).join(" ");
@@ -2153,8 +2188,9 @@ index 00000000..57a57da8
 +  return (
 +    <div className={className}>
 +      {/* The tray's edge and the space between its two halves are the set's, so its second column stands on the page's
-+          own. A row is tapped to the tray's edge; its title is level with the one beside it. */}
-+      <ul className="grid rounded-2xl border border-paper/10 bg-night-soft/50 px-4 tab:grid-cols-2 tab:gap-x-6 md:gap-x-10 md:px-6">
++          own. A row is tapped to the tray's edge; its title is level with the one beside it. A last row that stands alone is given
++          the whole width (globals.css), but for a signed-in reader, where one more may still come beside it. */}
++      <ul data-may-grow={guest ? undefined : ""} className="grid rounded-2xl border border-paper/10 bg-night-soft/50 px-4 tab:grid-cols-2 tab:gap-x-6 md:gap-x-10 md:px-6">
 +        {rows.map((row) => (
 +          <li key={row.href} className="shop-way">
 +            <Link
@@ -2171,7 +2207,7 @@ index 00000000..57a57da8
 +            </Link>
 +          </li>
 +        ))}
-+        {guest ? null : <NewPiecesRow />}
++        {guest ? null : <NewPiecesRow beside={rows.length % 2 === 1} />}
 +      </ul>
 +      {native ? (
 +        <Link
@@ -2190,7 +2226,7 @@ index 00000000..57a57da8
 +  );
 +}
 diff --git a/components/shop/StoreDoor.tsx b/components/shop/StoreDoor.tsx
-index 5f7dd213..295812ab 100644
+index 5f7dd213e..295812ab4 100644
 --- a/components/shop/StoreDoor.tsx
 +++ b/components/shop/StoreDoor.tsx
 @@ -13,8 +13,9 @@ import { pieceCarry } from "@/lib/shop/productHref";
@@ -2314,7 +2350,7 @@ index 5f7dd213..295812ab 100644
          <ul aria-hidden className={cn("relative mt-7 grid grid-cols-3 gap-2.5 md:gap-4", wide && "md:col-span-7 md:mt-0")}>
            {shown.map((p, i) => (
 diff --git a/components/shop/VitrineImage.tsx b/components/shop/VitrineImage.tsx
-index 779b4d5f..5fde2d66 100644
+index 779b4d5f2..5fde2d663 100644
 --- a/components/shop/VitrineImage.tsx
 +++ b/components/shop/VitrineImage.tsx
 @@ -10,7 +10,7 @@ import { streamedUrl } from "@/lib/media/streamed";
@@ -2327,7 +2363,7 @@ index 779b4d5f..5fde2d66 100644
   * vitrine holds the place (it always did); the photograph now fades into it
   * over a quarter of a second once it is there.
 diff --git a/components/shop/ambassador/AmbassadorDashboard.tsx b/components/shop/ambassador/AmbassadorDashboard.tsx
-index a48533d1..f4d3478c 100644
+index a48533d1a..f4d3478c7 100644
 --- a/components/shop/ambassador/AmbassadorDashboard.tsx
 +++ b/components/shop/ambassador/AmbassadorDashboard.tsx
 @@ -195,8 +195,8 @@ export function AmbassadorDashboard() {
@@ -2342,7 +2378,7 @@ index a48533d1..f4d3478c 100644
          <h2 id="amb-link" className="font-sans text-ui font-semibold text-paper">
            {t("ambassador.yourLink")}
 diff --git a/components/shop/eikon/EikonBoutique.tsx b/components/shop/eikon/EikonBoutique.tsx
-index d2eb352e..e0d26fa0 100644
+index d2eb352ea..e0d26fa05 100644
 --- a/components/shop/eikon/EikonBoutique.tsx
 +++ b/components/shop/eikon/EikonBoutique.tsx
 @@ -60,12 +60,7 @@ export function EikonBoutique({ store, products }: { store: ShopStore; products:
@@ -2360,7 +2396,7 @@ index d2eb352e..e0d26fa0 100644
        <header className="mx-auto max-w-[760px] px-6 pb-16 pt-20 text-center md:pb-24 md:pt-28">
          <h1 className="font-sans text-display-sm font-semibold text-paper md:text-display">
 diff --git a/components/shop/eikon/EikonStory.tsx b/components/shop/eikon/EikonStory.tsx
-index dfad47ad..ddc28bdd 100644
+index dfad47adf..ddc28bdd2 100644
 --- a/components/shop/eikon/EikonStory.tsx
 +++ b/components/shop/eikon/EikonStory.tsx
 @@ -67,13 +67,8 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
@@ -2379,7 +2415,7 @@ index dfad47ad..ddc28bdd 100644
          <h1 className="relative mt-7 max-w-[22ch] text-balance font-serif text-title leading-tight text-paper md:mt-10 md:text-display-sm">
            {product.title}
 diff --git a/components/shop/useArrival.ts b/components/shop/useArrival.ts
-index ea1fbff9..5640df30 100644
+index ea1fbff93..5640df30f 100644
 --- a/components/shop/useArrival.ts
 +++ b/components/shop/useArrival.ts
 @@ -16,13 +16,13 @@ export function useArrival(dispatchMinDays: number, dispatchMaxDays: number) {
@@ -2401,7 +2437,7 @@ index ea1fbff9..5640df30 100644
    };
  }
 diff --git a/lib/admin/__tests__/cutoutWell.test.ts b/lib/admin/__tests__/cutoutWell.test.ts
-index dfb8f156..c58f4337 100644
+index dfb8f1564..c58f4337c 100644
 --- a/lib/admin/__tests__/cutoutWell.test.ts
 +++ b/lib/admin/__tests__/cutoutWell.test.ts
 @@ -2,16 +2,20 @@ import { readFileSync } from "node:fs";
@@ -2431,7 +2467,7 @@ index dfb8f156..c58f4337 100644
  
    it("is never set on a white or light grey box", () => {
 diff --git a/lib/shop/__tests__/bonesBeat.test.ts b/lib/shop/__tests__/bonesBeat.test.ts
-index 9f2d05db..fc9fd86b 100644
+index 9f2d05dbc..fc9fd86bf 100644
 --- a/lib/shop/__tests__/bonesBeat.test.ts
 +++ b/lib/shop/__tests__/bonesBeat.test.ts
 @@ -54,8 +54,10 @@ describe("the shop's bones wait a beat", () => {
@@ -2448,7 +2484,7 @@ index 9f2d05db..fc9fd86b 100644
      expect(held.split(/\s+/), "Shop by saint's held row").toContain("bones-beat");
      // The pulse of the bars inside may stop under reduced motion; the wrapper's beat may not.
 diff --git a/lib/shop/__tests__/pieceCarried.test.ts b/lib/shop/__tests__/pieceCarried.test.ts
-index 2dca6caf..b39a9984 100644
+index 2dca6cafd..b39a99846 100644
 --- a/lib/shop/__tests__/pieceCarried.test.ts
 +++ b/lib/shop/__tests__/pieceCarried.test.ts
 @@ -52,7 +52,7 @@ describe("the shop's piece carries its picture into its page", () => {
@@ -2471,7 +2507,7 @@ index 2dca6caf..b39a9984 100644
      expect(states).toContain(look);
      expect(gallery).toContain('sizes="(min-width: 768px) 560px, 100vw"');
 diff --git a/lib/shop/__tests__/shopHomeCarry.test.ts b/lib/shop/__tests__/shopHomeCarry.test.ts
-index 8a176c08..1aa80b07 100644
+index 8a176c08f..1aa80b07c 100644
 --- a/lib/shop/__tests__/shopHomeCarry.test.ts
 +++ b/lib/shop/__tests__/shopHomeCarry.test.ts
 @@ -79,10 +79,10 @@ describe("every card on /shop/ that opens a piece carries its picture into the p
@@ -2505,7 +2541,7 @@ index 8a176c08..1aa80b07 100644
    });
  
 diff --git a/lib/shop/__tests__/shopHomeHold.test.ts b/lib/shop/__tests__/shopHomeHold.test.ts
-index 579ee5bd..1f96bb50 100644
+index 579ee5bd6..1f96bb509 100644
 --- a/lib/shop/__tests__/shopHomeHold.test.ts
 +++ b/lib/shop/__tests__/shopHomeHold.test.ts
 @@ -15,17 +15,42 @@ function condition(source: string): (settled: boolean, loading: boolean, error:
@@ -2563,7 +2599,7 @@ index 579ee5bd..1f96bb50 100644
    });
  });
 diff --git a/lib/shop/__tests__/shopHomeUnreachable.test.ts b/lib/shop/__tests__/shopHomeUnreachable.test.ts
-index 9f7e368a..fbe2d6c9 100644
+index 9f7e368ac..fbe2d6c99 100644
 --- a/lib/shop/__tests__/shopHomeUnreachable.test.ts
 +++ b/lib/shop/__tests__/shopHomeUnreachable.test.ts
 @@ -18,7 +18,7 @@ import { describe, expect, it } from "vitest";
@@ -2637,7 +2673,7 @@ index 9f7e368a..fbe2d6c9 100644
  
    it("says the same words", () => {
 diff --git a/lib/shop/__tests__/shopScreensHeld.test.ts b/lib/shop/__tests__/shopScreensHeld.test.ts
-index 348dd6c2..23c782fa 100644
+index 348dd6c2c..23c782fac 100644
 --- a/lib/shop/__tests__/shopScreensHeld.test.ts
 +++ b/lib/shop/__tests__/shopScreensHeld.test.ts
 @@ -27,6 +27,7 @@ import { describe, expect, it } from "vitest";
@@ -2685,7 +2721,7 @@ index 348dd6c2..23c782fa 100644
    });
  });
 diff --git a/lib/shop/__tests__/shopTabs.test.ts b/lib/shop/__tests__/shopTabs.test.ts
-index 17b30f74..de1442f2 100644
+index 17b30f744..de1442f20 100644
 --- a/lib/shop/__tests__/shopTabs.test.ts
 +++ b/lib/shop/__tests__/shopTabs.test.ts
 @@ -64,22 +64,32 @@ describe("the tab a page lights", () => {
@@ -2729,7 +2765,7 @@ index 17b30f74..de1442f2 100644
  });
 diff --git a/lib/shop/front.ts b/lib/shop/front.ts
 new file mode 100644
-index 00000000..7d40b342
+index 000000000..7d40b3428
 --- /dev/null
 +++ b/lib/shop/front.ts
 @@ -0,0 +1,50 @@
@@ -2785,7 +2821,7 @@ index 00000000..7d40b342
 +}
 diff --git a/lib/shop/ink.ts b/lib/shop/ink.ts
 new file mode 100644
-index 00000000..e2aff3d5
+index 000000000..e2aff3d55
 --- /dev/null
 +++ b/lib/shop/ink.ts
 @@ -0,0 +1,43 @@
@@ -2832,8 +2868,30 @@ index 00000000..e2aff3d5
 +    return { x: 0, y: 0, w: 1, h: 1, ratio };
 +  }
 +}
+diff --git a/lib/supabase/sessionCookie.server.ts b/lib/supabase/sessionCookie.server.ts
+new file mode 100644
+index 000000000..4aef64725
+--- /dev/null
++++ b/lib/supabase/sessionCookie.server.ts
+@@ -0,0 +1,16 @@
++import "server-only";
++
++import { cookies } from "next/headers";
++
++import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
++
++/**
++ * Whether this browser carries a session at all, by its cookie's name alone. It opens nothing and proves nothing: a page
++ * asks it only to draw the right reader's rows in its first HTML, so that none of them comes or goes as the page wakes.
++ * The browser looks again for itself (readLocalSessionUser), and anything that matters is asked of the server with the
++ * session itself. In the apps, whose pages are built once, nobody is known here.
++ */
++export async function carriesSession(): Promise<boolean> {
++  if (IS_STATIC_EXPORT) return false;
++  return (await cookies()).getAll().some((c) => /^sb-.+-auth-token(?:\.\d+)?$/.test(c.name) && c.value !== "");
++}
 diff --git a/lib/ui/__tests__/noSideStripes.test.ts b/lib/ui/__tests__/noSideStripes.test.ts
-index 5f6f3dc7..326c1636 100644
+index 5f6f3dc76..326c16364 100644
 --- a/lib/ui/__tests__/noSideStripes.test.ts
 +++ b/lib/ui/__tests__/noSideStripes.test.ts
 @@ -205,7 +205,6 @@ const DIVIDERS: Divider[] = [
