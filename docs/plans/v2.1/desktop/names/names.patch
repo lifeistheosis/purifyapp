@@ -1,0 +1,1428 @@
+diff --git a/app/api/admin/ambassadors/route.ts b/app/api/admin/ambassadors/route.ts
+index cda64fb1..9f1ccda3 100644
+--- a/app/api/admin/ambassadors/route.ts
++++ b/app/api/admin/ambassadors/route.ts
+@@ -183,7 +183,7 @@ export async function POST(req: Request) {
+     const wanted = body.code ? normalizeCode(body.code) : null;
+     if (body.code && !wanted) return NextResponse.json({ error: "A code is 3 to 24 letters, numbers or hyphens." }, { status: 400 });
+     if (wanted && taken.has(wanted)) return NextResponse.json({ error: "That code is taken." }, { status: 409 });
+-    const code = wanted ?? codeFromName(body.name ?? body.email.split("@")[0], taken);
++    const code = wanted ?? codeFromName(body.name ?? "", taken);
+     const { error } = await admin
+       .from("ambassadors")
+       .insert({ user_id: userId, code, display_name: body.name ?? null, invited_by: actor });
+diff --git a/app/api/campaigns/[id]/groups/route.ts b/app/api/campaigns/[id]/groups/route.ts
+index c6f247ad..1211b517 100644
+--- a/app/api/campaigns/[id]/groups/route.ts
++++ b/app/api/campaigns/[id]/groups/route.ts
+@@ -16,6 +16,8 @@ import { NextResponse } from "next/server";
+ import { corsPreflight, withCors } from "@/lib/api/cors";
+ import { julyCampaignRoutes } from "@/lib/campaigns/flags";
+ import { makeInviteCode } from "@/lib/campaigns/groups";
++import { readerName } from "@/lib/profile/readerName";
++import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { ipKey, rateLimited } from "@/lib/security/ratelimit";
+ import { campaignGroupCreateSchema } from "@/lib/security/schemas";
+ import { createAdminClient } from "@/lib/supabase/admin";
+@@ -29,18 +31,6 @@ async function authUser(req: Request) {
+   return user;
+ }
+ 
+-/** The display name to record on the roster, from the reader's own metadata. */
+-function displayName(user: {
+-  email?: string;
+-  user_metadata?: Record<string, unknown>;
+-}): string {
+-  const meta = user.user_metadata ?? {};
+-  const given = typeof meta.display_name === "string" ? meta.display_name.trim() : "";
+-  if (given) return given.slice(0, 80);
+-  const local = user.email?.split("@")[0];
+-  return (local || "Reader").slice(0, 80);
+-}
+-
+ async function handleGET(req: Request, id: string) {
+   if (!julyCampaignRoutes()) {
+     return NextResponse.json({ error: "Not found." }, { status: 404 });
+@@ -85,6 +75,7 @@ async function handleGET(req: Request, id: string) {
+     .eq("group_id", groupId)
+     .order("joined_at", { ascending: true })
+     .limit(500);
++  await tidyNames(admin, members ?? [], { name: "member_name", id: "user_id" });
+ 
+   return NextResponse.json({ group, members: members ?? [] });
+ }
+@@ -190,7 +181,7 @@ async function handlePOST(req: Request, id: string) {
+     .insert({
+       group_id: created.id,
+       user_id: user.id,
+-      member_name: displayName(user),
++      member_name: readerName(user),
+     });
+   if (memberError) {
+     // The group exists but its creator is not in it, which would leave an
+diff --git a/app/api/campaigns/[id]/thread/route.ts b/app/api/campaigns/[id]/thread/route.ts
+index da2c7f79..1fa1b199 100644
+--- a/app/api/campaigns/[id]/thread/route.ts
++++ b/app/api/campaigns/[id]/thread/route.ts
+@@ -5,6 +5,7 @@ import { campaignsCaller } from "@/lib/campaigns/opening";
+ import { hiddenLists, mayOpen, readCampaignRow } from "@/lib/campaigns/server";
+ import { readThread, removeNote, writeNote } from "@/lib/campaigns/thread";
+ import { requestStanding } from "@/lib/community/adminStanding";
++import { readerName } from "@/lib/profile/readerName";
+ import { ipKey, rateLimited } from "@/lib/security/ratelimit";
+ import { campaignNoteSchema } from "@/lib/security/schemas";
+ import { createAdminClient } from "@/lib/supabase/admin";
+@@ -99,8 +100,7 @@ async function handleDELETE(req: Request, id: string) {
+   // else needs to be able to open it.
+   if (!row || row.status === "removed" || (row.creator_id !== who.user.id && !(await mayOpen(admin, row, who.user.id)))) return NOT_FOUND();
+ 
+-  const meta = (who.user.user_metadata ?? {}) as { display_name?: string };
+-  const name = (meta.display_name ?? "").trim() || (typeof row.creator_name === "string" ? row.creator_name : "") || "Reader";
++  const name = readerName(who.user);
+   const removed = await removeNote(admin, { id: who.user.id, email: who.user.email ?? null, name }, row, noteId);
+   if (!removed.ok) return NextResponse.json({ error: removed.error }, { status: removed.status });
+   return NextResponse.json({ ok: true });
+diff --git a/app/api/campaigns/groups/route.ts b/app/api/campaigns/groups/route.ts
+index b9694037..ee2c9134 100644
+--- a/app/api/campaigns/groups/route.ts
++++ b/app/api/campaigns/groups/route.ts
+@@ -12,6 +12,7 @@ import { NextResponse } from "next/server";
+ 
+ import { corsPreflight, corsRoute } from "@/lib/api/cors";
+ import { julyCampaignRoutes } from "@/lib/campaigns/flags";
++import { readerName } from "@/lib/profile/readerName";
+ import { ipKey, rateLimited } from "@/lib/security/ratelimit";
+ import { campaignGroupJoinSchema } from "@/lib/security/schemas";
+ import { createAdminClient } from "@/lib/supabase/admin";
+@@ -25,17 +26,6 @@ async function authUser(req: Request) {
+   return user;
+ }
+ 
+-function displayName(user: {
+-  email?: string;
+-  user_metadata?: Record<string, unknown>;
+-}): string {
+-  const meta = user.user_metadata ?? {};
+-  const given = typeof meta.display_name === "string" ? meta.display_name.trim() : "";
+-  if (given) return given.slice(0, 80);
+-  const local = user.email?.split("@")[0];
+-  return (local || "Reader").slice(0, 80);
+-}
+-
+ async function handlePOST(req: Request) {
+   if (!julyCampaignRoutes()) {
+     return NextResponse.json({ error: "Not found." }, { status: 404 });
+@@ -116,7 +106,7 @@ async function handlePOST(req: Request) {
+   const { error } = await admin.from("prayer_campaign_group_members").insert({
+     group_id: group.id,
+     user_id: user.id,
+-    member_name: displayName(user),
++    member_name: readerName(user),
+   });
+   if (error) {
+     if (error.code === "23505") {
+diff --git a/app/api/circles/join/route.ts b/app/api/circles/join/route.ts
+index fe5d444d..ca1182ae 100644
+--- a/app/api/circles/join/route.ts
++++ b/app/api/circles/join/route.ts
+@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
+ 
+ import { corsPreflight, corsRoute } from "@/lib/api/cors";
+ import { circlesEnabled } from "@/lib/circles/circles";
+-import { circleUser, memberName } from "@/lib/circles/server";
++import { circleUser } from "@/lib/circles/server";
++import { readerName } from "@/lib/profile/readerName";
+ import { ipKey, rateLimited } from "@/lib/security/ratelimit";
+ import { campaignGroupJoinSchema } from "@/lib/security/schemas";
+ import { createAdminClient } from "@/lib/supabase/admin";
+@@ -43,7 +44,7 @@ async function handlePOST(req: Request) {
+ 
+   const { error } = await admin
+     .from("prayer_campaign_group_members")
+-    .insert({ group_id: found.id, user_id: user.id, member_name: memberName(user) });
++    .insert({ group_id: found.id, user_id: user.id, member_name: readerName(user) });
+   if (error && error.code !== "23505") {
+     console.warn("[circles] join failed", error.message);
+     return NextResponse.json({ error: "Couldn't join that circle. Please try again." }, { status: 500 });
+diff --git a/app/api/circles/route.ts b/app/api/circles/route.ts
+index 745cd302..fd8ed1b8 100644
+--- a/app/api/circles/route.ts
++++ b/app/api/circles/route.ts
+@@ -5,7 +5,9 @@ import { NextResponse } from "next/server";
+ import { corsPreflight, corsRoute } from "@/lib/api/cors";
+ import { makeInviteCode } from "@/lib/campaigns/groups";
+ import { circlesEnabled, readByDay, type Circle, type CircleKind } from "@/lib/circles/circles";
+-import { circleUser, memberName, one } from "@/lib/circles/server";
++import { circleUser, one } from "@/lib/circles/server";
++import { readerName } from "@/lib/profile/readerName";
++import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { rateLimited } from "@/lib/security/ratelimit";
+ import { circleCreateSchema } from "@/lib/security/schemas";
+ import { createAdminClient } from "@/lib/supabase/admin";
+@@ -55,6 +57,7 @@ async function handleGET(req: Request) {
+     admin.from("group_path_days").select("group_id, user_id, day").in("group_id", ids),
+   ]);
+   const memberRows = (members ?? []) as { group_id: string; user_id: string; member_name: string }[];
++  await tidyNames(admin, memberRows, { name: "member_name", id: "user_id" });
+   const dayRows = (days ?? []) as { group_id: string; user_id: string; day: number }[];
+ 
+   const circles: Circle[] = groups.map((g) => {
+@@ -124,7 +127,7 @@ async function handlePOST(req: Request) {
+ 
+   const { error: memberError } = await admin
+     .from("prayer_campaign_group_members")
+-    .insert({ group_id: created.id, user_id: user.id, member_name: memberName(user) });
++    .insert({ group_id: created.id, user_id: user.id, member_name: readerName(user) });
+   if (memberError) {
+     // A circle its creator is not in could never be reached: take it away again.
+     await admin.from("prayer_campaign_groups").delete().eq("id", created.id);
+diff --git a/app/api/community/block/route.ts b/app/api/community/block/route.ts
+index 5ff36e74..c76efd71 100644
+--- a/app/api/community/block/route.ts
++++ b/app/api/community/block/route.ts
+@@ -5,6 +5,7 @@ import { corsPreflight, corsRoute } from "@/lib/api/cors";
+ import { communityEnabled } from "@/lib/community/flags";
+ import { isWithdrawn } from "@/lib/community/withdrawn";
+ import { normalizeHandle } from "@/lib/profile/handle";
++import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { identity } from "@/lib/profile/server";
+ import { ipKey, rateLimited } from "@/lib/security/ratelimit";
+ import { createAdminClient } from "@/lib/supabase/admin";
+@@ -65,7 +66,7 @@ async function handleGET(req: Request) {
+   const admin = createAdminClient();
+   const { data, error } = await admin
+     .from("community_blocks")
+-    .select("id, blocked_name, created_at")
++    .select("id, blocked_id, blocked_name, created_at")
+     .eq("blocker_id", user.id)
+     .order("created_at", { ascending: false })
+     .limit(200);
+@@ -80,7 +81,10 @@ async function handleGET(req: Request) {
+       { status: 500 },
+     );
+   }
+-  return NextResponse.json({ blocks: data ?? [] });
++  const rows = (data ?? []) as { id: string; blocked_id: string; blocked_name: string; created_at: string }[];
++  await tidyNames(admin, rows, { name: "blocked_name", id: "blocked_id" });
++  // The id is for the name alone and goes no further.
++  return NextResponse.json({ blocks: rows.map(({ id, blocked_name, created_at }) => ({ id, blocked_name, created_at })) });
+ }
+ 
+ async function handlePOST(req: Request) {
+@@ -154,6 +158,7 @@ async function handlePOST(req: Request) {
+     );
+   }
+ 
++  await tidyNames(admin, [author], { name: "author_name", id: "user_id" });
+   const { error } = await admin.from("community_blocks").insert({
+     blocker_id: user.id,
+     blocked_id: author.user_id,
+diff --git a/app/api/community/mute/route.ts b/app/api/community/mute/route.ts
+index 9996bd4f..851df1f8 100644
+--- a/app/api/community/mute/route.ts
++++ b/app/api/community/mute/route.ts
+@@ -5,6 +5,7 @@ import { corsPreflight, corsRoute } from "@/lib/api/cors";
+ import { communityEnabled } from "@/lib/community/flags";
+ import { notYet, signedInUser } from "@/lib/community/social";
+ import { normalizeHandle } from "@/lib/profile/handle";
++import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { identity } from "@/lib/profile/server";
+ import { ipKey, rateLimited } from "@/lib/security/ratelimit";
+ import { createAdminClient } from "@/lib/supabase/admin";
+@@ -65,7 +66,7 @@ async function handleGET(req: Request) {
+   const admin = createAdminClient();
+   const { data, error } = await admin
+     .from("community_mutes")
+-    .select("id, muted_name, created_at")
++    .select("id, muted_id, muted_name, created_at")
+     .eq("muter_id", user.id)
+     .order("created_at", { ascending: false })
+     .limit(200);
+@@ -75,7 +76,10 @@ async function handleGET(req: Request) {
+     console.error("[community] mute list failed", error.message);
+     return NextResponse.json({ error: "Could not load the readers you have muted." }, { status: 500 });
+   }
+-  return NextResponse.json({ mutes: data ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
++  const rows = (data ?? []) as { id: string; muted_id: string; muted_name: string; created_at: string }[];
++  await tidyNames(admin, rows, { name: "muted_name", id: "muted_id" });
++  // The id is for the name alone and goes no further.
++  return NextResponse.json({ mutes: rows.map(({ id, muted_name, created_at }) => ({ id, muted_name, created_at })) }, { headers: { "Cache-Control": "private, no-store" } });
+ }
+ 
+ async function handlePOST(req: Request) {
+@@ -99,6 +103,7 @@ async function handlePOST(req: Request) {
+   if (!author) return NextResponse.json({ error: "Not found." }, { status: 404 });
+   if (author.id === user.id) return NextResponse.json({ error: "You cannot mute yourself." }, { status: 400 });
+ 
++  await tidyNames(admin, [author], { name: "name", id: "id" });
+   const { error } = await admin
+     .from("community_mutes")
+     .insert({ muter_id: user.id, muted_id: author.id, muted_name: author.name.slice(0, 80) });
+diff --git a/app/api/community/notifications/route.ts b/app/api/community/notifications/route.ts
+index 8258dcbc..40b195be 100644
+--- a/app/api/community/notifications/route.ts
++++ b/app/api/community/notifications/route.ts
+@@ -17,6 +17,7 @@ import { NextResponse } from "next/server";
+ import { corsPreflight, withCors } from "@/lib/api/cors";
+ import { readClergyNews } from "@/lib/community/clergyNewsRead";
+ import { communityEnabled } from "@/lib/community/flags";
++import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { ipKey, rateLimited } from "@/lib/security/ratelimit";
+ import { createAdminClient } from "@/lib/supabase/admin";
+ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
+@@ -29,7 +30,7 @@ const COLS_WITH_HANDLE = `${COLS}, actor_handle`;
+ // A removal notice's two fields arrive with supabase/migrations/20261110204814_removal_notices.sql.
+ const COLS_WITH_REMOVAL = `${COLS_WITH_HANDLE}, target_kind, reason`;
+ 
+-type Row = { kind?: string; read_at: string | null; target_kind?: string | null; post_id?: string | null; campaign_id?: string | null };
++type Row = { kind?: string; actor_name?: string; actor_handle?: string | null; read_at: string | null; target_kind?: string | null; post_id?: string | null; campaign_id?: string | null };
+ 
+ /**
+  * The notices 1.9 added are handed only to an inbox that asks for them with
+@@ -175,6 +176,8 @@ async function handleGET(req: Request) {
+   const asksNew = asksForNewNotices(req);
+   // Said again here, so that no older app is ever handed a row it cannot draw, whatever the question above became.
+   const rows = ((data ?? []) as unknown as Row[]).filter((r) => (level >= 3 || !isTagNotice(r)) && (level >= 4 || !isLikeOrShare(r)));
++  // A notice keeps the name it was written with (lib/profile/readerNameServer.ts).
++  await tidyNames(createAdminClient(), rows, { name: "actor_name", handle: "actor_handle" });
+   const notifications = asksNew ? await withCampaignIds(rows) : rows.filter((r) => !isNewNotice(r));
+ 
+   // Count over the whole table, not over the fifty rows we just fetched.
+diff --git a/app/api/community/posts/[id]/replies/route.ts b/app/api/community/posts/[id]/replies/route.ts
+index 937b6fd6..389fb61d 100644
+--- a/app/api/community/posts/[id]/replies/route.ts
++++ b/app/api/community/posts/[id]/replies/route.ts
+@@ -14,6 +14,7 @@ import { communityEnabled } from "@/lib/community/flags";
+ import { callerIsGroupMember } from "@/lib/community/groupAccess";
+ import { blockedBy, notifyMentions, notifyOfReply } from "@/lib/community/notify";
+ import { censorName, censorPost } from "@/lib/moderation/server";
++import { readerName } from "@/lib/profile/readerName";
+ import { ensureCleanHandle } from "@/lib/profile/server";
+ import { ipKey, rateLimited } from "@/lib/security/ratelimit";
+ import { communityReplySchema } from "@/lib/security/schemas";
+@@ -282,13 +283,7 @@ async function handlePOST(req: Request, id: string) {
+     return NextResponse.json({ error: "You can't reply to this post.", code: "blocked" }, { status: 403 });
+   }
+ 
+-  const meta = (user.user_metadata ?? {}) as {
+-    display_name?: string;
+-  };
+-  const authorName =
+-    (meta.display_name ?? "").trim() ||
+-    (user.email ? user.email.split("@")[0] : "") ||
+-    "Reader";
++  const authorName = readerName(user);
+ 
+   // The word filter (lib/moderation), as on posts: masked, asked first, held
+   // for a moderator.
+diff --git a/app/api/community/posts/route.ts b/app/api/community/posts/route.ts
+index 80ea363c..f2b59d68 100644
+--- a/app/api/community/posts/route.ts
++++ b/app/api/community/posts/route.ts
+@@ -17,6 +17,7 @@ import { notifyClergyOfQuestion, notifyMentions } from "@/lib/community/notify";
+ import { isWithdrawn, shownPosts, WITHDRAWN, withdrawnPost } from "@/lib/community/withdrawn";
+ import { attachableCampaign, attachedCampaigns } from "@/lib/community/attachedCampaign";
+ import { censorName, censorPost } from "@/lib/moderation/server";
++import { readerName } from "@/lib/profile/readerName";
+ import { ensureCleanHandle } from "@/lib/profile/server";
+ import { communityEnabled } from "@/lib/community/flags";
+ import { ipKey, rateLimited } from "@/lib/security/ratelimit";
+@@ -543,13 +544,7 @@ async function handlePOST(req: Request) {
+     );
+   }
+ 
+-  const meta = (user.user_metadata ?? {}) as {
+-    display_name?: string;
+-  };
+-  const authorName =
+-    (meta.display_name ?? "").trim() ||
+-    (user.email ? user.email.split("@")[0] : "") ||
+-    "Reader";
++  const authorName = readerName(user);
+ 
+   // The quotation is built HERE, from our own library, never accepted from
+   // the caller. A share that cannot be traced to the work it cites is
+diff --git a/app/api/trapeza/[id]/reviews/route.ts b/app/api/trapeza/[id]/reviews/route.ts
+index 5b50d673..3b7c820e 100644
+--- a/app/api/trapeza/[id]/reviews/route.ts
++++ b/app/api/trapeza/[id]/reviews/route.ts
+@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
+ 
+ import { corsPreflight, withCors } from "@/lib/api/cors";
+ import { isTableAbsent } from "@/lib/admin/tableAbsent";
++import { readerName } from "@/lib/profile/readerName";
+ import { isRecipeId } from "@/lib/trapeza/catalog";
+ import { trapezaEnabled } from "@/lib/trapeza/flags";
+ import { KITCHEN_BUCKET, kitchenObjectPath, newKitchenPhotoPaths } from "@/lib/trapeza/photos";
+@@ -165,11 +166,7 @@ async function handlePOST(req: Request, id: string) {
+   }
+ 
+   // Name and picture copied at write time, as community posts do.
+-  const meta = (user.user_metadata ?? {}) as { display_name?: string };
+-  const authorName =
+-    ((meta.display_name ?? "").trim() ||
+-      (user.email ? user.email.split("@")[0] : "") ||
+-      "Reader").slice(0, 80);
++  const authorName = readerName(user);
+   // The sign-in's picture, unless a moderator has taken theirs down
+   // (lib/profile/signInPicture.ts).
+   const picture = signInPicture(user);
+diff --git a/components/auth/SignUpForm.tsx b/components/auth/SignUpForm.tsx
+index d2788462..803ebe72 100644
+--- a/components/auth/SignUpForm.tsx
++++ b/components/auth/SignUpForm.tsx
+@@ -4,6 +4,7 @@ import Link from "next/link";
+ import { useRouter } from "next/navigation";
+ import { useRef, useState, useSyncExternalStore } from "react";
+ import { nextPath, withNext } from "@/lib/auth/nextPath";
++import { NAME_MAX } from "@/lib/profile/displayName";
+ import { createClient } from "@/lib/supabase/client";
+ import { recordAcceptance } from "@/lib/legal/recordAcceptance";
+ import { authOrigin } from "@/lib/site";
+@@ -154,7 +155,7 @@ export function SignUpForm() {
+           value={displayName}
+           onChange={(e) => setDisplayName(e.target.value)}
+           placeholder={t("campaigns.new.namePlaceholder")}
+-          maxLength={64}
++          maxLength={NAME_MAX}
+           className="w-full bg-paper/[0.04] border border-paper/20 rounded-pill px-4 py-3 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none focus:border-paper/55 transition-colors"
+         />
+       </div>
+diff --git a/components/campaigns/StartCampaign.tsx b/components/campaigns/StartCampaign.tsx
+index 7737fc28..3663a8de 100644
+--- a/components/campaigns/StartCampaign.tsx
++++ b/components/campaigns/StartCampaign.tsx
+@@ -59,6 +59,7 @@ import { goBack } from "@/lib/nav/goBack";
+ import { deviceRegion } from "@/lib/onboarding/clergy";
+ import { useAndroidBack } from "@/lib/platform/useAndroidBack";
+ import { getPrayerIcon } from "@/lib/prayers/icons";
++import { readerName } from "@/lib/profile/readerName";
+ import { todayKey } from "@/lib/rhythm/dayKey";
+ import { resolveUser } from "@/lib/supabase/resolveUser";
+ import { isSheetUp, lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
+@@ -160,8 +161,8 @@ export function StartCampaign() {
+         setWriter("out");
+         return;
+       }
+-      const meta = (auth.user.user_metadata ?? {}) as { display_name?: string; avatar_url?: string };
+-      setWriter({ name: (meta.display_name ?? "").trim() || auth.user.email?.split("@")[0] || "Reader", avatar: meta.avatar_url || null });
++      const meta = (auth.user.user_metadata ?? {}) as { avatar_url?: string };
++      setWriter({ name: readerName(auth.user), avatar: meta.avatar_url || null });
+       // Their circles, for "Who can see it". A reader in none is offered no choice.
+       void fetchCircles().then((found) => {
+         if (live) setCircles(found.circles);
+diff --git a/components/community/ClergyWelcomeHost.tsx b/components/community/ClergyWelcomeHost.tsx
+index b7cd5323..a79bddf5 100644
+--- a/components/community/ClergyWelcomeHost.tsx
++++ b/components/community/ClergyWelcomeHost.tsx
+@@ -16,7 +16,7 @@ import { partForTap, partIsHere } from "@/lib/errors/partIsHere";
+ import { isOnboarded, readResumeStage } from "@/lib/onboarding/state";
+ import { fetchMyProfile } from "@/lib/profile/client";
+ import type { ClergyMark } from "@/lib/profile/clergy";
+-import { readerName } from "@/lib/profile/myPicture";
++import { readerName } from "@/lib/profile/readerName";
+ import { onlyTheHashChanges } from "@/lib/push/open";
+ import { readLocalSessionUser } from "@/lib/supabase/localSession";
+ import { OVER_THE_PAGE } from "@/lib/ui/inPageMove";
+diff --git a/components/community/CommunityClient.tsx b/components/community/CommunityClient.tsx
+index 301eebab..00173101 100644
+--- a/components/community/CommunityClient.tsx
++++ b/components/community/CommunityClient.tsx
+@@ -67,6 +67,7 @@ import {
+   type CommunityPost,
+   type CommunityReply,
+ } from "@/lib/community/types";
++import { readerName } from "@/lib/profile/readerName";
+ import { readLocalSessionUser } from "@/lib/supabase/localSession";
+ import { resolveUser } from "@/lib/supabase/resolveUser";
+ import { cn } from "@/lib/cn";
+@@ -157,10 +158,10 @@ type Me = { id: string; name: string; avatar: string | null } | null;
+ 
+ /** The reader as the feed names them, from their account. */
+ function meOf(user: User): NonNullable<Me> {
+-  const meta = (user.user_metadata ?? {}) as { display_name?: string; avatar_url?: string };
++  const meta = (user.user_metadata ?? {}) as { avatar_url?: string };
+   return {
+     id: user.id,
+-    name: (meta.display_name ?? "").trim() || user.email?.split("@")[0] || "Reader",
++    name: readerName(user),
+     avatar: meta.avatar_url || null,
+   };
+ }
+diff --git a/components/mobile/YouMobile.tsx b/components/mobile/YouMobile.tsx
+index 91499a26..5ca4fee5 100644
+--- a/components/mobile/YouMobile.tsx
++++ b/components/mobile/YouMobile.tsx
+@@ -75,7 +75,7 @@ import { useJournal } from "@/lib/bible/journal";
+ import { useBookmarks } from "@/lib/bookmarks";
+ import { useJournalRecords } from "@/lib/journal/entries";
+ import { journalFeed } from "@/lib/journal/feed";
+-import { readerName } from "@/lib/profile/myPicture";
++import { readerName } from "@/lib/profile/readerName";
+ import { useLearning } from "@/lib/remember/useLearning";
+ import { useLearnSheets } from "@/components/learn/LearnSheets";
+ import { todayKey } from "@/lib/rhythm/dayKey";
+diff --git a/components/profile/ReaderCard.tsx b/components/profile/ReaderCard.tsx
+index b777b484..de19202a 100644
+--- a/components/profile/ReaderCard.tsx
++++ b/components/profile/ReaderCard.tsx
+@@ -12,7 +12,7 @@ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+ import { cn } from "@/lib/cn";
+ import { isBadgeId } from "@/lib/profile/badges";
+ import { useMyCard } from "@/lib/profile/myCard";
+-import { readerName } from "@/lib/profile/myPicture";
++import { readerName } from "@/lib/profile/readerName";
+ import { readLocalSessionUser } from "@/lib/supabase/localSession";
+ 
+ const EDIT = "/account/profile/edit";
+diff --git a/components/shop/WriteReviewForm.tsx b/components/shop/WriteReviewForm.tsx
+index 18678751..c412d5b7 100644
+--- a/components/shop/WriteReviewForm.tsx
++++ b/components/shop/WriteReviewForm.tsx
+@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
+ 
+ import { Star } from "@/components/ui/icons/Star";
+ import { cn } from "@/lib/cn";
++import { chosenName } from "@/lib/profile/readerName";
+ import { submitReview } from "@/lib/shop/catalogClient";
+ import { createClient } from "@/lib/supabase/client";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+@@ -48,9 +49,8 @@ export function WriteReviewForm({
+       .auth.getUser()
+       .then(({ data }) => {
+         if (cancelled) return;
+-        const meta = data.user?.user_metadata as { display_name?: string } | null;
+-        const raw = meta?.display_name || data.user?.email?.split("@")[0] || "";
+-        setName(formatReviewerName(raw));
++        // The name they chose; with none the field stays empty, for them to fill or leave.
++        setName(formatReviewerName(chosenName(data.user)));
+       })
+       .catch(() => {
+         /* signed out / offline: leave the name blank */
+diff --git a/components/shop/WriteStoreReviewForm.tsx b/components/shop/WriteStoreReviewForm.tsx
+index 90ed246e..36e60ae1 100644
+--- a/components/shop/WriteStoreReviewForm.tsx
++++ b/components/shop/WriteStoreReviewForm.tsx
+@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
+ 
+ import { Star } from "@/components/ui/icons/Star";
+ import { cn } from "@/lib/cn";
++import { chosenName } from "@/lib/profile/readerName";
+ import { submitStoreReview } from "@/lib/shop/catalogClient";
+ import { createClient } from "@/lib/supabase/client";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+@@ -49,9 +50,8 @@ export function WriteStoreReviewForm({
+       .auth.getUser()
+       .then(({ data }) => {
+         if (cancelled) return;
+-        const meta = data.user?.user_metadata as { display_name?: string } | null;
+-        const raw = meta?.display_name || data.user?.email?.split("@")[0] || "";
+-        setName(formatReviewerName(raw));
++        // The name they chose; with none the field stays empty, for them to fill or leave.
++        setName(formatReviewerName(chosenName(data.user)));
+       })
+       .catch(() => {
+         /* signed out / offline: leave the name blank */
+diff --git a/lib/campaigns/moderation.ts b/lib/campaigns/moderation.ts
+index 0eb5825d..b17d64ce 100644
+--- a/lib/campaigns/moderation.ts
++++ b/lib/campaigns/moderation.ts
+@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
+ 
+ import { AUTO, logMod, type ModActor, type ModResult } from "@/lib/community/moderation";
+ import { writeRemovalNotice, type RemovalReason } from "@/lib/community/removal";
++import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { removeOwnedUpload } from "@/lib/security/uploadOwners";
+ 
+ import { sendCareNote } from "./careSend";
+@@ -58,7 +59,9 @@ async function read(admin: SupabaseClient, id: string): Promise<Row | null> {
+     reworkAbsent(error);
+     return null;
+   }
+-  return (data as unknown as Row | null) ?? null;
++  const row = (data as unknown as Row | null) ?? null;
++  await tidyNames(admin, [row], { name: "creator_name", id: "creator_id" });
++  return row;
+ }
+ 
+ const summary = (c: Row) => `${c.creator_name ?? "A reader"}: ${excerpt(c.title)}`;
+@@ -379,6 +382,7 @@ export async function readWaitingCampaigns(admin: SupabaseClient): Promise<{ row
+     throw new Error(error.message);
+   }
+   const read = (data ?? []) as unknown as Record<string, unknown>[];
++  await tidyNames(admin, read, { name: "creator_name", handle: "creator_handle" });
+   // One kept to a circle says which: the moderator reads it knowing who will see it.
+   const circles = await circleNames(
+     admin,
+@@ -415,7 +419,7 @@ const str = (v: unknown): string | null => (typeof v === "string" && v ? v : nul
+ export async function readOpenCampaignReports(admin: SupabaseClient): Promise<{ rows: OpenCampaignReport[]; live: boolean }> {
+   const { data, error } = await admin
+     .from("prayer_campaign_reports")
+-    .select("id, reason, reason_code, created_at, campaign:prayer_campaigns(id, title, status, intention, subject_name, details, creator_name)")
++    .select("id, reason, reason_code, created_at, campaign:prayer_campaigns(id, title, status, intention, subject_name, details, creator_name, creator_handle)")
+     .eq("status", "open")
+     // A report of one picture is shown with the picture (./pictures.ts,
+     // readWaitingPictures), to the team alone, and not here as a report of
+@@ -427,10 +431,12 @@ export async function readOpenCampaignReports(admin: SupabaseClient): Promise<{
+     if (reworkAbsent(error)) return { rows: [], live: false };
+     throw new Error(error.message);
+   }
++  const reports = (data ?? []) as unknown as Record<string, unknown>[];
++  const campaignOf = (r: Record<string, unknown>) => ((Array.isArray(r.campaign) ? r.campaign[0] : r.campaign) ?? null) as Record<string, unknown> | null;
++  await tidyNames(admin, reports.map(campaignOf), { name: "creator_name", handle: "creator_handle" });
+   // Projected, as above: never who reported, never whose campaign.
+-  const rows = ((data ?? []) as unknown as Record<string, unknown>[]).map((r): OpenCampaignReport => {
+-    const embedded = Array.isArray(r.campaign) ? r.campaign[0] : r.campaign;
+-    const c = (embedded ?? null) as Record<string, unknown> | null;
++  const rows = reports.map((r): OpenCampaignReport => {
++    const c = campaignOf(r);
+     return {
+       id: String(r.id),
+       reason: str(r.reason),
+diff --git a/lib/campaigns/pictures.ts b/lib/campaigns/pictures.ts
+index 8337884e..861facc7 100644
+--- a/lib/campaigns/pictures.ts
++++ b/lib/campaigns/pictures.ts
+@@ -7,6 +7,7 @@ import { isTableAbsent } from "@/lib/admin/tableAbsent";
+ import { AUTO, logMod, type ModActor, type ModResult } from "@/lib/community/moderation";
+ import { writeRemovalNotice, type RemovalReason } from "@/lib/community/removal";
+ import { findLinks } from "@/lib/community/spam";
++import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { forgetUploads, recordUploadOwner } from "@/lib/security/uploadOwners";
+ import { normalizeShopImage, type NormalizedImage } from "@/lib/shop/imageNormalize";
+ 
+@@ -446,6 +447,7 @@ async function campaignOf(admin: SupabaseClient, campaignId: string): Promise<{
+   const { data } = await admin.from("prayer_campaigns").select("id, creator_id, status, title, creator_name").eq("id", campaignId).maybeSingle();
+   const c = data as { creator_id?: string; status?: string; title?: string; creator_name?: string | null } | null;
+   if (!c?.creator_id) return null;
++  await tidyNames(admin, [c], { name: "creator_name", id: "creator_id" });
+   return { creator_id: c.creator_id, status: String(c.status ?? ""), title: String(c.title ?? ""), creator_name: c.creator_name ?? null };
+ }
+ 
+@@ -757,9 +759,11 @@ export async function readWaitingPictures(admin: SupabaseClient): Promise<{ rows
+   if (rows.length === 0) return { rows: [], live: true };
+   const { data: campaigns } = await admin
+     .from("prayer_campaigns")
+-    .select("id, title, creator_name, status")
++    .select("id, title, creator_id, creator_name, status")
+     .in("id", [...new Set(rows.map((r) => r.campaign_id))]);
+-  const byId = new Map(((campaigns ?? []) as { id: string; title: string; creator_name: string | null; status: string }[]).map((c) => [c.id, c]));
++  const theirs = (campaigns ?? []) as { id: string; title: string; creator_id: string; creator_name: string | null; status: string }[];
++  await tidyNames(admin, theirs, { name: "creator_name", id: "creator_id" });
++  const byId = new Map(theirs.map((c) => [c.id, c]));
+   const out: WaitingPicture[] = [];
+   for (const row of rows) {
+     const c = byId.get(row.campaign_id);
+diff --git a/lib/campaigns/server.ts b/lib/campaigns/server.ts
+index 9495e30f..7e9b0c24 100644
+--- a/lib/campaigns/server.ts
++++ b/lib/campaigns/server.ts
+@@ -9,6 +9,8 @@ import { readTrust } from "@/lib/community/trustServer";
+ import { censorName, censorPost } from "@/lib/moderation/server";
+ import { isCountry } from "@/lib/onboarding/clergy";
+ import { handleProblem, normalizeHandle } from "@/lib/profile/handle";
++import { readerName } from "@/lib/profile/readerName";
++import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { ensureCleanHandle } from "@/lib/profile/server";
+ import { rateLimited } from "@/lib/security/ratelimit";
+ import { pageAllSettled } from "@/lib/supabase/pageAll";
+@@ -78,7 +80,9 @@ export async function readCampaignRow(admin: SupabaseClient, id: string): Promis
+     console.warn("[campaigns] read failed", error.message);
+     return { ok: false, why: "failed" };
+   }
+-  return { ok: true, value: (data as unknown as CampaignRow | null) ?? null };
++  const row = (data as unknown as CampaignRow | null) ?? null;
++  await tidyNames(admin, [row], { name: "creator_name", id: "creator_id" });
++  return { ok: true, value: row };
+ }
+ 
+ /**
+@@ -218,6 +222,7 @@ export async function listBoard(
+     return { ok: false, why: "failed" };
+   }
+   const rows = ((data ?? []) as unknown as CampaignRow[]).filter((r) => !isOver(r, now));
++  await tidyNames(admin, rows, { name: "creator_name", id: "creator_id" });
+   return { ok: true, value: { campaigns: rows.map((r) => forReader(r, opts.userId)), personalised: hidden.length > 0 } };
+ }
+ 
+@@ -269,6 +274,7 @@ export async function listByCreator(admin: SupabaseClient, opts: { handle: strin
+   const rows = ((data ?? []) as unknown as CampaignRow[]).filter(
+     (r) => (r.status === "active" && !isOver(r, now)) || (r.for_whom === "departed" && r.keep_after_end === true && isOver(r, now)),
+   );
++  await tidyNames(admin, rows, { name: "creator_name", id: "creator_id" });
+   return { ok: true, value: rows.slice(0, PROFILE_CAMPAIGNS_MAX).map((r) => forReader(r, opts.userId)) };
+ }
+ 
+@@ -358,7 +364,9 @@ export async function listMany(
+     console.warn("[campaigns] many read failed", readError.message);
+     return { ok: false, why: "failed" };
+   }
+-  const byId = new Map(((found ?? []) as unknown as CampaignRow[]).filter((r) => !isOver(r, now)).map((r) => [r.id, r]));
++  const running = ((found ?? []) as unknown as CampaignRow[]).filter((r) => !isOver(r, now));
++  await tidyNames(admin, running, { name: "creator_name", id: "creator_id" });
++  const byId = new Map(running.map((r) => [r.id, r]));
+   const campaigns = ids
+     .map((id) => byId.get(id))
+     .filter((r): r is CampaignRow => Boolean(r))
+@@ -382,6 +390,7 @@ export async function listStarted(admin: SupabaseClient, userId: string): Promis
+     return { ok: false, why: "failed" };
+   }
+   const rows = (data ?? []) as unknown as CampaignRow[];
++  await tidyNames(admin, rows, { name: "creator_name", id: "creator_id" });
+   // Its creator is told which circle each of theirs is kept to.
+   const names = await circleNames(admin, rows.filter((r) => r.audience === "circle").map((r) => r.circle_id));
+   return { ok: true, value: rows.map((r) => forReader(r, userId, r.circle_id ? (names.get(r.circle_id) ?? null) : null)) };
+@@ -422,6 +431,7 @@ export async function listCircles(
+   }
+   const nameOf = new Map(circles.map((c) => [c.id, c.name]));
+   const rows = ((data ?? []) as unknown as CampaignRow[]).filter((r) => !isOver(r, now) && typeof r.circle_id === "string" && nameOf.has(r.circle_id));
++  await tidyNames(admin, rows, { name: "creator_name", id: "creator_id" });
+   return { ok: true, value: { circles, campaigns: rows.map((r) => forReader(r, opts.userId, nameOf.get(r.circle_id as string) ?? null)) } };
+ }
+ 
+@@ -458,6 +468,7 @@ export async function listCarried(admin: SupabaseClient, userId: string, now: nu
+     return { ok: false, why: "failed" };
+   }
+   const campaigns = (found ?? []) as unknown as CampaignRow[];
++  await tidyNames(admin, campaigns, { name: "creator_name", id: "creator_id" });
+   const byId = new Map(campaigns.map((c) => [c.id, c]));
+   // One kept to a circle is carried only while its reader is still in that circle.
+   const kept = campaigns.filter((c) => c.audience === "circle").map((c) => c.circle_id);
+@@ -616,8 +627,7 @@ export async function startCampaign(
+ 
+   // The creator as Community shows them, kept on the row.
+   await ensureCleanHandle(admin, user.id);
+-  const meta = (user.user_metadata ?? {}) as { display_name?: string };
+-  const written = (meta.display_name ?? "").trim() || (user.email ? user.email.split("@")[0] : "") || "Reader";
++  const written = readerName(user);
+   const [shownName, profile] = await Promise.all([
+     censorName(admin, written),
+     admin.from("profiles").select("handle").eq("id", user.id).maybeSingle(),
+diff --git a/lib/campaigns/thread.ts b/lib/campaigns/thread.ts
+index 0436b83e..a8b9efd2 100644
+--- a/lib/campaigns/thread.ts
++++ b/lib/campaigns/thread.ts
+@@ -10,6 +10,8 @@ import { blockedBy } from "@/lib/community/notify";
+ import { findLinks } from "@/lib/community/spam";
+ import { censorName, censorPost } from "@/lib/moderation/server";
+ import { isClergyMark } from "@/lib/profile/clergy";
++import { readerName } from "@/lib/profile/readerName";
++import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { ensureCleanHandle } from "@/lib/profile/server";
+ import { signInPicture } from "@/lib/profile/signInPicture";
+ 
+@@ -189,7 +191,9 @@ export async function readThread(
+     return { ok: false, why: "failed" };
+   }
+   const muted = new Set(hidden.muted);
+-  const notes = ((data ?? []) as unknown as NoteRow[]).map((r) => publicNote(r, userId, muted));
++  const rows = (data ?? []) as unknown as NoteRow[];
++  await tidyNames(admin, rows, { name: "author_name", id: "user_id" });
++  const notes = rows.map((r) => publicNote(r, userId, muted));
+   return {
+     ok: true,
+     value: {
+@@ -298,8 +302,7 @@ export async function writeNote(
+   if (danger) hold = { reason: hold?.reason ?? "spam", detail: withDangerMark(hold?.detail) };
+ 
+   await ensureCleanHandle(admin, user.id);
+-  const meta = (user.user_metadata ?? {}) as { display_name?: string };
+-  const written = (meta.display_name ?? "").trim() || (user.email ? user.email.split("@")[0] : "") || "Reader";
++  const written = readerName(user);
+   const shownName = (await censorName(admin, written)).slice(0, 80);
+   const shownBody = censored.body ?? own;
+ 
+@@ -373,6 +376,7 @@ export async function removeNote(
+     return { ok: false, status: 500, error: "Couldn't take that off." };
+   }
+   const note = data as unknown as NoteRow | null;
++  await tidyNames(admin, [note], { name: "author_name", id: "user_id" });
+   if (!note || note.status === "removed") return { ok: false, status: 404, error: "Not found." };
+ 
+   if (note.user_id === user.id) {
+diff --git a/lib/circles/server.ts b/lib/circles/server.ts
+index e5ef46c7..df1e2879 100644
+--- a/lib/circles/server.ts
++++ b/lib/circles/server.ts
+@@ -11,15 +11,6 @@ export async function circleUser(req: Request) {
+   return user;
+ }
+ 
+-/** The name a circle shows for a member: their display name, else the start of their email. */
+-export function memberName(user: { email?: string; user_metadata?: Record<string, unknown> }): string {
+-  const meta = user.user_metadata ?? {};
+-  const given = typeof meta.display_name === "string" ? meta.display_name.trim() : "";
+-  if (given) return given.slice(0, 80);
+-  const local = user.email?.split("@")[0];
+-  return (local || "Reader").slice(0, 80);
+-}
+-
+ /** The row Supabase gives for an embedded relation: one object, or a list of one. */
+ export function one<T>(v: T | T[] | null | undefined): T | null {
+   if (Array.isArray(v)) return v[0] ?? null;
+diff --git a/lib/community/authorStatus.ts b/lib/community/authorStatus.ts
+index f36f199c..a511abe3 100644
+--- a/lib/community/authorStatus.ts
++++ b/lib/community/authorStatus.ts
+@@ -1,6 +1,7 @@
+ import type { SupabaseClient } from "@supabase/supabase-js";
+ 
+ import { censorName } from "@/lib/moderation/server";
++import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
+ 
+ /**
+@@ -23,9 +24,11 @@ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
+  * The name is the profile's display_name, which a change of name writes with
+  * the account's (components/profile/ProfileHero.tsx), with a listed word
+  * masked and cut to 80 as identity() gives it to the card. A profile with no
+- * name of its own leaves the post's.
++ * name of its own leaves the post's. A reader who chose none goes by "Reader",
++ * and so does the name kept on their post (lib/profile/readerNameServer.ts).
+  *
+- * One read of profiles for the whole list. Before the profile columns exist,
++ * One read of profiles for the whole list; a name its writer may never have
++ * chosen is asked about besides (lib/profile/readerNameServer.ts). Before the profile columns exist,
+  * or on any error, nobody has either: the post's own name stands, and the
+  * card draws the line when the profile comes, as it did.
+  */
+@@ -41,13 +44,23 @@ export async function authorsNow(admin: SupabaseClient, rows: readonly Record<st
+   const handles = [...new Set(rows.map((r) => r.author_handle).filter((h): h is string => typeof h === "string" && h.length > 0))];
+   const statuses = new Map<string, string>();
+   const names = new Map<string, string>();
+-  if (handles.length === 0) return { statuses, names };
++  if (handles.length === 0) {
++    await tidyNames(admin, rows, { name: "author_name" });
++    return { statuses, names };
++  }
+   const read = (cols: string) => admin.from("profiles").select(cols).in("handle", handles);
+   let { data, error } = await read("handle, display_name, status_text, profile_private");
+   // Before profile_private, every profile is public (buildProfile reads it the same way).
+   if (error && isColumnAbsent(error)) ({ data, error } = await read("handle, display_name, status_text"));
+-  if (error || !data) return { statuses, names };
+-  for (const row of data as unknown as { handle?: unknown; display_name?: unknown; status_text?: unknown; profile_private?: unknown }[]) {
++  const profiles = (error || !data ? [] : data) as unknown as { handle?: unknown; display_name?: unknown; status_text?: unknown; profile_private?: unknown }[];
++  // The name kept on each row and the one in its writer's profile, asked about together.
++  const kept = [
++    ...rows.map((of) => ({ of, column: "author_name", name: of.author_name, handle: of.author_handle })),
++    ...profiles.map((of) => ({ of: of as Record<string, unknown>, column: "display_name", name: of.display_name, handle: of.handle })),
++  ];
++  await tidyNames(admin, kept, { name: "name", handle: "handle" });
++  for (const k of kept) if (typeof k.name === "string") (k.of as Record<string, unknown>)[k.column] = k.name;
++  for (const row of profiles) {
+     if (row.profile_private === true || typeof row.handle !== "string") continue;
+     if (typeof row.status_text === "string" && row.status_text) statuses.set(row.handle, row.status_text);
+     const name = typeof row.display_name === "string" ? row.display_name.trim() : "";
+diff --git a/lib/community/autoHide.ts b/lib/community/autoHide.ts
+index 46786d7d..3ea61963 100644
+--- a/lib/community/autoHide.ts
++++ b/lib/community/autoHide.ts
+@@ -3,6 +3,7 @@ import "server-only";
+ import type { SupabaseClient } from "@supabase/supabase-js";
+ 
+ import { isAdminEmail } from "@/lib/admin/access";
++import { tidyNames } from "@/lib/profile/readerNameServer";
+ 
+ import { AUTO, logMod } from "./moderation";
+ import { AUTO_HIDE_WEIGHT, reportWeight } from "./trust";
+@@ -40,6 +41,7 @@ export async function maybeAutoHide(admin: SupabaseClient, target: Target): Prom
+       author_name: string;
+     };
+     if (row.status !== "visible" || row.mod_cleared_at || row.pinned_at || row.feast_day) return false;
++    await tidyNames(admin, [row], { name: "author_name", id: "user_id" });
+ 
+     const { data: reports } = await admin
+       .from("community_reports")
+diff --git a/lib/community/moderation.ts b/lib/community/moderation.ts
+index 37e1ae70..45c9ee30 100644
+--- a/lib/community/moderation.ts
++++ b/lib/community/moderation.ts
+@@ -6,6 +6,7 @@ import { isTableAbsent } from "@/lib/admin/tableAbsent";
+ import { tellOfApprovedNote } from "@/lib/campaigns/notices";
+ import { takeDownPicture } from "@/lib/community/avatarFile";
+ import { deleteBannerFiles } from "@/lib/profile/bannerFile";
++import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { identity } from "@/lib/profile/server";
+ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
+ 
+@@ -142,9 +143,9 @@ async function withHeldProfiles(admin: SupabaseClient, rows: Record<string, unkn
+   const byId = new Map<string, { handle: string | null; display_name: string | null; prayer_request_intention: string | null }>();
+   if (ids.length > 0) {
+     const { data } = await admin.from("profiles").select("id, handle, display_name, prayer_request_intention").in("id", ids);
+-    for (const p of (data ?? []) as { id: string; handle: string | null; display_name: string | null; prayer_request_intention: string | null }[]) {
+-      byId.set(p.id, p);
+-    }
++    const people = (data ?? []) as { id: string; handle: string | null; display_name: string | null; prayer_request_intention: string | null }[];
++    await tidyNames(admin, people, { name: "display_name", id: "id" });
++    for (const p of people) byId.set(p.id, p);
+   }
+   return rows.map(({ profile_id, ...rest }) => {
+     const p = typeof profile_id === "string" ? byId.get(profile_id) : undefined;
+@@ -158,6 +159,12 @@ async function withHeldProfiles(admin: SupabaseClient, rows: Record<string, unkn
+   });
+ }
+ 
++/** The writers' names on what a row of the queue is about (lib/profile/readerNameServer.ts). */
++async function tidyWriters(admin: SupabaseClient, rows: readonly Record<string, unknown>[]): Promise<void> {
++  const about = rows.flatMap((r) => [r.post, r.reply]).filter((x): x is Record<string, unknown> => Boolean(x) && typeof x === "object" && !Array.isArray(x));
++  await tidyNames(admin, about, { name: "author_name", handle: "author_handle" });
++}
++
+ /** Everything waiting for a decision, newest first. */
+ export async function readPendingHolds(admin: SupabaseClient): Promise<{ rows: Record<string, unknown>[]; live: boolean }> {
+   const read = (cols: string) =>
+@@ -172,11 +179,13 @@ export async function readPendingHolds(admin: SupabaseClient): Promise<{ rows: R
+     if (isTableAbsent(error)) return { rows: [], live: false };
+     throw new Error(error.message);
+   }
+-  return { rows: await withHeldProfiles(admin, (data ?? []) as unknown as Record<string, unknown>[]), live: true };
++  const rows = (data ?? []) as unknown as Record<string, unknown>[];
++  await tidyWriters(admin, rows);
++  return { rows: await withHeldProfiles(admin, rows), live: true };
+ }
+ 
+ const REPORT_COLS =
+-  "id, post_id, reply_id, reason, created_at, post:community_posts(id, kind, title, body, quote_text, quote_source, author_name, status), reply:community_post_replies(id, post_id, body, author_name, status)";
++  "id, post_id, reply_id, reason, created_at, post:community_posts(id, kind, title, body, quote_text, quote_source, author_name, author_handle, status), reply:community_post_replies(id, post_id, body, author_name, author_handle, status)";
+ 
+ /**
+  * The reported profile beside each profile report: its handle, name and the
+@@ -203,7 +212,9 @@ async function withReportedProfiles<T extends { profile_id?: string | null }>(ad
+     parish?: string | null;
+     prayer_request_intention?: string | null;
+   };
+-  const byId = new Map(((data ?? []) as unknown as P[]).map((p) => [p.id, p]));
++  const people = (data ?? []) as unknown as P[];
++  await tidyNames(admin, people, { name: "display_name", id: "id" });
++  const byId = new Map(people.map((p) => [p.id, p]));
+   return rows.map((r) => {
+     const p = r.profile_id ? byId.get(r.profile_id) : undefined;
+     return {
+@@ -238,6 +249,7 @@ export async function readOpenReports(admin: SupabaseClient): Promise<Record<str
+     admin,
+     (result.data ?? []) as unknown as ({ profile_id?: string | null } & Record<string, unknown>)[],
+   );
++  await tidyWriters(admin, rows);
+   // The auth id leaves here as a yes or no, never as itself.
+   return rows.map(({ profile_id, ...rest }) => ({ ...rest, is_profile: Boolean(profile_id) }));
+ }
+@@ -343,6 +355,7 @@ async function removePost(admin: SupabaseClient, actor: ModActor, id: string, re
+   await closeReports(admin, actor, { post_id: id }, "actioned");
+   await resolveHolds(admin, actor, { post_id: id }, "removed");
+   const p = post as { user_id: string | null; title: string | null; body: string | null; author_name: string; status?: string };
++  await tidyNames(admin, [p], { name: "author_name", id: "user_id" });
+   await logMod(admin, actor, { action: "remove_post", target: "post", targetId: id, summary: `${p.author_name}: ${excerpt(p.title || p.body)}` });
+   // Its writer is told why (the Terms, "What we may remove"; lib/community/removal.ts),
+   // once: a second removal of what was already removed tells nobody again.
+@@ -354,6 +367,7 @@ async function removeReply(admin: SupabaseClient, actor: ModActor, id: string, r
+   const { data: reply } = await admin.from("community_post_replies").select("post_id, user_id, status, body, author_name").eq("id", id).maybeSingle();
+   if (!reply) return { ok: false, status: 404, error: "That reply is gone." };
+   const r = reply as { post_id: string; user_id: string | null; status: string; body: string; author_name: string };
++  await tidyNames(admin, [r], { name: "author_name", id: "user_id" });
+   if (isWithdrawn(r)) return { ok: false, status: 409, error: "Its writer already deleted it." };
+   // Words the safety line held (./dangerHolds.ts): removed only for a reason
+   // a moderator chose, and never for the one that stands for none, so that
+@@ -411,6 +425,7 @@ async function restorePost(admin: SupabaseClient, actor: ModActor, id: string):
+   } | null;
+   if (!post) return { ok: false, status: 404, error: "That post is gone." };
+   if (post.status !== "held") return { ok: false, status: 409, error: "That post is not hidden." };
++  await tidyNames(admin, [post], { name: "author_name", id: "user_id" });
+   const now = new Date().toISOString();
+   const { error } = await admin.from("community_posts").update({ status: "visible", mod_cleared_at: now }).eq("id", id);
+   if (error) return { ok: false, status: 500, error: error.message };
+@@ -462,6 +477,7 @@ async function restoreReply(admin: SupabaseClient, actor: ModActor, id: string):
+   } | null;
+   if (!reply) return { ok: false, status: 404, error: "That reply is gone." };
+   if (reply.status !== "held") return { ok: false, status: 409, error: "That reply is not hidden." };
++  await tidyNames(admin, [reply], { name: "author_name", id: "user_id" });
+   const { error } = await admin
+     .from("community_post_replies")
+     .update({ status: "visible", mod_cleared_at: new Date().toISOString() })
+diff --git a/lib/community/notify.ts b/lib/community/notify.ts
+index ae363ec9..b85eed23 100644
+--- a/lib/community/notify.ts
++++ b/lib/community/notify.ts
+@@ -16,6 +16,8 @@
+ import { after } from "next/server";
+ import type { SupabaseClient } from "@supabase/supabase-js";
+ 
++import { NO_NAME } from "@/lib/profile/readerName";
++import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { extractMentions } from "./mentions";
+ import { sendCommunityPushes } from "./push";
+ 
+@@ -207,8 +209,9 @@ export async function notifyOfLike(admin: SupabaseClient, postId: string, actorI
+     if ((await blockedBy(admin, [author], actorId)).has(author)) return false;
+     const { data: actor } = await admin.from("profiles").select("display_name, handle").eq("id", actorId).maybeSingle();
+     const handle = ((actor?.handle as string | null | undefined) ?? null) || null;
+-    const name = ((actor?.display_name as string | null | undefined) ?? handle ?? "").trim();
+-    if (!name) return false;
++    const shown = { id: actorId, name: ((actor?.display_name as string | null | undefined) ?? "").trim() || NO_NAME };
++    await tidyNames(admin, [shown], { name: "name", id: "id" });
++    const name = shown.name;
+     const seen = admin.from("community_notifications").select("id").eq("user_id", author).eq("kind", "like").eq("post_id", postId);
+     const { data: already } = await (handle ? seen.eq("actor_handle", handle) : seen.eq("actor_name", name)).limit(1);
+     if (already && already.length > 0) return false;
+diff --git a/lib/email/communityDigest.ts b/lib/email/communityDigest.ts
+index 34afa20f..2ae86222 100644
+--- a/lib/email/communityDigest.ts
++++ b/lib/email/communityDigest.ts
+@@ -3,6 +3,7 @@ import "server-only";
+ import type { SupabaseClient } from "@supabase/supabase-js";
+ 
+ import { isTableAbsent } from "@/lib/admin/tableAbsent";
++import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { pageAllIn } from "@/lib/supabase/pageAll";
+ import { isoWeekOf } from "@/lib/whatsNew/boardShape";
+ 
+@@ -101,6 +102,7 @@ export async function runCommunityDigest(
+     return { due: true, report: null, errors };
+   }
+   if (subscribers.length === 0) return { due: true, report: null, errors };
++  await tidyNames(admin, posts, { name: "author_name", id: "user_id" });
+   const ids = subscribers.map((s) => s.userId);
+ 
+   // Whom each reader follows and whom each has blocked, whole. Both were one
+diff --git a/lib/notifications/feed.ts b/lib/notifications/feed.ts
+index 1f6ef2a4..8aaea2e2 100644
+--- a/lib/notifications/feed.ts
++++ b/lib/notifications/feed.ts
+@@ -115,7 +115,8 @@ export function gatherLikes(rows: readonly FeedItem[]): FeedItem[] {
+   for (const likes of byPost.values()) {
+     const sorted = [...likes].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+     const newest = sorted[0];
+-    const names = new Set(sorted.map((l) => l.notice?.actor_name ?? ""));
++    // By handle, which is one reader's alone: two readers can go by one name, and those without one all go by "Reader".
++    const names = new Set(sorted.map((l) => l.notice?.actor_handle ?? l.notice?.actor_name ?? ""));
+     out.push({
+       ...newest,
+       fresh: sorted.some((l) => l.fresh),
+diff --git a/lib/profile/__tests__/readerName.test.ts b/lib/profile/__tests__/readerName.test.ts
+new file mode 100644
+index 00000000..30ed3956
+--- /dev/null
++++ b/lib/profile/__tests__/readerName.test.ts
+@@ -0,0 +1,159 @@
++import { readFileSync, readdirSync } from "node:fs";
++import { join } from "node:path";
++
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++vi.mock("server-only", () => ({}));
++
++import { NO_NAME, keptName, mayBeFromAddress, nameFacts, readerName } from "../readerName";
++import { forgetNames, tidyNames } from "../readerNameServer";
++
++const nameless = { email: "quiet.lamp@example.org", user_metadata: { full_name: "Quiet Lamp" } };
++const chose = (display_name: string, email = "quiet.lamp@example.org") => ({ email, user_metadata: { display_name } });
++
++describe("the name a reader goes by", () => {
++  it("is the one they chose", () => {
++    expect(readerName(chose("  Seraphim  "))).toBe("Seraphim");
++    expect(readerName(chose("quiet.lamp"))).toBe("quiet.lamp");
++    expect(readerName(chose("x".repeat(200)))).toHaveLength(80);
++  });
++
++  it("is Reader without one, whatever else the account says", () => {
++    expect(readerName(nameless)).toBe(NO_NAME);
++    expect(readerName(chose("   "))).toBe(NO_NAME);
++    expect(readerName({ email: "quiet.lamp@example.org" })).toBe(NO_NAME);
++    expect(readerName(null)).toBe(NO_NAME);
++  });
++});
++
++describe("a name kept beside someone's words", () => {
++  it("stands when they chose it, also when it is what their address begins with", () => {
++    expect(keptName("quiet.lamp", nameFacts(chose("quiet.lamp")))).toBe("quiet.lamp");
++    expect(keptName("seraphim", nameFacts(chose("seraphim")))).toBe("seraphim");
++  });
++
++  it("stands when it is an older one of theirs", () => {
++    expect(keptName("seraphim", nameFacts(chose("Maria")))).toBe("seraphim");
++  });
++
++  it("is Reader when it is what an address of theirs begins with", () => {
++    expect(keptName("quiet.lamp", nameFacts(nameless))).toBe(NO_NAME);
++    expect(keptName("quiet.lamp", nameFacts(chose("Maria")))).toBe(NO_NAME);
++    expect(keptName("Quiet.Lamp", nameFacts(nameless))).toBe(NO_NAME);
++    expect(keptName("old.lamp", nameFacts({ ...chose("Maria"), identities: [{ identity_data: { email: "old.lamp@example.org" } }] }))).toBe(NO_NAME);
++  });
++
++  it("is Reader as well where a listed word in it was masked, or it was cut", () => {
++    expect(keptName("quiet.***", nameFacts(chose("Maria")))).toBe(NO_NAME);
++    expect(keptName("a".repeat(80), nameFacts(chose("Maria", `${"a".repeat(90)}@example.org`)))).toBe(NO_NAME);
++  });
++
++  it("is Reader for a reader who chose none and has changed their address since", () => {
++    expect(keptName("old.lamp", nameFacts(nameless))).toBe(NO_NAME);
++  });
++
++  it("asks nobody about a name an address could not have given", () => {
++    expect(mayBeFromAddress("Maria")).toBe(false);
++    expect(mayBeFromAddress("maria of egypt")).toBe(false);
++    expect(mayBeFromAddress("quiet.lamp")).toBe(true);
++    expect(keptName("Maria", null)).toBe("Maria");
++    expect(keptName("quiet.lamp", null)).toBe(NO_NAME);
++    expect(keptName("", null)).toBe(NO_NAME);
++  });
++});
++
++describe("a list of them", () => {
++  beforeEach(forgetNames);
++
++  function admin(accounts: Record<string, unknown>, handles: Record<string, string> = {}) {
++    const asked: string[] = [];
++    let profileReads = 0;
++    const client = {
++      auth: {
++        admin: {
++          getUserById: async (id: string) => {
++            asked.push(id);
++            return accounts[id] ? { data: { user: accounts[id] }, error: null } : { data: { user: null }, error: { message: "not found" } };
++          },
++        },
++      },
++      from: () => ({
++        select: () => ({
++          in: async (_: string, wanted: string[]) => {
++            profileReads += 1;
++            return { data: wanted.filter((h) => handles[h]).map((h) => ({ handle: h, id: handles[h] })) };
++          },
++        }),
++      }),
++    };
++    return { client: client as never, asked, reads: () => profileReads };
++  }
++
++  it("asks about each reader once, and only where the name could be from an address", async () => {
++    const a = admin({ u1: nameless, u2: chose("seraphim") });
++    const rows = () => [
++      { user_id: "u1", author_name: "quiet.lamp" },
++      { user_id: "u1", author_name: "quiet.lamp" },
++      { user_id: "u2", author_name: "seraphim" },
++      { user_id: "u3", author_name: "Maria" },
++      { user_id: "u4", author_name: "gone" },
++    ];
++    const first = rows();
++    await tidyNames(a.client, first, { name: "author_name", id: "user_id" });
++    expect(first.map((r) => r.author_name)).toEqual([NO_NAME, NO_NAME, "seraphim", "Maria", NO_NAME]);
++    expect(a.asked.sort()).toEqual(["u1", "u2", "u4"]);
++    a.asked.length = 0;
++    await tidyNames(a.client, rows(), { name: "author_name", id: "user_id" });
++    expect(a.asked).toEqual(["u4"]);
++  });
++
++  it("finds readers by handle with one read, and none when the handles are known", async () => {
++    const a = admin({ u1: nameless, u2: chose("seraphim") }, { reader1: "u1", seraphim: "u2" });
++    const rows = [
++      { actor_handle: "reader1", actor_name: "quiet.lamp" },
++      { actor_handle: "seraphim", actor_name: "seraphim" },
++      { actor_handle: null, actor_name: "quiet.lamp" },
++      { actor_handle: null, actor_name: "Purify" },
++    ];
++    await tidyNames(a.client, rows, { name: "actor_name", handle: "actor_handle" });
++    expect(rows.map((r) => r.actor_name)).toEqual([NO_NAME, "seraphim", NO_NAME, "Purify"]);
++    expect(a.reads()).toBe(1);
++  });
++
++  it("takes a name chosen a moment ago", async () => {
++    const accounts: Record<string, unknown> = { u1: nameless };
++    const a = admin(accounts);
++    await tidyNames(a.client, [{ id: "u1", name: "quiet.lamp" }], { name: "name", id: "id" });
++    accounts.u1 = chose("seraphim");
++    const now = [{ id: "u1", name: "seraphim" }];
++    await tidyNames(a.client, now, { name: "name", id: "id" });
++    expect(now[0].name).toBe("seraphim");
++  });
++
++  it("leaves a row without a name as it is, and never throws", async () => {
++    const rows = [{ id: "u1", name: null as string | null }, null, { id: "u1", name: "quiet.lamp" }];
++    await tidyNames({} as never, rows, { name: "name", id: "id" });
++    expect(rows).toEqual([{ id: "u1", name: null }, null, { id: "u1", name: NO_NAME }]);
++  });
++});
++
++describe("one place", () => {
++  /** Where an address is cut at its @, and why that is no name for anyone else. */
++  const ALLOWED = [
++    "app/api/admin/eikon-box/packing/route.ts", // the owner's packing screen, which has the address itself
++    "lib/admin/readers.ts", // the owner's list of readers, likewise
++    "lib/accounts/saved.ts", // the reader's own device, to tell their accounts apart
++    "lib/profile/handle.ts", // the handle's rule, which looks for it to leave it out
++    "lib/profile/readerName.ts",
++  ];
++  const root = join(__dirname, "../../..");
++  const files = (dir: string): string[] =>
++    readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) =>
++      e.name === "__tests__" || e.name === "node_modules" ? [] : e.isDirectory() ? files(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : [],
++    );
++
++  it("nothing else makes a name from an address", () => {
++    const cut = ["app", "components", "lib"].flatMap(files).filter((f) => /split\(\s*["'`]@["'`]\s*\)\s*(\[0\]|\.at\(0\))/.test(readFileSync(join(root, f), "utf8")));
++    expect(cut.filter((f) => !ALLOWED.includes(f))).toEqual([]);
++  });
++});
+diff --git a/lib/profile/myPicture.ts b/lib/profile/myPicture.ts
+index 9954325d..6b1cec4b 100644
+--- a/lib/profile/myPicture.ts
++++ b/lib/profile/myPicture.ts
+@@ -3,6 +3,7 @@
+ import { useSyncExternalStore } from "react";
+ 
+ import { avatarSrc } from "@/lib/community/avatarSrc";
++import { readerName } from "@/lib/profile/readerName";
+ import { signInPicture } from "@/lib/profile/signInPicture";
+ import { createClient } from "@/lib/supabase/client";
+ 
+@@ -83,12 +84,6 @@ function writeCache(c: Cached | null) {
+   }
+ }
+ 
+-/** The name a reader goes by when the chrome has nothing better. */
+-export function readerName(user: { email?: string | null; user_metadata?: unknown }): string {
+-  const meta = (user.user_metadata ?? {}) as { display_name?: string; full_name?: string };
+-  return (meta.display_name ?? "").trim() || (meta.full_name ?? "").trim() || user.email?.split("@")[0] || "Reader";
+-}
+-
+ async function readOwnPicture(supabase: ReturnType<typeof createClient>, id: string, fallback: string | null) {
+   if (lastRead && lastRead.uid === id && Date.now() - lastRead.at < REREAD_MS) return;
+   lastRead = { uid: id, at: Date.now() };
+diff --git a/lib/profile/readerName.ts b/lib/profile/readerName.ts
+new file mode 100644
+index 00000000..27709b7d
+--- /dev/null
++++ b/lib/profile/readerName.ts
+@@ -0,0 +1,87 @@
++/**
++ * The name a reader goes by, in one place.
++ *
++ * It is the name they chose: display_name in their account, which only signing
++ * up with one or changing it writes (components/auth/SignUpForm.tsx,
++ * lib/profile/displayName.ts). A reader without one goes by "Reader", with
++ * their @handle beside it where a handle is already drawn, and nothing is made
++ * up for them: not from their address, and not from what a sign-in says of
++ * them. Their own pages say the same as everyone else sees.
++ *
++ * Pure, so the browser and the server ask the same question. What was kept
++ * with older words is asked about in ./readerNameServer.ts.
++ */
++export const NO_NAME = "Reader";
++
++/** The longest a name is shown, or kept beside someone's words. */
++export const NAME_SHOWN_MAX = 80;
++
++/** As much of an account as a name needs. */
++export type Named = {
++  email?: string | null;
++  new_email?: string | null;
++  user_metadata?: unknown;
++  identities?: readonly { identity_data?: unknown }[] | null;
++};
++
++/** What an account says about its reader's name: the one they chose, or "", and what their addresses begin with. */
++export type NameFacts = { chosen: string; starts: readonly string[] };
++
++const textOf = (from: unknown, key: string): string => {
++  const v = from && typeof from === "object" ? (from as Record<string, unknown>)[key] : null;
++  return typeof v === "string" ? v.trim() : "";
++};
++
++/** The name a reader chose, or "" when they chose none. */
++export function chosenName(account: Named | null | undefined): string {
++  return textOf(account?.user_metadata, "display_name");
++}
++
++/** The name a reader goes by: theirs, or "Reader". */
++export function readerName(account: Named | null | undefined): string {
++  return chosenName(account).slice(0, NAME_SHOWN_MAX).trim() || NO_NAME;
++}
++
++export function nameFacts(account: Named | null | undefined): NameFacts {
++  const addresses = [account?.email, account?.new_email, ...(account?.identities ?? []).map((i) => textOf(i?.identity_data, "email"))];
++  const starts = addresses.map((a) => (a ?? "").split("@")[0].trim().toLowerCase()).filter(Boolean);
++  return { chosen: chosenName(account), starts: [...new Set(starts)] };
++}
++
++/**
++ * Whether a kept name could have come from an address at all. An account's
++ * address is kept in small letters and has no space in it, so a name with a
++ * capital or a space was typed by someone, and nobody has to be asked.
++ */
++export function mayBeFromAddress(name: string): boolean {
++  return !/\s/.test(name) && name === name.toLowerCase();
++}
++
++/** The same name as it may have been kept: cut to what is shown, and with a listed word masked (lib/moderation). */
++function keptAs(kept: string, whole: string): boolean {
++  const k = kept.toLowerCase();
++  const w = whole.toLowerCase().slice(0, NAME_SHOWN_MAX).trim();
++  if (!w) return false;
++  if (k === w) return true;
++  if (!k.includes("*")) return false;
++  const parts = k.split(/\*+/).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
++  return new RegExp(`^${parts.join(".+")}$`, "s").test(w);
++}
++
++/**
++ * A name kept beside someone's words, or in their profile's row, as it may be
++ * shown. `facts` is their account's, or null when it could not be read.
++ *
++ * One they chose stands, also when it is exactly what their address begins
++ * with, and so does an older one of theirs. What their address begins with
++ * does not, and neither does a single small-lettered word of a reader who
++ * chose no name: its reader did not type it.
++ */
++export function keptName(kept: string | null | undefined, facts: NameFacts | null): string {
++  const name = (kept ?? "").trim();
++  if (!name) return NO_NAME;
++  if (facts?.chosen && keptAs(name, facts.chosen)) return name;
++  if (facts?.starts.some((s) => keptAs(name, s))) return NO_NAME;
++  if (!mayBeFromAddress(name)) return name;
++  return facts?.chosen ? name : NO_NAME;
++}
+diff --git a/lib/profile/readerNameServer.ts b/lib/profile/readerNameServer.ts
+new file mode 100644
+index 00000000..f73b227c
+--- /dev/null
++++ b/lib/profile/readerNameServer.ts
+@@ -0,0 +1,93 @@
++import "server-only";
++
++import type { SupabaseClient } from "@supabase/supabase-js";
++
++import { keptName, mayBeFromAddress, nameFacts, type NameFacts } from "./readerName";
++
++/**
++ * Names kept beside words (a post, a reply, a review, a campaign, a circle's
++ * list, a block, a notice), read back as they may be shown (./readerName.ts).
++ *
++ * A name with a space or a capital in it stands as it is and nobody is asked.
++ * For the rest the account is asked whether its reader chose it: the accounts
++ * are not in a table a list can be read from, so that is one question for each
++ * such reader, and this process keeps the answer. A reader is asked about once
++ * in ten minutes at most, however many of their words are on however many
++ * pages. When the account cannot be read the name is "Reader".
++ */
++const KEEP_MS = 10 * 60_000;
++const KEEP_MAX = 5_000;
++
++const known = new Map<string, { facts: NameFacts; at: number }>();
++
++/** What the account says, or null when it cannot be read. Never throws. */
++async function ask(admin: SupabaseClient, id: string): Promise<NameFacts | null> {
++  try {
++    const { data, error } = await admin.auth.admin.getUserById(id);
++    if (error || !data?.user) return null;
++    const facts = nameFacts(data.user);
++    if (known.size >= KEEP_MAX) known.clear();
++    known.set(id, { facts, at: Date.now() });
++    return facts;
++  } catch {
++    return null;
++  }
++}
++
++async function factsFor(admin: SupabaseClient, id: string, names: readonly string[]): Promise<NameFacts | null> {
++  const had = known.get(id);
++  if (had && Date.now() - had.at < KEEP_MS) {
++    // A name that a moment ago nobody had chosen and that no address of theirs begins with: they have just chosen it.
++    const answers = had.facts.chosen !== "" || names.every((n) => had.facts.starts.includes(n.trim().toLowerCase()));
++    if (answers) return had.facts;
++  }
++  return ask(admin, id);
++}
++
++/** Forgets every answer. For tests. */
++export function forgetNames(): void {
++  known.clear();
++}
++
++type Keys<R> = {
++  /** The column the name is in. */
++  name: keyof R & string;
++  /** The column its reader's id is in. */
++  id?: keyof R & string;
++  /** Or, where a list carries no id, their @handle: one read of profiles finds them all. */
++  handle?: keyof R & string;
++};
++
++/**
++ * Sets each row's name to what may be shown, in place. A row with no name is left as it is. Never throws.
++ */
++export async function tidyNames<R extends object>(admin: SupabaseClient, rows: readonly (R | null | undefined)[], keys: Keys<R>): Promise<void> {
++  const at = (r: R, k: (keyof R & string) | undefined): string => {
++    const v = k ? r[k] : null;
++    return typeof v === "string" ? v : "";
++  };
++  const unsure = rows.filter((r): r is R => Boolean(r) && at(r as R, keys.name).trim() !== "" && mayBeFromAddress(at(r as R, keys.name).trim()));
++  if (unsure.length === 0) return;
++
++  const byHandle = new Map<string, string>();
++  if (keys.handle) {
++    const handles = [...new Set(unsure.filter((r) => !at(r, keys.id)).map((r) => at(r, keys.handle)).filter(Boolean))];
++    if (handles.length > 0) {
++      try {
++        const { data } = await admin.from("profiles").select("id, handle").in("handle", handles);
++        for (const p of (data ?? []) as { id?: string; handle?: string }[]) if (p.id && p.handle) byHandle.set(p.handle, p.id);
++      } catch {
++        // Not found: each of these reads "Reader".
++      }
++    }
++  }
++  const idOf = (r: R) => at(r, keys.id) || byHandle.get(at(r, keys.handle)) || "";
++
++  const names = new Map<string, string[]>();
++  for (const r of unsure) {
++    const id = idOf(r);
++    if (id) names.set(id, [...(names.get(id) ?? []), at(r, keys.name)]);
++  }
++  const facts = new Map(await Promise.all([...names].map(async ([id, theirs]) => [id, await factsFor(admin, id, theirs)] as const)));
++  for (const r of unsure) (r as Record<string, unknown>)[keys.name] = keptName(at(r, keys.name), facts.get(idOf(r)) ?? null);
++}
+diff --git a/lib/profile/server.ts b/lib/profile/server.ts
+index f399525d..adac94ae 100644
+--- a/lib/profile/server.ts
++++ b/lib/profile/server.ts
+@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
+ 
+ import { getBook } from "@/lib/bible/books";
+ import { avatarSrc } from "@/lib/community/avatarSrc";
++import { chosenName, keptName, nameFacts } from "@/lib/profile/readerName";
+ import { getSaint } from "@/lib/saints/saints";
+ import { censorName, handleIsBlocked } from "@/lib/moderation/server";
+ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
+@@ -185,12 +186,8 @@ export async function identity(
+   row: Pick<ProfileRow, "id" | "display_name" | "avatar_url">,
+ ): Promise<{ name: string; avatar: string | null }> {
+   const { data } = await admin.auth.admin.getUserById(row.id);
+-  const meta = (data?.user?.user_metadata ?? {}) as { display_name?: string };
+-  const name =
+-    (meta.display_name ?? "").trim() ||
+-    (row.display_name ?? "").trim() ||
+-    (data?.user?.email ? data.user.email.split("@")[0] : "") ||
+-    "Reader";
++  // The name they chose, or "Reader" (./readerName.ts): the row's own stands only where they gave it.
++  const name = chosenName(data?.user) || keptName(row.display_name, data?.user ? nameFacts(data.user) : null);
+   // The reader's own upload first: metadata's avatar_url is rewritten from
+   // Google at every Google sign-in, so it is only the fallback, and none once
+   // a moderator has taken their picture down (lib/profile/signInPicture.ts).
+diff --git a/lib/trapeza/reviews.ts b/lib/trapeza/reviews.ts
+index 858f1d09..29c0e447 100644
+--- a/lib/trapeza/reviews.ts
++++ b/lib/trapeza/reviews.ts
+@@ -2,6 +2,7 @@ import "server-only";
+ 
+ import { avatarSrc } from "@/lib/community/avatarSrc";
+ import { isTableAbsent } from "@/lib/admin/tableAbsent";
++import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { createAdminClient } from "@/lib/supabase/admin";
+ import { pageAllSettled } from "@/lib/supabase/pageAll";
+ import {
+@@ -77,6 +78,7 @@ export async function listReviews(
+       return { open: true, failed: true };
+     }
+     const rows = (data ?? []) as ReviewRow[];
++    await tidyNames(admin, rows, { name: "author_name", id: "author_id" });
+     const reviews = rows
+       .map((r) => toReview(r, viewerId))
+       .sort((a, b) => Number(b.mine) - Number(a.mine));
