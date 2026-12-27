@@ -40,6 +40,7 @@ In `lib/marketing/frontPath.ts`: `PATH_ASK` (the question, its answer, the sente
 | Room for the words (`fits.mjs`) | 21 languages, 320 to 1440 wide, low windows too: every word has its room |
 | The motion (`comes`, `first`, `jump`, `stays`) | As drawn, on a phone, a tablet on its side and a computer. The phone never covers the heading under it. Nothing takes the scroll away, and nothing shifts by itself |
 | Keyboard and screen reader (`tab`, `kbd`, `axe`, `covered`, `back`) | Everything is reached and seen, in order. `axe` has one finding, in the site's footer, there before |
+| The server's words and the browser's (`hyd.mjs`) | 21 languages, on a phone and on a computer: the same, no React error. Today's page logs #418 in Georgian and Nepali, because Chrome cannot write those months and turns the dates into English. This page writes its dates on the server alone (`FrontPath.tsx`, `written`) |
 | Speed (`speed.mjs`, a slow phone) | The first picture stands at 3.3 s, as today. 1,518 KB travel, before 1,464. A computer: 0.6 s, as today |
 | Smoothness (`glide.mjs`) | A phone made four times slower: 58 pictures a second. A computer: 60; made twice slower, 53 on the first way down and 59 after; **made four times slower, 36 on the first way down**, where today's page has 58, and 57 to 58 after that |
 
