@@ -74,6 +74,8 @@ The new tests are red on the old code. `checks/turn.mjs` holds the page's code b
 
 - The Dormition's icon loses Christ's face at the top edge from 768 wide, and on a turned phone; Pascha loses it on a turned phone. The checker's thought: `FEAST_PICTURES`, `dormition`, a focus near `50% 4%`. A guard to add: the chief figure's head stays inside the box at 768, 1024 and 1440 for each of the four.
 - Between 640 and 1023, and on a turned phone, the bar's white words have too little ground on a bright icon (the Dormition 1.2 to 1, Pentecost 1.7 to 1). The soft shade that stands from 1024 would do it.
+- **A priest is greeted "Good morning, Fr.."** (round 2's checker; the live website does it too): the greeting takes the name's first word (`lib/today/useFirstName.ts` and the script in `lib/today/firstPaint.ts`). A word that ends in a full stop, or a clergy title, wants the next word with it.
+- A unit test for React's half of the turning hour (`onTurned` in `components/today/FirstScreen.tsx`): only `checks/turn.mjs` holds it now.
 
 
 - **On the first opening of a reader's own name day** the page moves once, by a line (22 points): the website is asked for their patron then. The day's later openings stand still.
