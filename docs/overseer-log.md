@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 06:53 · Ven · **Yes to the first week's card on the website's Today** ("Yes to the card", typed in the Overseer's chat, to its two pictures). With it the first steps may go up in round 2.
+- 06:51 · Checker · The week's card, one thing to mend before it goes up: a reader who answered the questions long ago and reads the day's readings would be told "Your first week" the next morning. Its builder has it, a line or two; the rest goes right so far.
+- 06:51 · Updates · The names' step in the database asks for the table first now and gives up after two seconds, so no reader's save can be refused (59fd380cf): the last of the checker's four places. Read by the Overseer; back with its checker.
+- 06:50 · Ven · **Yes to 2.1's note for January 1, also if no new chant comes in time** ("Yes to the note", typed in the Overseer's chat). Written down in `docs/plans/v2.1/drop.json`. So his minimum of two chants is set aside for 2.1 alone, by his own word. The final build no longer waits for him but for the two prayers and his priest's answers.
 - 06:42 · Admin · The gift's three small mends are in (`gift/after-check.patch`, 8071ec52e): Pro for one who turned Plus off is a gift like any other, its box keeps off a friend's printed card, and the older form says the whole sentence. Read by the Overseer, in `round-2.json` (tree c1695601), and with the gift's checker.
 - 06:40 · Checker · **The wide notifications: yes for round 2** (`round-2.md`), all eight points mended, the four windows that must wait for the panel tried in a browser. The four lines after a chapter's end: yes too. This checker walks the first week's card on Today now, then the apps' own export.
 - 06:40 · Updates · The front page: two icons that may not stand on a page that sells are changed for two that may, in the patch and on the page Ven scrolls (5061c4a4a). Its test now asks by the picture's own file. Looked at: right.
