@@ -446,10 +446,10 @@ index 52507e42f..1a84fbf94 100644
        readRows(admin, errors),
 diff --git a/lib/gifts/__tests__/days.test.ts b/lib/gifts/__tests__/days.test.ts
 new file mode 100644
-index 000000000..6011ddafe
+index 000000000..401dd6384
 --- /dev/null
 +++ b/lib/gifts/__tests__/days.test.ts
-@@ -0,0 +1,337 @@
+@@ -0,0 +1,379 @@
 +// A gift's day is used only on a day that nobody paid for (audit F-53). The rule by itself: each line of its table, and
 +// then whole made-up lives, held against a truth that is counted hour by hour (madeUpLives.ts).
 +
@@ -593,11 +593,47 @@ index 000000000..6011ddafe
 +    expect(says(30, [word("RENEWAL", 30, { start: day(30), end: day(60), afterTrial: true })])).toMatchObject({ plus: 60, left: { plus: 77 } });
 +  });
 +
++  it("and that time was a month of 31 days at the most, or a year of 366", () => {
++    const first = [gift({ at: day(-1) })];
++    expect(says(30, [word("RENEWAL", 30, { start: day(30), end: day(60) })], first)).toMatchObject({ left: { plus: 90 } });
++    expect(says(365, [word("RENEWAL", 365, { start: day(365), end: day(730), product: "purify_plus_year" })], first)).toMatchObject({ left: { plus: 90 } });
++  });
++
++  it("whoever comes back and buys again paid for nothing in between", () => {
++    expect(says(50, [bought, word("INITIAL_PURCHASE", 50, { start: day(50), end: day(80) })])).toMatchObject({ plus: 80, left: { plus: 70 } });
++  });
++
++  it("a grant from RevenueCat's own dashboard has a last day and never renews", () => {
++    expect(says(10, [word("INITIAL_PURCHASE", 0, { shop: "comp" })])).toMatchObject({ plus: 120, name: "gift", renews: false });
++  });
++
++  it("an end that names the first period ends the one after it too", () => {
++    const renewed = word("RENEWAL", 30, { start: day(30), end: day(60) });
++    expect(says(40, [bought, renewed, word("EXPIRATION", 40, { end: day(40), reason: "CUSTOMER_SUPPORT" })])).toMatchObject({ plus: 130, name: "gift", renews: false });
++  });
++
++  it("a plan that was changed for another is over in that very minute", () => {
++    const year = word("INITIAL_PURCHASE", 0, { end: day(365), product: "purify_plus_year" });
++    const pro = { tier: "pro", start: day(5), end: day(35) } as const;
++    const words = [year, word("PRODUCT_CHANGE", 5, { end: day(365), product: "purify_plus_year" }), word("INITIAL_PURCHASE", 5, pro), word("CANCELLATION", 5.001, { ...pro, reason: "UNSUBSCRIBE" })];
++    expect(says(5.001, words, [gift({ at: day(1) })])).toMatchObject({ plus: 125, pro: 35, name: "gift" });
++  });
++
++  it("a gift opened a moment after the clock was read is there", () => {
++    expect(says(10 - 1e-6, [])).toMatchObject({ plus: 100, left: { plus: 90 } });
++  });
++
++  it("a free week that outlasts the gift is on the row, by its own name", () => {
++    expect(says(10, [], [gift({ days: 2, at: day(5) })], { covered: [{ start: day(8), end: day(15) }] })).toMatchObject({ plus: 15, name: "comp", left: { plus: 0 } });
++  });
++
 +  it("a plan that only the row knows of keeps the gift waiting, until its own next word", () => {
 +    const row = (is: Partial<HeldRow>): HeldRow => ({ ...NOBODY, plus_until: new Date(day(200)).toISOString(), plus_source: "google", auto_renew: true, ...is });
 +    const older = olderPlan(row({}), []);
 +    expect(says(10, [], undefined, { older })).toMatchObject({ plus: 200, left: { plus: 90 }, name: "google", renews: true });
++    expect(says(10, [], undefined, { older: olderPlan(row({ plus_source: "apple" }), []) })).toMatchObject({ plus: 200, left: { plus: 90 }, name: "apple", renews: true });
 +    expect(says(10, [], undefined, { older: olderPlan(row({ auto_renew: false }), []) })).toMatchObject({ plus: 290, name: "gift" });
++    expect(says(10, [], undefined, { older: olderPlan(row({ billing_issue_at: new Date(day(5)).toISOString() }), []) })).toMatchObject({ plus: 290, name: "gift", failed: 5 });
 +    // Its word says the rest. Nobody sold a gift, a comp, or Plus that was given for good.
 +    expect(olderPlan(row({}), [word("RENEWAL", 200, { start: day(200), end: day(565) })])).toBeNull();
 +    expect(olderPlan(row({ plus_source: "gift" }), [])).toBeNull();
@@ -666,6 +702,12 @@ index 000000000..6011ddafe
 +    // A store is named on the row, and no word of it was ever kept: it came after the gift, which had its own name.
 +    expect(takenBefore(gift(on(9, 1)), [], row({ updated_at: "2026-10-01T00:00:00Z" }), since)).toBe(true);
 +    expect(takenBefore(gift(on(9, 1)), [], row({ updated_at: "2026-10-01T00:00:00Z", plus_source: "gift" }), since)).toBe(false);
++  });
++
++  it("with the switch at an earlier day, every gift opened since counts", () => {
++    const year = word("INITIAL_PURCHASE", on(10, 20), Date.UTC(2027, 9, 20));
++    expect(takenBefore(gift(on(10, 1)), [year], row({}), since)).toBe(true);
++    expect(takenBefore(gift(on(10, 1)), [year], row({}), on(9, 1))).toBe(false);
 +  });
 +});
 +
@@ -789,10 +831,10 @@ index 000000000..6011ddafe
 +});
 diff --git a/lib/gifts/__tests__/daysWebhook.test.ts b/lib/gifts/__tests__/daysWebhook.test.ts
 new file mode 100644
-index 000000000..ec7587bfb
+index 000000000..51fa6d578
 --- /dev/null
 +++ b/lib/gifts/__tests__/daysWebhook.test.ts
-@@ -0,0 +1,752 @@
+@@ -0,0 +1,896 @@
 +// A gift's days, through the real doors (audit F-53): the store's webhook, the gift box, and the hourly look, on a
 +// database kept in memory (madeUpDatabase.ts). Around them stands a RevenueCat that answers in the shape of its own API
 +// reference. Every member is made up, and nothing leaves this machine.
@@ -821,7 +863,7 @@ index 000000000..ec7587bfb
 +const { POST: webhook } = await import("@/app/api/billing/revenuecat/route");
 +const { POST: claim } = await import("@/app/api/gifts/claim/route");
 +const { countsFrom, COUNTS_FROM, lookAtGifts } = await import("../days.server");
-+const { __resetPlusEvents } = await import("@/lib/billing/plusEvents");
++const { __resetPlusEvents, plusEventRow } = await import("@/lib/billing/plusEvents");
 +
 +/** What RevenueCat would list at this moment: each plan as the stores have left it. */
 +let stores: Life["told"] = [];
@@ -1124,6 +1166,19 @@ index 000000000..ec7587bfb
 +const holds = (is: Row) => database().write("entitlements", null, { user_id: MEMBER, ...is });
 +const fails = (table: string, does: string, answer: Verdict = { message: "made-up failure" }) => (database().before = (what) => (what.table === table && what.does === does ? answer : null));
 +const works = () => (database().before = () => null);
++/** Something comes in right ahead of a statement: of the first of its kind, or of a later one. */
++const meanwhile = (table: string, does: string, job: () => unknown, nth = 1) => {
++  let n = 0;
++  database().before = async (what) => {
++    if (what.table !== table || what.does !== does || (n += 1) !== nth) return null;
++    // Whatever was asked beside it is answered by then.
++    await new Promise((r) => setImmediate(r));
++    await job();
++    return null;
++  };
++};
++/** Another server has kept a word, and done nothing with it yet. */
++const keeps = (type: string, on: number, is: Is = {}) => database().write("plus_events", null, plusEventRow(word(type, on, is), Date.now()) as unknown as Row);
 +const logged = (action: string) => database().rows("admin_activity_log").filter((r) => r.action === action);
 +
 +describe("a member who pays and opens a gift", () => {
@@ -1240,6 +1295,51 @@ index 000000000..ec7587bfb
 +  });
 +});
 +
++describe("what comes in while a word is worked out", () => {
++  const paysWithAGift = async () => {
++    given(1);
++    await tell("INITIAL_PURCHASE", 0);
++    await opens(10);
++  };
++
++  it("another word that was kept, and not written yet, is counted", async () => {
++    await paysWithAGift();
++    meanwhile("entitlements", "update", () => keeps("UNCANCELLATION", 20.0001));
++    await tell("CANCELLATION", 20, { cancel_reason: "UNSUBSCRIBE" });
++    expect(says()).toMatchObject({ plus: 30, name: "google", renews: true });
++  });
++
++  it("a row that another word has written since is not written over, for a moment even", async () => {
++    await paysWithAGift();
++    const renewed = word("RENEWAL", 30.0001, { from: 30, to: 60 });
++    meanwhile("entitlements", "read", () => send(renewed), 2);
++    await tell("BILLING_ISSUE", 30);
++    expect(says()).toMatchObject({ plus: 60, name: "google", renews: true });
++    expect(logged("gift.days").map((x) => (x.detail as { word: string }).word)).toEqual(["RENEWAL"]);
++  });
++
++  it("a gift opened between the reading of the gifts and of the row loses nothing", async () => {
++    await paysWithAGift();
++    given(2, { days: 30 });
++    meanwhile("entitlements", "read", () => open(gift(2)));
++    await tell("CANCELLATION", 20, { cancel_reason: "UNSUBSCRIBE" });
++    expect(says()).toMatchObject({ plus: 150, name: "gift" });
++  });
++
++  it("and after a Pro is over their row is still known as it stood before all of it", async () => {
++    // A year on the website that only RevenueCat knows of. A given Pro was used up before the end of the paid one was told.
++    stores = [{ at: 0, event: word("INITIAL_PURCHASE", -100, { store: "RC_BILLING", from: -100, to: 265, product_id: "purify_plus_year" }) }];
++    given(1, { tier: "pro", days: 5 });
++    await tell("INITIAL_PURCHASE", 0, { tier: "pro" });
++    await opens(10);
++    world.owner.length = 0;
++    meanwhile("entitlements", "read", () => keeps("CANCELLATION", 29, { tier: "pro", cancel_reason: "UNSUBSCRIBE" }), 2);
++    await tell("EXPIRATION", 36, { told: 30, tier: "pro" });
++    expect(says()).toMatchObject({ plus: 265, pro: 35, name: "stripe", renews: true });
++    expect(world.owner).toEqual([]);
++  });
++});
++
 +describe("a plan that moves between two accounts", () => {
 +  const SOMEBODY_ELSE = "22222222-2222-4222-8222-222222222222";
 +  const move = (on: number, from: string[], to: string[]) => ({ id: `move-${on}`, type: "TRANSFER", store: "PLAY_STORE", environment: "PRODUCTION", transferred_from: from, transferred_to: to, event_timestamp_ms: day(on) });
@@ -1299,6 +1399,36 @@ index 000000000..ec7587bfb
 +    await tell("INITIAL_PURCHASE", 6, { told: 0 });
 +    expect(says()).toMatchObject({ plus: 5, name: "google" });
 +    expect(world.mail).toEqual([]);
++  });
++});
++
++describe("a word about Pro that comes late", () => {
++  const pro = { tier: "pro" } as const;
++
++  it("a purchase told once it is over turns no Plus off, and he hears nothing of it", async () => {
++    await tell("INITIAL_PURCHASE", 0, { store: "RC_BILLING", to: 366, product_id: "purify_plus_year" });
++    await tell("EXPIRATION", 5, { ...pro, from: 1, to: 5, expiration_reason: "CUSTOMER_SUPPORT" });
++    did.length = world.owner.length = 0;
++    silent = true;
++    await tell("INITIAL_PURCHASE", 6, { ...pro, told: 1, from: 1, to: 31 });
++    expect(did).toEqual([]);
++    expect(world.owner).toEqual([]);
++  });
++
++  it("an end told after its renewal leaves the Pro that runs on the row", async () => {
++    await tell("INITIAL_PURCHASE", 0, { store: "RC_BILLING", to: 366, product_id: "purify_plus_year" });
++    await tell("INITIAL_PURCHASE", 1, { ...pro, from: 1, to: 31 });
++    await tell("RENEWAL", 32, { ...pro, from: 31, to: 61 });
++    const is = says();
++    expect(is).toMatchObject({ pro: 61, name: "google" });
++    await tell("BILLING_ISSUE", 33, { ...pro, told: 31, from: 1, to: 31 });
++    expect(says()).toEqual(is);
++  });
++
++  it("and an older period is not taken for the one the box goes by", async () => {
++    await tell("RENEWAL", 30, { ...pro, from: 30, to: 60 });
++    await tell("INITIAL_PURCHASE", 31, { ...pro, told: 0 });
++    expect(onDay((row() as unknown as { pro_period_started_at: string }).pro_period_started_at)).toBe(30);
 +  });
 +});
 +
@@ -1421,6 +1551,27 @@ index 000000000..ec7587bfb
 +  });
 +});
 +
++describe("a gift, and what the stores leave open", () => {
++  it("a product that only the word itself can name keeps the gift", async () => {
++    given(1);
++    await tell("INITIAL_PURCHASE", 0, { product_id: "something_else" });
++    await opens(10);
++    await tell("RENEWAL", 30, { product_id: "something_else", from: 30, to: 60 });
++    expect(says()).toMatchObject({ plus: 60, name: "google" });
++    await tell("CANCELLATION", 40, { product_id: "something_else", from: 30, to: 60, cancel_reason: "UNSUBSCRIBE" });
++    expect(says()).toMatchObject({ plus: 150, name: "gift" });
++  });
++
++  it("a gift that was the last they had stays on the row, though it is used up and an older end is told", async () => {
++    given(1);
++    await tell("INITIAL_PURCHASE", 0);
++    await opens(10);
++    await tell("CANCELLATION", 20, { cancel_reason: "UNSUBSCRIBE" });
++    await tell("EXPIRATION", 121, { told: 30, expiration_reason: "UNSUBSCRIBE" });
++    expect(says()).toMatchObject({ plus: 120, name: "gift" });
++  });
++});
++
 +describe("the hourly look", () => {
 +  it("a plan that ends without a word: what is left begins within the hour, and is given back when it was paid for after all", async () => {
 +    given(1);
@@ -1437,9 +1588,10 @@ index 000000000..ec7587bfb
 +    expect(says()).toEqual({ plus: 90, pro: null, name: "google", renews: true });
 +  });
 +
-+  it("a gift that was opened and never written is written (F-54)", async () => {
++  it("a gift that was opened and never written is written (F-54), and not while its own claim may be writing it", async () => {
 +    given(1, { opened: 10 });
 +    given(2, { opened: 12, tier: "pro", days: 7 });
++    expect(await looks(12 + 1 / 1440)).toMatchObject({ added: 0 });
 +    expect(await looks(12.01)).toMatchObject({ added: 1 });
 +    expect(says()).toEqual({ plus: 107, pro: 19, name: "gift", renews: false });
 +  });
@@ -1459,6 +1611,22 @@ index 000000000..ec7587bfb
 +    // The word at hand says itself which plan it is, but the older one of that name cannot be placed.
 +    await tell("INITIAL_PURCHASE", 32, { from: 32, to: 62 });
 +    expect(says()).toMatchObject({ plus: 62, name: "google" });
++  });
++
++  it("a gift opened under Plus for life begins on the day that it was given back", async () => {
++    database().write("plus_lifetime", null, { user_id: MEMBER, paid_at: iso(0), refunded_at: iso(5) });
++    holds({ plus_until: iso(5), plus_source: "google" });
++    given(1, { opened: 1 });
++    expect(await looks(6)).toMatchObject({ added: 1 });
++    expect(says()).toMatchObject({ plus: 95, name: "gift" });
++  });
++
++  it("nor is a waiting week begun beside a product that nobody can name", async () => {
++    given(1, { days: 2, opened: 0 });
++    await tell("INITIAL_PURCHASE", 5, { product_id: "something_else", from: 5, to: 35 });
++    vi.setSystemTime(day(10));
++    database().startPlusWeek("a-free-week", day(17));
++    expect(await looks(39)).toMatchObject({ woken: 0 });
 +  });
 +
 +  it("one member's failure stops nobody", async () => {
@@ -1516,6 +1684,24 @@ index 000000000..ec7587bfb
 +    await tell("INITIAL_PURCHASE", 10, { from: 10, to: 40 });
 +    await tell("CANCELLATION", 12, { from: 10, to: 40, cancel_reason: "UNSUBSCRIBE" });
 +    expect(says()).toMatchObject({ plus: 67, name: "gift" });
++  });
++
++  it("a gift that was marked in it and never written comes after it, or after the day it was ended on", async () => {
++    given(1, { opened: 9 });
++    week(8);
++    expect(says()).toMatchObject({ plus: 15, name: "comp" });
++    // The week's own name is not his hand.
++    expect(await looks(11)).toMatchObject({ added: 1 });
++    expect(says()).toMatchObject({ plus: 105, name: "gift" });
++
++    afresh();
++    given(1, { opened: 9 });
++    week(8);
++    vi.setSystemTime(day(10));
++    database().write("plus_weeks", database().rows("plus_weeks")[0], { settled_at: iso(10) });
++    database().write("entitlements", row() as unknown as Row, { plus_until: null, plus_source: null });
++    expect(await looks(11)).toMatchObject({ added: 1 });
++    expect(says()).toMatchObject({ plus: 100, name: "gift" });
 +  });
 +
 +  it("where it waits for a plan to end, it waits for the gift as well, and then begins by itself", async () => {
@@ -2080,10 +2266,10 @@ index 000000000..fda8ce707
 +export { MEMBER };
 diff --git a/lib/gifts/days.server.ts b/lib/gifts/days.server.ts
 new file mode 100644
-index 000000000..71192bfa8
+index 000000000..a53368948
 --- /dev/null
 +++ b/lib/gifts/days.server.ts
-@@ -0,0 +1,317 @@
+@@ -0,0 +1,320 @@
 +import "server-only";
 +
 +// A gift's days, read and written (the rule is lib/gifts/days.ts; audit F-53).
@@ -2350,6 +2536,9 @@ index 000000000..71192bfa8
 +
 +const PLAN_IS_OVER = 3 * 86_400_000;
 +
++/** A gift that is being opened at this moment: its own claim writes the days (app/api/gifts/claim), and both would be twice. */
++const isBeingOpened = (m: Member, now: Date) => m.gifts.some((g) => g.claimed_at && ms(g.claimed_at) > now.getTime() - 120_000);
++
 +export type GiftsLook = { ran: boolean; looked?: number; added?: number; woken?: number; failed?: number };
 +
 +/**
@@ -2365,7 +2554,7 @@ index 000000000..71192bfa8
 +  const members = await read(admin, opened);
 +  const report = { ran: true, looked: members.size, added: 0, woken: 0, failed: 0 };
 +  for (const [userId, member] of members) {
-+    if (givenByHand(member, now)) continue;
++    if (givenByHand(member, now) || isBeingOpened(member, now)) continue;
 +    const { words, unnamed } = wordsOf(member.events, null);
 +    const facts = knownOf(member, words, member.row, since);
 +    if (unnamed || !facts.gifts.length) continue;

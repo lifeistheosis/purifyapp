@@ -1,10 +1,17 @@
 // What he is told before a gift goes, at both of his doors, and what is true once it has gone: the mends of December 27.
 //   node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> ../told [--built]
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { call, check, end, mails, person, revenuecatSilent, rows, session, sql, store, wait } from "./check/lib.mjs";
 import { EVERY, checkMock, open, shut } from "./check/browser.mjs";
 
-const PAYS = "They pay for their plan. A gift's days are lost at their next renewal, or when they turn it off, so no email goes with it.";
+/** Since the second part of the mend of F-53 (../gift-days/) the days are kept, and he is told so while it is on (GIFT_DAYS). */
+const KEPT = /"pays-lost"/.test(readFileSync(`${process.env.TREE}/lib/gifts/noLetter.ts`, "utf8")); const OFF = /^(off|0|no|false)$/i.test(process.env.GIFT_DAYS ?? "");
+const PAYS = KEPT && !OFF
+  ? "They pay for their plan. The gift waits for as long as that plan covers it, and none of its days are lost. No email goes with it."
+  : "They pay for their plan. A gift's days are lost at their next renewal, or when they turn it off, so no email goes with it.";
+/** The careful line's own name, which the server answers with. */
+const PAID = KEPT && OFF ? "pays-lost" : "pays";
 const BESIDE = "They pay for Plus. Pro runs beside it for its whole time, and their store goes on charging them for Plus. No email goes with it.";
 const owner = await person("Owner Example", { email: "owner@example.com" }); const as = await session(owner);
 const look = async (p, tier) => { const r = await call("/api/admin/gifts/letter", { body: { email: p.email, tier, days: 90 }, as }); return r.json?.why ?? (r.json?.html ? "the email" : `${r.status}`); };
@@ -21,11 +28,11 @@ const spam = await person("Reader Example"); await sql(`insert into public.email
 const gone = await person("Reader Example"); await sql(`insert into public.email_suppressions (email, hard) values ('${gone.email}', true)`);
 const free = await person("Reader Example"); await wait(1000);
 
-for (const [shop, p] of Object.entries(plus)) check((await look(p, "pro")) === "pays-plus" && (await look(p, "plus")) === "pays", `pays for Plus by ${shop}: for Pro "${await look(p, "pro")}", for Plus "${await look(p, "plus")}"`);
+for (const [shop, p] of Object.entries(plus)) check((await look(p, "pro")) === "pays-plus" && (await look(p, "plus")) === PAID, `pays for Plus by ${shop}: for Pro "${await look(p, "pro")}", for Plus "${await look(p, "plus")}"`);
 // Pro was given to them first: the row then says that Pro runs, and names their store at the next renewal.
 await sql(`update public.entitlements set pro_until = now() + interval '80 days' where user_id = '${plus.PLAY_STORE.id}'`); check((await look(plus.PLAY_STORE, "pro")) === "pays-plus", "the same with a given Pro on their row already");
-check((await look(pro, "pro")) === "pays" && (await look(pro, "plus")) === "pays", "pays for Pro: the careful line for both");
-await revenuecatSilent(true); check((await look(plus.APP_STORE, "pro")) === "pays", "RevenueCat gives no answer: the careful line"); await revenuecatSilent(false);
+check((await look(pro, "pro")) === PAID && (await look(pro, "plus")) === PAID, "pays for Pro: the careful line for both");
+await revenuecatSilent(true); check((await look(plus.APP_STORE, "pro")) === PAID, "RevenueCat gives no answer: the careful line"); await revenuecatSilent(false);
 check((await look(life, "pro")) === "the email" && (await look(life, "plus")) === "for-life", "Plus for life: Pro goes with its email, Plus adds nothing");
 { const r = await call("/api/admin/gifts", { body: { email: spam.email, tier: "plus", days: 90, letter: true, giftId: randomUUID() }, as }); check((await look(spam, "plus")) === "turned-away" && r.json?.letter === "none" && (await gifts(spam)).length === 1 && !(await letters(spam)), `called an email spam: "${await look(spam, "plus")}", the gift waits, ${await letters(spam)} emails`); }
 { const r = await call("/api/admin/gifts", { body: { email: gone.email, tier: "plus", days: 90, letter: true, giftId: randomUUID() }, as }); check((await gifts(gone)).length === 1 && !(await letters(gone)), `an address that sends our email back: the gift waits, no email, told "${r.json?.letter}"`); }
