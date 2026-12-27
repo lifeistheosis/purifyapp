@@ -7,7 +7,8 @@ Every bishop of each Church, from the one who serves today back to the first. Ga
 | File | What it is |
 |---|---|
 | `<church>.json` | One Church's line |
-| `for-a-priest.md` | Who belongs in a line, where a priest should say: one short question each, with our recommendation |
+| `for-a-priest.md` | Ten questions on one sheet of paper, each with our recommendation and a box to tick. **They are answered before the page goes live.** `for-a-priest.pdf` is the same sheet, to print: make it anew when a word changes |
+| `for-later.md` | The smaller questions, by Church. The careful answer to each stands in the line already, so nothing waits for them |
 | `check.mjs` | Checks every line, and writes the tables below: `node docs/plans/theology/lines/check.mjs --write` |
 
 ## How a line is made
@@ -15,7 +16,11 @@ Every bishop of each Church, from the one who serves today back to the first. Ga
 1. **The Church's own list** where it publishes one, in any language, kept as it prints it. Where it publishes none, or only a part, two named lists that do not copy each other. Eusebius for the first centuries. Wikipedia and Wikidata may lead to a source, and never stand as one.
 2. **Checked against a second list,** row by row: what the second list prints stands beside each man.
 3. **Where the two disagree, the line keeps the first list's words,** and the table below shows both. Where it does not keep them (a misprint, a man who is not in the line), the reason stands beside it.
-4. **A saint has his mark:** the Church's own list, its calendar or an act of its Synod first, else a named calendar of another Orthodox Church. No mark, no "St." A printed list can be older than the last act of a Synod, so new glorifications were looked for in each Church, on December 27, 2026: Alexandria's Synod has glorified two of its Patriarchs since its list was made (2009, 2025), and that of Georgia, three days before, six hymn writers, none of them a Catholicos.
+4. **A saint has his mark.** No mark, no "St."
+   - **One is enough** when it is his own Church's: its list, its calendar, or an act of its Synod. Or another Orthodox Church's own calendar: the Church of Greece's and its publishing house's, the Russian, the Orthodox Church in America's, Georgia's, Serbia's. For Rome its own list and its Martyrology count too, until a priest says otherwise (question 4).
+   - **Two are needed** of the lesser witnesses, and the second must not copy the first: an encyclopedia, a book, a private site (saint.gr, azbyka.ru), and the paragraph apart that the English edition of the Russian calendar prints after the calendar's own names. Three men stand on two of these alone: Theophilus and Flavian of Antioch, and Abilios of Alexandria. `check.mjs` refuses a saint who has only one.
+   - **Where his own Church marks the saints in its list,** its list decides (Jerusalem, Constantinople, Georgia, Bulgaria, Russia, Serbia, Romania). A man whom only others call a saint stands without "St.", and is asked about. One stands with it: Gavriil of Wallachia, whom a later Synod glorified for the Orthodox Church of Moldova (question 9).
+   - **A printed list can be older than the last act of a Synod,** so new glorifications were looked for in each Church, on December 27, 2026: Alexandria's Synod has glorified two of its Patriarchs since its list was made (2009, 2025), and that of Georgia, three days before, six hymn writers, none of them a Catholicos.
 5. **An empty field is right, and a guess never is.**
 
 ## The shape
@@ -28,7 +33,7 @@ As Constantinople's file, newest first, with these differences: one row for each
 | `source`, `second` | The list the line follows, and the list or lists it was checked against: publisher, title, address, the day it was read |
 | `then`, `also` | Only where they are needed: the list followed for the rows the first does not have, and which rows; a list read for the names alone |
 | `marks` | Whose marks the saints carry: a short key, and its source |
-| `rows[].saint`, `name`, `served`, `feast` | As in Constantinople's file. `name` is the Church's own English form where it has one, without "St." `served`: "559-570, 593-598"; "2004-" for today; "c. 62" where the source says about; "420s", "late 420s", "320s-360s" where it gives only decades; "748-?" where it knows one end; "before 1313-1334" where it says only that; "" where it gives no years. `feast` ("June 29") only where a source gives it: his own day in the calendar of his first mark, the day he died where it keeps that one. The day of a synaxis only where he has no day of his own |
+| `rows[].saint`, `name`, `served`, `feast` | As in Constantinople's file. `name` is the Church's own English form where it has one, without "St." `served`: "559-570, 593-598"; "2004-" for today; "c. 62" where the source says about; "420s", "late 420s", "320s-360s" where it gives only decades; "748-?" where it knows one end; "before 1313-1334", "after 917" and "9th century" where it says only that; "1472?" where the source itself doubts the year; "" where it gives no years. `feast` ("June 29") only where a source gives it: his own day in the calendar of his first mark, the day he died where it keeps that one. The day of a synaxis only where he has no day of his own |
 | `rows[].within` | Only where the list gives one stretch of years for several men together: that stretch. `served` is then empty |
 | `rows[].mark` | For a saint: the keys of those who mark him, the first being the one his day comes from |
 | `rows[].elsewhere` | A saint's other days: the translation of his relics, a synaxis, or his day in another calendar where it is not the same |
@@ -55,7 +60,7 @@ As Constantinople's file, newest first, with these differences: one row for each
 | The Greek Orthodox Patriarchate of Jerusalem | St. James the Brother of the Lord | 141 | 24 | 5 | 5 |
 | The Greek Orthodox Patriarchate of Antioch and All the East | St. Peter | 165 | 18 | 5 | 5 |
 | The Greek Orthodox Patriarchate of Alexandria and All Africa | St. Mark | 124 | 20 | 7 | 7 |
-| The Church of Rome | St. Peter | 150 | 70 | 9 | 9 |
+| The Church of Rome | St. Peter | 150 | 70 | 10 | 9 |
 | Constantinople | St. Andrew | 268 | 62 | 62 | 24 |
 | The Church of Cyprus | St. Barnabas | 76 | 10 | 1 | 1 |
 | The Church of Greece | St. Dionysius | 119 | 8 | 2 | 2 |
@@ -64,7 +69,143 @@ As Constantinople's file, newest first, with these differences: one row for each
 | The Russian Orthodox Church | Constantinople, 988 | 65 | 23 | 2 | 2 |
 | The Serbian Orthodox Church | Constantinople, by St. Sava, 1219 | 57 | 17 | 1 | 1 |
 | The Romanian Orthodox Church | Constantinople, 1359 | 60 | 7 | 1 | 1 |
+| **All twelve** |  | 1408 | 277 | 96 | 57 |
 <!-- the twelve: end -->
+
+## For whoever builds the page
+
+**What must be answered first:** the ten questions of `for-a-priest.md`, before the page goes live. Nothing in `for-later.md` holds it back: the careful answer to each already stands in the line. If one Church's line should go before the others, it waits only for its own:
+
+| The Church | Its questions | The rows that a "no" would change |
+|---|---|---|
+| Jerusalem | 3 | "Marks not taken", in its part below |
+| Antioch | 1, 2, 3, 5, 6 | Macarius; eleven of its saints; "Marks not taken"; Peter the Fuller and Severus; Paulinus and Evagrius, who are left out |
+| Alexandria | 1, 2, 3, 5, 9 | Dioscorus; five of its saints; "Marks not taken"; the men of 457 to 537; Kyrillos Loukaris |
+| Rome | 1, 2, 4, 6 | Honorius I; Liberius and Theodore I; the thirty-five whom only Rome has, and the six; the men of 963 to 965 and of 1044 to 1048 |
+| Constantinople | 1, 9, 10 | Nestorius; Cyril I Loukaris and the nine, whom the app's file has without "St." today: here a "yes" changes it |
+| Cyprus | 2, 3, 7 | Sabinos I, Theophanes, Plutarch and Arkadios II; "Marks not taken"; the years 1260 to 1571 |
+| Greece | 6, 8 | Chrysanthos and Damaskinos; whether St. Hierotheus or St. Dionysius stands first |
+| Georgia | 7, 8 | The years 1811 to 1917; St. John I |
+| Bulgaria | 3, 7, 8 | Macarius and Joachim III; the years 1394 to 1872; Joseph |
+| Russia | 6, 7, 8 | Cyprian, Pimen and Dionysius I; Ignatius, who is left out; the years 1700 to 1917; St. Michael |
+| Serbia | 3, 7 | Joanikije I; the years 1766 to 1920 |
+| Romania | 2, 6, 8, 9 | St. Gavriil, for two of them; Dositei and Ignatie; St. Iachint |
+
+**How far back each list is sure.** One honest sentence for each page, in the place where Constantinople's stands. Each says only what its sources say, in its part below.
+
+| The Church | The sentence |
+|---|---|
+| Jerusalem | From about 107 to 185 the names of its bishops come from Eusebius, the Church's first historian, who had no years for them. |
+| Antioch | In the first three centuries most of the years are a guess of scholars, and from 742 to 1543 its Church keeps an old count whose years are not certain. |
+| Alexandria | Almost nothing is known of its Patriarchs from 652 to 727, and from the late 11th century to the 15th many years, and even some names, are not certain. |
+| Rome | In the first two centuries the years when each bishop began and ended are not certain, as Rome's own list says. |
+| Cyprus | The Church names every Archbishop found in the sources, so an empty stretch does not mean that there was none. |
+| Greece | Few of the bishops of Athens before 693 are known by name. From then to 1182 they are known from words written on the Parthenon, then their cathedral, which are hard to read. |
+| Georgia | Until the 12th century most of the years are approximate, and many of the bishops are dated only to a decade. |
+| Bulgaria | The names of many of its Patriarchs before 1394 are lost, as the Church itself says, and most of the years before then are not certain. |
+| Russia | Its first Metropolitan, St. Michael, is known from the Church's tradition, and some of the years before 1281 are not certain. |
+| Serbia | Of the Patriarchs between 1391 and 1463 little is known beyond their names. |
+| Romania | Few papers of the 15th century name its Metropolitans, so some of their names and years are not certain. |
+
+**The years without a head,** one quiet line each, in the place of the empty years:
+
+| The Church | Years | The line |
+|---|---|---|
+| Antioch | 702-742 | For forty years, under the caliphs, no Patriarch could be chosen. |
+| Cyprus | 1260-1571 | In 1260 the Pope abolished the Archbishop's seat. It was set up again in 1571. |
+| Georgia | 1811-1917 | In 1811 the office of Catholicos-Patriarch was abolished, and exarchs under the Holy Synod of Russia governed the Church until 1917. |
+| Bulgaria | 1018-1186 | In 1018 the Emperor took Ohrid, and set an archbishop there. The line goes on in Tarnovo in 1186. |
+| Bulgaria | 1394-1872 | The Ottomans had taken Tarnovo, and St. Euthymius was sent into exile. There was no Bulgarian Patriarch or Exarch again until 1872. |
+| Bulgaria | 1915-1945, 1948-1953 | The Holy Synod governed the Church, under a president whom it elected. |
+| Russia | 1700-1917 | No Patriarch was chosen, by the will of Tsar Peter. A locum tenens kept the see until 1721, and then the Most Holy Synod governed the Church. |
+| Russia | 1925-1943 | After St. Tikhon no Patriarch was chosen until 1943. St. Peter (Polyansky), hieromartyr, was the locum tenens of the see, and was shot in 1937. His day is September 27. |
+| Serbia | 1766-1920 | The Patriarchate was abolished, and the Serbian Church lived in several parts, each with its own head. |
+
+Where a line goes on but its bishops lived in another city, the file says so under `sure`: Jerusalem (1099 to 1187, in Constantinople), Cyprus (691 to 698, by the Hellespont), Athens (1205 to 1387) and Bulgaria (870 to 1018).
+
+**Georgia's mother.** Its own list names none, and its line begins with its own first bishop, so we recommend no door to another line. What the Orthodox Encyclopedia tells: the Emperor Constantine sent the first bishop, St. John, by Leonti Mroveli's account; by that of St. Ephraim the Lesser it was St. Eustathius of Antioch who ordained him, in Georgia, which most historians deny, though the tradition of both Churches keeps it ([its article on him](https://www.pravenc.ru/text/469648.html)). The first Catholicos, St. Peter, was ordained in the 5th century by the Patriarch of Antioch, to whom the Patriarch of Constantinople had sent him, by the Life of Vakhtang Gorgasali ([its article on the see](https://www.pravenc.ru/text/2564526.html)).
+
+**One saint, several days.** Where calendars keep a saint on different days, `feast` has the day of the calendar his mark comes from, and `elsewhere` has the others. None of them is wrong. **St. Clement of Rome:** November 24 in the Greek calendars, here, and on his page in the app; November 25 in the Russian calendar and the Orthodox Church in America's; November 23 in Rome's. His page needs no change.
+
+**Constantinople's file keeps its list word for word,** as its `_note` says. What a priest's answer adds to it (questions 9 and 10) goes into `lib/history/succession.ts`, with its reason.
+
+**Two men stand in two lines,** and must be called the same in both. In the app's Constantinople file both are without "St." today.
+- **St. Meletios Pigas** was Patriarch of Alexandria (1590 to 1601), and kept the see of Constantinople as its overseer (1597 to 1598). Alexandria's own list says that he is honored as a saint, and the Church of Greece keeps him on October 13. That is enough: he is "St." in both.
+- **Cyril Loukaris** was Patriarch of Alexandria (1601 to 1620), and then of Constantinople. Here he has "St.". Question 9 settles both.
+
+**The first of Greece.** The line begins with St. Hierotheus, and the design's front page with St. Dionysius. Question 8 settles both.
+
+## Who has no page or icon yet
+
+The next job is a life and an icon for each. The order of the best known is our own judgment. Of the eleven Churches' saints, everyone who has a page has an icon of his own too, but St. Linus of Rome, who shares both with other Apostles of the Seventy.
+
+<!-- who is missing: written by check.mjs -->
+**181 saints of eleven Churches have no page and no icon.** 56 of them wait for a priest's answer first.
+
+**The best known, 43 of them:**
+
+| Who | Church | Years | Day | Waits for question |
+|---|---|---|---|---|
+| Barnabas the Apostle | Cyprus | 48-57 | June 11 |  |
+| Tikhon | Russia | 1917-1925 | March 25 |  |
+| Alexis | Russia | 1354-1378 | February 12 |  |
+| Hermogenes | Russia | 1606-1612 | February 17 |  |
+| Job | Russia | 1587-1605 | June 19 |  |
+| Jonah | Russia | 1448-1461 | March 31 |  |
+| Symeon | Jerusalem | ?-c. 107 | April 27 |  |
+| Babylas | Antioch | 238-250 | September 4 |  |
+| Dionysios | Alexandria | 248-264 | October 3 |  |
+| Makarios I | Jerusalem | 314-333 | August 16 |  |
+| Hierotheus | Greece | before 52 | October 4 |  |
+| Macarius | Russia | 1542-1563 | December 30 |  |
+| Antim the Iberian | Romania | 1708-1716 | September 27 |  |
+| Euthymius | Bulgaria | 1375-1394 | January 20 |  |
+| Michael | Russia | 988-992 | June 15 |  |
+| Arsenije I | Serbia | 1233-1263 | October 28 |  |
+| Narcissos I | Jerusalem | 185-211 | August 7 |  |
+| Alexander | Jerusalem | 213-251 | May 16 |  |
+| Euodius | Antioch | no years | September 7 | 2 |
+| Ambrosi | Georgia | 1921-1927 | March 16 |  |
+| Damasus I | Rome | 366-384 | December 11 | 4 |
+| Callistus I | Rome | 218-222 | October 14 | 4 |
+| Cornelius | Rome | 251-253 | September 16 | 4 |
+| Julius I | Rome | 337-352 | April 12 | 4 |
+| Stephen I | Rome | 254-257 | August 2 |  |
+| Innocent I | Rome | 401-417 | March 12 | 4 |
+| Agapetus I | Rome | 535-536 | April 17 |  |
+| Flavian | Antioch | 381-404 | September 27 | 2 |
+| Philogonius | Antioch | 319-324 | December 20 | 2 |
+| Ephraim | Antioch | 527-545 | June 8 | 2 |
+| Eulogius | Alexandria | 581-608 | February 13 |  |
+| Proterius | Alexandria | 451-457 | February 28 |  |
+| Elijah I | Jerusalem | 494-516 | July 20 |  |
+| Zacharias | Jerusalem | 609-632 | February 21 |  |
+| Hilarion | Russia | 1051-1054 | October 5 |  |
+| Cyprian | Russia | 1375-1406 | September 16 |  |
+| Photius | Russia | 1408-1431 | July 2 |  |
+| Kirion II (Sadzaglishvili) | Georgia | 1917-1918 | June 27 |  |
+| Herakleidios | Cyprus | 57-? | September 17 |  |
+| Danilo II | Serbia | 1324-1337 | December 20 |  |
+| Jevstatije I | Serbia | 1279-1286 | January 4 |  |
+| Iachint | Romania | 1359-1372 | October 28 |  |
+| Michael Choniates | Greece | 1182-c. 1222 | July 4 |  |
+
+**The rest, by Church, the oldest first.** A number in brackets is the question he waits for.
+
+- **Jerusalem** (13): Maximos II, within 134-185, September 26; Maximus, 333-348, August 26; Praylios, 417-422, August 27; Peter, 524-552, April 18; Anastasios II, ?-706, February 10; Elijah II, 770-797, January 7; George, 797-807, April 7; Thomas I, 807-820, May 16; Basilios, 820-838, July 2; John VII, 964-966, March 30; Leontios II, 1170-1190, May 14; Euthymios II, before 1223, May 12; Athanasios II, 1224-1236, August 24.
+- **Antioch** (8): Serapion, 191-212, October 30; Demetrian, 252-260, November 10 [2]; Cyril, 279-303, July 22 [2]; Flavian II, 498-512, July 20 [2]; Anastasius the Sinaite, 559-570, 593-598, April 20; Gregory, 570-593, April 20 [2]; Anastasius II, 599-609, April 20 [2]; Christopher I, 960-966, May 21 [2].
+- **Alexandria** (10): Abilios, 83-95, February 22 [2]; Theonas, 282-300, no day; Achillas, 311-313, June 3 [2]; Theodoros I, 608-610, December 3; Arsenios, 1000-1010, July 11 [2]; Joachim I Pany, 1487-1567, September 17; Sylvester, 1569-1590, February 19; Meletios Pigas, 1590-1601, October 13; Kyrillos III Loukaris, 1601-1620, June 27 [9]; Gerasimos II Palladas, 1688-1710, January 15.
+- **Rome** (53): Anacletus (Cletus), 80-92, June 7; Evaristus, c. 99-108, October 27 [4]; Alexander I, c. 108-c. 116, March 16; Sixtus I, c. 117-c. 126, April 3 [4]; Telesphorus, c. 127-c. 137, February 22; Hyginus, 138-c. 142, January 11; Pius I, c. 142-c. 157, July 11; Anicetus, c. 157-c. 168, April 17; Soter, c. 168-c. 177, April 22 [4]; Eleutherius, c. 177-c. 185, May 26; Victor I, c. 186-c. 197, July 28; Zephyrinus, 198-c. 217, December 20 [4]; Urban I, 222-230, February 12; Pontian, 230-235, August 13 [4]; Anterus, 235-236, August 5; Fabian, 236-250, August 5; Lucius I, 253-254, March 5 [4]; Dionysius, 259-268, December 26 [4]; Felix I, 269-274, December 30 [4]; Eutychian, 275-283, December 8 [4]; Caius, 283-296, August 11; Marcellinus, 296-304, June 7; Marcellus I, 306-309, June 7; Eusebius, 309, August 17 [4]; Miltiades (Melchiades), 311-314, April 10; Mark, 336, October 7; Liberius, 352-366, August 27 [2]; Siricius, 384-399, November 26 [4]; Anastasius I, 399-401, December 19 [4]; Zosimus, 417-418, December 26 [4]; Boniface I, 418-422, September 4 [4]; Sixtus III, 432-440, August 19 [4]; Hilarius, 461-468, February 28 [4]; Simplicius, 468-483, March 10 [4]; Felix III, 483-492, March 1 [4]; Gelasius I, 492-496, November 21 [4]; Symmachus, 498-514, July 19; Hormisdas, 514-523, August 6 [4]; John I, 523-526, May 18 [4]; Felix IV, 526-530, October 12 [4]; Silverius, 536-537, June 20; Boniface IV, 608-615, May 8 [4]; Deusdedit (Adeodatus I), 615-618, November 8 [4]; Theodore I, 642-649, May 18 [2]; Eugene I, 654-657, June 2; Vitalian, 657-672, January 27 [4]; Leo II, 682-683, July 3; Benedict II, 684-685, May 8 [4]; Sergius I, 687-701, September 8 [4]; Gregory II, 715-731, February 11 [4]; Gregory III, 731-741, December 10 [4]; Zachary, 741-752, March 15; Leo IV, 847-855, July 17 [4].
+- **Cyprus** (7): Sabinos I, 403-?, May 12 [2]; Gregory I, 6th century, March 5; Plutarch, before 620-627, June 5 [2]; Arkadios II, 627-641, August 29 [2]; Damianos, 8th century, December 8; Sophronios I, 8th century, December 8; Theophanes, 9th century, May 12 [2].
+- **Greece** (4): Narcissus, 2nd century, October 31; Publius, 2nd century, March 13; Leonides, ?-c. 250, April 15; Anthimos I the Confessor, ?-1366, no day.
+- **Georgia** (14): John I, 320s-360s, May 23; Peter I, 460s-?, November 30; Samuel I, c. 500, November 30; Mamai, c. 720-744, May 3; Sarmean, 770s, August 21; Hilarion, late 850s, October 5; Arsenius I the Great, c. 860-887, September 25; John IV, c. 980-1001, March 3; Melchizedek I, c. 1010-1033, January 24; Nicholas VIII, 1584-1589, February 18; Evdemoz I, 1632-1642, October 4; Joseph, 1755-1764, October 17; Anton II, 1788-1811, December 21; Callistratus, 1932-1952, January 21.
+- **Bulgaria** (1): Joachim I, before 1235-1246, January 18.
+- **Russia** (11): John II, 1076-1089, October 5; Constantine I, 1156-1159, June 5; Cyril II, 1242-1281, October 5; Maximus, 1283-1305, December 6; Theognostus, 1328-1353, March 14; Dionysius I, 1384-1385, June 26; Theodosius, 1461-1464, October 5; Philip I, 1464-1473, October 5; Gerontius, 1473-1489, May 28; Simon, 1495-1511, October 5; Joasaph, 1539-1542, July 27.
+- **Serbia** (13): Sava II, 1263-1271, February 8; Jakov, 1286-1292, February 3; Jevstatije II, 1292-1309, August 16; Sava III, 1309-1316, July 26; Nikodim, 1317-1324, May 11; Joanikije II, 1338-1354, September 3; Jefrem, 1375-1380, 1389-1390, June 15; Spiridon, 1380-1389, June 15; Kirilo I, 1409-1418, August 30; Nikon, 1418-after 1435, August 30; Makarije, 1557-1571, August 30; Pajsije, 1614-1648, October 2; Gavrilo I, 1648-1655, December 13.
+- **Romania** (4): Maxim Brancovici, 1505-1508, January 18; Neofit the Cretan, 1738-1753, June 16; Gavriil Bănulescu-Bodoni, 1808-1812, March 30 [9]; Grigorie IV Dascălul, 1823-1829, 1833-1834, June 22.
+
+**Constantinople:** each of its saints has a page. 38 have no icon of their own in the app: Castinos, Nectarius*, Arsacius*, Atticus*, Sisinius I, Maximian*, Flavian*, Gennadios I*, Macedonius II, John II, Epiphanius, John III Scholastikos, John IV the Fasting*, Cyriacus (Cyril), Thomas I, Thomas II, John V, Constantine I, Theodore I, George I, Paul III, Callinicus I, Cyrus, Antonios II Kauleas, Stephanos II, Tryphon, Nicholas II Chrysovergis, Sergius II, Efstathius, Constantine III Leichoudis, John VIII Xifilinos, Kosmas I of Jerusalem, Leo Styppis, Arsenios Autoreianos, Joseph I, Athanasius I, Philotheos Kokkinos, Dionysios I. A star: the new design has found one for him (`../../v2.1/suggestions/notes/72-orthodox-history/README.md`, "The saints' icons").
+<!-- who is missing: end -->
 
 ## Jerusalem
 
