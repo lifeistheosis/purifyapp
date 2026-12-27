@@ -24,8 +24,8 @@ measured before and after, Community's profile and the reader (sections 50 and 3
 
 **Not run here, for the gate and the checker:** the whole suite again; the walks on an export that holds the last change (the
 true sentences, words alone); the welcome's account step by eye with its longer sentence; the website's build; an iPhone
-export of this very commit (the proof's was cut from `14c55a0d`). One walk of the first run, `tap-ar-5`, had not ended at
-20:53; its English twin passed.
+export of this very commit (the proof's was cut from `14c55a0d`). The first run's last walk, `tap-ar-5`, ended at
+21:03: 958 controls, none failed.
 
 ## What the gate's first run found
 
