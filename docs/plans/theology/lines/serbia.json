@@ -94,6 +94,13 @@
    "read": "2026-12-27",
    "of": "The Russian calendar, by the church's own date. On August 30 it has the Synaxis of the Serbian Hierarchs, with twelve of these seventeen"
   },
+  "english": {
+   "publisher": "Sretensky Monastery, Moscow",
+   "title": "Orthodox Calendar",
+   "url": "https://orthochristian.com/calendar/20260112.html",
+   "read": "2026-12-27",
+   "of": "The Russian calendar in its English edition, by the church's own date. The whole year was read; the page of a day is https://orthochristian.com/calendar/2026MMDD.html. After the calendar's own names it prints, nearly every day, a paragraph apart with more saints, some of them Western. Its Russian edition has no such paragraph. In that paragraph alone it has Jevstatije II, Sava III and Pajsije. On August 30 it has the Synaxis of the Serbian Hierarchs, with fourteen of these seventeen"
+  },
   "assembly": {
    "publisher": "The Holy Assembly of Bishops of the Serbian Orthodox Church, May 2017",
    "title": "Саопштење за јавност Светог Архијерејског Сабора",
@@ -321,7 +328,8 @@
     "hierarchs",
     "calendar",
     "prologue",
-    "russian"
+    "russian",
+    "english"
    ],
    "elsewhere": "August 30 in the Russian calendar (the Synaxis of the Serbian Hierarchs)",
    "own": "22-33. Гаврило, 1648-1655 (+1659)",
@@ -334,8 +342,10 @@
    "served": "1614-1648",
    "feast": "October 2",
    "mark": [
-    "assembly"
+    "assembly",
+    "english"
    ],
+   "elsewhere": "October 3 in the English edition of the Russian calendar",
    "own": "21-32. Пајсије, 1614-1648.",
    "second": "Pajsije I (Janjevac), 1614-1647"
   },
@@ -395,7 +405,8 @@
    "mark": [
     "book",
     "calendar",
-    "russian"
+    "russian",
+    "english"
    ],
    "elsewhere": "July 13 also, by the encyclopedia",
    "own": "14-25. Макарије, 1557-1571 (+1574)",
@@ -448,7 +459,8 @@
    "feast": "August 30",
    "mark": [
     "book",
-    "calendar"
+    "calendar",
+    "english"
    ],
    "own": "8-19 Никои, 1418. - после 1435.",
    "second": "Nikon, 1420-1435",
@@ -461,7 +473,8 @@
    "feast": "August 30",
    "mark": [
     "book",
-    "calendar"
+    "calendar",
+    "english"
    ],
    "own": "7-18. Кирило,1409-1418.",
    "second": "Kiril I, 1409(?)-1418",
@@ -491,7 +504,8 @@
    "mark": [
     "book",
     "hierarchs",
-    "russian"
+    "russian",
+    "english"
    ],
    "elsewhere": "August 30 in the Russian calendar (the Synaxis of the Serbian Hierarchs)",
    "own": "4-15. Спиридон, 1380-1389.",
@@ -505,7 +519,8 @@
    "mark": [
     "book",
     "hierarchs",
-    "russian"
+    "russian",
+    "english"
    ],
    "elsewhere": "August 30 also in the Russian calendar (the Synaxis of the Serbian Hierarchs)",
    "own": "3-14 Јефрем, 1375-1380. и 1389-1390.",
@@ -529,7 +544,8 @@
     "hierarchs",
     "calendar",
     "prologue",
-    "russian"
+    "russian",
+    "english"
    ],
    "elsewhere": "August 30 also in the Russian calendar (the Synaxis of the Serbian Hierarchs)",
    "own": "1-12. Јоаникије II, 1338-1346-1354.",
@@ -545,7 +561,8 @@
     "hierarchs",
     "calendar",
     "prologue",
-    "russian"
+    "russian",
+    "english"
    ],
    "elsewhere": "August 30 also in the Russian calendar (the Synaxis of the Serbian Hierarchs)",
    "own": "11. Данило II, 1324-1337.",
@@ -560,7 +577,8 @@
     "book",
     "hierarchs",
     "calendar",
-    "russian"
+    "russian",
+    "english"
    ],
    "elsewhere": "May 12 in the calendar of the Archdiocese's radio; August 30 also in the Russian calendar (the Synaxis of the Serbian Hierarchs)",
    "own": "10. Никодим, 1317-1324.",
@@ -574,7 +592,8 @@
    "mark": [
     "book",
     "calendar",
-    "prologue"
+    "prologue",
+    "english"
    ],
    "own": "9. Сава III, 1309-1316.",
    "second": "Sava III, 1309-1316"
@@ -587,7 +606,8 @@
    "mark": [
     "book",
     "calendar",
-    "prologue"
+    "prologue",
+    "english"
    ],
    "own": "8. Јевстатије II, 1292-1309.",
    "second": "Jevstatije II, 1292-1309(?)"
@@ -600,7 +620,8 @@
    "mark": [
     "book",
     "calendar",
-    "russian"
+    "russian",
+    "english"
    ],
    "elsewhere": "August 30 in the Russian calendar (the Synaxis of the Serbian Hierarchs)",
    "own": "7 Јаков,1286-1292.",
@@ -615,7 +636,8 @@
     "book",
     "hierarchs",
     "calendar",
-    "russian"
+    "russian",
+    "english"
    ],
    "elsewhere": "August 30 also in the Russian calendar (the Synaxis of the Serbian Hierarchs)",
    "own": "6 Јевстатије I,1279-1286.",
@@ -647,7 +669,8 @@
     "hierarchs",
     "calendar",
     "prologue",
-    "russian"
+    "russian",
+    "english"
    ],
    "elsewhere": "August 30 also in the Russian calendar (the Synaxis of the Serbian Hierarchs)",
    "own": "3.Сава II, 1263-1271.",
@@ -662,7 +685,8 @@
     "book",
     "hierarchs",
     "calendar",
-    "russian"
+    "russian",
+    "english"
    ],
    "elsewhere": "August 30 also in the Russian calendar (the Synaxis of the Serbian Hierarchs)",
    "own": "2 Арсеније I Сремац, 1233-1263 (+ 1266)",
@@ -678,7 +702,8 @@
     "hierarchs",
     "calendar",
     "prologue",
-    "russian"
+    "russian",
+    "english"
    ],
    "elsewhere": "January 12 in the Russian calendar, and August 30 (the Synaxis of the Serbian Hierarchs); April 27 (the burning of his relics) and May 6 (their translation) also in the Serbian",
    "page": "sava-of-serbia",
@@ -759,8 +784,8 @@
  "notMarked": [
   {
    "name": "Joanikije I",
-   "by": "The Orthodox Encyclopedia's list",
-   "why": "Its own article on him (https://www.pravenc.ru/text/578000.html) says that neither his Life nor any later source calls him a saint, and that he is in no list of Serbian saints. Neither the book's list of saints nor the Bishop's book marks him. For a priest."
+   "by": "The Orthodox Encyclopedia's list, and the English edition of the Russian calendar, May 23",
+   "why": "The calendar has him only in its paragraph apart. The encyclopedia's own article on him (https://www.pravenc.ru/text/578000.html) says that neither his Life nor any later source calls him a saint, and that he is in no list of Serbian saints. Neither the book's list of saints nor the Bishop's book marks him. For a priest."
   }
  ]
 }

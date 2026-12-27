@@ -133,6 +133,13 @@
    ],
    "read": "2026-12-27",
    "of": "Each gives the same day as the Church's calendar, and most say that it is the Georgian one. The first is on Samuel I, and gives the day to Peter I with him. It gives no day to John I, Anton II or Callistratus"
+  },
+  "english": {
+   "publisher": "Sretensky Monastery, Moscow",
+   "title": "Orthodox Calendar",
+   "url": "https://orthochristian.com/calendar/20261130.html",
+   "read": "2026-12-27",
+   "of": "The Russian calendar in its English edition, by the church's own date. The whole year was read; the page of a day is https://orthochristian.com/calendar/2026MMDD.html. After the calendar's own names it prints, nearly every day, a paragraph apart with more saints, some of them Western. Its Russian edition has no such paragraph. In that paragraph alone it has Peter I, Samuel I, Mamai, Sarmean, Arsenius I the Great, John IV, Melchizedek I, Nicholas VIII, Evdemoz I, Anton II and Callistratus. It does not have John I and Hilarion"
   }
  },
  "sure": [
@@ -192,7 +199,8 @@
    "served": "1932-1952",
    "feast": "January 21",
    "mark": [
-    "georgia"
+    "georgia",
+    "english"
    ],
    "own": "† კალისტრატე (ცინცაძე) – 1932-1952 წწ.",
    "second": "Callistratus (Tsintsadze), 1932-1952"
@@ -212,7 +220,8 @@
    "feast": "March 16",
    "mark": [
     "georgia",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "elsewhere": "October 7 also in the same calendar",
    "own": "† ამბროსი (ხელაია) – 1921-1927 წწ.",
@@ -233,7 +242,8 @@
    "feast": "June 27",
    "mark": [
     "georgia",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "elsewhere": "March 12 also in the calendar of the Orthodox Church in America",
    "own": "† კირიონ II (საძაგლიშვილი) – 1917 წლის 17 სექტემბრიდან – 27 მაისამდე.",
@@ -247,7 +257,8 @@
    "served": "1788-1811",
    "feast": "December 21",
    "mark": [
-    "georgia"
+    "georgia",
+    "english"
    ],
    "own": "† ანტონ II (ბაგრატიონი) – 1788-1811 წწ.",
    "second": "Anthony II (Bagrationi), 1788-1811"
@@ -259,7 +270,8 @@
    "feast": "October 17",
    "mark": [
     "georgia",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "own": "† იოსები (ჯანდიერი) – 1755-1764 წწ.",
    "second": "Joseph (Jandieri), 1755-1764"
@@ -351,7 +363,8 @@
    "feast": "October 4",
    "mark": [
     "georgia",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "own": "† ევდემოზ I (დიასამიძე) – 1632-1642 წწ.",
    "second": "Evdemon I (Diasamidze), 1632-1642"
@@ -411,7 +424,8 @@
    "feast": "February 18",
    "mark": [
     "georgia",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "own": "† ნიკოლოზ VIII (ბაგრატიონი) – 1584-1589 წწ.",
    "second": "Nicholas VIII (Bagrationi), 1584-1589"
@@ -875,9 +889,10 @@
    "feast": "January 24",
    "mark": [
     "georgia",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
-   "elsewhere": "October 1 also in the same calendar",
+   "elsewhere": "October 1 also in the same calendar, the only day he has in the English edition of the Russian one",
    "own": "† მელქისედეკ I – დაახ. 1010-1033 წწ.",
    "second": "Melchizedek I, 1010-1033"
   },
@@ -896,7 +911,8 @@
    "feast": "March 3",
    "mark": [
     "georgia",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "own": "† იოანე IV (ოქროპირი) – დაახ. 980-1001 წწ.",
    "second": "John IV (Okropiri), 980-1001"
@@ -948,7 +964,8 @@
    "feast": "September 25",
    "mark": [
     "georgia",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "own": "† არსენ I დიდი (საფარელი) – დაახ. 860-887 წწ.",
    "second": "Arsenius I the Great, 860-887"
@@ -1038,7 +1055,8 @@
    "feast": "August 21",
    "mark": [
     "georgia",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "own": "† სარმეანე – VIII ს-ის 70-იანი წლები",
    "second": "Sarmean (Sarmeane), 770s",
@@ -1075,7 +1093,8 @@
    "feast": "May 3",
    "mark": [
     "georgia",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "own": "† მამაჲ – დაახ. 720-744 წწ.",
    "second": "Mamai, 720-744"
@@ -1296,7 +1315,8 @@
    "feast": "November 30",
    "mark": [
     "georgia",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "own": "† სამოელ I – VI ს-ის დასაწყისი",
    "second": "Samuel I, 470s-490s",
@@ -1309,7 +1329,8 @@
    "feast": "November 30",
    "mark": [
     "georgia",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "own": "† პეტრე I – ქართლის პირველი კათოლიკოსი. დაახ. V ს-ის 60-იანი წლებიდან",
    "second": "Peter I, 460s",

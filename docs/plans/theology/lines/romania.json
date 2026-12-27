@@ -188,20 +188,12 @@
    "read": "2026-12-27",
    "of": "Its index was read whole. It has three of the seven: Grigorie, as \"the Teacher, of Vatopedi\", Maxim and Nifon. It puts an asterisk on a saint whom it could not confirm, and none of the three has one"
   },
-  "russian": {
+  "english": {
    "publisher": "Sretensky Monastery, Moscow",
    "title": "Orthodox Calendar",
    "url": "https://orthochristian.com/calendar/20261028.html",
-   "alsoAt": [
-    "https://orthochristian.com/calendar/20260811.html",
-    "https://orthochristian.com/calendar/20260118.html",
-    "https://orthochristian.com/calendar/20260927.html",
-    "https://orthochristian.com/calendar/20260613.html",
-    "https://orthochristian.com/calendar/20260330.html",
-    "https://orthochristian.com/calendar/20260622.html"
-   ],
    "read": "2026-12-27",
-   "of": "The English edition of the Russian calendar, by the church's own date. It has six of the seven, and no Neofit on June 16. It has Antim on June 13 too. Its Russian pages (https://days.pravoslavie.ru/) for January 18 and March 30 have neither Maxim nor Gavriil"
+   "of": "The Russian calendar in its English edition, by the church's own date. The whole year was read; the page of a day is https://orthochristian.com/calendar/2026MMDD.html. After the calendar's own names it prints, nearly every day, a paragraph apart with more saints, some of them Western. Its Russian edition has no such paragraph. In that paragraph alone it has Iachint, Nifon, Maxim Brancovici and Gavriil Bănulescu-Bodoni. It does not have Neofit. Its Russian edition (https://days.pravoslavie.ru/) was read for the whole year too, and has two of the seven, Antim and Grigorie, on the same days"
   },
   "georgian": {
    "publisher": "The Patriarchate of Georgia",
@@ -352,7 +344,7 @@
     "calendar",
     "diakonia",
     "greek",
-    "russian"
+    "english"
    ],
    "own": "GRIGORIE (IV) DASCĂLUL, propus la 4 ianuarie 1823, întărit de domn la 8, hirotonit arhiereu la 10 și înscăunat la 11 ianuarie 1823—24 ianuarie 1829, surghiunit de țarul Rusiei (părăsește Mitropolia la 10 februarie). … GRIGORIE DASCĂLUL, a doua oară, 22 august 1833—† 22 iunie 1834, înmormîntat la Mitropolie, iar după 7 ani la Căldărușani (azi în pridvorul bisericii mari).",
    "second": "Grigorie of Căldărușani, Jan. 1823 - 10 Feb. 1829, removed by the Russians; back 22 Aug. 1833 - 22 June 1834"
@@ -389,7 +381,7 @@
    "feast": "March 30",
    "mark": [
     "moldova",
-    "russian"
+    "english"
    ],
    "elsewhere": "August 21 also (the day he was glorified)",
    "own": "GAVRIIL BĂNULESCU, exarh al Bisericilor din Țara Românească și Moldova, numit de țarul Rusiei la 27 martie 1808, retras după pacea de la București din 16 mai 1812, apoi mitropolit al Basarabiei, † 30 martie 1821, mormîntul la mînăstirea Căpriana.",
@@ -490,9 +482,9 @@
    "mark": [
     "patriarchate",
     "calendar",
-    "russian",
     "georgian",
-    "diakonia"
+    "diakonia",
+    "english"
    ],
    "elsewhere": "June 13 in the calendars of the Churches of Georgia and of Greece",
    "own": "ANTIM IVIREANUL, fost la Rîmnic, ales la 28 ianuarie 1708, strămutare (aprobare) patriarhală la 21 februarie, înscăunat la 22 februarie 1708—septembrie 1716, înlăturat, ucis prin înecare în rîul Tungia, lîngă Adrianopol, după 22 septembrie 1716.",
@@ -683,8 +675,8 @@
     "serbian",
     "diakonia",
     "greek",
-    "russian",
-    "list"
+    "list",
+    "english"
    ],
    "own": "MAXIM BRANCOVICI, (fost la Rîmnic ?), 1505 — retras, 1508 † 18 ianuarie 1516, mormîntul la mînăstirea Cruședol. Prăznuit ca sfînt.",
    "second": "Maxim (Maximian) Brancovici, c. 1507-..."
@@ -700,7 +692,7 @@
     "list",
     "greece",
     "greek",
-    "russian"
+    "english"
    ],
    "elsewhere": "the second Sunday after Pentecost also, with the saints of Mount Athos",
    "page": "niphon-ii-of-constantinople",
@@ -764,7 +756,7 @@
    "mark": [
     "patriarchate",
     "calendar",
-    "russian"
+    "english"
    ],
    "own": "IACHINT, fost la Vicina, recunoscut oficial de Patriarhia Constantinopolului în mai 1359, † august 1372. Reședința la Argeș.",
    "second": "Iachint (Hyakinthos), of Vicina, May 1359 - c. 1379"

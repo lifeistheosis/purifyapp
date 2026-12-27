@@ -72,7 +72,7 @@
    "title": "The same list",
    "url": "https://www.pravenc.ru/text/115764.html",
    "read": "2026-12-27",
-   "of": "It says that it marks the Patriarchs who are honored in the Orthodox Church of Antioch, and gives a day only for those in the Russian calendar. Its mark alone is followed only where its own article on the man agrees; those on Theophilus and Flavian are not printed yet"
+   "of": "It says that it marks the Patriarchs who are honored in the Orthodox Church of Antioch, and gives a day only for those in the Russian calendar. Nobody here is a saint by its mark alone. Its own articles on Theophilus and Flavian are not printed yet"
   },
   "greece": {
    "publisher": "The Church of Greece",
@@ -86,7 +86,7 @@
     "https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/septembrios"
    ],
    "read": "2026-12-27",
-   "of": "Its own calendar of saints, on its own site. The whole year was read, and it has nine of them. It has Euodius on September 7 as an Apostle of the Seventy, without a city. On April 20 it has \"the hieromartyr Anastasios, Bishop of Antioch\", taken here as the second of the two. It does not have Theophilus, Serapion, Demetrian, Flavian, Anastasius the Sinaite, Gregory and Christopher"
+   "of": "Its own calendar of saints, on its own site. The whole year was read, and it has nine of them. It has Euodius on September 7 as an Apostle of the Seventy, without a city. On April 20 it has \"the hieromartyr Anastasios, Bishop of Antioch\", taken here as the second of the two. It does not have Theophilus, Serapion, Demetrian, Cyril, Flavian, Flavian II, Anastasius the Sinaite, Gregory and Christopher"
   },
   "greek": {
    "publisher": "saint.gr, a Greek synaxarion",
@@ -94,6 +94,28 @@
    "url": "https://www.saint.gr/searchalphabet.aspx",
    "read": "2026-12-27",
    "of": "It puts an asterisk on a saint whom it could not confirm; the page of each man marked here was read, and none has one"
+  },
+  "synaxaristes": {
+   "publisher": "synaxarion.gr, after the publishing house of the Church of Greece",
+   "title": "ΜΕΓΑΣ ΣΥΝΑΞΑΡΙΣΤΗΣ",
+   "url": "https://www.synaxarion.gr/gr/index.aspx",
+   "read": "2026-12-27",
+   "alsoAt": [
+    "https://www.synaxarion.gr/gr/sid/4018/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/585/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/1492/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/551/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/1147/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/4473/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/1493/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/2205/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/2102/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/4442/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/2374/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/2724/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/3301/sxsaintinfo.aspx"
+   ],
+   "of": "\"Great Synaxaristes\". The site says that its lives are copied, with his blessing, from the book of this name by Bishop Agathangelos of Fanarion, which Apostoliki Diakonia, the publishing house of the Church of Greece, publishes. Its whole list of names was read. It does not have Theophilus, Serapion, Flavian, Gregory and Anastasius II. Of Cyril it says that he was a hieromartyr, chosen after Timaeus, and that he died in prison under Diocletian; of Flavian II, whom it calls the Confessor, that in 511 he would not renounce the Fourth Council, and was sent into exile at Petra in 512. On April 20 it tells of the first Anastasius, who came back in 593. The other links are their own pages, in the order of the line, oldest first"
   },
   "russian": {
    "publisher": "Pravoslavie.ru",
@@ -104,6 +126,13 @@
     "https://days.pravoslavie.ru/Days/20261220.html"
    ],
    "read": "2026-12-27"
+  },
+  "english": {
+   "publisher": "Sretensky Monastery, Moscow",
+   "title": "Orthodox Calendar",
+   "url": "https://orthochristian.com/calendar/20260629.html",
+   "read": "2026-12-27",
+   "of": "The Russian calendar in its English edition, by the church's own date. The whole year was read; the page of a day is https://orthochristian.com/calendar/2026MMDD.html. After the calendar's own names it prints, nearly every day, a paragraph apart with more saints, some of them Western. Its Russian edition has no such paragraph. In that paragraph alone it has Theophilus, Cyril, Flavian, Flavian II and Anastasius II"
   },
   "greek-books": {
    "publisher": "Orthodox Encyclopedia (Moscow)",
@@ -774,7 +803,8 @@
    "served": "960-966",
    "feast": "May 21",
    "mark": [
-    "greek"
+    "greek",
+    "synaxaristes"
    ],
    "own": "(٨٩) خريستوفوروس الأول ٩٦٠–٩٦٦.",
    "second": "Christopher, 960 - 22 May 967"
@@ -987,7 +1017,8 @@
    "mark": [
     "greek-books",
     "encyclopedia",
-    "greece"
+    "greece",
+    "english"
    ],
    "own": "(٦٠) أنسطاسيوس الثاني: ٥٩٩–٦٠٩، استشهد على يد اليهود.",
    "second": "Anastasius II, hieromartyr, beginning of 599 - Sept. 609"
@@ -999,7 +1030,8 @@
    "feast": "April 20",
    "mark": [
     "russian",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "own": "(٥٨) غريغوريوس: ٥٧٠–٥٩٣.",
    "second": "Gregory I, 570-593"
@@ -1012,7 +1044,9 @@
    "mark": [
     "antioch",
     "russian",
-    "encyclopedia"
+    "encyclopedia",
+    "synaxaristes",
+    "english"
    ],
    "own": "(٥٧) أنسطاسيوس السينايتي: ٥٥٩–٥٧٠، لجأ إلى القسطنطينية. (٥٩) أنسطاسيوس ثانية: ٥٩٣–٥٩٨.",
    "second": "Anastasius I the Sinaite, 559-570; 25 Mar. 593-598"
@@ -1034,7 +1068,9 @@
     "russian",
     "encyclopedia",
     "greece",
-    "greek"
+    "greek",
+    "synaxaristes",
+    "english"
    ],
    "elsewhere": "March 7 in the Greek calendars",
    "own": "(٥٥) إفرام: ٥٢٧–٥٤٥، قومس الشرق سابقًا.",
@@ -1065,10 +1101,14 @@
    "second": "Severus, a Monophysite, 18 Nov. 512 - 29 Sept. 518"
   },
   {
-   "saint": false,
+   "saint": true,
    "name": "Flavian II",
    "served": "498-512",
-   "feast": "",
+   "feast": "July 20",
+   "mark": [
+    "synaxaristes",
+    "english"
+   ],
    "own": "(٥١) فلافيانوس الثاني: ٤١٨–٥١٢، خُلِع ونُفِي إلى البتراء.",
    "second": "Flavian II, 498 - autumn 512",
    "why": "The list prints 418 for 498: he stands after Palladius, who ends in 498, and the second list has 498."
@@ -1197,8 +1237,9 @@
    "saint": true,
    "name": "Flavian",
    "served": "381-404",
-   "feast": "",
+   "feast": "September 27",
    "mark": [
+    "english",
     "encyclopedia"
    ],
    "own": "(٣٥) فلافيانوس: ٣٨١–٤٠٤، وبافلينوس، وإيفاغريوس.",
@@ -1229,7 +1270,9 @@
    "mark": [
     "antioch",
     "encyclopedia",
-    "greece"
+    "greece",
+    "synaxaristes",
+    "english"
    ],
    "own": "(٣٢) ملاتيوس: ٣٦٠-٣٦١. (٣٤) ملاتيوس: ٣٧٨–٣٨١.",
    "second": "Meletius, end of 360 - 381, with breaks",
@@ -1307,7 +1350,9 @@
    "mark": [
     "antioch",
     "encyclopedia",
-    "greece"
+    "greece",
+    "synaxaristes",
+    "english"
    ],
    "own": "(٢٣) إفستاسيوس Eustathios: ٣٢٥–٣٣٠.",
    "second": "Eustathius, 324/25-330",
@@ -1321,8 +1366,10 @@
    "mark": [
     "greece",
     "greek",
+    "synaxaristes",
     "russian",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "own": "(٢٢) فيلوغونوس Philogonos: ٣١٩–٣٢٤.",
    "second": "Philogonius, c. 320-324"
@@ -1344,10 +1391,14 @@
    "second": "Tyrannus, c. 304 - c. 314"
   },
   {
-   "saint": false,
+   "saint": true,
    "name": "Cyril",
    "served": "279-303",
-   "feast": "",
+   "feast": "July 22",
+   "mark": [
+    "synaxaristes",
+    "english"
+   ],
    "own": "(١٩) كيرلس: ٢٧٩–٣٠٣.",
    "second": "Cyril I, c. 279/80-303"
   },
@@ -1382,6 +1433,7 @@
    "feast": "November 10",
    "mark": [
     "greek",
+    "synaxaristes",
     "encyclopedia"
    ],
    "own": "(١٥) ديمتريانوس: شتاء السنة ٢٥٢-٢٥٣، حتى السنة ٢٦٠-٢٦١.",
@@ -1403,7 +1455,9 @@
    "mark": [
     "antioch",
     "encyclopedia",
-    "greece"
+    "greece",
+    "synaxaristes",
+    "english"
    ],
    "own": "(١٣) بابيلاس (بابولا): ٢٣٨–٢٥٠.",
    "second": "Babylas, hieromartyr, 238 - c. 250"
@@ -1456,8 +1510,9 @@
    "saint": true,
    "name": "Theophilus",
    "served": "?-c. 181",
-   "feast": "",
+   "feast": "December 6",
    "mark": [
+    "english",
     "encyclopedia"
    ],
    "page": "theophilus-of-antioch",
@@ -1496,7 +1551,9 @@
    "mark": [
     "antioch",
     "encyclopedia",
-    "greece"
+    "greece",
+    "synaxaristes",
+    "english"
    ],
    "page": "ignatius-of-antioch",
    "own": "(٣) أغناطيوس ثيوفورس المتوشح بالله: ولعله توفي بين السنة ١٠٦ والسنة ١٠٨، أو في السنة ١١٥.",
@@ -1511,7 +1568,9 @@
    "mark": [
     "greece",
     "greek",
-    "encyclopedia"
+    "synaxaristes",
+    "encyclopedia",
+    "english"
    ],
    "own": "(٢) إفوذيوس Evodios.",
    "second": "Euodius, c. 53 - c. 68"
@@ -1524,7 +1583,9 @@
    "mark": [
     "antioch",
     "encyclopedia",
-    "greece"
+    "greece",
+    "synaxaristes",
+    "english"
    ],
    "page": "apostle-peter",
    "own": "(١) بطرس الرسول.",
@@ -1789,36 +1850,36 @@
   {
    "name": "Symeon",
    "served": "no years",
-   "from": "the Greek calendar",
-   "why": "The Greek calendar names an Archbishop of Antioch of this name on December 16, and does not say when he lived. The line has two of the name."
+   "from": "the Greek calendars",
+   "why": "The Church of Greece's own calendar, the Great Synaxaristes and saint.gr name an Archbishop of Antioch of this name on December 16. None of them says when he lived. The line has two of the name, and nothing says that he is one of them. For a priest."
   },
   {
    "name": "Eulogius",
    "served": "no years",
-   "from": "the Greek calendar",
-   "why": "The Greek calendar names a Patriarch of Antioch of this name on June 13, and says itself that no list of Antioch has him."
+   "from": "the Greek calendars",
+   "why": "The Church of Greece's own calendar names a Patriarch of Antioch of this name on June 12, and saint.gr on June 13, where it says itself that no list of Antioch has him. The Great Synaxaristes has him on June 13 as Archbishop of Alexandria, and tells that others take him for a Patriarch of Antioch."
   }
  ],
  "notMarked": [
   {
    "name": "Domnus",
    "by": "The Orthodox Encyclopedia's list",
-   "why": "Its own article on him (https://www.pravenc.ru/text/178862.html) does not call him a saint. For a priest."
+   "why": "Its own article on him (https://www.pravenc.ru/text/178862.html) does not call him a saint. No Orthodox calendar we read has him. For a priest."
   },
   {
    "name": "Asclepiades",
    "by": "The Orthodox Encyclopedia's list",
-   "why": "Its own article on him (https://www.pravenc.ru/text/76628.html) does not call him a saint. For a priest."
+   "why": "Its own article on him (https://www.pravenc.ru/text/76628.html) does not call him a saint. No Orthodox calendar we read has him. For a priest."
   },
   {
    "name": "Heros",
    "by": "The Orthodox Encyclopedia's article on him (https://www.pravenc.ru/text/164849.html)",
-   "why": "It calls him a hieromartyr whom the Greeks keep on October 17. Two Greek calendars of today, the Church of Greece's own and saint.gr, do not have him. For a priest."
+   "why": "It calls him a hieromartyr whom the Greeks keep on October 17. None of the three Greek calendars of today that we read has him, the Church of Greece's own, the Great Synaxaristes and saint.gr, nor the English edition of the Russian one. For a priest."
   },
   {
    "name": "Stephen II",
-   "by": "The Orthodox Encyclopedia's heading for him",
-   "why": "A Western calendar only, April 25."
+   "by": "The Orthodox Encyclopedia's heading for him, and the English edition of the Russian calendar, April 25",
+   "why": "The first has the day from a Western calendar only. The second has \"Hieromartyr Stephen, patriarch of Antioch (479)\" only in its paragraph apart. No other Orthodox calendar we read has him. For a priest."
   },
   {
    "name": "Severus",

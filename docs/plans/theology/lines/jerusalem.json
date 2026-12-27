@@ -46,9 +46,11 @@
    "publisher": "The Greek Orthodox Patriarchate of Jerusalem",
    "title": "Ἁγιοταφιτικόν Ἡμερολόγιον 2025",
    "url": "https://jerusalem-patriarchate.info/wp-content/uploads/2025/03/GREEK_CALENDAR_OF_PATRIARCHATE_2025_R.pdf",
-   "alsoAt": "https://ar.jerusalem-patriarchate.info/wp-content/uploads/2025/03/ARABIC_CALENDAR_OF_PATRIARCHATE-2025_R.pdf",
+   "alsoAt": [
+    "https://ar.jerusalem-patriarchate.info/wp-content/uploads/2025/03/ARABIC_CALENDAR_OF_PATRIARCHATE-2025_R.pdf"
+   ],
    "read": "2026-12-27",
-   "of": "The Patriarchate's own yearbook for 2025, in Greek and in Arabic. It prints the same list of its 141 bishops (pages 154 to 159; in the Arabic, 196 to 204), with \"Saint\" and a day beside twenty-four of them. They are the saints of this line, on those days. Its calendar was read whole too: it names a few saints for each day, and has eight of them, on the same days. The days are the church's own. Eight of the twenty-four have no mark but this one: Maximos II, Praylios, Elijah I, Elijah II, George, Thomas I, Basilios and Athanasios II"
+   "of": "The Patriarchate's own yearbook for 2025, in Greek and in Arabic. It prints the same list of its 141 bishops (pages 154 to 159; in the Arabic, 196 to 204), with \"Saint\" and a day beside twenty-four of them. They are the saints of this line, on those days. Its calendar was read whole too: it names a few saints for each day, and has eight of them, on the same days. The days are the church's own. Two of the twenty-four have no mark but this one: Maximos II and Elijah II"
   },
   "greece": {
    "publisher": "The Church of Greece",
@@ -74,6 +76,37 @@
    "url": "https://www.saint.gr/searchalphabet.aspx",
    "read": "2026-12-27",
    "of": "It has Peter (November 26) and Euthymius (May 12) out of the old calendar of Jerusalem (the Kanonarion), without a number. They are taken here as the Patriarchate's list has them, though the encyclopedia dates that calendar to the 7th century, long before Euthymios II. For a priest. Its John of March 30 and its Anastasius of February 10 seem to be other men than those of the Patriarchate's list, so they are no mark here (see \"notMarked\"). It puts an asterisk on a saint whom it could not confirm; the page of each man marked here was read, and none has one"
+  },
+  "english": {
+   "publisher": "Sretensky Monastery, Moscow",
+   "title": "Orthodox Calendar",
+   "url": "https://orthochristian.com/calendar/20261023.html",
+   "read": "2026-12-27",
+   "of": "The Russian calendar in its English edition, by the church's own date. The whole year was read; the page of a day is https://orthochristian.com/calendar/2026MMDD.html. After the calendar's own names it prints, nearly every day, a paragraph apart with more saints, some of them Western. Its Russian edition has no such paragraph. In that paragraph alone it has Narcissos I, Makarios I, Maximus, Praylios, Elijah I, Peter, Zacharias, Modestos, Anastasios II, George, Thomas I, Basilios and Athanasios II"
+  },
+  "synaxaristes": {
+   "publisher": "synaxarion.gr, after the publishing house of the Church of Greece",
+   "title": "ΜΕΓΑΣ ΣΥΝΑΞΑΡΙΣΤΗΣ",
+   "url": "https://www.synaxarion.gr/gr/index.aspx",
+   "read": "2026-12-27",
+   "alsoAt": [
+    "https://www.synaxarion.gr/gr/sid/961/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/2792/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/311/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/3194/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/3080/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/2967/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/4125/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/4441/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/1288/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/2210/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/1483/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/2402/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/2083/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/3163/sxsaintinfo.aspx",
+    "https://www.synaxarion.gr/gr/sid/3129/sxsaintinfo.aspx"
+   ],
+   "of": "\"Great Synaxaristes\". The site says that its lives are copied, with his blessing, from the book of this name by Bishop Agathangelos of Fanarion, which Apostoliki Diakonia, the publishing house of the Church of Greece, publishes. Its whole list of names was read. It does not have Maximos II, Makarios I, Praylios, Elijah II, George, Thomas I, Basilios, John VII and Athanasios II. It has Peter and Euthymius out of the old calendar of Jerusalem too, without a number. Its Anastasius of February 10 is the one of 706. Its John of March 30 is \"one of the ancient Patriarchs\", as on saint.gr, and is no mark here (see \"notMarked\"). On August 16 it has a Makarios without a city, who it says is perhaps one of the Archbishops of Jerusalem: no mark either. The other links are their own pages, in the order of the line, oldest first"
   },
   "encyclopedia": {
    "publisher": "Orthodox Encyclopedia (Moscow)",
@@ -475,7 +508,8 @@
    "served": "1224-1236",
    "feast": "August 24",
    "mark": [
-    "jerusalem"
+    "jerusalem",
+    "english"
    ],
    "own": "Ἀθανάσιος Β΄ 1224-1236 / Athanasios II 1224-1236",
    "second": "Athanasius II, before 1229 - 23 Aug. 1244"
@@ -488,7 +522,8 @@
    "mark": [
     "jerusalem",
     "greece",
-    "greek"
+    "greek",
+    "synaxaristes"
    ],
    "own": "Εὐθύμιος Β΄ πρό τοῦ 1223 / Euthimios II prior to 1223",
    "second": "Euthymius II, after 1204 - 13 Dec. 1223",
@@ -519,7 +554,9 @@
     "jerusalem",
     "greece",
     "greek",
-    "encyclopedia"
+    "synaxaristes",
+    "encyclopedia",
+    "english"
    ],
    "own": "Λεόντιος Β΄ 1170-1190 / Leontios II 1170-1190",
    "second": "Leontius II, c. 1174/75 - 14 May 1185"
@@ -746,7 +783,8 @@
    "served": "820-838",
    "feast": "July 2",
    "mark": [
-    "jerusalem"
+    "jerusalem",
+    "english"
    ],
    "own": "Βασίλειος 820-838 / Basilios 820-838",
    "second": "Basil, 821-839"
@@ -757,7 +795,8 @@
    "served": "807-820",
    "feast": "May 16",
    "mark": [
-    "jerusalem"
+    "jerusalem",
+    "english"
    ],
    "own": "Θωμᾶς Α΄ 807-820 / Thomas I 807-820",
    "second": "Thomas, 807-821"
@@ -768,7 +807,8 @@
    "served": "797-807",
    "feast": "April 7",
    "mark": [
-    "jerusalem"
+    "jerusalem",
+    "english"
    ],
    "own": "Γεώργιος 797-807 / George 797-807",
    "second": "George, after Mar. 797 - 807"
@@ -809,7 +849,9 @@
    "mark": [
     "jerusalem",
     "greece",
-    "encyclopedia"
+    "synaxaristes",
+    "encyclopedia",
+    "english"
    ],
    "own": "Ἀναστάσιος Β΄ ……-706 / Anastasios II ……-706",
    "second": "Anastasius II, named in 692"
@@ -823,7 +865,9 @@
     "jerusalem",
     "greece",
     "greek",
-    "encyclopedia"
+    "synaxaristes",
+    "encyclopedia",
+    "english"
    ],
    "page": "sophronius-of-jerusalem",
    "own": "Σωφρόνιος Α΄ 634-638 / Sophronios I 634-638",
@@ -838,9 +882,11 @@
     "jerusalem",
     "encyclopedia",
     "greece",
-    "greek"
+    "greek",
+    "synaxaristes",
+    "english"
    ],
-   "elsewhere": "December 16 in the Greek calendars",
+   "elsewhere": "December 16 in the Greek calendars and in the English edition of the Russian one",
    "page": "modestus-of-jerusalem",
    "own": "Μόδεστος 632-634 / Modestos 632-634",
    "second": "Modestus, 632 - end of 633/beginning of 634, locum tenens from 614"
@@ -854,7 +900,9 @@
     "jerusalem",
     "greece",
     "greek",
-    "encyclopedia"
+    "synaxaristes",
+    "encyclopedia",
+    "english"
    ],
    "elsewhere": "January 31 and October 28 in the old calendar of Jerusalem",
    "own": "Ζαχαρίας 609-632 / Zacharias 609-632",
@@ -908,9 +956,11 @@
    "mark": [
     "jerusalem",
     "greece",
-    "greek"
+    "greek",
+    "synaxaristes",
+    "english"
    ],
-   "elsewhere": "November 26 in the Greek calendars",
+   "elsewhere": "November 26 in the Greek calendars and in the English edition of the Russian one",
    "own": "Πέτρος 524-552 / Peter 534-552",
    "second": "Peter, 524 - Oct. 552",
    "why": "The English of the list begins him in 534, its Greek in 524. The Greek is kept, and the second list agrees with it."
@@ -929,7 +979,9 @@
    "served": "494-516",
    "feast": "July 20",
    "mark": [
-    "jerusalem"
+    "jerusalem",
+    "synaxaristes",
+    "english"
    ],
    "own": "Ἠλίας Α΄ 494-516 / Elijah I 494-516",
    "second": "Elias I (II), 494 - 20 July 516"
@@ -967,7 +1019,9 @@
     "jerusalem",
     "greece",
     "greek",
-    "encyclopedia"
+    "synaxaristes",
+    "encyclopedia",
+    "english"
    ],
    "page": "juvenal-of-jerusalem",
    "own": "Ἰουβενάλιος 422-458 / Juvenalios 422-458",
@@ -979,7 +1033,8 @@
    "served": "417-422",
    "feast": "August 27",
    "mark": [
-    "jerusalem"
+    "jerusalem",
+    "english"
    ],
    "own": "Πραΰλιος 417-422 / Praylios 417-422",
    "second": "Praylius, 417-422"
@@ -1001,7 +1056,9 @@
     "jerusalem",
     "greece",
     "greek",
-    "encyclopedia"
+    "synaxaristes",
+    "encyclopedia",
+    "english"
    ],
    "page": "cyril-of-jerusalem",
    "own": "Κύριλλος Α΄ 350-386 / Kyrill I 350-386",
@@ -1014,9 +1071,11 @@
    "feast": "August 26",
    "mark": [
     "jerusalem",
-    "greek"
+    "greek",
+    "synaxaristes",
+    "english"
    ],
-   "elsewhere": "May 9 in the Greek calendar on saint.gr",
+   "elsewhere": "May 9 in the Great Synaxaristes, on saint.gr and, beside August 26, in the English edition of the Russian calendar",
    "own": "Μάξιμος 333-348 / Maximus 333-348",
    "second": "Maximus III, 333-350/1"
   },
@@ -1027,8 +1086,10 @@
    "feast": "August 16",
    "mark": [
     "jerusalem",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
+   "elsewhere": "February 27 in the English edition of the Russian calendar",
    "own": "Μακάριος Α΄ 314-333 / Makarios I 314-333",
    "second": "Macarius I, 314-333"
   },
@@ -1073,7 +1134,9 @@
     "jerusalem",
     "greece",
     "greek",
-    "encyclopedia"
+    "synaxaristes",
+    "encyclopedia",
+    "english"
    ],
    "elsewhere": "December 12 also in the Greek and the Russian calendars",
    "own": "Ἀλέξανδρος 213-251 / Alexander 213-251",
@@ -1115,7 +1178,9 @@
     "jerusalem",
     "greece",
     "greek",
-    "encyclopedia"
+    "synaxaristes",
+    "encyclopedia",
+    "english"
    ],
    "own": "Νάρκισσος Α΄ 185-211 / Narcissos I 185-211",
    "second": "Narcissus, from the 180s to 212"
@@ -1378,7 +1443,9 @@
     "jerusalem",
     "greece",
     "greek",
-    "encyclopedia"
+    "synaxaristes",
+    "encyclopedia",
+    "english"
    ],
    "elsewhere": "September 18 also in the Church of Greece's calendar",
    "own": "Συμεών (†106-107) / Symeon +106-107",
@@ -1393,7 +1460,9 @@
     "jerusalem",
     "greece",
     "greek",
-    "encyclopedia"
+    "synaxaristes",
+    "encyclopedia",
+    "english"
    ],
    "page": "apostle-james-brother-of-the-lord",
    "own": "Ἰάκωβος ὁ Ἀδελφόθεος (†62) / James the brother of God +62",
@@ -1594,13 +1663,13 @@
    "name": "Kyriakos, hieromartyr",
    "served": "under Julian, 361-363",
    "from": "the Greek and the Russian calendar",
-   "why": "The Greek calendar names him on October 28 as the Bishop of Jerusalem who had shown St. Helena the Cross, and by the encyclopedia the Russian calendar has him on the same day. No list of Jerusalem has him in that time, when St. Kyrill I was its bishop. The second list gives the name Cyriacus beside the fifteenth bishop, Judas. For a priest."
+   "why": "The Greek calendar names him on October 28 as the Bishop of Jerusalem who had shown St. Helena the Cross, and the Russian calendar has him on the same day as Patriarch of Jerusalem (363). Its English edition calls him a chorepiscopus, a bishop of the country. No list of Jerusalem has him in that time, when St. Kyrill I was its bishop. The second list gives the name Cyriacus beside the fifteenth bishop, Judas. For a priest."
   },
   {
    "name": "Paphnutius, hieromartyr",
    "served": "no years",
    "from": "the Russian calendar",
-   "why": "The encyclopedia has him as Bishop of Jerusalem, in the Russian calendar on April 19, and says itself that no list of its bishops has him."
+   "why": "It has him as Bishop of Jerusalem on April 19. The encyclopedia says that no list of its bishops has him."
   },
   {
    "name": "Silvester",
@@ -1623,20 +1692,35 @@
   {
    "name": "Modestos, hieromartyr",
    "served": "died in 389, by this calendar",
-   "from": "the Church of Greece's calendar",
-   "why": "It names him on December 18 as Archbishop of Jerusalem, beside the Modestos of December 16, who is in the line. By both lists John II was the bishop in 389."
+   "from": "the Church of Greece's calendar, and the English edition of the Russian one",
+   "why": "The first names him on December 18 as Archbishop of Jerusalem, beside the Modestos of December 16, who is in the line, and so does the second (\"Modestus I, archbishop of Jerusalem\", 4th century). By both lists John II was the bishop in 389."
   }
  ],
  "notMarked": [
   {
+   "name": "Euthymios I",
+   "by": "The English edition of the Russian calendar, May 13",
+   "why": "It has \"Euthymius, patriarch of Jerusalem (1084)\", only in its paragraph apart. The Patriarchate's own list has him without \"Saint\", and keeps the second of the name on the day before. For a priest."
+  },
+  {
+   "name": "Sallustios",
+   "by": "The Great Synaxaristes, July 23 (https://www.synaxarion.gr/gr/sid/4483/sxsaintinfo.aspx)",
+   "why": "It tells that he was Patriarch from 486 to 494, and that he ordained St. Sabbas a priest. No other calendar we read has him. The Patriarchate's own list has him without \"Saint\". For a priest."
+  },
+  {
+   "name": "Martyrios",
+   "by": "The English edition of the Russian calendar, April 13",
+   "why": "It has \"Martyrius, patriarch of Jerusalem (486)\", only in its paragraph apart. No other calendar we read has him. The Patriarchate's own list has him without \"Saint\". For a priest."
+  },
+  {
    "name": "Anastasios I",
    "by": "The Greek calendar on saint.gr, February 10",
-   "why": "It says that its Anastasius lost his throne for standing by the Council of 451, which would be the first of the name. The Patriarchate's own list has him without \"Saint\", and keeps this day for Anastasios II, as the encyclopedia does. For a priest."
+   "why": "It says that its Anastasius lost his throne for standing by the Council of 451, which would be the first of the name. The Patriarchate's own list has him without \"Saint\", and keeps this day for Anastasios II, as the encyclopedia, the Great Synaxaristes and the English edition of the Russian calendar do. For a priest."
   },
   {
    "name": "John II",
-   "by": "The Greek calendar on saint.gr, March 30, and the Orthodox Encyclopedia's own article on him",
-   "why": "The first has a John who was \"one of the first Patriarchs of Jerusalem\" and died in peace. The second (https://www.pravenc.ru/text/469632.html) calls John II a saint, with days in old Georgian and Armenian calendars, March 19, 20 and 29; its list does not. The Patriarchate's own list has him without \"Saint\", and keeps March 30 for John VII. For a priest."
+   "by": "saint.gr, the Great Synaxaristes and the English edition of the Russian calendar, March 30, and the Orthodox Encyclopedia's own article on him",
+   "why": "The two Greek ones have a John who was one of the first Patriarchs of Jerusalem and died in peace. The third has \"John II, patriarch of Jerusalem (5th c.)\", in its paragraph apart. The encyclopedia (https://www.pravenc.ru/text/469632.html) calls John II a saint, with days in old Georgian and Armenian calendars, March 19, 20 and 29; its list does not. The Patriarchate's own list has him without \"Saint\", and keeps March 30 for John VII. For a priest."
   },
   {
    "name": "Zambdas",

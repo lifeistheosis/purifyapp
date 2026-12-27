@@ -95,9 +95,11 @@
    "publisher": "Sretensky Monastery, Moscow",
    "title": "Православный Церковный календарь",
    "url": "https://days.pravoslavie.ru/",
-   "alsoAt": "https://orthochristian.com/calendar/",
+   "alsoAt": [
+    "https://orthochristian.com/calendar/20261206.html"
+   ],
    "read": "2026-12-27",
-   "of": "The Russian calendar, by the church's own date. St. Maximus stands only in its English one"
+   "of": "The Russian calendar, by the church's own date. It was read for the whole year, and so was its English edition (the second address is its December 6; the page of a day is https://orthochristian.com/calendar/2026MMDD.html). St. Maximus stands only in the English one. Simon, Theodosius and Cyril II have no day of their own in either"
   }
  },
  "sure": [
@@ -160,7 +162,7 @@
     "russian",
     "synod"
    ],
-   "elsewhere": "February 9 (the finding of his relics), September 26 (his glorification) and October 5 also",
+   "elsewhere": "February 9 (the finding of his relics), September 26 (his glorification), October 5 and November 5 also",
    "own": "5 нояб. 1917 г. П. был избран митрополит Московский св. Тихон (Беллавин) … после его кончины в 1925 г.",
    "second": "Tikhon, 1917-1925"
   },
@@ -289,7 +291,7 @@
     "synod",
     "list"
    ],
-   "elsewhere": "July 3 (the translation of his relics) and October 5 also",
+   "elsewhere": "July 3 (the translation of his relics) and October 5 also; May 31 (their first translation) in the English edition of the Russian calendar",
    "page": "philip-of-moscow",
    "own": "Чудотворец Митрополит Филипп II (1566–1568)",
    "second": "Philip (Kolychev), a saint, 25 July 1566 - 4 Nov. 1568, killed 23 Dec. 1569"
@@ -389,6 +391,7 @@
     "synod",
     "list"
    ],
+   "elsewhere": "April 3 in the English edition of the Russian calendar",
    "own": "Святой Митрополит Филипп I (1464–1473)",
    "second": "Philip, 11 Nov. 1464 - 5 Apr. 1473"
   },
@@ -458,6 +461,7 @@
     "russian",
     "list"
    ],
+   "elsewhere": "October 15 in the English edition of the Russian calendar",
    "own": "Святой Митрополит Дионисий I (1384–1385)",
    "second": "Dionysius, Archbishop of Suzdal, 1384 - 15 Oct. 1385"
   },
@@ -690,6 +694,7 @@
     "synod",
     "list"
    ],
+   "elsewhere": "August 31 in the English edition of the Russian calendar",
    "own": "Святой Митрополит Иоанн II (1076–1089)",
    "second": "John II, a saint, before 1077/78 - 1089"
   },
@@ -718,7 +723,7 @@
     "synod",
     "list"
    ],
-   "elsewhere": "September 28, with the fathers of the Near Caves, in the encyclopedia",
+   "elsewhere": "September 28, with the fathers of the Near Caves, in the encyclopedia; October 21 in the English edition of the Russian calendar",
    "own": "Святой Митрополит Иларион (1051–1054)",
    "second": "Hilarion, a saint, 1051 - before 1055"
   },

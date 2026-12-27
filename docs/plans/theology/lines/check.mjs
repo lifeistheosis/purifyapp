@@ -18,6 +18,8 @@ const NOW = 2026;
 const ABOUT = 3;
 const DECADE = 9;
 const MONTHS = { January: 31, February: 29, March: 31, April: 30, May: 31, June: 30, July: 31, August: 31, September: 30, October: 31, November: 30, December: 31 };
+/** Witnesses of whom one alone makes nobody a saint here (README.md, "How a line is made", 4), by whom they copy: two of one number are one witness. */
+const LESSER = { encyclopedia: 1, "greek-books": 1, makarios: 1, greek: 2, english: 3 };
 /** By age, never by rank. Only files of these names are read. */
 const ORDER = ["jerusalem", "antioch", "alexandria", "rome", "constantinople", "cyprus", "greece", "georgia", "bulgaria", "russia", "serbia", "romania"];
 
@@ -105,6 +107,7 @@ export function check(line) {
     else if (!r.own.trim() && !r.why) say(`${who}: the first list does not have him, and no reason is given`);
     if (typeof r.second !== "string") say(`${who}: what the second list says is missing ("" where it does not have him)`);
     if (r.saint && !r.mark?.length) say(`${who}: a saint, and nobody's mark`);
+    if (r.mark?.length && r.mark.every((k) => LESSER[k]) && new Set(r.mark.map((k) => LESSER[k])).size < 2) say(`${who}: a saint by one lesser witness alone (${r.mark.join(", ")})`);
     if (!r.saint && (r.mark?.length || r.feast || r.elsewhere || r.page)) say(`${who}: a mark, a feast or a page, and not a saint`);
     for (const k of r.mark ?? []) if (!marks[k]) say(`${who}: mark "${k}" names no source`);
     if (r.feast) {

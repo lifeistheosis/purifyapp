@@ -118,6 +118,13 @@
    "read": "2026-12-27",
    "of": "The Russian calendar, by the church's own date. Its whole list of names was read, and these are all the men of the line whom it has. The other links are their own pages, in the order of the line, oldest first"
   },
+  "english": {
+   "publisher": "Sretensky Monastery, Moscow",
+   "title": "Orthodox Calendar",
+   "url": "https://orthochristian.com/calendar/20260629.html",
+   "read": "2026-12-27",
+   "of": "The Russian calendar in its English edition, by the church's own date. The whole year was read; the page of a day is https://orthochristian.com/calendar/2026MMDD.html. After the calendar's own names it prints, nearly every day, a paragraph apart with more saints, some of them Western. Its Russian edition has no such paragraph. In that paragraph alone it has Telesphorus, Hyginus, Miltiades (Melchiades), Mark, Theodore I and Zachary"
+  },
   "encyclopedia": {
    "publisher": "Orthodox Encyclopedia (Moscow)",
    "title": "Its articles on the men themselves",
@@ -842,7 +849,8 @@
    "feast": "March 15",
    "mark": [
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "March 22 also, by the encyclopedia",
    "own": "91. S. Zaccaria, 3.XII.741 - 15.III.752",
@@ -974,7 +982,8 @@
     "greek",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "January 10 in the Roman Martyrology",
    "page": "agatho-of-rome",
@@ -1039,7 +1048,8 @@
     "greek",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "April 13 in the Greek calendars and in the Roman Martyrology; September 16 and 20 also, in the Church of Greece's",
    "page": "martin-the-confessor",
@@ -1055,7 +1065,8 @@
     "greece",
     "diakonia",
     "greek",
-    "synaxaristes"
+    "synaxaristes",
+    "english"
    ],
    "own": "73. Teodoro I, 12.X,24.XI.642 - 14.V.649",
    "second": "Theodore I, 642-649"
@@ -1148,7 +1159,8 @@
     "greek",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "September 3 in the Roman Martyrology",
    "page": "gregory-the-dialogist",
@@ -1226,7 +1238,8 @@
     "greek",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "April 22 in the Roman Martyrology",
    "own": "57. S. Agapito I, 13.V.535 - 22.IV.536",
@@ -1372,7 +1385,8 @@
     "greek",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "November 12 also in the Russian calendar; November 10 in the Roman Martyrology",
    "page": "leo-the-great",
@@ -1405,7 +1419,8 @@
     "greek",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "July 27 in the Roman Martyrology",
    "page": "celestine-of-rome",
@@ -1496,7 +1511,8 @@
     "oca",
     "greece",
     "greek",
-    "synaxaristes"
+    "synaxaristes",
+    "english"
    ],
    "own": "36. Liberio, 17.V.352 - 24.IX.366",
    "second": "St. Liberius, 352-366"
@@ -1520,7 +1536,8 @@
    "feast": "October 7",
    "mark": [
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "own": "34. S. Marco, 18.I.336 - 7.X.336",
    "second": "St. Marcus, 336"
@@ -1539,7 +1556,8 @@
     "greek",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "December 31 in the Roman Martyrology",
    "page": "sylvester-of-rome",
@@ -1556,7 +1574,8 @@
     "greek",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "January 10 in the Roman Martyrology",
    "own": "32. S. Milziade o Melchiade, 2.VII.311 - 10.I.314",
@@ -1585,7 +1604,8 @@
     "diakonia",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "January 16 in the Roman Martyrology",
    "own": "30. S. Marcello I, 306 - 16.I.309",
@@ -1602,7 +1622,8 @@
     "oca",
     "diakonia",
     "synaxaristes",
-    "rome"
+    "rome",
+    "english"
    ],
    "own": "29. S. Marcellino, 30.VI.296 - 25.X.304",
    "second": "St. Marcellinus, 296-304"
@@ -1619,7 +1640,8 @@
     "greek",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "April 22 in the Greek calendars and in the Roman Martyrology",
    "own": "28. S. Gaio, 17.XII.283 - 22.IV.296",
@@ -1677,7 +1699,8 @@
     "greek",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "August 7 in the Roman Martyrology",
    "page": "sixtus-of-rome",
@@ -1697,7 +1720,8 @@
     "greek",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "August 3 in the Greek calendars; September 7 also, in the Church of Greece's",
    "own": "23. S. Stefano I, 12.III.254 - 2.VIII.257",
@@ -1741,7 +1765,8 @@
     "greek",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "January 20 in the Roman Martyrology",
    "own": "20. S. Fabiano, ... 236 - 20.I.250",
@@ -1758,7 +1783,8 @@
     "azbyka",
     "oca",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "January 3 in the Roman Martyrology",
    "own": "19. S. Antero, 21.XI.235 - 3.I.236",
@@ -1781,11 +1807,13 @@
    "saint": true,
    "name": "Urban I",
    "served": "222-230",
-   "feast": "May 19",
+   "feast": "February 12",
    "mark": [
+    "english",
     "martyrology",
     "rome"
    ],
+   "elsewhere": "May 19 in the Roman Martyrology",
    "own": "17. S. Urbano I, 222 - 230",
    "second": "St. Urban I, 222-230"
   },
@@ -1898,7 +1926,8 @@
     "greek",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "own": "9. S. Igino, 138 - 142 o 149",
    "second": "St. Hyginus, 136-140(?)",
@@ -1916,7 +1945,8 @@
     "azbyka",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "January 2 in the Roman Martyrology",
    "own": "8. S. Telesforo, 127 o 128 - 137 o 138",
@@ -1950,7 +1980,8 @@
     "diakonia",
     "greek",
     "synaxaristes",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "May 3 in the West, by the encyclopedia",
    "own": "6. S. Alessandro I, 108 o 109 - 116 o 119",
@@ -1975,20 +2006,21 @@
    "saint": true,
    "name": "Clement",
    "served": "92-99",
-   "feast": "November 25",
+   "feast": "November 24",
    "mark": [
+    "greece",
     "russian",
     "encyclopedia",
     "azbyka",
     "oca",
-    "greece",
     "diakonia",
     "greek",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
-   "elsewhere": "January 4 also, with the Seventy, and December 15, with the saints of the Crimea; November 24 in the Greek calendars; November 23 in the Roman Martyrology",
+   "elsewhere": "November 25 in the Russian calendar and the Orthodox Church in America's; November 23 in the Roman Martyrology; January 4 also, with the Seventy, and December 15, with the saints of the Crimea",
    "page": "clement-of-rome",
    "own": "4. S. Clemente, 92 - 99",
    "second": "St. Clement I, 90-99(?)"
@@ -2024,7 +2056,8 @@
     "oca",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "January 4 also, with the Seventy; November 4 in the Great Synaxaristes; September 23 in the Roman Martyrology",
    "own": "2. S. Lino, 68 - 79",
@@ -2042,7 +2075,8 @@
     "greek",
     "synaxaristes",
     "martyrology",
-    "rome"
+    "rome",
+    "english"
    ],
    "elsewhere": "January 16 and June 30 also",
    "page": "apostle-peter",

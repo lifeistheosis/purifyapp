@@ -268,6 +268,13 @@
    ],
    "read": "2026-12-27",
    "of": "The days are the church's own, by the old calendar. It has four of them, Hierotheus, Dionysius, Narcissus and Quadratus, and keeps the last three with the Seventy Apostles on January 4 as well. On March 13, April 15 and July 4 it does not have Publius, Leonides and Michael"
+  },
+  "english": {
+   "publisher": "Sretensky Monastery, Moscow",
+   "title": "Orthodox Calendar",
+   "url": "https://orthochristian.com/calendar/20261004.html",
+   "read": "2026-12-27",
+   "of": "The Russian calendar in its English edition, by the church's own date. The whole year was read; the page of a day is https://orthochristian.com/calendar/2026MMDD.html. After the calendar's own names it prints, nearly every day, a paragraph apart with more saints, some of them Western. Its Russian edition has no such paragraph. In that paragraph alone it has Publius, Leonides and Michael Choniates. It does not have Anthimos"
   }
  },
  "sure": [
@@ -597,7 +604,7 @@
   {
    "name": "Klematios",
    "by": "The Archdiocese of Athens, in its own history of the first centuries",
-   "why": "It says that he left behind him the name of a holy man. Neither the Church's calendar nor the Greek calendar has him. For a priest."
+   "why": "It says that he left behind him the name of a holy man. No calendar we read has him. For a priest."
   }
  ],
  "rows": [
@@ -1144,7 +1151,8 @@
     "greece",
     "chalkida",
     "encyclopedia",
-    "greek"
+    "greek",
+    "english"
    ],
    "elsewhere": "the Sunday of the Paralytic, with all the saints of Euboea",
    "own": "Михаил Хониат (1182 - ок. 1222)",
@@ -1544,7 +1552,8 @@
     "greece",
     "diakonia",
     "encyclopedia",
-    "greek"
+    "greek",
+    "english"
    ],
    "own": "сщмч. Леонид (Ɨ ок. 250; пам. 15 апр.)",
    "second": "Leonides, died 250"
@@ -1559,7 +1568,8 @@
     "diakonia",
     "encyclopedia",
     "greek",
-    "russian"
+    "russian",
+    "english"
    ],
    "elsewhere": "September 22 also in Greek books, by the encyclopedia; January 4, with the Seventy Apostles, in the Russian calendar",
    "page": "quadratus-the-apologist",
@@ -1576,7 +1586,8 @@
     "greece",
     "diakonia",
     "encyclopedia",
-    "greek"
+    "greek",
+    "english"
    ],
    "own": "Публий (ок. 170)",
    "second": "Publius, died in the first quarter of the 2nd century",
@@ -1591,7 +1602,8 @@
     "greece",
     "encyclopedia",
     "greek",
-    "russian"
+    "russian",
+    "english"
    ],
    "elsewhere": "January 4, with the Seventy Apostles, in the Russian calendar",
    "own": "свт. Наркисс (ок. 125; пам. 31 окт.)",
@@ -1608,7 +1620,8 @@
     "diakonia",
     "encyclopedia",
     "greek",
-    "russian"
+    "russian",
+    "english"
    ],
    "elsewhere": "October 12, with the saints of Athens, by a circular of its Archdiocese (1999); January 4, with the Seventy Apostles, in the Russian calendar",
    "page": "dionysius-the-areopagite",
@@ -1625,7 +1638,8 @@
     "diakonia",
     "encyclopedia",
     "greek",
-    "russian"
+    "russian",
+    "english"
    ],
    "own": "сщмч. Иерофей (до 52; пам. 4 окт.)",
    "second": "Hierotheus, died at the end of the 1st century"

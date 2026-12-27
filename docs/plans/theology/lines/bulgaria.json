@@ -162,18 +162,14 @@
     "https://www.synaxarion.gr/gr/sid/1820/sxsaintinfo.aspx"
    ],
    "read": "2026-12-27",
-   "of": "On the same days. Its whole index was searched. It puts an asterisk on a saint whom it could not confirm, and neither has one. A second one, synaxarion.gr, has the two on the same days"
+   "of": "On the same days. Its whole index was searched. It puts an asterisk on a saint whom it could not confirm, and neither has one. The Great Synaxaristes, on synaxarion.gr, has the two on the same days"
   },
-  "russian": {
+  "english": {
    "publisher": "Sretensky Monastery, Moscow",
    "title": "Orthodox Calendar",
    "url": "https://orthochristian.com/calendar/20260118.html",
-   "alsoAt": [
-    "https://orthochristian.com/calendar/20260120.html",
-    "https://days.pravoslavie.ru/"
-   ],
    "read": "2026-12-27",
-   "of": "The Russian calendar in its English form, by the church's own date, on the same days. Its Russian form (the last address) was searched for the whole year, and has no man of the line"
+   "of": "The Russian calendar in its English edition, by the church's own date. The whole year was read; the page of a day is https://orthochristian.com/calendar/2026MMDD.html. After the calendar's own names it prints, nearly every day, a paragraph apart with more saints, some of them Western. Its Russian edition has no such paragraph. It has both of these in that paragraph alone. Its Russian edition (https://days.pravoslavie.ru/) was read for the whole year too, and has no man of the line"
   },
   "encyclopedia": {
    "publisher": "Orthodox Encyclopedia (Moscow)",
@@ -282,8 +278,8 @@
    "mark": [
     "bulgaria",
     "greek",
-    "russian",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "elsewhere": "October 22 also, the glorification of his relics, in the same calendar since 2024",
    "own": "Св. ЕВТИМИЙ ТЪРНОВСКИ … През 1394 г., след падането на столицата Търново, патриарх Евтимий е изпратен на заточение.",
@@ -404,8 +400,8 @@
    "mark": [
     "bulgaria",
     "greek",
-    "russian",
-    "encyclopedia"
+    "encyclopedia",
+    "english"
    ],
    "elsewhere": "September 9 also, in the same calendar each year since 2022",
    "own": "На овдовялата Търновска катедра е въздигнат св. Йоаким I. … съборът на българските епископи избира Йоаким за Търновски архиепископ. … през 1235 г. … в Лампсак … е свикан църковен събор, който провъзгласява Йоаким за Търновски патриарх. … Според житието му патриарх Йоаким светителства 19 години и издъхва на 18 януари 1246 г.",
@@ -656,7 +652,7 @@
   {
    "name": "Joannicius I",
    "by": "The Greek calendar, January 14",
-   "why": "It has a St. Joannicius, Archbishop of Tarnovo, of the 13th century (https://www.saint.gr/1284/saint.aspx), and so has synaxarion.gr. The line has two of this name, and both are of the 14th century. The Church's own calendar has neither. For a priest."
+   "why": "It has a St. Joannicius, Archbishop of Tarnovo, of the 13th century (https://www.saint.gr/1284/saint.aspx), and so has the Great Synaxaristes (https://www.synaxarion.gr/gr/sid/1747/sxsaintinfo.aspx). The line has two of this name, and both are of the 14th century. The Church's own calendar has neither. For a priest."
   },
   {
    "name": "Roman",
@@ -671,7 +667,7 @@
   {
    "name": "Macarius",
    "by": "The Synodikon of Tsar Boril and the Orthodox Encyclopedia's list",
-   "why": "Both call him a hieromartyr. No calendar we read has him: not the Church's own, for eighteen years, nor the Russian or the Greek. The encyclopedia has no article on him. For a priest."
+   "why": "Both call him a hieromartyr. No calendar we read has him: not the Church's own, for eighteen years, nor the Russian, in either edition, nor the Greek. The encyclopedia has no article on him. For a priest."
   },
   {
    "name": "David",
@@ -681,7 +677,7 @@
   {
    "name": "Gregory",
    "by": "The Church's calendar, January 8",
-   "why": "It has a St. Gregory, Bishop of Bulgaria, and does not say that he was this Patriarch. The Greek calendar has him as Bishop of Moesia, who died in 1012 (https://www.saint.gr/130/saint.aspx), long after this Gregory. The encyclopedia (https://www.pravenc.ru/text/166615.html) thinks that there was no such man. For a priest."
+   "why": "It has a St. Gregory, Bishop of Bulgaria, and does not say that he was this Patriarch. The Greek calendar has him as Bishop of Moesia, who died in 1012 (https://www.saint.gr/130/saint.aspx), long after this Gregory, and so has the English edition of the Russian one, as Gregory of Ochrid. The encyclopedia (https://www.pravenc.ru/text/166615.html) thinks that there was no such man. For a priest."
   }
  ]
 }
