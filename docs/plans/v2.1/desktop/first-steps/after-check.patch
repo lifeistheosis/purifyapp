@@ -631,3 +631,39 @@ index 0000000000..6001451034
 +    expect(kept.every((e) => e.getAttribute("class") === "inline-block")).toBe(true);
 +  });
 +});
+diff --git a/lib/onboarding/__tests__/firstWeek.test.ts b/lib/onboarding/__tests__/firstWeek.test.ts
+index 12503b96ef..5cff63d294 100644
+--- a/lib/onboarding/__tests__/firstWeek.test.ts
++++ b/lib/onboarding/__tests__/firstWeek.test.ts
+@@ -137,6 +137,10 @@ describe("its picture", () => {
+     }
+   });
+ 
++  it("is not the icon of Nicaea or of St Ignatius, which are on the heritage list", () => {
++    for (const step of Object.values(WEEK_STEPS)) for (const first of [null, ...INTENTS]) expect(firstDayPicture(step.key, first).src, step.key).not.toMatch(/first-council-of-nicaea|ignatius/);
++  });
++
+   it("is asked of the website in the apps, which carry no cover of their own for it", () => {
+     // Walked in the apps' own export, 2026-12-27: asked of the app itself, the picture of day one never came.
+     expect(fs.readFileSync("components/onboarding/first/Screens.tsx", "utf8")).toContain("src={plainPictureUrl(src)}");
+diff --git a/lib/onboarding/firstPictures.ts b/lib/onboarding/firstPictures.ts
+index 90b2110e0b..70dad9b1c9 100644
+--- a/lib/onboarding/firstPictures.ts
++++ b/lib/onboarding/firstPictures.ts
+@@ -8,7 +8,7 @@
+ // A saint's day never stands beside another saint's face: St Leo has the council his letter was read at (his own portrait
+ // here is a Western one), and St Ignatius the apostles he learned from. His own icon is on the heritage list
+ // (lib/marketing/heritagePictures.ts), which keeps it from any place where Purify is shown to win people over, and a first
+-// open is close to one.
++// open is close to one. The icon of Nicaea from Heraklion is on it too, so that day has the picture of their own answer.
+ 
+ import type { Intent } from "./space";
+ import { ANSWER_PICTURES, type AnswerPicture } from "./pictures";
+@@ -19,7 +19,6 @@ const STEP_PICTURES: Readonly<Partial<Record<WeekStepKey, Omit<AnswerPicture, "s
+   gospelJohn: { src: "/covers/saints/apostle-john.v1.jpg", focus: "50% 6%" },
+   fathersPath: { src: "/covers/saints/john-chrysostom.v1.jpg", focus: "50% 8%" },
+   prayFathers: { src: "/covers/saints/basil-the-great.v1.jpg", focus: "50% 8%" },
+-  nicaea: { src: "/history/media/first-council-of-nicaea.v1.jpg", focus: "50% 20%" },
+   pentecost: { src: "/history/media/pentecost.v1.jpg", focus: "50% 20%" },
+   leo: { src: "/history/media/council-of-chalcedon.v1.jpg", focus: "50% 12%" },
+   ignatius: { src: "/history/media/pentecost.v1.jpg", focus: "50% 20%" },

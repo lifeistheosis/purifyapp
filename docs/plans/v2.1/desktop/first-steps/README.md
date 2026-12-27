@@ -77,9 +77,11 @@ The last step names seven days, and the website never named one again: the apps'
 
 The week's room and "Fast-free" are measured by the walk; the others have a test.
 
+**And one picture**: a first week that begins at Nicaea stood on the icon from Heraklion, which is on the heritage list. That day now has the picture of the reader's own answer, and a test keeps that icon and St. Ignatius's out. The answer "study" shows St. Prochorus of Venice, who is on the list as it was read again (`docs/plans/saints/heritage-list/README.md`, "For others", 2): on the app's own screens he may stay.
+
 **Left as it is**: a day's large icon is a little soft at 2560 wide. It needs larger pictures of the icons, which is work of its own.
 
-**Checked, December 27:** 266 measures in 21 languages (`mends.mjs`); the walks of before once more (`keys.mjs`, `low.mjs`, `roads.mjs`, `week.mjs`, `check.mjs`), with the same two marks as before: Georgian at 200%, and "mirror" on "Glory to God."; the whole unit suite; types; lint; the website's build and the apps' build, with the steps opened in the second. It lies clean at the end of round 2 as the round stood at 07:40 UTC, with types clean there. Not on a real phone.
+**Checked, December 27:** 266 measures in 21 languages (`mends.mjs`); the walks of before once more (`keys.mjs`, `low.mjs`, `roads.mjs`, `week.mjs`, `check.mjs`), with the same two marks as before: Georgian at 200%, and "mirror" on "Glory to God."; the whole unit suite; types; lint; the website's build and the apps' build, with the steps opened in the second. The suite and the walks were run before `today-week.patch` was mended and before that picture went; after both, the tests of the first steps, the streak and the front page, types and lint. It lies clean at the end of round 2 with the mended `today-week.patch` in it, types clean there. **The round's list (`../round-2.json`) does not name it yet.** Not on a real phone.
 
 ## What a new reader meets
 
