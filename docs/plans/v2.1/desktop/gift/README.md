@@ -40,10 +40,10 @@ On round 2's newest tree with this patch in it (`2e128d3e`):
 
 | What | How it went |
 |---|---|
-| Types, the whole unit suite, lint, the website's build | RUNNING, not yet proved on this tree |
-| The checker's trials | `step` 11, `opened-and-written` 35 (see below), `keeps` 28, `once` 9, `mail` 42, `box` 90, `pro-beside-plus` 32: all pass. `who`: 38 of 39, the one being two gifts opened in the same instant. `breaking`: 33 of 34, the one being F-60, older than this. `a-paying-member` fails 28, which is F-53 |
+| Types, the whole unit suite, lint, the website's build | 0 errors; 19,154 tests pass and none fails; 0 lint errors; it builds |
+| The checker's trials | `step` 11, `opened-and-written` 35 (see below), `keeps` 28, `once` 9, `mail` 42, `box` 90, `pro-beside-plus` 32: all pass. `who`: 38 of 39, the one being two gifts opened in the same instant. On the tree just before it, `d4daad34`: `breaking` 33 of 34, the one being F-60, older than this, and `a-paying-member` fails 28, which is F-53 |
 | `told.mjs` | All 31, on a computer and a phone, with `checkMock` and pixels on the form and the step |
-| `rehearse.mjs`, the whole way of a gift | Passes whole |
+| `rehearse.mjs`, the whole way of a gift | Passes whole, on `d4daad34` |
 | `apps-compat.mjs`, 1.9 and 2.0 | Passes. No file they stream is lost and no address is without a route |
 
 **Not checked:** the real RevenueCat and the real mail service (stand-ins answered), his own phone, the iPhone's own engine.
