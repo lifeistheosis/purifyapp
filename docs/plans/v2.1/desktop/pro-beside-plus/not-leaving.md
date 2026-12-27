@@ -1,8 +1,8 @@
 # Who steps up to Pro is not leaving
 
-**State: built, December 27, 2026. Its tests and its trial pass; the whole suite and the website's build come next.** Finding F-64, and the safe half of F-65. One patch for the website's server alone: no SQL, no new word for a reader, nothing the apps call. Nothing of production was read or called: every member, and every answer of RevenueCat, is made up.
+**State: built and proved, December 27, 2026. It is with the gift's checker since 10:50 UTC.** Finding F-64, and the safe half of F-65. One patch for the website's server alone: no SQL, no new word for a reader, nothing the apps call. Nothing of production was read or called: every member, and every answer of RevenueCat, is made up.
 
-- **What a member sees today:** they have Plus and buy Pro, the dearest thing we sell. We turn that Plus off for them. Within a day an email asks "Would you tell us why?", since their membership "is set to end". Three days before Pro renews, a second one says that it ends. In the admin they count as leaving.
+- **What a member sees today:** they have Plus and step up to Pro, so we turn that Plus off for them. Within a day an email asks "Would you tell us why?", since their membership "is set to end". Three days before Pro renews, a second one says that it ends. In the admin they count as leaving.
 - **What they see with it:** neither. When they do turn Pro off, both come, as they should.
 - **Before the push it wants Edgar's typed yes.** There is nothing in it for him to look at: two emails that go to the wrong people stay away.
 
@@ -34,7 +34,7 @@ The row has one place for "it renews" and one for "their card failed". Once they
 
 ## Looked at with it, and not built
 
-**F-62 and F-63, a word that comes late.** RevenueCat sends a refused word again for more than an hour, so an old one can land behind a newer one. The rule is found and stands in `docs/audit/findings.yaml`: a late word is passed over only where a newer word of the same product in the same store is kept, **and** its day is not later than the one that stands. Without the second half a purchase that was refused once could be passed over for good, and they would have paid and have nothing. About fifteen lines over `gift-door.patch`, best with F-53, which reads the same words in the order of their time. It takes a word that we refused, so it is rare, and it wants a checker of its own.
+**F-62 and F-63, a word that comes late.** RevenueCat sends a refused word again for more than an hour, so an old one can land behind a newer one. The rule is found and stands in `docs/audit/findings.yaml`: a late word is passed over only where a newer word of the same product in the same store is kept, **and** its day is not later than the one that stands. Without the second half a purchase that was refused once could be passed over for good, and they would have paid and have nothing. About fifteen lines. They stay for F-53's patch, which reads the same words in the order of their time (the Overseer agrees, 09:44 UTC). It takes a word that we refused, so it is rare.
 
 **The other half of F-65.** RevenueCat's "will change product" does not say what the plan becomes. It may be the Pro they chose, which must never be turned off.
 
@@ -48,7 +48,7 @@ December 27, 2026.
 | The tests of the webhook, the day's emails and the other plan (`givenPro`, `lifecyclePlan`, `lifetimeBilling`) | 312 pass. The new ones fail on the code without the patch |
 | Each guard of it broken once | 11 of 11 turn a test red |
 | Every test of `lib/billing`, `lib/email` and `lib/premium` | 1,036 pass, none fails |
-| On round 2, over `gift-door.patch` | Goes on plainly, tree `a02f52ee5b79`. With the version of `gift-door.patch` before its last mend, every unit test passed (19,577) and lint is clean. They run again now, and the website's build comes after them |
+| On round 2, over `gift-door.patch` | Goes on plainly, tree `a02f52ee5b79`. Types 0 errors, every unit test passes (19,586), lint 0 errors, the website builds, and `not-leaving` passes again on that build, 6 of 6 |
 | The apps in readers' hands | Nothing they call has changed (`scripts/apps-compat.mjs` passes). The changed email rule is read by one page of the admin, which no app holds, so no export was made |
 
 **Not checked:** the real RevenueCat. That the end of the old Plus comes as a word of Plus alone is what its documents say, and what the trial plays.

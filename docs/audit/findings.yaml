@@ -2593,7 +2593,7 @@ findings:
       as today. About fifteen lines and their tests, over gift-door.patch, whose
       write can be told to write nothing.
     evidence: app/api/billing/revenuecat/route.ts (no event's own time is looked at before the write); docs/plans/v2.1/desktop/gift/check/breaking.mjs, part "moves"
-    action: with F-53, which reads the same words in the order of their time, or before it as a small patch of its own with F-63; and a checker. It takes a word that we refused, so it is rare
+    action: in F-53's patch, which reads the same words in the order of their time, together with F-63; and its checker. It takes a word that we refused, so it is rare
     safe_to_automate: false
     review: owner
 
@@ -2752,7 +2752,7 @@ findings:
       Cure without SQL, in the rule planned for F-53: each store's own newest
       word counts, and the longest plan stands.
     evidence: lib/billing/webhookGrant.ts (grantColumns); docs/plans/v2.1/desktop/gift/check/plan-ends.mjs, parts "same" and "cross"
-    action: with F-53 (docs/plans/v2.1/desktop/gift-days/README.md, "Two things found since")
+    action: with F-53 (docs/plans/v2.1/desktop/gift-days/README.md, "Three things found since")
     safe_to_automate: false
     review: owner
 

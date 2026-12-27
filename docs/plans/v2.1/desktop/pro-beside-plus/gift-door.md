@@ -1,6 +1,6 @@
 # A gift that is opened never writes over what a store has just written
 
-**State: built, and mended the same day, December 27, 2026. Its last trials still run (10:14 UTC). It goes to the gift's checker, who found the fault, once they are through.** Finding F-66. One patch for the website's server alone. No SQL, no new word for a reader, and the route answers as before. Nothing of production was read or called: every member is made up.
+**State: built and proved, December 27, 2026. It is with the gift's checker, who found the fault, since 10:50 UTC.** Finding F-66. One patch for the website's server alone. No SQL, no new word for a reader, and the route answers as before. Nothing of production was read or called: every member is made up.
 
 - **What a member would have seen:** they have just paid for Pro, and open a gift of Plus in the same moment. The gift opens, and the Pro they paid for is gone until it renews, on a yearly plan most of a year.
 - **What they see now:** both. The gift's days begin where what they paid for ends.
@@ -54,13 +54,13 @@ December 27, 2026, on `main` with the gift's two patches, F-60's, F-61's and thi
 | What | How it went |
 |---|---|
 | **Every order there is** (`every-order.test.ts.txt`): two taps, or a tap and a word, each step in every order, with up to three failures anywhere, each before the step is done or after it. Six kinds of member, six words (five of a store, and another gift), gifts of Plus and of Pro, on the route's own code | **876,924 orders, no wrong end.** With two taps and a word at once, 126,708 more, and 3,766,378 with a failure among them. With four failures for a tap and a word, 237,654 more. The first version goes wrong for 17 kinds of the first 48 |
-| `gift-door.mjs`, my trial on the made-up house: a gift and a store's word cross in 16 ways, or two gifts do | Still running |
-| The checker's own `crossing`: 168 double taps, gifts opened before, the order that paid twice, and Pro bought in the same moment | 16 pass, none fails, the order that paid twice among them (on the tree without this patch that one fails) |
-| The checker's `opened-and-written`, `once`, `none` and `keeps` | Still running |
-| `card`, `more`, `ways`, `truth`, `who`, `a-paying-member` | Still running |
+| `gift-door.mjs`, my trial on the made-up house: a gift and a store's word cross in 16 ways, or two gifts do | **68 pass, none fails:** all 1,088 crossings end as one of the two orders leaves the row. On today's live code 4 pass and 64 fail |
+| The checker's own trials of money, on this tree and again on round 2's build | `crossing` 16 of 16 (168 double taps, the order that paid twice, a Pro bought in the same moment), `opened-and-written` 35, `once` 9, `none` 12, `keeps` 28, none fails. `who` 39 of 39, where it was 38: two gifts opened at the same instant both count, 12 times of 12 (before 0 of 12). `truth` 37 of 38, the one line that may wait |
+| The same with the patch and without: `truth`, `who`, `more`, `a-paying-member` | 115 lines, all alike but the one of the two gifts. What fails in `a-paying-member` is F-53 |
+| In a browser, on round 2's build | The box opens as before: `card` 12 of 12, `more` 7 of 7, `ways` 41 of 41 |
 | Each guard broken once | 46 of 46 turn a test red |
 | The tests of `lib/gifts`, types and lint | 158 pass; 0 errors; clean |
-| On round 2, with `not-leaving.patch` over it | Goes on plainly, tree `a02f52ee5b79`. With the version before the last mend, every unit test passed (19,577) and lint is clean. They run again now, and the website's build comes after them |
+| On round 2, with `not-leaving.patch` over it | Goes on plainly, tree `a02f52ee5b79`. Types 0 errors, every unit test passes (19,586), lint 0 errors, and the website builds |
 | The apps in readers' hands | `scripts/apps-compat.mjs` passes. What they send and what they read is unchanged |
 
 **Not run:** the apps' export, since no page, style or code of theirs is touched.
@@ -72,4 +72,5 @@ December 27, 2026, on `main` with the gift's two patches, F-60's, F-61's and thi
 1. **Your trials watch for `upsert_entitlement` and `claim_gift`, which opening a gift no longer calls.** So `crossing`, `keeps`, `opened-and-written`, `more`, `ways` and `card` would slow or fail a step that is not there, and pass for nothing. `gift-door-trials.patch`, beside this file, gives them the right step by the tree they run on, and leaves them as they are on a tree without this patch. I have not touched your files: lay it on if you agree.
 2. `gift-door.mjs`, beside this file, is my own trial on your bench, and needs that patch: copy it into `../gift/check/`, then `node run.mjs <the tree> gift-door`. It asks one thing: whatever crosses, the row must end as one of the two orders leaves it when nothing crosses.
 3. `every-order.test.ts.txt`, beside this file, is the model (a text file here, or the type check would read it). Copy it to the tree's `lib/gifts/__tests__/every-order.test.ts`, then `FAILS=3 npx vitest run lib/gifts/__tests__/every-order.test.ts`. Its first lines say what else it can be asked.
-4. Where I would push hardest: `mayBeThere`, when an answer is lost and something else lands in the same moment; and whether the model's own list of right ends (`once`, `wiped`, `said`) is too kind anywhere. It knows the readers and the words that I gave it, and it was blind where I was.
+4. Run `ways` on a site of its own. After `card` and `more` on the same one it meets our own limit (30 openings from one address in ten minutes), and the box says "try again".
+5. Where I would push hardest: `mayBeThere`, when an answer is lost and something else lands in the same moment; and whether the model's own list of right ends (`once`, `wiped`, `said`) is too kind anywhere. It knows the readers and the words that I gave it, and it was blind where I was.

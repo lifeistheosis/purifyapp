@@ -22,9 +22,10 @@ It is his own rule twice already: the free week waits for the end of a paid plan
 
 A given Pro runs at once beside a paid Plus and waits behind a paid Pro. A given Plus waits behind either. **A member with no opened gift never meets the rule:** today's lines write their row.
 
-**Two things found since, which the build covers with the same reading of the words:**
+**Three things found since, which the build covers with the same reading of the words:**
 
 - **Two plans of one kind in two stores (F-69).** Each store's own newest word counts, and the longest plan stands. Today the older one's end, or its late refund, takes the newer one's paid days. This one is for every member, so those with two such plans meet the rule as well.
+- **A word that comes late (F-62, F-63),** for every member. RevenueCat sends a refused word again for more than an hour, and today the last to come counts as the newest: a failed card takes back days that were paid for since. A late word is passed over only where a newer one of the same product in the same store is kept, and its day is not later than the one that stands.
 - **Plus given for good** to readers from before the paywall (`legacy`) is a gift without an end. Pro no longer takes it (F-61), but a store's word about Plus itself still does.
 
 ## How it is exact without SQL
