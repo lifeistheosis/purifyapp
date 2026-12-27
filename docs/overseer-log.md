@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 13:10 · Overseer · The heritage list stands last in round 2 (tree 53c76c0a, the one its checker read). Two more listed icons were found on the page that sells Plus, the journal's covers there: two free ones take their place, in 2.1 and on the website
+- 13:07 · Checker · The heritage list, read again: yes, as it stands. All 27 rows hold and none is missing; on the app's own screens nothing changes
 - 13:02 · Overseer · The gate's third find, old and small: back from a prayer, the chapter of the prayer book it was in has shut. It goes into the same move if it stays small. With it the move is closed: only a real break is added
 - 13:00 · Checker · 2.1's gate: every changed line read, every change used by touch at 360 and 390, no new fault. 72 of GitHub's 84 jobs read
 - 12:57 · Overseer · The Bible's front page looked at and put before Ven, on his page (`asks/bible-front`) and in the chat: today's readings first, the Old Testament and the New side by side, one page for a phone, a computer and the apps
