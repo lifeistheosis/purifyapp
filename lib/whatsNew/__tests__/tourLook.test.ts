@@ -138,12 +138,17 @@ describe("the tour's one bar", () => {
   const bar = (over: Partial<Parameters<typeof TourBar>[0]> = {}) => draw(createElement(TourBar, { ...props, ...over }));
 
   it("stands in the tab bar's place, in its very form", () => {
-    // components/nav/MobileTabBar.tsx: the same ground, edge, corners, width and shade, so the one gives way to the other.
+    // components/nav/MobileTabBar.tsx: the same ground to the screen's foot, line, width and height, so the one gives way to the other.
     const tabs = read("components/nav/MobileTabBar.tsx");
-    const form = "relative mx-auto mb-1.5 max-w-md rounded-3xl border border-white/10 bg-night-soft px-2 py-2 shadow-[0_4px_18px_rgba(0,0,0,0.4)]";
-    expect(bar()).toContain(`class="tour-bar-card ${form}"`);
-    for (const c of form.split(" ")) expect(tabs, c).toContain(c);
-    expect(bar()).toMatch(/^<div class="tour-bar safe-bottom-pad">/);
+    const ground = "border-t border-paper/8 bg-night safe-bottom-pad";
+    const row = "mx-auto max-w-md px-2";
+    expect(bar()).toContain(`class="${ground} pointer-events-auto"`);
+    expect(bar()).toContain(`class="tour-bar-card ${row}"`);
+    expect(tabs).toContain(`"${ground}"`);
+    for (const c of row.split(" ")) expect(tabs, c).toContain(c);
+    expect(tabs).toContain("h-[56px]");
+    expect(BLOCK).toMatch(/\.tour-bar-card \{[^}]*min-height: 56px;/);
+    expect(bar()).toMatch(/^<div class="tour-bar">/);
   });
 
   it("holds Skip, where the tour stands, Back and Next, and Done in Next's place on the last stop", () => {

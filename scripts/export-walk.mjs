@@ -2229,7 +2229,7 @@ await section(25, async () => {
         const lines = Number(svg.getAttribute("stroke-width") ?? "1") * scale;
         return {
           tab: label.textContent.trim(),
-          lit: (li.querySelector("a")?.className ?? "").includes("font-semibold"),
+          lit: li.querySelector("a")?.dataset.tabLink === "lit",
           w: box.width * scale + lines,
           h: box.height * scale + lines,
           lines,
@@ -2272,7 +2272,7 @@ await section(25, async () => {
   // Five tabs (the owner's yes of 2026-10-13). Shop and Chat are tiles on
   // Discover, You is back, and the bar still lights a tab wherever a
   // reader is.
-  const litTabs = () => page.evaluate(() => [...document.querySelectorAll("[data-tab-label]")].filter((l) => (l.closest("a")?.className ?? "").includes("font-semibold")).map((l) => l.textContent.trim()));
+  const litTabs = () => page.evaluate(() => [...document.querySelectorAll("[data-tab-label]")].filter((l) => l.closest("a")?.dataset.tabLink === "lit").map((l) => l.textContent.trim()));
   const words = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const want = ["nav.today", "nav.bible", "nav.discover", "nav.prayers", "nav.you"].map((k) => words[k]);
   must(JSON.stringify(idle.map((g) => g.tab)) === JSON.stringify(want), `the bar reads ${idle.map((g) => g.tab).join(", ")}`);

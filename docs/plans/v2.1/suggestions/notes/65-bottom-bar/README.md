@@ -1,6 +1,6 @@
 # 65. The apps' bottom bar, more minimal
 
-**State, December 26, 22:44 UTC. Picked: A, at its best size.** The size is found and he has its picture since 23:01 UTC. Built in an app version of its own, after 2.1's final build is cut. The website on a phone has no bottom bar, so only the apps change.
+**State, December 27, 20:00 UTC. Built, in 2.1 after all** (his "add EVERYTHING into v2.1", 19:01 UTC; `../../../with-everything.md`). A, at the size below: `components/nav/MobileTabBar.tsx`. What the build added to the drawing is at the foot, "As built". The website on a phone has no bottom bar, so only the apps change.
 
 His words: "And also, can we remake the bottom navigation bar on mobile and make it more minimal?", then, of the three looks, "lets do A but ensure its sized optimally". The five tabs and their order are his of October 13, and stay.
 
@@ -36,3 +36,10 @@ Medium. The change is small, but it stands on every screen of the apps. It wants
 ## Kept
 
 `kept/looks.patch` holds the three looks as he saw them, with a switch: A, B (icons alone, one word under the lit one in the variant) and C (words alone). `kept/bars.jpg` and `kept/phones.jpg` are his two pictures. B was put aside because icons alone leave a newcomer guessing, C because the bar loses its signs.
+
+## As built (December 27)
+
+- The bar is 57 points and the phone's own foot: 91 on a phone with a home line, 77 on an iPad. `held.patch` is in it and stays here as the record.
+- **What floats stands 8 points over it.** The old bar ended in a clear strip of 4, which kept the player, Write, Undo and the save strip off it. The new one ends in a line, and they touched it. The gap is given once, in `.now-playing-lift` (`app/globals.css`), and the room under a page grows by the same (`--now-playing-h` 64).
+- **The tour's bar** has the same form, in the same place. Its nudge moves the row alone: a full bar that rises would show the page under it.
+- **Seen by eye** on the code as it runs, 390 by 844: the five tabs, a chapter at its head and scrolled, a psalm's dock, a prayer with the chant's card, the rope, Theology, a saint, his web with its card, the journal's Write, the player, a sheet and the verse's own hold over the bar; the ends of Discover and You; Parchment, Jordan and Christmas; Greek at 320 wide and Arabic; larger letters; an iPad at 820 and 1194, and its narrow window of 507. No word is cut.

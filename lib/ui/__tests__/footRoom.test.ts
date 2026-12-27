@@ -63,11 +63,13 @@ describe("the page's foot", () => {
     // 1.8, the owner's pick B of r3-05: on a scroll down the card draws in to
     // a 40px pill over the tabs, and every page's foot keeps room for it as it
     // is at that moment, full or drawn in. In the apps the room is the card
-    // itself; on the web it carries its own 6px pad.
+    // and the 8px it keeps from the tab bar's line (2.1, note 65); on the web
+    // it carries its own 6px pad.
     const room = (selector: string) =>
       css.match(new RegExp(`(?:^|\\n)${selector} \\{\\s*--now-playing-h: (\\d+)px;\\s*\\}`))?.[1];
-    expect(room("html\\.is-native\\.has-now-playing")).toBe("56");
-    expect(room("html\\.is-native\\.has-now-playing\\.now-playing-drawn")).toBe("40");
+    expect(room("html\\.is-native\\.has-now-playing")).toBe("64");
+    expect(room("html\\.is-native\\.has-now-playing\\.now-playing-drawn")).toBe("48");
+    expect(css).toMatch(/\nhtml\.is-native \.now-playing-lift \{\s*bottom: calc\(var\(--inset-bottom\) \+ var\(--tab-bar-h\) \+ 8px\);/);
     expect(room("html\\.has-now-playing")).toBe("62");
     expect(room("html\\.has-now-playing\\.now-playing-drawn")).toBe("46");
     // The surface is as tall as the room says: 3.5rem is 56px, 2.5rem 40px.
@@ -84,8 +86,9 @@ describe("the page's foot", () => {
   });
 
   it("stands what rides on the player clear of it, never over its edge", () => {
-    // The room above is in px and the surface in rem, and a phone's rem is 17px: each lay 3px over the player.
-    expect(css).toMatch(/\nhtml\.is-native\.has-now-playing \.over-player \{\s*margin-bottom: calc\(3\.5rem - 56px \+ 3px\);\s*\}/);
+    // The room above is in px and the surface in rem, and a phone's rem is 17px: each lay 3px over the player. The
+    // 8px between them are in the room itself, as they are between the player and the tab bar.
+    expect(css).toMatch(/\nhtml\.is-native\.has-now-playing \.over-player \{\s*margin-bottom: calc\(3\.5rem - 56px\);\s*\}/);
     for (const f of ["components/ui/UndoBar.tsx", "components/community/profile/SaveStrip.tsx", "components/journal/WriteButton.tsx"])
       expect(fs.readFileSync(path.join(process.cwd(), f), "utf8"), f).toMatch(/"now-playing-lift over-player pointer-events-none fixed /);
   });
