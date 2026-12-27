@@ -2,7 +2,7 @@
 
 **Edgar's yes to the drawing: December 27, 2026, 14:05 UTC,** a tap on his page. What it is, why, its risks and everything that was checked: `docs/plans/v2.1/suggestions/notes/70-bible-front/README.md`. **The drawing's patch is the build:** it is whole, with its tests, its 21 languages and the apps' own build, so no builder is needed.
 
-**What goes on what:** `round.json`, over `../theology-job/round.json`, whose frame the page wears; that one lies on round 2. It lies plainly, tree `97ac8cb264404f403a9d81bc43b89352209451c8` (14:12 UTC, on round 2 as `5a87742f`).
+**What goes on what:** `round.json`, over `../theology-job/round.json`, whose frame the page wears; that one lies on round 2. It lies plainly, tree `b6666f6bfabda898dee725c156092df07114d799` (14:25 UTC, on round 2 as `5a87742f`, with St. George's patch in Theology and Job's round). What is proved below was proved on `97ac8cb2`, the same tree without St. George.
 
     node scripts/overseer/round.mjs docs/plans/v2.1/desktop/bible-front/round.json --at /home/user/<name>
 

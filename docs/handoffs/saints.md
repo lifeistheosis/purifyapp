@@ -33,7 +33,7 @@
 
 ## Waits on him
 
-His "put it live" for round 2, in the Overseer's chat. **Butler's words for St. John of the Ladder** stay out: he was "unsure" (2026-12-26), and they go in only on his word. **St. George's icon** (`saint-george.jpg`, his own, used with his word of August 12) has no painter, no date and no home in its record, and only he can say where it came from. **On December 27, 14:05 UTC, he said yes to the icon of 1497** that is already the saint's cover (`covers/saints/saint-george.v1.jpg`, public domain) for whatever a reader sends out and for the Sunday letter; his own stays on the saint's page. Built by Theology and Job's builder as one small patch of that round (`docs/plans/v2.1/desktop/theology-job/`).
+His "put it live" for round 2, in the Overseer's chat. **Butler's words for St. John of the Ladder** stay out: he was "unsure" (2026-12-26), and they go in only on his word. **St. George's icon** (`saint-george.jpg`, his own, used with his word of August 12) has no painter, no date and no home in its record, and only he can say where it came from. **On December 27, 14:05 UTC, he said yes to the icon of 1497** that is already the saint's cover (`covers/saints/saint-george.v1.jpg`, public domain) for whatever a reader sends out and for the Sunday letter; his own stays on the saint's page. Built as one small patch of Theology and Job's round (`docs/plans/v2.1/desktop/theology-job/README.md`): the Sunday letter shows it. No reader can make a card with him yet, since the app has no words of his; a test speaks up on the day it has some.
 
 ## Seen, and not mended
 
