@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 05:10 · Updates · A reader without a name goes by their handle: finished (5b5eb812). I read the rule, the server part and the SQL's text: right. With the line on the saints' pages it makes one tree, 69318a40 (`desktop/two-small.json`); round 1's checker reads its difference against the live site. The SQL waits for a yes of its own.
+- 05:11 · Updates · The front page (note 64) is built whole (f52c3f3c). I looked at it at three widths: it is the page he said yes to. Left: the page for him to scroll, and one try at a smoother first way down on a slow computer.
+- 05:11 · Admin · The gift: everything its checker found is mended, and proved on round 2's tree (1a24de6f).
+- 05:11 · Saint Additions · The ten saints are mended after their checker (38c1686e); its last looks are under way.
 - 04:50 · Updates · A new reader's first steps are one patch now, with a computer's own way in it and the checker's mends (b55fbd171). I looked at every step on a computer: right. Round 2's tree with it is 66228db6; its checker has the id.
 - 04:50 · Overseer · Discover in wide boxes looked at in its builder's pictures, on a phone and a computer, against the B he picked: the same, and every cross is whole now. It waits for the builder's last checks.
 - 04:43 · Posts · What he did not pick is written for the Vault as six cards (the edit's first board, the front page's other ways, Discover's A and C, the bottom bar's B and C), saved beside the board's code. They show on the board with its next publish.
