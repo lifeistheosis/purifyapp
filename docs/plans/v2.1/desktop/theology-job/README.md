@@ -12,7 +12,7 @@ Edgar said yes to both drawings on December 27, 2026, 12:34 UTC (note 75's folde
 | `theology-built.jpg`, `job-built.jpg` | Both pages on the website's own build, at 1440 and 390 |
 | `differs.jpg` | What differs from the drawing, seen |
 
-Laid on December 27, 14:16 UTC: all three clean, tree `c3ba0520`. The two pages were checked on `43fd1784`, the same tree without St. George.
+Laid again on December 27, 15:02 UTC, with the two mends below: all three clean, tree `dd125f22`; round 3 over them clean too, tree `eae32313`, no `--recut` needed. Before the mends the tree was `c3ba0520`, and the two pages were checked on `43fd1784`, the same without St. George.
 
 ## What differs from the drawing, and why
 
@@ -29,6 +29,19 @@ At the usual letters, on the website, Job's page is the drawing to the dot in th
 | **English words on Job's page are not hyphenated** | They were, in the languages that hyphenate |
 
 No word is new, and the design is as drawn. The heritage list's test passes: Christ is held at Sinai, in Egypt, and Job's icon, painted in northern Russia, is not on the list. Where it is held today was not looked for.
+
+## Two mends, from the fresh checker
+
+| What was wrong | How it stands |
+|---|---|
+| On a computer `/theology#go-deeper` named the phone's hidden half, so the ninth step's Next, a study's way back and the address itself led nowhere | The half that is seen has the name, and it alone (`components/theology/WideDeeper.tsx`, `lib/theology/goDeeper.ts`). Turned or resized over 1024, the name goes over |
+| Without a script 40 of Job's 42 chapters could not be seen or opened | The server hides nothing: all 42 are there. A page with a script closes the parts by its first mark, before the first paint, so nothing moves (`WalkStory.tsx`, `walk.css`) |
+
+Each has a test that is red on the code before it (`lib/theology/__tests__/wide.test.ts`; `lib/walkthroughs/__tests__/screens.test.ts` and `screensRender.test.ts`).
+
+**Seen on the website's own build of `dd125f22`,** in Chromium: by address, by Next from the ninth step, and by the button of one who has walked all nine, at 1440 and 390; the first two at 1024 and 1023 too. All land at Go deeper. Job without a script: 42 of 42 seen at 1440 and 390, and chapter 42 opens. With one: 2 seen, layout shift 0, the page as tall before React as after, a part opens and closes with nothing moved.
+
+**What stays:** on a computer without any script, `/theology#go-deeper` opens the page at its top. The width is known only on the device.
 
 ## St. George on what is sent out
 

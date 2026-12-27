@@ -531,10 +531,10 @@ index 37bf210767782349838a82f698a5c3a2f4b442e4..d325c8df7981c36a9e09f8bab1e230b6
      </Sheet>
 diff --git a/components/walkthrough/WalkStory.tsx b/components/walkthrough/WalkStory.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..001add4502e77500e27de3652886d9557ab04099
+index 0000000000000000000000000000000000000000..cbde0178d70b6425878ec2dbb6b19e569a6a70cd
 --- /dev/null
 +++ b/components/walkthrough/WalkStory.tsx
-@@ -0,0 +1,172 @@
+@@ -0,0 +1,178 @@
 +"use client";
 +
 +import { useId, useRef, useState } from "react";
@@ -544,6 +544,7 @@ index 0000000000000000000000000000000000000000..001add4502e77500e27de3652886d955
 +import { Check } from "@/components/ui/icons/Check";
 +import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 +import { movePage } from "@/lib/ui/inPageMove";
++import { useTakingOver } from "@/lib/ui/useTakingOver";
 +import { foldAt, standsAt, type Stands, type StoryPart } from "@/lib/walkthroughs/story";
 +
 +/** What the reader opened or closed by hand, by the book, kept for the visit: back from a chapter, the part it is in stands as it did. */
@@ -553,6 +554,10 @@ index 0000000000000000000000000000000000000000..001add4502e77500e27de3652886d955
 + * The walk as the story it is (note 74): the book's parts in order, each a name and one line that says what happens in it. The
 + * part in hand stands open at its chapters, and the next chapter says how it begins. What is behind is its name and a check,
 + * so the way walked grows short and the way ahead is what one reads. Any part opens at a tap.
++ *
++ * As the server writes it nothing is hidden: a page whose script never runs, and a search engine, have all the chapters and
++ * their links. A script on its way marks the page before the first paint (lib/ui/motionPrepaint.ts), and by that mark
++ * ./walk.css closes the parts from the first, so nothing moves when this takes over.
 + *
 + * No road, no stations and no drawing (his note of 2026-10-16): the walk is seen in the words.
 + */
@@ -626,6 +631,7 @@ index 0000000000000000000000000000000000000000..001add4502e77500e27de3652886d955
 +  onToggle: (open: boolean) => void;
 +}) {
 +  const { t } = useTranslate();
++  const plain = useTakingOver();
 +  const id = useId();
 +  const chapters = useRef<HTMLDivElement>(null);
 +  const line = useRef<HTMLParagraphElement>(null);
@@ -643,7 +649,7 @@ index 0000000000000000000000000000000000000000..001add4502e77500e27de3652886d955
 +      <h2>
 +        <button
 +          type="button"
-+          aria-expanded={open}
++          aria-expanded={plain ? undefined : open}
 +          aria-controls={`${id}-chapters`}
 +          aria-describedby={told && !open ? `${id}-line` : undefined}
 +          onClick={() => movePage(() => onToggle(!open), { grows: [chapters.current, line.current] })}
@@ -673,7 +679,7 @@ index 0000000000000000000000000000000000000000..001add4502e77500e27de3652886d955
 +      <p ref={line} id={`${id}-line`} lang="en" dir="ltr" hidden={!says} className="wk-part-line">
 +        {part.line}
 +      </p>
-+      <div ref={chapters} id={`${id}-chapters`} hidden={!open} className="wk-part-chapters">
++      <div ref={chapters} id={`${id}-chapters`} hidden={!open && !plain} className="wk-part-chapters">
 +        <ol start={first} className="wk-chapters">
 +          {part.chapters.map((c) => {
 +            const done = walked.has(c.n);
@@ -709,10 +715,10 @@ index 0000000000000000000000000000000000000000..001add4502e77500e27de3652886d955
 +}
 diff --git a/components/walkthrough/walk.css b/components/walkthrough/walk.css
 new file mode 100644
-index 0000000000000000000000000000000000000000..a093bc3d5c966268919570bed77501da3f87a5cf
+index 0000000000000000000000000000000000000000..498d123283f4c7ec617fefb71fdf7386b762de11
 --- /dev/null
 +++ b/components/walkthrough/walk.css
-@@ -0,0 +1,366 @@
+@@ -0,0 +1,372 @@
 +/*
 + * A walked book's page (note 74; components/walkthrough/BookWalkClient.tsx), in the page frame (components/page/frame.css). One
 + * page for every width: on a phone the icon, the way on, then the story; on a computer the icon and the way on stay at the left
@@ -850,8 +856,9 @@ index 0000000000000000000000000000000000000000..a093bc3d5c966268919570bed77501da
 + outline-offset: -5px;
 + border-radius: 10px;
 +}
-+/* A closed part opens wherever it is tapped, its line too. */
-+.wk-part:not([data-open]) .wk-part-door::after {
++/* A closed part opens wherever it is tapped, its line too. Where no script runs (./WalkStory.tsx) every part stands open, with
++   nothing over its chapters and no arrow that would turn nothing. */
++html[data-motion] .wk-part:not([data-open]) .wk-part-door::after {
 + content: "";
 + position: absolute;
 + inset: 0;
@@ -913,6 +920,11 @@ index 0000000000000000000000000000000000000000..a093bc3d5c966268919570bed77501da
 +.wk-part-line,
 +.wk-part-chapters {
 + background: var(--color-night);
++}
++
++html[data-motion] .wk-part:not([data-open]) .wk-part-chapters,
++html:not([data-motion]) .wk-turn {
++ display: none;
 +}
 +
 +/* The chapters of an open part. */
@@ -1080,7 +1092,7 @@ index 0000000000000000000000000000000000000000..a093bc3d5c966268919570bed77501da
 + }
 +}
 diff --git a/docs/licensing/READ_COVERS.md b/docs/licensing/READ_COVERS.md
-index cc5df62a9ddd0011e87d7678e8d3f0e17a0a9ee7..9ae575c052e4623e28688e2bebf21f633236569e 100644
+index b9072a8e334bac1c6f73a7103d704906ff5e870c..a1f66218e07e90d0e957bd3adb9b2c8ddb52f09e 100644
 --- a/docs/licensing/READ_COVERS.md
 +++ b/docs/licensing/READ_COVERS.md
 @@ -134,6 +134,9 @@ Notes, by file:
@@ -1094,10 +1106,18 @@ index cc5df62a9ddd0011e87d7678e8d3f0e17a0a9ee7..9ae575c052e4623e28688e2bebf21f63
    source is the PSTGU icon archive (icons.pstgu.ru, item 1429). The pale board
    joint down the left of the panel is left out of the square.
 diff --git a/lib/walkthroughs/__tests__/screens.test.ts b/lib/walkthroughs/__tests__/screens.test.ts
-index c8b406b399921f7794fdf80b5cdb14c05d5ba6fd..ba00adbf33d6678831c0bd4f8876c34d2dfd71fe 100644
+index c8b406b399921f7794fdf80b5cdb14c05d5ba6fd..575aad6596141c0ceed5fb757c7ab4c80cc54623 100644
 --- a/lib/walkthroughs/__tests__/screens.test.ts
 +++ b/lib/walkthroughs/__tests__/screens.test.ts
-@@ -56,6 +56,7 @@ describe("the walkthroughs' screens", () => {
+@@ -3,6 +3,7 @@ import path from "node:path";
+ import { describe, expect, it } from "vitest";
+ 
+ import { LOCALES } from "@/lib/i18n/locales";
++import { MOTION_PREPAINT } from "@/lib/ui/motionPrepaint";
+ import { streamedUrl } from "@/lib/media/streamed";
+ import { shouldShowBack } from "@/lib/nav/backBar";
+ import { BOOK_COVERS, FIGURES } from "@/lib/readAloud/covers";
+@@ -56,6 +57,7 @@ describe("the walkthroughs' screens", () => {
      for (const f of [
        "components/walkthrough/WalkthroughsHub.tsx",
        "components/walkthrough/BookWalkClient.tsx",
@@ -1105,7 +1125,7 @@ index c8b406b399921f7794fdf80b5cdb14c05d5ba6fd..ba00adbf33d6678831c0bd4f8876c34d
        "components/walkthrough/ChapterWalkClient.tsx",
        "components/walkthrough/ChapterList.tsx",
        "components/walkthrough/WalkProgress.tsx",
-@@ -92,14 +93,30 @@ describe("the walkthroughs' screens", () => {
+@@ -92,14 +94,40 @@ describe("the walkthroughs' screens", () => {
        expect(src, file).not.toMatch(/<svg\b|<path\b|<circle\b/);
        expect(src, file).not.toMatch(/deviceorientation|requestPermission|walk-art|walk-peek|Tapestry|Glyph\b/);
      }
@@ -1134,10 +1154,20 @@ index c8b406b399921f7794fdf80b5cdb14c05d5ba6fd..ba00adbf33d6678831c0bd4f8876c34d
 +    expect(sheet).toMatch(/\.wk \[lang="en"\] \{\s*hyphens: manual;/);
 +  });
 +
++  it("close a part before the first paint, and only where a script can open it again", () => {
++    const sheet = read("components", "walkthrough", "walk.css").replace(/\/\*[\s\S]*?\*\//g, "");
++    // The mark the page's first script leaves on the root (lib/ui/motionPrepaint.ts): with it nothing moves when React comes.
++    expect(MOTION_PREPAINT).toContain("setAttribute('data-motion'");
++    expect(sheet).toMatch(/html\[data-motion\] \.wk-part:not\(\[data-open\]\) \.wk-part-chapters,[^{}]*\{\s*display: none;/);
++    // The door covers its whole part only then, or it would lie over the chapters.
++    expect(sheet).toMatch(/html\[data-motion\] \.wk-part:not\(\[data-open\]\) \.wk-part-door::after \{/);
++    expect(sheet).not.toMatch(/(^|\})\s*\.wk-part:not\(\[data-open\]\) \.wk-part-(chapters|door::after)/);
++  });
++
    it("open a note, and the chapters, in the shared movable sheet", () => {
      const sheets = code("components/walkthrough/WalkSheets.tsx");
      expect((sheets.match(/<Sheet\b/g) ?? []).length).toBe(2);
-@@ -152,11 +169,14 @@ describe("the walkthroughs' screens", () => {
+@@ -152,11 +180,14 @@ describe("the walkthroughs' screens", () => {
        }
      }
      expect(walkCoverSrc(null, true)).toBeNull();
@@ -1158,7 +1188,7 @@ index c8b406b399921f7794fdf80b5cdb14c05d5ba6fd..ba00adbf33d6678831c0bd4f8876c34d
  
    it("have every word in every language, and none of the old design's", () => {
 diff --git a/lib/walkthroughs/__tests__/screensRender.test.ts b/lib/walkthroughs/__tests__/screensRender.test.ts
-index 2cacd23a5295570ae35274d218bb615a6a0efa86..8f5359bc718da5a3df63ffd2803772590938674c 100644
+index 2cacd23a5295570ae35274d218bb615a6a0efa86..e635932100e54c4b7feffb0371b1c030d51ba741 100644
 --- a/lib/walkthroughs/__tests__/screensRender.test.ts
 +++ b/lib/walkthroughs/__tests__/screensRender.test.ts
 @@ -10,6 +10,7 @@ import { ChapterWalkClient } from "@/components/walkthrough/ChapterWalkClient";
@@ -1169,7 +1199,7 @@ index 2cacd23a5295570ae35274d218bb615a6a0efa86..8f5359bc718da5a3df63ffd280377259
  import { JOB } from "@/lib/walkthroughs/job";
  
  // What the server writes for the walkthroughs (1.7): the HTML the website sends
-@@ -52,32 +53,34 @@ describe("the server's first drawing of a walk", () => {
+@@ -52,32 +53,39 @@ describe("the server's first drawing of a walk", () => {
      }
    });
  
@@ -1218,9 +1248,14 @@ index 2cacd23a5295570ae35274d218bb615a6a0efa86..8f5359bc718da5a3df63ffd280377259
 +      }
 +      expect(said, code).toContain(html(JOB.intro));
 +      expect(said, code).toContain(html(JOB.how));
-+      // The part in hand is open and the others are closed: one of ten.
-+      expect((out.match(/aria-expanded="true"/g) ?? []).length, code).toBe(1);
-+      expect((out.match(/aria-expanded="false"/g) ?? []).length, code).toBe(JOB.movements.length - 1);
++      // The part in hand is open and the others are closed, one of ten, once a script runs.
++      const parts = out.split('<li class="wk-part"').slice(1);
++      expect(parts, code).toHaveLength(JOB.movements.length);
++      expect(parts.filter((p) => /^[^>]*data-open="true"/.test(p)), code).toHaveLength(1);
++      // Without one, and for a search engine, every chapter is there to be seen and opened: nothing round it is hidden, and no
++      // button says it is closed. Forty of the forty-two were behind `hidden`.
++      for (const p of parts) expect(p, code).toMatch(/<div (?![^>]*hidden)[^>]*class="wk-part-chapters"/);
++      expect(out, code).not.toContain("aria-expanded");
 +      // The first chapter is the one to walk next, and a screen reader hears it.
 +      expect(said, code).toContain(html(words["walk.upNext"]));
 +      // The reader's own sentences are not there before there are any.

@@ -412,12 +412,15 @@ index 0000000000000000000000000000000000000000..b90fd61cabd30bb6ada3adfa23ddc9d7
 +  );
 +}
 diff --git a/components/theology/TheologyHub.tsx b/components/theology/TheologyHub.tsx
-index 7deb3bd32f187c7485b423b0282a0847a3a50723..7889e521d6aaf3317384c1bc9f53b3d3622593ab 100644
+index 7deb3bd32f187c7485b423b0282a0847a3a50723..ea194cc96ada9611b4fd05c0dd7df7dd79c2ed34 100644
 --- a/components/theology/TheologyHub.tsx
 +++ b/components/theology/TheologyHub.tsx
-@@ -11,10 +11,10 @@ import { Search } from "@/components/ui/icons/Search";
+@@ -10,11 +10,13 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+ import { Search } from "@/components/ui/icons/Search";
  import { useSpace } from "@/lib/onboarding/useSpace";
  import { openSearch } from "@/lib/search/open";
++import { useWide } from "@/lib/shop/useWide";
++import { GO_DEEPER } from "@/lib/theology/goDeeper";
  import {
 -  currentStepIndex,
    headFor,
@@ -427,7 +430,34 @@ index 7deb3bd32f187c7485b423b0282a0847a3a50723..7889e521d6aaf3317384c1bc9f53b3d3
    stepStates,
    type PathProgress,
    type PathStep,
-@@ -140,12 +140,6 @@ export function TheologyHub({
+@@ -70,6 +72,8 @@ export function TheologyHub({
+   };
+ }) {
+   const { t } = useTranslate();
++  // On a computer the name is the other half's (./WideDeeper.tsx).
++  const deeper = useWide() ? undefined : GO_DEEPER;
+   const { level } = useSpace();
+   const progress = usePathProgress();
+   const head = headFor(level);
+@@ -80,7 +84,7 @@ export function TheologyHub({
+   if (head === "library") {
+     return (
+       <div data-theology-head="library">
+-        <section id="go-deeper" aria-label={t("study.theology.studyLibrary")} className="scroll-mt-20">
++        <section id={deeper} aria-label={t("study.theology.studyLibrary")} className="scroll-mt-20">
+           <button
+             type="button"
+             data-theology-search=""
+@@ -127,7 +131,7 @@ export function TheologyHub({
+       </section>
+ 
+       {/* The path's end, then Go deeper: the whole library after the ninth. */}
+-      <section id="go-deeper" aria-labelledby="go-deeper-title" className="mt-10 scroll-mt-20">
++      <section id={deeper} aria-labelledby="go-deeper-title" className="mt-10 scroll-mt-20">
+         <p className="font-sans text-caption font-semibold text-paper/55">{t("discover.eyebrow")}</p>
+         <h2 id="go-deeper-title" className="mt-1.5 font-serif text-[23px] font-bold leading-tight text-paper">
+           {t("study.apologetics.goDeeper")}
+@@ -140,12 +144,6 @@ export function TheologyHub({
    );
  }
  
@@ -455,7 +485,7 @@ index b6d4560fa5ee4e6b44616a61691b361cfd979812..c1359b1f17070e386bd2fe28a7008b1b
    { key: "doctrine", label: "study.doctrine", kicker: "study.theology.kicker.doctrine", href: "/theology/doctrine", Icon: Cross },
 diff --git a/components/theology/TheologyWall.tsx b/components/theology/TheologyWall.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..283d2ff5ab3e8e6c1d70f44c91337090ce618408
+index 0000000000000000000000000000000000000000..3c33495ec811ad63ad883be2825bab861e9a04ea
 --- /dev/null
 +++ b/components/theology/TheologyWall.tsx
 @@ -0,0 +1,113 @@
@@ -520,7 +550,7 @@ index 0000000000000000000000000000000000000000..283d2ff5ab3e8e6c1d70f44c91337090
 +            ) : null}
 +            <div className="tw-on-line">
 +              {done ? (
-+                <a href="#go-deeper-wide" className="tw-go tap-press">
++                <a href="#go-deeper" className="tw-go tap-press">
 +                  {t("study.apologetics.goDeeper")}
 +                </a>
 +              ) : read ? (
@@ -574,10 +604,10 @@ index 0000000000000000000000000000000000000000..283d2ff5ab3e8e6c1d70f44c91337090
 +}
 diff --git a/components/theology/TheologyWide.tsx b/components/theology/TheologyWide.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..df96f7eda722be2fc1fe3b1cd9d2536dfc44d061
+index 0000000000000000000000000000000000000000..3e18244aaa478a66d206309fbaf531c4b05a0fb9
 --- /dev/null
 +++ b/components/theology/TheologyWide.tsx
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,145 @@
 +import Link from "next/link";
 +
 +import { T } from "@/components/i18n/T";
@@ -592,6 +622,7 @@ index 0000000000000000000000000000000000000000..df96f7eda722be2fc1fe3b1cd9d2536d
 +import { SearchTheology } from "./SearchTheology";
 +import { WAYS, WAY_NEW, type FilmCouncil, type WayCounts } from "./TheologyLibrary";
 +import { TheologyWall } from "./TheologyWall";
++import { WideDeeper } from "./WideDeeper";
 +
 +import "@/components/page/frame.css";
 +import "./theology-wide.css";
@@ -633,7 +664,7 @@ index 0000000000000000000000000000000000000000..df96f7eda722be2fc1fe3b1cd9d2536d
 +      <div className="pf-in">
 +        <TheologyWall steps={steps} />
 +
-+        <section id="go-deeper-wide" className="pf-row tw-deeper" aria-labelledby="tw-deeper">
++        <WideDeeper>
 +          <div className="pf-words">
 +            <FrameHeading id="tw-deeper" k="study.apologetics.goDeeper" />
 +            <SearchTheology className="tw-search tap-press" />
@@ -656,7 +687,7 @@ index 0000000000000000000000000000000000000000..df96f7eda722be2fc1fe3b1cd9d2536d
 +              </li>
 +            ))}
 +          </ul>
-+        </section>
++        </WideDeeper>
 +
 +        <section className="pf-row tw-councils" aria-labelledby="tw-councils">
 +          <div className="pf-words">
@@ -720,6 +751,40 @@ index 0000000000000000000000000000000000000000..df96f7eda722be2fc1fe3b1cd9d2536d
 +        </section>
 +      </div>
 +    </div>
++  );
++}
+diff --git a/components/theology/WideDeeper.tsx b/components/theology/WideDeeper.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..ccbb0b67783f4303462b1f217f9f5fc5ac04cd0d
+--- /dev/null
++++ b/components/theology/WideDeeper.tsx
+@@ -0,0 +1,28 @@
++"use client";
++
++import { useEffect, useRef, type ReactNode } from "react";
++
++import { useWide } from "@/lib/shop/useWide";
++import { GO_DEEPER } from "@/lib/theology/goDeeper";
++
++/**
++ * Go deeper on a computer. Both halves of Theology's page are in it, the computer's and the phone's (./TheologyHub.tsx), and an
++ * address opens at the first thing that bears its name, seen or not. So `/theology#go-deeper`, which the ninth step, the
++ * studies and readers' own links open, is the name of the half that is seen, and the other goes without.
++ */
++export function WideDeeper({ children }: { children: ReactNode }) {
++  const wide = useWide();
++  const section = useRef<HTMLElement>(null);
++  // Drawn on the device, it has its name before the router looks for it. A page the server drew has it only once this runs,
++  // and by then the browser has looked: whoever opened the address itself, and has not moved, is taken there.
++  const named = useRef(wide);
++  useEffect(() => {
++    if (named.current || window.location.hash !== `#${GO_DEEPER}` || window.scrollY > 0) return;
++    if (section.current?.getClientRects().length) section.current.scrollIntoView({ behavior: "instant" });
++  }, []);
++  return (
++    <section ref={section} id={wide ? GO_DEEPER : undefined} className="pf-row tw-deeper" aria-labelledby="tw-deeper">
++      {children}
++    </section>
 +  );
 +}
 diff --git a/components/theology/theology-wide.css b/components/theology/theology-wide.css
@@ -999,18 +1064,31 @@ index 7c853f84ed0416d9197d05e3110fedab40f52745..521fa235319cb7b97a3b6f69caec657b
  
  ## Silver Night: Purify's own pictures (2.0)
  
+diff --git a/lib/theology/__tests__/revamp.test.ts b/lib/theology/__tests__/revamp.test.ts
+index e6a682c054099e9280c8c31eb2786f94b249f63f..1e83d1fc1a8e143f85579dbafde313d4ed872b57 100644
+--- a/lib/theology/__tests__/revamp.test.ts
++++ b/lib/theology/__tests__/revamp.test.ts
+@@ -92,7 +92,7 @@ describe("the hub, transitionary (C)", () => {
+   it("shows the nine as plates wherever all nine show at once, then the path's end and Go deeper", () => {
+     const hub = code(HUB);
+     const rest = hub.slice(hub.indexOf('return (\n    <div data-theology-head={head}>'));
+-    const order = ["<PathPlates", 'id="go-deeper"', 't("discover.eyebrow")', 't("study.apologetics.goDeeper")', "{slots.waysRows}", "{slots.councils}", "{slots.more}"].map((s) =>
++    const order = ["<PathPlates", 'id={deeper}', 't("discover.eyebrow")', 't("study.apologetics.goDeeper")', "{slots.waysRows}", "{slots.councils}", "{slots.more}"].map((s) =>
+       rest.indexOf(s),
+     );
+     for (const at of order) expect(at).toBeGreaterThan(-1);
 diff --git a/lib/theology/__tests__/wide.test.ts b/lib/theology/__tests__/wide.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..68692834b0c0443ee6a7dc23b7cf428891467871
+index 0000000000000000000000000000000000000000..2f15f3902e6aaa3cb8fd23fbf1bb28eb60e982c1
 --- /dev/null
 +++ b/lib/theology/__tests__/wide.test.ts
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,134 @@
 +import fs from "node:fs";
 +import path from "node:path";
 +import { Children, createElement, Fragment, type ReactElement, type ReactNode } from "react";
 +import { renderToString } from "react-dom/server";
 +import sharp from "sharp";
-+import { beforeAll, describe, expect, it } from "vitest";
++import { beforeAll, describe, expect, it, vi } from "vitest";
 +
 +import TheologyHubPage from "@/app/(app)/theology/page";
 +import { MessagesProvider } from "@/components/i18n/MessagesProvider";
@@ -1023,6 +1101,10 @@ index 0000000000000000000000000000000000000000..68692834b0c0443ee6a7dc23b7cf4288
 +// Theology on a computer (note 74, his yes of 2026-12-27): the nine subjects as icons on the first screen, the library in words
 +// with its search, the seven councils whole with Orthodox History after them, and the six Fathers the studies quote most. The
 +// phone's page stands beside it, and each shows where the other does not.
++
++/** Whether the device is as wide as a computer, which the server cannot know (lib/shop/useWide.ts). */
++const device = vi.hoisted(() => ({ wide: false }));
++vi.mock("@/lib/shop/useWide", () => ({ useWide: () => device.wide }));
 +
 +const ROOT = process.cwd();
 +const read = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8");
@@ -1043,7 +1125,11 @@ index 0000000000000000000000000000000000000000..68692834b0c0443ee6a7dc23b7cf4288
 +  // Without the bar, which wants the app's router.
 +  const page = (await TheologyHubPage()) as ReactElement<{ children: ReactNode }>;
 +  const under = createElement(Fragment, null, ...Children.toArray(page.props.children).slice(1));
-+  for (const code of ["en", "ka", "ar"]) pages[code] = renderToString(createElement(MessagesProvider, { locale: code, messages: getMessages(code) } as ProviderProps, under));
++  const drawn = (code: string) => renderToString(createElement(MessagesProvider, { locale: code, messages: getMessages(code) } as ProviderProps, under));
++  for (const code of ["en", "ka", "ar"]) pages[code] = drawn(code);
++  device.wide = true;
++  pages.computer = drawn("en");
++  device.wide = false;
 +});
 +
 +describe("Theology on a computer", () => {
@@ -1073,6 +1159,20 @@ index 0000000000000000000000000000000000000000..68692834b0c0443ee6a7dc23b7cf4288
 +    const six = links(wide("en"), /^\/saints\//);
 +    expect(new Set(six).size).toBe(6);
 +    expect(six).toContain("/saints/john-chrysostom");
++  });
++
++  // The ninth step's Next, the studies and readers' own links open it, and an address opens at the first thing of its name,
++  // hidden or not: the name stood in the phone's half alone, and on a computer it led nowhere.
++  it("answers to /theology#go-deeper in the half that is seen, and there alone", () => {
++    const named = (page: string) => {
++      const phone = page.indexOf('<section class="bg-night px-5');
++      return [...page.matchAll(/ id="go-deeper"/g)].map((m) => (m.index > phone ? "phone" : "computer"));
++    };
++    expect(named(pages.en)).toEqual(["phone"]);
++    expect(named(pages.computer)).toEqual(["computer"]);
++    expect(pages.computer).toMatch(/<section id="go-deeper" class="pf-row tw-deeper"/);
++    // Every link of the page to a place in it finds one.
++    for (const page of [pages.en, pages.computer]) for (const [, to] of page.matchAll(/href="#([^"]+)"/g)) expect(page).toContain(` id="${to}"`);
 +  });
 +
 +  it("says no key in place of a word", () => {
@@ -1117,6 +1217,14 @@ index 0000000000000000000000000000000000000000..68692834b0c0443ee6a7dc23b7cf4288
 +    expect(pages.en).not.toMatch(/style="[^"]*--letters:/);
 +  });
 +});
+diff --git a/lib/theology/goDeeper.ts b/lib/theology/goDeeper.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..3919adf5065a76fbfe92e40ff1c9201edc27ae4d
+--- /dev/null
++++ b/lib/theology/goDeeper.ts
+@@ -0,0 +1,2 @@
++/** The library under the path, as an address names it: `/theology#go-deeper`. */
++export const GO_DEEPER = "go-deeper";
 diff --git a/lib/theology/path.ts b/lib/theology/path.ts
 index 980f7fd989d7af1ebd2de7a53b91d564416c0a0c..fdfcb294d6cf3a061d70275501f06f9327ffb81c 100644
 --- a/lib/theology/path.ts
