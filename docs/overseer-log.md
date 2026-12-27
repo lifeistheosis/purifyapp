@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 12:16 · Ven · "Yes, push both", to the two helper copies for 2.1's last build. `gate/2.1-8` is up: the 83 walks run on GitHub's machines on `8c84d4a1c` (run 52107165394). `build/119` follows once the gate's checker says yes
 - 12:03 · Overseer · The iPhone's half of 2.1 is cut once from the named commit, on this machine: it builds, 80.0 MB packed against 85.0, 216.2 MB on disk against 240.0. No build number is taken and nothing is sent anywhere
 - 11:59 · Overseer · The gate's fresh checker is started: session_01VuYTwcRedLF8SJitXJ4pvq, at max effort, on 2.1's commit `8c84d4a1c`. The 83 walks on GitHub's machines wait for Edgar's yes to the branch `gate/2.1-8`; until then it walks by hand and on its own machine
 - 11:55 · Overseer · `main` is taken into the branch, as the plan has it: 113 files, the twelve that clashed solved on a copy first (0 type errors, 19,040 tests pass, lint 0 errors). 2.1 stays on its named commit
