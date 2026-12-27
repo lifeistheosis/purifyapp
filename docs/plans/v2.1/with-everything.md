@@ -75,7 +75,7 @@ A run on GitHub's Mac takes about half an hour, so the size's proof is started e
 1. Read the gate's first run. Lay the bar, mend what is red, each its own commit. Types, the whole suite, lint, both exports (one after the other), the walk's sections above.
 2. Google's point 2, the one keep rule.
 3. The size: the two files, the workflow's step, the proof at GitHub (the workflow started by hand on this branch, `upload` off).
-4. **The commit is named here,** and its gate is started: `gh api -X POST repos/{owner}/{repo}/actions/workflows/gate-walks.yml/dispatches -f ref=<this branch> -f 'inputs[tree]=<commit>'`. No helper branch is needed any more, for the walks or for the builds.
+4. **The commit is `9495a1bd98515dfd6198a55930bd10fb13be931f`,** named December 27, 20:53 UTC, and its gate runs (52169966404). It was started so: `gh api -X POST repos/{owner}/{repo}/actions/workflows/gate-walks.yml/dispatches -f ref=<this branch> -f 'inputs[tree]=<commit>'`. No helper branch is needed any more, for the walks or for the builds.
 5. **A fresh checker, at max,** who built none of it: the gate's five parts and a release candidate's list (`.claude/rules/release.md`), on both exports, with the last gate's own page as the map (`gate-final.md`). What changed since `b52827f4b` is looked at first.
 6. At its yes, both builds from that commit by hand on this branch: "Android build" (120), then "iOS build (signed)" (42). His order of 19:01 is his word for the iPhone's build. Each file is opened and read before he is told.
 

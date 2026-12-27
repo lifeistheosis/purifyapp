@@ -12,7 +12,20 @@ Kept by Updates' builder. Times are UTC.
 | 3. The iPhone's packing | **Proved twice, and the switch is on** (below) |
 | What a free account keeps | Said truly in the apps from 121, and on the website with its next push: You ("Your streak, on every device", one new line in all 21 languages), the welcome's account step and the first week (`account.publicBody`), the foot of Prayers on a computer (`ui.syncLockedBody`), and the page to sign up, for a search engine. The Saved page has it since 120 |
 | Android's 120, for him first (his word, 19:45) | Made and read: `../build-120.md`. What he finds, and the mends below, go into 121 |
-| 4. The named commit | None yet: after the gate's first run is read |
+| 4. The named commit | **`9495a1bd98515dfd6198a55930bd10fb13be931f`**, December 27, 20:53 UTC. Its gate: run 52169966404, started by hand the same minute. No app code goes on the branch until the checker has answered |
+| 5. The checker | Not opened yet: the Overseer's, with `checker.md` |
+| 6. The store's builds | After the yes: Android 121 (`publish` on), then the iPhone's 42 (`inputs[build_number]=42`, `pack` on) |
+
+## What was run on the named commit, and what was not
+
+Run here on its app code: types (none wrong), lint on what changed, the unit tests of every part touched since the whole
+suite last passed (19,716, on the bar's own commit), and in a browser, on the Android export of `9cbafa61`: the slow tap
+measured before and after, Community's profile and the reader (sections 50 and 33).
+
+**Not run here, for the gate and the checker:** the whole suite again; the walks on an export that holds the last change (the
+true sentences, words alone); the welcome's account step by eye with its longer sentence; the website's build; an iPhone
+export of this very commit (the proof's was cut from `14c55a0d`). One walk of the first run, `tap-ar-5`, had not ended at
+20:53; its English twin passed.
 
 ## What the gate's first run found
 
