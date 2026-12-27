@@ -1,6 +1,6 @@
 # 74 and 75. Theology on a computer, and Walking with Job
 
-**State, December 27, 2026: Theology is drawn and checked. Job is being drawn, by session_01VuYTwawKktPZDxS1cuYpV7.** Nothing is built before his yes, and no app code is on the branch. Theology is `held.patch`.
+**State, December 27, 2026: Theology is drawn and checked. Job is being drawn, by session_01VuYTwawKktPZDxS1cuYpV7.** Nothing is built before his yes, and no app code is on the branch. Theology is `held.patch`. Job as far as it is drawn is `held-job.patch`, which lies on top of it: saved early, not yet checked.
 
 ![](before-after.jpg)
 
@@ -89,7 +89,7 @@ No new picture. All are in the app with their rights recorded. The mosaic is `fo
 
 - **A phone and a tablet do not move:** the page with and without the change, 360, 390, 412, 768 and 1023 wide, new and begun: not one dot differs.
 - **`checkMock` with pixels,** seven palettes: 1440, 1280 and 1024, new and begun; in Arabic at 1440; in Georgian at 1024, whose word for Theology is the longest of the 21; in the app on a tablet at 1180. All pass. The first run caught four faults, and they are mended.
-- **Its by-eye list.** Built from the app's own pieces: its icons, its council pictures, its portraits, its search, its New numbers. The two icons drawn are the app's own (`components/ui/icons`). Plus is named nowhere on the page. No sample word: every line is the app's.
+- **Its by-eye list.** Built from the app's own pieces: its icons, its council pictures, its portraits, its search, its New numbers. The three icons drawn, the arrow, the check and the glass, are the app's own (`components/ui/icons`). Plus is named nowhere on the page. No sample word: every line is the app's.
 - **By eye** at 1024 by 768, 1180 by 820, 1280 by 720 and 800, 1366 by 650, 1440 by 720 and 900, and 1920 by 1000; new, begun, with one of the longest titles among its readings, and with all nine walked; in Light, Arabic, Georgian, Russian and German. Nothing runs off its side. From 720 high, both rows of icons are whole on the first screen.
 - **The keyboard** reaches every door in order and its ring is seen. The app's own check for readers who cannot see well (WCAG 2.1 AA) passes at 1440, 1024 and 390.
 - **Types and lint:** clean. **The tests of Theology, of the look, of the tour and of moving between pages:** all pass that this change touches. Two of History's fail in this copy, because its drawing lies there too, and its README names them.
@@ -98,7 +98,7 @@ No new picture. All are in the app with their rights recorded. The mosaic is `fo
 ### For the build
 
 1. `git apply --3way held.patch`. Cut against `be5c7700`, and it lies on `f8d9043b` without a clash, with or without History's.
-2. When Orthodox History is built too, its front can wear the same frame: `.hf`, `.hf-inner` and their two rules for Arabic and for Light say what `.pf` and `.pf-in` say.
+2. When Orthodox History is built too, its front can wear the same frame: `.hf`, `.hf-inner` and their two rules for Arabic and for Light say what `.pf` and `.pf-in` say, but for two spaces. Over the page, from 1024 to 1360 wide, History leaves 3rem and Theology 2rem; under it, 4rem and 5rem.
 3. The tour finds its two stops here as it does on a phone: it takes the first one that is drawn (`lib/whatsNew/tourDom.ts`).
 4. The same pictures and checks again: `look.mjs`, `check.mjs`, `axe.mjs` in this folder.
 
