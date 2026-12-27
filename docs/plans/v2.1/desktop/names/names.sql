@@ -50,10 +50,12 @@ begin
     into chosen, starts
     from auth.users u where u.id = reader;
   if not found then return false; end if;
-  -- As it may have been kept: cut to eighty, and with a listed word masked by stars.
+  -- As it may have been kept: cut to eighty or, by the form of a review in the shop, to twenty-four, and with a listed
+  -- word masked by stars.
   masked := '^' || regexp_replace(regexp_replace(small, '([].^$|(){}\\+?[])', '\\\1', 'g'), '\*+', '.+', 'g') || '$';
-  if chosen <> '' and (small = lower(btrim(left(chosen, 80))) or (small like '%*%' and lower(left(chosen, 80)) ~ masked)) then return false; end if;
-  if exists (select 1 from unnest(starts) s where small = btrim(left(s, 80)) or (small like '%*%' and left(s, 80) ~ masked)) then return true; end if;
+  if chosen <> '' and (small in (lower(btrim(left(chosen, 80))), lower(btrim(left(chosen, 24)))) or (small like '%*%' and lower(left(chosen, 80)) ~ masked)) then return false; end if;
+  -- An address is kept in small letters: a name with a capital in it was typed by its reader, and stands.
+  if name = small and exists (select 1 from unnest(starts) s where small in (btrim(left(s, 80)), btrim(left(s, 24))) or (small like '%*%' and left(s, 80) ~ masked)) then return true; end if;
   -- One word in small letters, on an account that chose no name: its reader did not type it.
   return chosen = '' and name = small and name !~ '\s';
 end;
@@ -76,14 +78,10 @@ update public.community_mutes set muted_name = 'Reader' where public.names_never
 update public.community_notifications n set actor_name = 'Reader'
   from public.profiles p where p.handle = n.actor_handle and public.names_never_chosen(n.actor_name, p.id);
 
--- A review in the shop shows the name its writer sent with it. The form filled that field in for them, cut to
--- twenty-four letters: left as it was filled, it is emptied, and the review reads "Anonymous". A name they typed stays.
-update public.shop_reviews r set display_name = null from auth.users u
- where u.id = r.user_id and btrim(coalesce(u.raw_user_meta_data->>'display_name', '')) = ''
-   and lower(r.display_name) = lower(left(split_part(u.email, '@', 1), 24));
-update public.shop_store_reviews r set display_name = null from auth.users u
- where u.id = r.user_id and btrim(coalesce(u.raw_user_meta_data->>'display_name', '')) = ''
-   and lower(r.display_name) = lower(left(split_part(u.email, '@', 1), 24));
+-- A review in the shop shows the name its form sent with it, cut to twenty-four letters: nobody typed it there. One its
+-- writer never chose is emptied, and the review reads "Anonymous". The team's own additions carry no order, and stay.
+update public.shop_reviews set display_name = null where order_id is not null and public.names_never_chosen(display_name, user_id);
+update public.shop_store_reviews set display_name = null where order_id is not null and public.names_never_chosen(display_name, user_id);
 
 -- 4. Sixty letters. First for what is written from now on, so that no old row stops it; then the few letters over in
 -- an old row are cut (its reader's account keeps the name whole), or that row could never be changed again; then for all.
