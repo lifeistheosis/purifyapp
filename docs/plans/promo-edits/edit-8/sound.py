@@ -1,6 +1,8 @@
-"""Promo edit 8, "Facing East": the film's sound. The reference's own music, its voice taken off, and nothing added.
+"""Promo edit 8, "Facing East": the music alone, the reference's own with its voice taken off, and nothing added. It is the
+other way: since 27 December 2026 the film goes with the original audio, at his word, and edit.py copies that as it is.
 
-  python3 -I sound.py      .promo/edit-8/ref/music.wav into .promo/edit-8/out/sound.wav
+  python3 -I sound.py                                     .promo/edit-8/ref/music.wav into .promo/edit-8/out/sound.wav
+  python3 -I edit.py sound .promo/edit-8/out/sound.wav    lays it into both films
 
 The music was parted from the voice on this machine with Demucs (htdemucs_ft: drums, bass and the rest together, the voice
 left out), and starts where the reference's does, so that the drop falls on the drop. Two things are done to it. The bed
