@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLayoutEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 
+import { useTranslate } from "@/components/i18n/MessagesProvider";
 import type { Art } from "@/lib/art/art";
 import { cn } from "@/lib/cn";
 import { dropPrepaint, readOrder, subscribeOrder } from "@/lib/discover/doorOrder";
@@ -15,6 +16,8 @@ export type TileDoor = {
   href: string;
   /** Its name, a <T> island drawn by the server. */
   title: ReactNode;
+  /** The name's words in the catalog, which its size is worked out from where a phone's letters are larger. */
+  titleKey?: string;
   /** The app's own line about what is inside, under the picture. */
   line: ReactNode;
   /** The place's own picture (lib/art/art.ts). */
@@ -26,6 +29,19 @@ export type TileDoor = {
   /** What is new in the section, beside the name, never in it. */
   count?: ReactNode;
 };
+
+/**
+ * A name's size. As drawn before, `size`, at a phone's own letters. At larger ones (`--letters`, lib/ui/lettersPrepaint.ts)
+ * it grows with them as far as its longest word fits the foot, and is never smaller than before: at 1.3 "Walkthroughs"
+ * broke inside its tile. 0.64 of the size is a wide letter of Lora bold, 0.72 one of Georgian's, so the estimate errs on
+ * the side of room.
+ */
+function nameSize(name: string): string {
+  const size = "clamp(15px, 4.15vw, 17px)";
+  const longest = Math.max(1, ...name.split(/[\s-]+/).map((word) => word.length));
+  const letter = /[\u10a0-\u10ff]/.test(name) ? 0.72 : 0.64;
+  return `min(${size}, max(${size}, (100cqw - 28px) / ${+(letter * longest).toFixed(2)}) / var(--letters, 1))`;
+}
 
 /**
  * Discover's doors: each place's own picture two across, its name on the picture's dark foot and the
@@ -49,6 +65,7 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
   const byHref = useMemo(() => new Map(doors.map((d) => [d.href, d])), [doors]);
   const { level, background } = useSpace();
   const lines = !saidOrthodox(level, background);
+  const { t } = useTranslate();
 
   // Once the tiles draw the kept order and the lines in their own markup, the pre-paint's style goes.
   useLayoutEffect(() => {
@@ -68,7 +85,7 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
         return (
           <li key={href} data-door={href}>
             <Link href={href} data-door-tile="" className="press-card block">
-              <span className="dark-island relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-night-deep">
+              <span className="dark-island relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-night-deep" style={{ containerType: "inline-size" }}>
                 {/* The picture as one layer, faded toward the name by a mask, as a band's is
                     (components/ui/BandPicture.tsx, .tile-picture in app/globals.css): a shade laid
                     over it let a hair of the picture show round the bottom corners. */}
@@ -95,7 +112,7 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
                 <span className="tile-foot absolute inset-x-0 bottom-0 flex items-end px-[clamp(11px,3.4vw,14px)] pb-3">
                   {/* The name follows the tile's width, so a small phone shows the same tile, only smaller. A word
                       still longer than it is wide (Georgian's, Greek's) wraps inside it, never runs off. */}
-                  <span data-tile-name="" className="relative min-w-0 break-words hyphens-auto font-heading text-[clamp(15px,4.15vw,17px)] font-bold leading-[1.15] text-paper">
+                  <span data-tile-name="" className="relative min-w-0 break-words hyphens-auto font-heading text-[clamp(15px,4.15vw,17px)] font-bold leading-[1.15] text-paper" style={door.titleKey ? { fontSize: nameSize(t(door.titleKey)) } : undefined}>
                     {door.title}
                     {door.badge}
                   </span>

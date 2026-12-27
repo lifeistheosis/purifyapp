@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
-import { createElement, type ReactNode } from "react";
+import { createElement, type ComponentProps, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -17,6 +17,7 @@ vi.mock("@/lib/onboarding/useSpace", () => ({ useSpace: () => said }));
 
 import { ART } from "@/lib/art/art";
 import { ORDER_KEY, orderPrepaint } from "@/lib/discover/doorOrder";
+import en from "@/lib/i18n/messages/en.json";
 import type { Background, Level } from "@/lib/onboarding/space";
 
 const read = (...p: string[]) => fs.readFileSync(path.join(process.cwd(), ...p), "utf8");
@@ -85,6 +86,18 @@ describe("Discover's doors", () => {
     const foot = 12; // pb-3
     expect(Math.max(large * 1.15, 20) + foot).toBeLessThan(40);
     expect(small * 1.15 * 2 + foot).toBeGreaterThan(40);
+  });
+
+  it("keep a name whole at a phone's larger letters, and never draw it smaller than at its own", async () => {
+    Object.assign(said, { level: null, background: null });
+    const { DoorTiles } = await import("@/components/discover/DoorTiles");
+    const { MessagesProvider } = await import("@/components/i18n/MessagesProvider");
+    const tile = createElement(DoorTiles, { doors: [{ ...DOORS[0]!, titleKey: "nav.discoverMenu.walkthroughs" }] });
+    const html = renderToStaticMarkup(createElement(MessagesProvider, { locale: "en", messages: en, children: tile } as ComponentProps<typeof MessagesProvider>));
+    // "Walkthroughs", twelve letters: at a phone's own letters the size is the clamp, whatever the room.
+    const base = "clamp(15px, 4.15vw, 17px)";
+    expect(html).toContain(`font-size:min(${base}, max(${base}, (100cqw - 28px) / 7.68) / var(--letters, 1))`);
+    expect(read("components", "mobile", "DiscoverMobile.tsx")).toContain("titleKey: nameKeyOf(e.label),");
   });
 
   it("never cut a line short", () => {

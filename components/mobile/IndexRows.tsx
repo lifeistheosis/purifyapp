@@ -65,13 +65,13 @@ export function IndexRow({
         href={href}
         className="flex items-center justify-between gap-3 px-4 py-3 transition-colors active:bg-paper/[0.04]"
       >
-        {/* min-w-0 so a long reference wraps inside the row and does not
-            push the note off its end. */}
-        <span className="min-w-0 font-heading text-ui font-semibold leading-tight text-paper">
+        {/* The words give way first, down to their longest word, then the note
+            wraps: with a phone's larger letters the two lay over each other. */}
+        <span className="shrink-[9999] font-heading text-ui font-semibold leading-tight text-paper">
           {left}
         </span>
         {right != null && right !== "" ? (
-          <span className="shrink-0 font-sans text-caption tabular-nums text-paper/45">
+          <span className="text-end font-sans text-caption tabular-nums text-paper/45">
             {right}
           </span>
         ) : null}

@@ -409,6 +409,8 @@ function PlanSwitch({
   // saving, is given the room for its whole name (checkMock's cut rule, 360 wide).
   // With two, the row is halved, and Yearly grows past its half where its
   // whole name needs it: a phone cut it in fourteen of the 21 languages.
+  // Monthly keeps its whole name too, and at a phone's larger letters stands
+  // under Yearly where the two no longer fit side by side (2.1).
   const choice = (on: boolean, wide = false, whole = false) =>
     cn(
       "paywall-choice flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-pill px-2 font-sans text-[14.5px] font-semibold",
@@ -418,7 +420,7 @@ function PlanSwitch({
       on ? "bg-paper text-night shadow-[0_0_18px_-4px_rgba(255,255,255,0.55)]" : "text-paper/60 hover:text-paper",
     );
   return (
-    <div className="flex gap-1 rounded-pill bg-paper/[0.04] p-1 ring-1 ring-inset ring-paper/10">
+    <div className={cn("flex gap-1 bg-paper/[0.04] p-1 ring-1 ring-inset ring-paper/10", life ? "rounded-pill" : "flex-wrap rounded-[26px]")}>
       {plans.map((p) => {
         const on = p === plan && !life?.on;
         return (
@@ -430,7 +432,7 @@ function PlanSwitch({
               onPlan(p);
             }}
             aria-pressed={on}
-            className={choice(on, !!life && p === "yearly" && !!save, !life && p === "yearly" && !!save)}
+            className={choice(on, !!life && p === "yearly" && !!save, !life && !!save)}
           >
             <span className="truncate">{t(p === "yearly" ? "plus.plan.yearly" : "plus.plan.monthly")}</span>
             {p === "yearly" && save ? (

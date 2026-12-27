@@ -142,6 +142,7 @@ export function discoverTiles(): TileDoor[] {
     return {
       href: e.href,
       title: e.label,
+      titleKey: nameKeyOf(e.label),
       line: e.blurb,
       art,
       badge: e.badge,
