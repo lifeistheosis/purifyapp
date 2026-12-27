@@ -20,7 +20,7 @@ One screen, rewritten when the state changes. The page before it, whole: `docs/h
 
 **Both stores** on January 1 (his word, December 26).
 
-## His 76 notes
+## His 77 notes
 
 Each, with what stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans/his-notes/all-in-2026-12-25.md`. **On December 26 he asked for everything he said yes to, live.** So it is built now, for the website alone, in rounds, each at his "put it live": `docs/plans/v2.1/desktop/README.md`.
 
@@ -38,9 +38,9 @@ What waits on him stands on his page; the last column is the rest.
 | Theology | The bishops of twelve Churches: session_01VuYTwazuZ9vCxwhT68ULc4. Waiting for his two prayers and chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For January's fasts and the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Commentaries | A chapter's own end: session_01VuYTwbyprkPrptCjPwMsuB | |
 | Shop | Its new front page: session_01VuYTwcBezUJUUesbf9SGnD | |
-| Posts | Rests (`docs/handoffs/posts.md`). Next, December 29: 2.1's pictures from the final build, for his yes | |
+| Posts | An Orthodox edit (note 77): session_01VuYTwdj9cZW5SxevdV8Ubz. December 29: 2.1's pictures from the final build, for his yes | |
 | Admin | The gift's box and email, then Traffic on a phone: session_01VuYTwdjzxUSLd4AhtedL78 | |
-| Suggestions | Orthodox History and the line to Christ: session_01VuYTwbeaDovVwDNf4QbggE. The front page (note 64) waits for his pick: session_01VuYTwdPq1Hx5Rh66DXTVzg. Next: Theology on a computer, Job, note 21 | |
+| Suggestions | Orthodox History and the line to Christ: session_01VuYTwbeaDovVwDNf4QbggE. The front page (note 64), its first part drawn again with pictures: session_01VuYTwdPq1Hx5Rh66DXTVzg. Next: Theology on a computer, Job, note 21 | |
 | Company | Quiet; its chat holds private notes | |
 
 Older things that waited on him, asked again when their section starts: `docs/history/NOW-to-2026-12-25.md`.
