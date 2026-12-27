@@ -16,6 +16,7 @@ CUTS = {
   "constantinople": (f"{APP}/covers/saints/apostle-andrew.v1.jpg", 440, 10, 760),
   "cyprus": (f"{L}/barnabasluke.jpg", 410, 85, 470),
   "greece": (f"{D}/founders/dionysius.img", 1055, 210, 960),
+  "georgia": (f"{L}/ninotbil.jpg", 241, 31, 430),
   "bulgaria": (f"{L}/boris.jpg", 632, 385, 610),
   "russia": (f"{D}/founders/vladimir.img", 1170, 150, 800),
   "serbia": (f"{L}/sava.jpg", 460, 0, 720),
