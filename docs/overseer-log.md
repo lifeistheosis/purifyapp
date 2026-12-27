@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 06:50 · Ven · **Yes to 2.1's note for January 1, also if no new chant comes in time** ("Yes to the note", typed in the Overseer's chat). Written down in `docs/plans/v2.1/drop.json`. So his minimum of two chants is set aside for 2.1 alone, by his own word. The final build no longer waits for him but for the two prayers and his priest's answers.
 - 06:42 · Admin · The gift's three small mends are in (`gift/after-check.patch`, 8071ec52e): Pro for one who turned Plus off is a gift like any other, its box keeps off a friend's printed card, and the older form says the whole sentence. Read by the Overseer, in `round-2.json` (tree c1695601), and with the gift's checker.
 - 06:40 · Checker · **The wide notifications: yes for round 2** (`round-2.md`), all eight points mended, the four windows that must wait for the panel tried in a browser. The four lines after a chapter's end: yes too. This checker walks the first week's card on Today now, then the apps' own export.
 - 06:40 · Updates · The front page: two icons that may not stand on a page that sells are changed for two that may, in the patch and on the page Ven scrolls (5061c4a4a). Its test now asks by the picture's own file. Looked at: right.
