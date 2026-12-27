@@ -462,14 +462,14 @@ index b08cd333be1fd98112080b03f1f5a39bb156ad3f..469969875fc933d24b493c28dd12c820
    // these"): 245 pages that answered 200 as pages in their own right (their own canonical, never noindex) and were in
 diff --git a/components/history/AwaitedImage.tsx b/components/history/AwaitedImage.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..27b1c804e592423cab76b9d3deae2f7ed8af3bc5
+index 0000000000000000000000000000000000000000..b83eb7fc21f93b3b07987953383a778c7922bc5a
 --- /dev/null
 +++ b/components/history/AwaitedImage.tsx
-@@ -0,0 +1,25 @@
+@@ -0,0 +1,42 @@
 +"use client";
 +
 +import Image, { type ImageProps } from "next/image";
-+import { useEffect, useRef } from "react";
++import { useEffect, useRef, type ComponentProps } from "react";
 +
 +/**
 + * An icon of the line in the apps, asked of the website (lib/media/streamed.ts). Where it does not come (no signal), the frame
@@ -490,6 +490,23 @@ index 0000000000000000000000000000000000000000..27b1c804e592423cab76b9d3deae2f7e
 +    if (img?.complete && !img.naturalWidth) gone();
 +  }, []);
 +  return <Image {...props} ref={ref} alt="" onError={gone} />;
++}
++
++/**
++ * Christ's icon in the apps, asked of the website too. With no signal its place stays as it is, plain: the browser's mark of a
++ * broken picture and the words for a screen reader are never drawn over it, and the words are still read out.
++ */
++export function AwaitedIcon({ alt, ...props }: ComponentProps<"img"> & { alt: string }) {
++  const ref = useRef<HTMLImageElement>(null);
++  const gone = () => {
++    if (ref.current) ref.current.style.opacity = "0";
++  };
++  useEffect(() => {
++    const img = ref.current;
++    if (img?.complete && !img.naturalWidth) gone();
++  }, []);
++  // eslint-disable-next-line @next/next/no-img-element -- its own two sizes are named, as on the website (LineParts.tsx)
++  return <img {...props} ref={ref} alt={alt} onError={gone} />;
 +}
 diff --git a/components/history/HistoryFront.tsx b/components/history/HistoryFront.tsx
 new file mode 100644
@@ -620,10 +637,10 @@ index b6308102feef1c4d2b4cfd51fb39c06acba08f52..4fa02932fc98d51623f370cce0523992
      [isNative, router],
 diff --git a/components/history/LineParts.tsx b/components/history/LineParts.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..6049ae0e4ac32967c6daa012786efc19a4fe7dad
+index 0000000000000000000000000000000000000000..6d5d0aa44d940f75b5557cdb22d6cae61b1976f8
 --- /dev/null
 +++ b/components/history/LineParts.tsx
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,85 @@
 +// The small parts the pages of the lines share, with no list behind them: his name's English, his years, an icon in its frame,
 +// Christ's icon, and a Church's one line. The apps' page for a man (ManFromQuery.tsx) is drawn in the reader's own app, so
 +// what it takes must be light: the lists stay in SuccessionLine.tsx, with the server.
@@ -636,7 +653,7 @@ index 0000000000000000000000000000000000000000..6049ae0e4ac32967c6daa012786efc19
 +import { streamedUrl } from "@/lib/media/streamed";
 +import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 +
-+import { AwaitedImage } from "./AwaitedImage";
++import { AwaitedIcon, AwaitedImage } from "./AwaitedImage";
 +
 +import "./succession-line.css";
 +
@@ -683,18 +700,20 @@ index 0000000000000000000000000000000000000000..6049ae0e4ac32967c6daa012786efc19
 + * shows the same one (note 64).
 + */
 +export function ChristIcon({ sizes, className = "", eager = false }: { sizes: string; className?: string; eager?: boolean }) {
++  const image = {
++    src: asked("/history/line/christ.v1.webp"),
++    srcSet: `${asked("/history/line/christ.v1.webp")} 640w, ${asked("/history/line/christ-2x.v1.webp")} 1039w`,
++    sizes,
++    alt: CHRIST_ICON,
++    width: 640,
++    height: 674,
++    ...(eager ? { fetchPriority: "high" as const } : { loading: "lazy" as const, decoding: "async" as const }),
++  };
 +  return (
 +    <picture className={`line-christ-icon dark-island ${className}`}>
 +      <source type="image/avif" srcSet={`${asked("/history/line/christ.v1.avif")} 640w, ${asked("/history/line/christ-2x.v1.avif")} 1039w`} sizes={sizes} />
-+      <img
-+        src={asked("/history/line/christ.v1.webp")}
-+        srcSet={`${asked("/history/line/christ.v1.webp")} 640w, ${asked("/history/line/christ-2x.v1.webp")} 1039w`}
-+        sizes={sizes}
-+        alt={CHRIST_ICON}
-+        width={640}
-+        height={674}
-+        {...(eager ? { fetchPriority: "high" as const } : { loading: "lazy" as const, decoding: "async" as const })}
-+      />
++      {/* eslint-disable-next-line @next/next/no-img-element -- a plain picture with its own two sizes */}
++      {IS_STATIC_EXPORT ? <AwaitedIcon {...image} /> : <img {...image} alt={CHRIST_ICON} />}
 +    </picture>
 +  );
 +}
@@ -731,13 +750,13 @@ index 0000000000000000000000000000000000000000..180c961f565277a80a39886e338a2d1d
 +}
 diff --git a/components/history/ManFromQuery.tsx b/components/history/ManFromQuery.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..ab5243051c3d25974bdea03cbc9f95314c4e97c5
+index 0000000000000000000000000000000000000000..245d2b5d311c13f22e207c3fb37cfb58019f717a
 --- /dev/null
 +++ b/components/history/ManFromQuery.tsx
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,65 @@
 +"use client";
 +
-+import { useSearchParams } from "next/navigation";
++import { notFound, useSearchParams } from "next/navigation";
 +import { useEffect, useLayoutEffect, useRef, useState } from "react";
 +
 +import type { ChurchId } from "@/lib/history/churches";
@@ -796,7 +815,8 @@ index 0000000000000000000000000000000000000000..ab5243051c3d25974bdea03cbc9f9531
 +    else onRouteCommitted();
 +  }, [who]);
 +
-+  if (!file || !man) return <ManWaiting />;
++  if (!file) return <ManWaiting />;
++  if (!man) notFound();
 +  return <SuccessionMan key={who} man={{ door: file.door, sources: file.sources, ...man }} />;
 +}
 diff --git a/components/history/SaintInLine.tsx b/components/history/SaintInLine.tsx
@@ -7189,6 +7209,64 @@ index fdabbf4c36d73265d2067bacdddd75ef53228158..3ed1b932460ad69cb4e3c69ab323ce5f
 +    "/((?!_next/static|_next/image|favicon.ico|invest(?:/|$)|audio/chants/|audio/read/|audio/listen/|covers/|history/media/|history/line/|history/churches/|history/front/|shop/media/|bibles/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico)$).*)",
    ],
  };
+diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
+index 30a1d923b67c66ab9a2af6aff919971a78d7fe01..f2e13bae858f34211ad04d68205f4c0e94bfc138 100644
+--- a/scripts/export-walk.mjs
++++ b/scripts/export-walk.mjs
+@@ -6460,7 +6460,7 @@ await section(42, async () => {
+ 
+   for (const size of [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
+     const { ctx, page, errors } = await open({ ...size, phone: true });
+-    await go(page, "/history/");
++    await go(page, "/history/timeline/");
+     await page.waitForFunction(() => !!document.querySelector("h1#history-title") && !!document.querySelector("[data-event-slug]"), null, { timeout: 20000 }).catch(() => {});
+     await page.waitForTimeout(1500);
+     const top = await page.evaluate(() => {
+@@ -6512,7 +6512,7 @@ await section(42, async () => {
+       const link = [...p.querySelectorAll("a")].find((a) => (a.textContent ?? "").trim() === read);
+       return { path: location.pathname, link: link?.getAttribute("href") ?? null };
+     }, en["study.history.readFullAccount"]);
+-    must(Boolean(peek) && peek.path === "/history/" && bare(peek.link) === "/history/first-council-of-nicaea", `${size.width}px: a tap on a row opens its peek sheet, on the timeline (${peek ? `${peek.path}, ${peek.link}` : "no sheet"})`);
++    must(Boolean(peek) && peek.path === "/history/timeline/" && bare(peek.link) === "/history/first-council-of-nicaea", `${size.width}px: a tap on a row opens its peek sheet, on the timeline (${peek ? `${peek.path}, ${peek.link}` : "no sheet"})`);
+     await page.screenshot({ path: path.join(SHOTS, `history-peek-${size.width}.png`) });
+     // Closed, it leaves whole (found with build 95 note 13): its words were
+     // read from the open event alone and went the moment it began to close,
+@@ -6594,7 +6594,7 @@ await section(42, async () => {
+       const row = document.getElementById("event-first-council-of-nicaea");
+       return { path: location.pathname, top: row ? Math.round(row.getBoundingClientRect().top) : null, vh: window.innerHeight };
+     });
+-    must(back.path === "/history/" && back.top !== null && back.top > 0 && back.top < back.vh, `${size.width}px: back is the timeline, Nicaea's row on the screen (${back.path}, ${back.top}px of ${back.vh})`);
++    must(back.path === "/history/timeline/" && back.top !== null && back.top > 0 && back.top < back.vh, `${size.width}px: back is the timeline, Nicaea's row on the screen (${back.path}, ${back.top}px of ${back.vh})`);
+     must(errors.length === 0, `${size.width}px: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+     await ctx.close();
+   }
+@@ -6625,7 +6625,7 @@ await section(42, async () => {
+   // A tablet in the apps: the same line and pinned names, wider.
+   {
+     const { ctx, page } = await open({ width: 820, height: 1180, phone: true });
+-    await go(page, "/history/");
++    await go(page, "/history/timeline/");
+     await page.waitForFunction(() => !!document.querySelector("[data-event-slug]"), null, { timeout: 20000 }).catch(() => {});
+     await page.waitForTimeout(1200);
+     const out = await page.evaluate(sticksOut);
+@@ -9926,7 +9926,7 @@ await section(60, async () => {
+   console.log("\n60. English reads left to right under Arabic: the saints, history, the dictionary, What's New, parishes, the calendar, the Terms (build 90 note 4)");
+   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: { "CapacitorStorage.purify_locale": "ar" } });
+   const said = (out) => out.slice(0, 3).map((o) => `<${o.tag}> ${o.why}: "${o.words.slice(0, 40)}"`).join(" | ");
+-  for (const at of ["/saints/", "/saints/alexander-of-alexandria/", "/saints/augustine-of-hippo/confessions/", "/history/alaska-mission/", "/dictionary/", "/whats-new/", "/parishes/", "/calendar/", "/terms/"]) {
++  for (const at of ["/saints/", "/saints/alexander-of-alexandria/", "/saints/augustine-of-hippo/confessions/", "/history/", "/history/apostolic-succession/", "/history/apostolic-succession/georgia/", "/history/alaska-mission/", "/dictionary/", "/whats-new/", "/parishes/", "/calendar/", "/terms/"]) {
+     await go(page, at);
+     await page.waitForTimeout(1500);
+     const dir = await page.evaluate(() => document.documentElement.getAttribute("dir"));
+@@ -9934,7 +9934,7 @@ await section(60, async () => {
+     must(dir === "rtl" && out.length === 0, `${at} in Arabic: the page right to left, and no English running right to left or announced as Arabic${out.length ? ` (${out.length}: ${said(out)})` : ""}`);
+   }
+   // An event's peek, opened from the timeline with a tap, as a phone opens it.
+-  await go(page, "/history/");
++  await go(page, "/history/timeline/");
+   await page.waitForTimeout(1200);
+   await page.locator("[data-event-slug] a").first().click();
+   await page.waitForSelector("[data-event-peek]", { timeout: 10000 }).catch(() => {});
 diff --git a/scripts/native-build.mjs b/scripts/native-build.mjs
 index 359d60f0482bf7717128be95b50e8a1b42db71a5..ada778cec3ed565de276608b87c85050f31ed255 100644
 --- a/scripts/native-build.mjs

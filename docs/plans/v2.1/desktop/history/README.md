@@ -73,7 +73,7 @@ A changed line in a catalog changes in all 21.
 | A first visit's pictures on a phone | The twelve Churches 719 KB, the front 815, Constantinople 253, Russia 229, Nikon 184 |
 | The history smoke test | 5 of 5 |
 | The apps in readers' hands (`apps-compat.mjs`) | The same with and without this patch: no file lost or changed, no address lost |
-| The Android export | Being weighed |
+| The Android export | 81.5 MB packed of the 85.0 it may be, 222.0 MB on disk, with this round and the two under it. In it, by the phones' own way of opening it (`scripts/lib/shell-server.mjs`): the front, the timeline, the twelve, a line, a written life and `man?who=` open, and one man leads to the next |
 
 **Not checked:** a real phone, a screen reader by ear, the built apps themselves, Safari. Church and saints' names stay in English letters in every language, as drawn. No native has read the new words in the 20 other languages.
 
