@@ -1,0 +1,335 @@
+diff --git a/app/globals.css b/app/globals.css
+index ead95350..b7ebe4fe 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -12625,7 +12625,7 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+  -webkit-text-fill-color: transparent;
+ }
+ .name-color-pearl { background-image: linear-gradient(100deg, #ffffff, #c9cbd6 50%, #ffffff); }
+-.name-color-gilded { background-image: linear-gradient(100deg, #b8873a, #f3d68a 45%, #c9a25a 70%, #9a7230); }
++.name-color-gilded { background-image: linear-gradient(100deg, #b8873a, #f3d68a 45%, #c9a25a 70%, #ab7f36); }
+ .name-color-dawn { background-image: linear-gradient(100deg, #f2a7b4, #f3d68a); }
+ .name-color-royal { background-image: linear-gradient(100deg, #b49cff, #f3d68a); }
+ .name-color-jordan { background-image: linear-gradient(100deg, #8fd3ff, #e6f4ff 55%, #9cc8f5); }
+diff --git a/components/community/profile/ProfileCard.tsx b/components/community/profile/ProfileCard.tsx
+index 3523a141..0848c9a5 100644
+--- a/components/community/profile/ProfileCard.tsx
++++ b/components/community/profile/ProfileCard.tsx
+@@ -258,8 +258,10 @@ export function ProfileFace({
+         style={{ fontWeight: 600 }}
+         {...(nameAs === "p" ? { role: "heading", "aria-level": 2 } : {})}
+       >
+-        {/* A gilded name is a ground cut to its letters: room under the line, or the foot of a g is cut with it. */}
+-        <span {...READERS_WORDS} className={cn("-mb-[0.15em] pb-[0.15em]", nameColorClass(profile.cosmetics.nameColor))}>{profile.name}</span>
++        {/* A gilded name is a ground cut to its letters: room under the line, or the foot of a g is cut with it. A long
++            name of one word goes over lines: as a flex item it kept its whole width, was cut at both sides on the reader's
++            own card, and in the editor pushed Save off a phone's screen (round 1's checker, 2026-12-27). */}
++        <span {...READERS_WORDS} className={cn("-mb-[0.15em] min-w-0 max-w-full pb-[0.15em] [overflow-wrap:anywhere]", nameColorClass(profile.cosmetics.nameColor))}>{profile.name}</span>
+         {profile.clergy ? <ClergySeal mark={profile.clergy.rank ?? "clergy"} size={20} /> : null}
+       </Name>
+       {profile.handle || afterHandle ? (
+diff --git a/components/profile/ProfileTabClient.tsx b/components/profile/ProfileTabClient.tsx
+index 70636d7b..4f9fc161 100644
+--- a/components/profile/ProfileTabClient.tsx
++++ b/components/profile/ProfileTabClient.tsx
+@@ -77,15 +77,14 @@ export function ProfileTabClient() {
+   // The card and the tray in their places while the session is read, and on
+   // a first visit while the website says what the card holds: a line of words
+   // here read as a broken screen. On a computer that place is the column's
+-  // (AccountFrame), and their life here is read off the device.
+-  if (!known || (awaited && !wide)) {
+-    return (
+-      <div aria-busy="true" aria-label={t("ui.loadingYourProfile")} className="space-y-4">
+-        <CardOutline />
+-        <TrayOutline />
+-      </div>
+-    );
+-  }
++  // (AccountFrame).
++  const outlines = (
++    <div aria-busy="true" aria-label={t("ui.loadingYourProfile")} className="space-y-4">
++      <CardOutline />
++      <TrayOutline />
++    </div>
++  );
++  if (!known) return outlines;
+ 
+   return (
+     <>
+@@ -95,8 +94,15 @@ export function ProfileTabClient() {
+           quiet row to the account. On a computer the first two stand in the left column (AccountFrame). */}
+       {wide ? null : (
+         <div className="space-y-4 md:hidden native-md-block">
+-          <ReaderCard />
+-          <KeepTray />
++          {awaited ? (
++            outlines
++          ) : (
++            <>
++              <ReaderCard />
++              <KeepTray />
++            </>
++          )}
++          {/* Their days and the way on are read off this device: they wait for no answer. */}
+           <LifeKeptHere className="pt-1" />
+           <Link
+             href="/account/security"
+diff --git a/components/you/KeptShelf.tsx b/components/you/KeptShelf.tsx
+index 07246f8e..61913d4e 100644
+--- a/components/you/KeptShelf.tsx
++++ b/components/you/KeptShelf.tsx
+@@ -116,6 +116,7 @@ export function KeptShelf({
+       cover={coverOf(subjectOf(r.newest))}
+       data={r.group}
+       className={grid ? "w-auto" : undefined}
++      whole={grid}
+     />
+   ));
+ 
+@@ -164,6 +165,9 @@ export function KeptShelf({
+   );
+ }
+ 
++/** Georgian's word for Saints has ten letters, and lost its end from 1280 to 1440 wide (round 1's checker, 2026-12-27). */
++const LONG_WORD = /\S{10}/u;
++
+ /** One cover on the shelf: the picture, its count in the corner, its name and its newest thing at the foot. */
+ function Tile({
+   href,
+@@ -173,8 +177,11 @@ function Tile({
+   cover,
+   data,
+   className,
++  whole = false,
+ }: {
+   className?: string;
++  /** Three across a computer's column: a name of one long word is set a step smaller, so that all of it shows. */
++  whole?: boolean;
+   href: string;
+   name: string;
+   detail: ReactNode;
+@@ -201,7 +208,9 @@ function Tile({
+           {count}
+         </span>
+         <span className="absolute inset-x-2.5 bottom-2.5 text-start">
+-          <span className="block truncate font-heading text-[16px] font-bold leading-[1.15] text-paper">{name}</span>
++          <span className={cn("block truncate font-heading font-bold leading-[1.15] text-paper", whole && LONG_WORD.test(name) ? "text-[14px]" : "text-[16px]")}>
++            {name}
++          </span>
+           <span className="mt-[3px] line-clamp-2 font-sans text-[11px] leading-[1.25] text-paper/75">{detail}</span>
+         </span>
+       </Link>
+diff --git a/lib/community/__tests__/profileReadersWords.test.ts b/lib/community/__tests__/profileReadersWords.test.ts
+index 05dfe705..87238a58 100644
+--- a/lib/community/__tests__/profileReadersWords.test.ts
++++ b/lib/community/__tests__/profileReadersWords.test.ts
+@@ -45,7 +45,7 @@ describe("a reader's own words on their profile", () => {
+   });
+ 
+   it("the name they chose, their parish and where they serve are marked too", () => {
+-    expect(card).toMatch(/<span \{\.\.\.READERS_WORDS\} className=\{cn\("-mb-\[0\.15em\] pb-\[0\.15em\]", nameColorClass\(profile\.cosmetics\.nameColor\)\)\}>\{profile\.name\}<\/span>/);
++    expect(card).toMatch(/<span \{\.\.\.READERS_WORDS\} className=\{cn\("-mb-\[0\.15em\] min-w-0 max-w-full pb-\[0\.15em\] \[overflow-wrap:anywhere\]", nameColorClass\(profile\.cosmetics\.nameColor\)\)\}>\{profile\.name\}<\/span>/);
+     expect(card).toMatch(/<span \{\.\.\.READERS_WORDS\} className="min-w-0">\{profile\.parish\}<\/span>/);
+     expect(card).toMatch(/\{clergyWhere \? <span \{\.\.\.READERS_WORDS\} className="block text-paper\/65">\{clergyWhere\}<\/span> : null\}/);
+   });
+diff --git a/lib/nav/__tests__/oneSettings.test.ts b/lib/nav/__tests__/oneSettings.test.ts
+index 500d61b0..6328ce03 100644
+--- a/lib/nav/__tests__/oneSettings.test.ts
++++ b/lib/nav/__tests__/oneSettings.test.ts
+@@ -259,7 +259,7 @@ describe("the account's screens on a phone", () => {
+     const notifications = code(`${SIGNED}/notifications/page.tsx`);
+     expect(notifications).toMatch(/<PushOptIn \/>\s*<AlertSwitches[^>]*\/>\s*<EmailPreferences \/>/);
+     // The patron saint: the Profile screen, on a phone; the left column, beside every section, on a computer.
+-    expect(code("components/profile/ProfileTabClient.tsx")).toMatch(/\{wide \? null : \(\s*<div className="space-y-4 md:hidden native-md-block">\s*<ReaderCard \/>\s*<KeepTray \/>/);
++    expect(code("components/profile/ProfileTabClient.tsx")).toMatch(/\{wide \? null : \(\s*<div className="space-y-4 md:hidden native-md-block">\s*\{awaited \? \(\s*outlines\s*\) : \(\s*<>\s*<ReaderCard \/>\s*<KeepTray \/>\s*<\/>\s*\)\}/);
+     expect(code("components/account/AccountFrame.tsx").match(/<KeepTray \/>/g)).toHaveLength(1);
+     expect(code("components/profile/KeepTray.tsx")).toContain("<PatronSaintPicker />");
+     // Where the account is signed in: under Security, on a phone.
+diff --git a/lib/profile/__tests__/myCardAwaited.test.ts b/lib/profile/__tests__/myCardAwaited.test.ts
+index 92b3c1af..3df0def4 100644
+--- a/lib/profile/__tests__/myCardAwaited.test.ts
++++ b/lib/profile/__tests__/myCardAwaited.test.ts
+@@ -1,11 +1,13 @@
+ // The reader's card on a first visit, and after a save (his note 31): the page holds the card's outline while the
+ // website is asked, stops when it cannot answer, asks once for two pieces of one page, and shows a saved change at once.
++import { readFileSync } from "node:fs";
++
+ import { beforeEach, describe, expect, it, vi } from "vitest";
+ 
+ import type { MyProfile } from "../publicProfile";
+ 
+ const UID = "00000000-0000-4000-8000-000000000031";
+-const site = vi.hoisted(() => ({ asked: 0, answer: (() => {}) as (v: unknown) => void }));
++const site = vi.hoisted(() => ({ asked: 0, answer: (() => {}) as (v: unknown) => void, uid: "" }));
+ /** React's two hooks, stood in for, so that these run here as they are: a draw reads the store, then runs its effects. */
+ vi.mock("react", () => ({
+   useSyncExternalStore: (_: unknown, now: () => unknown) => now(),
+@@ -17,7 +19,7 @@ vi.mock("../client", () => ({
+     return new Promise((r) => (site.answer = r));
+   },
+ }));
+-vi.mock("@/lib/supabase/localSession", () => ({ readLocalSessionUser: () => ({ id: UID }) }));
++vi.mock("@/lib/supabase/localSession", () => ({ readLocalSessionUser: () => ({ id: site.uid }) }));
+ 
+ const PROFILE = { handle: "anna", name: "Anna", avatar: null, status: null, cosmetics: {}, badges: [], patronSaint: null, tier: null } as unknown as MyProfile;
+ 
+@@ -43,6 +45,7 @@ describe("the reader's card, first seen from a device", () => {
+   beforeEach(() => {
+     vi.resetModules();
+     site.asked = 0;
++    site.uid = UID;
+     held = new Map();
+     vi.stubGlobal("window", {
+       addEventListener: () => {},
+@@ -67,6 +70,46 @@ describe("the reader's card, first seen from a device", () => {
+     expect(shows()).toBe("plain");
+   });
+ 
++  it("waits a few seconds and no more: then the plain top, and an answer that still comes is drawn", async () => {
++    vi.useFakeTimers();
++    try {
++      const { m, shows } = await page();
++      expect(shows()).toBe("outline");
++      vi.advanceTimersByTime(m.CARD_WAIT_MS - 1);
++      expect(shows()).toBe("outline");
++      vi.advanceTimersByTime(1);
++      expect(m.useMyCardAwaited(), "no outline for good").toBe(false);
++      const late = site.answer;
++      expect(shows(), "the next look may ask again").toBe("plain");
++      expect(site.asked).toBe(2);
++      late({ ok: true, profile: PROFILE });
++      await vi.advanceTimersByTimeAsync(0);
++      expect(shows()).toBe("Anna");
++      // The second question's own limit takes nothing back.
++      await vi.advanceTimersByTimeAsync(m.CARD_WAIT_MS * 2);
++      expect(shows()).toBe("Anna");
++    } finally {
++      vi.useRealTimers();
++    }
++  });
++
++  it("is never another reader's, when one has signed in before a late answer", async () => {
++    const { shows } = await page();
++    expect(shows()).toBe("outline");
++    site.uid = "00000000-0000-4000-8000-000000000032";
++    await answered({ ok: true, profile: PROFILE });
++    expect(shows()).toBe("plain");
++    expect(held.has("purify.myCard")).toBe(false);
++  });
++
++  it("holds back neither the days nor the way to the account", () => {
++    const page = readFileSync("components/profile/ProfileTabClient.tsx", "utf8");
++    const [after] = page.split("{awaited ? (")[1].split("{/* A computer:");
++    expect(after.indexOf("<LifeKeptHere")).toBeGreaterThan(after.indexOf(")}"));
++    expect(after).toContain('data-profile-account=""');
++    expect(page).toContain("if (!known) return outlines;");
++  });
++
+   it("is there with the page on every later visit, and takes a saved change at once", async () => {
+     held.set("purify.myCard", JSON.stringify({ uid: UID, card: PROFILE, at: Date.now() - 60_000 }));
+     const { m, shows } = await page();
+diff --git a/lib/profile/__tests__/twoCrumbs.test.ts b/lib/profile/__tests__/twoCrumbs.test.ts
+new file mode 100644
+index 00000000..3615e1d0
+--- /dev/null
++++ b/lib/profile/__tests__/twoCrumbs.test.ts
+@@ -0,0 +1,27 @@
++// Two crumbs round 1's checker found (2026-12-27): a sample of a name's colour under 4.5 to 1, and a tile's word cut at its end.
++import { readFileSync } from "node:fs";
++
++import { describe, expect, it } from "vitest";
++
++const css = readFileSync("app/globals.css", "utf8");
++const shelf = readFileSync("components/you/KeptShelf.tsx", "utf8");
++const light = (hex: string) => {
++  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
++  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
++};
++
++describe("the two crumbs", () => {
++  // The lightest ground a sample stands on: Monastery's, in the editor.
++  const ground = "#171e2b";
++  const names = [...css.matchAll(/^\.name-color-(\w+) \{ (?:color|background-image): ([^}]+)\}/gm)];
++  it("finds the eleven colours of a name", () => expect(names).toHaveLength(11));
++  it.each(names.map((m) => [m[1]!, m[2]!]))("%s reads at 4.5 to 1 in every shade", (_, value) => {
++    for (const [shade] of value.matchAll(/#[0-9a-f]{6}/g)) expect((light(shade) + 0.05) / (light(ground) + 0.05), shade).toBeGreaterThanOrEqual(4.5);
++  });
++
++  it("draws a word of ten letters smaller, and a name of two short words as it was", () => {
++    const rule = new RegExp(shelf.match(/const LONG_WORD = \/(.+)\/u;/)![1]!, "u");
++    expect(["წმინდანები", "საკითხავები"].every((w) => rule.test(w))).toBe(true);
++    expect(["Saints", "Mga sulatin", "მუხლები"].some((w) => rule.test(w))).toBe(false);
++  });
++});
+diff --git a/lib/profile/__tests__/youAndProfileOnePiece.test.ts b/lib/profile/__tests__/youAndProfileOnePiece.test.ts
+index 8ad9e3a7..7cd38e3b 100644
+--- a/lib/profile/__tests__/youAndProfileOnePiece.test.ts
++++ b/lib/profile/__tests__/youAndProfileOnePiece.test.ts
+@@ -105,7 +105,7 @@ describe("Profile: who the reader is, and nothing of the account on its face", (
+     expect(order.every((at) => at > 0)).toBe(true);
+     expect([...order].sort((a, b) => a - b)).toEqual(order);
+     // Never both at once: one id for the saint's picker, one ask of the website, one picture for You's to land on.
+-    expect(code(PAGE)).toMatch(/\{wide \? null : \(\s*<div [^>]*>\s*<ReaderCard \/>/);
++    expect(code(PAGE)).toMatch(/\{wide \? null : \(\s*<div [^>]*>\s*\{awaited \? \(\s*outlines\s*\) : \(\s*<>\s*<ReaderCard \/>/);
+     expect(frame).toContain("{wide ? (");
+     // The editor draws the card itself.
+     expect(frame).toContain("if (pathname.startsWith(EDITOR)) return <div className={SANS}>{children}</div>;");
+diff --git a/lib/profile/myCard.ts b/lib/profile/myCard.ts
+index a1a6e9e4..00ed5abe 100644
+--- a/lib/profile/myCard.ts
++++ b/lib/profile/myCard.ts
+@@ -36,6 +36,11 @@ const CACHE_KEY = "purify.myCard";
+ const REREAD_MS = 10 * 60_000;
+ /** An answer this new is the answer: two pieces of one page, or a page come back to from a save, ask once. */
+ const JUST_NOW_MS = 3_000;
++/**
++ * How long a first visit waits for its card. An answer that never comes left two grey boxes on the page for good (round
++ * 1's checker, 2026-12-27): past this the page draws what it knows without one, and an answer that still comes is drawn.
++ */
++export const CARD_WAIT_MS = 4_000;
+ 
+ type Kept = { uid: string; card: MyCard; at: number };
+ 
+@@ -101,20 +106,31 @@ export function rememberMyCard(profile: MyProfile): void {
+   if (uid) keep(uid, profile);
+ }
+ 
++/** Offline, before profiles are open, or no word in time: what is kept stands. */
++function withoutAnAnswer() {
++  unanswered = true;
++  emit(kept ?? null);
++}
++
+ function ask(uid: string) {
+-  asking ??= fetchMyProfile()
++  if (asking) return;
++  const asked: Promise<void> = fetchMyProfile()
+     .then((res) => {
+-      // Offline, or before profiles are open: what is kept stands.
+-      if (!res.ok) {
+-        unanswered = true;
+-        emit(kept ?? null);
+-        return;
+-      }
+-      keep(uid, res.profile);
++      // A late answer is still the reader's, unless another has signed in on the device since.
++      if (res.ok && (readLocalSessionUser()?.id ?? null) === uid) keep(uid, res.profile);
++      else withoutAnAnswer();
+     })
+-    .finally(() => {
+-      asking = null;
+-    });
++    .finally(over);
++  const limit = setTimeout(() => {
++    over();
++    withoutAnAnswer();
++  }, CARD_WAIT_MS);
++  function over() {
++    clearTimeout(limit);
++    // The next visit may ask again: one that never answers holds nobody up.
++    if (asking === asked) asking = null;
++  }
++  asking = asked;
+ }
+ 
+ /** A patron saved on this device is on the card at once (./patronEvent.ts). */

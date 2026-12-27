@@ -47,3 +47,40 @@ No new word: every line is in the 21 catalogs already. No light, no blur, and no
 `kept/panel.mjs` walks it (`walk`) and photographs it (`shots`); its head says how. It runs in a copy that holds the patch, beside `reader.mjs` (`../../suggestions/notes/`), with the website built.
 
 **The risk:** small. It is the website's bell alone, on a screen 768 or wider. What the bell reads, counts and marks as seen is untouched. **The way back** is the patch in reverse; no data changes shape.
+
+# After round 2's check: `after-check.patch`
+
+**Finished by its builder, December 27, 2026.** It goes on after `notifications.patch`, by `git apply --3way`. The numbers are the checker's own points in `../round-2.md`.
+
+| | What is done |
+|---|---|
+| 1 | No line is cut any more: a removal's reason stands whole, and so does a very long name |
+| 2 | The clergy's welcome, the gift's box and the saved streak wait until the panel is put away |
+| 3 | The great picture, a line and Remove each show a ring, drawn inside so that nothing cuts it |
+| 4 | A line reached by the keyboard stops above the soft edge at the foot |
+| 5 | The keys that scroll, and the wheel over the picture, move the list and never the page |
+| 6 | A tablet turned over 1024 keeps the panel, now held by the bell in sight. One Escape closes it |
+| 7 | Undo is one Tab from the line you land on, and the line that comes back has the focus. If Undo's time runs out, the focus goes to the line. "Removed" is said aloud. The panel ends where the bar ends. A click beside the panel closes it and opens nothing; the bar's own links open at once |
+| 8 | The tests draw the panel and try its hands (`bellPanelDrawn.test.ts`), beside the walk |
+| | From the bell into What's new, the browser no longer says that two pictures bear one name |
+
+## Checked, on the built website
+
+- **Types** 0 errors. **Lint** 0 errors. **Unit tests:** 19,154 pass, none fails. **The website builds.**
+- **`kept/panel.mjs mends`** tries each point above: every one passes. **`walk`**, the older one, passes again at 1440 by 900.
+- Point 1 at 768, 820 and 1024 in English, French, Greek and Filipino. The bar's edge at seven widths from 768 to 1920. What's new at 1440 and 390.
+- **`checkMock` with pixels on the seven palettes,** with removals and very long names: English and Arabic at 1440, English at 768. All 21 pass.
+
+## Not checked
+
+- The clergy's welcome and the gift's box in a browser: a unit test holds that they wait. The saved streak was tried in one.
+- "Removed" with a real screen reader. A real tablet, Safari and Firefox. The apps' export.
+
+**Laid together** with the profile's `after-check.patch` on round 2 as it stood at `ec7d2b8a`, Discover in it: 19,267 tests pass. That tree was not built or walked.
+
+## Who mends this next should know
+
+- `panelHands.ts` holds what the keys, the wheel and a click beside do. `BellPanel.tsx` only draws and hands over.
+- There are two bells in the bar, one for each side of 1024, and the one out of sight is still mounted. `NotificationsButton.tsx` keeps the set of them, or both would answer.
+- The picture lies over its link, so the link's own outline is covered: its ring is an `::after`.
+- `routeMotion.ts`: a picture still on the page gives up the shared name before the next one takes it. One already gone keeps it, or the way back has nothing to carry.
