@@ -9,6 +9,8 @@ Built 2026-12-27 by the Updates section, on the Overseer's word. A kept tile cut
 | `kept-tiles.round.patch` | the end of `round-2.json`, for the website (the profile's patch changed the same lines) |
 | `larger-letters.patch` | the branch with the first patch in it, for the apps |
 | `larger-letters.round.patch` | the end of `round-2.json` with the second in it, for the website |
+| `larger-letters-2.patch` | the branch, for the apps: four more places whose letters are sized from their room |
+| `larger-letters-2.round.patch` | the end of `round-2.json`: the same without Discover, whose new tiles do not need it |
 
 ## What changed, in `components/you/KeptShelf.tsx`
 
@@ -52,3 +54,28 @@ cross and the count. `larger-letters.jpg` shows it at 360, in English and in Gre
 - With larger letters the names of the longest languages stay near their normal size, since the tile's width does not
   grow: in Greek at 360 the name is then smaller than the small line under it.
 - Not run: a real Android phone, and the apps' export.
+
+## Four more places: `larger-letters-2`
+
+The page itself now knows how much larger the letters are: `--letters` on `<html>`, above 1 alone. On Android a small
+script reads it before the first paint (`lib/ui/lettersPrepaint.ts`, in the apps only); on an iPhone, where the app
+enlarges the letters itself, `lib/ui/phoneTextSize.ts` says it, again when the size changes. `larger-letters-2.jpg` shows
+Discover and the web card at 360 with letters at 1.3, before and after.
+
+| The place | At 1.3 before | Now |
+|---|---|---|
+| A cover's title and author | 72 of 620 past the poster's edge, by up to 3px | 0. The words keep the poster's size |
+| The faces' names on a council | 13 of 56 meet the next name | 0. A short name still grows, as far as its column |
+| The saints' web card, 78px high | 29 of 42 looks over its edge, 18 at 1.15 | 0. The short card's words keep their size; the tall card's grow |
+| Discover's tiles, on the branch alone | 31 of 504 names broken | 13, the same 13 as at normal letters |
+
+- **To weigh, Discover:** the names keep their normal size (15 to 17px), so at 1.3 they are no larger than the line under
+  them. Without this part a name grows, and a long word breaks in some languages. It is one part of the patch,
+  `components/discover/DoorTiles.tsx`, and can be left out.
+- The 13 names that break at normal letters too are in Bulgarian, Greek, Spanish, Italian and Georgian.
+- Round 2's new Discover breaks two names at normal letters (Greek, Georgian at 360) and three at 1.3 (German,
+  Georgian), each at a hyphen or inside its tile. Left as it is.
+- At normal letters every size is divided by 1, so nothing changes.
+- Looked at in the Android export of both trees, letters imitated by the checker's own `made-up-house/walk/app.mjs`.
+  Types 0, lint 0, the tests near it pass.
+- Not run: a real phone, and an iPhone's own enlarging (its two lines are tested by themselves).

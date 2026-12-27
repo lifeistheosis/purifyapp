@@ -1,0 +1,244 @@
+diff --git a/app/layout.tsx b/app/layout.tsx
+index 90f21fb667867487d51a25501756489a737ad6f7..0f197218ab54f2f5f76ad63fb0a1a7877980f57e 100644
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -11,6 +11,7 @@ import { RootFrame } from "@/components/layout/RootFrame";
+ import { ACCOUNTS_PREPAINT } from "@/lib/accounts/ownership";
+ import { THEME_PREPAINT } from "@/lib/reader/prepaint";
+ import { DESKTOP_HOME_PREPAINT } from "@/lib/desktop/homeRedirect";
++import { LETTERS_PREPAINT } from "@/lib/ui/lettersPrepaint";
+ import { MOTION_PREPAINT } from "@/lib/ui/motionPrepaint";
+ import { STORE_PREPAINT } from "@/lib/platform/storePrepaint";
+ import { STREAK_PREPAINT } from "@/lib/streak/streakPrepaint";
+@@ -251,6 +252,16 @@ export default async function RootLayout({
+  dangerouslySetInnerHTML={{ __html: LANGUAGE_PREPAINT }}
+  />
+  ) : null}
++ {/* A phone's larger letters, before anything paints: sets --letters on
++     <html>, which a size worked out from its box is divided by. The apps
++     only. lib/ui/lettersPrepaint.ts. */}
++ {IS_STATIC_EXPORT ? (
++ <script
++ nonce={nonce}
++ suppressHydrationWarning
++ dangerouslySetInnerHTML={{ __html: LETTERS_PREPAINT }}
++ />
++ ) : null}
+  {/* The door to Pray together, before Community paints: sets
+      data-pray-door on <html> where the device already knows campaigns are
+      not open for this reader, so the switch's place is not held and then
+diff --git a/components/covers/WorkCover.tsx b/components/covers/WorkCover.tsx
+index 74830e93d74b6a1ce3720f9fe9ec9f74733fbfd7..e3e2749cff557715125b8c10eb180693d8ed0ecd 100644
+--- a/components/covers/WorkCover.tsx
++++ b/components/covers/WorkCover.tsx
+@@ -125,11 +125,15 @@ const pct = (n: number) => `${+n.toFixed(3)}%`;
+  * A size on the poster: `px` plus `cqw` hundredths of its width, times `fit`.
+  * The pixel size for the size's narrowest poster rides along as a variable,
+  * the fallback for a browser that drops a length in container units.
++ *
++ * The words are a part of the poster, as its picture is, so a phone's larger
++ * letters (`--letters`, lib/ui/lettersPrepaint.ts) are taken out of them: at 1.3
++ * a line ran past the poster's edge.
+  */
+ function typeSize([px, cqw]: readonly [number, number], fit: number, narrowest: number): CSSProperties {
+   return {
+-    ["--cover-px" as string]: `${+((px + (cqw * narrowest) / 100) * fit).toFixed(2)}px`,
+-    fontSize: `calc(${+(px * fit).toFixed(3)}px + ${+(cqw * fit).toFixed(3)}cqw)`,
++    ["--cover-px" as string]: `calc(${+((px + (cqw * narrowest) / 100) * fit).toFixed(2)}px / var(--letters, 1))`,
++    fontSize: `calc((${+(px * fit).toFixed(3)}px + ${+(cqw * fit).toFixed(3)}cqw) / var(--letters, 1))`,
+   } as CSSProperties;
+ }
+ 
+diff --git a/components/discover/DoorTiles.tsx b/components/discover/DoorTiles.tsx
+index 804d763a74ad14a06c1ea02b36c338a482c5e83c..dcc6edeab11c98b7eef009aa04ba834ee44d8ecc 100644
+--- a/components/discover/DoorTiles.tsx
++++ b/components/discover/DoorTiles.tsx
+@@ -94,8 +94,9 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
+                 </span>
+                 <span className="tile-foot absolute inset-x-0 bottom-0 flex items-end px-[clamp(11px,3.4vw,14px)] pb-3">
+                   {/* The name follows the tile's width, so a small phone shows the same tile, only smaller. A word
+-                      still longer than it is wide (Georgian's, Greek's) wraps inside it, never runs off. */}
+-                  <span data-tile-name="" className="relative min-w-0 break-words hyphens-auto font-heading text-[clamp(15px,4.15vw,17px)] font-bold leading-[1.15] text-paper">
++                      still longer than it is wide (Georgian's, Greek's) wraps inside it, never runs off. A phone's larger
++                      letters are taken out of it (`--letters`, lib/ui/lettersPrepaint.ts): they broke "Walkthroughs". */}
++                  <span data-tile-name="" className="relative min-w-0 break-words hyphens-auto font-heading text-[clamp(15px,4.15vw,17px)] font-bold leading-[1.15] text-paper" style={{ fontSize: "calc(clamp(15px, 4.15vw, 17px) / var(--letters, 1))" }}>
+                     {door.title}
+                     {door.badge}
+                   </span>
+diff --git a/components/saints/web/WebCard.tsx b/components/saints/web/WebCard.tsx
+index 72cefadeaae18a9986b2af13c39826fc04c977b2..569af3d54171e7ef591c6670fd622da4faf9b062 100644
+--- a/components/saints/web/WebCard.tsx
++++ b/components/saints/web/WebCard.tsx
+@@ -426,14 +426,15 @@ export function WebCard({
+         >
+           <WebAvatar node={node} size={46} className="saint-web-card-face" />
+           <span className="min-w-0 flex-1">
+-            <span lang="en" dir="ltr" className="block font-serif font-bold leading-[1.25] text-paper rtl:text-right" style={{ fontSize: cardNameSize(name) }}>
++            <span lang="en" dir="ltr" className="block font-serif font-bold leading-[1.25] text-paper rtl:text-right" style={{ fontSize: `calc(${cardNameSize(name)}px / var(--letters, 1))` }}>
+               {name}
+             </span>
++            {/* The short face is SHORT_CARD_H tall whatever the phone's letters are, so its words keep their size; the tall one's grow. */}
+             {/* At 75, a step under the name as the web's own lines under a name are: at 60 it read 3.45:1 on Candlelight over a bright icon's light. */}
+             {/* On a phone the folded card says the years alone: the years and the kinds ran past its
+                 edge at 360 ("c. 361–c. 408 · History · In…", 2.1, the fifty, 38), and the tall card
+                 and the web's own key name the kinds. A saint with no years keeps the kinds here. */}
+-            <span className="mt-[5px] block truncate font-sans text-[13px] font-medium leading-4 text-paper/75">
++            <span className="mt-[5px] block truncate font-sans text-[13px] font-medium leading-4 text-paper/75" style={{ fontSize: "calc(13px / var(--letters, 1))", lineHeight: "calc(16px / var(--letters, 1))" }}>
+               {years ? <span>{years}</span> : null}
+               {/* The dot takes the line's own ink: at 30 percent it read 1.76:1 on Light and no more than 2.2 anywhere. */}
+               {years && kinds.length ? <span aria-hidden className="mx-[7px] max-md:hidden">·</span> : null}
+diff --git a/lib/councils/__tests__/page.test.ts b/lib/councils/__tests__/page.test.ts
+index 533240a69b1210e8dcb50d946da89afc49410409..7cd9598bbc27b1a34680008153ac1be5b3f78259 100644
+--- a/lib/councils/__tests__/page.test.ts
++++ b/lib/councils/__tests__/page.test.ts
+@@ -281,12 +281,12 @@ describe("the word under each face", () => {
+   // size where the word fits its column, smaller where it would not.
+   const column = (screen: number) => (screen - 2 * 20) / 6;
+   const px = (label: string, screen: number) => {
+-    const cqw = Number(/, ([\d.]+)cqw\)$/.exec(faceLabelSize(label))?.[1]);
++    const cqw = Number(/, ([\d.]+)cqw \/ var\(--letters, 1\)\)$/.exec(faceLabelSize(label))?.[1]);
+     return Math.min(LABEL_PX, (cqw * column(screen)) / 100);
+   };
+ 
+   it("keeps the design's 10.5 px where the word fits, and shrinks a long one to its column", () => {
+-    expect(faceLabelSize("Athanasius")).toBe("min(10.5px, 16.13cqw)");
++    expect(faceLabelSize("Athanasius")).toBe("min(10.5px, 16.13cqw / var(--letters, 1))");
+     expect(px("Leo", 390)).toBe(LABEL_PX);
+     expect(px("Nicholas", 390)).toBe(LABEL_PX);
+     expect(px("Athanasius", 390)).toBeLessThan(LABEL_PX);
+diff --git a/lib/councils/faceLabel.ts b/lib/councils/faceLabel.ts
+index 3ae72a5be95746a511abd5aa21a5f04e748daf59..5da26be366bdf67bcb9cec557909bcc124e1b119 100644
+--- a/lib/councils/faceLabel.ts
++++ b/lib/councils/faceLabel.ts
+@@ -4,7 +4,9 @@
+  * at 390 px): the design's 10.5 px, or smaller where the word would not fit
+  * its column whole, as a part of the column's own width (each face's cell is
+  * a size container). A word is never cut. 0.62 of the size is a wide letter
+- * of DM Sans at its weight, so the estimate errs on the side of room.
++ * of DM Sans at its weight, so the estimate errs on the side of room. A phone
++ * with larger letters (`--letters`, lib/ui/lettersPrepaint.ts) multiplies the size
++ * once more, so the column's part is divided by it, and the words never meet.
+  *
+  * Its own small file, with no registry in it: the row is drawn on the device.
+  */
+@@ -13,5 +15,5 @@ export const LETTER_EM = 0.62;
+ 
+ export function faceLabelSize(label: string): string {
+   const cqw = 100 / (LETTER_EM * Math.max(1, label.length));
+-  return `min(${LABEL_PX}px, ${+cqw.toFixed(2)}cqw)`;
++  return `min(${LABEL_PX}px, ${+cqw.toFixed(2)}cqw / var(--letters, 1))`;
+ }
+diff --git a/lib/ui/__tests__/gateConfirmRun.test.ts b/lib/ui/__tests__/gateConfirmRun.test.ts
+index 13aaf3837cb6014bae7d39b4f7bf72b28354c702..33a1a2d178f5339a26cb4649e7df23495431a69c 100644
+--- a/lib/ui/__tests__/gateConfirmRun.test.ts
++++ b/lib/ui/__tests__/gateConfirmRun.test.ts
+@@ -208,7 +208,7 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
+ 
+   it("show the card's name whole in its short face, for every saint on every web", () => {
+     const card = fs.readFileSync(path.join(ROOT, "components/saints/web/WebCard.tsx"), "utf8");
+-    expect(card).toContain('style={{ fontSize: cardNameSize(name) }}');
++    expect(card).toContain('style={{ fontSize: `calc(${cardNameSize(name)}px / var(--letters, 1))` }}');
+     expect(card).not.toMatch(/truncate[^"]*text-\[16\.5px\]/);
+     for (const web of webs) {
+       for (const n of web.nodes) {
+diff --git a/lib/ui/__tests__/lettersPrepaint.test.ts b/lib/ui/__tests__/lettersPrepaint.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..a68e2efc8d3f8b2bdb947d0b61eb13bac582f494
+--- /dev/null
++++ b/lib/ui/__tests__/lettersPrepaint.test.ts
+@@ -0,0 +1,60 @@
++// A phone's larger letters, on <html> before the first paint (lib/ui/lettersPrepaint.ts). No browser here, so a page is
++// stood in: Android gives back a size already multiplied.
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++import { afterEach, describe, expect, it, vi } from "vitest";
++
++import { LETTERS_PREPAINT } from "../lettersPrepaint";
++import { followPhoneTextSize } from "../phoneTextSize";
++
++afterEach(() => vi.unstubAllGlobals());
++
++function lettersOn(factor: number): string | undefined {
++  const set: Record<string, string> = {};
++  const kept: unknown[] = [];
++  const html = {
++    style: { setProperty: (name: string, value: string) => void (set[name] = value) },
++    appendChild: (e: unknown) => kept.push(e),
++    removeChild: () => kept.pop(),
++  };
++  const document = { documentElement: html, createElement: () => ({ style: { fontSize: "" } }) };
++  const computed = (e: { style: { fontSize: string } }) => ({ fontSize: `${parseFloat(e.style.fontSize) * factor}px` });
++  new Function("document", "getComputedStyle", LETTERS_PREPAINT)(document, computed);
++  expect(kept).toEqual([]);
++  return set["--letters"];
++}
++
++describe("a phone's larger letters, before the first paint", () => {
++  it("are said on the page where they are larger, and nowhere else", () => {
++    expect(lettersOn(1)).toBeUndefined();
++    expect(lettersOn(0.85)).toBeUndefined();
++    expect(lettersOn(1.3)).toBe("1.3");
++  });
++
++  it("are read in the apps alone", () => {
++    const layout = readFileSync(join(process.cwd(), "app/layout.tsx"), "utf8");
++    expect(layout.replace(/\s+/g, " ")).toContain("{IS_STATIC_EXPORT ? ( <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: LETTERS_PREPAINT }} /> ) : null}");
++  });
++
++  it("follow an iPhone's own size, and its change while the app was away", () => {
++    const set = new Map<string, string>();
++    let body = 23;
++    let back = () => {};
++    const probe = { setAttribute() {}, style: {}, remove() {} };
++    vi.stubGlobal("document", {
++      documentElement: { style: { setProperty: (n: string, v: string) => set.set(n, v), removeProperty: (n: string) => set.delete(n) }, dataset: {} },
++      body: { appendChild() {} },
++      createElement: () => probe,
++      visibilityState: "visible",
++      addEventListener: (_: string, f: () => void) => void (back = f),
++      removeEventListener() {},
++    });
++    vi.stubGlobal("getComputedStyle", () => ({ fontSize: `${body}px` }));
++    followPhoneTextSize();
++    expect(set.get("--letters")).toBe("1.35");
++    expect(set.get("-webkit-text-size-adjust")).toBe("135%");
++    body = 17;
++    back();
++    expect(set.has("--letters")).toBe(false);
++  });
++});
+diff --git a/lib/ui/lettersPrepaint.ts b/lib/ui/lettersPrepaint.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..3dd76421c363867c6ede87d4ebf902fe046f29d6
+--- /dev/null
++++ b/lib/ui/lettersPrepaint.ts
+@@ -0,0 +1,15 @@
++/**
++ * How much larger an Android phone draws every letter, on <html> before
++ * anything paints: `--letters`, a plain number (1.15, 1.3), and there only
++ * when it is above 1.
++ *
++ * Android's WebView multiplies every size of letters by what the reader chose
++ * in the phone's settings, one worked out from a box too, and leaves the boxes
++ * as they are. So a size that must fit its box is divided by
++ * `var(--letters, 1)`: a cover's words, a face's, a Discover door's name, the
++ * saints' web's short card. In the apps alone; a browser zooms the whole page.
++ *
++ * On an iPhone the app enlarges the letters itself, a moment later, and says
++ * `--letters` then (./phoneTextSize.ts).
++ */
++export const LETTERS_PREPAINT = `(function(){try{var h=document.documentElement,e=document.createElement("b");e.style.fontSize="100px";h.appendChild(e);var n=parseFloat(getComputedStyle(e).fontSize)/100;h.removeChild(e);if(n>1)h.style.setProperty("--letters",String(n))}catch(e){}})();`;
+diff --git a/lib/ui/phoneTextSize.ts b/lib/ui/phoneTextSize.ts
+index a6c3c7f23b1ece0ef13fe78e25c9ad25ed1aba6f..541ef50c3f7736325c0b3c50a6066120e2b66bb8 100644
+--- a/lib/ui/phoneTextSize.ts
++++ b/lib/ui/phoneTextSize.ts
+@@ -35,6 +35,9 @@ export function followPhoneTextSize(): () => void {
+     const scale = textScaleFor(px);
+     document.documentElement.style.setProperty("-webkit-text-size-adjust", `${Math.round(scale * 100)}%`);
+     document.documentElement.dataset.textScale = String(Math.round(scale * 100));
++    // A size worked out from its box is divided by it (lib/ui/lettersPrepaint.ts, which reads an Android phone's own).
++    if (scale > 1) document.documentElement.style.setProperty("--letters", String(Math.round(scale * 100) / 100));
++    else document.documentElement.style.removeProperty("--letters");
+   };
+   apply();
+   // A size chosen in Settings while the app was away is read on its return.
