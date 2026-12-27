@@ -1,6 +1,6 @@
 # A chapter's own end, built for the website
 
-**DONE, and with round 2's checker** (2026-12-27). All it found is mended in the patch ("Mended after the checker"). It is one patch, on no branch's code and nowhere live. The chat that built it does not approve it.
+**DONE, and round 2's checker says yes: it may go** (2026-12-27, `../round-2.md`). All it found is mended ("Mended after the checker"). It is one patch, on no branch's code and nowhere live. The chat that built it does not approve it.
 
 His yes and the plan, with the reason for each choice: `docs/plans/chapter-end/README.md`. The round it goes up in: `../README.md`, round 2.
 
@@ -8,6 +8,7 @@ His yes and the plan, with the reason for each choice: `docs/plans/chapter-end/R
 |---|---|
 | `chapter-end.patch` | All of it: `git apply --3way docs/plans/v2.1/desktop/chapter-end/chapter-end.patch`. No new address, no route, no database |
 | `for-2.1.patch` | One mend alone, for 2.1's own build: a gesture in an open sheet is no pull. Updates lays it on ("A sheet over the page's end") |
+| `after.patch` | Its last two nits, small, on top of `chapter-end.patch`. Not in the round it said yes to ("After its yes") |
 | `img/` | Before and after on a phone and a computer, the harder ends, the moment, and the app's own screens |
 | `kept/` | The two pieces that leave, as they stood, for the Vault (its entry is made when it goes live) |
 | `tools/` | The measures below. Each reads the copy's folder from `B` |
@@ -93,6 +94,15 @@ The rule is written once, `lib/reader/pullFrom.ts`, with its test. `pullOnward.t
 - **When `main` is taken in after December 29:** `KeepScrolling.tsx` goes and `usePullOnward.ts` stays, with the rule in it; `KeepReading.tsx` stays as `for-2.1.patch` made it; `pullFrom.ts` and its test are the same in both. In `pullOnward.test.ts` the last test then names `usePullOnward.ts` and `KeepReading.tsx`.
 - **Until then a Father's work and a council on the website keep the fault,** since round 2 was to change nothing but a chapter's end.
 - In `sheets.mjs` the case "a verse's card, tall tablet" says BAD on the new end: the last verse has left the screen there, so no card is opened and the swipe is a plain pull.
+
+## After its yes
+
+Two nits, nothing to stop for, so the patch it passed is left as it was. They are in `after.patch`, laid on top of `chapter-end.patch`:
+
+- **The list of languages at the website's foot,** open at a chapter's end: the down arrow opened the next chapter behind it, since the focus is still on the list's button. A key on the button of an open list is now no pull (`lib/reader/pullFrom.ts`). Tried on a website build: open, the page stays; shut, the arrow turns it.
+- **A test that drives the pull itself,** `lib/reader/__tests__/usePullOnward.test.ts`: the wheel, the key, the finger, the 450 ms, the foot's 4 px, going back up, a sheet opening. It failed for each of the checker's five breaks, and a sixth.
+
+With it the suite is 18,877 passed, 10 skipped, and the 27 cases of `tools/panel.mjs` hold. No checker has seen it. It goes in after December 29, when `main` is taken in, or sooner if the Overseer makes the round again. `for-2.1.patch` does not have it: the apps' pages have no such list at their foot.
 
 ## Every state
 
