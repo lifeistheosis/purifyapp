@@ -1,4 +1,7 @@
-# Saved places reach the account: held for Ven's yes
+# Saved places reach the account
+
+**Where it stands.** Bookmarks alone: Edgar's yes, typed in the Overseer's chat on December 27, 2026, 17:50 UTC, to "Shall I put the mend for saved bookmarks onto the live database together with Tuesday's website?" ("Yes, I want everything fully live, version 2.1 on the website and the build fully made."). It is `supabase/migrations/20261227175606_saved_places.sql`, whose statements are those of `check/bookmarks-alone.sql` word for word, with its test, `lib/sync/__tests__/savedPlaces.test.ts`. Highlights and notes wait: first the server remembers removals, then a file and a yes of their own.
+
 
 1. **What was wrong.** With Plus, a phone sends its whole list of bookmarks. If the account already had one of them, the database refused the whole list, so new bookmarks stayed on the phone. Highlights and notes sent together, a hundred at a time, had the same fault; one made or changed on its own arrived.
 2. **What it changes.** The database passes over what the account has and takes the rest. Nothing there is changed or removed, and no app needs an update.
@@ -6,7 +9,7 @@
 4. **The risk.** A bookmark, a highlight or a note, with its words, removed on one phone, and still on another, is sent back by the other. The phone that removed it keeps it away for 30 days from the removal, then it can return there; a new phone shows it at once. So something removed more than 30 days before this goes live, and still on another phone, can come back on the first day. Where two readers share one phone that still runs 1.9, what the first left there goes into the second's account; today that happens only when they have no place in common. That is worse than today, when such a list was mostly refused.
 5. **How to take it back.** Two lines, at the top of `saved-places.sql`. No row is lost.
 
-**The files.** `saved-places.sql` goes into `supabase/migrations/` as `<time>_saved_places.sql` at his yes, and `savedPlaces.test.patch` with it. `proof.sh` tries it on a made-up house: 34 checks, all right.
+**The files.** `saved-places.sql` is the whole, for both tables, as it was checked; `savedPlaces.test.patch` is the test as it was before bookmarks went alone. `proof.sh` tries it on a made-up house: 34 checks, all right.
 
 **Not the way first thought of.** Looking each place up before it goes in took 3.8 seconds for 5,000 bookmarks, against 0.1 this way, and grows with the square: under the reader's rights the index cannot be used for it. Handing the row to `on conflict do nothing` also names no field of an index, so nothing can fall out of step, and two devices in the same second both get through. The price: on these two tables `insert(...).select()` gives an empty list. Nothing does that, and the test holds it.
 
