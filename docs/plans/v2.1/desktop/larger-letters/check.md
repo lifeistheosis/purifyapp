@@ -123,7 +123,7 @@ An Android export with everything on it. Outside the documents it is, file for f
 | Looked at | What I saw |
 |---|---|
 | The normal size on Android, 360 and 390, all 21 languages, against an export from before any of these patches | 238 pictures. 221 the same to the pixel; 11 differ by the faint pixels that two runs of one export differ by; 6 differ on purpose: Prayers' title in ar and ka at 390, and on a saint's web card one line, a pixel lower |
-| A council and Prayers at the normal size, before and after `rows-3.patch`, 84 pictures | 82 the same to the pixel. The two others are Russian's word, whole now at 360 and 390 |
+| A council and Prayers at the normal size, before and after `rows-3.patch`, 84 pictures | 82 the same to the pixel, one pair of them taken a second time, since the first had caught the top bar as it changed. The two others are Russian's word, whole now at 360 and 390 |
 | Android, letters at 1.15 and 1.3, 360, all 21 languages, the seven places | 294 looks: the two rows that `rows-3.patch` has mended since, and the tight ones |
 | Those two rows with it, all 21 languages, at 1.12, 1.35 and 1.5 on an iPhone's way at 375 and at 1.15 and 1.3 on Android's | 210 looks: no word over another. Russian's divides at a hyphen, "Председательство-вавший" |
 | The tab bar at the largest text, 1.5, all 21 languages, 375 and 430, the five tabs | 210 looks: no word cut, the nearest two 4.5 px apart |
