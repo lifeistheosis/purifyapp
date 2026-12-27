@@ -2,7 +2,7 @@
 
 **May this tree go up: yes.** The last tree, both rounds with the pages' dates: `d687d531284dc377adf53697dc820d462c53d988`. Round 2 alone: `997670d59d453b3cdf92df8f8505eb28142793a0`, yes as well.
 
-Written December 27, 2026, 16:40 UTC, by the fresh checker who read round 2's pieces (`round-2.md`), built none of it and mended nothing. Round 3's own pages have words of their own.
+Written December 27, 2026, 16:37 UTC, by the fresh checker who read round 2's pieces (`round-2.md`), built none of it and mended nothing. Round 3's own pages have words of their own.
 
 - **The trees walked.** `5a87742f`, then `a53b6d4a` with the last mends, `51a65416` with the phone's menu, then `518fd744128693430368bd85e10e550fec9db883`, which is round 2 with round 3 and the pages' dates over it, and at the end the last tree. A part that was walked on an earlier tree stands on the same files in the last one. Of round 2's own files round 3 changes only `app/globals.css` and `components/nav/AppNav.tsx`, and tests; so what is said of `518fd744` holds for `997670d5`.
 - **How.** Built for production and served here, with the made-up house behind it (its own database, twelve made-up readers), and today's site built from `main` (`711110531e`) beside it, on the same house. Each part was used, by finger on a phone's screen (390) and by mouse and keys on a computer's (1440).
