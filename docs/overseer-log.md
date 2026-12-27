@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 16:43 · Overseer · rounds 2 and 3 pushed to the website, `419bd40d1` (tree `d687d531`), at Ven's typed yes of 14:46 ("yes I want everything live on the website"); the way back is `711110531`
+- 16:37 · Checker, round 2 · YES to the last tree, `d687d531`: the greeting for eight readers, Theophany, 25 core pages, 27 pages signed in
+- 16:33 · Checker, round 3 · YES to Today with its greeting; the Bible's front page keeps its yes
+- 16:27 · Checker, the gift · YES to `saved-places.sql`: Ven may be asked, with its price
 - 16:06 · Ven · "one this last push is done we calm down and archive chats": after the push every chat is closed but what 2.1 needs for January 1
 - 16:06 · Checker, 2.1's gate · `b52827f4b` by hand is good. Live since November 28: on the page of a Christmas gift the giver's own line is struck through by the ticket's dashed line; one line, being mended for tonight if it is in time
 - 16:01 · Checker, round 1 · **Yes to 2.1's last mends on the website** (`last-mends/check.md`): six days stay six at every sign-in, and nobody's days go to another's account. The app's side is being looked at
