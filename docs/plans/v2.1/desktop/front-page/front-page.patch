@@ -43942,10 +43942,10 @@ index 7563c6bf8eb1688e6b34cfa86c6fadb10409cf21..a54c8006d0c5d470bdecc9739dcb19d2
    "study.florilegium.backToYours": "اپنے مجموعوں پر واپس",
 diff --git a/lib/marketing/__tests__/frontPath.test.ts b/lib/marketing/__tests__/frontPath.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..330ddfc4ffd66e844234fe97b508b3ea6d365102
+index 0000000000000000000000000000000000000000..09a7e6ddf955f7ad22bc149dd685c9806a5ef3bf
 --- /dev/null
 +++ b/lib/marketing/__tests__/frontPath.test.ts
-@@ -0,0 +1,242 @@
+@@ -0,0 +1,260 @@
 +import { existsSync, readFileSync, readdirSync } from "node:fs";
 +import { join } from "node:path";
 +
@@ -43959,7 +43959,7 @@ index 0000000000000000000000000000000000000000..330ddfc4ffd66e844234fe97b508b3ea
 +import liturgy from "@/data/theology/the-divine-liturgy.json";
 +import en from "@/lib/i18n/messages/en.json";
 +import { CHURCHES } from "@/lib/history/churches";
-+import { HERITAGE_STEMS } from "@/lib/marketing/heritagePictures";
++import { heritageNamedIn } from "@/lib/marketing/heritagePictures";
 +import { SAINTS } from "@/lib/saints/saints";
 +import { coverFile } from "@/lib/today/saintFaces";
 +import { PATH_ASK, PATH_CHANT, PATH_CHURCH, PATH_COME, PATH_DISCOVER, PATH_FOUR, PATH_OWN_FACE, PATH_ROW, PATH_WALL, PATH_WHO } from "../frontPath";
@@ -43973,8 +43973,14 @@ index 0000000000000000000000000000000000000000..330ddfc4ffd66e844234fe97b508b3ea
 +const plain = (s: string) => s.replace(/\s+/g, " ").trim();
 +const kept = (file: string) => existsSync(join(process.cwd(), "public", file));
 +const words = en as Record<string, string>;
-+/** Whether a file, by its name, is one that may not stand on the page that sells Purify. */
-+const barred = (file: string) => HERITAGE_STEMS.some((stem) => file.includes(stem) || stem.includes(file.replace(/\.(v\d+)$/, "")));
++/** What a cut of this page's own is cut from (scripts/art/front-path.mjs): by its file, since a saint has more than one picture. */
++const cutter = readFileSync(join(process.cwd(), "scripts/art/front-path.mjs"), "utf8");
++const cutFrom = (name: string) => new RegExp(`name: "${name}",[^\\n]*? src: "([^"]+)"`).exec(cutter)?.[1] ?? `no cut is named ${name}`;
++/** Whether a picture's file is one that may not stand on the page that sells Purify. */
++const barred = (file: string) => {
++  expect(existsSync(join(process.cwd(), file)) || kept(file), file).toBe(true);
++  return Object.keys(heritageNamedIn(file)).length > 0;
++};
 +
 +describe("Where did the Church of the Apostles go?", () => {
 +  const four = CHURCHES.filter((c) => PATH_FOUR[c.id]);
@@ -44016,15 +44022,15 @@ index 0000000000000000000000000000000000000000..330ddfc4ffd66e844234fe97b508b3ea
 +  it("has every icon in both kinds, and none that may not stand here", () => {
 +    for (const file of ["history/line/christ.v1", ...four.map((c) => `front/${PATH_FOUR[c.id]!.icon}.v1`)])
 +      for (const kind of ["avif", "webp"]) expect(kept(`${file}.${kind}`), `${file}.${kind}`).toBe(true);
-+    // By their own names, and by the pictures they are cut from (scripts/art/front-path.mjs).
-+    for (const c of four) for (const name of [PATH_FOUR[c.id]!.icon, PATH_FOUR[c.id]!.saint]) expect(barred(name), name).toBe(false);
++    for (const c of four) expect(barred(cutFrom(PATH_FOUR[c.id]!.icon)), c.id).toBe(false);
 +  });
 +});
 +
 +describe("Take Purify with you: the app's own page", () => {
 +  it("has its phone in both sizes and both kinds, showing a saint whose picture may stand here", () => {
 +    for (const file of ["phone-paul.v1", "phone-paul-2x.v1"]) for (const kind of ["avif", "webp"]) expect(kept(`front/${file}.${kind}`), `${file}.${kind}`).toBe(true);
-+    expect(barred("apostle-paul")).toBe(false);
++    expect(barred(coverFile("apostle-paul"))).toBe(false);
++    expect(barred(cutFrom("phone-paul"))).toBe(false);
 +  });
 +});
 +
@@ -44059,7 +44065,7 @@ index 0000000000000000000000000000000000000000..330ddfc4ffd66e844234fe97b508b3ea
 +  it("has each picture in one frame, in both its sizes and both kinds, and says what it shows", () => {
 +    for (const { picture } of PATH_CHURCH) {
 +      expect(pathPictures()[picture].length, picture).toBeGreaterThan(40);
-+      expect(barred(picture), picture).toBe(false);
++      expect(barred(cutFrom(picture)), picture).toBe(false);
 +      for (const file of [`${picture}.v1`, `${picture}-2x.v1`])
 +        for (const kind of ["avif", "webp"]) expect(kept(`front/${file}.${kind}`), `${file}.${kind}`).toBe(true);
 +    }
@@ -44138,6 +44144,7 @@ index 0000000000000000000000000000000000000000..330ddfc4ffd66e844234fe97b508b3ea
 +      expect(own.includes(when) || years.includes(when), `${slug}: ${when}, ${saint.born}, ${saint.reposed}`).toBe(true);
 +      if (slug === "polycarp-of-smyrna") expect(own).toMatch(/Apostle John|John the Theologian/);
 +      else if (slug === "clement-of-rome") expect(saint.shortBio).toContain("after the apostles, who had seen them");
++      else if (slug === "gregory-of-nyssa") expect(saint.shortBio).toContain("brother of St. Basil");
 +      else if (slug === "theotokos") expect(own).toMatch(/Virgin/);
 +      else expect(own, `${slug}: ${fact}`).toContain(fact);
 +    }
@@ -44152,7 +44159,18 @@ index 0000000000000000000000000000000000000000..330ddfc4ffd66e844234fe97b508b3ea
 +  });
 +
 +  it("shows no picture that may not stand on the page that sells Purify", () => {
-+    for (const slug of shown) expect(barred(slug), slug).toBe(false);
++    for (const slug of shown) {
++      const own = PATH_OWN_FACE[slug];
++      expect(barred(own ? cutFrom(/([\w-]+)\.v\d+/.exec(own)![1]) : coverFile(slug)), slug).toBe(false);
++    }
++    // Two more, found on 2026-12-27: Hilandar's on Mount Athos, and one whose home nobody names.
++    for (const slug of ["apostle-matthew", "cyril-of-alexandria"]) expect(shown).not.toContain(slug);
++  });
++
++  it("refuses a listed picture by its file, and lets another picture of the same saint stand", () => {
++    expect(barred(coverFile("ignatius-of-antioch"))).toBe(true);
++    expect(barred("covers/feelings/despondency.v1.jpg")).toBe(true);
++    expect(barred(coverFile("anthony-the-great"))).toBe(false);
 +  });
 +});
 +
@@ -44306,10 +44324,10 @@ index 0000000000000000000000000000000000000000..916f52c4cd62e834b572b8c891f8965d
 +});
 diff --git a/lib/marketing/frontPath.ts b/lib/marketing/frontPath.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..ca38d0799ba08a8429455c1d97d241b1daeb99ec
+index 0000000000000000000000000000000000000000..e3cc161bcaacc9c54bab646e4d361610f529cab9
 --- /dev/null
 +++ b/lib/marketing/frontPath.ts
-@@ -0,0 +1,154 @@
+@@ -0,0 +1,155 @@
 +import type { ChurchId } from "@/lib/history/churches";
 +
 +/**
@@ -44416,13 +44434,14 @@ index 0000000000000000000000000000000000000000..ca38d0799ba08a8429455c1d97d241b1
 + * St. Polycarp beside St. John, who taught him, and then the saints after them, to the nineteenth century. The last column
 + * stands only on a wide window. St. Peter, St. Mark and St. Andrew are not here: they stand further up, each with his
 + * Church (his word of 2026-12-27), and nobody stands twice. St. John Chrysostom is not here either: he speaks under Read.
-+ * Nor is St. Ignatius, whose fresco is on the heritage list (lib/marketing/heritagePictures.ts).
++ * Nor are St. Ignatius, whose fresco is on the heritage list (lib/marketing/heritagePictures.ts), and St. Matthew and
++ * St. Cyril of Alexandria: his icon is of Hilandar on Mount Athos, and of St. Cyril's nobody says where it is kept.
 + */
 +export const PATH_WALL: readonly (readonly string[])[] = [
-+  ["apostle-luke", "apostle-john", "apostle-matthew", "theotokos"],
-+  ["apostle-philip", "polycarp-of-smyrna", "clement-of-rome", "spyridon-of-trimythous"],
-+  ["gregory-palamas", "anthony-the-great", "mary-magdalene", "eustathius-of-antioch"],
-+  ["athanasius-the-great", "nicholas-the-wonderworker", "basil-the-great", "cyril-of-alexandria"],
++  ["apostle-luke", "apostle-john", "apostle-philip", "theotokos"],
++  ["mary-magdalene", "polycarp-of-smyrna", "clement-of-rome", "spyridon-of-trimythous"],
++  ["eustathius-of-antioch", "anthony-the-great", "gregory-of-nyssa", "gregory-palamas"],
++  ["athanasius-the-great", "nicholas-the-wonderworker", "basil-the-great", "meletius-of-antioch"],
 +  ["tarasius-of-constantinople", "seraphim-of-sarov", "gregory-theologian", "arsenius-the-great"],
 +];
 +/** The saints a phone's row holds, in its order: the Apostles and those they taught, then down the centuries. The first is
@@ -44433,12 +44452,12 @@ index 0000000000000000000000000000000000000000..ca38d0799ba08a8429455c1d97d241b1
 +  "apostle-luke",
 +  "clement-of-rome",
 +  "apostle-philip",
-+  "apostle-matthew",
 +  "mary-magdalene",
 +  "theotokos",
 +  "anthony-the-great",
 +  "athanasius-the-great",
 +  "nicholas-the-wonderworker",
++  "gregory-of-nyssa",
 +  "seraphim-of-sarov",
 +] as const;
 +/** What stands under a saint's name: when, and one fact a newcomer understands, out of that saint's own page. */
@@ -44448,17 +44467,17 @@ index 0000000000000000000000000000000000000000..ca38d0799ba08a8429455c1d97d241b1
 +  "clement-of-rome": "1st century · Had seen the Apostles",
 +  "eustathius-of-antioch": "4th century · Antioch",
 +  "apostle-luke": "1st century · Antioch",
-+  "apostle-matthew": "1st century · Galilee",
 +  "apostle-philip": "1st century · Hierapolis",
 +  "mary-magdalene": "1st century · Magdala",
 +  theotokos: "1st century · The Virgin Mary",
 +  "athanasius-the-great": "4th century · Alexandria",
 +  "nicholas-the-wonderworker": "4th century · Myra",
 +  "basil-the-great": "4th century · Caesarea",
++  "gregory-of-nyssa": "4th century · Brother of St. Basil",
++  "meletius-of-antioch": "4th century · Antioch",
 +  "gregory-theologian": "4th century · Constantinople",
 +  "anthony-the-great": "4th century · Egypt",
 +  "spyridon-of-trimythous": "4th century · Cyprus",
-+  "cyril-of-alexandria": "5th century · Alexandria",
 +  "arsenius-the-great": "5th century · Egypt",
 +  "tarasius-of-constantinople": "8th century · Constantinople",
 +  "gregory-palamas": "14th century · Thessaloniki",

@@ -16,7 +16,7 @@ The first screen stays. Under it, in this order: where the Church of the Apostle
 
 ## Laying it on
 
-- `git apply --3way docs/plans/v2.1/desktop/front-page/front-page.patch`, or as the last line of `of` in `round-1.json` or `round-2.json`. Clean on both as they stood at 05:44 UTC on December 27. Round 1 with it is the tree `44129d00c0d3`.
+- `git apply --3way docs/plans/v2.1/desktop/front-page/front-page.patch`, or as the last line of `of` in `round-1.json` or `round-2.json`. Clean on both as they stood at 06:30 UTC on December 27. Round 1 with it is the tree `484a7494350f`.
 - **With note 72 (`held.patch`, `held-pictures.patch`):** `lib/history/churches.ts` and `public/history/line/christ.v1.*` are note 72's, taken whole and unchanged. Both patches make these files, so whichever goes second leaves them out (`git apply --exclude`). If note 72 changes them again, its version is the right one; `lib/marketing/__tests__/frontPath.test.ts` says whether this page still stands on it.
 - The link under the Apostles takes its words from `study.history.succession.title`: "From Bartholomew back to Christ" today, and note 72's words when that goes up.
 - "Open Purify" is left as the first steps (round 2) have it.
@@ -33,8 +33,8 @@ In `lib/marketing/frontPath.ts`: `PATH_ASK` (the question, its answer, the sente
 
 | What | Result |
 |---|---|
-| Typecheck, unit tests, lint | Round 2 as it stood at 05:30 UTC, with this page (tree `69a5ea743043`): 0 type errors, 0 lint errors, 19,211 tests pass |
-| The website's build | Stands on round 1, and on that same round 2, where the page was looked over again at 390 and 1440 and "Next" pressed (`mock`, `next`) |
+| Typecheck, unit tests, lint | Round 2 as it stood at 06:30 UTC, with this page (tree `ece9bc9ae771`): 0 type errors, 0 lint errors, 19,283 tests pass |
+| The website's build | Stands on round 1, and on that same round 2 |
 | The apps' exports | Android and iOS both build, on round 1, before that last mend (the apps do not show this page). The shop stood on two made-up pieces. In them: 17 KB of styles that only the site's own front door loads, and Christ's icon, 224 KB in two files, which no screen of the apps shows yet |
 | Contrast, touch, mirror (`mock.mjs`) | 390, 800, 1032 and 1440, English and Arabic; six palettes at 390. All pass |
 | Room for the words (`fits.mjs`) | 21 languages, 320 to 1440 wide, low windows too: every word has its room |
@@ -46,6 +46,8 @@ In `lib/marketing/frontPath.ts`: `PATH_ASK` (the question, its answer, the sente
 
 **Why the first way down is slower on a slow computer.** It is worse there than today's page, and there was no one plain thing to mend, so it was left. Measured at four times slower (`trace.mjs`, `sel.mjs`): the browser is busy about 70% of the way, settling styles (1.2 s of 5.3), painting and layering. Unpacking pictures is not it (0.1 s, on another thread). Taking out one motion at a time (`fps.mjs`) moved it little, from 34 to 37 as it is, to 31 to 40: the icons settling, the wall's drift, the phone's rise, the mist, or a fade in place of the arrival. Only with no arrivals at all did it reach 48 to 49. So it is the parts arriving one after another, each a little. Fewer of them arriving is the only thing that would help, and that changes how it moves.
 
+**Two faces of the wall changed on December 27.** St. Matthew's icon is Hilandar's, on Mount Athos, and nobody names the home of St. Cyril of Alexandria's: neither may stand on a page that sells Purify (Edgar's word of 2026-11-11, `lib/marketing/heritagePictures.ts`; Saint Additions found both, and they join that list after December 29). In their places stand St. Gregory of Nyssa, beside his brother St. Basil, and St. Meletius of Antioch. St. Philip, St. Mary Magdalene, St. Eustathius and St. Gregory Palamas moved, so that the Apostles stay together and no two of one painter's bishops stand side by side. The six stills show none of these. The test now asks by a picture's file and not by the saint's name, so another picture of the same saint does not trip it.
+
 Mended on the way: long words at 320 wide, the app's words on low laptops, the closing links over the bright door on narrow computers, the door over the words on an upright large tablet, and English full stops in Arabic. In Arabic and Urdu the door's picture is turned, so its opening stands away from the words.
 
 `checks/` holds the scripts written or changed for this page. The others are in the note's folder. They run against a served build: `ROOT=<a built copy> node <script> <port>`.
@@ -55,7 +57,8 @@ Mended on the way: long words at 320 wide, the app's words on low laptops, the c
 - **No real iPhone, no Safari, no real phone of any kind.** Everything ran in Chromium.
 - **No native reader has read the names.** `names.md` has each one's source, and which want a reader most.
 - Smoothness on a computer and the motion there were run again on the final build. The phone's motion and smoothness, and the speed, were measured before the last small mends, none of which touches them.
-- Round 2 grew again after that tree: the patch goes on clean, and nothing else was run on it.
+- Round 2 still grows. What is said of it here holds for the tree named above.
+- After the two faces were changed (below), these were run again: contrast at 390 and 1440 in English and 390 in Arabic, the server's words in three languages, the page as claude.ai shows it, and the pictures. The other checks are from the build before; nothing in them touches a face.
 - The private page for Edgar was looked at as claude.ai shows it, whole, at a phone's and a computer's width: every part arrives, no picture is missing, "Next" turns, no errors. That is a copy of the viewer, not his own phone.
 - On a computer the wall's edge cuts some icons and their keyboard ring, and one face is half under the top bar when the keyboard reaches it, as in the version he took. On low, wide windows the wall can end with a strip of night beside it.
 - With a phone's letters doubled, the top bar's menu button runs past the edge. The live site does the same.
