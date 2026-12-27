@@ -18,7 +18,11 @@ Edgar's yes: "Yes to the line" (December 27, 07:15 UTC). The design is note 72's
 3. A gap's sentence stands in one place of the row, about eight short lines on a computer.
 4. The apps use one page for every man whose life is not written (`man?who=`), so that they do not carry about 1,400 pages.
 
-For the Overseer to answer: "Bishop of {church}" as drawn reads "Bishop of Russia", "Bishop of Greece" for the younger Churches. Is that right to the reader?
+The Overseer's answers (December 27, not built yet):
+
+- "Bishop of {church}" stays for the five named after a city (Jerusalem, Antioch, Alexandria, Rome, Constantinople). For the seven named after a land (Cyprus, Greece, Georgia, Bulgaria, Russia, Serbia, Romania) the line is "In the line of the Church of {church}". That line goes among those for the priest.
+- The four differences stay as they are, and are shown beside the drawing at the end.
+- A Church whose list is not in is no link (note 72's README, "For the build", 5).
 
 ## Lines that wait for the priest, and where each lives
 
