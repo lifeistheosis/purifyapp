@@ -64,9 +64,17 @@ The files taken out last stood at round 2: `GreetingHeader.tsx`, `TodayGreeting.
 1. **Whose name day.** The answer kept for the day is held by the account's id, and the script, the page and the name day card each say it to that reader alone: not to a guest after a sign-out, nor to the next reader. It was held by the name before, which two readers can share.
 2. **The hour or the day turning while the page wakes.** The script writes the moment it spoke for on the screen (`data-at`). If it is another when React wakes, the screen is drawn anew before the paint. Otherwise nothing is drawn twice.
 
-The new tests are red on the old code. `checks/turn.mjs` holds the page's code back, turns the clock (17:00 and midnight, at 390 and 1440) and compares the page with one opened after the turn: the same, and never blank between. Run on round 3 with this patch (tree `60467fa8`): types, lint, the whole unit suite (19,666 passed) and the website's build. Run on round 3 as it stands with the Theology and Job mends (tree `6f429bfd`): types, lint, 2,679 tests, the Android export, and the app's Today on 12 pages (first frame and awake the same, nothing moves). The website was not built on that tree. The patch is cut over round 3 and also goes on round 2 plainly.
+3. **A page kept for a reader without a signal**, opened on a day its table does not hold: the script says `none` as its moment, so the screen is drawn anew. It said the great feast's name and the greeting together before.
+
+The new tests are red on the old code. `checks/turn.mjs` holds the page's code back, turns the clock (17:00 and midnight, at 390 and 1440) and compares the page with one opened after the turn: the same, and never blank between. It also opens a page kept from January 4 on January 6 and 12. All of it was run on round 3 with this patch as it stands (tree `8d71efc5`): types, lint, the whole unit suite (19,669 passed), the website's build and the browser's proof. The Android export, and the app's Today on 12 pages, were run one mend earlier (tree `6f429bfd`); the third mend is in the website's script, which the apps do not carry. The patch is cut over round 3 and also goes on round 2 plainly.
 
 ## Known, and not mended here
+
+**To mend with the version after 2.1, before Pascha, May 2, 2027** (its checker's finding, only on a great feast that has an icon; not yet looked at by the builder):
+
+- The Dormition's icon loses Christ's face at the top edge from 768 wide, and on a turned phone; Pascha loses it on a turned phone. The checker's thought: `FEAST_PICTURES`, `dormition`, a focus near `50% 4%`. A guard to add: the chief figure's head stays inside the box at 768, 1024 and 1440 for each of the four.
+- Between 640 and 1023, and on a turned phone, the bar's white words have too little ground on a bright icon (the Dormition 1.2 to 1, Pentecost 1.7 to 1). The soft shade that stands from 1024 would do it.
+
 
 - **On the first opening of a reader's own name day** the page moves once, by a line (22 points): the website is asked for their patron then. The day's later openings stand still.
 - **A reader whose Church and calendar match no Church's** (Finland's order with the Old Calendar set by hand) sees the saint and the readings as the page wakes, in a held place.

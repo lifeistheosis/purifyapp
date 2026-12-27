@@ -962,7 +962,7 @@ index a46d0f1eaf198acc5fdd26c8104882a8a0b7c97f..e26999c76e074bc2a4c494e3f3bfdc51
                  <p className="mt-2.5 font-sans text-caption text-paper/55">{t("bible.readForDay")}</p>
 diff --git a/components/today/FirstScreen.tsx b/components/today/FirstScreen.tsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..5d3965006b1ea3a3080e5ed35f3f38945cc1b36d
+index 0000000000000000000000000000000000000000..4e1dca82016560c456e70ae469896f7161a62d49
 --- /dev/null
 +++ b/components/today/FirstScreen.tsx
 @@ -0,0 +1,308 @@
@@ -1048,7 +1048,7 @@ index 0000000000000000000000000000000000000000..5d3965006b1ea3a3080e5ed35f3f3894
 +  // The clock and the day are known together, on the device; until then every place is as the script left it.
 +  const known = hour !== null && day !== null ? { hour, day } : null;
 +  const at = known ? firstAt(known.day.today, known.hour) : null;
-+  // The hour or the day turned while the page woke. React knows nothing of what the script showed, so it would leave
++  // The hour or the day turned while the page woke, or the script did not know the day (a page kept offline). React knows nothing of what the script showed, so it would leave
 +  // standing what is no longer so ("Prayed today", yesterday's feast): the screen is drawn anew, before the paint.
 +  useIsoLayoutEffect(() => {
 +    const said = screen.current?.getAttribute(FIRST_AT);
@@ -3268,10 +3268,10 @@ index 1439265b005745b300607c9ccfd1cbcd2f623171..304d25ebb2ea119793797b4a25542e7c
 -});
 diff --git a/lib/today/__tests__/firstPaint.test.ts b/lib/today/__tests__/firstPaint.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..fcca53fe7f58c311d5a08a83d048ec8f2646a5f5
+index 0000000000000000000000000000000000000000..a22f4a750cc53450612fe541163aff6c8762aed7
 --- /dev/null
 +++ b/lib/today/__tests__/firstPaint.test.ts
-@@ -0,0 +1,278 @@
+@@ -0,0 +1,284 @@
 +// The script that fills Today's first screen before the first paint (../firstPaint.ts), run against the words the screen
 +// itself writes (components/today/FirstScreen.tsx). Where the two differ, a reader sees the page change as it wakes.
 +
@@ -3510,6 +3510,12 @@ index 0000000000000000000000000000000000000000..fcca53fe7f58c311d5a08a83d048ec8f
 +    const mine = { [MY_RULE_KEY]: JSON.stringify({ morning: [{ kind: "names" }], evening: [] }) };
 +    expect(prayed({ ...mine, [morning]: '["2027-01-27"]' })).toBe(false);
 +    expect(prayed({ ...mine, "purify.prayers.mine-morning.dates": '["2027-01-27"]' })).toBe(true);
++  });
++
++  it("speaks for no day its table does not hold, so the page draws itself anew", () => {
++    const table = tableFor(daysAround(new Date("2027-01-04T12:00:00Z")));
++    expect(painted(table, { at: "2027-01-05T09:00" }).at).toBe("2027-01-05 9");
++    for (const at of ["2027-01-06T09:00", "2027-01-01T09:00"]) expect(painted(table, { at }).at, at).toBe("none");
 +  });
 +
 +  it("says a name day on the day itself alone", () => {
@@ -3985,10 +3991,10 @@ index 96a8c674741143bd0bd0a7a619e440c25661ff11..bdcb1b58d587e60a9386d05f269c4644
      expect(out).toMatch(/<ul class="theology-tray overflow-hidden rounded-\[20px\]">/);
 diff --git a/lib/today/firstPaint.ts b/lib/today/firstPaint.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..4009c5beb004d63951ae42e0d2f9723fe4cf09be
+index 0000000000000000000000000000000000000000..ac13061beab2ed6532e0df8d763fee6fae6c8311
 --- /dev/null
 +++ b/lib/today/firstPaint.ts
-@@ -0,0 +1,189 @@
+@@ -0,0 +1,190 @@
 +// Today's first screen before the first paint: the right picture, greeting and prayer in the first frame.
 +//
 +// The website draws the page without knowing the reader's clock, so the screen used to stand blank, or say the wrong
@@ -4140,8 +4146,9 @@ index 0000000000000000000000000000000000000000..4009c5beb004d63951ae42e0d2f9723f
 +  `style=get(${JSON.stringify(CALENDAR_STYLE_KEY)})==='old'?'old':'new',order=T.c[get(${JSON.stringify(CHURCH_KEY)})]||'slavic',`,
 +  "K=order==='finland'&&style==='new'?'fin':style,",
 +  "says=function(d){return new Intl.DateTimeFormat(Intl.DateTimeFormat.supportedLocalesOf([T.l]).length?T.l:'en',d)};",
-+  // The moment it is all said for: the page looks at it when it wakes.
-+  `R.setAttribute(${JSON.stringify(FIRST_AT)},ymd+' '+h);`,
++  // The moment it is all said for: the page looks at it when it wakes. A page kept for a reader without a signal may be
++  // opened on a day the table does not hold: then it speaks for no day, and the page says it all itself.
++  `R.setAttribute(${JSON.stringify(FIRST_AT)},T.f[K][x]===undefined?'none':ymd+' '+h);`,
 +  "var me={};try{me=who()}catch(e){}",
 +  // The day, and for a reader on the Old Calendar its own date.
 +  "put('date',says({weekday:'long',month:'long',day:'numeric',timeZone:'UTC'}).format(noon));",

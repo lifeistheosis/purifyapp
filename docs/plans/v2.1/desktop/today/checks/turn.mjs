@@ -10,9 +10,9 @@ const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromi
 const bare = (f) => { const { week, top, ...rest } = f; return rest; };
 let bad = 0;
 const ok = (yes, what) => { if (!yes) bad++; console.log(yes ? "ok" : "NO", what); };
-async function open({ from, to, keep = {}, as, w = 390 }) {
+async function open({ served, from, to, keep = {}, as, w = 390 }) {
   const day = from.slice(0, 10);
-  fs.writeFileSync(`${S}/clock`, new Date(from + "-05:00").toISOString()); await new Promise((r) => setTimeout(r, 250));
+  fs.writeFileSync(`${S}/clock`, new Date((served ?? from) + "-05:00").toISOString()); await new Promise((r) => setTimeout(r, 250));
   const ctx = await browser.newContext({ viewport: { width: w, height: w < 768 ? 844 : 900 }, isMobile: w < 768, hasTouch: w < 768, timezoneId: "America/New_York", locale: "en-US" });
   if (as) await reader.signIn(ctx, port, day, "1");
   await ctx.addInitScript((k) => { for (const [a, b] of Object.entries(k)) localStorage.setItem(a, b); }, { "purify:onboarded": "99", "purify:whatsNewSeen": "99", "purify:secondchance.done": "1", "purify:tour": '{"2.0":"finished"}', ...keep });
@@ -51,6 +51,10 @@ for (const w of [390, 1440]) {
   ok(night.anew && same(night.after, plain0.after) && night.after.feast === "-" && night.after.long === undefined, `${w} midnight: "${night.before.feast}" > "${night.after.date} ${night.after.fast} ${night.after.greet} ${night.after.part} ${night.after.rows}"`);
   const still = await open({ from: "2027-01-06T10:00:00", w });
   ok(!still.anew && same(still.before, still.after), `${w} nothing turned: the same screen stands`);
+  for (const day of ["2027-01-06T10:00:00", "2027-01-12T18:00:00"]) {
+    const kept = await open({ served: "2027-01-04T10:00:00", from: day, w }), fresh = await open({ from: day, w });
+    ok(kept.anew && same(kept.after, fresh.after) && !kept.errors.length, `${w} kept from January 4, opened ${day}: "${kept.after.date} ${kept.after.feast} ${kept.after.greet} ${kept.after.fast}", as a fresh page ${kept.errors}`);
+  }
   for (const r of [five, plain5, night, plain0, still]) ok(!r.errors.length, `${w} no error ${r.errors}`);
 }
 const kept = (who) => ({ "purify:nameday.patron": JSON.stringify({ day: "2027-01-01", who, slug: process.env.PATRON, on: true }) });
