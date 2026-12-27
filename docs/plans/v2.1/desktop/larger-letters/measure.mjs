@@ -1,7 +1,8 @@
 // The two bars at a phone's larger letters: node measure.mjs <tree> <letters> <widths> <langs|all> [out.json]
 // The app's own export, opened as the Android shell opens it, by a reader with a streak and without Plus.
 // IPHONE=1: told that it is an iPhone, whose own scaling (lib/ui/phoneTextSize.ts) Chromium does as Safari does; with
-// BACK=1 also at one size, changed in Settings while the app waits, and changed back: every page is read three times.
+// BACK=1 also at one size, changed in Settings while the app waits, and changed back: every page is read four times.
+// IPAD=1 with it: a page that takes no notice of the scale, as an iPad's web view does.
 // Larger letters as Android's view makes them: every size of letters once more, also one a script or the page itself sets.
 import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
 const [tree, ks, widths, ls, to] = process.argv.slice(2); const OUT = process.env.APP_OUT ?? path.join(tree, "out");
@@ -28,6 +29,7 @@ export async function app(b, { k = 1, lang = "en", width = 360, scale = 1, strea
   const store = { "purify:onboarded": "99", "purify:whatsNewSeen": "99", "purify:tour": JSON.stringify({ "2.0": "finished", "2.1": "finished" }), "CapacitorStorage.purify_locale": lang, purify_locale: lang, "purify:locale": lang, "purify:bookmarks": JSON.stringify([{ id: "d1", addedAt: Date.now() - 1e8, label: "John 1:5", kind: "bible-verse", book: "john", bookName: "John", chapter: 1, verse: 5 }, { id: "d3", addedAt: Date.now() - 2e8, label: "St. Mary of Egypt", kind: "saint", saintSlug: "mary-of-egypt", saintName: "St. Mary of Egypt" }, { id: "d4", addedAt: Date.now() - 3e8, label: "On the Priesthood, Book III", kind: "writing-section", saintSlug: "john-chrysostom", saintName: "St. John Chrysostom", workSlug: "on-the-priesthood", workTitle: "On the Priesthood", sectionN: 3 }]), ...(streak ? { "purify.prayers.morning.dates": JSON.stringify(Array.from({ length: streak }, (_, i) => day(streak - 1 - i))) } : {}) };
   await ctx.addInitScript(({ store, lang }) => { try { for (const [n, v] of Object.entries(store)) if (localStorage.getItem(n) === null) localStorage.setItem(n, v); } catch {} document.cookie = `purify_locale=${lang}; path=/`; window.androidBridge = { postMessage() {} }; window.Capacitor = { ...(window.Capacitor ?? {}), getPlatform: () => "android", isNativePlatform: () => true }; }, { store, lang });
   if (IPHONE) await ctx.addInitScript((px) => { delete window.androidBridge; window.webkit = { messageHandlers: { bridge: { postMessage() {} } } }; window.Capacitor = { ...window.Capacitor, getPlatform: () => "ios" }; window.__px = px; const css = Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype, "cssText"); Object.defineProperty(CSSStyleDeclaration.prototype, "cssText", { ...css, set(v) { css.set.call(this, v.replace("font: -apple-system-body", `font: ${window.__px}px sans-serif`)); } }); }, process.env.BACK ? 17 : 17 * k);
+  if (process.env.IPAD) await ctx.addInitScript(() => { const set = CSSStyleDeclaration.prototype.setProperty; CSSStyleDeclaration.prototype.setProperty = function (n, ...v) { if (n !== "-webkit-text-size-adjust") set.call(this, n, ...v); }; });
   return { ctx, page: await ctx.newPage() };
 }
 export { go };
@@ -40,7 +42,7 @@ export const look = () => {
   const nav = document.querySelector("[data-tab-bar] > div")?.getBoundingClientRect(); const bad = []; let near = 99;
   l.forEach((x, i) => { if (x.w.width > x.box.width + 0.05) bad.push(`${x.word} cut by ${r2(x.w.width - x.box.width)}`); if (i) { const gap = Math.min(x.w.right, x.box.right) && Math.max(x.w.left, x.box.left) - Math.min(l[i - 1].w.right, l[i - 1].box.right); near = Math.min(near, gap); } });
   const broken = []; for (const e of document.querySelectorAll(".you-tile span.font-heading")) { if (!e.getBoundingClientRect().width) continue; const n = document.createTreeWalker(e, NodeFilter.SHOW_TEXT).nextNode(); for (const m of n?.nodeValue.matchAll(/\S+/g) ?? []) { g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); if (new Set([...g.getClientRects()].map((q) => Math.round(q.top))).size > 1) broken.push(m[0]); } }
-  return { broken, tiles: document.querySelectorAll(".you-tile").length, scale: document.documentElement.dataset.textScale ?? "", title, tabs: { n: l.length, size: r2(l[0]?.size ?? 0), near: r2(near), bad }, lang: document.documentElement.lang };
+  return { letters: document.documentElement.style.getPropertyValue("--letters"), broken, tiles: document.querySelectorAll(".you-tile").length, scale: document.documentElement.dataset.textScale ?? "", title, tabs: { n: l.length, size: r2(l[0]?.size ?? 0), near: r2(near), bad }, lang: document.documentElement.lang };
 };
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox"] }); const jobs = langs.flatMap((lang) => ks.split(",").map((k) => ({ lang, k: +k }))); const rows = [];

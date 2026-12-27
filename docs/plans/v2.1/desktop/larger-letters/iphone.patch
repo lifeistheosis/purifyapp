@@ -122,17 +122,31 @@ index 2489dec1b..53073b4f0 100644
  function Tile({
    href,
 diff --git a/lib/ui/__tests__/lettersPrepaint.test.ts b/lib/ui/__tests__/lettersPrepaint.test.ts
-index a68e2efc8..4049c1433 100644
+index a68e2efc8..07488f4fe 100644
 --- a/lib/ui/__tests__/lettersPrepaint.test.ts
 +++ b/lib/ui/__tests__/lettersPrepaint.test.ts
-@@ -41,6 +41,7 @@ describe("a phone's larger letters, before the first paint", () => {
+@@ -40,16 +40,18 @@ describe("a phone's larger letters, before the first paint", () => {
+     const set = new Map<string, string>();
      let body = 23;
      let back = () => {};
-     const probe = { setAttribute() {}, style: {}, remove() {} };
+-    const probe = { setAttribute() {}, style: {}, remove() {} };
++    const probe = { setAttribute() {}, style: { cssText: "", fontSize: "" }, remove() {} };
 +    vi.stubGlobal("window", new EventTarget());
      vi.stubGlobal("document", {
-       documentElement: { style: { setProperty: (n: string, v: string) => set.set(n, v), removeProperty: (n: string) => set.delete(n) }, dataset: {} },
+-      documentElement: { style: { setProperty: (n: string, v: string) => set.set(n, v), removeProperty: (n: string) => set.delete(n) }, dataset: {} },
++      documentElement: { style: { setProperty: (n: string, v: string) => set.set(n, v), getPropertyValue: (n: string) => set.get(n) ?? "", removeProperty: (n: string) => set.delete(n) }, dataset: {} },
        body: { appendChild() {} },
+       createElement: () => probe,
+       visibilityState: "visible",
+       addEventListener: (_: string, f: () => void) => void (back = f),
+       removeEventListener() {},
+     });
+-    vi.stubGlobal("getComputedStyle", () => ({ fontSize: `${body}px` }));
++    // The word at 100px is drawn by the page's own scale.
++    vi.stubGlobal("getComputedStyle", () => ({ fontSize: `${probe.style.fontSize ? parseFloat(set.get("-webkit-text-size-adjust") ?? "100") : body}px` }));
+     followPhoneTextSize();
+     expect(set.get("--letters")).toBe("1.35");
+     expect(set.get("-webkit-text-size-adjust")).toBe("135%");
 diff --git a/lib/ui/__tests__/phoneLetters.test.ts b/lib/ui/__tests__/phoneLetters.test.ts
 index 1288d9d98..24db79869 100644
 --- a/lib/ui/__tests__/phoneLetters.test.ts
@@ -225,10 +239,10 @@ index 1288d9d98..24db79869 100644
 +  });
 +});
 diff --git a/lib/ui/__tests__/phoneTextSize.test.ts b/lib/ui/__tests__/phoneTextSize.test.ts
-index d7c49de8e..38a0491c8 100644
+index d7c49de8e..2aaf41b66 100644
 --- a/lib/ui/__tests__/phoneTextSize.test.ts
 +++ b/lib/ui/__tests__/phoneTextSize.test.ts
-@@ -4,11 +4,78 @@
+@@ -4,11 +4,91 @@
  
  import { readFileSync } from "node:fs";
  import { join } from "node:path";
@@ -241,19 +255,19 @@ index d7c49de8e..38a0491c8 100644
 +
 +afterEach(() => vi.unstubAllGlobals());
 +
-+/** An iPhone's page: whatever stands on it is drawn by the root's scale, unless it says its own. */
-+function iphone(px: number) {
++/** An iPhone's page: whatever stands on it is drawn by the root's scale, unless it says its own. An iPad's heeds neither. */
++function iphone(px: number, heeds = true) {
 +  const phone = { px };
 +  const css = new Map<string, string>();
-+  const root = { dataset: {} as Record<string, string>, style: { setProperty: (k: string, v: string) => void css.set(k, v), removeProperty: (k: string) => css.delete(k) } };
++  const root = { dataset: {} as Record<string, string>, style: { setProperty: (k: string, v: string) => void css.set(k, v), getPropertyValue: (k: string) => css.get(k) ?? "", removeProperty: (k: string) => css.delete(k) } };
 +  const page = new EventTarget();
 +  vi.stubGlobal("window", new EventTarget());
 +  vi.stubGlobal("document", Object.assign(page, { visibilityState: "visible", documentElement: root, body: { appendChild() {} }, createElement: () => ({ style: { cssText: "" }, setAttribute() {}, remove() {} }) }));
 +  vi.stubGlobal("getComputedStyle", (el: { style: { cssText?: string; fontSize?: string } }) => {
 +    const own = /text-size-adjust: *([\d.]+)%/.exec(el.style.cssText ?? "")?.[1] ?? parseFloat(css.get("-webkit-text-size-adjust") ?? "100");
-+    return { fontSize: `${((parseFloat(el.style.fontSize ?? "") || phone.px) * Number(own)) / 100}px` };
++    return { fontSize: `${((parseFloat(el.style.fontSize ?? "") || phone.px) * (heeds ? Number(own) : 100)) / 100}px` };
 +  });
-+  return { root, letters: () => Number(css.get("--letters") ?? 1), scale: () => css.get("-webkit-text-size-adjust"), back: (to = phone.px) => { phone.px = to; page.dispatchEvent(new Event("visibilitychange")); } };
++  return { root, says: () => css.has("--letters"), letters: () => Number(css.get("--letters") ?? 1), scale: () => css.get("-webkit-text-size-adjust"), back: (to = phone.px) => { phone.px = to; page.dispatchEvent(new Event("visibilitychange")); } };
 +}
  
  describe("the phone's own text size on iOS", () => {
@@ -288,6 +302,19 @@ index d7c49de8e..38a0491c8 100644
 +    stop();
 +  });
 +
++  it("says nothing on an iPad, whose page leaves the letters as they are: every size stays as at 1", () => {
++    const pad = iphone(23, false);
++    let said = 0;
++    const deaf = onPhoneLetters(() => said++);
++    const stop = followPhoneTextSize();
++    for (const px of [23, 25.5, 17, 19]) {
++      pad.back(px);
++      expect([pad.says(), said, phoneLetters({ style: { fontSize: "" } } as unknown as HTMLElement)]).toEqual([false, 0, 1]);
++    }
++    stop();
++    deaf();
++  });
++
 +  it("follows a size changed in Settings, up, down and back to the app's own, and says so once each time", () => {
 +    const app = iphone(17);
 +    let said = 0;
@@ -309,7 +336,7 @@ index d7c49de8e..38a0491c8 100644
    it("scales by the size chosen over iOS's default, from the app's own size to half again", () => {
      expect(IOS_BODY_PX).toBe(17);
      expect(textScaleFor(17)).toBe(1);
-@@ -28,7 +95,7 @@ describe("the phone's own text size on iOS", () => {
+@@ -28,7 +108,7 @@ describe("the phone's own text size on iOS", () => {
      const bridge = readFileSync(join(process.cwd(), "components/native/NativeBridge.tsx"), "utf8");
      expect(bridge).toMatch(/if \(nativePlatform\(\) !== "ios"\) return;\s*return followPhoneTextSize\(\);/);
      const lib = readFileSync(join(process.cwd(), "lib/ui/phoneTextSize.ts"), "utf8");
@@ -349,11 +376,11 @@ index 61ba3fdd0..96a021c01 100644
 +  return () => window.removeEventListener(CHANGED, again);
 +}
 diff --git a/lib/ui/phoneTextSize.ts b/lib/ui/phoneTextSize.ts
-index 541ef50c3..44c194328 100644
+index 541ef50c3..c170ed80c 100644
 --- a/lib/ui/phoneTextSize.ts
 +++ b/lib/ui/phoneTextSize.ts
 @@ -1,3 +1,5 @@
-+import { sayPhoneLetters } from "./phoneLetters";
++import { phoneLetters, sayPhoneLetters } from "./phoneLetters";
 +
  /**
   * The phone's own text size, in the iPhone and iPad apps (2.1, the fifty, 9,
@@ -368,7 +395,7 @@ index 541ef50c3..44c194328 100644
   */
  export const IOS_BODY_PX = 17;
  export const MOST_TEXT_SCALE = 1.5;
-@@ -27,17 +32,20 @@ export function followPhoneTextSize(): () => void {
+@@ -27,17 +32,24 @@ export function followPhoneTextSize(): () => void {
    const apply = () => {
      const probe = document.createElement("span");
      probe.setAttribute("aria-hidden", "true");
@@ -378,15 +405,25 @@ index 541ef50c3..44c194328 100644
      probe.textContent = "A";
      document.body.appendChild(probe);
      const px = parseFloat(getComputedStyle(probe).fontSize);
++    const root = document.documentElement;
++    const scale = Math.round(textScaleFor(px) * 100);
++    root.style.setProperty("-webkit-text-size-adjust", `${scale}%`);
++    root.dataset.textScale = String(scale);
++    // What the page really draws, never what was asked for: an iPad's web view leaves the letters as they are. A size
++    // worked out from its box is divided by it (lib/ui/lettersPrepaint.ts, which reads an Android phone's own).
++    probe.style.cssText = "position: absolute; visibility: hidden; pointer-events: none;";
++    const letters = Math.round(phoneLetters(probe) * 100) / 100;
      probe.remove();
-     const scale = textScaleFor(px);
-+    const before = document.documentElement.dataset.textScale ?? "100";
-     document.documentElement.style.setProperty("-webkit-text-size-adjust", `${Math.round(scale * 100)}%`);
-     document.documentElement.dataset.textScale = String(Math.round(scale * 100));
-     // A size worked out from its box is divided by it (lib/ui/lettersPrepaint.ts, which reads an Android phone's own).
-     if (scale > 1) document.documentElement.style.setProperty("--letters", String(Math.round(scale * 100) / 100));
-     else document.documentElement.style.removeProperty("--letters");
-+    if (document.documentElement.dataset.textScale !== before) sayPhoneLetters();
+-    const scale = textScaleFor(px);
+-    document.documentElement.style.setProperty("-webkit-text-size-adjust", `${Math.round(scale * 100)}%`);
+-    document.documentElement.dataset.textScale = String(Math.round(scale * 100));
+-    // A size worked out from its box is divided by it (lib/ui/lettersPrepaint.ts, which reads an Android phone's own).
+-    if (scale > 1) document.documentElement.style.setProperty("--letters", String(Math.round(scale * 100) / 100));
+-    else document.documentElement.style.removeProperty("--letters");
++    const before = root.style.getPropertyValue("--letters");
++    if (letters > 1) root.style.setProperty("--letters", String(letters));
++    else root.style.removeProperty("--letters");
++    if (root.style.getPropertyValue("--letters") !== before) sayPhoneLetters();
    };
    apply();
    // A size chosen in Settings while the app was away is read on its return.
