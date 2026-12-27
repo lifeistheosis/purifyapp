@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 05:57 · Checker · Round 2 did not build for some minutes: Traffic's patch was saved with one test whose types fail (the chart's three marks, two given). Its builder has the line. New in `desktop/README.md`: a patch that a round lists is replaced only once the types pass; unfinished work gets a name of its own.
 - 05:54 · Overseer · 2.1's final build begins a day earlier, on December 28: Apple took one to two days for 2.0, and December 29 left no day for a refusal. Written into `docs/plans/v2.1/december-29.md`. Three lines of the Herald still say no: the two chants, Ven's yes on the note, and one small line of ours.
 - 05:52 · Updates · The first week's two cards on the website's Today are built (f15cc195b) and looked at by the Overseer: the apps' own card, right. One try more at the page being pushed down once as it loads, then Ven sees one picture.
 - 05:50 · Updates · A reader without a name goes by their handle: the same for 2.1's apps is ready as a patch (8fa804c3), read by the Overseer. Round 1's checker takes it after the two fixes; it goes onto the branch before December 29. Two small lines more come for round 2.
