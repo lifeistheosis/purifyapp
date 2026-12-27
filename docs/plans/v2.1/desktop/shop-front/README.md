@@ -105,7 +105,7 @@ Two mends for round 2, from the checker's List 1 (2026-12-27). Four files; no pr
 - The larger shops: `checkMock` 32 of 32; every control tapped with 17 pieces and with the shop as it is; with 40, nothing moves as it opens (13 of 13) and no word is cut in 21 languages (63 of 63).
 - `--ruler` on the shop as it is: 18 of 18. **On the larger shops it says FAIL, and I hold that to be the ruler's own:** it measures straight up from a plate, so where a short line stands at the left, a plate at the right is measured from the longer line above it (the feast's tray and a wide first card). By eye the spaces are the page's own.
 - The apps' own files (an Android export, built): a piece's picture travels in from its card and back into it, 13 of 13, and the page stands where it stood.
-- It goes on clean after round 1's five, and after all of round 2 as `../round-2.json` stood (`scripts/overseer/round.mjs`).
+- It goes on clean after round 1's five, on `main` as it is live (`46d83cb2c`), and after all of round 2 as `../round-2.json` stood at the push (`scripts/overseer/round.mjs`).
 
 **Not checked:** a real phone, Safari and Firefox; the iOS export; the fifteen looks of Plus on a piece's page; round 2's whole tree built with it; a shop past sixty pieces, where one read of the catalogue ends.
 
