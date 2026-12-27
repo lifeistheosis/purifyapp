@@ -5,7 +5,7 @@
 //
 //   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy npm run build
 //   npx next start -p 3123 &       (the same two values before it)
-//   node docs/plans/v2.1/desktop/gift/website.mjs turns|box|check [names, by commas]        OUT=<folder> keeps pictures
+//   node docs/plans/v2.1/desktop/gift/website.mjs turns|box|check [names, by commas]        OUT=<folder> keeps pictures, SCALE=2 sharp ones
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -42,7 +42,7 @@ const until = async (f, ms) => { const end = Date.now() + ms; while (Date.now() 
 const GIFT = { id: "00000000-0000-4000-8000-000000000001", tier: "plus", days: 90, message: "Thank you for your help. God bless you.", from_name: null };
 
 /** `due`: which windows are due beside the gift. `claim` is read at each tap. */
-async function open({ width = 390, height = 844, phone = width < 1000, due = [], day = "2027-01-01T15:00:00Z", lang = "en", signedIn = true, gift = GIFT, claim = { status: 200, after: 60 }, scale = 1 } = {}) {
+async function open({ width = 390, height = 844, phone = width < 1000, due = [], day = "2027-01-01T15:00:00Z", lang = "en", signedIn = true, gift = GIFT, claim = { status: 200, after: 60 }, scale = Number(process.env.SCALE ?? 1) } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, isMobile: phone, hasTouch: phone, colorScheme: "dark", locale: "en-US", timezoneId: "America/New_York" });
   await ctx.route((u) => !["localhost", "127.0.0.1"].includes(u.hostname), (r) => r.abort());
   const seen = { asked: 0, claims: 0 };

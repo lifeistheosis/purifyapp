@@ -3199,7 +3199,7 @@ index 000000000..8147d2bd9
 +  });
 +});
 diff --git a/lib/gifts/__tests__/giftOpens.test.ts b/lib/gifts/__tests__/giftOpens.test.ts
-index 05192b37d..dfee13b36 100644
+index 05192b37d..9dbe9e9e8 100644
 --- a/lib/gifts/__tests__/giftOpens.test.ts
 +++ b/lib/gifts/__tests__/giftOpens.test.ts
 @@ -1,7 +1,7 @@
@@ -3343,8 +3343,8 @@ index 05192b37d..dfee13b36 100644
 +  it("is told the reader's own last day again if the gift was opened before", () => {
 +    const route = read("app/api/gifts/claim/route.ts");
 +    const again = route.slice(route.indexOf("alreadyClaimed: true"), route.indexOf("const gift = claimed"));
-+    expect(again).toContain("plusUntil: existing?.plus_until ?? null");
-+    expect(again).toContain("proUntil: existing?.pro_until ?? null");
++    expect(again).toContain("plusUntil: now?.plus_until ?? null");
++    expect(again).toContain("proUntil: now?.pro_until ?? null");
 +  });
 +
 +  it("says every word in the reader's language, and that nothing is charged", () => {
