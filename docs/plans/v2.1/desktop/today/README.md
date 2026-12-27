@@ -68,13 +68,20 @@ The files taken out last stood at round 2: `GreetingHeader.tsx`, `TodayGreeting.
 
 The new tests are red on the old code. `checks/turn.mjs` holds the page's code back, turns the clock (17:00 and midnight, at 390 and 1440) and compares the page with one opened after the turn: the same, and never blank between. It also opens a page kept from January 4 on January 6 and 12. All of it was run on round 3 with this patch as it stands (tree `8d71efc5`): types, lint, the whole unit suite (19,669 passed), the website's build and the browser's proof. The Android export, and the app's Today on 12 pages, were run one mend earlier (tree `6f429bfd`); the third mend is in the website's script, which the apps do not carry. The patch is cut over round 3 and also goes on round 2 plainly.
 
+## `greeting.patch`, laid after `today.patch`
+
+The greeting alone, named by two checkers and asked for by the Overseer. In no round file of its own.
+
+- **The lines.** Only a feast's name has its lines evened. In a greeting it left "Good" alone before a short name.
+- **The name.** A first word that ends in a full stop takes the next one with it ("Fr. John", "о. Иоанн"), and the last loses its full stop, so the greeting never ends in two. One rule, `lib/today/firstName.ts`, for the page and the script; its test is red on the old rule. The name goes to the next line whole, and is parted only where it has no room there.
+- **Run** on tree `518fd744` with it (tree `29a39d9c`): types, lint, the tests near it, the website's build, `checks/turn.mjs`, and `checks/greet.mjs` (six names, English and Arabic, at 320, 390, 1280 and 1440, before the page wakes and after). Not the whole unit suite, nor the apps' export.
+
 ## Known, and not mended here
 
 **To mend with the version after 2.1, before Pascha, May 2, 2027** (its checker's finding, only on a great feast that has an icon; not yet looked at by the builder):
 
 - The Dormition's icon loses Christ's face at the top edge from 768 wide, and on a turned phone; Pascha loses it on a turned phone. The checker's thought: `FEAST_PICTURES`, `dormition`, a focus near `50% 4%`. A guard to add: the chief figure's head stays inside the box at 768, 1024 and 1440 for each of the four.
 - Between 640 and 1023, and on a turned phone, the bar's white words have too little ground on a bright icon (the Dormition 1.2 to 1, Pentecost 1.7 to 1). The soft shade that stands from 1024 would do it.
-- **A priest is greeted "Good morning, Fr.."** (round 2's checker; the live website does it too): the greeting takes the name's first word (`lib/today/useFirstName.ts` and the script in `lib/today/firstPaint.ts`). A word that ends in a full stop, or a clergy title, wants the next word with it.
 - A unit test for React's half of the turning hour (`onTurned` in `components/today/FirstScreen.tsx`): only `checks/turn.mjs` holds it now.
 
 

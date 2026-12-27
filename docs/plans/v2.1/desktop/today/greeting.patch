@@ -1,0 +1,145 @@
+diff --git a/components/today/FirstScreen.tsx b/components/today/FirstScreen.tsx
+index 4e1dca82016560c456e70ae469896f7161a62d49..5a65883dc5b53196c4ed6622609939c1eb551e34 100644
+--- a/components/today/FirstScreen.tsx
++++ b/components/today/FirstScreen.tsx
+@@ -143,7 +143,10 @@ function Screen({ app, days, onTurned }: { app: boolean; days?: readonly string[
+                 </span>
+               </Link>
+               <span data-f="greet" suppressHydrationWarning>
+-                {known && !feast ? `${greeting}${name ? `, ${name}` : ""}.` : ""}
++                {known && !feast ? `${greeting}${name ? ", " : "."}` : ""}
++              </span>
++              <span data-f="who" className="tf-who" suppressHydrationWarning>
++                {known && !feast && name ? `${name}.` : ""}
+               </span>
+             </Title>
+             <div className="tf-act">
+diff --git a/components/today/first-screen.css b/components/today/first-screen.css
+index 120c5cdd18ae83f14818a0dd683667be010c1979..29c2bb99d8fceb94f5e0287fc5b2f2e916c44a1c 100644
+--- a/components/today/first-screen.css
++++ b/components/today/first-screen.css
+@@ -107,11 +107,17 @@
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--color-paper);
+- text-wrap: balance;
+  overflow-wrap: break-word;
+ }
++/* "Fr. John" goes to the next line whole, and is parted only where it has no room there either. */
++.tf-who {
++ display: inline-block;
++ max-width: 100%;
++}
++/* Only a feast's long name has its lines evened: in a greeting it left "Good" alone before a short name. */
+ .tf .tf-title[data-long] {
+  font-size: 26px;
++ text-wrap: balance;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+ }
+diff --git a/lib/today/__tests__/firstPaint.test.ts b/lib/today/__tests__/firstPaint.test.ts
+index a22f4a750cc53450612fe541163aff6c8762aed7..24a68f87f64021f153c679605d5dbd64d9a17150 100644
+--- a/lib/today/__tests__/firstPaint.test.ts
++++ b/lib/today/__tests__/firstPaint.test.ts
+@@ -16,12 +16,13 @@ import { MY_RULE_KEY, parseMyRule, todayRuleCard } from "@/lib/prayers/myRule";
+ import { greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
+ import { TODAY_PATRON_KEY } from "@/lib/profile/patronEvent";
+ import { hourPrayer, paschaCount } from "@/lib/today/greeting";
++import { firstNameOf } from "../firstName";
+ import { FIRST_AT, FIRST_ID, firstAt, firstPaint, firstTable, type FirstTable } from "../firstPaint";
+ import { HOUR_PICTURES, daysAround, daysFrom, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, ymdOf } from "../firstScreen";
+ 
+ /* ── A page small enough to hold in the hand ── */
+ 
+-const PLACES = ["date", "old", "julian", "fast", "fast-is", "pascha", "pascha-is", "nameday", "feast", "feast-door", "title", "greet", "begin", "prayer", "minutes", "prayed", "picture", "wide", "day"] as const;
++const PLACES = ["date", "old", "julian", "fast", "fast-is", "pascha", "pascha-is", "nameday", "feast", "feast-door", "title", "greet", "who", "begin", "prayer", "minutes", "prayed", "picture", "wide", "day"] as const;
+ const UNSEEN = new Set(["julian", "fast-is", "pascha-is", "nameday", "feast-door", "prayed"]);
+ 
+ type Place = {
+@@ -90,7 +91,7 @@ function painted(table: FirstTable, { at, kept = {}, cookie = "", dir = "ltr" }:
+     fast: seen("fast", "fast-is"),
+     pascha: seen("pascha", "pascha-is"),
+     nameday: !places.nameday.hidden,
+-    title: seen("feast", "feast-door") ?? places.greet.textContent,
++    title: seen("feast", "feast-door") ?? places.greet.textContent + places.who.textContent,
+     long: "data-long" in places.title.attrs,
+     door: places["feast-door"].hidden ? null : places["feast-door"].attrs.href,
+     begin: places.begin.attrs.href,
+@@ -159,6 +160,11 @@ const tableFor = (days: string[], locale: LocaleCode = "en") => {
+ };
+ 
+ const NEW = {};
++/** A name, and what Today calls its reader. */
++const CALLED = [
++  ["Nina", "Nina"], ["Catherine of Sinai", "Catherine"], ["J.R. Smith", "J.R. Smith"], ["Fr. John", "Fr. John"], ["Fr. John Smith", "Fr. John"],
++  ["Rt. Rev. John Smith", "Rt. Rev. John"], ["Fr. J.", "Fr. J"], ["о. Иоанн", "о. Иоанн"], ["π. Ιωάννης", "π. Ιωάννης"], ["Fr.", "Fr"], ["Fr. .", "Fr"], [".", ""],
++] as const;
+ const OLD = { [CALENDAR_STYLE_KEY]: "old", [CHURCH_KEY]: "serbia" };
+ 
+ describe("the first screen before the page wakes", () => {
+@@ -264,6 +270,10 @@ describe("the first screen before the page wakes", () => {
+     const one = session("Αικατερίνη of Sinai");
+     expect(greets(`a=b; sb-x-auth-token=${one}`)).toBe("Good morning, Αικατερίνη.");
+     expect(greets(`sb-x-auth-token.1=${one.slice(40)}; sb-x-auth-token.0=${one.slice(0, 40)}`)).toBe("Good morning, Αικατερίνη.");
++    for (const [name, called] of CALLED) {
++      expect(greets(`sb-x-auth-token=${session(name)}`), name).toBe(called ? `Good morning, ${called}.` : "Good morning.");
++      expect(firstNameOf(name), name).toBe(called);
++    }
+     for (const none of ["", "sb-x-auth-token=broken", `sb-x-auth-token=${session(undefined)}`, `sb-x-auth-token=${session("  ")}`]) expect(greets(none), none).toBe("Good morning.");
+   });
+ 
+diff --git a/lib/today/firstName.ts b/lib/today/firstName.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..ad2e22eb549383f32f24d0728ecd490eaec9caf4
+--- /dev/null
++++ b/lib/today/firstName.ts
+@@ -0,0 +1,8 @@
++/**
++ * What Today calls a reader: the first word of their name. A word that ends in a full stop takes the next one with it, so
++ * a priest is "Fr. John" and never "Fr."; and the last loses its full stop, since the greeting ends in its own. Said once,
++ * for the page (./useFirstName.ts) and for the script before it (./firstPaint.ts), which is handed this very pattern.
++ */
++export const FIRST_NAME = /^(?:\S+\.\s+)*\S*?[^\s.](?=\.*(?:\s|$))/;
++
++export const firstNameOf = (name: string): string => FIRST_NAME.exec(name.trim())?.[0] ?? "";
+diff --git a/lib/today/firstPaint.ts b/lib/today/firstPaint.ts
+index ac13061beab2ed6532e0df8d763fee6fae6c8311..7c0f468a9e0d68b4da505aa14e6545efea468337 100644
+--- a/lib/today/firstPaint.ts
++++ b/lib/today/firstPaint.ts
+@@ -20,6 +20,7 @@ import { MY_RULE_KEY } from "@/lib/prayers/myRule";
+ import { EVENING_FROM_HOUR, MORNING_FROM_HOUR, type HourRuleId } from "@/lib/prayers/ruleForHour";
+ import { TODAY_PATRON_KEY } from "@/lib/profile/patronEvent";
+ import { hourPrayer, paschaCount } from "@/lib/today/greeting";
++import { FIRST_NAME } from "./firstName";
+ import { FEAST_PICTURES, HOUR_PICTURES, firstFastKey, firstFeast, type FirstPicture, type FirstRows } from "./firstScreen";
+ 
+ export const FIRST_ID = "today-first";
+@@ -165,7 +166,8 @@ const SCRIPT = [
+   // The title: a great feast's name, or the greeting.
+   "var G=T.gw[T.gf[K][x]],P=T.i[night?1:0];",
+   "if(G){put('feast',G[0]);var a=q('feast-door');a.setAttribute('href',G[1]);a.hidden=false;q('title').setAttribute('data-long','');if(G[2]>=0){P=T.i[G[2]];part='feast'}}",
+-  "else{var w=me.user_metadata&&me.user_metadata.display_name;w=typeof w==='string'?w.trim().split(/\\s+/)[0]:'';put('greet',T.g[night?2:h<12?0:1]+(w?', '+w:'')+'.')}",
++  `else{var w=me.user_metadata&&me.user_metadata.display_name;w=typeof w==='string'?(${FIRST_NAME}.exec(w.trim())||[''])[0]:'';`,
++  "put('greet',T.g[night?2:h<12?0:1]+(w?', ':'.'));if(w)put('who',w+'.')}",
+   // Begin: the day's prayer, or the reader's own rule where it has this part.
+   "var key=night?'evening':'morning',M=json(",
+   JSON.stringify(MY_RULE_KEY),
+diff --git a/lib/today/useFirstName.ts b/lib/today/useFirstName.ts
+index e3949e1dc096b59b0a25894061e153f8ef19e33b..fad13757296a7aeb0642bb5d74838d235b38a72b 100644
+--- a/lib/today/useFirstName.ts
++++ b/lib/today/useFirstName.ts
+@@ -3,6 +3,7 @@
+ import { useMyPicture } from "@/lib/profile/myPicture";
+ import { chosenName } from "@/lib/profile/readerName";
+ import { readLocalSessionUser } from "@/lib/supabase/localSession";
++import { firstNameOf } from "@/lib/today/firstName";
+ import { useMounted } from "@/lib/useMounted";
+ 
+ /**
+@@ -14,5 +15,5 @@ export function useFirstName(asked: boolean): string | null {
+   // Signing in or out draws the greeting again.
+   const me = useMyPicture();
+   if (!asked || !mounted || me.state === "out") return null;
+-  return chosenName(readLocalSessionUser()).split(/\s+/)[0] || null;
++  return firstNameOf(chosenName(readLocalSessionUser())) || null;
+ }
