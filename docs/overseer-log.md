@@ -5,7 +5,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 ## 2026-12-27
 
 - 04:03 · Checker · The ten saints so far: the English entries, the old writers' words and the nine icons are right. Two things to mend before they go up: a heading that says "during this saint's life" over later events, on a dozen live pages too, and three icons of Mount Athos that are not on the heritage list.
-- 04:06 · Overseer · Found while looking: History links Justinian's wife Theodora to the page of the other Empress Theodora, who restored the icons. The other 101 links are right. All of it is with the ten saints' builder, and goes into 2.1's build too.
+- 04:05 · Overseer · Found while looking: History links Justinian's wife Theodora to the page of the other Empress Theodora, who restored the icons. The other 101 links are right. All of it is with the ten saints' builder, and goes into 2.1's build too.
 - 04:03 · Checker · Its throwaway house is kept for every checker after it: a database with our own migrations and twelve made-up readers (`docs/plans/v2.1/desktop/made-up-house/`). On the checkers' card.
 - 03:53 · Updates · Round 1's checker says yes, for tree 89199b98: the new profile, the shop's front page, the app's sheet. Five small mends go into round 2. The push waits for the money mend's checker, then for Ven's "put it live".
 - 03:55 · Overseer · My mistake: Discover was given to two chats. The profile's builder keeps it. The other now makes the name of a reader who chose none.
