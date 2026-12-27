@@ -59,6 +59,7 @@ As Constantinople's file, newest first, with these differences: one row for each
 | The Church of Cyprus | St. Barnabas | 76 | 15 | 1 | 1 |
 | The Georgian Orthodox Church | Its first bishop, in the time of St. Nino | 150 | 16 | 0 | 0 |
 | The Russian Orthodox Church | Constantinople, 988 | 65 | 23 | 2 | 2 |
+| The Serbian Orthodox Church | Constantinople, by St. Sava, 1219 | 57 | 17 | 1 | 1 |
 <!-- the twelve: end -->
 
 ## Jerusalem
@@ -1068,6 +1069,97 @@ Done, and not gathered again: `data/history/succession/constantinople.json`, `li
 ## Serbia
 
 <!-- serbia: written by check.mjs -->
+**57 bishops, 17 saints.** From Sava I, 1219-1233, to Porfirije, 2021-.
+
+- **The line follows:** [Protopresbyter Radomir Popović, Theological Faculty of the Serbian Orthodox Church, Belgrade, 2000, "Кратак преглед Српске цркве кроз историју: Српски архиепископи и патријарси"](https://www.atlantaserbs.com/learnmore/history/Srpska_Crkva_u_Istoriji2.pdf) ([2](https://www.atlantaserbs.com/learnmore/history/serbian-church.htm)), read 2026-12-27. For: Sava I to Pavle. It numbers them twice, as Patriarchs and as heads of the Church: 11 Archbishops, and 44 Patriarchs up to Pavle, the 55th head. The second address is its English edition, "Serbian Archbishops and Patriarchs (Hierarchical Succession of the Patriarchal See of Serbia)". By a search engine's copy the Church's own site prints the same list in English; that site is closed to automated reading, and was not opened. Of men of one name to whom it gives no number, the number or the byname here is that of the lives in the same book
+- **And then:** [The Serbian Orthodox Church in North, Central and South America, "In Memoriam: Patriarch Irinej"](https://www.serborth.org/news/814/in-memoriam-patriarch-irinej/), read 2026-12-27. For: Irinej
+- **And then:** [The Serbian Orthodox Church in North, Central and South America, "His Holiness Patriarch Porfirije Enthroned"](https://serborth.org/news/859/his-holiness-patriarch-porfirije-enthroned/) ([2](https://eparhija-timocka.org/ustolicenje-njegove-svetosti-patrijarha-srpskog-g-porfirija-video/)), read 2026-12-27. For: Porfirije. It calls him the 46th head. In his own words that day, at the second address, he is the 46th Patriarch and the 57th head of the Church. So are they counted here
+- **Checked against:** [Bishop Sava of Šumadija, Belgrade, Podgorica and Kragujevac, 1996, "Српски јерарси од деветог до двадесетог века"](https://digital.bms.rs/ebiblioteka/pageFlip/reader/index.php?type=publications&id=5623&m=2), read 2026-12-27. For: Sava I to German. A book of every Serbian hierarch by his name, in the digital library of Matica Srpska; the entries of all 54, and of the men left out, were read from the pictures of its pages. It has no list. It says that the years under a title belong to the title, and so for many they run on to his death. It has only those who had died by 1996. The first names it among its books, and neither copies the other: most of its years after 1390 are other ones
+- **Checked against:** [Orthodox Encyclopedia (Moscow), "Сербская Православная Церковь: Предстоятели СПЦ"](https://www.pravenc.ru/text/2662564.html), read 2026-12-27. For: Pavle, Irinej and Porfirije. Its whole list was read beside the other two. It has 57 as well, and not the same: Danilo IV, Theophanes and Nikanor, as the Bishop's book, and not Jovan, Marko and Pavle of Smederevo. One of its two authors is the first list's
+- **Also read:** [Đoko Slijepčević, Belgrade, 2002, "Историја Српске православне цркве, book I"](https://archive.org/details/istorija-spc-i), read 2026-12-27. It has no list. What it tells of each man out of the old notes was read for the years 1391 to 1592 and 1690 to 1766. It takes Jovan and Marko for Metropolitans of Herzegovina, and has no Danilo IV, Theophanes or Nikanor
+- **Whose mark, "book"** (16): [Protopresbyter Radomir Popović, Theological Faculty of the Serbian Orthodox Church, Belgrade, 2000, "Кратак преглед Српске цркве кроз историју: Срби светитељи"](https://www.atlantaserbs.com/learnmore/history/Srpska_Crkva_u_Istoriji2.pdf), read 2026-12-27. The same book's list of the Serbian saints, seventy of them, with the day of each by the church's own date
+- **Whose mark, "hierarchs"** (10): [Bishop Sava of Šumadija, 1996, "Српски јерарси од деветог до двадесетог века"](https://digital.bms.rs/ebiblioteka/pageFlip/reader/index.php?type=publications&id=5623&m=2), read 2026-12-27. Where it calls a man Saint (Свети) above his entry. It does so for ten, and where it does not it denies nothing: of Jakov, whom the Church keeps, it only tells the life
+- **Whose mark, "calendar"** (14): ["Slovo ljubve", the radio of the Archdiocese of Belgrade and Karlovci, "Православни календар"](https://www.slovoljubve.com/cir/PravoslavniKalendar.asp) ([2](https://hramsvetogsave.rs/crkveni-kalendar/)), read 2026-12-27. The second address is the calendar of the Temple of St. Sava in Belgrade, which has the same saints but Nikodim. Neither has Jefrem, Spiridon or Pajsije
+- **Whose mark, "prologue"** (7): [The Serbian Orthodox Diocese of Western America, "The Prologue of Ohrid, by St. Nikolaj Velimirović"](https://westsrbdio.org/january-27-january-14/), read 2026-12-27. His page for each saint's day; the address is that of St. Sava's
+- **Whose mark, "russian"** (12): [Sretensky Monastery, Moscow, "Православный Церковный календарь"](https://days.pravoslavie.ru/), read 2026-12-27. The Russian calendar, by the church's own date. On August 30 it has the Synaxis of the Serbian Hierarchs, with twelve of these seventeen
+- **Whose mark, "assembly"** (1): [The Holy Assembly of Bishops of the Serbian Orthodox Church, May 2017, "Саопштење за јавност Светог Архијерејског Сабора"](https://www.easterndiocese.org/news_170531_2), read 2026-12-27. It numbered Patriarch Pajsije among the saints, with his day on October 2 by the church's date
+- **Of the years 1346:** Joanikije II was Archbishop from 1338. On Palm Sunday, April 9, 1346, the Archbishopric was made a Patriarchate, and he was its first Patriarch.
+- **Of the years 1391-1463:** Little is known of these Patriarchs beyond their names in old notes. The Bishop's book puts a question mark to the years of Sava V and of Kirilo I, and has two more Patriarchs here, Danilo IV in 1406 and Theophanes in 1446.
+- **Of the years 1752-1765:** The list's book says: "In the short period of time between 1752 and 1765 eight patriarchs sat on the throne of Pec." The Bishop's book has Vikentije Stefanović in 1758, dead in Constantinople in the same year, then Pajsije II, who died after a year, then Gavrilo IV, named in 1758 alone.
+
+**The saints:** Sava I (January 14; January 12 in the Russian calendar, and August 30 (the Synaxis of the Serbian Hierarchs); April 27 (the burning of his relics) and May 6 (their translation) also in the Serbian) [book, hierarchs, calendar, prologue, russian]; Arsenije I (October 28; August 30 also in the Russian calendar (the Synaxis of the Serbian Hierarchs)) [book, hierarchs, calendar, russian]; Sava II (February 8; August 30 also in the Russian calendar (the Synaxis of the Serbian Hierarchs)) [book, hierarchs, calendar, prologue, russian]; Jevstatije I (January 4; August 30 also in the Russian calendar (the Synaxis of the Serbian Hierarchs)) [book, hierarchs, calendar, russian]; Jakov (February 3; August 30 in the Russian calendar (the Synaxis of the Serbian Hierarchs)) [book, calendar, russian]; Jevstatije II (August 16) [book, calendar, prologue]; Sava III (July 26) [book, calendar, prologue]; Nikodim (May 11; May 12 in the calendar of the Archdiocese's radio; August 30 also in the Russian calendar (the Synaxis of the Serbian Hierarchs)) [book, hierarchs, calendar, russian]; Danilo II (December 20; August 30 also in the Russian calendar (the Synaxis of the Serbian Hierarchs)) [book, hierarchs, calendar, prologue, russian]; Joanikije II (September 3; August 30 also in the Russian calendar (the Synaxis of the Serbian Hierarchs)) [book, hierarchs, calendar, prologue, russian]; Jefrem (June 15; August 30 also in the Russian calendar (the Synaxis of the Serbian Hierarchs)) [book, hierarchs, russian]; Spiridon (June 15; August 30 in the Russian calendar (the Synaxis of the Serbian Hierarchs)) [book, hierarchs, russian]; Kirilo I (August 30) [book, calendar]; Nikon (August 30) [book, calendar]; Makarije (August 30; July 13 also, by the encyclopedia) [book, calendar, russian]; Pajsije (October 2) [assembly]; Gavrilo I (December 13; August 30 in the Russian calendar (the Synaxis of the Serbian Hierarchs)) [book, hierarchs, calendar, prologue, russian].
+
+**Marks not taken**
+
+| Who | Whose mark | Why he is not a saint in the line |
+|---|---|---|
+| Joanikije I | The Orthodox Encyclopedia's list | Its own article on him (https://www.pravenc.ru/text/578000.html) says that neither his Life nor any later source calls him a saint, and that he is in no list of Serbian saints. Neither the book's list of saints nor the Bishop's book marks him. For a priest. |
+
+**Years with nobody**
+
+| Years | Why |
+|---|---|
+| 1276-1279 | Joanikije I left the throne in 1276 together with King Uroš I, whom his son had put down, and died on May 28, 1279. By the Bishop's book his successor was chosen about a month after his death. |
+| 1435-1445 | Nikon is last named in 1435, and how he ended is not known. The Bishop's book has Theophanes after him, in 1446. |
+| 1463-1557 | The land was under Ottoman rule. The book says that Arsenije II is the last Patriarch who is named, that no Council could meet to choose another, and that the Archbishopric of Ohrid took over the dioceses of Peć one after another. In these years the list counts three men who are named as holding the throne: Archbishop Jovan, Metropolitan Marko, and Pavle, Metropolitan of Smederevo, who tried to renew the Patriarchate and was condemned by Councils at Ohrid in 1532 and 1541. It was renewed in 1557. |
+| 1587-1589 | The list has Savatije in the one year 1587, and Jerotej from 1589. The Bishop's book has Savatije dead in 1586, and Jerotej from 1586 or 1587. |
+| 1737-1739 | In the war of 1737 Arsenije IV had to leave Peć, and crossed into the Austrian lands with many of his people. He headed the Serbs there until he died in 1748. His successor at Peć was named in 1739. |
+| 1752-1758 | The list has Gavrilo II in 1752, Gavrilo III in 1755 and Gavrilo IV until 1758, and gives no years for the two between, Vikentije Stefanović and Pajsije II. By the Bishop's book Gavrilo II was Patriarch for about fifty days in 1752, and gave his right over to Gavrilo III five days before he died. |
+| 1766-1920 | The Patriarchate was abolished in September 1766, and its dioceses passed to the Patriarchate of Constantinople. The Serbian Church then lived in several parts, each with its own head: in Serbia, in Montenegro, and at Karlovci in the Austrian lands. The book lists those heads apart, and does not count them in this line. The Patriarchate was restored at Sremski Karlovci on September 12, 1920. For a priest. |
+
+**Named in a list, and not in the line**
+
+| Who | Years | In | Why he is not in the line |
+|---|---|---|---|
+| Danilo IV | 1406 | the Bishop's book, and the encyclopedia | The Church's printed list does not have him. The Bishop's book has him after Sava V, and says that almost nothing is known of him. For a priest. |
+| Theophanes | 1446 | the Bishop's book, and the encyclopedia | The Church's printed list does not have him. The Bishop's book takes him from a list published for the enthronement of Patriarch Dimitrije at Peć, and says that another historian of these Patriarchs does not name him. For a priest. |
+| Nikanor | 1550-1557 | the Bishop's book, and the encyclopedia | The Church's printed list does not have him. The Bishop's book says that very little is known of him: an old account of Peć has him right before Makarije, with these years. The encyclopedia has him after Savatije, without years. For a priest. |
+| Simeon, Metropolitan of Peć | 1529-1538 | the Bishop's book | A metropolitan at Peć in the years when it stood under Ohrid. He sat in the Council which Archbishop Prohor of Ohrid called in 1528 or 1529. No list counts him among the heads of the Church. |
+| The Metropolitans of Belgrade | 1801-1920 | the same book, in a list of its own | The heads of the Church in Serbia, from Leontije to Dimitrije, who in 1920 became Patriarch. The book does not count them in this line. |
+| Six Patriarchs at Karlovci | 1848-1913 | the Bishop's book | It gives each of them the title of Serbian Patriarch: Josif (Rajačić) 1848-1861, Samuilo (Maširević) 1864-1870, Prokopije (Ivačković) 1874-1879, German (Anđelić) 1882-1888, Georgije (Branković) 1890-1907 and Lukijan (Bogdanović) 1908-1913. They headed the Serbian Church in the Austrian lands. The Church's printed list does not count them in this line. |
+
+**Where the line does not keep the first list's own words**
+
+| In the line | The list prints | Why |
+|---|---|---|
+| Pavle, 1990-2009 | 44-55. Павле (1990- ) | The book was printed in 2000, while he served. His last year is the encyclopedia's. |
+| Nikon, 1418-after 1435 | 8-19 Никои, 1418. - после 1435. | The Serbian list misprints his name "Никои". Its English edition and its list of saints have Nikon. |
+
+**Where the second list differs**
+
+| The line | The second list |
+|---|---|
+| German, 1958-1990 | German (Đorić), 1958-1990, 1991 |
+| Vasilije, 1763-1765 | Vasilije (Brkić Jovanović), 1763-1772 |
+| Kirilo II, 1758-1763 | Kiril II, 1759-1763 |
+| Pajsije II, no years | Pajsije II, after 1752 |
+| Vikentije Stefanović, no years | Vikentije (Stefanović), 1758 |
+| Gavrilo III, 1755 | Gavrilo III (Nikolin), 1752 |
+| Atanasije II, 1746-1752 | Atanasije II (Gavrilović), 1747-1752 |
+| Arsenije IV, 1726-1737 | Arsenije IV (Jovanović-Šakabenta), 1725-1748 |
+| Mojsije, 1712-1726 | Mojsije (Rajović), 1712-1725 |
+| Kalinik I, 1691-1710 | Kalinik I, 1693-1710 |
+| Arsenije III, 1674-1690 | Arsenije III (Crnojević), 1672-1706 |
+| Maksim, 1655-1674 | Maksim (Skopljanac), 1655-1680 |
+| Gavrilo I, 1648-1655 | Gavrilo I (Rajić), a saint, 1648-1655; 1659 |
+| Pajsije, 1614-1648 | Pajsije I (Janjevac), 1614-1647 |
+| Jovan Kantul, 1592-1613 | Jovan, 1592-1614 |
+| Jerotej, 1589-1590 | Jerotej, 1586 (or 1587) - 1591 |
+| Savatije, 1587 | Savatije (Sokolović), 1585-1586 |
+| Gerasim, 1575-1586 | Gerasim (Sokolović), 1574-1580 |
+| Antonije, 1571-1575 | Antonije (Sokolović), 1572-1575 |
+| Pavle of Smederevo, 1527-1535? | Pavle, Metropolitan of Smederevo, before 1530 - 1541 |
+| Marko, 1524 | Marko, Metropolitan of Herzegovina, 1531-1534 |
+| Jovan, 1508 | Jovan, Archbishop of Serbia, 1506-1508/09 |
+| Nikodim II, 1445-1455? | Nikodim, 1445-1453 |
+| Nikon, 1418-after 1435 | Nikon, 1420-1435 |
+| Kirilo I, 1409-1418 | Kiril I, 1409(?)-1418 |
+| Sava V, 1396-1409 | Sava V, 1399(?)-1409(?) |
+| Danilo III, 1391-1396 | Danilo III, 1390-1396 |
+| Spiridon, 1380-1389 | Spiridon, a saint, 1379-1389 |
+| Joanikije II, 1338-1354 | Joanikije, first Patriarch, a saint, 1338-1346 and 1346-1354 |
+| Nikodim, 1317-1324 | Nikodim, a saint, 1317-1326 |
+| Sava I, 1219-1233 | Sava I, a saint, 1219-1235 |
 <!-- serbia: end -->
 
 ## Romania

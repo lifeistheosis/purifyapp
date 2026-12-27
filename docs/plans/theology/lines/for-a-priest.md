@@ -163,3 +163,21 @@ We recommend: **yes.**
 ☐ Yes ☐ No: ____
 
 One book could settle the seven men, the five and Arkadios at once: the eleventh volume of the Cypriot Menaia. It has the service of all the saints of Cyprus, kept on the first Sunday of October, and its canon names them one after another. We found only a part of it.
+
+## Serbia
+
+**37. Jovan, Marko and Pavle of Smederevo, between 1463 and 1557.** The Church's printed list counts these three among its Patriarchs, and gives them their own titles: an archbishop and two metropolitans. The third was condemned by Councils at Ohrid in 1532 and 1541. A Bishop's book of all the Serbian hierarchs, and an encyclopedia, have three others as Patriarchs instead: Danilo IV (1406), Theophanes (1446) and Nikanor (1550 to 1557), and say that little is known of them. Do we keep the Church's printed list?
+We recommend: **yes.** By either count the Patriarch of today is the forty-sixth.
+☐ Yes ☐ No: ____
+
+**38. The years 1766 to 1920.** The Patriarchate was abolished, and the Serbian Church lived in several parts, each with its own head: the Metropolitans in Serbia and in Montenegro, and at Karlovci six who were called Serbian Patriarch (1848 to 1913). The Church's printed list names none of them in this line. Do we do the same, and say why in one line?
+We recommend: **yes.**
+☐ Yes ☐ No: ____
+
+**39. Joanikije I (1272 to 1276).** The encyclopedia's list marks him as a saint. Its own article says that no source calls him one, and the Serbian lists of saints do not have him. Do we leave him without "St."?
+We recommend: **yes, without it.**
+☐ Yes ☐ No: ____
+
+**40. The day of St. Nikodim (1317 to 1324).** The printed list of the Serbian saints and the Russian calendar have May 11. The calendar of the Archdiocese of Belgrade's radio has May 12. Do we show May 11?
+We recommend: **yes.**
+☐ Yes ☐ No: ____
