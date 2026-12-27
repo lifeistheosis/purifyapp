@@ -16,7 +16,7 @@ index fa4c4f9ce..a4307fb9f 100644
  # Master flag. Unset or 0 = every /shop route returns 404 and no shop UI
  # entry points render, so the marketplace can sit merged-but-dark until
 diff --git a/app/api/billing/revenuecat/route.ts b/app/api/billing/revenuecat/route.ts
-index 0adf7ea41..5cae6d2e3 100644
+index 0adf7ea41..77991cfff 100644
 --- a/app/api/billing/revenuecat/route.ts
 +++ b/app/api/billing/revenuecat/route.ts
 @@ -1,6 +1,6 @@
@@ -128,7 +128,7 @@ index 0adf7ea41..5cae6d2e3 100644
 +    autoRenew: passed.renewal ? undefined : autoRenew,
 +    billingIssueAt: passed.card ? undefined : billingIssueAt,
 +    // Late, "your payment failed" is untrue once a charge went through, and "your Plus is active" once it is over.
-+    email: (email?.kind === "payment_failed" ? passed.card : passed.day && nothingRuns) ? undefined : email,
++    email: (email?.kind === "payment_failed" ? passed.card : passed.late && nothingRuns) ? undefined : email,
 +  };
 +  if (!told?.written && (isPro || !(await boughtPro(admin, appUserId, written.row, now)))) await writeLifecycleState(admin, appUserId, effects);
  
@@ -139,7 +139,7 @@ index 0adf7ea41..5cae6d2e3 100644
    /** One period of Pro, whichever event speaks of it. */
    const proKey = String(event.purchased_at_ms ?? event.event_timestamp_ms ?? event.expiration_at_ms);
 -  if (isPro && paidIn && !extra.is_family_share && (type === "INITIAL_PURCHASE" || type === "RENEWAL") && !trial) {
-+  if (isPro && paidIn && !extra.is_family_share && (type === "INITIAL_PURCHASE" || type === "RENEWAL") && !trial && !(passed.day && !proRuns(written.row, now))) {
++  if (isPro && paidIn && !extra.is_family_share && (type === "INITIAL_PURCHASE" || type === "RENEWAL") && !trial && !(passed.late && !proRuns(written.row, now))) {
      later(() => settleOnPro(admin, appUserId, paidIn, proKey));
    }
 -  if (isPro && !forLife && (type === "EXPIRATION" || event.expiration_at_ms <= now.getTime())) {
@@ -351,10 +351,10 @@ index 52507e42f..1a84fbf94 100644
        readRows(admin, errors),
 diff --git a/lib/gifts/__tests__/days.test.ts b/lib/gifts/__tests__/days.test.ts
 new file mode 100644
-index 000000000..05f7e5fc2
+index 000000000..0d7b908eb
 --- /dev/null
 +++ b/lib/gifts/__tests__/days.test.ts
-@@ -0,0 +1,336 @@
+@@ -0,0 +1,337 @@
 +// A gift's day is used only on a day that nobody paid for (audit F-53). The rule by itself: each line of its table, and
 +// then whole made-up lives, held against a truth that is counted hour by hour (madeUpLives.ts).
 +
@@ -507,15 +507,16 @@ index 000000000..05f7e5fc2
 +    expect(olderPlan(row({}), [word("RENEWAL", 200, { start: day(200), end: day(565) })])).toBeNull();
 +    expect(olderPlan(row({ plus_source: "gift" }), [])).toBeNull();
 +    expect(olderPlan(row({ plus_until: "2099-12-31T00:00:00Z" }), [])).toBeNull();
-+    // One day in both places is Pro's.
++    // One day in both places is Pro's. Not one that a kept word has named: a given Pro can end with the paid Plus.
 +    expect(olderPlan(row({ pro_until: row({}).plus_until }), [])).toMatchObject({ tier: "pro" });
++    expect(olderPlan(row({ pro_until: row({}).plus_until }), [word("RENEWAL", 0, { start: day(0), end: Date.parse(row({}).plus_until as string) })])).toBeNull();
 +  });
 +});
 +
 +describe("what is written on the row", () => {
 +  const iso = (days: number) => new Date(at(days * DAY)).toISOString();
 +  const held = (is: Partial<HeldRow>): HeldRow => ({ ...NOBODY, ...is });
-+  const r = (is: Partial<ReturnType<typeof reckon>>) => ({ left: { plus: 1, pro: 0 }, waits: false, plusUntil: at(50 * DAY), proUntil: null, source: "gift", renews: false, failedAt: null, plans: [], ...is });
++  const r = (is: Partial<ReturnType<typeof reckon>>) => ({ left: { plus: 1, pro: 0 }, given: { plus: true, pro: false }, waits: false, plusUntil: at(50 * DAY), proUntil: null, source: "gift", renews: false, failedAt: null, plans: [], ...is });
 +
 +  it("a store's word says the day of its own plan, an earlier one too, and of Pro nothing that would cut it", () => {
 +    const row = held({ plus_until: iso(90), pro_until: iso(80), plus_source: "google", auto_renew: true });
@@ -658,7 +659,7 @@ index 000000000..05f7e5fc2
 +    expect(wrong).toEqual([]);
 +  });
 +
-+  it("told in time, they are never without a day that is theirs for longer than the look takes", () => {
++  it("told in time, they are never without Plus while a gift has days left, for longer than the look takes", () => {
 +    const wrong = seeds.slice(0, Math.ceil(LIVES / 3)).flatMap((seed) => {
 +      const made = life(seed);
 +      const is = truth(made);
@@ -668,7 +669,7 @@ index 000000000..05f7e5fc2
 +      for (let h = 0; h < is.hours; h += 1) {
 +        while (rows[j + 1]?.at <= h) j += 1;
 +        const runs = j >= 0 && Math.max(hourOf(rows[j].row.plus_until), hourOf(rows[j].row.pro_until)) > h;
-+        if (is.given[h] && is.plus[h] && !runs) without += 1;
++        if (is.holds[h] && !runs) without += 1;
 +      }
 +      // An hour or two at each end of a plan that nobody told us of.
 +      const ends = made.told.filter((x) => ["EXPIRATION", "RENEWAL", "BILLING_ISSUE", "TRANSFER"].includes(x.event.type)).length;
@@ -691,12 +692,978 @@ index 000000000..05f7e5fc2
 +    }
 +  });
 +});
+diff --git a/lib/gifts/__tests__/daysWebhook.test.ts b/lib/gifts/__tests__/daysWebhook.test.ts
+new file mode 100644
+index 000000000..2b4cfde20
+--- /dev/null
++++ b/lib/gifts/__tests__/daysWebhook.test.ts
+@@ -0,0 +1,720 @@
++// A gift's days, through the real doors (audit F-53): the store's webhook, the gift box, and the hourly look, on a
++// database kept in memory (madeUpDatabase.ts). Around them stands a RevenueCat that answers in the shape of its own API
++// reference. Every member is made up, and nothing leaves this machine.
++
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++
++import { atOnce, MadeUpDatabase, type Row, type Verdict } from "./madeUpDatabase";
++import { at, BEGINS, DAY, dice, HOUR, hourOf, life, MEMBER, post, truth, type Event, type Life } from "./madeUpLives";
++
++const SECRET = "a-secret-for-this-test-alone";
++const world = vi.hoisted(() => ({
++  db: null as unknown,
++  after: [] as (() => unknown)[],
++  mail: [] as { subject: string }[],
++  owner: [] as { title: string; body: string }[],
++}));
++const database = () => world.db as MadeUpDatabase;
++
++vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => world.db }));
++vi.mock("@/lib/supabase/server", () => ({ createClientFromRequest: async () => ({ auth: { getUser: async () => ({ data: { user: { id: MEMBER } } }) } }) }));
++vi.mock("@/lib/admin/access", () => ({ adminEmails: () => [], getAdminUser: async () => ({ id: "owner", email: "owner@example.com" }) }));
++vi.mock("@/lib/admin/ownerAlert", () => ({ notifyOwner: async (a: { title: string; body: string }) => (world.owner.push(a), { sent: 1, failed: 0, noRecipients: false }) }));
++vi.mock("@/lib/email/send", async (original) => ({ ...(await original<object>()), sendEmail: async (m: { subject: string }) => (world.mail.push(m), { ok: true }) }));
++vi.mock("next/server", async (original) => ({ ...(await original<object>()), after: (job: () => unknown) => void world.after.push(job) }));
++
++const { POST: webhook } = await import("@/app/api/billing/revenuecat/route");
++const { POST: claim } = await import("@/app/api/gifts/claim/route");
++const { countsFrom, COUNTS_FROM, lookAtGifts } = await import("../days.server");
++const { __resetPlusEvents } = await import("@/lib/billing/plusEvents");
++
++/** What RevenueCat would list at this moment: each plan as the stores have left it. */
++let stores: Life["told"] = [];
++/** What it was asked to do. */
++const did: string[] = [];
++async function revenuecat(input: unknown, init?: RequestInit): Promise<Response> {
++  const url = new URL(String(input));
++  if (url.hostname !== "api.revenuecat.com") throw new Error(`nothing leaves this machine: ${url.hostname}`);
++  if (init?.method === "POST") return did.push(url.pathname), Response.json({});
++  const plans = new Map<string, Event>();
++  for (const { event: e } of stores) {
++    if (e.event_timestamp_ms > Date.now() || e.type === "TRANSFER") continue;
++    // The App Store has one plan of theirs at a time. Elsewhere a plan that is changed for another is over.
++    plans.set(e.store === "APP_STORE" ? "app" : `${e.store} ${e.product_id}`, e.type === "PRODUCT_CHANGE" && e.store !== "APP_STORE" ? { ...e, type: "EXPIRATION" } : e);
++  }
++  const list = [...plans].map(([id, e]) => ({ id, pro: (e.entitlement_ids as string[]).includes("pro"), store: String(e.store).toLowerCase(), ends: Number(e.expiration_at_ms), renews: !["CANCELLATION", "EXPIRATION", "SUBSCRIPTION_PAUSED"].includes(e.type), runs: e.type !== "EXPIRATION" && Number(e.expiration_at_ms) > Date.now(), trial: e.period_type === "TRIAL", product: String(e.product_id) }));
++  if (url.pathname.startsWith("/v2"))
++    return Response.json({
++      object: "list",
++      next_page: null,
++      items: list.map((s) => ({
++        object: "subscription", id: s.id, customer_id: MEMBER, store: s.store, environment: "production", ownership: "purchased", pending_payment: false, pending_changes: null,
++        status: !s.runs ? "expired" : s.trial ? "trialing" : "active", gives_access: s.runs, current_period_ends_at: s.ends, ends_at: s.ends, auto_renewal_status: s.renews && s.runs ? "will_renew" : "will_not_renew",
++        entitlements: { object: "list", items: [{ object: "entitlement", id: s.pro ? "entl_pro" : "entl_plus", lookup_key: s.pro ? "pro" : "plus" }] },
++      })),
++    });
++  const iso = (ms: number) => new Date(ms).toISOString();
++  const pro = list.find((s) => s.pro && s.runs);
++  return Response.json({
++    subscriber: {
++      entitlements: pro ? { pro: { product_identifier: pro.product, expires_date: iso(pro.ends) } } : {},
++      subscriptions: Object.fromEntries(list.map((s) => [s.product, { store: s.store, expires_date: iso(s.ends), period_type: s.trial ? "trial" : "normal", is_sandbox: false, ownership_type: "PURCHASED", unsubscribe_detected_at: s.renews ? null : iso(Date.now()), refunded_at: null, billing_issues_detected_at: null, store_transaction_id: s.id }])),
++    },
++  });
++}
++
++const row = () => database().rows("entitlements")[0] as { plus_until: string | null; plus_source: string | null; pro_until: string | null; auto_renew: boolean | null; billing_issue_at: string | null } | undefined;
++const json = (path: string, body: object, headers: Record<string, string> = {}) =>
++  new Request(`https://purifyapp.net${path}`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
++/** Everything that was left for after the answer. */
++const afterwards = async () => {
++  while (world.after.length) await world.after.shift()?.();
++};
++const send = (event: object) => webhook(json("/api/billing/revenuecat", { event }, { authorization: SECRET }) as never);
++/** One word of a store, and all that comes of it. */
++async function deliver(event: object): Promise<number> {
++  const { status } = await send(event);
++  await afterwards();
++  return status;
++}
++const open = async (id: string) => (await claim(json("/api/gifts/claim", { giftId: id }))).status;
++const gift = (n: number) => `99999999-9999-4999-8999-${String(n).padStart(12, "0")}`;
++
++const { fetch: realFetch } = globalThis;
++beforeEach(() => {
++  vi.useFakeTimers({ toFake: ["Date"] });
++  Object.assign(process.env, { REVENUECAT_WEBHOOK_SECRET: SECRET, REVENUECAT_V1_SECRET_KEY: "made-up", REVENUECAT_V2_SECRET_KEY: "made-up", REVENUECAT_PROJECT_ID: "made-up" });
++  globalThis.fetch = revenuecat as typeof fetch;
++  for (const say of ["log", "info", "warn", "error"] as const) vi.spyOn(console, say).mockImplementation(() => undefined);
++  afresh();
++});
++afterEach(() => {
++  vi.useRealTimers();
++  vi.restoreAllMocks();
++  globalThis.fetch = realFetch;
++  for (const k of ["REVENUECAT_WEBHOOK_SECRET", "REVENUECAT_V1_SECRET_KEY", "REVENUECAT_V2_SECRET_KEY", "REVENUECAT_PROJECT_ID", "GIFT_DAYS"]) delete process.env[k];
++});
++function afresh() {
++  world.db = new MadeUpDatabase([MEMBER]);
++  world.after.length = world.mail.length = world.owner.length = did.length = 0;
++  stores = [];
++  __resetPlusEvents();
++}
++
++type Step = { at: number; what: "word" | "gift" | "look"; event?: Event; id?: string };
++/** Lives a made-up life through the doors. What each hour finds on their row is written down. */
++async function lived(made: Life, mail: Life["told"], seed: number, { looks = true } = {}) {
++  afresh();
++  stores = made.told;
++  const db = database();
++  made.gifts.forEach((g, i) => db.write("gifts", null, { id: gift(i), user_id: MEMBER, tier: g.tier, days: g.days }));
++  const r = dice(seed ^ 0x2545f491);
++  // The look comes every hour. What it can find is there after a plan's last day, and after a gift was opened, so that is when it is asked; and now and then besides, to see that it does no harm.
++  const dues = looks ? [...new Set([...made.told.flatMap(({ event: e }) => (e.expiration_at_ms ? [Math.ceil((Number(e.expiration_at_ms) - BEGINS) / HOUR) + 1] : [])), ...made.gifts.map((g) => g.at + 1)])] : [];
++  const steps: Step[] = [
++    ...mail.map((x): Step => ({ at: x.at, what: "word", event: x.event })),
++    ...made.gifts.map((g, i): Step => ({ at: g.at, what: "gift", id: gift(i) })),
++    ...dues.map((h): Step => ({ at: h, what: "look" })),
++    ...Array.from({ length: looks ? 12 : 0 }, (): Step => ({ at: r.int(0, made.end), what: "look" })),
++  ].sort((a, b) => a.at - b.at);
++  const rows: { at: number; row: Row }[] = [];
++  for (const s of steps) {
++    vi.setSystemTime(at(s.at));
++    if (s.what === "word") expect(await deliver(s.event as Event)).toBe(200);
++    else if (s.what === "gift") expect(await open(s.id as string)).toBe(200);
++    else expect(await lookAtGifts(db as never, new Date())).toMatchObject({ ran: process.env.GIFT_DAYS !== "off" });
++    if (row()) rows.push({ at: s.at, row: { ...(row() as Row) } });
++  }
++  return { rows, row: row() ?? { plus_until: null, pro_until: null } };
++}
++
++const LIVES = Number(process.env.LIVES ?? 90);
++const FROM = Number(process.env.SEED ?? 1);
++const seeds = (n = LIVES) => Array.from({ length: n }, (_, i) => FROM + i);
++/** Until when they have Plus: Pro is Plus too. */
++const plusTo = (on: Row | { plus_until: string | null; pro_until: string | null }) => Math.max(hourOf(on.plus_until as string | null), hourOf(on.pro_until as string | null));
++const lastHour = (is: { plusEnds: number; proEnds: number }, on: { plus_until: string | null; pro_until: string | null }) => ({
++  plus: is.plusEnds ? plusTo(on) - is.plusEnds : 0,
++  pro: is.proEnds ? hourOf(on.pro_until) - is.proEnds : 0,
++});
++/** What some words add up to, worked out the short way: the last day that the newest word of each plan names. */
++function addUp(words: readonly Event[]) {
++  const newest = new Map<string, Event>();
++  const order = (e: Event) => (e.type === "EXPIRATION" ? 1 : e.type === "PRODUCT_CHANGE" ? -1 : 0);
++  for (const e of words.toSorted((a, b) => a.event_timestamp_ms - b.event_timestamp_ms || order(a) - order(b))) {
++    if (e.type === "TRANSFER") continue;
++    newest.set(e.store === "APP_STORE" ? "app" : `${e.store} ${e.product_id}`, e);
++    // The plan that was changed for this one is over.
++    for (const [plan, is] of newest) if (is.type === "PRODUCT_CHANGE" && is.store === e.store && is.product_id !== e.product_id && is.event_timestamp_ms === e.event_timestamp_ms) newest.delete(plan);
++  }
++  const last = (some: Event[]) => Math.max(0, ...some.map((e) => (Number(e.expiration_at_ms) - BEGINS) / HOUR));
++  const all = [...newest.values()];
++  return { plus: last(all), pro: last(all.filter((e) => (e.entitlement_ids as string[]).includes("pro"))), app: newest.has("app") };
++}
++const wrongEnd = (seed: number, off: { plus: number; pro: number }) => (Math.abs(off.plus) > 1 || Math.abs(off.pro) > 1 ? [`life ${seed}: Plus off by ${off.plus} hours, Pro by ${off.pro}`] : []);
++
++describe("made-up lives through the webhook, the gift box and the hourly look", () => {
++  it("every gift is there to the last hour, though words are late, come twice and in any order", async () => {
++    const wrong: string[] = [];
++    for (const seed of seeds()) {
++      const made = { ...life(seed), week: null };
++      const { row: last } = await lived(made, post(made.told, seed), seed);
++      wrong.push(...wrongEnd(seed, lastHour(truth(made), last)));
++    }
++    expect(wrong).toEqual([]);
++  });
++
++  it("told in time, nobody with days left is without Plus for longer than a look takes, and a gift alone is called a gift and never renews", async () => {
++    const wrong: string[] = [];
++    for (const seed of seeds()) {
++      const made = { ...life(seed), week: null };
++      const is = truth(made);
++      const { rows, row: last } = await lived(made, post(made.told, seed, { late: 0, twice: 0 }), seed);
++      wrong.push(...wrongEnd(seed, lastHour(is, last)));
++      let without = 0;
++      let j = -1;
++      for (let h = 0; h < is.hours; h += 1) {
++        while (rows[j + 1]?.at <= h) j += 1;
++        if (is.holds[h] && !(j >= 0 && plusTo(rows[j].row) > h)) without += 1;
++      }
++      const ends = made.told.filter((x) => ["EXPIRATION", "RENEWAL", "BILLING_ISSUE", "TRANSFER"].includes(x.event.type)).length;
++      if (without > 3 * ends + 3) wrong.push(`life ${seed}: ${without} hours with days left and without Plus, over ${ends} ends`);
++      // Once every plan is over and only the gift is left, the row says so.
++      // (Not where a plan went to another account: no word of it comes, and the look only ever adds days.)
++      const lastPaid = made.told.some((x) => x.event.type === "TRANSFER") ? Infinity : Math.max(0, ...made.paid.map((p) => p.to));
++      for (const { at: h, row: on } of rows) if (h > lastPaid + 2 && is.plus[h] && (on.plus_source !== "gift" || on.auto_renew)) wrong.push(`life ${seed}: at hour ${h} a gift alone reads ${on.plus_source}, renews ${on.auto_renew}`);
++    }
++    expect(wrong).toEqual([]);
++  });
++});
++
++describe("made-up members without a gift", () => {
++  it("one plan, told in time: their row is, after each word, what it was before the mend", async () => {
++    for (const seed of seeds(LIVES / 2)) {
++      const made = { ...life(seed, { places: 1, gifts: 0 }), week: null };
++      // Where a store ends the older of two products after they changed it, the newer one was cut short. Not any more.
++      if (made.told.some((x) => x.event.expiration_reason === "UNKNOWN")) continue;
++      const mail = post(made.told, seed, { late: 0, twice: 0 });
++      const rows = [];
++      for (const is of ["", "off"]) {
++        process.env.GIFT_DAYS = is;
++        rows.push((await lived(made, mail, seed)).rows.map((x) => ({ ...x.row, id: null, created_at: null, updated_at: null })));
++      }
++      expect(rows[0], `life ${seed}`).toEqual(rows[1]);
++    }
++  });
++
++  it("plans in one place, two or three, words late and twice: the longest of what still runs stands (F-62, F-63, F-69)", async () => {
++    const wrong: string[] = [];
++    for (const seed of seeds(LIVES / 2)) {
++      const made = { ...life(seed, { places: 1 + (seed % 3), gifts: 0 }), week: null };
++      const words: Event[] = [];
++      afresh();
++      stores = made.told;
++      for (const x of post(made.told, seed)) {
++        vi.setSystemTime(at(x.at));
++        await deliver(x.event);
++        words.push(x.event);
++        const is = addUp(words);
++        // RevenueCat is asked too, once a Pro is over, and it may know of a plan whose word is still on its way.
++        const knows = addUp(made.told.flatMap(({ event }) => (event.event_timestamp_ms <= at(x.at) ? [event] : [])));
++        const says = { plus: plusTo(row() ?? { plus_until: null, pro_until: null }), pro: hourOf(row()?.pro_until) };
++        for (const tier of ["plus", "pro"] as const) {
++          // A day that is over may be an older one: nobody has anything by it.
++          const [has, least, most] = [says[tier], is[tier], Math.max(is[tier], knows[tier])].map((day) => Math.max(day, x.at));
++          // While a Pro runs, a longer Plus beneath it need not be there: it comes back when the Pro is over (audit F-61).
++          // In the App Store a plan can be changed for another, and the word of the one before come last.
++          if ((has < least && !(tier === "plus" && says.pro > x.at)) || (has > most && !is.app)) wrong.push(`life ${seed}, at ${x.at / DAY} after ${x.event.type}: ${tier} to ${says[tier] / DAY}, and it is paid to ${is[tier] / DAY}`);
++        }
++      }
++    }
++    expect(wrong).toEqual([]);
++  });
++});
++
++describe("words that cross", () => {
++  it("two or three at once, whatever step of the one falls between two of the other: as if one came after the other", async () => {
++    for (const seed of seeds()) {
++      const made = { ...life(seed), week: null };
++      const r = dice(seed ^ 0x9e3779b9);
++      afresh();
++      made.gifts.forEach((g, i) => database().write("gifts", null, { id: gift(i), user_id: MEMBER, tier: g.tier, days: g.days, claimed_at: new Date(at(g.at)).toISOString() }));
++      for (let i = 0; i < made.told.length; ) {
++        const some = made.told.slice(i, (i += r.int(1, 3)));
++        vi.setSystemTime(at((some.at(-1) as Life["told"][number]).at));
++        const start = database();
++        const states = [];
++        for (const crossing of [false, true]) {
++          world.db = start.copy();
++          const words = crossing && r.yes(0.3) ? [...some, some[0]] : some;
++          const jobs = words.map((x) => () => send(x.event));
++          if (crossing) for (const { status } of await atOnce(database(), r, jobs)) expect(status).toBe(200);
++          else for (const job of jobs) await job();
++          world.after.length = 0;
++          // A plan that went to another account is counted at the next look, or by a word that saw it go.
++          await lookAtGifts(database() as never, new Date());
++          const { plus_until, pro_until, plus_source, auto_renew } = row() ?? {};
++          states.push({ plus_until, pro_until, plus_source, auto_renew });
++        }
++        // Without a gift it stays as it was: of two words in one instant the last to be written stands.
++        if (made.gifts.some((g) => at(g.at) <= Date.now() && at(g.at) > Date.now() - g.days * 86_400_000)) expect(states[1], `life ${seed}, word ${i}`).toEqual(states[0]);
++        world.db = start;
++        for (const x of some) await send(x.event);
++        world.after.length = 0;
++      }
++    }
++  });
++
++  it("a gift opened in the very moment a store writes is never less than all of its days, and the next word has it right", async () => {
++    for (const seed of seeds()) {
++      const r = dice(seed);
++      afresh();
++      const db = database();
++      given(1);
++      await tell("INITIAL_PURCHASE", 0);
++      vi.setSystemTime(day(30));
++      const store = word("RENEWAL", 30, { from: 30, to: 60 });
++      await atOnce(db, r, [() => send(store), () => claim(json("/api/gifts/claim", { giftId: gift(1) }))]);
++      world.after.length = 0;
++      expect(says().plus, `seed ${seed}`).toBeGreaterThanOrEqual(60);
++      await tell("CANCELLATION", 40, { from: 30, to: 60, cancel_reason: "UNSUBSCRIBE" });
++      expect(says(), `seed ${seed}`).toMatchObject({ plus: 150, name: "gift", renews: false });
++    }
++  });
++});
++
++/** The days are counted from day 0. */
++const day = (n: number) => at(n * DAY);
++const iso = (n: number) => new Date(day(n)).toISOString();
++let told = 0;
++type Is = { tier?: "plus" | "pro"; store?: string; from?: number; to?: number } & Record<string, unknown>;
++/** A word of a store about a plan that is paid for from day `from` to day `to`. */
++const word = (type: string, on: number, { tier = "plus", store = "PLAY_STORE", from = 0, to = 30, ...more }: Is = {}): Event => ({
++  id: `word-${(told += 1)}`,
++  type,
++  app_user_id: MEMBER,
++  store,
++  environment: "PRODUCTION",
++  product_id: `purify_${tier}_month`,
++  entitlement_ids: tier === "pro" ? ["plus", "pro"] : ["plus"],
++  period_type: "NORMAL",
++  event_timestamp_ms: day(on),
++  purchased_at_ms: day(from),
++  expiration_at_ms: day(to),
++  ...more,
++});
++/** It is that day, and the word comes. */
++async function tell(type: string, on: number, is: Is = {}) {
++  vi.setSystemTime(day(on));
++  const event = word(type, Number(is.told ?? on), is);
++  stores.push({ at: on * DAY, event });
++  return { event, status: await deliver(event) };
++}
++const given = (n: number, { tier = "plus", days = 90, opened }: { tier?: string; days?: number; opened?: number } = {}) =>
++  database().write("gifts", null, { id: gift(n), user_id: MEMBER, tier, days, claimed_at: opened === undefined ? null : iso(opened) });
++const opens = async (on: number, n = 1) => {
++  vi.setSystemTime(day(on));
++  expect(await open(gift(n))).toBe(200);
++};
++const looks = (on: number) => {
++  vi.setSystemTime(day(on));
++  return lookAtGifts(database() as never, new Date());
++};
++/** The day a moment falls on, to a few seconds: the gift box marks a gift with a second of its own. */
++const onDay = (is: string | null | undefined) => (is ? Math.round((hourOf(is) / DAY) * 1e4) / 1e4 : null);
++const says = () => ({ plus: onDay(row()?.plus_until), pro: onDay(row()?.pro_until), name: row()?.plus_source, renews: row()?.auto_renew });
++const holds = (is: Row) => database().write("entitlements", null, { user_id: MEMBER, ...is });
++const fails = (table: string, does: string, answer: Verdict = { message: "made-up failure" }) => (database().before = (what) => (what.table === table && what.does === does ? answer : null));
++const works = () => (database().before = () => null);
++const logged = (action: string) => database().rows("admin_activity_log").filter((r) => r.action === action);
++
++describe("a member who pays and opens a gift", () => {
++  it("has all of it after the last day they paid for, whatever the store says until then", async () => {
++    given(1);
++    await tell("INITIAL_PURCHASE", 0);
++    await opens(10);
++    expect(says()).toEqual({ plus: 120, pro: null, name: "gift", renews: true });
++    await tell("RENEWAL", 30, { from: 30, to: 60 });
++    expect(says()).toEqual({ plus: 60, pro: null, name: "google", renews: true });
++    await tell("CANCELLATION", 40, { from: 30, to: 60, cancel_reason: "UNSUBSCRIBE" });
++    expect(says()).toEqual({ plus: 150, pro: null, name: "gift", renews: false });
++    await tell("EXPIRATION", 60, { from: 30, to: 60, expiration_reason: "UNSUBSCRIBE" });
++    expect(says()).toEqual({ plus: 150, pro: null, name: "gift", renews: false });
++    // Each row that it wrote is in the log, as it was and as it is.
++    expect(logged("gift.days").map((x) => (x.detail as { word: string }).word)).toEqual(["RENEWAL", "CANCELLATION"]);
++    expect(logged("gift.days")[1]).toMatchObject({ actor_email: "billing", entity_type: "entitlements", entity_id: MEMBER, detail: { was: { plus_source: "google" }, is: { plus_source: "gift" }, waits: false, left: { plus: 90, pro: 0 } } });
++  });
++
++  it("loses nothing to one failed card, and is still told of it once", async () => {
++    given(1);
++    await tell("INITIAL_PURCHASE", 0);
++    await opens(10);
++    world.mail.length = 0;
++    await tell("BILLING_ISSUE", 30);
++    expect(says()).toEqual({ plus: 120, pro: null, name: "gift", renews: false });
++    expect(onDay(row()?.billing_issue_at)).toBe(30);
++    expect(world.mail.map((m) => m.subject)).toEqual(["Your Plus renewal did not go through"]);
++    await tell("RENEWAL", 33, { from: 30, to: 60 });
++    expect(says()).toEqual({ plus: 60, pro: null, name: "google", renews: true });
++    expect(row()?.billing_issue_at).toBeNull();
++  });
++
++  it("with the switch off everything is as before: the gift is gone at the renewal, and each word is kept after the answer", async () => {
++    process.env.GIFT_DAYS = "off";
++    given(1);
++    await tell("INITIAL_PURCHASE", 0);
++    await opens(10);
++    vi.setSystemTime(day(30));
++    expect((await send(word("RENEWAL", 30, { from: 30, to: 60 }))).status).toBe(200);
++    expect(database().rows("plus_events")).toHaveLength(1);
++    await afterwards();
++    expect(database().rows("plus_events")).toHaveLength(2);
++    expect(says()).toMatchObject({ plus: 60, name: "google" });
++    expect(await looks(61)).toEqual({ ran: false });
++    await tell("EXPIRATION", 61, { from: 30, to: 60 });
++    expect(says()).toMatchObject({ plus: 60, name: "google" });
++    // Switched on again, it is there: nothing of it was used.
++    delete process.env.GIFT_DAYS;
++    expect(await looks(62)).toMatchObject({ ran: true, added: 1 });
++    expect(says()).toMatchObject({ plus: 150, name: "gift" });
++  });
++});
++
++describe("what cannot be kept, read or written", () => {
++  it("a word that is not kept is asked for again where a gift's days depend on it, and their access is written all the same", async () => {
++    given(1);
++    await tell("INITIAL_PURCHASE", 0);
++    await opens(10);
++    fails("plus_events", "upsert");
++    const { event, status } = await tell("RENEWAL", 30, { from: 30, to: 60 });
++    expect(status).toBe(500);
++    expect(says()).toMatchObject({ plus: 60, name: "google" });
++    works();
++    expect(await deliver(event)).toBe(200);
++    expect(database().rows("plus_events")).toHaveLength(2);
++    expect(says()).toMatchObject({ plus: 60, name: "google" });
++    // For everybody else keeping it changes nothing that RevenueCat is told.
++    afresh();
++    fails("plus_events", "upsert");
++    expect((await tell("INITIAL_PURCHASE", 0)).status).toBe(200);
++    expect(says()).toMatchObject({ plus: 30, name: "google" });
++  });
++
++  it.each(["gifts", "plus_events", "entitlements", "plus_weeks", "plus_lifetime"])("%s cannot be read: the word is written as ever, and the next look puts the gift back", async (table) => {
++    given(1);
++    await tell("INITIAL_PURCHASE", 0);
++    await opens(10);
++    await tell("RENEWAL", 30, { from: 30, to: 60 });
++    let once = 0;
++    // The rule's own reading of it fails. What the webhook reads by itself does not.
++    database().before = (what) => (what.table === table && what.does === "read" && (once += 1) === 1 ? { message: "made-up failure" } : null);
++    expect((await tell("CANCELLATION", 40, { from: 30, to: 60, cancel_reason: "UNSUBSCRIBE" })).status).toBe(200);
++    expect(says()).toEqual({ plus: 60, pro: null, name: "google", renews: false });
++    works();
++    expect(await looks(40.04)).toMatchObject({ added: 1, failed: 0 });
++    expect(says()).toEqual({ plus: 150, pro: null, name: "gift", renews: false });
++  });
++
++  it("the row is not written, or nobody hears that it was: RevenueCat sends the word again, and it comes out the same", async () => {
++    for (const answer of [{ message: "made-up failure" }, "lost"] as const) {
++      afresh();
++      given(1);
++      await tell("INITIAL_PURCHASE", 0);
++      await opens(10);
++      fails("entitlements", "update", answer);
++      const { event, status } = await tell("CANCELLATION", 20, { cancel_reason: "UNSUBSCRIBE" });
++      expect(status).toBe(500);
++      works();
++      expect(await deliver(event)).toBe(200);
++      expect(says()).toEqual({ plus: 120, pro: null, name: "gift", renews: false });
++    }
++  });
++
++  it("two tables that came later need not be there", async () => {
++    given(1);
++    await tell("INITIAL_PURCHASE", 0);
++    await opens(10);
++    database().before = (what) => (["plus_weeks", "plus_lifetime"].includes(what.table) ? { code: "42P01", message: `relation "public.${what.table}" does not exist` } : null);
++    expect((await tell("RENEWAL", 30, { from: 30, to: 60 })).status).toBe(200);
++    expect(says()).toMatchObject({ plus: 60, name: "google" });
++    expect((await tell("CANCELLATION", 40, { from: 30, to: 60 })).status).toBe(200);
++    expect(says()).toMatchObject({ plus: 150, name: "gift" });
++  });
++});
++
++describe("a plan that moves between two accounts", () => {
++  const SOMEBODY_ELSE = "22222222-2222-4222-8222-222222222222";
++  const move = (on: number, from: string[], to: string[]) => ({ id: `move-${on}`, type: "TRANSFER", store: "PLAY_STORE", environment: "PRODUCTION", transferred_from: from, transferred_to: to, event_timestamp_ms: day(on) });
++
++  it("is kept for both, and the one who loses it has their gift after the day it was paid to", async () => {
++    given(1);
++    await tell("INITIAL_PURCHASE", 0);
++    await opens(10);
++    await tell("RENEWAL", 30, { from: 30, to: 60 });
++    vi.setSystemTime(day(40));
++    expect(await deliver(move(40, [MEMBER, "$RCAnonymousID:1"], [SOMEBODY_ELSE]))).toBe(200);
++    expect(database().rows("plus_events").slice(-2)).toMatchObject([
++      { event_id: "move-40:from", user_id: MEMBER, type: "TRANSFER", reason: "TRANSFERRED_FROM", store: "PLAY_STORE", product_id: null, expires_at: null },
++      { event_id: "move-40:to", user_id: SOMEBODY_ELSE, type: "TRANSFER", reason: "TRANSFERRED_TO" },
++    ]);
++    expect(await looks(40.04)).toMatchObject({ added: 1 });
++    expect(says()).toEqual({ plus: 150, pro: null, name: "gift", renews: false });
++  });
++
++  it("is asked for again when it cannot be kept: nothing else says that it moved", async () => {
++    fails("plus_events", "upsert");
++    expect(await deliver(move(5, [MEMBER], [SOMEBODY_ELSE]))).toBe(500);
++    works();
++    expect(await deliver(move(5, [MEMBER], [SOMEBODY_ELSE]))).toBe(200);
++    expect(await deliver(move(5, [MEMBER], [SOMEBODY_ELSE]))).toBe(200);
++    expect(database().rows("plus_events")).toHaveLength(2);
++  });
++});
++
++describe("a word that comes late, for anybody (F-62, F-63)", () => {
++  it("a failed card told after it was mended takes no day, no renewal and sends no email", async () => {
++    await tell("INITIAL_PURCHASE", 0);
++    await tell("RENEWAL", 32, { from: 30, to: 60 });
++    world.mail.length = 0;
++    await tell("BILLING_ISSUE", 33, { told: 30 });
++    await tell("CANCELLATION", 33.01, { told: 30, cancel_reason: "BILLING_ERROR" });
++    expect(says()).toEqual({ plus: 60, pro: null, name: "google", renews: true });
++    expect(row()?.billing_issue_at).toBeNull();
++    expect(world.mail).toEqual([]);
++  });
++
++  it("a purchase told after its refund does not give it back, and nobody is welcomed to it", async () => {
++    await tell("EXPIRATION", 5, { to: 5, expiration_reason: "CUSTOMER_SUPPORT" });
++    await tell("INITIAL_PURCHASE", 6, { told: 0 });
++    expect(says()).toMatchObject({ plus: 5, name: "google" });
++    expect(world.mail).toEqual([]);
++  });
++});
++
++describe("two plans of one kind in two stores (F-69)", () => {
++  it("the end of the older one leaves the newer one's day, name and renewal", async () => {
++    await tell("INITIAL_PURCHASE", 0);
++    await tell("INITIAL_PURCHASE", 20, { store: "RC_BILLING", from: 20, to: 385, product_id: "purify_plus_year" });
++    await tell("CANCELLATION", 21, { cancel_reason: "UNSUBSCRIBE" });
++    expect(says()).toEqual({ plus: 385, pro: null, name: "stripe", renews: true });
++    await tell("EXPIRATION", 30, { expiration_reason: "UNSUBSCRIBE" });
++    expect(says()).toEqual({ plus: 385, pro: null, name: "stripe", renews: true });
++  });
++});
++
++describe("Plus that was given for good", () => {
++  const GOOD = { plus_until: "2099-12-31T00:00:00.000Z", plus_source: "legacy" };
++
++  it("is not touched by a word about Plus, and has its own name again after Pro", async () => {
++    holds(GOOD);
++    await tell("INITIAL_PURCHASE", 0);
++    expect(row()).toMatchObject({ plus_until: "2099-12-31T00:00:00+00:00", plus_source: "legacy" });
++    await tell("EXPIRATION", 30);
++    expect(row()).toMatchObject({ plus_until: "2099-12-31T00:00:00+00:00", plus_source: "legacy" });
++    await tell("INITIAL_PURCHASE", 40, { tier: "pro", from: 40, to: 70 });
++    expect(says()).toMatchObject({ pro: 70, name: "google" });
++    await tell("EXPIRATION", 70, { tier: "pro", from: 40, to: 70 });
++    expect(row()).toMatchObject({ plus_until: "2099-12-31T00:00:00+00:00", plus_source: "legacy" });
++  });
++
++  it("beside it a given Pro waits behind a paid one", async () => {
++    holds(GOOD);
++    given(1, { tier: "pro", days: 20 });
++    await tell("INITIAL_PURCHASE", 0, { tier: "pro" });
++    await opens(10);
++    await tell("RENEWAL", 30, { tier: "pro", from: 30, to: 60 });
++    expect(says()).toMatchObject({ pro: 60, name: "google", renews: true });
++    await tell("CANCELLATION", 40, { tier: "pro", from: 30, to: 60, cancel_reason: "UNSUBSCRIBE" });
++    expect(says()).toMatchObject({ pro: 80, name: "gift", renews: false });
++    expect(row()?.plus_until).toBe("2099-12-31T00:00:00+00:00");
++  });
++});
++
++describe("what was there before the words were kept", () => {
++  it("an older year: the gift opened on it waits whole, whichever word comes first", async () => {
++    for (const [type, on, is, then] of [
++      ["RENEWAL", 200, { from: 200, to: 565 }, { plus: 565, name: "google", renews: true }],
++      ["CANCELLATION", 100, { from: -165, to: 200, cancel_reason: "UNSUBSCRIBE" }, { plus: 290, name: "gift", renews: false }],
++      ["EXPIRATION", 200, { from: -165, to: 200 }, { plus: 290, name: "gift", renews: false }],
++    ] as const) {
++      afresh();
++      holds({ plus_until: iso(200), plus_source: "google", auto_renew: true });
++      given(1);
++      await opens(10);
++      expect(says()).toMatchObject({ plus: 290, name: "gift" });
++      expect(await looks(50)).toMatchObject({ added: 0 });
++      await tell(type, on, { ...is, product_id: "purify_plus_year" });
++      expect(says(), type).toMatchObject(then);
++    }
++    // After the renewal all ninety days are still there.
++    await tell("RENEWAL", 200, { from: 200, to: 565, product_id: "purify_plus_year" });
++    await tell("CANCELLATION", 300, { from: 200, to: 565, product_id: "purify_plus_year", cancel_reason: "UNSUBSCRIBE" });
++    expect(says()).toMatchObject({ plus: 655, name: "gift" });
++  });
++
++  it("a Plus that only RevenueCat knows of is theirs again after a Pro, and a gift is not cut by it", async () => {
++    // Bought on the website before November 2026, for a year. The row has named Google Play's Pro since then.
++    stores = [{ at: 0, event: word("INITIAL_PURCHASE", -100, { store: "RC_BILLING", from: -100, to: 265, product_id: "purify_plus_year" }) }];
++    given(1, { days: 14 });
++    await tell("INITIAL_PURCHASE", 0, { tier: "pro" });
++    await opens(10);
++    await tell("CANCELLATION", 20, { tier: "pro", cancel_reason: "UNSUBSCRIBE" });
++    expect(says()).toMatchObject({ plus: 44, pro: 30, name: "gift" });
++    await tell("EXPIRATION", 30, { tier: "pro" });
++    expect(says()).toMatchObject({ plus: 265, pro: 30, name: "stripe", renews: true });
++  });
++
++  it("a gift that a store's word took before this counts stays lost until he has seen who lost one, and comes back from the day that the switch names", async () => {
++    const since = (countsFrom() as number) - BEGINS;
++    const before = (days: number) => since / 86_400_000 - days;
++    for (const says53 of ["", new Date(day(before(30))).toISOString().slice(0, 10)]) {
++      afresh();
++      process.env.GIFT_DAYS = says53;
++      given(1, { opened: before(20) });
++      const lost = word("RENEWAL", before(10), { from: before(10), to: before(10) + 31 });
++      vi.setSystemTime(day(before(10)));
++      database().write("plus_events", null, { event_id: lost.id, user_id: MEMBER, type: "RENEWAL", store: "PLAY_STORE", environment: "PRODUCTION", product_id: "purify_plus_month", trial_conversion: null, reason: null, event_at: iso(before(10)), purchased_at: iso(before(10)), expires_at: iso(before(10) + 31) });
++      holds({ plus_until: iso(before(10) + 31), plus_source: "google", auto_renew: true, updated_at: iso(before(10)) });
++      await tell("CANCELLATION", 1 + since / 86_400_000, { from: before(10), to: before(10) + 31, cancel_reason: "UNSUBSCRIBE" });
++      expect(says().plus, says53 || "not set").toBeCloseTo(before(10) + 31 + (says53 ? 90 : 0), 6);
++      expect(says().name).toBe(says53 ? "gift" : "google");
++    }
++  });
++});
++
++describe("the switch", () => {
++  it("is on when nobody sets it, off at a word, and takes a day that is not later than its own", () => {
++    expect(countsFrom(undefined)).toBe(COUNTS_FROM);
++    expect(countsFrom(" ")).toBe(COUNTS_FROM);
++    for (const off of ["off", "OFF ", "0", "no", "false"]) expect(countsFrom(off)).toBeNull();
++    expect(countsFrom("2026-12-01")).toBe(Date.UTC(2026, 11, 1));
++    expect(countsFrom("2030-01-01")).toBe(COUNTS_FROM);
++    expect(countsFrom("on")).toBe(COUNTS_FROM);
++    expect(countsFrom("2026-13-45")).toBe(COUNTS_FROM);
++  });
++});
++
++describe("the hourly look", () => {
++  it("a plan that ends without a word: what is left begins within the hour, and is given back when it was paid for after all", async () => {
++    given(1);
++    await tell("INITIAL_PURCHASE", 0);
++    await opens(10);
++    await tell("RENEWAL", 30, { from: 30, to: 60 });
++    expect(await looks(59.9)).toMatchObject({ added: 0 });
++    // Ten minutes late is no end.
++    expect(await looks(60.005)).toMatchObject({ added: 0 });
++    expect(await looks(60.04)).toMatchObject({ looked: 1, added: 1, failed: 0 });
++    expect(says()).toEqual({ plus: 150, pro: null, name: "gift", renews: false });
++    expect(await looks(60.08)).toMatchObject({ added: 0 });
++    await tell("RENEWAL", 63, { told: 60, from: 60, to: 90 });
++    expect(says()).toEqual({ plus: 90, pro: null, name: "google", renews: true });
++  });
++
++  it("a gift that was opened and never written is written (F-54)", async () => {
++    given(1, { opened: 10 });
++    given(2, { opened: 12, tier: "pro", days: 7 });
++    expect(await looks(12.01)).toMatchObject({ added: 1 });
++    expect(says()).toEqual({ plus: 107, pro: 19, name: "gift", renews: false });
++  });
++
++  it("it leaves a Plus that he gave by hand, a product that nobody can name, and whoever has all that is theirs", async () => {
++    given(1, { opened: 10 });
++    holds({ plus_until: iso(15), plus_source: "comp" });
++    expect(await looks(12)).toMatchObject({ looked: 1, added: 0 });
++    // Once his is over, what is left of the gift is theirs.
++    expect(await looks(16)).toMatchObject({ added: 1 });
++    expect(says()).toMatchObject({ plus: 100, name: "gift" });
++
++    afresh();
++    given(1, { opened: 10 });
++    await tell("INITIAL_PURCHASE", 0, { product_id: "something_else" });
++    expect(await looks(31)).toMatchObject({ added: 0 });
++    // The word at hand says itself which plan it is, but the older one of that name cannot be placed.
++    await tell("INITIAL_PURCHASE", 32, { from: 32, to: 62 });
++    expect(says()).toMatchObject({ plus: 62, name: "google" });
++  });
++
++  it("one member's failure stops nobody", async () => {
++    const other = "33333333-3333-4333-8333-333333333333";
++    given(1, { opened: 10 });
++    database().write("gifts", null, { id: gift(2), user_id: other, tier: "plus", days: 30, claimed_at: iso(10) });
++    let once = 0;
++    database().before = (what) => (what.table === "entitlements" && what.does === "insert" && (once += 1) === 1 ? { message: "made-up failure" } : null);
++    expect(await looks(11)).toMatchObject({ looked: 2, added: 1, failed: 1 });
++    works();
++    expect(await looks(11.04)).toMatchObject({ added: 1, failed: 0 });
++    expect(database().rows("entitlements").map((x) => onDay(x.plus_until as string)).sort()).toEqual([100, 40]);
++  });
++
++  it("and before the day's emails, so that nobody with days left is told that they have none", async () => {
++    const { runLifecycle } = await import("@/lib/email/lifecycle");
++    given(1);
++    await tell("INITIAL_PURCHASE", 0);
++    await opens(10);
++    await tell("RENEWAL", 30, { from: 30, to: 60 });
++    world.mail.length = 0;
++    vi.setSystemTime(day(61));
++    await runLifecycle(database() as never, new Date());
++    expect(says()).toMatchObject({ plus: 150, name: "gift" });
++    expect(world.mail.map((m) => m.subject).filter((s) => /ended|ends/i.test(s))).toEqual([]);
++  });
++});
++
++describe("a free week for everybody, beside a gift", () => {
++  const week = (on: number) => {
++    vi.setSystemTime(day(on));
++    database().startPlusWeek("a-free-week", day(on + 7));
++  };
++
++  it("put on the end of a gift, it is so many days more of it, and no store takes them", async () => {
++    given(1);
++    await opens(0);
++    week(10);
++    expect(says()).toMatchObject({ plus: 97, name: "gift" });
++    await tell("INITIAL_PURCHASE", 20, { from: 20, to: 50 });
++    await tell("CANCELLATION", 21, { from: 20, to: 50, cancel_reason: "UNSUBSCRIBE" });
++    expect(says()).toMatchObject({ plus: 127, name: "gift" });
++  });
++
++  it("a gift opened in it comes after it, and the week's own end leaves the gift", async () => {
++    given(1, { days: 30 });
++    week(0);
++    expect(says()).toMatchObject({ plus: 7, name: "comp" });
++    await opens(2);
++    expect(says()).toMatchObject({ plus: 37, name: "gift" });
++    expect(await looks(3)).toMatchObject({ added: 0 });
++    vi.setSystemTime(day(7.01));
++    database().endPlusWeeks();
++    expect(says()).toMatchObject({ plus: 37, name: "gift" });
++    await tell("INITIAL_PURCHASE", 10, { from: 10, to: 40 });
++    await tell("CANCELLATION", 12, { from: 10, to: 40, cancel_reason: "UNSUBSCRIBE" });
++    expect(says()).toMatchObject({ plus: 67, name: "gift" });
++  });
++
++  it("where it waits for a plan to end, it waits for the gift as well, and then begins by itself", async () => {
++    given(1, { days: 14 });
++    await tell("INITIAL_PURCHASE", 0);
++    await opens(5);
++    await tell("UNCANCELLATION", 6);
++    week(10);
++    expect(database().rows("plus_weeks")).toMatchObject([{ kind: "kept", starts_at: null }]);
++    await tell("CANCELLATION", 20, { cancel_reason: "UNSUBSCRIBE" });
++    await tell("EXPIRATION", 30);
++    expect(says()).toMatchObject({ plus: 44, name: "gift" });
++    expect(await looks(43)).toMatchObject({ woken: 0 });
++    // The gift is used up, and no store has anything more to say.
++    expect(await looks(44.04)).toMatchObject({ woken: 1 });
++    expect(says()).toMatchObject({ plus: 51.04, name: "comp", renews: null });
++    expect(await looks(44.08)).toMatchObject({ woken: 0, added: 0 });
++  });
++
++  it("while a plan may still go on, it is not begun", async () => {
++    given(1, { days: 2, opened: 0 });
++    await tell("INITIAL_PURCHASE", 5, { from: 5, to: 35 });
++    week(10);
++    expect(database().rows("plus_weeks")).toMatchObject([{ kind: "kept" }]);
++    expect(await looks(35.5)).toMatchObject({ woken: 0 });
++    expect(await looks(37)).toMatchObject({ woken: 0 });
++    expect(await looks(38.1)).toMatchObject({ woken: 1 });
++  });
++});
+diff --git a/lib/gifts/__tests__/madeUpDatabase.ts b/lib/gifts/__tests__/madeUpDatabase.ts
+new file mode 100644
+index 000000000..6b66af89c
+--- /dev/null
++++ b/lib/gifts/__tests__/madeUpDatabase.ts
+@@ -0,0 +1,234 @@
++// A small database, kept in memory, that answers as the real one does through supabase-js: each statement by itself and
++// whole, a moment as Postgres tells it, a second row of one name refused, and the free week's own functions, which here
++// are the SQL of supabase/migrations/20261225151427_plus_week.sql said in TypeScript.
++//
++// `before` is asked ahead of each statement, so a test can hold it up, refuse it, or lose its answer.
++
++export type Row = Record<string, unknown>;
++export type Statement = { table: string; does: "read" | "insert" | "update" | "upsert" | "delete" | "call" };
++type Failure = { code?: string; message: string };
++type Answer = { data: unknown; error: Failure | null };
++/** Null lets it through. "lost": it is done, and whoever asked does not hear so. */
++export type Verdict = Failure | "lost" | null;
++
++const HOUR = 3_600_000;
++const DAY = 24 * HOUR;
++const MOMENT = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.(\d+))?(?:Z|[+-]\d\d:\d\d)$/;
++
++/** A moment as Postgres tells it, to the millionth of a second. Anything else as it is. */
++function told(v: unknown): unknown {
++  const m = typeof v === "string" ? MOMENT.exec(v) : null;
++  if (!m) return v;
++  const parts = (m[1] ?? "").slice(0, 6).replace(/0+$/, "");
++  return `${new Date(Date.parse(v as string)).toISOString().slice(0, 19)}${parts ? `.${parts}` : ""}+00:00`;
++}
++const stored = (row: Row): Row => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, told(v)]));
++const ms = (v: unknown) => (v ? Date.parse(String(v)) : NaN);
++
++/** What no two rows of a table may share. */
++const ONCE: Record<string, string> = { entitlements: "user_id", plus_events: "event_id", gifts: "id", email_sends: "dedupe_key", plus_lifetime: "user_id" };
++/** A column that was never written is null. */
++const EMPTY: Record<string, Row> = {
++  entitlements: { is_supporter: false, plus_until: null, plus_source: null, pro_until: null, auto_renew: null, billing_issue_at: null, updated_at: null },
++  gifts: { message: null, claimed_at: null },
++  plus_weeks: { starts_at: null, ends_at: null, settled_at: null },
++};
++
++class Query implements PromiseLike<Answer> {
++  private where: ((r: Row) => boolean)[] = [];
++  private by: { col: string; up: boolean }[] = [];
++  private span: [number, number] = [0, Infinity];
++  private does: Statement["does"] = "read";
++  private change: Row[] | Row = [];
++  private on: { onConflict?: string; ignoreDuplicates?: boolean } = {};
++  private one = false;
++
++  constructor(private db: MadeUpDatabase, private table: string) {}
++
++  private only(ok: (r: Row) => boolean) { this.where.push(ok); return this; }
++  select() { return this; }
++  returns() { return this; }
++  order(col: string, how?: { ascending?: boolean }) { this.by.push({ col, up: how?.ascending !== false }); return this; }
++  limit(n: number) { this.span = [0, n]; return this; }
++  range(from: number, to: number) { this.span = [from, to + 1]; return this; }
++  eq(col: string, v: unknown) { return this.only((r) => r[col] === told(v)); }
++  neq(col: string, v: unknown) { return this.only((r) => r[col] !== told(v)); }
++  is(col: string, v: unknown) { return this.only((r) => (r[col] ?? null) === v); }
++  not(col: string, _how: "is", v: unknown) { return this.only((r) => (r[col] ?? null) !== v); }
++  in(col: string, vs: readonly unknown[]) { return this.only((r) => vs.includes(r[col])); }
++  gt(col: string, v: string) { return this.only((r) => ms(r[col]) > ms(v)); }
++  gte(col: string, v: string) { return this.only((r) => ms(r[col]) >= ms(v)); }
++  lt(col: string, v: string) { return this.only((r) => ms(r[col]) < ms(v)); }
++  lte(col: string, v: string) { return this.only((r) => ms(r[col]) <= ms(v)); }
++  contains(col: string, part: Row) { return this.only((r) => Object.entries(part).every(([k, v]) => (r[col] as Row | undefined)?.[k] === v)); }
++  insert(rows: Row | Row[]) { this.does = "insert"; this.change = rows; return this; }
++  update(patch: Row) { this.does = "update"; this.change = patch; return this; }
++  upsert(rows: Row | Row[], on: { onConflict: string; ignoreDuplicates?: boolean }) { this.does = "upsert"; this.change = rows; this.on = on; return this; }
++  delete() { this.does = "delete"; return this; }
++  maybeSingle() { this.one = true; return this; }
++  single() { this.one = true; return this; }
++
++  private work(): Answer {
++    const rows = this.db.rows(this.table);
++    const hits = () => rows.filter((r) => this.where.every((ok) => ok(r)));
++    const out = (found: Row[]): Answer => ({ data: this.one ? (found[0] ? { ...found[0] } : null) : found.map((r) => ({ ...r })), error: null });
++    switch (this.does) {
++      case "read": {
++        const side = (a: Row, b: Row) => this.by.reduce((n, { col, up }) => n || String(a[col] ?? "").localeCompare(String(b[col] ?? "")) * (up ? 1 : -1), 0);
++        return out(hits().sort(side).slice(...this.span));
++      }
++      case "delete": {
++        const gone = hits();
++        for (const r of gone) rows.splice(rows.indexOf(r), 1);
++        return out(gone);
++      }
++      case "update":
++        return out(hits().map((r) => this.db.write(this.table, r, this.change as Row)));
++      default: {
++        const done: Row[] = [];
++        for (const row of [this.change].flat()) {
++          const once = this.on.onConflict ?? ONCE[this.table];
++          const was = once && row[once] !== undefined ? rows.find((r) => r[once] === row[once]) : undefined;
++          if (!was) done.push(this.db.write(this.table, null, row));
++          else if (this.does === "insert") return { data: null, error: { code: "23505", message: `duplicate key: ${once}` } };
++          else if (!this.on.ignoreDuplicates) done.push(this.db.write(this.table, was, row));
++        }
++        return out(done);
++      }
++    }
++  }
++
++  then<A, B>(yes?: ((v: Answer) => A | PromiseLike<A>) | null, no?: ((e: unknown) => B | PromiseLike<B>) | null) {
++    return this.db.ask({ table: this.table, does: this.does }, () => this.work()).then(yes, no);
++  }
++}
++
++export class MadeUpDatabase {
++  private tables = new Map<string, Row[]>();
++  private made = 0;
++  /** Asked ahead of each statement. */
++  before: (what: Statement) => Verdict | Promise<Verdict> = () => null;
++  /** How many statements it was asked, by table. */
++  asked: Record<string, number> = {};
++
++  constructor(readonly users: readonly string[]) {}
++
++  /** Another one with the same rows. */
++  copy(): MadeUpDatabase {
++    const other = new MadeUpDatabase(this.users);
++    other.tables = structuredClone(this.tables);
++    other.made = this.made;
++    return other;
++  }
++
++  /** The rows themselves, for a test to look at or to put there. */
++  rows(table: string): Row[] {
++    if (!this.tables.has(table)) this.tables.set(table, []);
++    return this.tables.get(table) as Row[];
++  }
++  from(table: string) {
++    return new Query(this, table);
++  }
++  rpc(name: string, args: Row = {}): PromiseLike<Answer> {
++    if (name === "upsert_entitlement") {
++      const { p_user_id: user_id, p_is_supporter: is_supporter, p_plus_until: plus_until, p_plus_source: plus_source, p_pro_until: pro_until } = args;
++      return this.from("entitlements").upsert({ user_id, is_supporter, plus_until, plus_source, pro_until, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
++    }
++    return this.ask({ table: name, does: "call" }, () => ({ data: null, error: null }));
++  }
++  auth = {
++    admin: {
++      getUserById: async (id: string) => ({ data: { user: { id, email: `${id.slice(0, 8)}@example.com` } }, error: null }),
++      listUsers: async () => ({ data: { users: this.users.map((id) => ({ id, email: `${id.slice(0, 8)}@example.com`, user_metadata: {} })) }, error: null }),
++    },
++  };
++
++  async ask(what: Statement, work: () => Answer): Promise<Answer> {
++    this.asked[what.table] = (this.asked[what.table] ?? 0) + 1;
++    const verdict = await this.before(what);
++    if (verdict && verdict !== "lost") return { data: null, error: verdict };
++    const answer = work();
++    return verdict === "lost" ? { data: null, error: { message: "the answer was lost" } } : answer;
++  }
++
++  /** One row, changed where it stands or made. */
++  write(table: string, was: Row | null, values: Row): Row {
++    let next = { ...(was ?? { id: `${table}-${(this.made += 1)}`.padEnd(24, "0"), created_at: told(new Date().toISOString()), ...EMPTY[table] }), ...stored(values) };
++    if (table === "entitlements") next = this.keepPlusWeek(next, was);
++    if (was) return Object.assign(was, next);
++    this.rows(table).push(next);
++    return next;
++  }
++
++  /** The guard on the row: a week that waits begins once both days are past, and one that runs is not written away. */
++  private keepPlusWeek(is: Row, was: Row | null): Row {
++    const now = Date.now();
++    const weeks = this.rows("plus_weeks").filter((w) => w.user_id === is.user_id);
++    if (ms(is.plus_until) > now + HOUR || ms(is.pro_until) > now + HOUR) {
++      const intoAWeek = was && is.plus_source === "comp" && was.plus_source !== "comp" && weeks.some((w) => ms(w.ends_at) === ms(is.plus_until));
++      return intoAWeek ? { ...is, auto_renew: null } : is;
++    }
++    let until = Math.max(0, ...weeks.filter((w) => w.kind !== "added" && !w.settled_at && ms(w.ends_at) > now).map((w) => ms(w.ends_at)));
++    if (!until) {
++      const waits = weeks.filter((w) => w.kind === "kept" && !w.settled_at && !w.starts_at);
++      if (waits.length) {
++        until = now + waits.reduce((n, w) => n + Number(w.days), 0) * DAY;
++        for (const w of waits) Object.assign(w, stored({ starts_at: new Date(now).toISOString(), ends_at: new Date(until).toISOString() }));
++      }
++    }
++    return until ? { ...is, plus_until: told(new Date(until).toISOString()), plus_source: "comp", auto_renew: null } : is;
++  }
++
++  /** Every account gets a free week now: at once, after what they pay for, or as so many days more of what they were given. */
++  startPlusWeek(offer: string, until: number, days = 7) {
++    const now = new Date().toISOString();
++    for (const user_id of this.users) {
++      const row = this.rows("entitlements").find((e) => e.user_id === user_id);
++      const access = Math.max(0, ...[row?.plus_until, row?.pro_until].map(ms).filter((d) => d > Date.now()));
++      if (access >= Date.UTC(2090, 0)) continue;
++      const kind = !access ? "running" : ["comp", "gift", "legacy", ""].includes(String(row?.plus_source ?? "")) ? "added" : "kept";
++      const ends = kind === "running" ? until : kind === "added" ? access + days * DAY : null;
++      const { plus_until = null, plus_source = null, auto_renew = null } = row ?? {};
++      const week = { offer, user_id, kind, days, starts_at: kind === "kept" ? null : now, ends_at: ends && new Date(ends).toISOString(), had_row: !!row, prior_plus_until: plus_until, prior_plus_source: plus_source, prior_auto_renew: auto_renew };
++      const kept = this.write("plus_weeks", null, week);
++      if (kind === "running") this.write("entitlements", row ?? null, { user_id, plus_until: kept.ends_at, plus_source: "comp", auto_renew: null, updated_at: now });
++      if (kind !== "added") continue;
++      this.write("entitlements", row ?? null, { plus_until: kept.ends_at, updated_at: now });
++      kept.settled_at = told(now);
++    }
++  }
++
++  /** Every ten minutes: a week that is over gives the row back what stood there, if it is the week's still. */
++  endPlusWeeks() {
++    const now = new Date().toISOString();
++    for (const w of this.rows("plus_weeks").filter((x) => x.kind === "running" && !x.settled_at && ms(x.ends_at) <= Date.now())) {
++      w.settled_at = told(now);
++      const rows = this.rows("entitlements");
++      const row = rows.find((e) => e.user_id === w.user_id && e.plus_source === "comp" && e.plus_until === w.ends_at);
++      if (!row) continue;
++      if (!w.had_row && !row.pro_until && !row.is_supporter && !row.billing_issue_at) rows.splice(rows.indexOf(row), 1);
++      else this.write("entitlements", row, { plus_until: w.prior_plus_until, plus_source: w.prior_plus_source, auto_renew: w.prior_auto_renew, updated_at: now });
++    }
++  }
++}
++
++/** Whoever chooses what comes next. */
++type Chance = { int: (from: number, to: number) => number };
++
++/** Several things at once, one statement at a time, in an order that is left to chance. */
++export async function atOnce<T>(db: MadeUpDatabase, chance: Chance, jobs: readonly (() => Promise<T>)[]): Promise<T[]> {
++  const waiting: (() => void)[] = [];
++  const ahead = db.before;
++  db.before = async (what) => {
++    await new Promise<void>((go) => waiting.push(go));
++    return ahead(what);
++  };
++  let done = false;
++  const all = Promise.all(jobs.map((job) => job())).finally(() => (done = true));
++  while (!done) {
++    await new Promise((r) => setImmediate(r));
++    if (waiting.length) waiting.splice(chance.int(0, waiting.length - 1), 1)[0]();
++  }
++  db.before = ahead;
++  return all;
++}
 diff --git a/lib/gifts/__tests__/madeUpLives.ts b/lib/gifts/__tests__/madeUpLives.ts
 new file mode 100644
-index 000000000..57bb85524
+index 000000000..fda8ce707
 --- /dev/null
 +++ b/lib/gifts/__tests__/madeUpLives.ts
-@@ -0,0 +1,281 @@
+@@ -0,0 +1,287 @@
 +// Made-up members, hour by hour: what they buy and are given, what the stores do, and what RevenueCat tells us of it.
 +// What is true is kept apart from what is told, and is counted by walking every hour. So the rule (../days.ts) and the
 +// webhook are held against something that has nothing in common with them.
@@ -716,7 +1683,9 @@ index 000000000..57bb85524
 +type Told = { at: number; event: Event };
 +type Paid = { tier: Tier; from: number; to: number };
 +export type Opened = { id: string; at: number; tier: Tier; days: number };
-+export type Life = { told: Told[]; paid: Paid[]; gifts: Opened[]; week: { from: number; to: number } | null; end: number };
++type Span = { from: number; to: number };
++/** `quiet`: time that was paid for, and that nobody could know of until later: a plan that came from another account, a failed card that was mended. */
++export type Life = { told: Told[]; paid: Paid[]; quiet: Span[]; gifts: Opened[]; week: Span | null; end: number };
 +
 +export function dice(seed: number) {
 +  let a = seed >>> 0;
@@ -747,7 +1716,7 @@ index 000000000..57bb85524
 +  { store: "RC_BILLING", tier: "pro" },
 +];
 +
-+type Sub = { tier: Tier; each: "month" | "year"; trial: boolean; from: number; to: number; renews: boolean; pauses: boolean; becomes: Tier | null; untold: boolean };
++type Sub = { tier: Tier; each: "month" | "year"; trial: boolean; from: number; to: number; renews: boolean; pauses: boolean; becomes: Tier | null; /** Since when it is theirs, until its first word comes. */ untold: number | null };
 +
 +function plansAt(place: (typeof PLACES)[number], life: Life, stop: number, r: Dice, moves: boolean) {
 +  const { store } = place;
@@ -757,7 +1726,8 @@ index 000000000..57bb85524
 +  const product = (s: Sub) => `purify_${s.tier}_${s.each}`;
 +  const next = (s: Sub, from: number) => months(from, s.each === "year" ? 12 : 1);
 +  const tell = (type: string, s: Sub, at: number, more: Record<string, unknown> = {}) => {
-+    s.untold = false;
++    if (s.untold !== null) life.quiet.push({ from: s.untold, to: at });
++    s.untold = null;
 +    life.told.push({
 +      at,
 +      event: {
@@ -788,12 +1758,12 @@ index 000000000..57bb85524
 +    if (!sub) {
 +      t += r.int(0, 40) * DAY + r.int(1, 23);
 +      if (t >= stop) break;
-+      const s: Sub = { tier: place.tier ?? (r.yes(0.7) ? "plus" : "pro"), each: r.yes(0.25) ? "year" : "month", trial: false, from: t, to: 0, renews: true, pauses: false, becomes: null, untold: false };
++      const s: Sub = { tier: place.tier ?? (r.yes(0.7) ? "plus" : "pro"), each: r.yes(0.25) ? "year" : "month", trial: false, from: t, to: 0, renews: true, pauses: false, becomes: null, untold: null };
 +      if (moves && r.yes(0.1)) {
 +        // A plan of theirs comes here from another account, in the middle of its time.
 +        s.from = t - r.int(1, 20) * DAY;
 +        s.to = Math.max(next(s, s.from), t + 5 * DAY);
-+        s.untold = true;
++        s.untold = t;
 +        pays(s, t);
 +        moved(t, SOMEBODY_ELSE, MEMBER);
 +      } else {
@@ -848,7 +1818,7 @@ index 000000000..57bb85524
 +      } else if (what === "pause" && store === "PLAY_STORE" && s.renews && !s.trial) {
 +        s.pauses = true;
 +        tell("SUBSCRIPTION_PAUSED", s, at);
-+      } else if (what === "away" && moves && !s.untold) {
++      } else if (what === "away" && moves && s.untold === null) {
 +        // It goes to another account. We are never told of it again, and they keep it here to the day it was paid to.
 +        moved(at, MEMBER, SOMEBODY_ELSE);
 +        sub = null;
@@ -893,6 +1863,7 @@ index 000000000..57bb85524
 +      const until = end + r.int(3, 16) * DAY;
 +      if (r.yes(0.6)) {
 +        const back = r.int(end + 1, until - 1);
++        life.quiet.push({ from: end, to: back });
 +        s.to = next(s, end);
 +        pays({ ...s, from: end });
 +        s.from = r.yes(0.5) ? back : end;
@@ -924,7 +1895,7 @@ index 000000000..57bb85524
 +export function life(seed: number, { places, gifts = 3 }: { places?: number; gifts?: number } = {}): Life {
 +  const r = dice(seed);
 +  const stop = r.int(120, 420) * DAY;
-+  const made: Life = { told: [], paid: [], gifts: [], week: null, end: stop };
++  const made: Life = { told: [], paid: [], quiet: [], gifts: [], week: null, end: stop };
 +  for (let i = gifts && r.int(1, gifts); i > 0; i -= 1) made.gifts.push({ id: `gift-${i}`, at: r.int(1, stop - 1), tier: r.yes(0.7) ? "plus" : "pro", days: r.of([7, 14, 30, 90, 365]) });
 +  if (r.yes(0.4)) {
 +    const from = r.int(1, stop - 8 * DAY);
@@ -947,8 +1918,8 @@ index 000000000..57bb85524
 +  return list.sort((a, b) => a.at - b.at);
 +}
 +
-+/** The truth, counted by walking every hour: in which they should have Plus, and Pro, and which of them are a gift's. */
-+export function truth({ paid, gifts, week, end }: Life) {
++/** The truth, counted by walking every hour: in which they should have Plus, and Pro, and in which a gift of theirs has days left, as far as anybody could know. */
++export function truth({ paid, quiet, gifts, week, end }: Life) {
 +  const hours = Math.max(end, ...gifts.map((g) => g.at)) + gifts.reduce((n, g) => n + g.days * DAY, 0) + 2;
 +  const plus = new Uint8Array(hours);
 +  const pro = new Uint8Array(hours);
@@ -958,21 +1929,23 @@ index 000000000..57bb85524
 +    plus.fill(1, p.from, p.to);
 +    if (p.tier === "pro") pro.fill(1, p.from, p.to);
 +  }
-+  const given = new Uint8Array(hours);
++  const holds = new Uint8Array(hours);
 +  const left = { plus: 0, pro: 0 };
 +  for (let h = 0; h < hours; h += 1) {
 +    for (const g of gifts) if (g.at === h) left[g.tier] += g.days * DAY;
++    if (left.plus + left.pro > 0) holds[h] = 1;
 +    if (!pro[h] && left.pro > 0) {
 +      left.pro -= 1;
-+      plus[h] = pro[h] = given[h] = 1;
++      plus[h] = pro[h] = 1;
 +    }
 +    if (!plus[h] && !free[h] && left.plus > 0) {
 +      left.plus -= 1;
-+      plus[h] = given[h] = 1;
++      plus[h] = 1;
 +    }
 +    if (free[h]) plus[h] = 1;
 +  }
-+  return { hours, plus, pro, given, plusEnds: plus.lastIndexOf(1) + 1, proEnds: pro.lastIndexOf(1) + 1 };
++  for (const q of quiet) holds.fill(0, q.from, q.to + 1);
++  return { hours, plus, pro, holds, plusEnds: plus.lastIndexOf(1) + 1, proEnds: pro.lastIndexOf(1) + 1 };
 +}
 +
 +export const at = (h: number) => BEGINS + h * HOUR;
@@ -980,10 +1953,10 @@ index 000000000..57bb85524
 +export { MEMBER };
 diff --git a/lib/gifts/days.server.ts b/lib/gifts/days.server.ts
 new file mode 100644
-index 000000000..aeca1b443
+index 000000000..71192bfa8
 --- /dev/null
 +++ b/lib/gifts/days.server.ts
-@@ -0,0 +1,315 @@
+@@ -0,0 +1,317 @@
 +import "server-only";
 +
 +// A gift's days, read and written (the rule is lib/gifts/days.ts; audit F-53).
@@ -991,7 +1964,7 @@ index 000000000..aeca1b443
 +// The store's webhook asks it at each word about a member's plan (afterWord), and the heartbeat once an hour
 +// (lookAtGifts). Only three kinds of member meet the rule:
 +//
-+//   a gift that they opened has days left
++//   a gift that they opened has days left, or was the last thing they had
 +//   two plans of one kind run at once, in two stores (audit F-69)
 +//   a word came after a newer one of the same plan, and names a later day: a purchase told after its refund (F-62)
 +//
@@ -1183,7 +2156,9 @@ index 000000000..aeca1b443
 +    const r = reckon(facts, now.getTime());
 +    const word = words.find((w) => w.id === atHand?.row.event_id);
 +    const passed = passedAt(word, words, first);
-+    const met = daysLeft(r) || (!!word && twoOfAKind(r, word, now)) || (passed.late && !passed.day);
++    // Used up or not: a word about Pro writes both days, one about Plus its own.
++    const given = daysLeft(r) || (!!word && (r.given.plus || (word.tier === "pro" && r.given.pro)));
++    const met = given || (!!word && twoOfAKind(r, word, now)) || (passed.late && !passed.day);
 +    if (!met && !written) break;
 +
 +    // Written only over the row that it was worked out from. If a store wrote in between, its word is there to be read.
@@ -1301,10 +2276,10 @@ index 000000000..aeca1b443
 +}
 diff --git a/lib/gifts/days.ts b/lib/gifts/days.ts
 new file mode 100644
-index 000000000..b54985ce8
+index 000000000..2983d3f62
 --- /dev/null
 +++ b/lib/gifts/days.ts
-@@ -0,0 +1,450 @@
+@@ -0,0 +1,459 @@
 +// A gift's days are never lost to a store (audit F-53).
 +//
 +//   A gift's day is used only on a day that nobody paid for.
@@ -1558,11 +2533,13 @@ index 000000000..b54985ce8
 +export type Reckoning = {
 +  /** What is left of their gifts at this moment, in milliseconds. */
 +  left: Record<Tier, number>;
++  /** Whose last day a gift gave them, rather than a plan. */
++  given: Record<Tier, boolean>;
 +  /** A plan goes on, and what is left waits. */
 +  waits: boolean;
 +  plusUntil: number | null;
 +  proUntil: number | null;
-+  /** Where the day comes from: a store, or "gift". */
++  /** Where the day comes from: a store, "gift", or "comp" for a free week. */
 +  source: string;
 +  renews: boolean;
 +  failedAt: number | null;
@@ -1612,8 +2589,11 @@ index 000000000..b54985ce8
 +  const runs = (p: Plan) => (p.state === "goes on" ? p.end + LATE : p.end) > now;
 +  const goesOn = plans.filter((p) => p.state === "goes on" && runs(p));
 +  const waits = goesOn.length > 0;
++  const lastPaid = end(paid);
++  const lastGiven = Math.max(plusEnds, proEnds);
 +  const proUntil = goesOn.some((p) => p.tier === "pro") ? end(pro) : Math.max(end(pro), proEnds);
-+  const plusUntil = waits ? end(paid) : Math.max(end(paid), plusEnds, proUntil, end(covered.filter((p) => p.start <= now)));
++  const free = covered.filter((p) => p.start <= now);
++  const plusUntil = waits ? lastPaid : Math.max(lastPaid, lastGiven, end(free.filter((p) => p.end < Infinity)));
 +
 +  // One row for all of it: it speaks of the Pro they pay for (audit F-64), or of the plan that runs longest.
 +  const longest = (some: readonly Plan[]) => some.toSorted((a, b) => b.end - a.end || Number(b.state === "goes on") - Number(a.state === "goes on")).at(0);
@@ -1621,10 +2601,12 @@ index 000000000..b54985ce8
 +  const top = longest(ahead.filter((p) => p.tier === "pro" && (p.state === "goes on" || p.end > now + DAY))) ?? longest(ahead) ?? longest(plans);
 +  return {
 +    left,
++    given: { plus: lastGiven > lastPaid, pro: proEnds > end(pro) },
 +    waits,
-+    plusUntil: Number.isFinite(plusUntil) ? plusUntil : null,
++    // Plus for good has no last day.
++    plusUntil: Number.isFinite(plusUntil) && end(free) < Infinity ? plusUntil : null,
 +    proUntil: Number.isFinite(proUntil) ? proUntil : null,
-+    source: (!waits && plusUntil > end(paid)) || !top ? "gift" : top.shop,
++    source: top && plusUntil <= lastPaid ? top.shop : plusUntil > lastGiven ? "comp" : "gift",
 +    renews: !!top && goesOn.includes(top),
 +    failedAt: top?.failedAt ?? null,
 +    plans,
@@ -1665,7 +2647,7 @@ index 000000000..b54985ce8
 +    ...(plus ? { plus_until: iso(r.plusUntil as number) } : {}),
 +    ...(pro ? { pro_until: iso(r.proUntil as number) } : {}),
 +    plus_source: name() ?? "legacy",
-+    auto_renew: r.renews,
++    auto_renew: r.source === "comp" ? null : r.renews,
 +    billing_issue_at: r.failedAt === null ? null : iso(r.failedAt),
 +  };
 +  const same =
@@ -1679,7 +2661,8 @@ index 000000000..b54985ce8
 +
 +/**
 + * A plan from before the stores' words were kept, or whose name does not say which plan it is: the row alone knows it.
-+ * It is there while a store is named and no word of that plan was kept; its first word says the rest.
++ * It is there while a store is named and no word of that plan was kept, nor of that very day; its first word says the
++ * rest.
 + *
 + * An event about Pro writes one day in both places, so two days that are the same are Pro's (ownPlus). Once they have
 + * had a Pro, the store named may be that one's, and the Plus beneath it from somewhere else.
@@ -1689,12 +2672,13 @@ index 000000000..b54985ce8
 +  if (!row?.plus_until || forGood(row) || !storeOfSource(shop)) return null;
 +  const tier: Tier = ownPlus(row) === null ? "pro" : "plus";
 +  const underPro = tier === "plus" && row.pro_until !== null;
-+  if (words.some((w) => w.tier === tier && w.end !== null && (underPro || w.shop === shop))) return null;
++  const end = Date.parse(row.plus_until);
++  if (words.some((w) => w.end !== null && ((w.tier === tier && (underPro || w.shop === shop)) || (w.shop === shop && Math.abs(w.end - end) <= MINUTE)))) return null;
 +  return {
 +    shop,
 +    tier,
 +    start: -Infinity,
-+    end: Date.parse(row.plus_until),
++    end,
 +    state: row.auto_renew === false ? "over" : row.billing_issue_at ? "failed" : "goes on",
 +    failedAt: day(row.billing_issue_at),
 +    words: new Set(),
