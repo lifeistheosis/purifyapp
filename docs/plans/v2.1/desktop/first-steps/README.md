@@ -4,6 +4,18 @@
 
 **The one picture of it:** `whole-way.jpg`, each step on a computer above and at a phone's width below. What a new reader meets today: `before.jpg`. The same steps in the apps' own build: `in-the-apps.jpg`.
 
+
+## A computer's own way (a drawing, waiting for his pick)
+
+`wide.jpg` shows each step drawn for a computer, 1024 px and wider, beside the step as it is built. It is **not** in
+`first-steps.patch`. The drawing's code is kept in `wide.patch`, which goes on top of it: a drawing, not yet checked on every
+palette, road or language. The picture stands on the left the whole height of the screen; the words, the choice and the
+white button keep their places on the right; no line is under 16 px. Looked at 1024 by 768, 1280 by 720, 1440 by 900 and
+1920 by 1080, and in Arabic at 1440.
+
+The icon of the day stands large only where the app has a large portrait. Most saints' icons are about 300 px wide, too small
+for that, and many days have none: then the church stands there with the day's name, and a small icon beside it.
+
 ## What a new reader meets
 
 | Step | What it is | Why |

@@ -1,0 +1,336 @@
+diff --git a/app/globals.css b/app/globals.css
+index b6975a96dc8f275ff85abf2dc629e19498ceca03..1033ae76c8487430ea326d8fdc18634d79a36cae 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -7114,7 +7114,113 @@ html[data-reading-mode="parchment"] .lic-notes .lic-note:target {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 2rem), transparent);
+ }
+-:where([data-motion="reduce"]) :is(.fs-in, .fs-ground) { animation: none; }
++/* A computer's own way through the first steps: the picture stands on the left the whole height of the screen, and the
++   words, the choice and the one white button keep their places on the right. */
++.fs-side { display: none; }
++@media (min-width: 1024px) and (min-height: 600px) {
++ [data-fs-wide] {
++  --side: 47vw;
++  --col: min(clamp(440px, 35vw, 620px), 53vw - 112px);
++  --col-at: calc(var(--side) + (53vw - var(--col)) / 2);
++  --way: clamp(92px, 13svh, 136px);
++  overflow-x: hidden;
++ }
++ [data-fs-wide] :is(.text-caption, .text-detail, .text-\[14\.5px\], .text-\[15px\]) { font-size: 16px; }
++ [data-fs-wide] .text-ui { font-size: 17px; }
++ [data-fs-wide] .fs-room { display: none; }
++ .fs-side {
++  display: block;
++  position: fixed;
++  inset-block: 0;
++  inset-inline-start: 0;
++  width: var(--side);
++  z-index: 0;
++  transition: opacity 700ms ease-out;
++ }
++ .fs-side[data-off] { opacity: 0; pointer-events: none; }
++ .fs-side-picture {
++  --to: to right;
++  position: absolute;
++  inset: 0;
++  -webkit-mask-image: linear-gradient(var(--to), #000 72%, rgb(0 0 0 / 0.55) 88%, transparent);
++  mask-image: linear-gradient(var(--to), #000 72%, rgb(0 0 0 / 0.55) 88%, transparent);
++ }
++ [dir="rtl"] .fs-side-picture { --to: to left; }
++ .fs-side-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: fs-in 900ms ease-out backwards; }
++ .fs-side:has(.fs-side-day)::after {
++  content: "";
++  position: absolute;
++  inset: auto 0 0;
++  height: 46%;
++  background: linear-gradient(to top, var(--color-night) 10%, color-mix(in srgb, var(--color-night) 84%, transparent) 46%, transparent);
++ }
++ .fs-side-day { position: absolute; z-index: 1; inset-inline: 56px 72px; bottom: calc(var(--way) - 40px); display: flex; align-items: flex-end; gap: 24px; }
++
++ /* The bar over the right side; over the whole screen where a step has it all. */
++ [data-fs-wide] .fs-top { margin-inline-start: calc(var(--col-at) - 14px); width: calc(var(--col) + 28px); min-height: 84px; padding: 20px 0 0; }
++ [data-fs-wide]:is([data-first-steps="background"], [data-first-steps="intent"]) .fs-top { margin-inline: 50px; width: auto; }
++
++ [data-fs-wide] :is([data-first-screen="prayer"], [data-first-screen="account"], [data-first-screen="church"], [data-first-screen="role"], [data-first-screen="week"]) {
++  margin-inline-start: var(--col-at);
++  width: var(--col);
++  flex: 1 0 auto;
++  padding-bottom: var(--way);
++ }
++ [data-fs-wide] :is([data-first-screen="prayer"], [data-first-screen="account"], [data-first-screen="week"], [data-first-screen="church"]) > div:not(.fs-room) {
++  display: flex; flex-direction: column; flex: 1 1 auto; max-width: none; max-height: none; margin: 0; padding: clamp(12px, 6svh, 72px) 0 0; text-align: start;
++ }
++ [data-fs-wide] .fs-way { position: relative; margin-top: auto; padding-top: 32px; }
++ [data-fs-wide] [data-first-screen="prayer"] .fs-way > button + button,
++ [data-fs-wide] [data-first-screen="account"] .fs-way > div > button:last-child { position: absolute; top: 100%; inset-inline: 0; margin: 6px auto 0; justify-content: center; }
++ [data-fs-wide] [data-first-screen="prayer"] h1 { margin-top: auto; font-size: 18px; }
++ [data-fs-wide] [data-first-screen="prayer"] p { font-size: clamp(38px, 3.1vw, 58px); line-height: 1.24; margin-top: 18px; margin-bottom: auto; text-wrap: balance; }
++ [data-fs-wide] :is([data-first-screen="account"], [data-first-screen="church"], [data-first-screen="week"]) h1 { font-size: clamp(36px, 3vw, 46px); line-height: 1.08; }
++ [data-fs-wide] [data-first-screen="account"] h1 { margin-top: auto; }
++ [data-fs-wide] [data-first-screen="account"] h1 + p { margin-top: 18px; margin-bottom: auto; font-size: 18px; }
++
++ [data-fs-wide] [data-first-screen="church"] { min-height: 0; flex: 1 1 0; }
++ [data-fs-wide] [data-first-screen="church"] > div { min-height: 0; padding-top: 8px; }
++ [data-fs-wide] [data-first-screen="church"] > div > div { padding: 0; position: relative; }
++ [data-fs-wide] [data-first-screen="church"] > div > div:last-child { padding-top: 16px; }
++ [data-fs-wide] [data-first-screen="church"] > div > div:last-child > p { display: none; }
++ [data-fs-wide] [data-first-screen="church"] > div > div:last-child > button + button { position: absolute; top: 100%; inset-inline: 0; margin: 6px auto 0; justify-content: center; }
++ [data-fs-wide] .fs-list { margin-inline: -16px; padding-inline: 0; }
++
++ [data-fs-wide] [data-first-screen="week"] ol { order: 1; margin-top: clamp(14px, 3svh, 32px); }
++ [data-fs-wide] [data-first-screen="week"] .fs-way { order: 2; padding-top: 16px; }
++ [data-fs-wide] [data-first-screen="week"] li { font-size: 18px; min-height: clamp(38px, 6.4svh, 62px); }
++ [data-fs-wide] [data-first-screen="week"] li > span:first-child { width: 72px; }
++ [data-fs-wide] [data-first-screen="week"] h1 + p { font-size: 18px; margin-top: 14px; }
++
++ /* Where from: one or two rows over the horizon, and the button well clear of its line. */
++ [data-fs-wide] [data-first-screen="background"] > div { max-width: 1112px; padding: 0 24px calc(16svh + 92px); justify-content: stretch; }
++ [data-fs-wide] [data-first-screen="background"] > div > div { flex: 1 1 auto; }
++ [data-fs-wide] [data-first-screen="background"] .ob-wf-cross { margin-top: auto; }
++ [data-fs-wide] [data-first-screen="background"] h2 { font-size: clamp(36px, 3vw, 46px); }
++ [data-fs-wide] [data-first-screen="background"] h2 + p { max-width: none; font-size: 18px; margin-top: 12px; }
++ [data-fs-wide] [data-first-screen="background"] [role="group"] { margin-top: clamp(20px, 4svh, 38px); gap: 12px; }
++ @media (max-width: 1199px) { .fs-side-day bdi { font-size: 28px; } .fs-side-day { inset-inline: 40px 48px; } }
++ @media (max-width: 1199px) { [data-fs-wide] [data-first-screen="background"] [role="group"] { max-width: 640px; } }
++ [data-fs-wide] .ob-pill { font-size: 17px; min-height: 50px; padding-inline: 24px; background: var(--color-night); }
++ [data-fs-wide] .ob-pill[aria-pressed="true"] { background: var(--color-paper); }
++ [data-fs-wide] [data-first-screen="background"] [aria-live] { min-height: 74px; margin-bottom: auto; }
++ [data-fs-wide] [data-first-screen="background"] .ob-says { max-width: none; font-size: 18px; margin-top: clamp(14px, 3svh, 26px); }
++ [data-fs-wide] [data-first-screen="background"] [aria-live] ~ div { order: 1; width: 340px; min-height: 52px; margin-top: 12px; padding-top: 0; }
++ [data-fs-wide] [data-first-screen="background"] [aria-live] ~ button { position: absolute; bottom: calc(16svh + 34px); margin: 0; color: color-mix(in srgb, var(--color-paper) 75%, transparent); }
++ [data-fs-wide] .ob-wf-horizon svg > :is(circle:nth-of-type(1), ellipse, circle:nth-of-type(2), circle:nth-of-type(4)) { display: none; }
++
++ /* What they are looking for: four across, all eleven in one look. */
++ [data-fs-wide] .fs-all { max-width: none; padding: 4px 64px var(--way); justify-content: stretch; }
++ [data-fs-wide] .fs-all > div { flex: 1 1 auto; }
++ [data-fs-wide] .fs-all h2 { font-size: clamp(36px, 3vw, 46px); }
++ [data-fs-wide] .fs-all h2 + p { font-size: 18px; }
++ [data-fs-wide] .fs-all ul { flex: 1 1 0; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 14px; margin-top: clamp(14px, 3svh, 28px); }
++ [data-fs-wide] .fs-all li > button { height: 100%; min-height: 104px; }
++ [data-fs-wide] .fs-all li .words-halo { font-size: 18px; inset-inline: 18px; bottom: 16px; }
++ [data-fs-wide] .fs-all .ob-foot { width: var(--col); margin: clamp(14px, 2.6svh, 24px) 0 0 auto; margin-inline: auto 0; padding: 0; background: none; }
++}
++:where([data-motion="reduce"]) :is(.fs-in, .fs-ground, .fs-side-img) { animation: none; }
++:where([data-motion="reduce"]) .fs-side { transition: none; }
+ :where([data-motion="reduce"]) .fs-part { transition: none; }
+ 
+ /* The moment reminders turn on (1.8, the owner's pick C of round 3, sheet
+diff --git a/components/onboarding/first/FirstSteps.tsx b/components/onboarding/first/FirstSteps.tsx
+index 8fca7e1552aac691a7a8bee6aa6e9569fcffcca2..9129f8932f2f7eaac7371fd4adfa97b0fa24363e 100644
+--- a/components/onboarding/first/FirstSteps.tsx
++++ b/components/onboarding/first/FirstSteps.tsx
+@@ -22,6 +22,7 @@ import { fileClergyRequest } from "@/lib/onboarding/clergyRequest";
+ import { beginCountRun, countFinished, countOnboarding, countPicks } from "@/lib/onboarding/count";
+ import { FIRST_STEPS_COUNT_VERSION as V, routeFor, type CountQuestion } from "@/lib/onboarding/counting";
+ import { countedStep, firstSteps, questionOf, readFirstMark, stepBefore, writeFirstMark, type FirstStart, type FirstStep } from "@/lib/onboarding/firstSteps";
++import { firstDayPicture } from "@/lib/onboarding/firstPictures";
+ import { FIRST_STEPS_CHURCH } from "@/lib/onboarding/flags";
+ import { leanOf, roadOf } from "@/lib/onboarding/road";
+ import { ROAD_PILLS, depthFor, focusesFor, togglePick, type Background, type Intent, type Level } from "@/lib/onboarding/space";
+@@ -59,6 +60,7 @@ import { lockBodyScroll, unlockBodyScroll } from "@/lib/ui/overlay";
+ 
+ import { ClergyRole } from "./ClergyRole";
+ import { Account, Finish, FirstWeek, HEADING, OnePrayer, PRAYER_PICTURE, TodayChurch } from "./Screens";
++import { Side, daySide } from "./Side";
+ import { YourChurch } from "./YourChurch";
+ 
+ /** One tap that answers and moves on: long enough to see the answer taken. */
+@@ -322,6 +324,14 @@ export function FirstSteps({
+   }
+   const skip = () => finish(step === "week", { to: "today" });
+ 
++  // A computer's left side: the icon under the prayer and the account, the day under the Church, day one's under the week.
++  const lead = week[0] ? firstDayPicture(week[0].key, intent) : null;
++  const side =
++    step === "prayer" || step === "account" ? { src: PRAYER_PICTURE, alt: t("onboard.first.icon"), focus: "50% 0%" }
++    : step === "church" ? daySide(day)
++    : step === "week" && lead ? { ...lead, alt: "" }
++    : null;
++
+   const question = questionOf(step);
+   // The prayer and the account have their own way past, and the finish passes by itself.
+   const skippable = step !== "prayer" && step !== "account" && step !== "finish";
+@@ -337,6 +347,7 @@ export function FirstSteps({
+       tabIndex={-1}
+       data-first-steps={step}
+       data-sans-headings=""
++      data-fs-wide=""
+       className={cn(
+         "fs-in fixed inset-0 isolate z-[100] flex flex-col bg-night text-paper outline-none [overflow-anchor:none]",
+         // The list of Churches scrolls inside its step; every other step scrolls whole, when it must.
+@@ -346,6 +357,7 @@ export function FirstSteps({
+       )}
+     >
+       {step === "background" ? <WhereFromSky /> : null}
++      <Side picture={side} day={step === "church" ? day : null} />
+       {bare ? null : (
+         <div className="fs-top relative z-10 flex shrink-0 items-center gap-3 px-3">
+           <button
+@@ -441,7 +453,7 @@ export function FirstSteps({
+           </div>
+         ) : null}
+         {step === "intent" && (
+-          <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-5 md:max-w-2xl md:justify-center md:py-6">
++          <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-5 md:max-w-2xl md:justify-center md:py-6 fs-all">
+             <LookingFor
+               roomy
+               picks={picks}
+diff --git a/components/onboarding/first/Screens.tsx b/components/onboarding/first/Screens.tsx
+index 769eae8bdd0ff20d94624584740525d234fdc6b8..8b5d0efe929d56aa8f282fa50ad23684b507a3c8 100644
+--- a/components/onboarding/first/Screens.tsx
++++ b/components/onboarding/first/Screens.tsx
+@@ -39,7 +39,7 @@ function Picture({ src, alt, focus, short = false }: { src: string; alt: string;
+ 
+ /** The words of a step under a picture: at the foot, where a thumb is. */
+ function Foot({ children, className }: { children: ReactNode; className?: string }) {
+-  return <div className={cn("relative mx-auto w-full max-w-md shrink-0 px-6 pb-5 md:pb-[8svh]", className)}>{children}</div>;
++  return <div className={cn("relative mx-auto w-full max-w-md shrink-0 px-6 pb-5 md:pb-[8svh] fs-foot", className)}>{children}</div>;
+ }
+ 
+ const longDay = (at: Date, locale: string) => new Intl.DateTimeFormat(dateLocale(locale), { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(at);
+@@ -139,7 +139,7 @@ export function OnePrayer({ onAmen, onNotNow }: { onAmen: () => void; onNotNow:
+         <p className="onboard-step-in mt-3 text-balance font-serif text-[29px] leading-[1.32] text-paper" style={{ animationDelay: "220ms" }}>
+           {t("prayers.today.jesusPrayerText")}
+         </p>
+-        <div className="onboard-step-in mt-8" style={{ animationDelay: "420ms" }}>
++        <div className="fs-way onboard-step-in mt-8" style={{ animationDelay: "420ms" }}>
+           <PrimaryButton onClick={onAmen}>{t("community.respond.amen")}</PrimaryButton>
+           <button type="button" onClick={onNotNow} className="mt-2 inline-flex min-h-11 items-center px-4 font-sans text-caption font-medium text-paper/70 transition-colors hover:text-paper">
+             {t("onboard.reminders.notNow")}
+@@ -186,7 +186,7 @@ export function Account({ onWithout, onSend, onSignedIn }: { onWithout: () => vo
+       <p className="onboard-step-in mt-3 font-sans text-ui leading-[1.6] text-paper/75" style={{ animationDelay: "120ms" }}>
+         {t("onboard.account.body")}
+       </p>
+-      <div className="onboard-step-in mt-auto pt-10" style={{ animationDelay: "200ms" }}>
++      <div className="fs-way onboard-step-in mt-auto pt-10" style={{ animationDelay: "200ms" }}>
+         <AccountStep onSkip={onWithout} skipLabel={t("onboard.account.skip")} onSend={onSend} onSignedIn={onSignedIn} />
+       </div>
+     </div>
+@@ -218,7 +218,7 @@ export function FirstWeek({ week, today, first, onBegin }: { week: readonly Week
+             {t(lead.bodyKey)}
+           </p>
+         ) : null}
+-        <div className="onboard-step-in mt-5" style={{ animationDelay: "260ms" }}>
++        <div className="fs-way onboard-step-in mt-5" style={{ animationDelay: "260ms" }}>
+           <PrimaryButton onClick={onBegin}>{t("onboard.day1.open")}</PrimaryButton>
+         </div>
+         <ol className="mt-5">
+diff --git a/components/onboarding/first/Side.tsx b/components/onboarding/first/Side.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..8583fd15f6c4b177b176a6424ead6c277ef4bd31
+--- /dev/null
++++ b/components/onboarding/first/Side.tsx
+@@ -0,0 +1,67 @@
++"use client";
++
++import { useEffect, useState } from "react";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { dateLocale } from "@/lib/i18n/deviceDates";
++import type { FrontDay } from "@/lib/marketing/frontDays";
++import { plainPictureUrl } from "@/lib/media/streamed";
++
++/** What stands on the left of a computer's screen: a picture, and where its middle is. */
++export type SidePicture = { src: string; alt: string; focus: string };
++export const CHURCH_PICTURE = "/front/church-2x.v1.avif";
++
++/** The day's portrait where there is one large enough to stand the height of a screen, and otherwise the church. */
++export function daySide(day: FrontDay | null): SidePicture {
++  const face = day?.face;
++  if (face?.picture.kind === "cover") return { src: face.picture.src, alt: "", focus: "50% 20%" };
++  return { src: CHURCH_PICTURE, alt: "", focus: "50% 50%" };
++}
++
++const FADE_MS = 900;
++
++/**
++ * The left of a computer's screen (1024 px and wider): one picture the whole height of it, which stays while the right side
++ * changes. A new one fades in over the last. A step that has the whole screen has none.
++ */
++export function Side({ picture, day }: { picture: SidePicture | null; day: FrontDay | null }) {
++  const { t, locale } = useTranslate();
++  const [layers, setLayers] = useState<SidePicture[]>(picture ? [picture] : []);
++  const top = layers[layers.length - 1];
++  if (picture && picture.src !== top?.src) setLayers([...layers.slice(-1), picture]);
++  useEffect(() => {
++    if (layers.length < 2) return;
++    const id = window.setTimeout(() => setLayers((l) => l.slice(-1)), FADE_MS + 100);
++    return () => window.clearTimeout(id);
++  }, [layers]);
++  const small = day?.face?.picture.kind === "icon" ? day.face.picture.src : null;
++  return (
++    <div className="fs-side" data-off={picture ? undefined : ""}>
++      <div className="fs-side-picture">
++        {layers.map((l) => (
++          // eslint-disable-next-line @next/next/no-img-element
++          <img key={l.src} src={plainPictureUrl(l.src)} alt={l.alt} draggable={false} className="fs-side-img" style={{ objectPosition: l.focus }} />
++        ))}
++      </div>
++      {day ? (
++        <div className="fs-side-day" data-wide-day="">
++          {small ? (
++            // eslint-disable-next-line @next/next/no-img-element
++            <img key={small} src={small} alt="" className="ob-says h-[132px] w-auto shrink-0 rounded-xl" />
++          ) : null}
++          <p key={`${day.day}${day.name}`} className="ob-says min-w-0">
++            <span className="block font-sans text-[18px] font-medium leading-[1.4] text-paper/85">
++              {new Intl.DateTimeFormat(dateLocale(locale), { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(day.at)}
++              {day.fast ? ` · ${t(`calendar.fast.${day.fast}.label`)}` : null}
++            </span>
++            {day.name ? (
++              <bdi lang="en" dir="ltr" className="mt-2 block text-balance font-sans text-[34px] font-bold leading-[1.12] tracking-[-0.025em] text-paper rtl:text-right">
++                {day.name}
++              </bdi>
++            ) : null}
++          </p>
++        </div>
++      ) : null}
++    </div>
++  );
++}
+diff --git a/lib/onboarding/__tests__/firstWeek.test.ts b/lib/onboarding/__tests__/firstWeek.test.ts
+index 955453543ef6e04fbd40463b9707b20f85466d17..0fe10969d3760aa18d2fee0d64e29603adb0a9ab 100644
+--- a/lib/onboarding/__tests__/firstWeek.test.ts
++++ b/lib/onboarding/__tests__/firstWeek.test.ts
+@@ -114,6 +114,16 @@ describe("its picture", () => {
+     for (const src of seen) expect(fs.existsSync(`public${src}`), src).toBe(true);
+   });
+ 
++  it("never sets one saint's name beside another's face", () => {
++    for (const step of Object.values(WEEK_STEPS)) {
++      if (!step.href.startsWith("/saints/")) continue;
++      for (const first of INTENTS) {
++        const { src } = firstDayPicture(step.key, first);
++        expect(src, step.key).toMatch(new RegExp(`${step.href.slice("/saints/".length)}|/history/media/(pentecost|council-of-chalcedon)`));
++      }
++    }
++  });
++
+   it("is asked of the website in the apps, which carry no cover of their own for it", () => {
+     // Walked in the apps' own export, 2026-12-27: asked of the app itself, the picture of day one never came.
+     expect(fs.readFileSync("components/onboarding/first/Screens.tsx", "utf8")).toContain("src={plainPictureUrl(src)}");
+diff --git a/lib/onboarding/firstPictures.ts b/lib/onboarding/firstPictures.ts
+index d01c0baf385025b80df3ac2966ec89d8b242d7b3..25adb420f37bd61440705bf21b38875f255fb2eb 100644
+--- a/lib/onboarding/firstPictures.ts
++++ b/lib/onboarding/firstPictures.ts
+@@ -5,7 +5,8 @@
+ // A cover, or a picture of Church history: the apps ask the website for those, so on a first open with no signal the
+ // week stands on the page's own ground, and its words are the same.
+ //
+-// St Ignatius has none here: his icon is on the heritage list (lib/marketing/heritagePictures.ts), which keeps it from any
++// A saint's day never stands beside another saint's face: St Leo has the council his letter was read at (his own portrait
++// here is a Western one), and St Ignatius the apostles he learned from. His own is not here: that icon is on the heritage list (lib/marketing/heritagePictures.ts), which keeps it from any
+ // place where Purify is shown to win people over, and a first open is close to one.
+ 
+ import type { Intent } from "./space";
+@@ -19,6 +20,8 @@ const STEP_PICTURES: Readonly<Partial<Record<WeekStepKey, Omit<AnswerPicture, "s
+   prayFathers: { src: "/covers/saints/basil-the-great.v1.jpg", focus: "50% 8%" },
+   nicaea: { src: "/history/media/first-council-of-nicaea.v1.jpg", focus: "50% 20%" },
+   pentecost: { src: "/history/media/pentecost.v1.jpg", focus: "50% 20%" },
++  leo: { src: "/history/media/council-of-chalcedon.v1.jpg", focus: "50% 12%" },
++  ignatius: { src: "/history/media/pentecost.v1.jpg", focus: "50% 20%" },
+   maryOfEgypt: { src: "/covers/authors/mary-of-egypt.v1.jpg", focus: "50% 8%" },
+   jesusPrayer: { src: "/covers/authors/gregory-palamas.v1.jpg", focus: "50% 8%" },
+ };
