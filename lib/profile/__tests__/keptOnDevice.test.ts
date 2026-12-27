@@ -83,9 +83,11 @@ describe("a name kept on the device, before the network answers", () => {
 });
 
 describe("a supporter's mark", () => {
-  it("stays beside a name set smaller, whatever part of a pixel the row has", async () => {
+  // A phone's larger letters (Android) multiply every size of letters, and the computed size holds that already.
+  it.each([1, 1.15, 1.3])("stays beside a name set smaller, whatever part of a pixel the row has, letters times %s", async (phone) => {
     vi.stubGlobal("document", {});
-    vi.stubGlobal("getComputedStyle", () => ({ fontSize: "30px" }));
+    vi.stubGlobal("getComputedStyle", (el: { style: { fontSize: string } }) => ({ fontSize: `${parseFloat(el.style.fontSize || "30") * phone}px` }));
+    const full = 30 * phone;
     const { useNameFits: fit } = await import("@/components/profile/nameFits");
     const box = (width: number) => ({ clientWidth: Math.round(width), getBoundingClientRect: () => ({ width }), dataset: {} as Record<string, string> });
     const under: string[] = [];
@@ -96,8 +98,8 @@ describe("a supporter's mark", () => {
         at.refs = [line, box(beside), word];
         fit("a_name", true, true);
         const room = "ownLine" in line.dataset ? whole : beside;
-        const size = parseFloat(word.style.fontSize || "30");
-        if (size < 30 && (wide * size) / 30 + 25 > room) under.push(`${wide.toFixed(2)} at ${size}px in ${room}`);
+        const size = parseFloat(word.style.fontSize || "30") * phone;
+        if (word.style.fontSize && (wide * size) / full + 25 > room) under.push(`${wide.toFixed(2)} at ${size}px in ${room}`);
       }
     }
     expect(under).toEqual([]);

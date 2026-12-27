@@ -43,12 +43,15 @@ export function useNameFits(name: string, mark: boolean, on: boolean) {
       let room = Math.floor(column.getBoundingClientRect().width);
       if (!room || need <= room) return;
       const full = parseFloat(getComputedStyle(el).fontSize);
+      // A phone's larger letters (Android) multiply every size once more, the one set below too.
+      el.style.fontSize = "100px";
+      const phone = parseFloat(getComputedStyle(el).fontSize) / 100;
       const sized = () => Math.min(full, (full * (room - (mark ? MARK : 0))) / need);
       if (sized() < BESIDE_MIN) {
         line.dataset.ownLine = "";
         room = Math.floor(line.getBoundingClientRect().width);
       }
-      el.style.fontSize = `${Math.max(LEAST, Math.floor(sized() * 10) / 10)}px`;
+      el.style.fontSize = `${Math.max(LEAST, Math.floor(sized() * 10) / 10) / phone}px`;
     };
     fit();
     let gone = false;
