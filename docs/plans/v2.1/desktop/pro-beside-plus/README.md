@@ -1,6 +1,16 @@
 # A Pro that was given, beside a Plus they pay for
 
-**State: live since December 27, 2026, 04:36 UTC (`main`, `46d83cb2c`), after its checker's yes (`check.md`).** What the checker left, and finding F-60, is a second patch over this one, with the checker's yes: `after-check.md`. It is not live yet. Finding F-58. One patch, for the website's server alone: no SQL, no new word for a reader, nothing the apps call. Nothing of production was read or called for it: every member, and every answer of RevenueCat, is made up.
+**State: live since December 27, 2026, 04:36 UTC (`main`, `46d83cb2c`), after its checker's yes (`check.md`).** Finding F-58. One patch, for the website's server alone: no SQL, no new word for a reader, nothing the apps call. Nothing of production was read or called for it: every member, and every answer of RevenueCat, is made up.
+
+**Three patches lie over it, each of its own, in this order. None is live yet, and each waits for Edgar's typed yes:**
+
+| | What it mends | Where it stands |
+|---|---|---|
+| `after-check.patch` (`after-check.md`) | A Pro just bought is lost when two words of a store cross (F-60), and what the checker of this one left | Its checker's yes, twice, the last at 08:01 UTC |
+| `longer-plus.patch` (`longer-plus.md`) | A Plus they paid for is lost when a shorter Pro on top of it ends (F-61). **It needs `after-check.patch`** | Finished, with the same checker |
+| `gift-door.patch` (`gift-door.md`) | A gift that is opened writes over what a store has just written (F-66). **It needs three: `../gift/gift.patch`, `after-check.patch` and `longer-plus.patch`** | Built. Its trials still run |
+
+`give-back.sql` is for those who were hit before the mends are live. It writes, so it wants a typed yes of its own.
 
 - **What a member would have seen:** they pay for Plus, are given Pro, and within two renewals an email says they were charged twice, their own payment goes back and their Plus is ended (on Apple, they are told to ask Apple for the money). If their card fails, nobody tells them.
 - **What they see now:** nothing. Their Plus renews, their Pro stays, and if their card fails they are told. A gift or a comp from before the mend is safe as it stands, renewed or not, and nothing is touched in production for it.

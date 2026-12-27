@@ -1,6 +1,6 @@
 # A Pro just bought is never written away, and what else the checker of F-58 left
 
-**State: the checker's yes, December 27, 2026, 06:58 UTC (`check.md`). Its three small wishes are in since, and it looks at those alone (below, "After the checker's word").** Finding F-60, and the narrow hole of F-58. One patch for the website's server alone, over what is live. No SQL, and nothing the apps call. Nothing of production was read or called: every member, and every answer of RevenueCat, is made up.
+**State: the checker's yes, December 27, 2026, 06:58 UTC, and again at 08:01 UTC with its three small wishes in: nothing is left of what it had found (`check.md`).** Finding F-60, and the narrow hole of F-58. One patch for the website's server alone, over what is live. No SQL, and nothing the apps call. Nothing of production was read or called: every member, and every answer of RevenueCat, is made up.
 
 - **What a member would have seen:** they step up from Plus to Pro in the App Store, two words of the store cross on the way, and the Pro they just paid for is gone from their account. They keep Plus to the end of the old plan, and then have nothing until Pro renews.
 - **What they see now:** nothing. The Pro stays.
@@ -75,7 +75,7 @@ Each on the final code, laid over the live tree, December 27.
 | `scripts/apps-compat.mjs` on `main` with this patch, and on round 2 with it | It passes for 1.9 and 2.0: nothing they stream or call is lost |
 | Laid over `main` and over `round-2.json` (as at 07:30 UTC) | It goes on clean, and so does every patch of the round after it. On the round's own tree the types are clean |
 
-**Not checked:** the real RevenueCat. How near two words of one member land in life. Whether anybody has lost a Pro this way: the last row of `../gift-days/what-the-stores-say.sql` counts them, for him alone. The apps' export was not built, since no page, style or code of theirs is touched.
+**Not checked:** the real RevenueCat. How near two words of one member land in life. Whether anybody has lost a Pro this way: the last rows of `../gift-days/what-the-stores-say.sql` count them, for him alone, and `give-back.sql` puts them right at a typed yes of its own (`longer-plus.md`, "Those who were hit before it is live"). The apps' export was not built, since no page, style or code of theirs is touched.
 
 **`same.mjs`** runs on the checker's bench: copy it into `../gift/check/`, and run it with `OLD=<a tree of today's code>`.
 
@@ -83,12 +83,13 @@ Each on the final code, laid over the live tree, December 27.
 
 Each has its own number in `docs/audit/findings.yaml`. All are older than both mends, and live.
 
-- **F-61, and I would mend this next.** Somebody who has paid for a year of Plus and takes a month of Pro on top loses the rest of the year when Pro ends, though our own email told them "The time you paid for still runs". The same after a free week of Pro they do not go on with. There is a cure without SQL.
+- **F-61, mended since, in the patch over this one (`longer-plus.md`).** Somebody who has paid for a year of Plus and takes a month of Pro on top loses the rest of the year when Pro ends, though our own email told them "The time you paid for still runs". The same after a free week of Pro they do not go on with.
+- **F-66, this fault by another door, mended too (`gift-door.md`):** a gift that is opened in the same moment writes off a Pro just bought. The gift's checker found it.
 - **F-64.** Somebody who steps up to Pro is asked by email why they are leaving, and later told that their Pro ends, though it renews.
 - **F-62 and F-63,** numbers 2 and 3 of the older list: a late word of a failed card takes paid days away; a late renewal says that a plan renews which was turned off. One comparison cures both, but it stands before every write, so it wants a patch of its own.
 - **F-65.** A Plus that is charged a day ahead, or is set to become a year, is not seen as one that will charge. It is caught when it does.
 - Without a number: at a step up, word of the change that comes first, with a day already past, can begin a free week that was waiting, so that it runs beside Pro.
 
-`next-tests.patch` lays two tests over this patch, for F-61 and F-64, eight cases in all. They fail until those are mended.
+`next-tests.patch` lays one test over `longer-plus.patch`, for F-64, two cases. They fail until it is mended.
 
 **The mend of F-53 lies over this one.** It changes the same write, for members with an opened gift (`../gift-days/README.md`).

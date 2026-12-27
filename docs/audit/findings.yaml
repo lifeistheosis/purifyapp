@@ -2520,9 +2520,10 @@ findings:
       since: a member's first plan could still lose its Pro when making the row
       failed at that very moment, because upsert_entitlement was the way out.
       Nothing is written in another way now, and RevenueCat sends the event
-      again. The fault is live until the patch is up.
+      again. The checker said yes to that too, at 08:01 UTC, and nothing is left
+      of what it had found. The fault is live until the patch is up.
     evidence: app/api/billing/revenuecat/route.ts (the row is read, then upsert_entitlement writes every column); docs/plans/v2.1/desktop/pro-beside-plus/check.md, "Older than the mend"; lib/billing/__tests__/webhookGrant.test.ts in the patch, every order of two crossing events
-    action: the checker's look at the small change after its yes, then the owner's look at the new words of one email (after-check.md) and his "put it live"
+    action: the owner's look at the new words of one email (after-check.md) and his "put it live"
     safe_to_automate: false
     review: owner
 
@@ -2546,13 +2547,22 @@ findings:
       in all six pairs of stores tried, on the live code and with the mend of
       F-60. At a step up inside the App Store it does not arise, since there Pro
       takes the place of the Plus and Apple settles the rest.
-      Cure without SQL: when an event says that Pro is over, RevenueCat is asked
-      what else gives them access, as plusBesidePro asks it already, and that
-      plan's day and store go on the row; when it can not say, the owner is
-      told. The rule planned for F-53 lets a newer plan cut an older one short,
-      as today's code does, so its builder has to know of this.
-    evidence: lib/billing/webhookGrant.ts (an event about Pro writes plus_until too); lib/email/templates/account.ts (plusOffForProEmail); components/billing/PlusPaywall.tsx:178 (a member with Plus is shown Pro)
-    action: the owner's word, then a small patch over the mend of F-60 with a checker of its own
+      Built the same day in
+      docs/plans/v2.1/desktop/pro-beside-plus/longer-plus.patch, over the mend
+      of F-60 and without SQL. An event about Pro leaves a longer Plus of their
+      own where it stands, the Plus given for good to readers from before the
+      paywall too. When Pro is over, RevenueCat is asked what they have left of
+      one, and that day and store go on the row. When it can not say, no day is
+      changed and the owner is told. A Plus that was refunded does not come
+      back. The fault is live until the patch is up.
+      Whoever was hit before that: the last rows of
+      docs/plans/v2.1/desktop/gift-days/what-the-stores-say.sql count them, for
+      the owner alone. Under a Pro that still runs the mend puts them right by
+      itself at its end. Under one that is over it is
+      docs/plans/v2.1/desktop/pro-beside-plus/give-back.sql, which writes, and
+      wants a typed yes of its own.
+    evidence: lib/billing/webhookGrant.ts (an event about Pro writes plus_until too); lib/email/templates/account.ts (plusOffForProEmail); components/billing/PlusPaywall.tsx:178 (a member with Plus is shown Pro); docs/plans/v2.1/desktop/pro-beside-plus/longer-plus.md
+    action: the checker of F-58 and F-60, then the owner's "put it live", best in one push with F-60
     safe_to_automate: false
     review: owner
 
@@ -2636,6 +2646,94 @@ findings:
     action: with the next change to that file, after a look at what a cancel does to each of the two
     safe_to_automate: false
     review: none
+
+  - id: F-66
+    title: Opening a gift can write away a plan that was bought in the same moment
+    area: billing/gifts
+    severity: P1
+    confidence: confirmed
+    status: confirmed
+    status_notes: >-
+      Found 2026-12-27 by the checker of the gift. F-60's fault by another door,
+      live today. Opening a gift reads the member's row and at the end writes
+      the whole of it back, so what a store wrote in between is gone. A gift of
+      Plus takes a Pro just bought off the row: 21 times of 80 on the live code
+      and 69 of 80 with round 2's gift, when the store's word comes within a
+      quarter of a second after the tap. The same moment has more victims, seen
+      while the mend was built: a plan of the gift's own kind that was just
+      bought or renewed is cut to the gift's days, one that was just refunded
+      comes back, and of two gifts opened at once one is lost. They have paid
+      and do not have it until that plan renews, as in F-60.
+      Built the same day in
+      docs/plans/v2.1/desktop/pro-beside-plus/gift-door.patch, without SQL. A
+      gift writes its own days and nothing else, worked out on the row as it
+      stands at that moment, and only while neither day there has moved since. A
+      gift of Plus writes the day and the source of Plus alone. When an answer
+      is lost its days are not added twice. The fault is live until the patch is
+      up.
+    evidence: app/api/gifts/claim/route.ts (the row is read, then upsert_entitlement writes every column); docs/plans/v2.1/desktop/gift/check.md, "New, worst first", number 1; docs/plans/v2.1/desktop/gift/check/crossing.mjs, part "store"
+    action: the gift's checker, then the owner's "put it live", with the gift of round 2 or after it, since the patch lies over gift/gift.patch and the mends of F-60 and F-61
+    safe_to_automate: false
+    review: owner
+
+  - id: F-67
+    title: The plan's page says "Renews on" of a plan that was turned off
+    area: account
+    severity: P3
+    confidence: high
+    status: confirmed
+    status_notes: >-
+      Read 2026-12-27 by the builder of F-61. The page names the last day of a
+      plan from a store as the day it renews on, whether its renewal is on or
+      off. Whoever turned it off reads that it goes on, and may turn it off a
+      second time or write to us. Once F-61 is mended more members read it, since
+      we turn the renewal of a Plus off when Pro is bought. The row knows
+      (auto_renew), and the page has the word "Until" already.
+    evidence: components/premium/PlanScreen.tsx (billing); lib/premium/lifetimeBilling.server.ts (settleOnPro)
+    action: after 2.1, for the website and the next build of the apps; auto_renew has to reach the page, and F-64 comes first, or the word is wrong for whoever steps up to Pro
+    safe_to_automate: false
+    review: owner
+
+  - id: F-68
+    title: Plus given by hand takes the place of a longer plan they have paid for
+    area: billing/admin
+    severity: P2
+    confidence: confirmed
+    status: confirmed
+    status_notes: >-
+      Read 2026-12-27 by the builder of F-61. The admin's own button for a comp
+      writes today plus so many days over whatever stands there, and a comp of
+      Plus takes any Pro off. Beside a plan that runs longer it takes days away,
+      until that plan's next event. The words beside the button say that
+      "granting again extends the end date", which it does not. The code knows
+      it and keeps the row as it was in the activity log, so each one can be
+      found and put back. Only an admin can press it.
+    evidence: app/api/admin/subscriptions/comp/route.ts (the upsert, and the comment over it); components/admin/tabs/SubscriptionsTab.tsx:491
+    action: with F-53, by the way of writing that F-66 brought (each day only where it is the later one), and true words beside the button. It is the last door that writes the whole row. Until then, a gift in place of a comp for anyone who pays
+    safe_to_automate: false
+    review: owner
+
+  - id: F-69
+    title: Of two plans of one kind in two stores, the older one's end takes the newer one's paid days
+    area: billing
+    severity: P2
+    confidence: confirmed
+    status: confirmed
+    status_notes: >-
+      Found 2026-12-27 by the checker of F-60, live today. The row holds one day
+      of Plus and one of Pro, and each event writes its own over it, whichever
+      store it comes from. So somebody who moved their Plus or their Pro from
+      one store to another loses the newer one's days at the older one's end, or
+      at a late word or refund of it, until the newer plan's next event. Our own
+      screens never sell a plan that runs, so it takes a purchase after the older
+      one is over and a word that comes late, or a purchase outside of them.
+      The mend of F-61 does not touch it.
+      Cure without SQL, in the rule planned for F-53: each store's own newest
+      word counts, and the longest plan stands.
+    evidence: lib/billing/webhookGrant.ts (grantColumns); docs/plans/v2.1/desktop/gift/check/plan-ends.mjs, parts "same" and "cross"
+    action: with F-53 (docs/plans/v2.1/desktop/gift-days/README.md, "Two things found since")
+    safe_to_automate: false
+    review: owner
 
 corrections:
   - id: C-01

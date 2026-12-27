@@ -22,6 +22,11 @@ It is his own rule twice already: the free week waits for the end of a paid plan
 
 A given Pro runs at once beside a paid Plus and waits behind a paid Pro. A given Plus waits behind either. **A member with no opened gift never meets the rule:** today's lines write their row.
 
+**Two things found since, which the build covers with the same reading of the words:**
+
+- **Two plans of one kind in two stores (F-69).** Each store's own newest word counts, and the longest plan stands. Today the older one's end, or its late refund, takes the newer one's paid days. This one is for every member, so those with two such plans meet the rule as well.
+- **Plus given for good** to readers from before the paywall (`legacy`) is a gift without an end. Pro no longer takes it (F-61), but a store's word about Plus itself still does.
+
 ## How it is exact without SQL
 
 No date is added to or cut. The day is worked out anew each time from what is already kept: `gifts` (how long, and when opened), `plus_events` (each word of a store since November 2026, with the start and end it speaks of) and the free week. A plan older than that is known from its row and its next word.
@@ -41,7 +46,7 @@ No date is added to or cut. The day is worked out anew each time from what is al
 
 ## The files, in two parts, over the mend of F-58
 
-The mend of F-60 (a word about Plus never writes the day of Pro) touches the same lines of the webhook, for every member. It goes in first; this one is laid over it.
+The mends of F-60 (a word about Plus never writes the day of Pro) and F-61 (a Plus they paid for outlives a shorter Pro) touch the same lines of the webhook, for every member. They go in first; this one is laid over them.
 
 1. **The days are safe.** It needs nothing of round 2, so it can go up with the first push after his yes and its checker's. New: `lib/gifts/days.ts` (the rule), `lib/gifts/days.server.ts` (what it reads). Changed: `app/api/billing/revenuecat/route.ts`, `lib/billing/webhookGrant.ts` (its comment), `lib/billing/plusEvents.ts`, `lib/ops/maintenance.ts`, `lib/email/lifecycle.ts` (the look comes before the day's emails), `lib/premium/lifetimeServer.ts` (it takes a member's newest word, whatever it is, so it must pass over a move).
 2. **The box says so,** over the gift's patch of round 2: `app/api/gifts/claim/route.ts`, `components/gifts/GiftBox.tsx`, `lib/gifts/letter.ts`, and the admin's warning in `GiftLetterStep.tsx`: "The gift waits until their plan ends", in place of "are lost".
@@ -68,7 +73,13 @@ The mend of F-60 (a word about Plus never writes the day of Pro) touches the sam
 | "the plan by the product's name": "does not say" | **The likeliest, for the website.** The mend needs those names in a list, or gifts are still lost for whoever has such a product |
 | "a word of the end names" "a period not told before", more than now and then | Its period is found by the end, not by the start |
 
-The last row is a question of its own: members who pay for Pro and do not have it (F-60). Above 0, each is somebody to put right by hand, at his word, once that mend is live. It counts only a product whose name says Pro, so read it beside the row of names.
+**The last seven rows are a question of their own:** members who have paid for more than their row holds, and how it came. They are counts, and each should say 0. They know a plan by its product's name alone, so read them beside the row of names.
+
+| The row | Above 0 |
+|---|---|
+| A paid Pro, or a paid Plus "under a Pro that is over", or "a gift was opened within a minute of it", or "otherwise" | Somebody has paid and goes without it today (F-60, F-61, F-66). The push of those mends presses. Then `../pro-beside-plus/give-back.sql` puts each of them right, at his own typed yes: it writes |
+| A paid Plus "under a Pro that still runs" | Nothing is missing yet, since Pro carries Plus. Once the mend of F-61 is live, it puts them right by itself on the day that Pro is over |
+| A paid Plus "whose last days they did not have" | Those days are gone by, and no store gives them again. A gift of as many, at his word |
 
 ## Who has lost one already
 

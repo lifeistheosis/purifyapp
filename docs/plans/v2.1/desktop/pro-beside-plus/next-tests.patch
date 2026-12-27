@@ -1,26 +1,14 @@
 diff --git a/lib/billing/__tests__/givenPro.test.ts b/lib/billing/__tests__/givenPro.test.ts
-index b4de7383f..1319b0c85 100644
+index 8ca804b0933f1d9f31650603a1e477fd16eea4a6..9c5a6e512b0eba1b4ef25848f59b0c686d745a44 100644
 --- a/lib/billing/__tests__/givenPro.test.ts
 +++ b/lib/billing/__tests__/givenPro.test.ts
-@@ -526,3 +526,27 @@ describe("what the webhook writes beside it", () => {
-     expect(revenuecat.did).toHaveLength(1);
+@@ -840,3 +840,15 @@ describe("Pro that is over, on top of a Plus they paid for", () => {
+     told(0);
    });
  });
 +
-+// Two faults that are older than this file, each with its own number in docs/audit/findings.yaml. They fail until they are mended.
++// A fault that is older than this file, with a number of its own in docs/audit/findings.yaml. It fails until it is mended.
 +describe("still to be mended", () => {
-+  it.each(SHOPS.flatMap((plus) => [WEB, GOOGLE].map((pro) => ({ plus, pro, a: plus.name, b: pro.name }))))("F-61: a year of Plus on $a that is paid for outlives a month of Pro on $b", async ({ plus, pro }) => {
-+    const year = Date.now() + 365 * DAY;
-+    await store("INITIAL_PURCHASE", "plus", plus, { expiration_at_ms: year });
-+    revenuecat.subs[0].ends = year;
-+    vi.setSystemTime(Date.now() + 10 * DAY);
-+    const bought = await store("INITIAL_PURCHASE", "pro", pro);
-+    const end = bought.expiration_at_ms;
-+    vi.setSystemTime(end + 60_000);
-+    await deliver({ ...bought, type: "EXPIRATION", id: "the-end-of-pro", event_timestamp_ms: Date.now(), expiration_at_ms: end });
-+    expect(row()).toMatchObject({ plus_until: new Date(year).toISOString(), plus_source: plus.word, pro_until: new Date(end).toISOString() });
-+  });
-+
 +  it.each([WEB, GOOGLE])("F-64: word that the Plus on $name they no longer need will not renew says nothing of the Pro they pay for", async (plus) => {
 +    const first = await store("INITIAL_PURCHASE", "plus", plus);
 +    vi.setSystemTime(Date.now() + 10 * DAY);

@@ -1,11 +1,12 @@
-// The two queries beside the plan, tried on a throwaway database with every migration, filled by the website's own
-// routes as they are today and by made-up people alone.
+// The two queries beside the plan, and the statement that gives back what was paid for (pro-beside-plus/give-back.sql),
+// tried on a throwaway database with every migration, filled by the website's own routes as they are today and by made-up
+// people alone. On a tree with the mends fewer members lose anything, and the queries have to find just as many.
 //   node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> ../../gift-days/trial/queries
 import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { call, check, claim, end, faults, gift, person, plan, rows, say, session, sql, store, wait } from "../../gift/check/lib.mjs";
+import { call, calls, check, claim, end, fault, faults, gift, happens, person, plan, rows, say, session, sql, store, tell as send, wait } from "../../gift/check/lib.mjs";
 
 const read = (f) => readFileSync(path.join(import.meta.dirname, "..", f), "utf8").replace(/^--.*$/gm, "").replace(/;\s*$/, "");
 const lost = async (p) => (await rows(read("who-lost-one.sql"))).filter((r) => r.member === p.id);
@@ -41,8 +42,12 @@ for (const [what, want, lives] of cases) { const p = await person(); await lives
 
 console.log("\nwhat-the-stores-say.sql\n");
 await sql("delete from public.plus_events");
-const LAST = "a paid Pro that the row does not hold", noPro = (list) => (list.at(-1)?.asked === LAST && list.filter((r) => r.asked === LAST).length === 1 ? Number(list.at(-1).times) : NaN);
-{ const none = await rows(read("what-the-stores-say.sql")); check(none.length === 1 && noPro(none) === 0, "with no word kept, one row alone, and it says 0"); }
+// The last rows: who has paid for more than their row holds, and how it came. Each is there also when it says 0.
+const PRO = "a paid Pro that the row does not hold", PLUS = "a paid Plus that the row does not hold", PAST = "a paid Plus whose last days they did not have: a Pro on top of it was over first", IN_A_MINUTE = "a gift was opened within a minute of it";
+const LAST = [`${PRO}: ${IN_A_MINUTE}`, `${PRO}: otherwise`, `${PLUS}: under a Pro that is over`, `${PLUS}: under a Pro that still runs`, `${PLUS}: ${IN_A_MINUTE}`, `${PLUS}: otherwise`, PAST];
+const last = (list) => { const said = Object.fromEntries(list.map((r) => [`${r.asked}: ${r.answer}`, Number(r.times)])); return LAST.map((k) => said[k]); }; const owed = async () => last(await rows(read("what-the-stores-say.sql")));
+const none = LAST.map(() => 0), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+{ const list = await rows(read("what-the-stores-say.sql")); check(list.length === LAST.length && same(last(list), none), "with no word kept, the last seven rows alone, and each says 0"); }
 const kept = (p, type, shop, at, from, to, { reason = null, product = "purify_plus:monthly", late = "2 seconds" } = {}) => { const day = (d) => (d === null ? "null" : `now() + interval '${d} days'`); return sql(`insert into public.plus_events (event_id, user_id, type, store, reason, environment, product_id, event_at, created_at, purchased_at, expires_at) values ('${randomUUID()}', '${p.id}', '${type}', '${shop}', ${reason ? `'${reason}'` : "null"}, 'PRODUCTION', '${product}', ${day(at)}, ${day(at)} + interval '${late}', ${day(from)}, ${day(to)})`); };
 { const p = await person(), q = await person(), r = await person(), refund = { reason: "CUSTOMER_SUPPORT" }, pro = { product: "net.purifyapp.purify.pro.yearly" }, unnamed = { product: "prod_example" };
   await kept(p, "INITIAL_PURCHASE", "PLAY_STORE", -100, -100, -70); await kept(p, "RENEWAL", "PLAY_STORE", -70, -70, -40, { late: "3 hours" }); await kept(p, "BILLING_ISSUE", "PLAY_STORE", -40, -70, -40);
@@ -63,7 +68,58 @@ for (const [asked, shop, said, times] of [
     [364, 364, ["RENEWAL", -1, -1, 364, pro]], [12, null, ["RENEWAL", -60, -60, 305, pro], ["EXPIRATION", -3, -60, -3, pro]], [12, null, ["RENEWAL", -18, -18, 12, { product: "prod_example" }]], [12, null, ["RENEWAL", -18, -18, 12, {}]],
   ]) { const p = await person(); await row(p, plus, to); for (const [type, at, from, end, more] of words) await kept(p, type, "APP_STORE", at, from, end, more); }
   const test = await person(); await sql(`insert into public.plus_events (event_id, user_id, type, store, environment, product_id, event_at, purchased_at, expires_at) values ('${randomUUID()}', '${test.id}', 'INITIAL_PURCHASE', 'APP_STORE', 'SANDBOX', 'purify_pro', now(), now(), now() + interval '30 days')`); }
-{ const said = noPro(await rows(read("what-the-stores-say.sql"))); check(noPro(answer) === 1 && said === 3, `${LAST}: the three who pay for it, and nobody else (it says ${said})`); }
+{ const said = await owed(); check(same(last(answer), none) && same(said, [0, 2, 0, 0, 0, 0, 0]), `${PRO}: the two who pay for it, and nobody else, not even whose Pro was refunded (it says ${said})`); }
 
-const all = () => sql("select md5(string_agg(x::text, '')) from (select * from public.entitlements order by user_id) x"); const was = await all(); await rows(read("who-lost-one.sql")); await rows(read("what-the-stores-say.sql")); check(was === (await all()), "neither query changes a row");
+const all = (of = "true") => sql(`select md5(string_agg(x::text, '')) from (select * from public.entitlements where ${of} order by user_id) x`); const was = await all(); await rows(read("who-lost-one.sql")); await rows(read("what-the-stores-say.sql")); check(was === (await all()), "neither query changes a row");
+
+console.log("\npro-beside-plus/give-back.sql\n");
+await sql("delete from public.plus_events; delete from public.entitlements");
+const GOOGLE = { shop: "PLAY_STORE" }, APPLE = { shop: "APP_STORE" }, WEB = { shop: "RC_BILLING" }, pro = { pro: true }, HOUR = 3_600_000, refund = { more: { cancel_reason: "CUSTOMER_SUPPORT" } };
+/** Their Pro is over now, an hour after it began or more. */
+const over = (p, shop) => says(p, "EXPIRATION", 0, { ...shop, ...pro, start: Date.now() - HOUR });
+/** Two in one moment: the first has read the row and is about to write it when the second changes it, so what the first writes comes last. */
+const crossed = async (p, first, second) => { await fault({ path: "upsert_entitlement", ms: 2500, about: p.id, times: 1 }); const a = first(); for (let i = 0; i < 40 && !(await calls()).some((c) => c.fault && c.body?.includes(p.id)); i += 1) await wait(100); await second(); await a; await wait(KEPT); };
+const life = (p) => sql(`select * from public.grant_plus_lifetime('${p.id}', 'cs_${p.id}', 'pi_${p.id}', 100, null, null)`);
+// Who was hit: which of the last rows counts them, how they lived, and what they have paid for: days of Plus, of Pro, the shop, whether it renews, and the days they went without.
+const hit = [
+  ["a year of Plus in Google Play, turned off when they took Pro on the website, and that Pro was over ten days ago", 2, [355, -10, "google", false, 10], async (p) => { await says(p, "INITIAL_PURCHASE", 365, GOOGLE); await says(p, "INITIAL_PURCHASE", 30, { ...WEB, ...pro }); await says(p, "CANCELLATION", 365, GOOGLE); await over(p, WEB); await ago(p, 10); }],
+  ["a year of Plus in the App Store, and a Pro in Google Play that is over", 2, [365, 0, "apple", true, 0], async (p) => { await says(p, "INITIAL_PURCHASE", 365, APPLE); await says(p, "INITIAL_PURCHASE", 30, { ...GOOGLE, ...pro }); await over(p, GOOGLE); }],
+  ["a year of Plus in the App Store, and a Pro in Google Play that still runs", 3, [365, 30, "google", true, 0], async (p) => { await says(p, "INITIAL_PURCHASE", 365, APPLE); await says(p, "INITIAL_PURCHASE", 30, { ...GOOGLE, ...pro }); }],
+  ["a gift of Plus, opened as they buy a month of Pro", 0, [90, 30, "apple", true, 0], async (p) => { const g = await gift(p); await crossed(p, () => claim(p, g), () => store(p, "INITIAL_PURCHASE", 30, { ...APPLE, ...pro })); }],
+  ["a gift of thirty days, opened as they buy a year of Plus", 4, [365, null, "google", true, 0], async (p) => { const g = await gift(p, { days: 30 }); await crossed(p, () => claim(p, g), () => store(p, "INITIAL_PURCHASE", 365, GOOGLE)); }],
+  ["a step up in the App Store whose two words cross", 1, [365, 365, "apple", true, 0], async (p) => { await says(p, "INITIAL_PURCHASE", 12, APPLE); await crossed(p, () => store(p, "PRODUCT_CHANGE", 12, APPLE), () => store(p, "RENEWAL", 365, { ...APPLE, ...pro })); }],
+  ["their first month of Plus, which the database never took", 5, [30, null, "google", true, 0], async (p) => { await fault({ path: "upsert_entitlement", when: "before", how: "500", about: p.id }); await send(await happens(p, "INITIAL_PURCHASE", 30, GOOGLE)); await wait(KEPT); }],
+];
+// Who is fine, or was given their money back: no row counts them, and nothing of theirs is touched.
+const fine = {
+  "pays for Plus": async (p) => says(p, "INITIAL_PURCHASE", 30, GOOGLE),
+  "pays for Pro": async (p) => says(p, "INITIAL_PURCHASE", 30, { ...APPLE, ...pro }),
+  "a month of Plus under a year of Pro": async (p) => { await says(p, "INITIAL_PURCHASE", 30, GOOGLE); await says(p, "INITIAL_PURCHASE", 365, { ...WEB, ...pro }); },
+  "turned their Plus off, and it runs to its end": async (p) => { await says(p, "INITIAL_PURCHASE", 30, WEB); await says(p, "CANCELLATION", 30, WEB); },
+  "Plus was over before that Pro was": async (p) => { await says(p, "INITIAL_PURCHASE", 30, GOOGLE); await says(p, "INITIAL_PURCHASE", 60, { ...WEB, ...pro }); await ago(p, 61); await says(p, "EXPIRATION", -31, { ...GOOGLE, start: Date.now() - 61 * 24 * HOUR }); await over(p, WEB); },
+  "the year of Plus was refunded, and the refund names its last day": async (p) => { await says(p, "INITIAL_PURCHASE", 365, GOOGLE); await says(p, "INITIAL_PURCHASE", 30, { ...WEB, ...pro }); await says(p, "CANCELLATION", 365, { ...GOOGLE, ...refund }); await over(p, WEB); },
+  "the year of Plus was refunded, and its end was told": async (p) => { await says(p, "INITIAL_PURCHASE", 365, GOOGLE); await says(p, "INITIAL_PURCHASE", 30, { ...WEB, ...pro }); await over(p, WEB); await says(p, "CANCELLATION", 0, { ...GOOGLE, ...refund }); await says(p, "EXPIRATION", 0, { ...GOOGLE, more: { expiration_reason: "CUSTOMER_SUPPORT" } }); },
+  "in the App Store Pro took the place of their Plus, and is over": async (p) => { await says(p, "INITIAL_PURCHASE", 365, APPLE); await says(p, "PRODUCT_CHANGE", 365, APPLE); await says(p, "RENEWAL", 30, { ...APPLE, ...pro }); await over(p, APPLE); },
+  "on the website their Plus was changed for a Pro, which is over": async (p) => { await says(p, "INITIAL_PURCHASE", 365, WEB); await says(p, "PRODUCT_CHANGE", 365, WEB); await says(p, "RENEWAL", 30, { ...WEB, ...pro }); await over(p, WEB); },
+  "stepped down from Pro to Plus": async (p) => { await says(p, "INITIAL_PURCHASE", 20, { ...APPLE, ...pro }); await says(p, "PRODUCT_CHANGE", 20, { ...APPLE, ...pro }); await ago(p, 20); await says(p, "RENEWAL", 30, APPLE); },
+  "their card failed, after a Pro on top was over": async (p) => { await says(p, "INITIAL_PURCHASE", 20, GOOGLE); await says(p, "INITIAL_PURCHASE", 5, { ...WEB, ...pro }); await over(p, WEB); await says(p, "BILLING_ISSUE", 3, GOOGLE); },
+  "pays, and opened a gift in peace": async (p) => { await says(p, "INITIAL_PURCHASE", 30, GOOGLE); await claim(p, await gift(p)); },
+  "Plus for life, an older Plus that still runs, and a Pro that is over": async (p) => { await says(p, "INITIAL_PURCHASE", 365, GOOGLE); await life(p); await says(p, "INITIAL_PURCHASE", 30, { ...WEB, ...pro }); await over(p, WEB); },
+  "test money": async (p) => { await sql(`insert into public.plus_events (event_id, user_id, type, store, environment, product_id, event_at, purchased_at, expires_at) values ('${randomUUID()}', '${p.id}', 'INITIAL_PURCHASE', 'PLAY_STORE', 'SANDBOX', 'purify_plus', now(), now(), now() + interval '30 days')`); },
+  "has nothing, and opened a gift": async (p) => { await claim(p, await gift(p)); },
+};
+const near = (iso, days) => (days === null ? iso === null : iso !== null && Math.abs((Date.parse(iso) - Date.now()) / (24 * HOUR) - days) < 0.02);
+const right = (row, [plus, proDays, shop]) => !!row && near(row.plus_until, plus) && near(row.pro_until, proDays) && row.plus_source === shop;
+const lived = await Promise.all([...hit.map(async ([what, i, want, lives]) => { const p = await person(); await lives(p); return { what, i, want, p, row: await plan(p) }; }), ...Object.entries(fine).map(async ([what, lives]) => { const p = await person(); await lives(p); return { what, p, row: await plan(p) }; })]);
+await faults([]);
+{ const p = await person(); await says(p, "INITIAL_PURCHASE", 30, GOOGLE); await says(p, "INITIAL_PURCHASE", 5, { ...WEB, ...pro }); await over(p, WEB); await ago(p, 31); await says(p, "EXPIRATION", -1, { ...GOOGLE, start: Date.now() - 31 * 24 * HOUR }); }
+const were = lived.filter((x) => x.want), short = were.filter((x) => !right(x.row, x.want)), others = `user_id not in (${short.map((x) => `'${x.p.id}'`).join(", ") || "gen_random_uuid()"})`;
+for (const x of were) console.log(`      ${short.includes(x) ? "hit " : "well"}  ${x.what}: ${say(x.row)}`);
+{ const count = LAST.map((_, i) => (i === 6 ? 1 : short.filter((x) => x.i === i).length)), said = await owed(); check(same(said, count), `the last rows count each of the ${short.length} who were hit where they belong, the one whose days are all gone by, and none of the ${Object.keys(fine).length} who are fine (${said})`); }
+const giveBack = async () => { const [head, tail] = readFileSync(path.join(import.meta.dirname, "../../pro-beside-plus/give-back.sql"), "utf8").replace(/;\s*$/, "").split(/\n(?=select o\.user_id as member)/); return JSON.parse(await sql(`${head}\nselect coalesce(json_agg(x), '[]') from (${tail}) x`)); };
+const before = await all(others), given = await giveBack();
+check(given.length === short.length && short.every((x) => given.some((g) => g.member === x.p.id)), `it puts right the ${short.length} who were hit and nobody else`);
+for (const x of short) { const row = await plan(x.p), g = given.find((y) => y.member === x.p.id); check(right(row, x.want) && row.auto_renew === x.want[3] && Number(g?.days_without) === x.want[4], `${x.what}: ${say(x.row)} is now ${say(row)}, ${g?.days_without} days without`); }
+check(before === (await all(others)), "nobody else's row is touched");
+check(same(await owed(), [0, 0, 0, 0, 0, 0, 1]) && !(await giveBack()).length, "asked again, the rows say 0 but for the days that are gone by, and a second time it finds nobody");
 end();
