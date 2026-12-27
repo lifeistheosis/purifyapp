@@ -103,7 +103,7 @@ index 3bde07cb..6dc42c9d 100644
          </article>
        </section>
 diff --git a/app/globals.css b/app/globals.css
-index dc764080..1d32baf4 100644
+index dc764080..b1d37fdd 100644
 --- a/app/globals.css
 +++ b/app/globals.css
 @@ -2523,6 +2523,15 @@ html[data-reading-mode="parchment"] .words-halo {
@@ -122,7 +122,66 @@ index dc764080..1d32baf4 100644
  /* The same halo, closer at the letters, for small words whose strokes are
     thin (1.9, Gate 4b's fault A, mended by Updates 92). Under a stroke a
     pixel wide the three layers cover about three quarters of the ground, and
-@@ -12323,10 +12332,11 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -4283,26 +4292,19 @@ html[data-reading-mode="parchment"] .you-mark-lit {
+  animation: route-arrive var(--duration-route-enter) var(--ease-house) 40ms both;
+ }
+ 
+-/* Where you left off: one lit card (components/you/PickUpCard.tsx), lit
+-   from its top corner, the page's raised grey falling to its ground, with a
+-   breath of white glow round it; its way in a white round button and how far
+-   in a white line, both glowing. Parchment and True black take their card
+-   from lm-card, which it wears too; there the glow is gone, as white cannot
+-   glow on paper and a halo is what True black is chosen to be rid of. */
+-.you-lit {
+- background:
+-  radial-gradient(110% 80% at 0% 0%, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 55%),
+-  linear-gradient(172deg, #26262a 0%, #1e1e21 50%, #19191c 100%);
+- background:
+-  radial-gradient(110% 80% at 0% 0%, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 55%),
+-  linear-gradient(172deg, color-mix(in srgb, var(--color-paper) 7%, var(--color-night-soft)) 0%, var(--color-night-soft) 50%, color-mix(in srgb, var(--color-night) 45%, var(--color-night-soft)) 100%);
+- box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 26px 44px -18px rgb(0 0 0 / 0.9), 0 0 40px -18px rgb(255 255 255 / 0.18);
+-}
+-.you-go {
+- box-shadow: 0 0 20px rgb(255 255 255 / 0.32), 0 4px 10px rgb(0 0 0 / 0.6);
++/* Where you left off (components/you/PickUpCard.tsx): one flat ground and a
++   hairline, with no light on the card, on its way in or on its line (his
++   rule "No spotlight, no glow"; it was lit from its top corner until then).
++   True black takes its ground from lm-card, which it wears too; Parchment's
++   lm-card is lighter at its top, so there these cards and the kept verse
++   (.you-flat) wear its middle tone alone. */
++.you-pickup {
++ background: var(--color-night-soft);
++ box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
++ box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 8%, transparent);
+ }
+-.you-progress-lit {
+- box-shadow: 0 0 8px rgb(255 255 255 / 0.7);
++html[data-reading-mode="parchment"] .you-flat.lm-card {
++ background: #f4ecda !important;
+ }
+ .you-cover::after {
+  content: "";
+@@ -4312,18 +4314,8 @@ html[data-reading-mode="parchment"] .you-mark-lit {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  pointer-events: none;
+ }
+-html[data-reading-mode="parchment"] .you-lit {
+- box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.1), 0 12px 28px -18px rgb(70 52 20 / 0.45);
+-}
+-html[data-reading-mode="black"] .you-lit {
+- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+-}
+-html[data-reading-mode="parchment"] .you-go,
+-html[data-reading-mode="parchment"] .you-progress-lit {
+- box-shadow: none;
+-}
+ 
+-/* The verse kept, in the Light (KeptVerse, as Today's verse): its two
++/* The verse kept (KeptVerse), on one flat ground: its two
+    actions as one bar at its foot, a shade under the card. */
+ .you-verse-foot {
+  background-color: rgb(0 0 0 / 0.18);
+@@ -12323,10 +12315,11 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  /* ── The Community profile: fade and doors (1.8, r3-28 A) ───────────────
     The owner's pick of 2026-10-31 (notes 75 and 81): a reader's profile laid
     out like a saint's page (components/community/profile/ProfileCard.tsx,
@@ -138,7 +197,7 @@ index dc764080..1d32baf4 100644
     The top is as tall as --profile-top-h (300px on the full profile), held
     behind the words, and catches no pointer. A free profile's banner is one
     of four greys (lib/profile/cosmetics.ts, GREYS); a profile with a banner,
-@@ -12340,11 +12350,6 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12340,11 +12333,6 @@ html[data-reading-mode="parchment"] .history-saved-lit {
   overflow: hidden;
   pointer-events: none;
  }
@@ -150,7 +209,7 @@ index dc764080..1d32baf4 100644
  /* The banner fades from whole at the top to nothing under the status. */
  .profile-banner {
   position: absolute;
-@@ -12383,6 +12388,13 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12383,6 +12371,13 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  .profile-top-in {
   animation: saint-icon-in 900ms var(--ease-house) backwards;
  }
@@ -164,7 +223,7 @@ index dc764080..1d32baf4 100644
  /* A medal tapped in the case lights; the one before goes out. */
  .profile-medal {
   filter: drop-shadow(0 5px 7px rgb(0 0 0 / 0.55));
-@@ -12408,6 +12420,8 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12408,6 +12403,8 @@ html[data-reading-mode="parchment"] .history-saved-lit {
     under the motion switch every particle holds its resting place: the
     effect stays as decoration and nothing moves. Each escape repeats its
     rule's own selector weight (.pfx .pfx-p against .pfx-incense .pfx-p).
@@ -173,7 +232,7 @@ index dc764080..1d32baf4 100644
     Gold here is a Plus cosmetic's (lib/ui/__tests__/noGold.test.ts). */
  .pfx {
   position: absolute;
-@@ -12427,6 +12441,9 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12427,6 +12424,9 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  .pfx .pfx-p.pfx-at {
   top: calc(var(--top) * 1%);
  }
@@ -183,7 +242,7 @@ index dc764080..1d32baf4 100644
  /* On a profile: whole over the picture and the name, three tenths below. */
  .pfx.pfx-quiet {
   -webkit-mask-image: linear-gradient(180deg, #000 0, #000 30%, rgb(0 0 0 / 0.3) 44%, rgb(0 0 0 / 0.3) 100%);
-@@ -12437,30 +12454,30 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12437,30 +12437,30 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  @keyframes pfx-rise {
   0% { transform: translate3d(0, 0, 0) scale(0.5, 0.7); opacity: 0; }
   25% { opacity: var(--o, 0.3); }
@@ -225,7 +284,7 @@ index dc764080..1d32baf4 100644
  }
  /* Gold dust: each speck with its own small light, the near ones larger. */
  .pfx-gold-dust .pfx-p {
-@@ -12493,10 +12510,10 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12493,10 +12493,10 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  }
  /* Two pools of warm light at the foot, over a faint still ground. */
  .pfx-candlelight .pfx-p {
@@ -239,7 +298,7 @@ index dc764080..1d32baf4 100644
   background: radial-gradient(closest-side, rgb(239 190 110 / 0.5), rgb(239 190 110 / 0));
   opacity: 0.95;
   animation: pfx-breathe var(--d, 3.6s) ease-in-out var(--delay, 0s) infinite backwards;
-@@ -12506,9 +12523,9 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12506,9 +12506,9 @@ html[data-reading-mode="parchment"] .history-saved-lit {
   opacity: 0.85;
  }
  .pfx-candlelight .pfx-p.pfx-still {
@@ -252,7 +311,7 @@ index dc764080..1d32baf4 100644
   background: radial-gradient(closest-side, rgb(239 190 110 / 0.16), rgb(239 190 110 / 0));
   opacity: 0.9;
   animation: none;
-@@ -12520,7 +12537,7 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12520,7 +12520,7 @@ html[data-reading-mode="parchment"] .history-saved-lit {
   0% { transform: translate3d(0, 0, 0); opacity: 0; }
   15% { opacity: 1; }
   70% { opacity: 0.9; }
@@ -261,7 +320,7 @@ index dc764080..1d32baf4 100644
  }
  .pfx-paschal-embers .pfx-p {
   bottom: -8px;
-@@ -12582,20 +12599,12 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12582,20 +12582,12 @@ html[data-reading-mode="parchment"] .history-saved-lit {
   35% { transform: scale(0.94, 1.08); }
   60% { transform: scale(1.05, 0.95); }
  }
@@ -283,6 +342,32 @@ index dc764080..1d32baf4 100644
   animation: none;
  }
  
+@@ -12803,23 +12795,11 @@ html[data-reading-mode="parchment"] .name-color-jordan:not(.dark-island *) { bac
+ 
+ /* ── The prayer rope (components/streak/PrayerRope.tsx, 1.8) ─────────────
+    The streak on Today as the owner's pick B of round 5: a knot a day, the
+-   days kept filled, today's knot lit with a glowing white once it is kept,
+-   and the count glowing with it. From 6 pm, while a going streak's day is
++   days kept filled, today's knot told by its size once it is kept, with no
++   glow on it or on the count (his rule "No spotlight, no glow"). From 6 pm, while a going streak's day is
+    not yet kept, today's open knot breathes (StreakAtRisk): a halo's opacity
+    and scale, nothing else. No red and no flame. White glows on the dark
+    palettes; on Parchment the ink's soft shade, as the Premium pill's is. */
+-.rope-knot-lit {
+- box-shadow: 0 0 12px rgb(255 255 255 / 0.85), 0 0 26px rgb(255 255 255 / 0.3);
+-}
+-.rope-count-lit {
+- text-shadow: 0 0 12px rgb(255 255 255 / 0.45);
+-}
+-html[data-reading-mode="parchment"] .rope-knot-lit {
+- box-shadow: 0 0 0 3px rgb(43 35 23 / 0.14);
+-}
+-html[data-reading-mode="parchment"] .rope-count-lit {
+- text-shadow: none;
+-}
+ .rope-knot-pulse {
+  position: relative;
+ }
 diff --git a/components/account/AccountFrame.tsx b/components/account/AccountFrame.tsx
 new file mode 100644
 index 00000000..6faa6001
@@ -2073,6 +2158,31 @@ index 00000000..286438aa
 +/** A gradient's stops, as text. */
 +export const stops = (s: readonly (readonly [number, string, number?])[]): string =>
 +  s.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a !== undefined ? ` stop-opacity="${a}"` : ""}/>`).join("");
+diff --git a/components/mobile/YouMobile.tsx b/components/mobile/YouMobile.tsx
+index f3d66b71..91499a26 100644
+--- a/components/mobile/YouMobile.tsx
++++ b/components/mobile/YouMobile.tsx
+@@ -28,9 +28,9 @@
+ //      under its knots one quiet line of what this week held
+ //      (../you/LifeKept); with no day kept yet, nothing (2.1, his yes of
+ //      2026-12-14: no "Start your streak").
+-//   3. Where you left off: one lit card, the newest place large with its
++//   3. Where you left off: one card, the newest place large with its
+ //      cover and how far in, the two after it small (../you/PickUpCard).
+-//   4. A verse you kept, in the Light of Today's verse, with Learn by heart
++//   4. A verse you kept, on one flat ground, with Learn by heart
+ //      and Share as one bar at its foot (../you/KeptVerse).
+ //   5. What you have kept, as a shelf of covers with their counts, See all
+ //      with the total (../you/KeptShelf).
+@@ -300,7 +300,7 @@ export function YouMobile() {
+   if (reader.state === "unknown") {
+     return (
+       <MobileShell header={<MobileHeader titleKey="nav.you" streak={false} />} hero={hero}>
+-        {/* The lit card, the verse, the shelf, and the rows. */}
++        {/* The card, the verse, the shelf, and the rows. */}
+         <Skeleton weight="mid" rounded="rounded-[22px]" className="h-[178px] w-full" />
+         <Skeleton weight="mid" rounded="rounded-[24px]" className="mt-6 h-[230px] w-full" />
+         <div className="mt-6">
 diff --git a/components/profile/AccountFacts.tsx b/components/profile/AccountFacts.tsx
 index f7c9eef5..b51517cc 100644
 --- a/components/profile/AccountFacts.tsx
@@ -3034,6 +3144,52 @@ index 5aac4ee3..7fec3cd8 100644
      </Row>
    );
  }
+diff --git a/components/streak/PrayerRope.tsx b/components/streak/PrayerRope.tsx
+index 655cd497..307aab50 100644
+--- a/components/streak/PrayerRope.tsx
++++ b/components/streak/PrayerRope.tsx
+@@ -10,7 +10,7 @@ import type { Knot } from "@/lib/streak/rope";
+  * knot a day" (Homebase/boards/purify-master/r18/choose/5b-streak-new.png).
+  * Seven knots on one line for this week, Monday first, each day's letter
+  * under its knot in the reader's language. A day kept is a knot tied, filled
+- * white; today, once kept, is lit with a soft white glow; a day a hidden save
++ * white; today, once kept, is the larger one, with no glow; a day a hidden save
+  * held is a softer fill; the rest are open. `pulse` sets today's open knot
+  * breathing, for the evening card (StreakAtRisk). No flame and no red.
+  *
+@@ -58,8 +58,8 @@ export function PrayerRope({
+ }
+ 
+ function knotLook(knot: Knot, pulse: boolean): string {
+-  // Today kept: larger, filled, lit (.rope-knot-lit in globals.css).
+-  if (knot.today && knot.state === "kept") return "size-[17px] rounded-full bg-paper rope-knot-lit";
++  // Today kept: filled and larger. Its size tells it, never a glow (his rule "No spotlight, no glow").
++  if (knot.today && knot.state === "kept") return "size-[17px] rounded-full bg-paper";
+   const knotted = "mt-0.5 size-[13px] rounded-full";
+   if (knot.state === "kept") return cn(knotted, "bg-paper");
+   if (knot.state === "saved") return cn(knotted, "border-[1.5px] border-paper/45 bg-paper/30");
+diff --git a/components/today/StreakRow.tsx b/components/today/StreakRow.tsx
+index cfe683c9..b838f901 100644
+--- a/components/today/StreakRow.tsx
++++ b/components/today/StreakRow.tsx
+@@ -20,7 +20,7 @@ import { useStreak, type StreakView } from "@/lib/streak/useStreak";
+  * It was the red flame, the count and a sentence (1.7, the owner's pick of
+  * 2026-10-15), and the flame and count rode in the top bar too; the bar is
+  * lighter now (round 15 A) and the streak lives here alone, with no flame and
+- * no red. The count glows white once today is kept.
++ * no red. The count is plain white once today is kept.
+  *
+  * It waits while the Day 1 card shows (his pick B of round 6, "Day 1 alone")
+  * and comes back once Day 1 is taken or dismissed; from 6 pm, an unkept day of
+@@ -126,7 +126,7 @@ function Rope({ view, className, children, onPicture = false }: { view: StreakVi
+             hidden={view.current === 0}
+             className={cn(
+               "shrink-0 font-sans text-[20px] font-bold leading-none tabular-nums",
+-              view.keptToday ? "rope-count-lit text-paper" : view.current > 0 ? "text-paper/85" : "text-paper/50",
++              view.keptToday ? "text-paper" : view.current > 0 ? "text-paper/85" : "text-paper/50",
+             )}
+           >
+             {tn("streak.days", view.current)}
 diff --git a/components/you/KeptShelf.tsx b/components/you/KeptShelf.tsx
 index 1a8b1033..07246f8e 100644
 --- a/components/you/KeptShelf.tsx
@@ -3130,10 +3286,24 @@ index 1a8b1033..07246f8e 100644
          href={href}
          data-kept={data}
 diff --git a/components/you/KeptVerse.tsx b/components/you/KeptVerse.tsx
-index 4d235068..8a289f96 100644
+index 4d235068..4ae570fb 100644
 --- a/components/you/KeptVerse.tsx
 +++ b/components/you/KeptVerse.tsx
-@@ -65,9 +65,12 @@ export type KeptVerseRef = { book: string; chapter: number; verse: number; refer
+@@ -6,10 +6,9 @@
+ // "it just doesn't feel that useful ... the retention is low". A kept verse
+ // was a number on a tile; now it comes back.
+ //
+-// Drawn in the Light (note 71, the owner's pick A of r3-25): the look of the
+-// Verse of the Day (his pick B of round 10, components/today/
+-// VerseOfDayView.tsx), the icon's light behind the words, the three-bar
+-// cross lit over them, "A verse you kept", the verse in the reading serif and
++// On one flat ground (his rule "No spotlight, no glow"; until then it wore
++// the light of the Verse of the Day, note 71): the three-bar cross over the
++// words, "A verse you kept", the verse in the reading serif and
+ // its reference; and Learn by heart and Share as one bar at its foot, where
+ // they were two loose pills (his photo of build 86). Learn by heart wears the
+ // first letters of the verse's first words on tiles, as the exercise sets
+@@ -65,9 +64,12 @@ export type KeptVerseRef = { book: string; chapter: number; verse: number; refer
  export function KeptVerse({
    verse,
    className,
@@ -3146,7 +3316,7 @@ index 4d235068..8a289f96 100644
  }) {
    const { t } = useTranslate();
    const locked = usePlusFeatures() === false;
-@@ -129,16 +132,23 @@ export function KeptVerse({
+@@ -129,16 +131,23 @@ export function KeptVerse({
    const name = words?.name ?? (item.kind === "verse" ? item.label : "");
    // A quote's words and its author are English, as the edition prints them; a verse and the reader's own run as they are written.
    const english = item.kind === "quote" ? ({ lang: "en", dir: "ltr" } as const) : null;
@@ -3154,7 +3324,8 @@ index 4d235068..8a289f96 100644
 +  const coming = wide && !words && status !== "missing";
    const inside: ReactNode = (
      <>
-       <span aria-hidden className="verse-cross-lit inline-flex text-paper">
+-      <span aria-hidden className="verse-cross-lit inline-flex text-paper">
++      <span aria-hidden className="inline-flex text-paper">
          <Cross size={24} />
        </span>
 -      <span id="you-verse-title" className="mt-2 block font-sans text-[13px] font-semibold leading-snug text-paper/60">
@@ -3174,17 +3345,17 @@ index 4d235068..8a289f96 100644
            {words.text}
          </span>
        ) : (
-@@ -157,30 +167,32 @@ export function KeptVerse({
+@@ -157,30 +166,30 @@ export function KeptVerse({
    );
  
    return (
 -    <section data-you-verse={item.kind} aria-labelledby="you-verse-title" className={className}>
 -      <div className="lm-card relative overflow-hidden rounded-[24px] border border-paper/10 bg-night-deep text-center">
-+    <section data-you-verse={item.kind} aria-labelledby={wide ? "life-verse" : "you-verse-title"} className={className}>
-+      <div className={cn("lm-card relative overflow-hidden border border-paper/10 bg-night-deep text-center", wide ? "h-full min-h-[300px] rounded-[20px]" : "rounded-[24px]")}>
-         {/* The icon's light, behind the words. */}
-         <span aria-hidden className="verse-light pointer-events-none absolute left-1/2 top-[-120px] h-[300px] w-[min(380px,100vw)] -translate-x-1/2" />
+-        {/* The icon's light, behind the words. */}
+-        <span aria-hidden className="verse-light pointer-events-none absolute left-1/2 top-[-120px] h-[300px] w-[min(380px,100vw)] -translate-x-1/2" />
 -        <div className="relative">
++    <section data-you-verse={item.kind} aria-labelledby={wide ? "life-verse" : "you-verse-title"} className={className}>
++      <div className={cn("you-flat lm-card relative overflow-hidden border border-paper/10 bg-night-deep text-center", wide ? "h-full min-h-[300px] rounded-[20px]" : "rounded-[24px]")}>
 +        <div className={cn("relative", wide && "flex h-full min-h-[inherit] flex-col")}>
            {href ? (
 -            <Link href={href} className="tap-press block px-[22px] pb-1 pt-5">
@@ -3221,15 +3392,56 @@ index 4d235068..8a289f96 100644
                        {letter}
                      </span>
 diff --git a/components/you/PickUpCard.tsx b/components/you/PickUpCard.tsx
-index e9b1bf15..36e947e8 100644
+index e9b1bf15..67e5a091 100644
 --- a/components/you/PickUpCard.tsx
 +++ b/components/you/PickUpCard.tsx
+@@ -5,7 +5,7 @@
+ // recent first, three at most. Until 1.8 it was the Bible's chapter alone.
+ //
+ // Drawn as the owner's pick A of r3-25 draws it (note 71, "the Ladder, then
+-// the day"): one lit card, the newest place large with its cover, its name,
++// the day"): one card, the newest place large with its cover, its name,
+ // where it picks up, a bar for how far in, and a round white way in; the two
+ // after it as small rows with their covers under it. It was a list of three
+ // rows, the same weight as everything else on the tab.
+@@ -190,7 +190,7 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
+   const label = t("prayers.today.whereYouLeftOff");
+   return (
+     <section aria-label={label} data-you-pickup="" className={className}>
+-      <div className="you-lit lm-card relative overflow-hidden rounded-[22px]">
++      <div className="you-pickup you-flat lm-card relative overflow-hidden rounded-[22px]">
+         <Link
+           href={first.href}
+           data-pickup={first.key.split(":")[0]}
+@@ -199,7 +199,7 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
+         >
+           <Cover subject={first.cover} width={58} height={74} className="rounded-[11px]" />
+           <span className="min-w-0 flex-1">
+-            {/* At 60, not 55: on the card's lit corner the line read 4.33:1 on Monastery (checkMock, round 3). */}
++            {/* At 60, not 55: on the card's corner, lit then, the line read 4.33:1 on Monastery (checkMock, round 3). */}
+             <span aria-hidden className="block font-sans text-caption text-paper/60">
+               {label}
+             </span>
+@@ -210,11 +210,11 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
+             <span className="mt-[5px] block truncate font-sans text-detail text-paper/60">{first.note}</span>
+             {first.far !== null ? (
+               <span aria-hidden className="mt-[11px] block h-[3px] rounded-[2px] bg-paper/10">
+-                <span className="you-progress-lit block h-full rounded-[2px] bg-paper" style={{ width: `${Math.max(first.far * 100, 2)}%` }} />
++                <span className="block h-full rounded-[2px] bg-paper" data-pickup-far="" style={{ width: `${Math.max(first.far * 100, 2)}%` }} />
+               </span>
+             ) : null}
+           </span>
+-          <span aria-hidden className="you-go grid size-11 shrink-0 place-items-center rounded-full bg-paper text-night">
++          <span aria-hidden data-pickup-go="" className="grid size-11 shrink-0 place-items-center rounded-full bg-paper text-night">
+             <Arrow />
+           </span>
+         </Link>
 @@ -240,6 +240,59 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
    );
  }
  
 +/**
-+ * The same places on a computer (the reader's own page, his note 31): the newest as the lit card with its cover at a
++ * The same places on a computer (the reader's own page, his note 31): the newest as the large card with its cover at a
 + * size worth looking at, and the two after it as a pair beside it. The section's heading says what they are.
 + */
 +export function PickUpWide({ rows, className }: { rows: readonly PickUpRow[]; className?: string }) {
@@ -3241,7 +3453,7 @@ index e9b1bf15..36e947e8 100644
 +        href={first.href}
 +        data-pickup={first.key.split(":")[0]}
 +        data-pickup-first=""
-+        className="you-lit lm-card tap-press relative flex items-center gap-5 overflow-hidden rounded-[20px] p-4 pe-5"
++        className="you-pickup you-flat lm-card tap-press relative flex items-center gap-5 overflow-hidden rounded-[20px] p-4 pe-5"
 +      >
 +        <Cover subject={first.cover} width={108} height={144} className="rounded-[12px]" />
 +        <span className="min-w-0 flex-1">
@@ -3250,11 +3462,11 @@ index e9b1bf15..36e947e8 100644
 +          <span className="mt-1.5 block font-sans text-ui text-paper/65">{first.note}</span>
 +          {first.far !== null ? (
 +            <span aria-hidden className="mt-4 block h-[3px] rounded-[2px] bg-paper/10">
-+              <span className="you-progress-lit block h-full rounded-[2px] bg-paper" style={{ width: `${Math.max(first.far * 100, 2)}%` }} />
++              <span className="block h-full rounded-[2px] bg-paper" data-pickup-far="" style={{ width: `${Math.max(first.far * 100, 2)}%` }} />
 +            </span>
 +          ) : null}
 +        </span>
-+        <span aria-hidden className="you-go grid size-11 shrink-0 place-items-center rounded-full bg-paper text-night">
++        <span aria-hidden data-pickup-go="" className="grid size-11 shrink-0 place-items-center rounded-full bg-paper text-night">
 +          <Arrow />
 +        </span>
 +      </Link>
@@ -3265,7 +3477,7 @@ index e9b1bf15..36e947e8 100644
 +              key={r.key}
 +              href={r.href}
 +              data-pickup={r.key.split(":")[0]}
-+              className="lm-card tap-press flex items-center gap-3.5 overflow-hidden rounded-[18px] bg-paper/[0.04] p-3 pe-4 ring-1 ring-inset ring-paper/[0.08] motion-safe:transition-colors hover:bg-paper/[0.06]"
++              className="you-flat lm-card tap-press flex items-center gap-3.5 overflow-hidden rounded-[18px] bg-paper/[0.04] p-3 pe-4 ring-1 ring-inset ring-paper/[0.08] motion-safe:transition-colors hover:bg-paper/[0.06]"
 +            >
 +              <Cover subject={r.cover} width={42} height={56} className="rounded-[8px]" />
 +              <span className="min-w-0 flex-1">
@@ -4079,6 +4291,46 @@ index 57e6bbc7..a1a6e9e4 100644
 +  const gone = useSyncExternalStore(subscribe, () => unanswered, () => false);
 +  return card === null && !gone;
 +}
+diff --git a/lib/streak/__tests__/ropeRender.test.ts b/lib/streak/__tests__/ropeRender.test.ts
+index 6dd009b4..57bfc1e0 100644
+--- a/lib/streak/__tests__/ropeRender.test.ts
++++ b/lib/streak/__tests__/ropeRender.test.ts
+@@ -49,7 +49,7 @@ const knots = (out: string) => (out.match(/size-\[1[37]px\]/g) ?? []).length;
+ const RED = /text-streak|border-streak|bg-streak|crimson|rgb\(193/;
+ 
+ describe("the rope on Today, drawn", () => {
+-  it("is the count and its line over seven knots, today lit once kept", () => {
++  it("is the count and its line over seven knots, today larger once kept, and nothing glowing", () => {
+     const today = todayKey();
+     const strip = view({}).strip.map((d) => (d.date === today ? { ...d, state: "kept" as const } : d));
+     live.view = view({ current: 1, best: 1, keptToday: true, strip });
+@@ -58,13 +58,14 @@ describe("the rope on Today, drawn", () => {
+     expect(out).toContain("1 day");
+     expect(out).toContain(en["streak.rope.kept"]);
+     expect(knots(out)).toBe(7);
+-    expect(out.match(/rope-knot-lit/g)).toHaveLength(1);
+-    expect(out).toContain("rope-count-lit");
++    expect(out.match(/size-\[17px\]/g)).toHaveLength(1);
++    // Told by its size, never by light (his rule "No spotlight, no glow").
++    expect(out).not.toMatch(/-lit\b|shadow|glow/);
+     expect(out).not.toMatch(RED);
+     expect(out).not.toMatch(/<svg[^>]*>(?:(?!<\/svg>).)*flame/i);
+   });
+ 
+-  it("asks for today while it is not kept, with no knot lit and no zero shown (1.9)", () => {
++  it("asks for today while it is not kept, with no knot larger and no zero shown (1.9)", () => {
+     // A reader who has kept days before, and none in the run now.
+     live.view = view({ best: 4 });
+     live.dayOne = false;
+@@ -72,7 +73,7 @@ describe("the rope on Today, drawn", () => {
+     expect(out).toMatch(/<span aria-hidden="true" hidden="" class="[^"]*tabular-nums[^"]*">0 days<\/span>/);
+     expect(out).toContain(en["streak.rope.keep"]);
+     expect(knots(out)).toBe(7);
+-    expect(out).not.toContain("rope-knot-lit");
++    expect(out).not.toContain("size-[17px]");
+   });
+ 
+   it("is not drawn for a reader with no day kept: no zero as a first sight (1.9)", () => {
 diff --git a/lib/ui/__tests__/noGold.test.ts b/lib/ui/__tests__/noGold.test.ts
 index ccab37ae..86ee569d 100644
 --- a/lib/ui/__tests__/noGold.test.ts
@@ -4091,21 +4343,81 @@ index ccab37ae..86ee569d 100644
    // The quote share pictures take colour (his word of 2026-10-30), a flame's
    // among them. Their looks are listed in lib/share/verseCard.ts, whose warm
    // ones are orange and olive and so need no place here; the drawing has gold.
+diff --git a/lib/ui/__tests__/verseLightFits.test.ts b/lib/ui/__tests__/verseLightFits.test.ts
+index d4ea6baf..1650e7ab 100644
+--- a/lib/ui/__tests__/verseLightFits.test.ts
++++ b/lib/ui/__tests__/verseLightFits.test.ts
+@@ -1,5 +1,5 @@
+ // The verse's light (the soft pool behind the verse of the day, the verse to
+-// remember and a kept verse) was 380px wide, centred: on a 360px phone it stood
++// remember and, until it went flat, a kept verse) was 380px wide, centred: on a 360px phone it stood
+ // 10px past each edge, cut by the page's own clip (the 2.0 gate's export walk,
+ // section 8, on Today at 360, 2026-12-04). It is never wider than the screen
+ // now. This test fails on the code of build 102.
+@@ -9,7 +9,7 @@ import { join } from "node:path";
+ 
+ import { describe, expect, it } from "vitest";
+ 
+-const FILES = ["components/today/VerseOfDayView.tsx", "components/today/RememberCard.tsx", "components/you/KeptVerse.tsx"];
++const FILES = ["components/today/VerseOfDayView.tsx", "components/today/RememberCard.tsx"];
+ 
+ describe("the verse's light stays inside the screen", () => {
+   it("is as wide as the screen at most, wherever it is drawn", () => {
+@@ -22,7 +22,7 @@ describe("the verse's light stays inside the screen", () => {
+         expect(m[1], file).not.toMatch(/\bw-\[\d+px\]/);
+       }
+     }
+-    // Three: a fourth stood on You's empty Learn by heart card, which became a row (2.1, round 12, 19).
+-    expect(lights).toBe(3);
++    // Two: You's kept verse is flat since his rule "No spotlight, no glow".
++    expect(lights).toBe(2);
+   });
+ });
 diff --git a/lib/you/__tests__/youTab.test.ts b/lib/you/__tests__/youTab.test.ts
-index f0d9858e..f9f24182 100644
+index f0d9858e..8e9ae12f 100644
 --- a/lib/you/__tests__/youTab.test.ts
 +++ b/lib/you/__tests__/youTab.test.ts
-@@ -137,7 +137,8 @@ describe("the day, under the Ladder", () => {
+@@ -116,30 +116,30 @@ describe("the head of You: the Ladder, and the reader on it", () => {
+ });
  
-   it("sets the kept verse in the Light, Learn by heart and Share one bar at its foot", () => {
+ describe("the day, under the Ladder", () => {
+-  it("runs in the sheet's order: the lit card, the verse, the shelf, the catechisms, the rows", () => {
++  it("runs in the sheet's order: the card, the verse, the shelf, the catechisms, the rows", () => {
+     const page = code(PAGE);
+     const order = ["<PickUpCard", "<KeptVerse", "<KeptShelf", 'tn("catechism.accountCount"', "<YouRows items={settings} />"].map((p) => page.lastIndexOf(p));
+     expect(order.every((at) => at > 0)).toBe(true);
+     expect([...order].sort((a, b) => a - b)).toEqual(order);
+   });
+ 
+-  it("draws where the reader left off as one lit card: the newest large with its way in, the two after it small", () => {
++  it("draws where the reader left off as one flat card: the newest large with its way in, the two after it small", () => {
+     const card = code(CARD);
+-    expect(card).toContain('className="you-lit lm-card relative overflow-hidden rounded-[22px]"');
++    expect(card).toContain('className="you-pickup you-flat lm-card relative overflow-hidden rounded-[22px]"');
+     expect(card).toContain("const [first, ...rest] = rows;");
+     expect(card).toContain("data-pickup-first");
+     expect(card).toContain('<Cover subject={first.cover} width={58} height={74} className="rounded-[11px]" />');
+     expect(card).toContain('<Cover subject={r.cover} width={32} height={40} className="rounded-[7px]" />');
+-    expect(card).toContain("you-go grid size-11 shrink-0 place-items-center rounded-full bg-paper text-night");
+-    expect(card).toContain("you-progress-lit");
++    expect(card).toContain("grid size-11 shrink-0 place-items-center rounded-full bg-paper text-night");
++    expect(card).toContain("data-pickup-far");
+     expect(card).toContain("latestFirst(out, 3)");
+   });
+ 
+-  it("sets the kept verse in the Light, Learn by heart and Share one bar at its foot", () => {
++  it("sets the kept verse on one flat ground, Learn by heart and Share one bar at its foot", () => {
      const verse = code(VERSE);
 -    expect(verse).toContain('className="lm-card relative overflow-hidden rounded-[24px] border border-paper/10 bg-night-deep text-center"');
+-    expect(verse).toContain("verse-light pointer-events-none");
+-    expect(verse).toContain('className="verse-cross-lit inline-flex text-paper"');
 +    // As tall as what stands beside it on a computer, with the corners of its neighbours there (his note 31).
-+    expect(verse).toContain('className={cn("lm-card relative overflow-hidden border border-paper/10 bg-night-deep text-center", wide ? "h-full min-h-[300px] rounded-[20px]" : "rounded-[24px]")}');
-     expect(verse).toContain("verse-light pointer-events-none");
-     expect(verse).toContain('className="verse-cross-lit inline-flex text-paper"');
++    expect(verse).toContain('className={cn("you-flat lm-card relative overflow-hidden border border-paper/10 bg-night-deep text-center", wide ? "h-full min-h-[300px] rounded-[20px]" : "rounded-[24px]")}');
++    expect(verse).toContain('className="inline-flex text-paper"');
      expect(verse).toMatch(/<div className="you-verse-foot [^"]*flex [^"]*">\s*<button type="button" data-you-learn=""[\s\S]*?<span aria-hidden className="my-3 w-px shrink-0 bg-paper\/10" \/>\s*<button type="button" data-you-share=""/);
-@@ -152,7 +153,8 @@ describe("the day, under the Ladder", () => {
+     // No more loose pills.
+     expect(verse).not.toContain("rounded-pill");
+@@ -152,7 +152,8 @@ describe("the day, under the Ladder", () => {
      expect(shelf).toContain("coverOf(subjectOf(r.newest))");
      expect(shelf).toContain('href="/saved"');
      expect(shelf).toContain("{total}");
@@ -4115,3 +4427,74 @@ index f0d9858e..f9f24182 100644
      // A set piece, dark on every palette, so the words on a picture stay white.
      expect(shelf).toContain("you-tile dark-island tap-press relative block h-[130px]");
      expect(shelf).toContain('t("saved.emptyLine")');
+@@ -196,18 +197,21 @@ describe("black, white and grey, on every palette", () => {
+     }
+   });
+ 
+-  it("takes the white glows off on Parchment, and the halo off True black", () => {
++  it("puts no glow on the rope, where the reader left off, or the kept verse, on any palette", () => {
+     const css = read(CSS);
+-    for (const rule of [".you-mark-lit {\n filter: none;", ".you-go,\nhtml[data-reading-mode=\"parchment\"] .you-progress-lit {\n box-shadow: none;"]) {
+-      expect(css, rule).toContain(rule);
++    // His rule "No spotlight, no glow": one ground and a hairline.
++    expect(css).toContain(".you-pickup {\n background: var(--color-night-soft);\n box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);");
++    expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.you-flat\.lm-card \{\s*background: #f4ecda !important;/);
++    expect(css).not.toMatch(/\.you-lit|\.you-go|\.you-progress-lit|\.rope-knot-lit|\.rope-count-lit/);
++    for (const file of [CARD, VERSE, "components/streak/PrayerRope.tsx", "components/today/StreakRow.tsx"]) {
++      expect(code(file), file).not.toMatch(/-lit\b|verse-light|radial-gradient|shadow-\[/);
+     }
++    expect(css).toContain(".you-mark-lit {\n filter: none;");
+     // The words over the Ladder stand in the house's halo of the page's own
+     // ground (.words-halo, held in lib/ui/__tests__/wordsOnPictures.test.ts),
+     // which is paper on Parchment: no black shadow under the ink there.
+     expect(code(WHO)).toMatch(/const NAME = "words-halo /);
+     expect(css).not.toContain(".you-hero-ink");
+-    expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.you-lit \{/);
+-    expect(css).toMatch(/html\[data-reading-mode="black"\] \.you-lit \{\s*box-shadow: inset 0 0 0 1px rgb\(255 255 255 \/ 0\.1\);/);
+   });
+ });
+ 
+diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
+index 91dd83bd..7a6bb23f 100644
+--- a/scripts/export-walk.mjs
++++ b/scripts/export-walk.mjs
+@@ -3114,19 +3114,19 @@ await section(46, async () => {
+     );
+     must(!m.premium && !m.red, "no Premium, no red");
+     const card = await page.evaluate(() => {
+-      const box = document.querySelector("[data-you-pickup] .you-lit");
++      const box = document.querySelector("[data-you-pickup] .you-pickup");
+       const first = box?.querySelector("a[data-pickup-first]");
+-      const bar = first?.querySelector(".you-progress-lit");
++      const bar = first?.querySelector("[data-pickup-far]");
+       return {
+         links: box ? box.querySelectorAll("a").length : 0,
+-        first: first ? { href: first.getAttribute("href") ?? "", text: (first.textContent ?? "").replace(/\s+/g, " ").trim(), go: first.querySelector(".you-go")?.getBoundingClientRect().width ?? 0 } : null,
++        first: first ? { href: first.getAttribute("href") ?? "", text: (first.textContent ?? "").replace(/\s+/g, " ").trim(), go: first.querySelector("[data-pickup-go]")?.getBoundingClientRect().width ?? 0 } : null,
+         far: bar ? bar.getBoundingClientRect().width / bar.parentElement.getBoundingClientRect().width : null,
+         work: !!box?.querySelector("a[data-pickup='work']"),
+       };
+     });
+     must(
+       !!card.first && card.first.href.startsWith("/bible/john/3") && card.first.text.includes(fill(en["bible.continueAtVerseOf"], { verse: 16, total: 36 })) && card.first.go >= 43 && card.links === 2 && card.work,
+-      `where you left off is one lit card: John 3 large with its way in, the work under it (${card.first?.text.slice(0, 60) ?? "none"}; ${card.links} links)`,
++      `where you left off is one card: John 3 large with its way in, the work under it (${card.first?.text.slice(0, 60) ?? "none"}; ${card.links} links)`,
+     );
+     must(card.far !== null && Math.abs(card.far - 16 / 36) < 0.03, `and how far in, v16 of 36 (${card.far === null ? "no bar" : Math.round(card.far * 100) + "%"})`);
+     // This tab is longer than the screen: scrolled on, the picture goes up
+@@ -3144,13 +3144,13 @@ await section(46, async () => {
+       const card = document.querySelector("[data-you-verse] .lm-card");
+       return {
+         text: (document.querySelector("[data-you-verse]")?.textContent ?? "").replace(/\s+/g, " "),
+-        lit: !!document.querySelector("[data-you-verse] .verse-cross-lit") && !!document.querySelector("[data-you-verse] .verse-light"),
++        flat: !!document.querySelector("[data-you-verse] .lm-card svg") && !document.querySelector("[data-you-verse] :is(.verse-cross-lit, .verse-light)"),
+         oneBar: !!learn && !!share && learn.parentElement === share.parentElement && Math.abs(box(learn).top - box(share).top) < 1 && box(share).bottom <= box(card).bottom + 1,
+         learn: (learn?.textContent ?? "").replace(/\s+/g, " ").trim(),
+         share: (share?.textContent ?? "").trim(),
+       };
+     });
+-    must(verse.text.includes(JOHN_3_16.slice(0, 40)) && verse.lit, "the verse kept, in the Light: the cross lit over it");
++    must(verse.text.includes(JOHN_3_16.slice(0, 40)) && verse.flat, "the verse kept, on one flat ground: the cross over it, with no light");
+     must(verse.oneBar && verse.learn.endsWith(en["you.verse.learn"]) && verse.learn.startsWith("FG") && verse.share === en["common.share"], `Learn by heart and Share are one bar at its foot ("${verse.learn}" | "${verse.share}")`);
+     await page.screenshot({ path: path.join(SHOTS, "you-verse-and-kept.png") });
+     const shelf = await page.evaluate(() => {

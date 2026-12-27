@@ -2,7 +2,7 @@
 
 **State: finished by its builder, December 27, 2026. Waiting for a fresh checker.** Round 1 of `../README.md`: note 31 (`../../suggestions/notes/31-profile-computer/`) with the tiles, the Nativity star and the Dormition lilies of note 54 (`../../suggestions/notes/54-profile-pieces/`). Built in a copy outside the repository; no app code of it is on the branch.
 
-**To lay it on:** `git apply --3way docs/plans/v2.1/desktop/profile/profile.patch`. Tried on `b6d216d2`: it goes on whole, with no type error.
+**To lay it on:** `git apply --3way docs/plans/v2.1/desktop/profile/profile.patch`. Tried on `9e749157`: it goes on whole, with no type error.
 
 | Picture | What it shows |
 |---|---|
@@ -36,6 +36,22 @@ Take that line out, and a reader who wears the lilies sees them as they are in t
 - Note 32, "My saint is not here", is not in it.
 - The handle in Arabic and "Try again" at 44 px were mended on the branch before this.
 
+## No light on the page
+
+His rule "No spotlight, no glow" (`.claude/rules/design.md`) came after his yes to the drawing, so what was lit in it is flat, on every palette:
+
+| Piece | Now | Where it is made | Also seen on |
+|---|---|---|---|
+| "5 days" | Plain white | `components/today/StreakRow.tsx` | You, and the app's Today |
+| Today's bead on the rope | Told by its size alone | `components/streak/PrayerRope.tsx` | You, and the app's Today |
+| Where you left off | One ground and a hairline. Its arrow and its line are plain white too | `components/you/PickUpCard.tsx`, `.you-pickup` | You |
+| The two places beside it | One ground on Light, where they had a paler top | the same file, `.you-flat` | Profile on a computer only |
+| The verse kept | The light behind the cross is out, and the cross is plain | `components/you/KeptVerse.tsx` | You |
+
+Each is changed in the one shared component, so no piece wears two looks. The apps' walk (`scripts/export-walk.mjs`) asked for the lit card and the lit cross, and asks for the flat ones now.
+
+**Light that is still in the app, on pieces this page does not draw. Not touched:** Today's verse of the day, Remember the verse and the speaker's band; the evening card's bead, which breathes; the red flame in the window the rope opens; Follow, the name day card and the favorite verse on an open profile; the Plus button in the top bar.
+
 ## Found while building, and mended
 
 1. **The reader could not change their name.** Note 31 took away the Edit that did it, and the editor had no field. It has one now, saved to both places the name is read from. A refusal is said, and what was typed stays.
@@ -55,10 +71,11 @@ Take that line out, and a reader who wears the lilies sees them as they are in t
 - **The name:** saved, refused, put back, and on the card behind at once.
 - **The picture carried** from You lands on the card.
 
-The suite, types, lint, the build and `checkMock` (48 runs, all pass) are of the final code. After the tapping and the look at each address, three small things changed: the name on an open profile in DM Sans, the room under a gilded name, and the title of the clergy request. Profile's controls, the name's save and what moves were tried again after them.
+The suite, types, lint and the build are of the final code, with the light out. So are, on Profile: `checkMock` (12 runs, all pass), every control on a computer and a phone, and what moves. You was measured too, on a phone, in English and in Arabic: the rope, where you left off and the verse all pass. The light is not on Security, Data, Sessions or the editor, so their runs are from the build just before.
 
 ## Not checked
 
+- The app's own Today with the flat rope: the website does not draw the rope there. A unit test holds it.
 - A real phone, and Safari or Firefox: all of it is Chromium.
 - The apps' export and its walk (`scripts/export-walk.mjs`, near line 2931): they build after December 29.
 - A real account: the reader is made up, and no save reached a real server.
@@ -71,6 +88,7 @@ The suite, types, lint, the build and `checkMock` (48 runs, all pass) are of the
 - **The editor moves as it opens:** its outline is taller than its heading, and the verse on its card comes late. Today's own too.
 - **With less motion asked for, the Paschal light's tile is empty:** its sparks rest under the edge. It is today's drawing, and his answer on that piece is awaited.
 - On an open profile the badges' names and two short notices are in the serif, as today.
+- **On Light, a faint dark box stands behind the badges on You's picture.** Seen in passing, on a page this job does not touch but for the pieces above. Its cause was not looked for.
 - **No longer drawn, left in place:** `components/profile/CommunityCardPreview.tsx` and `components/profile/ProfileStats.tsx`.
 
 ## For the checker
