@@ -216,7 +216,7 @@ const control = http.createServer(async (req, res) => {
   try {
     if (u.pathname === "/sql") { const r = await run(body.sql); return r.error ? answer({ error: `${r.error[1]} ${r.error[2]}` }, 400) : answer({ out: r.out }); }
     if (u.pathname === "/faults") { faults = body ?? []; return answer(faults); }
-    if (u.pathname === "/fault") { faults.push(body); return answer(faults); }
+    if (u.pathname === "/fault") { if (body.times === 0) faults = faults.filter((x) => !["method", "path", "when", "how", "about"].every((k) => x[k] === body[k])); else faults.push(body); return answer(faults); } // times: 0 takes the same one away
     if (u.pathname === "/mails") { const m = mails; if (req.method === "DELETE") mails = []; return answer(m); }
     if (u.pathname === "/mail") { mail = body ?? { mode: "ok" }; return answer(mail); }
     if (u.pathname === "/calls") { const c = calls; if (req.method === "DELETE") calls = []; return answer(c); }
