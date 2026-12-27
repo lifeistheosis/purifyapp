@@ -1,8 +1,8 @@
 # The ten saints and the share button: the checker's word
 
-**No, until three things are mended: a heading that is untrue on St. Olga's page, three icons of Mount Athos that our own letter and front page would show, and names in the computer's month that are now broken in two though they fit.** Everything else looked at so far is right.
+**No, until three things are mended: a heading that is untrue on St. Olga's page, three icons of Mount Athos that our own letter and front page would show, and names in the computer's month that are now broken in two though they fit.** Everything else is right: the facts, the feast days, the old writers' words, the pictures, Share, and how the ten sit beside 2.1.
 
-Being written. December 27, 2026, by a fresh checker who built none of it and mends nothing. Tree `ce43584416e1ae2ef7cf24cf165ab4650289b3ba`: `main` at `5002467f2` with all of round 2 as it stood at 03:44 UTC.
+December 27, 2026, by a fresh checker who built none of it and mends nothing. Checked on tree `ce43584416e1ae2ef7cf24cf165ab4650289b3ba`, all of round 2 as it stood at 03:44 UTC. Made again at 04:31 UTC the round is `757db5f7c060e9cc5ce73ecbf428b84a5044012a`: both patches go in clean, and the 13 files that differ are a chapter's end alone, none of them in these patches. "The live site" below is `main` at `5002467f2`, before the first round went up.
 
 ## The faults
 
@@ -12,7 +12,7 @@ Being written. December 27, 2026, by a fresh checker who built none of it and me
 - **What happens:** `lib/marketing/heritagePictures.ts` does not name them. The front page's row of the day (`lib/marketing/frontDays.ts`, `frontFace`) and the Sunday letter (`lib/email/saintCard.ts`, `saintCardOf`) leave a picture out only when that list has it. So St. Demetrius stands on the front page on October 26, 2027, St. Andrew on July 4 and St. John on March 30 (thirteen days later for the Old Calendar), and each goes into the letter. The rule (`.claude/rules/posts.md`): works held in Greece and Italy stay in the app, never in a post, a letter or an advert.
 - **Mend:** three rows in the list, each with its `why` (more than 60 characters, or `heritagePictures.test.ts` refuses it).
 - **See it:** ask `frontDay("2027-10-26")` for its face, and `saintCardOf()` for the three: each gives a picture's address, where St. Justin, who is on the list, gives none.
-- **To weigh with it:** the same three were added to `SHAREABLE_ICONS` (`lib/today/saintFaces.ts`), the pictures a reader's own quote card may show. Three of the pictures already on the heritage list are there today, twenty-seven are not.
+- **To weigh with it:** the same three were added to `SHAREABLE_ICONS` (`lib/today/saintFaces.ts`), the pictures a reader's own quote card may show. Three of the pictures already on the heritage list are there today, twenty-seven are not. That one is a question for the Overseer, not a fault.
 
 **F2. St. Olga's page puts an event of 988 "during this saint's life". She reposed in 969.** Must be mended: it is an untrue statement about a saint, in every language, and it contradicts the date on the same page.
 
@@ -27,8 +27,8 @@ Being written. December 27, 2026, by a fresh checker who built none of it and me
 - **What a reader sees:** July 22 "Mary Mag-dalene", July 17 "Marina (Mar-garet)", July 30 "Silas, Silva-nus, Cres-cens", October 22 "of the Theo-tokos", October 5 "Dumitru Stă-niloae", October 3 "the Areopa-gite", February 16 "the Presby-ter".
 - **How many**, all of 2027 by the New Calendar: at 1280, 1440 and 1920 wide 46 words are parted though each fits a line whole, and 45 of them stand whole on the live site. At 1024 wide, 27, all of them whole on the live site.
 - **Why:** `lib/calendar/cellName.ts`, `cellNameHyphenated`, puts a soft hyphen in every word of eight letters or more. The browser then uses it to fill a line, not only when the word is wider than its square.
-- **What the mend cures, and must keep:** no name is broken without a hyphen any more (on the live site 20 are at 1440 and 101 at 1024, "Charalampu / s" among them), the five titles are gone, and in Arabic a name keeps its beginning.
-- **Mend:** the house has it already, for the names of the saint's Web (`lib/saints/webLayout.ts`, `WIDE_WORDS`): each long word stands as a block of its own, no wider than its square, so it breaks only where it does not fit.
+- **What the mend cures, and must keep:** no name is broken without a hyphen any more (on the live site 20 are at 1440 and 101 at 1024, "Charalampu / s" among them), the five titles are gone, and in Arabic a name keeps its beginning. At 1024 wide it is better than today on the whole. In German, where the browser parted the names by German rules ("Bi-shop", "Ja-mes"), it is better but for the same few words.
+- **Mend:** the house has it already, for the names of the saint's Web (`lib/saints/webLayout.ts`, `WIDE_WORDS`): each long word stands as a block of its own, no wider than its square, so it breaks only where it does not fit. Or the hyphens wait for a later round, and the month goes up with the five titles alone.
 - **In Arabic and Urdu, the same line of `CalendarCell.tsx`:** the dots of a name cut short are drawn outside the square. July 8 reads "Appearance of the Kazan Icon of the" and stops. 99 of the year's 118 cut names at 1440 wide have lost them; today they stand, on the wrong side.
 - **Small, with it:** a few English words are parted in the wrong place ("Revea-led", "Righ-teous", "Recei-ver", "Enligh-te-ner"), and a name cut short can end in a hyphen and dots ("Taurome-…", "Constanti-…").
 - **See it:** `/calendar?m=2027-07&d=2027-07-01&style=new` at 1440 wide, English, then Arabic, beside the same page of purifyapp.net.
@@ -42,9 +42,9 @@ Being written. December 27, 2026, by a fresh checker who built none of it and me
 | 3 | The nine icons | **Yes** as pictures and rights. **No** for F1 |
 | 4 | The pages by eye, their days, their books | **Yes**, but for F2 |
 | 5 | What changes for everyone | **No** for F3. The rest **yes**: the same or better |
-| 6 | Share | Not yet |
-| 7 | Beside 2.1 | Not yet |
-| 8 | Machines | Types, lint, the unit suite and the build: **yes**. The rest not yet |
+| 6 | Share | **Yes** |
+| 7 | Beside 2.1 | **Yes** |
+| 8 | Machines | **Yes** |
 
 ### 1. The facts in English
 
@@ -81,8 +81,9 @@ Each was laid beside the picture it was cut from. Each is that saint, his or her
 - **English, by eye:** all ten whole at 390 and 1440, and at 360. Right words, right icon, nothing cut.
 - **Arabic:** St. John Climacus, Sts. Joachim and Anna. **Russian:** St. Olga, St. Vladimir. **Greek, my choice:** St. Demetrius, St. Charalampus. Each on a phone and a computer. The six entries were read against the English: faithful.
 - **Their days:** all eleven at 390 by the New Calendar and by the Old, nine of them on a computer too. Each line stands on its day, with its picture, and opens.
-- **Their books:** the Writings of the eight, the Hymns of the four, the Web and Timeline of the seven who have one.
-- **The builder's walk, run once, whole:** the pages 80 of 80, the days 88 of 88, the Old Calendar 22 of 22, the books 16 of 16, all 21 languages 420 of 420, the tabs 42 of 42, the month 36 of 36, Share 84 of 84.
+- **Their books:** all eight opened, their covers side by side, St. Macrina's and St. Andrew's read on a phone and a computer; the Hymns of the four; the Web and Timeline of the seven who have one.
+- **The builder's walk, run once, whole:** the pages 80 of 80, the days 88 of 88, the Old Calendar 22 of 22, the books 16 of 16, all 21 languages 420 of 420, the tabs 42 of 42, the month 36 of 36, Share 84 of 84, the look on seven palettes 160 of 160.
+- **Its month passed and mine did not:** it asks that no word is broken without a hyphen, and none is. It does not ask whether the word had to be broken.
 
 ### 5. What changes for everyone
 
@@ -93,6 +94,19 @@ The live website beside this tree, the same page at the same width, picture over
 - **The computer's month**, English, Arabic and German, 1024 and 1440, February, July and October: F3.
 - **Names that now open one of the ten in older texts,** eight places: each is the right person. The other St. Andrew of Crete (October 17, the martyr) opens nothing, as he should.
 
+### 6. Share
+
+- **By keyboard and by finger, 30 of 30:** St. Demetrius, St. Macrina and St. John Chrysostom at 360, 390, 820, 1032 and 1440 wide, English and Arabic. Tab reaches it in its place (on a phone: back, search, Share, Save, the menu; on a computer: Save, Share, the tabs) and the ring shows. Enter and Space each share once. A finger in the middle and at each of its four edges shares. A sheet that is closed again says nothing, and the next tap shares. Scrolled, it stands in the bar and still shares.
+- **What the link opens for somebody new,** signed out, with an empty browser, at 390, 820 and 1440, English and Arabic: the saint's page at once, in their language, with nothing over it.
+- **What a chat shows under the link:** the saint's name, the first words, and the house's own picture. The icon does not go out that way.
+- **Somebody with the app:** the link opens the website, as the builder says. The two store builds take one address of ours, the gift's (`AndroidManifest.xml` at both commits), and no iPhone link is claimed.
+
+### 7. Beside 2.1
+
+- **Today and until December 31:** the ten stand unmarked, 2.1's thirty and eleven are not yet marked, What's New names none of them.
+- **On January 1** (the server on that day): on a phone and a computer 30 of 30 saints and 11 of 11 books of 2.1 are marked, none of the ten is, and What's New says "Saints 30 new, Reading 11 new". The house's own walk finds a marked door to each of 2.1's 47 new things. (The builder's 49 had the two prayers in it, which this round leaves out.)
+- **The list and the note:** `data/library/new.json` is the same as on `main` to the letter, neither patch touches the note (`data/changelog/entries.json`), and `new-in-release.mjs --check` passes.
+
 ### 8. Machines
 
 | | |
@@ -101,6 +115,35 @@ The live website beside this tree, the same page at the same width, picture over
 | Types | 0 errors |
 | Lint | 0 errors |
 | The whole unit suite | 19,096 passed, 10 skipped, 0 failed |
+| `apps-compat.mjs` | passes for 1.9 and 2.0: no file they stream is missing or changed, every address they call has its route |
+| Changed routes | One, `/api/admin/next-update`, and no store build asks for it. The routes that answer from the longer list of saints keep their shape. In 2.0's own code the patron's list leaves out a saint the app does not have, and his row shows the name the website sends |
+| `page-dates.mjs` | writes the day of **23** pages into `data/seo/page-dates.json`: the ten, their eight books, and five older pages whose words changed (Sts. Basil, Gregory of Nyssa and Lupus, the Baptism of Kievan Rus, the Great Persecution). The record says ten. Run on the finished tree, it goes into the same commit. I kept none of it |
+
+## Small points
+
+None of these holds the ten back. The first is worth mending with the three.
+
+- **St. Demetrius's cover:** the title stands over his chin, and his mouth is in its shade. On the other seven it stands below the face. His icon goes on below our cut, so a cut that sits lower on it, for the book alone, gives the title its room. On St. Andrew's cover "Canon" stands alone on its line.
+
+![St. Demetrius's cover, beside St. Panteleimon's](covers.jpg)
+
+- **An empty Timeline:** Sts. Joachim and Anna and St. Andrew have the switch, and nothing stands on the line. Two older saints are the same.
+- **St. Macrina's year:** "c. 379" on the Timeline, "379 or 380" among her facts.
+- **Three older entries are mended, not two:** St. Lupus too (his day is the leavetaking of the Dormition, not the day after). All three are right.
+- **A patron the app does not have** is named in the app, but its widget and the card of a name day stay empty until the app has the saint. So it is with every saint the website has first.
+
+## Older faults met on the way
+
+On the live site today, and not this work's.
+
+- **The pinned row of tabs that the builder saw once:** seen here too, and the cause is found. On a busy page the browser hands over "left" and "came back" together, and `components/saints/SaintDoors.tsx:129` reads the first of the two, so the row stays over the saint's name until the next scroll. `components/nav/MobileTopBar.tsx:202` and `:217` do the same with the bar over a picture. Reading the last one (`entries.at(-1)`) mends the three. In ordinary use it leaves within a third of a second, 32 tries of 32.
+- **"Born" and "Reposed" are said of a man on every woman's page** in Russian, Ukrainian, Bulgarian, Serbian, Arabic, French, Spanish and Italian (`saints.born`, `saints.reposed`). St. Olga and St. Macrina join them. Greek and Polish use a noun, "birth" and "falling asleep", which fits everyone.
+- **Three older icons of Mount Athos** are not on the heritage list either: `eutychius-of-constantinople.v2.jpg` (Hilandar), `metrophanes-of-constantinople.jpg` (Dionysiou), `symeon-of-thessalonica.jpg` (a book of Vatopedi).
+
+## Two risks to know
+
+- **Six languages without a reader of their own.** The languages' checker would sign Urdu, Nepali, Filipino, Turkish, Georgian and Indonesian only after an Orthodox reader of each has seen them, and nobody has. The way out, if he wants it: those six stay in English, as every older saint's page is there today.
+- **Two translators died in 1968** (St. Macrina's Life, one part of St. Andrew's). Free in the United States, which is the house's rule; in Britain and the European Union their English may be protected until the end of 2038. The builder says so too.
 
 ## The twelve questions for a priest
 
@@ -108,4 +151,4 @@ The live website beside this tree, the same page at the same width, picture over
 
 ## Not checked
 
-A real phone, Safari and Firefox: none here.
+A real phone, Safari and Firefox: none here. The apps' own builds with these patches: they come with the version after 2.1, and the builder built Android's. The twenty languages by a native reader. The rest of round 2, which has its own checkers.
