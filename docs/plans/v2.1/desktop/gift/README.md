@@ -1,6 +1,6 @@
 # The gift of Plus, its new box and its email, built for the website
 
-**State: the checker said yes for round 2, December 27, 2026 (`check.md`).** `after-check.patch` mends three small things it found, and waits for its eye. Note 6, round 2 of `../README.md`. It is `../../gift-email/draft.patch` and then `../../gift-box/draft.patch`, whole, with two mends of mine and the checker's list. Built in a copy outside the repository; no app code of it is on the branch. No email left, no gift was made on a real account, no key was used.
+**State: the checker said yes for round 2, December 27, 2026 (`check.md`).** `after-check.patch` mends three small things it found, and has its yes too, on round 2's tree `c1695601`. Note 6, round 2 of `../README.md`. It is `../../gift-email/draft.patch` and then `../../gift-box/draft.patch`, whole, with two mends of mine and the checker's list. Built in a copy outside the repository; no app code of it is on the branch. No email left, no gift was made on a real account, no key was used.
 
 **To lay it on:** `git apply --3way docs/plans/v2.1/desktop/gift/gift.patch`. It takes the place of the two drafts: lay this one alone. **`../pro-beside-plus/pro-beside-plus.patch` goes on first** and always goes up with it: the gift asks its rule who pays for what, and does not build without it.
 
