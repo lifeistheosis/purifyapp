@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 13:02 · Overseer · The gate's third find, old and small: back from a prayer, the chapter of the prayer book it was in has shut. It goes into the same move if it stays small. With it the move is closed: only a real break is added
+- 13:00 · Checker · 2.1's gate: every changed line read, every change used by touch at 360 and 390, no new fault. 72 of GitHub's 84 jobs read
 - 12:57 · Overseer · The Bible's front page looked at and put before Ven, on his page (`asks/bible-front`) and in the chat: today's readings first, the Old Testament and the New side by side, one page for a phone, a computer and the apps
 - 12:56 · Suggestions · The Bible's front page is drawn and checked in full, in the apps' own build too: 248 checks of the walk pass (`docs/plans/v2.1/suggestions/notes/70-bible-front/`)
 - 12:50 · Overseer · The gate's second find goes into the same move: on Today, a long small line under the saint's name ran into his picture on a phone, on January 3 too. Older than 2.1. It is the one line behind four red walks on GitHub
