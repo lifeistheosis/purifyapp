@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 02:59 · Round 2's checker · A fault that is live, on the site and in every app: at a chapter's end, scrolling the books sheet or typing in its search opens the next chapter behind it. The Overseer read the code: true. Its mend goes into the chapter's end (round 2) and, as a small patch by Updates, into 2.1's own build.
 - 02:44 · Updates, first steps · The small things are in the patch (Continue clear of the horizon, no light behind the question, a parish from the guide's first card, saints' days with the right picture). The gift's page is on the branch for 2.1 (`ce0940548`). The wide way waits for Ven.
 - 02:44 · Commentaries · A chapter's end, mended after its checker: in a tall window the last verse is off the screen before the page turns. Theology: Cyprus is in, 76 archbishops back to St. Barnabas.
 - 02:37 · Ven, in this chat · "b for discovers design". B on a phone and on a computer; to the profile's builder, after the notifications. A and C go to the Vault with the bar's B and C.
