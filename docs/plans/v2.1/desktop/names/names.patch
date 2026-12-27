@@ -1,3 +1,48 @@
+diff --git a/app/(app)/u/[handle]/opengraph-image.tsx b/app/(app)/u/[handle]/opengraph-image.tsx
+index 1e1b7f83..428dde2e 100644
+--- a/app/(app)/u/[handle]/opengraph-image.tsx
++++ b/app/(app)/u/[handle]/opengraph-image.tsx
+@@ -4,6 +4,7 @@ import { join } from "node:path";
+ import { ImageResponse } from "next/og";
+ 
+ import { readableThemeAccent } from "@/lib/profile/cosmetics";
++import { handleBeside } from "@/lib/profile/readerName";
+ import { sharedProfile } from "@/lib/profile/shared";
+ 
+ // The preview card a shared profile link shows in a message: the reader's
+@@ -23,7 +24,9 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
+   const { handle } = await params;
+   const profile = await sharedProfile(handle);
+   const name = profile?.name ?? "Purify";
+-  const at = profile ? `@${profile.handle}` : "purifyapp.net";
++  // The handle, or the site's address where the name already says it.
++  const beside = profile ? handleBeside(profile.name, profile.handle) : null;
++  const at = beside ? `@${beside}` : "purifyapp.net";
+   const band = profile?.cosmetics.themePrimary ?? profile?.cosmetics.bannerColor ?? "#2a2a30";
+   // The theme's foot, no lighter than the card draws it (readableThemeAccent):
+   // the words stand on the lower half, and a reader's own pale pick left as
+diff --git a/app/(app)/u/[handle]/page.tsx b/app/(app)/u/[handle]/page.tsx
+index 522f8f69..f36bca9f 100644
+--- a/app/(app)/u/[handle]/page.tsx
++++ b/app/(app)/u/[handle]/page.tsx
+@@ -2,6 +2,7 @@ import type { Metadata } from "next";
+ import { notFound } from "next/navigation";
+ 
+ import { SharedProfile } from "@/components/community/profile/SharedProfile";
++import { handleBeside } from "@/lib/profile/readerName";
+ import { sharedProfile } from "@/lib/profile/shared";
+ 
+ // A reader's profile at its own address, for sharing: purifyapp.net/u/<handle>.
+@@ -19,7 +20,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
+   const { handle } = await params;
+   const profile = await sharedProfile(handle);
+   if (!profile) return { title: "Profile" };
+-  const title = `${profile.name} (@${profile.handle})`;
++  const at = handleBeside(profile.name, profile.handle);
++  const title = at ? `${profile.name} (@${at})` : profile.name;
+   const description = profile.private ? `${profile.name} on Purify` : profile.bio || `${profile.name} on Purify`;
+   return {
+     title,
 diff --git a/app/api/admin/ambassadors/route.ts b/app/api/admin/ambassadors/route.ts
 index cda64fb1..9f1ccda3 100644
 --- a/app/api/admin/ambassadors/route.ts
@@ -177,7 +222,7 @@ index 745cd302..fd8ed1b8 100644
      // A circle its creator is not in could never be reached: take it away again.
      await admin.from("prayer_campaign_groups").delete().eq("id", created.id);
 diff --git a/app/api/community/block/route.ts b/app/api/community/block/route.ts
-index 5ff36e74..c76efd71 100644
+index 5ff36e74..cca254d2 100644
 --- a/app/api/community/block/route.ts
 +++ b/app/api/community/block/route.ts
 @@ -5,6 +5,7 @@ import { corsPreflight, corsRoute } from "@/lib/api/cors";
@@ -209,27 +254,67 @@ index 5ff36e74..c76efd71 100644
  }
  
  async function handlePOST(req: Request) {
+@@ -136,10 +140,10 @@ async function handlePOST(req: Request) {
+   } else {
+     const { data } = await admin
+       .from("profiles")
+-      .select("id, display_name")
++      .select("id, handle, display_name")
+       .eq("handle", normalizeHandle(profileHandle as string))
+       .maybeSingle();
+-    const row = data as { id: string; display_name: string | null } | null;
++    const row = data as { id: string; handle: string | null; display_name: string | null } | null;
+     author = row ? { user_id: row.id, author_name: (await identity(admin, row)).name } : null;
+   }
+   if (!author) {
 @@ -154,6 +158,7 @@ async function handlePOST(req: Request) {
      );
    }
  
-+  await tidyNames(admin, [author], { name: "author_name", id: "user_id" });
++  await tidyNames(admin, [author], { name: "author_name", id: "user_id", toKeep: true });
    const { error } = await admin.from("community_blocks").insert({
      blocker_id: user.id,
      blocked_id: author.user_id,
 diff --git a/app/api/community/mute/route.ts b/app/api/community/mute/route.ts
-index 9996bd4f..851df1f8 100644
+index 9996bd4f..68032fc8 100644
 --- a/app/api/community/mute/route.ts
 +++ b/app/api/community/mute/route.ts
-@@ -5,6 +5,7 @@ import { corsPreflight, corsRoute } from "@/lib/api/cors";
+@@ -4,7 +4,9 @@ import { z } from "zod";
+ import { corsPreflight, corsRoute } from "@/lib/api/cors";
  import { communityEnabled } from "@/lib/community/flags";
  import { notYet, signedInUser } from "@/lib/community/social";
++import { isWithdrawn } from "@/lib/community/withdrawn";
  import { normalizeHandle } from "@/lib/profile/handle";
 +import { tidyNames } from "@/lib/profile/readerNameServer";
  import { identity } from "@/lib/profile/server";
  import { ipKey, rateLimited } from "@/lib/security/ratelimit";
  import { createAdminClient } from "@/lib/supabase/admin";
-@@ -65,7 +66,7 @@ async function handleGET(req: Request) {
+@@ -42,18 +44,19 @@ async function authorOf(
+   if (by.postId || by.replyId) {
+     const { data } = await admin
+       .from(by.postId ? "community_posts" : "community_post_replies")
+-      .select("user_id, author_name")
++      .select("user_id, author_name, status")
+       .eq("id", (by.postId ?? by.replyId) as string)
+       .maybeSingle();
+-    const row = data as { user_id: string; author_name: string } | null;
+-    return row ? { id: row.user_id, name: row.author_name || "Reader" } : null;
++    const row = data as { user_id: string; author_name: string; status?: string } | null;
++    // What its writer deleted names nobody, so it is no way to reach them (lib/community/withdrawn.ts), as for a block.
++    return row && !isWithdrawn(row) ? { id: row.user_id, name: row.author_name || "Reader" } : null;
+   }
+   const { data } = await admin
+     .from("profiles")
+-    .select("id, display_name, avatar_url")
++    .select("id, handle, display_name, avatar_url")
+     .eq("handle", normalizeHandle(by.profileHandle as string))
+     .maybeSingle();
+-  const row = data as { id: string; display_name: string | null; avatar_url?: string | null } | null;
++  const row = data as { id: string; handle: string | null; display_name: string | null; avatar_url?: string | null } | null;
+   return row ? { id: row.id, name: (await identity(admin, row)).name } : null;
+ }
+ 
+@@ -65,7 +68,7 @@ async function handleGET(req: Request) {
    const admin = createAdminClient();
    const { data, error } = await admin
      .from("community_mutes")
@@ -238,7 +323,7 @@ index 9996bd4f..851df1f8 100644
      .eq("muter_id", user.id)
      .order("created_at", { ascending: false })
      .limit(200);
-@@ -75,7 +76,10 @@ async function handleGET(req: Request) {
+@@ -75,7 +78,10 @@ async function handleGET(req: Request) {
      console.error("[community] mute list failed", error.message);
      return NextResponse.json({ error: "Could not load the readers you have muted." }, { status: 500 });
    }
@@ -250,16 +335,16 @@ index 9996bd4f..851df1f8 100644
  }
  
  async function handlePOST(req: Request) {
-@@ -99,6 +103,7 @@ async function handlePOST(req: Request) {
+@@ -99,6 +105,7 @@ async function handlePOST(req: Request) {
    if (!author) return NextResponse.json({ error: "Not found." }, { status: 404 });
    if (author.id === user.id) return NextResponse.json({ error: "You cannot mute yourself." }, { status: 400 });
  
-+  await tidyNames(admin, [author], { name: "name", id: "id" });
++  await tidyNames(admin, [author], { name: "name", id: "id", toKeep: true });
    const { error } = await admin
      .from("community_mutes")
      .insert({ muter_id: user.id, muted_id: author.id, muted_name: author.name.slice(0, 80) });
 diff --git a/app/api/community/notifications/route.ts b/app/api/community/notifications/route.ts
-index 8258dcbc..40b195be 100644
+index 8258dcbc..5ead9d1e 100644
 --- a/app/api/community/notifications/route.ts
 +++ b/app/api/community/notifications/route.ts
 @@ -17,6 +17,7 @@ import { NextResponse } from "next/server";
@@ -283,8 +368,8 @@ index 8258dcbc..40b195be 100644
    const asksNew = asksForNewNotices(req);
    // Said again here, so that no older app is ever handed a row it cannot draw, whatever the question above became.
    const rows = ((data ?? []) as unknown as Row[]).filter((r) => (level >= 3 || !isTagNotice(r)) && (level >= 4 || !isLikeOrShare(r)));
-+  // A notice keeps the name it was written with (lib/profile/readerNameServer.ts).
-+  await tidyNames(createAdminClient(), rows, { name: "actor_name", handle: "actor_handle" });
++  // A notice keeps the name it was written with, and its reader's handle of that day (lib/profile/readerNameServer.ts).
++  await tidyNames(createAdminClient(), rows, { name: "actor_name", handle: "actor_handle", handleAsWritten: true });
    const notifications = asksNew ? await withCampaignIds(rows) : rows.filter((r) => !isNewNotice(r));
  
    // Count over the whole table, not over the fifty rows we just fetched.
@@ -342,6 +427,28 @@ index 80ea363c..f2b59d68 100644
  
    // The quotation is built HERE, from our own library, never accepted from
    // the caller. A share that cannot be traced to the work it cites is
+diff --git a/app/api/gifts/checkout/route.ts b/app/api/gifts/checkout/route.ts
+index d8f9b3a8..27ddc7c5 100644
+--- a/app/api/gifts/checkout/route.ts
++++ b/app/api/gifts/checkout/route.ts
+@@ -3,6 +3,7 @@ import { z } from "zod";
+ 
+ import { actorOf, giftConfig, handleFrom, signedInUser } from "@/lib/community/social";
+ import { GIFT_KIND } from "@/lib/gifts/purchase";
++import { NO_NAME } from "@/lib/profile/readerName";
+ import { profileIdByHandle } from "@/lib/profile/server";
+ import { rateLimited } from "@/lib/security/ratelimit";
+ import { checkoutReturnOrigin } from "@/lib/site";
+@@ -70,7 +71,8 @@ export async function POST(req: Request) {
+         recipient_id: recipient,
+         buyer_id: user.id,
+         days: String(config.days),
+-        from_name: actor.name,
++        // Kept with the gift for good, so never a handle, which can change (lib/profile/readerName.ts).
++        from_name: actor.name === NO_NAME ? "A reader" : actor.name,
+         from_handle: actor.handle ?? "",
+       },
+     });
 diff --git a/app/api/shop/reviews/route.ts b/app/api/shop/reviews/route.ts
 index 8aa33d3a..9686fafb 100644
 --- a/app/api/shop/reviews/route.ts
@@ -409,6 +516,27 @@ index 5b50d673..3b7c820e 100644
    // The sign-in's picture, unless a moderator has taken theirs down
    // (lib/profile/signInPicture.ts).
    const picture = signInPicture(user);
+diff --git a/components/admin/community/Queue.tsx b/components/admin/community/Queue.tsx
+index a844a421..74d85803 100644
+--- a/components/admin/community/Queue.tsx
++++ b/components/admin/community/Queue.tsx
+@@ -9,6 +9,7 @@ import { useState } from "react";
+ 
+ import { withReason, type QueueAction, type QueueRow } from "@/lib/admin/communityQueue";
+ import { DEFAULT_REMOVAL_REASON, REMOVAL_REASONS, REMOVAL_REASON_WORDS, type RemovalReason } from "@/lib/community/removal";
++import { handleBeside } from "@/lib/profile/readerName";
+ 
+ import { StatusDot, ToolbarButton } from "../primitives";
+ import { Select } from "../Select";
+@@ -94,7 +95,7 @@ function QueueItem({
+   const strict = row.actions.some((a) => a.needsReason);
+   // Why, for the poster's notice, when a removal on this row tells them.
+   const [why, setWhy] = useState<RemovalReason | null>(strict ? null : DEFAULT_REMOVAL_REASON);
+-  const who = row.who ? [row.who.name ?? "A reader", row.who.handle ? `@${row.who.handle}` : null].filter(Boolean).join(" ") : null;
++  const who = row.who ? [row.who.name ?? "A reader", handleBeside(row.who.name ?? "", row.who.handle) ? `@${row.who.handle}` : null].filter(Boolean).join(" ") : null;
+ 
+   // Held for Undo: quiet and dashed, the countdown and Undo on the row.
+   if (seconds !== null) {
 diff --git a/components/auth/SignUpForm.tsx b/components/auth/SignUpForm.tsx
 index d2788462..803ebe72 100644
 --- a/components/auth/SignUpForm.tsx
@@ -431,14 +559,14 @@ index d2788462..803ebe72 100644
          />
        </div>
 diff --git a/components/campaigns/StartCampaign.tsx b/components/campaigns/StartCampaign.tsx
-index 7737fc28..3663a8de 100644
+index 7737fc28..3e80dd63 100644
 --- a/components/campaigns/StartCampaign.tsx
 +++ b/components/campaigns/StartCampaign.tsx
 @@ -59,6 +59,7 @@ import { goBack } from "@/lib/nav/goBack";
  import { deviceRegion } from "@/lib/onboarding/clergy";
  import { useAndroidBack } from "@/lib/platform/useAndroidBack";
  import { getPrayerIcon } from "@/lib/prayers/icons";
-+import { readerName } from "@/lib/profile/readerName";
++import { ownName } from "@/lib/profile/myPicture";
  import { todayKey } from "@/lib/rhythm/dayKey";
  import { resolveUser } from "@/lib/supabase/resolveUser";
  import { isSheetUp, lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
@@ -449,12 +577,12 @@ index 7737fc28..3663a8de 100644
 -      const meta = (auth.user.user_metadata ?? {}) as { display_name?: string; avatar_url?: string };
 -      setWriter({ name: (meta.display_name ?? "").trim() || auth.user.email?.split("@")[0] || "Reader", avatar: meta.avatar_url || null });
 +      const meta = (auth.user.user_metadata ?? {}) as { avatar_url?: string };
-+      setWriter({ name: readerName(auth.user), avatar: meta.avatar_url || null });
++      setWriter({ name: ownName(auth.user), avatar: meta.avatar_url || null });
        // Their circles, for "Who can see it". A reader in none is offered no choice.
        void fetchCircles().then((found) => {
          if (live) setCircles(found.circles);
 diff --git a/components/community/ClergyWelcomeHost.tsx b/components/community/ClergyWelcomeHost.tsx
-index b7cd5323..a79bddf5 100644
+index b7cd5323..5a4fbf93 100644
 --- a/components/community/ClergyWelcomeHost.tsx
 +++ b/components/community/ClergyWelcomeHost.tsx
 @@ -16,7 +16,7 @@ import { partForTap, partIsHere } from "@/lib/errors/partIsHere";
@@ -462,23 +590,33 @@ index b7cd5323..a79bddf5 100644
  import { fetchMyProfile } from "@/lib/profile/client";
  import type { ClergyMark } from "@/lib/profile/clergy";
 -import { readerName } from "@/lib/profile/myPicture";
-+import { readerName } from "@/lib/profile/readerName";
++import { ownName } from "@/lib/profile/myPicture";
  import { onlyTheHashChanges } from "@/lib/push/open";
  import { readLocalSessionUser } from "@/lib/supabase/localSession";
  import { OVER_THE_PAGE } from "@/lib/ui/inPageMove";
+@@ -86,7 +86,7 @@ async function readCard(news: ClergyNews): Promise<Card> {
+   if (res?.ok) return { name: res.profile.name, photo: res.profile.avatar, mark, serves };
+   const user = readLocalSessionUser();
+   const picture = (user?.user_metadata as { avatar_url?: unknown } | undefined)?.avatar_url;
+-  return { name: user ? readerName(user) : "", photo: typeof picture === "string" ? picture : null, mark, serves };
++  return { name: user ? ownName(user) : "", photo: typeof picture === "string" ? picture : null, mark, serves };
+ }
+ 
+ export function ClergyWelcomeHost() {
 diff --git a/components/community/CommunityClient.tsx b/components/community/CommunityClient.tsx
-index 301eebab..00173101 100644
+index 301eebab..79d5ba70 100644
 --- a/components/community/CommunityClient.tsx
 +++ b/components/community/CommunityClient.tsx
-@@ -67,6 +67,7 @@ import {
-   type CommunityPost,
-   type CommunityReply,
- } from "@/lib/community/types";
-+import { readerName } from "@/lib/profile/readerName";
- import { readLocalSessionUser } from "@/lib/supabase/localSession";
- import { resolveUser } from "@/lib/supabase/resolveUser";
- import { cn } from "@/lib/cn";
-@@ -157,10 +158,10 @@ type Me = { id: string; name: string; avatar: string | null } | null;
+@@ -96,7 +96,7 @@ import { isLink, splitLinks } from "@/lib/community/links";
+ import { splitMentions } from "@/lib/community/mentions";
+ import { prefetchProfile } from "@/lib/profile/cache";
+ import { fetchMyProfile, syncCalendar } from "@/lib/profile/client";
+-import { announcePicture } from "@/lib/profile/myPicture";
++import { announcePicture, ownName } from "@/lib/profile/myPicture";
+ import type { MyProfile, ProfileSeed } from "@/lib/profile/publicProfile";
+ import { afterMoves, isMovingInPage, movePage, partsAfter, partsBefore } from "@/lib/ui/inPageMove";
+ import { catchUpOpened, isFollowingOpened } from "@/lib/ui/showOpened";
+@@ -157,10 +157,10 @@ type Me = { id: string; name: string; avatar: string | null } | null;
  
  /** The reader as the feed names them, from their account. */
  function meOf(user: User): NonNullable<Me> {
@@ -487,10 +625,149 @@ index 301eebab..00173101 100644
    return {
      id: user.id,
 -    name: (meta.display_name ?? "").trim() || user.email?.split("@")[0] || "Reader",
-+    name: readerName(user),
++    name: ownName(user),
      avatar: meta.avatar_url || null,
    };
  }
+@@ -570,9 +570,10 @@ function CommunityScreen({
+       if (!alive || !res.ok) return;
+       setMyProfile(res.profile);
+       // The composer draws the profile's picture, the reader's own upload,
+-      // rather than what the sign-in left in metadata.
++      // rather than what the sign-in left in metadata, and its name.
+       const own = res.profile.avatar;
+-      if (own) setMe((m) => (m && m.avatar !== own ? { ...m, avatar: own } : m));
++      const { name } = res.profile;
++      setMe((m) => (m && (m.name !== name || (own && m.avatar !== own)) ? { ...m, name, avatar: own || m.avatar } : m));
+       // Name days are counted on the calendar this device keeps.
+       const synced = await syncCalendar(res.profile);
+       if (alive && synced) setMyProfile(synced);
+diff --git a/components/community/moderation/ModerationClient.tsx b/components/community/moderation/ModerationClient.tsx
+index 6564336a..70e074fa 100644
+--- a/components/community/moderation/ModerationClient.tsx
++++ b/components/community/moderation/ModerationClient.tsx
+@@ -24,6 +24,7 @@ import {
+ } from "@/lib/community/client";
+ import { DEFAULT_REMOVAL_REASON, REMOVAL_REASONS, REMOVAL_REASON_WORDS, type RemovalReason } from "@/lib/community/removal";
+ import { timeAgo } from "@/lib/community/types";
++import { handleBeside } from "@/lib/profile/readerName";
+ 
+ /**
+  * The moderation queue, for readers who hold the Moderator badge and for
+@@ -360,7 +361,7 @@ function HoldCard({
+         {target?.status === "held" ? <Chip className="border-paper/15 text-paper/60">{t("mod.hidden")}</Chip> : null}
+         <span className="font-sans text-caption text-paper/45">
+           {authorName ?? t("mod.unknown")}
+-          {authorHandle ? ` @${authorHandle}` : ""} · {timeAgo(hold.created_at)}
++          {handleBeside(authorName ?? "", authorHandle) ? ` @${authorHandle}` : ""} · {timeAgo(hold.created_at)}
+         </span>
+       </div>
+       {hold.detail ? <p className="mt-2 font-sans text-caption text-paper/55">{hold.detail}</p> : null}
+@@ -416,7 +417,7 @@ function ReportCard({
+           <Chip className="border-paper/15 text-paper/60">{t("mod.profile")}</Chip>
+           <span className="font-sans text-caption text-paper/45">
+             {p?.name ?? t("mod.unknown")}
+-            {p?.handle ? ` @${p.handle}` : ""} · {timeAgo(report.created_at)}
++            {handleBeside(p?.name ?? "", p?.handle) ? ` @${p?.handle}` : ""} · {timeAgo(report.created_at)}
+           </span>
+         </div>
+         {report.reason ? <p className="mt-2 font-sans text-caption text-paper/55">{t("mod.reasonGiven", { reason: report.reason })}</p> : null}
+diff --git a/components/community/profile/ProfileCard.tsx b/components/community/profile/ProfileCard.tsx
+index 3523a141..00c77a1d 100644
+--- a/components/community/profile/ProfileCard.tsx
++++ b/components/community/profile/ProfileCard.tsx
+@@ -24,6 +24,7 @@ import { isBannerMotion, isDecoration, isEffect, normalizeHex, readableThemeAcce
+ import { recordDate } from "@/lib/profile/dates";
+ import { nameColorClass } from "@/lib/profile/nameColor";
+ import type { PublicProfile } from "@/lib/profile/publicProfile";
++import { handleBeside } from "@/lib/profile/readerName";
+ import { networkName } from "@/lib/profile/socialLinks";
+ import type { PictureWords } from "@/lib/share/verseCard";
+ import { PictureCreditNote } from "@/components/saints/PictureCredit";
+@@ -231,7 +232,8 @@ export function ProfileFace({
+   // lines stand in the house's soft edge of the card's own ground (.words-halo-card), which nobody sees until something
+   // passes under them; a card without one draws them as before.
+   const halo = isEffect(profile.cosmetics.effect) && "words-halo words-halo-card";
+-  const beside = Boolean(profile.handle && afterHandle);
++  const at = handleBeside(profile.name, profile.handle);
++  const beside = Boolean(at && afterHandle);
+   return (
+     // Its name in the app's sans on an open profile too, where it is a heading (app/globals.css, data-sans-headings).
+     <div data-sans-headings="" className="relative flex flex-col items-center text-center">
+@@ -262,7 +264,7 @@ export function ProfileFace({
+         <span {...READERS_WORDS} className={cn("-mb-[0.15em] pb-[0.15em]", nameColorClass(profile.cosmetics.nameColor))}>{profile.name}</span>
+         {profile.clergy ? <ClergySeal mark={profile.clergy.rank ?? "clergy"} size={20} /> : null}
+       </Name>
+-      {profile.handle || afterHandle ? (
++      {at || afterHandle ? (
+         // On a reader's theme the line stands on the theme's own colour, the
+         // card's lightest ground: at 60 percent of the ink it read 3.50:1 on
+         // Candlelight there (the gate's open-reader walk, 2026-11-11), and at
+@@ -275,20 +277,23 @@ export function ProfileFace({
+         // stands where it stood; a wider one takes room from that column, and
+         // only a handle that leaves no room at all wraps. The row spans the
+         // face either way, so its own box never changes.
++        <HandleRow opens={!at}>
+         <p
+           className={cn(
+-            "mt-[7px] w-full items-center gap-x-2 font-sans text-[13.5px]",
++            at && "mt-[7px]",
++            "w-full items-center gap-x-2 font-sans text-[13.5px]",
+             beside ? "grid grid-cols-[1fr_auto_1fr]" : "flex flex-wrap justify-center gap-y-1",
+             profileSurface(profile.cosmetics).themed ? "text-paper/80" : "text-paper/60",
+             halo,
+           )}
+         >
+-          {/* No handle, no lone @: a reader not signed in, on the Plus page's try window. A handle is Latin letters by its
++          {/* Not where the name is the handle, each thing once. No handle, no lone @: a reader not signed in, on the Plus page's try window. A handle is Latin letters by its
+               rule (lib/profile/handle.ts), so it runs left to right on a page that does not: in Arabic and Urdu its @
+               stood after the name. */}
+-          {profile.handle ? <span dir="ltr" className={beside ? "col-start-2 [overflow-wrap:anywhere]" : undefined}>@{profile.handle}</span> : null}
++          {at ? <span dir="ltr" className={beside ? "col-start-2 [overflow-wrap:anywhere]" : undefined}>@{at}</span> : null}
+           {beside ? <span className="col-start-3 justify-self-start whitespace-nowrap">{afterHandle}</span> : afterHandle}
+         </p>
++        </HandleRow>
+       ) : null}
+       {profile.status || statusHeld ? (
+         <ArrivingRow arrives={statusArrives || statusHeld} held={statusHeld}>
+@@ -345,6 +350,16 @@ function ArrivingRow({ arrives, held = false, children }: { arrives: boolean; he
+   );
+ }
+ 
++/** The row under the name. Without a handle in it, "Follows you" comes to a card already drawn: the row opens on the house curve, so nothing under it jumps. */
++function HandleRow({ opens, children }: { opens: boolean; children: ReactNode }) {
++  if (!opens) return <>{children}</>;
++  return (
++    <div ref={openRowOnMount} data-opening-row className="grid w-full">
++      <div className="min-h-0 overflow-hidden pt-[7px]">{children}</div>
++    </div>
++  );
++}
++
+ /** Follow, as the sheet draws it: white, softly lit, wide. Following is the quiet outline. */
+ export function followClass(following: boolean): string {
+   return cn(
+diff --git a/components/community/profile/ProfileViewer.tsx b/components/community/profile/ProfileViewer.tsx
+index 73944d6e..560e2ff8 100644
+--- a/components/community/profile/ProfileViewer.tsx
++++ b/components/community/profile/ProfileViewer.tsx
+@@ -43,6 +43,7 @@ import { useProfileCampaigns } from "@/lib/campaigns/useProfileCampaigns";
+ import { profileDoors } from "@/lib/profile/doors";
+ import { followingNow, followShown, statusWay } from "@/lib/profile/openedFirst";
+ import type { ProfileRelation, ProfileSeed, PublicProfile } from "@/lib/profile/publicProfile";
++import { handleBeside } from "@/lib/profile/readerName";
+ import { SITE_URL } from "@/lib/site";
+ import { useReducedMotion } from "@/lib/ui/motion";
+ import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
+@@ -525,7 +526,7 @@ export function ProfileViewer({
+                 <CommunityAvatar name={m.name} url={m.avatar} size={36} />
+                 <span className="min-w-0">
+                   <span className="block truncate font-sans text-ui font-semibold text-paper">{m.name}</span>
+-                  <span className="block truncate font-sans text-caption text-paper/55"><bdi>@{m.handle}</bdi></span>
++                  {handleBeside(m.name, m.handle) ? <span className="block truncate font-sans text-caption text-paper/55"><bdi>@{m.handle}</bdi></span> : null}
+                 </span>
+               </button>
+             </li>
 diff --git a/components/mobile/YouMobile.tsx b/components/mobile/YouMobile.tsx
 index 91499a26..5ca4fee5 100644
 --- a/components/mobile/YouMobile.tsx
@@ -504,6 +781,29 @@ index 91499a26..5ca4fee5 100644
  import { useLearning } from "@/lib/remember/useLearning";
  import { useLearnSheets } from "@/components/learn/LearnSheets";
  import { todayKey } from "@/lib/rhythm/dayKey";
+diff --git a/components/profile/ProfileHero.tsx b/components/profile/ProfileHero.tsx
+index ef190aaf..c065de6b 100644
+--- a/components/profile/ProfileHero.tsx
++++ b/components/profile/ProfileHero.tsx
+@@ -13,6 +13,7 @@ import { useMyBadges } from "@/lib/profile/myBadges";
+ import { useMyCard } from "@/lib/profile/myCard";
+ import { useMyPicture } from "@/lib/profile/myPicture";
+ import { PATRON_ANCHOR } from "@/lib/profile/patronEvent";
++import { shownName } from "@/lib/profile/readerName";
+ 
+ /**
+  * Who the reader is, at the top of their Profile: the one piece the You tab
+@@ -50,7 +51,9 @@ export function ProfileHero({
+   const badges = useMyBadges(uid);
+   // Asked for again on each visit: a reader comes back here from the card's editor.
+   const card = useMyCard({ fresh: true });
+-  const [displayName, setDisplayName] = useState(initialDisplayName);
++  const [given, setDisplayName] = useState(initialDisplayName);
++  // Their handle where they chose no name, as everyone else sees them (lib/profile/readerName.ts).
++  const displayName = shownName(given, card?.handle ?? (me.state === "in" ? me.name : null));
+   const [editing, setEditing] = useState(false);
+   const [draft, setDraft] = useState(initialDisplayName);
+   const [saving, setSaving] = useState(false);
 diff --git a/components/profile/ReaderCard.tsx b/components/profile/ReaderCard.tsx
 index b777b484..de19202a 100644
 --- a/components/profile/ReaderCard.tsx
@@ -565,8 +865,30 @@ index 90ed246e..36e60ae1 100644
        })
        .catch(() => {
          /* signed out / offline: leave the name blank */
+diff --git a/components/you/YouIdentity.tsx b/components/you/YouIdentity.tsx
+index 5daaa42b..5db3ecbc 100644
+--- a/components/you/YouIdentity.tsx
++++ b/components/you/YouIdentity.tsx
+@@ -35,6 +35,7 @@ import { useLocalAccount } from "@/lib/profile/localAccount";
+ import { useMyBadges } from "@/lib/profile/myBadges";
+ import { useMyCard } from "@/lib/profile/myCard";
+ import { useMyPicture } from "@/lib/profile/myPicture";
++import { shownName } from "@/lib/profile/readerName";
+ 
+ /** Who is here: not known yet, nobody, or a reader with a name. */
+ export type YouWho = { state: "unknown" } | { state: "out" } | { state: "in"; id: string; name: string };
+@@ -100,7 +101,8 @@ function SignedIn({ id, name }: { id: string; name: string }) {
+       {/* The whole of it opens Profile: the picture travels there, and the name with it. */}
+       <Link href="/account/profile" data-you-identity="" className="tap-press block rounded-2xl">
+         <ReaderIdentity
+-          name={name}
++          // Before the device knows their handle, a reader without a name is "Reader" here, and their card says who.
++          name={shownName(name, card?.handle ?? (me.state === "in" ? me.name : null))}
+           picture={me.state === "in" ? me.picture : null}
+           patron={card?.patronSaint ?? null}
+           badges={badges}
 diff --git a/lib/campaigns/moderation.ts b/lib/campaigns/moderation.ts
-index 0eb5825d..b17d64ce 100644
+index 0eb5825d..17ebc537 100644
 --- a/lib/campaigns/moderation.ts
 +++ b/lib/campaigns/moderation.ts
 @@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
@@ -592,7 +914,7 @@ index 0eb5825d..b17d64ce 100644
      throw new Error(error.message);
    }
    const read = (data ?? []) as unknown as Record<string, unknown>[];
-+  await tidyNames(admin, read, { name: "creator_name", handle: "creator_handle" });
++  await tidyNames(admin, read, { name: "creator_name", handle: "creator_handle", handleAsWritten: true });
    // One kept to a circle says which: the moderator reads it knowing who will see it.
    const circles = await circleNames(
      admin,
@@ -611,7 +933,7 @@ index 0eb5825d..b17d64ce 100644
    }
 +  const reports = (data ?? []) as unknown as Record<string, unknown>[];
 +  const campaignOf = (r: Record<string, unknown>) => ((Array.isArray(r.campaign) ? r.campaign[0] : r.campaign) ?? null) as Record<string, unknown> | null;
-+  await tidyNames(admin, reports.map(campaignOf), { name: "creator_name", handle: "creator_handle" });
++  await tidyNames(admin, reports.map(campaignOf), { name: "creator_name", handle: "creator_handle", handleAsWritten: true });
    // Projected, as above: never who reported, never whose campaign.
 -  const rows = ((data ?? []) as unknown as Record<string, unknown>[]).map((r): OpenCampaignReport => {
 -    const embedded = Array.isArray(r.campaign) ? r.campaign[0] : r.campaign;
@@ -741,19 +1063,29 @@ index 9495e30f..7e9b0c24 100644
      censorName(admin, written),
      admin.from("profiles").select("handle").eq("id", user.id).maybeSingle(),
 diff --git a/lib/campaigns/thread.ts b/lib/campaigns/thread.ts
-index 0436b83e..a8b9efd2 100644
+index 0436b83e..a7e8671e 100644
 --- a/lib/campaigns/thread.ts
 +++ b/lib/campaigns/thread.ts
 @@ -10,6 +10,8 @@ import { blockedBy } from "@/lib/community/notify";
  import { findLinks } from "@/lib/community/spam";
  import { censorName, censorPost } from "@/lib/moderation/server";
  import { isClergyMark } from "@/lib/profile/clergy";
-+import { readerName } from "@/lib/profile/readerName";
++import { NO_NAME, readerName } from "@/lib/profile/readerName";
 +import { tidyNames } from "@/lib/profile/readerNameServer";
  import { ensureCleanHandle } from "@/lib/profile/server";
  import { signInPicture } from "@/lib/profile/signInPicture";
  
-@@ -189,7 +191,9 @@ export async function readThread(
+@@ -103,7 +105,8 @@ async function ensureThread(admin: SupabaseClient, campaign: CampaignRow): Promi
+       kind: "discussion",
+       title: String(campaign.title ?? "").slice(0, 200),
+       body: THREAD_BODY,
+-      author_name: typeof campaign.creator_name === "string" && campaign.creator_name ? campaign.creator_name : "Reader",
++      // Never shown (a thread is read through its campaign), and a handle is kept in no copy (lib/profile/readerName.ts).
++      author_name: NO_NAME,
+       status: "campaign",
+       campaign_id: campaign.id,
+     })
+@@ -189,7 +192,9 @@ export async function readThread(
      return { ok: false, why: "failed" };
    }
    const muted = new Set(hidden.muted);
@@ -764,7 +1096,7 @@ index 0436b83e..a8b9efd2 100644
    return {
      ok: true,
      value: {
-@@ -298,8 +302,7 @@ export async function writeNote(
+@@ -298,8 +303,7 @@ export async function writeNote(
    if (danger) hold = { reason: hold?.reason ?? "spam", detail: withDangerMark(hold?.detail) };
  
    await ensureCleanHandle(admin, user.id);
@@ -774,7 +1106,7 @@ index 0436b83e..a8b9efd2 100644
    const shownName = (await censorName(admin, written)).slice(0, 80);
    const shownBody = censored.body ?? own;
  
-@@ -373,6 +376,7 @@ export async function removeNote(
+@@ -373,6 +377,7 @@ export async function removeNote(
      return { ok: false, status: 500, error: "Couldn't take that off." };
    }
    const note = data as unknown as NoteRow | null;
@@ -803,7 +1135,7 @@ index e5ef46c7..df1e2879 100644
  export function one<T>(v: T | T[] | null | undefined): T | null {
    if (Array.isArray(v)) return v[0] ?? null;
 diff --git a/lib/community/authorStatus.ts b/lib/community/authorStatus.ts
-index f36f199c..a511abe3 100644
+index f36f199c..ab30e4ca 100644
 --- a/lib/community/authorStatus.ts
 +++ b/lib/community/authorStatus.ts
 @@ -1,6 +1,7 @@
@@ -819,8 +1151,8 @@ index f36f199c..a511abe3 100644
   * the account's (components/profile/ProfileHero.tsx), with a listed word
   * masked and cut to 80 as identity() gives it to the card. A profile with no
 - * name of its own leaves the post's.
-+ * name of its own leaves the post's. A reader who chose none goes by "Reader",
-+ * and so does the name kept on their post (lib/profile/readerNameServer.ts).
++ * name of its own leaves the post's. A reader who chose none goes by their
++ * handle, on every post of theirs (lib/profile/readerNameServer.ts).
   *
 - * One read of profiles for the whole list. Before the profile columns exist,
 + * One read of profiles for the whole list; a name its writer may never have
@@ -875,8 +1207,30 @@ index 46786d7d..3ea61963 100644
  
      const { data: reports } = await admin
        .from("community_reports")
+diff --git a/lib/community/feast.ts b/lib/community/feast.ts
+index 3fe0f7ad..ee059e85 100644
+--- a/lib/community/feast.ts
++++ b/lib/community/feast.ts
+@@ -37,7 +37,7 @@ export const OFFICIAL_HANDLE = "purify";
+ /** The day this server last saw both threads for, so most reads skip the check. */
+ let confirmed: string | null = null;
+ 
+-type Official = { id: string; display_name: string | null; avatar_url?: string | null };
++type Official = { id: string; handle: string | null; display_name: string | null; avatar_url?: string | null };
+ 
+ export async function ensureFeastThread(admin: SupabaseClient, now: Date = new Date()): Promise<void> {
+   const day = communityDay(now);
+@@ -55,7 +55,7 @@ export async function ensureFeastThread(admin: SupabaseClient, now: Date = new D
+     if (needNew || needOld) {
+       const { data: official } = await admin
+         .from("profiles")
+-        .select("id, display_name, avatar_url")
++        .select("id, handle, display_name, avatar_url")
+         .eq("handle", OFFICIAL_HANDLE)
+         .maybeSingle();
+       if (!official) {
 diff --git a/lib/community/moderation.ts b/lib/community/moderation.ts
-index 37e1ae70..45c9ee30 100644
+index 37e1ae70..556fd68d 100644
 --- a/lib/community/moderation.ts
 +++ b/lib/community/moderation.ts
 @@ -6,6 +6,7 @@ import { isTableAbsent } from "@/lib/admin/tableAbsent";
@@ -887,6 +1241,18 @@ index 37e1ae70..45c9ee30 100644
  import { identity } from "@/lib/profile/server";
  import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
  
+@@ -55,9 +56,9 @@ export async function moderatorFor(admin: SupabaseClient, user: CommunityUser):
+       .limit(1);
+     if (error || (data ?? []).length === 0) return null;
+   }
+-  const { data: row } = await admin.from("profiles").select("id, display_name, avatar_url").eq("id", user.id).maybeSingle();
++  const { data: row } = await admin.from("profiles").select("id, handle, display_name, avatar_url").eq("id", user.id).maybeSingle();
+   const name = row
+-    ? (await identity(admin, row as { id: string; display_name: string | null; avatar_url?: string | null })).name
++    ? (await identity(admin, row as { id: string; handle: string | null; display_name: string | null; avatar_url?: string | null })).name
+     : "Moderator";
+   return { id: user.id, name, email: user.email ?? null, admin: byEmail };
+ }
 @@ -142,9 +143,9 @@ async function withHeldProfiles(admin: SupabaseClient, rows: Record<string, unkn
    const byId = new Map<string, { handle: string | null; display_name: string | null; prayer_request_intention: string | null }>();
    if (ids.length > 0) {
@@ -981,7 +1347,7 @@ index 37e1ae70..45c9ee30 100644
      .from("community_post_replies")
      .update({ status: "visible", mod_cleared_at: new Date().toISOString() })
 diff --git a/lib/community/notify.ts b/lib/community/notify.ts
-index ae363ec9..b85eed23 100644
+index ae363ec9..bc170b9c 100644
 --- a/lib/community/notify.ts
 +++ b/lib/community/notify.ts
 @@ -16,6 +16,8 @@
@@ -993,7 +1359,17 @@ index ae363ec9..b85eed23 100644
  import { extractMentions } from "./mentions";
  import { sendCommunityPushes } from "./push";
  
-@@ -207,8 +209,9 @@ export async function notifyOfLike(admin: SupabaseClient, postId: string, actorI
+@@ -139,7 +141,8 @@ export async function insertNotifications(admin: SupabaseClient, rows: Notificat
+   if (rows.length === 0) return;
+   const clean = rows.map((r) => ({
+     ...r,
+-    actor_name: r.actor_name.slice(0, 80),
++    // A reader who goes by their handle is kept without a name: the inbox says their handle as it is then.
++    actor_name: r.actor_handle && r.actor_name === r.actor_handle ? NO_NAME : r.actor_name.slice(0, 80),
+     excerpt: r.excerpt ? trimExcerpt(r.excerpt) : null,
+   }));
+   try {
+@@ -207,8 +210,9 @@ export async function notifyOfLike(admin: SupabaseClient, postId: string, actorI
      if ((await blockedBy(admin, [author], actorId)).has(author)) return false;
      const { data: actor } = await admin.from("profiles").select("display_name, handle").eq("id", actorId).maybeSingle();
      const handle = ((actor?.handle as string | null | undefined) ?? null) || null;
@@ -1005,6 +1381,37 @@ index ae363ec9..b85eed23 100644
      const seen = admin.from("community_notifications").select("id").eq("user_id", author).eq("kind", "like").eq("post_id", postId);
      const { data: already } = await (handle ? seen.eq("actor_handle", handle) : seen.eq("actor_name", name)).limit(1);
      if (already && already.length > 0) return false;
+diff --git a/lib/community/social.ts b/lib/community/social.ts
+index 8a46f3f7..f223f677 100644
+--- a/lib/community/social.ts
++++ b/lib/community/social.ts
+@@ -5,6 +5,7 @@ import type { User } from "@supabase/supabase-js";
+ import { isTableAbsent } from "@/lib/admin/tableAbsent";
+ import { censorName } from "@/lib/moderation/server";
+ import { normalizeHandle } from "@/lib/profile/handle";
++import { NO_NAME } from "@/lib/profile/readerName";
+ import { createClientFromRequest } from "@/lib/supabase/server";
+ 
+ // Small pieces the Community social routes share: who is asking, which
+@@ -44,7 +45,8 @@ export function notYet(error: { code?: string | null; message?: string | null }
+ 
+ /**
+  * How an actor is named in someone else's inbox: the display name they chose,
+- * never their email, and their @handle so the inbox can open their profile.
++ * never their email, and their @handle so the inbox can open their profile. One
++ * without a name is said by that handle (lib/profile/readerName.ts).
+  */
+ export async function actorOf(
+   admin: import("@supabase/supabase-js").SupabaseClient,
+@@ -54,7 +56,7 @@ export async function actorOf(
+   const { data } = await admin.from("profiles").select("handle").eq("id", user.id).maybeSingle();
+   const name = (meta.display_name ?? "").trim().slice(0, 80);
+   return {
+-    name: name ? await censorName(admin, name) : "A reader",
++    name: name ? await censorName(admin, name) : NO_NAME,
+     handle: (data as { handle?: string | null } | null)?.handle ?? null,
+   };
+ }
 diff --git a/lib/email/communityDigest.ts b/lib/email/communityDigest.ts
 index 34afa20f..2ae86222 100644
 --- a/lib/email/communityDigest.ts
@@ -1026,7 +1433,7 @@ index 34afa20f..2ae86222 100644
  
    // Whom each reader follows and whom each has blocked, whole. Both were one
 diff --git a/lib/notifications/feed.ts b/lib/notifications/feed.ts
-index 1f6ef2a4..8aaea2e2 100644
+index 1f6ef2a4..482fbb36 100644
 --- a/lib/notifications/feed.ts
 +++ b/lib/notifications/feed.ts
 @@ -115,7 +115,8 @@ export function gatherLikes(rows: readonly FeedItem[]): FeedItem[] {
@@ -1034,17 +1441,17 @@ index 1f6ef2a4..8aaea2e2 100644
      const sorted = [...likes].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
      const newest = sorted[0];
 -    const names = new Set(sorted.map((l) => l.notice?.actor_name ?? ""));
-+    // By handle, which is one reader's alone: two readers can go by one name, and those without one all go by "Reader".
++    // By handle, which is one reader's alone: two readers can go by one name.
 +    const names = new Set(sorted.map((l) => l.notice?.actor_handle ?? l.notice?.actor_name ?? ""));
      out.push({
        ...newest,
        fresh: sorted.some((l) => l.fresh),
 diff --git a/lib/profile/__tests__/readerName.test.ts b/lib/profile/__tests__/readerName.test.ts
 new file mode 100644
-index 00000000..30ed3956
+index 00000000..dfdb0bdb
 --- /dev/null
 +++ b/lib/profile/__tests__/readerName.test.ts
-@@ -0,0 +1,159 @@
+@@ -0,0 +1,221 @@
 +import { readFileSync, readdirSync } from "node:fs";
 +import { join } from "node:path";
 +
@@ -1052,7 +1459,7 @@ index 00000000..30ed3956
 +
 +vi.mock("server-only", () => ({}));
 +
-+import { NO_NAME, keptName, mayBeFromAddress, nameFacts, readerName } from "../readerName";
++import { NO_NAME, handleBeside, keptName, mayBeFromAddress, nameFacts, readerName, shownName } from "../readerName";
 +import { forgetNames, tidyNames } from "../readerNameServer";
 +
 +const nameless = { email: "quiet.lamp@example.org", user_metadata: { full_name: "Quiet Lamp" } };
@@ -1109,6 +1516,20 @@ index 00000000..30ed3956
 +  });
 +});
 +
++describe("what stands in a missing name's place", () => {
++  it("is their handle as it is today, and Reader only without one", () => {
++    expect(shownName(NO_NAME, "reader4821")).toBe("reader4821");
++    expect(shownName(NO_NAME, null)).toBe(NO_NAME);
++    expect(shownName("Maria", "reader4821")).toBe("Maria");
++  });
++
++  it("is said once: no handle beside the same handle", () => {
++    expect(handleBeside("reader4821", "reader4821")).toBeNull();
++    expect(handleBeside("Maria", "reader4821")).toBe("reader4821");
++    expect(handleBeside("Maria", null)).toBeNull();
++  });
++});
++
 +describe("a list of them", () => {
 +  beforeEach(forgetNames);
 +
@@ -1126,9 +1547,9 @@ index 00000000..30ed3956
 +      },
 +      from: () => ({
 +        select: () => ({
-+          in: async (_: string, wanted: string[]) => {
++          in: async (by: "id" | "handle", wanted: string[]) => {
 +            profileReads += 1;
-+            return { data: wanted.filter((h) => handles[h]).map((h) => ({ handle: h, id: handles[h] })) };
++            return { data: Object.entries(handles).map(([handle, id]) => ({ handle, id })).filter((p) => wanted.includes(p[by])) };
 +          },
 +        }),
 +      }),
@@ -1163,8 +1584,56 @@ index 00000000..30ed3956
 +      { actor_handle: null, actor_name: "Purify" },
 +    ];
 +    await tidyNames(a.client, rows, { name: "actor_name", handle: "actor_handle" });
-+    expect(rows.map((r) => r.actor_name)).toEqual([NO_NAME, "seraphim", NO_NAME, "Purify"]);
++    expect(rows.map((r) => r.actor_name)).toEqual(["reader1", "seraphim", NO_NAME, "Purify"]);
 +    expect(a.reads()).toBe(1);
++  });
++
++  it("tells two writers without a name apart in one talk, with one read and nobody asked", async () => {
++    const a = admin({}, { reader4821: "u1", "lamp.lit": "u2" });
++    const rows = [
++      { user_id: "u1", author_name: NO_NAME },
++      { user_id: "u2", author_name: NO_NAME },
++      { user_id: "u1", author_name: NO_NAME },
++      { user_id: "u3", author_name: NO_NAME },
++      { user_id: "u4", author_name: "Maria" },
++    ];
++    await tidyNames(a.client, rows, { name: "author_name", id: "user_id" });
++    expect(rows.map((r) => r.author_name)).toEqual(["reader4821", "lamp.lit", "reader4821", NO_NAME, "Maria"]);
++    expect(a.reads()).toBe(1);
++    expect(a.asked).toEqual([]);
++  });
++
++  it("takes the handle a post carries, with no read at all", async () => {
++    const a = admin({});
++    const rows = [{ author_name: NO_NAME, author_handle: "reader4821" }, { author_name: NO_NAME, author_handle: "lamp.lit" }];
++    await tidyNames(a.client, rows, { name: "author_name", handle: "author_handle" });
++    expect(rows.map((r) => r.author_name)).toEqual(["reader4821", "lamp.lit"]);
++    expect(a.reads()).toBe(0);
++  });
++
++  it("says no handle a notice was written with once nobody has it", async () => {
++    const a = admin({}, { reader4821: "u1" });
++    const rows = [{ actor_name: NO_NAME, actor_handle: "reader4821" }, { actor_name: NO_NAME, actor_handle: "reader7" }];
++    await tidyNames(a.client, rows, { name: "actor_name", handle: "actor_handle", handleAsWritten: true });
++    expect(rows.map((r) => r.actor_name)).toEqual(["reader4821", NO_NAME]);
++  });
++
++  it("names nobody on what its writer deleted", async () => {
++    const a = admin({ u1: nameless }, { reader4821: "u1" });
++    const rows = [{ user_id: "u1", author_name: NO_NAME, status: "withdrawn" }];
++    await tidyNames(a.client, rows, { name: "author_name", id: "user_id" });
++    expect(rows[0].author_name).toBe(NO_NAME);
++    expect(a.reads()).toBe(0);
++  });
++
++  it("keeps no handle in what is written", async () => {
++    const a = admin({ u1: nameless }, { reader4821: "u1" });
++    for (const name of ["quiet.lamp", "reader4821", NO_NAME]) {
++      const row = { id: "u1", name };
++      await tidyNames(a.client, [row], { name: "name", id: "id", toKeep: true });
++      expect(row.name).toBe(NO_NAME);
++    }
++    expect(a.reads()).toBe(0);
 +  });
 +
 +  it("takes a name chosen a moment ago", async () => {
@@ -1252,18 +1721,43 @@ index 00000000..cb726274
 +  });
 +});
 diff --git a/lib/profile/myPicture.ts b/lib/profile/myPicture.ts
-index 9954325d..6b1cec4b 100644
+index 9954325d..89240db1 100644
 --- a/lib/profile/myPicture.ts
 +++ b/lib/profile/myPicture.ts
 @@ -3,6 +3,7 @@
  import { useSyncExternalStore } from "react";
  
  import { avatarSrc } from "@/lib/community/avatarSrc";
-+import { readerName } from "@/lib/profile/readerName";
++import { readerName, shownName } from "@/lib/profile/readerName";
  import { signInPicture } from "@/lib/profile/signInPicture";
  import { createClient } from "@/lib/supabase/client";
  
-@@ -83,12 +84,6 @@ function writeCache(c: Cached | null) {
+@@ -48,12 +49,14 @@ const CACHE_KEY = "purify.myPicture";
+ /** How long a profile read stands before a new session event may repeat it. */
+ const REREAD_MS = 60_000;
+ 
+-type Cached = { uid: string; name: string; picture: string | null };
++type Cached = { uid: string; name: string; picture: string | null; handle: string | null };
+ 
+ let current: MyPicture = UNKNOWN;
+ let uid: string | null = null;
+ let started = false;
+ let lastRead: { uid: string; at: number } | null = null;
++/** The reader's handle, which stands where they chose no name (./readerName.ts), and whose it is. */
++let handle: { uid: string; at: string | null } | null = null;
+ const listeners = new Set<() => void>();
+ 
+ function emit(next: MyPicture) {
+@@ -67,7 +70,7 @@ function readCache(): Cached | null {
+     if (!raw) return null;
+     const c = JSON.parse(raw) as Partial<Cached>;
+     return typeof c.uid === "string" && typeof c.name === "string"
+-      ? { uid: c.uid, name: c.name, picture: typeof c.picture === "string" ? c.picture : null }
++      ? { uid: c.uid, name: c.name, picture: typeof c.picture === "string" ? c.picture : null, handle: typeof c.handle === "string" ? c.handle : null }
+       : null;
+   } catch {
+     return null;
+@@ -83,27 +86,37 @@ function writeCache(c: Cached | null) {
    }
  }
  
@@ -1271,31 +1765,105 @@ index 9954325d..6b1cec4b 100644
 -export function readerName(user: { email?: string | null; user_metadata?: unknown }): string {
 -  const meta = (user.user_metadata ?? {}) as { display_name?: string; full_name?: string };
 -  return (meta.display_name ?? "").trim() || (meta.full_name ?? "").trim() || user.email?.split("@")[0] || "Reader";
--}
--
- async function readOwnPicture(supabase: ReturnType<typeof createClient>, id: string, fallback: string | null) {
++/** The handle known of this reader on this device, or null. */
++function handleOf(id: string): string | null {
++  if (handle?.uid !== id) {
++    const kept = typeof window === "undefined" ? null : readCache();
++    handle = { uid: id, at: kept?.uid === id ? kept.handle : null };
++  }
++  return handle.at;
++}
++
++/** The name the signed-in reader goes by, on their own device: the one they chose, or their handle. */
++export function ownName(user: { id: string; user_metadata?: unknown }): string {
++  return shownName(readerName(user), handleOf(user.id));
+ }
+ 
+-async function readOwnPicture(supabase: ReturnType<typeof createClient>, id: string, fallback: string | null) {
++async function readOwnPicture(supabase: ReturnType<typeof createClient>, id: string, chosen: string, fallback: string | null) {
    if (lastRead && lastRead.uid === id && Date.now() - lastRead.at < REREAD_MS) return;
    lastRead = { uid: id, at: Date.now() };
+   let picture = fallback;
+   try {
+-    const { data, error } = await supabase.from("profiles").select("avatar_url").eq("id", id).maybeSingle();
++    const { data, error } = await supabase.from("profiles").select("avatar_url, handle").eq("id", id).maybeSingle();
+     // Before 20261003 the column is absent and the sign-in's picture stands.
+     const own = error ? null : ((data as { avatar_url?: string | null } | null)?.avatar_url ?? null);
+     if (own) picture = avatarSrc(own);
++    if (!error) handle = { uid: id, at: (data as { handle?: string | null } | null)?.handle ?? null };
+   } catch {
+     // Offline or a broken lock: the sign-in's picture stands.
+   }
+   if (uid !== id || current.state !== "in") return;
+-  emit({ state: "in", name: current.name, picture });
+-  writeCache({ uid: id, name: current.name, picture });
++  const name = shownName(chosen, handleOf(id));
++  emit({ state: "in", name, picture });
++  writeCache({ uid: id, name, picture, handle: handleOf(id) });
+ }
+ 
+ function start() {
+@@ -129,7 +142,7 @@ function start() {
+       emit(OUT);
+       return;
+     }
+-    const name = readerName(user);
++    const name = ownName(user);
+     // Their sign-in's picture, unless a moderator has taken theirs down
+     // (lib/profile/signInPicture.ts): what everyone else sees of them too.
+     const fallback = avatarSrc(signInPicture(user));
+@@ -140,7 +153,7 @@ function start() {
+     // until then, rather than the Google photo their upload is about to
+     // replace.
+     emit({ state: "in", name, picture: same && current.state === "in" ? current.picture : null });
+-    window.setTimeout(() => void readOwnPicture(supabase, user.id, fallback), 0);
++    window.setTimeout(() => void readOwnPicture(supabase, user.id, readerName(user), fallback), 0);
+   };
+ 
+   // The one read that may take the lock: nobody is holding it on mount.
+@@ -159,7 +172,7 @@ function start() {
+     if (current.state !== "in" || !url || !uid) return;
+     const picture = avatarSrc(url);
+     emit({ state: "in", name: current.name, picture });
+-    writeCache({ uid, name: current.name, picture });
++    writeCache({ uid, name: current.name, picture, handle: handleOf(uid) });
+   });
+ }
+ 
 diff --git a/lib/profile/readerName.ts b/lib/profile/readerName.ts
 new file mode 100644
-index 00000000..34b3bc35
+index 00000000..27105e32
 --- /dev/null
 +++ b/lib/profile/readerName.ts
-@@ -0,0 +1,100 @@
+@@ -0,0 +1,114 @@
 +/**
 + * The name a reader goes by, in one place.
 + *
 + * It is the name they chose: display_name in their account, which only signing
 + * up with one or changing it writes (components/auth/SignUpForm.tsx,
-+ * lib/profile/displayName.ts). A reader without one goes by "Reader", with
-+ * their @handle beside it where a handle is already drawn, and nothing is made
-+ * up for them: not from their address, and not from what a sign-in says of
-+ * them. Their own pages say the same as everyone else sees.
++ * lib/profile/displayName.ts). A reader without one goes by their handle as it
++ * is today ("reader4821", or the one they picked), and by "Reader" only where
++ * there is none. Nothing else is made up for them: not from their address, and
++ * not from what a sign-in says of them. Their own pages say the same as
++ * everyone else sees.
++ *
++ * A handle can change, so no copy keeps one: what is written beside their
++ * words is "Reader", and shownName makes it their handle as it is read.
 + *
 + * Pure, so the browser and the server ask the same question. What was kept
 + * with older words is asked about in ./readerNameServer.ts.
 + */
 +export const NO_NAME = "Reader";
++
++/** What stands in a missing name's place: the one line that decides it. */
++export function shownName(name: string, handle: string | null | undefined): string {
++  return name === NO_NAME ? handle || NO_NAME : name;
++}
++
++/** The handle to draw beside a name, or null where the name already says it: each thing once. */
++export function handleBeside(name: string, handle: string | null | undefined): string | null {
++  return handle && handle !== name ? handle : null;
++}
 +
 +/** The longest a name is shown, or kept beside someone's words. */
 +export const NAME_SHOWN_MAX = 80;
@@ -1321,7 +1889,7 @@ index 00000000..34b3bc35
 +  return textOf(account?.user_metadata, "display_name");
 +}
 +
-+/** The name a reader goes by: theirs, or "Reader". */
++/** The name to keep beside a reader's words: theirs, or "Reader" (shownName, above, as it is read). */
 +export function readerName(account: Named | null | undefined): string {
 +  return chosenName(account).slice(0, NAME_SHOWN_MAX).trim() || NO_NAME;
 +}
@@ -1384,15 +1952,17 @@ index 00000000..34b3bc35
 +}
 diff --git a/lib/profile/readerNameServer.ts b/lib/profile/readerNameServer.ts
 new file mode 100644
-index 00000000..f73b227c
+index 00000000..b570ac47
 --- /dev/null
 +++ b/lib/profile/readerNameServer.ts
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,129 @@
 +import "server-only";
 +
 +import type { SupabaseClient } from "@supabase/supabase-js";
 +
-+import { keptName, mayBeFromAddress, nameFacts, type NameFacts } from "./readerName";
++import { isWithdrawn } from "@/lib/community/withdrawn";
++
++import { NO_NAME, keptName, mayBeFromAddress, nameFacts, shownName, type NameFacts } from "./readerName";
 +
 +/**
 + * Names kept beside words (a post, a reply, a review, a campaign, a circle's
@@ -1403,7 +1973,10 @@ index 00000000..f73b227c
 + * are not in a table a list can be read from, so that is one question for each
 + * such reader, and this process keeps the answer. A reader is asked about once
 + * in ten minutes at most, however many of their words are on however many
-+ * pages. When the account cannot be read the name is "Reader".
++ * pages. When the account cannot be read, no name is taken for theirs.
++ *
++ * Whoever has no name is then shown by their handle as it is today, found with
++ * one read of profiles for the whole list, and none where the row carries it.
 + */
 +const KEEP_MS = 10 * 60_000;
 +const KEEP_MAX = 5_000;
@@ -1446,28 +2019,36 @@ index 00000000..f73b227c
 +  id?: keyof R & string;
 +  /** Or, where a list carries no id, their @handle: one read of profiles finds them all. */
 +  handle?: keyof R & string;
++  /** That handle is the one they had when the row was written, and may be nobody's today. */
++  handleAsWritten?: boolean;
++  /** For a name about to be written: "Reader" stays, since a handle can change (./readerName.ts). */
++  toKeep?: boolean;
 +};
 +
 +/**
-+ * Sets each row's name to what may be shown, in place. A row with no name is left as it is. Never throws.
++ * Sets each row's name to what may be shown, in place. A row with no name is left as it is, and so is a post or reply
++ * its writer deleted, which names nobody (lib/community/withdrawn.ts). Never throws.
 + */
 +export async function tidyNames<R extends object>(admin: SupabaseClient, rows: readonly (R | null | undefined)[], keys: Keys<R>): Promise<void> {
 +  const at = (r: R, k: (keyof R & string) | undefined): string => {
 +    const v = k ? r[k] : null;
 +    return typeof v === "string" ? v : "";
 +  };
-+  const unsure = rows.filter((r): r is R => Boolean(r) && at(r as R, keys.name).trim() !== "" && mayBeFromAddress(at(r as R, keys.name).trim()));
-+  if (unsure.length === 0) return;
++  const named = rows.filter((r): r is R => Boolean(r) && at(r as R, keys.name).trim() !== "" && !isWithdrawn(r as { status?: unknown }));
++  const unsure = named.filter((r) => mayBeFromAddress(at(r, keys.name).trim()));
++  const nameless = () => (keys.toKeep ? [] : named.filter((r) => at(r, keys.name) === NO_NAME));
++  if (unsure.length === 0 && nameless().length === 0) return;
 +
 +  const byHandle = new Map<string, string>();
 +  if (keys.handle) {
-+    const handles = [...new Set(unsure.filter((r) => !at(r, keys.id)).map((r) => at(r, keys.handle)).filter(Boolean))];
++    const asked = keys.handleAsWritten ? [...unsure, ...nameless()] : unsure;
++    const handles = [...new Set(asked.filter((r) => !at(r, keys.id)).map((r) => at(r, keys.handle)).filter(Boolean))];
 +    if (handles.length > 0) {
 +      try {
 +        const { data } = await admin.from("profiles").select("id, handle").in("handle", handles);
 +        for (const p of (data ?? []) as { id?: string; handle?: string }[]) if (p.id && p.handle) byHandle.set(p.handle, p.id);
 +      } catch {
-+        // Not found: each of these reads "Reader".
++        // Not found: none of these names is taken for theirs.
 +      }
 +    }
 +  }
@@ -1480,21 +2061,48 @@ index 00000000..f73b227c
 +  }
 +  const facts = new Map(await Promise.all([...names].map(async ([id, theirs]) => [id, await factsFor(admin, id, theirs)] as const)));
 +  for (const r of unsure) (r as Record<string, unknown>)[keys.name] = keptName(at(r, keys.name), facts.get(idOf(r)) ?? null);
++
++  const without = nameless();
++  const own = (r: R) => (keys.handle && !(keys.handleAsWritten && !byHandle.has(at(r, keys.handle))) ? at(r, keys.handle) : "");
++  const handles = await handlesOf(admin, without.filter((r) => !own(r)).map((r) => at(r, keys.id)));
++  for (const r of without) (r as Record<string, unknown>)[keys.name] = shownName(NO_NAME, own(r) || handles.get(at(r, keys.id)));
++}
++
++/** Readers' handles as they are today, by id, a hundred to a request. Never throws: who is not found has none here. */
++async function handlesOf(admin: SupabaseClient, readers: readonly string[]): Promise<Map<string, string>> {
++  const ids = [...new Set(readers.filter(Boolean))];
++  const found = new Map<string, string>();
++  const parts = Array.from({ length: Math.ceil(ids.length / 100) }, (_, i) => ids.slice(i * 100, i * 100 + 100));
++  await Promise.all(
++    parts.map(async (some) => {
++      try {
++        const { data } = await admin.from("profiles").select("id, handle").in("id", some);
++        for (const p of (data ?? []) as { id?: string; handle?: string | null }[]) if (p.id && p.handle) found.set(p.id, p.handle);
++      } catch {
++        // These go by "Reader".
++      }
++    }),
++  );
++  return found;
 +}
 diff --git a/lib/profile/server.ts b/lib/profile/server.ts
-index f399525d..adac94ae 100644
+index f399525d..6ce94a9d 100644
 --- a/lib/profile/server.ts
 +++ b/lib/profile/server.ts
 @@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  
  import { getBook } from "@/lib/bible/books";
  import { avatarSrc } from "@/lib/community/avatarSrc";
-+import { chosenName, keptName, nameFacts } from "@/lib/profile/readerName";
++import { chosenName, keptName, nameFacts, shownName } from "@/lib/profile/readerName";
  import { getSaint } from "@/lib/saints/saints";
  import { censorName, handleIsBlocked } from "@/lib/moderation/server";
  import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
-@@ -185,12 +186,8 @@ export async function identity(
-   row: Pick<ProfileRow, "id" | "display_name" | "avatar_url">,
+@@ -182,15 +183,11 @@ export function profileSettings(row: ProfileRow): ProfileSettings {
+ /** The name and picture a reader goes by in Community, the same as on their posts. */
+ export async function identity(
+   admin: SupabaseClient,
+-  row: Pick<ProfileRow, "id" | "display_name" | "avatar_url">,
++  row: Pick<ProfileRow, "id" | "display_name" | "avatar_url"> & Partial<Pick<ProfileRow, "handle">>,
  ): Promise<{ name: string; avatar: string | null }> {
    const { data } = await admin.auth.admin.getUserById(row.id);
 -  const meta = (data?.user?.user_metadata ?? {}) as { display_name?: string };
@@ -1503,8 +2111,8 @@ index f399525d..adac94ae 100644
 -    (row.display_name ?? "").trim() ||
 -    (data?.user?.email ? data.user.email.split("@")[0] : "") ||
 -    "Reader";
-+  // The name they chose, or "Reader" (./readerName.ts): the row's own stands only where they gave it.
-+  const name = chosenName(data?.user) || keptName(row.display_name, data?.user ? nameFacts(data.user) : null);
++  // The name they chose, or their handle (./readerName.ts): the row's own stands only where they gave it.
++  const name = shownName(chosenName(data?.user) || keptName(row.display_name, data?.user ? nameFacts(data.user) : null), row.handle);
    // The reader's own upload first: metadata's avatar_url is rewritten from
    // Google at every Google sign-in, so it is only the fallback, and none once
    // a moderator has taken their picture down (lib/profile/signInPicture.ts).

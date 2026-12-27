@@ -1,4 +1,7 @@
--- A reader without a name goes by "Reader".
+-- A reader without a name goes by their handle.
+--
+-- The website says the handle as it is on the day (lib/profile/readerName.ts), so no row keeps one: beside their words
+-- stands "Reader", which the website turns into the handle as it reads it, and "Reader" is seen only where there is none.
 --
 -- Four things, in this order: a new account starts with the name given at sign-up or with none; a name no reader
 -- chose is emptied; the same name kept beside their words becomes "Reader"; and a name holds sixty letters, which the
@@ -69,7 +72,7 @@ update public.prayer_campaigns set creator_name = 'Reader' where public.names_ne
 update public.prayer_campaign_group_members set member_name = 'Reader' where public.names_never_chosen(member_name, user_id);
 update public.community_blocks set blocked_name = 'Reader' where public.names_never_chosen(blocked_name, blocked_id);
 update public.community_mutes set muted_name = 'Reader' where public.names_never_chosen(muted_name, muted_id);
--- A notice keeps no id, but the handle of whoever it is about.
+-- A notice keeps no id, but the handle its reader had that day: once they have taken another, nobody can tell it is theirs.
 update public.community_notifications n set actor_name = 'Reader'
   from public.profiles p where p.handle = n.actor_handle and public.names_never_chosen(n.actor_name, p.id);
 

@@ -36,4 +36,9 @@ union all
 select 'b names over sixty letters', count(*), count(*) filter (where char_length(display_name) > 60), 0 from public.profiles
 union all
 select 'c addresses kept with a capital (expected: none)', count(*), count(*) filter (where email <> lower(email)), 0 from auth.users
+union all
+select 'd handles never picked, same as an address begins (expected: none)', count(*),
+       count(*) filter (where p.handle_changed_at is null and w.chosen = '' and exists (select 1 from (select left(regexp_replace(s, '[^a-z0-9_.]+', '', 'g'), 18) as base from unnest(w.starts) s) b
+         where char_length(base) >= 3 and base <> 'reader' and p.handle ~ ('^' || replace(base, '.', '\.') || '[0-9]*$'))), 0
+  from public.profiles p join who w on w.id = p.id where p.handle is not null
 order by 1;
