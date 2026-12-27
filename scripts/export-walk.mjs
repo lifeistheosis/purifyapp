@@ -3114,19 +3114,19 @@ await section(46, async () => {
     );
     must(!m.premium && !m.red, "no Premium, no red");
     const card = await page.evaluate(() => {
-      const box = document.querySelector("[data-you-pickup] .you-lit");
+      const box = document.querySelector("[data-you-pickup] .you-pickup");
       const first = box?.querySelector("a[data-pickup-first]");
-      const bar = first?.querySelector(".you-progress-lit");
+      const bar = first?.querySelector("[data-pickup-far]");
       return {
         links: box ? box.querySelectorAll("a").length : 0,
-        first: first ? { href: first.getAttribute("href") ?? "", text: (first.textContent ?? "").replace(/\s+/g, " ").trim(), go: first.querySelector(".you-go")?.getBoundingClientRect().width ?? 0 } : null,
+        first: first ? { href: first.getAttribute("href") ?? "", text: (first.textContent ?? "").replace(/\s+/g, " ").trim(), go: first.querySelector("[data-pickup-go]")?.getBoundingClientRect().width ?? 0 } : null,
         far: bar ? bar.getBoundingClientRect().width / bar.parentElement.getBoundingClientRect().width : null,
         work: !!box?.querySelector("a[data-pickup='work']"),
       };
     });
     must(
       !!card.first && card.first.href.startsWith("/bible/john/3") && card.first.text.includes(fill(en["bible.continueAtVerseOf"], { verse: 16, total: 36 })) && card.first.go >= 43 && card.links === 2 && card.work,
-      `where you left off is one lit card: John 3 large with its way in, the work under it (${card.first?.text.slice(0, 60) ?? "none"}; ${card.links} links)`,
+      `where you left off is one card: John 3 large with its way in, the work under it (${card.first?.text.slice(0, 60) ?? "none"}; ${card.links} links)`,
     );
     must(card.far !== null && Math.abs(card.far - 16 / 36) < 0.03, `and how far in, v16 of 36 (${card.far === null ? "no bar" : Math.round(card.far * 100) + "%"})`);
     // This tab is longer than the screen: scrolled on, the picture goes up
@@ -3144,13 +3144,13 @@ await section(46, async () => {
       const card = document.querySelector("[data-you-verse] .lm-card");
       return {
         text: (document.querySelector("[data-you-verse]")?.textContent ?? "").replace(/\s+/g, " "),
-        lit: !!document.querySelector("[data-you-verse] .verse-cross-lit") && !!document.querySelector("[data-you-verse] .verse-light"),
+        flat: !!document.querySelector("[data-you-verse] .lm-card svg") && !document.querySelector("[data-you-verse] :is(.verse-cross-lit, .verse-light)"),
         oneBar: !!learn && !!share && learn.parentElement === share.parentElement && Math.abs(box(learn).top - box(share).top) < 1 && box(share).bottom <= box(card).bottom + 1,
         learn: (learn?.textContent ?? "").replace(/\s+/g, " ").trim(),
         share: (share?.textContent ?? "").trim(),
       };
     });
-    must(verse.text.includes(JOHN_3_16.slice(0, 40)) && verse.lit, "the verse kept, in the Light: the cross lit over it");
+    must(verse.text.includes(JOHN_3_16.slice(0, 40)) && verse.flat, "the verse kept, on one flat ground: the cross over it, with no light");
     must(verse.oneBar && verse.learn.endsWith(en["you.verse.learn"]) && verse.learn.startsWith("FG") && verse.share === en["common.share"], `Learn by heart and Share are one bar at its foot ("${verse.learn}" | "${verse.share}")`);
     await page.screenshot({ path: path.join(SHOTS, "you-verse-and-kept.png") });
     const shelf = await page.evaluate(() => {

@@ -33,13 +33,30 @@ export type GoogleSub = {
   storeTransactionId: string | null;
   /** The product the member's Pro entitlement comes from. */
   isPro: boolean;
+  /** RevenueCat's own word that they pay for this Pro: named by the entitlement, in a paid period that runs a day ahead or more. */
+  paysForPro: boolean;
   /** Still set to charge: not over, and renewal not turned off. */
   renewing: boolean;
   /** The end of the period paid for, as RevenueCat gives it. */
   expiresAt: string | null;
 };
 
-type RawSub = { store?: string; expires_date?: string | null; unsubscribe_detected_at?: string | null; refunded_at?: string | null; store_transaction_id?: string | null };
+type RawSub = {
+  store?: string;
+  expires_date?: string | null;
+  unsubscribe_detected_at?: string | null;
+  refunded_at?: string | null;
+  store_transaction_id?: string | null;
+  /** "normal", "intro" and "prepaid" are paid for; "trial" and "promotional" are not. */
+  period_type?: string;
+  is_sandbox?: boolean;
+  /** "PURCHASED", or "FAMILY_SHARED". */
+  ownership_type?: string;
+  billing_issues_detected_at?: string | null;
+};
+
+const PAID_PERIODS = new Set(["normal", "intro", "prepaid"]);
+const DAY_MS = 86_400_000;
 
 /** The member's Google Play subscriptions, or null when RevenueCat could not be read. */
 export async function googleSubscriptions(appUserId: string, now: Date = new Date(), fetchImpl: typeof fetch = fetch, env: Env = process.env): Promise<GoogleSub[] | null> {
@@ -50,11 +67,24 @@ export async function googleSubscriptions(appUserId: string, now: Date = new Dat
     if (!res.ok) return null;
     const body = (await res.json()) as { subscriber?: { subscriptions?: Record<string, RawSub>; entitlements?: Record<string, { product_identifier?: string }> } };
     const subs = body.subscriber?.subscriptions ?? {};
-    const pro = body.subscriber?.entitlements?.pro?.product_identifier ?? null;
+    const named = body.subscriber?.entitlements?.pro?.product_identifier ?? null;
+    // A Pro granted free in RevenueCat's dashboard ("rc_promo_...") names no product of a store: a Pro they pay for is
+    // then known by its own name, never taken for Plus.
+    const pro = named?.startsWith("rc_promo_") ? null : named;
     return Object.entries(subs).flatMap(([productId, s]) => {
       if (s.store !== "play_store") return [];
-      const live = !!s.expires_date && Date.parse(s.expires_date) > now.getTime() && !s.refunded_at;
-      return [{ productId, storeTransactionId: s.store_transaction_id ?? null, isPro: pro !== null ? productId === pro : /pro/i.test(productId), renewing: live && !s.unsubscribe_detected_at, expiresAt: s.expires_date ?? null }];
+      const left = s.expires_date && !s.refunded_at ? Date.parse(s.expires_date) - now.getTime() : 0;
+      const paid = PAID_PERIODS.has(s.period_type ?? "") && !s.is_sandbox && s.ownership_type !== "FAMILY_SHARED" && !s.billing_issues_detected_at;
+      return [
+        {
+          productId,
+          storeTransactionId: s.store_transaction_id ?? null,
+          isPro: pro !== null ? productId === pro : /pro/i.test(productId),
+          paysForPro: productId === pro && paid && left > DAY_MS,
+          renewing: left > 0 && !s.unsubscribe_detected_at,
+          expiresAt: s.expires_date ?? null,
+        },
+      ];
     });
   } catch {
     return null;

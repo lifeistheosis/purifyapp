@@ -18,7 +18,7 @@ import { describe, expect, it } from "vitest";
 
 const read = (f: string) => fs.readFileSync(path.join(process.cwd(), "components/shop", f), "utf8");
 const home = read("ShopHomeClient.tsx");
-const card = read("FeaturedIcon.tsx");
+const card = read("ShopLead.tsx");
 
 type State = { settled: boolean; loading: boolean; error: boolean };
 
@@ -41,17 +41,20 @@ const say = (s: State) => `settled ${s.settled}, loading ${s.loading}, error ${s
 
 const errorWhen = /\{([^{}?]+) \? <ShopError message=\{error\} onRetry=\{reload\} \/> : null\}/.exec(home)?.[1];
 const saintsWait = /<ShopBySaint saints=\{saints\} waiting=\{([^}]+)\}/.exec(home)?.[1];
-const cardProps = /<FeaturedIcon ([^>]*?)\/>/.exec(home)?.[1] ?? "";
+const bonesWait = /const waiting = ([^;]+);/.exec(home)?.[1];
+const cardProps = /<ShopLead ([^>]*?)\/>/.exec(home)?.[1] ?? "";
 const cardWait = /\bwaiting=\{([^}]+)\}/.exec(cardProps)?.[1];
 const cardUnreachable = /\bunreachable=\{([^}]+)\}/.exec(cardProps)?.[1] ?? "false";
-const side = /const side = ([^;]+);/.exec(card)?.[1];
+/** When the words take the whole width, and the icon's place is given up. */
+const alone = /const alone = ([^;]+);/.exec(card)?.[1];
 
 describe("the shop's home when it cannot be reached", () => {
   it("reads what it needs from the page", () => {
     expect(errorWhen, "ShopError's condition").toBeTruthy();
     expect(saintsWait, "ShopBySaint's waiting").toBeTruthy();
-    expect(cardWait, "FeaturedIcon's waiting").toBeTruthy();
-    expect(side, "FeaturedIcon's side column").toBeTruthy();
+    expect(cardWait, "ShopLead's waiting").toBeTruthy();
+    expect(bonesWait, "New in's bones' condition").toBeTruthy();
+    expect(alone, "ShopLead's words alone").toBeTruthy();
   });
 
   it("draws the error only when nothing above it still holds a place it will let go", () => {
@@ -61,26 +64,27 @@ describe("the shop's home when it cannot be reached", () => {
     for (const s of STATES) {
       if (!drawn(s)) continue;
       expect(saints(s), `Shop by saint still held over the error (${say(s)})`).toBe(false);
-      expect(waiting(s), `the featured card still waiting over the error (${say(s)})`).toBe(false);
+      expect(waiting(s), `the lead still waiting over the error (${say(s)})`).toBe(false);
+      expect(condition(bonesWait!)(s), `New in's bones still standing with the error (${say(s)})`).toBe(false);
     }
   });
 
-  it("keeps the featured card's icon's place from its wait to the error, so its words and buttons stay put", () => {
-    // Nothing could be read, so no icon was picked: the card's side column stands only if it is held.
-    const column = new Function("image", "waiting", "unreachable", `return Boolean(${side});`) as (i: boolean, w: boolean, u: boolean) => boolean;
+  it("keeps the lead's icon's place from its wait to the error, so its words and buttons stay put", () => {
+    // Nothing could be read, so no icon was picked: its place stands only if it is held.
+    const words = new Function("icon", "image", "waiting", "unreachable", `return Boolean(${alone});`) as (p: boolean, i: boolean, w: boolean, u: boolean) => boolean;
     const drawn = condition(errorWhen!);
     const waiting = condition(cardWait!);
     const unreachable = condition(cardUnreachable);
     for (const s of STATES) {
       if (s.settled && !drawn(s)) continue; // the catalogue answered and the shop is drawn
-      expect(column(false, waiting(s), unreachable(s)), `the card's side column (${say(s)})`).toBe(true);
+      expect(words(false, false, waiting(s), unreachable(s)), `the words alone (${say(s)})`).toBe(false);
     }
   });
 
   it("holds that place still once the shop has said it cannot be reached", () => {
-    // The pulse is the wait's; the place kept under the error does not breathe.
-    expect(card).toMatch(/waiting && "animate-pulse motion-reduce:animate-none"/);
-    expect(card).not.toMatch(/className="[^"]*\banimate-pulse\b[^"]*"/);
+    // The place is empty and unseen, in the wait and under the error alike: nothing in it breathes, or shows.
+    expect(card).not.toMatch(/\banimate-|<Skeleton/);
+    expect(card).toMatch(/\{alone \? null : \([\s\S]*<div aria-hidden className=\{cn\(CELL, "invisible flex flex-col", icon && image && "tab:hidden"\)\}>/);
   });
 
   it("says the same words", () => {

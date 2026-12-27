@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { nextPath, withNext } from "@/lib/auth/nextPath";
+import { NAME_MAX } from "@/lib/profile/displayName";
 import { createClient } from "@/lib/supabase/client";
 import { recordAcceptance } from "@/lib/legal/recordAcceptance";
 import { authOrigin } from "@/lib/site";
@@ -13,9 +14,6 @@ import { OAuthButtons } from "./OAuthButtons";
 import { LegalLink } from "@/components/legal/LegalLink";
 import { connectionAware } from "@/lib/auth/friendlyError";
 import { movePage } from "@/lib/ui/inPageMove";
-
-/** The longest a name may be typed, as on Profile (components/profile/ProfileHero.tsx). */
-const NAME_MAX = 60;
 
 /**
  * Email + password sign-up. The Supabase trigger creates the profiles

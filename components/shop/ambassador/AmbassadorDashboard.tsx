@@ -195,8 +195,8 @@ export function AmbassadorDashboard() {
       {/* The link */}
       <section
         aria-labelledby="amb-link"
-        className="rise-in mt-8 rounded-2xl border border-paper/15 p-5 md:p-6"
-        style={{ background: "radial-gradient(120% 140% at 0% 0%, rgba(255,255,255,0.06), transparent 60%)", animationDelay: "80ms" }}
+        className="rise-in mt-8 rounded-2xl border border-paper/15 bg-night-soft/50 p-5 md:p-6"
+        style={{ animationDelay: "80ms" }}
       >
         <h2 id="amb-link" className="font-sans text-ui font-semibold text-paper">
           {t("ambassador.yourLink")}

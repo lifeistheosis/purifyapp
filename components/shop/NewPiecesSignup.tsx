@@ -1,61 +1,55 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { Check } from "@/components/ui/icons/Check";
 import { apiFetch } from "@/lib/api/client";
-import { resolveUser } from "@/lib/supabase/resolveUser";
-
-type Who = { signedIn: false } | { signedIn: true; productUpdates: boolean };
+import { cn } from "@/lib/cn";
 
 /**
- * "New pieces, by email", in the shop home itself (2026-09-30, the revamp's
- * retention ask), for every reader: the exit offer (ExitIntent.tsx) only ever
- * reaches a computer, and most of the shop is read on phones.
+ * "New pieces, by email", for a signed-in reader: the last row of the tray at the foot of the shop's front page
+ * (ShopWays.tsx). One tap joins, and it can be stopped from any email. The words and the honesty are the exit offer's
+ * (ExitIntent.tsx), so the row says what will come before it is asked for. A guest has a row of his own there, to make an
+ * account: the list belongs to accounts.
  *
- * The same list and the same honesty as the exit offer, in the same words:
- * one tap for a signed-in reader, who can stop it from any email; an honest
- * "make a free account" for a guest, because the list belongs to accounts and
- * there is no email box to type into here. Nothing is shown to a reader
- * already on the list, and nothing at all until we know which case this is.
+ * Whether the reader is on the list is asked of the website, so there is no row until it answers, and none for a reader
+ * who is on it. It stands last, where its coming pushes nothing but the note under the tray. `beside`: on a computer it
+ * comes into the empty half beside another row, so that half is kept at its height from the start and nothing moves.
  */
-export function NewPiecesSignup({ className }: { className?: string }) {
+export function NewPiecesRow({ beside }: { beside: boolean }) {
   const { t } = useTranslate();
-  const [who, setWho] = useState<Who | null>(null);
+  /** The reader's other choice, sent back as it stands. Null: not known yet, or already on the list. */
+  const [kept, setKept] = useState<{ productUpdates: boolean } | null>(null);
   const [state, setState] = useState<"ask" | "saving" | "joined" | "error">("ask");
 
   useEffect(() => {
-    let cancelled = false;
+    let gone = false;
     void (async () => {
       try {
-        const auth = await resolveUser();
-        if (cancelled || auth.state === "unresolved") return;
-        if (auth.state === "signed-out") {
-          setWho({ signedIn: false });
-          return;
-        }
         const res = await apiFetch("/api/email/preferences");
-        if (cancelled || !res.ok) return;
+        if (gone || !res.ok) return;
         const prefs = (await res.json()) as { shopOffers?: boolean; productUpdates?: boolean };
-        if (!prefs.shopOffers) setWho({ signedIn: true, productUpdates: Boolean(prefs.productUpdates) });
+        if (!gone && prefs.shopOffers === false) setKept({ productUpdates: Boolean(prefs.productUpdates) });
       } catch {
         /* no offer is better than a broken one */
       }
     })();
     return () => {
-      cancelled = true;
+      gone = true;
     };
   }, []);
 
+  if (!kept && !beside) return null;
+
   async function join() {
-    if (!who?.signedIn) return;
+    if (!kept || state === "saving" || state === "joined") return;
     setState("saving");
     try {
       const res = await apiFetch("/api/email/preferences", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ shopOffers: true, productUpdates: who.productUpdates }),
+        body: JSON.stringify({ shopOffers: true, productUpdates: kept.productUpdates }),
       });
       setState(res.ok ? "joined" : "error");
     } catch {
@@ -63,41 +57,29 @@ export function NewPiecesSignup({ className }: { className?: string }) {
     }
   }
 
-  if (!who) return null;
+  const joined = state === "joined";
   return (
-    <section aria-labelledby="shop-new-pieces" className={className}>
-      <div className="flex flex-col gap-5 rounded-2xl border border-paper/12 bg-paper/[0.04] p-6 md:flex-row md:items-center md:justify-between md:gap-10 md:p-8">
-        <div className="max-w-[52ch]">
-          <h2 id="shop-new-pieces" className="text-lede leading-snug text-paper md:text-title-sm">
-            {t("shop.exitTitle")}
-          </h2>
-          <p className="mt-2 font-sans text-ui leading-[1.55] text-paper/70" aria-live="polite">
-            {state === "joined" ? t("shop.exitJoined") : who.signedIn ? t("shop.exitBody") : t("shop.exitSignupBody")}
-          </p>
-          {state === "error" ? (
-            <p role="alert" className="mt-2 font-sans text-caption text-crimson-soft">
-              {t("shop.exitError")}
-            </p>
-          ) : null}
+    <li className={cn("shop-way", !kept && "invisible max-lg:hidden")} data-new-pieces={kept ? "" : undefined} aria-hidden={kept ? undefined : true}>
+      <div className="flex h-full flex-col gap-6 py-4 md:py-6 lg:flex-row lg:justify-between">
+        <div className="flex min-w-0 flex-col gap-3">
+          <p className="shop-ink font-sans text-ui font-semibold leading-[1.3] text-paper lg:text-[16px]">{t("shop.exitTitle")}</p>
+          {/* What it says after the tap stands in the place of what it said before, so nothing under it moves. */}
+          <div className="grid max-w-[56ch] font-sans text-detail leading-[1.4] text-paper/70" aria-live="polite">
+            <p className={cn("shop-ink col-start-1 row-start-1 text-pretty", state !== "ask" && state !== "saving" && "invisible")}>{t("shop.exitBody")}</p>
+            {joined ? <p className="shop-ink col-start-1 row-start-1 text-pretty text-paper">{t("shop.exitJoined")}</p> : null}
+            {state === "error" ? <p className="shop-ink col-start-1 row-start-1 text-pretty text-crimson-soft">{t("shop.exitError")}</p> : null}
+          </div>
         </div>
-        {state === "joined" ? null : who.signedIn ? (
-          <button
-            type="button"
-            onClick={() => void join()}
-            disabled={state === "saving"}
-            className="tap-press inline-flex min-h-12 shrink-0 items-center justify-center self-start rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:opacity-60 md:self-center"
-          >
-            {t("shop.exitJoin")}
-          </button>
-        ) : (
-          <Link
-            href="/signup"
-            className="tap-press inline-flex min-h-12 shrink-0 items-center justify-center self-start whitespace-nowrap rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90 md:self-center"
-          >
-            {t("shop.exitSignup")}
-          </Link>
-        )}
+        <button
+          type="button"
+          onClick={() => void join()}
+          aria-disabled={joined || state === "saving" || undefined}
+          className="tap-press inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-pill border border-paper/25 px-5 font-sans text-ui font-semibold text-paper transition-colors hover:border-paper/50 aria-disabled:border-paper/15 aria-disabled:text-paper/70 lg:min-h-12 lg:px-6"
+        >
+          {joined ? <Check size={17} aria-hidden /> : null}
+          {t("shop.exitJoin")}
+        </button>
       </div>
-    </section>
+    </li>
   );
 }

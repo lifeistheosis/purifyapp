@@ -42,9 +42,11 @@ const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet")
  *
  * Laid out as the owner picked it, r3-28 A, "fade and doors" (notes 75 and
  * 81, 2026-10-31; Homebase/boards/purify-master/variants/r3-28-profile.html):
- * a reader's page set like a saint's. At the top a soft light, where a
- * banner fades in (ProfileTop); the picture in the middle, in its frame; the
- * name in Lora; the status as one quiet line; Follow; then the doors
+ * a reader's page set like a saint's. The card is flat, with no light behind
+ * the picture; a banner fades in at its top (ProfileTop); the picture in the
+ * middle, in its frame; the
+ * name in the app's own sans, his later rule for every design (it was Lora,
+ * his pick of 2026-10-31); the status as one quiet line; Follow; then the doors
  * (ProfileDoors.tsx). No streak (refinement 4: a count of days kept, shown to
  * everyone, runs against "on prayer, no figures"), and no status bubble.
  *
@@ -52,7 +54,7 @@ const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet")
  * black, white and four greys, a Plus member's the Church's colours and gold
  * (lib/profile/cosmetics.ts). This file draws what it is given, and the
  * server gives a free reader the greys alone (visibleCosmetics); nothing
- * here adds a colour of its own, the name day's light included, which is
+ * here adds a colour of its own, the name day's ring included, which is
  * white.
  *
  * A theme paints the whole card in its two colours, top to bottom; a banner,
@@ -85,12 +87,16 @@ export function profileSurface(c: Cosmetics): { themed: boolean; island: boolean
   const island = themed || Boolean(c.bannerColor || c.bannerUrl || isBannerMotion(c.bannerMotion) || c.effect) || isDecoration(c.decoration);
   if (!themed) return { themed, island, style: undefined };
   const foot = readableThemeAccent(c.themeAccent) ?? c.themeAccent;
+  const middle = `color-mix(in oklab, ${c.themePrimary} 55%, ${foot})`;
   return {
     themed,
     island,
     style: {
-      background: `linear-gradient(180deg, ${c.themePrimary} 0%, color-mix(in oklab, ${c.themePrimary} 55%, ${foot}) 34%, ${foot} 100%)`,
+      // From the border's own edge: from the padding's, the first colour came round again as a line at the card's foot.
+      background: `linear-gradient(180deg, ${c.themePrimary} 0%, ${middle} 34%, ${foot} 100%) border-box`,
       ["--profile-surface" as string]: c.themePrimary,
+      // The ground where the @handle and the status stand (.words-halo-card).
+      ["--profile-words" as string]: middle,
     },
   };
 }
@@ -145,9 +151,9 @@ export function ProfileBanner({
 }
 
 /**
- * The top of a profile, behind the picture and the name: the soft light, or
- * the reader's banner fading in under it (app/globals.css, .profile-top).
- * The caller places it at the top of a positioned box.
+ * The top of a profile, behind the picture and the name: the reader's banner,
+ * fading out under it (app/globals.css, .profile-top), or nothing: the card is
+ * flat. The caller places it at the top of a positioned box.
  */
 export function ProfileTop({ cosmetics, height }: { cosmetics: Cosmetics; height?: number }) {
   const color = normalizeHex(cosmetics.bannerColor ?? cosmetics.themePrimary);
@@ -157,9 +163,8 @@ export function ProfileTop({ cosmetics, height }: { cosmetics: Cosmetics; height
       aria-hidden
       className="profile-top"
       style={height ? ({ "--profile-top-h": `${height}px` } as CSSProperties) : undefined}
-      data-profile-top={banner ? "banner" : "light"}
+      data-profile-top={banner ? "banner" : "plain"}
     >
-      {!color && !cosmetics.bannerUrl ? <span className="profile-light" /> : null}
       {banner ? <ProfileBanner cosmetics={cosmetics} bare className="profile-banner profile-top-in absolute inset-0" /> : null}
     </div>
   );
@@ -186,6 +191,8 @@ export function ProfileFace({
   celebrating = false,
   nameAs = "h2",
   compact = false,
+  picture,
+  carryInto,
   statusArrives = false,
   statusHeld = false,
 }: {
@@ -193,12 +200,16 @@ export function ProfileFace({
   actions?: ReactNode;
   /** Beside the @handle, e.g. "Follows you". */
   afterHandle?: ReactNode;
-  /** A name day: the picture wears a soft white light for the day. */
+  /** A name day: the picture wears a thin white ring for the day. */
   celebrating?: boolean;
   /** The viewer's dialog is named by this heading; a card that is not a dialog uses a p. */
   nameAs?: "h2" | "p";
   /** The small cards: a smaller picture and name. */
   compact?: boolean;
+  /** The picture's size, where the card's room asks for another than the two above. */
+  picture?: number;
+  /** The picture lands here from the page the reader came from (lib/ui/routeMotion.ts, data-carry-into): this is its name. */
+  carryInto?: string;
   /**
    * The status comes after the card was drawn without it (the feed did not
    * know it): it opens on the house curve, so Follow and the doors below it
@@ -216,38 +227,41 @@ export function ProfileFace({
   const { t } = useTranslate();
   const Name = nameAs;
   const [open, close] = quoteMarks(t);
-  // A profile effect's specks drift behind the face (ProfileEffect, quiet: whole over the
-  // picture and the name), so one can stand right under the @handle or the status: "@purify"
-  // read 2.84:1 on Black with a speck under it (the gate's final run, 2026-11-12), the
-  // status 4.01:1. On a card with an effect the two lines stand in the house's soft edge of
-  // the card's own ground (.words-halo), which holds them at 10.5:1 with a speck held under
-  // them; a card without one draws them as before.
-  const halo = isEffect(profile.cosmetics.effect) && "words-halo";
+  // An effect drifts behind the face, so a flake can stand right under the @handle or the status: "@purify" read 2.84:1
+  // on Black with a speck under it (the gate's final run, 2026-11-12), the status 4.01:1. On a card with an effect the two
+  // lines stand in the house's soft edge of the card's own ground (.words-halo-card), which nobody sees until something
+  // passes under them; a card without one draws them as before.
+  const halo = isEffect(profile.cosmetics.effect) && "words-halo words-halo-card";
   const at = handleBeside(profile.name, profile.handle);
   const beside = Boolean(at && afterHandle);
   return (
-    <div className="relative flex flex-col items-center text-center">
-      <CommunityAvatar
-        name={profile.name}
-        url={profile.avatar}
-        size={compact ? 64 : 100}
-        ring={5}
-        decoration={profile.cosmetics.decoration}
-        className={celebrating ? "rounded-full shadow-[0_0_0_2px_rgb(255_255_255/0.85),0_0_28px_6px_rgb(255_255_255/0.3)]" : undefined}
-      />
+    // Its name in the app's sans on an open profile too, where it is a heading (app/globals.css, data-sans-headings).
+    <div data-sans-headings="" className="relative flex flex-col items-center text-center">
+      <span data-carry-into={carryInto} className="inline-flex shrink-0 rounded-full">
+        <CommunityAvatar
+          name={profile.name}
+          url={profile.avatar}
+          size={picture ?? (compact ? 64 : 100)}
+          ring={5}
+          decoration={profile.cosmetics.decoration}
+          className={celebrating ? "rounded-full shadow-[0_0_0_2px_rgb(255_255_255/0.85)]" : undefined}
+        />
+      </span>
       <Name
         id={nameAs === "h2" ? "profile-name" : undefined}
         // The size before the leading: a later text size takes a line height
-        // with it in the class merge (lib/cn.ts).
+        // with it in the class merge (lib/cn.ts). Its capitals stand 24px under
+        // the picture (18 on a small card), and 8 or more under the lowest frame.
         className={cn(
-          compact ? "mt-3 text-[21px]" : "mt-4 text-[27px]",
-          "flex max-w-full flex-wrap items-center justify-center gap-x-1.5 break-words font-serif leading-[1.1] tracking-[-0.2px] text-paper",
+          compact ? "mt-[14px] text-[21px]" : "mt-[19px] text-[27px]",
+          "flex max-w-full flex-wrap items-center justify-center gap-x-1.5 break-words font-sans leading-[1.1] tracking-[-0.2px] text-paper",
         )}
-        // Lora at 600, as the sheet sets it: the sitewide heading rule is 700.
+        // DM Sans at 600: the sitewide heading rule is 700.
         style={{ fontWeight: 600 }}
         {...(nameAs === "p" ? { role: "heading", "aria-level": 2 } : {})}
       >
-        <span {...READERS_WORDS} className={nameColorClass(profile.cosmetics.nameColor)}>{profile.name}</span>
+        {/* A gilded name is a ground cut to its letters: room under the line, or the foot of a g is cut with it. */}
+        <span {...READERS_WORDS} className={cn("-mb-[0.15em] pb-[0.15em]", nameColorClass(profile.cosmetics.nameColor))}>{profile.name}</span>
         {profile.clergy ? <ClergySeal mark={profile.clergy.rank ?? "clergy"} size={20} /> : null}
       </Name>
       {at || afterHandle ? (
@@ -289,7 +303,7 @@ export function ProfileFace({
           className={cn(
             compact ? "text-detail" : "text-[15.5px]",
             statusArrives || statusHeld ? null : "mt-[9px]",
-            "max-w-[30rem] break-words px-3.5 font-serif italic leading-[1.35] text-paper/80",
+            "max-w-[30rem] break-words px-3.5 font-sans leading-[1.35] text-paper/80",
             halo,
           )}
         >
@@ -408,7 +422,8 @@ function usePatron(slug: string, locale: string): { icon: string | null; nameDay
     let live = true;
     void import("@/lib/profile/patron").then((m) => {
       const facts = m.patronFacts(slug);
-      if (live) setGot({ key, icon: facts?.icon ?? null, nameDay: facts?.feast ? m.feastLabel(facts.feast, locale) : null });
+      // Held together: a date is never parted at a line's end (lib/profile/dayWords.ts).
+      if (live) setGot({ key, icon: facts?.icon ?? null, nameDay: facts?.feast ? m.feastLabel(facts.feast, locale).replace(/ /g, "\u00a0") : null });
     });
     return () => {
       live = false;
@@ -445,7 +460,7 @@ export function PatronCard({ patron, onNavigate }: { patron: { slug: string; nam
       <PictureCreditNote src={facts?.icon} />
       <span className="min-w-0 flex-1">
         <span className={cn(EYEBROW, "block")}>{t("profile.patronSaint")}</span>
-        <span className="mt-1 block font-serif text-[17px] font-semibold leading-snug text-paper">{patron.name}</span>
+        <span className="mt-1 block font-sans text-[17px] font-semibold leading-snug text-paper">{patron.name}</span>
         {/* Its line is kept while the name day is read, so nothing moves when it comes. */}
         <span className="mt-[3px] block min-h-[1.25em] font-sans text-[13px] leading-tight text-paper/55">
           {facts?.nameDay ? t("profile.patronNameDay", { date: facts.nameDay }) : null}

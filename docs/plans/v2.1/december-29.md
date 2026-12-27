@@ -16,6 +16,8 @@ Written by the Overseer on December 27. Apple took one to two days for 2.0 (buil
 
 **The commit is named (December 27, 11:54 UTC): `8c84d4a1c91c406a1dbc6ff65b957828ee8cf3a7`.** The gate walks it and both builds are cut from it, unless a mend or one of his two small picks moves it. Its app code is `d335fdc5b`'s. Checked on it: the Herald says Ready; the app's export is cut and weighs 80.1 MB packed against 85.0 (216.2 MB on disk against 240.0); every store build in readers' hands is still served (`apps-compat.mjs`); its 137 screens are the ones on the walks' lists. `release.mjs check` stops on two things, neither of them this build's: `main` has two website rounds (`46d83cb2c`, `711110531`), which stay out on purpose, and the website's way back is written on its own day. The email's preview is still to be opened (`release.mjs email`).
 
+**`main` is in the branch since 11:55 UTC,** so the branch's head is not 2.1 any more: it holds the new profile and the shop's front page, which no phone has tried. **How the commit moves, if it must:** the mend is made on the named commit itself (`git worktree add --detach <folder> 8c84d4a1c`), committed there, and that commit is merged into the branch and pushed. It is then the named one: its id goes into `actions/TREE` and here, and what it changes is walked again. Never a commit of the branch's own line.
+
 The website's rounds of `desktop/` keep clear of the day on which the final commit is named.
 
 ## What waits on him, and what happens without it

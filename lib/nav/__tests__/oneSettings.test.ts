@@ -234,11 +234,17 @@ describe("the account's screens on a phone", () => {
   });
 
   it("have no tabs: those are the desktop dashboard's", () => {
+    // They stand in the left column, which is the website's from 768 px alone (his note 31).
+    const frame = code("components/account/AccountFrame.tsx");
+    const column = frame.slice(frame.indexOf("{wide ? ("), frame.indexOf("</aside>"));
+    expect(frame).toContain("const wide = useColumn();");
+    expect(column).toContain("<AccountTabs />");
+    expect(column).toMatch(/"native-md-hidden hidden",/);
+    expect(frame.match(/<AccountTabs \/>/g)).toHaveLength(1);
+    expect(code("components/account/useColumn.ts")).toContain("!isNativeClient() && window.matchMedia(WIDE).matches");
     const layout = code(`${SIGNED}/layout.tsx`);
-    const desktop = layout.slice(layout.indexOf('<div className="hidden md:block native-md-hidden"'));
-    expect(desktop.indexOf("<AccountTabs />")).toBeGreaterThan(-1);
-    expect(layout.indexOf("<AccountTabs />")).toBeGreaterThan(layout.indexOf('className="hidden md:block native-md-hidden"'));
-    expect(layout.match(/<AccountTabs \/>/g)).toHaveLength(1);
+    expect(layout).toContain("<AccountFrame>{children}</AccountFrame>");
+    expect(layout).not.toContain("<AccountTabs");
   });
 
   it("give each thing one home", () => {
@@ -246,13 +252,16 @@ describe("the account's screens on a phone", () => {
     // has another home on a phone is the desktop's only.
     const data = code(`${SIGNED}/data/page.tsx`);
     expect(data).toMatch(
-      /<div className="hidden md:contents native-md-hidden"[^>]*>\s*<ProfileSettings \/>\s*<PushOptIn \/>\s*<CommunityPushSwitch \/>\s*<EmailPreferences \/>\s*<PatronSaintPicker \/>\s*<\/div>/,
+      /<div className="hidden md:contents native-md-hidden"[^>]*>\s*<ProfileSettings \/>\s*<PushOptIn \/>\s*<CommunityPushSwitch \/>\s*<EmailPreferences \/>\s*<\/div>/,
     );
+    expect(data).not.toContain("PatronSaintPicker");
     // Reminders, Community's switch beside them (1.8), and email: the Notifications screen.
     const notifications = code(`${SIGNED}/notifications/page.tsx`);
     expect(notifications).toMatch(/<PushOptIn \/>\s*<AlertSwitches[^>]*\/>\s*<EmailPreferences \/>/);
-    // The patron saint: the Profile screen, on a phone.
-    expect(code("components/profile/ProfileTabClient.tsx")).toMatch(/<div className="mt-6 md:hidden native-md-block">\s*<PatronSaintPicker \/>/);
+    // The patron saint: the Profile screen, on a phone; the left column, beside every section, on a computer.
+    expect(code("components/profile/ProfileTabClient.tsx")).toMatch(/\{wide \? null : \(\s*<div className="space-y-4 md:hidden native-md-block">\s*<ReaderCard \/>\s*<KeepTray \/>/);
+    expect(code("components/account/AccountFrame.tsx").match(/<KeepTray \/>/g)).toHaveLength(1);
+    expect(code("components/profile/KeepTray.tsx")).toContain("<PatronSaintPicker />");
     // Where the account is signed in: under Security, on a phone.
     expect(code("components/account/security/SecurityTabClient.tsx")).toMatch(/<div className="md:hidden native-md-block"[^>]*>\s*<ProfileDevices \/>/);
   });

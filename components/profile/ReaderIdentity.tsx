@@ -44,7 +44,7 @@ export const LINE_ON_PAGE = "mt-1 flex items-center gap-1.5 font-sans text-detai
 const INK = { "--color-crimson": "var(--color-paper)" } as CSSProperties;
 
 /** The key the picture travels by, from You into Profile and back (lib/ui/routeMotion.ts). */
-const CARRY = "reader";
+export const READER_PICTURE = "reader";
 
 export function ReaderIdentity({
   name,
@@ -90,8 +90,8 @@ export function ReaderIdentity({
       <span ref={row} className="group/who flex items-center gap-x-[15px] gap-y-2 data-[own-line]:grid data-[own-line]:grid-cols-[auto_minmax(0,1fr)_auto]">
         <span
           data-reader-picture=""
-          data-carry={carry === "from" ? CARRY : undefined}
-          data-carry-into={carry === "into" ? CARRY : undefined}
+          data-carry={carry === "from" ? READER_PICTURE : undefined}
+          data-carry-into={carry === "into" ? READER_PICTURE : undefined}
           className={cn("relative inline-flex shrink-0 rounded-full", ring && "you-hero-ring")}
         >
           <ReaderAvatar name={name} picture={picture} size={66} />

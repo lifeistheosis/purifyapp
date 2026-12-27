@@ -106,7 +106,7 @@ describe("a status the feed's server did not say keeps its place", () => {
     expect(card).toMatch(/data-opening-row data-profile-status className=\{cn\("grid w-full justify-items-center", held && "min-h-\[30px\]"\)\}/);
     // The place is one status line and the space above it: 9px, then 15.5px at 1.35.
     const size = Number(card.match(/compact \? "text-detail" : "text-\[([\d.]+)px\]",\s*statusArrives \|\| statusHeld/)?.[1]);
-    const leading = Number(card.match(/font-serif italic leading-\[([\d.]+)\]/)?.[1]);
+    const leading = Number(card.match(/px-3\.5 font-sans leading-\[([\d.]+)\]/)?.[1]);
     const above = Number(card.match(/overflow-hidden pt-\[(\d+)px\]/)?.[1]);
     expect(above + size * leading).toBeGreaterThan(29.5);
     expect(above + size * leading).toBeLessThanOrEqual(30);

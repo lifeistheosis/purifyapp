@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 11:55 · Overseer · `main` is taken into the branch, as the plan has it: 113 files, the twelve that clashed solved on a copy first (0 type errors, 19,040 tests pass, lint 0 errors). 2.1 stays on its named commit
+- 11:55 · Updates · 2.1's commit is named: `8c84d4a1c`. The Herald says Ready, the app weighs 80.1 MB packed against 85.0, every store build is still served. No walk has run on it yet
 - 11:50 · Overseer · The final build's chat is told to name 2.1's commit. `main` was taken into a copy of the branch first, so that it is quick afterwards: twelve files clashed, all solved, 0 type errors, 19,040 tests pass
 - 11:49 · Round 1's checker · Its last word on 2.1: yes to the branch as it stands. An export with everything on: at the normal size 221 of 238 pictures the same to the pixel, 11 faint noise, 6 changed on purpose; the two last mends in 21 languages, 210 looks, no word over another; the tab bar at the largest text, no word cut. No real phone has shown it
 - 11:38 · Overseer · The last two mends for 2.1 are on the branch at the checker's yes: the iPhone's text size no longer grows at each return, and an iPad stays as it is (`99fd1f9da`); a council's facts and a prayer's minutes keep to their own room (`d335fdc5b`). All 18,942 tests pass. The commit is named once the checker's last look is through.

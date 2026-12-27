@@ -1,7 +1,7 @@
 "use client";
 
 // The patron saint's chooser, wherever a patron is chosen: Settings' row, the
-// reader's own page, the computer's Data tab and the Community profile's
+// reader's own page and the Community profile's
 // editor (build 95 note 17; the owner's word of 2026-11-13: "patron saint
 // chooser design needs a rework").
 //
@@ -27,10 +27,10 @@
 // Choosing is one tap: the sheet closes, the row shows the saint, and the
 // place that holds the chooser saves or keeps it (`onChoose`).
 //
-// On the reader's own page the saint is a picture card, not a row of a form
-// (`card`, build 98 note 11): his icon larger, the place's name for the
-// choice as the small line, his name in the reading serif, his feast, and
-// Change as the way to the same sheet.
+// On the reader's own page he is a row of the tray they keep with their
+// Church (`tray`, his note 31), not a row of a form: his icon larger, the
+// place's name for the choice as the small line, his name and his feast, and
+// what choosing him does said in the sheet.
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
@@ -88,12 +88,12 @@ function Words({ name, feast, quiet = false }: { name: string; feast: string | n
 
 /**
  * The house's plate where no saint is chosen, in a saint's frame (SaintIcon's
- * "xs", in pixels as SaintIcon sets it, since a rem follows the reader's text
+ * "xs", or its "sm" in the tray, in pixels as SaintIcon sets it, since a rem follows the reader's text
  * size), so the row keeps one height chosen or not.
  */
-function NonePlate() {
+function NonePlate({ tray = false }: { tray?: boolean }) {
   return (
-    <span aria-hidden className="dark-island relative block shrink-0 overflow-hidden rounded-md border border-paper/20" style={{ width: 48, height: 64 }}>
+    <span aria-hidden className="dark-island relative block shrink-0 overflow-hidden rounded-md border border-paper/20" style={tray ? { width: 72, height: 96 } : { width: 48, height: 64 }}>
       <FacePlate size="thumb" />
     </span>
   );
@@ -105,11 +105,11 @@ export function PatronChooser({
   onChoose,
   label,
   named,
-  card = false,
+  tray = false,
   waiting = false,
 }: {
-  /** The saint as a picture card: the reader's own page. */
-  card?: boolean;
+  /** The saint as a row of the tray on the reader's own page: the tray's ground and edge, and the sheet says what choosing him does. */
+  tray?: boolean;
   /** The list has not come yet (or cannot, with no signal): the saint is shown, and the sheet waits. */
   waiting?: boolean;
   /** The saints to offer, in the list's order (lib/profile/patrons.ts, patronList). */
@@ -218,17 +218,21 @@ export function PatronChooser({
         aria-disabled={waiting || undefined}
         onClick={waiting ? undefined : openSheet}
         className={cn(
-          "tap-press flex w-full items-center border border-paper/10 bg-paper/[0.04] text-start hover:border-paper/20",
-          card ? "gap-4 rounded-[20px] p-3 pe-3.5" : "gap-3 rounded-[14px] p-2 pe-3",
+          "tap-press flex w-full items-center text-start",
+          tray ? "gap-4 p-4 hover:bg-paper/[0.03]" : "gap-3 rounded-[14px] border border-paper/10 bg-paper/[0.04] p-2 pe-3 hover:border-paper/20",
         )}
       >
-        {chosen ? <SaintIcon saint={{ name: chosen.name, iconUrl: chosen.icon ?? undefined }} size={card ? "sm" : "xs"} /> : <NonePlate />}
-        {card ? (
+        {chosen ? <SaintIcon saint={{ name: chosen.name, iconUrl: chosen.icon ?? undefined }} size={tray ? "sm" : "xs"} /> : <NonePlate tray={tray} />}
+        {tray ? (
           <span className="min-w-0 flex-1">
             <span className="block font-sans text-caption font-semibold text-paper/55">{label}</span>
             {chosen ? (
               <>
-                <span lang="en" dir="ltr" className="mt-1 block font-serif text-[19px] font-semibold leading-snug text-paper rtl:text-right">
+                <span
+                  lang="en"
+                  dir="ltr"
+                  className="mt-1 block font-sans text-[17px] font-semibold leading-snug text-paper rtl:text-right"
+                >
                   {chosen.name}
                 </span>
                 {chosen.feast ? (
@@ -236,10 +240,6 @@ export function PatronChooser({
                     {t("saints.feastLabel")} <FeastDays days={[chosen.feast]} />
                   </span>
                 ) : null}
-                <span className="mt-2 inline-flex items-center gap-1 font-sans text-caption font-semibold text-paper/70">
-                  {t("learn.change")}
-                  <ChevronRight size={13} aria-hidden className="shrink-0 opacity-70 rtl:-scale-x-100" />
-                </span>
               </>
             ) : (
               <span className="mt-1 block font-sans text-ui font-semibold leading-snug text-paper/80">{t("patron.none")}</span>
@@ -250,7 +250,7 @@ export function PatronChooser({
         ) : (
           <Words name={t("patron.none")} feast={null} quiet />
         )}
-        {card && chosen ? null : <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />}
+        <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
       </button>
 
       <Sheet
@@ -261,6 +261,7 @@ export function PatronChooser({
         desktop
         lead={
           <div className="pb-3 pt-1">
+            {tray ? <p className="mb-3 px-1 font-sans text-caption leading-[1.5] text-paper/60">{t("patron.hint")}</p> : null}
             <SearchField value={query} onChange={type} placeholder={t("patron.search")} inputRef={field} />
           </div>
         }

@@ -24,7 +24,8 @@ import type { ShopProductFull } from "@/lib/shop/types";
  * The prayer corner set (lib/shop/sets.ts): an icon, a prayer rope and a
  * cross, added to the cart in one tap.
  *
- *   band     the shop home, under the collection.
+ *   offer    the shop's front page: the three small, the one price and the one
+ *            button (docs/plans/shop/front-page.md).
  *   compact  a product page, built around the piece on it ("Complete the
  *            prayer corner"). Renders nothing for a piece that has no place
  *            in a set, such as a flag.
@@ -41,7 +42,7 @@ export function PrayerCornerSet({
   thresholdCents,
   promotions,
   anchor,
-  variant = "band",
+  variant,
   className,
 }: {
   products: readonly ShopProductFull[];
@@ -49,7 +50,7 @@ export function PrayerCornerSet({
   /** The shop's standing offers, from the public config. Absent is none. */
   promotions?: PromoConfig | null;
   anchor?: ShopProductFull;
-  variant?: "band" | "compact";
+  variant: "compact" | "offer";
   className?: string;
 }) {
   const { t } = useTranslate();
@@ -84,7 +85,6 @@ export function PrayerCornerSet({
         : Math.floor((priced.savingsCents * 100) / priced.listCents);
   const free = setShipsFree(set, thresholdCents, priced.itemsCents);
   const currency = set.pieces[0].currency;
-  const compact = variant === "compact";
 
   function addSet() {
     for (const p of missing) {
@@ -95,47 +95,99 @@ export function PrayerCornerSet({
     openCartDrawer();
   }
 
+  if (variant === "offer") {
+    // The offer is priced from the shop's settings, which can answer after the pieces. Until they do, its two lines
+    // are held unseen by a sentence as long, so no price is shown and then changed, and the button stays put.
+    const unread = thresholdCents === undefined;
+    const saves =
+      unread || offPercent > 0
+        ? t("shop.setSave", {
+            percent: unread ? 10 : offPercent,
+            amount: formatPrice(unread ? Math.round(priced.listCents / 1000) * 100 : priced.savingsCents, currency),
+          })
+        : null;
+    return (
+      <section
+        aria-labelledby="set-offer"
+        className={cn("grid gap-6 rounded-2xl border border-paper/10 bg-night-soft/50 p-4 tab:grid-cols-2 tab:items-center md:gap-x-10 md:p-6", className)}
+      >
+        {/* Three across; on a tablet the icon large and the other two beside it, as tall together as the words are. */}
+        <ul className="grid grid-cols-3 gap-2 tab:gap-3">
+          {set.pieces.map((p, i) => (
+            <li key={p.id} className={i === 0 ? "tab:max-lg:col-span-2 tab:max-lg:row-span-2" : undefined}>
+              <Link
+                href={productHref(p, native)}
+                aria-label={p.title}
+                className="shop-vitrine group relative block aspect-square overflow-hidden rounded-xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] hover:ring-paper/30"
+              >
+                {p.media[0] ? (
+                  <span data-carry={pieceCarry(p.slug)} className="absolute inset-0 block">
+                    <Image
+                      src={p.media[0].media_url}
+                      alt=""
+                      fill
+                      sizes="(min-width: 720px) 220px, 100px"
+                      className={cn("object-contain p-2 lg:p-4", i === 0 && "tab:max-lg:p-5")}
+                    />
+                  </span>
+                ) : null}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {/* What it is, then what it costs; the button under them, or on a computer across from both. */}
+        <div className="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex min-w-0 flex-col gap-6">
+            {/* More under the heading than between its own two lines, or what it is reads as a third. */}
+            <div className="flex flex-col gap-4">
+              <h2 id="set-offer" className="shop-ink text-title-sm leading-tight tracking-[-0.01em] text-paper tab:text-title tab:leading-[1.15]">
+                {t("shop.setTitle")}
+              </h2>
+              <p className="shop-ink text-balance font-sans text-detail leading-[1.4] text-paper/70">{t("shop.setBody")}</p>
+            </div>
+            <div className={cn("flex flex-col gap-3", unread && "invisible")} aria-hidden={unread || undefined}>
+              {/* A row, not a sentence: in Arabic two prices side by side in one line ran into each other. */}
+              <p className="shop-ink flex flex-wrap items-baseline gap-x-2 font-sans text-[15px] leading-[1.3] text-paper lg:text-[16px]">
+                {unread || offPercent > 0 ? (
+                  <span className="tabular-nums text-paper/60 line-through">{formatPrice(priced.listCents, currency)}</span>
+                ) : null}
+                <span className="font-semibold tabular-nums">{t("shop.setTotal", { total: formatPrice(priced.itemsCents, currency) })}</span>
+              </p>
+              {saves || free ? (
+                <p className="shop-ink text-balance font-sans text-detail leading-[1.4] text-paper/70">
+                  {[saves, unread || free ? t("shop.setShipsFree") : null].filter(Boolean).join(" \u00b7 ")}
+                </p>
+              ) : null}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={addSet}
+            disabled={complete && !justAdded}
+            className="tap-press inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-pill border border-paper/25 px-5 font-sans text-ui font-semibold text-paper transition-colors hover:border-paper/50 tab:w-auto tab:self-start lg:min-h-12 lg:px-6 xl:self-auto"
+          >
+            {complete || justAdded ? <Check size={17} /> : null}
+            {complete || justAdded ? t("shop.setInCart") : t("shop.setAdd")}
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
-      aria-labelledby={compact ? "set-compact" : "set-band"}
-      className={cn(
-        "rounded-2xl border border-paper/10 bg-night-soft/50",
-        // The band beside its words on a computer since 2.1: across the whole
-        // page its three pictures stood at 337px, larger than every card on
-        // the page (docs/plans/v2.1/store-revamp/).
-        compact ? "p-4 md:p-5" : "p-4 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-x-10 md:p-8",
-        className,
-      )}
+      aria-labelledby="set-compact"
+      className={cn("rounded-2xl border border-paper/10 bg-night-soft/50 p-4 md:p-5", className)}
     >
-      <div className={cn(!compact && "md:col-start-1 md:row-start-1 md:self-end")}>
-        <h2
-          id={compact ? "set-compact" : "set-band"}
-          className={cn("text-paper", compact ? "text-lede" : "text-title-sm leading-tight tracking-[-0.01em] md:text-title")}
-        >
-          {compact ? t("shop.setComplete") : t("shop.setTitle")}
+      <div>
+        <h2 id="set-compact" className="text-lede text-paper">
+          {t("shop.setComplete")}
         </h2>
-        <p
-          className={cn(
-            "mt-1.5",
-            compact
-              ? "font-serif text-body leading-[1.55] text-paper/65"
-              : "font-sans text-ui leading-[1.55] text-paper/70 md:text-[15px]",
-          )}
-        >
-          {t("shop.setBody")}
-        </p>
+        <p className="mt-1.5 font-serif text-body leading-[1.55] text-paper/65">{t("shop.setBody")}</p>
       </div>
 
-      {/* --g is the gap, so the plus between two pieces sits in the middle of it.
-          On a phone the band's pieces are rows, each name whole beside its
-          picture: three across, a name ran to four lines under a picture of 93px. */}
-      <ul
-        className={cn(
-          compact
-            ? "mt-5 grid grid-cols-3 items-start gap-(--g) [--g:0.625rem]"
-            : "mt-5 flex flex-col gap-3 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:grid md:grid-cols-3 md:items-start md:gap-(--g) md:self-center md:[--g:1.5rem]",
-        )}
-      >
+      {/* --g is the gap, so the plus between two pieces sits in the middle of it. */}
+      <ul className="mt-5 grid grid-cols-3 items-start gap-(--g) [--g:0.625rem]">
         {set.pieces.map((p, i) => {
           const image = p.media[0];
           return (
@@ -144,20 +196,14 @@ export function PrayerCornerSet({
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute start-[calc(var(--g)/-2)] top-[38%] z-10 h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full bg-night text-paper ring-1 ring-paper/15 md:h-6 md:w-6 rtl:translate-x-1/2",
-                    compact ? "flex" : "hidden md:flex",
+                    "absolute start-[calc(var(--g)/-2)] top-[38%] z-10 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full bg-night text-paper ring-1 ring-paper/15 md:h-6 md:w-6 rtl:translate-x-1/2",
                   )}
                 >
                   <Plus size={12} />
                 </span>
               ) : null}
-              <Link href={productHref(p, native)} className={cn("group", compact ? "block" : "flex items-center gap-3 md:block")}>
-                <div
-                  className={cn(
-                    "shop-vitrine relative overflow-hidden rounded-xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] group-hover:ring-paper/30",
-                    compact ? "aspect-[4/5]" : "h-20 w-16 shrink-0 md:aspect-[4/5] md:h-auto md:w-full",
-                  )}
-                >
+              <Link href={productHref(p, native)} className="group block">
+                <div className="shop-vitrine relative aspect-[4/5] overflow-hidden rounded-xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] group-hover:ring-paper/30">
                   {image ? (
                     // The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts).
                     <div data-carry={pieceCarry(p.slug)} className="absolute inset-0">
@@ -165,29 +211,19 @@ export function PrayerCornerSet({
                         src={image.media_url}
                         alt={image.alt_text}
                         fill
-                        sizes={compact ? "(min-width: 768px) 20vw, 30vw" : "(min-width: 768px) 200px, 64px"}
-                        className={cn("object-contain md:p-4", compact ? "p-2.5" : "p-1.5")}
+                        sizes="(min-width: 768px) 20vw, 30vw"
+                        className="object-contain p-2.5 md:p-4"
                       />
                     </div>
                   ) : null}
                 </div>
                 <div className="min-w-0">
                   <p
-                    className={cn(
-                      "font-sans leading-snug",
-                      compact
-                        ? "mt-2 text-caption text-paper/75 group-hover:text-paper md:text-detail"
-                        : "text-ui text-paper group-hover:text-paper/80 md:mt-3",
-                    )}
+                    className={cn("mt-2 font-sans text-caption leading-snug text-paper/75 group-hover:text-paper md:text-detail")}
                   >
                     {p.title}
                   </p>
-                  <p
-                    className={cn(
-                      "mt-0.5 font-sans font-semibold tabular-nums text-paper",
-                      compact ? "text-caption md:text-detail" : "text-ui",
-                    )}
-                  >
+                  <p className="mt-0.5 font-sans text-caption font-semibold tabular-nums text-paper md:text-detail">
                     {formatPrice(p.price_cents, p.currency)}
                   </p>
                 </div>
@@ -197,16 +233,9 @@ export function PrayerCornerSet({
         })}
       </ul>
 
-      <div
-        className={cn(
-          "mt-5 flex flex-col gap-3 border-t border-paper/10 pt-4",
-          compact
-            ? "sm:flex-row sm:items-center sm:justify-between"
-            : "md:col-start-1 md:row-start-2 md:mt-6 md:self-start md:border-t-0 md:pt-0",
-        )}
-      >
+      <div className="mt-5 flex flex-col gap-3 border-t border-paper/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className={cn("font-sans text-paper/75", compact ? "text-ui" : "text-[15px] md:text-body")}>
+          <p className="font-sans text-ui text-paper/75">
             {offPercent > 0 ? (
               <span className="mr-2 tabular-nums text-paper/45 line-through">{formatPrice(priced.listCents, currency)}</span>
             ) : null}
@@ -237,7 +266,6 @@ export function PrayerCornerSet({
           disabled={complete && !justAdded}
           className={cn(
             "tap-press inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-pill px-6 font-sans text-ui font-semibold transition-colors",
-            !compact && "md:self-start",
             complete || justAdded
               ? "border border-emerald-400/50 bg-emerald-400/10 text-emerald-300 [html[data-reading-mode=parchment]_&]:border-emerald-300/50 [html[data-reading-mode=parchment]_&]:text-emerald-200"
               : "bg-paper text-night hover:bg-paper/90",

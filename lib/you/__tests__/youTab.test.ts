@@ -116,30 +116,30 @@ describe("the head of You: the Ladder, and the reader on it", () => {
 });
 
 describe("the day, under the Ladder", () => {
-  it("runs in the sheet's order: the lit card, the verse, the shelf, the catechisms, the rows", () => {
+  it("runs in the sheet's order: the card, the verse, the shelf, the catechisms, the rows", () => {
     const page = code(PAGE);
     const order = ["<PickUpCard", "<KeptVerse", "<KeptShelf", 'tn("catechism.accountCount"', "<YouRows items={settings} />"].map((p) => page.lastIndexOf(p));
     expect(order.every((at) => at > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  it("draws where the reader left off as one lit card: the newest large with its way in, the two after it small", () => {
+  it("draws where the reader left off as one flat card: the newest large with its way in, the two after it small", () => {
     const card = code(CARD);
-    expect(card).toContain('className="you-lit lm-card relative overflow-hidden rounded-[22px]"');
+    expect(card).toContain('className="you-pickup you-flat lm-card relative overflow-hidden rounded-[22px]"');
     expect(card).toContain("const [first, ...rest] = rows;");
     expect(card).toContain("data-pickup-first");
     expect(card).toContain('<Cover subject={first.cover} width={58} height={74} className="rounded-[11px]" />');
     expect(card).toContain('<Cover subject={r.cover} width={32} height={40} className="rounded-[7px]" />');
-    expect(card).toContain("you-go grid size-11 shrink-0 place-items-center rounded-full bg-paper text-night");
-    expect(card).toContain("you-progress-lit");
+    expect(card).toContain("grid size-11 shrink-0 place-items-center rounded-full bg-paper text-night");
+    expect(card).toContain("data-pickup-far");
     expect(card).toContain("latestFirst(out, 3)");
   });
 
-  it("sets the kept verse in the Light, Learn by heart and Share one bar at its foot", () => {
+  it("sets the kept verse on one flat ground, Learn by heart and Share one bar at its foot", () => {
     const verse = code(VERSE);
-    expect(verse).toContain('className="lm-card relative overflow-hidden rounded-[24px] border border-paper/10 bg-night-deep text-center"');
-    expect(verse).toContain("verse-light pointer-events-none");
-    expect(verse).toContain('className="verse-cross-lit inline-flex text-paper"');
+    // As tall as what stands beside it on a computer, with the corners of its neighbours there (his note 31).
+    expect(verse).toContain('className={cn("you-flat lm-card relative overflow-hidden border border-paper/10 bg-night-deep text-center", wide ? "h-full min-h-[300px] rounded-[20px]" : "rounded-[24px]")}');
+    expect(verse).toContain('className="inline-flex text-paper"');
     expect(verse).toMatch(/<div className="you-verse-foot [^"]*flex [^"]*">\s*<button type="button" data-you-learn=""[\s\S]*?<span aria-hidden className="my-3 w-px shrink-0 bg-paper\/10" \/>\s*<button type="button" data-you-share=""/);
     // No more loose pills.
     expect(verse).not.toContain("rounded-pill");
@@ -152,7 +152,8 @@ describe("the day, under the Ladder", () => {
     expect(shelf).toContain("coverOf(subjectOf(r.newest))");
     expect(shelf).toContain('href="/saved"');
     expect(shelf).toContain("{total}");
-    expect(shelf).toContain('className="w-[calc((100%_-_18px)/3)] md:w-[168px]"');
+    // Its own width in the rail; on a computer's grid the place gives it one.
+    expect(shelf).toContain('className={className ?? "w-[calc((100%_-_18px)/3)] md:w-[168px]"}');
     // A set piece, dark on every palette, so the words on a picture stay white.
     expect(shelf).toContain("you-tile dark-island tap-press @container relative block h-[calc(130px*var(--letters,1))]");
     expect(shelf).toContain('t("saved.emptyLine")');
@@ -196,18 +197,21 @@ describe("black, white and grey, on every palette", () => {
     }
   });
 
-  it("takes the white glows off on Parchment, and the halo off True black", () => {
+  it("puts no glow on the rope, where the reader left off, or the kept verse, on any palette", () => {
     const css = read(CSS);
-    for (const rule of [".you-mark-lit {\n filter: none;", ".you-go,\nhtml[data-reading-mode=\"parchment\"] .you-progress-lit {\n box-shadow: none;"]) {
-      expect(css, rule).toContain(rule);
+    // His rule "No spotlight, no glow": one ground and a hairline.
+    expect(css).toContain(".you-pickup {\n background: var(--color-night-soft);\n box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);");
+    expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.you-flat\.lm-card \{\s*background: #f4ecda !important;/);
+    expect(css).not.toMatch(/\.you-lit|\.you-go|\.you-progress-lit|\.rope-knot-lit|\.rope-count-lit/);
+    for (const file of [CARD, VERSE, "components/streak/PrayerRope.tsx", "components/today/StreakRow.tsx"]) {
+      expect(code(file), file).not.toMatch(/-lit\b|verse-light|radial-gradient|shadow-\[/);
     }
+    expect(css).toContain(".you-mark-lit {\n filter: none;");
     // The words over the Ladder stand in the house's halo of the page's own
     // ground (.words-halo, held in lib/ui/__tests__/wordsOnPictures.test.ts),
     // which is paper on Parchment: no black shadow under the ink there.
     expect(code(WHO)).toMatch(/const NAME = "words-halo /);
     expect(css).not.toContain(".you-hero-ink");
-    expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.you-lit \{/);
-    expect(css).toMatch(/html\[data-reading-mode="black"\] \.you-lit \{\s*box-shadow: inset 0 0 0 1px rgb\(255 255 255 \/ 0\.1\);/);
   });
 });
 

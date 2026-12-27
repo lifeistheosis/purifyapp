@@ -79,10 +79,10 @@ describe("every card on /shop/ that opens a piece carries its picture into the p
 
   // Since 2026-12-18 the front page has no row of its own ("where they left off" became the shelves by kind, his word:
   // "instead of recently viewed ... do categories"); every piece there opens through a card, the feast or the set.
-  it("finds the front page's links to a piece: the featured icon, the cards, the feast, the set", () => {
+  it("finds the front page's links to a piece: the lead's icon, the cards, the feast, the set", () => {
     const files = new Set(links.map((l) => l.file));
     for (const want of [
-      "components/shop/FeaturedIcon.tsx",
+      "components/shop/ShopLead.tsx",
       "components/shop/ProductCard.tsx",
       "components/shop/FeastBand.tsx",
       "components/shop/PrayerCornerSet.tsx",
@@ -135,10 +135,13 @@ describe("every card on /shop/ that opens a piece carries its picture into the p
     expect(src).toContain("<ProductDetailClient key={slug} slug={slug} />");
   });
 
-  it("the shelves by kind show each piece by its own card, which carries its picture", () => {
+  it("New in and the kinds show each piece by its own card, which carries its picture", () => {
     const home = read(HOME);
-    const shelves = home.slice(home.indexOf("shelvesFor(rest).map("));
-    expect(shelves.slice(0, shelves.indexOf("</ScrollRail>"))).toContain("<ProductCard product={p} />");
+    const kinds = home.slice(home.indexOf("kinds.map((kind) => ("));
+    expect(kinds.slice(0, kinds.indexOf("</FrontBlock>"))).toMatch(/kind\.pieces\.map\(\(p, i\) => \(\s*<FrontPiece\s+key=\{p\.id\}\s+product=\{p\}/);
+    expect(home).toMatch(/fresh\.map\(\(p\) => \(\s*<FrontPiece key=\{p\.id\} product=\{p\} \/>/);
+    const piece = home.slice(home.indexOf("function FrontPiece("));
+    expect(piece).toContain("<ProductCard product={product} front wide={wide} />");
     expect(read("components/shop/ProductCard.tsx")).toContain("data-carry={pieceCarry(product.slug)}");
   });
 

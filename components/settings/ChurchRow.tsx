@@ -62,7 +62,12 @@ export function ChurchRow() {
   return CHURCH_SETTING_OPEN ? <ChurchChooser /> : null;
 }
 
-function ChurchChooser() {
+/** The same choice as a row of a tray: the reader's own page (components/profile/KeepTray.tsx). */
+export function ChurchChoice() {
+  return <ChurchChooser tray />;
+}
+
+function ChurchChooser({ tray = false }: { tray?: boolean }) {
   const { t, locale } = useTranslate();
   const [church, choose] = useChurch();
   const [open, setOpen] = useState(false);
@@ -116,6 +121,40 @@ function ChurchChooser() {
     );
   };
 
+  const sheet = (
+    <Sheet open={open} onClose={close} title={t("settings.church")} desktop openFull>
+      <ul ref={placeList} role="listbox" aria-label={t("settings.church")} data-church-sheet="" className="space-y-1">
+        {row(null)}
+        {sorted.map(row)}
+      </ul>
+    </Sheet>
+  );
+
+  if (tray)
+    return (
+      <>
+        <button
+          ref={trigger}
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          data-church-choose={church ?? "none"}
+          onClick={() => setOpen(true)}
+          className="tap-press relative flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-start hover:bg-paper/[0.03]"
+        >
+          <span aria-hidden className="absolute inset-x-4 top-0 h-px bg-paper/[0.08]" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-sans text-caption font-semibold text-paper/55">{t("settings.church")}</span>
+            <span className={cn("mt-0.5 block font-sans text-ui font-semibold leading-snug", chosen ? "text-paper" : "text-paper/80")}>
+              {chosen ? t(`church.${chosen.id}`) : t("settings.churchNone")}
+            </span>
+          </span>
+          <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+        </button>
+        {sheet}
+      </>
+    );
+
   return (
     <Row icon={<ChurchIcon size={18} />} label={t("settings.church")} description={t("settings.churchHint")} tour="/settings/calendar">
       <div data-settings-church="" className="mt-3">
@@ -132,12 +171,7 @@ function ChurchChooser() {
           <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
         </button>
       </div>
-      <Sheet open={open} onClose={close} title={t("settings.church")} desktop openFull>
-        <ul ref={placeList} role="listbox" aria-label={t("settings.church")} data-church-sheet="" className="space-y-1">
-          {row(null)}
-          {sorted.map(row)}
-        </ul>
-      </Sheet>
+      {sheet}
     </Row>
   );
 }

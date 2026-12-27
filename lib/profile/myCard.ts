@@ -35,11 +35,15 @@ export type MyCard = Pick<PublicProfile, "handle" | "name" | "avatar" | "status"
 
 const CACHE_KEY = "purify.myCard";
 const REREAD_MS = 10 * 60_000;
+/** An answer this new is the answer: two pieces of one page, or a page come back to from a save, ask once. */
+const JUST_NOW_MS = 3_000;
 
 type Kept = { uid: string; card: MyCard; at: number };
 
 let kept: Kept | null | undefined;
 let asking: Promise<void> | null = null;
+/** The website was asked and gave no card (no signal, or profiles are not open), so what stands without one is drawn. */
+let unanswered = false;
 let heard = false;
 const listeners = new Set<() => void>();
 
@@ -92,14 +96,29 @@ function writeKept(next: Kept) {
   }
 }
 
+function keep(uid: string, profile: MyProfile) {
+  unanswered = false;
+  const next = { uid, card: cardOf(profile), at: Date.now() };
+  writeKept(next);
+  emit(next);
+}
+
+/** What the website said of the reader's card as it saved a change: the page behind shows it at once, never the old card first. */
+export function rememberMyCard(profile: MyProfile): void {
+  const uid = readLocalSessionUser()?.id ?? null;
+  if (uid) keep(uid, profile);
+}
+
 function ask(uid: string) {
   asking ??= fetchMyProfile()
     .then((res) => {
       // Offline, or before profiles are open: what is kept stands.
-      if (!res.ok) return;
-      const next = { uid, card: cardOf(res.profile), at: Date.now() };
-      writeKept(next);
-      emit(next);
+      if (!res.ok) {
+        unanswered = true;
+        emit(kept ?? null);
+        return;
+      }
+      keep(uid, res.profile);
     })
     .finally(() => {
       asking = null;
@@ -157,8 +176,19 @@ export function useMyCard({ fresh = false }: { fresh?: boolean } = {}): MyCard |
       const read = keptFor(user);
       if (read) emit(read);
     }
-    if (fresh || !kept || Date.now() - kept.at >= REREAD_MS) ask(uid);
+    const age = kept ? Date.now() - kept.at : Infinity;
+    if (age >= (fresh ? JUST_NOW_MS : REREAD_MS)) ask(uid);
   }, [fresh]);
 
   return now?.card ?? null;
+}
+
+/**
+ * Nothing is known of the reader's card on this device and the website has not answered yet: the first visit from it.
+ * The place that draws the card holds its outline until then, so nothing under it moves when it comes.
+ */
+export function useMyCardAwaited(): boolean {
+  const card = useMyCard();
+  const gone = useSyncExternalStore(subscribe, () => unanswered, () => false);
+  return card === null && !gone;
 }

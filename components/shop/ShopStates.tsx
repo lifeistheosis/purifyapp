@@ -49,16 +49,17 @@ function Bone({ className }: { className?: string }) {
   );
 }
 
-/** Skeleton product card, in the real card's proportions: the vitrine, two
- *  title lines, the availability line and the price. */
-function CardBone() {
+/** A piece's card while it is read, each part where the real one stands (ProductCard.tsx): its plate, a name, the price,
+ *  when it comes. The front page's New in and every list wait in the same shape. */
+export function CardBone() {
   return (
     <div>
-      <Bone className="aspect-[4/5] w-full rounded-2xl" />
-      <Bone className="mt-3 h-4 w-11/12" />
-      <Bone className="mt-1.5 h-4 w-2/3" />
-      <Bone className="mt-2.5 h-3 w-1/2" />
-      <Bone className="mt-4 h-5 w-1/3" />
+      <Skeleton weight="faint" rounded="rounded-2xl" className="aspect-square motion-reduce:animate-none" />
+      <div className="flex flex-col gap-3 pt-3">
+        <Skeleton className="h-2.5 w-11/12 motion-reduce:animate-none" />
+        <Skeleton className="h-2.5 w-1/3 motion-reduce:animate-none" />
+        <Skeleton className="h-2.5 w-3/4 motion-reduce:animate-none" />
+      </div>
     </div>
   );
 }
@@ -66,7 +67,8 @@ function CardBone() {
 /** Skeleton for card grids (category, store, home sections). */
 export function ShopGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <ul className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-hidden>
+    // The lists' own grid (CategoryClient.tsx), so the pieces come where they were held.
+    <ul className="mt-6 grid grid-cols-2 gap-x-3.5 gap-y-8 sm:grid-cols-3 md:gap-x-6 md:gap-y-12 lg:grid-cols-4" aria-hidden>
       {Array.from({ length: count }).map((_, i) => (
         <li key={i}>
           <CardBone />
@@ -130,7 +132,7 @@ export function ShopDetailSkeleton({ picture = null, carry }: { picture?: { url:
                   fill
                   priority
                   sizes="(min-width: 768px) 560px, 100vw"
-                  className="object-contain p-5 drop-shadow-[0_26px_30px_rgba(0,0,0,0.5)] md:p-10"
+                  className="object-contain p-5 md:p-10"
                 />
               </div>
             </div>
@@ -195,7 +197,7 @@ export function ShopError({
   const now = silent && tries > 0 ? t("auth.noSignal") : said;
   return (
     <div className="mx-auto max-w-[520px] px-5 py-16 text-center">
-      <p role={silent ? "status" : undefined} data-no-signal={silent ? "" : undefined} className="grid font-serif text-body text-paper/70 leading-[1.6]">
+      <p role={silent ? "status" : undefined} data-no-signal={silent ? "" : undefined} className="grid text-balance font-sans text-ui text-paper/70 leading-[1.6]">
         {silent ? (
           <>
             <span aria-hidden="true" className="invisible col-start-1 row-start-1">
@@ -214,7 +216,7 @@ export function ShopError({
         <button
           type="button"
           onClick={retry}
-          className="tap-press mt-5 inline-flex min-h-[44px] items-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper hover:border-paper/45"
+          className="tap-press mt-6 inline-flex min-h-[44px] items-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper hover:border-paper/45"
         >
           {t("error.tryAgain")}
         </button>

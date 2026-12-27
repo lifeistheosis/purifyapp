@@ -64,22 +64,32 @@ describe("the tab a page lights", () => {
 });
 
 describe("the sellers' invitation (round 12's item 13, the middle way)", () => {
-  const home = read("components/shop/ShopHomeClient.tsx");
-  const nativeFoot = home.slice(home.indexOf("{native ? ("), home.indexOf(") : (", home.indexOf("{native ? (")));
+  // The ways on at the front page's foot (docs/plans/shop/front-page.md).
+  const ways = read("components/shop/ShopWays.tsx");
+  const foot = ways.slice(ways.indexOf("{native ? ("));
+  const nativeFoot = foot.slice(0, foot.indexOf(") : ("));
+  const sellRow = /\.\.\.\(native \? \[\] : \[\{ href: "\/shop\/sell"[^\n]*\]\),/.exec(ways)?.[0] ?? "";
+
+  it("stands at the foot of the shop's front page", () => {
+    expect(read("components/shop/ShopHomeClient.tsx")).toContain("<ShopWays stores={data.stores ?? []}");
+  });
 
   it("ends the apps' shop with one small Sell on Purify line, no heading, paragraph or merchants' note", () => {
     expect(nativeFoot).toContain('href="/shop/sell"');
     expect(nativeFoot).toContain('t("shop.sellOnPurifyX")');
-    expect(nativeFoot).toContain("min-h-11");
+    // A finger's 44 by 44, which takes no room of its own from the page.
+    expect(nativeFoot).toMatch(/className="hit-44 /);
     for (const key of ["shop.doYouMakeOrSell", "shop.purifyIsOpeningACuratedX", "shop.merchantsJoinPurifyShopBy"]) {
       expect(nativeFoot).not.toContain(key);
     }
   });
 
   it("keeps the whole invitation on the website", () => {
-    expect(home).toContain("{native ? null : (");
-    for (const key of ["shop.doYouMakeOrSell", "shop.purifyIsOpeningACuratedX", "shop.merchantsJoinPurifyShopBy"]) {
-      expect(home).toContain(key);
+    // The row with its words is the website's alone, and the note stands where the apps have their line.
+    for (const key of ["shop.doYouMakeOrSell", "shop.purifyIsOpeningACuratedX"]) {
+      expect(sellRow).toContain(key);
+      expect(ways.split(key)).toHaveLength(2);
     }
+    expect(foot.slice(foot.indexOf(") : ("))).toContain("shop.merchantsJoinPurifyShopBy");
   });
 });

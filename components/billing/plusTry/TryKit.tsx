@@ -126,7 +126,7 @@ export function TrySwitch<T extends string>({
 /** A row of tiles that runs off the page's edge and scrolls sideways: the sounds, the frames. */
 export function TryStrip({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <div role="group" aria-label={label} className="-mx-5 mt-3.5 overflow-x-auto overscroll-x-contain px-5 pb-1 no-scrollbar">
+    <div role="group" aria-label={label} className="-mx-5 mt-2.5 overflow-x-auto overscroll-x-contain px-5 pb-1 pt-1 no-scrollbar">
       <div className="flex w-max gap-2">{children}</div>
     </div>
   );

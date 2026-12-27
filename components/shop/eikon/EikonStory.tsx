@@ -4,6 +4,7 @@ import Image from "next/image";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { formatPrice } from "@/lib/shop/format";
+import { pieceCarry } from "@/lib/shop/productHref";
 import type { ShopProductFull } from "@/lib/shop/types";
 
 /**
@@ -67,13 +68,12 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
         aria-label={product.title}
         className="relative flex min-h-[58svh] flex-col items-center justify-center px-6 pb-12 pt-10 text-center md:min-h-[92svh] md:py-16"
       >
-        <div
-          aria-hidden
-          className="absolute inset-0"
-          style={{ background: "radial-gradient(50% 45% at 50% 42%, rgba(255,255,255,0.08), transparent 72%)" }}
-        />
-        <div className="eikon-hero relative aspect-[4/5] w-[min(52vw,380px)]">
-          <Image src={hero.media_url} alt={hero.alt_text} fill priority sizes="380px" className="object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.6)]" />
+        {/* The picture that travels in from the piece's card, and back into it: the gallery's stands far below the story,
+            out of sight. The name is outside what moves with the scroll, which the travel would take to its end. */}
+        <div data-carry-into={pieceCarry(product.slug)} className="relative aspect-[4/5] w-[min(52vw,380px)]">
+          <div className="eikon-hero absolute inset-0">
+            <Image src={hero.media_url} alt={hero.alt_text} fill priority sizes="380px" className="object-contain" />
+          </div>
         </div>
         <h1 className="relative mt-7 max-w-[22ch] text-balance font-serif text-title leading-tight text-paper md:mt-10 md:text-display-sm">
           {product.title}

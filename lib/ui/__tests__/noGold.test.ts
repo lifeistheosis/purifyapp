@@ -54,6 +54,7 @@ const ALLOWED: Record<string, string> = {
     "Plus profile cosmetics: the gold banner colour (a Plus colour, bannerNeedsPlus) and the gilded theme",
   "components/community/profile/AvatarFrame.tsx":
     "Plus profile cosmetics: the frames (the laurel, the halo, the candle and its flame)",
+  "components/community/profile/art/frames.ts": "Plus profile cosmetics: the Nativity star and the Dormition lilies, drawn (note 54)",
   // The quote share pictures take colour (his word of 2026-10-30), a flame's
   // among them. Their looks are listed in lib/share/verseCard.ts, whose warm
   // ones are orange and olive and so need no place here; the drawing has gold.

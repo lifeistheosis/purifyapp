@@ -68,7 +68,8 @@ export function CommunityAvatar({
         style={{
           fontSize: size * 0.4,
           boxShadow: ring
-            ? `0 0 0 ${ring}px var(--profile-surface, var(--color-night-soft))`
+            ? // The letter's disc wears its hairline here too: on its own surface's colour the disc had no edge and read as half a circle.
+              `inset 0 0 0 1px color-mix(in oklab, var(--color-paper) 15%, transparent), 0 0 0 ${ring}px var(--profile-surface, var(--color-night-soft))`
             : "inset 0 0 0 1px color-mix(in oklab, var(--color-paper) 15%, transparent)",
         }}
       >

@@ -9,8 +9,8 @@ import { ToolbarButton } from "../primitives";
 /**
  * The import card's photos and video, in one place (his yes, 2026-12-12, docs/plans/v2.1/import-next.md).
  *
- * The large square shows what is picked as the shop will show it: the shop's own vitrine, the photo held
- * inside it with the shadow the shop puts under it (components/shop/ProductGallery.tsx), and the video in the
+ * The large square shows what is picked as the shop will show it: the photo held inside the shop's own flat
+ * plate, with nothing behind it (components/shop/ProductGallery.tsx), and the video in the
  * shop's own player at the size it plays at there, so its bar has room. Under it, every photo and the video
  * as small squares in the shop's order, and the actions for the one picked: Make cover, Remove background (or
  * Undo cut-out), Leave out (or Bring back).
@@ -101,7 +101,7 @@ export function ImportMedia({
             src={shown.url}
             alt=""
             referrerPolicy="no-referrer"
-            className={`absolute inset-0 h-full w-full object-contain p-5 drop-shadow-[0_26px_30px_rgba(0,0,0,0.5)] md:p-8 ${
+            className={`absolute inset-0 h-full w-full object-contain p-5 md:p-8 ${
               shown.out ? "opacity-35" : ""
             }`}
           />

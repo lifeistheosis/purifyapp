@@ -2,10 +2,10 @@
 
 // Try profile extras (r3-07 A): the Community profile card as the profile
 // editor's live card draws it (components/community/profile/ProfileEditor.tsx,
-// from ProfileCard.tsx's own pieces, r3-28 A since 1.8): the effect over the
-// card, the light or the banner at the top, the picture in its frame, the
-// name, and the card in a two-colour theme. Under it, the frames, the
-// effects and the themes, to try each on.
+// from ProfileCard.tsx's own pieces, r3-28 A since 1.8): the banner at the
+// top, the effect behind the words, the picture in its frame, the name, and
+// the card in a two-colour theme. Under it, the frames, the effects and the
+// themes, to try each on, in the editor's own tile (PieceTile.tsx).
 //
 // It is the reader's own card where there is one: a signed-in reader's
 // profile is read (lib/profile/client.ts, fetchMyProfile, a read and nothing
@@ -19,6 +19,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { TryProps } from "@/components/billing/PlusTry";
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
 import { ProfileAboutDoor, ProfileFace, ProfileTop, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
+import { FACE, PieceTile, type Plate } from "@/components/community/profile/PieceTile";
 import { ProfileEffect } from "@/components/community/profile/ProfileEffect";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
@@ -27,14 +28,24 @@ import { DECORATIONS, EFFECTS, SEASONAL_DECORATIONS, SEASONAL_EFFECTS, THEMES, i
 import { useMyPicture } from "@/lib/profile/myPicture";
 import type { MyProfile } from "@/lib/profile/publicProfile";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
+import { holdStillAway } from "@/lib/ui/stillWhileAway";
 
-import { TryStrip, TrySwitch, TryTile, TryWindow } from "./TryKit";
+import { TryStrip, TrySwitch, TryWindow } from "./TryKit";
 
 type Kind = "frame" | "effect" | "theme";
 
 const NONE: Cosmetics = { bannerColor: null, bannerUrl: null, themePrimary: null, themeAccent: null, decoration: null, effect: null };
 
-/** The look a preview opens in: a frame, a light over the card, and a quiet theme. */
+/** The strip's tile is as wide as the editor's on a phone. */
+const TILE = "w-[92px] shrink-0";
+
+/** A plate in a theme's two colours. */
+function dressed(primary: string, accent: string): Plate {
+  const surface = profileSurface({ ...NONE, themePrimary: primary, themeAccent: accent });
+  return { className: surfaceClass(surface), style: surface.style };
+}
+
+/** The look a preview opens in: a frame, the lamp beside the picture, and a quiet theme. */
 const FIRST = { decoration: "halo", effect: "candlelight", theme: "theophany" } as const;
 
 export default function TryProfile({ row }: TryProps) {
@@ -89,9 +100,12 @@ export default function TryProfile({ row }: TryProps) {
     private: false,
   };
   const surface = profileSurface(cosmetics);
+  // What a tile stands on: the card as it is dressed now, small.
+  const plate: Plate = { className: surfaceClass({ ...surface, island: true }), style: surface.style };
 
   return (
-    <>
+    // Everything here holds still while it is off screen (lib/ui/stillWhileAway.ts).
+    <div ref={holdStillAway}>
       <TryWindow label={t(row.name)}>
         <div className="px-4 pb-16 pt-5">
           <div
@@ -127,38 +141,50 @@ export default function TryProfile({ row }: TryProps) {
       {kind === "frame" ? (
         <TryStrip label={t("profile.frame")}>
           {frames.map((d) => (
-            <TryTile key={d} on={decoration === d} onClick={() => setDecoration(decoration === d ? null : d)}>
-              {/* Its own solid ground, as over a banner: on the chosen tile's paper its faint tint and its initial vanished. */}
-              <CommunityAvatar name={name} url={avatar} size={34} decoration={d} ring={1} />
-              <span className="block font-sans text-[13px] font-semibold leading-[1.15]">{t(`profile.frameName.${d}`)}</span>
-            </TryTile>
+            <PieceTile
+              key={d}
+              as="toggle"
+              on={decoration === d}
+              label={t(`profile.frameName.${d}`)}
+              plate={plate}
+              onClick={() => setDecoration(decoration === d ? null : d)}
+              className={TILE}
+            >
+              <CommunityAvatar name={name} url={avatar} size={FACE} decoration={d} />
+            </PieceTile>
           ))}
         </TryStrip>
       ) : kind === "effect" ? (
         <TryStrip label={t("profile.effect")}>
           {effects.map((fx) => (
-            <TryTile key={fx} on={effect === fx} onClick={() => setEffect(effect === fx ? null : fx)}>
-              <span aria-hidden className="relative block h-[34px] w-full overflow-hidden rounded-md bg-night">
-                <ProfileEffect effect={fx} />
-              </span>
-              <span className="block font-sans text-[13px] font-semibold leading-[1.15]">{t(`profile.effectName.${fx}`)}</span>
-            </TryTile>
+            <PieceTile
+              key={fx}
+              as="toggle"
+              on={effect === fx}
+              label={t(`profile.effectName.${fx}`)}
+              plate={plate}
+              onClick={() => setEffect(effect === fx ? null : fx)}
+              className={TILE}
+            >
+              <ProfileEffect effect={fx} />
+            </PieceTile>
           ))}
         </TryStrip>
       ) : (
         <TryStrip label={t("profile.theme")}>
           {THEMES.map((th) => (
-            <TryTile key={th.id} on={theme === th.id} onClick={() => setTheme(theme === th.id ? null : th.id)}>
-              <span
-                aria-hidden
-                className="block h-7 w-7 rounded-full ring-1 ring-inset ring-white/20"
-                style={{ background: `linear-gradient(180deg, ${th.primary} 0%, ${th.primary} 50%, ${th.accent} 50%, ${th.accent} 100%)` }}
-              />
-              <span className="block font-sans text-[13px] font-semibold leading-[1.15]">{t(`profile.theme.${th.id}`)}</span>
-            </TryTile>
+            <PieceTile
+              key={th.id}
+              as="toggle"
+              on={theme === th.id}
+              label={t(`profile.theme.${th.id}`)}
+              plate={dressed(th.primary, th.accent)}
+              onClick={() => setTheme(theme === th.id ? null : th.id)}
+              className={TILE}
+            />
           ))}
         </TryStrip>
       )}
-    </>
+    </div>
   );
 }

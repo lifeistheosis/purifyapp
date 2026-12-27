@@ -10,7 +10,7 @@ import type { Knot } from "@/lib/streak/rope";
  * knot a day" (Homebase/boards/purify-master/r18/choose/5b-streak-new.png).
  * Seven knots on one line for this week, Monday first, each day's letter
  * under its knot in the reader's language. A day kept is a knot tied, filled
- * white; today, once kept, is lit with a soft white glow; a day a hidden save
+ * white; today, once kept, is the larger one, with no glow; a day a hidden save
  * held is a softer fill; the rest are open. `pulse` sets today's open knot
  * breathing, for the evening card (StreakAtRisk). No flame and no red.
  *
@@ -58,8 +58,8 @@ export function PrayerRope({
 }
 
 function knotLook(knot: Knot, pulse: boolean): string {
-  // Today kept: larger, filled, lit (.rope-knot-lit in globals.css).
-  if (knot.today && knot.state === "kept") return "size-[17px] rounded-full bg-paper rope-knot-lit";
+  // Today kept: filled and larger. Its size tells it, never a glow (his rule "No spotlight, no glow").
+  if (knot.today && knot.state === "kept") return "size-[17px] rounded-full bg-paper";
   const knotted = "mt-0.5 size-[13px] rounded-full";
   if (knot.state === "kept") return cn(knotted, "bg-paper");
   if (knot.state === "saved") return cn(knotted, "border-[1.5px] border-paper/45 bg-paper/30");

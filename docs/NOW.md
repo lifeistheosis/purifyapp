@@ -14,7 +14,7 @@ One screen, rewritten when the state changes. The page before it: `docs/history/
 | Dec 27 | His priest's answers: fasts, papacy study, front page | His |
 | Dec 28 | Chant letters, sent | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
-| Dec 27 to 29 | The final build, begun: `docs/plans/v2.1/december-29.md`. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
+| Dec 27 to 29 | The final build. Its commit is named, `8c84d4a1c`; its gate is next: `docs/plans/v2.1/december-29.md`. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes); the website it needs is live | Overseer |
 | Jan 1 | It opens by itself. The free week of Plus ends that night | |
 
@@ -26,7 +26,7 @@ What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit: 70% on December 27, 07:29 UTC, his own reading. "Let them all go on": every section with a job runs, until the last fifth, kept for the final build. **App code is held** since December 27, 08:22 UTC: until 2.1's commit is named, only the Overseer lays any on the branch. The others save theirs as a patch beside its plan, and it lands after.
+Cards: `docs/roles/`. The week's limit: 70% on December 27, 07:29 UTC, his own reading. "Let them all go on": every section with a job runs, until the last fifth, kept for the final build. **2.1 is cut from its named commit, never from the branch's head**, which now holds the live website's code. App code may land on the branch again, at its checker's yes.
 
 What waits on him stands on his page; the last column is the rest.
 

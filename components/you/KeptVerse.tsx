@@ -6,10 +6,9 @@
 // "it just doesn't feel that useful ... the retention is low". A kept verse
 // was a number on a tile; now it comes back.
 //
-// Drawn in the Light (note 71, the owner's pick A of r3-25): the look of the
-// Verse of the Day (his pick B of round 10, components/today/
-// VerseOfDayView.tsx), the icon's light behind the words, the three-bar
-// cross lit over them, "A verse you kept", the verse in the reading serif and
+// On one flat ground (his rule "No spotlight, no glow"; until then it wore
+// the light of the Verse of the Day, note 71): the three-bar cross over the
+// words, "A verse you kept", the verse in the reading serif and
 // its reference; and Learn by heart and Share as one bar at its foot, where
 // they were two loose pills (his photo of build 86). Learn by heart wears the
 // first letters of the verse's first words on tiles, as the exercise sets
@@ -65,9 +64,12 @@ export type KeptVerseRef = { book: string; chapter: number; verse: number; refer
 export function KeptVerse({
   verse,
   className,
+  wide = false,
 }: {
   verse: KeptVerseRef | null;
   className?: string;
+  /** A computer: the page's own heading names it and holds Change, and the card is as tall as what stands beside it. */
+  wide?: boolean;
 }) {
   const { t } = useTranslate();
   const locked = usePlusFeatures() === false;
@@ -129,16 +131,23 @@ export function KeptVerse({
   const name = words?.name ?? (item.kind === "verse" ? item.label : "");
   // A quote's words and its author are English, as the edition prints them; a verse and the reader's own run as they are written.
   const english = item.kind === "quote" ? ({ lang: "en", dir: "ltr" } as const) : null;
+  // On a computer the card has its room from the start, and its words, cross and name come into it together.
+  const coming = wide && !words && status !== "missing";
   const inside: ReactNode = (
     <>
-      <span aria-hidden className="verse-cross-lit inline-flex text-paper">
+      <span aria-hidden className="inline-flex text-paper">
         <Cross size={24} />
       </span>
-      <span id="you-verse-title" className="mt-2 block font-sans text-[13px] font-semibold leading-snug text-paper/60">
-        {t(chosen ? "learn.learning" : "you.verse.title")}
-      </span>
+      {wide ? null : (
+        <span id="you-verse-title" className="mt-2 block font-sans text-[13px] font-semibold leading-snug text-paper/60">
+          {t(chosen ? "learn.learning" : "you.verse.title")}
+        </span>
+      )}
       {words ? (
-        <span className="mt-[11px] line-clamp-6 font-serif text-[18px] leading-[1.47] text-paper" {...(english ?? { dir: "auto" })}>
+        <span
+          className={cn("line-clamp-6 font-serif text-paper", wide ? "mt-5 text-[21px] leading-[1.5]" : "mt-[11px] text-[18px] leading-[1.47]")}
+          {...(english ?? { dir: "auto" })}
+        >
           {words.text}
         </span>
       ) : (
@@ -157,30 +166,30 @@ export function KeptVerse({
   );
 
   return (
-    <section data-you-verse={item.kind} aria-labelledby="you-verse-title" className={className}>
-      <div className="lm-card relative overflow-hidden rounded-[24px] border border-paper/10 bg-night-deep text-center">
-        {/* The icon's light, behind the words. */}
-        <span aria-hidden className="verse-light pointer-events-none absolute left-1/2 top-[-120px] h-[300px] w-[min(380px,100vw)] -translate-x-1/2" />
-        <div className="relative">
+    <section data-you-verse={item.kind} aria-labelledby={wide ? "life-verse" : "you-verse-title"} className={className}>
+      <div className={cn("you-flat lm-card relative overflow-hidden border border-paper/10 bg-night-deep text-center", wide ? "h-full min-h-[300px] rounded-[20px]" : "rounded-[24px]")}>
+        <div className={cn("relative", wide && "flex h-full min-h-[inherit] flex-col")}>
           {href ? (
-            <Link href={href} className="tap-press block px-[22px] pb-1 pt-5">
+            <Link href={href} className={cn("tap-press px-[22px] pb-1 pt-5", wide ? "flex flex-1 flex-col items-center justify-center px-8" : "block", coming && "[&>*]:invisible")}>
               {inside}
             </Link>
           ) : (
-            <div className="px-[22px] pb-1 pt-5">{inside}</div>
+            <div className={cn("px-[22px] pb-1 pt-5", wide && "flex flex-1 flex-col items-center justify-center px-8")}>{inside}</div>
           )}
           {/* What is learned can be changed at any time. */}
-          <p className="mt-1.5">
-            <button type="button" data-learn-change="" onClick={learn.change} className={CHANGE}>
-              {t("learn.change")}
-            </button>
-          </p>
+          {wide ? null : (
+            <p className="mt-1.5">
+              <button type="button" data-learn-change="" onClick={learn.change} className={CHANGE}>
+                {t("learn.change")}
+              </button>
+            </p>
+          )}
           {/* Learn by heart and Share, one bar at the foot. */}
           <div className="you-verse-foot mt-2.5 flex border-t border-paper/[0.08]">
             <button type="button" data-you-learn="" disabled={!words} onClick={() => learn.practise(item)} className={HALF}>
-              {tiles.length ? (
-                <span aria-hidden className="inline-flex gap-0.5" dir="auto">
-                  {tiles.map((letter, i) => (
+              {tiles.length || coming ? (
+                <span aria-hidden className={cn("inline-flex gap-0.5", coming && "invisible")} dir="auto">
+                  {(coming ? ["A", "t"] : tiles).map((letter, i) => (
                     <span key={i} className={TILE}>
                       {letter}
                     </span>

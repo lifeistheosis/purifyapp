@@ -16,13 +16,13 @@ export function useArrival(dispatchMinDays: number, dispatchMaxDays: number) {
   const [now] = useState(() => new Date());
   const arrival = arrivalWindow(now, dispatchMinDays, dispatchMaxDays);
   const day = new Intl.DateTimeFormat(dateLocale(locale), { month: "short", day: "numeric", timeZone: "UTC" });
-  const words = { from: day.format(arrival.from), to: day.format(arrival.to) };
-  // On its card the line may take two, and a day is never parted from its month.
-  const whole = (date: string) => date.replace(/ /g, "\u00a0");
+  // A date never breaks in the middle: its own spaces hold, and the line breaks between the two.
+  const whole = (date: Date) => day.format(date).replace(/ /g, "\u00a0");
+  const words = { from: whole(arrival.from), to: whole(arrival.to) };
   const note = christmasNote(now, arrival);
   return {
     about: t("shop.arrivesAbout", words),
-    short: t("shop.arrivesShort", { from: whole(words.from), to: whole(words.to) }),
+    short: t("shop.arrivesShort", words),
     christmas: note ? t(christmasNoteKey(note)) : null,
   };
 }

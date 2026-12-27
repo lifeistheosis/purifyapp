@@ -54,8 +54,10 @@ describe("the shop's bones wait a beat", () => {
   });
 
   it("is worn by New in's bones and by Shop by saint's held row", () => {
-    const newIn = /function NewInBones\(\) \{[\s\S]*?<div aria-hidden className="([^"]+)"/.exec(home)?.[1] ?? "";
-    expect(newIn.split(/\s+/), "NewInBones' wrapper").toContain("bones-beat");
+    // Since the front page was drawn again New in's bones are its own block, its heading with them (FrontBlock).
+    const newIn = /\{waiting \? \(\s*<FrontBlock id="shop-new-in"[^>]*className="([^"]+)">\s*\{Array/.exec(home)?.[1] ?? "";
+    expect(newIn.split(/\s+/), "New in's bones' block").toContain("bones-beat");
+    expect(home, "the block wears it").toMatch(/<section aria-labelledby=\{id\} className=\{cn\([^)]*\bclassName\)\}>/);
     const held = /if \(!waiting\) return null;[\s\S]*?<div aria-hidden className=\{cn\("([^"]+)"/.exec(saints)?.[1] ?? "";
     expect(held.split(/\s+/), "Shop by saint's held row").toContain("bones-beat");
     // The pulse of the bars inside may stop under reduced motion; the wrapper's beat may not.

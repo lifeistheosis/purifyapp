@@ -1,7 +1,7 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { chargedTwice, paysForProAhead } from "@/lib/premium/lifetimeBilling";
-import { refundDoubleCharge, settleOnPro } from "@/lib/premium/lifetimeBilling.server";
+import { chargesForPlus, proAhead, storeOfSource } from "@/lib/premium/lifetimeBilling";
+import { plusBesidePro, refundDoubleCharge, settleOnPro } from "@/lib/premium/lifetimeBilling.server";
 import { ownLifetime } from "@/lib/premium/lifetimeServer";
 import { resolveWebhookGrant } from "@/lib/billing/webhookGrant";
 import { effectsFor } from "@/lib/billing/lifecycleEvents";
@@ -151,11 +151,17 @@ export async function POST(req: NextRequest) {
   //     comped Pro member lost the tier the moment an ordinary Plus renewal
   //     arrived. Pro now ends only on Pro's own expiry, which reaches this
   //     same path carrying `pro`.
-  const { data: existing } = await admin
+  // A row that could not be read is not an empty one: writing over it would take
+  // both away, so RevenueCat is asked to send the event again, as below.
+  const { data: existing, error: unread } = await admin
     .from("entitlements")
-    .select("is_supporter, pro_until, plus_source")
+    .select("is_supporter, pro_until")
     .eq("user_id", appUserId)
     .maybeSingle();
+  if (unread) {
+    console.error("[revenuecat] entitlements could not be read", unread.message);
+    return NextResponse.json({ error: "Read failed" }, { status: 500 });
+  }
   const isSupporter = existing?.is_supporter === true;
 
   const grant = resolveWebhookGrant({ isPro, plusUntil, existing });
@@ -179,13 +185,18 @@ export async function POST(req: NextRequest) {
   const effects = effectsFor(event);
   await writeLifecycleState(admin, appUserId, effects);
 
-  // Nobody pays twice (2.0, his words of 2026-11-30; lib/premium/lifetimeBilling.ts).
-  // A member who already has Plus through a higher plan (Plus for life, or Pro
-  // they pay for, a day ahead or more): a Plus charge is refunded and that
-  // subscription ended, and a store's email about their Plus subscription
-  // ("payment failed", "membership active"), which would read as a reason to
-  // pay again, does not go. Pro, paid (not a trial), turns off the Plus it
-  // replaces. Each is after the answer: RevenueCat is never kept waiting.
+  // Nobody pays twice (2.0, his words of 2026-11-30; lib/premium/lifetimeBilling.ts),
+  // and nobody's own payment is taken for a second one (audit F-58).
+  //   A member who holds Plus for life: a Plus charge is refunded and that
+  //     subscription ended, and a store's email about their Plus subscription
+  //     ("payment failed", "membership active"), which would read as a reason to
+  //     pay again, does not go.
+  //   A member with Pro, a day ahead or more: the same, but only when RevenueCat
+  //     says that they pay for that Pro. The row cannot: it may have been given to
+  //     them, and then Plus is their own, and its emails are theirs to read.
+  //   Pro, paid for by them (not a trial, not given by us or shared by their
+  //     family, not test money), turns off the Plus it replaces.
+  // Each is after the answer: RevenueCat is never kept waiting.
   const later = (job: () => Promise<unknown>) => {
     const run = () => job().then(
       () => undefined,
@@ -197,14 +208,16 @@ export async function POST(req: NextRequest) {
       void run();
     }
   };
-  const extra = event as { product_id?: string | null; period_type?: string | null };
-  const higher = Boolean(await ownLifetime(admin, appUserId)) || paysForProAhead(existing, new Date());
-  if (higher && chargedTwice(type, isPro)) {
-    later(() => refundDoubleCharge(admin, appUserId, event.store ?? "", extra.product_id ?? "", String(event.expiration_at_ms)));
+  const extra = event as { product_id?: string | null; period_type?: string | null; is_family_share?: boolean | null };
+  const forLife = Boolean(await ownLifetime(admin, appUserId));
+  const charge = chargesForPlus(type, isPro) ? { store: event.store ?? "", productId: extra.product_id ?? "", key: String(event.expiration_at_ms) } : null;
+  if (forLife && charge) {
+    later(() => refundDoubleCharge(admin, appUserId, charge.store, charge.productId, charge.key));
     return NextResponse.json({ ok: true, user: appUserId, plus_until: plusUntil, doubleCharge: true });
   }
-  if (isPro && (type === "INITIAL_PURCHASE" || type === "RENEWAL") && (extra.period_type ?? "").toUpperCase() !== "TRIAL") {
-    later(() => settleOnPro(admin, appUserId, String(event.purchased_at_ms ?? event.event_timestamp_ms ?? event.expiration_at_ms)));
+  const paidIn = storeOfSource(source);
+  if (isPro && paidIn && !extra.is_family_share && (type === "INITIAL_PURCHASE" || type === "RENEWAL") && (extra.period_type ?? "").toUpperCase() !== "TRIAL") {
+    later(() => settleOnPro(admin, appUserId, paidIn, String(event.purchased_at_ms ?? event.event_timestamp_ms ?? event.expiration_at_ms)));
   }
   // The Pro plan's length, from the purchase's own start and end (the EIKON Box's twelve a year:
   // docs/plans/shop/eikon-box-packing.md, part 3). Its own write, after the entitlement's: a database without the
@@ -222,14 +235,20 @@ export async function POST(req: NextRequest) {
       });
     }
   }
-  if (higher && !isPro) {
+  if (forLife && !isPro) {
     return NextResponse.json({ ok: true, user: appUserId, plus_until: plusUntil, higherPlan: true });
   }
+  const sendIt = () =>
+    sendLifecycleEmail(admin, appUserId, effects, source).catch((e) =>
+      console.warn(`[revenuecat] lifecycle email threw: ${(e as Error).message}`),
+    );
+  if (!isPro && paidIn && (charge || effects.email) && proAhead(existing, new Date())) {
+    later(async () => {
+      if ((await plusBesidePro(admin, appUserId, charge)) !== "yes") await sendIt();
+    });
+    return NextResponse.json({ ok: true, user: appUserId, plus_until: plusUntil, besidePro: true });
+  }
   if (effects.email) {
-    const sendIt = () =>
-      sendLifecycleEmail(admin, appUserId, effects, source).catch((e) =>
-        console.warn(`[revenuecat] lifecycle email threw: ${(e as Error).message}`),
-      );
     try {
       after(sendIt);
     } catch {

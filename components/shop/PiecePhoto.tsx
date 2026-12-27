@@ -11,7 +11,7 @@ import { useArrivingImage } from "@/lib/ui/useArrivingImage";
 import { streamedUrl } from "@/lib/media/streamed";
 
 /**
- * A piece's photograph in the shop's own lit vitrine, small, for an order's
+ * A piece's photograph on the shop's own flat plate, small, for an order's
  * line, the list of orders and the thread about it (r3-19: build 85 showed
  * no piece anywhere on these pages). Contained, never covered: icons are
  * sacred images and a face is never cut (components/shop/ProductCard.tsx).
@@ -57,7 +57,7 @@ function PiecePicture({ src, sizes }: { src: string; sizes: string }) {
       fill
       sizes={sizes}
       onLoad={onArrive}
-      className="img-arrive object-contain p-[9%] drop-shadow-[0_6px_8px_rgba(0,0,0,0.45)]"
+      className="img-arrive object-contain p-[9%]"
     />
   );
 }

@@ -24,6 +24,9 @@ const code = (file: string) =>
 const PIECE = "components/profile/ReaderIdentity.tsx";
 const HERO = "components/profile/ProfileHero.tsx";
 const PAGE = "components/profile/ProfileTabClient.tsx";
+const CARD = "components/profile/ReaderCard.tsx";
+const FRAME = "components/account/AccountFrame.tsx";
+const EDITOR = "components/community/profile/ProfileEditor.tsx";
 const YOU = "components/you/YouIdentity.tsx";
 
 describe("who the reader is: one piece, on You and on Profile", () => {
@@ -46,10 +49,13 @@ describe("who the reader is: one piece, on You and on Profile", () => {
 
   it("carries the picture from You into Profile, and the name with it", () => {
     expect(code(YOU)).toContain('carry="from"');
+    // It lands on the card's own picture, and on Profile's plain top where the card is not known.
+    expect(code(CARD)).toContain("carryInto={READER_PICTURE}");
+    expect(code("components/community/profile/ProfileCard.tsx")).toContain("<span data-carry-into={carryInto}");
     expect(code(HERO)).toContain('carry="into"');
     const piece = code(PIECE);
-    expect(piece).toContain('data-carry={carry === "from" ? CARRY : undefined}');
-    expect(piece).toContain('data-carry-into={carry === "into" ? CARRY : undefined}');
+    expect(piece).toContain('data-carry={carry === "from" ? READER_PICTURE : undefined}');
+    expect(piece).toContain('data-carry-into={carry === "into" ? READER_PICTURE : undefined}');
     const css = read("app/globals.css");
     expect(css).toMatch(/\.reader-who:has\(\[data-reader-picture\]\[style\*="view-transition-name"\]\) \.reader-name \{\s*view-transition-name: reader-name;/);
   });
@@ -67,24 +73,25 @@ describe("who the reader is: one piece, on You and on Profile", () => {
 
 describe("Profile: who the reader is, and nothing of the account on its face", () => {
   it("draws no sign-in address, no dates of the account and no plan in words", () => {
-    for (const file of [HERO, PIECE, "components/profile/CommunityCardPreview.tsx"]) {
+    for (const file of [HERO, PIECE, CARD, PAGE]) {
       const src = code(file);
       expect(src, file).not.toMatch(/\bemail\b/i);
       for (const gone of ['t("profile.memberSince")', 't("ui.lastSignedIn")', 't("ui.plan")']) expect(src, `${file}: ${gone}`).not.toContain(gone);
     }
-    // The page hands the hero a name and whose badges to read, never the address.
-    expect(code(PAGE)).toContain("<ProfileHero uid={data.uid} initialDisplayName={data.displayName} />");
+    // Profile's plain top is handed a name and whose badges to read, never the address.
+    expect(code(CARD)).toContain("<ProfileHero uid={me.id} initialDisplayName={readerName(me)} />");
     // The plan is the supporter's mark by the name.
     expect(code(HERO)).toContain('tier={tier === "plus" || tier === "pro" ? tier : null}');
     expect(code(PIECE)).toContain("<SupporterMark tier={tier} size={17} />");
   });
 
-  it("runs: the piece with Edit, the patron's card, the life kept, the Community card, the account's row", () => {
+  it("runs, on a phone: the card, the saint and Church they keep, the life kept, the account's row", () => {
     const page = code(PAGE);
-    const order = ["<ProfileHero ", "<PatronSaintPicker />", "<LifeKeptHere ", "<CommunityCardPreview ", 'href="/account/security"', "<ProfileStats />"].map((p) => page.indexOf(p));
+    const order = ["<ReaderCard />", "<KeepTray />", "<LifeKeptHere ", 'href="/account/security"', "<YourLife />", "<AccountSettingsLinks />"].map((p) => page.indexOf(p));
     expect(order.every((at) => at > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(code(HERO)).toContain('{t("common.edit")}');
+    // The old red flame and the four counts are drawn on neither screen.
+    expect(page).not.toContain("ProfileStats");
     // An existing word for the row, and the screen it opens lists the facts.
     expect(page).toContain('t("settings.accountSecurity")');
     expect(code("components/account/security/SecurityTabClient.tsx")).toContain("<AccountFacts />");
@@ -92,20 +99,64 @@ describe("Profile: who the reader is, and nothing of the account on its face", (
     for (const key of ['t("common.email")', 't("profile.memberSince")', 't("ui.lastSignedIn")', 't("ui.plan")']) expect(facts, key).toContain(key);
   });
 
-  it("draws the patron saint as a picture card with the way to change him", () => {
-    const picker = code("components/profile/PatronSaintPicker.tsx");
-    expect(picker).toContain("<PatronSelect choice={shown} card waiting={!ready} />");
+  it("says who the reader is once: on a computer the card and the tray are the column's, beside every section", () => {
+    const frame = code(FRAME);
+    const order = ["<ReaderCard />", "<KeepTray />", 't("nav.yourAccount")', "<AccountTabs />"].map((p) => frame.indexOf(p));
+    expect(order.every((at) => at > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    // Never both at once: one id for the saint's picker, one ask of the website, one picture for You's to land on.
+    expect(code(PAGE)).toMatch(/\{wide \? null : \(\s*<div [^>]*>\s*<ReaderCard \/>/);
+    expect(frame).toContain("{wide ? (");
+    // The editor draws the card itself.
+    expect(frame).toContain("if (pathname.startsWith(EDITOR)) return <div className={SANS}>{children}</div>;");
+  });
+
+  it("holds the card's outline on a first visit, so nothing under it moves when it comes", () => {
+    for (const file of [FRAME, PAGE]) {
+      expect(code(file), file).toContain("const awaited = useMyCardAwaited();");
+      expect(code(file), file).toContain("<CardOutline />");
+      expect(code(file), file).toContain("<TrayOutline />");
+    }
+    // Asked and not answered is an answer: the name the device knows stands then.
+    expect(code("lib/profile/myCard.ts")).toContain("return card === null && !gone;");
+    // A save in the editor is on the card before the page behind it is drawn.
+    expect(code(EDITOR).match(/rememberMyCard\(/g)?.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("draws the patron saint with his icon, his feast and the way to change him", () => {
+    expect(code("components/profile/PatronSaintPicker.tsx")).toContain("<PatronSelect choice={shown} tray waiting={!ready} />");
     const chooser = code("components/profile/PatronChooser.tsx");
-    expect(chooser).toContain('size={card ? "sm" : "xs"}');
-    expect(chooser).toContain('{t("learn.change")}');
+    expect(chooser).toContain('size={tray ? "sm" : "xs"}');
+    // The row is one height, a saint chosen or not, so the outline's height is the tray's.
+    expect(chooser).toContain("<NonePlate tray={tray} />");
     expect(chooser).toContain('{t("saints.feastLabel")} <FeastDays days={[chosen.feast]} />');
   });
 
-  it("draws the Community card from Community's own pieces, the whole of it the way into its editor", () => {
-    const card = code("components/profile/CommunityCardPreview.tsx");
+  it("draws the card from Community's own pieces, the whole of it the way into its editor", () => {
+    const card = code(CARD);
     expect(card).toContain('import { ProfileFace, ProfileTop, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";');
-    expect(card).toContain('<ProfileFace profile={card} nameAs="p" compact />');
+    expect(card).toContain('<ProfileFace profile={card} nameAs="p" picture={88} ');
     expect(card).toContain('const EDIT = "/account/profile/edit";');
-    expect(card.match(/href=\{EDIT\}/g)).toHaveLength(2);
+    expect(card.match(/href=\{EDIT\}/g)).toHaveLength(1);
+  });
+
+  it("leaves one Edit, so the editor begins with the name and saves it where it always was", () => {
+    const editor = code(EDITOR);
+    expect(editor.indexOf('id="pe-name"')).toBeGreaterThan(0);
+    expect(editor.indexOf('id="pe-name"')).toBeLessThan(editor.indexOf('id="pe-handle"'));
+    expect(editor).toContain("await saveDisplayName(name);");
+    // Both places a name is read from, and an error from either is thrown, never swallowed.
+    const writer = code("lib/profile/displayName.ts");
+    expect(writer).toContain("supabase.auth.updateUser({ data: { display_name: name } })");
+    expect(writer).toMatch(/\.from\("profiles"\)\s*\.update\(\{ display_name: name,/);
+    expect(writer.match(/throw new Error\(/g)).toHaveLength(3);
+  });
+
+  it("sets the card's name and status in the app's own sans, wherever the card stands", () => {
+    const card = code("components/community/profile/ProfileCard.tsx");
+    const face = card.slice(card.indexOf("export function ProfileFace"), card.indexOf("function ArrivingRow"));
+    expect(face).not.toMatch(/font-serif|\bitalic\b/);
+    // On an open profile it is a heading, and the site's own rule for those is the serif, over any class.
+    expect(face).toContain('<div data-sans-headings="" ');
   });
 });

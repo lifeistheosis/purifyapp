@@ -30,20 +30,31 @@ describe("a season's day, in the reader's language", () => {
   });
 });
 
+// Since note 54's drawing one tile serves every set, in a grid of one width (PieceTile.tsx): the grid gives the width,
+// so the name takes the lines it needs, and a long word is parted at its own soft hyphen (the messages, hu ru uk bg el sr).
 describe("a tile's name", () => {
-  const editor = fs.readFileSync(path.join(process.cwd(), "components/community/profile/ProfileEditor.tsx"), "utf8");
-  const tile = editor.slice(editor.indexOf("function OptionTile("), editor.indexOf("/** An on/off switch"));
-  it("is whole: the tile grows to its longest word, and no line of it is clipped", () => {
-    expect(tile).toMatch(/"flex w-min /);
-    expect(tile).toMatch(/note \? "min-w-\[96px\]" : wide \? "min-w-\[84px\]" : "min-w-\[76px\]"/);
-    expect(tile).not.toMatch(/line-clamp|truncate|overflow-hidden|[" ]w-\[\d+px\]/);
+  const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), "utf8");
+  const editor = read("components/community/profile/ProfileEditor.tsx");
+  const tile = read("components/community/profile/PieceTile.tsx");
+  const name = /data-piece-name="" className=\{cn\("([^"]+)"/.exec(tile)?.[1] ?? "";
+  it("is whole: no line of it is clipped, and a long word is parted at its hyphen", () => {
+    expect(name).toMatch(/\bhyphens-auto\b/);
+    expect(name).toMatch(/\bbreak-words\b/);
+    expect(name).not.toMatch(/line-clamp|truncate|overflow-hidden|whitespace-nowrap/);
+  });
+  it("stands under one tile, whichever set it is in and wherever the pieces are chosen", () => {
+    for (const code of [editor, read("components/billing/plusTry/TryProfile.tsx")]) {
+      expect(code).toContain('from "@/components/community/profile/PieceTile"');
+      expect(code).not.toContain("function OptionTile(");
+    }
+    expect(editor.match(/className=\{PIECES\}/g)).toHaveLength(5);
   });
   it("is dark enough on the light looks, and so is the letter in its picture", () => {
-    // At 70 percent of the ink a picked tile's "None" read 4.44:1 on 2026 Christmas, and the letter of a reader with no
-    // picture 4.20 to 4.42 on the light looks (checkMock on the app's build of 2026-12-26).
-    const lifted = "text-paper/70 [html[data-reading-mode=parchment]_&]:text-paper/80";
-    expect(tile).toContain(`${lifted}">{label}</span>`);
-    expect(fs.readFileSync(path.join(process.cwd(), "components/community/CommunityAvatar.tsx"), "utf8")).toContain(lifted);
+    // At 70 percent of the ink a tile's name read 4.44:1 on 2026 Christmas, and the letter of a reader with no picture
+    // 4.20 to 4.42 on the light looks (checkMock on the app's build of 2026-12-26). This tile takes 80 percent on every
+    // look, and a picked one all of it.
+    expect(tile).toContain('on ? "text-paper" : "text-paper/80")}>{label}</span>');
+    expect(read("components/community/CommunityAvatar.tsx")).toContain("text-paper/70 [html[data-reading-mode=parchment]_&]:text-paper/80");
   });
   it("takes its day from dayWords", () => {
     expect(editor).toMatch(/const dateLabel = \(iso: string\) => dayWords\(iso, document\.documentElement\.lang\);/);

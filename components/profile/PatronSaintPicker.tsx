@@ -10,8 +10,8 @@
 // sheet, found by any part of his name ("egypt" finds St. Mary of Egypt) and
 // lettered by his own (components/profile/PatronChooser.tsx).
 //
-// On the reader's own page the saint is a picture card (build 98 note 11,
-// You and Profile as one design): his icon, his name, his feast, and Change.
+// On the reader's own page the saint is a row of the tray he stands in with
+// their Church (KeepTray, his note 31): his icon, his name, his feast.
 // It is drawn from what the device keeps of the reader's card
 // (lib/profile/myCard.ts) while the list is on its way, so it is there with
 // the page and does not arrive under the reader's eyes; the sheet opens once
@@ -100,13 +100,13 @@ export function usePatronChoice(): PatronChoice {
   return { state, patrons, value: slug, named, choose: (v) => void save(v), saved, error };
 }
 
-/** The chooser and the line that says it saved. `card`: the saint as a picture card; `waiting`: the list has not come. */
-export function PatronSelect({ choice, card = false, waiting = false }: { choice: PatronChoice; card?: boolean; waiting?: boolean }) {
+/** The chooser and the line that says it saved. `tray`: the saint as a row of the tray; `waiting`: the list has not come. */
+export function PatronSelect({ choice, tray = false, waiting = false }: { choice: PatronChoice; tray?: boolean; waiting?: boolean }) {
   const { t } = useTranslate();
   return (
     <>
-      <PatronChooser patrons={choice.patrons} value={choice.value} named={choice.named} onChoose={choice.choose} label={t("patron.title")} card={card} waiting={waiting} />
-      <p aria-live="polite" className="font-sans text-caption">
+      <PatronChooser patrons={choice.patrons} value={choice.value} named={choice.named} onChoose={choice.choose} label={t("patron.title")} tray={tray} waiting={waiting} />
+      <p aria-live="polite" className={tray ? "px-4 font-sans text-caption" : "font-sans text-caption"}>
         {choice.saved ? <span className="mt-2 block text-paper/55">{t("patron.saved")}</span> : null}
         {choice.error ? <span className="mt-2 block text-red-300">{t("email.prefs.error")}</span> : null}
       </p>
@@ -115,7 +115,6 @@ export function PatronSelect({ choice, card = false, waiting = false }: { choice
 }
 
 export function PatronSaintPicker() {
-  const { t } = useTranslate();
   const choice = usePatronChoice();
   const card = useMyCard();
   const box = useRef<HTMLElement>(null);
@@ -135,13 +134,9 @@ export function PatronSaintPicker() {
   const kept = card?.patronSaint ?? null;
   const shown: PatronChoice = ready ? choice : { ...choice, value: kept?.slug ?? "", named: kept?.name ?? null };
 
-  // The saint as a picture card on the page, and under it one quiet line on
-  // what choosing him does. Until 1.9 it was a row of a form: the choice's
-  // name, that line, then a field, all in one box.
   return (
     <section id={PATRON_ANCHOR} ref={box} className="scroll-mt-24">
-      <PatronSelect choice={shown} card waiting={!ready} />
-      <p className="mt-2.5 px-1 font-sans text-caption leading-[1.5] text-paper/55">{t("patron.hint")}</p>
+      <PatronSelect choice={shown} tray waiting={!ready} />
     </section>
   );
 }

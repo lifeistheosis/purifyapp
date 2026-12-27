@@ -56,7 +56,7 @@ import { copyText as putOnClipboard } from "@/lib/ui/copyText";
  * Laid out as the owner picked it, r3-28 A, "fade and doors" (notes 75 and
  * 81, 2026-10-31): a reader's page set like a saint's. A soft light at the
  * top, where a Plus member's banner fades in; the picture in the middle in
- * its frame; the name in Lora; the status as one quiet line; Follow and the
+ * its frame; the name in DM Sans; the status as one quiet line; Follow and the
  * ⋯ menu (Edit on your own); a name day or a prayer request when there is
  * one; then the doors, About, Badges and Posts (Campaigns in 1.9), each
  * opening what is below it (components/community/profile/ProfileDoors.tsx).

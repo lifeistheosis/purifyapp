@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from "react";
 
+import { isSeasonFrame, seasonFrame } from "@/components/community/profile/art/frames";
 import { LAMPADA_PATHS } from "@/components/ui/icons/Lampada";
 import { isDecoration, type Decoration } from "@/lib/profile/cosmetics";
 
@@ -11,22 +12,24 @@ import { isDecoration, type Decoration } from "@/lib/profile/cosmetics";
  *
  * Redrawn in 1.8 as the owner's sheet r3-28b draws them (notes 75 and 81,
  * Homebase/boards/purify-master/variants/r3-28b-plus-designs.html and its
- * kit, r3-28-kit.js): tooled metal lit and shaded, enamel between gold lines,
- * a soft light behind the stones and stars. The six always there, the
- * icon's halo, a string of pearls, the martyrs' laurel, Purify's own lit
- * candle, Paschal red with the three-bar cross, the Theotokos' three stars;
- * and the four of the seasons, the Paschal eggs, the Nativity star, the
- * Theophany dove and the Dormition lilies. Gold is Plus only, and this is one
- * of its places (the owner, 2026-10-31: "gold is allowed for the community
- * profiles by the way but only exclusive to plus members";
- * lib/ui/__tests__/noGold.test.ts names this file).
+ * kit, r3-28-kit.js): tooled metal lit and shaded, enamel between gold lines.
+ * The six always there: the icon's halo, a string of pearls, the martyrs'
+ * laurel, Purify's own lit candle, Paschal red with the three-bar cross, the
+ * Theotokos' three stars. Of the four of the seasons the Paschal eggs and the
+ * Theophany dove are here; the Nativity star and the Dormition lilies are
+ * drawn in art/frames.ts (note 54). Gold is Plus only, and this is one of its places (the owner,
+ * 2026-10-31: "gold is allowed for the community profiles by the way but only
+ * exclusive to plus members"; lib/ui/__tests__/noGold.test.ts names this file).
+ *
+ * No light is pooled behind a stone, a cross or a star (.claude/rules/
+ * design.md, "No spotlight, no glow").
  *
  * Drawn in-house as SVG over a 120 box whose middle circle (r 44) is the
  * avatar itself, so a frame never covers a face. The frame overhangs the
- * avatar by a fifth on every side, may reach past its box (a star's rays),
+ * avatar by a fifth on every side, may reach past its box (a star's points),
  * and catches no pointer, so the avatar under it stays the thing tapped.
- * The shadows and the blur are drawn only where a frame is large enough to
- * show them (a profile, not a feed's row of small pictures).
+ * The shadows are drawn only where a frame is large enough to show them (a
+ * profile, not a feed's row of small pictures).
  *
  * Only the candle moves: its flame breathes under the motion switch and
  * holds still without it (app/globals.css, .af-flame).
@@ -128,7 +131,6 @@ const LAUREL = (() => {
 })();
 
 const EGGS = ring(5, 50.5, 56, 68);
-const NIGHT_SPECKS = [-140, -112, -40, -68, 160, 20, 130, 50].map((a) => ring(1, 49.2, a)[0]);
 const STAR_POINTS = [ring(1, 49.2, -90)[0], ring(1, 49.2, 140)[0], ring(1, 49.2, 40)[0]];
 
 /** The waters of the Jordan round the ring: thirty small waves. */
@@ -156,6 +158,7 @@ function Stops({ stops }: { stops: readonly [number, string][] }) {
   );
 }
 
+/** The lilies as they were before note 54, for as long as a priest has not read the new drawing's source (art/frames.ts, DRAW). */
 function Lily({ a, flip, gold }: { a: number; flip: boolean; gold: string }) {
   const p = ring(1, 50.2, a)[0];
   return (
@@ -173,20 +176,18 @@ function Lily({ a, flip, gold }: { a: number; flip: boolean; gold: string }) {
   );
 }
 
-/** The defs a kind draws with, and its art. `fine` draws the shadows and the halo's blur. */
+/** The defs a kind draws with, and its art. `fine` draws the shadows, and a season's frame in full. */
 function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: boolean }): { defs: ReactNode; art: ReactNode } {
+  if (isSeasonFrame(kind)) return { defs: null, art: <g dangerouslySetInnerHTML={{ __html: seasonFrame(kind, fine, id) }} /> };
   const M = `url(#${id}m)`;
-  const W = `url(#${id}w)`;
   const shadow = fine ? `url(#${id}s)` : undefined;
-  switch (kind) {
+  switch (kind as Exclude<Decoration, "nativity-star">) {
     case "halo":
-      // The nimbus of an icon: tooled gold, finer punched dots, an engraved
-      // edge and a soft light behind it.
+      // The nimbus of an icon: tooled gold, finer punched dots, an engraved edge.
       return {
         defs: null,
         art: (
           <>
-            {fine ? <circle cx="60" cy="60" r="50" fill="none" stroke="#e8c77c" strokeWidth="7" opacity="0.28" filter={`url(#${id}b)`} /> : null}
             <circle cx="60" cy="60" r="49.6" fill="none" stroke={M} strokeWidth="5.4" />
             <circle cx="60" cy="60" r="46.75" fill="none" stroke={DARK} strokeWidth="0.6" opacity="0.85" />
             <circle cx="60" cy="60" r="52.45" fill="none" stroke={DARK} strokeWidth="0.55" opacity="0.8" />
@@ -279,7 +280,6 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
             <circle cx="60" cy="60" r="47.4" fill="none" stroke={DARK} strokeWidth="0.5" opacity="0.7" />
             {/* The candle at the lower right: 98.2 across, standing on 92.6, 1.75 times the icon. */}
             <g transform="translate(77.2 55.85) scale(1.75)">
-              <circle className="af-flame-glow" cx="12" cy="5.4" r="7.2" fill={W} opacity="0.85" />
               <path d={`${LAMPADA_PATHS.taper} Z`} fill={`url(#${id}t)`} stroke="#8d8c95" strokeWidth="0.3" />
               <path d={LAMPADA_PATHS.wick} stroke="#3a3a40" strokeWidth="0.55" strokeLinecap="round" />
               <path className="af-flame" d={LAMPADA_PATHS.flame} fill="#fff" />
@@ -303,7 +303,6 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
             <circle cx="60" cy="60" r="46.1" fill="none" stroke="#2a0306" strokeWidth="0.6" opacity="0.9" />
             <circle cx="60" cy="60" r="45.5" fill="none" stroke={M} strokeWidth="0.55" />
             <circle cx="60" cy="60" r="52.6" fill="none" stroke={M} strokeWidth="0.8" />
-            <circle cx="60" cy="10" r="12" fill={W} opacity="0.4" />
             <g filter={shadow}>
               <Cross3 x={60} y={10.5} h={21} fill={M} stroke={DARK} />
             </g>
@@ -325,9 +324,6 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
             <circle cx="60" cy="60" r="46.1" fill="none" stroke="#050b1c" strokeWidth="0.6" opacity="0.9" />
             <circle cx="60" cy="60" r="45.5" fill="none" stroke={M} strokeWidth="0.55" />
             <circle cx="60" cy="60" r="52.7" fill="none" stroke={M} strokeWidth="0.8" />
-            {STAR_POINTS.map((p, i) => (
-              <circle key={`g${i}`} cx={f2(p.x)} cy={f2(p.y)} r={i === 0 ? 12 : 9.5} fill={W} opacity="0.35" />
-            ))}
             <g filter={shadow}>
               {STAR_POINTS.map((p, i) => (
                 <polygon key={i} points={star8(p.x, p.y, i === 0 ? 8.6 : 7)} fill={M} stroke={DARK} strokeWidth="0.35" />
@@ -374,29 +370,6 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
           </>
         ),
       };
-    case "nativity-star":
-      // The star over Bethlehem at the brow of a night-blue ring, small stars along it.
-      return {
-        defs: (
-          <linearGradient id={`${id}n`} x1="0" y1="0" x2="1" y2="1">
-            <Stops stops={[[0, "#33508f"], [0.5, "#1a2c57"], [1, "#0c1630"]]} />
-          </linearGradient>
-        ),
-        art: (
-          <>
-            <circle cx="60" cy="60" r="49.2" fill="none" stroke={`url(#${id}n)`} strokeWidth="4.8" />
-            <circle cx="60" cy="60" r="52" fill="none" stroke={M} strokeWidth="0.7" />
-            {NIGHT_SPECKS.map((p, i) => (
-              <polygon key={i} points={star8(p.x, p.y, i % 2 ? 1.6 : 2.2, 0.32)} fill="#fff" opacity={i % 2 ? 0.7 : 0.95} />
-            ))}
-            <circle cx="60" cy="9" r="15" fill={W} opacity="0.55" />
-            <path d="M60 -4 V2 M53 -1 l3 4 M67 -1 l-3 4" stroke="#fff" strokeWidth="0.6" opacity="0.6" strokeLinecap="round" />
-            <g filter={shadow}>
-              <polygon points={star8(60, 9.5, 9.6, 0.38)} fill={M} stroke={DARK} strokeWidth="0.4" />
-            </g>
-          </>
-        ),
-      };
     case "theophany-dove":
       // The Spirit descending as a dove over the waters of the Jordan.
       return {
@@ -410,8 +383,6 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
             <circle cx="60" cy="60" r="49.2" fill="none" stroke={`url(#${id}j)`} strokeWidth="3.8" />
             <circle cx="60" cy="60" r="46.9" fill="none" stroke="#fff" strokeWidth="0.4" opacity="0.35" />
             <path d={JORDAN_WAVE} fill="none" stroke="#dcefff" strokeWidth="0.7" opacity="0.8" />
-            <circle cx="60" cy="9" r="15" fill={W} opacity="0.5" />
-            <path d="M60 -3 V1.5 M51.5 -.5 l2.6 3.4 M68.5 -.5 l-2.6 3.4" stroke="#fff" strokeWidth="0.6" opacity="0.55" strokeLinecap="round" />
             <g filter={shadow} transform="translate(60 10.8) scale(1.38)">
               <path d={DOVE} fill="#fff" stroke="#9fc4e0" strokeWidth="0.45" />
               <circle cx="0" cy="-1.6" r="0.55" fill="#3a5a78" />
@@ -438,7 +409,7 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
   }
 }
 
-/** A picture this wide or wider shows a frame's shadows and the halo's light. */
+/** A picture this wide or wider shows a frame's shadows, and a season's frame in full. */
 const FINE_FROM = 56;
 
 /** The frame alone, sized to sit over an avatar `size` pixels wide. */
@@ -469,20 +440,10 @@ export function AvatarFrame({ decoration, size }: { decoration: string | null | 
         <linearGradient id={`${id}m`} x1="0" y1="0" x2="1" y2="1">
           <Stops stops={GOLD} />
         </linearGradient>
-        <radialGradient id={`${id}w`} cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
-          <stop offset="0.35" stopColor="#fff" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </radialGradient>
         {fine ? (
-          <>
-            <filter id={`${id}b`} x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="2.2" />
-            </filter>
-            <filter id={`${id}s`} x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="1" stdDeviation="0.9" floodColor="#000" floodOpacity="0.7" />
-            </filter>
-          </>
+          <filter id={`${id}s`} x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="1" stdDeviation="0.9" floodColor="#000" floodOpacity="0.7" />
+          </filter>
         ) : null}
         {defs}
       </defs>
