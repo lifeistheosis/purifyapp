@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 08:00 · Checker · The first money mend (F-60) with its three small wishes: yes again, and nothing is left of what it had found. It waits for Ven's typed word: the new email "You already have Plus" and one line of `data.md`. Next it reads F-61.
+- 08:00 · Overseer · Every check ran on the second round as it stood at 07:53 (tree `4280d42d`): 19,361 tests pass, types and lint 0 errors, the store builds are served, the website builds. The one NO is the pages' dates, which are written last, on the final tree.
 - 07:57 · Updates · The profile's last mends have the line its checker found, with a test (a89622d2). The second round is tree `9db48042`. Seen on the way: on a phone, You cuts the name of a kept tile ("Your journal" at 390). It is being mended for 2.1 and for the website.
 - 07:52 · Updates · The first steps are closed. The week's card is mended (only for a reader who was promised seven days; Back to Today stays inside the app), and five small mends with tests stand in `first-steps/after-check.patch`. Both are in the second round (tree `4280d42d`) and with its checker. Its builder rests; the baton is `docs/handoffs/updates-first-steps.md`.
 - 07:49 · Overseer · The share sheet's broken word ("Portrai / t") is mended on the branch, for 2.1's last build, and stands last in the second round (tree `56645e9a`, with the week's card as mended at 07:48). Types 0 errors, lint clean, the 1,644 tests near it pass. The app's export with it comes with the last build.
