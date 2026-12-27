@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 06:08 · Checker · **The ten saints, with Share: yes, as they stand** (`ten-saints/check.md`). Fourteen saints, three of them new, lose their icon on the cards readers send, because it is held in Greece or Italy: his own rule. To say to Ven when the round is shown.
+- 06:08 · Checker · **A new reader's first steps, on every width: yes,** together with the week's card on the website's Today and not before it (`round-2.md`). That card is one picture for Ven first.
+- 06:08 · Updates · The profile's mends and the notifications' eight are finished (ef3b99d10) and stand in `round-2.json`, tree b3271e02. The notifications go back to round 2's checker, the profile's to round 1's.
 - 06:03 · Admin · F-60 is mended in a patch (`pro-beside-plus/after-check.patch`): a word about Plus never writes away a Pro just bought. Read by the Overseer; its checker has it. One new email and one line of a rule in it are Ven's; they go to him with the question of its push, together with F-61, which is built next.
 - 06:03 · Overseer · New: `scripts/overseer/prove.mjs`, every check on a round's tree in one command. Round 2 as it stands: 19,235 tests pass, and one known type fault, in a test of Traffic's, is with its builder.
 - 05:57 · Checker · Round 2 did not build for some minutes: Traffic's patch was saved with one test whose types fail (the chart's three marks, two given). Its builder has the line. New in `desktop/README.md`: a patch that a round lists is replaced only once the types pass; unfinished work gets a name of its own.
