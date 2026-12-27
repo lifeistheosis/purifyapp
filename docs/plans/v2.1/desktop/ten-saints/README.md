@@ -1,6 +1,6 @@
 # The ten saints and the share button, for the website
 
-**DONE, and waits for a fresh checker** (December 27, 2026). Two patches, on no branch and nowhere live. The chat that made them does not approve them.
+**MENDED after the checker's word (`check.md`), and its last looks are under way** (December 27, 2026, 05:10 UTC). The patch below is the mended one: 3,641 related tests, the types and lint pass, and it goes into round 2 cleanly. This page is brought in step when the looks are done. Two patches, on no branch and nowhere live. The chat that made them does not approve them.
 
 He said yes to both on December 26: the ten with their pictures, and Share in the top bar (`docs/plans/saints/README.md`, "What waits on Edgar"). The round they go up in: `../README.md`.
 

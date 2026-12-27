@@ -61,14 +61,14 @@ index 0bec768e5df75e79682d08a7f0ff0e0f0e4c981f..6b793b9e47207a6291ab5f3224f0793f
    };
    return NextResponse.json(body);
 diff --git a/components/calendar/CalendarCell.tsx b/components/calendar/CalendarCell.tsx
-index b2be1ea0263edf72e15c82fa57cbc7da572e5565..3bb14f8d661afc94237cd7e5e6d5dd66457cbc02 100644
+index b2be1ea0263edf72e15c82fa57cbc7da572e5565..86148c8c83eb86cb78ed990e602fd4f6ae02b8b9 100644
 --- a/components/calendar/CalendarCell.tsx
 +++ b/components/calendar/CalendarCell.tsx
 @@ -4,21 +4,12 @@ import Link from "next/link";
  import { memo, type CSSProperties } from "react";
  import type { MonthCell } from "@/lib/calendar/orthodox";
  import { Cross } from "@/components/ui/icons/Cross";
-+import { cellNameHyphenated } from "@/lib/calendar/cellName";
++import { cellName, nameInSquare, type NameRoom } from "@/lib/calendar/cellName";
  import { toneFor, TONE_RGB } from "@/lib/calendar/tone";
  import { FAST_META } from "./fastMeta";
  import { cn } from "@/lib/cn";
@@ -87,31 +87,184 @@ index b2be1ea0263edf72e15c82fa57cbc7da572e5565..3bb14f8d661afc94237cd7e5e6d5dd66
  /**
   * `--tone` per liturgical register, built once at module scope.
   *
-@@ -72,7 +63,7 @@ function CalendarCellImpl({
+@@ -42,19 +33,22 @@ const TONE_STYLE: Record<string, CSSProperties> = Object.fromEntries(
+  *
+  * Memoized. A date tap changes the outline on exactly two tiles, and without
+  * this all 42 re-render. Every prop is now a primitive except `cell`, whose
+- * identity is stable for a given month because monthGrid is cached, so the
+- * default shallow compare is enough.
++ * identity is stable for a given month because monthGrid is cached, and
++ * `room`, one for the whole month, so the default shallow compare is enough.
+  */
+ function CalendarCellImpl({
+  cell,
+  href,
+  isSelected,
++ room,
+  replace,
+  onClick,
+ }: {
+  cell: MonthCell;
+  href: string;
+  isSelected: boolean;
++ /** The room its name has (useNameRoom.ts). */
++ room: NameRoom | null;
+  /** Chosen in place, as the phone's days are (PhoneCalendar.tsx, stayInPlace): the address replaced, the page kept. */
+  replace?: boolean;
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+@@ -72,7 +66,7 @@ function CalendarCellImpl({
   const tone = toneFor({ hasFeast: cell.hasFeast, fast: cell.fast });
   const meta = FAST_META[cell.fast];
   const FastIcon = meta.Icon;
 - const label = cell.headlineName ? shortName(cell.headlineName) : "";
-+ const label = cell.headlineName ? cellNameHyphenated(cell.headlineName) : "";
++ const label = cell.headlineName ? nameInSquare(cell.headlineName, room) : null;
   const toneStyle = TONE_STYLE[tone];
  
   // Square on a phone; on a computer as wide as its column and at least 84px
-@@ -163,9 +154,12 @@ function CalendarCellImpl({
+@@ -163,14 +157,26 @@ function CalendarCellImpl({
   </div>
  
   {label && (
-+ // The names are English in every language, so an Arabic page keeps the end of a cut one at its end.
++ // English in every language: read from the left, and in an Arabic page set to the right, under its number. A
++ // reader who hears the page hears a cut name whole.
   <span
++ data-day-name
 + lang="en"
 + dir="ltr"
   className={cn(
 - "mt-auto font-sans text-eyebrow leading-[1.25] hidden md:line-clamp-3",
+- "[overflow-wrap:anywhere] hyphens-auto",
 + "mt-auto font-sans text-eyebrow leading-[1.25] hidden md:line-clamp-3 rtl:text-end",
-  "[overflow-wrap:anywhere] hyphens-auto",
++ "[overflow-wrap:anywhere] hyphens-manual",
   cell.hasFeast ? "rubric opacity-90 [html[data-reading-mode=parchment][data-look]_&]:opacity-100 [html[data-reading-mode=cappadocian]_&]:opacity-100" : "text-paper/60",
   )}
+  >
+- {label}
++ {label.whole ? (
++ label.text
++ ) : (
++ <>
++ <span aria-hidden>{label.text}</span>
++ <span className="sr-only">{cellName(cell.headlineName!)}</span>
++ </>
++ )}
+  </span>
+  )}
+  </Link>
+diff --git a/components/calendar/CalendarGrid.tsx b/components/calendar/CalendarGrid.tsx
+index 32e9363193525862757401678f76412d986493a8..513ec7b5d853428e49b02e794b9f70822795145f 100644
+--- a/components/calendar/CalendarGrid.tsx
++++ b/components/calendar/CalendarGrid.tsx
+@@ -1,5 +1,7 @@
+ "use client";
+ 
++import { useRef } from "react";
++
+ import type { MonthCell } from "@/lib/calendar/orthodox";
+ import { Cross } from "@/components/ui/icons/Cross";
+ import { Drop } from "@/components/ui/icons/Drop";
+@@ -9,6 +11,7 @@ import { Restaurant } from "@/components/ui/icons/Restaurant";
+ import { CalendarCell } from "./CalendarCell";
+ import { preloadDayPictures } from "./dayPictures";
+ import { FAST_META } from "./fastMeta";
++import { useNameRoom } from "./useNameRoom";
+ import type { FastKind } from "@/lib/calendar/orthodox";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { dateLocale } from "@/lib/i18n/deviceDates";
+@@ -70,6 +73,8 @@ export function CalendarGrid({
+   inPlace?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+ }) {
+   const { locale, t } = useTranslate();
++  const days = useRef<HTMLDivElement>(null);
++  const room = useNameRoom(days);
+   const mm = String(month + 1).padStart(2, "0");
+   const styleQS = style === "old" ? "&style=old" : "";
+ 
+@@ -110,7 +115,7 @@ export function CalendarGrid({
+         ))}
+       </div>
+ 
+-      <div data-mock-allow="stripe" data-mock-why="the month grid's lines" className="grid grid-cols-7 border-l border-paper/12" onPointerOver={askAhead} onFocus={askAhead}>
++      <div ref={days} data-mock-allow="stripe" data-mock-why="the month grid's lines" className="grid grid-cols-7 border-l border-paper/12" onPointerOver={askAhead} onFocus={askAhead}>
+         {cells.map((cell) => {
+           const isSelected = cell.inMonth && cell.iso === selectedIso;
+           return (
+@@ -118,6 +123,7 @@ export function CalendarGrid({
+               key={cell.iso}
+               cell={cell}
+               isSelected={isSelected}
++              room={room}
+               href={`/calendar?m=${year}-${mm}&d=${cell.iso}${styleQS}`}
+               replace={Boolean(inPlace)}
+               onClick={inPlace}
+diff --git a/components/calendar/useNameRoom.ts b/components/calendar/useNameRoom.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..be8b0581157e6db0915a63b97463cf339b925236
+--- /dev/null
++++ b/components/calendar/useNameRoom.ts
+@@ -0,0 +1,60 @@
++"use client";
++
++import { useLayoutEffect, useState, type RefObject } from "react";
++
++import type { NameRoom } from "@/lib/calendar/cellName";
++
++/** How wide the browser draws a line in `font`: each asked once. */
++function widthIn(font: string): NameRoom["width"] {
++  const pen = document.createElement("canvas").getContext("2d");
++  if (pen) pen.font = font;
++  const asked = new Map<string, number>();
++  return (line) => {
++    let width = asked.get(line);
++    if (width === undefined) asked.set(line, (width = pen?.measureText(line).width ?? 0));
++    return width;
++  };
++}
++
++/**
++ * The room a square of the month gives its day's name, by which the name is laid out (lib/calendar/cellName.ts,
++ * nameInSquare). The names under `month` are asked for it before the month is first painted, when its width changes,
++ * and again once the type itself has come. Null where no name is drawn, as on a phone.
++ */
++export function useNameRoom(month: RefObject<HTMLElement | null>): NameRoom | null {
++  const [room, setRoom] = useState<NameRoom | null>(null);
++  useLayoutEffect(() => {
++    const el = month.current;
++    if (!el) return;
++    let type = "";
++    let width: NameRoom["width"] | null = null;
++    let known = 0;
++    const ask = () => {
++      const styles = [...el.querySelectorAll("[data-day-name]")].map((name) => getComputedStyle(name));
++      // The width as laid out, which a page still moving into its place does not change. The seven columns differ by a
++      // sixty-fourth of a pixel, so the narrowest speaks for all.
++      const px = Math.min(...styles.map((style) => parseFloat(style.width)));
++      if (!styles.length || !px) return;
++      const { fontStyle, fontWeight, fontSize, fontFamily } = styles[0];
++      const font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
++      if (width && font === type && px === known) return;
++      if (!width || font !== type) width = widthIn(font);
++      type = font;
++      known = px;
++      setRoom({ px, width });
++    };
++    ask();
++    const watch = new ResizeObserver(ask);
++    watch.observe(el);
++    const typeCame = () => {
++      width = null;
++      ask();
++    };
++    document.fonts?.addEventListener("loadingdone", typeCame);
++    return () => {
++      watch.disconnect();
++      document.fonts?.removeEventListener("loadingdone", typeCame);
++    };
++  }, [month]);
++  return room;
++}
 diff --git a/components/saints/SaintDoors.tsx b/components/saints/SaintDoors.tsx
-index 52ca7b40ab966395610887b081cffdcf5dc28d79..e3dc91adda60b76868f4fef6c8a90ec004727b09 100644
+index 52ca7b40ab966395610887b081cffdcf5dc28d79..30441f738faa1ec5542a56eaab7f6776635b0f05 100644
 --- a/components/saints/SaintDoors.tsx
 +++ b/components/saints/SaintDoors.tsx
 @@ -62,6 +62,15 @@ const LABEL: Record<SaintDoor, string> = {
@@ -130,7 +283,19 @@ index 52ca7b40ab966395610887b081cffdcf5dc28d79..e3dc91adda60b76868f4fef6c8a90ec0
  const DOOR_EVENT = "purify:saint-door";
  
  function subscribe(onChange: () => void): () => void {
-@@ -164,7 +173,7 @@ export function SaintDoors({
+@@ -117,7 +126,10 @@ export function SaintDoors({
+       io?.disconnect();
+       const top = Math.round(parseFloat(window.getComputedStyle(strip).top) || 0);
+       io = new IntersectionObserver(
+-        ([entry]) => {
++        (entries) => {
++          // The newest: on a busy page "gone up" and "come back" are handed over together, and the first of the two
++          // kept the row over the saint's name until the next scroll.
++          const entry = entries[entries.length - 1];
+           const edge = entry.rootBounds?.top ?? top;
+           setPinned(!entry.isIntersecting && entry.boundingClientRect.bottom <= edge + 1);
+         },
+@@ -164,7 +176,7 @@ export function SaintDoors({
          ref={doorsRef}
          role="group"
          aria-label={t("saints.sectionSwitcher")}
@@ -139,7 +304,7 @@ index 52ca7b40ab966395610887b081cffdcf5dc28d79..e3dc91adda60b76868f4fef6c8a90ec0
          style={{ "--i": 3 } as CSSProperties}
        >
          {shown.map((door) =>
-@@ -176,9 +185,9 @@ export function SaintDoors({
+@@ -176,9 +188,9 @@ export function SaintDoors({
                aria-label={t("saints.door.webAria", { name: saintName })}
                // What the release's tour lights for the saint web (lib/whatsNew/tour.ts).
                data-tour="saint-web"
@@ -151,7 +316,7 @@ index 52ca7b40ab966395610887b081cffdcf5dc28d79..e3dc91adda60b76868f4fef6c8a90ec0
              </Link>
            ) : (
              <button
-@@ -188,9 +197,9 @@ export function SaintDoors({
+@@ -188,9 +200,9 @@ export function SaintDoors({
                aria-pressed={door === current}
                aria-controls={`saint-panel-${door}`}
                onClick={() => select(door, false)}
@@ -278,6 +443,60 @@ index ac68289aeb4ce37d007f9205c9f5e3c5546305d8..31603537cf791b12b3dee40f74f6236e
    "theotokos": { de: () => import("@/data/saints/theotokos/i18n/de.json").then((m) => m.default as SaintWords) },
 +  ...Object.fromEntries(IN_EVERY_LANGUAGE.map((slug) => [slug, entryIn(slug)])),
  };
+diff --git a/components/share/PictureSheet.tsx b/components/share/PictureSheet.tsx
+index 40288cee7de4deabdf7e546672a652e2f218f52b..b1699797e90131b281dbacfe21edf06638b77dc0 100644
+--- a/components/share/PictureSheet.tsx
++++ b/components/share/PictureSheet.tsx
+@@ -37,6 +37,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import { Plus } from "@/components/ui/icons/Plus";
+ import { Sheet } from "@/components/ui/Sheet";
+ import { cn } from "@/lib/cn";
++import { cardLead } from "@/lib/share/cardFace";
+ import {
+   loadPicture,
+   lookSrc,
+@@ -115,7 +116,12 @@ const SHAPE_KEYS: Record<Shape, string> = { story: "picture.shape.story", square
+ /** A choice that is on: white, softly lit (the owner's accent, never yellow). */
+ const ON = "reader-lit bg-paper font-semibold text-night";
+ 
+-export function PictureSheet({
++/** The sheet, with no first look that must stay in the app: a picture held in Greece or Italy (lib/share/cardFace.ts). */
++export function PictureSheet(props: Parameters<typeof Choices>[0]) {
++  return <Choices {...props} lead={cardLead(props.lead)} />;
++}
++
++function Choices({
+   open,
+   onClose,
+   words,
+diff --git a/components/today/ChurchTodayRail.tsx b/components/today/ChurchTodayRail.tsx
+index 6ea4cf6fde2aa1b2a9e14aafeb273be95f24c4b5..b53e4a2a9e7b8b5902691aa4345a3437ea175ece 100644
+--- a/components/today/ChurchTodayRail.tsx
++++ b/components/today/ChurchTodayRail.tsx
+@@ -447,7 +447,8 @@ type BandSaint = {
+ 
+ /**
+  * The saint's words whole beside his face (r3-21 A). His face is the one his
+- * words' picture shares (lib/today/saintFaces.ts, quoteFace): his cover
++ * words' picture shares (lib/today/saintFaces.ts, quoteFace; one held in
++ * Greece or Italy stays here, lib/share/cardFace.ts): his cover
+  * portrait, else an icon the app carries whose rights are recorded, else the
+  * lit cross, never a stand-in (BUILD-80-NOTES 64). The share mark opens the
+  * picture sheet with his own looks, the Portrait, the Page and the Seal, as
+diff --git a/components/today/TodaySayingCard.tsx b/components/today/TodaySayingCard.tsx
+index fef9bc3058491e4f61b1e29b64ee3952e39a656d..159475271fa8d3083f0a5dbeca83b61a021d2632 100644
+--- a/components/today/TodaySayingCard.tsx
++++ b/components/today/TodaySayingCard.tsx
+@@ -34,7 +34,8 @@
+ // where no checked picture stands, never a stand-in. Who stands beside which
+ // saying is one small map, lib/today/saintFaces.ts SAYING_FACES, so a picture
+ // checked later is one entry there; the picture of the saying shares the same
+-// face.
++// face, unless its work is held in Greece or Italy, as St. Moses's is
++// (lib/share/cardFace.ts).
+ 
+ import { useMemo, useState } from "react";
+ 
 diff --git a/data/calendar/daily-saints.json b/data/calendar/daily-saints.json
 index 6d4ad68e8c70980e5a482b8a2e705e13af6a5ce8..1b7c448ddde501053ee65b59b9e284692aa90e35 100644
 --- a/data/calendar/daily-saints.json
@@ -2628,23 +2847,26 @@ index be0f2f8b2410e1b56b8a393b6b61bc31088288a7..5429fec28f227a12fd9225fca68765fc
  });
 diff --git a/lib/calendar/__tests__/cellName.test.ts b/lib/calendar/__tests__/cellName.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..1971bde1c7f7a7c71d7b885e9572a54b2ddde1f4
+index 0000000000000000000000000000000000000000..dd6444f0b87c312b917c0825ce5c0e25b25cab21
 --- /dev/null
 +++ b/lib/calendar/__tests__/cellName.test.ts
-@@ -0,0 +1,74 @@
-+// The names in the computer's month grid, without the title in front of each, and with a hyphen where a long one goes on
-+// to the next line (lib/calendar/cellName.ts).
+@@ -0,0 +1,191 @@
++// The names in the computer's month grid: without the title in front, every word whole wherever it fits its square, a
++// wider one parted with a hyphen, and a name too long for its square cut where it reads right (lib/calendar/cellName.ts).
 +
 +import fs from "node:fs";
 +import path from "node:path";
 +
 +import { describe, expect, it } from "vitest";
 +
-+import { cellName, cellNameHyphenated } from "@/lib/calendar/cellName";
++import { cellName, nameInSquare, syllables, type NameRoom } from "@/lib/calendar/cellName";
 +import { monthGrid } from "@/lib/calendar/orthodox";
++import { emWidth } from "@/lib/reading/coverText";
++
++const SOFT = "\u00AD";
 +
 +/** Every day of three years, on both calendars, by the name its square shows. */
-+const NAMES = (() => {
++const DAYS = (() => {
 +  const today = new Date("2027-01-01T12:00:00Z");
 +  const names: string[] = [];
 +  for (const style of ["new", "old"] as const)
@@ -2653,8 +2875,36 @@ index 0000000000000000000000000000000000000000..1971bde1c7f7a7c71d7b885e9572a54b
 +        for (const cell of monthGrid(year, month, today, style)) if (cell.headlineName) names.push(cell.headlineName);
 +  return names;
 +})();
++const NAMES = [...new Set(DAYS)];
 +
-+const shown = (name: string) => cellNameHyphenated(name).replaceAll("\u00AD", "-");
++/** A square's room, with the house's own measure of the app's sans in the browser's place. */
++const width = (line: string) => emWidth(line, "sans") * 13;
++const room = (px: number): NameRoom => ({ px, width });
++/** The narrowest square and the widest, and each pixel between. */
++const ROOMS = Array.from({ length: 18 }, (_, i) => 62 + i);
++const shown = (name: string, px: number) => nameInSquare(name, room(px)).text.replaceAll(SOFT, "-");
++
++/** The lines a browser makes of a text: each as full as it goes, broken after a space or a hyphen, or at a soft hyphen, which it then draws. */
++function linesOf(text: string, px: number): string[] {
++  const lines: string[] = [];
++  let from = 0;
++  while (from < text.length) {
++    let end = -1;
++    let line = "";
++    for (let at = from + 1; at <= text.length; at++) {
++      const last = at === text.length;
++      if (!last && !" -".includes(text[at - 1]) && text[at - 1] !== SOFT) continue;
++      const seen = text.slice(from, at).replaceAll(SOFT, "").trim() + (!last && text[at - 1] === SOFT ? "-" : "");
++      if (width(seen) > px) continue;
++      end = at;
++      line = seen;
++    }
++    if (end < 0) throw new Error(`nothing of "${text.slice(from)}" fits ${px}px`);
++    lines.push(line);
++    from = end;
++  }
++  return lines;
++}
 +
 +describe("a day's name in the month grid", () => {
 +  it("stands without its title, whether the title has one part or two", () => {
@@ -2663,94 +2913,269 @@ index 0000000000000000000000000000000000000000..1971bde1c7f7a7c71d7b885e9572a54b
 +    expect(cellName("Holy and Glorious Apostle Thomas")).toBe("Thomas");
 +    expect(cellName("Hieromartyr Blaise of Sebaste")).toBe("Blaise of Sebaste");
 +    expect(cellName("Synaxis of the Archangel Gabriel")).toBe("Archangel Gabriel");
++    expect(cellName("Translation of Relics of Great-martyr Theodore Stratelates")).toBe("Theodore Stratelates");
++    expect(cellName("Hieromartyr Cyprian and Virgin-martyr Justina")).toBe("Cyprian and Justina");
 +    expect(cellName("The Annunciation of the Most Holy Theotokos")).toBe("The Annunciation of the Most Holy Theotokos");
 +  });
 +
 +  it("begins as a name does on every day of three years, on both calendars", () => {
-+    expect(NAMES.length).toBeGreaterThan(2000);
++    expect(DAYS.length).toBeGreaterThan(2000);
 +    expect(NAMES.filter((name) => !/^\p{Lu}|^\d/u.test(cellName(name)))).toEqual([]);
 +  });
 +});
 +
-+describe("a name wider than its square goes on to the next line with a hyphen", () => {
-+  it("parts a long word at its syllables, and leaves a short one whole", () => {
-+    expect(shown("Hieromartyr Charalampus")).toBe("Cha-ra-lam-pus");
-+    expect(shown("Great-martyr and Healer Panteleimon")).toBe("Pan-te-lei-mon");
-+    expect(shown("Metrophanes, Patriarch of Constantinople")).toBe("Metro-pha-nes, Patriarch of Con-stan-ti-no-ple");
-+    expect(shown("Nicholas the Wonderworker, Archbishop of Myra")).toBe("Nicho-las the Wonder-worker, Arch-bishop of Myra");
-+    expect(shown("The Beheading of St. John the Baptist")).toBe("The Behead-ing of St. John the Baptist");
-+    expect(shown("Hieromartyr Blaise of Sebaste")).toBe("Blaise of Sebaste");
++describe("a name laid out for its square", () => {
++  it("parts no word that fits its square whole, and every word that does not", () => {
++    for (const px of ROOMS)
++      for (const name of NAMES)
++        for (const word of nameInSquare(name, room(px)).text.split(/ |(?<=-)/)) {
++          const wide = width(word.replaceAll(SOFT, "")) > px;
++          expect(word.includes(SOFT), `${word.replaceAll(SOFT, "-")} in "${name}" at ${px}px`).toBe(wide);
++        }
 +  });
 +
-+  it("changes no letter of any name, and leaves three letters or more on each line", () => {
-+    for (const name of NAMES) {
-+      expect(cellNameHyphenated(name).replaceAll("\u00AD", "")).toBe(cellName(name));
-+      for (const word of cellNameHyphenated(name).split(/[^\p{L}\u00AD]+/u)) {
-+        const pieces = word.split("\u00AD");
-+        if (pieces.length > 1) expect(Math.min(pieces[0].length, pieces.at(-1)!.length), word).toBeGreaterThan(2);
++  it("is three lines at most, none wider than the square", () => {
++    for (const px of ROOMS)
++      for (const name of NAMES) {
++        const lines = linesOf(nameInSquare(name, room(px)).text, px);
++        expect(lines.length, `${lines.join(" / ")} at ${px}px`).toBeLessThanOrEqual(3);
 +      }
++  });
++
++  it("is cut only when it has no room, and then where it reads right", () => {
++    for (const px of ROOMS)
++      for (const name of NAMES) {
++        const { text, whole } = nameInSquare(name, room(px));
++        const full = cellName(name);
++        const plain = text.replaceAll(SOFT, "");
++        if (whole) {
++          expect(plain).toBe(full);
++          continue;
++        }
++        const all = full.split(/(?<=[ -])/).map((word) => (width(word.trim()) > px ? syllables(word).join(SOFT) : word)).join("");
++        expect(linesOf(all, px).length, `"${full}" fits ${px}px and is cut`).toBeGreaterThan(3);
++        const kept = plain.slice(0, -1);
++        expect(full.startsWith(kept), plain).toBe(true);
++        expect(plain, "no hyphen, comma or space before the dots").toMatch(/[\p{L}\d)']…$/u);
++        // A word is cut to three letters or more, and one with a hyphen of its own is never left at it.
++        const rest = full.slice(kept.length);
++        if (/^\p{L}/u.test(rest)) expect(kept, plain).toMatch(/\p{L}{3}$/u);
++        if (rest.startsWith("-")) expect(kept, plain).toMatch(/-(?:to|the)$/);
++      }
++  });
++
++  it("keeps whole the names that were broken though they fit (the ten saints' checker, 2026-12-27)", () => {
++    for (const name of ["Mary Magdalene", "Marina (Margaret) of Antioch", "Dumitru Stăniloae", "Dionysius the Areopagite", "Gregory the Theologian"])
++      expect(shown(name, 78.75)).toBe(name);
++    expect(shown("Holy Apostles Silas, Silvanus, Crescens, and Andronicus", 78.75)).toMatch(/^Silas, Silvanus, Crescens…$|^and |^Apostles /);
++    expect(shown("Righteous Symeon the God-Receiver", 78.75)).toMatch(/God-Rec\p{L}*…$/u);
++  });
++
++  it("parts a word too wide at its syllables", () => {
++    expect(shown("Hieromartyr Charalampus", 78.75)).toBe("Cha-ra-lam-pus");
++    expect(shown("St. Titus the Wonderworker", 78.75)).toBe("Titus the Wonder-worker");
++    expect(shown("Hieromartyr Blaise of Sebaste", 62.39)).toBe("Blaise of Sebaste");
++  });
++
++  it("sends a last syllable of two letters on alone only where the name then stands whole", () => {
++    const gaza = "St. Porphyrius, Bishop of Gaza";
++    expect(nameInSquare(gaza, room(65))).toEqual({ text: "Por-phy-ri-us, Bishop of Gaza".replaceAll("-", SOFT), whole: true });
++    // Roomier, the word stands whole; and where the name is cut all the same, no "us" stands alone.
++    expect(shown(gaza, 79)).toBe("Porphyrius, Bishop of Gaza");
++    for (const px of ROOMS)
++      for (const name of NAMES) {
++        const { text, whole } = nameInSquare(name, room(px));
++        if (!whole) expect(text, `at ${px}px`).not.toContain(`${SOFT}us`);
++      }
++  });
++
++  it("is the name as it is until its room is known", () => {
++    expect(nameInSquare("Hieromartyr Charalampus", null)).toEqual({ text: "Charalampus", whole: true });
++  });
++});
++
++describe("a word in its syllables", () => {
++  const parted = (word: string) => syllables(word).join("-");
++
++  it("parts where a reader would", () => {
++    expect(parted("Panteleimon")).toBe("Pan-te-lei-mon");
++    expect(parted("Metrophanes,")).toBe("Metro-pha-nes,");
++    expect(parted("Constantinople")).toBe("Con-stan-ti-no-ple");
++    expect(parted("Archbishop")).toBe("Arch-bishop");
++    expect(parted("Transfiguration")).toBe("Trans-figu-ra-tion");
++    expect(parted("Beheading")).toBe("Behead-ing");
++    expect(parted("(Ecclesiastical")).toBe("(Eccle-sias-ti-cal");
++    expect(parted("Blaise")).toBe("Blaise");
++  });
++
++  it("has a place to part every word wider than the narrowest square", () => {
++    const words = new Set(NAMES.flatMap((name) => cellName(name).split(/ |(?<=-)/)));
++    expect([...words].filter((word) => width(word) > 62 && syllables(word).length < 2)).toEqual([]);
++  });
++
++  it("changes no letter, and leaves three or more on each line", () => {
++    expect(syllables("Eleutherius,", true).join("-")).toBe("Eleu-the-ri-us,");
++    expect(syllables("Nicephorus", true).join("-")).toBe("Nice-pho-rus");
++    for (const word of new Set(NAMES.flatMap((name) => cellName(name).split(/ |(?<=-)/)))) {
++      const pieces = syllables(word);
++      expect(pieces.join("")).toBe(word);
++      if (pieces.length > 1) for (const piece of [pieces[0], pieces.at(-1)!]) expect(piece.match(/\p{L}/gu)!.length, parted(word)).toBeGreaterThan(2);
 +    }
 +  });
++});
 +
-+  it("finds a place in every word of ten letters or more", () => {
-+    const whole = new Set<string>();
-+    for (const name of NAMES)
-+      for (const word of cellNameHyphenated(name).split(/[^\p{L}\u00AD]+/u))
-+        if (word.length >= 10 && !word.includes("\u00AD")) whole.add(word);
-+    expect([...whole]).toEqual(["Patriarchs"]);
++describe("the month grid draws it so", () => {
++  const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), "utf8").replace(/\r\n/g, "\n");
++
++  it("in English on a page of any language, with no hyphen but ours, and a cut name said whole", () => {
++    const cell = read("components/calendar/CalendarCell.tsx");
++    expect(cell).toMatch(/const label = cell\.headlineName \? nameInSquare\(cell\.headlineName, room\) : null;/);
++    expect(cell).toMatch(/<span\s+data-day-name\s+lang="en"\s+dir="ltr"\s+className=\{cn\(\s*"mt-auto [^"]*rtl:text-end",\s*"\[overflow-wrap:anywhere\] hyphens-manual"/);
++    expect(cell).toMatch(/<span aria-hidden>\{label\.text\}<\/span>\s*<span className="sr-only">\{cellName\(cell\.headlineName!\)\}<\/span>/);
 +  });
 +
-+  it("is what the month grid draws, in English on a page of any language", () => {
-+    const cell = fs.readFileSync(path.join(process.cwd(), "components/calendar/CalendarCell.tsx"), "utf8");
-+    expect(cell).toMatch(/const label = cell\.headlineName \? cellNameHyphenated\(cell\.headlineName\)/);
-+    expect(cell).toMatch(/<span\s+lang="en"\s+dir="ltr"\s+className=\{cn\(\s*"mt-auto [^"]*rtl:text-end/);
++  it("by the room the squares have, asked before the month is first painted", () => {
++    const grid = read("components/calendar/CalendarGrid.tsx");
++    expect(grid).toContain("const room = useNameRoom(days);");
++    expect(grid).toMatch(/<div ref=\{days\}[^>]*grid-cols-7/);
++    expect(grid).toContain("room={room}");
++    expect(read("components/calendar/useNameRoom.ts")).toContain("useLayoutEffect(");
 +  });
 +});
 diff --git a/lib/calendar/cellName.ts b/lib/calendar/cellName.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..2e9a024445537883c3d373f9c8f48184d9084b9e
+index 0000000000000000000000000000000000000000..046ccca1640985e1bf466215faa2e9381022093f
 --- /dev/null
 +++ b/lib/calendar/cellName.ts
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,129 @@
 +/**
-+ * A day's first name as the computer's month grid says it: without the title in front, so the cells read at a glance
-+ * (components/calendar/CalendarCell.tsx).
++ * A day's first name as the computer's month grid says it (components/calendar/CalendarCell.tsx): without the title in
++ * front, so the squares read at a glance, and laid out for the room its square has.
 + *
 + * A title in two parts goes whole. With its first word alone taken off, July 27 read "and Healer Panteleimon", and the
 + * days of the Evangelists Mark, Luke and John and of the Apostle Thomas read as oddly.
 + */
 +const TITLE =
-+  /^(?:Holy|St\.|Hieromartyr|Venerable-martyr|Great-martyr|Virgin-martyr|Martyr|Prophet|Apostles?|Translation of (?:the )?Relics of|Synaxis of(?: the)?|Commemoration of(?: the)?|Feast of(?: the)?)(?: and (?:Healer|Evangelist|Glorious Apostle))?\s+/i;
++  /^(?:Holy|St\.|Hieromartyr|Venerable-martyr|Great-martyr|Virgin-martyr|Martyr|Prophet|Apostles?|Translation of (?:the )?Relics of(?: (?:St\.|Great-martyr|Apostle))?|Synaxis of(?: the)?|Commemoration of(?: the)?|Feast of(?: the)?)(?: and (?:Healer|Evangelist|Glorious Apostle))?\s+/i;
 +
 +export function cellName(name: string): string {
-+  return name.replace(TITLE, "").trim();
++  return name.replace(TITLE, "").replace(" and Virgin-martyr ", " and ").trim();
 +}
++
++/** The soft hyphen: where a word may break, drawn as a hyphen only where it does. */
++const SOFT = "\u00AD";
++const DOTS = "\u2026";
++/** The lines a square has for a name. */
++const LINES = 3;
 +
 +/** Of the consonants between two vowels, those that begin the next syllable together: Metro-phanes, Con-stan-tine. */
 +const TOGETHER = /(?:(?!^)st|[cpst]h|[bcfgpt]l|(?:[bcdfgkpt]|[cpt]h)r)$/i;
 +
 +/** English words the rule of syllables would part in the wrong place. */
-+const PARTED = ["Arch-bishop", "Wonder-worker", "Appear-ance", "Compan-ions", "Sleep-ers"];
++const PARTED = ["Arch-bishop", "Wonder-worker", "Appear-ance", "Compan-ions", "Sleep-ers", "Patri-archs", "Trans-figu-ra-tion"];
 +
 +/**
-+ * The same name, with a soft hyphen at each syllable of a long word, so that a word wider than its square goes on to the
-+ * next line with a hyphen.
-+ *
-+ * A square of the month gives a name 62 to 79px, and "Charalampus" is wider. The browser never hyphenates an English
-+ * word that begins with a capital, so it broke the word where the room ended: "Charalampu", and an "s" alone beneath.
++ * A word in its syllables, no piece of it under three letters: "Cha", "ra", "lam", "pus". `close` parts a last syllable
++ * of two as well: "Porphyri", "us".
 + */
-+export function cellNameHyphenated(name: string): string {
-+  return cellName(name).replace(/\p{L}{8,}/gu, (word) => {
-+    const parted = PARTED.find((p) => p.replace("-", "").toLowerCase() === word.toLowerCase())?.indexOf("-");
-+    const whole = parted ?? word.match(/ings?$/)?.index;
-+    const cuts = whole
-+      ? [whole]
-+      : [...word.matchAll(/[aeiouyă]([^aeiouyă]+)(?=[aeiouyă])/gi)].map(
-+          (at) => at.index + at[0].length - (TOGETHER.exec(at[1])?.[0].length ?? 1),
-+        );
-+    const kept = cuts.filter((at) => at >= 3 && word.length - at >= 3);
-+    return [0, ...kept].map((at, i) => word.slice(at, kept[i])).join("\u00AD");
-+  });
++export function syllables(word: string, close = false): string[] {
++  const pieces: string[] = [];
++  let from = 0;
++  for (const run of word.matchAll(/\p{L}{8,}/gu)) {
++    const letters = run[0];
++    const known = PARTED.find((p) => p.replaceAll("-", "").toLowerCase() === letters.toLowerCase());
++    const ending = letters.match(/ings?$/)?.index;
++    const cuts = known
++      ? [...known.matchAll(/-/g)].map((at, i) => at.index - i)
++      : ending
++        ? [ending]
++        : [...letters.matchAll(/[aeiouyă]([^aeiouyă]+)(?=[aeiouyă])/gi)].map(
++            (at) => at.index + at[0].length - (TOGETHER.exec(at[1])?.[0].length ?? 1),
++          );
++    const parts = cuts.filter((at) => at >= 3 && letters.length - at >= 3);
++    if (close && /[ei]us$/.test(letters)) parts.push(letters.length - 2);
++    for (const cut of parts) {
++      pieces.push(word.slice(from, run.index + cut));
++      from = run.index + cut;
++    }
++  }
++  pieces.push(word.slice(from));
++  return pieces;
++}
++
++/** The room a square has for a name, and how wide the browser draws a line of it, both in px (components/calendar/useNameRoom.ts). */
++export type NameRoom = { px: number; width: (line: string) => number };
++
++/** A name as its square draws it: whole, or as much as three lines hold, with dots at the end. */
++export type SquareName = { text: string; whole: boolean };
++
++/**
++ * A day's name laid out for its square, 62 to 79px wide on three lines.
++ *
++ * A word stands whole wherever it fits a line, and only a word wider than its square goes on to the next line, at a
++ * syllable and with a hyphen. The browser alone does neither: it never hyphenates an English word that begins with a
++ * capital, so it broke the word where the room ended ("Charalampu", and an "s" alone beneath), and given a hyphen for
++ * every long word it breaks one to fill a line ("Mary Mag-dalene").
++ *
++ * A name too long for its three lines is cut here, not by the browser: the dots are part of the words, so an Arabic
++ * page has them inside the square, and none follows a hyphen.
++ */
++export function nameInSquare(name: string, room: NameRoom | null): SquareName {
++  const full = cellName(name);
++  if (!room) return { text: full, whole: true };
++  const lines = fill(full, room);
++  if (lines.length <= LINES) return { text: lines.join(""), whole: true };
++  // A last syllable of two letters goes on alone only where the name then stands whole: "Porphyri-us, Bishop of Gaza".
++  const closer = fill(full, room, true);
++  if (closer.length <= LINES) return { text: closer.join(""), whole: true };
++
++  // The third line, with the rest of the word it was to part, keeps every letter it has room for beside the dots.
++  const before = lines.slice(0, LINES - 1).join("");
++  const third = lines[LINES - 1] + lines.slice(LINES).join("").split(" ")[0];
++  const lead = /^[ \u00AD]?/.exec(third)![0];
++  const words = third.slice(lead.length).replaceAll(SOFT, "");
++  let end = words.length;
++  while (end > 3 && !(room.width(words.slice(0, end) + DOTS) <= room.px && endsWell(words, end))) end -= 1;
++  return { text: before + lead + words.slice(0, end) + DOTS, whole: false };
++}
++
++/** A name on as many lines as it takes, each as full as the browser will fill it and with the space or the soft hyphen it begins with. */
++function fill(name: string, room: NameRoom, close = false): string[] {
++  const fits = (line: string) => room.width(line) <= room.px;
++  const lines = [{ seen: "", text: "" }];
++  for (const [i, word] of name.split(" ").entries()) {
++    // The browser goes on after a hyphen of the name's own too: "God-", "Receiver".
++    for (const [k, part] of (word.match(/[^-]*-|[^-]+/g) ?? [word]).entries()) {
++      const space = i > 0 && k === 0 ? " " : "";
++      const pieces = fits(part) ? [part] : syllables(part, close);
++      for (let at = 0; at < pieces.length; ) {
++        const line = lines[lines.length - 1];
++        const lead = at === 0 && line.seen ? space : "";
++        let end = pieces.length;
++        const seen = () => line.seen + lead + pieces.slice(at, end).join("") + (end < pieces.length ? "-" : "");
++        while (end > at && !fits(seen())) end -= 1;
++        if (end > at || !line.seen) {
++          end = Math.max(end, at + 1);
++          line.seen = seen();
++          line.text += (at === 0 ? space : SOFT) + pieces.slice(at, end).join(SOFT);
++          at = end;
++        }
++        if (at < pieces.length) lines.push({ seen: "", text: "" });
++      }
++    }
++  }
++  return lines.map((line) => line.text);
++}
++
++/**
++ * Whether a name may be cut at `end`: after a whole word, or in one with three letters of it or more before the dots.
++ * Never at a hyphen: "the God" for "the God-Receiver" says another thing ("Equal-to" and "Equal-to-the" do not).
++ */
++function endsWell(words: string, end: number): boolean {
++  const kept = words.slice(0, end);
++  const rest = words.slice(end);
++  if (/^\p{L}/u.test(rest)) return /\p{L}{3}$/u.test(kept);
++  return /[\p{L}\d)']$/u.test(kept) && (!/^[-\d]/.test(rest) || /-(?:to|the)$/.test(kept));
 +}
 diff --git a/lib/history/events.ts b/lib/history/events.ts
 index f951fcd417bfbe865f9ea43ff06a0676f823085c..0428eae3b092ad3d18128dd30d706ef14efa007c 100644
@@ -3145,6 +3570,36 @@ index b2936d0184c92a2f6d62e98f6a9e71e5ce7c817a..75fa10c5198ac002574c151d1363d1a8
      expect(joined).toHaveLength(ids.length);
      const files = new Map(prayerBook().flatMap((c) => c.lines).flatMap((l) => (l.kind === "prayer" ? [[`${l.rule.file}`, l.rule.href] as const] : [])));
      for (const id of ids.filter((i) => i.startsWith("rules/"))) expect(joined, id).toContain(files.get(`${id}.json`));
+diff --git a/lib/marketing/heritagePictures.ts b/lib/marketing/heritagePictures.ts
+index 4950b8039f5b0a3e0caf102ae774397866032740..7067962e5069bd82ab4503729d9a8e1d2639bd9b 100644
+--- a/lib/marketing/heritagePictures.ts
++++ b/lib/marketing/heritagePictures.ts
+@@ -83,6 +83,25 @@ export const HERITAGE_PICTURES: readonly HeritagePicture[] = [
+   { named: "History's picture for the martyrdom of St Polycarp", place: "Sant'Apollinare Nuovo, Ravenna", files: ["history/media/martyrdom-of-polycarp.v1.jpg"] },
+   { named: "St Augustine", place: "The Sancta Sanctorum, the Lateran, Rome", files: ["saints/icons/augustine-of-hippo.v2.jpg"] },
+   // Beyond the note.
++  // Of the ten saints of December 26, 2026 (docs/plans/saints/README.md), the three whose pictures are held on Mount Athos.
++  {
++    named: "St Demetrius the Myrrh-Streaming, an icon of about 1300",
++    place: "Vatopedi Monastery, Mount Athos",
++    files: ["saints/icons/demetrius-of-thessalonica.jpg", "saints/icons/demetrius-of-thessalonica-book.jpg"],
++    why: "Came in after the note, which is of November 11; his icon is held at Vatopedi on Mount Athos (lib/saints/iconRights.ts).",
++  },
++  {
++    named: "St John Climacus, a fresco of 1547",
++    place: DIONYSIOU,
++    files: ["saints/icons/john-climacus.jpg"],
++    why: "Came in after the note, which is of November 11; his picture is a wall painting of Dionysiou on Mount Athos (lib/saints/iconRights.ts).",
++  },
++  {
++    named: "St Andrew of Crete, a fresco of 1545",
++    place: STAVRONIKITA,
++    files: ["saints/icons/andrew-of-crete.jpg"],
++    why: "Came in after the note, which is of November 11; his picture is a wall painting of Stavronikita on Mount Athos (lib/saints/iconRights.ts).",
++  },
+   {
+     named: "St Antony the Great, a Cretan icon of the 16th century",
+     place: DIONYSIOU,
 diff --git a/lib/reading/__tests__/movableFeasts.test.ts b/lib/reading/__tests__/movableFeasts.test.ts
 new file mode 100644
 index 0000000000000000000000000000000000000000..e8d27e99e0758a586d52cdbab3f2a611237ede6a
@@ -3217,15 +3672,16 @@ index b1c569b416a059d27bb25c623cfd465f971c2609..0d289156396c265f0213fb96e4c38139
    "Third Sunday of Pascha": 14,
  };
 diff --git a/lib/reading/coverArt.ts b/lib/reading/coverArt.ts
-index db78377b6b2579719de11d88bec0d86366ce10c0..fcb6318b145ec70550956992201740b2e4dfdbba 100644
+index db78377b6b2579719de11d88bec0d86366ce10c0..da64f04a8268fea13f0ffe0d17865cb74156d5b1 100644
 --- a/lib/reading/coverArt.ts
 +++ b/lib/reading/coverArt.ts
-@@ -177,6 +177,14 @@ export const COVER_ART: Readonly<Record<string, CoverArt>> = {
+@@ -177,6 +177,15 @@ export const COVER_ART: Readonly<Record<string, CoverArt>> = {
    "prophet-amos": bundled("prophet-amos.jpg", 26),
    // St. Dionysius the Areopagite (2.1, 2026-12-13): his icon by Emmanuel Tzanes, the face a fifth of the way down.
    "dionysius-the-areopagite": bundled("dionysius-the-areopagite.jpg", 22),
-+  // Ten great saints (docs/plans/saints/README.md): their page icons, on their books.
-+  "demetrius-of-thessalonica": bundled("demetrius-of-thessalonica.jpg", 43),
++  // Ten great saints (docs/plans/saints/README.md): their page icons, on their books. St. Demetrius's is cut lower on
++  // the same icon: his page's is close, and the title stood over his mouth.
++  "demetrius-of-thessalonica": bundled("demetrius-of-thessalonica-book.jpg", 36),
 +  "panteleimon-the-healer": bundled("panteleimon-the-healer.jpg", 31),
 +  "john-climacus": bundled("john-climacus.jpg", 22),
 +  "joachim-and-anna": bundled("joachim-and-anna.jpg", 25),
@@ -3235,7 +3691,7 @@ index db78377b6b2579719de11d88bec0d86366ce10c0..fcb6318b145ec70550956992201740b2
    "ambrose-of-milan": bundled("ambrose-of-milan.jpg", 30),
    "martyrs-of-nicomedia": bundled("martyrs-of-nicomedia.v3.jpg", 45),
    "melania-the-younger": bundled("melania-the-younger.jpg", 27),
-@@ -337,6 +345,8 @@ export const WORK_ART: Readonly<Record<string, CoverArt>> = {
+@@ -337,6 +346,8 @@ export const WORK_ART: Readonly<Record<string, CoverArt>> = {
    // St Romanus's own print, with the child Barulas of his martyrdom, for his
    // book alone: his page, with St Plato, wears St Plato's.
    "plato-and-romanus/martyrdom-of-romanus": bundled("romanus-and-barulas.jpg", 24),
@@ -3409,10 +3865,10 @@ index a7ca321cc929b9e4ff5b8be9cb770545cc78a2c7..16d5ac76b577046a713dd539b5815b2d
  /** The saints whose pages have no picture: no entry of the saint names one (a saint may stand in the registry more than once). */
 diff --git a/lib/saints/__tests__/greatSaints.test.ts b/lib/saints/__tests__/greatSaints.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..b06dbaef73a13deb8867692f5cfc998273b3ea4c
+index 0000000000000000000000000000000000000000..960d0385470cd548c66c63bb701ca88cedd432fd
 --- /dev/null
 +++ b/lib/saints/__tests__/greatSaints.test.ts
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,62 @@
 +// Ten great saints the library lacked, at his yes of 2026-12-18 (docs/plans/saints/README.md): a reader who looks for
 +// St. Demetrius or St. Panteleimon finds the feast on the Church's day, the calendar's line that opens the page, and an
 +// icon whose rights are recorded (one that still waits is named in everySaintAPicture.test.ts).
@@ -3423,6 +3879,8 @@ index 0000000000000000000000000000000000000000..b06dbaef73a13deb8867692f5cfc9982
 +import { describe, expect, it } from "vitest";
 +
 +import calendar from "@/data/calendar/daily-saints.json";
++import { saintCardOf } from "@/lib/email/saintCard";
++import { frontFace } from "@/lib/marketing/frontDays";
 +import { iconRightsFor } from "@/lib/saints/iconRights";
 +import { SAINTS } from "@/lib/saints/saints";
 +
@@ -3460,6 +3918,17 @@ index 0000000000000000000000000000000000000000..b06dbaef73a13deb8867692f5cfc9982
 +    if (!icon) return;
 +    expect(iconRightsFor(icon)?.status).toBe("verified");
 +    expect(fs.existsSync(path.join(process.cwd(), "public", icon))).toBe(true);
++  });
++
++  // The front page and the Sunday letter take the day's saint by themselves, and a work held in Greece or Italy never goes
++  // into either (lib/marketing/heritagePictures.ts). Three of the nine icons are on Mount Athos.
++  it("shows his icon on the front page and in the Sunday letter, unless it is held in Greece or Italy", () => {
++    const icon = saint(slug).iconUrl;
++    if (!icon) return;
++    const { work } = iconRightsFor(icon)!;
++    const held = /Mount Athos|Greece|Athens|Italy|Venice|Rome/.test(work);
++    expect(frontFace(saint(slug)) === null, `the front page: ${work}`).toBe(held);
++    expect(saintCardOf(slug).picture === null, `the Sunday letter: ${work}`).toBe(held);
 +  });
 +});
 diff --git a/lib/saints/__tests__/greatSaintsLanguages.test.ts b/lib/saints/__tests__/greatSaintsLanguages.test.ts
@@ -3544,10 +4013,10 @@ index 722f1ef9a93dc154fe75c1aeea09f5e1d31181ea..942e96b0bda70b8e41d78194b308a4cd
  describe("a saint page's closing petition", () => {
 diff --git a/lib/saints/__tests__/saintPageInEveryLanguage.test.ts b/lib/saints/__tests__/saintPageInEveryLanguage.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..5f006e6963eb1303f862cc6976556b632cea69e4
+index 0000000000000000000000000000000000000000..0349a72a4c2a77130bd03a5b86757397c45fbf30
 --- /dev/null
 +++ b/lib/saints/__tests__/saintPageInEveryLanguage.test.ts
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,42 @@
 +// The saint's page in a language that is not English (December 2026, seen while the ten great saints were put into the
 +// app's other twenty): what stays English stands on the page's own side in Arabic and Urdu, and a door's word is whole.
 +
@@ -3581,6 +4050,13 @@ index 0000000000000000000000000000000000000000..5f006e6963eb1303f862cc6976556b63
 +    expect(doors.match(/overflow-wrap:anywhere|line-clamp/g)).toHaveLength(2);
 +    expect(doors).toMatch(/max-\[360px\]:line-clamp-2 max-\[360px\]:\[overflow-wrap:anywhere\]/);
 +    expect(doors.match(/className=\{DOOR_NAME\}/g)).toHaveLength(2);
++  });
++
++  it("lets the pinned row go when the doors have come back, however many words the browser hands over at once", () => {
++    // The last is how things stand. On a busy page the first, "gone up", kept the row over the saint's name (2026-12-27).
++    const doors = read("components/saints/SaintDoors.tsx");
++    expect(doors).toMatch(/\(entries\) => \{[^}]*const entry = entries\[entries\.length - 1\];/);
++    expect(doors).not.toContain("([entry]) =>");
 +  });
 +});
 diff --git a/lib/saints/__tests__/webTags.test.ts b/lib/saints/__tests__/webTags.test.ts
@@ -3708,10 +4184,10 @@ index 84d8d28ff7f1173b1ecb204c424676f9f060dd4a..ffa7f0c8d1faaf168724870ea92bb574
  
  /** Where to cut an icon for a round frame: its own point, or 20%. */
 diff --git a/lib/saints/iconRights.ts b/lib/saints/iconRights.ts
-index 62ec909737c134607dbdc71b9a4dea55412e64e8..0ae40bb8eb52d9c3c0eceaf29cd48f777168a6f0 100644
+index 62ec909737c134607dbdc71b9a4dea55412e64e8..45563bd76a1520060101054787f41c9305cbaee2 100644
 --- a/lib/saints/iconRights.ts
 +++ b/lib/saints/iconRights.ts
-@@ -3656,6 +3656,106 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
+@@ -3656,6 +3656,118 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
      license: "Public domain",
      evidenceUrl: "https://commons.wikimedia.org/wiki/File:Filaret_(Drozdov)_by_Gau.jpg",
    },
@@ -3721,6 +4197,18 @@ index 62ec909737c134607dbdc71b9a4dea55412e64e8..0ae40bb8eb52d9c3c0eceaf29cd48f77
 +    inspectedOn: "2026-12-26",
 +    alt: "A painted icon, cut close: a young beardless man with short dark hair and large dark eyes, in a dark cloak over a red and gold collar set with pearls, a thin red spear shaft at his side, on a worn gold ground, the paint chipped on his cheek and neck.",
 +    work: "Icon of St Demetrius, Vatopedi Monastery, Mount Athos, cut to his head and shoulders",
++    artist: "Circle of Manuel Panselinos",
++    workDate: "circa 1300",
++    source: "Wikimedia Commons (cut from Pemptousia's copy, pemptousia.com/374-315, the source its page names)",
++    license: "Public domain",
++    evidenceUrl: "https://commons.wikimedia.org/wiki/File:Saint_Demetrios,_icon_from_Vatopedi.png",
++  },
++  // The same icon cut lower, for his book alone (lib/reading/coverArt.ts): its title stands under his face, not on it.
++  "demetrius-of-thessalonica-book.jpg": {
++    status: "verified",
++    inspectedOn: "2026-12-27",
++    alt: "A painted icon: a young beardless man with short dark hair and large dark eyes, in a dark cloak over a red and green cuirass with a collar set with pearls, a thin red spear shaft in his hand, on a worn gold ground, the paint chipped on his cheek and neck.",
++    work: "Icon of St Demetrius, Vatopedi Monastery, Mount Athos, cut to his head and chest",
 +    artist: "Circle of Manuel Panselinos",
 +    workDate: "circa 1300",
 +    source: "Wikimedia Commons (cut from Pemptousia's copy, pemptousia.com/374-315, the source its page names)",
@@ -4373,27 +4861,311 @@ index 43b0c259776a8bf4a3d9bdbcaaeba729f8362349..05ee966ccc355ae976ea1ac0970a1b5e
  const BREAKS = new Map<string, string>(WIDE_WORDS.map((w) => [w.replace("|", ""), w.replace("|", SOFT)]));
  
  /**
+diff --git a/lib/share/__tests__/cardFace.test.ts b/lib/share/__tests__/cardFace.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..4c93dc10ebc062641d739571d1c1deb1a93d9c8b
+--- /dev/null
++++ b/lib/share/__tests__/cardFace.test.ts
+@@ -0,0 +1,120 @@
++// No picture of the heritage list goes into a card (lib/marketing/heritagePictures.ts, the owner's word of 2026-11-11):
++// works held in Greece and Italy stay in the app. A picture of words is a card a reader sends out, so it leaves out
++// every face of that list, a cover as well as an icon, and the app's own screens keep them (../cardFace.ts).
++
++import fs from "node:fs";
++import path from "node:path";
++
++import { describe, expect, it } from "vitest";
++
++import rows from "@/data/calendar/profiled-saints.json";
++import { COUNCILS } from "@/lib/councils/councils";
++import { councilQuote, lineOfCouncil } from "@/lib/councils/lines";
++import { councilPicture } from "@/lib/councils/page";
++import { HERITAGE_PICTURES, heritageNamedIn } from "@/lib/marketing/heritagePictures";
++import { INVITE_LOOK } from "@/lib/parishes/invite";
++import type { SaintBrief } from "@/lib/saints/brief";
++import { cardFace, cardLead, staysInTheApp } from "@/lib/share/cardFace";
++import { largeOf } from "@/lib/share/largePictures";
++import { LOOKS, portraitLook, type QuoteFace } from "@/lib/share/verseCard";
++import { APP_ONLY_ICONS, SAINT_FACES, SHAREABLE_ICONS, coverFile, quoteFace, sayingFace } from "@/lib/today/saintFaces";
++import { allSayings } from "@/lib/today/saying";
++
++const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), "utf8").replace(/\r\n/g, "\n");
++const BRIEFS = rows as SaintBrief[];
++const listed = (src: string | null | undefined) => (src ? Object.keys(heritageNamedIn(src)) : []);
++
++/** Every face a card is handed, by whose words they are: each saint's, each saying's and each council's, on the website and in the apps. */
++const FACES: { who: string; face: QuoteFace }[] = [true, false].flatMap((native) => [
++  ...BRIEFS.map((saint) => ({ who: saint.slug, face: quoteFace(saint, native) })),
++  ...allSayings().map((saying) => ({ who: saying.speaker ?? saying.attribution, face: sayingFace(saying, native) })),
++  ...COUNCILS.map((council) => {
++    const line = lineOfCouncil(council.slug);
++    const picture = councilPicture(council.slug, native)?.src ?? null;
++    return { who: council.slug, face: line ? (councilQuote(council, { line, documentTitle: "", pageHead: "", picture }).face ?? null) : null };
++  }),
++]).filter((row): row is { who: string; face: QuoteFace } => row.face !== null);
++
++describe("a card and the heritage list", () => {
++  it("share no icon: one held in Greece or Italy stands beside the words in the app, and on no card", () => {
++    const heritage = new Set(HERITAGE_PICTURES.flatMap((picture) => picture.files));
++    expect([...SHAREABLE_ICONS].filter((file) => heritage.has(`saints/icons/${file}`))).toEqual([]);
++    expect([...APP_ONLY_ICONS].filter((file) => !heritage.has(`saints/icons/${file}`))).toEqual([]);
++    expect([...SHAREABLE_ICONS].filter((file) => APP_ONLY_ICONS.has(file))).toEqual([]);
++  });
++
++  it("no card is drawn with a listed picture, nor asks for one, a cover's larger copy too", () => {
++    expect(FACES.length).toBeGreaterThan(150);
++    for (const { who, face } of FACES) {
++      const drawn = cardFace(face);
++      expect([...listed(drawn?.src), ...listed(drawn?.fallback?.src), ...listed(drawn && largeOf(drawn.src))], who).toEqual([]);
++    }
++  });
++
++  it("the test sees them: without that step these cards would show one", () => {
++    const would = new Set(FACES.filter(({ face }) => listed(face.src).length || listed(face.fallback?.src).length).map(({ who }) => who));
++    for (const who of ["justinian-the-great", "Abba Moses", "john-chrysostom", "john-of-damascus", "ignatius-of-antioch", "justin-martyr", "first-nicaea"]) expect([...would], who).toContain(who);
++  });
++
++  it("keeps a free portrait, and drops only the listed picture behind it", () => {
++    // St John Chrysostom's portrait is free; the mosaic the app carries for when there is no signal is at Hosios Loukas.
++    const john = quoteFace(BRIEFS.find((saint) => saint.slug === "john-chrysostom")!, true)!;
++    expect(cardFace(john)).toEqual({ ...john, fallback: null });
++    const free: QuoteFace = { src: "/covers/authors/basil-the-great.v1.jpg", point: [0.5, 0.3], looks: "left", fallback: null };
++    expect(cardFace(free)).toEqual(free);
++    // And a free one behind a listed one takes its place.
++    const behind = { src: "/saints/icons/saint-george.jpg", point: [0.4, 0.2] as const, looks: "ahead" as const };
++    expect(cardFace({ src: "/saints/icons/justinian-the-great.v2.jpg", point: [0.5, 0.27], looks: "ahead", fallback: behind })).toEqual({ ...behind, fallback: null });
++    expect(cardFace(quoteFace(BRIEFS.find((saint) => saint.slug === "justinian-the-great")!, true))).toBeNull();
++    expect(cardFace(null)).toBeNull();
++  });
++
++  it("knows a listed picture by its file, wherever it is asked from", () => {
++    for (const file of HERITAGE_PICTURES.flatMap((picture) => picture.files)) {
++      expect(staysInTheApp(`/${file}`), file).toBe(true);
++      expect(staysInTheApp(`https://purifyapp.net/${file.replace(/\.jpg$/, ".avif")}?v=2`), file).toBe(true);
++    }
++    expect(staysInTheApp("/covers/share/authors/gregory-the-dialogist.v1.jpg")).toBe(true);
++    expect(staysInTheApp("/covers/authors/john-chrysostom.v1.jpg")).toBe(false);
++    expect(staysInTheApp("")).toBe(false);
++  });
++
++  it("gives a Father's passage his portrait as its first look, unless it is listed", () => {
++    const portraits = Object.entries(SAINT_FACES).map(([slug, y]) => portraitLook(coverFile(slug), y / 100));
++    const kept = portraits.filter((look) => cardLead(look) === look);
++    expect(portraits.filter((look) => cardLead(look) === undefined).every((look) => "src" in look && listed(look.src).length > 0)).toBe(true);
++    expect(kept.some((look) => "src" in look && listed(look.src).length > 0)).toBe(false);
++    expect(kept.length).toBeGreaterThan(30);
++    expect(kept.length).toBeLessThan(portraits.length);
++    expect(cardLead(INVITE_LOOK)).toBe(INVITE_LOOK);
++    expect(cardLead(undefined)).toBeUndefined();
++  });
++});
++
++describe("where a card is drawn", () => {
++  it("asks this of a face before it is loaded", () => {
++    const drawing = read("lib/share/drawVerseCard.ts");
++    expect(drawing).toContain("await loadFace(cardFace(subject.face))");
++    expect(drawing.match(/loadFace\(/g), "loaded in one place alone").toHaveLength(2);
++  });
++
++  it("offers no listed picture as a look: not the looks themselves, nor the one a screen gives", () => {
++    for (const look of LOOKS) if ("src" in look) expect(listed(look.src), look.id).toEqual([]);
++    const sheet = read("components/share/PictureSheet.tsx");
++    expect(sheet).toMatch(/export function PictureSheet\(props: Parameters<typeof Choices>\[0\]\) \{\s*return <Choices \{\.\.\.props\} lead=\{cardLead\(props\.lead\)\} \/>;/);
++  });
++
++  it("brings the list with the sheet a tap opens, never with a page", () => {
++    const asking: string[] = [];
++    const walk = (dir: string) => {
++      for (const entry of fs.readdirSync(path.join(process.cwd(), dir), { withFileTypes: true })) {
++        const at = `${dir}/${entry.name}`;
++        if (entry.isDirectory()) {
++          if (entry.name !== "__tests__") walk(at);
++        } else if (/\.tsx?$/.test(entry.name) && /from "(?:@\/lib\/share|\.)\/cardFace"/.test(read(at))) asking.push(at);
++      }
++    };
++    for (const dir of ["app", "components", "lib"]) walk(dir);
++    expect(asking.sort()).toEqual(["components/share/PictureSheet.tsx", "lib/share/drawVerseCard.ts"]);
++  });
++});
+diff --git a/lib/share/cardFace.ts b/lib/share/cardFace.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..f6f2b0970c0152af7a49dd61c6cbe0548aff7a7a
+--- /dev/null
++++ b/lib/share/cardFace.ts
+@@ -0,0 +1,33 @@
++import { HERITAGE_STEMS } from "@/lib/marketing/heritagePictures";
++
++import type { Look, QuoteFace } from "./verseCard";
++
++const LISTED: ReadonlySet<string> = new Set(HERITAGE_STEMS);
++
++/**
++ * A picture of a work held in Greece or Italy: the app shows it, and nothing that is sent out does
++ * (lib/marketing/heritagePictures.ts). Known by its file's name, wherever it is asked from.
++ */
++export function staysInTheApp(src: string): boolean {
++  const file = src.split(/[?#]/)[0].split("/").pop() ?? "";
++  return LISTED.has(file.replace(/\.[a-z]+$/, ""));
++}
++
++/**
++ * The face on a picture of words that a reader sends out: the one the app stands beside them, a saint's, a Desert
++ * Father's or a council's, unless the heritage list has it, which no card may show. Then the picture the app carries
++ * for when that one cannot be had, where it is free of the list; else none, and the card takes its form for no
++ * portrait, the cross over the words. The app's own screens keep every face: this is asked where a card is drawn
++ * (./drawVerseCard.ts, prepareQuote) and nowhere else.
++ */
++export function cardFace(face: QuoteFace | null | undefined): QuoteFace | null {
++  if (!face) return null;
++  const fallback = face.fallback && !staysInTheApp(face.fallback.src) ? face.fallback : null;
++  if (!staysInTheApp(face.src)) return { ...face, fallback };
++  return fallback ? { ...fallback, fallback: null } : null;
++}
++
++/** The first look a screen gives its words, a Father's portrait over his passage, unless the heritage list has it (components/share/PictureSheet.tsx). */
++export function cardLead(lead: Look | undefined): Look | undefined {
++  return lead && "src" in lead && staysInTheApp(lead.src) ? undefined : lead;
++}
+diff --git a/lib/share/drawVerseCard.ts b/lib/share/drawVerseCard.ts
+index ff4a605415bf886f923956113f60da7067bdb995..7d1a406bbe1afad0f376e8ca3cbb491d78ca4827 100644
+--- a/lib/share/drawVerseCard.ts
++++ b/lib/share/drawVerseCard.ts
+@@ -48,6 +48,7 @@ import {
+   type QuoteSubject,
+   type Tone,
+ } from "./verseCard";
++import { cardFace } from "./cardFace";
+ import { largeOf } from "./largePictures";
+ 
+ /** The name the callers have always used: any words with a line under them. */
+@@ -1443,7 +1444,8 @@ export async function prepareQuote(input: PictureWords, subject: QuoteSubject, s
+   }
+   const scratch = document.createElement("canvas").getContext("2d");
+   if (!scratch) return null;
+-  const face = await loadFace(subject.face);
++  // Never a picture of the heritage list, which stays in the app (./cardFace.ts).
++  const face = await loadFace(cardFace(subject.face));
+   const picture = face?.picture ?? null;
+   const plan = planQuote(input, subject, style, quoteMeasureOn(scratch, faces), picture);
+   if (!plan) return null;
+diff --git a/lib/today/__tests__/saintFaces.test.ts b/lib/today/__tests__/saintFaces.test.ts
+index b0fecf26e61ab3356062f1e60ae614b2931b8812..7745bd1f797a4581fd3d6c18994008b899d9baf9 100644
+--- a/lib/today/__tests__/saintFaces.test.ts
++++ b/lib/today/__tests__/saintFaces.test.ts
+@@ -12,6 +12,7 @@ import { SAINT_WORDS_SLUGS } from "@/lib/today/saintWords";
+ import { allSayings } from "@/lib/today/saying";
+ 
+ import {
++  APP_ONLY_ICONS,
+   BAND_PORTRAIT,
+   COVER_FACES,
+   DESERT_FATHERS,
+@@ -33,6 +34,8 @@ import {
+ // the app carries, else no picture.
+ 
+ const BRIEFS = rows as SaintBrief[];
++/** Every carried icon that may stand beside words: on a card too, or on the app's own screen alone. */
++const RECORDED: ReadonlySet<string> = new Set([...SHAREABLE_ICONS, ...APP_ONLY_ICONS]);
+ const brief = (slug: string) => BRIEFS.find((s) => s.slug === slug)!;
+ 
+ describe("the faces Today knows", () => {
+@@ -134,7 +137,7 @@ describe("his face on the picture of his words", () => {
+   });
+ 
+   it("falls back only to a carried icon whose rights are recorded, never one in the debt", () => {
+-    for (const file of SHAREABLE_ICONS) {
++    for (const file of RECORDED) {
+       expect(ICON_RIGHTS[file], file).toBeDefined();
+       expect(MISSING_ATTRIBUTION, file).not.toContain(file);
+     }
+@@ -144,7 +147,7 @@ describe("his face on the picture of his words", () => {
+     // St Cyprian has no cover; his icon's rights are recorded, so it is his face.
+     expect(quoteFace(brief("cyprian-of-carthage"), true)).toEqual({ src: "/saints/icons/cyprian-of-carthage.jpg", point: [0.49, 0.32], looks: "ahead", fallback: null });
+     // A saint with neither a cover nor a recorded icon has none.
+-    const none = BRIEFS.find((s) => !(s.slug in SAINT_FACES) && !(s.iconUrl && SHAREABLE_ICONS.has(s.iconUrl.replace("/saints/icons/", ""))))!;
++    const none = BRIEFS.find((s) => !(s.slug in SAINT_FACES) && !(s.iconUrl && RECORDED.has(s.iconUrl.replace("/saints/icons/", ""))))!;
+     expect(quoteFace(none, false)).toBeNull();
+     expect(quoteFace(null, false)).toBeNull();
+   });
+@@ -262,7 +265,7 @@ describe("the Fathers beside their sayings", () => {
+         expect(face.cover in COVER_FACES && face.cover in SAINT_FACES, who).toBe(true);
+         continue;
+       }
+-      expect(SHAREABLE_ICONS.has(face.icon), who).toBe(true);
++      expect(RECORDED.has(face.icon), who).toBe(true);
+       const row = ICON_RIGHTS[face.icon];
+       expect(row?.status, who).toBe("verified");
+       expect(row?.license, who).toBe("Public domain");
+@@ -315,7 +318,7 @@ describe("the faces for the saints' words", () => {
+       expect(row?.status, slug).toBe("verified");
+       expect(row?.license, slug).toBe("Public domain");
+       expect(row && "evidenceUrl" in row ? (row.evidenceUrl ?? "").startsWith("https://commons.wikimedia.org/wiki/File:") : false, slug).toBe(true);
+-      expect(SHAREABLE_ICONS.has(file), slug).toBe(true);
++      expect(RECORDED.has(file), slug).toBe(true);
+       expect(fs.existsSync(path.join(process.cwd(), "public/saints/icons", file.replace(".v2.jpg", ".jpg"))), `${slug}: the old file is gone`).toBe(false);
+     }
+   });
 diff --git a/lib/today/saintFaces.ts b/lib/today/saintFaces.ts
-index b50694da630f87e6be9e2df4ea9f9280d4de5b81..aef20add33c2b5a6a531fb7b77aeb71e7c3454d9 100644
+index b50694da630f87e6be9e2df4ea9f9280d4de5b81..6c421d75a1eadd68e6d40695c2347f96d2b03878 100644
 --- a/lib/today/saintFaces.ts
 +++ b/lib/today/saintFaces.ts
-@@ -253,6 +253,15 @@ export const SHAREABLE_ICONS: ReadonlySet<string> = new Set([
+@@ -194,8 +194,9 @@ export const COVER_FACES: Readonly<Record<string, readonly [number, number, Gaze
+  * cannot be had (no signal) or there is none: only those whose rights are
+  * recorded (lib/saints/iconRights.ts, ICON_RIGHTS), never one still in the
+  * debt, and not the one whose iconographer is still unnamed
+- * (MISSING_ATTRIBUTION). Its file names alone, so Today does not read the
+- * rights registry; the test holds every one to a settled row there.
++ * (MISSING_ATTRIBUTION), nor one held in Greece or Italy (APP_ONLY_ICONS
++ * below). Its file names alone, so Today does not read the rights registry;
++ * the test holds every one to a settled row there.
+  */
+ export const SHAREABLE_ICONS: ReadonlySet<string> = new Set([
+   "abraham-of-smolensk.jpg",
+@@ -223,13 +224,10 @@ export const SHAREABLE_ICONS: ReadonlySet<string> = new Set([
+   "herman-of-alaska.jpg",
+   "hilarion-the-great.jpg",
+   "job-of-pochaev.jpg",
+-  "john-chrysostom.v2.jpg",
+-  "justinian-the-great.v2.jpg",
+   "lawrence-the-archdeacon.jpg",
+   "lupus-of-thessaloniki.jpg",
+   "maccabean-martyrs.jpg",
+   "macarius-the-great.jpg",
+-  "moses-the-black.v2.jpg",
+   "myron-of-crete.jpg",
+   "myron-of-cyzicus.jpg",
+   "nikolaj-velimirovic.jpg",
+@@ -253,6 +251,29 @@ export const SHAREABLE_ICONS: ReadonlySet<string> = new Set([
    "theodore-and-vasily-of-the-caves.jpg",
    "tikhon-of-zadonsk.jpg",
    "titus-of-crete.jpg",
-+  "demetrius-of-thessalonica.jpg",
 +  "panteleimon-the-healer.jpg",
-+  "john-climacus.jpg",
 +  "joachim-and-anna.jpg",
 +  "olga-of-kiev.jpg",
 +  "vladimir-of-kiev.jpg",
-+  "andrew-of-crete.jpg",
 +  "charalampus-of-magnesia.jpg",
 +  "blaise-of-sebaste.jpg",
++]);
++
++/**
++ * Carried icons whose rights are recorded too, of works held in Greece or
++ * Italy (lib/marketing/heritagePictures.ts). They stand beside the words on
++ * the app's own screen, as the owner picked St Moses, St John Chrysostom and
++ * St Justinian (sheets r3-22 and r3-23), and no picture that is sent out
++ * shows one: a card leaves out every picture of that list, a cover of it too
++ * (lib/share/cardFace.ts).
++ */
++export const APP_ONLY_ICONS: ReadonlySet<string> = new Set([
++  "john-chrysostom.v2.jpg",
++  "justinian-the-great.v2.jpg",
++  "moses-the-black.v2.jpg",
++  "demetrius-of-thessalonica.jpg",
++  "john-climacus.jpg",
++  "andrew-of-crete.jpg",
  ]);
  
  /**
-@@ -297,6 +306,16 @@ const ICON_FACES: Readonly<Record<string, readonly [number, number, number?]>> =
+@@ -297,6 +318,16 @@ const ICON_FACES: Readonly<Record<string, readonly [number, number, number?]>> =
    "prophet-isaiah.jpg": [0.5, 0.28],
    "prophet-moses.jpg": [0.5, 0.5],
    "king-solomon.jpg": [0.46, 0.3],
@@ -4410,6 +5182,37 @@ index b50694da630f87e6be9e2df4ea9f9280d4de5b81..aef20add33c2b5a6a531fb7b77aeb71e
  };
  
  /** Where the face is in a carried icon placed by eye (ICON_FACES above), 0 to 1 across and down; null for any other. */
+@@ -368,7 +399,7 @@ export function iconAcross(src: string): number | undefined {
+ 
+ /** A carried icon whose rights are recorded, as a face: its point, its circle where it has one, facing us. */
+ function carriedFace(file: string, src: string): QuoteFace | null {
+-  if (!SHAREABLE_ICONS.has(file)) return null;
++  if (!SHAREABLE_ICONS.has(file) && !APP_ONLY_ICONS.has(file)) return null;
+   const at = ICON_FACES[file];
+   const point = at ? ([at[0], at[1]] as const) : ([0.5, ICON_FOCUS / 100 + 0.04] as const);
+   const circle = at?.[2];
+@@ -400,7 +431,8 @@ export function faceShift(across: number, zoom: number): number {
+  * his cover portrait, asked of the website in the apps, with the icon the app
+  * carries for when it cannot be had, where its rights are recorded. A saint
+  * with no cover has that icon alone; one with neither has no face, and the
+- * picture takes its form for no portrait.
++ * picture takes its form for no portrait. The band beside his words asks this
++ * too; what the picture then leaves out is lib/share/cardFace.ts's to say.
+  */
+ export function quoteFace(saint: { slug: string; iconUrl?: string } | null | undefined, native: boolean): QuoteFace | null {
+   if (!saint) return null;
+@@ -422,8 +454,9 @@ export function quoteFace(saint: { slug: string; iconUrl?: string } | null | und
+  * names one (data/today/sayings.json, `speaker`), else by his name as the
+  * saying gives it ("Abba Moses"). `cover` is a cover portrait of the reading
+  * room (COVER_FACES); `icon` is an icon the app carries whose rights are
+- * recorded (SHAREABLE_ICONS), placed by its face in ICON_FACES. The entry
+- * under DESERT_FATHERS stands beside every Father with none of his own.
++ * recorded (SHAREABLE_ICONS, or APP_ONLY_ICONS for the screen alone), placed
++ * by its face in ICON_FACES. The entry under DESERT_FATHERS stands beside
++ * every Father with none of his own.
+  *
+  * The owner's picks of 2026-10-31 (round 3 sheet r3-22, Homebase/boards/
+  * purify-master/variants/r3-22-desert-icons.png): Abba Moses, card 2, the
 diff --git a/lib/ui/__tests__/gateConfirmRun.test.ts b/lib/ui/__tests__/gateConfirmRun.test.ts
 index 13aaf3837cb6014bae7d39b4f7bf72b28354c702..f096535d6331805a79884265b50f27d1417020e5 100644
 --- a/lib/ui/__tests__/gateConfirmRun.test.ts
@@ -7708,6 +8511,1009 @@ zhEMf_A{)R?(;t@!E+K+V{J02Hel?ZlL`5C;V_vkO5l<n!Ma14qZ_A5np<F+2A@MPE
 zi|ot3&kiJkJs&sx7%Po%sZKAAVyq<xawqQ?l_l2nnV<-&{ou%ns7-T+CnI0HP{0SS
 z_WuA_)Fn!=x)1WlbGD>5CB?HHe>WNw;Gb{!z-F9#TK;e*lGqxB!Mn!KXZpv@Ad8+i
 vlvZ9Qc1VEEHva&O0(l4udcds)(-fgY#sUDk6vvy}<YJ2gn7!rtU!4EhFO=pb
+
+literal 0
+HcmV?d00001
+
+diff --git a/public/saints/icons/demetrius-of-thessalonica-book.jpg b/public/saints/icons/demetrius-of-thessalonica-book.jpg
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f47382cd08018f053f3b46a7a9cb090d3a8c979
+GIT binary patch
+literal 51694
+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
 
 literal 0
 HcmV?d00001
