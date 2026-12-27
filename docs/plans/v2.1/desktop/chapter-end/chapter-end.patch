@@ -41,10 +41,10 @@ index c38c28fc..3b63869f 100644
     // each beside parts of its own, and an element that reaches the browser
     // a moment after the screen does (the page arrives in pieces) is checked
 diff --git a/app/globals.css b/app/globals.css
-index dc764080..54e0d586 100644
+index dc764080..4a14999a 100644
 --- a/app/globals.css
 +++ b/app/globals.css
-@@ -721,7 +721,8 @@ html.is-native .below-topbar {
+@@ -721,10 +721,27 @@ html.is-native .below-topbar {
     drawn and then taken away. The element names lift these over the apps'
     own `native-md-block`. */
  html[data-bible-intro-seen] details[data-before-you-read],
@@ -54,7 +54,26 @@ index dc764080..54e0d586 100644
   display: none;
  }
  
-@@ -13615,7 +13616,7 @@ html[data-candle-season] .prayer-light-breath {
++/* ── A chapter's room, on a tablet in the apps ──
++   The website has its footer under a chapter; an app's page ends with the chapter. Under the last verse there is room
++   for it to come up to where the place is kept (KEPT_AT, lib/ui/readingPlace.ts), or a tall screen would stop at
++   "v 19 of 21". And a chapter that fits on one screen (Psalm 116) still scrolls a little, or its first swipe would be
++   a pull past the end and open the next (lib/reader/pullOnward.ts). Until 2026-12-27 the half screen that named the
++   next chapter a second time gave both (docs/plans/v2.1/desktop/chapter-end/). No phone is this tall, and on every
++   phone the end itself is room enough. */
++@media (min-height: 1000px) {
++ html.is-native [data-chapter-foot] {
++  min-height: 40dvh;
++ }
++ html.is-native [data-chapter-page] {
++  min-height: 110dvh;
++ }
++}
++
+ /* ── One bar on a phone's browser, the tabs too (2.1) ──
+    His yes of 2026-12-14 to the minimalist batch, 2: "drop the second header
+    row with Plus/search/bell". On a phone's browser the tabs (Prayers, the
+@@ -13615,7 +13632,7 @@ html[data-candle-season] .prayer-light-breath {
  }
  
  /* A finish, the same at every end: a rule (components/prayers/service/RuleEnd.tsx), a rope (components/prayers/
@@ -63,7 +82,7 @@ index dc764080..54e0d586 100644
     middle (.page-open-rule). It closes with that line drawn again, and this time it becomes the mark: Purify's cross (the
     owner, 2026-12-19: "replace the candle with our logo"), or the candle of a rule. Nothing stands behind it: until
     2026-12-26 it was a soft pool of light ("i dont like that glow/highlight design ... lets use a better design direction
-@@ -13670,6 +13671,22 @@ html[data-candle-season] .prayer-light-breath {
+@@ -13670,6 +13687,27 @@ html[data-candle-season] .prayer-light-breath {
  @keyframes rule-words-settle {
   from { opacity: 0; transform: translateY(8px); }
  }
@@ -73,12 +92,17 @@ index dc764080..54e0d586 100644
 +}
 +/* The way on under it (components/reader/WayOn.tsx): while the page is held past its end, its quiet line and its chevron
 +   come up to full ink in the time the hold takes (lib/reader/usePullOnward.ts, HOLD_MS), then it opens. Let go of, they
-+   go quiet again. */
++   go quiet again. By opacity, never by colour: a colour is painted again on every frame, under the reader's finger, and
++   made the pull slower than it was (docs/plans/v2.1/desktop/chapter-end/). Light's quiet ink is 70, as the shares above say. */
 +[data-way-on] :is([data-way-line], svg) {
-+ transition: color 450ms linear;
++ opacity: 0.6;
++ transition: opacity 450ms linear;
 +}
-+[data-way-on][data-held] :is([data-way-line], svg) {
-+ color: var(--color-paper);
++:where(html[data-reading-mode="parchment"]) [data-way-on] :is([data-way-line], svg) {
++ opacity: 0.7;
++}
++html [data-way-on][data-held] :is([data-way-line], svg) {
++ opacity: 1;
 +}
 +:where([data-motion="reduce"]) [data-way-on] :is([data-way-line], svg) {
 + transition: none;
@@ -334,7 +358,7 @@ index 2a6e35f7..00000000
 - );
 -}
 diff --git a/components/bible/ChapterScreen.tsx b/components/bible/ChapterScreen.tsx
-index aca864c2..410c15cc 100644
+index aca864c2..51fa2f40 100644
 --- a/components/bible/ChapterScreen.tsx
 +++ b/components/bible/ChapterScreen.tsx
 @@ -9,11 +9,10 @@ import { BookChapterSidebar } from "@/components/bible/BookChapterSidebar";
@@ -367,32 +391,98 @@ index aca864c2..410c15cc 100644
    /** The phone's bar over the chapter. The page mounts it; see below. */
    topBar: ReactNode;
    reader: ReactNode;
-@@ -500,11 +502,13 @@ export function ChapterScreen({
+@@ -239,7 +241,7 @@ export function ChapterScreen({
+         {/* On a phone and a tablet the page starts under the round plates
+             (under-plates, globals.css): the plates' row and the design's
+             space under it. The computer's header is 72px tall and fixed. */}
+-        <section className="flex-1 px-5 md:px-10 under-plates md:pt-16 pb-10 md:pb-16 safe-pb-reader min-w-0">
++        <section className="flex-1 px-5 md:px-10 under-plates md:pt-16 pb-10 md:pb-16 safe-pb-reader min-w-0" data-chapter-page="">
+           <div className="mx-auto max-w-[1200px] w-full">
+             {/* The computer's toolbar: one row of the reader's pills in two
+                 groups, "which scripture" on the left (Translation, Book,
+@@ -500,44 +502,47 @@ export function ChapterScreen({
                      (components/onboarding/DayFrame.tsx). */}
                  <DayKeptAt />
  
 -                <ChapterPager slug={slug} chapter={chapter} v={licensedId ?? undefined} />
-+                {/* The chapter's own end: the finish, and the next chapter, which opens by a tap or by reading on past the
-+                    end (his yes of 2026-12-26, docs/plans/chapter-end/). */}
-+                <ChapterEnd key={`${slug}/${chapter}`} slug={slug} chapter={chapter} v={licensedId ?? undefined} nextLine={nextLine} />
++                {/* Everything under the last verse. On a tablet in the apps it has a least height, so the last verse can come up
++                    to where the place is kept (app/globals.css, [data-chapter-foot]). */}
++                <div data-chapter-foot="">
++                  {/* The chapter's own end: the finish, and the next chapter, which opens by a tap or by reading on past the
++                      end (his yes of 2026-12-26, docs/plans/chapter-end/). */}
++                  <ChapterEnd key={`${slug}/${chapter}`} slug={slug} chapter={chapter} v={licensedId ?? undefined} nextLine={nextLine} />
  
-                 {/* What readers are saying about this chapter in Community, and a
-                     way to start a conversation about it. */}
+-                {/* What readers are saying about this chapter in Community, and a
+-                    way to start a conversation about it. */}
 -                <ChapterDiscussions book={slug} bookName={book.name} chapter={chapter} />
-+                <ChapterDiscussions book={slug} bookName={t(`bible.books.${slug}`)} chapter={chapter} />
++                  {/* What readers are saying about this chapter in Community, and a
++                      way to start a conversation about it. */}
++                  <ChapterDiscussions book={slug} bookName={t(`bible.books.${slug}`)} chapter={chapter} />
  
-                 {/* The computer's keys. A tablet in the apps reads as a phone does. */}
-                 {!usingLicensed && (
-@@ -536,9 +540,6 @@ export function ChapterScreen({
-                   </Link>
-                 ) : null}
+-                {/* The computer's keys. A tablet in the apps reads as a phone does. */}
+-                {!usingLicensed && (
+-                  <p className="hidden md:block native-md-hidden mt-10 mb-3 font-sans text-eyebrow text-paper/55 leading-[1.6]" data-reader-chrome>
+-                    ← → <T k="bible.readerShortcuts" />
+-                  </p>
+-                )}
+-
+-                {!usingLicensed && (
+-                  <p className="mt-6 md:mt-3 font-sans text-eyebrow text-paper/55 leading-[1.6]">
+-                    <T k={downloaded ? `bible.downloads.source.${downloaded.bible.id}` : "bible.chapterSources"} />
+-                    {webGreekHere && interlinearOn ? (
+-                      <>
+-                        {" "}
+-                        <T k={book.testament === "NT" ? "bible.downloads.greekBeside.nt" : "bible.downloads.greekBeside.ot"} />
+-                      </>
+-                    ) : null}
+-                  </p>
+-                )}
+-                {/* The GPL asks that its terms travel with the text (the Almeida of 1911): its page, offline in the
+-                    apps, on a line of its own under the source, so the source keeps its even lines. */}
+-                {!usingLicensed && downloaded && LICENCE_PAGES[downloaded.bible.id] ? (
+-                  <Link
+-                    href={LICENCE_PAGES[downloaded.bible.id]}
+-                    data-licence-link={downloaded.bible.id}
+-                    className="inline-flex min-h-11 items-center font-sans text-eyebrow text-paper/55 underline underline-offset-2 decoration-paper/30 hover:text-paper"
+-                  >
+-                    <T k="credits.gpl.link" />
+-                  </Link>
+-                ) : null}
++                  {/* The computer's keys. A tablet in the apps reads as a phone does. */}
++                  {!usingLicensed && (
++                    <p className="hidden md:block native-md-hidden mt-10 mb-3 font-sans text-eyebrow text-paper/55 leading-[1.6]" data-reader-chrome>
++                      ← → <T k="bible.readerShortcuts" />
++                    </p>
++                  )}
  
 -                {/* The next chapter, waiting at the foot: scroll on into it (1.7). */}
 -                <KeepScrolling slug={slug} chapter={chapter} v={licensedId ?? undefined} />
--
++                  {!usingLicensed && (
++                    <p className="mt-6 md:mt-3 font-sans text-eyebrow text-paper/55 leading-[1.6]">
++                      <T k={downloaded ? `bible.downloads.source.${downloaded.bible.id}` : "bible.chapterSources"} />
++                      {webGreekHere && interlinearOn ? (
++                        <>
++                          {" "}
++                          <T k={book.testament === "NT" ? "bible.downloads.greekBeside.nt" : "bible.downloads.greekBeside.ot"} />
++                        </>
++                      ) : null}
++                    </p>
++                  )}
++                  {/* The GPL asks that its terms travel with the text (the Almeida of 1911): its page, offline in the
++                      apps, on a line of its own under the source, so the source keeps its even lines. */}
++                  {!usingLicensed && downloaded && LICENCE_PAGES[downloaded.bible.id] ? (
++                    <Link
++                      href={LICENCE_PAGES[downloaded.bible.id]}
++                      data-licence-link={downloaded.bible.id}
++                      className="inline-flex min-h-11 items-center font-sans text-eyebrow text-paper/55 underline underline-offset-2 decoration-paper/30 hover:text-paper"
++                    >
++                      <T k="credits.gpl.link" />
++                    </Link>
++                  ) : null}
++                </div>
+ 
                  {/* Mobile + tablet: commentary is opened on demand via the
                      verse-number glyph; ChapterReader owns the MobileCommentarySheet. */}
-               </div>
 diff --git a/components/bible/ChapterVerseStatus.tsx b/components/bible/ChapterVerseStatus.tsx
 index 6f94f324..12ec405e 100644
 --- a/components/bible/ChapterVerseStatus.tsx
@@ -650,7 +740,7 @@ index 00000000..a48b4669
 +}
 diff --git a/components/reader/WayOn.tsx b/components/reader/WayOn.tsx
 new file mode 100644
-index 00000000..f788826d
+index 00000000..70e206a3
 --- /dev/null
 +++ b/components/reader/WayOn.tsx
 @@ -0,0 +1,80 @@
@@ -710,14 +800,14 @@ index 00000000..f788826d
 +      <Link ref={row} href={href} data-way-on="" className="tap-press block min-h-11 py-2 text-start">
 +        <span className="flex items-center justify-between gap-3">
 +          <span className="min-w-0 font-sans text-lede font-semibold text-paper">{name}</span>
-+          <ChevronRight size={16} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
++          <ChevronRight size={16} className="shrink-0 text-paper rtl:-scale-x-100" />
 +        </span>
 +        {line ? (
 +          <span
 +            data-way-line=""
 +            lang={words?.lang}
 +            dir={textDir(words?.lang)}
-+            className={cn("mt-0.5 block truncate text-body leading-normal text-paper/60 *:inline-block", FONT_CLASSES[font])}
++            className={cn("mt-0.5 block truncate text-body leading-normal text-paper *:inline-block", FONT_CLASSES[font])}
 +            // The one font that has every accent of it (components/bible/DownloadedChapter.tsx).
 +            style={words?.lang === "grc" ? { fontFamily: "var(--font-greek), serif" } : undefined}
 +          >
@@ -764,10 +854,10 @@ index e944ddf1..2b88cdd7 100644
  //
 diff --git a/lib/bible/__tests__/chapterEnd.test.ts b/lib/bible/__tests__/chapterEnd.test.ts
 new file mode 100644
-index 00000000..68961594
+index 00000000..c2e1a25e
 --- /dev/null
 +++ b/lib/bible/__tests__/chapterEnd.test.ts
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,108 @@
 +// A chapter's own end (his yes of 2026-12-26, docs/plans/chapter-end/): "Chapter read", and the next chapter as the one
 +// way on. What a reader would notice if this broke: a word of Scripture cut in half, the old cards back under it, a
 +// finish over a reading that is only part of a chapter, or a next chapter named in words that are not that chapter's.
@@ -860,7 +950,14 @@ index 00000000..68961594
 +  it("holds the ink as long as the pull is held", () => {
 +    const hold = /HOLD_MS = (\d+);/.exec(read("lib/reader/usePullOnward.ts"))?.[1];
 +    expect(hold).toBe("450");
-+    expect(read("app/globals.css")).toContain(`[data-way-on] :is([data-way-line], svg) {\n transition: color ${hold}ms linear;`);
++    expect(read("app/globals.css")).toContain(`[data-way-on] :is([data-way-line], svg) {\n opacity: 0.6;\n transition: opacity ${hold}ms linear;`);
++  });
++
++  it("leaves a tablet's page in the apps the room to keep the last verse, and to scroll before it turns", () => {
++    expect(screen).toContain('<div data-chapter-foot="">');
++    expect(screen).toMatch(/<section className="[^"]*" data-chapter-page="">/);
++    const css = read("app/globals.css");
++    expect(css).toContain("@media (min-height: 1000px) {\n html.is-native [data-chapter-foot] {\n  min-height: 40dvh;\n }\n html.is-native [data-chapter-page] {\n  min-height: 110dvh;\n }\n}");
 +  });
 +
 +  it("is said in every language, each in its own words", () => {
