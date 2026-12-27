@@ -29,9 +29,9 @@ export function terms(text) {
   for (const part of String(text).split(/[,;]\s*/)) {
     const t = part.replace(/[–—]/g, "-").replace(/\([^)]*\)/g, "").trim();
     if (!t || t === "?") continue;
-    const end = "(\\?|(?:c\\. ?)?\\d{1,4}\\??)";
+    const end = "(\\?|(?:(?:c\\.|before|after) ?)?\\d{1,4}\\??)";
     const year = (s) => (!s || s === "?" ? null : Number(s.replace(/\D/g, "")));
-    const about = (s) => !!s && /c\.|\?/.test(s);
+    const about = (s) => !!s && /c\.|\?|before|after/.test(s);
     let m;
     if ((m = new RegExp(`^${end}\\s*-\\s*${end}$`).exec(t))) out.push({ from: year(m[1]), to: year(m[2]), fromAbout: about(m[1]), toAbout: about(m[2]) });
     else if ((m = new RegExp(`^${end}\\s*-$`).exec(t))) out.push({ from: year(m[1]), to: null, fromAbout: about(m[1]), toAbout: false, today: true });
@@ -99,6 +99,17 @@ export function check(line) {
       if (!m || !(+m[2] >= 1 && +m[2] <= (MONTHS[m[1]] ?? 0))) say(`${who}: "${r.feast}" is not a day`);
     }
     if (r.page && !pages().has(r.page)) say(`${who}: the app has no saint's page "${r.page}"`);
+    if (r.within) {
+      const w = terms(r.within)?.[0];
+      if (r.served) say(`${who}: years of his own, and years with others`);
+      if (!w || w.from === null || w.to === null) say(`${who}: "${r.within}" is not a stretch of years`);
+      else {
+        if (rows.filter((o) => o.within === r.within).length < 2) say(`${who}: the years ${r.within} are said to be given for several, and he stands alone`);
+        if (w.from > last && !outOfOrder.some((o) => o.name === r.name)) say(`${who} (within ${r.within}) stands below a man who began in ${last}`);
+        last = Math.min(last, w.from);
+        if (rows[i + 1]?.within !== r.within) spans.push({ name: `those of ${r.within}`, from: w.from, to: w.to, fromAbout: false, toAbout: false, i });
+      }
+    }
     const t = terms(r.served);
     if (!t) say(`${who}: "${r.served}" is not years`);
     else if (t.length) {
@@ -117,7 +128,7 @@ export function check(line) {
   }
   if (rows.length && !line.ends && !/-$/.test(rows[0].served)) say("the first row does not serve today, and the line does not say where it ends");
   for (const o of outOfOrder) if (!o.why || !seen.has(o.name)) say(`${o.name} is said to stand out of order: his reason or his row is missing`);
-  for (const s of sure) if (!terms(s.years)?.length || !s.say) say(`how sure ${s.years || "a stretch"} is: its years or its words are missing`);
+  for (const s of sure) if (!terms(s.years)?.length || !s.say) say(`what is said of ${s.years || "a stretch"}: its years or its words are missing`);
 
   // No empty stretch that is not explained: the years nobody covers.
   const covered = [...spans].sort((a, b) => a.from - b.from);
@@ -187,7 +198,7 @@ const link = (s) => {
   const more = [s.alsoAt ?? []].flat();
   return `[${s.publisher}, "${s.title}"](${s.url})${more.length ? ` (${more.map((u, i) => `[${i + 2}](${u})`).join(", ")})` : ""}, read ${s.read}${s.rows ? `. For: ${s.rows}` : ""}${s.of ? `. ${s.of}` : ""}`;
 };
-const named = (r) => `${r.name}${r.served ? `, ${r.served}` : ""}`;
+const named = (r) => `${r.name}${r.served ? `, ${r.served}` : r.within ? `, within ${r.within}` : ""}`;
 
 function section(line) {
   const saints = line.rows.filter((r) => r.saint);
@@ -198,7 +209,7 @@ function section(line) {
   for (const s of line.second) out.push(`- **Checked against:** ${link(s)}`);
   for (const s of line.also ?? []) out.push(`- **Also read:** ${link(s)}`);
   for (const [k, s] of Object.entries(line.marks)) out.push(`- **Whose mark, "${k}"** (${saints.filter((r) => r.mark.includes(k)).length}): ${link(s)}`);
-  for (const s of line.sure ?? []) out.push(`- **How sure, ${s.years}:** ${s.say}`);
+  for (const s of line.sure ?? []) out.push(`- **Of the years ${s.years}:** ${s.say}`);
   if (saints.length) out.push("", `**The saints:** ${[...saints].reverse().map((r) => `${r.name}${r.feast || r.elsewhere ? ` (${[r.feast, r.elsewhere].filter(Boolean).join("; ")})` : ""} [${r.mark.join(", ")}]`).join("; ")}.`);
   const noDay = saints.filter((r) => !r.feast);
   if (noDay.length) out.push("", `**Saints with no day in a source we read:** ${noDay.map((r) => r.name).join(", ")}.`);
@@ -209,7 +220,7 @@ function section(line) {
   table("Out of the order of their years", ["Who", "Why"], (line.outOfOrder ?? []).map((o) => [o.name, o.why]));
   table("Named in a list, and not in the line", ["Who", "Years", "In", "Why he is not in the line"], (line.left ?? []).map((l) => [l.name, l.served, l.from, l.why]));
   table("Where the line does not keep the first list's own words", ["In the line", "The list prints", "Why"], line.rows.filter((r) => r.why).map((r) => [named(r), r.own || "nothing", r.why]));
-  table("Where the second list differs", ["The line", "The second list"], line.rows.filter((r) => r.second && (compare(r.served, r.second) !== "same" || r.differs)).map((r) => [`${r.name}, ${r.served || "no years"}`, r.second]));
+  table("Where the second list differs", ["The line", "The second list"], line.rows.filter((r) => r.second && (compare(r.served, r.second) !== "same" || r.differs)).map((r) => [`${r.name}, ${r.served || (r.within ? `within ${r.within}` : "no years")}`, r.second]));
   const only = line.rows.filter((r) => !r.second);
   if (only.length) out.push("", `**Not in the second list:** ${only.map(named).join("; ")}.`);
   return out.join("\n");
