@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 12:31 · Ven · "Under 80 percent" (his button, to "What does your week's limit show now?"). So the chats that wait for his own press may go on now, the heritage list first; the last fifth stays 2.1's
 - 12:29 · 2.1's gate, its checker · walk 1 passed whole, nothing the older apps ask for is lost. One small old fault: at 360 wide the patron saint's name on Profile breaks inside a word (Greek, Georgian; 14 languages at larger letters). It is mended in the same move as Ven's two small changes
 - 12:26 · Ven · "Yes to both changes": our own picture over "Join Plus" in place of the icon held in Venice, and on a narrow phone the flame steps aside where "Prayers" or "Bible" would be cut. Both go into 2.1: the final build's chat makes them on the named commit since 12:27, round 1's checker looks, then the walks run once more
 - 12:20 · Ven · "Yes to both prayers": the prayers after Communion and for the departed, their modern English and the same words over a reader's own included. 2.1's named commit holds them already, so nothing moves. They go into the website's round 2 (tree `dc47d28f`, every patch goes on plainly), and stay on the priest's list
