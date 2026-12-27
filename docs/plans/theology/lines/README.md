@@ -58,6 +58,7 @@ As Constantinople's file, newest first, with these differences: one row for each
 | The Church of Rome | St. Peter | 150 | 70 | 9 | 9 |
 | Constantinople | St. Andrew | 268 | 62 | 62 | 24 |
 | The Church of Cyprus | St. Barnabas | 76 | 15 | 1 | 1 |
+| The Church of Greece | St. Dionysius | 119 | 8 | 2 | 2 |
 | The Georgian Orthodox Church | Its first bishop, in the time of St. Nino | 150 | 16 | 0 | 0 |
 | The Russian Orthodox Church | Constantinople, 988 | 65 | 23 | 2 | 2 |
 | The Serbian Orthodox Church | Constantinople, by St. Sava, 1219 | 57 | 17 | 1 | 1 |
@@ -942,6 +943,215 @@ Done, and not gathered again: `data/history/succession/constantinople.json`, `li
 ## Greece (Athens)
 
 <!-- greece: written by check.mjs -->
+**119 bishops, 8 saints.** From Hierotheus, before 52, to Ieronymos II, 2008-.
+
+- **The line follows:** [The Church of Greece, "Αρχιεπίσκοποι Αθηνών, Πρόεδροι Ιεράς Συνόδου"](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/archiepiskopos) ([2](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/archiepiskopos/archiepiskopos-ieronymos/diatelesantes-proedroi-i-synodou), [3](https://ecclesiagreece.gr/greek/archbishop/arch_list.html)), read 2026-12-27. For: Neophytos V to Ieronymos II (1833 to today). The Church's own list, on its own site: twenty men, with their surnames and years, under the heading "Archbishops of Athens, Presidents of the Holy Synod". It begins in 1833, and we found no list of those before on the site
+- **And then:** [Orthodox Encyclopedia (Moscow), "Афины: Епископы, митрополиты и архиепископы А."](https://www.pravenc.ru/text/77100.html), read 2026-12-27. For: Hierotheus to Neophytos IV, and Dionysius II, Gregory IV and Anthimos VII. In its article on Athens (volume 4, pages 92 to 103), by A. M. Kriukov and O. E. Petrunina. It has 117 entries, from Hierotheus to Christodoulos, and nobody between 1780 and 1820. It gives a numeral only to a few. The men stand here in its order, but for Anthimos I
+- **And then:** [Manuel Gedeon, "Letter of January 31, 1891, in D. Kampouroglous, Μνημεία της ιστορίας των Αθηναίων, volume II, pages 254 to 260"](https://archive.org/details/mnemeiateshistor02kamp), read 2026-12-27. For: Benedict, Athanasios III and Gregory III (1781 to 1820). Out of the minutes of the Synod of Constantinople, in the codices of its Patriarchate, which he looked through for the metropolitans of Athens. The three stand on page 259. He says there that the series is broken, and that papers found later may correct much of it
+- **Checked against:** [Orthodoxia News Agency, "Σαν σήμερα το 1850: Η Εκκλησία της Ελλάδος λαμβάνει την Αυτοκεφαλία"](https://www.orthodoxianewsagency.gr/pdf.php?id=874094), read 2026-12-27. For: Neophytos V to Ieronymos II. Of June 29, 2023, with its own list of the Metropolitans and Archbishops since 1850. It does not copy the first list: it gives numerals, and other years for Theophilos and Ieronymos I
+- **Checked against:** [Grpolitika, "Ιστορικός επισκοπικός κατάλογος Αθηνών"](https://grpolitika.webnode.gr/l/episkopo-athinon/), read 2026-12-27. For: Theocharistos to Anthimos VII, with John I and Olympios. Of March 23, 2020. A private site, and the list is not signed. It names what it is made from: the Archdiocese of Athens's own page (iaath.gr, closed to us), Georgios Konstantinidis's History of Athens (1887), and Dimitrios Kampouroglous's History of Athens, volume I (1889). It does not copy the encyclopedia: many of its years are others, and so are some of its men, and it puts Dionysius before Hierotheus. It is the fullest list we could open beside it, and it is used to compare, never to correct
+- **Checked against:** [The Archdiocese of Athens, "Ιστορία της Εκκλησίας των Αθηνών από το 50 έως το 733"](https://www.orthodoxianewsagency.gr/pdf.php?id=57668), read 2026-12-27. For: Hierotheus to Andrew, but for Olympios, John I and Theophylact I. Its own short history of the first centuries, signed "From the Holy Archdiocese of Athens", as the Orthodoxia News Agency printed it on April 4, 2019. It names thirteen of the sixteen from Hierotheus to Andrew, and does not say which of the first two came first
+- **Also read:** [Eusebius of Caesarea, "Church History, Book III, chapter 4; Book IV, chapters 3 and 23"](https://www.ccel.org/ccel/schaff/npnf201.iii.viii.iv.html) ([2](https://www.ccel.org/ccel/schaff/npnf201.iii.ix.iii.html), [3](https://www.ccel.org/ccel/schaff/npnf201.iii.ix.xxiii.html)), read 2026-12-27. Translated by A. C. McGiffert, 1890, in the public domain. He calls Dionysius the Areopagite the first bishop of Athens. He names Publius, who died a martyr, and Quadratus after him. All three he has from Dionysius, bishop of Corinth. In another place he tells of a Quadratus who wrote to the Emperor Hadrian in defense of the Christians, and does not call that one a bishop. He does not name Hierotheus or Narcissus there
+- **Also read:** [Orthodox Encyclopedia (Moscow), "Иаков I, митр. Афинский; Иаков II; Мелетий II; Неофит II"](https://www.pravenc.ru/text/200299.html) ([2](https://www.pravenc.ru/text/200301.html), [3](https://www.pravenc.ru/text/2562864.html), [4](https://www.pravenc.ru/text/2565000.html)), read 2026-12-27. Its own articles on Iakovos I, Iakovos II, Meletios II and Neophytos III (Patriarch of Constantinople from 1602). They have the same years as its list. The first two rest on Chrysostomos Papadopoulos, Η Εκκλησία Αθηνών (Athens, 1928), himself Archbishop of Athens, a book we could not open
+- **Also read:** [Dimitrios Kampouroglous, "Μνημεία της ιστορίας των Αθηναίων, volume I (Athens, 1889)"](https://archive.org/details/mnemeiateshistor01kamp), read 2026-12-27. Papers on the history of Athens. A chronicle written in August 1606 (pages 89 and 90): Laurentios came on January 2, 1528, Kallistos in August 1550, Sophronios I in April 1565. The so-called Chronicle of Anthimos (page 98): Meletios II after Cyril II in 1703, Iakovos II in 1714, Zacharias in 1736, Anthimos VI in 1741. The diary of Ioannis Benizelos, kept in the city from 1754 (pages 99 to 131): the comings and goings of Anthimos VI, Bartholomew, Benedict, Athanasios III and Gregory III
+- **Also read:** [Dimitrios Kampouroglous, "Μνημεία της ιστορίας των Αθηναίων, volume II (Athens, 1890)"](https://archive.org/details/mnemeiateshistor02kamp), read 2026-12-27. The acts of election out of the codices of the Patriarchate of Constantinople (pages 262 to 269): Samuel on April 3, 1602, Nathanael on December 3, 1602, Sophronios II on December 9, 1633, Daniel in 1636, Anthimos IV in June 1655, Iakovos I on June 6, 1676. A study by T. D. Neroutsos (pages 171 to 178), a note by A. Papadopoulos-Kerameus on the years about 1593 (pages 198 to 201), and acts that name bishops of the 15th century (pages 224 to 229)
+- **Also read:** [Dimitrios Kampouroglous, "Μνημεία της ιστορίας των Αθηναίων, volume III (Athens, 1892)"](https://archive.org/details/mnemeiateshistor03kamp), read 2026-12-27. Notes written in an old book in Athens (pages 240 and 241): Anthimos VI died on January 12, 1764, Bartholomew on November 4, 1781; Benedict came on February 14, 1782; Athanasios III died on September 7, 1799; Anthimos VII was Metropolitan from April 4, 1828
+- **Also read:** [The Church of Greece, "Ι. Χ. Κωνσταντινίδης, Θεόφιλος Βλαχοπαπαδόπουλος; Προκόπιος Α' Γεωργιάδης"](https://www.ecclesiagreece.gr/greek/press/theologia/material/1972_3_4_8_Konstantinidis.pdf) ([2](https://www.ecclesiagreece.gr/greek/press/theologia/material/1973_1_2_9_Konstantinidis.pdf)), read 2026-12-27. In its journal Θεολογία, 1972 and 1973: the lives of the two Metropolitans, out of the acts of the Synod, with the election of 1873 that was held void
+- **Also read:** [Antonia Kyriatzi, "Οι προσπάθειες της Ι. Μητροπόλεως Θεσσαλονίκης για την αντιμετώπιση της οικονομικής και κοινωνικής κρίσης κατά την περίοδο της Κατοχής"](https://ejournals.lib.auth.gr/synthesis/article/download/4632/4730), read 2026-12-27. In the journal Synthesis of the University of Thessaloniki, volume 3, number 2: pages 32 to 34, on the elections of 1938 and what followed in 1941
+- **Also read:** [F. Miklosich and J. Müller, "Acta patriarchatus Constantinopolitani, volume I (Vienna, 1860)"](https://archive.org/details/actaetdiplomata00graegoog), read 2026-12-27. Act 224, before May 1366 (pages 483 and 484), on the hieromonk Neophytos, and the Synods in which a metropolitan of Athens sits without his name (1365, January 1368, May 1371)
+- **Also read:** [Spyridon Lambros, "Αι Αθήναι περί τα τέλη του δωδεκάτου αιώνος (Athens, 1878)"](https://archive.org/details/haiathnaiperita00lampgoog), read 2026-12-27. Pages 20 to 24, on the year in which Michael Choniates came to Athens
+- **Also read:** [Jean Darrouzès, "Obit de deux métropolites d'Athènes, Léon Xéros et Georges Bourtzès, d'après les inscriptions du Parthénon"](https://www.persee.fr/doc/rebyz_0766-5598_1962_num_20_1_1287), read 2026-12-27. In the Revue des études byzantines, volume 20 (1962), pages 190 to 196. Only its first page could be read
+- **Also read:** [August Mommsen, "Athenae Christianae (Leipzig, 1868)"](https://archive.org/details/athenaechristia00mommgoog), read 2026-12-27. Page 37: the words written on the columns of the Parthenon name many of the bishops and their years. They call them bishops first (about the 9th century), then archbishops (about the 10th), and at last metropolitans
+- **Also read:** [saint.gr, a Greek synaxarion, "Κατάλογοι ιεραρχών: Εκκλησία της Ελλάδος"](https://www.saint.gr/5/hierarchesdetails.aspx), read 2026-12-27. Its own list of the bishops of Athens. It goes together with lists that anyone may change, down to a slip (Michael for Misail), so nothing here rests on it. It is the only other one that has Phantinos (1440 to 1443), and its numerals are the line's
+- **Also read:** [Orthodoxia News Agency, "22 Νοεμβρίου: Εορτάζει ο Άγιος Άνθιμος Μητροπολίτης Αθηνών και Ευρίπου, ο νέος Ομολογητής"](https://www.orthodoxianewsagency.gr/pdf.php?id=1385347), read 2026-12-27. Of November 22, 2025, by the theologian Lambros Skontzos. It says that the day Anthimos died is not known, and that November 22 was set for him. It does not say by whom. The Church's calendar has another Anthimos on that day, a martyr
+- **Also read:** [The Church of Greece, "Archbishop Ieronymos: Biographical Note"](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/en/archbishop/archbishop-ieronymos/biographical-note), read 2026-12-27. For the English form of his name. He was elected on February 7, 2008
+- **Also read:** [Orthodox Times, "Archbishop of Athens: May Christ guide us through the challenges of the new year"](https://orthodoxtimes.com/archbishop-of-athens-may-christ-guide-us-through-the-challenges-of-the-new-year/), read 2026-12-27. Of December 25, 2026: Archbishop Ieronymos serves today
+- **Whose mark, "greece"** (7): [The Church of Greece, "Συναξαριστής"](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/alla/synaxaristes/oktobrios) ([2](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/?option=com_content&view=article&id=746), [3](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/?option=com_content&view=article&id=747), [4](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/?option=com_content&view=article&id=774), [5](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/?option=com_content&view=article&id=541), [6](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/?option=com_content&view=article&id=574), [7](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/?option=com_content&view=article&id=655), [8](https://www.ecclesiagreece.gr/ecclesiajoomla/index.php/el/?option=com_content&view=article&id=734)), read 2026-12-27. Its own calendar of saints, on its own site, all twelve months read. The addresses after the first are the days of Dionysius, Hierotheus, Narcissus, Publius, Leonides, Michael and Quadratus. On September 21 it has the Apostle Quadratus the Apologist, who died in 130, and does not call him a bishop of Athens; the Archdiocese of Athens, in its own history, counts him among its bishops. For a priest. It has Michael die in 1220, where the lists have 1222. It does not have Anthimos
+- **Whose mark, "diakonia"** (5): [Apostoliki Diakonia, the Church of Greece's own publisher, "Εορτολόγιο Αγίων"](https://apostoliki-diakonia.gr/eortologio-agion?month=october) ([2](https://apostoliki-diakonia.gr/eortologio-agion?month=march), [3](https://apostoliki-diakonia.gr/eortologio-agion?month=april), [4](https://apostoliki-diakonia.gr/eortologio-agion?month=september), [5](https://apostoliki-diakonia.gr/eortologio/october/3-october/), [6](https://apostoliki-diakonia.gr/eortologio/march/13-march/), [7](https://apostoliki-diakonia.gr/eortologio/april/15-april/)), read 2026-12-27. A second calendar of the Church, all twelve months read. It has five of them: Hierotheus on October 4, Publius on March 13 and Leonides on April 15, each as bishop of Athens; Dionysius on October 3, who was ordained bishop of Athens after Hierotheus; and the Apostle Quadratus on September 21, with no city. It puts Publius after Narcissus, and has Leonides die in peace in 250. From July on it is short, and it does not have Narcissus, Michael or Anthimos
+- **Whose mark, "chalkida"** (2): [The Metropolis of Chalkida, of the Church of Greece, "Τοπική Αγιολογία"](https://imchalkidos.gr/Site/wSite/PageUser.asp?Lang=1&Rec=97&PageRecID=63) ([2](https://www.orthodoxianewsagency.gr/pdf.php?id=1473336)), read 2026-12-27. Its own list of the saints of Euboea. It has Michael Choniates (July 4), and Anthimos the Confessor, Metropolitan of Athens and Euripus, with no day of his own. It keeps all the saints of Euboea together on the Sunday of the Paralytic, and the report of that feast on May 3, 2026 (the second address) names both
+- **Whose mark, "encyclopedia"** (8): [Orthodox Encyclopedia (Moscow), "The same list"](https://www.pravenc.ru/text/77100.html) ([2](https://www.pravenc.ru/text/293742.html), [3](https://www.pravenc.ru/text/178443.html), [4](https://www.pravenc.ru/text/2564686.html), [5](https://www.pravenc.ru/text/2661204.html), [6](https://www.pravenc.ru/text/1841648.html), [7](https://www.pravenc.ru/text/1841660.html), [8](https://www.pravenc.ru/text/2463405.html), [9](https://www.pravenc.ru/text/2563778.html), [10](https://www.pravenc.ru/text/114116.html)), read 2026-12-27. Its list marks five of them: Hierotheus, Dionysius, Narcissus, Quadratus and Leonides. Its own articles have the other three too: Publius, whom the Greek calendar keeps on March 13, Michael, on July 4, and Anthimos, whom it calls a confessor and gives no day. Its article on the Quadratus of September 21 calls him Bishop of Magnesia, and has a second tale by which he preached in Athens first; another is on the Quadratus who wrote to Hadrian
+- **Whose mark, "greek"** (8): [saint.gr, a Greek synaxarion, "Ορθόδοξος Συναξαριστής"](https://www.saint.gr/searchalphabet.aspx) ([2](https://www.saint.gr/2587/saint.aspx), [3](https://www.saint.gr/2579/saint.aspx), [4](https://www.saint.gr/1048/saint.aspx), [5](https://www.saint.gr/35/saint.aspx), [6](https://www.saint.gr/1012/saint.aspx), [7](https://www.saint.gr/1318/saint.aspx), [8](https://www.saint.gr/1998/saint.aspx), [9](https://www.saint.gr/43/saint.aspx), [10](https://www.saint.gr/2712/saint.aspx)), read 2026-12-27. The page of each man marked here was read, and none has the asterisk that it puts on a saint whom it could not confirm. It has Quadratus as "the one in Magnesia", and says that he became bishop of Athens. It gives Anthimos no day. Its page for October 12 (the last address) has the circular of the Archdiocese of Athens
+- **Whose mark, "russian"** (4): [Pravoslavie.ru, "Православный Церковный календарь"](https://days.pravoslavie.ru/Days/20261003.html) ([2](https://days.pravoslavie.ru/Days/20261004.html), [3](https://days.pravoslavie.ru/Days/20261031.html), [4](https://days.pravoslavie.ru/Days/20260921.html), [5](https://days.pravoslavie.ru/Days/20260104.html)), read 2026-12-27. The days are the church's own, by the old calendar. It has four of them, Hierotheus, Dionysius, Narcissus and Quadratus, and keeps the last three with the Seventy Apostles on January 4 as well. On March 13, April 15 and July 4 it does not have Publius, Leonides and Michael
+- **Of the years 52-96:** The Church's calendar calls Hierotheus the first bishop of Athens, and says that Dionysius followed him. The calendar of its publisher, Apostoliki Diakonia, has the two in the same order. Eusebius calls Dionysius the first, and does not name Hierotheus. The line has the two as the Church's calendars have them. For a priest.
+- **Of the years 52-200:** Eusebius names three of these men, Dionysius, Publius and Quadratus. The years of Narcissus, Publius and Quadratus differ from one source to the next, so the line gives only their century.
+- **Of the years 250-693:** The encyclopedia says that very little is known of the Church of Athens in late Roman times. The list has long empty stretches here.
+- **Of the years 693-1182:** From here on the men, and many of their years, are known from words written on the Parthenon, then the cathedral of Athens. The encyclopedia says that they are hard to read, and that what they mean is still debated. Jean Darrouzès says that they raise many difficulties about the years, since the writing is worn and was often misread.
+- **Of the years 1157-1182:** The sources do not agree on the men just before Michael Choniates. Jean Darrouzès reads on a column that George Bourtzes died on May 16, 1160, the last year of George II here; the second list has Bourtzes in 1180, as George IV. Spyridon Lambros reads that George Xeros died in January 1182, and holds that Michael came straight after him; the encyclopedia has a John from 1180 to 1182.
+- **Of the years 1205-1387:** The crusaders took Athens early in 1205, and Michael Choniates had to leave it. Later there was a Latin archbishop in the city. The encyclopedia says that the Metropolitans of Athens named in the later 13th and the 14th century had only the title, and that in 1387 Dorotheos I could come to the city.
+- **Of the years 1456-1528:** T. D. Neroutsos held that the city had no bishop in these 72 years (Mnemeia, volume II, page 173). The line keeps those whom the encyclopedia names. Two acts of the Patriarchate of Constantinople speak of two of them: of Dorotheos, in 1492 or 1493, as once exarch of Athens, and of Neophytos, in 1572, as its Metropolitan in the time of the Patriarch Niphon (pages 225 to 229).
+- **Of the years 1606-1633:** The codices of the Patriarchate, as Manuel Gedeon read them, have Anthimos III in 1606, and Theophanes after him, most likely from June 1612. They name neither Cyril I nor Metrophanes.
+- **Of the years 1770-1776:** The diary of Ioannis Benizelos, kept in the city, has Bartholomew away for seven years, until June 10, 1776, and does not name Neophytos IV. The codices of the Patriarchate have Neophytos resign in September 1774, and a hieromonk Gabriel elected after him.
+- **Of the years 1938-1941:** In 1938 the bishops elected Damaskinos by 31 votes to 30. The Council of State held the election void, and in December Chrysanthos was chosen. In 1941 a synod held the first election good, and Damaskinos took the throne (A. Kyriatzi, pages 32 to 34). The Church's own list has the two one after the other, and so does the line.
+
+**The saints:** Hierotheus (October 4) [greece, diakonia, encyclopedia, greek, russian]; Dionysius the Areopagite (October 3; October 12, with the saints of Athens, by a circular of its Archdiocese (1999); January 4, with the Seventy Apostles, in the Russian calendar) [greece, diakonia, encyclopedia, greek, russian]; Narcissus (October 31; January 4, with the Seventy Apostles, in the Russian calendar) [greece, encyclopedia, greek, russian]; Publius (March 13) [greece, diakonia, encyclopedia, greek]; Quadratus (September 21; September 22 also in Greek books, by the encyclopedia; January 4, with the Seventy Apostles, in the Russian calendar) [greece, diakonia, encyclopedia, greek, russian]; Leonides (April 15) [greece, diakonia, encyclopedia, greek]; Michael Choniates (July 4; the Sunday of the Paralytic, with all the saints of Euboea) [greece, chalkida, encyclopedia, greek]; Anthimos I the Confessor (the Sunday of the Paralytic, with all the saints of Euboea; November 22 by the Orthodoxia News Agency, which does not say who set that day) [chalkida, encyclopedia, greek].
+
+**Saints with no day in a source we read:** Anthimos I the Confessor.
+
+**Marks not taken**
+
+| Who | Whose mark | Why he is not a saint in the line |
+|---|---|---|
+| Klematios | The Archdiocese of Athens, in its own history of the first centuries | It says that he left behind him the name of a holy man. Neither the Church's calendar nor the Greek calendar has him. For a priest. |
+
+**Years with nobody**
+
+| Years | Why |
+|---|---|
+| 96-101 | Of the three who come next, Narcissus, Publius and Quadratus, only the century is sure. |
+| 200-250 | Leonides stands here. The list knows only the year he died. |
+| 250-301 | Olympios stands here. The list gives him no years. |
+| 500-601 | The list has nobody in the 6th century. |
+| 702-704 | The list knows Theocharistos only in 702, and Marinos only in 704. The second list has Marinos from 702. |
+| 704-713 | John III stands here. The list knows only the year he died. The second list has him from 704. |
+| 713-780 | The list has nobody here. The second list has a Theodosios in the 8th century, without years. |
+| 780-801 | The list knows Gregory I only in 780, and of the next only that they were of the 9th century. |
+| 913-922 | George I stands here. The list knows only the year he died. |
+| 926-945 | The list has nobody between Niketas II and Constantine. |
+| 945-981 | Constantine and Philip stand here. The list gives the one two years, about 945 or 975, and knows only the year the other died. |
+| 981-997 | The list has nobody between Philip and Theodegios. |
+| 1006-1027 | The list has nobody between Theodegios and Michael I. |
+| 1030-1038 | The list has nobody between Michael I and Leo I. |
+| 1060-1069 | Leo II stands here. The list knows only the year he died. |
+| 1069-1086 | The list has nobody between Leo II and John V Blachernites. |
+| 1086-1089 | The list knows John V Blachernites only in 1086. The second list has him still in 1087. |
+| 1222-1280 | The crusaders held the city, and there was a Latin archbishop in it. The list has a metropolitan in 1274, and does not know his name. |
+| 1280-1320 | The list has an Anthimos here, about 1300. He stands in the line by his own years, the last of them 1366. |
+| 1320-1366 | Anthimos I stands here. Only his last year is sure. The second list and the Metropolis of Chalkida have him from 1339. |
+| 1366-1371 | The Synod of Constantinople gave Athens into the care of a hieromonk, Neophytos, until a bishop was ordained. A metropolitan of Athens sits in the Synod in January 1368, and his name is not written. |
+| 1371-1387 | The list has nobody between Nikodemos and Dorotheos I. |
+| 1395-1432 | The list has nobody between Makarios I and Gervasios. The second list has Makarios until 1404. |
+| 1432-1440 | The list knows Gervasios only in 1432. |
+| 1440-1453 | The list knows Phantinos only about 1440, and Theodore about 1453. The second list has Theodore from 1438. |
+| 1453-1458 | The list knows Theodore only about 1453, and Isidore in 1458. The second list has Isidore in 1456. |
+| 1458-1472 | The list has nobody between Isidore and Dorotheos II. |
+| 1472-1489 | The list knows Dorotheos II only in 1472, and is not sure of that year. |
+| 1489-1498 | The list knows Anthimos II only in 1489, and Neophytos II only in 1498. The second list has Neophytos from 1492. |
+| 1498-1528 | The list has nobody between Neophytos II and Laurentios, who came to the city on January 2, 1528. |
+| 1606-1611 | The list has Anthimos III only in 1606. The second list has him until 1612, and the codices of the Patriarchate have Theophanes follow him in that year, most likely in June. |
+| 1611-1619 | The list knows Cyril I only about 1611, and Metrophanes about 1619. The codices of the Patriarchate have Theophanes here, most likely from June 1612. |
+| 1823-1827 | In the war for the freedom of Greece men who held the place of a bishop kept the see: Samuel of Elassona for a time, and Neophytos of Talantion, who is Neophytos V here. The codices of the Patriarchate have Dionysius II die in September, perhaps of 1827. |
+| 1830-1833 | The list ends Anthimos VII in 1830. The second list has him until July 27, 1833. |
+
+**Two at once**
+
+| Who | Why |
+|---|---|
+| Theodosios, Hypatios, Demetrios I, Savvas II | Of the first three the list says only that they were of the 9th century, in this order. Their years are not known. |
+| Theophylact II, Nicholas Hagiotheodorites, Michael Choniates | Of Theophylact II the list says only that he was of the 12th century, before Leo Xeros. His years are not known. |
+| Narcissus, Publius, Quadratus | They came one after another, in this order. The line gives only their century, since the sources do not agree on their years. |
+
+**Out of the order of their years**
+
+| Who | Why |
+|---|---|
+| Nikephoros | The list has him here. Of Theophylact II, above him, it says only that he was of the 12th century. |
+| John IV | The list has him here. Of Theodosios, Hypatios and Demetrios I, above him, it says only that they were of the 9th century. |
+| Adamantios | The list has him here. Of Theodosios, Hypatios and Demetrios I, above him, it says only that they were of the 9th century. |
+| Anatolios | The list has him here. Of John I, above him, it says only that he was of the 5th century. |
+| Athanasios I | The list has him here. Of John I, above him, it says only that he was of the 5th century. |
+| Modestos | The list has him here. Of John I, above him, it says only that he was of the 5th century. |
+| Pistos | The list has him here. Of Klematios, above him, it says only that he was of the 4th century. |
+
+**Named in a list, and not in the line**
+
+| Who | Years | In | Why he is not in the line |
+|---|---|---|---|
+| Antonios of Corfu | elected in 1873 | the Church's journal Θεολογία, 1973, pages 278 to 280 | The Synod elected him on July 28, 1873. The government did not accept it, he resigned, and on December 12 the government held the election void. The Church's own list does not have him. For a priest. |
+| Gabriel, of 1774 | elected in September 1774 | the codices of the Patriarchate of Constantinople (Gedeon, page 259) | The codices have him elected when Neophytos IV resigned, and the list on saint.gr has a Gabriel in 1781. Neither the first list nor the second has him. The diary kept in the city does not name him, and has Bartholomew back in 1776. |
+| Athanasios, of 1756 | 1756-1760 | the second list (Grpolitika) | Only the second list has him, between two times of Anthimos VI. The diary of Ioannis Benizelos names a hierarch Athanasios in July 1756, and has Anthimos again in 1758 and in 1760. The first list and the codices have Anthimos alone, from 1741 to 1764. |
+| Metrophanes, of 1593 | 1593 | the second list (Grpolitika) | Only the second list has him. A. Papadopoulos-Kerameus showed that there was no such man: the name of Theophanes had been misread (Mnemeia, volume II, pages 198 to 201). |
+| Gervasios, of 1462 | 1462 | the second list (Grpolitika) | Only the second list has him. |
+| Theophanes, of 1458 | 1458 | the second list (Grpolitika) | Only the second list has him, as the first of the name. |
+| Two men without a name | between 1364 and 1376; 1465-1466 | the second list (Grpolitika) | Only the second list has them. A metropolitan of Athens sits in the Synod of Constantinople in 1365, 1368 and 1371, and his name is not written. |
+| Neophytos, of 1366 | c. 1366 | the Orthodox Encyclopedia, and the second list (Grpolitika) | He was not the bishop. The act of the Synod of Constantinople gives him, a hieromonk, the care of Athens and Euripus only until a bishop of Athens is ordained (Acta, volume I, act 224). |
+| Kosmas, of 1339 | 1339 | the second list (Grpolitika) | Only the second list has him. |
+| A metropolitan without a name | 1274 | the Orthodox Encyclopedia | The list has him, and does not know his name. |
+| Michael, of the 12th century | 12th century | the second list (Grpolitika) | The first list does not have him. The second has him between Gerasimos and Theophylact II, without years. |
+| Theodosios, of the 8th century | 8th century | the second list (Grpolitika) | Only the second list has him, as the first of the name. |
+| Gregory, of the 7th century | 7th century | the second list (Grpolitika) | Only the second list has him, as the first of the name. |
+| Paul the Apostle | no years | the list on saint.gr | It puts him first. He brought the Gospel to Athens (Acts 17). No other list we read counts him as its bishop. |
+
+**Where the line does not keep the first list's own words**
+
+| In the line | The list prints | Why |
+|---|---|---|
+| Theophilos, 1862-1873 | Θεόφιλος Βλαχοπαπαδόπουλος, 1862-1871 | The list prints 1871 for his end. The Church's own journal has him Metropolitan until he died in 1873, and the Synod chose a successor on July 28 of that year (Θεολογία, 1972, pages 671 to 681, and 1973, page 278). |
+| Gregory III, 1799-1820 | 1799 κατὰ ὀκτώβριον, θανόντος τοῦ Ἀθηνῶν Ἀθανασίου ψηφίζεται ὁ ἱερομόναχος Γρηγόριος· οὗτος τὸν φεβρουάριον τοῦ 1820, θανόντος τοῦ Χαλκηδόνος Γερασίμου, μετετέθη εἰς τὴν μητρόπολιν Χαλκηδόνος. | The encyclopedia's list has nobody from 1780 to 1820. The codices have him elected in October 1799, and moved to Chalcedon in February 1820. |
+| Athanasios III, 1785-1787, 1796-1799 | 1781 κατὰ νοέμβριον, θανόντος τοῦ Ἀθηνῶν Βαρθολομαίου ψηφίζεται ὁ πρώην Πισσιδείας Βενέδικτος, ὅστις καθαιρεῖται τὸν ἰούλιον τοῦ 1785 καὶ ψηφίζεται ὁ πρώην μέγας πρωτοσύγκελλος Ἀθανάσιος. / 1799 κατὰ ὀκτώβριον, θανόντος τοῦ Ἀθηνῶν Ἀθανασίου ψηφίζεται ὁ ἱερομόναχος Γρηγόριος | The encyclopedia's list has nobody from 1780 to 1820. The codices have him elected in July 1785, and dead by October 1799. That he was away from 1787 to 1796, while Benedict had the see again, is from the diary of Ioannis Benizelos, written in Athens. The second list calls him the fourth of the name, since it counts an Athanasios of 1756. |
+| Benedict, 1781-1785, 1787-1796 | 1781 κατὰ νοέμβριον, θανόντος τοῦ Ἀθηνῶν Βαρθολομαίου ψηφίζεται ὁ πρώην Πισσιδείας Βενέδικτος, ὅστις καθαιρεῖται τὸν ἰούλιον τοῦ 1785 καὶ ψηφίζεται ὁ πρώην μέγας πρωτοσύγκελλος Ἀθανάσιος. Ὁ Βενέδικτος τὸν ἰούνιον τοῦ 1801 μετετέθη εἰς τὴν μητρόπολιν Βιδύνης. | The encyclopedia's list has nobody from 1780 to 1820. The codices have him elected in November 1781, and deposed in July 1785. His second time, from November 22, 1787 to 1796, is from the diary of Ioannis Benizelos, written in Athens. |
+| Bartholomew, 1764-1771, 1775-1781 | Варфоломей (1764-1771, 1775-1780) | The list prints 1780 for his end. A note of the time has him die on November 4, 1781, and the codices have his successor elected in that month, after his death. |
+| Anthimos IV, 1655-1676 | Анфим (1665-1676) | The list prints 1665 for his beginning. Daniel, before him, resigned in his favor on April 8, 1655, the act of his election is of June 1655, and the list itself ends Daniel in that year. Manuel Gedeon's letter has an Anthimos already in July 1652. |
+| Neophytos II, 1498 | Неофит (1498) | The numeral is the second list's. The first Neophytos it counts kept the see for a time about 1366, and was never its bishop, so he is not in this line. |
+| Anthimos I the Confessor, ?-1366 | Анфим (ок. 1300) | The list prints "about 1300", before Lazarus, and has no other Anthimos in that century. The encyclopedia's own article on him has him born about 1325, sent from the see of Athens to Crete in 1366, and dead about 1370. The Metropolis of Chalkida gives him 1339 to 1366. All agree on 1366 alone. He stands here after Lazarus. |
+| Constantine, c. 945 | Константин (ок. 945 или 975) | The list gives him two years, about 945 or 975. The first stands here. |
+| Savvas II, 894-913 | Савва (894/95-913) | The list gives two years for his beginning, 894/95. The first stands here. |
+| Gregory II | Григорий | The list gives him no numeral. The second list calls him the third of the name, since it counts a Gregory of the 7th century. |
+| Gabriel, c. 850 | Гавриил (ок. 850 или 860) | The list gives him two years, about 850 or 860. The first stands here. |
+| Demetrios II, c. 846 | Димитрий (ок. 846 или 857) | The list gives him two years, about 846 or 857. The first stands here. |
+| Gregory I, 780 | Григорий (780) | The list gives him no numeral. The second list calls him the second of the name, since it counts a Gregory of the 7th century. |
+| John III, ?-713 | Иоанн (Ɨ 713/14) | The list gives two years for his death, 713/14. The first stands here. |
+| Andrew, ?-693 | Андрей (Ɨ 693/94) | The list gives two years for his death, 693/94. The Archdiocese of Athens, in its own history, gives the day: October 19, 693. |
+| Athanasios I, c. 457 | Афанасий (457 или 458) | The list gives him two years, 457 or 458. The first stands here. |
+| Quadratus, 2nd century | сщмч. Кодрат (ок. 200; пам. 21 сент.) | The list prints "about 200". The Archdiocese of Athens, in its own history, takes him for the Quadratus who wrote to the Emperor Hadrian in defense of the Christians, about 124-125 or 129, and the Church's calendar has that Quadratus die in 130. The encyclopedia's own article on the apologist holds them to be two men. All of it falls in the 2nd century, and only that stands here. For a priest. |
+| Publius, 2nd century | Публий (ок. 170) | The list prints "about 170", and the Archdiocese of Athens, in its own history, has him die in the first quarter of the century. The Church's calendar says only the 2nd century, and so does the line. |
+| Narcissus, 2nd century | свт. Наркисс (ок. 125; пам. 31 окт.) | The list prints "about 125". The Archdiocese of Athens, in its own history, has him die early in the 2nd century, and the encyclopedia's own article on him puts him in the 1st, as one of the Seventy Apostles. The years of these three bishops are not agreed, so only the century that the lists give stands here. |
+
+**Where the second list differs**
+
+| The line | The second list |
+|---|---|
+| Ieronymos I, 1967-1973 | Ieronymos I Kotsonis, 1967-1974 |
+| Theophilos, 1862-1873 | Theophilos I Vlachopapadopoulos, 1862-1874 |
+| Neophytos V, 1833-1861 | Neophytos Metaxas, the first Metropolitan of Athens, died Dec. 29, 1861 |
+| Anthimos VII, 1828-1830 | Anthimos VII, March 1828 - July 27, 1833 |
+| Neophytos IV, 1771-1775 | Neophytos IV, 1774-1775 |
+| Bartholomew, 1764-1771, 1775-1781 | Bartholomew, 1764-1780, with breaks |
+| Anthimos VI, 1741-1764 | Anthimos VI, 1741-1756, 1760-1764 |
+| Athanasios II, 1687-1689 | Athanasios II, 1686-1689 |
+| Cyril I, c. 1611 | Cyril I, about 1612 |
+| Anthimos III, 1606 | Anthimos III, 1604-1612 |
+| Nathanael, 1602-1606 | Nathanael Emporos, 1602-1604 |
+| Neophytos III, 1596-1602 | Neophytos III, 1597-1602 |
+| Theophanes Karykes, 1592-1596 | Theophanes II Karykes, 1592-1597 |
+| Nikanor, 1570-1592 | Nikanor, 1574-1592 |
+| Sophronios I, 1564-1570 | Sophronios I, 1565-1570 |
+| Neophytos II, 1498 | Neophytos II, 1492-1498 |
+| Isidore, 1458 | Isidore, 1456 |
+| Theodore, c. 1453 | Theodore, 1438-1453 |
+| Makarios I, 1394-1395 | Makarios I, 1394-1404 |
+| Dorotheos I, 1387-1394 | Dorotheos I, 1387-1393 |
+| Anthimos I the Confessor, ?-1366 | Anthimos I, 1339-1366 |
+| Lazarus, c. 1320 | Lazarus, before that bishop of Sinai, early 14th century |
+| Meletios I, 1280 | Meletios I, 1275-1289 |
+| George III, c. 1172 | George III Xeros, 1175-1179 |
+| George II, 1157-1160 | George II, 1145-1160 |
+| Nikephoros, ?-1121 | Nikephoros, 1112-1121 |
+| Niketas III, 1089-1103 | Niketas III Kourtes, 1099-1103 |
+| John V Blachernites, 1086 | John V Blachernites, 1086-1087 |
+| Leo I, 1038-1060 | Leo I the Synkellos, 1054-1061 |
+| Theodegios, 997-1006 | Theodegios, 997-1007 |
+| Constantine, c. 945 | Constantine, 965 |
+| Niketas II, 922-926 | Niketas II, 927 |
+| Savvas II, 894-913 | Savvas II, 895-914 |
+| Anastasios, ?-889 | Anastasios, 880-889 |
+| Savvas I, 879 | Savvas I, 877-880 |
+| Niketas I, 870 | Niketas I, or David, 867-877 |
+| Kosmas, no years | Kosmas, 867 |
+| Gregory II, no years | Gregory III, 860-867 |
+| Gabriel, c. 850 | Gabriel I, 858-860 |
+| Demetrios II, c. 846 | Demetrios II, between 846 and 857 |
+| John IV, ?-819 | John IV, 810-819 |
+| John III, ?-713 | John III, 704-714 |
+| Marinos, 704 | Marinos, 702-704 |
+| Theocharistos, 702 | Theocharistos, 694-702 |
+| Andrew, ?-693 | Andrew, at the Council of 692, died Oct. 19, 693 |
+| John II, 680-681 | John, at the Council of 680 |
+| Athanasios I, c. 457 | Athanasios, at the Council of 451 |
+| Quadratus, 2nd century | Quadratus, wrote to Hadrian about 124-125 or 129 |
+| Dionysius the Areopagite, 52-96 | Dionysius the Areopagite, died at the end of the 1st century |
+| Hierotheus, before 52 | Hierotheus, died at the end of the 1st century |
+
+**Not in the second list:** Phantinos, c. 1440; John VI, 1180-1182; Leo Xeros, ?-1153; Theophylact I, 7th century.
 <!-- greece: end -->
 
 ## Georgia
