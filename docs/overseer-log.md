@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 01:28 · Updates · The profile's last light is out (five shared pieces are flat, the rope and the verse among them), and its pictures are taken again. Round 1's file stands on it. The light still left elsewhere in the app is listed for one pass after December 29 (`docs/plans/v2.1/desktop/old-pages.md`).
 - 01:15 · Saint Additions · The ten saints are written in all twenty languages, and a fresh checker reads every line. The website builds with them. Found on the way, live today: the calendar's month and weekdays turn to English in Georgian and Nepali; written down for Updates (`docs/plans/v2.1/desktop/old-pages.md`).
 - 01:10 · Overseer · First steps on a computer: both ways of the first step looked at. The builder goes straight to the prayer; he sees it with the whole before it goes up, since he chose the church on December 26.
 - 01:08 · Overseer · The website's new profile is built (`docs/plans/v2.1/desktop/profile/`), looked at and sent to him. Round 1 has its file and a fresh checker: the profile, the shop's front page and the small mends, one tree. The edit's study is done: the voice says what is written, and it can be lifted off the music.
