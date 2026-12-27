@@ -1,0 +1,14 @@
+// The first way down the page on a slow processor: node slow.mjs <base> <WxH[m]> <times slower> <px a second> [picture prefix]
+// Says how many pictures a second, how many were late, and photographs what a visitor sees on the way.
+import { createRequire } from "node:module"; const need = createRequire(import.meta.url);
+const { chromium } = need('/opt/node22/lib/node_modules/playwright'); const fs = need('fs');
+const [base, size, rate, speed, out] = process.argv.slice(2); const m = size.endsWith('m'); const [width, height] = size.replace('m', '').split('x').map(Number);
+(async () => { const b = await chromium.launch(); const c = await b.newContext({ viewport: { width, height }, isMobile: m, hasTouch: m }); const p = await c.newPage(); const cdp = await c.newCDPSession(p);
+  await p.goto(base + '/', { waitUntil: 'load' }); await p.waitForTimeout(2500); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(rate) });
+  const tall = await p.evaluate(() => document.documentElement.scrollHeight);
+  await p.evaluate(() => { window.__f = []; window.__long = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => __long.push(Math.round(e.duration)))).observe({ entryTypes: ['longtask'] }); let last = performance.now(); const tick = (t) => { __f.push([Math.round(t - last), Math.round(scrollY)]); last = t; if (!window.__stop) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+  const shots = []; let n = 0; if (out) { cdp.on('Page.screencastFrame', async (f) => { shots.push([f.metadata.timestamp, f.data, f.metadata.scrollOffsetY]); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); }); await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 60, maxWidth: 720, everyNthFrame: 4 }); }
+  await cdp.send('Input.synthesizeScrollGesture', { x: width / 2, y: height / 2, yDistance: -(tall - height - 700), speed: Number(speed), gestureSourceType: 'mouse' });
+  const r = await p.evaluate(() => { window.__stop = 1; const f = __f.filter(([, y], i) => i > 0 && y > 0).map(([d]) => d); const s = f.reduce((a, x) => a + x, 0); const late = (ms) => f.filter((x) => x > ms).length; return { pictures: f.length, perSecond: Math.round((1000 * f.length) / s), over34ms: late(34), over50ms: late(50), over100ms: late(100), longest: Math.max(...f), longTasks: __long.length, longestTask: Math.max(0, ...__long) }; });
+  console.log(base.replace('http://', ''), size, `${rate}x slower, ${speed} px/s:`, JSON.stringify(r)); if (out) { await cdp.send('Page.stopScreencast'); const t0 = shots[0]?.[0] ?? 0; let next = 0; for (const [t, d] of shots) { if (t - t0 >= next) { fs.writeFileSync(`${out}-${String(n++).padStart(2, '0')}.jpg`, Buffer.from(d, 'base64')); next += 0.45; } } console.log(n, 'pictures kept'); }
+  await b.close(); })();

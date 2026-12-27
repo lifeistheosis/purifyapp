@@ -1,25 +1,25 @@
 # The front page, checked by someone who built none of it
 
-**May it go live: not yet. The word is no for the tree `7a09f2496fbb29f530d8e7a3c3d966902e100212`, because of one dead button on the first screen (fault 1).**
+**May it go live: not yet. The word is no for the tree `71f1c296f94880256c42193ad364767aad619944`, because of one dead button on the first screen (fault 1).**
 
-**The check is not finished.** It stopped at 07:35 UTC on December 27, 2026, at the overseer's word, to spare the week's limit, and goes on from January 1, 2027, 08:00 UTC. The words and the pictures are checked, the looks for the most part, the rest hardly. So mending fault 1 does not turn this into a yes: "Not looked at yet", below, comes first.
+**The check is not finished:** saved at 08:07 UTC on December 27, 2026, while it goes on. It was stopped once, at 07:35, and taken up again at 07:37.
 
-I made that tree myself with `scripts/overseer/round.mjs`, and it came out the same to the letter. At 07:09 UTC the round had become `71f1c296f94880256c42193ad364767aad619944`: 28 files of round 2 differ (billing, a reader's name, the shop's reviews, campaigns), and none of the front page's 110. I walked the first one alone.
+I made that tree myself with `scripts/overseer/round.mjs`, and it came out the same to the letter. Points 1 to 3 were walked on the tree before it, `7a09f2496fbb29f530d8e7a3c3d966902e100212`: between the two, 28 files of round 2 differ (billing, a reader's name, the shop's reviews, campaigns), and none of the front page's 110.
 
 ## The ten points
 
 | | Point | So far |
 |---|---|---|
-| 1 | Every word and every fact | Read line by line. One wrong number (fault 2), nothing else wrong. What his priest may want to weigh stands below |
+| 1 | Every word and every fact | Read line by line. One wrong number (fault 3), nothing else wrong. What his priest may want to weigh stands below |
 | 2 | Every picture, by its file | **Yes.** None that stands on the page is on either list of works held in Greece or Italy. Three small ends are open |
 | 3 | With my own eyes | Good so far: measured at every width asked, looked at by eye at about half of them |
-| 4 | How it moves | **Not checked**, but for one thing: without its script every word and picture is there |
-| 5 | What is lost against today | Begun (the table below). Speed, the search engine's walk and what is counted: **not checked** |
-| 6 | Who meets it | **Not checked.** I pressed no link but the arrow and the logo |
-| 7 | The numbers it shows | **Not checked** |
-| 8 | 21 languages | Eight measured, thirteen not. The Church's lines are marked as English and stand right among Arabic: yes |
-| 9 | Its tests | **Not checked.** Nothing holds the arrow |
-| 10 | The apps in readers' hands | **Not checked** |
+| 4 | How it moves | Good, but for fault 2: when its script fails or comes late, a computer loses the words of five pieces |
+| 5 | What is lost against today | Checked. The list is below. Nothing is worse for a search engine, the first load is as fast and as heavy as today's, and what is counted today is still counted |
+| 6 | Who meets it | **Yes.** Each phone has its own store, a computer both; every address answers; nothing on the page depends on who reads it |
+| 7 | The numbers it shows | **Yes.** Fifteen tries with a source missing, old, zero or wrong: no zero, nothing made up, and the date is always the older one |
+| 8 | 21 languages | **Yes,** measured: nothing cut in any of them at 320, 390 and 1440. The Church's lines are marked as English and stand right among Arabic |
+| 9 | Its tests | Of 24 things they say they hold, 22 are held. Thirteen things that matter are held by nothing, the dead arrow among them: the list is below |
+| 10 | The apps in readers' hands | The website still serves both store builds, and the page's patch touches no route. The weight an app gains: **not checked yet** |
 
 ## Faults, worst first
 
@@ -31,14 +31,23 @@ I made that tree myself with `scripts/overseer/round.mjs`, and it came out the s
 - **See it again:** `node checks/checker/arrow.mjs <website>`, or open the front page at 1440 x 900 and click the round arrow at the foot of the picture.
 - **No test holds it.** All tests pass with the arrow dead.
 
-### 2. In Greek the verse over the door has the number of another verse
+### 2. On a computer, when its script fails or is late, five of the six pieces have no words
+
+- **Where:** `components/marketing/front/path/path.css`, line 133. From 1024 px wide all the words share one place, and only those marked "on" are seen. Which are on is the script's to say, but the rule asks only whether the browser runs scripts at all (`not (scripting: none)`), not whether ours has come.
+- **What happens:** with every script file refused, or 8 seconds late, "Where did the Church of the Apostles go?" stands beside the chalice, the chanters, the Gospel, the wall and the phone. Learn, Sing, Read, Discover and "Take Purify with you", with its stars and both store buttons, are never seen until the script is there. When it comes, all is right again.
+- **What should:** every piece keeps its own words until the script has taken over, as it does with scripts turned off, on a phone, and on today's page.
+- **Today's page does not do this.** With the same script files refused, all 14 of its headings at 1440 are seen. On the new one five of nine are not.
+- **See it again:** `node checks/checker/headings.mjs <website>`, or `broken.mjs`, which also tries a script that is 8 seconds late.
+- How often it happens: a visitor on a slow line who scrolls at once, a script stopped by an extension or a dropped connection. Rare, and it hides the stores.
+
+### 3. In Greek the verse over the door has the number of another verse
 
 - **Where:** `lib/marketing/frontPath.ts`, `PATH_COME.said`, which names Arabic alone.
 - **What happens:** the Greek page says "Έρχεσθε και ίδετε." and "Κατά Ιωάννην 1:39". In the Patriarchal text, which is the Greek Bible of this site (`public/bibles/grc-lxx-patriarchal/john.json`), those words are verse 40, and verse 39 is "They said to him, Rabbi, where do you stay?".
 - **What should:** 1:40 in Greek, the way Arabic already has its own 1:46.
 - **See it again:** the front page with the cookie `purify_locale=el`, at its end. The page's own test knows of it: it lets Greek alone be one verse off.
 
-### 3. Small: in the 20 other languages, some English is not marked as English
+### 4. Small: in the 20 other languages, some English is not marked as English
 
 - **Where:** `components/marketing/front/path/PathDiscover.tsx`, line 163 (the names of the wall's 20 saints, which only a screen reader hears); `PathRead.tsx` (St. John Chrysostom's name and the homily's title); the words for the pictures of the chalice (`PathLearn.tsx`), the chanters (`PathSing.tsx`) and the door (`PathClose.tsx`).
 - **What happens:** a screen reader set to Arabic or Russian reads them with that language's sounds.
@@ -89,39 +98,86 @@ I made that tree myself with `scripts/overseer/round.mjs`, and it came out the s
 - The wall runs out over the window's edge, and its last column is cut there. The builder names it, and Edgar said yes to it so.
 - The one error in the browser's log, a 404 from `/api/campaigns/open`, is on today's page too.
 
-## What is lost against today's page, as far as I got
+**How it moves**
+
+- **Nothing takes the scroll away.** PageDown, Space, Shift and Space, the arrows, End, PageUp and Home move the page exactly as the browser moves any page. After End, and then up again by the wheel, each piece's words stand beside their own thing.
+- **Tab:** 70 stops down and 49 back at 1440 and at 1024 x 600, 46 and 41 at 820, 45 and 41 at 390. Each is well seen, but for the four saints of the wall's last column (Tarasius, Seraphim, Gregory the Theologian, Arsenius), whose ring is half outside the window.
+- **Away and back** by six doors, at 1440, 1024 x 600 and 390: the same place, the same words. A reload at seven places: the same place (once 33 px off).
+- **A processor four times slower,** the new page and today's, in pictures a second: computer 45 and 59 at an easy pace, 31 and 59 at a fast one; phone 38 and 59. Six times slower: 31 on a phone. No picture was later than a tenth of a second at four times. I looked at the way down as a visitor sees it: the parts fade in a little unevenly, nothing sticks and nothing jumps. **A visitor would not mind.** It is the one thing that is measurably worse than today, and only on a slow machine.
+- No error in the browser's log from this page. The security report that the browser sends is on the live page too, word for word.
+
+**What a search engine and a slow phone get**
+
+- Title, description, the languages, the one heading, the structured data and the picture for sharing are today's. The canonical address is right as soon as the site knows its own (my build had none set). `scripts/search-engine-walk.mjs` passes whole.
+- **A slow phone** (1.6 Mbps, 150 ms, a processor four times slower), new and today: the first picture at 3.1 s and 3.1, the page loaded at 7.4 s and 7.4, 1.5 MB and 1.5 before the first touch. Nothing moves under the reader's eyes in either.
+- **The whole way down** is heavier, and only as it is reached: 1.9 MB on a phone, 2.3 with the wall swiped to its end, where today's page is 1.7; 2.2 MB on a computer, where today's is 1.6.
+- **What is counted:** the page sends exactly what today's sends. The visit is counted by the site's own frame, which this patch does not touch. Pressing a store button is counted on neither page.
+
+**Who meets it**
+
+- An iPhone is offered the App Store, an Android phone Google Play, each with the other store as a line further down; a tablet and a computer get both, Windows its own download besides. The addresses are today's, letter for letter.
+- Every one of the page's 68 addresses on our own site answers 200. "Open Purify" leads to today's prayers. The search opens in the bar on a phone (a computer's bar has none, as today), and the languages change at the foot at both widths.
+- Nothing on the page depends on who reads it: no session, no Plus, nothing kept on the device. So one signed in, and one with Plus, see the same page. I did not sign in with an account to see it.
+
+**The numbers**
+
+- Fifteen tries with made-up answers on a server of my own: a source missing, both missing, an old one, two that differ, zero in one, zero in both, one star each, rubbish, an App Store that is ten seconds late, no readers' words, an empty list, a word of three stars. Always the live reading, or the last real one under its own older date. Never a zero, never anything made up. With no ratings the figure is left out, and with no words the section is.
+
+**The languages**
+
+- All 21 measured at 320, 390 and 1440, 63 pages: nothing cut, laid over or outside. The piece of the Apostles looked at in nine of them at 320 and 1440.
+- The Church's lines carry `lang="en"` and their own direction, so their full stop stands on the right side among Arabic and Urdu.
+
+## What nothing holds
+
+Each was broken on purpose, all thirteen at once, and the whole suite of 19,356 tests passed:
+
+1. The arrow leads somewhere (fault 1), and its test should be the first: every target named in the page is there.
+2. A door of the page leads to a page that exists: "/theology/holy-church" with one letter more passes.
+3. A store with no ratings shows no stars. The code is right today; a zero would pass.
+4. Each store's number stands by its own store when the two differ.
+5. The words change with the thing beside them (computer).
+6. What waits under the window comes when it is reached, also by the keyboard, and stands still for less motion.
+7. Everything is there without a script (fault 2 is its other half).
+8. The Church's lines are marked as English.
+9. The pictures have their words for a blind reader.
+10. The website's half stays out of the apps. A test says so by name ("once, and on the website alone", `lib/seo/__tests__/frontPage.test.ts`), but it passes when that half is let in: it looks for the condition's place, and an absent one counts as place minus one.
+11. The bishops' names in the 20 other languages.
+
+What Edgar never wants to see was tried too: a stripe, small letters, gold, a fixed colour and an em dash are caught on this page as anywhere. A white glow, a serif title and letters of 8 px are not, when they stand in the page's own stylesheet. It has none of them.
+
+Of what the new tests say they hold, two get through: St. Nicholas "of Bari", since his page names Bari too, which is no harm; and number 10 above.
+
+## What is lost against today's page
 
 | Today | On the new page |
 |---|---|
 | "Why Purify", four pillars with their sentences | Learn, Sing, Read and Discover stand in their place. Prayer and the calendar have no piece: only the bar, and the day under the opening |
 | The two stores, the stars, a reader's words | Kept, and larger |
-| Nahum 1:7, with its door into the Bible | Gone. John 1:1-5 stands there |
-| "Begin where you stand", eight doors | Kept: the Gospel of John, the saints, St. John Chrysostom. Gone from the page: the Psalter, the calendar, today's prayers, morning prayers, the Jesus Prayer. The bar has Prayers, Bible and Calendar |
+| Nahum 1:7, with its door into the Bible | Gone, and it is one of only two doors that neither the page nor the bar and the foot have any more. John 1:1-5 stands there |
+| "Begin where you stand", eight doors | Kept: the Gospel of John, the saints, St. John Chrysostom. Gone from the page: the Psalter (the other door that is truly gone), the calendar, today's prayers, morning prayers, the Jesus Prayer. The bar and the foot still lead to all but the Psalter |
 | "Paths to walk", three cards | Kept: the Gospel with Chrysostom. Gone: Great Lent with the Fathers, and Learn the Jesus Prayer |
-| "What we are made of", a paragraph and six facts | Gone: the whole canon, the Greek New Testament word by word, the commentary, daily prayer, both calendars, no ads and no tracking. Whether another page says all of it: not looked at |
+| "What we are made of", a paragraph and six facts | Gone: the whole canon, the Greek New Testament word by word, the commentary, daily prayer, both calendars, no ads and no tracking. The About page and the questions still say all of it but the commentary |
 | "Open Purify" at the end | Kept, under "Come and see" |
+| Everything said in German | German loses more than any other language: today's page is whole in German, the new one has the Church's lines, the psalm and the verses in English until the priest has answered |
 | A round arrow that leads through the whole page and back to the top | Only under the opening, and dead (fault 1) |
+
+Words, with the bar and the foot: 759, where today's has 1043. Headings: 9 against 21. New doors: 27.
 
 New on it: the four Apostles, their Churches and the bishop each has today; two doors to a parish and to a first Liturgy. On a phone of 390 x 844 it is eight and a half screens long (7222 px), where today's is five (4256 px). The page's own text weighs a little less than today's (209 KB against 214).
 
-## Not looked at yet, in the order of the brief
+## Not looked at yet
 
-1. **Words:** which Bible a Greek reader gets at `/bible/john/1`, and so whether verse 40 is what stands there. No native reader has read the names in the 20 languages: `names.md` says which forms were found nowhere.
-2. **Pictures:** whether today's page fetches the sound player's picture of the sea too; whether our credits name the photographer of St. Spyridon and St. Anthony; whether the soft white shine round "Life", in the phone, is how the app's own page looks, since no glow is allowed.
-3. **Looks:** by eye at 360, 430, 768, 1024 upright, 1920 and 200% zoom; today's page beside it, piece by piece; how much of a face the wall's edge cuts at each width; the palettes on a phone, coming by a link.
-4. **Movement, all of it:** a finger, a wheel, a trackpad's glide, PageDown, Space, Tab and back; the processor four times slower, and whether a visitor would mind; the script late or failing half way; away and back.
-5. **Search engine, weight, counting:** the one heading, the languages, the structured data and what the server sends, against today's; `scripts/search-engine-walk.mjs`; the speed on a slow phone; what is counted today; that the canonical address is purifyapp.net once the site has its address (my build had none set).
-6. **Who meets it, all of it:** the right store on an iPhone, an Android phone and a computer; a returning reader, one signed in, one with Plus; "Open Purify"; the search and the languages in the bar; every link once.
-7. **The numbers, all of it:** one source missing, both missing, an old one. My build had no key, so it showed the numbers kept in the code, of October 18, 2026, where today's live page has a reading of December 12, 2026.
-8. **Languages:** Bulgarian, Spanish, Filipino, French, Indonesian, Italian, Polish, Portuguese, Romanian, Russian, Serbian, Turkish and Ukrainian at 320, 390 and 1440; Greek at all three too; Urdu at 320, German at 390, Hungarian at 390 and 1440.
-9. **Its tests, all of it:** break what each new one holds.
-10. **The apps, all of it:** `scripts/apps-compat.mjs`, the changed routes, and one Android export.
-11. **What cannot be done from here:** a real phone, Safari, and a real screen reader.
+1. Which Bible a Greek reader gets at `/bible/john/1`, and so whether verse 40 is what stands there.
+2. Whether our credits name the photographer of St. Spyridon and St. Anthony; whether the soft white shine round "Life", in the phone, is how the app's own page looks, since no glow is allowed.
+3. By eye at 360, 430, 768, 1024 upright, 1920 and 200% zoom, and today's page beside it.
+4. One Android export, for the weight that an app gains.
+
+**What cannot be done from here:** a real phone, Safari, a real finger and a trackpad, a real screen reader, and a native reader of the names in the 20 languages (`names.md` says which forms were found nowhere).
 
 ## How to go on
 
 - Make the tree of that day, and name its id: `node scripts/overseer/round.mjs docs/plans/v2.1/desktop/front-page/round.json --at ../front-page-round`, then `cp -al` the node_modules into it. There: `node scripts/gate/website.mjs build`, then `start --port 3100`.
-- First the three faults, then the list above. Of what is proved, only what the mended patch touches needs a second look, and round 2's files under it have their own checkers.
+- First the four faults, then the list above. Of what is proved, only what the mended patch touches needs a second look, and round 2's files under it have their own checkers.
 - A language is the cookie `purify_locale`. Wait for the page's `load`, never for a quiet network.
-- My tools are in `checks/checker/` (each says in its first line how it is run; `OUT` names the folder for pictures): `audit` finds what is cut, laid over or outside; `walk` photographs the page step by step, and `sheet.py` lays the pictures on one sheet; `pics` and `barred.py` hold every picture against both lists; `alts` and `lang` say what a screen reader is told; `overpic` measures words over a picture; `via` comes from the Bible wearing a palette; `bare` looks without the script; `arrow` presses the arrow.
-- The faults were not sent to the builder yet: they go to it in one piece on January 1.
+- My tools are in `checks/checker/` (each says in its first line how it is run; `OUT` names the folder for pictures): `audit` finds what is cut, laid over or outside; `walk` photographs the page step by step, and `sheet.py` lays the pictures on one sheet; `pics` and `barred.py` hold every picture against both lists; `alts` and `lang` say what a screen reader is told; `overpic` measures words over a picture; `via` comes from the Bible wearing a palette; `bare` looks without the script, `broken` and `headings` with one that fails or is late; `arrow` presses the arrow; `moves` presses keys, goes away and comes back; `slow` goes down on a slow processor, `weigh` loads on a slow phone, `bytes` weighs the whole way; `who` and `bar` try each device, every address, the search and the languages; `numbers` with `made-up-stores` takes the sources of the stars away; `piece` lays one piece in many languages side by side; `mutate` and `mutall` break what a list names (`broken-things`) and say which test noticed.
