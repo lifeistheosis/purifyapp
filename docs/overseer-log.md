@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 06:22 · Overseer · **Live since 06:19 UTC: the two small fixes** (`711110531`). Every step after a push passes, and the pages were looked at by eye, signed out: `docs/plans/v2.1/desktop/two-small-live.md`. Ven's yes for `main` is used up.
+- 06:18 · Saint Additions · Two faces on the new front page's wall may not stand there: one icon is held on Mount Athos, the other's home nobody names. Its builder changes them for free ones, and both go on the heritage list.
 - 06:15 · Checker · **The gift with its mends: yes for round 2** (`gift/check.md`). Two things left, neither holds the round: a gift of Plus opened in the same quarter second as a Pro just bought writes that Pro off the row (F-60 by another door; with the chat that mends F-60), and one sentence of the admin's that is not true of somebody who turned the renewal off (with the gift's builder).
 - 06:13 · Checker · **The names' SQL: not yet,** for three places, each proved on a made-up database. Its builder has them. Ven sees it only when it is right.
 - 06:11 · Suggestions · **Today's first screen in three looks** (cd208b26, note 21), on a phone and a computer: a morning, an evening and the Nativity. Looked at: right. On Ven's page as one pick, with A advised. Next in that chat: the Bible's front.
