@@ -7,7 +7,7 @@ December 27, 2026. For its checker, and for whoever puts it live. The rule, the 
 | | | Over both rounds | Over round 2 alone |
 |---|---|---|---|
 | `days-are-safe.patch` | **Part 1.** No word of a store takes a gift's days. For the server alone: nobody reads a new word | `e0fb23aea917924ef0eae0354b9590cf163bd85d` | `a93d4027e58cef7a0d4f5f5c6fe9224247ac94b3` |
-| `the-box-says-so.unfinished.patch` | **Part 2.** The box, the plan's page and the admin say what is so | `3b797d0e379d74c7d4e9aa6ff2a5297884eaee21` | `5a96bb0135e3ea5e9ede9ddf6a1dbbee13f5f5b3` |
+| `the-box-says-so.patch` | **Part 2.** The box, the plan's page and the admin say what is so | `247175abf305b4351e5627ef5ded1732a790fe73` | `fbdd4c6a96938f88ddb7ab84a35c89b336870922` |
 
 **Part 1 can go up alone.** Opening a gift is then as it is today: the box and the plan's page name the later day. At the store's next word the page names the store's day again, and the gift waits unseen until the plan is over. Its days are safe, and nothing tells them so before part 2. Nor him: before he gives to one who pays he still reads that the days are lost, which is then no longer so.
 
@@ -58,12 +58,13 @@ Turned off after it was on, a gift that waits is on nobody's row, so its owner h
 
 On the made-up house of the gift's checker: a real database with every migration, the real routes, made-up stores. **`GIFT_DAYS=2020-01-01` has to stand before each command there.** The house lets time pass by moving its dates back, to before the day the mend counts from; without it the mend leaves those gifts alone, on purpose.
 
-**Part 1**
+**Part 1.** The first seven rows are the very tree above; the others are its tree of 15:30 UTC, one guard in the hourly look younger.
 
 | What | How it went |
 |---|---|
-| Types and lint, on the tree above | No error |
-| The whole unit suite, on the tree above | 19,764 passed, none failed |
+| Types and lint | No error |
+| The website's build | Goes through |
+| The whole unit suite | 19,764 passed, none failed |
 | Each guard broken by itself (`trial/breaks.json`), 116 of them | A test falls each time |
 | The built rule on 18,000 made-up lives, words late, twice and crossed (`lib/gifts/__tests__/madeUpLives.ts`) | Right to the hour in all |
 | The checker's `a-paying-member` | 31 of 31. Without the mend 3 |
@@ -71,16 +72,19 @@ On the made-up house of the gift's checker: a real database with every migration
 | `pro-beside-plus`, `cannot-say`, `breaking`, `who`, `once`, `none`, `keeps`, `crossing`, `opened-and-written` | 259 lines, none fails |
 | `for-life`: Plus for life with this tree and without it | Asked 747,450 times, never another answer |
 | The two queries, with `GIFT_DAYS=off` | 41 of 41 |
-| The website's build | Goes through |
+@@MONEY@@
 
 **Part 2**
 
 | What | How it went |
 |---|---|
 | `trial/waits.mjs`, in a real browser: the box and the plan's page for each kind of member, with a slow answer and with none, by the apps' own way in, and the admin at 1440 and 390 | 58 lines, none fails. With `GIFT_DAYS=off`, 22, none fails |
+| The same, `words`: the box and the plan's page in each of the 21 languages, at 360. And `look`: the design rules on all 22 palettes and looks, in English, Arabic and Filipino, at six widths from 360 to 1440 | 72 lines, none fails |
 | `../gift/told.mjs`: what he is told before a gift | 31 of 31 with the mend on, with it off, and on the tree with part 1 alone |
-| The unit tests of the gifts, the plans and the admin | None fails |
-
+| Types, lint, and the whole unit suite | No error. 19,791 passed, none failed, and three tests written after it |
+| Each guard that part 2 alone has, broken by itself: 16 | A test falls each time |
+| The apps' export (Android), with a stand-in for the shop's catalogue | Builds, and holds the new words |
+| `scripts/apps-compat.mjs`: the apps that the stores serve | Still served whole. What they ask answers as before, with fields added |
 
 The house walked part 1 over the rounds as they stood at 15:30 UTC. Since then the rounds changed Today, Theology, the walk and how a phone keeps its plan and prayers (`lib/entitlements/client.ts`, `lib/prayers/sync.ts`): nothing on the server, and none of these files.
 

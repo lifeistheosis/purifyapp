@@ -830,10 +830,10 @@ index ad60376f2..4f63e2e88 100644
        for (const key of said) expect(words[key], `${code} ${key}`).toBeTruthy();
 diff --git a/lib/gifts/__tests__/giftWaits.test.ts b/lib/gifts/__tests__/giftWaits.test.ts
 new file mode 100644
-index 000000000..4b1598a19
+index 000000000..f68c7315a
 --- /dev/null
 +++ b/lib/gifts/__tests__/giftWaits.test.ts
-@@ -0,0 +1,186 @@
+@@ -0,0 +1,201 @@
 +// A gift opened while a plan that they pay for goes on waits, whole, for its end (audit F-53). What would go wrong if
 +// this broke: the box names a last day that is not on their plan, the plan's page never says where the gift went, or a
 +// gift that begins at once is told to wait. Through the real routes, on a database kept in memory. Every member is made
@@ -922,12 +922,26 @@ index 000000000..4b1598a19
 +    expect(await page()).toEqual({ waiting: [{ tier, days: 90 }], proIsGiven: false });
 +  });
 +
++  it("one that was used up before they bought that plan waits for nothing, tapped again on another phone", async () => {
++    database().write("gifts", null, { id: GIFT, user_id: MEMBER, tier: "plus", days: 30, claimed_at: ahead(-60) });
++    PAYS.Plus();
++    expect(await opens()).toEqual({ ok: true, alreadyClaimed: true, plus: 20, pro: null });
++    expect(await page()).toEqual({ waiting: [], proIsGiven: false });
++  });
++
 +  it("Pro begins at once beside a Plus that they pay for, and the page is told whose day it is", async () => {
 +    PAYS.Plus();
 +    given("pro", 90);
 +    expect(await opens()).toEqual({ ok: true, tier: "pro", plus: 90, pro: 90 });
 +    expect(row()).toMatchObject({ plus_source: "gift", auto_renew: true });
 +    expect(await page()).toEqual({ waiting: [], proIsGiven: true });
++  });
++
++  it("a given Pro that is over is named no more: their plan's day is the store's own again", async () => {
++    openedAgo(40, "pro", 30);
++    PAYS.Plus();
++    Object.assign(row(), { pro_until: ahead(-10) });
++    expect(await page()).toEqual({ waiting: [], proIsGiven: false });
 +  });
 +});
 +
@@ -959,6 +973,7 @@ index 000000000..4b1598a19
 +    ["he gave them Plus by hand", () => holds({ plus_until: ahead(20), plus_source: "comp" }), 110],
 +    ["another gift still runs", () => (openedAgo(10, "plus", 30), holds({ plus_until: ahead(20), plus_source: "gift" })), 110],
 +    ["the switch is off", () => (PAYS.Plus(), vi.stubEnv("GIFT_DAYS", "off")), 110],
++    ["nobody can say which plan a product of theirs is", () => (PAYS.Plus(), database().write("plus_events", null, { ...database().rows("plus_events")[0], event_id: "nameless", product_id: "supporter_2024" })), 110],
 +    ["what the stores said cannot be read", () => (PAYS.Plus(), (database().before = ({ table }) => (table === "plus_events" ? { message: "made-up failure" } : null))), 110],
 +  ])("%s", async (_, first, until) => {
 +    first();
