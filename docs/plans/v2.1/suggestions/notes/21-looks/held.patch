@@ -1,0 +1,1178 @@
+diff --git a/components/prayers/PrayersTodayClient.tsx b/components/prayers/PrayersTodayClient.tsx
+index 3297143c..a5fdd75e 100644
+--- a/components/prayers/PrayersTodayClient.tsx
++++ b/components/prayers/PrayersTodayClient.tsx
+@@ -23,6 +23,7 @@ import { cn } from "@/lib/cn";
+ import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
+ import { TodayMasthead } from "@/components/prayers/TodayMasthead";
+ import { TodayPersonalRail } from "@/components/prayers/TodayPersonalRail";
++import { TodayLook, useLook } from "@/components/today/looks/TodayLook";
+ 
+ const QUIET_LINK =
+   "rounded-sm font-sans text-detail text-paper/60 underline decoration-paper/25 underline-offset-4 transition-colors duration-200 hover:text-paper hover:decoration-paper/60 focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4";
+@@ -101,6 +102,7 @@ export function PrayersTodayClient({ verse }: { verse?: ReactNode }) {
+   const held = useHeldRuleId();
+   // The first week, on the website alone: the apps have it on their own Today (components/today/TodayMobileV3.tsx).
+   const ask = useTodayAsk();
++  const look = useLook();
+ 
+   // The day's liturgical tone, as colour only, on one hairline. Nothing on
+   // this page renders the tone's NAME: currentSeason(), movableLabelOn() and
+@@ -117,18 +119,19 @@ export function PrayersTodayClient({ verse }: { verse?: ReactNode }) {
+ 
+   return (
+     <div className="relative min-h-screen bg-night" style={toneStyle}>
++      {look ? <TodayLook look={look} week={<WeekOnToday ask={ask} />} /> : null}
+       {/* max-w and px match components/nav/AppNav.tsx and
+           components/layout/Footer.tsx exactly, so the H1's left edge lands on
+           the Purify wordmark's at every width. Do not change one without the
+           others. */}
+       <div className={cn("relative mx-auto w-full max-w-[680px] px-5 py-10 md:px-8 md:py-12 lg:max-w-[1240px] lg:pb-24", WIDE && "lg:pt-10")}>
+         {/* A new reader's day, or the offer to keep their place: first on the page, while there is one. */}
+-        <WeekOnToday ask={ask} />
++        {look ? null : <WeekOnToday ask={ask} />}
+ 
+         {/* The dateline: not on a computer (his word on designs-1). */}
+-        <div className={cn(WIDE && "lg:hidden")}>
++        {look ? null : <div className={cn(WIDE && "lg:hidden")}>
+           <TodayMasthead day={day} />
+-        </div>
++        </div>}
+ 
+         <div className={WIDE ? "lg:grid lg:grid-cols-3 lg:items-start lg:gap-x-8" : "lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-x-10"}>
+           {/* ── The reader's column: the act, the word, the choice ──────── */}
+@@ -136,7 +139,7 @@ export function PrayersTodayClient({ verse }: { verse?: ReactNode }) {
+             {/* From 6 pm, a streak going and today not kept. Nothing otherwise. */}
+             <StreakAtRisk waits={ask === "day"} className={cn("mb-8", WIDE && "lg:order-2 lg:col-span-3 lg:mb-0 lg:mt-6")} />
+             <div className={cn(WIDE && "lg:order-1 lg:col-span-3")}>
+-              <TodayHourRule wide={WIDE} />
++              {look ? null : <TodayHourRule wide={WIDE} />}
+             </div>
+ 
+             {/* The day's word. The single art object on the page, and the
+@@ -191,7 +194,7 @@ export function PrayersTodayClient({ verse }: { verse?: ReactNode }) {
+                 Since 1.8 it is three bands (the saint with his face and his
+                 window, the fast as marks, the day's readings) and the rest
+                 of the day as rows, the same here as on the phone. */}
+-            <section aria-labelledby="today-church" className={cn("hidden md:block native-md-hidden", WIDE && "lg:order-3 lg:col-span-3 lg:mt-6")}>
++            <section aria-labelledby="today-church" hidden={look !== null} className={cn(look ? "!hidden" : "", "hidden md:block native-md-hidden", WIDE && "lg:order-3 lg:col-span-3 lg:mt-6")}>
+               <TodayHeading id="today-church" className={cn(WIDE && "lg:sr-only")}>
+                 {t("today.churchToday")}
+               </TodayHeading>
+diff --git a/components/today/TodayMobileV3.tsx b/components/today/TodayMobileV3.tsx
+index b9e21a75..ba75a57c 100644
+--- a/components/today/TodayMobileV3.tsx
++++ b/components/today/TodayMobileV3.tsx
+@@ -6,6 +6,7 @@ import { ChurchTodayRail } from "./ChurchTodayRail";
+ import { RememberCard } from "./RememberCard";
+ import { FlorilegiumLineCard } from "./FlorilegiumLineCard";
+ import { TodayGreeting } from "./TodayGreeting";
++import { TodayLookApp, WithoutLook } from "./looks/TodayLookApp";
+ import { FirstStepsNudge } from "@/components/onboarding/FirstStepsNudge";
+ import { KeepCard, PlusIntroCard, SecondChanceCard } from "@/components/onboarding/RoadCards";
+ import { StreakAtRisk } from "@/components/streak/StreakAtRisk";
+@@ -55,6 +56,7 @@ export function TodayMobileV3() {
+           was opened. */}
+       <div data-arrives-whole="" className="flex flex-col bg-night">
+         <MobileHeader titleKey="nav.today" />
++        <TodayLookApp />
+ 
+         {/* `cascade` is what a later part of the screen comes in by (the welcome's question, RoadCards), and what the
+             rest of the page no longer plays. */}
+@@ -62,11 +64,11 @@ export function TodayMobileV3() {
+           {/* A new reader's step for today, first on the screen while one is
+               up (2026-11-22): whole, and its Begin clear of the tab bar. Under
+               the greeting it stood at the fold with its button under the bar. */}
+-          <FirstStepsNudge />
++          <WithoutLook><FirstStepsNudge /></WithoutLook>
+ 
+           {/* The greeting, one design for each type of reader (1.8, the
+               owner's round 14, transitionary). */}
+-          <TodayGreeting />
++          <WithoutLook><TodayGreeting /></WithoutLook>
+ 
+           {/* The streak stands at the top right of the bar (2.0, his word of
+               2026-12-05), so its rope leaves Today (each thing once) and keeps
+diff --git a/components/today/looks/TodayLook.tsx b/components/today/looks/TodayLook.tsx
+new file mode 100644
+index 00000000..48249b7d
+--- /dev/null
++++ b/components/today/looks/TodayLook.tsx
+@@ -0,0 +1,330 @@
++"use client";
++
++import Link from "next/link";
++import { useEffect, useSyncExternalStore, type ReactNode } from "react";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { SaintFace } from "@/components/today/SaintFace";
++import { FacePlate } from "@/components/ui/CrossPlate";
++import { cn } from "@/lib/cn";
++import { COVER_FACES, coverFile, saintPicture } from "@/lib/today/saintFaces";
++import { useDayFacts, type DayFacts } from "./useDayFacts";
++import "./looks.css";
++
++/** The three looks of Today's first screen (note 21), each on one address: ?look=a, b or c. For the stills alone. */
++export type Look = "a" | "b" | "c";
++
++const nothing = () => () => {};
++export function useLook(): Look | null {
++  const said = useSyncExternalStore(nothing, () => new URLSearchParams(window.location.search).get("look"), () => null);
++  return said === "a" || said === "b" || said === "c" ? said : null;
++}
++
++/** `week`: a new reader's own day of their first week. It keeps its place, first on the page, while there is one. */
++export function TodayLook({ look, app = false, week = null }: { look: Look; app?: boolean; week?: ReactNode }) {
++  const facts = useDayFacts();
++  if (!facts) return <div className="tl-hold" />;
++  return (
++    <>
++      <div className="tl-week">{week}</div>
++      {look === "a" ? <LookHour f={facts} app={app} /> : look === "b" ? <LookIcon f={facts} /> : <LookPictures f={facts} />}
++    </>
++  );
++}
++
++/** The one way to begin, and what it begins. */
++function Act({ f, named = true, className }: { f: DayFacts; named?: boolean; className?: string }) {
++  const { t } = useTranslate();
++  return (
++    <div className={cn("tl-act", className)}>
++      <Link href={f.prayer.href} data-pray-hour="" className="tl-begin tap-press">
++        {t("today.prayNow.begin")}
++      </Link>
++      <p className="tl-prayer">
++        {named ? <span className="tl-prayer-name">{f.prayer.title}</span> : null}
++        <span className="tl-soft">
++          {f.prayer.minutes ? t("today.minRead", { count: f.prayer.minutes }) : null}
++          {f.prayer.prayed ? ` · ${t("shop.prayedToday")}` : null}
++        </span>
++      </p>
++    </div>
++  );
++}
++
++/** The date and the fast, one quiet line. */
++function DayLine({ f }: { f: DayFacts }) {
++  return (
++    <p className="tl-line">
++      <span>{f.date}</span>
++      {f.fast ? (
++        <>
++          <span aria-hidden className="tl-dot">
++            ·
++          </span>
++          <Link href="/fasting">{f.fast}</Link>
++        </>
++      ) : null}
++    </p>
++  );
++}
++
++/** The calendar's names are English, and read from the left, on a page that may be read from the right. */
++function Name({ children }: { children: ReactNode }) {
++  return (
++    <span lang="en" dir="ltr">
++      {children}
++    </span>
++  );
++}
++
++function Face({ f }: { f: DayFacts }) {
++  const picture = f.saint?.picture ?? null;
++  const slug = f.saint?.href.split("/").pop() ?? "";
++  return (
++    <span className="tl-face">
++      <FacePlate size="disc" />
++      {picture ? <SaintFace picture={picture} {...(picture.kind === "cover" ? { centred: { cover: cover(slug) } } : { zoom: 1.7 })} className="absolute inset-0" /> : null}
++    </span>
++  );
++}
++
++const cover = (slug: string) => {
++  const at = COVER_FACES[slug];
++  return at ? ([at[0], at[1]] as const) : null;
++};
++
++/** The week's card, or the offer that takes its turn, as either Today has it. */
++const CARD = ".tl-week :is([data-first-step], [data-first-step-kept], [data-road-card])";
++
++/* ───────────────────────────── A. The hour: one great picture, edge to edge ───────────────────────────── */
++
++function LookHour({ f, app }: { f: DayFacts; app: boolean }) {
++  const { t } = useTranslate();
++  // The monk looks away from the words, to the light: the drawing has a copy for each way of writing. The church is never
++  // turned round, for the lower bar of its cross slants one way.
++  const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
++  const feast = f.great?.icon ?? null;
++  const part = f.evening ? "evening" : "morning";
++  // For the stills: the phone's bar in the form it has already for a page that opens on a picture (MobileTopBar, `overlay`).
++  useEffect(() => {
++    const bar = app ? null : document.querySelector("[data-mobile-topbar]");
++    if (!bar || document.documentElement.getAttribute("data-reading-mode") === "parchment" || document.querySelector(CARD)) return;
++    const clear = () => {
++      if (!bar.hasAttribute("data-overlay")) bar.setAttribute("data-overlay", "");
++      const away = window.scrollY > 260;
++      if (bar.hasAttribute("data-solid") !== away) bar.toggleAttribute("data-solid", away);
++      if (bar.hasAttribute("data-revealed") !== away) bar.toggleAttribute("data-revealed", away);
++    };
++    clear();
++    const seen = new MutationObserver(clear);
++    seen.observe(bar, { attributes: true });
++    window.addEventListener("scroll", clear, { passive: true });
++    return () => {
++      seen.disconnect();
++      window.removeEventListener("scroll", clear);
++    };
++  }, [app]);
++  return (
++    <section className="tla" data-app={app || undefined} data-part={feast ? "feast" : part} data-sans-headings="">
++      <div className="tla-stage dark-island">
++        <div className="tla-pic">
++          {feast ? (
++            <img src={feast.src} alt="" decoding="async" style={{ objectPosition: feast.focus }} />
++          ) : (
++            <picture>
++              <source media="(min-width: 1024px)" srcSet={`/today-looks/${part}-wide${rtl ? "-rtl" : ""}.webp`} />
++              <img src={`/today-looks/${part}.webp`} alt="" decoding="async" />
++            </picture>
++          )}
++        </div>
++        <div className="tla-words">
++          <div className="tla-in">
++            <DayLine f={f} />
++            <h2 className="tl-title" data-long={f.great ? "" : undefined}>
++              {f.great ? <Name>{f.great.name}</Name> : f.greeting}
++            </h2>
++            <Act f={f} />
++          </div>
++        </div>
++      </div>
++      <div className="tla-day">
++        {f.saint ? (
++          <Link href={f.saint.href} className="tla-saint">
++            <Face f={f} />
++            <span className="tla-part">
++              <span className="tl-label">{t("today.saintEyebrow")}</span>
++              <span className="tl-white">
++                <Name>{f.saint.name}</Name>
++              </span>
++            </span>
++          </Link>
++        ) : null}
++        <div className="tla-readings">
++          {f.readings.map((r) => (
++            <Link key={r.href} href={r.href} className="tla-part">
++              <span className="tl-label">{r.says}</span>
++              <span className="tl-white">{r.label}</span>
++            </Link>
++          ))}
++        </div>
++      </div>
++    </section>
++  );
++}
++
++/* ───────────────────────────── B. The icon of the day: one icon, whole and framed ───────────────────────────── */
++
++function LookIcon({ f }: { f: DayFacts }) {
++  const { t } = useTranslate();
++  // The name under an icon is the name of who is on it: the feast's on a great feast, the saint's when the app has him, and
++  // on every other day the icon the hour's prayer is said before, with the prayer's own name.
++  const feast = f.great?.icon ?? null;
++  const saint = f.saint?.picture ?? null;
++  const title = feast ? <Name>{f.great?.name}</Name> : saint ? <Name>{f.saint?.name}</Name> : f.prayer.title;
++  return (
++    <section className="tlb" data-sans-headings="">
++      <div className="tlb-frame">
++        {feast ? (
++          <img src={feast.src} alt="" decoding="async" style={{ objectPosition: feast.focus }} />
++        ) : saint ? (
++          <img src={saint.src} alt="" decoding="async" style={{ objectPosition: `50% ${saint.focusY}%` }} />
++        ) : (
++          <img src={f.prayer.art.src} alt="" decoding="async" style={{ objectPosition: f.prayer.art.focus }} />
++        )}
++      </div>
++      <div className="tlb-words">
++        <DayLine f={f} />
++        <h2 className="tl-title" data-long={feast ? "" : undefined}>
++          {title}
++        </h2>
++        {saint && f.saint?.line ? (
++          <p className="tl-who">
++            <Name>{f.saint.line}</Name>
++          </p>
++        ) : !saint && !feast && f.saint ? (
++          <p className="tl-who">{t("today.greet.saintLine", { name: f.saint.name })}</p>
++        ) : null}
++        <Act f={f} named={Boolean(saint || feast)} />
++        <p className="tlb-readings">
++          <span className="tl-label">{t("today.readingsEyebrow")}</span>
++          <span className="tl-white">{f.readings.map((r) => r.label).join(" · ")}</span>
++        </p>
++      </div>
++    </section>
++  );
++}
++
++/* ───────────────────────────── C. The whole day in three pictures ───────────────────────────── */
++
++function LookPictures({ f }: { f: DayFacts }) {
++  const { t } = useTranslate();
++  const feast = f.great?.icon ?? null;
++  const saint = f.saint?.picture ?? null;
++  const slug = f.saint?.href.split("/").pop() ?? "";
++  // The saint's picture, and one for the readings; with no picture of the saint, each reading has its own.
++  const last = f.readings.at(-1) ?? null;
++  const tiles = saint ? (last ? [last] : []) : f.readings.slice(-2);
++  return (
++    <section className="tlc" data-sans-headings="">
++      <div className="tlc-head">
++        {f.great ? <p className="tl-line">{f.date}</p> : null}
++        <h2 className="tl-title" data-long={f.great ? "" : undefined}>
++          {f.great ? <Name>{f.great.name}</Name> : f.date}
++        </h2>
++        {!saint && f.saint ? (
++          <p className="tl-who">
++            <Link href={f.saint.href}>
++              <Name>{f.saint.name}</Name>
++            </Link>
++          </p>
++        ) : null}
++        {f.fast ? (
++          <p className="tl-who">
++            <Link href="/fasting">{f.fast}</Link>
++          </p>
++        ) : null}
++      </div>
++      <Link href={f.prayer.href} data-pray-hour="" className="tlc-tile tlc-first dark-island" data-feast={feast ? "" : undefined}>
++        {feast ? (
++          <img src={feast.src} alt="" decoding="async" style={{ objectPosition: feast.focus }} />
++        ) : f.evening ? (
++          <picture>
++            <source media="(min-width: 1024px)" srcSet={f.prayer.art.src} />
++            <img src="/today-looks/pantocrator.webp" alt="" decoding="async" className="tlc-christ" />
++          </picture>
++        ) : (
++          <img src={f.prayer.art.src} alt="" decoding="async" style={{ objectPosition: f.prayer.art.focus }} />
++        )}
++        <span className="tlc-words">
++          <span className="tlc-row">
++            <span className="tl-prayer">
++              <span className="tl-prayer-name">{f.prayer.title}</span>
++              <span className="tl-soft">
++                {f.prayer.minutes ? t("today.minRead", { count: f.prayer.minutes }) : null}
++                {f.prayer.prayed ? ` · ${t("shop.prayedToday")}` : null}
++              </span>
++            </span>
++            <span className="tl-begin">{t("today.prayNow.begin")}</span>
++          </span>
++        </span>
++      </Link>
++      {saint && f.saint ? (
++        <Link href={f.saint.href} className="tlc-tile dark-island">
++          <img src={saint.src} alt="" decoding="async" style={{ objectPosition: `${acrossTall(slug)}% ${saint.focusY}%` }} />
++          <span className="tlc-words">
++            <span className="tl-label">{t("today.saintEyebrow")}</span>
++            <span className="tlc-name">
++              <Name>{f.saint.name}</Name>
++            </span>
++          </span>
++        </Link>
++      ) : null}
++      {tiles.map((r) => {
++        const writer = facesOf(r.book);
++        return (
++          <Link key={r.href} href={r.href} className="tlc-tile dark-island">
++            <img src={writer?.src ?? "/sections/bible.jpg"} alt="" decoding="async" style={writer ? { objectPosition: `${writer.x}% ${writer.y}%` } : undefined} />
++            <span className="tlc-words">
++              <span className="tl-label">{saint ? t("today.readingsEyebrow") : r.says}</span>
++              <span className="tlc-name">
++                {(saint ? f.readings : [r]).map((one) => (
++                  <span key={one.href} className="block">
++                    {one.label}
++                  </span>
++                ))}
++              </span>
++            </span>
++          </Link>
++        );
++      })}
++    </section>
++  );
++}
++
++/** A cover is four wide by five tall; a computer's tile is far narrower for its height, and is cut about the face. */
++function acrossTall(slug: string): number {
++  const fx = COVER_FACES[slug]?.[0] ?? 0.5;
++  return Math.round(Math.min(100, Math.max(0, 50 + (fx - 0.5) * 218)));
++}
++
++/** Whose book it is, and his portrait: the four Evangelists, and St. Paul for his Epistles. */
++const WRITERS: Readonly<Record<string, string>> = {
++  matthew: "apostle-matthew",
++  mark: "apostle-mark",
++  luke: "apostle-luke",
++  john: "apostle-john",
++  acts: "apostle-luke",
++  "1-john": "apostle-john",
++  "2-john": "apostle-john",
++  "3-john": "apostle-john",
++  "1-peter": "apostle-peter",
++  "2-peter": "apostle-peter",
++  james: "apostle-james-brother-of-the-lord",
++  jude: "apostle-jude",
++};
++const PAUL = /^(romans|[12]-corinthians|galatians|ephesians|philippians|colossians|[12]-thessalonians|[12]-timothy|titus|philemon|hebrews)$/;
++function facesOf(book: string) {
++  const slug = WRITERS[book] ?? (PAUL.test(book) ? "apostle-paul" : null);
++  const picture = slug ? saintPicture({ slug }, false) : null;
++  return slug && picture ? { src: coverFile(slug), x: acrossTall(slug), y: picture.focusY } : null;
++}
+diff --git a/components/today/looks/TodayLookApp.tsx b/components/today/looks/TodayLookApp.tsx
+new file mode 100644
+index 00000000..a2001322
+--- /dev/null
++++ b/components/today/looks/TodayLookApp.tsx
+@@ -0,0 +1,17 @@
++"use client";
++
++import type { ReactNode } from "react";
++
++import { FirstStepsNudge } from "@/components/onboarding/FirstStepsNudge";
++
++import { TodayLook, useLook } from "./TodayLook";
++
++/** The look on the apps' Today, under their own bar. */
++export function TodayLookApp() {
++  const look = useLook();
++  return look ? <TodayLook look={look} app week={<FirstStepsNudge />} /> : null;
++}
++
++export function WithoutLook({ children }: { children: ReactNode }) {
++  return useLook() ? null : children;
++}
+diff --git a/components/today/looks/looks.css b/components/today/looks/looks.css
+new file mode 100644
+index 00000000..cdefd3b6
+--- /dev/null
++++ b/components/today/looks/looks.css
+@@ -0,0 +1,608 @@
++/*
++ * Today's first screen in three looks (note 21), for the stills: components/today/looks/TodayLook.tsx.
++ * One type, one white button and one set of greys for all three; what differs is the picture and what leads.
++ */
++.tla,
++.tlb,
++.tlc,
++.tl-hold {
++ --soft: color-mix(in srgb, var(--color-paper) 72%, transparent);
++ --edge: 1.25rem;
++ font-family: var(--font-sans);
++ color: var(--color-paper);
++}
++.tl-hold {
++ min-height: 80svh;
++}
++html[data-reading-mode="parchment"] :is(.tlb, .tlc, .tla-day) {
++ --soft: color-mix(in srgb, var(--color-paper) 80%, transparent);
++}
++/* Its own night on every palette, so its greys are counted there. */
++.tla-stage {
++ --soft: color-mix(in srgb, var(--color-paper) 74%, transparent);
++}
++
++.tl-line {
++ font-size: 16px;
++ line-height: 1.4;
++ color: var(--soft);
++ text-wrap: balance;
++}
++.tl-dot {
++ margin-inline: 0.4em;
++}
++.tl-title {
++ font-family: var(--font-sans);
++ font-size: 34px;
++ font-weight: 600;
++ line-height: 1.1;
++ letter-spacing: -0.03em;
++ color: var(--color-paper);
++ text-wrap: balance;
++}
++.tl-title[data-long] {
++ font-size: 26px;
++ line-height: 1.16;
++ letter-spacing: -0.02em;
++}
++[dir="rtl"] .tl-title {
++ line-height: 1.35;
++ letter-spacing: 0;
++}
++/* A name the calendar has in English alone, on a page read from the right: its own lines stay close. */
++[dir="rtl"] .tl-title:has([dir="ltr"]) {
++ line-height: 1.12;
++ letter-spacing: -0.025em;
++}
++.tl-who {
++ font-size: 17px;
++ line-height: 1.4;
++ color: var(--soft);
++}
++.tl-act {
++ display: flex;
++ align-items: center;
++ gap: 1.125rem;
++}
++.tl-begin {
++ display: inline-flex;
++ align-items: center;
++ justify-content: center;
++ flex: none;
++ min-height: 52px;
++ min-width: 8.25rem;
++ padding-inline: 1.75rem;
++ border-radius: 14px;
++ background: var(--color-paper);
++ color: var(--color-night);
++ font-size: 17px;
++ font-weight: 600;
++}
++.tl-prayer {
++ display: grid;
++ gap: 2px;
++ min-width: 0;
++}
++.tl-prayer-name {
++ font-size: 17px;
++ font-weight: 600;
++ line-height: 1.25;
++ color: var(--color-paper);
++}
++.tl-soft,
++.tl-label {
++ font-size: 15px;
++ line-height: 1.35;
++ color: var(--soft);
++}
++.tl-white {
++ font-size: 16px;
++ line-height: 1.35;
++ color: var(--color-paper);
++}
++.tl-face {
++ position: relative;
++ flex: none;
++ width: 56px;
++ height: 56px;
++ overflow: hidden;
++ border-radius: 999px;
++}
++.tl-face img {
++ width: 100%;
++ height: 100%;
++}
++
++/* A new reader's card keeps its place, first on the page: the look stands under it, its picture a little lower. */
++.tl-week:has([data-first-step], [data-first-step-kept], [data-road-card]) {
++ padding: 1.25rem var(--edge, 1.25rem) 0;
++}
++.tl-week > *,
++.tl-week > * > * {
++ margin-bottom: 0;
++}
++
++/* ── A. The hour ─────────────────────────────────────────────────────────────────────────────────────── */
++.tla {
++ --under: 73px;
++}
++@media (max-width: 767.98px) {
++ .tla {
++  --under: 51px;
++ }
++}
++.tla[data-app] {
++ --under: calc(4rem + var(--inset-top, 0px));
++}
++.tla-stage {
++ position: relative;
++ margin-top: calc(-1 * var(--under));
++ background: var(--color-night);
++}
++.tla-pic {
++ position: relative;
++ height: max(52svh, 20rem);
++ overflow: hidden;
++ background: var(--color-night);
++}
++/* The drawing's own dark is the page's, as the front page's is: nothing darker than the ground, so its edge is not seen. */
++.tla:not([data-part="feast"]) .tla-pic img {
++ mix-blend-mode: lighten;
++}
++.tla-pic img {
++ position: absolute;
++ inset: 0;
++ width: 100%;
++ height: 100%;
++ object-fit: cover;
++ object-position: 50% 30%;
++}
++/* The drawings carry their own fade; an icon is given one here. */
++.tla[data-part="feast"] .tla-pic {
++ -webkit-mask-image: linear-gradient(to bottom, #000 62%, rgb(0 0 0 / 0.72) 78%, rgb(0 0 0 / 0.28) 91%, transparent);
++ mask-image: linear-gradient(to bottom, #000 62%, rgb(0 0 0 / 0.72) 78%, rgb(0 0 0 / 0.28) 91%, transparent);
++}
++.tla-words {
++ position: relative;
++ margin-top: -2.25rem;
++}
++.tla-in {
++ padding-inline: var(--edge);
++}
++.tla-in .tl-title {
++ margin-top: 0.5rem;
++}
++.tla-in .tl-act {
++ margin-top: 1.375rem;
++}
++.tla-day {
++ display: grid;
++ gap: 1.25rem;
++ padding: 1.75rem var(--edge) 0;
++}
++.tla-saint {
++ display: flex;
++ align-items: center;
++ gap: 0.875rem;
++}
++.tla-part {
++ display: grid;
++ gap: 2px;
++}
++.tla-readings {
++ display: grid;
++ grid-template-columns: 1fr 1fr;
++ gap: 1rem;
++}
++
++/* ── B. The icon of the day ──────────────────────────────────────────────────────────────────────────── */
++.tlb {
++ padding: 0.75rem var(--edge) 0;
++}
++.tlb-frame {
++ overflow: hidden;
++ border-radius: 18px;
++ background: var(--color-night-soft);
++}
++/* The icon whole, at its own shape; only one taller than four by five is cut, about its faces. */
++.tlb-frame img {
++ display: block;
++ width: 100%;
++ height: auto;
++ max-height: min(437px, 53svh);
++ object-fit: cover;
++}
++.tlb-words {
++ padding-top: 1.125rem;
++}
++.tlb-words .tl-title {
++ margin-top: 0.375rem;
++ font-size: 30px;
++}
++.tlb-words .tl-title[data-long] {
++ font-size: 24px;
++}
++.tlb-words .tl-who {
++ margin-top: 0.375rem;
++}
++.tlb-words .tl-act {
++ margin-top: 1.25rem;
++}
++.tlb-readings {
++ display: none;
++}
++
++/* ── C. The whole day in three pictures ──────────────────────────────────────────────────────────────── */
++.tlc {
++ display: grid;
++ grid-template-columns: 1fr 1fr;
++ gap: 12px;
++ padding: 0.75rem var(--edge) 0;
++}
++.tlc-head,
++.tlc-first {
++ grid-column: 1 / -1;
++}
++.tlc-head {
++ padding-bottom: 0.25rem;
++}
++.tlc-head .tl-title {
++ font-size: 30px;
++}
++.tlc-head .tl-title[data-long] {
++ margin-top: 0.375rem;
++ font-size: 24px;
++}
++.tlc-head .tl-who {
++ margin-top: 0.25rem;
++}
++.tlc-tile {
++ --fade: 4rem;
++ position: relative;
++ display: block;
++ height: 232px;
++ overflow: hidden;
++ border-radius: 16px;
++ background: var(--color-night-soft);
++ --soft: color-mix(in srgb, var(--color-paper) 76%, transparent);
++}
++.tlc-first {
++ height: 300px;
++}
++.tlc-first[data-feast] {
++ height: 264px;
++}
++.tlc-tile > img,
++.tlc-tile > picture > img {
++ position: absolute;
++ inset: 0;
++ width: 100%;
++ height: 100%;
++ object-fit: cover;
++}
++.tlc-christ {
++ object-position: 50% 6%;
++}
++@media (min-width: 1024px) {
++ .tlc-christ {
++  object-position: 50% 24%;
++ }
++}
++.tlc-words {
++ position: absolute;
++ inset: auto 0 0;
++ display: grid;
++ gap: 3px;
++ padding: var(--fade) 14px 14px;
++ background: linear-gradient(
++  to top,
++  rgb(8 8 10 / 0.92),
++  rgb(8 8 10 / 0.82) calc(100% - var(--fade)),
++  rgb(8 8 10 / 0.58) calc(100% - var(--fade) * 0.72),
++  rgb(8 8 10 / 0.26) calc(100% - var(--fade) * 0.38),
++  rgb(8 8 10 / 0.07) calc(100% - var(--fade) * 0.12),
++  transparent
++ );
++}
++.tlc-first .tlc-words {
++ padding-inline: 18px;
++ padding-bottom: 18px;
++}
++.tlc-row {
++ display: flex;
++ align-items: center;
++ justify-content: space-between;
++ gap: 1rem;
++}
++.tlc-first .tl-prayer-name {
++ font-size: 20px;
++ letter-spacing: -0.015em;
++}
++.tlc-feast {
++ display: block;
++ margin-bottom: 0.625rem;
++ font-size: 20px;
++ font-weight: 600;
++ line-height: 1.2;
++ letter-spacing: -0.01em;
++ text-wrap: balance;
++}
++.tlc-name {
++ font-size: 17px;
++ font-weight: 600;
++ line-height: 1.25;
++}
++
++/* ── A computer ──────────────────────────────────────────────────────────────────────────────────────── */
++@media (min-width: 1024px) {
++ .tl-line {
++  font-size: 18px;
++ }
++ .tl-title {
++  font-size: 56px;
++  line-height: 1.05;
++ }
++ .tl-title[data-long] {
++  font-size: 40px;
++  line-height: 1.12;
++ }
++ .tl-who {
++  font-size: 19px;
++ }
++ .tl-prayer-name {
++  font-size: 19px;
++ }
++ .tl-soft,
++ .tl-label {
++  font-size: 16px;
++ }
++ .tl-white {
++  font-size: 17px;
++ }
++ .tl-begin {
++  min-height: 56px;
++  min-width: 10rem;
++ }
++
++ /* A */
++ .tla-stage {
++  height: 700px;
++  overflow: hidden;
++ }
++ .tla-pic {
++  position: absolute;
++  inset-block: 0;
++  inset-inline-end: 0;
++  width: min(960px, 66.6%);
++  height: 100%;
++ }
++ .tla[data-part="feast"] .tla-pic {
++  -webkit-mask-image: linear-gradient(to left, #000 58%, rgb(0 0 0 / 0.7) 74%, rgb(0 0 0 / 0.24) 89%, transparent), linear-gradient(to top, transparent, rgb(0 0 0 / 0.3) 7%, rgb(0 0 0 / 0.74) 16%, #000 27%);
++  mask-image: linear-gradient(to left, #000 58%, rgb(0 0 0 / 0.7) 74%, rgb(0 0 0 / 0.24) 89%, transparent), linear-gradient(to top, transparent, rgb(0 0 0 / 0.3) 7%, rgb(0 0 0 / 0.74) 16%, #000 27%);
++  -webkit-mask-composite: source-in;
++  mask-composite: intersect;
++ }
++ /* Written from the right, the words stand at the right and the picture at the left. */
++ [dir="rtl"] .tla[data-part="feast"] .tla-pic {
++  -webkit-mask-image: linear-gradient(to right, #000 58%, rgb(0 0 0 / 0.7) 74%, rgb(0 0 0 / 0.24) 89%, transparent), linear-gradient(to top, transparent, rgb(0 0 0 / 0.3) 7%, rgb(0 0 0 / 0.74) 16%, #000 27%);
++  mask-image: linear-gradient(to right, #000 58%, rgb(0 0 0 / 0.7) 74%, rgb(0 0 0 / 0.24) 89%, transparent), linear-gradient(to top, transparent, rgb(0 0 0 / 0.3) 7%, rgb(0 0 0 / 0.74) 16%, #000 27%);
++ }
++ /* An icon is bright to its top edge: it goes dark under the bar, whose words stand on it. */
++ .tla[data-part="feast"] .tla-pic img {
++  -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.3) 60px, #000 150px);
++  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.3) 60px, #000 150px);
++ }
++ /* A feast's icon stands further from its long name. */
++ .tla[data-part="feast"] .tla-pic {
++  width: min(840px, 58.4%);
++ }
++ .tla-pic img {
++  object-position: 50% 50%;
++ }
++ .tla-words {
++  position: absolute;
++  inset: var(--under) 0 0;
++  margin-top: 0;
++  display: flex;
++  align-items: center;
++ }
++ .tla-in {
++  width: 100%;
++  max-width: 1240px;
++  margin-inline: auto;
++  padding-inline: 2rem;
++ }
++ .tla-in > * {
++  max-width: 34rem;
++ }
++ .tla-in .tl-title {
++  margin-top: 0.875rem;
++ }
++ .tla-in .tl-act {
++  margin-top: 2.25rem;
++ }
++ .tla-day {
++  display: flex;
++  align-items: center;
++  gap: 4.5rem;
++  max-width: 1240px;
++  margin-inline: auto;
++  padding: 1.75rem 2rem 0;
++ }
++ .tla-readings {
++  display: flex;
++  gap: 4.5rem;
++ }
++
++ /* B */
++ .tlb {
++  display: grid;
++  grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
++  align-items: center;
++  gap: 5.5rem;
++  max-width: 1240px;
++  margin-inline: auto;
++  padding: 2rem 2rem 0;
++ }
++ .tlb-frame {
++  border-radius: 20px;
++ }
++ .tlb-frame img {
++  max-height: 650px;
++ }
++ .tlb-words {
++  padding-top: 0;
++ }
++ .tlb-words .tl-title {
++  margin-top: 0.875rem;
++  font-size: 56px;
++ }
++ .tlb-words .tl-title[data-long] {
++  font-size: 40px;
++ }
++ .tlb-words .tl-who {
++  margin-top: 0.875rem;
++ }
++ .tlb-words .tl-act {
++  margin-top: 2.25rem;
++ }
++ .tlb-readings {
++  display: grid;
++  gap: 4px;
++  margin-top: 3rem;
++ }
++
++ /* C */
++ .tlc {
++  grid-template-columns: minmax(0, 1fr) minmax(0, 2.08fr) minmax(0, 1fr) minmax(0, 1fr);
++  gap: 20px;
++  max-width: 1440px;
++  margin-inline: auto;
++  padding: 1.5rem 2rem 0;
++ }
++ .tlc-head,
++ .tlc-first {
++  grid-column: auto;
++ }
++ .tlc-head {
++  padding-block-start: 0.25rem;
++  padding-inline-end: 0.5rem;
++ }
++ .tlc-head .tl-title {
++  font-size: 40px;
++ }
++ .tlc-head .tl-title[data-long] {
++  margin-top: 0.75rem;
++  font-size: 32px;
++ }
++ .tlc-head .tl-who {
++  margin-top: 0.875rem;
++ }
++ .tlc-tile,
++ .tlc-first,
++ .tlc-first[data-feast] {
++  --fade: 6rem;
++  height: 600px;
++ }
++ .tlc-words {
++  padding-inline: 20px;
++  padding-bottom: 20px;
++ }
++ .tlc-first .tlc-words {
++  padding-inline: 26px;
++  padding-bottom: 26px;
++ }
++ .tlc-first .tl-prayer-name {
++  font-size: 30px;
++ }
++ .tlc-feast {
++  font-size: 26px;
++ }
++ .tlc-name {
++  font-size: 20px;
++ }
++}
++
++/* With the week's card over it the picture begins under the card, out of the dark, and is lower. */
++.tl-week:has([data-first-step], [data-first-step-kept], [data-road-card]) + .tla {
++ --under: 0px;
++}
++.tl-week:has([data-first-step], [data-first-step-kept], [data-road-card]) + .tla .tla-pic {
++ height: max(34svh, 15rem);
++}
++/* Lower, the picture is cut before its own fade: it is given one here, at its head and at its foot. */
++.tl-week:has([data-first-step], [data-first-step-kept], [data-road-card]) + .tla .tla-pic img {
++ -webkit-mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.5) 9%, #000 24%, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
++ mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.5) 9%, #000 24%, #000 56%, rgb(0 0 0 / 0.72) 72%, rgb(0 0 0 / 0.28) 88%, transparent);
++}
++.tl-week:has([data-first-step], [data-first-step-kept], [data-road-card]) + .tlb .tlb-frame img {
++ max-height: 34svh;
++}
++@media (min-width: 1024px) {
++ .tl-week:has([data-first-step], [data-first-step-kept], [data-road-card]) {
++  max-width: 1240px;
++  margin-inline: auto;
++  padding: 1.5rem 2rem 0;
++ }
++ /* As wide as the row of pictures under it. */
++ .tl-week:has([data-first-step], [data-first-step-kept], [data-road-card]):has(+ .tlc) {
++  max-width: 1440px;
++ }
++ .tl-week:has([data-first-step], [data-first-step-kept], [data-road-card]) + .tla .tla-stage {
++  height: 560px;
++ }
++ .tl-week:has([data-first-step], [data-first-step-kept], [data-road-card]) + .tla .tla-pic {
++  height: 100%;
++ }
++ .tl-week:has([data-first-step], [data-first-step-kept], [data-road-card]) + .tlb .tlb-frame img {
++  max-height: 520px;
++ }
++ .tl-week:has([data-first-step], [data-first-step-kept], [data-road-card]) + .tlc :is(.tlc-tile, .tlc-first) {
++  height: 480px;
++ }
++}
++
++/* ── The bar stands clear over A's picture, as it does on Prayers and on You (app/globals.css, "The bar over the picture") ── */
++@media (max-width: 767.98px) {
++ html:not([data-reading-mode="parchment"]):has(.tla[data-app]):not(:has(.tl-week :is([data-first-step], [data-first-step-kept], [data-road-card]))):not([data-bar-solid]) [data-tab-topbar] {
++  background-color: transparent;
++  border-bottom-color: transparent;
++ }
++ html:not([data-reading-mode="parchment"]):has(.tla[data-app]):not(:has(.tl-week :is([data-first-step], [data-first-step-kept], [data-road-card]))):not([data-bar-solid]) [data-tab-actions] > button,
++ html:not([data-reading-mode="parchment"]):has(.tla[data-app]):not(:has(.tl-week :is([data-first-step], [data-first-step-kept], [data-road-card]))):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
++ html:not([data-reading-mode="parchment"]):has(.tla[data-app]):not(:has(.tl-week :is([data-first-step], [data-first-step-kept], [data-road-card]))):not([data-bar-solid]) [data-tab-actions] .premium-pill {
++  border-radius: 9999px;
++  background-color: rgb(16 16 19 / 0.55);
++ }
++}
++html:not([data-reading-mode="parchment"]):has(.tla:not([data-app])):not(:has(.tl-week :is([data-first-step], [data-first-step-kept], [data-road-card]))) [data-bar-ground] {
++ opacity: 0;
++}
++/* Light: the bar is light and its words dark, so the picture begins under it and keeps its own night, as the front page's
++   does. */
++html[data-reading-mode="parchment"] .tla {
++ --under: 0px;
++}
++html[data-reading-mode="parchment"] .tla-stage {
++ margin-top: 0;
++}
++@media (max-width: 1023.98px) {
++ html[data-reading-mode="parchment"] .tla-stage {
++  padding-bottom: 1.75rem;
++ }
++}
++/* A greeting stands on two lines, clear of the picture, in every language. */
++@media (min-width: 1024px) {
++ .tla-in > .tl-title:not([data-long]) {
++  max-width: 27rem;
++ }
++}
++
++/* For the stills alone: the light behind the verse leaves with another job (docs/plans/v2.1/desktop/old-pages.md, "The last
++   of the light"). */
++html:has(.tla, .tlb, .tlc) .verse-light {
++ display: none;
++}
++html:has(.tla, .tlb, .tlc) .verse-cross-lit {
++ filter: none;
++}
+diff --git a/components/today/looks/useDayFacts.ts b/components/today/looks/useDayFacts.ts
+new file mode 100644
+index 00000000..7cfb66b0
+--- /dev/null
++++ b/components/today/looks/useDayFacts.ts
+@@ -0,0 +1,104 @@
++"use client";
++
++import { useEffect, useState } from "react";
++
++import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { useKeptToday } from "@/components/today/PrayNowCard";
++import { localBookNames, referenceIn } from "@/lib/bible/books";
++import { shiftForStyle, type ReadingRef } from "@/lib/calendar/orthodox";
++import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
++import { usePaschaReckoning } from "@/lib/calendar/useChurch";
++import { useChurchDay } from "@/lib/calendar/useChurchDay";
++import { dateLocale } from "@/lib/i18n/deviceDates";
++import { useSpace } from "@/lib/onboarding/useSpace";
++import { isNativeClient } from "@/lib/platform/native";
++import { todayRuleCard } from "@/lib/prayers/myRule";
++import { EVENING_FROM_HOUR, ruleIdForHour } from "@/lib/prayers/ruleForHour";
++import { serviceHeadArt } from "@/lib/prayers/serviceArt";
++import { useMyRule } from "@/lib/prayers/useMyRule";
++import { createClient } from "@/lib/supabase/client";
++import { dayLead, dayMarks, greatFeastOn, hourPrayer } from "@/lib/today/greeting";
++import { saintPicture, type SaintPicture } from "@/lib/today/saintFaces";
++import { saintByline } from "@/lib/today/saintWords";
++import { useMounted } from "@/lib/useMounted";
++
++/** A picture of a great feast, and where a cut to another shape keeps its middle. */
++export type FeastIcon = { src: string; focus: string };
++
++/**
++ * The great feasts that have an icon with its rights recorded (docs/plans/v2.1/day-pages/README.md, "Eight great feasts
++ * need an icon of their own"). The Nativity's is the Royal Collection's panel, RCIN 403381.
++ */
++export const FEAST_ICONS: Readonly<Record<string, FeastIcon>> = {
++  "nativity-of-christ": { src: "/today-looks/nativity.webp", focus: "50% 36%" },
++  pascha: { src: "/today-looks/anastasis.webp", focus: "50% 34%" },
++  pentecost: { src: "/history/media/pentecost.v1.jpg", focus: "50% 40%" },
++  dormition: { src: "/today-looks/dormition.webp", focus: "50% 45%" },
++};
++
++/** Everything the first screen of Today says, once, from the app's own sources: the same for all three looks. */
++export function useDayFacts() {
++  const { locale, t } = useTranslate();
++  const mounted = useMounted();
++  const day = useChurchDay();
++  const [style] = useCalendarStyleDefault();
++  const reckoning = usePaschaReckoning();
++  const { fasting } = useSpace();
++  const mine = useMyRule();
++  const kept = useKeptToday();
++  const [name, setName] = useState<string | null>(null);
++
++  useEffect(() => {
++    let live = true;
++    createClient()
++      .auth.getUser()
++      .then(({ data }) => {
++        const said = data.user?.user_metadata?.display_name;
++        if (live && typeof said === "string" && said.trim()) setName(said.trim().split(/\s+/)[0] ?? null);
++      })
++      .catch(() => {});
++    return () => {
++      live = false;
++    };
++  }, []);
++
++  if (!mounted || !day) return null;
++
++  const hour = new Date().getHours();
++  const ruleId = ruleIdForHour(hour);
++  const evening = ruleId === "evening";
++  const card = todayRuleCard(mine, ruleId);
++  const prayer = hourPrayer(ruleId, card);
++  const greet = t(hour < 12 ? "today.greetingMorning" : hour < EVENING_FROM_HOUR ? "today.greetingAfternoon" : "today.greetingEvening");
++
++  const lookup = shiftForStyle(day.today, style);
++  const lead = dayLead(day, lookup, reckoning);
++  const great = greatFeastOn(day.today, lookup, reckoning);
++  const marks = dayMarks(lead, day.fast, fasting);
++  // "Wednesday, January 27 · Fast day": the calendar's own name for that fast says the weekday again.
++  const plain = marks.fast?.kind === "plain" || day.fast.ruleId === "wednesdayFast" || day.fast.ruleId === "fridayFast";
++  const fast = marks.fast ? (plain ? t("today.fastPlain.label") : t(`calendar.fast.${day.fast.ruleId}.label`)) : null;
++  const saint = day.headlineSaint;
++  const picture: SaintPicture | null = great ? null : saintPicture(saint, isNativeClient());
++
++  const books = localBookNames(t);
++  const KIND = { epistle: "bible.kindEpistleLong", gospel: "bible.kindGospelLong", ot: "bible.kindOtLong" } as const;
++  const reading = (r: ReadingRef) => ({ book: r.book, kind: r.kind, says: t(KIND[r.kind]), label: referenceIn(r.label, r.book, books), href: `/bible/${r.book}/${r.chapter}#v${r.from}` });
++
++  return {
++    evening,
++    greeting: name ? `${greet}, ${name}.` : `${greet}.`,
++    date: new Intl.DateTimeFormat(dateLocale(locale), { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(day.today),
++    weekday: new Intl.DateTimeFormat(dateLocale(locale), { weekday: "long", timeZone: "UTC" }).format(day.today),
++    monthDay: new Intl.DateTimeFormat(dateLocale(locale), { month: "long", day: "numeric", timeZone: "UTC" }).format(day.today),
++    fast,
++    fastRule: marks.fast && marks.fast.kind !== "plain" ? day.fast.ruleId : null,
++    great: great ? { name: lead?.name ?? great.name, icon: FEAST_ICONS[great.key] ?? null } : null,
++    saint: lead && !great ? { name: lead.name, line: saint ? saintByline(saint.epithet, undefined) : null, href: saint ? `/saints/${saint.slug}` : "/calendar", picture } : null,
++    prayer: { href: prayer.href, title: t(prayer.titleKey), minutes: prayer.minutes, prayed: kept(card ? card.id : ruleId), art: serviceHeadArt(card ? card.id : ruleId) },
++    /** The day's own readings, at most three: an Epistle and a Gospel, and in Lent the three of the Old Testament. */
++    readings: day.readings.slice(0, 3).map(reading),
++  };
++}
++
++export type DayFacts = NonNullable<ReturnType<typeof useDayFacts>>;

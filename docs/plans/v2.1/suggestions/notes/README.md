@@ -15,7 +15,7 @@ His notes of December 2026 that belong to the whole app, in the order the overse
 | 67, the notifications on a computer | `67-notifications-computer/` | **yes, December 27, 01:36 UTC,** and built (`../../desktop/notifications/`): round 2 |
 | 71 to 73, Orthodox History, the line to Christ, a patriarch's own page | `72-orthodox-history/` | all drawn, 2026-12-27: the page over the twelve Churches, History's front, one Church's line, a patriarch's page. **With him since December 27, 03:41 UTC,** one ask for the four |
 | 74 and 75, Walkthroughs with Job, Theology on a computer | `75-theology-computer/` | all three drawn and checked, 2026-12-27: Theology on a computer with the frame for the other old pages, Walking with Job on a phone and a computer, and the door that opens him. For the Overseer to look at, then two asks for him |
-| 21, looks of the player and of Today | `21-looks/` | to draw |
+| 21, looks of the player and of Today | `21-looks/` | **Today's first screen in three looks, drawn 2026-12-27:** pictures to judge, for the Overseer and then his pick. The look he takes is built out and checked. The player's looks come with 2.2, Listen |
 | 32, "My saint is not here" | `32-saint-not-here/` | yes, 2026-12-26: to build after December 29, over note 31. Its one new column waits for his typed yes |
 
 **All of them together**, in the order they are built (26, 31, 32, 54, 49, then 64 with both its patches), on `7054aee51`, tried on December 26, 21:35 UTC: no clash, no type error. Before note 64 was drawn, on `4f7332b37`, 34 unit tests failed of 18,822: eleven follow note 31, seventeen note 49, four note 26, and two are the pages that are only for looking. Each is named in its note's README, "For the build".
