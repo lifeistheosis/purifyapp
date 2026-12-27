@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 07:52 · Updates · The first steps are closed. The week's card is mended (only for a reader who was promised seven days; Back to Today stays inside the app), and five small mends with tests stand in `first-steps/after-check.patch`. Both are in the second round (tree `4280d42d`) and with its checker. Its builder rests; the baton is `docs/handoffs/updates-first-steps.md`.
 - 07:49 · Overseer · The share sheet's broken word ("Portrai / t") is mended on the branch, for 2.1's last build, and stands last in the second round (tree `56645e9a`, with the week's card as mended at 07:48). Types 0 errors, lint clean, the 1,644 tests near it pass. The app's export with it comes with the last build.
 - 07:48 · Updates · Three pictures for the window that offers Plus: today's icon, our own picture, St. Luke. The builder's pick is our own (`desktop/plus-picture/`). Ven picks.
 - 07:42 · Admin · F-60's mend has its checker's three small wishes in (df7ac3436); the checker looks at that change alone. Round 2 with it is tree `e710f741`, the front page over it `63cd35db`, both made again by the Overseer.
