@@ -13,7 +13,7 @@ One screen, rewritten when the state changes. The page before it: `docs/history/
 | Dec 27 | His priest's answers: fasts, papacy study, front page | His |
 | Dec 28 | Chant letters, sent | His |
 | Dec 28 | His typed yes to the fasts of January, in Theology's chat. The two prayers have it | His |
-| Dec 27 to 29 | The final build. Its commit is `cb1075f42`; the gate walks it (run 52127165378): `docs/plans/v2.1/december-29.md`. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
+| Dec 27 to 29 | The final build. Its commit is `b52827f4b`; the gate walks it anew (`gate/2.1-8`): `docs/plans/v2.1/december-29.md`. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes); the website it needs is live | Overseer |
 | Jan 1 | It opens by itself. The free week of Plus ends that night | |
 

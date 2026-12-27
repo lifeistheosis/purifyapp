@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 15:46 · Overseer · The tree that would go up is named: `518fd7441286`, both rounds with every mend so far and the pages' dates. It is proved whole now; three checkers give their last word
+- 15:46 · Overseer · 2.1's commit is `b52827f4b` (two small files after `cb1075f42`). The walk before was stopped at 73 of 84, all green, and a whole one begins on the new commit
 - 15:41 · Ven, on his page at 14:05 UTC · The week's limit stands at 78%, his own reading. Seen by the Overseer only now
 - 15:39 · Updates · Today's last case is mended (`b23efdcab`); the joined tree is `c6346f2d6648`
 - 15:38 · Checker, round 3 · **Yes to Theology on a computer, Walking with Job and St. George**
