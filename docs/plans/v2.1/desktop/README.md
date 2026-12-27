@@ -27,7 +27,7 @@ Each round is one push to `main`, at his typed "put it live" in the Overseer's c
 | | Ten saints, and the share button in the top bar (note 16) | Saint Additions | Their 20 other languages |
 | | The gift's box and its email (note 6) | Admin | Nothing is sent before his typed yes to its words. It could serve the gifts of January 7 |
 | **3** | Pray Together (note 49) | Updates | The largest. The privacy page before anything is counted, a priest on the icons and two prayers, the moderators ready. It opens to everyone at once, and one switch closes it |
-| | **Orthodox History, all four pages, with the lines of twelve Churches** (notes 71 to 73, 76) | Updates | His yes on December 27, 07:15 UTC. All twelve lines go up together. His priest's word on the lists' ten questions and on the pages' words |
+| | **Orthodox History, all four pages, with the lines of twelve Churches** (notes 71 to 73, 76) | Updates | His yes on December 27, 07:15 UTC. **Built** (`history/README.md`), and waiting for a fresh checker. All twelve lines go up together. His priest's word on the lists' ten questions and on the pages' words |
 | | **Today's first screen, look A, "the hour"** (note 21) | Updates | His pick on December 27, 07:24 UTC. Being built over round 2 by session_01VuYTwbyZj4V2giXPwkd5dU, in `today/`. The two drawings are wanted larger, from his own Gemini |
 | | A page for each day (note 44) | Theology | His priest on the fasts. Six new lines in 20 languages. Eight great feasts want an icon with its rights |
 | **Live with round 1** | A Pro that was given is never read as one paid for (F-58, found by the gift's checker) | Admin | Its checker's yes, December 27, 04:09 UTC |

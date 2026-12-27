@@ -1,5 +1,8 @@
 {
-  "what": "Orthodox History (note 72), a round of its own, over the front page. In the making.",
+  "what": "Orthodox History (note 72), a round of its own, over the front page whole as it stands. Edgar's yes to the design: December 27, 2026, 07:15 UTC (\"Yes to the line\"). Built, and waiting for a fresh checker. It goes up on a day of its own after the front page is live, once the checker has said yes and his priest has answered on the lists and on the lines named in history/README.md, at his typed \"put it live\". On that day the store numbers are read and saved again in the Admin first.",
   "over": "docs/plans/v2.1/desktop/front-page/round.json",
-  "of": []
+  "of": [
+    "docs/plans/v2.1/desktop/history/history-pictures.patch",
+    "docs/plans/v2.1/desktop/history/history.patch"
+  ]
 }
