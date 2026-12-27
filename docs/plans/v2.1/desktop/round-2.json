@@ -1,11 +1,14 @@
 {
-  "what": "Round 2 of the website, in the making: round 1 whole, then each thing as it is finished. The gift came first, then a chapter's own end. Round 1's patches stand here too, since main reaches the branch only after December 29.",
-  "base": "f87c00cf",
+  "what": "Round 2 of the website, in the making: round 1 whole, then each thing as it is finished. The gift came first, then a chapter's own end, then a new reader's first steps, which go up only once Edgar has seen the whole way. Round 1's patches stand here too, since main reaches the branch only after December 29.",
+  "base": "8b3a9dcd",
   "of": [
     "-docs/plans/v2.1/website-early/two-prayers.patch",
     "docs/plans/v2.1/desktop/profile/profile.patch",
+    "docs/plans/v2.1/desktop/profile/lilies-wait.patch",
+    "docs/plans/v2.1/desktop/small-sheet/small-sheet.patch",
     "docs/plans/v2.1/desktop/shop-front/shop-front.patch",
     "docs/plans/v2.1/desktop/gift/gift.patch",
-    "docs/plans/v2.1/desktop/chapter-end/chapter-end.patch"
+    "docs/plans/v2.1/desktop/chapter-end/chapter-end.patch",
+    "docs/plans/v2.1/desktop/first-steps/first-steps.patch"
   ]
 }
