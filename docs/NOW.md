@@ -25,7 +25,7 @@ What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit: under 80% on December 27, 12:31 UTC, his own reading. "Let them all go on": every section with a job runs, until the last fifth, kept for the final build. **2.1 is cut from its named commit, never from the branch's head**, which now holds the live website's code. App code may land on the branch again, at its checker's yes.
+Cards: `docs/roles/`. The week's limit: 78% on December 27, 14:05 UTC, his own reading. "Let them all go on": every section with a job runs, until the last fifth, kept for the final build. **2.1 is cut from its named commit, never from the branch's head**, which now holds the live website's code. App code may land on the branch again, at its checker's yes.
 
 What waits on him stands on his page; the last column is the rest.
 

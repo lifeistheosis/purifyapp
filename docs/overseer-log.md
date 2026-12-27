@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 15:41 · Ven, on his page at 14:05 UTC · The week's limit stands at 78%, his own reading. Seen by the Overseer only now
+- 15:39 · Updates · Today's last case is mended (`b23efdcab`); the joined tree is `c6346f2d6648`
+- 15:38 · Checker, round 3 · **Yes to Theology on a computer, Walking with Job and St. George**
+- 15:36 · Checker, round 3 · **Yes to the Bible's front page:** all 78 books and every old link kept, 21 languages, seven palettes
 - 15:35 · Updates · The phone's menu scrolls inside itself, so Plus is reached on a small iPhone: in round 2 (`menu-scrolls/`), its tree now `51a6541616aa`
 - 15:29 · Checker, round 3 · One more case on Today, kept for a reader without a signal: two lines, being mended. The joined tree waits for it
 - 15:24 · Updates · 2.1's named commit moves once more, two files: the sync page could say "saved" to a reader without Plus, and a member heard "no" when the accounts' server was down. A small website patch comes with it. Run 52127165378 is stopped when the new commit has its name
