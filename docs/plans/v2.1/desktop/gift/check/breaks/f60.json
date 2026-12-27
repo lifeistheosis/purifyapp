@@ -1,0 +1,322 @@
+{
+ "what": "The mend of F-60, pro-beside-plus/after-check.patch.",
+ "files": {
+  "write": "lib/billing/webhookGrant.ts",
+  "route": "app/api/billing/revenuecat/route.ts",
+  "v2": "lib/billing/revenuecatV2.ts",
+  "rules": "lib/premium/lifetimeBilling.ts",
+  "server": "lib/premium/lifetimeBilling.server.ts",
+  "life": "lib/premium/lifetimeServer.ts",
+  "mail": "lib/email/templates/account.ts"
+ },
+ "tests": [
+  "lib/billing/__tests__/givenPro.test.ts",
+  "lib/billing/__tests__/revenuecatRoute.test.ts",
+  "lib/billing/__tests__/revenuecatSubscriptions.test.ts",
+  "lib/billing/__tests__/webhookGrant.test.ts",
+  "lib/premium/__tests__/lifetimeBilling.test.ts",
+  "lib/email/__tests__/accountTemplates.test.ts"
+ ],
+ "breaks": [
+  [
+   "a word about Plus writes 'no Pro' (F-60 itself)",
+   "write",
+   "...(isPro ? { pro_until: until } : {})",
+   "pro_until: isPro ? until : (null as unknown as string)"
+  ],
+  [
+   "a word about Pro does not write the day of Pro",
+   "write",
+   "...(isPro ? { pro_until: until } : {})",
+   ""
+  ],
+  [
+   "the day of Pro on their row is not told back",
+   "write",
+   "return data[0] ? { proUntil: (data[0].pro_until as string | null) ?? null, error: null } : null;",
+   "return data[0] ? { proUntil: null, error: null } : null;"
+  ],
+  [
+   "a change that failed is taken for no row",
+   "write",
+   "if (error) return { proUntil: null, error: error.message };",
+   "if (error) return null;"
+  ],
+  [
+   "a row made by another word a moment before is written whole",
+   "write",
+   "refused.code === \"23505\"",
+   "refused.code === \"never\""
+  ],
+  [
+   "a row that may not be made is given up",
+   "write",
+   "  // Refused for any other reason, a new member",
+   "  if (refused) return { proUntil: null, error: refused.message };\n  // Refused for any other reason, a new member"
+  ],
+  [
+   "the function marks them a supporter",
+   "write",
+   "p_is_supporter: false",
+   "p_is_supporter: true"
+  ],
+  [
+   "the function forgets Pro",
+   "write",
+   "p_pro_until: made.proUntil",
+   "p_pro_until: null"
+  ],
+  [
+   "the function failed, and it is called done",
+   "write",
+   "return error ? { proUntil: null, error: error.message } : made;",
+   "void error; return made;"
+  ],
+  [
+   "Pro on a new row is not told back",
+   "write",
+   "proUntil: columns.pro_until ?? null, error: null };",
+   "proUntil: null, error: null };"
+  ],
+  [
+   "when it was written is not",
+   "write",
+   "{ ...columns, updated_at: new Date().toISOString() }",
+   "{ ...columns }"
+  ],
+  [
+   "not written, and RevenueCat is told all is well",
+   "route",
+   "if (written.error !== null) {",
+   "if (written.error !== null && Date.now() < 0) {"
+  ],
+  [
+   "Plus for life that cannot be read is a no",
+   "route",
+   "if (forLife === null && aboutPlus) {",
+   "if (forLife === null && aboutPlus && Date.now() < 0) {"
+  ],
+  [
+   "and it stops every word, Pro's too",
+   "route",
+   "if (forLife === null && aboutPlus) {",
+   "if (forLife === null) {"
+  ],
+  [
+   "a free trial is given back as a charge",
+   "route",
+   "key: String(event.expiration_at_ms), trial }",
+   "key: String(event.expiration_at_ms), trial: false }"
+  ],
+  [
+   "a charge is undone as a free trial",
+   "route",
+   "key: String(event.expiration_at_ms), trial }",
+   "key: String(event.expiration_at_ms), trial: true }"
+  ],
+  [
+   "Pro beside the Plus is never seen",
+   "route",
+   "proAhead({ pro_until: written.proUntil }, new Date())",
+   "proAhead({ pro_until: null }, new Date())"
+  ],
+  [
+   "a free trial of Pro turns their Plus off",
+   "route",
+   "(type === \"INITIAL_PURCHASE\" || type === \"RENEWAL\") && !trial) {\n    later(() => settleOnPro",
+   "(type === \"INITIAL_PURCHASE\" || type === \"RENEWAL\")) {\n    later(() => settleOnPro"
+  ],
+  [
+   "the store Pro was bought in is not handed on",
+   "route",
+   "settleOnPro(admin, appUserId, paidIn, ",
+   "settleOnPro(admin, appUserId, \"web\", "
+  ],
+  [
+   "a family's Pro turns their Plus off",
+   "route",
+   "if (isPro && paidIn && !extra.is_family_share && ",
+   "if (isPro && paidIn && "
+  ],
+  [
+   "a second charge beside Plus for life is not undone",
+   "route",
+   "later(() => undoPlus(admin, appUserId, charge));",
+   "void undoPlus;"
+  ],
+  [
+   "a store's email about Plus goes to one who has it for life",
+   "route",
+   "if (forLife && !isPro) {",
+   "if (forLife && !isPro && Date.now() < 0) {"
+  ],
+  [
+   "an email about Plus goes though they pay for Pro",
+   "route",
+   "!== \"yes\") await sendIt();",
+   "!== \"never\") await sendIt();"
+  ],
+  [
+   "an email about Plus never goes beside Pro",
+   "route",
+   "!== \"yes\") await sendIt();",
+   "=== \"never\") await sendIt();"
+  ],
+  [
+   "RevenueCat's list is asked for in part",
+   "v2",
+   "/subscriptions?limit=100`",
+   "/subscriptions`"
+  ],
+  [
+   "the end of what is charged for is not read",
+   "v2",
+   "ends_at: typeof it.ends_at === \"number\" ? it.ends_at : null",
+   "ends_at: null"
+  ],
+  [
+   "that another product comes next is not read",
+   "v2",
+   "changes_product: it.pending_changes?.product != null",
+   "changes_product: false"
+  ],
+  [
+   "an answer without its list is 'nothing'",
+   "v2",
+   "if (!Array.isArray(body.items)) return null;",
+   "if (!Array.isArray(body.items)) return [];"
+  ],
+  [
+   "the next month, charged already, does not count",
+   "rules",
+   "s.ends_at > s.current_period_ends_at;",
+   "s.ends_at > s.current_period_ends_at && Date.now() < 0;"
+  ],
+  [
+   "the next month is Plus's, and it counts as Pro",
+   "rules",
+   "if (!s.changes_product) return \"yes\";",
+   "return \"yes\";"
+  ],
+  [
+   "the next month is Plus's, and nobody is told",
+   "rules",
+   "if (!s.changes_product) return \"yes\";\n      known = false;",
+   "if (!s.changes_product) return \"yes\";"
+  ],
+  [
+   "a free trial already charged is still a free trial",
+   "rules",
+   "(s.status === \"trialing\" && !chargedAhead(s))",
+   "s.status === \"trialing\""
+  ],
+  [
+   "a free trial already charged is nobody knows what",
+   "rules",
+   "s.status === \"active\" || s.status === \"trialing\"",
+   "s.status === \"active\""
+  ],
+  [
+   "charged for a few hours more counts as a month",
+   "rules",
+   "else if (chargedAhead(s) && ahead(s.ends_at)) {",
+   "else if (chargedAhead(s)) {"
+  ],
+  [
+   "a free trial is refunded",
+   "server",
+   "if (!charge.trial) return refundDoubleCharge",
+   "if (charge) return refundDoubleCharge"
+  ],
+  [
+   "it was turned off, and they read that it will be",
+   "server",
+   "const off = store !== \"apple\" && r.turnedOff.includes(store);",
+   "const off = false;"
+  ],
+  [
+   "it was not turned off, and they read that it was",
+   "server",
+   "const off = store !== \"apple\" && r.turnedOff.includes(store);",
+   "const off = store !== \"apple\";"
+  ],
+  [
+   "the word again rings his phone again",
+   "server",
+   "if (sent.status === \"duplicate\") return r;",
+   ""
+  ],
+  [
+   "a trial that was not in the list: nobody looks",
+   "server",
+   "checked: r.checked && (off || r.failed > 0 || store === \"apple\")",
+   "checked: r.checked"
+  ],
+  [
+   "an App Store trial rings his phone each time",
+   "server",
+   "(off || r.failed > 0 || store === \"apple\")",
+   "(off || r.failed > 0)"
+  ],
+  [
+   "a store Purify does not sell through",
+   "server",
+   "  if (!store) return \"not a store we sell through\";\n  const r = await",
+   "  if (!store) throw new Error(\"x\");\n  const r = await"
+  ],
+  [
+   "his phone says a trial was charged",
+   "server",
+   "const said = charge.trial\n",
+   "const said = charge.trial && Date.now() < 0\n"
+  ],
+  [
+   "the trial is not in his log",
+   "server",
+   "void d.log({ actorEmail: \"billing\", action: \"plus.trial_off\"",
+   "if (Date.now() < 0) void d.log({ actorEmail: \"billing\", action: \"plus.trial_off\""
+  ],
+  [
+   "the old words, 'We will refund it'",
+   "mail",
+   "The money goes back to you, and that subscription ends. There is nothing you need to do.",
+   "We will refund it and end that subscription; there is nothing you need to do."
+  ],
+  [
+   "his phone says 'it has not gone back'",
+   "server",
+   "It may have gone back already: look there, and refund it if it has not.",
+   "Refund it there."
+  ],
+  [
+   "a table that cannot be read is 'not for life'",
+   "life",
+   "return isTableAbsent(error) ? false : null;",
+   "return false;"
+  ],
+  [
+   "no table yet is 'nobody can say'",
+   "life",
+   "return isTableAbsent(error) ? false : null;",
+   "return null;"
+  ],
+  [
+   "one who was given their money back still has it for life",
+   "life",
+   "return !!data && !data.refunded_at;",
+   "return !!data;"
+  ],
+  [
+   "theirs to cancel, and they read that we will",
+   "mail",
+   "if (manage && !opts.off) paragraphs.push",
+   "if (manage && !opts.off && Date.now() < 0) paragraphs.push"
+  ],
+  [
+   "the button does not open the store",
+   "mail",
+   "const action = manage && !opts.off ? ",
+   "const action = manage && !opts.off && Date.now() < 0 ? "
+  ]
+ ]
+}

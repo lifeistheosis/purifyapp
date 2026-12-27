@@ -1,0 +1,85 @@
+{
+ "what": "The three small mends of the gift, gift/after-check.patch.",
+ "files": {
+  "letter": "lib/gifts/letter.ts",
+  "box": "components/gifts/GiftBridge.tsx",
+  "door": "app/api/admin/gifts/letter/route.ts"
+ },
+ "tests": [
+  "lib/gifts"
+ ],
+ "breaks": [
+  [
+   "a plan that will charge again counts as off",
+   "letter",
+   "!bought.some((s) => willCharge(s) || s.auto_renewal_status !== \"will_not_renew\")",
+   "true"
+  ],
+  [
+   "paused, changing or not told counts as off",
+   "letter",
+   "willCharge(s) || s.auto_renewal_status !== \"will_not_renew\"",
+   "willCharge(s)"
+  ],
+  [
+   "a plan that is over still counts",
+   "letter",
+   " && s.status !== \"expired\"",
+   ""
+  ],
+  [
+   "Stripe's own plans are not looked at",
+   "letter",
+   "(storeOf(s.store) !== null || s.store === \"stripe\") && s.status !== \"expired\"",
+   "storeOf(s.store) !== null && s.status !== \"expired\""
+  ],
+  [
+   "nothing bought counts as off",
+   "letter",
+   "return bought.length > 0 && ",
+   "return "
+  ],
+  [
+   "a gift of Plus to one who turned it off gets the email",
+   "letter",
+   "const beside = gift.tier === \"pro\" && known.plusAlone && !forLife;",
+   "const beside = known.plusAlone && !forLife;"
+  ],
+  [
+   "Pro turned off: the email goes too",
+   "letter",
+   "const beside = gift.tier === \"pro\" && known.plusAlone && !forLife;",
+   "const beside = gift.tier === \"pro\" && !forLife;"
+  ],
+  [
+   "one who called us spam, plan off: the careful line instead",
+   "letter",
+   "{ ...known, turnedAway }",
+   "{ turnedAway }"
+  ],
+  [
+   "beside Plus for life the careful line is said",
+   "letter",
+   "known.plusAlone && !forLife;",
+   "known.plusAlone;"
+  ],
+  [
+   "our box comes up on the printed card's page",
+   "box",
+   "welcomeMayOpenOn(pathname) && !/^\\/gift\\/card\\/?$/.test(pathname)",
+   "welcomeMayOpenOn(pathname)"
+  ],
+  [
+   "it stays off every page of gifts",
+   "box",
+   "/^\\/gift\\/card\\/?$/",
+   "/^\\/gift/"
+  ],
+  [
+   "the older form says half the sentence",
+   "door",
+   " Ask them to sign in once, then send the gift.",
+   ""
+  ]
+ ]
+}

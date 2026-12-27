@@ -1,0 +1,247 @@
+{
+ "what": "The mend of F-58, a given Pro beside a paid Plus. The tree: main at the time, 5002467f.",
+ "files": {
+  "rule": "lib/premium/lifetimeBilling.ts",
+  "act": "lib/premium/lifetimeBilling.server.ts",
+  "hook": "app/api/billing/revenuecat/route.ts",
+  "v2": "lib/billing/revenuecatV2.ts",
+  "v1": "lib/billing/revenuecatGoogle.ts"
+ },
+ "tests": [
+  "lib/billing",
+  "lib/premium",
+  "lib/ops",
+  "lib/email",
+  "lib/gifts"
+ ],
+ "breaks": [
+  [
+   "the row's Pro is taken for a paid one again",
+   "act",
+   "let pays = paysForPro(subs, null, now);",
+   "let pays: PaysForPro = \"yes\"; void subs;"
+  ],
+  [
+   "not known is read as yes",
+   "act",
+   "if (charge && pays === \"yes\") await refund",
+   "if (charge && pays !== \"no\") await refund"
+  ],
+  [
+   "on not known he is not told",
+   "act",
+   "if (charge && pays === \"not known\") await tellNotChecked(admin, userId, charge, d);",
+   ""
+  ],
+  [
+   "told each time the event comes",
+   "act",
+   "if (data?.length) return;",
+   "void data;"
+  ],
+  [
+   "the lock looks at the member, not at the charge",
+   "act",
+   ".contains(\"detail\", { chargeKey: charge.key })",
+   ""
+  ],
+  [
+   "Google is never asked",
+   "act",
+   "if (pays === \"not known\") pays = paysForPro(subs, await d.google(userId), now);",
+   ""
+  ],
+  [
+   "an unnamed subscription is refunded beside a Pro",
+   "act",
+   "if (named === \"pro\" || (named === null && pro)) continue;",
+   "if (named === \"pro\") continue;"
+  ],
+  [
+   "a row that cannot be read means no Pro",
+   "act",
+   "return error || proRuns(",
+   "return !error && proRuns("
+  ],
+  [
+   "an empty list is a no",
+   "rule",
+   "let known = live.length > 0;",
+   "let known = true;"
+  ],
+  [
+   "test money counts as theirs",
+   "rule",
+   " || s.environment === \"sandbox\"",
+   ""
+  ],
+  [
+   "a family's Pro counts as theirs",
+   "rule",
+   " || s.ownership === \"family_shared\"",
+   ""
+  ],
+  [
+   "one granted in the dashboard counts as theirs",
+   "rule",
+   "s.store === \"promotional\" || ",
+   ""
+  ],
+  [
+   "a free trial counts as theirs",
+   "rule",
+   " || s.status === \"trialing\"",
+   ""
+  ],
+  [
+   "a grace period counts as paid",
+   "rule",
+   "s.status !== \"active\" || ",
+   ""
+  ],
+  [
+   "a payment still pending counts as paid",
+   "rule",
+   "s.pending_payment || ",
+   ""
+  ],
+  [
+   "a store we do not sell in counts",
+   "rule",
+   "!sold || ",
+   ""
+  ],
+  [
+   "a Pro with no end counts as a no",
+   "rule",
+   " || ends === null) known = false",
+   ") known = false"
+  ],
+  [
+   "the day's margin is gone (RevenueCat's side)",
+   "rule",
+   "else if (ends - now.getTime() > DAY_MS) return \"yes\";",
+   "else if (ends - now.getTime() > 0) return \"yes\";"
+  ],
+  [
+   "the day's margin is gone (the row's side)",
+   "rule",
+   "return !!row?.pro_until && Date.parse(row.pro_until) - now.getTime() > DAY_MS;",
+   "return !!row?.pro_until && Date.parse(row.pro_until) - now.getTime() > 0;"
+  ],
+  [
+   "one that gives no access counts",
+   "rule",
+   "(subs ?? []).filter((s) => s.gives_access)",
+   "(subs ?? []).filter(() => true)"
+  ],
+  [
+   "one left unnamed is turned off beside a Pro",
+   "rule",
+   "if (named === null && pro === \"somewhere\") {\n      plan.unsure += 1;\n      continue;\n    }",
+   ""
+  ],
+  [
+   "what was left on is not counted",
+   "act",
+   "checked: subs !== null && plan.unsure === 0",
+   "checked: subs !== null"
+  ],
+  [
+   "a row that cannot be read is taken for an empty one",
+   "hook",
+   "  if (unread) {\n    console.error(\"[revenuecat] entitlements could not be read\", unread.message);\n    return NextResponse.json({ error: \"Read failed\" }, { status: 500 });\n  }\n",
+   "  void unread;\n"
+  ],
+  [
+   "word of a failed card is kept back beside any Pro",
+   "hook",
+   "if ((await plusBesidePro(admin, appUserId, charge)) !== \"yes\") await sendIt();",
+   "await plusBesidePro(admin, appUserId, charge);"
+  ],
+  [
+   "word of a failed card goes even beside a Pro they pay for",
+   "hook",
+   "if ((await plusBesidePro(admin, appUserId, charge)) !== \"yes\") await sendIt();",
+   "await plusBesidePro(admin, appUserId, charge); await sendIt();"
+  ],
+  [
+   "Pro bought with test money turns off a paid Plus",
+   "hook",
+   "const paidIn = storeOfSource(source);",
+   "const paidIn = storeOfSource(source) ?? \"web\";"
+  ],
+  [
+   "Pro shared by the family turns off a paid Plus",
+   "hook",
+   " && !extra.is_family_share",
+   ""
+  ],
+  [
+   "a free trial of Pro turns off a paid Plus",
+   "hook",
+   "(type === \"INITIAL_PURCHASE\" || type === \"RENEWAL\") && (extra.period_type ?? \"\").toUpperCase() !== \"TRIAL\") {\n    later(() => settleOnPro",
+   "(type === \"INITIAL_PURCHASE\" || type === \"RENEWAL\")) {\n    later(() => settleOnPro"
+  ],
+  [
+   "the store of the purchase is not handed on",
+   "hook",
+   "settleOnPro(admin, appUserId, paidIn,",
+   "settleOnPro(admin, appUserId, \"web\","
+  ],
+  [
+   "an answer without its list is an empty one",
+   "v2",
+   "if (!Array.isArray(body.items)) return null;",
+   "body.items ??= [];"
+  ],
+  [
+   "only production subscriptions are read as before",
+   "v2",
+   "?limit=100",
+   "?environment=production&limit=100"
+  ],
+  [
+   "Google: a trial counts as paid",
+   "v1",
+   "PAID_PERIODS.has(s.period_type ?? \"\") && ",
+   ""
+  ],
+  [
+   "Google: test money counts as paid",
+   "v1",
+   "!s.is_sandbox && ",
+   ""
+  ],
+  [
+   "Google: a family's Pro counts as paid",
+   "v1",
+   "s.ownership_type !== \"FAMILY_SHARED\" && ",
+   ""
+  ],
+  [
+   "Google: a failed payment counts as paid",
+   "v1",
+   " && !s.billing_issues_detected_at",
+   ""
+  ],
+  [
+   "Google: the day's margin is gone",
+   "v1",
+   "paid && left > DAY_MS",
+   "paid && left > 0"
+  ],
+  [
+   "Google: any product counts as Pro",
+   "v1",
+   "paysForPro: productId === pro && paid",
+   "paysForPro: paid"
+  ],
+  [
+   "Google: a dashboard's Pro names the product",
+   "v1",
+   "const pro = named?.startsWith(\"rc_promo_\") ? null : named;",
+   "const pro = named;"
+  ]
+ ]
+}

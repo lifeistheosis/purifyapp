@@ -1,0 +1,73 @@
+{
+ "what": "Traffic on a phone, before its mends. The tree 261557d8.",
+ "files": {
+  "components/admin/daily/parts.tsx": "components/admin/daily/parts.tsx",
+  "components/admin/map/HeatMap.tsx": "components/admin/map/HeatMap.tsx",
+  "lib/admin/pages.ts": "lib/admin/pages.ts",
+  "components/admin/traffic/TrafficPhone.tsx": "components/admin/traffic/TrafficPhone.tsx",
+  "components/admin/AdminShell.tsx": "components/admin/AdminShell.tsx",
+  "components/admin/PhoneFrame.tsx": "components/admin/PhoneFrame.tsx"
+ },
+ "tests": [
+  "lib/admin/__tests__/dailyParts.test.ts",
+  "lib/admin/__tests__/railFigures.test.ts",
+  "lib/admin/__tests__/ssmLook.test.ts",
+  "lib/admin/__tests__/trafficPhone.test.ts"
+ ],
+ "breaks": [
+  [
+   "the chart's line a day too far along again",
+   "components/admin/daily/parts.tsx",
+   "path(values.slice(0, last), values.length)",
+   "path(values.slice(0, last))"
+  ],
+  [
+   "the last drawn point answers again",
+   "components/admin/map/HeatMap.tsx",
+   "onLive(e.detail ? nearest(e.clientX, e.clientY, p.id) : p.id)",
+   "onLive(p.id)"
+  ],
+  [
+   "the farthest point answers",
+   "components/admin/map/HeatMap.tsx",
+   "if (d < best.d) best",
+   "if (d > best.d || best.d === Infinity) best"
+  ],
+  [
+   "a link to Live opens nothing of its own",
+   "lib/admin/pages.ts",
+   "holds: [\"traffic-map\", \"traffic-live\"]",
+   "holds: [\"traffic-map\"]"
+  ],
+  [
+   "a count that could not be read is 0",
+   "components/admin/traffic/TrafficPhone.tsx",
+   "known ? n(value) : reading ? \"Reading\" : \"Not read\"",
+   "n(value ?? 0)"
+  ],
+  [
+   "the countries of all time under 7 days",
+   "components/admin/traffic/TrafficPhone.tsx",
+   "span={span === \"all\" ? \"30d\" : span}",
+   "span={\"30d\"}"
+  ],
+  [
+   "the days counted one short",
+   "components/admin/traffic/TrafficPhone.tsx",
+   "windowOf(read.data?.points ?? [], Number(range))",
+   "windowOf(read.data?.points ?? [], Number(range) - 1)"
+  ],
+  [
+   "a computer gets the phone's bar",
+   "components/admin/AdminShell.tsx",
+   "{lg ? null : <PhoneBar",
+   "{<PhoneBar"
+  ],
+  [
+   "the eye is not in the bar",
+   "components/admin/PhoneFrame.tsx",
+   "<AdminStreamerToggle compact",
+   "<span data-x"
+  ]
+ ]
+}
