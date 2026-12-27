@@ -38,7 +38,7 @@ What waits on him stands on his page; the last column is the rest.
 | Commentaries | A chapter's own end, checked, in round 2. No chat open | |
 | Shop | Front page, live; its last mends in round 2. No chat open | The bracelet's main type |
 | Posts | An Orthodox edit (note 77): the film is with him, session_01VuYTwdj9cZW5SxevdV8Ubz. December 29: 2.1's pictures from the final build, for his yes | |
-| Admin | The gift, Traffic, money mends: checked. Lost gifts: session_01VuYTwaCYHDZArUP9hDjLUR. Checker: session_01VuYTwZZws1t3H9SjrYs8Ec | His typed yes to lost gifts |
+| Admin | The gift, Traffic, money mends: checked. Lost gifts, being mended: session_01VuYTwaCYHDZArUP9hDjLUR. Checker: session_01VuYTwZZws1t3H9SjrYs8Ec | |
 | Suggestions | No chat open | |
 | Company | Quiet; its chat holds private notes | |
 

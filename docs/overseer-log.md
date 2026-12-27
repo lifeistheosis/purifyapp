@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 14:25 · Ven, in the money chat · "yes build the mend", typed: the lost gifts (F-53) are being mended as a saved patch, nothing goes live. Part 1, the days are safe; part 2, the box says so; the gift's checker reads each
 - 14:24 · Theology and Job's builder · St. George's board of 1497 stands in the Sunday letter in place of his own icon (`theology-job/saint-george.patch`, tree `c3ba0520`, 19,635 tests). No reader can make a card with him yet: the app has no words of his. The Bible's front page lies plainly over it, tree `b6666f6b`
 - 14:22 · Gate, then Overseer · A member on Plus with no signal is told they have no Plus: found by touch, older than 2.1 (1.9 and 2.0 have it). It shuts out a reader who pays, so it goes into 2.1's last move, small or not at all; the gate walks it both ways. The first full run of the gate on `8c84d4a1c` is over, all green
 - 14:20 · Overseer · The Bible's front page is a round of its own (`desktop/bible-front/`, tree `97ac8cb2`): proved whole but for the page dates, 19,636 tests, the website builds. The drawing's chat is closed. Orthodox History is whole with its app build and walk (14:15)
