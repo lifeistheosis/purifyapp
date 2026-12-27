@@ -1,8 +1,18 @@
 # The gift of Plus, its new box and its email, built for the website
 
-**State: the checker's list is mended, December 27, 2026. Waiting for the checker to read what changed.** Its first word is in `check.md`. Note 6, round 2 of `../README.md`. It is `../../gift-email/draft.patch` and then `../../gift-box/draft.patch`, whole, with two mends of mine and the checker's list. Built in a copy outside the repository; no app code of it is on the branch. No email left, no gift was made on a real account, no key was used.
+**State: the checker said yes for round 2, December 27, 2026 (`check.md`).** `after-check.patch` mends three small things it found, and waits for its eye. Note 6, round 2 of `../README.md`. It is `../../gift-email/draft.patch` and then `../../gift-box/draft.patch`, whole, with two mends of mine and the checker's list. Built in a copy outside the repository; no app code of it is on the branch. No email left, no gift was made on a real account, no key was used.
 
 **To lay it on:** `git apply --3way docs/plans/v2.1/desktop/gift/gift.patch`. It takes the place of the two drafts: lay this one alone. **`../pro-beside-plus/pro-beside-plus.patch` goes on first** and always goes up with it: the gift asks its rule who pays for what, and does not build without it.
+
+**And then:** `git apply --3way docs/plans/v2.1/desktop/gift/after-check.patch`, over the gift as it stands in round 2:
+
+1. **Pro for one who has turned their Plus off is a gift like any other,** with its email: it lasts, and nothing charges them. Only a renewal the store itself calls off counts. One that is paused, about to change or not told keeps the careful line, and so does one with another plan that charges on.
+2. **Our box never comes up on `/gift/card`,** where a friend's printed card opens its own. It waits for the next page.
+3. **The older form says the whole sentence:** "No Purify account uses that email yet. Ask them to sign in once, then send the gift."
+
+On round 2's tree with it: types 0, lint 0 errors, 19,269 tests pass and none fails, the website builds, `apps-compat.mjs` passes. On that build the checker's `truth` is 37 of 38 (it was 35), `card` 12 of 12, `more` 7 of 7, `step` 11 of 11. **The one left:** Pro for one with Plus for life whose old Plus still renews gets the email that says nothing is charged for the gift, while that old Plus charges on. Not mended here. The app exports were not built. The claim's write of Pro (the check's number 1) goes with F-60's mend.
+
+It touches: `app/api/admin/gifts/letter/route.ts`, `components/gifts/GiftBridge.tsx`, `lib/gifts/letter.ts`, `lib/gifts/noLetter.ts`, and in `lib/gifts/__tests__/`: `giftLetter`, `giftOpens`.
 
 | File | What it is |
 |---|---|

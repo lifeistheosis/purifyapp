@@ -1,0 +1,169 @@
+diff --git a/app/api/admin/gifts/letter/route.ts b/app/api/admin/gifts/letter/route.ts
+index 5311bb881d051ffdd2255b32249ee62076c15c3a..39c371926fd94fb0b70160537a4d17a832149497 100644
+--- a/app/api/admin/gifts/letter/route.ts
++++ b/app/api/admin/gifts/letter/route.ts
+@@ -37,7 +37,7 @@ export async function POST(req: Request) {
+ 
+   const target = reader.trim().toLowerCase();
+   const userId = await userIdByEmail(target);
+-  if (!userId) return NextResponse.json({ error: "No Purify account uses that email yet." }, { status: 404 });
++  if (!userId) return NextResponse.json({ error: "No Purify account uses that email yet. Ask them to sign in once, then send the gift." }, { status: 404 });
+ 
+   try {
+     const letter = await readGiftLetter(createAdminClient(), { id: userId, email: target }, gift);
+diff --git a/components/gifts/GiftBridge.tsx b/components/gifts/GiftBridge.tsx
+index 595f3ea3a899c4d8b35ec6891ec15b69e402d7bb..e4fc835906db9aa7ee63940403db316fda555c09 100644
+--- a/components/gifts/GiftBridge.tsx
++++ b/components/gifts/GiftBridge.tsx
+@@ -15,7 +15,8 @@
+ // page has settled and never over something: the welcome questions, a
+ // release's tour, a sheet, the app's opening; nor on the team's pages, a
+ // sign-in, a payment or a prayer (the rules a priest's welcome keeps,
+-// components/community/ClergyWelcomeHost.tsx). It waits for them, or for the
++// components/community/ClergyWelcomeHost.tsx), nor on a friend's printed card,
++// whose own box opens there. It waits for them, or for the
+ // next page, and comes last of the windows that open by themselves, never
+ // within a minute of another (lib/ui/windowTurns.ts). Closed unopened, it
+ // is there again the next time they open Purify, until they open it.
+@@ -73,7 +74,7 @@ const busy = () =>
+ 
+ export function GiftBridge() {
+   const pathname = usePathname() ?? "/";
+-  const here = welcomeMayOpenOn(pathname);
++  const here = welcomeMayOpenOn(pathname) && !/^\/gift\/card\/?$/.test(pathname);
+   const [gift, setGift] = useState<PendingGift | null>(null);
+   const [open, setOpen] = useState(false);
+ 
+diff --git a/lib/gifts/__tests__/giftLetter.test.ts b/lib/gifts/__tests__/giftLetter.test.ts
+index 7ba8fb1cb2f459e2c8155c013c63d623259c32c1..7e05b94731d86f3d4a1e81802e5102b354173625 100644
+--- a/lib/gifts/__tests__/giftLetter.test.ts
++++ b/lib/gifts/__tests__/giftLetter.test.ts
+@@ -150,6 +150,34 @@ describe("Pro for one who pays", () => {
+     expect(plusAlone([], new Date())).toBe(false);
+   });
+ 
++  it("is a gift like any other once their Plus is turned off: nothing charges them, so its letter is true", async () => {
++    // Their row still calls it paid until its last day.
++    db.plan = { plus_until: soon(), pro_until: null, plus_source: "apple", auto_renew: false };
++    const why = async (subs: unknown[], tier = "pro") => {
++      db.subs = subs;
++      return (await ask(LOOK, { tier })).body.why;
++    };
++    const off = { auto_renewal_status: "will_not_renew" };
++    for (const subs of [[sub(off)], [sub({ ...off, status: "trialing" })], [sub(off), sub({ store: "promotional", ...pro })]]) expect(await why(subs)).toBeNull();
++    expect((await ask(SEND, { tier: "pro", letter: true })).body).toMatchObject({ ok: true, letter: "sent" });
++    // Another of theirs charges on, the store does not say, or the plan is only paused or about to change.
++    expect(await why([sub(off), sub({ store: "play_store" })])).toBe("pays-plus");
++    expect(await why([sub(off), sub({ store: "play_store", status: "in_billing_retry", gives_access: false })])).toBe("pays-plus");
++    for (const auto_renewal_status of ["unknown", "will_change_product", "will_pause"]) expect(await why([sub({ auto_renewal_status })]), auto_renewal_status).toBe("pays-plus");
++    // Pro turned off, or a gift of Plus: the store's last word still takes the days.
++    expect(await why([sub({ ...off, ...pro })])).toBe("pays");
++    expect(await why([sub(off)], "plus")).toBe("pays");
++    // And one who called an email of ours spam gets none, here too.
++    db.spam = true;
++    expect(await why([sub(off)])).toBe("turned-away");
++  });
++
++  it("tells him what to do when nobody has that address, at both doors alike", async () => {
++    const says = [await ask(LOOK, { email: "nobody@example.com" }), await ask(SEND, { email: "nobody@example.com" })];
++    expect(says.map((s) => s.status)).toEqual([404, 404]);
++    expect(says.map((s) => s.body.error)).toEqual(Array(2).fill("No Purify account uses that email yet. Ask them to sign in once, then send the gift."));
++  });
++
+   it("says what is true of each, and no line says Plus of one who may pay for Pro", () => {
+     expect(NO_LETTER.pays).not.toMatch(/Plus|Pro/);
+     expect(NO_LETTER["pays-plus"]).not.toMatch(/lost/);
+diff --git a/lib/gifts/__tests__/giftOpens.test.ts b/lib/gifts/__tests__/giftOpens.test.ts
+index fea5450aeca2265b2acb48fa276a502c77c829d1..ad60376f2102c5fda45abaafacd2afb19ec5c2a5 100644
+--- a/lib/gifts/__tests__/giftOpens.test.ts
++++ b/lib/gifts/__tests__/giftOpens.test.ts
+@@ -31,7 +31,12 @@ describe("a gift's box", () => {
+ 
+   it("never opens over a prayer, a sign-in, a payment or the team's pages", () => {
+     for (const page of ["/prayers/morning", "/signin", "/premium", "/shop/checkout", "/admin"]) expect(welcomeMayOpenOn(page), page).toBe(false);
+-    expect(bridge).toContain("const here = welcomeMayOpenOn(pathname);");
++    expect(bridge).toContain("const here = welcomeMayOpenOn(pathname) && ");
++  });
++
++  it("stays off a friend's printed card, whose own box opens there: two came up within half a second", () => {
++    const rule = new RegExp(bridge.match(/const here = welcomeMayOpenOn\(pathname\) && !\/(.+)\/\.test\(pathname\);/)![1]);
++    expect(["/gift/card", "/gift/card/", "/gift", "/gift/cards", "/"].map((p) => rule.test(p))).toEqual([true, true, false, false, false]);
+   });
+ 
+   it("waits for the welcome questions and the tour, and for whatever else is on the screen", () => {
+diff --git a/lib/gifts/letter.ts b/lib/gifts/letter.ts
+index ab1ed6cfea2ae937b9243f1c75549b67170d9a38..ffd34a91d5e6ce1b96d048bae5fb147ce0d07127 100644
+--- a/lib/gifts/letter.ts
++++ b/lib/gifts/letter.ts
+@@ -7,7 +7,7 @@ import { giftGivenEmail } from "@/lib/email/giftGiven";
+ import { suppressedAmong } from "@/lib/email/suppression";
+ import type { EmailContent } from "@/lib/email/templates/build";
+ import { isLifetimeUntil } from "@/lib/premium/lifetime";
+-import { paysForPro, planOf, proRuns, storeOf } from "@/lib/premium/lifetimeBilling";
++import { paysForPro, planOf, proRuns, storeOf, willCharge } from "@/lib/premium/lifetimeBilling";
+ 
+ import { computeGiftGrant } from "./grant";
+ import type { WhyNoLetter } from "./noLetter";
+@@ -17,6 +17,7 @@ import type { WhyNoLetter } from "./noLetter";
+  * preview, the copy he sends himself and the one the reader gets are all made here, so what he saw is what they get.
+  *
+  * NONE FOR A READER WHO PAYS. The letter says that nothing is charged, then or after, and their store will charge them.
++ * A gift of Pro to one who has turned their Plus off is a gift like any other: it lasts, and nothing charges them.
+  * Whether the days last beside their plan is said to the admin before it sends (./noLetter.ts): Pro lasts beside a Plus
+  * they pay for, and every other gift is written over by the store's next word (audit F-53).
+  * NONE FOR PLUS TO ONE WHO HAS IT FOR LIFE: there is no day it could end, and a gift adds nothing to it. Pro is added.
+@@ -47,10 +48,20 @@ export function plusAlone(subs: readonly RcSubscription[] | null, now: Date): bo
+   return paysForPro(subs, null, now) === "no" && live.some((s) => planOf(s) === "plus") && !live.some((s) => planOf(s) === "pro");
+ }
+ 
+-export function giftLetter(row: GiftPlanRow, gift: GiftToSend, now: Date = new Date(), known: { plusAlone?: boolean; turnedAway?: boolean } = {}): GiftLetter {
++/**
++ * On RevenueCat's word, nothing they bought will charge them again. A renewal is off only when the store calls it off: a
++ * plan about to change, or paused, or one it does not speak of, may charge yet, and no letter then says that it will not.
++ */
++export function nothingCharges(subs: readonly RcSubscription[] | null): boolean {
++  const bought = (subs ?? []).filter((s) => (storeOf(s.store) !== null || s.store === "stripe") && s.status !== "expired");
++  return bought.length > 0 && !bought.some((s) => willCharge(s) || s.auto_renewal_status !== "will_not_renew");
++}
++
++export function giftLetter(row: GiftPlanRow, gift: GiftToSend, now: Date = new Date(), known: { plusAlone?: boolean; turnedOff?: boolean; turnedAway?: boolean } = {}): GiftLetter {
+   const forLife = isLifetimeUntil(row?.plus_until);
+   if (forLife && gift.tier === "plus") return { email: null, why: "for-life" };
+-  if (pays(row, now)) return { email: null, why: gift.tier === "pro" && known.plusAlone && !forLife ? "pays-plus" : "pays" };
++  const beside = gift.tier === "pro" && known.plusAlone && !forLife;
++  if (pays(row, now) && !(beside && known.turnedOff)) return { email: null, why: beside ? "pays-plus" : "pays" };
+   if (known.turnedAway) return { email: null, why: "turned-away" };
+   const grant = computeGiftGrant(row, gift.tier, gift.days, now);
+   const endsAt = new Date((gift.tier === "pro" ? grant.proUntil : null) ?? grant.plusUntil);
+@@ -62,10 +73,15 @@ export async function readGiftLetter(admin: SupabaseClient, reader: { id: string
+   const { data, error } = await admin.from("entitlements").select("plus_until, pro_until, plus_source, auto_renew").eq("user_id", reader.id).maybeSingle();
+   if (error) throw new Error("Their plan could not be read, so nothing was sent. Try again.");
+   const row = data as GiftPlanRow;
+-  const first = giftLetter(row, gift, now);
+-  if (first.why === "pays" && gift.tier === "pro") return giftLetter(row, gift, now, { plusAlone: plusAlone(await listSubscriptions(reader.id), now) });
++  let known: { plusAlone?: boolean; turnedOff?: boolean } = {};
++  let first = giftLetter(row, gift, now);
++  if (first.why === "pays" && gift.tier === "pro") {
++    const subs = await listSubscriptions(reader.id);
++    known = { plusAlone: plusAlone(subs, now), turnedOff: nothingCharges(subs) };
++    first = giftLetter(row, gift, now, known);
++  }
+   if (!first.email) return first;
+   // Closed to a list's email and open to a receipt: they called one of ours spam.
+   const turnedAway = (await suppressedAmong([reader.email], true, admin)).length > 0 && (await suppressedAmong([reader.email], false, admin)).length === 0;
+-  return turnedAway ? giftLetter(row, gift, now, { turnedAway }) : first;
++  return turnedAway ? giftLetter(row, gift, now, { ...known, turnedAway }) : first;
+ }
+diff --git a/lib/gifts/noLetter.ts b/lib/gifts/noLetter.ts
+index 5734c42684e3bc66794d60b0ff1b0e191499351e..7ab575d2ee791c2912304b41aa84ba8f80c3b079 100644
+--- a/lib/gifts/noLetter.ts
++++ b/lib/gifts/noLetter.ts
+@@ -5,7 +5,7 @@
+  *
+  *   pays         They pay, and the days given are lost: each event of a store subscription writes its own last day over
+  *                them. AUDIT F-53. ONCE IT IS MENDED THIS LINE GOES, HERE AND IN letter.ts.
+- *   pays-plus    Pro, for one who is known to pay for Plus and not for Pro. The two stand side by side (audit F-58).
++ *   pays-plus    Pro, for one whose Plus will charge again and who does not pay for Pro. The two stand side by side (audit F-58).
+  *   for-life     Plus, for one with Plus for life.
+  *   turned-away  They called an email of Purify's spam. Nothing but a receipt or an answer goes to them after that.
+  */
