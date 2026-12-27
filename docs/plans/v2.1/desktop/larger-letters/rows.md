@@ -1,0 +1,34 @@
+# Rows that broke at a phone's larger letters
+
+Built 2026-12-27 by the Updates section, on the checker's findings (`check.md`) and the Overseer's word. `rows.jpg`: before
+and after, side by side.
+
+| File | Goes on |
+|---|---|
+| `rows.patch` | the branch, for the apps |
+| `rows.round.patch` | the end of `round-2.json`: the same three rows, without Discover, whose new tiles are other lines |
+
+## Measured
+
+In the Android export, before and after, 21 languages at 360, 390 and 430, letters imitated by
+`../made-up-house/walk/app.mjs`. "Broken" is a word divided, two texts over each other, or one out of its row.
+
+| The row | Looks at each size | At 1.3 | At 1.5 | Moved at normal letters |
+|---|---|---|---|---|
+| You, the smaller rows | 126 | 34 broken, now 0 | 69, now 1 | none |
+| Bible: Continue, the day's readings, every book | 5,103 | 6, now 0 | 21, now 0 | Georgian's Continue row at 360 |
+| "Pray with chant?" | 63 | 16, now 0 | 31, now 0 | seven languages at 360, below |
+
+- **The one left:** Georgian at 360 at 1.5, where a word of the note comes within 2px of the row's edge.
+- **The question moves in more languages than was asked:** Georgian and Russian, and also Bulgarian, Greek, Filipino,
+  French and Hungarian, at 360 alone. A word there was already wider than its column, so the two buttons go down a line.
+  In French the card is 125px high, where it was 222 with one word to a line.
+- At 320, 820 and 1280 in English, German, Georgian and Arabic only broken or squeezed rows at 320 moved.
+- Arabic was looked at, right to left, in all three rows.
+
+**Discover's names** (`rows.patch` alone): a name grows with the letters as far as its longest word fits the tile, and is
+never smaller than today. At 1.3 "Walkthroughs" is whole, and so is every word that fits at normal letters but for three that
+the browser divides at a hyphen (German's "Gemeinde", Russian's "Начните", and Portuguese's "Comece" at 360).
+
+Types 0, lint 0, the tests near it pass on both trees (3,599 and 3,471), and round 2's website builds with these and
+`larger-letters-2` in it. Not run: a real phone, a real iPhone.

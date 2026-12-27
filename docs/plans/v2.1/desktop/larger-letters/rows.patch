@@ -1,0 +1,219 @@
+diff --git a/components/discover/DoorTiles.tsx b/components/discover/DoorTiles.tsx
+index 804d763a74ad14a06c1ea02b36c338a482c5e83c..158d276fa3368860e651267695d74e87448bac87 100644
+--- a/components/discover/DoorTiles.tsx
++++ b/components/discover/DoorTiles.tsx
+@@ -3,6 +3,7 @@
+ import Link from "next/link";
+ import { useLayoutEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
+ 
++import { useTranslate } from "@/components/i18n/MessagesProvider";
+ import type { Art } from "@/lib/art/art";
+ import { cn } from "@/lib/cn";
+ import { dropPrepaint, readOrder, subscribeOrder } from "@/lib/discover/doorOrder";
+@@ -15,6 +16,8 @@ export type TileDoor = {
+   href: string;
+   /** Its name, a <T> island drawn by the server. */
+   title: ReactNode;
++  /** The name's words in the catalog, which its size is worked out from where a phone's letters are larger. */
++  titleKey?: string;
+   /** The app's own line about what is inside, under the picture. */
+   line: ReactNode;
+   /** The place's own picture (lib/art/art.ts). */
+@@ -27,6 +30,19 @@ export type TileDoor = {
+   count?: ReactNode;
+ };
+ 
++/**
++ * A name's size. As drawn before, `size`, at a phone's own letters. At larger ones (`--letters`, lib/ui/lettersPrepaint.ts)
++ * it grows with them as far as its longest word fits the foot, and is never smaller than before: at 1.3 "Walkthroughs"
++ * broke inside its tile. 0.64 of the size is a wide letter of Lora bold, 0.72 one of Georgian's, so the estimate errs on
++ * the side of room.
++ */
++function nameSize(name: string): string {
++  const size = "clamp(15px, 4.15vw, 17px)";
++  const longest = Math.max(1, ...name.split(/[\s-]+/).map((word) => word.length));
++  const letter = /[\u10a0-\u10ff]/.test(name) ? 0.72 : 0.64;
++  return `min(${size}, max(${size}, (100cqw - 28px) / ${+(letter * longest).toFixed(2)}) / var(--letters, 1))`;
++}
++
+ /**
+  * Discover's doors: each place's own picture two across, its name on the picture's dark foot and the
+  * app's line under it (his word, 2026-12-24, on this design as Testers mode showed it: "can you make this
+@@ -49,6 +65,7 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
+   const byHref = useMemo(() => new Map(doors.map((d) => [d.href, d])), [doors]);
+   const { level, background } = useSpace();
+   const lines = !saidOrthodox(level, background);
++  const { t } = useTranslate();
+ 
+   // Once the tiles draw the kept order and the lines in their own markup, the pre-paint's style goes.
+   useLayoutEffect(() => {
+@@ -68,7 +85,7 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
+         return (
+           <li key={href} data-door={href}>
+             <Link href={href} data-door-tile="" className="press-card block">
+-              <span className="dark-island relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-night-deep">
++              <span className="dark-island relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-night-deep" style={{ containerType: "inline-size" }}>
+                 {/* The picture as one layer, faded toward the name by a mask, as a band's is
+                     (components/ui/BandPicture.tsx, .tile-picture in app/globals.css): a shade laid
+                     over it let a hair of the picture show round the bottom corners. */}
+@@ -95,7 +112,7 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
+                 <span className="tile-foot absolute inset-x-0 bottom-0 flex items-end px-[clamp(11px,3.4vw,14px)] pb-3">
+                   {/* The name follows the tile's width, so a small phone shows the same tile, only smaller. A word
+                       still longer than it is wide (Georgian's, Greek's) wraps inside it, never runs off. */}
+-                  <span data-tile-name="" className="relative min-w-0 break-words hyphens-auto font-heading text-[clamp(15px,4.15vw,17px)] font-bold leading-[1.15] text-paper">
++                  <span data-tile-name="" className="relative min-w-0 break-words hyphens-auto font-heading text-[clamp(15px,4.15vw,17px)] font-bold leading-[1.15] text-paper" style={door.titleKey ? { fontSize: nameSize(t(door.titleKey)) } : undefined}>
+                     {door.title}
+                     {door.badge}
+                   </span>
+diff --git a/components/mobile/DiscoverMobile.tsx b/components/mobile/DiscoverMobile.tsx
+index 124362a13c189a87811fa6d2dd84da351ec4e3a3..c7d54419bea45bf8c3298ad453f3e602700166f7 100644
+--- a/components/mobile/DiscoverMobile.tsx
++++ b/components/mobile/DiscoverMobile.tsx
+@@ -142,6 +142,7 @@ export function discoverTiles(): TileDoor[] {
+     return {
+       href: e.href,
+       title: e.label,
++      titleKey: nameKeyOf(e.label),
+       line: e.blurb,
+       art,
+       badge: e.badge,
+diff --git a/components/mobile/IndexRows.tsx b/components/mobile/IndexRows.tsx
+index 5e791b5f0a3f1f03dbd455884c34804bad466155..3dc40dcda25f5784e75b0cea4cff3000b7222a38 100644
+--- a/components/mobile/IndexRows.tsx
++++ b/components/mobile/IndexRows.tsx
+@@ -65,13 +65,13 @@ export function IndexRow({
+         href={href}
+         className="flex items-center justify-between gap-3 px-4 py-3 transition-colors active:bg-paper/[0.04]"
+       >
+-        {/* min-w-0 so a long reference wraps inside the row and does not
+-            push the note off its end. */}
+-        <span className="min-w-0 font-heading text-ui font-semibold leading-tight text-paper">
++        {/* The words give way first, down to their longest word, then the note
++            wraps: with a phone's larger letters the two lay over each other. */}
++        <span className="shrink-[9999] font-heading text-ui font-semibold leading-tight text-paper">
+           {left}
+         </span>
+         {right != null && right !== "" ? (
+-          <span className="shrink-0 font-sans text-caption tabular-nums text-paper/45">
++          <span className="text-end font-sans text-caption tabular-nums text-paper/45">
+             {right}
+           </span>
+         ) : null}
+diff --git a/components/player/PrayWithChant.tsx b/components/player/PrayWithChant.tsx
+index afd069eb17d40bad00ae1f59119f15abfb69b56d..f504533db56a56b147eeae2de9ac93e397fd5d10 100644
+--- a/components/player/PrayWithChant.tsx
++++ b/components/player/PrayWithChant.tsx
+@@ -371,7 +371,7 @@ export function AskCard({ onChoose, onDismiss }: { onChoose: () => void; onDismi
+           move(0);
+         }}
+         className={cn(
+-          "mx-auto flex max-w-md touch-none items-center gap-2.5 rounded-[18px] bg-night-soft p-3 shadow-[0_14px_34px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-paper/10",
++          "mx-auto flex max-w-md touch-none flex-wrap items-center gap-2.5 rounded-[18px] bg-night-soft p-3 shadow-[0_14px_34px_rgba(0,0,0,0.5)] ring-1 ring-inset ring-paper/10",
+           // Faded, not unmounted, as the tab bar is; and no taps while it is.
+           covered ? "pointer-events-none" : "pointer-events-auto",
+           "transition-[transform,translate,scale,opacity] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] [:where([data-motion=reduce])_&]:transition-none",
+@@ -381,24 +381,27 @@ export function AskCard({ onChoose, onDismiss }: { onChoose: () => void; onDismi
+         <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-paper/[0.08] text-paper">
+           <Note size={19} />
+         </span>
+-        <span className="min-w-0 flex-1">
++        <span className="flex-1">
+           <span className="block font-sans text-ui font-semibold leading-tight text-paper">{t("chant.ask.title")}</span>
+           <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/60">{t("chant.ask.body")}</span>
+         </span>
+-        <button
+-          type="button"
+-          onClick={onDismiss}
+-          className="tap-press min-h-11 shrink-0 px-1.5 font-sans text-caption font-semibold text-paper/60"
+-        >
+-          {t("chant.ask.notNow")}
+-        </button>
+-        <button
+-          type="button"
+-          onClick={onChoose}
+-          className="tap-press h-11 shrink-0 rounded-pill bg-paper px-4 font-sans text-caption font-semibold text-night"
+-        >
+-          {t("chant.ask.choose")}
+-        </button>
++        {/* The two together: where a phone's larger letters leave a word of the question no room, both go down a line. */}
++        <span className="ms-auto flex items-center gap-2.5">
++          <button
++            type="button"
++            onClick={onDismiss}
++            className="tap-press min-h-11 shrink-0 px-1.5 font-sans text-caption font-semibold text-paper/60"
++          >
++            {t("chant.ask.notNow")}
++          </button>
++          <button
++            type="button"
++            onClick={onChoose}
++            className="tap-press h-11 shrink-0 rounded-pill bg-paper px-4 font-sans text-caption font-semibold text-night"
++          >
++            {t("chant.ask.choose")}
++          </button>
++        </span>
+       </div>
+     </div>
+   );
+diff --git a/components/you/PickUpCard.tsx b/components/you/PickUpCard.tsx
+index e9b1bf15da50bc7e4739a7bd0c0aa838181231d5..d19804856b8009068a0e9cd565886ca1b35cba81 100644
+--- a/components/you/PickUpCard.tsx
++++ b/components/you/PickUpCard.tsx
+@@ -228,11 +228,13 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
+             {/* The hairline between the rows, set in from both sides. */}
+             <span aria-hidden className="absolute inset-x-4 top-0 h-px bg-paper/[0.07]" />
+             <Cover subject={r.cover} width={32} height={40} className="rounded-[7px]" />
+-            <span className="min-w-0 flex-1">
+-              <span className="block font-sans text-ui font-semibold leading-snug text-paper [overflow-wrap:anywhere]">{r.title}</span>
+-              {r.detail ? <span className="mt-0.5 block truncate font-sans text-caption text-paper/55">{r.detail}</span> : null}
++            {/* As wide as its longest word at the least: with a phone's larger letters the note gives way and wraps, where it
++                kept all its width and broke the name inside a word. The small line asks for no room of its own. */}
++            <span className="flex-1">
++              <span className="block break-words font-sans text-ui font-semibold leading-snug text-paper">{r.title}</span>
++              {r.detail ? <span className="mt-0.5 block w-0 min-w-full truncate font-sans text-caption text-paper/55">{r.detail}</span> : null}
+             </span>
+-            <span className="shrink-0 font-sans text-caption tabular-nums text-paper/50">{r.note}</span>
++            <span className="text-end font-sans text-caption tabular-nums text-paper/50">{r.note}</span>
+           </Link>
+         ))}
+       </div>
+diff --git a/lib/discover/__tests__/doorGrid.test.ts b/lib/discover/__tests__/doorGrid.test.ts
+index 53c402e390f4d76bb828ccfb65555be30313ce99..81d3515be0ae35bb056c3dc2ede0ee882fe18f42 100644
+--- a/lib/discover/__tests__/doorGrid.test.ts
++++ b/lib/discover/__tests__/doorGrid.test.ts
+@@ -7,7 +7,7 @@
+ import fs from "node:fs";
+ import path from "node:path";
+ import vm from "node:vm";
+-import { createElement, type ReactNode } from "react";
++import { createElement, type ComponentProps, type ReactNode } from "react";
+ import { renderToStaticMarkup } from "react-dom/server";
+ import { describe, expect, it, vi } from "vitest";
+ 
+@@ -17,6 +17,7 @@ vi.mock("@/lib/onboarding/useSpace", () => ({ useSpace: () => said }));
+ 
+ import { ART } from "@/lib/art/art";
+ import { ORDER_KEY, orderPrepaint } from "@/lib/discover/doorOrder";
++import en from "@/lib/i18n/messages/en.json";
+ import type { Background, Level } from "@/lib/onboarding/space";
+ 
+ const read = (...p: string[]) => fs.readFileSync(path.join(process.cwd(), ...p), "utf8");
+@@ -87,6 +88,18 @@ describe("Discover's doors", () => {
+     expect(small * 1.15 * 2 + foot).toBeGreaterThan(40);
+   });
+ 
++  it("keep a name whole at a phone's larger letters, and never draw it smaller than at its own", async () => {
++    Object.assign(said, { level: null, background: null });
++    const { DoorTiles } = await import("@/components/discover/DoorTiles");
++    const { MessagesProvider } = await import("@/components/i18n/MessagesProvider");
++    const tile = createElement(DoorTiles, { doors: [{ ...DOORS[0]!, titleKey: "nav.discoverMenu.walkthroughs" }] });
++    const html = renderToStaticMarkup(createElement(MessagesProvider, { locale: "en", messages: en, children: tile } as ComponentProps<typeof MessagesProvider>));
++    // "Walkthroughs", twelve letters: at a phone's own letters the size is the clamp, whatever the room.
++    const base = "clamp(15px, 4.15vw, 17px)";
++    expect(html).toContain(`font-size:min(${base}, max(${base}, (100cqw - 28px) / 7.68) / var(--letters, 1))`);
++    expect(read("components", "mobile", "DiscoverMobile.tsx")).toContain("titleKey: nameKeyOf(e.label),");
++  });
++
+   it("never cut a line short", () => {
+     expect(TILES).not.toMatch(/line-clamp|truncate|text-ellipsis/);
+   });
