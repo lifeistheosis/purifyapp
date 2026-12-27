@@ -1,6 +1,6 @@
 # The share button of a saint's page
 
-**His yes on 2026-12-26, 02:40 UTC, on his page. Built as `held.patch`, and not in the app.** It lands after 2.1's final build. It does not need the ten saints, nor they it.
+**His yes on 2026-12-26, 02:40 UTC, on his page. Built as `held.patch`, and waiting for a fresh checker.** It goes up on the website with round 2, beside the ten saints, and the apps get it with their version after 2.1: `../../v2.1/desktop/ten-saints/README.md`. It does not need the ten saints, nor they it.
 
 His words, on his page, 2026-12-26: "yes but also the share button doesn't really fit maybe we can add that somewhere else (somewhere in the top or the hamburger?)"
 
@@ -36,7 +36,8 @@ On the website on a small phone, the saint's name in the bar, which comes when t
 - Tapped in a browser: Share gives the page's link, and Save saves, both from the bar.
 - Types and lint are right, and the 5,259 tests of the folders it touches pass.
 - The patch goes in on `4b3253d5a` alone, and together with the ten saints.
-- Not checked: a real phone, the iPhone's build, the website's build with this change, and the rest of the walk.
+- **The website's own build**, with the ten saints and this change in it (December 27): Share tapped on each of the ten pages in English, and on two in Arabic and Russian, on a phone, an iPad and a computer. The phone's own sheet gets the saint's link, or the link is copied and the button says so, and it opens the saint for somebody else: 84 of 84.
+- Not checked: a real phone, and the iPhone's build.
 
 ## To land it
 

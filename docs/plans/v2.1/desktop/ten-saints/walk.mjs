@@ -232,7 +232,7 @@ async function saintPage(o) {
 async function saintDay(o) {
   const { ctx, page, errors } = await reader({ ...o, scale: SHOTS ? 2 : 1 });
   const wrong = [];
-  const answer = await page.goto(`${SITE}/calendar?m=${o.day.slice(0, 7)}&d=${o.day}&style=new`, { waitUntil: "load", timeout: 60_000 });
+  const answer = await page.goto(`${SITE}/calendar?m=${o.day.slice(0, 7)}&d=${o.day}&style=${o.old ? "old" : "new"}`, { waitUntil: "load", timeout: 60_000 });
   if (answer.status() !== 200) wrong.push(`it answers ${answer.status()}`);
   await settled(page);
   const line = page.locator(`main a[href^="/saints/${o.s}"]:visible`).first();
@@ -245,7 +245,7 @@ async function saintDay(o) {
   if (await line.count()) {
     await line.scrollIntoViewIfNeeded();
     await page.waitForTimeout(250);
-    await shot(page, `day-${o.day}-${o.s}-${o.l}-${o.w}`);
+    await shot(page, `day-${o.day}-${o.s}-${o.l}-${o.w}${o.old ? "-old" : ""}`);
     await (o.w >= 1024 ? line.click() : line.tap());
     await page.waitForURL(`**/saints/${o.s}`, { timeout: 20_000 }).catch(() => wrong.push(`a tap leads to ${page.url().slice(SITE.length)}`));
     if (!(await page.locator("h1#saint-name").first().waitFor({ state: "visible", timeout: 15_000 }).then(() => true, () => false))) wrong.push("the page did not come");
@@ -278,6 +278,9 @@ async function see() {
   let ok = await each(SEEN.flatMap((w) => FOUR.flatMap((l) => SAINTS.map((s) => ({ s, w, l })))), (o) => `${o.s}, ${at(o)}`, saintPage);
   console.log("Their days on the calendar");
   ok = (await each(SEEN.flatMap((w) => FOUR.flatMap((l) => SAINTS.flatMap((s) => TEN[s].map((day) => ({ s, day, w, l }))))), (o) => `${o.day} ${o.s}, ${at(o)}`, saintDay)) && ok;
+  console.log("The same days on the Old Calendar, thirteen days later");
+  const later = (day) => new Date(Date.parse(day) + 13 * 86_400_000).toISOString().slice(0, 10);
+  ok = (await each(SEEN.flatMap((w) => SAINTS.flatMap((s) => TEN[s].map((day) => ({ s, day: later(day), old: true, w, l: "en" })))), (o) => `${o.day} ${o.s}, ${at(o)}, Old Calendar`, saintDay)) && ok;
   console.log("Their books");
   return (await each(SEEN.flatMap((w) => WORKS.map((to) => ({ to, w, l: "en" }))), (o) => `${o.to}, ${at(o)}`, bookPage)) && ok;
 }

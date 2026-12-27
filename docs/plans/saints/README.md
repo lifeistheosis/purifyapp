@@ -1,6 +1,6 @@
 # The next ten saints
 
-Saint Additions, 2026-12-25 and 26. **Made and checked in English, and not in the app:** 2.1 has its own saints, and its final build is cut on December 29. The work is `ten-saints.patch` beside this page. What is left before it lands: our own few words about each saint in the other twenty languages (`languages/`).
+Saint Additions, 2026-12-25 to 27. **Whole, in all 21 languages, and waiting for a fresh checker.** The work is `ten-saints.patch` beside this page. It goes up on the website first, with the second round, and is not in 2.1, whose apps are cut on December 29. How it goes up, how it sits beside 2.1 and how it was checked: `../v2.1/desktop/ten-saints/README.md`.
 
 ## What readers asked for, and where each stands
 
@@ -41,13 +41,14 @@ Where every fact was read, where the sources disagree, and what was left out and
 
 ## How to land it
 
-After 2.1's final build, and before February 10 and 11, 2027, the first two of the ten feasts.
+On the website with round 2, at his "put it live", and before February 10 and 11, 2027, the first two of the ten feasts. The order, the files and the steps for whoever puts it up: `../v2.1/desktop/ten-saints/README.md`.
 
-1. **The languages first**, as `languages/README.md` says. They go into the patch.
-2. `git apply --3way docs/plans/saints/ten-saints.patch`. It was made on `2ddb4ff22` and put in again on `06f86fbf8`, both on 2026-12-26. Where the branch has moved too far for it, `tools/put-in.mjs.txt` puts the ten in again; its first lines say how.
-3. Written again, never by hand: `node --experimental-strip-types scripts/emit-saint-briefs.mjs`, `node scripts/saint-names.mjs`, `node --experimental-strip-types scripts/reading-stats.mjs`, `node scripts/new-in-release.mjs`. The last lists what is new in a release: until it is run, `newMarks.test.ts` fails, as it should. Two counts in `lib/library/__tests__/seenSync.test.ts` follow it, the saints and the books (on 2.1's list they would go from 30 to 40 and from 11 to 19).
-4. The clergy item (`clergy-item.md`) goes into `docs/editorial-standards.md` under the next free number.
-5. The checks of `AGENTS.md`, "Done". Two counts may have moved with other saints: the webs in `webTags.test.ts` and `gateConfirmRun.test.ts` (133 with the ten), and the small labels in `smallLabels.test.ts`.
+1. `git apply --3way docs/plans/saints/ten-saints.patch`. It was made on `3ff46251` and tried on `8b3a9dcd` and `a9c8aaded`, all of December 27.
+2. **Only if other saints have landed since,** written again and never by hand: `node --experimental-strip-types scripts/emit-saint-briefs.mjs`, `node scripts/saint-names.mjs`, `node --experimental-strip-types scripts/reading-stats.mjs`. `node scripts/new-in-release.mjs --check` stays clean: the ten stand in `data/release/ahead.json`, so 2.1's list does not count them, and `seenSync.test.ts` keeps its counts.
+3. The clergy item (`clergy-item.md`) goes into `docs/editorial-standards.md` under the next free number.
+4. The checks of `AGENTS.md`, "Done". Two counts may have moved with other saints: the webs in `webTags.test.ts` and `gateConfirmRun.test.ts` (133 with the ten), and the small labels in `smallLabels.test.ts`.
+
+`tools/put-in.mjs.txt` puts the ten in again in English alone, as they were on December 26: the languages, the marks and the small mends came after it.
 
 **Also in the patch, beside the ten:**
 - A fault: the reading room counted the second and the fifth Sunday of Great Lent a week early, so St. Gregory Palamas and St. Mary of Egypt would have stood at its top on the wrong Sunday. Mended, with a test (`lib/reading/__tests__/movableFeasts.test.ts`).
@@ -68,7 +69,7 @@ Every text here was printed before 1931, so it is free in the United States, whi
 
 1. ~~The ten, now that he can see their pictures, and with them Isabel Hapgood's two short notes on Sts. Demetrius and Panteleimon (Service Book, 1906), a writer his table does not have.~~ **His yes, on his page, 2026-12-26:** "yes but also the share button doesn't really fit maybe we can add that somewhere else (somewhere in the top or the hamburger?)". The button is on every saint's page (`components/saints/SaintHero.tsx`), so it is a job of its own: `share-button/`.
 2. **Butler's words for St. John Climacus: left out for now.** Asked on his page, he answered "im unsure." (2026-12-26), and they go in only on his word. His page opens with the Church's two hymns. If his priest likes Butler for it, or a better Life is found, it is asked again. Thirty-two saints in the app already have Butler, at his word each time. If yes: Butler, March 30 (1812 edition, vol. 3, pages 308 to 315, archive.org `livesoffathersma03butl_0`), typed and compared with the scan as the others were; the two hymns become its last sections, and the room's "desert" and Lent rows take it.
-3. **Landing the patch**, after 2.1's final build and the languages.
+3. **Putting it live**, with the rest of round 2: his typed "put it live", in the Overseer's chat.
 
 ## How it was made
 
@@ -80,11 +81,11 @@ Every text here was printed before 1931, so it is free in the United States, whi
 - [x] Every other spelling a reader may type
 - [x] The clergy item, where a line touches doctrine: `clergy-item.md`
 - [x] The page seen on a phone and a computer
-- [ ] Our words about the saint in the app's other 20 languages. A witness's words stay in the English they were printed in, as everywhere
+- [x] Our words about the saint in the app's other 20 languages (`languages/`). A witness's words stay in the English they were printed in, as everywhere
 
 Three helpers wrote the Lives and entries, and one found the icons. Two fresh checkers who wrote none of it read every quoted word on its printed page, and every fact, feast, name and link; what they found is mended. The standard is `docs/editorial/menologion-month.md`.
 
-**Tried on the branch as it stood on 2026-12-26, with the nine icons:**
+**Tried on 2026-12-26, in English alone** (how the finished patch was checked: `../v2.1/desktop/ten-saints/README.md`):
 - The types are right, and lint passes on every changed file.
 - The whole unit suite passes but for two: `newMarks.test.ts`, which waits for step 3 above (done once in a throwaway copy, and it passes), and `faintText.test.ts`, which failed that night on the branch without this work too (since `dfadbf312`).
 - The app's export builds: 80.6 MB packed, where the ceiling is 85.
