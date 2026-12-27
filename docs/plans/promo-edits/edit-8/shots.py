@@ -214,6 +214,7 @@ def _(f):
     for _ in range(2):                                              # the film's grain, large at this nearness, is not leaves
         x = cv2.bilateralFilter(x, 13, .16, 7)
     x = x * (1 - .55 * step(.55, .30, x @ PLAIN) * step(.42, .52, YY / H))[..., None]                # he and the oak stand black before the light, as theirs do
+    x = x * (1 - .72 * np.exp(-(((XX / W - .685) / .045) ** 2 + ((YY / H - .395) / .060) ** 2) ** 2))[..., None]      # his collar is not brighter than the sky
     x = lit(x, (.60, .30), .26, .55, fall=1.5, puff=.45, seed=57)
     leaves = twigs(257, (.33, .32, -148, .44, 10), (.33, .16, 208, .40, 8), (.34, .06, 196, .36, 7), (.33, .22, 150, .30, 7), (.30, -.03, 100, .30, 6), (.44, .10, -34, .24, 7), (.47, .16, -14, .30, 6), (.56, -.03, 60, .16, 4), (.72, -.03, 96, .14, 4),
                    (1.03, -.02, 156, .34, 7), (1.03, .12, 176, .20, 5), (1.03, .24, 170, .16, 5), (-.03, .44, 6, .28, 6), (-.03, .56, -12, .22, 5), (-.03, .10, 20, .30, 6), (-.03, .26, 10, .30, 6), leaf=1.7, soft=1.1)
@@ -322,12 +323,23 @@ def _(f):
     return city(f)
 
 
-@shot(311, 315, "winb", clear=.2)
+def near_spear(k):
+    """What stands near the lens at the right, where theirs has a gun: a spear held level and the edge of a round shield, black
+    and out of focus. Things only, no man is added. k: how much nearer they have come, 1 at first."""
+    m = np.maximum(limb((1.06, .690, 15), (.80, .742, 14), (.50, .803, 11), soft=1.8), corner(311, 1.03, 1.00, .27, .30, .05))
+    tip = np.zeros((H, W), np.uint8)
+    cv2.fillPoly(tip, [np.int32([(x * W * 16, y * H * 16) for x, y in ((.505, .787), (.470, .797), (.395, .826), (.474, .826), (.508, .818))])], 255, cv2.LINE_AA, 4)
+    return nearer(np.maximum(m, blur(tip.astype(np.float32) / 255, 1.8)), k, (.8, .5))
+
+
+@shot(311, 315, "nyoung", clear=.35)
 def _(f):
-    # half his face at the left edge, all white beyond it, as their man in the open door
-    x = square("winb", at(f, 311, 47, 1.25), .72, .50, .97 - .004 * (f - 311), mirror=True, to=(.155, .50))
-    sky = step(.44, .53, XX / W + .10 * step(.40, .20, YY / H) * -1 + .03) * step(.36, .46, x @ PLAIN)
-    return x + np.maximum(step(.56, .70, x @ PLAIN), sky)[..., None] * .6       # all of the sky one white, so that no rim stands round him
+    # one of St. Alexander Nevsky's host at the left edge, the ranks and their spears beyond, the sky going white
+    t = f - 311
+    x = square("nyoung", at(f, 311, 34, 1.2), .335, .50, .985 - .021 * t, to=(.205, .493 - .011 * t), beyond="edge")
+    sky = step(.42, .66, x @ PLAIN) * step(.44, .60, XX / W + .35 * step(.42, .20, YY / H))
+    x = x + sky[..., None] * .10 * t
+    return over(x, np.full_like(x, .03), near_spear(1 + .012 * t))
 
 
 def firs():
@@ -681,7 +693,7 @@ def lattice():
     return once("lattice", make)
 
 
-LAMPS = ((.5745, .2265, .022),)                                    # where it is in the photograph, and how wide
+LAMPS = ((.5745, .2265, .022), (.5775, .3860, .030))                                    # where it is in the photograph, and how wide
 
 
 def plain_lamps():
@@ -719,13 +731,41 @@ def _(f):
     return lit(x, (.03, .55), .16, 1.4, squash=3.2)
 
 
-@shot(468, 472, "ladder", clear=.0, sharp=.0, amount=.7)
+def hangs():
+    """The man of the film as he hangs in his ropes, whole, 1 where he is: he is dark and the river behind him is not."""
+    def make():
+        l = still("rhang", 67) @ PLAIN
+        h, w = l.shape
+        near = polygon([(.366, .33), (.40, .20), (.52, .20), (.535, .42), (.535, .90), (.36, .90), (.348, .66), (.366, .60)], h, w, 3)
+        k = step(.215, .165, blur(l, 1.0)) * near
+        whole = polygon([(.374, .42), (.398, .385), (.424, .335), (.444, .295), (.466, .287), (.471, .272), (.478, .272), (.487, .315), (.489, .345), (.484, .37), (.484, .42), (.505, .395), (.518, .378), (.523, .39),
+                         (.514, .41), (.500, .445), (.487, .465), (.483, .52), (.474, .51), (.452, .470), (.436, .49), (.441, .56), (.443, .63), (.437, .648), (.430, .66), (.420, .70), (.408, .725), (.405, .80), (.424, .855),
+                         (.418, .868), (.405, .862), (.384, .845), (.386, .81), (.391, .72), (.386, .69), (.369, .665), (.369, .648), (.380, .635), (.375, .56), (.378, .50)], h, w, 1.2)
+        return np.maximum(k, whole)
+    return once("hangs", make)
+
+
+@shot(468, 472, "rballoon", clear=.5, sharp=.4)
 def _(f):
-    # a monk on a slope that falls to the right, the tower behind him: the ground takes the place of their tower's edge
-    x = square("ladder", at(f, 468, 2), .612, .47, 1.12, turn=38, to=(.60, .54), beyond="turned")
-    l = x @ PLAIN
-    y = blur(l, 1.2) * .9
-    return np.repeat(np.clip(dim(y, "right", .60, .95, .35), 0, 1)[..., None], 3, -1).astype(np.float32)
+    # a white church of Vladimir's land seen from the air, straight down its wall, and the man who hangs in his ropes before it
+    t = f - 468
+    i = int(round(253 + 1.2 * t))
+
+    def wall():
+        y = cv2.fastNlMeansDenoising((still("rballoon", i) @ PLAIN * 255).astype(np.uint8), None, 5, 5, 15).astype(np.float32) / 255
+        h, w = y.shape
+        up, low = .835 + .0105 * (i - 250), .690 + .0081 * (i - 250)              # where its corner stands, at the top of the picture and at the foot
+        ground = polygon([(up, -.01), (1.01, -.01), (1.01, 1.01), (low, 1.01)], h, w, 2)
+        y = y * (.10 + .90 * step(.30, .47, blur(y, 2.0))) * (1 - .8 * ground)     # the ground is as black as their sky
+        return np.repeat(y[..., None], 3, -1)
+    a = dict(cx=.855 - .002 * t, cy=.45, size=.92 - .045 * t, turn=-81 + 5.0 * t, to=(.50, .40 - .028 * t))
+    x = square(once(("wall", i), wall), 1, beyond="edge", **a)
+    x = x + (.13 * t * step(.44, .74, cloud(468, (3, 6, 13, 27, 56))) * step(.60, .92, XX / W) * step(.10, .40, YY / H) * step(.20, .06, x @ PLAIN))[..., None]       # their smoke
+    x = x * (1 - .45 * step(.50, .95, YY / H - .25 * XX / W))[..., None]
+    a = dict(cx=.430, cy=.56, size=1.80 - .15 * t, turn=18 + 3.6 * t, to=(.575, .625 - .012 * t))
+    k = square("rhang", 67, mask=hangs(), **a)
+    man = square("rhang", 67, **a)
+    return over(x, np.clip(man - .07, 0, 1) * 1.5, k)
 
 
 FLIER = [(.340, 1.0), (.342, .93), (.352, .90), (.352, .80), (.360, .70), (.375, .64), (.400, .598), (.440, .575), (.468, .555), (.490, .525), (.510, .480), (.535, .430), (.565, .385), (.585, .350), (.605, .345),
@@ -890,9 +930,15 @@ def _(f):
     return dim(square("taper", at(f, 517, 34, 1.25), .52, .5, .8, turn=62), "top", .70, .86, .02)
 
 
-@shot(520, 522, "profile", clear=.25)
+@shot(520, 522, "profile", clear=.15, amount=.75, steep=2.6, sharp=.25)
 def _(f):
-    return square("profile", at(f, 520, 100, 1.25), .615, .5, .82)
+    # his face from the side, the ear at the left and the light coming from the right, bent forward as theirs is
+    x = still("profile", int(round(at(f, 520, 100, 1.25))))
+    h, w = x.shape[:2]
+    k = np.exp(-(((np.arange(w)[None] / w - .546) / .030) ** 2 + ((np.arange(h)[:, None] / h - .185) / .062) ** 2) ** 2)[..., None].astype(np.float32)
+    x = x * (1 - k) + np.minimum(x, .012) * k                                        # a hair on the film, taken off
+    x = square(x, 1, .615, .52, 1.10, turn=15, to=(.655, .50), beyond="dark", fade=90)
+    return x + (.055 * step(.02, .20, blur(x @ PLAIN, 90)) + .03)[..., None] * step(.0, .5, 1 - x)      # their shadows are not empty
 
 
 # ------------------------------------------------------------------

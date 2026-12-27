@@ -26,15 +26,14 @@ PARTS = [
     ("The opening", [
         (21, "“when an ORTHODOX Christian dies”", "Adam's skull, that lies under the Cross, for their painted mask", "Photograph, Wellcome"),
         (87, "“his body is laid facing east”", "The words stand where theirs stand, in the same size", DRAWN),
-        (117, "“so when the dead are raised”", "The white paint runs down over the bone, as on theirs", DRAWN),
-        (147, "“he rises facing CHRIST”", "Their great word here is HOME. Ours is CHRIST", DRAWN),
+        (141, "“he rises facing CHRIST”", "Their great word stands here. Ours is CHRIST", DRAWN),
         (153, "The word lets go", "Its letters turn and fly off, as theirs do", DRAWN),
     ]),
     ("The drop", [
         (166, "“the cross in his hands”", "The skull burnt into worn paper, the Cross white on it", DRAWN),
         (168, "The number on the film", "01 15 52: “the trumpet shall sound”, 1 Corinthians 15:52", DRAWN),
         (173, "Monks at prayer", "Long shadows toward us, as their soldiers throw", IVAN),
-        (178, "A monk in white smoke", "From behind, at the right, as their soldier", ISLAND),
+        (178, "A monk in white smoke", "From behind, at the right, as their soldier", RUBLEV),
         (181, "The angel with the trumpet", "Where theirs aims a gun, he sounds the last trumpet", DECANI),
         (186, "He carries the Cross", "Arms wide, as theirs", ISLAND),
         (189, "Crosses", "Theirs is a sheet of X marks", DRAWN),
@@ -55,7 +54,7 @@ PARTS = [
         (277, "Laid in his coffin", "A body from above, slanting, as theirs floats", ISLAND),
         (295, "The Gospel and the angel", "Two pictures, as theirs. Their lower one is an angel too", "Ivan the Terrible. St Isaac's"),
         (310, "The domes of Vladimir", "Grey and far off, where their helicopters fly", RUBLEV),
-        (313, "His face", "At the left edge, white beyond him, as theirs", ISLAND),
+        (313, "The host of Alexander Nevsky", "A helmet at the left edge, spears and white sky, as theirs", NEVSKY),
         (320, "Lightning", "“As the lightning cometh out of the east”, Matthew 24:27", ISLAND),
         (328, "Before the icon", "He looks at Christ, where theirs looks down his gun", ISLAND),
         (334, "The bridge", "One small black figure under beams, as theirs", ISLAND),
@@ -65,7 +64,7 @@ PARTS = [
         (357, "At the door", "He waits behind it, where theirs hides", ISLAND),
         (378, "Christ", "Their two eyes are a masked man's. Ours are His", "Icon of Sinai, 6th century"),
         (387, "The helm", "In profile, to the left, as theirs", NEVSKY),
-        (391, "The gate in the rain", "White water comes down, as their waterfall", RUBLEV),
+        (391, "The gate in the rain", "A man comes in from the white, where their water falls", RUBLEV),
         (400, "By the water", "A man from behind, a bridge beyond him, as theirs", ISLAND),
         (404, "White smoke", "Theirs smears sideways here. Your rule is smoke, so smoke", DRAWN),
         (408, "The bell", "It hangs where their helicopter hangs", NEVSKY),
@@ -76,7 +75,7 @@ PARTS = [
         (439, "Among the poles", "Black shapes on a pale sky, as theirs", ISLAND),
         (452, "The bell tower", "A monk climbs it at night, for the man on their tower", "Lavra of St Sergius"),
         (464, "On the moss", "He lies and prays, the light at the left, as theirs", ISLAND),
-        (471, "The slope", "Steep, with one dark man on it, as theirs", ISLAND),
+        (471, "Down the church wall", "A man on ropes before a white church, for theirs on a tower", RUBLEV),
         (478, "Over the monastery", "A man who flies, where theirs hangs over a city", RUBLEV),
         (485, "Toward the light", "A walkway, and white fire at its end, as theirs", ISLAND),
         (489, "Embers", "Beams and sparks, and warm, as theirs", ISLAND),
@@ -85,7 +84,7 @@ PARTS = [
         (502, "He breaks the door", "“He hath broken the gates of brass”, Psalm 107:16", ISLAND),
         (508, "The room", "Dark men and one bright window, as theirs", ISLAND),
         (512, "The fallen", "After the battle, as theirs", NEVSKY),
-        (515, "Candles", "Small lights in a great dark, as their city", IVAN),
+        (515, "Candles at a funeral", "Small lights in a great dark, as their city", IVAN),
         (518, "The taper", "One bright line across, where theirs throws a knife", IVAN),
         (521, "The last face", "Lit from the right, as theirs", ISLAND),
     ]),
@@ -98,8 +97,9 @@ PARTS = [
 ]
 
 
-def font(weight, size):
-    return ImageFont.truetype(os.path.join(WORK, "fonts", "DMSans-%d.ttf" % weight), size)
+def font(weight, size, more=False):
+    """DM Sans. more: the cut of it that also holds the letters of other tongues, as in Dečani."""
+    return ImageFont.truetype(os.path.join(WORK, "fonts", "DMSans%s-%d.ttf" % ("X" if more else "", weight)), size)
 
 
 def picture(folder, f, side):
@@ -119,15 +119,9 @@ def rows():
 
 def pairs(folder, each=4):
     os.makedirs(folder, exist_ok=True)
-    side, head = (WIDE - 2 * PAD - GAP) // 2, 86
+    side, head, all_ = (WIDE - 2 * PAD - GAP) // 2, 86, rows()
     tall = side + 116
-    todo = [(part, rs[i:i + each]) for part, rs in PARTS for i in range(0, len(rs), each)]
-    joined = []                                                       # a short remainder joins the part that follows
-    for part, rs in todo:
-        if joined and len(joined[-1]) + len(rs) <= each:
-            joined[-1] += [(part, *r) for r in rs]
-        else:
-            joined.append([(part, *r) for r in rs])
+    joined = [all_[i:i + each] for i in range(0, len(all_), each)]
     for n, rs in enumerate(joined, 1):
         w = Image.new("RGB", (WIDE, head + len(rs) * tall + 6), GROUND)
         d = ImageDraw.Draw(w)
@@ -140,7 +134,7 @@ def pairs(folder, each=4):
             w.paste(picture(REF, f, side), (PAD, y))
             w.paste(picture(STILLS, f, side), (PAD + side + GAP, y))
             at = "%.2f s" % (f / 20)
-            s = font(500, 25)
+            s = font(500, 25, more=True)
             d.text((PAD, y + side + 12), at, INK3, font(500, 30))
             x = PAD + d.textlength(at, font(500, 30)) + 18
             sw = d.textlength(source, s)
