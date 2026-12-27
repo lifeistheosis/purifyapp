@@ -13,4 +13,4 @@ For Edgar, when he has five quiet minutes. **`one-paste.sql` is one read that an
 | the ropes | `../page-true/ropes-look.sql` | Ropes kept since the rope came back, then those from before 1.6 |
 | the server may mark a gift | `../pro-beside-plus/gift-door.md` | It must say true, or no gift could be opened once that mend is live |
 
-**Made by `make.mjs`** from those files, so change them and run it again, never the paste itself. Tried on December 27, 2026, in a throwaway Postgres 16 with the repository's 133 migrations and three made-up readers: the same 28 lines as the reads one by one, inside a transaction that allows no write.
+**Made by `make.mjs`** from those files, so change them and run it again, never the paste itself. Tried on December 27, 2026, in a throwaway Postgres 16 with the repository's 133 migrations and three made-up readers: the same 28 lines as the reads one by one, inside a transaction that allows no write. Made again at 11:27 UTC, when one line of the stores' read was mended, and tried over made-up members who have lost something: 55 lines, the same as one by one, in one box, where a write is refused (`../gift-days/trial/queries.mjs`).

@@ -6,13 +6,15 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { call, calls, check, claim, end, fault, faults, gift, happens, person, plan, rows, say, session, sql, store, tell as send, wait } from "../../gift/check/lib.mjs";
+import { call, calls, check, claim as tap, end, fault, faults, gift, happens, person, plan, rows, say, session, sql, store, tell as send, wait } from "../../gift/check/lib.mjs";
 
 /** SQLS=<a folder>: the count and the statement from there, to try another line on the same people. */
 const file = (f) => readFileSync(process.env.SQLS && /what-the-stores-say|give-back/.test(f) ? path.join(process.env.SQLS, path.basename(f)) : path.join(import.meta.dirname, "..", f), "utf8");
 const read = (f) => file(f).replace(/^--.*$/gm, "").trim().replace(/;$/, "");
 const lost = async (p) => (await rows(read("who-lost-one.sql"))).filter((r) => r.member === p.id);
 const KEPT = 1200; // the webhook keeps its event after it has answered
+/** They open a gift. Since audit F-66 it is marked with the second it was opened in and a part of it drawn by lot, so what comes next waits until that second is over. */
+const claim = async (...a) => { const r = await tap(...a); await wait(1100); return r; };
 const says = async (p, ...word) => { await store(p, ...word); await wait(KEPT); };
 /** Everything of one person, so many days ago. */
 const ago = (p, days) => { const by = (cols) => cols.map((c) => `${c} = ${c} - interval '${days} days'`).join(", "); return sql(`begin; set local session_replication_role = replica;
@@ -87,25 +89,29 @@ const onePaste = async (when) => {
 console.log("\none-sitting/one-paste.sql\n");
 await sql("alter table auth.identities add column if not exists identity_data jsonb"); // the bench's own accounts have none, and the names' read asks for it
 await onePaste("over the words kept so far");
+{ const said = await sql(`begin transaction read only; ${file("../pro-beside-plus/give-back.sql")}\ncommit`).then(() => "nothing", (e) => e.message); check(/read-only transaction/.test(said), `the same transaction refuses give-back.sql, which writes: ${said}`); }
 
 console.log("\npro-beside-plus/give-back.sql\n");
 await sql("delete from public.plus_events; delete from public.entitlements");
 const GOOGLE = { shop: "PLAY_STORE" }, APPLE = { shop: "APP_STORE" }, WEB = { shop: "RC_BILLING" }, pro = { pro: true }, HOUR = 3_600_000, refund = { more: { cancel_reason: "CUSTOMER_SUPPORT" } };
 /** Their Pro is over now, an hour after it began or more. */
 const over = (p, shop) => says(p, "EXPIRATION", 0, { ...shop, ...pro, start: Date.now() - HOUR });
+/** What each of them writes the row with: the table's own function, or since the mends a change of the row, or the making of one. */
+const WRITES = Object.fromEntries(Object.entries({ gift: "app/api/gifts/claim/route.ts", store: "app/api/billing/revenuecat/route.ts" }).map(([who, route]) => [who, /writeGrant/.test(readFileSync(path.join(process.env.TREE, route), "utf8")) ? ["PATCH", "POST"].map((method) => ({ method, path: "^/rest/v1/entitlements$" })) : [{ path: "upsert_entitlement" }]]));
+const held = async (p) => { for (let i = 0; i < 60; i += 1) { if ((await calls()).some((c) => c.fault && `${c.path} ${c.body}`.includes(p.id))) return true; await wait(100); } return false; };
 /** Two in one moment: the first has read the row and is about to write it when the second changes it, so what the first writes comes last. */
-const crossed = async (p, first, second) => { await fault({ path: "upsert_entitlement", ms: 2500, about: p.id, times: 1 }); const a = first(); for (let i = 0; i < 40 && !(await calls()).some((c) => c.fault && c.body?.includes(p.id)); i += 1) await wait(100); await second(); await a; await wait(KEPT); };
+const crossed = async (p, who, first, second) => { for (const w of WRITES[who]) await fault({ ...w, ms: 2500, about: p.id, times: 1 }); const a = first(); if (!(await held(p))) check(false, `nothing of the first ${who} was held back, so the two never crossed`); await second(); await a; await wait(KEPT); };
 const life = (p) => sql(`select * from public.grant_plus_lifetime('${p.id}', 'cs_${p.id}', 'pi_${p.id}', 100, null, null)`);
 // Who was hit: which of the last rows counts them, how they lived, and what they have paid for: days of Plus, of Pro, the shop, whether it renews, and the days they went without.
 const hit = [
   ["a year of Plus in Google Play, turned off when they took Pro on the website, and that Pro was over ten days ago", 2, [355, -10, "google", false, 10], async (p) => { await says(p, "INITIAL_PURCHASE", 365, GOOGLE); await says(p, "INITIAL_PURCHASE", 30, { ...WEB, ...pro }); await says(p, "CANCELLATION", 365, GOOGLE); await over(p, WEB); await ago(p, 10); }],
   ["a year of Plus in the App Store, and a Pro in Google Play that is over", 2, [365, 0, "apple", true, 0], async (p) => { await says(p, "INITIAL_PURCHASE", 365, APPLE); await says(p, "INITIAL_PURCHASE", 30, { ...GOOGLE, ...pro }); await over(p, GOOGLE); }],
   ["a year of Plus in the App Store, and a Pro in Google Play that still runs", 3, [365, 30, "google", true, 0], async (p) => { await says(p, "INITIAL_PURCHASE", 365, APPLE); await says(p, "INITIAL_PURCHASE", 30, { ...GOOGLE, ...pro }); }],
-  ["a gift of Plus, opened as they buy a month of Pro", 0, [90, 30, "apple", true, 0], async (p) => { const g = await gift(p); await crossed(p, () => claim(p, g), () => store(p, "INITIAL_PURCHASE", 30, { ...APPLE, ...pro })); }],
-  ["a gift of thirty days, opened as they buy a year of Plus", 4, [365, null, "google", true, 0], async (p) => { const g = await gift(p, { days: 30 }); await crossed(p, () => claim(p, g), () => store(p, "INITIAL_PURCHASE", 365, GOOGLE)); }],
-  ["a step up in the App Store whose two words cross", 1, [365, 365, "apple", true, 0], async (p) => { await says(p, "INITIAL_PURCHASE", 12, APPLE); await crossed(p, () => store(p, "PRODUCT_CHANGE", 12, APPLE), () => store(p, "RENEWAL", 365, { ...APPLE, ...pro })); }],
+  ["a gift of Plus, opened as they buy a month of Pro", 0, [90, 30, "apple", true, 0], async (p) => { const g = await gift(p); await crossed(p, "gift", () => claim(p, g), () => store(p, "INITIAL_PURCHASE", 30, { ...APPLE, ...pro })); }],
+  ["a gift of thirty days, opened as they buy a year of Plus", 4, [365, null, "google", true, 0], async (p) => { const g = await gift(p, { days: 30 }); await crossed(p, "gift", () => claim(p, g), () => store(p, "INITIAL_PURCHASE", 365, GOOGLE)); }],
+  ["a step up in the App Store whose two words cross", 1, [365, 365, "apple", true, 0], async (p) => { await says(p, "INITIAL_PURCHASE", 12, APPLE); await crossed(p, "store", () => store(p, "PRODUCT_CHANGE", 12, APPLE), () => store(p, "RENEWAL", 365, { ...APPLE, ...pro })); }],
   ["a step down from Pro to Plus in the App Store, and word that Pro is over comes after the payment for Plus", 2, [30, 0, "apple", true, 0], async (p) => { await says(p, "INITIAL_PURCHASE", 20, { ...APPLE, ...pro }); await ago(p, 20); await says(p, "RENEWAL", 30, APPLE); await says(p, "EXPIRATION", 0, { ...APPLE, ...pro, start: Date.now() - 20 * 24 * HOUR }); }],
-  ["their first month of Plus, which the database never took", 5, [30, null, "google", true, 0], async (p) => { await fault({ path: "upsert_entitlement", when: "before", how: "500", about: p.id }); await send(await happens(p, "INITIAL_PURCHASE", 30, GOOGLE)); await wait(KEPT); }],
+  ["their first month of Plus, which the database never took", 5, [30, null, "google", true, 0], async (p) => { for (const w of WRITES.store) await fault({ ...w, when: "before", how: "500", about: p.id }); await send(await happens(p, "INITIAL_PURCHASE", 30, GOOGLE)); await wait(KEPT); }],
 ];
 // Who is fine, or was given their money back: no row counts them, and nothing of theirs is touched.
 const fine = {
@@ -127,11 +133,13 @@ const fine = {
   "has nothing, and opened a gift": async (p) => { await claim(p, await gift(p)); },
 };
 const near = (iso, days) => (days === null ? iso === null : iso !== null && Math.abs((Date.parse(iso) - Date.now()) / (24 * HOUR) - days) < 0.02);
+/** Their row holds less than they have paid for. Pro carries Plus, so its day counts for both; and more is no fault here, since a gift that is opened well goes on top of what they bought. */
+const lacks = (row, [plus, proDays]) => { const at = (iso) => (iso ? (Date.parse(iso) - Date.now()) / (24 * HOUR) : -Infinity), has = at(row?.pro_until); return Math.max(at(row?.plus_until), has) < plus - 0.02 || (proDays !== null && has < proDays - 0.02); };
 const right = (row, [plus, proDays, shop]) => !!row && near(row.plus_until, plus) && near(row.pro_until, proDays) && row.plus_source === shop;
 const lived = await Promise.all([...hit.map(async ([what, i, want, lives]) => { const p = await person(); await lives(p); return { what, i, want, p, row: await plan(p) }; }), ...Object.entries(fine).map(async ([what, lives]) => { const p = await person(); await lives(p); return { what, p, row: await plan(p) }; })]);
 await faults([]);
 { const p = await person(); await says(p, "INITIAL_PURCHASE", 30, GOOGLE); await says(p, "INITIAL_PURCHASE", 5, { ...WEB, ...pro }); await over(p, WEB); await ago(p, 31); await says(p, "EXPIRATION", -1, { ...GOOGLE, start: Date.now() - 31 * 24 * HOUR }); }
-const were = lived.filter((x) => x.want), short = were.filter((x) => !right(x.row, x.want)), others = `user_id not in (${short.map((x) => `'${x.p.id}'`).join(", ") || "gen_random_uuid()"})`;
+const were = lived.filter((x) => x.want), short = were.filter((x) => lacks(x.row, x.want)), others = `user_id not in (${short.map((x) => `'${x.p.id}'`).join(", ") || "gen_random_uuid()"})`;
 for (const x of were) console.log(`      ${short.includes(x) ? "hit " : "well"}  ${x.what}: ${say(x.row)}`);
 { const count = LAST.map((_, i) => (i === 6 ? 1 : short.filter((x) => x.i === i).length)), said = await owed(); check(same(said, count), `the last rows count each of the ${short.length} who were hit where they belong, the one whose days are all gone by, and none of the ${Object.keys(fine).length} who are fine (${said})`); }
 await onePaste("over the members who were hit");

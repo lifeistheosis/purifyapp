@@ -7,7 +7,7 @@
 | | What it mends | Where it stands |
 |---|---|---|
 | `after-check.patch` (`after-check.md`) | A Pro just bought is lost when two words of a store cross (F-60), and what the checker of this one left | Its checker's yes, twice, the last at 08:01 UTC |
-| `longer-plus.patch` (`longer-plus.md`) | A Plus they paid for is lost when a shorter Pro on top of it ends (F-61). **It needs `after-check.patch`** | In round 2 since 08:45 UTC, with the same checker |
+| `longer-plus.patch` (`longer-plus.md`) | A Plus they paid for is lost when a shorter Pro on top of it ends (F-61). **It needs `after-check.patch`** | Its checker's yes, over `main` and in round 2, 11:03 UTC |
 | `gift-door.patch` (`gift-door.md`) | A gift that is opened writes over what a store has just written (F-66). **It needs three: `../gift/gift.patch`, `after-check.patch` and `longer-plus.patch`** | Built and proved, with the same checker. After its yes round 2 takes it, behind `longer-plus.patch` |
 | `not-leaving.patch` (`not-leaving.md`) | Who steps up from Plus to Pro is asked why they are leaving, and told that Pro ends (F-64). **It needs `after-check.patch` and `longer-plus.patch`**, and goes on with `gift-door.patch` or without | Built and proved, with the same checker. After its yes round 2 takes it, behind `gift-door.patch` |
 

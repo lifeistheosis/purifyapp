@@ -1,6 +1,6 @@
 # A Plus they paid for outlives a shorter Pro on top of it
 
-**State: finished by its builder, December 27, 2026, 08:42 UTC. Waiting for the checker of F-58 and F-60.** Finding F-61. One patch for the website's server alone, over `after-check.patch`. No SQL, no new word for a reader, nothing the apps call. Nothing of production was read or called: every member, and every answer of RevenueCat, is made up.
+**State: its checker's yes, over `main` and in round 2, December 27, 2026, 11:03 UTC (`check.md`).** Not live: it waits for Edgar's typed yes. Finding F-61. One patch for the website's server alone, over `after-check.patch`. No SQL, no new word for a reader, nothing the apps call. Nothing of production was read or called: every member, and every answer of RevenueCat, is made up.
 
 - **What a member would have seen:** they have paid for a year of Plus and take a month of Pro on top. When that Pro ends, or is taken back, or was a free week they did not go on with, they have nothing, though our own email had told them "The time you paid for still runs".
 - **What they see now:** Plus, to its own last day, from the moment Pro is over.
@@ -53,7 +53,9 @@ It helps from the day it goes up. Whoever lost time before should not have to wr
 | Days that are gone by: their Plus had an end, and that is past | The same rows: "whose last days they did not have" | No store gives them again. A gift of as many days, at his word. To one who pays now, only after the mend of F-53, or their store's next word takes it |
 | Plus for good, from before the paywall, written over by a Pro | **Not by the query:** no store has a word of it. The list that `scripts/grandfather-plus.mjs` writes when it is run (`.grandfather/`, on that computer) names them | By hand, at his word |
 
-The count and the statement were tried in the made-up house, with members of every kind and with the kinds beside them who are fine: 40 of 40 checks on today's code, and 35 of 35 with these mends laid on (`../gift-days/trial/README.md`). The same statement serves F-60 and F-66.
+The count and the statement were tried in the made-up house, with members of every kind and with the kinds beside them who are fine: 46 of 46 checks on today's code, and 39 of 39 on round 2's tree with all four mends in it (`../gift-days/trial/README.md`). The same statement serves F-60 and F-66.
+
+**One line is newer than the patch** (11:27 UTC), as the checker wished: a member who stepped down from Pro to Plus inside the App Store was passed by, when word of that Pro's end came in the same hour as the payment for Plus. Which of the two began later tells them apart now. On the checker's 300 random lives of 100 days it finds 37 of the 37 who are short, where it found 35, and touches nobody else. It goes one step further than the checker's own line: where a word of Plus names no start, its own moment is taken. Without that, a Plus that Pro had taken the place of would have been handed back.
 
 ## On his phone
 
@@ -108,4 +110,6 @@ Each on the final code, December 27.
 - **Two Pros at once**, a short one bought over a longer one, have the same fault for Pro (F-69). Nobody is offered a second Pro.
 - **No email says that Pro has ended** to a member whose Plus runs on, nor three days before. Both go by the later of the two days. Before this patch they were told that all of it had ended, which was so. To plan them by Pro's own day, F-64 has to be mended first.
 - **A free week that waited** begins when Pro is over if nothing of theirs stood on the row, and then runs beside the Plus that is put back a moment later. It touches a Plus that ends before its Pro, taken back early, and those whose year was written over before this patch.
+- **The checker found two more in the words around it:** the plan page can name the wrong store for a Pro (F-71), and "Would you tell us why?" speaks of the wrong plan (F-72). Both wait until after round 2. And his phone can ring once for nothing, when an App Store Pro that took a Plus's place is given back: two words in one moment, once in 421 ends.
+- **No test holds the hour** in `LIST_LAG_MS`. Whoever next touches it writes one.
 - **The plan's page says "Renews on"** of a plan whose renewal is off as well (F-67). After this patch more members will read it, since we turn a Plus's renewal off when they buy Pro.
