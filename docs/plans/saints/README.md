@@ -48,6 +48,8 @@ On the website with round 2, at his "put it live", and before February 10 and 11
 3. The clergy item (`clergy-item.md`) goes into `docs/editorial-standards.md` under the next free number.
 4. The checks of `AGENTS.md`, "Done". Two counts may have moved with other saints: the webs in `webTags.test.ts` and `gateConfirmRun.test.ts` (133 with the ten), and the small labels in `smallLabels.test.ts`.
 
+**After it goes `heritage-list/heritage-list.patch`,** which changes rows that this one wrote: the same page, `heritage-list/README.md`.
+
 `tools/put-in.mjs.txt` puts the ten in again in English alone, as they were on December 26: the languages, the marks and the small mends came after it.
 
 **Also in the patch, beside the ten:**

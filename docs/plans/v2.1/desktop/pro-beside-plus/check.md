@@ -1,4 +1,73 @@
-# A given Pro beside a paid Plus: the checker's word
+# The mends of a member's plan: the checker's word
+
+Newest first. The word on F-58, a given Pro beside a paid Plus, stands below as it was.
+
+## F-60 and what goes with it: `after-check.patch`
+
+**Over `main` as it stands (`711110531`), tree `0f00213435d882991fb2a100cfb94990acee0526`: yes.** December 27, 2026, 06:58 UTC, by a checker who built none of it.
+
+**In short.** A Pro just bought is not lost any more: 0 times of 136, at every distance, where today's live code loses it 142 times of 144 at the worst one, on made-up members. Whatever two words of a store cross on one member's row, both are kept. A free trial of Plus begun beside a paid Pro or Plus for life is turned off before it charges, and they read what really happened. Nothing I tried takes a day or a payment from anybody. Three small things are left; the first is worth its two lines before it goes up, and none holds it.
+
+It also lies clean on round 2's newest tree (`c1695601`).
+
+### Left, worst first
+
+**1. A member's very first plan can still lose its Pro, when the database fails at that very moment.**
+
+- **Where:** `lib/billing/webhookGrant.ts:67` to `:75`. They have no row, making it fails, and the table's own function is called instead. That function writes the whole row, "no Pro" with it.
+- **When:** two words of a store cross within a quarter second, it is the first plan they ever had, and making the row is refused, or is done and its answer lost. Made on purpose: 46 times of 120. When making the row does not fail: 0 of 210. Today's live code is wrong 48 times of 150 for a first plan, also when nothing fails.
+- **What should be:** answer that it was not written, and leave the function out. RevenueCat sends the word again, and then the row is there. I tried it in a copy: **270 of 270** right, every case where a row can be made at all, and where none can be made nothing is lost: the word waits at RevenueCat. (Trying the change once more before the function mends the lost answer alone: 39 of 120 are left.)
+- **The builder's open question,** whether the server may make a row directly on the live database, is answered by the site itself: a comp does it today (`app/api/admin/subscriptions/comp/route.ts:93`). So the function is not needed as a way out.
+
+**2. By the code alone, and no store does it today:** a free trial of Pro with more than a day left, already charged for its next period, and that period is Plus's, reads as "they pay for Pro" (`lib/premium/lifetimeBilling.ts:105`). "Not known" is right, as two lines further down. Apple charges at most 24 hours ahead.
+
+**3. Two things no test sees,** both right by my tries: the button of the new email opens the store; a trial that was turned off stands in his log (`plus.trial_off`).
+
+### What was asked, and what I found
+
+| | Word | How I know |
+|---|---|---|
+| A step up from Plus to Pro keeps the Pro | **Yes** | Tried at eight distances, and with both words at once: lost 0 of 96 and 0 of 40 (`breaking.mjs`) |
+| Two words on one row, the write slow, refused once, or done and its answer lost | **Yes; first plan, see 1** | Six pairs, five orders, eleven troubles: with a row **330 of 330**, a first plan 284 of 330. Today's live code: 210 of 300 (`two-words.mjs`, part `cross`) |
+| A free trial of Plus beside a higher plan: turned off, and told truly | **Yes** | Tried 180 ways: paid Pro in another store and in the same one, Plus for life, given Pro, Pro on trial; the website, Google and Apple; RevenueCat well, silent, a moment behind, or refusing; the word once, twice in one instant, and again. Nothing they pay for is touched, one email each, and his phone rings only where nobody could check or a trial may still be on (part `trial`) |
+| A next period that is charged ahead and is another product's: "not known" | **Yes, but for 2** | Tried 7 ways (part `ahead`), and the old rule held against the new over 143,360 shapes of a subscription: they differ only where the next period is charged already |
+| Plus for life cannot be read: nothing is written, the word comes again, then once | **Yes** | 24 of 24 (part `unread`) |
+| F-58's mend still holds | **Yes** | `pro-beside-plus` 32 of 32, `cannot-say` 56 of 56, `breaking` 32 of 32 |
+| Plus for life is untouched | **Yes** | The live code and the new were asked the same thing 747,450 times: 0 differ (`for-life.mjs`) |
+| The new write does what today's does, when nothing crosses | **Yes** | The builder's `same.mjs` with a seed of my own: 900 twins, 2,274 words, the same row each time. Four times the one corner it names itself, where the new one is right |
+| The apps in readers' hands | **Yes** | `apps-compat.mjs` passes for 1.9 and 2.0. No route they call answers otherwise |
+| Types, lint, unit suite, the website's build | **Yes** | 0 errors, 0 errors, 18,978 pass and none fails, it builds |
+| The tests hold it | **Yes, but for 3** | 50 guards broken once each: 46 turn a test red. The other two of the four change nothing real |
+
+**What RevenueCat's own pages say** bears the new reading out: `ends_at` differs from the period's end only when the next one is paid already, and `pending_changes` names what the next one will be.
+
+### His, before it goes up
+
+- The words of one new email, "You already have Plus" (`after-check-emails.jpg`). They are true in every case I tried.
+- One line of `.claude/rules/data.md`: "Entitlements are written by the service role alone, through `upsert_entitlement`". The mend writes the row directly, on purpose: the function cannot leave a column alone.
+
+### Still there, each with its number
+
+- **F-61, F-62, F-63** are as they were, and the tries that show them still do.
+- **The gift's own door has F-60's fault too** (`app/api/gifts/claim/route.ts`, number 1 in `../gift/check.md`). This patch brings the way to mend it and does not touch that file.
+- **One charge told twice in one instant:** the email may still say that they were charged and not that it went back (3 of 10). Its new words are true either way, and so are those on his phone.
+- **His counts miss a member whose Pro runs and whose Plus has ended:** they look at Plus's day alone (`lib/admin/goals.server.ts:208`, `lib/admin/level.server.ts:31`, `app/api/owner/digest/route.ts:81`, `app/api/admin/api-limits/route.ts:118`). Older, his figures only.
+
+### Not checked
+
+The real RevenueCat: every answer was made up after its own pages, and how near two words land in life I can not see. Whether any member lost a Pro to it before: the query below is still his to say yes to. The apps' export: the patch touches no page, style or code of theirs.
+
+### To see it again
+
+```
+node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> two-words:cross two-words:trial two-words:unread two-words:ahead --built
+node docs/plans/v2.1/desktop/gift/check/run.mjs <the tree> pro-beside-plus cannot-say breaking --built
+node docs/plans/v2.1/desktop/gift/check/for-life.mjs <the tree with the mend> <the tree without it>
+```
+
+---
+
+# F-58, a given Pro beside a paid Plus: the checker's word
 
 **Tree `f1b47061293ce29369e2e637237790f0651265d3` (round 1 with the mend): yes.**
 **`main` alone with the patch (`5002467f`, tree `f2ea5bdc0e9843a4d14f1d1fcd87604092b5fcfa`): yes.**

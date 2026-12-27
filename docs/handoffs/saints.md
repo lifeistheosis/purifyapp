@@ -2,6 +2,8 @@
 
 **The ten saints are whole in all 21 languages, and a fresh checker's last word on them and on the share button is yes, as they stand.** They wait for round 2 of the website and his typed "put it live". One page says it all: `docs/plans/v2.1/desktop/ten-saints/README.md`.
 
+**The heritage list is read again, and waits as a patch** for a fresh checker and for 2.1's final build: `docs/plans/saints/heritage-list/README.md`.
+
 ## Done
 
 | What | Where | Commits |
@@ -11,12 +13,13 @@
 | Six small older faults of the saint's page and of the computer's month, mended with their tests | the page above, "Also in the first patch" | in the patch |
 | **What the checker asked for:** the three icons of Mount Athos on the heritage list, and out of readers' cards with three older ones; the computer's month whole | the page above, "After the checker's word" | dbd234496 (the patch as it was checked) |
 | **A saint's events in our history,** under a heading that is true of every saint, and the two Empresses Theodora parted. On the branch already, for 2.1's final build | `docs/plans/saints/saint-in-history.patch` | 78fd62eb5 |
+| **The heritage list, read again:** 27 works more, each at its own page, St. James the Brother of the Lord first. A test now asks every picture's record where the work is, so the next one is not missed | `docs/plans/saints/heritage-list/` | 7dfeda82b, and the one after it |
 | The two patches, and the walk that proves them on a built website | `docs/plans/saints/ten-saints.patch`, `share-button/held.patch`, `ten-saints/walk.mjs` | 92b942e7f, bc4ede7bd, dbd234496 |
 
 ## Next, in this order
 
 1. **Round 2 goes up** at his typed "put it live" in the Overseer's chat. The steps for whoever does it: the page above. After it, tell Edgar the ten are live, each with its link.
-2. **The heritage list** (`lib/marketing/heritagePictures.ts`): the icons held in Greece and Italy that came in since November 11, and those November missed. In work in this chat, as a patch beside the plan.
+2. **The heritage list goes on** after the ten, once 2.1's final build is cut and a fresh checker has said yes: `docs/plans/saints/heritage-list/README.md`. **Before Sunday, January 17, 2027,** or that day's letter shows an icon of St. Anthony from Mount Athos. Until then its table names the pictures nobody may use, 2.1's store pictures of December 29 first. The same page, "For others", says what it found for Plus, the first steps, Orthodox History, Posts and the shop.
 3. **On the day a store serves 2.1,** one test wants "2.1" changed to "2.2" by hand: `lib/admin/__tests__/nextUpdateRoute.test.ts`. In the next version the ten are found new by themselves.
 4. **Icons for saints of Constantinople, already found with clear rights.** The Orthodox History chat has fifteen frescoes of them, photographs of the BLAGO Fund, CC BY 4.0, from Dečani, Gračanica, Staro Nagoričane and Banjane, each with the saint's name painted beside him (`docs/plans/v2.1/suggestions/notes/72-orthodox-history/README.md`, "The frescoes"; `cut-frescoes.py` cuts them). They can serve the saints' own pages too.
    - **Five have no picture in the app today:** Arsacius, Atticus, Maximian, Flavian and Gennadius.
@@ -36,6 +39,7 @@ His "put it live" for round 2, in the Overseer's chat. **Butler's words for St. 
 
 - **History:** ten saints whom its stories name have a page, and no link to it, in twelve places of `data/history/*.json` (`people`): Theodore the Studite (two stories), Germanus (two), Nicephorus, Methodius and Ignatius of Constantinople, Flavian, Stephen the New ("the Younger"), Peter of Alexandria, Clement of Rome and the Apostle Timothy. A small door each.
 - **Every woman's page says "born" and "reposed" as of a man** in Russian, Ukrainian, Bulgarian, Serbian, Arabic, French, Spanish and Italian (`saints.born`, `saints.reposed`). Greek and Polish use a noun, "birth" and "falling asleep", which fits everyone: the simple way out.
+- **Updates:** the share sheet cuts the word on its first tile in two on most phones: "Portr / ait" at 360 wide, "Portra / it" at 375, "Portrai / t" at 390 and 393; whole from 402. The word wants 47.6 px and has 34 to 45 (`components/share/PictureSheet.tsx`, `LayoutTile`). At 390 it is so in most of the other languages too (Greek, Russian, French and Spanish among them). In the apps readers have, on the website and on the branch for 2.1. Measured on December 27.
 - **Updates:** `components/nav/MobileTopBar.tsx`, lines 202 and 217, reads the first of a batch of the browser's notes where the last is the true one, so the bar over a picture can stay until the next scroll. The same was mended in `SaintDoors.tsx` with the ten.
 - **The computer's month:** a shorter name where the whole has no room ("Andrew of Crete", "Indiction") would make 13 more names whole at 1024 wide and six at 1440. "Equal-to-the-Apostles" and "Protomartyr" stand there as part of a name.
 - **Updates:** on the calendar in Georgian and Nepali, Chrome turns the month and the days into English as the page opens, since it has no words for them; in Russian, Ukrainian and Bulgarian one unseen space differs. On the live website today. Told to the Overseer on December 27.

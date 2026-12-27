@@ -17,6 +17,7 @@ Written by the chat that built the shop's front page for the website (session_01
 | The silver ring is weak to see on the Light palette, in the lists too (live) | Nobody yet: the ring is sold out | A photograph with more shade in it, before it is sold again |
 | The Vault's entries for what leaves the shop | The next Shop chat, once round 2 is live | The record's table "What leaves the page", and `kept/` |
 | The second photograph of the 33-knot rope is read from another company's server | Him, in the admin | Save our own copy or take it out, at his yes |
+| Three pictures of the first trial goods show works held in Greece and Italy (the Archangel Michael, Christ the Bridegroom, the Theophany), which by his rule go on nothing sold | The next Shop chat, once Saint Additions' heritage list is in, after 2.1's final build | None is on the live shop (looked up December 27). Take them out of `data/shop/seed-products.json`, and mend the Bridegroom's line in `docs/licensing/SHOP_MEDIA.md`: it says public domain, and the Greek archive's record is told to be for no commercial use. More: `docs/plans/saints/heritage-list/README.md`, "For others", 6 |
 | Sizes missing from some pieces | Him, in the admin | The plan's last section names them |
 | What the gift box, the card and the packing cost for one gift | Him | |
 | Four products to pick again in the admin | Him | |

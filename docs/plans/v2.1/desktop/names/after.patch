@@ -1,0 +1,583 @@
+diff --git a/app/api/shop/catalog/reviews/route.ts b/app/api/shop/catalog/reviews/route.ts
+index 66e6b8166..856ac7566 100644
+--- a/app/api/shop/catalog/reviews/route.ts
++++ b/app/api/shop/catalog/reviews/route.ts
+@@ -1,8 +1,10 @@
+ import { NextResponse } from "next/server";
+ 
+ import { corsPreflight, withCors } from "@/lib/api/cors";
++import { tidyReviewNames } from "@/lib/profile/readerNameServer";
+ import { shopEnabled } from "@/lib/shop/flags";
+ import { wearsVerifiedBadge } from "@/lib/shop/reviews";
++import { createAdminClient } from "@/lib/supabase/admin";
+ import { createClient } from "@/lib/supabase/server";
+ 
+ /**
+@@ -69,9 +71,12 @@ export async function GET(req: Request) {
+   }
+   // Cast: the dynamic column string defeats supabase-js's select parser.
+   const reviews = (data ?? []) as unknown as {
++    id: string;
+     stars: number;
+-    order_id?: string | null;
++    display_name: string | null;
++    order_id: string | null;
+   }[];
++  await tidyReviewNames(createAdminClient, "shop_reviews", reviews);
+ 
+   // The rating is computed from VERIFIED rows only, using the same predicate
+   // that governs the badge, so the number and the badge can never disagree.
+diff --git a/app/api/shop/catalog/store-reviews/route.ts b/app/api/shop/catalog/store-reviews/route.ts
+index 518781161..e29124f8d 100644
+--- a/app/api/shop/catalog/store-reviews/route.ts
++++ b/app/api/shop/catalog/store-reviews/route.ts
+@@ -1,7 +1,9 @@
+ import { NextResponse } from "next/server";
+ 
+ import { corsPreflight, withCors } from "@/lib/api/cors";
++import { tidyReviewNames } from "@/lib/profile/readerNameServer";
+ import { shopEnabled } from "@/lib/shop/flags";
++import { createAdminClient } from "@/lib/supabase/admin";
+ import { createClient } from "@/lib/supabase/server";
+ 
+ /**
+@@ -62,7 +64,8 @@ export async function GET(req: Request) {
+     ({ data, error } = await fetchRows(false));
+   }
+   // Cast: the dynamic column string defeats supabase-js's select parser.
+-  const reviews = (data ?? []) as unknown as { stars: number }[];
++  const reviews = (data ?? []) as unknown as { id: string; stars: number; display_name: string | null; order_id: string | null }[];
++  await tidyReviewNames(createAdminClient, "shop_store_reviews", reviews);
+   const reviewCount = reviews.length;
+   const total = reviews.reduce((sum, r) => sum + (r.stars as number), 0);
+   const avgStars = reviewCount > 0 ? total / reviewCount : null;
+diff --git a/components/campaigns/CampaignModeration.tsx b/components/campaigns/CampaignModeration.tsx
+index b43ac3b70..fb0248784 100644
+--- a/components/campaigns/CampaignModeration.tsx
++++ b/components/campaigns/CampaignModeration.tsx
+@@ -25,6 +25,7 @@ import {
+ import { dayText, lengthText, placeText } from "@/lib/campaigns/words";
+ import { cn } from "@/lib/cn";
+ import { timeAgo } from "@/lib/community/types";
++import { handleBeside } from "@/lib/profile/readerName";
+ 
+ /**
+  * Prayer campaigns in the moderators' queue (1.9), drawn as the queue's own
+@@ -213,7 +214,7 @@ function WaitingCard({
+         ))}
+         <span className="font-sans text-caption text-paper/70">
+           {c.creator_name ?? t("mod.unknown")}
+-          {c.creator_handle ? ` @${c.creator_handle}` : ""} · {timeAgo(c.created_at)}
++          {handleBeside(c.creator_name ?? "", c.creator_handle) ? ` @${c.creator_handle}` : ""} · {timeAgo(c.created_at)}
+         </span>
+       </div>
+       <p className="mt-2 font-sans text-caption text-paper/70">
+diff --git a/components/campaigns/StartCampaign.tsx b/components/campaigns/StartCampaign.tsx
+index 3e80dd63b..917d9eb2d 100644
+--- a/components/campaigns/StartCampaign.tsx
++++ b/components/campaigns/StartCampaign.tsx
+@@ -59,7 +59,8 @@ import { goBack } from "@/lib/nav/goBack";
+ import { deviceRegion } from "@/lib/onboarding/clergy";
+ import { useAndroidBack } from "@/lib/platform/useAndroidBack";
+ import { getPrayerIcon } from "@/lib/prayers/icons";
+-import { ownName } from "@/lib/profile/myPicture";
++import { useMyPicture } from "@/lib/profile/myPicture";
++import { readerName, shownName } from "@/lib/profile/readerName";
+ import { todayKey } from "@/lib/rhythm/dayKey";
+ import { resolveUser } from "@/lib/supabase/resolveUser";
+ import { isSheetUp, lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
+@@ -113,6 +114,9 @@ export function StartCampaign() {
+   const keyboard = useKeyboardUp();
+ 
+   const [writer, setWriter] = useState<Writer | "out" | null>(null);
++  // Without a name, their handle, which a new device learns a moment after this page is drawn (lib/profile/myPicture.ts).
++  const me = useMyPicture();
++  const goesBy = writer && writer !== "out" ? shownName(writer.name, me.state === "in" ? me.name : null) : "";
+   const [whom, setWhom] = useState<ForWhom>("living");
+   const [title, setTitle] = useState("");
+   const [name, setName] = useState("");
+@@ -162,7 +166,7 @@ export function StartCampaign() {
+         return;
+       }
+       const meta = (auth.user.user_metadata ?? {}) as { avatar_url?: string };
+-      setWriter({ name: ownName(auth.user), avatar: meta.avatar_url || null });
++      setWriter({ name: readerName(auth.user), avatar: meta.avatar_url || null });
+       // Their circles, for "Who can see it". A reader in none is offered no choice.
+       void fetchCircles().then((found) => {
+         if (live) setCircles(found.circles);
+@@ -355,8 +359,8 @@ export function StartCampaign() {
+               </h1>
+               {writer && writer !== "out" ? (
+                 <div className="mt-3.5 flex items-center gap-3">
+-                  <CommunityAvatar name={writer.name} url={writer.avatar} size={38} />
+-                  <p className="min-w-0 truncate font-sans text-[15px] font-semibold leading-tight text-paper">{writer.name}</p>
++                  <CommunityAvatar name={goesBy} url={writer.avatar} size={38} />
++                  <p className="min-w-0 truncate font-sans text-[15px] font-semibold leading-tight text-paper">{goesBy}</p>
+                 </div>
+               ) : (
+                 <div aria-hidden className="mt-3.5 h-[38px]" />
+diff --git a/components/profile/ProfileHero.tsx b/components/profile/ProfileHero.tsx
+index c065de6be..63ca4314b 100644
+--- a/components/profile/ProfileHero.tsx
++++ b/components/profile/ProfileHero.tsx
+@@ -148,6 +148,7 @@ export function ProfileHero({
+     <header data-profile-hero="">
+       <ReaderIdentity
+         name={displayName}
++        wholeWord
+         picture={picture}
+         patron={card?.patronSaint ?? null}
+         badges={badges}
+diff --git a/components/profile/ReaderIdentity.tsx b/components/profile/ReaderIdentity.tsx
+index b9fa71135..350d6ca1c 100644
+--- a/components/profile/ReaderIdentity.tsx
++++ b/components/profile/ReaderIdentity.tsx
+@@ -29,6 +29,7 @@ import type { CSSProperties, ReactNode } from "react";
+ import { Medal } from "@/components/community/profile/ProfileBadges";
+ import { SupporterMark } from "@/components/community/SupporterMark";
+ import { useTranslate } from "@/components/i18n/MessagesProvider";
++import { useNameFits } from "@/components/profile/nameFits";
+ import { ReaderAvatar } from "@/components/profile/ReaderAvatar";
+ import { ArrivingImage } from "@/components/ui/ArrivingImage";
+ import { cn } from "@/lib/cn";
+@@ -58,6 +59,7 @@ export function ReaderIdentity({
+   pictureMark,
+   nameClass = NAME_ON_PAGE,
+   lineClass = LINE_ON_PAGE,
++  wholeWord = false,
+ }: {
+   name: string;
+   picture: string | null;
+@@ -79,10 +81,13 @@ export function ReaderIdentity({
+   pictureMark?: ReactNode;
+   nameClass?: string;
+   lineClass?: string;
++  /** Beside a button: the name's longest word is kept whole, smaller or on a line of its own under the picture (nameFits.ts). */
++  wholeWord?: boolean;
+ }) {
++  const { row, beside, word } = useNameFits(name, Boolean(tier), wholeWord);
+   return (
+     <span data-reader-identity="" className="reader-who block">
+-      <span className="flex items-center gap-[15px]">
++      <span ref={row} className="group/who flex items-center gap-x-[15px] gap-y-2 data-[own-line]:grid data-[own-line]:grid-cols-[auto_minmax(0,1fr)_auto]">
+         <span
+           data-reader-picture=""
+           data-carry={carry === "from" ? READER_PICTURE : undefined}
+@@ -92,8 +97,8 @@ export function ReaderIdentity({
+           <ReaderAvatar name={name} picture={picture} size={66} />
+           {pictureMark ?? null}
+         </span>
+-        <span className="min-w-0 flex-1">
+-          <span data-reader-name="" className={cn("reader-name", nameClass)}>
++        <span ref={beside} className="min-w-0 flex-1 group-data-[own-line]/who:contents">
++          <span ref={word} data-reader-name="" className={cn("reader-name group-data-[own-line]/who:order-last group-data-[own-line]/who:col-span-full", nameClass)}>
+             {name}
+             {tier ? (
+               <span className="ms-2 inline-flex align-middle" style={INK}>
+@@ -103,7 +108,7 @@ export function ReaderIdentity({
+           </span>
+           {patron ? <PatronLine patron={patron} className={lineClass} /> : (under ?? null)}
+         </span>
+-        {end ?? null}
++        {end ? <span className="contents group-data-[own-line]/who:col-start-3 group-data-[own-line]/who:block">{end}</span> : null}
+       </span>
+       <ReaderBadges ids={badges} />
+     </span>
+diff --git a/components/profile/nameFits.ts b/components/profile/nameFits.ts
+new file mode 100644
+index 000000000..6b45bb9c0
+--- /dev/null
++++ b/components/profile/nameFits.ts
+@@ -0,0 +1,67 @@
++"use client";
++
++import { useLayoutEffect, useRef } from "react";
++
++/** Beside the button a name keeps at least this size (px); one that can not takes a line of its own. */
++const BESIDE_MIN = 18;
++/** No name is drawn smaller than this. */
++const LEAST = 12;
++/** The supporter's mark after the name, with its space (ReaderIdentity.tsx). */
++const MARK = 25;
++
++/**
++ * Keeps a name's longest word whole. A handle can stand where a name does
++ * (lib/profile/readerName.ts), one word of up to 24 letters, and at the full
++ * size a phone broke it in the middle.
++ *
++ * A name whose words have room is not touched. Else the name is set as large
++ * as its longest word has room for; and one that would be too small beside the
++ * button stands under the picture, on a line of its own: the row carries
++ * `data-own-line`, and its classes do the rest.
++ *
++ * Measured before the paint, so the full size is never seen first, and again
++ * when the row's width or the letters change.
++ */
++export function useNameFits(name: string, mark: boolean, on: boolean) {
++  const row = useRef<HTMLSpanElement>(null);
++  const beside = useRef<HTMLSpanElement>(null);
++  const word = useRef<HTMLSpanElement>(null);
++
++  useLayoutEffect(() => {
++    const line = row.current;
++    const column = beside.current;
++    const el = word.current;
++    if (!on || !line || !column || !el) return;
++    let width = -1;
++    const fit = () => {
++      width = line.clientWidth;
++      delete line.dataset.ownLine;
++      el.style.fontSize = "";
++      el.style.width = "min-content";
++      const need = el.offsetWidth + 1;
++      el.style.width = "";
++      let room = column.clientWidth;
++      if (!room || need <= room) return;
++      const full = parseFloat(getComputedStyle(el).fontSize);
++      const sized = () => Math.min(full, (full * (room - (mark ? MARK : 0))) / need);
++      if (sized() < BESIDE_MIN) {
++        line.dataset.ownLine = "";
++        room = line.clientWidth;
++      }
++      el.style.fontSize = `${Math.max(LEAST, Math.floor(sized() * 10) / 10)}px`;
++    };
++    fit();
++    let gone = false;
++    void document.fonts?.ready.then(() => {
++      if (!gone) fit();
++    });
++    const watch = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => line.clientWidth !== width && fit());
++    watch?.observe(line);
++    return () => {
++      gone = true;
++      watch?.disconnect();
++    };
++  }, [name, mark, on]);
++
++  return { row, beside, word };
++}
+diff --git a/components/shop/WriteReviewForm.tsx b/components/shop/WriteReviewForm.tsx
+index c412d5b73..fa792ea1d 100644
+--- a/components/shop/WriteReviewForm.tsx
++++ b/components/shop/WriteReviewForm.tsx
+@@ -88,7 +88,8 @@ export function WriteReviewForm({
+   const shown = hover || stars;
+   const postingAs = anonymous
+     ? t("shop.postingAsAnonymous")
+-    : `${name || t("nav.you")}${location.trim() ? ` · ${location.trim()}` : ""}`;
++    : // Without a name, what others read (ReviewsSection.tsx).
++      `${name || "Anonymous"}${location.trim() ? ` · ${location.trim()}` : ""}`;
+ 
+   return (
+     <form
+diff --git a/components/shop/WriteStoreReviewForm.tsx b/components/shop/WriteStoreReviewForm.tsx
+index 36e60ae1d..a099ed166 100644
+--- a/components/shop/WriteStoreReviewForm.tsx
++++ b/components/shop/WriteStoreReviewForm.tsx
+@@ -89,7 +89,8 @@ export function WriteStoreReviewForm({
+   const shown = hover || stars;
+   const postingAs = anonymous
+     ? "Anonymous · ?"
+-    : `${name || "You"}${location.trim() ? ` · ${location.trim()}` : ""}`;
++    : // Without a name, what others read (StoreReviewsSection.tsx).
++      `${name || "Anonymous"}${location.trim() ? ` · ${location.trim()}` : ""}`;
+ 
+   return (
+     <form
+diff --git a/lib/community/moderation.ts b/lib/community/moderation.ts
+index 556fd68d6..f10d2e57d 100644
+--- a/lib/community/moderation.ts
++++ b/lib/community/moderation.ts
+@@ -6,6 +6,7 @@ import { isTableAbsent } from "@/lib/admin/tableAbsent";
+ import { tellOfApprovedNote } from "@/lib/campaigns/notices";
+ import { takeDownPicture } from "@/lib/community/avatarFile";
+ import { deleteBannerFiles } from "@/lib/profile/bannerFile";
++import { NO_NAME } from "@/lib/profile/readerName";
+ import { tidyNames } from "@/lib/profile/readerNameServer";
+ import { identity } from "@/lib/profile/server";
+ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
+@@ -144,6 +145,8 @@ async function withHeldProfiles(admin: SupabaseClient, rows: Record<string, unkn
+   if (ids.length > 0) {
+     const { data } = await admin.from("profiles").select("id, handle, display_name, prayer_request_intention").in("id", ids);
+     const people = (data ?? []) as { id: string; handle: string | null; display_name: string | null; prayer_request_intention: string | null }[];
++    // A row with no name reads as the reader's handle, as everywhere.
++    for (const p of people) p.display_name ||= NO_NAME;
+     await tidyNames(admin, people, { name: "display_name", id: "id" });
+     for (const p of people) byId.set(p.id, p);
+   }
+@@ -213,6 +216,7 @@ async function withReportedProfiles<T extends { profile_id?: string | null }>(ad
+     prayer_request_intention?: string | null;
+   };
+   const people = (data ?? []) as unknown as P[];
++  for (const p of people) p.display_name ||= NO_NAME;
+   await tidyNames(admin, people, { name: "display_name", id: "id" });
+   const byId = new Map(people.map((p) => [p.id, p]));
+   return rows.map((r) => {
+diff --git a/lib/profile/__tests__/nameFits.test.ts b/lib/profile/__tests__/nameFits.test.ts
+new file mode 100644
+index 000000000..6b4f94dc8
+--- /dev/null
++++ b/lib/profile/__tests__/nameFits.test.ts
+@@ -0,0 +1,32 @@
++// A handle can stand where a name does (../readerName.ts), one word of up to 24 letters: Profile keeps it whole beside
++// Edit, and the staff's campaign list says it once. Its sizes are measured by the browser, so they are walked, not read.
++import { readFileSync } from "node:fs";
++import { join } from "node:path";
++import { createElement, type ComponentProps } from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { describe, expect, it } from "vitest";
++
++import { MessagesProvider } from "@/components/i18n/MessagesProvider";
++import { ReaderIdentity } from "@/components/profile/ReaderIdentity";
++import en from "@/lib/i18n/messages/en.json";
++
++const code = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
++
++describe("a long word where the name stands", () => {
++  it("is kept whole on Profile, where Edit stands beside it", () => {
++    expect(code("components/profile/ProfileHero.tsx")).toMatch(/<ReaderIdentity\s+name=\{displayName\}\s+wholeWord\b/);
++  });
++
++  it("leaves the first drawing as it was: the picture, the name, then Edit", () => {
++    const piece = createElement(ReaderIdentity, { name: "Maria", picture: null, patron: null, badges: [], wholeWord: true, end: createElement("button", null, "Edit") });
++    const html = renderToStaticMarkup(createElement(MessagesProvider, { locale: "en", messages: en, children: piece } as ComponentProps<typeof MessagesProvider>));
++    expect(html).not.toMatch(/data-own-line=/);
++    expect(html).toMatch(/data-reader-name="" class="[^"]*">Maria</);
++    expect(html.indexOf("data-reader-picture")).toBeLessThan(html.indexOf("data-reader-name"));
++    expect(html.indexOf("data-reader-name")).toBeLessThan(html.indexOf("Edit"));
++  });
++
++  it("is said once in the staff's campaign list", () => {
++    expect(code("components/campaigns/CampaignModeration.tsx")).toContain('handleBeside(c.creator_name ?? "", c.creator_handle)');
++  });
++});
+diff --git a/lib/profile/__tests__/readerName.test.ts b/lib/profile/__tests__/readerName.test.ts
+index dfdb0bdbf..3e6212c34 100644
+--- a/lib/profile/__tests__/readerName.test.ts
++++ b/lib/profile/__tests__/readerName.test.ts
+@@ -1,12 +1,12 @@
+ import { readFileSync, readdirSync } from "node:fs";
+ import { join } from "node:path";
+ 
+-import { beforeEach, describe, expect, it, vi } from "vitest";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ 
+ vi.mock("server-only", () => ({}));
+ 
+ import { NO_NAME, handleBeside, keptName, mayBeFromAddress, nameFacts, readerName, shownName } from "../readerName";
+-import { forgetNames, tidyNames } from "../readerNameServer";
++import { ASK_MS, forgetNames, tidyNames, tidyReviewNames } from "../readerNameServer";
+ 
+ const nameless = { email: "quiet.lamp@example.org", user_metadata: { full_name: "Quiet Lamp" } };
+ const chose = (display_name: string, email = "quiet.lamp@example.org") => ({ email, user_metadata: { display_name } });
+@@ -48,6 +48,12 @@ describe("a name kept beside someone's words", () => {
+     expect(keptName("a".repeat(80), nameFacts(chose("Maria", `${"a".repeat(90)}@example.org`)))).toBe(NO_NAME);
+   });
+ 
++  it("is Reader as well where the shop's form cut it to 24 letters", () => {
++    const long = "quiet.lamp.of.the.morning.hours";
++    expect(keptName(long.slice(0, 24), nameFacts(chose("Maria", `${long}@example.org`)))).toBe(NO_NAME);
++    expect(keptName("a".repeat(24), nameFacts(chose("a".repeat(30))))).toBe("a".repeat(24));
++  });
++
+   it("is Reader for a reader who chose none and has changed their address since", () => {
+     expect(keptName("old.lamp", nameFacts(nameless))).toBe(NO_NAME);
+   });
+@@ -199,6 +205,73 @@ describe("a list of them", () => {
+   });
+ });
+ 
++describe("an account that does not answer", () => {
++  beforeEach(forgetNames);
++  afterEach(() => void vi.useRealTimers());
++
++  it("is waited for two seconds, then taken as one that refused; a late answer is kept for the next list", async () => {
++    vi.useFakeTimers();
++    let answer: (v: unknown) => void = () => {};
++    let asked = 0;
++    const client = { auth: { admin: { getUserById: () => { asked += 1; return new Promise((done) => (answer = done)); } } } } as never;
++    const first = [{ id: "u1", name: "seraphim" }];
++    let over = false;
++    const listed = tidyNames(client, first, { name: "name", id: "id", toKeep: true }).then(() => (over = true));
++    await vi.advanceTimersByTimeAsync(ASK_MS - 1);
++    expect(over).toBe(false);
++    await vi.advanceTimersByTimeAsync(1);
++    await listed;
++    expect(first[0].name).toBe(NO_NAME);
++    answer({ data: { user: chose("seraphim") }, error: null });
++    await vi.advanceTimersByTimeAsync(0);
++    const next = [{ id: "u1", name: "seraphim" }];
++    await tidyNames(client, next, { name: "name", id: "id", toKeep: true });
++    expect(next[0].name).toBe("seraphim");
++    expect(asked).toBe(1);
++    expect(vi.getTimerCount()).toBe(0);
++  });
++});
++
++describe("the shop's reviews", () => {
++  beforeEach(forgetNames);
++
++  const accounts: Record<string, unknown> = { u1: nameless, u2: chose("seraphim"), u3: chose("Maria") };
++  const writers: Record<string, string> = { r1: "u1", r2: "u2", r3: "u3" };
++  const client = (reads: string[] = []) => () =>
++    ({
++      auth: { admin: { getUserById: async (id: string) => ({ data: { user: accounts[id] ?? null }, error: null }) } },
++      from: (table: string) => ({
++        select: () => ({ in: async (_: string, ids: string[]) => (reads.push(table), { data: ids.map((id) => ({ id, user_id: writers[id] ?? null })) }) }),
++      }),
++    }) as never;
++  const review = (id: string, display_name: string | null, order_id: string | null = "o1") => ({ id, display_name, order_id });
++
++  it("keep a name its writer chose; any other reads Anonymous, never a handle", async () => {
++    const reads: string[] = [];
++    const rows = [review("r1", "quiet.lamp"), review("r2", "seraphim"), review("r3", "quiet.lamp"), review("r3", "Maria K."), review("r9", "gone"), review("r1", null)];
++    await tidyReviewNames(client(reads), "shop_reviews", rows);
++    expect(rows.map((r) => r.display_name)).toEqual([null, "seraphim", null, "Maria K.", null, null]);
++    expect(reads).toEqual(["shop_reviews"]);
++    expect(rows.every((r) => !("user_id" in r))).toBe(true);
++  });
++
++  it("leave the team's own additions alone, and ask nobody where nobody has to be asked", async () => {
++    const rows = [review("r1", "quiet.lamp", null), review("r3", "Maria")];
++    await tidyReviewNames(() => { throw new Error("asked"); }, "shop_store_reviews", rows);
++    expect(rows.map((r) => r.display_name)).toEqual(["quiet.lamp", "Maria"]);
++  });
++
++  it("read Anonymous when nobody can be asked", async () => {
++    const rows = [review("r2", "seraphim")];
++    await tidyReviewNames(() => { throw new Error("no key"); }, "shop_reviews", rows);
++    expect(rows[0].display_name).toBeNull();
++  });
++
++  it("are written under what others will read", () => {
++    for (const form of ["WriteReviewForm", "WriteStoreReviewForm"]) expect(readFileSync(join(__dirname, `../../../components/shop/${form}.tsx`), "utf8")).toContain('`${name || "Anonymous"}');
++  });
++});
++
+ describe("one place", () => {
+   /** Where an address is cut at its @, and why that is no name for anyone else. */
+   const ALLOWED = [
+@@ -214,6 +287,30 @@ describe("one place", () => {
+       e.name === "__tests__" || e.name === "node_modules" ? [] : e.isDirectory() ? files(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : [],
+     );
+ 
++  /** Where a name kept beside words is read and not looked at first, and why that is right. */
++  const READ_AS_KEPT: Record<string, string> = {
++    "app/api/admin/community/route.ts": "the owner's own screen",
++    "app/api/admin/shop/reviews/route.ts": "the owner's own screen",
++    "app/api/owner/community-tags/route.ts": "the owner's own list",
++    "app/api/campaigns/groups/route.ts": "only writes one, with readerName",
++    "app/api/circles/join/route.ts": "only writes one, with readerName",
++    "app/api/trapeza/[id]/reviews/route.ts": "only writes one, with readerName; lib/trapeza/reviews.ts reads them",
++    "lib/campaigns/careSend.ts": "from Purify",
++    "lib/campaigns/notices.ts": "from Purify",
++    "lib/community/removal.ts": "from Purify",
++  };
++
++  it("every list of kept names is looked at before it is sent", () => {
++    const tables = "community_posts|community_post_replies|community_blocks|community_mutes|community_notifications|trapeza_recipe_reviews|prayer_campaigns|prayer_campaign_group_members|shop_reviews|shop_store_reviews";
++    const reads = new RegExp(`(from|read)\\(\\s*"(${tables})"`);
++    const names = /\b(author_name|creator_name|member_name|blocked_name|muted_name|actor_name|display_name)\b/;
++    const unseen = ["app", "lib"].flatMap(files).filter((f) => {
++      const code = readFileSync(join(root, f), "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
++      return reads.test(code) && names.test(code) && !/\b(tidyNames|tidyReviewNames|authorsNow|identity)\(/.test(code);
++    });
++    expect(unseen.sort()).toEqual(Object.keys(READ_AS_KEPT).sort());
++  });
++
+   it("nothing else makes a name from an address", () => {
+     const cut = ["app", "components", "lib"].flatMap(files).filter((f) => /split\(\s*["'`]@["'`]\s*\)\s*(\[0\]|\.at\(0\))/.test(readFileSync(join(root, f), "utf8")));
+     expect(cut.filter((f) => !ALLOWED.includes(f))).toEqual([]);
+diff --git a/lib/profile/readerName.ts b/lib/profile/readerName.ts
+index 27105e329..270da453c 100644
+--- a/lib/profile/readerName.ts
++++ b/lib/profile/readerName.ts
+@@ -71,12 +71,15 @@ export function mayBeFromAddress(name: string): boolean {
+   return !/\s/.test(name) && name === name.toLowerCase();
+ }
+ 
+-/** The same name as it may have been kept: cut to what is shown, and with a listed word masked (lib/moderation). */
++/** The shop's review form sends a one-word name cut to this. */
++export const REVIEW_NAME_CUT = 24;
++
++/** The same name as it may have been kept: cut to what is shown or to what the review form sends, and with a listed word masked (lib/moderation). */
+ function keptAs(kept: string, whole: string): boolean {
+   const k = kept.toLowerCase();
+   const w = whole.toLowerCase().slice(0, NAME_SHOWN_MAX).trim();
+   if (!w) return false;
+-  if (k === w) return true;
++  if (k === w || k === w.slice(0, REVIEW_NAME_CUT).trim()) return true;
+   if (!k.includes("*")) return false;
+   const parts = k.split(/\*+/).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+   return new RegExp(`^${parts.join(".+")}$`, "s").test(w);
+@@ -110,5 +113,5 @@ export function reviewerName(sent: string | null | undefined, account: Named | n
+   const name = (sent ?? "").trim();
+   if (!name) return null;
+   const { chosen, starts } = nameFacts(account);
+-  return !chosen && starts.some((s) => s.slice(0, 24) === name.toLowerCase()) ? null : name;
++  return !chosen && starts.some((s) => s.slice(0, REVIEW_NAME_CUT) === name.toLowerCase()) ? null : name;
+ }
+diff --git a/lib/profile/readerNameServer.ts b/lib/profile/readerNameServer.ts
+index b570ac47f..5f1029d02 100644
+--- a/lib/profile/readerNameServer.ts
++++ b/lib/profile/readerNameServer.ts
+@@ -22,11 +22,24 @@ import { NO_NAME, keptName, mayBeFromAddress, nameFacts, shownName, type NameFac
+  */
+ const KEEP_MS = 10 * 60_000;
+ const KEEP_MAX = 5_000;
++/** How long an answer is waited for: a list of words never hangs on its writers' names. */
++export const ASK_MS = 2_000;
+ 
+ const known = new Map<string, { facts: NameFacts; at: number }>();
+ 
+-/** What the account says, or null when it cannot be read. Never throws. */
++/** What the account says, or null when it cannot be read or does not answer in time. Never throws. */
+ async function ask(admin: SupabaseClient, id: string): Promise<NameFacts | null> {
++  let timer: ReturnType<typeof setTimeout> | undefined;
++  const late = new Promise<null>((done) => {
++    timer = setTimeout(() => done(null), ASK_MS);
++  });
++  // An answer that comes later is still kept, for the next list.
++  const answer = await Promise.race([read(admin, id), late]);
++  clearTimeout(timer);
++  return answer;
++}
++
++async function read(admin: SupabaseClient, id: string): Promise<NameFacts | null> {
+   try {
+     const { data, error } = await admin.auth.admin.getUserById(id);
+     if (error || !data?.user) return null;
+@@ -110,6 +123,33 @@ export async function tidyNames<R extends object>(admin: SupabaseClient, rows: r
+   for (const r of without) (r as Record<string, unknown>)[keys.name] = shownName(NO_NAME, own(r) || handles.get(at(r, keys.id)));
+ }
+ 
++type Review = { id: string; display_name: string | null; order_id: string | null };
++
++/**
++ * The shop's reviews, in place. One without a name its writer chose reads "Anonymous", never their handle: what someone
++ * bought is not tied to who they are in Community. The team's own additions carry no order and stay as they are. The
++ * list is read with the reader's own key, which may not see whose a review is, so that is asked here and never sent.
++ */
++export async function tidyReviewNames(admin: () => SupabaseClient, table: "shop_reviews" | "shop_store_reviews", rows: readonly Review[]): Promise<void> {
++  const unsure = rows.filter((r) => r.order_id && r.display_name?.trim() && mayBeFromAddress(r.display_name.trim()));
++  if (unsure.length === 0) return;
++  const writers = new Map<string, string>();
++  const names = unsure.map((r) => ({ of: r.id, id: "", name: r.display_name }));
++  try {
++    const client = admin();
++    const { data } = await client.from(table).select("id, user_id").in("id", names.map((n) => n.of));
++    for (const w of (data ?? []) as { id: string; user_id: string | null }[]) if (w.user_id) writers.set(w.id, w.user_id);
++    for (const n of names) n.id = writers.get(n.of) ?? "";
++    await tidyNames(client, names, { name: "name", id: "id", toKeep: true });
++  } catch {
++    // Nobody could be asked: none of these names is taken for theirs.
++    for (const n of names) n.name = NO_NAME;
++  }
++  unsure.forEach((r, i) => {
++    r.display_name = names[i].name === NO_NAME ? null : names[i].name;
++  });
++}
++
+ /** Readers' handles as they are today, by id, a hundred to a request. Never throws: who is not found has none here. */
+ async function handlesOf(admin: SupabaseClient, readers: readonly string[]): Promise<Map<string, string>> {
+   const ids = [...new Set(readers.filter(Boolean))];
