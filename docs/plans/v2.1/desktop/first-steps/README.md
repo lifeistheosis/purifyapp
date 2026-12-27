@@ -1,6 +1,6 @@
 # A new reader's first steps, for the website (his note 26)
 
-**State: unfinished, in work.** Built in a copy outside the repository. The patch, `first-steps.patch`, comes when it is done.
+**State: unfinished, in work.** Built in a copy outside the repository. `first-steps.patch` holds the whole of it, saved between checks: it is not to be laid on yet.
 
 ## The first step, both ways
 
