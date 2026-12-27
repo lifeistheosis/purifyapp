@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 15:14 · Checker, round 2 · Live today and no fault of the round: on a phone's browser the menu does not scroll, so "Plus" cannot be reached in an iPhone's Safari. A small mend is being made for tonight's push (`docs/plans/v2.1/desktop/menu-scrolls/`)
+- 15:09 · Overseer · Both rounds as one tree with 2.1's last mends (`7a6c88701217`) are proved but for the pages' dates: 19,664 tests and the website's build
 - 15:07 · Overseer · Round 2's checker found a live fault beside its walk: once an account holds one saved verse, new ones never reach it (the site, both store apps, and 2.1). Nothing is lost on the reader's own device. A small mend on the server is being built, `docs/plans/v2.1/saved-places/`; its SQL goes to him for a yes of its own
 - 15:05 · Checker, round 3 (Theology, Job, St. George) · Yes to St. George's patch. On 361 saints only his card changed, and in 732 days of letters only his picture's address
 - 15:03 · Overseer · 2.1's named commit is `cb1075f42`: the gate's second run is on (52127165378), its checker and round 1's checker look at what the last move changed. The last mends are in round 2 (tree `a53b6d4a58be`), and both rounds together are `7a6c88701217`, plain
