@@ -42,7 +42,7 @@ index 05058995..e20fcad2 100644
                    </div>
                  </>
 diff --git a/app/globals.css b/app/globals.css
-index ead95350..027a2a63 100644
+index ead95350..ac790138 100644
 --- a/app/globals.css
 +++ b/app/globals.css
 @@ -9000,22 +9000,22 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
@@ -76,8 +76,8 @@ index ead95350..027a2a63 100644
 +/* A name of two lines with its line under it climbs past that shade. So the
 +   words' own foot carries a second one, as tall as they are and 24px to fade
 +   in, and only where they are taller than a name and one line: those two and
-+   their padding come to 66px, and a third line of either to 86px at least, so
-+   past 74px the height jumps from nothing to the whole. The ground is the
++   their padding come to 70px, and a third line of either to 90px at least, so
++   past 78px the height jumps from nothing to the whole. The ground is the
 +   tile's, dark on every palette. */
  .tile-foot {
    isolation: isolate;
@@ -87,12 +87,21 @@ index ead95350..027a2a63 100644
    bottom: 0;
    z-index: -1;
 -  height: clamp(0px, calc((100% - 40px) * 100), calc(100% + 24px));
-+  height: clamp(0px, calc((100% - 74px) * 100), calc(100% + 24px));
++  height: clamp(0px, calc((100% - 78px) * 100), calc(100% + 24px));
    background: linear-gradient(to top, rgb(11 11 14 / 0.6) calc(100% - 24px), rgb(11 11 14 / 0));
    background: linear-gradient(to top, color-mix(in srgb, var(--color-night-deep) 60%, transparent) calc(100% - 24px), transparent);
  }
+@@ -11525,7 +11525,7 @@ html.is-native .event-thread {
+    out of the flow: the page can bring any part up under the row, nothing in
+    the page moves, and the row still lets go where the account ends. A short
+    page now scrolls on into the night past its foot. 4rem stands for the row
+-   (74px) less a few pixels to spare. */
++   (78px) less a few pixels to spare. */
+ .history-part:last-of-type {
+  position: relative;
+ }
 diff --git a/components/discover/DoorTiles.tsx b/components/discover/DoorTiles.tsx
-index 804d763a..8976feff 100644
+index 804d763a..41a3e3fb 100644
 --- a/components/discover/DoorTiles.tsx
 +++ b/components/discover/DoorTiles.tsx
 @@ -4,7 +4,6 @@ import Link from "next/link";
@@ -177,10 +186,10 @@ index 804d763a..8976feff 100644
 -                  <span data-tile-name="" className="relative min-w-0 break-words hyphens-auto font-heading text-[clamp(15px,4.15vw,17px)] font-bold leading-[1.15] text-paper">
 -                    {door.title}
 -                    {door.badge}
-+                <span className="tile-foot absolute inset-x-0 bottom-0 block px-5 pb-4">
++                <span className="tile-foot absolute inset-x-0 bottom-0 block px-5 pb-[18px]">
 +                  <span className="flex items-end">
 +                    {/* A word longer than the tile is wide (Georgian's, Greek's) wraps inside it, never runs off. */}
-+                    <span data-tile-name="" className="relative min-w-0 break-words hyphens-auto font-heading text-[22px] font-bold leading-[1.15] text-paper">
++                    <span data-tile-name="" className="relative min-w-0 text-balance break-words hyphens-auto font-heading text-[22px] font-bold leading-[1.15] text-paper">
 +                      {door.title}
 +                      {door.badge}
 +                    </span>
@@ -188,7 +197,7 @@ index 804d763a..8976feff 100644
                    </span>
 -                  {door.count ?? null}
 +                  {lines ? (
-+                    <span data-door-line="" className="relative mt-1 block font-sans text-[15px] leading-[1.35] text-paper/80">
++                    <span data-door-line="" className="relative mt-1.5 block font-sans text-[15px] leading-[1.35] text-paper/80">
 +                      {door.line}
 +                    </span>
 +                  ) : null}
@@ -275,7 +284,7 @@ index 8a7e5df0..56c14e68 100644
    walkthroughs: art("walkthroughs", 1024, 572, "A traveler with a staff crossing an old stone bridge over a misty river toward the hills."),
    chat: art("chat", 1024, 572, "Monks talking on benches under a great tree in a monastery courtyard at dusk, a lantern in its branches."),
 diff --git a/lib/discover/__tests__/doorGrid.test.ts b/lib/discover/__tests__/doorGrid.test.ts
-index 53c402e3..81983860 100644
+index 53c402e3..80071026 100644
 --- a/lib/discover/__tests__/doorGrid.test.ts
 +++ b/lib/discover/__tests__/doorGrid.test.ts
 @@ -75,25 +75,45 @@ describe("Discover's doors", () => {
@@ -304,11 +313,11 @@ index 53c402e3..81983860 100644
 -    const foot = 12; // pb-3
 -    expect(Math.max(large * 1.15, 20) + foot).toBeLessThan(40);
 -    expect(small * 1.15 * 2 + foot).toBeGreaterThan(40);
-+    expect(TILES).toContain('className="tile-foot absolute inset-x-0 bottom-0 block px-5 pb-4"');
++    expect(TILES).toContain('className="tile-foot absolute inset-x-0 bottom-0 block px-5 pb-[18px]"');
 +    const past = Number(/\.tile-foot::before \{[^}]*height: clamp\(0px, calc\(\(100% - (\d+)px\) \* 100\), calc\(100% \+ 24px\)\);/.exec(css)![1]);
 +    const name = Number(/text-\[(\d+)px\] font-bold leading-\[1\.15\]/.exec(TILES)![1]) * 1.15;
-+    const [, size, leading] = /mt-1 block font-sans text-\[(\d+)px\] leading-\[([\d.]+)\]/.exec(TILES)!.map(Number);
-+    const [foot, gap, line] = [16, 4, size * leading]; // pb-4, mt-1
++    const [, size, leading] = /mt-1\.5 block font-sans text-\[(\d+)px\] leading-\[([\d.]+)\]/.exec(TILES)!.map(Number);
++    const [foot, gap, line] = [18, 6, size * leading]; // pb-[18px], mt-1.5
 +    expect(foot + name + gap + line).toBeLessThan(past - 4);
 +    expect(foot + name + gap + 2 * line).toBeGreaterThan(past + 4);
 +    expect(foot + 2 * name + gap + line).toBeGreaterThan(past + 4);
@@ -1842,7 +1851,7 @@ index 7563c6bf..59edf32d 100644
    "nav.discoverMenu.chants": "ترتیلیں",
    "widget.thisWeek": "اس ہفتے",
 diff --git a/lib/ui/__tests__/round12.test.ts b/lib/ui/__tests__/round12.test.ts
-index 6f63dafd..7f1eb63f 100644
+index 6f63dafd..b1ff65c1 100644
 --- a/lib/ui/__tests__/round12.test.ts
 +++ b/lib/ui/__tests__/round12.test.ts
 @@ -321,8 +321,8 @@ describe("5. Prayers in four parts", () => {
@@ -1856,7 +1865,7 @@ index 6f63dafd..7f1eb63f 100644
    const discover = read("components/mobile/DiscoverMobile.tsx");
    const library = read("components/discover/DiscoverLibrary.tsx");
    const tiles = read("components/discover/DoorTiles.tsx");
-@@ -334,8 +334,8 @@ describe("2. Discover's doors as tiles, and Arrange sections", () => {
+@@ -334,14 +334,14 @@ describe("2. Discover's doors as tiles, and Arrange sections", () => {
      expect(discover).toMatch(/label: <T k="nav\.community" \/>,\s*href: "\/community"/);
    });
  
@@ -1867,6 +1876,13 @@ index 6f63dafd..7f1eb63f 100644
      // The picture as one masked layer, as a band's is: a shade laid over it showed a hair of the picture round the corners.
      expect(tiles).toContain('<span aria-hidden data-tile-picture="" className="tile-picture absolute inset-0 bg-night-soft">');
      expect(read("app/globals.css")).toMatch(/\.tile-picture \{\s*-webkit-mask-image: linear-gradient\(to top, rgb\(0 0 0 \/ 0\) 0%/);
+     expect(tiles).not.toContain("bg-gradient-to-t");
+     // A word longer than the tile is wide wraps inside it.
+-    expect(tiles).toMatch(/data-tile-name="" className="relative min-w-0 break-words hyphens-auto /);
++    expect(tiles).toMatch(/data-tile-name="" className="relative min-w-0 text-balance break-words hyphens-auto /);
+     // Never an empty box while its picture comes: the tiny preview, blurred, under it.
+     expect(tiles).toMatch(/door\.preview \? \(\s*<span aria-hidden className="absolute inset-0 scale-110 bg-cover bg-center blur-md"/);
+     // In the reader's own order, laid before the first paint by the list's own script.
 diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
 index 7a6bb23f..a9853c5f 100644
 --- a/scripts/export-walk.mjs
