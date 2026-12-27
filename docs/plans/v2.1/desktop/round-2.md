@@ -4,7 +4,7 @@ A fresh checker's, who built none of it and mends nothing. Each piece has its ow
 
 | Piece | Tree | May it go live |
 |---|---|---|
-| A chapter's own end | `757db5f7`; with `after.patch` in `b3271e02` and `cbcef62d` | **Yes.** All five of my points are mended, the open sheet with them, and the pull feels as it does today. The apps' own build of it I walk last |
+| A chapter's own end | `757db5f7`; with `after.patch` in `b3271e02` and `cbcef62d` | **Yes.** All five of my points are mended, the open sheet with them, and the pull feels as it does today. It is right in the app's own build too |
 | A new reader's first steps, on a phone, a tablet and a computer | `66228db6`, the same files in `90330e7f` | **Yes, together with the week's card on Today and not before it.** All my points are mended but that one, and its card is built |
 | The wide notifications | `b3271e02`, the same files in `cbcef62d` | **Yes.** All eight of my points are mended, and the picture now travels into What's new |
 | The week's card and the reminders on the website's Today (`today-week.patch`) | `cbcef62d` | **Not yet.** A reader of months meets "Your first week". In the app, "Back to Today" opens the wrong page. Both are with its builder; all the rest is well |
@@ -30,7 +30,10 @@ A fresh checker's, who built none of it and mends nothing. Each piece has its ow
 
 ## List 1: what is worse than today
 
-Nothing that holds it. One nit: a plan's day left with its x at the very foot of a chapter, on a computer, has no way on until the reader has gone up more than about a screen and come down again. Today the card comes in at once. It is the price of nothing coming in under the eyes.
+Nothing that holds it. Two nits:
+
+1. A plan's day left with its x at the very foot of a chapter, on a computer, has no way on until the reader has gone up more than about a screen and come down again. Today the card comes in at once. It is the price of nothing coming in under the eyes.
+2. On the shortest psalms, on a phone, two quick flicks from the top open the next one, where today the second flick stops at the end. The rule is the same; the page is half a screen shorter, so the second flick already begins at its end.
 
 ## List 2: what a visitor sees change
 
@@ -52,7 +55,7 @@ Nothing that holds it. One nit: a plan's day left with its x at the very foot of
 
 ## Checked and well
 
-- **The pull**, new beside old, and its wheel beside the live site: a finger, a wheel, a trackpad's glide, PageDown, Space, End, the arrows; at 390x844, 820x1180, 1440x900 and 2560x1300; with the processor four times slower; on Ruth 2, Psalm 116 and Psalm 118. It opens and stays shut in the same cases, half a second after the first move at the end in both. A flick that runs out at the end stays, a second one opens. A notch opens the next chapter over the text, the Fathers' column, the foot and the bar alike.
+- **The pull**, new beside old, and its wheel beside the live site: a finger, a wheel, a trackpad's glide, PageDown, Space, End, the arrows; at 390x844, 820x1180, 1440x900 and 2560x1300; with the processor four times slower; on Ruth 2, Psalm 116 and Psalm 118. It opens and stays shut in the same cases (but for the second nit above), half a second after the first move at the end in both. A flick that runs out at the end stays, a second one opens. A notch opens the next chapter over the text, the Fathers' column, the foot and the bar alike.
 - **Whole readings**, on `699f074a`: the kept place, the verse count, marks, copying, notes and what stays after a new load, listening to the end and on into the next book, the Fathers' column, a plan's day, the day's readings, seven downloaded Bibles, a signed-in reader (the same requests and the same things kept as today).
 - **All 1,362 chapters**, on `699f074a`: every one answers, with the same title, description, address, picture, structured data and heading as before, no link lost, and the right next chapter under it.
 - **The edges**: Genesis 1, Revelation 22 (no way on, and a pull does nothing), the last of a book, books of one chapter; 21 languages at 320 wide; Arabic and Urdu; 22 palettes and looks by the house's own check with 0 failures; 200% zoom; less motion; the keyboard and what a screen reader is told.
@@ -63,7 +66,15 @@ Nothing that holds it. One nit: a plan's day left with its x at the very foot of
 ## What I did not check, and why
 
 - A real phone, and Safari and Firefox: none here.
-- The Android export and its walk of the reader. It comes last, and I add it here.
+
+## In the app: its own export, walked
+
+**The chapter's end is right there too.** Built from `14260a58` (`npm run build:android`, 248 MB, its guards clean) and answered as the phones' shell answers it.
+
+- **The pull:** nine ways of a finger, at 390x844 and on a phone four times slower at 360x740. It opens and stays shut as on the website, half a second after the first move at the end.
+- **Anything open at the end keeps the page still:** the three dots, the chapters, the sounds, the search, the settings, the translation, a verse's own window, the Fathers on a verse. Once put away, a new pull opens the next chapter.
+- **By eye:** John 3, Psalm 116, Revelation 22, and John 3 in Arabic. Nothing stands under the pill or the tab bar at the end.
+- **The house's own walk of the reader** (`scripts/export-walk.mjs`, 24 sections): every check passes but five, and each of the five asks for a design that has changed since. One: on Discover the tab bar should stay as one scrolls down; it steps aside since round 12, at his yes. This line is on the branch too, so December 29's gate will stop at it unless the walk is told (section 33). Four: the community profile as it was before the new one (its light, its name's letters, its status line, the name day's row; section 50), to be told with the profile's patch.
 
 ## The four lines after it (`chapter-end/after.patch`)
 
