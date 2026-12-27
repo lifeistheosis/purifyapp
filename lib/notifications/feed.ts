@@ -115,7 +115,8 @@ export function gatherLikes(rows: readonly FeedItem[]): FeedItem[] {
   for (const likes of byPost.values()) {
     const sorted = [...likes].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     const newest = sorted[0];
-    const names = new Set(sorted.map((l) => l.notice?.actor_name ?? ""));
+    // By handle, which is one reader's alone: two readers can go by one name.
+    const names = new Set(sorted.map((l) => l.notice?.actor_handle ?? l.notice?.actor_name ?? ""));
     out.push({
       ...newest,
       fresh: sorted.some((l) => l.fresh),

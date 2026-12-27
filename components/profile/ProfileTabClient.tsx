@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { communityEnabled } from "@/lib/community/flags";
+import { NO_NAME, keptName, nameFacts, readerName } from "@/lib/profile/readerName";
 import { createClient } from "@/lib/supabase/client";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { INDEX_LIST_LOOK } from "@/components/mobile/IndexRows";
@@ -76,9 +77,7 @@ export function ProfileTabClient() {
     return sessionUser
       ? {
           uid: sessionUser.id,
-          displayName:
-            (sessionUser.user_metadata?.display_name as string | undefined) ??
-            (sessionUser.email?.split("@")[0] ?? "Reader"),
+          displayName: readerName(sessionUser),
         }
       : null;
   });
@@ -97,9 +96,7 @@ export function ProfileTabClient() {
       if (!sessionUser) {
         setData({
           uid: user.id,
-          displayName:
-            (user.user_metadata?.display_name as string | undefined) ??
-            (user.email?.split("@")[0] ?? "Reader"),
+          displayName: readerName(user),
         });
       }
       const { data: profile } = await supabase
@@ -108,14 +105,9 @@ export function ProfileTabClient() {
         .eq("id", user.id)
         .maybeSingle();
       if (cancelled || !profile) return;
-      // Enhance with the persisted display name.
-      setData((prev) => ({
-        uid: user.id,
-        displayName:
-          (profile.display_name as string | undefined) ??
-          prev?.displayName ??
-          "Reader",
-      }));
+      // The name in their row, where they chose it (lib/profile/readerName.ts): it may be newer than this device's session.
+      const kept = keptName(profile.display_name as string | null, nameFacts(user));
+      if (kept !== NO_NAME) setData({ uid: user.id, displayName: kept });
     })();
     return () => {
       cancelled = true;

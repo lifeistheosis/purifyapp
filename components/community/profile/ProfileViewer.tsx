@@ -43,6 +43,7 @@ import { useProfileCampaigns } from "@/lib/campaigns/useProfileCampaigns";
 import { profileDoors } from "@/lib/profile/doors";
 import { followingNow, followShown, statusWay } from "@/lib/profile/openedFirst";
 import type { ProfileRelation, ProfileSeed, PublicProfile } from "@/lib/profile/publicProfile";
+import { handleBeside } from "@/lib/profile/readerName";
 import { SITE_URL } from "@/lib/site";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
@@ -525,7 +526,7 @@ export function ProfileViewer({
                 <CommunityAvatar name={m.name} url={m.avatar} size={36} />
                 <span className="min-w-0">
                   <span className="block truncate font-sans text-ui font-semibold text-paper">{m.name}</span>
-                  <span className="block truncate font-sans text-caption text-paper/55"><bdi>@{m.handle}</bdi></span>
+                  {handleBeside(m.name, m.handle) ? <span className="block truncate font-sans text-caption text-paper/55"><bdi>@{m.handle}</bdi></span> : null}
                 </span>
               </button>
             </li>

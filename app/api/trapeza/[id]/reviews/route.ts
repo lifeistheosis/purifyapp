@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { corsPreflight, withCors } from "@/lib/api/cors";
 import { isTableAbsent } from "@/lib/admin/tableAbsent";
+import { readerName } from "@/lib/profile/readerName";
 import { isRecipeId } from "@/lib/trapeza/catalog";
 import { trapezaEnabled } from "@/lib/trapeza/flags";
 import { KITCHEN_BUCKET, kitchenObjectPath, newKitchenPhotoPaths } from "@/lib/trapeza/photos";
@@ -165,11 +166,7 @@ async function handlePOST(req: Request, id: string) {
   }
 
   // Name and picture copied at write time, as community posts do.
-  const meta = (user.user_metadata ?? {}) as { display_name?: string };
-  const authorName =
-    ((meta.display_name ?? "").trim() ||
-      (user.email ? user.email.split("@")[0] : "") ||
-      "Reader").slice(0, 80);
+  const authorName = readerName(user);
   // The sign-in's picture, unless a moderator has taken theirs down
   // (lib/profile/signInPicture.ts).
   const picture = signInPicture(user);

@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 
 import { corsPreflight, withCors } from "@/lib/api/cors";
+import { tidyReviewNames } from "@/lib/profile/readerNameServer";
 import { shopEnabled } from "@/lib/shop/flags";
 import { wearsVerifiedBadge } from "@/lib/shop/reviews";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -69,9 +71,12 @@ export async function GET(req: Request) {
   }
   // Cast: the dynamic column string defeats supabase-js's select parser.
   const reviews = (data ?? []) as unknown as {
+    id: string;
     stars: number;
-    order_id?: string | null;
+    display_name: string | null;
+    order_id: string | null;
   }[];
+  await tidyReviewNames(createAdminClient, "shop_reviews", reviews);
 
   // The rating is computed from VERIFIED rows only, using the same predicate
   // that governs the badge, so the number and the badge can never disagree.

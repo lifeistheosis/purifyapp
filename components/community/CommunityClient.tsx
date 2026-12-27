@@ -96,7 +96,7 @@ import { isLink, splitLinks } from "@/lib/community/links";
 import { splitMentions } from "@/lib/community/mentions";
 import { prefetchProfile } from "@/lib/profile/cache";
 import { fetchMyProfile, syncCalendar } from "@/lib/profile/client";
-import { announcePicture } from "@/lib/profile/myPicture";
+import { announcePicture, ownName } from "@/lib/profile/myPicture";
 import type { MyProfile, ProfileSeed } from "@/lib/profile/publicProfile";
 import { afterMoves, isMovingInPage, movePage, partsAfter, partsBefore } from "@/lib/ui/inPageMove";
 import { catchUpOpened, isFollowingOpened } from "@/lib/ui/showOpened";
@@ -157,10 +157,10 @@ type Me = { id: string; name: string; avatar: string | null } | null;
 
 /** The reader as the feed names them, from their account. */
 function meOf(user: User): NonNullable<Me> {
-  const meta = (user.user_metadata ?? {}) as { display_name?: string; avatar_url?: string };
+  const meta = (user.user_metadata ?? {}) as { avatar_url?: string };
   return {
     id: user.id,
-    name: (meta.display_name ?? "").trim() || user.email?.split("@")[0] || "Reader",
+    name: ownName(user),
     avatar: meta.avatar_url || null,
   };
 }
@@ -570,9 +570,10 @@ function CommunityScreen({
       if (!alive || !res.ok) return;
       setMyProfile(res.profile);
       // The composer draws the profile's picture, the reader's own upload,
-      // rather than what the sign-in left in metadata.
+      // rather than what the sign-in left in metadata, and its name.
       const own = res.profile.avatar;
-      if (own) setMe((m) => (m && m.avatar !== own ? { ...m, avatar: own } : m));
+      const { name } = res.profile;
+      setMe((m) => (m && (m.name !== name || (own && m.avatar !== own)) ? { ...m, name, avatar: own || m.avatar } : m));
       // Name days are counted on the calendar this device keeps.
       const synced = await syncCalendar(res.profile);
       if (alive && synced) setMyProfile(synced);

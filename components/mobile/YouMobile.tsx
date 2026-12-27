@@ -75,7 +75,7 @@ import { useJournal } from "@/lib/bible/journal";
 import { useBookmarks } from "@/lib/bookmarks";
 import { useJournalRecords } from "@/lib/journal/entries";
 import { journalFeed } from "@/lib/journal/feed";
-import { readerName } from "@/lib/profile/myPicture";
+import { readerName } from "@/lib/profile/readerName";
 import { useLearning } from "@/lib/remember/useLearning";
 import { useLearnSheets } from "@/components/learn/LearnSheets";
 import { todayKey } from "@/lib/rhythm/dayKey";

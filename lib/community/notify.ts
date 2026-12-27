@@ -16,6 +16,8 @@
 import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { NO_NAME } from "@/lib/profile/readerName";
+import { tidyNames } from "@/lib/profile/readerNameServer";
 import { extractMentions } from "./mentions";
 import { sendCommunityPushes } from "./push";
 
@@ -139,7 +141,8 @@ export async function insertNotifications(admin: SupabaseClient, rows: Notificat
   if (rows.length === 0) return;
   const clean = rows.map((r) => ({
     ...r,
-    actor_name: r.actor_name.slice(0, 80),
+    // A reader who goes by their handle is kept without a name: the inbox says their handle as it is then.
+    actor_name: r.actor_handle && r.actor_name === r.actor_handle ? NO_NAME : r.actor_name.slice(0, 80),
     excerpt: r.excerpt ? trimExcerpt(r.excerpt) : null,
   }));
   try {
@@ -207,8 +210,9 @@ export async function notifyOfLike(admin: SupabaseClient, postId: string, actorI
     if ((await blockedBy(admin, [author], actorId)).has(author)) return false;
     const { data: actor } = await admin.from("profiles").select("display_name, handle").eq("id", actorId).maybeSingle();
     const handle = ((actor?.handle as string | null | undefined) ?? null) || null;
-    const name = ((actor?.display_name as string | null | undefined) ?? handle ?? "").trim();
-    if (!name) return false;
+    const shown = { id: actorId, name: ((actor?.display_name as string | null | undefined) ?? "").trim() || NO_NAME };
+    await tidyNames(admin, [shown], { name: "name", id: "id" });
+    const name = shown.name;
     const seen = admin.from("community_notifications").select("id").eq("user_id", author).eq("kind", "like").eq("post_id", postId);
     const { data: already } = await (handle ? seen.eq("actor_handle", handle) : seen.eq("actor_name", name)).limit(1);
     if (already && already.length > 0) return false;

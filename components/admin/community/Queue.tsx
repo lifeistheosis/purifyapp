@@ -9,6 +9,7 @@ import { useState } from "react";
 
 import { withReason, type QueueAction, type QueueRow } from "@/lib/admin/communityQueue";
 import { DEFAULT_REMOVAL_REASON, REMOVAL_REASONS, REMOVAL_REASON_WORDS, type RemovalReason } from "@/lib/community/removal";
+import { handleBeside } from "@/lib/profile/readerName";
 
 import { StatusDot, ToolbarButton } from "../primitives";
 import { Select } from "../Select";
@@ -94,7 +95,7 @@ function QueueItem({
   const strict = row.actions.some((a) => a.needsReason);
   // Why, for the poster's notice, when a removal on this row tells them.
   const [why, setWhy] = useState<RemovalReason | null>(strict ? null : DEFAULT_REMOVAL_REASON);
-  const who = row.who ? [row.who.name ?? "A reader", row.who.handle ? `@${row.who.handle}` : null].filter(Boolean).join(" ") : null;
+  const who = row.who ? [row.who.name ?? "A reader", handleBeside(row.who.name ?? "", row.who.handle) ? `@${row.who.handle}` : null].filter(Boolean).join(" ") : null;
 
   // Held for Undo: quiet and dashed, the countdown and Undo on the row.
   if (seconds !== null) {

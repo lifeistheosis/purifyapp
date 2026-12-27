@@ -17,6 +17,7 @@ import { NextResponse } from "next/server";
 import { corsPreflight, withCors } from "@/lib/api/cors";
 import { readClergyNews } from "@/lib/community/clergyNewsRead";
 import { communityEnabled } from "@/lib/community/flags";
+import { tidyNames } from "@/lib/profile/readerNameServer";
 import { ipKey, rateLimited } from "@/lib/security/ratelimit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
@@ -29,7 +30,7 @@ const COLS_WITH_HANDLE = `${COLS}, actor_handle`;
 // A removal notice's two fields arrive with supabase/migrations/20261110204814_removal_notices.sql.
 const COLS_WITH_REMOVAL = `${COLS_WITH_HANDLE}, target_kind, reason`;
 
-type Row = { kind?: string; read_at: string | null; target_kind?: string | null; post_id?: string | null; campaign_id?: string | null };
+type Row = { kind?: string; actor_name?: string; actor_handle?: string | null; read_at: string | null; target_kind?: string | null; post_id?: string | null; campaign_id?: string | null };
 
 /**
  * The notices 1.9 added are handed only to an inbox that asks for them with
@@ -175,6 +176,8 @@ async function handleGET(req: Request) {
   const asksNew = asksForNewNotices(req);
   // Said again here, so that no older app is ever handed a row it cannot draw, whatever the question above became.
   const rows = ((data ?? []) as unknown as Row[]).filter((r) => (level >= 3 || !isTagNotice(r)) && (level >= 4 || !isLikeOrShare(r)));
+  // A notice keeps the name it was written with, and its reader's handle of that day (lib/profile/readerNameServer.ts).
+  await tidyNames(createAdminClient(), rows, { name: "actor_name", handle: "actor_handle", handleAsWritten: true });
   const notifications = asksNew ? await withCampaignIds(rows) : rows.filter((r) => !isNewNotice(r));
 
   // Count over the whole table, not over the fifty rows we just fetched.

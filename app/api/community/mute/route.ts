@@ -4,7 +4,9 @@ import { z } from "zod";
 import { corsPreflight, corsRoute } from "@/lib/api/cors";
 import { communityEnabled } from "@/lib/community/flags";
 import { notYet, signedInUser } from "@/lib/community/social";
+import { isWithdrawn } from "@/lib/community/withdrawn";
 import { normalizeHandle } from "@/lib/profile/handle";
+import { tidyNames } from "@/lib/profile/readerNameServer";
 import { identity } from "@/lib/profile/server";
 import { ipKey, rateLimited } from "@/lib/security/ratelimit";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -42,18 +44,19 @@ async function authorOf(
   if (by.postId || by.replyId) {
     const { data } = await admin
       .from(by.postId ? "community_posts" : "community_post_replies")
-      .select("user_id, author_name")
+      .select("user_id, author_name, status")
       .eq("id", (by.postId ?? by.replyId) as string)
       .maybeSingle();
-    const row = data as { user_id: string; author_name: string } | null;
-    return row ? { id: row.user_id, name: row.author_name || "Reader" } : null;
+    const row = data as { user_id: string; author_name: string; status?: string } | null;
+    // What its writer deleted names nobody, so it is no way to reach them (lib/community/withdrawn.ts), as for a block.
+    return row && !isWithdrawn(row) ? { id: row.user_id, name: row.author_name || "Reader" } : null;
   }
   const { data } = await admin
     .from("profiles")
-    .select("id, display_name, avatar_url")
+    .select("id, handle, display_name, avatar_url")
     .eq("handle", normalizeHandle(by.profileHandle as string))
     .maybeSingle();
-  const row = data as { id: string; display_name: string | null; avatar_url?: string | null } | null;
+  const row = data as { id: string; handle: string | null; display_name: string | null; avatar_url?: string | null } | null;
   return row ? { id: row.id, name: (await identity(admin, row)).name } : null;
 }
 
@@ -65,7 +68,7 @@ async function handleGET(req: Request) {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("community_mutes")
-    .select("id, muted_name, created_at")
+    .select("id, muted_id, muted_name, created_at")
     .eq("muter_id", user.id)
     .order("created_at", { ascending: false })
     .limit(200);
@@ -75,7 +78,10 @@ async function handleGET(req: Request) {
     console.error("[community] mute list failed", error.message);
     return NextResponse.json({ error: "Could not load the readers you have muted." }, { status: 500 });
   }
-  return NextResponse.json({ mutes: data ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
+  const rows = (data ?? []) as { id: string; muted_id: string; muted_name: string; created_at: string }[];
+  await tidyNames(admin, rows, { name: "muted_name", id: "muted_id" });
+  // The id is for the name alone and goes no further.
+  return NextResponse.json({ mutes: rows.map(({ id, muted_name, created_at }) => ({ id, muted_name, created_at })) }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 async function handlePOST(req: Request) {
@@ -99,6 +105,7 @@ async function handlePOST(req: Request) {
   if (!author) return NextResponse.json({ error: "Not found." }, { status: 404 });
   if (author.id === user.id) return NextResponse.json({ error: "You cannot mute yourself." }, { status: 400 });
 
+  await tidyNames(admin, [author], { name: "name", id: "id", toKeep: true });
   const { error } = await admin
     .from("community_mutes")
     .insert({ muter_id: user.id, muted_id: author.id, muted_name: author.name.slice(0, 80) });

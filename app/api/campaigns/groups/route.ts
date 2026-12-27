@@ -12,6 +12,7 @@ import { NextResponse } from "next/server";
 
 import { corsPreflight, corsRoute } from "@/lib/api/cors";
 import { julyCampaignRoutes } from "@/lib/campaigns/flags";
+import { readerName } from "@/lib/profile/readerName";
 import { ipKey, rateLimited } from "@/lib/security/ratelimit";
 import { campaignGroupJoinSchema } from "@/lib/security/schemas";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -23,17 +24,6 @@ async function authUser(req: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   return user;
-}
-
-function displayName(user: {
-  email?: string;
-  user_metadata?: Record<string, unknown>;
-}): string {
-  const meta = user.user_metadata ?? {};
-  const given = typeof meta.display_name === "string" ? meta.display_name.trim() : "";
-  if (given) return given.slice(0, 80);
-  const local = user.email?.split("@")[0];
-  return (local || "Reader").slice(0, 80);
 }
 
 async function handlePOST(req: Request) {
@@ -116,7 +106,7 @@ async function handlePOST(req: Request) {
   const { error } = await admin.from("prayer_campaign_group_members").insert({
     group_id: group.id,
     user_id: user.id,
-    member_name: displayName(user),
+    member_name: readerName(user),
   });
   if (error) {
     if (error.code === "23505") {

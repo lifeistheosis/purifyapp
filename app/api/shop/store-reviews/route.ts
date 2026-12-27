@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { corsPreflight, corsRoute } from "@/lib/api/cors";
+import { reviewerName } from "@/lib/profile/readerName";
 import { rateLimited } from "@/lib/security/ratelimit";
 import { shopEnabled } from "@/lib/shop/flags";
 import { createClientFromRequest } from "@/lib/supabase/server";
@@ -59,7 +60,7 @@ async function handlePOST(req: Request) {
     p_store_id: parsed.data.storeId,
     p_stars: parsed.data.stars,
     p_body: parsed.data.body ?? null,
-    p_display_name: parsed.data.displayName ?? null,
+    p_display_name: reviewerName(parsed.data.displayName, user),
     p_location: parsed.data.location ?? null,
     p_anonymous: parsed.data.anonymous ?? false,
   });

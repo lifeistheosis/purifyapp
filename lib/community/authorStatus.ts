@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { censorName } from "@/lib/moderation/server";
+import { tidyNames } from "@/lib/profile/readerNameServer";
 import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
 
 /**
@@ -23,9 +24,11 @@ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
  * The name is the profile's display_name, which a change of name writes with
  * the account's (components/profile/ProfileHero.tsx), with a listed word
  * masked and cut to 80 as identity() gives it to the card. A profile with no
- * name of its own leaves the post's.
+ * name of its own leaves the post's. A reader who chose none goes by their
+ * handle, on every post of theirs (lib/profile/readerNameServer.ts).
  *
- * One read of profiles for the whole list. Before the profile columns exist,
+ * One read of profiles for the whole list; a name its writer may never have
+ * chosen is asked about besides (lib/profile/readerNameServer.ts). Before the profile columns exist,
  * or on any error, nobody has either: the post's own name stands, and the
  * card draws the line when the profile comes, as it did.
  */
@@ -41,13 +44,23 @@ export async function authorsNow(admin: SupabaseClient, rows: readonly Record<st
   const handles = [...new Set(rows.map((r) => r.author_handle).filter((h): h is string => typeof h === "string" && h.length > 0))];
   const statuses = new Map<string, string>();
   const names = new Map<string, string>();
-  if (handles.length === 0) return { statuses, names };
+  if (handles.length === 0) {
+    await tidyNames(admin, rows, { name: "author_name" });
+    return { statuses, names };
+  }
   const read = (cols: string) => admin.from("profiles").select(cols).in("handle", handles);
   let { data, error } = await read("handle, display_name, status_text, profile_private");
   // Before profile_private, every profile is public (buildProfile reads it the same way).
   if (error && isColumnAbsent(error)) ({ data, error } = await read("handle, display_name, status_text"));
-  if (error || !data) return { statuses, names };
-  for (const row of data as unknown as { handle?: unknown; display_name?: unknown; status_text?: unknown; profile_private?: unknown }[]) {
+  const profiles = (error || !data ? [] : data) as unknown as { handle?: unknown; display_name?: unknown; status_text?: unknown; profile_private?: unknown }[];
+  // The name kept on each row and the one in its writer's profile, asked about together.
+  const kept = [
+    ...rows.map((of) => ({ of, column: "author_name", name: of.author_name, handle: of.author_handle })),
+    ...profiles.map((of) => ({ of: of as Record<string, unknown>, column: "display_name", name: of.display_name, handle: of.handle })),
+  ];
+  await tidyNames(admin, kept, { name: "name", handle: "handle" });
+  for (const k of kept) if (typeof k.name === "string") (k.of as Record<string, unknown>)[k.column] = k.name;
+  for (const row of profiles) {
     if (row.profile_private === true || typeof row.handle !== "string") continue;
     if (typeof row.status_text === "string" && row.status_text) statuses.set(row.handle, row.status_text);
     const name = typeof row.display_name === "string" ? row.display_name.trim() : "";

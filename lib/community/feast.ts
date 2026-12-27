@@ -37,7 +37,7 @@ export const OFFICIAL_HANDLE = "purify";
 /** The day this server last saw both threads for, so most reads skip the check. */
 let confirmed: string | null = null;
 
-type Official = { id: string; display_name: string | null; avatar_url?: string | null };
+type Official = { id: string; handle: string | null; display_name: string | null; avatar_url?: string | null };
 
 export async function ensureFeastThread(admin: SupabaseClient, now: Date = new Date()): Promise<void> {
   const day = communityDay(now);
@@ -55,7 +55,7 @@ export async function ensureFeastThread(admin: SupabaseClient, now: Date = new D
     if (needNew || needOld) {
       const { data: official } = await admin
         .from("profiles")
-        .select("id, display_name, avatar_url")
+        .select("id, handle, display_name, avatar_url")
         .eq("handle", OFFICIAL_HANDLE)
         .maybeSingle();
       if (!official) {

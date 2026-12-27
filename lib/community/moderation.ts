@@ -6,6 +6,8 @@ import { isTableAbsent } from "@/lib/admin/tableAbsent";
 import { tellOfApprovedNote } from "@/lib/campaigns/notices";
 import { takeDownPicture } from "@/lib/community/avatarFile";
 import { deleteBannerFiles } from "@/lib/profile/bannerFile";
+import { NO_NAME } from "@/lib/profile/readerName";
+import { tidyNames } from "@/lib/profile/readerNameServer";
 import { identity } from "@/lib/profile/server";
 import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
 
@@ -55,9 +57,9 @@ export async function moderatorFor(admin: SupabaseClient, user: CommunityUser): 
       .limit(1);
     if (error || (data ?? []).length === 0) return null;
   }
-  const { data: row } = await admin.from("profiles").select("id, display_name, avatar_url").eq("id", user.id).maybeSingle();
+  const { data: row } = await admin.from("profiles").select("id, handle, display_name, avatar_url").eq("id", user.id).maybeSingle();
   const name = row
-    ? (await identity(admin, row as { id: string; display_name: string | null; avatar_url?: string | null })).name
+    ? (await identity(admin, row as { id: string; handle: string | null; display_name: string | null; avatar_url?: string | null })).name
     : "Moderator";
   return { id: user.id, name, email: user.email ?? null, admin: byEmail };
 }
@@ -142,9 +144,11 @@ async function withHeldProfiles(admin: SupabaseClient, rows: Record<string, unkn
   const byId = new Map<string, { handle: string | null; display_name: string | null; prayer_request_intention: string | null }>();
   if (ids.length > 0) {
     const { data } = await admin.from("profiles").select("id, handle, display_name, prayer_request_intention").in("id", ids);
-    for (const p of (data ?? []) as { id: string; handle: string | null; display_name: string | null; prayer_request_intention: string | null }[]) {
-      byId.set(p.id, p);
-    }
+    const people = (data ?? []) as { id: string; handle: string | null; display_name: string | null; prayer_request_intention: string | null }[];
+    // A row with no name reads as the reader's handle, as everywhere.
+    for (const p of people) p.display_name ||= NO_NAME;
+    await tidyNames(admin, people, { name: "display_name", id: "id" });
+    for (const p of people) byId.set(p.id, p);
   }
   return rows.map(({ profile_id, ...rest }) => {
     const p = typeof profile_id === "string" ? byId.get(profile_id) : undefined;
@@ -156,6 +160,12 @@ async function withHeldProfiles(admin: SupabaseClient, rows: Record<string, unkn
           : null,
     };
   });
+}
+
+/** The writers' names on what a row of the queue is about (lib/profile/readerNameServer.ts). */
+async function tidyWriters(admin: SupabaseClient, rows: readonly Record<string, unknown>[]): Promise<void> {
+  const about = rows.flatMap((r) => [r.post, r.reply]).filter((x): x is Record<string, unknown> => Boolean(x) && typeof x === "object" && !Array.isArray(x));
+  await tidyNames(admin, about, { name: "author_name", handle: "author_handle" });
 }
 
 /** Everything waiting for a decision, newest first. */
@@ -172,11 +182,13 @@ export async function readPendingHolds(admin: SupabaseClient): Promise<{ rows: R
     if (isTableAbsent(error)) return { rows: [], live: false };
     throw new Error(error.message);
   }
-  return { rows: await withHeldProfiles(admin, (data ?? []) as unknown as Record<string, unknown>[]), live: true };
+  const rows = (data ?? []) as unknown as Record<string, unknown>[];
+  await tidyWriters(admin, rows);
+  return { rows: await withHeldProfiles(admin, rows), live: true };
 }
 
 const REPORT_COLS =
-  "id, post_id, reply_id, reason, created_at, post:community_posts(id, kind, title, body, quote_text, quote_source, author_name, status), reply:community_post_replies(id, post_id, body, author_name, status)";
+  "id, post_id, reply_id, reason, created_at, post:community_posts(id, kind, title, body, quote_text, quote_source, author_name, author_handle, status), reply:community_post_replies(id, post_id, body, author_name, author_handle, status)";
 
 /**
  * The reported profile beside each profile report: its handle, name and the
@@ -203,7 +215,10 @@ async function withReportedProfiles<T extends { profile_id?: string | null }>(ad
     parish?: string | null;
     prayer_request_intention?: string | null;
   };
-  const byId = new Map(((data ?? []) as unknown as P[]).map((p) => [p.id, p]));
+  const people = (data ?? []) as unknown as P[];
+  for (const p of people) p.display_name ||= NO_NAME;
+  await tidyNames(admin, people, { name: "display_name", id: "id" });
+  const byId = new Map(people.map((p) => [p.id, p]));
   return rows.map((r) => {
     const p = r.profile_id ? byId.get(r.profile_id) : undefined;
     return {
@@ -238,6 +253,7 @@ export async function readOpenReports(admin: SupabaseClient): Promise<Record<str
     admin,
     (result.data ?? []) as unknown as ({ profile_id?: string | null } & Record<string, unknown>)[],
   );
+  await tidyWriters(admin, rows);
   // The auth id leaves here as a yes or no, never as itself.
   return rows.map(({ profile_id, ...rest }) => ({ ...rest, is_profile: Boolean(profile_id) }));
 }
@@ -343,6 +359,7 @@ async function removePost(admin: SupabaseClient, actor: ModActor, id: string, re
   await closeReports(admin, actor, { post_id: id }, "actioned");
   await resolveHolds(admin, actor, { post_id: id }, "removed");
   const p = post as { user_id: string | null; title: string | null; body: string | null; author_name: string; status?: string };
+  await tidyNames(admin, [p], { name: "author_name", id: "user_id" });
   await logMod(admin, actor, { action: "remove_post", target: "post", targetId: id, summary: `${p.author_name}: ${excerpt(p.title || p.body)}` });
   // Its writer is told why (the Terms, "What we may remove"; lib/community/removal.ts),
   // once: a second removal of what was already removed tells nobody again.
@@ -354,6 +371,7 @@ async function removeReply(admin: SupabaseClient, actor: ModActor, id: string, r
   const { data: reply } = await admin.from("community_post_replies").select("post_id, user_id, status, body, author_name").eq("id", id).maybeSingle();
   if (!reply) return { ok: false, status: 404, error: "That reply is gone." };
   const r = reply as { post_id: string; user_id: string | null; status: string; body: string; author_name: string };
+  await tidyNames(admin, [r], { name: "author_name", id: "user_id" });
   if (isWithdrawn(r)) return { ok: false, status: 409, error: "Its writer already deleted it." };
   // Words the safety line held (./dangerHolds.ts): removed only for a reason
   // a moderator chose, and never for the one that stands for none, so that
@@ -411,6 +429,7 @@ async function restorePost(admin: SupabaseClient, actor: ModActor, id: string): 
   } | null;
   if (!post) return { ok: false, status: 404, error: "That post is gone." };
   if (post.status !== "held") return { ok: false, status: 409, error: "That post is not hidden." };
+  await tidyNames(admin, [post], { name: "author_name", id: "user_id" });
   const now = new Date().toISOString();
   const { error } = await admin.from("community_posts").update({ status: "visible", mod_cleared_at: now }).eq("id", id);
   if (error) return { ok: false, status: 500, error: error.message };
@@ -462,6 +481,7 @@ async function restoreReply(admin: SupabaseClient, actor: ModActor, id: string):
   } | null;
   if (!reply) return { ok: false, status: 404, error: "That reply is gone." };
   if (reply.status !== "held") return { ok: false, status: 409, error: "That reply is not hidden." };
+  await tidyNames(admin, [reply], { name: "author_name", id: "user_id" });
   const { error } = await admin
     .from("community_post_replies")
     .update({ status: "visible", mod_cleared_at: new Date().toISOString() })

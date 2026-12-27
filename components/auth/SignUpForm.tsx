@@ -14,6 +14,9 @@ import { LegalLink } from "@/components/legal/LegalLink";
 import { connectionAware } from "@/lib/auth/friendlyError";
 import { movePage } from "@/lib/ui/inPageMove";
 
+/** The longest a name may be typed, as on Profile (components/profile/ProfileHero.tsx). */
+const NAME_MAX = 60;
+
 /**
  * Email + password sign-up. The Supabase trigger creates the profiles
  * row automatically; we additionally call `mark_password_set()` RPC
@@ -154,7 +157,7 @@ export function SignUpForm() {
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
           placeholder={t("campaigns.new.namePlaceholder")}
-          maxLength={64}
+          maxLength={NAME_MAX}
           className="w-full bg-paper/[0.04] border border-paper/20 rounded-pill px-4 py-3 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none focus:border-paper/55 transition-colors"
         />
       </div>

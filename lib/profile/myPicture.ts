@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 import { avatarSrc } from "@/lib/community/avatarSrc";
+import { readerName, shownName } from "@/lib/profile/readerName";
 import { signInPicture } from "@/lib/profile/signInPicture";
 import { createClient } from "@/lib/supabase/client";
 
@@ -48,12 +49,14 @@ const CACHE_KEY = "purify.myPicture";
 /** How long a profile read stands before a new session event may repeat it. */
 const REREAD_MS = 60_000;
 
-type Cached = { uid: string; name: string; picture: string | null };
+type Cached = { uid: string; name: string; picture: string | null; handle: string | null };
 
 let current: MyPicture = UNKNOWN;
 let uid: string | null = null;
 let started = false;
 let lastRead: { uid: string; at: number } | null = null;
+/** The reader's handle, which stands where they chose no name (./readerName.ts), and whose it is. */
+let handle: { uid: string; at: string | null } | null = null;
 const listeners = new Set<() => void>();
 
 function emit(next: MyPicture) {
@@ -67,7 +70,7 @@ function readCache(): Cached | null {
     if (!raw) return null;
     const c = JSON.parse(raw) as Partial<Cached>;
     return typeof c.uid === "string" && typeof c.name === "string"
-      ? { uid: c.uid, name: c.name, picture: typeof c.picture === "string" ? c.picture : null }
+      ? { uid: c.uid, name: c.name, picture: typeof c.picture === "string" ? c.picture : null, handle: typeof c.handle === "string" ? c.handle : null }
       : null;
   } catch {
     return null;
@@ -83,27 +86,37 @@ function writeCache(c: Cached | null) {
   }
 }
 
-/** The name a reader goes by when the chrome has nothing better. */
-export function readerName(user: { email?: string | null; user_metadata?: unknown }): string {
-  const meta = (user.user_metadata ?? {}) as { display_name?: string; full_name?: string };
-  return (meta.display_name ?? "").trim() || (meta.full_name ?? "").trim() || user.email?.split("@")[0] || "Reader";
+/** The handle known of this reader on this device, or null. */
+function handleOf(id: string): string | null {
+  if (handle?.uid !== id) {
+    const kept = typeof window === "undefined" ? null : readCache();
+    handle = { uid: id, at: kept?.uid === id ? kept.handle : null };
+  }
+  return handle.at;
 }
 
-async function readOwnPicture(supabase: ReturnType<typeof createClient>, id: string, fallback: string | null) {
+/** The name the signed-in reader goes by, on their own device: the one they chose, or their handle. */
+export function ownName(user: { id: string; user_metadata?: unknown }): string {
+  return shownName(readerName(user), handleOf(user.id));
+}
+
+async function readOwnPicture(supabase: ReturnType<typeof createClient>, id: string, chosen: string, fallback: string | null) {
   if (lastRead && lastRead.uid === id && Date.now() - lastRead.at < REREAD_MS) return;
   lastRead = { uid: id, at: Date.now() };
   let picture = fallback;
   try {
-    const { data, error } = await supabase.from("profiles").select("avatar_url").eq("id", id).maybeSingle();
+    const { data, error } = await supabase.from("profiles").select("avatar_url, handle").eq("id", id).maybeSingle();
     // Before 20261003 the column is absent and the sign-in's picture stands.
     const own = error ? null : ((data as { avatar_url?: string | null } | null)?.avatar_url ?? null);
     if (own) picture = avatarSrc(own);
+    if (!error) handle = { uid: id, at: (data as { handle?: string | null } | null)?.handle ?? null };
   } catch {
     // Offline or a broken lock: the sign-in's picture stands.
   }
   if (uid !== id || current.state !== "in") return;
-  emit({ state: "in", name: current.name, picture });
-  writeCache({ uid: id, name: current.name, picture });
+  const name = shownName(chosen, handleOf(id));
+  emit({ state: "in", name, picture });
+  writeCache({ uid: id, name, picture, handle: handleOf(id) });
 }
 
 function start() {
@@ -129,7 +142,7 @@ function start() {
       emit(OUT);
       return;
     }
-    const name = readerName(user);
+    const name = ownName(user);
     // Their sign-in's picture, unless a moderator has taken theirs down
     // (lib/profile/signInPicture.ts): what everyone else sees of them too.
     const fallback = avatarSrc(signInPicture(user));
@@ -140,7 +153,7 @@ function start() {
     // until then, rather than the Google photo their upload is about to
     // replace.
     emit({ state: "in", name, picture: same && current.state === "in" ? current.picture : null });
-    window.setTimeout(() => void readOwnPicture(supabase, user.id, fallback), 0);
+    window.setTimeout(() => void readOwnPicture(supabase, user.id, readerName(user), fallback), 0);
   };
 
   // The one read that may take the lock: nobody is holding it on mount.
@@ -159,7 +172,7 @@ function start() {
     if (current.state !== "in" || !url || !uid) return;
     const picture = avatarSrc(url);
     emit({ state: "in", name: current.name, picture });
-    writeCache({ uid, name: current.name, picture });
+    writeCache({ uid, name: current.name, picture, handle: handleOf(uid) });
   });
 }
 

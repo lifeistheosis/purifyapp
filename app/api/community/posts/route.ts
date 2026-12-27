@@ -17,6 +17,7 @@ import { notifyClergyOfQuestion, notifyMentions } from "@/lib/community/notify";
 import { isWithdrawn, shownPosts, WITHDRAWN, withdrawnPost } from "@/lib/community/withdrawn";
 import { attachableCampaign, attachedCampaigns } from "@/lib/community/attachedCampaign";
 import { censorName, censorPost } from "@/lib/moderation/server";
+import { readerName } from "@/lib/profile/readerName";
 import { ensureCleanHandle } from "@/lib/profile/server";
 import { communityEnabled } from "@/lib/community/flags";
 import { ipKey, rateLimited } from "@/lib/security/ratelimit";
@@ -543,13 +544,7 @@ async function handlePOST(req: Request) {
     );
   }
 
-  const meta = (user.user_metadata ?? {}) as {
-    display_name?: string;
-  };
-  const authorName =
-    (meta.display_name ?? "").trim() ||
-    (user.email ? user.email.split("@")[0] : "") ||
-    "Reader";
+  const authorName = readerName(user);
 
   // The quotation is built HERE, from our own library, never accepted from
   // the caller. A share that cannot be traced to the work it cites is

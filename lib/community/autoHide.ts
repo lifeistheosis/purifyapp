@@ -3,6 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { isAdminEmail } from "@/lib/admin/access";
+import { tidyNames } from "@/lib/profile/readerNameServer";
 
 import { AUTO, logMod } from "./moderation";
 import { AUTO_HIDE_WEIGHT, reportWeight } from "./trust";
@@ -40,6 +41,7 @@ export async function maybeAutoHide(admin: SupabaseClient, target: Target): Prom
       author_name: string;
     };
     if (row.status !== "visible" || row.mod_cleared_at || row.pinned_at || row.feast_day) return false;
+    await tidyNames(admin, [row], { name: "author_name", id: "user_id" });
 
     const { data: reports } = await admin
       .from("community_reports")

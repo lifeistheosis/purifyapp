@@ -59,6 +59,8 @@ import { goBack } from "@/lib/nav/goBack";
 import { deviceRegion } from "@/lib/onboarding/clergy";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { getPrayerIcon } from "@/lib/prayers/icons";
+import { useMyPicture } from "@/lib/profile/myPicture";
+import { readerName, shownName } from "@/lib/profile/readerName";
 import { todayKey } from "@/lib/rhythm/dayKey";
 import { resolveUser } from "@/lib/supabase/resolveUser";
 import { isSheetUp, lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
@@ -112,6 +114,9 @@ export function StartCampaign() {
   const keyboard = useKeyboardUp();
 
   const [writer, setWriter] = useState<Writer | "out" | null>(null);
+  // Without a name, their handle, which a new device learns a moment after this page is drawn (lib/profile/myPicture.ts).
+  const me = useMyPicture();
+  const goesBy = writer && writer !== "out" ? shownName(writer.name, me.state === "in" ? me.name : null) : "";
   const [whom, setWhom] = useState<ForWhom>("living");
   const [title, setTitle] = useState("");
   const [name, setName] = useState("");
@@ -160,8 +165,8 @@ export function StartCampaign() {
         setWriter("out");
         return;
       }
-      const meta = (auth.user.user_metadata ?? {}) as { display_name?: string; avatar_url?: string };
-      setWriter({ name: (meta.display_name ?? "").trim() || auth.user.email?.split("@")[0] || "Reader", avatar: meta.avatar_url || null });
+      const meta = (auth.user.user_metadata ?? {}) as { avatar_url?: string };
+      setWriter({ name: readerName(auth.user), avatar: meta.avatar_url || null });
       // Their circles, for "Who can see it". A reader in none is offered no choice.
       void fetchCircles().then((found) => {
         if (live) setCircles(found.circles);
@@ -354,8 +359,8 @@ export function StartCampaign() {
               </h1>
               {writer && writer !== "out" ? (
                 <div className="mt-3.5 flex items-center gap-3">
-                  <CommunityAvatar name={writer.name} url={writer.avatar} size={38} />
-                  <p className="min-w-0 truncate font-sans text-[15px] font-semibold leading-tight text-paper">{writer.name}</p>
+                  <CommunityAvatar name={goesBy} url={writer.avatar} size={38} />
+                  <p className="min-w-0 truncate font-sans text-[15px] font-semibold leading-tight text-paper">{goesBy}</p>
                 </div>
               ) : (
                 <div aria-hidden className="mt-3.5 h-[38px]" />

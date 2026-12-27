@@ -29,6 +29,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Medal } from "@/components/community/profile/ProfileBadges";
 import { SupporterMark } from "@/components/community/SupporterMark";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { useNameFits } from "@/components/profile/nameFits";
 import { ReaderAvatar } from "@/components/profile/ReaderAvatar";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { cn } from "@/lib/cn";
@@ -58,6 +59,7 @@ export function ReaderIdentity({
   pictureMark,
   nameClass = NAME_ON_PAGE,
   lineClass = LINE_ON_PAGE,
+  wholeWord = false,
 }: {
   name: string;
   picture: string | null;
@@ -79,10 +81,13 @@ export function ReaderIdentity({
   pictureMark?: ReactNode;
   nameClass?: string;
   lineClass?: string;
+  /** Beside a button: the name's longest word is kept whole, smaller or on a line of its own under the picture (nameFits.ts). */
+  wholeWord?: boolean;
 }) {
+  const { row, beside, word } = useNameFits(name, Boolean(tier), wholeWord);
   return (
     <span data-reader-identity="" className="reader-who block">
-      <span className="flex items-center gap-[15px]">
+      <span ref={row} className="group/who flex items-center gap-x-[15px] gap-y-2 data-[own-line]:grid data-[own-line]:grid-cols-[auto_minmax(0,1fr)_auto]">
         <span
           data-reader-picture=""
           data-carry={carry === "from" ? CARRY : undefined}
@@ -92,8 +97,8 @@ export function ReaderIdentity({
           <ReaderAvatar name={name} picture={picture} size={66} />
           {pictureMark ?? null}
         </span>
-        <span className="min-w-0 flex-1">
-          <span data-reader-name="" className={cn("reader-name", nameClass)}>
+        <span ref={beside} className="min-w-0 flex-1 group-data-[own-line]/who:contents">
+          <span ref={word} data-reader-name="" className={cn("reader-name group-data-[own-line]/who:order-last group-data-[own-line]/who:col-span-full", nameClass)}>
             {name}
             {tier ? (
               <span className="ms-2 inline-flex align-middle" style={INK}>
@@ -103,7 +108,7 @@ export function ReaderIdentity({
           </span>
           {patron ? <PatronLine patron={patron} className={lineClass} /> : (under ?? null)}
         </span>
-        {end ?? null}
+        {end ? <span className="contents group-data-[own-line]/who:col-start-3 group-data-[own-line]/who:block">{end}</span> : null}
       </span>
       <ReaderBadges ids={badges} />
     </span>

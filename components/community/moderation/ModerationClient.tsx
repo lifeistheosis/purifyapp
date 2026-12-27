@@ -24,6 +24,7 @@ import {
 } from "@/lib/community/client";
 import { DEFAULT_REMOVAL_REASON, REMOVAL_REASONS, REMOVAL_REASON_WORDS, type RemovalReason } from "@/lib/community/removal";
 import { timeAgo } from "@/lib/community/types";
+import { handleBeside } from "@/lib/profile/readerName";
 
 /**
  * The moderation queue, for readers who hold the Moderator badge and for
@@ -360,7 +361,7 @@ function HoldCard({
         {target?.status === "held" ? <Chip className="border-paper/15 text-paper/60">{t("mod.hidden")}</Chip> : null}
         <span className="font-sans text-caption text-paper/45">
           {authorName ?? t("mod.unknown")}
-          {authorHandle ? ` @${authorHandle}` : ""} · {timeAgo(hold.created_at)}
+          {handleBeside(authorName ?? "", authorHandle) ? ` @${authorHandle}` : ""} · {timeAgo(hold.created_at)}
         </span>
       </div>
       {hold.detail ? <p className="mt-2 font-sans text-caption text-paper/55">{hold.detail}</p> : null}
@@ -416,7 +417,7 @@ function ReportCard({
           <Chip className="border-paper/15 text-paper/60">{t("mod.profile")}</Chip>
           <span className="font-sans text-caption text-paper/45">
             {p?.name ?? t("mod.unknown")}
-            {p?.handle ? ` @${p.handle}` : ""} · {timeAgo(report.created_at)}
+            {handleBeside(p?.name ?? "", p?.handle) ? ` @${p?.handle}` : ""} · {timeAgo(report.created_at)}
           </span>
         </div>
         {report.reason ? <p className="mt-2 font-sans text-caption text-paper/55">{t("mod.reasonGiven", { reason: report.reason })}</p> : null}

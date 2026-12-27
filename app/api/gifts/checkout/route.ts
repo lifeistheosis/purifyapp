@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { actorOf, giftConfig, handleFrom, signedInUser } from "@/lib/community/social";
 import { GIFT_KIND } from "@/lib/gifts/purchase";
+import { NO_NAME } from "@/lib/profile/readerName";
 import { profileIdByHandle } from "@/lib/profile/server";
 import { rateLimited } from "@/lib/security/ratelimit";
 import { checkoutReturnOrigin } from "@/lib/site";
@@ -70,7 +71,8 @@ export async function POST(req: Request) {
         recipient_id: recipient,
         buyer_id: user.id,
         days: String(config.days),
-        from_name: actor.name,
+        // Kept with the gift for good, so never a handle, which can change (lib/profile/readerName.ts).
+        from_name: actor.name === NO_NAME ? "A reader" : actor.name,
         from_handle: actor.handle ?? "",
       },
     });

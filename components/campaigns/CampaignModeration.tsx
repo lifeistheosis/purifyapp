@@ -25,6 +25,7 @@ import {
 import { dayText, lengthText, placeText } from "@/lib/campaigns/words";
 import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/community/types";
+import { handleBeside } from "@/lib/profile/readerName";
 
 /**
  * Prayer campaigns in the moderators' queue (1.9), drawn as the queue's own
@@ -213,7 +214,7 @@ function WaitingCard({
         ))}
         <span className="font-sans text-caption text-paper/70">
           {c.creator_name ?? t("mod.unknown")}
-          {c.creator_handle ? ` @${c.creator_handle}` : ""} · {timeAgo(c.created_at)}
+          {handleBeside(c.creator_name ?? "", c.creator_handle) ? ` @${c.creator_handle}` : ""} · {timeAgo(c.created_at)}
         </span>
       </div>
       <p className="mt-2 font-sans text-caption text-paper/70">

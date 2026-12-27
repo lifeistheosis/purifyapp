@@ -14,6 +14,7 @@ import { communityEnabled } from "@/lib/community/flags";
 import { callerIsGroupMember } from "@/lib/community/groupAccess";
 import { blockedBy, notifyMentions, notifyOfReply } from "@/lib/community/notify";
 import { censorName, censorPost } from "@/lib/moderation/server";
+import { readerName } from "@/lib/profile/readerName";
 import { ensureCleanHandle } from "@/lib/profile/server";
 import { ipKey, rateLimited } from "@/lib/security/ratelimit";
 import { communityReplySchema } from "@/lib/security/schemas";
@@ -282,13 +283,7 @@ async function handlePOST(req: Request, id: string) {
     return NextResponse.json({ error: "You can't reply to this post.", code: "blocked" }, { status: 403 });
   }
 
-  const meta = (user.user_metadata ?? {}) as {
-    display_name?: string;
-  };
-  const authorName =
-    (meta.display_name ?? "").trim() ||
-    (user.email ? user.email.split("@")[0] : "") ||
-    "Reader";
+  const authorName = readerName(user);
 
   // The word filter (lib/moderation), as on posts: masked, asked first, held
   // for a moderator.

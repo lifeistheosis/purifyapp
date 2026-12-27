@@ -5,7 +5,9 @@ import { NextResponse } from "next/server";
 import { corsPreflight, corsRoute } from "@/lib/api/cors";
 import { makeInviteCode } from "@/lib/campaigns/groups";
 import { circlesEnabled, readByDay, type Circle, type CircleKind } from "@/lib/circles/circles";
-import { circleUser, memberName, one } from "@/lib/circles/server";
+import { circleUser, one } from "@/lib/circles/server";
+import { readerName } from "@/lib/profile/readerName";
+import { tidyNames } from "@/lib/profile/readerNameServer";
 import { rateLimited } from "@/lib/security/ratelimit";
 import { circleCreateSchema } from "@/lib/security/schemas";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -55,6 +57,7 @@ async function handleGET(req: Request) {
     admin.from("group_path_days").select("group_id, user_id, day").in("group_id", ids),
   ]);
   const memberRows = (members ?? []) as { group_id: string; user_id: string; member_name: string }[];
+  await tidyNames(admin, memberRows, { name: "member_name", id: "user_id" });
   const dayRows = (days ?? []) as { group_id: string; user_id: string; day: number }[];
 
   const circles: Circle[] = groups.map((g) => {
@@ -124,7 +127,7 @@ async function handlePOST(req: Request) {
 
   const { error: memberError } = await admin
     .from("prayer_campaign_group_members")
-    .insert({ group_id: created.id, user_id: user.id, member_name: memberName(user) });
+    .insert({ group_id: created.id, user_id: user.id, member_name: readerName(user) });
   if (memberError) {
     // A circle its creator is not in could never be reached: take it away again.
     await admin.from("prayer_campaign_groups").delete().eq("id", created.id);

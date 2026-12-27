@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { Star } from "@/components/ui/icons/Star";
 import { cn } from "@/lib/cn";
+import { chosenName } from "@/lib/profile/readerName";
 import { submitReview } from "@/lib/shop/catalogClient";
 import { createClient } from "@/lib/supabase/client";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -48,9 +49,8 @@ export function WriteReviewForm({
       .auth.getUser()
       .then(({ data }) => {
         if (cancelled) return;
-        const meta = data.user?.user_metadata as { display_name?: string } | null;
-        const raw = meta?.display_name || data.user?.email?.split("@")[0] || "";
-        setName(formatReviewerName(raw));
+        // The name they chose; with none the field stays empty, for them to fill or leave.
+        setName(formatReviewerName(chosenName(data.user)));
       })
       .catch(() => {
         /* signed out / offline: leave the name blank */
@@ -88,7 +88,8 @@ export function WriteReviewForm({
   const shown = hover || stars;
   const postingAs = anonymous
     ? t("shop.postingAsAnonymous")
-    : `${name || t("nav.you")}${location.trim() ? ` · ${location.trim()}` : ""}`;
+    : // Without a name, what others read (ReviewsSection.tsx).
+      `${name || "Anonymous"}${location.trim() ? ` · ${location.trim()}` : ""}`;
 
   return (
     <form

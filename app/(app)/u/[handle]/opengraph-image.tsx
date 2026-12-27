@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 import { readableThemeAccent } from "@/lib/profile/cosmetics";
+import { handleBeside } from "@/lib/profile/readerName";
 import { sharedProfile } from "@/lib/profile/shared";
 
 // The preview card a shared profile link shows in a message: the reader's
@@ -23,7 +24,9 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
   const { handle } = await params;
   const profile = await sharedProfile(handle);
   const name = profile?.name ?? "Purify";
-  const at = profile ? `@${profile.handle}` : "purifyapp.net";
+  // The handle, or the site's address where the name already says it.
+  const beside = profile ? handleBeside(profile.name, profile.handle) : null;
+  const at = beside ? `@${beside}` : "purifyapp.net";
   const band = profile?.cosmetics.themePrimary ?? profile?.cosmetics.bannerColor ?? "#2a2a30";
   // The theme's foot, no lighter than the card draws it (readableThemeAccent):
   // the words stand on the lower half, and a reader's own pale pick left as
