@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 04:03 · Checker · Its throwaway house is kept for every checker after it: a database with our own migrations and twelve made-up readers (`docs/plans/v2.1/desktop/made-up-house/`). On the checkers' card.
 - 03:53 · Updates · Round 1's checker says yes, for tree 89199b98: the new profile, the shop's front page, the app's sheet. Five small mends go into round 2. The push waits for the money mend's checker, then for Ven's "put it live".
 - 03:55 · Overseer · My mistake: Discover was given to two chats. The profile's builder keeps it. The other now makes the name of a reader who chose none.
 - 03:50 · Overseer · Our own places in the App Store, December 27: a little up in the United States, Romania and Australia, down in Greece and Cyprus. "orthodox calendar" finds us in the United States for the first time (`docs/plans/v2.1/leaderboard/README.md`).
