@@ -62,7 +62,9 @@ Google's rules, read on December 27: https://developer.android.com/google/play/v
 - The website needs the same note before January 1: it goes with the one push that he is asked for anyway (`december-29.md`, step 5).
 - The tour's own bar and its pictures show the new one.
 
-**Not opened for this:** the small things in `after.md`. The gate passed 2.1 with them. A row that the new look heals by itself (the crossed-out line on a gift's page, Today's two hours at once) is struck there.
+**One sentence of the app put right:** the Saved page tells everybody "Sign in to keep them on every device", and only Plus does that. It is a promise about what is paid for, so it does not wait: `app/(app)/saved/page.tsx` shows `ui.syncLockedBody` there, which is true and stands in all 21 languages, and its `description` says the same. A line of code and no new string.
+
+**Not opened for this:** the other small things in `after.md`. The gate passed 2.1 with them. A row that the new look heals by itself (the crossed-out line on a gift's page, Today's two hours at once) is struck there.
 
 ## The order of the work
 
