@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 11:50 · Overseer · The final build's chat is told to name 2.1's commit. `main` was taken into a copy of the branch first, so that it is quick afterwards: twelve files clashed, all solved, 0 type errors, 19,040 tests pass
+- 11:49 · Round 1's checker · Its last word on 2.1: yes to the branch as it stands. An export with everything on: at the normal size 221 of 238 pictures the same to the pixel, 11 faint noise, 6 changed on purpose; the two last mends in 21 languages, 210 looks, no word over another; the tab bar at the largest text, no word cut. No real phone has shown it
 - 11:38 · Overseer · The last two mends for 2.1 are on the branch at the checker's yes: the iPhone's text size no longer grows at each return, and an iPad stays as it is (`99fd1f9da`); a council's facts and a prayer's minutes keep to their own room (`d335fdc5b`). All 18,942 tests pass. The commit is named once the checker's last look is through.
 - 11:28 · Checker · The new front page, a second look: yes. Both faults and two small ones are mended, 54 things broken on purpose, 52 noticed. It waits for the priest's answers and for Edgar's own word.
 - 11:27 · Admin · The one paste for the database is corrected: who stepped down from Pro to Plus in the App Store is counted too. Tried by the Overseer in a made-up, read-only database: it only reads and answers in one box.
