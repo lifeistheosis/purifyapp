@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 08:10 · Overseer · **2.1's final build has begun**, a day early, since the week's last fifth is kept for it: session_01VuYTwZYnuFcnSo29xwUN3E (Updates, high effort). First the Herald's two NOs. The names for the apps fit the branch as it stands (types 0 errors, 18,893 tests pass) and go on at their checker's yes.
 - 08:00 · Checker · The first money mend (F-60) with its three small wishes: yes again, and nothing is left of what it had found. It waits for Ven's typed word: the new email "You already have Plus" and one line of `data.md`. Next it reads F-61.
 - 08:00 · Overseer · Every check ran on the second round as it stood at 07:53 (tree `4280d42d`): 19,361 tests pass, types and lint 0 errors, the store builds are served, the website builds. The one NO is the pages' dates, which are written last, on the final tree.
 - 07:57 · Updates · The profile's last mends have the line its checker found, with a test (a89622d2). The second round is tree `9db48042`. Seen on the way: on a phone, You cuts the name of a kept tile ("Your journal" at 390). It is being mended for 2.1 and for the website.

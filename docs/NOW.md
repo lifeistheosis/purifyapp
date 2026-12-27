@@ -14,7 +14,7 @@ One screen, rewritten when the state changes. The page before it: `docs/history/
 | Dec 27 | His priest's answers: fasts, papacy study, front page | His |
 | Dec 28 | Chant letters, sent | His |
 | Dec 28 | His typed yes to the two prayers and to the fasts of January, in Theology's chats | His |
-| Dec 28, 29 | The final build, step by step: `docs/plans/v2.1/december-29.md`. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
+| Dec 27 to 29 | The final build, begun: `docs/plans/v2.1/december-29.md`. Then the website, at his "put it live", and he submits to the stores | Updates, Posts and him |
 | Dec 30, 11:00 UTC | Keep Plus's letter goes out by itself (his yes); the website it needs is live | Overseer |
 | Jan 1 | It opens by itself. The free week of Plus ends that night | |
 
@@ -33,7 +33,7 @@ What waits on him stands on his page; the last column is the rest.
 | Section | Now | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
-| Updates | Discover, notifications, checked: session_01VuYTwbPjzfiNZ9Dumn4is4. A reader without a name, live, its last mends: session_01VuYTwbr8kLr4eT5G61mBaV. Round 1 is live. Round 2's checker: session_01VuYTwbrKAGNiygog9pZDox. First steps: session_01VuYTwbShMM1jFWxXjianh3. The front page (note 64): session_01VuYTwZeq3ZuWFyZkUJLtEt; its checker: session_01VuYTwcQpkvEvWqFDuG3cxN. Orthodox History: session_01VuYTwcXLRQ8VBzH7VknQKf. Today's first screen, A: session_01VuYTwbyZj4V2giXPwkd5dU. December 28: a fresh chat for the final build (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
+| Updates | Discover, notifications, checked: session_01VuYTwbPjzfiNZ9Dumn4is4. A reader without a name, live, its last mends: session_01VuYTwbr8kLr4eT5G61mBaV. Round 1 is live. Round 2's checker: session_01VuYTwbrKAGNiygog9pZDox. First steps: session_01VuYTwbShMM1jFWxXjianh3. The front page (note 64): session_01VuYTwZeq3ZuWFyZkUJLtEt; its checker: session_01VuYTwcQpkvEvWqFDuG3cxN. Orthodox History: session_01VuYTwcXLRQ8VBzH7VknQKf. Today's first screen, A: session_01VuYTwbyZj4V2giXPwkd5dU. **2.1's final build: session_01VuYTwZYnuFcnSo29xwUN3E** (`docs/handoffs/updates.md`) | The app's fingerprint from Play Console; one sentence of the privacy page, on who gives /pricing its prices |
 | Saint Additions | The ten saints, built: session_01VuYTwdzPto6VKh34BoiptX. Their checker: session_01VuYTwZec9WUZQxZ43pTaUY | His list of saints |
 | Theology | The bishops' lines are done. Waiting for his two prayers and chant letters: session_01VuYTwcQLFEwmvtHx5A9iKU. For January's fasts and the papacy study: session_01VuYTwaTALkDZfRoD8cYXi7 | The letter to Souroti; his priest on the Pope's page |
 | Commentaries | A chapter's own end, checked: session_01VuYTwbyprkPrptCjPwMsuB | |
