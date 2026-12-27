@@ -1,9 +1,9 @@
 diff --git a/app/api/admin/gifts/letter/route.ts b/app/api/admin/gifts/letter/route.ts
 new file mode 100644
-index 000000000..c1287ab4a
+index 000000000..5311bb881
 --- /dev/null
 +++ b/app/api/admin/gifts/letter/route.ts
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,59 @@
 +import { NextResponse } from "next/server";
 +import { z } from "zod";
 +
@@ -41,11 +41,12 @@ index 000000000..c1287ab4a
 +  if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
 +  const { email: reader, toMe, ...gift } = parsed.data;
 +
-+  const userId = await userIdByEmail(reader.trim().toLowerCase());
++  const target = reader.trim().toLowerCase();
++  const userId = await userIdByEmail(target);
 +  if (!userId) return NextResponse.json({ error: "No Purify account uses that email yet." }, { status: 404 });
 +
 +  try {
-+    const letter = await readGiftLetter(createAdminClient(), userId, gift);
++    const letter = await readGiftLetter(createAdminClient(), { id: userId, email: target }, gift);
 +    if (!letter.email) return NextResponse.json({ ok: true, subject: null, html: null, why: letter.why });
 +    if (!toMe) return NextResponse.json({ ok: true, subject: letter.email.subject, html: letter.email.html, why: null });
 +
@@ -63,7 +64,7 @@ index 000000000..c1287ab4a
 +  }
 +}
 diff --git a/app/api/admin/gifts/route.ts b/app/api/admin/gifts/route.ts
-index 76a992d80..57254d163 100644
+index 76a992d80..165ef6eba 100644
 --- a/app/api/admin/gifts/route.ts
 +++ b/app/api/admin/gifts/route.ts
 @@ -3,6 +3,8 @@ import { z } from "zod";
@@ -98,7 +99,7 @@ index 76a992d80..57254d163 100644
  });
  
  export async function GET() {
-@@ -89,22 +101,57 @@ export async function POST(req: Request) {
+@@ -89,22 +101,59 @@ export async function POST(req: Request) {
      );
    }
  
@@ -113,7 +114,7 @@ index 76a992d80..57254d163 100644
 +  let letter: GiftLetter | null = null;
 +  if (parsed.letter) {
 +    try {
-+      letter = await readGiftLetter(admin, userId, parsed);
++      letter = await readGiftLetter(admin, { id: userId, email: target }, parsed);
 +    } catch (e) {
 +      return NextResponse.json({ error: (e as Error).message }, { status: 503 });
 +    }
@@ -140,7 +141,9 @@ index 76a992d80..57254d163 100644
 +    made = (await admin.from("gifts").select("id").eq("id", parsed.giftId).eq("user_id", userId).maybeSingle()).data as { id: string } | null;
    }
 +  if (!made) {
-+    return NextResponse.json({ error: error?.message ?? "The gift was not made." }, { status: 500 });
++    // The database's own words stay in the log.
++    console.error("[gifts] a gift was not made", error?.code, error?.message);
++    return NextResponse.json({ error: "The gift was not made. Nothing was sent. Try again." }, { status: 500 });
 +  }
 +
 +  // Once for each gift, whatever is tapped twice. The gift stands even when the email does not go, and the answer says
@@ -165,11 +168,71 @@ index 76a992d80..57254d163 100644
 +    letter: sent?.status ?? "none",
    });
  }
+diff --git a/app/api/admin/readers/route.ts b/app/api/admin/readers/route.ts
+index 4d52f3648..323759004 100644
+--- a/app/api/admin/readers/route.ts
++++ b/app/api/admin/readers/route.ts
+@@ -227,7 +227,7 @@ async function card(admin: Admin, dir: Directory, id: string) {
+   const reader = dir.readers.find((r) => r.id === id);
+   if (!reader) return NextResponse.json({ error: "No reader with that id." }, { status: 404 });
+ 
+-  const [ent, badges, check, seal, orders] = await Promise.all([
++  const [ent, badges, check, seal, orders, gifts] = await Promise.all([
+     admin.from("entitlements").select("plus_until, pro_until, plus_source, auto_renew, billing_issue_at").eq("user_id", id).maybeSingle(),
+     admin.from("user_badges").select("badge, granted_at, granted_by, note").eq("user_id", id).order("granted_at", { ascending: false }).limit(20),
+     admin.from("user_verification").select("status, claim, requested_at, decided_at, decided_by, note").eq("user_id", id).maybeSingle(),
+@@ -242,6 +242,7 @@ async function card(admin: Admin, dir: Directory, id: string) {
+       .eq("user_id", id)
+       .order("created_at", { ascending: false })
+       .limit(5),
++    admin.from("gifts").select("tier, days, created_at").eq("user_id", id).is("claimed_at", null).order("created_at", { ascending: false }).limit(20),
+   ]);
+ 
+   const unread: string[] = [];
+@@ -259,6 +260,7 @@ async function card(admin: Admin, dir: Directory, id: string) {
+       check: read(check, "the blue check"),
+       seal: read(seal, "the clergy seal"),
+       orders: read(orders, "the orders") ?? [],
++      giftsWaiting: read(gifts, "the gifts that wait") ?? [],
+       unread,
+     },
+     NO_STORE,
 diff --git a/app/api/gifts/claim/route.ts b/app/api/gifts/claim/route.ts
-index 0719f2e15..aa07c5f8e 100644
+index 0719f2e15..c74e0c380 100644
 --- a/app/api/gifts/claim/route.ts
 +++ b/app/api/gifts/claim/route.ts
-@@ -48,6 +48,18 @@ async function handlePOST(req: Request) {
+@@ -4,7 +4,7 @@ import { z } from "zod";
+ import { corsPreflight, corsRoute } from "@/lib/api/cors";
+ import { createAdminClient } from "@/lib/supabase/admin";
+ import { createClientFromRequest } from "@/lib/supabase/server";
+-import { computeGiftGrant } from "@/lib/gifts/grant";
++import { computeGiftGrant, type GiftGrant } from "@/lib/gifts/grant";
+ import { ipKey, rateLimited } from "@/lib/security/ratelimit";
+ 
+ export const runtime = "nodejs";
+@@ -22,9 +22,21 @@ export const dynamic = "force-dynamic";
+  * claimed_at is null, so a double-tap, a retry, or two devices racing yields
+  * exactly one payout. If it returns no row, the gift was already claimed and
+  * we write no entitlement.
++ *
++ * Marking it and writing its days are two steps, and either can fail. Then it is
++ * tried once more, and if the days are still not there the gift is put back to
++ * waiting: the box has told them that it is still theirs (audit F-54). A server
++ * that stops between the two steps still loses it; only one function in the
++ * database that does both can close that.
+  */
+ const bodySchema = z.object({ giftId: z.string().uuid() });
+ 
++/** The plan holds at least what the gift grants, to the second: the database keeps finer time than a date here. */
++function holds(plan: { plus_until: string | null; pro_until: string | null } | null, grant: GiftGrant): boolean {
++  const has = (date: string | null | undefined, wanted: string | null) => !wanted || (!!date && Date.parse(date) >= Date.parse(wanted) - 1000);
++  return has(plan?.plus_until, grant.plusUntil) && has(plan?.pro_until, grant.proUntil);
++}
++
+ async function handlePOST(req: Request) {
+   if (await rateLimited(`gift-claim:${ipKey(req.headers)}`, 600, 30)) {
+     return NextResponse.json(
+@@ -48,49 +60,97 @@ async function handlePOST(req: Request) {
  
    const admin = createAdminClient();
  
@@ -185,11 +248,44 @@ index 0719f2e15..aa07c5f8e 100644
 +    return NextResponse.json({ error: "Claim failed." }, { status: 500 });
 +  }
 +
++  /** Back to waiting, for its own reader alone, so that the next tap opens it. */
++  const waitAgain = async () => {
++    const { error } = await admin.from("gifts").update({ claimed_at: null }).eq("id", parsed.giftId).eq("user_id", user.id);
++    if (error) console.error(`[gifts] gift ${parsed.giftId} for ${user.id} is marked as opened, its days are NOT written, and it could not be put back: ${error.message}`);
++  };
++
++  // The gift as it waits, read AFTER the plan: days are only ever written after a gift is marked, so a plan read before
++  // an unmarked gift holds none of its days, and what is worked out from it is the same however often it is written.
++  const { data: waits, error: giftError } = await admin.from("gifts").select("tier, days, claimed_at").eq("id", parsed.giftId).eq("user_id", user.id).maybeSingle();
++  if (giftError) {
++    console.error("[gifts] the gift could not be read, so it was not opened", giftError.message);
++    return NextResponse.json({ error: "Claim failed." }, { status: 500 });
++  }
++
    // Atomic claim, scoped to this user. No row back = already claimed (or not
    // theirs), which is a no-op rather than an error: the box has closed.
-   const { data: claimed, error: claimError } = await admin
-@@ -58,21 +70,23 @@ async function handlePOST(req: Request) {
-     console.error("[gifts] claim_gift failed", claimError.message);
+-  const { data: claimed, error: claimError } = await admin
+-    .rpc("claim_gift", { p_gift_id: parsed.giftId, p_user_id: user.id })
+-    .maybeSingle();
+-
++  const mark = () => admin.rpc("claim_gift", { p_gift_id: parsed.giftId, p_user_id: user.id }).maybeSingle();
++  let { data: claimed, error: claimError } = await mark();
++  if (claimError) {
++    // It may be marked, and only the answer lost. Asked again: a row means that it was not, and is now. None means that
++    // the first one marked it, a moment ago, and the days are still to be written.
++    console.warn("[gifts] claim_gift gave no answer, asked again:", claimError.message);
++    ({ data: claimed, error: claimError } = await mark());
++    if (!claimError && !claimed && waits && !waits.claimed_at) claimed = waits;
++  }
+   if (claimError) {
+-    console.error("[gifts] claim_gift failed", claimError.message);
++    console.error("[gifts] claim_gift failed twice", claimError.message);
++    // Marked by a call whose answer never came, it would be gone for good. Another tap may have opened it meanwhile:
++    // then the days are there, and it stays opened.
++    if (waits && !waits.claimed_at) {
++      const { data: now, error: unread } = await readPlan();
++      if (!unread && !holds(now, computeGiftGrant(existing, waits.tier, waits.days))) await waitAgain();
++    }
      return NextResponse.json({ error: "Claim failed." }, { status: 500 });
    }
 +
@@ -221,12 +317,54 @@ index 0719f2e15..aa07c5f8e 100644
 -
    const grant = computeGiftGrant(existing, gift.tier, gift.days);
  
-   const { error: writeError } = await admin.rpc("upsert_entitlement", {
+-  const { error: writeError } = await admin.rpc("upsert_entitlement", {
+-    p_user_id: user.id,
+-    p_is_supporter: existing?.is_supporter === true,
+-    p_plus_until: grant.plusUntil,
+-    p_plus_source: "gift",
+-    p_pro_until: grant.proUntil,
+-  });
+-
++  // The days are theirs, or the gift still waits (audit F-54). The dates are fixed above, so a second write of them adds
++  // nothing to a first that did land.
++  const write = () =>
++    admin.rpc("upsert_entitlement", {
++      p_user_id: user.id,
++      p_is_supporter: existing?.is_supporter === true,
++      p_plus_until: grant.plusUntil,
++      p_plus_source: "gift",
++      p_pro_until: grant.proUntil,
++    });
++  let { error: writeError } = await write();
++  if (writeError) ({ error: writeError } = await write());
+   if (writeError) {
+-    // The gift is already marked claimed. Surface the failure loudly rather
+-    // than pretending it worked: the owner can re-gift, and the log names the
+-    // account so the grant can be repaired by hand.
+-    console.error(
+-      `[gifts] entitlement write FAILED after claiming gift ${parsed.giftId} for ${user.id}: ${writeError.message}`,
+-    );
+-    return NextResponse.json({ error: "Claim failed." }, { status: 500 });
++    const failed = `[gifts] entitlement write FAILED twice after claiming gift ${parsed.giftId} for ${user.id}: ${writeError.message}`;
++    const { data: now, error: unread } = await readPlan();
++    if (unread) {
++      // Nobody can say whether the days are there, so nothing is undone. The log names the gift, to be put right by hand.
++      console.error(`${failed}; and the plan could not be read, so the gift stays as opened`);
++      return NextResponse.json({ error: "Claim failed." }, { status: 500 });
++    }
++    if (!holds(now, grant)) {
++      console.error(failed);
++      await waitAgain();
++      return NextResponse.json({ error: "Claim failed." }, { status: 500 });
++    }
+   }
+ 
+   return NextResponse.json({
 diff --git a/app/globals.css b/app/globals.css
-index dc7640803..009695801 100644
+index ead953500..5852d4072 100644
 --- a/app/globals.css
 +++ b/app/globals.css
-@@ -4435,7 +4435,7 @@ h6 {
+@@ -4438,7 +4438,7 @@ h6 {
     (docs/plans/v2.1/store-revamp/). Unlayered and more specific than the rule
     above, which a `font-sans` utility cannot beat. A heading's weight is
     --heading-weight, 600 unless it sets its own (a piece's name is 500). */
@@ -235,7 +373,7 @@ index dc7640803..009695801 100644
   font-family: var(--font-sans);
   font-weight: var(--heading-weight, 600);
  }
-@@ -8040,8 +8040,7 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
+@@ -8043,8 +8043,7 @@ html[data-reading-mode="parchment"] .testers-dot { box-shadow: none; }
  
  /* The moment it is earned (components/reader/EarnedMoment.tsx): at the foot
     of the last page read, the look's own page rises into a soft pool of light
@@ -245,7 +383,7 @@ index dc7640803..009695801 100644
     his rule of 2026-11-08. Transform and opacity only. From the moment, in
     ms: 0 the pool, 120 the page, 420 the embers, 700 the phone's soft tick
     (LANDS_MS), 760 the words, all still by 1900. Under data-motion="reduce"
-@@ -12090,128 +12089,453 @@ html[data-reading-mode="parchment"] .history-saved-lit {
+@@ -12093,128 +12092,453 @@ html[data-reading-mode="parchment"] .history-saved-lit {
  }
  
  /* ── Gift box ───────────────────────────────────────────────────────────────
@@ -821,7 +959,7 @@ index dc7640803..009695801 100644
  }
  
  /* ── Verified badge ───────────────────────────────────────────────────────
-@@ -16379,10 +16703,9 @@ a.set-lab.set-link {
+@@ -16370,10 +16694,9 @@ a.set-lab.set-link {
     the claim is answered (the front card held up to the light, the glow
     rising), "reveal" for the one pass of the moment, then "lit", the look it
     rests in and the look a reader who comes back finds. In the reveal the card
@@ -863,10 +1001,10 @@ index d63164588..21dd35718 100644
    );
 diff --git a/components/admin/tabs/GiftLetterStep.tsx b/components/admin/tabs/GiftLetterStep.tsx
 new file mode 100644
-index 000000000..552b0ef1c
+index 000000000..e49fe01af
 --- /dev/null
 +++ b/components/admin/tabs/GiftLetterStep.tsx
-@@ -0,0 +1,137 @@
+@@ -0,0 +1,134 @@
 +"use client";
 +
 +/**
@@ -875,24 +1013,21 @@ index 000000000..552b0ef1c
 + * it. The server writes it from the reader's own plan (app/api/admin/gifts/letter), so the day in it is the day their
 + * gift would end. "Send it to me first" sends that same email to the signed-in admin alone, and makes no gift.
 + *
-+ * A reader who pays, or has Plus for life, gets no email (lib/gifts/letter.ts says why), and the step says so.
++ * Some get no email: one who pays, one with Plus for life, one who called an email of ours spam. The step says which, in
++ * the words of lib/gifts/noLetter.ts.
 + */
 +
 +import { useEffect, useState } from "react";
 +
 +import { SENSITIVE } from "@/lib/admin/streamer";
++import { NO_LETTER, type WhyNoLetter } from "@/lib/gifts/noLetter";
 +
 +import { Quiet } from "../daily/parts";
 +import { EmailFrame } from "../email/EmailFrame";
 +import { cardButton } from "./cardButton";
 +
 +type Gift = { email: string; tier: "plus" | "pro"; days: number; message: string | null };
-+type Letter = { subject: string | null; html: string | null; why: "pays" | "for-life" | null };
-+
-+const NO_LETTER = {
-+  pays: "They pay for Plus. A gift's days are lost at their next renewal, so no email goes with it.",
-+  "for-life": "They have Plus for life, so a gift adds nothing. No email goes with it.",
-+} as const;
++type Letter = { subject: string | null; html: string | null; why: WhyNoLetter | null };
 +
 +async function post<T>(url: string, body: unknown): Promise<{ data: T | null; error: string | null }> {
 +  try {
@@ -981,21 +1116,21 @@ index 000000000..552b0ef1c
 +        </p>
 +      ) : null}
 +      <div className="flex flex-wrap items-center gap-2 pt-1">
++        {letter?.html || letter?.why === "turned-away" ? (
++          <button type="button" disabled={busy !== null} {...cardButton(true)} onClick={() => void send()}>
++            Yes, send it
++          </button>
++        ) : null}
 +        {letter?.html ? (
-+          <>
-+            <button type="button" disabled={busy !== null} {...cardButton(true)} onClick={() => void send()}>
-+              Yes, send it
-+            </button>
 +            <button type="button" disabled={busy !== null} {...cardButton(false)} onClick={() => void sendToMe()}>
 +              Send it to me first
 +            </button>
-+          </>
 +        ) : null}
 +        <button type="button" disabled={busy !== null} {...cardButton(false)} onClick={onBack}>
 +          Not yet
 +        </button>
-+        {/* A gift that would be lost is never the bright button. */}
-+        {letter?.why ? (
++        {/* Never the bright button for one who pays, or for a gift that adds nothing. */}
++        {letter?.why && letter.why !== "turned-away" ? (
 +          <button type="button" disabled={busy !== null} {...cardButton(false)} onClick={() => void send()}>
 +            Send it anyway
 +          </button>
@@ -1005,7 +1140,7 @@ index 000000000..552b0ef1c
 +  );
 +}
 diff --git a/components/admin/tabs/ReaderCard.tsx b/components/admin/tabs/ReaderCard.tsx
-index 86dcdd357..2d40a7c3c 100644
+index 86dcdd357..af408d77a 100644
 --- a/components/admin/tabs/ReaderCard.tsx
 +++ b/components/admin/tabs/ReaderCard.tsx
 @@ -12,7 +12,8 @@
@@ -1027,7 +1162,16 @@ index 86dcdd357..2d40a7c3c 100644
  import { SENSITIVE } from "@/lib/admin/streamer";
  
  type CardPayload = {
-@@ -71,26 +74,6 @@ function Kv({ k, children }: { k: string; children: ReactNode }) {
+@@ -43,6 +46,8 @@ type CardPayload = {
+     decided_by: string | null;
+   } | null;
+   orders: { total_cents: number; payment_status: string; created_at: string }[];
++  /** Sent, and not opened yet: so a second is never sent for want of knowing. */
++  giftsWaiting?: { tier: "plus" | "pro"; days: number; created_at: string }[];
+   unread: string[];
+ };
+ 
+@@ -71,26 +76,6 @@ function Kv({ k, children }: { k: string; children: ReactNode }) {
    );
  }
  
@@ -1054,7 +1198,7 @@ index 86dcdd357..2d40a7c3c 100644
  const Check = () => (
    <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
      <path d="M4.5 10.4 8.2 14l7.3-8" />
-@@ -155,6 +138,10 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
+@@ -155,6 +140,10 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
        setSaid({ ok: false, text: err });
        return;
      }
@@ -1065,7 +1209,17 @@ index 86dcdd357..2d40a7c3c 100644
      setSaid({ ok: true, text: done });
      setPanel(null);
      setConfirming(false);
-@@ -547,6 +534,8 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
+@@ -234,6 +223,9 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
+             ? "none given"
+             : data.badges.map((b) => `${badgeLabel(b.badge)}, given ${date(b.granted_at, false)}`).join("; ")}
+         </Kv>
++        {data.giftsWaiting?.length ? (
++          <Kv k="Gift waiting">{data.giftsWaiting.map((g) => `${g.days} days of ${g.tier === "pro" ? "Pro" : "Plus"}, sent ${date(g.created_at, false)}`).join("; ")}</Kv>
++        ) : null}
+       </div>
+ 
+       {/* The requests, each with its decision in it. */}
+@@ -547,6 +539,8 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
          <div className="mt-3 space-y-2.5 border-t pt-3" style={{ borderColor: "var(--adm-line)" }}>
            {!r.email ? (
              <Quiet>This account has no email, and comps and gifts are sent to one.</Quiet>
@@ -1074,7 +1228,7 @@ index 86dcdd357..2d40a7c3c 100644
            ) : (
              <>
                <Quiet>
-@@ -586,7 +575,7 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
+@@ -586,7 +580,7 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
                {confirming ? (
                  <div className="flex flex-wrap items-center gap-2">
                    <span className={"font-sans text-[12.5px] " + SENSITIVE} style={{ color: "var(--adm-ink)" }}>
@@ -1083,7 +1237,7 @@ index 86dcdd357..2d40a7c3c 100644
                    </span>
                    <button
                      type="button"
-@@ -594,15 +583,12 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
+@@ -594,15 +588,12 @@ export function ReaderCard({ id, onChanged, onBack }: { id: string; onChanged: (
                      {...btn(true)}
                      onClick={() =>
                        void act(
@@ -1102,6 +1256,113 @@ index 86dcdd357..2d40a7c3c 100644
                    </button>
                    <button type="button" {...btn(false)} onClick={() => setConfirming(false)}>
                      Not yet
+diff --git a/components/admin/tabs/SubscriptionsTab.tsx b/components/admin/tabs/SubscriptionsTab.tsx
+index 6cf8cdb8d..811a8dd57 100644
+--- a/components/admin/tabs/SubscriptionsTab.tsx
++++ b/components/admin/tabs/SubscriptionsTab.tsx
+@@ -8,6 +8,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+ import { adminJson } from "@/lib/admin/fetchJson";
+ import { Card, StatCard, ChartFrame, DataTable, Email, Pill, Select, SubTabs } from "../primitives";
+ import { Donut, SERIES_COLORS } from "../charts";
++import { NO_LETTER, type WhyNoLetter } from "@/lib/gifts/noLetter";
+ import { formatPrice } from "@/lib/shop/format";
+ import { LocksPanel } from "./LocksPanel";
+ import { PlusOverTime } from "../subscriptions/PlusOverTime";
+@@ -222,11 +223,38 @@ function GiftCard() {
+   // cleared on success and the address stays on screen underneath it.
+   const [msg, setMsg] = useState<{ ok: boolean; text: ReactNode } | null>(null);
+ 
++  // What it does beside the plan they have, when that is not simply more time: said before it is sent, as on a reader's
++  // card (./GiftLetterStep.tsx), and in the same words. A changed field asks again.
++  const [why, setWhy] = useState<WhyNoLetter | null>(null);
++  const change = <T,>(set: (value: T) => void) => (value: T) => {
++    setWhy(null);
++    set(value);
++  };
++
+   async function send(e: FormEvent) {
+     e.preventDefault();
++    const told = why !== null;
+     setBusy(true);
+     setMsg(null);
+     try {
++      if (!told) {
++        // Makes no gift and sends no email. A plan that cannot be read stops here.
++        const look = await fetch("/api/admin/gifts/letter", {
++          method: "POST",
++          headers: { "Content-Type": "application/json" },
++          body: JSON.stringify({ email: email.trim(), tier, days }),
++        });
++        const seen = (await look.json()) as { why?: WhyNoLetter | null; error?: string };
++        if (!look.ok) {
++          setMsg({ ok: false, text: seen.error ?? "Could not send the gift." });
++          return;
++        }
++        // This door sends no email to anyone, so one who turned our emails away is no different here.
++        if (seen.why && seen.why !== "turned-away") {
++          setWhy(seen.why);
++          return;
++        }
++      }
+       const res = await fetch("/api/admin/gifts", {
+         method: "POST",
+         headers: { "Content-Type": "application/json" },
+@@ -248,6 +276,7 @@ function GiftCard() {
+             </>
+           ),
+         });
++        setWhy(null);
+         setEmail("");
+         setMessage("");
+       } else {
+@@ -275,7 +304,7 @@ function GiftCard() {
+             type="email"
+             required
+             value={email}
+-            onChange={(e) => setEmail(e.target.value)}
++            onChange={(e) => change(setEmail)(e.target.value)}
+             placeholder="friend@example.com"
+             className={`w-full ${compField}`}
+           />
+@@ -286,7 +315,7 @@ function GiftCard() {
+             ariaLabel="Plan"
+             className="w-full sm:w-32"
+             value={tier}
+-            onChange={setTier}
++            onChange={change(setTier)}
+             options={[
+               { value: "plus", label: "Plus" },
+               { value: "pro", label: "Pro" },
+@@ -299,7 +328,7 @@ function GiftCard() {
+             ariaLabel="Duration"
+             className="w-full sm:w-40"
+             value={String(days)}
+-            onChange={(v) => setDays(Number(v))}
++            onChange={(v) => change(setDays)(Number(v))}
+             options={COMP_DURATIONS.filter(([d]) => d <= 730).map(([d, l]) => ({ value: String(d), label: l }))}
+           />
+         </div>
+@@ -308,7 +337,7 @@ function GiftCard() {
+           disabled={busy || !email.trim()}
+           className="rounded-pill border adm-outline bg-[var(--adm-control)] px-5 py-2 font-sans text-detail font-semibold text-gold-pale disabled:opacity-40 min-h-11 pointer-fine:min-h-0"
+         >
+-          {busy ? "Sending…" : "Send gift"}
++          {busy ? "Sending…" : why ? "Send it anyway" : "Send gift"}
+         </button>
+       </form>
+       <label className="mt-3 block space-y-1">
+@@ -321,6 +350,11 @@ function GiftCard() {
+           className={`w-full ${compField}`}
+         />
+       </label>
++      {why ? (
++        <p role="status" className="mt-3 font-sans text-detail text-[color:var(--adm-ink)]" data-gift-why>
++          {NO_LETTER[why]}
++        </p>
++      ) : null}
+       {msg && (
+         <p
+           className={`mt-3 font-sans text-eyebrow ${
 diff --git a/components/admin/tabs/cardButton.ts b/components/admin/tabs/cardButton.ts
 new file mode 100644
 index 000000000..b77f7117d
@@ -2446,10 +2707,44 @@ index 000000000..7e0877868
 +  await browser.close();
 +}
 diff --git a/lib/admin/__tests__/readers.test.ts b/lib/admin/__tests__/readers.test.ts
-index 68d954260..4e6b493ca 100644
+index 68d954260..a7ce87f61 100644
 --- a/lib/admin/__tests__/readers.test.ts
 +++ b/lib/admin/__tests__/readers.test.ts
-@@ -212,9 +212,13 @@ describe("the shell's Users", () => {
+@@ -113,6 +113,7 @@ vi.mock("@/lib/supabase/admin", () => ({
+       const query: Record<string, unknown> = {};
+       for (const m of ["select", "order", "limit"]) query[m] = () => query;
+       query.eq = (c: string, v: unknown) => (filters.push([c, v]), query);
++      query.is = query.eq;
+       query.range = (from: number, to: number) => ((window = [from, to]), query);
+       const answer = () => {
+         const a = state.tables[table] ?? { data: [], error: null };
+@@ -149,6 +150,7 @@ describe("/api/admin/readers", () => {
+       user_verification: { data: [{ user_id: ID_C, status: "requested", claim: "I run my parish choir's page", requested_at: "2026-10-27T10:00:00Z" }], error: null },
+       clergy_verifications: { data: null, error: { code: "42P01", message: "relation does not exist" } },
+       shop_orders: { data: [], error: null },
++      gifts: { data: [{ user_id: ID_C, tier: "plus", days: 90, created_at: "2026-10-28T00:00:00Z", claimed_at: null }, { user_id: ID_C, tier: "pro", days: 30, created_at: "2026-10-01T00:00:00Z", claimed_at: "2026-10-02T00:00:00Z" }], error: null },
+     };
+   });
+ 
+@@ -183,7 +185,7 @@ describe("/api/admin/readers", () => {
+ 
+   it("opens one reader's card, and refuses an id that is not one", async () => {
+     const res = await GET(new NextRequest(`http://x/api/admin/readers?id=${ID_C}`));
+-    const body = (await res.json()) as { reader: Reader; plan: { plus_source: string }; badges: unknown[]; check: { claim: string }; seal: null; unread: string[] };
++    const body = (await res.json()) as { reader: Reader; plan: { plus_source: string }; badges: unknown[]; check: { claim: string }; seal: null; unread: string[]; giftsWaiting: { days: number }[] };
+     expect(res.status).toBe(200);
+     expect(body.reader.id).toBe(ID_C);
+     expect(body.plan.plus_source).toBe("apple");
+@@ -191,6 +193,8 @@ describe("/api/admin/readers", () => {
+     expect(body.check.claim).toBe("I run my parish choir's page");
+     expect(body.seal).toBeNull();
+     expect(body.unread).toEqual([]);
++    // Only a gift that still waits: one they have opened is time they have.
++    expect(body.giftsWaiting.map((g) => g.days)).toEqual([90]);
+     expect((await GET(new NextRequest("http://x/api/admin/readers?id=nope"))).status).toBe(400);
+     expect((await GET(new NextRequest("http://x/api/admin/readers?id=33333333-3333-4333-8333-333333333333"))).status).toBe(404);
+   });
+@@ -212,9 +216,13 @@ describe("the shell's Users", () => {
  
    it("does every write from the card through the routes that already guard it", () => {
      const card = readFileSync(join(process.cwd(), "components/admin/tabs/ReaderCard.tsx"), "utf8");
@@ -2514,10 +2809,10 @@ index 69db80ebc..5474788a9 100644
  let sessionBefore: string | null = null;
 diff --git a/lib/email/__tests__/giftGiven.test.ts b/lib/email/__tests__/giftGiven.test.ts
 new file mode 100644
-index 000000000..12ab0d88e
+index 000000000..639ee09d1
 --- /dev/null
 +++ b/lib/email/__tests__/giftGiven.test.ts
-@@ -0,0 +1,85 @@
+@@ -0,0 +1,90 @@
 +// The letter that goes with a gift of Plus (his note 6, 2026-12-25). What would go wrong if this broke: a reader told a
 +// wrong last day, a picture that is not there, or his own line running as markup in somebody's inbox.
 +
@@ -2572,6 +2867,11 @@ index 000000000..12ab0d88e
 +      expect(e.text).not.toMatch(/\u2014|!/);
 +      expect(e.html + e.text).not.toMatch(/undefined|\[object Object\]|NaN/);
 +    }
++  });
++
++  it("lets his own line run in its own direction, and one long word break before it pushes the letter wide", () => {
++    const { html } = giftGivenEmail(gift({ message: "\u0634\u0643\u0631\u064b\u0627 \u0644\u0643." }));
++    expect(html).toMatch(/<p dir="auto"[^>]*overflow-wrap:anywhere[^>]*>\u0634/);
 +  });
 +
 +  it("carries the box they will open, at its own size, on every gift", () => {
@@ -2655,10 +2955,10 @@ index 0b6f59449..cd48111c5 100644
  ];
 diff --git a/lib/email/giftGiven.ts b/lib/email/giftGiven.ts
 new file mode 100644
-index 000000000..462850433
+index 000000000..54e8e9c55
 --- /dev/null
 +++ b/lib/email/giftGiven.ts
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,141 @@
 +import { postalAddress } from "./identity";
 +import { button, esc, footEnd, identity, pen, shell } from "./kit";
 +import { SIGN_OFF, siteUrl, type EmailContent } from "./templates/build";
@@ -2774,9 +3074,10 @@ index 000000000..462850433
 +  <p${c({ fg: "quiet" }, `margin:8px 0 0;font-family:${SANS};font-size:16px;line-height:24px;${even}`)}>${esc(words.until)}</p>
 +`,
 +    ),
-+    // His own words stand on their own type; without any, one wish of ours.
++    // His own words stand on their own type, in their own direction, and one long word breaks before it pushes the letter wide.
++    // Without any, one wish of ours.
 +    said
-+      ? row(28, `<p${c({ fg: "ink" }, `margin:0 auto;max-width:480px;font-family:${SANS};font-size:18px;line-height:28px;${even}`)}>${esc(said).replace(/\r?\n/g, "<br>")}</p>`)
++      ? row(28, `<p dir="auto"${c({ fg: "ink" }, `margin:0 auto;max-width:480px;font-family:${SANS};font-size:18px;line-height:28px;overflow-wrap:anywhere;word-break:break-word;${even}`)}>${esc(said).replace(/\r?\n/g, "<br>")}</p>`)
 +      : row(28, `<p${c({ fg: "body" }, `margin:0 auto;max-width:480px;font-family:${SANS};font-size:16px;line-height:26px;${even}`)}>${esc(words.wish)}</p>`),
 +    row(said ? 28 : 16, `<p${c({ fg: "body" }, `margin:0 auto;max-width:480px;font-family:${SANS};font-size:16px;line-height:26px;${even}`)}>${esc(words.how)}</p>`),
 +    row(32, button(p, { href: siteUrl(GIFT_HREF), text: words.open })),
@@ -2868,17 +3169,76 @@ index bd932d785..f0e986519 100644
    add("Terms changed", account.termsChangedEmail({ effective: ends }));
    add("Account deleted", account.accountDeletedEmail());
  
+diff --git a/lib/entitlements/__tests__/plusPrepaint.test.ts b/lib/entitlements/__tests__/plusPrepaint.test.ts
+index 57fc2e64d..02a719f70 100644
+--- a/lib/entitlements/__tests__/plusPrepaint.test.ts
++++ b/lib/entitlements/__tests__/plusPrepaint.test.ts
+@@ -69,3 +69,11 @@ describe("a reader's Plus, before the first paint", () => {
+     expect(hook).toContain('document.documentElement.toggleAttribute(HOLDS_PLUS_ATTR, t === "plus" || t === "pro")');
+   });
+ });
++
++describe("the Plus pill, once a gift is opened on the page", () => {
++  it("asks again when Plus changes, so the bar no longer sells what they were just given", () => {
++    const hook = read("lib/entitlements/usePremiumTier.ts");
++    expect(hook).toContain("onEntitlementsChanged(ask)");
++    expect(read("components/gifts/GiftBox.tsx")).toContain("emitEntitlementsChanged()");
++  });
++});
+diff --git a/lib/entitlements/usePremiumTier.ts b/lib/entitlements/usePremiumTier.ts
+index 257b04498..b0b531e36 100644
+--- a/lib/entitlements/usePremiumTier.ts
++++ b/lib/entitlements/usePremiumTier.ts
+@@ -14,6 +14,7 @@
+ import { useEffect, useLayoutEffect, useState } from "react";
+ import { getClientPremiumTier, type PremiumTier } from "./client";
+ import { HOLDS_PLUS_ATTR } from "./plusPrepaint";
++import { onEntitlementsChanged } from "./refresh";
+ 
+ const CACHE_KEY = "purify:premiumTier";
+ let remembered: PremiumTier | null = null;
+@@ -67,16 +68,24 @@ export function usePremiumTier(): PremiumTier | "loading" {
+     if (cached) setTier(cached);
+   }, []);
+ 
+-  // Revalidate against the live entitlement.
++  // Revalidate against the live entitlement, and again when it changes: a gift opened, or Plus bought, on this page.
+   useEffect(() => {
+     let alive = true;
+-    getClientPremiumTier().then((t) => {
+-      if (!alive || t === "unknown") return;
+-      writeCache(t);
+-      setTier(t);
+-    });
++    // The newest question is the one that is answered: one asked before the change may come back after it.
++    let asked = 0;
++    const ask = () => {
++      const mine = ++asked;
++      getClientPremiumTier().then((t) => {
++        if (!alive || mine !== asked || t === "unknown") return;
++        writeCache(t);
++        setTier(t);
++      });
++    };
++    ask();
++    const stop = onEntitlementsChanged(ask);
+     return () => {
+       alive = false;
++      stop();
+     };
+   }, []);
+ 
 diff --git a/lib/gifts/__tests__/claim.test.ts b/lib/gifts/__tests__/claim.test.ts
 new file mode 100644
-index 000000000..a14165bc6
+index 000000000..2f9bbd3ee
 --- /dev/null
 +++ b/lib/gifts/__tests__/claim.test.ts
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,133 @@
 +// Opening a gift, on the server. What would go wrong if this broke: a member who pays, or has Plus for life, opens a
 +// gift in the moment their plan cannot be read, and their own time is written over with the gift's days alone; or the
 +// apps in the stores, which open gifts through this same address, are told no for a gift already opened.
 +
-+import { beforeEach, describe, expect, it, vi } from "vitest";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 +
 +const db = vi.hoisted(() => ({
 +  user: { id: "11111111-1111-4111-8111-111111111111" } as { id: string } | null,
@@ -2886,6 +3246,9 @@ index 000000000..a14165bc6
 +  planDown: false,
 +  waiting: true,
 +  written: [] as Record<string, unknown>[],
++  /** What goes wrong, one for each call of that name: "before" it is done, or "after", when only its answer is lost. */
++  marks: [] as ("before" | "after" | "ok")[],
++  writes: [] as ("before" | "after" | "ok")[],
 +}));
 +
 +vi.mock("server-only", () => ({}));
@@ -2893,16 +3256,35 @@ index 000000000..a14165bc6
 +vi.mock("@/lib/supabase/server", () => ({ createClientFromRequest: async () => ({ auth: { getUser: async () => ({ data: { user: db.user } }) } }) }));
 +vi.mock("@/lib/supabase/admin", () => ({
 +  createAdminClient: () => ({
-+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => (db.planDown ? { data: null, error: { message: "down" } } : { data: db.plan, error: null }) }) }) }),
++    from: (table: string) => {
++      const gift = { tier: "plus", days: 90, claimed_at: db.waiting ? null : "2026-12-26T00:00:00Z" };
++      const read = async () => (table === "gifts" ? { data: gift, error: null } : db.planDown ? { data: null, error: { message: "down" } } : { data: db.plan, error: null });
++      const asked = { eq: () => asked, maybeSingle: read };
++      return {
++        select: () => asked,
++        update: (row: Record<string, unknown>) => {
++          expect([table, row]).toEqual(["gifts", { claimed_at: null }]);
++          return { eq: (_id: string, id: string) => ({ eq: async (_user: string, user: string) => {
++            expect([id, user]).toEqual(["00000000-0000-4000-8000-000000000001", db.user?.id]);
++            db.waiting = true;
++            return { error: null };
++          } }) };
++        },
++      };
++    },
 +    rpc: (name: string, args: Record<string, unknown>) => {
++      const goes = (name === "claim_gift" ? db.marks : db.writes).shift() ?? "ok";
++      const lost = { data: null, error: { message: "no answer" } };
 +      if (name === "claim_gift") {
++        if (goes === "before") return { maybeSingle: async () => lost };
 +        const row = db.waiting ? { id: args.p_gift_id, tier: "plus", days: 90, message: null } : null;
 +        db.waiting = false;
-+        return { maybeSingle: async () => ({ data: row, error: null }) };
++        return { maybeSingle: async () => (goes === "after" ? lost : { data: row, error: null }) };
 +      }
++      if (goes === "before") return Promise.resolve(lost);
 +      db.written.push(args);
 +      db.plan = { is_supporter: args.p_is_supporter, plus_until: args.p_plus_until, pro_until: args.p_pro_until };
-+      return Promise.resolve({ error: null });
++      return Promise.resolve(goes === "after" ? lost : { error: null });
 +    },
 +  }),
 +}));
@@ -2916,7 +3298,7 @@ index 000000000..a14165bc6
 +const days = (iso: unknown) => Math.round((Date.parse(String(iso)) - Date.now()) / 86_400_000);
 +
 +beforeEach(() => {
-+  Object.assign(db, { user: { id: "11111111-1111-4111-8111-111111111111" }, plan: null, planDown: false, waiting: true, written: [] });
++  Object.assign(db, { user: { id: "11111111-1111-4111-8111-111111111111" }, plan: null, planDown: false, waiting: true, written: [], marks: [], writes: [] });
 +});
 +
 +describe("opening a gift", () => {
@@ -2941,6 +3323,42 @@ index 000000000..a14165bc6
 +    const first = (await open()).body.plusUntil;
 +    expect(await open()).toEqual({ status: 200, body: { ok: true, alreadyClaimed: true, plusUntil: first, proUntil: null } });
 +    expect(db.written).toHaveLength(1);
++  });
++
++  describe("when a step of it fails (audit F-54)", () => {
++    const twelve = () => ({ is_supporter: true, plus_until: new Date(Date.now() + 12 * 86_400_000).toISOString(), pro_until: null });
++    beforeEach(() => {
++      db.plan = twelve();
++      vi.spyOn(console, "error").mockImplementation(() => {});
++      vi.spyOn(console, "warn").mockImplementation(() => {});
++    });
++    afterEach(() => vi.restoreAllMocks());
++
++    it("is tried once more, and one answer lost on the way costs them nothing and adds nothing twice", async () => {
++      for (const once of [{ marks: ["before"] }, { marks: ["after"] }, { writes: ["before"] }, { writes: ["after"] }, { writes: ["after", "after"] }]) {
++        Object.assign(db, { plan: twelve(), waiting: true, marks: [], writes: [], ...once });
++        const { status, body } = await open();
++        expect([JSON.stringify(once), status, days(body.plusUntil), days(db.plan?.plus_until), db.waiting]).toEqual([JSON.stringify(once), 200, 102, 102, false]);
++      }
++    });
++
++    it("is never answered as a yes when the days are not there: it waits again, and the next tap opens it whole", async () => {
++      for (const down of [{ writes: ["before", "before"] }, { marks: ["before", "before"] }, { marks: ["after", "before"] }]) {
++        Object.assign(db, { plan: twelve(), waiting: true, marks: [], writes: [], ...down });
++        expect([(await open()).status, db.waiting, days(db.plan?.plus_until)]).toEqual([500, true, 12]);
++        expect([days((await open()).body.plusUntil), days(db.plan?.plus_until)]).toEqual([102, 102]);
++      }
++    });
++
++    it("is left as it is when nobody can say whether the days are there", async () => {
++      db.writes = ["before", "before"];
++      const plan = vi.spyOn(db.writes, "shift").mockImplementation(() => {
++        db.planDown = true;
++        return "before";
++      });
++      expect([(await open()).status, db.waiting]).toEqual([500, false]);
++      plan.mockRestore();
++    });
 +  });
 +
 +  it("is refused to someone signed out, and the gift still waits", async () => {
@@ -3011,10 +3429,10 @@ index 000000000..2eb019b3f
 +});
 diff --git a/lib/gifts/__tests__/giftLetter.test.ts b/lib/gifts/__tests__/giftLetter.test.ts
 new file mode 100644
-index 000000000..8147d2bd9
+index 000000000..7ba8fb1cb
 --- /dev/null
 +++ b/lib/gifts/__tests__/giftLetter.test.ts
-@@ -0,0 +1,183 @@
+@@ -0,0 +1,247 @@
 +// A gift of Plus and the email with it, from his tap (his note 6, 2026-12-25). What would go wrong if this broke: a gift
 +// made by looking at its email, a test that reaches a reader, a member who pays told that nothing is charged, or the
 +// same letter sent twice.
@@ -3032,6 +3450,9 @@ index 000000000..8147d2bd9
 +  limited: false,
 +  plan: null as Record<string, unknown> | null,
 +  planDown: false,
++  spam: false,
++  subs: null as unknown[] | null,
++  giftsDown: false,
 +  gifts: [] as Record<string, unknown>[],
 +  once: [] as { dedupeKey: string; kind: string; userId: string | null; to: string; subject: string; html: string; text: string }[],
 +  onceAnswer: { status: "sent" } as { status: string },
@@ -3056,15 +3477,20 @@ index 000000000..8147d2bd9
 +    return { ok: true };
 +  },
 +}));
++vi.mock("@/lib/billing/revenuecatV2", () => ({ listSubscriptions: async () => db.subs }));
 +vi.mock("@/lib/supabase/admin", () => ({
 +  createAdminClient: () => ({
 +    from: (table: string) => {
 +      if (table === "entitlements") {
 +        return { select: () => ({ eq: () => ({ maybeSingle: async () => (db.planDown ? { data: null, error: { message: "down" } } : { data: db.plan, error: null }) }) }) };
 +      }
++      if (table === "email_suppressions") {
++        return { select: () => ({ in: async (_c: string, [email]: string[]) => ({ data: db.spam ? [{ email, hard: false, complained: true, soft_bounces: 0 }] : [], error: null }) }) };
++      }
 +      expect(table).toBe("gifts");
 +      return {
 +        insert: (row: Record<string, unknown>) => {
++          if (db.giftsDown) return { select: () => ({ single: async () => ({ data: null, error: { code: "57014", message: "canceling statement on relation gifts" } }) }) };
 +          const taken = row.id !== undefined && db.gifts.some((g) => g.id === row.id);
 +          if (!taken) db.gifts.push(row);
 +          const answer = taken ? { data: null, error: { code: "23505", message: "taken" } } : { data: { id: row.id ?? `gift-${db.gifts.length}` }, error: null };
@@ -3079,7 +3505,8 @@ index 000000000..8147d2bd9
 +import { POST as LOOK } from "@/app/api/admin/gifts/letter/route";
 +import { POST as SEND } from "@/app/api/admin/gifts/route";
 +
-+import { giftLetter, type GiftPlanRow } from "../letter";
++import { giftLetter, plusAlone, type GiftPlanRow } from "../letter";
++import { NO_LETTER } from "../noLetter";
 +
 +const plan = (over: Partial<NonNullable<GiftPlanRow>>): GiftPlanRow => ({ plus_until: null, pro_until: null, plus_source: null, auto_renew: null, ...over });
 +const later = (days: number) => new Date(NOW.getTime() + days * DAY).toISOString();
@@ -3090,7 +3517,7 @@ index 000000000..8147d2bd9
 +};
 +
 +beforeEach(() => {
-+  Object.assign(db, { admin: true, limited: false, plan: null, planDown: false, gifts: [], once: [], onceAnswer: { status: "sent" }, logged: [] });
++  Object.assign(db, { admin: true, limited: false, plan: null, planDown: false, spam: false, subs: null, giftsDown: false, gifts: [], once: [], onceAnswer: { status: "sent" }, logged: [] });
 +});
 +
 +describe("the day in the letter", () => {
@@ -3119,8 +3546,48 @@ index 000000000..8147d2bd9
 +    expect(giftLetter(plan({ plus_until: later(-1), plus_source: "google", auto_renew: false }), { tier: "plus", days: 90 }, NOW).why).toBeNull();
 +  });
 +
-+  it("is a member with Plus for life, whose gift has no last day", () => {
-+    expect(giftLetter(plan({ plus_until: "2999-12-31T00:00:00.000Z", plus_source: "lifetime" }), { tier: "plus", days: 90 }, NOW)).toEqual({ email: null, why: "for-life" });
++  const LIFE = { plus_until: "2999-12-31T00:00:00.000Z", plus_source: "lifetime" };
++
++  it("is a gift of Plus to one who has Plus for life, whose gift has no last day; Pro is a gift to them as to anyone", () => {
++    expect(giftLetter(plan(LIFE), { tier: "plus", days: 90 }, NOW)).toEqual({ email: null, why: "for-life" });
++    expect(giftLetter(plan(LIFE), { tier: "pro", days: 90 }, NOW).email?.text.replace(/\u00a0/g, " ")).toContain("yours until March 26, 2027.");
++    // Beside it they pay for Pro in a store, which writes over the days as it does for anyone.
++    expect(giftLetter(plan({ ...LIFE, plus_source: "apple", auto_renew: true, pro_until: later(12) }), { tier: "pro", days: 90 }, NOW).why).toBe("pays");
++  });
++
++  it("is one who called an email of ours spam, and their gift still waits for them", async () => {
++    db.spam = true;
++    expect((await ask(LOOK, {})).body).toEqual({ ok: true, subject: null, html: null, why: "turned-away" });
++    expect((await ask(SEND, { letter: true })).body).toMatchObject({ ok: true, letter: "none" });
++    expect([db.gifts.length, db.once.length]).toEqual([1, 0]);
++  });
++});
++
++describe("Pro for one who pays", () => {
++  const sub = (over: Record<string, unknown> = {}) => ({ id: "s", store: "app_store", status: "active", auto_renewal_status: "will_renew", current_period_ends_at: Date.now() + 12 * DAY, gives_access: true, entitlements: ["plus"], environment: "production", ownership: "purchased", pending_payment: false, ...over });
++  const pro = { entitlements: ["pro", "plus"] };
++
++  it("is told that Pro stands beside their Plus only when RevenueCat says that Plus is all they pay for", async () => {
++    // Pro on their row was given before: the row alone would pass for a Pro they pay for.
++    db.plan = { plus_until: soon(), pro_until: soon(), plus_source: "apple", auto_renew: true };
++    const why = async (subs: unknown[] | null, tier = "pro") => {
++      db.subs = subs;
++      return (await ask(LOOK, { tier })).body.why;
++    };
++    expect(await why([sub()])).toBe("pays-plus");
++    expect(await why([sub({ store: "play_store" }), sub({ store: "promotional", ...pro })])).toBe("pays-plus");
++    // They pay for Pro, will at the trial's end, or do from tomorrow: the store writes over the days.
++    for (const theirs of [pro, { ...pro, status: "trialing" }, { ...pro, current_period_ends_at: Date.now() + DAY / 2 }]) expect(await why([sub(theirs)])).toBe("pays");
++    // Nobody can say: no answer, nothing at all, a plan with no name, a payment not settled.
++    for (const unknown of [null, [], [sub({ entitlements: null })], [sub({ ...pro, status: "in_grace_period" })]]) expect(await why(unknown)).toBe("pays");
++    // A gift of Plus is written over whichever of the two they pay for.
++    expect(await why([sub()], "plus")).toBe("pays");
++    expect(plusAlone([], new Date())).toBe(false);
++  });
++
++  it("says what is true of each, and no line says Plus of one who may pay for Pro", () => {
++    expect(NO_LETTER.pays).not.toMatch(/Plus|Pro/);
++    expect(NO_LETTER["pays-plus"]).not.toMatch(/lost/);
 +  });
 +});
 +
@@ -3186,6 +3653,21 @@ index 000000000..8147d2bd9
 +    expect((await ask(SEND, { letter: true })).body).toMatchObject({ ok: true, letter: "none" });
 +    expect(db.gifts).toHaveLength(1);
 +    expect(db.once).toEqual([]);
++  });
++
++  it("is the admin's alone: to anyone else it answers no, and makes and sends nothing", async () => {
++    db.admin = false;
++    for (const letter of [true, false]) expect(await ask(SEND, { letter })).toEqual({ status: 403, body: { error: "Forbidden" } });
++    expect([db.gifts, db.once]).toEqual([[], []]);
++  });
++
++  it("says in plain words that a gift was not made, and never in the database's own", async () => {
++    db.giftsDown = true;
++    const said = vi.spyOn(console, "error").mockImplementation(() => {});
++    const { status, body } = await ask(SEND, { letter: true });
++    expect([status, body.error, db.once.length]).toEqual([500, "The gift was not made. Nothing was sent. Try again.", 0]);
++    expect(String(said.mock.calls)).toContain("57014");
++    said.mockRestore();
 +  });
 +
 +  it("makes no gift when their plan cannot be read, and says so when the email does not go", async () => {
@@ -4005,53 +4487,106 @@ index 000000000..59073d2cc
 +}
 diff --git a/lib/gifts/letter.ts b/lib/gifts/letter.ts
 new file mode 100644
-index 000000000..dffbaba06
+index 000000000..ab1ed6cfe
 --- /dev/null
 +++ b/lib/gifts/letter.ts
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,71 @@
 +import "server-only";
 +
 +import type { SupabaseClient } from "@supabase/supabase-js";
 +
++import { listSubscriptions, type RcSubscription } from "@/lib/billing/revenuecatV2";
 +import { giftGivenEmail } from "@/lib/email/giftGiven";
++import { suppressedAmong } from "@/lib/email/suppression";
 +import type { EmailContent } from "@/lib/email/templates/build";
 +import { isLifetimeUntil } from "@/lib/premium/lifetime";
++import { paysForPro, planOf, proRuns, storeOf } from "@/lib/premium/lifetimeBilling";
 +
 +import { computeGiftGrant } from "./grant";
++import type { WhyNoLetter } from "./noLetter";
 +
 +/**
 + * The email that goes with a gift, built for one reader from their own plan (his note 6, 2026-12-25). The admin's
 + * preview, the copy he sends himself and the one the reader gets are all made here, so what he saw is what they get.
 + *
 + * NONE FOR A READER WHO PAYS. The letter says that nothing is charged, then or after, and their store will charge them.
-+ * Their days would also be lost: each event of a store subscription writes plus_until as its own last day
-+ * (lib/billing/webhookGrant.ts), over whatever a gift had added. The admin is told so before it sends.
-+ * NONE FOR PLUS FOR LIFE either: there is no day it could end, and a gift adds nothing to it.
++ * Whether the days last beside their plan is said to the admin before it sends (./noLetter.ts): Pro lasts beside a Plus
++ * they pay for, and every other gift is written over by the store's next word (audit F-53).
++ * NONE FOR PLUS TO ONE WHO HAS IT FOR LIFE: there is no day it could end, and a gift adds nothing to it. Pro is added.
++ * NONE FOR ONE WHO CALLED AN EMAIL OF OURS SPAM (lib/email/suppression.ts): they did not ask for this one.
 + */
 +export type GiftToSend = { tier: "plus" | "pro"; days: number; message?: string | null };
-+export type GiftLetter = { email: EmailContent; why: null } | { email: null; why: "pays" | "for-life" };
++export type GiftLetter = { email: EmailContent; why: null } | { email: null; why: WhyNoLetter };
 +
 +/** A store's own name in plus_source: a plan they pay for. */
 +const PAID = new Set(["apple", "google", "stripe"]);
 +
 +export type GiftPlanRow = { plus_until: string | null; pro_until: string | null; plus_source: string | null; auto_renew: boolean | null } | null;
 +
-+export function giftLetter(row: GiftPlanRow, gift: GiftToSend, now: Date = new Date()): GiftLetter {
-+  if (isLifetimeUntil(row?.plus_until)) return { email: null, why: "for-life" };
-+  const left = [row?.plus_until, row?.pro_until].some((d) => !!d && Date.parse(d) > now.getTime());
-+  // A gift opened during a paid plan leaves "gift" as the source, and the plan still renews.
-+  if (left && (PAID.has(row?.plus_source ?? "") || row?.auto_renew === true)) return { email: null, why: "pays" };
++/** Their row says that they pay. A gift opened during a paid plan leaves "gift" as the source, and the plan still renews. */
++function pays(row: GiftPlanRow, now: Date): boolean {
++  if (!PAID.has(row?.plus_source ?? "") && row?.auto_renew !== true) return false;
++  // Beside Plus for life, only a Pro that runs can be paid for.
++  if (isLifetimeUntil(row?.plus_until)) return proRuns(row, now);
++  return [row?.plus_until, row?.pro_until].some((d) => !!d && Date.parse(d) > now.getTime());
++}
++
++/**
++ * They pay for Plus and have no Pro of a store's, on RevenueCat's word: their row can not say it (paysForPro). A Pro on
++ * trial, or in its last day, is no payment yet, and the store will still write its own last day over a gift's.
++ */
++export function plusAlone(subs: readonly RcSubscription[] | null, now: Date): boolean {
++  const live = (subs ?? []).filter((s) => s.gives_access && storeOf(s.store) !== null);
++  return paysForPro(subs, null, now) === "no" && live.some((s) => planOf(s) === "plus") && !live.some((s) => planOf(s) === "pro");
++}
++
++export function giftLetter(row: GiftPlanRow, gift: GiftToSend, now: Date = new Date(), known: { plusAlone?: boolean; turnedAway?: boolean } = {}): GiftLetter {
++  const forLife = isLifetimeUntil(row?.plus_until);
++  if (forLife && gift.tier === "plus") return { email: null, why: "for-life" };
++  if (pays(row, now)) return { email: null, why: gift.tier === "pro" && known.plusAlone && !forLife ? "pays-plus" : "pays" };
++  if (known.turnedAway) return { email: null, why: "turned-away" };
 +  const grant = computeGiftGrant(row, gift.tier, gift.days, now);
 +  const endsAt = new Date((gift.tier === "pro" ? grant.proUntil : null) ?? grant.plusUntil);
 +  return { email: giftGivenEmail({ ...gift, endsAt }), why: null };
 +}
 +
 +/** The same, read from the reader's own row. Throws when it cannot be read: a day that is guessed is not said. */
-+export async function readGiftLetter(admin: SupabaseClient, userId: string, gift: GiftToSend, now: Date = new Date()): Promise<GiftLetter> {
-+  const { data, error } = await admin.from("entitlements").select("plus_until, pro_until, plus_source, auto_renew").eq("user_id", userId).maybeSingle();
-+  if (error) throw new Error("Their plan could not be read, so the email was not written. Try again.");
-+  return giftLetter(data as GiftPlanRow, gift, now);
++export async function readGiftLetter(admin: SupabaseClient, reader: { id: string; email: string }, gift: GiftToSend, now: Date = new Date()): Promise<GiftLetter> {
++  const { data, error } = await admin.from("entitlements").select("plus_until, pro_until, plus_source, auto_renew").eq("user_id", reader.id).maybeSingle();
++  if (error) throw new Error("Their plan could not be read, so nothing was sent. Try again.");
++  const row = data as GiftPlanRow;
++  const first = giftLetter(row, gift, now);
++  if (first.why === "pays" && gift.tier === "pro") return giftLetter(row, gift, now, { plusAlone: plusAlone(await listSubscriptions(reader.id), now) });
++  if (!first.email) return first;
++  // Closed to a list's email and open to a receipt: they called one of ours spam.
++  const turnedAway = (await suppressedAmong([reader.email], true, admin)).length > 0 && (await suppressedAmong([reader.email], false, admin)).length === 0;
++  return turnedAway ? giftLetter(row, gift, now, { turnedAway }) : first;
 +}
+diff --git a/lib/gifts/noLetter.ts b/lib/gifts/noLetter.ts
+new file mode 100644
+index 000000000..5734c4268
+--- /dev/null
++++ b/lib/gifts/noLetter.ts
+@@ -0,0 +1,19 @@
++/**
++ * Why a gift goes without an email, in the words he reads before he sends one: on a reader's card
++ * (components/admin/tabs/GiftLetterStep.tsx) and on the older form (components/admin/tabs/SubscriptionsTab.tsx).
++ * Which of them is true of a reader is decided on the server (lib/gifts/letter.ts).
++ *
++ *   pays         They pay, and the days given are lost: each event of a store subscription writes its own last day over
++ *                them. AUDIT F-53. ONCE IT IS MENDED THIS LINE GOES, HERE AND IN letter.ts.
++ *   pays-plus    Pro, for one who is known to pay for Plus and not for Pro. The two stand side by side (audit F-58).
++ *   for-life     Plus, for one with Plus for life.
++ *   turned-away  They called an email of Purify's spam. Nothing but a receipt or an answer goes to them after that.
++ */
++export const NO_LETTER = {
++  pays: "They pay for their plan. A gift's days are lost at their next renewal, or when they turn it off, so no email goes with it.",
++  "pays-plus": "They pay for Plus. Pro runs beside it for its whole time, and their store goes on charging them for Plus. No email goes with it.",
++  "for-life": "They have Plus for life, so a gift adds nothing. No email goes with it.",
++  "turned-away": "They marked an email from Purify as spam, so no email goes with it. The gift waits in Purify until they open it.",
++} as const;
++
++export type WhyNoLetter = keyof typeof NO_LETTER;
 diff --git a/lib/gifts/opening.ts b/lib/gifts/opening.ts
 new file mode 100644
 index 000000000..3f3a544ce
@@ -4507,10 +5042,10 @@ index 000000000..d737c8df2
 +  return endings(line(keep(day)));
 +}
 diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
-index 6145885af..be0bbae7c 100644
+index 664852f8b..04126d1fa 100644
 --- a/lib/i18n/messages/ar.json
 +++ b/lib/i18n/messages/ar.json
-@@ -6142,6 +6142,8 @@
+@@ -6140,6 +6140,8 @@
    "cardGift.yours": "هي لك بالفعل: افتح Purify وستجدها هناك.",
    "cardGift.notFound": "تعذّر العثور على هذه الهدية. تحقّق من الرابط في البريد الإلكتروني.",
    "cardGift.errGeneric": "تعذّر فتحها الآن. حاول مرة أخرى.",
@@ -4520,10 +5055,10 @@ index 6145885af..be0bbae7c 100644
    "community.compose.campaignsHint": "حملة بدأتها ترافق منشورك كبطاقة له.",
    "community.compose.noCampaigns": "لم تبدأ بعد حملة يمكن للجميع رؤيتها.",
 diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
-index 798079cca..b62ba0d80 100644
+index 4b4f0ac1c..590364eba 100644
 --- a/lib/i18n/messages/bg.json
 +++ b/lib/i18n/messages/bg.json
-@@ -5840,6 +5840,8 @@
+@@ -5838,6 +5838,8 @@
    "cardGift.yours": "Вече е ваш: отворете Purify и той е там.",
    "cardGift.notFound": "Този подарък не беше намерен. Проверете връзката в имейла.",
    "cardGift.errGeneric": "Не успяхме да го отворим сега. Моля, опитайте отново.",
@@ -4533,10 +5068,10 @@ index 798079cca..b62ba0d80 100644
    "community.compose.campaignsHint": "Кампания, която сте започнали, се прикачва към публикацията ви като карта.",
    "community.compose.noCampaigns": "Още не сте започнали кампания, която всички могат да видят.",
 diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
-index ea419e08e..3a9ed9d00 100644
+index 35e0972ad..7be757b58 100644
 --- a/lib/i18n/messages/de.json
 +++ b/lib/i18n/messages/de.json
-@@ -5840,6 +5840,8 @@
+@@ -5838,6 +5838,8 @@
    "cardGift.yours": "Es gehört schon dir: Öffne Purify, und es ist da.",
    "cardGift.notFound": "Dieses Geschenk wurde nicht gefunden. Prüfe den Link in der E-Mail.",
    "cardGift.errGeneric": "Wir konnten es gerade nicht öffnen. Bitte versuche es erneut.",
@@ -4546,10 +5081,10 @@ index ea419e08e..3a9ed9d00 100644
    "community.compose.campaignsHint": "Eine Gebetsaktion, die du gestartet hast, erscheint als Karte bei deinem Beitrag.",
    "community.compose.noCampaigns": "Du hast noch keine Gebetsaktion gestartet, die alle sehen können.",
 diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
-index 0c8ccc171..07fcc3a8f 100644
+index 26ac6d77d..cbe35a98c 100644
 --- a/lib/i18n/messages/el.json
 +++ b/lib/i18n/messages/el.json
-@@ -5840,6 +5840,8 @@
+@@ -5838,6 +5838,8 @@
    "cardGift.yours": "Είναι ήδη δικό σας: ανοίξτε το Purify και είναι εκεί.",
    "cardGift.notFound": "Αυτό το δώρο δεν βρέθηκε. Ελέγξτε τον σύνδεσμο στο email.",
    "cardGift.errGeneric": "Δεν μπορέσαμε να το ανοίξουμε αυτή τη στιγμή. Δοκιμάστε ξανά.",
@@ -4559,10 +5094,10 @@ index 0c8ccc171..07fcc3a8f 100644
    "community.compose.campaignsHint": "Ένα αίτημα που ξεκινήσατε συνοδεύει την ανάρτησή σας ως κάρτα της.",
    "community.compose.noCampaigns": "Δεν έχετε ξεκινήσει ακόμη αίτημα που να μπορούν να το δουν όλοι.",
 diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
-index 36aff00c7..1a5f0690c 100644
+index b464565de..35e30910f 100644
 --- a/lib/i18n/messages/en.json
 +++ b/lib/i18n/messages/en.json
-@@ -5864,6 +5864,8 @@
+@@ -5862,6 +5862,8 @@
    "cardGift.yours": "It is already yours: open Purify and it is there.",
    "cardGift.notFound": "This gift could not be found. Check the link in the email.",
    "cardGift.errGeneric": "We could not open it just now. Please try again.",
@@ -4572,10 +5107,10 @@ index 36aff00c7..1a5f0690c 100644
    "community.compose.campaignsHint": "A campaign you started goes with your post as its card.",
    "community.compose.noCampaigns": "You have not started a campaign that everyone can see yet.",
 diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
-index d1fd79c3f..2c227f475 100644
+index f4a093ff8..be0cc512a 100644
 --- a/lib/i18n/messages/es.json
 +++ b/lib/i18n/messages/es.json
-@@ -5850,6 +5850,8 @@
+@@ -5848,6 +5848,8 @@
    "cardGift.yours": "Ya es tuyo: abre Purify y ahí está.",
    "cardGift.notFound": "No se pudo encontrar este regalo. Revisa el enlace del correo.",
    "cardGift.errGeneric": "No pudimos abrirlo ahora mismo. Inténtalo de nuevo.",
@@ -4585,10 +5120,10 @@ index d1fd79c3f..2c227f475 100644
    "community.compose.campaignsHint": "Una campaña que iniciaste acompaña tu publicación como tarjeta.",
    "community.compose.noCampaigns": "Todavía no has iniciado una campaña que todos puedan ver.",
 diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
-index 1ff04b9b3..9ccc3c48d 100644
+index 3eb8bd83f..25530db08 100644
 --- a/lib/i18n/messages/fil.json
 +++ b/lib/i18n/messages/fil.json
-@@ -5840,6 +5840,8 @@
+@@ -5838,6 +5838,8 @@
    "cardGift.yours": "Sa iyo na ito: buksan ang Purify at naroon ito.",
    "cardGift.notFound": "Hindi mahanap ang regalong ito. Suriin ang link sa email.",
    "cardGift.errGeneric": "Hindi namin ito mabuksan sa ngayon. Pakisubukan muli.",
@@ -4598,10 +5133,10 @@ index 1ff04b9b3..9ccc3c48d 100644
    "community.compose.campaignsHint": "Sasama sa iyong post, bilang card nito, ang kampanyang sinimulan mo.",
    "community.compose.noCampaigns": "Hindi ka pa nakapagsisimula ng kampanyang makikita ng lahat.",
 diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
-index e90c7f120..4ca0d6659 100644
+index 7f13e3b60..721c36b0e 100644
 --- a/lib/i18n/messages/fr.json
 +++ b/lib/i18n/messages/fr.json
-@@ -5869,6 +5869,8 @@
+@@ -5867,6 +5867,8 @@
    "cardGift.yours": "Il est déjà à vous : ouvrez Purify et il est là.",
    "cardGift.notFound": "Ce cadeau est introuvable. Vérifiez le lien dans l’e-mail.",
    "cardGift.errGeneric": "Nous n’avons pas pu l’ouvrir pour l’instant. Veuillez réessayer.",
@@ -4611,10 +5146,10 @@ index e90c7f120..4ca0d6659 100644
    "community.compose.campaignsHint": "Une campagne que vous avez lancée accompagne votre publication sous forme de carte.",
    "community.compose.noCampaigns": "Vous n’avez pas encore lancé de campagne que tout le monde puisse voir.",
 diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
-index 18c397ebe..69ee2bb39 100644
+index e5e26522c..93e52c0e4 100644
 --- a/lib/i18n/messages/hu.json
 +++ b/lib/i18n/messages/hu.json
-@@ -5840,6 +5840,8 @@
+@@ -5838,6 +5838,8 @@
    "cardGift.yours": "Már a tiéd: nyisd meg a Purifyt, és ott van.",
    "cardGift.notFound": "Ez az ajándék nem található. Ellenőrizd a hivatkozást az e-mailben.",
    "cardGift.errGeneric": "Most nem sikerült megnyitni. Kérjük, próbáld újra.",
@@ -4624,10 +5159,10 @@ index 18c397ebe..69ee2bb39 100644
    "community.compose.campaignsHint": "Az általad indított kampány kártyaként kerül a bejegyzésedhez.",
    "community.compose.noCampaigns": "Még nem indítottál olyan kampányt, amelyet mindenki láthat.",
 diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
-index d5df26abc..cfcce2077 100644
+index 45c778f7d..1f6e1e590 100644
 --- a/lib/i18n/messages/id.json
 +++ b/lib/i18n/messages/id.json
-@@ -5837,6 +5837,8 @@
+@@ -5835,6 +5835,8 @@
    "cardGift.yours": "Ini sudah milik Anda: buka Purify, dan hadiahnya ada di sana.",
    "cardGift.notFound": "Hadiah ini tidak ditemukan. Periksa tautan di email.",
    "cardGift.errGeneric": "Kami tidak dapat membukanya saat ini. Silakan coba lagi.",
@@ -4637,10 +5172,10 @@ index d5df26abc..cfcce2077 100644
    "community.compose.campaignsHint": "Kampanye yang Anda mulai disertakan pada kiriman Anda sebagai kartunya.",
    "community.compose.noCampaigns": "Anda belum memulai kampanye yang dapat dilihat semua orang.",
 diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
-index 3d026d501..94a68b588 100644
+index ffa791f1e..c030542ee 100644
 --- a/lib/i18n/messages/it.json
 +++ b/lib/i18n/messages/it.json
-@@ -5845,6 +5845,8 @@
+@@ -5843,6 +5843,8 @@
    "cardGift.yours": "È già tuo: apri Purify e lo trovi lì.",
    "cardGift.notFound": "Questo dono non è stato trovato. Controlla il link nell'email.",
    "cardGift.errGeneric": "Non siamo riusciti ad aprirlo in questo momento. Riprova.",
@@ -4650,10 +5185,10 @@ index 3d026d501..94a68b588 100644
    "community.compose.campaignsHint": "Una campagna che hai avviato accompagna il tuo post come scheda.",
    "community.compose.noCampaigns": "Non hai ancora avviato una campagna che tutti possano vedere.",
 diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
-index 72615aa42..19f215396 100644
+index 8161c6a06..e42e2c25c 100644
 --- a/lib/i18n/messages/ka.json
 +++ b/lib/i18n/messages/ka.json
-@@ -5840,6 +5840,8 @@
+@@ -5838,6 +5838,8 @@
    "cardGift.yours": "ის უკვე თქვენია: გახსენით Purify და იქ დაგხვდებათ.",
    "cardGift.notFound": "ეს საჩუქარი ვერ მოიძებნა. შეამოწმეთ ბმული წერილში.",
    "cardGift.errGeneric": "ახლა ვერ გაიხსნა. სცადეთ თავიდან.",
@@ -4663,10 +5198,10 @@ index 72615aa42..19f215396 100644
    "community.compose.campaignsHint": "თქვენ მიერ დაწყებული კამპანია პოსტს ბარათად დაერთვის.",
    "community.compose.noCampaigns": "ჯერ არ დაგიწყიათ კამპანია, რომელსაც ყველა ხედავს.",
 diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
-index a419cf173..74469e659 100644
+index 1e3fd94a9..21646b8c3 100644
 --- a/lib/i18n/messages/ne.json
 +++ b/lib/i18n/messages/ne.json
-@@ -5840,6 +5840,8 @@
+@@ -5838,6 +5838,8 @@
    "cardGift.yours": "यो पहिल्यै तपाईंको हो: Purify खोल्नुहोस्, यो त्यहीँ छ।",
    "cardGift.notFound": "यो उपहार भेटिएन। इमेलमा भएको लिङ्क जाँच गर्नुहोस्।",
    "cardGift.errGeneric": "अहिले हामीले यसलाई खोल्न सकेनौँ। कृपया फेरि प्रयास गर्नुहोस्।",
@@ -4676,10 +5211,10 @@ index a419cf173..74469e659 100644
    "community.compose.campaignsHint": "तपाईंले सुरु गर्नुभएको अभियान तपाईंको पोस्टसँग त्यसको कार्डका रूपमा जान्छ।",
    "community.compose.noCampaigns": "तपाईंले अझै सबैले देख्न सक्ने अभियान सुरु गर्नुभएको छैन।",
 diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
-index 0854ca108..09efe34f5 100644
+index d7a5cb4cf..c4eedfb92 100644
 --- a/lib/i18n/messages/pl.json
 +++ b/lib/i18n/messages/pl.json
-@@ -6005,6 +6005,8 @@
+@@ -6003,6 +6003,8 @@
    "cardGift.yours": "Jest już twój: otwórz Purify, tam go znajdziesz.",
    "cardGift.notFound": "Nie znaleziono tego prezentu. Sprawdź link w e-mailu.",
    "cardGift.errGeneric": "Nie udało się go teraz otworzyć. Spróbuj ponownie.",
@@ -4689,10 +5224,10 @@ index 0854ca108..09efe34f5 100644
    "community.compose.campaignsHint": "Rozpoczęta przez ciebie intencja zostanie dołączona do wpisu jako karta.",
    "community.compose.noCampaigns": "Nie masz jeszcze rozpoczętej intencji, którą widzą wszyscy.",
 diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
-index d482af7d8..c0e24c6e9 100644
+index a8b6ab128..6127709b3 100644
 --- a/lib/i18n/messages/pt.json
 +++ b/lib/i18n/messages/pt.json
-@@ -5845,6 +5845,8 @@
+@@ -5843,6 +5843,8 @@
    "cardGift.yours": "Já é seu: abra o Purify e ele está lá.",
    "cardGift.notFound": "Este presente não foi encontrado. Confira o link no e-mail.",
    "cardGift.errGeneric": "Não conseguimos abri-lo agora. Tente de novo.",
@@ -4702,10 +5237,10 @@ index d482af7d8..c0e24c6e9 100644
    "community.compose.campaignsHint": "Uma campanha que você iniciou acompanha sua publicação como cartão.",
    "community.compose.noCampaigns": "Você ainda não iniciou uma campanha que todos possam ver.",
 diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
-index 70b435508..31e312db1 100644
+index f494c4384..b8327fb52 100644
 --- a/lib/i18n/messages/ro.json
 +++ b/lib/i18n/messages/ro.json
-@@ -5933,6 +5933,8 @@
+@@ -5931,6 +5931,8 @@
    "cardGift.yours": "Este deja al tău: deschide Purify și este acolo.",
    "cardGift.notFound": "Acest dar nu a putut fi găsit. Verifică linkul din e-mail.",
    "cardGift.errGeneric": "Nu l-am putut deschide acum. Încearcă din nou.",
@@ -4715,10 +5250,10 @@ index 70b435508..31e312db1 100644
    "community.compose.campaignsHint": "O campanie începută de tine însoțește postarea ta, sub formă de card.",
    "community.compose.noCampaigns": "Nu ai început încă o campanie pe care să o poată vedea toți.",
 diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
-index 8d17eb380..64bc96a9b 100644
+index 45a3d7acc..59f5c25d5 100644
 --- a/lib/i18n/messages/ru.json
 +++ b/lib/i18n/messages/ru.json
-@@ -6003,6 +6003,8 @@
+@@ -6001,6 +6001,8 @@
    "cardGift.yours": "Он уже ваш: откройте Purify, и он там.",
    "cardGift.notFound": "Этот подарок не найден. Проверьте ссылку в письме.",
    "cardGift.errGeneric": "Сейчас не удалось открыть подарок. Попробуйте ещё раз.",
@@ -4728,10 +5263,10 @@ index 8d17eb380..64bc96a9b 100644
    "community.compose.campaignsHint": "Начатая вами просьба прикрепится к записи как карточка.",
    "community.compose.noCampaigns": "Вы ещё не создали просьбу, которую видят все.",
 diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
-index 055210059..648321a58 100644
+index c0e983f5c..502380e07 100644
 --- a/lib/i18n/messages/sr.json
 +++ b/lib/i18n/messages/sr.json
-@@ -5925,6 +5925,8 @@
+@@ -5923,6 +5923,8 @@
    "cardGift.yours": "Већ је ваш: отворите Purify и ту је.",
    "cardGift.notFound": "Овај поклон није пронађен. Проверите везу у имејлу.",
    "cardGift.errGeneric": "Тренутно нисмо могли да га отворимо. Покушајте поново.",
@@ -4741,10 +5276,10 @@ index 055210059..648321a58 100644
    "community.compose.campaignsHint": "Кампања коју сте започели иде уз вашу објаву као њена картица.",
    "community.compose.noCampaigns": "Још нисте започели кампању коју сви могу да виде.",
 diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
-index b4ecce001..ddb97fee7 100644
+index da81773f8..5e049f388 100644
 --- a/lib/i18n/messages/tr.json
 +++ b/lib/i18n/messages/tr.json
-@@ -5840,6 +5840,8 @@
+@@ -5838,6 +5838,8 @@
    "cardGift.yours": "Zaten sizin: Purify'ı açın, orada.",
    "cardGift.notFound": "Bu armağan bulunamadı. E-postadaki bağlantıyı kontrol edin.",
    "cardGift.errGeneric": "Şu anda açamadık. Lütfen yeniden deneyin.",
@@ -4754,10 +5289,10 @@ index b4ecce001..ddb97fee7 100644
    "community.compose.campaignsHint": "Başlattığınız bir kampanya, gönderinizle birlikte onun kartı olarak gider.",
    "community.compose.noCampaigns": "Henüz herkesin görebileceği bir kampanya başlatmadınız.",
 diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
-index f2d0c5ccf..bba347762 100644
+index 0e7cb476e..da4441529 100644
 --- a/lib/i18n/messages/uk.json
 +++ b/lib/i18n/messages/uk.json
-@@ -6002,6 +6002,8 @@
+@@ -6000,6 +6000,8 @@
    "cardGift.yours": "Він уже ваш: відкрийте Purify, і він там.",
    "cardGift.notFound": "Цей подарунок не знайдено. Перевірте посилання в листі.",
    "cardGift.errGeneric": "Зараз не вдалося відкрити подарунок. Спробуйте ще раз.",
@@ -4767,10 +5302,10 @@ index f2d0c5ccf..bba347762 100644
    "community.compose.campaignsHint": "Розпочата вами кампанія додасться до допису як картка.",
    "community.compose.noCampaigns": "Ви ще не розпочали кампанії, яку бачать усі.",
 diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
-index bc119e5b3..ebee6ee8e 100644
+index 7563c6bf8..59900bf71 100644
 --- a/lib/i18n/messages/ur.json
 +++ b/lib/i18n/messages/ur.json
-@@ -5840,6 +5840,8 @@
+@@ -5838,6 +5838,8 @@
    "cardGift.yours": "یہ پہلے ہی آپ کا ہے: Purify کھولیں، یہ وہیں ہے۔",
    "cardGift.notFound": "یہ تحفہ نہیں ملا۔ ای میل میں دیا گیا لنک چیک کریں۔",
    "cardGift.errGeneric": "ہم اسے ابھی نہیں کھول سکے۔ براہِ کرم دوبارہ کوشش کریں۔",
@@ -6381,3 +6916,16 @@ ru<ZK+*)T}G?)>`y{;@qR?)uB}kpg#bRY)0og?#C18fw(3ImP@B>eJ`W
 literal 0
 HcmV?d00001
 
+diff --git a/components/admin/tabs/ReadersTab.tsx b/components/admin/tabs/ReadersTab.tsx
+index 6d892a1a4..87c808a32 100644
+--- a/components/admin/tabs/ReadersTab.tsx
++++ b/components/admin/tabs/ReadersTab.tsx
+@@ -461,7 +461,7 @@ export function ReadersTab() {
+         {data && data.missing.length > 0 ? <Quiet>{`Not on this database yet: ${data.missing.join(", ")}.`}</Quiet> : null}
+       </div>
+ 
+-      <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,1fr)_352px]">
++      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3.5 lg:grid-cols-[minmax(0,1fr)_352px]">
+         <div className={selected ? "hidden lg:block" : undefined}>{list}</div>
+         <div className={selected ? undefined : "hidden lg:block"}>
+           {selected ? <ReaderCard key={selected} id={selected} onChanged={changed} onBack={() => setSelected(null)} /> : side}

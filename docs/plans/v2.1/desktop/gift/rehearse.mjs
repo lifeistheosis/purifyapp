@@ -219,7 +219,7 @@ try {
   await his.page.goto(`${SITE}/admin`, { waitUntil: "load" }); await his.page.waitForSelector("[data-adm-view]"); await his.page.waitForTimeout(1500);
   await his.page.evaluate(() => { location.hash = "tab=users"; });
   await step(PAYER.user_metadata.full_name);
-  await his.page.getByText("They pay for Plus.").waitFor({ timeout: 30_000 });
+  await his.page.getByText("They pay for their plan.").waitFor({ timeout: 30_000 });
   say(!(await his.page.locator('iframe[title="The email as a reader gets it"]').count()), "his tap on them: he is told the days would be lost, and there is no email");
   await his.page.getByRole("button", { name: "Send it anyway" }).click();
   await his.page.getByText("No email went with it").waitFor({ timeout: 30_000 });

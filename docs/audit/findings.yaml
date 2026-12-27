@@ -2380,9 +2380,13 @@ findings:
       the days in a second call. If the second fails, the reader is told the
       gift is still waiting, while it is spent and can not be opened again, and
       they have no days. The server's log names the account, and the days are
-      put back by hand. Read in the code, not seen to happen.
+      put back by hand. Seen to happen by the gift's checker, 12 times of 35
+      (docs/plans/v2.1/desktop/gift/check.md, fault 2). Mended for the most part
+      in docs/plans/v2.1/desktop/gift/gift.patch: each step is tried once more,
+      and if the days are still not there the gift is put back to waiting. What
+      is left is a server that stops between the two steps.
     evidence: app/api/gifts/claim/route.ts (claim_gift, then upsert_entitlement)
-    action: a plan and the owner's yes first; one database function that does both would close it, and that is SQL
+    action: the mend lands with the gift's patch in round 2; one database function that does both would close the rest, and that is SQL and the owner's yes
     safe_to_automate: false
     review: owner
 
