@@ -221,8 +221,8 @@ describe("the phone's own audio rules", () => {
     await p.layerAmbience("rain");
     vi.advanceTimersByTime(5_000);
     expect(session.type).toBe("playback");
-    // The last stops: after its fade the phone's own rules come back (the
-    // gift's chime, which a reader in church has on silent, obeys the switch).
+    // The last stops: after its fade the phone's own rules come back (a phone
+    // on silent in church is silent again).
     await p.layerAmbience("bell");
     expect(session.type).toBe("playback");
     vi.advanceTimersByTime(5_000);

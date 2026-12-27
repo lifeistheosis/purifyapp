@@ -131,8 +131,9 @@ export function cardFor(saint: Saint, workSlug: string, native: boolean): Card |
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 /** The days from Pascha of the feasts that move with it, as the registry names them. */
 const MOVABLE: Record<string, number> = {
-  "Second Sunday of Great Lent": -42,
-  "Fifth Sunday of Great Lent": -21,
+  "Second Sunday of Great Lent": -35,
+  "Fourth Sunday of Great Lent": -21,
+  "Fifth Sunday of Great Lent": -14,
   "Antipascha (Thomas Sunday)": 7,
   "Third Sunday of Pascha": 14,
 };

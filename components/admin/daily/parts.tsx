@@ -37,8 +37,11 @@ export function Segmented<T extends string>({
   /** What the switch chooses, for a screen reader. */
   label: string;
   scroll?: boolean;
-  /** Fill the width, each segment an equal share (the phone's period switch). */
-  stretch?: boolean;
+  /**
+   * Fill the width, each segment an equal share (the phone's period switch). "words" gives each its own word's width and
+   * shares out what is left: in five equal parts of a phone "This month" ran out of its button, dark on dark.
+   */
+  stretch?: boolean | "words";
   /**
    * 44px segments on a touch screen, the admin's thumb target: the period switches on a phone, and the phone menu's
    * Operations | Owner (his word, 2026-12-14: "yes make the period buttons 44px"). Set by `adm-seg-tall` in
@@ -76,7 +79,7 @@ export function Segmented<T extends string>({
           type="button"
           aria-pressed={value === id}
           onClick={() => onChange(id)}
-          className={"adm-seg-btn font-sans" + (stretch ? " flex-1" : "") + (tall ? " adm-seg-tall" : "")}
+          className={"adm-seg-btn font-sans" + (stretch === "words" ? " flex-auto !px-1.5" : stretch ? " flex-1" : "") + (tall ? " adm-seg-tall" : "")}
         >
           {text}
         </button>
@@ -422,7 +425,8 @@ export function TrendLine({
   const max = Math.max(1, ...values, ...(before ?? [])) * 1.12;
   const x = (i: number, n: number) => (i * W) / Math.max(1, n - 1);
   const y = (v: number) => height - (v / max) * height;
-  const path = (a: readonly number[]) => a.map((v, i) => `${i ? "L" : "M"}${x(i, a.length).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  // `of` is how many days the chart holds: a line that stops a day early still stands over its own days.
+  const path = (a: readonly number[], of = a.length) => a.map((v, i) => `${i ? "L" : "M"}${x(i, of).toFixed(1)},${y(v).toFixed(1)}`).join("");
   const last = values.length - 1;
   const canPick = Boolean(days && days.length === values.length);
   const picked = canPick && pick && pick.of === values.length ? pick.i : null;
@@ -510,7 +514,7 @@ export function TrendLine({
           ))}
           {soFar ? (
             <>
-              <path d={path(values.slice(0, last))} fill="none" stroke="var(--adm-ink)" strokeWidth={1.8} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              <path d={path(values.slice(0, last), values.length)} fill="none" stroke="var(--adm-ink)" strokeWidth={1.8} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
               <path
                 d={`M${x(last - 1, values.length).toFixed(1)},${y(values[last - 1]).toFixed(1)}L${x(last, values.length).toFixed(1)},${y(values[last]).toFixed(1)}`}
                 fill="none"
@@ -562,7 +566,8 @@ export function TrendLine({
             />
             <span
               aria-hidden
-              className="pointer-events-none absolute top-1 whitespace-nowrap rounded-[var(--adm-radius-sm)] border px-1.5 py-0.5 font-sans text-eyebrow tabular-nums"
+              // A picked day's count, or its money, is a figure like any other: the eye hides it.
+              className={`pointer-events-none absolute top-1 whitespace-nowrap rounded-[var(--adm-radius-sm)] border px-1.5 py-0.5 font-sans text-eyebrow tabular-nums ${SENSITIVE}`}
               style={{
                 left: `${at}%`,
                 // The label stays inside the card at either end.

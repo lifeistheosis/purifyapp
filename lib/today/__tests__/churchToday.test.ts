@@ -437,15 +437,3 @@ describe("the saint's band in a right-to-left language", () => {
     expect(band).not.toMatch(/\btext-(?:left|right)\b/);
   });
 });
-
-// Seen on the same export: in Arabic the Nativity star's line read "St. Hymns on
-// the Nativity · Ephraim the Syrian", the byline's own English run set left of
-// the title's. The title and its byline are one English run.
-describe("the Nativity star's reading in a right-to-left language", () => {
-  it("keeps the work's name and its Father's in one English run, in their order", async () => {
-    const { readFileSync } = await import("node:fs");
-    const src = readFileSync(`${process.cwd()}/components/today/NativityStarCard.tsx`, "utf8");
-    expect(src).toMatch(/<span lang="en" dir="ltr">\s*<b className="font-semibold text-paper">\{reading\.title\}<\/b>\s*\{byline\}\s*<\/span>/);
-    expect(src).not.toContain('<span lang="en" dir="ltr">{byline}</span>');
-  });
-});

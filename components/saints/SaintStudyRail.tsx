@@ -35,7 +35,7 @@ export function SaintStudyRail({ saint }: { saint: Saint }) {
               <dt className="font-sans text-caption font-semibold text-paper/55">
                 <T k={f.labelKey} />
               </dt>
-              <dd lang={f.lang} dir={textDir(f.lang)} className="mt-1 font-sans text-ui text-paper/90 leading-snug">
+              <dd lang={f.lang} dir={textDir(f.lang)} className="mt-1 font-sans text-ui text-paper/90 leading-snug rtl:text-right">
                 {f.value}
               </dd>
             </div>
@@ -55,7 +55,7 @@ export function SaintStudyRail({ saint }: { saint: Saint }) {
                   <span lang="en" dir="ltr" className="font-serif text-ui text-paper/90 leading-snug group-hover:text-gold transition-colors">
                     {feast.name}
                   </span>
-                  <span lang="en" dir="ltr" className="block font-sans text-caption text-paper/50 mt-0.5">
+                  <span lang="en" dir="ltr" className="block font-sans text-caption text-paper/50 mt-0.5 rtl:text-right">
                     {feast.date}
                   </span>
                 </>

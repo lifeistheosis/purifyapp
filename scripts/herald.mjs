@@ -14,6 +14,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { register } from "node:module";
 
+import { ownIds } from "../lib/release/ahead.mjs";
 import { contentIds, fromTree } from "./lib/content-ids.mjs";
 import { found } from "./lib/herald-found.mjs";
 
@@ -91,7 +92,7 @@ function status() {
   for (const p of untold) console.log(`        ${p}`);
 
   console.log("\n2. Enough for an update (his minimum)");
-  const have = contentIds(fromTree());
+  const have = ownIds(contentIds(fromTree()), json("data/release/ahead.json"), version);
   for (const [kind, { min }] of Object.entries(UPDATE_MINIMUM)) {
     const n = have[kind].filter((id) => !baseline.ids[kind].includes(id)).length;
     const without = n < min ? goesWithout(version, kind) : null;

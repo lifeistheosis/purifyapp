@@ -29,13 +29,13 @@ import { PrimaryButton } from "./PrimaryButton";
  *     once a pill is chosen; "Prefer not to say" is an answer and moves on at
  *     once.
  *
- * Lit is white with a soft white glow (the owner, 2026-10-28: never yellow),
- * and on Parchment, where white cannot glow, the ink with no glow. The motion
- * and the light are app/globals.css, "Where are you coming from?".
+ * A chosen pill is the page's ink, white on the night, and nothing glows (his
+ * word, 2026-12-26). The motion is app/globals.css, "Where are you coming from?".
  */
 export function WhereFrom({
   answer,
   pills = BACKGROUND_PILLS,
+  preferLast = false,
   onChoose,
   onContinue,
   onPreferNot,
@@ -44,6 +44,8 @@ export function WhereFrom({
   answer: Background | null;
   /** The pills offered, in order. With the roads on (1.9), ROAD_PILLS: one more, "Another Christian tradition". */
   pills?: readonly Background[];
+  /** "Prefer not to say" under Continue, where the first steps draw it on a computer, so that Tab goes as the eye does. */
+  preferLast?: boolean;
   onChoose: (background: Background) => void;
   onContinue: () => void;
   onPreferNot: () => void;
@@ -53,6 +55,20 @@ export function WhereFrom({
   // The line answers a pill. "Prefer not to say" has none: it moves on.
   const says = answer && answer !== "prefer-not" ? answer : null;
   const [before, after = ""] = t("onboard.background.startWith").split("{what}");
+
+  const preferNot = (
+    <button
+      type="button"
+      aria-pressed={answer === "prefer-not"}
+      onClick={onPreferNot}
+      className={`onboard-step-in inline-flex min-h-11 items-center rounded-pill px-4 font-sans text-caption transition-colors hover:text-paper ${
+        says ? "mt-0.5" : "mt-2"
+      } ${answer === "prefer-not" ? "text-paper" : "text-paper/50"}`}
+      style={{ animationDelay: "560ms" }}
+    >
+      {t("onboard.background.prefer-not")}
+    </button>
+  );
 
   return (
     <div className="flex flex-1 flex-col items-center text-center md:flex-none">
@@ -105,26 +121,17 @@ export function WhereFrom({
         ) : null}
       </div>
 
-      <button
-        type="button"
-        aria-pressed={answer === "prefer-not"}
-        onClick={onPreferNot}
-        className={`onboard-step-in inline-flex min-h-11 items-center rounded-pill px-4 font-sans text-caption transition-colors hover:text-paper ${
-          says ? "mt-0.5" : "mt-2"
-        } ${answer === "prefer-not" ? "text-paper" : "text-paper/50"}`}
-        style={{ animationDelay: "560ms" }}
-      >
-        {t("onboard.background.prefer-not")}
-      </button>
+      {preferLast ? null : preferNot}
 
       {/* The way on, at the foot over the horizon, once there is a line to have read. */}
       <div className="mt-auto w-full pt-8 md:mt-8">
         {says ? (
-          <div className="ob-rise">
+          <div className="ob-rise mx-auto max-w-[400px]">
             <PrimaryButton onClick={onContinue}>{t("onboard.continue")}</PrimaryButton>
           </div>
         ) : null}
       </div>
+      {preferLast ? preferNot : null}
     </div>
   );
 }

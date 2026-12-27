@@ -15,9 +15,10 @@
 // page has settled and never over something: the welcome questions, a
 // release's tour, a sheet, the app's opening; nor on the team's pages, a
 // sign-in, a payment or a prayer (the rules a priest's welcome keeps,
-// components/community/ClergyWelcomeHost.tsx). It waits for them, or for the
+// components/community/ClergyWelcomeHost.tsx), nor on a friend's printed card,
+// whose own box opens there. It waits for them, or for the
 // next page, and comes last of the windows that open by themselves, never
-// within a minute of another (lib/ui/windowTurns.ts). Left by "Not now", it
+// within a minute of another (lib/ui/windowTurns.ts). Closed unopened, it
 // is there again the next time they open Purify, until they open it.
 //
 // Why apiFetch and not a relative fetch: inside the native shell a relative
@@ -39,7 +40,7 @@ import { exported } from "@/lib/errors/exported";
 import { partIsHere } from "@/lib/errors/partIsHere";
 import { isOnboarded, readResumeStage } from "@/lib/onboarding/state";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
-import { OVER_THE_PAGE } from "@/lib/ui/inPageMove";
+import { OPEN_MENU, OVER_THE_PAGE } from "@/lib/ui/inPageMove";
 import { isOverlayOpen, setOverlayOpen } from "@/lib/ui/overlay";
 import { isRouteExiting } from "@/lib/ui/routeTransition";
 import { endTurn, mayTakeTurn, passTurn, takeTurn } from "@/lib/ui/windowTurns";
@@ -69,11 +70,11 @@ function theyComeFirst(pathname: string): boolean {
 
 /** Something else is on the screen, or was a moment ago, or the screen is still arriving. */
 const busy = () =>
-  !mayTakeTurn("gift") || document.visibilityState === "hidden" || isOverlayOpen() || isRouteExiting() || launchCoverUp() || document.querySelector(OVER_THE_PAGE) !== null;
+  !mayTakeTurn("gift") || document.visibilityState === "hidden" || isOverlayOpen() || isRouteExiting() || launchCoverUp() || document.querySelector(`${OVER_THE_PAGE}, ${OPEN_MENU}`) !== null;
 
 export function GiftBridge() {
   const pathname = usePathname() ?? "/";
-  const here = welcomeMayOpenOn(pathname);
+  const here = welcomeMayOpenOn(pathname) && !/^\/gift\/card\/?$/.test(pathname);
   const [gift, setGift] = useState<PendingGift | null>(null);
   const [open, setOpen] = useState(false);
 

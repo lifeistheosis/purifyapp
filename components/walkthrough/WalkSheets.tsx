@@ -172,7 +172,6 @@ export function ChaptersSheet({
         walked={walked}
         next={next}
         current={current}
-        inSheet
         onPick={onClose}
       />
     </Sheet>

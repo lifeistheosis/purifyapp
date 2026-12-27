@@ -29,7 +29,7 @@ export function SaintFacts({ saint }: { saint: Pick<Saint, "born" | "reposed" | 
           <dt className="font-sans text-caption text-paper/55">
             <T k={f.labelKey} />
           </dt>
-          <dd lang={f.lang} dir={textDir(f.lang)} className="mt-0.5 font-sans text-ui leading-snug text-paper/90">
+          <dd lang={f.lang} dir={textDir(f.lang)} className="mt-0.5 font-sans text-ui leading-snug text-paper/90 rtl:text-right">
             {f.value}
           </dd>
         </div>

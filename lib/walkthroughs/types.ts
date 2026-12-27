@@ -97,7 +97,10 @@ export type Walkthrough = {
   /** The book's name as the reader shows it: "Job". */
   bookName: string;
   title: string;
+  /** What the book is, in a sentence: the first words of its page. */
   intro: string;
+  /** How one walks it, in a sentence: the last words of its page. */
+  how: string;
   /**
    * The walk's cover: the book's icon from the read-aloud covers
    * (lib/readAloud/covers.ts), so a book wears one picture everywhere. A file
@@ -107,6 +110,10 @@ export type Walkthrough = {
   cover: string | null;
   /** Who the Father lines are from, as a note credits them. */
   fatherSource: string;
-  movements: { id: MovementId; title: string; from: number; to: number }[];
+  /**
+   * The book's parts. On its page a part is told by one line, the opening line of its first chapter's first note; `told` names
+   * another chapter of the part whose line tells it better.
+   */
+  movements: { id: MovementId; title: string; from: number; to: number; told?: number }[];
   chapters: ChapterWalk[];
 };

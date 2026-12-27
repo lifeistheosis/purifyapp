@@ -8,6 +8,7 @@ import { useChurchDay } from "@/lib/calendar/useChurchDay";
 import { useSpace } from "@/lib/onboarding/useSpace";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { useTodayAsk, WeekOnToday } from "@/components/onboarding/WeekOnToday";
 import { StreakAtRisk } from "@/components/streak/StreakAtRisk";
 import { StreakCard } from "@/components/streak/StreakCard";
 import { ChurchTodayRail } from "@/components/today/ChurchTodayRail";
@@ -19,7 +20,6 @@ import { TodayDiptychs } from "@/components/prayers/TodayDiptychs";
 import { TodayHeading } from "@/components/prayers/TodayHeading";
 import { TodayHourRule, useHeldRuleId } from "@/components/prayers/TodayHourRule";
 import { cn } from "@/lib/cn";
-import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import { TodayMasthead } from "@/components/prayers/TodayMasthead";
 import { TodayPersonalRail } from "@/components/prayers/TodayPersonalRail";
 
@@ -30,25 +30,14 @@ const QUIET_LINK =
 const TALL = "inline-flex min-h-11 items-center";
 
 /**
- * Today on a computer, drawn afresh (2.1, designs-2, his yes of 2026-12-18: "yes to both, with your two fixes on
- * Today"): the website's alone. From a computer's width the page is one grid in which each block takes its place
- * by order: the hour's prayer as the head (TodayHourRule's band), the Church's day in one row, the day's word, the
- * day's prayers across the width (the head's own prayer gone from its column), and the reader's own thread last.
- * No dateline and no Jesus Prayer at the foot (his word); the prayer of the heart keeps its place on Prayers and in
- * Learn to pray. The two column wrappers dissolve there (`lg:contents`), so nothing renders twice. Below that
- * width the page is as it was, and the apps' builds keep every class as it was on every screen, a tablet's too.
- */
-const WIDE = !IS_STATIC_EXPORT;
-
-/**
  * The body of /prayers/today.
  *
  * This is the WEB's only Today surface: app/page.tsx puts TodayMobileV3
  * behind <NativeOnly> and the marketing home behind <WebOnly>, so a desktop
  * reader who wants the day has this page and nothing else. It is laid out
- * for that job: the dateline and the day's register, then the one act the
- * hour asks for, then the day's word, then the day's prayers, with the
- * Church's own reckoning of the day in a second column beside them.
+ * for that job: the first screen (the day, a greeting and the prayer the hour
+ * asks for), then the day's word, the Church's own reckoning of the day and
+ * the day's prayers.
  *
  * On a phone (1.7, the owner's note 16) it is today's prayers and nothing
  * the Today tab already shows: the dateline, the act, the day's prayers as a
@@ -90,7 +79,16 @@ const WIDE = !IS_STATIC_EXPORT;
  * root. Keep both rules anyway. The next inline overlay somebody adds to
  * this tree will need them, and finding out the hard way costs a beta cycle.
  */
-export function PrayersTodayClient({ verse }: { verse?: ReactNode }) {
+/*
+ * `first`: the website's first screen, "The hour" (2.1, his pick of 2026-12-27: components/today/FirstScreen.tsx), handed
+ * down by the page with its script. With it the page is the website's: on a computer one grid in which each block takes
+ * its place by order, the Church's day, the day's word, the day's prayers (Begin's own prayer gone from its column) and
+ * the reader's thread last. The two column wrappers dissolve there (`lg:contents`), so nothing renders twice. Without it
+ * this is the apps' "Today's prayer", opened from Prayers, whose own Today carries the same first screen. Which of the
+ * two is a word of the server's, never of this file's: in the browser every app says it is the website.
+ */
+export function PrayersTodayClient({ verse, first = null }: { verse?: ReactNode; first?: ReactNode }) {
+  const wide = first !== null;
   const { t } = useTranslate();
   const day = useChurchDay();
   // No fast set on a Catholic's or a Protestant's day (lib/onboarding/road.ts, fastApplies).
@@ -98,6 +96,8 @@ export function PrayersTodayClient({ verse }: { verse?: ReactNode }) {
   const [calendarStyle] = useCalendarStyleDefault();
   // The standard prayer the head's band holds, to leave its column on a computer (the overseer's fix).
   const held = useHeldRuleId();
+  // The first week, on the website alone: the apps have it on their own Today (components/today/TodayMobileV3.tsx).
+  const ask = useTodayAsk();
 
   // The day's liturgical tone, as colour only, on one hairline. Nothing on
   // this page renders the tone's NAME: currentSeason(), movableLabelOn() and
@@ -114,31 +114,34 @@ export function PrayersTodayClient({ verse }: { verse?: ReactNode }) {
 
   return (
     <div className="relative min-h-screen bg-night" style={toneStyle}>
+      {/* A new reader's day, or the offer to keep their place: first on the page, while there is one. */}
+      {first ? (
+        <div className="tf-week">
+          <WeekOnToday ask={ask} />
+        </div>
+      ) : null}
+      {first}
+
       {/* max-w and px match components/nav/AppNav.tsx and
           components/layout/Footer.tsx exactly, so the H1's left edge lands on
           the Purify wordmark's at every width. Do not change one without the
           others. */}
-      <div className={cn("relative mx-auto w-full max-w-[680px] px-5 py-10 md:px-8 md:py-12 lg:max-w-[1240px] lg:pb-24", WIDE && "lg:pt-10")}>
-        {/* The dateline: not on a computer (his word on designs-1). */}
-        <div className={cn(WIDE && "lg:hidden")}>
-          <TodayMasthead day={day} />
-        </div>
+      <div className="relative mx-auto w-full max-w-[680px] px-5 py-10 md:px-8 md:py-12 lg:max-w-[1240px] lg:pb-24">
+        {first ? null : <TodayMasthead day={day} />}
 
-        <div className={WIDE ? "lg:grid lg:grid-cols-3 lg:items-start lg:gap-x-8" : "lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-x-10"}>
+        <div className={wide ? "lg:grid lg:grid-cols-3 lg:items-start lg:gap-x-8" : "lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-x-10"}>
           {/* ── The reader's column: the act, the word, the choice ──────── */}
-          <div className={cn("min-w-0", WIDE && "lg:contents")}>
+          <div className={cn("min-w-0", wide && "lg:contents")}>
             {/* From 6 pm, a streak going and today not kept. Nothing otherwise. */}
-            <StreakAtRisk className={cn("mb-8", WIDE && "lg:order-2 lg:col-span-3 lg:mb-0 lg:mt-6")} />
-            <div className={cn(WIDE && "lg:order-1 lg:col-span-3")}>
-              <TodayHourRule wide={WIDE} />
-            </div>
+            <StreakAtRisk waits={ask === "day"} className={cn("mb-8", wide && "lg:order-1 lg:col-span-3 lg:mb-10")} />
+            {first ? null : <TodayHourRule />}
 
             {/* The day's word. The single art object on the page, and the
                 only block that changes every one of the 366 days. The
                 computer's: a phone has it on the Today tab. */}
             <section
               aria-labelledby="today-verse"
-              className={cn("mt-10 hidden md:block native-md-hidden", WIDE && "lg:order-4 lg:col-span-3 lg:mx-auto lg:mt-16 lg:w-full lg:max-w-[880px]")}
+              className={cn("hidden md:block native-md-hidden", wide ? "lg:order-2 lg:col-span-3 lg:mx-auto lg:w-full lg:max-w-[880px]" : "mt-10")}
             >
               {verse ?? (
                 <div
@@ -150,33 +153,33 @@ export function PrayersTodayClient({ verse }: { verse?: ReactNode }) {
 
             {/* Your first Liturgy (1.7): the week of the day the reader chose
                 in the guide, under the day's word as on the apps' Today. */}
-            <FirstLiturgyReminder className={cn("mt-6", WIDE && "lg:order-6 lg:mt-16")} />
+            <FirstLiturgyReminder className={cn("mt-6", wide && "lg:order-6 lg:mt-16")} />
 
             {/* Your name day (1.8), on that day only, as on the apps' Today. */}
-            <NameDayCard className={cn("mt-6", WIDE && "lg:order-6 lg:mt-16")} />
+            <NameDayCard className={cn("mt-6", wide && "lg:order-6 lg:mt-16")} />
 
             {/* The day's prayers (1.7): the daily rule and the Hours down one
                 line, by part of the day, the part the clock is in lit. The
                 reader keeps every route on all 366 days, including the
                 Evening Rule at 8am. */}
-            <section aria-labelledby="today-pray" className={cn("mt-12", WIDE && "lg:order-5 lg:col-span-3 lg:mt-16")}>
+            <section aria-labelledby="today-pray" className={cn("mt-12", wide && "lg:order-5 lg:col-span-3 lg:mt-16")}>
               <TodayHeading id="today-pray">
                 {t("prayers.timeline.title")}
               </TodayHeading>
-              <DayTimeline variant="day" columns={WIDE} held={held ?? null} waiting={held === undefined} className={cn("mt-5", WIDE && "lg:mt-6")} />
+              <DayTimeline variant="day" columns={wide} held={held ?? null} waiting={held === undefined} className={cn("mt-5", wide && "lg:mt-6")} />
               {/* Chants (1.7): the library, where the Anthem's row was. min-w-11:
                   the word alone was 43px wide, a pixel short of a finger's 44
                   (the pre-build gate's first run, gate-run-1.md). */}
-              <Link href="/chants" className={cn(`mt-6 inline-flex min-h-11 min-w-11 items-center ${QUIET_LINK}`, WIDE && "lg:hidden")}>
+              <Link href="/chants" className={cn(`mt-6 inline-flex min-h-11 min-w-11 items-center ${QUIET_LINK}`, wide && "lg:hidden")}>
                 {t("chants.title")}
               </Link>
             </section>
           </div>
 
           {/* ── The Church's column, and the reader's own thread ────────── */}
-          <div className={cn("mt-14 min-w-0 space-y-12 lg:mt-0", WIDE && "lg:contents lg:space-y-0")}>
+          <div className={cn("mt-14 min-w-0 space-y-12 lg:mt-0", wide && "lg:contents lg:space-y-0")}>
             {/* The reader's streak, red, with the week under it. */}
-            <StreakCard className={cn(WIDE && "lg:order-6 lg:mt-16")} />
+            <StreakCard className={cn(wide && "lg:order-6 lg:mt-16")} />
 
             {/* ChurchTodayRail is the SAME component the native Today tab
                 renders. That is the point: one component answers "what does
@@ -185,12 +188,12 @@ export function PrayersTodayClient({ verse }: { verse?: ReactNode }) {
                 Since 1.8 it is three bands (the saint with his face and his
                 window, the fast as marks, the day's readings) and the rest
                 of the day as rows, the same here as on the phone. */}
-            <section aria-labelledby="today-church" className={cn("hidden md:block native-md-hidden", WIDE && "lg:order-3 lg:col-span-3 lg:mt-6")}>
-              <TodayHeading id="today-church" className={cn(WIDE && "lg:sr-only")}>
+            <section aria-labelledby="today-church" className={cn("hidden md:block native-md-hidden", wide && "lg:order-3 lg:col-span-3 lg:mt-16")}>
+              <TodayHeading id="today-church">
                 {t("today.churchToday")}
               </TodayHeading>
-              <div className={cn("mt-4", WIDE && "lg:mt-0")}>
-                <ChurchTodayRail row={WIDE} />
+              <div className={cn("mt-4", wide && "lg:mt-6")}>
+                <ChurchTodayRail row={wide} said={wide} />
               </div>
             </section>
 
@@ -198,14 +201,14 @@ export function PrayersTodayClient({ verse }: { verse?: ReactNode }) {
             <TodayDiptychs
               heading={t("prayers.today.diptychHeading")}
               namedayLabel={t("prayers.today.namedayNote")}
-              className={cn(WIDE && "lg:order-6 lg:mt-16")}
+              className={cn(wide && "lg:order-6 lg:mt-16")}
             />
 
-            <div className={cn("hidden space-y-12 md:block native-md-hidden", WIDE && "lg:contents lg:space-y-0")}>
-              <TodayPersonalRail className={cn(WIDE && "lg:order-6 lg:mt-16")} />
+            <div className={cn("hidden space-y-12 md:block native-md-hidden", wide && "lg:contents lg:space-y-0")}>
+              <TodayPersonalRail className={cn(wide && "lg:order-6 lg:mt-16")} />
 
               {/* Quiet on the ~358 days a year with no firmly dated event. */}
-              {day && <OnThisDayHistory date={day.today} style={calendarStyle} className={cn(WIDE && "lg:order-6 lg:mt-16")} />}
+              {day && <OnThisDayHistory date={day.today} style={calendarStyle} className={cn(wide && "lg:order-6 lg:mt-16")} />}
             </div>
           </div>
         </div>
@@ -216,7 +219,7 @@ export function PrayersTodayClient({ verse }: { verse?: ReactNode }) {
             left on a measure. */}
         <section
           aria-labelledby="today-heart"
-          className={cn("mt-16 border-t border-paper/12 pt-12 lg:mt-20", WIDE && "lg:hidden")}
+          className={cn("mt-16 border-t border-paper/12 pt-12 lg:mt-20", wide && "lg:hidden")}
         >
           <TodayHeading id="today-heart">{t("prayers.jesusPrayer")}</TodayHeading>
 

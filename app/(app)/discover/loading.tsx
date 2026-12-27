@@ -7,9 +7,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
  * blank night surface. This mirrors the real shape of the screen, so the swap
  * to content is a change of contents rather than a change of layout.
  *
- * The shape is the doors as tiles two across (components/discover/DoorTiles.tsx).
- * The lines under them are not drawn here: whether they stand is the reader's
- * own answer, which a server cannot know.
+ * The shape is the doors as wide tiles, their words inside (components/discover/DoorTiles.tsx).
  *
  * `cascade cascade-tight` for the same reason: the placeholders arrive in the
  * same order and at the same pace the real rows will.
@@ -28,10 +26,10 @@ function DiscoverOutline() {
       </div>
 
       <div className="cascade cascade-tight px-5 pt-6 pb-10">
-        {/* The tiles: a phone's first screen holds about ten. */}
-        <div className="grid grid-cols-2 gap-3 min-[700px]:grid-cols-3 min-[700px]:gap-4">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <Skeleton key={i} weight="faint" rounded="rounded-[20px]" className="aspect-[4/3] w-full" />
+        {/* The tiles: three and a part stand on a phone's first screen, more on a tablet's. */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Skeleton key={i} weight="faint" rounded="rounded-[22px]" className="aspect-[11/5] w-full md:aspect-[16/9]" />
           ))}
         </div>
       </div>

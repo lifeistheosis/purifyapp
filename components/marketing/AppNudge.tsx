@@ -10,7 +10,7 @@ import { goingDone } from "@/lib/nav/going";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
 import { useDraggableSheet } from "@/lib/ui/useDraggableSheet";
-import { endTurn, minuteGone } from "@/lib/ui/windowTurns";
+import { endTurn, minuteGone, someoneIsUp } from "@/lib/ui/windowTurns";
 import { useMobileStore, type StoreId } from "@/lib/platform/mobileWeb";
 import { readStoreRatings, type StoreRatings } from "@/lib/marketing/storeRatings";
 import { StoreButton, StoreRating } from "./storeBits";
@@ -40,7 +40,8 @@ import { StoreButton, StoreRating } from "./storeBits";
  *
  * It keeps a minute's distance from the windows that open by themselves, and
  * they from it (lib/ui/windowTurns.ts): a tap within that minute goes where it
- * goes, and a later one is asked.
+ * goes, and a later one is asked. Nor does it come over the first week's card on
+ * Today, which is asking already.
  *
  * It never interrupts a task already under way: signing in or up, an account,
  * checkout and orders, email preferences, a purchase, the gift an EIKON card
@@ -136,7 +137,7 @@ export function AppNudge() {
     if (!store) return;
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (seen() || inTask(window.location.pathname) || !minuteGone()) return;
+      if (seen() || inTask(window.location.pathname) || !minuteGone() || someoneIsUp()) return;
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
       let url: URL;

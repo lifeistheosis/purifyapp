@@ -272,3 +272,113 @@ the best old public-domain picture is taken wherever it is held. The
 questions under "What cannot be settled without a lawyer" stay open; his
 decision is made knowing them.
 
+## Read again, 2026-12-27
+
+Saint Additions, on the Overseer's word of December 27: the list was made on
+November 11, and icons have come in since. **No picture in the app is changed
+by this**, and the law above was not read again.
+
+**What was read.** The 82 icons added or changed since November 11, 81 of
+them at their own pages, for where the work is held and not where its
+photograph is. (The last, the Empress Irene's coin, is the Art Institute of
+Chicago's by its own record. The museum's site was closed to us.) Then every
+other picture under `public/`: by its record, and at its page wherever the
+record named Greece or Italy, or named no home for a Greek or an Italian
+work. And by eye, the pictures that go out: the website's screens of the app
+and the letters' pictures.
+
+**They are kept as the first 31 are kept.** The app shows them all, by his
+word above. None goes into an advertisement, a card, a letter, the front page,
+a store picture or merchandise. Each has its row in
+`lib/marketing/heritagePictures.ts`, under the name it has here.
+
+### Greece, read again (16)
+
+| Where | Work | The app's pictures | Read at |
+|---|---|---|---|
+| Vatopedi Monastery, Mount Athos | icon, about 1300 | St Demetrius the Myrrh-Streaming | [Commons](https://commons.wikimedia.org/wiki/File:Saint_Demetrios,_icon_from_Vatopedi.png) |
+| Vatopedi Monastery, Mount Athos | miniature, Codex 47, folio 82, 1763 | St Symeon of Thessalonica | [Commons](https://commons.wikimedia.org/wiki/File:Symeon_of_Thessaloniki.jpg) |
+| Hilandar Monastery, Mount Athos | icon of a Deesis, 14th century | the Apostle Matthew (also the cover of his Gospel) | Our photograph's page names no home. [Another photograph of it](https://commons.wikimedia.org/wiki/File:Evangelist_Math%C3%A4us_Deesis_Ikone_14_Jh._Hilandar.jpg) does, and [a third](https://www.traditions-monastiques.com/en/first-names-de-m-to-o/544-saint-matthew-apostle-ic-216.html). Laid beside ours: the same letters, the same crack and paint loss |
+| Hilandar Monastery, Mount Athos | icon, late 16th or early 17th century | St Eutychius of Constantinople | [the Orthodox Encyclopedia](https://www.pravenc.ru/text/187544.html) |
+| Dionysiou Monastery, Mount Athos | frescoes of 1547 | St John Climacus, St Metrophanes of Constantinople | [Commons](https://commons.wikimedia.org/wiki/File:Agios_Ioannes_Klimakos_Dionysiou.jpg), [Commons](https://commons.wikimedia.org/wiki/File:Agios_Metrophanes_Konstantinoupoleos_Dionysiou.jpg) |
+| Stavronikita Monastery, Mount Athos | fresco of 1545 | St Andrew of Crete | [Commons](https://commons.wikimedia.org/wiki/File:Agios_Andreas_Krites_Stavronikita.jpg) |
+| "Athonite" (neither page names the church) | wall paintings, 14th to 15th century | St Sophronius of Jerusalem, and St Anthony the Great (his page's icon), which Commons files under Dionysiou | [Commons](https://commons.wikimedia.org/wiki/File:Athonite_Fresco_Icon_of_Saint_Sophronios_of_Jerusalem.jpg), [Commons](https://commons.wikimedia.org/wiki/File:Saint_Anthony_the_Great_Athonite_Icon_2.jpg) |
+| Simonos Petra Monastery, Mount Athos | the monastery itself, photographed in 2024 | the sea's picture among the ambience sounds | [Commons](https://commons.wikimedia.org/wiki/File:Simonopetra_Monastery,_Mount_Athos.jpg) |
+| The Benaki Museum, Athens | icon by Stephanos Tzangarolas, 1688, once a side door of the Holy Trinity, Corfu | St James the Brother of the Lord (also the cover of his Epistle) | [the museum's entry at Google Arts](https://artsandculture.google.com/asset/oQHsqkzypQ-kFw), [Commons](https://commons.wikimedia.org/wiki/File:Tzangarolas_Stephanos_-_St_James_the_Brother_of_the_Lord_-_Google_Art_Project.jpg) |
+| The Benaki Museum, Athens | icon by Andreas Ritzos, 1449 to 1450 | the reading room's cover for Love (St John the Theologian) | [Commons](https://commons.wikimedia.org/wiki/File:Ritzos_Andreas_-_St_John_the_Theologian_writing_his_Revelations_on_an_open_scroll_-_Google_Art_Project.jpg) |
+| The Benaki Museum, Athens | icon by Emmanuel Tzanes, 1657 | the cover of St Mark's Gospel | [Commons](https://commons.wikimedia.org/wiki/File:Tzanes_Emmanuel_-_St_Mark_the_Evangelist_-_Google_Art_Project.jpg) |
+| The Byzantine and Christian Museum, Athens | icon, 14th century | the shop's print of the Archangel Michael | [Commons](https://commons.wikimedia.org/wiki/File:Icon_of_Saint_Michael_(14th_c.,_Byzantine_museum).jpg) |
+| The Ephorate of Antiquities of the City of Thessaloniki | icon of 1845 | the shop's mounted icon of Christ the Bridegroom | [the National Archive of Monuments, at searchculture.gr](https://www.searchculture.gr/aggregator/edm/mnam/000150-248435) |
+| Greek, place not recorded | icon, 19th century | St Niphon II of Constantinople | [Commons](https://commons.wikimedia.org/wiki/File:Nephon_II_of_Constantinople_Icon.jpg) |
+
+### Italy, read again (6)
+
+| Where | Work | The app's pictures | Read at |
+|---|---|---|---|
+| The Museum of Icons, the Hellenic Institute, Venice | icon by Emmanuel Lambardos, 1602 | St Prochorus (also the cover of the Revelation, and Purify Plus's picture) | [Commons](https://commons.wikimedia.org/wiki/File:John_the_Evangelist_and_Prochorus_by_E.Lambardos_(1602).jpg) |
+| The Museum of Icons, the Hellenic Institute, Venice | icon by Emmanuel Lambardos, first decades of the 17th century | St Menas of Egypt | [Commons](https://commons.wikimedia.org/wiki/File:S.Menas_by_E.Lambardos_(17th_c.).jpg) |
+| Biblioteca Estense, Modena | Mutinensis gr. 122, 15th century | History's portrait of Constantine XI | [Commons](https://commons.wikimedia.org/wiki/File:162_-_Constantine_XI_Palaiologos_(Mutinensis_-_color).png) |
+| Biblioteca Nazionale Marciana, Venice | Buondelmonti's Liber insularum, 1420s to 1430s | History's old map of Constantinople | [Commons](https://commons.wikimedia.org/wiki/File:Constantinople_mediaeval_map.jpg) |
+| Palazzo Medici Riccardi, Florence | fresco by Benozzo Gozzoli, 1459 to 1461 | History's picture for the Council of Florence | [Commons](https://commons.wikimedia.org/wiki/File:Gozzoli,_Benozzo_-_Cavalcata_dei_Re_Magi_-_Ioannes_VIII_Palaiologus.jpg) |
+| The Arian Baptistery, Ravenna | mosaic, about 500 | the shop's mounted icon of the Theophany | [Commons](https://commons.wikimedia.org/wiki/File:Baptistery.Arians06.jpg) |
+
+### Not known (5)
+
+Each is a Greek or an Italian work, and nothing that was read names its home.
+**None is guessed.** They stand on the list as not known, the careful way, and
+a row comes off on the day its home is found in another country.
+
+| Work | The app's pictures | What was read |
+|---|---|---|
+| Icon signed by Konstantinos Tzanes, 1670 | the Apostle Thomas | [Its page](https://commons.wikimedia.org/wiki/File:Saint_Thomas_K._Tzanes.png), and three searches. Its record in Wikidata (Q113240317) did not open to us |
+| Cretan icon, 16th to 17th century | St Cyril of Alexandria | [Its page](https://commons.wikimedia.org/wiki/File:Cretan_Icon_of_Saint_Kyrillos_and_Saint_Athanasios_of_Alexandria.jpg), and the page it was taken from |
+| A fresco, used with permission | St Lupus of Thessaloniki | Its record names no place. The same painting stands at johnsanidopoulos.com, which names none either. Pages of his day at four more sites did not help |
+| Panagiotis Zografos for General Makriyannis | History's painting of the fall of Constantinople | [Its page](https://commons.wikimedia.org/wiki/File:Zografos-Makriyannis_02_The_fall_of_Konstantinople.jpg): a scan from an album. One set is in the Gennadius Library, Athens, another at Windsor, and the page does not say which this is |
+| The decree of July 6, 1439 | History's picture of the union decree of 1439 | [Its page](https://commons.wikimedia.org/wiki/File:Union_1439.jpg): from a book of facsimiles, no keeper named. More than one original was signed at Florence |
+
+### Read, and left off
+
+So that nobody has to read them for this again. The name or the record says
+Greece or Italy, and none has a row:
+
+- **Not in Greece:** the Ten Martyrs of Crete (the Petit Palais, Paris), St
+  Gregory Palamas (the Pushkin Museum, Moscow), St Anysia of Thessaloniki
+  and St Theophano (the Vatican Library), St Cosmas of Aetolia (the monastery
+  at Kolkondas, Albania), St Anthony's cover (an icon of the Levant), and the
+  shop's Portaitissa (a Russian icon, by Ivan Stefanov).
+- **Not in Italy:** St Clement of Rome (a mosaic of St Sophia, Kyiv), St
+  Sixtus (Botticelli, in the Sistine Chapel, which is the Vatican's), St
+  Agatho, St Melania the Younger, St Onesimus and St Stachys (the Vatican
+  Library), St Eugenia of Rome (a Russian print), St Celestine of Rome (the
+  Getty Research Institute's book), St Leo's cover (the Prado, Madrid), the
+  Emperor Theodosius's cover (the National Gallery, London), St Anianus and
+  his cover (the Gemäldegalerie, Berlin), and Pisanello's drawing at the
+  Council of Florence (the Louvre, Paris).
+- **No old work of one place:** St Nektarios of Aegina (a photograph of
+  before 1908), St Nikodemos the Hagiorite (an engraving) and the woodcut of
+  the Council of Florence (a page of the Nuremberg Chronicle), of which there
+  are many copies, St Titus and St Myron of Crete (icons of our own time, used
+  with permission), and the look called Holy Mountain (drawn from a plate in a
+  London book of 1887).
+- **In Greece, and left off:** the bell among the ambience sounds, a chapel's
+  bell gable at Trachili in Euboea, photographed in 2016. Its page names no
+  monument and no age.
+
+### Two uses the list does not see
+
+- **Purify Plus.** The window that offers Plus, and the apps' own page of it,
+  show three of them: St Prochorus of Venice as the picture
+  (`premium/scribe.v1.webp`), and St Catherine and St Anthony among the
+  journal's covers (`lib/premium/plusParts.ts`). "Keep the paid tier clear of
+  them", above, speaks of this. His to decide.
+- **The shop.** Its three stand among the pictures of the first trial goods
+  (`data/shop/seed-products.json`). The live shop showed none of the three on
+  December 27. The National Archive of Monuments gives its record of the
+  Bridegroom under CC BY-NC 4.0, no commercial use, where
+  `docs/licensing/SHOP_MEDIA.md` has "Public domain" from Commons.
+
+### What could not be opened
+
+Wikidata, Wikipedia and Commons' picture host answered "too many requests"
+and were left alone. The Archive's own page of the Bridegroom came without its
+words, so its record was read at searchculture.gr.

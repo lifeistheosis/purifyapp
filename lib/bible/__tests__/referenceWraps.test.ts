@@ -77,8 +77,6 @@ describe("the screens that draw a reading's reference", () => {
       ["components/today/ChurchTodayRail.tsx", 1],
       // One since 1.7: the day's verse names its book in the reader's language.
       ["components/today/VerseOfDayView.tsx", 1],
-      // One since 1.6: the Bible tab draws each reading as a row, in one loop.
-      ["components/mobile/BibleAppointedToday.tsx", 1],
       // One since 1.7.1: the calendar on a phone draws the chosen day's
       // readings as rows, in one loop; and since 2.1 on every width (the
       // computer's own page, with its two drawings, is gone).
@@ -95,6 +93,14 @@ describe("the screens that draw a reading's reference", () => {
       // Nothing draws a reference that has not been through it.
       expect(bare, path).toBe(0);
     }
+  });
+
+  it("the Bible's front page draws each place of a reading through it, its book in the reader's language (note 70)", () => {
+    const source = readFileSync(join(root, "components/bible/front/BibleFront.tsx"), "utf8");
+    // A Gospel out of several places is divided first, and each place keeps its line.
+    expect(source).toContain("<Reference>{n < all.length - 1 ? `${place};` : place}</Reference>");
+    expect(source.match(/referenceIn\(/g)).toHaveLength(1);
+    expect(source).toContain("{placesIn(item, books).map((place, n, all) => (");
   });
 
   it("draw a track's title through Reference in Now Playing", () => {

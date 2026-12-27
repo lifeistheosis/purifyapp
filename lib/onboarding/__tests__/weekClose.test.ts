@@ -187,7 +187,8 @@ describe("the close on Today", () => {
 
   it("is dark behind the day's frame: the week's hook says nothing of it with the frame off", () => {
     const hook = code("lib/onboarding/useWeek.ts");
-    expect(hook).toContain("const after = afterToday(state, today) ? stepAfter(steps) : null;");
+    expect(hook).toContain("const beyond = afterWeek(state, steps);");
+    expect(hook).toContain("after: afterToday(state, today) ? beyond : null");
     expect(hook).toMatch(/if \(!dayFrameEnabled\(\) \|\| !afterToday\(state, today\)\) return false;/);
   });
 

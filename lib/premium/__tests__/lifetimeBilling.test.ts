@@ -14,8 +14,8 @@ import type { GoogleSub } from "@/lib/billing/revenuecatGoogle";
 import type { RcSubscription } from "@/lib/billing/revenuecatV2";
 import { lifetimeChargedEmail, lifetimeReminderEmail, lifetimeThanksEmail, plusOffForProEmail } from "@/lib/email/templates/account";
 
-import { chargesForPlus, paysForPro, planOf, planOtherBilling, proAhead, proRuns, remindNow, storeOf, storeOfSource } from "../lifetimeBilling";
-import { plusBesidePro, refundDoubleCharge, remindBeforeCharge, settleOnPro, settleOtherBilling, type BillingDeps } from "../lifetimeBilling.server";
+import { chargesForPlus, paysForPro, planOf, planOtherBilling, plusLeft, proAhead, proRuns, remindNow, storeOf, storeOfSource } from "../lifetimeBilling";
+import { plusBesidePro, refundDoubleCharge, remindBeforeCharge, settleOnPro, settleOtherBilling, undoPlus, type BillingDeps } from "../lifetimeBilling.server";
 import { lifetimeOpen } from "../lifetimeServer";
 
 const NOW = new Date("2026-12-10T12:00:00Z");
@@ -28,6 +28,8 @@ const sub = (over: Partial<RcSubscription>): RcSubscription => ({
   status: "active",
   auto_renewal_status: "will_renew",
   current_period_ends_at: NOW.getTime() + 20 * DAY,
+  ends_at: null,
+  changes_product: false,
   gives_access: true,
   entitlements: null,
   environment: "production",
@@ -64,6 +66,16 @@ describe("the rules", () => {
     expect(planOtherBilling([sub({ id: "play", store: "play_store", current_period_ends_at: Date.parse("2026-12-20T09:00:00Z") })], null, null).remind).toEqual([
       { id: "play", store: "google", chargeOn: "2026-12-20" },
     ]);
+  });
+
+  it("know that a Plus charged for its next month a day early charges again after that one; one set to become another plan is left alone (audit F-65)", () => {
+    const early = { auto_renewal_status: "has_already_renewed", current_period_ends_at: Date.parse("2026-12-11T09:00:00Z"), ends_at: Date.parse("2027-01-11T09:00:00Z"), entitlements: ["plus"] };
+    expect(planOtherBilling([sub({ id: "web", ...early }), sub({ id: "apple", store: "app_store", ...early })], "google")).toMatchObject({
+      cancel: ["web"],
+      remind: [{ id: "apple", store: "apple", chargeOn: "2027-01-11" }],
+    });
+    const changing = { auto_renewal_status: "will_change_product", changes_product: true, entitlements: ["plus"] };
+    expect(planOtherBilling([sub({ id: "web", ...changing }), sub({ id: "apple", store: "app_store", ...changing })], "google")).toMatchObject({ cancel: [], remind: [] });
   });
 
   it("leave Pro alone, whether RevenueCat names it or it is in the store Pro was just paid for in", () => {
@@ -132,6 +144,8 @@ describe("who pays for Pro, on RevenueCat's word alone", () => {
     ];
     expect(paysForPro([plus], null, NOW)).toBe("no");
     for (const over of given) expect(paysForPro([plus, pro(over)], null, NOW), JSON.stringify(over)).toBe("no");
+    // One that is not theirs to pay leaves nothing open when it has no name either.
+    for (const over of given.slice(0, 5)) expect(paysForPro([plus, pro({ ...over, entitlements: null })], null, NOW), JSON.stringify(over)).toBe("no");
   });
 
   it("not known: not read, nothing shown, or one that is unnamed or unsettled", () => {
@@ -151,10 +165,65 @@ describe("who pays for Pro, on RevenueCat's word alone", () => {
     expect(paysForPro([sub({ entitlements: null }), pro()], null, NOW)).toBe("yes");
   });
 
+  it("counts the next period once it is charged for: the App Store charges up to a day before this one ends", () => {
+    const soon = NOW.getTime() + 5 * 3_600_000, month = NOW.getTime() + 30 * DAY;
+    const ahead = { store: "app_store", auto_renewal_status: "has_already_renewed", current_period_ends_at: soon, ends_at: month };
+    expect(paysForPro([plus, pro(ahead)], null, NOW)).toBe("yes");
+    // A free trial in its last hours, with the first month paid for.
+    expect(paysForPro([plus, pro({ ...ahead, status: "trialing" })], null, NOW)).toBe("yes");
+    // The next period is another product's: it may be the step down to the very Plus that was charged, so nothing is called a second payment.
+    expect(paysForPro([plus, pro({ ...ahead, changes_product: true })], null, NOW)).toBe("not known");
+    // A free trial, whatever is left of it, is paid for by its next period alone.
+    const trial = { ...ahead, status: "trialing", current_period_ends_at: NOW.getTime() + 3 * DAY };
+    expect(paysForPro([plus, pro(trial)], null, NOW)).toBe("yes");
+    expect(paysForPro([plus, pro({ ...trial, changes_product: true })], null, NOW)).toBe("not known");
+    // Until then the change is only planned, and the Pro that runs is still theirs to the end.
+    expect(paysForPro([plus, pro({ changes_product: true, ends_at: NOW.getTime() + 20 * DAY })], null, NOW)).toBe("yes");
+    // Not charged for: both dates are one, and Pro's last day is Pro's last day.
+    expect(paysForPro([plus, pro({ store: "app_store", current_period_ends_at: soon, ends_at: soon })], null, NOW)).toBe("no");
+    expect(paysForPro([plus, pro({ status: "trialing", ends_at: NOW.getTime() + 20 * DAY })], null, NOW)).toBe("no");
+  });
+
   it("API v1 can say yes for Google Play, and never no", () => {
     expect(paysForPro(null, [gsub({ isPro: true, paysForPro: true })], NOW)).toBe("yes");
     expect(paysForPro(null, [gsub({ isPro: true })], NOW)).toBe("not known");
     expect(paysForPro(null, [], NOW)).toBe("not known");
+  });
+});
+
+describe("what is left of Plus once Pro is over, on RevenueCat's word alone", () => {
+  const plus = (over: Partial<RcSubscription> = {}) => sub({ id: "plus", store: "play_store", entitlements: ["plus"], ...over });
+  const pro = (over: Partial<RcSubscription> = {}) => sub({ id: "pro", entitlements: ["pro"], gives_access: false, status: "expired", ...over });
+  const inDays = (days: number) => NOW.getTime() + days * DAY;
+  const day = (days: number) => new Date(inDays(days)).toISOString();
+
+  it("its own last day, store and renewal, whoever pays for it and whatever ended beside it", () => {
+    expect(plusLeft([pro(), plus()], NOW)).toEqual({ until: day(20), source: "google", renews: true });
+    expect(plusLeft([plus({ auto_renewal_status: "will_not_renew" })], NOW)).toMatchObject({ renews: false });
+    for (const [store, source] of [["rc_billing", "stripe"], ["stripe", "stripe"], ["app_store", "apple"], ["mac_app_store", "apple"], ["promotional", "comp"]]) expect(plusLeft([pro(), plus({ store })], NOW), store).toMatchObject({ source });
+    expect(plusLeft([plus({ environment: "sandbox" })], NOW)).toMatchObject({ source: "test" });
+    // Of two, the later, in either order; and one that is named settles it, whatever is unnamed beside it.
+    const two = [plus({ store: "rc_billing", current_period_ends_at: inDays(300) }), plus()];
+    for (const subs of [two, [...two].reverse(), [...two, sub({})]]) expect(plusLeft(subs, NOW)).toMatchObject({ until: day(300), source: "stripe" });
+  });
+
+  it("counts the next period once it is charged for, and not when that is another product's", () => {
+    const ahead = { store: "app_store", auto_renewal_status: "has_already_renewed", current_period_ends_at: inDays(0.2), ends_at: inDays(30) };
+    expect(plusLeft([plus(ahead)], NOW)).toEqual({ until: day(30), source: "apple", renews: true });
+    expect(plusLeft([plus({ ...ahead, changes_product: true })], NOW)).toMatchObject({ until: day(0.2) });
+  });
+
+  it("none: all that gives them access is named, and no Plus is among it", () => {
+    expect(plusLeft([pro()], NOW)).toBe("none");
+    // One refunded or run out gives no access. The Pro that is over may still be shown as running, and it may carry Plus too.
+    expect(plusLeft([pro(), plus({ gives_access: false, status: "expired" })], NOW)).toBe("none");
+    expect(plusLeft([pro({ gives_access: true, status: "active", entitlements: ["plus", "pro"] })], NOW)).toBe("none");
+  });
+
+  it("not known: not read, nothing shown, or one that is unnamed or has no day ahead", () => {
+    expect(plusLeft(null, NOW)).toBe("not known");
+    expect(plusLeft([], NOW)).toBe("not known");
+    for (const over of [{ entitlements: null }, { entitlements: [] }, { current_period_ends_at: null }, { current_period_ends_at: inDays(-1) }]) expect(plusLeft([pro(), plus(over)], NOW), JSON.stringify(over)).toBe("not known");
   });
 });
 
@@ -170,7 +239,7 @@ describe("the emails", () => {
 
   it("say a charge was refunded when it was, and send App Store members to Apple", () => {
     expect(lifetimeChargedEmail({ store: "google", refunded: true }).text).toContain("We have refunded it and ended that subscription");
-    expect(lifetimeChargedEmail({ store: "web", refunded: false }).text).toContain("We will refund it");
+    expect(lifetimeChargedEmail({ store: "web", refunded: false }).text).toContain("The money goes back to you, and that subscription ends.");
     const apple = lifetimeChargedEmail({ store: "apple", refunded: false }).text;
     expect(apple).toContain("reportaproblem.apple.com");
     expect(apple).not.toContain("refunded it");
@@ -288,7 +357,8 @@ describe("before an App Store charge", () => {
   it("reminds once, three days out, and not for a charge further off", async () => {
     const soon = sub({ id: "soon", store: "app_store", current_period_ends_at: NOW.getTime() + 2 * DAY });
     const later = sub({ id: "later", store: "app_store", current_period_ends_at: NOW.getTime() + 10 * DAY });
-    const { seen, deps } = fakes([soon, later]);
+    const paid = sub({ id: "paid", store: "app_store", auto_renewal_status: "has_already_renewed", current_period_ends_at: NOW.getTime() + DAY / 3, ends_at: NOW.getTime() + 30 * DAY });
+    const { seen, deps } = fakes([soon, later, paid]);
     const admin = fakeAdmin({ holders: [USER] });
     expect(await remindBeforeCharge(admin, NOW, deps)).toMatchObject({ ran: true, holders: 1, reminded: 1 });
     expect(await remindBeforeCharge(admin, NOW, deps)).toMatchObject({ reminded: 0 });
@@ -339,9 +409,39 @@ describe("a Plus charge that lands anyway", () => {
   });
 });
 
+describe("a free trial of Plus beside a higher plan", () => {
+  it("that will not turn off by itself is for the owner's hand, and in Google Play for theirs too, before it charges", async () => {
+    for (const [store, subs, google, words] of [
+      ["RC_BILLING", [sub({ id: "web_plus", status: "trialing" })], [], "We will turn it off, so it will not charge you."],
+      ["PLAY_STORE", [], [gsub({})], "Please cancel it in Google Play before the trial ends"],
+    ] as const) {
+      const { seen, deps } = fakes([...subs], [...google], false);
+      await undoPlus(fakeAdmin(), USER, { store, productId: "purify_plus", key: "6", trial: true }, NOW, deps);
+      expect(seen.cancelled).toHaveLength(1);
+      expect(seen.refunded).toEqual([]);
+      expect(seen.sent.map((m) => m.kind)).toEqual(["plus_trial_off"]);
+      expect(seen.sent[0].text).toContain(words);
+      expect(seen.alerts.map((a) => a.body)).toEqual([expect.stringContaining("a subscription would not turn off by itself")]);
+    }
+  });
+
+  it("that RevenueCat does not list yet is for the owner to look at, once: its list can come a moment after its event", async () => {
+    for (const store of ["RC_BILLING", "PLAY_STORE"]) {
+      const { seen, deps } = fakes([], []);
+      const trial = { store, productId: "purify_plus", key: "6", trial: true };
+      await undoPlus(fakeAdmin(), USER, trial, NOW, deps);
+      await undoPlus(fakeAdmin(), USER, trial, NOW, deps);
+      expect(seen.sent, store).toHaveLength(1);
+      expect(seen.sent[0].text, store).not.toContain("We have turned it off");
+      expect(seen.alerts, store).toHaveLength(1);
+      expect(seen.alerts[0].body, store).toContain("a subscription may still be on. Look there");
+    }
+  });
+});
+
 describe("a Plus charge with Pro beside it", () => {
   const PRO = fakeAdmin({ pro_until: "2027-03-01T00:00:00Z" });
-  const charge = { store: "PLAY_STORE", productId: "purify_plus:monthly", key: "1765000000000" };
+  const charge = { store: "PLAY_STORE", productId: "purify_plus:monthly", key: "1765000000000", trial: false };
   const plus = sub({ id: "plus", store: "play_store", entitlements: ["plus"] });
   const pro = sub({ id: "pro", store: "app_store", entitlements: ["pro"] });
 
@@ -397,11 +497,11 @@ describe("the wiring", () => {
     const refund = rc.indexOf("if (forLife && charge) {");
     expect(refund).toBeGreaterThan(0);
     expect(refund).toBeLessThan(rc.indexOf("if (effects.email) {"));
-    expect(rc).toContain("refundDoubleCharge(admin, appUserId,");
-    // The one refund the webhook decides by itself is Plus for life's. Beside Pro, RevenueCat is asked (lib/billing/__tests__/givenPro.test.ts).
-    expect(rc.match(/refundDoubleCharge\(/g)).toHaveLength(1);
+    // The one Plus the webhook undoes by itself is beside Plus for life. Beside Pro, RevenueCat is asked (lib/billing/__tests__/givenPro.test.ts).
+    expect(rc.match(/undoPlus\(admin, appUserId, charge\)/g)).toHaveLength(1);
+    expect(rc).not.toContain("refundDoubleCharge");
     expect(rc).toContain("plusBesidePro(admin, appUserId, charge)");
-    expect(rc).toContain('(extra.period_type ?? "").toUpperCase() !== "TRIAL"');
+    expect(rc).toContain('(extra.period_type ?? "").toUpperCase() === "TRIAL"');
     expect(rc).toContain("settleOnPro(admin, appUserId,");
     expect(src("lib/ops/maintenance.ts")).toContain('every("lifetimeReminders", 20 * 3_600_000, now, () => remindBeforeCharge(admin, new Date(now)))');
   });

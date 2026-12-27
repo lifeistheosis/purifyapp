@@ -39,6 +39,7 @@ const STILL_CHOSEN_ON_THE_SERVER: Record<string, string> = {
   // file (stillChosen.saintsAndPages.ts). The councils' documents, a work of
   // the Fathers with its hymns and miracles, and the Creed's page left this
   // list the same day (the Updates 2 chat).
+  "app/(app)/prayers/today/page.tsx": "the website's Today alone (IS_STATIC_EXPORT): the first screen's script, whose words the device writes again",
 };
 
 /** What the apps leave out (scripts/native-build.mjs, STASH_PATHS), as paths. */

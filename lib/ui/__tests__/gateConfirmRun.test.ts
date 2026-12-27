@@ -112,7 +112,8 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
     // 122 from 2026-12-18: the stories of St Nino and Hagia Sophia gave three saints a web.
     // 124 from 2026-12-19: St Paisios and St Arsenius of Cappadocia, joined.
     // 125 from 2026-12-19: one of the archangels added that day, named in other Lives.
-    expect(webs.length).toBe(125);
+    // 133 with the ten great saints (docs/plans/saints/README.md), named in the Lives and the history already here.
+    expect(webs.length).toBe(133);
     let long = 0;
     for (const web of webs) {
       const lines = web.nodes.map((n) => nameLines(nameOf(n)));
@@ -175,7 +176,7 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
         for (const word of words(name)) expect(emWidth(word, "serif") * cardNameSize(name), word).toBeLessThanOrEqual(165 * WORD_FIT);
       }
     }
-    expect([...wide].sort()).toEqual(["Amphilochius", "Bartholomew", "Chrysogonus", "Constantinople", "Velichkovsky", "Wonderworker"]);
+    expect([...wide].sort()).toEqual(["Amphilochius", "Bartholomew", "Chrysogonus", "Constantinople", "Thessalonica", "Velichkovsky", "Wonderworker"]);
     // Drawn as a block of its own (WebName), on the web and in the copies that glide when the web changes.
     const web = fs.readFileSync(path.join(ROOT, "components/saints/web/WebConstellation.tsx"), "utf8");
     expect(web).toContain('run.wide ? <span key={i} className="inline-block">{run.text}</span> : run.text');

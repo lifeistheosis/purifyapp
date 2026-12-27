@@ -12,7 +12,7 @@
 //
 // If this fails, do not delete the assertion. Move the computation into a
 // client child using `useToday()` (lib/calendar/useToday.ts), the way
-// components/mobile/BibleAppointedToday.tsx and
+// components/bible/front/BibleFront.tsx and
 // components/today/ChurchTodayRail.tsx do.
 
 import { describe, expect, it } from "vitest";

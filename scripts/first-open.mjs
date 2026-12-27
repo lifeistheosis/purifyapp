@@ -24,7 +24,7 @@
 // with --trace the main thread split: chunks compiled and run, the app's own
 // script (React drawing the page), style and layout, paint, and image decode.
 // --no-keep-prefetch stubs the router's prefetch before the Bible chapter is
-// scrolled, so KeepScrolling's own prefetch can be told apart.
+// scrolled, so the way on's own prefetch can be told apart.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -252,7 +252,7 @@ async function run(browser, flow) {
   const links = page.locator(flow.inner.sel);
   if (flow.inner.scroll) {
     if (NO_KEEP) await page.evaluate(() => { window.next.router.prefetch = () => {}; });
-    // A thumb down the chapter to its end: KeepScrolling's zone is seen and it prefetches the next chapter.
+    // A thumb down the chapter to its end: the way on is seen and it prefetches the next chapter.
     await page.evaluate(async () => {
       const end = document.documentElement.scrollHeight - innerHeight;
       for (let y = 0; y <= end; y += innerHeight * 0.8) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }

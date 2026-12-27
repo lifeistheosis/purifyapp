@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
-import { createElement, type ComponentProps, type ReactNode } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -17,7 +17,6 @@ vi.mock("@/lib/onboarding/useSpace", () => ({ useSpace: () => said }));
 
 import { ART } from "@/lib/art/art";
 import { ORDER_KEY, orderPrepaint } from "@/lib/discover/doorOrder";
-import en from "@/lib/i18n/messages/en.json";
 import type { Background, Level } from "@/lib/onboarding/space";
 
 const read = (...p: string[]) => fs.readFileSync(path.join(process.cwd(), ...p), "utf8");
@@ -76,37 +75,45 @@ describe("Discover's doors", () => {
     for (const door of DOORS) expect(await tiles(true)).toContain(door.line);
   });
 
-  it("keep a long name readable: the words' own shade, under names of more than one line alone", () => {
-    // "New here? Start here" in Georgian stood across the lit doorway at 2.6:1 (checkMock, by its pixels, 2026-12-24).
-    const css = read("app", "globals.css");
-    expect(TILES).toContain('className="tile-foot absolute inset-x-0 bottom-0 flex items-end ');
-    expect(css).toMatch(/\.tile-foot::before \{[^}]*height: clamp\(0px, calc\(\(100% - 40px\) \* 100\), calc\(100% \+ 24px\)\);/);
-    // One line and its foot come to less than 40px at the largest size, and two lines to more at the smallest.
-    const [, small, large] = /text-\[clamp\((\d+)px,[^,]+,(\d+)px\)\] font-bold leading-\[1\.15\]/.exec(TILES)!.map(Number);
-    const foot = 12; // pb-3
-    expect(Math.max(large * 1.15, 20) + foot).toBeLessThan(40);
-    expect(small * 1.15 * 2 + foot).toBeGreaterThan(40);
+  it("keep their words inside the picture, the line under the name", async () => {
+    // Note 66, his words: "put the text in the box and then make the box bigger rather than under".
+    for (const wide of [false, true]) {
+      const html = await tiles(wide);
+      for (const door of DOORS) {
+        const tile = html.slice(html.indexOf(`data-door="${door.href}"`)).split("</li>")[0];
+        expect(tile, door.href).toMatch(/data-tile-picture=""[\s\S]*class="tile-foot [\s\S]*data-tile-name=""[\s\S]*data-door-line=""[^>]*>[^<]+<\/span><\/span><\/span><\/a>$/);
+      }
+    }
   });
 
-  it("keep a name whole at a phone's larger letters, and never draw it smaller than at its own", async () => {
-    Object.assign(said, { level: null, background: null });
-    const { DoorTiles } = await import("@/components/discover/DoorTiles");
-    const { MessagesProvider } = await import("@/components/i18n/MessagesProvider");
-    const tile = createElement(DoorTiles, { doors: [{ ...DOORS[0]!, titleKey: "nav.discoverMenu.walkthroughs" }] });
-    const html = renderToStaticMarkup(createElement(MessagesProvider, { locale: "en", messages: en, children: tile } as ComponentProps<typeof MessagesProvider>));
-    // "Walkthroughs", twelve letters: at a phone's own letters the size is the clamp, whatever the room.
-    const base = "clamp(15px, 4.15vw, 17px)";
-    expect(html).toContain(`font-size:min(${base}, max(${base}, (100cqw - 28px) / 7.68) / var(--letters, 1))`);
-    expect(read("components", "mobile", "DiscoverMobile.tsx")).toContain("titleKey: nameKeyOf(e.label),");
+  it("keep long words readable: their own shade, under more than a name and one line alone", () => {
+    // "New here? Start here" in Georgian stood across the lit doorway at 2.6:1 (checkMock, by its pixels, 2026-12-24).
+    const css = read("app", "globals.css");
+    expect(TILES).toContain('className="tile-foot absolute inset-x-0 bottom-0 block px-5 pb-[18px]"');
+    const past = Number(/\.tile-foot::before \{[^}]*height: clamp\(0px, calc\(\(100% - (\d+)px\) \* 100\), calc\(100% \+ 24px\)\);/.exec(css)![1]);
+    const name = Number(/text-\[(\d+)px\] font-bold leading-\[1\.15\]/.exec(TILES)![1]) * 1.15;
+    const [, size, leading] = /mt-1\.5 block font-sans text-\[(\d+)px\] leading-\[([\d.]+)\]/.exec(TILES)!.map(Number);
+    const [foot, gap, line] = [18, 6, size * leading]; // pb-[18px], mt-1.5
+    expect(foot + name + gap + line).toBeLessThan(past - 4);
+    expect(foot + name + gap + 2 * line).toBeGreaterThan(past + 4);
+    expect(foot + 2 * name + gap + line).toBeGreaterThan(past + 4);
   });
 
   it("never cut a line short", () => {
     expect(TILES).not.toMatch(/line-clamp|truncate|text-ellipsis/);
   });
 
-  it("stand two across on a phone and three on a tablet; three and then four on a computer", async () => {
-    expect(await tiles()).toMatch(/data-door-tiles="" class="grid grid-cols-2 gap-3 min-\[700px\]:grid-cols-3 min-\[700px\]:gap-4"/);
-    expect(await tiles(true)).toMatch(/data-door-grid="" class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4"/);
+  it("stand one across on a phone, two on a tablet and three on a computer, and so does what holds their place", async () => {
+    // Of the three ways drawn for him, 2026-12-27: "b for discovers design".
+    const grid = "grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3";
+    expect(await tiles()).toContain(`data-door-tiles="" class="${grid}"`);
+    expect(await tiles(true)).toContain(`data-door-grid="" class="${grid}"`);
+    const outline = read("app", "(app)", "discover", "loading.tsx");
+    expect(outline).toContain(`className="${grid}"`);
+    for (const shape of ["aspect-[11/5]", "md:aspect-[16/9]", "rounded-[22px]"]) {
+      expect(TILES).toContain(shape);
+      expect(outline).toContain(shape);
+    }
   });
 
   it("are dark on every palette, their words in the palette's own tokens", () => {

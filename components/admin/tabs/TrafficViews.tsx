@@ -61,7 +61,7 @@ import { DataTable, Disclosure } from "../primitives";
 import { EngagementTab } from "./EngagementTab";
 import { ScreensTab } from "./ScreensTab";
 
-type Session = {
+export type Session = {
   id: string;
   city: string | null;
   region: string | null;
@@ -81,17 +81,17 @@ type Session = {
   on?: string;
   onKind?: string;
 };
-type Stats = {
+export type Stats = {
   liveCount: number | null;
   sessions: Session[];
   today: { visitors: number | null; views: number | null; signups: number | null; visitorsYesterdayByNow?: number | null };
 };
-type Point = { date: string; visitors: number; views: number; signups: number };
-type Sources = {
+export type Point = { date: string; visitors: number; views: number; signups: number };
+export type Sources = {
   total: number;
   websiteSources?: Tally[];
   sources: Tally[];
-  places: (Tally & { kind: string })[];
+  places: (Tally & { kind: string; website: { count: number } })[];
   platforms: Tally[];
   appSessions: number;
   websiteSessions: number;
@@ -149,7 +149,7 @@ function useSources(period: Period): { data: Sources | null; loading: boolean } 
  * open. Now is counted from the live sessions in the browser, with the same
  * tally the route uses.
  */
-function useMapData(period: Period, zoom: string | null, sessions: Session[] | null) {
+export function useMapData(period: Period, zoom: string | null, sessions: Session[] | null) {
   const range = period === "now" ? null : period;
   const [world, setWorld] = useState<{ range: string; data: MapData | null } | null>(null);
   const [inside, setInside] = useState<{ key: string; data: MapData | null } | null>(null);
@@ -217,7 +217,7 @@ function useMapData(period: Period, zoom: string | null, sessions: Session[] | n
   };
 }
 
-function livePoints(sessions: Session[] | null): LivePoint[] {
+export function livePoints(sessions: Session[] | null): LivePoint[] {
   return (sessions ?? []).map((s) => ({ id: s.id, lat: s.lat, lng: s.lng, code: s.countryCode, region: s.region, label: `A reader in ${placeFull(s)}` }));
 }
 
@@ -663,7 +663,7 @@ export function TrafficOverviewTab() {
 
 // ── Map ───────────────────────────────────────────────────────────────────
 
-type Audience = {
+export type Audience = {
   windowDays: number;
   total: number;
   regions: { country: string; region: string; code: string | null; count: number }[];
@@ -674,7 +674,7 @@ type Audience = {
   unavailable?: string;
 };
 
-const LANG_NAMES: Record<string, string> = {
+export const LANG_NAMES: Record<string, string> = {
   en: "English",
   es: "Spanish",
   ro: "Romanian",
@@ -892,7 +892,7 @@ export function ScreensView() {
  * drawn the same on every device by the admin's flag face (app/admin/admin-theme.css), and named for a screen reader,
  * since the place beside it no longer says the country. A globe when no country was told.
  */
-function Flag({ code, country, size, className = "" }: { code: string | null; country: string | null; size: number; className?: string }) {
+export function Flag({ code, country, size, className = "" }: { code: string | null; country: string | null; size: number; className?: string }) {
   return (
     <span role="img" aria-label={country ?? "Somewhere not told"} className={`inline-block shrink-0 text-center leading-none ${className}`} style={{ fontSize: size, width: size + 6 }}>
       {flagFor(code)}
@@ -901,11 +901,11 @@ function Flag({ code, country, size, className = "" }: { code: string | null; co
 }
 
 /**
- * The reader's card: a sheet over a phone's bar, a card in the middle of a desktop (his pick A on sheet r3-38). Its
+ * The reader's card: a sheet that ends over a phone's bar, as a country's does (components/admin/map/HeatMap.tsx), a card in the middle of a desktop (his pick A on sheet r3-38). Its
  * words since 2026-12-13 (lib/admin/liveWords.ts): how they came in plain words, how long they have been here as a
  * length, and each page by its name.
  */
-function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () => void }) {
+export function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -928,7 +928,7 @@ function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () 
         role="dialog"
         aria-label={`A reader in ${placeFull(s)}`}
         data-live-reader-card
-        className="fixed inset-x-0 bottom-0 z-[70] max-h-[85vh] overflow-y-auto rounded-t-[18px] border px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-2.5 lg:inset-x-auto lg:bottom-auto lg:left-1/2 lg:top-1/2 lg:w-[440px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-[14px] lg:pb-4"
+        className="fixed inset-x-2 bottom-[calc(82px+env(safe-area-inset-bottom,0px))] z-[70] max-h-[min(85vh,calc(100dvh-9.75rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)))] overflow-y-auto rounded-[18px] border px-4 pb-4 pt-2.5 md:mx-auto md:max-w-[560px] lg:inset-x-auto lg:bottom-auto lg:left-1/2 lg:top-1/2 lg:mx-0 lg:max-h-[85vh] lg:w-[440px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-[14px] lg:pb-4"
         style={{ background: "var(--adm-sheet)", borderColor: "var(--adm-line-strong)", boxShadow: "var(--adm-shadow-pop)" }}
       >
         <div aria-hidden className="mx-auto mb-2.5 h-1 w-10 rounded-full lg:hidden" style={{ background: "var(--adm-line-strong)" }} />
@@ -1013,13 +1013,13 @@ function ReaderCard({ s, now, onClose }: { s: Session; now: number; onClose: () 
 }
 
 /** How old what shows is while the reads fail, or null while they work (it showed as an empty site). */
-function notUpdated(stats: { failing: boolean; lastSynced: Date | null }): string | null {
+export function notUpdated(stats: { failing: boolean; lastSynced: Date | null }): string | null {
   if (!stats.failing) return null;
   return stats.lastSynced ? `Not updated since ${clockWords(stats.lastSynced.toISOString())} · trying again` : "Who is here could not be read · trying again";
 }
 
 /** The time a stay is read against, every half minute: a stay is told in minutes, so the rows need no faster clock. */
-function useStayClock(): number {
+export function useStayClock(): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 30_000);

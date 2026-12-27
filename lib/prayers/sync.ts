@@ -195,6 +195,49 @@ export async function pushOnFirstSignIn(sent?: () => void): Promise<void> {
 
 /** The device's days on their way to the account that has just signed in. */
 let onTheirWay: Promise<void> | null = null;
+/** The account the device's days have gone to since it signed in; none once it signs out. The device's own (ownership.ts). */
+const SENT_TO_KEY = "purify.accounts.daysSentTo";
+
+/** Send the days to `account`, on a timer: this may be called inside the auth lock (lib/profile/myPicture.ts). */
+function sendTo(account: string): void {
+  onTheirWay = new Promise((sent) =>
+    setTimeout(() => {
+      void pushOnFirstSignIn(() => {
+        noteSentTo(deviceMatchesAccount() ? account : null);
+        sent();
+      });
+    }, 0),
+  );
+}
+
+function noteSentTo(account: string | null): void {
+  try {
+    if (account) window.localStorage.setItem(SENT_TO_KEY, account);
+    else window.localStorage.removeItem(SENT_TO_KEY);
+  } catch {
+    /* no storage: sent once more on the next page */
+  }
+}
+
+let looked = false;
+/**
+ * A sign-in that comes back as a new page (Google, Apple, a link in an email)
+ * is never told as one: the page opens signed in. So the first to ask, the
+ * streak or the bridge, looks whether this account has had the days yet.
+ */
+function lookOnce(): void {
+  if (looked || typeof window === "undefined") return;
+  looked = true;
+  const account = readLocalSessionUser()?.id ?? null;
+  let had: string | null = null;
+  try {
+    had = window.localStorage.getItem(SENT_TO_KEY);
+  } catch {
+    /* read as not sent */
+  }
+  if (!account) noteSentTo(null);
+  else if (had !== account) sendTo(account);
+}
 /** No longer than this is their sending waited for. */
 const SENT_WAIT_MS = 4_000;
 
@@ -205,6 +248,7 @@ const SENT_WAIT_MS = 4_000;
  * kept without an account, and "6 days" fell to "1 day" at the sign-in.
  */
 export async function deviceDaysSent(): Promise<void> {
+  lookOnce();
   if (!onTheirWay) return;
   await Promise.race([onTheirWay, new Promise((late) => setTimeout(late, SENT_WAIT_MS))]);
   onTheirWay = null;
@@ -242,13 +286,14 @@ export function installPrayerSyncBridge(): () => void {
   // An account that signs in while the app is open: the days go up at once, and what is prayed after it follows.
   // Said again at each return to the app, so only an account that was not in before sends.
   let account = readLocalSessionUser()?.id ?? null;
+  lookOnce();
   const { data } = createClient().auth.onAuthStateChange((event, session) => {
     const now = session?.user?.id ?? null;
     const came = event === "SIGNED_IN" && now !== null && now !== account;
     account = now;
     signedIn = now !== null;
-    // On a timer: the callback runs inside the auth lock (lib/profile/myPicture.ts).
-    if (came) onTheirWay = new Promise((sent) => setTimeout(() => void pushOnFirstSignIn(sent), 0));
+    if (came) sendTo(now);
+    if (event === "SIGNED_OUT") noteSentTo(null);
   });
 
   function maybePush() {

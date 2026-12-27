@@ -13,6 +13,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Check } from "@/components/ui/icons/Check";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Info } from "@/components/ui/icons/Info";
+import { useChurch } from "@/lib/calendar/useChurch";
 import { useToday } from "@/lib/calendar/useToday";
 import { cn } from "@/lib/cn";
 import {
@@ -114,6 +115,7 @@ function onRadioKeys(e: KeyboardEvent<HTMLElement>, count: number, at: number, p
 
 export function StepIntro({ headingRef, onAnswer }: { headingRef: HeadingRef; onAnswer: (going: boolean) => void }) {
   const { t } = useTranslate();
+  const [church] = useChurch();
   const outline = [...PART_IDS.map((id) => `start.liturgy.part.${id}.title`), WORDS.step.customs.key];
   return (
     <div>
@@ -153,6 +155,13 @@ export function StepIntro({ headingRef, onAnswer }: { headingRef: HeadingRef; on
           {t(WORDS.intro.notYet.key)}
         </button>
       </div>
+      {/* A reader with no Church yet needs one before any of this, above all on a Saturday, when their Liturgy is tomorrow. */}
+      {church ? null : (
+        <Link href="/parishes" className={cn(SMALL_ACTION, "mt-4")}>
+          {t("start.step.parish.title")}
+          <ChevronRight size={14} className="rtl:-scale-x-100" />
+        </Link>
+      )}
     </div>
   );
 }

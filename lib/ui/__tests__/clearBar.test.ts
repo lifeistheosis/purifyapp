@@ -62,6 +62,7 @@ function clearBars(): Array<{ file: string; tag: string }> {
 
 /** Pages whose name is the first of the head's words, so the bar reads the name itself. */
 const NAME_FIRST: Record<string, string> = {
+  "app/(app)/prayers/today/loading.tsx": "Today's outline has no words: its bar looks to one unseen line, and stays clear",
   "app/(app)/saints/[slug]/page.tsx": "the saint's name opens the head (components/saints/SaintHero.tsx)",
   "app/(app)/chants/[slug]/page.tsx": "the chant's name opens the words on its cover (components/chants/ChantPage.tsx)",
   "app/(app)/prayers/personal/page.tsx": "Your rule's heading is the head's first line (components/prayers/mine/RuleHead.tsx)",
@@ -82,6 +83,7 @@ const NAME_FIRST: Record<string, string> = {
 
 /** Where each named first words are drawn, and how the test finds the id there. */
 const FIRST_WORDS: Record<string, { file: string; drawn: RegExp }> = {
+  "app/(app)/prayers/today/page.tsx": { file: "components/today/FirstScreen.tsx", drawn: /<p ref=\{line\} id="today-first-line"/ },
   "app/(app)/councils/[slug]/page.tsx": { file: "app/(app)/councils/[slug]/page.tsx", drawn: /<p id="council-ordinal"[^>]*>\s*<T k=\{ordinalKey\(c\)\} \/>/ },
   "app/(app)/theology/path/[subject]/page.tsx": { file: "app/(app)/theology/path/[subject]/page.tsx", drawn: /<p\s+id="step-kicker"[\s\S]*?\{stepNumeral\(step\.n\)\}/ },
   "app/(app)/theology/[topic]/page.tsx": { file: "components/theology/TopicReader.tsx", drawn: /firstId=\{epigraph \? DOCTRINE_FIRST_WORDS : undefined\}[\s\S]*?id=\{epigraph \? undefined : DOCTRINE_FIRST_WORDS\}/ },

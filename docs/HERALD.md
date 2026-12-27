@@ -71,6 +71,11 @@ A mark goes for good once it is seen, on every device of the account ("one time,
 release date on the version) both keep an approved build until the day. A review can take a few hours or a week, and
 longer around a holiday, so three days is the least and not the aim.
 
+**On the website, and not in the version.** The website goes on after a version's last build is cut, so a saint can be on
+it that no app of that version has. Its address goes into `data/release/ahead.json` in the same commit. The marks, the
+note's numbers and the admin's counter leave it out, and the next version finds it new by itself. A test refuses it until
+it is there.
+
 ## Walked on the app itself
 
 `node scripts/herald-walk.mjs`, on the native export of every build that goes to him or to a store: one phone that had the

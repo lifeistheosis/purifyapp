@@ -357,10 +357,20 @@ export function lifetimeChargedEmail(opts: { store: LifetimeStore | "web"; refun
   } else if (opts.refunded) {
     paragraphs.push("We have refunded it and ended that subscription, so it cannot happen again. There is nothing you need to do.");
   } else {
-    paragraphs.push("We will refund it and end that subscription; there is nothing you need to do.");
+    paragraphs.push("The money goes back to you, and that subscription ends. There is nothing you need to do.");
   }
   const action = opts.store === "apple" ? { label: "Open the App Store", href: manageSubscription("apple").href } : { label: "Your account", href: url("/account") };
   return build({ eyebrow: "Membership", subject: opts.refunded ? "We refunded a charge for Plus you already have" : "You were charged for Plus you already have", heading: "We are sorry", paragraphs, action });
+}
+
+/** A free trial of Plus begun by a member who already has Plus through a higher plan: turned off for them (`off`), or theirs to cancel before it charges. */
+export function plusTrialOffEmail(opts: { store: LifetimeStore | "web"; off: boolean }): EmailContent {
+  const manage = opts.store === "web" ? null : manageSubscription(opts.store);
+  const paragraphs = [`You began a free trial of Plus ${manage ? `in ${manage.label}` : "on the website"}, though you already have Purify Plus. Nothing was charged.`];
+  if (manage && !opts.off) paragraphs.push(`Please cancel it in ${manage.label} before the trial ends, so that it does not charge you. Your Plus carries on either way.`);
+  else paragraphs.push(`${opts.off ? "We have turned it off" : "We will turn it off"}, so it will not charge you. Your Plus carries on, and there is nothing you need to do.`);
+  const action = manage && !opts.off ? { label: `Open ${manage.label}`, href: manage.href } : { label: "Your account", href: url("/account") };
+  return build({ eyebrow: "Membership", subject: "About your free trial of Plus", heading: "You already have Plus", paragraphs, action });
 }
 
 /** Pro began: the Plus subscription it replaces, turned off for them, or in the App Store theirs to cancel. */

@@ -60,7 +60,7 @@ export const THEOLOGY_SUBJECTS: TheologySubject[] = [
     title: "Christ, God made man",
     line: "The eternal Son, who became man for our salvation, one Person in two natures.",
     picture: {
-      src: "/icons/prayer/christ-pantocrator.v2.jpg",
+      src: "/icons/prayer/christ-pantocrator.v3.jpg",
       alt: "Christ Pantocrator, the icon of Christ as Almighty, St Catherine's Monastery, Sinai",
       credit: "Christ Pantocrator · Sinai, 6th century · Public domain",
     },

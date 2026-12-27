@@ -13,7 +13,7 @@ import { countWeekStep } from "@/lib/analytics/moreCount";
 import { dayFrameEnabled, roadsEnabled } from "./flags";
 import { leanOf, roadOf } from "./road";
 import { isNudgeEligible, readBackground, readIntent, readIntents, readLevel, readReturning, readWeek, writeWeek } from "./state";
-import { WEEK_LENGTH, localDay, stepTaken, stepToday, weekClosed, weekFor, type WeekStepKey } from "./week";
+import { WEEK_LENGTH, localDay, stepTaken, stepToday, weekClosed, weekNow, type WeekStepKey } from "./week";
 
 /**
  * Keep today's step, if it is `index` and still waiting. Answers whether this call kept it. The
@@ -42,8 +42,10 @@ export function keepDayOf(key: WeekStepKey, now: Date = new Date()): boolean {
   const level = readLevel();
   const road = roadOf({ background: readBackground(), level, intent, returning: readReturning() });
   if (!road) return false;
-  const index = stepToday(readWeek(), localDay(now));
+  const state = readWeek();
+  const today = localDay(now);
+  const index = stepToday(state, today);
   if (index == null) return false;
-  const week = weekFor({ road, lean: leanOf(intent), level, picks: readIntents() });
+  const week = weekNow(state, today, { road, lean: leanOf(intent), level, picks: readIntents() });
   return week[index]?.key === key ? keepDay(index, now) : false;
 }

@@ -76,18 +76,20 @@ describe("a prayer's page", () => {
 describe("Today on a computer", () => {
   const today = read("components/prayers/PrayersTodayClient.tsx");
 
-  it("is the website's alone: the apps' builds keep every class as it was", () => {
-    expect(today).toContain("const WIDE = !IS_STATIC_EXPORT;");
-    expect(today).toContain('WIDE ? "lg:grid lg:grid-cols-3 lg:items-start lg:gap-x-8" : "lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-x-10"');
+  it("is the website's alone, by the server's word: in the browser every app says it is the website", () => {
+    expect(today).toContain("const wide = first !== null;");
+    expect(today).not.toContain("IS_STATIC_EXPORT");
+    expect(read("app/(app)/prayers/today/page.tsx")).toContain("first={IS_STATIC_EXPORT ? null : await firstOnWebsite()}");
+    expect(today).toContain('wide ? "lg:grid lg:grid-cols-3 lg:items-start lg:gap-x-8" : "lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-x-10"');
   });
 
   it("has no dateline and no Jesus Prayer at the foot there, and dissolves its two columns into one grid", () => {
-    expect(today).toContain('<div className={cn(WIDE && "lg:hidden")}>\n          <TodayMasthead day={day} />');
-    expect(today).toContain('className={cn("mt-16 border-t border-paper/12 pt-12 lg:mt-20", WIDE && "lg:hidden")}');
-    expect(today.match(/WIDE && "lg:contents/g)).toHaveLength(3);
+    expect(today).toContain("{first ? null : <TodayMasthead day={day} />}");
+    expect(today).toContain('className={cn("mt-16 border-t border-paper/12 pt-12 lg:mt-20", wide && "lg:hidden")}');
+    expect(today.match(/wide && "lg:contents/g)).toHaveLength(3);
   });
 
-  it("stands the hour's prayer first, then the Church's day in one row, the word, the day's prayers, the reader's thread", () => {
+  it("stands the first screen first, then the day's word, the Church's day in one row, the day's prayers, the reader's thread", () => {
     const order = (block: string) => {
       const i = today.indexOf(block);
       expect(i, block).toBeGreaterThan(0);
@@ -95,24 +97,18 @@ describe("Today on a computer", () => {
       expect(m, block).not.toBeNull();
       return Number(m![1]);
     };
-    expect(today).toContain('<div className={cn(WIDE && "lg:order-1 lg:col-span-3")}>\n              <TodayHourRule wide={WIDE} />');
+    expect(today).toContain("{first ? null : <TodayHourRule />}");
+    expect(today.indexOf("{first}\n")).toBeLessThan(today.indexOf('aria-labelledby="today-verse"'));
     expect(order('<section aria-labelledby="today-church"')).toBe(3);
-    expect(order('aria-labelledby="today-verse"')).toBe(4);
+    expect(order('aria-labelledby="today-verse"')).toBe(2);
     expect(order('<section aria-labelledby="today-pray"')).toBe(5);
     for (const thread of ["<StreakCard", "<FirstLiturgyReminder", "<NameDayCard", "<TodayDiptychs", "<TodayPersonalRail", "<OnThisDayHistory"]) expect(order(thread), thread).toBe(6);
-    expect(today).toContain("<ChurchTodayRail row={WIDE} />");
-  });
-
-  it("draws the hour's prayer as a band with its own icon, from a computer's width alone", () => {
-    const rule = read("components/prayers/TodayHourRule.tsx");
-    expect(rule).toContain('<section aria-labelledby="today-act-wide" data-today-band-head="" className="relative hidden overflow-hidden rounded-[28px] bg-night-deep lg:block">');
-    expect(rule).toContain('<section aria-labelledby="today-act" className={cn(wide && "lg:hidden")}>');
-    expect(rule).toContain("src={serviceHeadArt(rule.id).src}");
+    expect(today).toContain("<ChurchTodayRail row={wide} said={wide} />");
   });
 
   it("takes the head's own prayer out of its column (Morning prayers once), and a part left empty out of the row", () => {
     expect(today).toContain("const held = useHeldRuleId();");
-    expect(today).toContain("<DayTimeline variant=\"day\" columns={WIDE} held={held ?? null}");
+    expect(today).toContain("<DayTimeline variant=\"day\" columns={wide} held={held ?? null}");
     const timeline = read("components/prayers/DayTimeline.tsx");
     expect(timeline).toContain('held === slot.id && "lg:hidden"');
     expect(timeline).toContain("const allHeld = columns && held !== null && slots.every((s) => s.id === held);");
@@ -128,18 +124,9 @@ describe("Today on a computer", () => {
     const rule = read("components/prayers/TodayHourRule.tsx");
     expect(rule).toContain("export function useHeldRuleId(): string | null | undefined {");
     expect(rule).toContain("if (hour === null) return undefined;");
-    expect(today).toContain('<DayTimeline variant="day" columns={WIDE} held={held ?? null} waiting={held === undefined}');
+    expect(today).toContain('<DayTimeline variant="day" columns={wide} held={held ?? null} waiting={held === undefined}');
     const timeline = read("components/prayers/DayTimeline.tsx");
     expect(timeline).toContain('columns && waiting && "lg:invisible"');
-    // The band before the hour is read: its dark ground, no picture, no minutes, no Begin.
-    const band = rule.slice(rule.indexOf("const band = wide ?"), rule.indexOf("{band}"));
-    expect(band).toMatch(/\{ready \? \(\s*\/\/ eslint-disable-next-line @next\/next\/no-img-element[^\n]*\n\s*<img/);
-    expect(band).toContain("{(ready &&");
-    expect(band).toContain('<div className={cn("mt-8", !ready && "invisible")}>');
-    // Its picture arrives in a fade, and is simply there with motion off.
-    const css = read("app/globals.css");
-    expect(css).toContain("animation: today-hero-picture-in 700ms var(--ease-house) backwards;");
-    expect(css).toContain(':where([data-motion="reduce"]) .today-hero-picture {');
     // The Church's day keeps the row's shape while it loads, so nothing under it moves when the day lands.
     const rail = read("components/today/ChurchTodayRail.tsx");
     expect(rail).toContain('const bone = row && "lg:min-h-[235px]";');

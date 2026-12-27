@@ -349,5 +349,15 @@
   {"slug":"archangel-barachiel","name":"The Holy Archangel Barachiel","epithet":"Archangel · Of God's Blessings","feastDays":["November 8"],"iconUrl":"/saints/icons/archangels-synaxis.jpg","readMinutes":2},
   {"slug":"archangel-jeremiel","name":"The Holy Archangel Jeremiel","epithet":"Archangel","feastDays":["November 8"],"iconUrl":"/saints/icons/archangels-synaxis.jpg","readMinutes":2},
   {"slug":"theophilus-of-antioch","name":"St. Theophilus of Antioch","epithet":"Bishop of Antioch · Apologist","feastDays":[],"iconUrl":"/saints/icons/theophilus-of-antioch.jpg","readMinutes":2},
-  {"slug":"john-kochurov","name":"St. John Kochurov","epithet":"Priest-martyr · Missionary priest in Chicago","feastDays":["October 31"],"readMinutes":2}
+  {"slug":"john-kochurov","name":"St. John Kochurov","epithet":"Priest-martyr · Missionary priest in Chicago","feastDays":["October 31"],"readMinutes":2},
+  {"slug":"demetrius-of-thessalonica","name":"St. Demetrius of Thessalonica","epithet":"Great-martyr · The Myrrh-streaming","feastDays":["October 26"],"iconUrl":"/saints/icons/demetrius-of-thessalonica.jpg","readMinutes":2},
+  {"slug":"panteleimon-the-healer","name":"St. Panteleimon the Healer","epithet":"Great-martyr · Unmercenary · Physician of Nicomedia","feastDays":["July 27"],"iconUrl":"/saints/icons/panteleimon-the-healer.jpg","readMinutes":2},
+  {"slug":"john-climacus","name":"St. John Climacus","epithet":"Abbot of Mount Sinai · Author of The Ladder","feastDays":["March 30","Fourth Sunday of Great Lent"],"iconUrl":"/saints/icons/john-climacus.jpg","readMinutes":2},
+  {"slug":"macrina-the-younger","name":"St. Macrina the Younger","epithet":"Abbess in Pontus · Sister of St. Basil the Great","feastDays":["July 19"],"readMinutes":2},
+  {"slug":"joachim-and-anna","name":"Sts. Joachim and Anna","epithet":"Ancestors of God · Parents of the Theotokos","feastDays":["September 9","July 25"],"iconUrl":"/saints/icons/joachim-and-anna.jpg","readMinutes":2},
+  {"slug":"olga-of-kiev","name":"St. Olga of Kiev","epithet":"Equal-to-the-Apostles · Princess of Kiev · Grandmother of St. Vladimir","feastDays":["July 11"],"iconUrl":"/saints/icons/olga-of-kiev.jpg","readMinutes":2},
+  {"slug":"vladimir-of-kiev","name":"St. Vladimir of Kiev","epithet":"Equal-to-the-Apostles · Great Prince of Kiev · Enlightener of Rus","feastDays":["July 15"],"iconUrl":"/saints/icons/vladimir-of-kiev.jpg","readMinutes":2},
+  {"slug":"andrew-of-crete","name":"St. Andrew of Crete","epithet":"Archbishop of Crete · Author of the Great Canon","feastDays":["July 4"],"iconUrl":"/saints/icons/andrew-of-crete.jpg","readMinutes":2},
+  {"slug":"charalampus-of-magnesia","name":"St. Charalampus of Magnesia","epithet":"Hieromartyr · Wonderworker","feastDays":["February 10"],"iconUrl":"/saints/icons/charalampus-of-magnesia.jpg","readMinutes":2},
+  {"slug":"blaise-of-sebaste","name":"St. Blaise of Sebaste","epithet":"Hieromartyr · Bishop of Sebaste in Armenia","feastDays":["February 11"],"iconUrl":"/saints/icons/blaise-of-sebaste.jpg","readMinutes":2}
 ]

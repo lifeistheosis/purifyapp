@@ -1,9 +1,9 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { chargesForPlus, proAhead, storeOfSource } from "@/lib/premium/lifetimeBilling";
-import { plusBesidePro, refundDoubleCharge, settleOnPro } from "@/lib/premium/lifetimeBilling.server";
-import { ownLifetime } from "@/lib/premium/lifetimeServer";
-import { resolveWebhookGrant } from "@/lib/billing/webhookGrant";
+import { boughtPro, plusAfterPro, plusBesidePro, settleOnPro, undoPlus } from "@/lib/premium/lifetimeBilling.server";
+import { holdsLifetime } from "@/lib/premium/lifetimeServer";
+import { grantColumns, proColumns, writeGrant } from "@/lib/billing/webhookGrant";
 import { effectsFor } from "@/lib/billing/lifecycleEvents";
 import { sendLifecycleEmail, writeLifecycleState } from "@/lib/billing/applyLifecycle";
 import { sourceForStore } from "@/lib/billing/plusSource";
@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
  * (Google Play now, the App Store when iOS unparks). On every subscription
  * lifecycle event it POSTs here; we translate the event into the one fact
  * Purify cares about — `plus_until` — and write it to public.entitlements
- * via the service-role `upsert_entitlement` RPC. The derive logic
+ * with the service role (lib/billing/webhookGrant.ts). The derive logic
  * (lib/entitlements) compares `plus_until` to now, so a single timestamp
  * cleanly expresses purchase, renewal, cancel-but-still-active, and expiry.
  *
@@ -142,60 +142,41 @@ export async function POST(req: NextRequest) {
   const isPro = (event.entitlement_ids ?? []).includes("pro");
 
   const admin = createAdminClient();
+  const now = new Date();
 
-  // upsert_entitlement overwrites every column it is handed, so read the row
-  // first and carry forward the parts this event does not speak for:
-  //   * is_supporter, the pre-launch lifetime-sync promise.
-  //   * pro_until, when the event carries no `pro` entitlement. Writing null
-  //     there used to revoke a Pro membership that nothing had cancelled, so a
-  //     comped Pro member lost the tier the moment an ordinary Plus renewal
-  //     arrived. Pro now ends only on Pro's own expiry, which reaches this
-  //     same path carrying `pro`.
-  // A row that could not be read is not an empty one: writing over it would take
-  // both away, so RevenueCat is asked to send the event again, as below.
-  const { data: existing, error: unread } = await admin
-    .from("entitlements")
-    .select("is_supporter, pro_until")
-    .eq("user_id", appUserId)
-    .maybeSingle();
-  if (unread) {
-    console.error("[revenuecat] entitlements could not be read", unread.message);
-    return NextResponse.json({ error: "Read failed" }, { status: 500 });
-  }
-  const isSupporter = existing?.is_supporter === true;
-
-  const grant = resolveWebhookGrant({ isPro, plusUntil, existing });
-
-  const { error } = await admin.rpc("upsert_entitlement", {
-    p_user_id: appUserId,
-    p_is_supporter: isSupporter,
-    p_plus_until: grant.plusUntil,
-    p_plus_source: source,
-    p_pro_until: grant.proUntil,
-  });
-
-  if (error) {
-    console.error("[revenuecat] upsert_entitlement failed", error.message);
+  // Only what this event speaks for is written. A word about Plus reads nothing
+  // first, so when it crosses a purchase of Pro it cannot take that back off the
+  // row, and the supporter's mark is never touched (audit F-60). A word about
+  // Pro looks for a longer Plus of theirs, and leaves it where it stands (F-61).
+  const says = { until: plusUntil, source };
+  const written = await writeGrant(admin, appUserId, isPro ? (row) => proColumns(says, row, now) : grantColumns({ isPro, ...says }));
+  if (written.error !== null) {
+    console.error("[revenuecat] entitlements not written", written.error);
     // 500 → RevenueCat retries with backoff, which is what we want on a
     // transient DB error.
     return NextResponse.json({ error: "Write failed" }, { status: 500 });
   }
 
-  // Access is written. Now what the event means beyond access.
+  // Access is written. Now what the event means beyond access. Whether a plan renews and whether a card failed stand
+  // on the one row for the highest plan they pay for. When they buy Pro we turn off the Plus it replaces, or ask them
+  // to, and the store's word of that is not written there: it would read as Pro that is leaving (audit F-64).
   const effects = effectsFor(event);
-  await writeLifecycleState(admin, appUserId, effects);
+  if (isPro || !(await boughtPro(admin, appUserId, written.row, now))) await writeLifecycleState(admin, appUserId, effects);
 
   // Nobody pays twice (2.0, his words of 2026-11-30; lib/premium/lifetimeBilling.ts),
   // and nobody's own payment is taken for a second one (audit F-58).
   //   A member who holds Plus for life: a Plus charge is refunded and that
-  //     subscription ended, and a store's email about their Plus subscription
-  //     ("payment failed", "membership active"), which would read as a reason to
-  //     pay again, does not go.
+  //     subscription ended (a free trial is turned off before it charges), and a
+  //     store's email about their Plus subscription ("payment failed",
+  //     "membership active"), which would read as a reason to pay again, does not
+  //     go. When that cannot be read, RevenueCat is asked to send the event again:
+  //     taken for a "no", the charge would stand and nobody would hear of it.
   //   A member with Pro, a day ahead or more: the same, but only when RevenueCat
   //     says that they pay for that Pro. The row cannot: it may have been given to
   //     them, and then Plus is their own, and its emails are theirs to read.
   //   Pro, paid for by them (not a trial, not given by us or shared by their
   //     family, not test money), turns off the Plus it replaces.
+  //   Pro that is over leaves them what they paid for of that Plus (audit F-61).
   // Each is after the answer: RevenueCat is never kept waiting.
   const later = (job: () => Promise<unknown>) => {
     const run = () => job().then(
@@ -209,20 +190,32 @@ export async function POST(req: NextRequest) {
     }
   };
   const extra = event as { product_id?: string | null; period_type?: string | null; is_family_share?: boolean | null };
-  const forLife = Boolean(await ownLifetime(admin, appUserId));
-  const charge = chargesForPlus(type, isPro) ? { store: event.store ?? "", productId: extra.product_id ?? "", key: String(event.expiration_at_ms) } : null;
+  const trial = (extra.period_type ?? "").toUpperCase() === "TRIAL";
+  const charge = chargesForPlus(type, isPro) ? { store: event.store ?? "", productId: extra.product_id ?? "", key: String(event.expiration_at_ms), trial } : null;
+  /** A payment for Plus, or an email about it: what a higher plan changes. */
+  const aboutPlus = !isPro && Boolean(charge || effects.email);
+  const forLife = await holdsLifetime(admin, appUserId);
+  if (forLife === null && aboutPlus) {
+    console.error("[revenuecat] plus_lifetime could not be read");
+    return NextResponse.json({ error: "Read failed" }, { status: 500 });
+  }
   if (forLife && charge) {
-    later(() => refundDoubleCharge(admin, appUserId, charge.store, charge.productId, charge.key));
+    later(() => undoPlus(admin, appUserId, charge));
     return NextResponse.json({ ok: true, user: appUserId, plus_until: plusUntil, doubleCharge: true });
   }
   const paidIn = storeOfSource(source);
-  if (isPro && paidIn && !extra.is_family_share && (type === "INITIAL_PURCHASE" || type === "RENEWAL") && (extra.period_type ?? "").toUpperCase() !== "TRIAL") {
-    later(() => settleOnPro(admin, appUserId, paidIn, String(event.purchased_at_ms ?? event.event_timestamp_ms ?? event.expiration_at_ms)));
+  /** One period of Pro, whichever event speaks of it. */
+  const proKey = String(event.purchased_at_ms ?? event.event_timestamp_ms ?? event.expiration_at_ms);
+  if (isPro && paidIn && !extra.is_family_share && (type === "INITIAL_PURCHASE" || type === "RENEWAL") && !trial) {
+    later(() => settleOnPro(admin, appUserId, paidIn, proKey));
+  }
+  if (isPro && !forLife && (type === "EXPIRATION" || event.expiration_at_ms <= now.getTime())) {
+    later(() => plusAfterPro(admin, appUserId, written, proKey));
   }
   // The Pro plan's length, from the purchase's own start and end (the EIKON Box's twelve a year:
   // docs/plans/shop/eikon-box-packing.md, part 3). Its own write, after the entitlement's: a database without the
   // columns (20261218061053_eikon_box_packing.sql) answers an error that is let go, and nothing else changes.
-  if (isPro && (type === "INITIAL_PURCHASE" || type === "RENEWAL" || type === "PRODUCT_CHANGE") && (extra.period_type ?? "").toUpperCase() !== "TRIAL") {
+  if (isPro && (type === "INITIAL_PURCHASE" || type === "RENEWAL" || type === "PRODUCT_CHANGE") && !trial) {
     const start = Number(event.purchased_at_ms ?? event.event_timestamp_ms);
     const end = Number(event.expiration_at_ms);
     if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
@@ -242,7 +235,7 @@ export async function POST(req: NextRequest) {
     sendLifecycleEmail(admin, appUserId, effects, source).catch((e) =>
       console.warn(`[revenuecat] lifecycle email threw: ${(e as Error).message}`),
     );
-  if (!isPro && paidIn && (charge || effects.email) && proAhead(existing, new Date())) {
+  if (aboutPlus && paidIn && proAhead(written.row, now)) {
     later(async () => {
       if ((await plusBesidePro(admin, appUserId, charge)) !== "yes") await sendIt();
     });

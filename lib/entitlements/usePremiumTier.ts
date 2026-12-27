@@ -14,6 +14,7 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { getClientPremiumTier, type PremiumTier } from "./client";
 import { HOLDS_PLUS_ATTR } from "./plusPrepaint";
+import { onEntitlementsChanged } from "./refresh";
 
 const CACHE_KEY = "purify:premiumTier";
 let remembered: PremiumTier | null = null;
@@ -67,16 +68,24 @@ export function usePremiumTier(): PremiumTier | "loading" {
     if (cached) setTier(cached);
   }, []);
 
-  // Revalidate against the live entitlement.
+  // Revalidate against the live entitlement, and again when it changes: a gift opened, or Plus bought, on this page.
   useEffect(() => {
     let alive = true;
-    getClientPremiumTier().then((t) => {
-      if (!alive || t === "unknown") return;
-      writeCache(t);
-      setTier(t);
-    });
+    // The newest question is the one that is answered: one asked before the change may come back after it.
+    let asked = 0;
+    const ask = () => {
+      const mine = ++asked;
+      getClientPremiumTier().then((t) => {
+        if (!alive || mine !== asked || t === "unknown") return;
+        writeCache(t);
+        setTier(t);
+      });
+    };
+    ask();
+    const stop = onEntitlementsChanged(ask);
     return () => {
       alive = false;
+      stop();
     };
   }, []);
 

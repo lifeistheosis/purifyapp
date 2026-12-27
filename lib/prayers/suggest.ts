@@ -5,7 +5,7 @@
 //
 // Only real, seeded rules are ever suggested, never a planned one.
 
-import { EVENING_FROM_HOUR } from "@/lib/prayers/ruleForHour";
+import { EVENING_FROM_HOUR, MORNING_FROM_HOUR } from "@/lib/prayers/ruleForHour";
 import { RULES, type RuleMeta, type Season, type TimeOfDay } from "@/lib/prayers/rules";
 
 /**
@@ -20,7 +20,7 @@ export const NIGHT_FROM_HOUR = 21;
 
 export function timeOfDayAt(d: Date): TimeOfDay {
   const h = d.getHours();
-  if (h >= 4 && h < 7) return "waking";
+  if (h >= MORNING_FROM_HOUR && h < 7) return "waking";
   if (h >= 7 && h < 11) return "morning";
   if (h >= 11 && h < EVENING_FROM_HOUR) return "midday";
   if (h >= EVENING_FROM_HOUR && h < NIGHT_FROM_HOUR) return "evening";

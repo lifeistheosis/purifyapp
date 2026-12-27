@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { LOCALES } from "@/lib/i18n/locales";
+import { MOTION_PREPAINT } from "@/lib/ui/motionPrepaint";
 import { streamedUrl } from "@/lib/media/streamed";
 import { shouldShowBack } from "@/lib/nav/backBar";
 import { BOOK_COVERS, FIGURES } from "@/lib/readAloud/covers";
@@ -56,6 +57,7 @@ describe("the walkthroughs' screens", () => {
     for (const f of [
       "components/walkthrough/WalkthroughsHub.tsx",
       "components/walkthrough/BookWalkClient.tsx",
+      "components/walkthrough/WalkStory.tsx",
       "components/walkthrough/ChapterWalkClient.tsx",
       "components/walkthrough/ChapterList.tsx",
       "components/walkthrough/WalkProgress.tsx",
@@ -92,12 +94,38 @@ describe("the walkthroughs' screens", () => {
       expect(src, file).not.toMatch(/<svg\b|<path\b|<circle\b/);
       expect(src, file).not.toMatch(/deviceorientation|requestPermission|walk-art|walk-peek|Tapestry|Glyph\b/);
     }
-    // Nothing is left in the stylesheet for them.
+    // Nothing is left in the stylesheet for them, and the book's page (note 74) brings none of it back: no gradient, no glow, no
+    // line down a side and none from part to part.
     expect(read("app", "globals.css")).not.toMatch(/\.walk-[a-z]/);
+    const sheet = read("components", "walkthrough", "walk.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(sheet).not.toMatch(/gradient|box-shadow|drop-shadow|blur\(|border-(left|right|inline|block|top|bottom)|uppercase|serif/);
     // The notes carry no drawing to show.
     for (const w of Object.values(WALKTHROUGHS)) {
       for (const c of w.chapters) for (const card of c.cards) expect(Object.keys(card), card.id).not.toContain("art");
     }
+  });
+
+  it("fit their boxes at a phone's larger letters", () => {
+    const sheet = read("components", "walkthrough", "walk.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    // A size worked out from the screen is the room there is, and the phone multiplies it again (lib/ui/lettersPrepaint.ts).
+    const fitted = [...sheet.matchAll(/font-size:\s*([^;]+);/g)].map((m) => m[1]).filter((v) => /vw|cqi|cqw/.test(v));
+    expect(fitted.length).toBeGreaterThanOrEqual(6);
+    for (const v of fitted) expect(v).toContain("var(--letters, 1)");
+    // The button keeps one line, and in the apps on a tablet the icon leaves room for the tab bar under it.
+    expect(sheet).toMatch(/\.wk-go \{[^}]*font-size: clamp\(17px \/ var\(--letters, 1\)/);
+    expect(sheet).toMatch(/html\.is-native \.wk \{\s*--under: 268px;/);
+    // Its words are English in every language, so no other language's syllables divide them.
+    expect(sheet).toMatch(/\.wk \[lang="en"\] \{\s*hyphens: manual;/);
+  });
+
+  it("close a part before the first paint, and only where a script can open it again", () => {
+    const sheet = read("components", "walkthrough", "walk.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    // The mark the page's first script leaves on the root (lib/ui/motionPrepaint.ts): with it nothing moves when React comes.
+    expect(MOTION_PREPAINT).toContain("setAttribute('data-motion'");
+    expect(sheet).toMatch(/html\[data-motion\] \.wk-part:not\(\[data-open\]\) \.wk-part-chapters,[^{}]*\{\s*display: none;/);
+    // The door covers its whole part only then, or it would lie over the chapters.
+    expect(sheet).toMatch(/html\[data-motion\] \.wk-part:not\(\[data-open\]\) \.wk-part-door::after \{/);
+    expect(sheet).not.toMatch(/(^|\})\s*\.wk-part:not\(\[data-open\]\) \.wk-part-(chapters|door::after)/);
   });
 
   it("open a note, and the chapters, in the shared movable sheet", () => {
@@ -152,11 +180,14 @@ describe("the walkthroughs' screens", () => {
       }
     }
     expect(walkCoverSrc(null, true)).toBeNull();
-    // Through the one cover system, which shows the plate with the title
-    // when the picture cannot load.
-    for (const file of ["components/walkthrough/WalkthroughsHub.tsx", "components/walkthrough/BookWalkClient.tsx"]) {
-      expect(code(file), file).toMatch(/<WorkCover\b[^>]*imageUrl=/);
-    }
+    // In the list, through the one cover system, which shows the plate with the
+    // title when the picture cannot load. On the book's own page the icon stands
+    // alone with its name under it (note 74), and the plate waits behind it.
+    expect(code("components/walkthrough/WalkthroughsHub.tsx")).toMatch(/<WorkCover\b[^>]*imageUrl=/);
+    const book = code("components/walkthrough/BookWalkClient.tsx");
+    expect(book).toMatch(/<Icon src=\{meta\.cover\} \/>/);
+    expect(book.indexOf("<CrossPlate")).toBeGreaterThan(-1);
+    expect(book.indexOf("<ArrivingImage src={src}")).toBeGreaterThan(book.indexOf("<CrossPlate"));
   });
 
   it("have every word in every language, and none of the old design's", () => {

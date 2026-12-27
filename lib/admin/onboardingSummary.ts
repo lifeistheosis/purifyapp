@@ -11,6 +11,7 @@
 import {
   COUNT_ANSWERS,
   COUNT_ROUTES,
+  FIRST_STEPS_COUNT_VERSION,
   ONBOARDING_STEPS,
   RETURN_DAYS,
   type CountQuestion,
@@ -19,6 +20,7 @@ import {
   type ReturnDay,
 } from "@/lib/onboarding/counting";
 import { SMALLEST_CELL } from "@/lib/ab/panel";
+import { FIRST_STEPS_CHURCH } from "@/lib/onboarding/flags";
 import { roadOf, type Road } from "@/lib/onboarding/road";
 import { BACKGROUNDS, INTENTS, LEVELS, type Background, type Intent, type Level } from "@/lib/onboarding/space";
 
@@ -104,6 +106,18 @@ function str(v: unknown): string | undefined {
   return typeof v === "string" && v ? v : undefined;
 }
 
+/** The version of the questions a row answers; the first counts, version 3, carried none. */
+const versionOf = (r: OnboardingRow): number => (typeof r.props?.v === "number" ? r.props.v : 3);
+
+/**
+ * The welcome's rows and the first steps', apart. The two are asked at the same time, of different readers and in
+ * different screens, so a sum over both would say nothing of either: each is summed alone and shown beside the other.
+ */
+export function byShape(rows: readonly OnboardingRow[]): { welcome: OnboardingRow[]; firstSteps: OnboardingRow[] } {
+  const isNew = (r: OnboardingRow) => versionOf(r) >= FIRST_STEPS_COUNT_VERSION;
+  return { welcome: rows.filter((r) => !isNew(r)), firstSteps: rows.filter(isNew) };
+}
+
 /** The Monday of a date's week, YYYY-MM-DD, UTC. */
 export function weekOf(iso: string): string {
   const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
@@ -147,18 +161,25 @@ export const STEP_WORDS: Record<string, string> = {
   intent: "what to focus on",
   reminders: "reminders",
   handoff: "the last screen",
+  today: "the day's own screen",
+  prayer: "the prayer",
+  finish: "the prayer's finish",
+  church: "their Church",
+  week: "their first week",
 };
 
 /**
  * The screen each way in opens on (lib/onboarding/counting.ts, routeFor). A
  * reader signed in already is taken straight to the questions, which open on
  * "Where are you coming from?" from version 4 of them and on familiarity
- * before it.
+ * before it. The first steps (version 7) open on the church or straight on the
+ * prayer, by where they are met (lib/onboarding/flags.ts).
  */
-function firstStep(route: CountRoute, v: number): CountStep {
+function firstStep(route: CountRoute, v: number, platform: unknown): CountStep {
   switch (route) {
     case "new":
-      return "welcome";
+      if (v < FIRST_STEPS_COUNT_VERSION) return "welcome";
+      return (platform === "web" ? FIRST_STEPS_CHURCH.website : FIRST_STEPS_CHURCH.apps) ? "today" : "prayer";
     case "signup":
       return "account";
     case "signed-in":
@@ -227,7 +248,7 @@ export function summarizeOnboarding(rows: OnboardingRow[], now: Date, days: numb
         if (route && step && steps[route] && step in steps[route]) {
           steps[route][step] += 1;
           // Began: the first screen of each way in, not every screen seen.
-          if (step === firstStep(route, typeof p.v === "number" ? p.v : 3)) began += 1;
+          if (step === firstStep(route, versionOf(r), p.platform)) began += 1;
         }
         break;
       }

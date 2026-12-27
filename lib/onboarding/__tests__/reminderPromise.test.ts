@@ -17,7 +17,7 @@ describe("the account card's word on reminders", () => {
     const card = readFileSync("components/onboarding/RoadCards.tsx", "utf8");
     const uses = card.split('t("onboard.reminders.needsAccount")').length - 1;
     expect(uses).toBe(1);
-    expect(card).toContain('mayPromiseReminders(nativePlatform()) ? t("onboard.reminders.needsAccount") : null');
+    expect(card).toMatch(/mayPromiseReminders\(nativePlatform\(\)\) && \(isNativeClient\(\) \|\| pushSupported\(\)\) \? t\("onboard\.reminders\.needsAccount"\) : null/);
   });
 });
 

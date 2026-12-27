@@ -5,7 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { listHours } from "@/lib/prayers/hours";
-import { EVENING_FROM_HOUR, ruleIdForHour } from "@/lib/prayers/ruleForHour";
+import { EVENING_FROM_HOUR, MORNING_FROM_HOUR, greetingPartAt, ruleIdForHour } from "@/lib/prayers/ruleForHour";
 import { NIGHT_FROM_HOUR, timeOfDayAt } from "@/lib/prayers/suggest";
 
 /**
@@ -47,7 +47,7 @@ describe("where evening starts", () => {
     // Not merely inside the rule's evening: both turn on the same stroke.
     const hours = Array.from({ length: 24 }, (_, h) => h);
     expect(hours.find((h) => timeOfDayAt(at(h)) === "evening")).toBe(EVENING_FROM_HOUR);
-    expect(hours.find((h) => ruleIdForHour(h) === "evening")).toBe(EVENING_FROM_HOUR);
+    expect(hours.find((h) => h >= MORNING_FROM_HOUR && ruleIdForHour(h) === "evening")).toBe(EVENING_FROM_HOUR);
   });
 
   it("ends, in that row, when Compline begins", () => {
@@ -58,6 +58,23 @@ describe("where evening starts", () => {
     expect(timeOfDayAt(at(21, 0, 0))).toBe("night");
     expect(NIGHT_FROM_HOUR).toBe(listHours().find((h) => h.slug === "compline")?.approxHour);
     expect(NIGHT_FROM_HOUR).toBeGreaterThan(EVENING_FROM_HOUR);
+  });
+});
+
+// Today's first screen (2.1, his pick of 2026-12-27) turns whole: its picture, its greeting and the prayer behind Begin.
+// At one in the night it had wished a good morning over the Morning prayers.
+describe("where morning starts", () => {
+  it("is four, where the prayers' own list ends its night", () => {
+    expect(MORNING_FROM_HOUR).toBe(4);
+    const hours = Array.from({ length: 24 }, (_, h) => h);
+    expect(hours.filter((h) => ruleIdForHour(h) === "morning")).toEqual(hours.filter((h) => h >= 4 && h < 17));
+    expect(timeOfDayAt(at(3, 59, 59))).toBe("night");
+    expect(timeOfDayAt(at(4, 0, 0))).not.toBe("night");
+  });
+
+  it("wishes a good evening at every hour that calls for the Evening Rule, and at no other", () => {
+    for (let h = 0; h < 24; h++) expect(greetingPartAt(h) === "evening", `${h}:00`).toBe(ruleIdForHour(h) === "evening");
+    expect([4, 11, 12, 16].map(greetingPartAt)).toEqual(["morning", "morning", "afternoon", "afternoon"]);
   });
 });
 
@@ -94,7 +111,8 @@ const ROOT = path.resolve(__dirname, "..", "..", "..");
  * list, so a new one cannot slip past by not being mentioned.
  */
 const DECIDES_A_DAY_PART: string[] = [
-  "components/today/GreetingHeader.tsx",
+  "components/today/FirstScreen.tsx",
+  "lib/today/firstPaint.ts",
   "components/today/PrayNowCard.tsx",
   "components/prayers/TodayHourRule.tsx",
   "components/prayers/PrayNow.tsx",
@@ -115,6 +133,7 @@ const DECIDES_A_DAY_PART: string[] = [
  * next reader can tell a decision from an oversight. These are not scanned.
  */
 const ANOTHER_QUESTION: Record<string, string> = {
+  "lib/prayers/useHour.ts": "Hands the reader's hour on to the screens that decide by it, each on the list above. Decides nothing.",
   "lib/rhythm/useDailyRhythm.ts":
     "Which rule a mark is filed under, split at noon on purpose. See the header of ruleForHour.ts.",
   "lib/streak/useStreak.ts":

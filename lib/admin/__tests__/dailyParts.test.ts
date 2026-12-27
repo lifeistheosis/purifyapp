@@ -18,6 +18,8 @@ const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
 const DAILY_FILES = [
   "components/admin/AdminShell.tsx",
   "components/admin/AdminMobileNav.tsx",
+  "components/admin/PhoneFrame.tsx",
+  "components/admin/traffic/TrafficPhone.tsx",
   "components/admin/daily/parts.tsx",
   "components/admin/map/HeatMap.tsx",
   "components/admin/tabs/HomeTab.tsx",
@@ -135,6 +137,17 @@ describe("the parts", () => {
     const trend = renderToStaticMarkup(createElement(TrendLine, { values: [1, 4, 2], before: [2, 2, 2], marks: ["Oct 1", "Oct 15", "today"], label: "Visitors" }));
     expect(trend).toContain('stroke-dasharray="4 4"');
     expect(trend).toContain("today");
+  });
+
+  it("draws each day of a trend over its own date while today still counts", () => {
+    // The solid line stops at yesterday and the dashed one goes on from there. Until 2026-12-25 the solid line was
+    // spread over the whole width, a day too far to the right, and the two did not meet.
+    const trend = renderToStaticMarkup(createElement(TrendLine, { values: [10, 40, 20, 30], soFar: true, marks: ["Oct 1", "Oct 2", "today"], label: "Visitors" }));
+    const solid = /<path d="(M[^"]+)"[^>]*stroke-width="1\.8"[^>]*>/.exec(trend)![1];
+    const dashed = /<path d="(M[^"]+)"[^>]*stroke-dasharray="3 4"/.exec(trend)![1];
+    const x = (d: string) => [...d.matchAll(/[ML]([\d.]+),/g)].map((m) => Number(m[1]));
+    expect(x(solid)).toEqual([0, 200, 400]);
+    expect(x(dashed)).toEqual([400, 600]);
   });
 
   it("let every day on a trend be picked when it is given the days", () => {

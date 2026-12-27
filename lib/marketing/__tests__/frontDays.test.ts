@@ -53,6 +53,9 @@ describe("a day on the front page", () => {
       expect(named.map((day) => day.slice(5))).toEqual(["04-24", "04-25", "04-26", "04-27", "04-28", "04-29", "04-30", "05-01", "05-02", "06-10", "06-20"]);
       expect(frontDay("2027-05-02", style)).toMatchObject({ name: "Pascha, the Feast of Feasts", href: "/calendar", face: null });
     }
+    // Finland keeps the Western Pascha: a new reader who names that Church is told its own day.
+    expect(frontDay("2027-03-28", "new", "finland").name).toBe("Pascha, the Feast of Feasts");
+    expect(frontDay("2027-03-28", "new").name).not.toBe("Pascha, the Feast of Feasts");
     // An ordinary Sunday after Pascha keeps the saint of its date.
     expect(frontDay("2027-05-23", "new").name).not.toBeNull();
     expect(movingDay(new Date("2027-05-23T12:00:00Z"))).toBeNull();

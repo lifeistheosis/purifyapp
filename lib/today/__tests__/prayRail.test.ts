@@ -114,7 +114,7 @@ describe("Pray, drawn", () => {
   const out = renderToString(createElement(MessagesProvider, { locale: "en", messages: en } as ProviderProps, createElement(PrayRail)));
 
   it("is the day's other prayers as rows in one tray: no hour card, no picture, no white button (1.9)", () => {
-    // The hour's prayer leads from Today's lead now (GreetingHeader).
+    // The hour's prayer leads from Today's lead now (FirstScreen).
     expect(out).not.toContain("data-pray-hour");
     expect(out).not.toContain(`src="${sectionMedia("prayers")!.src}"`);
     expect(out).toMatch(/<ul class="theology-tray overflow-hidden rounded-\[20px\]">/);

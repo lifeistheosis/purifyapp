@@ -1,0 +1,372 @@
+/*
+ * A walked book's page (note 74; components/walkthrough/BookWalkClient.tsx), in the page frame (components/page/frame.css). One
+ * page for every width: on a phone the icon, the way on, then the story; on a computer the icon and the way on stay at the left
+ * while the story stands beside them in two columns.
+ */
+/* The icon and the way on. */
+/* The icon is whole. Only where a phone's screen is too short for it and the way on together does it give up some of the robe
+   at its foot. */
+.wk-icon {
+ position: relative;
+ width: 100%;
+ aspect-ratio: 1;
+ max-height: max(240px, 100svh - var(--inset-top, 0px) - var(--tab-bar-h) - var(--inset-bottom, 0px) - 300px);
+ overflow: hidden;
+ border-radius: 16px;
+}
+.wk-icon img {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ object-position: top;
+}
+.wk-words {
+ margin-top: 1.25rem;
+}
+.wk h1 {
+ font-family: var(--font-sans);
+ font-size: min(38px, 10vw / var(--letters, 1));
+ font-weight: 600;
+ line-height: 1.08;
+ letter-spacing: -0.03em;
+ color: var(--color-paper);
+ text-wrap: balance;
+}
+.wk-far {
+ margin-top: 0.5rem;
+ font-size: min(17px, 4.4vw / var(--letters, 1));
+ line-height: 1.45;
+ color: var(--soft);
+ font-variant-numeric: tabular-nums;
+ text-wrap: pretty;
+}
+.wk-along {
+ display: flex;
+ gap: 3px;
+ margin-top: 0.875rem;
+}
+.wk-along > span {
+ flex: 0 1 0;
+ height: 5px;
+ overflow: hidden;
+ border-radius: 99px;
+ background: color-mix(in srgb, var(--color-paper) 20%, transparent);
+}
+.wk-along > span > span {
+ display: block;
+ height: 100%;
+ background: var(--color-paper);
+}
+.wk-go {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 0.5rem;
+ min-height: 48px;
+ margin-top: 1.25rem;
+ padding: 0.25rem calc(1.75rem / var(--letters, 1));
+ border-radius: 999px;
+ background: var(--color-paper);
+ color: var(--color-night);
+ /* With a phone's larger letters it grows as far as it keeps one line on that phone, in every language (--letters,
+    lib/ui/lettersPrepaint.ts). At its own size it is 17 everywhere. */
+ font-size: clamp(17px / var(--letters, 1), 4.85vw / var(--letters, 1), 17px);
+ font-weight: 600;
+ letter-spacing: -0.01em;
+}
+
+/* What the walk is. */
+.wk .pf-rest {
+ margin-top: 1.75rem;
+}
+.wk-about {
+ max-width: 40em;
+ font-size: 17px;
+ line-height: 1.55;
+ color: var(--soft);
+ text-wrap: pretty;
+}
+.wk-english {
+ margin-top: 0.75rem;
+ font-size: 15px;
+ line-height: 1.5;
+ color: var(--soft);
+}
+
+.wk-how {
+ margin-top: 1.75rem;
+}
+
+/* The walk is in English in every language, so no other language's syllables divide its words (app/globals.css, the long
+   headings of German and Georgian). */
+.wk [lang="en"] {
+ hyphens: manual;
+}
+
+/* The story. */
+.wk-story {
+ margin-top: 1.25rem;
+}
+.wk-part {
+ position: relative;
+ padding-block: 0.8125rem;
+}
+.wk-part h2 {
+ font-family: var(--font-sans);
+ font-weight: 600;
+}
+/* The door is wider and taller than its words by as much as it is drawn back, so a thumb has its 44 and the keyboard's ring
+   stands round the name without touching the line under it. */
+.wk-part-door {
+ display: flex;
+ align-items: flex-start;
+ width: calc(100% + 1rem);
+ margin: -0.5rem;
+ padding: 0.5rem;
+ gap: 0.75rem;
+ color: var(--color-paper);
+ font-size: 24px;
+ line-height: 30px;
+ text-align: start;
+}
+.wk-part-door:focus-visible {
+ outline-offset: -5px;
+ border-radius: 10px;
+}
+/* A closed part opens wherever it is tapped, its line too. Where no script runs (./WalkStory.tsx) every part stands open, with
+   nothing over its chapters and no arrow that would turn nothing. */
+html[data-motion] .wk-part:not([data-open]) .wk-part-door::after {
+ content: "";
+ position: absolute;
+ inset: 0;
+}
+.wk-part-name {
+ flex: 1;
+ min-width: 0;
+ letter-spacing: -0.02em;
+ text-wrap: balance;
+}
+/* What is behind steps back, so that the eye comes to the part in hand. */
+.wk-part:not([data-told]) .wk-part-name {
+ color: var(--soft);
+}
+.wk-turn {
+ display: inline;
+ margin-left: 0.375rem;
+ vertical-align: -0.1em;
+ color: var(--quiet);
+}
+.wk-turn-rtl,
+[dir="rtl"] .wk-turn-ltr {
+ display: none;
+}
+[dir="rtl"] .wk-turn-rtl {
+ display: inline;
+ margin: 0 0.375rem 0 0;
+}
+.wk-part[data-open] .wk-turn {
+ rotate: 180deg;
+}
+.wk-part-from {
+ flex: none;
+ font-size: 15px;
+ font-weight: 400;
+ color: var(--quiet);
+ font-variant-numeric: tabular-nums;
+ line-height: 32px;
+}
+.wk-check {
+ flex: none;
+ color: var(--soft);
+}
+/* In the middle of the name's first line, which grows with a phone's letters while the check does not. */
+.wk-part-door .wk-check {
+ margin-top: calc(15px * var(--letters, 1) - 10px);
+}
+.wk-part-line {
+ margin-top: 0.25rem;
+ max-width: 34em;
+ font-size: 17px;
+ line-height: 1.5;
+ color: var(--soft);
+ text-wrap: pretty;
+}
+
+/* The part in hand closed by hand: its line takes the chapters' place, and on a ground of its own each passes over the other
+   without being read through it. */
+.wk-part-line,
+.wk-part-chapters {
+ background: var(--color-night);
+}
+
+html[data-motion] .wk-part:not([data-open]) .wk-part-chapters,
+html:not([data-motion]) .wk-turn {
+ display: none;
+}
+
+/* The chapters of an open part. */
+.wk-chapters {
+ margin-top: 0.375rem;
+}
+.wk-chapter .wk-check {
+ align-self: center;
+}
+.wk-chapter {
+ display: grid;
+ grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+ align-items: baseline;
+ column-gap: 0.5rem;
+ padding-block: 0.5rem;
+ color: var(--soft);
+ font-size: 17px;
+ line-height: 1.4;
+}
+.wk-n {
+ color: var(--quiet);
+ font-size: 15px;
+ font-variant-numeric: tabular-nums;
+}
+.wk-chapter-name {
+ text-wrap: balance;
+}
+.wk-chapters [data-next] .wk-chapter-name {
+ color: var(--color-paper);
+ font-size: 20px;
+ font-weight: 600;
+ line-height: 1.25;
+ letter-spacing: -0.02em;
+}
+.wk-chapter-line {
+ grid-column: 2 / -1;
+ margin-top: 0.25rem;
+ line-height: 1.5;
+ text-wrap: pretty;
+}
+@media (hover: hover) {
+ .wk-part-door:hover .wk-part-name,
+ .wk-chapter:hover .wk-chapter-name,
+ .wk-sentence:hover .wk-sentence-words {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+ }
+}
+
+/* The reader's own sentences. */
+.wk-ledger {
+ margin-top: 3.5rem;
+}
+.wk-ledger .pf-line {
+ text-wrap: balance;
+}
+.wk-said {
+ margin-top: 1.5rem;
+}
+.wk-sentence {
+ display: block;
+ padding-block: 0.875rem;
+}
+.wk-sentence-words {
+ display: block;
+ font-size: 20px;
+ line-height: 1.4;
+ letter-spacing: -0.01em;
+ color: var(--color-paper);
+ text-wrap: pretty;
+}
+.wk-sentence-of {
+ display: block;
+ margin-top: 0.375rem;
+ font-size: 15px;
+ line-height: 1.5;
+ color: var(--quiet);
+}
+
+/* A tablet: the icon and the words side by side, the story in two columns. */
+@media (min-width: 720px) {
+ .wk-icon {
+  max-height: none;
+ }
+ .wk-head {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: end;
+  gap: 2rem;
+ }
+ .wk-words {
+  margin-top: 0;
+ }
+ /* With larger letters the name and the button keep one line in their half. */
+ .wk h1 {
+  font-size: clamp(38px / var(--letters, 1), 6vw / var(--letters, 1), 38px);
+ }
+ .wk-go {
+  font-size: clamp(17px / var(--letters, 1), 2.6vw / var(--letters, 1), 17px);
+ }
+ .wk-story {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  column-gap: 2.5rem;
+ }
+}
+
+/* A computer: the icon and the way on stay in sight, whole at any height of the window: under the bar and the page's edge stand
+   the icon and 220 pixels of words, and in the apps the tab bar under them. The icon has the frame's first two columns; in a low window it is smaller, and the story
+   takes the room it leaves. */
+@media (min-width: 1024px) {
+ .wk {
+  --under: 220px;
+ }
+ html.is-native .wk {
+  --under: 268px;
+ }
+ .wk-walk {
+  grid-template-columns: min(40% - 0.6 * var(--gap), max(240px, 100svh - var(--bar) - 4rem - var(--under))) minmax(0, 1fr);
+ }
+ .wk-walk > .pf-stay {
+  grid-column: 1;
+ }
+ .wk-walk > .pf-rest {
+  grid-column: 2;
+ }
+ .wk-head {
+  display: block;
+ }
+ .wk-words {
+  margin-top: 1.25rem;
+ }
+ .wk h1 {
+  font-size: calc(clamp(34px, 3.4vw, 52px) / var(--letters, 1));
+ }
+ /* Larger letters keep one line here too, so that the button stays clear of the tab bar. */
+ .wk-far,
+ .wk-go {
+  font-size: clamp(17px / var(--letters, 1), 1.6vw / var(--letters, 1), 17px);
+ }
+ .wk .pf-rest {
+  margin-top: 0;
+ }
+ .wk-story {
+  margin-top: 1.5rem;
+  column-gap: 2.75rem;
+ }
+ .wk-said {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: -0.875rem;
+  gap: 1rem 2.75rem;
+ }
+}
+/* A small computer, and a tablet on its side: the names stand on one line where they can. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+ .wk-part-door {
+  gap: 0.5rem;
+  font-size: 22px;
+ }
+ .wk-story {
+  column-gap: 2.25rem;
+ }
+}

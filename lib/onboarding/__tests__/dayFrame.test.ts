@@ -20,7 +20,7 @@ import { WEEK_STEPS, type WeekStepKey } from "../week";
  */
 
 const steps = [WEEK_STEPS.jesusPrayer, WEEK_STEPS.fathersPath, WEEK_STEPS.nicaea, WEEK_STEPS.creed, WEEK_STEPS.leo, WEEK_STEPS.firstLiturgy, WEEK_STEPS.schism];
-const week = (over: Partial<WeekDay>): WeekDay => ({ road: "catholic", steps, waiting: null, kept: null, closed: false, after: null, ...over });
+const week = (over: Partial<WeekDay>): WeekDay => ({ road: "catholic", steps, waiting: null, kept: null, closed: false, beyond: null, after: null, ...over });
 const src = (path: string) => readFileSync(path, "utf8");
 const flat = (path: string) => src(path).replace(/\s+/g, " ");
 /** Every .tsx file under these folders. */
@@ -122,7 +122,7 @@ describe("which steps the frame serves", () => {
       expect(kindOf(WEEK_STEPS[key].href), key).toBe("/calendar");
     }
     const days = [WEEK_STEPS.yourRule, WEEK_STEPS.readings, WEEK_STEPS.psalter, WEEK_STEPS.churchYear, WEEK_STEPS.prayFathers, WEEK_STEPS.beforeSleep, WEEK_STEPS.fathersPath];
-    const practicing = (over: Partial<WeekDay>): WeekDay => ({ road: "practicing", steps: days, waiting: null, kept: null, closed: false, after: null, ...over });
+    const practicing = (over: Partial<WeekDay>): WeekDay => ({ road: "practicing", steps: days, waiting: null, kept: null, closed: false, beyond: null, after: null, ...over });
     expect(dayOfPage(practicing({ waiting: 3 }), "/calendar/")).toEqual({ index: 3, kept: false, tomorrow: days[4] });
     expect(dayOfPage(practicing({ kept: 3 }), "/calendar")).toEqual({ index: 3, kept: true, tomorrow: days[4] });
     // On any other day of theirs the calendar wears nothing.
@@ -347,8 +347,7 @@ describe("a day kept by its page's own end or act", () => {
     for (const key of ["job", "psalter"] as const) expect(OWN_END_IN[key]).toBe(OWN_END_IN.gospelJohn);
     expect(screen.split("<DayKeptAt ").length - 1).toBe(1);
     expect(screen.indexOf("<DayKeptAt />")).toBeGreaterThan(screen.indexOf("book={slug} chapter={chapter} /> : reader}"));
-    expect(screen.indexOf("<DayKeptAt />")).toBeLessThan(screen.indexOf("<ChapterPager slug={slug}"));
-    expect(screen.indexOf("<DayKeptAt />")).toBeLessThan(screen.indexOf("<KeepScrolling slug={slug}"));
+    expect(screen.indexOf("<DayKeptAt />")).toBeLessThan(screen.indexOf("<ChapterEnd key={`${slug}/${chapter}`} slug={slug}"));
   });
 
   it("the mark keeps the day only once the end has stood on the screen a moment, over the bars, while the page is seen", () => {

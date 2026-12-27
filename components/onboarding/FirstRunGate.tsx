@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   accountAnsweredThisVersion,
   fillSpaceFromAccount,
   finishedEarlierVersion,
   isOnboarded,
+  clearResumeStage,
   readResumeStage,
   readWeek,
   setResumeStage,
@@ -17,6 +19,7 @@ import { abTick } from "@/lib/ab/device";
 import { countAccountIfNew } from "@/lib/analytics/moreCount";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { roadsBuilt, roadsEnabled } from "@/lib/onboarding/flags";
+import { meetsFirstSteps, type FirstStart } from "@/lib/onboarding/firstSteps";
 import { readRoad } from "@/lib/onboarding/useWeek";
 import { clearOpening, isOpening, markOpening, onAskToOpen } from "@/lib/onboarding/openPurify";
 import { localDay, stepTaken } from "@/lib/onboarding/week";
@@ -29,7 +32,16 @@ import { endTurn } from "@/lib/ui/windowTurns";
 import { isNativeClient, useIsNative } from "@/lib/platform/native";
 import { mobileStore } from "@/lib/platform/mobileWeb";
 import { createClient } from "@/lib/supabase/client";
+import { ClientErrorBoundary } from "@/components/ui/ClientErrorBoundary";
+import { exported } from "@/lib/errors/exported";
+import { partIsHere } from "@/lib/errors/partIsHere";
 import { OnboardingFlow, type OnboardingStart } from "./OnboardingFlow";
+
+// A new reader's first steps (2.1): a chunk of their own, since they know the whole calendar and this gate is on every page.
+const loadFirstSteps = () => import("./first/FirstSteps").then((m) => exported(m, "FirstSteps"));
+const FirstSteps = dynamic(loadFirstSteps, { ssr: false });
+/** How long their code may take before the welcome comes up in their place. */
+const PATIENCE_MS = 4000;
 
 /** A signed-in account this young that has not answered is a new sign-up. */
 const NEW_ACCOUNT_WINDOW_MS = 30 * 60 * 1000;
@@ -92,6 +104,12 @@ const resumedAt = (): OnboardingStart | null => {
  * have taken them to its own end, not back to their gift. They get there
  * first; the questions come at home.
  *
+ * A part of new readers meets the first steps in place of the welcome (2.1;
+ * lib/onboarding/flags.ts, FIRST_STEPS_SHARE; lib/onboarding/firstSteps.ts
+ * says who): ways 1 and 3's new account, and way 4. Everything above holds
+ * for both. Only the end differs: a skip on the website goes to Today, and
+ * one step back from the first of them is the front page again.
+ *
  * Testers mode's "First open" (lib/onboarding/testers.ts, 1.8) is way 4 on
  * any home, the mobile website's included: the whole flow from the welcome,
  * as a new visitor meets it, whatever account is signed in here and with
@@ -107,7 +125,24 @@ export function FirstRunGate({
   const pathname = usePathname();
   const router = useRouter();
   const native = useIsNative();
-  const [start, setStart] = useState<OnboardingStart | null>(null);
+  const [start, showWelcome] = useState<OnboardingStart | null>(null);
+  // The first steps, for the part of new readers who meet them in place of the welcome (lib/onboarding/flags.ts).
+  const [first, showFirst] = useState<FirstStart | null>(null);
+  const asked = useRef(0);
+  const setStart = useCallback((at: OnboardingStart | null, midway = false) => {
+    const ask = ++asked.current;
+    const steps = at !== null && meetsFirstSteps(at, midway);
+    showWelcome(steps ? null : at);
+    if (!steps) return showFirst(null);
+    // Their code first (lib/errors/partIsHere.ts). When it does not come, or not in time, they meet the welcome, which is
+    // here already: nobody is kept waiting, and nobody goes unasked.
+    const late = new Promise<boolean>((resolve) => setTimeout(() => resolve(false), PATIENCE_MS));
+    void Promise.race([partIsHere(loadFirstSteps), late]).then((here) => {
+      if (ask !== asked.current) return;
+      if (here) showFirst(at);
+      else showWelcome(at);
+    });
+  }, []);
   const [tapped, setTapped] = useState(false);
 
   // On every page load, wherever it lands: a reader who finished the
@@ -151,9 +186,12 @@ export function FirstRunGate({
       }
       // The front page waits to be opened, unless they are in the middle of it: in this tab, or signed in by now.
       const waits = pathname === "/" && isComputersWebsite() && !isOpening();
+      // Their code, on its way before it is wanted: at once where they come up by themselves, and where a tap waits, once
+      // the page has settled.
+      if (shouldShowOnboarding() && meetsFirstSteps("welcome", readResumeStage() !== null)) setTimeout(() => void loadFirstSteps().catch(() => {}), waits ? 2500 : 0);
       const resume = resumedAt();
       if (resume && (!waits || readLocalSessionUser())) {
-        if (alive) setStart(resume);
+        if (alive) setStart(resume, true);
         return;
       }
       if (isOnboarded()) return;
@@ -178,7 +216,7 @@ export function FirstRunGate({
           const created = session.user.created_at ? Date.parse(session.user.created_at) : NaN;
           if (Date.now() - created < NEW_ACCOUNT_WINDOW_MS || accountAnsweredThisVersion(space)) {
             setResumeStage("assessment");
-            if (alive) setStart("level");
+            if (alive) setStart("level", accountAnsweredThisVersion(space));
             return;
           }
           // An account from before this version of the questions. What it
@@ -198,7 +236,7 @@ export function FirstRunGate({
     return () => {
       alive = false;
     };
-  }, [pathname]);
+  }, [pathname, setStart]);
 
   // "Open Purify", tapped on the front page: what waited comes up. Anyone with nothing to answer goes to Today, as the
   // link says, and so does a tablet, whose website asks nothing before there is an account.
@@ -208,11 +246,37 @@ export function FirstRunGate({
       if (!isComputersWebsite() || readLocalSessionUser() || !shouldShowOnboarding()) return false;
       markOpening();
       setTapped(true);
-      setStart(resumedAt() ?? (roadsBuilt() && finishedEarlierVersion() ? "returning" : "welcome"));
+      const resume = resumedAt();
+      setStart(resume ?? (roadsBuilt() && finishedEarlierVersion() ? "returning" : "welcome"), resume !== null);
       return true;
     });
-  }, [pathname]);
+  }, [pathname, setStart]);
 
+  if (first)
+    return (
+      <ClientErrorBoundary fallback={null} onError={() => (showFirst(null), showWelcome(first))}>
+        <FirstSteps
+          startAt={first}
+          tapped={tapped}
+          onDone={(end) => {
+            setStart(null);
+            endTurn("questions");
+            // All the way back, they are in the middle of nothing: the next tap begins at the beginning.
+            if (end.to === "back") {
+              clearResumeStage();
+              return clearOpening();
+            }
+            // Begin opens the first day, and going to it is taking it: the second waits for tomorrow. In the apps too, where
+            // the welcome ended on Today: here the reader has pressed the day's own button.
+            if (end.to === "first-day") {
+              writeWeek(stepTaken(readWeek(), localDay(new Date())));
+              router.push(end.href);
+            } else if (!native && pathname !== DESKTOP_HOME) router.push(DESKTOP_HOME);
+            clearOpening();
+          }}
+        />
+      </ClientErrorBoundary>
+    );
   if (!start) return null;
   return (
     <OnboardingFlow

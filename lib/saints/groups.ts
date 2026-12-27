@@ -461,6 +461,17 @@ export const SAINT_GROUP_MEMBERSHIP: Record<string, SaintGroupId[]> = {
   "innocent-of-kherson": ["hierarchs"],
   "philaret-of-moscow": ["hierarchs"],
   "optina-elders": ["desert-monastics"],
+  // Ten great saints (docs/plans/saints/README.md).
+  "demetrius-of-thessalonica": ["martyrs", "wonderworkers"],
+  "panteleimon-the-healer": ["martyrs", "wonderworkers"],
+  "john-climacus": ["church-fathers", "desert-monastics"],
+  "macrina-the-younger": ["women", "desert-monastics"],
+  "joachim-and-anna": ["women"],
+  "olga-of-kiev": ["equals-to-apostles", "rulers", "women"],
+  "vladimir-of-kiev": ["equals-to-apostles", "rulers"],
+  "andrew-of-crete": ["church-fathers", "hierarchs"],
+  "charalampus-of-magnesia": ["martyrs", "wonderworkers"],
+  "blaise-of-sebaste": ["hierarchs", "martyrs", "wonderworkers"],
 };
 
 export function groupsForSlug(slug: string): SaintGroupId[] {

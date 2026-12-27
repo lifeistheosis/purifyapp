@@ -91,6 +91,9 @@ import {
   headingOf,
   landingOf,
   pageOf,
+  phoneViewOf,
+  phoneViews,
+  searchViews,
   tabViews,
   viewName,
   type AdminFigure,
@@ -115,6 +118,8 @@ import { useAttention } from "@/lib/admin/useAttention";
 import { badgeFor } from "@/lib/admin/attention";
 import { Freshness } from "./Freshness";
 import { TabSearch } from "./TabSearch";
+import { PhoneBar, PhoneViews } from "./PhoneFrame";
+import { TrafficFeatures, TrafficFrom, TrafficNow, TrafficUse } from "./traffic/TrafficPhone";
 import { useLiveData } from "@/lib/admin/useLiveData";
 import { markCountingOff } from "@/lib/onboarding/count";
 import { StatusDot } from "./primitives";
@@ -226,6 +231,14 @@ const COMPONENTS: Partial<Record<TabId, ComponentType>> = {
   health: HealthTab,
   audit: AuditLogTab,
   usage: UsageTab,
+};
+
+// What a phone draws in a view's place, where it has a page of its own.
+const ON_A_PHONE: Partial<Record<TabId, ComponentType>> = {
+  traffic: TrafficNow,
+  sources: TrafficFrom,
+  screens: TrafficUse,
+  "in-use": TrafficFeatures,
 };
 
 // The per-tab list the hash reader, the tab boundary and the owner check use.
@@ -735,13 +748,6 @@ export function AdminShell({
     mode === "ops"
       ? rail.groups.filter((g) => g.pages.length > 0)
       : ADMIN_PAGE_GROUPS.filter((g) => g.mode === "owner" && isOwner);
-  // Group, page, view; a step that repeats the one before it is left out, so
-  // Messages reads "When needed / Messages" and not "... / Messages / Messages".
-  const crumbs = [
-    visiblePageGroups.find((g) => g.pages.some((p) => p.id === page.id))?.group,
-    page.label,
-    tabViews(page).length > 1 ? tabViews(page).find((v) => v.tab === active)?.label : undefined,
-  ].filter((c, i, all): c is string => Boolean(c) && c !== all[i - 1]);
 
   // A view's badge counts what its own id counts and what every retired id
   // that lands on it counted (the readers' view still counts the blue check
@@ -773,16 +779,7 @@ export function AdminShell({
   // page is still one search away. On a computer the search stands in the rail ("Jump to", as the SSM
   // board's); on a phone, in the bar.
   const lg = useLg();
-  const searchable = visiblePageGroups.flatMap((g) =>
-    g.pages.flatMap((p) =>
-      p.views.map((v) => ({
-        id: v.tab,
-        label: viewName(p, v),
-        eyebrow: headingOf(p, v.tab).sentence,
-        group: g.group,
-      })),
-    ),
-  );
+  const searchable = visiblePageGroups.flatMap((g) => g.pages.flatMap((p) => searchViews(p, !lg).map((v) => ({ ...v, group: g.group }))));
 
   const nav = (
     <nav aria-label="Admin sections">
@@ -952,7 +949,8 @@ export function AdminShell({
     </div>
   );
 
-  const Current = current.component;
+  const onPhone = lg ? undefined : (ON_A_PHONE[active] ?? ON_A_PHONE[phoneViewOf(page, active) as TabId]);
+  const Current = onPhone ?? current.component;
 
   // The phone's sheet: the rail's groups, each page with whoever waits behind it.
   const mobileGroups: MobileNavGroup[] = visiblePageGroups.map((g) => ({
@@ -996,41 +994,20 @@ export function AdminShell({
             push this track past the viewport instead of scrolling inside its
             own box. */}
         <div className="min-w-0 lg:pl-[var(--adm-rail-w)]">
-          {/* TOP BAR: the path, the bell, search and the stream eye, on one
-              centre line. Sticky so search stays in reach a thousand rows into
-              an order list. z-scale: content 0-10, rail 30, bar 40, Modal 100. */}
-          <div
-            className="adm-topbar sticky top-0 z-40 border-b lg:hidden"
-            style={{ background: "var(--adm-bg)", borderColor: "var(--adm-line)" }}
-          >
-            <div className="mx-auto flex w-full max-w-[var(--adm-content-max)] items-center justify-end gap-2 px-4 py-3 md:px-6">
-              <nav aria-label="Breadcrumb" className="hidden min-w-0 flex-1 md:block">
-                <ol className="flex min-w-0 items-center gap-1.5 font-sans text-[12.5px]" style={{ color: "var(--adm-ink-3)" }}>
-                  {crumbs.map((c, i) => (
-                    <li key={c + i} className="flex min-w-0 items-center gap-1.5">
-                      {i > 0 ? <span aria-hidden>/</span> : null}
-                      <span className="truncate" style={i === crumbs.length - 1 ? { color: "var(--adm-ink)" } : undefined}>
-                        {c}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </nav>
-              {lg ? null : <ActivityFeed strip={false} />}
-              {/* Every view of every page in the rail, under the rail's own
-                  group names, so a view folded into Tools is still one search
-                  away. */}
-              {lg ? null : <TabSearch tabs={searchable} onSelect={select} />}
-              {lg ? null : <AdminStreamerToggle compact />}
-            </div>
-          </div>
+          {/* THE PHONE'S FRAME (docs/plans/v2.1/traffic-phone): one slim bar with the page's name and three
+              buttons, sticky so they stay in reach, and the page's views as one quiet row. On a computer the
+              rail holds both. z-scale: content 0-10, rail 30, bar 40, Modal 100. */}
+          {lg ? null : <PhoneBar title={booted ? page.label : ""} tabs={searchable} onSelect={select} />}
+          {lg || !booted || phoneViews(page).length < 2 ? null : (
+            <PhoneViews label={`${page.label} views`} options={phoneViews(page).map((v) => [v.tab, v.label] as const)} value={phoneViewOf(page, active)} onChange={select} />
+          )}
 
           {/* CONTENT. isolation, not a z-index: this wrapper is a stacking
               context unconditionally, so a menu inside a tab can never climb
               out and tie the bar. The bottom clearance for the phone's bar is
               set by .adm-canvas in admin-theme.css. */}
           <div
-            className="adm-canvas mx-auto w-full max-w-[var(--adm-content-max)] px-4 pt-5 md:px-7"
+            className="adm-canvas mx-auto w-full max-w-[var(--adm-content-max)] px-4 pt-[18px] md:px-7 lg:pt-5"
             style={{ isolation: "isolate" }}
           >
             {larp ? (
@@ -1083,7 +1060,7 @@ export function AdminShell({
             {/* The SSM board's head (his word, 2026-12-02): the name large, its sentence in grey under
                 it, a hairline under both; on a computer the bell and the eye at its right, where the bar
                 that held them was. */}
-            <header className={booted ? "adm-head mb-6 border-b pb-4" : "hidden"} style={{ borderColor: "var(--adm-line)" }}>
+            <header className={booted && lg ? "adm-head mb-6 border-b pb-4" : "hidden"} style={{ borderColor: "var(--adm-line)" }}>
               <div className="flex items-end justify-between gap-4">
                 <div className="min-w-0">
                   <h1
@@ -1103,20 +1080,6 @@ export function AdminShell({
                   </div>
                 ) : null}
               </div>
-              {/* Folded views (lib/admin/pages.ts) are reached from inside
-                  their page, so they are not in this switch. */}
-              {tabViews(page).length > 1 ? (
-                <div className="mt-3.5 lg:hidden">
-                  <Segmented<string>
-                    label={`${page.label} views`}
-                    options={tabViews(page).map((v) => [v.tab, v.label] as const)}
-                    value={active}
-                    onChange={select}
-                    scroll
-                    tall
-                  />
-                </div>
-              ) : null}
             </header>
 
             {/* Keyed so the panel remounts on a change of view and its

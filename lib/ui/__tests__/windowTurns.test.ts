@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { OPEN_MENU } from "@/lib/ui/inPageMove";
-import { APART_MS, endTurn, mayTakeTurn, minuteGone, passTurn, resetTurnsForTests, takeTurn, waitForTurn } from "@/lib/ui/windowTurns";
+import { APART_MS, endTurn, mayTakeTurn, minuteGone, passTurn, resetTurnsForTests, someoneIsUp, takeTurn, waitForTurn } from "@/lib/ui/windowTurns";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
@@ -56,6 +56,19 @@ describe("the windows that open by themselves", () => {
       i--;
     }
     expect(came).toEqual(["tour", "clergy", "saved", "keep", "gift"]);
+  });
+
+  it("do not come over the first week's card on Today, which waits for any of them that is due", () => {
+    const stop = waitForTurn("gift");
+    expect(takeTurn("today")).toBe(false);
+    stop();
+    expect(someoneIsUp()).toBe(false);
+    expect(takeTurn("today")).toBe(true);
+    expect(someoneIsUp()).toBe(true);
+    expect(mayTakeTurn("tour")).toBe(false);
+    // They left the page: the screen is free at once.
+    passTurn("today");
+    expect(takeTurn("gift")).toBe(true);
   });
 
   it("wait for no one who has stopped looking, or who never came up", () => {
@@ -130,7 +143,7 @@ describe("who takes turns", () => {
     later(APART_MS);
     expect(mayTakeTurn("keep")).toBe(true);
     const src = read("components/marketing/AppNudge.tsx");
-    expect(src).toContain("if (seen() || inTask(window.location.pathname) || !minuteGone()) return;");
+    expect(src).toContain("if (seen() || inTask(window.location.pathname) || !minuteGone() || someoneIsUp()) return;");
     expect(src, "however it is put away").toMatch(/function markSeen\(\) \{\s*endTurn\("app"\);/);
   });
 
@@ -145,6 +158,12 @@ describe("who takes turns", () => {
     expect(OPEN_MENU).toBe('header [aria-expanded="true"]');
     expect(src).toContain("document.querySelector(`${OVER_THE_PAGE}, ${OPEN_MENU}`) !== null");
     expect(src).toMatch(/if \(stood\) \{\s*stood = false;\s*timer = window\.setTimeout\(\(\) => void attempt\(day\), SETTLE_MS\);/);
+  });
+
+  it("a priest's welcome, a gift's box and a saved streak wait for the bell's panel too, as for a sheet", () => {
+    for (const host of ["components/community/ClergyWelcomeHost.tsx", "components/gifts/GiftBridge.tsx", "components/streak/StreakSavedHost.tsx"]) {
+      expect(read(host), host).toMatch(/document\.querySelector\((?:`\$\{OVER_THE_PAGE\}, \$\{OPEN_MENU\}`|OPEN_MENU)\) !== null/);
+    }
   });
 
   it("nothing else in the frame round every page opens a window by a timer of its own", () => {

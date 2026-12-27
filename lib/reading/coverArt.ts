@@ -177,6 +177,15 @@ export const COVER_ART: Readonly<Record<string, CoverArt>> = {
   "prophet-amos": bundled("prophet-amos.jpg", 26),
   // St. Dionysius the Areopagite (2.1, 2026-12-13): his icon by Emmanuel Tzanes, the face a fifth of the way down.
   "dionysius-the-areopagite": bundled("dionysius-the-areopagite.jpg", 22),
+  // Ten great saints (docs/plans/saints/README.md): their page icons, on their books. St. Demetrius's is cut lower on
+  // the same icon: his page's is close, and the title stood over his mouth.
+  "demetrius-of-thessalonica": bundled("demetrius-of-thessalonica-book.jpg", 36),
+  "panteleimon-the-healer": bundled("panteleimon-the-healer.jpg", 31),
+  "john-climacus": bundled("john-climacus.jpg", 22),
+  "joachim-and-anna": bundled("joachim-and-anna.jpg", 25),
+  "olga-of-kiev": bundled("olga-of-kiev.jpg", 36),
+  "vladimir-of-kiev": bundled("vladimir-of-kiev.jpg", 28),
+  "andrew-of-crete": bundled("andrew-of-crete.jpg", 36),
   "ambrose-of-milan": bundled("ambrose-of-milan.jpg", 30),
   "martyrs-of-nicomedia": bundled("martyrs-of-nicomedia.v3.jpg", 45),
   "melania-the-younger": bundled("melania-the-younger.jpg", 27),
@@ -337,6 +346,8 @@ export const WORK_ART: Readonly<Record<string, CoverArt>> = {
   // St Romanus's own print, with the child Barulas of his martyrdom, for his
   // book alone: his page, with St Plato, wears St Plato's.
   "plato-and-romanus/martyrdom-of-romanus": bundled("romanus-and-barulas.jpg", 24),
+  // St Macrina's Life wears her brother who wrote it, until her own picture is found (docs/plans/saints/icons/README.md).
+  "macrina-the-younger/life-of-macrina": COVER_ART["gregory-of-nyssa"],
 };
 
 /** The settled picture for a book's saint, or null for the plate alone. */

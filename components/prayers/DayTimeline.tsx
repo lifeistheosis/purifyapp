@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ArtPlate } from "@/components/prayers/ArtPlate";
@@ -10,8 +10,9 @@ import { Check } from "@/components/ui/icons/Check";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { cn } from "@/lib/cn";
 import { dateLocale } from "@/lib/i18n/deviceDates";
-import { dayTimeline, hoursTimeline, litNow, type DayPart, type TimelineSlot } from "@/lib/prayers/dayTimeline";
+import { dayTimeline, hoursTimeline, litAt, type TimelineSlot } from "@/lib/prayers/dayTimeline";
 import { PRAYER_EVENT } from "@/lib/prayers/storage";
+import { useHour } from "@/lib/prayers/useHour";
 import { isKept } from "@/lib/rhythm/marks";
 
 /**
@@ -48,18 +49,6 @@ function useKept(ids: string[]): Set<string> {
   return new Set(raw ? raw.split(" ") : []);
 }
 
-function useNow(): { hour: string; part: DayPart } | null {
-  const [now, setNow] = useState<{ hour: string; part: DayPart } | null>(null);
-  /* eslint-disable react-hooks/set-state-in-effect -- one-time hydration
-     gate, the TodayHourRule precedent: the clock is client-only, and a
-     server render of it bakes the build hour into the Android export. */
-  useEffect(() => {
-    setNow(litNow(new Date()));
-  }, []);
-  /* eslint-enable react-hooks/set-state-in-effect */
-  return now;
-}
-
 /**
  * `columns`: the website's Today on a computer (2.1, designs-2, his yes of 2026-12-18) sets the parts of the day
  * side by side, five columns, each row its picture, name and minutes, with no second Begin (the page's head has
@@ -83,7 +72,8 @@ export function DayTimeline({
   waiting?: boolean;
 }) {
   const { t } = useTranslate();
-  const now = useNow();
+  const at = useHour();
+  const now = at === null ? null : litAt(at);
 
   if (variant === "hours") {
     const slots = hoursTimeline();

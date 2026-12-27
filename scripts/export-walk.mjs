@@ -1490,7 +1490,7 @@ await section(21, async () => {
   // from its page, on each of 1,362 chapters. They are one screen now
   // (components/bible/ChapterScreen.tsx), and the page names it, the reader,
   // the rail, and the phone's round plates with the buttons they hold (1.8).
-  const gone = ["ReaderPrefsProvider", "BookSwitcher", "TranslationSwitcher", "ChapterPager", "BibleSearch", "BookChapterSidebar", "ChapterDiscussions"].filter((n) => inPage.includes(n));
+  const gone = ["ReaderPrefsProvider", "BookSwitcher", "TranslationSwitcher", "ChapterEnd", "BibleSearch", "BookChapterSidebar", "ChapterDiscussions"].filter((n) => inPage.includes(n));
   must(inPage.includes("ChapterScreen") && gone.length === 0, `a chapter names its screen and not the parts inside it${gone.length ? " (still named: " + gone.join(", ") + ")" : ""}`);
   must(inPage.length <= 20, `it names ${inPage.length} client components in all (it was 38)`);
   must(page.length < 40 * 1024, `John 1 is ${(page.length / 1024).toFixed(1)} KB to read (it was 68.1 KB at 1.5.2, and 51.1 before the screen)`);
@@ -1795,9 +1795,10 @@ await section(23, async () => {
     await page.waitForFunction(() => document.querySelector('a[href*="/bible/"][href*="#v"]'), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(900);
     // 1.8 (the owner's pick B of round 12, "Bands", and round 3 r3-21 A): the
-    // feast's pair leads the readings card and the day's own pair follows it
-    // under "For the day", all inside The Church today.
-    const card = await page.evaluate(() => (document.querySelector("[data-church-today]")?.textContent ?? "").replace(/\s+/g, " "));
+    // feast's pair leads and the day's own pair follows it under "For the
+    // day": since 2.1 the feast's in the first screen's row, the day's in The
+    // Church today.
+    const card = await page.evaluate(() => ["#today-first", "[data-church-today]"].map((at) => document.querySelector(at)?.innerText ?? "").join(" ").replace(/\s+/g, " "));
     const order = ["Hebrews 9:1-7", "Luke 10:38-42; 11:27-28", en["bible.readForDay"], "Galatians 1:3-10", "Luke 9:57-62"].map((w) => card.indexOf(w));
     must(
       order.every((at) => at >= 0) && order.every((at, i) => i === 0 || at > order[i - 1]),
@@ -1849,14 +1850,14 @@ await section(23, async () => {
         // The fast in words, never in pills (1.9, the fifteen screens: ChurchTodayRail's fastBody).
         pills: rail?.querySelectorAll("[data-fast-mark]").length ?? 0,
         fastWords: (rail?.querySelector('[data-today-band="fast"]')?.textContent ?? "").replace(/\s+/g, " ").trim(),
-        read: !!rail?.querySelector('[data-today-band="readings"] a[href*="/bible/1-thessalonians/5"]') && !!rail?.querySelector('[data-today-band="readings"] a[href*="/bible/luke/13"]'),
+        // Named once, in the first screen's own row (components/today/FirstScreen.tsx).
+        read: ["/bible/1-thessalonians/5", "/bible/luke/13"].every((to) => !!document.querySelector(`#today-first a[href*="${to}"]`) && !rail?.querySelector(`[data-today-band="readings"] a[href*="${to}"]:not([data-read-all])`)),
         path: rail?.querySelector('[data-today-band="fast"] [data-nativity-path]')?.getAttribute("href") ?? "",
         fold: fold ? { line: (fold.textContent ?? "").replace(/\s+/g, " ").trim(), open: fold.getAttribute("aria-expanded") } : null,
         all: all ? { words: (all.textContent ?? "").trim(), href: all.getAttribute("href") ?? "" } : null,
         listen: !!rail?.querySelector("[data-listen]"),
-        // On a saint's day the count to Pascha stands under the saint's name in the day's lead, so no
-        // word is left alone on the date line (GreetingHeader.tsx, 1.9's fifteen screens).
-        under: (document.querySelector("header[data-day-lead] h2 + p")?.textContent ?? "").trim(),
+        // The count to Pascha stands on the day's line, over the greeting (components/today/FirstScreen.tsx).
+        under: (document.getElementById("today-first-line")?.innerText ?? "").replace(/\s+/g, " ").trim(),
       };
     });
     must(bands.order.join(",") === "saint,fast,readings", `The Church today is three bands, the saint, the fast and the readings (${bands.order.join(", ")})`);
@@ -1868,11 +1869,11 @@ await section(23, async () => {
     must(bands.share && /^\/saints\/john-chrysostom\/paschal-homily\/?#p-1-4$/.test(bands.source) && /^\/saints\/john-chrysostom\/?$/.test(bands.page) && bands.tour === "quote-picture", `with Share as a picture, the source line at the homily (${bands.source || "none"}), his page from the band (${bands.page || "none"}), and the tour's mark on it`);
     must(bands.pills === 0 && bands.fastWords.includes(en["calendar.fast.not.wineOil"]), `the Friday's fast is in words, never pills: wine and oil, and no fish or meat ("${bands.fastWords.slice(0, 120)}", ${bands.pills} pills)`);
     must(/^\/reading\/paths\/nativity\/?$/.test(bands.path), `the Nativity path stands at the foot of the fast in the week before it (${bands.path || "none"})`);
-    must(bands.read, "the readings card opens 1 Thessalonians 5 and Luke 13");
+    must(bands.read, "the first screen opens 1 Thessalonians 5 and Luke 13, and the readings band does not name them again");
     must(bands.fold?.line === `${en["bible.readForCommemoration"]} · 2 more` && bands.fold.open === "false", `his two readings are one line, shut ("${bands.fold?.line ?? "none"}")`);
     must(bands.all?.words === "Read all 4" && bands.all.href.includes("/bible/1-thessalonians/5") && bands.listen, `Read all 4 walks from the day's Epistle, and Listen is beside it (${bands.all?.words ?? "none"}, ${bands.all?.href ?? ""})`);
     // 170 days out: no count before the Triodion (2.1, the fifty, 12, his yes of 2026-12-14).
-    must(bands.under !== "" && !bands.under.includes("until Pascha"), `no count to Pascha under the saint's name 170 days out, before the Triodion ("${bands.under}")`);
+    must(bands.under !== "" && !bands.under.includes("until Pascha"), `no count to Pascha on the day's line 170 days out, before the Triodion ("${bands.under}")`);
     // The readings band's start corners are as dark as its shade, with no
     // line of the manuscript round them: the shade lay over the page and was
     // clipped to the curve on its own (found with the owner's build 80 note
@@ -2438,8 +2439,8 @@ await section(26, async () => {
 // the chapter's title and the name on its pill open one books sheet (the
 // search, both Testaments as one list, the book being read open at its
 // chapters, today's readings, the plans and the journal at its foot); and
-// /bible stays the whole list, its picture and then rows, with no Old and
-// New Testament switch. And his note 68: the verse a reader stopped at is
+// /bible stays the whole list, its picture, the day's readings and every
+// book, the two Testaments side by side, with no switch between them. And his note 68: the verse a reader stopped at is
 // kept, leaving by any tap writes nothing, and a landing keeps its verse.
 // The source is held by lib/bible/__tests__/lastRead.test.ts,
 // booksSheet.test.ts and bibleAddresses.test.ts, lib/ui/__tests__/
@@ -2640,40 +2641,44 @@ await section(27, async () => {
     await ctx.close();
   }
 
-  // /bible, the whole list: the picture, then rows, and the books as one list.
-  // The owner said of this screen on 2026-10-13: "this design has way too
-  // much stuff going on here". Under the picture it was an empty card saying
-  // a card would appear, two tinted pills, a band with a button and a lone
-  // half width tile, and the first book began 1007 px down a phone 844 tall.
+  // /bible, the whole list, one page for every width (note 70): the picture, the day's readings with one way to begin, the
+  // reader's own place, then every book by its name, the Old Testament and the New side by side. The owner said of this screen on
+  // 2026-10-13: "this design has way too much stuff going on here": the first book began 1007 px down a phone 844 tall.
   const look = (page) =>
     page.evaluate(() => {
-      const books = document.querySelector("[data-bible-books]");
-      const body = books?.closest(".cascade");
-      if (!body) return null;
+      const front = document.querySelector("[data-route-content] .bf");
+      if (!front) return null;
+      const seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
       const flat = (n) => (n?.textContent ?? "").replace(/\s+/g, " ").trim();
       const bar = document.querySelector("[data-tab-label]")?.closest("nav");
-      const firstBook = books.querySelector("ul li a");
-      const cont = body.querySelector("[data-bible-continue] a");
+      const picture = front.querySelector(".bf-pic img");
+      const place = front.querySelector("[data-bible-continue]");
+      const begin = front.querySelector("[data-bible-begin]");
+      const lists = ["#ot", "#nt"].map((id) => front.querySelector(id));
+      const books = lists.flatMap((l) => [...l.querySelectorAll("a")]).filter((a) => !a.closest(".bf-named"));
       return {
-        kinds: [...body.children].map((n) => n.tagName).join(" "),
-        picture: !!body.querySelector("figure img"),
-        cont: cont ? { href: cont.getAttribute("href"), start: flat(cont.children[0]), end: flat(cont.children[1]) } : null,
-        heading: flat(body.querySelector("[data-bible-readings] p")),
-        readings: [...body.querySelectorAll("[data-bible-readings] li a")].map((a) => ({ href: a.getAttribute("href"), start: flat(a.children[0]), end: flat(a.children[1]) })),
-        study: [...body.querySelectorAll("[data-bible-study] a")].map((a) => ({ href: a.getAttribute("href"), text: flat(a) })),
-        testaments: [...books.querySelectorAll("h2")].map(flat),
-        books: books.querySelectorAll("ul li a").length,
-        first: firstBook ? { href: firstBook.getAttribute("href"), text: flat(firstBook.children[0]) } : null,
+        picture: !!picture && picture.complete && picture.naturalWidth > 0,
+        names: [...document.querySelectorAll("h1")].filter(seen).map(flat),
+        heading: flat(front.querySelector("#bible-today")),
+        readings: [...front.querySelectorAll("[data-bible-readings] li a")].map((a) => ({ href: a.getAttribute("href"), kind: flat(a.children[0]), ref: flat(a.children[1]) })),
+        begin: begin ? { href: begin.getAttribute("href"), text: flat(begin) } : null,
+        place: seen(place) ? { href: place.getAttribute("href"), name: flat(place.children[0]), line: flat(place.children[1]) } : null,
+        study: [...front.querySelectorAll("[data-bible-study] a")].map((a) => ({ href: a.getAttribute("href"), text: flat(a) })),
+        testaments: lists.map((l) => flat(l.querySelector("h2"))),
+        books: books.length,
+        first: lists.map((l) => { const a = l.querySelector("a"); return { href: a.getAttribute("href"), text: flat(a), top: Math.round(a.getBoundingClientRect().top) }; }),
+        named: [...front.querySelectorAll(".bf-named a")].map((a) => a.getAttribute("href")),
+        low: books.filter((a) => a.getBoundingClientRect().height < 43.5).map(flat),
+        cut: books.filter((a) => a.scrollWidth > a.clientWidth + 1).map(flat),
         switch: document.querySelectorAll("[data-route-content] [role=tablist]").length,
         // Anything drawn in another look: the old band, a tinted card or tile, a pill, gold.
-        others: body.querySelectorAll(".lm-feature, .lm-card, [class*='premium'], [class*='gold'], [class*='rounded-pill']").length,
-        firstBookAt: Math.round(firstBook ? firstBook.getBoundingClientRect().top : innerHeight * 3),
+        others: [...front.querySelectorAll(".lm-feature, .lm-card, [class*='premium'], [class*='gold'], [class*='rounded-pill']")].filter((e) => seen(e) && !e.closest("[data-tab-topbar]")).length,
         barTop: Math.round(bar ? bar.getBoundingClientRect().top : innerHeight),
       };
     });
   const openList = async (page) => {
     await go(page, "/bible/");
-    await page.waitForFunction(() => document.querySelector("[data-bible-readings] li a") && document.querySelector("[data-bible-books]"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => document.querySelector("[data-bible-readings] li a") && document.querySelector("[data-bible-continue][data-known]"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1200);
   };
   const READING = /^\/bible\/[a-z0-9-]+\/\d+\/?#v\d+$/;
@@ -2682,30 +2687,21 @@ await section(27, async () => {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
     await openList(page);
     const got = await look(page);
-    must(!!got && got.kinds === "P FIGURE SECTION NAV DIV", `/bible with nothing read is the picture, the day's readings, the study row and the books, and nothing else (${got?.kinds})`);
-    must(!!got && got.picture && got.cont === null, "with no Continue row, and no card saying one will appear");
+    must(!!got && got.picture && got.names.join(" | ") === en["nav.bible"], `/bible opens on its picture, and its bar alone says its name (${got?.names.join(" | ")})`);
     must(
-      !!got && got.readings.length >= 1 && got.readings.length <= 3 && got.readings.every((r) => READING.test(r.href) && /\d/.test(r.start) && [en["bible.kindGospelLong"], en["bible.kindEpistleLong"], en["bible.kindOtLong"]].includes(r.end)),
-      `the day's readings are rows, the reference and which reading it is (${got?.readings.map((r) => `${r.start} / ${r.end}`).join(", ")})`,
+      !!got && got.readings.length >= 1 && got.readings.length <= 6 && got.readings.every((r) => READING.test(r.href) && /\d/.test(r.ref) && [en["bible.kindGospelLong"], en["bible.kindEpistleLong"], en["bible.kindOtLong"]].includes(r.kind)),
+      `the day's readings follow, each with which reading it is and its reference (${got?.readings.map((r) => `${r.kind} / ${r.ref}`).join(", ")})`,
     );
-    must(!!got && [en["bible.appointedToday"], en["bible.readForCommemoration"]].includes(got.heading), `under the heading the tab always gave them (${got?.heading})`);
-    must(!!got && got.study.length === 2 && got.study[0].href.replace(/\/$/, "") === "/plans" && got.study[1].href.replace(/\/$/, "") === "/journal" && got.study[0].text === en["plans.title"] && got.study[1].text === en["journal.title"], "Reading plans and Your journal are one row of two halves");
-    must(!!got && got.switch === 0 && got.testaments.join(" | ") === `${en["bible.theOldTestament"]} | ${en["bible.theNewTestament"]}` && got.books === 78, `the books are both Testaments as one list, all 78, with no switch (${got?.testaments.join(" | ")}; ${got?.books} rows; ${got?.switch} switches)`);
-    must(!!got && /^\/bible\/genesis\/1\/?$/.test(got.first?.href ?? "") && got.first?.text === en["bible.books.genesis"], `in the Church's order, Genesis first (${got?.first?.text} ${got?.first?.href})`);
+    must(got?.heading === en["readingsFlow.startLabel"], `under their heading (${got?.heading})`);
+    must(!!got?.begin && got.begin.href === got.readings[0]?.href && got.begin.text === en["today.prayNow.begin"], `and one button that begins the first of them (${got?.begin?.text}, to ${got?.begin?.href})`);
+    must(!!got?.place && /^\/bible\/john\/1\/?$/.test(got.place.href) && got.place.name === `${en["bible.books.john"]} 1` && got.place.line === en["onboard.day1.startHere.title"], `with nothing read the reader's place is John 1, as the tab's is (${got?.place?.name} / ${got?.place?.line})`);
+    must(!!got && got.study.length === 2 && got.study[0].href.replace(/\/$/, "") === "/plans" && got.study[1].href.replace(/\/$/, "") === "/journal" && got.study[0].text === en["plans.title"] && got.study[1].text === en["journal.title"], "Reading plans and Your journal are two rows under the books");
+    must(!!got && got.switch === 0 && got.testaments.join(" | ") === `${en["bible.oldTestamentShort"]} | ${en["bible.newTestamentShort"]}` && got.books === 78, `the books are both Testaments, all 78, with no switch (${got?.testaments.join(" | ")}; ${got?.books} rows; ${got?.switch} switches)`);
+    must(!!got && /^\/bible\/genesis\/1\/?$/.test(got.first[0].href) && got.first[0].text === en["bible.books.genesis"] && /^\/bible\/matthew\/1\/?$/.test(got.first[1].href), `in the Church's order, Genesis first in the one and Matthew in the other (${got?.first.map((f) => f.text).join(", ")})`);
+    must(!!got && got.first[0].top === got.first[1].top && got.first[0].top + 44 <= got.barTop, `side by side, and both on the first screen (their first rows at ${got?.first.map((f) => f.top).join(" and ")} px, the bar at ${got?.barTop}; Genesis stood at 1007 once)`);
+    must(!!got && got.named.some((h) => /^\/bible\/daniel\/13\/?$/.test(h)), `Susanna has her own door under Daniel (${got?.named.join(", ")})`);
+    must(!!got && got.low.length === 0 && got.cut.length === 0, `every book's row is a finger tall and none is cut short${got?.low.length || got?.cut.length ? `: ${[...got.low, ...got.cut].slice(0, 3).join(", ")}` : ""}`);
     must(!!got && got.others === 0, `nothing under the header is drawn in another look: no band, tinted card, pill or gold (${got?.others})`);
-    must(!!got && got.firstBookAt < got.barTop - 40, `the first book is on the first screen (its row begins at ${got?.firstBookAt} px, the bar at ${got?.barTop}; it began at 1007)`);
-    // The picture's foot corners are as dark as its wash, with no line of
-    // the manuscript round them: the wash lay over the picture and was
-    // clipped to the curve on its own (found with the owner's build 80 note
-    // 1). SectionMasthead.tsx and .masthead-picture in globals.css;
-    // lib/ui/__tests__/pictureCorners.test.ts holds the source.
-    try {
-      await page.waitForFunction(() => { const img = document.querySelector(".cascade > figure img"); return !!img && img.complete && img.naturalWidth > 0; }, null, { timeout: 10000 }).catch(() => {});
-      const lift = await cornerLift(page, ".cascade > figure", ["bottom-start", "bottom-end"]);
-      must(lift.lift <= 4, `the picture's foot corners are as dark as its wash, with no line of the picture round them (${lift.lift} levels over the plate inside along the curve, ${lift.most} at its lightest; 1.8's markup measured 25)`);
-    } catch (e) {
-      must(false, `the picture's corners could not be measured: ${firstLine(e)}`);
-    }
     await page.screenshot({ path: path.join(SHOTS, "bible-tab-phone.png") });
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
@@ -2715,8 +2711,7 @@ await section(27, async () => {
     const { ctx, page } = await open({ width: 390, height: 844, phone: true, set: { "purify:bible:last": JSON.stringify({ book: "john", bookName: "John", chapter: 3, verse: 16, totalVerses: 36, ts: 1 }) } });
     await openList(page);
     const got = await look(page);
-    must(!!got && got.kinds === "P FIGURE UL SECTION NAV DIV", `a phone part way through a chapter has one more row, over the readings (${got?.kinds})`);
-    must(!!got?.cont && /^\/bible\/john\/3\/?#v16$/.test(got.cont.href) && got.cont.start === `${en["bible.books.john"]} 3` && got.cont.end === squeeze(en["bible.continueAtVerseOf"].replace("{verse}", "16").replace("{total}", "36")), `which goes back to the verse (${got?.cont?.start} / ${got?.cont?.end}, to ${got?.cont?.href})`);
+    must(!!got?.place && /^\/bible\/john\/3\/?#v16$/.test(got.place.href) && got.place.name === `${en["bible.books.john"]} 3` && got.place.line === squeeze(en["bible.continueAtVerseOf"].replace("{verse}", "16").replace("{total}", "36")), `a phone part way through a chapter goes back to the verse (${got?.place?.name} / ${got?.place?.line}, to ${got?.place?.href})`);
     const href = await page.locator("[data-tab-bar] a").nth(1).getAttribute("href");
     must(/^\/bible\/john\/3\/?#v16$/.test(href ?? ""), `and the Bible tab goes there too (${href})`);
     await page.screenshot({ path: path.join(SHOTS, "bible-tab-phone-continue.png") });
@@ -2727,10 +2722,10 @@ await section(27, async () => {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, locale: "el-GR", set: { "purify:bible:last": JSON.stringify({ book: "1-thessalonians", bookName: "1 Thessalonians", chapter: 5, verse: 1, totalVerses: 28, ts: 1 }) } });
     await openList(page);
     const got = await look(page);
-    must(!!got?.cont && /^\/bible\/1-thessalonians\/5\/?$/.test(got.cont.href) && got.cont.start === `${el["bible.books.1-thessalonians"]} 5` && got.cont.end === el["bible.continueReading"], `a phone set to Greek names the book and the way back in Greek (${got?.cont?.start} / ${got?.cont?.end})`);
-    must(!!got && [el["bible.appointedToday"], el["bible.readForCommemoration"]].includes(got.heading) && got.readings.every((r) => [el["bible.kindGospelLong"], el["bible.kindEpistleLong"], el["bible.kindOtLong"]].includes(r.end)), `and the readings' heading and kinds (${got?.heading}: ${got?.readings.map((r) => r.end).join(", ")})`);
-    must(!!got && got.study.length === 2 && got.study[0].text === el["plans.title"] && got.study[1].text === el["journal.title"], `and the study row (${got?.study.map((s) => s.text).join(", ")})`);
-    must(!!got && got.testaments.join(" | ") === `${el["bible.theOldTestament"]} | ${el["bible.theNewTestament"]}`, `and the two Testaments (${got?.testaments.join(" | ")})`);
+    must(!!got?.place && /^\/bible\/1-thessalonians\/5\/?$/.test(got.place.href) && got.place.name === `${el["bible.books.1-thessalonians"]} 5` && got.place.line === el["bible.continueReading"], `a phone set to Greek names the book and the way back in Greek (${got?.place?.name} / ${got?.place?.line})`);
+    must(!!got && got.heading === el["readingsFlow.startLabel"] && got.readings.every((r) => [el["bible.kindGospelLong"], el["bible.kindEpistleLong"], el["bible.kindOtLong"]].includes(r.kind)), `and the readings' heading and kinds (${got?.heading}: ${got?.readings.map((r) => r.kind).join(", ")})`);
+    must(!!got && got.study.length === 2 && got.study[0].text === el["plans.title"] && got.study[1].text === el["journal.title"], `and the two tools (${got?.study.map((s) => s.text).join(", ")})`);
+    must(!!got && got.testaments.join(" | ") === `${el["bible.oldTestamentShort"]} | ${el["bible.newTestamentShort"]}` && got.first[0].top === got.first[1].top && got.cut.length === 0, `and the two Testaments, their books still beginning on one line (${got?.testaments.join(" | ")})`);
     await page.screenshot({ path: path.join(SHOTS, "bible-tab-phone-el.png") });
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
@@ -4544,7 +4539,9 @@ await section(36, async () => {
       const hero = document.querySelector("[data-saint-hero]");
       const h1 = document.querySelector("h1#saint-name");
       const pill = [...document.querySelectorAll("a, button")].find((b) => (b.textContent ?? "").trim() === labels.ask);
-      const actions = document.querySelector("[data-saint-actions]");
+      // Share is in the page's bar since 2.1 (his word of 2026-12-26), and nothing stands between his title and the doors.
+      const actions = [...(bar?.querySelectorAll("button") ?? [])].find((b) => b.getAttribute("aria-label") === labels.share);
+      const under = document.querySelector("[data-saint-actions]");
       const title = bar?.querySelector("[data-topbar-title]");
       const group = [...document.querySelectorAll("[role=group]")].find((g) => g.getAttribute("aria-label") === labels.doors);
       const tabs = group ? [...group.children].map((t) => (t.textContent ?? "").trim()) : [];
@@ -4558,16 +4555,18 @@ await section(36, async () => {
         h1: h1 ? Math.round(r(h1).bottom) : null,
         // 2.1 (his yes of 2026-12-14, the minimalist batch, 6): the request is in the Writings, not under the name.
         askInHead: Boolean(pill?.closest("header")) || Boolean(document.querySelector("header [data-saint-explainer]")),
-        actions: actions ? Math.round(r(actions).bottom) : null,
+        actions: actions && r(actions).height > 0 ? Math.round(r(actions).bottom) : null,
+        under: under ? Math.round(r(under).height) : 0,
         vh,
         title: title ? getComputedStyle(title).opacity : null,
         tabs,
         h1s: document.querySelectorAll("h1").length,
       };
-    }, { ask: en["saints.ask.label"], doors: en["saints.sectionSwitcher"] });
+    }, { ask: en["saints.ask.label"], doors: en["saints.sectionSwitcher"], share: en["common.share"] });
     must(top.bars === 1 && !top.backBar, `${size.width}px: one bar, the page's own (${top.bars} bar${top.bars === 1 ? "" : "s"}${top.backBar ? ", and the back bar" : ""})`);
     must(top.overlay && Boolean(top.hero) && top.hero.kind === "picture" && top.hero.left === 0 && top.hero.right === top.vw && top.hero.top <= 0, `${size.width}px: the picture spans the screen from its top, under the clear bar (${top.hero ? `${top.hero.left}..${top.hero.right} of ${top.vw}, top ${top.hero.top}` : "no picture"})`);
     must(top.h1s === 1 && top.h1 !== null && top.h1 < top.vh && top.actions !== null && top.actions < top.vh, `${size.width}px: the name and Share are on the first screen, and the name is the one heading (name ends ${top.h1}, Share ends ${top.actions}, of ${top.vh})`);
+    must(top.under === 0, `${size.width}px: Share is in the bar, and no row stands under his title (${top.under}px)`);
     must(!top.askInHead, `${size.width}px: no request for his writings under his name (it is in the Writings)`);
     must(top.title === "0", `${size.width}px: the bar keeps its name back at the top (opacity ${top.title})`);
     must(top.tabs.join(",") === [en["saints.tab.life"], en["saints.writings"], en["saints.door.web"]].join(","), `${size.width}px: St John Chrysostom has three doors, Life, Writings and Web (${top.tabs.join(", ") || "no doors"})`);
@@ -4898,10 +4897,12 @@ await section(37, async () => {
 // The owner's note 24 of 2026-10-16 (Homebase/boards/purify-master/r17/
 // BRAINSTORM.md): "good concept, but the execution feels vibe coded: the
 // star, the animations, the custom drawings, the line". Built again on the
-// app's own pieces: the walkthroughs and a book's page are calm phone pages
-// with the book's own icon on its cover (the website's file, fetched by the
-// apps; with no signal, as here, the cover is its plate with the walk's
-// name), a chapter is its verses with each note's name under its verse, a
+// app's own pieces. Since note 74 (2026-12-27) a book's page is its story: the
+// icon whole (the website's file, fetched by the apps; with no signal, as
+// here, the plate with the cross stands in its place), how far the reader is,
+// one way on, the parts of the book, the one in hand open, and the reader's
+// own sentences at the foot. While Job is alone the walkthroughs' address
+// opens his page itself (lib/walkthroughs/bookPage.ts, onlyWalk). A chapter is its verses with each note's name under its verse, a
 // note opens in the movable sheet and nothing rises by itself, the line under
 // the bar fills as the chapter is read, and the chapter ends in three short
 // steps and a quiet finish with the way on. lib/walkthroughs/__tests__/
@@ -4911,8 +4912,6 @@ await section(38, async () => {
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const el = { ...en, ...JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/el.json"), "utf8")) };
   const TITLE = "Walking with Job";
-  // The walk's row, as a link to its page in either way the address is written.
-  const JOB = `[data-route-content] ${linkTo("/walkthroughs/job")}`;
   const GLYPHS = [0x2190, 0x2192, 0x2713, 0x2726, 0x2605, 0x2606, 0x25b2, 0x25b3, 0x2014].map((c) => String.fromCharCode(c));
   for (const p of ["/walkthroughs/", "/walkthroughs/job/", "/walkthroughs/job/1/"]) must(inBundle(OUT, p), `${p} is in the bundle`);
   // What every walk screen must not have: a second bar, a character set as an
@@ -4927,9 +4926,10 @@ await section(38, async () => {
         backBar: !!document.querySelector("div.topbar-safe:not([data-mobile-topbar]) > button[aria-label]"),
         h1s: document.querySelectorAll("h1").length,
         glyphs: glyphs.filter((g) => text.includes(g)),
+        // The cross on the app's own plate, where a picture is still to come, is no drawing.
         drawings: [...content.querySelectorAll("svg")].filter((s) => {
           const r = s.getBoundingClientRect();
-          return r.width > 28 || r.height > 28;
+          return (r.width > 28 || r.height > 28) && !s.closest('[data-cover="plate"]');
         }).length,
       };
     }, GLYPHS);
@@ -4939,21 +4939,17 @@ await section(38, async () => {
     must(s.glyphs.length === 0 && s.drawings === 0, `${where}: no drawing and no character set as an icon${s.glyphs.length ? ": " + s.glyphs.join(" ") : ""}${s.drawings ? `, ${s.drawings} drawing(s)` : ""}`);
     must(out.length === 0, `${where}: nothing wider than the phone${out.length ? ": " + out.join(" | ") : ""}`);
   };
-  // The cover is the icon of Job when the website answers, its plate with the
-  // walk's name when it does not, and never a broken picture.
-  const cover = (page, scope) =>
-    page.evaluate((sel) => {
-      const box = document.querySelector(sel);
+  // The icon of Job when the website answers, the app's plate when it does not,
+  // and never a broken picture. It is whole: as tall as it is wide.
+  const icon = (page) =>
+    page.evaluate(() => {
+      const box = document.querySelector('[aria-labelledby="walk-book-title"] header .wk-icon');
       if (!box) return null;
+      const r = box.getBoundingClientRect();
       const img = box.querySelector("img");
-      return img
-        ? { picture: true, ok: img.complete && img.naturalWidth > 1, src: img.getAttribute("src") ?? "" }
-        : // The poster holds short words to their neighbours with a no-break
-          // space (lib/reading/coverText.ts), the same words to a reader.
-          { picture: false, ok: true, src: "", plate: (box.textContent ?? "").replace(/ /g, " ").trim() };
-    }, scope);
-  const coverIsRight = (c) =>
-    Boolean(c) && (c.picture ? c.ok && /^https:\/\/.+\/covers\/job\.v1\.jpg$/.test(c.src) : c.plate.includes(TITLE));
+      return { square: Math.abs(r.width - r.height) < 2, wide: Math.round(r.width), plate: !!box.querySelector('[data-cover="plate"]'), src: img?.getAttribute("src") ?? "", ok: !img || (img.complete && img.naturalWidth > 1) || getComputedStyle(img).opacity === "0" };
+    });
+  const iconIsRight = (c) => Boolean(c) && c.square && c.plate && c.ok && (!c.src || /^https:\/\/.+\/covers\/job\.v1\.jpg$/.test(c.src));
   const fill = (page) =>
     page.evaluate(() => Number(/scaleX\(([\d.]+)\)/.exec(document.querySelector("[data-walk-progress] [style*='scaleX']")?.style.transform ?? "")?.[1] ?? NaN));
   // How far the note's sheet stands below its full height. A long note rests
@@ -4989,19 +4985,16 @@ await section(38, async () => {
   for (const size of [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
     const { ctx, page, errors } = await open({ ...size, phone: true });
 
-    // The walkthroughs: their name, one line, the walk as a cover row.
+    // The walkthroughs' own address opens the one walk there is: no list of one.
     await go(page, "/walkthroughs/");
-    await page.waitForFunction(() => !!document.querySelector("h1#walk-hub-title"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => !!document.querySelector("h1#walk-book-title"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
+    const door = await page.evaluate(() => ({ h1: document.querySelector("h1#walk-book-title")?.textContent?.trim() ?? "", hub: !!document.querySelector("#walk-hub-title"), begin: document.querySelector("[data-walk-resume]")?.getAttribute("href") ?? "" }));
+    must(door.h1 === TITLE && !door.hub && bare(door.begin) === "/walkthroughs/job/1", `${size.width}px: the walkthroughs open Walking with Job itself (${door.h1 || "no heading"}, ${door.begin || "no button"})`);
     clean(`${size.width}px, the walkthroughs`, await screen(page), await page.evaluate(sticksOut));
-    const row = await page.evaluate((sel) => (document.querySelector(sel)?.textContent ?? "").trim(), JOB);
-    must(row.includes(TITLE) && row.includes(en["walk.free"]), `${size.width}px: Walking with Job is a row, free and not yet begun (${row.slice(0, 70)})`);
-    const hubCover = await cover(page, `${JOB} [aria-hidden]`);
-    must(coverIsRight(hubCover), `${size.width}px: its cover is Job's icon or, with no signal, the plate with its name (${hubCover ? (hubCover.picture ? hubCover.src : `plate: ${hubCover.plate}`) : "no cover"})`);
-    await page.screenshot({ path: path.join(SHOTS, `walk-hub-${size.width}.png`), fullPage: true });
 
-    // The book's page: its cover, its name, Begin, and its chapters.
-    await tap(page.locator(JOB).first());
+    // The book's page: its icon, its name, how far, Begin, and its story.
+    await go(page, "/walkthroughs/job/");
     await page.waitForFunction(() => !!document.querySelector("h1#walk-book-title"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
     clean(`${size.width}px, Walking with Job`, await screen(page), await page.evaluate(sticksOut));
@@ -5009,11 +5002,28 @@ await section(38, async () => {
       begin: document.querySelector("[data-walk-resume]")?.getAttribute("href") ?? "",
       beginText: (document.querySelector("[data-walk-resume]")?.textContent ?? "").trim(),
       rows: document.querySelectorAll('[data-route-content] ol a[href^="/walkthroughs/job/"]').length,
-      tabs: document.querySelectorAll("[role=tablist]").length,
+      parts: document.querySelectorAll(".wk-part").length,
+      open: [...document.querySelectorAll(".wk-part[data-open] a")].filter((a) => a.getClientRects().length).length,
+      seen: [...document.querySelectorAll(".wk-part a")].filter((a) => a.getClientRects().length).length,
+      far: (document.querySelector(".wk-far")?.textContent ?? "").trim(),
+      ends: document.querySelector("[data-walk-resume]")?.getBoundingClientRect().bottom ?? Infinity,
+      bar: Math.min(innerHeight, ...[...document.querySelectorAll("nav")].map((n) => n.getBoundingClientRect()).filter((r) => r.height > 0 && r.top > innerHeight / 2).map((r) => r.top)),
     }));
     must(bare(book.begin) === "/walkthroughs/job/1" && book.beginText === en["walk.begin"], `${size.width}px: Begin opens chapter 1 (${book.beginText || "no button"}, ${book.begin})`);
-    must(book.rows === 42 && book.tabs === 0, `${size.width}px: all forty-two chapters as rows, and no switch before a sentence is kept (${book.rows} rows, ${book.tabs} switch)`);
-    must(coverIsRight(await cover(page, '[aria-labelledby="walk-book-title"] header [aria-hidden]')), `${size.width}px: the book's page wears the same cover`);
+    must(book.far.endsWith(en["walk.free"]), `${size.width}px: it says it is free (${book.far})`);
+    must(book.ends <= book.bar, `${size.width}px: the way on is whole on the first screen, clear of the tab bar (${Math.round(book.ends)} of ${Math.round(book.bar)})`);
+    must(book.parts === 10 && book.rows === 42 && book.open === 2 && book.seen === 2, `${size.width}px: the story in ten parts, the first open at its two chapters, all forty-two in the page (${book.parts} parts, ${book.rows} rows, ${book.seen} seen)`);
+    const pictured = await icon(page);
+    must(iconIsRight(pictured), `${size.width}px: his icon whole or, with no signal, the plate with the cross (${pictured ? `${pictured.wide}px, ${pictured.src || "the plate"}` : "no icon"})`);
+    // A part opens at a tap, and the name tapped stays where it was.
+    const last = page.locator(".wk-part-door").last();
+    await last.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(300);
+    const before = await last.evaluate((e) => e.getBoundingClientRect().top);
+    await tap(last);
+    await page.waitForTimeout(800);
+    const turned = await last.evaluate((e) => ({ open: e.getAttribute("aria-expanded"), top: e.getBoundingClientRect().top, rows: [...e.closest(".wk-part").querySelectorAll("a")].filter((a) => a.getClientRects().length).length }));
+    must(turned.open === "true" && turned.rows === 1 && Math.abs(turned.top - before) < 2, `${size.width}px: a tap opens the last part at chapter 42, and what was tapped stays under the finger (${turned.rows} row, moved ${Math.round(turned.top - before)}px)`);
     await page.screenshot({ path: path.join(SHOTS, `walk-book-${size.width}.png`), fullPage: true });
     await page.evaluate(() => window.scrollBy(0, document.querySelector("h1#walk-book-title").getBoundingClientRect().bottom + 40));
     await page.waitForTimeout(700);
@@ -5146,13 +5156,13 @@ await section(38, async () => {
       done: document.querySelector("[data-walk-done]")?.textContent?.trim() ?? "",
       resume: document.querySelector("[data-walk-resume]")?.getAttribute("href") ?? "",
       walked: (document.querySelector(`[data-route-content] ol ${one}`)?.textContent ?? "").trim(),
-      tabs: [...document.querySelectorAll("[role=tablist] [role=tab]")].map((t) => (t.textContent ?? "").trim()),
+      ledger: document.querySelector('[aria-labelledby="walk-ledger"]')?.textContent ?? "",
+      tabs: document.querySelectorAll("[role=tablist]").length,
     }), linkTo("/walkthroughs/job/1"));
-    must(after.done === en["walk.progressOf"].replace("{done}", "1").replace("{total}", "42") && bare(after.resume) === "/walkthroughs/job/2", `${size.width}px: the book's page says "${after.done}" and continues with chapter 2 (${after.resume || "no button"})`);
-    must(after.walked.endsWith(en["walk.walked"]) && after.tabs.join(",") === `${en["walk.chapterNav"]},${en["walk.yourLedger"]}`, `${size.width}px: chapter 1 is marked walked, and the reader's ledger is a part of its own (${after.tabs.join(", ") || "no switch"})`);
-    await tap(page.getByRole("tab", { name: en["walk.yourLedger"] }));
-    await page.waitForTimeout(600);
-    must((await page.evaluate(() => document.querySelector("#walk-panel-ledger")?.textContent ?? "")).includes(sentence), `${size.width}px: the ledger holds the sentence`);
+    // The days in a row may stand after it.
+    must(after.done.startsWith(en["walk.progressOf"].replace("{done}", "1").replace("{total}", "42")) && bare(after.resume) === "/walkthroughs/job/2", `${size.width}px: the book's page says "${after.done}" and continues with chapter 2 (${after.resume || "no button"})`);
+    must(after.walked.endsWith(en["walk.walked"]), `${size.width}px: chapter 1 is marked walked (${after.walked.slice(-20)})`);
+    must(after.tabs === 0 && after.ledger.includes(en["walk.yourLedger"]) && after.ledger.includes(sentence), `${size.width}px: the reader's ledger is the last part of the page, with the sentence, behind no switch`);
     await page.screenshot({ path: path.join(SHOTS, `walk-book-after-${size.width}.png`), fullPage: true });
     must(errors.length === 0, `${size.width}px: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
@@ -5477,7 +5487,7 @@ await section(39, async () => {
     // Today leads with the reader's rule for the part the hour calls for: an
     // evening part too, so either hour finds one. Since 1.9's fifteen screens
     // the hour's prayer and its one white Begin are in the day's lead
-    // (components/today/GreetingHeader.tsx), and Pray under it lists the rest
+    // (components/today/FirstScreen.tsx since 2.1), and Pray under it lists the rest
     // of the day's prayers, the day's rule for the hour first (it was the
     // first card of Pray's own list in 1.8, the owner's pick B of round 13).
     await page.evaluate(() => {
@@ -5486,13 +5496,13 @@ await section(39, async () => {
       localStorage.setItem("purify.prayers.mine", JSON.stringify(rule));
     });
     await go(page, "/");
-    await page.waitForFunction(() => !!document.querySelector("header[data-day-lead] a[data-pray-hour]"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => !!document.querySelector("#today-first a[data-pray-hour]"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1200);
     const first = await page.evaluate(() => {
-      const a = document.querySelector("header[data-day-lead] a[data-pray-hour]");
+      const a = document.querySelector("#today-first a[data-pray-hour]");
       const tile = document.querySelector('section[aria-labelledby="today-pray"] ul > li:first-child a');
-      // The hour's name stands over its Begin, in the same block.
-      return { hour: Boolean(a), href: a?.getAttribute("href") ?? "", text: a?.parentElement?.textContent ?? "", tile: tile?.getAttribute("href") ?? "" };
+      // The hour's name stands beside its Begin, in the same block.
+      return { hour: Boolean(a), href: a?.getAttribute("href") ?? "", text: a?.closest(".tf-act")?.textContent ?? "", tile: tile?.getAttribute("href") ?? "" };
     });
     must(
       first.hour && first.href.startsWith("/prayers/personal/") && (first.text.includes(en["prayers.mine.morningTitle"]) || first.text.includes(en["prayers.mine.eveningTitle"])),
@@ -7085,7 +7095,7 @@ await section(44, async () => {
 // to fit now (components/mobile/DiscoverMobile.tsx and the catalogs). This
 // opens Discover on a phone set to each language and reads every line at 360px
 // and 390px: a NO for any line whose words run taller than the box that shows
-// them. The lines stand under the tiles since 2.1, for every reader but one who
+// them. The lines stand inside the tiles since 2.1, for every reader but one who
 // has said they are Orthodox; the end of the section reads that too.
 //
 // Each width is read twice, as this Chromium draws the page and as Android
@@ -7123,7 +7133,9 @@ await section(45, async () => {
         const r = name?.getBoundingClientRect();
         const whole = !!box && !!r && box.width > 0 && r.width > 0 && r.top >= box.top + 2 && r.left >= box.left + 1.5 && r.right <= box.right - 1.5 && name.scrollWidth <= name.clientWidth + 1;
         const line = li.querySelector("[data-door-line]");
-        const lineWhole = !!line && !!line.textContent.trim() && line.scrollWidth <= line.clientWidth + 1 && line.scrollHeight <= line.clientHeight + 1;
+        // The line inside the tile too, under the name (note 66).
+        const l = line?.getBoundingClientRect();
+        const lineWhole = !!line && !!box && !!line.textContent.trim() && l.top >= r?.bottom - 1 && l.bottom <= box.bottom - 2 && l.left >= box.left + 1.5 && l.right <= box.right - 1.5 && line.scrollWidth <= line.clientWidth + 1 && line.scrollHeight <= line.clientHeight + 1;
         return { href: li.dataset.door ?? "", text: (whole ? line?.textContent || "no line" : (name?.textContent ?? "")).trim(), cut: !whole || !lineWhole };
       }),
     );
@@ -11818,7 +11830,7 @@ await section(78, async () => {
         if (r.width < 2 || r.height < 2) continue;
         places.add(el);
       }
-      return [...places].map((el) => (el.closest("[data-today-band]")?.getAttribute("data-today-band") ?? (el.closest("header[data-day-lead]") ? "lead" : el.tagName.toLowerCase())));
+      return [...places].map((el) => (el.closest("[data-today-band]")?.getAttribute("data-today-band") ?? (el.closest("#today-first") ? "lead" : el.tagName.toLowerCase())));
     }, phrase);
 
   // Today on a day of the Nativity Fast: 14 December 2026, its thirtieth day.
@@ -11826,20 +11838,18 @@ await section(78, async () => {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
     await page.clock.setFixedTime(new Date("2026-12-14T10:30:00"));
     await go(page, "/");
-    await page.waitForFunction(() => !!document.querySelector("header[data-day-lead] .day-lead-star") && !!document.querySelector('[data-church-today] [data-today-band="fast"]'), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => !!document.querySelector('#today-first [data-f="fast-is"]:not([hidden])') && !!document.querySelector('[data-church-today] [data-today-band="fast"]'), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(900);
     const content = page.locator("[data-route-content]").first();
-    // Once, and in one place: The Fast's title. The line under it says only what the title does not
+    // Once, and in one place: the day's line, over the greeting. The Fast's band says only what the line does not
     // ("On weekdays, except Wednesday and Friday."), his word "do recommended" on the walk's own finding.
     const fast = await seen(content, "Nativity Fast");
-    must(fast.length === 1 && fast[0] === "fast", `Today names the Nativity Fast once, in The Fast's title (${fast.join(", ") || "nowhere"})`);
-    const star = ((await page.locator("header[data-day-lead] .day-lead-star").first().textContent().catch(() => "")) ?? "").replace(/\s+/g, " ").trim();
-    must(star.startsWith(en["plans.dayOf"].replace("{day}", "30").replace("{total}", "40")), `the star counts the day, "Day 30 of 40" ("${star.slice(0, 60)}")`);
-    const lead = ((await page.locator("header[data-day-lead]").first().textContent().catch(() => "")) ?? "").replace(/\s+/g, " ");
+    must(fast.length === 1 && fast[0] === "lead", `Today names the Nativity Fast once, on the day's line (${fast.join(", ") || "nowhere"})`);
+    const lead = ((await page.locator("#today-first").first().innerText().catch(() => "")) ?? "").replace(/\s+/g, " ");
     must(!lead.includes("until Pascha"), "no count to Pascha in December, before the Triodion");
     // The generic check: no line of three words or more stands twice on the screen's lead and its Church today.
     const lines = await page.evaluate(() =>
-      [...document.querySelectorAll("header[data-day-lead], [data-church-today]")]
+      [...document.querySelectorAll("#today-first, [data-church-today]")]
         .flatMap((el) => (el instanceof HTMLElement ? el.innerText : "").split("\n"))
         .map((l) => l.replace(/\s+/g, " ").trim())
         .filter((l) => l.split(" ").length >= 3),

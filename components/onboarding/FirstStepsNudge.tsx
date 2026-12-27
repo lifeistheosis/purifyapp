@@ -20,7 +20,7 @@ import { DAY_ONE_KEYS, dayOneFor, type DayOneKey } from "@/lib/onboarding/space"
 import { useDayOneShown } from "@/lib/onboarding/useDayOne";
 import { useSpace } from "@/lib/onboarding/useSpace";
 import { useWeekDay, useWeekToday } from "@/lib/onboarding/useWeek";
-import { WEEK_LENGTH, afterMet, localDay, stepAfter, stepPassed, stepTaken } from "@/lib/onboarding/week";
+import { WEEK_LENGTH, afterMet, localDay, stepPassed, stepTaken } from "@/lib/onboarding/week";
 import { dayWalk, hrefOf, startReadingsFlow } from "@/lib/readings/flow";
 
 /**
@@ -89,7 +89,7 @@ export function FirstStepsNudge() {
   if (day && day.kept != null && !week && keptOnPage(day.steps[day.kept])) {
     // The seventh, kept by the reader's own act: the week's close.
     if (day.kept === WEEK_LENGTH - 1 && day.closed) {
-      const after = stepAfter(day.steps);
+      const after = day.beyond;
       return (
         <CloseCard
           eyebrow={t("onboard.week.kept", { n: WEEK_LENGTH })}

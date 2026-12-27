@@ -41,13 +41,10 @@ describe("the fast is not set on a Catholic's or a Protestant's day", () => {
   it("each place that sets the fast on the reader's day reads it", () => {
     // Today: the rail and the date line honour the rule, which is hidden off the fast's roads.
     expect(read("components/today/ChurchTodayRail.tsx")).toContain('const view = fasting === "hidden" ? null : fastView(fast.kind, fasting);');
-    expect(read("components/today/GreetingHeader.tsx")).toMatch(/dayMarks\(lead, day\.fast, fasting\)/);
+    expect(read("components/today/FirstScreen.tsx")).toContain("const { fasting } = useSpace();");
+    expect(read("components/today/FirstScreen.tsx")).toContain("firstFastKey(known.day, fasting)");
     // Today: the Nativity Fast's path band, which names the fast and counts its days (found on the export's walk).
     expect(read("components/today/ChurchTodayRail.tsx")).toContain("const path = nativity && fastApplies");
-    // Today: the Nativity Fast's count of days.
-    // Since 2.1 (the fifty, 11) the day is counted by one hook, which the lead reads too.
-    expect(read("components/today/NativityStarCard.tsx")).toContain("const n = useNativityFastDay();");
-    expect(read("lib/reading/useNativityFastDay.ts")).toContain("if (!today || !fastApplies) return null;");
     // Prayers: the date line's register, its tone, the day card, and the fast day's prayer.
     expect(read("components/prayers/TodayMasthead.tsx")).toContain("{!fastApplies ? null : day ? (");
     expect(read("components/prayers/PrayersTodayClient.tsx")).toContain('fast: fastApplies ? day.fast.kind : "normal",');

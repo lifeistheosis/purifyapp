@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 
 import type { OnboardingAdminPayload } from "@/app/api/admin/onboarding/route";
-import { BACKGROUND_WORDS, INTENT_WORDS, STEP_WORDS, byGroup, shareBack, type GroupRow } from "@/lib/admin/onboardingSummary";
+import { BACKGROUND_WORDS, INTENT_WORDS, STEP_WORDS, byGroup, shareBack, type GroupRow, type OnboardingSummary } from "@/lib/admin/onboardingSummary";
 import { BACKGROUNDS, INTENTS } from "@/lib/onboarding/space";
 
 import { useAdminFetch } from "../adminFetch";
@@ -22,6 +22,13 @@ import { AbTests } from "./AbTests";
  */
 
 type Days = "7" | "30" | "90" | "all";
+
+/** The two ways a new reader is met (2.1; lib/onboarding/flags.ts, FIRST_STEPS_SHARE), each with its own numbers. */
+const SHAPES = [
+  ["welcome", "The welcome"],
+  ["firstSteps", "First steps"],
+] as const;
+type Shape = (typeof SHAPES)[number][0];
 
 const PERIODS = [
   ["7", "7 days"],
@@ -121,6 +128,38 @@ function GroupTable({ rows, name, labels, csv }: { rows: GroupRow[]; name: strin
   );
 }
 
+/** A share of those who began, or that it is too early to say. */
+function Share({ n, of }: { n: number; of: number }) {
+  const share = shareBack({ count: n, of });
+  if (share === null) return <span style={{ color: "var(--adm-ink-3)" }}>{of ? `Too few yet (${n} of ${of})` : "Not yet"}</span>;
+  return (
+    <>
+      {Math.round(share * 100)}% <span style={{ color: "var(--adm-ink-3)" }}>({n} of {of})</span>
+    </>
+  );
+}
+
+/** The welcome and the first steps side by side, for whether the new is better. A share stands beside its own readers only. */
+function SideBySide({ of }: { of: Record<Shape, OnboardingSummary> }) {
+  return (
+    <DataTable<(typeof SHAPES)[number]>
+      rows={[...SHAPES]}
+      rowKey={([id]) => id}
+      empty="No counts yet."
+      csvFilename="onboarding-side-by-side"
+      columns={[
+        { key: "shape", label: "Met by", render: ([, label]) => label, csv: ([, label]) => label },
+        { key: "began", label: "Began", align: "right", render: ([id]) => of[id].began, csv: ([id]) => of[id].began },
+        { key: "finished", label: "Finished", align: "right", render: ([id]) => <Share n={of[id].finished} of={of[id].began} />, csv: ([id]) => of[id].finished },
+        { key: "skipped", label: "Skipped", align: "right", render: ([id]) => <Share n={of[id].skipped} of={of[id].began} />, csv: ([id]) => of[id].skipped },
+        { key: "d2", label: "Back after 2 days", align: "right", render: ([id]) => <Back c={of[id].returned[2]} />, csv: ([id]) => of[id].returned[2].count },
+        { key: "d7", label: "After a week", align: "right", render: ([id]) => <Back c={of[id].returned[7]} />, csv: ([id]) => of[id].returned[7].count },
+        { key: "d30", label: "After 30 days", align: "right", render: ([id]) => <Back c={of[id].returned[30]} />, csv: ([id]) => of[id].returned[30].count },
+      ]}
+    />
+  );
+}
+
 const weekLabel = (week: string) =>
   new Date(`${week}T00:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
 
@@ -128,22 +167,23 @@ const top = (tally: Record<string, number>) => Object.entries(tally).sort((a, b)
 
 export function OnboardingTab() {
   const [days, setDays] = useState<Days>("30");
-  const { data, error } = useAdminFetch<OnboardingAdminPayload>(`/api/admin/onboarding?days=${days}`);
+  const [shape, setShape] = useState<Shape>("welcome");
+  const { data: sums, error } = useAdminFetch<OnboardingAdminPayload>(`/api/admin/onboarding?days=${days}`);
 
   const periods = <SubTabs tabs={PERIODS} active={days} onChange={setDays} />;
 
-  if (error || (data && "unavailable" in data)) {
+  if (error || (sums && "unavailable" in sums)) {
     return (
       <div className="space-y-6">
         {periods}
         <Card title="Couldn't load">
-          <Quiet>{data && "unavailable" in data ? data.unavailable : error}</Quiet>
+          <Quiet>{sums && "unavailable" in sums ? sums.unavailable : error}</Quiet>
         </Card>
       </div>
     );
   }
-  if (!data) return <Quiet>Loading.</Quiet>;
-  if (data.absent) {
+  if (!sums) return <Quiet>Loading.</Quiet>;
+  if (sums.absent) {
     return (
       <Card title="Not counting yet">
         <Quiet>The events table is not on the database, so there is nothing to count.</Quiet>
@@ -151,6 +191,8 @@ export function OnboardingTab() {
     );
   }
 
+  const both = { welcome: sums, firstSteps: sums.firstSteps };
+  const data = both[shape];
   const stop = top(data.skippedAt);
   const week = data.returned[7];
   const background = data.answers.background;
@@ -166,8 +208,11 @@ export function OnboardingTab() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {periods}
-        {data.truncated ? <Quiet>Partial: the first 50,000 counts only.</Quiet> : null}
+        <div className="flex flex-wrap items-center gap-3">
+          {periods}
+          <SubTabs tabs={SHAPES} active={shape} onChange={setShape} />
+        </div>
+        {sums.truncated ? <Quiet>Partial: the first 50,000 counts only.</Quiet> : null}
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -230,6 +275,13 @@ export function OnboardingTab() {
           ) : null}
         </Card>
       </div>
+
+      <Card title="The two side by side">
+        <SideBySide of={both} />
+        <div className="mt-3">
+          <Quiet>Each new reader meets one of the two, by their device&apos;s own draw. A share shows once twenty readers stand behind it.</Quiet>
+        </div>
+      </Card>
 
       {/* By road and by first pick (2.0's plan, row 1): who finishes and who
           comes back, from the answers each count already carries. Nothing

@@ -1073,8 +1073,21 @@ export function OnboardingFlow({
  * OAuthButtons (native-aware, back to "/" where the questions resume), or an
  * inline email signup with the same clickwrap the /signup page records.
  * Optional: "Continue without an account" goes straight to the questions.
+ * The first steps ask for it here too (./first/FirstSteps.tsx).
  */
-function AccountStep({ onSkip, skipLabel }: { onSkip: () => void; skipLabel: string }) {
+export function AccountStep({
+  onSkip,
+  skipLabel,
+  onSend,
+  onSignedIn,
+}: {
+  onSkip: () => void;
+  skipLabel: string;
+  /** The first steps' (./first/FirstSteps.tsx): the form is on its way. */
+  onSend?: () => void;
+  /** The first steps': what happens once the account is made, in place of loading the page again. */
+  onSignedIn?: () => void;
+}) {
   const { t } = useTranslate();
   const [showEmail, setShowEmail] = useState(false);
   const [email, setEmail] = useState("");
@@ -1096,6 +1109,7 @@ function AccountStep({ onSkip, skipLabel }: { onSkip: () => void; skipLabel: str
       return;
     }
     setPending(true);
+    onSend?.();
     // Recorded BEFORE the account exists, and awaited. A failure aborts the
     // sign-up rather than producing an account we cannot show agreed to
     // anything. See lib/legal/recordAcceptance.ts for why that ordering is
@@ -1126,6 +1140,7 @@ function AccountStep({ onSkip, skipLabel }: { onSkip: () => void; skipLabel: str
         } catch {
           /* middleware will catch it if needed */
         }
+        if (onSignedIn) return onSignedIn();
         // Signed in. A full reload so every server component sees the
         // session; the questions resume on arrival (the resume stage).
         window.location.assign("/");
@@ -1285,7 +1300,7 @@ function Step({
 }
 
 /** One answer. Chosen, it is lit white and its tick draws itself. */
-function ChoiceCard({
+export function ChoiceCard({
   selected,
   onClick,
   title,

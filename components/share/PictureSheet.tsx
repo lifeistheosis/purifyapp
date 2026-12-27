@@ -37,6 +37,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Plus } from "@/components/ui/icons/Plus";
 import { Sheet } from "@/components/ui/Sheet";
 import { cn } from "@/lib/cn";
+import { cardLead } from "@/lib/share/cardFace";
 import {
   loadPicture,
   lookSrc,
@@ -115,7 +116,12 @@ const SHAPE_KEYS: Record<Shape, string> = { story: "picture.shape.story", square
 /** A choice that is on: white, softly lit (the owner's accent, never yellow). */
 const ON = "reader-lit bg-paper font-semibold text-night";
 
-export function PictureSheet({
+/** The sheet, with no first look that must stay in the app: a picture held in Greece or Italy (lib/share/cardFace.ts). */
+export function PictureSheet(props: Parameters<typeof Choices>[0]) {
+  return <Choices {...props} lead={cardLead(props.lead)} />;
+}
+
+function Choices({
   open,
   onClose,
   words,

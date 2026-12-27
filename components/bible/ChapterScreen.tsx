@@ -9,11 +9,10 @@ import { BookChapterSidebar } from "@/components/bible/BookChapterSidebar";
 import { BookSwitcher } from "@/components/bible/BookSwitcher";
 import { ChapterBookmarkButton } from "@/components/bible/ChapterBookmarkButton";
 import { ChapterDiscussions } from "@/components/bible/ChapterDiscussions";
+import { ChapterEnd } from "@/components/bible/ChapterEnd";
 import { ChapterKeyNav } from "@/components/bible/ChapterKeyNav";
-import { ChapterPager } from "@/components/bible/ChapterPager";
 import { DownloadedChapter } from "@/components/bible/DownloadedChapter";
 import { ChapterWheel } from "@/components/bible/ReaderWheels";
-import { KeepScrolling } from "@/components/bible/KeepScrolling";
 import { KeptPlace } from "@/components/bible/KeptPlace";
 import { ReadingsFlowBar } from "@/components/bible/ReadingsFlowBar";
 import { PlanFlowBar } from "@/components/plans/PlanFlowBar";
@@ -115,6 +114,7 @@ export function ChapterScreen({
   commentaryVerses = [],
   namedWhole,
   namedInner,
+  nextLine,
   topBar,
   reader,
   rail,
@@ -151,6 +151,8 @@ export function ChapterScreen({
   namedWhole: NamedPassageId | null;
   /** Named passages that begin partway through the chapter. */
   namedInner: readonly { id: NamedPassageId; verse: number }[];
+  /** The next chapter's first words, for the way on at this one's end (ChapterEnd). */
+  nextLine: string | null;
   /** The phone's bar over the chapter. The page mounts it; see below. */
   topBar: ReactNode;
   reader: ReactNode;
@@ -500,44 +502,47 @@ export function ChapterScreen({
                     (components/onboarding/DayFrame.tsx). */}
                 <DayKeptAt />
 
-                <ChapterPager slug={slug} chapter={chapter} v={licensedId ?? undefined} />
+                {/* Everything under the last verse. It has a least height, so that the last verse has left the screen before the
+                    page's end can turn it (app/globals.css, "A chapter's room"). */}
+                <div data-chapter-foot="">
+                  {/* The chapter's own end: the finish, and the next chapter, which opens by a tap or by reading on past the
+                      end (his yes of 2026-12-26, docs/plans/chapter-end/). */}
+                  <ChapterEnd key={`${slug}/${chapter}`} slug={slug} chapter={chapter} v={licensedId ?? undefined} nextLine={nextLine} />
 
-                {/* What readers are saying about this chapter in Community, and a
-                    way to start a conversation about it. */}
-                <ChapterDiscussions book={slug} bookName={book.name} chapter={chapter} />
+                  {/* What readers are saying about this chapter in Community, and a
+                      way to start a conversation about it. */}
+                  <ChapterDiscussions key={`talk/${slug}/${chapter}`} book={slug} bookName={t(`bible.books.${slug}`)} chapter={chapter} />
 
-                {/* The computer's keys. A tablet in the apps reads as a phone does. */}
-                {!usingLicensed && (
-                  <p className="hidden md:block native-md-hidden mt-10 mb-3 font-sans text-eyebrow text-paper/55 leading-[1.6]" data-reader-chrome>
-                    ← → <T k="bible.readerShortcuts" />
-                  </p>
-                )}
+                  {/* The computer's keys. A tablet in the apps reads as a phone does. */}
+                  {!usingLicensed && (
+                    <p className="hidden md:block native-md-hidden mt-10 mb-3 font-sans text-eyebrow text-paper/55 leading-[1.6]" data-reader-chrome>
+                      ← → <T k="bible.readerShortcuts" />
+                    </p>
+                  )}
 
-                {!usingLicensed && (
-                  <p className="mt-6 md:mt-3 font-sans text-eyebrow text-paper/55 leading-[1.6]">
-                    <T k={downloaded ? `bible.downloads.source.${downloaded.bible.id}` : "bible.chapterSources"} />
-                    {webGreekHere && interlinearOn ? (
-                      <>
-                        {" "}
-                        <T k={book.testament === "NT" ? "bible.downloads.greekBeside.nt" : "bible.downloads.greekBeside.ot"} />
-                      </>
-                    ) : null}
-                  </p>
-                )}
-                {/* The GPL asks that its terms travel with the text (the Almeida of 1911): its page, offline in the
-                    apps, on a line of its own under the source, so the source keeps its even lines. */}
-                {!usingLicensed && downloaded && LICENCE_PAGES[downloaded.bible.id] ? (
-                  <Link
-                    href={LICENCE_PAGES[downloaded.bible.id]}
-                    data-licence-link={downloaded.bible.id}
-                    className="inline-flex min-h-11 items-center font-sans text-eyebrow text-paper/55 underline underline-offset-2 decoration-paper/30 hover:text-paper"
-                  >
-                    <T k="credits.gpl.link" />
-                  </Link>
-                ) : null}
-
-                {/* The next chapter, waiting at the foot: scroll on into it (1.7). */}
-                <KeepScrolling slug={slug} chapter={chapter} v={licensedId ?? undefined} />
+                  {!usingLicensed && (
+                    <p className="mt-6 md:mt-3 font-sans text-eyebrow text-paper/55 leading-[1.6]">
+                      <T k={downloaded ? `bible.downloads.source.${downloaded.bible.id}` : "bible.chapterSources"} />
+                      {webGreekHere && interlinearOn ? (
+                        <>
+                          {" "}
+                          <T k={book.testament === "NT" ? "bible.downloads.greekBeside.nt" : "bible.downloads.greekBeside.ot"} />
+                        </>
+                      ) : null}
+                    </p>
+                  )}
+                  {/* The GPL asks that its terms travel with the text (the Almeida of 1911): its page, offline in the
+                      apps, on a line of its own under the source, so the source keeps its even lines. */}
+                  {!usingLicensed && downloaded && LICENCE_PAGES[downloaded.bible.id] ? (
+                    <Link
+                      href={LICENCE_PAGES[downloaded.bible.id]}
+                      data-licence-link={downloaded.bible.id}
+                      className="inline-flex min-h-11 items-center font-sans text-eyebrow text-paper/55 underline underline-offset-2 decoration-paper/30 hover:text-paper"
+                    >
+                      <T k="credits.gpl.link" />
+                    </Link>
+                  ) : null}
+                </div>
 
                 {/* Mobile + tablet: commentary is opened on demand via the
                     verse-number glyph; ChapterReader owns the MobileCommentarySheet. */}

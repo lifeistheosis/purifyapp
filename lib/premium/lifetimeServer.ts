@@ -26,15 +26,21 @@ export async function foundingLeft(admin: SupabaseClient): Promise<number> {
   return typeof data === "number" ? data : Number(data) || 0;
 }
 
+const lifetimeRow = (admin: SupabaseClient, userId: string) =>
+  admin.from("plus_lifetime").select("founding_number, refunded_at").eq("user_id", userId).maybeSingle();
+
 /** A member's own lifetime purchase, when they hold one that stands. */
 export async function ownLifetime(admin: SupabaseClient, userId: string): Promise<{ foundingNumber: number | null } | null> {
-  const { data, error } = await admin
-    .from("plus_lifetime")
-    .select("founding_number, refunded_at")
-    .eq("user_id", userId)
-    .maybeSingle();
+  const { data, error } = await lifetimeRow(admin, userId);
   if (error || !data || data.refunded_at) return null;
   return { foundingNumber: (data.founding_number as number | null) ?? null };
+}
+
+/** Whether they hold Plus for life, where a wrong "no" would cost them: null when it could not be read. Until the table is there, nobody does. */
+export async function holdsLifetime(admin: SupabaseClient, userId: string): Promise<boolean | null> {
+  const { data, error } = await lifetimeRow(admin, userId);
+  if (error) return isTableAbsent(error) ? false : null;
+  return !!data && !data.refunded_at;
 }
 
 /** The upgrade credit this member has today, from their plan and the store's word on their latest event. */

@@ -28,7 +28,7 @@ const PAGES: Record<string, { name: string; in: string }> = {
   "/": { name: "nav.today", in: "components/today/TodayMobileV3.tsx" },
   "/about": { name: "nav.about", in: "app/(app)/about/page.tsx" },
   "/account": { name: "nav.yourAccount", in: "components/account/AccountFrame.tsx" },
-  "/bible": { name: "nav.bible", in: "components/mobile/BibleMobile.tsx" },
+  "/bible": { name: "nav.bible", in: "app/(app)/bible/page.tsx" },
   "/calendar": { name: "nav.calendar", in: "app/(app)/calendar/page.tsx" },
   "/catechism": { name: "catechism.eyebrow", in: "components/catechism/CatechismClient.tsx" },
   "/campaigns": { name: "community.prayerCampaigns", in: "app/(app)/campaigns/page.tsx" },

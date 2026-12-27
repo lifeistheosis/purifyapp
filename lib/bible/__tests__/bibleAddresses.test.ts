@@ -55,11 +55,12 @@ describe("the pages under /bible", () => {
   });
 
   it("keep /bible the whole list, on a phone and on the website", () => {
-    const list = read("app/(app)/bible/page.tsx");
-    expect(list).toContain("<BibleMobile />");
-    expect(list).toContain("label={<T k=\"bible.theOldTestament\" />}");
-    expect(list).toContain("label={<T k=\"bible.theNewTestament\" />}");
-    expect(read("components/mobile/BibleMobile.tsx")).toContain("<BibleBooks />");
+    expect(read("app/(app)/bible/page.tsx")).toContain("<BibleFront />");
+    const list = read("components/bible/front/BibleFront.tsx");
+    expect(list).toContain("getOldTestamentCategories()");
+    expect(list).toContain("getNewTestamentCategories()");
+    // Where a link to one Testament, or to the sources, has always landed.
+    for (const id of ["ot", "nt", "sources"]) expect(list, id).toContain(`<section id="${id}"`);
   });
 
   it("land a link on its chapter and its verse, a range on its first verse", () => {
@@ -123,8 +124,8 @@ describe("the addresses the app writes", () => {
     expect(lands(widgetTarget(widgetUrl("verse/luke/8/25")) ?? "")).toEqual({ page: "chapter", verse: 25 });
   });
 
-  it("build the Continue reading row the same way as the tab", () => {
-    const row = read("components/mobile/BibleMobileContinue.tsx");
-    expect(row).toContain("? `/bible/${last.book}/${last.chapter}#v${resumeVerse}`");
+  it("send the front page's own place where the tab goes", () => {
+    const front = read("components/bible/front/BibleFront.tsx");
+    expect(front).toContain("<Link href={bibleTabHref(last)} data-bible-continue=\"\"");
   });
 });

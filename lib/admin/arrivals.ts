@@ -51,7 +51,7 @@ export type ArrivalRollup = {
    */
   websiteSources: Tally[];
   /** By named place, most first: "Google", "Instagram", a host. Direct visits are not named. */
-  places: (Tally & { kind: SourceKind })[];
+  places: (Tally & { kind: SourceKind; /** Of those, the visits to the website: what a share "of website visits" is counted from. */ website: { count: number } })[];
   /** By what it was read on, every platform present even at zero. */
   platforms: Tally[];
   /** How many were in one of the apps, and how many on the website. Named so larp mode moves them with the rest. */
@@ -67,7 +67,7 @@ export function rollupArrivals(rows: readonly { referrer: string | null; user_ag
   const byKind = new Map<SourceKind, number>(SOURCE_KINDS.map((k) => [k, 0]));
   const byKindOnWeb = new Map<SourceKind, number>(SOURCE_KINDS.map((k) => [k, 0]));
   const byPlatform = new Map<PlatformKind, number>(PLATFORM_KINDS.map((k) => [k, 0]));
-  const byPlace = new Map<string, { kind: SourceKind; count: number }>();
+  const byPlace = new Map<string, { kind: SourceKind; count: number; web: number }>();
   let apps = 0;
 
   for (const row of rows) {
@@ -78,8 +78,10 @@ export function rollupArrivals(rows: readonly { referrer: string | null; user_ag
     if (isAppPlatform(platform)) apps += 1;
     else byKindOnWeb.set(source.kind, (byKindOnWeb.get(source.kind) ?? 0) + 1);
     if (source.name) {
-      const place = byPlace.get(source.name) ?? { kind: source.kind, count: 0 };
+      const place = byPlace.get(source.name) ?? { kind: source.kind, count: 0, web: 0 };
       place.count += 1;
+      // An app opened from our email keeps the email's name (2.1), and is still opened, not arrived at.
+      if (!isAppPlatform(platform)) place.web += 1;
       byPlace.set(source.name, place);
     }
   }
@@ -89,7 +91,7 @@ export function rollupArrivals(rows: readonly { referrer: string | null; user_ag
     sources: SOURCE_KINDS.map((k) => ({ key: k, label: SOURCE_LABEL[k], count: byKind.get(k) ?? 0 })),
     websiteSources: SOURCE_KINDS.map((k) => ({ key: k, label: SOURCE_LABEL[k], count: byKindOnWeb.get(k) ?? 0 })),
     places: [...byPlace.entries()]
-      .map(([name, p]) => ({ key: name, label: name, kind: p.kind, count: p.count }))
+      .map(([name, p]) => ({ key: name, label: name, kind: p.kind, count: p.count, website: { count: p.web } }))
       .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
       .slice(0, placesKept),
     platforms: PLATFORM_KINDS.map((k) => ({ key: k, label: PLATFORM_LABEL[k], count: byPlatform.get(k) ?? 0 })),

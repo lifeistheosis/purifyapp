@@ -8,6 +8,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { adminJson } from "@/lib/admin/fetchJson";
 import { Card, StatCard, ChartFrame, DataTable, Email, Pill, Select, SubTabs } from "../primitives";
 import { Donut, SERIES_COLORS } from "../charts";
+import { NO_LETTER, type WhyNoLetter } from "@/lib/gifts/noLetter";
 import { formatPrice } from "@/lib/shop/format";
 import { LocksPanel } from "./LocksPanel";
 import { PlusOverTime } from "../subscriptions/PlusOverTime";
@@ -222,11 +223,38 @@ function GiftCard() {
   // cleared on success and the address stays on screen underneath it.
   const [msg, setMsg] = useState<{ ok: boolean; text: ReactNode } | null>(null);
 
+  // What it does beside the plan they have, when that is not simply more time: said before it is sent, as on a reader's
+  // card (./GiftLetterStep.tsx), and in the same words. A changed field asks again.
+  const [why, setWhy] = useState<WhyNoLetter | null>(null);
+  const change = <T,>(set: (value: T) => void) => (value: T) => {
+    setWhy(null);
+    set(value);
+  };
+
   async function send(e: FormEvent) {
     e.preventDefault();
+    const told = why !== null;
     setBusy(true);
     setMsg(null);
     try {
+      if (!told) {
+        // Makes no gift and sends no email. A plan that cannot be read stops here.
+        const look = await fetch("/api/admin/gifts/letter", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.trim(), tier, days }),
+        });
+        const seen = (await look.json()) as { why?: WhyNoLetter | null; error?: string };
+        if (!look.ok) {
+          setMsg({ ok: false, text: seen.error ?? "Could not send the gift." });
+          return;
+        }
+        // This door sends no email to anyone, so one who turned our emails away is no different here.
+        if (seen.why && seen.why !== "turned-away") {
+          setWhy(seen.why);
+          return;
+        }
+      }
       const res = await fetch("/api/admin/gifts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -248,6 +276,7 @@ function GiftCard() {
             </>
           ),
         });
+        setWhy(null);
         setEmail("");
         setMessage("");
       } else {
@@ -275,7 +304,7 @@ function GiftCard() {
             type="email"
             required
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => change(setEmail)(e.target.value)}
             placeholder="friend@example.com"
             className={`w-full ${compField}`}
           />
@@ -286,7 +315,7 @@ function GiftCard() {
             ariaLabel="Plan"
             className="w-full sm:w-32"
             value={tier}
-            onChange={setTier}
+            onChange={change(setTier)}
             options={[
               { value: "plus", label: "Plus" },
               { value: "pro", label: "Pro" },
@@ -299,7 +328,7 @@ function GiftCard() {
             ariaLabel="Duration"
             className="w-full sm:w-40"
             value={String(days)}
-            onChange={(v) => setDays(Number(v))}
+            onChange={(v) => change(setDays)(Number(v))}
             options={COMP_DURATIONS.filter(([d]) => d <= 730).map(([d, l]) => ({ value: String(d), label: l }))}
           />
         </div>
@@ -308,7 +337,7 @@ function GiftCard() {
           disabled={busy || !email.trim()}
           className="rounded-pill border adm-outline bg-[var(--adm-control)] px-5 py-2 font-sans text-detail font-semibold text-gold-pale disabled:opacity-40 min-h-11 pointer-fine:min-h-0"
         >
-          {busy ? "Sending…" : "Send gift"}
+          {busy ? "Sending…" : why ? "Send it anyway" : "Send gift"}
         </button>
       </form>
       <label className="mt-3 block space-y-1">
@@ -321,6 +350,11 @@ function GiftCard() {
           className={`w-full ${compField}`}
         />
       </label>
+      {why ? (
+        <p role="status" className="mt-3 font-sans text-detail text-[color:var(--adm-ink)]" data-gift-why>
+          {NO_LETTER[why]}
+        </p>
+      ) : null}
       {msg && (
         <p
           className={`mt-3 font-sans text-eyebrow ${

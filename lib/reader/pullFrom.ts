@@ -10,6 +10,8 @@ const PANELS = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="lis
 
 /** Where a key writes, or works the control it is pressed on. */
 const WRITES = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+/** The button of a list or a menu that stands open: the focus is still on it, and the arrows are the list's. */
+const OPENED = '[aria-haspopup][aria-expanded="true"]';
 const PRESSES = 'button, summary, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="menuitem"]';
 
 const within = (target: EventTarget | null, selector: string) => {
@@ -24,7 +26,7 @@ export function takenByPanel(target: EventTarget | null): boolean {
 
 /** A key that scrolls the page down, and only that: never Tab, a letter, Escape, or a key at work in a field. */
 export function scrollsOn(e: Pick<KeyboardEvent, "key" | "shiftKey" | "defaultPrevented" | "target">): boolean {
-  if (e.defaultPrevented || takenByPanel(e.target) || within(e.target, WRITES)) return false;
+  if (e.defaultPrevented || takenByPanel(e.target) || within(e.target, WRITES) || within(e.target, OPENED)) return false;
   if (e.key === " ") return !e.shiftKey && !within(e.target, PRESSES);
   return e.key === "ArrowDown" || e.key === "PageDown" || e.key === "End";
 }

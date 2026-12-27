@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getAdminUser } from "@/lib/admin/access";
 import { allTimeDays } from "@/lib/admin/allTime";
 import { parseDaysWindow } from "@/lib/admin/dayWindow";
-import { summarizeOnboarding, type OnboardingRow, type OnboardingSummary } from "@/lib/admin/onboardingSummary";
+import { byShape, summarizeOnboarding, type OnboardingRow, type OnboardingSummary } from "@/lib/admin/onboardingSummary";
 import { isTableAbsent } from "@/lib/admin/tableAbsent";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -11,7 +11,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export type OnboardingAdminPayload =
-  | ({ absent: false; truncated: boolean } & OnboardingSummary)
+  // The welcome's sums, as they always came, and the first steps' beside them (2.1): never one number of both.
+  | ({ absent: false; truncated: boolean; firstSteps: OnboardingSummary } & OnboardingSummary)
   | { absent: true }
   | { unavailable: string };
 
@@ -70,6 +71,7 @@ export async function GET(req: Request) {
     }
   }
 
-  const payload: OnboardingAdminPayload = { absent: false, truncated, ...summarizeOnboarding(rows, now, days) };
+  const { welcome, firstSteps } = byShape(rows);
+  const payload: OnboardingAdminPayload = { absent: false, truncated, ...summarizeOnboarding(welcome, now, days), firstSteps: summarizeOnboarding(firstSteps, now, days) };
   return NextResponse.json(payload, { headers: { "Cache-Control": "no-store" } });
 }

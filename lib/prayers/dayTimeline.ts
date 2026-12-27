@@ -91,7 +91,7 @@ export function dayTimeline(): { part: DayPart; slots: TimelineSlot[] }[] {
 }
 
 /** What the clock lights: the Hour it is in, and the part of the day. */
-export function litNow(now: Date): { hour: string; part: DayPart } {
-  const h = now.getHours();
+export function litAt(h: number): { hour: string; part: DayPart } {
   return { hour: currentHourSlug(h), part: partAt(h) };
 }
+export const litNow = (now: Date) => litAt(now.getHours());

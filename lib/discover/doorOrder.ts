@@ -155,7 +155,7 @@ export function subscribeOrder(onChange: () => void): () => void {
  * The phone's tiles, the list Arrange sections turns them into and the
  * computer's grid hold the same doors (components/discover/DoorTiles.tsx,
  * DoorOrder.tsx), so one order serves all three. The same script leaves the
- * lines under the pictures out for a reader who has said they are Orthodox
+ * lines under the names out for a reader who has said they are Orthodox
  * (lib/onboarding/readerType.ts, saidOrthodox), which the server cannot know
  * either.
  *

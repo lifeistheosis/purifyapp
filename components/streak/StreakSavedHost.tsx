@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Sheet } from "@/components/ui/Sheet";
 import { isNativeClient } from "@/lib/platform/native";
+import { OPEN_MENU } from "@/lib/ui/inPageMove";
 import { haptic } from "@/lib/ui/motion";
 import { isOverlayOpen } from "@/lib/ui/overlay";
 import { endTurn, mayTakeTurn, takeTurn, waitForTurn } from "@/lib/ui/windowTurns";
@@ -37,8 +38,9 @@ const RETRY_MS = 600;
 /** How long after they arrive it may still open on that page. */
 const PATIENCE_MS = 15_000;
 
-/** Something else is on the screen, or was a moment ago. */
-const busy = () => !mayTakeTurn("saved") || isOverlayOpen() || launchCoverUp() || getTourState().phase !== "idle";
+/** Something else is on the screen, the bell's panel or another menu of the top bar too, or was a moment ago. */
+const busy = () =>
+  !mayTakeTurn("saved") || isOverlayOpen() || launchCoverUp() || getTourState().phase !== "idle" || document.querySelector(OPEN_MENU) !== null;
 
 export function StreakSavedHost() {
   const { t, tn } = useTranslate();

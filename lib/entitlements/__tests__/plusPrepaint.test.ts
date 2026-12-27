@@ -69,3 +69,11 @@ describe("a reader's Plus, before the first paint", () => {
     expect(hook).toContain('document.documentElement.toggleAttribute(HOLDS_PLUS_ATTR, t === "plus" || t === "pro")');
   });
 });
+
+describe("the Plus pill, once a gift is opened on the page", () => {
+  it("asks again when Plus changes, so the bar no longer sells what they were just given", () => {
+    const hook = read("lib/entitlements/usePremiumTier.ts");
+    expect(hook).toContain("onEntitlementsChanged(ask)");
+    expect(read("components/gifts/GiftBox.tsx")).toContain("emitEntitlementsChanged()");
+  });
+});

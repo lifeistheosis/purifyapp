@@ -45,9 +45,14 @@ describe("no light rays in the app", () => {
     expect(readFileSync(path.join(ROOT, "lib/profile/cosmetics.ts"), "utf8")).toContain('"rays"');
   });
 
-  it("the gift box opens in its flood of light, embers and mandorla, with no ray layers", () => {
-    const box = readFileSync(path.join(ROOT, "components/gifts/GiftBox.tsx"), "utf8");
-    expect(box).toContain("gift-flood");
-    expect(box).not.toMatch(/gift-rays|light\.rays/);
+  // Until 2.1 it opened in a flood of light, with embers and a mandorla. He asked for it anew on 2026-12-26.
+  it("the gift box opens with no light at all: nothing behind it, nothing on it, nothing blurred", () => {
+    const css = readFileSync(path.join(ROOT, "app/globals.css"), "utf8");
+    const from = css.indexOf("/* ── Gift box ─");
+    const styles = css.slice(from, css.indexOf("\n/* ── ", from + 10));
+    expect(styles.length).toBeGreaterThan(4000);
+    const box = ["GiftBox", "TiedBox"].map((f) => readFileSync(path.join(ROOT, `components/gifts/${f}.tsx`), "utf8")).join("\n");
+    const code = (styles + box).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    expect(code).not.toMatch(/radial-gradient|conic-gradient|blur\(|backdrop-filter|mix-blend|gift-(flood|ember|mandorla|rays)/);
   });
 });

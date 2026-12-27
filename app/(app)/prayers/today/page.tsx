@@ -1,7 +1,15 @@
+import { headers } from "next/headers";
+
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { PrayersTodayClient } from "@/components/prayers/PrayersTodayClient";
+import { FirstScreen } from "@/components/today/FirstScreen";
 import { VerseOfDayCard } from "@/components/today/VerseOfDayCard";
+import { getMessages, t, tn } from "@/lib/i18n";
+import { getServerLocale } from "@/lib/i18n/server";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
+import { NONCE_HEADER } from "@/lib/security/headers";
+import { firstPaint, firstTable } from "@/lib/today/firstPaint";
+import { daysAround, firstRows } from "@/lib/today/firstScreen";
 
 export const metadata = {
   title: "Today's prayer",
@@ -41,7 +49,28 @@ export const metadata = {
  */
 export const revalidate = 3600;
 
-export default function PrayersTodayPage() {
+/** The website's first screen, with the script that fills it before the first paint (lib/today/firstPaint.ts). */
+async function firstOnWebsite() {
+  const locale = await getServerLocale();
+  const messages = getMessages(locale);
+  const days = daysAround(new Date());
+  const table = firstTable({
+    days,
+    locale,
+    t: (key, replacements) => t(messages, key, replacements),
+    tn: (key, count) => tn(messages, locale, key, count),
+    rows: firstRows(days),
+  });
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
+  return (
+    <FirstScreen
+      days={days}
+      paint={<script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: firstPaint(table) }} />}
+    />
+  );
+}
+
+export default async function PrayersTodayPage() {
   return (
     <>
       {/* A phone's own bar (1.7): the day's name arrives in it once the
@@ -58,8 +87,14 @@ export default function PrayersTodayPage() {
         brand={!IS_STATIC_EXPORT}
         backFallback="/prayers"
         revealTitleOn="today-dateline"
+        // The website's stands clear over the first screen's picture until the day's line reaches it.
+        overlay={!IS_STATIC_EXPORT}
+        solidFrom={IS_STATIC_EXPORT ? undefined : "today-first-line"}
       />
-      <PrayersTodayClient verse={<VerseOfDayCard headingId="today-verse" moreBeside />} />
+      <PrayersTodayClient
+        first={IS_STATIC_EXPORT ? null : await firstOnWebsite()}
+        verse={<VerseOfDayCard headingId="today-verse" moreBeside />}
+      />
     </>
   );
 }

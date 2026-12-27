@@ -2,6 +2,54 @@ import type { Loaders } from "@/components/i18n/useInReadersLanguage";
 
 import type { SaintWords } from "./SaintInReadersLanguage";
 
+type EntryWords = Record<string, SaintWords>;
+
+/**
+ * The entries written in all twenty other languages, ten great saints' first (docs/plans/saints/README.md): one file
+ * for each language, data/pages/saints.<lang>.json, with each such saint in it by his slug. A file for each saint and
+ * language, as the lives below have, would put two hundred import()s in the script of every saint's page for ten
+ * saints; this puts twenty, and a saint added to these files adds one line, his slug, to IN_EVERY_LANGUAGE.
+ */
+const ENTRY_WORDS: Loaders<EntryWords> = {
+  ar: () => import("@/data/pages/saints.ar.json").then((m) => m.default as EntryWords),
+  bg: () => import("@/data/pages/saints.bg.json").then((m) => m.default as EntryWords),
+  de: () => import("@/data/pages/saints.de.json").then((m) => m.default as EntryWords),
+  el: () => import("@/data/pages/saints.el.json").then((m) => m.default as EntryWords),
+  es: () => import("@/data/pages/saints.es.json").then((m) => m.default as EntryWords),
+  fil: () => import("@/data/pages/saints.fil.json").then((m) => m.default as EntryWords),
+  fr: () => import("@/data/pages/saints.fr.json").then((m) => m.default as EntryWords),
+  hu: () => import("@/data/pages/saints.hu.json").then((m) => m.default as EntryWords),
+  id: () => import("@/data/pages/saints.id.json").then((m) => m.default as EntryWords),
+  it: () => import("@/data/pages/saints.it.json").then((m) => m.default as EntryWords),
+  ka: () => import("@/data/pages/saints.ka.json").then((m) => m.default as EntryWords),
+  ne: () => import("@/data/pages/saints.ne.json").then((m) => m.default as EntryWords),
+  pl: () => import("@/data/pages/saints.pl.json").then((m) => m.default as EntryWords),
+  pt: () => import("@/data/pages/saints.pt.json").then((m) => m.default as EntryWords),
+  ro: () => import("@/data/pages/saints.ro.json").then((m) => m.default as EntryWords),
+  ru: () => import("@/data/pages/saints.ru.json").then((m) => m.default as EntryWords),
+  sr: () => import("@/data/pages/saints.sr.json").then((m) => m.default as EntryWords),
+  tr: () => import("@/data/pages/saints.tr.json").then((m) => m.default as EntryWords),
+  uk: () => import("@/data/pages/saints.uk.json").then((m) => m.default as EntryWords),
+  ur: () => import("@/data/pages/saints.ur.json").then((m) => m.default as EntryWords),
+};
+
+/** The saints whose entry stands in those files (lib/saints/__tests__/greatSaintsLanguages.test.ts holds the two together). */
+export const IN_EVERY_LANGUAGE: readonly string[] = [
+  "andrew-of-crete",
+  "blaise-of-sebaste",
+  "charalampus-of-magnesia",
+  "demetrius-of-thessalonica",
+  "joachim-and-anna",
+  "john-climacus",
+  "macrina-the-younger",
+  "olga-of-kiev",
+  "panteleimon-the-healer",
+  "vladimir-of-kiev",
+];
+
+const entryIn = (slug: string): Loaders<SaintWords> =>
+  Object.fromEntries(Object.entries(ENTRY_WORDS).map(([lang, load]) => [lang, () => load().then((all) => all[slug])]));
+
 /**
  * Each saint's life written in another language, by the saint (1.9, the
  * reader's language in the apps: 55 lives in German). Its own file,
@@ -72,4 +120,5 @@ export const LIFE_LOADERS: Record<string, Loaders<SaintWords>> = {
   "symeon-the-new-theologian": { de: () => import("@/data/saints/symeon-the-new-theologian/i18n/de.json").then((m) => m.default as SaintWords) },
   "theodosius-the-great": { de: () => import("@/data/saints/theodosius-the-great/i18n/de.json").then((m) => m.default as SaintWords) },
   "theotokos": { de: () => import("@/data/saints/theotokos/i18n/de.json").then((m) => m.default as SaintWords) },
+  ...Object.fromEntries(IN_EVERY_LANGUAGE.map((slug) => [slug, entryIn(slug)])),
 };
