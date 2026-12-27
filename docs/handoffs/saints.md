@@ -2,7 +2,7 @@
 
 **The ten saints are whole in all 21 languages, and a fresh checker's last word on them and on the share button is yes, as they stand.** They wait for round 2 of the website and his typed "put it live". One page says it all: `docs/plans/v2.1/desktop/ten-saints/README.md`.
 
-**The heritage list is read again, and its checker's word is yes, as it stands.** It waits as a patch, for round 2 or the front page: `docs/plans/saints/heritage-list/README.md`.
+**The heritage list is read again, and its checker's word is yes, as it stands.** It stands last in round 2, beside the ten: `docs/plans/saints/heritage-list/README.md`.
 
 ## Done
 
@@ -18,8 +18,8 @@
 
 ## Next, in this order
 
-1. **Round 2 goes up** at his typed "put it live" in the Overseer's chat. The steps for whoever does it: the page above. After it, tell Edgar the ten are live, each with its link.
-2. **The heritage list goes up** after the ten, with round 2 or with the front page, as the Overseer says: `docs/plans/saints/heritage-list/README.md`. **Before Sunday, January 17, 2027,** or that day's letter shows an icon of St. Anthony from Mount Athos. When its test is open next, teach it the places in Greek and Russian letters too. Until then its table names the pictures nobody may use, 2.1's store pictures of December 29 first. The same page, "For others", says what it found for Plus, the first steps, Orthodox History, Posts and the shop.
+1. **Round 2 goes up** at his typed "put it live" in the Overseer's chat, with the ten, the share button and the heritage list in it. The steps for whoever does it: the page above. After it, tell Edgar the ten are live, each with its link.
+2. **The heritage list** (`docs/plans/saints/heritage-list/README.md`) is to be live **before Sunday, January 17, 2027,** or that day's letter shows an icon of St. Anthony from Mount Athos. When its test is open next, teach it the places in Greek and Russian letters too. Until it is live its table names the pictures nobody may use, 2.1's store pictures of December 29 first. The same page, "For others", says what it found for Plus, the first steps, Orthodox History, Posts and the shop.
 3. **On the day a store serves 2.1,** one test wants "2.1" changed to "2.2" by hand: `lib/admin/__tests__/nextUpdateRoute.test.ts`. In the next version the ten are found new by themselves.
 4. **Icons for saints of Constantinople, already found with clear rights.** The Orthodox History chat has fifteen frescoes of them, photographs of the BLAGO Fund, CC BY 4.0, from Dečani, Gračanica, Staro Nagoričane and Banjane, each with the saint's name painted beside him (`docs/plans/v2.1/suggestions/notes/72-orthodox-history/README.md`, "The frescoes"; `cut-frescoes.py` cuts them). They can serve the saints' own pages too.
    - **Five have no picture in the app today:** Arsacius, Atticus, Maximian, Flavian and Gennadius.
