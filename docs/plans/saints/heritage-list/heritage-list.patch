@@ -1,8 +1,8 @@
 diff --git a/docs/1.9-build/notes/pictures-heritage-law.md b/docs/1.9-build/notes/pictures-heritage-law.md
-index 908e505c1..100f4d5bd 100644
+index 908e505c1..9d3702ed7 100644
 --- a/docs/1.9-build/notes/pictures-heritage-law.md
 +++ b/docs/1.9-build/notes/pictures-heritage-law.md
-@@ -272,3 +272,109 @@ the best old public-domain picture is taken wherever it is held. The
+@@ -272,3 +272,113 @@ the best old public-domain picture is taken wherever it is held. The
  questions under "What cannot be settled without a lawyer" stay open; his
  decision is made knowing them.
  
@@ -70,29 +70,33 @@ index 908e505c1..100f4d5bd 100644
 +| Panagiotis Zografos for General Makriyannis | History's painting of the fall of Constantinople | [Its page](https://commons.wikimedia.org/wiki/File:Zografos-Makriyannis_02_The_fall_of_Konstantinople.jpg): a scan from an album. One set is in the Gennadius Library, Athens, another at Windsor, and the page does not say which this is |
 +| The decree of July 6, 1439 | History's picture of the union decree of 1439 | [Its page](https://commons.wikimedia.org/wiki/File:Union_1439.jpg): from a book of facsimiles, no keeper named. More than one original was signed at Florence |
 +
-+### Read, and held somewhere else
++### Read, and left off
 +
 +So that nobody has to read them for this again. The name or the record says
-+Greece or Italy, and the work is not there:
++Greece or Italy, and none has a row:
 +
 +- **Not in Greece:** the Ten Martyrs of Crete (the Petit Palais, Paris), St
-+  Gregory Palamas (the Pushkin Museum, Moscow), St Cosmas of Aetolia (the
-+  monastery at Kolkondas, Albania), St Anthony's cover (an icon of the
-+  Levant), St Nektarios of Aegina (a photograph of before 1908), St
-+  Nikodemos the Hagiorite (an engraving, of which there are many copies), St
-+  Titus and St Myron of Crete (icons of our own time, used with permission),
-+  the shop's Portaitissa (a Russian icon, by Ivan Stefanov), the look called
-+  Holy Mountain (drawn from a plate in a London book of 1887), and the bell
-+  among the ambience sounds (a chapel's bell gable in Euboea, photographed in
-+  2016: its page names no monument).
++  Gregory Palamas (the Pushkin Museum, Moscow), St Anysia of Thessaloniki
++  and St Theophano (the Vatican Library), St Cosmas of Aetolia (the monastery
++  at Kolkondas, Albania), St Anthony's cover (an icon of the Levant), and the
++  shop's Portaitissa (a Russian icon, by Ivan Stefanov).
 +- **Not in Italy:** St Clement of Rome (a mosaic of St Sophia, Kyiv), St
 +  Sixtus (Botticelli, in the Sistine Chapel, which is the Vatican's), St
-+  Agatho, St Onesimus and St Stachys (the Vatican Library), St Eugenia of
-+  Rome (a Russian print), St Celestine of Rome (the Getty Research
-+  Institute's book), St Leo's cover (the Prado, Madrid), the Emperor
-+  Theodosius's cover (the National Gallery, London), St Anianus and his cover
-+  (the Gemäldegalerie, Berlin), and Pisanello's drawing at the Council of
-+  Florence (the Louvre, Paris).
++  Agatho, St Melania the Younger, St Onesimus and St Stachys (the Vatican
++  Library), St Eugenia of Rome (a Russian print), St Celestine of Rome (the
++  Getty Research Institute's book), St Leo's cover (the Prado, Madrid), the
++  Emperor Theodosius's cover (the National Gallery, London), St Anianus and
++  his cover (the Gemäldegalerie, Berlin), and Pisanello's drawing at the
++  Council of Florence (the Louvre, Paris).
++- **No old work of one place:** St Nektarios of Aegina (a photograph of
++  before 1908), St Nikodemos the Hagiorite (an engraving) and the woodcut of
++  the Council of Florence (a page of the Nuremberg Chronicle), of which there
++  are many copies, St Titus and St Myron of Crete (icons of our own time, used
++  with permission), and the look called Holy Mountain (drawn from a plate in a
++  London book of 1887).
++- **In Greece, and left off:** the bell among the ambience sounds, a chapel's
++  bell gable at Trachili in Euboea, photographed in 2016. Its page names no
++  monument and no age.
 +
 +### Two uses the list does not see
 +
@@ -162,7 +166,7 @@ index cc5df62a9..b9072a8e3 100644
  
  Notes, by file:
 diff --git a/lib/marketing/__tests__/heritagePictures.test.ts b/lib/marketing/__tests__/heritagePictures.test.ts
-index b080af6b5..38f69519d 100644
+index b080af6b5..07aa2f5c1 100644
 --- a/lib/marketing/__tests__/heritagePictures.test.ts
 +++ b/lib/marketing/__tests__/heritagePictures.test.ts
 @@ -6,13 +6,28 @@
@@ -225,23 +229,26 @@ index b080af6b5..38f69519d 100644
    it("knows a listed file however it is written, and nothing else for one", () => {
      expect(heritageNamedIn(`<img src="../art/john-chrysostom.v2.jpg">`)).toEqual({ "john-chrysostom.v2": 1 });
      expect(heritageNamedIn(`"public/covers/authors/justin-martyr.v1.avif", 'history/media/martyrdom-of-polycarp.v1.jpg'`)).toEqual({
-@@ -73,6 +101,71 @@ describe("the heritage list", () => {
+@@ -73,6 +101,90 @@ describe("the heritage list", () => {
    });
  });
  
 +/** A place in Greece, or in Italy, as a picture's record can say it: the country, a monastery, a church, a museum, a town. */
 +const GREECE =
-+  /\b(?:Greece|Greek state|Athos|Athonite|Holy Mountain|Dionysiou|Stavronikita|Vatopedi|Hilandar|C?helandari?|Protaton|Karyes|Iviron|Great Lavra|Philotheou|Xenophontos|Xeropotamou|Docheiariou|Koutloumousiou|Esphigmenou|Simonopetra|Simonos Petra|Athens|Benaki|Byzantine Museum|Byzantine and Christian Museum|Loverdos|Kanellopoulos|Heraklion|Rethymno|Chania|Crete|Patmos|Chios|Nea Moni|Daphni|Hosios Loukas|Osios Loukas|Meteora|Kastoria|Veria|Thessaloniki|Rotunda|Kavala|Corfu|Zakynthos|Zante|Kythera|Cephalonia|Rhodes|Lesbos|Naxos|Mystras|Mistra|Arta|Ioannina|Loutraki|Boeotia|Euboea)\b/i;
++  /\b(?:Greece|Greek state|Athos|Athonite|Holy Mountain|Dionysiou|Stavronikita|Vatop[ae]i?di(?:ou)?|[CK]?h[ie]landar(?:i|iou)?|Protaton?|Kar[iy]es|Iviron|Great Lavra|Megisti Lavra|Philotheou|Xenophontos|Xeropotamou|Docheiariou|Koutloumousiou?|Esphigmenou|Simonopetra|Simonos Petra|Zographou|Karakallou|Pantokratoros|Athens|Benaki|Byzantine Museum|Byzantine and Christian Museum|Museum of Byzantine Culture|Gennadius Library|Loverdos|Kanellopoulos|Heraklion|Rethymno|Chania|Crete|Patmos|Chios|Nea Moni|Daphni|H?osios Loukas|Meteora|Kastoria|Veria|Veroia|Thessaloniki|Rotunda|Kavala|Corfu|Zakynthos|Zante|Kythera|Cephalonia|Kefalonia|Rhodes|Lesbos|Mytilene|Naxos|Aegina|Andros|Tinos|Mystras|Mistra|Patras|Volos|Larissa|Trikala|Serres|Arta|Ioannina|Loutraki|Boeotia|Euboea|Peloponnese|Epirus|Thessaly)\b/i;
 +const ITALY =
-+  /\b(?:Italy|Rome|Lateran|Sancta Sanctorum|Ravenna|San Vitale|Sant'Apollinare|Venice|Marciana|San Marco|Torcello|Florence|Laurentian|Laurenziana|Uffizi|Siena|Pisa|Milan|Ambrosiana|Naples|Palermo|Monreale|Cefal[uù]|Sicily|Assisi|Orvieto|Padua|Bologna|Modena|Estense|Turin|Verona|Vicenza|Bergamo|Brera|Bari|Grottaferrata|Santa Maria|San Clemente|Santa Prassede|Capitoline|Borghese|Barberini|Accademia|Rossano)\b/i;
++  /\b(?:Italy|Rome|Lateran|Sancta Sanctorum|Ravenna|San Vitale|Sant'Apollinare|Venice|Marciana|San Marco|St Mark's Basilica|Torcello|Florence|Laurentian|Laurenziana|Uffizi|Siena|Pisa|Lucca|Arezzo|Milan|Ambrosiana|Naples|Palermo|Monreale|Sicily|Messina|Assisi|Orvieto|Perugia|Padua|Bologna|Modena|Estense|Ferrara|Parma|Turin|Verona|Vicenza|Bergamo|Brera|Mantua|Genoa|Trieste|Aquileia|Bari|Lecce|Otranto|Grottaferrata|Subiaco|Monte ?Cassino|Santa Maria|San Clemente|Santa Prassede|Capitoline|Borghese|Barberini|Accademia|Pinacoteca|Biblioteca (?:Nazionale|Medicea|Vallicelliana|Casanatense|Comunale)|Museo Nazionale|Rossano)\b|\bCefal[uù]/i;
 +
-+/** Records that name such a place, of a work that is not held there (the note, "Read, and held somewhere else"). */
++/** Records that name such a place and need no row: the work is held somewhere else, or is no old work of one place (the note, "Read, and left off"). */
 +const ELSEWHERE: Readonly<Record<string, string>> = {
 +  "saints/icons/titus-of-crete.jpg": "an icon of our own time, used with permission",
 +  "saints/icons/myron-of-crete.jpg": "an icon of our own time, used with permission",
 +  "saints/icons/ten-martyrs-of-crete.v2.jpg": "the Petit Palais, Paris",
 +  "saints/icons/nektarios-of-aegina.v2.jpg": "a photograph of before 1908",
 +  "saints/icons/nikodemos-the-hagiorite.v2.jpg": "an engraving, of which there are many copies",
++  "saints/icons/anysia-of-thessaloniki.v2.jpg": "the Vatican Library",
++  "saints/icons/theophano-the-empress.jpg": "the Vatican Library (a site named Vatopaidi showed the reproduction)",
++  "saints/icons/melania-the-younger.jpg": "the Vatican Library",
 +  "saints/icons/agatho-of-rome.jpg": "the Vatican Library",
 +  "covers/authors/agatho-of-rome.v1.jpg": "the Vatican Library",
 +  "saints/icons/clement-of-rome.jpg": "St Sophia, Kyiv",
@@ -249,20 +256,26 @@ index b080af6b5..38f69519d 100644
 +  "saints/icons/celestine-of-rome.v2.jpg": "a book of the Getty Research Institute",
 +  "covers/authors/theodosius-the-great.v1.jpg": "the National Gallery, London",
 +  "history/media/hesychast-councils.v1.jpg": "the Pushkin Museum, Moscow",
-+  "audio/ambience/bell.jpg": "a chapel's bell gable, photographed in 2016: its page names no monument",
++  "history/media/council-of-florence-pisanello.jpg": "the Louvre, Paris",
++  "history/media/council-of-florence-woodcut.v2.jpg": "a printed book, of which there are many copies",
++  "audio/ambience/bell.jpg": "a chapel's bell gable in Euboea, photographed in 2016: its page names no monument and no age",
 +};
 +
-+/** Every picture that has a record in the app: its file under public/, and what the record says of the work. */
++/** What a record says of the work, its address read as words: a file's name on Commons often names the place when nothing else does. */
++const saysOf = ({ work, artist, source, evidenceUrl }: Record<string, unknown>) =>
++  [work, artist, source, typeof evidenceUrl === "string" ? decodeURIComponent(evidenceUrl).replace(/_/g, " ") : null].filter((said) => typeof said === "string").join(" | ");
++
++/** Every picture that has a record in the app: its file under public/, and what the record says. */
 +function records(): { file: string; says: string }[] {
-+  const out = Object.entries(ICON_RIGHTS).map(([file, { work, artist, source }]) => ({ file: `saints/icons/${file}`, says: [work, artist, source].join(" | ") }));
++  const out = Object.entries(ICON_RIGHTS).map(([file, rights]) => ({ file: `saints/icons/${file}`, says: saysOf(rights) }));
 +  const seen = new Set<unknown>();
 +  const walk = (value: unknown) => {
 +    if (!value || typeof value !== "object" || seen.has(value)) return;
 +    seen.add(value);
-+    const { file, src, hero, work, artist, source } = value as Record<string, unknown>;
++    const { file, src, hero, source } = value as Record<string, unknown>;
 +    const picture = [file, src, hero].find((at) => typeof at === "string");
 +    if (typeof picture === "string" && typeof source === "string") {
-+      out.push({ file: picture.replace(/^\//, ""), says: [work, artist, source].filter((said) => typeof said === "string").join(" | ") });
++      out.push({ file: picture.replace(/^\//, ""), says: saysOf(value as Record<string, unknown>) });
 +    }
 +    Object.values(value).forEach(walk);
 +  };
@@ -271,6 +284,16 @@ index b080af6b5..38f69519d 100644
 +}
 +
 +describe("a picture's own record", () => {
++  it("is read for a place however it is spelled", () => {
++    for (const said of ["Icon, Chilandari Monastery", "Hilandar", "a fresco of Vatopedi", "Vatopaidi", "the Protato", "Osios Loukas", "Agios Metrophanes Konstantinoupoleos Dionysiou.jpg"]) expect(said).toMatch(GREECE);
++    for (const said of ["the Cathedral of Cefalù, 1148", "Biblioteca Nazionale Marciana", "Sant'Apollinare Nuovo"]) expect(said).toMatch(ITALY);
++    // Madrid's library and Prado, and the saint's own title, are no such place.
++    for (const said of ["Biblioteca Nacional de España", "Museo del Prado", "Gregory Palamas, Archbishop of Thessalonica, the Pushkin Museum, Moscow"]) {
++      expect(said).not.toMatch(GREECE);
++      expect(said).not.toMatch(ITALY);
++    }
++  });
++
 +  it("that names a place in Greece or Italy has its row on the list, or its reason here", () => {
 +    const all = records();
 +    expect(all.length).toBeGreaterThan(450);
