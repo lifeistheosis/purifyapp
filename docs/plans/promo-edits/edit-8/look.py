@@ -72,7 +72,7 @@ def grain(f, amount=.018, size=1.0):
 
 
 # ------------------------------------------------------------------ a picture of a film, or of the art
-LETTERBOX = {k: (0, 88, 1278, 633) for k in ("hand", "lampost", "profile", "winb", "shoreb")}
+LETTERBOX = {k: (0, 88, 1278, 633) for k in ("hand", "lampost", "profile", "winb", "shoreb", "royalb")}
 CALM = .020          # below this much change round a point, a picture is flat there: sky, snow, a plain wall
 
 
@@ -210,9 +210,12 @@ def polygon(points, h, w, soft=1.5):
     return blur(m.astype(np.float32) / 255, soft)
 
 
-def lit(x, at, reach, much=1.0, squash=1.0, fall=1.6):
-    """White light from outside the picture, as a window or a low sun gives it: at (x, y) of the frame, `reach` wide."""
+def lit(x, at, reach, much=1.0, squash=1.0, fall=1.6, puff=0.0, seed=5):
+    """White light from outside the picture, as a window or a low sun gives it: at (x, y) of the frame, `reach` wide.
+    puff: how far cloud or smoke breaks its edge, so that it is never a round ball of light."""
     r = np.hypot((XX / W - at[0]), (YY / H - at[1]) * squash) / reach
+    if puff:
+        r = np.maximum(0, r * (1 + puff * (1.1 - 2.2 * cloud(seed, (3, 6, 13, 27, 56)))))
     k = (much * np.exp(-r ** fall))
     return x + k[..., None] if x.ndim == 3 else x + k
 
