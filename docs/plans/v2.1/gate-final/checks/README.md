@@ -22,4 +22,4 @@ against the house, then `APP_TREE=<that folder> WEB_PORT=<the website's port> no
 | `shot.mjs` with `states/*.json`, `all.mjs` | The states of what is new, and any list of screens, on one sheet |
 | `fetch-run.sh <run> <folder>`, `compare.mjs <old> <new>` | A GitHub run's logs, and two runs held against each other. GitHub keeps them 14 days |
 | `s1-*.mjs`, `s2-*.mjs`, `s4-*.mjs`, `s5-*.mjs`, `s6-*.mjs`, `faults.mjs` | One look each, named in the first line of the file |
-| `looks-new-800.txt`, `looks-new-1032.txt` | The two looks as a new reader, at 800 and 1032 wide, on `8c84d4a1c` |
+| `looks-new-800.txt`, `looks-new-1032.txt`, `looks-member-390.txt` | The looks as a new reader at 800 and 1032 wide, and as a member at 390, on `8c84d4a1c` |
