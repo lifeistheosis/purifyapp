@@ -1,0 +1,73 @@
+// What every trial of the gift shares: the bench's switches, made-up people, their sessions, and the routes as they are
+// really called (by the website with its cookie, by the store apps with a bearer and their own origin).
+import { randomUUID } from "node:crypto";
+
+export const SITE = process.env.SITE ?? "http://localhost:3123";
+const BENCH = Number(process.env.BENCH_PORT ?? 54321);
+const door = async (path, body, method = body === undefined ? "GET" : "POST") => { const r = await fetch(`http://127.0.0.1:${BENCH + 78}${path}`, { method, headers: { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(`${path}: ${j?.error}`); return j; };
+export const sql = async (q) => (await door("/sql", { sql: q })).out;
+export const rows = async (q) => JSON.parse((await sql(`select coalesce(json_agg(x), '[]') from (${q}) x`)) || "[]");
+export const faults = (list = []) => door("/faults", list);
+/** One made-up failure, for one person or one gift alone (`about`: their id), beside any others. */
+export const fault = (f) => door("/fault", f);
+export const mails = () => door("/mails");
+export const clearMails = () => door("/mails", undefined, "DELETE");
+export const mailMode = (mode, more = {}) => door("/mail", { mode, ...more });
+/** What the website asked of the world outside, RevenueCat above all; answered on this machine. */
+export const asked = () => door("/asked");
+export const revenuecatSilent = (down) => door("/bought", { down });
+export const calls = () => door("/calls");
+export const clearCalls = () => door("/calls", undefined, "DELETE");
+export const revoke = (sid, on = true) => door("/revoke", { sid, on });
+
+let n = 0;
+/** A made-up person with an account. */
+export async function person(name = "Anna Example", more = {}) {
+  const id = randomUUID();
+  return door("/person", { id, name, email: more.email ?? `reader-${Date.now().toString(36)}-${++n}@example.com`, ...more });
+}
+export const session = (p, o = {}) => door("/session", { id: p.id, ...o });
+export const cookieOf = (s) => `sb-127-auth-token=${encodeURIComponent(JSON.stringify(s))}`;
+
+let ip = 0;
+/** One call to the site. `as`: a session (cookie), or { bearer } as the apps do. */
+export async function call(path, { method = "POST", body, as, bearer, origin, headers = {}, raw, from, timeout = 60_000 } = {}) {
+  const r = await fetch(`${SITE}${path}`, {
+    method, redirect: "manual", signal: AbortSignal.timeout(timeout),
+    headers: { "content-type": "application/json", "x-forwarded-for": from ?? `10.9.${(++ip >> 8) & 255}.${ip & 255}`, ...(as ? { cookie: cookieOf(as) } : {}), ...(bearer ? { authorization: `Bearer ${bearer.access_token}` } : {}), ...(origin ? { origin } : {}), ...headers },
+    body: raw ?? (body === undefined ? undefined : JSON.stringify(body)),
+  });
+  const text = await r.text(); let json = null; try { json = JSON.parse(text); } catch { /* not json */ }
+  return { status: r.status, json, text, headers: r.headers };
+}
+export const claim = async (p, giftId, more = {}) => call("/api/gifts/claim", { body: { giftId }, as: await session(p), ...more });
+export const gift = async (p, { tier = "plus", days = 90, message = null, id = randomUUID() } = {}) => { await sql(`insert into public.gifts (id, user_id, tier, days, message, created_by_email) values ('${id}', '${p.id}', '${tier}', ${days}, ${message === null ? "null" : `'${message.replace(/'/g, "''")}'`}, 'owner@example.com')`); return id; };
+export const plan = async (p) => (await rows(`select plus_until, pro_until, plus_source, auto_renew, is_supporter, billing_issue_at from public.entitlements where user_id = '${p.id}'`))[0] ?? null;
+export const claimedAt = async (id) => (await rows(`select claimed_at from public.gifts where id = '${id}'`))[0]?.claimed_at ?? null;
+
+const DAY = 86_400_000;
+export const daysFrom = (iso, from = Date.now()) => (iso ? (Date.parse(iso) - from) / DAY : null);
+/** Days left, to a tenth, or a word. */
+export const left = (iso) => (!iso ? "none" : new Date(iso).getUTCFullYear() >= 2900 ? "for life" : `${(Math.round(daysFrom(iso) * 10) / 10).toFixed(1)}`);
+export const say = (e) => (e ? `plus ${left(e.plus_until)}, pro ${left(e.pro_until)}, "${e.plus_source}"${e.auto_renew === null ? "" : `, renews ${e.auto_renew}`}` : "no row");
+
+const RC = { PLAY_STORE: "play_store", APP_STORE: "app_store", RC_BILLING: "rc_billing" };
+/** One event as RevenueCat sends it; its own memory of what they pay for is written first (`until`: days from now, or a day). */
+export async function store(p, type, until, { shop = "PLAY_STORE", pro = false, period = "NORMAL", start = Date.now(), product = pro ? "purify_pro" : "purify_plus", id = randomUUID() } = {}) {
+  const ends = typeof until === "number" ? Date.now() + until * DAY : Date.parse(until);
+  await door("/bought", { user: p.id, product, store: RC[shop] ?? shop.toLowerCase(), until: ends, pro, renewing: !["CANCELLATION", "EXPIRATION"].includes(type), ...(["INITIAL_PURCHASE", "RENEWAL"].includes(type) ? { refunded: false } : {}) });
+  const r = await call("/api/billing/revenuecat", { headers: { authorization: "rehearsal" }, body: { event: { type, id, app_user_id: p.id, store: shop, environment: "PRODUCTION", product_id: product, entitlement_ids: pro ? ["pro", "plus"] : ["plus"], purchased_at_ms: start, expiration_at_ms: ends, event_timestamp_ms: Date.now(), period_type: period } } });
+  if (r.status !== 200) throw new Error(`the store's event was refused: ${r.status} ${r.text.slice(0, 200)}`);
+  return r.json;
+}
+/** The clock goes on by so many days: every date in these tables goes back by as many, with no trigger woken. */
+export const later = async (days) => { await door("/bought", { days }); return sql(`begin; set local session_replication_role = replica;
+  update public.entitlements set plus_until = case when plus_until < '2900-01-01' then plus_until - interval '${days} days' else plus_until end, pro_until = pro_until - interval '${days} days', updated_at = updated_at - interval '${days} days';
+  update public.plus_weeks set starts_at = starts_at - interval '${days} days', ends_at = ends_at - interval '${days} days', prior_plus_until = prior_plus_until - interval '${days} days', settled_at = settled_at - interval '${days} days';
+  update public.gifts set created_at = created_at - interval '${days} days', claimed_at = claimed_at - interval '${days} days'; commit;`); };
+
+let good = 0, bad = 0;
+export const check = (ok, what) => { if (ok) good++; else bad++; console.log(`${ok ? "pass" : "FAIL"}  ${what}`); return ok; };
+export const note = (s) => console.log(`note  ${s}`);
+export const end = () => { console.log(`\n${good} pass, ${bad} fail`); process.exitCode = bad ? 1 : 0; };
+export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
