@@ -5,6 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import { isTableAbsent } from "@/lib/admin/tableAbsent";
 import { censorName } from "@/lib/moderation/server";
 import { normalizeHandle } from "@/lib/profile/handle";
+import { NO_NAME } from "@/lib/profile/readerName";
 import { createClientFromRequest } from "@/lib/supabase/server";
 
 // Small pieces the Community social routes share: who is asking, which
@@ -44,7 +45,8 @@ export function notYet(error: { code?: string | null; message?: string | null } 
 
 /**
  * How an actor is named in someone else's inbox: the display name they chose,
- * never their email, and their @handle so the inbox can open their profile.
+ * never their email, and their @handle so the inbox can open their profile. One
+ * without a name is said by that handle (lib/profile/readerName.ts).
  */
 export async function actorOf(
   admin: import("@supabase/supabase-js").SupabaseClient,
@@ -54,7 +56,7 @@ export async function actorOf(
   const { data } = await admin.from("profiles").select("handle").eq("id", user.id).maybeSingle();
   const name = (meta.display_name ?? "").trim().slice(0, 80);
   return {
-    name: name ? await censorName(admin, name) : "A reader",
+    name: name ? await censorName(admin, name) : NO_NAME,
     handle: (data as { handle?: string | null } | null)?.handle ?? null,
   };
 }

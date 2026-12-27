@@ -24,6 +24,7 @@ import { isBannerMotion, isDecoration, isEffect, normalizeHex, readableThemeAcce
 import { recordDate } from "@/lib/profile/dates";
 import { nameColorClass } from "@/lib/profile/nameColor";
 import type { PublicProfile } from "@/lib/profile/publicProfile";
+import { handleBeside } from "@/lib/profile/readerName";
 import { networkName } from "@/lib/profile/socialLinks";
 import type { PictureWords } from "@/lib/share/verseCard";
 import { PictureCreditNote } from "@/components/saints/PictureCredit";
@@ -231,7 +232,8 @@ export function ProfileFace({
   // lines stand in the house's soft edge of the card's own ground (.words-halo-card), which nobody sees until something
   // passes under them; a card without one draws them as before.
   const halo = isEffect(profile.cosmetics.effect) && "words-halo words-halo-card";
-  const beside = Boolean(profile.handle && afterHandle);
+  const at = handleBeside(profile.name, profile.handle);
+  const beside = Boolean(at && afterHandle);
   return (
     // Its name in the app's sans on an open profile too, where it is a heading (app/globals.css, data-sans-headings).
     <div data-sans-headings="" className="relative flex flex-col items-center text-center">
@@ -262,7 +264,7 @@ export function ProfileFace({
         <span {...READERS_WORDS} className={cn("-mb-[0.15em] pb-[0.15em]", nameColorClass(profile.cosmetics.nameColor))}>{profile.name}</span>
         {profile.clergy ? <ClergySeal mark={profile.clergy.rank ?? "clergy"} size={20} /> : null}
       </Name>
-      {profile.handle || afterHandle ? (
+      {at || afterHandle ? (
         // On a reader's theme the line stands on the theme's own colour, the
         // card's lightest ground: at 60 percent of the ink it read 3.50:1 on
         // Candlelight there (the gate's open-reader walk, 2026-11-11), and at
@@ -275,20 +277,23 @@ export function ProfileFace({
         // stands where it stood; a wider one takes room from that column, and
         // only a handle that leaves no room at all wraps. The row spans the
         // face either way, so its own box never changes.
+        <HandleRow opens={!at}>
         <p
           className={cn(
-            "mt-[7px] w-full items-center gap-x-2 font-sans text-[13.5px]",
+            at && "mt-[7px]",
+            "w-full items-center gap-x-2 font-sans text-[13.5px]",
             beside ? "grid grid-cols-[1fr_auto_1fr]" : "flex flex-wrap justify-center gap-y-1",
             profileSurface(profile.cosmetics).themed ? "text-paper/80" : "text-paper/60",
             halo,
           )}
         >
-          {/* No handle, no lone @: a reader not signed in, on the Plus page's try window. A handle is Latin letters by its
+          {/* Not where the name is the handle, each thing once. No handle, no lone @: a reader not signed in, on the Plus page's try window. A handle is Latin letters by its
               rule (lib/profile/handle.ts), so it runs left to right on a page that does not: in Arabic and Urdu its @
               stood after the name. */}
-          {profile.handle ? <span dir="ltr" className={beside ? "col-start-2 [overflow-wrap:anywhere]" : undefined}>@{profile.handle}</span> : null}
+          {at ? <span dir="ltr" className={beside ? "col-start-2 [overflow-wrap:anywhere]" : undefined}>@{at}</span> : null}
           {beside ? <span className="col-start-3 justify-self-start whitespace-nowrap">{afterHandle}</span> : afterHandle}
         </p>
+        </HandleRow>
       ) : null}
       {profile.status || statusHeld ? (
         <ArrivingRow arrives={statusArrives || statusHeld} held={statusHeld}>
@@ -341,6 +346,16 @@ function ArrivingRow({ arrives, held = false, children }: { arrives: boolean; he
   return (
     <div ref={openRowOnMount} data-opening-row data-profile-status className={cn("grid w-full justify-items-center", held && "min-h-[30px]")}>
       <div className="min-h-0 overflow-hidden pt-[9px]">{children}</div>
+    </div>
+  );
+}
+
+/** The row under the name. Without a handle in it, "Follows you" comes to a card already drawn: the row opens on the house curve, so nothing under it jumps. */
+function HandleRow({ opens, children }: { opens: boolean; children: ReactNode }) {
+  if (!opens) return <>{children}</>;
+  return (
+    <div ref={openRowOnMount} data-opening-row className="grid w-full">
+      <div className="min-h-0 overflow-hidden pt-[7px]">{children}</div>
     </div>
   );
 }

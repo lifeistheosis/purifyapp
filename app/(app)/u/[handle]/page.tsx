@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { SharedProfile } from "@/components/community/profile/SharedProfile";
+import { handleBeside } from "@/lib/profile/readerName";
 import { sharedProfile } from "@/lib/profile/shared";
 
 // A reader's profile at its own address, for sharing: purifyapp.net/u/<handle>.
@@ -19,7 +20,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { handle } = await params;
   const profile = await sharedProfile(handle);
   if (!profile) return { title: "Profile" };
-  const title = `${profile.name} (@${profile.handle})`;
+  const at = handleBeside(profile.name, profile.handle);
+  const title = at ? `${profile.name} (@${at})` : profile.name;
   const description = profile.private ? `${profile.name} on Purify` : profile.bio || `${profile.name} on Purify`;
   return {
     title,

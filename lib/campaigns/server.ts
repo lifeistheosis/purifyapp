@@ -9,6 +9,8 @@ import { readTrust } from "@/lib/community/trustServer";
 import { censorName, censorPost } from "@/lib/moderation/server";
 import { isCountry } from "@/lib/onboarding/clergy";
 import { handleProblem, normalizeHandle } from "@/lib/profile/handle";
+import { readerName } from "@/lib/profile/readerName";
+import { tidyNames } from "@/lib/profile/readerNameServer";
 import { ensureCleanHandle } from "@/lib/profile/server";
 import { rateLimited } from "@/lib/security/ratelimit";
 import { pageAllSettled } from "@/lib/supabase/pageAll";
@@ -78,7 +80,9 @@ export async function readCampaignRow(admin: SupabaseClient, id: string): Promis
     console.warn("[campaigns] read failed", error.message);
     return { ok: false, why: "failed" };
   }
-  return { ok: true, value: (data as unknown as CampaignRow | null) ?? null };
+  const row = (data as unknown as CampaignRow | null) ?? null;
+  await tidyNames(admin, [row], { name: "creator_name", id: "creator_id" });
+  return { ok: true, value: row };
 }
 
 /**
@@ -218,6 +222,7 @@ export async function listBoard(
     return { ok: false, why: "failed" };
   }
   const rows = ((data ?? []) as unknown as CampaignRow[]).filter((r) => !isOver(r, now));
+  await tidyNames(admin, rows, { name: "creator_name", id: "creator_id" });
   return { ok: true, value: { campaigns: rows.map((r) => forReader(r, opts.userId)), personalised: hidden.length > 0 } };
 }
 
@@ -269,6 +274,7 @@ export async function listByCreator(admin: SupabaseClient, opts: { handle: strin
   const rows = ((data ?? []) as unknown as CampaignRow[]).filter(
     (r) => (r.status === "active" && !isOver(r, now)) || (r.for_whom === "departed" && r.keep_after_end === true && isOver(r, now)),
   );
+  await tidyNames(admin, rows, { name: "creator_name", id: "creator_id" });
   return { ok: true, value: rows.slice(0, PROFILE_CAMPAIGNS_MAX).map((r) => forReader(r, opts.userId)) };
 }
 
@@ -358,7 +364,9 @@ export async function listMany(
     console.warn("[campaigns] many read failed", readError.message);
     return { ok: false, why: "failed" };
   }
-  const byId = new Map(((found ?? []) as unknown as CampaignRow[]).filter((r) => !isOver(r, now)).map((r) => [r.id, r]));
+  const running = ((found ?? []) as unknown as CampaignRow[]).filter((r) => !isOver(r, now));
+  await tidyNames(admin, running, { name: "creator_name", id: "creator_id" });
+  const byId = new Map(running.map((r) => [r.id, r]));
   const campaigns = ids
     .map((id) => byId.get(id))
     .filter((r): r is CampaignRow => Boolean(r))
@@ -382,6 +390,7 @@ export async function listStarted(admin: SupabaseClient, userId: string): Promis
     return { ok: false, why: "failed" };
   }
   const rows = (data ?? []) as unknown as CampaignRow[];
+  await tidyNames(admin, rows, { name: "creator_name", id: "creator_id" });
   // Its creator is told which circle each of theirs is kept to.
   const names = await circleNames(admin, rows.filter((r) => r.audience === "circle").map((r) => r.circle_id));
   return { ok: true, value: rows.map((r) => forReader(r, userId, r.circle_id ? (names.get(r.circle_id) ?? null) : null)) };
@@ -422,6 +431,7 @@ export async function listCircles(
   }
   const nameOf = new Map(circles.map((c) => [c.id, c.name]));
   const rows = ((data ?? []) as unknown as CampaignRow[]).filter((r) => !isOver(r, now) && typeof r.circle_id === "string" && nameOf.has(r.circle_id));
+  await tidyNames(admin, rows, { name: "creator_name", id: "creator_id" });
   return { ok: true, value: { circles, campaigns: rows.map((r) => forReader(r, opts.userId, nameOf.get(r.circle_id as string) ?? null)) } };
 }
 
@@ -458,6 +468,7 @@ export async function listCarried(admin: SupabaseClient, userId: string, now: nu
     return { ok: false, why: "failed" };
   }
   const campaigns = (found ?? []) as unknown as CampaignRow[];
+  await tidyNames(admin, campaigns, { name: "creator_name", id: "creator_id" });
   const byId = new Map(campaigns.map((c) => [c.id, c]));
   // One kept to a circle is carried only while its reader is still in that circle.
   const kept = campaigns.filter((c) => c.audience === "circle").map((c) => c.circle_id);
@@ -616,8 +627,7 @@ export async function startCampaign(
 
   // The creator as Community shows them, kept on the row.
   await ensureCleanHandle(admin, user.id);
-  const meta = (user.user_metadata ?? {}) as { display_name?: string };
-  const written = (meta.display_name ?? "").trim() || (user.email ? user.email.split("@")[0] : "") || "Reader";
+  const written = readerName(user);
   const [shownName, profile] = await Promise.all([
     censorName(admin, written),
     admin.from("profiles").select("handle").eq("id", user.id).maybeSingle(),

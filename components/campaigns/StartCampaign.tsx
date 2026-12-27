@@ -59,6 +59,7 @@ import { goBack } from "@/lib/nav/goBack";
 import { deviceRegion } from "@/lib/onboarding/clergy";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { getPrayerIcon } from "@/lib/prayers/icons";
+import { ownName } from "@/lib/profile/myPicture";
 import { todayKey } from "@/lib/rhythm/dayKey";
 import { resolveUser } from "@/lib/supabase/resolveUser";
 import { isSheetUp, lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
@@ -160,8 +161,8 @@ export function StartCampaign() {
         setWriter("out");
         return;
       }
-      const meta = (auth.user.user_metadata ?? {}) as { display_name?: string; avatar_url?: string };
-      setWriter({ name: (meta.display_name ?? "").trim() || auth.user.email?.split("@")[0] || "Reader", avatar: meta.avatar_url || null });
+      const meta = (auth.user.user_metadata ?? {}) as { avatar_url?: string };
+      setWriter({ name: ownName(auth.user), avatar: meta.avatar_url || null });
       // Their circles, for "Who can see it". A reader in none is offered no choice.
       void fetchCircles().then((found) => {
         if (live) setCircles(found.circles);

@@ -5,6 +5,7 @@ import { corsPreflight, corsRoute } from "@/lib/api/cors";
 import { communityEnabled } from "@/lib/community/flags";
 import { isWithdrawn } from "@/lib/community/withdrawn";
 import { normalizeHandle } from "@/lib/profile/handle";
+import { tidyNames } from "@/lib/profile/readerNameServer";
 import { identity } from "@/lib/profile/server";
 import { ipKey, rateLimited } from "@/lib/security/ratelimit";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -65,7 +66,7 @@ async function handleGET(req: Request) {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("community_blocks")
-    .select("id, blocked_name, created_at")
+    .select("id, blocked_id, blocked_name, created_at")
     .eq("blocker_id", user.id)
     .order("created_at", { ascending: false })
     .limit(200);
@@ -80,7 +81,10 @@ async function handleGET(req: Request) {
       { status: 500 },
     );
   }
-  return NextResponse.json({ blocks: data ?? [] });
+  const rows = (data ?? []) as { id: string; blocked_id: string; blocked_name: string; created_at: string }[];
+  await tidyNames(admin, rows, { name: "blocked_name", id: "blocked_id" });
+  // The id is for the name alone and goes no further.
+  return NextResponse.json({ blocks: rows.map(({ id, blocked_name, created_at }) => ({ id, blocked_name, created_at })) });
 }
 
 async function handlePOST(req: Request) {
@@ -136,10 +140,10 @@ async function handlePOST(req: Request) {
   } else {
     const { data } = await admin
       .from("profiles")
-      .select("id, display_name")
+      .select("id, handle, display_name")
       .eq("handle", normalizeHandle(profileHandle as string))
       .maybeSingle();
-    const row = data as { id: string; display_name: string | null } | null;
+    const row = data as { id: string; handle: string | null; display_name: string | null } | null;
     author = row ? { user_id: row.id, author_name: (await identity(admin, row)).name } : null;
   }
   if (!author) {
@@ -154,6 +158,7 @@ async function handlePOST(req: Request) {
     );
   }
 
+  await tidyNames(admin, [author], { name: "author_name", id: "user_id", toKeep: true });
   const { error } = await admin.from("community_blocks").insert({
     blocker_id: user.id,
     blocked_id: author.user_id,

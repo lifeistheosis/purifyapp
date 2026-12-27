@@ -3,6 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { isTableAbsent } from "@/lib/admin/tableAbsent";
+import { tidyNames } from "@/lib/profile/readerNameServer";
 import { pageAllIn } from "@/lib/supabase/pageAll";
 import { isoWeekOf } from "@/lib/whatsNew/boardShape";
 
@@ -101,6 +102,7 @@ export async function runCommunityDigest(
     return { due: true, report: null, errors };
   }
   if (subscribers.length === 0) return { due: true, report: null, errors };
+  await tidyNames(admin, posts, { name: "author_name", id: "user_id" });
   const ids = subscribers.map((s) => s.userId);
 
   // Whom each reader follows and whom each has blocked, whole. Both were one

@@ -16,7 +16,7 @@ import { partForTap, partIsHere } from "@/lib/errors/partIsHere";
 import { isOnboarded, readResumeStage } from "@/lib/onboarding/state";
 import { fetchMyProfile } from "@/lib/profile/client";
 import type { ClergyMark } from "@/lib/profile/clergy";
-import { readerName } from "@/lib/profile/myPicture";
+import { ownName } from "@/lib/profile/myPicture";
 import { onlyTheHashChanges } from "@/lib/push/open";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { OVER_THE_PAGE } from "@/lib/ui/inPageMove";
@@ -86,7 +86,7 @@ async function readCard(news: ClergyNews): Promise<Card> {
   if (res?.ok) return { name: res.profile.name, photo: res.profile.avatar, mark, serves };
   const user = readLocalSessionUser();
   const picture = (user?.user_metadata as { avatar_url?: unknown } | undefined)?.avatar_url;
-  return { name: user ? readerName(user) : "", photo: typeof picture === "string" ? picture : null, mark, serves };
+  return { name: user ? ownName(user) : "", photo: typeof picture === "string" ? picture : null, mark, serves };
 }
 
 export function ClergyWelcomeHost() {

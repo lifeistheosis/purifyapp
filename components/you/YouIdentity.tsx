@@ -35,6 +35,7 @@ import { useLocalAccount } from "@/lib/profile/localAccount";
 import { useMyBadges } from "@/lib/profile/myBadges";
 import { useMyCard } from "@/lib/profile/myCard";
 import { useMyPicture } from "@/lib/profile/myPicture";
+import { shownName } from "@/lib/profile/readerName";
 
 /** Who is here: not known yet, nobody, or a reader with a name. */
 export type YouWho = { state: "unknown" } | { state: "out" } | { state: "in"; id: string; name: string };
@@ -100,7 +101,8 @@ function SignedIn({ id, name }: { id: string; name: string }) {
       {/* The whole of it opens Profile: the picture travels there, and the name with it. */}
       <Link href="/account/profile" data-you-identity="" className="tap-press block rounded-2xl">
         <ReaderIdentity
-          name={name}
+          // Before the device knows their handle, a reader without a name is "Reader" here, and their card says who.
+          name={shownName(name, card?.handle ?? (me.state === "in" ? me.name : null))}
           picture={me.state === "in" ? me.picture : null}
           patron={card?.patronSaint ?? null}
           badges={badges}

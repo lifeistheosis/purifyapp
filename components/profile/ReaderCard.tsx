@@ -12,7 +12,7 @@ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { cn } from "@/lib/cn";
 import { isBadgeId } from "@/lib/profile/badges";
 import { useMyCard } from "@/lib/profile/myCard";
-import { readerName } from "@/lib/profile/myPicture";
+import { readerName } from "@/lib/profile/readerName";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 
 const EDIT = "/account/profile/edit";

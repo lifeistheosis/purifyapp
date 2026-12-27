@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { getBook } from "@/lib/bible/books";
 import { avatarSrc } from "@/lib/community/avatarSrc";
+import { chosenName, keptName, nameFacts, shownName } from "@/lib/profile/readerName";
 import { getSaint } from "@/lib/saints/saints";
 import { censorName, handleIsBlocked } from "@/lib/moderation/server";
 import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
@@ -182,15 +183,11 @@ export function profileSettings(row: ProfileRow): ProfileSettings {
 /** The name and picture a reader goes by in Community, the same as on their posts. */
 export async function identity(
   admin: SupabaseClient,
-  row: Pick<ProfileRow, "id" | "display_name" | "avatar_url">,
+  row: Pick<ProfileRow, "id" | "display_name" | "avatar_url"> & Partial<Pick<ProfileRow, "handle">>,
 ): Promise<{ name: string; avatar: string | null }> {
   const { data } = await admin.auth.admin.getUserById(row.id);
-  const meta = (data?.user?.user_metadata ?? {}) as { display_name?: string };
-  const name =
-    (meta.display_name ?? "").trim() ||
-    (row.display_name ?? "").trim() ||
-    (data?.user?.email ? data.user.email.split("@")[0] : "") ||
-    "Reader";
+  // The name they chose, or their handle (./readerName.ts): the row's own stands only where they gave it.
+  const name = shownName(chosenName(data?.user) || keptName(row.display_name, data?.user ? nameFacts(data.user) : null), row.handle);
   // The reader's own upload first: metadata's avatar_url is rewritten from
   // Google at every Google sign-in, so it is only the fallback, and none once
   // a moderator has taken their picture down (lib/profile/signInPicture.ts).

@@ -13,6 +13,7 @@ import { useMyBadges } from "@/lib/profile/myBadges";
 import { useMyCard } from "@/lib/profile/myCard";
 import { useMyPicture } from "@/lib/profile/myPicture";
 import { PATRON_ANCHOR } from "@/lib/profile/patronEvent";
+import { shownName } from "@/lib/profile/readerName";
 
 /**
  * Who the reader is, at the top of their Profile: the one piece the You tab
@@ -50,7 +51,9 @@ export function ProfileHero({
   const badges = useMyBadges(uid);
   // Asked for again on each visit: a reader comes back here from the card's editor.
   const card = useMyCard({ fresh: true });
-  const [displayName, setDisplayName] = useState(initialDisplayName);
+  const [given, setDisplayName] = useState(initialDisplayName);
+  // Their handle where they chose no name, as everyone else sees them (lib/profile/readerName.ts).
+  const displayName = shownName(given, card?.handle ?? (me.state === "in" ? me.name : null));
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(initialDisplayName);
   const [saving, setSaving] = useState(false);

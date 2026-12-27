@@ -159,7 +159,8 @@ export function SaintLife({
           {section.node}
         </div>
       ))}
-      <ViewInHistory events={events} title={<T k="saints.eventsDuringLife" />} />
+      {/* The events he is bound up with, some of them long after him (St. Photius under 1054): never said to be of his lifetime. */}
+      <ViewInHistory events={events} />
     </div>
   );
 }

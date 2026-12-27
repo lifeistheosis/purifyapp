@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { AUTO, logMod, type ModActor, type ModResult } from "@/lib/community/moderation";
 import { writeRemovalNotice, type RemovalReason } from "@/lib/community/removal";
+import { tidyNames } from "@/lib/profile/readerNameServer";
 import { removeOwnedUpload } from "@/lib/security/uploadOwners";
 
 import { sendCareNote } from "./careSend";
@@ -58,7 +59,9 @@ async function read(admin: SupabaseClient, id: string): Promise<Row | null> {
     reworkAbsent(error);
     return null;
   }
-  return (data as unknown as Row | null) ?? null;
+  const row = (data as unknown as Row | null) ?? null;
+  await tidyNames(admin, [row], { name: "creator_name", id: "creator_id" });
+  return row;
 }
 
 const summary = (c: Row) => `${c.creator_name ?? "A reader"}: ${excerpt(c.title)}`;
@@ -379,6 +382,7 @@ export async function readWaitingCampaigns(admin: SupabaseClient): Promise<{ row
     throw new Error(error.message);
   }
   const read = (data ?? []) as unknown as Record<string, unknown>[];
+  await tidyNames(admin, read, { name: "creator_name", handle: "creator_handle", handleAsWritten: true });
   // One kept to a circle says which: the moderator reads it knowing who will see it.
   const circles = await circleNames(
     admin,
@@ -415,7 +419,7 @@ const str = (v: unknown): string | null => (typeof v === "string" && v ? v : nul
 export async function readOpenCampaignReports(admin: SupabaseClient): Promise<{ rows: OpenCampaignReport[]; live: boolean }> {
   const { data, error } = await admin
     .from("prayer_campaign_reports")
-    .select("id, reason, reason_code, created_at, campaign:prayer_campaigns(id, title, status, intention, subject_name, details, creator_name)")
+    .select("id, reason, reason_code, created_at, campaign:prayer_campaigns(id, title, status, intention, subject_name, details, creator_name, creator_handle)")
     .eq("status", "open")
     // A report of one picture is shown with the picture (./pictures.ts,
     // readWaitingPictures), to the team alone, and not here as a report of
@@ -427,10 +431,12 @@ export async function readOpenCampaignReports(admin: SupabaseClient): Promise<{ 
     if (reworkAbsent(error)) return { rows: [], live: false };
     throw new Error(error.message);
   }
+  const reports = (data ?? []) as unknown as Record<string, unknown>[];
+  const campaignOf = (r: Record<string, unknown>) => ((Array.isArray(r.campaign) ? r.campaign[0] : r.campaign) ?? null) as Record<string, unknown> | null;
+  await tidyNames(admin, reports.map(campaignOf), { name: "creator_name", handle: "creator_handle", handleAsWritten: true });
   // Projected, as above: never who reported, never whose campaign.
-  const rows = ((data ?? []) as unknown as Record<string, unknown>[]).map((r): OpenCampaignReport => {
-    const embedded = Array.isArray(r.campaign) ? r.campaign[0] : r.campaign;
-    const c = (embedded ?? null) as Record<string, unknown> | null;
+  const rows = reports.map((r): OpenCampaignReport => {
+    const c = campaignOf(r);
     return {
       id: String(r.id),
       reason: str(r.reason),

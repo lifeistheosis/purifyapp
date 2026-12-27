@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 
 import { corsPreflight, corsRoute } from "@/lib/api/cors";
 import { circlesEnabled } from "@/lib/circles/circles";
-import { circleUser, memberName } from "@/lib/circles/server";
+import { circleUser } from "@/lib/circles/server";
+import { readerName } from "@/lib/profile/readerName";
 import { ipKey, rateLimited } from "@/lib/security/ratelimit";
 import { campaignGroupJoinSchema } from "@/lib/security/schemas";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -43,7 +44,7 @@ async function handlePOST(req: Request) {
 
   const { error } = await admin
     .from("prayer_campaign_group_members")
-    .insert({ group_id: found.id, user_id: user.id, member_name: memberName(user) });
+    .insert({ group_id: found.id, user_id: user.id, member_name: readerName(user) });
   if (error && error.code !== "23505") {
     console.warn("[circles] join failed", error.message);
     return NextResponse.json({ error: "Couldn't join that circle. Please try again." }, { status: 500 });

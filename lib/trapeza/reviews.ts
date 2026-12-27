@@ -2,6 +2,7 @@ import "server-only";
 
 import { avatarSrc } from "@/lib/community/avatarSrc";
 import { isTableAbsent } from "@/lib/admin/tableAbsent";
+import { tidyNames } from "@/lib/profile/readerNameServer";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { pageAllSettled } from "@/lib/supabase/pageAll";
 import {
@@ -77,6 +78,7 @@ export async function listReviews(
       return { open: true, failed: true };
     }
     const rows = (data ?? []) as ReviewRow[];
+    await tidyNames(admin, rows, { name: "author_name", id: "author_id" });
     const reviews = rows
       .map((r) => toReview(r, viewerId))
       .sort((a, b) => Number(b.mine) - Number(a.mine));

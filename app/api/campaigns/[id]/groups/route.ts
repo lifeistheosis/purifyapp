@@ -16,6 +16,8 @@ import { NextResponse } from "next/server";
 import { corsPreflight, withCors } from "@/lib/api/cors";
 import { julyCampaignRoutes } from "@/lib/campaigns/flags";
 import { makeInviteCode } from "@/lib/campaigns/groups";
+import { readerName } from "@/lib/profile/readerName";
+import { tidyNames } from "@/lib/profile/readerNameServer";
 import { ipKey, rateLimited } from "@/lib/security/ratelimit";
 import { campaignGroupCreateSchema } from "@/lib/security/schemas";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -27,18 +29,6 @@ async function authUser(req: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   return user;
-}
-
-/** The display name to record on the roster, from the reader's own metadata. */
-function displayName(user: {
-  email?: string;
-  user_metadata?: Record<string, unknown>;
-}): string {
-  const meta = user.user_metadata ?? {};
-  const given = typeof meta.display_name === "string" ? meta.display_name.trim() : "";
-  if (given) return given.slice(0, 80);
-  const local = user.email?.split("@")[0];
-  return (local || "Reader").slice(0, 80);
 }
 
 async function handleGET(req: Request, id: string) {
@@ -85,6 +75,7 @@ async function handleGET(req: Request, id: string) {
     .eq("group_id", groupId)
     .order("joined_at", { ascending: true })
     .limit(500);
+  await tidyNames(admin, members ?? [], { name: "member_name", id: "user_id" });
 
   return NextResponse.json({ group, members: members ?? [] });
 }
@@ -190,7 +181,7 @@ async function handlePOST(req: Request, id: string) {
     .insert({
       group_id: created.id,
       user_id: user.id,
-      member_name: displayName(user),
+      member_name: readerName(user),
     });
   if (memberError) {
     // The group exists but its creator is not in it, which would leave an

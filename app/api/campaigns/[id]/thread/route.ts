@@ -5,6 +5,7 @@ import { campaignsCaller } from "@/lib/campaigns/opening";
 import { hiddenLists, mayOpen, readCampaignRow } from "@/lib/campaigns/server";
 import { readThread, removeNote, writeNote } from "@/lib/campaigns/thread";
 import { requestStanding } from "@/lib/community/adminStanding";
+import { readerName } from "@/lib/profile/readerName";
 import { ipKey, rateLimited } from "@/lib/security/ratelimit";
 import { campaignNoteSchema } from "@/lib/security/schemas";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -99,8 +100,7 @@ async function handleDELETE(req: Request, id: string) {
   // else needs to be able to open it.
   if (!row || row.status === "removed" || (row.creator_id !== who.user.id && !(await mayOpen(admin, row, who.user.id)))) return NOT_FOUND();
 
-  const meta = (who.user.user_metadata ?? {}) as { display_name?: string };
-  const name = (meta.display_name ?? "").trim() || (typeof row.creator_name === "string" ? row.creator_name : "") || "Reader";
+  const name = readerName(who.user);
   const removed = await removeNote(admin, { id: who.user.id, email: who.user.email ?? null, name }, row, noteId);
   if (!removed.ok) return NextResponse.json({ error: removed.error }, { status: removed.status });
   return NextResponse.json({ ok: true });

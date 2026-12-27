@@ -10,6 +10,8 @@ import { blockedBy } from "@/lib/community/notify";
 import { findLinks } from "@/lib/community/spam";
 import { censorName, censorPost } from "@/lib/moderation/server";
 import { isClergyMark } from "@/lib/profile/clergy";
+import { NO_NAME, readerName } from "@/lib/profile/readerName";
+import { tidyNames } from "@/lib/profile/readerNameServer";
 import { ensureCleanHandle } from "@/lib/profile/server";
 import { signInPicture } from "@/lib/profile/signInPicture";
 
@@ -103,7 +105,8 @@ async function ensureThread(admin: SupabaseClient, campaign: CampaignRow): Promi
       kind: "discussion",
       title: String(campaign.title ?? "").slice(0, 200),
       body: THREAD_BODY,
-      author_name: typeof campaign.creator_name === "string" && campaign.creator_name ? campaign.creator_name : "Reader",
+      // Never shown (a thread is read through its campaign), and a handle is kept in no copy (lib/profile/readerName.ts).
+      author_name: NO_NAME,
       status: "campaign",
       campaign_id: campaign.id,
     })
@@ -189,7 +192,9 @@ export async function readThread(
     return { ok: false, why: "failed" };
   }
   const muted = new Set(hidden.muted);
-  const notes = ((data ?? []) as unknown as NoteRow[]).map((r) => publicNote(r, userId, muted));
+  const rows = (data ?? []) as unknown as NoteRow[];
+  await tidyNames(admin, rows, { name: "author_name", id: "user_id" });
+  const notes = rows.map((r) => publicNote(r, userId, muted));
   return {
     ok: true,
     value: {
@@ -298,8 +303,7 @@ export async function writeNote(
   if (danger) hold = { reason: hold?.reason ?? "spam", detail: withDangerMark(hold?.detail) };
 
   await ensureCleanHandle(admin, user.id);
-  const meta = (user.user_metadata ?? {}) as { display_name?: string };
-  const written = (meta.display_name ?? "").trim() || (user.email ? user.email.split("@")[0] : "") || "Reader";
+  const written = readerName(user);
   const shownName = (await censorName(admin, written)).slice(0, 80);
   const shownBody = censored.body ?? own;
 
@@ -373,6 +377,7 @@ export async function removeNote(
     return { ok: false, status: 500, error: "Couldn't take that off." };
   }
   const note = data as unknown as NoteRow | null;
+  await tidyNames(admin, [note], { name: "author_name", id: "user_id" });
   if (!note || note.status === "removed") return { ok: false, status: 404, error: "Not found." };
 
   if (note.user_id === user.id) {

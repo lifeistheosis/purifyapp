@@ -7,6 +7,7 @@ import { isTableAbsent } from "@/lib/admin/tableAbsent";
 import { AUTO, logMod, type ModActor, type ModResult } from "@/lib/community/moderation";
 import { writeRemovalNotice, type RemovalReason } from "@/lib/community/removal";
 import { findLinks } from "@/lib/community/spam";
+import { tidyNames } from "@/lib/profile/readerNameServer";
 import { forgetUploads, recordUploadOwner } from "@/lib/security/uploadOwners";
 import { normalizeShopImage, type NormalizedImage } from "@/lib/shop/imageNormalize";
 
@@ -446,6 +447,7 @@ async function campaignOf(admin: SupabaseClient, campaignId: string): Promise<{ 
   const { data } = await admin.from("prayer_campaigns").select("id, creator_id, status, title, creator_name").eq("id", campaignId).maybeSingle();
   const c = data as { creator_id?: string; status?: string; title?: string; creator_name?: string | null } | null;
   if (!c?.creator_id) return null;
+  await tidyNames(admin, [c], { name: "creator_name", id: "creator_id" });
   return { creator_id: c.creator_id, status: String(c.status ?? ""), title: String(c.title ?? ""), creator_name: c.creator_name ?? null };
 }
 
@@ -757,9 +759,11 @@ export async function readWaitingPictures(admin: SupabaseClient): Promise<{ rows
   if (rows.length === 0) return { rows: [], live: true };
   const { data: campaigns } = await admin
     .from("prayer_campaigns")
-    .select("id, title, creator_name, status")
+    .select("id, title, creator_id, creator_name, status")
     .in("id", [...new Set(rows.map((r) => r.campaign_id))]);
-  const byId = new Map(((campaigns ?? []) as { id: string; title: string; creator_name: string | null; status: string }[]).map((c) => [c.id, c]));
+  const theirs = (campaigns ?? []) as { id: string; title: string; creator_id: string; creator_name: string | null; status: string }[];
+  await tidyNames(admin, theirs, { name: "creator_name", id: "creator_id" });
+  const byId = new Map(theirs.map((c) => [c.id, c]));
   const out: WaitingPicture[] = [];
   for (const row of rows) {
     const c = byId.get(row.campaign_id);

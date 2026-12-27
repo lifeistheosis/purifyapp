@@ -183,7 +183,7 @@ export async function POST(req: Request) {
     const wanted = body.code ? normalizeCode(body.code) : null;
     if (body.code && !wanted) return NextResponse.json({ error: "A code is 3 to 24 letters, numbers or hyphens." }, { status: 400 });
     if (wanted && taken.has(wanted)) return NextResponse.json({ error: "That code is taken." }, { status: 409 });
-    const code = wanted ?? codeFromName(body.name ?? body.email.split("@")[0], taken);
+    const code = wanted ?? codeFromName(body.name ?? "", taken);
     const { error } = await admin
       .from("ambassadors")
       .insert({ user_id: userId, code, display_name: body.name ?? null, invited_by: actor });

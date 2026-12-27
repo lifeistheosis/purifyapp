@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { nextPath, withNext } from "@/lib/auth/nextPath";
+import { NAME_MAX } from "@/lib/profile/displayName";
 import { createClient } from "@/lib/supabase/client";
 import { recordAcceptance } from "@/lib/legal/recordAcceptance";
 import { authOrigin } from "@/lib/site";
@@ -154,7 +155,7 @@ export function SignUpForm() {
           value={displayName}
           onChange={(e) => setDisplayName(e.target.value)}
           placeholder={t("campaigns.new.namePlaceholder")}
-          maxLength={64}
+          maxLength={NAME_MAX}
           className="w-full bg-paper/[0.04] border border-paper/20 rounded-pill px-4 py-3 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none focus:border-paper/55 transition-colors"
         />
       </div>
