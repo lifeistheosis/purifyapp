@@ -8,7 +8,7 @@
 |---|---|---|
 | `after-check.patch` (`after-check.md`) | A Pro just bought is lost when two words of a store cross (F-60), and what the checker of this one left | Its checker's yes, twice, the last at 08:01 UTC |
 | `longer-plus.patch` (`longer-plus.md`) | A Plus they paid for is lost when a shorter Pro on top of it ends (F-61). **It needs `after-check.patch`** | In round 2 since 08:45 UTC, with the same checker |
-| `gift-door.patch` (`gift-door.md`) | A gift that is opened writes over what a store has just written (F-66). **It needs three: `../gift/gift.patch`, `after-check.patch` and `longer-plus.patch`** | **Not to be laid on yet.** Its trials found one order of two taps in which a gift counts twice, December 27, 09:08 UTC. The mend is being built |
+| `gift-door.patch` (`gift-door.md`) | A gift that is opened writes over what a store has just written (F-66). **It needs three: `../gift/gift.patch`, `after-check.patch` and `longer-plus.patch`** | Built. A hole in its first version is closed (`gift-door.md`, "The mend"). **Not to be laid on until its last trials are through** |
 | `not-leaving.patch` (`not-leaving.md`) | Who steps up from Plus to Pro is asked why they are leaving, and told that Pro ends (F-64). **It needs `after-check.patch` and `longer-plus.patch`**, and goes on with `gift-door.patch` or without | Built, and its trial passes. The whole suite and the website's build come next, then its checker |
 
 `give-back.sql` is for those who were hit before the mends are live. It writes, so it wants a typed yes of its own.

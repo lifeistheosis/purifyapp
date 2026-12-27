@@ -30,3 +30,31 @@ The row has one place for "it renews" and one for "their card failed". Once they
 
 - **Who stepped up before this is live keeps the wrong mark until Pro's next word,** at the latest its next renewal. On a yearly Pro that is one wrong "ends in three days" within the year. I left it: a statement that writes needs a yes of its own, and this is one email.
 - **His counts of who is leaving** still take in whoever has Plus for life once the old plan is off (F-70, in the admin's own code).
+- **A Pro bought before we kept the stores' words** (November 2026) has no word of its own yet, so it is taken for a given one until its next renewal, and a word about the Plus beneath it is written as today. A Pro on a free trial counts as bought: they chose it.
+
+## Looked at with it, and not built
+
+**F-62 and F-63, a word that comes late.** RevenueCat sends a refused word again for more than an hour, so an old one can land behind a newer one. The rule is found and stands in `docs/audit/findings.yaml`: a late word is passed over only where a newer word of the same product in the same store is kept, **and** its day is not later than the one that stands. Without the second half a purchase that was refused once could be passed over for good, and they would have paid and have nothing. About fifteen lines over `gift-door.patch`, best with F-53, which reads the same words in the order of their time. It takes a word that we refused, so it is rare, and it wants a checker of its own.
+
+**The other half of F-65.** RevenueCat's "will change product" does not say what the plan becomes. It may be the Pro they chose, which must never be turned off.
+
+## Proof
+
+December 27, 2026.
+
+| What | How it went |
+|---|---|
+| `not-leaving.mjs`, on the made-up house: the real webhook, and the real emails of the day | **With the patch 6 pass, 0 fail:** none of the 8 who stepped up is asked or told anything, and the 6 who then turn Pro off get both emails, once each. **Without it 3 pass, 3 fail:** all 8 are asked why they leave and told that Pro ends, the 6 are asked twice, and the 3 with Plus for life are asked |
+| The tests of the webhook, the day's emails and the other plan (`givenPro`, `lifecyclePlan`, `lifetimeBilling`) | 312 pass. The new ones fail on the code without the patch |
+| Each guard of it broken once | 11 of 11 turn a test red |
+| Every test of `lib/billing`, `lib/email` and `lib/premium` | 1,036 pass, none fails |
+| On round 2, over `gift-door.patch` | Goes on plainly, tree `7de473e6da52`. Its types, tests and build come next |
+| The apps in readers' hands | Nothing they call has changed (`scripts/apps-compat.mjs` passes). The changed email rule is read by one page of the admin, which no app holds, so no export was made |
+
+**Not checked:** the real RevenueCat. That the end of the old Plus comes as a word of Plus alone is what its documents say, and what the trial plays.
+
+## For the checker
+
+1. `not-leaving.mjs`, beside this file, is the trial on your bench: copy it into `../gift/check/`, then `CRON_SECRET=rehearsal node run.mjs <the tree> not-leaving`. It runs the day's emails eight times over.
+2. Where I would push hardest: whether "a day that a store named" can ever be true of a given Pro (`boughtPro`), and Pro's last day, where a word about Plus counts as Plus's own.
+3. A Pro that was bought, then lengthened by a gift of Pro, ends on a day that no store named. So it counts as given, and a word about the Plus beneath is written as today. I took that side on purpose: it is what happens today, and the other side could hide a plan that does end.

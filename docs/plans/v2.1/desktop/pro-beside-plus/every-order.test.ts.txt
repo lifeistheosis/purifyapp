@@ -1,0 +1,207 @@
+// Every order there is: two taps on one gift, and a store's word, each step of each able to fail before it is done or
+// after it (its answer lost). The route and the write are the real ones. The table is one row, changed one step at a time,
+// as the database does. What must hold at the end, whatever the order: the row is one that the steps could have left had
+// they come one after the other, with the gift on it once, or not at all while it still waits.
+//   Copy it to lib/gifts/__tests__/every-order.test.ts, then: FAILS=3 npx vitest run lib/gifts/__tests__/every-order.test.ts
+//   FAILS   how many steps of the taps may fail in one order (2 when it is not said)
+//   THREE   two taps and a word at once as well, with one failure fewer than this number. 2 takes three minutes
+//   ONLY    the cases whose name holds these words
+import { expect, it, vi } from "vitest";
+
+import { grantColumns, proColumns, writeGrant, type HeldPlans } from "@/lib/billing/webhookGrant";
+
+type Row = HeldPlans & { is_supporter: boolean };
+type Goes = "ok" | "before" | "after";
+type Step = { who: number; name: string };
+
+const world = vi.hoisted(() => ({
+  plan: null as Record<string, unknown> | null,
+  gift: { tier: "plus", days: 90 } as { tier: string; days: number },
+  mark: null as string | null,
+  /** Who runs now. Only one ever does: the others stand before their next step. */
+  who: 0,
+  waits: [] as (null | { name: string; go: (g: "ok" | "before" | "after") => void })[],
+  stood: null as null | (() => void),
+  logs: [] as string[],
+}));
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/security/ratelimit", () => ({ rateLimited: async () => false, ipKey: () => "x" }));
+vi.mock("@/lib/supabase/server", () => ({ createClientFromRequest: async () => ({ auth: { getUser: async () => ({ data: { user: { id: "u" } } }) } }) }));
+const fake = vi.hoisted(() => {
+  /** Two days are one when they are one instant, however they are spelled; and none is none. */
+  const same = (a: unknown, b: unknown) => (a ? Date.parse(String(a)) : null) === (b ? Date.parse(String(b)) : null);
+  class Q {
+    asked: [string, unknown][] = [];
+    change: Record<string, unknown> | null = null;
+    made: Record<string, unknown> | null = null;
+    constructor(private name: string, private rpc = false) {}
+    select() { return this; }
+    eq(c: string, v: unknown) { if (c !== "user_id" && c !== "id") this.asked.push([c, v]); return this; }
+    is(c: string, v: unknown) { this.asked.push([c, v]); return this; }
+    update(v: Record<string, unknown>) { this.change = v; return this; }
+    insert(v: Record<string, unknown>) { this.made = v; return this; }
+    maybeSingle() { return this.run().then((r) => ({ data: (r.data as unknown[] | null)?.[0] ?? null, error: r.error })); }
+    then<T>(yes: (v: { data: unknown; error: unknown }) => T, no?: (e: unknown) => T) { return this.run().then(yes, no); }
+    private async run(): Promise<{ data: unknown[] | null; error: { message: string; code?: string } | null }> {
+      const me = world.who;
+      const name = `${this.name}: ${this.rpc ? "mark" : this.made ? "make" : this.change ? ("claimed_at" in this.change ? (this.change.claimed_at ? "mark" : "undo") : "write") : "read"}`;
+      const goes = await new Promise<"ok" | "before" | "after">((go) => { world.waits[me] = { name, go }; world.stood!(); });
+      world.who = me;
+      const lost = { data: null, error: { message: "no answer" } };
+      if (goes === "before") return lost;
+      const out = this.done();
+      return goes === "after" ? lost : out;
+    }
+    private done(): { data: unknown[] | null; error: { message: string; code?: string } | null } {
+      if (this.name === "gifts") {
+        const row = { ...world.gift, claimed_at: world.mark };
+        if (this.rpc) { if (world.mark !== null) return { data: [], error: null }; world.mark = new Date().toISOString(); return { data: [row], error: null }; }
+        // A mark is compared by its whole spelling, down to the last digit: that is what tells two taps apart.
+        const hit = this.asked.every(([c, v]) => c !== "claimed_at" || v === world.mark);
+        if (hit && this.change) world.mark = this.change.claimed_at as string | null;
+        return { data: hit ? [row] : [], error: null };
+      }
+      if (this.made) {
+        if (world.plan) return { data: null, error: { code: "23505", message: "there is one" } };
+        world.plan = { is_supporter: false, plus_until: null, plus_source: null, pro_until: null, updated_at: null, ...this.made };
+        return { data: [], error: null };
+      }
+      const hit = world.plan !== null && this.asked.every(([c, v]) => same(world.plan![c], v));
+      if (hit && this.change) world.plan = { ...world.plan!, ...this.change };
+      return { data: hit ? [{ ...world.plan! }] : [], error: null };
+    }
+  }
+  return { from: (name: string) => new Q(name), rpc: () => new Q("gifts", true) };
+});
+vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => fake }));
+
+const { POST } = await import("@/app/api/gifts/claim/route");
+
+const DAY = 86_400_000;
+const ahead = (n: number) => new Date(Date.now() + n * DAY).toISOString();
+const row = (p: Partial<Row>): Row => ({ is_supporter: true, plus_until: null, plus_source: null, pro_until: null, updated_at: null, ...p });
+const open = async () => {
+  const res = await POST(new Request("https://purifyapp.net/api/gifts/claim", { method: "POST", body: JSON.stringify({ giftId: "00000000-0000-4000-8000-000000000001" }) }));
+  return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+};
+const WORDS: Record<string, () => Promise<unknown>> = {
+  "a renewal of Plus": () => writeGrant(fake as never, "u", grantColumns({ isPro: false, until: ahead(42), source: "google" })),
+  "a year of Plus": () => writeGrant(fake as never, "u", grantColumns({ isPro: false, until: ahead(365), source: "stripe" })),
+  "Plus refunded": () => writeGrant(fake as never, "u", grantColumns({ isPro: false, until: ahead(0), source: "google" })),
+  "a month of Pro": () => writeGrant(fake as never, "u", (r) => proColumns({ until: ahead(30), source: "stripe" }, r, new Date())),
+  "Pro refunded": () => writeGrant(fake as never, "u", (r) => proColumns({ until: ahead(0), source: "google" }, r, new Date())),
+};
+
+type Play = { plan: () => Row | null; gift: { tier: "plus" | "pro"; days: number }; taps: number; word?: string; fails: number };
+const held = () => [world.plan?.plus_until, world.plan?.pro_until].map((d) => (d ? Math.max(0, Math.round((Date.parse(String(d)) - Date.now()) / DAY)) : 0)).join("/");
+const settle = () => new Promise<void>((r) => { world.stood = r; });
+
+/** One run along `path`: at each step, who goes and how it ends. Past the path, the first choice. Gives every choice there was. */
+async function play(p: Play, path: number[]) {
+  Object.assign(world, { plan: p.plan(), gift: p.gift, mark: null, waits: [], logs: [] });
+  const jobs = [...Array.from({ length: p.taps }, () => open as () => Promise<unknown>), ...(p.word ? [WORDS[p.word]] : [])];
+  const out: unknown[] = [];
+  const over = jobs.map(() => false);
+  for (const [i, job] of jobs.entries()) {
+    world.waits[i] = null;
+    world.who = i;
+    const stands = settle();
+    void job().then((v) => { out[i] = v; over[i] = true; world.waits[i] = null; world.stood!(); });
+    await stands;
+  }
+  const taken: number[] = [];
+  const width: number[] = [];
+  const steps: (Step & { goes: Goes })[] = [];
+  let left = p.fails;
+  while (over.some((x) => !x)) {
+    const choices: [number, Goes][] = [];
+    for (const [i, w] of world.waits.entries()) if (w) for (const g of (i < p.taps && left > 0 ? ["ok", "before", "after"] : ["ok"]) as Goes[]) if (!(g === "after" && w.name.endsWith("read"))) choices.push([i, g]);
+    const pick = path[taken.length] ?? 0;
+    taken.push(pick);
+    width.push(choices.length);
+    const [i, goes] = choices[pick];
+    if (goes !== "ok") left -= 1;
+    const w = world.waits[i]!;
+    steps.push({ who: i, name: w.name, goes });
+    world.waits[i] = null;
+    world.who = i;
+    const stands = settle();
+    w.go(goes);
+    await stands;
+  }
+  return { taken, width, steps, out: out as { status: number; body: Record<string, unknown> }[] };
+}
+
+/** What each order leaves when nothing crosses and nothing fails. */
+async function inTurn(p: Play, order: ("gift" | "word" | "gift again")[]) {
+  Object.assign(world, { plan: p.plan(), gift: p.gift, mark: null, waits: [] });
+  for (const what of order) {
+    if (what === "gift again") world.mark = null;
+    let over = false;
+    world.who = 0;
+    let stands = settle();
+    void (what === "word" ? WORDS[p.word!]() : open()).then(() => { over = true; world.stood!(); });
+    await stands;
+    while (!over) { const w = world.waits[0]!; world.waits[0] = null; world.who = 0; stands = settle(); w.go("ok"); await stands; }
+  }
+  return held();
+}
+
+const PLANS: Record<string, () => Row | null> = {
+  "no plan": () => null,
+  "12 days of Plus, Google": () => row({ plus_until: ahead(12), plus_source: "google" }),
+  "20 days of a gift": () => row({ plus_until: ahead(20), plus_source: "gift" }),
+  "300 days of Plus and Pro": () => { const day = ahead(300); return row({ plus_until: day, pro_until: day, plus_source: "google" }); },
+};
+const CASES: [string, Play][] = [];
+const deep = Number(process.env.FAILS ?? 2);
+for (const [who, plan] of Object.entries(PLANS)) for (const tier of ["plus", "pro"] as const) {
+  CASES.push([`two taps, ${who}, ${tier}`, { plan, gift: { tier, days: 90 }, taps: 2, fails: deep }]);
+  for (const word of Object.keys(WORDS)) {
+    CASES.push([`one tap and ${word}, ${who}, ${tier}`, { plan, gift: { tier, days: 90 }, taps: 1, word, fails: deep }]);
+    if (process.env.THREE) CASES.push([`two taps and ${word}, ${who}, ${tier}`, { plan, gift: { tier, days: 90 }, taps: 2, word, fails: Number(process.env.THREE) - 1 }]);
+  }
+}
+const pickCases = process.env.ONLY ? CASES.filter(([n]) => n.includes(process.env.ONLY!)) : CASES;
+
+it.each(pickCases)("%s", async (_name, p) => {
+  vi.spyOn(console, "error").mockImplementation((m: string) => void world.logs.push(m));
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  let n = 0;
+  vi.spyOn(Math, "random").mockImplementation(() => ((n = (n + 1) % 997), n / 997));
+  // The third: the gift's days were written and their answer lost, the store wrote over them (audit F-53), and the second
+  // try puts them on what the store has left. Counted once, since the first ones are gone.
+  const once = p.word ? [await inTurn(p, ["word", "gift"]), await inTurn(p, ["gift", "word"])] : [await inTurn(p, ["gift"])];
+  const wiped = p.word && Number(once[1].split("/")[p.gift.tier === "pro" ? 1 : 0]) < 90;
+  if (wiped) once.push(await inTurn(p, ["gift", "word", "gift again"]));
+  const none = p.word ? await inTurn(p, ["word"]) : ((world.plan = p.plan()), held());
+  const seen: Record<string, number> = {};
+  const wrong: string[] = [];
+  let runs = 0;
+  let path: number[] = [];
+  for (;;) {
+    const { taken, width, steps, out } = await play(p, path);
+    runs += 1;
+    const opened = world.mark !== null;
+    const is = held();
+    const taps = out.slice(0, p.taps);
+    // Marked, with no days: allowed only where the log says so, since nobody could look or put it back.
+    const said = world.logs.some((l) => /stays as opened|could not be put back/.test(l));
+    // And it waits, with what the store has left, where the store wrote over days whose answer was lost.
+    const good = opened ? once.includes(is) || (said && is === none) : is === none || (wiped && is === once[1]);
+    // Who is told "it is yours now" has it. (A second tap may be told that it was opened before, and the first then fails for good.)
+    const honest = taps.every((t) => [200, 500].includes(t.status) && (t.status === 500 || t.body.alreadyClaimed || (opened && once.includes(is))));
+    const kind = `${opened ? "opened" : "waits"} ${is}${opened && said && !once.includes(is) ? " (lost, and the log says so)" : ""}`;
+    seen[kind] = (seen[kind] ?? 0) + 1;
+    if ((!good || !honest) && wrong.length < 4) wrong.push(`${kind}, wanted ${opened ? [...new Set(once)].join(" or ") : none}; ${taps.map((t) => t.status).join(" and ")}: ${steps.map((s) => `${"AB"[s.who] && s.who < p.taps ? "AB"[s.who] : "store"} ${s.name}${s.goes === "ok" ? "" : ` ${s.goes === "before" ? "FAILS" : "DONE, NO ANSWER"}`}`).join(", ")}`);
+    if (!good || !honest) seen.WRONG = (seen.WRONG ?? 0) + 1;
+    let k = taken.length - 1;
+    while (k >= 0 && taken[k] + 1 >= width[k]) k -= 1;
+    if (k < 0) break;
+    path = [...taken.slice(0, k), taken[k] + 1];
+  }
+  process.stdout.write(`  ${_name}: ${runs} orders; ${Object.entries(seen).map(([k, v]) => `${k}: ${v}`).join("; ")}\n${wrong.map((w) => `      ${w}\n`).join("")}`);
+  vi.restoreAllMocks();
+  expect(wrong).toEqual([]);
+}, 3_600_000);

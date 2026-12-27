@@ -1,5 +1,5 @@
 diff --git a/app/api/gifts/claim/route.ts b/app/api/gifts/claim/route.ts
-index c74e0c38024da34828c7655209456384c4401aa5..906d0b6f37a1982ce946c751f9b1b4ffa434e9f9 100644
+index c74e0c38024da34828c7655209456384c4401aa5..f3446ad33f9a3afd169dccd494b1b778b600afd5 100644
 --- a/app/api/gifts/claim/route.ts
 +++ b/app/api/gifts/claim/route.ts
 @@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
@@ -14,7 +14,42 @@ index c74e0c38024da34828c7655209456384c4401aa5..906d0b6f37a1982ce946c751f9b1b4ff
  import { ipKey, rateLimited } from "@/lib/security/ratelimit";
  
  export const runtime = "nodejs";
-@@ -60,12 +61,10 @@ async function handlePOST(req: Request) {
+@@ -15,13 +16,16 @@ export const dynamic = "force-dynamic";
+  *
+  * The claim is the only thing that grants the tier, so it is written by the
+  * SERVICE ROLE and the reader's identity comes from their own token, never
+- * from the body — the client sends a gift id and nothing else, and the id is
+- * scoped to the caller inside claim_gift(p_gift_id, p_user_id).
++ * from the body — the client sends a gift id and nothing else, and every query
++ * here is scoped to the caller.
+  *
+- * Double-claim safety lives in SQL: claim_gift only matches rows where
++ * Double-claim safety: one UPDATE marks the gift, and it only matches while
+  * claimed_at is null, so a double-tap, a retry, or two devices racing yields
+- * exactly one payout. If it returns no row, the gift was already claimed and
+- * we write no entitlement.
++ * exactly one payout. If it changes no row, the gift was already claimed and
++ * we write no entitlement. What it writes there is this tap's own mark. So when
++ * an answer is lost, the gift itself says whose it is, and only the tap that
++ * marked it writes its days or puts it back. (The SQL function claim_gift marked
++ * it before, with the database's time, and nobody could say.)
+  *
+  * Marking it and writing its days are two steps, and either can fail. Then it is
+  * tried once more, and if the days are still not there the gift is put back to
+@@ -31,12 +35,6 @@ export const dynamic = "force-dynamic";
+  */
+ const bodySchema = z.object({ giftId: z.string().uuid() });
+ 
+-/** The plan holds at least what the gift grants, to the second: the database keeps finer time than a date here. */
+-function holds(plan: { plus_until: string | null; pro_until: string | null } | null, grant: GiftGrant): boolean {
+-  const has = (date: string | null | undefined, wanted: string | null) => !wanted || (!!date && Date.parse(date) >= Date.parse(wanted) - 1000);
+-  return has(plan?.plus_until, grant.plusUntil) && has(plan?.pro_until, grant.proUntil);
+-}
+-
+ async function handlePOST(req: Request) {
+   if (await rateLimited(`gift-claim:${ipKey(req.headers)}`, 600, 30)) {
+     return NextResponse.json(
+@@ -60,59 +58,49 @@ async function handlePOST(req: Request) {
  
    const admin = createAdminClient();
  
@@ -22,48 +57,100 @@ index c74e0c38024da34828c7655209456384c4401aa5..906d0b6f37a1982ce946c751f9b1b4ff
 -  // overwrites every column, so is_supporter and the untouched tier have to
 -  // be carried forward (same reason the RevenueCat webhook re-reads it).
 -  // Before the gift is taken, so one that cannot be read stops here with the
-+  // Extend, never truncate: the gift's days go on top of what they have. Read
-+  // before the gift is taken, so one that cannot be read stops here with the
-   // gift still waiting: a member's own time is never counted as none.
+-  // gift still waiting: a member's own time is never counted as none.
 -  const readPlan = () => admin.from("entitlements").select("is_supporter, plus_until, pro_until").eq("user_id", user.id).maybeSingle();
-+  const readPlan = () => admin.from("entitlements").select("plus_until, pro_until").eq("user_id", user.id).maybeSingle();
-   const { data: existing, error: planError } = await readPlan();
+-  const { data: existing, error: planError } = await readPlan();
++  // Looked at before the gift is taken: while their plan cannot be read, it is not opened and still waits, so a member's
++  // own time is never counted as none.
++  const readPlan = () => admin.from("entitlements").select("plus_until, plus_source, pro_until").eq("user_id", user.id).maybeSingle();
++  const { error: planError } = await readPlan();
    if (planError) {
      console.error("[gifts] the plan could not be read, so the gift was not opened", planError.message);
-@@ -90,12 +89,17 @@ async function handlePOST(req: Request) {
-   // theirs), which is a no-op rather than an error: the box has closed.
-   const mark = () => admin.rpc("claim_gift", { p_gift_id: parsed.giftId, p_user_id: user.id }).maybeSingle();
-   let { data: claimed, error: claimError } = await mark();
-+  /** None of its days can be on their row yet: this very call marked it, and has written nothing. */
-+  let unwritten = true;
+     return NextResponse.json({ error: "Claim failed." }, { status: 500 });
+   }
+ 
+-  /** Back to waiting, for its own reader alone, so that the next tap opens it. */
++  // This tap's own mark: the second it opens the gift in, and a millionth of a second that no other tap will have.
++  const mine = `${new Date().toISOString().slice(0, 20)}${String(Math.floor(Math.random() * 1_000_000)).padStart(6, "0")}Z`;
++  const gifts = () => admin.from("gifts");
++  /** Marks it while it waits. No row: it is opened already, or it is not theirs. */
++  const mark = () => gifts().update({ claimed_at: mine }).eq("id", parsed.giftId).eq("user_id", user.id).is("claimed_at", null).select("tier, days");
++  /** The gift, if it carries this tap's mark. */
++  const marked = () => gifts().select("tier, days").eq("id", parsed.giftId).eq("user_id", user.id).eq("claimed_at", mine);
++  /** Back to waiting, if it carries this tap's mark, so that the next one opens it. */
+   const waitAgain = async () => {
+-    const { error } = await admin.from("gifts").update({ claimed_at: null }).eq("id", parsed.giftId).eq("user_id", user.id);
+-    if (error) console.error(`[gifts] gift ${parsed.giftId} for ${user.id} is marked as opened, its days are NOT written, and it could not be put back: ${error.message}`);
++    const { error } = await gifts().update({ claimed_at: null }).eq("id", parsed.giftId).eq("user_id", user.id).eq("claimed_at", mine);
++    if (error) console.error(`[gifts] gift ${parsed.giftId} for ${user.id} may be marked as opened, its days are NOT written, and it could not be put back: ${error.message}`);
+   };
+ 
+-  // The gift as it waits, read AFTER the plan: days are only ever written after a gift is marked, so a plan read before
+-  // an unmarked gift holds none of its days, and what is worked out from it is the same however often it is written.
+-  const { data: waits, error: giftError } = await admin.from("gifts").select("tier, days, claimed_at").eq("id", parsed.giftId).eq("user_id", user.id).maybeSingle();
+-  if (giftError) {
+-    console.error("[gifts] the gift could not be read, so it was not opened", giftError.message);
+-    return NextResponse.json({ error: "Claim failed." }, { status: 500 });
+-  }
+-
+-  // Atomic claim, scoped to this user. No row back = already claimed (or not
+-  // theirs), which is a no-op rather than an error: the box has closed.
+-  const mark = () => admin.rpc("claim_gift", { p_gift_id: parsed.giftId, p_user_id: user.id }).maybeSingle();
+-  let { data: claimed, error: claimError } = await mark();
++  let { data: opened, error: claimError } = await mark();
    if (claimError) {
      // It may be marked, and only the answer lost. Asked again: a row means that it was not, and is now. None means that
-     // the first one marked it, a moment ago, and the days are still to be written.
-     console.warn("[gifts] claim_gift gave no answer, asked again:", claimError.message);
-     ({ data: claimed, error: claimError } = await mark());
+-    // the first one marked it, a moment ago, and the days are still to be written.
+-    console.warn("[gifts] claim_gift gave no answer, asked again:", claimError.message);
+-    ({ data: claimed, error: claimError } = await mark());
 -    if (!claimError && !claimed && waits && !waits.claimed_at) claimed = waits;
-+    if (!claimError && !claimed && waits && !waits.claimed_at) {
-+      claimed = waits;
-+      unwritten = false; // Or another tap marked it just now, and writes them too.
-+    }
++    // it is, by the first call or by another tap, and the mark on it says by which.
++    console.warn("[gifts] marking it gave no answer, asked again:", claimError.message);
++    ({ data: opened, error: claimError } = await mark());
++    if (!claimError && !opened?.length) ({ data: opened, error: claimError } = await marked());
    }
    if (claimError) {
-     console.error("[gifts] claim_gift failed twice", claimError.message);
-@@ -124,22 +128,25 @@ async function handlePOST(req: Request) {
+-    console.error("[gifts] claim_gift failed twice", claimError.message);
+-    // Marked by a call whose answer never came, it would be gone for good. Another tap may have opened it meanwhile:
+-    // then the days are there, and it stays opened.
+-    if (waits && !waits.claimed_at) {
+-      const { data: now, error: unread } = await readPlan();
+-      if (!unread && !holds(now, computeGiftGrant(existing, waits.tier, waits.days))) await waitAgain();
+-    }
++    // Marked by a call whose answer never came, it would be gone for good.
++    console.error("[gifts] the gift could not be marked", claimError.message);
++    await waitAgain();
+     return NextResponse.json({ error: "Claim failed." }, { status: 500 });
+   }
++  const gift = opened?.[0] as { tier: "plus" | "pro"; days: number } | undefined;
  
-   const gift = claimed as { tier: "plus" | "pro"; days: number };
+   // Opened before, on another device or by a first try whose answer was lost:
+   // their own running days go with it, read again now that they are written, so
+   // the box can say until when (components/gifts/GiftBox.tsx) and never opens
+   // on days they do not have.
+-  if (!claimed) {
++  if (!gift) {
+     const { data: now } = await readPlan();
+     return NextResponse.json({
+       ok: true,
+@@ -122,42 +110,47 @@ async function handlePOST(req: Request) {
+     });
+   }
  
+-  const gift = claimed as { tier: "plus" | "pro"; days: number };
+-
 -  const grant = computeGiftGrant(existing, gift.tier, gift.days);
-+  let grant = computeGiftGrant(existing, gift.tier, gift.days);
- 
+-
 -  // The days are theirs, or the gift still waits (audit F-54). The dates are fixed above, so a second write of them adds
 -  // nothing to a first that did land.
-+  // Its own days alone are written, over the row as it stands at that moment, and none that is there is cut short: a plan
-+  // bought as the gift is opened stays whole, with the gift's days on top, and one refunded then does not come back
-+  // (audit F-66).
++  // Extend, never truncate: the gift's days go on top of what they have, and only its own are written, over the row as it
++  // stands at that moment. So a plan bought as the gift is opened stays whole, with the gift's days after it, and one
++  // refunded then does not come back (audit F-66).
 +  //
 +  // The days are theirs, or the gift still waits (audit F-54): what failed is tried once more. The first try may have
-+  // landed all the same. Where its days may be there, its dates stand, and a second write of them adds nothing.
++  // landed all the same. Where its dates may be there, they stand, and a second write of them adds nothing.
++  let grant = null as GiftGrant | null;
++  let lost = null as GiftGrant | null;
    const write = () =>
 -    admin.rpc("upsert_entitlement", {
 -      p_user_id: user.id,
@@ -72,7 +159,7 @@ index c74e0c38024da34828c7655209456384c4401aa5..906d0b6f37a1982ce946c751f9b1b4ff
 -      p_plus_source: "gift",
 -      p_pro_until: grant.proUntil,
 +    writeGrant(admin, user.id, (row) => {
-+      if (unwritten || !mayBeThere(grant, row)) grant = computeGiftGrant(row, gift.tier, gift.days);
++      grant = lost && mayBeThere(lost, row) ? lost : computeGiftGrant(row, gift.tier, gift.days);
 +      return giftColumns(grant, row);
      });
 -  let { error: writeError } = await write();
@@ -80,15 +167,23 @@ index c74e0c38024da34828c7655209456384c4401aa5..906d0b6f37a1982ce946c751f9b1b4ff
 -  if (writeError) {
 -    const failed = `[gifts] entitlement write FAILED twice after claiming gift ${parsed.giftId} for ${user.id}: ${writeError.message}`;
 +  let written = await write();
-+  unwritten = false;
-+  if (written.error !== null) written = await write();
++  if (written.error !== null) {
++    lost = grant;
++    written = await write();
++  }
 +  let plan: { plus_until: string | null; pro_until: string | null } | null = written.row;
 +  if (written.error !== null) {
 +    const failed = `[gifts] entitlement write FAILED twice after claiming gift ${parsed.giftId} for ${user.id}: ${written.error}`;
      const { data: now, error: unread } = await readPlan();
-     if (unread) {
+-    if (unread) {
++    if (unread && grant) {
        // Nobody can say whether the days are there, so nothing is undone. The log names the gift, to be put right by hand.
-@@ -151,13 +158,15 @@ async function handlePOST(req: Request) {
+       console.error(`${failed}; and the plan could not be read, so the gift stays as opened`);
+       return NextResponse.json({ error: "Claim failed." }, { status: 500 });
+     }
+-    if (!holds(now, grant)) {
++    if (!grant || !now || !mayBeThere(grant, now)) {
+       console.error(failed);
        await waitAgain();
        return NextResponse.json({ error: "Claim failed." }, { status: 500 });
      }
@@ -170,10 +265,10 @@ index 2d06e49a2b6bc8e6989291b8e373f91ccd239c9e..08baed649f0a8b9663fd95fda934b040
        if (error) return failed(error);
        if (data[0]) return { row: data[0] as HeldPlans, before, error: null };
 diff --git a/lib/gifts/__tests__/claim.test.ts b/lib/gifts/__tests__/claim.test.ts
-index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..d76920cee077aa2aa23c94625e786329f9431e7e 100644
+index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..3c2f406e7d71da37b31ab46a68f104615ba241ad 100644
 --- a/lib/gifts/__tests__/claim.test.ts
 +++ b/lib/gifts/__tests__/claim.test.ts
-@@ -1,82 +1,158 @@
+@@ -1,84 +1,163 @@
  // Opening a gift, on the server. What would go wrong if this broke: a member who pays, or has Plus for life, opens a
 -// gift in the moment their plan cannot be read, and their own time is written over with the gift's days alone; or the
 -// apps in the stores, which open gifts through this same address, are told no for a gift already opened.
@@ -193,11 +288,20 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..d76920cee077aa2aa23c94625e786329
 +  gift: { tier: "plus", days: 90 },
    plan: null as Record<string, unknown> | null,
    planDown: false,
-   waiting: true,
+-  waiting: true,
++  /** The mark on the gift, written by the tap that opened it. None while it waits. */
++  mark: null as string | null,
++  get waiting() {
++    return this.mark === null;
++  },
++  set waiting(is: boolean) {
++    this.mark = is ? null : "2026-12-26T00:00:00.000000Z";
++  },
 +  /** What was written on the row, as it was asked for. */
    written: [] as Record<string, unknown>[],
    /** What goes wrong, one for each call of that name: "before" it is done, or "after", when only its answer is lost. */
    marks: [] as ("before" | "after" | "ok")[],
++  looks: [] as ("before" | "after" | "ok")[],
    writes: [] as ("before" | "after" | "ok")[],
 +  /** The same for each reading of the plan, where the answer is all there is to lose. */
 +  reads: [] as ("before" | "ok")[],
@@ -250,24 +354,29 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..d76920cee077aa2aa23c94625e786329
 +    if (db.meanwhile?.before === db.calls) db.meanwhile.does();
 +    db.calls += 1;
 +  };
++  /** The one gift, as the table keeps it: read, or changed where everything that is asked of it holds. */
 +  const gifts = () => {
-+    const read = async () => {
++    const asked: Record<string, unknown> = {};
++    let change: { claimed_at: string | null } | null = null;
++    const run = async () => {
 +      called();
-+      return { data: { ...db.gift, claimed_at: db.waiting ? null : "2026-12-26T00:00:00Z" }, error: null };
++      // Every call names the gift, its reader and the mark it is about: none, or its own.
++      expect([asked.id, asked.user_id, "claimed_at" in asked]).toEqual([GIFT, db.user?.id, true]);
++      const goes = (change?.claimed_at ? db.marks : change ? [] : db.looks).shift() ?? "ok";
++      if (goes === "before") return lost;
++      const hit = asked.claimed_at === db.mark;
++      if (hit && change) db.mark = change.claimed_at;
++      return goes === "after" ? lost : { data: hit ? [{ ...db.gift }] : [], error: null };
 +    };
-+    const asked = { eq: () => asked, maybeSingle: read };
-+    return {
-+      select: () => asked,
-+      update: (row: Record<string, unknown>) => {
-+        expect(row).toEqual({ claimed_at: null });
-+        return { eq: (_id: string, id: string) => ({ eq: async (_user: string, user: string) => {
-+          expect([id, user]).toEqual([GIFT, db.user?.id]);
-+          called();
-+          db.waiting = true;
-+          return { error: null };
-+        } }) };
-+      },
++    const only = (column: string, is: unknown) => ((asked[column] = is), where);
++    const where = {
++      eq: only,
++      is: only,
++      select: () => where,
++      update: (row: { claimed_at: string | null }) => ((change = row), where),
++      then: (yes: (answer: unknown) => unknown, no: (why: unknown) => unknown) => run().then(yes, no),
 +    };
++    return where;
 +  };
 +  /** Their one row, as the table keeps it: read, changed where it stands, or made when there is none. */
 +  const entitlements = () => {
@@ -314,17 +423,6 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..d76920cee077aa2aa23c94625e786329
 +  return {
 +    createAdminClient: () => ({
 +      from: (table: string) => (table === "gifts" ? gifts() : entitlements()),
-+      rpc: (name: string, args: Record<string, unknown>) => {
-+        expect([name, args]).toEqual(["claim_gift", { p_gift_id: GIFT, p_user_id: db.user?.id }]);
-+        return { maybeSingle: async () => {
-+          called();
-+          const goes = db.marks.shift() ?? "ok";
-+          if (goes === "before") return lost;
-+          const row = db.waiting ? { id: GIFT, ...db.gift, message: null } : null;
-+          db.waiting = false;
-+          return goes === "after" ? lost : { data: row, error: null };
-+        } };
-+      },
 +    }),
 +  };
 +});
@@ -345,7 +443,7 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..d76920cee077aa2aa23c94625e786329
  
  beforeEach(() => {
 -  Object.assign(db, { user: { id: "11111111-1111-4111-8111-111111111111" }, plan: null, planDown: false, waiting: true, written: [], marks: [], writes: [] });
-+  Object.assign(db, { user: { id: "11111111-1111-4111-8111-111111111111" }, gift: { tier: "plus", days: 90 }, plan: null, planDown: false, waiting: true, written: [], marks: [], writes: [], reads: [], calls: 0, meanwhile: null });
++  Object.assign(db, { user: { id: "11111111-1111-4111-8111-111111111111" }, gift: { tier: "plus", days: 90 }, plan: null, planDown: false, waiting: true, written: [], marks: [], looks: [], writes: [], reads: [], calls: 0, meanwhile: null });
  });
  
  describe("opening a gift", () => {
@@ -373,9 +471,13 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..d76920cee077aa2aa23c94625e786329
 -    Object.assign(db, { planDown: true, plan: { is_supporter: true, plus_until: theirs, pro_until: null } });
 +    Object.assign(db, { planDown: true, plan: row({ plus_until: ahead(300), plus_source: "google" }) });
      expect((await open()).status).toBe(500);
-     expect([db.waiting, db.written]).toEqual([true, []]);
+-    expect([db.waiting, db.written]).toEqual([true, []]);
++    // One look at their plan, and nothing after it: the gift was never touched.
++    expect([db.waiting, db.written, db.calls]).toEqual([true, [], 1]);
      db.planDown = false;
-@@ -90,19 +166,28 @@ describe("opening a gift", () => {
+     expect(days((await open()).body.plusUntil)).toBe(390);
+   });
+@@ -90,32 +169,50 @@ describe("opening a gift", () => {
    });
  
    describe("when a step of it fails (audit F-54)", () => {
@@ -391,7 +493,7 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..d76920cee077aa2aa23c94625e786329
      it("is tried once more, and one answer lost on the way costs them nothing and adds nothing twice", async () => {
 -      for (const once of [{ marks: ["before"] }, { marks: ["after"] }, { writes: ["before"] }, { writes: ["after"] }, { writes: ["after", "after"] }]) {
 -        Object.assign(db, { plan: twelve(), waiting: true, marks: [], writes: [], ...once });
-+      const ways: { marks?: Goes[]; writes?: Goes[]; reads?: Goes[] }[] = [
++      const ways: { marks?: Goes[]; looks?: Goes[]; writes?: Goes[]; reads?: Goes[] }[] = [
 +        { marks: ["before"] },
 +        { marks: ["after"] },
 +        { writes: ["before"] },
@@ -409,7 +511,23 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..d76920cee077aa2aa23c94625e786329
        }
      });
  
-@@ -115,7 +200,7 @@ describe("opening a gift", () => {
+     it("is never answered as a yes when the days are not there: it waits again, and the next tap opens it whole", async () => {
+-      for (const down of [{ writes: ["before", "before"] }, { marks: ["before", "before"] }, { marks: ["after", "before"] }]) {
+-        Object.assign(db, { plan: twelve(), waiting: true, marks: [], writes: [], ...down });
++      const never: { marks?: Goes[]; looks?: Goes[]; writes?: Goes[]; reads?: Goes[] }[] = [
++        { writes: ["before", "before"] },
++        { marks: ["before", "before"] },
++        { marks: ["after", "before"] },
++        { marks: ["after"], looks: ["before"] },
++        // Their row could not be looked at, so nothing was ever sent: it waits again, whatever the last look says.
++        { reads: ["ok", "before", "before"] },
++        { reads: ["ok", "before", "before", "before"] },
++      ];
++      for (const down of never) {
++        Object.assign(db, { plan: twelve(), waiting: true, marks: [], looks: [], writes: [], reads: [], ...structuredClone(down) });
+         expect([(await open()).status, db.waiting, days(db.plan?.plus_until)]).toEqual([500, true, 12]);
+         expect([days((await open()).body.plusUntil), days(db.plan?.plus_until)]).toEqual([102, 102]);
+       }
      });
  
      it("is left as it is when nobody can say whether the days are there", async () => {
@@ -418,7 +536,7 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..d76920cee077aa2aa23c94625e786329
        const plan = vi.spyOn(db.writes, "shift").mockImplementation(() => {
          db.planDown = true;
          return "before";
-@@ -131,3 +216,112 @@ describe("opening a gift", () => {
+@@ -131,3 +228,151 @@ describe("opening a gift", () => {
      expect(db.waiting).toBe(true);
    });
  });
@@ -442,8 +560,8 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..d76920cee077aa2aa23c94625e786329
 +      if (before === calls) does();
 +      look(before);
 +    }
-+    // Reading the plan and the gift, marking it, and the row read and written: five at the least.
-+    expect(calls).toBeGreaterThanOrEqual(5);
++    // Reading the plan, marking the gift, and the row read and written: four at the least.
++    expect(calls).toBeGreaterThanOrEqual(4);
 +  };
 +  const [none, google] = [() => null, (n: number) => () => row({ plus_until: ahead(n), plus_source: "google" })];
 +
@@ -501,38 +619,77 @@ index 2f9bbd3ee94c2d4fb744cf3acb53367ac511433f..d76920cee077aa2aa23c94625e786329
 +        const ends = [want[tier], ...(tier === "pro" && other ? [other.pro] : [])];
 +        expect(ends, `${tier}, ${JSON.stringify(lost)}, at ${before}`).toContainEqual(held());
 +      }
-+      expect(calls).toBeGreaterThanOrEqual(6);
-+    }
-+    vi.restoreAllMocks();
-+  });
-+
-+  it("two taps at once, one of which had no answer when it marked the gift: its days are there once", async () => {
-+    vi.spyOn(console, "warn").mockImplementation(() => {});
-+    // The other tap has marked it and written its days, between this one's lost call and its second.
-+    for (const plan of [none(), google(12)()]) {
-+      const had = plan ? 12 : 0;
-+      Object.assign(db, { plan, waiting: true, marks: ["before"], writes: [], calls: 0 });
-+      db.meanwhile = { before: 3, does: () => Object.assign(db, { waiting: false, plan: { ...(plan ?? row({})), plus_until: ahead(had + 90), plus_source: "gift" } }) };
-+      expect([(await open()).status, held()]).toEqual([200, [had + 90, 0]]);
++      expect(calls).toBeGreaterThanOrEqual(5);
 +    }
 +    vi.restoreAllMocks();
 +  });
 +
 +  it("the box is told the days that stand, spelled as before", async () => {
-+    Object.assign(db, { meanwhile: { before: 4, does: word("google", 365, true) } });
++    Object.assign(db, { meanwhile: { before: 3, does: word("google", 365, true) } });
 +    const { body } = await open();
 +    expect([days(body.plusUntil), days(body.proUntil)]).toEqual([455, 365]);
 +    // The day of a year of Plus bought while the gift's own answer was lost, not the ninety days of the gift.
 +    vi.spyOn(console, "error").mockImplementation(() => {});
-+    Object.assign(db, { gift: { tier: "pro", days: 90 }, plan: null, waiting: true, writes: ["after"], calls: 0, meanwhile: { before: 5, does: word("google", 365) } });
++    Object.assign(db, { gift: { tier: "pro", days: 90 }, plan: null, waiting: true, writes: ["after"], calls: 0, meanwhile: { before: 4, does: word("google", 365) } });
 +    expect(days((await open()).body.plusUntil)).toBe(365);
 +    vi.restoreAllMocks();
 +    Object.assign(db, { plan: row({ plus_until: "2099-12-31T00:00:00+00:00", plus_source: "legacy" }), waiting: true, meanwhile: null });
 +    expect((await open()).body.plusUntil).toBe("2099-12-31T00:00:00.000Z");
 +  });
 +});
++
++// A double tap, or the box open on two devices. Only one of them marks the gift, and the mark says which: that one
++// writes its days, or puts it back, and the other leaves both alone.
++describe("two taps on one gift", () => {
++  const had = () => row({ plus_until: ahead(12), plus_source: "google" });
++  /** The other tap, up to where it has marked the gift, or until its days are written too. */
++  const other = (wrote: boolean) => () => void Object.assign(db, { waiting: false, ...(wrote ? { plan: { ...(db.plan ?? row({})), plus_until: ahead((db.plan ? 12 : 0) + 90), plus_source: "gift" } } : {}) });
++  beforeEach(() => {
++    vi.spyOn(console, "error").mockImplementation(() => {});
++    vi.spyOn(console, "warn").mockImplementation(() => {});
++  });
++  afterEach(() => vi.restoreAllMocks());
++
++  it("this one had no answer at first, and the other has marked it since: its days are the other's to write, once", async () => {
++    for (const wrote of [true, false]) for (const plan of [null, had()]) {
++      Object.assign(db, { plan, waiting: true, written: [], marks: ["before"], calls: 0, meanwhile: { before: 2, does: other(wrote) } });
++      const { status, body } = await open();
++      expect([wrote, status, body.alreadyClaimed, held()[0], db.written.length]).toEqual([wrote, 200, true, (plan ? 12 : 0) + (wrote ? 90 : 0), 0]);
++    }
++  });
++
++  it("this one fails for good, between the other's two steps: the other's mark stays, so the gift is not opened again", async () => {
++    for (const marks of [["before", "before"], ["before", "after"]] as Goes[][]) {
++      Object.assign(db, { plan: had(), waiting: true, written: [], marks, calls: 0, meanwhile: { before: 2, does: other(false) } });
++      expect([(await open()).status, db.waiting, db.written.length]).toEqual([500, false, 0]);
++    }
++  });
++
++  it("the mark is the second it was opened in, and no two are the same", async () => {
++    const marks = new Set<string>();
++    for (let n = 0; n < 200; n += 1) {
++      const at = Date.now();
++      Object.assign(db, { plan: null, waiting: true });
++      await open();
++      expect(db.mark).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/);
++      expect(Math.abs(Date.parse(db.mark!) - at)).toBeLessThan(2000);
++      marks.add(db.mark!);
++    }
++    expect(marks.size).toBeGreaterThan(198);
++  });
++});
++
++describe("two gifts of one length", () => {
++  it("one opened a second before, by a reader with no plan, is not taken for this one, whose first write was lost", async () => {
++    vi.spyOn(console, "error").mockImplementation(() => {});
++    const before = () => void (db.plan = row({ plus_until: new Date(Date.now() - 1000 + 90 * DAY).toISOString(), plus_source: "gift" }));
++    Object.assign(db, { plan: null, writes: ["before"], calls: 0, meanwhile: { before: 4, does: before } });
++    expect([(await open()).status, held()]).toEqual([200, [180, 0]]);
++    vi.restoreAllMocks();
++  });
++});
 diff --git a/lib/gifts/__tests__/grant.test.ts b/lib/gifts/__tests__/grant.test.ts
-index 42543bc67d209d22a7428c59e51c961b81910490..2aa00d554840880f616508c3be78b4249c40fa2d 100644
+index 42543bc67d209d22a7428c59e51c961b81910490..3f33dad8fc2f51127128bca712696d166821d591 100644
 --- a/lib/gifts/__tests__/grant.test.ts
 +++ b/lib/gifts/__tests__/grant.test.ts
 @@ -2,7 +2,7 @@
@@ -564,7 +721,7 @@ index 42543bc67d209d22a7428c59e51c961b81910490..2aa00d554840880f616508c3be78b424
    });
  
    it("a Pro gift stacks on remaining Pro time and carries Plus with it", () => {
-@@ -56,16 +53,40 @@ describe("computeGiftGrant — a gift extends, never truncates", () => {
+@@ -56,16 +53,41 @@ describe("computeGiftGrant — a gift extends, never truncates", () => {
      expect(g.plusUntil).toBe(iso("2026-10-01T00:00:00Z"));
    });
  
@@ -602,13 +759,14 @@ index 42543bc67d209d22a7428c59e51c961b81910490..2aa00d554840880f616508c3be78b424
 +    const day = "2026-10-01T00:00:00.000Z";
 +    const [plus, pro] = [{ plusUntil: day, proUntil: null }, { plusUntil: day, proUntil: day }];
 +    const row = (plus_until: string | null, plus_source: string | null, pro_until: string | null) => ({ plus_until, plus_source, pro_until });
-+    // Two taps on one gift are seconds apart, and each works out its own day.
-+    for (const there of [day, "2026-09-30T23:59:40+00:00", "2027-01-01T00:00:00+00:00"]) {
++    // The same day in the database's own spelling, and a later one: another gift may have gone on top.
++    for (const there of [day, "2026-10-01T00:00:00+00:00", "2027-01-01T00:00:00+00:00"]) {
 +      expect(mayBeThere(plus, row(there, "gift", null))).toBe(true);
 +      expect(mayBeThere(plus, row(there, "google", null))).toBe(false);
 +      expect(mayBeThere(pro, row(null, "google", there))).toBe(true);
 +    }
-+    for (const not of [null, "2026-09-30T00:00:00+00:00", "2020-01-01T00:00:00+00:00"]) {
++    // Another gift of one length, opened a second before, is not this one.
++    for (const not of [null, "2026-09-30T23:59:59+00:00", "2020-01-01T00:00:00+00:00"]) {
 +      expect(mayBeThere(plus, row(not, "gift", day))).toBe(false);
 +      expect(mayBeThere(pro, row(day, "gift", not))).toBe(false);
 +    }
@@ -616,7 +774,7 @@ index 42543bc67d209d22a7428c59e51c961b81910490..2aa00d554840880f616508c3be78b424
  
    it("treats an unparseable stored date as no time left", () => {
 diff --git a/lib/gifts/grant.ts b/lib/gifts/grant.ts
-index 3c9a811aecc6a15b5b06e13b94b8706083184a68..b40712f7e8a73dcc4af8f7d4efaac52822348544 100644
+index 3c9a811aecc6a15b5b06e13b94b8706083184a68..ffe83fb3406e6f3b4ddf5676561307a373aaae56 100644
 --- a/lib/gifts/grant.ts
 +++ b/lib/gifts/grant.ts
 @@ -9,18 +9,24 @@
@@ -647,7 +805,7 @@ index 3c9a811aecc6a15b5b06e13b94b8706083184a68..b40712f7e8a73dcc4af8f7d4efaac528
  export type GiftGrant = {
    plusUntil: string;
    proUntil: string | null;
-@@ -54,21 +60,33 @@ export function computeGiftGrant(
+@@ -54,21 +60,32 @@ export function computeGiftGrant(
  
    if (tier === "pro") {
      // Stack on whatever Pro time is left, not on `now`.
@@ -675,14 +833,13 @@ index 3c9a811aecc6a15b5b06e13b94b8706083184a68..b40712f7e8a73dcc4af8f7d4efaac528
 +
 +/**
 + * Whether a gift's days may stand on the row already, asked when an answer was
-+ * lost and nobody knows. Not while its day there is an earlier one, by more than
-+ * two taps on one gift are apart. And not for a gift of Plus where a store is
-+ * named, since every word of a store writes over it.
++ * lost and nobody knows. Not where an earlier day stands. And not for a gift of
++ * Plus where a store is named, since every word of a store writes over it.
 + */
 +export function mayBeThere(grant: GiftGrant, row: Pick<HeldPlans, "plus_until" | "plus_source" | "pro_until">): boolean {
 +  if (!grant.proUntil && storeOfSource(row.plus_source ?? "")) return false;
 +  const [day, stands] = grant.proUntil ? [grant.proUntil, row.pro_until] : [grant.plusUntil, row.plus_until];
-+  return stands !== null && Date.parse(stands) > Date.parse(day) - 3_600_000;
++  return stands !== null && Date.parse(stands) >= Date.parse(day);
 +}
 +
 +/**
