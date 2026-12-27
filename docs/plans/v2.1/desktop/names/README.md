@@ -8,7 +8,8 @@ One rule, in one place (`lib/profile/readerName.ts`): the name a reader chose; w
 | `after.patch` | For round 2, over `names.patch`: the small things of its check, listed below |
 | `for-the-apps.patch` | The same rule on the branch as it is, without round 1, for the build of 2.1. It is on the branch only once the checker has said yes |
 | `for-the-apps-after.patch` | Over `for-the-apps.patch`, on the branch as it stands: what a device kept from an older version follows the rule before the network answers, and a supporter's mark stays beside a name set smaller |
-| `after-2.patch` | The same two mends for the website, at the end of round 2 |
+| `for-the-apps-after-2.patch` | Over that one: a long name stays whole with a phone's larger letters too |
+| `after-2.patch` | The same three mends for the website, at the end of round 2 |
 | `names.sql` | The same rule for what is kept in the database, and sixty letters for a name. It is **not** a migration: it waits for Edgar's own yes. It goes after the code |
 | `look.sql` | Reads only: how many rows `names.sql` would touch. The counts are written in no file |
 

@@ -1,8 +1,8 @@
 diff --git a/components/profile/nameFits.ts b/components/profile/nameFits.ts
-index 6b45bb9c0..94e08ffc2 100644
+index 6b45bb9c0..3ddc223b4 100644
 --- a/components/profile/nameFits.ts
 +++ b/components/profile/nameFits.ts
-@@ -40,15 +40,18 @@ export function useNameFits(name: string, mark: boolean, on: boolean) {
+@@ -40,13 +40,13 @@ export function useNameFits(name: string, mark: boolean, on: boolean) {
        el.style.width = "min-content";
        const need = el.offsetWidth + 1;
        el.style.width = "";
@@ -10,20 +10,14 @@ index 6b45bb9c0..94e08ffc2 100644
 +      let room = Math.floor(column.getBoundingClientRect().width);
        if (!room || need <= room) return;
        const full = parseFloat(getComputedStyle(el).fontSize);
-+      // A phone's larger letters (Android) multiply every size once more, the one set below too.
-+      el.style.fontSize = "100px";
-+      const phone = parseFloat(getComputedStyle(el).fontSize) / 100;
        const sized = () => Math.min(full, (full * (room - (mark ? MARK : 0))) / need);
        if (sized() < BESIDE_MIN) {
          line.dataset.ownLine = "";
 -        room = line.clientWidth;
 +        room = Math.floor(line.getBoundingClientRect().width);
        }
--      el.style.fontSize = `${Math.max(LEAST, Math.floor(sized() * 10) / 10)}px`;
-+      el.style.fontSize = `${Math.max(LEAST, Math.floor(sized() * 10) / 10) / phone}px`;
+       el.style.fontSize = `${Math.max(LEAST, Math.floor(sized() * 10) / 10)}px`;
      };
-     fit();
-     let gone = false;
 diff --git a/lib/auth/__tests__/accountGateKeptSession.test.ts b/lib/auth/__tests__/accountGateKeptSession.test.ts
 index d8e5f968a..109096b55 100644
 --- a/lib/auth/__tests__/accountGateKeptSession.test.ts
@@ -41,10 +35,10 @@ index d8e5f968a..109096b55 100644
      expect(read("lib/supabase/resolveUser.ts")).toMatch(
 diff --git a/lib/profile/__tests__/keptOnDevice.test.ts b/lib/profile/__tests__/keptOnDevice.test.ts
 new file mode 100644
-index 000000000..4b7f2cc0b
+index 000000000..671abad0a
 --- /dev/null
 +++ b/lib/profile/__tests__/keptOnDevice.test.ts
-@@ -0,0 +1,107 @@
+@@ -0,0 +1,105 @@
 +// What a device kept from an older version, drawn before the network answers: a reader without a name goes by their
 +// handle there too, and one who chose a name keeps it. And a supporter's mark stays beside a name set smaller.
 +// No browser here: React's hooks are run by hand, and the row's sizes are made up as a browser would give them.
@@ -130,11 +124,9 @@ index 000000000..4b7f2cc0b
 +});
 +
 +describe("a supporter's mark", () => {
-+  // A phone's larger letters (Android) multiply every size of letters, and the computed size holds that already.
-+  it.each([1, 1.15, 1.3])("stays beside a name set smaller, whatever part of a pixel the row has, letters times %s", async (phone) => {
++  it("stays beside a name set smaller, whatever part of a pixel the row has", async () => {
 +    vi.stubGlobal("document", {});
-+    vi.stubGlobal("getComputedStyle", (el: { style: { fontSize: string } }) => ({ fontSize: `${parseFloat(el.style.fontSize || "30") * phone}px` }));
-+    const full = 30 * phone;
++    vi.stubGlobal("getComputedStyle", () => ({ fontSize: "30px" }));
 +    const { useNameFits: fit } = await import("@/components/profile/nameFits");
 +    const box = (width: number) => ({ clientWidth: Math.round(width), getBoundingClientRect: () => ({ width }), dataset: {} as Record<string, string> });
 +    const under: string[] = [];
@@ -145,8 +137,8 @@ index 000000000..4b7f2cc0b
 +        at.refs = [line, box(beside), word];
 +        fit("a_name", true, true);
 +        const room = "ownLine" in line.dataset ? whole : beside;
-+        const size = parseFloat(word.style.fontSize || "30") * phone;
-+        if (word.style.fontSize && (wide * size) / full + 25 > room) under.push(`${wide.toFixed(2)} at ${size}px in ${room}`);
++        const size = parseFloat(word.style.fontSize || "30");
++        if (size < 30 && (wide * size) / 30 + 25 > room) under.push(`${wide.toFixed(2)} at ${size}px in ${room}`);
 +      }
 +    }
 +    expect(under).toEqual([]);
