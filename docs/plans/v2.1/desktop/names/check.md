@@ -8,6 +8,9 @@ Written December 27, 2026, by a fresh checker, who built none of it and mended n
 | The SQL | **Yes**, since its four places are mended | `names.sql` and `look.sql` at `59fd380cf` |
 | `for-the-apps.patch` | **Yes** | As pushed in `782e62b403`. What lies on the branch as `df4122921d` is the same, 57 files of 57 |
 | `after.patch` | **Yes** | As pushed in `782e62b403`, over what `names.patch` makes |
+| `for-the-apps-after.patch` | **Yes** | As pushed in `96359b3c3`. It lies on the branch as `a9d0571817` |
+| `for-the-apps-after-2.patch` | **Yes** | As pushed in `214280455`. It lies on the branch as `29ce8ae6c0` |
+| `after-2.patch` | **Yes** | Both of those for the website, in round 2 since `0c01a8193f`. Compared line by line, not walked |
 
 The tree I walked for the code is `69318a40be`. It differs from the one that went up in one file, three dates in `data/seo/page-dates.json`; I looked at that difference and at nothing else in it.
 
@@ -60,6 +63,14 @@ Both sites built and served side by side on a database of my own: the repository
 1. On a phone that kept an older answer, the reader's own card on Profile says the older word for a name until the network answers, and for as long as there is none (`lib/profile/myCard.ts:65`, `readKept`). Its reader alone sees it. With the lines: the handle from the first paint, and whoever chose a name keeps it.
 2. The same word at the top of You where no card was kept: 0.1 s on a good network, up to 4.8 s on a slow one (`lib/profile/myPicture.ts:129`). With the line: nowhere.
 3. `clientWidth` is rounded up (`components/profile/nameFits.ts:43`, `:49`). So a member's cross falls under four in ten of the names that were set smaller to keep it beside them, and now and then a last letter falls to a line of its own. With the lines: none of either. `after.patch` carries the same file, so the website wants the same two lines.
+
+**Looked at again, as they lie on the branch.** The three files are byte for byte the ones I built and opened.
+
+- The older word stands nowhere on a phone that kept an older answer: on a good network, a slow one and none, with a kept card and without.
+- Who chose a name keeps it without a network: seven kinds tried.
+- A member's cross stays beside every name that was set smaller: none of 56 falls, where 177 of 424 did.
+
+**A phone's larger letters.** An Android phone makes every size larger once more, also one a script has just worked out. So a long name on Profile, set to fit, no longer did: at 1.15 it broke in its middle in 338 of 720 looks, at 1.3 in 501. With `for-the-apps-after-2.patch`, in the real export: in none of 480 at 1.3, and at the normal size nothing moves.
 
 **One look Ven has not been shown:** on a phone, a name of one word from about nineteen letters on stands under the picture, on a line of its own, where it broke in the middle before.
 
@@ -115,6 +126,7 @@ What holds:
 ## Not checked
 
 - A real phone, Safari, and an installed app: I read the code of 1.9 and 2.0 and compared what they are answered. The export of 2.1 was opened in Chromium; the one for iOS I did not build.
+- An Android phone with larger letters: I imitated them in Chromium, every size multiplied once more as the phone's own view does it. An iPhone's view does not do this.
 - The real accounts service. Mine imitates it, so its own limits and its pace are not known from here.
 - A push arriving on a device; only its words.
 - The live database: how many rows, and how busy it is.
