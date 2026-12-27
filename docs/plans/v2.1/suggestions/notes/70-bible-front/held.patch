@@ -1674,13 +1674,13 @@ index 5bd3078c..286371e6 100644
      expect(code("components/nav/NativeBackBar.tsx")).toContain("<SectionInfo section={info} />");
      expect(BACK_BAR_SECTIONS).toEqual(["saints", "chants", "catechism", "community", "shop"]);
 diff --git a/lib/nav/__tests__/oneName.test.ts b/lib/nav/__tests__/oneName.test.ts
-index fbb4b930..92a60a3c 100644
+index c68cb882..8a7d0efe 100644
 --- a/lib/nav/__tests__/oneName.test.ts
 +++ b/lib/nav/__tests__/oneName.test.ts
 @@ -28,7 +28,7 @@ const PAGES: Record<string, { name: string; in: string }> = {
    "/": { name: "nav.today", in: "components/today/TodayMobileV3.tsx" },
    "/about": { name: "nav.about", in: "app/(app)/about/page.tsx" },
-   "/account": { name: "nav.yourAccount", in: "app/(app)/account/(signed)/layout.tsx" },
+   "/account": { name: "nav.yourAccount", in: "components/account/AccountFrame.tsx" },
 -  "/bible": { name: "nav.bible", in: "components/mobile/BibleMobile.tsx" },
 +  "/bible": { name: "nav.bible", in: "app/(app)/bible/page.tsx" },
    "/calendar": { name: "nav.calendar", in: "app/(app)/calendar/page.tsx" },
@@ -1727,7 +1727,7 @@ index 55ffa557..0f97cbcf 100644
    "components/mobile/PrayersMobile.tsx",
    "components/mobile/YouMobile.tsx",
 diff --git a/lib/platform/__tests__/notInApps.test.ts b/lib/platform/__tests__/notInApps.test.ts
-index 3c9483ee..45f0985e 100644
+index 8ebc5946..65c1bc42 100644
 --- a/lib/platform/__tests__/notInApps.test.ts
 +++ b/lib/platform/__tests__/notInApps.test.ts
 @@ -26,7 +26,6 @@ describe("what the apps never show", () => {
@@ -1736,8 +1736,8 @@ index 3c9483ee..45f0985e 100644
        ["app/(app)/discover/page.tsx", "<DoorTiles wide"],
 -      ["app/(app)/bible/page.tsx", "<StartHereStrip />"],
        ["app/(app)/account/(you)/page.tsx", "<UnsignedAccount />"],
-       ["app/(app)/account/(signed)/layout.tsx", "<AccountTabs />"],
        ["app/(app)/account/(signed)/data/page.tsx", "<ProfileSettings />"],
+     ]) {
 diff --git a/lib/shortcuts/shortcuts.ts b/lib/shortcuts/shortcuts.ts
 index 25e22ad3..8d20b0ab 100644
 --- a/lib/shortcuts/shortcuts.ts
@@ -2013,7 +2013,7 @@ index 6555f47a..6036b4af 100644
    });
  });
 diff --git a/lib/ui/__tests__/noSideStripes.test.ts b/lib/ui/__tests__/noSideStripes.test.ts
-index 5f6f3dc7..2fdc0b22 100644
+index 326c1636..50958f13 100644
 --- a/lib/ui/__tests__/noSideStripes.test.ts
 +++ b/lib/ui/__tests__/noSideStripes.test.ts
 @@ -201,7 +201,6 @@ type Divider = { file: string; has: string; why: string; screen?: true };
@@ -2040,7 +2040,7 @@ index 0a69841b..79bc21cc 100644
  import fs from "node:fs";
  import path from "node:path";
 diff --git a/lib/ui/__tests__/round12.test.ts b/lib/ui/__tests__/round12.test.ts
-index 6f63dafd..fc9ab613 100644
+index f296dcc2..e89836ce 100644
 --- a/lib/ui/__tests__/round12.test.ts
 +++ b/lib/ui/__tests__/round12.test.ts
 @@ -35,7 +35,7 @@ describe("1. You says the streak once", () => {
@@ -2524,7 +2524,7 @@ index 90692b5a..4ffead3c 100644
  
  fs.mkdirSync(OUT, { recursive: true });
 diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
-index 91dd83bd..af2a6199 100644
+index 7a6bb23f..8acae47e 100644
 --- a/scripts/export-walk.mjs
 +++ b/scripts/export-walk.mjs
 @@ -2438,8 +2438,8 @@ await section(26, async () => {

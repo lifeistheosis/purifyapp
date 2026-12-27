@@ -11,6 +11,8 @@ const { chromium } = createRequire(new URL("package.json", root))("playwright");
 const { IPAD_UA, NATIVE_UA, go, serveLikeTheShell } = await import(new URL("scripts/lib/shell-server.mjs", root));
 const [out, shots] = process.argv.slice(2);
 const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--hide-scrollbars"] });
+// The router's own small files, which the apps' build leaves out of every page on purpose (scripts/native-build.mjs, ROUTER_FILES).
+const real = (list) => list.filter((a) => !a.endsWith("__next._tree.txt"));
 const say = (what, good, more = "") => console.log(`${what}: ${more}${more ? " " : ""}${good ? "ok" : "<<<"}`);
 const DAYS = [["an ordinary day", "2026-12-27"], ["a Lenten weekday", "2027-03-17"], ["six readings", "2027-03-24"], ["Holy Thursday", "2027-04-29"]];
 for (const [screen, w, h, ua] of [["a phone", 390, 844, NATIVE_UA], ["a small phone", 360, 740, NATIVE_UA], ["a tablet on its side", 1180, 820, IPAD_UA]]) {
@@ -35,7 +37,7 @@ for (const [screen, w, h, ua] of [["a phone", 390, 844, NATIVE_UA], ["a small ph
     say(`${screen}, ${name}: all of it in its first frame`, seen.first?.readings === seen.readings.length && seen.first.begin && /6/.test(seen.first.place ?? ""), `${seen.first?.readings} of ${seen.readings.length} readings, ${seen.first?.place};`);
     say(`   nothing moves`, seen.moved.reduce((n, [, v]) => n + v, 0) < 0.005, JSON.stringify(seen.moved));
     say(`   his picture is in the build`, /^1024/.test(seen.pic) && log.asked.slice(asked).some((a) => /bible\.(avif|webp)/.test(a)), seen.pic);
-    say(`   nothing is missing, no error, nothing off its side`, log.missing.length === missing && !errors.length && seen.wide <= 0, [...log.missing.slice(missing), ...errors, seen.wide > 0 ? `${seen.wide} too wide` : ""].filter(Boolean).join(" | "));
+    say(`   nothing is missing, no error, nothing off its side`, !real(log.missing.slice(missing)).length && !errors.length && seen.wide <= 0, [...real(log.missing.slice(missing)), ...errors, seen.wide > 0 ? `${seen.wide} too wide` : ""].filter(Boolean).join(" | "));
     if (shots) await page.screenshot({ path: `${shots}/app-${w}-${day}.png` });
     if (name === "an ordinary day") {
       await page.locator("[data-bible-begin]").tap(); await page.waitForFunction(() => location.pathname.startsWith("/bible/") && location.pathname.length > 8, null, { timeout: 20_000 }).catch(() => {}); await page.waitForTimeout(1200);

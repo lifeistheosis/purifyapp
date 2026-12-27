@@ -1,4 +1,4 @@
-# Hand-over: Suggestions, 2026-12-27, 07:32 UTC
+# Hand-over: Suggestions, 2026-12-27, 12:56 UTC
 
 His notes that belong to the whole app, drawn for his yes. No app code is on the branch: each drawing is a patch beside its pictures, in `docs/plans/v2.1/suggestions/notes/`, and goes in after 2.1's final build is named on December 29. **For the website alone they are built before that,** in rounds, at his word of December 26, 22:54 UTC: `docs/plans/v2.1/desktop/README.md` says which round, and whose. All of this list is Updates' to build, the front page (note 64) too since his yes of December 27, 03:16 UTC.
 
@@ -17,7 +17,7 @@ His notes that belong to the whole app, drawn for his yes. No app code is on the
 | 71 to 73, Orthodox History | `72-orthodox-history/` | Drawn, the line a second time at his word "just keep the line clear early on". **His yes to all four pages, December 27, 07:15 UTC: "Yes to the line".** Its builder has begun: `docs/plans/v2.1/desktop/history/` |
 | 74 and 75, Theology on a computer, Walking with Job, and the door that opens him | `75-theology-computer/` | **Drawn and checked, December 27.** Two patches, one on the other. **His yes to both, 12:34 UTC.** Being built: `docs/plans/v2.1/desktop/theology-job/` |
 | 21, Today's first screen, in three looks | `21-looks/` | **His pick, December 27, 07:24 UTC: "A, the hour".** It is built for Updates, by session_01VuYTwbyZj4V2giXPwkd5dU (`docs/plans/v2.1/desktop/today/`), and waits for January 1, 08:00 UTC, with the rest. B and C are kept for the Vault, where they stand. The player's looks, the other half of the note, go with 2.2, Listen |
-| 70, the Bible's front page | `70-bible-front/` | **Drawn, December 27:** one page for a phone, a computer and the apps, in note 75's page frame. Its patch lies on note 75's two, or on the frame alone. Every check has run but the walk through the apps' own build. **It comes to him after January 1,** by the Overseer: its README has the words and the pictures |
+| 70, the Bible's front page | `70-bible-front/` | **Drawn, December 27:** one page for a phone, a computer and the apps, in note 75's page frame. Its patch goes on after note 75's two. Every check has run, the walk through the apps' own build too. **It waits for his yes,** which the Overseer asks for: its README has the words and the pictures |
 
 **To build, in this order:** 26 (`front-day.patch`, `held.patch`, `church.patch`), 31, 32, 54, 49, then 64 (the builder's patch), each with `git apply --3way --index`. Tried so on `7054aee51`, with note 64's two patches last: no clash, no type error. Each README's "For the build", and note 64's "How the patches go on", say what else it needs.
 
@@ -27,7 +27,7 @@ His notes that belong to the whole app, drawn for his yes. No app code is on the
 2. **The priest's word on the three lines:** they go into the 21 languages, out of `PATH_CHURCH` in `lib/marketing/frontPath.ts`.
 3. **Note 54, a word on the Paschal light, or a look he likes:** draw from that and nothing else. Before anything of it ships, the clergy check: its questions and sources are in its README.
 4. **Theology on a computer, or Job:** a yes goes to Updates with the README's "For the build". The frame of the page (`components/page/`) is made so that Apologetics, the heresies, Topics, About, the questions and Terms wear it after: how each would, in five lines, is there too (`docs/plans/v2.1/desktop/old-pages.md` has the order).
-5. **The Bible's front page:** a yes goes to Updates with its README's "For the build", whose first step is the two checks that were stopped to save the week's limit. It has no switch between the Old Testament and the New, though the brief asked for one: he had it taken off in October. If he wants one now, that is a drawing of its own.
+5. **The Bible's front page:** a yes goes to Updates with its README's "For the build", after Theology and Job. It has no switch between the Old Testament and the New, though the brief asked for one: he had it taken off in October. If he wants one now, that is a drawing of its own.
 6. **The Vault:** what he turned down goes there, by Posts. Today's B and C: `21-looks/`. Note 64's six: `versions/kept/not-taken.md`. Note 54's: its README, "For the Vault".
 
 ## Open, and whose
