@@ -1,6 +1,6 @@
 # Note 64, the evening's round: each part more than one way, to mix
 
-**State: he took it whole on December 27, 03:16 UTC, with a "Yes" on his page: four Apostles with their icons, the chalice in "Learn.", the sentence under "Discover.", one phone, and the church.** A fresh builder under Updates makes it now, as one patch in `docs/plans/v2.1/desktop/front-page/`, for the website's round 2. It goes up once his priest has read the words about the Church, a fresh checker has said yes, and he has typed "put it live". The builder begins at "For the build of what he takes": for "Four Apostles" every file, picture and word is named, and its pictures are made. What he did not take is kept here ("For the Vault").
+**State: he took it whole on December 27, 03:16 UTC, with a "Yes" on his page: four Apostles with their icons, the chalice in "Learn.", the sentence under "Discover.", one phone, and the church.** A fresh builder under Updates makes it now, as one patch in `docs/plans/v2.1/desktop/front-page/`, for a round of its own. It goes up once his priest has read the words about the Church, he has scrolled the built page himself, a fresh checker has said yes, and he has typed "put it live". The builder begins at "For the build of what he takes": for "Four Apostles" every file, picture and word is named, and its pictures are made. What he did not take is kept here ("For the Vault").
 
 2026-12-26, from 21:44 UTC. Drawn from what he said once he had tried the page himself (21:43 UTC, in the README of the folder over this one), and from his words since. **Still pictures, nothing moving yet.** A private page of his own shows the whole front page from top to foot, as on a phone or as on a computer. A bar at its foot holds the versions of the part he is looking at, and one tap changes it there. Nothing here is on the branch as app code: `versions.patch` goes on after `held.patch` and `reveals.patch`, and is only for drawing.
 
@@ -154,13 +154,13 @@ On the drawing itself, December 26, 22:53 to 23:20 UTC:
 
 ## For the build of what he takes
 
-**He took Four Apostles, One phone and The church, with the chalice and the sentence under "Discover.", so it begins now.** The words about the Church stand in English and go into no other language until his priest has answered (December 27), as his page tells him. Middle-sized: the three parts are drawn, so the work is their motion, their words, the tests, and every check once. Nothing of it goes on the branch before 2.1's build is named: the finished page is one patch in `docs/plans/v2.1/desktop/`, for round 2 (that folder's README).
+**He took Four Apostles, One phone and The church, with the chalice and the sentence under "Discover.", so it begins now.** The words about the Church stand in English and go into no other language until his priest has answered (December 27), as his page tells him. Middle-sized: the three parts are drawn, so the work is their motion, their words, the tests, and every check once. Nothing of it goes on the branch before 2.1's build is named: the finished page is one patch in `docs/plans/v2.1/desktop/front-page/`, for a round of its own (`../../../../desktop/README.md`).
 
 **To start:** a copy of the branch with `node_modules`, then `held.patch`, `reveals.patch`, `versions.patch`, each with `git apply --3way --index`. Tried on `521431767`, December 27, 03:22 UTC: no clash. The server wants three stand-ins, or every page answers 500: `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy NEXT_PUBLIC_SHOP_ENABLED=1 npx next dev -p 3127`.
 
 ### Not now: the phone's page
 
-**The phone is photographed again once an app wears the plain bar** (note 65), and not before: until then the floating bar is what a visitor gets. `screens.mjs`, then `phone/dress.py`. The body stays.
+**The phone is photographed again once an app wears the plain bar** (note 65), and not before: until then the floating bar is what a visitor gets. `screens.mjs`, then `phone/files.py`. The body stays.
 
 ### What leaves, and what else changes
 
@@ -177,10 +177,14 @@ On the drawing itself, December 26, 22:53 to 23:20 UTC:
 | He took | It needs | How it comes in, planned and not yet seen by him |
 |---|---|---|
 | **Four Apostles** | His priest's yes to Christ first (or the fallback, which is drawn), and to "The Apostles" over these four. The files, the pictures and the words: "Four Apostles, for whoever builds it", below | His icon first and alone, then His name. Then the four by age, one a little after the other, each icon with its name; from each the line is drawn to today, and today's name comes as the line reaches it. All there within a second and a half, and whole at once for whoever asks for less motion |
-| **One phone** | `front` with St. Paul | It rises with the scroll. The rating comes as words do, and never counts up |
+| **One phone** | `phone/files/phone-paul.v1`, made: below | It rises with the scroll. The rating comes as words do, and never counts up |
 | **The church** | `door.v2`, `door-2x.v2`, as they are | Out of the dark, slowly, as he has seen it |
 
-The phone's picture gets its AVIF beside the WebP, a row in `docs/licensing/`, words for whoever cannot see it, and a test that no icon in it is on the heritage list. It is 970 pixels wide, which holds everywhere but on a large phone: there it stands 357 wide, which asks for 1,071, and is stretched by a tenth. So the body is rendered again a tenth larger (`phone/phone.py`).
+**The phone's picture is made:** `phone/files/phone-paul.v1`, 1081 by 2248, AVIF 79 KB and WebP 168 KB. Its body is drawn a tenth larger than the one he saw. That one, 970 wide, was stretched by up to a tenth on a phone, which asks for as much as 1,071. It stands 303 to 357 wide on a phone, 310 to 357 on a tablet and 287 to 602 on a computer, and only a screen of 2560 with double pixels asks for more than it has. Seen in the page at 390, 430, 768 and 1440: the same picture, and its words are sharper on a large phone. What it still wants:
+
+- **Its row** in `docs/licensing/SECTION_MEDIA.md`: `phone-paul.v1` | The app's own page of St. Paul, photographed, in a plain body of our own drawing. The icon on it: St. Paul, of the deesis row of Kirillo-Belozersk, board 14 | Anonymous Russian icon painter | 1497 | Public domain | `public/covers/saints/apostle-paul.v1.jpg`, `SAINT_HEROES.md`.
+- **Its words for whoever cannot see it,** in every language: "Purify's page of the Apostle Paul, his icon filling the top of it".
+- **A test** that the icon on it is not on `lib/marketing/heritagePictures.ts`. It is not today.
 
 ### Four Apostles, for whoever builds it
 
@@ -287,6 +291,6 @@ By Posts, on the board: what he did not take, drawn on December 26 and 27, 2026.
 - **Pictures:** `whole64.mjs` (each page whole), `cut64.mjs`, `cut64b.mjs` and `cut64four.mjs` (its parts), `parts.py` (the sheets above). The readers, the counts and the day of the counts are made up in them.
 - **The private page:** `page/index.html`, `page/make.mjs` (puts it together with the pictures the three `cut64` scripts make), `page/look.mjs` (opens it at five widths and uses every switch).
 - **The icons and the chalice:** `icons/cut-four.py`, `icons/chalice.py` and `icons/chalice-files.mjs` make the files of the drawing; those of the build are in `icons/files/`, by the rows in `icons/rows.md`; `icons/words.mjs` reads what the 21 languages say already; `icons/icons.mjs` photographs the part, `icons/learn-look.mjs` "Learn." under it.
-- **The phones:** `phone/phone.py` draws the body in Blender, front or turned to its side; `phone/dress.py` lays a page of the app into it; `phone/look.py` runs it for one. Both bodies and the three pages are kept beside them, without loss, so that a phone can be dressed again without Blender (`dress.py` wants them as PNG). `screens.mjs` photographs the app's export; `stand-in.mjs` lets that export be built with no shop behind it.
+- **The phones:** `phone/phone.py` draws the body in Blender, front or turned to its side; `phone/dress.py` lays a page of the app into it; `phone/look.py` runs it for one of the drawing's. `phone/files.py` makes the two files a browser gets, from the larger body (`front-large`), and wants no Blender: the bodies and the three pages are kept beside it, without loss. `screens.mjs` photographs the app's export; `stand-in.mjs` lets that export be built with no shop behind it.
 - **The door:** `door/make.py`, one run for both versions, which are kept beside it at 2400 pixels without loss; `door/grain.py` for the files a browser gets.
 - **Checks:** `mockjar.mjs` (`checkMock` with any of the cookies), `icons/four-room.mjs` (the part with the longest names), `icons/ring.mjs`, `stays.mjs`, `mist.mjs` with `mist.py`, and `mist-film.mjs`.
