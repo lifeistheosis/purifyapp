@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 06:26 · Suggestions, Overseer · Two patches of round 2, the profile's and the notifications' last mends, went on only in a copy that still knew an older file; a fresh checker's copy stopped there. Both are cut again, the tree is the same (b3271e02), and `round.mjs` now says so by itself and mends it (`--recut`).
 - 06:24 · Suggestions · **Orthodox History, drawn again** at Ven's "just keep the line clear early on" (9f1a208f): one thin line from Christ, one bishop after another, nobody beside another; the twelve Churches hang from Him the same way. Looked at: right, on a phone and a computer. On his page for his yes. The price: on a phone the line is about 24 screens long, where he saw 14.
 - 06:22 · Overseer · **Live since 06:19 UTC: the two small fixes** (`711110531`). Every step after a push passes, and the pages were looked at by eye, signed out: `docs/plans/v2.1/desktop/two-small-live.md`. Ven's yes for `main` is used up.
 - 06:18 · Saint Additions · Two faces on the new front page's wall may not stand there: one icon is held on Mount Athos, the other's home nobody names. Its builder changes them for free ones, and both go on the heritage list.

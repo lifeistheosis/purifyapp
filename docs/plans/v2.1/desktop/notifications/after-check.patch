@@ -1,9 +1,9 @@
 diff --git a/components/community/ClergyWelcomeHost.tsx b/components/community/ClergyWelcomeHost.tsx
-index a79bddf5..125b2bfa 100644
+index 5a4fbf931e21e74568ac662915c872ee6d6b05eb..711f7d0381ca47e25dfc1215c563144f4111e463 100644
 --- a/components/community/ClergyWelcomeHost.tsx
 +++ b/components/community/ClergyWelcomeHost.tsx
 @@ -19,7 +19,7 @@ import type { ClergyMark } from "@/lib/profile/clergy";
- import { readerName } from "@/lib/profile/readerName";
+ import { ownName } from "@/lib/profile/myPicture";
  import { onlyTheHashChanges } from "@/lib/push/open";
  import { readLocalSessionUser } from "@/lib/supabase/localSession";
 -import { OVER_THE_PAGE } from "@/lib/ui/inPageMove";
@@ -21,7 +21,7 @@ index a79bddf5..125b2bfa 100644
  }
  
 diff --git a/components/gifts/GiftBridge.tsx b/components/gifts/GiftBridge.tsx
-index 2d1176f2..595f3ea3 100644
+index 2d1176f2f2c53d65ddb035f668ebf46aa30a4853..595f3ea3a899c4d8b35ec6891ec15b69e402d7bb 100644
 --- a/components/gifts/GiftBridge.tsx
 +++ b/components/gifts/GiftBridge.tsx
 @@ -39,7 +39,7 @@ import { exported } from "@/lib/errors/exported";
@@ -43,7 +43,7 @@ index 2d1176f2..595f3ea3 100644
  export function GiftBridge() {
    const pathname = usePathname() ?? "/";
 diff --git a/components/nav/NotificationsButton.tsx b/components/nav/NotificationsButton.tsx
-index f50e78df..6e04ec04 100644
+index f50e78dfc4f27efb150546bf356f61c4142a056e..6e04ec049db3deebc9a78187967636a9c842e7f2 100644
 --- a/components/nav/NotificationsButton.tsx
 +++ b/components/nav/NotificationsButton.tsx
 @@ -1,6 +1,6 @@
@@ -122,7 +122,7 @@ index f50e78df..6e04ec04 100644
          // Nothing covers the bell while its panel hangs from it (note 67): it closes what it opened.
          onClick={open ? close : openSheet}
 diff --git a/components/nav/bell/BellPanel.tsx b/components/nav/bell/BellPanel.tsx
-index 0c971545..2dd043c7 100644
+index 0c97154577c0459aec0fc1ff9a2b1241c60b9b07..2dd043c73446fa19adbe2bf8ab1095b25e56e8a1 100644
 --- a/components/nav/bell/BellPanel.tsx
 +++ b/components/nav/bell/BellPanel.tsx
 @@ -12,11 +12,12 @@
@@ -401,7 +401,7 @@ index 0c971545..2dd043c7 100644
      </div>
 diff --git a/components/nav/bell/panelHands.ts b/components/nav/bell/panelHands.ts
 new file mode 100644
-index 00000000..98f3f861
+index 0000000000000000000000000000000000000000..98f3f86176c8771b7d78a401924ce5157c7414b9
 --- /dev/null
 +++ b/components/nav/bell/panelHands.ts
 @@ -0,0 +1,95 @@
@@ -501,7 +501,7 @@ index 00000000..98f3f861
 +  if (room) list.scrollTop += e.deltaY * (e.deltaMode === 1 ? 20 : e.deltaMode === 2 ? list.clientHeight : 1);
 +}
 diff --git a/components/streak/StreakSavedHost.tsx b/components/streak/StreakSavedHost.tsx
-index f2a5b97b..7db6f636 100644
+index f2a5b97b961777a2fe7d4a63be7b72503e54887c..7db6f6365cdf46dffbc2ccb8e273af9f0d64a7a7 100644
 --- a/components/streak/StreakSavedHost.tsx
 +++ b/components/streak/StreakSavedHost.tsx
 @@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
@@ -525,7 +525,7 @@ index f2a5b97b..7db6f636 100644
  export function StreakSavedHost() {
    const { t, tn } = useTranslate();
 diff --git a/lib/community/__tests__/clergyWelcome.test.ts b/lib/community/__tests__/clergyWelcome.test.ts
-index b922e8fc..a9f10aff 100644
+index b922e8fcbb2f3f873d1d916630babb2bdd357121..a9f10aff5867ef5fed2d5b347fa30b2e4abe6939 100644
 --- a/lib/community/__tests__/clergyWelcome.test.ts
 +++ b/lib/community/__tests__/clergyWelcome.test.ts
 @@ -177,7 +177,7 @@ describe("when it opens", () => {
@@ -538,7 +538,7 @@ index b922e8fc..a9f10aff 100644
    });
  
 diff --git a/lib/gifts/__tests__/giftOpens.test.ts b/lib/gifts/__tests__/giftOpens.test.ts
-index 9dbe9e9e..fea5450a 100644
+index 9dbe9e9e8fabe6647c15b5fc4825a64ba9667671..fea5450aeca2265b2acb48fa276a502c77c829d1 100644
 --- a/lib/gifts/__tests__/giftOpens.test.ts
 +++ b/lib/gifts/__tests__/giftOpens.test.ts
 @@ -35,7 +35,7 @@ describe("a gift's box", () => {
@@ -552,7 +552,7 @@ index 9dbe9e9e..fea5450a 100644
      expect(bridge).toContain("home && (!isOnboarded() || readResumeStage() !== null)");
 diff --git a/lib/nav/__tests__/bellPanelDrawn.test.ts b/lib/nav/__tests__/bellPanelDrawn.test.ts
 new file mode 100644
-index 00000000..5acb1dbd
+index 0000000000000000000000000000000000000000..5acb1dbd81507b38f6d3385792d05fc9405ffcaa
 --- /dev/null
 +++ b/lib/nav/__tests__/bellPanelDrawn.test.ts
 @@ -0,0 +1,163 @@
@@ -720,7 +720,7 @@ index 00000000..5acb1dbd
 +  });
 +});
 diff --git a/lib/nav/__tests__/desktopBell.test.ts b/lib/nav/__tests__/desktopBell.test.ts
-index 31097a1b..fa9aa840 100644
+index 31097a1b983ac38fcf946d5a536770507ca1269e..fa9aa840f77a52eae53efa93b4f94a0d66605951 100644
 --- a/lib/nav/__tests__/desktopBell.test.ts
 +++ b/lib/nav/__tests__/desktopBell.test.ts
 @@ -58,10 +58,10 @@ describe("the bell's panel on a wide screen", () => {
@@ -737,7 +737,7 @@ index 31097a1b..fa9aa840 100644
  
    it("gives the focus back to the bell, and to the next row when one is removed", () => {
 diff --git a/lib/ui/__tests__/routeMotion.test.ts b/lib/ui/__tests__/routeMotion.test.ts
-index 94d74fc8..73034237 100644
+index 94d74fc801b4a0ba60da3b0fdbb131dbca918512..7303423778715b41eadc82a2bd698a4d992d1759 100644
 --- a/lib/ui/__tests__/routeMotion.test.ts
 +++ b/lib/ui/__tests__/routeMotion.test.ts
 @@ -609,6 +609,18 @@ describe("a picture that leads to its own page", () => {
@@ -760,7 +760,7 @@ index 94d74fc8..73034237 100644
      const picture = fake("span", { "data-carry": "/icons/rule.jpg" });
      stage([fake("a", { href: "/prayers/personal/" }, [picture])]);
 diff --git a/lib/ui/__tests__/windowTurns.test.ts b/lib/ui/__tests__/windowTurns.test.ts
-index 44732930..66de4ff9 100644
+index 44732930eac4f30b26093856a30f7c4d8866e286..66de4ff99cf8f9ecf9949c10383beb449261f32d 100644
 --- a/lib/ui/__tests__/windowTurns.test.ts
 +++ b/lib/ui/__tests__/windowTurns.test.ts
 @@ -147,6 +147,12 @@ describe("who takes turns", () => {
@@ -777,7 +777,7 @@ index 44732930..66de4ff9 100644
      const walk = (dir: string): string[] => readdirSync(join(process.cwd(), dir)).flatMap((f) => (statSync(join(process.cwd(), dir, f)).isDirectory() ? (f === "__tests__" ? [] : walk(`${dir}/${f}`)) : f.endsWith(".tsx") ? [`${dir}/${f}`] : []));
      const frame = read("components/layout/RootFrame.tsx") + read("components/layout/AppFrame.tsx");
 diff --git a/lib/ui/inPageMove.ts b/lib/ui/inPageMove.ts
-index 603e5f98..4c61213d 100644
+index 603e5f9869a3102a592cb4e6019b71c873c0a113..4c61213dd12cdb943868c479938f3fb54c8b688b 100644
 --- a/lib/ui/inPageMove.ts
 +++ b/lib/ui/inPageMove.ts
 @@ -259,7 +259,7 @@ export const PAGE_BARS = "[data-tab-bar], .mini-player, .reader-dock";
@@ -790,7 +790,7 @@ index 603e5f98..4c61213d 100644
  
  let quieted: { el: HTMLElement; was: string }[] = [];
 diff --git a/lib/ui/routeMotion.ts b/lib/ui/routeMotion.ts
-index c6207bed..a8297faf 100644
+index c6207bed4ccdb61322b61daa4b10fe0e436b714d..a8297faf3b4ff838c5cf79d6ad679281bb3106f9 100644
 --- a/lib/ui/routeMotion.ts
 +++ b/lib/ui/routeMotion.ts
 @@ -724,6 +724,17 @@ export function carryIn(to: string): void {
