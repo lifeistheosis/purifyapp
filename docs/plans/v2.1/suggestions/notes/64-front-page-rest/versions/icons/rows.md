@@ -37,3 +37,21 @@ Measured in the ground, how often a pixel is the same as the one beside it: 0.99
 | `chalice.v1`, `chalice-2x.v1` | Chalice with Apostles Venerating the Cross, silver, partly gilded, from Kaper Koraon in Syria | Byzantine, unknown | Early 7th century | CC0 | [The Walters Art Museum, 57.636](https://art.thewalters.org/object/57.636/): the museum's own photograph, its white ground brought down to the page's night |
 
 `pantocrator`'s row leaves. **Christ's icon** is History's own file, so its row stands where History's pictures have theirs (note 72). If this page goes up first, its row comes here: Christ of the Vysotsky row, by a Byzantine master, 1387 to 1395, Tretyakov Gallery, Moscow. Public domain. [Commons](https://commons.wikimedia.org/wiki/File:Christ_Pantocrator_from_Vysotsky_chin_(14c,_Tretyakov_gallery).jpg), 1300 by 2031.
+
+## St. Clement, on the wall of "Discover."
+
+The page's own picture, `/front/st-clement.v1` (made: `files/`, AVIF 52 KB, WebP 82 KB). It is no book's cover: a cover is 480 wide at least (`coverArt.test.ts`), and his cut is 440, so his books keep the cover they have.
+
+It is cut from the original on Wikimedia Commons, `Clemens_Romanus.jpg`: 494 by 618, 141,696 bytes, SHA-1 `399555ef1654e18a37024776339eb05a61078078`, taken on December 26, 2026. It is kept as `files/st-clement-source.jpg`, and goes to `docs/brand/art/path/st-clement.jpg`. The cut: left 27, top 0, 440 wide, 550 tall, never enlarged. It keeps his halo whole, and as little as it can of the painted repair at the foot.
+
+For `CUTS`:
+
+```js
+  { name: "st-clement", src: "docs/brand/art/path/st-clement.jpg", crop: { left: 27, top: 0, width: 440, height: 550 }, widths: [440], grey: false, avif: [42], webp: [70] },
+```
+
+For the table of the front page's pictures:
+
+| Files | Work | Artist | Date | License | Source |
+| --- | --- | --- | --- | --- | --- |
+| `st-clement.v1` | St. Clement of Rome: a part of the mosaic in the Cathedral of St. Sophia, Kyiv | Unknown mosaicist | 11th century | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Clemens_Romanus.jpg), the Google Art Project's photograph; the same as `clement-of-rome.jpg` in `lib/saints/iconRights.ts` |

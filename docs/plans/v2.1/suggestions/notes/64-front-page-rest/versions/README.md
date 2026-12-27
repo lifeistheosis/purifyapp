@@ -168,7 +168,7 @@ On the drawing itself, December 26, 22:53 to 23:20 UTC:
 - **The foot's verse leaves:** `lib/marketing/frontVerse.ts`, which no page uses then, with its test.
 - **The old phones leave:** `PathApp.tsx`, `app-today.v3.webp`, `app-matthew.v1.webp`, `home.apps.phoneAltToday`. Its `useRise` moves to the new phones first: they rise with the scroll and follow no motion setting (his word of September 27).
 - **`looks/` leaves,** and so do the four cookies in `FrontPath.tsx`. What he took gets its own file and its own place in `path.css`. The other versions stay in this folder.
-- **"Discover."** `opening()` is gone, so its test goes, and a new one holds each fact in `PATH_WHO` to that saint's own page. St. Clement's picture (`covers/authors/clement-of-rome.v1.jpg`) wants its AVIF (`node scripts/covers-avif.mjs`), a row in `docs/licensing/COVER_ICONS.md`, and an entry in `scripts/fetch-author-covers.mjs` and in `lib/today/saintFaces.ts`.
+- **"Discover."** `opening()` is gone, so its test goes, and a new one holds each fact in `PATH_WHO` to that saint's own page. St. Clement's picture becomes the page's own, `/front/st-clement.v1`: made, with its rows, in `icons/rows.md`. In the drawing it stands among the books' covers, which must be 480 wide, and his is 440.
 - **"Sing."** Its picture still has the mask, and gets the door's fade and the door's grain (`door/grain.py`): most of it is dark, and in 0.81 of that a pixel is the same as the one beside it, where the door has 0.19. `PATH_CHANT.plays` stays false until the singers say yes.
 - **Two addresses of today's page fall,** the same in all versions: `/bible/psalms/1` and `/bible/nahum/1`. They may (the Overseer, December 26, 23:44 UTC): `/bible` is still linked, and leads to both.
 
@@ -256,7 +256,7 @@ Run on the drawing whole, December 26, 23:35 UTC: 18,838 pass, and 8 fall, in 7 
 | The same file, "Discover: opens each life on its own first sentence", and the type error | `opening()` is gone |
 | `lib/citations/__tests__/quotes.test.ts`, "the verse on the front page" | The verse is gone, so the test goes with it |
 | `lib/i18n/__tests__/hardcodedScan.test.ts`, and the lint | The new words are typed in, not in the catalogs |
-| `lib/media/__tests__/streamed.test.ts`, `lib/reading/__tests__/coverArt.test.ts` | St. Clement's picture has no AVIF and no row |
+| `lib/media/__tests__/streamed.test.ts`, `lib/reading/__tests__/coverArt.test.ts` | St. Clement's picture stands among the covers in the drawing, with no AVIF and no row. As the page's own it leaves them (above) |
 
 The other two go with `looks/`: `touchTargets.test.ts` (the years' links) and `modernPlaces.test.ts` (the Our Father). Two more fall only when their part leaves: `lib/ui/__tests__/motionDoctrine.test.ts` reads `PathApp.tsx`, and is pointed at the new phones; `lib/prayers/__tests__/ropeBack.test.ts` goes back to the branch's own. `frontPage.test.ts` does not look into `looks/`: what he took stands beside the others, so that it does.
 
