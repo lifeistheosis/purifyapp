@@ -1,0 +1,4 @@
+// What a phone on 1.9 or 2.0 is told, and what the board says a minute before and after midnight in New York: the commit's code against live main's, on one clock.
+import { execFileSync } from "node:child_process"; import fs from "node:fs"; import path from "node:path"; const REPO = "/home/user/purifyapp"; const T = "/home/user/my/board"; fs.mkdirSync(T, { recursive: true });
+const trees = { "2.1's commit": "8c84d4a1c", "live main": "711110531" };
+for (const [n, c] of Object.entries(trees)) { const board = JSON.parse(execFileSync("git", ["-C", REPO, "show", `${c}:data/changelog/board.json`], { maxBuffer: 1e8 })); const list = Array.isArray(board) ? board : board.messages ?? board.board ?? Object.values(board)[0]; console.log(n, c, "board:", list.slice(0, 4).map((m) => `${m.date} "${m.title ?? m.id}"`).join(" | ")); }
