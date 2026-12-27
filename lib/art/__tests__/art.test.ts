@@ -1,7 +1,7 @@
 // Silver Night in the app (2.0): one picture per place, never a holy icon
 // recreated, and the method of docs/brand/art/IMPLEMENT.md held where it can be
-// read. Discover's doors wear theirs for every reader since 2.1; the rest of the
-// set waits for his yes (lib/art/art.ts, ART_LIVE).
+// read. Discover's doors and the Plus pages wear theirs for every reader since
+// 2.1; the rest of the set waits for his yes (lib/art/art.ts, ART_LIVE).
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -38,9 +38,13 @@ describe("Silver Night's pictures", () => {
     expect(doorArt("/nowhere")).toBeNull();
   });
 
-  it("the Plus pages show the whole library where Silver Night is on, the scribe everywhere else", () => {
+  it("the Plus pages show our own library to every reader, whether the rest of the set is lit or not (his yes, 2026-12-27)", () => {
     for (const file of ["components/premium/PlanScreen.tsx", "components/billing/KeptPaywall.tsx"]) {
-      expect(read(file), file).toContain('src={artOn ? ART.plus.webp : "/premium/scribe.v1.webp"}');
+      const src = read(file);
+      expect(src, file).toContain("src={ART.plus.webp}");
+      expect(src, file).toContain("width={ART.plus.width}");
+      expect(src, file).toContain("height={ART.plus.height}");
+      expect(src, file).not.toMatch(/useArt|ART_LIVE|premium\/scribe/);
     }
   });
 

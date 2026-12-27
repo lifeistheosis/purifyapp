@@ -4,6 +4,7 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { apiFetch } from "@/lib/api/client";
 import { PRAYER_EVENT, readPrayedDates } from "@/lib/prayers/storage";
+import { deviceDaysSent } from "@/lib/prayers/sync";
 import { useMyPicture } from "@/lib/profile/myPicture";
 import { todayKey, type DayKey } from "@/lib/rhythm/dayKey";
 import { softTick } from "@/lib/ui/softTick";
@@ -144,6 +145,9 @@ async function fetchServer(force = false): Promise<void> {
   if (inflight) return inflight;
   inflight = (async () => {
     try {
+      // Just signed in, the days kept without an account go up first; until then the device's own count stands.
+      await deviceDaysSent();
+      if (!signedIn) return;
       const res = await apiFetch(`/api/streak?tz=${encodeURIComponent(zone())}`, { cache: "no-store" });
       if (!res.ok) return;
       const body = (await res.json()) as StreakPayload;

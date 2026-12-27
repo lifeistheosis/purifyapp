@@ -84,6 +84,8 @@ describe("the sign-in screens", () => {
     for (const words of ["Failed to fetch", "TypeError: Load failed", "NetworkError when attempting to fetch resource.", "fetch failed"]) {
       expect(connectionAware(words, t), words).toBe("auth.noSignal");
     }
+    // The accounts' server down or overloaded (502, 503, 504): auth-js hands on "{}", and it stood in red under Sign in.
+    for (const nothing of ["{}", "", " "]) expect(connectionAware(nothing, t), `"${nothing}"`).toBe("whoSaidIt.error");
     expect(connectionAware("Invalid login credentials", t)).toBe("Invalid login credentials");
     for (const file of ["SignInForm", "SignUpForm", "ForgotForm", "ResetForm", "SetPasswordForm", "OAuthButtons"]) {
       expect(code(`components/auth/${file}.tsx`), file).toContain("connectionAware(");

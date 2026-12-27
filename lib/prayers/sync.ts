@@ -12,6 +12,7 @@
 
 import { apiFetch } from "@/lib/api/client";
 import { createClient } from "@/lib/supabase/client";
+import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import {
   readIntentions,
   readPrayedDates,
@@ -183,12 +184,30 @@ export async function syncPrayersFromServer(): Promise<void> {
 }
 
 /**
- * Called from PostSignInBridge after a fresh sign-in. Pushes whatever the
- * user has locally up to the server, then pulls down to absorb other devices.
+ * After a fresh sign-in (the bridge below): sends whatever the reader has on
+ * the device, says so, then takes in what their other devices sent.
  */
-export async function pushOnFirstSignIn(): Promise<void> {
+export async function pushOnFirstSignIn(sent?: () => void): Promise<void> {
   await pushAllLocalPrayerState();
+  sent?.();
   await syncPrayersFromServer();
+}
+
+/** The device's days on their way to the account that has just signed in. */
+let onTheirWay: Promise<void> | null = null;
+/** No longer than this is their sending waited for. */
+const SENT_WAIT_MS = 4_000;
+
+/**
+ * Settles once the device's days are with the account that has just signed in,
+ * or could not be sent; at any other time, at once. The streak waits for it
+ * (lib/streak/useStreak.ts): asked first, the server knew none of the days
+ * kept without an account, and "6 days" fell to "1 day" at the sign-in.
+ */
+export async function deviceDaysSent(): Promise<void> {
+  if (!onTheirWay) return;
+  await Promise.race([onTheirWay, new Promise((late) => setTimeout(late, SENT_WAIT_MS))]);
+  onTheirWay = null;
 }
 
 // ── Background bridge (mounted once in the (app) layout) ────────────────────
@@ -220,6 +239,18 @@ export function installPrayerSyncBridge(): () => void {
   }
   checkAuth();
 
+  // An account that signs in while the app is open: the days go up at once, and what is prayed after it follows.
+  // Said again at each return to the app, so only an account that was not in before sends.
+  let account = readLocalSessionUser()?.id ?? null;
+  const { data } = createClient().auth.onAuthStateChange((event, session) => {
+    const now = session?.user?.id ?? null;
+    const came = event === "SIGNED_IN" && now !== null && now !== account;
+    account = now;
+    signedIn = now !== null;
+    // On a timer: the callback runs inside the auth lock (lib/profile/myPicture.ts).
+    if (came) onTheirWay = new Promise((sent) => setTimeout(() => void pushOnFirstSignIn(sent), 0));
+  });
+
   function maybePush() {
     if (signedIn !== true) return;
     if (timer) clearTimeout(timer);
@@ -233,6 +264,7 @@ export function installPrayerSyncBridge(): () => void {
   window.addEventListener(WALL_EVENT, maybePush);
 
   return () => {
+    data.subscription.unsubscribe();
     window.removeEventListener("purify:prayer-completed", maybePush);
     window.removeEventListener("purify:intentions", maybePush);
     window.removeEventListener(WALL_EVENT, maybePush);

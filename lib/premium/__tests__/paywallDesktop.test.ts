@@ -21,11 +21,11 @@ describe("the paywall on a computer", () => {
     expect(sheet).toContain("lg:static lg:col-start-1 lg:row-start-2");
   });
 
-  it("keeps the plans whole at any height: the scribe takes what they leave", () => {
+  it("keeps the plans whole at any height: the picture takes what they leave", () => {
     expect(read("components/billing/KeptPaywall.tsx")).toContain('sheet ? "h-[196px] lg:h-auto lg:min-h-[120px] lg:flex-1"');
   });
 
-  it("keeps the phone's sheet as it was: the scribe gives way to a feature tried, the plans held at the foot", () => {
+  it("keeps the phone's sheet as it was: the picture gives way to a feature tried, the plans held at the foot", () => {
     expect(sheet).toContain('tryer.row && "max-lg:hidden"');
     expect(sheet).toContain('className="sticky bottom-0 z-10 -mx-5 mt-5 pb-1');
   });

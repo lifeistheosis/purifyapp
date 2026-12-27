@@ -224,10 +224,10 @@ describe("a prayer page", () => {
     // Only the live answer names the lock and opens the upgrade sheet.
     expect(prayWith).toContain('aria-label={locked ? t("prayers.prayWith.ambienceLocked") : undefined}');
     expect(prayWith).toContain('if (locked) upgrade.open("ambience");');
-    // Each answer is kept where the live one is asked; the expected one is
+    // Each answer the server gave is kept where it is asked; the expected one is
     // read once on the client, and is null where the markup is drawn.
     const hook = code("lib/entitlements/usePlusFeatures.ts");
-    expect(hook).toMatch(/rememberPlusFeatures\(e\.plusFeatures\);\s*return e\.plusFeatures;/);
+    expect(hook).toMatch(/if \(!heard\) return [^;]+;\s*rememberPlusFeatures\(entitlements\.plusFeatures\);\s*return \{ plus: entitlements\.plusFeatures, heard \};/);
     expect(hook).toContain("useSyncExternalStore(noSubscribe, expectedPlusFeatures, () => null)");
   });
 });

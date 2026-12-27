@@ -46,10 +46,10 @@ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
               style={{ objectPosition: picture.focus ?? "50% 35%" }}
             />
           </span>
-          <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[46%] to-transparent to-[76%] rtl:bg-gradient-to-l" />
+          <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[54%] to-transparent to-[78%] rtl:bg-gradient-to-l" />
         </>
       ) : null}
-      <span className={picture ? "relative block max-w-[64%] px-4 py-3.5" : "relative block px-4 py-3.5"}>
+      <span className={picture ? "relative block max-w-[58%] px-4 py-3.5" : "relative block px-4 py-3.5"}>
         <span className="block font-sans text-caption font-semibold text-paper/55">{t("study.history.onThisDay")}</span>
         <span className="mt-0.5 block font-heading text-lede font-bold leading-tight text-paper">{event.title}</span>
         <span className="mt-1 block font-sans text-caption leading-snug text-paper/55">

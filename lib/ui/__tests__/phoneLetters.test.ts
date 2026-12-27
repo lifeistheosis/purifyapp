@@ -71,6 +71,47 @@ function title(wide: number, room: number) {
   return { ...now(), now };
 }
 
+describe("a title that even its smallest leaves cut", () => {
+  /** A title `wide` px at 19px, in `room` px beside the flame, which takes 60. */
+  const bar = (wide: number, room: number, info?: "prayers") => {
+    const on = new Set<string>();
+    const row = { setAttribute: (n: string) => void on.add(n), removeAttribute: (n: string) => void on.delete(n) };
+    const left = () => room + (on.has("data-streak-aside") ? 60 : 0);
+    const h1 = {
+      style: { fontSize: "" } as Record<string, string>,
+      own: () => `${TITLE_MAX_PX}`,
+      get clientWidth() { return Math.round(left()); },
+      width: () => (wide * drawn(h1)) / TITLE_MAX_PX,
+      get scrollWidth() { return Math.max(Math.round(left()), Math.round(h1.width())); },
+      getBoundingClientRect: () => ({ width: left() }),
+    };
+    at.refs = [h1, row];
+    MobileHeader({ title: "A word", info });
+    return () => ({ aside: on.has("data-streak-aside"), whole: h1.width() <= left() + 1e-9, size: drawn(h1) });
+  };
+
+  it("has the flame step aside, on a tab with the round i, and is whole", () => {
+    expect(bar(67.4, 44.81, "prayers")()).toEqual({ aside: true, whole: true, size: TITLE_MAX_PX });
+    expect(bar(98.3, 44.81, "prayers")()).toEqual({ aside: true, whole: true, size: TITLE_MAX_PX });
+  });
+
+  it("leaves the flame where the title fits, smaller or not, and on the tabs without the i", () => {
+    expect(bar(67.4, 70, "prayers")()).toEqual({ aside: false, whole: true, size: TITLE_MAX_PX });
+    expect(bar(67.4, 50, "prayers")().aside).toBe(false);
+    expect(bar(67.4, 44.81)().aside).toBe(false);
+  });
+
+  it("follows a phone's letters there and back", () => {
+    const now = bar(67.4, 50, "prayers");
+    phone = 1.5;
+    sayPhoneLetters();
+    expect(now().whole).toBe(true);
+    phone = 1;
+    sayPhoneLetters();
+    expect(now().aside).toBe(false);
+  });
+});
+
 /** The five tabs' words, each as wide as given at 12px, on a phone `width` wide. */
 function tabs(widths: number[], width: number) {
   const cell = (width - 24 - 18 - 16) / 5;

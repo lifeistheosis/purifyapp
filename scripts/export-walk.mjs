@@ -3103,7 +3103,7 @@ await section(46, async () => {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(1600);
     const m = await measure(page);
-    must(!!m.identity && bare(m.identity.href) === "/account/profile" && m.identity.name === "reader" && m.identity.text.includes(en["profile.yourProfile"]) && !!m.picture && m.identity.box.top < m.picture.bottom, `signed in, the reader's name stands on the picture and opens their profile ("${m.identity?.text ?? "none"}")`);
+    must(!!m.identity && bare(m.identity.href) === "/account/profile" && m.identity.name === "Reader" && m.identity.text.includes(en["profile.yourProfile"]) && !!m.picture && m.identity.box.top < m.picture.bottom, `signed in, the reader's name stands on the picture and opens their profile ("${m.identity?.text ?? "none"}")`);
     const neutral = (c) => {
       const [r, g, b] = (c.match(/\d+(\.\d+)?/g) ?? []).map(Number);
       return Math.max(r, g, b) - Math.min(r, g, b) <= 12;
@@ -8177,6 +8177,21 @@ await section(48, async () => {
       frames.inPage >= 3 && frames.grows.length > 0 && frames.grows.every((ms) => ms >= 200 && ms <= 340) && frames.last > 100,
       `${w}: with motion on a chapter folds open as a change inside the page, wiped to its length over a third of a second at the most (${frames.inPage} frames moving, ${frames.grows.join(", ") || "no"} ms, ${frames.last}px)`,
     );
+
+    // A prayer followed from an opened chapter, and Back: the chapter stands open still, its row where the thumb left it.
+    const waking = '[data-prayer-book]:visible [data-open] a[href*="/prayers/upon-waking"]';
+    await page.locator(waking).evaluate((a) => a.scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(600);
+    const left = await page.locator(waking).evaluate((a) => a.getBoundingClientRect().top);
+    await tap(page.locator(waking));
+    await page.waitForFunction(() => location.pathname.startsWith("/prayers/upon-waking"), null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    await page.goBack();
+    await page.waitForFunction(() => !!document.querySelector("[data-prayer-book] button[data-chapter-at]") && location.pathname === "/prayers/", null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+    const c3 = await chapters(page);
+    const again = await page.locator(waking).evaluate((a) => a.getBoundingClientRect().top, null, { timeout: 5000 }).catch(() => -9999);
+    must(c3.map((x) => x.open).join(" ") === "false true false false" && Math.abs(again - left) <= 2, `${w}: back from "Upon waking" its chapter stands open and the row where it was left (${c3.map((x) => (x.open ? "open" : "shut")).join(", ")}; ${Math.round(left)}px, then ${Math.round(again)}px)`);
 
     // One search: no field on the page, and the bar's magnifier opens turned to Prayers.
     const fields = await page.evaluate(() => [...document.querySelectorAll("[data-search-door], input[type=search]")].filter((e) => e.getClientRects().length > 0 && e.getBoundingClientRect().width > 0).length);

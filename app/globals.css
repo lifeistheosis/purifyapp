@@ -8722,7 +8722,7 @@ body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
 :where([data-motion="reduce"]) .paywall-choice {
  transition: none;
 }
-/* The paywall's headline over the scribe (1.8, R2): a soft white light on the
+/* The paywall's headline over its picture (1.8, R2): a soft white light on the
    words and a shade under them, so they hold over the picture. On Light the
    upgrade sheet follows the page, paper with ink words, where a shade is a
    smudge: none there. The apps' screen is a dark island and keeps both. */

@@ -16,6 +16,7 @@ import { DOWNLOADABLE_BIBLES } from "@/lib/bible/downloads/catalog";
 import { chantBySlug } from "@/lib/chants/registry.server";
 import { CHANT_SAVING } from "@/lib/chants/saving";
 import { coverById } from "@/lib/journal/covers";
+import { heritageNamedIn } from "@/lib/marketing/heritagePictures";
 import {
   PART_COMPARE,
   PART_COVERS,
@@ -163,6 +164,9 @@ describe("what each specimen shows is the app's own", () => {
     for (const file of PART_COVERS) {
       expect(coverById(file)?.src, file).toBe(`/saints/icons/${file}`);
       expect(fs.existsSync(path.join(process.cwd(), "public/saints/icons", file)), file).toBe(true);
+      // Where Plus is sold, no work that stands in Greece or Italy (his rule of November). The two by name stood here.
+      expect(heritageNamedIn(file), file).toEqual({});
+      expect(["catherine-of-alexandria.jpg", "anthony-the-great.jpg"]).not.toContain(file);
     }
   });
 

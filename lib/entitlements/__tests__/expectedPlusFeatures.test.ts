@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // (lib/entitlements/usePlusFeatures.ts, expectedPlusFeatures). It keeps the
 // place of a lock that may come, so a control does not move when the answer
 // arrives after the first frame (the owner's note 6 of build 80, Pray my
-// rule). Yes where the build cannot sell Plus, as getClientEntitlements
+// rule). Yes where the build cannot sell Plus, as askClientEntitlements
 // answers there; otherwise each answer the page gets, kept on the device and
 // read back on the next visit. Never more than a place: the live answer alone
 // draws a lock.
@@ -13,7 +13,7 @@ const world = vi.hoisted(() => ({ plusFeatures: false, enforced: true }));
 
 vi.mock("@/lib/entitlements/client", () => ({
   clientSurface: () => "android",
-  getClientEntitlements: vi.fn(async () => ({ plusFeatures: world.plusFeatures })),
+  askClientEntitlements: vi.fn(async () => ({ entitlements: { plusFeatures: world.plusFeatures }, heard: true })),
 }));
 vi.mock("@/lib/entitlements/entitlements", () => ({
   plusEnforcedFor: () => world.enforced,

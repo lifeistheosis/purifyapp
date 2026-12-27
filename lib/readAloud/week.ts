@@ -27,7 +27,7 @@ import { useSyncExternalStore } from "react";
 
 import { dayReadings, readingsOptionsFor, startOfDayLocal, type CalStyle } from "@/lib/calendar/orthodox";
 import { readCalendarStyleDefault } from "@/lib/calendar/styleDefault";
-import { plusFeaturesNow } from "@/lib/entitlements/usePlusFeatures";
+import { plusFeaturesHeard } from "@/lib/entitlements/usePlusFeatures";
 import { streamedUrl } from "@/lib/media/streamed";
 import { isNativeClient } from "@/lib/platform/native";
 import { placesOf } from "@/lib/readings/places";
@@ -122,8 +122,8 @@ export async function keepWeek(now: Date = new Date()): Promise<void> {
     if (!weekReadingsOn()) return;
     const job = getSaving().job;
     if (job && !job.waiting) return;
-    // Only with a sure yes: nothing is fetched on a guess.
-    if ((await plusFeaturesNow()) !== true) return;
+    // Only with a sure yes: nothing is fetched on a guess, nor on what the phone last heard.
+    if (!(await plusFeaturesHeard())) return;
     const net = connection();
     const onWifi = async () => {
       const s = await net.status();

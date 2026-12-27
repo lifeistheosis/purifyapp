@@ -405,7 +405,7 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
     for (const c of book) expect(c, c.category).not.toHaveProperty("numeral");
     expect(book.map((c) => c.nameKey)).toEqual(["prayers.category.daily", "prayers.category.dailyLife", "saints.theChurchYear", "prayers.category.devotional"]);
     expect(FIRST_OPEN).toBe(0);
-    expect(code(BOOK)).toContain("useState<Open>({ at: FIRST_OPEN, snap: null })");
+    expect(code(BOOK)).toContain('useOpenKept<number | null>("prayer-book", FIRST_OPEN)');
   });
 
   it("holds the daily rule's prayers to their length, then Today's prayer, then the Hours as one row", () => {

@@ -6,7 +6,7 @@
 // The direction: "show each part of Plus as it looks: a reading mode worn, a
 // journal cover, the Greek beside a verse".
 //
-// So under the scribe each part stands as a specimen of itself, made from the
+// So under the library each part stands as a specimen of itself, made from the
 // app's own component or picture for it, with its name and its one line under
 // it in the rows' own keys (lib/premium/plusRows.ts), one under another with
 // a hairline between and no box around any:
