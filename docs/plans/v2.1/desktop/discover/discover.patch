@@ -1,0 +1,1893 @@
+diff --git a/app/(app)/discover/loading.tsx b/app/(app)/discover/loading.tsx
+index 79365073..36405927 100644
+--- a/app/(app)/discover/loading.tsx
++++ b/app/(app)/discover/loading.tsx
+@@ -7,9 +7,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
+  * blank night surface. This mirrors the real shape of the screen, so the swap
+  * to content is a change of contents rather than a change of layout.
+  *
+- * The shape is the doors as tiles two across (components/discover/DoorTiles.tsx).
+- * The lines under them are not drawn here: whether they stand is the reader's
+- * own answer, which a server cannot know.
++ * The shape is the doors as wide tiles, their words inside (components/discover/DoorTiles.tsx).
+  *
+  * `cascade cascade-tight` for the same reason: the placeholders arrive in the
+  * same order and at the same pace the real rows will.
+@@ -28,10 +26,10 @@ function DiscoverOutline() {
+       </div>
+ 
+       <div className="cascade cascade-tight px-5 pt-6 pb-10">
+-        {/* The tiles: a phone's first screen holds about ten. */}
+-        <div className="grid grid-cols-2 gap-3 min-[700px]:grid-cols-3 min-[700px]:gap-4">
+-          {Array.from({ length: 10 }).map((_, i) => (
+-            <Skeleton key={i} weight="faint" rounded="rounded-[20px]" className="aspect-[4/3] w-full" />
++        {/* The tiles: three and a part stand on a phone's first screen, more on a tablet's. */}
++        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
++          {Array.from({ length: 8 }).map((_, i) => (
++            <Skeleton key={i} weight="faint" rounded="rounded-[22px]" className="aspect-[11/5] w-full md:aspect-[16/9]" />
+           ))}
+         </div>
+       </div>
+diff --git a/app/(app)/theology/page.tsx b/app/(app)/theology/page.tsx
+index 05058995..e20fcad2 100644
+--- a/app/(app)/theology/page.tsx
++++ b/app/(app)/theology/page.tsx
+@@ -158,7 +158,7 @@ export default async function TheologyHubPage() {
+                       focus="50% 40%"
+                       preview={TILE_PREVIEWS[HISTORY_PICTURE]?.src}
+                       title={<T k="nav.discoverMenu.history" />}
+-                      line={<T k="discover.tile.historyBlurb" />}
++                      line={<T k="theology.historyLine" />}
+                     />
+                   </div>
+                 </>
+diff --git a/app/globals.css b/app/globals.css
+index ead95350..027a2a63 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -9000,22 +9000,22 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
+ }
+ 
+ /* Discover's tiles (components/discover/DoorTiles.tsx): the picture as one
+-   layer, faded toward the name at the bottom, as a band's is above. A shade
++   layer, faded toward the words at the bottom, as a band's is above. A shade
+    laid over the picture let a hair of it show round the bottom corners, the
+-   bands' fault of build 80 note 1. The figures are the shade's own on the
+-   design he chose (2026-12-24): the ground at the foot, three tenths of the
+-   picture halfway up the shade, the whole picture from three fifths up. */
++   bands' fault of build 80 note 1. The figures are those of the wide box he
++   chose (note 66, 2026-12-27): the ground at the foot, two fifths of the
++   picture behind a name with its line under it, the whole picture from three
++   quarters up. */
+ .tile-picture {
+-  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.3) 30%, rgb(0 0 0 / 1) 60%);
+-  mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.3) 30%, rgb(0 0 0 / 1) 60%);
+-}
+-/* A name of two or three lines climbs past that shade: "New here? Start here"
+-   in German and in Georgian stands across the lit doorway, at 2.6:1 under its
+-   letters. So the words' own foot carries a second shade, as tall as they are
+-   and 24px to fade in, and only under a name of more than one line: one line
+-   and its padding come to 32px at most and two to 46px at least, so past 40px
+-   the height jumps from nothing to the whole. A one-line name stands on the
+-   picture's own shade alone. The ground is the tile's, dark on every palette. */
++  -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.2) 28%, rgb(0 0 0 / 0.42) 48%, rgb(0 0 0 / 1) 76%);
++  mask-image: linear-gradient(to top, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.2) 28%, rgb(0 0 0 / 0.42) 48%, rgb(0 0 0 / 1) 76%);
++}
++/* A name of two lines with its line under it climbs past that shade. So the
++   words' own foot carries a second one, as tall as they are and 24px to fade
++   in, and only where they are taller than a name and one line: those two and
++   their padding come to 66px, and a third line of either to 86px at least, so
++   past 74px the height jumps from nothing to the whole. The ground is the
++   tile's, dark on every palette. */
+ .tile-foot {
+   isolation: isolate;
+ }
+@@ -9025,7 +9025,7 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
+   inset-inline: 0;
+   bottom: 0;
+   z-index: -1;
+-  height: clamp(0px, calc((100% - 40px) * 100), calc(100% + 24px));
++  height: clamp(0px, calc((100% - 74px) * 100), calc(100% + 24px));
+   background: linear-gradient(to top, rgb(11 11 14 / 0.6) calc(100% - 24px), rgb(11 11 14 / 0));
+   background: linear-gradient(to top, color-mix(in srgb, var(--color-night-deep) 60%, transparent) calc(100% - 24px), transparent);
+ }
+diff --git a/components/discover/DoorTiles.tsx b/components/discover/DoorTiles.tsx
+index 804d763a..8976feff 100644
+--- a/components/discover/DoorTiles.tsx
++++ b/components/discover/DoorTiles.tsx
+@@ -4,7 +4,6 @@ import Link from "next/link";
+ import { useLayoutEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
+ 
+ import type { Art } from "@/lib/art/art";
+-import { cn } from "@/lib/cn";
+ import { dropPrepaint, readOrder, subscribeOrder } from "@/lib/discover/doorOrder";
+ import { saidOrthodox } from "@/lib/onboarding/readerType";
+ import { readBackground, readLevel } from "@/lib/onboarding/state";
+@@ -15,7 +14,7 @@ export type TileDoor = {
+   href: string;
+   /** Its name, a <T> island drawn by the server. */
+   title: ReactNode;
+-  /** The app's own line about what is inside, under the picture. */
++  /** Two to four words on what is inside, under the name. */
+   line: ReactNode;
+   /** The place's own picture (lib/art/art.ts). */
+   art: Art;
+@@ -28,18 +27,18 @@ export type TileDoor = {
+ };
+ 
+ /**
+- * Discover's doors: each place's own picture two across, its name on the picture's dark foot and the
+- * app's line under it (his word, 2026-12-24, on this design as Testers mode showed it: "can you make this
+- * design the standard? just remove the text for orthodox christians since they already know it"). One
+- * component for the phone and the computer (`wide`: three across, then four). The record, with the reason
+- * for each choice: docs/plans/v2.1/discover-pictures.md.
++ * Discover's doors: each place's own picture, wide, with its name and a line of two to four words inside it
++ * (2.1, note 66; his words: "put the text in the box and then make the box bigger rather than under", and
++ * of the three ways drawn for him, 2026-12-27: "b for discovers design"). One across on a phone, two on a
++ * tablet, three on a computer: one tile for them all. The reason for each choice:
++ * docs/plans/v2.1/suggestions/notes/66-discover-boxes/. The pictures: docs/plans/v2.1/discover-pictures.md.
+  *
+  * The line is left out for a reader who has said they are Orthodox (lib/onboarding/readerType.ts,
+  * saidOrthodox), and stays for everyone else, a visitor who has said nothing among them.
+  *
+  * In the reader's own order, kept on the device (lib/discover/doorOrder.ts). The page's own small script
+  * lays the order, and the line's absence, before the first paint, so nothing moves as the page starts. A
+- * tile is not moved here: a hold and a drag across two columns is another hand than a list's. Arrange
++ * tile is not moved here: a door this tall is a long way to drag. Arrange
+  * sections turns the tiles into a list, where a section is held and moved (./DiscoverLibrary.tsx).
+  */
+ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: boolean }) {
+@@ -59,8 +58,7 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
+     <ul
+       data-door-tiles={wide ? undefined : ""}
+       data-door-grid={wide ? "" : undefined}
+-      // Two across on a phone; three on a tablet, where all twelve stand on one screen.
+-      className={cn("grid grid-cols-2 gap-3", wide ? "md:grid-cols-3 md:gap-5 xl:grid-cols-4" : "min-[700px]:grid-cols-3 min-[700px]:gap-4")}
++      className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3"
+     >
+       {orderKey.split("\n").map((href, i) => {
+         const door = byHref.get(href);
+@@ -68,7 +66,7 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
+         return (
+           <li key={href} data-door={href}>
+             <Link href={href} data-door-tile="" className="press-card block">
+-              <span className="dark-island relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-night-deep">
++              <span className="dark-island relative block aspect-[11/5] overflow-hidden rounded-[22px] bg-night-deep md:aspect-[16/9]">
+                 {/* The picture as one layer, faded toward the name by a mask, as a band's is
+                     (components/ui/BandPicture.tsx, .tile-picture in app/globals.css): a shade laid
+                     over it let a hair of the picture show round the bottom corners. */}
+@@ -83,8 +81,8 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
+                       alt=""
+                       width={door.art.width}
+                       height={door.art.height}
+-                      // The ten a phone's first screen shows, drawn with the page and never after it: in the apps they
+-                      // are ready before the tap (lib/nav/readyAhead.ts).
++                      // The first ten are drawn with the page and never after it, more than any first screen shows: in
++                      // the apps they are ready before the tap (lib/nav/readyAhead.ts).
+                       loading={i < 10 ? "eager" : "lazy"}
+                       decoding={i < 10 ? "sync" : "async"}
+                       className="absolute inset-0 h-full w-full object-cover"
+@@ -92,22 +90,22 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
+                     />
+                   </picture>
+                 </span>
+-                <span className="tile-foot absolute inset-x-0 bottom-0 flex items-end px-[clamp(11px,3.4vw,14px)] pb-3">
+-                  {/* The name follows the tile's width, so a small phone shows the same tile, only smaller. A word
+-                      still longer than it is wide (Georgian's, Greek's) wraps inside it, never runs off. */}
+-                  <span data-tile-name="" className="relative min-w-0 break-words hyphens-auto font-heading text-[clamp(15px,4.15vw,17px)] font-bold leading-[1.15] text-paper">
+-                    {door.title}
+-                    {door.badge}
++                <span className="tile-foot absolute inset-x-0 bottom-0 block px-5 pb-4">
++                  <span className="flex items-end">
++                    {/* A word longer than the tile is wide (Georgian's, Greek's) wraps inside it, never runs off. */}
++                    <span data-tile-name="" className="relative min-w-0 break-words hyphens-auto font-heading text-[22px] font-bold leading-[1.15] text-paper">
++                      {door.title}
++                      {door.badge}
++                    </span>
++                    {door.count ?? null}
+                   </span>
+-                  {door.count ?? null}
++                  {lines ? (
++                    <span data-door-line="" className="relative mt-1 block font-sans text-[15px] leading-[1.35] text-paper/80">
++                      {door.line}
++                    </span>
++                  ) : null}
+                 </span>
+               </span>
+-              {lines ? (
+-                // Its own foot is the wider gap a row with words under it needs, so the rows close up where it is left out.
+-                <span data-door-line="" className={cn("mt-2 block px-0.5 pb-2 font-sans text-caption leading-[1.4] text-paper/70", wide && "md:pb-3")}>
+-                  {door.line}
+-                </span>
+-              ) : null}
+             </Link>
+           </li>
+         );
+diff --git a/components/mobile/DiscoverMobile.tsx b/components/mobile/DiscoverMobile.tsx
+index 124362a1..79811d19 100644
+--- a/components/mobile/DiscoverMobile.tsx
++++ b/components/mobile/DiscoverMobile.tsx
+@@ -35,7 +35,7 @@ function nameKeyOf(label: ReactNode): string {
+ 
+ /**
+  * The library's doors, the phone's and the computer's (app/(app)/discover/page.tsx
+- * lays the same doors three across since 2.0): one list, so the two never disagree.
++ * lays the same doors since 2.0): one list, so the two never disagree.
+  */
+ export function discoverEntries(): DiscoverEntry[] {
+   // The library. Order reads like a menologion table of contents: people
+@@ -44,8 +44,8 @@ export function discoverEntries(): DiscoverEntry[] {
+   // the year, then the ways in from outside the library.
+   //
+   // Every line is Discover's own (a discover.tile key, or Community's subtitle,
+-  // which only this screen draws), short enough to stand whole under its
+-  // picture on a 360px phone in every language (the owner's build 86 note 76:
++  // which only this screen draws), two to four words that stand whole inside
++  // the picture on a 360px phone in every language (the owner's build 86 note 76:
+   // "ensure the sections bios isnt too long to the point where it gets cut
+   // off"). scripts/export-walk.mjs, section 45, reads every line in every
+   // language on the built app.
+@@ -155,11 +155,9 @@ export function discoverTiles(): TileDoor[] {
+ /**
+  * Discover on a phone: the library's front door.
+  *
+- *   1. The twelve doors as tiles two across, each its place's own picture and its name, with the app's
+- *      line under it for a reader who has not said they are Orthodox (components/discover/DoorTiles.tsx).
+- *      His word of 2026-12-24, on this design as Testers mode showed it: "can you make this design the
+- *      standard? just remove the text for orthodox christians since they already know it". The record of
+- *      it, with the reason for each choice: docs/plans/v2.1/discover-pictures.md.
++ *   1. The twelve doors as tiles one across, each its place's own picture, wide, its name in it, and
++ *      two to four words under the name for a reader who has not said they are Orthodox (note 66, his
++ *      pick of 2026-12-27; components/discover/DoorTiles.tsx).
+  *   2. Arrange sections, which turns the tiles into a list of bands to move them, and Done back.
+  *   3. The closing colophon.
+  *
+diff --git a/lib/art/art.ts b/lib/art/art.ts
+index 8a7e5df0..56c14e68 100644
+--- a/lib/art/art.ts
++++ b/lib/art/art.ts
+@@ -31,15 +31,15 @@ export type Art = {
+   height: number;
+   /** Says what is in the picture, not what the place is. */
+   alt: string;
+-  /** Where a cut to another shape keeps the subject (a 16:9 picture on a 4:3 door). */
++  /** Where a cut to another shape keeps the subject whole: on Discover's wide doors, the cross over the church, the moon, the light. */
+   focus?: string;
+ };
+ 
+ const art = (key: PlaceKey, width: number, height: number, alt: string, focus?: string): Art => ({ webp: `/art/${key}.webp`, avif: `/art/${key}.avif`, width, height, alt, ...(focus ? { focus } : {}) });
+ 
+ export const ART: Readonly<Record<PlaceKey, Art>> = {
+-  parish: art("parish", 1024, 765, "A small Orthodox church in black silhouette on a misty hill under a full moon, its windows lit."),
+-  history: art("history", 1024, 765, "A Byzantine city across the water at night, a great dome under the full moon and a ship with one sail."),
++  parish: art("parish", 1024, 765, "A small Orthodox church in black silhouette on a misty hill under a full moon, its windows lit.", "50% 20%"),
++  history: art("history", 1024, 765, "A Byzantine city across the water at night, a great dome under the full moon and a ship with one sail.", "50% 20%"),
+   councils: art("councils", 1024, 765, "Bishops seen from behind in a domed hall, gathered around an open book in a pool of light."),
+   chants: art("chants", 1024, 765, "Two chanters seen from behind at a stand with an open music book and a candle, in a misty church."),
+   shop: art("shop", 1024, 765, "An open wooden box glowing from within on a dark table, mist around it."),
+@@ -48,7 +48,7 @@ export const ART: Readonly<Record<PlaceKey, Art>> = {
+   quiet: art("quiet", 768, 574, "A monk in silhouette on a rock above a sea of mist, a prayer rope in his hand."),
+   rule: art("rule", 768, 574, "A shelf with a prayer book, a candle and a prayer rope under a hanging lamp, an icon on the wall."),
+   saints: art("saints", 1024, 572, "A line of saints in robes, each with a soft halo, walking along a misty mountain ridge at first light.", "70% 50%"),
+-  theology: art("theology", 1024, 572, "A spiral stone staircase seen from below, winding up into a soft white light."),
++  theology: art("theology", 1024, 572, "A spiral stone staircase seen from below, winding up into a soft white light.", "50% 0%"),
+   calendar: art("calendar", 1024, 572, "Four arched windows, each showing the same church in winter, spring, summer and autumn."),
+   walkthroughs: art("walkthroughs", 1024, 572, "A traveler with a staff crossing an old stone bridge over a misty river toward the hills."),
+   chat: art("chat", 1024, 572, "Monks talking on benches under a great tree in a monastery courtyard at dusk, a lantern in its branches."),
+diff --git a/lib/discover/__tests__/doorGrid.test.ts b/lib/discover/__tests__/doorGrid.test.ts
+index 53c402e3..81983860 100644
+--- a/lib/discover/__tests__/doorGrid.test.ts
++++ b/lib/discover/__tests__/doorGrid.test.ts
+@@ -75,25 +75,45 @@ describe("Discover's doors", () => {
+     for (const door of DOORS) expect(await tiles(true)).toContain(door.line);
+   });
+ 
+-  it("keep a long name readable: the words' own shade, under names of more than one line alone", () => {
++  it("keep their words inside the picture, the line under the name", async () => {
++    // Note 66, his words: "put the text in the box and then make the box bigger rather than under".
++    for (const wide of [false, true]) {
++      const html = await tiles(wide);
++      for (const door of DOORS) {
++        const tile = html.slice(html.indexOf(`data-door="${door.href}"`)).split("</li>")[0];
++        expect(tile, door.href).toMatch(/data-tile-picture=""[\s\S]*class="tile-foot [\s\S]*data-tile-name=""[\s\S]*data-door-line=""[^>]*>[^<]+<\/span><\/span><\/span><\/a>$/);
++      }
++    }
++  });
++
++  it("keep long words readable: their own shade, under more than a name and one line alone", () => {
+     // "New here? Start here" in Georgian stood across the lit doorway at 2.6:1 (checkMock, by its pixels, 2026-12-24).
+     const css = read("app", "globals.css");
+-    expect(TILES).toContain('className="tile-foot absolute inset-x-0 bottom-0 flex items-end ');
+-    expect(css).toMatch(/\.tile-foot::before \{[^}]*height: clamp\(0px, calc\(\(100% - 40px\) \* 100\), calc\(100% \+ 24px\)\);/);
+-    // One line and its foot come to less than 40px at the largest size, and two lines to more at the smallest.
+-    const [, small, large] = /text-\[clamp\((\d+)px,[^,]+,(\d+)px\)\] font-bold leading-\[1\.15\]/.exec(TILES)!.map(Number);
+-    const foot = 12; // pb-3
+-    expect(Math.max(large * 1.15, 20) + foot).toBeLessThan(40);
+-    expect(small * 1.15 * 2 + foot).toBeGreaterThan(40);
++    expect(TILES).toContain('className="tile-foot absolute inset-x-0 bottom-0 block px-5 pb-4"');
++    const past = Number(/\.tile-foot::before \{[^}]*height: clamp\(0px, calc\(\(100% - (\d+)px\) \* 100\), calc\(100% \+ 24px\)\);/.exec(css)![1]);
++    const name = Number(/text-\[(\d+)px\] font-bold leading-\[1\.15\]/.exec(TILES)![1]) * 1.15;
++    const [, size, leading] = /mt-1 block font-sans text-\[(\d+)px\] leading-\[([\d.]+)\]/.exec(TILES)!.map(Number);
++    const [foot, gap, line] = [16, 4, size * leading]; // pb-4, mt-1
++    expect(foot + name + gap + line).toBeLessThan(past - 4);
++    expect(foot + name + gap + 2 * line).toBeGreaterThan(past + 4);
++    expect(foot + 2 * name + gap + line).toBeGreaterThan(past + 4);
+   });
+ 
+   it("never cut a line short", () => {
+     expect(TILES).not.toMatch(/line-clamp|truncate|text-ellipsis/);
+   });
+ 
+-  it("stand two across on a phone and three on a tablet; three and then four on a computer", async () => {
+-    expect(await tiles()).toMatch(/data-door-tiles="" class="grid grid-cols-2 gap-3 min-\[700px\]:grid-cols-3 min-\[700px\]:gap-4"/);
+-    expect(await tiles(true)).toMatch(/data-door-grid="" class="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4"/);
++  it("stand one across on a phone, two on a tablet and three on a computer, and so does what holds their place", async () => {
++    // Of the three ways drawn for him, 2026-12-27: "b for discovers design".
++    const grid = "grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3";
++    expect(await tiles()).toContain(`data-door-tiles="" class="${grid}"`);
++    expect(await tiles(true)).toContain(`data-door-grid="" class="${grid}"`);
++    const outline = read("app", "(app)", "discover", "loading.tsx");
++    expect(outline).toContain(`className="${grid}"`);
++    for (const shape of ["aspect-[11/5]", "md:aspect-[16/9]", "rounded-[22px]"]) {
++      expect(TILES).toContain(shape);
++      expect(outline).toContain(shape);
++    }
+   });
+ 
+   it("are dark on every palette, their words in the palette's own tokens", () => {
+diff --git a/lib/discover/__tests__/gallery.test.ts b/lib/discover/__tests__/gallery.test.ts
+index 9ae62da7..63c91df0 100644
+--- a/lib/discover/__tests__/gallery.test.ts
++++ b/lib/discover/__tests__/gallery.test.ts
+@@ -84,6 +84,8 @@ describe("the Discover gallery", () => {
+       expect(TILE_PREVIEWS[art.webp], `${art.webp} has no preview: run node scripts/tile-previews.mjs`).toBeTruthy();
+       if (art.focus) expect(art.focus, d.href).toMatch(/^\d{1,3}% \d{1,3}%$/);
+     }
++    // The wide door cuts a taller picture at its top and foot: the church's cross stood half out of it.
++    expect(doorArt("/parishes")!.art.focus).toBe("50% 20%");
+     // One picture for one place: no two doors alike.
+     expect(pictures.size).toBe(doors.length);
+     // The tiles and the bands of Arrange sections draw the same one.
+@@ -98,7 +100,7 @@ describe("the Discover gallery", () => {
+       expect(d.blurb, d.href).not.toBe("");
+       expect(EN[d.label], d.label).toBeTruthy();
+       expect(EN[d.blurb], d.blurb).toBeTruthy();
+-      // It is read under the picture, so it has to say what is inside.
++      // It is read under the name, so it has to say what is inside.
+       expect(EN[d.blurb], `${d.href} repeats its name`).not.toBe(EN[d.label]);
+     }
+   });
+@@ -126,6 +128,21 @@ describe("the Discover gallery", () => {
+     }
+   });
+ 
++  it("says it in a few words, in every language (note 66, his word: \"super simplified. So it's not too big\")", () => {
++    const messages = path.join(ROOT, "lib", "i18n", "messages");
++    for (const file of fs.readdirSync(messages).filter((f) => f.endsWith(".json"))) {
++      const words = JSON.parse(fs.readFileSync(path.join(messages, file), "utf8")) as Record<string, string>;
++      for (const d of doors) {
++        const line = words[d.blurb];
++        expect(line.split(/\s+/).length, `${file}: ${line}`).toBeLessThanOrEqual(file === "en.json" ? 4 : 6);
++        expect(line.length, `${file}: ${line}`).toBeLessThanOrEqual(34);
++        expect(line, file).not.toMatch(/[.。।۔]$/);
++      }
++    }
++    // Theology's own band has room for the fuller line, and keeps it.
++    expect(fs.readFileSync(path.join(ROOT, "app", "(app)", "theology", "page.tsx"), "utf8")).toContain('k="theology.historyLine"');
++  });
++
+   it("says no more than is true, in every language: the seven Councils, and no old count of the saints", () => {
+     // Until 2026-12-24 five languages still said "more than fifty" of the saints, and two "the first four Councils",
+     // from before the library had the rest.
+diff --git a/lib/discover/doorOrder.ts b/lib/discover/doorOrder.ts
+index cc7bf9cd..b6902d36 100644
+--- a/lib/discover/doorOrder.ts
++++ b/lib/discover/doorOrder.ts
+@@ -155,7 +155,7 @@ export function subscribeOrder(onChange: () => void): () => void {
+  * The phone's tiles, the list Arrange sections turns them into and the
+  * computer's grid hold the same doors (components/discover/DoorTiles.tsx,
+  * DoorOrder.tsx), so one order serves all three. The same script leaves the
+- * lines under the pictures out for a reader who has said they are Orthodox
++ * lines under the names out for a reader who has said they are Orthodox
+  * (lib/onboarding/readerType.ts, saidOrthodox), which the server cannot know
+  * either.
+  *
+diff --git a/lib/i18n/messages/ar.json b/lib/i18n/messages/ar.json
+index 664852f8..1af2dc7c 100644
+--- a/lib/i18n/messages/ar.json
++++ b/lib/i18n/messages/ar.json
+@@ -230,27 +230,28 @@
+   "discover.subtitle": "القديسون والمجامع والتقويم ومدخل إلى المكتبة الأوسع. اضغط على بلاطة لتبدأ.",
+   "discover.mobileSubtitle": "المكتبة كلها في لمحة.",
+   "discover.tile.history": "التاريخ الأرثوذكسي",
+-  "discover.tile.historyBlurb": "ألفا سنة على خط زمني واحد، وكل حدث موثّق بمصدره.",
++  "discover.tile.historyBlurb": "من المسيح إلى اليوم",
++  "theology.historyLine": "ألفا سنة على خط زمني واحد، وكل حدث موثّق بمصدره.",
+   "discover.tile.saints": "القديسون",
+-  "discover.tile.saintsBlurb": "سِيَر القديسين، مع أعمالهم لقراءتها كاملة.",
++  "discover.tile.saintsBlurb": "سِيَر وكتابات",
+   "discover.tile.councils": "المجامع",
+-  "discover.tile.councilsBlurb": "المجامع المسكونية السبعة والمجامع التي سبقتها، بكلماتها.",
++  "discover.tile.councilsBlurb": "حين اجتمع الأساقفة",
+   "discover.tile.theology": "اللاهوت",
+-  "discover.tile.theologyBlurb": "دراسة مطوّلة في العقيدة، فكر الآباء معروضًا في مقالات.",
++  "discover.tile.theologyBlurb": "شرح الإيمان",
+   "discover.tile.apologetics": "الدفاعيات",
+   "discover.tile.apologeticsBlurb": "الدفاع عن الإيمان، الجواب الأرثوذكسي عن المسائل المتنازع عليها في العقيدة والتاريخ.",
+   "discover.tile.reading": "القراءة",
+-  "discover.tile.readingBlurb": "الآباء بنصوصهم المطوّلة، تُقرأ على مهل، مع حفظ الصفحة التي توقفت عندها.",
++  "discover.tile.readingBlurb": "كتب مسيحية عظيمة",
+   "discover.tile.calendar": "التقويم",
+-  "discover.tile.calendarBlurb": "كل يوم من السنة الكنسية، الأصوام والعد حتى الفصح.",
+-  "discover.tile.chantsBlurb": "تراتيل الكنيسة مرتَّلةً، مع كلماتها لتتابعها.",
+-  "discover.tile.walkthroughsBlurb": "الكتاب المقدس إصحاحًا إصحاحًا، وأب من الآباء إلى جانبك.",
++  "discover.tile.calendarBlurb": "أعياد وأصوام",
++  "discover.tile.chantsBlurb": "استمع إلى الترانيم",
++  "discover.tile.walkthroughsBlurb": "شرح الكتاب المقدس",
+   "discover.arrange": "ترتيب الأقسام",
+   "discover.arrangeHint": "أمسك قسمًا مطوّلًا لتحريكه، أو حرّكه هنا بالأسهم.",
+   "discover.moved": "{name}، الآن {place} من {total}",
+   "discover.restore": "استعادة الترتيب الأصلي",
+   "discover.restored": "عاد الترتيب الأصلي.",
+-  "discover.tile.shopBlurb": "أيقونات أرثوذكسية منتقاة، أمينة للتقليد ومفحوصة يدويًا.",
++  "discover.tile.shopBlurb": "أيقونات وصلبان",
+   "discover.tile.psalter": "المزامير",
+   "discover.tile.psalterBlurb": "المزامير المئة والخمسون، بترقيم السبعينية.",
+   "discover.tile.patristic": "التفسير الآبائي",
+@@ -3121,7 +3122,7 @@
+   "community.title": "المجتمع",
+   "community.prayTogether": "لنصلِّ معًا",
+   "community.talkTogether": "لنتحدّث معًا",
+-  "community.subtitle": "تحدّث مع الآخرين عن الإيمان، وشارك ما تجمعه من الكتاب المقدس والآباء.",
++  "community.subtitle": "تحدّث عن الإيمان",
+   "community.filterLabel": "عرض المنشورات",
+   "community.filterAll": "الكل",
+   "community.filterEmpty": "لا شيء من هذا النوع بعد.",
+@@ -5137,7 +5138,7 @@
+   "press.textActions": "إجراءات لهذا النص",
+   "nav.discoverMenu.parishes": "اعثر على رعية",
+   "discover.tile.parishes": "اعثر على رعية",
+-  "discover.tile.parishesBlurb": "أدلة الرعايا الرسمية",
++  "discover.tile.parishesBlurb": "كنيسة بالقرب منك",
+   "parishes.title": "اعثر على رعية",
+   "parishes.intro": "إن لم تكن لك رعية بعد، فابدأ من هنا. هذه أدلة الرعايا التي تحتفظ بها الولايات الكنسية الأرثوذكسية نفسها، لتجد كنيسة قريبة منك.",
+   "parishes.leaving": "هذه الروابط تخرج من Purify. كلٌّ منها يفتح موقعًا تديره الولاية الكنسية، لا نحن.",
+@@ -5395,7 +5396,7 @@
+   "start.liturgy.source.corinthians": "الرسول بولس، الرسالة الأولى إلى أهل كورنثوس",
+   "start.liturgy.source.assembly": "جمعية الأساقفة الأرثوذكس القانونيين في الولايات المتحدة الأميركية، لائحتها للولايات الكنسية",
+   "discover.tile.start": "جديد هنا؟ ابدأ من هنا",
+-  "discover.tile.startBlurb": "سبع خطوات صغيرة، بالترتيب",
++  "discover.tile.startBlurb": "سبع خطوات صغيرة",
+   "nav.discoverMenu.start": "ابدأ من هنا",
+   "nav.discoverMenu.chants": "التراتيل",
+   "widget.thisWeek": "هذا الأسبوع",
+diff --git a/lib/i18n/messages/bg.json b/lib/i18n/messages/bg.json
+index 4b4f0ac1..7c8bfd72 100644
+--- a/lib/i18n/messages/bg.json
++++ b/lib/i18n/messages/bg.json
+@@ -222,27 +222,28 @@
+   "discover.subtitle": "Светци, събори, календар и вход към цялата библиотека. Докоснете плочка, за да започнете.",
+   "discover.mobileSubtitle": "Цялата библиотека с един поглед.",
+   "discover.tile.history": "История на Православието",
+-  "discover.tile.historyBlurb": "Двадесет века, с източници",
++  "discover.tile.historyBlurb": "От Христос до днес",
++  "theology.historyLine": "Двадесет века, с източници",
+   "discover.tile.saints": "Светци",
+-  "discover.tile.saintsBlurb": "Житията на светците и трудовете им изцяло.",
++  "discover.tile.saintsBlurb": "Жития и творения",
+   "discover.tile.councils": "Събори",
+-  "discover.tile.councilsBlurb": "Седемте събора и по-ранните, с техните думи.",
++  "discover.tile.councilsBlurb": "Когато се събраха епископите",
+   "discover.tile.theology": "Богословие",
+-  "discover.tile.theologyBlurb": "Догматът задълбочено, умът на Отците в есета.",
++  "discover.tile.theologyBlurb": "Вярата с прости думи",
+   "discover.tile.apologetics": "Апологетика",
+   "discover.tile.apologeticsBlurb": "Защитата на вярата, православният отговор на спорните въпроси на догмата и историята.",
+   "discover.tile.reading": "Четене",
+-  "discover.tile.readingBlurb": "Творенията на Отците изцяло, оттам, докъдето сте стигнали.",
++  "discover.tile.readingBlurb": "Велики християнски книги",
+   "discover.tile.calendar": "Календар",
+-  "discover.tile.calendarBlurb": "Всеки ден от църковната година, постите, до Великден.",
+-  "discover.tile.chantsBlurb": "Песнопенията на Църквата, изпети, с думите им.",
+-  "discover.tile.walkthroughsBlurb": "Писанието глава по глава, с отец на Църквата до вас.",
++  "discover.tile.calendarBlurb": "Празници и пости",
++  "discover.tile.chantsBlurb": "Чуйте църковното пеене",
++  "discover.tile.walkthroughsBlurb": "Библията с прости думи",
+   "discover.arrange": "Подреждане на разделите",
+   "discover.arrangeHint": "Задръжте раздел, за да го преместите, или го преместете тук със стрелките.",
+   "discover.moved": "{name}, сега {place} от {total}",
+   "discover.restore": "Възстановяване на първоначалния ред",
+   "discover.restored": "Първоначалният ред е възстановен.",
+-  "discover.tile.shopBlurb": "Икони, верни на традицията и проверени на ръка.",
++  "discover.tile.shopBlurb": "Икони и кръстове",
+   "discover.tile.psalter": "Псалтирът",
+   "discover.tile.psalterBlurb": "Сто и петдесетте псалми, в номерацията на Седемдесетте.",
+   "discover.tile.patristic": "Светоотечески коментар",
+@@ -3027,7 +3028,7 @@
+   "community.title": "Общност",
+   "community.prayTogether": "Молете се заедно",
+   "community.talkTogether": "Разговаряйте заедно",
+-  "community.subtitle": "Говорете за вярата и споделяйте от Писанието.",
++  "community.subtitle": "Говорете за вярата",
+   "community.filterLabel": "Покажи публикации",
+   "community.filterAll": "Всички",
+   "community.filterEmpty": "Все още няма публикации от този вид.",
+@@ -4851,7 +4852,7 @@
+   "press.textActions": "Действия за този текст",
+   "nav.discoverMenu.parishes": "Намерете енория",
+   "discover.tile.parishes": "Намерете енория",
+-  "discover.tile.parishesBlurb": "Официални списъци на енории",
++  "discover.tile.parishesBlurb": "Църква близо до вас",
+   "parishes.title": "Намерете енория",
+   "parishes.intro": "Ако още нямате енория, започнете оттук. Това са списъците на енории, които поддържат самите православни юрисдикции, за да намерите храм близо до вас.",
+   "parishes.leaving": "Тези връзки водят извън Purify. Всяка отваря сайт, поддържан от юрисдикцията, а не от нас.",
+@@ -5109,7 +5110,7 @@
+   "start.liturgy.source.corinthians": "Апостол Павел, Първо послание до коринтяните",
+   "start.liturgy.source.assembly": "Асамблеята на каноничните православни епископи на Съединените американски щати, списъкът ѝ на юрисдикциите",
+   "discover.tile.start": "Нови тук? Започнете оттук",
+-  "discover.tile.startBlurb": "Седем малки стъпки, по ред",
++  "discover.tile.startBlurb": "Седем малки стъпки",
+   "nav.discoverMenu.start": "Започнете оттук",
+   "nav.discoverMenu.chants": "Песнопения",
+   "widget.thisWeek": "Тази седмица",
+diff --git a/lib/i18n/messages/de.json b/lib/i18n/messages/de.json
+index 35e0972a..b6f8b892 100644
+--- a/lib/i18n/messages/de.json
++++ b/lib/i18n/messages/de.json
+@@ -222,27 +222,28 @@
+   "discover.subtitle": "Heilige, Konzile, der Kalender und ein Eingang zur größeren Bibliothek.",
+   "discover.mobileSubtitle": "Die ganze Bibliothek auf einen Blick.",
+   "discover.tile.history": "Orthodoxe Geschichte",
+-  "discover.tile.historyBlurb": "Zweitausend Jahre, alles belegt",
++  "discover.tile.historyBlurb": "Von Christus bis heute",
++  "theology.historyLine": "Zweitausend Jahre, alles belegt",
+   "discover.tile.saints": "Heilige",
+-  "discover.tile.saintsBlurb": "Die Leben der Heiligen, mit ihren Werken zum vollständigen Lesen.",
++  "discover.tile.saintsBlurb": "Leben und Schriften",
+   "discover.tile.councils": "Konzile",
+-  "discover.tile.councilsBlurb": "Die sieben Konzile und frühere Synoden, in eigenen Worten.",
++  "discover.tile.councilsBlurb": "Als Bischöfe zusammenkamen",
+   "discover.tile.theology": "Theologie",
+-  "discover.tile.theologyBlurb": "Die Lehre ausführlich, der Geist der Väter in Essays.",
++  "discover.tile.theologyBlurb": "Der Glaube, erklärt",
+   "discover.tile.apologetics": "Apologetik",
+   "discover.tile.apologeticsBlurb": "Die Verteidigung des Glaubens, die orthodoxe Antwort auf umstrittene Fragen der Lehre und der Geschichte.",
+   "discover.tile.reading": "Lesen",
+-  "discover.tile.readingBlurb": "Die langen Väter, in Ruhe gelesen, ab Ihrer letzten Seite.",
++  "discover.tile.readingBlurb": "Große christliche Bücher",
+   "discover.tile.calendar": "Kalender",
+-  "discover.tile.calendarBlurb": "Jeder Tag des Kirchenjahres, die Fasten, die Tage bis Pascha.",
+-  "discover.tile.chantsBlurb": "Hymnen der Kirche, gesungen, mit dem Text zum Mitlesen.",
+-  "discover.tile.walkthroughsBlurb": "Die Schrift Kapitel für Kapitel, ein Kirchenvater an deiner Seite.",
++  "discover.tile.calendarBlurb": "Feste und Fasten",
++  "discover.tile.chantsBlurb": "Hymnen zum Anhören",
++  "discover.tile.walkthroughsBlurb": "Die Bibel, erklärt",
+   "discover.arrange": "Abschnitte anordnen",
+   "discover.arrangeHint": "Halte einen Abschnitt gedrückt, um ihn zu verschieben, oder verschiebe ihn hier mit den Pfeilen.",
+   "discover.moved": "{name}, jetzt {place} von {total}",
+   "discover.restore": "Ursprüngliche Reihenfolge wiederherstellen",
+   "discover.restored": "Die ursprüngliche Reihenfolge ist wiederhergestellt.",
+-  "discover.tile.shopBlurb": "Ikonen, der Überlieferung treu und von Hand geprüft.",
++  "discover.tile.shopBlurb": "Ikonen und Kreuze",
+   "discover.tile.psalter": "Der Psalter",
+   "discover.tile.psalterBlurb": "Die hundertfünfzig Psalmen, in der Zählung der Septuaginta.",
+   "discover.tile.patristic": "Patristischer Kommentar",
+@@ -3027,7 +3028,7 @@
+   "community.title": "Gemeinschaft",
+   "community.prayTogether": "Gemeinsam beten",
+   "community.talkTogether": "Gemeinsam sprechen",
+-  "community.subtitle": "Sprich über den Glauben und teile, was dir die Schrift gibt.",
++  "community.subtitle": "Über den Glauben sprechen",
+   "community.filterLabel": "Beiträge anzeigen",
+   "community.filterAll": "Alle",
+   "community.filterEmpty": "Davon gibt es noch nichts.",
+@@ -4851,7 +4852,7 @@
+   "prayers.learning.previousLessonNamed": "Vorherige Lektion: {title}",
+   "nav.discoverMenu.parishes": "Eine Gemeinde finden",
+   "discover.tile.parishes": "Eine Gemeinde finden",
+-  "discover.tile.parishesBlurb": "Offizielle Gemeindeverzeichnisse",
++  "discover.tile.parishesBlurb": "Kirchen in der Nähe",
+   "parishes.title": "Eine Gemeinde finden",
+   "parishes.intro": "Wenn Sie noch keine Gemeinde haben, beginnen Sie hier. Dies sind die Gemeindeverzeichnisse, die die orthodoxen Jurisdiktionen selbst führen, damit Sie eine Kirche in Ihrer Nähe finden.",
+   "parishes.leaving": "Diese Links führen aus Purify hinaus. Jeder öffnet eine Website, die von der Jurisdiktion betrieben wird, nicht von uns.",
+@@ -5109,7 +5110,7 @@
+   "start.liturgy.source.corinthians": "Der heilige Paulus, der Erste Brief an die Korinther",
+   "start.liturgy.source.assembly": "Die Versammlung der kanonischen orthodoxen Bischöfe der Vereinigten Staaten von Amerika, ihre Liste der Jurisdiktionen",
+   "discover.tile.start": "Neu hier? Hier beginnen",
+-  "discover.tile.startBlurb": "Sieben Schritte, der Reihe nach",
++  "discover.tile.startBlurb": "Sieben kleine Schritte",
+   "nav.discoverMenu.start": "Hier beginnen",
+   "nav.discoverMenu.chants": "Gesänge",
+   "widget.thisWeek": "Diese Woche",
+diff --git a/lib/i18n/messages/el.json b/lib/i18n/messages/el.json
+index 26ac6d77..7eb97c3e 100644
+--- a/lib/i18n/messages/el.json
++++ b/lib/i18n/messages/el.json
+@@ -222,27 +222,28 @@
+   "discover.subtitle": "Άγιοι, σύνοδοι, ημερολόγιο και μια είσοδος στην ευρύτερη βιβλιοθήκη. Πατήστε ένα πλακίδιο για να ξεκινήσετε.",
+   "discover.mobileSubtitle": "Όλη η βιβλιοθήκη με μια ματιά.",
+   "discover.tile.history": "Ορθόδοξη Ιστορία",
+-  "discover.tile.historyBlurb": "Δύο χιλιάδες χρόνια σε ένα χρονολόγιο, όλα τεκμηριωμένα.",
++  "discover.tile.historyBlurb": "Από τον Χριστό ως σήμερα",
++  "theology.historyLine": "Δύο χιλιάδες χρόνια σε ένα χρονολόγιο, όλα τεκμηριωμένα.",
+   "discover.tile.saints": "Άγιοι",
+-  "discover.tile.saintsBlurb": "Οι βίοι των αγίων, με τα έργα τους ολόκληρα.",
++  "discover.tile.saintsBlurb": "Βίοι και έργα",
+   "discover.tile.councils": "Σύνοδοι",
+-  "discover.tile.councilsBlurb": "Οι επτά Σύνοδοι και οι παλαιότερες, με τα λόγια τους.",
++  "discover.tile.councilsBlurb": "Όταν συνήλθαν οι επίσκοποι",
+   "discover.tile.theology": "Θεολογία",
+-  "discover.tile.theologyBlurb": "Το δόγμα σε βάθος, το φρόνημα των Πατέρων σε δοκίμια.",
++  "discover.tile.theologyBlurb": "Η πίστη εξηγημένη",
+   "discover.tile.apologetics": "Απολογητική",
+   "discover.tile.apologeticsBlurb": "Η υπεράσπιση της Πίστεως, η ορθόδοξη απάντηση σε αμφισβητούμενα ζητήματα δόγματος και ιστορίας.",
+   "discover.tile.reading": "Ανάγνωση",
+-  "discover.tile.readingBlurb": "Οι μεγάλοι Πατέρες, ολόκληροι, από εκεί που σταματήσατε.",
++  "discover.tile.readingBlurb": "Μεγάλα χριστιανικά βιβλία",
+   "discover.tile.calendar": "Ημερολόγιο",
+-  "discover.tile.calendarBlurb": "Κάθε μέρα του εκκλησιαστικού έτους, οι νηστείες, ως το Πάσχα.",
+-  "discover.tile.chantsBlurb": "Ύμνοι της Εκκλησίας, ψαλμένοι, με τα λόγια τους.",
+-  "discover.tile.walkthroughsBlurb": "Η Γραφή, κεφάλαιο το κεφάλαιο",
++  "discover.tile.calendarBlurb": "Γιορτές και νηστείες",
++  "discover.tile.chantsBlurb": "Ακούστε τους ύμνους",
++  "discover.tile.walkthroughsBlurb": "Η Βίβλος εξηγημένη",
+   "discover.arrange": "Διάταξη ενοτήτων",
+   "discover.arrangeHint": "Κρατήστε πατημένη μια ενότητα για να τη μετακινήσετε ή μετακινήστε τη εδώ με τα βέλη.",
+   "discover.moved": "{name}, τώρα {place} από {total}",
+   "discover.restore": "Επαναφορά της αρχικής σειράς",
+   "discover.restored": "Η αρχική σειρά επανήλθε.",
+-  "discover.tile.shopBlurb": "Ορθόδοξες εικόνες, πιστές στην παράδοση, ελεγμένες μία μία.",
++  "discover.tile.shopBlurb": "Εικόνες και σταυροί",
+   "discover.tile.psalter": "Το Ψαλτήρι",
+   "discover.tile.psalterBlurb": "Οι εκατόν πενήντα ψαλμοί, με την αρίθμηση των Εβδομήκοντα.",
+   "discover.tile.patristic": "Πατερικός υπομνηματισμός",
+@@ -3027,7 +3028,7 @@
+   "community.title": "Κοινότητα",
+   "community.prayTogether": "Προσευχηθείτε μαζί",
+   "community.talkTogether": "Συζητήστε μαζί",
+-  "community.subtitle": "Μιλήστε για την πίστη και ό,τι συλλέγετε από τη Γραφή.",
++  "community.subtitle": "Μιλήστε για την πίστη",
+   "community.filterLabel": "Εμφάνιση αναρτήσεων",
+   "community.filterAll": "Όλες",
+   "community.filterEmpty": "Δεν υπάρχει ακόμη τίποτα αυτού του είδους.",
+@@ -4851,7 +4852,7 @@
+   "press.textActions": "Ενέργειες για αυτό το κείμενο",
+   "nav.discoverMenu.parishes": "Βρείτε ενορία",
+   "discover.tile.parishes": "Βρείτε ενορία",
+-  "discover.tile.parishesBlurb": "Επίσημοι κατάλογοι ενοριών",
++  "discover.tile.parishesBlurb": "Μια εκκλησία κοντά σας",
+   "parishes.title": "Βρείτε ενορία",
+   "parishes.intro": "Αν δεν έχετε ακόμη ενορία, ξεκινήστε από εδώ. Αυτοί είναι οι κατάλογοι ενοριών που τηρούν οι ίδιες οι Ορθόδοξες δικαιοδοσίες, για να βρείτε μια εκκλησία κοντά σας.",
+   "parishes.leaving": "Αυτοί οι σύνδεσμοι οδηγούν έξω από το Purify. Ο καθένας ανοίγει έναν ιστότοπο που διαχειρίζεται η δικαιοδοσία, όχι εμείς.",
+@@ -5109,7 +5110,7 @@
+   "start.liturgy.source.corinthians": "Ο απόστολος Παύλος, Α΄ Προς Κορινθίους Επιστολή",
+   "start.liturgy.source.assembly": "Η Συνέλευση των Κανονικών Ορθοδόξων Επισκόπων των Ηνωμένων Πολιτειών της Αμερικής, ο κατάλογος των δικαιοδοσιών της",
+   "discover.tile.start": "Νέοι εδώ; Ξεκινήστε εδώ",
+-  "discover.tile.startBlurb": "Επτά μικρά βήματα, με τη σειρά",
++  "discover.tile.startBlurb": "Επτά μικρά βήματα",
+   "nav.discoverMenu.start": "Ξεκινήστε εδώ",
+   "nav.discoverMenu.chants": "Ψαλμωδίες",
+   "widget.thisWeek": "Αυτή την εβδομάδα",
+diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
+index b464565d..0eb6a6ab 100644
+--- a/lib/i18n/messages/en.json
++++ b/lib/i18n/messages/en.json
+@@ -222,27 +222,28 @@
+   "discover.subtitle": "Saints, councils, the calendar, and a way into the wider library.",
+   "discover.mobileSubtitle": "The whole library at a glance.",
+   "discover.tile.history": "Orthodox History",
+-  "discover.tile.historyBlurb": "Two thousand years on one timeline, every event sourced.",
++  "discover.tile.historyBlurb": "From Christ to today",
++  "theology.historyLine": "Two thousand years on one timeline, every event sourced.",
+   "discover.tile.saints": "Saints",
+-  "discover.tile.saintsBlurb": "The lives of the saints, with their works to read in full.",
++  "discover.tile.saintsBlurb": "Lives and writings",
+   "discover.tile.councils": "Councils",
+-  "discover.tile.councilsBlurb": "The seven Councils and earlier synods, in their own words.",
++  "discover.tile.councilsBlurb": "When bishops met",
+   "discover.tile.theology": "Theology",
+-  "discover.tile.theologyBlurb": "Doctrine studied at length, the mind of the Fathers in essays.",
++  "discover.tile.theologyBlurb": "The faith, explained",
+   "discover.tile.apologetics": "Apologetics",
+   "discover.tile.apologeticsBlurb": "The defence of the Faith, the Orthodox answer to disputed questions of doctrine and history.",
+   "discover.tile.reading": "Reading",
+-  "discover.tile.readingBlurb": "The long Fathers, read at length, from where you left off.",
++  "discover.tile.readingBlurb": "Great Christian books",
+   "discover.tile.calendar": "Calendar",
+-  "discover.tile.calendarBlurb": "Every day of the Church's year, the fasts, the count to Pascha.",
+-  "discover.tile.chantsBlurb": "Hymns of the Church, sung, with the words to follow.",
+-  "discover.tile.walkthroughsBlurb": "Scripture walked a chapter at a time, a Father beside you.",
++  "discover.tile.calendarBlurb": "Feasts and fasts",
++  "discover.tile.chantsBlurb": "Hear the hymns",
++  "discover.tile.walkthroughsBlurb": "The Bible, explained",
+   "discover.arrange": "Arrange sections",
+   "discover.arrangeHint": "Hold a section to move it, or move it here with the arrows.",
+   "discover.moved": "{name}, now {place} of {total}",
+   "discover.restore": "Restore the original order",
+   "discover.restored": "The original order is back.",
+-  "discover.tile.shopBlurb": "Orthodox icons, faithful to the tradition, inspected by hand.",
++  "discover.tile.shopBlurb": "Icons and crosses",
+   "discover.tile.psalter": "The Psalter",
+   "discover.tile.psalterBlurb": "The hundred fifty psalms, in the Septuagint numbering.",
+   "discover.tile.patristic": "Patristic commentary",
+@@ -3035,7 +3036,7 @@
+   "community.title": "Community",
+   "community.prayTogether": "Pray together",
+   "community.talkTogether": "Talk together",
+-  "community.subtitle": "Talk about the faith, and share what you gather from Scripture.",
++  "community.subtitle": "Talk about the faith",
+   "community.filterLabel": "Show posts",
+   "community.filterAll": "All",
+   "community.filterEmpty": "Nothing of this kind yet.",
+@@ -4876,7 +4877,7 @@
+   "prayers.learning.previousLessonNamed": "Previous lesson: {title}",
+   "nav.discoverMenu.parishes": "Find a parish",
+   "discover.tile.parishes": "Find a parish",
+-  "discover.tile.parishesBlurb": "Official parish directories",
++  "discover.tile.parishesBlurb": "A church near you",
+   "parishes.title": "Find a parish",
+   "parishes.intro": "If you do not have a parish yet, start here. These are the parish directories the Orthodox jurisdictions keep themselves, so you can find a church near you.",
+   "parishes.leaving": "These links leave Purify. Each one opens a website run by the jurisdiction, not by us.",
+@@ -5151,7 +5152,7 @@
+   "start.liturgy.source.corinthians": "St Paul, the First Epistle to the Corinthians",
+   "start.liturgy.source.assembly": "The Assembly of Canonical Orthodox Bishops of the United States of America, its list of jurisdictions",
+   "discover.tile.start": "New here? Start here",
+-  "discover.tile.startBlurb": "Seven small steps, in order",
++  "discover.tile.startBlurb": "Seven small steps",
+   "nav.discoverMenu.start": "Start here",
+   "nav.discoverMenu.chants": "Chants",
+   "widget.thisWeek": "This week",
+diff --git a/lib/i18n/messages/es.json b/lib/i18n/messages/es.json
+index f4a093ff..c3250c6b 100644
+--- a/lib/i18n/messages/es.json
++++ b/lib/i18n/messages/es.json
+@@ -222,27 +222,28 @@
+   "discover.subtitle": "Santos, concilios, el calendario y una entrada a la biblioteca completa. Toque un mosaico para comenzar.",
+   "discover.mobileSubtitle": "Toda la biblioteca a la vista.",
+   "discover.tile.history": "Historia ortodoxa",
+-  "discover.tile.historyBlurb": "Dos mil años en una línea de tiempo, todo con su fuente.",
++  "discover.tile.historyBlurb": "De Cristo hasta hoy",
++  "theology.historyLine": "Dos mil años en una línea de tiempo, todo con su fuente.",
+   "discover.tile.saints": "Santos",
+-  "discover.tile.saintsBlurb": "Las vidas de los santos, con sus obras para leer completas.",
++  "discover.tile.saintsBlurb": "Vidas y escritos",
+   "discover.tile.councils": "Concilios",
+-  "discover.tile.councilsBlurb": "Los siete Concilios y los sínodos previos, en sus propias palabras.",
++  "discover.tile.councilsBlurb": "Cuando se reunieron los obispos",
+   "discover.tile.theology": "Teología",
+-  "discover.tile.theologyBlurb": "La doctrina a fondo, la mente de los Padres en ensayos.",
++  "discover.tile.theologyBlurb": "La fe, explicada",
+   "discover.tile.apologetics": "Apologética",
+   "discover.tile.apologeticsBlurb": "La defensa de la fe, la respuesta ortodoxa a las cuestiones disputadas de doctrina e historia.",
+   "discover.tile.reading": "Lectura",
+-  "discover.tile.readingBlurb": "Los Padres extensos, leídos con calma, desde donde lo dejaste.",
++  "discover.tile.readingBlurb": "Grandes libros cristianos",
+   "discover.tile.calendar": "Calendario",
+-  "discover.tile.calendarBlurb": "Cada día del año de la Iglesia, los ayunos y la cuenta hasta Pascua.",
+-  "discover.tile.chantsBlurb": "Himnos de la Iglesia, cantados, con la letra para seguirlos.",
+-  "discover.tile.walkthroughsBlurb": "La Escritura recorrida capítulo a capítulo, con un Padre a tu lado.",
++  "discover.tile.calendarBlurb": "Fiestas y ayunos",
++  "discover.tile.chantsBlurb": "Escucha los himnos",
++  "discover.tile.walkthroughsBlurb": "La Biblia, explicada",
+   "discover.arrange": "Ordenar las secciones",
+   "discover.arrangeHint": "Mantén pulsada una sección para moverla, o muévela aquí con las flechas.",
+   "discover.moved": "{name}, ahora {place} de {total}",
+   "discover.restore": "Restaurar el orden original",
+   "discover.restored": "Se ha restaurado el orden original.",
+-  "discover.tile.shopBlurb": "Iconos ortodoxos, fieles a la tradición, revisados a mano.",
++  "discover.tile.shopBlurb": "Iconos y cruces",
+   "discover.tile.psalter": "El Salterio",
+   "discover.tile.psalterBlurb": "Los ciento cincuenta salmos, en la numeración de la Septuaginta.",
+   "discover.tile.patristic": "Comentario patrístico",
+@@ -3030,7 +3031,7 @@
+   "community.title": "Comunidad",
+   "community.prayTogether": "Orar juntos",
+   "community.talkTogether": "Conversar juntos",
+-  "community.subtitle": "Conversa sobre la fe y comparte lo que recoges de la Escritura.",
++  "community.subtitle": "Conversa sobre la fe",
+   "community.filterLabel": "Mostrar publicaciones",
+   "community.filterAll": "Todas",
+   "community.filterEmpty": "Todavía no hay nada de este tipo.",
+@@ -4861,7 +4862,7 @@
+   "press.textActions": "Acciones para este texto",
+   "nav.discoverMenu.parishes": "Encontrar una parroquia",
+   "discover.tile.parishes": "Encontrar una parroquia",
+-  "discover.tile.parishesBlurb": "Listas oficiales de parroquias",
++  "discover.tile.parishesBlurb": "Una iglesia cerca de ti",
+   "parishes.title": "Encontrar una parroquia",
+   "parishes.intro": "Si aún no tiene parroquia, empiece aquí. Estos son los directorios de parroquias que mantienen las propias jurisdicciones ortodoxas, para que encuentre una iglesia cerca de usted.",
+   "parishes.leaving": "Estos enlaces salen de Purify. Cada uno abre un sitio web gestionado por la jurisdicción, no por nosotros.",
+@@ -5119,7 +5120,7 @@
+   "start.liturgy.source.corinthians": "San Pablo, la Primera Epístola a los Corintios",
+   "start.liturgy.source.assembly": "La Asamblea de Obispos Ortodoxos Canónicos de los Estados Unidos de América, su lista de jurisdicciones",
+   "discover.tile.start": "¿Nuevo aquí? Empiece aquí",
+-  "discover.tile.startBlurb": "Siete pequeños pasos, en orden",
++  "discover.tile.startBlurb": "Siete pequeños pasos",
+   "nav.discoverMenu.start": "Empiece aquí",
+   "nav.discoverMenu.chants": "Cantos",
+   "widget.thisWeek": "Esta semana",
+diff --git a/lib/i18n/messages/fil.json b/lib/i18n/messages/fil.json
+index 3eb8bd83..e6fefd78 100644
+--- a/lib/i18n/messages/fil.json
++++ b/lib/i18n/messages/fil.json
+@@ -222,27 +222,28 @@
+   "discover.subtitle": "Mga santo, konsilyo, ang kalendaryo, at isang daan patungo sa mas malawak na aklatan.",
+   "discover.mobileSubtitle": "Ang buong aklatan sa isang sulyap.",
+   "discover.tile.history": "Kasaysayang Ortodokso",
+-  "discover.tile.historyBlurb": "2,000 taon sa isang timeline",
++  "discover.tile.historyBlurb": "Mula kay Kristo hanggang ngayon",
++  "theology.historyLine": "2,000 taon sa isang timeline",
+   "discover.tile.saints": "Mga Santo",
+-  "discover.tile.saintsBlurb": "Ang mga buhay ng mga santo, at ang buo nilang mga akda.",
++  "discover.tile.saintsBlurb": "Mga buhay at akda",
+   "discover.tile.councils": "Mga Konsilyo",
+-  "discover.tile.councilsBlurb": "Ang pitong Konsilyo at mga naunang sinodo, sa salita nila.",
++  "discover.tile.councilsBlurb": "Nang magtipon ang mga obispo",
+   "discover.tile.theology": "Teolohiya",
+-  "discover.tile.theologyBlurb": "Ang doktrina nang malalim, ang isip ng mga Ama sa sanaysay.",
++  "discover.tile.theologyBlurb": "Paliwanag sa pananampalataya",
+   "discover.tile.apologetics": "Apolohetika",
+   "discover.tile.apologeticsBlurb": "Ang pagtatanggol sa Pananampalataya, ang sagot ng Ortodoksiya sa mga pinagtatalunang tanong ng doktrina at kasaysayan.",
+   "discover.tile.reading": "Pagbabasa",
+-  "discover.tile.readingBlurb": "Ang mahahabang akda ng mga Ama, mula sa huling tinigilan mo.",
++  "discover.tile.readingBlurb": "Mga dakilang aklat na Kristiyano",
+   "discover.tile.calendar": "Kalendaryo",
+-  "discover.tile.calendarBlurb": "Ang taon ng Simbahan, ang mga ayuno, ang bilang sa Pascha.",
+-  "discover.tile.chantsBlurb": "Mga himno ng Simbahan, inaawit, kasama ang mga salita.",
+-  "discover.tile.walkthroughsBlurb": "Ang Kasulatan, bawat kabanata",
++  "discover.tile.calendarBlurb": "Mga kapistahan at ayuno",
++  "discover.tile.chantsBlurb": "Pakinggan ang mga himno",
++  "discover.tile.walkthroughsBlurb": "Paliwanag sa Bibliya",
+   "discover.arrange": "Ayusin ang mga seksyon",
+   "discover.arrangeHint": "Pindutin nang matagal ang isang seksyon para ilipat ito, o ilipat ito rito gamit ang mga arrow.",
+   "discover.moved": "{name}, ngayon {place} ng {total}",
+   "discover.restore": "Ibalik ang orihinal na ayos",
+   "discover.restored": "Naibalik na ang orihinal na ayos.",
+-  "discover.tile.shopBlurb": "Mga ikonong Ortodokso, tapat sa tradisyon, siniyasat isa-isa.",
++  "discover.tile.shopBlurb": "Mga ikono at krus",
+   "discover.tile.psalter": "Ang Salterio",
+   "discover.tile.psalterBlurb": "Ang isandaan at limampung salmo, sa pagbilang ng Septuaginta.",
+   "discover.tile.patristic": "Komentaryong patristiko",
+@@ -3027,7 +3028,7 @@
+   "community.title": "Komunidad",
+   "community.prayTogether": "Manalangin nang sama-sama",
+   "community.talkTogether": "Mag-usap nang sama-sama",
+-  "community.subtitle": "Usapang pananampalataya, at ang natitipon mo sa Kasulatan.",
++  "community.subtitle": "Pag-usapan ang pananampalataya",
+   "community.filterLabel": "Ipakita ang mga post",
+   "community.filterAll": "Lahat",
+   "community.filterEmpty": "Wala pang ganitong uri.",
+@@ -4851,7 +4852,7 @@
+   "press.textActions": "Mga aksyon para sa tekstong ito",
+   "nav.discoverMenu.parishes": "Maghanap ng parokya",
+   "discover.tile.parishes": "Maghanap ng parokya",
+-  "discover.tile.parishesBlurb": "Mga opisyal na talaan ng parokya",
++  "discover.tile.parishesBlurb": "Simbahang malapit sa iyo",
+   "parishes.title": "Maghanap ng parokya",
+   "parishes.intro": "Kung wala pa kayong parokya, dito magsimula. Ito ang mga talaan ng parokya na iniingatan mismo ng mga hurisdiksiyong Ortodokso, upang makahanap kayo ng simbahang malapit sa inyo.",
+   "parishes.leaving": "Lumalabas sa Purify ang mga link na ito. Bawat isa ay nagbubukas ng website na pinatatakbo ng hurisdiksiyon, hindi namin.",
+@@ -5109,7 +5110,7 @@
+   "start.liturgy.source.corinthians": "San Pablo, ang Unang Sulat sa mga Taga-Corinto",
+   "start.liturgy.source.assembly": "Ang Kapulungan ng mga Kanonikong Obispong Ortodokso ng Estados Unidos ng Amerika, ang talaan nito ng mga hurisdiksiyon",
+   "discover.tile.start": "Bago rito? Dito magsimula",
+-  "discover.tile.startBlurb": "Pitong hakbang, sunod-sunod",
++  "discover.tile.startBlurb": "Pitong maliliit na hakbang",
+   "nav.discoverMenu.start": "Dito magsimula",
+   "nav.discoverMenu.chants": "Mga Awit",
+   "widget.thisWeek": "Ngayong linggo",
+diff --git a/lib/i18n/messages/fr.json b/lib/i18n/messages/fr.json
+index 7f13e3b6..2d2c1f39 100644
+--- a/lib/i18n/messages/fr.json
++++ b/lib/i18n/messages/fr.json
+@@ -222,27 +222,28 @@
+   "discover.subtitle": "Saints, conciles, calendrier et une entrée vers la bibliothèque entière.",
+   "discover.mobileSubtitle": "Toute la bibliothèque d'un coup d'œil.",
+   "discover.tile.history": "Histoire orthodoxe",
+-  "discover.tile.historyBlurb": "Deux mille ans sur une seule frise, chaque événement sourcé.",
++  "discover.tile.historyBlurb": "Du Christ à nos jours",
++  "theology.historyLine": "Deux mille ans sur une seule frise, chaque événement sourcé.",
+   "discover.tile.saints": "Saints",
+-  "discover.tile.saintsBlurb": "Les vies des saints, avec leurs œuvres à lire intégralement.",
++  "discover.tile.saintsBlurb": "Vies et écrits",
+   "discover.tile.councils": "Conciles",
+-  "discover.tile.councilsBlurb": "Les sept Conciles et les synodes antérieurs, dans leurs mots.",
++  "discover.tile.councilsBlurb": "Quand les évêques se sont réunis",
+   "discover.tile.theology": "Théologie",
+-  "discover.tile.theologyBlurb": "La doctrine approfondie, la pensée des Pères en essais.",
++  "discover.tile.theologyBlurb": "La foi expliquée",
+   "discover.tile.apologetics": "Apologétique",
+   "discover.tile.apologeticsBlurb": "La défense de la foi, la réponse orthodoxe aux questions débattues de doctrine et d'histoire.",
+   "discover.tile.reading": "Lecture",
+-  "discover.tile.readingBlurb": "Les Pères au long cours, lus sans hâte, là où vous en étiez.",
++  "discover.tile.readingBlurb": "Grands livres chrétiens",
+   "discover.tile.calendar": "Calendrier",
+-  "discover.tile.calendarBlurb": "L'année de l'Église, ses jeûnes, et le compte jusqu'à Pâques.",
+-  "discover.tile.chantsBlurb": "Les hymnes de l'Église, chantées, avec les paroles à suivre.",
+-  "discover.tile.walkthroughsBlurb": "L'Écriture chapitre par chapitre, avec un Père à vos côtés.",
++  "discover.tile.calendarBlurb": "Fêtes et jeûnes",
++  "discover.tile.chantsBlurb": "Écoutez les hymnes",
++  "discover.tile.walkthroughsBlurb": "La Bible expliquée",
+   "discover.arrange": "Organiser les sections",
+   "discover.arrangeHint": "Maintenez une section pour la déplacer, ou déplacez-la ici avec les flèches.",
+   "discover.moved": "{name}, maintenant {place} sur {total}",
+   "discover.restore": "Rétablir l'ordre d'origine",
+   "discover.restored": "L'ordre d'origine est rétabli.",
+-  "discover.tile.shopBlurb": "Icônes orthodoxes, fidèles à la tradition, vérifiées à la main.",
++  "discover.tile.shopBlurb": "Icônes et croix",
+   "discover.tile.psalter": "Le Psautier",
+   "discover.tile.psalterBlurb": "Les cent cinquante psaumes, selon la numérotation de la Septante.",
+   "discover.tile.patristic": "Commentaire patristique",
+@@ -3032,7 +3033,7 @@
+   "community.title": "Communauté",
+   "community.prayTogether": "Prier ensemble",
+   "community.talkTogether": "Parler ensemble",
+-  "community.subtitle": "Parlez de la foi et partagez ce que vous recueillez de l’Écriture.",
++  "community.subtitle": "Parlez de la foi",
+   "community.filterLabel": "Afficher les publications",
+   "community.filterAll": "Tout",
+   "community.filterEmpty": "Rien de ce genre pour l’instant.",
+@@ -4880,7 +4881,7 @@
+   "press.textActions": "Actions pour ce texte",
+   "nav.discoverMenu.parishes": "Trouver une paroisse",
+   "discover.tile.parishes": "Trouver une paroisse",
+-  "discover.tile.parishesBlurb": "Annuaires officiels des paroisses",
++  "discover.tile.parishesBlurb": "Une église près de chez vous",
+   "parishes.title": "Trouver une paroisse",
+   "parishes.intro": "Si vous n'avez pas encore de paroisse, commencez ici. Voici les annuaires de paroisses que tiennent les juridictions orthodoxes elles-mêmes, pour trouver une église près de chez vous.",
+   "parishes.leaving": "Ces liens quittent Purify. Chacun ouvre un site géré par la juridiction, et non par nous.",
+@@ -5138,7 +5139,7 @@
+   "start.liturgy.source.corinthians": "Saint Paul, la Première Épître aux Corinthiens",
+   "start.liturgy.source.assembly": "L'Assemblée des évêques orthodoxes canoniques des États-Unis d'Amérique, sa liste des juridictions",
+   "discover.tile.start": "Nouveau ici ? Commencez ici",
+-  "discover.tile.startBlurb": "Sept petits pas, dans l'ordre",
++  "discover.tile.startBlurb": "Sept petits pas",
+   "nav.discoverMenu.start": "Commencez ici",
+   "nav.discoverMenu.chants": "Chants",
+   "widget.thisWeek": "Cette semaine",
+diff --git a/lib/i18n/messages/hu.json b/lib/i18n/messages/hu.json
+index e5e26522..f943badb 100644
+--- a/lib/i18n/messages/hu.json
++++ b/lib/i18n/messages/hu.json
+@@ -222,27 +222,28 @@
+   "discover.subtitle": "Szentek, zsinatok, a naptár, és út a tágabb könyvtárba.",
+   "discover.mobileSubtitle": "A teljes könyvtár egy pillantásra.",
+   "discover.tile.history": "Ortodox történelem",
+-  "discover.tile.historyBlurb": "Kétezer év egyetlen idővonalon, minden esemény forrással.",
++  "discover.tile.historyBlurb": "Krisztustól máig",
++  "theology.historyLine": "Kétezer év egyetlen idővonalon, minden esemény forrással.",
+   "discover.tile.saints": "Szentek",
+-  "discover.tile.saintsBlurb": "A szentek élete, és a műveik teljes szövegükben olvasva.",
++  "discover.tile.saintsBlurb": "Életük és írásaik",
+   "discover.tile.councils": "Zsinatok",
+-  "discover.tile.councilsBlurb": "A hét egyetemes zsinat és a korábbiak, saját szavaikkal.",
++  "discover.tile.councilsBlurb": "Amikor a püspökök összegyűltek",
+   "discover.tile.theology": "Teológia",
+-  "discover.tile.theologyBlurb": "A tanítás alaposan, az atyák gondolkodása tanulmányokban.",
++  "discover.tile.theologyBlurb": "A hit, érthetően",
+   "discover.tile.apologetics": "Apologetika",
+   "discover.tile.apologeticsBlurb": "A hit védelme, az ortodox válasz a tanítás és a történelem vitatott kérdéseire.",
+   "discover.tile.reading": "Olvasás",
+-  "discover.tile.readingBlurb": "A nagy atyák hosszan olvasva, onnan, ahol abbahagytad.",
++  "discover.tile.readingBlurb": "Nagy keresztény könyvek",
+   "discover.tile.calendar": "Naptár",
+-  "discover.tile.calendarBlurb": "Az egyházi év minden napja, a böjtök, a napok Pászkáig.",
+-  "discover.tile.chantsBlurb": "Az Egyház himnuszai, énekelve, követhető szöveggel.",
+-  "discover.tile.walkthroughsBlurb": "A Szentírás fejezetről fejezetre, egy egyházatyával melletted.",
++  "discover.tile.calendarBlurb": "Ünnepek és böjtök",
++  "discover.tile.chantsBlurb": "Hallgasd a himnuszokat",
++  "discover.tile.walkthroughsBlurb": "A Biblia, érthetően",
+   "discover.arrange": "Szakaszok sorrendje",
+   "discover.arrangeHint": "Tartsd lenyomva a szakaszt az áthelyezéshez, vagy helyezd át itt a nyilakkal.",
+   "discover.moved": "{name}, most {place}., összesen {total}",
+   "discover.restore": "Eredeti sorrend visszaállítása",
+   "discover.restored": "Visszaállt az eredeti sorrend.",
+-  "discover.tile.shopBlurb": "Ikonok, hűek a hagyományhoz, kézzel ellenőrizve.",
++  "discover.tile.shopBlurb": "Ikonok és keresztek",
+   "discover.tile.psalter": "A Zsoltároskönyv",
+   "discover.tile.psalterBlurb": "A százötven zsoltár, a Septuaginta számozása szerint.",
+   "discover.tile.patristic": "Atyai magyarázat",
+@@ -3027,7 +3028,7 @@
+   "community.title": "Közösség",
+   "community.prayTogether": "Imádkozzunk együtt",
+   "community.talkTogether": "Beszélgessünk együtt",
+-  "community.subtitle": "Beszélgess a hitről, és oszd meg, amit a Szentírásból gyűjtesz.",
++  "community.subtitle": "Beszélgess a hitről",
+   "community.filterLabel": "Bejegyzések megjelenítése",
+   "community.filterAll": "Összes",
+   "community.filterEmpty": "Ilyen bejegyzés még nincs.",
+@@ -4851,7 +4852,7 @@
+   "press.textActions": "Műveletek ehhez a szöveghez",
+   "nav.discoverMenu.parishes": "Keress egyházközséget",
+   "discover.tile.parishes": "Keress egyházközséget",
+-  "discover.tile.parishesBlurb": "Hivatalos jegyzékek",
++  "discover.tile.parishesBlurb": "Templom a közeledben",
+   "parishes.title": "Keress egyházközséget",
+   "parishes.intro": "Ha még nincs egyházközséged, kezdd itt. Ezek azok az egyházközségi jegyzékek, amelyeket maguk az ortodox joghatóságok vezetnek, hogy találj egy templomot a közeledben.",
+   "parishes.leaving": "Ezek a hivatkozások kivezetnek a Purifyból. Mindegyik egy olyan webhelyet nyit meg, amelyet a joghatóság működtet, nem mi.",
+@@ -5109,7 +5110,7 @@
+   "start.liturgy.source.corinthians": "Szent Pál, a korintusiakhoz írt első levél",
+   "start.liturgy.source.assembly": "Az Amerikai Egyesült Államok Kanonikus Ortodox Püspökeinek Gyűlése, a joghatóságok jegyzéke",
+   "discover.tile.start": "Új vagy itt? Kezdd itt",
+-  "discover.tile.startBlurb": "Hét kis lépés, sorban",
++  "discover.tile.startBlurb": "Hét kis lépés",
+   "nav.discoverMenu.start": "Kezdd itt",
+   "nav.discoverMenu.chants": "Énekek",
+   "widget.thisWeek": "Ez a hét",
+diff --git a/lib/i18n/messages/id.json b/lib/i18n/messages/id.json
+index 45c778f7..20d20096 100644
+--- a/lib/i18n/messages/id.json
++++ b/lib/i18n/messages/id.json
+@@ -222,27 +222,28 @@
+   "discover.subtitle": "Para santo, konsili, kalender, dan jalan masuk ke perpustakaan yang lebih luas.",
+   "discover.mobileSubtitle": "Seluruh perpustakaan dalam sekilas pandang.",
+   "discover.tile.history": "Sejarah Ortodoks",
+-  "discover.tile.historyBlurb": "Dua ribu tahun dalam satu garis waktu, semua bersumber jelas.",
++  "discover.tile.historyBlurb": "Dari Kristus hingga kini",
++  "theology.historyLine": "Dua ribu tahun dalam satu garis waktu, semua bersumber jelas.",
+   "discover.tile.saints": "Para Kudus",
+-  "discover.tile.saintsBlurb": "Riwayat para santo, beserta karya mereka secara utuh.",
++  "discover.tile.saintsBlurb": "Riwayat dan tulisan",
+   "discover.tile.councils": "Konsili",
+-  "discover.tile.councilsBlurb": "Tujuh Konsili dan sinode sebelumnya, dalam kata mereka.",
++  "discover.tile.councilsBlurb": "Saat para uskup bersidang",
+   "discover.tile.theology": "Teologi",
+-  "discover.tile.theologyBlurb": "Ajaran iman secara mendalam, pikiran para Bapa dalam esai.",
++  "discover.tile.theologyBlurb": "Penjelasan iman",
+   "discover.tile.apologetics": "Apologetika",
+   "discover.tile.apologeticsBlurb": "Pembelaan Iman, jawaban Ortodoks atas pertanyaan ajaran dan sejarah yang diperdebatkan.",
+   "discover.tile.reading": "Bacaan",
+-  "discover.tile.readingBlurb": "Karya panjang para Bapa Gereja, dari halaman terakhir Anda.",
++  "discover.tile.readingBlurb": "Buku-buku Kristen agung",
+   "discover.tile.calendar": "Kalender",
+-  "discover.tile.calendarBlurb": "Tiap hari dalam tahun Gereja, masa puasa, hitungan ke Paskah.",
+-  "discover.tile.chantsBlurb": "Himne Gereja, dinyanyikan, dengan liriknya untuk diikuti.",
+-  "discover.tile.walkthroughsBlurb": "Kitab Suci pasal demi pasal, ditemani seorang Bapa Gereja.",
++  "discover.tile.calendarBlurb": "Hari raya dan puasa",
++  "discover.tile.chantsBlurb": "Dengarkan himne",
++  "discover.tile.walkthroughsBlurb": "Penjelasan Alkitab",
+   "discover.arrange": "Atur urutan bagian",
+   "discover.arrangeHint": "Tahan sebuah bagian untuk memindahkannya, atau pindahkan di sini dengan panah.",
+   "discover.moved": "{name}, sekarang {place} dari {total}",
+   "discover.restore": "Kembalikan urutan semula",
+   "discover.restored": "Urutan semula sudah kembali.",
+-  "discover.tile.shopBlurb": "Ikon Ortodoks, setia pada Tradisi, diperiksa satu per satu.",
++  "discover.tile.shopBlurb": "Ikon dan salib",
+   "discover.tile.psalter": "Kitab Mazmur",
+   "discover.tile.psalterBlurb": "Seratus lima puluh mazmur, dengan penomoran Septuaginta.",
+   "discover.tile.patristic": "Tafsir patristik",
+@@ -3025,7 +3026,7 @@
+   "community.title": "Komunitas",
+   "community.prayTogether": "Berdoa bersama",
+   "community.talkTogether": "Berbincang bersama",
+-  "community.subtitle": "Bicarakan iman, bagikan yang Anda kumpulkan dari Kitab Suci.",
++  "community.subtitle": "Bicarakan iman",
+   "community.filterLabel": "Tampilkan kiriman",
+   "community.filterAll": "Semua",
+   "community.filterEmpty": "Belum ada kiriman jenis ini.",
+@@ -4848,7 +4849,7 @@
+   "press.textActions": "Tindakan untuk teks ini",
+   "nav.discoverMenu.parishes": "Temukan paroki",
+   "discover.tile.parishes": "Temukan paroki",
+-  "discover.tile.parishesBlurb": "Direktori resmi paroki",
++  "discover.tile.parishesBlurb": "Gereja di dekat Anda",
+   "parishes.title": "Temukan paroki",
+   "parishes.intro": "Jika Anda belum memiliki paroki, mulailah di sini. Inilah direktori paroki yang dikelola sendiri oleh yurisdiksi-yurisdiksi Ortodoks, agar Anda dapat menemukan gereja di dekat Anda.",
+   "parishes.leaving": "Tautan ini keluar dari Purify. Masing-masing membuka situs web yang dikelola oleh yurisdiksi, bukan oleh kami.",
+@@ -5106,7 +5107,7 @@
+   "start.liturgy.source.corinthians": "Santo Paulus, Surat Pertama kepada Jemaat di Korintus",
+   "start.liturgy.source.assembly": "Majelis Uskup Ortodoks Kanonik Amerika Serikat, daftar yurisdiksinya",
+   "discover.tile.start": "Baru di sini? Mulai di sini",
+-  "discover.tile.startBlurb": "Tujuh langkah kecil, berurutan",
++  "discover.tile.startBlurb": "Tujuh langkah kecil",
+   "nav.discoverMenu.start": "Mulai di sini",
+   "nav.discoverMenu.chants": "Kidung",
+   "widget.thisWeek": "Minggu ini",
+diff --git a/lib/i18n/messages/it.json b/lib/i18n/messages/it.json
+index ffa791f1..14c43eb2 100644
+--- a/lib/i18n/messages/it.json
++++ b/lib/i18n/messages/it.json
+@@ -222,27 +222,28 @@
+   "discover.subtitle": "Santi, concili, calendario e un'entrata alla biblioteca intera. Tocca una tessera per cominciare.",
+   "discover.mobileSubtitle": "Tutta la biblioteca a colpo d'occhio.",
+   "discover.tile.history": "Storia ortodossa",
+-  "discover.tile.historyBlurb": "Duemila anni su una linea del tempo, ogni evento con fonte.",
++  "discover.tile.historyBlurb": "Da Cristo a oggi",
++  "theology.historyLine": "Duemila anni su una linea del tempo, ogni evento con fonte.",
+   "discover.tile.saints": "Santi",
+-  "discover.tile.saintsBlurb": "Le vite dei santi, con le loro opere da leggere per intero.",
++  "discover.tile.saintsBlurb": "Vite e scritti",
+   "discover.tile.councils": "Concili",
+-  "discover.tile.councilsBlurb": "I sette Concili e i sinodi precedenti, nelle loro parole.",
++  "discover.tile.councilsBlurb": "Quando i vescovi si riunirono",
+   "discover.tile.theology": "Teologia",
+-  "discover.tile.theologyBlurb": "La dottrina per esteso, il pensiero dei Padri in saggi.",
++  "discover.tile.theologyBlurb": "La fede, spiegata",
+   "discover.tile.apologetics": "Apologetica",
+   "discover.tile.apologeticsBlurb": "La difesa della Fede, la risposta ortodossa alle questioni dibattute di dottrina e di storia.",
+   "discover.tile.reading": "Lettura",
+-  "discover.tile.readingBlurb": "I Padri più ampi, letti per intero, da dove ti eri fermato.",
++  "discover.tile.readingBlurb": "Grandi libri cristiani",
+   "discover.tile.calendar": "Calendario",
+-  "discover.tile.calendarBlurb": "Ogni giorno dell'anno liturgico, i digiuni, il conto fino a Pasqua.",
+-  "discover.tile.chantsBlurb": "Gli inni della Chiesa, cantati, con le parole da seguire.",
+-  "discover.tile.walkthroughsBlurb": "La Scrittura un capitolo alla volta, con un Padre accanto a te.",
++  "discover.tile.calendarBlurb": "Feste e digiuni",
++  "discover.tile.chantsBlurb": "Ascolta gli inni",
++  "discover.tile.walkthroughsBlurb": "La Bibbia, spiegata",
+   "discover.arrange": "Ordina le sezioni",
+   "discover.arrangeHint": "Tieni premuta una sezione per spostarla, o spostala qui con le frecce.",
+   "discover.moved": "{name}, ora {place} di {total}",
+   "discover.restore": "Ripristina l'ordine originale",
+   "discover.restored": "L'ordine originale è stato ripristinato.",
+-  "discover.tile.shopBlurb": "Icone ortodosse, fedeli alla tradizione, controllate a mano.",
++  "discover.tile.shopBlurb": "Icone e croci",
+   "discover.tile.psalter": "Il Salterio",
+   "discover.tile.psalterBlurb": "I centocinquanta salmi, nella numerazione dei Settanta.",
+   "discover.tile.patristic": "Commento patristico",
+@@ -3030,7 +3031,7 @@
+   "community.title": "Comunità",
+   "community.prayTogether": "Pregare insieme",
+   "community.talkTogether": "Parlare insieme",
+-  "community.subtitle": "Parla della fede e condividi ciò che raccogli dalla Scrittura.",
++  "community.subtitle": "Parla della fede",
+   "community.filterLabel": "Mostra i post",
+   "community.filterAll": "Tutti",
+   "community.filterEmpty": "Ancora niente di questo tipo.",
+@@ -4856,7 +4857,7 @@
+   "press.textActions": "Azioni per questo testo",
+   "nav.discoverMenu.parishes": "Trova una parrocchia",
+   "discover.tile.parishes": "Trova una parrocchia",
+-  "discover.tile.parishesBlurb": "Elenchi ufficiali delle parrocchie",
++  "discover.tile.parishesBlurb": "Una chiesa vicino a te",
+   "parishes.title": "Trova una parrocchia",
+   "parishes.intro": "Se non hai ancora una parrocchia, comincia da qui. Questi sono gli elenchi delle parrocchie tenuti dalle stesse giurisdizioni ortodosse, per trovare una chiesa vicino a te.",
+   "parishes.leaving": "Questi link escono da Purify. Ognuno apre un sito gestito dalla giurisdizione, non da noi.",
+@@ -5114,7 +5115,7 @@
+   "start.liturgy.source.corinthians": "San Paolo, la Prima Epistola ai Corinzi",
+   "start.liturgy.source.assembly": "L'Assemblea dei Vescovi Ortodossi Canonici degli Stati Uniti d'America, il suo elenco delle giurisdizioni",
+   "discover.tile.start": "Nuovo qui? Comincia da qui",
+-  "discover.tile.startBlurb": "Sette piccoli passi, in ordine",
++  "discover.tile.startBlurb": "Sette piccoli passi",
+   "nav.discoverMenu.start": "Comincia da qui",
+   "nav.discoverMenu.chants": "Canti",
+   "widget.thisWeek": "Questa settimana",
+diff --git a/lib/i18n/messages/ka.json b/lib/i18n/messages/ka.json
+index 8161c6a0..b44bb466 100644
+--- a/lib/i18n/messages/ka.json
++++ b/lib/i18n/messages/ka.json
+@@ -222,27 +222,28 @@
+   "discover.subtitle": "წმინდანები, კრებები, კალენდარი და გზა ვრცელ ბიბლიოთეკაში.",
+   "discover.mobileSubtitle": "მთელი ბიბლიოთეკა ერთი შეხედვით.",
+   "discover.tile.history": "მართლმადიდებლური ისტორია",
+-  "discover.tile.historyBlurb": "ორი ათასი წელი, წყაროებით",
++  "discover.tile.historyBlurb": "ქრისტედან დღემდე",
++  "theology.historyLine": "ორი ათასი წელი, წყაროებით",
+   "discover.tile.saints": "წმინდანები",
+-  "discover.tile.saintsBlurb": "წმინდანთა ცხოვრებანი და მათი ნაშრომები სრულად.",
++  "discover.tile.saintsBlurb": "ცხოვრებანი და ნაწერები",
+   "discover.tile.councils": "კრებები",
+-  "discover.tile.councilsBlurb": "შვიდი კრება და უწინდელი კრებები, მათივე სიტყვებით.",
++  "discover.tile.councilsBlurb": "როცა ეპისკოპოსები შეიკრიბნენ",
+   "discover.tile.theology": "ღვთისმეტყველება",
+-  "discover.tile.theologyBlurb": "მოძღვრება ვრცლად, მამათა აზრი ნარკვევებში.",
++  "discover.tile.theologyBlurb": "რწმენა მარტივად",
+   "discover.tile.apologetics": "აპოლოგეტიკა",
+   "discover.tile.apologeticsBlurb": "სარწმუნოების დაცვა, მართლმადიდებლური პასუხი მოძღვრებისა და ისტორიის სადავო საკითხებზე.",
+   "discover.tile.reading": "კითხვა",
+-  "discover.tile.readingBlurb": "ვრცელი მამები სრულად, იქიდან, სადაც შეჩერდით.",
++  "discover.tile.readingBlurb": "დიდი ქრისტიანული წიგნები",
+   "discover.tile.calendar": "კალენდარი",
+-  "discover.tile.calendarBlurb": "საეკლესიო წლის ყოველი დღე, მარხვები, აღდგომამდე.",
+-  "discover.tile.chantsBlurb": "ეკლესიის საგალობლები, ტექსტით, რომ მიჰყვეთ.",
+-  "discover.tile.walkthroughsBlurb": "წმინდა წერილი თავ-თავად, ეკლესიის მამა გვერდით.",
++  "discover.tile.calendarBlurb": "დღესასწაულები და მარხვები",
++  "discover.tile.chantsBlurb": "მოუსმინეთ გალობას",
++  "discover.tile.walkthroughsBlurb": "ბიბლია მარტივად",
+   "discover.arrange": "სექციების დალაგება",
+   "discover.arrangeHint": "სექციის გადასატანად ხანგრძლივად დააჭირეთ მას, ან გადაიტანეთ აქ ისრებით.",
+   "discover.moved": "{name}, ახლა {place} {total}-დან",
+   "discover.restore": "თავდაპირველი რიგის აღდგენა",
+   "discover.restored": "თავდაპირველი რიგი აღდგენილია.",
+-  "discover.tile.shopBlurb": "კანონიკური ხატები, ხელით შემოწმებული.",
++  "discover.tile.shopBlurb": "ხატები და ჯვრები",
+   "discover.tile.psalter": "დავითნი",
+   "discover.tile.psalterBlurb": "ას ორმოცდაათი ფსალმუნი, სეპტუაგინტის ნუმერაციით.",
+   "discover.tile.patristic": "მამათა განმარტება",
+@@ -3027,7 +3028,7 @@
+   "community.title": "საზოგადოება",
+   "community.prayTogether": "ილოცეთ ერთად",
+   "community.talkTogether": "ისაუბრეთ ერთად",
+-  "community.subtitle": "ისაუბრეთ რწმენაზე და წმინდა წერილში ნაპოვნზე.",
++  "community.subtitle": "ისაუბრეთ რწმენაზე",
+   "community.filterLabel": "პოსტების ჩვენება",
+   "community.filterAll": "ყველა",
+   "community.filterEmpty": "ამ ტიპის ჯერ არაფერია.",
+@@ -4851,7 +4852,7 @@
+   "press.textActions": "მოქმედებები ამ ტექსტისთვის",
+   "nav.discoverMenu.parishes": "იპოვეთ სამრევლო",
+   "discover.tile.parishes": "იპოვეთ სამრევლო",
+-  "discover.tile.parishesBlurb": "ოფიციალური ცნობარები",
++  "discover.tile.parishesBlurb": "ეკლესია თქვენს მახლობლად",
+   "parishes.title": "იპოვეთ სამრევლო",
+   "parishes.intro": "თუ ჯერ სამრევლო არ გაქვთ, აქედან დაიწყეთ. ეს არის სამრევლოების ცნობარები, რომლებსაც თავად მართლმადიდებელი იურისდიქციები აწარმოებენ, რათა თქვენთან ახლოს ეკლესია იპოვოთ.",
+   "parishes.leaving": "ეს ბმულები Purify-დან გადის. თითოეული ხსნის ვებგვერდს, რომელსაც იურისდიქცია მართავს და არა ჩვენ.",
+@@ -5109,7 +5110,7 @@
+   "start.liturgy.source.corinthians": "მოციქული პავლე, პირველი ეპისტოლე კორინთელთა მიმართ",
+   "start.liturgy.source.assembly": "ამერიკის შეერთებული შტატების კანონიკურ მართლმადიდებელ ეპისკოპოსთა ასამბლეა, მისი იურისდიქციების სია",
+   "discover.tile.start": "ახალი ხართ აქ? დაიწყეთ აქედან",
+-  "discover.tile.startBlurb": "შვიდი ნაბიჯი რიგრიგობით",
++  "discover.tile.startBlurb": "შვიდი პატარა ნაბიჯი",
+   "nav.discoverMenu.start": "დაიწყეთ აქედან",
+   "nav.discoverMenu.chants": "საგალობლები",
+   "widget.thisWeek": "ეს კვირა",
+diff --git a/lib/i18n/messages/ne.json b/lib/i18n/messages/ne.json
+index 1e3fd94a..725cdffe 100644
+--- a/lib/i18n/messages/ne.json
++++ b/lib/i18n/messages/ne.json
+@@ -222,27 +222,28 @@
+   "discover.subtitle": "सन्तहरू, परिषद्हरू, पात्रो, र विस्तृत पुस्तकालयभित्र पस्ने बाटो।",
+   "discover.mobileSubtitle": "सम्पूर्ण पुस्तकालय एकै नजरमा।",
+   "discover.tile.history": "अर्थोडक्स इतिहास",
+-  "discover.tile.historyBlurb": "एउटै समयरेखामा दुई हजार वर्ष, हरेक घटनाको स्रोतसहित।",
++  "discover.tile.historyBlurb": "ख्रीष्टदेखि आजसम्म",
++  "theology.historyLine": "एउटै समयरेखामा दुई हजार वर्ष, हरेक घटनाको स्रोतसहित।",
+   "discover.tile.saints": "सन्तहरू",
+-  "discover.tile.saintsBlurb": "सन्तहरूका जीवनी, तिनका कृतिहरू पूरै पढ्न सकिने गरी।",
++  "discover.tile.saintsBlurb": "जीवनी र लेखहरू",
+   "discover.tile.councils": "परिषद्हरू",
+-  "discover.tile.councilsBlurb": "सातवटा विश्वव्यापी परिषद् र निकियाभन्दा अघिका धर्मसभाहरू, तिनकै शब्दमा।",
++  "discover.tile.councilsBlurb": "जब विशपहरू भेला भए",
+   "discover.tile.theology": "ईश्वरशास्त्र",
+-  "discover.tile.theologyBlurb": "सिद्धान्तको विस्तृत अध्ययन, पिताहरूको मन निबन्धको रूपमा प्रस्तुत।",
++  "discover.tile.theologyBlurb": "विश्वासको व्याख्या",
+   "discover.tile.apologetics": "धर्मप्रतिरक्षा",
+   "discover.tile.apologeticsBlurb": "विश्वासको प्रतिरक्षा, सिद्धान्त र इतिहासका विवादित प्रश्नहरूको अर्थोडक्स जवाफ।",
+   "discover.tile.reading": "पठन",
+-  "discover.tile.readingBlurb": "पिताहरूका लामा रचनाहरू, फुर्सदसँग, तपाईंले छाडेकै ठाउँबाट।",
++  "discover.tile.readingBlurb": "महान् ख्रीष्टियन पुस्तकहरू",
+   "discover.tile.calendar": "पात्रो",
+-  "discover.tile.calendarBlurb": "चर्चको वर्षको हरेक दिन, उपवासहरू, र पास्कासम्मको गणना।",
+-  "discover.tile.chantsBlurb": "चर्चका भजनहरू, गाइएका, पछ्याउनका लागि शब्दहरूसहित।",
+-  "discover.tile.walkthroughsBlurb": "धर्मशास्त्र अध्याय-अध्याय, तपाईंको छेउमा एक मण्डलीका पिता।",
++  "discover.tile.calendarBlurb": "पर्व र उपवासहरू",
++  "discover.tile.chantsBlurb": "स्तुतिगान सुन्नुहोस्",
++  "discover.tile.walkthroughsBlurb": "बाइबलको व्याख्या",
+   "discover.arrange": "खण्डहरू मिलाउनुहोस्",
+   "discover.arrangeHint": "खण्ड सार्न त्यसलाई थिचिराख्नुहोस्, वा यहाँ तीरहरूले सार्नुहोस्।",
+   "discover.moved": "{name}, अब {total} मध्ये {place}",
+   "discover.restore": "मूल क्रम फर्काउनुहोस्",
+   "discover.restored": "मूल क्रम फर्कियो।",
+-  "discover.tile.shopBlurb": "अर्थोडक्स आइकनहरू, परम्पराप्रति विश्वासयोग्य, हातैले जाँचिएका।",
++  "discover.tile.shopBlurb": "आइकन र क्रूसहरू",
+   "discover.tile.psalter": "भजनसंग्रह",
+   "discover.tile.psalterBlurb": "एक सय पचास भजनहरू, सेप्टुआजिन्टको अंक क्रममा।",
+   "discover.tile.patristic": "पिताहरूको व्याख्या",
+@@ -3027,7 +3028,7 @@
+   "community.title": "समुदाय",
+   "community.prayTogether": "सँगै प्रार्थना गर्नुहोस्",
+   "community.talkTogether": "सँगै कुरा गर्नुहोस्",
+-  "community.subtitle": "विश्वासबारे कुरा गर्नुहोस्, धर्मशास्त्रबाट सँगालेका कुरा साझा गर्नुहोस्।",
++  "community.subtitle": "विश्वासबारे कुरा गर्नुहोस्",
+   "community.filterLabel": "पोस्टहरू देखाउनुहोस्",
+   "community.filterAll": "सबै",
+   "community.filterEmpty": "यस प्रकारको केही अझै छैन।",
+@@ -4851,7 +4852,7 @@
+   "press.textActions": "यस पाठका लागि कार्यहरू",
+   "nav.discoverMenu.parishes": "मण्डली खोज्नुहोस्",
+   "discover.tile.parishes": "मण्डली खोज्नुहोस्",
+-  "discover.tile.parishesBlurb": "मण्डलीहरूका आधिकारिक निर्देशिका",
++  "discover.tile.parishesBlurb": "तपाईंको नजिकैको चर्च",
+   "parishes.title": "मण्डली खोज्नुहोस्",
+   "parishes.intro": "तपाईंको अझै मण्डली छैन भने यहाँबाट सुरु गर्नुहोस्। यी अर्थोडक्स क्षेत्राधिकारहरूले आफैँ राख्ने मण्डलीका निर्देशिका हुन्, ताकि तपाईंले आफू नजिकको गिर्जाघर भेट्टाउन सक्नुहोस्।",
+   "parishes.leaving": "यी लिङ्कहरू Purify बाहिर जान्छन्। प्रत्येकले क्षेत्राधिकारले चलाएको वेबसाइट खोल्छ, हामीले होइन।",
+@@ -5109,7 +5110,7 @@
+   "start.liturgy.source.corinthians": "सन्त पावल, कोरिन्थीहरूलाई पहिलो पत्र",
+   "start.liturgy.source.assembly": "संयुक्त राज्य अमेरिकाका क्याननिकल अर्थोडक्स विशपहरूको सभा, यसको क्षेत्राधिकारहरूको सूची",
+   "discover.tile.start": "यहाँ नयाँ हुनुहुन्छ? यहाँबाट सुरु गर्नुहोस्",
+-  "discover.tile.startBlurb": "सात साना पाइला, क्रमैसँग",
++  "discover.tile.startBlurb": "सात साना पाइला",
+   "nav.discoverMenu.start": "यहाँबाट सुरु गर्नुहोस्",
+   "nav.discoverMenu.chants": "भजनहरू",
+   "widget.thisWeek": "यो हप्ता",
+diff --git a/lib/i18n/messages/pl.json b/lib/i18n/messages/pl.json
+index d7a5cb4c..a62d68d5 100644
+--- a/lib/i18n/messages/pl.json
++++ b/lib/i18n/messages/pl.json
+@@ -226,27 +226,28 @@
+   "discover.subtitle": "Święci, sobory, kalendarz i droga do szerszej biblioteki.",
+   "discover.mobileSubtitle": "Cała biblioteka na pierwszy rzut oka.",
+   "discover.tile.history": "Historia prawosławia",
+-  "discover.tile.historyBlurb": "Dwa tysiące lat na osi czasu",
++  "discover.tile.historyBlurb": "Od Chrystusa do dziś",
++  "theology.historyLine": "Dwa tysiące lat na osi czasu",
+   "discover.tile.saints": "Święci",
+-  "discover.tile.saintsBlurb": "Żywoty świętych i ich dzieła do przeczytania w całości.",
++  "discover.tile.saintsBlurb": "Żywoty i pisma",
+   "discover.tile.councils": "Sobory",
+-  "discover.tile.councilsBlurb": "Siedem Soborów i wcześniejsze synody, ich własnymi słowami.",
++  "discover.tile.councilsBlurb": "Gdy zbierali się biskupi",
+   "discover.tile.theology": "Teologia",
+-  "discover.tile.theologyBlurb": "Nauka wiary obszernie, myśl Ojców w formie esejów.",
++  "discover.tile.theologyBlurb": "Wiara objaśniona",
+   "discover.tile.apologetics": "Apologetyka",
+   "discover.tile.apologeticsBlurb": "Obrona wiary, prawosławna odpowiedź na sporne kwestie doktryny i historii.",
+   "discover.tile.reading": "Czytanie",
+-  "discover.tile.readingBlurb": "Obszerne dzieła Ojców, od miejsca, w którym skończyłeś.",
++  "discover.tile.readingBlurb": "Wielkie dzieła chrześcijańskie",
+   "discover.tile.calendar": "Kalendarz",
+-  "discover.tile.calendarBlurb": "Każdy dzień roku cerkiewnego, posty i odliczanie do Paschy.",
+-  "discover.tile.chantsBlurb": "Śpiewy Cerkwi, wykonane, ze słowami do śledzenia.",
+-  "discover.tile.walkthroughsBlurb": "Pismo rozdział po rozdziale",
++  "discover.tile.calendarBlurb": "Święta i posty",
++  "discover.tile.chantsBlurb": "Posłuchaj hymnów",
++  "discover.tile.walkthroughsBlurb": "Biblia objaśniona",
+   "discover.arrange": "Ułóż sekcje",
+   "discover.arrangeHint": "Przytrzymaj sekcję, by ją przenieść, albo przenieś ją tutaj strzałkami.",
+   "discover.moved": "{name}, teraz {place} z {total}",
+   "discover.restore": "Przywróć pierwotną kolejność",
+   "discover.restored": "Przywrócono pierwotną kolejność.",
+-  "discover.tile.shopBlurb": "Ikony prawosławne, wierne tradycji, sprawdzone ręcznie.",
++  "discover.tile.shopBlurb": "Ikony i krzyże",
+   "discover.tile.psalter": "Psałterz",
+   "discover.tile.psalterBlurb": "Sto pięćdziesiąt psalmów, w numeracji Septuaginty.",
+   "discover.tile.patristic": "Komentarz patrystyczny",
+@@ -3085,7 +3086,7 @@
+   "community.title": "Społeczność",
+   "community.prayTogether": "Módlmy się razem",
+   "community.talkTogether": "Rozmawiajmy razem",
+-  "community.subtitle": "Rozmawiaj o wierze i dziel się tym, co zbierasz z Pisma.",
++  "community.subtitle": "Rozmawiaj o wierze",
+   "community.filterLabel": "Pokaż wpisy",
+   "community.filterAll": "Wszystkie",
+   "community.filterEmpty": "Nie ma jeszcze wpisów tego rodzaju.",
+@@ -5008,7 +5009,7 @@
+   "press.textActions": "Działania dla tego tekstu",
+   "nav.discoverMenu.parishes": "Znajdź parafię",
+   "discover.tile.parishes": "Znajdź parafię",
+-  "discover.tile.parishesBlurb": "Oficjalne spisy parafii",
++  "discover.tile.parishesBlurb": "Cerkiew w pobliżu",
+   "parishes.title": "Znajdź parafię",
+   "parishes.intro": "Jeśli nie masz jeszcze parafii, zacznij tutaj. To spisy parafii prowadzone przez same jurysdykcje prawosławne, aby znaleźć cerkiew w pobliżu.",
+   "parishes.leaving": "Te odnośniki wychodzą poza Purify. Każdy otwiera stronę prowadzoną przez jurysdykcję, nie przez nas.",
+@@ -5266,7 +5267,7 @@
+   "start.liturgy.source.corinthians": "Św. Paweł, Pierwszy List do Koryntian",
+   "start.liturgy.source.assembly": "Zgromadzenie Kanonicznych Biskupów Prawosławnych Stanów Zjednoczonych Ameryki, jego wykaz jurysdykcji",
+   "discover.tile.start": "Pierwszy raz tutaj? Zacznij tutaj",
+-  "discover.tile.startBlurb": "Siedem małych kroków, po kolei",
++  "discover.tile.startBlurb": "Siedem małych kroków",
+   "nav.discoverMenu.start": "Zacznij tutaj",
+   "nav.discoverMenu.chants": "Śpiewy",
+   "widget.thisWeek": "Ten tydzień",
+diff --git a/lib/i18n/messages/pt.json b/lib/i18n/messages/pt.json
+index a8b6ab12..6595f132 100644
+--- a/lib/i18n/messages/pt.json
++++ b/lib/i18n/messages/pt.json
+@@ -222,27 +222,28 @@
+   "discover.subtitle": "Santos, concílios, o calendário e uma entrada para a biblioteca completa. Toque um quadro para começar.",
+   "discover.mobileSubtitle": "A biblioteca inteira de relance.",
+   "discover.tile.history": "História Ortodoxa",
+-  "discover.tile.historyBlurb": "Dois mil anos numa só linha do tempo, cada fato com sua fonte.",
++  "discover.tile.historyBlurb": "De Cristo até hoje",
++  "theology.historyLine": "Dois mil anos numa só linha do tempo, cada fato com sua fonte.",
+   "discover.tile.saints": "Santos",
+-  "discover.tile.saintsBlurb": "As vidas dos santos, com suas obras para leitura integral.",
++  "discover.tile.saintsBlurb": "Vidas e escritos",
+   "discover.tile.councils": "Concílios",
+-  "discover.tile.councilsBlurb": "Os sete Concílios e os sínodos anteriores, em suas palavras.",
++  "discover.tile.councilsBlurb": "Quando os bispos se reuniram",
+   "discover.tile.theology": "Teologia",
+-  "discover.tile.theologyBlurb": "A doutrina a fundo, a mente dos Padres em ensaios.",
++  "discover.tile.theologyBlurb": "A fé explicada",
+   "discover.tile.apologetics": "Apologética",
+   "discover.tile.apologeticsBlurb": "A defesa da Fé, a resposta ortodoxa às questões disputadas de doutrina e de história.",
+   "discover.tile.reading": "Leitura",
+-  "discover.tile.readingBlurb": "Os grandes Padres, lidos com vagar, de onde você parou.",
++  "discover.tile.readingBlurb": "Grandes livros cristãos",
+   "discover.tile.calendar": "Calendário",
+-  "discover.tile.calendarBlurb": "Cada dia do ano da Igreja, os jejuns, a contagem até a Páscoa.",
+-  "discover.tile.chantsBlurb": "Os hinos da Igreja, cantados, com a letra para acompanhar.",
+-  "discover.tile.walkthroughsBlurb": "A Escritura um capítulo por vez, com um Padre ao seu lado.",
++  "discover.tile.calendarBlurb": "Festas e jejuns",
++  "discover.tile.chantsBlurb": "Ouça os hinos",
++  "discover.tile.walkthroughsBlurb": "A Bíblia explicada",
+   "discover.arrange": "Organizar as seções",
+   "discover.arrangeHint": "Segure uma seção para movê-la, ou mova-a aqui com as setas.",
+   "discover.moved": "{name}, agora {place} de {total}",
+   "discover.restore": "Restaurar a ordem original",
+   "discover.restored": "A ordem original foi restaurada.",
+-  "discover.tile.shopBlurb": "Ícones ortodoxos, fiéis à tradição, conferidos à mão.",
++  "discover.tile.shopBlurb": "Ícones e cruzes",
+   "discover.tile.psalter": "O Saltério",
+   "discover.tile.psalterBlurb": "Os cento e cinquenta salmos, na numeração da Septuaginta.",
+   "discover.tile.patristic": "Comentário patrístico",
+@@ -3030,7 +3031,7 @@
+   "community.title": "Comunidade",
+   "community.prayTogether": "Orar juntos",
+   "community.talkTogether": "Conversar juntos",
+-  "community.subtitle": "Fale da fé e compartilhe o que recolhe da Escritura.",
++  "community.subtitle": "Converse sobre a fé",
+   "community.filterLabel": "Mostrar publicações",
+   "community.filterAll": "Todas",
+   "community.filterEmpty": "Ainda não há nada desse tipo.",
+@@ -4856,7 +4857,7 @@
+   "press.textActions": "Ações para este texto",
+   "nav.discoverMenu.parishes": "Encontrar uma paróquia",
+   "discover.tile.parishes": "Encontrar uma paróquia",
+-  "discover.tile.parishesBlurb": "Diretórios oficiais de paróquias",
++  "discover.tile.parishesBlurb": "Uma igreja perto de você",
+   "parishes.title": "Encontrar uma paróquia",
+   "parishes.intro": "Se você ainda não tem uma paróquia, comece aqui. Estes são os diretórios de paróquias mantidos pelas próprias jurisdições ortodoxas, para você encontrar uma igreja perto de você.",
+   "parishes.leaving": "Estes links saem do Purify. Cada um abre um site mantido pela jurisdição, não por nós.",
+@@ -5114,7 +5115,7 @@
+   "start.liturgy.source.corinthians": "São Paulo, a Primeira Epístola aos Coríntios",
+   "start.liturgy.source.assembly": "A Assembleia dos Bispos Ortodoxos Canônicos dos Estados Unidos da América, sua lista de jurisdições",
+   "discover.tile.start": "Novo por aqui? Comece aqui",
+-  "discover.tile.startBlurb": "Sete passos, em ordem",
++  "discover.tile.startBlurb": "Sete pequenos passos",
+   "nav.discoverMenu.start": "Comece aqui",
+   "nav.discoverMenu.chants": "Cânticos",
+   "widget.thisWeek": "Esta semana",
+diff --git a/lib/i18n/messages/ro.json b/lib/i18n/messages/ro.json
+index f494c438..73ec5cea 100644
+--- a/lib/i18n/messages/ro.json
++++ b/lib/i18n/messages/ro.json
+@@ -225,27 +225,28 @@
+   "discover.subtitle": "Sfinți, sinoade, calendar și o intrare în biblioteca mai largă. Atingeți o casetă pentru a începe.",
+   "discover.mobileSubtitle": "Întreaga bibliotecă dintr-o privire.",
+   "discover.tile.history": "Istorie ortodoxă",
+-  "discover.tile.historyBlurb": "Două mii de ani pe o cronologie, fiecare eveniment cu sursă.",
++  "discover.tile.historyBlurb": "De la Hristos până azi",
++  "theology.historyLine": "Două mii de ani pe o cronologie, fiecare eveniment cu sursă.",
+   "discover.tile.saints": "Sfinți",
+-  "discover.tile.saintsBlurb": "Viețile sfinților, cu lucrările lor de citit integral.",
++  "discover.tile.saintsBlurb": "Vieți și scrieri",
+   "discover.tile.councils": "Sinoade",
+-  "discover.tile.councilsBlurb": "Cele șapte Sinoade și sinoadele de dinainte, în cuvintele lor.",
++  "discover.tile.councilsBlurb": "Când s-au adunat episcopii",
+   "discover.tile.theology": "Teologie",
+-  "discover.tile.theologyBlurb": "Învățătura studiată pe larg, gândul Părinților în eseuri.",
++  "discover.tile.theologyBlurb": "Credința, explicată",
+   "discover.tile.apologetics": "Apologetică",
+   "discover.tile.apologeticsBlurb": "Apărarea credinței, răspunsul ortodox la întrebările disputate de învățătură și de istorie.",
+   "discover.tile.reading": "Lectură",
+-  "discover.tile.readingBlurb": "Părinții pe îndelete, citiți pe larg, de unde ați rămas.",
++  "discover.tile.readingBlurb": "Mari cărți creștine",
+   "discover.tile.calendar": "Calendar",
+-  "discover.tile.calendarBlurb": "Fiecare zi a anului bisericesc, posturile și zilele până la Paști.",
+-  "discover.tile.chantsBlurb": "Cântările Bisericii, cântate, cu cuvintele de urmărit.",
+-  "discover.tile.walkthroughsBlurb": "Scriptura străbătută capitol cu capitol, cu un Părinte alături.",
++  "discover.tile.calendarBlurb": "Sărbători și posturi",
++  "discover.tile.chantsBlurb": "Ascultă imnurile",
++  "discover.tile.walkthroughsBlurb": "Biblia, explicată",
+   "discover.arrange": "Aranjează secțiunile",
+   "discover.arrangeHint": "Ține apăsat pe o secțiune ca s-o muți sau mut-o aici cu săgețile.",
+   "discover.moved": "{name}, acum {place} din {total}",
+   "discover.restore": "Restabilește ordinea inițială",
+   "discover.restored": "Ordinea inițială a fost restabilită.",
+-  "discover.tile.shopBlurb": "Icoane ortodoxe, credincioase tradiției, verificate una câte una.",
++  "discover.tile.shopBlurb": "Icoane și cruci",
+   "discover.tile.psalter": "Psaltirea",
+   "discover.tile.psalterBlurb": "Cei o sută cincizeci de psalmi, în numerotarea Septuagintei.",
+   "discover.tile.patristic": "Comentariu patristic",
+@@ -3065,7 +3066,7 @@
+   "community.title": "Comunitate",
+   "community.prayTogether": "Să ne rugăm împreună",
+   "community.talkTogether": "Să vorbim împreună",
+-  "community.subtitle": "Vorbește despre credință și împărtășește din Scriptură.",
++  "community.subtitle": "Vorbește despre credință",
+   "community.filterLabel": "Arată postările",
+   "community.filterAll": "Toate",
+   "community.filterEmpty": "Încă nu există nimic de acest fel.",
+@@ -4940,7 +4941,7 @@
+   "press.textActions": "Acțiuni pentru acest text",
+   "nav.discoverMenu.parishes": "Găsește o parohie",
+   "discover.tile.parishes": "Găsește o parohie",
+-  "discover.tile.parishesBlurb": "Liste oficiale de parohii",
++  "discover.tile.parishesBlurb": "O biserică aproape de tine",
+   "parishes.title": "Găsește o parohie",
+   "parishes.intro": "Dacă nu ai încă o parohie, începe de aici. Acestea sunt listele de parohii ținute chiar de jurisdicțiile ortodoxe, ca să poți găsi o biserică aproape de tine.",
+   "parishes.leaving": "Aceste linkuri părăsesc Purify. Fiecare deschide un site administrat de jurisdicție, nu de noi.",
+@@ -5198,7 +5199,7 @@
+   "start.liturgy.source.corinthians": "Sfântul Apostol Pavel, Epistola întâi către Corinteni",
+   "start.liturgy.source.assembly": "Adunarea Episcopilor Ortodocși Canonici din Statele Unite ale Americii, lista jurisdicțiilor sale",
+   "discover.tile.start": "Nou aici? Începe de aici",
+-  "discover.tile.startBlurb": "Șapte pași mici, în ordine",
++  "discover.tile.startBlurb": "Șapte pași mici",
+   "nav.discoverMenu.start": "Începe de aici",
+   "nav.discoverMenu.chants": "Cântări",
+   "widget.thisWeek": "Săptămâna aceasta",
+diff --git a/lib/i18n/messages/ru.json b/lib/i18n/messages/ru.json
+index 45a3d7ac..c4699736 100644
+--- a/lib/i18n/messages/ru.json
++++ b/lib/i18n/messages/ru.json
+@@ -226,27 +226,28 @@
+   "discover.subtitle": "Святые, соборы, календарь и вход во всю библиотеку. Нажмите на плитку, чтобы начать.",
+   "discover.mobileSubtitle": "Вся библиотека одним взглядом.",
+   "discover.tile.history": "История Православия",
+-  "discover.tile.historyBlurb": "Две тысячи лет в хронологии",
++  "discover.tile.historyBlurb": "От Христа до наших дней",
++  "theology.historyLine": "Две тысячи лет в хронологии",
+   "discover.tile.saints": "Святые",
+-  "discover.tile.saintsBlurb": "Жития святых и их творения целиком.",
++  "discover.tile.saintsBlurb": "Жития и творения",
+   "discover.tile.councils": "Соборы",
+-  "discover.tile.councilsBlurb": "Семь Вселенских Соборов и соборы до Никеи, их словами.",
++  "discover.tile.councilsBlurb": "Когда собирались епископы",
+   "discover.tile.theology": "Богословие",
+-  "discover.tile.theologyBlurb": "Вероучение обстоятельно: мысль отцов в очерках.",
++  "discover.tile.theologyBlurb": "Понятно о вере",
+   "discover.tile.apologetics": "Апологетика",
+   "discover.tile.apologeticsBlurb": "Защита веры, православный ответ на спорные вопросы вероучения и истории.",
+   "discover.tile.reading": "Чтение",
+-  "discover.tile.readingBlurb": "Пространные творения отцов, с места, где вы остановились.",
++  "discover.tile.readingBlurb": "Великие христианские книги",
+   "discover.tile.calendar": "Календарь",
+-  "discover.tile.calendarBlurb": "Каждый день церковного года, посты и счёт до Пасхи.",
+-  "discover.tile.chantsBlurb": "Песнопения Церкви с текстом, за которым легко следить.",
+-  "discover.tile.walkthroughsBlurb": "Писание глава за главой",
++  "discover.tile.calendarBlurb": "Праздники и посты",
++  "discover.tile.chantsBlurb": "Слушайте церковное пение",
++  "discover.tile.walkthroughsBlurb": "Понятно о Библии",
+   "discover.arrange": "Порядок разделов",
+   "discover.arrangeHint": "Удерживайте раздел, чтобы переместить его, или переместите его здесь стрелками.",
+   "discover.moved": "{name}, теперь {place} из {total}",
+   "discover.restore": "Вернуть исходный порядок",
+   "discover.restored": "Исходный порядок восстановлен.",
+-  "discover.tile.shopBlurb": "Иконы, верные традиции и проверенные вручную.",
++  "discover.tile.shopBlurb": "Иконы и кресты",
+   "discover.tile.psalter": "Псалтирь",
+   "discover.tile.psalterBlurb": "Сто пятьдесят псалмов в нумерации Септуагинты.",
+   "discover.tile.patristic": "Святоотеческое толкование",
+@@ -3083,7 +3084,7 @@
+   "community.title": "Сообщество",
+   "community.prayTogether": "Молитесь вместе",
+   "community.talkTogether": "Беседуйте вместе",
+-  "community.subtitle": "Беседуйте о вере и делитесь тем, что находите в Писании.",
++  "community.subtitle": "Беседуйте о вере",
+   "community.filterLabel": "Показать записи",
+   "community.filterAll": "Все",
+   "community.filterEmpty": "Таких записей пока нет.",
+@@ -5006,7 +5007,7 @@
+   "press.textActions": "Действия с этим текстом",
+   "nav.discoverMenu.parishes": "Найти приход",
+   "discover.tile.parishes": "Найти приход",
+-  "discover.tile.parishesBlurb": "Официальные списки приходов",
++  "discover.tile.parishesBlurb": "Храм рядом с вами",
+   "parishes.title": "Найти приход",
+   "parishes.intro": "Если у вас ещё нет прихода, начните здесь. Это списки приходов, которые ведут сами православные юрисдикции, чтобы вы могли найти храм рядом с собой.",
+   "parishes.leaving": "Эти ссылки ведут за пределы Purify. Каждая открывает сайт, который ведёт сама юрисдикция, а не мы.",
+@@ -5264,7 +5265,7 @@
+   "start.liturgy.source.corinthians": "Апостол Павел, Первое послание к Коринфянам",
+   "start.liturgy.source.assembly": "Ассамблея канонических православных епископов Соединённых Штатов Америки, её список юрисдикций",
+   "discover.tile.start": "Впервые здесь? Начните здесь",
+-  "discover.tile.startBlurb": "Семь шагов по порядку",
++  "discover.tile.startBlurb": "Семь небольших шагов",
+   "nav.discoverMenu.start": "Начните здесь",
+   "nav.discoverMenu.chants": "Песнопения",
+   "widget.thisWeek": "Эта неделя",
+diff --git a/lib/i18n/messages/sr.json b/lib/i18n/messages/sr.json
+index c0e983f5..8a44cb1b 100644
+--- a/lib/i18n/messages/sr.json
++++ b/lib/i18n/messages/sr.json
+@@ -224,27 +224,28 @@
+   "discover.subtitle": "Светитељи, сабори, календар и улаз у целу библиотеку. Додирните плочицу да започнете.",
+   "discover.mobileSubtitle": "Цела библиотека на први поглед.",
+   "discover.tile.history": "Историја Православља",
+-  "discover.tile.historyBlurb": "Двадесет векова, са изворима",
++  "discover.tile.historyBlurb": "Од Христа до данас",
++  "theology.historyLine": "Двадесет векова, са изворима",
+   "discover.tile.saints": "Светитељи",
+-  "discover.tile.saintsBlurb": "Житија светих, са делима за читање у целини.",
++  "discover.tile.saintsBlurb": "Житија и дела",
+   "discover.tile.councils": "Сабори",
+-  "discover.tile.councilsBlurb": "Седам Сабора и ранији сабори, њиховим речима.",
++  "discover.tile.councilsBlurb": "Кад су се епископи састали",
+   "discover.tile.theology": "Богословље",
+-  "discover.tile.theologyBlurb": "Догмати опширно, ум Отаца у виду огледа.",
++  "discover.tile.theologyBlurb": "Вера, објашњена",
+   "discover.tile.apologetics": "Апологетика",
+   "discover.tile.apologeticsBlurb": "Одбрана вере, православни одговор на спорна питања вероучења и историје.",
+   "discover.tile.reading": "Читање",
+-  "discover.tile.readingBlurb": "Обимна дела Отаца, читана без журбе, одакле сте стали.",
++  "discover.tile.readingBlurb": "Велике хришћанске књиге",
+   "discover.tile.calendar": "Календар",
+-  "discover.tile.calendarBlurb": "Сваки дан црквене године, постови, дани до Васкрса.",
+-  "discover.tile.chantsBlurb": "Песме Цркве, отпеване, са речима за праћење.",
+-  "discover.tile.walkthroughsBlurb": "Свето писмо глава по глава, са оцем Цркве поред вас.",
++  "discover.tile.calendarBlurb": "Празници и постови",
++  "discover.tile.chantsBlurb": "Слушајте црквене песме",
++  "discover.tile.walkthroughsBlurb": "Библија, објашњена",
+   "discover.arrange": "Распоред одељака",
+   "discover.arrangeHint": "Задржите одељак да га померите, или га померите овде стрелицама.",
+   "discover.moved": "{name}, сада {place} од {total}",
+   "discover.restore": "Врати првобитни редослед",
+   "discover.restored": "Првобитни редослед је враћен.",
+-  "discover.tile.shopBlurb": "Православне иконе, верне предању, ручно прегледане.",
++  "discover.tile.shopBlurb": "Иконе и крстови",
+   "discover.tile.psalter": "Псалтир",
+   "discover.tile.psalterBlurb": "Сто педесет псалама, по нумерацији Седамдесеторице.",
+   "discover.tile.patristic": "Светоотачко тумачење",
+@@ -3058,7 +3059,7 @@
+   "community.title": "Заједница",
+   "community.prayTogether": "Молите се заједно",
+   "community.talkTogether": "Разговарајте заједно",
+-  "community.subtitle": "Разговарајте о вери, делите шта сабирате из Писма.",
++  "community.subtitle": "Разговарајте о вери",
+   "community.filterLabel": "Прикажи објаве",
+   "community.filterAll": "Све",
+   "community.filterEmpty": "Још нема објава ове врсте.",
+@@ -4932,7 +4933,7 @@
+   "press.textActions": "Радње за овај текст",
+   "nav.discoverMenu.parishes": "Пронађите парохију",
+   "discover.tile.parishes": "Пронађите парохију",
+-  "discover.tile.parishesBlurb": "Званични спискови парохија",
++  "discover.tile.parishesBlurb": "Црква у вашој близини",
+   "parishes.title": "Пронађите парохију",
+   "parishes.intro": "Ако још немате парохију, почните овде. Ово су спискови парохија које воде саме православне јурисдикције, да бисте нашли цркву у својој близини.",
+   "parishes.leaving": "Ове везе воде изван Purify-ја. Свака отвара сајт који води јурисдикција, а не ми.",
+@@ -5190,7 +5191,7 @@
+   "start.liturgy.source.corinthians": "Апостол Павле, Прва посланица Коринћанима",
+   "start.liturgy.source.assembly": "Скупштина канонских православних епископа Сједињених Америчких Држава, њен списак јурисдикција",
+   "discover.tile.start": "Нови сте овде? Почните овде",
+-  "discover.tile.startBlurb": "Седам малих корака, редом",
++  "discover.tile.startBlurb": "Седам малих корака",
+   "nav.discoverMenu.start": "Почните овде",
+   "nav.discoverMenu.chants": "Појање",
+   "widget.thisWeek": "Ова недеља",
+diff --git a/lib/i18n/messages/tr.json b/lib/i18n/messages/tr.json
+index da81773f..12159003 100644
+--- a/lib/i18n/messages/tr.json
++++ b/lib/i18n/messages/tr.json
+@@ -222,27 +222,28 @@
+   "discover.subtitle": "Azizler, konsiller, takvim ve geniş kütüphaneye açılan bir yol.",
+   "discover.mobileSubtitle": "Bütün kütüphane bir bakışta.",
+   "discover.tile.history": "Ortodoks Tarihi",
+-  "discover.tile.historyBlurb": "Tek bir zaman çizelgesinde iki bin yıl, her olay kaynağıyla.",
++  "discover.tile.historyBlurb": "Mesih'ten bugüne",
++  "theology.historyLine": "Tek bir zaman çizelgesinde iki bin yıl, her olay kaynağıyla.",
+   "discover.tile.saints": "Azizler",
+-  "discover.tile.saintsBlurb": "Azizlerin yaşamları ve tam metin olarak okunabilecek eserleri.",
++  "discover.tile.saintsBlurb": "Yaşamları ve yazıları",
+   "discover.tile.councils": "Konsiller",
+-  "discover.tile.councilsBlurb": "Yedi Ekümenik Konsil ve İznik öncesi sinodlar, kendi sözleriyle.",
++  "discover.tile.councilsBlurb": "Piskoposlar toplandığında",
+   "discover.tile.theology": "İlahiyat",
+-  "discover.tile.theologyBlurb": "Öğreti uzun uzun, Babaların düşüncesi denemelerle.",
++  "discover.tile.theologyBlurb": "İmanın açıklaması",
+   "discover.tile.apologetics": "Apolojetik",
+   "discover.tile.apologeticsBlurb": "İmanın savunusu, öğreti ve tarihin tartışmalı sorularına Ortodoks yanıtı.",
+   "discover.tile.reading": "Okuma",
+-  "discover.tile.readingBlurb": "Uzun Baba metinleri, doya doya okunur, kaldığın sayfa hatırlanır.",
++  "discover.tile.readingBlurb": "Büyük Hristiyan kitapları",
+   "discover.tile.calendar": "Takvim",
+-  "discover.tile.calendarBlurb": "Kilise yılının her günü, oruçlar ve Paskalya'ya kalan gün sayısı.",
+-  "discover.tile.chantsBlurb": "Kilisenin ilahileri, seslendirilmiş, takip edilecek sözleriyle.",
+-  "discover.tile.walkthroughsBlurb": "Kutsal Yazılar bölüm bölüm, yanınızda bir Kilise Babası.",
++  "discover.tile.calendarBlurb": "Bayramlar ve oruçlar",
++  "discover.tile.chantsBlurb": "Kilise ezgilerini dinleyin",
++  "discover.tile.walkthroughsBlurb": "Kutsal Kitap'ın açıklaması",
+   "discover.arrange": "Bölümleri sırala",
+   "discover.arrangeHint": "Taşımak için bir bölümü basılı tutun ya da burada oklarla taşıyın.",
+   "discover.moved": "{name}, şimdi {place} / {total}",
+   "discover.restore": "Özgün sırayı geri yükle",
+   "discover.restored": "Özgün sıra geri geldi.",
+-  "discover.tile.shopBlurb": "Geleneğe sadık, tek tek incelenmiş Ortodoks ikonaları.",
++  "discover.tile.shopBlurb": "İkonalar ve haçlar",
+   "discover.tile.psalter": "Mezmurlar Kitabı",
+   "discover.tile.psalterBlurb": "Yüz elli mezmur, Septuaginta numaralandırmasıyla.",
+   "discover.tile.patristic": "Patristik yorum",
+@@ -3027,7 +3028,7 @@
+   "community.title": "Topluluk",
+   "community.prayTogether": "Birlikte dua edin",
+   "community.talkTogether": "Birlikte konuşun",
+-  "community.subtitle": "İman üzerine konuşun ve Kutsal Kitap'tan derlediğinizi paylaşın.",
++  "community.subtitle": "İman üzerine konuşun",
+   "community.filterLabel": "Gönderileri göster",
+   "community.filterAll": "Tümü",
+   "community.filterEmpty": "Henüz bu türden bir şey yok.",
+@@ -4851,7 +4852,7 @@
+   "press.textActions": "Bu metin için işlemler",
+   "nav.discoverMenu.parishes": "Bir cemaat bulun",
+   "discover.tile.parishes": "Bir cemaat bulun",
+-  "discover.tile.parishesBlurb": "Resmî cemaat rehberleri",
++  "discover.tile.parishesBlurb": "Yakınınızda bir kilise",
+   "parishes.title": "Bir cemaat bulun",
+   "parishes.intro": "Henüz bir cemaatiniz yoksa buradan başlayın. Bunlar, Ortodoks yargı bölgelerinin kendilerinin tuttuğu cemaat rehberleridir; böylece yakınınızda bir kilise bulabilirsiniz.",
+   "parishes.leaving": "Bu bağlantılar Purify'dan çıkar. Her biri bizim değil, yargı bölgesinin yönettiği bir web sitesini açar.",
+@@ -5109,7 +5110,7 @@
+   "start.liturgy.source.corinthians": "Aziz Pavlus, Korintlilere Birinci Mektup",
+   "start.liturgy.source.assembly": "Amerika Birleşik Devletleri Kanonik Ortodoks Piskoposlar Meclisi, yargı bölgeleri listesi",
+   "discover.tile.start": "Yeni misiniz? Buradan başlayın",
+-  "discover.tile.startBlurb": "Sırayla yedi küçük adım",
++  "discover.tile.startBlurb": "Yedi küçük adım",
+   "nav.discoverMenu.start": "Buradan başlayın",
+   "nav.discoverMenu.chants": "İlahiler",
+   "widget.thisWeek": "Bu hafta",
+diff --git a/lib/i18n/messages/uk.json b/lib/i18n/messages/uk.json
+index 0e7cb476..63008597 100644
+--- a/lib/i18n/messages/uk.json
++++ b/lib/i18n/messages/uk.json
+@@ -226,27 +226,28 @@
+   "discover.subtitle": "Святі, собори, календар і вхід до всієї бібліотеки. Натисніть плитку, щоб почати.",
+   "discover.mobileSubtitle": "Уся бібліотека одним поглядом.",
+   "discover.tile.history": "Історія Православ'я",
+-  "discover.tile.historyBlurb": "Дві тисячі років на одній лінії часу, кожна подія з джерелом.",
++  "discover.tile.historyBlurb": "Від Христа до сьогодні",
++  "theology.historyLine": "Дві тисячі років на одній лінії часу, кожна подія з джерелом.",
+   "discover.tile.saints": "Святі",
+-  "discover.tile.saintsBlurb": "Житія святих і їхні твори повністю.",
++  "discover.tile.saintsBlurb": "Житія і твори",
+   "discover.tile.councils": "Собори",
+-  "discover.tile.councilsBlurb": "Сім Соборів і давніші собори, їхніми словами.",
++  "discover.tile.councilsBlurb": "Коли збиралися єпископи",
+   "discover.tile.theology": "Богослов'я",
+-  "discover.tile.theologyBlurb": "Віровчення докладно, думка Отців у формі есе.",
++  "discover.tile.theologyBlurb": "Зрозуміло про віру",
+   "discover.tile.apologetics": "Апологетика",
+   "discover.tile.apologeticsBlurb": "Захист віри, православна відповідь на спірні питання віровчення та історії.",
+   "discover.tile.reading": "Читання",
+-  "discover.tile.readingBlurb": "Великі твори Отців, неспішно, з місця, де ви зупинилися.",
++  "discover.tile.readingBlurb": "Великі християнські книги",
+   "discover.tile.calendar": "Календар",
+-  "discover.tile.calendarBlurb": "Кожен день церковного року, пости і відлік до Пасхи.",
+-  "discover.tile.chantsBlurb": "Піснеспіви Церкви у виконанні, зі словами.",
+-  "discover.tile.walkthroughsBlurb": "Писання розділ за розділом",
++  "discover.tile.calendarBlurb": "Свята і пости",
++  "discover.tile.chantsBlurb": "Слухайте церковний спів",
++  "discover.tile.walkthroughsBlurb": "Зрозуміло про Біблію",
+   "discover.arrange": "Порядок розділів",
+   "discover.arrangeHint": "Утримуйте розділ, щоб перемістити його, або перемістіть його тут стрілками.",
+   "discover.moved": "{name}, тепер {place} з {total}",
+   "discover.restore": "Повернути початковий порядок",
+   "discover.restored": "Початковий порядок відновлено.",
+-  "discover.tile.shopBlurb": "Православні ікони, вірні традиції, перевірені вручну.",
++  "discover.tile.shopBlurb": "Ікони і хрести",
+   "discover.tile.psalter": "Псалтир",
+   "discover.tile.psalterBlurb": "Сто п'ятдесят псалмів у нумерації Септуагінти.",
+   "discover.tile.patristic": "Святоотчий коментар",
+@@ -3082,7 +3083,7 @@
+   "community.title": "Спільнота",
+   "community.prayTogether": "Моліться разом",
+   "community.talkTogether": "Розмовляйте разом",
+-  "community.subtitle": "Говоріть про віру й діліться тим, що берете з Писання.",
++  "community.subtitle": "Говоріть про віру",
+   "community.filterLabel": "Показати дописи",
+   "community.filterAll": "Усі",
+   "community.filterEmpty": "Таких дописів поки немає.",
+@@ -5005,7 +5006,7 @@
+   "press.textActions": "Дії з цим текстом",
+   "nav.discoverMenu.parishes": "Знайти парафію",
+   "discover.tile.parishes": "Знайти парафію",
+-  "discover.tile.parishesBlurb": "Офіційні списки парафій",
++  "discover.tile.parishesBlurb": "Храм поруч із вами",
+   "parishes.title": "Знайти парафію",
+   "parishes.intro": "Якщо у вас ще немає парафії, почніть тут. Це списки парафій, які ведуть самі православні юрисдикції, щоб ви могли знайти храм поблизу.",
+   "parishes.leaving": "Ці посилання ведуть за межі Purify. Кожне відкриває сайт, який веде сама юрисдикція, а не ми.",
+@@ -5263,7 +5264,7 @@
+   "start.liturgy.source.corinthians": "Апостол Павло, Перше послання до коринфян",
+   "start.liturgy.source.assembly": "Асамблея канонічних православних єпископів Сполучених Штатів Америки, її перелік юрисдикцій",
+   "discover.tile.start": "Вперше тут? Почніть тут",
+-  "discover.tile.startBlurb": "Сім кроків по порядку",
++  "discover.tile.startBlurb": "Сім невеликих кроків",
+   "nav.discoverMenu.start": "Почніть тут",
+   "nav.discoverMenu.chants": "Піснеспіви",
+   "widget.thisWeek": "Цей тиждень",
+diff --git a/lib/i18n/messages/ur.json b/lib/i18n/messages/ur.json
+index 7563c6bf..59edf32d 100644
+--- a/lib/i18n/messages/ur.json
++++ b/lib/i18n/messages/ur.json
+@@ -222,27 +222,28 @@
+   "discover.subtitle": "مقدسین، مجالس، تقویم، اور وسیع تر کتب خانے تک ایک راستہ۔",
+   "discover.mobileSubtitle": "پورا کتب خانہ ایک نظر میں۔",
+   "discover.tile.history": "آرتھوڈوکس تاریخ",
+-  "discover.tile.historyBlurb": "دو ہزار سال ایک ہی خطِ زمانی پر، ہر واقعہ ماخذ کے ساتھ۔",
++  "discover.tile.historyBlurb": "مسیح سے آج تک",
++  "theology.historyLine": "دو ہزار سال ایک ہی خطِ زمانی پر، ہر واقعہ ماخذ کے ساتھ۔",
+   "discover.tile.saints": "مقدسین",
+-  "discover.tile.saintsBlurb": "مقدسین کی سوانح، اور اُن کی تصانیف پوری پڑھنے کے لیے۔",
++  "discover.tile.saintsBlurb": "سوانح اور تحریریں",
+   "discover.tile.councils": "مجالس",
+-  "discover.tile.councilsBlurb": "سات عالمگیر مجالس اور نیقیہ سے پہلے کی سنودیں، اُن کے اپنے الفاظ میں۔",
++  "discover.tile.councilsBlurb": "جب اسقف جمع ہوئے",
+   "discover.tile.theology": "الٰہیات",
+-  "discover.tile.theologyBlurb": "عقیدے کا تفصیلی مطالعہ، آبائے کلیسیا کا ذہن مضمون کی صورت میں۔",
++  "discover.tile.theologyBlurb": "ایمان کی وضاحت",
+   "discover.tile.apologetics": "دفاعِ ایمان",
+   "discover.tile.apologeticsBlurb": "ایمان کا دفاع، عقیدے اور تاریخ کے متنازع سوالوں کا آرتھوڈوکس جواب۔",
+   "discover.tile.reading": "مطالعہ",
+-  "discover.tile.readingBlurb": "آباء کی طویل تحریریں، پوری تفصیل سے، جہاں آپ نے چھوڑا وہیں سے۔",
++  "discover.tile.readingBlurb": "عظیم مسیحی کتابیں",
+   "discover.tile.calendar": "کیلنڈر",
+-  "discover.tile.calendarBlurb": "کلیسیائی سال کا ہر دن، روزے، اور پاسخا تک کی گنتی۔",
+-  "discover.tile.chantsBlurb": "کلیسیا کی حمدیں، گائی ہوئی، ساتھ پڑھنے کے لیے الفاظ کے ساتھ۔",
+-  "discover.tile.walkthroughsBlurb": "کلامِ مقدس باب بہ باب، آپ کے ساتھ ایک کلیسیائی باپ۔",
++  "discover.tile.calendarBlurb": "عیدیں اور روزے",
++  "discover.tile.chantsBlurb": "حمدیں سنیں",
++  "discover.tile.walkthroughsBlurb": "بائبل کی وضاحت",
+   "discover.arrange": "حصوں کی ترتیب",
+   "discover.arrangeHint": "کسی حصے کو منتقل کرنے کے لیے اسے دبائے رکھیں، یا یہاں تیروں سے منتقل کریں۔",
+   "discover.moved": "{name}، اب {place} از {total}",
+   "discover.restore": "اصل ترتیب بحال کریں",
+   "discover.restored": "اصل ترتیب بحال ہو گئی۔",
+-  "discover.tile.shopBlurb": "چنی ہوئی آرتھوڈوکس شبیہیں، روایت کے مطابق اور ہاتھ سے جانچی ہوئی۔",
++  "discover.tile.shopBlurb": "شبیہیں اور صلیبیں",
+   "discover.tile.psalter": "زبور شریف",
+   "discover.tile.psalterBlurb": "ایک سو پچاس زبور، سبعینی ترجمے کی ترتیبِ شمار کے مطابق۔",
+   "discover.tile.patristic": "آبائی تفسیر",
+@@ -3027,7 +3028,7 @@
+   "community.title": "کمیونٹی",
+   "community.prayTogether": "مل کر دعا کریں",
+   "community.talkTogether": "مل کر بات کریں",
+-  "community.subtitle": "ایمان پر بات کریں، اور کلامِ مقدس سے جو جمع کریں اسے شریک کریں۔",
++  "community.subtitle": "ایمان پر بات کریں",
+   "community.filterLabel": "پوسٹس دکھائیں",
+   "community.filterAll": "سب",
+   "community.filterEmpty": "ابھی اس قسم کا کچھ نہیں۔",
+@@ -4851,7 +4852,7 @@
+   "press.textActions": "اس متن کے لیے اقدامات",
+   "nav.discoverMenu.parishes": "پیرش تلاش کریں",
+   "discover.tile.parishes": "پیرش تلاش کریں",
+-  "discover.tile.parishesBlurb": "پیرشوں کی سرکاری فہرستیں",
++  "discover.tile.parishesBlurb": "آپ کے قریب ایک گرجا گھر",
+   "parishes.title": "پیرش تلاش کریں",
+   "parishes.intro": "اگر ابھی آپ کی کوئی پیرش نہیں ہے تو یہاں سے شروع کریں۔ یہ پیرشوں کی وہ فہرستیں ہیں جو آرتھوڈوکس کلیسیائی حلقے خود رکھتے ہیں، تاکہ آپ اپنے قریب کوئی گرجا گھر تلاش کر سکیں۔",
+   "parishes.leaving": "یہ لنکس Purify سے باہر لے جاتے ہیں۔ ہر ایک ایسی ویب سائٹ کھولتا ہے جسے کلیسیائی حلقہ چلاتا ہے، ہم نہیں۔",
+@@ -5109,7 +5110,7 @@
+   "start.liturgy.source.corinthians": "مقدس پولس، کرنتھیوں کے نام پہلا خط",
+   "start.liturgy.source.assembly": "ریاست ہائے متحدہ امریکہ کے قانونی آرتھوڈوکس اسقفوں کی اسمبلی، اس کی کلیسیائی حلقوں کی فہرست",
+   "discover.tile.start": "یہاں نئے ہیں؟ یہاں سے شروع کریں",
+-  "discover.tile.startBlurb": "سات چھوٹے قدم، ترتیب سے",
++  "discover.tile.startBlurb": "سات چھوٹے قدم",
+   "nav.discoverMenu.start": "یہاں سے شروع کریں",
+   "nav.discoverMenu.chants": "ترتیلیں",
+   "widget.thisWeek": "اس ہفتے",
+diff --git a/lib/ui/__tests__/round12.test.ts b/lib/ui/__tests__/round12.test.ts
+index 6f63dafd..7f1eb63f 100644
+--- a/lib/ui/__tests__/round12.test.ts
++++ b/lib/ui/__tests__/round12.test.ts
+@@ -321,8 +321,8 @@ describe("5. Prayers in four parts", () => {
+ });
+ 
+ describe("2. Discover's doors as tiles, and Arrange sections", () => {
+-  // The tiles took their own pictures and the lines under them on 2026-12-24 (his word: "can you make this design
+-  // the standard?"); lib/discover/__tests__/doorGrid.test.ts holds that. This holds what round 12 brought and stays.
++  // The tiles took their own pictures on 2026-12-24 (his word: "can you make this design the standard?") and the
++  // wide box with its line inside on 2026-12-27 (note 66); lib/discover/__tests__/doorGrid.test.ts holds that. This holds what round 12 brought and stays.
+   const discover = read("components/mobile/DiscoverMobile.tsx");
+   const library = read("components/discover/DiscoverLibrary.tsx");
+   const tiles = read("components/discover/DoorTiles.tsx");
+@@ -334,8 +334,8 @@ describe("2. Discover's doors as tiles, and Arrange sections", () => {
+     expect(discover).toMatch(/label: <T k="nav\.community" \/>,\s*href: "\/community"/);
+   });
+ 
+-  it("each tile is its picture and its name on the picture's dark foot, two across", () => {
+-    expect(tiles).toContain('className="dark-island relative block aspect-[4/3] overflow-hidden rounded-[20px] bg-night-deep"');
++  it("each tile is its picture, wide, and its words on the picture's dark foot", () => {
++    expect(tiles).toContain('className="dark-island relative block aspect-[11/5] overflow-hidden rounded-[22px] bg-night-deep md:aspect-[16/9]"');
+     // The picture as one masked layer, as a band's is: a shade laid over it showed a hair of the picture round the corners.
+     expect(tiles).toContain('<span aria-hidden data-tile-picture="" className="tile-picture absolute inset-0 bg-night-soft">');
+     expect(read("app/globals.css")).toMatch(/\.tile-picture \{\s*-webkit-mask-image: linear-gradient\(to top, rgb\(0 0 0 \/ 0\) 0%/);
+diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
+index 7a6bb23f..a9853c5f 100644
+--- a/scripts/export-walk.mjs
++++ b/scripts/export-walk.mjs
+@@ -7085,7 +7085,7 @@ await section(44, async () => {
+ // to fit now (components/mobile/DiscoverMobile.tsx and the catalogs). This
+ // opens Discover on a phone set to each language and reads every line at 360px
+ // and 390px: a NO for any line whose words run taller than the box that shows
+-// them. The lines stand under the tiles since 2.1, for every reader but one who
++// them. The lines stand inside the tiles since 2.1, for every reader but one who
+ // has said they are Orthodox; the end of the section reads that too.
+ //
+ // Each width is read twice, as this Chromium draws the page and as Android
+@@ -7123,7 +7123,9 @@ await section(45, async () => {
+         const r = name?.getBoundingClientRect();
+         const whole = !!box && !!r && box.width > 0 && r.width > 0 && r.top >= box.top + 2 && r.left >= box.left + 1.5 && r.right <= box.right - 1.5 && name.scrollWidth <= name.clientWidth + 1;
+         const line = li.querySelector("[data-door-line]");
+-        const lineWhole = !!line && !!line.textContent.trim() && line.scrollWidth <= line.clientWidth + 1 && line.scrollHeight <= line.clientHeight + 1;
++        // The line inside the tile too, under the name (note 66).
++        const l = line?.getBoundingClientRect();
++        const lineWhole = !!line && !!box && !!line.textContent.trim() && l.top >= r?.bottom - 1 && l.bottom <= box.bottom - 2 && l.left >= box.left + 1.5 && l.right <= box.right - 1.5 && line.scrollWidth <= line.clientWidth + 1 && line.scrollHeight <= line.clientHeight + 1;
+         return { href: li.dataset.door ?? "", text: (whole ? line?.textContent || "no line" : (name?.textContent ?? "")).trim(), cut: !whole || !lineWhole };
+       }),
+     );
