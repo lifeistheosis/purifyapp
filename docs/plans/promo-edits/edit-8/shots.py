@@ -22,8 +22,9 @@ def shot(first, last, name, **how):
 
 
 def at(f, first, start, speed=1.5):
-    """Which picture of a film stretch stands at frame f of the edit, when the shot begins at `first` with picture `start`."""
-    return start + (f - first) * speed
+    """Which picture of a film stretch stands at frame f of the edit, when the shot begins at `first` with picture `start`.
+    Between two of the reference's frames the film simply runs on, each of its own pictures as long as the next."""
+    return start + math.floor((f - first) * speed + 1e-6)
 
 
 # ------------------------------------------------------------------ pictures put together from a film's own parts
@@ -89,7 +90,7 @@ def stars(f, much=1.0):
         a = (head[0] + (tail[0] - head[0]) * t, head[1] + (tail[1] - head[1]) * t)
         cv2.line(im, tuple(np.int32(np.float32(a) * 16)), tuple(np.int32(np.float32(head) * 16)), 255, n, cv2.LINE_AA, 4)
     cv2.circle(im, tuple(np.int32(np.float32(head) * 16)), 11 * 16, 255, -1, cv2.LINE_AA, 4)
-    y = np.linspace(0, H * (.42 + .05 * k), 60)
+    y = np.linspace(0, H * min(.42 + .05 * k, .55), 60)                # it goes out where the sea begins
     x = W * (.285 + .125 * (y / (H * .45)) ** 1.25) + 5 * np.sin(y / 21 + k)
     cv2.polylines(im, [np.int32(np.stack([x, y], -1) * 16)], False, 190, 8, cv2.LINE_AA, 4)
     m = im.astype(np.float32) / 255
@@ -102,8 +103,9 @@ def horizon(f):
     x = square("light1", at(f, 232, 200), .60, .47, 1.0, to=(.5, .57))
     x = dim(dim(x, "top", .45, 1.0, .10), "foot", .62, 1.0, .42) * .8
     puff = cloud(41, (3, 7, 16, 36, 80))
-    rise = np.interp(XX[0] / W, [0, .12, .35, .55, .68, .85, 1], [.05, .08, .13, .19, .17, .11, .09])[None] * (1.12 - .30 * k)
-    fall = np.interp(XX[0] / W, [0, .2, .5, .75, 1], [.01, .04, .12, .13, .10])[None] * (1.10 - .34 * k)
+    # it sinks fast, then lies as a band on the sea until the next picture has come through it
+    rise = np.interp(XX[0] / W, [0, .12, .35, .55, .68, .85, 1], [.05, .08, .13, .19, .17, .11, .09])[None] * float(np.interp(k, [0, 2, 3, 4, 6, 9], [1.12, .52, .42, .37, .31, .26]))
+    fall = np.interp(XX[0] / W, [0, .2, .5, .75, 1], [.01, .04, .12, .13, .10])[None] * float(np.interp(k, [0, 2, 3, 4, 6, 9], [1.10, .42, .34, .30, .25, .21]))
     v = YY / H - (.560 + .030 * XX / W)
     r = np.where(v < 0, -v / rise, v / fall) * (1.55 - 1.1 * puff)
     blast = np.clip(2.2 * np.exp(-np.abs(r) ** 1.7), 0, 1.6)
@@ -173,7 +175,7 @@ def _(f):
     man = square("backman", i, beyond="dark", **a)
     k = square("backman", i, mask=dark_figure("backman", i, .575, .83), **a)
     x = over(x, man * .55, k)
-    return through_light(horizon(f), x, (f - 234.4) / 6) if f < 241 else x
+    return through_light(horizon(f), x, (f - 233.8) / 8) if f < 242 else x
 
 
 def through_light(a, b, t):
@@ -267,7 +269,7 @@ def lay(ground, picture, points):
 def book(f):
     """The silver Gospel, a bishop's hand on it."""
     t = f - 287
-    x = square("gospel", int(round(62 + max(0, t) * .8)), .50 + .0016 * t, .40, 1.34, to=(.50, .235), beyond="dark", foot=.76)
+    x = square("gospel", at(max(f, 287), 287, 62, .8), .50 + .0016 * t, .40, 1.34, to=(.50, .235), beyond="dark", foot=.76)
     return np.clip(x, 0, 1) ** 1.45
 
 
@@ -285,21 +287,29 @@ IN = {282: (.315, .300, .665, .675), 283: (.335, .320, .645, .655), 284: (.765, 
 AWAY = {306: (.40, .38, .60, .585), 307: (.44, .43, .56, .57), 308: (.80, .775, .245, .220), 309: (.84, .82, .205, .185)}      # how far the next picture has pushed them out
 
 
+def step_of(table, f):
+    """Where the cards stand at f: they come in by twos of the reference's frames, and within the two at one steady speed."""
+    n = int(f)
+    a, b = np.float32(table[n]), np.float32(table[n + 1] if n % 2 == 0 else table[n])
+    return [float(v) for v in a + (b - a) * (f - n)]
+
+
 @shot(282, 309, "panels", clear=.25)
 def _(f):
-    if f == 286:
+    n = int(f)
+    if n == 286:
         return np.zeros((H, W, 3), np.float32)
-    a, b = SEAM.get(f, (.485 - .020 * (f - 287) / 18, .455 + .080 * (f - 287) / 18))
+    a, b = step_of(SEAM, f) if n in SEAM else (.485 - .020 * (f - 287) / 18, .455 + .080 * (f - 287) / 18)
     y = lambda x: a + (b - a) * x
     if f < 286:
         ground = coffin(f)
-        p, q, r, s = IN[f]
+        p, q, r, s = step_of(IN, f)
         x = lay(ground, move(book(287), p - 1), [(-1, -1), (p, -1), (p, 0), (q, y(q)), (-.1, y(-.1))])
         x = lay(x, move(angel(287), r), [(r, y(r)), (1.1, y(1.1)), (1.1, 1.1), (s, 1.1)])
-        return x * (.45 if f == 285 else 1)
+        return x * (.45 if n == 285 else 1)
     if f < 306:
         return lay(book(f), angel(f), [(-.1, y(-.1)), (1.1, y(1.1)), (1.1, 1.1), (-.1, 1.1)])
-    p, q, r, s = AWAY[f]
+    p, q, r, s = step_of(AWAY, f)
     new = city(f) * .8
     x = lay(move(book(305), p), move(new, p - 1), [(-.1, -.1), (p, -.1), (q, y(q)), (-.1, y(-.1))])
     low = lay(move(new, s), move(angel(305), r - 1), [(-.1, y(-.1)), (r, y(r)), (s, 1.1), (-.1, 1.1)])
@@ -511,7 +521,7 @@ def _(f):
 
 @shot(333, 334, "sky2", clear=.05)
 def _(f):
-    x = square("sky2", 91 + (f - 333), .395, .40, 1.22, turn=14, to=(.50, .52), beyond="turned")
+    x = square("sky2", at(f, 333, 91, 1.0), .395, .40, 1.22, turn=14, to=(.50, .52), beyond="turned")
     x = lit(x, (.90, .50), .35, .55, fall=2)
     ground = step(-.03, .05, (YY / H - .66) - .249 * (XX / W - .5))
     b = bridge()
@@ -749,7 +759,7 @@ def hangs():
 def _(f):
     # a white church of Vladimir's land seen from the air, straight down its wall, and the man who hangs in his ropes before it
     t = f - 468
-    i = int(round(253 + 1.2 * t))
+    i = at(f, 468, 253, 1.2)
 
     def wall():
         y = cv2.fastNlMeansDenoising((still("rballoon", i) @ PLAIN * 255).astype(np.uint8), None, 5, 5, 15).astype(np.float32) / 255
@@ -778,7 +788,7 @@ FLIER = [(.340, 1.0), (.342, .93), (.352, .90), (.352, .80), (.360, .70), (.375,
 def _(f):
     # a walled monastery and its churches from the air, and the man of the film who flies over them (Andrei Rublev)
     t = f - 473
-    x = square("rfly", 42 + t * 1.2, .615, .40, .80 / (1 + .004 * t), turn=-22, to=(.62, .40), beyond="turned")
+    x = square("rfly", at(f, 473, 42, 1.2), .615, .40, .80 / (1 + .004 * t), turn=-22, to=(.62, .40), beyond="turned")
     x = cv2.bilateralFilter(x, 7, .08, 4)
     x = np.clip(x * .8 + 1.5 * np.clip(x - .50, 0, 1), 0, 1.2)
     a = dict(cx=.640, cy=.45, size=1.50 / (1 + .006 * t), turn=30 + .35 * t, to=(.36 + .0035 * t, .500 + .001 * t))
@@ -843,7 +853,7 @@ def _(f):
     l = x @ PLAIN
     y = step(.36, .62, l) * .80 + l * .06
     y = y * step(1.12, .55, np.hypot(XX / W - .5, YY / H - .75))
-    y = y + sparks(488 + f, 60, 0, .85) * .9
+    y = y + sparks(488 + int(f), 60, 0, .85) * .9
     return np.repeat(np.clip(y, 0, 1)[..., None], 3, -1).astype(np.float32)
 
 
@@ -863,7 +873,7 @@ def _(f):
     k = square(x, 1, mask=church, **a)
     fl = np.zeros((H, W), np.float32)
     for m, (cx, cy, size, to, mir) in enumerate(((.72, .60, .72, (.30, .60), False), (.55, .55, .60, (.62, .56), True), (.86, .60, .78, (.10, .58), True))):
-        y = square("rburn", 108 + (f - 491) * 1.2 + m, cx, cy, size, mirror=mir, to=to, beyond="dark") @ PLAIN
+        y = square("rburn", at(f, 491, 108, 1.2) + m, cx, cy, size, mirror=mir, to=to, beyond="dark") @ PLAIN
         fl = np.maximum(fl, step(.42, .85, y) * step(.16, .34, YY / H) * step(.70, .58, YY / H))
     puff = cloud(91, (4, 9, 19, 41, 83))
     glow = np.exp(-(((XX / W - .36) / .36) ** 2 + ((YY / H - .46) / .20) ** 2))

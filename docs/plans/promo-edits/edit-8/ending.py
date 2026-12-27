@@ -70,7 +70,15 @@ def veils(seed, far=150.0, t=0.0):
 
 
 def fire(i, cx=.56, cy=.5, size=.92, turn=0.0, mirror=False):
-    """The threads of a real fire (Andrei Rublev, the casting of the bell), its light evened, 0 to 1 about .5."""
+    """The threads of a real fire (Andrei Rublev, the casting of the bell), its light evened, 0 to 1 about .5. Between two
+    pictures of the film the one passes into the other, no paler on the way, so that the smoke flows and never steps."""
+    part = i - int(i)
+    if part > 1e-6:
+        a, b = (fire(int(i) + n, cx, cy, size, turn, mirror) - .46 for n in (0, 1))
+        alike = once(("alike", int(i), cx, cy, size, turn, mirror), lambda: float((a * b).mean() / np.sqrt((a * a).mean() * (b * b).mean())))
+        return np.clip(.46 + (a * (1 - part) + b * part) / math.sqrt((1 - part) ** 2 + part ** 2 + 2 * part * (1 - part) * alike), 0, 1)
+    i = int(i)
+
     def make():
         l = square("rflame", i, cx, cy, size, mirror, turn, beyond="turned") @ PLAIN
         l = cv2.bilateralFilter(blur(l, 2.0), 11, .06, 7)                        # its grain out: only the threads are wanted
@@ -84,7 +92,7 @@ def round_fire(t):
     """Fire all round the head, so that its threads run up, out and down from the middle."""
     a = np.arctan2(YY - .52 * H, XX - CX)
     acc, total = 0, 0
-    for at_, part in ((-90, fire(int(120 + t), .56, .5, .94, -38)), (0, fire(int(166 + t), .62, .45, .94, 42)), (90, fire(int(86 + t), .45, .42, .94, 150)), (180, fire(int(120 + t), .50, .52, .94, -128))):
+    for at_, part in ((-90, fire(120 + t, .56, .5, .94, -38)), (0, fire(166 + t, .62, .45, .94, 42)), (90, fire(86 + t, .45, .42, .94, 150)), (180, fire(120 + t, .50, .52, .94, -128))):
         w = np.clip(np.cos(a - math.radians(at_)), 0, 1) ** 1.5 + .001
         acc, total = acc + w * part, total + w
     v = acc / total
@@ -186,12 +194,12 @@ def smoke_head(f):
     s = b * (.10 + 1.0 * thick) * np.clip(.28 + 2.2 * (v - .28), .04, 1.5) * foot * edge
     # over the brow it is only smoke: grey veils with black between them
     brow = step(.44, .34, YY / H + .03 * (n - .5))
-    grey = puff(int(150 + t), [(.50, .22, .27, .13, 1.05), (.25, .27, .11, .11, .85), (.76, .27, .11, .11, .85), (.44, .09, .13, .05, .6), (.64, .11, .11, .05, .5)], 550)
+    grey = puff(150 + t, [(.50, .22, .27, .13, 1.05), (.25, .27, .11, .11, .85), (.76, .27, .11, .11, .85), (.44, .09, .13, .05, .6), (.64, .11, .11, .05, .5)], 550)
     grey = np.clip(grey + 1.0 * (grey - blur(grey, 3)) + .7 * (grey - blur(grey, 10)), 0, 1.3)
     late = step(552, 572, f) * np.exp(-(((XX / W - .64) / .10) ** 2 + ((YY / H - .10) / .17) ** 2))       # by the end the smoke has left a gap there
     s = s * (1 - .52 * brow) + .36 * grey * brow * (1 - .92 * late)
     # and thin smoke stands all round the head
-    s = s + .20 * puff(int(140 + t), [(.17, .48, .07, .20, .7), (.84, .46, .07, .20, .7), (.24, .86, .10, .10, .8), (.76, .84, .10, .10, .7), (.50, .97, .16, .05, .7)], 560) * step(.9, .3, blur(k, 10))
+    s = s + .20 * puff(140 + t, [(.17, .48, .07, .20, .7), (.84, .46, .07, .20, .7), (.24, .86, .10, .10, .8), (.76, .84, .10, .10, .7), (.50, .97, .16, .05, .7)], 560) * step(.9, .3, blur(k, 10))
     # at the left cheek and the jaw, where it is brightest, it streams away in threads; elsewhere hardly
     here = .30 + 2.6 * np.exp(-(((XX / W - .20) / .14) ** 2 + ((YY / H - .60) / .19) ** 2)) + .35 * np.exp(-(((XX / W - .28) / .12) ** 2 + ((YY / H - .90) / .09) ** 2))
     lights = np.clip(s - .22, 0, 1) * np.clip(2.6 * (v - .34), 0, 1.4) * here * (1 - .8 * brow)
@@ -220,12 +228,13 @@ def rope(f):
     a, b = np.interp(f, [536, 548, 560, 572], [.52, .44, .12, 0]), np.interp(f, [536, 548, 560], [.58, .80, 1.0])
     im = np.zeros((H, W), np.uint8)
     many = int(seg[-1] / 28)
-    r = rng(77)
     for i in range(many + 1):
+        r = rng(77, i)
         u, far = i / many, r.normal(0, 1.6, 2)
-        if a <= u <= b:
+        there = float(np.clip(min(u - a, b - u) * many / 2 + .5, 0, 1)) if 0 < u < 1 else float(a <= u <= b)      # each comes out of the light softly, none jumps in
+        if there > 0:
             x, y = np.interp(u * seg[-1], seg, p[:, 0]) + far[0], np.interp(u * seg[-1], seg, p[:, 1]) + far[1]
-            cv2.ellipse(im, (int(x * 16), int(y * 16)), (int(r.uniform(11, 15) * 16), int(r.uniform(8.5, 11.5) * 16)), r.uniform(0, 180), 0, 360, int(r.uniform(205, 255)), -1, cv2.LINE_AA, 4)
+            cv2.ellipse(im, (int(x * 16), int(y * 16)), (int(r.uniform(11, 15) * 16), int(r.uniform(8.5, 11.5) * 16)), r.uniform(0, 180), 0, 360, int(r.uniform(205, 255) * there), -1, cv2.LINE_AA, 4)
     if b >= 1:                                                                    # the cross at its end
         x, y, c_, s_ = p[-1][0] - 14, p[-1][1] + 52, math.cos(.30), math.sin(.30)
         for x0, y0, x1, y1, w in ((0, -42, 0, 44, 10), (-27, -16, 27, -16, 9), (-14, -31, 14, -31, 7), (-16, 14, 16, 26, 7)):
@@ -237,9 +246,9 @@ def rope(f):
 def rest(f):
     """The bits of the letters that stay in the corners: they leave slowly."""
     t = np.interp(f, [525, 572], [0, 1])
-    m = beads(41, [((.00 - .02 * t, .150 - .11 * t), (.09 - .05 * t, .085 - .07 * t), (.175 - .10 * t, .005 - .02 * t))], 1, 15)
-    m = np.maximum(m, beads(42, [((.745 + .03 * t, .865 + .04 * t), (.80 + .02 * t, .915 + .03 * t), (.865, .985 + .01 * t))], 1, 15))
-    return np.maximum(m, beads(43, [((.570 - .01 * t, .955 + .03 * t), (.545, 1.0 + .02 * t))], 1, 13))
+    m = beads(41, [((.00 - .02 * t, .150 - .11 * t), (.09 - .05 * t, .085 - .07 * t), (.175 - .10 * t, .005 - .02 * t))], 1, 15, 7)
+    m = np.maximum(m, beads(42, [((.745 + .03 * t, .865 + .04 * t), (.80 + .02 * t, .915 + .03 * t), (.865, .985 + .01 * t))], 1, 15, 6))
+    return np.maximum(m, beads(43, [((.570 - .01 * t, .955 + .03 * t), (.545, 1.0 + .02 * t))], 1, 13, 2))
 
 
 def branch():

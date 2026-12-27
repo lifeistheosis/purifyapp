@@ -270,16 +270,17 @@ def flecks(seed, n, low=.0, long_=11):
     return once(("flecks", seed, n, low, long_), make)
 
 
-def beads(seed, chains, frame=0, size=9):
-    """Chains of white beads, each strung along a bent line: what is left of a bright edge. chains: lists of points."""
+def beads(seed, chains, frame=0, size=9, many=None):
+    """Chains of white beads, each strung along a bent line: what is left of a bright edge. chains: lists of points. many: how
+    many to a chain, when the chain moves and none may come or go."""
     r = rng(seed, frame)
     im = np.zeros((H, W), np.uint8)
     for pts in chains:
         p = np.float32(pts) * [W, H]
         t = np.linspace(0, 1, len(p))
-        n = int(np.hypot(*np.diff(p, axis=0).T).sum() / (size * 1.7))
+        n = many or int(np.hypot(*np.diff(p, axis=0).T).sum() / (size * 1.7))
         for u in np.linspace(0, 1, n):
             x, y = np.interp(u, t, p[:, 0]) + r.normal(0, 2.5), np.interp(u, t, p[:, 1]) + r.normal(0, 2.5)
             a = (int(size * r.uniform(.5, 1.2)), int(size * r.uniform(.4, .9)))
-            cv2.ellipse(im, (int(x), int(y)), a, r.uniform(0, 180), 0, 360, 255, -1, cv2.LINE_AA)
+            cv2.ellipse(im, (int(x * 16), int(y * 16)), (a[0] * 16, a[1] * 16), r.uniform(0, 180), 0, 360, 255, -1, cv2.LINE_AA, 4)
     return blur(im.astype(np.float32) / 255, 1.6)

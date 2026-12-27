@@ -1,6 +1,6 @@
 # Promo edit 8, "Facing East": the record
 
-Begun 2026-12-27 in the Posts section's chat for this one job (session_01VuYTwdj9cZW5SxevdV8Ubz), at the Overseer's word. **Nothing is rendered.** Every cut has been made a second time, one to one with the reference, and theirs and ours went to him side by side in this chat at 04:33 UTC. The film waits for his yes, typed there.
+Begun 2026-12-27 in the Posts section's chat for this one job (session_01VuYTwdj9cZW5SxevdV8Ubz), at the Overseer's word. **The film is made, and with him** since 13:07 UTC that day, with its sound in it. Nothing is posted: he posts himself. What stands before he does: "What a priest reads", below.
 
 ## His words
 
@@ -13,6 +13,7 @@ Typed in the Overseer's chat, and passed on from there:
 Typed in this chat, on the first board of stills:
 
 - About 02:20 UTC, and again word for word at 04:28: "yes the script is good but the design must be 1:1 but orthodox".
+- About 12:37 UTC, asked "May I make the film from these stills, 28.65 seconds, square, with the music and no voice?": "yes make the film".
 
 So the four lines stand. The design is the reference's own, one to one: the same shots at the same seconds, as near, as dark and as cold, with the same breaks and the same lettering, and Orthodox pictures in the place of theirs. He said nothing against the youth in the fire at 24.90 s, so that is the picture there.
 
@@ -30,15 +31,15 @@ An edit of a war game, by another maker: 28.65 s, 1080 by 1080, 20 frames a seco
 
 | Second | What arrives |
 |---|---|
-| 0.20 | in the |
-| 0.40, 0.50 | event, a |
-| 0.60 | **GHOST** |
-| 1.05, 1.20 | is, killed (second line) |
-| 2.55 to 3.90 | his remains, are, placed, faced, down |
-| 5.00 to 5.45 | with his, head, pointed |
-| 5.80 to 6.40 | in the, direction, of, his (second line) |
-| 6.60 | **HOME** |
-| 7.65 to 8.45 | his, weapon, next, to, him. This line stays over the pictures until about 10.3 s |
+| 0.00 to 0.20 | in, the |
+| 0.35, 0.45 | event, a |
+| 0.55 | **GHOST** |
+| 1.00, 1.15 | is, killed (second line) |
+| 2.30 to 3.85 | his, remains, are, placed, faced, down |
+| 4.80 to 5.45 | with, his, head, pointed |
+| 5.75 to 6.40 | in, the, direction, of, his (second line) |
+| 6.55 | **HOME** |
+| 7.55 to 8.45 | his, weapon, next, to, him. This line stays over the pictures until about 10.3 s |
 
 ### 8.15 to 10.6 s: the drop (frames 163 to 211)
 
@@ -74,10 +75,9 @@ The maker's name, small, at the centre, blown apart by white lines and smoke; on
 - **What that leaves:** without the voice the first eight seconds are very quiet (the bed lies at about -25 dB, the voice at about -16). From the drop on nothing is missing.
 - The file's three sound tracks are one and the same. Its peaks stand above full scale, so ours is held under it.
 
-**Two ways, and one render serves both**, so he can choose after he has seen it. One film is made, and its picture is joined to each sound:
+**He chose the music alone** (12:37 UTC), with our words on the screen. That is the film.
 
-- **His own voice** reading our four lines, recorded on his phone. The Overseer offers him this first: the first eight seconds are very quiet without a voice, and the reference lives by its own. `first/board/voice.jpg` is the card he reads from. The reference's voice speaks from 0.1 to 1.6, 2.4 to 4.3, 4.9 to 6.9 and 7.5 to 8.7 s, by its loudness. Ours has a little more room, because each line may last as long as its words stand on the screen. His recording is cut line by line and set on those times. The third line is the quickest: ten words in 2.4 s. If he reads it slower, the words of the opening are moved to his voice (`LINES` and `HEAVIES` in `words.py`), and only the first ten seconds are drawn again.
-- **The music alone**, with our words on the screen.
+**His own voice** reading our four lines can still go over the same picture, if he ever wants it. `first/board/voice.jpg` is the card he reads from. The reference's voice speaks from 0.1 to 1.6, 2.4 to 4.3, 4.9 to 6.9 and 7.5 to 8.7 s, by its loudness. Ours has a little more room, because each line may last as long as its words stand on the screen. His recording is cut line by line and set on those times. The third line is the quickest: ten words in 2.4 s. If he reads it slower, the words of the opening are moved to his voice (`LINES` and `HEAVIES` in `words.py`), and only the first ten seconds are drawn again.
 
 Not advised: the sound as it is. A machine's voice is not offered.
 
@@ -111,10 +111,10 @@ Also found, and kept for the edit: the dead man's band on his brow, "as a warrio
 
 | Second | On the screen |
 |---|---|
-| 0.20 to 2.10 | when an / **ORTHODOX** / Christian dies |
-| 2.55 to 4.85 | his body is laid facing east |
-| 5.00 to 7.40 | so when the dead are raised / he rises facing / **CHRIST** |
-| 7.65 to 10.30 | the cross in his hands (over the drop, as theirs is) |
+| 0.00 to 2.25 | when an / **ORTHODOX** / Christian dies |
+| 2.30 to 4.35 | his body is laid facing east |
+| 4.85 to 7.45 | so when the dead are raised / he rises facing / **CHRIST** |
+| 7.55 to 10.30 | the cross in his hands (over the drop, as theirs is) |
 
 **What carries the meaning**
 
@@ -136,7 +136,7 @@ Also found, and kept for the edit: the dead man's band on his brow, "as a warrio
 
 Everything else is theirs, shot for shot. What breaks a picture up falls on bone, print, smoke and dark figures: the angel, Christ and the youth are only lit, toned and softened, since nothing in an icon is redrawn.
 
-**Faces.** No living person's face is to be seen. In *The Island* only Pyotr Mamonov (Father Anatoly, died 2021) is shown clearly. The monk who carries the Cross is one flat dark tone, and every other figure of that film is from behind, far off or black. In *Rublev* the boy who casts the bell, whose actor lives, is nowhere to be seen: the last pictures of the fire hold a little of his hair, and only the fire's own light is taken from them.
+**Faces.** No living person's face is to be seen. In *The Island* only Pyotr Mamonov (Father Anatoly, died 2021) is shown clearly. The monk who carries the Cross is one flat dark tone, and every other figure of that film is from behind, far off or black. In *Rublev* the boy who casts the bell, whose actor lives, is nowhere to be seen: the last pictures of the fire hold a little of his hair, and only the fire's own light is taken from them. At 25.50 s a child stands by the fallen in *Alexander Nevsky*, a film of 1938. Who it was is not known here.
 
 **CHRIST across the skull** (6.6 s) stays, but it never travels alone: no cover, no first frame and no single still may show it. The film's own first frame is the dark, before any word. For the cover, advised: 19.00 s, His face in the dark, which has no word on it.
 
@@ -154,10 +154,33 @@ The films belong to their makers (Mosfilm; *The Island* to its own studio), two 
 
 `first/` holds the first board whole, of December 27, 2026: 72 stills cut from icons, frescoes and paintings, in the reference's spirit only. **Why it was left:** he asked for one to one. **Why it is kept:** its pictures of the third day, from the martyr's cross to the raising of Adam, are an edit of their own, for Pascha. `fetch.py first` brings its pictures back. Its Vault card is written (purify-ads, branch `keep/vault-2-1-cards`) and goes up with the board's next publish.
 
-## Next, after his yes
+## The film
 
-1. His own voice for the four lines, if he wants it: best before the render, and it can come after.
-2. One render, with its sound, once with his voice and once without: 1080 square, 60 frames a second (the reference's 20 by thirds, a treated frame held for three). The music is the reference's with the voice taken off (Demucs, its model `htdemucs_ft`), held under full scale. If there is no voice, a real recording of a slow funeral toll may be tried under the opening, where the bed is very quiet.
-3. Every frame looked at before he sees it.
+Both files are outside git, since the scenes are other people's. `edit.py film` makes the two from the same frames.
 
-**Checked:** each of the 572 stills on small sheets, the 63 cuts beside theirs, the changed ones at full size; the light against theirs; the tests on bounce, on the heritage pictures and on the promo looks. **Not checked yet:** how any of it moves, and the sound. The stills are single frames.
+| | Size | Coded | sha256 |
+|---|---|---|---|
+| **The one he has**, `purify-facing-east.mp4` | 60.0 MB | 16.4 Mbit/s | `093b378453b4f502` |
+| The master, `edit-8-facing-east.mp4` | 111.4 MB | 30.8 Mbit/s | `8a26905d03875a16` |
+
+28.65 s, 1080 by 1080, 60 frames a second, 1,719 frames, H.264 High 4.2, AAC at 48 kHz and 320k. **Kept for good on the posts board**, in the Editor, as `edit-8-facing-east`, full size, with its music on its own row. The file there was read back and is the same to the byte. The master is only on this chat's machine, and can be made again: `fetch.py`, `edit.py draw`, `sound.py`, `edit.py film`.
+
+**The picture.** Every cut, flash, torn frame and word stands on one of the reference's twenty a second, held for three of ours. What moves runs at sixty: the slow moves, the dissolves, the smoke and the red at the end. The films' own pictures run on at their own pace.
+
+**The sound.** The reference's music, its voice taken off, from its first instant: measured against the reference's own file it lies 0 samples away. Two things are done to it (`sound.py`): the bed under the opening is lifted 5 dB until the music comes in at 8.17 s, since no voice lies over it now, and the whole is held under full scale. -13.3 LUFS, highest true peak -1.8 dB. No bell and nothing else was added.
+
+**Mended while its frames were looked at,** before he saw it:
+
+- **11.70 s, the light on the sea** narrowed to nothing and widened again, like a bounce. It lies as a band now, and fades.
+- **19.65 and 21.55 s, the two dissolves** went in steps of a twentieth, and the light jumped where each one ended. They flow now.
+- **The coder threw two clicks into the music**, at 23.21 and 25.93 s. Its own noise is off and the sound has more room (`joined` in `edit.py`), and they are gone.
+
+**Checked:** each of the 1,719 frames by eye, on sheets, and again wherever one was mended; the movement between them, by measure, for jumps off the beat; 43 whole frames against the stills he said yes to; every frame of the file he has against the drawn one (none dropped, doubled or moved); its hardest frames at full size; the sound in the file, its start, its peaks and its clicks; that a speech model hears no word in it; each of our words on the frame where theirs arrives; the tests on bounce, on the heritage pictures and on the promo looks.
+
+**Not checked:** nobody but him has heard it, and it was not seen on a phone. What TikTok makes of it when it codes it again is not known.
+
+## What is left, and whose
+
+1. **His priest**, before he posts: the four lines, and the last picture.
+2. **He posts it.** Cover: 19.00 s. First comment: "Frescoes: BLAGO Fund".
+3. If he would rather end on Christ risen than on the red skull, the last 2.5 seconds are drawn again from `first/edit.py`, at his word.

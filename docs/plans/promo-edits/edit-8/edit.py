@@ -13,10 +13,17 @@ twenty a second, 1 to 572.
 
   python3 -I edit.py still <frame> ...      single frames, into .promo/edit-8/out/stills/
   python3 -I edit.py sheet <file> <columns> <cell> <frame> ...      a few of them on one sheet
+  python3 -I edit.py draw <part> <of>      the film's own frames, into .promo/edit-8/out/film/, those that are there left as they are
+  python3 -I edit.py film                  those frames and sound.py's music, put together: the master, and the lighter copy he is sent
+  python3 -I edit.py sound                 only the sound of both films laid in again, their pictures as they are
+
+The film runs at sixty frames a second. Every cut, flash, torn frame and word stands on one of the reference's twenty, for
+three of ours; what moves goes on in between, so that nothing steps.
 
 The first design, which followed the reference in its spirit only, is kept in first/.
 """
 import os
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -28,7 +35,11 @@ import treated
 from look import *
 from skull import skull
 
-STILLS = os.path.join(OUT, "stills")
+STILLS, FRAMES = os.path.join(OUT, "stills"), os.path.join(OUT, "film")
+FPS, THEIRS = 60, 573          # ours a second; how many frames the reference has
+SOUND = os.path.join(OUT, "sound.wav")
+MASTER, SENT = os.path.join(OUT, "edit-8-facing-east.mp4"), os.path.join(OUT, "send", "purify-facing-east.mp4")
+CODED = {MASTER: "-crf 16 -tune grain -maxrate 30M -bufsize 60M", SENT: "-crf 17 -level 4.2 -refs 4 -x264-params aq-mode=3 -maxrate 16M -bufsize 32M"}
 
 
 def drawn(f):
@@ -38,7 +49,7 @@ def drawn(f):
     if n >= 523:
         return ending.end(f)
     if n <= 207 or n in treated.FRAMES:
-        return treated.treated(n)
+        return treated.treated(f)
     return shots.picture(f)
 
 
@@ -47,8 +58,59 @@ def frame(f):
     return their_ends(np.clip(drawn(f), 0, 1).astype(np.float32), f)
 
 
+def held(n):
+    """Whether the reference's frame n stands still for its whole twentieth of a second: a torn one, a flash, a black one."""
+    return (163 <= n <= 207 or n in treated.FRAMES or 523 <= n <= 530 or n in shots.BLACK or n == 286) and n not in treated.FLOWS
+
+
+def draw(part, of):
+    """This part's share of the film's frames, without loss. A share is runs of six of the reference's frames."""
+    os.makedirs(FRAMES, exist_ok=True)
+    cv2.setNumThreads(1)          # the parts share the machine, one core each
+    for n in range(1, THEIRS + 1):
+        if n // 6 % of != part:
+            continue
+        for k in range(3):
+            path = os.path.join(FRAMES, "%04d.png" % (3 * (n - 1) + k))
+            if os.path.exists(path):
+                continue
+            if k and held(n):
+                os.link(os.path.join(FRAMES, "%04d.png" % (3 * (n - 1))), path)
+                continue
+            x = (frame(n + k / 3 if k else n) * 255 + .5).astype(np.uint8)
+            cv2.imwrite(path + ".part.png", x[..., ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 1])
+            os.replace(path + ".part.png", path)
+
+
+def joined(picture, how, path):
+    """A film's file: a picture, the sound from its first instant, and nothing else. The coder's own noise (pns) is off: with it,
+    and at 256k, two hits came out with a click."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", *picture, "-i", SOUND, "-map", "0:v", "-map", "1:a", *how, "-c:a", "aac", "-b:a", "320k", "-aac_pns", "0", "-cutoff", "18000", "-ar", "48000",
+                    "-t", "%.3f" % (3 * THEIRS / FPS), "-movflags", "+faststart", path + ".part.mp4"], check=True)
+    os.replace(path + ".part.mp4", path)
+
+
+def film():
+    """The frames and the music, one file: H.264 for a phone, its colours named."""
+    here = len([p for p in os.listdir(FRAMES) if len(p) == 8])
+    if here != 3 * THEIRS:
+        sys.exit("%d of %d frames are drawn" % (here, 3 * THEIRS))
+    for path, how in CODED.items():
+        joined(["-r", str(FPS), "-i", os.path.join(FRAMES, "%04d.png")],
+               ["-vf", "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-profile:v", "high", *how.split(), "-g", str(FPS),
+                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"], path)
+
+
 if __name__ == "__main__":
     what, rest = sys.argv[1], sys.argv[2:]
+    if what == "draw":
+        draw(int(rest[0]), int(rest[1]))
+    if what == "film":
+        film()
+    if what == "sound":
+        for path in CODED:
+            joined(["-i", path], ["-c:v", "copy"], path)
     if what == "still":
         for a in rest:
             save(frame(float(a)), os.path.join(STILLS, "%03d.jpg" % int(float(a))))

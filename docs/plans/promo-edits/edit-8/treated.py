@@ -10,14 +10,20 @@ import cv2
 import numpy as np
 
 from look import *
-from shots import at, bridge, clouds
+from shots import bridge, clouds
 from skull import paint_skull
 from treat import *
 from words import font, mask, set_on, small, words_at
 import cards
 
+def at(f, first, start, speed=1.5):
+    """Which picture of a film stretch stands at a frame. These frames stand still for one of the reference's, as theirs do."""
+    return start + (f - first) * speed
+
+
 CLEAN = {}          # first frame -> (last frame, draw(f) in one tone)
 FRAMES = {}         # frame -> draw(f) in one tone or in colour, before the reference's light
+FLOWS = set()       # those of them in which one picture passes into the next: they run on between the reference's frames
 
 
 def clean(first, last):
@@ -28,10 +34,11 @@ def clean(first, last):
     return keep
 
 
-def frame(*fs):
+def frame(*fs, flows=False):
     def keep(draw):
         for f in fs:
             FRAMES[f] = draw
+        FLOWS.update(fs if flows else ())
         return draw
     return keep
 
@@ -45,20 +52,30 @@ def with_words(l, f, halo=.45):
     return set_on(l, words_at(f), halo)
 
 
-def toned(x, f, amount=.92, steep=10.0, g=.012, own=0.0):
+def toned(x, f, amount=.92, steep=10.0, g=.012, grade=None):
     """A finished frame, in one tone or with its colours apart, given the reference's steps of light and its colours at f."""
+    grade = grade or grade_at(f)
     l = (x @ PLAIN if x.ndim == 3 else x).astype(np.float32)
     q = np.percentile(l[::3, ::3], QS)
     q = np.maximum.accumulate(q + np.arange(len(q)) * 1e-5)
-    ref = np.float32(grade_at(f)["q"])
+    ref = np.float32(grade["q"])
     dx, dy = np.diff(q) / max(1e-4, q[-2] - q[1]), np.diff(ref)
     y = np.concatenate([[0], np.cumsum(np.minimum(dy, steep * dx))])
     y = ref[0] + y * (ref[-1] - ref[0]) / max(1e-4, y[-1])
-    c = np.float32(grade_at(f)["c"]) / 255
+    c = np.float32(grade["c"]) / 255
     n = grain(f, g) if g else 0
     chans = [x[..., k] for k in range(3)] if x.ndim == 3 else [l] * 3
     done = [amount * np.interp(v, q, y) + (1 - amount) * v + n for v in chans]
     return np.clip(np.stack([np.interp(np.clip(v, 0, 1), LEVELS, c[:, k]) for k, v in enumerate(done)], -1), 0, 1).astype(np.float32)
+
+
+def passing(a, b, f, t):
+    """A frame of a dissolve: a goes over into b through light, t from 0 to 1. The reference's light goes over evenly from one
+    of its frames to the next, and at either end each picture keeps the light its own shot has, so that nothing jumps."""
+    from shots import through_light
+    x, y, k = grade_at(f), grade_at(f + 1), f % 1
+    both = {s: np.float32(x[s]) * (1 - k) + np.float32(y[s]) * k for s in ("q", "c")}
+    return toned(np.clip(through_light(a, b, t), 0, 1), f, amount=.92 * (1 - (2 * t - 1) ** 2), grade=both)
 
 
 # ================================================================== the clean pictures
@@ -692,11 +709,12 @@ def shot_at(f):
     return next(s for s in SHOTS if s[0] <= f <= s[1])
 
 
-def tone(f, by=None):
-    """The shot that stands at a frame, in one tone and in the reference's steps of light (at the frame `by`, if given)."""
-    s = shot_at(f)
+def tone(f, by=None, of=None):
+    """The shot that stands at a frame, in one tone and in the reference's steps of light (at the frame `by`, if given).
+    of: a frame of another shot, when that one still runs on under this one."""
+    s = shot_at(of or f)
     how = {k: v for k, v in s[4].items() if k not in ("keep", "g")}
-    return once(("tone", f, by), lambda: light(s[3](f), by or f, **how))
+    return once(("tone", f, by, of), lambda: light(s[3](f), by or f, **how))
 
 
 @frame(208)
@@ -878,11 +896,9 @@ def _(f):
     return toned(static(np.clip(y, 0, 1), .938, 1, 367, .42, (4, 3), .55), f, amount=.8)
 
 
-@frame(393, 394, 395, 396)
+@frame(392, 393, 394, 395, 396, flows=True)
 def _(f):
-    from shots import through_light
-    x = through_light(tone(392), tone(f, 398), (f - 392) / 5)
-    return toned(np.clip(x, 0, 1), f)
+    return passing(tone(f, 392, 392), tone(f, 397, 397), f, (f - 392) / 5)
 
 
 def white_light(f, a, b, t, seed):
@@ -899,11 +915,9 @@ def _(f):
     return toned(white_light(f, tone(403), tone(405), .5, 404), f, amount=.95)
 
 
-@frame(431, 432, 433, 434, 435, 436, 437, 438)
+@frame(430, 431, 432, 433, 434, 435, 436, 437, 438, flows=True)
 def _(f):
-    from shots import through_light
-    x = through_light(tone(430), tone(f, 440), (f - 430) / 9)
-    return toned(np.clip(x, 0, 1), f)
+    return passing(tone(f, 430, 430), tone(f, 439, 439), f, (f - 430) / 9)
 
 
 @frame(441, 442)
@@ -982,5 +996,5 @@ def plain(f):
 
 def treated(f):
     """One such frame."""
-    f = int(f)
-    return (FRAMES.get(f) or plain)(f)
+    n = int(f)
+    return (FRAMES.get(n) or plain)(f if n in FLOWS else n)
