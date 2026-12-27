@@ -19,6 +19,7 @@ Small things seen while 2.1 was made, and in no section's hand-over. Each sectio
 | Commentaries | Some cards are a summary set just as a Father's own words are, and only the line at the foot says "A quick summary of his words" | John 1:14 (St. Cyril), John 1:1 and Matthew 5:3 (St. Gregory) |
 | Updates | An app export built without `NEXT_PUBLIC_SITE_URL` asks `purifyapp.onrender.com` for its large pictures. And `build:android` stops at the shop's piece page when the shop's list comes back empty, as it does with no Supabase address | `FALLBACK` in `lib/site.ts`; `generateStaticParams` in `app/(app)/shop/[store]/[piece]/page.tsx` |
 | Theology | "By this evening" in Urdu ("شام تک") wants a native reader | `push-2026-12-26/README.md` |
+| Saint Additions | The ten saints' lives want a native Orthodox reader, first in Urdu, Nepali, Filipino, Turkish, Georgian and Indonesian | `docs/plans/saints/languages/checked.md`, "For a native reader" |
 | Theology | Where the picture of St. John with St. Prochorus comes from: the online collection of the Hellenic Institute in Venice, by its own page. Read that collection's terms, then keep the picture, ask for it, or take another | The covers, his saint's page and, in grey, the Plus page: `docs/licensing/COVER_ICONS.md` |
 | Posts | The stores' pages stand in English alone. An idea, not asked for | `docs/launch/STORE-LISTINGS.md` |
 

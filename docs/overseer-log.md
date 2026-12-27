@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 03:09 · Saint Additions · The ten saints' words are done in all twenty other languages, each read by a fresh checker: 99 lines mended, eight of them wrong before. No native Orthodox reader has read any; six languages want one first. They go up with round 2 all the same, as the app's other words did, and Ven is told.
 - 02:59 · Round 2's checker · A fault that is live, on the site and in every app: at a chapter's end, scrolling the books sheet or typing in its search opens the next chapter behind it. The Overseer read the code: true. Its mend goes into the chapter's end (round 2) and, as a small patch by Updates, into 2.1's own build.
 - 02:44 · Updates, first steps · The small things are in the patch (Continue clear of the horizon, no light behind the question, a parish from the guide's first card, saints' days with the right picture). The gift's page is on the branch for 2.1 (`ce0940548`). The wide way waits for Ven.
 - 02:44 · Commentaries · A chapter's end, mended after its checker: in a tall window the last verse is off the screen before the page turns. Theology: Cyprus is in, 76 archbishops back to St. Barnabas.
