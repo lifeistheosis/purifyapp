@@ -1,6 +1,6 @@
 # Kept: "Four Apostles" in words alone
 
-December 27, 2026, on his private page from 00:34 to 02:07 UTC.
+December 27, 2026, on his private page from 00:34 to 02:07 UTC. The six he did not take on December 27 are beside it: `not-taken.md`.
 
 ![](four-apostles-words.jpg)
 

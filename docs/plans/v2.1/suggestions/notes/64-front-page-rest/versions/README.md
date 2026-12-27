@@ -1,6 +1,6 @@
 # Note 64, the evening's round: each part more than one way, to mix
 
-**State: with him since 23:01 UTC, December 26. Since 02:07 UTC, December 27, his page shows the whole front page as it would stand, each of its three parts changed with one tap, and "Four Apostles" has its icons, at his word. To "one phone, and the church, with the sentence under Discover" he said "Maybe" at 01:36, with no words. Our pick: four Apostles, one phone, the church. It waits for his: one name for each part.** What the build of it needs is all below, under "For the build of what he takes": for "Four Apostles" every file, picture and word is named, and its pictures are made.
+**State: he took it whole on December 27, 03:16 UTC, with a "Yes" on his page: four Apostles with their icons, the chalice in "Learn.", the sentence under "Discover.", one phone, and the church.** A fresh builder under Updates makes it now, as one patch in `docs/plans/v2.1/desktop/front-page/`, for the website's round 2. It goes up once his priest has read the words about the Church, a fresh checker has said yes, and he has typed "put it live". The builder begins at "For the build of what he takes": for "Four Apostles" every file, picture and word is named, and its pictures are made. What he did not take is kept here ("For the Vault").
 
 2026-12-26, from 21:44 UTC. Drawn from what he said once he had tried the page himself (21:43 UTC, in the README of the folder over this one), and from his words since. **Still pictures, nothing moving yet.** A private page of his own shows the whole front page from top to foot, as on a phone or as on a computer. A bar at its foot holds the versions of the part he is looking at, and one tap changes it there. Nothing here is on the branch as app code: `versions.patch` goes on after `held.patch` and `reveals.patch`, and is only for drawing.
 
@@ -11,7 +11,8 @@ His words since, typed to the Overseer unless it says otherwise:
 - About 22:07, in this section's own chat, on the line of names: "I think it would be better if you started it off with Jesus Christ and then it goes down all the way. because some people might not know the apostles. So I feel like if you start off with Jesus, then it's like, okay, after Jesus, it's a successor, and then it goes."
 - December 27, 00:17, on the line of bishops: "we're going to do all the canonical ones ... Just do the major canonical ones, put their lineage." So the front page does not answer with one city's names, and "Four Apostles" was drawn. The twelve Churches have his yes ("Use these twelve", 00:21; `docs/plans/v2.0/patriarchs-lineages.md`, whose order it keeps).
 - About 00:40, once he had seen "Four Apostles" in words alone: "I think visualizers would go well. Like images would go well with the. Where did the Church of the Apostles go?" So the same part was drawn once more, with icons. The words alone are in `kept/`.
-- 01:36, to "Take these two for the front page?" (one phone, and the church, with the sentence under "Discover."): "Maybe", with no words. The Overseer asks him what he would change.
+- 01:36, to "Take these two for the front page?" (one phone, and the church, with the sentence under "Discover."): "Maybe", with no words. The Overseer asked him what he would change, and showed him the whole page.
+- 03:16, to "The front page: like this?", which named the Apostles with their icons, one phone, the church, the chalice and the sentence under "Discover.": "Yes", a tap on his page, with no words.
 
 **Whom the page speaks to,** his standing word of that evening: everyone who comes, and first the Christian who is not Orthodox. They ask who passed down the Scriptures, what the Church of the first millennium was, and where the Church of the Apostles went. What only an Orthodox reader would know what to do with does not stand here.
 
@@ -21,9 +22,9 @@ His words since, typed to the Overseer unless it says otherwise:
 |---|---|
 | The prayer rope, and the verse at the foot | Gone |
 | The mist at the opening | Quicker: 1.6 times on a computer, twice on a phone, where the picture is small and each step with it. In the eye's measure the two now go alike |
-| "Learn." | His three lines, with a capital in "the Apostles". The picture goes and comes more softly, the space over "Next" is the same under each line, and nothing jumps. Where the icons stand over it, its first picture is a chalice, **which waits for his yes** (below) |
+| "Learn." | His three lines, with a capital in "the Apostles". The picture goes and comes more softly, the space over "Next" is the same under each line, and nothing jumps. Where the icons stand over it, its first picture is a chalice (below), with his yes of December 27 |
 | "Read.", what readers say, "Come and see." | As they were. The small line over the verses comes as far as the verses do |
-| "Discover." | "The Apostles, and those they taught." Under it a sentence of ours, **which waits for his yes**: "St. Ignatius and St. Polycarp learned from the Apostle John himself. Read them, and the saints of every century since." The wall says the same as the words: the Apostles, St. Polycarp by St. John who taught him, and then the saints after them. Under each name, when, and one fact a newcomer understands. St. Peter, St. Mark and St. Andrew left it on December 27, since they stand further up now and nobody stands twice; St. Anthony, St. Spyridon and St. Gregory Palamas came |
+| "Discover." | "The Apostles, and those they taught." Under it a sentence of ours, with his yes of December 27: "St. Ignatius and St. Polycarp learned from the Apostle John himself. Read them, and the saints of every century since." The wall says the same as the words: the Apostles, St. Polycarp by St. John who taught him, and then the saints after them. Under each name, when, and one fact a newcomer understands. St. Peter, St. Mark and St. Andrew left it on December 27, since they stand further up now and nobody stands twice; St. Anthony, St. Spyridon and St. Gregory Palamas came |
 
 ![](discover.jpg)
 
@@ -35,8 +36,8 @@ The first thing a visitor meets under the opening. Only with the Our Father does
 
 | The version | Why | Its risk |
 |---|---|---|
-| **Four Apostles.** Our pick since December 27 | His two words on it, seen in one look: the lines of the Churches, and pictures for the question. Jesus Christ first, by His icon, the largest and apart. Then four Apostles people know from the Bible, each by his icon, with his Church and its bishop today. The plain line between the two names stands for every bishop in between. Nobody's own city, and few enough names for every language | The other Churches stand only in one small line, and someone will say that his was left small. People will ask where Rome is. And a name on it is out of date the day a patriarch dies |
-| **The names.** Our pick until then | His question, answered by a list anyone can check. It begins with Jesus Christ, as he asked, then St. Andrew, whom He called, then the bishops down to today. All type, sharp at every size, and no other app has it | It is one city's line, and it ends on Patriarch Bartholomew, with whom the Russian Church has not been in communion since 2018 |
+| **Four Apostles. He took it** | His two words on it, seen in one look: the lines of the Churches, and pictures for the question. Jesus Christ first, by His icon, the largest and apart. Then four Apostles people know from the Bible, each by his icon, with his Church and its bishop today. The plain line between the two names stands for every bishop in between. Nobody's own city, and few enough names for every language | The other Churches stand only in one small line, and someone will say that his was left small. People will ask where Rome is. And a name on it is out of date the day a patriarch dies |
+| **The names.** Our pick until "Four Apostles" was drawn | His question, answered by a list anyone can check. It begins with Jesus Christ, as he asked, then St. Andrew, whom He called, then the bishops down to today. All type, sharp at every size, and no other app has it | It is one city's line, and it ends on Patriarch Bartholomew, with whom the Russian Church has not been in communion since 2018 |
 | **The years** | The same question, answered by what happened: Pentecost, Nicaea, the Slavs, 1453, Alaska, today. Each year opens its own page of History | Long gaps between them, and the break with Rome in 1054 is not there. People will ask |
 | **The Our Father** | The one prayer every visitor already knows, so nobody feels a stranger | It does not answer his big question. The Church of the Apostles is met only further down, in "Learn." |
 
@@ -104,7 +105,7 @@ What was weak: the phones were hairlines, dark on dark, tilted, one over the oth
 
 | The version | Why | Its risk |
 |---|---|---|
-| **One phone.** Our pick | One thing, as large as it can be, and the 5.0 beside it. Understood in one look | It shows a single page of the app |
+| **One phone. He took it** | One thing, as large as it can be, and the 5.0 beside it. Understood in one look | It shows a single page of the app |
 | **Three phones** | A saint, the Gospel with a Father's word, and history. It tells the most | Taller than one screen on a computer, and on a phone two of the three wait behind a swipe |
 | **Front and side** | The two ways he chose for the store pictures, so the site and the stores match. Five stars as wide as the words | The phones are smaller, and on a phone nobody can read them |
 
@@ -118,14 +119,14 @@ His own picture, 1024 by 765, the only copy there is (`docs/brand/art/mist/picke
 
 | The version | Why | Its risk |
 |---|---|---|
-| **The church.** Our pick | The same picture, clean: level steps, a whole arch, and the church front seen softly in the night | It shows more than the picture he liked |
+| **The church. He took it** | The same picture, clean: level steps, a whole arch, and the church front seen softly in the night | It shows more than the picture he liked |
 | **The door alone** | Closest to what he liked: only the door, its light and the mist | Nothing says that it is a church |
 
 If he still has the picture in its full size, that would be better than any mending of ours.
 
 **No rings in the dark.** The fade at the picture's edges was a mask, and a mask leaves faint steps of one grey in a very dark sky, seen on a good phone at night. The fade is now the night's own colour laid over the picture, and the picture carries its grain in the file itself (`door/grain.py`). It is lighter than before for it: 49 KB for the large one, where it was 81.
 
-## The whole page, with our three picks
+## The whole page, as he took it
 
 ![](whole-computer.jpg)
 
@@ -149,48 +150,41 @@ On the drawing itself, December 26, 22:53 to 23:20 UTC:
 | "Next" in "Learn." with the chalice (`icons/learn-look.mjs`) | Each of the three pictures comes, and the page stands still, at 390 and 1440 |
 | The same: 282 test files (the page, the words, the motion, the prayers, the covers), the types, the lint | The same 8 tests fall as without it, named below, and the same one type. The lint adds its own words, typed into the page |
 
-**Not run on it, since it is a drawing:** a build, the other languages, Arabic, the other dark palettes, and how it loads. The types, the lint and the tests were run to know what falls, which is listed below. The version he takes gets all of them, once. **Never possible here:** Safari and a real phone, where the grain and the mist want one look.
+**Not run on it, since it is a drawing:** a build, the other languages, Arabic, the other dark palettes, and how it loads. The types, the lint and the tests were run to know what falls, which is listed below. The built page gets all of them, once. **Never possible here:** Safari and a real phone, where the grain and the mist want one look.
 
 ## For the build of what he takes
 
-**It can begin the moment he names one of each part,** with all that has no word about the Church in it. Those words wait for his priest (December 27), as his page tells him. Middle-sized: the three parts are drawn, so the work is their motion, their words, the tests, and every check once. Nothing of it goes on the branch before 2.1's build is named: the finished page is one patch in `docs/plans/v2.1/desktop/`, for round 2 (that folder's README).
+**He took Four Apostles, One phone and The church, with the chalice and the sentence under "Discover.", so it begins now.** The words about the Church stand in English and go into no other language until his priest has answered (December 27), as his page tells him. Middle-sized: the three parts are drawn, so the work is their motion, their words, the tests, and every check once. Nothing of it goes on the branch before 2.1's build is named: the finished page is one patch in `docs/plans/v2.1/desktop/`, for round 2 (that folder's README).
 
-**To start:** a copy of the branch with `node_modules`, then `held.patch`, `reveals.patch`, `versions.patch`, each with `git apply --3way --index`. Tried on `ad9fdd189`, December 27, 02:08 UTC: no clash. The server wants three stand-ins, or every page answers 500: `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy NEXT_PUBLIC_SHOP_ENABLED=1 npx next dev -p 3127`.
+**To start:** a copy of the branch with `node_modules`, then `held.patch`, `reveals.patch`, `versions.patch`, each with `git apply --3way --index`. Tried on `521431767`, December 27, 03:22 UTC: no clash. The server wants three stand-ins, or every page answers 500: `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=dummy NEXT_PUBLIC_SHOP_ENABLED=1 npx next dev -p 3127`.
 
-### Two mends that go with his pick
+### Not now: the phone's page
 
-1. **"St Herman" gets its dot,** if he takes the years. The words are History's own (`lib/history/events.ts`), which writes "St" without a dot all through, while the rest of the site writes "St.". So it is mended there, for every event, or on this page alone.
-2. **The phones are photographed again once an app wears the plain bar** (note 65), and not before: until then the floating bar is what a visitor gets. `screens.mjs`, then `phone/dress.py`. The bodies stay.
+**The phone is photographed again once an app wears the plain bar** (note 65), and not before: until then the floating bar is what a visitor gets. `screens.mjs`, then `phone/dress.py`. The body stays.
 
-### Whatever he takes
+### What leaves, and what else changes
 
-- **The rope leaves:** `PathPray.tsx`, `PathRope.tsx`, `PATH_KNOTS`, the word `rope` in `look.ts`, `PathNight.tsx` and `path.css` with everything under "Pray:" there, and the words `home.path.prayHow` and (unless he takes the Our Father) `home.path.pray` in 21 catalogs. No test finds a word nobody uses: look by hand. `components/prayers/PrayerRope.tsx` and its test `ropeBack.test.ts` go back to the branch's own, and `RopeView.tsx` is not made, so the app's rope is not touched at all.
+- **The rope leaves:** `PathPray.tsx`, `PathRope.tsx`, `PATH_KNOTS`, the word `rope` in `look.ts`, `PathNight.tsx` and `path.css` with everything under "Pray:" there, and the words `home.path.prayHow` and `home.path.pray` in 21 catalogs. No test finds a word nobody uses: look by hand. `components/prayers/PrayerRope.tsx` and its test `ropeBack.test.ts` go back to the branch's own, and `RopeView.tsx` is not made, so the app's rope is not touched at all.
 - **The foot's verse leaves:** `lib/marketing/frontVerse.ts`, which no page uses then, with its test.
 - **The old phones leave:** `PathApp.tsx`, `app-today.v3.webp`, `app-matthew.v1.webp`, `home.apps.phoneAltToday`. Its `useRise` moves to the new phones first: they rise with the scroll and follow no motion setting (his word of September 27).
-- **`looks/` leaves,** and so do the four cookies in `FrontPath.tsx`. What he takes gets its own file and its own place in `path.css`. The other versions stay in this folder.
+- **`looks/` leaves,** and so do the four cookies in `FrontPath.tsx`. What he took gets its own file and its own place in `path.css`. The other versions stay in this folder.
 - **"Discover."** `opening()` is gone, so its test goes, and a new one holds each fact in `PATH_WHO` to that saint's own page. St. Clement's picture (`covers/authors/clement-of-rome.v1.jpg`) wants its AVIF (`node scripts/covers-avif.mjs`), a row in `docs/licensing/COVER_ICONS.md`, and an entry in `scripts/fetch-author-covers.mjs` and in `lib/today/saintFaces.ts`.
 - **"Sing."** Its picture still has the mask, and gets the door's fade and the door's grain (`door/grain.py`): most of it is dark, and in 0.81 of that a pixel is the same as the one beside it, where the door has 0.19. `PATH_CHANT.plays` stays false until the singers say yes.
 - **Two addresses of today's page fall,** the same in all versions: `/bible/psalms/1` and `/bible/nahum/1`. They may (the Overseer, December 26, 23:44 UTC): `/bible` is still linked, and leads to both.
 
-### What goes with each pick
+### What goes with each of the three
 
-| He takes | It needs | How it comes in, planned and not yet seen by him |
+| He took | It needs | How it comes in, planned and not yet seen by him |
 |---|---|---|
-| **Four Apostles** | His priest's yes to Christ first (or the fallback, which is drawn), and to "The Apostles" over these four. His own yes to the chalice in "Learn.". The files, the pictures and the words: "Four Apostles, for whoever builds it", below | His icon first and alone, then His name. Then the four by age, one a little after the other, each icon with its name; from each the line is drawn to today, and today's name comes as the line reaches it. All there within a second and a half, and whole at once for whoever asks for less motion |
-| **The names** | His priest's yes to Christ first, or the fallback (`called`), which is drawn. `PathNames.tsx` on the list in `serverWords.test.ts`, as `PathClose.tsx` is | From the top down, in the order of the line: His name first and alone, then St. Andrew, then name after name into the dark and out of it, to today. 40 ms apart, all there within a second and a half |
-| **The years** | The dot. Each link its 44 in its classes, where the test looks. "c." from the event's own date. The same list as above for `PathYears.tsx` | From the top down, 80 ms apart, today last |
-| **The Our Father** | It follows the English the reader has picked (`usePrayerEnglish`, or `useModernRule`) and, in German, our German prayer book (`morning.de.json`) with line breaks of its own. The priest reads "The prayer every Christian knows." | Line after line, as it is prayed. The first two are white: how the others turn white is still to be made, by the scroll and never by a clock |
+| **Four Apostles** | His priest's yes to Christ first (or the fallback, which is drawn), and to "The Apostles" over these four. The files, the pictures and the words: "Four Apostles, for whoever builds it", below | His icon first and alone, then His name. Then the four by age, one a little after the other, each icon with its name; from each the line is drawn to today, and today's name comes as the line reaches it. All there within a second and a half, and whole at once for whoever asks for less motion |
 | **One phone** | `front` with St. Paul | It rises with the scroll. The rating comes as words do, and never counts up |
-| **Three phones** | `front` with St. Paul, the Gospel and Pentecost. A section of its own, under the words' one place | On a computer they rise with the scroll, one a little after the other. On a phone they come from the side the thumb swipes to |
-| **Front and side** | `front` with the Gospel, `side` with St. Paul | Both rise with the scroll, the one on its side a little later |
 | **The church** | `door.v2`, `door-2x.v2`, as they are | Out of the dark, slowly, as he has seen it |
-| **The door alone** | `door-night.v2`, its WebP cut again with `floor` (`door/grain.py`), or its dark is darker than the page's | The same |
 
-Each phone's picture gets its AVIF beside the WebP, a row in `docs/licensing/`, words for whoever cannot see it, and a test that no icon in it is on the heritage list. They are 970 pixels wide, which holds everywhere but in **one phone** on a large phone: there it stands 357 wide, 1,071 pixels, and is stretched by a tenth. For that one the body is rendered again a tenth larger (`phone/phone.py`).
+The phone's picture gets its AVIF beside the WebP, a row in `docs/licensing/`, words for whoever cannot see it, and a test that no icon in it is on the heritage list. It is 970 pixels wide, which holds everywhere but on a large phone: there it stands 357 wide, which asks for 1,071, and is stretched by a tenth. So the body is rendered again a tenth larger (`phone/phone.py`).
 
 ### Four Apostles, for whoever builds it
 
-**It can begin the hour his priest has answered.** One new file of code, six that change, twelve small pictures (made, in `icons/files/`), and 17 words in each language. How hard: easy, but for the words, which are names and the Church's own. The risk: small, since nothing else on the site shows any of it.
+**It can be built now, in English.** Its words go into the other languages once his priest has answered. One new file of code, six that change, twelve small pictures (made, in `icons/files/`), and 17 words in each language. How hard: easy, but for the words, which are names and the Church's own. The risk: small, since nothing else on the site shows any of it.
 
 **1. The files**
 
@@ -252,44 +246,39 @@ Each phone's picture gets its AVIF beside the WebP, a row in `docs/licensing/`, 
 
 Run on the drawing whole, December 26, 23:35 UTC: 18,838 pass, and 8 fall, in 7 files. The type check has one error (`opening`). The lint has 17, all of them words typed into the page.
 
-| Test | Why | When |
-|---|---|---|
-| `lib/marketing/__tests__/frontPath.test.ts`, "Learn: says them as he typed" | "Apostles" has its capital now | Always |
-| The same file, "Discover: opens each life on its own first sentence", and the type error | `opening()` is gone | Always |
-| `lib/citations/__tests__/quotes.test.ts`, "the verse on the front page" | The verse is gone, so the test goes with it | Always |
-| `lib/i18n/__tests__/hardcodedScan.test.ts`, and the lint | The new words are typed in, not in the catalogs | Always |
-| `lib/media/__tests__/streamed.test.ts`, `lib/reading/__tests__/coverArt.test.ts` | St. Clement's picture has no AVIF and no row | Always |
-| `lib/ui/__tests__/touchTargets.test.ts` | The years' links | The years |
-| `lib/prayers/__tests__/modernPlaces.test.ts` | The prayer does not follow the reader's English | The Our Father |
+| Test | Why |
+|---|---|
+| `lib/marketing/__tests__/frontPath.test.ts`, "Learn: says them as he typed" | "Apostles" has its capital now |
+| The same file, "Discover: opens each life on its own first sentence", and the type error | `opening()` is gone |
+| `lib/citations/__tests__/quotes.test.ts`, "the verse on the front page" | The verse is gone, so the test goes with it |
+| `lib/i18n/__tests__/hardcodedScan.test.ts`, and the lint | The new words are typed in, not in the catalogs |
+| `lib/media/__tests__/streamed.test.ts`, `lib/reading/__tests__/coverArt.test.ts` | St. Clement's picture has no AVIF and no row |
 
-Two more fall only when their part leaves: `lib/ui/__tests__/motionDoctrine.test.ts` reads `PathApp.tsx`, and is pointed at the new phones; `lib/prayers/__tests__/ropeBack.test.ts` goes back to the branch's own. `frontPage.test.ts` does not look into `looks/`: what he takes stands beside the others, so that it does.
+The other two go with `looks/`: `touchTargets.test.ts` (the years' links) and `modernPlaces.test.ts` (the Our Father). Two more fall only when their part leaves: `lib/ui/__tests__/motionDoctrine.test.ts` reads `PathApp.tsx`, and is pointed at the new phones; `lib/prayers/__tests__/ropeBack.test.ts` goes back to the branch's own. `frontPage.test.ts` does not look into `looks/`: what he took stands beside the others, so that it does.
 
 ### The 21 languages
 
-Nothing is translated before his priest has read it, and before Edgar's yes to the sentence under "Discover.".
+Nothing about the Church is translated before his priest has read it. Edgar's own yes is there, to the words and to the sentence under "Discover.".
 
 | | New, in every language | There already |
 |---|---|---|
-| Always | "Learn.": three lines, three sentences. "Discover.": its line and its sentence. One line for each phone's picture | |
+| The page | "Learn.": three lines, three sentences. "Discover.": its line and its sentence. One line for the phone's picture | |
 | Four Apostles | 17: the table above | "Jesus Christ", "Today", "Antioch", and the link, which says the title of the page it opens |
-| The names | The question, "She never left.", and "The Orthodox Church is that same Church, continued to this day." | "Apostolic succession", "Called by", "Jesus Christ", "Today" (`study.history.succession.*`). The small line under the names is the first sentence of `study.history.succession.lede`: cut it from each language's own |
-| The years | The same three | "The Church's history" (`onboard.day1.history.title`), "Today", "Find a parish" (`parishes.title`) |
-| The Our Father | "The prayer every Christian knows.", "The Lord's Prayer" | "Pray.", "Morning prayers" (`prayers.rule.morning.title`) |
 
-**What stays in English for everyone,** as it does on its own page: the twenty names, or the years' five sentences, or the prayer (but for German), and the facts on the wall. So a visitor in Greek or Arabic would meet English in the first thing under the opening. **With "Four Apostles" nothing of it stays in English.**
+**What stays in English for everyone:** the facts on the wall, as they do on each saint's own page. Of "Four Apostles" nothing does.
 
-**If he takes the names, the twenty that show are written in every language, with a source for each, as part of the build** (the Overseer, December 26, 23:44 UTC; he is told of the risk with his pick). They are Andrew the Apostle, Stachys the Apostle, Onesimos, Polycarp I, Plutarch, Sedekion, Diogenes, Eleutherios, Felix and Polycarp II, then Meletios IV, Gregory VII, Constantine VI, Basil III, Photios II, Benjamin, Maximos V, Athenagoras, Dimitrios and Bartholomew. With them go "St.", "1st century" and how each language numbers its patriarchs. None of it is in the catalogs: Andrew and Bartholomew stand there inside sentences alone, in another case. They are kept where the line's own page can use them too (note 73), so that a name is written one way on both.
-
-If he takes the years, their five sentences are the same question, and larger: ask before building.
-
-Never tried in any language but English: the question at its size in German, Georgian and Filipino (`fits.mjs`), and the two long lists in Arabic. "Four Apostles" was tried with stand-in names (above), and is measured again with the true ones: where an Apostle's name and a bishop's have more than 23 letters together, all of them are set a little smaller (`TIGHT`). Georgian's Constantinople takes a soft hyphen.
+Never tried in any language but English: the question at its size in German, Georgian and Filipino (`fits.mjs`). "Four Apostles" was tried with stand-in names (above), and is measured again with the true ones: where an Apostle's name and a bishop's have more than 23 letters together, all of them are set a little smaller (`TIGHT`). Georgian's Constantinople takes a soft hyphen.
 
 ### Before it goes up
 
-1. His yes to the sentence under "Discover.". His priest's answer to "Learn.", to the question and its answer, and to Christ first. If the priest is late with "Learn.", the one of `held.patch` stands in: a small patch for that goes beside the large one.
+1. His priest's answer to "Learn.", to the question and its answer, to Christ first, and to the sentence under "Discover.". If the priest is late with "Learn.", the one of `held.patch` stands in: a small patch for that goes beside the large one.
 2. The built page on the page he scrolls (`make-page.mjs`, from a build made on the true day), with its motion. He has seen stills only.
 3. Then every check once, on that version: all that is named under "Not run on it" here and in the README over this one.
-4. **The phones show 2.1's pages,** and the stores give 2.1 from January 1. Before that a visitor gets nearly the same page of St. Paul: 2.0's has his feast day and one more button under his name (read in the code of both). The Gospel and Pentecost were not compared.
+4. **The phone shows 2.1's page of St. Paul,** and the stores give 2.1 from January 1. Before that a visitor gets nearly the same page: 2.0's has his feast day and one more button under his name (read in the code of both).
+
+## For the Vault
+
+By Posts, on the board: what he did not take, drawn on December 26 and 27, 2026. What each is, what it would want, and why it is kept: `kept/not-taken.md`. The six are the names, the years, the Our Father, three phones, front and side, and the door alone. All of them stand in `versions.patch`.
 
 ## How to see it again
 
