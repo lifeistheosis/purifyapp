@@ -1,0 +1,62 @@
+{
+ "catherine": {
+  "id": "00000000-0000-4000-8000-000000000031",
+  "email": "catherine@example.com",
+  "name": "Catherine"
+ },
+ "newday": {
+  "id": "00000000-0000-4000-8000-000000000032",
+  "email": "newday@example.com",
+  "name": "Philip"
+ },
+ "noname": {
+  "id": "00000000-0000-4000-8000-000000000033",
+  "email": "noname@example.com",
+  "name": null
+ },
+ "plus": {
+  "id": "00000000-0000-4000-8000-000000000034",
+  "email": "plus@example.com",
+  "name": "Anastasia"
+ },
+ "ended": {
+  "id": "00000000-0000-4000-8000-000000000035",
+  "email": "ended@example.com",
+  "name": "Gregory"
+ },
+ "owner": {
+  "id": "00000000-0000-4000-8000-000000000036",
+  "email": "owner@example.com",
+  "name": "Owner"
+ },
+ "ambassador": {
+  "id": "00000000-0000-4000-8000-000000000037",
+  "email": "ambassador@example.com",
+  "name": "Thekla"
+ },
+ "mallory": {
+  "id": "00000000-0000-4000-8000-000000000038",
+  "email": "mallory@example.com",
+  "name": "Mallory"
+ },
+ "arabic": {
+  "id": "00000000-0000-4000-8000-000000000039",
+  "email": "arabic@example.com",
+  "name": "مريم الياس"
+ },
+ "priest": {
+  "id": "00000000-0000-4000-8000-000000000040",
+  "email": "priest@example.com",
+  "name": "Fr. Seraphim"
+ },
+ "freeweek": {
+  "id": "00000000-0000-4000-8000-000000000041",
+  "email": "freeweek@example.com",
+  "name": "Nina"
+ },
+ "pro": {
+  "id": "00000000-0000-4000-8000-000000000042",
+  "email": "pro@example.com",
+  "name": "Basil"
+ }
+}

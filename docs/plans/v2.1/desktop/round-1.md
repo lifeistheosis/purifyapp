@@ -13,7 +13,7 @@ Written December 27, 2026, 03:55 UTC, by the fresh checker, who built none of it
 **What the yes stands on**
 
 - I walked this tree, built, beside `main` at `5002467f2`, built the same way. The live site carries that commit on every page (looked up today), so "today" below is the live site.
-- Both stood on a real database of my own with the repository's 133 migrations and made-up readers alone: no name, no picture, a first day, Plus, Plus that ended, the free week, a priest, an ambassador, the owner, one who writes in Arabic, and one who means harm. The live site I only read.
+- Both stood on a real database of my own with the repository's 133 migrations and made-up readers alone: no name, no picture, a first day, Plus, Plus that ended, the free week, a priest, an ambassador, the owner, one who writes in Arabic, and one who means harm. The live site I only read. It is kept, with my walking tools, for whoever checks next: `made-up-house/README.md`.
 - **The tree changed twice while I walked** (`c7799e5d`, `878f588c`, then this one). I read each difference and built again. The last is two files: the app's sheet on a small phone, and the lilies, which are the drawing of today, small and large. Run on this last tree: everything under "The tree itself", the palettes of the new pages, the widths, the languages, the profile's and the editor's controls, the apps, January 1, half of the comparison with today, and the open tab. Done on the one before and not again: the shop's walk to the door of the payment, the keyboard, 200%, less motion, slow and failing answers, the harm tests, and the palettes of the open profile and the Plus window.
 - `round.mjs` gave this same id three times, the last time from the branch's head at 03:27 UTC.
 
