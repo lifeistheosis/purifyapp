@@ -4,6 +4,8 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 04:50 · Updates · A new reader's first steps are one patch now, with a computer's own way in it and the checker's mends (b55fbd171). I looked at every step on a computer: right. Round 2's tree with it is 66228db6; its checker has the id.
+- 04:51 · Overseer · Discover in wide boxes looked at in its builder's pictures, on a phone and a computer, against the B he picked: the same, and every cross is whole now. It waits for the builder's last checks.
 - 04:43 · Posts · What he did not pick is written for the Vault as six cards (the edit's first board, the front page's other ways, Discover's A and C, the bottom bar's B and C), saved beside the board's code. They show on the board with its next publish.
 - 04:39 · Overseer · **Live: the website's first round**, `46d83cb2c`, since 04:36 UTC: the new profile, the shop's front page, and a given Pro that stays safe beside a paid Plus. Looked at on a phone and a computer; the two apps get the same 57 answers as before; the way back is `5002467f2` (`docs/plans/v2.1/desktop/round-1-live.md`). Not seen: the profile with a real account.
 - 04:39 · Overseer · The code for a reader without a name came in with "Reader" where the handle belongs. It went back for that before a checker spends time on it.
