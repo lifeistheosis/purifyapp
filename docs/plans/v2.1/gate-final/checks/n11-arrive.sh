@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# The plan page's opening, on two exports in turn, by the gate's own motion walk. n11-arrive.sh <times> <only> <max>
+mkdir -p /home/user/my/n11; for i in $(seq 1 "$1"); do for t in gate new; do cd /home/user/$t && SELLS_PLUS=1 NODE_USE_ENV_PROXY=1 PW_CHROMIUM=/opt/pw-browsers/chromium node scripts/motion-walk.mjs out --workers 1 --cpu 4 --only "$2" --max "$3" --json /home/user/my/n11/$t-$i.json > /home/user/my/n11/$t-$i.log 2>&1; echo "$t $i: $(grep -h "nothing drawn" /home/user/my/n11/$t-$i.log | grep pricing | sed -E 's/\(at most .*together\) //' | cut -c1-150 | tr '\n' '|')"; done; done

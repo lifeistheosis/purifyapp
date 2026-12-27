@@ -13,8 +13,15 @@ against the house, then `APP_TREE=<that folder> WEB_PORT=<the website's port> no
 | `app.mjs` | The export opened as the Android or the iPhone shell opens it: reader, language, larger letters, a day, a signal that goes. All the others stand on it |
 | `n1-make.sh <commit>` | Both apps' exports and the website of a commit, each in its folder |
 | `s8-signin.mjs <case> <login>` | The sign-in by the app's own way, the streak's number read every 40 ms: `kept notkept slow slownot other offline syncfails refused prayed again longer` |
-| `s9-signal.mjs <case> <login>` | Plus with a signal, without one, lost and back: `lost midway ended never failing silent out` |
+| `s9-signal.mjs <case> <login> [w] [iphone]` | Plus with a signal, without one, lost and back: `lost midway ended never failing silent out second`. `FAIL=/auth/v1/user STATUS=500` or `429`, `RAW=1` for a page of HTML; `HOW=signal`, `500` or `429` for a sign-out; `MINUTE=1` lets the shared answer grow old. **An iPhone must be opened on the iPhone's own export**: the Android one asks an iPhone for no Plus at all, so everything stands open in it |
+| `s11-last.mjs [w] [lang]` | "Sync now" on the Data page in thirteen ways: opened and tapped with a signal, without, at 500, at 429, at a page of HTML. `IPHONE=17` on the iPhone's export |
+| `n12-gift.mjs <w>`, `n12-found.mjs <w>` | The gift's pages in each state (`CODE=` a made-up code of the right shape), and a gift that is found, close to; `PATCH="<classes>"` sets another dress on the giver's line and measures it |
+| `n11-arrive.sh`, `n11-fade.mjs` | The plan page's opening, by the gate's own measure and by the page's own fading, on two exports in turn |
+| `n7-band.mjs`, `n7-foot.mjs`, `n7-ink.mjs`, `n8-history.mjs`, `n9-looks.mjs` | The saint's band and History's on named days, close to, and in the looks a reader earns |
+| `n3-bookmarks.mjs`, `n3-two.mjs`, `n3-offline.mjs` | A member's bookmarks and highlights kept with no signal, and on a second phone |
+| `n4-devotional.mjs`, `n5-window.mjs`, `n6-edge.mjs` | One look each, named in the first line of the file |
 | `s9-out.mjs <login> off` | "Sign out" with no signal |
+| `s12-renew.mjs <login> 500 429 503 off html` | The hourly renewal of the sign-in answered with an error: who is still signed in, then and when the server is well again |
 | `s10-offline.mjs <login>` | A verse, a page and a prayer kept with no signal, and what goes up after |
 | `s8-form.mjs`, `s8-form2.mjs`, `s8-signup.mjs 503` | What the three sign-in forms say with no network and when the accounts' server is down |
 | `n1-bars.mjs`, `n1-plus.mjs`, `s1-profile.mjs`, `s5-days.mjs`, `s3-saint-days.mjs`, `s2-opened.mjs`, `pills.mjs` | The last move's own places: the bar's name, the picture over "Join Plus", the patron's name, the bands on Today, the two ways back, buttons in two lines |
@@ -22,4 +29,4 @@ against the house, then `APP_TREE=<that folder> WEB_PORT=<the website's port> no
 | `shot.mjs` with `states/*.json`, `all.mjs` | The states of what is new, and any list of screens, on one sheet |
 | `fetch-run.sh <run> <folder>`, `compare.mjs <old> <new>` | A GitHub run's logs, and two runs held against each other. GitHub keeps them 14 days |
 | `s1-*.mjs`, `s2-*.mjs`, `s4-*.mjs`, `s5-*.mjs`, `s6-*.mjs`, `faults.mjs` | One look each, named in the first line of the file |
-| `looks-new-800.txt`, `looks-new-1032.txt`, `looks-member-390.txt` | The looks as a new reader at 800 and 1032 wide, and as a member at 390, on `8c84d4a1c` |
+| `looks-new-800.txt`, `looks-new-1032.txt`, `looks-member-390.txt`, `looks-member-800.txt`, `looks-member-1032.txt` | The looks as a new reader at 800 and 1032 wide, and as a member at 390 and 800, on `8c84d4a1c`; as a member at 1032 on `b52827f4b` |
