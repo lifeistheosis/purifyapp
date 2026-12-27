@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 10:05 · Checker, round 1 · Every tab and six kinds of page, at an iPhone's larger text: Today, a chapter, a saint, Settings and both players are whole. Three rows break, on You, in the Bible and at a prayer. All three go into 2.1, and the shelf's builder makes them.
 - 10:00 · Updates · The bottom bar and the title above hold on phones with larger letters, and seven small cuts at normal letters are gone too (`larger-letters/bars.patch`). Read by the Overseer, its twin in round 2, and round 1's checker looks.
 - 09:43 · Overseer · The one sitting in the database is one paste now, not three (`desktop/one-sitting/`): Supabase shows the last answer alone. It only reads, and gives one box to copy.
 - 09:42 · Admin, money · The gift's own door is mended and its hole closed: every order of two taps is played through, 2.6 million, no wrong end. And a fourth mend stands ready: who steps up from Plus to Pro is no longer asked why they leave (F-64, `not-leaving.patch`). Both go to the gift's checker.
