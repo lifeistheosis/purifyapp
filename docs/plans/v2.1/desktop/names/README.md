@@ -5,6 +5,7 @@ One rule, in one place (`lib/profile/readerName.ts`): the name a reader chose; w
 | File | What it is |
 |---|---|
 | `names.patch` | The code. It lies on the tree of round 1 and the mend (`f1b47061293ce29369e2e637237790f0651265d3`), which is `main` at `46d83cb2c`: `git apply --index names.patch` |
+| `for-the-apps.patch` | The same rule on the branch as it is, without round 1, for the build of 2.1. It is on the branch only once the checker has said yes |
 | `names.sql` | The same rule for what is kept in the database, and sixty letters for a name. It is **not** a migration: it waits for Edgar's own yes. It goes after the code |
 | `look.sql` | Reads only: how many rows `names.sql` would touch. The counts are written in no file |
 
@@ -39,3 +40,11 @@ One rule, in one place (`lib/profile/readerName.ts`): the name a reader chose; w
 - The shop's two review routes on the walk: they are held by unit tests, and their SQL was proved.
 - The words of a push and of the weekly digest, on the walk: they are held by the unit tests alone.
 - How many rows it is on the live database: nobody has looked.
+
+## The apps of 2.1: `for-the-apps.patch`
+
+The same change, made to fit the branch before round 1. Four files differ from `names.patch`: the profile's card, the sign-up form (its sixty letters stand in it, since the file they come from is round 1's), Profile's own page (`ProfileTabClient.tsx`, which round 1 replaces), and the top of that page (`ProfileHero.tsx`), where a long word stands at 20px beside Edit, so that a phone does not break a handle in the middle.
+
+**The rounds.** They stand on `8b3a9dcd` and come out as the same trees as before. A round moved to a newer base, once this patch is on the branch, begins its list with `-docs/plans/v2.1/desktop/names/for-the-apps.patch`; `profile.patch` does not go on without that. Tried on the branch of today with and without the patch: the tree is the same each time, for both rounds.
+
+Checked: types 0; the whole unit suite 18,883 passed, 10 skipped, none failed; lint as above; both app exports build, one after the other (`scripts/gate/export.mjs`). The walk above passes on it, and signed in as a made-up reader You and Profile say the handle, at 390 and 360 wide on one line. Not checked: a phone, an installed app, a handle of more than twelve letters on Profile (it may still break).
