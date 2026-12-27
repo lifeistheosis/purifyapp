@@ -34,6 +34,8 @@ against the house, then `APP_TREE=<that folder> WEB_PORT=<the website's port> no
 | `s1-*.mjs`, `s2-*.mjs`, `s4-*.mjs`, `s5-*.mjs`, `s6-*.mjs`, `faults.mjs` | One look each, named in the first line of the file |
 | `looks-new-800.txt`, `looks-new-1032.txt`, `looks-member-390.txt`, `looks-member-800.txt`, `looks-member-1032.txt` | The looks as a new reader at 800 and 1032 wide, and as a member at 390 and 800, on `8c84d4a1c`; as a member at 1032 on `b52827f4b` |
 
-**The logs of the last run** (52132440526, every job) and of the last looks by hand on `b52827f4b` lie in `../logs.tar.xz`, since GitHub
-keeps its own for 14 days only: `tar -xJf logs.tar.xz` in an empty folder. One part of the unit tests is
-left out on purpose; the Overseer has the reason.
+**Every record of this gate** lies in `../logs.tar.xz` (852 files): GitHub's logs of build 118's run and of the gate's three, since
+GitHub keeps its own for 14 days only, what each script here printed, and what each of the 2,593 pages answered when it was opened.
+`tar -xJf logs.tar.xz` in an empty folder. Not in it: four parts of the unit tests' logs, left out on purpose (the Overseer has the
+reason), six records with prices in them, and the 897 pictures (157 MB), which these scripts make again. The seven that count stand
+in `../`.
