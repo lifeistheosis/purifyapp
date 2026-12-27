@@ -1,0 +1,3 @@
+process.env.TREE = "/home/user/check/r3d"; const { launch, open } = await import("/home/user/house/walk/lib.mjs"); const b = await launch();
+await Promise.all(["today", "round"].flatMap((site) => ["/bible", "/prayers/today"].map(async (path) => { const lost = []; const o = await open(b, { site, kind: "d1440", path, day: "2026-12-28T14:00:00Z", wait: 1500, store: { "purify:secondchance.done": "1" }, route: async (ctx) => ctx.on("response", (r) => { if (r.status() >= 400) lost.push(`${r.status()} ${r.url().replace(/^https?:\/\/[^/]+/, "").slice(0, 90)}`); }) }); console.log(site === "round" ? "round 3" : "round 2", path, [...new Set(lost)].join(" | ") || "none lost"); await o.ctx.close(); })));
+await b.close();
