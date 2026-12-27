@@ -26,7 +26,7 @@ What stands: `docs/plans/his-notes.md`; his answers on the drawings: `docs/plans
 
 ## The sections
 
-Cards: `docs/roles/`. The week's limit: under 60% on December 27, 07:21 UTC, his own reading. "Just keep going": every section with a job runs, and the last fifth is kept for the final build. **Until 2.1's final build is cut, only Updates, Theology, the words of 2.1's day and the app's words in every language put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
+Cards: `docs/roles/`. The week's limit: 70% on December 27, 07:29 UTC, his own reading. "Let them all go on": every section with a job runs, until the last fifth, kept for the final build. **Until 2.1's final build is cut, only Updates, Theology, the words of 2.1's day and the app's words in every language put app code or data on the branch.** The others save theirs as a patch beside its plan, and it lands after.
 
 What waits on him stands on his page; the last column is the rest.
 

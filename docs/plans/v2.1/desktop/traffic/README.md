@@ -1,6 +1,6 @@
 # Traffic on a phone, built for the website
 
-**State: the checker's eight are mended, December 27, 2026. Waiting for the checker to read them.** Its first word is in `check.md`. Beside the rounds of `../README.md`. It is `../../traffic-phone/chart-days.patch` and then `../../traffic-phone/draft.patch`, whole, with the checker's list mended in it. Built in a copy outside the repository; no app code of it is on the branch.
+**State: the checker's eight are mended, and its yes stands, December 27, 2026, 07:27 UTC** (`check.md`, with five small points for later). It is in round 2. Beside the rounds of `../README.md`. It is `../../traffic-phone/chart-days.patch` and then `../../traffic-phone/draft.patch`, whole, with the checker's list mended in it. Built in a copy outside the repository; no app code of it is on the branch.
 
 **To lay it on:** `git apply --3way docs/plans/v2.1/desktop/traffic/traffic.patch`. It takes the place of the two drafts: lay this one alone. It shares no file with the gift's patch, and lies on the branch and on round 2 alike.
 
@@ -59,7 +59,8 @@
 1. The Overview's chart put its line one day too far along. That is `chart-days`, a mend of its own.
 2. On Traffic's live map, a click on a point always opens that point's own reader. Today the nearest one answers, and where points lie close it can be another: 10 right of 12, and 12 of 12 with the patch.
 3. Sources: "Of website visits" counts the website's visits alone, and the table names every place, as its own words say (up to 200; it stopped at twelve).
-4. With the eye on, a picked day on any chart is hidden too, on Money and Home as well.
+4. With the eye on, a picked day on Traffic's chart is hidden too.
+5. With the eye on, the country and its visits over an opened map are hidden too (`HeatMap.tsx`).
 
 ## Not checked
 
