@@ -8,6 +8,7 @@ import { fetchMyProfile } from "./client";
 import { PATRON_EVENT, type PatronChange } from "./patronEvent";
 import { patronFor } from "./patrons";
 import type { MyProfile, PublicProfile } from "./publicProfile";
+import { keptName, nameFacts, shownName, type Named } from "./readerName";
 
 /**
  * The signed-in reader's own card, kept on the device (1.9, build 98 note 11:
@@ -76,6 +77,13 @@ function readKept(): Kept | null {
   }
 }
 
+/** The card kept for this reader. An older version may have kept a name they never chose: their own session says so. */
+function keptFor(user: Named & { id: string }): Kept | null {
+  const read = readKept();
+  if (!read || read.uid !== user.id) return null;
+  return { ...read, card: { ...read.card, name: shownName(keptName(read.card.name, nameFacts(user)), read.card.handle) } };
+}
+
 function writeKept(next: Kept) {
   try {
     window.localStorage.setItem(CACHE_KEY, JSON.stringify(next));
@@ -122,9 +130,8 @@ function subscribe(listener: () => void) {
 /** What is kept for the reader signed in on this device, read once, before the first paint. */
 function snapshot(): Kept | null {
   if (kept === undefined) {
-    const uid = readLocalSessionUser()?.id ?? null;
-    const read = uid ? readKept() : null;
-    kept = read && read.uid === uid ? read : null;
+    const user = readLocalSessionUser();
+    kept = user ? keptFor(user) : null;
   }
   return kept;
 }
@@ -137,8 +144,9 @@ export function useMyCard({ fresh = false }: { fresh?: boolean } = {}): MyCard |
   const now = useSyncExternalStore(subscribe, snapshot, () => null);
 
   useEffect(() => {
-    const uid = readLocalSessionUser()?.id ?? null;
-    if (!uid) {
+    const user = readLocalSessionUser();
+    const uid = user?.id ?? null;
+    if (!user || !uid) {
       if (kept) emit(null);
       return;
     }
@@ -146,8 +154,8 @@ export function useMyCard({ fresh = false }: { fresh?: boolean } = {}): MyCard |
     // Another reader has signed in since the card was read.
     if (kept && kept.uid !== uid) emit(null);
     if (!kept) {
-      const read = readKept();
-      if (read && read.uid === uid) emit(read);
+      const read = keptFor(user);
+      if (read) emit(read);
     }
     if (fresh || !kept || Date.now() - kept.at >= REREAD_MS) ask(uid);
   }, [fresh]);

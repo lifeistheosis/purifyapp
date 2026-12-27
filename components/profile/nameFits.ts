@@ -40,13 +40,13 @@ export function useNameFits(name: string, mark: boolean, on: boolean) {
       el.style.width = "min-content";
       const need = el.offsetWidth + 1;
       el.style.width = "";
-      let room = column.clientWidth;
+      let room = Math.floor(column.getBoundingClientRect().width);
       if (!room || need <= room) return;
       const full = parseFloat(getComputedStyle(el).fontSize);
       const sized = () => Math.min(full, (full * (room - (mark ? MARK : 0))) / need);
       if (sized() < BESIDE_MIN) {
         line.dataset.ownLine = "";
-        room = line.clientWidth;
+        room = Math.floor(line.getBoundingClientRect().width);
       }
       el.style.fontSize = `${Math.max(LEAST, Math.floor(sized() * 10) / 10)}px`;
     };
