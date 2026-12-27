@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2026-12-27
 
+- 08:30 · Checker, the front page · Checked whole (`e5cf09c54`): no, until two small things are mended (the dead arrow on its first screen; words a computer loses when the script is late). One wrong verse number, in Greek alone. No wrong picture, the numbers never lie, and it adds 259 KB to an app. Its builder has the list.
 - 08:24 · Checker, round 2 · Yes to the week's card and the first steps' last mends (`45b802a21`), so yes to the first steps. It rests until the round's final tree.
 - 08:26 · Overseer · The names for the apps are on the branch (`df4122921`), at their checker's yes: types 0 errors, 18,893 tests pass. Two small mends of theirs still come, then 2.1's commit is named.
 - 08:29 · Overseer · 2.1's final build read our privacy page against the code and found two sentences that are not true: the prayer rope is recorded again, and the guard against floods writes the internet address down for about an hour. Checked by me, on the branch and on main. **The code is mended, not the page:** nothing uses the record of ropes, so it is no longer kept, and the guard keeps a scramble. Both for 2.1 and for round 2. The two stores' privacy forms are written out for him: `docs/plans/v2.1/store-forms.md`.
